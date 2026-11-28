@@ -491,7 +491,7 @@
         say: v => v + (v === 1 ? " year" : " years"), help: "Wherever leaders are voted for — from the start, or after a revolution brings in votes." },
       { key: "rebel", label: "Breaking away", type: "range", min: 0, max: 1, step: 0.05, def: 0.5,
         say: scale(["never", "only in despair", "when a village has had enough", "at the first grievance"]),
-        help: "How unhappy a village has to be before it declares itself its own faction." },
+        help: "How unhappy a village has to be, for weeks on end, before it rises against its people. They answer before it is its own faction: let it go, try to win it back, or fight for it." },
       /* TODO 15.5b3 (Ric, 2026-11-20: "Yes they should"). */
       { key: "riots", when: s => s.money === "coins", label: "Food riots", type: "toggle", def: true,
         help: "When enough of a village's hungry can see food that is not theirs — a full store, a rich family's larder, a cart leaving — they take it together and pay what they think fair, as most food riots did. Each leader answers by their nature: grain, soldiers, or nothing." },
@@ -1036,7 +1036,7 @@
                     commissions: 0, drawnBattles: 0, routedSoldiers: 0, soldiersKilled: 0, battleDeclined: 0, battleCaught: 0, raidKilled: 0, raidTaken: 0, raids_met: 0, raids_lost: 0, raids_took: 0, raids_walled: 0, koRaid: 0, koRaiders: 0, koAtVillage: 0, koOpen: 0, koLine: 0, deadRaid: 0, deadRaiders: 0, deadAtVillage: 0, deadOpen: 0, deadLine: 0, lineDead: 0, lineKnocked: 0, unitsFormed: 0, officersLost: 0, battles: 0, contactHours: 0, nightsApart: 0, reservesSent: 0, flankBlows: 0, unitsWithdrew: 0, unitsBroke: 0,   // TODO 15.6b
                     tanksBuilt: 0, tanksLost: 0, aircraftBuilt: 0, aircraftLost: 0, sorties: 0, airScouted: 0, bombs: 0, storesBombed: 0, airRations: 0, airlifted: 0,   // TODO 15.6c
                     mended: 0, ruinGrudges: 0, ruinTips: 0, ruinRotted: 0, scavenged: 0, scavTrips: 0, resettled: 0, millToll: 0, ovenFee: 0, armiesSeen: 0, armyMeets: 0, armyAvoided: 0, reliefs: 0, roadBridges: 0, roadsBegun: 0, roadsBuilt: 0, roadSquares: 0, roadPaid: 0, roadLevied: 0, caravanOnward: 0, caravansHome: 0, knockedOut: 0, diedOfWounds: 0, piracy: 0, blockaded: 0, prisoners: 0, ransomed: 0, ransomCoins: 0, exchanged: 0, prisonersKilled: 0, released: 0, mutinies: 0, mutinyTook: 0, borrowed: 0, repaid: 0, defaults: 0, breached: 0, starvedOut: 0, serviceEnded: 0, scutage: 0, routs: 0, pursuitDead: 0, ambushes: 0, plans: 0, armoured: 0, campDays: 0, soldierSick: 0, campOutbreaks: 0, armySpread: 0, caravans: 0, caravanSold: 0, caravanFar: 0, caravanRobbed: 0, deserted: 0, campHours: 0, wired: 0, cars: 0, bandsSettled: 0, campMoves: 0, wandered: 0, wanderersSettled: 0, alms: 0, marched: 0, withdrawn: 0, outOfReach: 0, hired: 0, hiredGone: 0, hiredBandits: 0, taught: 0, servicePaid: 0, worksBuilt: 0, worksBroken: 0, finds: 0, learned: 0, lost: 0, relearned: 0, arranged: 0, brideprice: 0, dowry: 0, wedRefused: 0, greatWed: 0, handedOver: 0, keptFed: 0, faiths: 0, converts: 0, lapsed: 0, faithsGone: 0, sacrifices: 0, sacrifice: 0, blamed: 0, favourLost: 0, prophets: 0, failed: 0, hunts: 0, witch: 0, drivenOut: 0, shunned: 0, acquitted: 0, celibate: 0, faithLoads: 0, holyWars: 0, holyDays: 0, offices: 0, skimmed: 0, uncollected: 0, audited: 0, judged: 0, wergild: 0, councilCoups: 0, subjects: 0, wayOut: 0, bound: 0, freed: 0, ranFree: 0, law: 0, left: 0, strangers: 0, plenty: 0, plentyBought: 0, hearthCut: 0, hearthBought: 0, wakings: 0, lightWood: 0, ditches: 0, silted: 0, ditchCleaned: 0, beastsEaten: 0, cleared: 0, regrown: 0, manured: 0, houseHours: 0, spunHours: 0, young: 0, childbirth: 0, conceived: 0, sameCouples: 0, wounds: 0,lamed: 0, discharged: 0, keptOld: 0, foul: 0,banditry: 0, waylaid: 0, banditGrain: 0, banditCoins: 0, banditRaids: 0, banditsDriven: 0, riots: 0, riotGrain: 0, riotsRough: 0, riotsPut: 0, riotsFed: 0, harvestTax: 0, levyEaten: 0, publicGrain: 0, forcedGrain: 0, rationed: 0, boatGrain: 0, goodsMade: 0, goodsUsed: 0, given: 0, armedGiven: 0, armedBought: 0, warsLost: 0, bands: 0, raidBurned: 0, looted: 0, walls: 0, surrenders: 0, weddings: 0, wedBroken: 0, wedEnded: 0, helped: 0, fledSick: 0, garrisons: 0, peaceNew: 0, reaped: 0, spoiled: 0, burned: 0, sacked: 0, refugees: 0, cameHome: 0, passed: 0, toldWrong: 0, tips: 0, gossip: 0, infected: 0, grain: 0, market: 0, births: 0, old: 0, starved: 0, battle: 0, sick: 0, talks: 0, switched: 0, moved: 0,
-                    wars: 0, peaces: 0, secessions: 0, elections: 0, captures: 0, founded: 0, fallen: 0, thefts: 0, minted: 0,
+                    wars: 0, peaces: 0, secessions: 0, risings: 0, wonBack: 0, letGo: 0, foughtFor: 0, putDown: 0, elections: 0, captures: 0, founded: 0, fallen: 0, thefts: 0, minted: 0,
                     quarrels: 0, fights: 0, fight: 0, pilfered: 0, raids: 0,   // TODO 10
                     alliances: 0, deals: 0, demands: 0, tributes: 0, refusals: 0, joined: 0, tribute: 0 };   // TODO 13
     let t = 0, activityTicks = 0, nextId = 1, nextExchange = 1, usedNames = new Set();
@@ -2136,7 +2136,7 @@
       const f = { id: factions.length, dc: { dk: 0x50000000 + factions.length, dt: -1, dn: 0, dh: 0 }, name: name, colour: COLOURS[factions.length % COLOURS.length],
                   leader: 0, treasury: 0, tax: S.tax, harvest: S.harvestTax || 0, chest: 0, reaping: false, reapedYear: 0, relief: false, army: S.soldiers, peace: S.soldiers, rule: S.rule, revolt: -1e9, land: "",
                   rel: {}, alive: true, founded: t, voteAt: t + S.term * YEAR * (0.5 + R() * 0.5),
-                  views: leaderViews || 0, target: {}, raid: {}, pop: 0, soldiers: 0, hungry: 0, loyal: 0.6, dearAt: -1e9,
+                  views: leaderViews || 0, target: {}, raid: {}, pop: 0, soldiers: 0, hungry: 0, loyal: 0.6, dearAt: -1e9, lostFree: -1e9,   // lostFree: 2026-11-28, when one of its villages last came out free of it (`unrest`)
                   mean: new Float64Array(TRAITS.length),   // TODO 15a: its grown-ups' average of each trait, at the last census
                   era: factions.length === 0 && S.firstEra !== "same" ? S.firstEra : S.era,   // TODO 15d: where it started
                   camp: {}, hired: null,   // TODO 15h: each war's army (where it gathers, where it strikes, whether it marches), and who fights for pay
@@ -2177,7 +2177,8 @@
                   wantDitch: false, ditch: null, ditchWork: 0, cleanWork: 0,   // TODO 15.5p: a ditch wanted, the ditch (its river square and the squares it waters), hours dug, hours cleaned this year   // TODO 15.5d: dung for the fields, forest being cleared, and the hours put in
                   foul: 0, foulLoad: 0,   // TODO 15.5r: how fouled its water is, 0 to 1, and how many people's waste reaches it
                   bandits: 0, watch: 0, road: null, banditAt: -1e9, robbedAt: -1e9, waylaidAt: -1e9,   // TODO 15.5b4: its bandits at the census, soldiers at hand today, where its bandits lie in wait, their last raid, the last time it was raided, and the last robbery on the road told of
-                  heldTo: -1e9, wall: 0 };   // wall: TODO 14e, 0 none to 1 its full height   // TODO 14c: until when the soldiers who took it stay to hold it   // TODO 14b: the last day enemies were at its edge, and who fled it   // TODO 10: the last time enemies struck here, and the year last looked back on
+                  heldTo: -1e9, wall: 0,
+                  broke: -1e9, lowSince: null, rising: null, won: -1e9, brokeFrom: null, bought: 0 };   // bought: how many times its people has already bought it back (`chooseAnswer`)   // 2026-11-28 (`unrest`): when it last broke away, was taken or turned out its leader; since when its loyalty has been under the line; a rising waiting on its answer; until when its taxes are remitted to win it back   // wall: TODO 14e, 0 none to 1 its full height   // TODO 14c: until when the soldiers who took it stay to hold it   // TODO 14b: the last day enemies were at its edge, and who fled it   // TODO 10: the last time enemies struck here, and the year last looked back on
       let o = 0, c = 0;
       for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { o += ore[tileAt(x + dx, y + dy)]; c++; }
       v.ore = o / c;
@@ -4431,7 +4432,10 @@
       if (cost > 1e-12 && mate && mate.home === p.home && mate.hp > 0) { const take = Math.min(mate.coins, cost); mate.coins -= take; cost -= take; }
     }
     /* A village's tax: its own, if whoever rules it has set one, else its faction's. */
-    function taxOf(v) { return v.tax != null ? v.tax : factions[v.f].tax; }
+    function taxOf(v) { return v.won > t || v.rising ? 0 : owedTax(v); }   // none while it is being won back, or has risen and will not pay (`unrest`)
+    function owedTax(v) { return v.won > t ? 0 : v.tax != null ? v.tax : factions[v.f].tax; }   // what its people hold against their rulers: a tax refused is still the tax
+    function harvestOf(v) { return v.won > t || v.rising ? 0 : factions[v.f].harvest; }
+    function owedHarvest(v) { return v.won > t ? 0 : factions[v.f].harvest; }
     /* What p pays on a sale there: nothing in a village of a faction theirs has a trade deal with (TODO 13). */
     /* Goodwill from a sale or a friendly word across the border, and ill will from a cross one:
        an old feud all but deaf to the first and an old friendship to the second, while they
@@ -4547,7 +4551,7 @@
         if (!shared && v.bidFor === "short" && f.cheap > 0 && v.f === p.f) ration(p, v, f, 1.1 - p.food);
         else buy(p, v, "food", 1.1 - p.food);
         if (POOR && p.food < 0.6 && v.f === p.f && adult(p) && !(MINT && v.trust < TRUST_MIN)) helpPoor(p, v);   // TODO 15.10
-        if (p.food < 0.2 && !shared && (v.relief != null ? v.relief : f.relief) && v.f === p.f) {
+        if (p.food < 0.2 && !shared && (v.won > t || (v.relief != null ? v.relief : f.relief)) && v.f === p.f) {
           /* Relief: the treasury buys bread for somebody who cannot. */
           /* From the faction's own grain first, for nothing (TODO 15.5t): paying for it was the treasury paying itself into the till. */
           const own = Math.min(0.6, v.levy, v.food);
@@ -6970,7 +6974,7 @@
            tithes and land taxes were taken in kind: sold from the store for the treasury, and the
            soldiers fed and paid from it. */
         if (HARVEST_TAX && !shared) {
-          const hv = villages[p.home], hf = factions[hv.f], cut = (capacity - need) * hf.harvest;
+          const hv = villages[p.home], hf = factions[hv.f], cut = (capacity - need) * harvestOf(hv);
           if (hv.f === p.f) hf.reapedYear += capacity - need;
           if (cut > 0.001 && hv.alive && hv.f === p.f) { p.food -= cut; hv.food += cut; hv.levy += cut; count.harvestTax += cut; }
         }
@@ -9224,15 +9228,15 @@
       const anyWar = Object.keys(f.rel).some(k => f.rel[k].war);
       const friendsHere = circle(p);
       const want = (p.hungry > 0 ? 0 : 0.45) + (p.goods > 0.1 ? 0.12 : 0) + Math.min(0.15, friendsHere * 0.03) +
-                   (anyWar ? 0 : 0.1) + (p.partner ? 0.08 : 0) + (0.1 - taxOf(v) * 0.25) - (p.sick > 0 ? 0.2 : 0);
+                   (anyWar ? 0 : 0.1) + (p.partner ? 0.08 : 0) + (0.1 - owedTax(v) * 0.25) - (p.sick > 0 ? 0.2 : 0);
       p.mood += (clamp(want, 0, 1) - p.mood) * 0.15;
       p.mood = clamp(p.mood, 0, 1);
       /* Loyalty follows how life is going, how far the leader's mind is from
          theirs, and whether this flag was ever theirs. */
       const lead = byId.get(f.leader);
       const far = lead ? Math.abs(viewOf(p) - viewOf(lead)) : 0.5;
-      const wantLoyal = p.mood * 0.85 + (S.loyalty - 0.5) * 0.7 + 0.2 - far * 0.22 - taxOf(v) * 0.4 -
-                        (p.from !== p.f ? 0.18 : 0) - Math.min(0.3, p.unpaid * 0.06) - p.forced * 0.4 - p.wronged * 0.4 - (HARVEST_TAX && p.job === "farmer" ? f.harvest * 0.4 : 0);
+      const wantLoyal = p.mood * 0.85 + (S.loyalty - 0.5) * 0.7 + 0.2 - far * 0.22 - owedTax(v) * 0.4 -
+                        (p.from !== p.f ? 0.18 : 0) - Math.min(0.3, p.unpaid * 0.06) - p.forced * 0.4 - p.wronged * 0.4 - (HARVEST_TAX && p.job === "farmer" ? (v.f === p.f ? owedHarvest(v) : f.harvest) * 0.4 : 0);
       /* What a faith holds against the ruler (TODO 15.11i, j), taken off after the rest is clamped, so a
          content life does not hide it: the hard times held against them, and a movement that a ruler does not hold. */
       const against = (FAVOUR && f.blame > 0 && f.faith != null ? blameOn(p, f) : 0) +
@@ -9571,8 +9575,8 @@
          was full by a count. found() takes them, and goes nowhere if there is
          no such land; that is felt as cramped, and a reason to fight. */
       else if (v.pop >= 16 && (v.feeds || 0) / Math.max(1, v.pop) < 2 && R() < 0.03) found(v);
-      /* Had enough: see `secede`. */
-      if (S.rebel > 0 && v.adults >= 10 && v.loyal < 0.15 + S.rebel * 0.4 && (v.broke || 0) < t - YEAR * 4) secede(v);
+      /* Had enough: see `unrest`. */
+      if (S.rebel > 0) unrest(v);
     }
 
     function found(v) {
@@ -9631,21 +9635,58 @@
       territory();
     }
 
-    /* A village that has stopped being loyal, person by person, declares
-       itself. Nothing calls this on a clock: it runs only when the people
-       living there have, on average, given up on the flag over them. */
-    function secede(v) {
+    /* A village that has stopped being loyal, person by person, rises against its people, and its
+       people answer before anything is independent (2026-11-28, Ric: "the four-year gate bunches
+       breakaways together, and independence happens immediately before the parent faction responds").
+       Nothing calls this on a clock: it runs only while the people living there have, on average,
+       given up on the flag over them.
+
+       Until that date a village broke away the day its loyalty was under the line — except that none
+       could in a world's first four years, or for four years after it last broke, was taken or turned
+       out its leader. So every village that had gone under the line in those years went together on
+       the four-year mark, and the new people existed before its old one had heard. Now:
+       - a village rises only once its loyalty has stayed under the line for a while: 45 to 135 days,
+         the bolder whoever would lead it the sooner (`RISE_WAIT`; a guess). Villages that turn at
+         different times go at different times, and a bad month is not a revolt;
+       - nothing holds a village back by the calendar: four years, counted from the world's start too,
+         was the bug. What does hold one back is real: a garrison standing in it (`heldTo`, a year
+         after it was taken) — a place is not risen while the soldiers who took it are in it;
+       - the others that have had enough watch what happens to a rising, and act on it. One that comes
+         out free (let go, refused what it was offered, never answered, or fought for) emboldens them:
+         for a year after, a village of the same people waits half as long. One that is won back, or
+         taken back by force, starts their wait again from that day. Risings came in waves — 1848, the
+         Soviet republics in 1990–91 — each the news the next acted on, and governments fought the
+         first hard to stop the rest (Walter 2009, below). So they can bunch, but only because one
+         came first, never because a gate opened;
+       - a village that has risen pays no tax while it waits: refusing it is how a rising is known.
+         What it would have paid is still held against its old people, as it always was, so not
+         paying does not make it fonder of them;
+       - and the rising is answered (`answerRising`). */
+    const RISE_WAIT = 90 * DAY_HOURS, WIN_BACK = 60 * DAY_HOURS, YOURS_WAIT = 30 * DAY_HOURS;
+    function breakLine() { return 0.15 + S.rebel * 0.4; }
+    function unrest(v) {
+      const line = breakLine();
+      if (v.adults >= 10 && v.loyal < line) { if (v.lowSince == null) v.lowSince = t; }
+      else if (v.loyal > line + 0.05) v.lowSince = null;
+      if (v.rising || v.lowSince == null || v.adults < 10 || v.heldTo > t) return;   // not under a garrison
+      const bolder = t - factions[v.f].lostFree < YEAR ? 0.5 : 1;   // a sister village came out free this year
+      if (t - v.lowSince < RISE_WAIT * 0.5 * bolder) return;   // the shortest wait, before anybody is looked at
+      rise(v, bolder);
+    }
+    function boldest(list, prophets) {
+      const k = p => p.bold + circle(p) * 0.1 + (prophets && PROPHETS && isProphet(p) ? 1 : 0);   // TODO 15.11j: a prophet first
+      return list.slice().sort((a, b) => k(b) - k(a))[0];
+    }
+    function rise(v, bolder) {
       const f = factions[v.f];
       const here = people.filter(p => p.home === v.id && adult(p));
       if (here.some(p => p.id === f.leader)) {
-        /* The leader lives here and has lost the place: that is a leader
-           turned out, not a breakaway. */
-        v.broke = t;
-        const old = byId.get(f.leader);
+        /* The leader lives here and has lost the place: that is a leader turned out, not a breakaway. */
+        const old = byId.get(f.leader), next = boldest(here.filter(p => p !== old), false);
+        if (f.rule !== "elected" && (!next || t - v.lowSince < RISE_WAIT * (1.5 - next.bold) * bolder)) return;
+        v.broke = t; v.lowSince = null;
         if (f.rule === "elected") vote(f, false);
         else {
-          const next = here.filter(p => p !== old).sort((a, b) => (b.bold + circle(b) * 0.1) - (a.bold + circle(a) * 0.1))[0];
-          if (!next) return;
           f.leader = next.id; f.views = viewOf(next);
           note("coup", next.name + " has thrown " + (old ? old.name : "the old leader") + " out and taken " + f.name + ".", 3.5, v.x, v.y, f.id, "loyalty in " + v.name + ", where the leader lives, fell to " + r1(v.loyal) + "; " + next.name + " the boldest there");
           for (const p of people) if (p.f === f.id) p.loyal = clamp(p.loyal + 0.2 - Math.abs(viewOf(p) - viewOf(next)) * 0.15, 0, 1);
@@ -9655,26 +9696,146 @@
       if (!villages.some(o => o.alive && o.f === v.f && o !== v)) return;
       const rebels = here.filter(p => p.loyal < 0.5);
       if (rebels.length < 6) return;
-      const head = rebels.slice().sort((a, b) => (b.bold + circle(b) * 0.1 + (PROPHETS && isProphet(b) ? 1 : 0)) - (a.bold + circle(a) * 0.1 + (PROPHETS && isProphet(a) ? 1 : 0)))[0];   // TODO 15.11j: a prophet first
+      const head = boldest(rebels, true);
+      if (t - v.lowSince < RISE_WAIT * (1.5 - head.bold) * bolder) return;
+      /* Word of it reaches the leader at a runner's pace, about 40 km a day (a guess), and never the same day. */
+      const lead = byId.get(f.leader), lv = lead && villages[lead.home];
+      const km = lv ? Math.hypot(lv.x - v.x, lv.y - v.y) * TILE_METRES / 1000 : 0;
+      v.rising = { f: f.id, head: head.id, at: t, heard: t + Math.max(1, Math.ceil(km / 40)) * DAY_HOURS, how: "", until: 0, told: false };
+      count.risings++;
+      note("rising", v.name + " has risen against " + f.name + " under " + head.name + ". It waits on " + f.name + "'s answer.", 3.5, v.x, v.y, f.id,
+           rebels.length + " of " + here.length + " grown-ups there no longer loyal; the village's loyalty " + r1(v.loyal) + " for " + Math.round((t - v.lowSince) / DAY_HOURS) + " days, under " + r1(breakLine()));
+    }
+    /* How a people answers a rising, once word of it has come (called from `decide`, daily). Its leader
+       — or the watcher ruling it — lets it go, tries to win it back, or puts it down:
+       - putting it down needs the soldiers to (more than three in five of the fighting on both sides:
+         its own soldiers living elsewhere, against the rising's soldiers and a quarter of its
+         rebels, as a village defends), wars on (the setting), and is likelier the bolder and more
+         stubborn the leader, the more other villages are under the line and watching, and the fewer
+         other wars it is fighting. Walter (2009, *Reputation and Civil War*): governments fight a
+         breakaway hardest where other would-be breakaways are watching, to show them what it costs.
+         The rising becomes a people at war with it, and the war is the ordinary war: if the village
+         is taken back, it is back;
+       - winning it back remits its taxes for a year and feeds its hungry from the treasury, likelier
+         the warmer and less greedy the leader and the bigger a share of the people it is. Whether that
+         wins it is not decided here: it has two months, and it stays only if its people's own
+         loyalty, which moves with their taxes and their hunger like anybody's, comes back over the
+         line. Otherwise it goes, aggrieved;
+       - letting it go is likelier the less stubborn the leader and the more other wars there are, and
+         unlikelier the bigger the village and the more are watching. The two part without a grudge.
+       Every weight here is a guess, written as one; what the numbers were is under the note. */
+    function answerRising(f, lead) {
+      for (const v of villages) {
+        const r = v.rising;
+        if (!r || r.f !== f.id) continue;
+        if (!v.alive || v.f !== f.id) { v.rising = null; continue; }   // taken, or emptied, meanwhile
+        if (t < r.heard) continue;
+        if (r.how === "win") {
+          if (v.loyal > breakLine() + 0.05) {
+            v.rising = null; v.lowSince = null; v.broke = t; count.wonBack++; waitAgain(v);
+            note("rising", v.name + " has come back to " + f.name + ".", 3, v.x, v.y, f.id, "the village's loyalty " + r1(v.loyal) + ", over " + r1(breakLine() + 0.05));
+          } else if (t >= r.until) secede(v, "refused");
+          continue;
+        }
+        if (r.how) continue;
+        if (f.yours) {
+          if (!r.told) { r.told = true; note("rising", v.name + " has risen against " + f.name + ": it is yours to answer. Let it go, win it back, or put it down.", 2.5, v.x, v.y, f.id); }
+          if (t - r.heard >= YOURS_WAIT) secede(v, "unanswered");
+          continue;
+        }
+        const c = chooseAnswer(f, lead, v);
+        settleRising(v, c.how, c.why);
+      }
+    }
+    function riseOdds(f, v) {
+      let mine = 0, theirs = 0, rebels = 0;
+      for (const p of people) {
+        if (p.f !== f.id) continue;
+        if (p.home === v.id) { if (p.job === "soldier") theirs++; else if (adult(p) && p.loyal < 0.5) rebels++; }
+        else if (p.job === "soldier") mine++;
+      }
+      theirs += rebels * 0.25;
+      return { mine: mine, theirs: theirs, odds: mine / Math.max(1, mine + theirs) };
+    }
+    function chooseAnswer(f, lead, v) {
+      const b = ruling(lead, "bold", f), st = ruling(lead, "stub", f), w = ruling(lead, "warm", f), g = ruling(lead, "greed", f);
+      const o = riseOdds(f, v);
+      let wars = 0, watching = 0;
+      for (const x of factions) if (x.alive && x !== f && f.rel[x.id].war) wars++;
+      for (const x of villages) if (x !== v && x.alive && x.f === f.id && x.lowSince != null) watching++;
+      const share = v.pop / Math.max(1, f.pop);
+      const fight = S.war && o.odds > 0.6 ? b * 0.5 + st * 0.2 + (o.odds - 0.6) + watching * 0.1 - wars * 0.2 : -9;
+      /* Each time this village was already bought back counts against doing it again: a concession
+         that is only a wait for the next rising teaches the rest to rise (Walter 2009). */
+      const win = w * 0.5 + (1 - g) * 0.2 + share * 0.5 - v.bought * 0.2;
+      const go = 0.3 + (1 - st) * 0.2 + wars * 0.15 - watching * 0.1 - share;
+      const how = fight >= win && fight >= go ? "fight" : win >= go ? "win" : "let";
+      return { how: how, why: o.mine + " soldiers elsewhere against " + r1(o.theirs) + " who would fight for it; " + watching + " other villages under the line; " + wars + " other wars; it is " + Math.round(share * 100) + "% of the people" + (v.bought ? ", bought back " + v.bought + (v.bought === 1 ? " time" : " times") + " before" : "") + ". Put it down " + (fight > -9 ? r1(fight) : "(not able)") + ", win it back " + r1(win) + ", let it go " + r1(go) };
+    }
+    function settleRising(v, how, why) {
+      const r = v.rising, f = factions[r.f];
+      if (how === "win") {
+        r.how = "win"; r.until = t + WIN_BACK; v.won = t + YEAR; v.bought++;
+        note("rising", f.name + " has remitted " + v.name + "'s taxes for a year and will feed its hungry, to win it back.", 3, v.x, v.y, f.id, why);
+      } else secede(v, how, why);
+    }
+    /* Won back, or taken back by force: the others that have had enough start their wait again. */
+    function waitAgain(v) {
+      for (const o of villages) if (o !== v && o.alive && o.f === v.f && o.lowSince != null) o.lowSince = t;
+    }
+    /* The watcher's answer, for a people they rule: "let", "win" or "fight". */
+    function answer(vid, how) {
+      openUp();
+      const v = villages[vid];
+      if (!v || !v.alive || !v.rising || v.rising.how || t < v.rising.heard || !factions[v.f].yours) return "";
+      if (!["let", "win", "fight"].includes(how)) return "";
+      if (how === "fight" && !S.war) return "Wars are switched off in this world.";
+      if (how === "fight" && riseOdds(factions[v.f], v).odds <= 0.6) return "Too few soldiers to put it down.";
+      settleRising(v, how, "on your word");
+      return how;
+    }
+    /* It is independent: let go, put down by force (so at war), refused what was offered, or nobody answered. */
+    function secede(v, how, why) {
+      const f = factions[v.f], r = v.rising, was0 = v.f;
+      const here = people.filter(p => p.home === v.id && adult(p)), rebels = here.filter(p => p.loyal < 0.5);
+      v.rising = null; v.won = -1e9;
+      if (rebels.length < 6) {
+        v.lowSince = null; v.broke = t; waitAgain(v);
+        note("rising", v.name + "'s rising has come to nothing.", 2, v.x, v.y, f.id, rebels.length + " of " + here.length + " grown-ups there still against " + f.name);
+        return;
+      }
+      const was = r && byId.get(r.head), head = was && was.hp > 0 && was.home === v.id && rebels.includes(was) ? was : boldest(rebels, true);
       const names = new Set(factions.map(o => o.name));
       let name; do { name = R() < 0.5 ? "Free " + v.name : pick(F_FIRST) + " " + pick(F_LAST); } while (names.has(name) && names.size < 150);
       const nf = newFaction(name, viewOf(head));
       nf.era = f.era;   // TODO 15d
       nf.treasury = 0; nf.tax = Math.min(f.tax, S.tax); nf.harvest = Math.min(f.harvest, S.harvestTax || 0); nf.leader = head.id; nf.rule = f.rule === "elected" ? "elected" : "chief";
-      v.f = nf.id; v.broke = t; v.siege = 0;
+      v.f = nf.id; v.broke = t; v.siege = 0; v.lowSince = null;
       const refuge = villages.filter(o => o.alive && o.f === f.id).sort((a, b) => Math.hypot(a.x - v.x, a.y - v.y) - Math.hypot(b.x - v.x, b.y - v.y))[0];
-      let stayed = 0, leftN = 0;
+      let leftN = 0;
       for (const p of people) {
         if (p.home !== v.id) continue;
         const parent = !adult(p) ? (byId.get(p.mum) || byId.get(p.dad)) : null;
         const joins = adult(p) ? p.loyal < 0.5 : !parent || parent.loyal < 0.5;
-        if (joins) { p.f = nf.id; p.from = nf.id; p.loyal = 0.75; if (p.job === "soldier") p.job = "farmer"; stayed++; }
+        if (joins) { p.f = nf.id; p.from = nf.id; p.loyal = 0.75; if (p.job === "soldier") p.job = "farmer"; }
         else { rehome(p, refuge, "fled"); leftN++; }
       }
-      nf.rel[f.id].grief = 0.5; nf.rel[f.id].op = -0.5; f.rel[nf.id].grief = 0.9; f.rel[nf.id].op = -0.6;
+      /* Parting without a fight leaves next to no grudge; refused or unanswered, the grudge there always
+         was; fought over, a worse one on the side that lost it. */
+      const g = how === "let" ? [0, 0, 0.1, -0.1] : how === "fight" ? [0.6, -0.6, 0.9, -0.6] : [0.5, -0.5, 0.6, -0.4];
+      nf.rel[f.id].grief = g[0]; nf.rel[f.id].op = g[1]; f.rel[nf.id].grief = g[2]; f.rel[nf.id].op = g[3];
       count.secessions++;
-      note("secede", v.name + " has broken from " + f.name + " under " + head.name + " and calls itself " + nf.name + "." + (leftN ? " " + leftN + " who stayed loyal have left." : ""), 4, v.x, v.y, nf.id, rebels.length + " of " + here.length + " grown-ups there no longer loyal; the village's loyalty " + r1(v.loyal));
+      if (how === "let") count.letGo++;
+      const left = leftN ? " " + leftN + " who stayed loyal have left." : "";
+      const text = how === "let" ? f.name + " has let " + v.name + " go. It calls itself " + nf.name + ", under " + head.name + "." + left
+                 : how === "fight" ? v.name + " has broken from " + f.name + " under " + head.name + " and calls itself " + nf.name + ", but " + f.name + " will not let it go." + left
+                 : how === "unanswered" ? v.name + " has broken from " + f.name + ", which never answered it, under " + head.name + ", and calls itself " + nf.name + "." + left
+                 : v.name + " would not be won back: it has broken from " + f.name + " under " + head.name + " and calls itself " + nf.name + "." + left;
+      note("secede", text, 4, v.x, v.y, nf.id, why || (rebels.length + " of " + here.length + " grown-ups there no longer loyal; the village's loyalty " + r1(v.loyal)));
       census();
+      f.lostFree = t;   // the others that have had enough are bolder for a year (`unrest`)
+      v.brokeFrom = f.id;   // and if it is taken back by force, they are cowed (`take`)
+      if (how === "fight" && !f.rel[nf.id].war) { count.foughtFor++; startWar(f, nf, f.name + " has gone to war to bring " + v.name + " back.", why); }
     }
 
     /* ── what a war leaves (TODO 14b, 2026-11-19) ──────────────────────────
@@ -9921,6 +10082,10 @@
       let nv = null, went = 0;
       const captor = GOV && by.gov && by.gov.laws.unfree === "allowed" ? byId.get(by.leader) : null;
       v.f = by.id; v.siege = 0; v.broke = t;
+      if (v.brokeFrom === by.id) {   // a breakaway taken back by the people it left (2026-11-28, `unrest`)
+        v.brokeFrom = null; count.putDown++; waitAgain(v);
+        note("rising", by.name + " has taken " + v.name + " back.", 3, v.x, v.y, by.id);
+      }
       if (old.rel[by.id]) old.rel[by.id].lost++; if (by.rel[old.id]) by.rel[old.id].took++;   // TODO 14e
       if (terms) { by.treasury += v.till * 0.25; v.till *= 0.75; }   // TODO 15.6g: given up on terms: nothing burned, a quarter paid
       else {
@@ -13516,6 +13681,7 @@
         if (top && top !== lead && top.coins > lead.coins * 1.5 + 5) { f.leader = top.id; f.views = viewOf(top); note("leader", top.name + ", now the richest in " + f.name + ", has taken it over from " + lead.name + ".", 2.5, villages[top.home].x, villages[top.home].y, f.id); }
       }
       if (GOV) { lead = govern(f, byId.get(f.leader) || lead); if (!lead) return; }   // TODO 15c
+      if (S.rebel > 0) answerRising(f, lead);   // 2026-11-28: a village that has risen, answered
       if (MARRY) marriageDay(f, lead);   // TODO 15b
       if (ROAM && f.band) bandDay(f);   // TODO 15i
       /* Who holds the land (TODO 7c). */
@@ -14138,7 +14304,7 @@
       rainK: rainK, rainField: y => RAIN ? rainField(y, new Uint8Array(tiles)) : null,
       people: people, byId: byId, villages: villages, factions: factions,
       events: events, chatter: chatter, history: history,
-      step: step, advance: advance, season: season, rule: rule, order: order, orderVillage: orderVillage, declare: declare, set: set, moves: moves, taxOf: taxOf, activity: activity,
+      step: step, advance: advance, season: season, rule: rule, order: order, orderVillage: orderVillage, declare: declare, answer: answer, set: set, moves: moves, taxOf: taxOf, activity: activity,
       /* Asked from outside, perhaps just after somebody was given another home. */
       /* And it must leave no mark. How much a village still has to put by is
          worked out once an hour, from its store at the moment it is first

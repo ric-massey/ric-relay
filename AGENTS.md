@@ -631,6 +631,15 @@ nobody had linked was a page nobody could find.
   a harvest window back in. Every mechanism it brought (harvest, putting by, asking a neighbour,
   carers, famine migration) was added because a year-long run starved without it — measure a
   year before removing one.
+  **A breakaway is a rising, and it is answered** (2026-11-28, Ric: "the four-year gate bunches
+  breakaways together, and independence happens immediately before the parent faction responds";
+  README, "Risings, answered"). A village rises after its loyalty has stayed under the line for weeks,
+  and stays its people's until they let it go, win it back or go to war over it (`unrest`,
+  `answerRising`). Ric's rule for the fix: it has to make the world more realistic, not less. So
+  what holds a village back is real — a garrison in it — never a calendar: don't put back a gate
+  counted from the world's start (it sent every breakaway on day 1460) or a cool-down, and don't make
+  risings wait their turn. They may come in waves, because a rising that comes out free emboldens the
+  rest. And don't make independence happen the day loyalty crosses the line. `test/risings.test.mjs` holds it; `test/breakaways.mjs` measures bunching.
   **The watcher can rule a faction** (Ric, 2026-11-14): tax, army, relief and war or peace on that
   people's page in the Inspector (the Factions tab until TODO 21), a tax and relief per village, and
   the `live` settings changed mid-run in the Rules drawer (the World tab until TODO 21). Only settings the engine reads as it goes may be marked live; a world nobody rules must stay
@@ -740,7 +749,10 @@ nobody had linked was a page nobody could find.
   setting and every seed is a new world from that date. Rules it leaves: **a written or surveyed border moves
   only with a village** (taken, ceded, married, broken away) — never add drift by strength to it (Ric: "Only by
   an event"); **the page is sent `landCode`, not `owner`** (a village's id, or −(2 + people × 8 + kind)), and
-  only a village's, written and surveyed land are lined on the map — a frontier is a band, never a line.
+  since 2026-11-28 the map does not colour land by who holds it (only the "Who holds the land" layer does), and
+  borders are lines, off until switched on in the ⋯ menu — solid where settled (a village's, written or surveyed
+  land), dotted where only a frontier or a range (Ric: "they shouldn't be highlights. They should be lines.
+  Similar to maps"). Don't put the wash back on the plain map or turn the borders on by default.
   **Field work is done together, and friends count** (same day; README, "Working together, and friends"; Ric:
   "They are perfectly spaced apart. Why", then "They like being around friends more too"): a farmer joins a
   housemate's, a friend's or a neighbour's line and works along a row, and a friend weighs more in who somebody

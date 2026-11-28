@@ -720,9 +720,21 @@ faked."*)
   15 km (never a walled one, at most every twenty days), are driven off by two soldiers to their
   three, and take at most a third of it. Only bandits of a place with a boat turn pirate, and a port
   is shut while an enemy place with a boat is near.
-- **Breakaway.** A village whose people's average loyalty falls below the "Breaking away" setting
-  declares itself a new faction. If the leader lives there, it's a coup instead. A prophet is first
-  in line to head it.
+- **Breakaway.** A village whose people's average loyalty has stayed below the "Breaking away" line
+  (0.15 + 0.4 × the setting) for 45 to 135 days rises; the bolder whoever would lead it, the
+  sooner (a guess). A prophet is first in line to head it. If the leader lives there, it's a coup
+  or an early vote instead. No calendar holds a village back, but a garrison standing in it does.
+  A risen village pays no tax, though the tax still weighs on its people's loyalty. The others
+  that have had enough watch: one that comes out free makes them bolder (half the wait, for a
+  year), and one won back or taken back by force starts their wait again, so risings can come in
+  waves, each one the news the next acts on. Word reaches the leader at about 40 km a day, at
+  least a day. The leader then lets it go (no grudge), wins it back (no sale or harvest tax for
+  a year and its hungry fed; it stays only if its loyalty comes back over the line within two
+  months; less likely each time that village was already bought back), or puts it down (it becomes
+  a people at war with them, and taking it back brings it back). Putting it down needs more than three in five of the fighting on their side, and is
+  likelier the bolder and more stubborn the leader and the more other villages are watching
+  (Walter 2009, *Reputation and Civil War*). The weights are guesses. A watcher ruling the people
+  answers instead, or after 30 days it goes.
 - **Revolution.** A people ruled by a chief or the rich, whose disloyal outnumber the loyal soldiers
   two to one, fights a civil war in which as many fall on each side as the smaller side can manage.
   The winners then choose by their own leaning: people who believe in sharing vote; others follow
@@ -1246,7 +1258,7 @@ node -e "const P=require('./projects/world-builder/people.js');for(const g of P.
 - **property** — Land as property (Held, inherited, sold and pledged / Held and inherited, never sold / Shared out by need each month (simpler); default Held, inherited, sold and pledged). A family's fields stay with it however many they are, and are worked by others for half when it has too few hands; they pass by its people's custom, to all the children or the eldest, split up as they go.
 - **govern** — Government (Councils, officials and laws / The leader alone (simpler); default Councils, officials and laws). A ruler must carry those with the say: the great families, the elders, or everybody.
 - **term** — A vote every (1–20; default 6). Wherever leaders are voted for — from the start, or after a revolution brings in votes.
-- **rebel** — Breaking away (0–1; default 0.5; *live*). How unhappy a village has to be before it declares itself its own faction.
+- **rebel** — Breaking away (0–1; default 0.5; *live*). How unhappy a village has to be, for weeks on end, before it rises against its people. They answer before it is its own faction: let it go, try to win it back, or fight for it.
 - **riots** — Food riots (on / off; default on). When enough of a village's hungry can see food that is not theirs — a full store, a rich family's larder, a cart leaving — they take it together and pay what they think fair, as most food riots did.
 - **bandits** — Bandits (on / off; default on). In hard times the hungry, the landless and the dishonest may take to robbing for a living: lying in wait for carts on the roads, and as a band, raiding the store of a weakly held village.
 

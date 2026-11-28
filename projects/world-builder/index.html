@@ -1412,7 +1412,7 @@
     for (const id of ["people-search", "people-settlement", "people-faction", "people-job"]) $(id).value = "";
     rate = values.rate; paused = false; picked = null; follow = false; lag = 0; land = null; reached = 0;
     slotOf = new Map();
-    snap = null; vs = []; fs = []; hearthArr = null; rainArr = null; rainPic = null; wornArr = null; landNow = null; landStale = false; bigAt = 0; landDirty = null; washKey = ""; chunks.clear(); washPic = null; fieldBlocks.clear(); fieldsFor = null; housesFor = null; houses = null; mips = []; painting = null; asked = false; askedAt = 0; askGap = 0; jump = false; borders = null;
+    snap = null; vs = []; fs = []; hearthArr = null; rainArr = null; rainPic = null; wornArr = null; landNow = null; landStale = false; bigAt = 0; landDirty = null; washKey = ""; chunks.clear(); washPic = null; fieldBlocks.clear(); fieldsFor = null; housesFor = null; houses = null; mips = []; painting = null; asked = false; askedAt = 0; askGap = 0; jump = false; borders = null; bordersFrom = null;
     newsSince = -1; headQueue = []; headNow = null; headUntil = 0; startPeople = 0; lastProbs = ""; seen = []; pins = []; legendKey = ""; lastLook = null; keyOpen = false; newsFilter = "all"; peopleAll = false;
     paneData = null; paneAsked = false; paneWant = false; ruleMsg = "";
     setHash(toHash(true));
@@ -1529,6 +1529,7 @@
     menuButton(more, m => { m.textContent = ""; m.appendChild(head("At 1× a day takes five minutes")); for (const r of PEOPLE_SPEEDS) m.appendChild(item(speedName(r) + (r === 16 ? " — the fastest that keeps to the clock" : r === 1000 ? " — as fast as this computer goes" : ""), () => setRate(r), r === rate)); });
   }
   function setLayer(k) {
+    if ((k === "land") !== (viewMode === "land") && landNow) landStale = true;   // its wash is painted only for it
     viewMode = k;
     $("layer-btn").textContent = "Layer: " + LAYERS.find(l => l[0] === k)[1] + " ▾";
     legendKey = ""; drawLegend();
@@ -1575,6 +1576,7 @@
     m.appendChild(document.createElement("hr"));
     m.appendChild(item("Whole world", fit));
     m.appendChild(item((showUnits ? "Hide" : "Show") + " armies' units", () => { showUnits = !showUnits; }));
+    m.appendChild(item((showBorders ? "Hide" : "Show") + " borders", () => { showBorders = !showBorders; }, showBorders, "Lines where one people's land ends: solid where settled, dotted where only a frontier"));
     m.appendChild(item("The map key", () => { setTab("world"); keyOpen = true; pane(); }));
     m.appendChild(item("Copy link to these settings", () => $("share").click()));
     m.appendChild(item("Start again", startRun));
@@ -1914,7 +1916,7 @@
     /* Land with a line round it: a village's own, and a people's written or surveyed land. A frontier,
        reach and a range are soft: washed, never lined (Ric, 2026-11-27: "Band and line"). */
     const lined = i => { const k = kindOf(i); return k === 9 || k === 2 || k === 3 ? whose(i) : -1; };
-    return { i: 0, n, cols, big, d, wd, whose, kindOf, lined, tints, fullOf, img, wimg, g, wg };
+    return { i: 0, n, cols, big, d, wd, whose, kindOf, lined, tints, fullOf, img, wimg, g, wg, claims: viewMode === "land" };
   }
   let painting = null;
   function paintMore(limit) {
@@ -1935,7 +1937,7 @@
       const cg = c.getContext("2d"); cg.imageSmoothingEnabled = true; cg.drawImage(src, 0, 0, c.width, c.height);
       mips.push(c); src = c;
     }
-    if (!P.big) borders = bordersOf(P.whose, P.lined, P.cols, P.n / P.cols);
+    borders = null; bordersFrom = P;   // worked out when they are first drawn (`drawBorders`)
   }
   /* Only the blocks that changed (pass 4, above): the same squares worked out the same way, put
      into the picture a block at a time, and the halved copies brought up to date round them. */
@@ -1958,32 +1960,91 @@
       }
     }
     landDirty = null;
-    if (!P.big) borders = bordersOf(P.whose, P.lined, cols, rows);
+    borders = null; bordersFrom = P;
   }
-  /* A line wherever one faction's land meets another's: left, top, width
-     and height of each, in squares. */
-  /* Where two peoples' land meets, a pale line (the list itself). Where a people's land meets
-     land nobody holds, a thin line of its own colour (`out.outer`, by faction; 2026-11-25), so a
-     territory reads as a shape and not only as a stain on the ground. */
-  /* Since TODO 24 only lined land (`lined`: a village's, written, surveyed) gets either line; where
-     one people's reach meets another's the frontier is a soft band, washed and not lined. */
-  function bordersOf(whose, lined, cols, rows) {
-    const out = [], outer = new Map(), edge = (f, x, y, w, h) => { let l = outer.get(f); if (!l) outer.set(f, l = []); l.push(x, y, w, h); };
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const i = y * cols + x, a = lined(i), aw = a >= 0 ? a : whose(i);
-      if (a < 0) {
-        if (x + 1 < cols) { const o = lined(i + 1); if (o >= 0 && aw < 0) edge(o, x + 1, y, 0.14, 1); }
-        if (y + 1 < rows) { const o = lined(i + cols); if (o >= 0 && aw < 0) edge(o, x, y + 1, 1, 0.14); }
-        continue;
+  /* Borders, as lines (2026-11-28, Ric: "they shouldn't be highlights. They should be lines. Similar
+     to maps"). Off unless switched on (`showBorders`, the map's ⋯ menu), and never a colour on the
+     land. A line runs along every square edge where the people holding one side is not the people
+     holding the other — or nobody — so a people's land reads as a shape, and the villages inside one
+     people have no line between them, as the provinces of a country on an atlas need not. As maps
+     draw them: solid where the border is settled (a village's own land, or land a people has written
+     down or surveyed — `lined`), dotted where it is not (a frontier, a reach, a band's range), which
+     is how an atlas draws a boundary that is undefined. Kept as two paths in squares, the edges
+     joined into lines and their corners rounded, and worked out when first drawn after the land was painted, so a
+     world with them off pays nothing and a big land has them too. */
+  let bordersFrom = null, showBorders = false;
+  function bordersOf(P) {
+    const { whose, lined } = P, cols = P.cols, rows = P.n / P.cols, C = cols + 1;
+    /* 0 nothing, 1 settled, 2 soft, for the edge between squares i and j. */
+    const kind = (i, j) => {
+      const a = whose(i), b = whose(j);
+      if (a === b) return 0;
+      return (a < 0 || lined(i) >= 0) && (b < 0 || lined(j) >= 0) ? 1 : 2;
+    };
+    /* Every unit edge, as the two grid corners it joins (corner id y × (cols + 1) + x), by kind. */
+    const ends = [new Map(), new Map(), new Map()], edges = [[], [], []];
+    const add = (k, a, b) => {
+      const id = edges[k].length / 2; edges[k].push(a, b);
+      for (const c of [a, b]) { const l = ends[k].get(c); if (l) l.push(id); else ends[k].set(c, [id]); }
+    };
+    for (let y = 0; y < rows; y++) for (let x = 0; x + 1 < cols; x++) { const k = kind(y * cols + x, y * cols + x + 1); if (k) add(k, y * C + x + 1, (y + 1) * C + x + 1); }
+    for (let y = 0; y + 1 < rows; y++) for (let x = 0; x < cols; x++) { const k = kind(y * cols + x, (y + 1) * cols + x); if (k) add(k, (y + 1) * C + x, (y + 1) * C + x + 1); }
+    /* Joined into lines: from each edge not yet used, onward through every corner that only two
+       edges of the kind meet at; then the corners cut twice (Chaikin), so a line follows the land's
+       shape the way a drawn border does, rather than stepping square by square. A line's ends, where
+       three peoples meet, stay where they are. */
+    const out = [new Path2D(), new Path2D(), new Path2D()];
+    for (let k = 1; k <= 2; k++) {
+      const E = edges[k], used = new Uint8Array(E.length / 2), at = ends[k];
+      const other = (e, c) => E[e * 2] === c ? E[e * 2 + 1] : E[e * 2];
+      const walk = (e, c, line) => {   // from corner c along edge e, onward
+        for (;;) {
+          used[e] = 1; c = other(e, c); line.push(c);
+          const l = at.get(c); if (l.length !== 2) return;
+          e = l[0] === e ? l[1] : l[0]; if (used[e]) return;
+        }
+      };
+      for (let e = 0; e < used.length; e++) {
+        if (used[e]) continue;
+        const a = E[e * 2], fwd = [a]; walk(e, a, fwd);
+        const back = [], la = at.get(a);
+        if (la.length === 2) { const e2 = la[0] === e ? la[1] : la[0]; if (!used[e2]) walk(e2, a, back); }
+        let pts = back.reverse().concat(fwd).map(c => [c % C, Math.floor(c / C)]);
+        const closed = pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1];
+        for (let r = 0; r < 2 && pts.length > 2; r++) {
+          const n = [];
+          if (!closed) n.push(pts[0]);
+          for (let i = 0; i + 1 < pts.length; i++) {
+            const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+            n.push([x0 * 0.75 + x1 * 0.25, y0 * 0.75 + y1 * 0.25], [x0 * 0.25 + x1 * 0.75, y0 * 0.25 + y1 * 0.75]);
+          }
+          if (!closed) n.push(pts[pts.length - 1]); else n.push(n[0]);
+          pts = n;
+        }
+        const p = out[k]; p.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]);
       }
-      if (x + 1 < cols) { const o = lined(i + 1), ow = o >= 0 ? o : whose(i + 1); if (o >= 0 && o !== a) out.push(x + 0.875, y, 0.25, 1); else if (ow < 0) edge(a, x + 0.86, y, 0.14, 1); }
-      if (y + 1 < rows) { const o = lined(i + cols), ow = o >= 0 ? o : whose(i + cols); if (o >= 0 && o !== a) out.push(x, y + 0.875, 1, 0.25); else if (ow < 0) edge(a, x, y + 0.86, 1, 0.14); }
     }
-    out.outer = outer;
-    return out;
+    return { hard: out[1], soft: out[2] };
+  }
+  function drawBorders(s, ox, oy) {
+    if (!showBorders || !land || !bordersFrom) return;
+    if (!borders) borders = bordersOf(bordersFrom);
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+    ctx.lineJoin = "round";
+    const px = v => v / s;
+    /* A light line on a dark casing, so it reads over this dark map's forest, grass and sand alike:
+       solid where settled, dots where not. */
+    for (const [path, soft] of [[borders.hard, false], [borders.soft, true]]) {
+      ctx.lineCap = soft ? "round" : "butt";
+      ctx.setLineDash(soft ? [px(0.01), px(5)] : []);
+      ctx.strokeStyle = "rgba(8,10,12,.7)"; ctx.lineWidth = px(soft ? 4.5 : 4); ctx.stroke(path);
+      ctx.strokeStyle = "rgba(238,230,214,.95)"; ctx.lineWidth = px(soft ? 2.2 : 1.6); ctx.stroke(path);
+    }
+    ctx.restore();
   }
   function paintSquares(P, from, end) {
-    const { n, cols, big, d, wd, whose, kindOf, lined, tints, fullOf } = P;
+    const { d, wd, whose, kindOf, tints, fullOf } = P;
     for (let i = from; i < end; i++) {
       /* Paler where it has been harvested, and washed with the colour of
          whoever holds it. */
@@ -1993,18 +2054,17 @@
       let wr = 120, wgg = 108, wb = 80, wa = pale;
       /* Water is never washed with a people's colour (2026-11-27): orange over a river's blue made
          it grey, and a river read as a road. It still counts as theirs; it is only not painted so. */
-      const a = world.ground && world.ground[i] <= 2 ? -1 : whose(i);
+      /* Who holds it is not painted on the land (2026-11-28, Ric: "make it so borders are not on the map.
+         But they are a toggle. And they shouldn't be highlights. They should be lines. Similar to maps"):
+         only the "Who holds the land" layer washes it, in the wash alone; the borders are lines
+         (`bordersOf`), drawn when they are switched on. */
+      const a = !P.claims || (world.ground && world.ground[i] <= 2) ? -1 : whose(i);
       if (a >= 0) {
         /* A village's land the full wash; a people's land outside its villages lighter, a frontier
            and a range lightest of all (TODO 24). */
         const k = kindOf(i), c = tints[a], t = k === 9 ? 0.3 : k === 0 ? 0.11 : k === 4 ? 0.08 : 0.2;
-        r += (c[0] - r) * t; gg += (c[1] - gg) * t; b += (c[2] - b) * t;
         const A = 1 - (1 - wa) * (1 - t);
         wr = (wr * wa * (1 - t) + c[0] * t) / A; wgg = (wgg * wa * (1 - t) + c[1] * t) / A; wb = (wb * wa * (1 - t) + c[2] * t) / A; wa = A;
-        if (big) {
-          const x = i % cols, la = lined(i), ro = x + 1 < cols ? lined(i + 1) : -1, bo = i + cols < n ? lined(i + cols) : -1;
-          if (la >= 0 && ((ro >= 0 && ro !== la) || (bo >= 0 && bo !== la))) { r += (255 - r) * 0.55; gg += (255 - gg) * 0.55; b += (255 - b) * 0.55; wr = 255; wgg = 255; wb = 255; wa = Math.max(wa, 0.55); }
-        }
       }
       const k = i * 4; d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255;
       wd[k] = wr; wd[k + 1] = wgg; wd[k + 2] = wb; wd[k + 3] = wa * 255;
@@ -2576,7 +2636,7 @@
     const f = snap, L = LAYERS.find(l => l[0] === viewMode);
     let body = "";
     if (viewMode === "faction" || viewMode === "land") body = fs.filter(x => x.alive).map(x => "<span class='key'><b style='background:" + factionColour(x.id) + "'></b>" + factionMark(x.id) + " · " + esc(x.name) + "</span>").join("") +
-      (viewMode === "land" ? "<span class='more'>The land is washed in the colour of the people whose village holds it; a white edge is a border.</span>" : "");
+      (viewMode === "land" ? "<span class='more'>The land is washed in the colour of the people whose village holds it. Borders are in the ⋯ menu.</span>" : "");
     else if (viewMode === "mood") body = ramp([MOOD[0], MOOD[12], MOOD[23]], "unhappy", "content");
     else if (viewMode === "views") body = swatch(BELIEF[1], "each should keep what they grow") + swatch(BELIEF[2], "what is grown should be shared") + swatch(BELIEF[0], "sees both sides");
     else if (viewMode === "wealth") body = ramp([FAST[0], FAST[12], FAST[23]], "no coins", "40 or more");
@@ -2604,7 +2664,7 @@
   /* Headlines (TODO 21f; Ric: "Headline line"). How big an event is (the engine's weight) and how much
      it matters to what the visitor follows are ranked apart: a famine is weighed 2.5, so a fixed
      line at 3.5 would never show one. One at a time, six seconds each; News keeps them all. */
-  const BIG_KINDS = new Set(["famine", "war", "taken", "secede", "coup", "peace", "gone", "subject"]);
+  const BIG_KINDS = new Set(["famine", "war", "taken", "secede", "rising", "coup", "peace", "gone", "subject"]);
   let newsSince = -1, headQueue = [], headUntil = 0, headNow = null;
   function takeNews(list) {
     for (const e of list) {
@@ -2751,26 +2811,7 @@
         ctx.fillStyle = "#6b4a2a"; ctx.beginPath(); ctx.moveTo(x - l / 2, y); ctx.quadraticCurveTo(x, y + b * 2, x + l / 2, y); ctx.quadraticCurveTo(x, y + b * 0.4, x - l / 2, y); ctx.fill();
       }
     }
-    if (land && borders && borders.outer) for (const [fi, l] of borders.outer) {
-      ctx.globalAlpha = 0.9; ctx.fillStyle = factionColour(fi); ctx.beginPath();
-      for (let i = 0; i < l.length; i += 4) {
-        const x = ox + l[i] * s, y = oy + l[i + 1] * s;
-        if (x > W || y > H || x + s < 0 || y + s < 0) continue;
-        /* The thin side is 0.14 of a square, kept between one and three pixels at any zoom. */
-        const tw = l[i + 2] < 1 ? Math.min(3, Math.max(1, l[i + 2] * s)) : l[i + 2] * s, th = l[i + 3] < 1 ? Math.min(3, Math.max(1, l[i + 3] * s)) : l[i + 3] * s;
-        ctx.rect(l[i + 2] < 1 && l[i] % 1 ? x + l[i + 2] * s - tw : x, l[i + 3] < 1 && l[i + 1] % 1 ? y + l[i + 3] * s - th : y, tw, th);
-      }
-      ctx.fill(); ctx.globalAlpha = 1;
-    }
-    if (land && borders && borders.length) {
-      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath();
-      for (let i = 0; i < borders.length; i += 4) {
-        const x = ox + borders[i] * s, y = oy + borders[i + 1] * s;
-        if (x > W || y > H || x + s < 0 || y + s < 0) continue;
-        ctx.rect(x, y, borders[i + 2] * s, borders[i + 3] * s);
-      }
-      ctx.fill();
-    }
+    drawBorders(s, ox, oy);
 
     /* Towns and cities, as one block the size of their built-up area, out where the houses are too
        small to see (TODO 8). */
@@ -2921,7 +2962,7 @@
        everyday ones (a wall, a workplace, grain to spare) stay in News. */
     const MARK = { famine: "#ef8a7c", war: "#ef8a7c", taken: "#ef8a7c", sacrifice: "#ef8a7c", witch: "#ef8a7c", coup: "#ef8a7c",
                    peace: "#8fd39a", ally: "#8fd39a", founded: "#8fd39a", wed: "#8fd39a",
-                   tribute: "#e0a340", threat: "#e0a340", secede: "#e0a340", riot: "#e0a340", subject: "#e0a340", bandit: "#e0a340", gone: "#98a8a5", faith: "#c9a0dc" };
+                   tribute: "#e0a340", threat: "#e0a340", secede: "#e0a340", rising: "#e0a340", riot: "#e0a340", subject: "#e0a340", bandit: "#e0a340", gone: "#98a8a5", faith: "#c9a0dc" };
     /* Everything written on the map takes its room from one list, so no two words ever overlap. */
     const taken = named.slice();
     const room = b => { if (taken.some(o => b[0] < o[0] + o[2] && o[0] < b[0] + b[2] && b[1] < o[1] + o[3] && o[1] < b[1] + b[3])) return false; taken.push(b); return true; };
@@ -3498,7 +3539,7 @@
       keeper.send({ t: "do", seq: ++seq, what: "wed", a: [c.f, c.o, pa.id, pb.id] });
       wedPick = null; return;
     }
-    if (mode === "people" && ["rule", "ftax", "fharvest", "army", "relief", "land", "unfree", "vtax", "vrelief", "vreset", "war", "peace", "ally", "trade", "tribute", "stop", "live"].includes(a[0])) {
+    if (mode === "people" && ["rule", "ftax", "fharvest", "army", "relief", "land", "unfree", "vtax", "vrelief", "vreset", "vlet", "vwin", "vfight", "war", "peace", "ally", "trade", "tribute", "stop", "live"].includes(a[0])) {
       /* A decision is the keeper's to carry out, from what stands in the
          world at that moment; the panel is drawn again when it says it has
          (`hear`, "did"), with whatever the other side answered. */
@@ -3705,6 +3746,9 @@
       "<div class='row'><span class='lbl'>Who holds the land</span><button class='btn' data-go='land:" + f.id + "'>" + (LAND[f.yours.land] || LAND.family) + "</button></div>" +
       (coins ? "<div class='row'><span class='lbl'>Treasury buys bread for the hungry</span><button class='btn' data-go='relief:" + f.id + "' aria-pressed='" + f.yours.relief + "'>" + (f.yours.relief ? "Yes" : "No") + "</button></div>" : "") +
       (f.gov ? "<div class='row'><span class='lbl'>Unfree people</span><button class='btn' data-go='unfree:" + f.id + "'>" + ({ keep: "Kept", free: "Set free", forbid: "Forbidden" }[f.yours.unfree] || "As the law says") + "</button></div>" : "") +
+      own.filter(v => v.rising === "ask").map(v => "<div class='row'><span class='lbl'>" + esc(v.name) + " has risen against you</span>" +
+        "<button class='btn' data-go='vlet:" + v.id + "'>Let it go</button><button class='btn' data-go='vwin:" + v.id + "'>Win it back</button>" +
+        (d.war ? "<button class='btn' data-go='vfight:" + v.id + "'>Put it down</button>" : "") + "</div>").join("") +
       (coins && own.length ? "<h4>Each village</h4>" + own.map(v => {
         const set = v.tax != null, rel = v.relief == null ? "as " + esc(f.name) : v.relief ? "feeds its hungry" : "no relief";
         return stepRow(esc(v.name) + " \u00b7 " + v.pop + " people", pctOf(v.taxNow) + (set ? "" : "*"), "vtax:" + v.id,
@@ -3893,7 +3937,7 @@
     out += fold("counts", "Every count (" + rows.length + ")", "<dl class='kv'><dt>People alive</dt><dd>" + st.people + "</dd><dt>Average age</dt><dd>" + num(st.meanAge, 0) + "</dd><dt>Daily food need (adult-day rations)</dt><dd>" + num(d.need, 1) + "</dd><dt>Food in village stores (rations)</dt><dd>" + num(d.stores, 1) + "</dd>" +
       (d.money === "coins" ? "<dt>Coins in the world</dt><dd>" + num(st.money, 0) + "</dd><dt>Held by the richest tenth</dt><dd>" + pct(st.topShare) + "</dd>" : "") +
       rows.map(k => "<dt>" + esc(counterName(k)) + "</dt><dd>" + num(st[k], Number.isInteger(st[k]) ? 0 : 1) + "</dd>").join("") + "</dl>");
-    out += fold("key", "The map key, and rules of thumb", "<p class='small'>Circles are people, in their people's colour; smaller circles are children; a white ring is a leader. Zoom in to see who is near and what they are doing, what they say in a bubble over them, and the tools, packs, weapons and shields they carry. Filled squares are villages, with their people's letter; a thin line round the fields is the edge of the land a village (or a people that writes things down) holds. A dashed ring says a famine, a siege or a sickness, and where, for as long as it lasts; a dark box with a sentence is something that happened there in the last three days. A solid white ring is what you selected; a dashed one, the person you follow.</p>" +
+    out += fold("key", "The map key, and rules of thumb", "<p class='small'>Circles are people, in their people's colour; smaller circles are children; a white ring is a leader. Zoom in to see who is near and what they are doing, what they say in a bubble over them, and the tools, packs, weapons and shields they carry. Filled squares are villages, with their people's letter; with borders switched on (⋯ menu), a solid line is a settled border between peoples, or round a people's land, and a dotted one a frontier or a range nobody has fixed. A dashed ring says a famine, a siege or a sickness, and where, for as long as it lasts; a dark box with a sentence is something that happened there in the last three days. A solid white ring is what you selected; a dashed one, the person you follow.</p>" +
       "<p class='small'>At 1× a day takes five minutes. A square of the map is 250 metres. A ration feeds one adult for one day; children need less, more as they grow. “Days of food” in a store is that store over what the people who live there need now: an estimate, not a promise anybody can reach it.</p>", keyOpen);
     return out;
   }
@@ -3905,7 +3949,7 @@
     const what = a.what === "set" && it ? esc(it.label) + ": " + esc(settingWords(it, a.from)) + " → " + esc(settingWords(it, a.to))
       : a.what === "rule" ? (a.to ? "Took over the decisions of " : "Handed back ") + esc(a.on)
       : ["war", "peace", "ally", "trade", "tribute", "stop", "wed"].includes(a.what) ? esc(a.on) + ": " + esc({ war: "declared war on", peace: "offered peace to", ally: "alliance with", trade: "trade deal with", tribute: "demanded tribute from", stop: "stopped paying", wed: "a marriage with" }[a.what]) + " " + esc(a.other) + (a.from !== a.to ? " (" + esc(String(a.from)) + " → " + esc(String(a.to)) + ")" : ", refused")
-      : esc(a.on) + ": " + esc({ ftax: "tax", fharvest: "harvest tax", army: "under arms", relief: "relief", land: "who holds the land", unfree: "unfree people", vtax: "tax", vrelief: "relief", vreset: "same as all" }[a.what] || a.what) +
+      : esc(a.on) + ": " + esc({ ftax: "tax", fharvest: "harvest tax", army: "under arms", relief: "relief", land: "who holds the land", unfree: "unfree people", vtax: "tax", vrelief: "relief", vreset: "same as all", vlet: "let it go", vwin: "won it back", vfight: "put it down" }[a.what] || a.what) +
         (a.from !== a.to && a.from != null ? " " + esc(typeof a.from === "number" ? pct(a.from) : String(a.from)) + " → " + esc(typeof a.to === "number" ? pct(a.to) : String(a.to)) : "");
     return "<li><span class='yr'>" + dayYear(a.day) + "</span> " + what + "</li>";
   }

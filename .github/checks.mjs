@@ -146,6 +146,7 @@ const SUITES = [
   ['world-builder decisions', ['projects/world-builder/test/decisions.test.mjs']],
   // Ruling a faction, live settings and grain trade: decisions do what they say, are felt, conserve coins.
   ['world-builder rule and grain', ['projects/world-builder/test/rule.test.mjs']],
+  ['world-builder risings', ['projects/world-builder/test/risings.test.mjs']],   // 2026-11-28, about a minute
   // War has to be fed: rations, resupply at home, slow raising, the wounded go home.
   ['world-builder war', ['projects/world-builder/test/war.test.mjs']],
   // Settings mean what they say: coins, inherited natures, land-fed villages, leaders' armies, revolutions.

@@ -44,6 +44,8 @@ what has shipped from future direction, including the shared daily clock and rem
 | `test/bench.mjs` | Not a check — the People engine's speed, measured the same way every time: `node --expose-gc test/bench.mjs`. Its numbers are one machine's and go in `TODO.md`'s speed log. "visited" is the share of person-steps on which anybody was looked at. |
 | `test/walking.test.mjs` | Quick check that the walking short cuts only make the engine faster: the same engine with them off (`create(options, { plainWalking: true })`) must give the identical world — packed villages, deaths, people moved or killed from outside, a crowd placed at once. |
 | `test/dozing.test.mjs` | Quick check that passing over people with nothing to do (TODO item 2) only makes the engine faster: against the engine run the long way round, hour by hour, with `{ audit: true }` making the short cuts check themselves — an ordinary country, a packed village, war, a hungry winter, a shared store, real-size bodies, nobody talking, people changed from outside, a fight at night, moving house, time handed over in frames (with and without the page's word that it touched nobody), and a dense small country. |
+| `test/risings.test.mjs` | Quick check on risings (2026-11-28): a village under the line rises after weeks, not at once and not only after four years; it is still its people's until answered; a garrison holds a village back, a risen village pays no tax and one let go makes the rest bolder; the watcher can let one go, win it back or put it down. About a minute. |
+| `test/breakaways.mjs` | Not a check: the day each village broke away over several seeds and every rising's note, with how many came within 30 days of another. `node test/breakaways.mjs [years] [seed ...]`. |
 | `test/keeper.test.mjs` | Quick check on the keeper and on people having no top: a world run through the keeper at any speed, read all the while, is the engine's own world; a frame says what the world says; panels, a tap and orders go through; the quiet try-out reports a speed and leaves nothing running; the slider's sweep is what it was and a typed number goes past it; and the two files come out whole when written out again as a worker's text. |
 | `test/time-food.test.mjs` | Quick clock/food checks: identical timelines through frames/hours/batches, daily rations, children/parents, crop stocks, reserves, aging, imminent elections and inheritance. |
 | `test/travel.test.mjs` | Quick travel checks: a detour out of a U-shaped crowd without teleporting/overlap, real equal-price market visits, conserved coins and closed borders. |
@@ -311,8 +313,12 @@ What adds up from that:
 - **War** needs a grievance (thefts, killings, a lost village), or hunger and no land left, and a
   leader bold enough who thinks it can be won. Soldiers march on the nearest enemy village; an
   undefended village is taken. Peace comes when a side is tired enough.
-- **Breakaways** happen when a village's own people have, on average, stopped being loyal. If the
-  leader lives there it is a coup or an early vote instead.
+- **Breakaways** happen when a village's own people have, on average, stopped being loyal, and stayed
+  that way for 45 to 135 days, and no garrison stands in it. The village rises and stops paying
+  tax, and its people answer before it is independent: let it go, win it back with a year without
+  tax, or put it down in a war. A rising that comes out free makes the others bolder; one won or
+  taken back makes them start their wait again. If the leader lives there it is a coup or an early
+  vote instead ("Risings, answered", at the end).
 - **People change sides** by marrying across a border, walking to wherever there is food, being
   talked round by somebody doing better, or being conquered.
 - **Money** is conserved: every coin is in a pocket, a till or a treasury, and the test adds them
@@ -4761,6 +4767,8 @@ or of whose a village is.
 **On the map** (Ric: "Band and line"): a village's land is washed in its people's colour as before; a
 people's reach, written and surveyed land lighter; a frontier and a range lightest. Only a village's land and
 written or surveyed land are lined; where two peoples' reach meets there is no line, only the paler band.
+*Superseded on 2026-11-28* ("Borders as lines", at the end): the wash is only on the "Who holds the land"
+layer now, and borders are lines you switch on, dotted where this paragraph had the band.
 A people's panel (Laws, land, marriage and faith) says how it holds its borders and how its villages are
 built, and tapping its land outside the villages opens it.
 
@@ -5469,3 +5477,67 @@ Sleep occupied 36.7% → 36.8% of adult hours, making goods 20.7% → 20.5%, har
 changing talk moved 3.8% → 6.2%; reseeding moved 7.5% → 8.2%. These are short daily
 measurements, not seasonal or generation-scale validation. Targeted travel fixtures separately
 check physical market arrivals, distant deliveries and a crowd detour that must first retreat.
+
+## 2026-11-28 — risings, answered
+
+Ric: "the four-year gate bunches breakaways together, and independence happens immediately before the
+parent faction responds", and then: "They need to be fixes that make the world more realistic not less".
+
+**What was wrong.** A village broke away the day its people's average loyalty fell under the line
+(0.15 + 0.4 × "Breaking away") — but none could in a world's first four years, or for four years after it
+last broke away, was taken or turned out its leader, and that count started at the world's start. So every
+village that went under the line in those years waited, and they all went together on day 1460. And the new
+people was made that same day, before its old one had heard.
+
+**What it does now** (`unrest`, `rise`, `answerRising`, `secede` in people.js):
+- A village rises once its loyalty has stayed under the line for 45 to 135 days: the bolder whoever would
+  lead it, the sooner (a guess). A bad month is not a revolt.
+- No calendar holds it back. What does is real: a garrison standing in it (the year after it was taken).
+- A risen village stops paying tax (sale and harvest). The tax still weighs on its people's loyalty, so
+  refusing it does not make them fonder of their rulers.
+- Word reaches the leader at about 40 km a day, at least a day (a guess). Until then nothing has happened
+  but the rising.
+- The leader answers. **Let it go**: it is a people of its own, and the two part without a grudge. **Win it
+  back**: no tax for a year and its hungry fed from the treasury; it stays only if its people's own loyalty
+  comes back over the line within two months, else it goes, aggrieved. **Put it down**: needs more than three
+  in five of the fighting on their side (their soldiers living elsewhere, against the village's soldiers and
+  a quarter of its rebels); it becomes a people at war with them, and if they take it back it is back.
+  Putting down is likelier the bolder and more stubborn the leader, the more other villages are under the
+  line and watching, and the fewer other wars; winning back the warmer and less greedy the leader and the
+  bigger the village, and less likely each time that village was already bought back; letting go the less
+  stubborn the leader and the more other wars. Walter (2009, *Reputation and Civil War*): governments fight
+  separatists hardest where other would-be separatists are watching, and a concession that only waits for
+  the next rising teaches the rest to rise. Every weight is a guess; the numbers each answer was made on are
+  under its note on the News tab.
+- The rest watch. A village that comes out free makes the others of its people that have had enough bolder
+  for a year (half the wait); one won back, or taken back by force, starts their wait again. So risings can
+  come in waves — 1848, the Soviet republics in 1990–91 — but only because one came first, never because a
+  gate opened. A shared cause (a tax, a famine, a leader everybody dislikes) can still turn several
+  villages at once, and they then rise within days of each other: that is a real wave too.
+- A watcher ruling the people answers instead (Inspector: Let it go, Win it back, Put it down); after 30 days
+  unanswered, it goes.
+- If the leader lives in the village it is still a coup, or an early vote, after the same wait.
+
+**Measured** (`node test/breakaways.mjs 7 <seed>`: one people, six villages, 300 people, "Breaking away" 0.7,
+loyalty 0.3, seven years). Before, over five seeds: 34 breakaways, 16 of them on days 1460–1490 and 26 within
+30 days of another, the first never before day 1460. After, over five seeds (1, 2, 4, 5, 6): 45 breakaways, none on days 1460–1490, 29 within 30 days of another (waves after a shared cause or one that came out free), the first on day 267. A sixth seed stopped writing in its third year and was not waited for; why was not looked into.
+
+`test/risings.test.mjs` (quick lane) holds it: not at once and not only after four years; still its people's
+until answered; a garrison holds a village back; a risen village pays no tax; one let go makes the rest
+bolder; the watcher's three answers.
+
+## 2026-11-28 — borders as lines
+
+Ric: "make it so borders are not on the map. But they are a toggle. And they shouldn't be highlights. They
+should be lines. Similar to maps".
+
+The plain map no longer colours land by who holds it; only the "Who holds the land" layer washes it (its wash
+is painted only while that layer is chosen, so the switch repaints the land once). The white and coloured
+strips round each people's land are gone. Borders are a toggle in the ⋯ menu, off by default: a light line on
+a dark casing along every edge where one people's land meets another's or nobody's, with no line between
+villages of the same people. Solid where the border is settled (a village's own land, written or surveyed
+land), dotted where it is not (a frontier, a reach, a band's range), as an atlas draws an undefined boundary.
+The square edges are joined into lines and their corners rounded (Chaikin, twice), so a border follows the
+land's shape instead of stepping square by square; a line's ends, where three peoples meet, stay put. They
+are worked out the first time they are drawn after the land is painted, so a world with them off pays
+nothing, and a big land has them too (it used to lighten its border squares instead).

@@ -699,7 +699,8 @@
                    lead: lead ? { name: lead.name, age: lead.age } : null, rel: rel };
         });
         out.villages = w.villages.map(v => ({ id: v.id, name: v.name, alive: v.alive, f: v.f, x: v.x, y: v.y, pop: v.pop, tax: v.tax == null ? null : v.tax,
-                                             relief: v.relief == null ? null : v.relief, taxNow: w.taxOf(v) }));
+                                             relief: v.relief == null ? null : v.relief, taxNow: w.taxOf(v),
+                                             rising: v.rising ? (v.rising.how || (v.rising.told ? "ask" : "wait")) : "" }));   // 2026-11-28: a rising waiting on the watcher's answer is "ask"
         out.history = w.history.map(r => ({ pop: r.pop }));
         /* Choosing a marriage (TODO 15.5h): every grown-up of the two peoples, the leader and their family
            first, then the unmarried, then by name. Sent only while the chooser is open. */
@@ -895,6 +896,7 @@
       const w = world, f = w.factions[a[0]], v = w.villages[a[0]];
       if (what === "set") return w.settings[a[0]];
       if (["vtax", "vrelief", "vreset"].includes(what) && v) return what === "vrelief" ? v.relief : w.taxOf(v);
+      if (["vlet", "vwin", "vfight"].includes(what) && v) return v.rising ? v.rising.how || "risen" : w.factions[v.f].name;
       if (!f) return null;
       if (what === "rule") return !!f.yours;
       if (f.yours && ({ ftax: "tax", fharvest: "harvest", army: "army", relief: "relief", land: "land", unfree: "unfree" })[what]) return f.yours[{ ftax: "tax", fharvest: "harvest", army: "army", relief: "relief", land: "land", unfree: "unfree" }[what]];
@@ -907,7 +909,7 @@
       try { return actNow(m); }
       finally {
         const f = w.factions[a[0]], v = w.villages[a[0]];
-        actions.push({ day: w.days, what: what, key: what === "set" ? a[0] : "", on: what === "set" ? "world" : ["vtax", "vrelief", "vreset"].includes(what) ? (v ? v.name : "") : f ? f.name : "",
+        actions.push({ day: w.days, what: what, key: what === "set" ? a[0] : "", on: what === "set" ? "world" : ["vtax", "vrelief", "vreset", "vlet", "vwin", "vfight"].includes(what) ? (v ? v.name : "") : f ? f.name : "",
                        other: ["war", "peace", "ally", "trade", "tribute", "stop", "wed"].includes(what) && w.factions[a[1]] ? w.factions[a[1]].name : "", from: before, to: stateFor(what, a) });
         if (actions.length > 2000) actions.shift();
       }
@@ -927,6 +929,11 @@
       else if (what === "vtax" && v) w.orderVillage(v.id, { tax: w.taxOf(v) + 0.02 * a[1] });
       else if (what === "vrelief" && v) w.orderVillage(v.id, { relief: v.relief == null ? true : v.relief ? false : null });
       else if (what === "vreset" && v) w.orderVillage(v.id, { tax: null, relief: null });
+      else if (["vlet", "vwin", "vfight"].includes(what) && v) {   // answering a rising (2026-11-28)
+        const r = w.answer(v.id, what.slice(1));
+        msg = r === "let" ? v.name + " goes its own way." : r === "win" ? v.name + " pays no tax for a year and its hungry are fed. It has two months to come back."
+            : r === "fight" ? "At war to bring " + v.name + " back." : r;
+      }
       else if (["war", "peace", "ally", "trade", "tribute", "stop"].includes(what) && f && w.factions[a[1]]) {
         const r = w.declare(a[0], a[1], what), o = w.factions[a[1]];
         msg = r === "refused" && what === "peace" ? o.name + " refused. Peace takes two: they want it once the war has cost them, or when they are badly outmatched."
