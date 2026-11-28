@@ -78,6 +78,12 @@
     let lastEvent = -1, firsts = [], firstKinds = new Set();
     let pinRows = new Map(), pinNews = new Map(), rowDay = -1;
     let actions = [], startS = null, probsNow = null, probsHour = -1;
+    /* The story (2026-11-28, Ric: "I want the ui to be able to show the story"). The engine keeps 400
+       events and drops the least important first, so a long run fast forgot its own beginning. The
+       keeper keeps its own copy of everything worth telling as it is written, longer than the engine
+       does; and it can stop or slow the clock the moment something big begins, so a war is not
+       missed at Max. Both only read: nothing here goes back into the world. */
+    let chronicle = [], stopOn = "none";             // stopOn: "none", "slow" (to 1×) or "pause"
     /* Scratch the frames are filled into; what is sent is a copy cut to size,
        so a buffer handed across to the page is never one this still holds. */
     let cap = 0, X = null, Y = null, T = null, F = null, G = null, L = null, A = null;
@@ -99,6 +105,7 @@
         if ("rate" in m) rate = +m.rate || 1;
         if ("paused" in m) paused = !!m.paused;
         if ("until" in m) setUntil(m.until);
+        if ("stopOn" in m) stopOn = m.stopOn === "pause" || m.stopOn === "slow" ? m.stopOn : "none";
         simAcc = wallAcc = 0; speed = 0;
         return;
       }
@@ -120,6 +127,7 @@
       world = w;
       until = null; pins = []; pauseOnPin = false; lastEvent = w.events.length ? w.events[w.events.length - 1].id : -1;
       firsts = []; firstKinds = new Set(); pinRows = new Map(); pinNews = new Map(); rowDay = -1; actions = [];
+      chronicle = [];
       startS = Object.assign({}, w.settings); probsNow = null; probsHour = -1;
       rate = +w.settings.rate || 1; paused = false; simAcc = wallAcc = 0; speed = 0; maxSim = maxWall = 0;
       const fert = w.fert.slice(), ore = w.ore.slice(), ground = w.ground.slice(), shade = hillShade(w), riverTo = w.riverTo.slice(), riverW = w.riverW ? w.riverW.slice() : null, pond = w.pond ? w.pond.slice() : null;
@@ -169,12 +177,12 @@
       let done = 0, more = false;
       if (rate <= 16) { done = cut(owed * rate); world.advance(done, true); watch(); }
       else {
-        const want = rate >= 1000 ? Infinity : owed * rate;
-        while (done < want && !paused) {
+        const want = rate >= 1000 ? Infinity : owed * rate, r0 = rate;
+        while (done < want && !paused && rate === r0) {
           const take = cut(Math.min(SLICE, want - done));
           world.advance(take, true); done += take;
           watch();
-          if (now() - t0 >= budget) { more = done < want && !paused; break; }
+          if (now() - t0 >= budget) { more = done < want && !paused && rate === r0; break; }
         }
       }
       simAcc += done; wallAcc += real;
@@ -491,12 +499,14 @@
       const w = world, ev = w.events;
       if (ev.length && ev[ev.length - 1].id > lastEvent) {
         let i = ev.length - 1; while (i > 0 && ev[i - 1].id > lastEvent) i--;
-        let stopFor = null;
+        let stopFor = null, bigOne = null;
         for (; i < ev.length; i++) {
           const e = ev[i];
           if (e.id <= lastEvent) continue;
           /* The first of each kind, kept here so the record dropping small events cannot lose it. */
           if (!firstKinds.has(e.kind)) { firstKinds.add(e.kind); firsts.push(slim(e)); }
+          if (worthTelling(e)) tell(e);
+          if (!bigOne && beginsStory(e)) bigOne = e;
           for (const pin of pins) if (concerns(e, pin)) {
             const key = pin.k + pin.id, list = pinNews.get(key) || [];
             list.push(slim(e)); if (list.length > 200) list.shift(); pinNews.set(key, list);
@@ -505,10 +515,30 @@
         }
         lastEvent = ev[ev.length - 1].id;
         if (stopFor) reached("pin", stopFor.e.text, { event: slim(stopFor.e) });
+        else if (bigOne && stopOn === "pause") reached("big", bigOne.text, { event: slim(bigOne) });
+        else if (bigOne && stopOn === "slow" && rate > 1) { rate = 1; simAcc = wallAcc = 0; speed = 0; send({ t: "slowed", rate: 1, event: slim(bigOne) }); }
       }
       const day = Math.floor(w.days + 1e-9);
       if (day !== rowDay) { rowDay = day; if (pins.length) keepRows(day); }
       if (until && w.days >= until.day - 1e-9) { const u = until; until = null; reached("until", "Stopped at " + u.label + "."); }
+    }
+    /* What goes in the story: what somebody would tell (the Overview's line, weight 1.5 and up) and
+       anything that begins or ends a chapter. What stops the clock: a war, a peace, a village taken,
+       a people falling or breaking away, a leader thrown out (all weighed 3.5 and up by the engine),
+       a famine and a revolution. Seed 11's default world, three years: three wars began, nothing else. */
+    const STORY_KINDS = new Set(["famine", "revolution", "riot", "gone", "leader", "founded", "fell"]);
+    const worthTelling = e => e.weight >= 1.5 || STORY_KINDS.has(e.kind);
+    const beginsStory = e => e.weight >= 3.5 || e.kind === "famine" || e.kind === "revolution";
+    const CHRONICLE_MAX = 6000;
+    function tell(e) {
+      chronicle.push(slim(e));
+      /* Kept long, not for ever: past the limit the least important of the older ones goes first,
+         and nothing that begins a chapter goes before the everyday. */
+      if (chronicle.length > CHRONICLE_MAX) {
+        let worst = 0;
+        for (let i = 1; i < chronicle.length - 200; i++) if (chronicle[i].weight < chronicle[worst].weight) worst = i;
+        chronicle.splice(worst, 1);
+      }
     }
     const slim = e => ({ id: e.id, kind: e.kind, f: e.f, day: Math.floor(e.t / 24), year: e.year, weight: e.weight, text: e.text, why: e.why || "", after: e.after || "", x: e.x, y: e.y });
     /* Whether an event is about something pinned. The engine records an event's faction and place,
@@ -674,7 +704,10 @@
       }
       if (pick.event != null) {
         const e = w.eventById(pick.event);
-        return e ? Object.assign(slim(e), { kind: "event", ekind: e.kind }) : { kind: "event", gone: true, id: pick.event };
+        if (e) return Object.assign(slim(e), { kind: "event", ekind: e.kind });
+        /* Gone from the engine's 400, but the story kept it. */
+        const kept = chronicle.find(x => x.id === pick.event);
+        return kept ? Object.assign({}, kept, { kind: "event", ekind: kept.kind }) : { kind: "event", gone: true, id: pick.event };
       }
       return { kind: "gone" };
     }
@@ -761,6 +794,20 @@
         out.events = w.events.slice(-120).reverse().map(slim);
         out.problems = problems();
         if (m.q && m.q.talk) { out.chatter = w.chatter.slice(-40).reverse(); for (const c of out.chatter) { name(c.a); name(c.b); } }   // after: the chain that led to it (TODO 15.12e)   // why: the numbers the decision was made on (2026-11-23)
+      } else if (tab === "story") {
+        /* The story (2026-11-28): only what the page has not had yet, by id, so a long story is sent
+           once rather than several times a second. `since` is the newest id the page holds. */
+        const since = m.q && Number.isFinite(+m.q.since) ? +m.q.since : -1;
+        let i = chronicle.length; while (i > 0 && chronicle[i - 1].id > since) i--;
+        out.story = chronicle.slice(i); out.told = chronicle.length;
+        out.problems = problems();
+        out.wars = [];
+        for (const f of w.factions) if (f.alive) for (const o of w.factions) if (o.alive && o.id > f.id && f.rel[o.id] && f.rel[o.id].war) {
+          const r = f.rel[o.id], b = o.rel[f.id] || {};
+          out.wars.push({ a: f.id, b: o.id, an: f.name, bn: o.name, since: (r.since || 0) / 24, dead: (r.dead || 0) + (b.dead || 0) });
+        }
+        out.factions = w.factions.map(f => ({ id: f.id, name: f.name, alive: f.alive, pop: f.pop || 0, leader: (w.byId.get(f.leader) || {}).name || "" }));
+        out.days = w.days;
       } else if (tab === "talk") {
         out.chatter = w.chatter.slice(-40).reverse();
         for (const c of out.chatter) { name(c.a); name(c.b); }

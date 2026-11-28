@@ -391,6 +391,14 @@
   ul.mind li, .mindline { color: var(--mind); }
   .trait { color: var(--trait); }
   .urgent { color: var(--urgent); font-weight: 600; }
+  /* The Story tab (2026-11-28). */
+  #panes .now { font-family: var(--serif); font-size: var(--t3); margin: .2rem 0 .4rem; }
+  #panes .nowlist { margin: 0 0 .8rem; padding-left: 1.1rem; }
+  #panes .nowlist li { margin: .2rem 0; }
+  .chapter { margin: 0 0 .4rem; }
+  .chapter h3 .lede { font-weight: 400; color: var(--dim); font-size: var(--t2); }
+  .chapter.turning h3 { color: var(--ink); }
+  .because.chain { color: var(--dim); }
   .because { display: block; color: var(--ink); font-size: var(--t2); margin-top: .15rem; font-weight: 400; }
   .small.block { display: block; }
   .fmark { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 2px; font: 700 11px var(--sans); color: #0c1113; border: 1px solid #0c1113; margin-right: 6px; vertical-align: -3px; }
@@ -1379,6 +1387,11 @@
       drawLegend();
     } else if (m.t === "pane") {
       paneAsked = false;
+      if (m.story && m.story.length) {
+        const top = storyBook.length ? storyBook[storyBook.length - 1].id : -1;
+        for (const e of m.story) if (e.id > top) storyBook.push(e);
+        if (storyBook.length > 6000) storyBook.splice(0, storyBook.length - 6000);
+      }
       const fresh = m.key === paneKey();
       if (fresh && !(m.idle && (paneHeld || $("panes").querySelector("input:focus")))) { paneData = m; recolour(m); if (tab === "people") populationPage = m.page; renderPane(); }
       if (paneWant || !fresh) { paneWant = false; pane(); }
@@ -1394,8 +1407,14 @@
     } else if (m.t === "reached") {
       /* The keeper stopped where it was asked to, or for news of something pinned. */
       paused = true; pauseLook();
-      if (m.event) { headQueue.unshift(Object.assign({}, m.event, { pin: true })); headUntil = 0; }
+      if (m.why === "big" && m.event) showEvent(m.event);
+      if (m.event) { headQueue.unshift(Object.assign({}, m.event, { pin: m.why === "pin" })); headUntil = 0; }
       else { headQueue.unshift({ id: -1, kind: "", text: m.text, weight: 0, x: cam.x, y: cam.y, pin: false }); headUntil = 0; }
+      pane();
+    } else if (m.t === "slowed") {
+      /* Something big began and the visitor asked to be slowed to 1× for it (2026-11-28). */
+      rate = m.rate; reached = 0; buildSpeeds();
+      if (m.event) { showEvent(m.event); headQueue.unshift(Object.assign({}, m.event, { pin: false })); headUntil = 0; }
       pane();
     } else if (m.t === "did") {
       if (m.msg) ruleMsg = m.msg;
@@ -1414,6 +1433,7 @@
     slotOf = new Map();
     snap = null; vs = []; fs = []; hearthArr = null; rainArr = null; rainPic = null; wornArr = null; landNow = null; landStale = false; bigAt = 0; landDirty = null; washKey = ""; chunks.clear(); washPic = null; fieldBlocks.clear(); fieldsFor = null; housesFor = null; houses = null; mips = []; painting = null; asked = false; askedAt = 0; askGap = 0; jump = false; borders = null;
     newsSince = -1; headQueue = []; headNow = null; headUntil = 0; startPeople = 0; lastProbs = ""; seen = []; pins = []; legendKey = ""; lastLook = null; keyOpen = false; newsFilter = "all"; peopleAll = false;
+    storyBook = []; storyFaction = -1; storyChapters = 10; storyMsg = "";
     paneData = null; paneAsked = false; paneWant = false; ruleMsg = "";
     setHash(toHash(true));
     $("run-title").textContent = ENGINES[mode].title;
@@ -1464,6 +1484,11 @@
   const OUTSIDE = "#0f2230";
   const PEOPLE_SPEEDS = [0.5, 1, 2, 4, 8, 16, 50, 100, 250, 1000];
   const speedName = r => r >= 1000 ? "Max" : r + "×";
+  /* When something big begins — a war, a peace, a village taken, a famine, a people falling (2026-11-28,
+     Ric: "Speed it up. Try to pause it in a war. Miss it."). The keeper stops at the event itself, so
+     Max cannot run past it. Kept in this browser; pausing is the default. */
+  let stopOn = (() => { try { const v = localStorage.getItem("wb:stopOn"); return v === "slow" || v === "none" ? v : "pause"; } catch (e) { return "pause"; } })();
+  function setStopOn(v) { stopOn = v; try { localStorage.setItem("wb:stopOn", v); } catch (e) { /* private window */ } tellClock(); }
   let headlinesMode = "big", pauseOnPin = false;   // what may interrupt (21f): "big", "pins" or "none"
   function closeMenus(except) {
     for (const b of document.querySelectorAll("#bar [aria-expanded]")) {
@@ -1535,7 +1560,7 @@
   }
   function runUntil(kind) {
     paused = false; pauseLook();
-    if (keeper && world) keeper.send({ t: "clock", rate: rate, paused: document.hidden, until: kind ? { kind: kind } : null });
+    if (keeper && world) keeper.send({ t: "clock", rate: rate, paused: document.hidden, stopOn: stopOn, until: kind ? { kind: kind } : null });
   }
   function buildBar() {
     $("units").hidden = true;
@@ -1563,6 +1588,9 @@
     box.addEventListener("change", () => { pauseOnPin = box.checked; sendPins(); });
     lab.append(box, document.createTextNode("Pause when something happens to what I pinned"));
     m.appendChild(lab);
+    m.appendChild(document.createElement("hr"));
+    m.appendChild(head("When something big begins"));
+    for (const [k, t] of [["pause", "Pause and show me"], ["slow", "Slow to 1× and show me"], ["none", "Keep going"]]) m.appendChild(item(t, () => setStopOn(k), stopOn === k));
     if (narrow()) {
       m.appendChild(document.createElement("hr"));
       m.appendChild(item(tab === "rules" ? "Close the rules" : "Rules of this world", () => $("rules-btn").click()));
@@ -1606,10 +1634,10 @@
      panel becomes the thing tapped, with the way back to the tab they were on at its top
      (`lookTop`), and a tap on empty ground or "Close" goes back. `lastTab` is that tab. */
   const TAB_OF = { talk: "news", rules: "", look: "" };
-  const TAB_NAMES = { world: "Overview", people: "People", news: "News", talk: "News" };
+  const TAB_NAMES = { world: "Overview", story: "Story", people: "People", news: "News", talk: "News" };
   let lastTab = "world";
   function buildTabs() {
-    const names = [["world", "Overview"], ["people", "People"], ["news", "News"]];
+    const names = [["world", "Overview"], ["story", "Story"], ["people", "People"], ["news", "News"]];
     const el = $("tabs"); el.textContent = "";
     for (const n of names) {
       const b = document.createElement("button"); b.textContent = n[1]; b.dataset.tab = n[0]; b.setAttribute("role", "tab");
@@ -1653,7 +1681,9 @@
   /* The keeper is told the speed, and to stop while paused or while the page
      is not being looked at — a world never ran behind a hidden tab, and a
      thread of its own must not start it doing so. */
-  function tellClock() { if (keeper && world) keeper.send({ t: "clock", rate: rate, paused: paused || document.hidden }); }
+  function tellClock() { if (keeper && world) keeper.send({ t: "clock", rate: rate, paused: paused || document.hidden, stopOn: stopOn }); }
+  /* Go to where something happened, close enough to see it, unless it happened nowhere in particular. */
+  function showEvent(e) { if (e && (e.x || e.y)) { cam.x = e.x; cam.y = e.y; cam.s = Math.max(cam.s, 14); cam.held = true; follow = false; } }
   $("pause").addEventListener("click", () => {
     paused = !paused; tellClock();
     pauseLook();
@@ -3426,7 +3456,7 @@
     if (paneAsked) { if (!idle) paneWant = true; return; }
     paneAsked = true;
     keeper.send({ t: "pane", seq: ++seq, key: paneKey(), idle: idle === true, tab: tab, picked: picked,
-                  q: { all: peopleAll, talk: tab === "talk", search: $("people-search").value, settlement: $("people-settlement").value, faction: $("people-faction").value, job: $("people-job").value, page: populationPage, size: POPULATION_PAGE },
+                  q: { since: storyBook.length ? storyBook[storyBook.length - 1].id : -1, all: peopleAll, talk: tab === "talk", search: $("people-search").value, settlement: $("people-settlement").value, faction: $("people-faction").value, job: $("people-job").value, page: populationPage, size: POPULATION_PAGE },
                   exchange: selectedExchange ? { a: selectedExchange.a, b: selectedExchange.b } : null,
                   wedPick: wedPick && tab === "look" && picked && picked.faction != null ? { f: wedPick.f, o: wedPick.o } : null });
   }
@@ -3461,13 +3491,16 @@
     if (a[0] === "people") setTab("people");
     /* TODO 21d to 21g. */
     if (a[0] === "tab") setTab(a[1]);
+    if (a[0] === "storyf") { storyFaction = +a[1]; storyChapters = 10; pane(); }
+    if (a[0] === "story-more") { storyChapters += 10; pane(); }
+    if (a[0] === "story-copy") copyStory();
     if (a[0] === "newsf") { newsFilter = a[1]; selectedExchange = null; setTab(a[1] === "talk" ? "talk" : "news"); }
     if (a[0] === "people-all" || a[0] === "people-worth") { peopleAll = a[0] === "people-all"; populationPage = 0; setTab("people"); }
     if (a[0] === "close") { picked = null; seen = []; follow = false; setTab(lastTab); return; }
     if (a[0] === "back" && seen.length > 1) { seen.pop(); picked = seen[seen.length - 1]; follow = false; setTab("look"); }
     if (["faction", "house", "event"].includes(a[0])) {
       picked = { [a[0]]: +a[1] }; follow = false; seen.push(picked);
-      if (a[0] === "event") { const e = paneData && paneData.events && paneData.events.find(x => x.id === +a[1]); if (e && (e.x || e.y)) { cam.x = e.x; cam.y = e.y; cam.s = Math.max(cam.s, 14); cam.held = true; } }
+      if (a[0] === "event") { const e = (paneData && paneData.events && paneData.events.find(x => x.id === +a[1])) || storyBook.find(x => x.id === +a[1]); if (e && (e.x || e.y)) { cam.x = e.x; cam.y = e.y; cam.s = Math.max(cam.s, 14); cam.held = true; } }
       setTab("look");
     }
     if (a[0] === "pin") {
@@ -3722,6 +3755,8 @@
      else one tap away behind a labelled fold, never deleted. Every figure is what the keeper sent;
      where the record is gone or was never kept, the panel says so. */
   let seen = [], pins = [], lastLook = null, keyOpen = false, newsFilter = "all", peopleAll = false;
+  /* The story (2026-11-28): the keeper sends only what is new; the page keeps the book. */
+  let storyBook = [], storyFaction = -1, storyChapters = 10, storyMsg = "";
   const openFolds = new Set();   // which folds are open, by name: the panel is drawn again often
   document.addEventListener("toggle", e => { const k = e.target && e.target.dataset && e.target.dataset.fold; if (k) { if (e.target.open) openFolds.add(k); else openFolds.delete(k); } }, true);
   const fold = (key, title, body, open) => "<details class='fold' data-fold='" + esc(key) + "'" + (open || openFolds.has(key) ? " open" : "") + "><summary>" + title + "</summary>" + body + "</details>";
@@ -3943,6 +3978,117 @@
     /* How long the record is kept is the README's to say (TODO 19), not a line under every list. */
   }
 
+
+  /* ── the Story (2026-11-28) ──────────────────────────────────────────────
+     Ric: "When I watch I get bored. Speed it up. Try to pause it in a war. Miss it. Then speed it up.
+     Save the file send it to an llm and ask it what happened", then "I want the ui to be able to show
+     the story anyway that works". So: where things stand now in a few sentences, then the world's
+     history as chapters, one a season, newest first — each opening with what began or ended in it,
+     its biggest moments with the reasons the engine recorded and the chain that led there, and the
+     everyday folded under it. Everything here is what the engine wrote down, from the keeper's long
+     copy of it (people-host.js, `chronicle`); nothing is summarised by guessing. "Copy the story"
+     gives the same as plain text, for reading elsewhere. */
+  const SEASON_CAP = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+  const seasonMemo = new Map();
+  function seasonOf(day) {
+    if (seasonMemo.size > 5000) seasonMemo.clear();
+    let s = seasonMemo.get(day);
+    if (s == null) { try { s = window.WBPeople.seasonAt(day, world.settings).name; } catch (e) { s = ["spring", "summer", "autumn", "winter"][Math.floor((day % 365) / 91.25)]; } seasonMemo.set(day, s); }
+    return s;
+  }
+  const opens = e => e.weight >= 3.5 || e.kind === "famine" || e.kind === "revolution";
+  /* What a chapter is about, from the kinds of what began in it: "War. A village taken. Famine." */
+  const LEDE = { war: "war", peace: "peace", taken: "a place taken", famine: "famine", coup: "a leader overthrown", secede: "a breakaway", fell: "a people gone",
+    subject: "a people submits", revolution: "civil war", ally: "an alliance", leader: "a new leader", gone: "a place abandoned", riot: "riots", founded: "a place founded",
+    faith: "faith", plenty: "plenty", sick: "sickness", dry: "a dry year", build: "building", wall: "walls", trade: "trade", wed: "a marriage of peoples" };
+  function chaptersOf(book) {
+    const out = [];
+    for (const e of book) {
+      const yr = Math.floor(e.day / 365) + 1, se = seasonOf(e.day), key = yr + "|" + se;
+      let c = out[out.length - 1];
+      if (!c || c.key !== key) { c = { key: key, year: yr, season: se, list: [] }; out.push(c); }
+      c.list.push(e);
+    }
+    return out;
+  }
+  function ledeOf(c) {
+    const seen = new Set(), words = [];
+    const order = c.list.slice().sort((a, b) => (opens(b) - opens(a)) || (b.weight - a.weight) || (a.id - b.id));
+    for (const e of order) { const w = LEDE[e.kind]; if (w && !seen.has(w)) { seen.add(w); words.push(w); } if (words.length >= 3) break; }
+    return words.length ? words.join(" · ").replace(/^./, ch => ch.toUpperCase()) : "";
+  }
+  const chainHtml = after => after ? "<span class='because chain'>How it came to this: " + esc(after) + "</span>" : "";
+  function storyLine(g) {
+    const e = g.e, big = opens(e);
+    return "<button class='item" + (big ? " big" : "") + "' data-go='event:" + e.id + "'><span class='yr'>" + esc(dayYear(e.day)) + "</span>" + esc(e.text) +
+      (g.n > 1 ? " <span class='small'>" + g.n + " times</span>" : "") + (plainWhy(e.why) ? "<span class='because'>because " + esc(e.why) + "</span>" : "") + (big ? chainHtml(e.after) : "") + "</button>";
+  }
+  function aboutFaction(e, f) {
+    if (f < 0) return true;
+    if (e.f === f) return true;
+    const n = fs[f] && fs[f].name; return !!n && e.text.includes(n);
+  }
+  function storyNow(d) {
+    const alive = d.factions.filter(f => f.alive), dead = d.factions.filter(f => !f.alive);
+    const yr = Math.floor(d.days / 365) + 1, total = alive.reduce((n, f) => n + f.pop, 0);
+    const long = days => days < 45 ? Math.max(1, Math.round(days)) + (Math.round(days) === 1 ? " day" : " days") : days < 548 ? Math.round(days / 30.4) + " months" : Math.round(days / 365) + " years";
+    let out = "<p class='now'><b>" + esc(SEASON_CAP(seasonOf(Math.floor(d.days)))) + " of year " + yr + ".</b> " + total.toLocaleString("en-US") + " people in " + alive.length + (alive.length === 1 ? " people" : " peoples") +
+      (dead.length ? "; " + dead.map(f => esc(f.name)).join(", ") + (dead.length === 1 ? " is" : " are") + " gone" : "") + ".</p>";
+    const lines = [];
+    for (const w of d.wars) lines.push(facName(w.a, w.an) + " and " + facName(w.b, w.bn) + " have been at war for " + long(d.days - w.since) + (w.dead ? ", " + w.dead + " dead" : ", nobody killed yet") + ".");
+    for (const x of d.problems) if (x.kind !== "war") lines.push("<button class='linkish inline' data-go='village:" + x.v + "'>" + esc(x.name) + "</button> " + (x.kind === "famine" ? "is starving: " + x.hungry + " of " + x.pop + " going hungry." : x.kind === "siege" ? "is under siege." : "has sickness: " + x.sick + " of " + x.pop + " sick."));
+    out += lines.length ? "<ul class='nowlist'>" + lines.map(l => "<li>" + l + "</li>").join("") + "</ul>" : "<p class='small'>Nobody is at war, starving, besieged or sick in numbers.</p>";
+    return out;
+  }
+  function storyPane(d) {
+    if (!d.factions) return "";
+    let out = storyNow(d);
+    out += "<div class='filters' role='group' aria-label='Whose story'><button class='btn' data-go='storyf:-1' aria-pressed='" + (storyFaction < 0) + "'>Everyone</button>" +
+      d.factions.map(f => "<button class='btn' data-go='storyf:" + f.id + "' aria-pressed='" + (storyFaction === f.id) + "'>" + mark(f.id) + esc(f.name) + "</button>").join("") + "</div>";
+    out += "<p class='small'>When something big begins, the world " + (stopOn === "pause" ? "pauses" : stopOn === "slow" ? "slows to 1×" : "keeps going") + " (change it under ⋯). " +
+      "<button class='linkish inline' data-go='story-copy'>Copy the story as text</button>" + (storyMsg ? " <span class='small'>" + esc(storyMsg) + "</span>" : "") + "</p>";
+    const book = storyBook.filter(e => aboutFaction(e, storyFaction));
+    if (!book.length) return out + "<p class='quiet'>Nothing worth telling has happened yet. The first wars usually come in the second or third year: run it faster, and it will stop when one begins.</p>";
+    const chapters = chaptersOf(book).reverse();
+    for (const c of chapters.slice(0, storyChapters)) {
+      const big = c.list.filter(opens), rest = c.list.filter(e => !opens(e));
+      const top = foldEvents(rest.filter(e => e.weight >= 2.5)).sort((a, b) => a.e.id - b.e.id);
+      const small = foldEvents(rest.filter(e => e.weight < 2.5));
+      const lede = ledeOf(c);
+      out += "<section class='chapter" + (big.length ? " turning" : "") + "'><h3>Year " + c.year + " · " + esc(SEASON_CAP(c.season)) + (lede ? " <span class='lede'>— " + esc(lede) + "</span>" : "") + "</h3>" +
+        big.map(e => storyLine({ e: e, n: 1 })).join("") + top.map(storyLine).join("") +
+        (small.length ? fold("story" + c.key, small.length + (small.length === 1 ? " smaller thing" : " smaller things"), small.map(storyLine).join("")) : "") + "</section>";
+    }
+    if (chapters.length > storyChapters) out += "<button class='btn' data-go='story-more'>Older: " + (chapters.length - storyChapters) + " more seasons</button>";
+    if (d.told >= 6000) out += "<p class='small'>The story is kept to its 6,000 most important moments; the oldest everyday news has made way for newer.</p>";
+    return out;
+  }
+  function storyText() {
+    const S = world.settings || {}, lines = ["People Sandbox — the story of seed " + S.seed + ", " + (S.people || "") + " people at the start, as the engine recorded it.", ""];
+    const lastDay = snap ? snap.days : 0;
+    lines.push("Now: " + SEASON_CAP(seasonOf(Math.floor(lastDay))) + " of year " + (Math.floor(lastDay / 365) + 1) + ".");
+    if (paneData && paneData.wars) for (const w of paneData.wars) lines.push("- " + w.an + " and " + w.bn + " are at war (" + w.dead + " dead so far).");
+    for (const c of chaptersOf(storyBook)) {
+      lines.push("", "== Year " + c.year + ", " + c.season + (ledeOf(c) ? " — " + ledeOf(c) : "") + " ==");
+      for (const e of c.list) {
+        lines.push("[" + dayYear(e.day) + "] " + e.text);
+        if (e.why) lines.push("    because: " + e.why);
+        if (e.after) lines.push("    how it came to this: " + e.after);
+      }
+    }
+    return lines.join("\n");
+  }
+  function copyStory() {
+    const text = storyText(), done = ok => { storyMsg = ok ? "Copied: " + storyBook.length + " moments." : "Could not copy here; it is selected in a box below instead."; pane(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => fallback());
+    else fallback();
+    function fallback() {
+      const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      t.remove(); done(ok);
+    }
+  }
+
   /* ── People (21f): pins, then people worth a look; everybody A to Z behind a tap ── */
   function worthPane(d) {
     const row = p => "<button class='item person-row' data-go='person:" + p.id + "'><strong>" + esc(p.name) + "</strong><span class='small'>" + yearsOld(p.age) + " · " + esc(p.job) + " · " + esc(p.home) + "</span><span>" + esc(p.activity) + "</span></button>";
@@ -4102,6 +4248,7 @@
     if (!d) return "";
     if (tab === "people") return d.mode === "worth" ? worthPane(d) : "<button class='btn' data-go='people-worth'>← People worth a look</button>" + populationPane(d);
     if (tab === "news") return newsPane(d);
+    if (tab === "story") return storyPane(d);
     if (tab === "rules") return rulesPane(d);
     if (tab === "talk") {
       const filters = [["all", "Everything"], ["big", "Big"], ["pinned", "Pinned"], ["talk", "Talk"]];

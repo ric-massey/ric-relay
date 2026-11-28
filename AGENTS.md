@@ -593,6 +593,13 @@ nobody had linked was a page nobody could find.
   over a new look): on a laptop the map is the whole run screen and the bar and panel float over it,
   with the land fitted to what they leave clear; Factions has no legend; the Inspector is not a tab
   but what the panel becomes on a tap. Don't put the legend or an Inspector tab back.
+  **The Story tab, and stopping when something big begins (2026-11-28;** README, "The Story tab"; Ric:
+  "Speed it up. Try to pause it in a war. Miss it … send it to an llm and ask it what happened", then
+  "I want the ui to be able to show the story"): the keeper keeps its own copy of what is worth telling
+  (`chronicle` in `people-host.js`, to 6,000, past the engine's 400) and sends the page only what is new;
+  it pauses or slows to 1× at the event itself when something big begins (⋯ menu, pause by default).
+  Both only read — `test/watching.test.mjs` sections 8 and 9 hold the world equal. Don't move the stop
+  to the page: at Max the page sees a frame only every so often and would run past the war again.
   **The map was cleaned up on 2026-11-27** (README, "The People map, cleaned up"; Ric: "weird lines in
   between people we dont know what they mean"): no lines between people talking (a bubble over the
   speaker), no one-word event stamps (the event's sentence, three at most), labels by name, and every

@@ -6766,6 +6766,12 @@ Factoriopedia's two directions.
 
 #### [x] 21f. Following a world: overview, news, the people you keep
 
+**Added 2026-11-28, outside the list's order** (Ric: "I want the ui to be able to show the story anyway
+that works"): a **Story** tab — now, then the history by season with reasons and chains, kept by the
+keeper past the engine's 400 events, and copied as text — and the clock stopping or slowing at the
+moment something big begins. README, "The Story tab". It does not settle item 19: copying the story is
+not saving the world.
+
 **Done 2026-11-25.** Four tabs: **Overview** (what is going wrong now; the story so far, or what has
 happened since you last looked, ranked by weight with repeats folded and the engine's `because` in
 body type; the counts that moved since you last looked, from all of `stats()`; what you pinned; six
