@@ -145,7 +145,11 @@ async function main() {
     for (const kind of ALL) each[kind] = measure(await render([[kind, 0]]));
     // Two shots in one session, as a game plays them: the variation's generator
     // runs on between them, so the second must not be a copy of the first.
-    const pair = await render([["laser", 0], ["laser", 0.5]]);
+    /* The cannon repeats on purpose now (Ric, 2026-11-29: the same ship's
+       normal shot "should stay the same sound" — see SFX_STEADY), and it is
+       only steady when the game names the ship, which this does not. What
+       must still vary is an impact, so the check is on a rock hit. */
+    const pair = await render([["rock", 0], ["rock", 0.5]]);
     const half = Math.round(0.5 * RATE);
     let differ = 0;
     for (let i = 0; i < half; i++) differ += Math.abs(pair[i] - pair[i + half]);
@@ -183,7 +187,7 @@ async function main() {
         "a missed round is louder than a shot or a hit");
   // The lance fires every few seconds and is allowed to be bigger than the cannon.
   check(loud("lance") > loud("laser"), "the rail lance is no bigger than the cannon");
-  check(got.differ > 1, "two cannon shots came out identical — every one sounds the same");
+  check(got.differ > 1, "two rock hits came out identical — every one sounds the same");
   check(got.stacked < got.one * 1.6,
         "three rock hits inside 20ms played " + (got.stacked / got.one).toFixed(1) + "x as loud as one");
   check(got.apart > got.one * 1.4, "two rock hits 0.3s apart did not both play");

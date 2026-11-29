@@ -207,9 +207,10 @@ function audible(x, y) {
   return onScreen(x, y, SOUND_RIM / Math.max(0.01, cam.scale));
 }
 
-// `size` is the hull that made it, if a ship did: see `sizePitch`.
-function gameSound(kind, x, y, size) {
-  if (audible(x, y)) playSfx(kind, soundPan(x), typeof x === "number", size);
+// `size` is the hull that made it, if a ship did: see `sizePitch`. `who` is
+// that ship, so its own gun can sound the same every shot: see `SFX_STEADY`.
+function gameSound(kind, x, y, size, who) {
+  if (audible(x, y)) playSfx(kind, soundPan(x), typeof x === "number", size, who);
   /* The host sends every sound, seen or not: a guest has its own camera and
      decides for itself what it can see. */
   if (net.role === "host") {

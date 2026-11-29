@@ -1237,8 +1237,15 @@ with a file in `sounds/music/` plays. A boss fight asks for `boss`, `combat`,
 then where you are; where you are is the Leviathan or the Vault, then whose sky
 (`front`, `lawless`, …), then the biome (`BIOME_CUE`, by the player's names for
 them), then `flying`. One `flying` track is a soundtrack and every other cue is
-an upgrade. Cues cross-fade, place has to hold for five seconds, and `combat` is
-two hits or explosions on screen inside six seconds, held for twelve. New sounds
+an upgrade. Cues cross-fade and place has to hold for five seconds. **Fighting
+music is for real danger only** (Ric, same day: "it should only play in wars and
+bosses. or when your getting close to death"): in Survey it is `danger` (hull at
+a quarter or less), `boss` or `war` (inside a battle between the powers), each
+falling back to `combat`; a stray pirate is still flying. The arena modes keep
+two hits in six seconds. The first two combat tracks were removed as "way too
+friendly"; `combat` has no file until Ric picks one. **A ship's normal gun is the
+same sound every shot** (`SFX_STEADY`, same day): no shot-to-shot wobble on the
+cannon and the beam, and each ship keeps one recorded take for life. New sounds
 came with it: `hurt` (your own hull, apart from `hit`), `shield`, `hullzero`,
 `dock`, `message` and `click` (every button, from the few places a tap or a
 menu key spends one), each with a synth voice. The first real set went in the

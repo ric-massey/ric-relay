@@ -13,8 +13,6 @@ The five guns at the top of this folder (`laser-*.wav`) are made by
 - `music/boss-delta.mp3` — "DELTA" by tomcat, from https://opengameart.org/content/delta, licence: CC-BY 4.0 — credit required: "DELTA" by tomcat, CC BY 4.0, https://opengameart.org/content/delta (re-encoded to MP3, levelled)
 - `music/boss-hard-boss-battle.mp3` — "Hard Boss Battle 1" by MintoDog, from https://opengameart.org/content/hard-boss-battle-1, licence: CC0
 - `music/cloud-the-surreal-truth.mp3` — "The Surreal Truth (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
-- `music/combat-space-battle.mp3` — "Space Battle" by MintoDog, from https://opengameart.org/content/space-battle, licence: CC0
-- `music/combat-trance-battle.mp3` — "Trance Battle" by MintoDog, from https://opengameart.org/content/trance-battle, licence: CC0
 - `music/empty-post-apocalyptic-wastelands.mp3` — "Post Apocalyptic Wastelands (Horror Atmosphere)" by Juhani Junkala / SubspaceAudio, from https://opengameart.org/content/horror-atmosphere, licence: CC0
 - `music/flying-cosmic-navigation.mp3` — "Cosmic Navigation (loop)" by Synth-thetic, from https://opengameart.org/content/cosmic-navigation, licence: CC0
 - `music/idle-ambient-relaxing-loop.mp3` — "Ambient Relaxing Loop" by isaiah658, from https://opengameart.org/content/ambient-relaxing-loop, licence: CC0

@@ -45,8 +45,10 @@ made yet borrows from the next name down the list.
 
 | Name | Plays | If there's no file, falls back to |
 |---|---|---|
+| `danger` | your hull at a quarter or less (at zero, the next hit kills you) | `combat`, where you are, `flying` |
 | `boss` | inside a boss's sky | `combat`, where you are, `flying` |
-| `combat` | a fight on screen: two hits or explosions within 6 seconds (lasts 12 seconds after the last one) | `flying` |
+| `war` | inside a battle between the powers | `combat`, where you are, `flying` |
+| `combat` | what `danger`, `boss` and `war` fall back to. In Survey nothing else plays it: a pirate shooting at you is still flying. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
 | `idle` | no hands on the controls for 30 seconds and barely moving | where you are, `flying` |
 
 **Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth)
@@ -122,6 +124,11 @@ the best way to keep a sound from getting old.
 the ship that made it: a Skiff's cannon is a little higher, a Tender's a
 little deeper, and a boss going up is deep. So one `laser` file gives every
 ship its own voice. Your own guns follow whichever hull you fly.
+
+**A ship's normal gun sounds the same every shot.** The cannon (`laser`) and the
+beam don't wobble from shot to shot, and each ship keeps one of the files for
+its whole life, so with three `laser` files a fight sounds like three different
+guns. Everything else (special weapons, hits, explosions) still varies.
 
 ## What the game does to them
 

@@ -17,8 +17,10 @@
 
      the screens     title (the front page and menus), intro (the card a new
                      survey opens on), station (docked or landed)
-     what is going on  boss (in a boss's sky), combat (a fight on the screen),
-                     idle (no hands on the controls for 30s and barely moving)
+     what is going on  boss (in a boss's sky), war (inside a battle between
+                     the powers), danger (your hull at a quarter or less),
+                     combat (what war and danger fall back to), idle (no hands
+                     on the controls for 30s and barely moving)
      where you are   leviathan, vault (the two made places), then whose sky —
                      front, frontier, lawless, void, territory — then the
                      biome (see BIOME_CUE), then flying
@@ -56,7 +58,8 @@ const BIOME_CUE = {
 const SPACE_CUE = { front: "front", frontier: "frontier", lawless: "lawless",
                     void: "void", territory: "territory" };
 const MUSIC_CUES = [
-  "title", "intro", "station", "boss", "combat", "idle", "leviathan", "vault",
+  "title", "intro", "station", "boss", "war", "danger", "combat", "idle",
+  "leviathan", "vault",
   "front", "frontier", "lawless", "void", "territory",
   "ordinary", "reach", "belt", "shards", "rounds", "cloud", "murk", "boneyard",
   "wells", "rime", "warrens", "lanes", "works", "empty",
@@ -65,9 +68,15 @@ const MUSIC_CUES = [
 const MUSIC_GAIN = 0.3;          // full MUSIC and MASTER dials, against the effects' 0.24
 const MUSIC_FADE = 2.5;          // seconds for one cue to give way to another
 const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
-// A fight starts the combat music on the second hit inside six seconds (one
-// stray round is not a fight) and holds it for twelve after the last.
+/* **Fighting music is for real danger, and nothing else.** Ric, 2026-11-29:
+   *"it should only play in wars and bosses. or when your getting close to
+   death"*. A pirate taking a shot at you, or you shooting rock, is flying.
+   So in Survey it is a boss's sky, a battle between the powers that you are
+   inside, or a hull at a quarter or less. Outside Survey every mode is a
+   match, and the old rule stands there: the second hit inside six seconds,
+   held for twelve after the last. */
 const FIGHT_HOLD = 12000;
+const DANGER_HULL = 0.25;        // of the most your hull holds; zero is one hit from dead
 const IDLE_AFTER = 30000;        // no input for this long, and barely moving
 const PLACE_HOLD = 5000;         // where you are has to stay put this long
 // Screens that are not in a game at all.
@@ -125,6 +134,23 @@ function musicPlace(now) {
 
 /* When a hand was last on the controls: a key, a tap, or a pad button held. */
 let musicTouchedAt = 0;
+// Inside, or right at the edge of, a battle between the powers that is still going.
+function musicInWar() {
+  const me = ships[0];
+  if (!me || !surv.battles) return false;
+  for (const b of surv.battles) {
+    if (b.over) continue;
+    const reach = (b.r || 0) + SURVEY_SIGHT;
+    if (dist2(me.x, me.y, b.x, b.y) < reach * reach) return true;
+  }
+  return false;
+}
+
+function musicInDanger() {
+  const me = ships[0];
+  return !!(me && me.alive && me.maxHull > 0 && me.hull <= me.maxHull * DANGER_HULL);
+}
+
 function musicIdle(now) {
   if (typeof gpadWas !== "undefined" && gpadWas && gpadWas.size) musicTouchedAt = now;
   const me = ships[0];
@@ -145,12 +171,14 @@ function musicWanted() {
   if (state === "lore" && inSurvey && typeof INTRO_CARD !== "undefined" &&
       surv.lore === INTRO_CARD) return ["intro", "title"];
   if (inSurvey && (surv.docked || surv.landed)) return ["station", ...place, "flying"];
-  const fighting = fightsHeard >= 2 && now - fightHeardAt < FIGHT_HOLD;
-  if (inSurvey && surv.inLair) return ["boss", ...(fighting ? ["combat"] : []), ...place, "flying"];
-  // The made places keep their own music through a fight: the fight is the place.
-  if (fighting) return place[0] === "leviathan" || place[0] === "vault"
-    ? [place[0], "combat", "flying"] : ["combat", "flying"];
-  if (musicIdle(now)) return ["idle", ...place, "flying"];
+  if (inSurvey) {
+    if (musicInDanger()) return ["danger", "combat", ...place, "flying"];
+    if (surv.inLair) return ["boss", "combat", ...place, "flying"];
+    if (musicInWar()) return ["war", "combat", ...place, "flying"];
+    if (musicIdle(now)) return ["idle", ...place, "flying"];
+    return [...place, "flying"];
+  }
+  if (fightsHeard >= 2 && now - fightHeardAt < FIGHT_HOLD) return ["combat", "flying"];
   return [...place, "flying"];
 }
 

@@ -609,7 +609,7 @@ function fire(ship) {
     rends: ship.weapon === "beam",
     beam: ship.weapon === "beam"
   });
-  gameSound(ship.weapon === "beam" ? "beam" : "laser", ship.x, ship.y, ship.sizeMul);
+  gameSound(ship.weapon === "beam" ? "beam" : "laser", ship.x, ship.y, ship.sizeMul, ship);
   return true;
 }
 
@@ -674,7 +674,7 @@ function launch(ship, spec) {
     });
   }
   gameSound(spec.pierce ? "lance" : spec.seek || spec.boom ? "seeker"
-            : n > 1 ? "scatter" : "laser", ship.x, ship.y, ship.sizeMul);
+            : n > 1 ? "scatter" : "laser", ship.x, ship.y, ship.sizeMul, ship);
   if (spec.boom || spec.pierce) addShake(2);
 }
 

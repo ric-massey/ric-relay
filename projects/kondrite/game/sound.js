@@ -110,6 +110,23 @@ const SFX_STILL = { start: true, win: true, lose: true, message: true };
 const sizePitch = size => !(size > 0) || size === 1 ? 1
   : Math.max(0.6, Math.min(1.25, Math.pow(size, -0.35)));
 
+/* **A ship's own gun is the same gun every shot.** Ric, 2026-11-29: "gunshots
+   from the ship if they are coming from the same ship and they are the normal
+   shooting they should stay the same sound". So the main cannon and the beam
+   are not nudged shot to shot, and a ship keeps one of the recorded takes for
+   as long as it lives — different ships get different takes, so a fight still
+   sounds like several guns. The other weapons and every impact still vary:
+   what lands is never quite the same twice, and nobody hears it as one thing. */
+const SFX_STEADY = { laser: true, beam: true };
+const sfxVoices = new WeakMap();          // ship → which take it fires
+let sfxVoiceNext = 0;
+function voiceOf(who) {
+  if (!who || typeof who !== "object") return -1;
+  if (!sfxVoices.has(who)) sfxVoices.set(who, sfxVoiceNext++);
+  return sfxVoices.get(who);
+}
+let sfxTake = -1;                         // the take this play must use, or -1
+
 function soundOutput(pan, gain) {
   const g = audioCtx.createGain();
   g.gain.value = gain;
@@ -277,7 +294,7 @@ function soundSample(buf, gain, pan, max) {
 const FIGHT_SOUNDS = { hit: true, explode: true, boom: true, alarm: true,
                        hurt: true, shield: true };
 let fightHeardAt = -Infinity, fightsHeard = 0;
-function playSfx(kind, pan, where, size) {
+function playSfx(kind, pan, where, size, who) {
   if (where && FIGHT_SOUNDS[kind] && typeof performance !== "undefined") {
     const t = performance.now();
     fightsHeard = t - fightHeardAt < 6000 ? fightsHeard + 1 : 1;
@@ -291,17 +308,18 @@ function playSfx(kind, pan, where, size) {
   sfxScale = audioVol[channel] == null ? 1 : audioVol[channel];
   if (sfxScale <= 0) return;
   if (SFX_STILL[kind]) sfxPitch = 1;
+  else if (SFX_STEADY[kind] && who) { sfxPitch = sizePitch(size); sfxTake = voiceOf(who); }
   else {
     sfxPitch = (0.95 + sfxRand() * 0.1) * sizePitch(size);
     sfxScale *= 0.85 + sfxRand() * 0.15;
   }
-  try { sfxVoice(kind, pan); } finally { sfxScale = 1; sfxPitch = 1; }
+  try { sfxVoice(kind, pan); } finally { sfxScale = 1; sfxPitch = 1; sfxTake = -1; }
 }
 
 function sfxVoice(kind, pan) {
   const takes = recorded[kind];
   if (takes && takes.length) {
-    const take = takes[Math.floor(sfxRand() * takes.length) % takes.length];
+    const take = takes[(sfxTake >= 0 ? sfxTake : Math.floor(sfxRand() * takes.length)) % takes.length];
     soundSample(take.buf, (REC_GAIN[kind] || 0.08) * take.scale, pan,
                 REC_MAX[kind] || (SFX_STILL[kind] ? 0 : REC_LONGEST));
     return;

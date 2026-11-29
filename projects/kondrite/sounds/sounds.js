@@ -90,10 +90,6 @@ window.KONDRITE_SOUNDS = {
     "cloud": [
       "music/cloud-the-surreal-truth.mp3"
     ],
-    "combat": [
-      "music/combat-space-battle.mp3",
-      "music/combat-trance-battle.mp3"
-    ],
     "empty": [
       "music/empty-post-apocalyptic-wastelands.mp3"
     ],

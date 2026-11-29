@@ -229,7 +229,7 @@ function checkSyntax() {
     "sound preference must persist");
   assert.match(html, /window\.AudioContext \|\| window\.webkitAudioContext/,
     "sound effects must use the dependency-free Web Audio path");
-  assert.match(html, /gameSound\(ship\.weapon === "beam" \? "beam" : "laser", ship\.x, ship\.y(, ship\.sizeMul)?\)/,
+  assert.match(html, /gameSound\(ship\.weapon === "beam" \? "beam" : "laser", ship\.x, ship\.y(, ship\.sizeMul(, ship)?)?\)/,
     "weapon fire must produce sound");
   assert.match(html, /gameSound\("explode", ship\.x, ship\.y(, ship\.sizeMul)?\)/,
     "ship destruction must produce sound");
