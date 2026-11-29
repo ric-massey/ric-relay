@@ -271,8 +271,9 @@
     #tools .btn { width: auto; text-align: center; }
   }
   /* On a phone every row the bar or the rail takes comes straight off the
-     world, so both go down a size and the tools fit on one line. */
-  @media (max-width: 620px) {
+     world, so both go down a size and the tools fit on one line. 760, not 620, since 2026-11-29:
+     a small tablet held upright gets the phone's run screen too, and so does a phone on its side. */
+  @media (max-width: 760px), (max-width: 1000px) and (max-height: 500px) {
     #bar { gap: 4px; padding: 5px 6px; }
     #bar .btn { min-height: 34px; padding: .22rem .45rem; font-size: .88rem; }
     #bar .seg .btn { min-width: 32px; padding: .22rem .3rem; }
@@ -317,12 +318,12 @@
   #bar .date b { font-weight: 600; }
   #bar .prob { color: var(--urgent); border-color: var(--urgent); background: none; }
   /* One row on a laptop (21d): the date gives way first, then the words round it. */
-  @media (min-width: 621px) {
+  @media (min-width: 761px) {
     body.people #bar { flex-wrap: nowrap; }
     body.people #bar .date { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     body.people #bar .title, body.people #bar .cap { display: none; }
   }
-  @media (min-width: 621px) and (max-width: 1180px) { body.people #bar .date .long { display: none; } }
+  @media (min-width: 761px) and (max-width: 1180px) { body.people #bar .date .long { display: none; } }
   /* The speed reached and "running behind" sit in the corner the clock had, clear of the headline. */
   body.people #slow { top: auto; bottom: 10px; }
   #bar .spacer { flex: 1 1 0; }
@@ -617,6 +618,57 @@
     .launch { flex-wrap: wrap; }
     .launch-note { flex: 1 0 100%; order: -1; margin: 0 0 4px; }
   }
+
+  /* ═══ The land fills the screen, a bar that never squashes, and a phone of its own (2026-11-29) ═══
+     Ric: "make a ui for phone specifically", the map "doesn't fill screen", the bar is "cramped".
+     The land now covers what the glass leaves clear (`fit`), not sits inside it with sea round it;
+     "Whole world" in ⋯ still shows all of it. The bar never cuts the date to "S…": Layer and Rules
+     go into ⋯ where they do not fit beside it, and a narrow bar puts the date on a second row. On a
+     phone the map is the whole screen, the bar floats over its top and the panel is a sheet pulled
+     up from the bottom: tabs showing, half the screen, or all of it (`sheet`). */
+  @media (max-width: 1320px) { body.people #layer-btn, body.people #rules-btn { display: none; } }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    body.people #bar { flex-wrap: wrap; }
+    body.people #bar .date { order: 10; flex: 1 0 100%; white-space: normal; margin: 0 0 2px 8px; }
+    body.people #bar .menu-wrap:has(#more-btn) { margin-left: auto; }
+  }
+  #grab { display: none; }
+  @media (max-width: 760px), (max-width: 1000px) and (max-height: 500px) {
+    body.people #run { display: block; --peek: 64px; --sheet: var(--peek); }
+    body.people #run.sheet-half { --sheet: 46dvh; }
+    body.people #run.sheet-full { --sheet: calc(100dvh - var(--barh, 120px) - 8px - env(safe-area-inset-bottom)); }
+    body.people #stage { position: absolute; inset: 0; }
+    body.people #bar { position: absolute; left: 8px; right: 8px; top: calc(8px + env(safe-area-inset-top)); z-index: 6; isolation: isolate;
+                       background: none; border: 0; padding: 2px 4px; }
+    body.people #bar::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+    body.people #bar { flex-wrap: wrap; }
+    body.people #bar .date { order: 10; flex: 1 0 100%; white-space: normal; overflow: visible; margin: 0 6px 4px; }
+    body.people #bar .menu-wrap:has(#more-btn) { margin-left: auto; }
+    body.people #side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; isolation: isolate; overflow: hidden;
+                        height: calc(var(--sheet) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+                        background: none; border: 0; }
+    body.people #run.sheet-drag #side { transition: none; }
+    body.people #side::before { clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%, 0 18px); }
+    /* The handle: a tap goes up a step (and from the top back down), a drag puts it anywhere and it settles on the nearest. */
+    body.people #grab { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; width: 100%; height: 20px; padding: 0;
+                        background: none; border: 0; cursor: grab; touch-action: none; }
+    body.people #grab::before { content: ""; width: 38px; height: 4px; border-radius: 2px; background: var(--edge); }
+    body.people #tabs { border-bottom-color: rgba(255, 255, 255, .08); }
+    body.people #tabs button { min-height: 44px; padding: .3rem .2rem; }
+    body.people #panes { padding: 12px 16px 20px; }
+    /* What floats on the map stands just above the sheet, wherever it is. */
+    body.people #legend, body.people #hint, body.people #slow { bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 8px); }
+    body.people #legend { left: 8px; }
+    body.people #hint { left: 8px; right: auto; }
+    body.people #legend:not([hidden]) ~ #hint { bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 52px); }
+    body.people #slow { right: 8px; left: auto; top: auto; }
+    body.people #headline { top: auto; bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 8px); max-width: calc(100% - 16px); }
+    body.people #legend, body.people #headline, body.people #hint, body.people #slow { background: rgba(12, 17, 19, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    body.people .menu { max-height: min(60dvh, 520px); }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 760px), (prefers-reduced-motion: no-preference) and (max-width: 1000px) and (max-height: 500px) {
+    body.people #side, body.people #legend, body.people #hint, body.people #slow, body.people #headline { transition: height .22s ease, bottom .22s ease; }
+  }
 </style>
 </head>
 <body>
@@ -696,6 +748,7 @@
     <span id="slow" hidden>Running behind — fewer things or a slower clock will catch it up</span>
   </div>
   <aside id="side">
+    <button type="button" id="grab" aria-label="Pull the panel up or down"></button>
     <div id="tabs" role="tablist"></div>
     <div id="population-controls" hidden>
       <label for="people-search">Find someone by name</label>
@@ -1264,12 +1317,19 @@
   /* The part of the map nothing covers. On a laptop the bar and the panel float over the map
      (2026-11-26), so the land is fitted to what is left and a followed person is kept in the
      middle of that, not under the glass. Elsewhere it is the whole canvas. */
-  function clearArea(r) {
+  /* On a phone (2026-11-29) the panel is a sheet across the bottom, so what is clear is between the
+     bar and the sheet. `atRest` measures the sheet as it is when only its tabs show, which is what the
+     land is fitted to: pulling the sheet up must not zoom the map. */
+  function clearArea(r, atRest) {
     const out = { x0: 0, y0: 0, x1: r.width, y1: r.height };
     const side = $("side"), bar = $("bar");
     if (getComputedStyle(side).position === "absolute") {
-      out.x1 = Math.max(r.width * 0.4, side.getBoundingClientRect().left - r.left - 12);
+      const sr = side.getBoundingClientRect();
       out.y0 = Math.min(r.height * 0.4, bar.getBoundingClientRect().bottom - r.top + 8);
+      if (sr.width >= r.width - 2) {
+        const top = atRest ? r.bottom - (parseFloat(getComputedStyle($("run")).getPropertyValue("--peek")) || 64) : sr.top;
+        out.y1 = Math.max(out.y0 + r.height * 0.2, top - r.top - 8);
+      } else out.x1 = Math.max(r.width * 0.4, sr.left - r.left - 12);
     }
     return out;
   }
@@ -1278,12 +1338,16 @@
     const r = canvas.getBoundingClientRect(), c = clearArea(r);
     return [r.width / 2 - (c.x0 + c.x1) / 2, r.height / 2 - (c.y0 + c.y1) / 2];
   }
-  function fit() {
+  /* The land covers what is clear (2026-11-29, Ric: the map "doesn't fill screen"); it used to sit
+     inside it, with sea round it on two sides. `whole` is "Whole world": all of the land, sea round it.
+     On a tall phone covering would show a third of a wide land, so it zooms no more than twice past
+     whole and leaves a little sea top and bottom rather than hide most of the villages. */
+  function fit(whole) {
     const r = canvas.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    const W = world.cols, H = world.rows, c = clearArea(r);
-    const cw = c.x1 - c.x0, ch = c.y1 - c.y0;
-    cam.s = Math.min(cw / W, ch / H) * 0.94; cam.held = false; follow = false;
+    const W = world.cols, H = world.rows, c = clearArea(r, true);
+    const cw = c.x1 - c.x0, ch = c.y1 - c.y0, all = Math.min(cw / W, ch / H);
+    cam.s = whole === true ? all * 0.94 : Math.min(Math.max(cw / W, ch / H), all * 2); cam.held = whole === true; follow = false;
     /* The legend sits in the stage's bottom-left corner. Where the land leaves room above
        and below, lift it clear of the legend rather than centring it under it. */
     const k = $("legend"), kh = k.hidden ? 0 : r.bottom - k.getBoundingClientRect().top + 8;
@@ -1426,7 +1490,7 @@
     /* On a phone the legend starts folded to its name, so the middle of the map is clear (21d). */
     if (narrow() !== $("legend").classList.contains("packed")) $("legend-shut").click(); $("clock").hidden = mode === "people";   // the bar says the date (21d)
     $("slow").hidden = true; $("panes").textContent = ""; $("clock").textContent = "";
-    buildBar(); buildTabs();
+    buildBar(); sheet("peek"); buildTabs();
     show("run");
     sizeCanvas();
     making = performance.now();
@@ -1490,7 +1554,10 @@
     if (note) { const n = document.createElement("span"); n.className = "note"; n.textContent = note; const w = document.createElement("span"); w.append(b, n); return w; }
     return b;
   }
-  const narrow = () => window.matchMedia && window.matchMedia("(max-width: 620px)").matches;
+  /* A phone either way up: the same query as the CSS's phone run screen. */
+  const narrow = () => window.matchMedia && window.matchMedia("(max-width: 760px), (max-width: 1000px) and (max-height: 500px)").matches;
+  /* Where Layer and Rules are not in the bar (the CSS hides them at the same width) they are in ⋯. */
+  const tightBar = () => window.matchMedia && window.matchMedia("(max-width: 1320px)").matches;
   const head = text => { const h = document.createElement("span"); h.className = "hd"; h.textContent = text; return h; };
   function setRate(r) { rate = r; reached = 0; tellClock(); buildSpeeds(); }
   const tri = n => "<svg width='" + (n * 8) + "' height='11' viewBox='0 0 " + (n * 8) + " 11' aria-hidden='true'>" + Array.from({ length: n }, (_, i) => "<polygon points='" + (i * 8) + ",0 " + (i * 8 + 8) + ",5.5 " + (i * 8) + ",11'/>").join("") + "</svg>";
@@ -1564,7 +1631,7 @@
     box.addEventListener("change", () => { pauseOnPin = box.checked; sendPins(); });
     lab.append(box, document.createTextNode("Pause when something happens to what I pinned"));
     m.appendChild(lab);
-    if (narrow()) {
+    if (tightBar()) {
       m.appendChild(document.createElement("hr"));
       m.appendChild(item(tab === "rules" ? "Close the rules" : "Rules of this world", () => $("rules-btn").click()));
       m.appendChild(head("Layer"));
@@ -1574,7 +1641,7 @@
     m.appendChild(head("Headlines over the map"));
     for (const [k, t] of [["big", "Big events, and anything pinned"], ["pins", "Only what I pinned"], ["none", "None — News keeps them all"]]) m.appendChild(item(t, () => { headlinesMode = k; if (k === "none") $("headline").hidden = true; }, headlinesMode === k));
     m.appendChild(document.createElement("hr"));
-    m.appendChild(item("Whole world", fit));
+    m.appendChild(item("Whole world", () => fit(true)));
     m.appendChild(item((showUnits ? "Hide" : "Show") + " armies' units", () => { showUnits = !showUnits; }));
     m.appendChild(item((showBorders ? "Hide" : "Show") + " borders", () => { showBorders = !showBorders; }, showBorders, "Lines where one people's land ends: solid where settled, dotted where only a frontier"));
     m.appendChild(item("The map key", () => { setTab("world"); keyOpen = true; pane(); }));
@@ -1615,12 +1682,54 @@
     const el = $("tabs"); el.textContent = "";
     for (const n of names) {
       const b = document.createElement("button"); b.textContent = n[1]; b.dataset.tab = n[0]; b.setAttribute("role", "tab");
-      b.addEventListener("click", () => setTab(n[0]));
+      b.addEventListener("click", () => { tabSheet(n[0]); setTab(n[0]); });
       el.appendChild(b);
     }
     setTab(names[0][0]);
   }
+  /* ── the phone's sheet (2026-11-29) ──
+     Three resting places: "peek" (only the tabs), "half" and "full". A tab tapped while it is down
+     brings it to half; the tab already open, tapped again, puts it down. Anything tapped on the map
+     brings it up to half, because that is where what was tapped is shown. Off a phone it does nothing. */
+  const SHEETS = ["peek", "half", "full"];
+  let sheetAt = "peek";
+  function sheet(to) {
+    sheetAt = to;
+    const run = $("run");
+    for (const k of SHEETS) run.classList.toggle("sheet-" + k, k === to);
+    const b = $("bar").getBoundingClientRect().bottom;
+    if (b > 0) run.style.setProperty("--barh", Math.round(b) + "px");
+  }
+  function tabSheet(name) {
+    if (!narrow()) return;
+    const open = (name in TAB_OF ? TAB_OF[name] : name) === (tab in TAB_OF ? TAB_OF[tab] : tab);
+    if (sheetAt === "peek") sheet("half"); else if (open) sheet("peek");
+  }
+  {
+    const g = $("grab");
+    let y0 = 0, h0 = 0, dragged = false, id = null;
+    g.addEventListener("pointerdown", e => { id = e.pointerId; y0 = e.clientY; h0 = $("side").getBoundingClientRect().height; dragged = false; try { g.setPointerCapture(id); } catch (err) { /* a pointer the browser no longer knows */ } });
+    g.addEventListener("pointermove", e => {
+      if (e.pointerId !== id) return;
+      const dy = y0 - e.clientY;
+      if (!dragged && Math.abs(dy) < 6) return;
+      dragged = true; $("run").classList.add("sheet-drag");
+      $("run").style.setProperty("--sheet", Math.max(40, Math.min(window.innerHeight - 60, h0 + dy)) + "px");
+    });
+    const end = e => {
+      if (e.pointerId !== id) return; id = null;
+      const run = $("run");
+      if (!dragged) { sheet(SHEETS[(SHEETS.indexOf(sheetAt) + 1) % 3]); return; }
+      /* The nearest resting place wins: the same heights the CSS gives them. */
+      const h = $("side").getBoundingClientRect().height, H = window.innerHeight;
+      const at = { peek: 64, half: H * 0.46, full: H - $("bar").getBoundingClientRect().bottom - 8 };
+      let best = "peek"; for (const k of SHEETS) if (Math.abs(at[k] - h) < Math.abs(at[best] - h)) best = k;
+      run.classList.remove("sheet-drag"); run.style.removeProperty("--sheet"); sheet(best);
+    };
+    g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+  }
   function setTab(name) {
+    if (name === "look" && narrow() && sheetAt === "peek") sheet("half");
     /* Leaving the Overview is "the last look": what moved is counted from here next time. */
     if (tab === "world" && name !== "world" && mode === "people" && paneData && paneData.tab === "world") lastLook = { day: snap ? snap.days : 0, stats: paneData.stats, eventId: paneData.events.length ? paneData.events[0].id : -1 };
     tab = name;
@@ -1643,7 +1752,7 @@
     $("legend-shut").textContent = packed ? "?" : "×";
     if (world && !cam.held && !follow) fit();
   });
-  $("fit").addEventListener("click", fit);
+  $("fit").addEventListener("click", () => fit(true));
   $("units").addEventListener("click", () => { showUnits = !showUnits; $("units").setAttribute("aria-pressed", String(showUnits)); });
   if (window.ResizeObserver) {
     let first = true;

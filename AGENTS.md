@@ -593,6 +593,11 @@ nobody had linked was a page nobody could find.
   over a new look): on a laptop the map is the whole run screen and the bar and panel float over it,
   with the land fitted to what they leave clear; Factions has no legend; the Inspector is not a tab
   but what the panel becomes on a tap. Don't put the legend or an Inspector tab back.
+  **The land fills the screen, and a phone has its own run screen** (2026-11-29; README, "The land
+  fills the screen, and a phone of its own"; Ric: "make a ui for phone specifically"): `fit()` covers
+  what the glass leaves clear (`fit(true)` is "Whole world"); Layer and Rules move into ⋯ under 1,320
+  px so the date is never cut; on a phone the map is the whole screen and the panel is a sheet with
+  three resting places (`sheet`). `narrow()` and the CSS share one phone query; keep them the same.
   **The map was cleaned up on 2026-11-27** (README, "The People map, cleaned up"; Ric: "weird lines in
   between people we dont know what they mean"): no lines between people talking (a bubble over the
   speaker), no one-word event stamps (the event's sentence, three at most), labels by name, and every

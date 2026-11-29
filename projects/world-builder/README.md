@@ -5192,7 +5192,7 @@ page now watches it equal to the world unwatched.
     the menus that drop out of the bar are not clipped by the cut. The land is not cropped:
     `fit()` fits it to what the glass leaves clear (`clearArea`), and a person being followed is
     kept in the middle of that (`viewShift`). Past the world's edge is night sea (`OUTSIDE`,
-    `--outside`), not black. On a phone the screen stays stacked, as it was.
+    `--outside`), not black. (On a phone the screen stayed stacked until 2026-11-29; see "A phone of its own".)
   - **No legend for Factions.** Every village carries its people's letter and colour, and the
     Overview lists the peoples, so the box said it a third time, over the land. On a phone it
     covered half the map. The other layers keep their key. "White ring: selected · dashed:
@@ -5407,6 +5407,34 @@ is true now.
   no room beside the buttons, so that bar grows a second storey and the control sits in it.
 - Typed egg: `genesis` (in `relay-return.js` and `EASTER_EGGS.md`). Space pauses a world, so the
   word has no space in it.
+
+### The land fills the screen, and a phone of its own (2026-11-29)
+
+Ric: "make a ui for phone specifically", the map "doesn't fill screen", and the bar was "cramped"
+(the date cut to "S…" in a narrow window). All of it is the last block of the `<style>` and
+`fit`, `clearArea` and `sheet` in the script.
+
+- **The land covers what is clear.** `fit()` used to fit the whole land inside the space the glass
+  leaves, so a quarter of the screen was sea on two sides. It now zooms until the land covers that
+  space, centred, and the land runs on under the glass. "Whole world" in ⋯ (`fit(true)`) is still
+  all of it with sea round it, and holds that view through a resize. On a tall phone covering would
+  show a third of a wide land and hide most of its villages, so it zooms at most twice past "whole"
+  and leaves a strip of sea top and bottom there instead.
+- **The bar never cuts the date.** Under 1,320 px Layer and Rules leave the bar for ⋯ (the CSS hides
+  them, `tightBar()` puts them in the menu, at the same width); from 761 to 1,100 px the date takes a
+  second row. Change one breakpoint and change the other with it.
+- **A phone's run screen** (up to 760 px wide, or up to 1,000 wide and 500 tall: a phone on its side
+  too, `narrow()` and the CSS use the one query). The map is the whole screen. The bar floats over
+  its top as glass, two rows: the controls, then the date. The panel is a **sheet** pulled up from
+  the bottom with three resting places: only the tabs (`peek`, 64 px), half the screen and all of
+  it under the bar. A tab tapped while it is down brings it to half and the tab already open puts
+  it down; anything tapped on the map brings it to half, since that is where it is shown; the handle
+  steps up a place a tap (from the top, back down) and can be dragged, settling on the nearest. The
+  land is fitted to the space between the bar and the sheet at rest, so pulling the sheet up never
+  zooms the map, and a person being followed is kept in the middle of what is still clear. The
+  legend, the hint, the headline and "running behind" stand just above the sheet wherever it is.
+- From 761 to 860 px on a screen taller than 500 the page is still stacked, map over panel: a
+  window that size is a desktop's, and the panel there is wide enough to read beside nothing.
 
 ### The People map, cleaned up (2026-11-27)
 
