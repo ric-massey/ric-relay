@@ -1257,7 +1257,9 @@ proximity, made in code in `game/music.js` ("the sky's own sounds"), on the
 SHIP & SPACE dial. New sounds
 came with it: `hurt` (your own hull, apart from `hit`), `shield`, `hullzero`,
 `dock`, `message` and `click` (every button, from the few places a tap or a
-menu key spends one), each with a synth voice. The first real set went in the
+menu key spends one, and any change of page with no click just before it, which
+is how the Survey pages' own keys click: `pageClickTick` in `game/music.js`),
+each with a synth voice. The first real set went in the
 same day: 17 CC0/CC-BY music tracks from OpenGameArt and 39 effects from
 Kenney's CC0 packs, chosen by measuring them (`sounds/CREDITS.md` says where
 each came from). **Every ship sounds like itself**

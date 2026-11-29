@@ -291,7 +291,25 @@ function musicFade(p, to, seconds) {
 
 /* Once a frame, from the loop. Cheap: it only touches the audio graph when
    the answer changes. */
+/* ── a page turning clicks ────────────────────────────────────────────────
+   Ric, 2026-11-29: "the inventry clicks dont have a sound like the settings
+   and menu do". A tap clicks from pointer.js, but the Survey pages are as
+   often turned by keys — I, M, L, a tab key, Escape — and each of those has
+   its own handler. So rather than one call in every handler, a change of
+   screen with no click just before it clicks here. Only between pages and
+   flight: a death, a round ending or a card the game puts up is not a press. */
+const PAGE_NOT_PRESSED = new Set(["died", "over", "count", "lore", "title"]);
+let pageWas = null;
+function pageClickTick() {
+  if (pageWas !== null && state !== pageWas && !PAGE_NOT_PRESSED.has(state) &&
+      !PAGE_NOT_PRESSED.has(pageWas) && performance.now() - uiClickAt > 150) {
+    uiClick();
+  }
+  pageWas = state;
+}
+
 function musicTick() {
+  pageClickTick();
   // The sky's own sounds are made in code, so they play even off disk.
   if (audioCtx) skyTick();
   if (!audioCtx || location.protocol === "file:") return;

@@ -409,7 +409,11 @@ function sfxVoice(kind, pan) {
    are drawn on the canvas, so this is called from the few places a tap or
    a menu key spends one (pointer.js, input.js, world.js), not from a DOM
    listener. Ric, 2026-11-29: the sound "needs to be in everything". */
-function uiClick() { playSfx("click", 0, false); }
+let uiClickAt = -Infinity;
+function uiClick() {
+  uiClickAt = typeof performance !== "undefined" ? performance.now() : 0;
+  playSfx("click", 0, false);
+}
 
 function toggleSound() {
   soundEnabled = !soundEnabled;

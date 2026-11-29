@@ -113,7 +113,7 @@ anything), so `intro` is the closest thing to one.
 | `hullzero` | your hull hitting zero: the next hit kills you |
 | `dock` | coming into a station's dock |
 | `message` | a transmission addressed to you |
-| `click` | any button pressed, on any page |
+| `click` | any button pressed, on any page, and any page opened, closed or switched by a key (`I`, `M`, a tab key, Escape) |
 | `deny` | a menu saying no: can't afford it, can't build it |
 | `start` | a round starting, buying something |
 | `win` | winning, a delivery |
