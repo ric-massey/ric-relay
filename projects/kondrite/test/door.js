@@ -145,8 +145,11 @@ function boot(opts) {
          the page you are already on is not "asking anybody anything" — so they
          are kept off the list the checks count, and refused the way a missing
          file is, which leaves the synth voices playing. Only a relative path
-         into `sounds/` gets this; anything with a host is still a call. */
-      if (/^sounds\/[\w-]+\.wav$/.test(String(url))) {
+         into `sounds/` gets this — the guns at its top, and the recordings
+         dropped into sounds/sfx/ and sounds/music/ (2026-11-29) — and
+         anything with a host is still a call. */
+      if (/^sounds\/((sfx|music)\/)?[\w%.-]+\.(wav|mp3|ogg|oga|opus|m4a|aac|flac|webm)$/i
+            .test(String(url))) {
         ownFiles.push(String(url));
         throw new TypeError("Failed to fetch");
       }
