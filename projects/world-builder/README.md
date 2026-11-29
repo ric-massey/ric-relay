@@ -5420,9 +5420,10 @@ Ric: "make a ui for phone specifically", the map "doesn't fill screen", and the 
   all of it with sea round it, and holds that view through a resize. On a tall phone covering would
   show a third of a wide land and hide most of its villages, so it zooms at most twice past "whole"
   and leaves a strip of sea top and bottom there instead.
-- **The bar never cuts the date.** Under 1,320 px Layer and Rules leave the bar for ⋯ (the CSS hides
-  them, `tightBar()` puts them in the menu, at the same width); from 761 to 1,100 px the date takes a
-  second row. Change one breakpoint and change the other with it.
+- **The bar never cuts the date.** Under 1,500 px Rules leaves the bar for ⋯ (the CSS hides it,
+  `tightBar()` puts it in the menu, at the same width), Layer says only the layer's name and the date
+  its short form; from 761 to 1,180 px the date and Layer take a second row. Change one breakpoint
+  and change the other with it.
 - **A phone's run screen** (up to 760 px wide, or up to 1,000 wide and 500 tall: a phone on its side
   too, `narrow()` and the CSS use the one query). The map is the whole screen. The bar floats over
   its top as glass, two rows: the controls, then the date. The panel is a **sheet** pulled up from
@@ -5435,6 +5436,41 @@ Ric: "make a ui for phone specifically", the map "doesn't fill screen", and the 
   legend, the hint, the headline and "running behind" stand just above the sheet wherever it is.
 - From 761 to 860 px on a screen taller than 500 the page is still stacked, map over panel: a
   window that size is a desktop's, and the panel there is wide enough to read beside nothing.
+
+### Tapping, layers and the speed a world opens at (2026-11-29)
+
+From a pass over the page on a phone and a laptop; Ric chose the first three of eight ("Do 1 to 3").
+
+- **A finger reaches further than a mouse.** Far out (under 14 px a square) a touch finds the nearest
+  person within 24 px, a mouse within 16; closer in both are 16, so a house or a field beside the
+  people in it can still be tapped (`tap`). On a touch screen a person is never drawn under 2.6 px
+  across far out (1.9 with a mouse).
+- **The layers have their own button at every width**, and are no longer in ⋯, which had grown to
+  about thirty items. On a phone it is a pill on the map under the bar, and its twelve choices a row
+  swiped sideways, the one showing brought into view.
+- **A world opens at 16×**, the fastest that keeps to the clock, not 1× (the Clock setting's default
+  in `people.js`). At 1× a day is five minutes, and a new world was dots barely moving and "Nothing
+  that anybody would remember yet". Short lives no longer sets 2×: that was faster than the old 1×
+  and is slower than the new default. A link that names a clock keeps it.
+
+### Alegreya (2026-11-29)
+
+Ric: change the font "so it doesnt look like an ai made it". The page used whatever the computer had,
+Palatino for names over the system's own sans (Segoe UI, San Francisco), which is the pairing every
+generated page has. He chose **Alegreya** for names and headings and **Alegreya Sans** for everything
+else, over IBM Plex (Weather Pro's, so the two rooms would share a look) and Spectral with Work Sans.
+Alegreya was drawn for long reading and reads like a printed atlas or a chronicle.
+
+- The files are in `assets/people/fonts/`, served from this repo like Weather Pro's and Climbing's,
+  never a font CDN, with each family's SIL Open Font Licence beside them. They came from Google
+  Fonts' repository (`ofl/alegreya`, `ofl/alegreyasans`) and were cut with fontTools to Latin,
+  Latin Extended-A and the arrows and marks the page draws: Alegreya's variable file (400 to 900) and
+  Alegreya Sans at 400, 500 and 700 (700 also answers 600), 115 KB together.
+- Both faces are small on the body for their size, so their `@font-face` rules carry `size-adjust`
+  (106% and 108%) and the page keeps the sizes it was laid out in.
+- `--mono` is the sans now: the numbers that line up in columns (`.kv dd`, the year in News, the
+  clock) use its tabular figures instead of a code font. The map's labels, drawn on the canvas, name
+  Alegreya Sans too.
 
 ### The People map, cleaned up (2026-11-27)
 

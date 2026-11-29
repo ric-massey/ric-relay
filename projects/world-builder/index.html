@@ -29,10 +29,23 @@
     --follow: #6fe3d6;   /* the person followed, a dashed ring; the selected thing is a solid white one */
     /* Five sizes and no others; nothing under 12. */
     --t1: 12px; --t2: 13.5px; --t3: 15px; --t4: 18px; --t5: 24px;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* Alegreya and Alegreya Sans, shipped with the page (2026-11-29, Ric: change the font "so it doesnt
+       look like an ai made it"; he chose these over Plex and Spectral). It was whatever the computer had:
+       Palatino over Segoe UI or San Francisco, the pairing every generated page has. Alegreya was drawn
+       for long reading, and reads like a printed atlas or a chronicle, which is what a world's news is.
+       Numbers that line up in columns use the sans with tabular figures, not a code font. */
+    --serif: "Alegreya", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Alegreya Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
+  /* The files, cut to Latin and the arrows and marks the page draws (assets/people/fonts, SIL OFL beside
+     them). Both faces are a little small on the body for their size, so `size-adjust` brings them up to
+     the sizes the page was laid out in; the 12 px floor is still 12 px of reading. */
+  @font-face { font-family: "Alegreya"; src: url("../../assets/people/fonts/alegreya.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; size-adjust: 106%; }
+  @font-face { font-family: "Alegreya Sans"; src: url("../../assets/people/fonts/alegreya-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; size-adjust: 108%; }
+  @font-face { font-family: "Alegreya Sans"; src: url("../../assets/people/fonts/alegreya-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; size-adjust: 108%; }
+  @font-face { font-family: "Alegreya Sans"; src: url("../../assets/people/fonts/alegreya-sans-700.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 108%; }
+  #clock, .thing span, .kv dd, .item .yr, #palette .sw-btn { font-variant-numeric: tabular-nums lining-nums; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-text-size-adjust: 100%; }
@@ -280,7 +293,7 @@
     /* People on a phone (TODO 21d): two rows, every control 44 px. Pause, speed and ⋯ on the first;
        the date and what is going wrong on the second; the layer and the rules inside ⋯. */
     body.people #bar .btn, body.people #bar .seg .btn { min-height: 44px; min-width: 44px; }
-    body.people #bar .cap, body.people #layer-btn, body.people #rules-btn, body.people #bar .spacer { display: none; }
+    body.people #bar .cap, body.people #rules-btn, body.people #bar .spacer { display: none; }   /* Layer is a pill on the map (2026-11-29) */
     body.people #to-setup .long { display: none; }
     body.people #bar .date { order: 10; flex: 1 0 100%; min-width: 0; margin: 0 2px; white-space: normal; }
     body.people #bar .date .long { display: none; }
@@ -323,7 +336,7 @@
     body.people #bar .date { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     body.people #bar .title, body.people #bar .cap { display: none; }
   }
-  @media (min-width: 761px) and (max-width: 1180px) { body.people #bar .date .long { display: none; } }
+  @media (min-width: 761px) and (max-width: 1500px) { body.people #bar .date .long { display: none; } }   /* 1,500 since 2026-11-29: Layer stays in the bar */
   /* The speed reached and "running behind" sit in the corner the clock had, clear of the headline. */
   body.people #slow { top: auto; bottom: 10px; }
   #bar .spacer { flex: 1 1 0; }
@@ -626,10 +639,15 @@
      go into ⋯ where they do not fit beside it, and a narrow bar puts the date on a second row. On a
      phone the map is the whole screen, the bar floats over its top and the panel is a sheet pulled
      up from the bottom: tabs showing, half the screen, or all of it (`sheet`). */
-  @media (max-width: 1320px) { body.people #layer-btn, body.people #rules-btn { display: none; } }
-  @media (min-width: 761px) and (max-width: 1100px) {
+  /* Layer stays in the bar at every width, its own button (2026-11-29): twelve layers in ⋯ made a menu
+     of thirty. Under 1,500 px it says only the layer's name; Rules goes into ⋯. */
+  @media (max-width: 1500px) { body.people #rules-btn, body.people #layer-btn .lw { display: none; } }
+  @media (min-width: 761px) and (max-width: 1180px) {
     body.people #bar { flex-wrap: wrap; }
-    body.people #bar .date { order: 10; flex: 1 0 100%; white-space: normal; margin: 0 0 2px 8px; }
+    body.people #bar::after { content: ""; order: 9; flex: 0 0 100%; height: 0; }   /* the second row starts here */
+    body.people #bar .date { order: 10; flex: 1 1 auto; white-space: normal; margin: 0 0 2px 8px; }
+    body.people #bar .menu-wrap:has(#layer-btn) { order: 11; }
+    body.people #layer-menu { left: auto; right: 0; }
     body.people #bar .menu-wrap:has(#more-btn) { margin-left: auto; }
   }
   #grab { display: none; }
@@ -644,6 +662,17 @@
     body.people #bar { flex-wrap: wrap; }
     body.people #bar .date { order: 10; flex: 1 0 100%; white-space: normal; overflow: visible; margin: 0 6px 4px; }
     body.people #bar .menu-wrap:has(#more-btn) { margin-left: auto; }
+    /* The layer is a pill on the map under the bar, and its choices a row swiped sideways. */
+    body.people #bar .menu-wrap:has(#layer-btn) { position: absolute; left: 0; top: calc(100% + 8px); }
+    body.people #layer-btn { min-height: 40px; min-width: 0; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 20px;
+                             background: rgba(12, 17, 19, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: var(--t2); }
+    body.people #layer-menu { top: calc(100% + 6px); width: calc(100vw - 16px); min-width: 0; max-height: none; padding: 4px;
+                              overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+                              background: rgba(12, 17, 19, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    body.people #layer-menu:not([hidden]) { display: flex; gap: 4px; }
+    body.people #layer-menu > span { display: contents; }
+    body.people #layer-menu .note { display: none; }
+    body.people #layer-menu button { flex: 0 0 auto; width: auto; white-space: nowrap; border-radius: 18px; background: var(--raise); padding: 0 14px; }
     body.people #side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; isolation: isolate; overflow: hidden;
                         height: calc(var(--sheet) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
                         background: none; border: 0; }
@@ -1554,10 +1583,12 @@
     if (note) { const n = document.createElement("span"); n.className = "note"; n.textContent = note; const w = document.createElement("span"); w.append(b, n); return w; }
     return b;
   }
+  /* A touch screen: people are drawn a little bigger far out (drawPeople). */
+  const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
   /* A phone either way up: the same query as the CSS's phone run screen. */
   const narrow = () => window.matchMedia && window.matchMedia("(max-width: 760px), (max-width: 1000px) and (max-height: 500px)").matches;
-  /* Where Layer and Rules are not in the bar (the CSS hides them at the same width) they are in ⋯. */
-  const tightBar = () => window.matchMedia && window.matchMedia("(max-width: 1320px)").matches;
+  /* Where Rules is not in the bar (the CSS hides it at the same width) it is in ⋯. */
+  const tightBar = () => window.matchMedia && window.matchMedia("(max-width: 1500px)").matches;
   const head = text => { const h = document.createElement("span"); h.className = "hd"; h.textContent = text; return h; };
   function setRate(r) { rate = r; reached = 0; tellClock(); buildSpeeds(); }
   const tri = n => "<svg width='" + (n * 8) + "' height='11' viewBox='0 0 " + (n * 8) + " 11' aria-hidden='true'>" + Array.from({ length: n }, (_, i) => "<polygon points='" + (i * 8) + ",0 " + (i * 8 + 8) + ",5.5 " + (i * 8) + ",11'/>").join("") + "</svg>";
@@ -1598,7 +1629,8 @@
   function setLayer(k) {
     if ((k === "land") !== (viewMode === "land") && landNow) landStale = true;   // its wash is painted only for it
     viewMode = k;
-    $("layer-btn").textContent = "Layer: " + LAYERS.find(l => l[0] === k)[1] + " ▾";
+    $("layer-btn").innerHTML = "<span class='lw'>Layer: </span>" + esc(LAYERS.find(l => l[0] === k)[1]) + " ▾";
+    $("layer-btn").setAttribute("aria-label", "Map layer: " + LAYERS.find(l => l[0] === k)[1]);
     legendKey = ""; drawLegend();
   }
   function runUntil(kind) {
@@ -1618,6 +1650,8 @@
   menuButton($("layer-btn"), m => {
     m.textContent = "";
     for (const l of LAYERS) m.appendChild(item(l[1], () => setLayer(l[0]), l[0] === viewMode, l[2]));
+    /* On a phone they are a row: bring the one showing into view. */
+    requestAnimationFrame(() => { const on = m.querySelector("[aria-checked='true']"); if (on && narrow()) { on.scrollIntoView({ block: "nearest", inline: "center" }); on.focus({ preventScroll: true }); } });
   });
   menuButton($("more-btn"), m => {
     m.textContent = "";
@@ -1634,9 +1668,8 @@
     if (tightBar()) {
       m.appendChild(document.createElement("hr"));
       m.appendChild(item(tab === "rules" ? "Close the rules" : "Rules of this world", () => $("rules-btn").click()));
-      m.appendChild(head("Layer"));
-      for (const l of LAYERS) m.appendChild(item(l[1], () => setLayer(l[0]), l[0] === viewMode));
     }
+    /* The layers are not in here (2026-11-29): they have their own button at every width. */
     m.appendChild(document.createElement("hr"));
     m.appendChild(head("Headlines over the map"));
     for (const [k, t] of [["big", "Big events, and anything pinned"], ["pins", "Only what I pinned"], ["none", "None — News keeps them all"]]) m.appendChild(item(t, () => { headlinesMode = k; if (k === "none") $("headline").hidden = true; }, headlinesMode === k));
@@ -1817,15 +1850,19 @@
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
     if (!ptrs.size) canvas.classList.remove("drag");
-    if (e.type === "pointerup" && moved <= 6 && !ptrs.size) tap(e.clientX, e.clientY);
+    if (e.type === "pointerup" && moved <= 6 && !ptrs.size) tap(e.clientX, e.clientY, e.pointerType === "touch" || e.pointerType === "pen");
   };
   canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
   canvas.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 
-  function tap(px, py) {
-    const w = toWorld(px, py);
+  /* A finger is about 44 px across and covers what it taps (2026-11-29): far out, where a person is a
+     few pixels, a touch reaches 24 px round it, so the nearest person to it is found. Close in, from 14
+     px a square, it is 16 again, as for a mouse, so a house or a field beside the people in it can still
+     be had. */
+  function tap(px, py, finger) {
+    const w = toWorld(px, py), reach = finger && cam.s < 14 ? 24 : 16;
     /* Who is under the finger is the keeper's to say; `hear` takes the answer. */
-    if (keeper && world) keeper.send({ t: "at", seq: ++seq, x: w[0], y: w[1], r: Math.max(0.002, 16 / cam.s), units: showUnits });   // 16 pixels round the finger at any zoom (21e): closer in, a house or a field can be tapped beside the people in it
+    if (keeper && world) keeper.send({ t: "at", seq: ++seq, x: w[0], y: w[1], r: Math.max(0.002, reach / cam.s), units: showUnits });   // 16 pixels round the finger at any zoom (21e): closer in, a house or a field can be tapped beside the people in it
   }
 
   /* ── the loop ──────────────────────────────────────────────────────────── */
@@ -2950,7 +2987,7 @@
       ctx.fillStyle = "#0c1113"; ctx.fillRect(x - k - 1, y - k - 1, k * 2 + 2, k * 2 + 2);
       ctx.fillStyle = factionColour(v.f); ctx.fillRect(x - k, y - k, k * 2, k * 2);
       /* Its people's letter (TODO 21b): a ninth faction and beyond are told apart by more than colour. */
-      if (k >= 5.5) { ctx.fillStyle = "#0c1113"; ctx.font = "700 " + Math.round(k * 1.5) + "px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.fillText(factionMark(v.f), x, y + 0.5); ctx.textBaseline = "top"; }
+      if (k >= 5.5) { ctx.fillStyle = "#0c1113"; ctx.font = "700 " + Math.round(k * 1.5) + "px 'Alegreya Sans', system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.fillText(factionMark(v.f), x, y + 0.5); ctx.textBaseline = "top"; }
       if (v.siege) { ctx.strokeStyle = "#ef8a7c"; ctx.lineWidth = 2; ctx.strokeRect(x - k - 4, y - k - 4, k * 2 + 8, k * 2 + 8); }
     }
     /* What has been happening, drawn where it happened (2026-11-14): households
@@ -2983,7 +3020,9 @@
        half a metre (TODO 7a), but never under three pixels across, so they can be seen. */
     /* Never under 1.9 (2026-11-25): at the whole-world zoom a person was a one-pixel speck the
        colour of the land under them; now a box with a dark edge. */
-    const rad = s < 20 ? Math.max(1.9, s * 0.145) : Math.max(2.9, s * 0.25 / 250), small = Math.max(s < 20 ? 1 : 2, rad * 0.68);
+    /* On a touch screen never under 2.6 far out (2026-11-29): a phone is held further from the eye
+       than its pixels are small, and a person has to be seen to be tapped. */
+    const rad = s < 20 ? Math.max(coarse ? 2.6 : 1.9, s * 0.145) : Math.max(2.9, s * 0.25 / 250), small = Math.max(s < 20 ? 1 : 2, rad * 0.68);
     /* No gold lines between people speaking (2026-11-27, Ric: "weird lines in between people we dont
        know what they mean"). The keeper still sends the pairs (`f.links`); what is said is a bubble
        over the speaker, below. */
@@ -3055,7 +3094,7 @@
       if (!v.alive) continue;
       const x = ox + v.x * s, y = oy + v.y * s, k = s >= 6 ? 6 : Math.max(6, s * 0.55);
       if (x < -200 || y < -60 || x > W + 200 || y > H + 60) continue;
-      ctx.font = "600 12px system-ui, sans-serif";
+      ctx.font = "600 12px 'Alegreya Sans', system-ui, sans-serif";
       const label = v.name + (v.place === "city" ? " · city" : v.place === "town" ? " · town" : "");   // TODO 8
       const tw = ctx.measureText(label).width;
       const box = [x - tw / 2 - 3, y + k + 3, tw + 6, 16];
@@ -3076,7 +3115,7 @@
     const taken = named.slice();
     const room = b => { if (taken.some(o => b[0] < o[0] + o[2] && o[0] < b[0] + b[2] && b[1] < o[1] + o[3] && o[1] < b[1] + b[3])) return false; taken.push(b); return true; };
     const fit = (text, max) => { let t = text.replace(/\.$/, ""); if (ctx.measureText(t).width <= max) return t; while (t.length > 4 && ctx.measureText(t + "…").width > max) t = t.slice(0, -1); return t.trimEnd() + "…"; };
-    ctx.font = "13px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = "13px 'Alegreya Sans', system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
     const recent = f.marks.filter(e => MARK[e.kind] && e.text && e.age < 3 * 24).sort((a, b) => a.age - b.age);
     let shown = 0;
     for (const e of recent) {
@@ -3094,7 +3133,7 @@
     }
     ctx.globalAlpha = 1;
     /* Standing problems (TODO 21f): a ring where each is, for as long as it lasts, saying what and where. */
-    ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.font = "600 12px 'Alegreya Sans', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
     for (const x of f.probs || []) {
       if (x.kind === "war") continue;
       const col = x.kind === "sick" ? "#e0a340" : "#ef8a7c", word = x.kind === "famine" ? "Famine in " + x.name : x.kind === "siege" ? x.name + " under siege" : "Sickness in " + x.name;
@@ -3132,9 +3171,9 @@
         if (row.k >= n) continue;
         const px = ox + X[row.k] * s, py = oy + Y[row.k] * s;
         if (px < 0 || py < 0 || px > W || py > H) continue;
-        ctx.font = "600 12px system-ui, sans-serif";
+        ctx.font = "600 12px 'Alegreya Sans', system-ui, sans-serif";
         const who = row.name ? row.name + "  " : "", nw = ctx.measureText(who).width;
-        ctx.font = "13px system-ui, sans-serif";
+        ctx.font = "13px 'Alegreya Sans', system-ui, sans-serif";
         const said = fit(row.text || "", Math.min(320, W - nw - 40)), sw = ctx.measureText(said).width, bw = nw + sw + 16;
         const bx = Math.max(6, Math.min(W - bw - 6, px - 14)), by = py - rad - 36;
         if (!room([bx, by, bw, 24])) continue;
@@ -3142,13 +3181,13 @@
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, 24, 8) : ctx.rect(bx, by, bw, 24); ctx.fill();
         const tx = Math.max(bx + 8, Math.min(bx + bw - 8, px));
         ctx.beginPath(); ctx.moveTo(tx - 5, by + 23); ctx.lineTo(px, py - rad - 2); ctx.lineTo(tx + 5, by + 23); ctx.fill();
-        if (who) { ctx.font = "600 12px system-ui, sans-serif"; ctx.fillStyle = "#5b6662"; ctx.fillText(who, bx + 8, by + 12.5); }
-        ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#101517"; ctx.fillText(said, bx + 8 + nw, by + 12.5);
+        if (who) { ctx.font = "600 12px 'Alegreya Sans', system-ui, sans-serif"; ctx.fillStyle = "#5b6662"; ctx.fillText(who, bx + 8, by + 12.5); }
+        ctx.font = "13px 'Alegreya Sans', system-ui, sans-serif"; ctx.fillStyle = "#101517"; ctx.fillText(said, bx + 8 + nw, by + 12.5);
       }
     }
     /* A name and what they are doing, under whoever is picked and, close in, a few in view. The
        keeper chose who; the page finds room, and leaves a label out rather than lay it over another. */
-    ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.font = "12px 'Alegreya Sans', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
     for (const row of f.labels) {
       if (row.k >= n) continue;
       const x = ox + X[row.k] * s, y = oy + Y[row.k] * s, r = flags[row.k] & FLAG.child ? small : rad;
@@ -3963,7 +4002,7 @@
       let lo = Math.min(0, ...vals), hi = Math.max(...vals); if (hi - lo < 1e-9) hi = lo + 1;
       const x = c.getContext("2d"), W = c.width, H = c.height, L = 64, T = 8, B = H - 6;
       x.clearRect(0, 0, W, H);
-      x.font = "22px system-ui, sans-serif"; x.fillStyle = dim; x.textAlign = "right"; x.textBaseline = "middle";
+      x.font = "22px 'Alegreya Sans', system-ui, sans-serif"; x.fillStyle = dim; x.textAlign = "right"; x.textBaseline = "middle";
       x.fillText(g[3](hi), L - 8, T + 6); x.fillText(g[3](lo), L - 8, B - 6);
       x.strokeStyle = axis; x.lineWidth = 2; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(W, B); x.stroke();
       const d0 = h[0].day, d1 = h[h.length - 1].day, px = day => L + (day - d0) / Math.max(1, d1 - d0) * (W - L);
@@ -3984,7 +4023,7 @@
     let top = 1;
     for (const r of hist) { let t = 0; for (const k in r.pop) t += r.pop[k]; if (t > top) top = t; }
     const L = 64, B = H - 4, cs = getComputedStyle(document.documentElement);
-    g.font = "22px system-ui, sans-serif"; g.fillStyle = cs.getPropertyValue("--dim").trim(); g.textAlign = "right"; g.textBaseline = "middle";
+    g.font = "22px 'Alegreya Sans', system-ui, sans-serif"; g.fillStyle = cs.getPropertyValue("--dim").trim(); g.textAlign = "right"; g.textBaseline = "middle";
     g.fillText(String(top), L - 8, 12); g.fillText("0", L - 8, B - 8);
     const base = hist.map(() => 0), X = i => L + i / (hist.length - 1) * (W - L);
     for (const f of facs) {

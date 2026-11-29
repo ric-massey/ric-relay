@@ -595,9 +595,14 @@ nobody had linked was a page nobody could find.
   but what the panel becomes on a tap. Don't put the legend or an Inspector tab back.
   **The land fills the screen, and a phone has its own run screen** (2026-11-29; README, "The land
   fills the screen, and a phone of its own"; Ric: "make a ui for phone specifically"): `fit()` covers
-  what the glass leaves clear (`fit(true)` is "Whole world"); Layer and Rules move into ⋯ under 1,320
-  px so the date is never cut; on a phone the map is the whole screen and the panel is a sheet with
-  three resting places (`sheet`). `narrow()` and the CSS share one phone query; keep them the same.
+  what the glass leaves clear (`fit(true)` is "Whole world"); Rules moves into ⋯ under 1,500 px so
+  the date is never cut; on a phone the map is the whole screen and the panel is a sheet with three
+  resting places (`sheet`). `narrow()` and the CSS share one phone query; keep them the same. The
+  layers have their own button, never back in ⋯ (a pill with a sideways row on a phone); a finger's
+  tap reaches 24 px far out; and **a world opens at 16×** (the Clock's default), not 1×.
+  **Its type is Alegreya and Alegreya Sans** (2026-11-29, Ric: the old one looked "like an ai made it"),
+  shipped in `assets/people/fonts/` with their OFL — never a font CDN, and don't go back to the
+  system's own sans. README, "Alegreya".
   **The map was cleaned up on 2026-11-27** (README, "The People map, cleaned up"; Ric: "weird lines in
   between people we dont know what they mean"): no lines between people talking (a bubble over the
   speaker), no one-word event stamps (the event's sentence, three at most), labels by name, and every

@@ -590,7 +590,10 @@
         help: "Written down, the Talk tab shows each exchange, word for word, and what it changed. Otherwise conversations still pass on news, friendship, opinions and sickness, but are not kept." },
     ]},
     { title: "Time", items: [
-      { key: "rate", label: "Clock", type: "range", min: 0.25, max: 1000, step: 0.25, def: 1, curve: 4,
+      /* 16×, not 1×, since 2026-11-29 (Ric: "Do 1 to 3"): at 1× a day is five minutes, and a world opened
+         on dots that barely moved and "Nothing that anybody would remember yet". 16× is still the fastest
+         that keeps to the clock (STEADY). */
+      { key: "rate", label: "Clock", type: "range", min: 0.25, max: 1000, step: 0.25, def: 16, curve: 4,
         say: v => (v >= 1000 ? "as fast as it will go" : v + "×"),
         help: "At 1× one day takes five minutes. Above 16× the world runs as fast as this computer allows, and the page says how fast that is. You can change this while it runs." },
     ]},
@@ -622,7 +625,7 @@
     { id: "kings", name: "Chiefs and soldiers", note: "Rule for life, one in five under arms, short tempers.",
       set: { rule: "chief", soldiers: 0.2, aggression: 0.85, loyalty: 0.7, rebel: 0.3, tax: 0.3, unequal: 0.8 } },
     { id: "mayfly", name: "Short lives", note: "Twenty-five years each. Generations turn over while you watch.",
-      set: { life: 25, grown: 8, births: 0.8, people: 500, rate: 2 } },
+      set: { life: 25, grown: 8, births: 0.8, people: 500 } },   // it set 2×, which was faster than the old 1× default and is slower than the new 16×
     { id: "one", name: "One people", note: "A single faction on a continent. Does it stay one?",
       set: { factions: 1, villages: 4, map: "large", people: 600, rebel: 0.7, divided: 0.9, loyalty: 0.3 } },
     { id: "feud", name: "Two old enemies", note: "Two tribes who hate each other, and almost no money.",
