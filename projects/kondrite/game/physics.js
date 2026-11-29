@@ -793,7 +793,10 @@ function hitRock(rock, b) {
   rock.flash = 0.13;
   if (rock.hp > 0) {
     burst(b.x, b.y, "#ffcb42", 4, 120 * U);
-    gameSound("hit", rock.x, rock.y);
+    /* A chip is the laser on stone, the same as a round stopping on rock —
+       `hit` is metal, for ships. Ric, 2026-11-29: "the lasers hitting the
+       rocks still sound like hitting metal". The break is `rock`. */
+    gameSound("tink", rock.x, rock.y);
     const sp = Math.hypot(b.vx, b.vy) || 1;
     const knock = 26 * U / Math.max(1, rock.r / 30);
     rock.vx += (b.vx / sp) * knock;

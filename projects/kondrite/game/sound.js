@@ -54,7 +54,7 @@ const SFX_CHANNEL = {
   fizz: "impacts", explode: "impacts", hurt: "impacts", shield: "impacts",
   warp: "ship", thrust: "ship", pickup: "ship", alarm: "ship",
   hullzero: "ship", dock: "ship",
-  start: "ui", win: "ui", lose: "ui", message: "ui", click: "ui"
+  start: "ui", win: "ui", lose: "ui", message: "ui", click: "ui", deny: "ui"
 };
 const VOLUME_STEPS = [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
 // `music` is game/music.js's dial: it has no sound effects on it.
@@ -239,7 +239,7 @@ const REC_GAIN = {
   laser: 0.075, beam: 0.07, scatter: 0.085, seeker: 0.1, lance: 0.16,
   shot: 0.05, hit: 0.08, rock: 0.09, boom: 0.17, tink: 0.016, fizz: 0.05,
   explode: 0.2, warp: 0.09, thrust: 0.08, pickup: 0.03, alarm: 0.07,
-  hurt: 0.1, shield: 0.06, hullzero: 0.07, dock: 0.07, message: 0.04, click: 0.025,
+  hurt: 0.1, shield: 0.06, hullzero: 0.07, dock: 0.07, message: 0.04, click: 0.025, deny: 0.04,
   start: 0.06, win: 0.07, lose: 0.06
 };
 const REC_MAX = { laser: 0.2, beam: 0.2, shot: 0.2, hit: 0.2, rock: 0.2,
@@ -301,6 +301,10 @@ function playSfx(kind, pan, where, size, who) {
     fightsHeard = t - fightHeardAt < 6000 ? fightsHeard + 1 : 1;
     fightHeardAt = t;
   }
+  /* A `hit` with no place in the world is the game saying no — can't afford
+     it, can't build it — not a round on a hull. It has its own sound, or the
+     shop answers with a metal clang. */
+  if (kind === "hit" && where === false) kind = "deny";
   if (!soundEnabled || !audioUnlock()) return;
   const now = audioCtx.currentTime;
   if (sfxLast[kind] != null && now - sfxLast[kind] < SFX_GAP && now >= sfxLast[kind]) return;
@@ -375,6 +379,10 @@ function sfxVoice(kind, pan) {
   } else if (kind === "dock") {
     // Coming into a station's dock: a soft clunk of clamps.
     soundNoise(0.1, 0.05, pan, 1200); soundTone(110, 80, 0.14, 0.05, "triangle", pan);
+  } else if (kind === "deny") {
+    // Not that: a short low double blip, soft enough for a shop counter.
+    soundTone(260, 230, 0.06, 0.03, "triangle", 0, 0);
+    soundTone(200, 180, 0.08, 0.03, "triangle", 0, 0.07);
   } else if (kind === "click") {
     // A button pressed. The quietest thing in the game after a miss.
     soundTone(1200, 900, 0.025, 0.012, "triangle", 0);

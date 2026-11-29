@@ -100,7 +100,7 @@ anything), so `intro` is the closest thing to one.
 | `shot` | gadget blip: mine drop, boost, scanner, drone launch |
 | `hit` | a round landing on a ship |
 | `rock` | a round landing on a rock |
-| `tink` | your laser stopping on rock (cave walls, worlds, big rock) or the edge. A dead ship's hull plays `hit` instead, because it is metal |
+| `tink` | your laser on rock without breaking it (a chip off a big rock, a cave wall, a world) or a round reaching the edge. A dead ship's hull plays `hit` instead, because it is metal |
 | `pickup` | ore going into the hold |
 | `fizz` | a mine, decoy or drone running out |
 | `boom` | a small explosion |
@@ -114,6 +114,7 @@ anything), so `intro` is the closest thing to one.
 | `dock` | coming into a station's dock |
 | `message` | a transmission addressed to you |
 | `click` | any button pressed, on any page |
+| `deny` | a menu saying no: can't afford it, can't build it |
 | `start` | a round starting, buying something |
 | `win` | winning, a delivery |
 | `lose` | losing a round |
