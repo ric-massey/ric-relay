@@ -316,7 +316,8 @@ function volumeStep(key, dir) {
   setVolume(key, VOLUME_STEPS[i]);
   // A room with the volume at zero has nothing to say; it would only be the
   // same silence you just asked for.
-  if (soundEnabled && audioVol[key] > 0 && audioVol.master > 0) {
+  // The music dial has the music itself to listen to.
+  if (soundEnabled && audioVol[key] > 0 && audioVol.master > 0 && AUDIO_SAMPLE[key]) {
     const kind = AUDIO_SAMPLE[key];
     playSfx(kind, 0, key !== "ui");
   }
@@ -359,6 +360,7 @@ function drawAudioPanel(sh) {
     act: toggleSound });
   volumeRow(sh, 1, "MASTER", "master");
   AUDIO_CHANNELS.forEach((c, k) => volumeRow(sh, 2 + k, c.name, c.key));
+  volumeRow(sh, 2 + AUDIO_CHANNELS.length, "MUSIC", "music");
 }
 
 /* ── you ──────────────────────────────────────────────────────────────────

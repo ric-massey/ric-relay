@@ -69,6 +69,8 @@ function transmitMsg(from, text, colour, at) {
   if (!surv) return;
   transmit({ kind: "msg", from, text, colour, source: "direct",
              x: at ? at.x : 0, y: at ? at.y : 0, placed: !!at });
+  // Heard wherever the sender is: it came over the radio, not across space.
+  gameSound("message");
 }
 
 const commsHears = (ev, me) =>

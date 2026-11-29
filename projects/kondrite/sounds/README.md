@@ -1,0 +1,159 @@
+# KONDRITE's sounds
+
+Every sound in the game is made in code until you give it a real recording. To
+use a recording, or to add music, drop the file in a folder and run one command.
+
+## Adding a file
+
+1. Put it in `sfx/` (a sound effect) or `music/` (music), **named for what it
+   is** (see the lists below). Anything after a dash, underscore or space is
+   yours: `explode.mp3`, `explode-big.wav` and `explode 2.ogg` are all
+   explosions.
+2. From the site's folder run:
+
+   ```
+   node projects/kondrite/sounds/scan.mjs
+   ```
+
+   It writes `sounds.js` (the list the game reads; a web page cannot look
+   inside a folder on its own) and adds a line to `CREDITS.md` for each new
+   file.
+3. Fill in where each file came from in `CREDITS.md`.
+4. Listen: open the game, or the listening booth (`listen.html`, served),
+   which marks the sounds that are recordings.
+
+The checks go red if a file is in a folder but not in `sounds.js`, so a file
+that was dropped in but never scanned is caught before it ships silent.
+
+## Music names
+
+Music works in layers. At every moment the game makes a list of names, the
+most specific first, and plays **the first one you have files for**. Start with
+one `flying` track and the whole game has music. Add a `boss` track and boss
+fights get their own. Add a `belt` track and the Belt does. Anything you haven't
+made yet borrows from the next name down the list.
+
+**Screens**
+
+| Name | Plays | If there's no file, falls back to |
+|---|---|---|
+| `title` | the front page and the menus | silence |
+| `intro` | the "while you were gone" card a new survey opens on | `title` |
+| `station` | docked at a station or landed on a planet | where you are, then `flying` |
+
+**What's going on**
+
+| Name | Plays | If there's no file, falls back to |
+|---|---|---|
+| `boss` | inside a boss's sky | `combat`, where you are, `flying` |
+| `combat` | a fight on screen: two hits or explosions within 6 seconds (lasts 12 seconds after the last one) | `flying` |
+| `idle` | no hands on the controls for 30 seconds and barely moving | where you are, `flying` |
+
+**Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth)
+
+| Name | Where |
+|---|---|
+| `leviathan` | at or inside the Leviathan. Its music keeps playing through fights there |
+| `vault` | at the Vault. Same |
+| `front` | a war front |
+| `frontier` | the frontier |
+| `lawless` | lawless (pirate) space |
+| `void` | the deep void |
+| `territory` | somebody's settled space |
+| `ordinary` | biome: Ordinary Space |
+| `reach` | biome: the Settled Reach |
+| `belt` | biome: the Belt |
+| `shards` | biome: the Shard Field |
+| `rounds` | biome: the Rounds |
+| `cloud` | biome: the Violet Cloud |
+| `murk` | biome: the Murk |
+| `boneyard` | biome: the Boneyard |
+| `wells` | biome: the Wells |
+| `rime` | biome: the Rime |
+| `warrens` | biome: the Warrens |
+| `lanes` | biome: the Lanes |
+| `works` | biome: the Works |
+| `empty` | biome: the Long Empty |
+| `flying` | anywhere, when nothing above has a file |
+
+The area names come before the biome names: on a war front in the Belt, `front`
+plays if it exists, otherwise `belt`, otherwise `flying`.
+
+Several files for one name play one after another in a shuffled order, and one
+file loops. Tracks cross-fade, and a track you left (say, flying music when a
+fight started) picks up where it stopped when you go back to it. The MUSIC dial
+is in SETTINGS → AUDIO. There is no loading screen in the game (it doesn't load
+anything), so `intro` is the closest thing to one.
+
+## Sound effect names
+
+| Name | What it is |
+|---|---|
+| `laser` | the cannon, every ship's main gun |
+| `beam` | an industrial hull's cannon |
+| `scatter` | scatter gun and war fan |
+| `seeker` | a missile leaving the rack |
+| `lance` | the rail lance |
+| `shot` | gadget blip: mine drop, boost, scanner, drone launch |
+| `hit` | a round landing on a ship |
+| `rock` | a round landing on a rock |
+| `tink` | a miss, stopping on rock or the edge |
+| `pickup` | ore going into the hold |
+| `fizz` | a mine, decoy or drone running out |
+| `boom` | a small explosion |
+| `explode` | a big explosion: your ship, a boss |
+| `thrust` | the grapple pulling you |
+| `warp` | a gate or a jump |
+| `alarm` | a boss's sky, or something that got away finding you |
+| `hurt` | a round on **your** hull (`hit` is you hitting someone else) |
+| `shield` | the Flagship Screen taking a hit for you |
+| `hullzero` | your hull hitting zero: the next hit kills you |
+| `dock` | coming into a station's dock |
+| `message` | a transmission addressed to you |
+| `start` | a round starting, buying something |
+| `win` | winning, a delivery |
+| `lose` | losing a round |
+
+Several files for one name, and the game picks one at random each time. That is
+the best way to keep a sound from getting old.
+
+**Every ship sounds like itself.** The same recording is pitched to the size of
+the ship that made it: a Skiff's cannon is a little higher, a Tender's a
+little deeper, and a boss going up is deep. So one `laser` file gives every
+ship its own voice. Your own guns follow whichever hull you fly.
+
+## What the game does to them
+
+- **Loudness is matched.** Every recording is scaled so its loudest moment sits
+  where the built-in sound did, so a file recorded loud and one recorded quiet
+  come out alike. If one is still too loud or too quiet, the level is
+  `REC_GAIN` in `../game/sound.js`.
+- **Sounds that play several times a second are cut short** (`REC_MAX`, about
+  0.2s, with a short fade), so a long recording cannot stack into a drone.
+  Other sounds are cut at 4s. The win, lose and start jingles play out whole.
+- **Each play is nudged** up to 5% in pitch and 15% in level, as the built-in
+  sounds are.
+- **The built-in sound stays underneath.** It plays until a file has loaded,
+  and always if one never does. Opened straight off disk (`file://`), a page
+  cannot load the files, so you hear the built-in sounds and no music.
+
+## Which files
+
+- **Format:** `.mp3` plays everywhere. `.ogg` and `.wav` work too, but older
+  iPhones don't play `.ogg`. `.wav` is fine for short effects and too big for
+  music.
+- **Size:** keep music around 128–160 kbps (3–5 MB a track). The scanner warns
+  over 8 MB. The whole site has to fit in about a gigabyte on GitHub Pages.
+- **Licences:** CC0 or "free for games" is easiest. CC-BY is fine with the
+  credit in `CREDITS.md`. Never NC (non-commercial) or ND (no derivatives).
+- **Places to look:** Kenney.nl (CC0 game packs), the Sonniss GDC bundles
+  (royalty-free), Freesound.org (filter to CC0), Pixabay Music, OpenGameArt,
+  Incompetech (CC-BY). Or record your own: a phone is enough.
+
+## Also in this folder
+
+- `laser-*.wav` and `make-lasers.py`: the five built-in gun sounds. A recording
+  in `sfx/` with the same name (`laser`, `beam`, …) replaces them.
+- `listen.html`: the listening booth. Every sound, and nine scenes at the
+  game's real timing, with plain-word buttons for what is wrong with each.
+- `scan.mjs`: the scanner above.

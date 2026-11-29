@@ -95,6 +95,9 @@ const SUITES = [
      inline-scripts suite above no longer sees it, and a game that does not
      parse should not wait for the nightly simulations to be found. */
   ['kondrite parses and is wired up', ['projects/kondrite/test/smoke.js']],
+  /* Sounds and music are files dropped into a folder and listed by a script;
+     a file dropped in without running it would never play. */
+  ['kondrite sound files are listed', ['projects/kondrite/test/sound-files.js']],
   ['the two climbing parsers agree', ['projects/climbing/test/parse-parity.js']],
   /* The bomb timer and the packed replay tracks are each written twice, in
      cs.html and in Python; this replays every committed match through both. */
@@ -114,7 +117,7 @@ const SUITES = [
     /* traffic-trace.js is a tool, not a suite: it prints hashes to compare
        before and after a refactor and asserts nothing, so running it here
        would be four minutes of proving nothing. */
-    .filter(f => !/(browser|smoke|page|traffic-trace)\.js$/.test(f)), 'slow'],
+    .filter(f => !/(browser|smoke|page|traffic-trace|sound-files)\.js$/.test(f)), 'slow'],
   /* corridor.js is the only check of the whole I-40 corridor and set a failing
      exit code that nothing read (bug sweep A6-3). harness.js, i40.js and map.js
      in the same folder are helpers, not suites. */

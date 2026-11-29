@@ -1084,6 +1084,10 @@
   For two on one screen, open it on a laptop and bring someone with you.
 </p>
 
+<!-- The sound files dropped into sounds/sfx/ and sounds/music/, as listed by
+     sounds/scan.mjs. -->
+<script src="sounds/sounds.js"></script>
+
 <!-- The game itself, in chapters. They share the page's global scope, so the
      order here IS the program: a chapter may use anything a chapter above it
      declared, and every module above them is already on window when the
@@ -1092,6 +1096,7 @@
 <script src="game/setup.js"></script>
 <script src="game/controls.js"></script>
 <script src="game/sound.js"></script>
+<script src="game/music.js"></script>
 <script src="game/input.js"></script>
 <script src="game/world.js"></script>
 <script src="game/physics.js"></script>

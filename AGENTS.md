@@ -1091,7 +1091,7 @@ nobody had linked was a page nobody could find.
   see and a pilot thrashing at its brake threshold on every slingshot approach.
   `attract.js` now has a dead-air clock (`DEAD_AIR`) that reads the same counters
   the test does, and the test flies three seeds and judges the worst; the 12 did
-  not move. **`projects/kondrite/game/` is the game, in forty-four chapters.** It was the
+  not move. **`projects/kondrite/game/` is the game, in forty-five chapters.** It was the
   inline script at the foot of `index.html` — twenty-eight thousand lines in one
   HTML file — and came out the same day, first as one file byte for byte and then
   cut along its section markers. The chapters are classic scripts sharing the
@@ -1101,7 +1101,13 @@ nobody had linked was a page nobody could find.
   `projects/kondrite/README.md` before adding one. `test/smoke.js` refuses any
   inline script on that page, holds the folder to the page and the page to the
   order, and runs in the quick lane so a chapter that does not parse is caught on
-  the push, not the nightly. **The living world (`game/living.js`) is the
+  the push, not the nightly. **Its recorded sounds and music are files
+  dropped into `sounds/sfx/` and `sounds/music/`** (Ric, 2026-11-29: "build it so
+  i can drop files in"), listed into `sounds/sounds.js` by
+  `node projects/kondrite/sounds/scan.mjs` — never edit that list by hand, and
+  `test/sound-files.js` goes red if a file was dropped in without it. Each file
+  gets a source and licence in `sounds/CREDITS.md` before it is pushed;
+  `sounds/README.md` has the names. **The living world (`game/living.js`) is the
   political simulation over the war** — LIVING-WORLD.md's first version, and the
   rule Ric set for it is that the player-facing side is visual: a wordless strip
   in flight, bars and a triangle on its own SECTOR page, glyphs on the chart, one

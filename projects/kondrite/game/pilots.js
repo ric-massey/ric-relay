@@ -1105,7 +1105,7 @@ function hullR(t) {
 function killTraffic(i, byYou, swallowed) {
   const t = surv.traffic[i];
   burst(t.x, t.y, trafficColour(t), 26, 300 * U);
-  gameSound("boom", t.x, t.y);
+  gameSound("boom", t.x, t.y, (specOf(t).size || 1) * (t.scale || 1));
   addShake(4);
   let dropped = 0;
   for (const key of t.cargo) { dropKnownMote(t.x, t.y, key, 90); dropped++; }

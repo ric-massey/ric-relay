@@ -709,7 +709,7 @@ function bossDown(t, byYou) {
     if (surv.inLair && surv.inLair.id === t.lairId) surv.inLair = null;
   }
   burst(t.x, t.y, BOSS_COLOUR, 60, 700 * U);
-  gameSound("explode", t.x, t.y);
+  gameSound("explode", t.x, t.y, (specOf(t).size || 1) * (t.scale || 1));
   addShake(12);
   // What made it powerful, lying where it died.
   const part = moduleSpec(BOSS_PARTS[t.boss]);

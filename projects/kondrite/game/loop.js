@@ -67,6 +67,7 @@ function tick(now, painting) {
 
 function frame(now) {
   tick(now, true);
+  musicTick();
   requestAnimationFrame(frame);
 }
 

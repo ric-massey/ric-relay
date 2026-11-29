@@ -318,7 +318,7 @@ function damageShip(ship, cause, shooter, dmg = 1) {
     surv.screenT = 12;
     ship.invuln = Math.max(ship.invuln, HIT_SHIELD);
     burst(ship.x, ship.y, "#ff4dd2", 14, 180 * U);
-    gameSound("hit", ship.x, ship.y);
+    gameSound("shield", ship.x, ship.y);
     return false;
   }
   if (mode.survey) {
@@ -335,9 +335,11 @@ function damageShip(ship, cause, shooter, dmg = 1) {
       ship.invuln = Math.max(ship.invuln, HIT_SHIELD);
       burst(ship.x, ship.y, ship.hull > 0 ? ship.colour : "#ff8f77",
             ship.hull > 0 ? 10 : 22, (ship.hull > 0 ? 150 : 260) * U);
-      gameSound("hit", ship.x, ship.y);
+      // Your own hull has a sound of its own, so you can hear it is you.
+      gameSound(ship === ships[0] ? "hurt" : "hit", ship.x, ship.y);
       if (ship.hull === 0) {
         addShake(7);
+        gameSound("hullzero", ship.x, ship.y);
         chatter("Hull gone. The next one kills you — find a star.", "#ff8f77");
       }
       return false;
@@ -408,7 +410,7 @@ function killShip(ship, cause, shooter) {
   ship.killedBy = shooter && shooter !== ship ? shooter.id : null;
   if (cause !== "shot" && cause !== "ff") ship.envDeaths++;
   burst(ship.x, ship.y, ship.colour, 22, 240 * U);
-  gameSound("explode", ship.x, ship.y);
+  gameSound("explode", ship.x, ship.y, ship.sizeMul);
 
   if (mode.campaign) { campaignKill(ship, cause, shooter); return; }
 
@@ -545,7 +547,7 @@ function swingClaw(ship) {
   burst(ship.x + Math.cos(ship.a) * reach * 0.7,
         ship.y + Math.sin(ship.a) * reach * 0.7,
         bit ? "#ffcb42" : "#a08cff", bit ? 8 : 3, 120 * U);
-  gameSound(bit ? "rock" : "shot", ship.x, ship.y);
+  gameSound(bit ? "rock" : "shot", ship.x, ship.y, ship.sizeMul);
   return true;
 }
 
@@ -607,7 +609,7 @@ function fire(ship) {
     rends: ship.weapon === "beam",
     beam: ship.weapon === "beam"
   });
-  gameSound(ship.weapon === "beam" ? "beam" : "laser", ship.x, ship.y);
+  gameSound(ship.weapon === "beam" ? "beam" : "laser", ship.x, ship.y, ship.sizeMul);
   return true;
 }
 
@@ -672,7 +674,7 @@ function launch(ship, spec) {
     });
   }
   gameSound(spec.pierce ? "lance" : spec.seek || spec.boom ? "seeker"
-            : n > 1 ? "scatter" : "laser", ship.x, ship.y);
+            : n > 1 ? "scatter" : "laser", ship.x, ship.y, ship.sizeMul);
   if (spec.boom || spec.pierce) addShake(2);
 }
 

@@ -121,6 +121,8 @@
   <textarea class="out" id="out" readonly hidden aria-label="Your answers, to copy"></textarea>
 </main>
 
+<!-- The recordings dropped into sfx/, so the booth plays what the game plays. -->
+<script src="sounds.js"></script>
 <script>
 (() => {
   "use strict";
@@ -200,6 +202,12 @@
     ["tink", "Miss", "A round stopping on rock, a star or the edge"],
     ["pickup", "Ore pickup", "Material going into the hold"],
     ["fizz", "Fizzle", "A mine, decoy or drone running out"],
+    ["alarm", "Alarm", "A boss's sky, or something that got away finding you"],
+    ["hurt", "You're hit", "A round on your own hull"],
+    ["shield", "Screen takes it", "The Flagship Screen stopping a hit"],
+    ["hullzero", "Hull gone", "Your hull at zero: the next one kills you"],
+    ["dock", "Docking", "Coming into a station's dock"],
+    ["message", "Message", "A transmission addressed to you"],
     ["boom", "Small explosion", "A burst charge, a drone or a small ship"],
     ["explode", "Big explosion", "Your ship, or a boss"],
     ["thrust", "Grapple", "The grapple line pulling you"],
@@ -241,7 +249,7 @@
         let soundEnabled = true;
         ${src}
         return { unlock: audioUnlock, play: playSfx, LASERS, laserBuffers,
-                 ctx: () => audioCtx };
+                 loadRecordings, recorded, ctx: () => audioCtx };
       `)({ protocol: "file:" });
     } catch (e) { say("The game's sound code did not load: " + e.message, true); return; }
     say("ready — tap PLAY on anything. (Sound starts on your first tap.)");
@@ -258,6 +266,9 @@
         .then(bytes => new Promise((ok, no) => ctx.decodeAudioData(bytes, ok, no)))
         .then(buf => { engine.laserBuffers[kind] = buf; })
         .catch(() => {})));
+    // The recordings load on their own clock; a button pressed before one has
+    // decoded plays the voice underneath, as the game does.
+    engine.loadRecordings("");
     return lasersLoaded;
   }
 
@@ -352,8 +363,12 @@
     card(scenesEl, s.id, s.name, s.what, (b, loop) => play(s.notes, s.len, b, loop), true);
   }
   const soundsEl = document.getElementById("sounds");
+  const files = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.sfx) || {};
   for (const [kind, name, what] of SOUNDS) {
-    card(soundsEl, kind, name, what, b => play([[kind, 0, 0]], 1.2, b, false), false);
+    const n = (files[kind] || []).length;
+    // Say which are recordings, so an answer is about the right sound.
+    const tag = n ? " — recording" + (n > 1 ? "s (" + n + ", one at random)" : "") : "";
+    card(soundsEl, kind, name + tag, what, b => play([[kind, 0, 0]], 1.2, b, false), false);
   }
   count();
 

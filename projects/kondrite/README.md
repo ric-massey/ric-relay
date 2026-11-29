@@ -1226,6 +1226,34 @@ war fan, seeker rack and swarm, rail lance: you can hear what just fired at you.
 Opened straight off disk the page cannot fetch them, so every gun keeps a
 synthesized voice underneath and plays that instead.
 
+**Recordings and music are files dropped into a folder** (2026-11-29, Ric: "i
+kinda want to get actual recordings", then "build it so i can drop files in").
+A file in `sounds/sfx/` named for a sound (`explode.mp3`, `explode-2.wav`)
+replaces that sound, and several files for one sound play one at random. Music is
+layered (same day, Ric: "different music for different situations … a fight
+with a boss … the leviathan … different areas … idle … biomes"): every moment
+asks `game/music.js` for a list of cues, most particular first, and the first
+with a file in `sounds/music/` plays. A boss fight asks for `boss`, `combat`,
+then where you are; where you are is the Leviathan or the Vault, then whose sky
+(`front`, `lawless`, …), then the biome (`BIOME_CUE`, by the player's names for
+them), then `flying`. One `flying` track is a soundtrack and every other cue is
+an upgrade. Cues cross-fade, place has to hold for five seconds, and `combat` is
+two hits or explosions on screen inside six seconds, held for twelve. New sounds
+came with it: `hurt` (your own hull, apart from `hit`), `shield`, `hullzero`,
+`dock` and `message`, each with a synth voice. **Every ship sounds like itself**
+(Ric: "not crazy different they should fit the ships"): a sound a ship makes is
+pitched by its hull's size (`sizePitch`, gentle and clamped), so a Skiff chirps
+and a Tender booms off the same recording. A page cannot list a folder,
+so `node sounds/scan.mjs` writes the list into `sounds/sounds.js`, and
+`test/sound-files.js` goes red when a dropped file was never scanned. Every
+recording is scaled to the level of the voice it replaces, and anything that
+plays several times a second is cut at 0.2s, so the anti-annoyance limits below
+still hold for real files. The synth voice stays underneath until a file
+decodes. Music streams through `<audio>` elements routed through Web Audio
+(an iPhone ignores an element's own volume), so it has its own MUSIC dial and
+does not play off disk. `sounds/README.md` is the how-to: the names, formats,
+sizes, licences, and `sounds/CREDITS.md` for where each file came from.
+
 **If you can see it, you can hear it; if you cannot, you cannot.** A sound with a
 place in the world is dropped when that place is off the screen, so a war two
 screens away is silent until you fly into it. Sounds with no place — menus,
@@ -1444,10 +1472,11 @@ eligible, and the backend cannot be changed after the namespace is created.
 | File | Responsibility |
 |---|---|
 | `index.html` | The page: markup, styles, and the script tags in the order the game needs |
-| `game/` | The game, in forty-four chapters that share one global scope and run in this order: |
+| `game/` | The game, in forty-five chapters that share one global scope and run in this order: |
 | `game/setup.js` | THE ARENA — Canvas, the two coordinate spaces, the modes, the base tuning, the stationary hazards and the players. Everything else is built on the numbers here. |
 | `game/controls.js` | CONTROLS — Thumb controls, the four slots as keys, key names, the settings-page state and how the ship is flown. |
-| `game/sound.js` | SOUND — The synthesised sound engine: how loud, which dial, the compressor and the limiter. sounds/listen.html lifts this file at load, so its section markers are load-bearing. |
+| `game/sound.js` | SOUND — The synthesised sound engine: how loud, which dial, the compressor and the limiter, and the recordings dropped into sounds/sfx/. sounds/listen.html lifts this file at load, so its section markers are load-bearing. |
+| `game/music.js` | MUSIC — The music dropped into sounds/music/: which cue the game is in, cross-fades, and the MUSIC dial. |
 | `game/input.js` | INPUT — The glass from the first touch, orientation, the way out of a page, the controls screen, driving settings from the keyboard, the raw input layer, and the gamepad. |
 | `game/world.js` | THE WORLD STATE — The world record, how far out Survey sits, the empty room, wrecked hulls, the 3.4 ramp and the clock a menu runs on. |
 | `game/physics.js` | PHYSICS — Camera, walls, the edge of the world, gravity, debris, deaths, the claw, firing what you bolted on, shoving and rock contact. |
@@ -1501,6 +1530,10 @@ eligible, and the backend cannot be changed after the namespace is created.
 | `attract.js` | The front page: a run being flown, on the game's own flight model and gravity |
 | `sounds/make-lasers.py` | Writes the five gun sounds beside it, from nothing but the standard library |
 | `sounds/listen.html` | The listening booth: every sound and nine real-timing scenes, rated in plain words |
+| `sounds/README.md` | How to add a recording or music: the names, formats and licences |
+| `sounds/scan.mjs` | Lists the files in sounds/sfx/ and sounds/music/ into sounds/sounds.js (`--check` only says whether it is current) |
+| `sounds/sounds.js` | Generated by scan.mjs: the sound files the game loads. Never edited by hand |
+| `sounds/CREDITS.md` | Where each dropped-in sound came from, and its licence |
 | `server/rooms-core.mjs` | The room service: every rule, no plumbing |
 | `server/worker.mjs` | Runs it on Cloudflare, in one Durable Object |
 | `server/rooms.js` | Runs it on a laptop, with nothing installed |
@@ -1513,6 +1546,7 @@ eligible, and the backend cannot be changed after the namespace is created.
 | `test/attract.js` | An hour of the front page: what turns up and when, how long it goes quiet, whether a slingshot throws |
 | `test/ui.js` | Every control on every page, at four shapes of glass, on a desk and on a phone: on the screen, big enough to press, and not buried under something drawn later |
 | `test/biomes.js` | The geography of a sector, measured: how many patches are in reach, how big one is, and what a line out of home crosses. Takes a seed |
+| `test/sound-files.js` | Every file in sounds/sfx/ and sounds/music/ is listed in sounds/sounds.js, and the recording levels and music fallbacks name real sounds. Quick lane |
 | `test/sounds.js` | Every sound rendered and measured: how harsh, how much hiss, how long for something that repeats, whether repeats vary, whether a volley stacks, and whether every volume dial reaches silence. Needs Playwright |
 | `test/rocks.js` | Which rocks might be touching: the real broad-phase finder lifted out of the game and run against all-pairs on the same fields. Counts, never milliseconds |
 | `test/save.js` | The book: parse, migrate, validate and the loader that decides what to do when one says no. An old save lands where a new one does, a future one is refused, a corrupt primary falls back to the backup, and a bug in the reader is not a corrupt save |

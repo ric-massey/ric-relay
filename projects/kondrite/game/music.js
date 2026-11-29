@@ -1,0 +1,284 @@
+"use strict";
+
+/* KONDRITE — MUSIC
+   ─────────────────────────────────────────────────────────────────────────────
+   Music from files dropped into sounds/music/, each named for when it plays.
+   `node sounds/scan.mjs` lists them in sounds/sounds.js; sounds/README.md has
+   every name. Ric, 2026-11-29: "different music for different situations …
+   a fight with a boss … the leviathan … different areas … idle … biomes".
+
+   **Every moment asks for a list of cues, most particular first, and the first
+   one that has files plays.** A boss fight asks for `boss`, then `combat`,
+   then wherever you are. Out in the Belt on the war front with nothing going
+   on, it asks for `front`, then `belt`, then `flying`. So a soundtrack can
+   start as one `flying` track and grow a file at a time, and nothing is ever
+   silent for want of the particular one — only the front page is, until there
+   is a `title`.
+
+     the screens     title (the front page and menus), intro (the card a new
+                     survey opens on), station (docked or landed)
+     what is going on  boss (in a boss's sky), combat (a fight on the screen),
+                     idle (no hands on the controls for 30s and barely moving)
+     where you are   leviathan, vault (the two made places), then whose sky —
+                     front, frontier, lawless, void, territory — then the
+                     biome (see BIOME_CUE), then flying
+
+   Where you are is read twice a second and has to hold for five seconds
+   before the music follows it, so flying along a border does not flick
+   between two tracks.
+
+   Several files for one cue play one after another in a shuffled order; one
+   file loops. One cue is heard at a time and they cross-fade. A cue that is
+   faded out is paused rather than thrown away, so leaving a fight picks the
+   flying music up where it was rather than starting it over.
+
+   The files are streamed through <audio> elements rather than decoded whole:
+   a decoded four-minute track is about 80 MB, which a phone will not give a
+   game. They go through the same AudioContext as the sound effects so the
+   MUSIC dial works on an iPhone, which ignores an element's own volume — and
+   that is also why there is no music opened straight off disk: a file:// page
+   cannot route its media through Web Audio.
+
+   One chapter of the game. The chapters share the page's global scope and run
+   in the order index.html lists them — see README.md, "Where it lives". */
+
+/* The biomes, by the name a player knows them by rather than the code's key
+   (THE WELLS is `maw` in survey-world.js). test/sound-files.js holds this to
+   REGIONS, so a new biome cannot arrive without a music name. */
+const BIOME_CUE = {
+  normal: "ordinary", reach: "reach", belt: "belt", shards: "shards",
+  rounds: "rounds", cloud: "cloud", murk: "murk", bones: "boneyard",
+  maw: "wells", rime: "rime", warrens: "warrens", lanes: "lanes",
+  city: "works", open: "empty"
+};
+// Whose sky it is: the war front, the frontier, pirate space, the deep void,
+// or somebody's settled territory.
+const SPACE_CUE = { front: "front", frontier: "frontier", lawless: "lawless",
+                    void: "void", territory: "territory" };
+const MUSIC_CUES = [
+  "title", "intro", "station", "boss", "combat", "idle", "leviathan", "vault",
+  "front", "frontier", "lawless", "void", "territory",
+  "ordinary", "reach", "belt", "shards", "rounds", "cloud", "murk", "boneyard",
+  "wells", "rime", "warrens", "lanes", "works", "empty",
+  "flying"
+];
+const MUSIC_GAIN = 0.3;          // full MUSIC and MASTER dials, against the effects' 0.24
+const MUSIC_FADE = 2.5;          // seconds for one cue to give way to another
+const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
+// A fight starts the combat music on the second hit inside six seconds (one
+// stray round is not a fight) and holds it for twelve after the last.
+const FIGHT_HOLD = 12000;
+const IDLE_AFTER = 30000;        // no input for this long, and barely moving
+const PLACE_HOLD = 5000;         // where you are has to stay put this long
+// Screens that are not in a game at all.
+const MUSIC_MENU = new Set(["title", "modes", "levels", "arcade", "board"]);
+// Screens over a game that change nothing about what you would hear.
+const MUSIC_HOLD = new Set(["controls", "thumb"]);
+
+const music = {
+  bus: null,                     // GainNode: MASTER × MUSIC
+  playing: {},                   // cue → { el, gain, order, at }
+  cue: null,                     // the cue being heard
+  want: null,                    // the list it was chosen from
+  hidden: false,
+  place: [], placeNext: "", placeSince: 0, placeAt: 0
+};
+
+// The first cue in the list that has files.
+function musicTracks(list) {
+  const all = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.music) || {};
+  for (const cue of [].concat(list || [])) {
+    if (all[cue] && all[cue].length) return { cue, files: all[cue] };
+  }
+  return null;
+}
+
+/* Where you are, as place cues, most particular first. */
+function musicPlaceNow() {
+  if (!(mode && mode.survey) || typeof surv === "undefined" || !surv || !ships[0]) return [];
+  const me = ships[0], out = [];
+  const near = (o, r) => o && dist2(me.x, me.y, o.x, o.y) < r * r;
+  if (near(surv.leviathan, surv.leviathan && surv.leviathan.len * 0.9)) out.push("leviathan");
+  if (near(surv.vault, surv.vault && surv.vault.r * 1.5)) out.push("vault");
+  try {
+    const sp = spaceAt(me.x, me.y);
+    if (sp && SPACE_CUE[sp.kind]) out.push(SPACE_CUE[sp.kind]);
+    const reg = regionOf(me.x, me.y);
+    if (reg && BIOME_CUE[reg.key]) out.push(BIOME_CUE[reg.key]);
+  } catch (_) { /* a world still being built has no answer yet */ }
+  return out;
+}
+
+// The same, but only once it has held still for PLACE_HOLD.
+function musicPlace(now) {
+  if (now - music.placeAt < 500) return music.place;
+  music.placeAt = now;
+  const here = musicPlaceNow(), key = here.join(" ");
+  if (key === music.place.join(" ")) { music.placeNext = ""; return music.place; }
+  if (key !== music.placeNext) { music.placeNext = key; music.placeSince = now; }
+  // The first answer of a game is taken at once; there is nothing to flick from.
+  if (!music.place.length || now - music.placeSince >= PLACE_HOLD) {
+    music.place = here; music.placeNext = "";
+  }
+  return music.place;
+}
+
+/* When a hand was last on the controls: a key, a tap, or a pad button held. */
+let musicTouchedAt = 0;
+function musicIdle(now) {
+  if (typeof gpadWas !== "undefined" && gpadWas && gpadWas.size) musicTouchedAt = now;
+  const me = ships[0];
+  if (!me || now - musicTouchedAt < IDLE_AFTER) return false;
+  return Math.hypot(me.vx || 0, me.vy || 0) < MAX_SPEED * U * 0.05;
+}
+
+/* What ought to be playing, read off where the game is: a list of cues, the
+   one wanted most first. */
+function musicWanted() {
+  if (MUSIC_MENU.has(state)) return ["title"];
+  // Settings straight off the front page, before anything has played, is still the front page.
+  if (MUSIC_HOLD.has(state)) return music.want || (inMatch() ? null : ["title"]);
+  if (state === "died" || state === "over") return null;
+  const now = performance.now();
+  const place = musicPlace(now);
+  const inSurvey = typeof surv !== "undefined" && surv && mode && mode.survey;
+  if (state === "lore" && inSurvey && typeof INTRO_CARD !== "undefined" &&
+      surv.lore === INTRO_CARD) return ["intro", "title"];
+  if (inSurvey && (surv.docked || surv.landed)) return ["station", ...place, "flying"];
+  const fighting = fightsHeard >= 2 && now - fightHeardAt < FIGHT_HOLD;
+  if (inSurvey && surv.inLair) return ["boss", ...(fighting ? ["combat"] : []), ...place, "flying"];
+  // The made places keep their own music through a fight: the fight is the place.
+  if (fighting) return place[0] === "leviathan" || place[0] === "vault"
+    ? [place[0], "combat", "flying"] : ["combat", "flying"];
+  if (musicIdle(now)) return ["idle", ...place, "flying"];
+  return [...place, "flying"];
+}
+
+function musicLevel() {
+  return soundEnabled ? MUSIC_GAIN * audioVol.master * audioVol.music : 0;
+}
+
+function musicBus() {
+  if (music.bus || !audioCtx) return music.bus;
+  music.bus = audioCtx.createGain();
+  music.bus.gain.value = musicLevel();
+  // Straight out, not through the effects' compressor, which would pump the
+  // music down every time a gun fired.
+  music.bus.connect(audioCtx.destination);
+  return music.bus;
+}
+
+function shuffled(n, avoid) {
+  const order = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  // Never the same track twice running across a reshuffle.
+  if (n > 1 && order[0] === avoid) [order[0], order[1]] = [order[1], order[0]];
+  return order;
+}
+
+function musicStart(t) {
+  if (!t) return null;
+  // Two cues falling back to one file are one player, not two.
+  if (music.playing[t.cue]) return music.playing[t.cue];
+  const p = { cue: t.cue, files: t.files, order: shuffled(t.files.length, -1), at: 0,
+              el: null, gain: audioCtx.createGain() };
+  p.gain.gain.value = 0;
+  p.gain.connect(musicBus());
+  musicLoad(p);
+  music.playing[t.cue] = p;
+  return p;
+}
+
+function musicLoad(p) {
+  if (p.el) { p.el.pause(); p.el.removeAttribute("src"); p.el.load(); }
+  const file = p.files[p.order[p.at]];
+  const el = new Audio();
+  el.preload = "auto";
+  el.loop = p.files.length === 1;
+  el.src = "sounds/" + file.split("/").map(encodeURIComponent).join("/");
+  el.addEventListener("ended", () => {
+    if (p.el !== el) return;
+    const last = p.order[p.at];
+    p.at++;
+    if (p.at >= p.order.length) { p.order = shuffled(p.files.length, last); p.at = 0; }
+    musicLoad(p);
+    if (music.cue === p.cue) musicPlay(p);
+  });
+  // A file that will not play is skipped, once round the list, and then given up on.
+  el.addEventListener("error", () => {
+    if (p.el !== el) return;
+    p.failed = (p.failed || 0) + 1;
+    if (p.failed >= p.files.length) { p.failedAll = true; return; }
+    p.at = (p.at + 1) % p.order.length;
+    musicLoad(p);
+    if (music.cue === p.cue) musicPlay(p);
+  });
+  try { audioCtx.createMediaElementSource(el).connect(p.gain); } catch (_) {}
+  p.el = el;
+}
+
+function musicPlay(p) {
+  if (!p.el || music.hidden) return;
+  const r = p.el.play();
+  // Refused until the page has been touched; the next touch asks again.
+  if (r && typeof r.catch === "function") r.catch(() => {});
+}
+
+function musicFade(p, to, seconds) {
+  const g = p.gain.gain, now = audioCtx.currentTime;
+  if (Math.abs((p.target == null ? g.value : p.target) - to) < 1e-4) return;
+  p.target = to;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  g.linearRampToValueAtTime(to, now + seconds);
+  clearTimeout(p.stopTimer);
+  if (to === 0) p.stopTimer = setTimeout(() => { if (p.target === 0 && p.el) p.el.pause(); },
+                                         seconds * 1000 + 100);
+}
+
+/* Once a frame, from the loop. Cheap: it only touches the audio graph when
+   the answer changes. */
+function musicTick() {
+  if (!audioCtx || location.protocol === "file:") return;
+  if (!musicBus()) return;
+  const level = musicLevel();
+  if (Math.abs(music.bus.gain.value - level) > 1e-4) {
+    music.bus.gain.setTargetAtTime(level, audioCtx.currentTime, 0.05);
+  }
+  const want = level > 0 ? musicWanted() : null;
+  if (want) music.want = want;
+  const t = want ? musicTracks(want) : null;
+  const cue = t ? t.cue : null;
+  const loud = state === "paused" || state === "menu" ? MUSIC_PAUSED : 1;
+  if (cue !== music.cue) {
+    for (const p of Object.values(music.playing)) if (p.cue !== cue) musicFade(p, 0, MUSIC_FADE);
+    music.cue = cue;
+  }
+  if (!cue) return;
+  const p = musicStart(t);
+  if (!p) return;
+  if (p.el && p.el.paused && !music.hidden && !p.failedAll) musicPlay(p);
+  musicFade(p, loud, p.target == null || p.target === 0 ? MUSIC_FADE : 0.4);
+}
+
+// A browser will not start an <audio> without a touch or a key first, and
+// iOS wants that touch to be the one that asks. So every one asks again.
+function musicKick() {
+  musicTouchedAt = performance.now();
+  const p = music.cue && music.playing[music.cue];
+  if (p && p.el && p.el.paused) musicPlay(p);
+}
+addEventListener("pointerdown", musicKick, { passive: true });
+addEventListener("keydown", musicKick, { passive: true });
+
+// Nobody is listening to a hidden tab; a host's match keeps running without it.
+document.addEventListener("visibilitychange", () => {
+  music.hidden = document.hidden;
+  for (const p of Object.values(music.playing)) {
+    if (music.hidden) { if (p.el) p.el.pause(); }
+    else if (p.cue === music.cue) musicPlay(p);
+  }
+});

@@ -417,7 +417,8 @@ function trafficFire(t, dt, me, armed, fake, skill) {
           rends: guns.weapon === "beam", beam: guns.weapon === "beam"
         });
         gameSound(t.boss === "warlord" ? "scatter"
-                  : guns.weapon === "beam" ? "beam" : "laser", t.x, t.y);
+                  : guns.weapon === "beam" ? "beam" : "laser", t.x, t.y,
+                  (guns.size || 1) * (t.scale || 1));
       } else t.cool = 1.2;
     }
   }

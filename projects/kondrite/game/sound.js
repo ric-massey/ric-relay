@@ -27,6 +27,8 @@ function audioUnlock() {
       audioMaster.connect(audioCtx.destination);
     }
     loadLasers();
+    // Off disk a fetch cannot work, as with the lasers; the synth plays instead.
+    if (location.protocol !== "file:") loadRecordings("sounds/");
   }
   if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   return audioCtx;
@@ -48,12 +50,15 @@ const SFX_CHANNEL = {
   laser: "weapons", beam: "weapons", scatter: "weapons", seeker: "weapons",
   lance: "weapons", shot: "weapons",
   hit: "impacts", rock: "impacts", boom: "impacts", tink: "impacts",
-  fizz: "impacts", explode: "impacts",
-  warp: "ship", thrust: "ship", pickup: "ship",
-  start: "ui", win: "ui", lose: "ui"
+  fizz: "impacts", explode: "impacts", hurt: "impacts", shield: "impacts",
+  warp: "ship", thrust: "ship", pickup: "ship", alarm: "ship",
+  hullzero: "ship", dock: "ship",
+  start: "ui", win: "ui", lose: "ui", message: "ui"
 };
 const VOLUME_STEPS = [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
-const audioVol = { master: 0.85, weapons: 0.85, impacts: 0.85, ship: 0.85, ui: 0.85 };
+// `music` is game/music.js's dial: it has no sound effects on it.
+const audioVol = { master: 0.85, weapons: 0.85, impacts: 0.85, ship: 0.85, ui: 0.85,
+                   music: 0.6 };
 try {
   const saved = JSON.parse(localStorage.getItem(AUDIO_STORE) || "null");
   if (saved && typeof saved === "object") {
@@ -94,7 +99,16 @@ const sfxRand = () => {
 };
 const sfxLast = {};
 const SFX_GAP = 0.035;
-const SFX_STILL = { start: true, win: true, lose: true };
+const SFX_STILL = { start: true, win: true, lose: true, message: true };
+
+/* Every ship sounds like itself. Not a different sound per hull (the same
+   gun, the same explosion) but pitched to the size of what made it: a Skiff
+   chirps and a Tender booms, the way a small engine and a big one do. Ric,
+   2026-11-29: "not crazy different they should fit the ships". `size` is the
+   hull's radius against the stock ship's (0.78 to 3.5 today), and the curve
+   is gentle: a hull twice the size is about a fifth lower. */
+const sizePitch = size => !(size > 0) || size === 1 ? 1
+  : Math.max(0.6, Math.min(1.25, Math.pow(size, -0.35)));
 
 function soundOutput(pan, gain) {
   const g = audioCtx.createGain();
@@ -190,19 +204,85 @@ function loadLasers() {
   }
 }
 
-function soundSample(buf, gain, pan) {
+/* ── recordings dropped in ─────────────────────────────────────────────────
+   Any sound can be a real recording instead: a file in sounds/sfx/ named for
+   the sound (`explode.mp3`, `explode-2.wav`), listed in sounds/sounds.js by
+   `node sounds/scan.mjs`. Several files for one sound and each play picks one,
+   which is the best cure there is for a sound getting old.
+
+   A recording is played at the level of the voice it replaces rather than at
+   whatever level it was recorded: every file is scaled to a peak of one when
+   it loads, then given REC_GAIN — roughly the loudest the synth voice gets.
+   And a sound that plays several times a second is cut off, with a short
+   fade, at REC_MAX seconds, so a long recording cannot stack into the drone
+   test/sounds.js exists to stop. Until a file has decoded, or if it never
+   does, the voice underneath plays, exactly as the lasers do. */
+const REC_GAIN = {
+  laser: 0.075, beam: 0.07, scatter: 0.085, seeker: 0.1, lance: 0.16,
+  shot: 0.05, hit: 0.08, rock: 0.09, boom: 0.17, tink: 0.016, fizz: 0.05,
+  explode: 0.2, warp: 0.09, thrust: 0.08, pickup: 0.03, alarm: 0.07,
+  hurt: 0.1, shield: 0.06, hullzero: 0.07, dock: 0.07, message: 0.04,
+  start: 0.06, win: 0.07, lose: 0.06
+};
+const REC_MAX = { laser: 0.2, beam: 0.2, shot: 0.2, hit: 0.2, rock: 0.2,
+                  tink: 0.12, pickup: 0.2, fizz: 0.2 };
+const REC_LONGEST = 4;                    // nothing in the world rings longer than this
+const recorded = {};                      // kind → [{ buf, scale }]
+let recordingsAsked = false;
+function loadRecordings(base) {
+  const list = (typeof window !== "undefined" && window.KONDRITE_SOUNDS || {}).sfx;
+  if (recordingsAsked || !list || typeof fetch !== "function") return;
+  recordingsAsked = true;
+  for (const [kind, files] of Object.entries(list)) {
+    for (const file of files) {
+      fetch(base + file.split("/").map(encodeURIComponent).join("/"))
+        .then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+        .then(bytes => new Promise((ok, no) => audioCtx.decodeAudioData(bytes, ok, no)))
+        .then(buf => {
+          let peak = 0;
+          for (let c = 0; c < buf.numberOfChannels; c++) {
+            const d = buf.getChannelData(c);
+            for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+          }
+          if (peak > 0) (recorded[kind] = recorded[kind] || []).push({ buf, scale: 1 / peak });
+        })
+        .catch(() => {});
+    }
+  }
+}
+
+function soundSample(buf, gain, pan, max) {
   gain *= sfxScale;
   if (gain <= 0) return;
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
   src.playbackRate.value = sfxPitch;
-  src.connect(soundOutput(pan, gain));
-  src.start();
+  const out = soundOutput(pan, gain);
+  src.connect(out);
+  const now = audioCtx.currentTime;
+  src.start(now);
+  if (max && buf.duration / sfxPitch > max) {
+    const fade = Math.min(0.04, max / 3);
+    out.gain.setValueAtTime(gain, now + max - fade);
+    out.gain.linearRampToValueAtTime(0, now + max);
+    src.stop(now + max + 0.01);
+  }
 }
 
 /* `where` is false for a sound with no place in the world, which files it
    under INTERFACE whatever kind it is. */
-function playSfx(kind, pan, where) {
+/* A fight is somebody being hit, or something going up, on the screen — not
+   the guns, because mining fires them all day. game/music.js reads this to
+   know when to play the fighting music. */
+const FIGHT_SOUNDS = { hit: true, explode: true, boom: true, alarm: true,
+                       hurt: true, shield: true };
+let fightHeardAt = -Infinity, fightsHeard = 0;
+function playSfx(kind, pan, where, size) {
+  if (where && FIGHT_SOUNDS[kind] && typeof performance !== "undefined") {
+    const t = performance.now();
+    fightsHeard = t - fightHeardAt < 6000 ? fightsHeard + 1 : 1;
+    fightHeardAt = t;
+  }
   if (!soundEnabled || !audioUnlock()) return;
   const now = audioCtx.currentTime;
   if (sfxLast[kind] != null && now - sfxLast[kind] < SFX_GAP && now >= sfxLast[kind]) return;
@@ -211,11 +291,21 @@ function playSfx(kind, pan, where) {
   sfxScale = audioVol[channel] == null ? 1 : audioVol[channel];
   if (sfxScale <= 0) return;
   if (SFX_STILL[kind]) sfxPitch = 1;
-  else { sfxPitch = 0.95 + sfxRand() * 0.1; sfxScale *= 0.85 + sfxRand() * 0.15; }
+  else {
+    sfxPitch = (0.95 + sfxRand() * 0.1) * sizePitch(size);
+    sfxScale *= 0.85 + sfxRand() * 0.15;
+  }
   try { sfxVoice(kind, pan); } finally { sfxScale = 1; sfxPitch = 1; }
 }
 
 function sfxVoice(kind, pan) {
+  const takes = recorded[kind];
+  if (takes && takes.length) {
+    const take = takes[Math.floor(sfxRand() * takes.length) % takes.length];
+    soundSample(take.buf, (REC_GAIN[kind] || 0.08) * take.scale, pan,
+                REC_MAX[kind] || (SFX_STILL[kind] ? 0 : REC_LONGEST));
+    return;
+  }
   const laser = LASERS[kind];
   if (laser) {
     if (laserBuffers[kind]) { soundSample(laserBuffers[kind], laser.gain, pan); return; }
@@ -249,6 +339,27 @@ function sfxVoice(kind, pan) {
     const PENTA = [523, 587, 659, 784, 880];
     const f = PENTA[Math.floor(sfxRand() * PENTA.length)];
     soundTone(f, f, 0.07, 0.022, "sine", pan);
+  } else if (kind === "alarm") {
+    // A boss's sky, or something that got away finding you: two low beeps.
+    soundTone(440, 440, 0.12, 0.04, "triangle", pan, 0);
+    soundTone(330, 330, 0.16, 0.04, "triangle", pan, 0.16);
+  } else if (kind === "hurt") {
+    // A round on YOUR hull: lower and heavier than a hit you land on someone.
+    soundNoise(0.12, 0.07, pan, 2200); soundTone(120, 55, 0.16, 0.06, "triangle", pan);
+  } else if (kind === "shield") {
+    // The Flagship Screen taking it instead: glassy, and nothing breaks.
+    soundTone(700, 300, 0.12, 0.03, "sine", pan); soundNoise(0.06, 0.025, pan, 3000);
+  } else if (kind === "hullzero") {
+    // Hull gone: the next thing kills you. Two falling notes.
+    soundTone(300, 150, 0.3, 0.05, "triangle", pan, 0);
+    soundTone(300, 150, 0.3, 0.05, "triangle", pan, 0.36);
+  } else if (kind === "dock") {
+    // Coming into a station's dock: a soft clunk of clamps.
+    soundNoise(0.1, 0.05, pan, 1200); soundTone(110, 80, 0.14, 0.05, "triangle", pan);
+  } else if (kind === "message") {
+    // A transmission addressed to you. Two soft notes, up.
+    soundTone(660, 660, 0.08, 0.03, "sine", 0, 0);
+    soundTone(880, 880, 0.12, 0.03, "sine", 0, 0.09);
   } else if (kind === "explode") {
     soundNoise(0.34, 0.14, pan, 2200); soundTone(105, 32, 0.38, 0.085, "triangle", pan);
   } else if (kind === "start") {
