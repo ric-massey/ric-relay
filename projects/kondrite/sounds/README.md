@@ -83,7 +83,9 @@ The biome names come before the area names: on a war front in the Belt, `belt`
 plays if it exists, otherwise `front`, otherwise `flying`.
 
 Several files for one name play one after another in a shuffled order, and one
-file loops. Tracks cross-fade, and a track you left (say, flying music when a
+file loops. Tracks cross-fade **slowly**, over about 9 seconds, so you can hear
+one become the next. Only danger arriving (a boss turning on you, near death, a
+war) cuts in fast, in about a second; the way back down is slow again. A track you left (say, flying music when a
 fight started) picks up where it stopped when you go back to it. The MUSIC dial
 is in SETTINGS → AUDIO. There is no loading screen in the game (it doesn't load
 anything), so `intro` is the closest thing to one.

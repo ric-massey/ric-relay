@@ -67,7 +67,17 @@ const MUSIC_CUES = [
   "flying"
 ];
 const MUSIC_GAIN = 0.3;          // full MUSIC and MASTER dials, against the effects' 0.24
-const MUSIC_FADE = 2.5;          // seconds for one cue to give way to another
+/* **The music changes slowly, unless something jumps you.** Ric, 2026-11-29:
+   "the music should slowly change. you should really be able to tell the
+   music is changing unless its something like a suprise attack". So a new
+   place, docking, going idle, and the way back down from a fight all cross
+   over MUSIC_FADE — long enough to hear one piece become another — and only
+   danger arriving (a boss turning on you, near death, a war, a fight) cuts
+   in over MUSIC_SUDDEN. Music starting out of silence takes MUSIC_FIRST. */
+const MUSIC_FADE = 9;            // seconds for one cue to give way to another
+const MUSIC_SUDDEN = 1.2;        // when danger arrives
+const MUSIC_FIRST = 3;           // out of silence
+const MUSIC_URGENT = new Set(["boss", "danger", "war", "combat"]);
 const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
 /* **Fighting music is for real danger, and nothing else.** Ric, 2026-11-29:
    *"it should only play in wars and bosses. or when your getting close to
@@ -324,14 +334,19 @@ function musicTick() {
   const cue = t ? t.cue : null;
   const loud = state === "paused" || state === "menu" ? MUSIC_PAUSED : 1;
   if (cue !== music.cue) {
-    for (const p of Object.values(music.playing)) if (p.cue !== cue) musicFade(p, 0, MUSIC_FADE);
+    // What the change is FOR decides its speed: the cue asked for, not the
+    // one that had a file (a `danger` with no track still cuts in fast).
+    const sudden = want && MUSIC_URGENT.has(want[0]);
+    const anyPlaying = Object.values(music.playing).some(p => p.target > 0);
+    music.fade = sudden ? MUSIC_SUDDEN : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
+    for (const p of Object.values(music.playing)) if (p.cue !== cue) musicFade(p, 0, music.fade);
     music.cue = cue;
   }
   if (!cue) return;
   const p = musicStart(t);
   if (!p) return;
   if (p.el && p.el.paused && !music.hidden && !p.failedAll) musicPlay(p);
-  musicFade(p, loud, p.target == null || p.target === 0 ? MUSIC_FADE : 0.4);
+  musicFade(p, loud, p.target == null || p.target === 0 ? (music.fade || MUSIC_FIRST) : 0.4);
 }
 
 // A browser will not start an <audio> without a touch or a key first, and

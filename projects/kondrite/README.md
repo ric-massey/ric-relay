@@ -1237,7 +1237,9 @@ with a file in `sounds/music/` plays. A boss fight asks for `boss`, `combat`,
 then where you are; where you are is the Leviathan or the Vault, then whose sky
 (`front`, `lawless`, …), then the biome (`BIOME_CUE`, by the player's names for
 them), then `flying`. One `flying` track is a soundtrack and every other cue is
-an upgrade. Cues cross-fade and place has to hold for five seconds. **Fighting
+an upgrade. Cues cross-fade over nine seconds (Ric: "you should really be able to
+tell the music is changing unless its something like a suprise attack"), danger
+arriving cuts in over 1.2, and place has to hold for five seconds. **Fighting
 music is for real danger only** (Ric, same day: "it should only play in wars and
 bosses. or when your getting close to death"): in Survey it is `danger` (hull at
 a quarter or less), `boss` or `war` (inside a battle between the powers), each
