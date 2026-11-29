@@ -1141,6 +1141,7 @@ function menuKey(code) {
       if (pauseFocus >= 0 && pauseFocus < n && (code === "Enter" || code === "NumpadEnter")) {
         const t = pauseTaps[pauseFocus];
         pauseFocus = -1;
+        uiClick();
         t.act();
         return;
       }

@@ -309,6 +309,7 @@ let holding = null;
 function startHold(hit) {
   const now = performance.now();
   holding = { act: hit.act, next: now + 340, step: 340 };
+  uiClick();
   hit.act();
 }
 function stepHold() {
@@ -346,7 +347,7 @@ function endPageDrag(e, act) {
   /* A press that never travelled was a tap all along. The release point goes
      with it, because a tap on a map means "here" and an `act` with no
      coordinates cannot know where here was. */
-  if (act && d.moved < DRAG_SLOP && d.hit) d.hit.act(d.x, d.y);
+  if (act && d.moved < DRAG_SLOP && d.hit) { uiClick(); d.hit.act(d.x, d.y); }
 }
 canvas.addEventListener("pointerup", e => endPageDrag(e, true));
 canvas.addEventListener("pointercancel", e => endPageDrag(e, false));
@@ -419,6 +420,7 @@ canvas.addEventListener("pointerdown", e => {
     // A settings button is a decision to stop waiting for a replacement key.
     // Without this, Camera/Reset/Clear leave the next keypress captured.
     if (state === "controls") binder.listening = false;
+    uiClick();
     hit.act();
     e.preventDefault();
     return;

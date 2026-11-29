@@ -362,6 +362,7 @@ function controlsKey(code) {
     if (go) {
       const it = setRail[setFocus.i];
       // A category is walked into; EXIT and BACK are done where they stand.
+      if (it) uiClick();
       if (it && it.cat) { it.act(); setEnterPanel(); }
       else if (it) it.act();
       return;
@@ -373,7 +374,7 @@ function controlsKey(code) {
   if (left || right) { setMove(0, left ? -1 : 1); return; }
   if (go) {
     const it = setItems[setFocus.i];
-    if (it && typeof it.act === "function") it.act();
+    if (it && typeof it.act === "function") { uiClick(); it.act(); }
     return;
   }
   if (code === "Backspace" || code === "Delete") {

@@ -1240,7 +1240,11 @@ them), then `flying`. One `flying` track is a soundtrack and every other cue is
 an upgrade. Cues cross-fade, place has to hold for five seconds, and `combat` is
 two hits or explosions on screen inside six seconds, held for twelve. New sounds
 came with it: `hurt` (your own hull, apart from `hit`), `shield`, `hullzero`,
-`dock` and `message`, each with a synth voice. **Every ship sounds like itself**
+`dock`, `message` and `click` (every button, from the few places a tap or a
+menu key spends one), each with a synth voice. The first real set went in the
+same day: 17 CC0/CC-BY music tracks from OpenGameArt and 39 effects from
+Kenney's CC0 packs, chosen by measuring them (`sounds/CREDITS.md` says where
+each came from). **Every ship sounds like itself**
 (Ric: "not crazy different they should fit the ships"): a sound a ship makes is
 pitched by its hull's size (`sizePitch`, gentle and clamped), so a Skiff chirps
 and a Tender booms off the same recording. A page cannot list a folder,

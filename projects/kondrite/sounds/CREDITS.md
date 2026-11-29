@@ -9,3 +9,63 @@ write it down anyway so nobody has to wonder later. Nothing marked NC
 The five guns at the top of this folder (`laser-*.wav`) are made by
 `make-lasers.py` and are the game's own.
 
+- `music/boneyard-final-captains-log.mp3` — "Final Captain's Log (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
+- `music/boss-delta.mp3` — "DELTA" by tomcat, from https://opengameart.org/content/delta, licence: CC-BY 4.0 — credit required: "DELTA" by tomcat, CC BY 4.0, https://opengameart.org/content/delta (re-encoded to MP3, levelled)
+- `music/boss-hard-boss-battle.mp3` — "Hard Boss Battle 1" by MintoDog, from https://opengameart.org/content/hard-boss-battle-1, licence: CC0
+- `music/cloud-the-surreal-truth.mp3` — "The Surreal Truth (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
+- `music/combat-space-battle.mp3` — "Space Battle" by MintoDog, from https://opengameart.org/content/space-battle, licence: CC0
+- `music/combat-trance-battle.mp3` — "Trance Battle" by MintoDog, from https://opengameart.org/content/trance-battle, licence: CC0
+- `music/empty-post-apocalyptic-wastelands.mp3` — "Post Apocalyptic Wastelands (Horror Atmosphere)" by Juhani Junkala / SubspaceAudio, from https://opengameart.org/content/horror-atmosphere, licence: CC0
+- `music/flying-cosmic-navigation.mp3` — "Cosmic Navigation (loop)" by Synth-thetic, from https://opengameart.org/content/cosmic-navigation, licence: CC0
+- `music/idle-ambient-relaxing-loop.mp3` — "Ambient Relaxing Loop" by isaiah658, from https://opengameart.org/content/ambient-relaxing-loop, licence: CC0
+- `music/lanes-outer-space-loop.mp3` — "Outer Space Loop" by wipics, from https://opengameart.org/content/outer-space-loop, licence: CC0
+- `music/leviathan-the-depths-of-hell.mp3` — "The Depths of Hell (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
+- `music/rime-space-echo.mp3` — "Space Echo" by Centurion_of_war, from https://opengameart.org/content/space-echo, licence: CC0
+- `music/station-synthwave-15k.mp3` — "Calm Ambient 2 (Synthwave 15k)" by The Cynic Project / cynicmusic, from https://opengameart.org/content/calm-ambient-2-synthwave-15k, licence: CC0
+- `music/title-out-there.mp3` — "Space Music: Out There" by yd, from https://opengameart.org/content/space-music-out-there, licence: CC0
+- `music/warrens-cage-of-the-cryptid.mp3` — "Cage of the Cryptid (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
+- `music/wells-infestation.mp3` — "Infestation in the Control Room (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
+- `music/works-menu-chill.mp3` — "Menu Chill Music" by etrock, from https://opengameart.org/content/menu-chill-music, licence: CC0
+
+All music was re-encoded to 128 kbps MP3 with silence trimmed and loudness levelled (2026-11-29).
+- `sfx/alarm-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/beam-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/beam-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/beam-3.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/boom-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/boom-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/click-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/click-2.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/dock-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/dock-2.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/explode-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/explode-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/hit-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/hit-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/hit-3.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/hurt-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/hurt-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/lance-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/lance-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/laser-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/laser-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/laser-3.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/message-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/rock-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/rock-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/rock-3.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/scatter-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/scatter-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/seeker-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/seeker-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/shield-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/shield-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/shot-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/shot-2.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
+- `sfx/tink-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/tink-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/tink-3.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/warp-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/warp-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+
+The sound effects were trimmed, converted to mono WAV and peak-levelled (2026-11-29); which Kenney file each one came from is in the commit that added them.

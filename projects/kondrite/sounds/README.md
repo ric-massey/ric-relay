@@ -110,6 +110,7 @@ anything), so `intro` is the closest thing to one.
 | `hullzero` | your hull hitting zero: the next hit kills you |
 | `dock` | coming into a station's dock |
 | `message` | a transmission addressed to you |
+| `click` | any button pressed, on any page |
 | `start` | a round starting, buying something |
 | `win` | winning, a delivery |
 | `lose` | losing a round |
