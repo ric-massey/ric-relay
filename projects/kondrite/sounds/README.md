@@ -46,18 +46,19 @@ made yet borrows from the next name down the list.
 | Name | Plays | If there's no file, falls back to |
 |---|---|---|
 | `danger` | your hull at a quarter or less (at zero, the next hit kills you) | `combat`, where you are, `flying` |
-| `boss` | inside a boss's sky | `combat`, where you are, `flying` |
+| `boss` | a boss fighting you: from when it turns on you until 8 seconds after it stops (killed, or you got away) | `combat`, where you are, `flying` |
+| `lair` | inside a boss's sky with no fight yet | where you are, `flying` |
 | `war` | inside a battle between the powers | `combat`, where you are, `flying` |
 | `combat` | what `danger`, `boss` and `war` fall back to. In Survey nothing else plays it: a pirate shooting at you is still flying. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
 | `idle` | no hands on the controls for 30 seconds and barely moving | where you are, `flying` |
 
-**Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth)
+**Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth). The made places come first, then the **biome**, then whose sky it is: the biome is what a place is to fly, so it wins.
 
 | Name | Where |
 |---|---|
 | `leviathan` | at or inside the Leviathan. Its music keeps playing through fights there |
 | `vault` | at the Vault. Same |
-| `front` | a war front |
+| `front` | a war front (the area between battles; inside a battle is `war`) |
 | `frontier` | the frontier |
 | `lawless` | lawless (pirate) space |
 | `void` | the deep void |
@@ -78,8 +79,8 @@ made yet borrows from the next name down the list.
 | `empty` | biome: the Long Empty |
 | `flying` | anywhere, when nothing above has a file |
 
-The area names come before the biome names: on a war front in the Belt, `front`
-plays if it exists, otherwise `belt`, otherwise `flying`.
+The biome names come before the area names: on a war front in the Belt, `belt`
+plays if it exists, otherwise `front`, otherwise `flying`.
 
 Several files for one name play one after another in a shuffled order, and one
 file loops. Tracks cross-fade, and a track you left (say, flying music when a
@@ -99,7 +100,7 @@ anything), so `intro` is the closest thing to one.
 | `shot` | gadget blip: mine drop, boost, scanner, drone launch |
 | `hit` | a round landing on a ship |
 | `rock` | a round landing on a rock |
-| `tink` | a miss, stopping on rock or the edge |
+| `tink` | your laser stopping on rock (cave walls, worlds, big rock) or the edge. A dead ship's hull plays `hit` instead, because it is metal |
 | `pickup` | ore going into the hold |
 | `fizz` | a mine, decoy or drone running out |
 | `boom` | a small explosion |
@@ -129,6 +130,14 @@ ship its own voice. Your own guns follow whichever hull you fly.
 beam don't wobble from shot to shot, and each ship keeps one of the files for
 its whole life, so with three `laser` files a fight sounds like three different
 guns. Everything else (special weapons, hits, explosions) still varies.
+
+## Stars and black holes
+
+These hum as you fly into their pull, louder the closer you get. They're made
+in code, not from files, because they have to loop with no seam and bend with
+distance: a star roars and breathes, and a black hole's drone sinks in pitch the
+deeper you go. They're on the SHIP & SPACE dial. They live in `../game/music.js`,
+"the sky's own sounds".
 
 ## What the game does to them
 

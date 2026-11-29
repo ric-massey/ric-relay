@@ -410,6 +410,9 @@ function surveyTraffic(dt) {
            (clock - (t.lastHit == null ? -99 : t.lastHit) < 25 ||
             surv.traffic.some(o => o.leadId === t.id && o.angry)) ? me : null))
       : null;
+    // When it last fought you, for game/music.js: the boss music is for a
+    // fight, not for its sky (Ric, 2026-11-29). Read only by the music.
+    if (lordFoe === me) t.foughtYouAt = clock;
     if (lordFoe) {
       move = bossFight(t, lordFoe, Math.hypot(lordFoe.x - t.x, lordFoe.y - t.y), dt);
     } else if (chase && armed) {

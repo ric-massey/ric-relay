@@ -336,7 +336,9 @@ function update(dt) {
       }
       if (struck) {
         burst(struck.x, struck.y, b.colour, 3, 90 * U);
-        gameSound("tink", struck.x, struck.y);
+        // Rock is rock and a dead hull is metal. Ric, 2026-11-29: "the laser
+        // hitting the rock should sound like a laser hitting rock not a metal".
+        gameSound(struck.hulk ? "hit" : "tink", struck.x, struck.y);
         // A dead hull is a target as well as cover. See `solidHit`.
         if (struck.hulk && b.owner === ships[0].id) hitHulk(struck.hulk, struck.at, b);
         /* Including the dead hull on your own line. Firing into the thing you

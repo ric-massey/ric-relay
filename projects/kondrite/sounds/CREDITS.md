@@ -49,9 +49,9 @@ All music was re-encoded to 128 kbps MP3 with silence trimmed and loudness level
 - `sfx/laser-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/laser-3.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/message-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
-- `sfx/rock-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
-- `sfx/rock-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
-- `sfx/rock-3.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/rock-1.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
+- `sfx/rock-2.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
+- `sfx/rock-3.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
 - `sfx/scatter-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/scatter-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/seeker-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
@@ -60,9 +60,9 @@ All music was re-encoded to 128 kbps MP3 with silence trimmed and loudness level
 - `sfx/shield-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
 - `sfx/shot-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
 - `sfx/shot-2.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
-- `sfx/tink-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
-- `sfx/tink-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
-- `sfx/tink-3.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
+- `sfx/tink-1.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
+- `sfx/tink-2.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
+- `sfx/tink-3.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
 - `sfx/warp-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/warp-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 

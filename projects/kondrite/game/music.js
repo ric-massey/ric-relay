@@ -10,20 +10,21 @@
    **Every moment asks for a list of cues, most particular first, and the first
    one that has files plays.** A boss fight asks for `boss`, then `combat`,
    then wherever you are. Out in the Belt on the war front with nothing going
-   on, it asks for `front`, then `belt`, then `flying`. So a soundtrack can
+   on, it asks for `belt`, then `front`, then `flying`. So a soundtrack can
    start as one `flying` track and grow a file at a time, and nothing is ever
    silent for want of the particular one — only the front page is, until there
    is a `title`.
 
      the screens     title (the front page and menus), intro (the card a new
                      survey opens on), station (docked or landed)
-     what is going on  boss (in a boss's sky), war (inside a battle between
+     what is going on  boss (a boss fighting you), lair (in a boss's sky with
+                     no fight yet), war (inside a battle between
                      the powers), danger (your hull at a quarter or less),
                      combat (what war and danger fall back to), idle (no hands
                      on the controls for 30s and barely moving)
-     where you are   leviathan, vault (the two made places), then whose sky —
-                     front, frontier, lawless, void, territory — then the
-                     biome (see BIOME_CUE), then flying
+     where you are   leviathan, vault (the two made places), then the biome
+                     (see BIOME_CUE), then whose sky — front, frontier,
+                     lawless, void, territory — then flying
 
    Where you are is read twice a second and has to hold for five seconds
    before the music follows it, so flying along a border does not flick
@@ -58,7 +59,7 @@ const BIOME_CUE = {
 const SPACE_CUE = { front: "front", frontier: "frontier", lawless: "lawless",
                     void: "void", territory: "territory" };
 const MUSIC_CUES = [
-  "title", "intro", "station", "boss", "war", "danger", "combat", "idle",
+  "title", "intro", "station", "boss", "lair", "war", "danger", "combat", "idle",
   "leviathan", "vault",
   "front", "frontier", "lawless", "void", "territory",
   "ordinary", "reach", "belt", "shards", "rounds", "cloud", "murk", "boneyard",
@@ -77,6 +78,14 @@ const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
    held for twelve after the last. */
 const FIGHT_HOLD = 12000;
 const DANGER_HULL = 0.25;        // of the most your hull holds; zero is one hit from dead
+/* **The boss music is for the fight, not the sky.** Ric, same day: it "was
+   playing when there was no danger. so it should play when they start to
+   fight you and should stop playing after you kill them flee". A boss marks
+   `foughtYouAt` whenever its own fighting code has you as its foe (see
+   `lordFoe` in pilots.js; the queen counts once she is hurt or her escorts
+   turn), and the music holds for BOSS_HOLD after the last of that. Killed, it
+   is gone from traffic; fled, the mark goes stale. Its sky alone is `lair`. */
+const BOSS_HOLD = 8;             // seconds of game clock
 const IDLE_AFTER = 30000;        // no input for this long, and barely moving
 const PLACE_HOLD = 5000;         // where you are has to stay put this long
 // Screens that are not in a game at all.
@@ -109,11 +118,15 @@ function musicPlaceNow() {
   const near = (o, r) => o && dist2(me.x, me.y, o.x, o.y) < r * r;
   if (near(surv.leviathan, surv.leviathan && surv.leviathan.len * 0.9)) out.push("leviathan");
   if (near(surv.vault, surv.vault && surv.vault.r * 1.5)) out.push("vault");
+  /* The biome before whose sky it is. The biome is what the place is to fly;
+     the owner is a lighter thing laid over it, and with the owner first a
+     single `territory` track would have played over every biome in settled
+     space (the sound brief, sounds/DIRECTION.md, "Routing"). */
   try {
-    const sp = spaceAt(me.x, me.y);
-    if (sp && SPACE_CUE[sp.kind]) out.push(SPACE_CUE[sp.kind]);
     const reg = regionOf(me.x, me.y);
     if (reg && BIOME_CUE[reg.key]) out.push(BIOME_CUE[reg.key]);
+    const sp = spaceAt(me.x, me.y);
+    if (sp && SPACE_CUE[sp.kind]) out.push(SPACE_CUE[sp.kind]);
   } catch (_) { /* a world still being built has no answer yet */ }
   return out;
 }
@@ -146,6 +159,14 @@ function musicInWar() {
   return false;
 }
 
+function musicBossFight() {
+  if (!surv.traffic || typeof clock === "undefined") return false;
+  for (const t of surv.traffic) {
+    if (t.boss && t.foughtYouAt != null && clock - t.foughtYouAt < BOSS_HOLD) return true;
+  }
+  return false;
+}
+
 function musicInDanger() {
   const me = ships[0];
   return !!(me && me.alive && me.maxHull > 0 && me.hull <= me.maxHull * DANGER_HULL);
@@ -173,10 +194,11 @@ function musicWanted() {
   if (inSurvey && (surv.docked || surv.landed)) return ["station", ...place, "flying"];
   if (inSurvey) {
     if (musicInDanger()) return ["danger", "combat", ...place, "flying"];
-    if (surv.inLair) return ["boss", "combat", ...place, "flying"];
+    if (musicBossFight()) return ["boss", "combat", ...place, "flying"];
     if (musicInWar()) return ["war", "combat", ...place, "flying"];
-    if (musicIdle(now)) return ["idle", ...place, "flying"];
-    return [...place, "flying"];
+    const lair = surv.inLair ? ["lair"] : [];
+    if (musicIdle(now)) return ["idle", ...lair, ...place, "flying"];
+    return [...lair, ...place, "flying"];
   }
   if (fightsHeard >= 2 && now - fightHeardAt < FIGHT_HOLD) return ["combat", "flying"];
   return [...place, "flying"];
@@ -270,6 +292,8 @@ function musicFade(p, to, seconds) {
 /* Once a frame, from the loop. Cheap: it only touches the audio graph when
    the answer changes. */
 function musicTick() {
+  // The sky's own sounds are made in code, so they play even off disk.
+  if (audioCtx) skyTick();
   if (!audioCtx || location.protocol === "file:") return;
   if (!musicBus()) return;
   const level = musicLevel();
@@ -310,3 +334,124 @@ document.addEventListener("visibilitychange", () => {
     else if (p.cue === music.cue) musicPlay(p);
   }
 });
+
+/* ── the sky's own sounds: stars and black holes ──────────────────────────
+   Ric, 2026-11-29: "stars and black holes should have a sound as well." A
+   held sound rather than a played one, so it is built here out of oscillators
+   and noise rather than dropped in as a file: a recording would need to loop
+   without a seam and to bend with distance, and a voice made in code does
+   both for nothing.
+
+     star   a deep roar that breathes, with a little crackle on top
+     hole   a low drone that drops in pitch the nearer you get, as if it were
+            pulling the sound in too, under a slow sucking whoosh
+
+   Each is as loud as you are deep in its pull: silent at the edge of its
+   `reach`, full at its `kill` line, on a curve so it swells rather than
+   steps. Only the nearest of each kind is voiced. It rides the SHIP & SPACE
+   dial, and it is silent on menus, in a hidden tab, and with the sound off.
+   A voice nobody has heard for three seconds is taken down, so empty space
+   costs nothing. */
+const SKY_LEVEL = { star: 0.11, hole: 0.12 };
+const sky = { star: null, hole: null, noise: null };
+
+function skyNoise() {
+  if (sky.noise) return sky.noise;
+  const n = Math.ceil(audioCtx.sampleRate * 2);
+  sky.noise = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+  const d = sky.noise.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return sky.noise;
+}
+
+function skyVoice(kind) {
+  const ctx = audioCtx, out = ctx.createGain(), parts = [];
+  out.gain.value = 0;
+  let pan = null;
+  if (typeof ctx.createStereoPanner === "function") {
+    pan = ctx.createStereoPanner(); out.connect(pan); pan.connect(audioMaster);
+  } else out.connect(audioMaster);
+  const noise = () => {
+    const s = ctx.createBufferSource(); s.buffer = skyNoise(); s.loop = true;
+    s.playbackRate.value = 0.8 + Math.random() * 0.4; parts.push(s); return s;
+  };
+  const filter = (type, f, q) => {
+    const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b;
+  };
+  const lfo = (rate, depth, param) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = rate; g.gain.value = depth; o.connect(g); g.connect(param);
+    parts.push(o); return o;
+  };
+  const v = { out, pan, parts, osc: [], quietSince: 0 };
+  if (kind === "star") {
+    const roar = ctx.createGain(); roar.gain.value = 0.8;
+    const n1 = noise(), lp = filter("lowpass", 420, 0.7);
+    n1.connect(lp); lp.connect(roar); roar.connect(out);
+    lfo(0.21, 0.25, roar.gain);                       // it breathes
+    const crack = ctx.createGain(); crack.gain.value = 0.12;
+    const n2 = noise(), bp = filter("bandpass", 1500, 1.4);
+    n2.connect(bp); bp.connect(crack); crack.connect(out);
+    lfo(1.7, 0.1, crack.gain);                        // and flickers
+  } else {
+    const body = ctx.createGain(); body.gain.value = 0.55;
+    const lp = filter("lowpass", 380, 0.9); body.connect(lp); lp.connect(out);
+    for (const [f, type] of [[72, "triangle"], [108, "triangle"], [72.6, "sine"]]) {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+      o.connect(body); parts.push(o); v.osc.push({ o, f });
+    }
+    const whoosh = ctx.createGain(); whoosh.gain.value = 0.35;
+    const n = noise(), bp = filter("bandpass", 320, 2.5);
+    n.connect(bp); bp.connect(whoosh); whoosh.connect(out);
+    lfo(0.09, 220, bp.frequency);                     // the slow suck
+  }
+  for (const p of parts) p.start();
+  return v;
+}
+
+function skyStop(kind) {
+  const v = sky[kind];
+  if (!v) return;
+  for (const p of v.parts) { try { p.stop(); } catch (_) {} }
+  try { v.out.disconnect(); } catch (_) {}
+  sky[kind] = null;
+}
+
+/* Where the stars and holes are. Its own function so a check can hand the
+   sound fake ones without putting them in the world: a fake star in
+   `hazards` is a star the gravity code pulls on, and one missing a field
+   turned a ship's position into NaN and saved it (2026-11-29). */
+let skyWells = () => (typeof hazards !== "undefined" ? hazards : []);
+
+// Once a frame, from musicTick. How deep in the nearest star's and hole's pull you are.
+function skyTick() {
+  if (!audioCtx || !audioMaster) return;
+  const me = ships[0];
+  const wells = skyWells();
+  const live = soundEnabled && !music.hidden && !MUSIC_MENU.has(state) &&
+               me && Number.isFinite(me.x) && wells.length;
+  const now = audioCtx.currentTime;
+  for (const kind of ["star", "hole"]) {
+    let best = null, depth = 0;
+    if (live) {
+      for (const h of wells) {
+        if (h.kind !== kind || !(h.reach > 0)) continue;
+        const d = Math.hypot(me.x - h.x, me.y - h.y);
+        const inner = h.kill || 0, outer = Math.max(inner + 1, h.reach);
+        const t = 1 - Math.max(0, Math.min(1, (d - inner) / (outer - inner)));
+        if (t > depth) { depth = t; best = h; }
+      }
+    }
+    const level = depth * depth * SKY_LEVEL[kind] * (audioVol.ship == null ? 1 : audioVol.ship);
+    let v = sky[kind];
+    if (!v && level <= 0) continue;
+    if (!v) v = sky[kind] = skyVoice(kind);
+    v.out.gain.setTargetAtTime(level, now, 0.35);
+    if (v.pan && best) v.pan.pan.setTargetAtTime(soundPan(best.x) * 0.7, now, 0.2);
+    // The hole pulls its own note down: two-thirds of the way in, a fifth lower.
+    for (const { o, f } of v.osc) o.frequency.setTargetAtTime(f * (1 - 0.33 * depth), now, 0.5);
+    if (level > 0) v.quietSince = 0;
+    else if (!v.quietSince) v.quietSince = now;
+    else if (now - v.quietSince > 3) skyStop(kind);
+  }
+}

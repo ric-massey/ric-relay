@@ -1107,7 +1107,7 @@ nobody had linked was a page nobody could find.
   `node projects/kondrite/sounds/scan.mjs` — never edit that list by hand, and
   `test/sound-files.js` goes red if a file was dropped in without it. Each file
   gets a source and licence in `sounds/CREDITS.md` before it is pushed;
-  `sounds/README.md` has the names. **The living world (`game/living.js`) is the
+  `sounds/README.md` has the names, and **`sounds/DIRECTION.md` is what it should sound like** — Ric's own calls first (fight music only for war, bosses and near death; one sound per ship's gun), then the sound brief he gave — so read it before choosing or wiring any sound. **The living world (`game/living.js`) is the
   political simulation over the war** — LIVING-WORLD.md's first version, and the
   rule Ric set for it is that the player-facing side is visual: a wordless strip
   in flight, bars and a triangle on its own SECTOR page, glyphs on the chart, one

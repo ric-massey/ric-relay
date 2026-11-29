@@ -43,7 +43,8 @@ const AUDIO_STORE = "kondrite.audio.v1";
 const AUDIO_CHANNELS = [
   { key: "weapons", name: "WEAPONS" },
   { key: "impacts", name: "IMPACTS" },
-  { key: "ship",    name: "SHIP & GADGETS" },
+  // Also the stars and black holes (game/music.js, "the sky's own sounds").
+  { key: "ship",    name: "SHIP & SPACE" },
   { key: "ui",      name: "INTERFACE" }
 ];
 const SFX_CHANNEL = {
