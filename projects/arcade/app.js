@@ -1188,6 +1188,7 @@
       button('✎ Notes '+(notesMode?'on':'off'),()=>{notesMode=!notesMode;renderSudoku();},notesMode?'on':'')
     ],[
       button('Fill notes',()=>{if(finished)return;sudokuHistory();for(let i=0;i<81;i++)if(!s.b[i])notes[i]=E.Sudoku.candidates(s.b,i);renderSudoku();}),
+      button('Clear notes',()=>{if(finished||!Object.values(notes).some(a=>a?.length))return;sudokuHistory();notes={};renderSudoku();}),
       button(lit?'Highlights: on':'Highlights: off',()=>{opts.highlights=!opts.highlights;saveOpts();renderSudoku();},lit?'on':''),
       button(opts.mistakes?'Mistakes: shown':'Show mistakes',()=>{opts.mistakes=!opts.mistakes;saveOpts();if(opts.mistakes&&!finished)eligible=false;renderSudoku();},opts.mistakes?'on':''),
       button('Reveal square',()=>{if(selected===null||s.given[selected]||finished){hint('Select an editable square first.');return;}sudokuHistory();eligible=false;s.b[selected]=s.answer[selected];delete notes[selected];beginClock();renderSudoku();sudokuFinish();}),
@@ -1267,6 +1268,8 @@
   function sudokuEntry(n){
     if(finished||selected===null||s.given[selected])return;beginClock();
     if(notesMode&&n){if(s.b[selected])return;sudokuHistory();const a=notes[selected]||[];notes[selected]=a.includes(n)?a.filter(v=>v!==n):[...a,n];}
+    // Erase takes a square's notes as well as its number (Ric, 2026-11-29).
+    else if(!n){if(!s.b[selected]&&!notes[selected]?.length)return;sudokuHistory();s.b[selected]=0;delete notes[selected];}
     else{if(s.b[selected]===n)return;sudokuHistory();s.b[selected]=n;delete notes[selected];if(n){for(const j of peersOf(selected))if(notes[j])notes[j]=notes[j].filter(v=>v!==n);moved=new Set([selected]);}}
     sfx('tap');renderSudoku();sudokuFinish();
   }
