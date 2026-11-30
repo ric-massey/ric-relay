@@ -221,6 +221,12 @@ function gameSound(kind, x, y, size, who) {
 
 const MODE_KEYS = ["survival", "royale"];
 
+// The same, at a share of its level (0 to 1): a light knock or a hard one.
+function gameSoundAt(level, kind, x, y, size) {
+  sfxForce = Math.max(0, Math.min(1, level));
+  try { gameSound(kind, x, y, size); } finally { sfxForce = 1; }
+}
+
 /* The title screen is one list, and online is the third thing on it rather
    than a pair of buttons off to the side — you decide you want to play with
    other people first, and who is hosting is a question for the lobby. */
@@ -984,14 +990,19 @@ function menuKey(code) {
     if (code === "Escape" || code === "Backspace" || code === "KeyL") {
       // An open entry is what Escape closes first; the page goes next.
       if (surveyHUD && surveyHUD.almanacDetailOpen()) {
-        surveyHUD.almanacCloseDetail(); return;
+        surveyHUD.almanacCloseDetail(); uiClick(); return;
       }
       state = "playing"; return;
     }
     if (code === "KeyM") {
       state = "chart"; surveyHUD && surveyHUD.chartOpened(surveyState()); return;
     }
-    if (surveyHUD) surveyHUD.almanacKey(code, ALMANAC);
+    // An entry opening is a page of its own, but not a change of `state`.
+    if (surveyHUD) {
+      const was = surveyHUD.almanacDetailOpen();
+      surveyHUD.almanacKey(code, ALMANAC);
+      if (surveyHUD.almanacDetailOpen() !== was) uiClick();
+    }
   } else if (state === "controls") {
     controlsKey(code);
   } else if (state === "thumb") {

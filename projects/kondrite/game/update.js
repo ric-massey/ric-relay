@@ -513,6 +513,11 @@ function update(dt) {
         r.vx += (px / pd) * shove;
         r.vy += (py / pd) * shove;
         if (Math.random() < 0.3) burst(r.x, r.y, "#87d8ff", 3, 90 * U);
+        // Once per push rather than once a frame of it.
+        if (!(clock - (s.prowAt || -9) < 0.45)) {
+          s.prowAt = clock;
+          gameSoundAt(Math.min(1, 0.35 + r.r / (120 * U)), "prow", r.x, r.y);
+        }
         continue;
       }
       /* A rock is solid. It used to be a hit and a shove, which meant that
@@ -539,6 +544,12 @@ function update(dt) {
          speed by driving into rocks, which is both wrong and a way past the
          drive's top speed. */
       const into = s.vx * dx + s.vy * dy;
+      /* A working hull takes no damage from this, and the damage was the only
+         thing that made a noise. Scaled to how hard, and a graze is silent. */
+      if (into < -45 * U && s.spec && s.spec.tough && !(clock - (s.bouncedAt || -9) < 0.18)) {
+        s.bouncedAt = clock;
+        gameSoundAt(0.25 + 0.75 * Math.min(1, -into / (420 * U)), "bounce", s.x, s.y, s.sizeMul);
+      }
       if (into < 0) {
         /* Shared with the rock by mass. A boulder is heavy and shoves a light
            ship hard; a pebble bouncing off a Gantry barely registers, which

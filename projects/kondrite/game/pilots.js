@@ -218,6 +218,7 @@ function surveyTraffic(dt) {
         t.angryAt = o;
         t.mark = o; t.markKind = "ship"; t.think = 3;
         if (dist2(t.x, t.y, me.x, me.y) < (TRAFFIC_TALK * 1.2) ** 2) {
+          gameSound("radio");
           chatter(factionOf(t.faction).short + " escort breaking off \u2014 " +
                   "they have a pirate on the convoy.",
                   factionOf(t.faction).colour, t);
@@ -247,10 +248,12 @@ function surveyTraffic(dt) {
       if (t.space && near < t.space * U && !t.angry && closing > 40 * U) {
         if (!t.warned) {
           t.warned = 1;
+          gameSound("radio");
           chatter(factionOf(t.faction).short + " — that is close enough.",
                   factionOf(t.faction).colour);
         } else if (near < t.space * 0.55 * U) {
           t.angry = true;
+          gameSound("radiowarn");
           chatter(factionOf(t.faction).short + " — they told you once.",
                   "#ff8f77");
         }
@@ -1183,7 +1186,7 @@ function arrived(t, goal) {
     if (i >= 0) {
       const d = surv.dropped[i];
       burst(d.x, d.y, "#ff8f77", 14, 210 * U);
-      gameSound("rock", d.x, d.y);
+      gameSound("stolen", d.x, d.y);
       surv.dropped.splice(i, 1);
       surv.known.delete(knownId("part", d.x, d.y));
       chatter((t.faction === "pirate" ? "A pirate has taken your "
@@ -1250,6 +1253,7 @@ function hurtBySomebody(t, by) {
   const nerve = 0.2 + 0.25 * Math.min(1, pilotSkill(t));
   if ((!t.boss || t.boss === "queen") && t.maxHp && t.hp > 0 &&
       t.hp <= t.maxHp * nerve) {
+    if (!(t.breakOff > 0)) gameSound("retreat", t.x, t.y, (specOf(t).size || 1) * (t.scale || 1));
     t.breakOff = BREAK_OFF;
     t.fleeFrom = by && by !== t
       ? { x: by.x, y: by.y }

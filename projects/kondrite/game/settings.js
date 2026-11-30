@@ -356,11 +356,16 @@ function drawAudioPanel(sh) {
   setRow(sh, 0, {
     label: "SOUND", value: soundEnabled ? "ON" : "OFF",
     colour: soundEnabled ? "#6dffbf" : "#ffcb42", on: soundEnabled,
-    note: "You hear what is on the screen, and nothing that is not.",
+    note: "You hear what is on the screen, and engines close by.",
     act: toggleSound });
   volumeRow(sh, 1, "MASTER", "master");
   AUDIO_CHANNELS.forEach((c, k) => volumeRow(sh, 2 + k, c.name, c.key));
   volumeRow(sh, 2 + AUDIO_CHANNELS.length, "MUSIC", "music");
+  // Everybody whose music and recordings these are. Several licences ask for it.
+  setRow(sh, 3 + AUDIO_CHANNELS.length, {
+    label: "CREDITS", value: "OPEN", colour: "#6dffbf", on: false,
+    note: "The people who made the music and the sounds.",
+    act: () => { window.open("sounds/credits.html", "_blank", "noopener"); } });
 }
 
 /* ── you ──────────────────────────────────────────────────────────────────

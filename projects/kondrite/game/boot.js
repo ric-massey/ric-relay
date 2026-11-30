@@ -576,7 +576,9 @@ if (surveyHUD) {
     get touchOnly() { return thumbInput(); },
     reduceMotion,
     text, glow, tapButton, shipPip, drawHullArt,
-    addTap: rect => pushTap(rect)
+    addTap: rect => pushTap(rect),
+    // A page's own small sound, for what no tap or change of page covers.
+    sound: kind => playSfx(kind, 0, false)
   });
 }
 if (menuArt) menuArt.init({ ctx, glow });

@@ -262,7 +262,11 @@ function useDevice(i) {
   }
   if ((sl.cd || 0) > 0) return false;
   const why = dev.blocked ? dev.blocked(me) : "";
-  if (why) { chatter(why, "#ffcb42"); return false; }
+  if (why) {
+    chatter(why, "#ffcb42");
+    if (dev.key === "grapple") gameSound("grapplemiss", me.x, me.y);
+    return false;
+  }
   dev.use(me);
   sl.cd = dev.cool;
   return true;
@@ -320,6 +324,7 @@ function baitPirates(x, y) {
     took++;
   }
   if (took) {
+    gameSound("baited");
     chatter(took === 1 ? "They have turned off you and gone for the cargo."
                        : took + " of them have turned off you and gone for " +
                          "the cargo.", CASH);
@@ -648,7 +653,11 @@ function surveyShots(dt) {
       let aimAt = b.target;
       if (b.target === me && (!me.alive || cloaked(me))) b.target = aimAt = null;
       const fake = aimAt === me ? decoyFor(b.x, b.y) : null;
-      if (fake) aimAt = fake;
+      if (fake) {
+        aimAt = fake;
+        // Said when the missile turns, not when the decoy goes out.
+        if (!b.fooled) { b.fooled = true; gameSound("decoyed"); }
+      } else b.fooled = false;
       if (aimAt) {
         const sp = Math.hypot(b.vx, b.vy) || 1;
         let have = Math.atan2(b.vy, b.vx);
@@ -661,6 +670,16 @@ function surveyShots(dt) {
     }
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     if (b.life <= 0) { surv.shots.splice(i, 1); continue; }
+    /* A round that goes by close enough to have been you: once, at the moment
+       it stops getting nearer. A missile has its own sound (fieldTick). */
+    if (!b.seek && !b.passed && me.alive) {
+      const gap = Math.hypot(b.x - me.x, b.y - me.y);
+      if (b.gap != null && gap > b.gap) {
+        b.passed = true;
+        if (b.gap < R + 75 * U) gameSound("nearmiss", b.x, b.y);
+      }
+      b.gap = gap;
+    }
 
     /* ── somebody else's rounds hit rock too ──────────────────────────────
        They did not. Every round fired by anything out here passed straight

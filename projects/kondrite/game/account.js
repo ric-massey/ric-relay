@@ -637,13 +637,17 @@ function surveySaveNow() {
   if (!kept) {
     note("This browser will not let the game save — private browsing, or the " +
          "storage is full.");
+    playSfx("savefail", 0, false);
     return;
   }
   if (cloud && cloud.enabled() && cloud.session()) {
     cloud.flush().then(r => {
       saveSaid = performance.now() + 2600;
       saveWord = r.synced ? "SAVED" : "SAVED HERE ONLY";
-      if (!r.synced) note("Saved on this device. The account copy failed: " + r.reason);
+      if (!r.synced) {
+        playSfx("savefail", 0, false);
+        note("Saved on this device. The account copy failed: " + r.reason);
+      }
     });
   }
 }

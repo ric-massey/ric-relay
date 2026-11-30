@@ -34,6 +34,13 @@ const check = (ok, why) => { if (!ok) { console.error("  FAIL  " + why); fails++
   const gainBody = gains.slice(0, gains.indexOf("};"));
   for (const k of names.sfx) {
     check(new RegExp("\\b" + k + "\\s*:").test(gainBody), "REC_GAIN has no level for " + k);
+    const only = sound.slice(sound.indexOf("const RECORDED_ONLY"));
+    if (only.slice(0, only.indexOf("]);")).includes('"' + k + '"')) {
+      // Other people's recordings, with nothing made in code to fall back on.
+      check(files.some(f => f.startsWith("sfx/" + k + "-") || f.startsWith("sfx/" + k + ".")),
+            k + " is recordings only and has no file, so it is silent");
+      continue;
+    }
     check(new RegExp('kind === "' + k + '"').test(sound) || new RegExp("\\b" + k + ":\\s*\\{ file").test(sound),
           k + " has no voice of its own to fall back on");
   }
@@ -84,6 +91,13 @@ const check = (ok, why) => { if (!ok) { console.error("  FAIL  " + why); fails++
   for (const v of names.music) {
     check(new RegExp("^    " + v + ': "', "m").test(booth), v + " is not explained in the listening booth (ABOUT)");
   }
+
+  // Everybody is thanked: every file has a line, and the page is made from them.
+  const said = fs.readFileSync(path.join(DIR, "sounds", "CREDITS.md"), "utf8");
+  for (const f of files) check(said.includes("`" + f + "` — "), f + " has no line in sounds/CREDITS.md");
+  const { page: creditsPage } = await import(pathToFileURL(path.join(DIR, "sounds", "credits.mjs")).href);
+  check(creditsPage() === fs.readFileSync(path.join(DIR, "sounds", "credits.html"), "utf8").replace(/\r\n/g, "\n"),
+        "sounds/credits.html is out of date — run: node projects/kondrite/sounds/credits.mjs");
 
   // Not a failure: a file with no credit yet is Ric's to fill in, but say so.
   const credits = path.join(DIR, "sounds", "CREDITS.md");

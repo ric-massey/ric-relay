@@ -6,6 +6,12 @@ window.KONDRITE_SOUNDS = {
     "alarm": [
       "sfx/alarm-1.wav"
     ],
+    "armwipe": [
+      "sfx/armwipe-1.wav"
+    ],
+    "baited": [
+      "sfx/baited-1.wav"
+    ],
     "beam": [
       "sfx/beam-1.wav",
       "sfx/beam-2.wav",
@@ -15,9 +21,22 @@ window.KONDRITE_SOUNDS = {
       "sfx/boom-1.wav",
       "sfx/boom-2.wav"
     ],
+    "bounce": [
+      "sfx/bounce-1.wav",
+      "sfx/bounce-2.wav"
+    ],
+    "cabinet": [
+      "sfx/cabinet-1.wav"
+    ],
     "click": [
       "sfx/click-1.wav",
       "sfx/click-2.wav"
+    ],
+    "coil": [
+      "sfx/coil-1.wav"
+    ],
+    "decoyed": [
+      "sfx/decoyed-1.wav"
     ],
     "deny": [
       "sfx/deny-1.wav"
@@ -25,6 +44,9 @@ window.KONDRITE_SOUNDS = {
     "dock": [
       "sfx/dock-1.wav",
       "sfx/dock-2.wav"
+    ],
+    "engine": [
+      "sfx/engine-1.wav"
     ],
     "explode": [
       "sfx/explode-1.wav",
@@ -38,10 +60,16 @@ window.KONDRITE_SOUNDS = {
       "sfx/fizz-1.wav",
       "sfx/fizz-2.wav"
     ],
+    "grapplemiss": [
+      "sfx/grapplemiss-1.wav"
+    ],
     "hit": [
       "sfx/hit-1.wav",
       "sfx/hit-2.wav",
       "sfx/hit-3.wav"
+    ],
+    "hullstrain": [
+      "sfx/hullstrain-1.wav"
     ],
     "hullzero": [
       "sfx/hullzero-1.wav"
@@ -49,6 +77,15 @@ window.KONDRITE_SOUNDS = {
     "hurt": [
       "sfx/hurt-1.wav",
       "sfx/hurt-2.wav"
+    ],
+    "keyno": [
+      "sfx/keyno-1.wav"
+    ],
+    "keyset": [
+      "sfx/keyset-1.wav"
+    ],
+    "keytaken": [
+      "sfx/keytaken-1.wav"
     ],
     "lance": [
       "sfx/lance-1.wav",
@@ -62,11 +99,36 @@ window.KONDRITE_SOUNDS = {
     "lose": [
       "sfx/lose-1.wav"
     ],
+    "lowsupply": [
+      "sfx/lowsupply-1.wav"
+    ],
+    "manifest": [
+      "sfx/manifest-1.wav"
+    ],
     "message": [
       "sfx/message-1.wav"
     ],
+    "missile": [
+      "sfx/missile-1.wav"
+    ],
+    "navupdate": [
+      "sfx/navupdate-1.wav"
+    ],
     "neardeath": [
       "sfx/neardeath-1.mp3"
+    ],
+    "nearmiss": [
+      "sfx/nearmiss-1.wav",
+      "sfx/nearmiss-2.wav"
+    ],
+    "paid": [
+      "sfx/paid-1.wav"
+    ],
+    "partlift": [
+      "sfx/partlift-1.wav"
+    ],
+    "partset": [
+      "sfx/partset-1.wav"
     ],
     "pickup": [
       "sfx/pickup-1.wav",
@@ -74,10 +136,32 @@ window.KONDRITE_SOUNDS = {
       "sfx/pickup-3.wav",
       "sfx/pickup-4.wav"
     ],
+    "prow": [
+      "sfx/prow-1.wav",
+      "sfx/prow-2.wav"
+    ],
+    "radio": [
+      "sfx/radio-1.wav"
+    ],
+    "radiowarn": [
+      "sfx/radiowarn-1.wav"
+    ],
+    "relief": [
+      "sfx/relief-1.wav"
+    ],
+    "retreat": [
+      "sfx/retreat-1.wav"
+    ],
     "rock": [
       "sfx/rock-1.wav",
       "sfx/rock-2.wav",
       "sfx/rock-3.wav"
+    ],
+    "savefail": [
+      "sfx/savefail-1.wav"
+    ],
+    "scanstatic": [
+      "sfx/scanstatic-1.wav"
     ],
     "scatter": [
       "sfx/scatter-1.wav",
@@ -99,6 +183,9 @@ window.KONDRITE_SOUNDS = {
       "sfx/start-1.wav",
       "sfx/start-2.wav"
     ],
+    "stolen": [
+      "sfx/stolen-1.wav"
+    ],
     "thrust": [
       "sfx/thrust-1.wav",
       "sfx/thrust-2.wav"
@@ -108,9 +195,19 @@ window.KONDRITE_SOUNDS = {
       "sfx/tink-2.wav",
       "sfx/tink-3.wav"
     ],
+    "towcreak": [
+      "sfx/towcreak-1.wav",
+      "sfx/towcreak-2.wav"
+    ],
     "undock": [
       "sfx/undock-1.wav",
       "sfx/undock-2.wav"
+    ],
+    "unplugged": [
+      "sfx/unplugged-1.wav"
+    ],
+    "wake": [
+      "sfx/wake-1.wav"
     ],
     "warp": [
       "sfx/warp-1.wav",

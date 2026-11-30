@@ -173,7 +173,7 @@ function startSim(key) {
     result: null
   };
   simBoot = { key, t: SIM_BOOT };
-  gameSound("start");
+  gameSound("cabinet");
   return true;
 }
 

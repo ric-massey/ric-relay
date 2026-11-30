@@ -265,20 +265,24 @@ const bindable = code => /^[A-Za-z0-9]{1,24}$/.test(code || "");
 
 function takeKey(code) {
   if (!bindable(code)) {
+    playSfx("keyno", 0, false);
     note("the browser didn't say which key that was — try another", true);
     return;
   }
   if (RESERVED[code]) {
+    playSfx("keyno", 0, false);
     note(RESERVED[code] + " belongs to the game — pick another key", true);
     return;
   }
   if (SURVEY_TAKEN[code] && (binder.p === 0 || isDevRow(binder.p))) {
+    playSfx("keyno", 0, false);
     note(SURVEY_TAKEN[code] + " opens something in the Survey — pick another key", true);
     return;
   }
   const taken = bindTo(binder.p, binder.a, code);
   binder.listening = false;
   const who = cellWho(binder.p, binder.a);
+  playSfx(taken.length ? "keytaken" : "keyset", 0, false);
   note(taken.length
     ? keyLabel(code) + " is now " + who + ", taken off " + taken.join(" and ")
     : who + " is now " + keyLabel(code));
@@ -564,7 +568,7 @@ function padOnPanel(panel, code) {
 function readGamepad() {
   const gp = gpadDevice();
   if (!gp) {
-    if (gpad.on) gpadRelease();
+    if (gpad.on) { gpadRelease(); playSfx("unplugged", 0, false); }
     gpad.on = false; gpad.id = "";
     return;
   }

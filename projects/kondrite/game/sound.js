@@ -54,7 +54,14 @@ const SFX_CHANNEL = {
   fizz: "impacts", explode: "impacts", hurt: "impacts", shield: "impacts",
   warp: "ship", thrust: "ship", pickup: "ship", alarm: "ship",
   hullzero: "ship", neardeath: "ship", dock: "ship", undock: "ship", fit: "ship", wormhole: "ship",
-  start: "ui", win: "ui", lose: "ui", message: "ui", click: "ui", deny: "ui"
+  start: "ui", win: "ui", lose: "ui", message: "ui", click: "ui", deny: "ui",
+  // Recordings only, with nothing made in code underneath (RECORDED_ONLY, below)
+  bounce: "impacts", prow: "impacts", towcreak: "ship", grapplemiss: "ship", coil: "ship", nearmiss: "impacts",
+  decoyed: "ship", baited: "ship", radio: "ship", radiowarn: "ship", retreat: "ship", stolen: "ship",
+  paid: "ui", manifest: "ui", lowsupply: "ship", relief: "ship", wake: "ship", navupdate: "ui",
+  cabinet: "ship", partlift: "ui", partset: "ui", savefail: "ui", unplugged: "ui", keyset: "ui",
+  keyno: "ui", keytaken: "ui", armwipe: "ui", hullstrain: "ship", scanstatic: "ship", missile: "ship",
+  engine: "ship"
 };
 const VOLUME_STEPS = [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
 // `music` is game/music.js's dial: it has no sound effects on it.
@@ -126,6 +133,9 @@ function voiceOf(who) {
   if (!sfxVoices.has(who)) sfxVoices.set(who, sfxVoiceNext++);
   return sfxVoices.get(who);
 }
+/* How hard, for the few sounds where that varies: a hull on a rock. Set around
+   one play by `gameSoundAt` (game/world.js). */
+let sfxForce = 1;
 let sfxTake = -1;                         // the take this play must use, or -1
 
 function soundOutput(pan, gain) {
@@ -241,8 +251,25 @@ const REC_GAIN = {
   // Explosions a step under the synth's: Ric, 2026-11-29, "too much. to arcady".
   explode: 0.15, warp: 0.09, thrust: 0.08, pickup: 0.03, alarm: 0.07,
   hurt: 0.1, shield: 0.06, hullzero: 0.07, neardeath: 0.05, dock: 0.1, undock: 0.08, fit: 0.16, wormhole: 0.13, message: 0.04, click: 0.025, deny: 0.04,
-  start: 0.06, win: 0.07, lose: 0.06
+  start: 0.06, win: 0.07, lose: 0.06,
+  bounce: 0.13, prow: 0.06, towcreak: 0.09, grapplemiss: 0.06, coil: 0.2, nearmiss: 0.06,
+  decoyed: 0.08, baited: 0.06, radio: 0.05, radiowarn: 0.07, retreat: 0.07, stolen: 0.08,
+  paid: 0.05, manifest: 0.06, lowsupply: 0.12, relief: 0.07, wake: 0.09, navupdate: 0.05,
+  cabinet: 0.09, partlift: 0.04, partset: 0.04, savefail: 0.06, unplugged: 0.08, keyset: 0.04,
+  keyno: 0.06, keytaken: 0.05, armwipe: 0.1, hullstrain: 0.16, scanstatic: 0.045, missile: 0.11,
+  engine: 0.05
 };
+/* Everything on the "no sound" list. Ric, 2026-11-29: "do not make sounds. make
+   them come from people". These are other people's recordings, credited in
+   sounds/CREDITS.md, and there is no synthesised voice to fall back on: with no
+   file they are silent. */
+const RECORDED_ONLY = new Set([
+  "bounce", "prow", "towcreak", "grapplemiss", "coil", "nearmiss", "decoyed",
+  "baited", "radio", "radiowarn", "retreat", "stolen", "paid", "manifest",
+  "lowsupply", "relief", "wake", "navupdate", "cabinet", "partlift", "partset",
+  "savefail", "unplugged", "keyset", "keyno", "keytaken", "armwipe", "hullstrain",
+  "scanstatic", "missile", "engine"
+]);
 const REC_MAX = { laser: 0.2, beam: 0.2, shot: 0.2, hit: 0.2, rock: 0.2,
                   tink: 0.12, pickup: 0.2, fizz: 0.2,
                   // Ten seconds of alarm and its fade, which are in the file.
@@ -327,7 +354,7 @@ function playSfx(kind, pan, where, size, who) {
   if (sfxLast[kind] != null && now - sfxLast[kind] < SFX_GAP && now >= sfxLast[kind]) return;
   sfxLast[kind] = now;
   const channel = where === false ? "ui" : (SFX_CHANNEL[kind] || "impacts");
-  sfxScale = audioVol[channel] == null ? 1 : audioVol[channel];
+  sfxScale = (audioVol[channel] == null ? 1 : audioVol[channel]) * sfxForce;
   if (sfxScale <= 0) return;
   if (SFX_STILL[kind]) sfxPitch = 1;
   else if (SFX_STEADY[kind] && who) { sfxPitch = sizePitch(size); sfxTake = voiceOf(who); }
@@ -350,6 +377,7 @@ function sfxVoice(kind, pan) {
     }
     return;
   }
+  if (RECORDED_ONLY.has(kind)) return;
   const laser = LASERS[kind];
   if (laser) {
     if (laserBuffers[kind]) { soundSample(laserBuffers[kind], laser.gain, pan); return; }

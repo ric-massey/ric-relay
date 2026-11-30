@@ -125,6 +125,37 @@ anything), so `intro` is the closest thing to one.
 | `dock` | docking: opening a station's screens from flight |
 | `undock` | leaving a station's screens back into flight |
 | `fit` | a part you brought home locking onto your station: a thick, heavy thud |
+| `nearmiss` | a round going past you, close |
+| `missile` | held: a missile after you |
+| `decoyed` | a missile turning after your decoy |
+| `retreat` | a damaged ship running |
+| `baited` | pirates turning for dumped cargo |
+| `radio` | a warning-off, or an escort breaking away |
+| `radiowarn` | the warning becoming an attack |
+| `bounce` | an armored hull off an asteroid, scaled to how hard |
+| `prow` | a commuter pushing rock aside |
+| `grapplemiss` | the grapple finding nothing |
+| `towcreak` | a tow line taking a hit |
+| `coil` | the loose jump coil firing |
+| `hullstrain` | held: the pull against your drive |
+| `scanstatic` | held: the scanner lost to the Murk or the Cloud |
+| `engine` | held: ships going by |
+| `lowsupply` | a heartbeat through the last thirty seconds without supplies |
+| `relief` | supplies back in time |
+| `wake` | respawning |
+| `stolen` | what you lost being taken for good |
+| `paid` | a bounty paid |
+| `manifest` | a job's cargo all aboard |
+| `navupdate` | a charted place has changed hands |
+| `cabinet` | a simulator cabinet starting |
+| `partlift` | a part dragged |
+| `partset` | a part let go over nothing |
+| `savefail` | a save failing |
+| `unplugged` | the controller going |
+| `keyset` | a key accepted |
+| `keytaken` | a key accepted and taken off something else |
+| `keyno` | a key refused |
+| `armwipe` | the wipe armed |
 | `message` | a transmission addressed to you |
 | `click` | any button pressed, on any page, and any page opened, closed or switched by a key (`I`, `M`, a tab key, Escape) |
 | `deny` | a menu saying no: can't afford it, can't build it |
@@ -144,6 +175,19 @@ ship its own voice. Your own guns follow whichever hull you fly.
 beam don't wobble from shot to shot, and each ship keeps one of the files for
 its whole life, so with three `laser` files a fight sounds like three different
 guns. Everything else (special weapons, hits, explosions) still varies.
+
+## Other people's recordings
+
+The sounds from `nearmiss` to `armwipe` came off the audit of what had no sound.
+Ric, 2026-11-29: **"do not make sounds. make them come from people."** So each is a
+recording somebody made and shared, from before AI audio tools (none newer than
+2022), cut, pitched and levelled here but never synthesised, and there is no
+built-in voice under them (`RECORDED_ONLY` in `../game/sound.js`): no file, no sound.
+Hold new sounds to the same. The held ones live in `../game/field-sounds.js`.
+
+**Everybody is credited.** `CREDITS.md` has a line for every file, and
+`node projects/kondrite/sounds/credits.mjs` writes `credits.html` from it: the page
+SETTINGS → AUDIO → CREDITS opens, linked from the Arcade too.
 
 ## Stars, black holes and wormholes
 

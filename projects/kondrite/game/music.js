@@ -422,7 +422,7 @@ function musicTick() {
   pageClickTick();
   hullAlarmTick();
   // The sky's own sounds are made in code, so they play even off disk.
-  if (audioCtx) skyTick();
+  if (audioCtx) { skyTick(); fieldTick(); }
   if (!audioCtx || location.protocol === "file:") return;
   if (!musicBus()) return;
   const level = musicLevel();

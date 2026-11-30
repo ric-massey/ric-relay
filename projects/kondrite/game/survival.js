@@ -193,29 +193,44 @@ function surveyLifeSupport(dt) {
   /* Empty starts a clock. Getting anything at all back into the tank stops it
      — it does not have to be a full tank, which matters because skimming an
      atmosphere trickles, and a trickle has to be able to save you. */
-  if (surv.water > 0) surv.thirst = 0;
-  else {
+  if (surv.water > 0) {
+    if (surv.thirst > 0) gameSound("relief");
+    surv.thirst = 0;
+  } else {
     if (surv.thirst === 0) {
       chatter("Water out. You have minutes, not hours.", "#87d8ff");
       gameSound("lose");
     }
     surv.thirst += dt;
+    supplyBeat(THIRST_GRACE - surv.thirst, dt);
     if (surv.thirst >= THIRST_GRACE) { surveyDie("thirst"); return; }
   }
 
-  if (surv.food > 0) surv.hunger = 0;
-  else {
+  if (surv.food > 0) {
+    if (surv.hunger > 0) gameSound("relief");
+    surv.hunger = 0;
+  } else {
     if (surv.hunger === 0) {
       chatter("Food out. Find somewhere with people on it.", "#ffcb42");
       gameSound("lose");
     }
     surv.hunger += dt;
+    supplyBeat(HUNGER_GRACE - surv.hunger, dt);
     if (surv.hunger >= HUNGER_GRACE) { surveyDie("hunger"); return; }
   }
 
   surv.skimming = Math.max(0, surv.skimming - dt);
   surv.melting = Math.max(0, (surv.melting || 0) - dt);
   lifeWarnings(dt);
+}
+
+/* The end of the countdown: a heartbeat, every five seconds through the last
+   thirty and every two through the last ten. Before that it stays a number. */
+function supplyBeat(left, dt) {
+  const every = left <= 10 ? 2 : left <= 30 ? 5 : 0;
+  if (every && left > 0 && Math.floor(left / every) !== Math.floor((left + dt) / every)) {
+    gameSound("lowsupply");
+  }
 }
 
 /* The objective, as news. It used to be three lines painted across the top of
@@ -597,6 +612,7 @@ function surveyRespawn() {
   cam.x = ship.x; cam.y = ship.y;
   streamChunks(true);
   streamRocks();
+  gameSound("wake");
   state = "playing";
   const left = lostHull();
   chatter(left

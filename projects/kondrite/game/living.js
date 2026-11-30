@@ -1077,6 +1077,7 @@ function livingBountyPaid(t) {
   if (i < 0) return false;
   const b = L.bounties.splice(i, 1)[0];
   surv.cash += b.amount;
+  gameSound("paid");
   addRep(b.by, 2);
   recordEvent({ kind: "claimed", actor: "you", target: b.by, what: b.name, n: b.amount,
                 x: t.x, y: t.y, thread: "bounty:" + b.name.slice(0, 24) });

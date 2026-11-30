@@ -1566,6 +1566,7 @@ eligible, and the backend cannot be changed after the namespace is created.
 | `game/controls.js` | CONTROLS — Thumb controls, the four slots as keys, key names, the settings-page state and how the ship is flown. |
 | `game/sound.js` | SOUND — The synthesised sound engine: how loud, which dial, the compressor and the limiter, and the recordings dropped into sounds/sfx/. sounds/listen.html lifts this file at load, so its section markers are load-bearing. |
 | `game/music.js` | MUSIC — The music dropped into sounds/music/: which cue the game is in, cross-fades, and the MUSIC dial; and the stars' and black holes' hum. |
+| `game/field-sounds.js` | FIELD SOUNDS — The held sounds: hull strain, scanner static, a missile after you, engines going by; and a job's cargo all aboard. Recordings only. |
 | `game/input.js` | INPUT — The glass from the first touch, orientation, the way out of a page, the controls screen, driving settings from the keyboard, the raw input layer, and the gamepad. |
 | `game/world.js` | THE WORLD STATE — The world record, how far out Survey sits, the empty room, wrecked hulls, the 3.4 ramp and the clock a menu runs on. |
 | `game/physics.js` | PHYSICS — Camera, walls, the edge of the world, gravity, debris, deaths, the claw, firing what you bolted on, shoving and rock contact. |

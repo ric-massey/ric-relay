@@ -114,6 +114,7 @@
 <main>
   <div class="top">
     <a href="../index.html">← back to KONDRITE</a>
+    <a href="credits.html">credits</a>
   </div>
   <h1>LISTENING BOOTH</h1>
   <p class="lede">Everything KONDRITE has a sound for: what it's for, and a button to hear it, played the way the game plays it.</p>
@@ -140,7 +141,7 @@
   <div id="scenes"></div>
 
   <h2 id="h-silent">NO SOUND</h2>
-  <p class="lede"><span id="silent-n"></span> things that happen in the game with no sound of their own, and what each could sound like. A few borrow another sound for now; those have a button to hear it.</p>
+  <p class="lede"><span id="silent-n"></span> things in the game with no sound of their own. All 28 from the audit have one now, from recordings other people made.</p>
   <div id="silent"></div>
 
   <h2 id="h-missing">NO MUSIC YET</h2>
@@ -236,7 +237,14 @@
       ["scatter", "Scatter gun / war fan", "Several rounds at once; also the warlord's gun"],
       ["seeker", "Seeker / swarm / burst charge", "A missile leaving the rack"],
       ["lance", "Rail lance", "Charge, then one heavy slug"],
-      ["shot", "Gadget", "Dropping a mine, launching a drone or a decoy, a scanner ping, swinging the claw at nothing"]
+      ["shot", "Gadget", "Dropping a mine, launching a drone or a decoy, a scanner ping, swinging the claw at nothing"],
+      ["nearmiss", "Near miss", "A shot going past you, close enough to have been you"],
+      ["missile", "Missile after you", "Held: it grows as the missile closes, from the side it is on"],
+      ["decoyed", "Missile fooled", "The moment a missile turns away after your decoy"],
+      ["retreat", "Enemy running", "A damaged ship giving up and going"],
+      ["baited", "Pirates turn for the cargo", "They give up the chase for what you dumped"],
+      ["radio", "Radio", "A ship warning you off, or an escort breaking away to fight pirates"],
+      ["radiowarn", "Radio, last warning", "The warning becoming an attack"]
     ]],
     ["Hits and explosions", [
       ["hit", "Hit", "A round landing on somebody else's ship, a drone, a battleship or a dead hull"],
@@ -248,10 +256,22 @@
       ["tink", "Laser on rock", "A shot that doesn't break anything: a chip off a big rock, a cave wall, a world, the arena's edge"],
       ["fizz", "Fizzle", "A mine, decoy, drone or a queen's bug running out"],
       ["boom", "Small explosion", "A burst charge, a mine, a drone, or an ordinary ship going up"],
-      ["explode", "Big explosion", "Your ship, or a boss. Deeper the bigger the ship."]
+      ["explode", "Big explosion", "Your ship, or a boss. Deeper the bigger the ship."],
+      ["prow", "Prow on rock", "A commuter pushing rocks aside"],
+      ["bounce", "Armored hull on rock", "A working ship knocking off an asteroid. Harder hits are louder."]
     ]],
     ["Ship and space", [
       ["thrust", "Grapple", "The grapple line pulling you"],
+      ["stolen", "Your lost gear taken", "A pirate or scavenger taking what you lost, for good"],
+      ["wake", "Back after dying", "Waking at your station"],
+      ["relief", "Supplies in time", "Getting water or food back before it was too late"],
+      ["lowsupply", "Nearly out", "A heartbeat through the last thirty seconds without water or food"],
+      ["engine", "Ship going by", "Held: other ships passing. Deeper the bigger, and from the side they are on."],
+      ["scanstatic", "Scanner breaking up", "Held: the Murk and the Violet Cloud eating your scanner"],
+      ["hullstrain", "Hull strain", "Held: gravity against your engine. All of it when you cannot escape."],
+      ["coil", "The jump coil goes off", "The loose coil firing in your hands and throwing you somewhere"],
+      ["towcreak", "Tow line taking it", "A hit on what you are towing, or dragging it through something"],
+      ["grapplemiss", "Grapple finds nothing", "Nothing to hook"],
       ["warp", "Jump", "The emergency jump and the light drive"],
       ["wormhole", "Through a wormhole", "The pull, the throw, the far side"],
       ["pickup", "Ore pickup", "Material going into the hold"],
@@ -264,6 +284,18 @@
       ["click", "Button", "Any button, and any page opened or closed by a key"],
       ["deny", "Can't do that", "A shop or menu saying no: can't afford it, no room, not docked"],
       ["message", "Message", "A transmission addressed to you"],
+      ["paid", "Bounty paid", "The money for a kill somebody put a price on"],
+      ["manifest", "Job cargo aboard", "Everything a job needs is in your hold"],
+      ["navupdate", "Your chart was wrong", "A place you charted has changed hands"],
+      ["cabinet", "Simulator cabinet", "A station machine starting up"],
+      ["partlift", "Part picked up", "Dragging a part on the ship page"],
+      ["partset", "Part put back", "Letting go of it over nothing"],
+      ["savefail", "Save failed", "COULD NOT SAVE, or SAVED HERE ONLY"],
+      ["unplugged", "Controller gone", "Your controller disconnecting"],
+      ["keyset", "Key set", "A new key accepted"],
+      ["keytaken", "Key taken", "Accepted, taken off another action"],
+      ["keyno", "Key refused", "That one is in use by the game"],
+      ["armwipe", "Wipe armed", "SURE? THIS WIPES IT ALL"],
       ["start", "Bought / begun", "A round starting, buying, setting a machine down, turning the sound on"],
       ["win", "Reward", "Selling, a job or mission delivered, a hull bought, a discovery, a boss beaten, winning a round"],
       ["lose", "Something lost", "Running out of water or food, losing a part or cargo, losing a round"]
@@ -407,42 +439,7 @@
      it could sound like, the sound it borrows today]. When one gets a sound,
      take its row out of here and give it one in GROUPS. */
   const SILENT = [
-    ["Flying and gravity", [
-      ["pull", "Gravity beating your engine", "HEAVY PULL, PULL EXCEEDS DRIVE and CANNOT ESCAPE only show on screen. The star and black hole hum follows how close you are, not whether you can get out.", "Hull strain, or machinery under more and more load, tied to the real danger."],
-      ["tough", "Armored ship bouncing off an asteroid", "You're shoved around, but armor takes no damage and only damage makes the noise.", "A heavy, muffled impact through the hull, bigger the harder you hit."],
-      ["prow", "Commuter ship pushing rocks aside", "Its prow shoves rocks out of the way.", "A short push of the field, and stone scraping past the hull."],
-      ["tow", "Tow line about to break", "The hull you're towing takes hits until the line goes. Its getting worse sounds like any other hit.", "Cable strain and creaking attachments, so the next hit feels like it matters.", "hit"],
-      ["grapplemiss", "Grapple finding nothing", "It says “Nothing to hook.”", "A short mechanism failing to catch. Empty slots and cooldowns can stay silent."],
-      ["coil", "The loose jump coil going off", "It throws you somewhere else.", "An uncontrolled discharge and space tearing, nothing like losing a fight.", "lose"],
-      ["scanner", "Scanner interference building", "Your scanner reaches less and less far in the Murk and the Violet Cloud. You only see it.", "The scanner's own sound breaking up as it gets worse."]
-    ]],
-    ["Fights and other ships", [
-      ["missile", "A missile chasing you", "You hear it launch, and then nothing as it closes in.", "Its engine, from where it is, growing as it gets near."],
-      ["nearmiss", "A shot just missing you", "Shots have a firing sound and a hit sound, but nothing for going past you.", "A short crack of energy from that side, only when it's truly close, once per shot."],
-      ["decoyed", "A decoy fooling a missile", "The missile turns away. You only hear the decoy launch.", "A small loss-of-tracking cue when it actually switches."],
-      ["baited", "Pirates taking dumped cargo", "They give up the chase and go for it. Only text says so.", "A brief easing of the threat when they really turn away."],
-      ["warnoff", "A ship warning you off", "“That is close enough,” then it attacks if you keep coming. Text only.", "A short radio interruption, and a sharper one when the warning becomes an attack."],
-      ["escort", "An escort breaking off to fight pirates", "It says so in text and peels away.", "A radio squelch, and its engines rising as it goes."],
-      ["retreat", "A damaged enemy running", "It turns and flees with no change you can hear.", "Strained engines speeding away."],
-      ["traffic", "Ships flying past you", "Other ships' engines make no sound at all.", "Quiet engines that come, cross from one side to the other and fade. Heavy for freighters, light for small craft."]
-    ]],
-    ["Cargo, money and survival", [
-      ["stolen", "Someone taking your lost ship or gear", "A pirate or scavenger can take it for good.", "A clear loss, when you could have seen it happen, and not like mining.", "rock"],
-      ["bounty", "A bounty being paid", "The money arrives and it says BOUNTY PAID.", "A quiet confirmation of payment, separate from the ship blowing up."],
-      ["jobready", "Enough cargo aboard for a job", "The job's line changes to “aboard.”", "One small cargo-manifest confirmation: you can head there now."],
-      ["starving", "The last of your water or food", "One sound when it runs out. Then the countdown to dying is silent, and so is being saved.", "Growing tension near the real deadline, and clear relief when supplies come back.", "lose"],
-      ["respawn", "Coming back after dying", "You're at your station again, restored, with no sound.", "A cockpit powering up: electrics settling, air coming back, instruments waking."]
-    ]],
-    ["Menus, charts and controls", [
-      ["border", "Finding a place has changed hands", "You return, your chart is corrected and text tells you.", "A quiet navigation update."],
-      ["cabinet", "A simulator cabinet starting up", "The machine in the station boots.", "A switch, a power-up and a short run of machinery that belongs to the station.", "start"],
-      ["partdrag", "Picking up a part and putting it back", "Drag a part, let go over nothing, and it goes back silently. Fitting it does make a sound.", "A quiet handling sound, and a soft one as it settles back."],
-      ["savefail", "A save failing", "The button says COULD NOT SAVE or SAVED HERE ONLY.", "One quiet failure once it's known. Autosaves stay quiet."],
-      ["padgone", "Controller disconnecting", "The controls let go, with nothing to hear. It matters in flight.", "A connection warning."],
-      ["bind", "Changing a key", "Accepted, refused, or taken from another action: text only.", "Three small sounds you can tell apart."],
-      ["almanacopen", "Opening and closing an almanac entry with keys or controller", "It stays on the same screen, so the page click misses it.", "The same page click everything else has."],
-      ["wipe", "Arming “wipe Survey”", "The first press changes the text to SURE? THIS WIPES IT ALL, with no warning of its own.", "Something that can't be mistaken for an ordinary button."]
-    ]]
+    // The audit's 28 all have one now (2026-11-29). ["Group", [["id", "name", "now", "could be"]]]
   ];
 
   const TAGS = ["fine", "too loud", "too quiet", "too sharp", "too dull",
@@ -716,7 +713,15 @@
     const sub = el.querySelector(".sub"), w = document.createElement("span");
     sub.hidden = false; w.textContent = text; sub.appendChild(w);
   };
-  const LONG = { neardeath: 12.5, win: 2, lose: 2, wormhole: 3, explode: 2.2, warp: 2, boom: 1.5 };
+  // Who made a sound's recordings, off CREDITS.md once it arrives.
+  function credit(el, takes) {
+    if (!takes.length) return;
+    const who = document.createElement("div");
+    who.className = "file"; who.dataset.credit = takes[0];
+    el.querySelector("details").before(who);
+  }
+  const LONG = { coil: 4.3, wake: 4.2, retreat: 3.9, cabinet: 2.4, stolen: 2.3, hullstrain: 4, scanstatic: 4, missile: 1.5,
+                 engine: 1.5, neardeath: 12.5, win: 2, lose: 2, wormhole: 3, explode: 2.2, warp: 2, boom: 1.5 };
   for (const [title, rows] of GROUPS) {
     const h = document.createElement("h3"); h.textContent = title; soundsEl.appendChild(h);
     for (const [kind, name, what] of rows) {
@@ -724,6 +729,7 @@
       const el = card(soundsEl, kind, name, what, b => play([[kind, 0, 0]], len, b, false), false);
       if (takes.length) words(el, takes.length > 1 ? "recordings" : "recording");
       else words(el, "made in code, no recording");
+      credit(el, takes);
       takes.forEach((f, i) => extra(el, String(i + 1), name + ", recording " + (i + 1),
         b => play([[kind, 0, 0]], len, b, false, () => engine.playTake(kind, f))));
       if (SIZED[kind]) {
@@ -803,12 +809,12 @@
       for (const el of document.querySelectorAll("[data-credit]")) {
         const line = text.split("\n").find(l => l.startsWith("- `" + el.dataset.credit + "` — "));
         if (!line) continue;
-        const by = document.createElement("div"), m = line.match(/— (.*?), from (https:\S+), licence: (CC[-A-Z0-9. ]*[0-9])/);
-        if (!m) continue;
-        const a = document.createElement("a");
-        a.href = m[2]; a.textContent = m[1];
-        by.append(a, ", " + m[3]);
-        el.appendChild(by);
+        for (const m of line.matchAll(/"([^"]+)"([^"]*?) by (.+?), from (https:\S+), licence: (CC[-A-Z0-9. ]*[0-9])/g)) {
+          const by = document.createElement("div"), a = document.createElement("a");
+          a.href = m[4]; a.textContent = m[1] + m[2] + " by " + m[3];
+          by.append(a, ", " + m[5]);
+          el.appendChild(by);
+        }
       }
     }).catch(() => {});
   }

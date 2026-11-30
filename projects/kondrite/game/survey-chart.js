@@ -363,6 +363,7 @@ const surveyResetLabel = () =>
 function resetSurveyProgress() {
   if (!surveyResetArmed()) {
     surveyResetArm = performance.now() + RESET_WINDOW;
+    playSfx("armwipe", 0, false);
     note("Press again to wipe the survey — chart, almanac, salvage, the lot.");
     return;
   }

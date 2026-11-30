@@ -39,6 +39,9 @@ These came from Ric directly and outrank anything below.
   at full level were given a fade in. "Space Walk" has a pounding beat and a
   radio voice, too much for `flying`, so it is the war `front`. "Boarding Party"
   was picked by him for the Leviathan and "Spaceman Factory" for a boss.
+- **Sounds come from people** (2026-11-29): "do not make sounds. make them come
+  from people", and "make sure you add everyone in credits for music and sound
+  effects". See README.md, "Other people's recordings".
 - **Music fades** (2026-11-29): "things should almost always fade in and out
   for music. unless its like a sneak attack".
 - **Near death is an alarm**: "i think the music should continue and it should

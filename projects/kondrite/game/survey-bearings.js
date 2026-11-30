@@ -457,7 +457,7 @@ function coilJump() {
     if (!clear(x, y) && tries < 23) continue;
     burst(x, y, "#a08cff", 40, 420 * U);
     addShake(11);
-    gameSound("lose", x, y);
+    gameSound("coil", x, y);
     banner = { text: "THE COIL FIRED", t: 4.2, colour: "#a08cff",
                sub: "you are somewhere else" };
     chatter("It went off in your hands — " + Math.round(d / 1000) +
@@ -804,6 +804,7 @@ function mapHere() {
     } };
     chatter("You charted this as " + T.holder(had.o) + ". It is " +
             T.holder(now2.o) + " now.", "#ffcb42");
+    gameSound("navupdate");
   }
 }
 // What a scan charts: the biome and the territory you are standing in.

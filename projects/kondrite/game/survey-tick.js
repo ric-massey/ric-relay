@@ -194,7 +194,8 @@ function towStrain(n, why) {
   t.strain = (t.strain || 0) + n;
   addShake(4);
   if (t.strain >= TOW_LINE) { towGoesSlack(why); return; }
-  gameSound("hit", t.x, t.y);
+  // The line, not the hull on it: it has to sound like it is going.
+  gameSound("towcreak", t.x, t.y);
   if (!t.warned) {
     t.warned = true;
     if (surveyHUD) {

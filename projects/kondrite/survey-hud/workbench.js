@@ -173,6 +173,7 @@ HUD.carryTo = function (x, y) {
   if (!carry) return false;
   carry.x = x; carry.y = y;
   if (Math.abs(x - carry.from.x) + Math.abs(y - carry.from.y) > DRAG_MIN) {
+    if (!carry.moved && api.sound) api.sound("partlift");
     carry.moved = true;
   }
   carry.over = -1;
@@ -200,6 +201,7 @@ HUD.dropAt = function (st, x, y) {
      was, which is the right answer to a drag somebody thought better of. */
   if (held.slot >= 0) {
     if (trayBox && inBox(trayBox, x, y) && st && st.onPull) st.onPull(held.slot);
+    else if (api.sound) api.sound("partset");
     return true;
   }
 
@@ -208,6 +210,7 @@ HUD.dropAt = function (st, x, y) {
     if (st && st.onFit) st.onFit(b.i, held.key);
     return true;
   }
+  if (api.sound) api.sound("partset");
   return true;      // dropped on nothing: the gesture is spent, nothing fitted
 };
 
