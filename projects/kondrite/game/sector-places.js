@@ -163,7 +163,9 @@ function surveyGates() {
     }
 
     burst(me.x, me.y, NEBULA, 26, 300 * U);
-    gameSound("lose", me.x, me.y);
+    // Its own sound: it used to play the "you lost" swell. Ric, 2026-11-29:
+    // "also a wormhole needs a sound too".
+    gameSound("wormhole", me.x, me.y);
     /* Out of the far side, not on top of it. Every gate now has a twin
        standing at its exit, and landing dead centre on that twin would mean
        being swallowed again the moment the cooldown lapsed — so you are set

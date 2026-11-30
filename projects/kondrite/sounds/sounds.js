@@ -116,6 +116,10 @@ window.KONDRITE_SOUNDS = {
     "win": [
       "sfx/win-1.wav",
       "sfx/win-2.wav"
+    ],
+    "wormhole": [
+      "sfx/wormhole-1.wav",
+      "sfx/wormhole-2.wav"
     ]
   },
   "music": {

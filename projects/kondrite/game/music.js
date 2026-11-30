@@ -445,6 +445,9 @@ document.addEventListener("visibilitychange", () => {
      star   a deep roar that breathes, with a little crackle on top
      hole   a low drone that drops in pitch the nearer you get, as if it were
             pulling the sound in too, under a slow sucking whoosh
+     gate   a wormhole's mouth: a shimmer of close notes beating against each
+            other over a slow swirl of air. The Wall's, which never finished
+            forming, sputters (Ric, 2026-11-29: "a wormhole needs a sound")
 
    Each is as loud as you are deep in its pull: silent at the edge of its
    `reach`, full at its `kill` line, on a curve so it swells rather than
@@ -452,7 +455,7 @@ document.addEventListener("visibilitychange", () => {
    dial, and it is silent on menus, in a hidden tab, and with the sound off.
    A voice nobody has heard for three seconds is taken down, so empty space
    costs nothing. */
-const SKY_LEVEL = { star: 0.11, hole: 0.12 };
+const SKY_LEVEL = { star: 0.11, hole: 0.12, gate: 0.09 };
 const sky = { star: null, hole: null, noise: null };
 
 function skyNoise() {
@@ -493,6 +496,18 @@ function skyVoice(kind) {
     const n2 = noise(), bp = filter("bandpass", 1500, 1.4);
     n2.connect(bp); bp.connect(crack); crack.connect(out);
     lfo(1.7, 0.1, crack.gain);                        // and flickers
+  } else if (kind === "gate") {
+    const body = ctx.createGain(); body.gain.value = 0.45;
+    const lp = filter("lowpass", 1800, 0.7); body.connect(lp); lp.connect(out);
+    for (const f of [220, 221.7, 330, 332.4, 440.9]) {
+      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
+      o.connect(body); parts.push(o); v.osc.push({ o, f, gate: true });
+    }
+    lfo(0.13, 0.15, body.gain);                       // it breathes
+    const swirl = ctx.createGain(); swirl.gain.value = 0.3;
+    const n = noise(), bp = filter("bandpass", 700, 3);
+    n.connect(bp); bp.connect(swirl); swirl.connect(out);
+    lfo(0.21, 450, bp.frequency);                     // and turns
   } else {
     const body = ctx.createGain(); body.gain.value = 0.55;
     const lp = filter("lowpass", 380, 0.9); body.connect(lp); lp.connect(out);
@@ -521,7 +536,16 @@ function skyStop(kind) {
    sound fake ones without putting them in the world: a fake star in
    `hazards` is a star the gravity code pulls on, and one missing a field
    turned a ship's position into NaN and saved it (2026-11-29). */
-let skyWells = () => (typeof hazards !== "undefined" ? hazards : []);
+let skyWells = () => {
+  const out = typeof hazards !== "undefined" ? hazards.slice() : [];
+  // A wormhole's mouth is heard from about nine mouths away.
+  if (typeof surv !== "undefined" && surv && surv.gates && typeof GATE_R !== "undefined") {
+    for (const g of surv.gates) {
+      out.push({ kind: "gate", x: g.x, y: g.y, kill: GATE_R * 0.4, reach: GATE_R * 9, dead: !!g.dead });
+    }
+  }
+  return out;
+};
 
 // Once a frame, from musicTick. How deep in the nearest star's and hole's pull you are.
 function skyTick() {
@@ -531,7 +555,7 @@ function skyTick() {
   const live = soundEnabled && !music.hidden && !MUSIC_MENU.has(state) &&
                me && Number.isFinite(me.x) && wells.length;
   const now = audioCtx.currentTime;
-  for (const kind of ["star", "hole"]) {
+  for (const kind of ["star", "hole", "gate"]) {
     let best = null, depth = 0;
     if (live) {
       for (const h of wells) {
@@ -542,14 +566,25 @@ function skyTick() {
         if (t > depth) { depth = t; best = h; }
       }
     }
-    const level = depth * depth * SKY_LEVEL[kind] * (audioVol.ship == null ? 1 : audioVol.ship);
+    let level = depth * depth * SKY_LEVEL[kind] * (audioVol.ship == null ? 1 : audioVol.ship);
+    // The Wall's mouth never finished forming: it catches and drops out.
+    const dead = !!(best && best.dead);
+    if (dead) {
+      // Now and then it drops out for a moment, and comes back.
+      if (now > (sky.dropUntil || 0) && Math.random() < 0.004) sky.dropUntil = now + 0.12 + Math.random() * 0.3;
+      if (now < (sky.dropUntil || 0)) level *= 0.08;
+    }
     let v = sky[kind];
     if (!v && level <= 0) continue;
     if (!v) v = sky[kind] = skyVoice(kind);
-    v.out.gain.setTargetAtTime(level, now, 0.35);
+    v.out.gain.setTargetAtTime(level, now, dead ? 0.04 : 0.35);
     if (v.pan && best) v.pan.pan.setTargetAtTime(soundPan(best.x) * 0.7, now, 0.2);
     // The hole pulls its own note down: two-thirds of the way in, a fifth lower.
-    for (const { o, f } of v.osc) o.frequency.setTargetAtTime(f * (1 - 0.33 * depth), now, 0.5);
+    // A gate's notes rise a little as you near the mouth; a dead one's sag.
+    for (const { o, f, gate } of v.osc) {
+      const k = gate ? (best && best.dead ? 1 - 0.12 * depth : 1 + 0.06 * depth) : 1 - 0.33 * depth;
+      o.frequency.setTargetAtTime(f * k, now, 0.5);
+    }
     if (level > 0) v.quietSince = 0;
     else if (!v.quietSince) v.quietSince = now;
     else if (now - v.quietSince > 3) skyStop(kind);

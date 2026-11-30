@@ -111,7 +111,8 @@ anything), so `intro` is the closest thing to one.
 | `boom` | a small explosion |
 | `explode` | a big explosion: your ship, a boss. Both explosions are deep and muffled on purpose, felt through the hull rather than arcade blasts |
 | `thrust` | the grapple pulling you |
-| `warp` | a gate or a jump |
+| `warp` | an emergency or light jump |
+| `wormhole` | going through a wormhole: a rising pull, a deep whump, a shimmer on the far side |
 | `alarm` | a boss's sky, or something that got away finding you |
 | `hurt` | a round on **your** hull (`hit` is you hitting someone else) |
 | `shield` | the Flagship Screen taking a hit for you |
@@ -139,9 +140,10 @@ beam don't wobble from shot to shot, and each ship keeps one of the files for
 its whole life, so with three `laser` files a fight sounds like three different
 guns. Everything else (special weapons, hits, explosions) still varies.
 
-## Stars and black holes
+## Stars, black holes and wormholes
 
-These hum as you fly into their pull, louder the closer you get. They're made
+These hum as you fly into their pull, louder the closer you get. A wormhole's
+mouth shimmers and swirls (and the dead one at The Wall sputters). They're made
 in code, not from files, because they have to loop with no seam and bend with
 distance: a star roars and breathes, and a black hole's drone sinks in pitch the
 deeper you go. They're on the SHIP & SPACE dial. They live in `../game/music.js`,

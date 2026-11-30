@@ -45,9 +45,9 @@ All music was re-encoded to 128 kbps MP3 with silence trimmed and loudness level
 - `sfx/hurt-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
 - `sfx/lance-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/lance-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
-- `sfx/laser-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
-- `sfx/laser-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
-- `sfx/laser-3.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
+- `sfx/laser-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0 (pitched down about three semitones, 2026-11-29: Ric, \"deepen the laser a bit\")
+- `sfx/laser-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0 (pitched down about three semitones, 2026-11-29: Ric, \"deepen the laser a bit\")
+- `sfx/laser-3.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0 (pitched down about three semitones, 2026-11-29: Ric, \"deepen the laser a bit\")
 - `sfx/message-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
 - `sfx/rock-1.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
 - `sfx/rock-2.wav` — made here from Kenney "Impact Sounds" (footstep_snow, impactSoft_medium; CC0, https://kenney.nl/assets/impact-sounds) and a sizzle synthesised in code: licence CC0
@@ -87,3 +87,5 @@ The sound effects were trimmed, converted to mono WAV and peak-levelled (2026-11
 - `music/combat-battle-zero.mp3` — "Battle Zero" (2022 remaster) by Bobjt, from https://opengameart.org/content/battle-zero, licence: CC0. A stand-in until Ric picks a combat track.
 - `sfx/fit-1.wav` — made here from Kenney "Impact Sounds" (impactPunch_heavy, impactPlate_heavy, impactMetal_heavy, impactWood_heavy; CC0, https://kenney.nl/assets/impact-sounds) and a rumble synthesised in code: licence CC0
 - `sfx/fit-2.wav` — made here from Kenney "Impact Sounds" (impactPunch_heavy, impactPlate_heavy, impactMetal_heavy, impactWood_heavy; CC0, https://kenney.nl/assets/impact-sounds) and a rumble synthesised in code: licence CC0
+- `sfx/wormhole-1.wav` — made here: synthesised in code, with Kenney "Sci-fi Sounds" lowFrequency_explosion_001 (CC0, https://kenney.nl/assets/sci-fi-sounds): licence CC0
+- `sfx/wormhole-2.wav` — made here: synthesised in code, with Kenney "Sci-fi Sounds" lowFrequency_explosion_001 (CC0, https://kenney.nl/assets/sci-fi-sounds): licence CC0
