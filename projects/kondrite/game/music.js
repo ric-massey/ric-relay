@@ -84,22 +84,17 @@ const MUSIC_FADE = 9;            // seconds for one cue to give way to another
 const MUSIC_SUDDEN = 1.2;        // an ambush
 const MUSIC_RISE = 4;            // a boss fight or a war
 const MUSIC_EDGE = 3, MUSIC_EDGE_MIN = 40;
-/* **The Deep Void drowns the music.** Ric, the same day: "the deep void is the
-   only one that drowns out the music. the deep void should feel like nothing".
-   So it comes before the biome, before idle and before a boss's sky, and
-   everything sinks into its one very quiet track over MUSIC_VOID. Only the two
-   made places and an actual fight are heard over it.
-
-   **Pirate space is a queue**, same message: "your flying around end up in
-   pirate space it ques the song". It never interrupts. While you are in it,
-   when the song you are on reaches its end (and has had QUEUE_AFTER to be
-   heard), the pirate song is next, whatever the biome; it plays through once,
-   even if you have left, and the place's own music follows. Still there at the
-   end of that, and it is next again. A fight, a station, the void or one of the
-   made places drops it. */
-const MUSIC_VOID = 20;
+/* **Pirate space and the Deep Void are a queue.** Ric, the same day: "your
+   flying around end up in pirate space it ques the song", and then "the void
+   should work the same as pirate" (for an hour it drowned everything out
+   instead). Neither interrupts. While you are in one, when the song you are on
+   reaches its end (and has had QUEUE_AFTER to be heard), that sky's song is
+   next, whatever the biome; it plays through once, even if you have left, and
+   the place's own music follows. Still there at the end of that, and it is
+   next again. A fight, a station or one of the made places drops it. The void's
+   own file is very quiet: it "should feel like nothing". */
 const QUEUE_AFTER = 45, QUEUE_END = 6;
-const QUEUE_NEVER = new Set(["title", "intro", "station", "void", "leviathan", "vault"]);
+const QUEUE_NEVER = new Set(["title", "intro", "station", "leviathan", "vault"]);
 const MUSIC_FIRST = 3;           // out of silence
 const MUSIC_URGENT = new Set(["boss", "war", "combat"]);
 const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
@@ -188,11 +183,10 @@ function musicPlaceNow() {
   try {
     const reg = regionOf(me.x, me.y);
     const sp = spaceAt(me.x, me.y);
-    // The void is over everything; pirate space is queued, not switched to.
-    if (sp && sp.kind === "void") out.push(SPACE_CUE.void);
-    music.pirateSky = !!(sp && sp.kind === "lawless");
+    // These two are queued, not switched to.
+    music.queueSky = sp && (sp.kind === "lawless" || sp.kind === "void") ? SPACE_CUE[sp.kind] : "";
     if (reg && BIOME_CUE[reg.key]) out.push(BIOME_CUE[reg.key]);
-    if (sp && SPACE_CUE[sp.kind] && sp.kind !== "void" && sp.kind !== "lawless") {
+    if (sp && SPACE_CUE[sp.kind] && !music.queueSky) {
       out.push(SPACE_CUE[sp.kind]);
     }
   } catch (_) { /* a world still being built has no answer yet */ }
@@ -287,7 +281,6 @@ function musicWanted() {
     if (musicBossFight()) return ["boss", "combat", ...place, "flying"];
     if (musicInWar()) return ["war", "combat", ...place, "flying"];
     if (musicHunted()) return ["combat", ...place, "flying"];
-    if (place[0] === "void") return [...place, "flying"];
     const lair = surv.inLair ? ["lair"] : [];
     if (musicIdle(now)) return ["idle", ...lair, ...place, "flying"];
     return [...lair, ...place, "flying"];
@@ -449,7 +442,7 @@ function musicTick() {
     const sudden = want && want[0] === "combat" && !MUSIC_URGENT.has(was);
     const rising = want && MUSIC_URGENT.has(want[0]);
     const anyPlaying = Object.values(music.playing).some(p => p.target > 0);
-    music.fade = sudden ? MUSIC_SUDDEN : cue && cue.startsWith("void|") && anyPlaying ? MUSIC_VOID : rising ? MUSIC_RISE : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
+    music.fade = sudden ? MUSIC_SUDDEN : rising ? MUSIC_RISE : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
     for (const p of Object.values(music.playing)) if (p.cue !== cue) musicFade(p, 0, music.fade);
     music.cue = cue;
   }
@@ -465,33 +458,34 @@ function musicTick() {
 const musicEnding = p => !!(p && p.el && !p.el.paused && !p.rewind && p.el.duration > 0 &&
   p.el.duration - p.el.currentTime < QUEUE_END);
 
-/* Pirate space's place in the queue (see MUSIC_VOID, above), and everything
-   else goes on to musicDrift. */
+/* Pirate space's and the void's place in the queue (see QUEUE_AFTER, above), and
+   everything else goes on to musicDrift. */
 function musicQueue(want, found) {
-  const files = ((window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.music) || {}).lawless || [];
+  const all = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.music) || {};
+  const files = all[music.queueSky] || [];
   const inSurvey = typeof surv !== "undefined" && surv && mode && mode.survey;
-  if (!inSurvey || !files.length || MUSIC_URGENT.has(want[0]) || QUEUE_NEVER.has(found.cue)) {
-    music.pirate = null;
+  if (!inSurvey || MUSIC_URGENT.has(want[0]) || QUEUE_NEVER.has(found.cue)) {
+    music.queued = null;
     return musicDrift(want, found);
   }
-  const at = files => ({ cue: "lawless|" + files[0], files });
-  if (music.pirate) {
-    const p = music.playing[at(music.pirate).cue];
-    if (!musicEnding(p) && !(p && p.failedAll)) return at(music.pirate);
+  if (music.queued) {
+    const p = music.playing[music.queued.cue];
+    if (!musicEnding(p) && !(p && p.failedAll)) return music.queued;
     p.rewind = true;
-    music.pirate = null;
+    music.queued = null;
     // On to another of the place's own, not back to the tail of the last one.
-    // (A place with only one hears that again: the pirate song was the change.)
+    // (A place with only one hears that again: the queued song was the change.)
     if (music.drift && found.files.length > 1) music.drift.since = -Infinity;
     else if (music.drift) Object.assign(music.drift, { cue: found.cue, file: found.files[0],
                                                        since: performance.now() / 1000 });
-  } else if (music.pirateSky && music.drift && music.drift.cue === found.cue &&
+  } else if (files.length && music.drift && music.drift.cue === found.cue &&
              performance.now() / 1000 - music.drift.since > QUEUE_AFTER) {
     const p = music.playing[music.cue];
     if (musicEnding(p)) {
       p.rewind = true;
-      music.pirate = [files[Math.floor(Math.random() * files.length)]];
-      return at(music.pirate);
+      const file = files[Math.floor(Math.random() * files.length)];
+      music.queued = { cue: music.queueSky + "|" + file, files: [file] };
+      return music.queued;
     }
   }
   return musicDrift(want, found);
@@ -506,7 +500,7 @@ function musicDrift(want, found) {
   const urgent = MUSIC_URGENT.has(found.cue);
   const pool = [...found.files];
   const later = want.slice(want.indexOf(found.cue) + 1);
-  const also = found.cue === "title" || found.cue === "void" ? []   // the void stays quiet
+  const also = found.cue === "title" ? []
     : urgent ? later.filter(c => MUSIC_URGENT.has(c)) : [...later, ...CALM_POOL];
   for (const c of also) {
     for (const f of all[c] || []) if (!pool.includes(f)) pool.push(f);
