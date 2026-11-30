@@ -921,6 +921,8 @@ MODULES.push({
    your terms; a cloak you can only leave by becoming visible is an escape,
    and an escape is a thing you spend rather than a thing you exploit. */
 const CLOAK_TIME = 10;        // seconds of it, and the cooldown is 75
+// Your hull while it lasts: a dull, dim yellow, not the bright one (draw.js).
+const CLOAK_DIM = "#5e4f1c";
 
 /* Ended early, and it says so. Called from both places a round leaves the
    ship — see `fire` and `launch`. */

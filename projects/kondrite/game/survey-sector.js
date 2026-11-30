@@ -613,7 +613,7 @@ const STATION_BUILD = {
    ships and fly around for the first like 10-20hrs. The warp drive should be
    something they have to work up towards."*
 
-   At 2,400 it cost less than the cheapest hull in the game (the NEEDLE, 4,500
+   At 2,400 it cost less than the cheapest hull in the game then (the NEEDLE, 4,500
    since the same week's re-pricing) and it is the most powerful thing a pilot
    can own: eight times the drive turns the far half of the landmark ladder
    from hours into minutes, so buying it first skipped the sky the mode is

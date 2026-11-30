@@ -75,8 +75,19 @@ const SHIPS = [
     turn: 0.69, drag: 0.55, shot: 0.78, size: 1,
     note: "the little explorer everybody starts in" },
 
-  // ── sport: tiny holds, hot drives, and very little forgiveness ──────────
-  { key: "needle", name: "NEEDLE", category: "SPORT", best: "SPEED", cost: 2200,
+  /* ── sport: tiny holds, hot drives, and very little forgiveness ──────────
+     Luxury since 2026-11-29. Ric: "in real life sport ships are a luxury no?"
+     They were the cheapest hulls after the free SKIFF (2,200 / 5,400 / 8,000),
+     so a pilot's first purchase was a toy. Now they sit in the top band, below
+     the warp drive: you pay for speed and slide, not for anything useful, and
+     since a hull stays where you die in it, flying one is a rich pilot's bet.
+
+     `street` is what the same hull goes for stolen, and it is the old price.
+     Pirates fly these, and a pilot's skill is read off the price of the hull
+     (`pilotSkill`, pilots.js) — at the showroom price every raider would have
+     become an ace. Ric chose "stolen ships": a pirate did not buy it, so its
+     skill comes from `street`, and pirates fight exactly as they did. */
+  { key: "needle", name: "NEEDLE", category: "SPORT", best: "SPEED", cost: 62000, street: 2200,
     hull: 4, dmg: 2.4, rate: 0.85, cargo: 30, speed: 2.2,
     turn: 1.91, drag: 0.26, punch: 7, burst: 1, shot: 1.05, size: 0.86,
     note: "quicker than it is sensible" },
@@ -87,12 +98,12 @@ const SHIPS = [
     turn: 1.55, drag: 2.6, spool: 3.4, shot: 0.92, size: 0.94,
     note: "all engine and urgent paperwork" },
 
-  { key: "vane", name: "VANE", category: "SPORT", best: "TURN", cost: 5400,
+  { key: "vane", name: "VANE", category: "SPORT", best: "TURN", cost: 92000, street: 5400,
     hull: 6, dmg: 3.6, rate: 1, cargo: 60, speed: 1.95,
     turn: 1.63, drag: 0.22, punch: 7, burst: 1, shot: 0.95, size: 0.9,
     note: "changes its mind before you do" },
 
-  { key: "mote", name: "MOTE", category: "SPORT", best: "FIRE RATE", cost: 8000,
+  { key: "mote", name: "MOTE", category: "SPORT", best: "FIRE RATE", cost: 128000, street: 8000,
     hull: 9, dmg: 2.7, rate: 1.2, cargo: 90, speed: 2.05,
     turn: 1.77, drag: 0.3, punch: 7, burst: 1, shot: 1, size: 0.78,
     note: "small enough to mistake for a bad idea" },

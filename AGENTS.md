@@ -1131,7 +1131,13 @@ nobody had linked was a page nobody could find.
   continue"): where it trades and whether it was lost are read off the real
   freighter — never schedule a friend's death, invent its errand, or add a
   count of meetings to WHO KNOWS YOU.
-  The news reports the record and never creates an event. §28 is in too — leaders who
+  The news reports the record and never creates an event.
+  **Every pilot reads the wells in every state, a fight included** (2026-11-29,
+  Ric: bosses flew "into suns and black holes too easily"): `wellSense` in
+  `game/pilots.js`, and a ship's drive can now take off its gravity drift. Don't
+  put back the old rule that an angry or fleeing ship gets no dodge — that is
+  what fed the bosses to the stars. Under SILENT RUNNING ships fly as if you are
+  not there and your hull is dim yellow (README, "Pilots read the wells"). §28 is in too — leaders who
   face an election every forty-five turns and fall when a power collapses, three
   laws that each change something the player can feel (letters of marque put
   raiders in a power's heartland, a closed border is a tariff at its stations,

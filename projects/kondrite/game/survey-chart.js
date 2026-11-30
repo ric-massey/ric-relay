@@ -79,6 +79,12 @@ function surveyBook() {
       version: SAVE_VERSION,
       seed: surv.seed,
       at,
+      /* And how much of your hull is left, as a share of it. It was never kept,
+         so closing the tab and coming back was a free repair (Ric, 2026-11-29:
+         "exiting and entering also resets your health.. it shouldnt"). Only
+         beside `at`: a book written mid-death resumes at full, as before. */
+      hull: at && me.maxHull > 0
+        ? +Math.max(0, Math.min(1, me.hull / me.maxHull)).toFixed(4) : null,
       /* When. Two saves of the same sector — this browser's and the one on
          the account — can only be told apart by which is newer, and the
          row's own `updated_at` cannot answer it: that is when the book was

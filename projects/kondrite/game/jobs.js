@@ -126,7 +126,8 @@ const jobUnits = (want, key) => {
 
 /* What it pays *on top of the sale*. Distance and the cargo's worth, more the
    shorter the station is. Placed against the hull ladder — the first version
-   paid 1,200 to 2,500, which is a NEEDLE (2,200) for one trip, and Ric's note
+   paid 1,200 to 2,500, which was a NEEDLE (2,200, the cheapest hull until
+   2026-11-29) for one trip, and Ric's note
    of 2026-11-12 is that money already arrives too fast. These come out at
    about 150 to 700: a good hold's worth, for going somewhere new. Not
    measured against a clock; nothing in the game records how fast money is

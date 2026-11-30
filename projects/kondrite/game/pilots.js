@@ -108,7 +108,11 @@ function dogfight(t, foe, d, stand, dt) {
 const SKILL_LO = Math.log(900), SKILL_HI = Math.log(169000);
 function pilotSkill(t) {
   if (t.skill == null) {
-    const cost = shipSpec(t.hull).cost || 0;
+    /* `street` first: a sport hull's pilot stole it rather than paid the
+       showroom price, so the hull's luxury says nothing about the flying
+       (ships.js, the sport rows). */
+    const spec = shipSpec(t.hull);
+    const cost = (spec.street != null ? spec.street : spec.cost) || 0;
     const base = Math.max(0, Math.min(1,
       (Math.log(cost + 900) - SKILL_LO) / (SKILL_HI - SKILL_LO)));
     let h = 7;
@@ -175,7 +179,7 @@ function surveyTraffic(dt) {
 
     const near = Math.hypot(me.x - t.x, me.y - t.y);
     // Somebody you have met before, if this is one of them.
-    if (t.friend && me.alive) friendMeeting(t, near);
+    if (t.friend && me.alive && !cloaked(me)) friendMeeting(t, near);
     const armed = ROLES[t.role || t.kind] && ROLES[t.role || t.kind].armed;
     t.hunted = Math.max(0, (t.hunted || 0) - dt);
 
@@ -454,23 +458,48 @@ function surveyTraffic(dt) {
       const jink = Math.sin(clock * 1.9 + (t.phase || 0) * 3) * 260 * U * (skill - 0.35);
       steer = { x: steer.x + Math.cos(across) * jink, y: steer.y + Math.sin(across) * jink };
     }
-    let aim = (t.angry || fleeing || t.breakOff > 0 || t.hunted > 0)
-              ? steer : dodgeWells(t, steer);
+    let aim = steer;
     /* And they steer round *you*. Nothing out here made any attempt to avoid
        the player, so a freighter on a route that happens to cross where you are
        parked flew into you and kept flying into you. Anything not actively
        coming for you gives way — which is also what makes the ones that do not
        give way read as a threat. */
-    if (!t.angry && me.alive && near < 900 * U) {
+    /* Not while you are running silent: a ship that gives way to you has
+       seen you, and the cloak is that nobody has (Ric, 2026-11-29: "the ais
+       need to then fly around as if you arent there"). You are still solid —
+       `trafficBump` — so one that flies into you finds out. */
+    if (!t.angry && !unseen && me.alive && near < 900 * U) {
       const away = Math.atan2(t.y - me.y, t.x - me.x);
       const push = (900 * U - near) * 1.4;
       aim = { x: aim.x + Math.cos(away) * push,
               y: aim.y + Math.sin(away) * push };
     }
+    /* Then the wells, last, so nothing after them can steer it back in. In
+       every state, a fight included — see `wellSense`. */
+    const well = wellSense(t, aim, skill,
+      !!(t.angry || fleeing || t.breakOff > 0 || t.hunted > 0 || chase));
+    aim = well;
+    /* The bull does not charge through a well. A charge is the one thing a
+       low-grip hull cannot steer out of once it has started, so a warlord with
+       a well in the way goes back to hanging off and lines up another. */
+    if (t.boss === "warlord" && t.fight && well.danger > 0.25 &&
+        (t.fight.phase === "charge" || t.fight.phase === "overshoot")) {
+      t.fight.phase = "hang"; t.fight.left = 2;
+    }
+    // A strafing boss's velocity is its steering, so the well bends that too.
+    if (well.danger > 0 && move && move.v) {
+      const top = MAX_SPEED * specOf(t).speed * U;
+      const ex = well.x - t.x, ey = well.y - t.y, en = Math.hypot(ex, ey) || 1;
+      const k = Math.min(1, well.danger * 1.5 + 0.2);
+      move.v = [move.v[0] * (1 - k) + ex / en * top * k,
+                move.v[1] * (1 - k) + ey / en * top * k];
+    }
     const dx = aim.x - t.x, dy = aim.y - t.y;
     const d = Math.hypot(dx, dy) || 1;
     // A strafing boss points one way and flies another.
-    const want = move && move.face != null ? move.face : Math.atan2(dy, dx);
+    // Unless a well has it: then it points where it is going.
+    const want = move && move.face != null && well.danger < 0.5
+      ? move.face : Math.atan2(dy, dx);
     let diff = want - t.a;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
@@ -536,6 +565,27 @@ function surveyTraffic(dt) {
       t.vx += Math.cos(t.a) * THRUST * hullSpec.accel * wind * U * dt;
       t.vy += Math.sin(t.a) * THRUST * hullSpec.accel * wind * U * dt;
     }
+    /* ── the engine against the well ─────────────────────────────────────
+       The drift (`trafficDrift`) is gravity's velocity, kept apart from the
+       engine's, and nothing the engine did ever touched it: a hull pointed
+       straight out of a well still had the drift growing under it, capped
+       above its own top speed, so a ship that stayed in a reach long enough
+       went in whatever it did. The drive pointed against the drift takes it
+       off now, as fast as the drive can push — so a well out-pulls a hull
+       exactly where the pull is more than its drive, and nowhere else, which
+       is the rule your own ship has always flown by. */
+    if (t.dvx || t.dvy) {
+      let hx = Math.cos(t.a), hy = Math.sin(t.a);
+      if (move && move.v) {
+        const mv = Math.hypot(move.v[0], move.v[1]);
+        if (mv > 1) { hx = move.v[0] / mv; hy = move.v[1] / mv; }
+      }
+      const against = -(hx * t.dvx + hy * t.dvy);
+      if (against > 0) {
+        const cut = Math.min(against, THRUST * hullSpec.accel * wind * U * dt);
+        t.dvx += hx * cut; t.dvy += hy * cut;
+      }
+    }
     const hullDamp = Math.exp(-hullSpec.drag * dt);
     t.vx *= hullDamp; t.vy *= hullDamp;
     /* ── the throttle ────────────────────────────────────────────────────
@@ -559,7 +609,9 @@ function surveyTraffic(dt) {
        everything at its cruising speed. */
     const pushed = MAX_SPEED * hullSpec.speed * Math.min(1, 0.72 + 0.28 * skill);
     // A ship with no cruising speed is not under way, and is not pushed.
-    let cruise = ((chase || running) && t.speed > 0
+    // And climbing out of a well is flat out too.
+    const climbing = well.danger > 0.15;
+    let cruise = ((chase || running || climbing) && t.speed > 0
       ? Math.max(t.speed, pushed) : t.speed) * U;
     if (t.dash > 0) cruise *= 2.1;
     const cap = follow ? cruise * 1.15 : cruise;
@@ -587,6 +639,10 @@ function surveyTraffic(dt) {
     } else if (move) {
       pace = move.pace != null ? Math.min(cruise, move.pace) : cruise;
     }
+    /* Climbing out is flat out — unless it is still sliding in. Then it
+       kills the speed first while its nose comes round, because a hull that
+       turns slower than it falls (the warlord) cannot steer out of a dive. */
+    if (climbing) pace = well.fall > 0.3 ? cruise * 0.35 : cruise;
     t.pace = pace;
     /* A strafing boss's drive is not behind it: its velocity goes where the
        fight wants it, whichever way the hull is pointing. */
@@ -730,26 +786,140 @@ function trafficDrift(t, dt) {
   return pull;
 }
 
-/* And they steer round the things they can see. Not cleverly — a push away from
-   anything whose reach they are inside, added to wherever they were going, which
-   is enough to make the lanes bend around a well the way you would expect.
+/* ── reading a well ───────────────────────────────────────────────────────
+   Ric, 2026-11-29: "the bosses fly into suns and black holes too easily we
+   need a big upgrade on the ai thats flying the ships".
 
-   Only when they have the attention to spare. A ship running for its life, or
-   one with somebody in its sights, gets no dodge at all — which is precisely
-   why a chase past a star is how one of these dies, and why that death is an
-   accident rather than a scripted event. */
-function dodgeWells(t, goal) {
-  let ox = 0, oy = 0;
+   What was here was a push away from any well whose reach a ship was inside,
+   and it was switched off for anything angry, running or hunted — on the
+   argument that a ship in a fight has no attention to spare, so a chase past
+   a star is how one dies. A boss is *always* in a fight once it has seen you,
+   so a boss never looked at a well at all, and the fight it flies (runs,
+   charges, broadsides, strafes) went straight through whatever was in the
+   way. And a push is the wrong shape anyway: it shoves sideways at the goal,
+   so a ship whose goal sat on the far side of a star flew at the star and was
+   pushed back, and came at it again.
+
+   A pilot does three things now, every frame, in every state:
+
+     the line     works out how close it can go and still climb out. That is
+                  the radius where the well's pull reaches 70% of what *its*
+                  drive can push (`wellLine`) — a heavy freighter's line is
+                  wider than a racer's — or a couple of kill radii, whichever
+                  is further. Past the reach there is no pull, so no further.
+     the goal     anything it wants that is inside the line, it wants at the
+                  line instead. A raider chasing you past a sun holds at the
+                  rim and waits; it does not follow you in.
+     the path     reads where its own momentum is carrying it a second or
+                  three ahead, gravity included. If that line crosses the line
+                  round a well, or it is already inside, it turns: round the
+                  well on the side the goal is on (or the side it is already
+                  sliding round — skimming a well keeps the speed), out of it
+                  the deeper it is, at full burn, and steering against its own
+                  fall rather than at a point.
+
+   Skill is how far ahead it reads and how wide a margin it leaves. An ace
+   and every boss see three seconds out and leave room; a green pilot sees
+   one and cuts it fine, and one with its mind on a fight reads it worse
+   still — so a novice in a chase past a star can still be the accident the
+   old comment was about. It is just not the boss any more.
+
+   The other half is in the drive (`surveyTraffic`, "the engine against the
+   well"): a ship's gravity drift used to be a velocity its engine could not
+   touch, so any hull that lingered inside a reach long enough was pulled in
+   whatever it did. Now the drive pointed away from the drift takes it off at
+   the rate the drive can manage, which is the arithmetic your own hull has
+   always had. */
+const WELL_GRIP = 0.7;        // a pull past this share of its drive: the line
+
+function wellLine(t, h, care) {
+  const drive = THRUST * (specOf(t).accel || 1) * U;
+  const noWay = Math.sqrt(Math.max(0, h.mass / (WELL_GRIP * drive) - h.soft * h.soft));
+  const hr = hullR(t);
+  const line = Math.max(h.kill * (1.6 + 0.9 * care) + hr * 2,
+                        noWay * (1.05 + 0.3 * care) + hr);
+  return Math.min(line, h.reach);
+}
+
+function wellSense(t, goal, skill, distracted) {
+  // How well it is reading the sky. A boss always is.
+  const care = t.boss ? 1.2 : Math.min(1.2, skill * (distracted ? 0.7 : 1));
+  const vx = (t.vx || 0) + (t.dvx || 0), vy = (t.vy || 0) + (t.dvy || 0);
+  const sp = Math.hypot(vx, vy);
+  /* A hull that is slow to come about has to see further and leave more
+     room: the warlord's bull charge, fast and with almost no grip, was the
+     one fight the first version of this still lost to a sun (3 of 90 bouts,
+     all warlords). Its turning circle at the speed it is doing goes on the
+     line, and the time it takes to come half round goes on the look. */
+  const turnRate = TURN * (specOf(t).turn || 1);
+  const look = 0.9 + 2.2 * Math.min(1, care) + Math.min(1.5, 1.2 / turnRate);
+  const swing = sp / turnRate * 0.6;
+  let gx = goal.x, gy = goal.y;
+  let worst = 0, pick = null, block = null, blockD = Infinity;
   for (const h of hazards) {
     if (!hazardActive(h)) continue;
-    const dx = t.x - h.x, dy = t.y - h.y;
-    const d = Math.hypot(dx, dy) || 1;
-    if (d > h.reach * 1.15) continue;
-    const push = (h.reach * 1.2 - d) * 1.5;
-    ox += (dx / d) * push;
-    oy += (dy / d) * push;
+    const px = t.x - h.x, py = t.y - h.y;
+    const d = Math.hypot(px, py) || 0.001;
+    if (d > h.reach + sp * look + 400 * U) continue;
+    const line = Math.min(h.reach, wellLine(t, h, care) + Math.min(h.reach * 0.4, swing));
+    // The goal, kept outside the line.
+    const qx = gx - h.x, qy = gy - h.y, qd = Math.hypot(qx, qy) || 0.001;
+    if (qd < line * 1.08) { gx = h.x + qx / qd * line * 1.08; gy = h.y + qy / qd * line * 1.08; }
+    // Where its momentum takes it, bent a little by the pull.
+    let tc = sp > 1 ? -(px * vx + py * vy) / (sp * sp) : 0;
+    tc = Math.max(0, Math.min(look, tc));
+    const pull = h.mass / (d * d + h.soft * h.soft);
+    const dmin = Math.max(0, Math.hypot(px + vx * tc, py + vy * tc) - 0.5 * pull * tc * tc);
+    const span = Math.max(1, line - h.kill);
+    const now = d < line ? (line - d) / span : 0;
+    const soon = dmin < line ? (line - dmin) / span * (1 - 0.6 * tc / look) : 0;
+    const danger = Math.min(1, Math.max(now, soon));
+    if (danger > worst) { worst = danger; pick = { h, d, px, py, line }; }
+    // And whether the straight way to the goal goes through it.
+    if (d > line) {
+      const ux = gx - t.x, uy = gy - t.y, uu = ux * ux + uy * uy;
+      const s = uu > 0 ? Math.max(0, Math.min(1, -(px * ux + py * uy) / uu)) : 0;
+      if (Math.hypot(px + ux * s, py + uy * s) < line && d < blockD) {
+        blockD = d; block = { h, d, px, py, line };
+      }
+    }
   }
-  return (ox || oy) ? { x: goal.x + ox, y: goal.y + oy } : goal;
+  const tx = gx - t.x, ty = gy - t.y, td = Math.hypot(tx, ty) || 1;
+  // Round the well, on the goal's side unless it is already sliding round.
+  const sideOf = w => {
+    const ox = w.px / w.d, oy = w.py / w.d;
+    const slide = -oy * vx + ox * vy;
+    const side = Math.abs(slide) > 80 * U ? Math.sign(slide)
+               : (Math.sign(ox * ty - oy * tx) || 1);
+    return { ox, oy, side };
+  };
+  if (!pick) {
+    if (!block) return { x: gx, y: gy, danger: 0 };
+    // Clear of it, but the way there is not: fly for the edge of the line.
+    const { ox, oy, side } = sideOf(block);
+    const into = Math.atan2(-oy, -ox) - side * Math.asin(Math.min(1, block.line * 1.1 / block.d));
+    const far = Math.max(600 * U, Math.min(td, 2000 * U));
+    return { x: t.x + Math.cos(into) * far, y: t.y + Math.sin(into) * far, danger: 0 };
+  }
+  const { ox, oy, side } = sideOf(pick);
+  // Deeper in, more straight out; on the edge, mostly round.
+  const fall = -(ox * vx + oy * vy);              // how fast it is falling in
+  const w = Math.min(1, 0.2 + worst * 1.1 + Math.max(0, fall) / Math.max(1, sp + 200 * U) * 0.6);
+  let dx = ox * w + (-oy * side) * (1 - w), dy = oy * w + (ox * side) * (1 - w);
+  /* Steer against the velocity it has, not just at a heading: what it wants
+     is to be *going* that way, and a ship sliding in has to point further out
+     than the way it means to go. */
+  const cruise = MAX_SPEED * (specOf(t).speed || 1) * U;
+  const k = 0.35 + 0.35 * Math.min(1, care);
+  dx = dx * cruise - vx * k; dy = dy * cruise - vy * k;
+  let n = Math.hypot(dx, dy) || 1;
+  dx /= n; dy /= n;
+  // Blended with where it was going, by how much trouble it is in.
+  const b = Math.min(1, worst * 1.6 + 0.25);
+  dx = tx / td * (1 - b) + dx * b; dy = ty / td * (1 - b) + dy * b;
+  n = Math.hypot(dx, dy) || 1;
+  return { x: t.x + dx / n * 1000 * U, y: t.y + dy / n * 1000 * U, danger: worst,
+           ox, oy, fall: sp > 1 ? fall / sp : 0 };
 }
 
 /* ── a want, turned into somewhere to be ──────────────────────────────────

@@ -479,7 +479,12 @@ function setupSurvey() {
   }
   me.vx = me.vy = 0;
   applyRefit(me);
-  me.hull = me.maxHull;
+  /* Full only on a fresh run. Resumed, the hull is what it was when the book
+     was written — leaving and coming back is not a repair. Never below one
+     point, so a ship saved on its last scrap is still a ship. */
+  const hullWas = resumedAt && book.hull != null ? book.hull : 1;
+  me.hull = hullWas >= 1 ? me.maxHull
+    : Math.max(1, Math.min(me.maxHull, Math.round(me.maxHull * hullWas)));
   surv.runStart = clock;
   me.invuln = INVULN;
   // The camera starts where the run starts. It has always started at the

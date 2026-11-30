@@ -11568,7 +11568,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
    of the reserve is that it only burns when a ship is in trouble, so waiting for
    one to happen would be waiting for a pirate to find a freighter near a star. */
 {
-  const { cf } = boot("?debug=1&seed=313131");
+  const { cf, sandbox } = boot("?debug=1&seed=313131");
   cf.start("survey", 1);
   const lv = cf.live();
   const surv = cf.survey();
@@ -11597,7 +11597,10 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
     for (let k = 0; k < 24 && !well; k++) {
       const a = (k / 24) * Math.PI * 2;
       const c = cf.chunk(Math.round(Math.cos(a) * ring), Math.round(Math.sin(a) * ring));
-      for (const h of c.hazards) if (h.k >= 1.8) well = h;
+      /* A black hole. A star is soft by design and its pull peaks under
+         what an engine can beat, so "cannot out-fly a deep one" is only true
+         of a hole — see the check below. */
+      for (const h of c.hazards) if (h.k >= 1.8 && h.kind === "hole") well = h;
     }
   }
   check(!!well, "no supermassive well to drag anything into");
@@ -11622,8 +11625,17 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
          nothing at all, because it gets further away by geometry while being bent
          hard inward, and the first version of this check read that as "gravity did
          nothing". */
-      const t = put({ x: live.x + live.kill * 2.2, y: live.y, a: 0,
-                      from: { x: live.x + live.kill * 2.2, y: live.y },
+      /* Where the pull is a third more than this hull's own drive. It used
+         to be a flat 2.2 kill radii, which only failed to escape because a
+         ship's drift was a velocity its engine could not touch (2026-11-29):
+         with that fixed, a hull escapes wherever its drive beats the pull,
+         as yours does, so the place has to be one where it does not. */
+      const drive = vm.runInContext("THRUST * shipSpec('drayman').accel", sandbox);
+      const noWay = Math.sqrt(Math.max(0, live.mass / (1.3 * drive) - live.soft ** 2));
+      check(noWay > live.kill * 1.3, "this well never out-pulls a hauler's drive");
+      const deep = Math.max(live.kill * 1.3, Math.min(noWay, live.kill * 2.2));
+      const t = put({ x: live.x + deep, y: live.y, a: 0,
+                      from: { x: live.x + deep, y: live.y },
                       to: { x: live.x + live.reach * 4, y: live.y },
                       hunted: 30 });
       const d0 = Math.hypot(t.x - live.x, t.y - live.y);
@@ -11640,6 +11652,22 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
             "a ship flying away from the middle of a well out-ran it (" +
             Math.round(d0) + " → " + Math.round(d1) + ")");
       if (!gone) surv.traffic.splice(surv.traffic.indexOf(t), 1);
+
+      /* And the other half of the same rule: where its drive beats the pull,
+         a ship under power climbs out, chased or not. The old drift could not
+         be flown against, so anything that stayed in a reach long enough went
+         in — which is how the bosses fed the stars. */
+      const shallow = Math.sqrt(Math.max(0, live.mass / (0.5 * drive) - live.soft ** 2));
+      const out = Math.min(live.reach * 0.9, Math.max(shallow, live.kill * 3));
+      const climber = put({ x: live.x + out, y: live.y, a: 0, hunted: 30,
+                            from: { x: live.x + out, y: live.y },
+                            to: { x: live.x + live.reach * 4, y: live.y } });
+      const o0 = Math.hypot(climber.x - live.x, climber.y - live.y);
+      step(180);
+      const lived = surv.traffic.indexOf(climber) >= 0;
+      check(lived && Math.hypot(climber.x - live.x, climber.y - live.y) > o0,
+            "a ship whose drive beats the pull did not climb out of the well");
+      if (lived) surv.traffic.splice(surv.traffic.indexOf(climber), 1);
 
       /* And inside the killing radius it is simply gone — with no wreck, because
          it is inside a black hole, which is the one death out here that leaves

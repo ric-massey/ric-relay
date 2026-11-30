@@ -745,6 +745,36 @@ Four things were added to have somewhere to go:
   a bow cap that makes the corridor a dead end rather than a tunnel, and three
   caches down the spine — the deepest worth the other two together.
 
+### Pilots read the wells, and a cloak means you are not there
+
+Ric, 2026-11-29: "the bosses fly into suns and black holes too easily we need
+a big upgrade on the ai thats flying the ships". Two things made that so. A
+ship's only defence was a push away from any well it was inside, and it was
+**switched off** for anything angry, fleeing or hunted — and a boss is always
+angry once it has seen you, so no boss ever looked at a well. And a ship's
+gravity drift was a velocity its engine could not touch, so anything that
+stayed in a reach long enough was pulled in whatever it did.
+
+`wellSense` (pilots.js) replaces the push, in every state. Each pilot works out
+its **line** — how close it can go and still climb out, from its own drive —
+keeps whatever it wants outside that line (a raider chasing you past a sun
+waits at the rim), reads where its momentum is taking it a second to three
+ahead, and routes round or climbs out at full burn. The bosses that steer by
+velocity (warden, queen) have that velocity bent too, and stop facing you when
+a well has them. And the drive pointed against the drift takes it off, so a
+well beats a hull only where its pull is more than that hull's drive — the rule
+your own ship flies by. Skill is how far ahead it reads and the margin it
+leaves: an ace and every boss leave room; a green pilot with its mind on a
+fight can still be the accident. **Don't switch it off for fights again** — that
+is what the bug was.
+
+**SILENT RUNNING** (the cloak) now hides you from how ships fly, not only from
+who is angry: nobody gives way to you or greets you, and the queen's bugs go
+back to their rows. You are still solid, so one that flies into you finds out.
+While it lasts your hull is a dim, dull yellow (`CLOAK_DIM`, survey-outfit.js)
+instead of thinning out, and it warms back to its own colour over the last
+second and a half as the warning that it is ending.
+
 ### Two inversions
 
 **The chart starts blank.** The minimap every other mode hands you complete is,
@@ -846,6 +876,18 @@ at the bottom, 1.3x at the top (`28.9 * cost^0.742`). The NEEDLE goes 900 →
 (That stood for one day. Once a bought hull could be lost, the rise was halved
 to `8.22 * cost^0.825`: NEEDLE 2,200, TENDER 168,000 again. See "What you fly
 out in is what you are risking".)
+
+**The sport hulls are a luxury** (2026-11-29, Ric: *"in real life sport ships
+are a luxury no?"*). They were the cheapest ships after the free SKIFF, so the
+first thing a pilot bought was a racer. They moved to the top band: NEEDLE
+2,200 → 62,000, VANE 5,400 → 92,000, MOTE 8,000 → 128,000, below the warp drive.
+The first purchase is now a KITE, a LANCE or a HOPPER. The money buys speed
+off the line and the long slide, not hold or hull, and because a hull stays
+where you die in it, flying one is a rich pilot's bet. **Pirates still fly them,
+stolen.** A bot pilot's skill is read off its hull's price, so at the showroom
+price every raider would have become an ace. Each sport row keeps its old price
+as `street`, which is what `pilotSkill` reads, and pirates fight exactly as
+they did. Don't drop `street` to tidy the row.
 
 **What salvage fetches came down about a fifth** at the same time — iron 3 → 2,
 alloy 9 → 7, electronics 16 → 13, iridium 22 → 18, core 48 → 38 — so parts,
@@ -995,6 +1037,12 @@ next door to the shop. Coming back where you actually were is what a save is
 for, and it makes the light drive and the gates the ways home rather than the
 reload. Two places are exempt, and both resume at the origin as every book used
 to: a book written while you were dead, and a book from a different seed.
+
+**And the hull you had** (2026-11-29, Ric: "exiting and entering also resets
+your health.. it shouldnt"). It was never in the book, so closing the tab was a
+free repair. The book keeps it as a share of the hull (`hull`, 0 to 1), written
+only beside `at`, so the same two exemptions come back whole, and so does a book
+written before that date.
 
 ### The door
 
@@ -1313,13 +1361,15 @@ so no two are identical, and plays the same sound twice inside 35ms once, so six
 bots firing on one frame is one volley rather than a spike. None of this is a
 substitute for somebody listening — the levels are matched, not tuned by ear.
 
-**Somebody listening is `sounds/listen.html`**, the listening booth. Every sound
-alone, and nine scenes played at the game's real timing — the cannon's bursts,
-campaign fire, mining, a busy fight, a run of misses — each with a LOOP, and
-plain-word buttons under every one: fine, too loud, too quiet, too sharp, too
-dull, too long, gets old fast, sounds wrong for it. COPY ANSWERS turns them
-into a short list to paste to whoever is fixing them. It borrows the engine out
-of `game/sound.js` at load rather than keeping a copy, so it always plays what the
+**Somebody listening is `sounds/listen.html`**, the listening booth. Ric,
+2026-11-29: "a hidden page which shows everything we have sounds for and a play
+button i can click and hear the sound and what its for". Every effect with each
+recording on its own button, the stars and holes, every music track, nine
+scenes at the game's real timing with a LOOP, and the music names with no file
+yet. `test/sound-files.js` fails if a sound or music name has no row. Each row
+has notes to open (fine, too loud, too sharp, gets old fast…) and COPY NOTES
+turns them into a short list to paste to whoever is fixing them. It borrows the engine out
+of `game/sound.js` (and the sky's voices out of `game/music.js`) at load rather than keeping a copy, so it always plays what the
 game plays; `test/sounds.js` checks it still finds it. Served only — it cannot
 fetch the game off disk, and says so. Not linked from the game.
 
@@ -1565,7 +1615,7 @@ eligible, and the backend cannot be changed after the namespace is created.
 | `menu.js` | The mode cards' moving pictures — five dioramas, drawn rather than filmed |
 | `attract.js` | The front page: a run being flown, on the game's own flight model and gravity |
 | `sounds/make-lasers.py` | Writes the five gun sounds beside it, from nothing but the standard library |
-| `sounds/listen.html` | The listening booth: every sound and nine real-timing scenes, rated in plain words |
+| `sounds/listen.html` | The listening booth: everything there is a sound for, what it is for and a PLAY button, with notes in plain words |
 | `sounds/README.md` | How to add a recording or music: the names, formats and licences |
 | `sounds/scan.mjs` | Lists the files in sounds/sfx/ and sounds/music/ into sounds/sounds.js (`--check` only says whether it is current) |
 | `sounds/sounds.js` | Generated by scan.mjs: the sound files the game loads. Never edited by hand |

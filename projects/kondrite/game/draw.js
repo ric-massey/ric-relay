@@ -232,8 +232,19 @@ function drawShip(s) {
      visible from the cockpit — a cloak with no tell is a button you press and
      then cannot tell whether it worked, and the last second of it going back
      to solid is the warning that it is about to end. */
+  /* Ric, 2026-11-29: "make your ship very dimly yellow instead of the normal
+     bright yellow". It was the bright hull at a third of its strength, which
+     read as a ship flickering rather than a ship gone dark. Now it is the
+     same hull in a dim, dull yellow — no glow to speak of — and it warms back
+     to its own colour over the last second and a half, which is the warning
+     that it is about to end. */
+  let colour = s.colour;
   if (s.human && surv && surv.cloak > 0) {
-    alpha *= 0.3 + 0.25 * Math.max(0, 1 - surv.cloak / CLOAK_TIME);
+    const back = Math.max(0, 1 - surv.cloak / 1.5);       // 0 until the end
+    if (typeof colour === "string" && /^#[0-9a-f]{6}$/i.test(colour)) {
+      colour = mixHex(CLOAK_DIM, colour, back);
+    } else if (back <= 0) colour = CLOAK_DIM;
+    alpha *= 0.7 + 0.3 * back;
   }
   const r = SHIP_R * U * (s.sizeMul || 1);
   /* The hull's own outline. Every other mode flies the stock triangle and
@@ -252,7 +263,7 @@ function drawShip(s) {
     const load = s.human && surv
       ? podColours(spec.pods, surv.hold, holdUsed() / Math.max(1, holdCap()))
       : null;
-    drawHullArt(spec, s.colour, 12 / r, alpha,
+    drawHullArt(spec, colour, 12 / r, alpha,
                 { line: 1.7, clawT: s.clawT, load });
     // The Flagship Screen, up: a ring the next hit will spend.
     if (s.human && surv && surv.screenUp) {
@@ -262,7 +273,7 @@ function drawShip(s) {
       });
     }
   } else {
-    glow(s.colour, 1.7 * (12 / r), alpha, () => {
+    glow(colour, 1.7 * (12 / r), alpha, () => {
       ctx.beginPath();
       ctx.moveTo(14, 0); ctx.lineTo(-10, 8); ctx.lineTo(-6, 0); ctx.lineTo(-10, -8);
       ctx.closePath();
@@ -270,7 +281,7 @@ function drawShip(s) {
     });
   }
   if (s.thrusting && Math.random() > 0.25) {
-    glow(s.colour, 1.4 * (12 / r), alpha * 0.85, () => {
+    glow(colour, 1.4 * (12 / r), alpha * 0.85, () => {
       ctx.beginPath();
       ctx.moveTo(-7, 4);
       ctx.lineTo(-10 - Math.random() * 9, 0);

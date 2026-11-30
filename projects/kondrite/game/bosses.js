@@ -342,7 +342,12 @@ function bugStep(d, i, dt) {
     surv.drones.splice(i, 1);
     return;
   }
-  const toMe = Math.atan2(me.y - q.y, me.x - q.x);
+  /* Running silent, you are not there to her bugs either (Ric, 2026-11-29):
+     the rows face the way she does, and anything swooping or diving goes
+     back to its row rather than finishing a run at where you were. */
+  const unseen = me.alive && cloaked(me);
+  if (unseen && (d.bug === "swoop" || d.bug === "dive")) d.bug = "home";
+  const toMe = unseen ? q.a : Math.atan2(me.y - q.y, me.x - q.x);
   let gx, gy, sp = 520 * U, turn = 5;
   if (d.bug === "form") {
     // Its slot: rows between her and you, shuffled by the order they joined.

@@ -372,6 +372,9 @@ function validateSurveyBook(b) {
       /* Clamped both ways. A book written before life support existed has no
          tanks at all and must resume full rather than resume dying, and a
          hand-edited one must not hand out an infinite tank. */
+      // A share of the hull, 0 to 1; missing (an older book) is full.
+      hull: b.hull == null || !Number.isFinite(Number(b.hull)) ? null
+        : Math.max(0, Math.min(1, Number(b.hull))),
       water: b.water == null ? WATER_FULL
         : Math.max(0, Math.min(WATER_FULL, Number(b.water) || 0)),
       /* Clamped to the biggest pantry any hull has rather than to the Skiff's,

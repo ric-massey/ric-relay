@@ -456,6 +456,29 @@ function livingBook() {
   console.log("  newer      a book from a newer build is never written over");
 }
 
+/* ── leaving is not a repair ──────────────────────────────────────────────
+   Ric, 2026-11-29: "exiting and entering also resets your health.. it
+   shouldnt". The hull was never in the book, so every resume came back full. */
+{
+  const { cf } = boot("?debug=1&seed=6262");
+  cf.start("survey", 1);
+  const me = cf.live().ships[0];
+  me.hull = Math.max(1, Math.round(me.maxHull * 0.4));
+  const was = me.hull;
+  cf.saveBook();
+  const back = bootKeepingStorage("?debug=1&seed=6262");
+  back.cf.start("survey", 1);
+  const me2 = back.cf.live().ships[0];
+  check(me2.hull === was, "the hull came back at " + me2.hull + " of " + me2.maxHull +
+        ", not the " + was + " it was saved at");
+  // And a fresh sector still starts whole.
+  const fresh = boot("?debug=1&seed=6363");
+  fresh.cf.start("survey", 1);
+  const me3 = fresh.cf.live().ships[0];
+  check(me3.hull === me3.maxHull, "a fresh sector did not start with a full hull");
+  console.log("  hull       the hull you left with is the hull you come back to");
+}
+
 /* ── a seed link is a visit (bug sweep C1c-1) ─────────────────────────────
    A `?seed=` for a different sector used to replace the survey on this
    device. It plays under its own key now and leaves this one alone. */

@@ -311,6 +311,19 @@ session is for recording and discussing them only; no gameplay changes yet.
 
 ---
 
+## Sport hulls are a luxury — 2026-11-29
+
+- [x] **L1 · Sport ships cost like sport ships.** Ric: *"in real life sport
+  ships are a luxury no?"* They were the cheapest hulls after the SKIFF.
+  NEEDLE 2,200 → 62,000, VANE 5,400 → 92,000, MOTE 8,000 → 128,000, still in
+  that order and below the warp drive. Asked what pirates should do, since
+  bot skill is read off the hull's price and every raider would have become
+  an ace, Ric chose **stolen ships**: each sport row keeps its old price as
+  `street`, `pilotSkill` reads that first, and pirates fly and fight exactly
+  as before. README, "The sport hulls are a luxury".
+
+---
+
 ## An extraction shooter in space — 2026-11-13
 
 Ric asked what would hold attention for hundreds of hours, was told six
