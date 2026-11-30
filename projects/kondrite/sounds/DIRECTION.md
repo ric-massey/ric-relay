@@ -49,6 +49,7 @@ These came from Ric directly and outrank anything below.
   void needs no sound": silence. "continueing the sector also needs to have the
   lobby music". Code-made sounds replaced with recordings, "dont replace the
   normal gun". An industrial cutting rock is "a machine crushing".
+- **"Out in Space" removed** (2026-11-30).
 - **No station song**: "it should just stay whatever the flying song is. no need
   to change it." And the alarm "needs to go off when its the one more hit
   warning" (2026-11-30).
