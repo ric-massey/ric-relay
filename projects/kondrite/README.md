@@ -1239,7 +1239,13 @@ then where you are; where you are is the Leviathan or the Vault, then whose sky
 them), then `flying`. One `flying` track is a soundtrack and every other cue is
 an upgrade. Cues cross-fade over nine seconds (Ric: "you should really be able to
 tell the music is changing unless its something like a suprise attack"), danger
-arriving cuts in over 1.2, and place has to hold for five seconds. **Fighting
+arriving cuts in over 1.2, and place has to hold for five seconds. Every 4½ to 6
+minutes the music drifts to another fitting track (`musicDrift`; Ric: "every about
+5 ish minutes the music should be shifting enough that you dont get bored"). The
+station music, and the new `dock` and `undock` sounds, key off the station's own
+screens, not flying into reach of one (`STATION_SCREENS`; Ric: the music "is
+changing when i go up to a station but it shouldn't"). Explosions are deep and
+muffled, made here (Ric: "too much. to arcady"). **Fighting
 music is for real danger only** (Ric, same day: "it should only play in wars and
 bosses. or when your getting close to death"): in Survey it is `danger` (hull at
 a quarter or less), `boss` or `war` (inside a battle between the powers), each

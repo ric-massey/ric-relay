@@ -901,7 +901,6 @@ function surveyStations() {
   for (const st of surv.stations) {
     if (dist2(me.x, me.y, st.x, st.y) < SURVEY_DOCK * SURVEY_DOCK) {
       surv.docked = st;
-      if (wasDocked !== st) gameSound("dock", st.x, st.y);
       // A station fits parts instantly, so coming in mid-fit lands it rather
       // than leaving you sitting in the shop waiting for your own slot.
       stationFinishesFits();

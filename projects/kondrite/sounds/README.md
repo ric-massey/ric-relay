@@ -39,7 +39,7 @@ made yet borrows from the next name down the list.
 |---|---|---|
 | `title` | the front page and the menus | silence |
 | `intro` | the "while you were gone" card a new survey opens on | `title` |
-| `station` | docked at a station or landed on a planet | where you are, then `flying` |
+| `station` | on a station's own screens (you've docked, or landed on a world). Flying up to one doesn't change the music | where you are, then `flying` |
 
 **What's going on**
 
@@ -84,7 +84,10 @@ plays if it exists, otherwise `front`, otherwise `flying`.
 
 Several files for one name play one after another in a shuffled order, and one
 file loops. Tracks cross-fade **slowly**, over about 9 seconds, so you can hear
-one become the next. Only danger arriving (a boss turning on you, near death, a
+one become the next. **Every 4½ to 6 minutes the music moves on** to another
+track that still fits (the same name's other files first, then the names it falls
+back to, then the calm ones), so a long stay somewhere never loops one piece.
+Danger only moves on to other danger. Only danger arriving (a boss turning on you, near death, a
 war) cuts in fast, in about a second; the way back down is slow again. A track you left (say, flying music when a
 fight started) picks up where it stopped when you go back to it. The MUSIC dial
 is in SETTINGS → AUDIO. There is no loading screen in the game (it doesn't load
@@ -106,14 +109,15 @@ anything), so `intro` is the closest thing to one.
 | `pickup` | ore going into the hold |
 | `fizz` | a mine, decoy or drone running out |
 | `boom` | a small explosion |
-| `explode` | a big explosion: your ship, a boss |
+| `explode` | a big explosion: your ship, a boss. Both explosions are deep and muffled on purpose, felt through the hull rather than arcade blasts |
 | `thrust` | the grapple pulling you |
 | `warp` | a gate or a jump |
 | `alarm` | a boss's sky, or something that got away finding you |
 | `hurt` | a round on **your** hull (`hit` is you hitting someone else) |
 | `shield` | the Flagship Screen taking a hit for you |
 | `hullzero` | your hull hitting zero: the next hit kills you |
-| `dock` | coming into a station's dock |
+| `dock` | docking: opening a station's screens from flight |
+| `undock` | leaving a station's screens back into flight |
 | `message` | a transmission addressed to you |
 | `click` | any button pressed, on any page, and any page opened, closed or switched by a key (`I`, `M`, a tab key, Escape) |
 | `deny` | a menu saying no: can't afford it, can't build it |

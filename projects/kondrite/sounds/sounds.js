@@ -74,6 +74,10 @@ window.KONDRITE_SOUNDS = {
       "sfx/tink-2.wav",
       "sfx/tink-3.wav"
     ],
+    "undock": [
+      "sfx/undock-1.wav",
+      "sfx/undock-2.wav"
+    ],
     "warp": [
       "sfx/warp-1.wav",
       "sfx/warp-2.wav"

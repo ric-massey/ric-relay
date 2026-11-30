@@ -53,7 +53,7 @@ const SFX_CHANNEL = {
   hit: "impacts", rock: "impacts", boom: "impacts", tink: "impacts",
   fizz: "impacts", explode: "impacts", hurt: "impacts", shield: "impacts",
   warp: "ship", thrust: "ship", pickup: "ship", alarm: "ship",
-  hullzero: "ship", dock: "ship",
+  hullzero: "ship", dock: "ship", undock: "ship",
   start: "ui", win: "ui", lose: "ui", message: "ui", click: "ui", deny: "ui"
 };
 const VOLUME_STEPS = [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
@@ -237,9 +237,10 @@ function loadLasers() {
    does, the voice underneath plays, exactly as the lasers do. */
 const REC_GAIN = {
   laser: 0.075, beam: 0.07, scatter: 0.085, seeker: 0.1, lance: 0.16,
-  shot: 0.05, hit: 0.08, rock: 0.09, boom: 0.17, tink: 0.016, fizz: 0.05,
-  explode: 0.2, warp: 0.09, thrust: 0.08, pickup: 0.03, alarm: 0.07,
-  hurt: 0.1, shield: 0.06, hullzero: 0.07, dock: 0.07, message: 0.04, click: 0.025, deny: 0.04,
+  shot: 0.05, hit: 0.08, rock: 0.09, boom: 0.12, tink: 0.016, fizz: 0.05,
+  // Explosions a step under the synth's: Ric, 2026-11-29, "too much. to arcady".
+  explode: 0.15, warp: 0.09, thrust: 0.08, pickup: 0.03, alarm: 0.07,
+  hurt: 0.1, shield: 0.06, hullzero: 0.07, dock: 0.1, undock: 0.08, message: 0.04, click: 0.025, deny: 0.04,
   start: 0.06, win: 0.07, lose: 0.06
 };
 const REC_MAX = { laser: 0.2, beam: 0.2, shot: 0.2, hit: 0.2, rock: 0.2,
@@ -377,8 +378,13 @@ function sfxVoice(kind, pan) {
     soundTone(300, 150, 0.3, 0.05, "triangle", pan, 0);
     soundTone(300, 150, 0.3, 0.05, "triangle", pan, 0.36);
   } else if (kind === "dock") {
-    // Coming into a station's dock: a soft clunk of clamps.
-    soundNoise(0.1, 0.05, pan, 1200); soundTone(110, 80, 0.14, 0.05, "triangle", pan);
+    // Docking: an airlock drawing shut, then the clamps taking hold.
+    soundNoise(0.35, 0.025, pan, 1800);
+    soundNoise(0.12, 0.06, pan, 900); soundTone(140, 90, 0.18, 0.06, "triangle", pan, 0.3);
+  } else if (kind === "undock") {
+    // Undocking: the clamps letting go, and the airlock breathing open.
+    soundTone(120, 160, 0.12, 0.05, "triangle", pan);
+    soundNoise(0.3, 0.02, pan, 1600);
   } else if (kind === "deny") {
     // Not that: a short low double blip, soft enough for a shop counter.
     soundTone(260, 230, 0.06, 0.03, "triangle", 0, 0);

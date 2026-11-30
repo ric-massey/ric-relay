@@ -79,6 +79,16 @@ const MUSIC_SUDDEN = 1.2;        // when danger arrives
 const MUSIC_FIRST = 3;           // out of silence
 const MUSIC_URGENT = new Set(["boss", "danger", "war", "combat"]);
 const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
+const MUSIC_DUCK = 1.8;          // seconds to dip under a menu and come back
+/* **Something else every few minutes.** Ric, same day: "every about 5 ish
+   minutes the music should be shifting enough that you dont get bored". A
+   place with one track would loop it for as long as you stayed. So after
+   DRIFT_MIN to DRIFT_MAX seconds on one file, the music crosses (over
+   MUSIC_FADE, like any change) to another file that still fits: the cue's
+   own first, then the cues it falls back to, then — for anything that is not
+   danger — the calm pool. Danger only ever drifts to other danger. */
+const DRIFT_MIN = 270, DRIFT_MAX = 360;
+const CALM_POOL = ["flying", "idle", "title"];
 /* **Fighting music is for real danger, and nothing else.** Ric, 2026-11-29:
    *"it should only play in wars and bosses. or when your getting close to
    death"*. A pirate taking a shot at you, or you shooting rock, is flying.
@@ -201,7 +211,7 @@ function musicWanted() {
   const inSurvey = typeof surv !== "undefined" && surv && mode && mode.survey;
   if (state === "lore" && inSurvey && typeof INTRO_CARD !== "undefined" &&
       surv.lore === INTRO_CARD) return ["intro", "title"];
-  if (inSurvey && (surv.docked || surv.landed)) return ["station", ...place, "flying"];
+  if (inSurvey && STATION_SCREENS.has(state)) return ["station", ...place, "flying"];
   if (inSurvey) {
     if (musicInDanger()) return ["danger", "combat", ...place, "flying"];
     if (musicBossFight()) return ["boss", "combat", ...place, "flying"];
@@ -309,11 +319,22 @@ function musicFade(p, to, seconds) {
    screen with no click just before it clicks here. Only between pages and
    flight: a death, a round ending or a card the game puts up is not a press. */
 const PAGE_NOT_PRESSED = new Set(["died", "over", "count", "lore", "title"]);
+/* The station's own screens: being docked, in the sense that matters. Flying
+   close only puts a station in reach (`surv.docked`); you have docked when you
+   go in. Ric, 2026-11-29: the music "is changing when i go up to a station but
+   it shouldn't", and "there should be a sound for docking to the station". So
+   the station music and the dock and undock sounds all key off these. */
+const STATION_SCREENS = new Set(["refit", "stationinv", "hangar", "jobs", "missions", "landed"]);
 let pageWas = null;
 function pageClickTick() {
-  if (pageWas !== null && state !== pageWas && !PAGE_NOT_PRESSED.has(state) &&
-      !PAGE_NOT_PRESSED.has(pageWas) && performance.now() - uiClickAt > 150) {
-    uiClick();
+  if (pageWas !== null && state !== pageWas) {
+    const into = STATION_SCREENS.has(state), outOf = STATION_SCREENS.has(pageWas);
+    if (into && !outOf) playSfx("dock", 0, true);
+    else if (outOf && !into && state === "playing") playSfx("undock", 0, true);
+    if (!PAGE_NOT_PRESSED.has(state) && !PAGE_NOT_PRESSED.has(pageWas) &&
+        performance.now() - uiClickAt > 150 && !(into !== outOf)) {
+      uiClick();
+    }
   }
   pageWas = state;
 }
@@ -330,7 +351,8 @@ function musicTick() {
   }
   const want = level > 0 ? musicWanted() : null;
   if (want) music.want = want;
-  const t = want ? musicTracks(want) : null;
+  const found = want ? musicTracks(want) : null;
+  const t = found ? musicDrift(want, found) : null;
   const cue = t ? t.cue : null;
   const loud = state === "paused" || state === "menu" ? MUSIC_PAUSED : 1;
   if (cue !== music.cue) {
@@ -346,7 +368,33 @@ function musicTick() {
   const p = musicStart(t);
   if (!p) return;
   if (p.el && p.el.paused && !music.hidden && !p.failedAll) musicPlay(p);
-  musicFade(p, loud, p.target == null || p.target === 0 ? (music.fade || MUSIC_FIRST) : 0.4);
+  musicFade(p, loud, p.target == null || p.target === 0 ? (music.fade || MUSIC_FIRST) : MUSIC_DUCK);
+}
+
+/* One file at a time out of everything that fits, changed every few minutes.
+   The player it returns is keyed by cue and file, so a drift is a change of
+   cue to the rest of this chapter — it cross-fades, and a file left mid-way
+   picks up where it was if it comes round again. */
+function musicDrift(want, found) {
+  const all = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.music) || {};
+  const urgent = MUSIC_URGENT.has(found.cue);
+  const pool = [...found.files];
+  const later = want.slice(want.indexOf(found.cue) + 1);
+  for (const c of urgent ? later.filter(c => MUSIC_URGENT.has(c)) : [...later, ...CALM_POOL]) {
+    for (const f of all[c] || []) if (!pool.includes(f)) pool.push(f);
+  }
+  const now = performance.now() / 1000;
+  const every = () => DRIFT_MIN + Math.random() * (DRIFT_MAX - DRIFT_MIN);
+  const d = music.drift;
+  if (!d || d.cue !== found.cue || !pool.includes(d.file)) {
+    const own = found.files[Math.floor(Math.random() * found.files.length)];
+    music.drift = { cue: found.cue, file: own, since: now, every: every() };
+  } else if (pool.length > 1 && now - d.since > d.every) {
+    const others = pool.filter(f => f !== d.file);
+    music.drift = { cue: found.cue, file: others[Math.floor(Math.random() * others.length)],
+                    since: now, every: every() };
+  }
+  return { cue: found.cue + "|" + music.drift.file, files: [music.drift.file] };
 }
 
 // A browser will not start an <audio> without a touch or a key first, and
