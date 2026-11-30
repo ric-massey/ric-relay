@@ -225,12 +225,8 @@ function surveyState() {
       /* Only the ones somebody sells. A part you can only find is not on
          anybody's shelf — that is what "only find" means — and listing it here
          greyed out would be a shop advertising something it will not sell you. */
-      /* And the counter, which is the fusion core's. Nothing here is
-         powered without it — so a dead home station sells water and food off
-         a shelf and has no counter to sell a part over. Everywhere else is
-         somebody else's station, working. */
-      const shelf = surv.docked.home && !stationHas("counter")
-                  ? null : shelfOf(surv.docked);
+      // Your own station has no shelf. See `stationParts`.
+      const shelf = shelfOf(surv.docked);
       for (const m of MODULES) {
         if (!shelf) break;
         if (!sellsIt(m)) continue;
@@ -369,17 +365,15 @@ function surveyState() {
     canRunDark: !!mods().quiet,
     /* Every part in the game, with how you get one and whether you have it.
        The parts page lists all of them — a catalogue with holes in it is a
-       catalogue you cannot plan from — so it needs the whole table, not only
-       the buildable end of it. */
+       catalogue you cannot plan from — so it needs the whole table. */
     parts: MODULES.map(m => ({
       key: m.key, name: m.name, cat: m.cat, rarity: m.rarity, note: m.note,
       cost: m.cost, deep: m.deep, secs: fitSeconds(m.key),
       weight: partWeight(m.key),
       get: m.get.slice(), where: m.where || "",
-      buyable: sellsIt(m), craftable: craftsIt(m), findable: findsIt(m),
+      buyable: sellsIt(m), findable: findsIt(m),
       bossable: has(m, "boss"),
-      // Whether you have met one. See `markSeen` — it is what puts a part you
-      // cannot build onto the workbench page at all.
+      // Whether you have met one. See `markSeen`.
       seen: surv.seen.has(m.key),
       owned: storeCount(m.key),
       fitted: surv.slots.some(sl => sl && sl.key === m.key)
@@ -428,7 +422,7 @@ function surveyState() {
        free, on turn one. The shelf and `buyModule` both check now: a list that
        offers what the action refuses is the same bug written twice. */
     forSale: surv.docked
-      ? MODULES.filter(m => sellsIt(m) && m.deep <= stationDepth()).map(m => ({
+      ? stationParts(surv.docked).map(moduleSpec).map(m => ({
       key: m.key, name: m.name, cat: m.cat, rarity: m.rarity, note: m.note,
       cost: m.cost, secs: fitSeconds(m.key), owned: storeCount(m.key),
       weight: partWeight(m.key),
@@ -442,21 +436,6 @@ function surveyState() {
       for (const m of MODULES) out[m.key] = m.eff;
       return out;
     })(),
-    /* The build book, already answered. Every build with what it wants, what
-       you have of it, whether the part it eats is aboard, and — the reverse
-       lookup — what each material you are carrying is an ingredient for, which
-       is what turns three reactor cores from a curiosity into a lead. */
-    crafts: CRAFTS.map(r => {
-      const m = moduleSpec(r.out);
-      const rs = craftState(r.out);
-      return { key: r.out, name: m.name, cat: m.cat, rarity: m.rarity,
-               note: m.note, cost: m.cost, secs: fitSeconds(r.out),
-               owned: storeCount(r.out),
-               fitted: surv.slots.some(sl => sl && sl.key === r.out),
-               rows: rs.rows, part: rs.part, ready: rs.ready };
-    }),
-    usedIn: MATERIALS.reduce((o, m) => { o[m.key] = usedIn(m.key); return o; }, {}),
-    onCraft: key => craft(key),
     onFit: (i, key) => fitModule(i, key),
     onPull: i => pullModule(i),
     onBuyPart: key => buyModule(key),
@@ -685,16 +664,12 @@ function surveyState() {
        know exists and can plan a trip towards", could never be told about
        them.
 
-       The test is *can this part be met near home*: anything the workbench
-       lists is met, and anything a home shelf stocks is met. What is left is
-       eleven — the two nobody sells, and the nine whose `deep` puts them on a
-       shelf hundreds of thousands of units out. That is not a shop. It is the
-       same thing the manifest is: a list of things that are somewhere else.
-
-       Only after the gate, because before it the manifest is the list and two
-       lists is no list at all. */
-    longList: stationWhole()
-      ? MODULES.filter(m => !craftsIt(m) && (!sellsIt(m) || m.deep > 0))
+       Since 2026-11-30 that is every part there is: your own station sells
+       none and nothing is built. With the signal beacon in, the row names the
+       nearest station you know that stocks one, which is what the beacon is
+       for. Before it, the manifest is the list and two lists is no list. */
+    longList: stationHas("stock")
+      ? MODULES.filter(m => sellsIt(m) || findsIt(m))
           .map(m => ({
             key: m.key, name: m.name, cat: m.cat, rarity: m.rarity,
             note: m.note,
@@ -711,7 +686,8 @@ function surveyState() {
                failure mode every hand-kept table in this mode has shipped at
                least once. */
             where: m.where || "",
-            at: m.deep > 0 ? dangerWords(m.deep * SHELF_REACH) : "FOUND, NEVER SOLD",
+            at: soldAt(m) ||
+                (!sellsIt(m) ? "FOUND, NEVER SOLD" : dangerWords(m.deep * SHELF_REACH)),
             have: storeCount(m.key) > 0 || modFitted(m.key),
             seen: surv.seen.has(m.key)
           }))
@@ -830,7 +806,6 @@ function surveyState() {
     },
     // The loadout was always this page; it just had the cargo bolted to it.
     onLoadout: () => { state = "ship"; surveyHUD && surveyHUD.shipOpened(); },
-    onCraftPage: () => { state = "craft"; surveyHUD && surveyHUD.craftOpened(); },
     /* The station's two extra rooms. Both refuse from open space for the same
        reason the shop does: they are places, and you have to be in one. */
     onStationInv: () => {
@@ -843,7 +818,6 @@ function surveyState() {
                 ? surveyHUD.stationTab() : "ship";
       if (!surveyHUD) return;
       if (sub === "ship" && surveyHUD.shipOpened) surveyHUD.shipOpened();
-      else if (sub === "craft" && surveyHUD.craftOpened) surveyHUD.craftOpened();
       else if (sub === "chart" && surveyHUD.chartOpened) {
         surveyHUD.chartOpened(surveyState());
       }

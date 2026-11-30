@@ -760,6 +760,7 @@ function bossDown(t, byYou) {
   // Its sky is empty now, for good.
   if (t.lairId) {
     surv.bossesDown.add(t.lairId);
+    jobBoss(t.lairId, byYou);
     if (surv.inLair && surv.inLair.id === t.lairId) surv.inLair = null;
   }
   burst(t.x, t.y, BOSS_COLOUR, 60, 700 * U);

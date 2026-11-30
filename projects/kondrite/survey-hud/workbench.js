@@ -1,7 +1,7 @@
 "use strict";
 /* KONDRITE — SURVEY INTERFACE: THE WORKBENCH
    ─────────────────────────────────────────────────────────────────────────────
-   The inventory and loadout, carrying a part to a slot, the bench, and what a material looks like. */
+   The inventory and loadout, carrying a part to a slot, and what a material looks like. */
 
 /* ═══ THE INVENTORY ═══════════════════════════════════════════════════════
    One page that answers "what have I got". It existed in pieces before — cash
@@ -68,29 +68,6 @@ function partRow(x, w, y, e, action) {
   }
 }
 
-/* ═══ THE WORKBENCH ═══════════════════════════════════════════════════════
-   Flat builds. Ingredients in, part out, one step. No engineering interface,
-   no nested trees to hold in your head — a row per build, what it wants,
-   what you have of it, and one button.
-
-   It works anywhere, which is the whole point: the ice melter's reason to
-   exist is being the answer when there is no station for two hundred thousand
-   units, and a workbench you have to dock at cannot be that. So the page is
-   live, like the loadout, and the world keeps going behind it.
-
-   The two things it must answer that a list of builds does not:
-
-     · **what is this for** — the reverse lookup. You are carrying three
-       reactor cores and no idea why until something tells you, so every
-       material in the hold says what it is an ingredient for.
-     · **the one step down** — a build that eats a finished part says whether
-       you have that part, and offers to build it in the same action when you
-       could. Nobody should have to work a chain out by hand. */
-/* `pick` is a part *key*, not a row in the grid. The grid sorts what you can
-   build right now to the front, and that order changes the moment a rock is
-   cracked — so an index would sit still while the part under it changed, and
-   the panel would be describing something you never clicked. */
-let craftPg = { scroll: 0, pick: null, mat: null };
 
 /* ── carrying a part from storage to a slot ───────────────────────────────
    Drag and drop, on a canvas, with no DOM to help. Three pieces:
@@ -240,11 +217,6 @@ HUD.slotBoxes = () => slotBoxes.map(b => ({ ...b }));
 // reason the other two are: a harness should press the rectangles a thumb does.
 HUD.trayBox = () => (trayBox ? { ...trayBox } : null);
 HUD.storeRows = () => storeRows.map(r => ({ ...r }));
-HUD.craftPick = key => { craftPg.pick = key || null; };
-// What the parts grid actually drew, which is not the same as what the game
-// sent: the anomalies are kept out of it until you have one.
-let partsShown = [];
-HUD.partsShown = () => partsShown.slice();
 HUD.cancelCarry = () => { carry = null; };
 
 /* What is in your hand, drawn last so it is over everything. Deliberately a
@@ -268,202 +240,6 @@ function drawCarry() {
   fitText(carry.name, x + 38, yy + h / 2 + 5, SIZE.cap, col, "left", 1, w - 46,
           "0.04em");
 }
-const CRAFT_ROWS = 8;
-HUD.craftOpened = function () { craftPg.pick = null; craftPg.mat = null; };
-/* Pixels now rather than rows: the grid is boxes, and a box is not a row. */
-HUD.craftDragBy = function (dy) {
-  const max = Math.max(0, (HUD.craftHeight || 0) - (HUD.craftView || 1));
-  craftPg.scroll = Math.max(0, Math.min(max, craftPg.scroll + dy));
-};
-
-/* ═══ THE BENCH ═══════════════════════════════════════════════════════════
-   A wall of parts, the ones you can build lit and the rest down at a whisper.
-   What you can make is the whole question and it is answered before you touch
-   anything — by light, not by sentences.
-
-   It was a list once, with every ingredient spelled out on every row and a
-   SHORT button on each. That answered the question and buried it: fifteen
-   rows of sums is a page you read rather than a page you glance at. The sums
-   are still here, for one part at a time, in the panel underneath — which is
-   the only place any of it has to be, because you only build one thing at a
-   time and you have already chosen it by then. */
-HUD.drawCraft = function (st, dt) {
-  const { ctx, SCREEN_W, SCREEN_H } = api;
-  st = st || {};
-  const full = { x: PAGE.EDGE, w: SCREEN_W - PAGE.EDGE * 2 };
-  const crafts = st.crafts || [];
-  const hold = st.materials || [];
-  const recOf = k => crafts.find(c => c.key === k) || null;
-  const ready = p => { const r = recOf(p.key); return !!(r && r.ready); };
-
-  /* A part is on this bench if it can be *built*. Nothing else.
-
-     It used to carry anything you had laid eyes on as well, so a page called
-     CRAFTING listed a dozen things it then had to explain you could not
-     craft — "bought at a station", "found out there, not made". That is a
-     catalogue wearing a workbench's name, and it makes the page a thing you
-     read rather than a thing you use: every tile on it is now a plan, and the
-     only question a tile can raise is whether you have the materials yet. */
-  const shown = (st.parts || [])
-    .filter(p => p.craftable)
-    .map((p, i) => ({ p, i }))
-    .sort((x, z) => (ready(z.p) - ready(x.p)) || (x.i - z.i))
-    .map(e => e.p);
-  partsShown = shown;
-
-  pageFrame("CRAFTING", "", "", SHIP_TONE);
-
-  /* What you are carrying, as marks and numbers. No names: six of them across
-     the top is a caption, not a sentence, and every name is a click away on
-     the part that wants it. */
-  const mwide = Math.min(150, full.w / Math.max(1, hold.length));
-  hold.forEach((m, i) => {
-    const mx = full.x + i * mwide;
-    drawMatIcon(m.key, mx + 8, PAGE.TOP - 1, 9, m.colour, m.n ? 0.95 : 0.25);
-    label(String(m.n), mx + 24, PAGE.TOP + 4, SIZE.cap,
-          m.n ? m.colour : VIOLET_LOW, "left", m.n ? 1 : 0.3);
-  });
-
-  const pick = shown.find(p => p.key === craftPg.pick) || null;
-  const CARD = pick ? 132 : 0;
-  const gTop = PAGE.TOP + 22;
-  const gH = SCREEN_H - gTop - CARD - (pick ? PAGE.STEP : 0) - 20;
-
-  /* The tile is a fixed size and the *columns* follow the width, not the
-     other way round. Six across a 932-wide screen is right; six across a
-     landscape phone at 1519 made them 245 square and fitted a row and a half
-     on the page. A tile has to be big enough to hold a part's name — seven
-     across a desk came out "LAYERED PL…" — and no bigger than a thumb needs. */
-  const WANT = api.touchOnly ? 170 : 150;
-  const CG = 10;
-  const cols = Math.max(api.touchOnly ? 4 : 5, Math.round(full.w / WANT));
-  const cell = Math.floor((full.w - (cols - 1) * CG) / cols);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, gTop, SCREEN_W, gH);
-  ctx.clip();
-  tapClip({ x: 0, y: gTop, w: SCREEN_W, h: gH });
-
-  shown.forEach((p, i) => {
-    const col = i % cols, row = Math.floor(i / cols);
-    const bx = full.x + col * (cell + CG);
-    const by = gTop + 6 + row * (cell + CG) - craftPg.scroll;
-    if (by > gTop + gH || by + cell < gTop) return;
-    const can = ready(p);
-    const on = craftPg.pick === p.key;
-    const rar = rarity(p.rarity);
-    const mine = p.fitted || p.owned > 0;
-    const tint = can ? AMBER : rar.colour;
-
-    ctx.save();
-    ctx.fillStyle = tint;
-    ctx.globalAlpha = on ? 0.2 : can ? 0.12 : 0.03;
-    ctx.fillRect(bx, by, cell, cell);
-    ctx.strokeStyle = tint;
-    ctx.globalAlpha = on ? 1 : can ? 0.85 : 0.28;
-    ctx.lineWidth = on ? 2.5 : can ? 1.5 : 1;
-    ctx.strokeRect(bx, by, cell, cell);
-    ctx.restore();
-
-    drawPartIcon(p.cat, bx + cell / 2, by + cell / 2 - 14, cell * 0.2, tint,
-                 can ? 1 : 0.45);
-    /* Wrapped, not shrunk. `fitText` clamps to 16px whatever size it is
-       handed — so asking for 12 changed nothing and "DECOY LAUNCHER" came out
-       "DECOY LAUNC…". A name you cannot read is a tile you have to press. */
-    wrapLines(p.name, SIZE.cap, cell - 10, "0.02em").slice(0, 2)
-      .forEach((ln, k, a) => {
-        label(ln, bx + cell / 2, by + cell - 26 + k * 17 + (a.length === 1 ? 9 : 0),
-              SIZE.cap, tint, "center", can ? 1 : 0.5, "0.02em");
-      });
-    // One mark for one fact: it is already yours.
-    if (mine) {
-      label(p.fitted ? "●" : "×" + p.owned, bx + cell - 6, by + 15,
-            SIZE.cap, CASH_DIM, "right", 0.85);
-    }
-
-    tap({ x: bx, y: by, w: cell, h: cell,
-          act: () => { craftPg.pick = on ? null : p.key; } });
-  });
-
-  ctx.restore();
-  tapClipOff();
-
-  const rows = Math.ceil(shown.length / cols);
-  const total = rows * (cell + CG) + 12;
-  craftPg.scroll = Math.max(0, Math.min(Math.max(0, total - gH), craftPg.scroll));
-  HUD.craftHeight = total;
-  HUD.craftView = gH;
-  if (total > gH) {
-    scrollHint(SCREEN_W - 14, gTop + 6, gH - 12,
-               craftPg.scroll / Math.max(1, total - gH));
-  }
-
-  /* ── the one you picked ───────────────────────────────────────────────
-     What it is, what it takes, and one button. Everything the grid does not
-     say lives here, and it only has to say it about a single part. */
-  if (pick) {
-    const rec = recOf(pick.key);
-    const cy = SCREEN_H - CARD - 20;
-    const rar = rarity(pick.rarity);
-    panel(full.x, cy, full.w, CARD, rar.colour, pick.name,
-          pick.fitted ? "ON SHIP"
-          : pick.owned ? "×" + pick.owned + " ABOARD" : "");
-    fitText(pick.note || "", full.x + PAGE.PAD, cy + PAGE.HEAD + 12,
-            SIZE.cap, VIOLET_DIM, "left", 0.85, full.w - PAGE.PAD * 2 - 210);
-
-    if (rec) {
-      // Named in full here, where there is room for it — this is the page's
-      // one place for words.
-      const bits = [];
-      if (rec.part) {
-        const sub = (st.parts || []).find(q => q.key === rec.part.key);
-        bits.push({ part: true, cat: sub ? sub.cat : "odd", name: rec.part.name,
-                    colour: VIOLET, have: rec.part.have ? 1 : 0, want: 1 });
-      }
-      for (const r of rec.rows) {
-        bits.push({ key: r.key, name: r.name, colour: r.colour,
-                    have: r.have, want: r.want });
-      }
-      const each = Math.min(190, (full.w - PAGE.PAD * 2 - 210) /
-                                 Math.max(1, bits.length));
-      bits.forEach((bit, i) => {
-        const bxi = full.x + PAGE.PAD + i * each;
-        const yy = cy + PAGE.HEAD + 46;
-        const enough = bit.have >= bit.want;
-        if (bit.part) drawPartIcon(bit.cat, bxi + 7, yy - 4, 8,
-                                   enough ? bit.colour : WARN, 1);
-        else drawMatIcon(bit.key, bxi + 7, yy - 4, 8,
-                         enough ? bit.colour : WARN, enough ? 0.9 : 1);
-        fitText(bit.name, bxi + 21, yy, SIZE.cap, enough ? CASH_DIM : WARN,
-                "left", enough ? 0.8 : 1, each - 66, "0.04em");
-        label(Math.min(bit.have, bit.want) + "/" + bit.want,
-              bxi + each - 16, yy, SIZE.cap, enough ? CASH_DIM : WARN,
-              "right", enough ? 0.85 : 1);
-      });
-    } else {
-      /* Unreachable while the grid is only craftable parts, and kept as a
-         guard rather than deleted: `crafts` and `parts` are two lists built
-         from the same table, and the frame where they disagree should draw a
-         line of explanation rather than an empty card. */
-      fitText(pick.where || "not made here",
-              full.x + PAGE.PAD, cy + PAGE.HEAD + 46, SIZE.cap,
-              ICE, "left", 0.8, full.w - PAGE.PAD * 2 - 210);
-    }
-
-    // One button, and it says what it is rather than sitting there greyed.
-    const canHere = rec && (pick.rarity === "common" || st.docked);
-    const can = !!(rec && rec.ready && canHere);
-    button(!rec ? "NOT BUILT HERE" : !canHere ? "AT A STATION"
-             : rec.ready ? "BUILD IT" : "SHORT",
-           full.x + full.w - PAGE.PAD - 95, cy + CARD / 2, 190, 40,
-           can ? AMBER : VIOLET_LOW,
-           can ? () => st.onCraft && st.onCraft(pick.key) : null, false, can);
-  }
-
-  pageNav(st, "craft", SHIP_TABS, SHIP_TONE);
-  closeButton(st.onClose);
-};
 
 /* One picture per category of part. Not one per part: seventeen drawings would
    be seventeen things to get wrong, and what the grid has to answer at a glance

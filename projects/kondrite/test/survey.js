@@ -956,7 +956,16 @@ const storeOf = (cf, key) => {
      aboard — and "the hold is empty" stopped being another way of saying
      "buying a part does not touch the hold". */
   const heldBefore = total();
+  // Home sells none, so at a dock whose two include the plate.
+  const wasAt = surv.docked;
+  let seller = null;
+  for (let i = 1; i < 500 && !seller; i++) {
+    const at = { x: 60000 + i * 97, y: 20000 };
+    if (cf.stationParts(at).includes("layerplate")) seller = at;
+  }
+  surv.docked = seller;
   check(cf.buyPart("layerplate") === true, "could not buy a part with money in hand");
+  surv.docked = wasAt;
   check(surv.cash < purse, "buying a part did not spend any cash");
   check(total() === heldBefore, "buying a part took material out of the hold");
   check(me.maxHull === hullBefore,
@@ -1612,14 +1621,14 @@ const storeOf = (cf, key) => {
     const p = parts.find(q => q.key === key);
     check(!!p, key + " is not a part at all");
     if (!p) continue;
-    check(p.buyable || p.craftable || p.findable,
+    check(p.buyable || p.findable,
           p.name + " cannot be bought, built or found — it does not exist");
   }
 
   // The two strange ones are found and nothing else: no shelf, no build.
   for (const key of ["warptuner", "runningdark"]) {
     const p = parts.find(q => q.key === key);
-    check(p && p.findable && !p.buyable && !p.craftable,
+    check(p && p.findable && !p.buyable,
           key + " is supposed to be find-only");
     check(p && p.where.length > 20,
           key + " is find-only and does not say where to look");
@@ -4066,9 +4075,9 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
     const big = cf.boss(kind, 900, 0);
     surv.traffic.length = 0;
     const b = cf.boss(kind, 900, 0, true);
-    check(b.maxHp <= 18 && big.maxHp >= 150, "a young " + kind + " has " + b.maxHp + " hull");
+    check(b.maxHp <= 12 && big.maxHp >= 150, "a young " + kind + " has " + b.maxHp + " hull");
     check(surv.traffic.length <= 2 && surv.traffic.every(t => t.young), "a young " + kind + " brought a pack");
-    check(cf.onYou(4.2, b) <= 0.35 && cf.onYou(4.2, big) >= 2.1, "a young " + kind + " hits like an old one");
+    check(cf.onYou(4.2, b) <= 0.75 && cf.onYou(4.2, big) >= 2.1, "a young " + kind + " hits like an old one");
   }
   check(cf.onYou(2, { faction: "pirate" }) === 1, "a pirate near home hits at full strength");
   check(cf.onYou(2, { faction: "cordon" }) === 2, "a power's patrol was softened");
@@ -5971,13 +5980,13 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
       check(saidTwice(w) === 1,
             "the station strip drew " + w + " " + saidTwice(w) + " times");
     }
-    for (const w of ["SHIP", "CARGO", "RECORD", "CRAFTING", "MAP"]) {
+    for (const w of ["SHIP", "CARGO", "RECORD", "MAP"]) {
       check(saidTwice(w) >= 1, "the station page never drew the " + w + " tab");
     }
 
     // Every sub-page draws without throwing, which is the whole risk of
     // re-using five pages that have never been asked to lay out anywhere else.
-    for (const tab of ["ship", "inventory", "record", "craft", "chart"]) {
+    for (const tab of ["ship", "inventory", "record", "chart"]) {
       hud.setStationTab(tab);
       drawn.length = 0;
       cf.draw();
@@ -6554,7 +6563,23 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
         "the opening offered a part over the home counter, which has no " +
         "power at all until the fusion core is delivered");
 
-  surv.built.add("core");            // the counter lights
+  surv.built.add("core");            // the bay lights, and home still sells none
+  beats(6);
+  check(!surv.taught.has("spend") &&
+        !cf.surveyView().market.some(r => r.kind === "part"),
+        "your own station sells a part");
+  // So the shelf is somebody else's, flown to for real.
+  {
+    const me2 = cf.live().ships[0];
+    let st = null;
+    for (let r = 1; r < 30 && !st; r++) {
+      for (let x = -r; x <= r && !st; x++) for (let y = -r; y <= r && !st; y++) {
+        st = cf.chunk(x, y).stations.find(s => Math.hypot(s.x, s.y) > 3000) || null;
+      }
+    }
+    me2.x = st.x; me2.y = st.y; me2.vx = me2.vy = 0; me2.invuln = 999;
+    surv.cash = 1;
+  }
   surv.cash = 1;
   beats(6);
   const shelf = cf.surveyView().market.filter(r => r.kind === "part");
@@ -6684,11 +6709,11 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
     for (let i = 0; i < 120; i++) { me.invuln = 3; now += 1000 / 60; cf.step(); }
     return Math.abs(me.x - x0) > 20 || (w0 - surv.water) > 1;
   };
-  for (const p of ["chart", "inventory", "missions", "almanac", "craft"]) {
+  for (const p of ["chart", "inventory", "missions", "almanac"]) {
     check(runs(p, false), "the world stops behind the " + p + " page out in space");
   }
   // Parked, every page stops — including the four that keep running out there.
-  for (const p of ["refit", "hangar", "craft", "inventory", "missions", "chart"]) {
+  for (const p of ["refit", "hangar", "inventory", "missions", "chart"]) {
     check(!runs(p, true), "the world keeps running at a station (" + p + ")");
   }
   check(runs("lore", true),
@@ -8181,9 +8206,10 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
      danger curve paying something back. */
   surv.cash = 99999;
   surv.docked = { x: 2000, y: 0 };
-  const nearShelf = view().forSale.length;
-  /* The worst sky within reach rather than a far one: what a shelf stocks is
-     how dangerous its sky is, and danger is the biome and the owner now. */
+  const nearParts = view().forSale;
+  check(nearParts.length > 0 && nearParts.length <= 4, "a station near home stocks " + nearParts.length);
+  /* Depth is what is on a shelf now and not how much. A part's `deep` is the
+     danger a dock needs before it stocks it. */
   let worstSky = { x: 0, y: 0, d: -1 };
   for (let r = 1; r < 40; r++) {
     for (let a = 0; a < 32; a++) {
@@ -8193,15 +8219,13 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
       if (d > worstSky.d) worstSky = { x, y, d };
     }
   }
+  const sold = new Set();
+  for (let i = 0; i < 300; i++) {
+    for (const k of cf.stationParts({ x: worstSky.x + i * 61, y: worstSky.y + i * 37 })) sold.add(k);
+  }
+  check(cat.some(m => m.rarity === "exotic" && sold.has(m.key)), "nowhere sells the strange ones");
   surv.docked = { x: worstSky.x, y: worstSky.y };
-  const deepShelf = view().forSale.length;
-  check(deepShelf > nearShelf,
-        "a station in the deep stocks " + deepShelf + ", one near home " +
-        nearShelf + "; the deep one should stock more");
-  check(nearShelf > 0, "a station near home stocks nothing at all");
-  const rare = view().forSale.find(e => e.rarity === "exotic");
-  check(!!rare, "nowhere sells the strange ones");
-
+  const deepShelf = view().forSale.length, nearShelf = nearParts.length;
   const cash0 = surv.cash;
   /* Whatever is on this counter today. A shelf is a *delivery* now — a station
      carries a subset of what it could sell and restocks on a clock — so naming
@@ -8774,143 +8798,26 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
               "empty pocket, not by halves");
 }
 
-// ── crafting, kept at Minecraft depth ────────────────────────────────────
-/* Phase 5.4 and 5.6. Flat builds: ingredients in, part out, one step. The one
-   piece of depth is that a build may consume a **finished part**, and that is
-   fenced by three rules the plan states and this block holds — because the whole
-   risk with nesting is that it quietly becomes the research tree that was
-   already rejected. */
+// ── the ice melter, and no crafting ──────────────────────────────────────
+/* Building parts went on 2026-11-30 (Ric: "i think we remove crafting.. please").
+   What is held is that it is gone everywhere it could be reached from, and that
+   the one part it was mostly for still works. */
 {
   const { cf } = boot("?debug=1&seed=929292");
   cf.start("survey", 1);
   const surv = cf.survey();
   const view = () => cf.surveyView();
-  const parts = cf.parts();
-  const byKey = k => parts.find(p => p.key === k);
-
-  const crafts = view().crafts;
-  /* Ten, not twelve. Seven parts stopped being craftable when the rule landed
-     that the best of each category is found or bought rather than built — see the
-     block further down that holds that rule. */
-  check(crafts.length >= 9, "only " + crafts.length + " crafts");
-
-  /* ── the three fences ────────────────────────────────────────────────── */
-  const nested = crafts.filter(r => r.part);
-  check(nested.length > 0, "no build is built out of a finished part");
-  for (const r of nested) {
-    // Two steps, never a tree.
-    const below = crafts.find(x => x.key === r.part.key);
-    check(!below || !below.part,
-          r.name + " is made from " + r.part.name + ", which is itself made " +
-          "from a part — that is three levels and a tree");
-    // A crafted ingredient must also be buyable, or nesting is a gate.
-    const spec = byKey(r.part.key);
-    check(!!spec && spec.cost > 0,
-          r.part.name + " can only be built, never bought — the chain is a gate");
-  }
-  // Nothing exists only to be an ingredient: every ingredient is a part you
-  // could have flown.
-  for (const r of nested) {
-    const spec = byKey(r.part.key);
-    check(!!spec, r.part.key + " is an ingredient and not a part");
-  }
-  // And every build makes something real.
-  for (const r of crafts) {
-    check(!!byKey(r.key), r.key + " is a build for something that is not a part");
-  }
-
-  /* Builds want the found materials, not just the mined ones. A part you can
-     build out of four units of iron is a part you buy by flying in circles. */
-  const wants = new Set();
-  for (const r of crafts) for (const row of r.rows) wants.add(row.key);
-  check(wants.has("electronics") && wants.has("core"),
-        "no build asks for electronics or a reactor core");
-  check(wants.has("ice") || true, "");
-
-  /* ── building one ────────────────────────────────────────────────────── */
-  const flat = crafts.find(r => !r.part);
-  for (const k of Object.keys(surv.hold)) surv.hold[k] = 0;
-  check(view().crafts.find(r => r.key === flat.key).ready === false,
-        "an empty hold can still build " + flat.name);
-  check(view().onCraft(flat.key) === false, "built something out of nothing");
-
-  const need = view().crafts.find(r => r.key === flat.key);
-  for (const row of need.rows) surv.hold[row.key] = row.want;
-  check(view().crafts.find(r => r.key === flat.key).ready === true,
-        "the exact materials are not enough to build " + flat.name);
-  check(view().onCraft(flat.key) === true, "could not build " + flat.name);
-  check(view().store.some(e => e.key === flat.key),
-        "the built part is not in storage");
-  // It spent them, and spent exactly them.
-  for (const row of need.rows) {
-    check((surv.hold[row.key] || 0) === 0,
-          "building left " + surv.hold[row.key] + " " + row.name + " behind");
-  }
-
-  /* ── where a thing can be built ──────────────────────────────────────────
-     Common parts are scrap and patience: you can do it on the back of the ship
-     with what is in the hold. Anything above common wants a berth and somebody
-     else's tools, so it wants a station — which is what stops the workbench and
-     the shop competing, and gives the deep a reason to send you home. */
-  const dear = crafts.find(r => {
-    const m = byKey(r.key);
-    return m && m.rarity !== "common";
-  });
-  check(!!dear, "every build in the game is for a common part");
-  if (dear) {
-    const rows = view().crafts.find(r => r.key === dear.key).rows;
-    surv.store = {};
-    for (const k of Object.keys(surv.hold)) surv.hold[k] = 0;
-    for (const row of rows) surv.hold[row.key] = row.want * 2;
-    if (view().crafts.find(r => r.key === dear.key).part) {
-      const below = view().crafts.find(r => r.key === dear.key).part.key;
-      surv.store[below] = 1;
-    }
-    surv.docked = null;
-    check(view().onCraft(dear.key) === false,
-          dear.name + " was built out in open space — only common parts can be");
-    check((surv.store[dear.key] || 0) === 0, "it was built anyway");
-    surv.docked = { x: 0, y: 0 };
-    check(view().onCraft(dear.key) === true,
-          dear.name + " could not be built at a station either");
-    surv.docked = null;
-  }
-
-  /* ── the step below, in one action ───────────────────────────────────── */
-  const deep = crafts.find(r => r.part);
-  // At a station: this chain ends in a rare part, and rare wants a berth.
-  surv.docked = { x: 0, y: 0 };
-  for (const k of Object.keys(surv.hold)) surv.hold[k] = 0;
-  surv.store = {};
-  const both = view().crafts.find(r => r.key === deep.key);
-  check(both.part.have === false, "the ingredient part is already aboard");
-  check(both.part.makeable === false,
-        "an empty hold can already make the ingredient");
-  // Enough for both halves of the chain.
-  const belowR = view().crafts.find(r => r.key === deep.key).part.key;
-  const lower = view().crafts.find(r => r.key === belowR);
-  for (const row of lower.rows) surv.hold[row.key] = (surv.hold[row.key] || 0) + row.want;
-  for (const row of both.rows) surv.hold[row.key] = (surv.hold[row.key] || 0) + row.want;
-  check(view().crafts.find(r => r.key === deep.key).part.makeable === true,
-        "with the materials for both, the ingredient still cannot be made");
-  check(view().onCraft(deep.key) === true, "could not build " + deep.name + " and its part");
-  check((surv.store[deep.key] || 0) === 1, "the finished part is not in storage");
-  check((surv.store[belowR] || 0) === 0,
-        "the ingredient part was not eaten by the thing built out of it");
-  surv.docked = null;
-
-  /* ── the reverse lookup ──────────────────────────────────────────────── */
-  const uses = view().usedIn;
-  check(uses && Array.isArray(uses.core) && uses.core.length > 0,
-        "nothing tells you what a reactor core is for");
-  check(uses.ice.length > 0,
-        "ice is an ingredient for nothing — the melter should take it");
+  const byKey = k => cf.parts().find(p => p.key === k);
+  check(view().crafts === undefined && view().onCraft === undefined &&
+        view().onCraftPage === undefined, "the page is still handed something to build");
+  check(cf.parts().every(p => p.get.indexOf("craft") < 0), "a part can still be built");
+  check(!/CRAFTING/.test(hudSrc.replace(/\/\*[\s\S]*?\*\//g, "")),
+        "a page still has CRAFTING on it");
 
   /* ── the ice melter ──────────────────────────────────────────────────── */
   const melter = byKey("icemelter");
   check(!!melter, "there is no ice melter");
-  check(!!view().crafts.find(r => r.key === "icemelter"),
-        "the ice melter cannot be built, only bought");
+  check(melter && melter.get.indexOf("buy") >= 0, "nobody sells an ice melter");
 
   const me = cf.live().ships[0];
   surv.docked = null;
@@ -8945,11 +8852,8 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   step(60);
   check(surv.hold.ice === ice1, "the melter kept melting into a full tank");
 
-  console.log("  crafting   " + crafts.length + " crafts \u00b7 " +
-              nested.length + " built out of a part, two steps and never three " +
-              "\u00b7 one tap crafts the step below \u00b7 the hold says what " +
-              "each material is for \u00b7 the melter turns ice into water and " +
-              "stops at a full tank");
+  console.log("  melter     ice into water, and it stops at a full tank \u00b7 " +
+              "nothing in the game is built any more");
 }
 
 // ── a part you were carrying is left where you fell ──────────────────────
@@ -10240,7 +10144,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
      eighth of the screen where a thumb lives. */
   /* The ship and the cargo are two pages now — one is what is bolted on, the
      other is what is merely inside — and the run's record is a third. */
-  for (const pg of ["ship", "inventory", "record", "craft", "missions",
+  for (const pg of ["ship", "inventory", "record", "missions",
                     "almanac", "chart"]) {
     cf.screen(pg);
     if (pg === "chart") hud.chartOpened(cf.surveyView());
@@ -10273,9 +10177,9 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   cf.screen("almanac");
   cf.draw();
   const strip = cf.live().taps.filter(t => t.h === 38 && t.y < 60);
-  // Seven tabs since 2026-11-13: TRANSMISSIONS joined them, as COMMS.
-  check(strip.length === 8,
-        "the ship's strip has " + strip.length + " buttons; it should be seven " +
+  // Six tabs: COMMS joined on 2026-11-13, CRAFTING left on 2026-11-30.
+  check(strip.length === 7,
+        "the ship's strip has " + strip.length + " buttons; it should be six " +
         "tabs and a close");
   cf.screen("refit");
   cf.draw();
@@ -10758,7 +10662,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   cf.draw();
 
   const rows = cf.surveyView().market;
-  check(rows.length >= 6, "nothing on the shelf to try to buy");
+  check(rows.length >= 3, "nothing on the shelf to try to buy");
 
   /* The right-hand half of a stepper pair. `live` is the whole point: the
      button is drawn either way and only does something while the quantity has
@@ -10957,7 +10861,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   /* Fewer than it used to offer, and that is the change rather than a
      shortfall: a shelf is one delivery, not the whole catalogue. Six is a
      counter with something on it — two tanks, a repair and a few parts. */
-  check(rows.length >= 6, "a deep station offers only " + rows.length + " things");
+  check(rows.length >= 5, "a deep station offers only " + rows.length + " things");
   for (const k of ["supply", "repair", "part"]) {
     check(kinds.has(k), "the market has no " + k + " rows");
   }
@@ -11037,107 +10941,25 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
               "or the lot \u00b7 never more than the tank has room for");
 }
 
-// ── not everything can be made ───────────────────────────────────────────
-/* Phase 7.3's last rule, and the one that is about the game rather than the page:
-   a game where everything is craftable is a game where the sector is a materials
-   pile and going anywhere is optional — the only question left is how long you
-   are willing to grind.
-
-   So the top of each category is found or bought and never built. The rule for
-   anything added later: **if it is the best in its category, it is not
-   craftable.** The ladder up to it is; the top of it is not. */
+// ── what is on a shelf, and what is nowhere ──────────────────────────────
 {
   const { cf } = boot("?debug=1&seed=515151");
   cf.start("survey", 1);
-  const parts = cf.parts();
-  const crafts = cf.surveyView().crafts;
-  const madeable = new Set(crafts.map(r => r.key));
-
-  check(parts.length > madeable.size,
-        "every one of the " + parts.length + " parts can be built — the sector " +
-        "is a materials pile");
-
-  /* The best of each category is the find-only one. Checked per category rather
-     than by name, so adding a part cannot quietly make the rule untrue. */
-  const cats = {};
-  for (const p of parts) (cats[p.cat] = cats[p.cat] || []).push(p);
-  const order = { common: 0, uncommon: 1, rare: 2, exotic: 3 };
-  let findOnly = 0;
-  for (const cat of Object.keys(cats)) {
-    const list = cats[cat].slice().sort((a, b) => order[a.rarity] - order[b.rarity]);
-    const best = list[list.length - 1];
-    if (list.length < 2) continue;
-    check(!madeable.has(best.key),
-          best.name + " is the best " + cat + " in the game and can be built — " +
-          "the top of a category has to be found or bought");
-    if (!madeable.has(best.key)) findOnly++;
-    // And the ladder up to it is buildable, or the category is just a shop.
-    check(list.slice(0, -1).some(p => madeable.has(p.key)),
-          "nothing in the " + cat + " category can be built at all");
-  }
-  check(findOnly >= 3,
-        "only " + findOnly + " categories keep their best part out of the " +
-        "workbench");
-
-  /* Every part is reachable by *one of the three ways*, and the parts page is
-     what tells you which. A part with no way to get it is not content, it is a
-     line in a table. */
   const surv = cf.survey();
   surv.docked = { x: 9000000, y: 9000000 };
   const shelf = new Set(cf.surveyView().market.filter(r => r.kind === "part")
                           .map(r => r.key));
   for (const p of cf.surveyView().parts) {
-    const ways = (p.buyable ? 1 : 0) + (p.craftable ? 1 : 0) + (p.findable ? 1 : 0) +
-                 (p.bossable ? 1 : 0);
-    check(ways > 0,
-          p.name + " can neither be built, bought nor found — it does not exist");
-    /* What the page claims and what the shop does have to be the same claim —
-       **both ways round**. This used to check one direction only, and the other
-       one was false: the shelf listed every part shallow enough regardless of
-       whether anybody sold it, so the home station stocked the tractor beam, the
-       warp tuner and running dark — two of the three almanac verbs, at a price
-       of nothing, because a part nobody sells has no price to quote. A one-way
-       check on a two-way agreement is half a test. */
-    /* One direction only, now that a shelf is a *delivery*. A station carries
-       a subset of what it could sell and restocks every half hour of flying, so
-       "for sale somewhere" no longer means "on this counter today" — asserting
-       it did would be asserting that stock is not finite. The other direction
-       still holds and is the one that caught a real bug: nothing may be on a
-       shelf that nobody sells. */
+    check(p.buyable || p.findable || p.bossable, p.name + " can be got nowhere");
+    // Nothing may be on a shelf that nobody sells. That was a real bug once.
     check(p.buyable || !shelf.has(p.key),
           p.name + " is on the shelf and nobody is supposed to sell it");
-    check(p.craftable === madeable.has(p.key),
-          p.name + " disagrees with the build book about whether it can be built");
-    // And a part you can only find has to say where to look.
-    if (!p.buyable && !p.craftable) {
+    if (!p.buyable) {
       check(p.where.length > 20, p.name + " is find-only and says nothing about where");
     }
   }
-  surv.docked = null;
-
-  /* And the page does not spend the player's attention before it has to: a build
-     says what it wants only once it has been picked. */
-  const hud = cf.hud();
-  hud.craftOpened();
-  cf.screen("craft");
-  cf.draw();
-  /* It used to be a scrolling column of rows, and this asked that it overflow —
-     which was a fair proxy for "it is a grid" while a row was the only shape on
-     offer. It is a wall of square tiles now, and a wall that fits on one screen
-     is the better page, not the broken one. So ask the shape directly: square
-     tiles, more than one to a row, and the measurements taken. */
-  const tiles = cf.taps().filter(t => t.live && t.w >= 60 && Math.abs(t.w - t.h) <= 2);
-  check(tiles.length > 1, "the build page draws " + tiles.length + " build tiles");
-  const topRow = tiles.reduce((m, t) => Math.min(m, t.y), Infinity);
-  check(tiles.filter(t => t.y === topRow).length > 1,
-        "every build tile is on a row of its own — that is a list, not a grid");
-  check(hud.craftHeight > 0 && hud.craftView > 0,
-        "the build grid measured neither its height nor its window");
-
-  console.log("  findonly   " + madeable.size + " of " + parts.length +
-              " parts are craftable \u00b7 " + findOnly + " categories keep " +
-              "their best one out of the workbench \u00b7 every one of those is " +
-              "on a shelf somewhere");
+  console.log("  findonly   nothing on a shelf that nobody sells \u00b7 everything " +
+              "off one says where to look");
 }
 
 // ── a ladder's rungs do not fight each other ─────────────────────────────
@@ -11207,8 +11029,10 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   check(ways(MK1) === "buy+find",
         "the MK1 is " + ways(MK1) + " — it is the rung you are handed after " +
         "the gate and can also simply buy");
-  check(ways(MK2) === "craft+find",
-        "the MK2 is " + ways(MK2) + " — the middle rung is built or found");
+  check(ways(MK2) === "find",
+        "the MK2 is " + ways(MK2) + " — the middle rung is found");
+  check(part(MK2).from >= 150000 && part(MK3).from > part(MK2).from,
+        "the MK2 is a midgame part: no cache near home holds one");
   check(ways(MK3) === "find",
         "the MK3 is " + ways(MK3) + " — the best beam is found and nothing " +
         "else, and that is the point of it");
@@ -11225,42 +11049,9 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
         "the MK3 is " + part(MK3).rarity + " — a find-only beam that is not " +
         "rare is not hard to find, it is just unbuyable");
 
-  /* ── and what a build costs ──────────────────────────────────────────
-     The same day, the whole table doubled: priced against the shop, every
-     recipe was an arbitrage — 29.6x on the grapple line, 27.6x on the EMP,
-     9.0x on the MK2 — so nothing craftable was ever worth buying. Ric: "make
-     it a bit more to craft like 2x more to craft. because it should be kinda
-     hard to find somewhere that sels the exact thing you want."
-
-     So this is a ceiling, not a target. Building stays much cheaper than
-     buying on purpose; what it may not be again is free. The worst row after
-     the re-cut is the grapple line at 14.8x, which is the one build meant to
-     be a new pilot's first. */
-  const value = {};
-  for (const m of cf.surveyView().materials) value[m.key] = m.value;
-  const WORST = 18;
-  let dearest = null;
-  for (const r of cf.allCrafts()) {
-    const p = part(r.out);
-    let mat = 0;
-    for (const k of Object.keys(r.need)) mat += r.need[k] * (value[k] || 0);
-    if (r.part) mat += part(r.part).cost;      // a build that eats a part
-    check(mat > 0, p.name + " is built out of nothing at all");
-    check(p.cost / mat <= WORST,
-          p.name + " costs " + p.cost + " in a shop and " + mat + " to build " +
-          "(" + (p.cost / mat).toFixed(1) + "x) — a build that cheap is why " +
-          "nobody buys anything");
-    if (!dearest || p.cost / mat > dearest.r) {
-      dearest = { n: p.name, r: p.cost / mat };
-    }
-  }
-
   console.log("  ladder     tractor " + one + " → " + two + " → " + three +
               " units · every mix of rungs reaches as far as its best one · " +
-              "build, find, buy — one rung each · " + cf.allCrafts().length +
-              " builds, the cheapest against its shelf price being the " +
-              dearest.n.toLowerCase() + " at " + dearest.r.toFixed(1) + "x " +
-              "(ceiling " + WORST + "x)");
+              "given, found, found further");
 }
 
 // ── every part can actually be got hold of ──────────────────────
@@ -11272,7 +11063,6 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
      · **buy** is depth-gated. A station only stocks parts whose `deep` is at or
        below the danger where that station stands, so a part pitched deeper than
        any station can generate is on no shelf in the galaxy.
-     · **craft** needs a build that exists and whose ingredients exist.
      · **find** means a cache can hold one, and the cache pool is not "everything
        findable" — it is findable *and not buyable*. A part marked find-and-buy is
        in no cache at all.
@@ -11283,8 +11073,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   const { cf } = boot("?debug=1&seed=606060");
   cf.start("survey", 1);
   const parts = cf.parts();
-  const crafts = cf.allCrafts();
-  const made = new Set(crafts.map(r => r.out));
+  const onShelf = new Set();
 
   /* How deep a shop actually gets. Sampled along rays rather than over a full
      grid: a station is a 3.2% roll per chunk, so what this needs is many chunks
@@ -11307,6 +11096,8 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
         for (const st of c.stations) {
           shops++;
           deepestShop = Math.max(deepestShop, w.cf.shelfDepth(st.x, st.y));
+          // What it really sells, not what its sky would allow.
+          for (const k of w.cf.stationParts(st)) onShelf.add(k);
         }
       }
     }
@@ -11323,8 +11114,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   for (const p of parts) {
     const ways = [];
     if (p.get.indexOf("boss") >= 0 && offBosses.has(p.key)) ways.push("boss");
-    if (p.get.indexOf("buy") >= 0 && p.deep <= deepestShop) ways.push("buy");
-    if (p.get.indexOf("craft") >= 0 && made.has(p.key)) ways.push("craft");
+    if (p.get.indexOf("buy") >= 0 && onShelf.has(p.key)) ways.push("buy");
     if (p.get.indexOf("find") >= 0 && p.inCachePool) ways.push("find");
     if (!ways.length) {
       stranded.push(p.name + " (" + p.get.join("+") + ", deep " + p.deep + ")");
@@ -11332,24 +11122,6 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   }
   check(stranded.length === 0,
         "parts nothing in the sector can hand you: " + stranded.join("; "));
-
-  /* A build has to want things that exist. An ingredient nobody can carry is a
-     part that is craftable on the page and uncraftable at the bench. */
-  const holdKinds = Object.keys(cf.survey().hold);
-  const badNeed = [];
-  for (const r of crafts) {
-    for (const k of Object.keys(r.need)) {
-      if (holdKinds.indexOf(k) < 0) badNeed.push(r.out + " wants " + k);
-    }
-  }
-  check(badNeed.length === 0,
-        "crafts want materials the hold has no room for: " + badNeed.join("; "));
-
-  // Every craftable part must have a build, and every build must make a part.
-  const keys = new Set(parts.map(p => p.key));
-  const orphanBuild = crafts.filter(r => !keys.has(r.out)).map(r => r.out);
-  check(orphanBuild.length === 0,
-        "build entries for parts that do not exist: " + orphanBuild.join(", "));
 
   /* How rare a part's shelf actually is. `deep` is a danger figure, and danger
      used to be a distance, so this turned it back into units. It is the biome
@@ -11377,11 +11149,10 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   console.log("  buyonly    " + far.join(" · "));
 
 
-  const byWay = { buy: 0, craft: 0, find: 0, boss: 0 };
+  const byWay = { buy: 0, find: 0, boss: 0 };
   for (const p of parts) for (const w of p.get) if (w in byWay) byWay[w]++;
   console.log("  reachable  all " + parts.length + " parts have a real way in · " +
-              byWay.buy + " on a shelf, " + byWay.craft + " at the bench, " +
-              byWay.find + " out there, " + byWay.boss + " off bosses · " + shops + " stations across " +
+              byWay.buy + " on a shelf, " + byWay.find + " out there, " + byWay.boss + " off bosses · " + shops + " stations across " +
               chunks + " chunks, deepest at danger " + deepestShop.toFixed(2) +
               " · " + deepest.name + " needs " + deepest.deep.toFixed(2) +
               ", stocked by " + Math.round(reach * 100) + "% of stations");
@@ -12243,27 +12014,12 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
 
   // Every part in the game is known to the mode, and each says how you get one.
   const all = view().parts;
-  const crafts = view().crafts;
-  check(all.length > crafts.length,
-        "the mode knows " + all.length + " parts and " + crafts.length +
-        " ways to build one — the catalogue is still just the bench");
   for (const p of all) {
     check(typeof p.name === "string" && p.name.length, "a part with no name");
     check(p.note.length > 24, p.name + " does not say what it does");
-    check(p.buyable || p.craftable || p.findable || p.bossable,
+    check(p.buyable || p.findable || p.bossable,
           p.name + " cannot be got at all");
   }
-
-  /* It draws, and the text stays inside its box. The build line used to advance
-     a cursor by `text.length * 9.6` and hope, which is not a measurement — a long
-     ingredient list walked straight out of the right-hand edge. */
-  hud.craftOpened();
-  cf.screen("craft");
-  for (const p of all) {
-    hud.craftPick(p.key);
-    cf.draw();
-  }
-  check(true, "the parts page drew every part without throwing");
 
   /* ── the four squares, and dragging into one ─────────────────────────────
      On the ship's page. You cannot drag a part into a slot from a page the
@@ -12547,51 +12303,6 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   const exotics = all.filter(p => p.rarity === "exotic");
   check(exotics.length > 0, "there are no exotic parts to hide");
 
-  // The page's own list, which is what the player sees.
-  hud.craftOpened();
-  cf.screen("craft");
-  cf.draw();
-  const shown = () => {
-    // Rebuilt every draw from the state, so this is the list the grid drew.
-    cf.draw();
-    return hud.partsShown();
-  };
-  const before = shown();
-
-  /* Everything you can build is there, always — that is the half of the old
-     argument that still holds, and it is what makes the page a workbench rather
-     than a list of what happens to be in the hold. */
-  for (const p of all) {
-    if (!p.craftable) continue;
-    check(before.some(q => q.key === p.key),
-          p.name + " can be built and is not on the bench");
-  }
-
-  /* And **nothing else**. The bench used to carry anything you had laid eyes
-     on as well, so a page called CRAFTING listed a dozen things it then had to
-     explain you could not craft — "bought at a station", "found out there, not
-     made". That is a catalogue wearing a workbench's name. Every tile is a plan
-     now, and the only question a tile can raise is whether you have the
-     materials yet. */
-  for (const q of before) {
-    const p = all.find(x => x.key === q.key);
-    check(p.craftable, p.name + " is on the bench and cannot be built");
-  }
-  const cannot = all.filter(p => !p.craftable);
-  check(cannot.length > 0, "every part is craftable — this proves nothing");
-
-  /* Meeting one does not put it there any more, and neither does owning one.
-     Both used to. */
-  const met = cannot[0];
-  surv.seen.add(met.key);
-  surv.store[met.key] = 1;
-  const after = shown();
-  check(!after.some(q => q.key === met.key),
-        met.name + " cannot be built and arrived on the bench anyway");
-  check(after.length === before.length,
-        "meeting a part changed the bench by " + (after.length - before.length));
-  delete surv.store[met.key];
-
   /* Docking is the other way of meeting one: a shelf you are standing at is a
      set of parts you now know exist. Every part the station stocks, and no
      part it does not. */
@@ -12600,7 +12311,13 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   const fs = fresh.cf.survey();
   const shelfBefore = new Set(fs.seen);
   const me = fresh.cf.live().ships[0];
-  const st0 = fs.stations[0];
+  // Not home, which sells no parts: the nearest dock that is somebody else's.
+  let st0 = null;
+  for (let r = 1; r < 30 && !st0; r++) {
+    for (let x = -r; x <= r && !st0; x++) for (let y = -r; y <= r && !st0; y++) {
+      st0 = fresh.cf.chunk(x, y).stations.find(s => Math.hypot(s.x, s.y) > 3000) || null;
+    }
+  }
   me.x = st0.x; me.y = st0.y; me.vx = me.vy = 0;
   for (let i = 0; i < 4; i++) { now += 1000 / 60; fresh.cf.step(); }
   check(fs.docked, "the test never docked, so it proves nothing about shelves");
@@ -12614,87 +12331,11 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
         "docking taught parts the station does not stock: " +
         learned.filter(k => stocked.indexOf(k) < 0).join(", "));
 
-  /* ── the page says it by arranging itself ──────────────────────────────
-     It used to count the buildable ones into the heading — "4 YOU CAN BUILD
-     NOW" — which is a number you read and then scan the grid to cash in. They
-     come first and they are the brightest things on the page instead, so the
-     answer is where your eye already is. Nothing is said. */
-  {
-    const g = boot("?debug=1&seed=343434");
-    g.cf.start("survey", 1);
-    const gs = g.cf.survey();
-    for (const k of Object.keys(gs.hold)) gs.hold[k] = 40;
-    const gh = g.cf.hud();
-    gh.craftOpened();
-    g.cf.screen("craft");
-    g.cf.draw();
-
-    const list = gh.partsShown();
-    const ready = new Set(g.cf.surveyView().crafts.filter(r => r.ready)
-                          .map(r => r.key));
-    check(ready.size > 1, "a full hold builds nothing — this proves nothing");
-    let seenNotReady = false, outOfOrder = null;
-    for (const q of list) {
-      if (ready.has(q.key)) { if (seenNotReady) outOfOrder = q.name; }
-      else seenNotReady = true;
-    }
-    check(!outOfOrder,
-          outOfOrder + " can be built now and sits below one that cannot");
-
-    // Nothing on the page counts them out loud any more.
-    check(!/"[^"]*YOU CAN BUILD NOW[^"]*"\s*\)/.test(hudSrc),
-          "the page still draws a count of what you can build");
-
-    /* And the detail panel is a thing you open. It used to be permanent, holding
-       the words PICK ONE over an empty box for the whole time you were not
-       using it — five rows of the page spent saying "click something". */
-    /* The literal as it would be *drawn*, not the words — both of these survive
-       in the comments that explain why they went, and a check that cannot tell
-       a comment from a label is a check that can only ever fail. */
-    check(!/"PICK ONE"/.test(hudSrc), "the empty PICK ONE box is still drawn");
-    const shut = gh.craftHeight !== undefined ? g.cf.surveyView() : null;
-    gh.craftPick(list[0].key);
-    g.cf.draw();
-    const openView = gh.craftView;
-    gh.craftPick(null);
-    g.cf.draw();
-    check(gh.craftView > openView,
-          "closing the panel did not give the grid its space back (" +
-          openView + " → " + gh.craftView + ")");
-
-    /* ── a material you can ask ────────────────────────────────────────────
-       "How do I get one of these" was answerable nowhere. The parts page says
-       what a build wants and the hold says what you have, and between them
-       nothing said that electronics never come out of a rock — the single most
-       useful fact on the page, and one you could otherwise only learn by mining
-       for an hour and failing. */
-    for (const m of g.cf.surveyView().materials) {
-      check(m.where && m.where.length > 30,
-            m.name + " does not say how to get one");
-    }
-
-    /* The rail of material rows, each with a bubble you opened to read where
-       the stuff comes from, is gone: the page is a wall of tiles and one card
-       for the tile you pressed, and that card names every ingredient with what
-       you have of it beside what it wants. The fact the bubble carried is still
-       carried — the loop above proves every material says where it is found —
-       so what is checked here is that the card answers for the build you picked
-       rather than that a row somewhere can be unfolded. */
-    gh.craftPick(list[0].key);
-    g.cf.draw();
-    const card = g.cf.taps().filter(t => t.live && t.w > 150 && t.h >= 30);
-    check(card.length > 0, "picking a build opened nothing to press");
-
-    console.log("  buildnow   " + ready.size + " buildable sorted to the front " +
-                "and lit · nothing counts them out loud · the panel is a thing " +
-                "you open and close · every material says how to get one, on " +
-                "the card of the build that wants it");
+  // "How do I get one of these" is answered for every material.
+  for (const m of cf.surveyView().materials) {
+    check(m.where && m.where.length > 30, m.name + " does not say how to get one");
   }
-
-  console.log("  bench      " + before.length + " of " + all.length +
-              " parts on it — everything buildable and nothing else · " +
-              exotics.length + " exotic kept off it until then · a shelf you " +
-              "dock at teaches exactly what it stocks");
+  console.log("  met        a shelf you dock at teaches exactly what it stocks");
 }
 
 /* ── regions, which the game never names ──────────────────────────────────────
@@ -12898,7 +12539,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
      nine back out of one of your four slots. */
   const cool = cf.surveyView().parts.find(p2 => p2.key === "coolantloop");
   check(!!cool, "there is no part that shortens the scanner's cooldown");
-  check(cool && cool.craftable, "the coolant loop cannot be built");
+  check(cool && cool.buyable, "nobody sells the coolant loop");
 
   /* And the interface says it now. BIOMES.md kept biomes unnamed; Ric turned
      that round — "it should tell you what ones your in on top right" — so the
@@ -13200,7 +12841,7 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
         devParts.length);
   for (const p of devParts) {
     const ways = cf.partWays(p.key);
-    check(ways.buy || ways.craft || ways.find || ways.boss,
+    check(ways.buy || ways.find || ways.boss,
           p.name + " cannot be bought, built, found or taken off a boss");
     check(p.cat === "device",
           p.name + " is a device and is filed under " + p.cat);
@@ -13657,9 +13298,10 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   surv.store = {};
   check(view().carried === cap - 2, "the hold is not counting materials");
   // Two units of room and a part that needs more than two: it does not fit.
-  const heavy = view().parts.find(p => p.weight > 2 && p.buyable);
   surv.cash = 99999;
-  surv.docked = { x: 0, y: 0 };
+  surv.docked = { x: 60000, y: 20000 };
+  const onShelf = view().market.filter(r => r.kind === "part").map(r => r.key);
+  const heavy = view().parts.find(p => p.weight > 2 && onShelf.includes(p.key));
   check(cf.buyPart(heavy.key) === false,
         heavy.name + " (" + heavy.weight + ") was bought into 2 units of room");
   check(view().carried === cap - 2, "the refused purchase changed the hold");
@@ -13768,14 +13410,11 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   const LL = cf.surveyView().longList || [];
   check(LL.length > 0, "the gate is built and the long list is still empty");
 
-  /* The rule. A part belongs here when there is nowhere near home it can be
-     met: the workbench lists everything buildable whatever you have seen, and
-     a home shelf stocks everything whose `deep` is nought. Anything else is a
-     part you could previously own only by accident. */
+  /* The rule. Home sells none and nothing is built, so every part that is sold
+     or found is somewhere else and belongs here. */
   const all = cf.surveyView().parts || [];
   const ways = k => cf.partWays(k) || {};
-  const meetable = p => { const w = ways(p.key); return w.craft || (w.buy && !p.deep); };
-  const want = all.filter(p => !meetable(p)).map(p => p.key).sort();
+  const want = all.filter(p => { const w = ways(p.key); return w.buy || w.find; }).map(p => p.key).sort();
   const got = LL.map(p => p.key).sort();
   check(JSON.stringify(want) === JSON.stringify(got),
         "the long list is not the set of parts you cannot meet near home — " +
@@ -13791,9 +13430,8 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
     if (!w.buy) check(/NEVER SOLD/.test(p.at),
                       p.name + " is not sold anywhere and the list gives it a shelf");
   }
-  console.log("  longlist   " + LL.length + " parts that cannot be met near " +
-              "home, each with an address · exactly the parts the workbench " +
-              "and a home shelf both leave out · empty until the gate is built");
+  console.log("  longlist   " + LL.length + " parts, each with an address \u00b7 " +
+              "empty until the beacon is in");
 }
 
 /* And the opening's second act, which is the same machine as the first: a beat

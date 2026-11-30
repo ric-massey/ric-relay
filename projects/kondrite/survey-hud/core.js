@@ -646,7 +646,7 @@ function tap(rect) {
    rather than pages about your ship, which is why they belong on this strip
    and not on the amber one. See `HUD.drawStationInv`. */
 const PLACE_TABS = ["refit", "jobs", "hangar", "stationinv", "wormhole", "arcade"];
-const SHIP_TABS  = ["ship", "inventory", "record", "sector", "comms", "craft", "chart"];
+const SHIP_TABS  = ["ship", "inventory", "record", "sector", "comms", "chart"];
 const SHIP_TONE  = { bright: AMBER, dim: AMBER_DIM, low: RULE };
 const PLACE_TONE = { bright: VIOLET, dim: VIOLET_DIM, low: VIOLET_LOW };
 
@@ -791,7 +791,6 @@ function pageNav(st, here, only, tone) {
     { key: "comms",
       name: "COMMS" + (st.comms && st.comms.unread ? " " + st.comms.unread : ""),
       live: true, act: st.onComms },
-    { key: "craft",     name: "CRAFTING", live: true, act: st.onCraftPage },
     { key: "missions",  name: "MISSIONS", live: true, act: st.onMissions },
     { key: "chart",     name: "MAP",      live: true, act: st.onChart }
   ];

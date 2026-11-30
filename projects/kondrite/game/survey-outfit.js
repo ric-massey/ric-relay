@@ -430,7 +430,7 @@ const MATERIALS = [
   { key: "iron",    name: "IRON",    colour: "#c0a487", value: 2,
     note: "what most rocks are made of",
     where: "Break rocks. It is the other half of what a field gives, and " +
-           "every build wants some." },
+           "every station buys some." },
   { key: "alloy",   name: "ALLOY",   colour: "#ffcb42", value: 7,
     note: "refined — it comes out of things that were built",
     where: "Strip caches, wrecks and dead drones — about half of what comes " +
@@ -447,7 +447,7 @@ const MATERIALS = [
   { key: "electronics", name: "ELECTRONICS", colour: "#6dffbf", value: 13,
     note: "pulled out of things that were wired; never out of a rock",
     where: "Strip drones and caches. Never a rock — no amount of mining will " +
-           "find one, and the builds that want them are why you stop." },
+           "find one, and what they sell for is why you stop." },
   { key: "core", name: "REACTOR CORE", colour: "#ff8f77", value: 38,
     note: "the heart of something that used to run; rare and always salvage",
     where: "The rarest thing there is: a few in a hundred from a cache or a " +
@@ -614,25 +614,26 @@ const partWeight = key => {
    the danger curve finally paying something out. The odd ones at the bottom
    are the reason to go a long way. */
 /* ── how you get one ──────────────────────────────────────────────────────
-   Three ways, and most parts have exactly one of them. This is the whole of
+   Two ways, and most parts have exactly one of them (a boss drops a few
+   besides). There was a third, building, until 2026-11-30: Ric, "remove
+   crafting please" — the bench made most of a shelf out of rocks, and a shelf
+   you never need is not a reason to fly anywhere. This is the whole of
    what makes a part feel like a part rather than a line in a shop:
 
      buy    it is on a shelf somewhere. `deep` says how far out that shelf is.
-     craft  there is a build for it. See `CRAFTS`.
-     find   it is out there in the dark and that is the only way. Never sold,
-            never built — you open a cache a long way from anywhere and there
+     find   it is out there in the dark and that is the only way. Never sold — you open a cache a long way from anywhere and there
             it is.
 
    A part with no `get` at all would be unobtainable, so the parts page checks
    for that and the test suite refuses to let one exist.
 
    `where` is the line the parts page prints for a find-only part. A part you
-   cannot buy and cannot build has to at least tell you where to look, or it is
+   cannot buy has to at least tell you where to look, or it is
    not content, it is a rumour. */
 const MODULES = [
   // ── engines: how fast ──────────────────────────────────────────────────
   { key: "sparthruster", name: "DRIVE SPAR", cat: "engine", rarity: "common",
-    cost: 650, deep: 0, get: ["buy", "craft"],
+    cost: 650, deep: 0, get: ["buy"],
     note: "a longer spar and a wider throat: +14% top speed",
     eff: { speed: 0.14 } },
   { key: "overburner", name: "OVERBURNER", cat: "engine", rarity: "rare",
@@ -643,7 +644,7 @@ const MODULES = [
 
   // ── thrusters: how it handles ──────────────────────────────────────────
   { key: "vernier", name: "VERNIER SET", cat: "thruster", rarity: "common",
-    cost: 700, deep: 0, get: ["buy", "craft"],
+    cost: 700, deep: 0, get: ["buy"],
     note: "little jets at the nose and tail: +22% turn rate",
     eff: { turn: 0.22 } },
   { key: "reverser", name: "REVERSE THRUSTERS", cat: "thruster",
@@ -654,11 +655,11 @@ const MODULES = [
 
   // ── scanners: how far a pulse reaches ─────────────────────────────────
   { key: "pulsecoil", name: "PULSE COIL", cat: "scanner", rarity: "common",
-    cost: 800, deep: 0, get: ["buy", "craft"],
+    cost: 800, deep: 0, get: ["buy"],
     note: "a louder pulse: the scan reaches 70% further",
     eff: { scan: 0.7 } },
   { key: "coolantloop", name: "COOLANT LOOP", cat: "scanner",
-    rarity: "uncommon", cost: 2300, deep: 0.14, get: ["buy", "craft"],
+    rarity: "uncommon", cost: 2300, deep: 0.14, get: ["buy"],
     note: "the scanner sheds its heat instead of waiting to. Recharges in " +
           "nine seconds rather than twelve — the rate it ran at before " +
           "anybody worked out what was slowing it down",
@@ -671,7 +672,7 @@ const MODULES = [
 
   // ── armour: how many hits ─────────────────────────────────────────────
   { key: "layerplate", name: "LAYERED PLATE", cat: "armour", rarity: "common",
-    cost: 900, deep: 0, get: ["buy", "craft"],
+    cost: 900, deep: 0, get: ["buy"],
     note: "scrap plate welded over the hull: +2 hull",
     eff: { hull: 2 } },
   { key: "ablativeshell", name: "ABLATIVE SHELL", cat: "armour",
@@ -701,7 +702,9 @@ const MODULES = [
 
        MK1   given and bought.  The arrow after the gate leads to one, and any
              shop has them. It is the rung you are handed.
-       MK2   built or found.    A cache has them, and the workbench makes one.
+       MK2   found, in the middle of the game: no cache nearer home than
+             its `from` holds one (2026-11-30, Ric: "mk2 needs to now be
+             found and should be out far enough for midgame").
        MK3   found, and hard to find. No shelf sells one and nothing builds
              one: it is `rare`, so the cache weighting only really turns one
              up a long way out, in bad sky.
@@ -712,7 +715,7 @@ const MODULES = [
      and mk2 should be built or found and mk1 is given at the end of the parts
      thing and mk1 can also be bought."* It is the better shape: the top of the
      ladder becomes the one thing in the category money cannot answer, and the
-     sector is where you have to go for it. See `CRAFTS`. */
+     sector is where you have to go for it. */
   { key: "tractormk1", name: "TRACTOR BEAM MK1", cat: "tractor",
     rarity: "common", cost: 550, deep: 0, get: ["find", "buy"],
     where: "out in the dark, on its own \u2014 the first thing worth looking " +
@@ -724,18 +727,17 @@ const MODULES = [
           " units comes in on its own",
     eff: { tractor: 1, reach: MK1_REACH } },
   { key: "tractorrig", name: "TRACTOR BEAM MK2", cat: "tractor",
-    rarity: "common", cost: 1000, deep: 0, get: ["find", "craft"],
-    where: "in caches — the commonest part out there, and the first one that " +
-           "changes how you play. No shelf stocks one, but the workbench " +
-           "will build you one",
+    rarity: "uncommon", cost: 1000, deep: 0, from: 160000, get: ["find"],
+    where: "in guarded caches a long way from your station — no shelf " +
+           "stocks one and nothing near home is hiding one",
     note: "the same field at its full reach. Loose salvage inside " +
           SURVEY_TRACTOR + " units is drawn in and stowed on its own, so a " +
           "broken rock is one pass instead of nine",
     eff: { tractor: 1 } },
   { key: "heavyrig", name: "TRACTOR BEAM MK3", cat: "tractor",
-    rarity: "rare", cost: 2500, deep: 0, get: ["find"],
-    where: "deep caches, in the worst sky there is. Nobody sells one and " +
-           "nothing builds one \u2014 the best beam in the game is the one " +
+    rarity: "rare", cost: 2500, deep: 0, from: 320000, get: ["find"],
+    where: "deep caches, in the worst sky there is. Nobody sells one \u2014 " +
+           "the best beam in the game is the one " +
            "thing in its category you have to go out and take",
     note: "the field run hot: 60% further out than the mark two and a harder " +
           "pull, so a field of debris comes in while you are still crossing it",
@@ -760,9 +762,8 @@ const MODULES = [
      cheapest of them (the CRADLE) is twenty times this part, so the rig stays
      the early answer and the hauler is the one you grow into. */
   { key: "towrig", name: "TOW RIG", cat: "tractor",
-    rarity: "common", cost: 800, deep: 0, get: ["buy", "craft"],
-    where: "any shelf there is, and the workbench builds one out of a line " +
-           "and a winch \u2014 it is meant to be the one part you can always " +
+    rarity: "common", cost: 800, deep: 0, get: ["buy"],
+    where: "every station but your own sells one \u2014 it is meant to be the one part you can always " +
            "get back to",
     note: "a hard line and a winch. The one part that can bring a dead hull " +
           "home: reach the ship you died in and it comes back on the line, " +
@@ -773,16 +774,16 @@ const MODULES = [
      Each fires on the trigger you already have, at its own rate, on top of the
      cannon. See `WEAPONS` for what each one does. */
   { key: "scattergun", name: "SCATTER GUN", cat: "weapon", rarity: "common",
-    cost: 1250, deep: 0, get: ["buy", "craft"],
+    cost: 1250, deep: 0, get: ["buy"],
     note: "three rounds at once on the same trigger, none of them go far",
     eff: { weapon: "scatter" } },
   { key: "seekerrack", name: "SEEKER RACK", cat: "weapon", rarity: "uncommon",
-    cost: 3100, deep: 0.14, get: ["buy", "craft"],
+    cost: 3100, deep: 0.14, get: ["buy"],
     note: "a missile that turns after whatever is nearest — fire it and look " +
           "somewhere else",
     eff: { weapon: "seeker" } },
   { key: "burstcharge", name: "BURST CHARGE", cat: "weapon", rarity: "rare",
-    cost: 6300, deep: 0.38, get: ["buy", "craft"],
+    cost: 6300, deep: 0.38, get: ["buy"],
     note: "goes off where it lands and takes whatever was standing next to it",
     eff: { weapon: "burster" } },
   { key: "raillance", name: "RAIL LANCE", cat: "weapon", rarity: "exotic",
@@ -795,7 +796,7 @@ const MODULES = [
      going rather than to keep grinding: each one changes a rule rather than a
      number. */
   { key: "starsiphon", name: "STAR SIPHON", cat: "odd", rarity: "rare",
-    cost: 5200, deep: 0.42, get: ["buy", "craft"],
+    cost: 5200, deep: 0.42, get: ["buy"],
     note: "a wider throat on the intake: skimming an atmosphere fills the " +
           "tank half again as fast",
     eff: { skim: 0.6 } },
@@ -821,13 +822,13 @@ const MODULES = [
    damage home. */
 MODULES.push(
   { key: "solarwing", name: "SOLAR PANELS", cat: "solar", rarity: "uncommon",
-    cost: 2900, deep: 0.1, get: ["buy", "craft"],
+    cost: 2900, deep: 0.1, get: ["buy"],
     note: "wings that drink a star. Sit in the light of a sun and the hull " +
           "knits itself back together — without them, damage is permanent " +
           "until you pay somebody to beat it out",
     eff: { solar: 1 } },
   { key: "warptuner", name: "WARP TUNER", cat: "odd", rarity: "rare",
-    cost: 0, deep: 0, get: ["find"],
+    cost: 0, deep: 0, from: 160000, get: ["find"],
     where: "in guarded caches in bad sky — nobody sells one and nobody " +
            "knows how to make one",
     note: "reads a gate's mouth on the way through and leans on it. You come " +
@@ -835,7 +836,7 @@ MODULES.push(
           "wherever the gate was pointed",
     eff: { warp: 1 } },
   { key: "runningdark", name: "RUNNING DARK", cat: "odd", rarity: "rare",
-    cost: 0, deep: 0, get: ["find"],
+    cost: 0, deep: 0, from: 160000, get: ["find"],
     where: "in guarded caches in bad sky — it was never manufactured, it was improvised, " +
            "and the ones out there were all made by somebody hiding",
     note: "damps the hull's signature when the engine is off. Cut the drive " +
@@ -851,10 +852,10 @@ MODULES.push(
    This melts ICE, the cheapest thing in the game and the thing nobody wants to
    buy, straight into the tank. It is the honest use for a hold full of the
    stuff, it answers "what if there is no station for 200,000 units", and it is
-   the first thing worth crafting rather than buying: see `CRAFTS`. */
+   the part a long haul is bought for. */
 MODULES.push({
   key: "icemelter", name: "ICE MELTER", cat: "odd", rarity: "uncommon",
-  cost: 1100, deep: 0.2, get: ["buy", "craft"],
+  cost: 1100, deep: 0.2, get: ["buy"],
   note: "a heated hopper in the hold: ice you are carrying becomes water in " +
         "the tank, a unit at a time, for nothing",
   eff: { melt: 1 }
@@ -1243,19 +1244,19 @@ const deviceSpec = key => DEVICES[key] || null;
    say so before you have read a word of the description. */
 MODULES.push(
   { key: "ejector", name: "CARGO EJECTOR", cat: "device", rarity: "common",
-    cost: 950, deep: 0, get: ["buy", "craft"],
+    cost: 950, deep: 0, get: ["buy"],
     note: "a hopper that opens on the hold. Everything you are carrying goes " +
           "out of the back at once \u2014 the answer to a full hold a long way " +
           "from a shop, and to somebody who only ever wanted the cargo",
     eff: { device: "eject" } },
   { key: "decoylauncher", name: "DECOY LAUNCHER", cat: "device",
-    rarity: "uncommon", cost: 2900, deep: 0.18, get: ["buy", "craft"],
+    rarity: "uncommon", cost: 2900, deep: 0.18, get: ["buy"],
     note: "a shell that burns like a hull and lies about being one. It does " +
           "not draw attention \u2014 it takes what is already on you: sentries " +
           "fly at it, an angry ship shoots at it, and a missile turns onto it",
     eff: { device: "decoy" } },
   { key: "minelayer", name: "MINE LAYER", cat: "device", rarity: "uncommon",
-    cost: 3300, deep: 0.24, get: ["buy", "craft"],
+    cost: 3300, deep: 0.24, get: ["buy"],
     note: "drops something behind you that goes off when anything comes near " +
           "it. It arms a second and a half after it leaves the rack, and " +
           "once you have flown clear of it, it stops knowing whose side " +
@@ -1280,7 +1281,7 @@ MODULES.push(
      build, and it was priced above the MK2 beam, the layered plate and the
      cargo ejector. The shelf price came down to sit with them instead. */
   { key: "grappleline", name: "GRAPPLE LINE", cat: "device", rarity: "common",
-    cost: 1100, deep: 0, get: ["buy", "craft"],
+    cost: 1100, deep: 0, get: ["buy"],
     note: "a line and a winch. It does not pull things to you \u2014 it " +
           "pulls you to them, hard, at whatever is in front of the nose. " +
           "A way out of a well that is not a bigger engine, and the fastest " +
@@ -1298,7 +1299,7 @@ MODULES.push(
           "somewhere else. Fire once and it is over",
     eff: { device: "cloak" } },
   { key: "empcharge", name: "EMP CHARGE", cat: "device", rarity: "rare",
-    cost: 9100, deep: 0.4, get: ["buy", "craft"],
+    cost: 9100, deep: 0.4, get: ["buy"],
     note: "one burst, and everything electric inside it stops \u2014 " +
           "sentries, mines, and the engines and guns of every ship in reach. " +
           "Your own four slots and your scanner go down with them",

@@ -323,11 +323,66 @@ function placeBuys(place) {
   return out;
 }
 
+/* ── what a station sells ─────────────────────────────────────────────────
+   About two kinds of part, and the same two every time you go. Ric,
+   2026-11-30: "your station doesnt have any parts … most other stations only
+   have like 2 parts. so you have to go further to get more parts." A shelf
+   used to roll every part in the game on every delivery, so the first shop you
+   found carried most of what you could use.
+
+   Which two is a fact about where the station is, so a station is a place you
+   remember for something; how *many* of each is what a delivery changes. The
+   draw is one number a part, each keyed by the part, and the best few of them
+   win, so a retuned part moves itself and not everybody else's shelf. Bad sky
+   leans hard to the good end, and stocks one more.
+
+   The TOW RIG is on every shelf but home's, over and above its two. A hull
+   you died in can only be brought back with one, and a rule whose answer you
+   cannot find is a rule that deletes ships. */
+function stationParts(st) {
+  if (!st || dist2(st.x, st.y, HOME_STATION.x, HOME_STATION.y) < 400 * 400) return [];
+  const deep = shelfDepth(st.x, st.y);
+  const sx = Math.round(st.x / 5), sy = Math.round(st.y / 5);
+  const roll = salt => seeded(chunkSeed(sx ^ 0x3b9aca07, sy + salt * 7919))();
+  const n = (roll(1) < 0.2 ? 1 : roll(1) < 0.88 ? 2 : 3) + (deep > 0.34 ? 1 : 0);
+  const got = [];
+  MODULES.forEach((m, i) => {
+    if (!sellsIt(m) || m.deep > deep || m.key === "towrig") return;
+    const w = (m.rarity === "common" ? 4 : m.rarity === "uncommon" ? 3
+             : m.rarity === "rare" ? 2 : 1) * (1 + 12 * m.deep);
+    got.push({ key: m.key, s: Math.pow(Math.max(1e-9, roll(i + 2)), 1 / w) });
+  });
+  got.sort((a, b) => b.s - a.s);
+  return got.slice(0, n).map(g => g.key).concat("towrig");
+}
+
+/* The nearest station on your chart that stocks a part, as the missions page
+   prints it. A station's shelf is a function of where it is, so this reads the
+   chart and writes nothing; kept until the chart or your position moves. */
+let soldMemo = { key: "", by: null };
+function soldAt(m) {
+  const me = ships[0];
+  if (!me || !sellsIt(m)) return "";
+  const key = surv.seed + ":" + surv.knownRev + ":" + Math.round(me.x / 2000) +
+              ":" + Math.round(me.y / 2000);
+  if (soldMemo.key !== key) {
+    const by = {};
+    for (const q of surv.known.values()) {
+      if (q.k !== "station") continue;
+      const d = Math.hypot(q.x - me.x, q.y - me.y);
+      for (const k of stationParts(q)) if (!by[k] || d < by[k].d) by[k] = { d, q };
+    }
+    soldMemo = { key, by };
+  }
+  const hit = soldMemo.by[m.key];
+  return hit ? stationName(hit.q) + "  " +
+               String(bearingTo(me, hit.q)).padStart(3, "0") + "\u00b0" : "";
+}
+
 /* A delivery. `gen` counts them, so the shelf you clear is not the shelf that
    replaces it — two runs to the same station a clock apart are two different
    shops. */
 function rollShelf(st, gen) {
-  const deep = shelfDepth(st.x, st.y);
   const R = seeded(chunkSeed(Math.round(st.x / 5) + gen * 104729,
                              Math.round(st.y / 5) - gen * 15485863));
   /* Water and food almost always, and plenty of both when they are there. A
@@ -347,27 +402,9 @@ function rollShelf(st, gen) {
   const out = { gen, parts: {},
                 water: stocks() ? 3 + Math.floor(R() * 5) : 0,
                 food:  stocks() ? 3 + Math.floor(R() * 5) : 0 };
-  for (const m of MODULES) {
-    if (!sellsIt(m) || m.deep > deep) continue;
-    // Common things are usually in. The rare ones are why you fly to a
-    // particular station instead of the nearest one.
-    const odds = m.rarity === "common" ? 0.8 : m.rarity === "uncommon" ? 0.55
-               : m.rarity === "rare" ? 0.35 : 0.18;
-    if (R() > odds) continue;
-    out.parts[m.key] = 1 + Math.floor(R() * (m.rarity === "common" ? 3 : 2));
-  }
-  /* Home, with the signal beacon still out there. A counter that exists and a
-     counter worth flying to are two different things: without a beacon it
-     sells whatever washed up — one of each of the common things — and with
-     one it can call in what it has not got. The filter is applied *after* the
-     rolls rather than instead of them, so every draw this function makes is
-     the draw it always made and no other station's shelf moves. */
-  if (st.home && !stationHas("stock")) {
-    for (const key of Object.keys(out.parts)) {
-      const m = MODULES.find(x => x.key === key);
-      if (!m || m.rarity !== "common") delete out.parts[key];
-      else out.parts[key] = 1;
-    }
+  for (const key of stationParts(st)) {
+    const m = moduleSpec(key);
+    out.parts[key] = 1 + Math.floor(R() * (m.rarity === "common" ? 3 : 2));
   }
   return out;
 }

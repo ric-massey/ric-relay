@@ -12,7 +12,7 @@
    a material, a dock, a flag, a bearing and a figure. The one sentence on it
    is the reason, and the reason is read off the record. */
 
-const JOB_CARD = 52;      // one offer: two lines
+const JOB_CARD = 96;      // one offer: a card, since there are one or two
 
 /* The small map on a row: you in the middle, the dock out along its bearing.
    A picture of *which way*, which is the thing a list of names cannot say. */
@@ -40,10 +40,12 @@ function jobCompass(cx, cy, r, bearing, colour, here) {
 }
 
 const jobRange = j => j.here ? "come back with it"
+  : j.range ? String(j.bearing).padStart(3, "0") + "\u00b0  \u00b7  " + j.range
   : j.dist.toLocaleString("en-US") + "  ·  " +
     String(j.bearing).padStart(3, "0") + "°";
 
 function jobReason(j) {
+  if (j.why) return j.why;
   if (j.lost > 1) return j.lost + " convoys lost";
   if (j.lost === 1) return "a convoy was lost";
   return "always short";
@@ -69,10 +71,11 @@ function takenBand(st, full, y0) {
     ctx.fillStyle = j.colour; ctx.globalAlpha = 0.9;
     ctx.fillRect(x, y - 9, 9, 9);
     ctx.restore();
-    fitText(j.left + " " + j.mat + "  →  " + j.name, x + 18, y, SIZE.cap,
+    fitText(j.carry ? j.left + " " + j.mat + "  →  " + j.name
+                    : j.kindName + "  →  " + j.name, x + 18, y, SIZE.cap,
             HUD_CASH, "left", 1, 300, "0.06em");
     // What is in the hold toward it: the number that says whether to go yet.
-    fitText(j.aboard >= j.left ? "aboard" : j.aboard + " aboard",
+    if (j.carry) fitText(j.aboard >= j.left ? "aboard" : j.aboard + " aboard",
             x + 330, y, SIZE.cap, j.aboard >= j.left ? HUD_CASH : AMBER_DIM,
             "left", 0.8, 110);
     fitText(jobRange(j), x + 450, y, SIZE.cap, AMBER_DIM, "left", 0.8, 180);
@@ -103,17 +106,16 @@ HUD.drawJobs = function (st, dt) {
   const y0 = PAGE.TOP;
   const cards = Math.max(1, offers.length);
   const h = PAGE.HEAD + cards * JOB_CARD + PAGE.PAD - 6;
-  panel(full.x, y0, full.w, h, VIOLET, "WANTED NEAR HERE",
-        offers.length ? "SELL IT THERE — THE FIGURE IS ON TOP" : "");
+  panel(full.x, y0, full.w, h, VIOLET, J.board || "NO JOBS HERE", "");
   if (!offers.length) {
-    fitText("nothing this dock knows of is short of anything. a lost convoy " +
-            "changes that.", full.x + PAGE.PAD, y0 + PAGE.HEAD + 24, SIZE.cap,
+    fitText(J.board ? "nothing today."
+              : st.atHomeDock ? "your own station has no work. other stations do."
+              : "this station has no work. others do.", full.x + PAGE.PAD, y0 + PAGE.HEAD + 24, SIZE.cap,
             VIOLET_DIM, "left", 0.7, full.w - PAGE.PAD * 2);
   }
   const full3 = J.taken.length >= J.max;
   offers.forEach((j, i) => {
     const top = y0 + PAGE.HEAD + i * JOB_CARD;
-    const y1 = top + 16, y2 = top + 38;
     const x = full.x + PAGE.PAD;
     if (i % 2 === 1) {
       ctx.save();
@@ -121,26 +123,20 @@ HUD.drawJobs = function (st, dt) {
       ctx.fillRect(full.x + 1, top - 4, full.w - 2, JOB_CARD);
       ctx.restore();
     }
-    jobCompass(x + 18, top + 22, 16, j.bearing, j.flagColour, j.here);
-    ctx.save();
-    ctx.fillStyle = j.colour; ctx.globalAlpha = 0.9;
-    ctx.fillRect(x + 50, y1 - 9, 9, 9);
-    ctx.restore();
-    fitText(j.n + " " + j.mat, x + 66, y1, SIZE.cap, j.colour, "left", 1, 170, "0.08em");
-    fitText(j.here ? "BRING IT HERE" : "TO " + j.name, x + 250, y1, SIZE.cap,
-            VIOLET, "left", 1, 220, "0.08em");
-    ctx.save();
-    ctx.fillStyle = j.flagColour; ctx.globalAlpha = 0.9;
-    ctx.fillRect(x + 490, y1 - 9, 9, 9);
-    ctx.restore();
-    fitText(j.flag, x + 506, y1, SIZE.cap, j.flagColour, "left", 0.85, 120, "0.08em");
-    fitText(jobReason(j), x + 66, y2, SIZE.cap, VIOLET_DIM, "left", 0.75, 180);
-    fitText(jobRange(j) + (j.known || j.here ? "" : "   ·   not on your chart"),
-            x + 250, y2, SIZE.cap, AMBER_DIM, "left", 0.8, 380);
-    label("+" + hudMoney(j.pay), full.x + full.w - PAGE.PAD - 110, top + 28,
+    const mid = top + JOB_CARD / 2 - 4;
+    jobCompass(x + 34, mid, 30, j.bearing, j.flagColour, j.here);
+    const tx = x + 88, tw = full.w - PAGE.PAD * 2 - 88 - 230;
+    fitText(j.kindName, tx, top + 16, SIZE.cap, j.flagColour, "left", 0.9, tw, "0.12em");
+    fitText(j.carry ? j.n + " " + j.mat + (j.here ? "  \u2014  BRING IT HERE" : "  TO  " + j.name)
+                    : j.name,
+            tx, top + 42, SIZE.head, VIOLET, "left", 1, tw, "0.06em");
+    fitText(jobReason(j) + "   \u00b7   " + jobRange(j) +
+            (!j.carry || j.known || j.here ? "" : "   \u00b7   not on your chart"),
+            tx, top + 66, SIZE.cap, AMBER_DIM, "left", 0.85, tw);
+    label("+" + hudMoney(j.pay), full.x + full.w - PAGE.PAD - 116, mid + 6,
           SIZE.val, HUD_CASH, "right", 0.95);
-    button(full3 ? "FULL" : "TAKE", full.x + full.w - PAGE.PAD - 46, top + 22,
-           92, 34, full3 ? VIOLET_LOW : HUD_CASH,
+    button(full3 ? "FULL" : "TAKE", full.x + full.w - PAGE.PAD - 46, mid,
+           92, 40, full3 ? VIOLET_LOW : HUD_CASH,
            full3 ? null : () => st.onTakeJob && st.onTakeJob(j.id),
            false, !full3);
   });

@@ -705,8 +705,8 @@ function missionBands(st, full, y0) {
   /* ── the long list ─────────────────────────────────────────────────────
      What the manifest becomes. Six parts you were told to fetch, then eleven
      you were never told existed: the two nobody sells and the nine kept on
-     shelves hundreds of thousands of units out. None of them is on the
-     workbench and none is on a shelf near home, so until this list there was
+     shelves hundreds of thousands of units out. None of them is on a
+     shelf at home, so until this list there was
      no surface in the game where a player could *meet* the best part in any
      category — and a part you have never met is not a reason to fly anywhere.
 
@@ -718,10 +718,10 @@ function missionBands(st, full, y0) {
      eighty pixels this page has not got, and the screen is a thousand wide at
      its narrowest. */
   const LL = st.longList || [];
-  if (finished && LL.length) {
+  if (LL.length) {
     const ly = tail + PAGE.STEP;
     const rows = Math.ceil(LL.length / 2);
-    panel(full.x, ly, full.w, PANEL_H(rows), AMBER, "NOT FOR SALE HERE",
+    panel(full.x, ly, full.w, PANEL_H(rows), AMBER, "WHERE THE PARTS ARE",
           LL.filter(p => p.have).length + " / " + LL.length);
     const colW = (full.w - PAGE.PAD * 2) / 2;
     LL.forEach((p, i) => {
@@ -786,7 +786,7 @@ HUD.drawMissions = function (st, dt) {
             finished
               ? (LL.length
                    ? LL.filter(p => p.have).length + " OF " + LL.length +
-                     " HARD-TO-FIND PARTS"
+                     " PARTS"
                    : "THE STATION IS WHOLE")
               : done + " OF " + need + " ROOMS RUNNING",
             "", SHIP_TONE);

@@ -120,7 +120,7 @@ let carrying = false;
 
 const scrollingPage = () =>
   state === "almanac" || state === "chart" || state === "hangar" ||
-  state === "inventory" || state === "craft" || state === "refit" ||
+  state === "inventory" || state === "refit" ||
   state === "record" || state === "ship" || state === "sector" ||
   // The wormhole page is the map, so it pans and zooms like it.
   state === "wormhole" || state === "stationinv";
@@ -155,9 +155,6 @@ canvas.addEventListener("wheel", e => {
     surveyHUD.sectorScrollBy(px, surveyHUD.sectorHeight || 0,
                              surveyHUD.sectorView || 1);
     e.preventDefault();
-  } else if (state === "craft") {
-    surveyHUD.craftDragBy(px);
-    e.preventDefault();
   } else if (state === "stationinv") {
     const sub = surveyHUD.stationTab ? surveyHUD.stationTab() : "ship";
     if (sub === "inventory") {
@@ -172,8 +169,6 @@ canvas.addEventListener("wheel", e => {
     } else if (sub === "ship") {
       surveyHUD.shipScrollBy(px, surveyHUD.shipHeight || 0,
                              surveyHUD.shipView || 1);
-    } else if (sub === "craft") {
-      surveyHUD.craftDragBy(px);
     } else if (sub === "chart") {
       wheelZoom(e, px);
     }
@@ -266,7 +261,6 @@ canvas.addEventListener("pointermove", e => {
     surveyHUD.sectorScrollBy(-dy, surveyHUD.sectorHeight || 0,
                              surveyHUD.sectorView || 1);
   }
-  else if (state === "craft") surveyHUD.craftDragBy(-dy);
   else if (state === "refit" || state === "landed") {
     surveyHUD.marketScrollBy(-dy, surveyHUD.marketHeight || 0,
                              surveyHUD.marketView || 1);
@@ -286,7 +280,7 @@ canvas.addEventListener("pointermove", e => {
       surveyHUD.sectorScrollBy(-dy, surveyHUD.sectorHeight || 0, surveyHUD.sectorView || 1);
     } else if (sub === "ship") {
       surveyHUD.shipScrollBy(-dy, surveyHUD.shipHeight || 0, surveyHUD.shipView || 1);
-    } else if (sub === "craft") surveyHUD.craftDragBy(-dy);
+    }
   }
   pageDrag.x = p.x; pageDrag.y = p.y;
   e.preventDefault();

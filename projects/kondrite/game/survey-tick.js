@@ -358,6 +358,7 @@ function surveyTick(dt) {
   surv.quiet = me.thrusting ? 0 : surv.quiet + dt;
   // Where the ship on the line has got to. See `towTick`.
   towTick(dt);
+  jobsTick();
   /* The three verbs that leave something running. The cloak is the only one
      with a rule attached: firing ends it, and `me.firedAt` is set by the
      trigger rather than read from the key, so a shot from any weapon counts

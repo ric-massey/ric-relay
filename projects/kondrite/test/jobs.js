@@ -116,14 +116,15 @@ function boot(search, store) {
 
 /* A dock that has neighbours with something to ask for. The generator decides
    where the stations are, so the test goes looking rather than assuming. */
-function findDock(g) {
+function findDock(g, kind) {
   const C = g.cf.chunkSize();
   for (let r = 4; r < 60; r++) {
     for (let cx = -r; cx <= r; cx++) for (let cy = -r; cy <= r; cy++) {
       if (Math.max(Math.abs(cx), Math.abs(cy)) !== r) continue;
       for (const st of g.cf.chunk(cx, cy).stations) {
         g.cf.survey().docked = st;
-        if (g.cf.jobs.offers().some(o => !o.here)) return st;
+        if (g.cf.jobs.board(st) === (kind || "deliver") &&
+            g.cf.jobs.offers().some(o => o.kind === (kind || "deliver") && !o.here)) return st;
       }
     }
   }
@@ -138,7 +139,7 @@ const dock = findDock(g);
 check(!!dock, "no station in sixty chunks had a neighbour short of anything");
 if (dock) {
   const offers = g.cf.jobs.offers();
-  check(offers.length > 0 && offers.length <= 4, "a board shows one to four rows, not " + offers.length);
+  check(offers.length > 0 && offers.length <= 2, "a board shows one or two jobs, not " + offers.length);
   const around = g.cf.jobs.around();
   for (const o of offers) {
     const st = o.here ? dock : around.find(a => Math.round(a.x) === o.x && Math.round(a.y) === o.y);
@@ -239,7 +240,7 @@ if (dock) {
   g.cf.screen("jobs");
   g.cf.draw();
   const words = g.drawn().join(" | ");
-  check(/WANTED NEAR HERE/.test(words), "the board did not draw its panel");
+  check(/FREIGHT OFFICE/.test(words), "the board did not draw its panel");
   check(/YOUR JOBS/.test(words), "the board did not draw what you are carrying");
   check(words.indexOf(g.cf.jobs.name(dock)) >= 0, "the board does not say which dock it is");
   const taps = g.cf.taps ? g.cf.taps() : [];
@@ -278,6 +279,172 @@ if (dock) {
       check(!t3.some(j => j.key === "unobtainium"), "a book planted a job for a material that does not exist");
       check(t3.every(j => j.left <= j.n && j.pay <= 1e6 && j.name.length <= 24 && j.faction === "free"),
             "a hand-edited job came in unclamped");
+    }
+  }
+}
+
+// ── 8. not everywhere, and one kind of work at each ────────────────────────
+{
+  const n = {}, shelf = []; let all = 0;
+  const q = boot("?debug=1&seed=77");
+  q.cf.start("survey", 1);
+  for (let x = -45; x <= 45; x++) for (let y = -45; y <= 45; y++) {
+    for (const st of q.cf.chunk(x, y).stations) {
+      if (Math.hypot(st.x, st.y) < 2000) continue;
+      const k = q.cf.jobs.board(st);
+      n[k] = (n[k] || 0) + 1; all++;
+      check(q.cf.jobs.board({ x: st.x, y: st.y }) === k, "a board is not a function of where it is");
+      shelf.push(q.cf.stationParts(st));
+    }
+  }
+  check(n[null] / all > 0.3 && n[null] / all < 0.5,
+        "four docks in ten should have no board: " + n[null] + " of " + all);
+  for (const k of ["deliver", "favour", "hunt", "salvage", "tow", "escort", "scout"]) {
+    check(n[k] > 0, "no dock in the sector deals in " + k);
+  }
+  const home = { x: 0, y: 0, home: true };
+  const hs = q.cf.chunk(0, 0).stations.find(s => s.home) || home;
+  check(q.cf.jobs.board(hs) === null, "your own station has a job board");
+  check(q.cf.stationParts(hs).length === 0, "your own station sells parts");
+  const kinds = shelf.map(p => p.filter(k => k !== "towrig").length);
+  const mean = kinds.reduce((a, b) => a + b, 0) / kinds.length;
+  check(mean > 1.6 && mean < 2.4, "a station should sell about two parts, not " + mean.toFixed(2));
+  check(Math.max(...kinds) <= 4 && Math.min(...kinds) >= 1, "a shelf is empty or a warehouse");
+  check(shelf.every(p => p.includes("towrig")), "a shelf has no tow rig on it");
+  // MK2 is midgame, and nothing findable is nearer.
+  for (let i = 0; i < 800; i++) {
+    check(q.cf.cachePart(1.3, true, 159000) === null, "a cache near home holds a part");
+  }
+  let mk2 = 0, mk3 = 0;
+  for (let i = 0; i < 800; i++) {
+    const m = q.cf.cachePart(0.3, true, 200000);
+    if (m && m.key === "tractorrig") mk2++;
+    if (m && m.key === "heavyrig") mk3++;
+  }
+  check(mk2 > 20, "the MK2 is not in the caches past 160,000: " + mk2);
+  check(mk3 === 0, "the MK3 is in a cache nearer than 320,000");
+  console.log("  boards " + JSON.stringify(n) + " of " + all + " - " + mean.toFixed(2) + " parts a shelf");
+}
+
+// ── 9. each kind is a real thing, and is done by doing it ──────────────────
+for (const kind of ["hunt", "salvage", "scout", "tow"]) {
+  const q = boot("?debug=1&seed=77");
+  q.cf.start("survey", 1);
+  const s = q.cf.survey();
+  const at = findDock(q, kind);
+  check(!!at, "no " + kind + " board in sixty chunks had anything on it");
+  if (!at) continue;
+  const o = q.cf.jobs.offers().find(x => x.kind === kind);
+  const known0 = s.known.size;
+  check(q.cf.jobs.take(o.id) === true, "a " + kind + " could not be taken");
+  const j = s.jobs.taken[0];
+  check(j && j.kind === kind, "the " + kind + " is not in the book");
+  if (!j) continue;
+  check(q.cf.jobs.line(j)[0].length > 0, "a " + kind + " has no line");
+  q.cf.saveBook();
+  const again = boot("?debug=1&seed=77", q.store);
+  again.cf.start("survey", 1);
+  check(JSON.stringify(again.cf.survey().jobs.taken) === JSON.stringify(s.jobs.taken),
+        "a taken " + kind + " did not survive the book");
+  q.cf.screen("jobs"); q.cf.draw();
+  check(/YOUR JOBS/.test(q.drawn().join(" | ")), "the board did not draw a taken " + kind);
+  const cash = s.cash;
+  if (kind === "hunt") {
+    q.cf.jobs.boss("L999,999", true);
+    check(s.jobs.taken.length === 1, "another boss finished the hunt");
+    q.cf.jobs.boss(j.ref, true);
+  } else if (kind === "salvage") {
+    q.cf.jobs.opened("nothing");
+    check(s.jobs.taken.length === 1, "another cache finished the salvage");
+    q.cf.jobs.opened(j.ref);
+  } else if (kind === "scout") {
+    check(s.known.size === known0, "a scouting job gave away where the landmark is");
+    q.cf.find(j.ref);
+  } else {
+    const id = "job" + j.ref;
+    const d = s.dropped.find(x => x.id === id);
+    check(!!d && d.hull, "a tow put no hull out there");
+    check(again.cf.survey().dropped.some(x => x.id === id), "the hull did not survive the book");
+    s.dropped = s.dropped.filter(x => x.id !== id);
+    s.tow = { key: d.key, name: d.name, id, x: d.x, y: d.y, a: 0 };
+    check(q.cf.jobs.goal(j).x === j.fx, "with the hull on the line the arrow is not the yard");
+    q.cf.jobs.docked({ x: j.fx + 5000, y: j.fy });
+    check(s.jobs.taken.length === 1, "somebody else's dock took the hull");
+    q.cf.jobs.docked({ x: j.fx, y: j.fy });
+    check(!s.tow, "the yard did not take the hull off the line");
+    check(!s.owned.has(d.key), "the job's hull ended up in your hangar");
+    s.docked = at;
+    check(!q.cf.jobs.find("tow", at).some(x => x.ref === j.ref), "the same hull was asked for twice");
+  }
+  check(s.jobs.taken.length === 0, "a finished " + kind + " is still on the list");
+  check(s.cash >= cash + j.pay, "a " + kind + " did not pay");
+}
+
+// A hunt somebody else finished, and a dropped tow.
+{
+  const q = boot("?debug=1&seed=77");
+  q.cf.start("survey", 1);
+  const s = q.cf.survey();
+  findDock(q, "hunt");
+  const o = q.cf.jobs.offers().find(x => x.kind === "hunt");
+  q.cf.jobs.take(o.id);
+  const cash = s.cash;
+  q.cf.jobs.boss(o.ref, false);
+  check(s.jobs.taken.length === 0 && s.cash === cash, "a hunt somebody else finished paid or stayed");
+  findDock(q, "tow");
+  const t = q.cf.jobs.offers().find(x => x.kind === "tow");
+  q.cf.jobs.take(t.id);
+  q.cf.jobs.drop(t.id);
+  check(!s.dropped.some(d => d.id === "job" + t.ref), "a dropped tow left its hull behind");
+  // And one something else took.
+  q.cf.jobs.take(t.id);
+  s.dropped = [];
+  q.cf.jobs.turn();
+  check(s.jobs.taken.length === 0, "a tow outlived its hull");
+}
+
+// An escort: flown, with the hauler really going there.
+{
+  const q = boot("?debug=1&seed=77");
+  q.cf.start("survey", 1);
+  const s = q.cf.survey();
+  const at = (() => { const C = [];
+    for (let x = -20; x <= 20; x++) for (let y = -20; y <= 20; y++)
+      for (const st of q.cf.chunk(x, y).stations) if (q.cf.jobs.board(st) === "escort") C.push(st);
+    return C[0]; })();
+  check(!!at, "no convoy desk near home");
+  if (at) {
+    const me = q.cf.live().ships[0];
+    me.x = at.x; me.y = at.y; me.vx = me.vy = 0;
+    q.step(3);
+    s.traffic.length = 0;
+    s.traffic.push({ kind: "freight", role: "freight", faction: "free", hull: "hopper",
+                     x: at.x + 600, y: at.y, vx: 0, vy: 0, a: 0, from: { x: at.x, y: at.y },
+                     to: { x: at.x + 9000, y: at.y }, leg: 1, speed: 200, hp: 40, maxHp: 40,
+                     cargo: ["iron"], cool: 1, doom: 0, guards: 0, space: 0, phase: 1 });
+    s.docked = at;
+    const o = q.cf.jobs.find("escort", at)[0];
+    check(!!o, "a hauler outside and nothing to escort");
+    if (o) {
+      check(q.cf.jobs.take(o.id) === true, "an escort could not be taken");
+      const t = s.traffic.find(x => x.jobId === o.id);
+      check(!!t && t.jobTo.x === o.x, "nobody was told where to go");
+      const d0 = Math.hypot(t.x - o.x, t.y - o.y);
+      q.cf.screen("playing");
+      for (let i = 0; i < 1200 && s.jobs.taken.length; i++) {
+        me.x = t.x - 900; me.y = t.y - 900; me.vx = me.vy = 0; me.hull = 3;
+        s.water = 900; s.food = 900;
+        q.step();
+      }
+      const d1 = Math.hypot(t.x - o.x, t.y - o.y);
+      check(d1 < d0 - 1500, "the hauler did not fly toward the dock it named: " + Math.round(d0) + " to " + Math.round(d1));
+      if (s.jobs.taken.length) {
+        t.x = o.x + 300; t.y = o.y; me.x = t.x; me.y = t.y;
+        const cash = s.cash;
+        q.cf.jobs.tick();
+        check(!s.jobs.taken.length && s.cash === cash + o.pay, "the escort got in and was not paid");
+        check(!t.jobTo, "the hauler is still under orders");
+      }
     }
   }
 }

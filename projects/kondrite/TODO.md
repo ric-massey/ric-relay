@@ -24,6 +24,12 @@ laws, bounties, and the people, whose provinces can add up to a cause and, rarel
 a flag of their own — with the visuals doing the talking on Ric's instruction.
 Important NPCs and §29 onward are still brief.
 
+**2026-11-30, from Ric:** crafting out, home sells no parts and other stations
+about two, MK2 found at midgame, jobs rebuilt as seven kinds that only some
+stations offer — all built (README, "Find and buy" and "Jobs"). **A teacher on
+the left of the screen is being worked on in another thread.** A main story was
+offered and turned down: *"i want people to do what they want to do"*.
+
 ---
 
 ## Watching a new player — 2026-11-12

@@ -203,6 +203,8 @@ function afterGate() {
 
 function objectiveTarget() {
   /* A hull already on the line: the errand is the dock, not the wreck. */
+  const towed = surv.tow ? hullJob(surv.tow) : null;
+  if (towed) return { key: "job", name: towed.from, x: towed.fx, y: towed.fy };
   if (surv.tow) {
     return { key: "tow", name: "YOUR OWN DOCK",
              x: HOME_STATION.x, y: HOME_STATION.y };
@@ -226,7 +228,13 @@ function objectiveTarget() {
      place, so it gets units — "a delivery is not a search". During the
      opening the manifest keeps the arrow; the job is on the missions page. */
   const job = stationWhole() ? jobTracked() : null;
-  if (job) return { key: "job", name: job.name, x: job.x, y: job.y };
+  if (job) {
+    const g = jobGoal(job);
+    const at = { key: "job", name: job.name, x: g.x, y: g.y };
+    // A scout's landmark is a search, and the arrow gives a band for one.
+    if (job.kind === "scout") at.vague = true;
+    return at;
+  }
   if (stationWhole()) {
     if (mk1Wanted()) {
       return { key: "tractormk1", name: surv.mk1Site.name,
@@ -276,6 +284,11 @@ const bearingTo = (me, t) =>
   Math.round(((Math.atan2(t.y - me.y, t.x - me.x) * 180) / Math.PI + 450) % 360);
 
 function objective() {
+  const towed = surv.tow ? hullJob(surv.tow) : null;
+  if (towed) {
+    const [text, sub, brief] = jobLine(towed);
+    return { text, sub, brief, colour: CASH };
+  }
   if (surv.tow) {
     /* And how to get out from under it, on the line that is already on the
        screen. A pilot who does not know they can drop it is a pilot flying a
@@ -302,10 +315,8 @@ function objective() {
   }
   const job = stationWhole() ? jobTracked() : null;
   if (job) {
-    return { text: job.left + " " + matSpec(job.key).name + " TO " + job.name,
-             sub: "sell it there " + '\u2014' + " " + money(job.pay) +
-                  " on top of the sale",
-             brief: "a delivery", colour: CASH };
+    const [text, sub, brief] = jobLine(job);
+    return { text, sub, brief, colour: CASH };
   }
   if (stationWhole()) {
     if (mk1Wanted()) {
@@ -526,7 +537,7 @@ function surveyParts(dt) {
           gameSound("hit", pt.x, pt.y);
           if (surveyHUD) {
             surveyHUD.notify("NOTHING TO TOW IT WITH",
-                             "fit a TOW RIG \u2014 any shelf has one \u2014 or " +
+                             "fit a TOW RIG \u2014 any station but yours has one \u2014 or " +
                              "come back in a hauler", "#ff8f77", 11);
           }
         }
@@ -545,8 +556,10 @@ function surveyParts(dt) {
       addShake(5);
       if (surveyHUD) {
         surveyHUD.notify(pt.name + " ON THE LINE",
-                         "tow it to your own dock \u2014 it is not yours " +
-                         "until it is in the hangar", CASH, 11);
+                         hullJob(surv.tow)
+                           ? "tow it to " + hullJob(surv.tow).from
+                           : "tow it to your own dock \u2014 it is not yours " +
+                             "until it is in the hangar", CASH, 11);
       }
       saveSurveyBook();
       continue;

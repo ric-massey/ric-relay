@@ -196,7 +196,7 @@ const SHAPES = [
    lanes' question is answered by standing in one. */
 const MENU_PAGES = ["title", "modes", "levels", "paused", "controls",
                     "thumb", "board"];
-const SURVEY_PAGES = ["chart", "inventory", "missions", "almanac", "craft",
+const SURVEY_PAGES = ["chart", "inventory", "missions", "almanac",
                       "lore", "refit", "hangar", "landed", "arcade"];
 
 /* A tap that cannot be pressed, for one of the four reasons a rectangle can be
@@ -300,7 +300,6 @@ for (const shape of SHAPES) {
   const hud = cf.hud();
   const surv = cf.survey();
   for (const page of SURVEY_PAGES) {
-    if (page === "craft" && hud.craftOpened) hud.craftOpened();
     if (page === "chart" && hud.chartOpened) hud.chartOpened();
     /* Two pages are *about* something and draw nothing without it. Setting them
        up is the difference between walking them and walking past them: both
@@ -366,7 +365,6 @@ for (const shape of SHAPES) {
                        name: "A PIN WITH A LONG NAME " + i, colour: "#ffcb42" });
   }
   for (const page of SURVEY_PAGES) {
-    if (page === "craft" && hud.craftOpened) hud.craftOpened();
     if (page === "chart" && hud.chartOpened) hud.chartOpened();
     cf.screen(page);
     cf.draw();

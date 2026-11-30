@@ -954,6 +954,9 @@ function wantOf(t, dt) {
   t.think = (t.think || 0) - dt;
   const spec = ROLES[t.role || t.kind] || ROLES.freight;
 
+  // A hauler you took on (jobs.js) goes where it said it would.
+  if (t.jobTo) { t.mark = t.jobTo; t.markKind = "station"; return t.jobTo; }
+
   /* Whatever it decided last time, while that thing still exists. A target
      that has been destroyed drops the want back to the route. */
   if (t.mark && t.markKind) {
@@ -1145,6 +1148,8 @@ function lootNear(t, reach) {
 /* Getting there. Most wants are satisfied by arriving, and what arriving *does*
    is where the economy hears about any of it. */
 function arrived(t, goal) {
+  // Its arrival is the job's to notice (`jobsTick`), before it unloads.
+  if (t.jobTo) return;
   const spec = ROLES[t.role || t.kind] || ROLES.freight;
   /* Docked with an empty hold: it loads, and so does its convoy, and the
      next want is somewhere else. Haulers only ever had what they were born

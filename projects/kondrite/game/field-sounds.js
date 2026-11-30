@@ -134,7 +134,7 @@ function fieldJobs() {
   const first = fieldReady.surv !== surv;
   if (first) fieldReady = { surv, ids: new Set() };
   const taken = surv.jobs ? surv.jobs.taken : [];
-  const now = new Set(taken.filter(j => (surv.hold[j.key] || 0) >= j.left).map(j => j.id));
+  const now = new Set(taken.filter(j => j.key && (surv.hold[j.key] || 0) >= j.left).map(j => j.id));
   if (!first && state === "playing") {
     for (const id of now) if (!fieldReady.ids.has(id)) { playSfx("manifest", 0, false); break; }
   }

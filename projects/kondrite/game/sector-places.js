@@ -865,7 +865,8 @@ function surveyCaches(dt) {
        cannot change between one frame and the next while you are sitting on
        top of it deciding whether to make room. */
     if (c.part === undefined) {
-      const roll = cachePart(depthAt(c.x, c.y), !!c.rich);
+      const roll = cachePart(depthAt(c.x, c.y), !!c.rich,
+                             Math.hypot(c.x - HOME_STATION.x, c.y - HOME_STATION.y));
       c.part = roll ? roll.key : null;
     }
     /* And the refusal comes *before* the cache opens rather than after. A part
@@ -899,6 +900,7 @@ function surveyCaches(dt) {
       picked(moduleSpec(c.part).name, 1, "in CARGO", "#a08cff");
     }
     surv.opened.add(c.id || ("lev" + i));
+    jobOpened(c.id);
     surv.caches.splice(i, 1);
     dropEchoAt(c.x, c.y);
     surv.t.looted = true;
@@ -933,7 +935,9 @@ function surveyStations() {
      to it is what a ship you died in now costs. Ric, 2026-11-13, on hull
      loss: *"you would have to be able to tow it."* This is the end of that
      sentence — a tow is only a tow until it is in the dock. */
-  if (surv.docked && surv.docked.home && surv.tow) {
+  if (surv.docked && surv.docked !== wasDocked) jobDocked(surv.docked);
+  // A hull that is somebody's job goes to their dock and not into your hangar.
+  if (surv.docked && surv.docked.home && surv.tow && !jobHull(surv.tow)) {
     const got = surv.tow;
     surv.owned.add(got.key);
     surv.tow = null;
@@ -955,9 +959,7 @@ function surveyStations() {
      the comparison this would be a set rebuilt sixty times a second. */
   if (surv.docked && surv.docked !== wasDocked) {
     let news = false;
-    for (const m of MODULES) {
-      if (sellsIt(m) && m.deep <= stationDepth() && markSeen(m.key)) news = true;
-    }
+    for (const key of stationParts(surv.docked)) if (markSeen(key)) news = true;
     // Written once, for the whole shelf.
     if (news) saveSurveyBook();
   }

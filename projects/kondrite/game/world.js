@@ -854,9 +854,6 @@ function menuKey(code) {
       return;
     }
     if (code === "KeyL") { state = "almanac"; return; }
-    if (code === "KeyB") {
-      state = "craft"; surveyHUD && surveyHUD.craftOpened(); return;
-    }
     if (code === "KeyM") {
       state = "chart"; surveyHUD && surveyHUD.chartOpened(surveyState()); return;
     }
@@ -868,9 +865,6 @@ function menuKey(code) {
       state = "ship"; surveyHUD && surveyHUD.shipOpened(); return;
     }
     if (code === "KeyL") { state = "almanac"; return; }
-    if (code === "KeyB") {
-      state = "craft"; surveyHUD && surveyHUD.craftOpened(); return;
-    }
     if (code === "KeyM") {
       state = "chart"; surveyHUD && surveyHUD.chartOpened(surveyState()); return;
     }
@@ -883,17 +877,6 @@ function menuKey(code) {
     if (code === "ArrowUp") {
       surveyHUD.cargoScrollBy(-60, surveyHUD.cargoHeight, surveyHUD.cargoView);
       return;
-    }
-  } else if (state === "craft") {
-    /* Back to the sector: building is a thing you do while flying, and the
-       world has been running the whole time you were in here. */
-    if (code === "Escape" || code === "KeyB") { state = "playing"; return; }
-    if (code === "Backspace" || code === "KeyG" || code === "KeyI") {
-      state = "inventory"; surveyHUD && surveyHUD.shipOpened(); return;
-    }
-    if (code === "KeyL") { state = "almanac"; return; }
-    if (code === "KeyM") {
-      state = "chart"; surveyHUD && surveyHUD.chartOpened(surveyState()); return;
     }
   } else if (state === "hangar") {
     if (code === "Escape" || code === "Backspace") { state = "refit"; return; }
@@ -1118,12 +1101,6 @@ function menuKey(code) {
       }
       if (code === "KeyG") {
         state = "ship"; surveyHUD && surveyHUD.shipOpened(); return;
-      }
-      // `B` for build. The workbench is you and your hold, so it opens
-      // anywhere — a bench you had to dock at could not be the answer to
-      // being two hundred thousand units from a station.
-      if (code === "KeyB") {
-        state = "craft"; surveyHUD && surveyHUD.craftOpened(); return;
       }
       /* Letting go of the hull on the line. `T` for tow, and it asks twice
          before anything happens — see `towLetGo`. */

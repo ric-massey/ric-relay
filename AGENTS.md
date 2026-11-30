@@ -1115,9 +1115,16 @@ nobody had linked was a page nobody could find.
   and messages go to the TRANSMISSIONS page** (the COMMS tab, `game/comms.js`;
   Ric, 2026-11-13: "you have to go to that page to see the information") — never
   onto the flight screen, which shows only a count that something is waiting.
-  **Every station has a JOBS room** (`game/jobs.js`, same date): an offer is a
-  real shortage and delivering is the ordinary sale — never invent a shortage
-  to have a job to show. README, "Jobs" and "Transmissions".
+  **Jobs are at some stations, never at home** (`game/jobs.js`; Ric, 2026-11-30:
+  "those are all really good jobs. but you cant get them everywhere"): each board
+  deals in one of seven kinds and shows one or two. Every job is something really
+  there — never invent one to have something to show — and none leads to another
+  ("i dont want a main story"). README, "Jobs" and "Transmissions".
+  **There is no crafting, home sells no parts, and other stations sell about two**
+  (same day, "remove crafting.. please"). What is on a shelf is `stationParts`, a
+  function of where the station is; the TOW RIG is on all but home's. The MK2 is
+  found past 160,000 units (`from`), and nothing findable is nearer. Don't put
+  the bench, a home shelf or a near MK2 back. README, "Find and buy".
   **Each station part also teaches its room** (2026-11-13): the spar lights
   the hangar, the coil the mouth, and the plate the dock; `LESSONS` in
   `game/factions.js` keeps one first-use errand per part on MISSIONS until

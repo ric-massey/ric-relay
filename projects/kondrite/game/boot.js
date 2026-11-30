@@ -213,7 +213,7 @@ if (debugOn) {
     // What a part is worth reaching for, and how you would get one.
     partWays: key => {
       const m = moduleSpec(key);
-      return m ? { buy: sellsIt(m), craft: craftsIt(m), find: findsIt(m),
+      return m ? { buy: sellsIt(m), find: findsIt(m),
                    boss: has(m, "boss") } : null;
     },
     // The yard and the scan, as the interface sees them.
@@ -266,7 +266,7 @@ if (debugOn) {
     /* The job board (jobs.js): what the dock you are at is offering, taking
        and dropping one, the turn that lapses them, and the book's copy. */
     jobs: {
-      offers: () => jobOffers(),
+      offers: () => jobOffers(true),
       take: id => takeJob(id),
       drop: id => dropJob(id),
       turn: () => jobsTurn(),
@@ -275,7 +275,12 @@ if (debugOn) {
       state: full => jobsState(full !== false),
       raw: () => surv && surv.jobs,
       name: st => stationName(st),
-      around: () => (surv && surv.docked ? stationsAround(surv.docked) : [])
+      around: () => (surv && surv.docked ? stationsAround(surv.docked) : []),
+      board: st => boardKind(st),
+      find: (kind, st) => JOB_FIND[kind](st),
+      tick: () => jobsTick(), goal: j => jobGoal(j), line: j => jobLine(j),
+      boss: (id, you) => jobBoss(id, you), opened: id => jobOpened(id),
+      docked: st => jobDocked(st)
     },
     /* The living world, for a harness that wants to run it fast: `turn` runs
        n political turns on a seeded generator, `state` is what the pages
@@ -481,9 +486,10 @@ if (debugOn) {
                                         that checks every part can actually be
                                         got hold of rather than merely claiming
                                         a way to be. */
-                                     get: [...(m.get || [])],
+                                     get: [...(m.get || [])], from: m.from || 0,
                                      inCachePool: findsIt(m) && !sellsIt(m) })),
-    allCrafts: () => CRAFTS.map(r => ({ out: r.out, need: { ...r.need } })),
+    stationParts: st => stationParts(st),
+    cachePart: (deep, rich, dist) => cachePart(deep, rich, dist),
     scanRange: () => scanRange(),
     // The five flags a ship can fly, for anything checking they are telling
     // themselves apart.

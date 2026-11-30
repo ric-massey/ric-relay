@@ -974,9 +974,6 @@ function render(dt) {
     // Anything still asking for the old page gets the one that replaced it.
     state = "inventory";
   }
-  if (state === "craft" && surv && surveyHUD) {
-    surveyHUD.drawCraft(surveyState(), dt || 0); return;
-  }
   if (state === "hangar" && surv && surveyHUD) {
     surveyHUD.drawHangar(surveyState(), dt || 0); return;
   }

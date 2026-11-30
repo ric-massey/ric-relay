@@ -343,10 +343,10 @@ Everything else on it is **visible, named, dark, and says what it wants**:
 | Part | Where its clue sends you | What it turns back on |
 |---|---|---|
 | Drive spar | a wreck field — somewhere a lot of ships stopped at once | the hangar: the only berth there is |
-| Fusion core | a binary pair, where nothing is ever dark | the counter: parts over it, at all |
+| Fusion core | a binary pair, where nothing is ever dark | the bay: a part fitted on the spot at home |
 | Ranging lens | a rogue world, with no star to warm it | the market: what the chart is paying |
 | Jump coil | wound around a gate | the mouth: every charted station, one dock away |
-| Signal beacon | a wreck still calling, long after anyone stopped listening | stock: the counter can call in what it has not got |
+| Signal beacon | a wreck still calling, long after anyone stopped listening | the index: RECORD names the nearest station you know that sells each part |
 | Ablative plate | deep inside the Leviathan, past its sentries | the dry dock: hull repairs |
 
 Six fetches and one payoff is a long way to walk on trust. Six fetches and six
@@ -371,8 +371,8 @@ and do with it; the missions page keeps that line, marked ▸, until it is done
 | Part | Its errand | Ticked by |
 |---|---|---|
 | Drive spar | open SHIPS | opening the hangar |
-| Fusion core | buy a part and fit it | fitting one |
-| Ranging lens | open JOBS and take one | taking a job |
+| Fusion core | fit a part here | fitting one |
+| Ranging lens | find JOBS at another dock | taking a job |
 | Jump coil | open WORMHOLE and jump | the mouth's own jump |
 | Signal beacon | open COMMS | opening the page — the station sends its first message when the beacon is lit |
 | Ablative plate | dock here and repair your hull | a repair |
@@ -476,44 +476,48 @@ result to the brief, §28 included.
 
 ### Jobs
 
-Every station has a **JOBS** room (`game/jobs.js`, `survey-hud/jobs.js`), built
-2026-11-13. Ric, the day before: *"quests are almost needed to show more of the
-world"* — and asked how a job should reach the player, he chose a board at
-stations. WORLD-IDEAS.md set the rule it is built to: a job has to agree with
-what is actually happening and change it, and nothing may invent a shortage to
-have something to show.
+`game/jobs.js`, `survey-hud/jobs.js`. Built 2026-11-13 as deliveries on every
+dock, and rebuilt 2026-11-30. Ric: *"i wish there werent as many jobs … or they
+find them at other stations and the jobs page needs more work"*, and shown more
+kinds: *"those are all really good jobs. but you cant get them everywhere"* and
+*"i dont want a main story i want people to do what they want to do"*.
 
-- **An offer is a real shortage.** The board at a dock lists the worst-off of
-  the stations within twenty chunks of it — read off the same generator the sky
-  is built from, so a dock knows of stations you have never seen — plus its own
-  need, which is the row that asks you to come back. The number is the one the
-  price is made of. Nothing short, nothing on the board, and the page says so.
-- **The reason is read off the record**: the convoys the living world says
-  were lost near that station, or else the station's own habit.
-- **Taking one puts the dock on your chart, by name.** That is what it is for.
-  Stations had no names before this; `stationName` is a function of where a
-  station is, so nothing is stored. The shop's subtitle carries it too.
-- **Delivering is the ordinary sale.** `sellSome` and `sellHold` call `jobSold`
-  and there is no second counter: the shortage eases by what a sale eases it,
-  the relief is recorded the way any relief is, and the bonus is the only thing
-  a job adds. It is paid once, when the count is met.
-- **A need that goes away without you lapses the job** — somebody's convoy got
-  there — and you are paid for the part you carried. One that sits two hours
-  (120 living turns) goes stale. Three at once; dropping one is free.
-- **The arrow follows the oldest job you took**, once the station is whole.
-  During the opening the manifest keeps the arrow and the jobs sit under it on
-  the missions page.
-- **The dock remembers.** `surv.jobs.done` is what you brought and where; the
-  board's subtitle says how much of it came to this dock.
+- **Not everywhere.** Home has no board and neither do about four docks in ten.
+  A board deals in one kind of work, the same kind every time (`boardKind`, a
+  function of where the station is), and shows one or two jobs.
+- **Nothing leads anywhere.** No job unlocks another and none is ever required.
+  Don't chain them into a story; he turned one down.
+- **Every job is something that is really there.** WORLD-IDEAS.md's rule: a job
+  has to agree with what is happening and change it. A board with nothing of its
+  kind falls back to a delivery, and failing that says "nothing today".
 
-The counts thin for dear goods (a board that asked for thirteen reactor cores
-was the first one it drew) and the pay sits at about 150 to 700 — placed against
-the hull ladder, where the first version paid a NEEDLE a trip. Neither is
-measured against a clock. `test/jobs.js` holds all of the above.
+| Board | The job | What makes it real | Done by |
+|---|---|---|---|
+| Freight office | bring cargo to a dock that is short | the number its price is made of | selling it there |
+| Envoy's desk | the same, for a flag that is cold with you | your standing below zero | selling it; pays +30 standing |
+| Hunters' hall | kill a boss | the nearest living lair that is not the poster's own | the kill |
+| Salvage yard | break a guarded post and open it | a cache nobody has opened; near the Leviathan, its hold | opening it |
+| Tow yard | bring a dead hull back | a wreck in a wreck field | docking it at the yard |
+| Convoy desk | see a hauler to another dock | a laden hauler outside now | being within 7,000 when it gets in |
+| Survey office | log a landmark | one that is not in your book | logging it |
 
-Only one kind exists: a delivery. Salvage, escort and rescue jobs are not built —
-a lost convoy leaves cargo that drifts off rather than a wreck that waits, so
-there is nothing durable yet for a salvage job to point at.
+- **A delivery is the ordinary sale.** `sellSome` and `sellHold` call `jobSold`
+  and there is no second counter; the bonus is all a job adds. A need that goes
+  away lapses the job and pays for what you carried; two hours (120 living
+  turns) makes one stale. The other kinds wait until they are done or gone.
+- **Taking one puts the place on your chart**, except a scout's landmark: its
+  position is what you are paid to find, so the card and the arrow give a
+  bearing and a band.
+- **A tow's hull is told apart by its id** (`job…`): it rides the same line by
+  the same rules as a hull you died in, never enters your hangar, and goes when
+  the job does. A pirate can take it, which ends the job.
+- **An escort is not in the book**, because a ship is not: closing the tab ends
+  it. Its hauler flies to the dock it named (`jobTo`) instead of the neediest.
+- Three at once, dropping is free, the arrow follows the oldest once the station
+  is whole. Payments are placed by eye and not measured against a clock.
+- **The dock remembers** what you did for it: `surv.jobs.done`.
+
+`test/jobs.js` holds all of the above, and the shelves and caches with it.
 
 ### Transmissions
 
@@ -608,6 +612,10 @@ ship's line says "lost" and not who did it.
 
 ### And then the hours after it
 
+(2026-11-30: the list below called NOT FOR SALE HERE is WHERE THE PARTS ARE now.
+Home sells nothing, so it lists every part, opens with the signal beacon, and
+names the nearest station you know that sells each one.)
+
 The manifest is the tutorial, and for a long time it was also the whole game —
 not because there was nothing else, but because everything else was invisible
 from the cockpit. Ric watched people spend ten to fifteen minutes working the
@@ -636,7 +644,7 @@ Four surfaces went quiet at the same moment, and all four are the same mistake:
   light drive's price mentions your station's second berth, and docking after the
   last part says that some parts are not sold anywhere near here.
 - **Eleven parts could not be met.** The shop will not advertise what it does not
-  stock, the workbench threw out everything it cannot build, and the almanac is a
+  stock, the workbench (since removed) threw out everything it could not build, and the almanac is a
   record rather than a shop. All three were right, and the result was that
   nothing picked up the job: the best part in every category, plus the two nobody
   sells at all, existed on no page in the game. `surv.seen` — the set whose
@@ -869,40 +877,40 @@ endless-space answer to a problem the fixed arena solved by hand: an entry that
 needs a configuration cannot depend on a single lucky spot when there is no
 single sector, so both are always somewhere ahead of you.
 
-### Build, find, buy — and what things cost
+### Find and buy — and what things cost
 
 Every part has at least one way in, and most have exactly one: **buy** it off a
-shelf (how far out that shelf is, is `deep`), **build** it at a workbench, or
-**find** it in a cache out in the dark. That is most of what makes a part feel
-like a part rather than a line in a shop.
+shelf, **find** it in a cache out in the dark, or take it off a **boss**.
 
-On 2026-11-12 Ric watched a new player and the whole economy came out of it:
-*"crafting can make finding parts feel pointless"*, then *"they are all way too
-cheap"* about the ships. Both were measurable.
+**There is no crafting.** It went on 2026-11-30, Ric: *"i think we remove
+crafting.. please"*, the workbench page and the CRAFTING tab with it. The bench
+made most of a shelf out of rocks, so nobody needed the shelf. Materials are for
+selling, for jobs, and (ice) for the melter. The SHIPWRIGHT almanac entry is now
+four working parts in four slots. Don't put building back.
 
-**Builds were an arbitrage.** Every material carries a value, so a recipe is a
-number — and priced against the shelf, nothing craftable was ever worth buying:
-29.6x on the grapple line, 27.6x on the EMP charge, 9.0x on the MK2 beam. Every
-build now costs **twice what it did**, by value rather than by more rock: where
-a recipe already wanted electronics, iridium or a core, those grew most, because
-the three you cannot mine are what an ingredient list is for. Cores are the one
-exception — a few in a hundred from a cache or a drone is rare enough that
-doubling them would make three builds a waiting game rather than a journey, so
-they went up by one each.
+**Home sells no parts and other stations sell about two.** Same day: *"your
+station doesnt have any parts … most other stations only have like 2 parts. so
+you have to go further to get more parts."* `stationParts` (`game/sector.js`) is
+a function of where the station is, so a station is known for something and only
+the count changes between deliveries. Measured over four seeds, 4,104 stations:
+1.9 a shelf; every common part is on one within about 27,000 of home, and
+nothing better is nearer than about 64,000. Bad sky stocks one more and leans to
+the good end. **The TOW RIG is on every shelf but home's as well**, so a lost
+hull can always be fetched. What you already own in an old save stays yours.
 
-**The tractor ladder got one way in per rung.** It was the only place in the
-game where a part was both findable and craftable, so it was where "finding
-feels pointless" actually bit:
+**Caches hold no part near home.** Each findable part has a `from`, the distance
+from home a cache must be at before it can hold one. Ric: *"mk2 needs to now be
+found and should be out far enough for midgame no startgame"*. Danger alone let
+any rough patch next door hold one. The tractor ladder:
 
 | rung | how you get one | |
 |---|---|---|
-| MK1 | given, and bought | the arrow after the gate leads to one, and any shop has them |
-| MK2 | built or found | a cache has them, and the workbench makes one |
-| MK3 | found, and hard to find | no shelf, no build, and `rare`, so only deep caches really carry one |
+| MK1 | given, and bought | the arrow after the gate leads to one, and some shops have them |
+| MK2 | found | guarded caches past 160,000; beginner's territory ends at 120,000 |
+| MK3 | found, and hard to find | past 320,000, and `rare` |
 
-The top of the ladder is the one thing in its category money cannot answer. The
-MK1 was also cut to about a third of the MK2's reach (170 → 119 units) so that
-the rungs you go out for are worth the trip.
+The WARP TUNER and RUNNING DARK start at 160,000 too. The MK1 reaches about a
+third of the MK2 (119 units to 340).
 
 **And the ships were pocket money.** A full skiff hold — 150 units — is worth
 about 480 as rock, 1,400 as wreck salvage, 2,060 out of a cache, so the first
@@ -932,14 +940,6 @@ refits, water and food all got dearer, not only hulls. The cut is even across
 sources, so the gap between mining a rock (3.20 → 2.48 a unit) and cracking a
 cache (13.75 → 11.00) is exactly where it was: flying somewhere dangerous pays
 the same multiple it always did.
-
-One knock-on worth knowing: a build is priced in materials and a part is priced
-in cash, so cutting material values makes every recipe look cheaper against the
-shelf. `test/survey.js` holds a ceiling — no build may be more than eighteen
-times under its part's shelf price — and it is what caught the grapple line
-afterwards at 20.5x. Its recipe was not the problem; it was priced above the MK2
-beam at 1,600 for "the cheapest verb in the game", so the shelf price came down
-to 1,100 instead.
 
 ### Where it is going: five verbs, four sizes
 

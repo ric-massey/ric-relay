@@ -167,7 +167,7 @@ function setupSurvey() {
     known: (() => {
       const known = new Map(carried && Array.isArray(book.known)
         ? book.known.map(e => [knownId(e.k, e.x, e.y), e]) : []);
-      dropGhostStations(known, jobsFromBook(carried ? book.jobs : null).taken);
+      dropGhostStations(known, jobsFromBook(carried ? book.jobs : null).taken.filter(isCarry));
       return known;
     })(),
     knownRev: 0,
@@ -595,6 +595,7 @@ function surveyFind(key) {
   if (!entry) return;
   surv.found.add(key);
   for (const lm of surv.landmarks) if (lm.key === key) lm.found = true;
+  jobLogged(key);
   for (const c of surv.contacts) if (c.key === key) c.resolved = true;
   if (surveyHUD) {
     surveyHUD.logged({ name: entry.name, note: entry.note,

@@ -88,7 +88,7 @@ const onlineMenuOpen = () => net.on && localPause && (
    clock stops anyway; what they needed was to be *pages* at all. */
 const SURVEY_PAGES = { chart: 1, inventory: 1, missions: 1, almanac: 1,
                        record: 1, ship: 1,
-                       craft: 1, lore: 1, refit: 1, hangar: 1, arcade: 1,
+                       lore: 1, refit: 1, hangar: 1, arcade: 1,
                        landed: 1, stationinv: 1, wormhole: 1, jobs: 1, comms: 1 };
 const surveyPage = () =>
   !!(mode && mode.survey && surv && !surv.death && SURVEY_PAGES[state]);

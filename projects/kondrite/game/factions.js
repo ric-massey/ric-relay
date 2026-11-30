@@ -50,7 +50,7 @@ const droppedName = d => {
    nearest, because an arrow that picked the older of two wrecks would send
    you past the closer one. */
 const lostHull = () => {
-  const list = (surv && surv.dropped || []).filter(d => d && d.hull);
+  const list = (surv && surv.dropped || []).filter(d => d && d.hull && !jobHull(d));
   if (list.length < 2) return list[0] || null;
   const me = ships[0];
   if (!me) return list[0];
@@ -145,7 +145,7 @@ const BANNER_PARTS = 3;
 function cheapestOnTheShelf() {
   const at = surv && surv.docked;
   if (!at) return Infinity;
-  if (at.home && !stationHas("counter")) return Infinity;
+  if (at.home) return Infinity;
   const shelf = shelfOf(at);
   if (!shelf || !shelf.parts) return Infinity;
   const deep = stationDepth();
@@ -250,7 +250,7 @@ const OPENING = [
                 surv.water < WATER_FULL * 0.25 &&
                 Math.hypot(ships[0].x, ships[0].y) > 25000,
     text: "YOUR TANK IS A LEASH",
-    sub: "an ice melter makes its own — the workbench can build one",
+    sub: "an ice melter makes its own — some stations sell one",
     colour: "#87d8ff" },
 
   /* The first time the sky turns on you. It used to fire at 60,000 units,
@@ -277,8 +277,7 @@ const OPENING = [
                LIGHT_DRIVE.cost + " it wants",
     colour: ICE_C },
 
-  /* And the shelf you cannot reach. Eleven parts in this game are not on the
-     workbench and not on any shelf inside the first sixty thousand units, and
+  /* And the shelf you cannot reach. Eleven parts in this game are not on any shelf inside the first sixty thousand units, and
      until now there was nowhere a player could meet one — so the best part in
      every category was something you could only get by accident. The list is
      on the missions page; this is the once that says so. */
@@ -296,8 +295,8 @@ const OPENING = [
 
   { key: "longlist",
     when: () => stationWhole() && !!surv.docked,
-    text: "SOME PARTS ARE NOT FOR SALE HERE",
-    sub: "the best of each kind is sold in worse sky — the missions page lists them",
+    text: "EVERY PART IS SOMEWHERE ELSE",
+    sub: "RECORD says which station you know sells which",
     colour: "#a08cff" }
 ];
 
@@ -346,8 +345,8 @@ const LESSONS = {
   /* Short on purpose: the missions page gives the line about thirty-five
      characters after "try it", and the first set ran off the end of it. */
   spar:   "open SHIPS and price a hull",
-  core:   "buy a part and fit it",
-  lens:   "open JOBS and take one",
+  core:   "fit a part here",
+  lens:   "find JOBS at another dock",
   coil:   "open WORMHOLE and jump",
   beacon: "open COMMS and read it",
   plate:  "repair your hull here"
@@ -708,144 +707,14 @@ function surveyFitting(dt) {
 const stationDepth = () =>
   surv && surv.docked ? shelfDepth(surv.docked.x, surv.docked.y) : 0;
 
-/* ── building one ─────────────────────────────────────────────────────────
-   Anywhere, out of what you are carrying. Not at a station: the ice melter's
-   entire reason to exist is being the answer when there is no station for two
-   hundred thousand units, and a workbench you have to dock at cannot be that.
-
-   What a build wants and what you have, as one object, so the page can draw
-   the answer instead of working it out itself. `canMake` is the short version
-   and `chainable` is the interesting one — whether an ingredient part is
-   something you could build right now out of what is left. */
-function craftState(key) {
-  const r = craftFor(key);
-  if (!r) return null;
-  const rows = Object.keys(r.need).map(k => ({
-    key: k, name: matSpec(k).name, colour: matSpec(k).colour,
-    want: r.need[k], have: surv.hold[k] || 0
-  }));
-  const short = rows.filter(row => row.have < row.want);
-  let part = null;
-  if (r.part) {
-    const pm = moduleSpec(r.part);
-    const held = storeCount(r.part) > 0;
-    part = { key: r.part, name: pm ? pm.name : r.part, have: held,
-             /* The nested case, answered rather than left to the player: if you
-                do not have the part but could build it out of what is left over,
-                the page offers to do both in one action. */
-             makeable: !held && !!craftFor(r.part) && canMake(r.part, r.need) };
-  }
-  return { out: key, rows, short: short.length, part,
-           ready: !short.length && (!part || part.have) };
-}
-
-/* Whether a build can be met, optionally with some of the hold already
-   spoken for by the build above it. `reserve` is that claim. */
-function canMake(key, reserve) {
-  const r = craftFor(key);
-  if (!r) return false;
-  if (r.part && storeCount(r.part) <= 0) return false;
-  for (const k of Object.keys(r.need)) {
-    const claimed = (reserve && reserve[k]) || 0;
-    if ((surv.hold[k] || 0) < r.need[k] + claimed) return false;
-  }
-  return true;
-}
-
-function craft(key) {
-  const st = craftState(key);
-  if (!st) { gameSound("hit"); return false; }
-  const r = craftFor(key);
-
-  /* One tap builds the ingredient too, when the ingredient is one step down and
-     you have the materials for both. Nobody should have to hold a chain in
-     their head — and two steps is the whole of the depth, so this can never
-     recurse further than once. */
-  if (r.part && storeCount(r.part) <= 0) {
-    if (!st.part || !st.part.makeable) {
-      chatter("Needs " + (st.part ? st.part.name : "a part") + " first.", "#ff8f77");
-      gameSound("hit");
-      return false;
-    }
-    if (!craftOne(r.part)) return false;
-  }
-  return craftOne(key);
-}
-
-/* The step itself: take the materials, take the part if there is one, hand over
-   the thing. Nothing here recurses. */
-/* Where a thing can be built. A common part is scrap and patience — you can do
-   it on the back of the ship with what is in the hold. Anything above common
-   wants a berth, a gantry and somebody else's tools, so it wants a station.
-
-   This is the rule that makes the workbench and the shop stop competing: out in
-   the dark you can keep yourself in plate and coils and guns indefinitely, and
-   the good things are a reason to go back in. */
-function craftHere(key) {
-  const m = moduleSpec(key);
-  if (!m) return false;
-  return m.rarity === "common" || !!surv.docked;
-}
-
-function craftOne(key) {
-  const r = craftFor(key);
-  if (!r || !canMake(key)) { gameSound("hit"); return false; }
-  if (!craftHere(key)) {
-    chatter(moduleSpec(key).name + " needs a station — only common parts can " +
-            "be built out here.", "#ff8f77");
-    gameSound("hit");
-    return false;
-  }
-  /* Room for what comes out, counted against the hold *after* the materials
-     it eats have left it — building something is usually a net saving, and
-     refusing a build that would have made room is the wrong answer. */
-  const frees = Object.keys(r.need).reduce((t, k) => t + r.need[k], 0) +
-                (r.part ? partWeight(r.part) : 0);
-  if (holdCap() - holdUsed() + frees < partWeight(key)) {
-    noRoomFor(key);
-    return false;
-  }
-  for (const k of Object.keys(r.need)) surv.hold[k] -= r.need[k];
-  if (r.part) storeAdd(r.part, -1);
-  storeAdd(key, 1);
-  surv.t.crafted = true;
-  const m = moduleSpec(key);
-  gameSound("win");
-  addShake(3);
-  chatter(m.name + " built" + (r.part ? " out of the " + moduleSpec(r.part).name : ""),
-          CASH);
-  surveyFind("shipwright");
-  saveSurveyBook();
-  return true;
-}
-
-/* What a material is an ingredient *for*. The reverse lookup, and the thing
-   that turns a strange part found a long way out into a lead rather than a
-   curiosity — you have three reactor cores and no idea why until something
-   tells you. */
-const usedIn = matKey => {
-  const out = CRAFTS
-    .filter(r => r.need[matKey])
-    .map(r => moduleSpec(r.out))
-    .filter(Boolean)
-    .map(m => m.name);
-  /* Ice is the exception, and it is the important one. Nothing is *built* out
-     of it — the melter drinks it, which is a use the build table cannot see
-     and the whole reason to keep a hold full of the cheapest thing there is. */
-  if (matKey === "ice") out.unshift("THE MELTER DRINKS IT");
-  return out;
-};
-
 function buyModule(key) {
   const m = moduleSpec(key);
   if (!m || !surv.docked) { gameSound("hit"); return false; }
-  /* The counter, at home, is the fusion core's room. The shop does not list
-     parts while it is dark — see `market` in `surveyState` — and this is the
-     same refusal one floor down, for anything that reaches the till another
-     way. */
-  if (surv.docked.home && !stationHas("counter")) {
-    chatter("No power to the counter. It wants a " +
-            (partSpec("core") || {}).name + ".", "#ff8f77");
+  /* Your own station sells no parts at all. Ric, 2026-11-30: "your station
+     doesnt have any parts". The shelf is empty there (`rollShelf`); this is
+     the same answer one floor down. */
+  if (surv.docked.home) {
+    chatter("Your station sells no parts. Other stations do.", "#ff8f77");
     gameSound("hit");
     return false;
   }
@@ -991,6 +860,10 @@ function pullModule(i) {
   return true;
 }
 
+// Whether the place you are docked at fits a part on the spot.
+const fitsHere = () => !!surv.docked &&
+                       (!surv.docked.home || stationHas("counter"));
+
 function fitModule(i, key) {
   if (i < 0 || i >= SLOTS) return false;
   const m = moduleSpec(key);
@@ -1007,7 +880,8 @@ function fitModule(i, key) {
     return false;
   }
   storeAdd(key, -1);
-  const instant = LEV_ONLY || !!surv.docked;
+  // At home that is the bay, and the bay is the fusion core's.
+  const instant = LEV_ONLY || fitsHere();
   surv.slots[i] = { key, fit: instant ? 0 : fitSeconds(key) };
   applyRefit(ships[0]);
   padApply();
@@ -1018,6 +892,7 @@ function fitModule(i, key) {
       "until it lands.", instant ? CASH : "#ffcb42");
   surv.t.fitted = true;
   lessonDid("core");
+  if (surv.slots.every(sl => sl && !(sl.fit > 0))) surveyFind("shipwright");
   saveSurveyBook();
   return true;
 }
@@ -1025,6 +900,7 @@ function fitModule(i, key) {
 /* Arriving at a station finishes whatever was in progress, because a station
    is instant. Coming in mid-fit should land it, not restart it. */
 function stationFinishesFits() {
+  if (!fitsHere()) return;
   let any = false;
   for (const sl of surv.slots) {
     if (sl && sl.fit > 0) { sl.fit = 0; any = true; }

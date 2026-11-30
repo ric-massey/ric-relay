@@ -822,7 +822,6 @@ const STATION_PAGES = [
   ["inventory", "CARGO",    st => st.onInventory],
   ["record",    "RECORD",   st => st.onRecord],
   ["sector",    "SECTOR",   st => st.onSector],
-  ["craft",     "CRAFTING", st => st.onCraftPage],
   ["chart",     "MAP",      st => st.onChart]
 ];
 // Which of them the station is showing. Remembered, so leaving the shop and
@@ -857,7 +856,7 @@ HUD.drawStationInv = function (st, dt) {
      leave every other page in the game laid out forty-four pixels low. */
   const base = PAGE.TOP;
   const body = { ship: HUD.drawShip, inventory: HUD.drawInventory,
-                 record: HUD.drawRecord, sector: HUD.drawSector, craft: HUD.drawCraft,
+                 record: HUD.drawRecord, sector: HUD.drawSector,
                  chart: HUD.drawChart }[stationTab] || HUD.drawShip;
   embedded++;
   PAGE.TOP = base + EMBED_BUMP;

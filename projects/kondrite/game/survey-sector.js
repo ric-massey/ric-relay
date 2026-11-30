@@ -57,11 +57,10 @@ const moduleSpec = key => MODULES.find(m => m.key === key) || null;
 
 /* How you get a given part, asked of the part itself rather than of three
    different lists that could disagree. `get` is the intent; these are the
-   three readings of it, and the shop, the workbench, the cache and the parts
+   readings of it, and the shop, the cache and the parts
    page all go through them, so there is exactly one answer per part. */
 const has = (m, way) => !!m && Array.isArray(m.get) && m.get.indexOf(way) >= 0;
 const sellsIt  = m => has(m, "buy");
-const craftsIt = m => has(m, "craft");
 const findsIt  = m => has(m, "find");
 
 /* What a cache out in the dark might be holding. Only the find-only parts:
@@ -71,8 +70,15 @@ const findsIt  = m => has(m, "find");
    Rarer the shallower you are, so the tractor rig turns up early and often and
    the two strange ones do not — and `deep` is the sector's own danger curve, so
    the further out you open one, the better the odds. */
-function cachePart(deep, rich) {
-  const pool = MODULES.filter(m => findsIt(m) && !sellsIt(m));
+/* `from` is the other half: how far from home before a cache can hold one at
+   all. Danger is the biome and the owner, so a rough patch next door to your
+   own station used to be as good a place to look as the far side of the
+   sector, and the MK2 was in most of them. Ric, 2026-11-30: it "should be out
+   far enough for midgame". Nothing findable is nearer than 160,000; beginner's
+   territory ends at 120,000. */
+function cachePart(deep, rich, dist) {
+  const pool = MODULES.filter(m => findsIt(m) && !sellsIt(m) &&
+                                   !((m.from || 0) > dist));
   if (!pool.length) return null;
   const chance = (rich ? 0.5 : 0.16) + deep * 0.34;
   if (Math.random() > chance) return null;
@@ -156,144 +162,6 @@ function weaponsFitted() {
   });
   return out;
 }
-
-/* ── builds ──────────────────────────────────────────────────────────────
-   Flat. Ingredients in, part out, one step, no engineering interface:
-
-       3 alloy + 2 electronics + 1 reactor core  ->  Mk II Engine
-
-   `part` is the one piece of depth there is, and it is deliberately fenced. A
-   build may consume **one finished part** — the better engine is visibly built
-   out of the one you have been flying, which is the good version of depth and
-   gives the strange things found a long way out something to be for besides
-   sitting in a slot.
-
-   Three rules keep that from becoming the research tree that was already
-   rejected, and the tests hold them:
-
-     · two steps, never a tree. A part made from a part may not itself need a
-       third crafted part.
-     · anything a build eats must also be buyable, so nesting is a shortcut
-       rather than a gate. Every module is on some station's shelf, so this
-       holds by construction — and the test checks it anyway.
-     · nothing exists only to be an ingredient. Every ingredient is a part you
-       could have flown. */
-/* ── what a build costs, and the day it doubled ───────────────────────────
-   Ric, 2026-11-12, after watching a new player: *"crafting can make finding
-   parts feel pointless"*, with the MK2 tractor beam as the example. Priced
-   against the shop — every material carries a `value`, so a recipe has a
-   number — the whole table was an arbitrage rather than one bad row:
-
-     GRAPPLE LINE   54 of materials for a 1600 part    29.6x
-     EMP CHARGE    330 of materials for a 9100 part    27.6x
-     MK2 BEAM      111 of materials for a 1000 part     9.0x
-     DRIVE SPAR    138 of materials for a  650 part     4.7x
-
-   Nothing craftable was ever worth buying, and the two parts you could also
-   *find* — the MK1 and MK2 beams, the only two in the game with `find` and
-   `craft` together — were worth less than the trip out to them.
-
-   Two answers, both Ric's. **The tractor ladder got one way in per rung** —
-   MK1 handed to you after the gate and sold everywhere, MK2 built or found,
-   MK3 found and hard to find, nowhere sold and nowhere built. (The first cut
-   of that had MK2 and MK3 the other way about; he flipped them the same
-   evening, and it is the better shape — the top of the ladder is the one
-   thing money cannot answer.) And every build costs **twice what it did** —
-   "a bit more to craft ... because it should be kinda hard to find somewhere
-   that sells the exact thing you want". Twice, not parity: building is still
-   much cheaper than buying, because a shop that has the exact part you want
-   is itself a thing you have to go and find.
-
-   The doubling is by *value*, not by piling on more rock. Where a build
-   already wanted electronics, iridium or a core — the three you cannot mine —
-   those grew the most, because they are what the ingredient list was always
-   for: a part you can build out of four units of iron is a part you buy by
-   flying in circles. Unit counts went up by about half; prices doubled.
-
-   One exception inside that, and it is the difference between a trip and a
-   wall: **cores did not double.** A core is a few in a hundred from a cache
-   or a drone — the rarest thing there is — so doubling the one ingredient
-   with no reliable source would have turned three builds into a waiting game
-   rather than a journey. They went up by one each, and the electronics and
-   iridium beside them carried the rest. */
-const CRAFTS = [
-  // ── the cheap end: things worth building rather than buying ────────────
-  { out: "layerplate", need: { iron: 14, alloy: 7 } },
-  { out: "vernier",    need: { iron: 6, alloy: 6, electronics: 6 } },
-  { out: "pulsecoil",  need: { alloy: 10, electronics: 9 } },
-  /* The ladder's middle rung, and the only one with a build. MK1 is not here
-     because you are handed one after the gate and any shop sells them; MK3 is
-     not here because it is the one thing in its category you have to go out
-     and find. See the ladder's own note in MODULES. */
-  { out: "tractorrig", need: { iron: 12, alloy: 10, electronics: 6 } },
-  { out: "scattergun", need: { iron: 8, alloy: 8, electronics: 6 } },
-  /* The line and the winch. On the list because the one part a pilot needs
-     after a bad run is the one part they must never be unable to get: a shelf
-     is a flight away and the workbench is at home. */
-  { out: "towrig",     need: { iron: 10, alloy: 8, electronics: 5 } },
-
-  /* The ice melter, which is the reason this system exists at all: the answer
-     to a long haul is something you build, not something you buy. */
-  { out: "icemelter",  need: { iron: 8, alloy: 10, electronics: 10 } },
-
-  /* Six of the seven devices. The emergency jump is not here, and that is
-     the rule from the bottom of this list rather than an oversight: it is the
-     best thing in its category, so it is bought and never built. */
-  { out: "ejector",    need: { iron: 12, alloy: 9 } },
-  { out: "decoylauncher", need: { iron: 6, alloy: 10, electronics: 10, iridium: 1 } },
-  { out: "minelayer",  need: { iron: 10, alloy: 10, electronics: 11 } },
-  /* A line and a winch: iron and a little wiring, and the cheapest verb in
-     the game. It is meant to be the one a new pilot builds first, so it stays
-     the one build that asks for nothing you cannot get out of a rock. */
-  { out: "grappleline", need: { iron: 18, alloy: 6 } },
-
-  // ── the middle: cores, so it is a trip rather than an afternoon ────────
-  { out: "seekerrack", need: { alloy: 14, electronics: 15, core: 2 } },
-  /* The burst takes three cores, which is what puts it on the far side of a
-     trip: a thing that stops a room should not be an afternoon's mining.
-     SILENT RUNNING is not here — it is the best device in the game and the
-     best of a category is never built. */
-  { out: "empcharge",  need: { alloy: 18, electronics: 24, core: 3 } },
-  /* Panels. Built rather than only bought, because the thing they do — a star
-     mends your hull — is the answer to being a long way from a station, and
-     being a long way from a station is exactly when you cannot buy one. */
-  { out: "solarwing",  need: { alloy: 10, electronics: 11, iridium: 7 } },
-  { out: "coolantloop", need: { ice: 10, iron: 6, electronics: 10 } },
-  { out: "sparthruster", need: { iron: 10, alloy: 10, electronics: 9 } },
-
-  /* ── built out of what you were flying ────────────────────────────────
-     Each of these eats the part below it. That is the whole of the nesting and
-     it stops here: none of the ingredients below is itself made from a part. */
-
-
-  { out: "burstcharge", part: "scattergun",
-    need: { alloy: 14, electronics: 18, iridium: 6, core: 2 } },
-
-  // ── the far end: iridium and cores, which are a reason to go out ───────
-  /* Built out of the melter you have been running, which is the good version
-     of depth: the better thing is visibly made from the thing you know. */
-  { out: "starsiphon", part: "icemelter",
-    need: { ice: 8, alloy: 16, electronics: 20, iridium: 12, core: 3 } }
-
-  /* ── and the ones with no build at all ────────────────────────────────
-     One rule, and it is worth stating as a rule because it decides every part
-     added after this one: **if it is the best in its category, it is not
-     craftable.** The ladder up to it is; the top of it is not.
-
-     So the OVERBURNER, the REVERSE THRUSTERS, the DEEP EAR, the ABLATIVE SHELL,
-     the HEAVY RIG, the RAIL LANCE and the COLD LARDER are found or bought and
-     never built — one from each of the seven categories.
-
-     A game where everything is craftable is a game where the sector is a
-     materials pile and going anywhere is optional — the only question left is
-     how long you are willing to grind. Some things have to be *found* or
-     *bought from somewhere far away*, so that a shelf in the deep is worth
-     flying to and a part you are carrying is worth carrying.
-
-     The rule for anything added later: **if it is the best in its category, it
-     is not craftable.** The ladder up to it is; the top of it is not. */
-];
-const craftFor = key => CRAFTS.find(r => r.out === key) || null;
 
 const MOD_CATS = [
   { key: "engine",   name: "ENGINE" },
@@ -437,11 +305,9 @@ const ALMANAC = [
   { key: "grave-robber", name: "GRAVE ROBBER", note: "took what was being guarded",
     test: t => t.looted },
   { key: "salvor", name: "SALVOR", note: "carried the first piece home" },
-  /* Built rather than bought. It belongs in the almanac because it is the first
-     time the sector's cheap small change turns into something you fly with —
-     which is a different feeling from paying for one, and worth marking. */
+  // Was for building a part, until crafting went (2026-11-30).
   { key: "shipwright", name: "SHIPWRIGHT",
-    note: "built a part out of what you found" },
+    note: "four slots, and a working part in every one" },
   { key: "finished", name: "THE STATION", note: "you put it back together",
     secret: true }
 ];
@@ -553,14 +419,14 @@ const SERVICES = [
     does: "water, food, and it buys" },
   { key: "dock",    name: "THE DOCK",    part: "plate",
     does: "hull repairs" },
-  { key: "counter", name: "THE COUNTER", part: "core",
-    does: "parts, over the counter" },
+  { key: "counter", name: "THE BAY",     part: "core",
+    does: "fits a part on the spot" },
   { key: "market",  name: "THE MARKET",  part: "lens",
     does: "what the chart is paying" },
   { key: "hangar",  name: "THE HANGAR",  part: "spar",
     does: "the only berth there is" },
-  { key: "stock",   name: "STOCK",       part: "beacon",
-    does: "it can order in" },
+  { key: "stock",   name: "THE INDEX",   part: "beacon",
+    does: "who sells which part" },
   { key: "mouth",   name: "THE MOUTH",   part: "coil",
     does: "every charted station" }
 ];
