@@ -228,20 +228,18 @@ window.KONDRITE_SOUNDS = {
     ],
     "boss": [
       "music/boss-delta.mp3",
-      "music/boss-hard-boss-battle.mp3",
       "music/boss-spaceman-factory.mp3"
     ],
     "cloud": [
       "music/cloud-the-surreal-truth.mp3"
     ],
     "combat": [
-      "music/combat-battle-zero.mp3"
+      "music/combat-constellation.mp3"
     ],
     "empty": [
       "music/empty-post-apocalyptic-wastelands.mp3"
     ],
     "flying": [
-      "music/flying-constellation.mp3",
       "music/flying-cosmic-navigation.mp3",
       "music/flying-deep-space-flight.mp3",
       "music/flying-orbit.mp3",

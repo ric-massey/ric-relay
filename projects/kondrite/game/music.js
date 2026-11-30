@@ -508,7 +508,7 @@ function musicDrift(want, found) {
   const now = performance.now() / 1000;
   const every = () => DRIFT_MIN + Math.random() * (DRIFT_MAX - DRIFT_MIN);
   /* Each calm cue remembers its track, so flying on after a fight picks up the
-     one you left rather than one of the five at random (unless its minutes ran
+     one you left rather than one of several at random (unless its minutes ran
      out while you were away). A fight starts afresh. */
   music.drifts = music.drifts || {};
   const d = music.drift && music.drift.cue === found.cue ? music.drift
@@ -519,7 +519,7 @@ function musicDrift(want, found) {
   } else if (pool.length > 1 && now - d.since > d.every) {
     /* The cue's own first: another of its own, or back to its own after a
        borrowed one. Otherwise a place with one track would hear `flying`'s
-       five far more than itself. */
+       songs far more than itself. */
     const own = found.files.filter(f => f !== d.file);
     const others = own.length ? own : pool.filter(f => f !== d.file);
     music.drift = { cue: found.cue, file: pick(others), since: now, every: every() };

@@ -1300,14 +1300,14 @@ jingles, the ore note, hull-gone, the grapple and the fizzle are files made here
 with no beeps or sweeps in them. Being hunted is a fight: an armed ship that has
 you as its `chase` marks `huntsYouAt` (pilots.js) and the music turns to `combat`
 before the first round (Ric: "that sound change needs to happen before the first
-bullet happens"); `combat` has "Battle Zero" as a stand-in. **Fighting
+bullet happens"); `combat` is "Constellation", Ric's pick. **Fighting
 music is for real danger only** (Ric, same day: "it should only play in wars and
 bosses. or when your getting close to death"): in Survey it is `boss` or `war` (inside a battle between the powers), each
 falling back to `combat`. Near death is the `neardeath` alarm over whatever is
 playing, for ten seconds (Ric: "the music should continue and it should be an
 alarm"); a stray pirate is still flying. The arena modes keep
 two hits in six seconds. The first two combat tracks were removed as "way too
-friendly"; `combat` has no file until Ric picks one. **A ship's normal gun is the
+friendly". **A ship's normal gun is the
 same sound every shot** (`SFX_STEADY`, same day): no shot-to-shot wobble on the
 cannon and the beam, and each ship keeps one recorded take for life. The boss
 music waits for the fight (Ric: it "should play when they start to fight you and

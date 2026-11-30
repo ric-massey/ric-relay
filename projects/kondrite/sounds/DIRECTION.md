@@ -35,10 +35,12 @@ These came from Ric directly and outrank anything below.
   on the main screen"). Don't swap it or add a second `title` file beside it.
 - **Ric's own picks** (2026-11-29, seven from OpenGameArt): "there should be
   multiple songs for just flying around in normal space", each with "a slow
-  start and not be too intense". So `flying` has five, and the ones that began
+  start and not be too intense". So `flying` has four, and the ones that began
   at full level were given a fade in. "Space Walk" has a pounding beat and a
   radio voice, too much for `flying`, so it is the war `front`. "Boarding Party"
   was picked by him for the Leviathan and "Spaceman Factory" for a boss.
+- **Combat is "Constellation"** (later that day): he moved it off `flying`, and had
+  "Battle Zero" and "Hard Boss Battle 1" removed. Don't bring either back.
 - **Sounds come from people** (2026-11-29): "do not make sounds. make them come
   from people", and "make sure you add everyone in credits for music and sound
   effects". See README.md, "Other people's recordings".
