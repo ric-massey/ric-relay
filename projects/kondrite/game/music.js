@@ -91,9 +91,11 @@ const DRIFT_MIN = 270, DRIFT_MAX = 360;
 const CALM_POOL = ["flying", "idle", "title"];
 /* **Fighting music is for real danger, and nothing else.** Ric, 2026-11-29:
    *"it should only play in wars and bosses. or when your getting close to
-   death"*. A pirate taking a shot at you, or you shooting rock, is flying.
+   death"* — and then, the same day, an armed ship coming for you (below).
+   You shooting rock is flying.
    So in Survey it is a boss's sky, a battle between the powers that you are
-   inside, or a hull at a quarter or less. Outside Survey every mode is a
+   inside, a hull at a quarter or less, or an armed ship coming for you (see
+   HUNT_HOLD). Outside Survey every mode is a
    match, and the old rule stands there: the second hit inside six seconds,
    held for twelve after the last. */
 const FIGHT_HOLD = 12000;
@@ -106,6 +108,14 @@ const DANGER_HULL = 0.25;        // of the most your hull holds; zero is one hit
    turn), and the music holds for BOSS_HOLD after the last of that. Killed, it
    is gone from traffic; fled, the mark goes stale. Its sky alone is `lair`. */
 const BOSS_HOLD = 8;             // seconds of game clock
+/* **Being hunted is a fight.** Ric, same day, after pirates jumped him in
+   silence: the change "needs to happen before the first bullet". An armed ship
+   marks `huntsYouAt` whenever it is coming for you (`chase` in pilots.js: it
+   turned hostile and has you, or a decoy of yours, as its target), which is
+   from the moment it sees you rather than the moment it fires. The music holds
+   for HUNT_HOLD after the last of them stops. This replaces "a pirate taking a
+   shot at you is still flying", which was wrong. */
+const HUNT_HOLD = 10;            // seconds of game clock
 const IDLE_AFTER = 30000;        // no input for this long, and barely moving
 const PLACE_HOLD = 5000;         // where you are has to stay put this long
 // Screens that are not in a game at all.
@@ -179,6 +189,14 @@ function musicInWar() {
   return false;
 }
 
+function musicHunted() {
+  if (!surv.traffic || typeof clock === "undefined") return false;
+  for (const t of surv.traffic) {
+    if (t.huntsYouAt != null && clock - t.huntsYouAt < HUNT_HOLD) return true;
+  }
+  return false;
+}
+
 function musicBossFight() {
   if (!surv.traffic || typeof clock === "undefined") return false;
   for (const t of surv.traffic) {
@@ -216,6 +234,7 @@ function musicWanted() {
     if (musicInDanger()) return ["danger", "combat", ...place, "flying"];
     if (musicBossFight()) return ["boss", "combat", ...place, "flying"];
     if (musicInWar()) return ["war", "combat", ...place, "flying"];
+    if (musicHunted()) return ["combat", ...place, "flying"];
     const lair = surv.inLair ? ["lair"] : [];
     if (musicIdle(now)) return ["idle", ...lair, ...place, "flying"];
     return [...lair, ...place, "flying"];

@@ -19,6 +19,9 @@ window.KONDRITE_SOUNDS = {
       "sfx/click-1.wav",
       "sfx/click-2.wav"
     ],
+    "deny": [
+      "sfx/deny-1.wav"
+    ],
     "dock": [
       "sfx/dock-1.wav",
       "sfx/dock-2.wav"
@@ -27,10 +30,17 @@ window.KONDRITE_SOUNDS = {
       "sfx/explode-1.wav",
       "sfx/explode-2.wav"
     ],
+    "fizz": [
+      "sfx/fizz-1.wav",
+      "sfx/fizz-2.wav"
+    ],
     "hit": [
       "sfx/hit-1.wav",
       "sfx/hit-2.wav",
       "sfx/hit-3.wav"
+    ],
+    "hullzero": [
+      "sfx/hullzero-1.wav"
     ],
     "hurt": [
       "sfx/hurt-1.wav",
@@ -45,8 +55,17 @@ window.KONDRITE_SOUNDS = {
       "sfx/laser-2.wav",
       "sfx/laser-3.wav"
     ],
+    "lose": [
+      "sfx/lose-1.wav"
+    ],
     "message": [
       "sfx/message-1.wav"
+    ],
+    "pickup": [
+      "sfx/pickup-1.wav",
+      "sfx/pickup-2.wav",
+      "sfx/pickup-3.wav",
+      "sfx/pickup-4.wav"
     ],
     "rock": [
       "sfx/rock-1.wav",
@@ -69,6 +88,14 @@ window.KONDRITE_SOUNDS = {
       "sfx/shot-1.wav",
       "sfx/shot-2.wav"
     ],
+    "start": [
+      "sfx/start-1.wav",
+      "sfx/start-2.wav"
+    ],
+    "thrust": [
+      "sfx/thrust-1.wav",
+      "sfx/thrust-2.wav"
+    ],
     "tink": [
       "sfx/tink-1.wav",
       "sfx/tink-2.wav",
@@ -81,6 +108,10 @@ window.KONDRITE_SOUNDS = {
     "warp": [
       "sfx/warp-1.wav",
       "sfx/warp-2.wav"
+    ],
+    "win": [
+      "sfx/win-1.wav",
+      "sfx/win-2.wav"
     ]
   },
   "music": {
@@ -93,6 +124,9 @@ window.KONDRITE_SOUNDS = {
     ],
     "cloud": [
       "music/cloud-the-surreal-truth.mp3"
+    ],
+    "combat": [
+      "music/combat-battle-zero.mp3"
     ],
     "empty": [
       "music/empty-post-apocalyptic-wastelands.mp3"

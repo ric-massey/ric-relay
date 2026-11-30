@@ -30,14 +30,14 @@ All music was re-encoded to 128 kbps MP3 with silence trimmed and loudness level
 - `sfx/beam-1.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/beam-2.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
 - `sfx/beam-3.wav` — Kenney, "Sci-fi Sounds", https://kenney.nl/assets/sci-fi-sounds, licence: CC0
-- `sfx/boom-1.wav` — made here: a thump and rumble synthesised in code, with debris from Kenney "Impact Sounds" (footstep_snow, impactPlate_light; CC0, https://kenney.nl/assets/impact-sounds): licence CC0
-- `sfx/boom-2.wav` — made here: a thump and rumble synthesised in code, with debris from Kenney "Impact Sounds" (footstep_snow, impactPlate_light; CC0, https://kenney.nl/assets/impact-sounds): licence CC0
+- `sfx/boom-1.wav` — made here: a rumble synthesised in code over Kenney "Sci-fi Sounds" lowFrequency_explosion, with debris from "Impact Sounds" (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/boom-2.wav` — made here: a rumble synthesised in code over Kenney "Sci-fi Sounds" lowFrequency_explosion, with debris from "Impact Sounds" (Kenney packs CC0, https://kenney.nl/assets): licence CC0
 - `sfx/click-1.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
 - `sfx/click-2.wav` — Kenney, "Interface Sounds", https://kenney.nl/assets/interface-sounds, licence: CC0
 - `sfx/dock-1.wav` — made here from Kenney "Sci-fi Sounds" (doorClose/doorOpen) and "Impact Sounds" (impactMetal_heavy, impactPlate_medium), both CC0, https://kenney.nl/assets: licence CC0
 - `sfx/dock-2.wav` — made here from Kenney "Sci-fi Sounds" (doorClose/doorOpen) and "Impact Sounds" (impactMetal_heavy, impactPlate_medium), both CC0, https://kenney.nl/assets: licence CC0
-- `sfx/explode-1.wav` — made here: a thump and rumble synthesised in code, with debris from Kenney "Impact Sounds" (footstep_snow, impactPlate_light; CC0, https://kenney.nl/assets/impact-sounds): licence CC0
-- `sfx/explode-2.wav` — made here: a thump and rumble synthesised in code, with debris from Kenney "Impact Sounds" (footstep_snow, impactPlate_light; CC0, https://kenney.nl/assets/impact-sounds): licence CC0
+- `sfx/explode-1.wav` — made here: a rumble synthesised in code over Kenney "Sci-fi Sounds" lowFrequency_explosion, with debris from "Impact Sounds" (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/explode-2.wav` — made here: a rumble synthesised in code over Kenney "Sci-fi Sounds" lowFrequency_explosion, with debris from "Impact Sounds" (Kenney packs CC0, https://kenney.nl/assets): licence CC0
 - `sfx/hit-1.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
 - `sfx/hit-2.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
 - `sfx/hit-3.wav` — Kenney, "Impact Sounds", https://kenney.nl/assets/impact-sounds, licence: CC0
@@ -69,3 +69,19 @@ All music was re-encoded to 128 kbps MP3 with silence trimmed and loudness level
 The sound effects were trimmed, converted to mono WAV and peak-levelled (2026-11-29); which Kenney file each one came from is in the commit that added them.
 - `sfx/undock-1.wav` — made here from Kenney "Sci-fi Sounds" (doorClose/doorOpen) and "Impact Sounds" (impactMetal_heavy, impactPlate_medium), both CC0, https://kenney.nl/assets: licence CC0
 - `sfx/undock-2.wav` — made here from Kenney "Sci-fi Sounds" (doorClose/doorOpen) and "Impact Sounds" (impactMetal_heavy, impactPlate_medium), both CC0, https://kenney.nl/assets: licence CC0
+- `sfx/deny-1.wav` — made here: Kenney "Impact Sounds" impactSoft_medium_001 with a swell synthesised in code (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/fizz-1.wav` — made here: synthesised in code (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/fizz-2.wav` — made here: synthesised in code (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/hullzero-1.wav` — made here: synthesised in code, with Kenney "Impact Sounds" impactPunch_heavy_001 (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/lose-1.wav` — made here: synthesised in code (a soft swell) (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/pickup-1.wav` — made here: Kenney "Impact Sounds" impactGeneric_light (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/pickup-2.wav` — made here: Kenney "Impact Sounds" impactGeneric_light (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/pickup-3.wav` — made here: Kenney "Impact Sounds" impactGeneric_light (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/pickup-4.wav` — made here: Kenney "Impact Sounds" impactGeneric_light (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/start-1.wav` — made here: Kenney "Interface Sounds" switch_002/switch_007 with a swell synthesised in code (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/start-2.wav` — made here: Kenney "Interface Sounds" switch_002/switch_007 with a swell synthesised in code (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/thrust-1.wav` — made here: synthesised in code, with Kenney "Impact Sounds" impactPlate_light (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/thrust-2.wav` — made here: synthesised in code, with Kenney "Impact Sounds" impactPlate_light (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/win-1.wav` — made here: synthesised in code (a soft swell) (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `sfx/win-2.wav` — made here: synthesised in code (a soft swell) (Kenney packs CC0, https://kenney.nl/assets): licence CC0
+- `music/combat-battle-zero.mp3` — "Battle Zero" (2022 remaster) by Bobjt, from https://opengameart.org/content/battle-zero, licence: CC0. A stand-in until Ric picks a combat track.

@@ -49,7 +49,7 @@ made yet borrows from the next name down the list.
 | `boss` | a boss fighting you: from when it turns on you until 8 seconds after it stops (killed, or you got away) | `combat`, where you are, `flying` |
 | `lair` | inside a boss's sky with no fight yet | where you are, `flying` |
 | `war` | inside a battle between the powers | `combat`, where you are, `flying` |
-| `combat` | what `danger`, `boss` and `war` fall back to. In Survey nothing else plays it: a pirate shooting at you is still flying. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
+| `combat` | an armed ship coming for you (from the moment it turns on you, before it fires; holds 10 seconds after the last one stops), and what `danger`, `boss` and `war` fall back to. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
 | `idle` | no hands on the controls for 30 seconds and barely moving | where you are, `flying` |
 
 **Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth). The made places come first, then the **biome**, then whose sky it is: the biome is what a place is to fly, so it wins.
@@ -145,6 +145,15 @@ in code, not from files, because they have to loop with no seam and bend with
 distance: a star roars and breathes, and a black hole's drone sinks in pitch the
 deeper you go. They're on the SHIP & SPACE dial. They live in `../game/music.js`,
 "the sky's own sounds".
+
+## No arcade sounds
+
+Nothing in the game should sound like an arcade game (Ric, 2026-11-29). So no
+beeps, no little tunes, and no falling "pew" tones: rewards and failures are
+soft swells, buying is a mechanical click, ore is a small knock, explosions are
+muffled blasts felt through the hull, and hull-gone is a heartbeat. Hold any new
+sound to that. (The built-in sounds the game falls back on with no files, such as
+when it's opened straight off disk, are still the old simple ones.)
 
 ## What the game does to them
 

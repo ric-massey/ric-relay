@@ -356,6 +356,12 @@ function surveyTraffic(dt) {
         else follow = t.client || t.mark;
       }
     }
+    /* When it last came for you, for game/music.js: an armed ship hunting you
+       is a fight before the first round is fired. Ric, 2026-11-29: "i just
+       got randomly attacked by pirates and no sound change ever. that sound
+       change needs to happen before the first bullet happens". Read only by
+       the music. */
+    if (armed && chase && chase === (fake || me)) t.huntsYouAt = clock;
     const place = !running && !chase && !follow;
     /* A cache is solid now, so a scavenger can only get as close as its
        outline — arriving is measured from the edge of the thing, not its
