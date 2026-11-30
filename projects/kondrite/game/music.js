@@ -86,9 +86,12 @@ const MUSIC_DUCK = 1.8;          // seconds to dip under a menu and come back
    DRIFT_MIN to DRIFT_MAX seconds on one file, the music crosses (over
    MUSIC_FADE, like any change) to another file that still fits: the cue's
    own first, then the cues it falls back to, then — for anything that is not
-   danger — the calm pool. Danger only ever drifts to other danger. */
+   danger — the calm pool. Danger only ever drifts to other danger, and the
+   title neither drifts nor is drifted to: its track is the main screen's and
+   nothing else's, and nothing else plays there (Ric, same day: "main screen
+   only"). For the same reason `intro` falls back to `flying`, not `title`. */
 const DRIFT_MIN = 270, DRIFT_MAX = 360;
-const CALM_POOL = ["flying", "idle", "title"];
+const CALM_POOL = ["flying", "idle"];
 /* **Fighting music is for real danger, and nothing else.** Ric, 2026-11-29:
    *"it should only play in wars and bosses. or when your getting close to
    death"* — and then, the same day, an armed ship coming for you (below).
@@ -228,7 +231,7 @@ function musicWanted() {
   const place = musicPlace(now);
   const inSurvey = typeof surv !== "undefined" && surv && mode && mode.survey;
   if (state === "lore" && inSurvey && typeof INTRO_CARD !== "undefined" &&
-      surv.lore === INTRO_CARD) return ["intro", "title"];
+      surv.lore === INTRO_CARD) return ["intro", "flying"];
   if (inSurvey && STATION_SCREENS.has(state)) return ["station", ...place, "flying"];
   if (inSurvey) {
     if (musicInDanger()) return ["danger", "combat", ...place, "flying"];
@@ -399,7 +402,9 @@ function musicDrift(want, found) {
   const urgent = MUSIC_URGENT.has(found.cue);
   const pool = [...found.files];
   const later = want.slice(want.indexOf(found.cue) + 1);
-  for (const c of urgent ? later.filter(c => MUSIC_URGENT.has(c)) : [...later, ...CALM_POOL]) {
+  const also = found.cue === "title" ? []
+    : urgent ? later.filter(c => MUSIC_URGENT.has(c)) : [...later, ...CALM_POOL];
+  for (const c of also) {
     for (const f of all[c] || []) if (!pool.includes(f)) pool.push(f);
   }
   const now = performance.now() / 1000;

@@ -37,8 +37,8 @@ made yet borrows from the next name down the list.
 
 | Name | Plays | If there's no file, falls back to |
 |---|---|---|
-| `title` | the front page and the menus | silence |
-| `intro` | the "while you were gone" card a new survey opens on | `title` |
+| `title` | the front page and the menus, and nowhere else. Nothing else plays there either (Ric, 2026-11-29) | silence |
+| `intro` | the "while you were gone" card a new survey opens on | `flying` |
 | `station` | on a station's own screens (you've docked, or landed on a world). Flying up to one doesn't change the music | where you are, then `flying` |
 
 **What's going on**
