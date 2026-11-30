@@ -20,7 +20,6 @@ The five guns at the top of this folder (`laser-*.wav`) are made by
 - `music/idle-ambient-relaxing-loop.mp3` — "Ambient Relaxing Loop" by isaiah658, from https://opengameart.org/content/ambient-relaxing-loop, licence: CC0
 - `music/lanes-outer-space-loop.mp3` — "Outer Space Loop" by wipics, from https://opengameart.org/content/outer-space-loop, licence: CC0
 - `music/rime-space-echo.mp3` — "Space Echo" by Centurion_of_war, from https://opengameart.org/content/space-echo, licence: CC0
-- `music/station-synthwave-15k.mp3` — "Calm Ambient 2 (Synthwave 15k)" by The Cynic Project / cynicmusic, from https://opengameart.org/content/calm-ambient-2-synthwave-15k, licence: CC0
 - `music/title-magic-space.mp3` — "Magic Space" by CodeManu, from https://opengameart.org/content/magic-space, licence: CC0. Ric's pick for the main screen (2026-11-29), in place of "Out There".
 - `music/works-menu-chill.mp3` — "Menu Chill Music" by etrock, from https://opengameart.org/content/menu-chill-music, licence: CC0
 

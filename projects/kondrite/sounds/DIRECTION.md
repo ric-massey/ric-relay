@@ -49,6 +49,9 @@ These came from Ric directly and outrank anything below.
   void needs no sound": silence. "continueing the sector also needs to have the
   lobby music". Code-made sounds replaced with recordings, "dont replace the
   normal gun". An industrial cutting rock is "a machine crushing".
+- **No station song**: "it should just stay whatever the flying song is. no need
+  to change it." And the alarm "needs to go off when its the one more hit
+  warning" (2026-11-30).
 - **Music fades** (2026-11-29): "things should almost always fade in and out
   for music. unless its like a sneak attack".
 - **Near death is an alarm**: "i think the music should continue and it should

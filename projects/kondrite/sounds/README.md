@@ -39,7 +39,6 @@ made yet borrows from the next name down the list.
 |---|---|---|
 | `title` | the front page and the menus, and nowhere else, except that continuing a sector lets it play on to its end as you fly off (Ric, 2026-11-30) | silence |
 | `intro` | the "while you were gone" card a new survey opens on | `flying` |
-| `station` | on a station's own screens (you've docked, or landed on a world). Flying up to one doesn't change the music | where you are, then `flying` |
 
 **What's going on**
 
@@ -122,7 +121,7 @@ anything), so `intro` is the closest thing to one.
 | `hurt` | a round on **your** hull (`hit` is you hitting someone else) |
 | `shield` | the Flagship Screen taking a hit for you |
 | `hullzero` | your hull hitting zero: the next hit kills you |
-| `neardeath` | your hull down to a quarter: an alarm for ten seconds that fades out, over whatever music is on. Once, until you have mended past 35% |
+| `neardeath` | the one-more-hit warning, your hull at zero: an alarm for ten seconds that fades out, over whatever music is on |
 | `dock` | docking: opening a station's screens from flight |
 | `undock` | leaving a station's screens back into flight |
 | `fit` | a part you brought home locking onto your station: a thick, heavy thud |

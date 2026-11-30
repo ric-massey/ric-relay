@@ -16,7 +16,7 @@
    is a `title`.
 
      the screens     title (the front page and menus), intro (the card a new
-                     survey opens on), station (docked or landed)
+                     survey opens on). Docking changes nothing
      what is going on  boss (a boss fighting you), lair (in a boss's sky with
                      no fight yet), war (inside a battle between
                      the powers),
@@ -59,7 +59,7 @@ const BIOME_CUE = {
 const SPACE_CUE = { front: "front", frontier: "frontier", lawless: "lawless",
                     void: "void", territory: "territory" };
 const MUSIC_CUES = [
-  "title", "intro", "station", "boss", "lair", "war", "combat", "idle",
+  "title", "intro", "boss", "lair", "war", "combat", "idle",
   "leviathan", "vault",
   "front", "frontier", "lawless", "void", "territory",
   "ordinary", "reach", "belt", "shards", "rounds", "cloud", "murk", "boneyard",
@@ -70,7 +70,7 @@ const MUSIC_GAIN = 0.3;          // full MUSIC and MASTER dials, against the eff
 /* **The music changes slowly, unless something jumps you.** Ric, 2026-11-29:
    "the music should slowly change. you should really be able to tell the
    music is changing unless its something like a suprise attack". So a new
-   place, docking, going idle, and the way back down from a fight all cross
+   place, going idle, and the way back down from a fight all cross
    over MUSIC_FADE — long enough to hear one piece become another — and only
    an ambush (armed ships coming for you out of calm sky) cuts
    in over MUSIC_SUDDEN. Music starting out of silence takes MUSIC_FIRST. */
@@ -91,7 +91,7 @@ const MUSIC_EDGE = 3, MUSIC_EDGE_MIN = 40;
    reaches its end (and has had QUEUE_AFTER to be heard), that sky's song is
    next, whatever the biome; it plays through once, even if you have left, and
    the place's own music follows. Still there at the end of that, and it is
-   next again. A fight, a station or one of the made places drops it.
+   next again. A fight or one of the made places drops it.
 
    **What the Deep Void queues is silence** (Ric, 2026-11-30: "deep void needs no
    sound"): when the song you are on ends, nothing follows it until you leave.
@@ -102,7 +102,7 @@ const MUSIC_EDGE = 3, MUSIC_EDGE_MIN = 40;
    place's own music follows. It is still heard nowhere else. */
 const CARRY_AT_LEAST = 20;
 const QUEUE_AFTER = 45, QUEUE_END = 6;
-const QUEUE_NEVER = new Set(["title", "intro", "station", "leviathan", "vault"]);
+const QUEUE_NEVER = new Set(["title", "intro", "leviathan", "vault"]);
 const MUSIC_FIRST = 3;           // out of silence
 const MUSIC_URGENT = new Set(["boss", "war", "combat"]);
 const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
@@ -129,13 +129,13 @@ const CALM_POOL = ["flying", "idle"];
    match, and the old rule stands there: the second hit inside six seconds,
    held for twelve after the last. */
 const FIGHT_HOLD = 12000;
-/* **Near death is an alarm, not music.** Ric, the same day: "i think the music
+/* **The alarm is the one-more-hit warning.** Ric, 2026-11-29: "i think the music
    should continue and it should be an alarm … it should fade out after about 10
-   sec". It sounds once when your hull gets down to DANGER_HULL and not again
-   until you have mended past DANGER_OVER; mending or dying fades it early. A
-   run resumed already hurt does not open on it. The fade is in the file. */
-const DANGER_OVER = 0.35;
-const DANGER_HULL = 0.25;        // of the most your hull holds; zero is one hit from dead
+   sec", and the next day: it "needs to go off when its the one more hit
+   warning". So it sounds when your hull reaches zero ("Hull gone. The next one
+   kills you"), every time it does; it used to be at a quarter. Mending or dying
+   fades it early. A run resumed at zero does not open on it. The fade is in the
+   file. */
 /* **The boss music is for the fight, not the sky.** Ric, same day: it "was
    playing when there was no danger. so it should play when they start to
    fight you and should stop playing after you kill them flee". A boss marks
@@ -256,13 +256,13 @@ function hullAlarmTick() {
   if (!hullAlarm || hullAlarm.surv !== surv) { hullAlarm = { surv, low, sounded: low }; return; }
   if (low && !hullAlarm.sounded) { hullAlarm.sounded = true; playSfx("neardeath", 0, true); }
   if (!low && hullAlarm.low) releaseSfx(me && me.alive ? 1.5 : 0.6);
-  if (me && me.maxHull > 0 && me.alive && me.hull > me.maxHull * DANGER_OVER) hullAlarm.sounded = false;
+  if (!low) hullAlarm.sounded = false;
   hullAlarm.low = low;
 }
 
 function musicInDanger() {
   const me = ships[0];
-  return !!(me && me.alive && me.maxHull > 0 && me.hull <= me.maxHull * DANGER_HULL);
+  return !!(me && me.alive && me.maxHull > 0 && me.hull <= 0);
 }
 
 function musicIdle(now) {
@@ -284,13 +284,15 @@ function musicWanted() {
   const inSurvey = typeof surv !== "undefined" && surv && mode && mode.survey;
   if (state === "lore" && inSurvey && typeof INTRO_CARD !== "undefined" &&
       surv.lore === INTRO_CARD) return ["intro", "flying"];
-  if (inSurvey && STATION_SCREENS.has(state)) return ["station", ...place, "flying"];
   if (inSurvey) {
     if (musicBossFight()) return ["boss", "combat", ...place, "flying"];
     if (musicInWar()) return ["war", "combat", ...place, "flying"];
     if (musicHunted()) return ["combat", ...place, "flying"];
     const lair = surv.inLair ? ["lair"] : [];
-    if (musicIdle(now)) return ["idle", ...lair, ...place, "flying"];
+    /* Docked is not its own music: whatever you were flying to stays on (Ric,
+       2026-11-30: "it should just stay whatever the flying song is"). Reading a
+       station's pages is not being idle, either. */
+    if (musicIdle(now) && !STATION_SCREENS.has(state)) return ["idle", ...lair, ...place, "flying"];
     return [...lair, ...place, "flying"];
   }
   if (fightsHeard >= 2 && now - fightHeardAt < FIGHT_HOLD) return ["combat", "flying"];
@@ -410,7 +412,7 @@ const PAGE_NOT_PRESSED = new Set(["died", "over", "count", "lore", "title"]);
    close only puts a station in reach (`surv.docked`); you have docked when you
    go in. Ric, 2026-11-29: the music "is changing when i go up to a station but
    it shouldn't", and "there should be a sound for docking to the station". So
-   the station music and the dock and undock sounds all key off these. */
+   the dock and undock sounds all key off these. */
 const STATION_SCREENS = new Set(["refit", "stationinv", "hangar", "jobs", "missions", "landed"]);
 let pageWas = null;
 function pageClickTick() {

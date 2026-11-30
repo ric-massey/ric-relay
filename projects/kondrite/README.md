@@ -1290,21 +1290,21 @@ tell the music is changing unless its something like a suprise attack"), an
 ambush cuts in over 1.2 and a boss fight or a war rises over four (Ric: "almost
 always fade in and out … unless its like a sneak attack"), and place has to hold for five seconds. Every 4½ to 6
 minutes the music drifts to another fitting track (`musicDrift`; Ric: "every about
-5 ish minutes the music should be shifting enough that you dont get bored"). The
-station music, and the new `dock` and `undock` sounds, key off the station's own
-screens, not flying into reach of one (`STATION_SCREENS`; Ric: the music "is
+5 ish minutes the music should be shifting enough that you dont get bored"). Docking
+changes no music (Ric, 2026-11-30: "it should just stay whatever the flying song
+is"). The `dock` and `undock` sounds key off the station's own screens, not flying into reach of one (`STATION_SCREENS`; Ric: the music "is
 changing when i go up to a station but it shouldn't"). Explosions are deep and
-muffled, made here (Ric: "too much. to arcady"), and then the whole set went the
+muffled (Ric: "too much. to arcady"), and then the whole set went the
 same way (Ric: "i dont want it to feel like an arcade game by sound at all"): the
-jingles, the ore note, hull-gone, the grapple and the fizzle are files made here
-with no beeps or sweeps in them. Being hunted is a fight: an armed ship that has
+jingles, the ore note, hull-gone, the grapple and the fizzle have no beeps or
+sweeps in them, and since 2026-11-30 they are other people's recordings. Being hunted is a fight: an armed ship that has
 you as its `chase` marks `huntsYouAt` (pilots.js) and the music turns to `combat`
 before the first round (Ric: "that sound change needs to happen before the first
 bullet happens"); `combat` is "Constellation", Ric's pick. **Fighting
 music is for real danger only** (Ric, same day: "it should only play in wars and
 bosses. or when your getting close to death"): in Survey it is `boss` or `war` (inside a battle between the powers), each
-falling back to `combat`. Near death is the `neardeath` alarm over whatever is
-playing, for ten seconds (Ric: "the music should continue and it should be an
+falling back to `combat`. The one-more-hit warning (hull at zero) is the
+`neardeath` alarm over whatever is playing, for ten seconds (Ric: "the music should continue and it should be an
 alarm"); a stray pirate is still flying. The arena modes keep
 two hits in six seconds. The first two combat tracks were removed as "way too
 friendly". **A ship's normal gun is the

@@ -272,9 +272,6 @@ window.KONDRITE_SOUNDS = {
     "rime": [
       "music/rime-space-echo.mp3"
     ],
-    "station": [
-      "music/station-synthwave-15k.mp3"
-    ],
     "title": [
       "music/title-magic-space.mp3"
     ],

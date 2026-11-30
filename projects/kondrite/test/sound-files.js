@@ -71,7 +71,7 @@ const check = (ok, why) => { if (!ok) { console.error("  FAIL  " + why); fails++
   check(new Set(names.music).size === names.music.length, "MUSIC_CUES has a name twice");
   for (const v of names.music) check(!names.sfx.includes(v) || v === "boss",
                                      v + " is both a sound and a music name");
-  for (const v of ["title", "flying", "combat", "boss", "station", "idle", "intro", "leviathan"]) {
+  for (const v of ["title", "flying", "combat", "boss", "idle", "intro", "leviathan"]) {
     check(names.music.includes(v), "MUSIC_CUES has lost " + v);
   }
 
