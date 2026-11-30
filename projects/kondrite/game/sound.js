@@ -263,7 +263,7 @@ function loadRecordings(base) {
             const d = buf.getChannelData(c);
             for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
           }
-          if (peak > 0) (recorded[kind] = recorded[kind] || []).push({ buf, scale: 1 / peak });
+          if (peak > 0) (recorded[kind] = recorded[kind] || []).push({ buf, scale: 1 / peak, file });
         })
         .catch(() => {});
     }

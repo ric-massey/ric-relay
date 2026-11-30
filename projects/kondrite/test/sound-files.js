@@ -76,6 +76,11 @@ const check = (ok, why) => { if (!ok) { console.error("  FAIL  " + why); fails++
   check(/<script src="sounds\.js"><\/script>/.test(
           fs.readFileSync(path.join(DIR, "sounds", "listen.html"), "utf8")),
         "the listening booth no longer loads sounds.js, so it cannot play the recordings");
+  // It is the list of everything there is to hear, so every name has a row.
+  const booth = fs.readFileSync(path.join(DIR, "sounds", "listen.html"), "utf8");
+  for (const v of [...names.sfx, ...names.music]) {
+    check(booth.includes('["' + v + '", "'), v + " has no row in the listening booth");
+  }
 
   // Not a failure: a file with no credit yet is Ric's to fill in, but say so.
   const credits = path.join(DIR, "sounds", "CREDITS.md");

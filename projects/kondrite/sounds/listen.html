@@ -14,7 +14,13 @@
      what you rate here is exactly what the game plays, at the game's level,
      through the game's compressor, with the game's 35ms limiter and pitch
      variation. Change a sound in game/sound.js and this page changes with it;
-     there is no second copy to drift.
+     there is no second copy to drift. Since 2026-11-29 it is also the list of
+     everything there is to hear (Ric: "a hidden page which shows everything we
+     have sounds for and a play button i can click and hear the sound and what
+     its for"): effects with each recording on its own button, the music, the
+     stars and holes (lifted out of ../game/music.js the same way), and what has
+     no file yet. test/sound-files.js holds its lists to the game's, so a new
+     sound or music name cannot arrive without a row here.
 
      That needs a fetch, so it only works served (the website, or
      `python3 -m http.server --bind 127.0.0.1`), not opened off disk. It says so if it is.
@@ -53,6 +59,21 @@
           margin: 12px 0; }
   .card.rated { border-color: #3b5a4c; }
   .head { display: flex; gap: 12px; align-items: flex-start; }
+  .sub { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .sub[hidden] { display: none; }
+  .sub span { color: var(--muted); font-size: 13px; }
+  .sub button { background: transparent; color: var(--green); border: 1px solid var(--line); }
+  .sub button.on { background: var(--red); color: var(--bg); }
+  .seek { width: 100%; min-height: 30px; margin-top: 8px; accent-color: var(--green); }
+  .file { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .jump a { display: inline-flex; align-items: center; min-height: 44px; }
+  details.rate summary { color: var(--amber-dim); font-size: 13px; cursor: pointer;
+                         min-height: 44px; display: flex; align-items: center; }
+  details.rate summary::before { content: "+ "; white-space: pre; }
+  details.rate[open] summary::before { content: "− "; }
+  .none { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  h3 { color: var(--text); font-size: 15px; margin: 22px 0 0; }
   .name { color: var(--amber); font-size: 16px; }
   .what { color: var(--muted); font-size: 13px; margin-top: 2px; }
   .grow { flex: 1; min-width: 0; }
@@ -92,33 +113,39 @@
     <a href="../index.html">← back to KONDRITE</a>
   </div>
   <h1>LISTENING BOOTH</h1>
-  <p class="lede">Every sound in the game, played the way the game plays it. Say which ones bother you — no audio words needed.</p>
-
-  <div class="how">
-    <ol>
-      <li>Turn your volume to where you'd normally play.</li>
-      <li>Start with <b>IN THE GAME</b> — that's where annoying shows up. Press <b>LOOP</b> on one and leave it going a minute.</li>
-      <li>Tap whatever is true. More than one is fine. Nothing bugs you? Tap <b>fine</b>.</li>
-      <li>Try it on a phone speaker and on headphones too, if you can.</li>
-      <li>Press <b>COPY ANSWERS</b> at the bottom and paste them to Claude.</li>
-    </ol>
-  </div>
+  <p class="lede">Everything KONDRITE has a sound for: what it's for, and a button to hear it, played the way the game plays it.</p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#h-sounds">Sound effects</a><a href="#h-sky">Stars &amp; holes</a><a href="#h-music">Music</a><a href="#h-scenes">In the game</a><a href="#h-missing">No file yet</a>
+  </nav>
+  <p class="lede">To say something about one, open its notes. COPY NOTES at the bottom collects them to paste to Claude.</p>
   <div class="status" id="status" role="status">loading the game's sounds…</div>
 
-  <h2>IN THE GAME</h2>
-  <p class="lede">Sounds together, at real speed. The most useful part.</p>
-  <div id="scenes"></div>
-
-  <h2>ONE AT A TIME</h2>
-  <p class="lede">Each sound on its own, for pinning down which one it was.</p>
+  <h2 id="h-sounds">SOUND EFFECTS</h2>
+  <p class="lede">PLAY is what the game does: one of the recordings, varied a little each time. The numbers play each recording on its own.</p>
   <div id="sounds"></div>
 
+  <h2 id="h-sky">STARS, BLACK HOLES, WORMHOLES</h2>
+  <p class="lede">Made in code, so no files. PLAY flies you in to the edge and back out, over and over.</p>
+  <div id="sky"></div>
+
+  <h2 id="h-music">MUSIC</h2>
+  <p class="lede">At the game's own music volume. Drag the bar to skip through a track.</p>
+  <div id="music"></div>
+
+  <h2 id="h-scenes">IN THE GAME</h2>
+  <p class="lede">Sounds together, at real speed. LOOP one for a minute: that's where annoying shows up.</p>
+  <div id="scenes"></div>
+
+  <h2 id="h-missing">NO FILE YET</h2>
+  <p class="lede">What has a name in the game but no track of its own, and what plays there instead.</p>
+  <div id="missing"></div>
+
   <div class="foot">
-    <span class="count" id="count">0 answered</span>
+    <span class="count" id="count">0 noted</span>
     <button class="ghost" id="clear" type="button">START OVER</button>
-    <button id="copy" type="button">COPY ANSWERS</button>
+    <button id="copy" type="button">COPY NOTES</button>
   </div>
-  <textarea class="out" id="out" readonly hidden aria-label="Your answers, to copy"></textarea>
+  <textarea class="out" id="out" readonly hidden aria-label="Your notes, to copy"></textarea>
 </main>
 
 <!-- The recordings dropped into sfx/, so the booth plays what the game plays. -->
@@ -190,35 +217,92 @@
       len: 3, notes: [["start", 0, 0], ["win", 1.0, 0], ["lose", 2.0, 0]] }
   ];
 
-  const SOUNDS = [
-    ["laser", "Cannon", "Every ship's main gun, yours and the bots'"],
-    ["beam", "Industrial beam", "An industrial hull's cannon"],
-    ["scatter", "Scatter gun / war fan", "Several rounds at once"],
-    ["seeker", "Seeker / swarm / burst charge", "A missile leaving the rack"],
-    ["lance", "Rail lance", "Charge, then one heavy slug"],
-    ["shot", "Gadget blip", "Mine drop, boost, scanner ping, drone launch"],
-    ["hit", "Hit", "A round landing on a ship; also 'can't do that' in menus"],
-    ["rock", "Rock hit", "A round landing on a rock"],
-    ["tink", "Miss", "A round stopping on rock, a star or the edge"],
-    ["pickup", "Ore pickup", "Material going into the hold"],
-    ["fizz", "Fizzle", "A mine, decoy or drone running out"],
-    ["alarm", "Alarm", "A boss's sky, or something that got away finding you"],
-    ["hurt", "You're hit", "A round on your own hull"],
-    ["shield", "Screen takes it", "The Flagship Screen stopping a hit"],
-    ["hullzero", "Hull gone", "Your hull at zero: the next one kills you"],
-    ["dock", "Docking", "Coming into a station's dock"],
-    ["fit", "Station part fitted", "A part you brought home locking onto your station"],
-    ["message", "Message", "A transmission addressed to you"],
-    ["click", "Button", "Any button pressed on any page"],
-    ["deny", "Can't do that", "A shop or menu saying no: can't afford it, can't build it"],
-    ["boom", "Small explosion", "A burst charge, a drone or a small ship"],
-    ["explode", "Big explosion", "Your ship, or a boss"],
-    ["thrust", "Grapple", "The grapple line pulling you"],
-    ["warp", "Jump", "Emergency jump, light jump"],
-    ["wormhole", "Wormhole", "Going through a wormhole: the pull, the throw, the far side"],
-    ["start", "Round start", "Also buying something"],
-    ["win", "Win", "Winning, docking a delivery"],
-    ["lose", "Lose", "Losing a round"]
+  // Every kind in SFX_CHANNEL (game/sound.js), in groups. [kind, name, what for]
+  const GROUPS = [
+    ["Weapons", [
+      ["laser", "Cannon", "Every ship's main gun, yours and everyone else's. A ship keeps one recording for life; bigger ships are deeper."],
+      ["beam", "Industrial beam", "An industrial hull's cannon"],
+      ["scatter", "Scatter gun / war fan", "Several rounds at once; also the warlord's gun"],
+      ["seeker", "Seeker / swarm / burst charge", "A missile leaving the rack"],
+      ["lance", "Rail lance", "Charge, then one heavy slug"],
+      ["shot", "Gadget", "Dropping a mine, launching a drone or a decoy, a scanner ping, swinging the claw at nothing"]
+    ]],
+    ["Hits and explosions", [
+      ["hit", "Hit", "A round landing on somebody else's ship, a drone, a battleship or a dead hull"],
+      ["hurt", "You're hit", "A round on your own hull"],
+      ["shield", "Screen takes it", "The Flagship Screen stopping a hit for you"],
+      ["hullzero", "Hull gone", "Your hull at zero: the next hit kills you"],
+      ["rock", "Rock breaking", "A round or the claw breaking rock: the main mining sound"],
+      ["tink", "Laser on rock", "A shot that doesn't break anything: a chip off a big rock, a cave wall, a world, the arena's edge"],
+      ["fizz", "Fizzle", "A mine, decoy, drone or a queen's bug running out"],
+      ["boom", "Small explosion", "A burst charge, a mine, a drone, or an ordinary ship going up"],
+      ["explode", "Big explosion", "Your ship, or a boss. Deeper the bigger the ship."]
+    ]],
+    ["Ship and space", [
+      ["thrust", "Grapple", "The grapple line pulling you"],
+      ["warp", "Jump", "The emergency jump and the light drive"],
+      ["wormhole", "Through a wormhole", "The pull, the throw, the far side"],
+      ["pickup", "Ore pickup", "Material going into the hold"],
+      ["alarm", "Alarm", "Entering a boss's sky, the queen calling her bugs, or something that got away finding you"],
+      ["dock", "Docking", "Opening a station's screens from flight"],
+      ["undock", "Undocking", "Leaving a station's screens back into flight"],
+      ["fit", "Station part fitted", "A part you brought home locking onto your station"]
+    ]],
+    ["Menus and news", [
+      ["click", "Button", "Any button, and any page opened or closed by a key"],
+      ["deny", "Can't do that", "A shop or menu saying no: can't afford it, no room, not docked"],
+      ["message", "Message", "A transmission addressed to you"],
+      ["start", "Bought / begun", "A round starting, buying, setting a machine down, turning the sound on"],
+      ["win", "Reward", "Selling, a job or mission delivered, a hull bought, a discovery, a boss beaten, winning a round"],
+      ["lose", "Something lost", "Running out of water or food, losing a part or cargo, losing a round"]
+    ]]
+  ];
+  const SOUNDS = GROUPS.flatMap(g => g[1]);
+  // The sounds the game pitches by the size of the ship that made them.
+  const SIZED = { laser: 1, beam: 1, boom: 1, explode: 1 };
+  const SIZES = [["small ship", 0.78], ["normal", 1], ["biggest ship", 3.5]];
+
+  const SKY = [
+    ["star", "Star", "A roar that breathes, louder the deeper you are in its pull"],
+    ["hole", "Black hole", "A drone that sinks in pitch as you get close"],
+    ["gate", "Wormhole mouth", "A shimmer and a swirl, heard from about nine mouths away"],
+    ["dead", "The Wall's dead wormhole", "The same mouth, sagging and cutting out"]
+  ];
+
+  // Every name in MUSIC_CUES (game/music.js): [cue, name, when it plays, what
+  // plays there with no file].
+  const MUSIC = [
+    ["title", "Title", "The front page and the menus", "silence"],
+    ["intro", "While you were gone", "The card a new survey opens on", "title"],
+    ["station", "Station", "On a station's screens, or landed on a world", "the place, then flying"],
+    ["flying", "Flying", "Anywhere, when nothing more particular has a track", "silence"],
+    ["idle", "Idle", "Hands off the controls for 30 seconds and barely moving", "the place, then flying"],
+    ["combat", "Combat", "An armed ship coming for you. Also near death and wars, until those have their own", "flying"],
+    ["boss", "Boss fight", "A boss fighting you, until it's dead or you got away", "combat"],
+    ["danger", "Near death", "Your hull at a quarter or less", "combat"],
+    ["war", "War", "Inside a battle between the powers", "combat"],
+    ["lair", "Boss's sky", "In a boss's sky, with no fight yet", "the place, then flying"],
+    ["leviathan", "The Leviathan", "At or inside the Leviathan", "the biome, then flying"],
+    ["vault", "The Vault", "At the Vault", "the biome, then flying"],
+    ["ordinary", "Ordinary Space", "Biome", "whose sky it is, then flying"],
+    ["reach", "The Settled Reach", "Biome", "whose sky it is, then flying"],
+    ["belt", "The Belt", "Biome", "whose sky it is, then flying"],
+    ["shards", "The Shard Field", "Biome", "whose sky it is, then flying"],
+    ["rounds", "The Rounds", "Biome", "whose sky it is, then flying"],
+    ["cloud", "The Violet Cloud", "Biome", "whose sky it is, then flying"],
+    ["murk", "The Murk", "Biome", "whose sky it is, then flying"],
+    ["boneyard", "The Boneyard", "Biome", "whose sky it is, then flying"],
+    ["wells", "The Wells", "Biome", "whose sky it is, then flying"],
+    ["rime", "The Rime", "Biome", "whose sky it is, then flying"],
+    ["warrens", "The Warrens", "Biome", "whose sky it is, then flying"],
+    ["lanes", "The Lanes", "Biome", "whose sky it is, then flying"],
+    ["works", "The Works", "Biome", "whose sky it is, then flying"],
+    ["empty", "The Long Empty", "Biome", "whose sky it is, then flying"],
+    ["front", "War front", "Near the war, between battles, where the biome has no track", "flying"],
+    ["frontier", "Frontier", "The frontier, where the biome has no track", "flying"],
+    ["lawless", "Pirate space", "Lawless space, where the biome has no track", "flying"],
+    ["void", "Deep void", "The deep void, where the biome has no track", "flying"],
+    ["territory", "Settled space", "Somebody's territory, where the biome has no track", "flying"]
   ];
 
   const TAGS = ["fine", "too loud", "too quiet", "too sharp", "too dull",
@@ -239,12 +323,18 @@
           "`python3 -m http.server --bind 127.0.0.1` in the site folder.", true);
       return;
     }
-    let html;
-    try { html = await (await fetch("../game/sound.js", { cache: "no-store" })).text(); }
+    let html, tune;
+    try {
+      const get = async f => (await fetch(f, { cache: "no-store" })).text();
+      [html, tune] = await Promise.all([get("../game/sound.js"), get("../game/music.js")]);
+    }
     catch (_) { say("Could not load the game to borrow its sounds.", true); return; }
     const a = html.indexOf("function audioUnlock() {");
     const b = html.indexOf("function toggleSound() {", a);
-    if (a < 0 || b < 0) { say("The game's sound code has moved; this page needs updating.", true); return; }
+    // The stars and holes: the voices only, not the game's once-a-frame tick.
+    const c = tune.indexOf("const SKY_LEVEL"), d = tune.indexOf("function skyStop(");
+    const loud = tune.match(/const MUSIC_GAIN = [\d.]+;/);
+    if (a < 0 || b < 0 || c < 0 || d < 0 || !loud) { say("The game's sound code has moved; this page needs updating.", true); return; }
     const src = html.slice(a, b);
     try {
       // eslint-disable-next-line no-new-func
@@ -252,11 +342,22 @@
         let audioCtx = null, audioMaster = null, audioNoise = null;
         let soundEnabled = true;
         ${src}
-        return { unlock: audioUnlock, play: playSfx, LASERS, laserBuffers,
+        ${loud[0]}
+        ${tune.slice(c, d)}
+        // One recording by its file, at its own pitch, as the cannon plays it.
+        const playTake = (kind, file) => {
+          const i = (recorded[kind] || []).findIndex(t => t.file === file);
+          if (i < 0) return;
+          sfxScale = audioVol[SFX_CHANNEL[kind]]; sfxPitch = 1; sfxTake = i;
+          try { sfxVoice(kind, 0); } finally { sfxScale = 1; sfxPitch = 1; sfxTake = -1; }
+        };
+        return { playTake, skyVoice, SKY_LEVEL, audioVol, SFX_CHANNEL,
+                 musicLevel: () => MUSIC_GAIN * audioVol.master * audioVol.music,
+                 unlock: audioUnlock, play: playSfx, LASERS, laserBuffers,
                  loadRecordings, recorded, ctx: () => audioCtx };
       `)({ protocol: "file:" });
     } catch (e) { say("The game's sound code did not load: " + e.message, true); return; }
-    say("ready — tap PLAY on anything. (Sound starts on your first tap.)");
+    say("ready. Volumes are the ones set in the game's SETTINGS → AUDIO.");
     window.__listenReady = true;
   }
 
@@ -270,38 +371,127 @@
         .then(bytes => new Promise((ok, no) => ctx.decodeAudioData(bytes, ok, no)))
         .then(buf => { engine.laserBuffers[kind] = buf; })
         .catch(() => {})));
-    // The recordings load on their own clock; a button pressed before one has
-    // decoded plays the voice underneath, as the game does.
+    /* Wait for the recordings (at most 8s): pressed before one had decoded, a
+       button would play the old synth underneath and be judged as the sound. */
     engine.loadRecordings("");
+    const want = Object.entries(files);
+    const got = () => want.every(([k, f]) => (engine.recorded[k] || []).length >= f.length);
+    const until = Date.now() + 8000;
+    say("loading the recordings…");
+    lasersLoaded = lasersLoaded.then(() => new Promise(done => {
+      const look = () => {
+        if (got()) { say("ready."); done(); }
+        else if (Date.now() > until) {
+          const late = want.filter(([k, f]) => (engine.recorded[k] || []).length < f.length).map(w => w[0]);
+          say("Did not load, so the built-in sound plays instead: " + late.join(", "), true); done();
+        } else setTimeout(look, 60);
+      };
+      look();
+    }));
     return lasersLoaded;
   }
 
   /* ── playing ───────────────────────────────────────────────────────────── */
+  const files = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.sfx) || {};
+  const tracks = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.music) || {};
+  let halt = null;                              // stops a held sound or a track
+  let turn = 0;                                 // a stale wait must not start playing
   let timers = [], playingBtn = null, loopOf = null;
   function stop() {
+    turn++;
+    if (halt) { halt(); halt = null; }
     timers.forEach(clearTimeout); timers = [];
     if (playingBtn) { playingBtn.classList.remove("on"); playingBtn.textContent = playingBtn.dataset.label; }
     playingBtn = null; loopOf = null;
   }
 
-  async function play(notes, len, btn, loop) {
-    if (!engine) return;
+  // Stops whatever is on, and readies `btn`; false if that was all it was for.
+  async function begin(btn) {
+    if (!engine) return false;
     const again = playingBtn === btn;
     stop();
-    if (again) return;                          // pressing a playing button stops it
-    if (!engine.unlock()) { say("This browser will not play sound.", true); return; }
+    if (again) return false;                    // pressing a playing button stops it
+    if (!engine.unlock()) { say("This browser will not play sound.", true); return false; }
+    playingBtn = btn;
+    btn.classList.add("on");
+    if (btn.classList.contains("play")) btn.textContent = "STOP";
+    const mine = turn;
     await lasers();
-    playingBtn = btn; loopOf = loop ? { notes, len } : null;
-    btn.classList.add("on"); btn.textContent = "STOP";
+    return mine === turn;
+  }
+
+  async function play(notes, len, btn, loop, fn) {
+    if (!await begin(btn)) return;
+    loopOf = loop ? { notes, len } : null;
     const run = () => {
       for (const [kind, at, pan] of notes) {
-        timers.push(setTimeout(() => engine.play(kind, pan || 0, true), at * 1000));
+        // A menu sound has no place in the world, so it is on the INTERFACE dial.
+        timers.push(setTimeout(() => fn ? fn()
+          : engine.play(kind, pan || 0, engine.SFX_CHANNEL[kind] !== "ui"), at * 1000));
       }
       timers.push(setTimeout(() => {
         if (loopOf) run(); else stop();
       }, (len || 1) * 1000 + (loopOf ? 250 : 0)));
     };
     run();
+  }
+
+  /* A star or a hole: in to the edge over six seconds and out again, with
+     skyTick's own curve and bends (game/music.js). */
+  async function playSky(kind, btn) {
+    if (!await begin(btn)) return;
+    const real = kind === "dead" ? "gate" : kind, dead = kind === "dead";
+    const v = engine.skyVoice(real), ctx = engine.ctx(), t0 = ctx.currentTime;
+    let drop = 0;
+    const timer = setInterval(() => {
+      const now = ctx.currentTime, depth = (1 - Math.cos((now - t0) / 6 * Math.PI)) / 2;
+      let level = depth * depth * engine.SKY_LEVEL[real] * engine.audioVol.ship;
+      if (dead) {
+        // 0.004 a frame in the game, at 60 frames a second; this ticks 20.
+        if (now > drop && Math.random() < 0.012) drop = now + 0.12 + Math.random() * 0.3;
+        if (now < drop) level *= 0.08;
+      }
+      v.out.gain.setTargetAtTime(level, now, dead ? 0.04 : 0.35);
+      for (const { o, f, gate } of v.osc) {
+        o.frequency.setTargetAtTime(
+          f * (gate ? (dead ? 1 - 0.12 * depth : 1 + 0.06 * depth) : 1 - 0.33 * depth), now, 0.5);
+      }
+    }, 50);
+    halt = () => {
+      clearInterval(timer);
+      v.out.gain.cancelScheduledValues(0);
+      v.out.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+      for (const p of v.parts) { try { p.stop(ctx.currentTime + 0.4); } catch (_) {} }
+      setTimeout(() => v.out.disconnect(), 600);
+    };
+  }
+
+  // A music track, streamed, at the game's own music level.
+  let bus = null;
+  async function playTrack(file, btn, seek, time) {
+    if (!await begin(btn)) return;
+    const el = new Audio(), ctx = engine.ctx();
+    if (!bus) { bus = ctx.createGain(); bus.connect(ctx.destination); }
+    bus.gain.value = engine.musicLevel();
+    el.src = file.split("/").map(encodeURIComponent).join("/");
+    ctx.createMediaElementSource(el).connect(bus);
+    const mmss = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+    el.addEventListener("timeupdate", () => {
+      if (!(el.duration > 0) || !halt || playingBtn !== btn) return;
+      seek.max = el.duration; seek.value = el.currentTime;
+      time.textContent = mmss(el.currentTime) + " / " + mmss(el.duration);
+    });
+    const mine = turn;
+    const failed = why => { if (mine === turn) { say("Could not play " + file + why, true); stop(); } };
+    el.addEventListener("ended", () => { if (mine === turn) stop(); });
+    el.addEventListener("error", () => failed(""));
+    seek.disabled = false;
+    seek.oninput = () => { el.currentTime = +seek.value; };
+    halt = () => {
+      el.pause(); el.removeAttribute("src"); el.load();
+      seek.disabled = true; seek.value = 0; time.textContent = ""; seek.oninput = null;
+    };
+    el.play().catch(e => failed(": " + e.message));
   }
 
   /* ── answers ──────────────────────────────────────────────────────────── */
@@ -313,16 +503,17 @@
   function count() {
     const n = Object.values(answers).filter(a => a && ((a.tags || []).length || a.note)).length;
     document.getElementById("count").textContent =
-      n + " of " + (SCENES.length + SOUNDS.length) + " answered";
+      n + " noted";
   }
 
   function card(parent, id, name, what, onPlay, canLoop) {
     const el = document.createElement("div");
-    el.className = "card";
+    el.className = "card"; el.id = id;
     const a = answers[id] || (answers[id] = { tags: [], note: "" });
     el.innerHTML = `<div class="head"><div class="grow"><div class="name"></div>
-      <div class="what"></div></div></div><div class="tags"></div>
-      <input class="note" type="text" placeholder="anything else? (optional)">`;
+      <div class="what"></div></div></div><div class="sub" hidden></div>
+      <details class="rate"><summary>notes</summary><div class="tags"></div>
+      <input class="note" type="text" placeholder="anything else? (optional)"></details>`;
     el.querySelector(".name").textContent = name;
     el.querySelector(".what").textContent = what;
     const head = el.querySelector(".head");
@@ -333,7 +524,7 @@
       head.appendChild(b);
       return b;
     };
-    mk("PLAY", "play", b => onPlay(b, false));
+    mk("PLAY", "play", b => onPlay(b, false)).setAttribute("aria-label", "Play " + name);
     if (canLoop) mk("LOOP", "play ghost", b => onPlay(b, true));
     const tags = el.querySelector(".tags");
     const paint = () => el.classList.toggle("rated", !!(a.tags.length || a.note));
@@ -360,6 +551,7 @@
     note.addEventListener("input", () => { a.note = note.value.slice(0, 300); paint(); save(); });
     paint();
     parent.appendChild(el);
+    return el;
   }
 
   const scenesEl = document.getElementById("scenes");
@@ -367,12 +559,71 @@
     card(scenesEl, s.id, s.name, s.what, (b, loop) => play(s.notes, s.len, b, loop), true);
   }
   const soundsEl = document.getElementById("sounds");
-  const files = (window.KONDRITE_SOUNDS && window.KONDRITE_SOUNDS.sfx) || {};
-  for (const [kind, name, what] of SOUNDS) {
-    const n = (files[kind] || []).length;
-    // Say which are recordings, so an answer is about the right sound.
-    const tag = n ? " — recording" + (n > 1 ? "s (" + n + ", one at random)" : "") : "";
-    card(soundsEl, kind, name + tag, what, b => play([[kind, 0, 0]], 1.2, b, false), false);
+  // A small button under a row.
+  const extra = (el, label, aria, fn) => {
+    const sub = el.querySelector(".sub"), b = document.createElement("button");
+    sub.hidden = false; b.type = "button"; b.textContent = label; b.dataset.label = label;
+    b.setAttribute("aria-label", aria);
+    b.addEventListener("click", () => fn(b));
+    sub.appendChild(b);
+  };
+  const words = (el, text) => {
+    const sub = el.querySelector(".sub"), w = document.createElement("span");
+    sub.hidden = false; w.textContent = text; sub.appendChild(w);
+  };
+  const LONG = { win: 2, lose: 2, wormhole: 3, explode: 2.2, warp: 2, boom: 1.5 };
+  for (const [title, rows] of GROUPS) {
+    const h = document.createElement("h3"); h.textContent = title; soundsEl.appendChild(h);
+    for (const [kind, name, what] of rows) {
+      const len = LONG[kind] || 1.2, takes = files[kind] || [];
+      const el = card(soundsEl, kind, name, what, b => play([[kind, 0, 0]], len, b, false), false);
+      if (takes.length) words(el, takes.length > 1 ? "recordings" : "recording");
+      else words(el, "made in code, no recording");
+      takes.forEach((f, i) => extra(el, String(i + 1), name + ", recording " + (i + 1),
+        b => play([[kind, 0, 0]], len, b, false, () => engine.playTake(kind, f))));
+      if (SIZED[kind]) {
+        words(el, "on a");
+        for (const [label, size] of SIZES) {
+          extra(el, label, name + ", " + label, b => play([[kind, 0, 0]], len, b, false,
+            () => engine.play(kind, 0, true, size, SIZED)));
+        }
+      }
+    }
+  }
+  const skyEl = document.getElementById("sky");
+  for (const [kind, name, what] of SKY) {
+    card(skyEl, "sky-" + kind, name, what, b => playSky(kind, b), false);
+  }
+  const musicEl = document.getElementById("music"), missingEl = document.getElementById("missing");
+  const MUSIC_ROWS = [];
+  for (const [cue, name, when, instead] of MUSIC) {
+    const own = tracks[cue] || [];
+    if (!own.length) {
+      const el = document.createElement("div"); el.className = "none";
+      el.innerHTML = '<div class="name"></div><div class="what"></div>';
+      el.querySelector(".name").textContent = name;
+      el.querySelector(".what").textContent = when + ". Plays instead: " + instead + ".";
+      missingEl.appendChild(el);
+      continue;
+    }
+    own.forEach((f, i) => {
+      const id = "m-" + f, title = name + (own.length > 1 ? " " + (i + 1) : "");
+      MUSIC_ROWS.push([id, title]);
+      const seek = document.createElement("input"), file = document.createElement("div"),
+            time = document.createElement("span");
+      const el = card(musicEl, id, title, when, b => playTrack(f, b, seek, time), false);
+      seek.type = "range"; seek.className = "seek"; seek.min = 0; seek.step = 0.1; seek.value = 0;
+      seek.disabled = true; seek.setAttribute("aria-label", "Place in " + title);
+      file.className = "file"; file.textContent = f.replace("music/", "") + " ";
+      file.appendChild(time);
+      el.querySelector(".head").after(seek, file);
+    });
+  }
+  const noSfx = SOUNDS.filter(([k]) => !(files[k] || []).length);
+  for (const [, name] of noSfx) {
+    const el = document.createElement("div"); el.className = "none";
+    el.textContent = name + " (sound effect): the built-in sound plays.";
+    missingEl.appendChild(el);
   }
   count();
 
@@ -385,10 +636,14 @@
       lines.push("- " + name + " [" + id + "]: " + (a.tags.join(", ") || "—") +
                  (a.note ? " — \"" + a.note + "\"" : ""));
     };
+    lines.push("", "SOUND EFFECTS");
+    SOUNDS.forEach(([k, n]) => row(k, n));
+    lines.push("", "STARS, HOLES, WORMHOLES");
+    SKY.forEach(([k, n]) => row("sky-" + k, n));
+    lines.push("", "MUSIC");
+    MUSIC_ROWS.forEach(([k, n]) => row(k, n));
     lines.push("", "IN THE GAME");
     SCENES.forEach(s => row(s.id, s.name));
-    lines.push("", "ONE AT A TIME");
-    SOUNDS.forEach(([k, n]) => row(k, n));
     return lines.join("\n");
   }
 

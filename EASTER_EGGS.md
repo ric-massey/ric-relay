@@ -19,7 +19,7 @@ completion.
 | `unlock` | Asks for crew authentication without revealing the private map. |
 | `hermiscus` | Opens the crew sign-in for Dad's race (`projects/dads-race/login.html`). The lock is the login and the database rules behind it, not the command being secret. |
 | `login` / `account` | Opens the site account page (`account/`): one sign-in for ATLAS and HERMISCUS, and a form to ask Ric for access. Admins get a link to `admin/`. |
-| `listen` | Opens KONDRITE's listening booth (`projects/kondrite/sounds/listen.html`): every game sound alone and in real-timing scenes, with plain-word buttons for what bugs you and a copy-your-answers button. |
+| `listen` | Opens KONDRITE's listening booth (`projects/kondrite/sounds/listen.html`): everything the game has a sound for, what it is for and a play button (effects, stars and holes, music, real-timing scenes), with notes you can copy out. |
 | `visitors` | Opens the private visitor counter (`visitors/`). Anybody can type it; the numbers stay behind the site password. |
 | `admin` / `accounts` | Opens Ric's admin site (`admin/`): every site account and KONDRITE pilot — access, invites, emails, password resets, bans, deletes. Anybody can type it; anyone but an admin gets "No access". |
 | `front door` | Opens the front door, the home page (`frontdoor` and `front-door` work too; so does `home`, which is also a listed command and a box in the terminal's corner). On the front door, `/` jumps to its terminal prompt. |

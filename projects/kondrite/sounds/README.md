@@ -190,6 +190,10 @@ when it's opened straight off disk, are still the old simple ones.)
 
 - `laser-*.wav` and `make-lasers.py`: the five built-in gun sounds. A recording
   in `sfx/` with the same name (`laser`, `beam`, …) replaces them.
-- `listen.html`: the listening booth. Every sound, and nine scenes at the
-  game's real timing, with plain-word buttons for what is wrong with each.
+- `listen.html`: the listening booth, a hidden page (type `listen` in the
+  terminal). Everything there is a sound for, what it's for, and a PLAY button:
+  effects (each recording on its own button, and ship sizes), the stars and
+  holes, every music track with a bar to skip through it, nine scenes at the
+  game's real timing, and which music names have no file yet. Each row has notes
+  to open and COPY NOTES to paste them.
 - `scan.mjs`: the scanner above.

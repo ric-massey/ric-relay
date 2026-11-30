@@ -214,10 +214,12 @@ async function main() {
     .then(() => true, () => false);
   check(ready, "the listening booth did not find the game's sound code");
   if (ready) {
-    await booth.locator("button.play", { hasText: "PLAY" }).nth(4).click();   // a busy fight
+    await booth.locator("#s-fight button.play").first().click();   // a busy fight
     await booth.waitForTimeout(1500);
     const made = await booth.evaluate(() => window.__made);
-    check(made.buf > 3 && made.osc > 0,
+    // Every sound in a fight is a recording, and the booth waits for them all, so
+    // a tone here is the old synth standing in for a file that did not load.
+    check(made.buf > 3 && made.osc === 0,
           "the booth's busy fight made " + made.buf + " samples and " + made.osc + " tones");
   }
   check(boothErrors.length === 0, "the listening booth reported: " + boothErrors.join(" | "));
