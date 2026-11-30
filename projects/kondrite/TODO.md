@@ -838,6 +838,11 @@ They remain proposals; recording them is not a request to implement them.
   charted, where it is, how far, and a line back to where you are standing. It
   fits itself to what you know rather than panning, because a map you have to
   navigate in order to navigate is a map with a map inside it.
+
+  **Reversed 2026-11-29**, Ric: *"the wormhole page should be the map page. with
+  the ability to click any known running station to teliport to it."* It is
+  `drawChart` now, with the tap meaning go; it still opens fitted to every
+  mooring you know, and you still have to be docked. See README.md.
 - [x] **H4 · Buying must stop at what you can afford.** The quantity control
   should refuse to climb past your purse. Four cash, the counter stops.
 

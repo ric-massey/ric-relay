@@ -701,7 +701,16 @@ const knownId = (k, x, y) =>
 function noteKnown(k, x, y, name, r) {
   const id = knownId(k, x, y);
   if (surv.known.has(id)) return false;
-  if (surv.known.size >= KNOWN_CAP) return false;
+  if (surv.known.size >= KNOWN_CAP) {
+    // A station is never the thing left off a full chart: being on it is what
+    // keeps the station there. A cache or a well gives up its place.
+    if (k !== "station") return false;
+    const spare = [...surv.known].find(([, q]) =>
+      q.k === "cache" || q.k === "star" || q.k === "hole");
+    if (!spare) return false;
+    surv.known.delete(spare[0]);
+  }
+  surv.knownRev++;
   surv.known.set(id, { k, x: Math.round(x), y: Math.round(y),
                        name: name || "", r: Math.round(r || 0) });
   return true;

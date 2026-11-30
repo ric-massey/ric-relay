@@ -722,7 +722,22 @@ function surveyState() {
        this station is lit by one delivery, and this is the one the jump coil
        lights. */
     wormhole: stationHas("mouth"),
-    onJump: (x, y) => lightJump(x, y),
+    /* Only onto a station that is really there. One that is gone comes off the
+       chart, so it is never offered twice. */
+    onJump: (x, y) => {
+      if (!stationStands(x, y)) {
+        for (const [id, q] of surv.known) {
+          if (q.k === "station" && dist2(q.x, q.y, x, y) < 200 * 200) {
+            surv.known.delete(id);
+          }
+        }
+        surv.knownRev++;
+        chatter("No station there any more.", WARN);
+        saveSurveyBook();
+        return false;
+      }
+      return lightJump(x, y);
+    },
     /* The light drive. `run` is how far it has wound up, 0 to 1, so the panel
        can show it spooling rather than snapping on. */
     light: {
@@ -910,6 +925,7 @@ function surveyState() {
       if (!stationHas("mouth")) { gameSound("hit"); return; }
       if (!surv.docked) { gameSound("hit"); return; }
       state = "wormhole";
+      surveyHUD && surveyHUD.wormholeOpened(surveyState());
     },
     // The nav strip's own destination for the station itself.
     onStation: () => {

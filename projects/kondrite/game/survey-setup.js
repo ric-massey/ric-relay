@@ -164,8 +164,13 @@ function setupSurvey() {
     echoes: [],
     target: null,
     warn: null,
-    known: new Map(carried && Array.isArray(book.known)
-      ? book.known.map(e => [knownId(e.k, e.x, e.y), e]) : []),
+    known: (() => {
+      const known = new Map(carried && Array.isArray(book.known)
+        ? book.known.map(e => [knownId(e.k, e.x, e.y), e]) : []);
+      dropGhostStations(known, jobsFromBook(carried ? book.jobs : null).taken);
+      return known;
+    })(),
+    knownRev: 0,
     /* Pins the player drops on the chart. Endless space has no place names,
        so the only way anywhere gets one is if you say so — this is how a
        sector stops being uniform and starts having a "back at the twin suns".

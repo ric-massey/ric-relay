@@ -884,6 +884,7 @@ const regionSite  = WORLD.regionSite;
 const regionDepth = WORLD.regionDepth;
 const regionOf    = WORLD.regionOf;
 const abund       = WORLD.abund;
+const foundStations = WORLD.foundStations;
 
 /* And the Warrens, which is a region's terrain and moved with it. */
 const CAVE_CELL      = WORLD.CAVE_CELL;

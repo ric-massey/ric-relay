@@ -979,6 +979,10 @@ function menuKey(code) {
   } else if (state === "wormhole" || state === "jobs") {
     if (code === "Escape" || code === "KeyE") { state = "playing"; return; }
     if (code === "Backspace") { state = "refit"; return; }
+    // The map's own keys. Never P, which picks a pin this page does not drop.
+    if (state === "wormhole" && surveyHUD && code !== "KeyP") {
+      surveyHUD.chartKey(code, surveyState());
+    }
   } else if (state === "refit") {
     // See the note on `landed`: a field with the keyboard keeps it.
     if (surveyHUD && surveyHUD.shopKey && surveyHUD.shopKey(code)) return;

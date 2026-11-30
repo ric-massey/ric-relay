@@ -122,9 +122,8 @@ const scrollingPage = () =>
   state === "almanac" || state === "chart" || state === "hangar" ||
   state === "inventory" || state === "craft" || state === "refit" ||
   state === "record" || state === "ship" || state === "sector" ||
-  // The wormhole map is not on this list: it does not scroll, and a page that
-  // claims a drag is a page whose taps arrive as drags.
-  state === "stationinv";
+  // The wormhole page is the map, so it pans and zooms like it.
+  state === "wormhole" || state === "stationinv";
 // How many rows the shelf on the loadout page has to scroll through.
 const shelfRows = () => (surv && surv.docked ? MODULES.length : 0);
 
@@ -183,7 +182,7 @@ canvas.addEventListener("wheel", e => {
     surveyHUD.marketScrollBy(px, surveyHUD.marketHeight || 0,
                              surveyHUD.marketView || 1);
     e.preventDefault();
-  } else if (state === "chart") {
+  } else if (state === "chart" || state === "wormhole") {
     // On a map the wheel is zoom, not pan — that is what every map does.
     wheelZoom(e, px);
     e.preventDefault();
@@ -205,7 +204,7 @@ function wheelZoom(e, px) {
    rail, a step a press, and two fingers did nothing but start a drag. Now
    two fingers zoom about the point between them and pan as they move, and
    the first finger's tap or drag is cancelled the moment the second lands. */
-const mapPage = () => state === "chart" ||
+const mapPage = () => state === "chart" || state === "wormhole" ||
   (state === "stationinv" && surveyHUD && surveyHUD.stationTab &&
    surveyHUD.stationTab() === "chart");
 const fingers = new Map();
@@ -272,7 +271,7 @@ canvas.addEventListener("pointermove", e => {
     surveyHUD.marketScrollBy(-dy, surveyHUD.marketHeight || 0,
                              surveyHUD.marketView || 1);
   }
-  else if (state === "chart") surveyHUD.chartDragBy(dx, dy);
+  else if (state === "chart" || state === "wormhole") surveyHUD.chartDragBy(dx, dy);
   /* The station page's tabs are the same pages, and dragging did nothing on
      any of them: the map would not pan and the lists would not scroll,
      which on a phone meant they could not be used at all. */

@@ -548,6 +548,52 @@ function makeHole(x, y, big, R, k) {
    hand: an entry that needs a *configuration* cannot depend on a single lucky
    spot when there is no single sector — so roughly one chunk in eight is a
    pair, and both entries are always somewhere ahead of you. */
+/* The stations in the book, by chunk. Worked out again only when the book
+   changes; `knownRev` is there because a size alone misses one in, one out. */
+let foundIdx = null;
+function foundIn(cx, cy) {
+  if (!surv || !surv.known) return null;
+  const size = surv.known.size, rev = surv.knownRev || 0;
+  if (!foundIdx || foundIdx.of !== surv.known || foundIdx.size !== size ||
+      foundIdx.rev !== rev) {
+    const by = new Map();
+    for (const q of surv.known.values()) {
+      if (q.k !== "station") continue;
+      const k = chunkKey(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK));
+      if (by.has(k)) by.get(k).push(q); else by.set(k, [q]);
+    }
+    foundIdx = { of: surv.known, size, rev, by };
+  }
+  return foundIdx.by.get(chunkKey(cx, cy)) || null;
+}
+
+/* Is there really a station there? What the wormhole asks before it opens. */
+function stationStands(x, y) {
+  return buildChunk(Math.floor(x / CHUNK), Math.floor(y / CHUNK)).stations
+    .some(s => dist2(s.x, s.y, x, y) < 200 * 200);
+}
+
+/* A chart from before stations stayed put can hold several marks in one chunk
+   for what was one station, moved: ghosts. A chunk only ever had one, so one
+   is kept — the dock of a job you have taken, else the one seen last, which is
+   where it was standing when you last looked. */
+function dropGhostStations(known, taken) {
+  const by = new Map();
+  for (const [id, q] of known) {
+    if (q.k !== "station") continue;
+    const k = chunkKey(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK));
+    if (by.has(k)) by.get(k).push([id, q]); else by.set(k, [[id, q]]);
+  }
+  for (const [k, list] of by) {
+    const home = k === chunkKey(0, 0);
+    const isHome = q => dist2(q.x, q.y, HOME_STATION.x, HOME_STATION.y) < 200 * 200;
+    const keep = home ? list.find(e => isHome(e[1]))
+      : list.find(e => taken.some(j => dist2(j.x, j.y, e[1].x, e[1].y) < 200 * 200)) ||
+        list[list.length - 1];
+    for (const e of list) if (e !== keep) known.delete(e[0]);
+  }
+}
+
 function buildChunk(cx, cy) {
   const R = seeded(chunkSeed(cx, cy));
   // Gates come off the link lattice rather than out of this chunk's roll, so
@@ -609,9 +655,9 @@ function buildChunk(cx, cy) {
     return caveSolidAt(x + r, y) || caveSolidAt(x - r, y) ||
            caveSolidAt(x, y + r) || caveSolidAt(x, y - r);
   };
-  const spot = (m) => {
+  const spot = (m, roll = rnd) => {
     for (let i = 0; i < 8; i++) {
-      const x = ox + rnd(m, CHUNK - m), y = oy + rnd(m, CHUNK - m);
+      const x = ox + roll(m, CHUNK - m), y = oy + roll(m, CHUNK - m);
       if (!built(x, y, m)) return { x, y };
     }
     return null;
@@ -768,13 +814,20 @@ function buildChunk(cx, cy) {
     /* Somewhere to spend it. Rare enough that finding one matters and common
        enough that a full hold is never a long walk home — and one is planted
        at the origin besides, so the first refit does not need luck. */
-    if (R() < 0.032 * ab("stations")) {
-      const p = spot(420);
+    /* Off its own stream, and never off this one. Traffic and battles come
+       before this in the chunk's stream and roll a different number of times
+       depending on who holds the sky, so a border moving — or a war starting —
+       moved every station behind it, or took it away and put one near by.
+       The old roll is still spent, so everything after it is where it was. */
+    if (R() < 0.032 * ab("stations")) spot(420);
+    const SR = seeded((chunkSeed(cx, cy) ^ 0x2c6f3a1d) >>> 0);
+    if (SR() < 0.032 * foundStations(mx, my)) {
+      const p = spot(420, (a, b) => a + SR() * (b - a));
       if (p) {
         /* A station flies the flag of whoever holds the sky it is in, or none.
            Read off the owner rather than rolled, so moving a border is what
            changes a dock's colours. */
-        out.stations.push({ x: p.x, y: p.y, r: 132, phase: R() * Math.PI * 2,
+        out.stations.push({ x: p.x, y: p.y, r: 132, phase: SR() * Math.PI * 2,
                             faction: space.owner || "free" });
       }
     }
@@ -807,6 +860,20 @@ function buildChunk(cx, cy) {
         out.fields.push({ x: p.x, y: p.y, r: rnd(500, 900),
                           n: Math.round(rnd(10, 16 + wild * 14)) });
       }
+    }
+  }
+
+  /* A station you have found stands where you found it, whatever the roll says
+     now. Ric, 2026-11-29: *"once a station is found it is there for a long
+     time."* The book is the authority: this covers saves from before stations
+     had a stream of their own, and any change to the generator after. */
+  if (!home) {
+    const pins = foundIn(cx, cy);
+    if (pins) {
+      out.stations = pins.map(q => ({
+        x: q.x, y: q.y, r: 132, faction: space.owner || "free",
+        phase: (hash2(cx * 13, cy * 29) % 628) / 100
+      }));
     }
   }
 

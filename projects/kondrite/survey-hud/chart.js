@@ -123,10 +123,49 @@ function drawChartLegend(view, st) {
   });
 }
 
+/* Opening the chart, as against recentring it: the wormhole page is this same
+   map at its own zoom, and the chart gets back the one it was left at. */
 HUD.chartOpened = function (st) {
+  if (chart.scaleWas) { chart.scale = chart.scaleWas; chart.scaleWas = 0; }
+  recentreChart(st);
+};
+/* The wormhole page opens on everything it can open onto: you, and every
+   mooring you know, in one view. From there it pans and zooms like the map. */
+HUD.wormholeOpened = function (st) {
+  if (!chart.scaleWas) chart.scaleWas = chart.scale;
+  recentreChart(st);
+  const me = st && st.ship;
+  const at = moorings(st);
+  if (!me || !at.length) return;
+  const xs = at.map(q => q.x).concat(me.x), ys = at.map(q => q.y).concat(me.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const view = chartRect();
+  const k = Math.min((view.w - 120) / Math.max(1, x1 - x0),
+                     (view.h - 120) / Math.max(1, y1 - y0));
+  // Not too close: one mooring is not a reason to open on a view of nothing
+  // but its own hull.
+  chart.scale = Math.max(ZOOMS[0], Math.min(0.0464, k));
+  chart.x = (x0 + x1) / 2; chart.y = (y0 + y1) / 2;
+  chart.follow = false;
+};
+const moorings = st => ((st && st.known) || []).filter(q => q.k === "station");
+// The one you are tied up at, which is not somewhere to go.
+const mooredAt = (st, q) =>
+  !!(st && st.ship) && Math.hypot(q.x - st.ship.x, q.y - st.ship.y) < 400;
+
+function chartRect() {
+  const { SCREEN_W, SCREEN_H } = api;
+  const railW = Math.min(230, Math.max(170, SCREEN_W * 0.17));
+  return { x: PAGE.EDGE, y: PAGE.TOP, railW,
+           w: SCREEN_W - PAGE.EDGE * 2 - railW - PAGE.GUTTER,
+           h: SCREEN_H - PAGE.TOP - 26 };
+}
+
+function recentreChart(st) {
   if (st && st.ship) { chart.x = st.ship.x; chart.y = st.ship.y; }
   chart.follow = true;
-};
+}
 
 /* The chart had the same hole: arrows panned it and nothing else did, so on a
    phone the only way across a sector was the arrow keys it does not have. */
@@ -184,7 +223,7 @@ HUD.chartKey = function (code, st) {
   if (code === "ArrowDown")  { chart.y += step; chart.follow = false; return true; }
   if (code === "Equal" || code === "NumpadAdd")      { zoomChart(1); return true; }
   if (code === "Minus" || code === "NumpadSubtract") { zoomChart(-1); return true; }
-  if (code === "KeyC") { HUD.chartOpened(st); return true; }
+  if (code === "KeyC") { recentreChart(st); return true; }
   if (code === "KeyP") {
     chart.pin = (chart.pin + 1) % PIN_KINDS.length;
     chart.jump = false;
@@ -478,13 +517,26 @@ function patchesOf(T, seed) {
   return patchCache;
 }
 
+/* `mouth` is the wormhole page: this map, with the tap meaning "go there".
+   A flag on `chart` while it draws, because the marks read it too. */
+HUD.drawWormhole = function (st, dt) {
+  chart.mouth = true;
+  try { HUD.drawChart(st, dt); }
+  finally { chart.mouth = false; }
+};
+
 HUD.drawChart = function (st, dt) {
+  const mouth = !!chart.mouth;
   const { ctx, SCREEN_W, SCREEN_H } = api;
   st = st || {};
   if (chart.follow && st.ship) { chart.x = st.ship.x; chart.y = st.ship.y; }
 
   const span = SCREEN_W / chart.scale;
-  pageFrame("SECTOR MAP",
+  const known = mouth ? moorings(st) : [];
+  if (mouth) pageFrame("WORMHOLE", known.length +
+                       (known.length === 1 ? " STATION KNOWN" : " STATIONS KNOWN"),
+                       undefined, PLACE_TONE);
+  else pageFrame("SECTOR MAP",
             "SEED " + (st.seed || 0) +
             (st.world ? "  ·  " + st.world.name : "") +
             "  ·  " + fmtCells(HUD.charted()) + " CELLS CHARTED",
@@ -512,10 +564,8 @@ HUD.drawChart = function (st, dt) {
 
      It also means the map is as tall as the page, which on a phone held
      sideways is the whole of the screen. */
-  const railW = Math.min(230, Math.max(170, SCREEN_W * 0.17));
-  const view = { x: PAGE.EDGE, y: PAGE.TOP,
-                 w: SCREEN_W - PAGE.EDGE * 2 - railW - PAGE.GUTTER,
-                 h: SCREEN_H - PAGE.TOP - 26 };
+  const view = chartRect();
+  const railW = view.railW;
   const rail = { x: view.x + view.w + PAGE.GUTTER, w: railW };
   // Kept, so a wheel or a pinch can zoom about the point under it.
   chart.view = view;
@@ -546,6 +596,7 @@ HUD.drawChart = function (st, dt) {
   paintMarks(st, mx, my, true, chart.scale);
   paintEchoes(st, mx, my, true);
   drawPins(st, mx, my, true);
+  if (mouth) drawMoorings(st, known, mx, my);
   /* What you are watching, and a flash when you pick it. A tap that changes
      something off in the corner of a map is a tap you are not sure landed; a
      ring that blooms where your finger went is the map saying yes. */
@@ -641,6 +692,7 @@ HUD.drawChart = function (st, dt) {
       if (sx == null) return;
       const wx = chart.x + (sx - (view.x + view.w / 2)) / chart.scale;
       const wy = chart.y + (sy - (view.y + view.h / 2)) / chart.scale;
+      if (mouth) { HUD.wormholeTapAt(st, wx, wy, 24 / chart.scale); return; }
       // Fourteen screen pixels' worth of world, so lifting a pin is as easy
       // zoomed out as zoomed in.
       HUD.chartTapAt(st, wx, wy, 14 / chart.scale);
@@ -658,10 +710,14 @@ HUD.drawChart = function (st, dt) {
      longer when the pin gained a second meaning, and a `label` does not know
      how wide its column is — on a phone they ran clean off the right-hand edge
      of the screen. */
-  const says = armed === "jump" ? verb + " A STATION"
+  const says = mouth ? (!known.length ? "FLY BY OR SCAN A STATION TO ADD IT"
+                        : st.docked ? verb + " A STATION TO JUMP TO IT"
+                        : "DOCK TO JUMP")
+             : armed === "jump" ? verb + " A STATION"
              : armed === "pin"  ? verb + " ANYWHERE, OR A PIN TO REMOVE IT"
              : verb + " SOMETHING TO WATCH";
-  const saysCol = armed === "jump" ? HUD_CASH
+  const saysCol = mouth ? (st.docked ? HUD_CASH : VIOLET_LOW)
+                : armed === "jump" ? HUD_CASH
                 : armed === "pin" ? VIOLET : VIOLET_LOW;
   const saysLines = wrapLines(says, SIZE.cap, rail.w, "0.06em");
   saysLines.slice(0, 2).forEach((line, i) => {
@@ -682,19 +738,22 @@ HUD.drawChart = function (st, dt) {
 
      A pin is the other half and does the other job: the waypoint could not be
      named, kept, coloured, or have a second one. */
-  button(chart.pinning ? "CANCEL" : "PIN  ▸",
-         rail.x + rail.w / 2, ry + 19, rail.w, 38,
-         chart.pinning ? WARN : VIOLET,
-         () => { chart.pinning = !chart.pinning; chart.jump = false; },
-         chart.pinning);
-  ry += 46;
+  // Neither tool is on the wormhole page: a tap there only ever goes somewhere.
+  if (!mouth) {
+    button(chart.pinning ? "CANCEL" : "PIN  ▸",
+           rail.x + rail.w / 2, ry + 19, rail.w, 38,
+           chart.pinning ? WARN : VIOLET,
+           () => { chart.pinning = !chart.pinning; chart.jump = false; },
+           chart.pinning);
+    ry += 46;
+  }
 
   /* The colour used to be six swatches here, chosen *before* you placed
      anything — which is deciding what a mark will mean before you have seen
      where it is going, and on a phone it mostly meant every pin came out the
      first colour in the list. The prompt that opens when you place one asks
      for the colour and the name together, at the moment you know both. */
-  if (canJump) {
+  if (canJump && !mouth) {
     button(chart.jump ? "CANCEL" : "WORMHOLE  \u25b8",
            rail.x + rail.w / 2, ry + 19, rail.w, 38,
            chart.jump ? WARN : HUD_CASH,
@@ -716,7 +775,9 @@ HUD.drawChart = function (st, dt) {
   panel(rail.x, ry, rail.w, filtH, VIOLET, "SHOW", "");
   kinds.forEach((k, i) => {
     const spec = CHART_MARKS[k];
-    const on = !chart.hide[k];
+    // Stations are what the wormhole page is for, so they stay on there.
+    const fixed = mouth && k === "station";
+    const on = fixed || !chart.hide[k];
     const fy = ry + PAGE.HEAD + 6 + i * 22;
     ctx.save();
     ctx.globalAlpha = on ? 1 : 0.3;
@@ -729,7 +790,7 @@ HUD.drawChart = function (st, dt) {
             "left", on ? 0.95 : 0.35, rail.w - 80, "0.04em");
     label(on ? "ON" : "OFF", rail.x + rail.w - PAGE.PAD, fy, SIZE.cap,
           on ? CASH_DIM : VIOLET_LOW, "right", on ? 0.85 : 0.5);
-    tap({ x: rail.x, y: fy - 16, w: rail.w, h: 22,
+    if (!fixed) tap({ x: rail.x, y: fy - 16, w: rail.w, h: 22,
           act: () => { chart.hide[k] = !chart.hide[k]; } });
   });
   ry += filtH + 8;
@@ -754,11 +815,11 @@ HUD.drawChart = function (st, dt) {
          () => zoomChart(1));
   if (oneRow) {
     button("RECENTRE", rail.x + rail.w - 62, ry + 17, recW, 34, VIOLET,
-           () => HUD.chartOpened(st));
+           () => recentreChart(st));
     ry += 42;
   } else {
     button("RECENTRE", rail.x + rail.w / 2, ry + 17 + 40, rail.w - 12, 34,
-           VIOLET, () => HUD.chartOpened(st));
+           VIOLET, () => recentreChart(st));
     ry += 82;
   }
   const step = ZOOMS.reduce((a, z, k) =>
@@ -797,6 +858,11 @@ HUD.drawChart = function (st, dt) {
     ry += 40;
   }
 
+  if (mouth) {
+    pageNav(st, "wormhole", PLACE_TABS);
+    closeButton(st.onUndock || st.onClose || (() => {}));
+    return;
+  }
   pageNav(st, "chart", SHIP_TABS, SHIP_TONE);
   closeButton(st.onClose || (() => {}));
 };
@@ -843,10 +909,45 @@ HUD.chartJumpArmed = () => !!chart.jump;
    travel across ground you have covered, never a way to skip covering it —
    and the nearest one inside the same finger-width the pins use, so the
    gesture is the one the page has already taught. */
-function jumpNear(st, wx, wy, snap) {
+/* The wormhole page's one gesture. Docked only: the mouth opens between two
+   moorings, not between a patch of empty space and one. */
+HUD.wormholeTapAt = function (st, wx, wy, snap) {
+  if (st && st.docked && st.onJump) jumpNear(st, wx, wy, snap, q => mooredAt(st, q));
+};
+
+/* Every mooring the mouth can open onto: a ring that says it can be pressed,
+   and how far it is. Never a name — nothing out here is called anything (Ric:
+   "Don't name the other stations"). A distance is left off where it would
+   print over one already written; zooming in separates them. Where you are is
+   first, so it is never the one left off. */
+function drawMoorings(st, known, mx, my) {
+  const { ctx } = api;
+  if (!st.ship) return;
+  const taken = [];
+  const list = known.slice().sort((a, b) => mooredAt(st, b) - mooredAt(st, a));
+  for (const q of list) {
+    const x = mx(q.x), y = my(q.y);
+    const here = mooredAt(st, q);
+    ctx.save();
+    ctx.strokeStyle = here ? AMBER : st.docked ? HUD_CASH : VIOLET_LOW;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    const text = here ? "YOU ARE HERE"
+      : fmtCells(Math.round(Math.hypot(q.x - st.ship.x, q.y - st.ship.y))) + "u";
+    const w = text.length * SIZE.cap * 0.72 + 8;
+    if (taken.some(b => Math.abs(b.x - x) < (b.w + w) / 2 &&
+                        Math.abs(b.y - y) < SIZE.cap + 4)) continue;
+    taken.push({ x, y, w });
+    label(text, x, y + 30, SIZE.cap, here ? AMBER : HUD_CASH, "center", 0.9);
+  }
+}
+
+function jumpNear(st, wx, wy, snap, skip) {
   let best = null, bestD = snap * snap;
   for (const q of (st.known || [])) {
-    if (q.k !== "station") continue;
+    if (q.k !== "station" || (skip && skip(q))) continue;
     const d = (q.x - wx) * (q.x - wx) + (q.y - wy) * (q.y - wy);
     if (d > bestD) continue;
     bestD = d; best = q;

@@ -117,6 +117,9 @@ if (debugOn) {
     partResale: (key, place) => partResale(moduleSpec(key), place),
     catalogue: () => ALMANAC,
     chunk: (cx, cy) => buildChunk(cx, cy),
+    territoryChanged: () => WORLD.territoryChanged(),
+    noteKnown: (k, x, y) => noteKnown(k, x, y),
+    dropGhostStations: (known, taken) => dropGhostStations(known, taken),
     /* A made-up board, straight from the generator, so a harness can check
        that it is pure and that two cabinets are two boards without having to
        fly to each of them. */

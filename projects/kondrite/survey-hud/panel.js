@@ -745,7 +745,7 @@ function paintKnown(st, mx, my, big, scale) {
   for (const q of (st.known || [])) {
     const spec = CHART_MARKS[q.k];
     if (!spec) continue;
-    if (chart.hide[q.k]) continue;          // turned off in the rail
+    if (chart.hide[q.k] && !(chart.mouth && q.k === "station")) continue;          // turned off in the rail
     /* Worlds and wells go on the panel now as well as the full chart. They
        were filtered out of it — only stations, gates and parts were "things
        you navigate by" — which was written when a planet was 190 units across
@@ -780,7 +780,8 @@ function paintKnown(st, mx, my, big, scale) {
        the name and drew an anonymous glyph was throwing away the only reason
        the naming exists. Held back at the two widest zooms, where a sector's
        worth of labels would be a solid block of type rather than a map. */
-    if (big && q.name && chart.scale >= 0.006) {
+    if (big && q.name && chart.scale >= 0.006 &&
+        !(chart.mouth && q.k === "station")) {
       ctx.globalAlpha = 1;
       label(q.name, mx(q.x) + R + 7, my(q.y) + 4, SIZE.cap, spec.colour,
             "left", 0.8);

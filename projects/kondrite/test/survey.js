@@ -4029,6 +4029,70 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
               Math.round(Math.hypot(far.x, far.y)) + " units");
 }
 
+// ── stations stay put ─────────────────────────────────────────────────────
+/* Ric, 2026-11-29: "im so tired of stations disapearing and spawning close by."
+   The war moving a border used to re-roll every chunk behind it. */
+{
+  const { cf } = boot("?debug=1&seed=616161");
+  cf.start("survey", 1);
+  const surv = cf.survey();
+  const all = () => {
+    const out = [];
+    for (let x = -45; x <= 45; x++) {
+      for (let y = -45; y <= 45; y++) {
+        for (const s of cf.chunk(x, y).stations) {
+          out.push([Math.round(s.x), Math.round(s.y)].join(","));
+        }
+      }
+    }
+    return out.join(" ");
+  };
+  const before = all();
+  const flags = cf.spaceAt(60000, 60000).owner;
+  for (let x = -4; x <= 4; x++) {
+    for (let y = -4; y <= 4; y++) surv.claims.set(x + "," + y, flags === "hallow" ? "morrow" : "hallow");
+  }
+  cf.territoryChanged();
+  check(cf.spaceAt(60000, 60000).owner !== flags, "the test never moved a border");
+  check(before.split(" ").length > 20, "too few stations to prove anything");
+  check(all() === before, "moving a border moved a station");
+  check(before.split(" ").some(p => cf.chunk(...p.split(",").map(v => Math.floor(v / 2600)))
+          .stations.some(s => s.faction !== "free")), "no dock flies the new flag");
+
+  // One in the book is built where the book says, and only once.
+  surv.known.set("old", { k: "station", x: 261000, y: -131000, name: "", r: 0 });
+  const c = cf.chunk(Math.floor(261000 / 2600), Math.floor(-131000 / 2600));
+  check(c.stations.length === 1 && c.stations[0].x === 261000 && c.stations[0].y === -131000,
+        "a station on the chart was not built where the chart says");
+
+  // Ghosts from an old chart: one chunk, one station, the last one seen.
+  const ghosts = new Map([["a", { k: "station", x: 262000, y: 1000 }],
+                          ["b", { k: "station", x: 262300, y: 1400 }],
+                          ["s", { k: "star", x: 262100, y: 1200 }]]);
+  cf.dropGhostStations(ghosts, []);
+  check([...ghosts.keys()].join() === "b,s", "the ghosts were not cut to the last one seen");
+  const job = new Map([["a", { k: "station", x: 262000, y: 1000 }],
+                       ["b", { k: "station", x: 262300, y: 1400 }]]);
+  cf.dropGhostStations(job, [{ x: 262000, y: 1000 }]);
+  check([...job.keys()].join() === "a", "a job's own dock was cut as a ghost");
+
+  // And nowhere to go is nowhere to jump. Beside home nothing is ever built.
+  for (const b of cf.surveyView().manifest) surv.built.add(b.key);
+  surv.known.set("gone", { k: "station", x: 2000, y: 2000, name: "", r: 0 });
+  const me = cf.live().ships[0], at = me.x;
+  check(cf.surveyView().onJump(2000, 2000) === false && me.x === at,
+        "the wormhole opened onto a station that is not there");
+  check(!surv.known.has("gone"), "a station that is gone stayed on the chart");
+  // A full chart still writes a station down.
+  for (let i = 0; surv.known.size < 600; i++) {
+    surv.known.set("star" + i, { k: "star", x: 9e6 + i * 100, y: 9e6, name: "", r: 0 });
+  }
+  check(cf.noteKnown("station", 8e6, 8e6) === true && surv.known.size === 600,
+        "a full chart left a station off");
+  console.log("  stations   " + before.split(" ").length + " held still while 81 cells " +
+              "changed hands · the chart's word is kept · no jump to one that is gone");
+}
+
 // ── 8d. water and food ────────────────────────────────────────────────────
 /* Phase 2.2. Two clocks that are always running, and the thing that makes range
    a supply problem rather than only a danger problem.
@@ -5938,6 +6002,67 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
           "the wormhole map printed a station's name");
     surv.known.delete("station:named");
 
+    /* The page is the map. A drag pans it, a press on a station goes there,
+       and a press on empty sky or on where you already are does neither. Through
+       the real pointer, because the page was once left out of the pages that
+       hold a press, which is what makes a tap a place. */
+    const press = (x, y, toX, toY) => {
+      const W = cf.live().screenW, H = cf.live().screenH;
+      const at = (px, py) => ({ preventDefault: noop, pointerId: 1, pointerType: "mouse",
+                                clientX: px * 1000 / W, clientY: py * 700 / H });
+      const send = (k, e) => (els.game.on[k] || []).forEach(fn => fn(e));
+      send("pointerdown", at(x, y));
+      if (toX != null) send("pointermove", at(toX, toY));
+      send("pointerup", at(toX == null ? x : toX, toY == null ? y : toY));
+    };
+    const spot = q => {
+      const v = hud.chartView(), r = v.view;
+      return [r.x + r.w / 2 + (q.x - v.x) * v.scale,
+              r.y + r.h / 2 + (q.y - v.y) * v.scale];
+    };
+    const dock = { x: me.x, y: me.y };
+    const goal = { k: "station", x: Math.round(me.x + 90000),
+                   y: Math.round(me.y + 70000), name: "", r: 0 };
+    surv.known.set("station:goal", goal);
+    surv.docked = surv.docked || { x: me.x, y: me.y, home: true };
+    hud.chartOpened(view());
+    const mapScale = hud.chartView().scale;
+    view().onWormhole();
+    cf.draw();
+    for (const q of view().known.filter(k => k.k === "station")) {
+      const [sx, sy] = spot(q), r = hud.chartView().view;
+      check(sx > r.x && sx < r.x + r.w && sy > r.y && sy < r.y + r.h,
+            "the wormhole map opened with a known station off it");
+    }
+    press(...spot(dock));
+    check(Math.hypot(me.x - dock.x, me.y - dock.y) < 1 && cf.screenNow() === "wormhole",
+          "pressing where you already are did something");
+    const [gx, gy] = spot(goal);
+    press(gx, gy - 60);
+    check(Math.hypot(me.x - dock.x, me.y - dock.y) < 1, "a miss jumped somewhere");
+    const w0 = hud.chartView();
+    press(gx, gy, gx - 50, gy - 40);
+    check(hud.chartView().x !== w0.x &&
+          Math.hypot(me.x - dock.x, me.y - dock.y) < 1,
+          "dragging the wormhole map did not pan it, or jumped");
+    cf.key("Equal");
+    check(hud.chartView().scale > w0.scale, "+ did not zoom the wormhole map");
+    cf.key("Minus");
+    const was = surv.docked;
+    surv.docked = null; cf.draw();
+    press(...spot(goal));
+    check(Math.hypot(me.x - dock.x, me.y - dock.y) < 1,
+          "the wormhole page jumped from open space");
+    surv.docked = was; cf.draw();
+    press(...spot(goal));
+    check(Math.hypot(me.x - goal.x, me.y - goal.y) < 2000,
+          "pressing a known station on the wormhole map did not go there");
+    check(cf.screenNow() === "playing", "the wormhole page stayed up after the jump");
+    hud.chartOpened(view());
+    check(hud.chartView().scale === mapScale,
+          "the wormhole page left its zoom behind on the chart");
+    surv.known.delete("station:goal");
+
     const from = { x: me.x, y: me.y };
     check(view().onJump(40000, -25000) === true,
           "a docked jump to a charted mooring was refused");
@@ -6751,7 +6876,9 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
   const me = cf.live().ships[0];
   const accuracy = hull => {
     let fired = 0, landed = 0;
-    for (let run = 0; run < 6; run++) {
+    // Thirty passes, not six: at six, two pilots a fair way apart could swap
+    // places because something earlier in this file drew a random number.
+    for (let run = 0; run < 30; run++) {
       surv.traffic.length = 0; surv.shots.length = 0; surv.drones.length = 0;
       me.x = 2300; me.y = 2300 - 500; me.vx = 0; me.vy = 260;
       const t = { id: "t-ace-" + hull + run, kind: "patrol", role: "patrol",

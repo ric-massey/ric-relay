@@ -1,7 +1,8 @@
 "use strict";
 /* KONDRITE — SURVEY INTERFACE: THE STATION
    ─────────────────────────────────────────────────────────────────────────────
-   The station, the market, the station's inventory, and the wormhole. */
+   The station, the market and the station's inventory. The wormhole is the
+   chart page under another tap: see `HUD.drawWormhole` in chart.js. */
 
 /* ═══ THE STATION ═════════════════════════════════════════════════════════
    Where salvage becomes a better ship. A page like the chart and the almanac
@@ -864,124 +865,5 @@ HUD.drawStationInv = function (st, dt) {
   finally { PAGE.TOP = base; embedded--; }
 
   pageNav(st, "stationinv", PLACE_TABS);
-  closeButton(st.onUndock || st.onClose || (() => {}));
-};
-
-/* ═══ THE WORMHOLE ════════════════════════════════════════════════════════
-   H3. A map, and only a map for one purpose: the mouths the station can open.
-
-   It is deliberately not the chart. The chart is where you read the sector —
-   it pans, it zooms, it carries pins and hazards and the line you flew, and
-   jumping is one armed mode among several things a tap can mean there. This
-   answers one question, has one gesture, and shows nothing that is not an
-   answer to it: every station you have charted, where it is, and how far.
-
-   It fits itself to what you know rather than panning, because a map you have
-   to navigate in order to navigate is a map with a map inside it — and the
-   whole set is never more than a few dozen marks.
-
-   Free, and any station you have *charted* counts. You still have to be
-   docked somewhere to make the jump: the mouth opens between two
-   moorings, not between a patch of empty space and a mooring. */
-HUD.drawWormhole = function (st, dt) {
-  const { ctx, SCREEN_W, SCREEN_H } = api;
-  st = st || {};
-  /* Only the ones you have been to or swept. The gazetteer is written by
-     exactly two things — flying inside the sight radius, and a scan return —
-     so reading it *is* "passed or scanned at", and there is deliberately no
-     second source: a station you have merely inferred from the shape of the
-     sector is not a mooring you know how to open a mouth onto. */
-  const stations = (st.known || []).filter(q => q.k === "station");
-  const me = st.ship || { x: 0, y: 0 };
-  const docked = !!(st.docked || st.landed);
-
-  pageFrame("WORMHOLE", stations.length +
-            (stations.length === 1 ? " MOORING KNOWN" : " MOORINGS KNOWN"),
-            "", PLACE_TONE);
-
-  const full = { x: PAGE.EDGE, w: SCREEN_W - PAGE.EDGE * 2 };
-  const top = PAGE.TOP + 6;
-  const view = { x: full.x, y: top, w: full.w, h: SCREEN_H - top - 74 };
-  panel(view.x, view.y, view.w, view.h, VIOLET, "THE MOUTHS",
-        docked ? "TAP ONE TO OPEN IT" : "YOU MUST BE DOCKED TO JUMP");
-
-  if (!stations.length) {
-    fitText("No moorings yet. Fly past a station, or sweep one with a scan, " +
-            "and it goes on this map.", view.x + PAGE.PAD,
-            view.y + PAGE.HEAD + 24, SIZE.cap, VIOLET_DIM, "left", 0.7,
-            view.w - PAGE.PAD * 2);
-    pageNav(st, "wormhole", PLACE_TABS);
-    closeButton(st.onUndock || st.onClose || (() => {}));
-    return;
-  }
-
-  /* Fitted to everything you know, including where you are standing, so the
-     jump you are about to make is always visible as a distance rather than as
-     two names. A single mooring would divide by nothing, hence the floor. */
-  const xs = stations.map(q => q.x).concat([me.x]);
-  const ys = stations.map(q => q.y).concat([me.y]);
-  const pad = 70;
-  const inner = { x: view.x + pad, y: view.y + PAGE.HEAD + pad * 0.5,
-                  w: view.w - pad * 2, h: view.h - PAGE.HEAD - pad };
-  const spanX = Math.max(1, Math.max(...xs) - Math.min(...xs));
-  const spanY = Math.max(1, Math.max(...ys) - Math.min(...ys));
-  const k = Math.min(inner.w / spanX, inner.h / spanY);
-  const midX = (Math.max(...xs) + Math.min(...xs)) / 2;
-  const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
-  const px = wx => inner.x + inner.w / 2 + (wx - midX) * k;
-  const py = wy => inner.y + inner.h / 2 + (wy - midY) * k;
-
-  // Where you are, so the map has a you on it.
-  const mx = px(me.x), my = py(me.y);
-  ctx.save();
-  ctx.strokeStyle = AMBER;
-  ctx.globalAlpha = 0.9;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(mx - 9, my); ctx.lineTo(mx + 9, my);
-  ctx.moveTo(mx, my - 9); ctx.lineTo(mx, my + 9); ctx.stroke();
-  ctx.restore();
-
-  stations.forEach((q, i) => {
-    const x = px(q.x), y = py(q.y);
-    const away = Math.round(Math.hypot(q.x - me.x, q.y - me.y));
-    const here = away < 400;
-    const col = here ? HUD_CASH : docked ? VIOLET : VIOLET_LOW;
-    // A line back to you, so the map reads as a set of routes from where you
-    // are standing rather than as a constellation.
-    if (!here && docked) {
-      ctx.save();
-      ctx.strokeStyle = VIOLET_LOW;
-      ctx.globalAlpha = 0.28;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x, y); ctx.stroke();
-      ctx.restore();
-    }
-    api.glow(col, 2.2, here ? 1 : 0.85, () => {
-      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y);
-      ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.stroke();
-    });
-    /* A distance, and nothing else. **Nothing out here is called anything** —
-       that is the sector's oldest rule and the reason the chart labels cells
-       by coordinate and lets you pin your own names on them. A station is
-       written into the gazetteer with an empty name for exactly that reason,
-       so this drew nothing in real play and only ever showed something when a
-       harness invented one. The lookup is gone rather than left dormant: a
-       line that would name a place if a name ever appeared is an invitation
-       to add one. You tell these apart by where they are, which is what a map
-       is for. */
-    label(here ? "YOU ARE HERE" : fmtCells(away) + "u", x, y + 24,
-          SIZE.cap, col, "center", here ? 0.95 : 0.7);
-    /* The one gesture. Nothing else on this page does anything, which is the
-       difference between it and the chart: there is no mode to be in and
-       nothing to arm first. */
-    if (!here && docked && st.onJump) {
-      tap({ x: x - 26, y: y - 26, w: 52, h: 52,
-            act: () => { if (st.onJump(q.x, q.y) !== false && st.onClose) st.onClose(); } });
-    }
-  });
-
-  pageNav(st, "wormhole", PLACE_TABS);
   closeButton(st.onUndock || st.onClose || (() => {}));
 };

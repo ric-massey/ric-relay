@@ -376,6 +376,37 @@ function abund(key, x, y) {
   return key === "stations" ? base * spaceAt(x, y).stations : base;
 }
 
+/* Stations as they were founded: the sky the seed made, before the war moved
+   any of it. `abund("stations")` asks who holds the sky *now*, so every border
+   that moved re-rolled the docks behind it and a station you had found was
+   gone, with another one near by (Ric, 2026-11-29). Where a station *is* asks
+   this instead; whose flag it flies still follows the border. */
+const foundCache = new Map();
+function foundStations(x, y) {
+  const w = world() ? world().d.stations : 1;
+  const r = regionOf(x, y).d.stations;
+  const { cx, cy } = siteAt(x, y);
+  const key = cx + "," + cy;
+  let k = foundCache.get(key);
+  if (k === undefined) {
+    const near = new Set();
+    for (let j = -FRONT_REACH; j <= FRONT_REACH; j++) {
+      for (let i = -FRONT_REACH; i <= FRONT_REACH; i++) {
+        if ((!i && !j) || Math.abs(i) + Math.abs(j) > FRONT_REACH) continue;
+        const o = baseHold(cx + i, cy + j);
+        if (o) near.add(o);
+      }
+    }
+    k = (baseHold(cx, cy) ? SPACES.territory
+      : homeCell(cx, cy) ? SPACES.frontier
+      : voidCell(cx, cy) ? SPACES.void
+      : near.size >= 2 ? SPACES.lawless : SPACES.frontier).stations;
+    if (foundCache.size > 20000) foundCache.clear();
+    foundCache.set(key, k);
+  }
+  return w * (r === undefined ? 1 : r) * k;
+}
+
 /* ══ WHO HOLDS THE SKY ═════════════════════════════════════════════════════
    Territory. See "Who holds the sky" in SURVEY-PLAN.md.
 
@@ -1276,6 +1307,7 @@ function caveTint(x, y) {
     regionCache.clear();
     siteCache.clear();
     holdCache.clear();
+    foundCache.clear();
     spaceCache.clear();
     nodeCache.clear();
     cellCache.clear();
@@ -1283,7 +1315,7 @@ function caveTint(x, y) {
 
   return {
     chunkSeed, chunkKey, hash2,
-    dangerAt, natureAt, peopleAt,
+    dangerAt, natureAt, peopleAt, foundStations,
     REGIONS, REGION_CELL, homeCell,
     regionAt, siteAt, regionSite, regionDepth, regionOf, abund,
     POWERS, SPACES, baseHold, holderOf, spaceOfCell, spaceAt, territoryChanged,

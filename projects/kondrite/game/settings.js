@@ -944,7 +944,8 @@ function render(dt) {
   if (state === "refit" && surv && surveyHUD) {
     surveyHUD.drawRefit(surveyState(), dt || 0); return;
   }
-  // The station's two extra rooms. See `drawStationInv` and `drawWormhole`.
+  // The station's two extra rooms. See `drawStationInv`, and `drawWormhole` in
+  // chart.js.
   if (state === "stationinv" && surv && surveyHUD) {
     surveyHUD.drawStationInv(surveyState(), dt || 0); return;
   }

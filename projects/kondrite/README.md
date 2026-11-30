@@ -791,6 +791,30 @@ been"). Past that ceiling it walks the record instead of the window and buckets
 it into blocks of at least three pixels. The minimap never hit the ceiling,
 which is why it looked right there and wrong on the full map.
 
+**The station's WORMHOLE page is the map** (Ric, 2026-11-29: *"the wormhole page
+should be the map page. with the ability to click any known running station to
+teliport to it"*). It is `HUD.drawChart` itself under `chart.mouth`, so it pans,
+zooms, pinches and filters like MAP, and everything you have charted is on it.
+It differs in four ways: it opens fitted to you and every station you know, every
+station is ringed with its distance and cannot be filtered off, a tap on one goes
+there (docked only, never the one you are at) and a tap anywhere else does
+nothing. There is no arming and no pin tool. It never prints a station's name.
+Don't fork it back into a map of its own. A jump asks `stationStands` first: a
+station that is gone refuses it and comes off the chart.
+
+**A station stays where you found it** (Ric, 2026-11-29: *"im so tired of stations
+disapearing and spawning close by … once a station is found it is there for a long
+time"*). They moved because a chunk is rebuilt from its seed each visit, and the
+station's roll came after traffic and battles, which roll a different number of
+times depending on who holds the sky: every border the war moved re-rolled the
+docks behind it. Two things hold them now. Where a station is comes off a stream
+of its own and off the sky as the seed made it (`foundStations`), never off the
+war; only its flag follows the border. And a station on your chart is built where
+the chart says (`foundIn`), so a save keeps its docks through any change to the
+generator. An old chart's several marks for one moved station are cut to one on
+load (`dropGhostStations`). Don't put anything the war changes back into that roll.
+`test/survey.js`, "stations stay put".
+
 **A wormhole is called a wormhole.** The sector's own mouths were labelled GATE
 on a scan, on the chart, on a pin and on the card that introduces one, while the
 one you build at your station was already a wormhole. All four say wormhole now
