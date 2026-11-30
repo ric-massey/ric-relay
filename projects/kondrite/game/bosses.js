@@ -107,7 +107,7 @@ function spawnBoss(kind, at, flag, young) {
   const spec = bossSpec(kind, B.hull);
   // Never less than 160: a boss in a light hull is still a boss.
   const full = Math.max(160, Math.round(spec.hull * B.hp));
-  const hp = young ? Math.min(YOUNG.alone[kind] ? 12 : 18, Math.round(full * YOUNG.hp)) : full;
+  const hp = young ? YOUNG.hp[kind] : full;
   const a = Math.random() * Math.PI * 2;
   const speed = MAX_SPEED * spec.speed * 0.72;
   const boss = {
@@ -167,7 +167,7 @@ const novice = (x, y) =>
 // What a round that was fired by `t` does to you, here.
 function onYou(dmg, t) {
   if (!t || !(t.young || t.faction === "pirate")) return dmg;
-  if (t.young) return Math.min(dmg, t.boss === "queen" || t.boss === "admiral" ? 0.35 : YOUNG.dmg);
+  if (t.young) return Math.min(dmg, YOUNG.hit[t.boss] || YOUNG.dmg);
   return dmg * (1 - 0.5 * novice(ships[0].x, ships[0].y));
 }
 // How much longer between rounds aimed at you.
@@ -175,14 +175,17 @@ function reload(t) {
   return t.young ? YOUNG.reload
        : t.faction === "pirate" ? 1 + 0.4 * novice(ships[0].x, ships[0].y) : 1;
 }
-/* A young boss, set by measurement: a simulated middling pilot in a bare
-   Skiff, who leads and drifts and never heals, wins nearly every bout with a
-   warlord, a queen or an admiral, and won a third against the two that fight
-   alone, a corsair and a warden, so those have less hull again. (Seven of
-   eight each after.) At full
-   strength it won none of forty. The bouts run forty seconds to two
-   minutes, so there is still a fight. */
-const YOUNG = { pace: 0.6, hp: 0.1, skill: 0.1, dmg: 0.25, reload: 3,
+/* A young boss. Ric, 2026-11-30, of five that a middling pilot nearly always
+   beat: "the pilot shouldnt win probaby 3 of those  2 it should win above 50%
+   and the other should win everytime." Five bosses, so: the warlord always,
+   the warden and the queen over half, the admiral and the corsair seldom.
+   The pilot flies a bare Skiff, leads, drifts and never heals. Measure alone:
+   a new game for each bout, with every ship and round that is not the boss's
+   taken away. The first numbers here were wrong because a station's guns were
+   killing the boss and the pilot both. */
+const YOUNG = { pace: 0.6, skill: 0.1, dmg: 0.25, reload: 3,
+                hp:  { warlord: 12, warden: 12, queen: 10, admiral: 11, corsair: 4 },
+                hit: { warlord: 0.22, warden: 0.27, queen: 0.75, admiral: 0.35, corsair: 0.2 },
                 alone: { corsair: 1, warden: 1 },
                 crew: { pirate: "kite", patrol: "lance", escort: "lance" } };
 

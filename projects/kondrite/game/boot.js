@@ -474,6 +474,7 @@ if (debugOn) {
       { x: ships[0].x + (dx == null ? 900 : dx), y: ships[0].y + (dy || 0) },
       undefined, young),
     novice: (x, y) => novice(x, y),
+    young: () => YOUNG,
     onYou: (dmg, t) => onYou(dmg, t),
     lairFresh: (i, j) => lairFresh(i, j),
     flyShip: key => flyShip(key),

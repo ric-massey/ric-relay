@@ -834,7 +834,11 @@ in to about 80,000 and leaves it crooked (measured over eight seeds, from 62,000
 Vane or a Mote at you, and they come two at most; hunters
 a power sends after you come one at a time. A boss whose sky reaches inside
 is `young`: same powers, same fight, same pay and part, with far less hull and a
-lighter hand. Past it nothing changed. Re-measure before touching `YOUNG`.
+lighter hand. Past it nothing changed. How hard each is was Ric's call (2026-11-30):
+a middling simulated pilot beats the warlord always, the warden and the queen over
+half the time, the admiral and the corsair seldom; `YOUNG` holds the numbers per
+boss. Re-measure before touching it, with a new game for each bout and every other
+ship and round taken away: a station's guns spoiled the first measurements.
 
 **A wormhole is called a wormhole.** The sector's own mouths were labelled GATE
 on a scan, on the chart, on a pin and on the card that introduces one, while the
