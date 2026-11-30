@@ -34,7 +34,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / ".board-cache"
-VENV_BIN = HERE / ".board-venv" / "bin"
+# Windows keeps its own venv beside the Mac/Linux one (a venv cannot be shared
+# across systems), with its programs in Scripts\ rather than bin/.
+VENV_BIN = (HERE / ".board-venv-win" / "Scripts") if os.name == "nt" else (HERE / ".board-venv" / "bin")
 ACCOUNTS = HERE / "board-accounts.json"
 OUT = HERE / "board-data.js"
 
@@ -132,7 +134,7 @@ def boardlib(args, password, board):
     """Run boardlib with the password supplied the way boardlib expects it."""
     env = dict(os.environ)
     env[f"{board.upper()}_PASSWORD"] = password
-    exe = VENV_BIN / "boardlib"
+    exe = VENV_BIN / ("boardlib.exe" if os.name == "nt" else "boardlib")
     if not exe.exists():
         raise Misconfigured(
             "boardlib isn't installed. Create the local venv with:\n"

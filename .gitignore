@@ -16,6 +16,7 @@ _project-originals/
 # Board sync: the tooling and credentials are local, the generated data is not.
 # board-data.js IS committed — it's what the site reads.
 projects/climbing/.board-venv/
+projects/climbing/.board-venv-win/
 projects/climbing/.board-cache/
 projects/climbing/board-accounts.json
 projects/climbing/__pycache__/

@@ -64,6 +64,15 @@ grows the file fast (10 ascents ≈ 6 MB, 1 ascent ≈ 43 MB).
 
 Use the venv's python, not the system one — boardlib lives in the venv.
 
+**On the Windows PC** (added 2026-11-30) there is no Keychain and the repo's
+`.board-venv` is a Mac/Linux one, so `pull-boards.py` uses its own
+`.board-venv-win\Scripts\` there (gitignored). Build it with
+`python -m venv projects/climbing/.board-venv-win` and
+`projects/climbing/.board-venv-win/Scripts/pip install "boardlib==0.15.1" "pandas>=2.2,<3" Pillow requests`
+(the same pins as `boards.yml`). Passwords come in as `TENSION_PASSWORD` /
+`KILTER_PASSWORD` environment variables, which Ric types himself into a hidden
+`Read-Host -AsSecureString` prompt in his own terminal — never into the chat.
+
 ## Keeping boardlib current
 
 boardlib is unofficial and tracks an API Aurora can change without notice, so a
