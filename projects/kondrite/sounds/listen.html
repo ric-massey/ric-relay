@@ -243,6 +243,7 @@
       ["hurt", "You're hit", "A round on your own hull"],
       ["shield", "Screen takes it", "The Flagship Screen stopping a hit for you"],
       ["hullzero", "Hull gone", "Your hull at zero: the next hit kills you"],
+      ["neardeath", "Near death", "Your hull down to a quarter. The music carries on under it, and it fades out after about ten seconds. Sooner if you mend or die."],
       ["rock", "Rock breaking", "A round or the claw breaking rock: the main mining sound"],
       ["tink", "Laser on rock", "A shot that doesn't break anything: a chip off a big rock, a cave wall, a world, the arena's edge"],
       ["fizz", "Fizzle", "A mine, decoy, drone or a queen's bug running out"],
@@ -288,9 +289,8 @@
     ["station", "Station", "On a station's screens, or landed on a world", "the place, then flying"],
     ["flying", "Flying", "Anywhere, when nothing more particular has a track", "silence"],
     ["idle", "Idle", "Hands off the controls for 30 seconds and barely moving", "the place, then flying"],
-    ["combat", "Combat", "An armed ship coming for you. Also near death and wars, until those have their own", "flying"],
+    ["combat", "Combat", "An armed ship coming for you. Also wars and bosses, if they had none of their own", "flying"],
     ["boss", "Boss fight", "A boss fighting you, until it's dead or you got away", "combat"],
-    ["danger", "Near death", "Your hull at a quarter or less", "combat"],
     ["war", "War", "Inside a battle between the powers", "combat"],
     ["lair", "Boss's sky", "In a boss's sky, with no fight yet", "the place, then flying"],
     ["leviathan", "The Leviathan", "At or inside the Leviathan", "the biome, then flying"],
@@ -348,7 +348,6 @@
     lair: "Every boss has a patch of sky that's its own, marked on your chart once you've been in. This is being inside it before the boss turns on you.",
     war: "The powers fight real battles with each other, wherever the front is. You can fly into one.",
     combat: "Pirates, patrols you've angered, or anybody else armed who has decided on you.",
-    danger: "Your hull is your ship's health. When it's at zero, the next hit kills you.",
     title: "The first thing anybody sees and hears.",
     intro: "A story card that opens a new game: the war wrecked your station while you were away, so go and find its parts.",
     flying: "The everyday music, and what everything without its own track falls back on.",
@@ -717,7 +716,7 @@
     const sub = el.querySelector(".sub"), w = document.createElement("span");
     sub.hidden = false; w.textContent = text; sub.appendChild(w);
   };
-  const LONG = { win: 2, lose: 2, wormhole: 3, explode: 2.2, warp: 2, boom: 1.5 };
+  const LONG = { neardeath: 12.5, win: 2, lose: 2, wormhole: 3, explode: 2.2, warp: 2, boom: 1.5 };
   for (const [title, rows] of GROUPS) {
     const h = document.createElement("h3"); h.textContent = title; soundsEl.appendChild(h);
     for (const [kind, name, what] of rows) {

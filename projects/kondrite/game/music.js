@@ -19,8 +19,8 @@
                      survey opens on), station (docked or landed)
      what is going on  boss (a boss fighting you), lair (in a boss's sky with
                      no fight yet), war (inside a battle between
-                     the powers), danger (your hull at a quarter or less),
-                     combat (what war and danger fall back to), idle (no hands
+                     the powers),
+                     combat (hunted, and what war falls back to), idle (no hands
                      on the controls for 30s and barely moving)
      where you are   leviathan, vault (the two made places), then the biome
                      (see BIOME_CUE), then whose sky — front, frontier,
@@ -59,7 +59,7 @@ const BIOME_CUE = {
 const SPACE_CUE = { front: "front", frontier: "frontier", lawless: "lawless",
                     void: "void", territory: "territory" };
 const MUSIC_CUES = [
-  "title", "intro", "station", "boss", "lair", "war", "danger", "combat", "idle",
+  "title", "intro", "station", "boss", "lair", "war", "combat", "idle",
   "leviathan", "vault",
   "front", "frontier", "lawless", "void", "territory",
   "ordinary", "reach", "belt", "shards", "rounds", "cloud", "murk", "boneyard",
@@ -72,12 +72,20 @@ const MUSIC_GAIN = 0.3;          // full MUSIC and MASTER dials, against the eff
    music is changing unless its something like a suprise attack". So a new
    place, docking, going idle, and the way back down from a fight all cross
    over MUSIC_FADE — long enough to hear one piece become another — and only
-   danger arriving (a boss turning on you, near death, a war, a fight) cuts
+   an ambush (armed ships coming for you out of calm sky) cuts
    in over MUSIC_SUDDEN. Music starting out of silence takes MUSIC_FIRST. */
 const MUSIC_FADE = 9;            // seconds for one cue to give way to another
-const MUSIC_SUDDEN = 1.2;        // when danger arrives
+/* "things should almost always fade in and out for music. unless its like a
+   sneak attack" (Ric, later that day). So a boss turning on you and flying into
+   a war, which you can see coming, rise over MUSIC_RISE; only the ambush is
+   sudden, and only out of calm. And a track fades at its own ends too, so one
+   coming round again is not a drop: MUSIC_EDGE, on anything long enough for it
+   not to be a pulse. Combat keeps its hard start, which is the ambush. */
+const MUSIC_SUDDEN = 1.2;        // an ambush
+const MUSIC_RISE = 4;            // a boss fight or a war
+const MUSIC_EDGE = 3, MUSIC_EDGE_MIN = 40;
 const MUSIC_FIRST = 3;           // out of silence
-const MUSIC_URGENT = new Set(["boss", "danger", "war", "combat"]);
+const MUSIC_URGENT = new Set(["boss", "war", "combat"]);
 const MUSIC_PAUSED = 0.4;        // how loud it stays under a pause menu
 const MUSIC_DUCK = 1.8;          // seconds to dip under a menu and come back
 /* **Something else every few minutes.** Ric, same day: "every about 5 ish
@@ -102,6 +110,12 @@ const CALM_POOL = ["flying", "idle"];
    match, and the old rule stands there: the second hit inside six seconds,
    held for twelve after the last. */
 const FIGHT_HOLD = 12000;
+/* **Near death is an alarm, not music.** Ric, the same day: "i think the music
+   should continue and it should be an alarm … it should fade out after about 10
+   sec". It sounds once when your hull gets down to DANGER_HULL and not again
+   until you have mended past DANGER_OVER; mending or dying fades it early. A
+   run resumed already hurt does not open on it. The fade is in the file. */
+const DANGER_OVER = 0.35;
 const DANGER_HULL = 0.25;        // of the most your hull holds; zero is one hit from dead
 /* **The boss music is for the fight, not the sky.** Ric, same day: it "was
    playing when there was no danger. so it should play when they start to
@@ -208,6 +222,21 @@ function musicBossFight() {
   return false;
 }
 
+let hullAlarm = null;            // { surv, low, over }
+function hullAlarmTick() {
+  if (!(typeof surv !== "undefined" && surv && mode && mode.survey) || MUSIC_MENU.has(state)) {
+    if (hullAlarm) { releaseSfx(0.6); hullAlarm = null; }
+    return;
+  }
+  const me = ships[0];
+  const low = musicInDanger();
+  if (!hullAlarm || hullAlarm.surv !== surv) { hullAlarm = { surv, low, sounded: low }; return; }
+  if (low && !hullAlarm.sounded) { hullAlarm.sounded = true; playSfx("neardeath", 0, true); }
+  if (!low && hullAlarm.low) releaseSfx(me && me.alive ? 1.5 : 0.6);
+  if (me && me.maxHull > 0 && me.alive && me.hull > me.maxHull * DANGER_OVER) hullAlarm.sounded = false;
+  hullAlarm.low = low;
+}
+
 function musicInDanger() {
   const me = ships[0];
   return !!(me && me.alive && me.maxHull > 0 && me.hull <= me.maxHull * DANGER_HULL);
@@ -234,7 +263,6 @@ function musicWanted() {
       surv.lore === INTRO_CARD) return ["intro", "flying"];
   if (inSurvey && STATION_SCREENS.has(state)) return ["station", ...place, "flying"];
   if (inSurvey) {
-    if (musicInDanger()) return ["danger", "combat", ...place, "flying"];
     if (musicBossFight()) return ["boss", "combat", ...place, "flying"];
     if (musicInWar()) return ["war", "combat", ...place, "flying"];
     if (musicHunted()) return ["combat", ...place, "flying"];
@@ -276,7 +304,8 @@ function musicStart(t) {
   // Two cues falling back to one file are one player, not two.
   if (music.playing[t.cue]) return music.playing[t.cue];
   const p = { cue: t.cue, files: t.files, order: shuffled(t.files.length, -1), at: 0,
-              el: null, gain: audioCtx.createGain() };
+              el: null, gain: audioCtx.createGain(), edge: audioCtx.createGain() };
+  p.edge.connect(p.gain);
   p.gain.gain.value = 0;
   p.gain.connect(musicBus());
   musicLoad(p);
@@ -308,7 +337,7 @@ function musicLoad(p) {
     musicLoad(p);
     if (music.cue === p.cue) musicPlay(p);
   });
-  try { audioCtx.createMediaElementSource(el).connect(p.gain); } catch (_) {}
+  try { audioCtx.createMediaElementSource(el).connect(p.edge); } catch (_) {}
   p.el = el;
 }
 
@@ -329,6 +358,18 @@ function musicFade(p, to, seconds) {
   clearTimeout(p.stopTimer);
   if (to === 0) p.stopTimer = setTimeout(() => { if (p.target === 0 && p.el) p.el.pause(); },
                                          seconds * 1000 + 100);
+}
+
+// The fade a track has at its own start and end.
+function musicEdge(p) {
+  const el = p.el;
+  if (!el || el.paused) return;
+  let k = 1;
+  if (el.duration >= MUSIC_EDGE_MIN) {
+    const start = p.cue.startsWith("combat|") ? 1 : el.currentTime / MUSIC_EDGE;
+    k = Math.max(0, Math.min(1, start, (el.duration - el.currentTime) / MUSIC_EDGE));
+  }
+  p.edge.gain.setTargetAtTime(k, audioCtx.currentTime, 0.05);
 }
 
 /* Once a frame, from the loop. Cheap: it only touches the audio graph when
@@ -363,6 +404,7 @@ function pageClickTick() {
 
 function musicTick() {
   pageClickTick();
+  hullAlarmTick();
   // The sky's own sounds are made in code, so they play even off disk.
   if (audioCtx) skyTick();
   if (!audioCtx || location.protocol === "file:") return;
@@ -379,13 +421,16 @@ function musicTick() {
   const loud = state === "paused" || state === "menu" ? MUSIC_PAUSED : 1;
   if (cue !== music.cue) {
     // What the change is FOR decides its speed: the cue asked for, not the
-    // one that had a file (a `danger` with no track still cuts in fast).
-    const sudden = want && MUSIC_URGENT.has(want[0]);
+    // one that had a file (a `war` with no track still rises as one).
+    const was = (music.cue || "").split("|")[0];
+    const sudden = want && want[0] === "combat" && !MUSIC_URGENT.has(was);
+    const rising = want && MUSIC_URGENT.has(want[0]);
     const anyPlaying = Object.values(music.playing).some(p => p.target > 0);
-    music.fade = sudden ? MUSIC_SUDDEN : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
+    music.fade = sudden ? MUSIC_SUDDEN : rising ? MUSIC_RISE : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
     for (const p of Object.values(music.playing)) if (p.cue !== cue) musicFade(p, 0, music.fade);
     music.cue = cue;
   }
+  for (const p of Object.values(music.playing)) musicEdge(p);
   if (!cue) return;
   const p = musicStart(t);
   if (!p) return;
@@ -402,7 +447,7 @@ function musicDrift(want, found) {
   const urgent = MUSIC_URGENT.has(found.cue);
   const pool = [...found.files];
   const later = want.slice(want.indexOf(found.cue) + 1);
-  const also = found.cue === "title" ? []
+  const also = found.cue === "title" || found.cue === "void" ? []   // the void stays quiet
     : urgent ? later.filter(c => MUSIC_URGENT.has(c)) : [...later, ...CALM_POOL];
   for (const c of also) {
     for (const f of all[c] || []) if (!pool.includes(f)) pool.push(f);

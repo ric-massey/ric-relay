@@ -17,7 +17,8 @@ These came from Ric directly and outrank anything below.
   too friendly". (Epidemic itself is not usable: his account is free and the
   licence does not cover a public web game. The likes are a taste guide only.)
 - **Fighting music only for real danger**: "it should only play in wars and
-  bosses. or when your getting close to death". See `danger`, `boss`, `war`
+  bosses. or when your getting close to death" (near death has since become an
+  alarm over the music, below). See `boss`, `war`
   in `game/music.js`.
 - **A ship's normal gun is one sound**: "gunshots from the ship if they are
   coming from the same ship and they are the normal shooting they should stay
@@ -38,6 +39,14 @@ These came from Ric directly and outrank anything below.
   at full level were given a fade in. "Space Walk" has a pounding beat and a
   radio voice, too much for `flying`, so it is the war `front`. "Boarding Party"
   was picked by him for the Leviathan and "Spaceman Factory" for a boss.
+- **Music fades** (2026-11-29): "things should almost always fade in and out
+  for music. unless its like a sneak attack".
+- **Near death is an alarm**: "i think the music should continue and it should
+  be an alarm", his pick, "fade out after about 10 sec".
+- **His picks for places**: the three war tracks "at random", "Falling Organ"
+  for pirate space ("make sure it fades in not just drops"), "A Cold Wind" for the
+  Vault, "Endless Void" for the deep void ("make it pretty quiet"). Belt, Shard
+  Field and Murk: "idk about #5 yet".
 
 ## The brief
 
@@ -74,7 +83,6 @@ Music must remain comfortable through hours of repeated play.
 | combat | Immediate danger and maneuvering. Clear rhythmic momentum, sharp changes, controlled aggression. Leave weapon sounds intelligible. *(Ric: still moody, not "friendly"; see his taste above.)* |
 | boss | A powerful presence controlling this sky. Weight, anticipation, and threat, with room to intensify once fighting begins. |
 | *war* | *Added after the brief: inside a battle between the powers.* |
-| *danger* | *Added after the brief: hull at a quarter or less.* |
 | leviathan | The remains of something enormous. Industrial mourning, deep metallic resonance, enclosed tension, traces of former purpose. |
 | vault | Deliberate exclusion. Precise, cold, patterned suspense. Somebody built this place to keep you out; finding the way inward should feel consequential. |
 | territory | An established order. Inhabited, organized, watchful. You are traveling through somebody's home and rules. |

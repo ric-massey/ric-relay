@@ -45,11 +45,10 @@ made yet borrows from the next name down the list.
 
 | Name | Plays | If there's no file, falls back to |
 |---|---|---|
-| `danger` | your hull at a quarter or less (at zero, the next hit kills you) | `combat`, where you are, `flying` |
 | `boss` | a boss fighting you: from when it turns on you until 8 seconds after it stops (killed, or you got away) | `combat`, where you are, `flying` |
 | `lair` | inside a boss's sky with no fight yet | where you are, `flying` |
 | `war` | inside a battle between the powers | `combat`, where you are, `flying` |
-| `combat` | an armed ship coming for you (from the moment it turns on you, before it fires; holds 10 seconds after the last one stops), and what `danger`, `boss` and `war` fall back to. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
+| `combat` | an armed ship coming for you (from the moment it turns on you, before it fires; holds 10 seconds after the last one stops), and what `boss` and `war` fall back to. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
 | `idle` | no hands on the controls for 30 seconds and barely moving | where you are, `flying` |
 
 **Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth). The made places come first, then the **biome**, then whose sky it is: the biome is what a place is to fly, so it wins.
@@ -88,8 +87,12 @@ one become the next. **Every 4½ to 6 minutes the music moves on** to another
 track that still fits (the same name's other files first, then the names it falls
 back to, then the calm ones), so a long stay somewhere never loops one piece. After a borrowed track it comes back to
 the place's own, and each place remembers which track it was on.
-Danger only moves on to other danger. Only danger arriving (a boss turning on you, near death, a
-war) cuts in fast, in about a second; the way back down is slow again. A track you left (say, flying music when a
+Danger only moves on to other danger. **Music always fades in and out, except an
+ambush** (Ric, 2026-11-29): armed ships coming for you out of calm sky cut in, in
+about a second. A boss fight or a war rises over four, and the way back down is
+slow. A track also fades over three seconds at its own start and end, so one that
+comes round again does not drop in (not tracks under 40 seconds, where it would pulse).
+There is no near-death music: the music carries on and the `neardeath` alarm plays. A track you left (say, flying music when a
 fight started) picks up where it stopped when you go back to it. The MUSIC dial
 is in SETTINGS → AUDIO. There is no loading screen in the game (it doesn't load
 anything), so `intro` is the closest thing to one.
@@ -118,6 +121,7 @@ anything), so `intro` is the closest thing to one.
 | `hurt` | a round on **your** hull (`hit` is you hitting someone else) |
 | `shield` | the Flagship Screen taking a hit for you |
 | `hullzero` | your hull hitting zero: the next hit kills you |
+| `neardeath` | your hull down to a quarter: an alarm for ten seconds that fades out, over whatever music is on. Once, until you have mended past 35% |
 | `dock` | docking: opening a station's screens from flight |
 | `undock` | leaving a station's screens back into flight |
 | `fit` | a part you brought home locking onto your station: a thick, heavy thud |

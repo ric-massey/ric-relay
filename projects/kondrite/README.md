@@ -1286,8 +1286,9 @@ then where you are; where you are is the Leviathan or the Vault, then whose sky
 (`front`, `lawless`, …), then the biome (`BIOME_CUE`, by the player's names for
 them), then `flying`. One `flying` track is a soundtrack and every other cue is
 an upgrade. Cues cross-fade over nine seconds (Ric: "you should really be able to
-tell the music is changing unless its something like a suprise attack"), danger
-arriving cuts in over 1.2, and place has to hold for five seconds. Every 4½ to 6
+tell the music is changing unless its something like a suprise attack"), an
+ambush cuts in over 1.2 and a boss fight or a war rises over four (Ric: "almost
+always fade in and out … unless its like a sneak attack"), and place has to hold for five seconds. Every 4½ to 6
 minutes the music drifts to another fitting track (`musicDrift`; Ric: "every about
 5 ish minutes the music should be shifting enough that you dont get bored"). The
 station music, and the new `dock` and `undock` sounds, key off the station's own
@@ -1301,9 +1302,10 @@ you as its `chase` marks `huntsYouAt` (pilots.js) and the music turns to `combat
 before the first round (Ric: "that sound change needs to happen before the first
 bullet happens"); `combat` has "Battle Zero" as a stand-in. **Fighting
 music is for real danger only** (Ric, same day: "it should only play in wars and
-bosses. or when your getting close to death"): in Survey it is `danger` (hull at
-a quarter or less), `boss` or `war` (inside a battle between the powers), each
-falling back to `combat`; a stray pirate is still flying. The arena modes keep
+bosses. or when your getting close to death"): in Survey it is `boss` or `war` (inside a battle between the powers), each
+falling back to `combat`. Near death is the `neardeath` alarm over whatever is
+playing, for ten seconds (Ric: "the music should continue and it should be an
+alarm"); a stray pirate is still flying. The arena modes keep
 two hits in six seconds. The first two combat tracks were removed as "way too
 friendly"; `combat` has no file until Ric picks one. **A ship's normal gun is the
 same sound every shot** (`SFX_STEADY`, same day): no shot-to-shot wobble on the

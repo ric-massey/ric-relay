@@ -53,7 +53,7 @@ const SFX_CHANNEL = {
   hit: "impacts", rock: "impacts", boom: "impacts", tink: "impacts",
   fizz: "impacts", explode: "impacts", hurt: "impacts", shield: "impacts",
   warp: "ship", thrust: "ship", pickup: "ship", alarm: "ship",
-  hullzero: "ship", dock: "ship", undock: "ship", fit: "ship", wormhole: "ship",
+  hullzero: "ship", neardeath: "ship", dock: "ship", undock: "ship", fit: "ship", wormhole: "ship",
   start: "ui", win: "ui", lose: "ui", message: "ui", click: "ui", deny: "ui"
 };
 const VOLUME_STEPS = [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
@@ -100,7 +100,7 @@ const sfxRand = () => {
 };
 const sfxLast = {};
 const SFX_GAP = 0.035;
-const SFX_STILL = { start: true, win: true, lose: true, message: true, fit: true };
+const SFX_STILL = { neardeath: true, start: true, win: true, lose: true, message: true, fit: true };
 
 /* Every ship sounds like itself. Not a different sound per hull (the same
    gun, the same explosion) but pitched to the size of what made it: a Skiff
@@ -240,11 +240,13 @@ const REC_GAIN = {
   shot: 0.05, hit: 0.08, rock: 0.09, boom: 0.12, tink: 0.016, fizz: 0.05,
   // Explosions a step under the synth's: Ric, 2026-11-29, "too much. to arcady".
   explode: 0.15, warp: 0.09, thrust: 0.08, pickup: 0.03, alarm: 0.07,
-  hurt: 0.1, shield: 0.06, hullzero: 0.07, dock: 0.1, undock: 0.08, fit: 0.16, wormhole: 0.13, message: 0.04, click: 0.025, deny: 0.04,
+  hurt: 0.1, shield: 0.06, hullzero: 0.07, neardeath: 0.05, dock: 0.1, undock: 0.08, fit: 0.16, wormhole: 0.13, message: 0.04, click: 0.025, deny: 0.04,
   start: 0.06, win: 0.07, lose: 0.06
 };
 const REC_MAX = { laser: 0.2, beam: 0.2, shot: 0.2, hit: 0.2, rock: 0.2,
-                  tink: 0.12, pickup: 0.2, fizz: 0.2 };
+                  tink: 0.12, pickup: 0.2, fizz: 0.2,
+                  // Ten seconds of alarm and its fade, which are in the file.
+                  neardeath: 13 };
 const REC_LONGEST = 4;                    // nothing in the world rings longer than this
 const recorded = {};                      // kind → [{ buf, scale }]
 let recordingsAsked = false;
@@ -286,6 +288,20 @@ function soundSample(buf, gain, pan, max) {
     out.gain.linearRampToValueAtTime(0, now + max);
     src.stop(now + max + 0.01);
   }
+  return { src, out, gain };
+}
+
+/* The one sound long enough to need stopping: the near-death alarm, when you
+   mend or die before it is over. Faded, never cut. */
+let sfxHeld = null;
+function releaseSfx(seconds) {
+  if (!sfxHeld || !audioCtx) return;
+  const { src, out, gain } = sfxHeld, now = audioCtx.currentTime;
+  sfxHeld = null;
+  out.gain.cancelScheduledValues(now);
+  out.gain.setValueAtTime(gain, now);
+  out.gain.linearRampToValueAtTime(0, now + seconds);
+  try { src.stop(now + seconds + 0.02); } catch (_) {}
 }
 
 /* `where` is false for a sound with no place in the world, which files it
@@ -326,8 +342,12 @@ function sfxVoice(kind, pan) {
   const takes = recorded[kind];
   if (takes && takes.length) {
     const take = takes[(sfxTake >= 0 ? sfxTake : Math.floor(sfxRand() * takes.length)) % takes.length];
-    soundSample(take.buf, (REC_GAIN[kind] || 0.08) * take.scale, pan,
+    const played = soundSample(take.buf, (REC_GAIN[kind] || 0.08) * take.scale, pan,
                 REC_MAX[kind] || (SFX_STILL[kind] ? 0 : REC_LONGEST));
+    if (kind === "neardeath" && played) {
+      sfxHeld = played;
+      played.src.onended = () => { if (sfxHeld === played) sfxHeld = null; };
+    }
     return;
   }
   const laser = LASERS[kind];
@@ -377,6 +397,9 @@ function sfxVoice(kind, pan) {
     // Hull gone: the next thing kills you. Two falling notes.
     soundTone(300, 150, 0.3, 0.05, "triangle", pan, 0);
     soundTone(300, 150, 0.3, 0.05, "triangle", pan, 0.36);
+  } else if (kind === "neardeath") {
+    // Your hull nearly gone: a slow low alarm. The recording is the real one.
+    for (let i = 0; i < 4; i++) soundTone(300, 260, 0.3, 0.035, "triangle", 0, i * 0.6);
   } else if (kind === "dock") {
     // Docking: an airlock drawing shut, then the clamps taking hold.
     soundNoise(0.35, 0.025, pan, 1800);

@@ -65,6 +65,9 @@ window.KONDRITE_SOUNDS = {
     "message": [
       "sfx/message-1.wav"
     ],
+    "neardeath": [
+      "sfx/neardeath-1.mp3"
+    ],
     "pickup": [
       "sfx/pickup-1.wav",
       "sfx/pickup-2.wav",
@@ -156,6 +159,9 @@ window.KONDRITE_SOUNDS = {
     "lanes": [
       "music/lanes-outer-space-loop.mp3"
     ],
+    "lawless": [
+      "music/lawless-falling-organ.mp3"
+    ],
     "leviathan": [
       "music/leviathan-boarding-party.mp3",
       "music/leviathan-the-depths-of-hell.mp3"
@@ -168,6 +174,17 @@ window.KONDRITE_SOUNDS = {
     ],
     "title": [
       "music/title-magic-space.mp3"
+    ],
+    "vault": [
+      "music/vault-a-cold-wind.mp3"
+    ],
+    "void": [
+      "music/void-endless-void.mp3"
+    ],
+    "war": [
+      "music/war-electronic-2.mp3",
+      "music/war-electronic-4.mp3",
+      "music/war-electronic-6.mp3"
     ],
     "warrens": [
       "music/warrens-cage-of-the-cryptid.mp3"
