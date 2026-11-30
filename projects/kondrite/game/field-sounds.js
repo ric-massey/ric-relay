@@ -10,8 +10,7 @@
    Ric, 2026-11-29, handing over a list of everything with no sound: "do not
    make sounds. make them come from people". So every one of these is a
    recording somebody made (sounds/CREDITS.md), looped, and there is no
-   synthesised voice underneath: with no file there is no sound. The stars' and
-   holes' own hum (game/music.js) is older and is made in code.
+   synthesised voice underneath: with no file there is no sound.
 
    Nothing here changes anything in the world or takes a number from
    Math.random. It only listens.

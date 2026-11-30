@@ -104,8 +104,7 @@ ${list("sfx")}
   <h2>About the changes</h2>
   <p>Tracks were re-encoded, and made quieter or louder to sit together; many were trimmed or given
   fades. Sounds were cut, pitched, filtered, levelled, and some mixed with each other. Anything here under
-  CC BY-SA is shared, as changed, under the same licence. A few of KONDRITE's older sounds were made
-  in code for the game.</p>
+  CC BY-SA is shared, as changed, under the same licence. </p>
 </main>
 </body>
 </html>

@@ -30,7 +30,8 @@ const AUDIO = /\.(mp3|ogg|oga|opus|m4a|aac|wav|flac|webm)$/i;
 const BIG = 8 * 1024 * 1024;
 
 function namesFrom(file, start) {
-  const src = fs.readFileSync(path.join(GAME, file), "utf8");
+  // Without its line comments: a semicolon in one once ended the table early.
+  const src = fs.readFileSync(path.join(GAME, file), "utf8").replace(/\/\/.*$/gm, "");
   const a = src.indexOf(start);
   if (a < 0) throw new Error(`game/${file} no longer has ${start}`);
   const body = src.slice(a, src.indexOf(";", a));

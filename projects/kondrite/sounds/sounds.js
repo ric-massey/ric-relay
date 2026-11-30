@@ -35,6 +35,10 @@ window.KONDRITE_SOUNDS = {
     "coil": [
       "sfx/coil-1.wav"
     ],
+    "crush": [
+      "sfx/crush-1.wav",
+      "sfx/crush-2.wav"
+    ],
     "decoyed": [
       "sfx/decoyed-1.wav"
     ],
@@ -60,6 +64,9 @@ window.KONDRITE_SOUNDS = {
       "sfx/fizz-1.wav",
       "sfx/fizz-2.wav"
     ],
+    "gatehum": [
+      "sfx/gatehum-1.wav"
+    ],
     "grapplemiss": [
       "sfx/grapplemiss-1.wav"
     ],
@@ -67,6 +74,9 @@ window.KONDRITE_SOUNDS = {
       "sfx/hit-1.wav",
       "sfx/hit-2.wav",
       "sfx/hit-3.wav"
+    ],
+    "holehum": [
+      "sfx/holehum-1.wav"
     ],
     "hullstrain": [
       "sfx/hullstrain-1.wav"
@@ -179,6 +189,9 @@ window.KONDRITE_SOUNDS = {
       "sfx/shot-1.wav",
       "sfx/shot-2.wav"
     ],
+    "starhum": [
+      "sfx/starhum-1.wav"
+    ],
     "start": [
       "sfx/start-1.wav",
       "sfx/start-2.wav"
@@ -223,9 +236,6 @@ window.KONDRITE_SOUNDS = {
     ]
   },
   "music": {
-    "boneyard": [
-      "music/boneyard-final-captains-log.mp3"
-    ],
     "boss": [
       "music/boss-delta.mp3",
       "music/boss-spaceman-factory.mp3"
@@ -242,11 +252,10 @@ window.KONDRITE_SOUNDS = {
     "flying": [
       "music/flying-cosmic-navigation.mp3",
       "music/flying-deep-space-flight.mp3",
+      "music/flying-endless-void.mp3",
       "music/flying-orbit.mp3",
-      "music/flying-out-in-space.mp3"
-    ],
-    "front": [
-      "music/front-space-walk.mp3"
+      "music/flying-out-in-space.mp3",
+      "music/flying-space-walk.mp3"
     ],
     "idle": [
       "music/idle-ambient-relaxing-loop.mp3"
@@ -258,8 +267,7 @@ window.KONDRITE_SOUNDS = {
       "music/lawless-falling-organ.mp3"
     ],
     "leviathan": [
-      "music/leviathan-boarding-party.mp3",
-      "music/leviathan-the-depths-of-hell.mp3"
+      "music/leviathan-boarding-party.mp3"
     ],
     "rime": [
       "music/rime-space-echo.mp3"
@@ -273,19 +281,10 @@ window.KONDRITE_SOUNDS = {
     "vault": [
       "music/vault-a-cold-wind.mp3"
     ],
-    "void": [
-      "music/void-endless-void.mp3"
-    ],
     "war": [
       "music/war-electronic-2.mp3",
       "music/war-electronic-4.mp3",
       "music/war-electronic-6.mp3"
-    ],
-    "warrens": [
-      "music/warrens-cage-of-the-cryptid.mp3"
-    ],
-    "wells": [
-      "music/wells-infestation.mp3"
     ],
     "works": [
       "music/works-menu-chill.mp3"

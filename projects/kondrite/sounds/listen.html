@@ -129,7 +129,7 @@
   <div id="sounds"></div>
 
   <h2 id="h-sky">STARS, BLACK HOLES, WORMHOLES</h2>
-  <p class="lede">Made in code, so no files. PLAY flies you in to the edge and back out, over and over.</p>
+  <p class="lede">Recordings, looped. PLAY flies you in to the edge and back out, over and over.</p>
   <div id="sky"></div>
 
   <h2 id="h-music">MUSIC</h2>
@@ -194,9 +194,9 @@
                      ...burst("laser", 2.4, 0), ["rock", 2.5, -0.2], ["rock", 2.62, -0.2],
                      ["pickup", 3.1, -0.1], ["pickup", 3.3, -0.1]] },
     { id: "s-beam", name: "An industrial ship cutting rock",
-      what: "The beam gun, at the cannon's rate.",
-      len: 3, notes: [...burst("beam", 0, 0), ...burst("beam", 0.86, 0),
-                     ...burst("beam", 1.72, 0), ["rock", 0.3, 0.1], ["rock", 1.2, 0.1]] },
+      what: "A press coming down, and the whole rock going through the crusher. One, then the next.",
+      len: 6, notes: [["beam", 0, 0], ["crush", 0.45, 0.2], ["beam", 2.0, 0], ["crush", 2.45, 0.1],
+                     ["beam", 4.0, 0], ["crush", 4.45, 0.25]] },
     { id: "s-fight", name: "A busy fight",
       what: "You and four bots shooting, hits landing, a ship going up.",
       len: 5, notes: [...burst("laser", 0, 0), ...burst("laser", 0.05, -0.6),
@@ -233,7 +233,7 @@
   const GROUPS = [
     ["Weapons", [
       ["laser", "Cannon", "Every ship's main gun, yours and everyone else's. A ship keeps one recording for life; bigger ships are deeper."],
-      ["beam", "Industrial beam", "An industrial hull's cannon"],
+      ["beam", "Industrial press", "An industrial ship firing: a heavy press coming down"],
       ["scatter", "Scatter gun / war fan", "Several rounds at once; also the warlord's gun"],
       ["seeker", "Seeker / swarm / burst charge", "A missile leaving the rack"],
       ["lance", "Rail lance", "Charge, then one heavy slug"],
@@ -252,7 +252,8 @@
       ["shield", "Screen takes it", "The Flagship Screen stopping a hit for you"],
       ["hullzero", "Hull gone", "Your hull at zero: the next hit kills you"],
       ["neardeath", "Near death", "Your hull down to a quarter. The music carries on under it, and it fades out after about ten seconds. Sooner if you mend or die."],
-      ["rock", "Rock breaking", "A round or the claw breaking rock: the main mining sound"],
+      ["rock", "Rock breaking", "A round breaking rock: the main mining sound"],
+      ["crush", "Crushing rock", "An industrial ship or a claw taking a whole rock apart"],
       ["tink", "Laser on rock", "A shot that doesn't break anything: a chip off a big rock, a cave wall, a world, the arena's edge"],
       ["fizz", "Fizzle", "A mine, decoy, drone or a queen's bug running out"],
       ["boom", "Small explosion", "A burst charge, a mine, a drone, or an ordinary ship going up"],
@@ -266,6 +267,9 @@
       ["wake", "Back after dying", "Waking at your station"],
       ["relief", "Supplies in time", "Getting water or food back before it was too late"],
       ["lowsupply", "Nearly out", "A heartbeat through the last thirty seconds without water or food"],
+      ["starhum", "Star, the recording", "What the star below is made from"],
+      ["holehum", "Black hole, the recording", "What the black hole below is made from"],
+      ["gatehum", "Wormhole, the recording", "What the wormhole mouth below is made from"],
       ["engine", "Ship going by", "Held: other ships passing. Deeper the bigger, and from the side they are on."],
       ["scanstatic", "Scanner breaking up", "Held: the Murk and the Violet Cloud eating your scanner"],
       ["hullstrain", "Hull strain", "Held: gravity against your engine. All of it when you cannot escape."],
@@ -316,7 +320,7 @@
   // Every name in MUSIC_CUES (game/music.js): [cue, name, when it plays, what
   // plays there with no file].
   const MUSIC = [
-    ["title", "Title", "The front page and the menus, and nowhere else", "silence"],
+    ["title", "Title", "The front page and the menus. Continuing a sector, it plays on to its end as you fly off", "silence"],
     ["intro", "While you were gone", "The card a new survey opens on", "flying"],
     ["station", "Station", "On a station's screens, or landed on a world", "the place, then flying"],
     ["flying", "Flying", "Anywhere, when nothing more particular has a track", "silence"],
@@ -344,7 +348,7 @@
     ["front", "War front", "Near the war, between battles, where the biome has no track", "flying"],
     ["frontier", "Frontier", "The frontier, where the biome has no track", "flying"],
     ["lawless", "Pirate space", "Queued up in lawless space: when the song you're on ends, this is next, in any biome", "nothing extra"],
-    ["void", "Deep void", "Queued up in the deep void, the same as pirate space: when the song you're on ends, this is next, in any biome", "nothing extra"],
+    ["void", "Deep void", "Silence, on purpose: when the song you're on ends, nothing follows it until you leave", "nothing"],
     ["territory", "Settled space", "Somebody's territory, where the biome has no track", "flying"]
   ];
 
@@ -578,7 +582,9 @@
   async function playSky(kind, btn) {
     if (!await begin(btn)) return;
     const real = kind === "dead" ? "gate" : kind, dead = kind === "dead";
-    const v = engine.skyVoice(real), ctx = engine.ctx(), t0 = ctx.currentTime;
+    const v = engine.skyVoice(real);
+    if (!v) { say("That recording did not load.", true); stop(); return; }
+    const ctx = engine.ctx(), t0 = ctx.currentTime;
     let drop = 0;
     const timer = setInterval(() => {
       const now = ctx.currentTime, depth = (1 - Math.cos((now - t0) / 6 * Math.PI)) / 2;
@@ -588,17 +594,15 @@
         if (now > drop && Math.random() < 0.012) drop = now + 0.12 + Math.random() * 0.3;
         if (now < drop) level *= 0.08;
       }
-      v.out.gain.setTargetAtTime(level, now, dead ? 0.04 : 0.35);
-      for (const { o, f, gate } of v.osc) {
-        o.frequency.setTargetAtTime(
-          f * (gate ? (dead ? 1 - 0.12 * depth : 1 + 0.06 * depth) : 1 - 0.33 * depth), now, 0.5);
-      }
+      v.out.gain.setTargetAtTime(level * v.scale, now, dead ? 0.04 : 0.35);
+      v.src.playbackRate.setTargetAtTime(real === "gate" ? (dead ? 1 - 0.12 * depth : 1 + 0.06 * depth)
+        : real === "hole" ? 1 - 0.33 * depth : 1, now, 0.5);
     }, 50);
     halt = () => {
       clearInterval(timer);
       v.out.gain.cancelScheduledValues(0);
       v.out.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-      for (const p of v.parts) { try { p.stop(ctx.currentTime + 0.4); } catch (_) {} }
+      try { v.src.stop(ctx.currentTime + 0.4); } catch (_) {}
       setTimeout(() => v.out.disconnect(), 600);
     };
   }
@@ -720,7 +724,7 @@
     who.className = "file"; who.dataset.credit = takes[0];
     el.querySelector("details").before(who);
   }
-  const LONG = { coil: 4.3, wake: 4.2, retreat: 3.9, cabinet: 2.4, stolen: 2.3, hullstrain: 4, scanstatic: 4, missile: 1.5,
+  const LONG = { crush: 1.6, starhum: 4, holehum: 4, gatehum: 4, coil: 4.3, wake: 4.2, retreat: 3.9, cabinet: 2.4, stolen: 2.3, hullstrain: 4, scanstatic: 4, missile: 1.5,
                  engine: 1.5, neardeath: 12.5, win: 2, lose: 2, wormhole: 3, explode: 2.2, warp: 2, boom: 1.5 };
   for (const [title, rows] of GROUPS) {
     const h = document.createElement("h3"); h.textContent = title; soundsEl.appendChild(h);

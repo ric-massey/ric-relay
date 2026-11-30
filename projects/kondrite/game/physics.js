@@ -547,7 +547,7 @@ function swingClaw(ship) {
   burst(ship.x + Math.cos(ship.a) * reach * 0.7,
         ship.y + Math.sin(ship.a) * reach * 0.7,
         bit ? "#ffcb42" : "#a08cff", bit ? 8 : 3, 120 * U);
-  gameSound(bit ? "rock" : "shot", ship.x, ship.y, ship.sizeMul);
+  gameSound(bit ? "crush" : "shot", ship.x, ship.y, ship.sizeMul);
   return true;
 }
 
@@ -845,7 +845,7 @@ function splitRock(rock) {
      big rock is worth the same however carefully it is taken apart. */
   if (mode.survey && !next) dropMote(rock.x, rock.y, YIELD.rock, 26, "rock");
   burst(rock.x, rock.y, "#ffcb42", rock.size === "big" ? 16 : 10, 170 * U);
-  gameSound("rock", rock.x, rock.y);
+  if (!crushing) gameSound("rock", rock.x, rock.y);
   const i = rocks.indexOf(rock);
   if (i >= 0) rocks.splice(i, 1);
   if (next) {
@@ -899,8 +899,18 @@ function shatterInWell(rock, i, well) {
    worth exactly what a big rock taken apart by seven cannon rounds is worth.
    The depth is bounded by the tier chain rather than by a counter, and the
    chain is three long. */
+/* One sound for the whole of it. It used to be every tier's `rock` on one
+   frame, and Ric, 2026-11-30: an industrial ship cutting rock should sound
+   "more like a machine crushing because thats what it is". */
+let crushing = false;
 function shatterWhole(rock) {
   if (!rock) return;
+  if (!crushing) {
+    gameSound("crush", rock.x, rock.y, Math.max(0.7, Math.min(2, rock.r / (30 * U))));
+    crushing = true;
+    try { shatterWhole(rock); } finally { crushing = false; }
+    return;
+  }
   const before = rocks.length;
   const spec = rockSpec(rock.size);
   splitRock(rock);

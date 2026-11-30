@@ -35,15 +35,20 @@ These came from Ric directly and outrank anything below.
   on the main screen"). Don't swap it or add a second `title` file beside it.
 - **Ric's own picks** (2026-11-29, seven from OpenGameArt): "there should be
   multiple songs for just flying around in normal space", each with "a slow
-  start and not be too intense". So `flying` has four, and the ones that began
-  at full level were given a fade in. "Space Walk" has a pounding beat and a
-  radio voice, too much for `flying`, so it is the war `front`. "Boarding Party"
+  start and not be too intense". So `flying` has several, and the ones that began
+  at full level were given a fade in. "Space Walk" was first put on the war
+  `front` as too much for `flying`; he moved it to `flying`. "Boarding Party"
   was picked by him for the Leviathan and "Spaceman Factory" for a boss.
 - **Combat is "Constellation"** (later that day): he moved it off `flying`, and had
   "Battle Zero" and "Hard Boss Battle 1" removed. Don't bring either back.
 - **Sounds come from people** (2026-11-29): "do not make sounds. make them come
   from people", and "make sure you add everyone in credits for music and sound
   effects". See README.md, "Other people's recordings".
+- **2026-11-30.** Four of Joth's horror pieces removed (Leviathan's old one,
+  Boneyard, Wells, Warrens). "Space Walk" and "Endless Void" to `flying`. "deep
+  void needs no sound": silence. "continueing the sector also needs to have the
+  lobby music". Code-made sounds replaced with recordings, "dont replace the
+  normal gun". An industrial cutting rock is "a machine crushing".
 - **Music fades** (2026-11-29): "things should almost always fade in and out
   for music. unless its like a sneak attack".
 - **Near death is an alarm**: "i think the music should continue and it should

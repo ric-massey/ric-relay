@@ -91,8 +91,16 @@ const MUSIC_EDGE = 3, MUSIC_EDGE_MIN = 40;
    reaches its end (and has had QUEUE_AFTER to be heard), that sky's song is
    next, whatever the biome; it plays through once, even if you have left, and
    the place's own music follows. Still there at the end of that, and it is
-   next again. A fight, a station or one of the made places drops it. The void's
-   own file is very quiet: it "should feel like nothing". */
+   next again. A fight, a station or one of the made places drops it.
+
+   **What the Deep Void queues is silence** (Ric, 2026-11-30: "deep void needs no
+   sound"): when the song you are on ends, nothing follows it until you leave.
+
+   **The lobby's song comes in with you.** Ric, same day: "continueing the sector
+   also needs to have the lobby music". Going from the front page into a sector
+   you have been in, it plays on to its end (CARRY_AT_LEAST at the least) and the
+   place's own music follows. It is still heard nowhere else. */
+const CARRY_AT_LEAST = 20;
 const QUEUE_AFTER = 45, QUEUE_END = 6;
 const QUEUE_NEVER = new Set(["title", "intro", "station", "leviathan", "vault"]);
 const MUSIC_FIRST = 3;           // out of silence
@@ -442,7 +450,8 @@ function musicTick() {
     const sudden = want && want[0] === "combat" && !MUSIC_URGENT.has(was);
     const rising = want && MUSIC_URGENT.has(want[0]);
     const anyPlaying = Object.values(music.playing).some(p => p.target > 0);
-    music.fade = sudden ? MUSIC_SUDDEN : rising ? MUSIC_RISE : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
+    if (music.fade0 && cue) { music.fade = music.fade0; music.fade0 = 0; }
+    else music.fade = sudden ? MUSIC_SUDDEN : rising ? MUSIC_RISE : anyPlaying ? MUSIC_FADE : MUSIC_FIRST;
     for (const p of Object.values(music.playing)) if (p.cue !== cue) musicFade(p, 0, music.fade);
     music.cue = cue;
   }
@@ -466,7 +475,25 @@ function musicQueue(want, found) {
   const inSurvey = typeof surv !== "undefined" && surv && mode && mode.survey;
   if (!inSurvey || MUSIC_URGENT.has(want[0]) || QUEUE_NEVER.has(found.cue)) {
     music.queued = null;
+    music.hush = false;
+    music.carry = 0;
     return musicDrift(want, found);
+  }
+  /* Straight off the front page: its song carries on. */
+  if (music.cue && music.cue.startsWith("title|") && want[0] !== "intro" && !music.queued) {
+    if (!music.carry) music.carry = performance.now() / 1000;
+    const p = music.playing[music.cue];
+    if (!(musicEnding(p) && performance.now() / 1000 - music.carry > CARRY_AT_LEAST)) {
+      return { cue: music.cue, files: [music.cue.split("|")[1]] };
+    }
+    p.rewind = true;
+    music.carry = 0;
+  } else music.carry = 0;
+  if (music.hush) {
+    if (music.queueSky === "void") return null;
+    music.hush = false;
+    music.fade0 = MUSIC_FADE;                  // out of silence slowly
+    if (music.drift) music.drift.since = found.files.length > 1 ? -Infinity : performance.now() / 1000;
   }
   if (music.queued) {
     const p = music.playing[music.queued.cue];
@@ -478,11 +505,12 @@ function musicQueue(want, found) {
     if (music.drift && found.files.length > 1) music.drift.since = -Infinity;
     else if (music.drift) Object.assign(music.drift, { cue: found.cue, file: found.files[0],
                                                        since: performance.now() / 1000 });
-  } else if (files.length && music.drift && music.drift.cue === found.cue &&
+  } else if ((files.length || music.queueSky === "void") && music.drift && music.drift.cue === found.cue &&
              performance.now() / 1000 - music.drift.since > QUEUE_AFTER) {
     const p = music.playing[music.cue];
     if (musicEnding(p)) {
       p.rewind = true;
+      if (music.queueSky === "void") { music.hush = true; return null; }
       const file = files[Math.floor(Math.random() * files.length)];
       music.queued = { cue: music.queueSky + "|" + file, files: [file] };
       return music.queued;
@@ -547,19 +575,17 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-/* ── the sky's own sounds: stars and black holes ──────────────────────────
-   Ric, 2026-11-29: "stars and black holes should have a sound as well." A
-   held sound rather than a played one, so it is built here out of oscillators
-   and noise rather than dropped in as a file: a recording would need to loop
-   without a seam and to bend with distance, and a voice made in code does
-   both for nothing.
+/* ── the sky's own sounds: stars, black holes and wormholes ───────────────
+   Ric, 2026-11-29: "stars and black holes should have a sound as well", and
+   "a wormhole needs a sound". Held sounds. They were made here out of
+   oscillators until 2026-11-30, when he asked for people's recordings instead
+   of the ones made in code, so each is a recording, looped:
 
-     star   a deep roar that breathes, with a little crackle on top
-     hole   a low drone that drops in pitch the nearer you get, as if it were
-            pulling the sound in too, under a slow sucking whoosh
-     gate   a wormhole's mouth: a shimmer of close notes beating against each
-            other over a slow swirl of air. The Wall's, which never finished
-            forming, sputters (Ric, 2026-11-29: "a wormhole needs a sound")
+     star   a fire, slowed into a roar
+     hole   wind, slowed a long way down into a drone, that drops in pitch the
+            nearer you get, as if it were pulling the sound in too
+     gate   glass bells over a slow swirl of wind. The Wall's, which never
+            finished forming, sputters
 
    Each is as loud as you are deep in its pull: silent at the edge of its
    `reach`, full at its `kill` line, on a curve so it swells rather than
@@ -567,79 +593,29 @@ document.addEventListener("visibilitychange", () => {
    dial, and it is silent on menus, in a hidden tab, and with the sound off.
    A voice nobody has heard for three seconds is taken down, so empty space
    costs nothing. */
-const SKY_LEVEL = { star: 0.11, hole: 0.12, gate: 0.09 };
-const sky = { star: null, hole: null, noise: null };
+const SKY_LEVEL = { star: 0.06, hole: 0.1, gate: 0.05 };
+const sky = { star: null, hole: null, gate: null };
 
-function skyNoise() {
-  if (sky.noise) return sky.noise;
-  const n = Math.ceil(audioCtx.sampleRate * 2);
-  sky.noise = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
-  const d = sky.noise.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  return sky.noise;
-}
-
+// A held voice, or null until its recording has loaded.
 function skyVoice(kind) {
-  const ctx = audioCtx, out = ctx.createGain(), parts = [];
+  const take = recorded[kind + "hum"] && recorded[kind + "hum"][0];
+  if (!take) return null;
+  const src = audioCtx.createBufferSource(), out = audioCtx.createGain();
+  src.buffer = take.buf; src.loop = true;
   out.gain.value = 0;
+  src.connect(out);
   let pan = null;
-  if (typeof ctx.createStereoPanner === "function") {
-    pan = ctx.createStereoPanner(); out.connect(pan); pan.connect(audioMaster);
+  if (typeof audioCtx.createStereoPanner === "function") {
+    pan = audioCtx.createStereoPanner(); out.connect(pan); pan.connect(audioMaster);
   } else out.connect(audioMaster);
-  const noise = () => {
-    const s = ctx.createBufferSource(); s.buffer = skyNoise(); s.loop = true;
-    s.playbackRate.value = 0.8 + Math.random() * 0.4; parts.push(s); return s;
-  };
-  const filter = (type, f, q) => {
-    const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b;
-  };
-  const lfo = (rate, depth, param) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = rate; g.gain.value = depth; o.connect(g); g.connect(param);
-    parts.push(o); return o;
-  };
-  const v = { out, pan, parts, osc: [], quietSince: 0 };
-  if (kind === "star") {
-    const roar = ctx.createGain(); roar.gain.value = 0.8;
-    const n1 = noise(), lp = filter("lowpass", 420, 0.7);
-    n1.connect(lp); lp.connect(roar); roar.connect(out);
-    lfo(0.21, 0.25, roar.gain);                       // it breathes
-    const crack = ctx.createGain(); crack.gain.value = 0.12;
-    const n2 = noise(), bp = filter("bandpass", 1500, 1.4);
-    n2.connect(bp); bp.connect(crack); crack.connect(out);
-    lfo(1.7, 0.1, crack.gain);                        // and flickers
-  } else if (kind === "gate") {
-    const body = ctx.createGain(); body.gain.value = 0.45;
-    const lp = filter("lowpass", 1800, 0.7); body.connect(lp); lp.connect(out);
-    for (const f of [220, 221.7, 330, 332.4, 440.9]) {
-      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
-      o.connect(body); parts.push(o); v.osc.push({ o, f, gate: true });
-    }
-    lfo(0.13, 0.15, body.gain);                       // it breathes
-    const swirl = ctx.createGain(); swirl.gain.value = 0.3;
-    const n = noise(), bp = filter("bandpass", 700, 3);
-    n.connect(bp); bp.connect(swirl); swirl.connect(out);
-    lfo(0.21, 450, bp.frequency);                     // and turns
-  } else {
-    const body = ctx.createGain(); body.gain.value = 0.55;
-    const lp = filter("lowpass", 380, 0.9); body.connect(lp); lp.connect(out);
-    for (const [f, type] of [[72, "triangle"], [108, "triangle"], [72.6, "sine"]]) {
-      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
-      o.connect(body); parts.push(o); v.osc.push({ o, f });
-    }
-    const whoosh = ctx.createGain(); whoosh.gain.value = 0.35;
-    const n = noise(), bp = filter("bandpass", 320, 2.5);
-    n.connect(bp); bp.connect(whoosh); whoosh.connect(out);
-    lfo(0.09, 220, bp.frequency);                     // the slow suck
-  }
-  for (const p of parts) p.start();
-  return v;
+  src.start();
+  return { out, pan, src, scale: take.scale, quietSince: 0 };
 }
 
 function skyStop(kind) {
   const v = sky[kind];
   if (!v) return;
-  for (const p of v.parts) { try { p.stop(); } catch (_) {} }
+  try { v.src.stop(); } catch (_) {}
   try { v.out.disconnect(); } catch (_) {}
   sky[kind] = null;
 }
@@ -689,14 +665,14 @@ function skyTick() {
     let v = sky[kind];
     if (!v && level <= 0) continue;
     if (!v) v = sky[kind] = skyVoice(kind);
-    v.out.gain.setTargetAtTime(level, now, dead ? 0.04 : 0.35);
+    if (!v) continue;
+    v.out.gain.setTargetAtTime(level * v.scale, now, dead ? 0.04 : 0.35);
     if (v.pan && best) v.pan.pan.setTargetAtTime(soundPan(best.x) * 0.7, now, 0.2);
     // The hole pulls its own note down: two-thirds of the way in, a fifth lower.
     // A gate's notes rise a little as you near the mouth; a dead one's sag.
-    for (const { o, f, gate } of v.osc) {
-      const k = gate ? (best && best.dead ? 1 - 0.12 * depth : 1 + 0.06 * depth) : 1 - 0.33 * depth;
-      o.frequency.setTargetAtTime(f * k, now, 0.5);
-    }
+    const k = kind === "gate" ? (dead ? 1 - 0.12 * depth : 1 + 0.06 * depth)
+            : kind === "hole" ? 1 - 0.33 * depth : 1;
+    v.src.playbackRate.setTargetAtTime(k, now, 0.5);
     if (level > 0) v.quietSince = 0;
     else if (!v.quietSince) v.quietSince = now;
     else if (now - v.quietSince > 3) skyStop(kind);

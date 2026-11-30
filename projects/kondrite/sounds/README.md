@@ -37,7 +37,7 @@ made yet borrows from the next name down the list.
 
 | Name | Plays | If there's no file, falls back to |
 |---|---|---|
-| `title` | the front page and the menus, and nowhere else. Nothing else plays there either (Ric, 2026-11-29) | silence |
+| `title` | the front page and the menus, and nowhere else, except that continuing a sector lets it play on to its end as you fly off (Ric, 2026-11-30) | silence |
 | `intro` | the "while you were gone" card a new survey opens on | `flying` |
 | `station` | on a station's own screens (you've docked, or landed on a world). Flying up to one doesn't change the music | where you are, then `flying` |
 
@@ -60,7 +60,7 @@ made yet borrows from the next name down the list.
 | `front` | a war front (the area between battles; inside a battle is `war`) |
 | `frontier` | the frontier |
 | `lawless` | lawless (pirate) space, **queued**: it never interrupts, and is the next song when the one you are on ends, in any biome |
-| `void` | the deep void, **queued** the same way. Its track is very quiet on purpose |
+| `void` | nothing: the deep void queues **silence**. When the song you are on ends, nothing follows until you leave |
 | `territory` | somebody's settled space |
 | `ordinary` | biome: Ordinary Space |
 | `reach` | biome: the Settled Reach |
@@ -102,7 +102,8 @@ anything), so `intro` is the closest thing to one.
 | Name | What it is |
 |---|---|
 | `laser` | the cannon, every ship's main gun |
-| `beam` | an industrial hull's cannon |
+| `beam` | an industrial ship's gun: a heavy press coming down |
+| `crush` | an industrial or a claw taking a whole rock apart: a machine crushing it. One sound for all of it |
 | `scatter` | scatter gun and war fan |
 | `seeker` | a missile leaving the rack |
 | `lance` | the rail lance |
@@ -189,13 +190,16 @@ Hold new sounds to the same. The held ones live in `../game/field-sounds.js`.
 `node projects/kondrite/sounds/credits.mjs` writes `credits.html` from it: the page
 SETTINGS → AUDIO → CREDITS opens, linked from the Arcade too.
 
+On 2026-11-30 he had the older code-made ones replaced the same way (the fizzle,
+rock, laser on rock, refusal, hull-gone, grapple, part fitted, wormhole, explosions,
+rewards and losses, and the sky's hums), but **not the normal gun**, `laser`.
+
 ## Stars, black holes and wormholes
 
 These hum as you fly into their pull, louder the closer you get. A wormhole's
-mouth shimmers and swirls (and the dead one at The Wall sputters). They're made
-in code, not from files, because they have to loop with no seam and bend with
-distance: a star roars and breathes, and a black hole's drone sinks in pitch the
-deeper you go. They're on the SHIP & SPACE dial. They live in `../game/music.js`,
+mouth shimmers and swirls (and the dead one at The Wall sputters). They're
+recordings too, looped (`starhum`, `holehum`, `gatehum`): a fire, wind, and glass
+bells. A black hole's drone sinks in pitch the deeper you go. They're on the SHIP & SPACE dial. They live in `../game/music.js`,
 "the sky's own sounds".
 
 ## No arcade sounds

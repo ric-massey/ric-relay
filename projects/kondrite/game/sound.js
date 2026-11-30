@@ -61,7 +61,9 @@ const SFX_CHANNEL = {
   paid: "ui", manifest: "ui", lowsupply: "ship", relief: "ship", wake: "ship", navupdate: "ui",
   cabinet: "ship", partlift: "ui", partset: "ui", savefail: "ui", unplugged: "ui", keyset: "ui",
   keyno: "ui", keytaken: "ui", armwipe: "ui", hullstrain: "ship", scanstatic: "ship", missile: "ship",
-  engine: "ship"
+  engine: "ship",
+  // An industrial or a claw taking a rock apart, and the sky
+  crush: "impacts", starhum: "ship", holehum: "ship", gatehum: "ship"
 };
 const VOLUME_STEPS = [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
 // `music` is game/music.js's dial: it has no sound effects on it.
@@ -257,7 +259,7 @@ const REC_GAIN = {
   paid: 0.05, manifest: 0.06, lowsupply: 0.12, relief: 0.07, wake: 0.09, navupdate: 0.05,
   cabinet: 0.09, partlift: 0.04, partset: 0.04, savefail: 0.06, unplugged: 0.08, keyset: 0.04,
   keyno: 0.06, keytaken: 0.05, armwipe: 0.1, hullstrain: 0.16, scanstatic: 0.045, missile: 0.11,
-  engine: 0.05
+  engine: 0.05, crush: 0.15, starhum: 0.06, holehum: 0.09, gatehum: 0.05
 };
 /* Everything on the "no sound" list. Ric, 2026-11-29: "do not make sounds. make
    them come from people". These are other people's recordings, credited in
@@ -268,9 +270,9 @@ const RECORDED_ONLY = new Set([
   "baited", "radio", "radiowarn", "retreat", "stolen", "paid", "manifest",
   "lowsupply", "relief", "wake", "navupdate", "cabinet", "partlift", "partset",
   "savefail", "unplugged", "keyset", "keyno", "keytaken", "armwipe", "hullstrain",
-  "scanstatic", "missile", "engine"
+  "scanstatic", "missile", "engine", "crush", "starhum", "holehum", "gatehum"
 ]);
-const REC_MAX = { laser: 0.2, beam: 0.2, shot: 0.2, hit: 0.2, rock: 0.2,
+const REC_MAX = { laser: 0.2, beam: 0.55, shot: 0.2, hit: 0.2, rock: 0.2,
                   tink: 0.12, pickup: 0.2, fizz: 0.2,
                   // Ten seconds of alarm and its fade, which are in the file.
                   neardeath: 13 };

@@ -1318,7 +1318,7 @@ space and the Deep Void queue their song as the next one: `musicQueue`), as
 `sounds/DIRECTION.md` (the sound brief Ric gave, with his own calls on top)
 asked. Laser on rock is its own sound (sizzle, stone crunch, a thud when it breaks;
 `tink` and `rock`), and a dead hull clangs as metal. Stars and black holes hum by
-proximity, made in code in `game/music.js` ("the sky's own sounds"), on the
+proximity, looped from recordings in `game/music.js` ("the sky's own sounds"), on the
 SHIP & SPACE dial. New sounds
 came with it: `hurt` (your own hull, apart from `hit`), `shield`, `hullzero`,
 `dock`, `message` and `click` (every button, from the few places a tap or a
