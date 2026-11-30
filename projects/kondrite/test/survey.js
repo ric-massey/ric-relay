@@ -4029,6 +4029,62 @@ console.log("  levdraw    every sponson's drawn outline lies inside a plate, " +
               Math.round(Math.hypot(far.x, far.y)) + " units");
 }
 
+// ── beginner's territory ──────────────────────────────────────────────────
+{
+  const { cf } = boot("?debug=1&seed=616161");
+  cf.start("survey", 1);
+  const surv = cf.survey();
+  check(cf.novice(0, 119000) === 1 && cf.novice(0, 141000) === 0 &&
+        cf.novice(0, 130000) > 0.4 && cf.novice(0, 130000) < 0.6,
+        "beginner's territory does not run to 120,000 and ease off after");
+  // Home's edge: 80,000 on the middle bearing, and nowhere a circle.
+  const edges = [];
+  for (let k = 0; k < 72; k++) {
+    const a = k / 72 * Math.PI * 2;
+    let r = 30000;
+    for (; r < 200000; r += 500) {
+      const p = cf.spaceAt(Math.cos(a) * r, Math.sin(a) * r);
+      if (p.cx < -1 || p.cx > 0 || p.cy < -1 || p.cy > 0) break;
+    }
+    edges.push(r);
+  }
+  edges.sort((a, b) => a - b);
+  check(edges[36] > 68000 && edges[36] < 92000, "home's edge is at " + edges[36]);
+  check(edges[71] - edges[0] > 8000, "home's edge is a circle");
+  let young = 0, old = 0;
+  for (let i = -5; i <= 5; i++) {
+    for (let j = -5; j <= 5; j++) {
+      const L = cf.lairFresh(i, j);
+      if (!L) continue;
+      check(L.young === Math.hypot(L.x, L.y) - L.r < 120000, "a boss is the wrong age for where it lives");
+      if (L.young) young++; else old++;
+    }
+  }
+  check(young > 0 && old > 0, "no bosses either side of the line to check");
+  for (const kind of ["warlord", "admiral", "queen", "warden", "corsair"]) {
+    surv.traffic.length = 0;
+    const big = cf.boss(kind, 900, 0);
+    surv.traffic.length = 0;
+    const b = cf.boss(kind, 900, 0, true);
+    check(b.maxHp <= 18 && big.maxHp >= 150, "a young " + kind + " has " + b.maxHp + " hull");
+    check(surv.traffic.length <= 2 && surv.traffic.every(t => t.young), "a young " + kind + " brought a pack");
+    check(cf.onYou(4.2, b) <= 0.35 && cf.onYou(4.2, big) >= 2.1, "a young " + kind + " hits like an old one");
+  }
+  check(cf.onYou(2, { faction: "pirate" }) === 1, "a pirate near home hits at full strength");
+  check(cf.onYou(2, { faction: "cordon" }) === 2, "a power's patrol was softened");
+  let packs = 0;
+  for (let x = -40; x <= 40; x++) {
+    for (let y = -40; y <= 40; y++) {
+      const ps = cf.chunk(x, y).traffic.filter(t => t.faction === "pirate" && !t.battle);
+      for (const t of ps) check(["needle", "kite", "stride"].includes(t.hull), "a " + t.hull + " raider near home");
+      packs = Math.max(packs, ps.length);
+    }
+  }
+  check(packs <= 2, "a pack of " + packs + " near home");
+  console.log("  beginner   home ends at " + edges[36] + " · " + young +
+              " bosses a Skiff can fight inside 120,000 · " + old + " past it, as they were");
+}
+
 // ── stations stay put ─────────────────────────────────────────────────────
 /* Ric, 2026-11-29: "im so tired of stations disapearing and spawning close by."
    The war moving a border used to re-roll every chunk behind it. */

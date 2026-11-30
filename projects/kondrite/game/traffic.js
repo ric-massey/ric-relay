@@ -176,7 +176,7 @@ function trafficBump(t, i, me, near) {
       t.bumped = 0.8;
       /* The warlord means it. Two points, and it does not feel a thing. */
       const ram = t.boss === "warlord";
-      damageShip(me, "rock", null, ram ? 2 : 1);
+      damageShip(me, "rock", null, t.young ? YOUNG.dmg : ram ? 2 : 1);
       if (ram) {
         chatter(t.name + " rammed you.", BOSS_COLOUR);
         addShake(8);
@@ -345,7 +345,7 @@ function trafficFire(t, dt, me, armed, fake, skill) {
         // The admiral's guns are turrets down its flanks: they fire any way.
         if (Math.abs(off) > Math.PI / 2 && t.boss !== "admiral") { t.cool = 0.2; return true; }
         t.cool = (t.angry ? 0.42 : 0.5) / guns.rate *
-                 Math.max(0.7, 1.2 - 0.4 * skill);
+                 Math.max(0.7, 1.2 - 0.4 * skill) * (live ? reload(t) : 1);
         /* Out of a barrel: the one on the side the target is, and the pair
            take turns, so a two-gun hull on a straight run fires left,
            right, left. */
@@ -386,11 +386,11 @@ function trafficFire(t, dt, me, armed, fake, skill) {
                               vy: Math.sin(a2) * SHOT_V + (t.vy || 0),
                               life: 2.2, dmg: guns.dmg, friendly: !live, from: t });
           }
-          t.cool = 1.8;
+          t.cool = 1.8 * (live ? reload(t) : 1);
         }
         // The warlord's power: five at once, fanned, a spray to fly round.
         if (t.boss === "warlord") {
-          for (const fan of [-0.14, -0.07, 0.07, 0.14]) {
+          for (const fan of t.young ? [-0.14, 0.14] : [-0.14, -0.07, 0.07, 0.14]) {
             surv.shots.push({
               x: gun.x, y: gun.y,
               vx: Math.cos(fa + fan) * SHOT_V + (t.vx || 0),

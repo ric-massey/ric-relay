@@ -298,7 +298,10 @@ function surveyHeat(dt) {
   if (surv.huntCool > 0) return;
   const over = (-repOf(worst) - 150) / (REP.MAX - 150);
   surv.huntCool = 26 - over * 14;
-  if (surv.traffic.filter(t => t.role === "hunter").length >= 3) return;
+  if (surv.traffic.filter(t => t.role === "hunter").length >=
+      // One at a time in beginner's territory (`novice`, bosses.js). Ric died
+      // there to "a fast ship that had a few buddies like 2", 2026-11-30.
+      (novice(me.x, me.y) > 0 ? 1 : 3)) return;
 
   /* Spawned rather than generated: a chunk is a pure function of its
      coordinates and has no business knowing whose freighters you have shot. */
@@ -506,7 +509,13 @@ function buildTraffic(cx, cy, R, rnd, deep, out, space) {
   const kind = role;
   const spec = ROLES[role];
   const hulls = TRAFFIC_HULLS[role];
-  const hull = hulls[Math.floor(R() * hulls.length)];
+  let hull = hulls[Math.floor(R() * hulls.length)];
+  /* The Vane and the Mote hit hardest of what pirates fly, and have no business
+     on a Skiff (`novice`, bosses.js). Same roll either way. */
+  if (faction === "pirate" && novice(x, y) > 0) {
+    if (hull === "vane") hull = "needle";
+    else if (hull === "mote") hull = "stride";
+  }
   const hs = shipSpec(hull);
   return {
     kind, role, faction, hull, x, y, a,
@@ -555,6 +564,8 @@ function buildTraffic(cx, cy, R, rnd, deep, out, space) {
      leader's route, holds a slot off its quarter (see `formationFor`), and
      the whole group cruises at the pace of its slowest hull. */
   const plan = groupPlan(role, faction, space, R);
+  // Two pirates at most in beginner's territory, and never the pack of three.
+  if (faction === "pirate" && novice(x, y) > 0) plan.length = Math.min(1, plan.length);
   const group = [lead];
   plan.forEach((r2, gi) => {
     const slot = GROUP_SLOTS[gi % GROUP_SLOTS.length];

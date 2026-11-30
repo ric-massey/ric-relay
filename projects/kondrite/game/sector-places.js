@@ -762,7 +762,7 @@ function surveyShots(dt) {
       if (me.alive && me.invuln <= 0 && b.from !== me &&
           dist2(b.x, b.y, me.x, me.y) < R * R) {
         surv.shots.splice(i, 1);
-        damageShip(me, "shot", null, b.dmg || 1);
+        damageShip(me, "shot", null, onYou(b.dmg || 1, b.from));
         continue;
       }
       for (let k = surv.drones.length - 1; k >= 0 && !spent; k--) {
@@ -842,7 +842,7 @@ function surveyShots(dt) {
     if (struck) continue;
     if (me.alive && me.invuln <= 0 && dist2(b.x, b.y, me.x, me.y) < R * R) {
       surv.shots.splice(i, 1);
-      damageShip(me, "shot", null, b.dmg || 1);
+      damageShip(me, "shot", null, onYou(b.dmg || 1, b.from));
     }
   }
 }

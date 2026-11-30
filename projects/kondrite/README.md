@@ -815,6 +815,19 @@ generator. An old chart's several marks for one moved station are cut to one on
 load (`dropGhostStations`). Don't put anything the war changes back into that roll.
 `test/survey.js`, "stations stay put".
 
+**Beginner's territory** (Ric, 2026-11-29: *"lets shrink the begining area to 80k
+also realize in 120k is beginer teritory any bosses in there need to be beatable
+with the begining ship. some pirates are too strong in that area. dont make them
+boring but dont make them to strong either"*). Home's patch of ordinary space had
+an edge at 102,000 on the middle bearing; `HOME_PULL` (`survey-world.js`) draws it
+in to about 80,000 and leaves it crooked (measured over eight seeds, from 62,000 to
+104,000). Inside 120,000, easing off over twenty thousand more, `novice`
+(`bosses.js`) is on: pirates' rounds do half to you and come slower, nobody flies a
+Vane or a Mote at you, and they come two at most; hunters
+a power sends after you come one at a time. A boss whose sky reaches inside
+is `young`: same powers, same fight, same pay and part, with far less hull and a
+lighter hand. Past it nothing changed. Re-measure before touching `YOUNG`.
+
 **A wormhole is called a wormhole.** The sector's own mouths were labelled GATE
 on a scan, on the chart, on a pin and on the card that introduces one, while the
 one you build at your station was already a wormhole. All four say wormhole now

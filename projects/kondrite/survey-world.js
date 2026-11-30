@@ -255,6 +255,7 @@ const REGIONS = [
    the arithmetic: the Voronoi jitters and neighbours of a kind merge, so the
    patch you fly across is never exactly the cell. */
 const REGION_CELL = 93000;
+const HOME_PULL = 0.15;        // see `regionSite`
 const regionCache = new Map();
 
 /* Nearest jittered site among the nine cells around a point. A plain grid would
@@ -322,8 +323,13 @@ function regionSite(cx, cy) {
      with an honest, crooked edge. The roll still happens first so the random
      stream — and the site's position — is the same as it always was. */
   if (homeCell(cx, cy)) pick = REGIONS[0];
-  const site = { x: (cx + 0.18 + R() * 0.64) * REGION_CELL,
-                 y: (cy + 0.18 + R() * 0.64) * REGION_CELL,
+  /* The four home sites are pulled toward the origin. A border is the line
+     halfway between two sites, so this brings home's edge in to about 80,000
+     (Ric, 2026-11-29: "shrink the begining area to 80k") and keeps it crooked,
+     which a radius would not. */
+  const pull = homeCell(cx, cy) ? HOME_PULL : 1;
+  const site = { x: (cx + 0.18 + R() * 0.64) * REGION_CELL * pull,
+                 y: (cy + 0.18 + R() * 0.64) * REGION_CELL * pull,
                  region: pick, cx, cy };
   if (siteCache.size > 4000) siteCache.clear();
   siteCache.set(ck, site);

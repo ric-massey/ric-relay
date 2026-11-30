@@ -96,7 +96,7 @@ function bossCargo(kind) {
   return out;
 }
 
-function spawnBoss(kind, at, flag) {
+function spawnBoss(kind, at, flag, young) {
   const B = BOSSES[kind];
   const sky = spaceAt(at.x, at.y);
   const sides = warSides();
@@ -106,12 +106,13 @@ function spawnBoss(kind, at, flag) {
   const id = "boss-" + (++bossSerial);
   const spec = bossSpec(kind, B.hull);
   // Never less than 160: a boss in a light hull is still a boss.
-  const hp = Math.max(160, Math.round(spec.hull * B.hp));
+  const full = Math.max(160, Math.round(spec.hull * B.hp));
+  const hp = young ? Math.min(YOUNG.alone[kind] ? 12 : 18, Math.round(full * YOUNG.hp)) : full;
   const a = Math.random() * Math.PI * 2;
   const speed = MAX_SPEED * spec.speed * 0.72;
   const boss = {
     id, kind: B.role, role: B.role, faction, hull: B.hull,
-    boss: kind, scale: B.scale, name: bossName(kind),
+    boss: kind, young: !!young, scale: B.scale, name: bossName(kind),
     x: at.x, y: at.y, a,
     from: { x: at.x, y: at.y },
     to: { x: at.x + Math.cos(a) * 9000, y: at.y + Math.sin(a) * 9000 },
@@ -120,26 +121,70 @@ function spawnBoss(kind, at, flag) {
     trades: false, tank: null, phase: Math.random() * 6.28, vx: 0, vy: 0
   };
   surv.traffic.push(boss);
-  B.crew.forEach((role, i) => {
+  (!young ? B.crew : YOUNG.alone[kind] ? [] : B.crew.slice(0, 1)).forEach((role, i) => {
     const slot = GROUP_SLOTS[i % GROUP_SLOTS.length];
     const hulls = TRAFFIC_HULLS[role];
-    const hull = hulls[Math.floor(Math.random() * hulls.length)];
+    const hull = young ? YOUNG.crew[role]
+                       : hulls[Math.floor(Math.random() * hulls.length)];
     const cs = shipSpec(hull);
     const c = Math.cos(a), s2 = Math.sin(a);
     const x = at.x - c * slot.back - s2 * slot.side;
     const y = at.y - s2 * slot.back + c * slot.side;
     surv.traffic.push({
-      id: id + "c" + i, leadId: id, slot, kind: role, role, faction, hull,
+      id: id + "c" + i, leadId: id, young: !!young, slot, kind: role, role, faction, hull,
       x, y, a, from: { x, y }, to: boss.to, leg: 1,
       speed: Math.max(speed, MAX_SPEED * cs.speed * 0.72),
       baseSpeed: Math.max(speed, MAX_SPEED * cs.speed * 0.72),
-      hp: cs.hull, maxHp: cs.hull, cargo: [], cool: 1.5, doom: 0, guards: 0,
+      hp: young ? cs.hull / 2 : cs.hull, maxHp: young ? cs.hull / 2 : cs.hull, cargo: [], cool: 1.5, doom: 0, guards: 0,
       space: 0, trades: false, tank: null, phase: Math.random() * 6.28,
       vx: 0, vy: 0
     });
   });
   return boss;
 }
+
+/* ── beginner's territory ─────────────────────────────────────────────────
+   Ric, 2026-11-29: "realize in 120k is beginer teritory any bosses in there
+   need to be beatable with the begining ship. some pirates are too strong in
+   that area. dont make them boring but dont make them to strong either."
+
+   1 inside BEGIN_R of the origin, easing to 0 over the next twenty thousand,
+   so nothing doubles in strength across a line. What it changes:
+
+     · a pirate's round does half to *you* (`onYou`), and it reloads slower
+       while it is you it is shooting at (`reload`). Its speed and its flying
+       are what they were.
+     · pirates fly Needles, Kites and Strides, and come two at most (war.js).
+     · a boss whose sky reaches inside is `young`: see YOUNG below. It still
+       flies its own way and still has its power, with less of it. It pays
+       the same and drops the same part.
+
+   A power's patrol you have made an enemy of is not softened. That is your
+   doing, and it is not a pirate. */
+const BEGIN_R = 120000, BEGIN_FADE = 20000;
+const novice = (x, y) =>
+  Math.max(0, Math.min(1, 1 - (Math.hypot(x, y) - BEGIN_R) / BEGIN_FADE));
+// What a round that was fired by `t` does to you, here.
+function onYou(dmg, t) {
+  if (!t || !(t.young || t.faction === "pirate")) return dmg;
+  if (t.young) return Math.min(dmg, t.boss === "queen" || t.boss === "admiral" ? 0.35 : YOUNG.dmg);
+  return dmg * (1 - 0.5 * novice(ships[0].x, ships[0].y));
+}
+// How much longer between rounds aimed at you.
+function reload(t) {
+  return t.young ? YOUNG.reload
+       : t.faction === "pirate" ? 1 + 0.4 * novice(ships[0].x, ships[0].y) : 1;
+}
+/* A young boss, set by measurement: a simulated middling pilot in a bare
+   Skiff, who leads and drifts and never heals, wins nearly every bout with a
+   warlord, a queen or an admiral, and won a third against the two that fight
+   alone, a corsair and a warden, so those have less hull again. (Seven of
+   eight each after.) At full
+   strength it won none of forty. The bouts run forty seconds to two
+   minutes, so there is still a fight. */
+const YOUNG = { pace: 0.6, hp: 0.1, skill: 0.1, dmg: 0.25, reload: 3,
+                alone: { corsair: 1, warden: 1 },
+                crew: { pirate: "kite", patrol: "lance", escort: "lance" } };
 
 const LAIR_CELL = 48000;      // one chance of a boss's sky per square this size
 const LAIR_R    = 7000;       // how far a boss's sky reaches from its middle
@@ -209,7 +254,9 @@ function lairFresh(i, j) {
   const name = kind === "warlord" ? n.toUpperCase() + " THE " + epi
              : BOSSES[kind].title(n.toUpperCase());
   const id = "L" + i + "," + j;
-  return { id, x, y, r: LAIR_R, kind, faction, name, dead: surv.bossesDown.has(id) };
+  return { id, x, y, r: LAIR_R, kind, faction, name,
+           // Beginner's territory, by where its sky starts and not its middle.
+           young: Math.hypot(x, y) - LAIR_R < BEGIN_R, dead: surv.bossesDown.has(id) };
 }
 
 // The boss's sky you are in or coming up on, if there is one still alive.
@@ -285,7 +332,7 @@ function surveyBosses(dt) {
       const a = Math.random() * Math.PI * 2;
       at = { x: L.x + Math.cos(a) * 1500, y: L.y + Math.sin(a) * 1500 };
     }
-    const b = spawnBoss(L.kind, at, L.faction);
+    const b = spawnBoss(L.kind, at, L.faction, L.young);
     b.lairId = L.id; b.lair = L; b.name = L.name;
   }
   for (const t of surv.traffic) if (t.boss) bossPower(t, dt);
@@ -293,7 +340,7 @@ function surveyBosses(dt) {
   if (live) {
     /* The warlord's pack, called in once it is losing. From past the edge of
        the screen, towards it, so you see them arrive. */
-    if (live.boss === "warlord" && !live.called && live.hp < live.maxHp * 0.5) {
+    if (live.boss === "warlord" && !live.young && !live.called && live.hp < live.maxHp * 0.5) {
       live.called = true;
       for (let i = 0; i < 2; i++) {
         const a = Math.random() * Math.PI * 2;
@@ -376,7 +423,7 @@ function bugStep(d, i, dt) {
       burst(d.x, d.y, BOSS_COLOUR, 22, 260 * U);
       addShake(5);
       gameSound("boom", d.x, d.y);
-      if (me.invuln <= 0) damageShip(me, "shot", null, 1);
+      if (me.invuln <= 0) damageShip(me, "shot", null, onYou(1, q));
       surv.drones.splice(i, 1);
       return;
     }
@@ -498,7 +545,7 @@ function allyBugStep(d, i, dt) {
 function bossFight(t, foe, d, dt) {
   const me = ships[0];
   const spec = specOf(t);
-  const top = MAX_SPEED * spec.speed * U;
+  const top = MAX_SPEED * spec.speed * U * (t.young ? YOUNG.pace : 1);
   const toFoe = Math.atan2(foe.y - t.y, foe.x - t.x);
   const fv = foe === me ? [me.vx || 0, me.vy || 0] : [foe.vx || 0, foe.vy || 0];
   const foeA = foe === me ? me.a : Math.atan2(fv[1], fv[0]);
@@ -536,7 +583,7 @@ function bossFight(t, foe, d, dt) {
       const exposed = Math.abs(nose) < 0.45 && d < 1500 * U;
       if (exposed && (t.dashCool || 0) <= 0 && m.phase !== "slip") {
         m.phase = "slip"; m.left = 0.9; m.side = Math.random() < 0.5 ? 1 : -1;
-        t.dash = 0.8; t.dashCool = 2.5;
+        t.dash = 0.8; t.dashCool = t.young ? 6 : 2.5;
       }
       if (m.phase === "slip") {
         if (m.left <= 0) m.phase = "";
@@ -546,13 +593,14 @@ function bossFight(t, foe, d, dt) {
       // Its six o'clock, a little way back.
       const six = { x: foe.x - Math.cos(foeA) * 380 * U, y: foe.y - Math.sin(foeA) * 380 * U };
       const behind = Math.abs(nose) > 2.1;
-      if (behind && d < 700 * U) {
+      // A young one sits back there and shoots; it does not fly into you.
+      if (behind && d < 700 * U && !(t.young && d < 260 * U)) {
         t.shown = true;
         return { x: foe.x + fv[0] * 0.4, y: foe.y + fv[1] * 0.4,
                  pace: Math.hypot(fv[0], fv[1]) + 80 * U };
       }
       if (Math.hypot(six.x - t.x, six.y - t.y) > 900 * U && (t.dashCool || 0) <= 0) {
-        t.dash = 0.7; t.dashCool = 3;
+        t.dash = 0.7; t.dashCool = t.young ? 6 : 3;
       }
       return six;
     }
@@ -569,13 +617,13 @@ function bossFight(t, foe, d, dt) {
     }
     case "warden": {
       // Sidestep: on a rhythm, and at once when your nose finds it.
-      if (m.left <= 0) { m.side = -m.side || 1; m.left = 1.2 + Math.random() * 0.9; }
+      if (m.left <= 0) { m.side = -m.side || 1; m.left = (1.2 + Math.random() * 0.9) * (t.young ? 1.6 : 1); }
       let quick = 1;
       if (Math.abs(nose) < 0.18 && d < 1400 * U && (m.dodge || 0) <= 0) {
-        m.side = nose >= 0 ? 1 : -1; m.left = 1.1; m.dodge = 1.6; quick = 1.5;
+        m.side = nose >= 0 ? 1 : -1; m.left = 1.1; m.dodge = t.young ? 5 : 1.6; quick = 1.5;
       }
       m.dodge = Math.max(0, (m.dodge || 0) - dt);
-      if (m.dodge > 1) quick = 1.5;
+      if (m.dodge > (t.young ? 4.4 : 1)) quick = 1.5;
       const across = toFoe + m.side * Math.PI / 2;
       const inOut = Math.max(-1, Math.min(1, (d - 560 * U) / (400 * U)));
       let vx = Math.cos(across) + Math.cos(toFoe) * inOut;
@@ -603,9 +651,9 @@ function bossPower(t, dt) {
   const rested = clock - (t.lastHit == null ? -99 : t.lastHit);
   if (t.boss === "admiral") {
     // A screen worth forty points of hull, back up after three quiet seconds.
-    t.shieldMax = 40;
+    t.shieldMax = t.young ? 4 : 40;
     if (t.shield == null) t.shield = t.shieldMax;
-    if (rested > 3) t.shield = Math.min(t.shieldMax, t.shield + 12 * dt);
+    if (rested > 3) t.shield = Math.min(t.shieldMax, t.shield + (t.young ? 0 : 12) * dt);
   } else if (t.boss === "queen") {
     /* Roused (see `bossFight`), she makes bugs. Ric: "queen should feel
        like your fighting galaga bugs. it just takes ships and has them
@@ -615,9 +663,10 @@ function bossPower(t, dt) {
        bay, three at a time. Never more than twelve. See `bugStep`. */
     t.towing = false;
     if (clock - (t.fightAt == null ? -99 : t.fightAt) < 0.5 && me.alive && !cloaked(me)) {
+      const most = t.young ? 3 : 12, batch = t.young ? 1 : 4;
       const brood = surv.drones.filter(dr => dr.queen === t).length;
       // The beam, on a ship.
-      if (!t.taking && brood < 12) {
+      if (!t.taking && brood < most) {
         let best = null, bd = 1600 * U;
         for (const o of surv.traffic) {
           if (o === t || o.boss || o.leadId === t.id) continue;
@@ -649,10 +698,10 @@ function bossPower(t, dt) {
       }
       // And out of her bay when there is nothing better.
       t.droneCool = (t.droneCool == null ? 1 : t.droneCool) - dt;
-      if (t.droneCool <= 0 && brood < 12) {
-        t.droneCool = 3;
+      if (t.droneCool <= 0 && brood < most) {
+        t.droneCool = t.young ? 7 : 3;
         // Up to twelve, not past it: four at a time took her to fifteen (C1b-6).
-        for (let k = 0; k < Math.min(4, 12 - brood); k++) {
+        for (let k = 0; k < Math.min(batch, most - brood); k++) {
           const a = t.a + (k - 1.5) * 0.45;
           surv.drones.push(makeBug(t, t.x + Math.cos(a) * hullR(t),
                                    t.y + Math.sin(a) * hullR(t), null));
@@ -663,7 +712,7 @@ function bossPower(t, dt) {
       t.diveCool = (t.diveCool == null ? 2.5 : t.diveCool) - dt;
       const ready = surv.drones.filter(dr => dr.queen === t && dr.bug === "form");
       if (t.diveCool <= 0 && ready.length >= 3) {
-        t.diveCool = 1.6 + Math.random() * 0.9;
+        t.diveCool = (1.6 + Math.random() * 0.9) * (t.young ? 1.7 : 1);
         const n = ready.length >= 6 && Math.random() < 0.35 ? 2 : 1;
         const side = Math.random() < 0.5 ? 1 : -1;
         for (let k = 0; k < n; k++) {
@@ -674,7 +723,7 @@ function bossPower(t, dt) {
     } else t.taking = null;
     for (const dr of surv.drones) if (dr.queen === t) dr.post = { x: t.x, y: t.y };
     // Her crews patch her, and her escorts, whenever nobody is shooting.
-    if (rested > 3) {
+    if (rested > 3 && !t.young) {
       for (const o of surv.traffic) {
         if (o !== t && o.leadId !== t.id) continue;
         o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.03 * dt);
@@ -689,8 +738,8 @@ function bossPower(t, dt) {
     t.swarmCool = (t.swarmCool == null ? 2 : t.swarmCool) - dt;
     const foe = t.angry && me.alive ? me : t.angryAt;
     if (foe && t.swarmCool <= 0 && Math.hypot(foe.x - t.x, foe.y - t.y) < 2000 * U) {
-      t.swarmCool = 4;
-      for (const side of [-1, 1]) {
+      t.swarmCool = t.young ? 7 : 4;
+      for (const side of t.young ? [Math.random() < 0.5 ? -1 : 1] : [-1, 1]) {
         const a = t.a + side * 0.6;
         surv.shots.push({
           x: t.x + Math.cos(a) * 30 * U, y: t.y + Math.sin(a) * 30 * U,

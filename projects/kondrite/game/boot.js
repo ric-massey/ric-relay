@@ -465,8 +465,12 @@ if (debugOn) {
     // The boss's sky nearest a point, if one reaches that far.
     lair: (x, y, pad) => lairNear(x, y, pad || 0),
     // A boss, a screen away from you, so a harness can fight one.
-    boss: (kind, dx, dy) => spawnBoss(kind || "warlord",
-      { x: ships[0].x + (dx == null ? 900 : dx), y: ships[0].y + (dy || 0) }),
+    boss: (kind, dx, dy, young) => spawnBoss(kind || "warlord",
+      { x: ships[0].x + (dx == null ? 900 : dx), y: ships[0].y + (dy || 0) },
+      undefined, young),
+    novice: (x, y) => novice(x, y),
+    onYou: (dmg, t) => onYou(dmg, t),
+    lairFresh: (i, j) => lairFresh(i, j),
     flyShip: key => flyShip(key),
     // The parts catalogue and the two numbers a test has to read off it.
     parts: () => MODULES.map(m => ({ key: m.key, name: m.name, cat: m.cat,

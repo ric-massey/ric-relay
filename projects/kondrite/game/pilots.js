@@ -121,6 +121,7 @@ function pilotSkill(t) {
     }
     const person = ((h >>> 0) % 1000) / 1000 * 0.2 - 0.1;
     t.skill = Math.max(0, Math.min(1, base + person)) + (t.boss ? 0.4 : 0);
+    if (t.young) t.skill = Math.min(t.skill, YOUNG.skill);
   }
   return t.skill;
 }
