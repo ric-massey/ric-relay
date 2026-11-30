@@ -30,6 +30,8 @@ These came from Ric directly and outrank anything below.
   is probably the Shard Field (not yet confirmed). The empty one is the Long
   Empty.
 - **The title must feel like space**: the first pick (piano) did not.
+  Ric then chose "Magic Space" by CodeManu (2026-11-29: "this i want
+  on the main screen"). Don't swap it or add a second `title` file beside it.
 
 ## The brief
 

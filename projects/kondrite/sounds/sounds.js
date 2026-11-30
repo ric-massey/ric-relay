@@ -158,7 +158,7 @@ window.KONDRITE_SOUNDS = {
       "music/station-synthwave-15k.mp3"
     ],
     "title": [
-      "music/title-out-there.mp3"
+      "music/title-magic-space.mp3"
     ],
     "warrens": [
       "music/warrens-cage-of-the-cryptid.mp3"

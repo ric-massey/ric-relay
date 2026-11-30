@@ -20,7 +20,7 @@ The five guns at the top of this folder (`laser-*.wav`) are made by
 - `music/leviathan-the-depths-of-hell.mp3` — "The Depths of Hell (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
 - `music/rime-space-echo.mp3` — "Space Echo" by Centurion_of_war, from https://opengameart.org/content/space-echo, licence: CC0
 - `music/station-synthwave-15k.mp3` — "Calm Ambient 2 (Synthwave 15k)" by The Cynic Project / cynicmusic, from https://opengameart.org/content/calm-ambient-2-synthwave-15k, licence: CC0
-- `music/title-out-there.mp3` — "Space Music: Out There" by yd, from https://opengameart.org/content/space-music-out-there, licence: CC0
+- `music/title-magic-space.mp3` — "Magic Space" by CodeManu, from https://opengameart.org/content/magic-space, licence: CC0. Ric's pick for the main screen (2026-11-29), in place of "Out There".
 - `music/warrens-cage-of-the-cryptid.mp3` — "Cage of the Cryptid (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
 - `music/wells-infestation.mp3` — "Infestation in the Control Room (Ambience Pack 1 — Sci Fi Horror)" by Joth, from https://opengameart.org/content/ambience-pack-1-sci-fi-horror, licence: CC0
 - `music/works-menu-chill.mp3` — "Menu Chill Music" by etrock, from https://opengameart.org/content/menu-chill-music, licence: CC0
