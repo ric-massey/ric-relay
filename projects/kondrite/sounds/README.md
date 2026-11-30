@@ -51,7 +51,7 @@ made yet borrows from the next name down the list.
 | `combat` | an armed ship coming for you (from the moment it turns on you, before it fires; holds 10 seconds after the last one stops), and what `boss` and `war` fall back to. In the arena modes it's any fight (two hits within 6 seconds) | `flying` |
 | `idle` | no hands on the controls for 30 seconds and barely moving | where you are, `flying` |
 
-**Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth). The made places come first, then the **biome**, then whose sky it is: the biome is what a place is to fly, so it wins.
+**Where you are** (these change only after you've been somewhere for 5 seconds, so a border doesn't flick back and forth). The made places come first, then the **biome**, then whose sky it is: the biome is what a place is to fly, so it wins (except over the deep void, which drowns everything).
 
 | Name | Where |
 |---|---|
@@ -59,8 +59,8 @@ made yet borrows from the next name down the list.
 | `vault` | at the Vault. Same |
 | `front` | a war front (the area between battles; inside a battle is `war`) |
 | `frontier` | the frontier |
-| `lawless` | lawless (pirate) space |
-| `void` | the deep void |
+| `lawless` | lawless (pirate) space, **queued**: it never interrupts, and is the next song when the one you are on ends, in any biome |
+| `void` | the deep void. **Comes before the biome**, idle and a boss's sky: everything sinks into it over 20 seconds |
 | `territory` | somebody's settled space |
 | `ordinary` | biome: Ordinary Space |
 | `reach` | biome: the Settled Reach |

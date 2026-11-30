@@ -1313,7 +1313,9 @@ cannon and the beam, and each ship keeps one recorded take for life. The boss
 music waits for the fight (Ric: it "should play when they start to fight you and
 should stop playing after you kill them flee"): a boss marks `foughtYouAt` when its
 own fighting code has you as its foe, and the music holds eight seconds past the
-last; its sky alone is `lair`. The biome now comes before whose sky it is, as
+last; its sky alone is `lair`. The biome now comes before whose sky it is (but the Deep
+Void drowns everything, and pirate space queues its song as the next one:
+`musicQueue`), as
 `sounds/DIRECTION.md` (the sound brief Ric gave, with his own calls on top)
 asked. Laser on rock is its own sound (sizzle, stone crunch, a thud when it breaks;
 `tink` and `rock`), and a dead hull clangs as metal. Stars and black holes hum by

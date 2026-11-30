@@ -45,7 +45,9 @@ These came from Ric directly and outrank anything below.
   be an alarm", his pick, "fade out after about 10 sec".
 - **His picks for places**: the three war tracks "at random", "Falling Organ"
   for pirate space ("make sure it fades in not just drops"), "A Cold Wind" for the
-  Vault, "Endless Void" for the deep void ("make it pretty quiet"). Belt, Shard
+  Vault, "Endless Void" for the deep void ("make it pretty quiet"). The void
+  "is the only one that drowns out the music … should feel like nothing"; pirate
+  space is a queue, "your flying around end up in pirate space it ques the song". Belt, Shard
   Field and Murk: "idk about #5 yet".
 
 ## The brief
