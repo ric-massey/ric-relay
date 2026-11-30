@@ -72,6 +72,8 @@
                          min-height: 44px; display: flex; align-items: center; }
   details.rate summary::before { content: "+ "; white-space: pre; }
   details.rate[open] summary::before { content: "− "; }
+  .badge { color: var(--red); border: 1px solid var(--red); padding: 4px 10px; font-size: 13px;
+           font-weight: 700; white-space: nowrap; }
   .about { margin-top: 6px; font-size: 14px; max-width: 62ch; }
   .none { padding: 8px 0; border-bottom: 1px solid var(--line); }
   h3 { color: var(--text); font-size: 15px; margin: 22px 0 0; }
@@ -116,7 +118,7 @@
   <h1>LISTENING BOOTH</h1>
   <p class="lede">Everything KONDRITE has a sound for: what it's for, and a button to hear it, played the way the game plays it.</p>
   <nav class="jump" aria-label="On this page">
-    <a href="#h-sounds">Sound effects</a><a href="#h-sky">Stars &amp; holes</a><a href="#h-music">Music</a><a href="#h-scenes">In the game</a><a href="#h-missing">No file yet</a><a href="#h-guide">What things are</a>
+    <a href="#h-sounds">Sound effects</a><a href="#h-sky">Stars &amp; holes</a><a href="#h-music">Music</a><a href="#h-scenes">In the game</a><a href="#h-silent">No sound</a><a href="#h-missing">No music yet</a><a href="#h-guide">What things are</a>
   </nav>
   <p class="lede">To say something about one, open its notes. COPY NOTES at the bottom collects them to paste to Claude.</p>
   <div class="status" id="status" role="status">loading the game's sounds…</div>
@@ -137,7 +139,11 @@
   <p class="lede">Sounds together, at real speed. LOOP one for a minute: that's where annoying shows up.</p>
   <div id="scenes"></div>
 
-  <h2 id="h-missing">NO FILE YET</h2>
+  <h2 id="h-silent">NO SOUND</h2>
+  <p class="lede"><span id="silent-n"></span> things that happen in the game with no sound of their own, and what each could sound like. A few borrow another sound for now; those have a button to hear it.</p>
+  <div id="silent"></div>
+
+  <h2 id="h-missing">NO MUSIC YET</h2>
   <p class="lede">What has a name in the game but no track of its own, and what plays there instead.</p>
   <div id="missing"></div>
 
@@ -352,7 +358,7 @@
   // Everything else the rows mention. [group, [[name, what it is]]]
   const GUIDE = [
     ["How the map works", [
-      ["Biome", "A patch of space with its own character, like a kind of weather: rocky, foggy, icy, full of black holes. One takes about three minutes to fly across. There are fourteen kinds, all explained in the music list above or under No file yet."],
+      ["Biome", "A patch of space with its own character, like a kind of weather: rocky, foggy, icy, full of black holes. One takes about three minutes to fly across. There are fourteen kinds, all explained in the music list above or under No music yet."],
       ["Whose sky it is", "Separate from the biome: who owns that bit of space. So you can be in the Belt on the war front, or the Belt in pirate space. The biome's music comes first."],
       ["Station, world", "Places to dock or land. A world is a planet."],
       ["Wreck, cache", "A wreck is a dead ship to strip for parts. A cache is a stash of loot, sometimes guarded."]
@@ -393,6 +399,50 @@
       ["Emergency jump", "Throws you tens of thousands of units the way you're pointing, and you land wherever that is."],
       ["Light drive", "Eight times your top speed in a straight line. The thing to save up for."],
       ["Station part", "One of the pieces of your wrecked station. Find it, bring it home, and it locks on."]
+    ]]
+  ];
+
+  /* What happens with no sound of its own. Ric, 2026-11-29, handing over a
+     code audit: "this all needs to be put in there and needs to say no sound".
+     Each was checked against the game that day. [id, name, what happens, what
+     it could sound like, the sound it borrows today]. When one gets a sound,
+     take its row out of here and give it one in GROUPS. */
+  const SILENT = [
+    ["Flying and gravity", [
+      ["pull", "Gravity beating your engine", "HEAVY PULL, PULL EXCEEDS DRIVE and CANNOT ESCAPE only show on screen. The star and black hole hum follows how close you are, not whether you can get out.", "Hull strain, or machinery under more and more load, tied to the real danger."],
+      ["tough", "Armored ship bouncing off an asteroid", "You're shoved around, but armor takes no damage and only damage makes the noise.", "A heavy, muffled impact through the hull, bigger the harder you hit."],
+      ["prow", "Commuter ship pushing rocks aside", "Its prow shoves rocks out of the way.", "A short push of the field, and stone scraping past the hull."],
+      ["tow", "Tow line about to break", "The hull you're towing takes hits until the line goes. Its getting worse sounds like any other hit.", "Cable strain and creaking attachments, so the next hit feels like it matters.", "hit"],
+      ["grapplemiss", "Grapple finding nothing", "It says “Nothing to hook.”", "A short mechanism failing to catch. Empty slots and cooldowns can stay silent."],
+      ["coil", "The loose jump coil going off", "It throws you somewhere else.", "An uncontrolled discharge and space tearing, nothing like losing a fight.", "lose"],
+      ["scanner", "Scanner interference building", "Your scanner reaches less and less far in the Murk and the Violet Cloud. You only see it.", "The scanner's own sound breaking up as it gets worse."]
+    ]],
+    ["Fights and other ships", [
+      ["missile", "A missile chasing you", "You hear it launch, and then nothing as it closes in.", "Its engine, from where it is, growing as it gets near."],
+      ["nearmiss", "A shot just missing you", "Shots have a firing sound and a hit sound, but nothing for going past you.", "A short crack of energy from that side, only when it's truly close, once per shot."],
+      ["decoyed", "A decoy fooling a missile", "The missile turns away. You only hear the decoy launch.", "A small loss-of-tracking cue when it actually switches."],
+      ["baited", "Pirates taking dumped cargo", "They give up the chase and go for it. Only text says so.", "A brief easing of the threat when they really turn away."],
+      ["warnoff", "A ship warning you off", "“That is close enough,” then it attacks if you keep coming. Text only.", "A short radio interruption, and a sharper one when the warning becomes an attack."],
+      ["escort", "An escort breaking off to fight pirates", "It says so in text and peels away.", "A radio squelch, and its engines rising as it goes."],
+      ["retreat", "A damaged enemy running", "It turns and flees with no change you can hear.", "Strained engines speeding away."],
+      ["traffic", "Ships flying past you", "Other ships' engines make no sound at all.", "Quiet engines that come, cross from one side to the other and fade. Heavy for freighters, light for small craft."]
+    ]],
+    ["Cargo, money and survival", [
+      ["stolen", "Someone taking your lost ship or gear", "A pirate or scavenger can take it for good.", "A clear loss, when you could have seen it happen, and not like mining.", "rock"],
+      ["bounty", "A bounty being paid", "The money arrives and it says BOUNTY PAID.", "A quiet confirmation of payment, separate from the ship blowing up."],
+      ["jobready", "Enough cargo aboard for a job", "The job's line changes to “aboard.”", "One small cargo-manifest confirmation: you can head there now."],
+      ["starving", "The last of your water or food", "One sound when it runs out. Then the countdown to dying is silent, and so is being saved.", "Growing tension near the real deadline, and clear relief when supplies come back.", "lose"],
+      ["respawn", "Coming back after dying", "You're at your station again, restored, with no sound.", "A cockpit powering up: electrics settling, air coming back, instruments waking."]
+    ]],
+    ["Menus, charts and controls", [
+      ["border", "Finding a place has changed hands", "You return, your chart is corrected and text tells you.", "A quiet navigation update."],
+      ["cabinet", "A simulator cabinet starting up", "The machine in the station boots.", "A switch, a power-up and a short run of machinery that belongs to the station.", "start"],
+      ["partdrag", "Picking up a part and putting it back", "Drag a part, let go over nothing, and it goes back silently. Fitting it does make a sound.", "A quiet handling sound, and a soft one as it settles back."],
+      ["savefail", "A save failing", "The button says COULD NOT SAVE or SAVED HERE ONLY.", "One quiet failure once it's known. Autosaves stay quiet."],
+      ["padgone", "Controller disconnecting", "The controls let go, with nothing to hear. It matters in flight.", "A connection warning."],
+      ["bind", "Changing a key", "Accepted, refused, or taken from another action: text only.", "Three small sounds you can tell apart."],
+      ["almanacopen", "Opening and closing an almanac entry with keys or controller", "It stays on the same screen, so the page click misses it.", "The same page click everything else has."],
+      ["wipe", "Arming “wipe Survey”", "The first press changes the text to SURE? THIS WIPES IT ALL, with no warning of its own.", "Something that can't be mistaken for an ordinary button."]
     ]]
   ];
 
@@ -615,7 +665,12 @@
       head.appendChild(b);
       return b;
     };
-    mk("PLAY", "play", b => onPlay(b, false)).setAttribute("aria-label", "Play " + name);
+    // Nothing to play: say so where the button would be.
+    if (onPlay) mk("PLAY", "play", b => onPlay(b, false)).setAttribute("aria-label", "Play " + name);
+    else {
+      const none = document.createElement("span");
+      none.className = "badge"; none.textContent = "NO SOUND"; head.appendChild(none);
+    }
     if (canLoop) mk("LOOP", "play ghost", b => onPlay(b, true));
     const tags = el.querySelector(".tags");
     const paint = () => el.classList.toggle("rated", !!(a.tags.length || a.note));
@@ -713,6 +768,24 @@
       el.querySelector(".head").after(about, seek, file);
     });
   }
+  const silentEl = document.getElementById("silent");
+  const SILENT_ROWS = SILENT.flatMap(g => g[1]);
+  document.getElementById("silent-n").textContent = SILENT_ROWS.length;
+  for (const [title, rows] of SILENT) {
+    const h = document.createElement("h3"); h.textContent = title; silentEl.appendChild(h);
+    for (const [id, name, now, could, borrows] of rows) {
+      const el = card(silentEl, "none-" + id, name, now, null, false);
+      const idea = document.createElement("div");
+      idea.className = "about"; idea.textContent = "Could be: " + could;
+      el.querySelector(".head").after(idea);
+      if (borrows) {
+        const from = SOUNDS.find(q => q[0] === borrows)[1];
+        words(el, "For now it borrows “" + from + "”");
+        extra(el, "hear it", "Hear " + from + ", which " + name + " borrows",
+          b => play([[borrows, 0, 0]], LONG[borrows] || 1.2, b, false));
+      }
+    }
+  }
   for (const [title, rows] of GUIDE) {
     const g = document.getElementById("guide"), h = document.createElement("h3");
     h.textContent = title; g.appendChild(h);
@@ -747,6 +820,8 @@
     SKY.forEach(([k, n]) => row("sky-" + k, n));
     lines.push("", "MUSIC");
     MUSIC_ROWS.forEach(([k, n]) => row(k, n));
+    lines.push("", "NO SOUND");
+    SILENT_ROWS.forEach(([k, n]) => row("none-" + k, n));
     lines.push("", "IN THE GAME");
     SCENES.forEach(s => row(s.id, s.name));
     return lines.join("\n");
