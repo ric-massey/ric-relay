@@ -1366,7 +1366,7 @@ substitute for somebody listening — the levels are matched, not tuned by ear.
 button i can click and hear the sound and what its for". Every effect with each
 recording on its own button, the stars and holes, every music track, nine
 scenes at the game's real timing with a LOOP, and the music names with no file
-yet. `test/sound-files.js` fails if a sound or music name has no row. Each row
+yet. `test/sound-files.js` fails if a sound or music name has no row, or a place is not explained. Each row
 has notes to open (fine, too loud, too sharp, gets old fast…) and COPY NOTES
 turns them into a short list to paste to whoever is fixing them. It borrows the engine out
 of `game/sound.js` (and the sky's voices out of `game/music.js`) at load rather than keeping a copy, so it always plays what the

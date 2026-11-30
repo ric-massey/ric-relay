@@ -194,6 +194,8 @@ when it's opened straight off disk, are still the old simple ones.)
   terminal). Everything there is a sound for, what it's for, and a PLAY button:
   effects (each recording on its own button, and ship sizes), the stars and
   holes, every music track with a bar to skip through it, nine scenes at the
-  game's real timing, and which music names have no file yet. Each row has notes
+  game's real timing, and which music names have no file yet. It also explains
+  what each biome and place is, and at the bottom the bosses, powers and gear
+  (`ABOUT` and `GUIDE`: keep them true when the game changes). Each row has notes
   to open and COPY NOTES to paste them.
 - `scan.mjs`: the scanner above.

@@ -81,6 +81,9 @@ const check = (ok, why) => { if (!ok) { console.error("  FAIL  " + why); fails++
   for (const v of [...names.sfx, ...names.music]) {
     check(booth.includes('["' + v + '", "'), v + " has no row in the listening booth");
   }
+  for (const v of names.music) {
+    check(new RegExp("^    " + v + ': "', "m").test(booth), v + " is not explained in the listening booth (ABOUT)");
+  }
 
   // Not a failure: a file with no credit yet is Ric's to fill in, but say so.
   const credits = path.join(DIR, "sounds", "CREDITS.md");

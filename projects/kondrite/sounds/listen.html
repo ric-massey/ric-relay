@@ -72,6 +72,7 @@
                          min-height: 44px; display: flex; align-items: center; }
   details.rate summary::before { content: "+ "; white-space: pre; }
   details.rate[open] summary::before { content: "− "; }
+  .about { margin-top: 6px; font-size: 14px; max-width: 62ch; }
   .none { padding: 8px 0; border-bottom: 1px solid var(--line); }
   h3 { color: var(--text); font-size: 15px; margin: 22px 0 0; }
   .name { color: var(--amber); font-size: 16px; }
@@ -115,7 +116,7 @@
   <h1>LISTENING BOOTH</h1>
   <p class="lede">Everything KONDRITE has a sound for: what it's for, and a button to hear it, played the way the game plays it.</p>
   <nav class="jump" aria-label="On this page">
-    <a href="#h-sounds">Sound effects</a><a href="#h-sky">Stars &amp; holes</a><a href="#h-music">Music</a><a href="#h-scenes">In the game</a><a href="#h-missing">No file yet</a>
+    <a href="#h-sounds">Sound effects</a><a href="#h-sky">Stars &amp; holes</a><a href="#h-music">Music</a><a href="#h-scenes">In the game</a><a href="#h-missing">No file yet</a><a href="#h-guide">What things are</a>
   </nav>
   <p class="lede">To say something about one, open its notes. COPY NOTES at the bottom collects them to paste to Claude.</p>
   <div class="status" id="status" role="status">loading the game's sounds…</div>
@@ -139,6 +140,10 @@
   <h2 id="h-missing">NO FILE YET</h2>
   <p class="lede">What has a name in the game but no track of its own, and what plays there instead.</p>
   <div id="missing"></div>
+
+  <h2 id="h-guide">WHAT THINGS ARE</h2>
+  <p class="lede">Everything the sounds above mention, in plain words.</p>
+  <div id="guide"></div>
 
   <div class="foot">
     <span class="count" id="count">0 noted</span>
@@ -243,7 +248,7 @@
       ["warp", "Jump", "The emergency jump and the light drive"],
       ["wormhole", "Through a wormhole", "The pull, the throw, the far side"],
       ["pickup", "Ore pickup", "Material going into the hold"],
-      ["alarm", "Alarm", "Entering a boss's sky, the queen calling her bugs, or something that got away finding you"],
+      ["alarm", "Alarm", "Entering a boss's sky, a warlord calling in its pack, or something that got away finding you"],
       ["dock", "Docking", "Opening a station's screens from flight"],
       ["undock", "Undocking", "Leaving a station's screens back into flight"],
       ["fit", "Station part fitted", "A part you brought home locking onto your station"]
@@ -284,25 +289,111 @@
     ["lair", "Boss's sky", "In a boss's sky, with no fight yet", "the place, then flying"],
     ["leviathan", "The Leviathan", "At or inside the Leviathan", "the biome, then flying"],
     ["vault", "The Vault", "At the Vault", "the biome, then flying"],
-    ["ordinary", "Ordinary Space", "Biome", "whose sky it is, then flying"],
-    ["reach", "The Settled Reach", "Biome", "whose sky it is, then flying"],
-    ["belt", "The Belt", "Biome", "whose sky it is, then flying"],
-    ["shards", "The Shard Field", "Biome", "whose sky it is, then flying"],
-    ["rounds", "The Rounds", "Biome", "whose sky it is, then flying"],
-    ["cloud", "The Violet Cloud", "Biome", "whose sky it is, then flying"],
-    ["murk", "The Murk", "Biome", "whose sky it is, then flying"],
-    ["boneyard", "The Boneyard", "Biome", "whose sky it is, then flying"],
-    ["wells", "The Wells", "Biome", "whose sky it is, then flying"],
-    ["rime", "The Rime", "Biome", "whose sky it is, then flying"],
-    ["warrens", "The Warrens", "Biome", "whose sky it is, then flying"],
-    ["lanes", "The Lanes", "Biome", "whose sky it is, then flying"],
-    ["works", "The Works", "Biome", "whose sky it is, then flying"],
-    ["empty", "The Long Empty", "Biome", "whose sky it is, then flying"],
+    ["ordinary", "Ordinary Space", "Flying in this biome", "whose sky it is, then flying"],
+    ["reach", "The Settled Reach", "Flying in this biome", "whose sky it is, then flying"],
+    ["belt", "The Belt", "Flying in this biome", "whose sky it is, then flying"],
+    ["shards", "The Shard Field", "Flying in this biome", "whose sky it is, then flying"],
+    ["rounds", "The Rounds", "Flying in this biome", "whose sky it is, then flying"],
+    ["cloud", "The Violet Cloud", "Flying in this biome", "whose sky it is, then flying"],
+    ["murk", "The Murk", "Flying in this biome", "whose sky it is, then flying"],
+    ["boneyard", "The Boneyard", "Flying in this biome", "whose sky it is, then flying"],
+    ["wells", "The Wells", "Flying in this biome", "whose sky it is, then flying"],
+    ["rime", "The Rime", "Flying in this biome", "whose sky it is, then flying"],
+    ["warrens", "The Warrens", "Flying in this biome", "whose sky it is, then flying"],
+    ["lanes", "The Lanes", "Flying in this biome", "whose sky it is, then flying"],
+    ["works", "The Works", "Flying in this biome", "whose sky it is, then flying"],
+    ["empty", "The Long Empty", "Flying in this biome", "whose sky it is, then flying"],
     ["front", "War front", "Near the war, between battles, where the biome has no track", "flying"],
     ["frontier", "Frontier", "The frontier, where the biome has no track", "flying"],
     ["lawless", "Pirate space", "Lawless space, where the biome has no track", "flying"],
     ["void", "Deep void", "The deep void, where the biome has no track", "flying"],
     ["territory", "Settled space", "Somebody's territory, where the biome has no track", "flying"]
+  ];
+
+  /* What each thing IS, for somebody who has not flown there. Read off the
+     game: the biomes from REGIONS in survey-world.js (its name, rock, scan,
+     traffic and abundances), the skies from SPACES, the rest from where each is
+     built. Ric, 2026-11-29: "i need the page to explain what the biomes and
+     things are". Every place in MUSIC has one; test/sound-files.js checks. */
+  const ABOUT = {
+    ordinary: "Plain space, and the commonest kind: about a third of the sky, and always what's around home. A bit of everything, and not much danger. It's what makes the other biomes feel strange.",
+    reach: "Lived-in space. Lots of stations and worlds, plenty of traffic, few gravity wells. The safest biome there is.",
+    belt: "A thick asteroid belt: more rock than anywhere else. Good mining, few stations, few people, some danger.",
+    shards: "Asteroids broken into sharp splinters, packed thick. Hardly any stations or worlds. Fairly dangerous.",
+    rounds: "Asteroids again, but every one is worn smooth and round. Few stations or worlds, and more loot caches than usual. An odd, tidy place.",
+    cloud: "A huge purple nebula, thick with gas. Your scanner reaches about half as far, so things come out of the haze at you. Extra wrecks and caches inside.",
+    murk: "Thin grey fog that blinds your instruments. Deep in, the scanner reaches a tenth of normal, so you fly by eye. Wrecks and caches, few people, dangerous.",
+    boneyard: "A ship graveyard: over four times the usual wrecks, with caches among them and sharp rock around them. Few living ships or stations. Salvage, and danger.",
+    wells: "Black holes and stars everywhere, far more than anywhere else. Gravity is pulling at you the whole way. Hardly any people. The most dangerous biome.",
+    rime: "Ice: small, round frozen rocks as far as you can see, and almost nothing and nobody else. Calm and fairly safe, and the place to refill on water.",
+    warrens: "Space made of solid rock, with tunnels through it. The maze: you thread narrow passages instead of flying free. No stations, no worlds, almost nobody. Hidden caches, and the ships that didn't get out.",
+    lanes: "The shipping routes. Busy with traffic, with more stations and wormholes than most places. Safe.",
+    works: "The big built-up place: seven times the usual stations, worlds, wormholes, and twice the ships of anywhere. Very rare.",
+    empty: "Nothing at all. No rock, no ships, no stations, not one object for minutes of flying, and fewer stars in the sky. Very rare, and meant to make you wonder if the game has broken.",
+    front: "Where two powers at war meet. Battles happen here, few people live here, and an admiral may keep it. Dangerous.",
+    frontier: "Space nobody has claimed. Quiet and thinly settled, with the odd pirate. Home is in it.",
+    lawless: "The gap between powers, where nobody's law reaches. It's full of pirates, and warlords live here.",
+    void: "Far from everybody: no stations, next to no ships, nobody to help. What few ships there are, a lot are pirates.",
+    territory: "Space one of the three powers owns. Patrolled, with stations and traffic. Safe as long as that power likes you.",
+    leviathan: "The wreck of an enormous dead ship you fly inside. Walls with doorways you have to find, side rooms, and the best salvage at the bow, guarded by sentries. One of your missing station parts is in it.",
+    vault: "A huge locked box somebody built to keep people out and then left. Inside is a ring corridor with four ways in towards the middle, and three are dead ends. Very far from home.",
+    station: "A place to dock: sell salvage, buy ships and gear, take on water and food, take jobs. Yours is home, and you rebuild it part by part.",
+    boss: "A boss is one famous, much tougher ship, with its own patch of sky. There are five kinds; they're explained at the bottom of the page.",
+    lair: "Every boss has a patch of sky that's its own, marked on your chart once you've been in. This is being inside it before the boss turns on you.",
+    war: "The powers fight real battles with each other, wherever the front is. You can fly into one.",
+    combat: "Pirates, patrols you've angered, or anybody else armed who has decided on you.",
+    danger: "Your hull is your ship's health. When it's at zero, the next hit kills you.",
+    title: "The first thing anybody sees and hears.",
+    intro: "A story card that opens a new game: the war wrecked your station while you were away, so go and find its parts.",
+    flying: "The everyday music, and what everything without its own track falls back on.",
+    idle: "For when you've stopped to look around, or left the controls."
+  };
+
+  // Everything else the rows mention. [group, [[name, what it is]]]
+  const GUIDE = [
+    ["How the map works", [
+      ["Biome", "A patch of space with its own character, like a kind of weather: rocky, foggy, icy, full of black holes. One takes about three minutes to fly across. There are fourteen kinds, all explained in the music list above or under No file yet."],
+      ["Whose sky it is", "Separate from the biome: who owns that bit of space. So you can be in the Belt on the war front, or the Belt in pirate space. The biome's music comes first."],
+      ["Station, world", "Places to dock or land. A world is a planet."],
+      ["Wreck, cache", "A wreck is a dead ship to strip for parts. A cache is a stash of loot, sometimes guarded."]
+    ]],
+    ["Gravity", [
+      ["Well", "Anything whose gravity pulls you in: a star or a black hole."],
+      ["Star", "A sun. It pulls you, and touching it kills you. Most engines can climb back out."],
+      ["Black hole", "Pulls far harder the closer you get. Too deep and no engine gets you out."],
+      ["Wormhole", "A hole you fly into that throws you out somewhere far away. Also called a gate. The other end has one to bring you back."],
+      ["The Wall", "A landmark: a wormhole somebody tried to open and failed. It sputters and does nothing."]
+    ]],
+    ["Who's out there", [
+      ["The Cordon", "One of the three powers. Lane-keepers: they run the shipping routes and police them, and won't start a fight."],
+      ["The Hallow Line", "One of the three powers. Older than the stations, proud, and touchy about anyone flying through."],
+      ["The Morrow Compact", "One of the three powers. Merchants who armed themselves and liked it."],
+      ["Pirates", "Belong to nobody. They want your cargo, and everyone else wants them gone."]
+    ]],
+    ["The five bosses", [
+      ["Warlord", "A pirate chief with a pack, in pirate space or the deep void. Fires five shots at once and calls in more when hurt."],
+      ["Corsair", "A pirate ace. Fast: it dashes in, hits you and is gone."],
+      ["Admiral", "A power's flagship on the war front, with a wing of patrols and a shield that comes back."],
+      ["Warden", "Guards the heart of a power's territory. Fires homing missiles in pairs."],
+      ["Queen of Scrap", "A salvage barge full of the rare stuff. Sends small ships, her bugs, to fly into you, and runs rather than fights."]
+    ]],
+    ["Ships and gear", [
+      ["Hull", "Both a kind of ship and its health."],
+      ["Industrial ship", "A big, armoured working ship. It cuts with a beam instead of firing a cannon."],
+      ["Claw", "What some utility ships have instead of a gun: an arm that reaches out and crushes rock."],
+      ["Scatter gun, war fan", "Three short-range rounds at once; five with the war fan, which only a warlord drops."],
+      ["Seeker", "A missile that turns after whatever is nearest. The swarm is two of them, off a Warden."],
+      ["Burst charge", "Goes off where it lands and takes whatever was next to it."],
+      ["Rail lance", "One heavy slug that goes straight through three things."],
+      ["Mine", "Left behind you; goes off when anything comes near."],
+      ["Decoy", "Burns like a ship, so whatever was after you goes after it instead."],
+      ["Drone", "A small flying gun or a guard. A sentry is one that guards a place."],
+      ["Grapple", "A line and a winch. It pulls you, hard, to whatever is in front of you."],
+      ["Flagship Screen", "A field that takes the next hit for you, then needs twelve seconds to come back. Off an admiral."],
+      ["Emergency jump", "Throws you tens of thousands of units the way you're pointing, and you land wherever that is."],
+      ["Light drive", "Eight times your top speed in a straight line. The thing to save up for."],
+      ["Station part", "One of the pieces of your wrecked station. Find it, bring it home, and it locks on."]
+    ]]
   ];
 
   const TAGS = ["fine", "too loud", "too quiet", "too sharp", "too dull",
@@ -600,7 +691,8 @@
     const own = tracks[cue] || [];
     if (!own.length) {
       const el = document.createElement("div"); el.className = "none";
-      el.innerHTML = '<div class="name"></div><div class="what"></div>';
+      el.innerHTML = '<div class="name"></div><div class="what"></div><div class="about"></div>';
+      el.querySelector(".about").textContent = ABOUT[cue];
       el.querySelector(".name").textContent = name;
       el.querySelector(".what").textContent = when + ". Plays instead: " + instead + ".";
       missingEl.appendChild(el);
@@ -616,8 +708,21 @@
       seek.disabled = true; seek.setAttribute("aria-label", "Place in " + title);
       file.className = "file"; file.textContent = f.replace("music/", "") + " ";
       file.appendChild(time);
-      el.querySelector(".head").after(seek, file);
+      const about = document.createElement("div");
+      about.className = "about"; about.textContent = ABOUT[cue];
+      el.querySelector(".head").after(about, seek, file);
     });
+  }
+  for (const [title, rows] of GUIDE) {
+    const g = document.getElementById("guide"), h = document.createElement("h3");
+    h.textContent = title; g.appendChild(h);
+    for (const [name, text] of rows) {
+      const el = document.createElement("div"); el.className = "none";
+      el.innerHTML = '<div class="name"></div><div class="about"></div>';
+      el.querySelector(".name").textContent = name;
+      el.querySelector(".about").textContent = text;
+      g.appendChild(el);
+    }
   }
   const noSfx = SOUNDS.filter(([k]) => !(files[k] || []).length);
   for (const [, name] of noSfx) {
