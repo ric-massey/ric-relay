@@ -58,7 +58,7 @@ const ENGINE = grab("/* ── how loud, and which dial", "function toggleSound(
 const FREQUENT = ["laser", "beam", "shot", "hit", "rock", "tink", "pickup", "fizz"];
 const ALL = ["laser", "beam", "scatter", "seeker", "lance", "shot", "hit", "rock",
              "boom", "tink", "fizz", "warp", "thrust", "pickup", "explode",
-             "alarm", "hurt", "shield", "hullzero", "dock", "message", "click", "deny",
+             "alarm", "hurt", "shield", "hullzero", "dock", "message", "click", "deny", "fit",
              "start", "win", "lose"];
 const LIMIT = { harsh: 20, hiss: 15, frequentMs: 200 };
 

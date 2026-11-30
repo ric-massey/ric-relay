@@ -30,6 +30,10 @@ window.KONDRITE_SOUNDS = {
       "sfx/explode-1.wav",
       "sfx/explode-2.wav"
     ],
+    "fit": [
+      "sfx/fit-1.wav",
+      "sfx/fit-2.wav"
+    ],
     "fizz": [
       "sfx/fizz-1.wav",
       "sfx/fizz-2.wav"

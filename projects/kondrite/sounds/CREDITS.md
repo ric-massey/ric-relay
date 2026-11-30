@@ -85,3 +85,5 @@ The sound effects were trimmed, converted to mono WAV and peak-levelled (2026-11
 - `sfx/win-1.wav` — made here: synthesised in code (a soft swell) (Kenney packs CC0, https://kenney.nl/assets): licence CC0
 - `sfx/win-2.wav` — made here: synthesised in code (a soft swell) (Kenney packs CC0, https://kenney.nl/assets): licence CC0
 - `music/combat-battle-zero.mp3` — "Battle Zero" (2022 remaster) by Bobjt, from https://opengameart.org/content/battle-zero, licence: CC0. A stand-in until Ric picks a combat track.
+- `sfx/fit-1.wav` — made here from Kenney "Impact Sounds" (impactPunch_heavy, impactPlate_heavy, impactMetal_heavy, impactWood_heavy; CC0, https://kenney.nl/assets/impact-sounds) and a rumble synthesised in code: licence CC0
+- `sfx/fit-2.wav` — made here from Kenney "Impact Sounds" (impactPunch_heavy, impactPlate_heavy, impactMetal_heavy, impactWood_heavy; CC0, https://kenney.nl/assets/impact-sounds) and a rumble synthesised in code: licence CC0

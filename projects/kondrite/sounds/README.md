@@ -118,6 +118,7 @@ anything), so `intro` is the closest thing to one.
 | `hullzero` | your hull hitting zero: the next hit kills you |
 | `dock` | docking: opening a station's screens from flight |
 | `undock` | leaving a station's screens back into flight |
+| `fit` | a part you brought home locking onto your station: a thick, heavy thud |
 | `message` | a transmission addressed to you |
 | `click` | any button pressed, on any page, and any page opened, closed or switched by a key (`I`, `M`, a tab key, Escape) |
 | `deny` | a menu saying no: can't afford it, can't build it |

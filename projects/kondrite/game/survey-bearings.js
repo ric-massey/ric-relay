@@ -656,6 +656,10 @@ function surveyParts(dt) {
   }
   surv.carrying.clear();
   burst(HOME_STATION.x, HOME_STATION.y, CASH, 40, 320 * U);
+  /* The part going on, then the station coming up: a thick thud, and the
+     swell under it. Ric, 2026-11-29: "when connecting parts to the station
+     there needs to be a sound like a thick thud". */
+  gameSound("fit", HOME_STATION.x, HOME_STATION.y);
   gameSound("win", HOME_STATION.x, HOME_STATION.y);
   addShake(9);
   if (stationWhole()) {
