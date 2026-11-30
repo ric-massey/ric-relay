@@ -32,6 +32,12 @@ These came from Ric directly and outrank anything below.
 - **The title must feel like space**: the first pick (piano) did not.
   Ric then chose "Magic Space" by CodeManu (2026-11-29: "this i want
   on the main screen"). Don't swap it or add a second `title` file beside it.
+- **Ric's own picks** (2026-11-29, seven from OpenGameArt): "there should be
+  multiple songs for just flying around in normal space", each with "a slow
+  start and not be too intense". So `flying` has five, and the ones that began
+  at full level were given a fade in. "Space Walk" has a pounding beat and a
+  radio voice, too much for `flying`, so it is the war `front`. "Boarding Party"
+  was picked by him for the Leviathan and "Spaceman Factory" for a boss.
 
 ## The brief
 

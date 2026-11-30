@@ -763,6 +763,7 @@
       seek.disabled = true; seek.setAttribute("aria-label", "Place in " + title);
       file.className = "file"; file.textContent = f.replace("music/", "") + " ";
       file.appendChild(time);
+      file.dataset.credit = f;
       const about = document.createElement("div");
       about.className = "about"; about.textContent = ABOUT[cue];
       el.querySelector(".head").after(about, seek, file);
@@ -796,6 +797,21 @@
       el.querySelector(".about").textContent = text;
       g.appendChild(el);
     }
+  }
+  // Who made each track, off CREDITS.md so there is one copy of it.
+  if (location.protocol !== "file:") {
+    fetch("CREDITS.md").then(r => r.ok ? r.text() : "").then(text => {
+      for (const el of document.querySelectorAll("[data-credit]")) {
+        const line = text.split("\n").find(l => l.startsWith("- `" + el.dataset.credit + "` — "));
+        if (!line) continue;
+        const by = document.createElement("div"), m = line.match(/— (.*?), from (https:\S+), licence: (CC[-A-Z0-9. ]*[0-9])/);
+        if (!m) continue;
+        const a = document.createElement("a");
+        a.href = m[2]; a.textContent = m[1];
+        by.append(a, ", " + m[3]);
+        el.appendChild(by);
+      }
+    }).catch(() => {});
   }
   const noSfx = SOUNDS.filter(([k]) => !(files[k] || []).length);
   for (const [, name] of noSfx) {

@@ -128,7 +128,8 @@ window.KONDRITE_SOUNDS = {
     ],
     "boss": [
       "music/boss-delta.mp3",
-      "music/boss-hard-boss-battle.mp3"
+      "music/boss-hard-boss-battle.mp3",
+      "music/boss-spaceman-factory.mp3"
     ],
     "cloud": [
       "music/cloud-the-surreal-truth.mp3"
@@ -140,7 +141,14 @@ window.KONDRITE_SOUNDS = {
       "music/empty-post-apocalyptic-wastelands.mp3"
     ],
     "flying": [
-      "music/flying-cosmic-navigation.mp3"
+      "music/flying-constellation.mp3",
+      "music/flying-cosmic-navigation.mp3",
+      "music/flying-deep-space-flight.mp3",
+      "music/flying-orbit.mp3",
+      "music/flying-out-in-space.mp3"
+    ],
+    "front": [
+      "music/front-space-walk.mp3"
     ],
     "idle": [
       "music/idle-ambient-relaxing-loop.mp3"
@@ -149,6 +157,7 @@ window.KONDRITE_SOUNDS = {
       "music/lanes-outer-space-loop.mp3"
     ],
     "leviathan": [
+      "music/leviathan-boarding-party.mp3",
       "music/leviathan-the-depths-of-hell.mp3"
     ],
     "rime": [

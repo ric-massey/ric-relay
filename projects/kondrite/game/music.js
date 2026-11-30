@@ -409,15 +409,24 @@ function musicDrift(want, found) {
   }
   const now = performance.now() / 1000;
   const every = () => DRIFT_MIN + Math.random() * (DRIFT_MAX - DRIFT_MIN);
-  const d = music.drift;
-  if (!d || d.cue !== found.cue || !pool.includes(d.file)) {
-    const own = found.files[Math.floor(Math.random() * found.files.length)];
-    music.drift = { cue: found.cue, file: own, since: now, every: every() };
+  /* Each calm cue remembers its track, so flying on after a fight picks up the
+     one you left rather than one of the five at random (unless its minutes ran
+     out while you were away). A fight starts afresh. */
+  music.drifts = music.drifts || {};
+  const d = music.drift && music.drift.cue === found.cue ? music.drift
+    : urgent ? null : music.drifts[found.cue];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  if (!d || !pool.includes(d.file)) {
+    music.drift = { cue: found.cue, file: pick(found.files), since: now, every: every() };
   } else if (pool.length > 1 && now - d.since > d.every) {
-    const others = pool.filter(f => f !== d.file);
-    music.drift = { cue: found.cue, file: others[Math.floor(Math.random() * others.length)],
-                    since: now, every: every() };
-  }
+    /* The cue's own first: another of its own, or back to its own after a
+       borrowed one. Otherwise a place with one track would hear `flying`'s
+       five far more than itself. */
+    const own = found.files.filter(f => f !== d.file);
+    const others = own.length ? own : pool.filter(f => f !== d.file);
+    music.drift = { cue: found.cue, file: pick(others), since: now, every: every() };
+  } else music.drift = d;
+  music.drifts[found.cue] = music.drift;
   return { cue: found.cue + "|" + music.drift.file, files: [music.drift.file] };
 }
 

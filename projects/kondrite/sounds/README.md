@@ -86,7 +86,8 @@ Several files for one name play one after another in a shuffled order, and one
 file loops. Tracks cross-fade **slowly**, over about 9 seconds, so you can hear
 one become the next. **Every 4½ to 6 minutes the music moves on** to another
 track that still fits (the same name's other files first, then the names it falls
-back to, then the calm ones), so a long stay somewhere never loops one piece.
+back to, then the calm ones), so a long stay somewhere never loops one piece. After a borrowed track it comes back to
+the place's own, and each place remembers which track it was on.
 Danger only moves on to other danger. Only danger arriving (a boss turning on you, near death, a
 war) cuts in fast, in about a second; the way back down is slow again. A track you left (say, flying music when a
 fight started) picks up where it stopped when you go back to it. The MUSIC dial
@@ -180,7 +181,7 @@ when it's opened straight off disk, are still the old simple ones.)
   music.
 - **Size:** keep music around 128–160 kbps (3–5 MB a track). The scanner warns
   over 8 MB. The whole site has to fit in about a gigabyte on GitHub Pages.
-- **Licences:** CC0 or "free for games" is easiest. CC-BY is fine with the
+- **Licences:** CC0 or "free for games" is easiest. CC-BY and CC-BY-SA are fine with the
   credit in `CREDITS.md`. Never NC (non-commercial) or ND (no derivatives).
 - **Places to look:** Kenney.nl (CC0 game packs), the Sonniss GDC bundles
   (royalty-free), Freesound.org (filter to CC0), Pixabay Music, OpenGameArt,
