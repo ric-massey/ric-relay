@@ -156,6 +156,56 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   now the newest pages that do not fit are left at the foot of the shaft (`restock`, `spill`); the end came once a
   page load (`found` is cleared going in); "It had you." stayed up after giving up while dying, and the dying could
   put the map back over the title; and being hit while dragging something off the pack put it down (`letGo`).
+### Who is down there: batch 1 (2026-12-01)
+
+Ric: "Can you add in all the mobs to the game now? Ask any questions you need". The cast is already designed:
+`docs/mockups/catacombs/characters.html`, "Who is down there", the second draft with his changes of 1 December, a card
+each with where they live, what they do, how to get past and what goes wrong. That page is the spec. His answers:
+**"In batches, play each"**; **"Leave sound parts out"** (the game has no sound, and anything only heard waits for it);
+the close-ups **"Use them, with the setting"**; and his brother's notes **after all the mobs**, so they can point at
+where the cast lives too.
+
+Batch 1 is everything that comes to you, in `mobs.js`:
+
+- **The scare clock**, one per player: the first about 20 minutes after going down, then 15 to 30 minutes after the last
+  real scare (one time in five 30 to 40). When it runs out, one of the four below comes, never the same one twice
+  running, and only where it can be: no buried man or swallower in the bunkers' concrete, no swallower on the fourth
+  floor, no wax man in the flooded part. A real scare is one of them noticing you, coming at you or touching you, your
+  light finding it inside 5 m, or getting away from it. The clock waits while one is after you, and nothing comes on the
+  first floor or on the surveyed sheets.
+- **The thing** (54): the changes above, under "Why it is like this".
+- **The buried man** (50): he feels your steps through the stone (not standing still, not in water, not in the middle of
+  a wide gallery; careful steps take him twice as long), then the wall just ahead of you bulges and runs with grit for
+  three seconds. Right beside it when he comes out, he has you: a blow and his close-up. Otherwise a hand feeling about
+  for a second, then all of him after you on foot at 2.4 m/s. Out of sight for three seconds and he is back in the rock,
+  getting ahead of you. He gives up after a minute, or once you are on concrete.
+- **The swallower** (51): a round clean patch on a dirty floor, ahead of you where you are going, with nothing lying on
+  it and room to go round by the wall. Step on it and it opens; you have three seconds to get off. If you are still on
+  it, its close-up, and you wake a floor lower, wet, light out, two of your things gone. Throw something onto it
+  (step 4's throwing) and it shuts on that and is busy for a minute.
+- **The wax man** (52): at the far end of a gallery, lit by the five candles in his head. He never moves while anybody is
+  looking at him; look away and he is about 6 m nearer, and walks on while nobody looks. Hold your light on him,
+  unbroken and within 5 m, for twelve seconds and he melts. Look back when he is right there and he strikes: one blow,
+  and your light is sealed at half for five minutes. Wax drops lie a step apart where he walked. He will not go through
+  a squeeze.
+- **The small things you can see** (57 and 59), one every few minutes, never the same twice in half an hour, never in
+  the 90 s after a real scare or while anything has noticed you, never on the first floor: a light far off that goes
+  out when you lift yours (the far light that was already in the game), a row of candles going out toward you, wet bare
+  footprints that come off the wall and stop in the middle of the floor, a chalk arrow with the dust still falling, a
+  breath across your beam, your own prints coming back beside you, your light dipping for a second. With the sounds
+  left out there are seven of them, so the mockup's "one every 2 to 5 minutes" cannot be met yet (at most one about
+  every four, and about one every nine measured); the chair, the skull and the wheel that moved are still to come.
+- **The close-ups**: the mockup's own pictures, copied in by `make-closeups.mjs` (only the ones the game uses; 1.5 MB for
+  these four) and played by `closeup.js`: no fade, at once, shaking for about a second, then black. Settings has
+  **Close-ups: Full, Still picture or Off**; a device that asks for less motion starts on Still picture. Each plays only
+  at its card's moment: the thing when it kills you or hits you unseen, the buried man when you are beside his wall,
+  the swallower when it shuts on you, the wax man when he kills you or strikes and you never saw him.
+
+What waits for the next batches: the residents and the districts they own (so "never while you are in somebody's
+area" has nothing to keep you out of yet), the one who hums, the cross and the totem, and anything that is only a
+sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
+far ahead the swallower lies), `mobs.js` says so.
+
 ### Four floors (2026-12-01)
 
 Ric: "there might be too much tunnels ... there should be 4 floors.. 4 th floor is the smallesr 2nd floor is the
@@ -519,6 +569,9 @@ friend's model the same frames. Then put it back on card 9 (load `table.json` in
 | `view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
 | `person2d.js` | the man, the thing, shafts, weapons and everything standing in rooms, on the pixel grid |
 | `papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books |
+| `mobs.js` | who else is down there: the scare clock, the ones who come to you, the small things. Node and browser; draws nothing |
+| `closeup.js` | plays a close-up full screen (Full, Still picture or Off), browser only |
+| `closeups/` | the close-ups' pictures and `meta.js`. **Generated** by `make-closeups.mjs` from the mockup's `closeups.json`, never edited |
 | `graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `index.html` | entrance, controls, menu, settings |
 | `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about three and a half minutes on Ric's desktop |
@@ -569,10 +622,12 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   pixel each side, so such things used to come out nearly all outline: skeletons, bones, ladders and
   rope read as black scribbles on the floor until 2026-11-30. The man and the thing keep their outlines.
 - Only 28 m of ground is ever on the graphics card, so the size of the map costs nothing.
-- **The thing** cannot abide a light on it: it runs. It hears running from 20 m, walking from 11, and
-  sees a flashlight from 17. Somebody still and dark it loses, and can pass within a hand of (the test
-  counts it: standing still must be far safer than noise). It never sets foot on surveyed ground. It
-  strikes once and is gone before it comes again. The far light is nobody; it goes out. Both use the world's own seeded dice.
+- **The thing** cannot abide a light on it: it runs, and is gone. Since 2026-12-01 (the mockup's card 54, "Who is down
+  there" below) it comes only when the scare clock brings it, hunts by sound alone (running from 20 m, walking from 11,
+  careful steps only within 1 m, standing still never; a light no longer brings it), keeps to 40 m round where it first
+  heard you, and after a blow cannot strike again for 25 s. Somebody still and dark it loses, and can pass within a hand
+  of (the test counts it). It never sets foot on surveyed ground. The far light is nobody; it goes out, now as one of the
+  small things, and when you lift your own light toward it. Both use the world's own seeded dice.
 - `world.players` is everybody; `out` is above ground. The page only ever drives `world.me`.
 - **What stands somewhere is asked of the seed alone** (`thing(i, j)` in `quarry`), including whether
   it fits: the room's true edge is found along 16 directions through the warp, anything solid needs a

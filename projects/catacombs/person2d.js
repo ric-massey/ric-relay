@@ -125,6 +125,30 @@
       cap(.18, 0, .27 + shake, shake, .04, JOINT); oval(.34 + shake, shake * 2, .115, .075, PALE); oval(.385 + shake, .034, .026, .02, PIT, false); oval(.385 + shake, -.034, .026, .02, PIT, false); oval(.44, 0, .02, .03, PIT, false);
       ctx.putImageData(img, 0, 0); return canvas;
     }
+    /* Batch 1 of the cast (mobs.js), after the mockup's drawings in docs/mockups/catacombs/characters.html. */
+    const ROCK = [[62, 56, 46], [96, 88, 72], [128, 118, 98]], DEADS = [[120, 104, 92], [160, 142, 126], [190, 174, 156]], WAXC = [[150, 106, 48], [196, 152, 84], [226, 190, 126]], WAXF = [[166, 126, 64], [214, 176, 110], [236, 210, 150]];
+    /* The buried man: a quarryman from 1774, half of him rock by now, one eye, his mouth full of rubble. `hand` is all
+       there is of him for the first second out of the wall: one arm, feeling about. */
+    function buried(m, light, t) {
+      px.fill(0); dim = light; warm = .6; turn(m.dir || 0); const s = Math.sin((m.gait || 0) * 4.2), go = m.phase === "chase" ? 1 : 0;
+      if (m.phase === "hand") { const f = Math.sin(t * 9) * .05; cap(-.35, .05, .05, f, .05, ROCK); oval(.08, f, .045, .05, DEADS); for (const e of [-.5, -.17, .17, .5]) cap(.1, f, .1 + Math.cos(e) * .11, f + Math.sin(e) * .1 + .02 * Math.sin(t * 11 + e * 5), .016, DEADS, false); ctx.putImageData(img, 0, 0); return canvas; }
+      for (const e of [-1, 1]) { const st = s * e * .14 * go; cap(-.05, e * .09, -.16 + st, e * .11, .055, ROCK); oval(-.18 + st, e * .11, .06, .045, ROCK); }
+      for (const e of [-1, 1]) { const r = .26 + e * s * .06 * go; cap(0, e * .19, r, e * .16, .055, e > 0 ? ROCK : DEADS); oval(r + .03, e * .16, .045, .045, DEADS); }
+      oval(0, 0, .17, .24, ROCK); for (let n = 0; n < 6; n++) box(-.08 + (n % 3) * .07, -.12 + (n >> 1) * .09, .03 + .01 * (n % 2), .025, .01, ROCK, false);
+      oval(.02, 0, .12, .115, DEADS); oval(.0, .04, .1, .07, ROCK, false); oval(.09, -.035, .022, .022, [[220, 214, 196], [236, 232, 218], [250, 248, 240]], false); oval(.095, -.035, .009, .009, PIT, false);
+      for (let n = 0; n < 4; n++) oval(.1, -.02 + n * .015, .012, .01, ROCK, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* The wax man: poured out of old candles, five burning in the top of his head, his face run. */
+    function waxman(m, light, t) {
+      px.fill(0); dim = light; warm = 1; turn(m.dir || 0);
+      for (let n = 0; n < 7; n++) cap(-.18 - .02 * (n % 3), (n - 3) * .07, -.3 - .04 * (n % 2), (n - 3) * .08, .024, WAXC, false);
+      for (const e of [-1, 1]) { cap(0, e * .18, .14, e * .22, .05, WAXC); oval(.16, e * .22, .04, .04, WAXF); }
+      oval(-.04, 0, .16, .22, WAXC); cap(.02, -.06, .02, .08, .03, WAXF, false); oval(.04, 0, .13, .12, WAXF);
+      for (const e of [-1, 1]) oval(.11, e * .042, .017, .014, PIT, false); cap(.15, -.01, .19, .02, .012, WAXC, false);
+      for (let n = 0; n < 5; n++) { const a = (n - 2) * .55 + Math.PI, x = .04 + Math.cos(a) * .08, y = Math.sin(a) * .08; oval(x, y, .024, .024, [[200, 186, 150], [228, 218, 190], [244, 238, 220]], false); if (!m.out) lit(() => oval(x, y, .015 + .003 * Math.sin(t * 13 + n), .015, [[255, 170, 60], [255, 214, 120], [255, 244, 200]], false)); }
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -273,7 +297,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop };
+    return { person, thing, well, item, prop, buried, waxman };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);

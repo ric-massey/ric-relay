@@ -177,6 +177,36 @@ void main(){
       win = { level, ci, cj, x: i0 * cell, y: j0 * cell };
     }
     const cam = { x: world.me.x, y: world.me.y };
+    /* ---- batch 1 of the cast (mobs.js) ----  a pixel at a time on the game's grid, in a disc of radius r round x, y */
+    function disc(c, gx, gy, x, y, r, f) {
+      const X = x / MM - gx, Y = y / MM - gy, R = Math.ceil(r / MM);
+      for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j) * MM; if (d > r) continue; const col = f(i * MM, j * MM, d / r); if (col) { c.fillStyle = col; c.fillRect(Math.round(X + i), Math.round(Y + j), 1, 1); } }
+    }
+    const hq = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    /* On the floor, lit with it: the swallower's clean round patch, and its mouth when it opens; grit running off a wall
+       the buried man is about to come out of; wax dropped a step apart; a melted wax man; candles. */
+    function cast(c, p, gx, gy, t) {
+      const MS = world.mobs.state, now = world.time;
+      for (const m of MS.swallower) { if (m.level !== p.level) continue;
+        if (m.phase === "lie") disc(c, gx, gy, m.x, m.y, m.r, (u, v, k) => k > .86 ? "rgb(58,50,40)" : hq(u / MM | 0, v / MM | 0) < .05 ? "rgb(104,94,78)" : "rgb(118,108,90)");
+        else { const o = m.phase === "busy" ? .08 : Math.min(1, .25 + m.t / 1.2);
+          disc(c, gx, gy, m.x, m.y, m.r * 1.06, (u, v, k) => { const a = Math.atan2(v, u), teeth = Math.cos(a * 14) > .55, kk = k / Math.max(.05, o);
+            if (k > o) return k > .93 ? "rgb(150,120,108)" : "rgb(132,104,94)"; if (kk > .82) return teeth ? "rgb(230,214,180)" : "rgb(96,30,30)"; if (kk > .55) return Math.cos(a * 9 + 1) > .6 && kk < .66 ? "rgb(214,198,164)" : "rgb(70,18,22)"; return kk > .28 ? "rgb(34,10,12)" : "rgb(10,4,5)"; }); } }
+      for (const m of MS.buried) if (m.level === p.level && m.phase === "bulge") { const q = Math.min(1, m.t / 3);
+        disc(c, gx, gy, m.wx - m.nx * .1, m.wy - m.ny * .1, .28 + .12 * q, (u, v, k) => k > .8 ? null : "rgb(84,76,62)");
+        for (let n = 0; n < 26 * q; n++) { const a = hq(n, 7) * 6.283, d = hq(n, 9) * (.35 + .3 * q), f = (now * (1 + hq(n, 3)) + hq(n, 5)) % 1; c.fillStyle = hq(n, 4) < .5 ? "rgb(150,138,116)" : "rgb(96,88,72)"; c.fillRect(Math.round((m.wx + m.nx * (.05 + f * .4) + Math.cos(a) * d * .5) / MM - gx), Math.round((m.wy + m.ny * (.05 + f * .4) + Math.sin(a) * d * .5) / MM - gy), 1, 1); } }
+      for (const d of MS.drops) if (d.level === p.level && Math.abs(d.x - p.x) < 20 && Math.abs(d.y - p.y) < 20) disc(c, gx, gy, d.x, d.y, .03 + hq(d.x * 100 | 0, 1) * .02, () => "rgb(206,166,96)");
+      for (const m of MS.wax) if (m.level === p.level && m.phase === "melt") disc(c, gx, gy, m.x, m.y, .15 + .4 * Math.min(1, m.t / 3), (u, v, k) => k > .8 ? "rgb(150,106,48)" : "rgb(206,166,100)");
+      for (const k of MS.candles) if (k.level === p.level) { disc(c, gx, gy, k.x, k.y, .035, () => "rgb(214,204,176)"); }
+    }
+    /* In the air, drawn over: the candles' flames while they burn, breath crossing the beam, chalk dust still falling. */
+    function air(c, p, gx, gy, t, li) {
+      const MS = world.mobs.state, now = world.time;
+      for (const k of MS.candles) if (k.level === p.level && now < k.out) { c.fillStyle = "rgb(255,214,120)"; c.fillRect(Math.round(k.x / MM - gx), Math.round(k.y / MM - gy) - 1, 1, 2); }
+      for (const b of MS.breath) if (b.level === p.level) { const age = (now - b.t) / 2; for (let n = 0; n < 40; n++) { const s = hq(n, 3) - .5, x = b.x + Math.cos(b.a) * (age * 1.2 - .6 + s * .5) + (hq(n, 5) - .5) * .25, y = b.y + Math.sin(b.a) * (age * 1.2 - .6 + s * .5) + (hq(n, 6) - .5) * .25, k = world.shone(p, x, y);
+          if (k < .05) continue; c.globalAlpha = Math.min(.5, k * 1.6) * Math.sin(Math.PI * Math.min(1, age)); c.fillStyle = "rgb(210,214,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
+      for (const d of MS.chalk) if (d.level === p.level) { const age = now - d.t; for (let n = 0; n < 14; n++) { const f = ((age * .7 + hq(n, 2)) % 1), x = d.x + (hq(n, 8) - .5) * .3, y = d.y + (hq(n, 9) - .5) * .3 + f * .25, k = bright(p, x, y, li); if (k < .05) continue; c.globalAlpha = Math.min(1, k) * (1 - age / 6) * (1 - f); c.fillStyle = "rgb(226,226,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
+    }
     /* How much light there is on a spot that p can see, 0 to about 1. */
     function bright(p, x, y, lights) {
       let b = world.shone(p, x, y) * 1.7; const d = Math.hypot(x - p.x, y - p.y); if (world.power(p) > 0 && d < .8) b = Math.max(b, (1 - world.lifted(p)) * .5 * Math.exp(-d * d * 5.5));
@@ -201,7 +231,9 @@ void main(){
         for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) {
           const u = (i * co + j * si) * MM, v = (-i * si + j * co) * MM * f.side;   // along the foot, across it
           const sole = ((u - .055) / .105) ** 2 + ((v + .008) / .058) ** 2 < 1, heel = ((u + .125) / .05) ** 2 + (v / .048) ** 2 < 1;   // a boot: sole, a gap at the arch, heel
-          if (sole || heel) c.fillRect(Math.round(X + i), Math.round(Y + j), 1, 1);
+          // bare feet (one of the small things, mobs.js): a ball, a heel and toes, smaller than a boot
+          const bare = f.bare && (((u - .03) / .065) ** 2 + ((v + .006) / .042) ** 2 < 1 || ((u + .085) / .035) ** 2 + (v / .032) ** 2 < 1 || [-.026, -.008, .01, .027].some((o, n) => ((u - .105 + n * .006) / .016) ** 2 + ((v - o) / .013) ** 2 < 1));
+          if (f.bare ? bare : sole || heel) c.fillRect(Math.round(X + i), Math.round(Y + j), 1, 1);
         }
       }
       c.globalAlpha = 1;
@@ -338,16 +370,24 @@ void main(){
       const things = near.filter(o => o.kind === "well"); for (const o of world.places) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o); for (const o of world.entrances) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o);
       for (const o of things) { if (o.kind === "way") { const b = bright(p, o.x, o.y, li) * shut * s.gain; if (b > .02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([paint.well(b, o.kind), o.x, o.y]); } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx); }
       steps(actx, p, gx, gy, reach); stains(actx, p, gx, gy, reach); chalked(actx, p, gx, gy, reach); heapsOn(actx, l, p, gx, gy, reach);
-      for (const o of near) if (o.kind === "prop" && o.d == null) { const self = o.light && o.what !== "door" ? .55 : 0;
+      const MS = world.mobs ? world.mobs.state : null, onMaw = (x, y) => MS && MS.swallower.some(m => m.level === p.level && Math.hypot(x - m.x, y - m.y) < m.r + .15);
+      if (MS) cast(actx, p, gx, gy, t);
+      for (const o of near) if (o.kind === "prop" && o.d == null && !onMaw(o.x, o.y)) { const self = o.light && o.what !== "door" ? .55 : 0;
         if (self) { if (world.sees(o.x, o.y, p)) { const c = sprite(o, Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut, t); if (c) glow.push([c, o.x, o.y]); } }
         else { const c = sprite(o, 1, t); if (c) put(c, o.x, o.y, actx); } }
-      for (const o of world.items(p.level, p.x, p.y, reach)) put(paint.item(o, 1), o.x, o.y, actx);
+      for (const o of world.items(p.level, p.x, p.y, reach)) if (!onMaw(o.x, o.y)) put(paint.item(o, 1), o.x, o.y, actx);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb); gl.activeTexture(gl.TEXTURE0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // things and people, on the same grid
       for (const [c, x, y] of glow) put(c, x, y);
       ripples(p, li, shut * s.gain, gx, gy);
       const g = world.thing; if (g.mode !== "gone" && g.level === p.level) { const b = Math.min(1, bright(p, g.x, g.y, li) * 1.15) * shut * s.gain; if (b > .012) put(paint.thing(g, b, t), g.x, g.y); }
+      // batch 1 of the cast (mobs.js): the buried man out of the wall, and the wax man, lit by his own five candles
+      if (MS) {
+        for (const m of MS.buried) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase")) { const b = Math.min(1, bright(p, m.x, m.y, li)) * shut * s.gain; if (b > .012) put(paint.buried(m, b, t), m.x, m.y); }
+        for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (world.sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
+        air(ctx, p, gx, gy, t, li);
+      }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
       const size = o => { if (!o.climb) return 1; const u = 1 - o.climb / R.climb, sm = v => v * v * (3 - 2 * v); return u < .5 ? (o.climbDown ? 1 - .45 * sm(u * 2) : 1 + .4 * sm(u * 2)) : (o.climbDown ? 1.4 - .4 * sm(u * 2 - 1) : .55 + .45 * sm(u * 2 - 1)); };
       for (const o of world.players) if (o.level === p.level && !o.out) { const b = o === p ? 1 : bright(p, o.x, o.y, li); if (b > .02) putS(paint.person(o, R, t, (o === p ? (world.lightOf(o) > 0 ? 1 : Math.max(.34, Math.min(.9, bright(p, o.x, o.y, li)))) : b) * (p.climb ? Math.max(.1, shut) : 1)), o.x, o.y, size(o)); }

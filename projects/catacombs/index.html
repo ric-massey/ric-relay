@@ -47,6 +47,7 @@ h1{font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",se
 input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self:end}
 .row button{justify-self:end;background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;cursor:pointer}
+.row select{justify-self:end;background:#0d0b0a;color:var(--ink);font:inherit;border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:var(--ink)}dd{margin:0;color:var(--dim)}
 #over{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 #over.on{opacity:1;transition:opacity .8s 1.1s}#over p{margin:0;color:var(--dim)}
@@ -161,6 +162,7 @@ body.in .relay-return{display:none!important}
     <label class="row"><span>Brightness</span><input id="gain" type="range" min="0.7" max="1.8" step="0.05"></label>
     <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="10" max="17" step="0.5"></label>
     <label class="row"><span>Steady light<small>no flicker</small></span><input id="steady" type="checkbox"></label>
+    <label class="row"><span>Close-ups<small>when one of them gets you</small></span><select id="cups"><option value="full">Full</option><option value="still">Still picture</option><option value="off">Off</option></select></label>
     <div class="row"><span>Screen</span><button id="full">Full screen</button></div></div>
     <div id="sctl" hidden><h3>Controls</h3><dl id="keys"></dl></div></div></div></section>
 <div id="fade"></div>
@@ -168,7 +170,10 @@ body.in .relay-return{display:none!important}
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
 <script src="map-data.js"></script>
 <script src="ground.js"></script>
+<script src="mobs.js"></script>
 <script src="core.js"></script>
+<script src="closeups/meta.js"></script>
+<script src="closeup.js"></script>
 <script src="things2d.js"></script>
 <script src="person2d.js"></script>
 <script src="view2d.js"></script>
@@ -183,10 +188,12 @@ $("keys").innerHTML = (touch
   ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
   : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use it); drag something off the pack to put it down"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
 /* settings, kept in this browser */
-const set = { gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches };
-try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; } } catch (e) {}
+const set = { gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
+try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
 const saveSet = () => { try { localStorage.setItem("catacombs:settings", JSON.stringify(set)); } catch (e) {} };
-$("gain").value = set.gain; $("across").value = set.across; $("steady").checked = set.steady;
+$("gain").value = set.gain; $("across").value = set.across; $("steady").checked = set.steady; $("cups").value = set.cups; $("cups").onchange = e => { set.cups = e.target.value; saveSet(); };
+/* The close-ups (closeup.js): the mockup's pictures, Full, Still picture or Off. */
+const closeups = self.CatacombsCloseups ? self.CatacombsCloseups("closeups/", () => set.cups) : { play() {}, load() {} };
 $("gain").oninput = e => { set.gain = +e.target.value; saveSet(); }; $("across").oninput = e => { set.across = +e.target.value; saveSet(); }; $("steady").onchange = e => { set.steady = e.target.checked; saveSet(); };
 const root = document.documentElement; if (!root.requestFullscreen) $("full").parentNode.hidden = true;
 $("full").onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }; document.addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"; });
@@ -309,6 +316,8 @@ function frame(now) {
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
     else if (e.type === "killed") { if (state === "pause") go("play"); $("over").classList.add("on"); buttons(); }
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
+    else if (e.type === "closeup") closeups.play(e.n);
+    else if (e.type === "in") closeups.load();
     else if (e.type === "smash") say("Glass breaks, out in the dark.", 2.5);
     else if (e.type === "landed") say(e.what === "can" ? "The tin rattles away across the stone." : "It clatters somewhere ahead.", 2.5);
     else if (e.type === "blown") say("Running, the candle goes out.", 3);

@@ -2,6 +2,7 @@
 // turning are what they say, both levels are reachable on foot, and you do not
 // see behind you.
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const map = require('../map-data.js'), C = require('../core.js');
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
@@ -130,10 +131,11 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 /* ---- the thing ---- */
 {
   const g = C.create(map, { seed: 1859 }), l = g.levels[1], p = g.me, spots = []; for (let x = -100; x < 400; x += 25) for (let y = -100; y < 350; y += 25) for (const o of l.around(x, y, 12)) if (o.kind === 'well' && !l.known(o.x, o.y)) spots.push(o);
-  const put = (n) => { const o = spots[n % spots.length]; p.level = 1; p.x = o.x; p.y = o.y; p.off = 60; p.dead = 0; p.climb = 0; p.squeeze = false; p.hp = 1; p.bleed = 0; p.charge = 1; p.out = false; p.vx = p.vy = 0; };
+  // the scare clock is held off here: the thing is brought by hand (g.mobs.visit), and nothing else comes
+  const put = (n) => { const o = spots[n % spots.length]; p.level = 1; p.x = o.x; p.y = o.y; p.off = 60; p.dead = 0; p.climb = 0; p.squeeze = false; p.hp = 1; p.bleed = 0; p.charge = 1; p.out = false; p.vx = p.vy = 0; p.scare = { due: Infinity, last: null, at: -1e9 }; };
   let caught = 0, onMap = 0, lit = 0, shy = 0, tries = 0, steps = 0;
   for (let n = 0; n < 40; n++) {
-    put(n); g.thing.mode = 'gone'; g.thing.wait = 0; let mode = '';
+    put(n); g.thing.mode = 'gone'; g.mobs.visit(p, 'thing'); let mode = '';
     for (let k = 0; k < 60 * 40 && p.hp === 1; k++) {
       // making noise in the dark, turning on the spot
       p.speed = 1.2; p.lamp = false; g.tick(1 / 60, { mx: Math.cos(k / 20) * .9, my: Math.sin(k / 20) * .9, look: k / 60 });
@@ -142,7 +144,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     if (p.hp < 1) caught++;
   }
   ok(caught > 4, `noise in the dark gets you caught (${caught} of 40)`); ok(steps > 0 && onMap === 0, 'it never sets foot on the surveyed map');
-  let quiet = 0; for (let n = 0; n < 40; n++) { put(n); p.lamp = false; p.vx = p.vy = 0; p.speed = 0; g.thing.mode = 'gone'; g.thing.wait = 0; for (let k = 0; k < 60 * 40 && p.hp === 1; k++) { p.lamp = false; g.tick(1 / 60, {}); } if (p.hp < 1) quiet++; }
+  let quiet = 0; for (let n = 0; n < 40; n++) { put(n); p.lamp = false; p.vx = p.vy = 0; p.speed = 0; g.thing.mode = 'gone'; g.mobs.visit(p, 'thing'); for (let k = 0; k < 60 * 40 && p.hp === 1; k++) { p.lamp = false; g.tick(1 / 60, {}); } if (p.hp < 1) quiet++; }
   ok(quiet < caught / 2, `somebody still and dark, it mostly loses (${quiet} of 40 caught, against ${caught} making noise)`);
   // wounds: three blows kill, nothing says so, and they leave a trail
   put(0); g.blood.length = 0; g.thing.mode = 'gone'; g.thing.wait = 1e9; g.hurt(p, C.RULES.blow, 0); const b0 = g.blood.length; for (let k = 0; k < 60 * 20; k++) g.tick(1 / 60, {});
@@ -155,6 +157,70 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   for (let n = 0; n < 60 && tries < 8; n++) { put(n); p.lamp = true; p.up = 1; const a = n, r = l.ray(p.x, p.y, a, 6); if (r < 3.2) continue; tries++; p.look = a; Object.assign(g.thing, { mode: 'stalk', level: 0, x: p.x + Math.cos(a) * 2.6, y: p.y + Math.sin(a) * 2.6, after: 0, held: 0, path: [], think: 0, lost: 0 }); for (let k = 0; k < 60; k++) g.tick(1 / 60, { look: a }); if (p.hp < 1) lit++; else if (g.thing.mode !== 'stalk') shy++; }
   ok(tries > 2 && lit === 0 && shy >= tries - 1, `in the light it runs (${shy} of ${tries})`);
   const two = C.create(map, { calm: true }), b = two.join(); b.x += .6; const x1 = two.me.x; for (let k = 0; k < 60; k++) two.tick(1 / 60, [{}, { mx: -1, my: 0, look: 3 }]); ok(two.players.length === 2 && Math.abs(two.me.x - x1) < .01 && b.speed >= 0 && b.look !== two.me.look, 'two people move by their own inputs');
+}
+/* ---- who is down there, batch 1 (mobs.js; the mockup docs/mockups/catacombs/characters.html, 2026-12-01) ----
+   The scare clock, the four who come to you, and the small things you can see. Ric: "In batches, play each", "Leave
+   sound parts out", and the close-ups "Use them, with the setting". */
+{ const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, spots = [];
+  for (let x = -100; x < 400; x += 25) for (let y = -100; y < 350; y += 25) for (const o of l.around(x, y, 12)) if (o.kind === 'well' && !l.known(o.x, o.y)) spots.push(o);
+  const hold = () => ({ due: Infinity, last: null, at: -1e9 });
+  const put = (n, L = 1) => { const o = spots[n % spots.length]; Object.assign(p, { level: L, x: o.x, y: o.y, off: 60, dead: 0, climb: 0, squeeze: false, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, sealed: 0, dip: 0 }); p.scare = hold(); g.thing.mode = 'gone'; for (const k of ['buried', 'swallower', 'wax']) M.state[k].length = 0; };
+  const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
+  const until = (f, n = 40) => { for (let i = 0; i < n; i++) { put(i); if (f(i)) return true; } return false; };
+  // the clock: the first about twenty minutes after going down, then 15 to 40 after the last real scare
+  { put(0); p.scare = null; g.take(); let came = null; const t0 = g.time; for (let k = 0; k < 25 * 60 * 10 && !came; k++) { g.tick(.1, {}); for (const e of g.take()) if (e.type === 'visit') came = e; }
+    const m = (g.time - t0) / 60; ok(came && m > 17.9 && m < 22.2, `the first comes about twenty minutes after going down (${came && came.what}, ${m.toFixed(1)} min)`); }
+  { const gaps = []; for (let n = 0; n < 400; n++) { M.scared(p); gaps.push((p.scare.due - g.time) / 60); } ok(gaps.every(v => v >= 15 && v <= 40) && gaps.filter(v => v > 30).length > 40 && gaps.filter(v => v > 30).length < 130, `after a real scare it is 15 to 30 minutes, one time in five 30 to 40 (${gaps.filter(v => v > 30).length} of 400 past 30)`); }
+  { put(2); const c = M.clock(p); let same = 0, n = 0; for (let k = 0; k < 30; k++) { const was = c.last = M.MOBS && ['thing', 'buried', 'swallower', 'wax'][k % 4]; c.due = g.time; g.thing.mode = 'gone'; for (const q of ['buried', 'swallower', 'wax']) M.state[q].length = 0; g.take(); g.tick(1 / 60, {}); const v = g.take().find(e => e.type === 'visit'); if (v) { n++; if (v.what === was) same++; } }
+    ok(n > 10 && !same, `never the same one twice running (${n} came)`); }
+  { let war = null, wet = null; const L2 = g.levels[2]; for (let x = -20; x < 540 && !(war && wet); x += 7) for (let y = -40; y < 450 && !(war && wet); y += 7) { if (L2.dist(x, y) < .4) continue; const k = L2.Q.setAt(x, y); if (k === 'war' && !war) war = [x, y]; if (k !== 'war' && !wet) wet = [x, y]; }
+    const at = (L, xy) => ({ level: L, x: xy[0], y: xy[1] }); ok(war && wet && !M.can('buried', at(2, war)) && !M.can('swallower', at(2, war)) && M.can('wax', at(2, war)) && M.can('buried', at(2, wet)) && !M.can('wax', at(2, wet)) && !M.can('swallower', at(3, war)) && M.can('wax', at(3, war)),
+      'each comes only where it can: no buried man or swallower in the bunkers\' concrete, no swallower on the fourth floor, no wax man in the flooded part'); }
+  // the thing: by sound alone. Careful steps only within 1 m, standing still never, and a light does not bring it
+  { const near = (dist, inp, light) => { let a = null; until(n => { for (let b = 0; b < 6.28 && a == null; b += .2) if (l.ray(p.x, p.y, b, dist + 1) > dist + .8 && l.ray(p.x, p.y, b + Math.PI, 2) > 1) a = b; return a != null; });
+      M.visit(p, 'thing'); const T = g.thing, x = p.x + Math.cos(a) * dist, y = p.y + Math.sin(a) * dist; Object.assign(T, { x, y, sx: x, sy: y, noticed: false, home: null, lost: 0 }); p.lamp = light; p.look = p.body = a + Math.PI;
+      run(1.2, inp.mx ? { ...inp, mx: Math.cos(a + Math.PI) * inp.mx, my: Math.sin(a + Math.PI) * inp.mx, look: a + Math.PI } : { look: a }); return T.noticed; };
+    ok(!near(3, { mx: .3, my: 0, pace: 'careful', look: 0 }, false) && near(3, { mx: .9, my: 0, look: 0 }, false) && !near(4, {}, true), 'the thing hears walking but not careful steps 3 m off, and a light standing still does not bring it'); }
+  { put(6); M.visit(p, 'thing'); g.thing.home = [p.x + 45, p.y]; g.take(); run(.2); ok(g.thing.mode === 'gone' && g.take().some(e => e.type === 'away' && e.from === 'thing'), 'out of its 40 m it is done with you, and that counts as getting away'); }
+  // the buried man: he feels steps, the wall bulges for three seconds, then a hand, then him, at 2.4 m/s; gone in a minute
+  { let grit = false, out = false, fast = 0, gone = false;
+    until(n => { M.visit(p, 'buried'); const m = M.state.buried[0]; g.take(); let tb = null;
+      for (let k = 0; k < 70 * 30 && M.state.buried.length; k++) { const s = k / 30; g.tick(1 / 30, { mx: Math.cos(s / 4), my: Math.sin(s / 4), look: s / 4 }); if (g.take().some(e => e.type === 'grit')) { grit = true; tb = g.time; } if (m.phase === 'hand' && tb != null && !out) out = g.time - tb > 2.9; if (m.phase === 'chase' && k % 15 === 0) { if (m.was) fast = Math.max(fast, Math.hypot(m.x - m.was[0], m.y - m.was[1]) * 2); m.was = [m.x, m.y]; } else if (m.phase !== 'chase') m.was = null; }
+      gone = !M.state.buried.length; return grit && out; });
+    ok(grit && out, 'the buried man finds your steps, and the wall breathes three seconds before he comes out'); ok(fast > 0 && fast <= MB.buried.speed + .05, `out of the wall he comes on foot, no faster than ${MB.buried.speed} m/s (${fast.toFixed(2)})`); ok(gone, 'and gives up within a minute'); }
+  { put(7); M.visit(p, 'buried'); const m = M.state.buried[0]; p.speed = 0; run(20); ok(m.phase === 'seek' && m.felt === 0, 'standing still, he cannot feel you'); }
+  // the swallower: on your way, three seconds to get off it; throw something on it and it shuts on that
+  { let placed = false, down = false, closed = false, off = false;
+    until(n => { if (!M.visit(p, 'swallower')) return false; placed = true; const m = M.state.swallower[0], a = Math.atan2(m.y - p.y, m.x - p.x), bag = p.bag.length, L = p.level; g.take();
+      for (let k = 0; k < 20 * 60 && M.state.swallower.length; k++) { const d = Math.hypot(m.x - p.x, m.y - p.y); g.tick(1 / 60, d > m.r * .5 ? { mx: Math.cos(a), my: Math.sin(a), look: a } : {}); }
+      const ev = g.take(); down = p.level === L + 1 && !p.lamp && p.bag.length === bag - 2 && ev.some(e => e.type === 'closeup' && e.n === 51); return down; });
+    ok(placed && down, 'the swallower: stand on it and it shuts, and you wake a level down, your light out, two things gone, its face first');
+    until(n => { if (!M.visit(p, 'swallower')) return false; const m = M.state.swallower[0], a = Math.atan2(m.y - p.y, m.x - p.x), L = p.level; for (let k = 0; k < 20 * 60 && M.state.swallower.length && m.phase === 'lie'; k++) g.tick(1 / 60, { mx: Math.cos(a), my: Math.sin(a), look: a });
+      if (m.phase !== 'open') return false; for (let k = 0; k < 90; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a }); run(3); off = p.level === L && !M.state.swallower.length; return off; });
+    ok(off, 'step off it inside three seconds and it shuts on nothing');
+    until(n => { if (!M.visit(p, 'swallower')) return false; const m = M.state.swallower[0]; p.look = Math.atan2(m.y - p.y, m.x - p.x); const d = Math.hypot(m.x - p.x, m.y - p.y); if (d > R.throw.reach) return false; g.stow(p, 'bone'); g.hurl(p); run(2); closed = m.phase === 'busy'; return closed; });
+    ok(closed, 'throw something on it and it shuts on that'); }
+  // the wax man: still while looked at, nearer each time you look away; twelve seconds in your light within 5 m and he melts
+  { let still = false, nearer = false, melted = false, sealed = false;
+    until(n => { if (!M.visit(p, 'wax')) return false; const m = M.state.wax[0], a = Math.atan2(m.y - p.y, m.x - p.x); p.look = p.body = a; p.lamp = false; run(.5, { look: a }); const x = m.x; run(3, { look: a }); still = m.x === x;
+      const d0 = Math.hypot(m.x - p.x, m.y - p.y); run(1.5, { look: a + Math.PI }); run(1, { look: a }); nearer = M.state.wax.length && Math.hypot(m.x - p.x, m.y - p.y) < d0 - 4; return still && nearer; });
+    ok(still && nearer, 'the wax man does not move while you look at him, and is nearer when you look back');
+    until(n => { if (!M.visit(p, 'wax')) return false; const m = M.state.wax[0], a = Math.atan2(m.y - p.y, m.x - p.x); m.x = p.x + Math.cos(a) * 3.5; m.y = p.y + Math.sin(a) * 3.5; p.look = p.body = a; g.take(); run(13, { look: a }); melted = g.take().some(e => e.type === 'melted'); return melted; });
+    ok(melted, 'twelve seconds of unbroken light within 5 m and he melts');
+    until(n => { if (!M.visit(p, 'wax')) return false; const m = M.state.wax[0], a = Math.atan2(m.y - p.y, m.x - p.x); for (let k = 0; k < 12 && M.state.wax.length; k++) { run(1.2, { look: a + Math.PI }); run(.4, { look: a }); } sealed = p.sealed > g.time && g.power(p) <= .5 && p.hp < 1; return sealed; });
+    ok(sealed, 'turn round and he is there: one blow, and the light sealed at half'); run(301, {}, .5); ok(!(p.sealed > g.time), 'for five minutes'); }
+  // the small things: every one can happen somewhere, one every 2 to 5 minutes, never the same twice in half an hour
+  { const can = {}; for (const k of ['farlight', 'candles', 'wetprints', 'chalk', 'breath', 'myprints', 'dip']) can[k] = until(n => { run(3, { mx: .9, my: 0, look: 0 }); for (let a = 0; a < 6.28; a += .5) { p.look = p.body = a; if (M.doSmall(k, p)) return true; } return false; });
+    ok(Object.values(can).every(Boolean), `each of the small things you can see can happen (${Object.entries(can).filter(([k, v]) => !v).map(([k]) => k).join(', ') || 'all'})`);
+    put(9); g.take(); const seen = []; for (let k = 0; k < 60 * 60 * 2 / .5; k++) { g.tick(.5, k % 40 < 20 ? { mx: .6, my: 0, look: 0 } : { mx: -.6, my: 0, look: 3.1 }); for (const e of g.take()) if (e.type === 'small') seen.push([g.time, e.what]); if (g.thing.mode !== 'gone' || M.after(p)) { g.thing.mode = 'gone'; for (const q of ['buried', 'swallower', 'wax']) M.state[q].length = 0; } p.scare.due = Infinity; p.hp = 1; }
+    const per = seen.length / 120, again = seen.some(([t, w], i) => seen.some(([t2, w2], j) => j > i && w2 === w && t2 - t < 30 * 60));
+    // with the sounds left out there are seven kinds, and none twice in half an hour, so at most about one every four
+    // minutes; the mockup's 2 to 5 waits on the rest (its own words: "a guess, to be tested by playing")
+    ok(seen.length >= 12 && seen.length <= 28 && !again, `small things, ${seen.length} in two hours below, never the same twice in half an hour`);
+    put(9, 0); p.level = 0; const s0 = seen.length; g.take(); run(20 * 60, {}, .5); ok(!g.take().some(e => e.type === 'small'), 'and none on the first floor'); }
+  // the close-ups the rules can call for are all in the game
+  { const meta = readFileSync(new URL('../closeups/meta.js', import.meta.url), 'utf8'), src = readFileSync(new URL('../mobs.js', import.meta.url), 'utf8') + readFileSync(new URL('../core.js', import.meta.url), 'utf8');
+    const called = [...new Set([...src.matchAll(/closeup\(p, (\d+)\)|type: "closeup", who: p\.id, n: (\d+)/g)].map(m => m[1] || m[2]))]; ok(called.length >= 4 && called.every(n => meta.includes(`"${n}":`)), `every close-up the rules call for is here (${called.join(', ')})`); }
 }
 /* ---- the whole world ---- */
 {

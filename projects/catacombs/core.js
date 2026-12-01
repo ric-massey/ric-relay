@@ -4,9 +4,9 @@
    another person's game, can run on the same file. x is east, y is south,
    angles run clockwise from east. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ground.js"));
-  else root.Catacombs = factory(root.CatacombsGround);
-})(typeof self !== "undefined" ? self : this, function (Ground) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ground.js"), require("./mobs.js"));
+  else root.Catacombs = factory(root.CatacombsGround, root.CatacombsMobs);
+})(typeof self !== "undefined" ? self : this, function (Ground, Mobs) {
   "use strict";
   const RULES = {
     body: 0.25,                       // m, half the width of the shoulders: 0.5 m across
@@ -36,7 +36,7 @@
     head: { reach: 5.6, bright: 1.15 },
     candle: { r: 2.4, i: .32, burn: 900, c: 2 },
     lantern: { r: 4.6, i: .68, burn: 1200, c: 4 },
-    blow: 0.36, fist: 3.2,            // share of him one blow takes, and s before it can land another
+    blow: 0.36, fist: 25,             // share of him one blow takes, and s before the thing can land another (the mockup, 54: "It can come back after 25 seconds, not sooner")
     clot: 34, mend: 0.005,
     /* One first aid kit each, from the start (Ric, 2026-11-30): it gives back what is missing, up to all of
        him, and is used up by that much and no more. Hit for a quarter, it mends the quarter and three quarters
@@ -143,7 +143,7 @@
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
       Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
-      restock(p); events.push({ type: "in", who: p.id, at: id }); return true;
+      restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
     /* Back up into the air, or given up on. */
     function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); events.push({ type: "out", who: p.id, how }); }
@@ -159,7 +159,8 @@
     const beams = p => { const k = kindOf(p); return k === "torch" || k === "head"; };
     const cellOf = p => { const t = held(p); return !t ? p.charge : t.what === "headlamp" ? t.charge : 0; };
     const fuelOf = t => t.what === "candle" ? t.left : t.oil;
-    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return !p.lamp || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8); };
+    /* a small thing can make it dip for a second (mobs.js), and the wax man seals it at half for five minutes */
+    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!p.lamp || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1); };
     const reachOf = p => (kindOf(p) === "head" ? RULES.head.reach : RULES.reach) * (.35 + .65 * Math.min(1, power(p) * 1.25));
     /* how far up the beam is: a headlamp is on his head, so it is never put down to go side on or crawl */
     const lifted = p => kindOf(p) === "head" ? 1 : p.up;
@@ -263,7 +264,7 @@
     function land(f) {
       const T = RULES.throw, q = settle(levels[f.level], f.x1, f.y1, .08) || [f.x1, f.y1];
       if (f.what !== "bottle") { dropped.push({ kind: "item", id: "d" + f.thing.id + ":" + f.who + ":" + (time | 0), what: f.what, thing: f.thing, level: f.level, x: q[0], y: q[1], a: f.spin }); if (dropped.length > 400) dropped.shift(); }
-      events.push({ type: f.what === "bottle" ? "smash" : "landed", who: f.who, what: f.what, x: q[0], y: q[1] }); noise(f.level, q[0], q[1], T.loud[f.what]);
+      events.push({ type: f.what === "bottle" ? "smash" : "landed", who: f.who, what: f.what, x: q[0], y: q[1] }); noise(f.level, q[0], q[1], T.loud[f.what]); if (mobs) mobs.landed(f.level, q[0], q[1]);
     }
     /* A noise at x, y heard `r` m off: the thing goes to it, and for a while is not listening for anybody else. */
     function noise(level, x, y, r) {
@@ -437,12 +438,12 @@
     const thing = { level: 0, x: 0, y: 0, vx: 0, vy: 0, dir: 0, mode: "gone", wait: 25, after: null, sx: 0, sy: 0, gait: 0, speed: 0, held: 0, path: [], think: 0, shown: 0, fled: 0 };
     const free = (l, x, y) => l.dist(x, y) > .24 && !l.known(x, y);
     /* Steps toward a spot, by the ground that can be walked, within about 14 m. */
-    function route(l, x, y, gx, gy, awayFrom) {
+    function route(l, x, y, gx, gy, awayFrom, fit = .24) {
       const c = .3, W = 95, H2 = W >> 1, ox = Math.round(x / c) - H2, oy = Math.round(y / c) - H2, prev = new Int32Array(W * W).fill(-2), q = [H2 * W + H2]; prev[q[0]] = -1;
       let best = q[0], bs = Infinity; const score = i => { const X = (ox + i % W) * c, Y = (oy + (i / W | 0)) * c; return awayFrom ? -Math.hypot(X - gx, Y - gy) : Math.hypot(X - gx, Y - gy); };
       for (let n = 0; n < q.length; n++) {
         const i = q[n], s = score(i); if (s < bs) { bs = s; best = i; } if (!awayFrom && s < .35) break; const a = i % W, b = i / W | 0;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + dx, Y = b + dy; if (X < 0 || Y < 0 || X >= W || Y >= W) continue; const k = Y * W + X; if (prev[k] === -2 && free(l, (ox + X) * c, (oy + Y) * c)) { prev[k] = i; q.push(k); } }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + dx, Y = b + dy; if (X < 0 || Y < 0 || X >= W || Y >= W) continue; const k = Y * W + X; if (prev[k] === -2 && l.dist((ox + X) * c, (oy + Y) * c) > fit && !l.known((ox + X) * c, (oy + Y) * c)) { prev[k] = i; q.push(k); } }
       }
       const o = []; for (let i = best; i >= 0; i = prev[i]) o.unshift([(ox + i % W) * c, (oy + (i / W | 0)) * c]); o.shift(); return o;
     }
@@ -450,30 +451,38 @@
       const l = levels[p.level];
       for (let n = 0; n < 24; n++) {
         const a = p.look + Math.PI + (rnd() - .5) * 3.6, d = 8 + rnd() * 6, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
-        if (free(l, x, y) && !open(p.level, p.x, p.y, x, y)) { Object.assign(thing, { level: p.level, x, y, mode: "stalk", after: p.id, path: [], think: 0, held: 0, vx: 0, vy: 0, lost: 0, sx: p.x, sy: p.y });
-          // it knows somebody is about. Where, it has to hear or see for itself
-          if (p.speed < .25 && !shining(p)) { const b = rnd() * 6.283, m = 4 + rnd() * 5; thing.sx += Math.cos(b) * m; thing.sy += Math.sin(b) * m; }
+        if (free(l, x, y) && !open(p.level, p.x, p.y, x, y)) { Object.assign(thing, { level: p.level, x, y, mode: "stalk", after: p.id, path: [], think: 0, held: 0, vx: 0, vy: 0, lost: 0, sx: p.x, sy: p.y, home: null, noticed: false, lastLit: -1e9, rest: 0 });
+          // it knows somebody is about. Where, it has to hear for itself
+          if (p.speed < .25) { const b = rnd() * 6.283, m = 4 + rnd() * 5; thing.sx += Math.cos(b) * m; thing.sy += Math.sin(b) * m; }
           return true; }
       }
       return false;
     }
+    /* The thing (the mockup's 54, changed 2026-12-01): it comes only when the scare clock brings it (mobs.js), hunts by
+       sound and nothing else, and keeps to 40 m round where it first heard you. Running from 20 m, walking from 11,
+       sneaking only within 1 m, standing still never. A light on it and it runs, and is gone. After a blow it runs off
+       and cannot strike again for 25 s. */
     function haunt(dt) {
-      const out = players.filter(p => !p.dead && !p.out && p.off > 0);
-      if (thing.mode === "gone") { thing.wait -= dt; if (thing.wait <= 0 && out.length) { const p = out[Math.floor(rnd() * out.length)]; thing.wait = p.off > 12 && place(p) ? 0 : 3; } return; }
+      if (thing.mode === "gone") return;
       const p = players[thing.after], l = levels[thing.level], d = Math.hypot(p.x - thing.x, p.y - thing.y);
       thing.rest = Math.max(0, (thing.rest || 0) - dt); thing.harm = Math.max(0, (thing.harm || 0) - dt * .004);
-      if (p.dead || p.out || p.level !== thing.level || d > 34 || (!p.off && d > 7)) { leave(18 + rnd() * 25); return; }
+      if (p.dead || p.out || p.level !== thing.level || d > 34 || (!p.off && d > 7)) { leave(18 + rnd() * 25, !p.dead && !p.out && thing.noticed); return; }
+      // out of its range: it is done with you
+      if (thing.home && Math.hypot(p.x - thing.home[0], p.y - thing.home[1]) > 40) { leave(20 + rnd() * 30, true); return; }
       // splashing carries further than walking, and a swing further than either
       const wet = zone(levels[p.level], p.x, p.y).wet && p.speed > .25 ? 1.4 : 1, arm = p.swing > 0 && p.arm ? RULES.arms[p.arm].noise : p.search > 0 ? 5 : 0;
-      const heard = Math.max(arm, (p.speed > 2 ? 20 : p.speed > .9 ? 11 : p.speed > .25 ? 5 : shining(p) ? 1.4 : 0) * wet), seen = power(p) > 0 && lifted(p) > .5 ? 17 : glow(p) > 0 ? 8 + 12 * glow(p) : 0;
-      const knows = d < heard || (seen && d < seen && open(thing.level, p.x, p.y, thing.x, thing.y));
+      const heard = Math.max(arm, (p.speed > 2 ? 20 : p.speed > .9 ? 11 : p.speed > .25 ? 1 : 0) * wet);
+      const knows = d < heard;
+      if (knows && !thing.home) thing.home = [p.x, p.y];
+      if (knows && !thing.noticed) { thing.noticed = true; if (mobs) mobs.scared(p); }
       // a noise it went to keeps it from listening for him a while, unless he is right by it
       thing.decoy = Math.max(0, (thing.decoy || 0) - dt); const lured = thing.decoy > 0 && d > RULES.throw.close;
       if (knows && !lured) { thing.sx = p.x; thing.sy = p.y; thing.lost = 0; } else if (!lured) thing.lost = (thing.lost || 0) + dt;
       let on = 0; for (const q of players) if (q.level === thing.level) on = Math.max(on, litBy(q, thing.x, thing.y));
-      if (on > .05) { thing.held += dt; thing.shown += dt; if (thing.mode !== "flee") { if (thing.held > .22) { thing.mode = "flee"; thing.fled = 0; thing.think = 0; events.push({ type: "glimpse", who: p.id }); } } } else thing.held = Math.max(0, thing.held - dt * .5);
-      if (thing.mode === "flee") { thing.fled += dt; if (thing.fled > 5 + thing.held * 4 && on < .01) { if (rnd() < .4) { leave(14 + rnd() * 30); return; } thing.mode = "stalk"; thing.think = 0; thing.held = 0; } }
-      else if (thing.lost > 14) { leave(20 + rnd() * 30); return; }
+      if (on > .05) { thing.lastLit = time; if (d < 5 && mobs && !thing.found) { thing.found = true; mobs.scared(p); } thing.held += dt; thing.shown += dt; if (thing.mode !== "flee") { if (thing.held > .22) { thing.mode = "flee"; thing.fled = 0; thing.think = 0; events.push({ type: "glimpse", who: p.id }); } } } else thing.held = Math.max(0, thing.held - dt * .5);
+      // lit, it runs and does not come back: a blow only sends it off for 25 s
+      if (thing.mode === "flee") { thing.fled += dt; if (thing.fled > 5 + thing.held * 4 && on < .01) { if (thing.held > .22) { leave(14 + rnd() * 30, true); return; } thing.mode = "stalk"; thing.think = 0; thing.held = 0; } }
+      else if (thing.lost > 14) { leave(20 + rnd() * 30, thing.noticed); return; }
       thing.think -= dt; if (thing.think <= 0) { thing.think = thing.mode === "flee" ? .7 : .35;
       // come to where it last knew of somebody and found nobody: it casts about
       if (thing.mode !== "flee" && thing.lost > .5 && Math.hypot(thing.sx - thing.x, thing.sy - thing.y) < .8) { const b = rnd() * 6.283; thing.sx += Math.cos(b) * 5; thing.sy += Math.sin(b) * 5; } thing.path = thing.mode === "flee" ? route(l, thing.x, thing.y, p.x, p.y, true) : route(l, thing.x, thing.y, thing.sx, thing.sy, false); }
@@ -490,23 +499,32 @@
       // somebody still and dark it can pass within a hand of, unless it was right behind them
       if (d < .62 && (knows || thing.lost < 2.5) && thing.mode !== "flee" && p.off > 0 && on < .05 && !p.climb && !thing.rest) {
         // one blow, and it is gone again into the dark before it comes for the next
-        hurt(p, RULES.blow, Math.atan2(p.y - thing.y, p.x - thing.x)); thing.rest = RULES.fist; if (p.dead) leave(30 + rnd() * 20); else { thing.mode = "flee"; thing.fled = 2.4; thing.held = 0; thing.think = 0; }
+        hurt(p, RULES.blow, Math.atan2(p.y - thing.y, p.x - thing.x)); thing.rest = RULES.fist; if (mobs) mobs.scared(p);
+        // its face, if it kills you or you never saw it coming (in your light in the last 30 s)
+        if (p.dead || time - (thing.lastLit || -1e9) > 30) events.push({ type: "closeup", who: p.id, n: 54 });
+        if (p.dead) leave(30 + rnd() * 20); else { thing.mode = "flee"; thing.fled = 2.4; thing.held = 0; thing.think = 0; }
       }
     }
-    function leave(wait) { thing.mode = "gone"; thing.wait = wait; thing.after = null; thing.path = []; }
+    /* Gone. `got` when he got away from it (or drove it off): a real scare, and the clock starts again. */
+    function leave(wait, got) {
+      const p = thing.after == null ? null : players[thing.after]; thing.mode = "gone"; thing.wait = wait; thing.after = null; thing.path = []; thing.home = null; thing.found = false;
+      if (p && mobs) { if (got && !p.dead) { mobs.scared(p); events.push({ type: "away", who: p.id, from: "thing" }); } mobs.free(p); }
+    }
 
     /* A light a long way down a tunnel. There is nobody holding it when you get there. */
     const wisp = { on: 0, level: 0, x: 0, y: 0, wait: 40, look: 0, i: 0 };
     function lure(dt) {
-      if (!wisp.on) {
-        wisp.i = Math.max(0, wisp.i - dt * 4); wisp.wait -= dt; if (wisp.wait > 0) return; wisp.wait = 2;
-        const p = players.find(q => q.off > 20 && !q.dead && !q.out); if (!p) return; const a = p.look + (rnd() - .5) * 1.1, r = levels[p.level].ray(p.x, p.y, a, 14);
-        if (r > 9) { const d = Math.min(r - .7, 12.5); Object.assign(wisp, { on: 1, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, look: 0, who: p.id }); }
-        return;
-      }
+      if (!wisp.on) { wisp.i = Math.max(0, wisp.i - dt * 4); return; }
       const p = players[wisp.who], d = Math.hypot(p.x - wisp.x, p.y - wisp.y); wisp.i = Math.min(1, wisp.i + dt * .9);
       if (sees(wisp.x, wisp.y, p)) wisp.look += dt;
+      // it goes out when you lift your own light toward it (the mockup's 57: "goes out when you lift yours")
+      if (power(p) > 0 && lifted(p) > .5 && sees(wisp.x, wisp.y, p) && Math.abs(wrap(Math.atan2(wisp.y - p.y, wisp.x - p.x) - p.look)) < RULES.beamEdge) wisp.look = 9;
       if (d < 7 || d > 22 || wisp.look > 4.5 || p.level !== wisp.level || p.dead || p.out) { wisp.on = 0; wisp.wait = 70 + rnd() * 110; events.push({ type: "dark", who: p.id }); }   // not "out": that is somebody climbing out
+    }
+    /* One of the small things now, not on a clock of its own: a light down a tunnel, for p. */
+    function farLight(p) {
+      if (wisp.on) return false; const a = p.look + (rnd() - .5) * 1.1, r = levels[p.level].ray(p.x, p.y, a, 14); if (r <= 9) return false;
+      const d = Math.min(r - .7, 12.5); Object.assign(wisp, { on: 1, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, look: 0, who: p.id }); return true;
     }
     /* Everything giving off light that p might see by, besides the flashlight. */
     function lights(p = me, n = 4) {
@@ -516,6 +534,7 @@
       for (const t of levels[p.level].around(p.x, p.y, 13)) if (t.light) o.push({ x: t.x, y: t.y, r: t.light.r, i: t.light.i, c: t.light.c, s: t.s });
       // a candle or a lantern somebody is carrying, his own included, and one put down still burning
       for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const L = RULES[held(q).what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: L.c, s: .13 + q.id * .29 }); } }
+      if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 14) o.push(m);
       for (const d of dropped) if (d.thing && d.thing.lit && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 13) { const L = RULES[d.what]; o.push({ x: d.x, y: d.y, r: L.r, i: L.i * Math.min(1, fuelOf(d.thing) * 10), c: L.c, s: (d.x * 7.3 + d.y) % 1 }); }
       return o.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - a.r * .5 - Math.hypot(b.x - p.x, b.y - p.y) + b.r * .5).slice(0, n);
     }
@@ -686,10 +705,13 @@
       for (let i = flying.length; i--;) if (time - flying[i].t0 >= flying[i].dur) land(flying.splice(i, 1)[0]);
       // a candle or the lantern put down goes on burning where it lies; a candle burnt down is gone
       for (let i = dropped.length; i--;) { const d = dropped[i]; if (d.thing && d.thing.lit && !burnOne(d.thing, dt)) { d.thing.lit = false; if (d.what === "candle") dropped.splice(i, 1); } }
-      if (time >= refillAt) { refillAt = time + 2; refill(); } if (opts.calm !== true) { haunt(dt); lure(dt); }
+      if (time >= refillAt) { refillAt = time + 2; refill(); } if (opts.calm !== true) { haunt(dt); lure(dt); if (mobs) mobs.tick(dt); }
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
-    return { RULES, levels, places, players, me, join, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
+    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, floorAt, putOut, prints, marks, thing, place, farLight,
+      setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box }) : null;
+    return { RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

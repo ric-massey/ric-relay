@@ -2,6 +2,8 @@
 // the clock and the timers worked by hand. For what goes wrong between the rules and the page.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), map = require('../map-data.js'), C = require('../core.js'), at = f => new URL('../' + f, import.meta.url);
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 
@@ -87,4 +89,9 @@ function pack() {
   new Function('self', 'document', readFileSync(at('things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });
   const src = readFileSync(at('things2d.js'), 'utf8'), has = (name, k) => new RegExp('\n    ' + k + ':').test(src.slice(src.indexOf('const ' + name + ' = {')));
   ok(K.every(k => { let all = true; for (const s of [.05, .5, .95]) for (const open of [false, true]) { drawn = 0; T[k]({ s, open }); all = all && drawn > 5; } drawn = 0; self.CatacombsThings.panel(k, 100, 90); self.CatacombsThings.cover(k, 3); return all && drawn > 500 && has('PANEL', k) && has('COVER', k); }), `each thing to search is drawn, shut and gone through, inside and over (${K.join(', ')})`); }
+/* ---- the close-ups and every script parse ----  the pictures are the mockup's (make-closeups.mjs), and a script that
+   does not parse leaves the page saying it needs WebGL, which no other test here would notice (it happened, 2026-12-01) */
+{ let same = true; try { execFileSync('node', [fileURLToPath(at('make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
+  const bad1 = ['ground.js', 'mobs.js', 'core.js', 'closeup.js', 'things2d.js', 'person2d.js', 'view2d.js', 'graffiti.js', 'papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
+  ok(!bad1.length, `every script the page loads parses (${bad1.join(', ') || 'all'})`); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');
