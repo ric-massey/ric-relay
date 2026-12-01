@@ -85,9 +85,11 @@
     /* How many places each thing has to look in, and what else can be in one (weights; `none` is nothing). Chosen. */
     slots: { body: 4, skeleton: 3, bag: 4, chest: 6, crate: 5, barrel: 3, bucket: 2, cart: 4, trash: 5, mattress: 2, sleepingbag: 3, ankou: 6 },
     stuff: {
-      body: { none: 5, chalk: .7, bottle: .8, kit: .25, cells: .28, matches: .3, candle: .1, headlamp: .05 }, skeleton: { none: 3, bone: 4, skull: 1, candle: .1, matches: .06 },
+      body: { cross: .03, none: 5, chalk: .7, bottle: .8, kit: .25, cells: .28, matches: .3, candle: .1, headlamp: .05 }, skeleton: { none: 3, bone: 4, skull: 1, candle: .1, matches: .06 },
       bag: { none: 4, can: 1.2, bottle: 1, chalk: .8, kit: .4, cells: .4, matches: .42, candle: .21, oil: .06, headlamp: .06 },
-      chest: { none: 5, bottle: 1, can: .6, chalk: .6, bone: .5, kit: .5, candle: .28, matches: .3, oil: .2, lantern: .24, cells: .16, headlamp: .04 }, crate: { none: 5, bottle: 2.4, can: 1.6, chalk: .3, candle: .32, oil: .24, lantern: .16, cells: .16 },
+      // the cross and the totem are the prizes of the spiritists' table and the operator's switchboard, neither built yet, so
+      // until then they turn up very seldom (mobs.js, batch 6)
+      chest: { cross: .05, totem: .03, none: 5, bottle: 1, can: .6, chalk: .6, bone: .5, kit: .5, candle: .28, matches: .3, oil: .2, lantern: .24, cells: .16, headlamp: .04 }, crate: { none: 5, bottle: 2.4, can: 1.6, chalk: .3, candle: .32, oil: .24, lantern: .16, cells: .16 },
       // the containers added 2026-12-01: a barrel of old bottles or lamp oil, a quarryman's bucket with his chalk and candle
       // ends in it, an ore cart with whatever rolled into it, people's rubbish, and what somebody left under a mattress or
       // in a sleeping bag. Lights (step 3) are in most of them; the headlamp is the rarest thing there is (Ric: "hardest to
@@ -162,7 +164,7 @@
     const cellOf = p => { const t = held(p); return !t ? p.charge : t.what === "headlamp" ? t.charge : 0; };
     const fuelOf = t => t.what === "candle" ? t.left : t.oil;
     /* a small thing can make it dip for a second (mobs.js), and the wax man seals it at half for five minutes */
-    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!p.lamp || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1); };
+    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!p.lamp || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1) * (p.dark > time ? 0 : 1); };   // `dark`: the Choir puts every light out
     const reachOf = p => (kindOf(p) === "head" ? RULES.head.reach : RULES.reach) * (.35 + .65 * Math.min(1, power(p) * 1.25));
     /* how far up the beam is: a headlamp is on his head, so it is never put down to go side on or crawl */
     const lifted = p => kindOf(p) === "head" ? 1 : p.up;
@@ -186,6 +188,8 @@
     function light(p = me, id) {
       if (p.out || p.dead || p.climb || p.swap) return null; const t = p.bag.find(q => q.id === id); if (!t) return null;
       if (t.what === "cells") return change(p) === true ? "changing" : "none";
+      // the cross: held up ten seconds at a time, cracking a little each time; three uses (the mockup's "The cross")
+      if (t.what === "cross") { if (p.cross > time) return "held"; p.cross = time + 10; t.left = Math.max(0, (t.left == null ? 1 : t.left) - 1 / 3); if (t.left <= .01) p.bag.splice(p.bag.indexOf(t), 1); events.push({ type: "cross", who: p.id, left: t.left }); return "cross"; }
       if (t.what === "matches") return "matches";
       if (t.what === "headlamp") { if (p.use === t.id) { p.use = null; return "headoff"; } putOut(p); p.use = t.id; p.lamp = true; return t.charge > 0 ? "headon" : "headflat"; }
       if (t.what === "oil") { const L = p.bag.find(q => q.what === "lantern"); if (!L) return "nolantern"; if (L.oil > .99) return "full"; const give = Math.min(1 - L.oil, t.left); L.oil += give; t.left -= give; if (t.left <= .005) p.bag.splice(p.bag.indexOf(t), 1); return "filled"; }
@@ -215,7 +219,7 @@
     function pack(p, t) { if (t.what === "matches") { const b = p.bag.find(q => q.what === "matches"); if (b) { b.n += t.n; return b; } } p.bag.push(t); return t; }
     /* What a thing found down there has left in it, by a number 0 to 1 from the dice: a kit partly used, a few matches, a
        candle burnt down some way, a flask partly full, a lantern with a little oil, a headlamp on part of a set. */
-    const more = (what, u) => ({ kit: { left: RULES.kit * (.3 + .7 * u) }, matches: { n: 3 + Math.floor(u * 13) }, candle: { left: .35 + .65 * u, lit: false },
+    const more = (what, u) => ({ cross: { left: 1 }, kit: { left: RULES.kit * (.3 + .7 * u) }, matches: { n: 3 + Math.floor(u * 13) }, candle: { left: .35 + .65 * u, lit: false },
       oil: { left: .4 + .6 * u }, lantern: { oil: .4 * u, lit: false }, headlamp: { charge: .2 + .6 * u } })[what] || {};
     /* Going in again: a full kit if he has none with anything left in it (a used-up one is swapped for it, in its own
        place), and chalk if he has none. The pack still holds eight, so what does not fit, the newest pages first, is
@@ -296,7 +300,10 @@
     /* Nobody is told a number. They bleed, and they slow down. */
     function hurt(p, share, from) {
       if (p.dead || p.out || p.found) return; p.hp -= share; p.bleed = Math.min(1, p.bleed + share * 1.7); p.hit = 1; p.vx += Math.cos(from) * 2.4; p.vy += Math.sin(from) * 2.4; for (let n = 0; n < 5; n++) bleedAt(p, .05 + rnd() * .09);
-      events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null; if (p.hp <= 0) { p.hp = 0; drop(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
+      events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null;
+      // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
+      if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
+      if (p.hp <= 0) { p.hp = 0; drop(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
     }
 
     /* Past the middle of the sloping descent you are on the other level. Both
@@ -333,6 +340,8 @@
       if (want != null && want === want) { const d = wrap(want - p.look), m = RULES.turn * dt; p.look = wrap(p.look + Math.max(-m, Math.min(m, d))); }
       // a hurt man is a slower one, and standing water holds anybody back
       let sp = (RULES[input.pace] || RULES.walk) * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(l, p.x, p.y).wet ? RULES.wade : 1);
+      if (p.cross > time) sp = Math.min(sp, RULES.careful);            // holding the cross up takes a hand (mobs.js, batch 6)
+      if (p.poison && time > p.poison.green) sp *= .6;                  // La Voisin's poison: green, and slower
       if (len > .05) {
         const off = Math.abs(wrap(Math.atan2(my, mx) - p.look));
         // nobody runs the way they are not looking
@@ -426,6 +435,8 @@
     /* Do the thing there is to do here. */
     function use(p = me) {
       if (p.held && mobs && mobs.struggle(p)) return "struggle";
+      if (p.ko > 0) return null;
+      if (mobs && !p.dead && !p.out && !p.climb) { const r = mobs.speak(p); if (r) return r; }   // La Voisin, the White Lady
       if (p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy || p.into) return null; const o = nearby(p); if (!o) return null;   // E again while searching does not start it over
       if (o.kind === "well") { p.climb = RULES.climb; p.climbTo = o.to; p.climbDown = !!o.down; p.vx = p.vy = 0; events.push({ type: "climb", who: p.id, to: p.climbTo }); return o.down ? "down" : "up"; }
       if (o.kind === "item") { take(p, o); return "took"; }
@@ -674,6 +685,7 @@
       if (p.out || p.found) { p.speed = 0; return; }   // at the end he stands where he is, and nothing hurts him
       p.hit = Math.max(0, p.hit - dt * 2.2);
       if (p.dead) { p.dead -= dt; p.speed = 0; if (p.dead <= 0) goUp(p, "died"); return; }
+      if (p.ko > 0) { p.ko -= dt; p.speed = 0; p.vx = p.vy = 0; if (p.ko <= 0) { p.ko = 0; p.hp = 1; p.bleed = 0; events.push({ type: "woke", who: p.id }); } return; }
       // blood: fast from a fresh wound, then slower, on whatever is underfoot
       if (p.bleed > 0) { p.bleed = Math.max(0, p.bleed - dt / RULES.clot); p.drip -= dt * (.35 + p.bleed * 2.6) + p.speed * dt * .5 * p.bleed; if (p.drip <= 0) { p.drip = .55 + rnd() * .5; bleedAt(p, .02 + .05 * p.bleed * rnd() + (p.speed < .1 ? .02 : 0)); } }
       else p.hp = Math.min(1, p.hp + RULES.mend * dt);

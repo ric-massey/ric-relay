@@ -274,6 +274,32 @@
       ctx.putImageData(img, 0, 0); return canvas;
     }
     function faceless(m, R, t, light) { person({ ...m, hold: "torch", lit: false, swap: 0, hp: 1, climb: 0, prone: 0, swing: 0, up: 1 }, R, t, light); turn(m.face != null ? m.face : m.look); oval(.06, 0, .07, .07, PIT, false); ctx.putImageData(img, 0, 0); return canvas; }
+    /* Batch 6 (mobs.js). */
+    const SHIFT = [[90, 90, 86], [128, 128, 124], [164, 164, 160]], SHAVED = [[132, 112, 98], [166, 144, 126], [194, 174, 154]], VELVET = [[90, 10, 18], [138, 20, 30], [180, 44, 52]], WHITE = [[190, 194, 200], [222, 226, 232], [246, 248, 252]], BLACKH = [[6, 6, 8], [12, 12, 16], [22, 22, 28]];
+    /* One of the Choir: a gray shift, shaved, the head tipped straight back so the face is turned up. Dead, lying. */
+    function singer(m, light, t) {
+      px.fill(0); dim = light; warm = .8; turn(m.dir || 0);
+      if (m.dead) { cap(-.25, 0, .2, 0, .13, SHIFT); oval(.3, 0, .09, .085, SHAVED); for (const e of [-1, 1]) cap(0, e * .12, .1, e * .3, .035, SHIFT); ctx.putImageData(img, 0, 0); return canvas; }
+      oval(-.02, 0, .17, .22, SHIFT); for (const e of [-1, 1]) cap(.0, e * .17, .1, e * .19, .04, SHIFT);
+      oval(-.02, 0, .1, .09, SHAVED); for (const e of [-1, 1]) oval(.02, e * .035, .016, .013, PIT, false); oval(-.06, 0, .018, .03, m.open ? PIT : SHAVED, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* La Voisin: crimson velvet sewn with gold eagles, a white coif, two green bottles. */
+    function voisin(m, light, t) {
+      px.fill(0); dim = light; warm = .8; turn(m.dir || 0); const s = Math.sin(t * 2) * .01;
+      oval(-.04, 0, .2, .25, VELVET); for (let n = 0; n < 4; n++) oval(-.12 + n * .06, (n % 2 ? .1 : -.1), .015, .015, GOLD, false);
+      for (const e of [-1, 1]) { cap(0, e * .19, .2, e * .12, .045, VELVET); cap(.22, e * .12 - .02, .22, e * .12 + .05, .03, [[18, 42, 26], [34, 72, 44], [66, 116, 72]]); }
+      oval(.03, 0, .11, .105, WHITE); oval(.07, s, .06, .055, SHAVED, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* The White Lady: a white gown with a long train, black hair to the waist. */
+    function lady(m, light, t) {
+      px.fill(0); dim = light; warm = 0; turn(m.dir || 0);
+      tex((x, y) => Math.max(Math.abs(y) - (.18 - x * .1), Math.abs(x + .35) - .55), -.35, 0, .7, () => WHITE[1]);
+      oval(-.02, 0, .17, .22, WHITE); cap(-.06, 0, -.4, 0, .07, BLACKH); for (const e of [-1, 1]) cap(.0, e * .16, .16, e * .1, .035, WHITE);
+      oval(.02, 0, .1, .095, BLACKH); oval(.07, 0, .05, .05, [[200, 200, 206], [228, 228, 234], [248, 248, 252]], false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -304,6 +330,8 @@
       can: () => cap(-.035, 0, .035, 0, .033, STEEL),
       bottle: () => { cap(-.08, 0, .03, 0, .036, [[18, 44, 26], [34, 74, 44], [66, 116, 72]]); cap(.04, 0, .11, 0, .014, [[18, 44, 26], [34, 74, 44], [66, 116, 72]]); },
       chalk: () => cap(-.04, 0, .04, 0, .011, [[80, 122, 126], [112, 160, 162], [152, 196, 194]]),
+      cross: () => { cap(-.12, 0, .12, 0, .018, [[74, 48, 24], [122, 84, 48], [168, 122, 74]]); cap(.04, -.07, .04, .07, .018, [[74, 48, 24], [122, 84, 48], [168, 122, 74]]); },
+      totem: () => { box(0, 0, .05, .1, .015, [[58, 52, 40], [94, 84, 66], [133, 122, 98]]); },
       cup: () => { oval(0, 0, .06, .06, [[140, 104, 30], [196, 156, 54], [236, 206, 110]]); oval(0, 0, .035, .035, [[90, 60, 14], [120, 84, 24], [150, 110, 40]], false); },
       page: () => { box(0, 0, .105, .075, 0, [[176, 160, 124], [214, 202, 170], [236, 228, 204]]); for (const [a, b, c, d] of [[-.06, -.03, .02, .02], [-.02, .03, .07, -.02], [.0, -.04, .05, .01]]) cap(a, b, c, d, .004, [[60, 56, 52], [74, 68, 64], [90, 84, 78]], false); }
     };
@@ -423,7 +451,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless, singer, voisin, lady };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);

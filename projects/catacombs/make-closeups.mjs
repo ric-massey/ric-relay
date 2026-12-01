@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), mock = join(here, '../../docs/mockups/catacombs');
-const USED = [50, 51, 52, 54, 45, 15, 47, 21, 8, 46, 22, 53, 27];   // batch 1: the buried man, the swallower, the wax man, the thing; batch 2: the Seven, the wall dead, the Mare; batch 3: the Ankou; batch 4: the washerwoman, the hooded men, the demon; batch 5: the one who hums, the wisp
+const USED = [50, 51, 52, 54, 45, 15, 47, 21, 8, 46, 22, 53, 27, 16, 11, 20];   // batch 1: the buried man, the swallower, the wax man, the thing; batch 2: the Seven, the wall dead, the Mare; batch 3: the Ankou; batch 4: the washerwoman, the hooded men, the demon; batch 5: the one who hums, the wisp; batch 6: the Choir, La Voisin, the White Lady
 const bake = readFileSync(join(mock, 'bake-characters.py'), 'utf8');
 const SHAPES = JSON.parse(bake.match(/^SHAPES = (\[.*?\]\])/m)[1]), COLS = +bake.match(/^COLS, FPS = (\d+)/m)[1];
 const all = JSON.parse(readFileSync(join(mock, 'closeups.json'), 'utf8')), out = join(here, 'closeups'), meta = { SHAPES, COLS, d: {}, t: {}, sig: {} };

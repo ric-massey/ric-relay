@@ -47,6 +47,8 @@ h1{font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",se
 input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self:end}
 .row button{justify-self:end;background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;cursor:pointer}
+#bottles{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:14px;z-index:30}#bottles[hidden]{display:none}
+#bottles button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 18px;cursor:pointer}
 .row select{justify-self:end;background:#0d0b0a;color:var(--ink);font:inherit;border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:var(--ink)}dd{margin:0;color:var(--dim)}
 #over{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -165,6 +167,7 @@ body.in .relay-return{display:none!important}
     <label class="row"><span>Close-ups<small>when one of them gets you</small></span><select id="cups"><option value="full">Full</option><option value="still">Still picture</option><option value="off">Off</option></select></label>
     <div class="row"><span>Screen</span><button id="full">Full screen</button></div></div>
     <div id="sctl" hidden><h3>Controls</h3><dl id="keys"></dl></div></div></div></section>
+<div id="bottles" hidden><button data-b="0">The left bottle</button><button data-b="1">The right bottle</button></div>
 <div id="fade"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
@@ -214,12 +217,12 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   enter: id => { if (busy) return; cut(() => { papers.open(null); world.goDown(world.me, id); go("play"); view.snap(); wasOff = false; say("You climb down. It's a long way.", 3.5); }); } });
 /* Tapping a light in the pack (step 3, 2026-12-01): what world.light did, in words. The pack closes for what you would
    want to see by at once. */
-const LIGHTS = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1 };
+const LIGHTS = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, cross: 1 };
 function lit(t) {
   const r = world.light(world.me, t.id), w = t.what === "lantern" ? "the lantern" : "the candle";
   const SAY = { changing: "You change the batteries.", none: "You have no batteries left.", matches: `${t.n} ${t.n === 1 ? "match" : "matches"}.`, headon: "You put the headlamp on.", headflat: "You put the headlamp on. Its batteries are dead.", headoff: "You take the headlamp off.",
-    nolantern: "You have nothing to pour it into.", full: "The lantern is full.", filled: "You fill the lantern.", away: `You put ${w} out and away.`, dry: "The lantern is out of oil.", nomatch: "You have no matches.", lit: `You strike a match and light ${w}.` };
-  if (r && SAY[r]) say(SAY[r], 3); if (r === "changing" || r === "headon" || r === "headflat" || r === "headoff" || r === "lit" || r === "away") papers.open(null); else if (papers.showing === "pack") papers.fill(); buttons();
+    cross: "You hold the cross up.", held: "You are holding it up.", nolantern: "You have nothing to pour it into.", full: "The lantern is full.", filled: "You fill the lantern.", away: `You put ${w} out and away.`, dry: "The lantern is out of oil.", nomatch: "You have no matches.", lit: `You strike a match and light ${w}.` };
+  if (r && SAY[r]) say(SAY[r], 3); if (r === "changing" || r === "headon" || r === "headflat" || r === "headoff" || r === "lit" || r === "away" || r === "cross") papers.open(null); else if (papers.showing === "pack") papers.fill(); buttons();
 }
 /* The first time in each kind of place below. Short, and only what you would notice. */
 const FIRST = { old: "Older workings. Somebody dug these by hand, a long time before the map.", wet: "Water. It's over your boots.", war: "Concrete. Somebody built this.", wrong: "This shouldn't be here." };
@@ -260,11 +263,15 @@ const pull = () => { const p = world.me; if (papers.showing) return papers.away(
    (Ric, 2026-11-30: "needs to have a prompt for beginers to open your backpack"). Remembered in this browser. */
 let packed = false, packAsk = 0, played = 0; try { packed = localStorage.getItem("catacombs:packed") === "1"; } catch (e) {}
 function use() { const d = world.use(); if (d === "down") say("You climb down.", 2.6); else if (d === "up") say("You climb up.", 2.6); else if (d === "leave") say("You climb back up.", 2.6); else if (d === "shaft") say("Rungs, going up into the dark. The top is shut."); else if (d === "stairs") say("Steps, going up. They end in stone."); }
+/* La Voisin's two bottles (mobs.js, batch 6): one water, one poison, the same green. A choice on the screen, or 1 and 2. */
+const pick = $("bottles"); pick.onclick = e => { const b = e.target.closest && e.target.closest("button"); if (b) drink(+b.dataset.b); };
+function bottles(on) { pick.hidden = !on; if (on) say(touch ? "Two bottles, the same green. Choose one." : "Two bottles, the same green. 1: the left. 2: the right.", 8); }
+function drink(k) { if (pick.hidden) return; bottles(false); world.mobs.choose(world.me, k); }
 /* Throwing, and laying a trail (step 4, 2026-12-01). */
 const throwOne = id => { if (state !== "play") return; const w = world.hurl(world.me, id); if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); };
 const layOne = () => { if (state !== "play" || papers.showing) return; const w = world.mark(world.me); if (!w) say("You have nothing to lay down.", 2.5); buttons(); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) world.swing(); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s;
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s;
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; const r = world.chalk(); if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -273,7 +280,7 @@ addEventListener("keydown", e => {
   if (e.code === "Escape") { if (e.repeat) return; if (papers.showing) papers.away(); else if (state === "play") go("pause"); else if (state === "pause") go("play"); else if (state === "menu") go("title"); e.preventDefault(); return; }
   if (state !== "play" || typing) return;
   if (!e.repeat) { if (e.code === "KeyB" || e.code === "Tab") { if (e.code === "Tab" && papers.showing) return; e.preventDefault(); return pull(); }   /* in the pack, Tab goes from thing to thing */
-  if (!papers.showing) { if (e.code === "KeyF") lamp(); if (e.code === "KeyE") use(); if (e.code === "KeyQ") chalk(); if (e.code === "KeyT") throwOne(); if (e.code === "KeyG") layOne(); if (e.code === "Space") { e.preventDefault(); swing(); } } }
+  if (!papers.showing) { if (e.code === "KeyF") lamp(); if (e.code === "KeyE") use(); if (e.code === "KeyQ") chalk(); if (e.code === "KeyT") throwOne(); if (!pick.hidden && (e.code === "Digit1" || e.code === "Digit2")) drink(e.code === "Digit1" ? 0 : 1); if (e.code === "KeyG") layOne(); if (e.code === "Space") { e.preventDefault(); swing(); } } }
   // walking off, or E again, leaves what he is going through
   if (papers.showing === "search" && /^(Key[EWASD]|Arrow(Up|Down|Left|Right))$/.test(e.code) && !e.repeat) { papers.open(null); if (e.code === "KeyE") return; }
   if (papers.showing) return; keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
@@ -318,6 +325,16 @@ function frame(now) {
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
     else if (e.type === "closeup") closeups.play(e.n);
     else if (e.type === "in") closeups.load();
+    else if (e.type === "voisin") bottles(true);
+    else if (e.type === "voisintell") say("Orange water, and smoke.", 3);
+    else if (e.type === "drank") say("She steps aside.", 2.5);
+    else if (e.type === "sick") say("Your hands have gone green.", 3);
+    else if (e.type === "sickblood") say("You are coughing blood.", 3);
+    else if (e.type === "lady") say(`A woman in white is in the way. She asks for ${e.ask}. ${touch ? "Use" : "E"}: yes.`, 6);
+    else if (e.type === "ladyopen") say("She lets you by.", 2.5);
+    else if (e.type === "thrown") say("She throws you back.", 2.5);
+    else if (e.type === "totem") say("The totem breaks.", 3);
+    else if (e.type === "woke") say("You come round.", 2.5);
     else if (e.type === "held") say(touch ? "Something has your legs. Tap Use, again and again." : "Something has your legs. E, again and again.", 3);
     else if (e.type === "letgo") say("It lets go.", 2);
     else if (e.type === "smash") say("Glass breaks, out in the dark.", 2.5);

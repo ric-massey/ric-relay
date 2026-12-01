@@ -204,6 +204,11 @@ void main(){
         disc(c, gx, gy, o.x, o.y, L, (u, v) => (Math.abs(u) < .05 && Math.abs(v) < L) || (Math.abs(v + L * .35) < .05 && Math.abs(u) < L * .6) ? col : null); }
       for (const m of MS.priest) if (m.level === p.level) { const ax = m.x - Math.cos(m.door) * .55, ay = m.y - Math.sin(m.door) * .55; disc(c, gx, gy, ax, ay, .45, (u, v) => Math.abs(u * Math.cos(m.door) + v * Math.sin(m.door)) < .18 ? "rgb(10,9,10)" : null);
         disc(c, gx, gy, m.x + Math.cos(m.door) * 2.2, m.y + Math.sin(m.door) * 2.2, 1.2, (u, v, k) => k < .9 ? "rgb(20,18,18)" : null); }
+      // the Choir's hall: a ring of candles, and the wooden cross on its stone at the far end, turning over when the door shuts
+      for (const m of MS.choir) if (m.level === p.level) { for (let n = 0; n < 14; n++) { const a = n / 14 * 6.283; disc(c, gx, gy, m.x + Math.cos(a) * (m.R - .4), m.y + Math.sin(a) * (m.R - .4), .04, () => "rgb(214,204,176)"); }
+        const fx = m.x - Math.cos(m.door) * (m.R - 1), fy = m.y - Math.sin(m.door) * (m.R - 1), ang = m.door + Math.PI * (m.cross || 0); disc(c, gx, gy, fx, fy, .35, () => "rgb(70,66,60)");
+        disc(c, gx, gy, fx, fy, .32, (u, v) => { const a2 = u * Math.cos(ang) + v * Math.sin(ang), b2 = -u * Math.sin(ang) + v * Math.cos(ang); return (Math.abs(b2) < .035 && Math.abs(a2) < .3) || (Math.abs(a2 - .12) < .035 && Math.abs(b2) < .16) ? "rgb(120,84,48)" : null; });
+        if (m.phase === "red") for (let n = 0; n < 9; n++) disc(c, gx, gy, m.x + Math.cos(n * 2.4) * (n % 4) * .6, m.y + Math.sin(n * 2.4) * (n % 4) * .6, .25 + (n % 3) * .12, () => "rgb(70,8,8)"); }
       for (const h of MS.holes) if (h.level === p.level) disc(c, gx, gy, h.x, h.y, .3, (u, v, k) => k > .8 ? "rgb(40,32,24)" : "rgb(6,5,4)");
       for (const m of MS.reader) if (m.level === p.level) { disc(c, gx, gy, m.x, m.y, .95, (u, v, k) => k > .93 ? "rgb(214,212,200)" : null); for (let n = 0; n < 5; n++) { const a = n / 5 * 6.283 + .3; disc(c, gx, gy, m.x + Math.cos(a) * .95, m.y + Math.sin(a) * .95, .04, () => "rgb(214,204,176)"); } }
     }
@@ -420,6 +425,13 @@ void main(){
         for (const m of MS.reds) if (m.who === p.id && m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
         for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && m.phase !== "light" && world.sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
         for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen) { const b = lit(m.x, m.y, 0); if (b > .03 && world.sees(m.x, m.y, p)) put(paint.person({ ...p, x: m.x, y: m.y, look: m.dir, body: m.dir, face: m.dir, speed: m.speed || 0, vx: m.vx || 0, vy: m.vy || 0, gait: m.gait, steps: Math.floor(m.gait / R.step), lit: false, hold: "torch", same: true, swap: 0, climb: 0, prone: 0, swing: 0, search: 0, into: null }, R, t, b), m.x, m.y); }
+        // batch 6: La Voisin and the White Lady in their narrow ways; the Choir, in rows facing the door, and what follows
+        for (const m of MS.voisin) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .02) put(paint.voisin(m, b, t), m.x, m.y); }
+        for (const m of MS.lady) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.lady(m, lit(m.x, m.y, .45), t), m.x, m.y);
+        for (const m of MS.choir) if (m.level === p.level) { const red = m.phase === "red", dark = m.phase === "black" || m.phase === "black2";
+          if (!dark) for (let n = 0; n < 7; n++) { const row = n < 4 ? 0 : 1, k = row ? n - 4 : n, side = (k - (row ? 1 : 1.5)) * .7, back = -.6 - row * .8, x = m.x + Math.cos(m.door) * back - Math.sin(m.door) * side, y = m.y + Math.sin(m.door) * back + Math.cos(m.door) * side;
+            if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(paint.singer({ dir: m.door, dead: red, open: m.phase === "pray" }, b, t), x, y); }
+          if (red) put(paint.singer({ dir: m.door + Math.PI, open: true }, .45, t), m.x, m.y); }
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
@@ -428,6 +440,7 @@ void main(){
       // something thrown (step 4): in the air, turning over, bigger at the top of its arc as it comes up toward the eye
       for (const f of world.flying) if (f.level === p.level) { const q = world.aloft(f), b = Math.min(1, bright(p, q.x, q.y, li)) * shut * s.gain; if (b > .02) putS(paint.item({ what: f.what, a: q.a }, b), q.x, q.y, 1 + .45 * q.h); }
       if (!s.steady) dust(p, gx, gy, t, shut * s.gain);
+      if (MS) for (const m of MS.choir) if (m.level === p.level && m.inside.includes(p.id)) { if (m.phase === "red") { ctx.fillStyle = "rgba(90,0,0,.38)"; ctx.fillRect(0, 0, W, H); } else if (m.phase === "black" || m.phase === "black2") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); } }
       running(p, dt, W, H, t);
       // the ground he is about to need, here and at the foot of any shaft near him
       l.ahead(p.x, p.y); const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1);

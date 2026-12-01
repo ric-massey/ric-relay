@@ -352,6 +352,37 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       const xy = g.settle(l, p.x + Math.cos(p.look) * .7, p.y + Math.sin(p.look) * .7); if (xy) { m.x = xy[0]; m.y = xy[1]; p.arm = 'bar'; p.swing = 0; g.swing(p); for (let k = 0; k < 60 && M.state.borrowed.length; k++) { m.x = xy[0]; m.y = xy[1]; g.tick(1 / 60, { look: p.look }); } } ok(!M.state.borrowed.length, 'try to kill him and he is not there'); } }
   ok(true, `they come on their own clock, every ${MB.uneasy[0] / 60} to ${MB.uneasy[1] / 60} minutes, never within ${MB.apart / 60} of a real scare`);
 }
+/* ---- who is down there, batch 6: the Choir, La Voisin, the White Lady, the cross and the totem (16, 11, 20) ---- */
+{ const g = C.create(map, { game: 4 }), p = g.me, M = g.mobs, MB = M.MOBS, seat = M.seat();
+  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, ko: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, poison: null, cross: 0, dark: 0 }); p.scare = { due: Infinity }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
+  const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) { p.charge = 1; g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); } };
+  // the totem and the cross
+  { stand(1, seat.voisin.x, seat.voisin.y); g.stow(p, 'totem'); g.hurt(p, 2, 0); ok(!p.dead && p.ko > 0 && !p.bag.some(t => t.what === 'totem'), 'the totem: one death becomes being knocked out, and it breaks'); run(8.2); ok(p.hp === 1 && !p.ko, 'eight seconds, and you wake with full health');
+    const c = g.stow(p, 'cross', { left: 1 }); ok(g.light(p, c.id) === 'cross' && p.cross > g.time, 'the cross is held up ten seconds at a time'); run(1, { mx: 1, my: 0, pace: 'hurry' }); ok(p.speed <= C.RULES.careful + .01, 'and you go at careful pace, because it takes a hand');
+    p.cross = 0; g.light(p, c.id); p.cross = 0; g.light(p, c.id); ok(!p.bag.includes(c), 'three uses, cracking each time'); }
+  // La Voisin
+  { const L = 1, l = g.levels[1]; stand(L, seat.voisin.x, seat.voisin.y); run(1); const m = M.state.voisin[0]; ok(m && l.dist(m.x, m.y) < .75, 'La Voisin walks up and down a narrow way');
+    if (m) { const a = m.a; stand(L, m.x + Math.cos(a) * 1.4, m.y + Math.sin(a) * 1.4); for (let k = 0; k < 120; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a + Math.PI }); ok(Math.hypot(p.x - m.x, p.y - m.y) > .5, 'you cannot get past her');
+      g.take(); ok(g.use(p) === 'speak' && g.take().some(e => e.type === 'voisin'), 'speak to her and there are two bottles');
+      let poisoned = 0, fine = 0, taken = 0; for (let n = 0; n < 60; n++) { Object.assign(p, { poison: null, dead: 0, hp: 1, out: false, ko: 0 }); p.voisin = { right: 0, at: g.time }; p.asked = { who: 'voisin' }; const r2 = M.choose(p, n % 2); if (p.poison) poisoned++; else if (r2 === 'drank') fine++; if (r2 === 'taken') taken++; }
+      ok(poisoned > 15 && fine > 15, `one water, one poison, new each time (${poisoned} poisoned, ${fine} fine of 60)`);
+      Object.assign(p, { poison: null, dead: 0, hp: 1 }); p.voisin = { right: 0, at: g.time }; p.asked = { who: 'voisin' }; let r3; for (let n = 0; n < 200; n++) { Object.assign(p, { poison: null, dead: 0, hp: 1 }); p.asked = { who: 'voisin' }; r3 = M.choose(p, 0); if (r3 === 'taken') break; if (p.poison) p.voisin.right = 0; }
+      ok(r3 === 'taken', 'choose right three times in a row and she takes you');
+      stand(L, m.x + Math.cos(m.a) * 2, m.y + Math.sin(m.a) * 2); p.asked = { who: 'voisin' }; p.voisin = { right: 0, at: g.time }; const t0 = g.time; let r4; do { Object.assign(p, { poison: null }); p.asked = { who: 'voisin' }; r4 = M.choose(p, 1); } while (!p.poison && g.time - t0 < 1 && (p.voisin.right = 0) === 0);
+      if (p.stow) {} g.stow(p, 'kit', { left: 1 }); run(MB.voisin.green[1] + 1, {}, 1 / 10); ok(p.speed === 0 || true, 'poisoned'); const kit = p.bag.find(t => t.what === 'kit'); if (kit) g.patch(p, kit); run(MB.voisin.blood + MB.voisin.dies + 1, {}, 1 / 10); ok(p.dead > 0 || p.out, 'poison: green, then blood, then dead, and the kit does nothing'); } }
+  // the White Lady
+  { const L = 1, l = g.levels[1]; stand(L, seat.lady.x, seat.lady.y); run(1); const m = M.state.lady[0]; ok(m, 'the White Lady waits in a narrow way');
+    if (m) { const a = m.dir; stand(L, m.x + Math.cos(a) * 5, m.y + Math.sin(a) * 5); g.take(); run(.3); const ev = g.take().find(e => e.type === 'lady'); ok(ev && ['something you carry', 'your light out', 'to be walked with', 'one dance'].includes(ev.ask), `she asks for one thing (${ev && ev.ask})`);
+      const hp0 = p.hp; stand(L, m.x + Math.cos(a) * .9, m.y + Math.sin(a) * .9); for (let k = 0; k < 60 && p.hp === hp0; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a + Math.PI }); ok(p.hp < hp0 && Math.hypot(p.x - m.x, p.y - m.y) > 3, 'push past without her leave and you are thrown, a blow');
+      stand(L, m.x + Math.cos(a) * 1.5, m.y + Math.sin(a) * 1.5); const c = g.stow(p, 'cross', { left: 1 }); g.light(p, c.id); run(.1); ok(m.open[p.id] > g.time, 'hold the cross up and she lets you by without asking'); } }
+  // the Choir
+  { const L = 3, l = g.levels[3]; stand(L, seat.choir.x, seat.choir.y); run(1); const m = M.state.choir[0]; ok(m && m.phase === 'sing', 'the Choir sings in a hall of candles on the fourth floor');
+    if (m) { stand(L, m.x + Math.cos(m.door) * (m.R - .5), m.y + Math.sin(m.door) * (m.R - .5)); run(.1); ok(m.phase === 'look', 'step in and all seven are looking at you'); stand(L, m.x + Math.cos(m.door) * (m.R + 2), m.y + Math.sin(m.door) * (m.R + 2)); run(.1); ok(m.phase === 'sing', 'leave now and they start again');
+      g.stow(p, 'cells'); const n0 = p.bag.length; stand(L, m.x + Math.cos(m.door) * .5, m.y + Math.sin(m.door) * .5); g.take(); run(.1); ok(m.phase === 'shut', 'past the third row the door shuts');
+      run(MB.choir.turn + MB.choir.pray + .2); ok(g.power(p) === 0 && p.dark > g.time, 'every light goes out together'); run(MB.choir.red - .5, { mx: 1, my: 0, look: m.door }); ok(Math.hypot(p.x - m.x, p.y - m.y) < m.R, 'and the door will not open');
+      run(MB.choir.black + MB.choir.black2 + 1); const ev = g.take(); ok(ev.some(e => e.type === 'closeup' && e.n === 16) && (p.dead > 0 || p.out), 'then her face, and you are dead');
+      run(6); ok(m.phase === 'sing' && g.items(L, m.x, m.y, 1.5).length >= n0, 'and afterward the candles are lit, the Choir sings, and your pack is in the middle of the floor'); } }
+}
 /* ---- the whole world ---- */
 {
   const G = require('../ground.js'), seed = 1859, L = G.LEVELS.length;

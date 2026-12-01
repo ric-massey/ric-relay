@@ -39,6 +39,9 @@
     cells: () => art(46, 40, ({ r, solid, box }) => { for (const [a, b] of [[3, 6], [17, 3], [31, 7]]) { solid(box(a, b, 12, 31, 2), ["#22221f", "#34342f", "#56564e"], "#0c0c0b"); r(a + 1, b + 4, 10, 8, "#b8742c"); r(a + 2, b + 4, 2, 8, "#e0a050"); r(a + 4, b - 2, 4, 3, "#bab6aa"); } r(1, 21, 44, 3, "#6f5a36"); r(1, 21, 44, 1, "#97805a"); }),
     /* the lights (step 3, 2026-12-01): a box of matches open on its tray, a candle, a flask of lamp oil, the oil lantern on
        its bail, and the headlamp on its strap */
+    // the cross, which holds spirits off you, and the totem: one death becomes being knocked out (mobs.js, batch 6)
+    cross: () => art(30, 46, ({ r, solid, box }) => { solid((i, j) => box(12, 2, 6, 42, 1)(i, j) || box(3, 12, 24, 6, 1)(i, j), ["#4a3018", "#7a5430", "#a87a4a"], "#1d1209"); r(14, 4, 1, 38, "#c49a6a"); }),
+    totem: () => art(32, 44, ({ r, solid, box }) => { solid(box(6, 4, 20, 38, 5), ["#3a3428", "#5e5442", "#857a62"], "#14110c"); r(10, 12, 4, 4, "#14110c"); r(18, 12, 4, 4, "#14110c"); r(12, 24, 8, 3, "#14110c"); for (let k = 0; k < 4; k++) r(6, 32 + k * 2, 20, 1, "#9a8e70"); }),
     // the priest's cup off his altar (mobs.js, batch 4): gold, and it does nothing
     cup: () => art(30, 40, ({ r, solid, box }) => { solid((i, j) => box(4, 3, 22, 18, 6)(i, j) || box(12, 20, 6, 12, 1)(i, j) || box(7, 31, 16, 6, 2)(i, j), ["#7a5410", "#c49a36", "#ecd07a"], "#2a1a04"); r(8, 6, 3, 10, "#f6e4a8"); }),
     matches: () => art(44, 26, ({ r, solid, box }) => { solid(box(2, 4, 40, 18, 2), ["#6a4a1e", "#9a6e2c", "#c4944a"], "#21160a"); r(4, 6, 36, 3, "#e8d8a8"); r(5, 7, 34, 1, "#3a2a12"); solid(box(10, 10, 32, 11, 1), ["#c8b88c", "#dccda2", "#efe4c2"], "#4a3c22", .04); for (let k = 0; k < 7; k++) { r(13 + k * 4, 12, 2, 7, "#b89a64"); r(13 + k * 4, 11, 2, 3, "#9a2a1a"); } }),
@@ -155,10 +158,10 @@
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
        pack. A tap uses it; dragged off the pack, it is put down at his feet (Ric, 2026-11-30: "Drag it out of the
        pack"). The weapon on its loop can be dragged off the same way. */
-    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", cup: "A gold cup", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp" };
+    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), oil: t => (t.left < .5 ? " (half full)" : ""),
-      lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
+      lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
        off puts that one down. */

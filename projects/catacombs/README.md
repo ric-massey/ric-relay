@@ -241,6 +241,38 @@ area" has nothing to keep you out of yet), the one who hums, the cross and the t
 sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
 far ahead the swallower lies), `mobs.js` says so.
 
+### Who is down there: batch 6 (2026-12-01)
+
+The ones you deal with, and what holds them off:
+
+- **The cross and the totem** (the mockup's "The cross and the totem"). The cross, tapped in the pack, is held up ten
+  seconds at a time, cracking each time, three uses; holding it you go at careful pace (it takes a hand). It keeps the
+  White Lady, the washerwoman, the wisp and the Borrowed off you; nothing on the living or on demons. The totem turns
+  one death into being knocked out for eight seconds, waking with full health, and breaks. In the mockup they are the
+  prizes of the spiritists' table and the operator's switchboard; neither is built, so until then they turn up very
+  seldom in chests and on bodies (`RULES.stuff`).
+- **La Voisin** (11): crimson velvet sewn with gold eagles, a white coif, two green bottles, walking up and down one
+  narrow way of the old workings that you cannot get past her in. At 10 m a line of text: "Orange water, and smoke."
+  Speak (E) and there are two bottles on the screen (or 1 and 2): one water, one poison, new each time. Either way she
+  steps aside. Poison: 10 to 15 seconds and your hands go green and you slow, ten more and you cough blood, ten more and
+  you are dead; the kit does nothing. Choose right three times in a row and she takes you instead (her close-up).
+- **The White Lady** (20): a white gown with a long train, black hair, a little cold light of her own, in another narrow
+  way of the old workings. At 8 m she asks you for one thing (the same thing each time for each person): something you
+  carry, your light out, to be walked with (20 m), or one dance (stand with her five seconds). E agrees, and the way is
+  open for you for about an hour. Push past without her leave and you are thrown 4 m, a blow. Hold the cross up and she
+  lets you by without asking.
+- **The Choir** (16): a hall on the fourth floor, seven in gray shifts with their heads tipped back, candles all round
+  and a wooden cross on a stone at the far end. Their singing is sound, left out. Step in and they are all looking at
+  you; leave and nothing happens. Go on past the third row and the door shuts (nobody in there can get out), the cross
+  turns over, they pray very fast four seconds, every light goes out, two seconds of black; then a faint red with
+  nothing lit, all of them dead and one standing in the middle; five seconds; black again, four; her close-up, and you
+  are dead. A totem wakes you outside the door. Afterward it is as it was, and your pack is in the middle of the floor.
+- Their close-ups (16, 11, 20) are copied in.
+
+Not built yet, from the mockup's cast: the spiritists' table (9), the operator and his switchboard (48, which is mostly
+sound), the hooded men's arms room, the things that moved (59), and your things going onto the Ankou's cart when you die
+in his galleries.
+
 ### Who is down there: batch 5 (2026-12-01)
 
 The ones who come to you alone, each seen by nobody else:
@@ -355,7 +387,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   Nobody who did not see him die sees any of it. He is back in another room two hours later.
 - The close-ups 45, 15 and 47 are copied in with the rest (`make-closeups.mjs`).
 
-Still to come: the second floor's ones you deal with (the spiritists, La Voisin, the White Lady), the Choir, the operator, the cross and the totem, and the small things that moved.
+Still to come: see the end of batch 6.
 
 ### Four floors (2026-12-01)
 
