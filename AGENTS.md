@@ -935,7 +935,7 @@ nobody had linked was a page nobody could find.
   `PROJECTS`, the search, the sitemap or `latest.js`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 87 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
   about it: **ask before making**. Its `README.md` has what he settled; the rules (`core.js`) never draw,
-  because a first-person view will share them. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), and walks the
+  because a first-person view will share them. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, and walks the
   top to the end through shafts: a change to `LEVELS` in `ground.js` that breaks either goes red.
 - **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the

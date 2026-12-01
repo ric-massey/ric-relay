@@ -146,7 +146,7 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   not be picked up, because the hole was always nearer (a thing at his feet now wins); after dragging something
   off the pack, the next click in the pack was swallowed; a touch the browser took for a scroll left the dragged
   picture on screen; the pack had no limit, so things past its eight places could not be seen or taken out (it
-  holds eight now, and says when it is full; a page is not torn out into a full pack); a heap of bones could
+  held eight then, twelve places since step 4 below, and says when it is full; a page is not torn out into a full pack); a heap of bones could
   fall in a squeeze, where he can be neither side on nor on his belly (heaps are only in tunnels he can walk);
   and crawling left boot prints. Each has a test.
 - **Six more (2026-12-01, Ric: "fix all six")**, each with a test: the far light going out sent the event that means
@@ -239,8 +239,26 @@ biggest", then "keep the real map just make floor 4 a bit smaller then floor 1",
     passed: about 1.2 minutes of light found for each minute walked, batteries every 25 minutes, a candle every 17, a
     lantern every 95 or so, a headlamp every 260 to 350. The test holds the ratio between 0.9 and 1.6 and the headlamp
     rarest. Going in with three sets is 21 minutes of beam.
-  - **The pack is fuller**: going in, the kit, chalk, three sets and the matches take six of its eight places. Step 4 of
-    the build order is where its size is settled.
+  - **The pack was fuller**: going in, the kit, chalk, three sets and the matches took six of its eight places. Step 4
+    (next) settled it.
+- **Step 4 of the build order: the pack, and things to carry (2026-12-01).** Ric's choices:
+  - **"Stack + 12 places"**: things of a kind share one place in the pack (`RULES.stack`: batteries, candles, matches, oil,
+    bones, skulls, tins, bottles, chalk), and there are twelve places. Going in takes four (kit, chalk, batteries, matches),
+    so eight are free. A first aid kit, a page, the headlamp and the lantern each keep a place of their own, because each
+    is different. Found matches go into the box he has. A place shows its picture once with how many (`×3`); a tap uses
+    the one shown, dragging it off puts one down. With twelve places taken, more of a kind he has still goes in; nothing
+    new does. Going in again with the pack over twelve leaves a whole place at the foot of the shaft at a time: the newest
+    page, then a kind that is only carried, then a second kit. Pictures in the pack are drawn at one scale now (a candle is
+    narrower than a kit), and the twelve sit in three rows in the front pocket.
+  - **"Throw to make a noise"**: T (or tapping one in the pack) throws a bottle, tin, skull or bone where he is looking,
+    the loudest he has unless he picked one: up to 8 m, or to the wall. It turns over in the air and lands with a noise
+    heard 18 m off for a bottle (which smashes and is gone), 12 for a tin, 9 for a skull and 7 for a bone (`RULES.throw`,
+    `hurl`, `noise` in `core.js`). The thing goes to a noise it hears, and for 8 s does not listen for him unless he is
+    within 3 m. Not in a squeeze or crawling. All numbers chosen.
+  - **"Lay a trail"**: G (or dragging one off the pack) lays a bone, skull, tin or bottle at his feet pointing the way he
+    faces (`mark`), where anybody can pick it up or move it, which is what makes it different from chalk.
+  - **"Keep for later"**: they are also simply kept; the story or the end may want them.
+  - **Weight: "No"**. Nothing he carries slows him; the places are the only limit.
 - **You can't walk off the top level's map; you go down to leave it** (Ric, 2026-11-30: "you cant leave the
   map unless the player ends up going down", then "Block until going down"). Where a tunnel on the top
   level's sheet runs on into invented ground, the first metre past the sheet is a dry-stone wall (`EDGE` in
@@ -354,7 +372,7 @@ Dead bodies skeletons on the floor. So you can find weapons. And they need to be
   turning things over, and the world goes on. **Weapons are only in these, and as seldom as before**: a body 16%, a
   skeleton 7%, a chest 22%, a crate 13%, a bag 18% (`RULES.luck`, chosen). The rest is in `RULES.stuff` (chosen too):
   bones, skulls, tins, bottles, chalk, now and then a first aid kit partly used, and mostly nothing. Bones, skulls, tins
-  and bottles can be carried and put down, and do nothing yet. Nobody searchable lies in a squeeze.
+  and bottles can be carried and put down, and since step 4 can be thrown to make a noise, or laid as a trail. Nobody searchable lies in a squeeze.
 
 - **What can be gone through is drawn in `things2d.js`** (Ric, 2026-12-01: "design the stuff a bit nicer  like the
   chest and the trash and anything you can search through   add polish"). On the floor: chest, crate, bag, skeleton, body,

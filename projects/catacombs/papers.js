@@ -160,13 +160,14 @@
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
        off puts that one down. */
-    const SLOTS = [[18, 41], [35, 44], [52, 41], [69, 44], [22, 56], [39, 59], [56, 56], [73, 59], [18, 71], [35, 74], [52, 71], [69, 74]];
+    const SLOTS = [[19, 49], [36, 50], [53, 49], [70, 50], [23, 61], [40, 62], [57, 61], [74, 62], [19, 73], [36, 74], [53, 73], [70, 74]];
     function fill() {
       own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
       for (const t of world.me.bag) { const k = stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
       groups.slice(0, SLOTS.length).forEach((g, i) => {
-        const t = g.find(q => q.lit) || g[0], b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l}%;top:${tp}%;width:${t.what === "chalk" ? 12 : 14}%`;
-        const d = document.createElement("div"); d.className = "pp-pic"; d.append(pics[t.what] ? pics[t.what]() : pics.page()); const sp = document.createElement("span");
+        // every picture at one scale: its width in the pack follows its own width in pixels, so a candle is not as wide as a kit
+        const t = g.find(q => q.lit) || g[0], c = pics[t.what] ? pics[t.what]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
+        const d = document.createElement("div"); d.className = "pp-pic"; d.append(c); const sp = document.createElement("span");
         sp.textContent = NAME[t.what] + (g.length > 1 ? ` ×${g.length}` : "") + (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : ""); b.append(d, sp); own.append(b); });
     }
     /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
