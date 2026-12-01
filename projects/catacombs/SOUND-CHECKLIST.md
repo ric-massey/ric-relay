@@ -21,8 +21,9 @@ already playable. Character implementations are being added in batches, so check
 the current code before wiring any cue. Optional treatments and actions that need
 additional gameplay are identified beside their entries.
 
-The character cards prescribe some music, warning sounds and silences. Other sound
-treatments below are proposals, not new settled game rules. Whether KONDRITE's rule
+The character cards prescribe some music, warning sounds and silences. Ric's later
+audio decisions recorded below take precedence over earlier dialogue suggestions
+on those cards. Other sound treatments below are proposals, not new settled game rules. Whether KONDRITE's rule
 of recorded rather than synthesized sounds applies here remains undecided.
 
 ## Source status
@@ -45,23 +46,44 @@ listening-approved final assets.
 - **Source still needed** identifies an unresolved performance, sometimes beside
   a useful but incomplete reference.
 - **Design open** marks a sourced option whose final voice/treatment is not settled.
+- **Decision pending** leaves a concept undecided; **deferred** parks a possible
+  feature. Neither is a request to invent dialogue or select music now.
+- **Not needed** and **text only** retire the associated audio requirement.
 - **Playback behaviour** and **intentional silence** do not need a new download.
 
 Multiple links can be alternatives or material for different phases of an action;
 they are not instructions to play all the recordings together. The pass covers all
-805 checklist entries: 718 have candidate/reference links, 83 cover playback
-behaviour or silence without a download, and 4 have no usable source yet. The
-source index contains 167 downloads/packs (166 CC0 and one public-domain recording).
-There are still 13 entries explicitly marked **Source still needed**, including
-partial references; other linked entries retain their specific casting, arrangement
-and design limitations. A link does not mean the cue is finished.
+805 original checklist entries, including retired proposals preserved as decisions.
+709 entries have candidate/reference links using 162 sources/packs; the full index
+retains 168 researched sources (167 CC0 and one public-domain recording), including
+six earlier references that are no longer assigned to a cue. Other entries record
+playback, silence, text-only interactions, removed requirements or pending decisions.
+A link does not mean the cue is finished; casting and arrangement limitations beside
+other candidates still apply.
 
 The second research pass added 24 sources, including full sung plainsong, a full
 choral performance, original French voice material, warning lines, female attack
 takes, crawling, real fabric tears, barrel handling and a literal flashlight drop.
-Named puzzle callers, event-aware gossip, route directions and the unwritten
-nine-word passage still need exact performances. Ending links are optional room tone
-references while Ric's story remains unsettled.
+Ric's subsequent decisions replace the former list of 13 unresolved entries:
+
+- Cataphile conversation, gossip and spoken directions are **not needed**; they
+  should mostly ignore the player.
+- La Voisin is **silent with text**. The White Lady's dialogue is **text**. The
+  operator's number request is **text with a typed response**.
+- The man reading's repeated nine-word passage remains **undecided**, including
+  whether/how that proposed audio is wanted.
+- Named callers and extra French caller variations are **deferred and may be
+  omitted**. Both entries refer to the same proposed switchboard dialogue branch.
+- Entering the final hall gets a **bell**: [S168](https://freesound.org/people/kgeshev/sounds/378799/)
+  is the new CC0 candidate. Discovering the pack/light needs **no sound**; the ending
+  itself is **silent**. Leaving gets **music, with the track/style undecided**.
+
+These decisions are Ric's, 2026-12-01, following the numbered unresolved list.
+There are now **two undecided audio concepts** from that list (the reading passage
+and exit music), plus **two deferred caller checklist entries for one optional
+puzzle branch**. The earlier 13-entry missing-performance count no longer applies.
+Dialogue and ending source references retired by these decisions stay in the index
+for traceability, not as instructions to bring those sounds back.
 
 No sounds were downloaded, generated, edited or wired into the game. Every task
 remains unchecked. Source IDs below are links to the actual sound pages; the
@@ -530,9 +552,9 @@ His music box is prescribed in the character design. It was deferred with sound.
 - [ ] Running footsteps when frightened. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
 - [ ] Packs and equipment moving. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Sitting down and standing up. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
-- [ ] Quiet conversation between two or three people. — [S150](https://freesound.org/people/kernoklepirate/sounds/322120/) (CC0; layer material). Performed French conversation bed. **Source still needed:** a quiet two/three-person exchange; this source has about ten actors and no encounter-specific lines.
-- [ ] Gossip about actual encounters on that floor. — **Source still needed.** Searched general conversation and voice libraries; none provides encounter-aware gossip. Write the floor-specific lines and source/perform those later; crowd chatter cannot carry this information.
-- [ ] Giving directions. — **Source still needed.** No verified clip giving the actual floor routes was found. Directions must agree with the final passages; unrelated left/right speech is not a match.
+- [ ] Quiet conversation between two or three people. — **Not needed** (Ric, 2026-12-01): cataphiles mostly ignore the player. Remove this planned conversation cue from active audio sourcing; retain the entry only as a record of the decision.
+- [ ] Gossip about actual encounters on that floor. — **Not needed** (Ric, 2026-12-01): no encounter-gossip dialogue. Cataphiles mostly ignore the player.
+- [ ] Giving directions. — **Not needed** (Ric, 2026-12-01): no spoken directions. Cataphiles mostly ignore the player; this is no longer an audio gap.
 - [ ] Drinking and bottle handling. — [S049](https://freesound.org/people/Breviceps/sounds/445970/) + [S059](https://freesound.org/people/giddster/sounds/805573/) (CC0; layer material).
 - [ ] Clothing and headlamp handling. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Pain reactions if attacked. — [S063](https://freesound.org/people/Kodack/sounds/256603/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; candidate).
@@ -628,7 +650,7 @@ sitters do not get up, so they do not need wandering footsteps.
 
 - [ ] Her slow footsteps. — [S082](https://freesound.org/people/ragamuffin/sounds/118985/) (CC0; candidate). Marble hall reflections are already present.
 - [ ] Velvet and burnt hem moving. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; layer material). Fabric substitute; not a velvet-specific recording.
-- [ ] Speaking or presenting the choice. — [S153](https://freesound.org/people/Sadiquecat/sounds/874425/) + [S147](https://cicifyre.itch.io/free-voice-clips-pack-mature-female) (CC0; layer material). French interaction prompt or English stock voice references. **Source still needed:** the complete two-bottle choice performance; neither source explains her choice. Keep the selected voice/language consistent.
+- [ ] Speaking or presenting the choice. — **Text only; silent dialogue** (Ric, 2026-12-01): La Voisin presents the choice in text. No voice performance needed. Her separately listed harpsichord remains an audio candidate.
 - [ ] Two bottles touching. — [S039](https://freesound.org/people/mitchanary/sounds/506142/) + [S059](https://freesound.org/people/giddster/sounds/805573/) (CC0; candidate).
 - [ ] Removing a stopper. — [S039](https://freesound.org/people/mitchanary/sounds/506142/) + [S059](https://freesound.org/people/giddster/sounds/805573/) (CC0; candidate).
 - [ ] Lifting a bottle. — [S039](https://freesound.org/people/mitchanary/sounds/506142/) + [S059](https://freesound.org/people/giddster/sounds/805573/) (CC0; candidate).
@@ -652,10 +674,10 @@ choice before the delayed symptoms.
 
 ### The man reading card 13
 
-- [ ] Repeated nine-word passage, with the words still to be written. — **Source still needed.** No library clip was selected because the nine story words remain unwritten. Modern poems, exhibition recordings and unrelated public-domain readings do not establish the game's passage.
+- [ ] Repeated nine-word passage, with the words still to be written. — **Decision pending** (Ric, 2026-12-01: "not sure what that is yet"). This is the man reading's repeated passage from card 13. Leave its wording and spoken treatment undecided; do not write or source a substitute line.
 - [ ] Breath and pauses within the reading. — [S018](https://freesound.org/people/zogmachine/sounds/202606/) (CC0; candidate).
 - [ ] Small book or page movements. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S094](https://freesound.org/people/Aurelon/sounds/677133/) (CC0; candidate).
-- [ ] Reading breaking off when somebody enters. — Playback behaviour: stop the eventual nine-word performance at the entrance event. No separate download; the base reading above is still missing.
+- [ ] Reading breaking off when somebody enters. — Conditional playback behaviour if the reading is retained: stop its performance at the entrance event. No separate download; the reading itself is undecided above.
 - [ ] His reaction on looking up. — Intentional silence is a candidate: the character card prescribes looking up and shaking his head, without a spoken reply. No extra gasp or word is prescribed; any later vocal reaction needs a casting decision.
 - [ ] Mare arriving. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; layer material). Mare attack/death layers; no incidental sting for every motion.
 - [ ] Killing impact. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; layer material). Mare attack/death layers; no incidental sting for every motion.
@@ -748,8 +770,8 @@ extra screams or interface noise. Everybody trapped inside receives the same tim
 ### The White Lady card 20
 
 - [ ] Woman humming independently of surrounding rhythm. — [S068](https://freesound.org/people/drotzruhn/sounds/439504/) (CC0; candidate). Dry female notes; rhythm/tune still to arrange.
-- [ ] Her request. — [S147](https://cicifyre.itch.io/free-voice-clips-pack-mature-female) + [S154](https://freesound.org/people/Sadiquecat/sounds/879589/) (CC0; layer material). Stock female voice and French phrase references only. **Source still needed:** the distinct object, lights-out, walk and dance requests in a consistent chosen voice. Basic greetings or Please are not substitutes for those lines.
-- [ ] Response when accepted. — [S152](https://freesound.org/people/Sadiquecat/sounds/874404/) + [S147](https://cicifyre.itch.io/free-voice-clips-pack-mature-female) (CC0; candidate). A performed French thank-you, or English Thanks/Okay options in the mature-female pack. Match the eventual request voice and chosen language; response wording remains provisional.
+- [ ] Her request. — **Text only** (Ric, 2026-12-01): the White Lady's requests are shown as text. No spoken request recordings needed; her separately prescribed humming is unaffected.
+- [ ] Response when accepted. — **Text only / no spoken reply** (Ric's White Lady dialogue decision, 2026-12-01). Any acceptance response belongs with her text interaction, without a voice clip.
 - [ ] Handling an offered object. — [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Select the requested object's own material later.
 - [ ] Movement for the walk or dance she requests. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; layer material). Optional fabric movement; do not invent footfalls for her.
 - [ ] Gown and train movement if given physical fabric sound. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; layer material). Fabric substitute; she may remain silent.
@@ -910,7 +932,7 @@ The final haunting does not injure the player; do not make its ending a death cu
 - [ ] Picking up a receiver. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Hanging up. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Turning the crank. — [S041](https://freesound.org/people/craigsmith/sounds/675943/) (CC0; candidate).
-- [ ] Asking for a number. — **Source still needed.** Searched number-request and telephone voice clips; announcements about disconnected numbers do not ask the player for a number. Needs the actual line, or live player speech where the interaction calls for it.
+- [ ] Asking for a number. — **Text prompt and typed response** (Ric, 2026-12-01: "it should be text and you type it"). No recorded number-request line or live voice input needed for this exchange.
 - [ ] Line connection sounds. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) + [S102](https://freesound.org/people/Soundscape_Leuphana/sounds/210313/) (CC0; layer material). Physical contacts; choose period-appropriate line treatment.
 - [ ] Voice filtered through the receiver. — Filter the actual voice-chat or scripted line; no new recording.
 - [ ] His breathing through the receiver. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
@@ -939,8 +961,8 @@ is a per-player trigger, while the phones themselves are shared.
 ### The operator switchboard puzzle
 
 - [ ] Lifting a cord. — [S102](https://freesound.org/people/Soundscape_Leuphana/sounds/210313/) + [S038](https://freesound.org/people/swiftoid/sounds/184305/) (CC0; layer material). Modern contact/cable material; not an actual switchboard.
-- [ ] Each caller asking for somebody. — [S151](https://freesound.org/people/Sadiquecat/sounds/874371/) + [S154](https://freesound.org/people/Sadiquecat/sounds/879589/) (CC0; layer material). Original French voice/greeting references only. **Source still needed:** six intelligible named requests, with variations for resets. These clips contain no matching puzzle names; no false claim of completed callers.
-- [ ] Multiple French caller performances or named requests. — [S151](https://freesound.org/people/Sadiquecat/sounds/874371/) + [S154](https://freesound.org/people/Sadiquecat/sounds/879589/) (CC0; layer material). Original French voice/greeting references only. **Source still needed:** six intelligible named requests, with variations for resets. These clips contain no matching puzzle names; no false claim of completed callers.
+- [ ] Each caller asking for somebody. — **Deferred; may be omitted** (Ric, 2026-12-01: "Idk yet. Probably won't happen"). Do not source or implement named caller dialogue unless Ric chooses to keep this puzzle branch.
+- [ ] Multiple French caller performances or named requests. — **Deferred with the caller dialogue above.** This meant extra voices/named requests for repeat rounds of that same switchboard puzzle, not a separate encounter. Ric has not chosen to keep it; no current voice-sourcing requirement.
 - [ ] Inserting a plug. — [S102](https://freesound.org/people/Soundscape_Leuphana/sounds/210313/) + [S038](https://freesound.org/people/swiftoid/sounds/184305/) (CC0; layer material). Modern contact/cable material; not an actual switchboard.
 - [ ] Removing a plug. — [S102](https://freesound.org/people/Soundscape_Leuphana/sounds/210313/) + [S038](https://freesound.org/people/swiftoid/sounds/184305/) (CC0; layer material). Modern contact/cable material; not an actual switchboard.
 - [ ] Correct connection feedback. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional physical connection feedback; lamps need not beep.
@@ -953,8 +975,10 @@ is a per-player trigger, while the phones themselves are shared.
 - [ ] Taking the totem. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S013](https://freesound.org/people/LampEight/sounds/400652/) (CC0; layer material). Small cloth/wood handling material.
 - [ ] Drawer closing if that action exists. — [S048](https://freesound.org/people/nvalbuena22/sounds/559749/) + [S031](https://freesound.org/people/OverlookHotelRecords/sounds/271378/) (CC0; layer material). Drawer plus latch material.
 
-The calls need enough variation for later puzzle resets. Clear names and requests
-matter more than adding heavy distortion.
+The named-caller dialogue and its reset variations are deferred and may be omitted
+(Ric, 2026-12-01). The mechanical puzzle candidates above remain conditional on
+keeping that puzzle; their presence does not authorize building it. The operator's
+number prompt is text with typed input, separately from any possible caller puzzle.
 
 ### The one who hums card 53
 
@@ -1119,13 +1143,14 @@ operator's phones and the moving bicycle scare have their own entries above.
 - [ ] Dropdown selection. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional restrained physical UI contact; not a required electronic beep.
 - [ ] Giving up and leaving. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional restrained physical UI contact; not a required electronic beep.
 - [ ] Returning to entrance selection after death. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional restrained physical UI contact; not a required electronic beep.
-- [ ] Entering the final hall. — [S167](https://freesound.org/people/Flamiffer/sounds/530161/) (CC0; layer material). Optional quiet interior bed only. **Source still needed:** any story-specific ending cue, if the eventual story needs one. Silence/reusing the current ambience remains valid; this does not choose the ending's emotion or score.
-- [ ] Discovering the pack and still-lit flashlight. — [S167](https://freesound.org/people/Flamiffer/sounds/530161/) (CC0; layer material). Optional quiet interior bed only. **Source still needed:** any story-specific ending cue, if the eventual story needs one. Silence/reusing the current ambience remains valid; this does not choose the ending's emotion or score.
-- [ ] Ending atmosphere or deliberate silence. — [S167](https://freesound.org/people/Flamiffer/sounds/530161/) (CC0; layer material). Optional quiet interior bed only. **Source still needed:** any story-specific ending cue, if the eventual story needs one. Silence/reusing the current ambience remains valid; this does not choose the ending's emotion or score.
-- [ ] Leaving the ending. — [S167](https://freesound.org/people/Flamiffer/sounds/530161/) (CC0; layer material). Optional quiet interior bed only. **Source still needed:** any story-specific ending cue, if the eventual story needs one. Silence/reusing the current ambience remains valid; this does not choose the ending's emotion or score.
+- [ ] Entering the final hall. — [S168](https://freesound.org/people/kgeshev/sounds/378799/) (CC0; candidate). **Bell confirmed** (Ric, 2026-12-01: "A bell is perfect for this"). A church-bell recording is linked for audition; the precise delivery, level and timing remain for later selection. No ambient drone or entrance score requested.
+- [ ] Discovering the pack and still-lit flashlight. — **No sound needed** (Ric, 2026-12-01). No discovery sting or new audio cue.
+- [ ] Ending atmosphere or deliberate silence. — **Intentional silence** (Ric, 2026-12-01: "Silence lol"). No ending ambience, drone or music bed. The hall-entry bell is a separate event, not a continuing background.
+- [ ] Leaving the ending. — **Decision pending: music** (Ric, 2026-12-01: "Music that's not decided"). Music belongs on leaving, with track/style still undecided. Do not select a replacement room-tone bed or generate music.
 
-The story at the end is still a placeholder. Its major music or dramatic cue waits
-for that story. Avoid noisy hover sounds and repeated interface ticks that mask
+The story at the end is still a placeholder. Ric has settled the audio outline:
+a bell on entering the final hall, no discovery cue, silence during the ending,
+and music when leaving. The exit track is still undecided. Avoid noisy hover sounds and repeated interface ticks that mask
 what is happening in the live world.
 
 ## Audio behaviour and verification
@@ -1359,13 +1384,13 @@ not a claim that every title literally describes the resulting game effect.
 | S144 | [Dies irae - Gregorian chant](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) | Membeth | [Public domain](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing) | Own sung recording, 7:14. Performer dedicates it worldwide to the public domain with a fallback unrestricted-use grant. Traditional chant; not a spoken Latin substitute. Looping, reversing and loudness remain future work. |
 | S145 | [Ave verum corpus - William Byrd](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) | Stile Antico; recording published by StPaulsIndy | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Full 4:18 choral performance of a public-domain composition. The recording page lists CC0; its linked original video has a recorded CC0 license review. Mixed choir, not seven isolated female singers. [Original video and license history](https://commons.wikimedia.org/wiki/File:William_Byrd_-_Ave_Verum_Corpus_-_Stile_Antico.webm). |
 | S146 | [Female RPG Voice Starter Pack](https://opengameart.org/content/female-rpg-voice-starter-pack) | Cici Fyre | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Three performed female voice styles, each with attack, damage and movement takes plus spell words. Use nonverbal takes for audition; no monster identity or spoken spell is prescribed by this checklist. |
-| S147 | [Free Voice Clips Pack (Mature Female)](https://cicifyre.itch.io/free-voice-clips-pack-mature-female) | Cici Fyre | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 57 WAV clips: greetings, short replies, questions and gasps. Creator explicitly permits commercial use and lists CC0. Free/name-your-own-price download; optional payment. English stock phrases, not the four White Lady requests or La Voisin script. |
+| S147 | [Free Voice Clips Pack (Mature Female)](https://cicifyre.itch.io/free-voice-clips-pack-mature-female) | Cici Fyre | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 57 WAV clips: greetings, short replies, questions and gasps. Creator explicitly permits commercial use and lists CC0. Free/name-your-own-price download; optional payment. English stock phrases, not the four White Lady requests or La Voisin script. **Not currently assigned:** Earlier voice reference; not assigned after Ric chose text dialogue. |
 | S148 | [Go Away.wav](https://freesound.org/people/pyro13djt/sounds/331908/) | pyro13djt | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Creator performs Go away in varied moods and volumes. Select a forceful warning take; it does not provide original game-specific dialogue. |
 | S149 | [stop.wav](https://freesound.org/people/awchacon/sounds/591282/) | awchacon | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | A man saying Stop. Dry warning alternative; whether the delivery is loud enough needs audition. |
-| S150 | [Brouhaha bistrot français / Hubbub French bar.wav](https://freesound.org/people/kernoklepirate/sounds/322120/) | kernoklepirate | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | French conversations and laughter performed by about ten actors, rather than an actual bar crowd. Background speech material; not two or three quiet cataphiles or event-aware dialogue. |
-| S151 | [VA FR - Mom - Generic lines - Bonjour 2 - NT5](https://freesound.org/people/Sadiquecat/sounds/874371/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Original mature female French greeting, performed by the uploader's mother. Voice reference or greeting only; no telephone request or puzzle name. |
-| S152 | [VA FR - Mom - Generic lines - Merci beaucoup - NT5](https://freesound.org/people/Sadiquecat/sounds/874404/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Original mature female French thank-you line, same performer as S151/S153. Acceptance-response option, not a decision about the game's dialogue language. |
-| S153 | [VA FR - Mom - Generic lines - he tu veux quoi - NT5](https://freesound.org/people/Sadiquecat/sounds/874425/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Original mature female French What do you want prompt. A possible interaction opener; no two-bottle choice explanation. |
+| S150 | [Brouhaha bistrot français / Hubbub French bar.wav](https://freesound.org/people/kernoklepirate/sounds/322120/) | kernoklepirate | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | French conversations and laughter performed by about ten actors, rather than an actual bar crowd. Background speech material; not two or three quiet cataphiles or event-aware dialogue. **Not currently assigned:** Earlier cataphile conversation reference; retired after Ric removed the planned dialogue. |
+| S151 | [VA FR - Mom - Generic lines - Bonjour 2 - NT5](https://freesound.org/people/Sadiquecat/sounds/874371/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Original mature female French greeting, performed by the uploader's mother. Voice reference or greeting only; no telephone request or puzzle name. **Not currently assigned:** Earlier caller voice reference; parked with the deferred named-caller puzzle. |
+| S152 | [VA FR - Mom - Generic lines - Merci beaucoup - NT5](https://freesound.org/people/Sadiquecat/sounds/874404/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Original mature female French thank-you line, same performer as S151/S153. Acceptance-response option, not a decision about the game's dialogue language. **Not currently assigned:** Earlier White Lady response reference; retired after Ric chose text dialogue. |
+| S153 | [VA FR - Mom - Generic lines - he tu veux quoi - NT5](https://freesound.org/people/Sadiquecat/sounds/874425/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Original mature female French What do you want prompt. A possible interaction opener; no two-bottle choice explanation. **Not currently assigned:** Earlier La Voisin prompt reference; retired after Ric chose silent text. |
 | S154 | [Micro French basics lessons EN to FR 2](https://freesound.org/people/Sadiquecat/sounds/879589/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Creator performs a short bilingual English/French lesson using basic greetings, requests and questions. Original programme material for a possible radio language lesson; no captured broadcast, song, or named puzzle callers. Radio filtering/looping are future work. |
 | S155 | [FLASHLIGHT_ROLL.wav](https://freesound.org/people/haynze/sounds/423750/) | haynze | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Actual flashlight dropped and rolling on hardwood. Stronger object match than a can, but floor resonance must fit stone in the game. |
 | S156 | [Crawling 1](https://freesound.org/people/heavenly-roads/sounds/510214/) | heavenly-roads | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Recording titled Crawling 1. Description does not identify posture or surface; audition for hand/knee contacts versus belly dragging before selection. |
@@ -1379,4 +1404,5 @@ not a claim that every title literally describes the resulting game effect.
 | S164 | [Flu Breath and Laught](https://freesound.org/people/niittymaa/sounds/354160/) | niittymaa | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Human breathing and laughter recorded with flu. Rough breath reference for a possible operator voice; not dialogue, not a scream, and distinct from his prescribed receiver breath source. |
 | S165 | [Interrior wooden door metal handle opening and closing (multi-take)](https://freesound.org/people/Sadiquecat/sounds/801839/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Several takes of operating a metal handle on an interior wooden door. Conditional handling candidate only; does not authorize making the illuminated door interactive. |
 | S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Chords played on a broken harpsichord. More complete detuned-instrument material than one sampled note, but not an approved character tune; slowdown remains playback work. |
-| S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. |
+| S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. **Not currently assigned:** Earlier ending room-tone reference; retired after Ric chose silence. |
+| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01; no audio downloaded or edited. |

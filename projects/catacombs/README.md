@@ -17,15 +17,27 @@ sounds yet"); it does not authorize creating or implementing audio.
 
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
-It includes 167 individually checked download sources/packs: 166 CC0 and one
-performer-dedicated public-domain chant. A second pass at the unfinished items
+It includes 168 individually checked download sources/packs: 167 CC0 and one
+performer-dedicated public-domain chant, including a bell candidate for entering
+the final hall. A second pass at the unfinished items
 added 24 sources and improved 49 entries, including sung plainsong, a full choir,
 French voice material, warnings, female attack takes and more specific object and
 movement recordings. Direct matches, incomplete references, playback rules and
-open voice decisions stay distinguished. Thirteen entries still explicitly need
-exact performances or ending cues, including four with no suitable source at all.
-These are description-and-license-checked candidates; listening selection and
-implementation are still pending.
+open voice decisions stay distinguished. Earlier references retired by Ric's later
+decisions remain marked as unassigned in the source index. These are
+description-and-license-checked candidates; listening selection and implementation
+are still pending.
+
+Ric settled the former 13 unresolved entries on 2026-12-01: cataphiles mostly ignore
+you, so no planned conversation, gossip or spoken directions; La Voisin is silent
+with text; the White Lady's dialogue is text; the operator asks in text and the
+player types the number. Named caller dialogue and its French/reset variations
+belong to one deferred puzzle branch that may be omitted. The man reading's
+proposed repeated nine-word passage remains undecided. The ending gets a bell on
+entering the final hall, no sound for finding the pack/light, silence during the
+ending, and music when leaving, with that music undecided. These later decisions
+override older voice/dialogue suggestions on the character cards. They are
+recorded direction; audio creation and gameplay changes remain deferred.
 
 [SOUND-SOURCES-BATCH-1.md](SOUND-SOURCES-BATCH-1.md) keeps the earlier 18 CC0 recording
 candidates for the first audio step: footsteps, water, clothing and movement,
@@ -293,7 +305,9 @@ The rest of the second floor that needs no words:
   on, coming from out of sight and going home when nobody is near; they wander (on the surveyed sheet, which nothing
   routes over, they walk on down the way they face) and sit for a while. Their headlamps light them. Stand still by
   one, looking at him, for a second and he points a whole arm toward the nearest way up, right about two times in
-  three. Swing at one and he runs. Their talk, which says who else they have seen, is sound, so left out.
+  three. Swing at one and he runs. The earlier plan for spoken encounter gossip/directions is retired:
+  Ric's later decision (2026-12-01) is that cataphiles mostly ignore you. The pointing gesture above
+  describes the current implementation, not a new requirement for spoken directions.
 - **The acolyte** (14): one walks a district in each part of the second floor (`acolyte1` in the lower quarry,
   `acolyte2` in the old workings), in a brown habit with the hood a hole and a tray of candles, lighting a candle in a
   niche every 6 m. Each burns twenty minutes and shrinks, so the trail says how long ago he passed; it goes out
