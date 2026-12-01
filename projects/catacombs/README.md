@@ -10,6 +10,17 @@ except the ones i said".
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is in `COMMANDS` and `EASTER_EGGS.md`, not `help`.
 
+The audio backlog is [SOUND-CHECKLIST.md](SOUND-CHECKLIST.md), covering actions,
+surfaces, each character's footsteps, attacks and voice, the Choir's praying, doors,
+lights and the full designed cast. Checklist only (Ric, 2026-12-01: "Don't make the
+sounds yet"); it does not authorize creating or implementing audio.
+
+[SOUND-SOURCES-BATCH-1.md](SOUND-SOURCES-BATCH-1.md) lists 18 CC0 recording
+candidates for the first audio step: footsteps, water, clothing and movement,
+including ladders. Ric requested source research later on 2026-12-01; the file has
+original download links, individual license checks, proposed uses and remaining
+gaps. Listening selection, audio creation and game integration are still pending.
+
 ## What Ric has settled (2026-11-30)
 
 - **2D first, 3D after, one game.** 2D is straight top down and is what a phone gets; on a computer
@@ -205,6 +216,41 @@ What waits for the next batches: the residents and the districts they own (so "n
 area" has nothing to keep you out of yet), the one who hums, the cross and the totem, and anything that is only a
 sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
 far ahead the swallower lies), `mobs.js` says so.
+
+### Who is down there: batch 2 (2026-12-01)
+
+Ric: "Push everything. When your at 99% on tokens or you finish": so the batches go on without stopping to play each,
+and are pushed as they are done. Batch 2 is the second floor's own scares, and the districts they live in:
+
+- **Whose district is whose** (`claim`, `ownerAt` in `mobs.js`): drawn from the world's dice when it starts and kept, so
+  it can be learned, told and marked. The Seven gets one tunnel district (remote, trodden or work) and the man reading
+  one district of the old workings, both on the second floor; every bone district on any floor below the first is the
+  wall dead's. A district is kept with points that really lie in it, because the district map is warped by noise and
+  its centre can be outside it. Later residents claim theirs the same way without moving these. Nothing on the scare
+  clock comes to you while you are in somebody's district.
+- **The Seven** (45): a black dot the size of a football in a tight tunnel of his district. Touch him and he unfolds,
+  seven legs, and comes through anything at up to 5.4 m/s (twice your run), going at a light he can see from 17 m, else
+  by sound (running 20 m, walking 11, careful 5, still never). He needs 4 m to get up to speed, and at speed he cannot
+  take a hard turn: he goes 2 to 3 m past the opening and has to start again. A hit and he lies relaxed five seconds;
+  three hits kill. Two minutes without finding anybody and he folds up where he is. His close-up when he kills you or
+  hits you and was not in your light in the last 30 s.
+- **The wall dead** (15): the walls of a bone district. Run with a shoulder against them for two seconds, all told in
+  that district (walking counts a quarter as fast, careful not at all; ten seconds of not touching and it is forgotten):
+  dust at one second, the skulls rattling at one and a half, then three or four brown skeletons come out of the wall,
+  leaving holes the shape of where they were, and their close-up. They come after the nearest, stop at the district's
+  edge, a blow each; a swing knocks one down for four seconds. When nobody has run in there for a minute they walk back
+  and climb in. Being knocked back by them does not count as running (it did at first, and kept them out for ever).
+- **The man reading** (13) **and the Mare** (47): an old man in a midnight-blue gown reading in a chalk circle with five
+  candles, in a room of his district. Step into the room and he looks up and shakes his head, and the Mare is there,
+  kills him and is gone; it does not touch you. For whoever was in the room, half an hour to an hour of pieces of it at
+  the very edge of the light (three fingers, the edge of the skull, hair, an arm), never twice from the same side,
+  further apart as it goes on and only while there is a light; go closer and there is nothing. At the end it runs at
+  you from behind (its sprinting footsteps are sound, so left out), its close-up, and it is over. It never hurts you.
+  Nobody who did not see him die sees any of it. He is back in another room two hours later.
+- The close-ups 45, 15 and 47 are copied in with the rest (`make-closeups.mjs`).
+
+Still to come: the rest of the second floor (cataphiles, the spiritists, La Voisin, the acolyte, the White Lady, the
+Ankou), the third and fourth floors, the one who hums, the cross and the totem, and the small things that moved.
 
 ### Four floors (2026-12-01)
 

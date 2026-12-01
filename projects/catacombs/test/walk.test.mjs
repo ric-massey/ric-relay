@@ -222,6 +222,50 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { const meta = readFileSync(new URL('../closeups/meta.js', import.meta.url), 'utf8'), src = readFileSync(new URL('../mobs.js', import.meta.url), 'utf8') + readFileSync(new URL('../core.js', import.meta.url), 'utf8');
     const called = [...new Set([...src.matchAll(/closeup\(p, (\d+)\)|type: "closeup", who: p\.id, n: (\d+)/g)].map(m => m[1] || m[2]))]; ok(called.length >= 4 && called.every(n => meta.includes(`"${n}":`)), `every close-up the rules call for is here (${called.join(', ')})`); }
 }
+/* ---- who is down there, batch 2: whose district is whose, and the second floor's scares ----
+   The Seven (45), the wall dead (15), the man reading (13) and the Mare (47), from the mockup's cards. */
+{ const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, seat = M.seat();
+  const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
+  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1 }); p.scare = { due: Infinity, last: null, at: -1e9 }; g.thing.mode = 'gone'; };
+  const near = (o) => { for (let r = 0; r < 60; r += 1.5) for (let a = 0; a < 6.28; a += .3) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (l.dist(x, y) > .45 && !l.known(x, y)) return [x, y]; } return [o.x, o.y]; };
+  ok(seat.seven && seat.reader && seat.seven.key !== seat.reader.key && M.ownerAt(1, seat.seven.x, seat.seven.y) === 'seven', `the Seven and the man reading each have a district of their own (${seat.seven && seat.seven.key}, ${seat.reader && seat.reader.key})`);
+  { const again = C.create(map, { game: 4 }).mobs.seat(), other = C.create(map, { game: 5 }).mobs.seat(); ok(again.seven.key === seat.seven.key && again.reader.key === seat.reader.key && (other.seven.key !== seat.seven.key || other.reader.key !== seat.reader.key), 'which is whose is drawn from the world and kept, and another world draws its own'); }
+  { stand(1, ...near(seat.seven)); const c = M.clock(p); c.due = g.time; g.take(); run(.5); ok(!g.take().some(e => e.type === 'visit') && M.ownerAt(1, p.x, p.y), 'nothing comes to you while you are in somebody\'s district'); }
+  // the Seven
+  { stand(1, ...near(seat.seven)); run(.5); const m = M.state.seven[0]; ok(m && m.phase === 'dot' && l.dist(m.x, m.y) < .75, 'the Seven lies as a dot in a tight tunnel of his district');
+    if (m) { // a light he can see from 17 m brings him; at full speed he cannot take a corner
+      stand(1, m.x + .3, m.y); g.take(); run(.05); ok(m.phase !== 'dot' && g.take().some(e => e.type === 'unfolds'), 'touch him and he comes');
+      Object.assign(m, { phase: 'chase', v: 0 }); p.x = m.x + .3; p.y = m.y; run(.1); ok(p.hp < 1 && m.phase === 'relax', 'a hit, and he lies relaxed'); run(MB.seven.relax + .2, {}); ok(m.phase !== 'relax', 'for five seconds');
+      let top = 0; Object.assign(m, { phase: 'chase', v: 0 }); const at = g.settle(l, m.x + 30, m.y) ? null : null; for (let k = 0; k < 120; k++) { const was = [m.x, m.y]; run(.1, { mx: 1, my: 0, pace: 'hurry', look: 0 }); top = Math.max(top, Math.hypot(m.x - was[0], m.y - was[1]) * 10); p.hp = 1; }
+      ok(top > 3 && top <= MB.seven.top + .05, `he hauls himself after you at up to ${MB.seven.top} m/s, twice your run (${top.toFixed(1)})`);
+      Object.assign(m, { phase: 'chase', lost: MB.seven.fold - .5, tx: m.x, ty: m.y }); p.lamp = false; stand(1, m.x + 40, m.y); p.lamp = false; run(1); ok(m.phase === 'dot', 'two minutes without finding anybody and he folds up again'); } }
+  { // he cannot take a corner at speed: he goes past the opening and has to come back
+    const S = C.create(map, { game: 4 }), q = S.me, sm = S.mobs; sm.seat(); let missed = 0; for (let n = 0; n < 6; n++) { const o = sm.seat().seven; const xy = near({ x: o.x + n * 7, y: o.y }); Object.assign(q, { level: 1, x: xy[0], y: xy[1], off: 60, out: false, dead: 0, climb: 0, hp: 1, lamp: true, up: 1 }); q.scare = { due: Infinity };
+      for (let k = 0; k < 60 && !sm.state.seven.length; k++) S.tick(1 / 60, {}); const m = sm.state.seven[0]; if (!m) continue; Object.assign(m, { phase: 'chase', v: 0, lost: 0 }); m.x = xy[0] + 20; m.y = xy[1]; const L2 = S.levels[1]; if (L2.dist(m.x, m.y) < .2) continue;
+      for (let k = 0; k < 60 * 15; k++) { S.tick(1 / 60, { mx: Math.cos(k / 50), my: Math.sin(k / 50), pace: 'hurry', look: k / 50 }); q.hp = 1; if (m.phase === 'miss') { missed++; break; } } }
+    ok(missed > 0, `at full speed he misses a hard turn (${missed} of 6 runs)`); }
+  // the wall dead
+  { let bz = null; const b = [-235, -195, 549, 429]; for (let x = b[0]; x < b[2] && !bz; x += 5) for (let y = b[1]; y < b[3] && !bz; y += 5) if (l.dist(x, y) > .4 && l.dist(x, y) < .9 && !l.known(x, y) && M.ownerAt(1, x, y) === 'walldead') bz = [x, y];
+    ok(bz, 'the bone districts are the wall dead\'s'); if (bz) { stand(1, ...bz); const key = (() => { const c = l.Q.district(p.x, p.y); return '1:' + c.I + ',' + c.J; })(); g.take();
+      p.speed = 2.7; M.touch.set(key, { amount: 0, last: g.time, fast: g.time }); const T = M.touch.get(key);
+      // a shoulder against the wall: walking a quarter as fast as running, careful not at all
+      const rate = (sp, keep) => { if (!keep) T.amount = 0; for (let k = 0; k < 60; k++) { p.x = bz[0]; p.y = bz[1]; let a = 0, best = 99; for (let u = 0; u < 6.28; u += .2) { const d = l.ray(p.x, p.y, u, 3); if (d < best) { best = d; a = u; } } p.x += Math.cos(a) * (best - .27); p.y += Math.sin(a) * (best - .27); p.speed = sp; M.tick(1 / 60); } return T.amount; };
+      const runR = rate(2.7), walkR = rate(1.39), carR = rate(.6); ok(runR > .9 && Math.abs(walkR / runR - .25) < .05 && carR === 0, `running against their wall counts, walking a quarter as fast, careful not at all (${runR.toFixed(2)}, ${walkR.toFixed(2)}, ${carR})`);
+      T.amount = 1.95; T.last = g.time; rate(2.7, true); const out = M.state.bones.filter(o => o.key === key); ok(out.length >= 3 && M.state.holes.length >= 3 && g.take().some(e => e.type === 'closeup' && e.n === 15), `two seconds of it and ${out.length} come out of the wall, leaving holes, and their faces`);
+      run(4); ok(p.hp < 1, 'they come after you, a blow each');
+      const o = out[0]; Object.assign(p, { dead: 0, hp: 1, out: false }); let a = 0, best = 0; for (let u = 0; u < 6.28; u += .2) { const d = l.ray(p.x, p.y, u, 2); if (d > best) { best = d; a = u; } }
+      for (const b of M.state.bones) Object.assign(b, { rest: 99 }); p.look = p.body = a; o.x = p.x + Math.cos(a) * .7; o.y = p.y + Math.sin(a) * .7; Object.assign(o, { phase: 'walk', path: [], think: 9 }); p.arm = 'bar'; p.swing = 0; g.swing(p); for (let k = 0; k < 60; k++) { o.x = p.x + Math.cos(a) * .7; o.y = p.y + Math.sin(a) * .7; g.tick(1 / 60, { look: a }); if (o.phase === 'down') break; }
+      ok(o.phase === 'down', 'a swing knocks one down');
+      for (const b of M.state.bones) Object.assign(b, { rest: 0, think: 0 }); T.fast = g.time - MB.walls.home - 1; stand(1, ...near({ x: bz[0] + 70, y: bz[1] })); p.speed = 0; for (let k = 0; k < 40 && M.state.bones.length; k++) run(1, {}, 1 / 10); ok(!M.state.bones.some(b => b.key === key), `a minute with nobody running and they walk back and climb in (${M.state.bones.map(b => b.phase + ' ' + Math.hypot(b.x - b.hx, b.y - b.hy).toFixed(1) + ' ' + (g.time - M.touch.get(key).fast | 0)).join(', ')})`); } }
+  // the man reading and the Mare
+  { stand(1, ...near(seat.reader)); run(.5); const m = M.state.reader[0]; ok(m && m.phase === 'reading', 'the man reading is in a room of his district, in his circle');
+    if (m) { stand(1, m.x + 1.6, m.y); g.take(); run(.4); ok(m.phase === 'looks', 'step into the room and he looks up'); run(MB.reader.look + MB.reader.mare + .3); const ev = g.take();
+      ok(m.phase === 'dead' && ev.some(e => e.type === 'readerdies') && p.hp === 1 && p.mare, 'and the Mare kills him, does not touch you, and stays with you');
+      const h = p.mare, n = h.left; let pieces = 0, sides = [], ran = false; for (let k = 0; k < 3600 * 1.2 && p.mare; k++) { p.charge = 1; g.tick(1, { look: k / 37 }); for (const e of g.take()) { if (e.type === 'piece') pieces++; if (e.type === 'closeup' && e.n === 47) ran = true; } }
+      ok(pieces === n && n >= 5 && n <= 10 && h.sides.every((v, i) => !i || v !== h.sides[i - 1]), `${pieces} pieces of it at the edge of your light, never twice from the same side`);
+      ok(ran && !p.mare && p.hp === 1, 'and at the end it runs at you, and is gone, and does not hurt you');
+      const q = g.join(); Object.assign(q, { level: 1, x: m.x + 30, y: m.y, out: false }); ok(!q.mare, 'nobody who did not see him die sees any of it'); } }
+}
 /* ---- the whole world ---- */
 {
   const G = require('../ground.js'), seed = 1859, L = G.LEVELS.length;

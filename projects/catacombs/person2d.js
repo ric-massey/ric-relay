@@ -149,6 +149,44 @@
       for (let n = 0; n < 5; n++) { const a = (n - 2) * .55 + Math.PI, x = .04 + Math.cos(a) * .08, y = Math.sin(a) * .08; oval(x, y, .024, .024, [[200, 186, 150], [228, 218, 190], [244, 238, 220]], false); if (!m.out) lit(() => oval(x, y, .015 + .003 * Math.sin(t * 13 + n), .015, [[255, 170, 60], [255, 214, 120], [255, 244, 200]], false)); }
       ctx.putImageData(img, 0, 0); return canvas;
     }
+    /* Batch 2 (mobs.js). */
+    const INK = [[8, 7, 8], [16, 14, 16], [30, 27, 30]], LEG = [[24, 22, 24], [40, 37, 40], [62, 58, 62]], BONEW = [[104, 82, 56], [150, 122, 86], [190, 164, 122]], GOWN = [[20, 22, 40], [32, 36, 62], [52, 58, 92]], HAIRG = [[110, 108, 104], [150, 148, 144], [190, 188, 184]], MARE = [[140, 136, 126], [186, 182, 170], [222, 218, 206]], HAIRD = [[10, 9, 10], [20, 18, 20], [36, 32, 34]];
+    /* The Seven: a dot the size of a football; unwrapped, seven legs longer than your arm taking hold of the walls. */
+    function seven(m, light, t) {
+      px.fill(0); dim = light; warm = .5; turn(m.dir || 0);
+      if (m.phase === "dot") { oval(0, 0, .11, .11, INK); ctx.putImageData(img, 0, 0); return canvas; }
+      const g = m.gait || 0; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + .3 * Math.sin(g * 3 + k * 1.7), L = .55 + .1 * Math.sin(g * 4 + k), kx = Math.cos(a) * L * .5, ky = Math.sin(a) * L * .5 + .05 * Math.sin(g * 5 + k);
+        cap(0, 0, kx, ky, .03, LEG); cap(kx, ky, Math.cos(a) * L, Math.sin(a) * L, .02, LEG); }
+      oval(0, 0, .14, .13, INK); ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* The wall dead: brown skeletons, whoever was nearest, out of a wall of skulls. Knocked down, lying there. */
+    function bonewalker(b, light, t) {
+      px.fill(0); dim = light; warm = .6; turn(b.dir || 0); const s = Math.sin((b.gait || 0) * 5), q = b.phase === "out" ? Math.min(1, b.t) : 1;
+      if (b.phase === "down") { cap(-.3, 0, .2, 0, .07, BONEW); oval(.3, 0, .08, .07, BONEW); for (const e of [-1, 1]) { cap(-.1, e * .05, -.05, e * .25, .02, BONEW); cap(-.3, e * .04, -.55, e * .12, .022, BONEW); } ctx.putImageData(img, 0, 0); return canvas; }
+      for (const e of [-1, 1]) { const st = s * e * .12; cap(-.04, e * .07, -.18 + st, e * .09, .022, BONEW); cap(.0, e * .17, .22 * q + st * -.5, e * .2, .02, BONEW); }
+      for (let n = 0; n < 4; n++) cap(-.06 + n * .035, -.12, -.06 + n * .035, .12, .012, BONEW, false); cap(-.12, 0, .1, 0, .025, BONEW, false);
+      oval(.08, 0, .085, .08, BONEW); for (const e of [-1, 1]) oval(.12, e * .03, .018, .016, PIT, false); ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* The man reading: old, gray-haired, a midnight-blue gown, a book held open. Dead, he lies across the circle. */
+    function reader(m, light, t) {
+      px.fill(0); dim = light; warm = 1; turn((m.dir || 0) + (m.turn || 0) * .3);
+      if (m.phase === "dead") { turn(m.dir || 0); cap(-.25, .1, .25, -.05, .14, GOWN); oval(.38, -.08, .1, .09, HAIRG); for (const e of [-1, 1]) cap(.1, e * .14, .25, e * .3, .045, GOWN); box(.5, .25, .07, .05, .01, PAPERS); ctx.putImageData(img, 0, 0); return canvas; }
+      oval(-.02, 0, .17, .24, GOWN); for (const e of [-1, 1]) cap(.02, e * .17, .2, e * .08, .05, GOWN); box(.26, 0, .06, .1, .01, PAPERS); cap(.26, -.09, .26, .09, .008, [[60, 40, 30], [80, 56, 40], [100, 72, 52]], false);
+      oval(.02, 0, .115, .11, HAIRG); oval(.0, 0, .07, .07, [[150, 128, 112], [180, 160, 142], [206, 188, 170]], false); ring(.02, 0, .108, .008, [[150, 118, 40], [196, 160, 64], [230, 200, 110]]);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    const PAPERS = [[170, 160, 132], [206, 198, 172], [232, 226, 206]];
+    /* The Mare: a long bare skull like a horse's on a neck too long, pale three-fingered arms, a body of hair and dark.
+       Mostly only a piece of it: three fingers round a corner, the edge of the skull, hair, one arm drawn back. */
+    function mare(o, light, t) {
+      px.fill(0); dim = light; warm = .3; turn(o.dir || o.a || 0); const k = o.kind;
+      const skull = () => { cap(.12, 0, .42, 0, .07, MARE); oval(.12, 0, .1, .09, MARE); for (const e of [-1, 1]) oval(.18, e * .05, .02, .016, PIT, false); for (let n = 0; n < 4; n++) cap(.32 + n * .03, -.03, .32 + n * .03, .03, .006, PIT, false); };
+      const fingers = (x, y, a) => { for (const f of [-.25, 0, .25]) cap(x, y, x + Math.cos(a + f) * .2, y + Math.sin(a + f) * .2, .012, MARE, false); };
+      if (k === "fingers") fingers(0, 0, 0); else if (k === "skull") skull(); else if (k === "hair") { for (let n = 0; n < 9; n++) cap(-.2, (n - 4) * .04, .15 + .05 * Math.sin(t * 3 + n), (n - 4) * .05, .018, HAIRD, false); } else if (k === "arm") { cap(-.3, 0, .15, 0, .03, MARE); fingers(.15, 0, 0); }
+      else { const go = o.run != null ? Math.sin(t * 22) : 0; oval(-.2, 0, .24, .2, HAIRD); for (let n = 0; n < 8; n++) cap(-.35, (n - 3.5) * .05, -.6 - .05 * Math.sin(t * 9 + n), (n - 3.5) * .07, .02, HAIRD, false); cap(-.05, 0, .12, 0, .04, HAIRD);
+        for (const e of [-1, 1]) { cap(-.1, e * .16, .2 + go * e * .1, e * .26, .028, MARE); fingers(.2 + go * e * .1, e * .26, 0); } skull(); }
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -297,7 +335,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop, buried, waxman };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);

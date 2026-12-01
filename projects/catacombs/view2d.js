@@ -198,11 +198,17 @@ void main(){
       for (const d of MS.drops) if (d.level === p.level && Math.abs(d.x - p.x) < 20 && Math.abs(d.y - p.y) < 20) disc(c, gx, gy, d.x, d.y, .03 + hq(d.x * 100 | 0, 1) * .02, () => "rgb(206,166,96)");
       for (const m of MS.wax) if (m.level === p.level && m.phase === "melt") disc(c, gx, gy, m.x, m.y, .15 + .4 * Math.min(1, m.t / 3), (u, v, k) => k > .8 ? "rgb(150,106,48)" : "rgb(206,166,100)");
       for (const k of MS.candles) if (k.level === p.level) { disc(c, gx, gy, k.x, k.y, .035, () => "rgb(214,204,176)"); }
+      // the holes the wall dead left, the shape of where they were; the reader's chalk circle and five candles
+      for (const h of MS.holes) if (h.level === p.level) disc(c, gx, gy, h.x, h.y, .3, (u, v, k) => k > .8 ? "rgb(40,32,24)" : "rgb(6,5,4)");
+      for (const m of MS.reader) if (m.level === p.level) { disc(c, gx, gy, m.x, m.y, .95, (u, v, k) => k > .93 ? "rgb(214,212,200)" : null); for (let n = 0; n < 5; n++) { const a = n / 5 * 6.283 + .3; disc(c, gx, gy, m.x + Math.cos(a) * .95, m.y + Math.sin(a) * .95, .04, () => "rgb(214,204,176)"); } }
     }
     /* In the air, drawn over: the candles' flames while they burn, breath crossing the beam, chalk dust still falling. */
     function air(c, p, gx, gy, t, li) {
       const MS = world.mobs.state, now = world.time;
       for (const k of MS.candles) if (k.level === p.level && now < k.out) { c.fillStyle = "rgb(255,214,120)"; c.fillRect(Math.round(k.x / MM - gx), Math.round(k.y / MM - gy) - 1, 1, 2); }
+      for (const m of MS.reader) if (m.level === p.level && m.phase !== "dead") for (let n = 0; n < 5; n++) { const a = n / 5 * 6.283 + .3; c.fillStyle = "rgb(255,214,120)"; c.fillRect(Math.round((m.x + Math.cos(a) * .95) / MM - gx), Math.round((m.y + Math.sin(a) * .95) / MM - gy) - 1, 1, 2); }
+      // dust off a bone wall somebody is running against, and at one and a half seconds the skulls rattle
+      for (const d of MS.dust) if (d.level === p.level) { const k = bright(p, d.x, d.y, li); if (k < .05) continue; c.globalAlpha = Math.min(.8, k) * (1 - (now - d.t) / 1.5); c.fillStyle = d.rattle ? "rgb(200,184,150)" : "rgb(150,138,116)"; c.fillRect(Math.round(d.x / MM - gx + (d.rattle ? Math.sin(t * 60) : 0)), Math.round(d.y / MM - gy + (now - d.t) * 6), 1, 1); } c.globalAlpha = 1;
       for (const b of MS.breath) if (b.level === p.level) { const age = (now - b.t) / 2; for (let n = 0; n < 40; n++) { const s = hq(n, 3) - .5, x = b.x + Math.cos(b.a) * (age * 1.2 - .6 + s * .5) + (hq(n, 5) - .5) * .25, y = b.y + Math.sin(b.a) * (age * 1.2 - .6 + s * .5) + (hq(n, 6) - .5) * .25, k = world.shone(p, x, y);
           if (k < .05) continue; c.globalAlpha = Math.min(.5, k * 1.6) * Math.sin(Math.PI * Math.min(1, age)); c.fillStyle = "rgb(210,214,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
       for (const d of MS.chalk) if (d.level === p.level) { const age = now - d.t; for (let n = 0; n < 14; n++) { const f = ((age * .7 + hq(n, 2)) % 1), x = d.x + (hq(n, 8) - .5) * .3, y = d.y + (hq(n, 9) - .5) * .3 + f * .25, k = bright(p, x, y, li); if (k < .05) continue; c.globalAlpha = Math.min(1, k) * (1 - age / 6) * (1 - f); c.fillStyle = "rgb(226,226,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
@@ -386,6 +392,13 @@ void main(){
       if (MS) {
         for (const m of MS.buried) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase")) { const b = Math.min(1, bright(p, m.x, m.y, li)) * shut * s.gain; if (b > .012) put(paint.buried(m, b, t), m.x, m.y); }
         for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (world.sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
+        // batch 2: the Seven, the wall dead, the man reading (lit by his own candles), and the Mare for those it haunts
+        const lit = (x, y, floor) => Math.max(floor, Math.min(1, bright(p, x, y, li))) * shut * s.gain;
+        for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.seven(m, b, t), m.x, m.y, m.phase === "dot" ? actx : ctx); }
+        for (const o of MS.bones) if (o.level === p.level) { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
+        for (const m of MS.reader) if (m.level === p.level && (world.sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
+        for (const o of MS.pieces) if (o.who === p.id && o.level === p.level) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
+        for (const o of MS.mares) if (o.level === p.level && (o.kill || o.run === p.id)) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };

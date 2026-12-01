@@ -661,6 +661,7 @@
         thing.vx += Math.cos(p.look) * 3; thing.vy += Math.sin(p.look) * 3; hits.push("thing");
         events.push({ type: "struck", who: p.id, it: true }); if (thing.harm >= 1) { thing.harm = 0; leave(120 + rnd() * 90); events.push({ type: "drove", who: p.id }); }
       }
+      if (mobs) hits.push(...mobs.struck(p, inArc));
       if (!hits.length) events.push({ type: "struck", who: p.id, it: false });
       return hits;
     }
@@ -709,7 +710,8 @@
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
-    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, floorAt, putOut, prints, marks, thing, place, farLight,
+    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, game, h32: Ground.h32,
+      district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
       setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box }) : null;
     return { RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }

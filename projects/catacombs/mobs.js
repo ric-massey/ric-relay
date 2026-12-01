@@ -29,14 +29,19 @@
     small: [120, 300], smallRepeat: 30 * 60, smallAfter: 90,
     buried: { feel: 5, again: 3, bulge: 3, grab: 1, hand: 1, speed: 2.4, lost: 3, gives: 60, fist: 3.2 },
     swallower: { shut: 3, busy: 60, life: 180, lose: 2 },
-    wax: { step: 6, walk: 1.2, melt: 12, meltAt: 5, strike: 1.4, seal: 300, life: 240, drops: .7 }
+    wax: { step: 6, walk: 1.2, melt: 12, meltAt: 5, strike: 1.4, seal: 300, life: 240, drops: .7 },
+    /* Batch 2: the second floor's residents. The Seven (45), the wall dead (15), the man reading (13) and the Mare (47). */
+    seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 5, fold: 120, corner: .9, fast: 3.5 },
+    walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, home: 60, down: 4 },
+    reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 1.6 },
+    near: 60   // where nobody is within this many metres, the residents are not stepped (the mockup's "Online")
   };
   const VISITORS = ["thing", "buried", "swallower", "wax"];
   const SMALL = ["farlight", "candles", "wetprints", "chalk", "breath", "myprints", "dip"];
 
   function create(w) {
     const R = w.RULES, rnd = w.rnd, now = w.now, events = w.events;
-    const state = { buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [] };
+    const state = { buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -226,19 +231,159 @@
       return false;
     }
 
+    /* ---- whose district is whose (the mockup's "Areas") ----
+       Drawn when the world starts and kept, so people can learn it: one district each for the Seven and the man
+       reading on the second floor, and every bone district on any floor below the first is the wall dead's. Later
+       batches add their own residents the same way, without moving these. */
+    const RES = { seven: { level: 1, ok: c => ["remote", "trodden", "work"].includes(c.kind) }, reader: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" } };
+    const owned = new Map(), seat = {}, claimed = {};
+    const dkey = (L, c) => L + ":" + c.I + "," + c.J;
+    function claim(L) {
+      if (claimed[L]) return; claimed[L] = true; const b = w.box(L), seen = new Map();
+      // a district is warped by noise round its centre, so each is kept with points that really are in it
+      for (let x = b[0]; x < b[2]; x += 9) for (let y = b[1]; y < b[3]; y += 9) { const c = w.district(L, x, y); if (!c) continue; const k = dkey(L, c); if (!seen.has(k)) seen.set(k, { c, at: [] }); seen.get(k).at.push([x, y]); }
+      const all = [...seen.values()].sort((a, b) => a.c.I - b.c.I || a.c.J - b.c.J).map(o => Object.assign(Object.create(o.c), { at: o.at }));
+      for (const name in RES) { if (RES[name].level !== L) continue; const can = all.filter(c => RES[name].ok(c) && !owned.has(dkey(L, c)) && Math.hypot(c.x - (b[0] + b[2]) / 2, c.y - (b[1] + b[3]) / 2) < 300);
+        if (!can.length) continue; const c = can[Math.floor(w.h32(L, name.length * 31, w.game * 7 + 900) * can.length)]; owned.set(dkey(L, c), name); const mid = c.at[c.at.length >> 1]; seat[name] = { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
+    }
+    function ownerAt(L, x, y) { if (L < 1) return null; const c = w.district(L, x, y); if (!c) return null; if (c.kind === "bones") return "walldead"; claim(L); return owned.get(dkey(L, c)) || null; }
+    const sameDistrict = (L, x, y, key) => { const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
+    /* A spot in a district: open by `lo` to `hi` metres, off the surveyed sheet, the best of a few tries. */
+    function spotIn(L, key, c, lo, hi, salt) {
+      const l = w.levels[L]; let best = null;
+      for (let n = 0; n < 1500; n++) { const o = c.at[Math.floor(w.h32(n, salt + 3, w.game + 29) * c.at.length)], a = w.h32(n, salt, w.game + 31) * 6.283, d = Math.sqrt(w.h32(salt, n, w.game + 37)) * 9, x = o[0] + Math.cos(a) * d, y = o[1] + Math.sin(a) * d, f = l.dist(x, y);
+        if (f < lo || f > hi || l.known(x, y) || !sameDistrict(L, x, y, key)) continue; if (!best || (hi > 5 ? f > best.f : true)) best = { x, y, f }; if (hi < 5 && best) break; }
+      return best;
+    }
+    const nearAny = (L, x, y, r) => w.players.some(q => !q.out && !q.dead && q.level === L && Math.hypot(q.x - x, q.y - y) < r);
+    const noise = q => q.speed > 2 ? "run" : q.speed > .9 ? "walk" : q.speed > .25 ? "careful" : null;
+
+    /* ---- the Seven (45): a black dot the size of a football in tight tunnels. Touch him and he comes, through anything,
+       at twice your running pace, but he carries his weight: 4 m to get up to speed, and at full speed he cannot take a
+       corner. He goes at a light he can see from 17 m, else by sound. A hit and he lies relaxed five seconds. Two
+       minutes without finding anybody and he folds up where he is. ---- */
+    function tickSeven(dt) {
+      const S = MOBS.seven, own = seat.seven; if (!own) return; let m = state.seven[0];
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, .3, .72, 45); if (!at) { seat.seven = null; return; }
+        m = { level: own.level, x: at.x, y: at.y, phase: "dot", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {} }; state.seven.push(m); }
+      if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; m.t += dt; const l = w.levels[m.level];
+      if (m.phase === "dot") { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { Object.assign(m, { phase: "chase", v: 0, t: 0, lost: 0, path: [] }); scared(q); events.push({ type: "unfolds", who: q.id }); } return; }
+      if (m.phase === "relax") { if (m.t > S.relax) Object.assign(m, { phase: "chase", t: 0, v: 0 }); return; }
+      // what he goes for: a light he can see, else the loudest he can hear
+      let tgt = null, best = 1e9;
+      for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), lit = w.power(q) > 0 && w.lifted(q) > .5 && d < S.light && w.open(m.level, m.x, m.y, q.x, q.y), n = noise(q), heard = n && d < S.hear[n];
+        if (w.shone(q, m.x, m.y) > .05) m.lit[q.id] = w.now(); if ((lit || heard) && d < best) { best = d; tgt = q; } }
+      if (tgt) { m.lost = 0; m.tx = tgt.x; m.ty = tgt.y; } else { m.lost += dt; if (m.lost > S.fold) { Object.assign(m, { phase: "dot", v: 0 }); return; } }
+      if (m.tx == null) return;
+      if (m.phase === "miss") { const s = m.v * dt, q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); m.v = Math.max(0, m.v - 7 * dt); m.left -= s; if (q && s > 0) { [m.x, m.y] = q; m.gait += s; } if (m.left <= 0 || m.v < .3 || !q) Object.assign(m, { phase: "chase", v: 0 }); return; }
+      m.think -= dt; if (m.think <= 0) { m.think = .3; m.path = w.route(l, m.x, m.y, m.tx, m.ty, false, .12); }
+      let g = m.path[0]; while (g && Math.hypot(g[0] - m.x, g[1] - m.y) < .3) { m.path.shift(); g = m.path[0]; }
+      if (g) { // the way ahead turns hard at speed: he goes on past the opening
+        const k = m.path[Math.min(3, m.path.length - 1)], want = Math.atan2(k[1] - m.y, k[0] - m.x), turn = Math.abs(Math.atan2(Math.sin(want - m.dir), Math.cos(want - m.dir)));
+        if (m.v > S.fast && turn > S.corner) { const r = l.ray(m.x, m.y, m.dir, 3.2); Object.assign(m, { phase: "miss", left: Math.max(.3, Math.min(2 + w.h32(m.x * 9 | 0, m.y * 9 | 0, 5), r - .25)) }); return; }
+        m.dir = Math.atan2(g[1] - m.y, g[0] - m.x); m.v = Math.min(S.top, m.v + S.top * S.top / (2 * S.ramp) * dt); const L = Math.hypot(g[0] - m.x, g[1] - m.y), s = Math.min(L, m.v * dt), q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); if (q) { m.gait += Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; }
+      } else m.v = 0;
+      for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && !q.climb && Math.hypot(q.x - m.x, q.y - m.y) < .6) {
+        w.hurt(q, R.blow, Math.atan2(q.y - m.y, q.x - m.x)); scared(q); if (q.dead || w.now() - (m.lit[q.id] || -1e9) > 30) closeup(q, 45); Object.assign(m, { phase: "relax", t: 0, v: 0 }); break; }
+    }
+
+    /* ---- the wall dead (15): the walls of a bone district. Two seconds of running with a shoulder against them, all told
+       in one district (walking a quarter as fast, careful not at all; ten seconds of touching nothing and it is
+       forgotten), and they come out: dust at one second, the skulls rattling at one and a half. They go for the nearest
+       and stop at the district's edge; a blow each, three kill. A swing knocks one down. When nobody has moved fast in
+       there for a minute they walk back and climb in. ---- */
+    const touch = new Map();
+    function tickWalls(dt) {
+      const W = MOBS.walls;
+      for (const p of w.players) {
+        if (p.out || p.dead || p.level < 1 || ownerAt(p.level, p.x, p.y) !== "walldead") continue; const l = w.levels[p.level], c = w.district(p.level, p.x, p.y), key = dkey(p.level, c);
+        const a = touch.get(key) || { amount: 0, last: -1e9, fast: w.now() }; touch.set(key, a); const n = p.hit > 0 ? null : noise(p); if (n === "run") a.fast = w.now();   // knocked back is not running
+        const against = l.dist(p.x, p.y) < R.body + .07, rate = against ? (n === "run" ? 1 : n === "walk" ? W.walkRate : 0) : 0;
+        if (rate) { a.amount += rate * dt; a.last = w.now(); if (a.amount > 1 && w.rnd() < dt * 12) state.dust.push({ level: p.level, x: p.x + (w.rnd() - .5) * .6, y: p.y + (w.rnd() - .5) * .6, t: w.now(), rattle: a.amount > 1.5 }); }
+        if (w.now() - a.last > W.forget) a.amount = 0;
+        if (a.amount >= W.wake && !state.bones.some(b => b.key === key)) { a.amount = 0; wake(p, key); }
+      }
+      for (let i = state.dust.length; i--;) if (w.now() - state.dust[i].t > 1.5) state.dust.splice(i, 1);
+      for (const b of state.bones.slice()) tickBone(b, dt);
+    }
+    function wake(p, key) {
+      const l = w.levels[p.level], n = 3 + Math.floor(w.rnd() * 2); let made = 0;
+      for (let k = 0; k < 24 && made < n; k++) { const a = p.body + Math.PI + (k / 24 - .5) * 5.5, d = l.ray(p.x, p.y, a, 6); if (d > 5.9 || d < .55) continue;
+        const hx = p.x + Math.cos(a) * d, hy = p.y + Math.sin(a) * d, x = p.x + Math.cos(a) * (d - .3), y = p.y + Math.sin(a) * (d - .3); if (state.bones.some(b => Math.hypot(b.hx - hx, b.hy - hy) < .8)) continue;
+        state.bones.push({ level: p.level, key, x, y, hx, hy, dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() }); state.holes.push({ level: p.level, x: hx, y: hy, t: w.now() }); made++; }
+      if (made) { scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
+    }
+    function tickBone(b, dt) {
+      const W = MOBS.walls, l = w.levels[b.level], a = touch.get(b.key); b.t += dt; b.rest = Math.max(0, b.rest - dt);
+      if (b.phase === "out") { if (b.t > 1) Object.assign(b, { phase: "walk", t: 0 }); return; }
+      if (b.phase === "down") { if (b.t > W.down) Object.assign(b, { phase: "walk", t: 0 }); return; }
+      if (b.phase !== "back" && a && w.now() - a.fast > W.home) Object.assign(b, { phase: "back", path: [] });
+      let tgt = null, bd = 1e9; if (b.phase === "walk") for (const q of w.players) { if (q.level !== b.level || q.out || q.dead || !sameDistrict(q.level, q.x, q.y, b.key)) continue; const d = Math.hypot(q.x - b.x, q.y - b.y); if (d < bd) { bd = d; tgt = q; } }
+      const gx = b.phase === "back" ? b.hx : tgt ? tgt.x : null, gy = b.phase === "back" ? b.hy : tgt ? tgt.y : null; if (gx == null) return;
+      if (b.phase === "back" && Math.hypot(b.x - b.hx, b.y - b.hy) < .75) { state.bones.splice(state.bones.indexOf(b), 1); const h = state.holes.find(o => o.x === b.hx && o.y === b.hy); if (h) state.holes.splice(state.holes.indexOf(h), 1); return; }
+      b.think -= dt; if (b.think <= 0) { b.think = .4; b.path = w.route(l, b.x, b.y, gx, gy, false); }
+      let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
+      if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, W.speed * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
+      if (tgt && bd < .6 && !b.rest && !tgt.climb) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); b.rest = W.rest; scared(tgt); }
+    }
+    /* A swing that lands on one knocks it down for a few seconds. `inArc` is core.js's test for the swing. */
+    function struck(p, inArc) { const hit = []; for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones"); } return hit; }
+
+    /* ---- the man reading (13) and the Mare (47) ----
+       He reads in a chalk circle with five candles, in a room in his district. Step into the room and he looks up, has
+       time to shake his head, and the Mare comes from nowhere, kills him and is gone; it does not touch you. Then for
+       half an hour to an hour, for whoever was in the room, pieces of it at the very edge of the light: three fingers,
+       the edge of the skull, hair, an arm, never twice the same way and further apart as it goes on. At the end it runs
+       at you from behind (the sprinting footsteps are sound, so left out), and is gone. He is back two hours later in
+       another room. Only those who saw him die see any of it. ---- */
+    function tickReader(dt) {
+      const R2 = MOBS.reader, own = seat.reader; if (!own) return; let m = state.reader[0];
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, 1.8, 9, 13 + (w.game % 97)); if (!at) { seat.reader = null; return; }
+        m = { level: own.level, x: at.x, y: at.y, phase: "reading", t: 0, back: 0, dir: w.rnd() * 6.283, turn: 0 }; state.reader.push(m); }
+      m.t += dt;
+      if (m.phase === "dead") { if (w.now() > m.back) { state.reader.length = 0; } return; }
+      if (m.phase === "reading") { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R2.room && w.open(m.level, m.x, m.y, q.x, q.y)) { Object.assign(m, { phase: "looks", t: 0, dir: Math.atan2(q.y - m.y, q.x - m.x) }); break; } return; }
+      if (m.phase === "looks") { m.turn = Math.sin(m.t * 14) * .5; if (m.t > R2.look) { Object.assign(m, { phase: "mare", t: 0 }); state.mares.push({ level: m.level, x: m.x - Math.cos(m.dir) * .6, y: m.y - Math.sin(m.dir) * .6, dir: m.dir, t: w.now(), kill: true }); } return; }
+      if (m.phase === "mare" && m.t > R2.mare) {
+        Object.assign(m, { phase: "dead", t: 0, back: w.now() + R2.back }); events.push({ type: "readerdies", level: m.level, x: m.x, y: m.y });
+        for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < 12 && w.open(m.level, m.x, m.y, q.x, q.y)) { haunt(q); scared(q); }
+      }
+    }
+    /* Haunted: pieces of it, then the run at the end. Used by the spiritists' table too, when that comes. */
+    function haunt(q) { const R2 = MOBS.reader, n = Math.round(span(R2.pieces)), until = w.now() + span(R2.haunt); q.mare = { until, left: n, next: w.now() + 40 + w.rnd() * 80, sides: [] }; }
+    function tickHaunts(dt) {
+      const R2 = MOBS.reader;
+      for (const q of w.players) { const h = q.mare; if (!h || q.out || q.dead) continue;
+        if (h.left > 0 && w.now() >= h.next && w.power(q) > 0 && w.lifted(q) > .5) {
+          // at the very edge of the light, never twice from the same side; the gaps grow
+          const side = [-1, 1].find(s => h.sides[h.sides.length - 1] !== s) || 1, a = q.look + side * R.beamEdge * (.8 + .2 * w.rnd()), d = Math.min(w.reachOf(q) - .2, w.levels[q.level].ray(q.x, q.y, a, 6) - .15);
+          if (d > 1.2) { state.pieces.push({ who: q.id, level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, a: a + Math.PI, kind: ["fingers", "skull", "hair", "arm"][Math.floor(w.rnd() * 4)], t: w.now() }); h.sides.push(side); h.left--; const gap = (h.until - w.now()) / (h.left + 1); h.next = w.now() + gap * (.7 + .6 * w.rnd()); events.push({ type: "piece", who: q.id }); }
+          else h.next = w.now() + 5;
+        }
+        if (h.left <= 0 && w.now() >= Math.min(h.next, h.until) && !h.ran) { h.ran = true; const a = q.look + Math.PI, d = Math.min(8, w.levels[q.level].ray(q.x, q.y, a, 9) - .3); state.mares.push({ level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, dir: a + Math.PI, t: w.now(), run: q.id, from: [q.x + Math.cos(a) * d, q.y + Math.sin(a) * d] }); }
+      }
+      for (let i = state.pieces.length; i--;) { const o = state.pieces[i], q = w.players[o.who]; if (w.now() - o.t > R2.show || !q || Math.hypot(q.x - o.x, q.y - o.y) < 2) state.pieces.splice(i, 1); }
+      for (let i = state.mares.length; i--;) { const o = state.mares[i];
+        if (o.run != null) { const q = w.players[o.run], u = Math.min(1, (w.now() - o.t) / R2.run); if (!q) { state.mares.splice(i, 1); continue; } o.x = o.from[0] + (q.x - o.from[0]) * u; o.y = o.from[1] + (q.y - o.from[1]) * u; o.dir = Math.atan2(q.y - o.y, q.x - o.x);
+          if (u >= 1) { closeup(q, 47); q.mare = null; scared(q); events.push({ type: "mareran", who: q.id }); state.mares.splice(i, 1); } }
+        else if (w.now() - o.t > MOBS.reader.mare + .2) state.mares.splice(i, 1); }
+    }
+
     /* ---- every step ---- */
     function tick(dt) {
       const t = now();
       for (const m of state.buried.slice()) tickBuried(m, dt);
       for (const m of state.swallower.slice()) tickSwallower(m, dt);
       for (const m of state.wax.slice()) tickWax(m, dt);
+      for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
+      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
       for (let i = state.chalk.length; i--;) if (t - state.chalk[i].t > 6) state.chalk.splice(i, 1);
       for (let i = state.drops.length; i--;) if (t - state.drops[i].t > 600) state.drops.splice(i, 1);
       for (const p of w.players) {
         if (p.out || p.dead) continue; const c = clock(p);
-        if (!below(p) || after(p) || t < c.due) continue;
+        if (!below(p) || after(p) || t < c.due || ownerAt(p.level, p.x, p.y)) continue;
         // the clock has run out: one of the four comes, never the one that came last, and only where it can be
         const pick = VISITORS.filter(v => v !== c.last && can(v, p)).sort(() => rnd() - .5);
         let came = null; for (const v of pick) if ((v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : wax(p))) { came = v; break; }
@@ -258,10 +403,11 @@
     /* Lights of their own: the five candles in the wax man's head, and the row of candles before they go out. */
     function lights(level) {
       const o = []; for (const m of state.wax) if (m.level === level && m.phase !== "melt") o.push({ x: m.x, y: m.y, r: 1.5, i: .38, c: 2, s: .41 });
-      for (const c of state.candles) if (c.level === level && now() < c.out) o.push({ x: c.x, y: c.y, r: 1.3, i: .3, c: 2, s: (c.x * 3.1) % 1 }); return o;
+      for (const c of state.candles) if (c.level === level && now() < c.out) o.push({ x: c.x, y: c.y, r: 1.3, i: .3, c: 2, s: (c.x * 3.1) % 1 });
+      for (const m of state.reader) if (m.level === level && m.phase !== "dead") o.push({ x: m.x, y: m.y, r: 2.6, i: .5, c: 2, s: .77 }); return o;
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL };
 });
