@@ -54,8 +54,8 @@ listening-approved final assets.
 Multiple links can be alternatives or material for different phases of an action;
 they are not instructions to play all the recordings together. The pass covers all
 805 original checklist entries, including retired proposals preserved as decisions.
-709 entries have candidate/reference links using 162 sources/packs; the full index
-retains 168 researched sources (167 CC0 and one public-domain recording), including
+710 entries have candidate/reference links using 163 sources/packs; the full index
+retains 169 researched sources (168 CC0 and one public-domain recording), including
 six earlier references that are no longer assigned to a cue. Other entries record
 playback, silence, text-only interactions, removed requirements or pending decisions.
 A link does not mean the cue is finished; casting and arrangement limitations beside
@@ -70,8 +70,9 @@ Ric's subsequent decisions replace the former list of 13 unresolved entries:
   should mostly ignore the player.
 - La Voisin is **silent with text**. The White Lady's dialogue is **text**. The
   operator's number request is **text with a typed response**.
-- The man reading's repeated nine-word passage remains **undecided**, including
-  whether/how that proposed audio is wanted.
+- The man reading **whispers words you cannot understand** (Ric, 2026-12-01).
+  This replaces the earlier nine-word passage: no written line or exact word count.
+  [S169](https://freesound.org/people/frosthardr/sounds/346638/) is a CC0 gibberish/whisper candidate.
 - Named callers and extra French caller variations are **deferred and may be
   omitted**. Both entries refer to the same proposed switchboard dialogue branch.
 - Entering the final hall gets a **bell**: [S168](https://freesound.org/people/kgeshev/sounds/378799/)
@@ -79,8 +80,8 @@ Ric's subsequent decisions replace the former list of 13 unresolved entries:
   itself is **silent**. Leaving gets **music, with the track/style undecided**.
 
 These decisions are Ric's, 2026-12-01, following the numbered unresolved list.
-There are now **two undecided audio concepts** from that list (the reading passage
-and exit music), plus **two deferred caller checklist entries for one optional
+There is now **one undecided audio concept** from that list (exit music), plus
+**two deferred caller checklist entries for one optional
 puzzle branch**. The earlier 13-entry missing-performance count no longer applies.
 Dialogue and ending source references retired by these decisions stay in the index
 for traceability, not as instructions to bring those sounds back.
@@ -674,10 +675,10 @@ choice before the delayed symptoms.
 
 ### The man reading card 13
 
-- [ ] Repeated nine-word passage, with the words still to be written. — **Decision pending** (Ric, 2026-12-01: "not sure what that is yet"). This is the man reading's repeated passage from card 13. Leave its wording and spoken treatment undecided; do not write or source a substitute line.
-- [ ] Breath and pauses within the reading. — [S018](https://freesound.org/people/zogmachine/sounds/202606/) (CC0; candidate).
+- [ ] Unintelligible whispered words while reading. — [S169](https://freesound.org/people/frosthardr/sounds/346638/) (CC0; candidate). Ric, 2026-12-01: "he is whispering words you can't understand". Quiet human whisper with no intelligible passage or nine-word requirement. Select indistinct whispered takes after audition; no text needs writing. No audio created or implemented.
+- [ ] Breath and pauses within the whispering. — [S169](https://freesound.org/people/frosthardr/sounds/346638/) + [S018](https://freesound.org/people/zogmachine/sounds/202606/) (CC0; candidate). Prefer the whisper performance's natural breaths and pauses; a separate breath take is only an alternative.
 - [ ] Small book or page movements. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S094](https://freesound.org/people/Aurelon/sounds/677133/) (CC0; candidate).
-- [ ] Reading breaking off when somebody enters. — Conditional playback behaviour if the reading is retained: stop its performance at the entrance event. No separate download; the reading itself is undecided above.
+- [ ] Whispering breaking off when somebody enters. — Playback behaviour: stop his whispering at the entrance event as he looks up. No separate download or spoken reply.
 - [ ] His reaction on looking up. — Intentional silence is a candidate: the character card prescribes looking up and shaking his head, without a spoken reply. No extra gasp or word is prescribed; any later vocal reaction needs a casting decision.
 - [ ] Mare arriving. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; layer material). Mare attack/death layers; no incidental sting for every motion.
 - [ ] Killing impact. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; layer material). Mare attack/death layers; no incidental sting for every motion.
@@ -1406,3 +1407,4 @@ not a claim that every title literally describes the resulting game effect.
 | S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Chords played on a broken harpsichord. More complete detuned-instrument material than one sampled note, but not an approved character tune; slowdown remains playback work. |
 | S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. **Not currently assigned:** Earlier ending room-tone reference; retired after Ric chose silence. |
 | S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01; no audio downloaded or edited. |
+| S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. No audio downloaded, edited or implemented. |

@@ -17,7 +17,7 @@ sounds yet"); it does not authorize creating or implementing audio.
 
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
-It includes 168 individually checked download sources/packs: 167 CC0 and one
+It includes 169 individually checked download sources/packs: 168 CC0 and one
 performer-dedicated public-domain chant, including a bell candidate for entering
 the final hall. A second pass at the unfinished items
 added 24 sources and improved 49 entries, including sung plainsong, a full choir,
@@ -32,8 +32,11 @@ Ric settled the former 13 unresolved entries on 2026-12-01: cataphiles mostly ig
 you, so no planned conversation, gossip or spoken directions; La Voisin is silent
 with text; the White Lady's dialogue is text; the operator asks in text and the
 player types the number. Named caller dialogue and its French/reset variations
-belong to one deferred puzzle branch that may be omitted. The man reading's
-proposed repeated nine-word passage remains undecided. The ending gets a bell on
+belong to one deferred puzzle branch that may be omitted. The man reading whispers
+words you cannot understand (Ric, 2026-12-01: "he is whispering words you can't
+understand"); this replaces the earlier nine-word passage and needs no written
+line. His whisper stops when somebody enters and he looks up. The checklist links
+a CC0 gibberish/whisper recording for later audition. The ending gets a bell on
 entering the final hall, no sound for finding the pack/light, silence during the
 ending, and music when leaving, with that music undecided. These later decisions
 override older voice/dialogue suggestions on the character cards. They are

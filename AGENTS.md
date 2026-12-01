@@ -943,12 +943,14 @@ nobody had linked was a page nobody could find.
   are still pending.
   Ric then asked for links beside the matching items throughout `SOUND-CHECKLIST.md`, so that
   checklist is now the maintained source list. A second pass at unfinished items brings it to
-  168 individually checked download sources/packs (167 CC0, one performer-dedicated public-domain
+  169 individually checked download sources/packs (168 CC0, one performer-dedicated public-domain
   chant), including a hall-entry bell, with candidates, partial references and retired assignments
   distinguished. Ric resolved the former 13-entry gap list on 2026-12-01: no cataphile dialogue
   (they mostly ignore you), silent text for La Voisin and text for the White Lady, a text number
   prompt with typed input for the operator, and named caller dialogue deferred and possibly
-  omitted. The reading passage and exit music remain undecided. The ending is a bell on entering
+  omitted. The man reading whispers unintelligible words (Ric, 2026-12-01), replacing the old
+  nine-word passage; the checklist links a CC0 candidate. Only exit music remains undecided
+  from that gap list. The ending is a bell on entering
   the final hall, no discovery cue, silence during the ending, then music on leaving. These later
   decisions override older audio suggestions on the character cards; the checklist and nearest
   README record them. The separate first-batch file is background. This is documentation/link
