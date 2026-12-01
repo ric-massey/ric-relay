@@ -1,0 +1,279 @@
+/* The man, from straight above, in pixels. Nothing is stored: every frame is
+   worked out on the pixel grid from his pose, at whatever angle he is at, so
+   the pixels stay square and the light stays on the same side. One pixel is
+   29 mm, and his shoulders are 0.5 m: what is drawn is what fits or does not
+   fit through a gap. Local x is the way he faces, y is his right. */
+(function (root) {
+  "use strict";
+  const N0 = 56, M = .029, OUT = [20, 16, 15];
+  const BLOOD = [[54, 9, 8], [92, 16, 13], [124, 24, 19]];
+  const C = {
+    boot: [[38, 28, 22], [64, 46, 33], [86, 63, 44]], leg: [[31, 34, 41], [46, 50, 60], [61, 66, 77]],
+    coat: [[44, 72, 78], [70, 108, 112], [112, 152, 150]], cuff: [[38, 60, 66], [58, 90, 95], [92, 130, 130]],
+    pack: [[104, 76, 44], [156, 118, 70], [198, 158, 102]], flap: [[84, 60, 36], [126, 92, 54], [166, 126, 80]],
+    roll: [[74, 80, 62], [108, 116, 88], [142, 150, 116]], strap: [[44, 32, 24], [58, 43, 31], [72, 54, 38]],
+    skin: [[150, 103, 78], [196, 145, 112], [222, 176, 140]], cap: [[150, 62, 42], [204, 92, 56], [238, 136, 86]], rim: [[108, 44, 34], [150, 62, 42], [186, 84, 54]],
+    torch: [[18, 18, 20], [40, 41, 45], [70, 72, 78]], glass: [[120, 104, 70], [150, 134, 96], [180, 166, 130]], lit: [[255, 214, 128], [255, 236, 178], [255, 250, 224]],
+    wax: [[176, 164, 128], [216, 206, 172], [240, 234, 210]], wick: [[20, 16, 12], [34, 28, 22], [52, 44, 36]], brass: [[92, 66, 26], [150, 116, 48], [206, 172, 96]], band: [[52, 70, 46], [74, 98, 66], [100, 128, 90]], lamp: [[84, 86, 92], [132, 136, 142], [186, 190, 196]], flame: [[255, 170, 60], [255, 214, 120], [255, 244, 200]]
+  };
+  function Painter(N = N0) {
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = N; const ctx = canvas.getContext("2d"), img = ctx.createImageData(N, N), px = img.data;
+    let a = 0, ca = 1, sa = 0, dim = 1, warm = 0;
+    const dot = (i, c) => { px[i] = c[0] * dim; px[i + 1] = c[1] * dim * (1 - warm * .06); px[i + 2] = c[2] * dim * (1 - warm * .16); px[i + 3] = 255; };
+    /* Fill whatever `f` (a distance in metres, negative inside) covers, with a
+       dark line round it and three tones lit from the upper left. */
+    function fill(f, cx, cy, r, ramp, line = true) {
+      const X = ca * cx - sa * cy, Y = sa * cx + ca * cy, x0 = Math.max(0, Math.floor((X - r) / M + N / 2) - 1), x1 = Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 1), y0 = Math.max(0, Math.floor((Y - r) / M + N / 2) - 1), y1 = Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 1);
+      for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+        const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, d = f(ca * wx + sa * wy, -sa * wx + ca * wy); if (d > (line ? M * .5 : 0)) continue;
+        if (line && d > -M * .5) { dot((j * N + i) * 4, OUT); continue; }
+        const s = ((wx - X) * -.5 + (wy - Y) * -.86) / r; dot((j * N + i) * 4, ramp[s > .3 ? 2 : s > -.28 ? 1 : 0]);
+      }
+    }
+    /* Anything thinner than a pixel (a rib, a rope, a rung, a can) is drawn as itself, one pixel wide, not as its
+       dark outline: the outline is half a pixel each side, so a thin thing used to come out all outline, black. */
+    const thin = (r, line) => N > N0 && line !== false && r < M * 1.25;   // props only: the people stay as they were drawn
+    const cap = (ax, ay, bx, by, r, ramp, line) => { if (thin(r, line)) { r = Math.max(r, M * .55); line = false; } const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1e-9; fill((x, y) => { const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)); return Math.hypot(x - ax - dx * t, y - ay - dy * t) - r; }, (ax + bx) / 2, (ay + by) / 2, Math.hypot(dx, dy) / 2 + r, ramp, line); };
+    const oval = (x0, y0, rx, ry, ramp, line) => { if (thin(Math.min(rx, ry), line)) { rx = Math.max(rx, M * .55); ry = Math.max(ry, M * .55); line = false; } return fill((x, y) => { const u = (x - x0) / rx, v = (y - y0) / ry, k = Math.hypot(u, v); return (k - 1) * Math.min(rx, ry) * (k > .01 ? Math.max(.6, Math.hypot(u / k * 1, v / k * 1)) : 1); }, x0, y0, Math.max(rx, ry), ramp, line); };
+    const box = (x0, y0, hx, hy, r, ramp, line) => { if (thin(Math.min(hx, hy), line)) { hx = Math.max(hx, M * .55); hy = Math.max(hy, M * .55); line = false; } return fill((x, y) => { const u = Math.abs(x - x0) - hx + r, v = Math.abs(y - y0) - hy + r; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - r; }, x0, y0, Math.hypot(hx, hy), ramp, line); };
+    const turn = v => { a = Math.round(v / (Math.PI / 24)) * (Math.PI / 24); ca = Math.cos(a); sa = Math.sin(a); };
+    const mix = (p, q, k) => p + (q - p) * k;
+
+    function person(m, R, t, light = 1) {
+      px.fill(0); const q = 1 - m.up, k = q * q * (3 - 2 * q);         // how far into side-on he is
+      const torch = (m.hold || "torch") === "torch"; dim = light * (m.lit && torch && !m.swap ? mix(.95, .76, k) : 1); warm = m.lit ? 1 : 0;
+      /* On a ladder, seen from above: hands on the rungs ahead of him, one over the other, the pack on his back.
+         On his belly under the bones: long and flat, legs out behind, elbows working him forward. */
+      if (m.climb > 0 || m.prone > .35) {
+        const hd = (cx) => { oval(cx + .105, 0, .04, .045, C.skin); oval(cx, 0, .128, .122, C.rim); oval(cx - .01, 0, .098, .098, C.cap, false); oval(cx - .015, 0, .03, .03, C.rim, false); };
+        if (m.climb > 0) { turn(m.body); const g = Math.sin(m.gait * 9);
+          box(-.2, 0, .13, .168, .055, C.pack); box(-.21, 0, .062, .105, .03, C.flap); oval(0, 0, .172, .25, C.coat);
+          for (const e of [-1, 1]) { const r = .2 + e * g * .07; cap(0, e * .19, r, e * .13, .055, C.cuff); oval(r + .025, e * .13, .043, .043, C.skin); }
+          hd(.01); }
+        else { turn(m.body); const g = Math.sin(m.gait * 6) * Math.min(1, m.speed / .2), P = Math.min(1, (m.prone - .35) / .65);
+          for (const e of [-1, 1]) { const f = -mix(.2, .5, P) - e * g * .05; cap(-.12, e * .07, f, e * .1, .05, C.leg); cap(f - .02, e * .1, f - .1, e * .11, .044, C.boot); }
+          box(mix(-.2, -.16, P), 0, .12, .15, .05, C.pack); box(mix(-.21, -.17, P), 0, .055, .09, .03, C.flap); oval(-.04, 0, mix(.2, .27, P), .17, C.coat);
+          for (const e of [-1, 1]) { const r = mix(.12, .22, P) + e * g * .1; cap(.06, e * .16, .06 + r, e * .15, .052, C.cuff); oval(.06 + r + .025, e * .15, .043, .043, C.skin); }
+          if (m.lit && torch) { const hx = .06 + mix(.12, .22, P) - g * .1 + .04; cap(hx, -.15, hx + .1, -.15, .03, C.torch); oval(hx + .1, -.15, .02, .02, C.lit, false); }
+          hd(mix(.03, .2, P)); }
+        ctx.putImageData(img, 0, 0); return canvas;
+      }
+      const on = m.lit && !m.swap, hurt = 1 - m.hp; if (hurt > .02) light *= 1 - .12 * hurt;
+      const going = Math.min(1, m.speed / R.walk), fast = Math.max(0, Math.min(1, (m.speed - R.walk * 1.1) / (R.hurry - R.walk * 1.1)));
+      const ph = m.gait / R.step * Math.PI, s = Math.sin(ph) * (m.steps % 2 ? -1 : 1), rel = Math.atan2(m.vy, m.vx) - m.body, fx = Math.cos(rel), fy = Math.sin(rel);
+      const reach = going > .02 ? mix(.13, .23, going) + fast * .07 : 0, st = s * reach * Math.min(1, going * 4), breath = Math.sin(t * 1.9) * .004, bob = Math.abs(s) * .008 * going;
+      // side on: which of his hands leads
+      const lead = Math.sin(m.axis + (m.going < 0 ? Math.PI : 0) - m.face) >= 0 ? 1 : -1, sh = Math.sin(t * 4.2) * Math.min(1, m.speed / R.squeeze) * .05;
+      turn(m.body);
+      for (const e of [-1, 1]) {
+        const x = mix(e * st * fx, .01, k), y = mix(e * .085 + e * st * fy * .55, e * .11 + sh * (e === lead ? 1 : -.7), k), l = mix(.055, .05, k);
+        if (k < .6) cap(0, e * .08, x * .75, y, .052, C.leg); cap(x - l * .6, y, x + l * 1.3, y, .044, C.boot);
+      }
+      const rx = mix(.172, .118, k) + breath, ry = .25, sway = mix(s * .012 * going, 0, k), lean = fast * .035;
+      // the pack: on his back, or off it and dragged along behind in one hand
+      const bx = mix(mix(-.205, .31, m.pack || 0), .0, k), by = mix(sway, -lead * .40 + sh * .4, k);
+      if (k > .02 && k < .98 || k >= .98) cap(0, -lead * .2, .01, by * .9, .042, C.cuff);
+      box(bx - .02, by, mix(.13, .10, k), mix(.168, .13, k), .055, C.pack); box(bx - .03, by, mix(.062, .05, k), mix(.105, .09, k), .03, C.flap);
+      cap(bx - mix(.16, .0, k), by - mix(.145, .10, k), bx - mix(.16, .0, k), by + mix(.145, .10, k), mix(.05, .032, k), C.roll);
+      for (const e of [-1, 1]) cap(bx - mix(.18, .03, k), by + e * .07, bx - mix(.10, -.03, k), by + e * .07, .012, C.strap, false);
+      // arms. The right one has the flashlight and goes where he looks.
+      // the arm swings with the other leg: the left one goes forward with the right foot,
+      // and the same whichever way he is stepping
+      const free = s * fx * going * mix(.11, .2, fast), P = m.pack || 0;
+      let lx = mix(mix(.12 + free, .30, P), .035, k), ly = mix(mix(-.215, -.07 + .02 * Math.sin(t * 11) * P, P), lead < 0 ? -.40 - sh : -.30, k), wa = Math.PI - .25;
+      // swinging what is in that hand: back and up to the left, then hard across in front of him
+      if (m.search > 0 && k < .3) { lx = .34 + .04 * Math.sin(t * 9); ly = -.06 + .05 * Math.sin(t * 6.3); }
+      const W = m.arm && WEAPON[m.arm], A = W && R.arms && R.arms[m.arm];
+      if (W && A && m.swing > 0 && k < .3) {
+        const u = 1 - m.swing / (A.wind + A.rest), wt = A.wind / (A.wind + A.rest), sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); }, v = (u - wt) / (1 - wt);
+        const th = u < wt ? mix(-1.3, -2.35, sm(0, 1, u / wt)) : mix(mix(-2.35, .6, sm(0, .22, v)), -1.3, sm(.45, 1, v)); lx = -.01 + Math.cos(th) * .32; ly = -.2 + Math.sin(th) * .32; wa = th + .35;
+      }
+      if (W && k < .6) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 ? 1 : .62);
+      cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
+      oval(lean * .4 - .005, sway, rx, ry, C.coat);
+      const off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
+      const hx0 = mix(.27, .03, k) - s * fx * .022 * going, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off), hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0;
+      cap(.0, .195, hx - .03, hy, .058, C.cuff);
+      /* What is in his hand (step 3, 2026-12-01): the flashlight; a candle, a stub of wax with its flame; the oil lantern
+         on its bail, glass round the flame; or nothing, with the headlamp on his head. */
+      if (torch) {
+        const tl = mix(.16, .012, k); if (k < .97) cap(hx, hy, hx + co * tl, hy + so * tl, mix(.034, .034, k), C.torch);
+        oval(hx, hy, .045, .045, C.skin);
+        if (k > .55) { oval(hx + .0, hy - lead * .0, .032, .032, C.torch); oval(hx, hy, .02, .02, on ? C.lit : C.glass, false); }
+        else cap(hx + co * (tl + .005), hy + so * (tl + .005) - .012, hx + co * (tl + .005), hy + so * (tl + .005) + .014, .03, on ? C.lit : C.glass, false);
+      } else if (m.hold === "candle") { const cx = hx + co * .05, cy = hy + so * .05; oval(hx, hy, .045, .045, C.skin); oval(cx, cy, .036, .036, C.wax); oval(cx, cy, .02, .02, on ? C.flame : C.wick, false); if (on) oval(cx, cy, .009, .009, C.lit, false); }
+      else if (m.hold === "lantern") { const cx = hx + co * .1, cy = hy + so * .1; cap(hx, hy, cx, cy, .01, C.torch, false); oval(cx, cy, .085, .085, C.brass); oval(cx, cy, .062, .062, on ? C.lit : C.glass, false); oval(cx, cy, .022, .022, on ? C.flame : C.wick, false); oval(hx, hy, .045, .045, C.skin); }
+      else oval(hx, hy, .045, .045, C.skin);
+      if (k < .5) for (const e of [-1, 1]) cap(-.1, e * .115 + sway, .085, e * .105 + sway, .02, C.strap, false);
+      // where he has been hurt: it soaks into the coat, and there is more of it the worse he is
+      for (let n = 0; n < 9; n++) if (hurt > .06 + n * .085) { const a = n * 2.4 + 1, r = .05 + .012 * n; oval(Math.cos(a) * r * 1.1 * (1 - k * .4) - .03, Math.sin(a) * r * 1.5, .030 + .012 * (n % 3), .026 + .010 * ((n + 1) % 3), BLOOD, false); }
+      // head: a knitted cap with a turned-up rim, and the tip of his nose under it
+      turn(k > .5 ? m.face : m.look); const hd = lean * 1.3 + .02 + bob;
+      oval(hd + .105, 0, .04, .045, C.skin); oval(hd, 0, .128, .122, C.rim); oval(hd - .01, 0, .098, .098, C.cap, false); oval(hd - .015, 0, .03, .03, C.rim, false);
+      if (m.hold === "head") { for (const e of [-1, 1]) cap(hd + .1, e * .085, hd - .06, e * .13, .016, C.band, false); box(hd + .12, 0, .04, .06, .015, C.lamp); box(hd + .158, 0, .014, .045, .006, on ? C.lit : C.glass, false); }
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    const PALE = [[84, 74, 70], [132, 118, 110], [176, 162, 150]], JOINT = [[62, 48, 48], [98, 82, 78], [128, 110, 104]], PIT = [[6, 5, 6], [10, 8, 9], [16, 13, 13]], IRON = [[30, 28, 27], [58, 54, 50], [92, 86, 78]], HOLE = [[3, 3, 4], [5, 5, 6], [9, 9, 10]], FELT = [[58, 50, 44], [92, 80, 66], [126, 112, 92]], TIN = [[70, 66, 60], [112, 106, 96], [160, 152, 138]];
+    /* Long, low and on all fours. Seen this well only by somebody who has stopped running. */
+    function thing(g, light, t) {
+      px.fill(0); dim = light; warm = .6; turn(g.dir); const s = Math.sin(g.gait * 4.6), c = Math.cos(g.gait * 4.6), go = Math.min(1, g.speed / 1.6), shake = Math.sin(t * 23) * .006;
+      for (const e of [-1, 1]) {
+        const a = s * e * go, kx = -.30 - .04 * a, ky = e * .27, fx = -.40 + .20 * a, fy = e * .20; cap(-.20, e * .07, kx, ky, .036, JOINT); cap(kx, ky, fx, fy, .028, PALE); oval(fx, fy, .045, .03, JOINT);
+        const ex = .12 + .10 * -a, ey = e * .30, hx = .40 + .22 * -a, hy = e * (.15 + .03 * c); cap(.10, e * .11, ex, ey, .036, PALE); cap(ex, ey, hx, hy, .027, PALE); for (const f of [-.35, 0, .35]) cap(hx, hy, hx + Math.cos(f) * .085, hy + Math.sin(f) * .07, .011, JOINT, false);
+      }
+      cap(-.22, 0, .06, 0, .105, PALE); oval(.10, 0, .155, .165, PALE); oval(-.24, 0, .10, .115, PALE, false); for (let n = 0; n < 7; n++) oval(-.28 + n * .062, 0, .016, .016, JOINT, false); for (const e of [-1, 1]) for (let n = 0; n < 3; n++) cap(-.10 + n * .075, e * .03, -.12 + n * .075, e * .085, .008, JOINT, false);
+      cap(.18, 0, .27 + shake, shake, .04, JOINT); oval(.34 + shake, shake * 2, .115, .075, PALE); oval(.385 + shake, .034, .026, .02, PIT, false); oval(.385 + shake, -.034, .026, .02, PIT, false); oval(.44, 0, .02, .03, PIT, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
+    function well(light, kind) {
+      px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
+      if (kind === "down") { /* a way down from the map: a square shaft lined with cut stone, iron rungs going down into the dark */
+        px.fill(0); box(0, 0, .56, .56, .05, [[70, 64, 54], [104, 96, 82], [138, 128, 108]]); box(0, 0, .42, .42, .02, HOLE); for (let n = 0; n < 4; n++) cap(-.16, -.30 + n * .18, .16, -.30 + n * .18, .018, IRON);
+        for (const [a, b] of [[-.56, -.56], [.56, -.56], [-.56, .56], [.56, .56]]) box(a * .86, b * .86, .07, .07, .01, [[86, 78, 66], [120, 110, 94], [150, 140, 120]]); ctx.putImageData(img, 0, 0); return canvas; }
+      if (kind === "stairs") for (let n = 0; n < 10; n++) { const a = n / 10 * 6.283; cap(Math.cos(a) * .10, Math.sin(a) * .10, Math.cos(a) * .36, Math.sin(a) * .36, .02, FELT, false); }
+      else { for (const e of [-1, 1]) cap(e * .13, -r + .02, e * .13, r * .6, .02, IRON); for (let n = 0; n < 5; n++) cap(-.13, -r + .10 + n * .17, .13, -r + .10 + n * .17, .016, TIN); }
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* What he can carry in his free hand, and how it is drawn: from the hand outward. */
+    function weapon(W, hx, hy, a, len) { W.draw(hx, hy, Math.cos(a), Math.sin(a), W.len * len); }
+    const RUST = [[70, 40, 26], [110, 62, 36], [150, 90, 52]], STEEL = [[60, 62, 66], [130, 134, 140], [200, 204, 210]], HAFT = [[64, 42, 24], [100, 68, 40], [136, 98, 60]], REDP = [[70, 14, 12], [130, 28, 22], [176, 52, 40]];
+    const WEAPON = {
+      crowbar: { len: .62, draw: (x, y, c, s, L) => { cap(x, y, x + c * L, y + s * L, .017, REDP); cap(x + c * L, y + s * L, x + c * (L + .03) - s * .06, y + s * (L + .03) + c * .06, .015, REDP); cap(x - c * .04, y - s * .04, x - c * .08 + s * .03, y - s * .08 - c * .03, .014, IRON); } },
+      pick: { len: .7, draw: (x, y, c, s, L) => { cap(x - c * .06, y - s * .06, x + c * L, y + s * L, .02, HAFT); const hx = x + c * L, hy = y + s * L; cap(hx - s * .2, hy + c * .2, hx + s * .2, hy - c * .2, .022, IRON); } },
+      knife: { len: .3, draw: (x, y, c, s, L) => { cap(x, y, x + c * .1, y + s * .1, .018, HAFT); cap(x + c * .1, y + s * .1, x + c * L, y + s * L, .013, STEEL); } },
+      bar: { len: .78, draw: (x, y, c, s, L) => cap(x - c * .1, y - s * .1, x + c * L, y + s * L, .019, RUST) }
+    };
+    /* Lying on the floor where it was left. */
+    function item(o, light) { px.fill(0); dim = light; warm = .6; turn(o.a || 0); const W = WEAPON[o.what]; if (W) W.draw(-W.len / 2, 0, 1, 0, W.len); else if (DROPS[o.what]) DROPS[o.what](o); ctx.putImageData(img, 0, 0); return canvas; }
+    /* What else can be put down out of a pack. */
+    const BONES = [[118, 98, 68], [172, 148, 104], [212, 194, 148]];
+    const DROPS = {
+      kit: () => { box(0, 0, .11, .075, .012, [[94, 16, 12], [154, 28, 22], [196, 50, 38]]); box(0, 0, .016, .05, 0, [[214, 206, 190], [236, 228, 212], [250, 246, 236]], false); box(0, 0, .05, .016, 0, [[214, 206, 190], [236, 228, 212], [250, 246, 236]], false); },
+      bone: () => { cap(-.12, 0, .12, 0, .016, BONES); for (const [a, b] of [[-.13, -.018], [-.13, .018], [.13, -.018], [.13, .018]]) cap(a, b, a, b, .02, BONES); },
+      skull: () => { cap(-.02, 0, .03, 0, .07, BONES); cap(.09, -.03, .09, .03, .03, BONES); cap(.05, -.03, .05, -.03, .015, [[30, 22, 14], [40, 30, 20], [50, 38, 26]], false); cap(.05, .03, .05, .03, .015, [[30, 22, 14], [40, 30, 20], [50, 38, 26]], false); },
+      can: () => cap(-.035, 0, .035, 0, .033, STEEL),
+      bottle: () => { cap(-.08, 0, .03, 0, .036, [[18, 44, 26], [34, 74, 44], [66, 116, 72]]); cap(.04, 0, .11, 0, .014, [[18, 44, 26], [34, 74, 44], [66, 116, 72]]); },
+      chalk: () => cap(-.04, 0, .04, 0, .011, [[80, 122, 126], [112, 160, 162], [152, 196, 194]]),
+      page: () => { box(0, 0, .105, .075, 0, [[176, 160, 124], [214, 202, 170], [236, 228, 204]]); for (const [a, b, c, d] of [[-.06, -.03, .02, .02], [-.02, .03, .07, -.02], [.0, -.04, .05, .01]]) cap(a, b, c, d, .004, [[60, 56, 52], [74, 68, 64], [90, 84, 78]], false); }
+    };
+
+    /* ---- what stands in the rooms ----  x is the way it faces, y its right */
+    const ST = [[96, 84, 66], [142, 128, 104], [186, 172, 144]], STD = [[58, 50, 40], [86, 76, 60], [114, 100, 82]], BONE = [[118, 98, 68], [172, 148, 104], [212, 194, 148]];
+    const WOOD = [[56, 36, 22], [88, 58, 34], [120, 82, 50]], WOODL = [[92, 62, 36], [128, 90, 54], [160, 120, 76]], IVORY = [[168, 162, 146], [208, 202, 186], [234, 230, 216]], BLK = [[14, 13, 13], [30, 28, 28], [58, 54, 54]];
+    const CHROME = [[90, 92, 96], [150, 154, 160], [214, 218, 224]], CLOTH = [[150, 140, 120], [196, 186, 164], [226, 218, 198]], RED = [[86, 20, 20], [128, 34, 30], [164, 56, 46]], WAX = [[190, 176, 140], [222, 212, 182], [244, 238, 216]];
+    const GLASS = [[18, 44, 26], [34, 74, 44], [66, 116, 72]], AMBER = [[60, 34, 12], [96, 58, 22], [140, 92, 40]], PORC = [[160, 160, 154], [204, 204, 198], [236, 236, 230]], WATER = [[14, 26, 32], [26, 44, 52], [46, 70, 80]];
+    const LEATH = [[44, 28, 18], [72, 46, 30], [104, 70, 46]], BRASS = [[120, 90, 30], [176, 140, 56], [224, 196, 110]], YEL = [[170, 130, 20], [226, 186, 40], [250, 226, 110]], FLAME = [[255, 170, 60], [255, 214, 120], [255, 246, 210]];
+    const PAPER = [[180, 168, 136], [212, 204, 176], [236, 230, 208]], GRAYD = [[46, 44, 44], [66, 64, 64], [90, 86, 86]], RIPPLE = [[90, 120, 128], [110, 140, 150], [140, 170, 178]];
+    const rbox = (x0, y0, hx, hy, r, a, ramp, line) => { const c = Math.cos(a), s = Math.sin(a); fill((x, y) => { const u = (x - x0) * c + (y - y0) * s, v = -(x - x0) * s + (y - y0) * c, p = Math.abs(u) - hx + r, q = Math.abs(v) - hy + r; return Math.hypot(Math.max(p, 0), Math.max(q, 0)) + Math.min(Math.max(p, q), 0) - r; }, x0, y0, Math.hypot(hx, hy), ramp, line); };
+    const ring = (x0, y0, r, w, ramp) => { const t = thin(w); if (t) w = Math.max(w, M * .55); return fill((x, y) => Math.abs(Math.hypot(x - x0, y - y0) - r) - w, x0, y0, r + w, ramp, !t); };
+    const lit = f => { const d = dim; dim = 1; f(); dim = d; };
+    const hh = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const chair = (x, y, a) => { rbox(x, y, .17, .17, .02, a, WOOD); rbox(x - Math.cos(a) * .15, y - Math.sin(a) * .15, .03, .17, .01, a, WOODL); };
+    const flame = (x, y, t, sd) => lit(() => { const f = .012 + .006 * Math.sin(t * 13 + sd * 9); oval(x, y, f, f, FLAME, false); });
+    // a flex that runs off across the floor and stops, plugged into nothing
+    const cord = (x, y, a, n, sd) => { let c = a; for (let i = 0; i < n; i++) { c += (hh(sd, i) - .5) * 1.1; const nx = x + Math.cos(c) * .07, ny = y + Math.sin(c) * .07; cap(x, y, nx, ny, .009, BLK, false); x = nx; y = ny; } };
+    const ART = {
+      gisant: () => { box(0, 0, 1.02, .44, .06, STD); box(0, 0, .95, .37, .04, ST); box(.72, 0, .14, .2, .05, STD);
+        oval(-.86, 0, .07, .12, ST); oval(-.79, .07, .045, .04, ST);                                // the little dog at his feet
+        cap(-.62, 0, .5, 0, .17, ST); for (const e of [-.1, -.04, .03, .09]) cap(-.66, e, -.05, e * .6, .006, STD, false);
+        oval(-.72, -.07, .05, .055, ST); oval(-.72, .07, .05, .055, ST); oval(.16, -.045, .05, .04, ST); oval(.16, .045, .05, .04, ST); cap(.2, 0, .29, 0, .025, ST);
+        oval(.64, 0, .105, .1, ST); oval(.71, 0, .02, .018, STD, false); for (const e of [-1, 1]) cap(.66, e * .035, .66, e * .06, .006, STD, false); },
+      angel: () => { for (const e of [-1, 1]) { cap(-.05, e * .1, -.42, e * .56, .085, ST); cap(-.1, e * .1, -.56, e * .36, .07, ST); for (let n = 0; n < 4; n++) cap(-.12 - n * .09, e * (.2 + n * .07), -.2 - n * .1, e * (.24 + n * .08), .006, STD, false); }
+        oval(-.18, 0, .19, .2, ST); oval(.02, 0, .17, .17, ST); oval(.13, 0, .095, .09, ST); for (const e of [-1, 1]) cap(.05, e * .1, .25, e * .02, .03, ST); oval(.27, 0, .03, .03, ST); },
+      castle: () => { box(0, 0, .86, .66, .04, STD); box(0, 0, .66, .48, .02, ST); box(0, 0, .55, .37, .02, STD); box(-.05, 0, .2, .16, .02, ST); box(-.05, 0, .12, .08, .0, STD, false);
+        for (let n = -6; n <= 6; n += 2) { box(n * .05, -.43, .018, .018, 0, ST, false); box(n * .05, .43, .018, .018, 0, ST, false); } for (const a of [-1, 1]) for (const b of [-1, 1]) { oval(a * .66, b * .48, .13, .13, ST); oval(a * .66, b * .48, .06, .06, STD, false); }
+        box(.62, 0, .05, .08, .0, BLK, false); },
+      quarryman: () => { cap(-.24, -.2, .26, .17, .02, WOOD); cap(.2, .1, .3, .24, .026, STD); oval(-.02, 0, .17, .27, ST); for (const e of [-1, 1]) cap(0, e * .24, .16, e * .26, .045, ST); box(.28, .27, .05, .05, .015, STD); oval(.02, 0, .16, .16, ST); oval(.02, 0, .095, .095, STD, false); oval(0, 0, .09, .09, ST, false); },
+      face: () => { oval(0, 0, .5, .5, ST); for (const e of [-1, 1]) { cap(.2, e * .08, .2, e * .3, .035, ST); oval(.12, e * .17, .075, .055, BLK, false); } cap(.12, 0, -.08, 0, .055, ST); oval(-.07, 0, .035, .06, STD, false); oval(-.26, 0, .06, .15, BLK, false); for (let n = -2; n <= 2; n++) cap(-.24, n * .05, -.28, n * .05, .01, ST, false); },
+      cairn: () => { oval(.02, 0, .085, .08, BONE); for (const e of [-1, 1]) oval(.04, e * .03, .02, .018, BLK, false); },
+      table: () => { for (const e of [-1, 1]) for (let n = 0; n < 5; n++) chair(-1 + n * .5, e * .64, e > 0 ? -Math.PI / 2 : Math.PI / 2); rbox(1.6, .1, .17, .17, .02, 2.6, WOOD); rbox(1.48, .18, .03, .17, .01, 2.6, WOODL);
+        box(0, 0, 1.32, .4, .03, WOODL); for (let n = -5; n <= 5; n++) cap(-1.25, n * .07, 1.25, n * .07, .004, WOOD, false); box(0, 0, 1.22, .12, 0, CLOTH, false);
+        for (const e of [-1, 1]) for (let n = 0; n < 5; n++) { oval(-1 + n * .5, e * .26, .08, .08, PORC); oval(-1 + n * .5, e * .26, .045, .045, PORC, false); oval(-.9 + n * .5, e * .16, .022, .022, GLASS); }
+        for (const e of [-1, 1]) oval(e * .55, 0, .04, .04, BRASS); },
+      piano: () => { box(-.92, 0, .1, .26, .02, BLK); box(-.05, 0, .66, .36, .12, BLK); oval(.42, .12, .3, .24, BLK); cap(-.4, -.2, .45, -.05, .01, CHROME, false);
+        box(-.66, 0, .07, .34, 0, IVORY); for (let n = 0; n < 24; n++) { const y = -.33 + n * .0285; if ([1, 3, 6, 8, 10].includes(n % 12)) box(-.69, y, .04, .009, 0, BLK, false); } },
+      door: () => { box(0, -.54, .08, .05, .01, WOOD); box(0, .54, .08, .05, .01, WOOD); box(0, 0, .07, .56, .01, WOOD); cap(.02, -.47, .78, -.1, .03, WOODL); oval(.62, -.13, .02, .02, BRASS, false); },
+      bath: (o) => { for (const a of [-1, 1]) for (const b of [-1, 1]) oval(a * .7, b * .32, .04, .04, BRASS); box(0, 0, .82, .38, .2, PORC); box(-.03, 0, .72, .29, .16, WATER); for (let n = 0; n < 9; n++) box(-.5 + hh(o.s * 99, n), -.2 + hh(n, o.s * 77) * .4, .02, .005, 0, RIPPLE, false);
+        for (const e of [-1, 1]) oval(.74, e * .07, .03, .03, CHROME); oval(-.2, .08, .05, .04, YEL); oval(-.16, .08, .022, .018, YEL, false); },
+      tv: (o, t) => { box(-.05, 0, .3, .34, .02, WOOD); for (const e of [-.2, 0, .2]) cap(-.33, e, .23, e, .006, WOODL, false); box(0, 0, .22, .26, .04, BLK); box(.04, 0, .15, .2, .03, GRAYD, false);
+        lit(() => { for (let j = -6; j <= 6; j++) { const v = hh(Math.floor(t * 14), j) * .8 + .2; box(.2, j * .028, .014, .014, 0, [[60 * v, 80 * v, 100 * v], [120 * v, 150 * v, 180 * v], [190 * v, 214 * v, 240 * v]], false); } }); },
+      lamp: (o) => { cord(0, 0, Math.PI, 18, o.s * 1000); oval(0, 0, .07, .07, BLK); lit(() => { oval(0, 0, .17, .17, [[200, 160, 100], [236, 204, 150], [255, 236, 196]]); oval(0, 0, .06, .06, [[255, 220, 150], [255, 240, 200], [255, 252, 236]], false); }); },
+      mannequin: () => { cap(-.2, 0, .2, 0, .012, WOOD, false); cap(0, -.2, 0, .2, .012, WOOD, false); oval(0, 0, .21, .21, RED); oval(0, 0, .12, .17, CLOTH); oval(0, 0, .04, .04, WOOD); },
+      clock: (o, t) => { box(0, 0, .22, .3, .03, WOOD); box(0, -.13, .09, .1, .01, [[30, 40, 40], [50, 62, 62], [80, 94, 94]]); oval(0, -.13, .035, .035, BRASS); oval(0, .14, .13, .13, BRASS); oval(0, .14, .11, .11, PORC);
+        // it goes, and it goes the wrong way
+        const m = -t / 60 * 2 * Math.PI, hr = m / 12; cap(0, .14, Math.cos(m) * .09, .14 + Math.sin(m) * .09, .006, BLK, false); cap(0, .14, Math.cos(hr) * .06, .14 + Math.sin(hr) * .06, .009, BLK, false); },
+      chairs: () => { for (let n = 0; n < 12; n++) { const a = n / 12 * 6.2832, r = 1.42; chair(Math.cos(a) * r, Math.sin(a) * r, a + Math.PI); } },
+      candles: (o, t) => { const n = 3 + Math.floor(o.s * 5); for (let i = 0; i < n; i++) { const a = i * 2.4 + o.s * 9, r = .05 + .17 * Math.sqrt(i / n), x = Math.cos(a) * r, y = Math.sin(a) * r, h = .018 + .012 * hh(i, o.s * 50); oval(x, y, h + .02, h + .02, WAX, false); oval(x, y, h, h, WAX); flame(x, y, t, i + o.s); } },
+      shoes: () => { for (let n = 0; n < 5; n++) { const y = -.4 + n * .2, ramp = n === 3 ? RED : LEATH; for (const e of [-1, 1]) oval(0, y + e * .058, .13, .055, ramp); } },
+      bottles: (o) => { const n = 5 + Math.floor(o.s * 5); for (let i = 0; i < n; i++) { const a = hh(i, o.s * 300) * 6.28, r = .05 + .26 * hh(o.s * 200, i), x = Math.cos(a) * r, y = Math.sin(a) * r, g = i % 3 ? GLASS : AMBER;
+        if (hh(i, 7) < .5) { oval(x, y, .035, .035, g); oval(x, y, .012, .012, [[120, 160, 120], [150, 190, 150], [190, 220, 190]], false); } else { const b = hh(i, 8) * 6.28; cap(x, y, x + Math.cos(b) * .2, y + Math.sin(b) * .2, .034, g); cap(x + Math.cos(b) * .2, y + Math.sin(b) * .2, x + Math.cos(b) * .28, y + Math.sin(b) * .28, .013, g); } } },
+      bike: () => { for (const e of [-1, 1]) { ring(e * .5, 0, .3, .022, BLK); ring(e * .5, 0, .27, .006, CHROME); } cap(-.5, 0, -.08, -.02, .016, RED); cap(-.08, -.02, .4, -.05, .016, RED); cap(-.5, 0, -.18, -.08, .014, RED); cap(-.18, -.08, .4, -.05, .014, RED); cap(.4, -.05, .5, 0, .012, CHROME); cap(.38, -.28, .42, .18, .014, CHROME); oval(-.2, -.09, .07, .04, LEATH); oval(-.08, -.02, .04, .04, CHROME); },
+      phone: (o) => { cord(-.05, .06, 1.6, 14, o.s * 999); box(0, 0, .11, .09, .03, BLK); cap(-.03, -.11, -.03, .11, .034, BLK); oval(.05, 0, .05, .05, PORC); for (let n = 0; n < 8; n++) { const a = n * .7 - 1.5; oval(.05 + Math.cos(a) * .034, Math.sin(a) * .034, .007, .007, BLK, false); } },
+      chair: () => chair(0, 0, 0),
+      steps: () => { box(0, 0, .86, .52, .02, STD); for (let n = 0; n < 8; n++) { const k = 1 - n / 8.5; box(-.72 + n * .2, 0, .1, .44, 0, ST.map(c => c.map(v => v * k * k)), false); } box(.86, 0, .06, .44, 0, BLK, false); },
+      // a pack like his, open, and a flashlight on the floor, still on
+      end: () => { box(-.5, .35, .2, .16, .05, C.pack); box(-.53, .35, .1, .1, .03, C.flap); rbox(-.2, .62, .1, .07, .01, .5, RED); rbox(-.75, .05, .14, .1, 0, .3, PAPER);
+        cap(-.08, 0, .1, 0, .034, C.torch); lit(() => cap(.11, -.022, .11, .022, .03, FLAME, false)); }
+    };
+    /* What people leave, what the quarrymen left, and the dead. Every one is a little different (s). */
+    const MORE = (() => {
+      const pickR = (sd, list) => list[Math.floor(hh(sd * 977 | 0, 3) * list.length) % list.length];
+      const FABRICS = [[[60, 40, 70], [92, 64, 104], [128, 96, 140]], [[38, 62, 40], [60, 92, 60], [90, 126, 86]], [[86, 30, 26], [128, 50, 40], [168, 80, 62]], [[40, 52, 80], [62, 80, 118], [96, 116, 156]], [[96, 80, 40], [136, 116, 64], [176, 156, 96]], [[50, 50, 52], [78, 78, 80], [112, 112, 114]]];
+      const COAT = [[[38, 40, 44], [60, 62, 68], [88, 90, 96]], [[60, 44, 30], [92, 68, 46], [124, 96, 66]], [[30, 46, 62], [48, 70, 92], [72, 100, 126]], [[70, 66, 40], [100, 96, 60], [134, 128, 86]]];
+      const BAGS = [[[18, 18, 18], [32, 32, 34], [58, 58, 62]], [[30, 40, 70], [46, 62, 104], [70, 90, 140]], [[70, 60, 20], [104, 92, 34], [150, 136, 60]]];
+      const CANS = [[[120, 20, 20], [176, 40, 36], [220, 120, 110]], [[20, 70, 120], [40, 110, 170], [140, 190, 220]], [[140, 140, 140], [190, 190, 190], [230, 230, 230]], [[30, 110, 40], [50, 160, 70], [150, 210, 150]], [[160, 130, 20], [210, 180, 40], [240, 220, 120]]];
+      const RUB = [[[56, 48, 38], [92, 80, 64], [130, 116, 94]]], RUST2 = [[70, 40, 26], [110, 62, 36], [150, 90, 52]], STEELS = [[60, 62, 66], [130, 134, 140], [200, 204, 210]], HELM = [[150, 120, 20], [200, 170, 40], [236, 214, 110]];
+      const scatter = (o, n, f) => { for (let i = 0; i < n; i++) f(hh(i, o.s * 500 | 0) * 6.283, Math.sqrt(hh(o.s * 300 | 0, i)), i); };
+      const skel = (o, sx = 0, sy = 0, a0 = 0) => { const c = Math.cos(a0), q = Math.sin(a0), P = (x, y) => [sx + x * c - y * q, sy + x * q + y * c], L = (a, b, x2, y2, r) => { const u = P(a, b), v = P(x2, y2); cap(u[0], u[1], v[0], v[1], r, BONE); };
+        const sk = P(.68, (o.s - .5) * .1); oval(sk[0], sk[1], .1, .085, BONE); const e1 = P(.7, -.03), e2 = P(.7, .03); oval(e1[0], e1[1], .02, .017, BLK, false); oval(e2[0], e2[1], .02, .017, BLK, false);
+        L(.55, 0, .02, 0, .016); for (let r2 = 0; r2 < 5; r2++) { L(.48 - r2 * .07, 0, .42 - r2 * .07, -.13, .011); L(.48 - r2 * .07, 0, .42 - r2 * .07, .13, .011); }
+        L(.0, -.1, .0, .1, .03); const sw = (o.s - .5) * .5; L(.5, -.1, .26, -.3 - sw, .016); L(.26, -.3 - sw, .05, -.36, .014); L(.5, .1, .3, .32, .016); L(.3, .32, .1, .28 + sw * .5, .014);
+        L(0, -.08, -.42, -.14, .02); L(-.42, -.14, -.82, -.1 - sw * .3, .017); L(0, .08, -.42, .16 + sw * .4, .02); L(-.42, .16 + sw * .4, -.8, .22, .017); if (o.s > .7) { const r = P(-.95, -.4); oval(r[0], r[1], .03, .03, BONE, false); } };
+      return {
+        mattress: (o) => { const F = pickR(o.s, FABRICS); box(0, 0, .98, .45, .06, [[F[0][0] * .9, F[0][1] * .9, F[0][2] * .9], F[1], F[2]].map(c => c.map(v => v * .85 + 20))); for (let n = -6; n <= 6; n++) for (let m2 = -2; m2 <= 2; m2++) oval(n * .14, m2 * .16, .008, .008, F, false); if (o.s > .4) box(.7, (o.s - .5) * .2, .16, .22, .06, CLOTH); if (o.s > .6) cap(-.7, .3, .1, -.2, .14, pickR(o.s * 7, FABRICS)); },
+        sleepingbag: (o) => { const F = pickR(o.s * 3, FABRICS); cap(-.85, 0, .7, 0, .26, F); cap(.62, 0, .76, 0, .2, F); for (let n = 0; n < 7; n++) cap(-.75 + n * .22, -.24, -.75 + n * .22, .24, .006, BLK, false); cap(-.8, -.22, .7, -.22, .008, STEELS, false); },
+        camp: (o, t) => { ART.mattress({ s: o.s }); const c2 = Math.cos(.9), s2 = Math.sin(.9); for (let i = 0; i < 4; i++) { const x = .9 + i * .09, y = -.7 + (i % 2) * .08; oval(x, y, .022, .022, WAX); flame(x, y, t, i + o.s); }
+          scatter(o, 6, (a, r, i) => { const x = -.4 + Math.cos(a) * .5, y = .7 + Math.sin(a) * .25; oval(x, y, .035, .035, pickR(o.s + i, CANS)); }); oval(-.9, -.65, .1, .1, STEELS); oval(-.9, -.65, .06, .06, BLK, false); box(.5, .78, .14, .1, .02, PAPER); },
+        trash: (o) => { scatter(o, 3 + Math.floor(o.s * 4), (a, r, i) => { const x = Math.cos(a) * r * .45, y = Math.sin(a) * r * .45, B = pickR(o.s * 9 + i, BAGS); oval(x, y, .2 + .06 * hh(i, 9), .17, B); cap(x + .15, y - .02, x + .22, y - .06, .03, B); }); scatter(o, 6, (a, r, i) => oval(Math.cos(a) * (.5 + r * .2), Math.sin(a) * (.5 + r * .2), .03, .03, pickR(i + o.s, CANS))); },
+        cans: (o) => scatter(o, 3 + Math.floor(o.s * 6), (a, r, i) => { const x = Math.cos(a) * r * .32, y = Math.sin(a) * r * .32, C2 = pickR(o.s * 5 + i, CANS); if (i % 3) oval(x, y, .033, .033, C2); else cap(x, y, x + Math.cos(a * 3) * .1, y + Math.sin(a * 3) * .1, .032, C2); }),
+        paper: (o) => scatter(o, 2 + Math.floor(o.s * 4), (a, r, i) => rbox(Math.cos(a) * r * .3, Math.sin(a) * r * .3, .08 + .04 * hh(i, 3), .06, .0, a * 2, i % 2 ? PAPER : [[150, 120, 90], [190, 160, 120], [214, 190, 150]], false)),
+        rags: (o) => scatter(o, 3, (a, r, i) => oval(Math.cos(a) * r * .2, Math.sin(a) * r * .2, .1, .07, pickR(o.s * 11 + i, FABRICS), false)),
+        rubble: (o) => scatter(o, 5 + Math.floor(o.s * 8), (a, r, i) => { const z = .03 + .07 * hh(i, o.s * 99 | 0); rbox(Math.cos(a) * r * .45, Math.sin(a) * r * .45, z, z * .8, z * .3, a, ST); }),
+        // long bones a hand thick with their knuckle ends, and a skull among every few: pale enough to read as bone, not gravel
+        bones: (o) => scatter(o, 5 + Math.floor(o.s * 6), (a, r, i) => { const x = Math.cos(a) * r * .6, y = Math.sin(a) * r * .6, b2 = hh(i, 5) * 6.28, l2 = .26 + .2 * hh(i, 6), x2 = x + Math.cos(b2) * l2, y2 = y + Math.sin(b2) * l2;
+          if (i % 4 === 1) { oval(x, y, .1, .085, BONE); oval(x + .035, y - .03, .022, .018, BLK, false); oval(x + .035, y + .03, .022, .018, BLK, false); return; }
+          cap(x, y, x2, y2, .03, BONE); oval(x, y, .035, .035, BONE); oval(x2, y2, .035, .035, BONE); }),
+        skull: () => { oval(0, 0, .1, .085, BONE); oval(.03, -.03, .02, .017, BLK, false); oval(.03, .03, .02, .017, BLK, false); oval(.08, 0, .01, .014, BLK, false); },
+        spray: (o) => { cap(-.08, 0, .08, 0, .035, pickR(o.s * 13, CANS)); oval(.1, 0, .022, .022, STEELS); },
+        stub: (o) => scatter(o, 1 + Math.floor(o.s * 3), (a, r, i) => { const x = Math.cos(a) * r * .1, y = Math.sin(a) * r * .1; oval(x, y, .035, .035, WAX, false); oval(x, y, .016, .016, WAX); oval(x, y, .004, .004, BLK, false); }),
+        barrel: () => { oval(0, 0, .3, .3, RUST2); oval(0, 0, .26, .26, [[60, 34, 22], [96, 56, 34], [132, 84, 50]], false); for (const r2 of [.2, .1]) ring(0, 0, r2, .006, RUST2); oval(.12, .1, .03, .03, BLK, false); },
+        bucket: () => { oval(0, 0, .14, .14, STEELS); oval(0, 0, .11, .11, [[30, 30, 32], [50, 50, 54], [80, 80, 86]], false); cap(-.14, 0, .02, -.18, .008, STEELS, false); },
+        rope: (o) => { for (let r2 = .06; r2 < .3; r2 += .05) ring(0, 0, r2, .012, [[90, 74, 40], [130, 110, 66], [170, 150, 100]]); cap(.28, 0, .5, .2 * (o.s - .5), .013, [[90, 74, 40], [130, 110, 66], [170, 150, 100]]); },
+        helmet: (o) => { oval(0, 0, .14, .12, o.s > .5 ? HELM : [[40, 56, 34], [62, 82, 52], [92, 112, 76]]); oval(.0, 0, .1, .085, o.s > .5 ? HELM : [[40, 56, 34], [62, 82, 52], [92, 112, 76]], false); if (o.s > .5) oval(.1, 0, .03, .03, [[200, 200, 160], [236, 236, 200], [255, 255, 230]], false); },
+        ladder: () => { for (const e of [-1, 1]) cap(-1.3, e * .2, 1.3, e * .2, .025, WOOD); for (let n = -5; n <= 5; n++) cap(n * .24, -.2, n * .24, .2, .016, WOODL); },
+        stove: () => { oval(0, 0, .14, .14, STEELS); for (let n = 0; n < 6; n++) { const a = n / 6 * 6.283; cap(Math.cos(a) * .06, Math.sin(a) * .06, Math.cos(a) * .12, Math.sin(a) * .12, .01, BLK, false); } oval(.18, .1, .07, .07, STEELS); },
+        cart: (o) => { for (const e of [-1, 1]) cap(-1.4, e * .32, 1.4, e * .32, .018, RUST2); for (let n = -6; n <= 6; n++) box(n * .22, 0, .03, .38, 0, WOOD, false); box(0, 0, .62, .38, .04, RUST2); box(0, 0, .55, .31, .03, [[40, 24, 16], [60, 38, 24], [84, 56, 36]], false); scatter(o, 6, (a, r) => rbox(Math.cos(a) * r * .3, Math.sin(a) * r * .2, .06, .05, .02, a, ST)); },
+        bench: () => { box(0, 0, .95, .22, .03, ST); box(0, 0, .9, .17, .02, [[120, 106, 84], [160, 146, 120], [196, 182, 154]], false); for (const e of [-.6, 0, .6]) cap(e, -.15, e, .15, .006, STD, false); },
+        crate: (o) => { box(0, 0, .32, .32, .02, WOOD); if (o.open) { box(0, 0, .27, .27, 0, [[24, 16, 10], [36, 24, 16], [50, 34, 22]], false); rbox(.5, .1, .3, .3, .02, .4, WOODL); scatter(o, 4, (a, r) => oval(Math.cos(a) * r * .2, Math.sin(a) * r * .2, .04, .03, PAPER, false)); } else { for (let n = -2; n <= 2; n++) cap(-.3, n * .12, .3, n * .12, .007, WOOD, false); cap(-.3, -.3, .3, .3, .02, WOODL); cap(-.3, .3, .3, -.3, .02, WOODL); } },
+        chest: (o) => { box(0, 0, .45, .28, .05, WOOD); for (const e of [-.3, .3]) box(e, 0, .03, .28, 0, IRON, false); if (o.open) { box(0, 0, .4, .22, .03, [[24, 16, 10], [36, 24, 16], [50, 34, 22]], false); box(-.38, 0, .1, .3, .03, WOODL); scatter(o, 5, (a, r) => oval(Math.cos(a) * r * .3, Math.sin(a) * r * .14, .05, .03, CLOTH, false)); } else { box(0, 0, .44, .03, 0, IRON, false); box(.44, 0, .03, .05, 0, BRASS, false); } },
+        bag: (o) => { box(0, 0, .2, .26, .06, o.s > .5 ? [[50, 60, 40], [74, 88, 58], [104, 120, 84]] : [[80, 40, 30], [118, 62, 44], [154, 90, 66]]); if (o.open) { box(.05, 0, .14, .2, .04, [[20, 16, 12], [32, 26, 20], [48, 40, 30]], false); scatter(o, 3, (a, r) => oval(.32 + Math.cos(a) * r * .14, Math.sin(a) * r * .2, .05, .03, PAPER, false)); } else box(-.05, 0, .1, .2, .03, [[50, 30, 20], [70, 44, 30], [96, 64, 44]], false); },
+        skeleton: (o) => { skel(o, 0, 0, 0); if (o.open) scatter(o, 3, (a, r) => oval(Math.cos(a) * .3, Math.sin(a) * .3, .03, .03, BONE, false)); },
+        // somebody who did not come back up: face down, in a coat like anybody's
+        body: (o) => { const F = pickR(o.s * 17, COAT), sp = (o.s - .5) * .6;
+          oval(-.1, .05, .62, .42, [[30, 4, 4], [40, 6, 6], [50, 8, 8]], false);
+          for (const e of [-1, 1]) { cap(-.1, e * .1, -.72, e * (.16 + (e > 0 ? sp : 0) * .4), .06, [[31, 34, 41], [46, 50, 60], [61, 66, 77]]); oval(-.78, e * (.17 + (e > 0 ? sp : 0) * .4), .07, .045, LEATH); }
+          cap(.2, -.18, .5, -.4 - sp * .3, .055, F); cap(.2, .18, .48, .36, .055, F); oval(.55, -.44 - sp * .3, .045, .045, [[150, 120, 100], [180, 150, 128], [206, 180, 158]]); oval(.52, .4, .045, .045, [[150, 120, 100], [180, 150, 128], [206, 180, 158]]);
+          oval(0, 0, .3, .2, F); oval(-.1, 0, .2, .16, F, false); oval(.38, 0, .1, .095, pickR(o.s * 23, [[[30, 22, 18], [48, 36, 28], [70, 54, 42]], [[90, 70, 40], [130, 104, 64], [170, 140, 90]], [[16, 14, 14], [28, 26, 26], [46, 42, 42]]]));
+          if (o.open) { cap(-.05, .22, .1, .34, .03, CLOTH); oval(.2, .45, .05, .04, PAPER, false); } }
+      };
+    })();
+    Object.assign(ART, MORE);
+    // what can be gone through has a file of its own (things2d.js), drawn with these
+    const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
+    if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
+    function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
+    return { person, thing, well, item, prop };
+  }
+  root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
+})(self);

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: who is down there</title>
+<!-- A design draft for Ric (2026-12-01). Nothing here is in the game. The shapes are drawn the way person2d.js draws
+     the man: distances filled on a 29 mm pixel grid, three tones lit from the upper left, a dark line round. -->
+<style>
+@font-face{font-family:JF;src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf)}
+:root{--bg:#15120f;--ink:#e4d9c4;--dim:#a99c86;--line:#3a3229;--ox:#d9906f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 JF,Georgia,serif}
+main{max-width:1180px;margin:auto;padding:32px 16px 80px}h1{font-weight:400;font-size:40px;line-height:1.1;margin:0 0 10px}
+h2{font-weight:400;font-size:30px;line-height:1.15;margin:0}p{margin:0 0 12px}.lead{max-width:68ch}
+.ctl{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line);margin:20px 0}
+button{font:inherit;font-size:16px;min-height:44px;padding:4px 14px;background:none;color:var(--dim);border:1px solid var(--line);cursor:pointer;margin:0 4px 4px 0}
+button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+canvas{width:100%;display:block;image-rendering:pixelated;background:#000}
+article{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding:34px 0;border-bottom:1px solid var(--line)}
+article .b{margin-top:8px}.where{color:var(--ox);margin:2px 0 12px}dl{margin:0}dt{color:var(--dim);font-size:15px}dd{margin:0 0 9px}
+ul{padding-left:20px;max-width:72ch}li{margin-bottom:5px}
+@media(max-width:820px){article{grid-template-columns:minmax(0,1fr);gap:14px}h1{font-size:32px}}
+.cu{margin-top:10px}.cu canvas{cursor:pointer}.cu button{color:var(--ink);margin-top:6px}
+#full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:none;z-index:9}#full.on{display:block}#c58 canvas,#c58 .b{display:none}
+</style></head><body><main>
+<h1>Who is down there</h1>
+<p class="lead">Second draft, with Ric's changes of 1 December. Drawn at true size on the game's own pixels, from straight above. Nothing here is in the game. <a href="world-map.html" style="color:var(--ox)">Where they all are, on the map</a>.</p>
+<canvas id="line" aria-label="Everybody beside the player, to scale"></canvas>
+<p style="color:var(--dim)">Beside you, to scale. You are first, top left.</p>
+<h2>Areas</h2>
+<ul>
+<li>Everybody keeps to one or more of the world's own districts, and each district has one thing living in it at most. They stop at its edge. The first floor is only the real map, and only cataphiles are on it. Below that, about one district in six has anybody in it, and some of them live in more than one. Measured on the map with simulated walkers, counting only real scares and taking it that half the time you slip past, that is a real scare about every 23 minutes. The first comes about 20 minutes after you go down.</li>
+<li>The one who hums is the exception to one area each. It has many, they lie over the top of other people's, and it only attacks if your light dies while nobody is near you. It is outside the scare clock, but being taken or getting away starts the clock again.</li>
+<li>Which district is whose is drawn when the world starts and stays, so people can learn it and tell each other, and mark it on paper and in chalk. Where in the district they are changes.</li>
+<li>You can tell you have crossed into one: the music, and one sign each (a burnt cross, candles, ash, rings on water).</li>
+<li>Not everybody is a scare. <b>Real scares:</b> the hooded men, the priest and the demon, the wall dead, the Choir, the washerwoman, the Ankou, the Seven, the operator, the Mare, the three who come to you (the buried man, the swallower, the wax man), the one who hums, and the thing already in the game. <b>Uneasy:</b> La Voisin, the man reading, the acolyte, the White Lady, the wisp, the Borrowed. <b>Not scares:</b> cataphiles, spiritists, the red one. They are there for company, trade and trouble. The wisp and La Voisin can still make you jump, but only if you follow the one a long way alone or beat the other three times.</li>
+<li>One scare clock per player: 15 to 30 minutes, one time in five 30 to 40. If nothing has scared you by then, one of four comes to you: the thing already in the game (which is back in under a minute now, so that would change), the buried man, the swallower or the wax man. Never the same one twice running, only where it can be (no buried man in concrete, or swallower there, and no swallower on the fourth floor), and never while you are in somebody's area. Every one of them gives you a sign first and can be got away from. Getting away counts as a scare.</li>
+<li>The clock is counted from the last time you were really scared: one of the real ones noticed you, came at you or touched you, or your light found it inside 5 m. Sneaking past one that never knew does not start it again. Meeting an uneasy one or a harmless one never does.</li>
+<li>The wisp, the Borrowed and the red one also come to you, one at a time, on a looser clock of their own, every 20 to 40 minutes, and never in the five minutes before or after a real scare.</li>
+</ul>
+<h2>The small things</h2>
+<ul>
+<li>Between the scares, something small: a step too many, a door, a chair that turned. One every 2 to 5 minutes, at random. That number is a guess, to be tested by playing. They are at the bottom of this page. A sound is only ever a sound: nothing is drawn for it.</li>
+<li>They never hurt, never chase, and never touch the scare clock.</li>
+<li>Most mean nothing. If somebody real is within 60 m, half of them are true: they come from that side and are something that one could have done. Nobody can tell which, so each has to be taken seriously.</li>
+<li>Never the same one twice in half an hour, never in the first 90 seconds after a real scare, and never while anything has noticed you.</li>
+<li>Not on the first floor. Nothing there can hurt you and the cataphiles are company, so that going down feels like something.</li>
+<li>They are dealt to the group, not to each player, so four people do not get four times as many.</li>
+</ul>
+<h2>Close-ups</h2>
+<p class="lead">What fills the screen when one of them gets you. They are on the cards below, and they are meant to make you jump: nothing plays until you press it, nothing flashes, and there is no sound yet. It waits a random one to three and a half seconds after you press. Tap the screen or press Escape to stop.</p>
+<p><button id="any">Play one, I don't know which</button></p>
+<ul>
+<li>Most of them have their own moment, and it is written on their card: when they catch you stealing, when you touch them, when they come out of the wall.</li>
+<li>The rest, only two times: when one of them kills you, or when one attacks you and you did not know it was there. You knew if, in the last 30 seconds, it was in your light, you heard its own sound, it was chasing you, or a friend within 10 m saw it.</li>
+<li>If it kills you, the close-up is the last thing you see. If it doesn't, it ends in black and you are back where you were.</li>
+<li>It is just there. No fade, no border, no light going out first: it fills the screen a twentieth of a second after it starts, and stays about a second, shaking and pressing closer.</li>
+<li>The world does not stop for it: everybody else plays on and sees it happen from above.</li>
+<li>Every frame is a picture made ahead of time and opened while the level loads, so a slow phone gets it as fast as a quick one. Nothing is worked out when it fires.</li>
+<li>A setting: Full, Still picture, or Off. No flashing in any of them. A device that asks for less motion starts on Still picture.</li>
+</ul>
+<h2>Online</h2>
+<ul>
+<li>There are three kinds. Shared: real for everybody (hooded men, spiritists, priest, La Voisin, acolyte, choir, White Lady, Ankou, washerwoman, the operator, the red one). Private: in one player's head (wisp, Borrowed, the one who hums), or only for those who saw the man die (the Mare). Called: there for thirty seconds and everybody sees it.</li>
+<li>The server decides everything that matters: where they are, who they noticed, the bullet, the bottles. A page is only sent what that player can see or hear, so nobody can cheat by looking.</li>
+<li>Nothing is used up for good. What is killed or finished comes back in an hour or two, elsewhere in its district, and never within 40 m of anybody or in sight.</li>
+<li>Where nobody is within 60 m, nothing is simulated step by step. It is worked out from the clock where they would be by now.</li>
+<li>Dying: your things stay where you fell. If that is the Ankou's galleries, they go on the cart.</li>
+</ul>
+<h2>The cross and the totem</h2>
+<ul>
+<li>Cross: held up, it keeps the White Lady, the washerwoman, the wisp and the Borrowed off you, ten seconds at a time, and cracks a little each time. Three uses. Nothing on the living or on demons.</li>
+<li>Totem: one death becomes being knocked out for eight seconds, waking with full health. It breaks. You can carry one.</li>
+</ul>
+<div class="ctl" id="ctl"><button data-l="found" aria-pressed="true">As you find them</button><button data-l="torch" aria-pressed="false">In your flashlight</button><button data-l="full" aria-pressed="false">Fully lit</button></div>
+<div id="list"></div>
+</main><canvas id="full" aria-label="Full screen close-up"></canvas>
+<script>
+"use strict";
+const M=.029,W=150,H=112,OUT=[20,16,15];
+const ramp=(r,g,b)=>[[r*.6,g*.6,b*.62],[r,g,b],[Math.min(255,r*1.32+10),Math.min(255,g*1.32+10),Math.min(255,b*1.3+8)]];
+const K={boot:ramp(60,44,32),skin:ramp(190,142,112),pale:ramp(150,138,126),dead:ramp(132,118,110),bone:ramp(176,164,136),black:ramp(38,36,38),pit:ramp(8,7,8),gold:ramp(190,150,64),iron:ramp(70,68,66),wood:ramp(98,70,44),wax:ramp(214,200,160),white:ramp(196,194,190),hair:ramp(52,38,30),red:ramp(150,34,28),crim:ramp(128,24,36),green:ramp(58,84,50),moss:ramp(82,98,52),felt:ramp(58,50,44),blood:ramp(92,16,13),chalk:ramp(190,186,172),leg:ramp(46,50,60),coat:ramp(70,108,112),cap:ramp(204,92,56),pack:ramp(156,118,70),torch:ramp(40,41,45),yellow:ramp(176,140,52),mud:ramp(92,70,50),habit:ramp(96,78,62),grey:ramp(86,84,84)};
+K.fire=[[255,170,70],[255,214,120],[255,246,210]];K.gfire=[[90,220,90],[140,255,130],[220,255,210]];K.bfire=[[90,150,255],[150,200,255],[235,245,255]];K.lit=[[255,214,128],[255,236,178],[255,250,224]];
+let w=W,h=H,px,glow,lights,hasBack;
+/* one shape: a distance f in the figure's own axes, at (ox,oy) turned a */
+let ox=0,oy=0,ca=1,sa=0,sc=1;
+const at=(x,y,a=0,s=1)=>{ox=x;oy=y;sc=s;a=Math.round(a/(Math.PI/24))*(Math.PI/24);ca=Math.cos(a);sa=Math.sin(a)};
+const put=(x,y)=>[ox+(ca*x-sa*y)*sc,oy+(sa*x+ca*y)*sc];
+function fill(f,cx,cy,r,rp,line=true){const [X,Y]=put(cx,cy),R=r*sc,x0=Math.max(0,Math.floor((X-R)/M+w/2)-1),x1=Math.min(w-1,Math.ceil((X+R)/M+w/2)+1),y0=Math.max(0,Math.floor((Y-R)/M+h/2)-1),y1=Math.min(h-1,Math.ceil((Y+R)/M+h/2)+1),g=rp===K.fire||rp===K.gfire||rp===K.bfire||rp===K.lit;
+ for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const qx=(i+.5-w/2)*M,qy=(j+.5-h/2)*M,u=(qx-ox)/sc,v=(qy-oy)/sc,d=f(ca*u+sa*v,-sa*u+ca*v)*sc;if(d>(line?M*.5:0))continue;let c;if(line&&d>-M*.5)c=OUT;else{const s=((qx-X)*-.5+(qy-Y)*-.86)/R;c=rp[R>.45?1:s>.3?2:s>-.28?1:0]}const k=j*w+i;px[k*3]=c[0];px[k*3+1]=c[1];px[k*3+2]=c[2];glow[k]=g?1:0}}
+const cap=(ax,ay,bx,by,r,rp,l=r*sc>M*1.25)=>{r=Math.max(r,M*.55/sc);const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-9;fill((x,y)=>{const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L));return Math.hypot(x-ax-dx*t,y-ay-dy*t)-r},(ax+bx)/2,(ay+by)/2,Math.hypot(dx,dy)/2+r,rp,l)};
+const oval=(a,b,rx,ry,rp,l=Math.min(rx,ry)*sc>M*1.25)=>{rx=Math.max(rx,M*.55/sc);ry=Math.max(ry,M*.55/sc);fill((x,y)=>(Math.hypot((x-a)/rx,(y-b)/ry)-1)*Math.min(rx,ry),a,b,Math.max(rx,ry),rp,l)};
+const box=(a,b,hx,hy,r,rp,l=Math.min(hx,hy)*sc>M*1.25)=>fill((x,y)=>{const u=Math.abs(x-a)-hx+r,v=Math.abs(y-b)-hy+r;return Math.hypot(Math.max(u,0),Math.max(v,0))+Math.min(Math.max(u,v),0)-r},a,b,Math.hypot(hx,hy),rp,l);
+/* a ragged or pleated cloth: an oval whose edge goes in and out */
+const cloth=(a,b,rx,ry,n,d,t,rp)=>{fill((x,y)=>{const q=Math.atan2((y-b)/ry,(x-a)/rx),k=1+d*Math.sin(q*n+t)+d*.5*Math.sin(q*(n*2+1)-t*1.3);return(Math.hypot((x-a)/rx,(y-b)/ry)/k-1)*Math.min(rx,ry)},a,b,Math.max(rx,ry)*(1+d*1.5),rp)};
+const ring=(r,th,rp)=>fill((x,y)=>Math.abs(Math.hypot(x,y)-r)-th,0,0,r+th,rp,false);
+const light=(x,y,r,c,f=0)=>{const p=put(x,y);lights.push([p[0],p[1],r,c,f])};
+const WARM=[1,.78,.46],GREEN=[.35,1,.4],BLUE=[.5,.7,1],WHITE=[1,.95,.82],PINK=[1,.4,.3];
+const candle=(x,y,t,r=1.5)=>{oval(x,y,.04,.04,K.wax);oval(x,y,.016+.004*Math.sin(t*11+x*9),.016,K.fire,false);light(x,y,r*(1+.06*Math.sin(t*9+x*5)+.04*Math.sin(t*23+y*7)),WARM)};
+/* somebody on two legs. The arm goes with the opposite leg, unless same */
+function body(o,t){const g=o.go?Math.sin(t*(o.pace||4.4)):0,st=g*.2*(o.go||0);
+ if(!o.robe)for(const e of[-1,1]){cap(0,e*.08,e*st*.75,e*.085,.052,o.leg||K.leg);cap(e*st-.03,e*.085,e*st+.07,e*.085,.044,o.boot||K.boot)}
+ if(o.under)o.under(g);
+ const sg=o.same?1:-1;for(const e of[-1,1]){const q=e<0?o.l:o.r,x=q?q[0]:.1+e*st*sg*.75,y=q?q[1]:e*.225;cap(-.01,e*.195,x-.02,y,.056,o.sleeve||o.coat);oval(x+.02,y,.042,.042,o.glove||o.skin||K.skin)}
+ oval(0,g*.012,o.rx||.17,o.ry||.245,o.coat);if(o.over)o.over(g)}
+const face=(x=.11,c=K.skin)=>oval(x,0,.04,.046,c);
+function you(t,go=1,o={}){body({go,coat:o.coat||K.coat,r:[.27,.13],same:o.same,under:()=>{box(-.22,0,.13,.168,.055,K.pack);cap(-.36,-.14,-.36,.14,.05,K.moss)}},t);cap(.27,.13,.43,.13,.034,K.torch);oval(.44,.13,.026,.03,o.off?K.grey:K.lit,false);if(!o.off)light(.5,.13,1.3,WHITE);face(.125);oval(.02,0,.128,.122,ramp(150,62,42));oval(.01,0,.098,.098,K.cap,false);oval(.005,0,.03,.03,ramp(150,62,42),false)}
+const T=(t,p)=>(t%p)/p;
+const sheet=[];const add=o=>sheet.push(o);
+
+/* ---- shared pieces ---- */
+const CHAR=[[22,16,14],[36,28,24],[62,48,40]],ASH=ramp(66,50,46),GORE=[[58,8,8],[92,14,12],[118,22,18]],SICK=[[60,92,34],[96,138,50],[134,178,78]];
+const flame=(x,y,r,t,k=0)=>{const a=t*7+k*2.1;oval(x,y,r,r*.9,[[190,60,20],[226,98,34],[244,140,60]],false);oval(x+Math.sin(a)*r*.3,y+Math.cos(a*1.3)*r*.3,r*.62,r*.62,K.fire,false)};
+const cross=(t,lit)=>{cap(-.75,0,.62,0,.075,lit?CHAR:CHAR);cap(.2,-.46,.2,.46,.07,CHAR);if(lit){for(let n=0;n<9;n++)flame(-.7+n*.16,Math.sin(t*5+n)*.02,.075+.02*Math.sin(t*9+n*2),t,n);for(let n=0;n<6;n++)flame(.2,-.42+n*.17,.07+.02*Math.sin(t*8+n*3),t,n+9);light(0,0,2.5+.15*Math.sin(t*9),WARM)}else{oval(-.1,.1,.5,.34,[[30,25,21],[38,32,27],[46,39,32]],false);cap(-.75,0,.62,0,.06,CHAR);cap(.2,-.46,.2,.46,.055,CHAR);for(let n=0;n<7;n++)oval(-.6+n*.18,Math.sin(n*5)*.03,.016,.016,Math.sin(t*2+n*1.7)>.3?[[150,50,20],[200,70,24],[230,100,40]]:K.pit,false)}};
+const hood=(t,o)=>{body({pace:3.6,coat:ramp(84,56,44),leg:K.felt,glove:K.grey,ry:.26,l:[.2,-.18],r:[.27,.15],...o,under(){cloth(-.06,0,.22,.25,7,.04,t,ramp(70,48,40))}},t);cap(-.13,-.15,.1,.17,.024,K.black,false);if(o.gun!==0)o.aim?cap(.2,.02,.6,0,.028,K.iron):cap(.06,-.2,.4,.1,.024,K.iron);cap(-.34,0,-.2,0,.035,ramp(34,32,38));cap(-.24,0,-.08,0,.07,ramp(34,32,38));oval(.03,0,.135,.13,ramp(40,38,45));cap(-.28,0,.11,0,.008,ramp(120,116,124),false);for(const e of[-1,1])oval(.1,e*.052,.02,.02,K.bone,false)};
+const pool=(x,y,r,c)=>{const d=[c[0],c[1],c[1]];cloth(x,y,r,r*.74,7,.13,x*7+y*3,d);oval(x-r*.2,y-r*.18,r*.34,r*.2,[c[2],c[2],c[2]],false);for(let n=0;n<6;n++){const a=n*1.1+x*5,q=r*(1.15+.35*((n*7)%3)/2);oval(x+Math.cos(a)*q,y+Math.sin(a)*q*.8,.02+.012*(n%3),.018+.01*(n%2),d,false)}};
+const boneHole=x=>{at(x,-.5);box(0,0,.27,.16,.04,[[14,12,10],[18,15,13],[22,18,15]],false)};
+const corpse=(coat,legs=K.leg,head=K.hair)=>{cap(-.15,-.07,-.4,-.14,.05,legs);cap(-.4,-.14,-.62,-.05,.045,legs);cap(-.15,.07,-.44,.06,.05,legs);cap(-.44,.06,-.66,.12,.045,legs);oval(-.68,-.04,.06,.042,K.boot);oval(-.72,.13,.06,.042,K.boot);cap(.1,-.17,.2,-.33,.044,coat);cap(.2,-.33,.36,-.36,.038,coat);oval(.39,-.36,.035,.035,K.dead);cap(.1,.17,-.04,.31,.044,coat);cap(-.04,.31,-.18,.25,.038,coat);oval(-.21,.24,.035,.035,K.dead);oval(.0,0,.25,.19,coat);cap(-.14,0,.12,0,.012,[coat[0],coat[0],coat[0]],false);oval(.33,.02,.1,.095,head)};
+/* the demon a summoner gets: lying (u 0) you see all of its length; standing (u 1), the crown and the shoulders */
+const demon=(u,t,o={})=>{const L=1-u;for(const e of[-1,1]){cap(-.15*L-.02,e*.12,-1.0*L-.12*u+(o.go?Math.sin(t*9)*e*.16:0),e*.16,.075,ASH);oval(-1.02*L-.1*u+(o.go?Math.sin(t*9)*e*.16:0)+.04,e*.16,.08,.06,CHAR)}
+ for(const e of[-1,1]){const r=o.reach?.62:.42+.12*L,y=o.reach?e*.2:e*(.42-.1*L)+(o.go?Math.sin(t*9)*.05:0);cap(.05,e*.3,.22,e*.46,.065,ASH);cap(.22,e*.46,r,y,.05,ASH);for(const f of[-.5,0,.5])cap(r,y,r+Math.cos(f)*.14,y+Math.sin(f)*.1,.016,K.bone,false)}
+ oval(-.3*L,0,.2+.26*L,.31-.06*L,ASH);for(let n=0;n<4;n++)cap(-.06-.14*n*L,-.17,-.02-.14*n*L,.15,.012,[[140,30,14],[206,60,22],[240,110,50]],false);
+ const hx=.08+.16*L;oval(hx,0,.14,.12,ASH);for(const e of[-1,1]){cap(hx,e*.1,hx-.02,e*.24,.04,K.bone);cap(hx-.02,e*.24,hx+.2,e*.3,.028,K.bone);oval(hx+.08,e*.045,.02,.018,[[255,90,30],[255,140,60],[255,190,110]],false)}light(0,0,.75,PINK)};
+
+/* the reader's: a long bare skull like a horse's, pale, on a body that is mostly dark. At the edge of a light the skull is all there is. */
+const mare=(t,o={})=>{const D=[[12,12,15],[22,22,27],[38,38,46]],P=ramp(158,150,132);cloth(-.28,0,.46,.25,9,.12,t*(o.go?5:1),D);for(const e of[-1,1]){const a=o.reach?.8:.5+(o.go?Math.sin(t*8)*e*.16:0),y=e*(o.reach?.17:.3);cap(.02,e*.2,.3,e*.46,.045,D);cap(.3,e*.46,a,y,.035,P);for(const f of[-.35,0,.35])cap(a,y,a+Math.cos(f)*.17,y+Math.sin(f)*.1,.013,P,false)}oval(0,0,.18,.25,D);for(let n=0;n<7;n++)cap(.02,0,-.5-.05*Math.sin(t+n),(n-3)*.1+.03*Math.sin(t*1.4+n),.022,K.black,false);const h=.04*Math.sin(t*.8);cap(.06,0,.18,h,.1,P);cap(.2,h,.52,h*1.6,.065,P);oval(.16,h*.8,.125,.12,P,false);for(const e of[-1,1]){oval(.2,e*.085+h,.045,.034,K.pit,false);oval(.54,e*.028+h*1.6,.022,.014,K.pit,false);cap(.06,e*.07,-.06,e*.13,.03,P)}cap(.3,h*1.2,.46,h*1.5,.01,ramp(96,88,76),false)};
+add({n:1,k:0,name:"Cataphile",where:"The first floor, and the lower quarry on the second. Alive, harmless.",st:["Walking","Sitting","Scared"],solo:1,draw(s,t){
+ const c=K.yellow;if(s===1){candle(.5,-.35,t);candle(.62,.3,t,1.1);cap(.02,-.1,.32,-.13,.055,K.mud);cap(.02,.1,.32,.12,.055,K.mud);oval(.36,-.13,.07,.05,K.boot);oval(.36,.12,.07,.05,K.boot);oval(.5,.02,.05,.05,K.iron)}
+ body({go:s===1?0:1,pace:s===2?9:4.4,coat:c,leg:K.mud,robe:s===1,l:s===1?[.2,-.12]:0,r:s===1?[.3,.06]:0,under(){if(s!==1)box(-.2,0,.1,.15,.07,ramp(150,56,40))}},t);
+ face();oval(.01,0,.115,.11,K.hair);cap(.04,-.1,.04,.1,.016,K.black);oval(.125,0,.03,.03,s===2?K.grey:K.lit,false);if(s!==2)light(.5,0,s===1?1.1:1.9,WHITE)},
+look:"Mustard oilskin caked with mud, a red dry-bag, bare hair and a headlamp. Each has their own colors, and sometimes there are two or three.",
+does:"Wanders the trodden ways, sits in rooms with candles, drinks, goes home. If you are lost, points a whole arm toward the nearest way up, and is right about two times in three.",
+sneak:"No need. Stay dark and listen: their talk says who else they have seen tonight, and where.",
+bad:"Swing at them and they run, loudly.",
+online:"Everybody sees the same ones. What they gossip about is real: the last thing a player met on that level.",
+music:"A cheap radio, far off, playing something French."});
+
+add({n:8,k:2,name:"The hooded men",where:"The bunkers, on the third floor: one district of them. Alive.",st:["Walking in twos","The ritual, all six","A burnt cross","Shooting"],draw(s,t){
+ if(s===0){at(-.2,-.36);hood(t,{go:1});at(.1,.4);hood(t+.4,{go:1,gun:0});oval(.36,.2,.06,.06,K.iron);oval(.36,.2,.03,.03,K.fire,false);light(.4,.2,2.1,WARM)}
+ if(s===1){at(0,0,-Math.PI/2);cross(t,1);for(let n=0;n<6;n++){const a=n/6*6.283+.5;at(Math.cos(a)*1.55,Math.sin(a)*1.2,a+Math.PI);hood(t,{gun:0,l:[.34,-.14+.02*Math.sin(t*1.3)],r:[.34,.14]})}}
+ if(s===2){at(0,0,-Math.PI/2);cross(t,0);light(0,0,1.7,[1,.8,.62])}
+ if(s===3){at(-.6,-.3,.1);hood(t,{aim:1,l:[.36,-.03],r:[.3,.05]});const f=T(t,.5)<.12;if(f){oval(.68,0,.09,.06,K.fire,false);light(.7,0,2.6,WARM)}at(-.5,.5,-.05);hood(t,{aim:1,l:[.36,-.03],r:[.3,.05]});light(.3,0,1.9,WARM)}},
+look:"Brown leather coats, crossed belts, and black hoods with the point fallen back. Old submachine guns. They are the worst people down there and nothing about them is made to look good.",
+does:"They burn crosses. You find the burnt ones first: charred, on the floor, some still glowing. The fresher it is the closer they are. They walk in twos, never more. About once an hour all six meet round a burning cross and chant for ten minutes.",
+notice:"The pairs: noise at the usual distances, a light in front of them from 12 m. In the ritual: nothing at all, until somebody walks into the room.",
+sneak:"The ritual is your chance. While all six are in there nobody is walking the district, and their arms room is open. You hear the chant stop when it ends, and have about a minute.",
+bad:"Walk in on it and all six shoot. A pair calls out once, aims 1.2 s, then fires. A shot is one blow. They will not leave their district: cross its edge and they stop at it.",
+tell:"A burnt cross. Warm ash is minutes old, a glow is closer than that.",
+online:"One group in the world, the same for everybody. Killed ones stay dead for an hour, then two new ones come down. A pair shoots whoever is nearest, so one player can draw them off for another.",
+music:"Low drums with no tune, that fall into step with their boots. In the ritual, men's voices.",
+pop:"If they kill you, or shoot you and you never knew they were there."});
+
+add({n:9,k:0,name:"The spiritists",where:"The lower quarry, on the second floor. One table in one district. Dead, and polite about it.",st:["Three of them","You sit down","Your turn","What you win"],draw(s,t){
+ const cols=[ramp(52,44,66),ramp(84,56,44),ramp(44,58,54),ramp(72,62,50),ramp(60,40,48)],sit=s===0?[0,2,4]:[0,1,2,4];
+ if(s===3){at(0,0);oval(0,0,1.3,1.3,K.wood);oval(0,0,1.16,1.16,ramp(62,30,36),false);const b=1+.02*Math.sin(t*2);at(-.5,0,-Math.PI/2,2.2*b);cap(-.28,0,.2,0,.035,K.wood);cap(.06,-.13,.06,.13,.032,K.wood);cap(-.06,0,.1,0,.014,K.white,false);oval(.07,0,.03,.03,K.white,false);at(.5,0,-Math.PI/2,2.2*b);oval(-.05,0,.17,.11,K.bone);oval(.16,0,.1,.095,K.bone);for(const e of[-1,1]){oval(.17,e*.04,.022,.022,K.pit,false);cap(-.02,e*.1,.06,e*.03,.018,K.wood,false)}oval(-.05,0,.04,.04,K.red,false);at(0,-.85);candle(0,0,t,2.6);return}
+ for(let n=0;n<6;n++){const a=n/6*6.283+.52;at(Math.cos(a)*.98,Math.sin(a)*.98,a+Math.PI);box(-.1,0,.14,.17,.03,K.wood);if(sit.includes(n)){const c=cols[n>4?0:n];body({robe:1,coat:c,ry:.23,l:[.34,-.2],r:[.34,.2]},t+n);if(n===2){oval(.02,0,.125,.12,K.white);cloth(-.07,0,.13,.15,6,.06,t,K.white)}else{const u=s===2?.05:0;face(.1+u);oval(.01+u,0,.11,.105,n%2?K.hair:K.felt)}}
+  else if(s&&n===3){body({robe:1,coat:K.coat,l:[.34,-.18],r:s===2?[.13,.24]:[.34,.18],under(){box(-.22,0,.12,.168,.05,K.pack)}},t);face(.125);oval(.02,0,.128,.122,ramp(150,62,42));oval(.01,0,.098,.098,K.cap,false);if(s===2){cap(.16,.25,.06,.13,.022,K.iron,false);cap(.17,.25,.2,.31,.02,K.wood,false)}}}
+ at(0,0);oval(0,0,.6,.6,K.wood);oval(0,0,.5,.5,ramp(62,30,36),false);candle(0,-.14,t,2);if(s!==2){at(0,.16,s?t*9*Math.max(0,1-T(t,4)*1.6):.4);cap(-.04,0,.15,0,.024,K.iron,false);oval(.0,0,.04,.034,K.iron,false);cap(-.06,0,-.11,.06,.024,K.wood,false)}},
+look:"A round table with a wine-red cloth, six chairs, one candle, a revolver. What is at it is different every time you find it: nobody at all; one to five people in 1860s clothes, waiting, any number as likely as any other; or a game that is over, blood all over the cloth and the floor, the losers slumped where they sat and the winner gone. Each of the three about a third of the time (chosen, not measured). One woman may be under a veil. The empty chairs are for you.",
+does:"Sit down (E) at an empty chair and you stay above, like everywhere else: you see the whole table from over it. The revolver is spun in the middle and points at who goes first, then round the table. One bullet in six chambers, and the cylinder is spun before every pull, so every pull, yours and every one of theirs, is a 1 in 6 chance of dying. Nothing carries over from the last pull, and nobody's gun is different. When somebody dies, the next one alive opens the gun, puts a bullet back in, spins it and passes it on: there is always exactly one. (What that adds up to, worked out from the 1 in 6: sit down with one of them and you walk away half the time, with two a third, three a quarter, four a fifth, five a sixth.) On your turn you pick it up and bring it to your head. Whoever dies slumps on the cloth and stays there, and the table goes on. Nobody says what the prize is. Once you sit you cannot get up: try, and they shoot you. They can be killed, with anything you carry, and they slump like the losers. Kill them and the Mare follows you afterwards, the way it follows whoever saw the reading man die (47): pieces of it round corners, and at the end it running at you. (Seeing the table from your own chair is a later mockup, table-play.js.)",
+notice:"Everybody, and nobody minds. They nod at a chair. They never get up.",
+sneak:"Just walk past, and do not sit down. Once you are sitting there is no getting up: stand, and they shoot you.",
+bad:"You pull it and it is loaded. Black, at once, with nothing before it. You are dead, and your pack stays on the table for whoever sits there next.",
+tell:"Three slow raps on wood. Then a click.",
+online:"Other players at the table are in the chairs you see, in their own coats, and you can look them in the eye. Up to five players at one table, in whichever chairs are empty, against the dead and each other. The last one alive wins. The prize is a cross, which holds spirits off you, and a totem: die and you are knocked out instead, and wake with full health. The totem cannot save you at this table. After a game they are gone, and the table is somewhere else in the district an hour later.",
+music:"A music box. It stops while a trigger is being pulled."});
+
+add({n:10,k:2,name:"The priest",where:"The fourth floor, one chapel in his own district.",st:["Saying mass","It is lying there","It gets up","Hunting"],draw(s,t){
+ at(1.35,0);box(0,0,.28,.72,.02,K.grey);box(0,0,.22,.68,.01,K.black,false);oval(-.02,0,.09,.09,K.gold);oval(-.02,0,.055,.055,K.blood,false);box(.1,.42,.09,.12,.01,K.wood);for(const y of[-.6,-.36,.36,.6])candle(.08,y,t,1.35);
+ at(.75,0,s?Math.PI:0);cloth(-.04,0,.25,.28,9,.035,t*.6,K.black);body({robe:1,coat:K.black,sleeve:K.white,ry:.3,rx:.21,l:s?[.36,-.3]:[.3,-.13],r:s?[.36,.3]:[.3,.13]},t);if(!s){cap(-.17,0,.14,0,.026,K.gold,false);cap(-.1,-.13,-.1,.13,.026,K.gold,false)}face(.12,s?K.pale:K.skin);oval(.02,0,.115,.11,K.hair);oval(0,0,.06,.06,K.skin,false);
+ if(s){const u=s===1?0:s===3?1:Math.min(1,Math.max(0,T(t,4)*1.5-.15)),v=u*u*(3-2*u);at(-.75,0);cloth(-.1,0,.95-.45*v,.5,13,.07,t*2,[[16,8,8],[24,10,9],[44,14,10]]);at(-.6-(s===3?.15:0),0,Math.PI);demon(v,t,{go:s===3,reach:s===3&&T(t,1.4)<.5});light(0,0,1.7,PINK)}},
+look:"A black vestment with a gold cross set upside down on his back, white lace sleeves, a shaved crown, a black altar with four candles. The demon: see 46.",
+does:"Says mass, facing the altar, for as long as the world runs. The floor in front of the door is blacker than the rest and you may not notice.",
+notice:"Somebody crossing the doorway. Not noise, not light: the threshold.",
+sneak:"Do not go in. The chapel has nothing you need, but the cup on the altar is gold, and somebody in your group will want it.",
+bad:"He turns round and raises his arms. It is lying in the floor between you and him, its full length, and it opens its eyes. It takes two and a half seconds to get up, and then you have thirty seconds. A blow a hit. It runs a little slower than you do, and it does not tire. Then it lies back down into the floor, wherever it is.",
+tell:"One bell. Candlelight with no flicker.",
+online:"It goes for whoever crossed the threshold first, and changes to anybody who hits it. Everybody sees it. He will not call again for twenty minutes, so somebody can go in after and take the cup.",
+music:"Plainsong. When it gets up, the same song backwards and loud."});
+
+add({n:11,k:1,name:"La Voisin",where:"The old workings, on the second floor. One narrow way. You are unlikely ever to meet her.",st:["Walking her way","Choose one","Poison, at first","Poison, later"],draw(s,t){
+ at(0,0);for(const e of[-1,1])box(0,e*1.3,2.4,.55,.01,ramp(86,78,66));at(s?.35:0,0,s?Math.PI:0);
+ cloth(-.07,0,.3,.33,11,.03,t*.5,K.crim);body({robe:1,coat:K.crim,ry:.28,rx:.2,skin:K.pale,l:s===1?[.42,-.22]:[.22,-.1],r:s===1?[.42,.22]:[.22,.1]},t);for(const [x,y]of[[-.22,-.15],[-.22,.15],[-.28,0],[-.06,-.2],[-.06,.2]]){cap(x,y-.045,x+.035,y,.011,K.gold,false);cap(x,y+.045,x+.035,y,.011,K.gold,false);oval(x+.02,y,.014,.014,K.gold,false)}
+ if(s===1)for(const e of[-1,1]){oval(.5,e*.22,.06,.06,ramp(70,100,96));oval(.5,e*.22,.024,.024,K.wood,false)}
+ face(.11,K.pale);oval(.01,0,.12,.115,K.white);oval(-.02,0,.085,.085,K.hair,false);light(.4,0,1.7,WARM);
+ if(s){const b=s>1?T(t,1.6)<.5:0;at(s===1?-.75:-.95,s===1?0:-.1,s>1?.5:0);if(s>1){pool(.62,0,.24,s===2?SICK:GORE);if(b)for(let n=0;n<4;n++)oval(.3+n*.09,Math.sin(n*9+t*8)*.03,.03,.03,s===2?SICK:GORE,false)}you(0,0,{off:1});if(s>1){face(.17)}light(.3,0,.9,WHITE)}},
+look:"Crimson velvet sewn with gold eagles, which she really had made for her readings. White coif. From close, the hem is burnt. Two bottles, the same size and the same green.",
+does:"Walks up and down one narrow way, too narrow to get round her. Come up to her and she stops and waits for you to speak (E). Then the two bottles: one is water, one is poison. Whichever you drink, she steps aside and lets you by. Nothing tells you which it was.",
+notice:"Everything. She is not something to hide from, she is something to decide about.",
+sneak:"Turn round. There is always another way, longer. Or back out of the narrow part and stand aside, and let her go past you.",
+bad:"You walk on not knowing. 10 to 15 seconds later, if it was poison, it starts: green, and you slow down. Ten seconds after that it is blood, and ten more and you are dead. The kit does nothing. If nothing has happened by then, you chose right. But choose right three times in a row and she doesn't step aside: she takes you, and you are dead.",
+tell:"Orange water and smoke, as a line of text at 10 m, while there is still room to go back.",
+online:"One person speaks to her at a time and the others queue behind, watching. Everybody who wants to pass drinks, and the bottles are switched each time, so you can't copy your friend. The count of right choices is each person's own. One wrong one, or not meeting her for an hour, and it is back to none.",
+music:"A harpsichord, slightly out of tune, that slows down while you choose.",
+pop:"Only when you have chosen right three times in a row. Never for the poison."});
+
+add({n:13,k:1,name:"The man reading",where:"The old workings, on the second floor. Moves to a new room in his district each time. Alive, for now.",st:["Reading","It comes for him","On the edge of your light"],draw(s,t){
+ if(s===2){at(-1.45,0);you(0,0);light(.6,0,1.2,WHITE);light(1.1,0,1.2,[.5,.47,.4]);if(T(t,5)<.62){at(1.35,.12,Math.PI);mare(t);const m=lights.length;light(.45,0,.28,[.45,.45,.5])}return}
+ at(0,0);ring(1.05,.02,K.chalk);ring(.88,.016,K.chalk);for(let n=0;n<16;n++){const a=n/16*6.283;cap(Math.cos(a)*.93,Math.sin(a)*.93,Math.cos(a+.09)*(n%3?1:.94),Math.sin(a+.09)*(n%3?1:.94),.012,K.chalk,false)}for(let n=0;n<5;n++){const a=n/5*6.283,b=(n+2)/5*6.283;cap(Math.cos(a)*.86,Math.sin(a)*.86,Math.cos(b)*.86,Math.sin(b)*.86,.01,K.chalk,false)}
+ for(let n=0;n<5;n++){const a=n/5*6.283;at(Math.cos(a)*.97,Math.sin(a)*.97);if(s&&n===0)continue;candle(0,0,t+n,1.1)}
+ if(s){const q=T(t,2.4),d=q<.25?1.7-q*4:.7;if(q>.25){at(-.1,0);pool(-.1,0,.12+.4*Math.min(1,(q-.25)*4),GORE);at(-.2,0,Math.PI*.95);corpse(ramp(52,50,84),ramp(52,50,84),ramp(120,114,106));at(.35,.5,.8);box(0,0,.085,.13,.01,K.wood);box(0,0,.07,.1,.005,K.wax,false)}else{at(0,0,0);cloth(-.05,0,.22,.27,8,.04,t,ramp(52,50,84));body({robe:1,coat:ramp(52,50,84),l:[.3,-.25],r:[.3,.25]},t);face(.1);oval(0,0,.115,.11,ramp(120,114,106))}at(d,0,Math.PI);mare(t,{reach:1,go:1});return}
+ at(0,0,Math.sin(t*.4)*.2);cloth(-.05,0,.22,.27,8,.04,t,ramp(52,50,84));body({robe:1,coat:ramp(52,50,84),ry:.25,l:[.26,-.08],r:[.26,.1]},t);box(.3,0,.085,.13,.01,K.wood);box(.3,-.055,.07,.05,.005,K.wax,false);box(.3,.055,.07,.05,.005,K.wax,false);face(.1);oval(0,0,.115,.11,ramp(120,114,106));cap(-.03,-.09,-.03,.09,.018,K.gold,false)},
+look:"Old, gray-haired, a midnight-blue gown and a thin gold band, a book held open, in a chalk circle with five candles.",
+does:"Reads aloud. That is all he does.",
+notice:"You, when you step into the room. He looks up and has time to shake his head.",
+sneak:"Stand in the doorway as long as you like. He only dies if somebody comes in.",
+bad:"47 comes from out of nowhere, kills him, and is gone. It does not touch you. For the next thirty minutes you will sometimes see it at the very edge of your light, the long pale skull first. There is a sound when it happens. Go closer and there is nothing there.",
+tell:"A voice, always the same nine words.",
+online:"Everybody in the room sees him die. After that it is private: each of them is haunted at their own times, and their friends see nothing there. He is back, in another room, two hours later. The book stays and can be taken.",
+music:"None while he reads, only his voice. After: one low string note each time you see it."});
+
+add({n:14,k:1,name:"The acolyte",where:"The second floor, both parts of it. One walks each district.",st:["On the round","Lighting one","Heard something","The candles behind"],solo:1,draw(s,t){
+ if(s===3){for(let n=0;n<4;n++){const r=.055-n*.011;at(.75-n*.5,-.1);oval(0,0,.085-.008*n,.08-.008*n,K.wax,false);oval(0,0,r,r,ramp(240,226,190));if(n<3){oval(0,0,.02,.02,K.fire,false);light(0,0,1.3-n*.35+.05*Math.sin(t*(9+n*4)),WARM)}else oval(0,0,.012,.012,K.pit,false)}return}
+ body({robe:1,go:s?0:1,coat:K.habit,ry:.24,skin:K.pale,l:s===1?[.4,-.1]:[.24,-.13],r:[.24,.12],under(g){cloth(-.05,0,.24,.25,8,.04,t*(s?.5:3),K.habit)}},t);cap(-.14,-.1,-.14,.1,.015,K.wax,false);
+ if(s!==2){box(.3,.12,.09,.07,.02,K.wood);for(const y of[.08,.16])oval(.3,y,.025,.025,K.wax,false)}if(s===1)candle(.5,-.1,t,1.6);else{oval(.28,-.15,.035,.035,K.wax);oval(.28,-.15,.016,.016,s===2?K.grey:K.fire,false);if(s!==2)light(.3,-.15,1.4,WARM)}
+ oval(.04,0,.14,.13,K.habit);oval(.1,0,.05,.075,K.pit,false);cap(-.12,0,.02,0,.04,K.habit)},
+look:"A brown habit, the hood so far forward there is only a hole. Rope belt. A tray of candles.",
+does:"Walks a long loop lighting candles in the niches, and the loop passes the other things in the district. Each candle burns twenty minutes. Tall ones are minutes old, stubs are nearly twenty, and the trail goes out behind.",
+notice:"Noise only, at two thirds of the usual distance. Bandaged eyes: your flashlight means nothing.",
+sneak:"Follow with your light on, carefully, 4 m behind. Stop when they stop.",
+bad:"They pinch the candle out and stand listening for half a minute. Another sound and they scream, and everything in that district knows where you are. Kill one and there is nothing on them but one candle.",
+tell:"Candles burning in a tunnel with nobody there.",
+online:"The candles are real and shared, and you can follow how long ago somebody else came this way by them. Dead ones are replaced after an hour.",
+music:"One held organ note, so quiet it could be the wind."});
+
+/* a skeleton, u of it out of the wall (1 all of it), standing with the skull forward */
+const bones=(t,u,o={})=>{const B=ramp(168,154,124),g=o.go?Math.sin(t*3.4):0;for(const e of[-1,1]){if(u>.8){cap(0,e*.08,g*e*.15,e*.09,.026,B);oval(g*e*.15+.05,e*.09,.06,.032,B)}const x=o.reach?.5:.2-e*g*.1,y=o.reach?e*.12:e*.24;cap(.02,e*.19,.16*Math.min(1,u*2),e*.29,.026,B);cap(.16*Math.min(1,u*2),e*.29,x*u+.06,y,.022,B);for(const f of[-.4,0,.4])cap(x*u+.06,y,x*u+.15,y+f*.07,.01,B,false)}
+ cap(0,-.2,0,.2,.03,B);for(let n=0;n<3;n++)for(const e of[-1,1])cap(-.03-n*.05,0,-.05-n*.05,e*(.15-n*.02),.014,B,false);cap(-.18,0,.02,0,.02,B);const k=o.tilt?Math.sin(t*2.1)*.02:0;oval(.07,k,.115,.1,B);oval(.15,k,.05,.06,B,false);for(const e of[-1,1])oval(.13,e*.038+k,.02,.019,K.pit,false);oval(.185,k,.01,.012,K.pit,false)};
+const boneWall=(y,gaps=[],t=0,shake=0)=>{at(0,0);box(0,y-.75,2.4,.82,.01,ramp(64,56,46),false);for(let r=0;r<4;r++)for(let n=0;n<20;n++){const x=-2.1+n*.225+(r%2)*.11;if(gaps.some(g=>r<2&&Math.abs(x-g)<.26))continue;const s=shake&&Math.abs(x)<.9?Math.sin(t*43+n*5+r)*.012:0;at(x+s,y-.06-r*.2,Math.PI/2);if(r%2){oval(0,-.05,.05,.04,K.bone);oval(0,.05,.05,.04,K.bone)}else{oval(0,0,.1,.092,K.bone);for(const e of[-1,1])oval(.05,e*.034,.02,.018,K.pit,false)}}};
+add({n:15,k:2,name:"The wall dead",where:"Bone areas, where the walls are stacked skulls. All of them are theirs.",st:["Brushing the wall","Coming out","Walking","Knocked down"],draw(s,t){
+ const gaps=s?[-.75,.05,.85]:[];boneWall(-.35,gaps,t,s===0);
+ if(s===0){at(0,.02);you(t*1.6,1);for(let n=0;n<4;n++){const q=T(t*1.5+n*.27,1);at(-.15-q*.5,-.28+q*.12);oval(0,0,.02,.02,K.bone,false)}}
+ if(s===1)gaps.forEach((x,n)=>{const q=Math.min(1,Math.max(0,T(t+n*.5,4)*1.6)),u=q*q*(3-2*q);at(x,-.62+.62*u,Math.PI/2);bones(t,.35+.65*u,{reach:u>.3,tilt:1});for(let k=0;k<5;k++)if(q<.95){at(x-.2+k*.1,-.25+q*(.2+.12*(k%3)));oval(0,0,.03,.025,K.bone,false)}});
+ if(s===2){[[-.9,.1,.1],[-.55,.75,-.15],[-1.35,.55,0]].forEach(([x,y,a],n)=>{at(x,y,a);bones(t+n*.7,1,{go:1,reach:n!==1,tilt:1})});at(1.1,.35,.1);you(t,1)}
+ if(s===3){const q=T(t,6),u=q<.4?0:Math.min(1,(q-.4)/.4);at(0,.55);for(let n=0;n<11;n++){const a=n*2.4,r=.1+.1*Math.sqrt(n);const x=Math.cos(a)*r*(1-u),y=Math.sin(a)*r*(1-u)-u*.9;if(u>.95)continue;at(x,.55+y,a);n%3?cap(-.1,0,.1,0,.022,K.bone):oval(0,0,.035,.05,K.bone)}if(u<.95){at(.2*(1-u),.55-u*.9,1.2);oval(0,0,.115,.1,K.bone);for(const e of[-1,1])oval(.05,e*.038,.02,.019,K.pit,false)}}
+ at(0,.2);light(0,0,2.5,[1,.88,.68])},
+look:"The walls themselves: skulls and the ends of long bones, stacked. Out, a brown skeleton, whoever was nearest, often with a piece that belongs to somebody else. They leave holes in the wall the shape of where they were.",
+does:"Nothing. They are wall. Until somebody runs through with a shoulder against them.",
+notice:"Touch. Two seconds of running against the wall, all told, in one district. Brushing at a walk counts a quarter as fast, careful not at all. Ten seconds of touching nothing and it is forgotten. You see dust at one second, and at one and a half the skulls nearest you are rattling.",
+sneak:"Walk down the middle. In a narrow part go carefully, or go side on: they do not mind being squeezed past, they mind being hurried.",
+bad:"They don't stop until you are out of their area. A blow each, and three kill.",
+tell:"The walls. If they are skulls, you are in it. Holes mean some are already out.",
+online:"The touching is added up for everybody in the district, so four people running down one bone gallery wake it four times as fast. They go for whoever is nearest. When nobody has moved fast for a minute they walk back and climb in.",
+music:"None. Dry rattling, like dice, that follows along the wall beside you.",
+pop:"When they come out of the wall at you. Not when they hit you, and not when they kill you."});
+
+add({n:16,k:2,name:"The Choir",where:"The fourth floor. One hall with a door, in their district.",st:["Singing","You came in","Praying, too fast","After"],draw(s,t){
+ const one=(x,y,a,sh,eyes)=>{at(x+(sh?Math.sin(t*41+x*9)*.015:0),y,a);cloth(-.02,0,.2,.23,7,.035,x,ramp(70,68,72));body({robe:1,coat:ramp(70,68,72),ry:.21,rx:.16,skin:K.dead,l:sh?[.24,-.02]:[.17,-.05],r:sh?[.24,.02]:[.17,.05]},t);const b=sh?Math.sin(t*23+y*7)*.03:eyes?0:Math.sin(t*2)*.008;oval(.01+b,0,.145,.12,ramp(176,156,138));for(const e of[-1,1])oval(b,e*.042,.022,.018,K.pit,false);if(eyes)for(const e of[-1,1])oval(b,e*.042,.012,.012,[[255,240,210],[255,250,230],[255,255,250]],false);oval(.08+b,0,eyes&&!sh?.01:.03+.015*Math.sin(t*(sh?30:2.5)+x),.034,K.pit,false)};
+ if(s<3){for(let n=0;n<7;n++){const r=n<4?0:1,x=-.3+r*.72,y=r?(n-5)*.72:(n-1.5)*.7;one(x,y,s?Math.atan2(-y,-2-x):0,s===2,s>0)}at(0,0);light(0,0,2.4,[.95,.9,.8]);return}
+ for(const [x,y,n]of[[-.2,.1,24],[.9,.7,10],[-1.3,-.6,10],[-1,.9,9],[1.2,-.7,10]]){at(0,0);pool(x,y,.1*Math.sqrt(n),GORE);}
+ for(const [x,y,a]of[[-1.35,-.7,.6],[-1.1,.85,2.4],[.95,.8,5.2],[1.35,-.65,3.6],[-.35,1.2,1.1],[.35,-1.15,4.4]]){at(x,y,a);corpse(ramp(70,68,72),ramp(70,68,72),ramp(176,156,138));for(const e of[-1,1])oval(.36,e*.035,.016,.016,K.pit,false)}
+ const l=Math.sin(t*13)*.025;at(0,0,Math.PI);cloth(-.02,0,.2,.23,7,.035,1,ramp(70,68,72));body({robe:1,coat:ramp(70,68,72),rx:.16,skin:GORE,l:[.2,-.4],r:[.2,.4]},t);oval(l,0,.15,.125,ramp(186,164,144));for(const e of[-1,1])oval(-.02+l,e*.045,.024,.02,K.pit,false);oval(.08+l,0,.045+.012*Math.sin(t*13),.062,K.pit,false);cap(.055+l,-.04,.055+l,.04,.008,K.bone,false);light(0,0,2.6,[1,.82,.74])},
+look:"Seven, in gray shifts, shaved, heads tipped straight back, so they are the only ones whose faces you see from above. Candles all round the room, and a wooden cross on a stone at the far end.",
+does:"Sings, in a big hall with a wooden door standing open. It is beautiful, and it carries a long way.",
+notice:"Nobody outside the room. Anybody inside it.",
+sneak:"Listen from the door. Go round. The first step in is a warning and you get that one free.",
+bad:"Step in: the singing stops, and all seven are looking at you. Leave now and they start again. Go on past the third row of flagstones and the door swings shut, and as it shuts the cross turns over, all the way, until it is upside down. They start to pray, very fast, all different words. It lasts four seconds. Then every candle and your flashlight go out together. Two seconds of black. That is all it takes: when you can see again, in a faint red with nothing lit, they are all dead, all over the room, blood everywhere, and one is standing in the middle, laughing. You are in there with that for five seconds. You can walk about, the door won't open and your light won't come on. Then it goes black again and the laughing stops. Four seconds of nothing, black and silent. Then her face, and you are dead.",
+tell:"The singing. If it stops, stand still and look at your feet: are you past the door?",
+online:"It takes everybody who is in the room when the door shuts, and every flashlight in there dies with the candles. Outside, your friends see the door close, hear the praying, then a laugh that stops. When it opens the candles are lit, the cross is the right way up, the choir is singing and there is no blood and no body. Your pack is in the middle of the floor. A totem wakes you outside the door.",
+music:"The song is the music, and it is the best thing in the game.",
+pop:"Four seconds into the second blackout, when the laughing has stopped. Everybody in the room sees it at the same moment."});
+
+add({n:20,k:1,name:"The White Lady",where:"The old workings, on the second floor. A spirit, with one narrow way of her own.",st:["In the way","Asking","Refused"],solo:1,draw(s,t){
+ const f=s===2;cloth(-.62,.03*Math.sin(t*.8),.3,.33,11,.06,t*.7,ramp(158,162,170));cloth(-.4,.015*Math.sin(t),.34,.26,9,.05,t*.7,ramp(180,182,186));cloth(-.16,0,.36,.26,10,f?.12:.05,t*(f?4:.8),K.white);cloth(-.05,0,.2,.24,8,.04,t,ramp(214,214,214));body({robe:1,coat:K.white,ry:.21,rx:.15,skin:K.pale,l:s===1?[.42,-.06]:f?[.42,-.2]:[.18,-.06],r:f?[.42,.2]:[.18,.06]},t);oval(.1,0,.04,.05,K.pale);oval(0,0,.11,.1,K.hair);cap(-.05,0,-.48,.03*Math.sin(t),.06,K.hair);for(const e of[-1,1])cap(-.05,e*.05,-.24,e*.09,.03,K.hair);if(f)oval(.1,0,.03,.035,K.pit,false);light(0,0,f?1.6:1.15,[.75,.82,1])},
+look:"A white gown with a long train, black hair to the waist, a little cold light of her own, no shadow, no footprints.",
+does:"Waits where the way is too narrow to pass, and asks for one thing: an object, your light out, to be walked with, or one dance. Something different from each player.",
+notice:"You, at 8 m, whatever you do. She does not mind.",
+sneak:"Go another way. Or hold up the cross, and she lets you by without asking.",
+bad:"Refuse and you are thrown: 4 m, one blow. Agree and it is kind, and the way is open for you for about an hour.",
+tell:"Cold white light that stays perfectly still.",
+online:"Everybody sees her. She asks one person at a time, and the way opens only for who she asked, so each of you has to.",
+music:"A woman humming, off the beat of everything else.",
+pop:"If she throws you and it kills you, or you never saw her."});
+
+add({n:22,k:2,name:"The Ankou",where:"The wide galleries of the old workings, on the second floor, big and open, full of skeletons. Death's servant.",st:["With the cart","Picking one up","Putting it on","He turns round"],draw(s,t){
+ const cart=x=>{at(x,0);for(const e of[-1,1]){box(-.1,e*.5,.3,.05,.02,K.felt);for(let n=0;n<4;n++){const a=n*1.57+(s===0?t*2:0);oval(-.1+Math.sin(a)*.18,e*.5,.02,.02,K.iron,false)}}box(-.1,0,.62,.4,.02,K.wood);for(let n=-3;n<4;n++)cap(-.68,n*.11,.46,n*.11,.008,ramp(62,44,30),false);for(const e of[-1,1])cap(.5,e*.3,1.3,e*.2,.028,K.wood);for(const [a,b,c,d]of[[-.42,-.14,.2,K.coat],[-.1,.16,-.3,K.felt]]){at(x+a,b,c);corpse(d)}at(x+.3,-.25);oval(0,0,.05,.05,K.lit);oval(.08,.06,.03,.05,K.red);at(x-.55,.46);oval(0,0,.055,.055,K.iron);oval(0,0,.026,.026,K.fire,false);light(0,0,1.7,WARM)},
+ him=(o)=>{cloth(-.06,0,.22,.27,9,.07,t,K.black);body({robe:1,go:o.go||0,coat:K.black,ry:.25,rx:.15,skin:K.bone,l:o.l,r:o.r},t);if(o.mid)o.mid();oval(.29+(o.lean||0),0,.06,.05,K.bone);oval(o.lean||0,0,.3,.29,K.felt);oval(o.lean||0,0,.15,.145,ramp(30,27,26));oval(-.01+(o.lean||0),0,.115,.11,ramp(70,60,52),false);light(.25,0,1.7,[1,.97,.88])},
+ scythe=(hx,hy,a)=>{const X=hx+Math.cos(a)*.62,Y=hy+Math.sin(a)*.62;cap(hx-Math.cos(a)*.4,hy-Math.sin(a)*.4,X,Y,.02,K.wood);for(let n=0;n<6;n++){const q=a+1.1+n*.16,k=n*.07;cap(X+Math.cos(q)*k,Y+Math.sin(q)*k,X+Math.cos(q)*(k+.08),Y+Math.sin(q)*(k+.08),.024-n*.003,K.white,false)}};
+ cart(-.95);if(s===1||s===2){at(-.95,.1);scythe(.3,.28,.06)}const S=x=>x*x*(3-2*x),c=(a,b,x)=>S(Math.max(0,Math.min(1,(x-a)/(b-a))));
+ if(s===0){at(.6,0);scythe(.12,-.27,-.5);him({go:1,l:[.12,-.27],r:[-.12,.26]})}
+ if(s===1){/* kneels, slides his hands under, gathers it up to his chest */const q=T(t,4),down=c(.05,.25,q),up=c(.45,.75,q),x=1.35-.3*up;at(x,.05,Math.PI/2+.25*(1-up));corpse(K.yellow,K.mud);at(.45,0);him({lean:.16*down*(1-up)+.02,l:[.2+.5*down-.18*up,-.22],r:[.2+.5*down-.18*up,.22]});at(x,.05,Math.PI/2);cap(-.16,-.02,-.16,.02,.02,K.bone,false)}
+ if(s===2){/* turns, steps to the cart, lowers it in */const q=T(t,4),tu=c(.05,.35,q),go=c(.3,.55,q),lo=c(.6,.8,q),x=.5-.25*go,a=Math.PI*tu;at(x,0,a);const bx=.42+.42*lo,p=put(bx,0);him({go:go>0&&go<1?1:0,lean:.1*lo,l:[bx-.06,-.2],r:[bx-.06,.2]});at(p[0]+.18*Math.cos(a),p[1]+.18*Math.sin(a),a+Math.PI/2-.2*lo);corpse(K.yellow,K.mud)}
+ if(s===3){const q=T(t,3),a=Math.PI*c(.3,.42,q);at(.6,0,a);scythe(.2,-.2,-.5);him({l:[.2,-.2],r:[.2,.16]});at(-1.45,.75,-.6);you(0,0,{off:1})}},
+look:"Very tall, black rags, hands of bone, a hat so wide that from above it is most of him. A scythe with the blade the wrong way round. A two-wheeled cart, and the dead on it in their own coats, with what they carried.",
+does:"Walks the wide galleries all the time, stopping at each body: kneels, gathers it up, carries it back, lays it on. Players who die near there are collected too, in the coat they died in, with their things.",
+notice:"What is in front of him. Behind the cart he knows nothing, until he turns round. He does that at random, 8 to 40 seconds apart, and the creak stops half a second before.",
+sneak:"Walk behind the cart and take things off it (E, a second and a half each): batteries, kits, chalk, weapons, whatever the dead had. When the creak stops, be down behind the tailboard.",
+bad:"He sees you stealing: his face, and then he comes after you. You can get away, he isn't faster than you and he won't leave the galleries. But that one knows you now. If he ever sees you again he kills you, one cut, stealing or not. Stand in his way and he stops and waits ten seconds for you to move. Then he kills you too.",
+tell:"A wheel creaking, 60 m off.",
+online:"One, the same for everybody, and he remembers each person he caught. It lasts until you die. A friend he has never caught can still rob him while you keep out of his sight. What you get back off the cart can be your own pack. A totem does not work on him while you are on the cart.",
+music:"His own: a slow fiddle over the creak, in time with the wheel. It stops when he is about to turn.",
+pop:"The moment he catches you stealing. Being killed by him later is only the cut."});
+
+add({n:27,k:1,name:"The wisp",where:"The second and third floors. For one person at a time.",st:["As a flashlight","Leading you","Laughing"],draw(s,t){
+ if(s===0){at(Math.sin(t*1.7)*.07,Math.sin(t*2.3)*.04);oval(0,0,.03,.03,K.lit,false);light(0,0,1.9,WHITE)}
+ else if(s===1){const q=T(t,5);at(-1.5,.1);you(t,q>.2?1:0);at(.5+.75*q+Math.sin(t*1.7)*.06,-.2+Math.sin(t*2.3)*.08);oval(0,0,.03,.03,K.lit,false);light(0,0,1.5,WHITE)}
+ else{at(0,0);for(let n=0;n<5;n++){const a=t*1.6+n*1.257,r=.2+.07*Math.sin(t*3+n);oval(Math.cos(a)*r,Math.sin(a)*r,.05,.05,K.bfire,false)}oval(0,0,.075,.075,K.bfire,false);light(0,0,1.9,BLUE)}},
+look:"A flashlight, at the very edge of your screen. Not the thing holding it. What holds it looks like you: the same coat, the same pack, the same cap. It has no face. There is a hole, and the light is at the back of it.",
+does:"Shows its light just at the edge of what you can see, from round a bend or the far end of a gallery. Right before you would see where it is coming from, it goes out, or turns away round the next corner. And there are footsteps, going on ahead, or stopping when you stop. Then it is there again, further on, always further from your friends.",
+notice:"How alone you are, and how long you have been following.",
+sneak:"Stop following. Wait a minute and it gives up. Or ask: if nobody else sees a light, there is no light.",
+bad:"Follow it for about two minutes, with nobody within 40 m of you at the end, and you turn one more corner and it hasn't gone anywhere. It is standing there with its back to you. It turns round. Then it and the light are gone, you are unhurt, and you are a long way from anybody. Two times in five there is something good there, two in five nothing, one in five it is the edge of somebody else's district.",
+tell:"Footsteps that keep step with yours. A real person's light gets brighter as you catch them up, and this one never does.",
+online:"One player's eyes and ears only, for up to ten minutes, and then it leaves that player alone for an hour. Friends see you walking off after nothing.",
+music:"None. Only the footsteps.",
+pop:"When it turns round. Only if you followed it a long way and you are alone."});
+
+add({n:34,k:1,name:"The Borrowed",where:"Anywhere below the first floor. He is in your head.",st:["Following you","You, walking","Gone"],solo:1,draw(s,t){if(s<2)you(t,1,{same:s===0});else if(Math.sin(t*31)+Math.sin(t*17.3)>.2+1.4*T(t,2.5))you(0,0,{off:1})},
+look:"Another player, one you know if you have been with anybody. His arm swings with the leg on the same side. Compare the first two.",
+does:"Follows you. That is his thing. He stops when you stop and whispers to himself, and if you turn the sound up it is nearly words. Now and then he messes with you: a chalk arrow you made points the other way, your light is off, a scrap of paper is on the floor with something written on it.",
+notice:"He is always there. You see him about half the time.",
+sneak:"You do not. Leave him alone and after twenty to thirty minutes you notice you have not seen him in a while.",
+bad:"Try to kill him and he is not there. He comes back sooner when you are alone, and stays longer in the dark.",
+tell:"Whispering, behind you, on one side only. Holding the cross, it stops.",
+online:"Nobody else sees or hears him. The chalk and the paper are real: everybody sees those, and only you know you did not do it. They are not sure about that.",
+music:"Your own footsteps, a beat late."});
+
+add({n:37,k:0,name:"The red one",where:"Anywhere below the first floor. You will hardly ever see him.",st:["Creeping","With your things","Caught"],solo:1,draw(s,t){
+ const R=ramp(176,42,32),D=ramp(128,28,26),a=Math.atan2(sa,ca);at(ox,oy,a,.72);const g=s===2?0:Math.sin(t*(s?13:6));
+ for(const e of[-1,1]){cap(-.02,e*.09,e*g*.14,e*.12,.05,D);oval(e*g*.14+.06,e*.12,.075,.05,D)}if(s===1){oval(-.28,0,.2,.22,K.felt);cap(-.4,-.1,-.2,.18,.022,K.iron)}
+ cap(-.16,0,-.34,.1*Math.sin(t*4),.022,D,false);oval(-.36,.1*Math.sin(t*4),.035,.035,D,false);
+ for(const e of[-1,1]){const x=s===2?.14:.26-e*g*.05,y=s===2?e*.42:s===1?e*.18:e*.2;cap(.02,e*.16,x,y,.045,R);oval(x+.03,y,.06,.06,R)}oval(-.02,0,.15,.19,R);
+ for(const e of[-1,1]){cap(.04,e*.13,-.01,e*.27,.04,R);}oval(.08,0,.18,.17,R);for(const e of[-1,1]){oval(.17,e*.07,.045,.04,ramp(240,220,160),false);oval(.185,e*.07,.018,.018,K.pit,false);cap(.04,e*.08,.0,e*.1,.02,K.bone,false)}cap(.225,-.05,.225,.05,.012,K.pit,false);light(0,0,s===2?1:.95,s===2?WHITE:PINK)},
+look:"A little red guy. Knee-high, red all over, big round head, big ears, two stubs of horn, yellow eyes, a thin tail. No clothes and no hat.",
+does:"He is hard to see. Mostly you get a red something at the edge of your light, and it isn't there. When you do get a real look at him he does one of two things: holds something out, puts it down and goes, or just runs. When you aren't looking, he takes something.",
+notice:"You, always. He keeps out of your beam, behind you and round corners.",
+sneak:"You can't catch him. He is four times as fast as you run, goes through any gap, and can't be hit or killed.",
+bad:"He never hurts you. You are rid of him when he has taken two things. What he takes he hides within 30 m, in something you can search.",
+tell:"Tiny bare footprints beside your own.",
+online:"Everybody can see him, if they are quick. He works on one person at a time: two things, and then he leaves that person alone for an hour.",
+music:"Quick plucked strings that stop when you turn round."});
+
+add({n:21,k:2,name:"The washerwoman",where:"The flooded part of the third floor. She lives in the water.",st:["Under the water","Coming up","Pulling you in"],draw(s,t){
+ const WATER=[[18,36,40],[24,46,50],[34,60,64]];at(.55,0);box(.4,0,1.75,1.9,.3,WATER,false);for(let n=0;n<4;n++){const r=.1+T(t+n*.6,2.4)*.75;at(s===2?-.5:.1,0);ring(r,.007,ramp(64,92,96))}
+ at(.1,0,Math.PI);if(s===0){cloth(0,0,.34,.2,8,.1,t*.8,[[16,30,34],[20,38,42],[24,44,48]]);oval(.2,0,.12,.1,[[26,44,46],[34,56,58],[40,64,66]],false);for(let n=0;n<7;n++)cap(.1,(n-3)*.03,-.35+.04*Math.sin(t+n),(n-3)*.1+.03*Math.sin(t*1.3+n),.014,[[10,18,20],[14,24,26],[18,30,32]],false);light(-.2,0,1.6,[.6,.85,.9])}
+ else{const u=s===2?1:.5+.5*Math.sin(t*.9),pl=s===2?T(t,2.2):0;at(.1+pl*.5-(s===2?.1:0),0,Math.PI);cloth(-.06,0,.26,.26,9,.08,t*1.5,ramp(84,100,98));for(const e of[-1,1]){const x=.28+.3*u;cap(0,e*.18,x,e*(s===2?.1:.2),.045,ramp(132,146,136));for(const f of[-.4,0,.4])cap(x,e*(s===2?.1:.2),x+.1,e*(s===2?.1:.2)+f*.1,.012,ramp(150,160,148),false)}for(let n=0;n<9;n++)cap(0,(n-4)*.02,-.35+.05*Math.sin(t*2+n),(n-4)*.09,.02,K.black,false);oval(.06,0,.125,.115,ramp(140,152,142));for(const e of[-1,1])oval(.1,e*.04,.02,.02,K.pit,false);oval(.15,0,.02,.03,K.pit,false);oval(-.02,0,.11,.12,K.black,false);light(-.1,0,1.8,[.65,.85,.9]);
+  if(s===2){at(-.62+pl*.5,0,Math.PI);you(0,0,{off:1})}}},
+look:"Under the water, a paler patch with hair spreading round it. Up, gray-green skin, gray clothes, long wet black hair, no color in the eyes.",
+does:"Swims the flooded galleries of her district, under the surface. Comes up near somebody, looks, goes down again. Then comes up under them.",
+notice:"Anything standing or moving in the water, by its ripples: 15 m wading, 25 running, 5 going carefully. Nothing on dry ground.",
+sneak:"Dry islands, ledges, the edges. She can only be where there is water. Cross carefully and watch for rings that are not yours.",
+bad:"She takes hold of your legs: her face, and she starts to pull you toward deep water. Five seconds. Struggle (mash E), or a friend on dry ground holds out a hand (E) and you are out at once. Reach dry ground and you are safe, and she watches you from the water. Pulled under is death.",
+tell:"Rings on the water with nobody in the middle of them.",
+online:"One in each of her areas, shared. She takes the one who is furthest from the others. While she has hold of somebody everybody else can cross.",
+music:"Water dripping, in a rhythm. The drips get closer together when she does.",
+pop:"When she grabs you to pull you under."});
+
+add({n:46,k:2,name:"The demon",where:"The priest's, and nobody else's. Thirty seconds at a time.",st:["Lying in the floor","Getting up","Standing","Running at you"],draw(s,t){const q=s===0?0:s===1?Math.min(1,Math.max(0,T(t,4)*1.4-.1)):1,u=q*q*(3-2*q);if(s<2){at(-.1,0);cloth(0,0,1.15-.4*u,.5,13,.06,t*2,[[16,8,8],[24,10,9],[44,14,10]])}at(.1,0);demon(u,t,{go:s===3,reach:s===3&&T(t,1)<.5});light(0,0,1.9,[1,.55,.4])},spd:[0,0,0,2.4],
+look:"Two and a half meters long lying down, gray as ash, with cracks in the back that glow. Horns that come forward, arms past its knees, orange eyes.",
+does:"Lies in the floor until it is called. Gets up in two and a half seconds, belly first.",
+notice:"It is told who.",
+sneak:"You cannot hide from it, you can only last thirty seconds. Squeezes are the answer: it does not fit in anything you go through sideways.",
+bad:"A blow a hit, 2.4 m/s. You run at 2.7, but not for ever and not in the dark.",
+tell:"The ground is warm.",
+online:"Real, and everybody sees it. The thirty seconds start when it is on its feet.",
+music:"The priest's song, backwards.",
+pop:"If it catches you."});
+
+add({n:47,k:2,name:"The Mare",where:"The reading man's. Once for him, and then a long time for whoever saw him die.",st:["Standing there","Coming for him","All you usually see"],draw(s,t){at(-.1,0);if(s===2){at(.3,0,Math.PI);if(T(t,4)<.7)mare(t);light(.4,0,.5,[.55,.55,.6])}else{mare(t,s?{go:1,reach:T(t,1.2)<.6}:{});light(.2,0,2.1,[.75,.78,.85])}},
+look:"A long bare skull like a horse's on a neck that is too long, pale arms with three fingers, and a body that is only hair and dark. Nothing about it glows, so the skull and the hands are what a flashlight finds.",
+does:"Kills the reading man. After that it haunts whoever was in the room, and anybody who kills the spiritists (9), for half an hour to an hour, and it only ever shows a piece of itself: three fingers round a corner, the edge of the skull past a pillar, hair going round a bend, one long arm drawn back into the dark.",
+notice:"You. It has seen you now.",
+sneak:"There is nothing to sneak past. Go toward a piece of it and there is nothing there.",
+bad:"At the end, when you have had long enough to stop looking, you hear footsteps: far off behind you, sprinting, getting louder, straight at you. About four seconds of that, and then it. It doesn't hurt you. It is gone, and it is over.",
+tell:"The pieces: five to ten of them, never twice in the same direction, and further apart as it goes on.",
+online:"Only people who saw the man die can see it. Each of them is haunted on their own time. Nobody else sees anything or hears the footsteps, and they can't tell you are being run at.",
+music:"One low string note, bowed once, when a piece of it shows. Nothing under the footsteps.",
+pop:"When it reaches you at the end. It doesn't hurt you."});
+add({n:45,k:2,name:"The Seven",where:"Tight tunnels on the second floor. A district of his own.",st:["A small black dot","Touched","Coming at you","Missing the turn","Relaxed, after a hit","Through a squeeze"],spd:[0,0,5.4,0,0,5.4],draw(s,t,sl=1.3*4.6){
+ const OUT2=ramp(20,16,15),INK=[[7,7,9],[13,13,16],[34,35,42]],ROCK=ramp(86,78,66);at(0,0);for(const e of[-1,1]){box(0,e*(s===5?1.2:1.42),2.4,s===5?1.02:.5,.01,ROCK);for(let n=-4;n<5;n++){const x=n*.62-(sl%.62);cap(x,e*(s===5?.28:1.0),x+.06,e*1.6,.012,ramp(58,52,44),false)}}
+ const pull=s===2,by=pull?Math.sin(sl*2.1)*.07:0;
+ const leg=(k,hx,hy,flat)=>{const a=(k/7)*6.283+.3,x0=Math.cos(a)*.1,y0=Math.sin(a)*.1+by,dx=hx-x0,dy=hy-y0,L=Math.hypot(dx,dy)||1,b=(k%2?1:-1)*(flat||.16),kx=x0+dx*.5-dy/L*b,ky=y0+dy*.5+dx/L*b;cap(x0,y0,kx,ky,.03,INK,false);cap(kx,ky,hx,hy,.02,INK,false);oval(kx,ky,.03,.03,INK,false);const e=Math.sign(hy)||1;for(const f of[-.07,0,.07])cap(hx,hy,hx+f,hy+e*.05,.012,INK,false)};
+ if(s===3){/* the opening is behind him already: every foot hooked on its corners, dragging him to a stop, then hauling him back */
+  at(0,0);box(-.75,1.42,.42,.6,.01,ramp(58,52,44),false);for(const x of[-1.17,-.33])cap(x,.92,x,2,.02,OUT2,false);const q=T(t,3),x=q<.35?-1.1+2.3*(1-Math.pow(1-q/.35,2)):q<.5?1.2:1.2-1.9*Math.pow((q-.5)/.5,1.6),y=q>.8?(q-.8)/.2*.9:0;
+  at(x,y);for(let k=0;k<7;k++){const n=k%4,hx=(q<.2?.5:[-.33,-.33,-1.17,-.1][n]-x)+(k-3)*.03,hy=(k%2?.9:-.9)-y;const L=Math.hypot(hx,hy),m=Math.min(1,1.6/L);leg(k,hx*m,hy*m,.1)}oval(0,0,q<.5?.2:.15,.105,INK);light(0,0,2.2,[.8,.76,.66]);return}
+ for(let k=0;k<7;k++){const side=k%2?1:-1;
+  if(s===4){/* let go: every leg lies where it fell, and one or two feel about */const a=k/7*6.283+.2,w=Math.sin(t*1.1+k*2)*.03*(k%3?1:3);leg(k,Math.cos(a+w)*.5,Math.sin(a+w)*.46,.2);continue}
+  if(s===5){const q=((sl/1.3+k/7)%1+1)%1;leg(k,.8-q*1.5,side*.165,.03);continue}
+  if(pull){/* every foot grips one place on the wall and stays there while the body is hauled past it, then is thrown forward */
+   const q=((sl/2.1+(k>>1)/(k%2?3:4)+(k%2)*.12)%1+1)%1,g=.72;if(q<g)leg(k,1.15-(q/g)*1.512,side*.9,.12);else{const u=(q-g)/(1-g);leg(k,-.35+u*1.5,side*(.9-.42*Math.sin(u*3.14)),.2)}}
+  else if(s===1&&k<4)leg(k,[.5,.62,-.35,-.2][k],side*.9+.0*t,.14+.02*Math.sin(t*1.3+k));
+  else{const a=k/7*6.283+.3;cap(Math.cos(a)*.08,Math.sin(a)*.08,Math.cos(a+.9)*.15,Math.sin(a+.9)*.15,.026,INK,false);cap(Math.cos(a+.9)*.15,Math.sin(a+.9)*.15,Math.cos(a+1.7)*.11,Math.sin(a+1.7)*.11,.02,INK,false)}}
+ const br=s===0?Math.sin(t*.9)*.004:0;oval(pull?.03:0,by,(s===5?.3:pull?.19:s===4?.14:.12)+br,(s===5?.075:pull?.1:s===4?.13:.115)+br,INK);light(.2,.1,1.7,[.8,.76,.66])},
+look:"A small black dot on the floor, the size of a football. No head, no face, no front. Unwrapped: seven legs, each longer than your arm, that take hold of the walls.",
+does:"Lies there. If anybody touches him, he comes. He hauls himself between the walls at 5.4 m/s, twice as fast as you run, through anything: squeezes, crawls, heaps of bones. One hit, and he lets go and lies relaxed for five seconds. Then he tries to find you again. Two minutes without finding anybody and he folds up where he is, a dot again.",
+notice:"Your flashlight, from 17 m with a clear line: he goes straight at it. He cannot see in the dark. With the light off he goes by sound: running 20 m, walking 11, careful 5, standing still nothing.",
+sneak:"See the dot. Step round it. In a squeeze you cannot step round it, so you go another way, or crawl over very close to the wall.",
+bad:"Touch him and there he is, all of him, at once. Then he comes. He carries his weight. From a standstill he needs 4 m to get to full speed, and at full speed he cannot take a corner: turn fast and he goes 2 to 3 m past the opening, legs dragging, and has to haul himself back. Close behind you he has not got up speed, and he makes the turn. So you want a long straight, then a hard corner, then the light off. Three hits kill.",
+tell:"A dot that was not there on the way in.",
+online:"One in each of his areas, the same for everybody, and it does not matter who touched him: he goes for the light or the sound he has now. Where he folds up is where he stays, so he moves about his district as people wake him. Throw your light down, still on, and he goes for that.",
+music:"None until he is touched. Then the dry scratching of seven legs, and you can hear which side of you it is on.",
+pop:"The moment you touch him."});
+
+/* ---- what was missing (2026-12-01): everything the words say somebody does, drawn ----
+   more(n, names, draw): further states for character n. k counts from 0 in the new ones. */
+/*Y*/const ez=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},be=(a,b,q)=>ez((q-a)/(b-a)),mixn=(a,b,k)=>a+(b-a)*k;
+const more=(n,names,f,spd)=>{const c=sheet.find(c=>c.n===n),N=c.st.length,d=c.draw;c.st.push(...names);c.draw=(s,t,sl)=>s<N?d(s,t,sl):f(s-N,t,sl);if(spd){c.spd=c.spd||Array(N).fill(0);while(c.spd.length<N)c.spd.push(0);c.spd.push(...spd)}};
+const arrow=(x,y,a,c=K.chalk)=>{at(x,y,a);cap(-.2,0,.2,0,.016,c,false);cap(.2,0,.07,-.11,.016,c,false);cap(.2,0,.07,.11,.016,c,false)};
+const page=(x,y,a)=>{at(x,y,a);box(0,0,.1,.075,.005,K.wax);for(let n=0;n<3;n++)cap(-.07,-.04+n*.035,.05,-.04+n*.035,.005,K.grey,false)};
+const sparks=(x,y,t,n=6,c=K.fire)=>{for(let k=0;k<n;k++){const q=T(t+k*.37,.5),a=k*2.4;at(x+Math.cos(a)*q*.3,y+Math.sin(a)*q*.3);oval(0,0,.015,.015,c,false)}};
+/* the player, with his hands wherever they are wanted */
+const me=(t,o={})=>{body({go:o.go||0,pace:o.pace,robe:o.robe,coat:K.coat,l:o.l,r:o.r||[.27,.13],under(){if(!o.nopack){box(-.22,0,.13,.168,.055,K.pack);cap(-.36,-.14,-.36,.14,.05,K.moss)}}},t);face(.125+(o.lean||0));oval(.02+(o.lean||0),0,.128,.122,ramp(150,62,42));oval(.01+(o.lean||0),0,.098,.098,K.cap,false);oval(.005+(o.lean||0),0,.03,.03,ramp(150,62,42),false)};
+const meDown=()=>{for(const e of[-1,1]){cap(-.14,e*.08,-.42,e*.12,.05,K.leg);cap(-.42,e*.12,-.68,e*.07+.04,.044,K.leg);oval(-.74,e*.07+.04,.07,.045,K.boot);cap(.1,e*.18,.24,e*.36,.05,K.coat);cap(.24,e*.36,.42,e*.3,.044,K.coat);oval(.45,e*.29,.04,.04,K.skin)}oval(0,0,.25,.19,K.coat);box(-.05,0,.13,.15,.05,K.pack);oval(.32,0,.12,.115,ramp(150,62,42));oval(.31,0,.09,.09,K.cap,false)};
+const held=(x,y,g)=>{cap(x-.05,y,x+.2,y,.028,K.wood);cap(x+.11,y-.09,x+.11,y+.09,.026,K.wood);oval(x+.11,y,.022,.022,g?K.lit:K.white,false)};
+
+
+more(1,["Pointing the way","Running off"],(k,t)=>{const c=K.yellow;body({go:k,pace:11,coat:c,leg:K.mud,l:k?0:[.1,-.2],r:k?0:[.46+.02*Math.sin(t*3),.12],under(){box(-.2,0,.1,.15,.07,ramp(150,56,40))}},t);if(!k)cap(.48,.12,.56,.11,.013,K.skin,false);face();oval(.01,0,.115,.11,K.hair);cap(.04,-.1,.04,.1,.016,K.black);oval(.125,0,.03,.03,K.lit,false);light(.5,0,1.8,WHITE)},[0,2.5]);
+
+more(8,["The ritual breaks","Setting one up","Shot down"],(k,t)=>{
+ if(k===0){const q=T(t,4),u=be(.2,.45,q);at(-.35,0,-Math.PI/2);cross(t,1);for(let n=0;n<6;n++){const a=n/6*6.283+.5,x=Math.cos(a)*1.4-.35,y=Math.sin(a)*1.15,A=a+Math.PI,B=Math.atan2(-y,2.6-x),d=Math.atan2(Math.sin(B-A),Math.cos(B-A));at(x,y,A+d*u);hood(t,{aim:u>.9,gun:u>.6?1:0,l:u>.9?[.36,-.03]:[.34,-.14],r:u>.9?[.3,.05]:[.34,.14]});if(q>.7&&T(t+n*.17,.45)<.1){oval(.68,0,.08,.05,K.fire,false);light(.7,0,1.5,WARM)}}}
+ if(k===1){const q=T(t,5),u=be(.1,.6,q);at(-.1,0,-Math.PI/2);if(q>.75)cross(t,1);else{cap(-.75*u-.1,0,.62,0,.075,K.wood);cap(.2,-.46,.2,.46,.07,K.wood)}for(const e of[-1,1]){at(-.1+e*.75,.1,e<0?0:Math.PI);hood(t,{gun:0,l:[.3+.06*Math.sin(t*4)*(1-u),-.12],r:[.3,.14]})}if(q>.65&&q<.8){at(-.1+.35,.1);flame(0,0,.06,t)}light(0,0,q>.75?.1:1.8,WARM)}
+ if(k===2){const q=T(t,4),u=be(.1,.35,q);if(u<.9){at(.1-.3*u,0,Math.PI*.04*Math.sin(u*9));hood(t,{l:[.2,-.18-.2*u],r:[.27,.15+.2*u]})}else{at(-.25,0,.15);pool(.1,0,.18+.16*be(.35,1,q),GORE);corpse(ramp(84,56,44),K.felt,ramp(40,38,45));at(.55,.35,.9);cap(-.18,0,.18,0,.024,K.iron)}at(.6,.5);oval(0,0,.06,.06,K.iron);oval(0,0,.03,.03,K.fire,false);light(0,0,2,WARM)}},[0,0,0]);
+{const c=sheet.find(c=>c.n===8);c.spd[0]=.85}
+
+const table9=(t,o)=>{const cols=[ramp(52,44,66),ramp(84,56,44),ramp(44,58,54),ramp(72,62,50),ramp(60,40,48)];for(let n=0;n<6;n++){const a=n/6*6.283+.52;at(Math.cos(a)*.98,Math.sin(a)*.98,a+Math.PI);box(-.1,0,.14,.17,.03,K.wood);if(o.who.includes(n)){const d=o.dead===n?o.u:o.gone&&o.gone.includes(n)?1:0,h=n===o.hand?o.hu||0:0;body({robe:1,coat:cols[n%5],ry:.23,l:[.34+.14*d,-.2],r:[mixn(.34,.12,h),mixn(.2,.25,h)]},t);const x=.01+.22*d;if(n===2){oval(x,0,.125,.12,K.white);cloth(x-.08,0,.13,.15,6,.06,t,K.white)}else{face(x+.1);oval(x,0,.11,.105,n%2?K.hair:K.felt)}if(h>.6){cap(.14,.25,.06,.12,.022,K.iron,false)}if(d>.4)pool(.3,0,.13*d,GORE)}else if(o.you===n)me(t,{l:[.34,-.18],r:[.34,.18],nopack:0})}at(0,0);oval(0,0,.6,.6,K.wood);oval(0,0,.5,.5,ramp(62,30,36),false);candle(0,-.14,t,2);if(o.spin!=null){at(0,.16,o.spin);cap(-.04,0,.15,0,.024,K.iron,false);oval(0,0,.04,.034,K.iron,false);cap(-.06,0,-.11,.06,.024,K.wood,false)}if(o.dead!=null&&o.u>.4){const a=o.dead/6*6.283+.52;at(Math.cos(a)*.52,Math.sin(a)*.52);pool(0,0,.14*o.u,GORE)}};
+more(9,["The spin","One of them loses","A bullet back in","Nobody there","Blood all over","You killed them"],(k,t)=>{
+ if(k===0){const q=T(t,4),w=1-Math.pow(1-Math.min(1,q/.8),3);table9(t,{who:[0,1,2,4],you:3,spin:w*27+.4})}
+ if(k===1){const q=T(t,5);table9(t,{who:[0,1,2,4],you:3,hand:0,hu:be(.05,.25,q)*(1-be(.5,.6,q)),dead:0,u:be(.5,.62,q),spin:q>.65?1.2:null});if(q>.48&&q<.51){at(0,0);light(.8,.5,3,WHITE)}}
+ /* somebody died: the gun goes over to the next one alive, who puts a bullet back in, and on to the one after */
+ if(k===2){const q=T(t,5),A=n=>n/6*6.283+.52,P=(n,r=.38)=>[Math.cos(A(n))*r,Math.sin(A(n))*r],m=be(0,.2,q),g=be(.65,.85,q),f=q>.22&&q<.62;
+  table9(t,{who:[0,1,2,4],you:3,gone:[0]});const a=P(0,.3),b=P(1),c=P(2),x=g>0?b[0]+(c[0]-b[0])*g:a[0]+(b[0]-a[0])*m,y=g>0?b[1]+(c[1]-b[1])*g:a[1]+(b[1]-a[1])*m,r=(g>0?A(2):A(1))+Math.PI+(f?.25*Math.sin(t*14):0);
+  at(x,y,r);cap(-.04,0,.15,0,.024,K.iron,false);oval(0,0,.04,.034,K.iron,false);cap(-.06,0,-.11,.06,.024,K.wood,false)}
+ if(k===3)table9(t,{who:[],spin:.4});
+ /* a game that is over: four slumped, the winner gone, and it went everywhere */
+ if(k===4){table9(t,{who:[0,1,4,5],gone:[0,1,4,5],spin:2.9});at(0,0);for(const [x,y,r]of[[.25,.3,.16],[-.32,.18,.12],[.05,-.38,.1],[-.1,.42,.08],[1.35,-.55,.14],[-1.3,.7,.12],[.4,1.25,.1],[-.6,-1.2,.09]])pool(x,y,r,GORE);for(let n=0;n<26;n++){const a=n*2.39,r=.2+.45*((n*7)%11)/11;oval(Math.cos(a)*r,Math.sin(a)*r,.018,.018,GORE,false)}}
+ /* you killed them: you walk off, and behind you, a piece of the Mare */
+ if(k===5){const q=T(t,6);at(-1.3,.45);for(const [x,y]of[[0,0],[.3,.2],[-.2,.35]])pool(x,y,.12,GORE);at(.4+.5*q,.05);you(t,1);light(.7,0,1.4,WHITE);at(0,0);for(let n=0;n<7;n++)oval(-1.2+n*.25,.03+(n%2?.07:-.07),.03,.02,GORE,false);if(q>.25&&q<.85){at(-.95,-.35,.4);mare(t);light(.4,0,.55,[.55,.55,.6])}}});
+
+more(10,["Striking you","It lies back down"],(k,t)=>{const q=T(t,k?4.5:1.8);if(k===0){at(1.35,0);box(0,0,.28,.72,.02,K.grey);box(0,0,.22,.68,.01,K.black,false);for(const y of[-.6,-.36,.36,.6])candle(.08,y,t,1.2);const w=be(.1,.4,q),h=be(.4,.52,q)*(1-be(.7,1,q));at(-.75+.28*h,0,Math.PI+(.35*w-.7*h));demon(1,t,{reach:h>.2});at(-1.45-.16*h,.06*h,.25*h);me(t,{l:[.1,-.3],r:[.2,.24]});if(h>.6)sparks(-1.25,0,t,5,GORE);light(0,0,1.8,PINK)}
+ else{const u=1-be(.1,.7,q),sink=be(.7,.95,q);at(0,0);cloth(0,0,1.15-.4*u-.5*sink,.5*(1-.7*sink),13,.06,t*2,[[16,8,8],[24,10,9],[44,14,10]]);if(sink<.95){at(.1,0);const keep=[ox,oy];demon(u,t);if(sink>0){at(.1,0);for(let n=0;n<16;n++){const a=n*2.4;if(n/16<sink*1.3)oval(Math.cos(a)*.22*Math.sqrt(n)*.9,Math.sin(a)*.1*Math.sqrt(n)*.7,.14,.11,[[16,8,8],[20,9,9],[26,10,9]],false)}}}light(0,0,1.9*(1-sink),[1,.5,.36])}});
+
+more(11,["Water: she lets you by","Poison, the end","You turn back"],(k,t)=>{at(0,0);for(const e of[-1,1])box(0,e*1.3,2.4,.55,.01,ramp(86,78,66));const her=(x,y,a,o={})=>{at(x,y,a);cloth(-.07,0,.3,.33,11,.03,t*(o.go?4:.5),K.crim);body({robe:1,coat:K.crim,ry:.28,rx:.2,skin:K.pale,l:o.l||[.22,-.1],r:o.r||[.22,.1]},t);for(const [x,y]of[[-.22,-.15],[-.22,.15],[-.28,0],[-.06,-.2],[-.06,.2]]){cap(x,y-.045,x+.035,y,.011,K.gold,false);cap(x,y+.045,x+.035,y,.011,K.gold,false)}face(.11,K.pale);oval(.01,0,.12,.115,K.white);oval(-.02,0,.085,.085,K.hair,false);light(.4,0,1.7,WARM)};
+ if(k===0){const q=T(t,5),d=be(.05,.25,q)*(1-be(.3,.4,q)),s=be(.35,.55,q),w=be(.5,1,q);her(.35,-.4*s,Math.PI-.5*Math.PI*s,{});at(-.75+2.3*w,.42*s,0);me(t,{go:w>0&&w<1?1:0,l:d>.1?[.16*d+.1,-.04]:undefined,lean:-.04*d});if(d>.3){oval(.14,-.04,.05,.05,ramp(70,100,96))}}
+ if(k===1){her(1.2,0,0,{go:1});at(-.5,0,.3);pool(.3,.05,.42,GORE);pool(.55,-.12,.16,SICK);meDown()}
+ if(k===2){const q=T(t,4);her(.5,0,Math.PI,{l:[.42,-.22],r:[.42,.22]});for(const e of[-1,1])oval(.5,e*.22,.06,.06,ramp(70,100,96));at(-.5-1.2*q,0,Math.PI);me(t,{go:1})}});
+
+more(13,["He looks up","The room after"],(k,t)=>{at(0,0);ring(1.05,.02,K.chalk);ring(.88,.016,K.chalk);for(let n=0;n<5;n++){const a=n/5*6.283,b=(n+2)/5*6.283;cap(Math.cos(a)*.86,Math.sin(a)*.86,Math.cos(b)*.86,Math.sin(b)*.86,.01,K.chalk,false)}for(let n=0;n<5;n++){const a=n/5*6.283;at(Math.cos(a)*.97,Math.sin(a)*.97);if(k&&n!==2){oval(0,0,.04,.04,K.wax);continue}candle(0,0,t+n,k?1.5:1.1)}
+ if(k===0){const q=T(t,4),u=be(.15,.35,q),sh=q>.4&&q<.85?Math.sin((q-.4)*28)*.22:0;at(-1.7,0);me(t,{});at(0,0,Math.PI*u+sh*.3);cloth(-.05,0,.22,.27,8,.04,t,ramp(52,50,84));body({robe:1,coat:ramp(52,50,84),ry:.25,l:[.26,-.08],r:[.26,.1]},t);box(.28,0,.085,.13,.01,K.wood);box(.28,-.055,.07,.05,.005,K.wax,false);box(.28,.055,.07,.05,.005,K.wax,false);at(0,0,Math.PI*u+sh);face(.11);oval(0,0,.115,.11,ramp(120,114,106));cap(-.03,-.09,-.03,.09,.018,K.gold,false)}
+ else{at(0,0);pool(0,0,.5,GORE);at(-.1,0,Math.PI*.95);corpse(ramp(52,50,84),ramp(52,50,84),ramp(120,114,106));at(.45,.45,.8);box(0,0,.085,.13,.01,K.wood);box(0,-.055,.07,.05,.005,K.wax,false);box(0,.055,.07,.05,.005,K.wax,false);at(0,0);light(0,0,.7,WARM)}});
+
+const aco=(t,o={})=>{body({robe:1,go:0,coat:K.habit,ry:.24,skin:K.pale,l:o.l||[.24,-.13],r:o.r||[.24,.12],under(){cloth(-.05,0,.24,.25,8,.04,t*(o.sp||.5),K.habit)}},t);cap(-.14,-.1,-.14,.1,.015,K.wax,false);oval(.04+(o.lean||0),0,.14,.13,K.habit);oval(.1+(o.lean||0),0,.05+(o.mouth||0),.075,K.pit,false)};
+more(14,["Pinching it out","Screaming","Dead: one candle"],(k,t)=>{if(k===0){const q=T(t,3),u=be(.1,.4,q)*(1-be(.6,.8,q));aco(t,{l:[.28,-.15],r:[mixn(.24,.28,u),mixn(.12,-.1,u)],lean:.03*u});oval(.3,-.15,.035,.035,K.wax);if(q<.42){oval(.3,-.15,.016,.016,K.fire,false);light(.3,-.15,1.4,WARM)}else{const s=q-.42;for(let n=0;n<3;n++)oval(.3+s*.1*n,-.15-s*(.2+n*.1),.018+s*.02,.018,K.grey,false)}light(.1,0,.5,[.5,.5,.5])}
+ if(k===1){const sh=Math.sin(t*37)*.012;const X=ox,Y=oy;aco(t,{l:[.1,-.34],r:[.1,.34],lean:sh,mouth:.03+.01*Math.sin(t*31),sp:4});for(let n=0;n<3;n++){const r=.2+T(t+n*.2,.6)*.8;ring(r,.005,ramp(92-60*T(t+n*.2,.6),84-54*T(t+n*.2,.6),70-46*T(t+n*.2,.6)))}light(.1,0,1.7,WARM)}
+ if(k===2){pool(.05,0,.32,GORE);corpse(K.habit,K.habit,K.habit);const X=ox,Y=oy,A=Math.atan2(sa,ca);at(X+.62,Y+.3,.7);cap(-.07,0,.07,0,.03,K.wax);light(-.3,-.2,1.5,WARM)}});
+
+more(15,["Hitting","Climbing back in"],(k,t)=>{const gaps=[-.75,.05,.85];boneWall(-.35,k?[]:gaps,t,0);if(k===0){const q=T(t,1.6),h=be(.3,.45,q)*(1-be(.6,.95,q));at(-.5+.12*h,.25,.1);bones(t,1,{reach:1,tilt:1});at(.18+.1*h,.25,-.25*h+Math.PI);me(t,{l:[.1,-.28],r:[.2,.2]});if(h>.5)sparks(0,.25,t,5,GORE);at(-.7,.85,-.5);bones(t+1,1,{go:1,tilt:1})}else{const q=T(t,5);gaps.forEach((x,n)=>{const u=be(.05+n*.12,.6+n*.12,q);if(u<.98){boneHole(x);at(x,.25-.75*u,u>.15?-Math.PI/2:-.6);bones(t,1-.6*u,{go:u<.3,reach:u>.4,tilt:1})}})}at(0,.2);light(0,0,2.5,[1,.88,.68])});
+
+const choir1=(t,x,y,a,o={})=>{const sh=o.sh;at(x+(sh?Math.sin(t*41+x*9)*.015:0),y,a);cloth(-.02,0,.2,.23,7,.035,x,ramp(70,68,72));body({robe:1,coat:ramp(70,68,72),ry:.21,rx:.16,skin:K.dead,l:sh?[.24,-.02]:[.17,-.05],r:sh?[.24,.02]:[.17,.05]},t);const b=sh?Math.sin(t*23+y*7)*.03:0;oval(.01+b,0,.145,.12,ramp(176,156,138));for(const e of[-1,1])oval(b,e*.042,.022,.018,K.pit,false);if(o.eyes)for(const e of[-1,1])oval(b,e*.042,.012,.012,[[255,240,210],[255,250,230],[255,255,250]],false);oval(.08+b,0,o.eyes&&!sh?.01:.03+.015*Math.sin(t*(sh?30:2.5)+x),.034,K.pit,false)};
+const oakDoor=u=>{at(-2.02,0);box(0,-1.05,.12,.6,.01,ramp(70,62,52));box(0,1.05,.12,.6,.01,ramp(70,62,52));at(-2.02,-.45,Math.PI/2*u-.05);box(.43,0,.43,.05,.01,K.wood);for(const x of[.15,.43,.7])cap(x,-.04,x,.04,.012,K.iron,false);oval(.8,0,.03,.03,K.iron,false)};
+more(16,["All of it, start to end"],(k,t)=>{const q=T(t,14),P=x=>[(x-2.2),0];
+ if(q<.73){const turn=be(.2,.26,q),pray=q>.5,x=q<.18?-1.95+.3*(q/.18):q<.36?-1.65:mixn(-1.65,-1.05,be(.36,.5,q));oakDoor(be(.5,.56,q));for(let n=0;n<7;n++){const r=n<4?0:1,X=.15+r*.72,y=r?(n-5)*.72:(n-1.5)*.7,A=Math.atan2(-y,-2-X),d=Math.atan2(Math.sin(A),Math.cos(A));choir1(t,X,y,d*turn,{eyes:turn>.5,sh:pray})}at(x,0,pray?.2*Math.sin(t*3):0);me(t,{go:q<.18||q>.36&&q<.5?1:0});light(.5,0,1.5,WHITE);at(0,0);light(0,0,2,[.95,.9,.8])}
+ else if(q<.745){at(0,0);light(0,0,4,[1.3,1.3,1.3])}
+ else if(q<.93){oakDoor(1);for(const [x,y,r]of[[.1,.1,.5],[.9,.7,.3],[-1.2,-.75,.3],[-.9,.9,.28],[1.2,-.7,.3]]){at(0,0);pool(x,y,r,GORE)}for(const [x,y,a]of[[-1.2,-.85,.6],[-1,.95,2.4],[.95,.8,5.2],[1.35,-.65,3.6],[-.2,1.2,1.1],[.35,-1.15,4.4]]){at(x,y,a);corpse(ramp(70,68,72),ramp(70,68,72),ramp(176,156,138))}const l=Math.sin(t*13)*.025;at(.1,0,Math.PI);cloth(-.02,0,.2,.23,7,.035,1,ramp(70,68,72));body({robe:1,coat:ramp(70,68,72),rx:.16,skin:GORE,l:[.2,-.4],r:[.2,.4]},t);oval(l,0,.15,.125,ramp(186,164,144));for(const e of[-1,1])oval(-.02+l,e*.045,.024,.02,K.pit,false);oval(.08+l,0,.045+.012*Math.sin(t*13),.062,K.pit,false);at(-1.05,0);me(t,{l:[.1,-.3],r:[.2,.2]});const f=q>.86?(Math.sin(t*31)>.2?1:.15):1;at(0,0);light(0,0,2.6*f+.01,[1*f,.82*f,.74*f])}
+ });
+
+const lady=(t,o={})=>{const X=ox,Y=oy,A=Math.atan2(sa,ca);cloth(-.62,.03*Math.sin(t*.8),.3,.33,11,.06,t*(o.sp||.7),ramp(158,162,170));cloth(-.4,.015*Math.sin(t),.34,.26,9,.05,t*(o.sp||.7),ramp(180,182,186));cloth(-.16,0,.36,.26,10,.05,t*(o.sp||.8),K.white);cloth(-.05,0,.2,.24,8,.04,t,ramp(214,214,214));body({robe:1,coat:K.white,ry:.21,rx:.15,skin:K.pale,l:o.l||[.18,-.06],r:o.r||[.18,.06]},t);oval(.1,0,.04,.05,K.pale);oval(0,0,.11,.1,K.hair);cap(-.05,0,-.48,.03*Math.sin(t),.06,K.hair);for(const e of[-1,1])cap(-.05,e*.05,-.24,e*.09,.03,K.hair);light(0,0,1.3,[.75,.82,1])};
+more(20,["Dancing with you","She lets you by","Throws you"],(k,t)=>{
+ if(k===0){const a=t*1.5;at(Math.cos(a)*.22,Math.sin(a)*.22,a+Math.PI);lady(t,{l:[.34,-.16],r:[.34,.16],sp:3});at(-Math.cos(a)*.24,-Math.sin(a)*.24,a);me(t,{l:[.32,-.16],r:[.32,.16],go:.5,pace:6,nopack:0})}
+ if(k===1){const q=T(t,4),u=be(.05,.45,q),w=be(.35,1,q);at(.15,-.42*u,.12*u);lady(t);at(-1.15+2.3*w,.36,0);me(t,{go:w>0&&w<1?.8:0});light(.4,0,.8,WHITE)}
+ if(k===2){const q=T(t,2.6),h=be(.15,.3,q),f=1-Math.pow(1-Math.max(0,Math.min(1,(q-.28)/.45)),2);at(-.55,0);lady(t,{l:[.2+.34*h,-.16],r:[.2+.34*h,.16],sp:1+5*h});at(-.02+1.05*f,.05*f,Math.PI+f*1.4);if(f<.85)me(t,{l:[.2,-.34],r:[.2,.34]});else meDown();light(0,0,.8,WHITE)}});
+
+const washer=(t,x,y,a,o={})=>{at(x,y,a);cloth(-.06,0,.26,.26,9,.08,t*1.5,ramp(84,100,98));for(const e of[-1,1]){const r=o.r??.4;cap(0,e*.18,r,e*(o.w??.18),.045,ramp(132,146,136));for(const f of[-.4,0,.4])cap(r,e*(o.w??.18),r+.1,e*(o.w??.18)+f*.1,.012,ramp(150,160,148),false)}for(let n=0;n<9;n++)cap(0,(n-4)*.02,-.35+.05*Math.sin(t*2+n),(n-4)*.09,.02,K.black,false);oval(.06,0,.125,.115,ramp(140,152,142));for(const e of[-1,1])oval(.1,e*.04,.02,.02,K.pit,false);oval(.15,0,.02,.03,K.pit,false);oval(-.02,0,.11,.12,K.black,false);light(.1,0,1.6,[.65,.85,.9])};
+const pond=(t,x=.95,rx=.1)=>{at(0,0);box(x,0,1.75,1.9,.3,[[18,36,40],[24,46,50],[34,60,64]],false);for(let n=0;n<4;n++){const r=.1+T(t+n*.6,2.4)*.75;at(rx,0);ring(r,.007,ramp(64,92,96))}};
+more(21,["Swimming after you","A friend's hand","Watching from the water","Pulled under"],(k,t)=>{
+ if(k===0){at(0,0);box(0,0,2.4,1.9,.3,[[18,36,40],[24,46,50],[34,60,64]],false);const q=Math.sin(t*2.4);at(-.75,.1*q,.15*q);cloth(0,0,.34,.18,8,.1,t*2,[[16,30,34],[20,38,42],[24,44,48]]);for(const e of[-1,1])cap(.05,e*.1,.3*-e*q+.12,e*.34,.03,[[26,44,46],[34,56,58],[40,64,66]],false);oval(.2,0,.12,.1,[[26,44,46],[34,56,58],[40,64,66]],false);for(let n=0;n<7;n++)cap(.1,(n-3)*.03,-.45+.06*Math.sin(t*3+n),(n-3)*.07+.05*Math.sin(t*2.4+n),.014,[[10,18,20],[14,24,26],[18,30,32]],false);for(let n=0;n<3;n++){at(-.6-n*.3,0);const r=.15+T(t+n*.4,1.2)*.25;ring(r,.006,ramp(54,80,84))}at(.9,0);for(let n=0;n<2;n++){const r=.2+T(t+n*.5,1)*.4;ring(r,.006,ramp(64,92,96))}at(.9,0);me(t,{go:1,pace:3.4});light(-.6,0,2.4,[.8,.9,.9])}
+ if(k===1){pond(t);const q=T(t,4),p=be(.15,.75,q),j=.02*Math.sin(t*19)*(1-p);washer(t,.75-.1*p,0,Math.PI,{r:.45,w:.1});at(.15-.6*p+j,0,Math.PI);me(t,{l:[.2+.1*Math.sin(t*9)*(1-p),.2],r:[.42,0]});at(-.95-.25*p,0,0);me(t,{l:[.1,-.2],r:[.42-.04*p,0],lean:.1*(1-p)});light(0,0,1.6,WHITE)}
+ if(k===2){pond(t,1.05,.5);const b=.03*Math.sin(t*1.1);at(.5+b,.1*Math.sin(t*.5),Math.PI);cloth(-.05,0,.2,.2,8,.08,t,[[16,30,34],[22,40,44],[28,50,54]]);oval(.04,0,.12,.11,ramp(120,134,126));for(const e of[-1,1]){oval(.08,e*.042,.026,.02,K.pit,false);oval(.085,e*.042,.01,.01,[[190,210,200],[210,226,216],[220,236,226]],false)}oval(-.04,0,.11,.12,K.black,false);for(let n=0;n<7;n++)cap(-.05,(n-3)*.03,-.3,(n-3)*.11+.03*Math.sin(t+n),.016,K.black,false);at(-1.2,0,0);me(t,{});light(.5,0,1.8,WHITE)}
+ if(k===3){pond(t,.6,.3);const q=T(t,4),u=be(.1,.7,q);if(u<.75){washer(t,.75+.3*u,0,Math.PI,{r:.42,w:.1});at(.25+.3*u,0,Math.PI);me(t,{l:[.3,-.2+.1*Math.sin(t*13)],r:[.3,.2]});at(.5,0);if(u>.3)cloth(0,0,.2+.5*u,.2+.35*u,9,.1,t,[[18,36,40],[24,46,50],[34,60,64]])}for(let n=0;n<9;n++){const s=T(t+n*.21,1);at(.5+Math.sin(n*5)*.2,Math.cos(n*3)*.16);if(q>.5&&s<.8)ring(.02+.05*s,.008,ramp(120,150,150))}light(.4,0,2,[.7,.88,.92])}});
+
+const ank=(t,o={})=>{cloth(-.06,0,.22,.27,9,.07,t,K.black);body({robe:1,go:o.go||0,coat:K.black,ry:.25,rx:.15,skin:K.bone,l:o.l,r:o.r},t);const n=o.lean||0;oval(.29+n,0,.06,.05,K.bone);oval(n,0,.3,.29,K.felt);oval(n,0,.15,.145,ramp(30,27,26));oval(-.01+n,0,.115,.11,ramp(70,60,52),false);light(.25,0,1.7,[1,.97,.88])};
+const scy=(hx,hy,a)=>{const X=hx+Math.cos(a)*.62,Y=hy+Math.sin(a)*.62;cap(hx-Math.cos(a)*.4,hy-Math.sin(a)*.4,X,Y,.02,K.wood);for(let n=0;n<6;n++){const q=a+1.1+n*.16,k=n*.07;cap(X+Math.cos(q)*k,Y+Math.sin(q)*k,X+Math.cos(q)*(k+.08),Y+Math.sin(q)*(k+.08),.024-n*.003,K.white,false)}};
+const wagon=(t,x,roll,rest)=>{at(x,0);for(const e of[-1,1]){box(-.1,e*.5,.3,.05,.02,K.felt);for(let n=0;n<4;n++){const a=n*1.57+roll;oval(-.1+Math.sin(a)*.18,e*.5,.02,.02,K.iron,false)}}box(-.1,0,.62,.4,.02,K.wood);for(let n=-3;n<4;n++)cap(-.68,n*.11,.46,n*.11,.008,ramp(62,44,30),false);for(const e of[-1,1])cap(.5,e*.3,1.3,e*.2,.028,K.wood);for(const [a,b,c,d]of[[-.3,-.14,.2,K.coat],[-.02,.14,-.15,K.felt]]){at(x+a,b,c);corpse(d)}if(rest){at(x,.1,0);scy(.3,.28,.06)}at(x-.55,.46);oval(0,0,.055,.055,K.iron);oval(0,0,.026,.026,K.fire,false);light(0,0,1.7,WARM)};
+more(22,["You, robbing it","You are in his way","Reaping"],(k,t)=>{
+ if(k===0){wagon(t,-.55,t*2);at(.95,0);scy(.12,-.27,-.5);ank(t,{go:1,l:[.12,-.27],r:[-.12,.26]});const q=T(t,3),h=be(.1,.4,q)*(1-be(.6,.8,q));at(-1.5,-.12,.1);me(t,{go:.5,pace:3,l:[.2+.22*h,-.08],r:[.16,.22]});if(q>.45&&q<.8)oval(.42-.22*be(.6,.8,q),-.08,.045,.045,K.lit)}
+ if(k===1){wagon(t,-1.15,0,0);const q=T(t,10);at(.35,0);scy(.2,-.24,-.5+.5*be(.75,1,q));ank(t,{l:[.2,-.24],r:[.16,.22],lean:.05*be(.1,.2,q)});at(1.4,0,Math.PI);me(t,{});at(1.4,0);for(let n=0;n<10;n++){const a=n/10*6.283-1.57;if(n/10<q)continue;}light(0,0,.8,WHITE)}
+ if(k===2){const q=T(t,2.4),w=be(0,.4,q),h=be(.42,.56,q);wagon(t,-1.2,0,0);at(.25+.2*h,0,-.5*w+.9*h);scy(.28,.05,-1.1*w+1.7*h);ank(t,{l:[.28,-.08],r:[.34,.1],lean:.06*h});if(h<.6){at(1.35,0,Math.PI);me(t,{l:[.1,-.28],r:[.2,.22]})}else{at(1.4,.1,2.7);pool(0,0,.1+.3*be(.56,1,q),GORE);meDown()}if(h>.1&&h<.95){at(.45,0);for(let n=0;n<9;n++){const a=-.9+n*.2;oval(Math.cos(a)*.95,Math.sin(a)*.95,.02,.02,K.white,false)}}light(.6,0,1,WHITE)}});
+
+more(27,["Only you can see it","Goes out"],(k,t)=>{if(k===0){at(1.3,-.5+Math.sin(t*1.7)*.07);oval(0,0,.03,.03,K.lit,false);light(0,0,1.1,WHITE);at(-.7,-.1,-.15);me(t,{r:[.27,.13]});cap(.27,.13,.43,.13,.034,K.torch);light(.5,0,1.1,WHITE);at(-1.1,.65,.1+.25*Math.sin(t));you(t,0);at(-.9,-.95,.4+.2*Math.sin(t*.8));you(t,0)}else{const q=T(t,3),u=1-be(.3,.75,q);at(0,0);if(u>.05){for(let n=0;n<5;n++){const a=t*1.6+n*1.257,r=.24*u;oval(Math.cos(a)*r,Math.sin(a)*r,.05*u,.05*u,K.bfire,false)}oval(0,0,.075*u,.075*u,K.bfire,false);light(0,0,1.9*u+.01,BLUE)}else if(q<.85){for(let n=0;n<4;n++)oval(Math.sin(n*4)*.06,-(q-.7)*.8-n*.03,.02,.02,K.grey,false);light(0,0,.4,[.4,.45,.55])}}});
+more(34,["Whispering","Turning your arrow","Dropping paper"],(k,t)=>{const X=ox,Y=oy,A=Math.atan2(sa,ca);if(k===0){at(X+Math.sin(t*.9)*.012,Y,A+.08*Math.sin(t*1.3));you(0,0,{off:1});for(let n=0;n<4;n++){const q=T(t+n*.31,1.2);cap(.18+q*.2,-.02+.06*Math.sin(n*5+t),.2+q*.2,-.02+.06*Math.sin(n*5+t),.006,ramp(120-70*q,114-66*q,104-60*q),false)}light(0,0,1,[.8,.8,.85])}
+ if(k===1){const q=T(t,5),r=be(.3,.7,q);arrow(X+.45,Y,A+Math.PI*r);at(X-.15,Y,A);body({coat:K.coat,robe:1,l:[.5-.05*Math.sin(r*3.14),-.14+.28*r],r:[.2,.2],under(){box(-.22,0,.13,.168,.055,K.pack);cap(-.36,-.14,-.36,.14,.05,K.moss)}},t);oval(.06,0,.128,.122,ramp(150,62,42));oval(.05,0,.098,.098,K.cap,false);light(.4,0,1.2,WHITE)}
+ if(k===2){const q=T(t,3.5),f=be(.25,.65,q);at(X-.25+.5*q,Y,A);you(t,1,{same:1,off:1});if(q>.25){page(X-.1+.12*Math.sin(f*9)*(1-f),Y+.26+.06*f,A+.5+f*2)}at(X,Y);light(0,0,1.2,[.85,.83,.8])}});
+const red=(t,o={})=>{const R=ramp(176,42,32),D=ramp(128,28,26),g=o.go?Math.sin(t*o.go):0;for(const e of[-1,1]){cap(-.02,e*.09,e*g*.14,e*.12,.05,D);oval(e*g*.14+.06,e*.12,.075,.05,D)}cap(-.16,0,-.34,.1*Math.sin(t*4),.022,D,false);oval(-.36,.1*Math.sin(t*4),.035,.035,D,false);for(const e of[-1,1]){const q=e<0?o.l:o.r,x=q?q[0]:.26-e*g*.05,y=q?q[1]:e*.2;cap(.02,e*.16,x,y,.045,R);oval(x+.03,y,.06,.06,R)}oval(-.02,0,.15,.19,R);for(const e of[-1,1])cap(.04,e*.13,-.01,e*.27,.04,R);oval(.08,0,.18,.17,R);for(const e of[-1,1]){oval(.17,e*.07,.045,.04,ramp(240,220,160),false);oval(.185,e*.07,.018,.018,K.pit,false);cap(.04,e*.08,0,e*.1,.02,K.bone,false)}cap(.225,-.05,.225,.05,.012,K.pit,false)};
+more(37,["Taking from your pack","Turning your arrow","Bringing you something","Hit: he runs"],(k,t)=>{const X=ox,Y=oy,A=Math.atan2(sa,ca);if(k===0){const q=T(t,3),h=be(.1,.35,q),b=be(.5,.9,q);at(.55,0,0);me(t,{});at(-.32-.5*b,.04*Math.sin(t*9)*(1-b),b>.1?Math.PI:0,.72);red(t,{go:b>.05?13:0,l:b>.1?[.2,-.18]:[.26+.1*h,-.1],r:[.26+.1*h,.1]});if(h>.6)oval(.4,0,.06,.06,K.lit);at(0,0);light(.1,0,1.3,WARM)}
+ if(k===1){const q=T(t,4),r=be(.25,.75,q);arrow(X+.35,Y,A+Math.PI*r);at(X-.1,Y+.18*Math.sin(r*3.14),A,.72);red(t,{l:[.46,-.12+.2*r],r:[.46,.12-.2*r],go:r>0&&r<1?9:0});at(X,Y);light(.2,0,1.2,WARM)}
+ if(k===2){const q=T(t,4),w=be(0,.5,q),p=be(.5,.7,q);at(X-.7+.6*w,Y,A,.72);red(t,{go:w<1?7:0,l:[.36+.06*p,-.06],r:[.36+.06*p,.06]});oval(.5+.12*p,0,.09,.07,K.red);cap(.45+.12*p,0,.55+.12*p,0,.02,K.white,false);cap(.5+.12*p,-.05,.5+.12*p,.05,.02,K.white,false);at(X,Y);light(0,0,1.2,WHITE)}
+ if(k===3){const a=A+Math.sin(t*2.6)*.5;at(X,Y,a,.72);red(t,{go:19,l:[-.05,-.34],r:[-.05,.34]});light(0,0,1.1,WARM)}},[0,0,0,2]);
+
+const INK7=[[7,7,9],[13,13,16],[34,35,42]],leg7=(k,hx,hy,flat=.14)=>{const a=k/7*6.283+.3,x0=Math.cos(a)*.1,y0=Math.sin(a)*.1,dx=hx-x0,dy=hy-y0,L=Math.hypot(dx,dy)||1,b=(k%2?1:-1)*flat,kx=x0+dx*.5-dy/L*b,ky=y0+dy*.5+dx/L*b;cap(x0,y0,kx,ky,.03,INK7,false);cap(kx,ky,hx,hy,.02,INK7,false);oval(kx,ky,.03,.03,INK7,false);for(const f of[-.07,0,.07])cap(hx,hy,hx+f,hy+(Math.sign(hy)||1)*.05,.012,INK7,false)};
+const walls7=()=>{at(0,0);for(const e of[-1,1]){box(0,e*1.42,2.4,.5,.01,ramp(86,78,66));for(let n=-4;n<5;n++)cap(n*.62,e,n*.62+.06,e*1.6,.012,ramp(58,52,44),false)}};
+more(45,["Unwrapping, after the touch","Listening, in the dark","Hitting you","Folding up again"],(k,t)=>{walls7();const A=[[.5,-.9],[.62,.9],[-.35,-.9],[-.2,.9],[.15,-.9],[.2,.9],[-.6,-.9]],fold=n=>{const a=n/7*6.283+1.5;return[Math.cos(a)*.14,Math.sin(a)*.14]};
+ if(k===0||k===3){const q=T(t,k?4:2.2);at(0,0);for(let n=0;n<7;n++){let u=k?1-be(.1+n*.09,.3+n*.09,q):be(.12+n*.06,.2+n*.06,q);const f=fold(n);leg7(n,mixn(f[0],A[n][0],u),mixn(f[1],A[n][1],u),.04+.1*u)}oval(0,0,.12,.115,INK7);if(!k&&q<.16){at(-.42,0);me(t,{})}else if(!k){at(-.42-.9*(q-.16),0,Math.PI);me(t,{go:1,pace:9})}at(.2,.1);light(0,0,1.8,[.8,.76,.66])}
+ if(k===1){at(0,0);const q=T(t,4);for(let n=0;n<7;n++){const tap=q>.5&&n===Math.floor((q-.5)*14)?.14:0,a=A[n];leg7(n,a[0]+.05*Math.sin(t*.7+n),a[1]*(1-tap),.14)}oval(0,0,.12+.008*Math.sin(t*2),.115,INK7);light(0,0,1.5,[.5,.52,.6])}
+ if(k===2){const q=T(t,1.8),h=be(.15,.4,q),off=be(.4,.7,q);at(-.9+1.1*h,.06*h);for(let n=0;n<7;n++){const g=n<4&&h>.5;leg7(n,g?.42-.05*n:A[n][0]-.35*h,g?(n-1.5)*.16:A[n][1],.1)}oval(0,0,.16,.1,INK7);at(.72+.15*h,0,Math.PI+.5*h);if(off<.6)me(t,{l:[.1,-.3],r:[.2,.28]});else{at(.95,.1,.4);meDown()}if(h>.7&&off<.5)sparks(.5,0,t,6,GORE);at(0,0);light(.3,0,1.9,[.8,.76,.66])}});
+more(46,["Striking","Going back into the floor"],(k,t)=>{const c=sheet.find(c=>c.n===10),q=T(t,k?4.5:1.8);if(k===0){const w=be(.1,.4,q),h=be(.4,.52,q)*(1-be(.7,1,q));at(-.1+.2*h,0,.35*w-.7*h);demon(1,t,{reach:h>.2});light(0,0,1.9,[1,.55,.4])}else{const u=1-be(.1,.7,q),s=be(.7,.95,q);at(0,0);cloth(0,0,1.15-.4*u-.5*s,.5*(1-.7*s),13,.06,t*2,[[16,8,8],[24,10,9],[44,14,10]]);if(s<.95){at(.1,0);demon(u,t);for(let n=0;n<16;n++){const a=n*2.4;if(n/16<s*1.3)oval(Math.cos(a)*.2*Math.sqrt(n),Math.sin(a)*.07*Math.sqrt(n),.14,.11,[[16,8,8],[20,9,9],[26,10,9]],false)}}light(0,0,1.9*(1-s)+.01,[1,.5,.36])}},[0,0]);
+more(47,["Gone"],(k,t)=>{const q=T(t,4),u=be(.35,.5,q);at(-1.3+.8*be(0,.4,q),0);you(t,q<.4?1:0);light(.7,0,1.2,WHITE);if(u<1){at(1.15+.25*u,0,Math.PI);if(u<.15||Math.sin(t*47)>u*1.6-.6)mare(t);light(.4,0,.45*(1-u)+.01,[.55,.55,.6])}});
+/* ground goes by under anybody walking, at the speed their feet say */
+for(const [n,v]of[[1,[1,0,2]],[14,[.7,0,0,0,0,0,0]],[34,[1,1]],[37,[.9,1.5]],[46,[0,0,0,2.4]],[47,[0,1.6]]]){const c=sheet.find(c=>c.n===n);c.spd=c.spd||[];v.forEach((x,i)=>c.spd[i]=x);for(let i=0;i<c.st.length;i++)c.spd[i]=c.spd[i]||0}
+
+/* ---- 48, the war level's second: a telephonist, and the wire he is on ---- */
+const WOOL=ramp(84,92,78),RUBBER=ramp(50,54,52),WIRE=[[16,15,14],[24,22,20],[34,31,28]];
+const opr=(t,o={})=>{const k=o.tilt||0;cloth(-.05,0,.2,.25,6,.04,t*(o.go?3:.4),WOOL);body({go:o.go||0,pace:o.pace||3.4,coat:WOOL,leg:K.felt,glove:K.dead,ry:.24,l:o.l,r:o.r},t);cap(-.13,-.14,.1,.15,.018,K.mud,false);oval(.04,k,.125,.12,RUBBER);cap(-.06,k,.07,k,.02,K.iron,false);for(const e of[-1,1]){oval(.115,e*.062+k,.044,.044,[[120,132,122],[176,190,176],[214,226,210]]);oval(.02,e*.125+k,.045,.035,K.iron)}cap(.17,k,.24,.06,.034,RUBBER);oval(.25,.06,.05,.05,K.iron);cap(-.06,.1+k,-.16,.2,.011,WIRE,false)};
+const wire=(p,r=.014)=>{for(let n=1;n<p.length;n++)cap(p[n-1][0],p[n-1][1],p[n][0],p[n][1],r,WIRE,false)};
+const phone=(x,y,t,o={})=>{const s=o.ring?Math.sin(t*60)*.012:0;at(x+s,y);box(0,0,.16,.12,.03,K.black);oval(0,-.02,.05,.05,K.iron,false);if(!o.off){cap(-.13,.05,.13,.05,.028,ramp(26,25,27));oval(-.13,.05,.04,.04,K.black);oval(.13,.05,.04,.04,K.black)}};
+const concrete=y=>{at(0,0);box(0,y-.75,2.4,.8,.01,ramp(84,84,82),false);for(let n=-3;n<4;n++)cap(n*.7,y-.5,n*.7,y+.03,.011,ramp(54,54,53),false)};
+const board48=(t,lit)=>{at(.95,0);box(0,0,.26,.72,.02,K.wood);box(.06,0,.17,.62,.01,K.black,false);for(let r=0;r<3;r++)for(let n=0;n<9;n++)oval(-.03+r*.09,-.52+n*.13,.016,.016,lit&&Math.sin(t*3+n*7+r*11)>.75?K.lit:K.iron,false);for(let n=0;n<4;n++)cap(-.2,-.4+n*.24,.04,-.5+n*.3,.011,n%2?K.crim:K.wax,false);if(lit)light(0,0,1.25,[.8,.75,.5])};
+add({n:48,k:2,name:"The operator",where:"The bunkers, on the third floor: one area. Dead, and still at work. Phones all round him.",st:["At the switchboard","A phone rings, he comes","You answer it","You ring another one","Standing over you","He has heard you","His wire is caught","Pulling the plugs","Dragging you"],draw(s,t){
+ if(s!==0&&s!==7)concrete(-.75);
+ if(s===0){board48(t,1);at(0,0);wire([[.15,.1],[-.1,.45],[.2,.75],[.7,.6]]);const q=Math.sin(t*1.1);at(.2,0);opr(t,{l:[.42,-.2+.16*q],r:[.4,.15]})}
+ if(s===1){phone(1.1,-.6,t,{ring:1});const q=T(t,6),x=-1.5+1.95*Math.min(1,q/.75),go=q<.75;at(0,0);wire([[-2.2,.5],[-1.6,.62],[Math.min(x-.5,-.9),.5],[x-.12,.1]]);at(x,-.1,-.12);opr(t,{go:go?.8:0,tilt:go?0:Math.sin(t*2)*.025,r:go?0:[.34,.1]});light(.2,0,1,[.5,.5,.45])}
+ if(s===2){phone(.1,-.6,t,{off:1});at(0,0);wire([[.22,-.55],[.4,-.36],[.28,-.2]],.012);at(.1,-.05,-1.571);me(t,{l:[.2,-.2],r:[.1,.16]});cap(.12,.12,.04,.2,.03,K.black);light(.3,0,1.5,WHITE)}
+ if(s===3){phone(-1,-.6,t);at(-1,-.08,-1.571);const a=t*7;me(t,{l:[.3,-.12],r:[.38+Math.cos(a)*.05,.16+Math.sin(a)*.05]});light(0,0,1.3,WHITE);phone(1.4,-.6,t,{ring:1});const q=T(t,5);at(0,0);wire([[-.1,1.6],[.2,.9],[.15+q*.6,.4]]);at(.25+q*.75,.32-q*.12,-.2);opr(t,{go:.8})}
+ if(s===4){at(-.45,.1);me(t,{robe:1,l:[.1,-.1],r:[.12,.12]});light(.2,0,1.2,WHITE);at(0,0);wire([[2.2,.7],[1.4,.6],[.75,.3],[.6,-.05]]);at(.45,.08,Math.PI);opr(t,{tilt:.04*Math.sin(t*.9),l:[.14,-.24],r:[.14,.24]})}
+ if(s===5){const q=T(t,1.5);at(-1.1+.15*q,.1,Math.PI);me(t*2.2,{go:1,pace:11});light(.5,0,1.5,WHITE);at(0,0);wire([[2.2,.5],[1.5,.55],[.9-q*.4,.35],[.78-.6*q,-.02]],.016);at(.65-.6*q,.12,Math.PI);opr(t,{go:1,pace:9,l:[.5,-.14],r:[.5,.14]});light(0,0,.8,[.6,.6,.5])}
+ if(s===6){at(.35,.15);box(0,0,.3,.3,.02,ramp(104,104,100));at(0,0);const j=Math.abs(Math.sin(t*5))*.06;wire([[2.2,.95],[.9,.62],[.02,.5],[-.06,.1],[.02,-.2],[-.18-j,-.42]],.016);at(-.35-j,-.3,Math.PI);opr(t,{l:[.5,-.16+j],r:[.44,.2-j]});light(.1,0,1,[.6,.6,.5]);at(-1.75,.35,Math.PI);me(t,{go:1});light(.5,0,1.3,WHITE)}
+ if(s===7){const q=T(t,4);board48(t,q<.55);at(.28,0);me(t,{l:[.38,-.2+.5*Math.min(.5,q)],r:[.34,.16]});light(.2,0,1.1,WHITE)}
+ if(s===8){const q=T(t,2.2),x=-.7+q*.5;at(0,0);wire([[x+1.05,.2],[x-.15,.12],[x-.5,.16]],.016);at(x,.12,Math.PI);meDown();at(x+.68,.14);ring(.1,.014,WIRE);light(-.5,0,1.2,WHITE);at(x+1.25,.1,Math.PI);opr(t,{go:-.6,l:[.42,-.06],r:[.5,.08]})}},
+look:"A gray-green wool coat and a rubber mask with two round, fogged eyes. A headset over it. A black wire comes out of the headset and runs along the floor behind him, all the way back to a switchboard.",
+does:"There are telephones on the walls all round his area, about every 25 m, each with a painted number. Some of them ring. Some of the ones that ring are him. He walks the corridors dragging his wire, and goes back to his switchboard every few minutes.",
+notice:"Nothing, if you have never heard him breathe: he walks straight past you. Answer one that is him and you hear breathing, and nothing else. From then on he attacks on sight, from 14 m in front of him, until you leave the floor.",
+sneak:"Don't answer a ringing phone. You can pick up any phone that isn't ringing, for nothing: wind the crank, ask for a number, and it rings at that phone. If a friend is standing there you can talk, however far apart you are. A friend ringing you and him ringing you sound the same, so agree a time, or a number of rings.",
+bad:"He comes at 2.2 m/s, slower than you run. He can't leave his wire: 70 m of it, and it catches on pillars and corners. Run round something and it holds him. If he reaches you it goes round your leg and he pulls you back toward the board, a blow every three seconds. A friend can pull you loose.",
+tell:"A telephone ringing, two tunnels away. Black wire along the floor. Follow it to see where he is.",
+online:"Shared: everybody hears the same phones and sees the same man. Who has heard him breathe is each person's own, so a friend who never answered can walk up to the board while you can't.",
+music:"None. A line hum under everything in his area. It stops when he does.",
+pop:"When he attacks you on sight the first time, and if he kills you.",
+puzzle:"Six red lamps are lit: six calls nobody ever put through. Lift a cord and you hear that caller, in French or a name off the list pinned above, ask for somebody. The list gives names and no numbers. The numbers are painted on the phones out in his corridors, each with a name on a brass plate, so somebody has to walk and read them, and can ring the board to say what they found. Plug each of the six callers into the right number. He doesn't like it: touching the board calls him back to it from wherever he is, and he is there in about 40 seconds, so it takes several goes or friends to keep him walking. A wrong plug buzzes, brings him at a run, and counts as having heard him breathe. Three wrong and all six come out. All six right: the lamps go white, a drawer opens, and there is a totem in it. It can be done again after two hours, with new calls."});
+
+/* ---- the small things: no number, nothing that can hurt you ---- */
+const dust=(x,y,t,n=5)=>{for(let k=0;k<n;k++){const q=T(t+k*.31,1.3);at(x+Math.sin(k*9)*.28*q,y+q*.22);oval(0,0,.014+.01*q,.012+.01*q,ramp(120,108,86),false)}};
+const rock=y=>{at(0,0);box(0,y-.75,2.4,.8,.01,ramp(78,68,52),false);for(let n=-4;n<5;n++)cap(n*.55,y-.35,n*.55+.12,y+.02,.011,ramp(54,46,36),false)};
+const WET=[[30,32,32],[36,39,39],[44,48,48]];
+const foot=(x,y,e)=>{at(x,y+e*.085);oval(0,0,.06,.04,WET,false);oval(-.09,0,.038,.034,WET,false);for(let n=0;n<4;n++)oval(.075-n*.01,-.03+n*.022,.014,.012,WET,false)};
+/* ---- three who come to you (Ric, 2026-12-01: "disign more scares"). Their faces are in closeups.js ---- */
+const PALE=ramp(168,142,128),STONE=ramp(112,100,80);
+add({n:50,k:2,name:"The buried man",where:"Comes to you. Old stone walls: the second floor, and the flooded part of the third.",st:["The wall breathes","A hand","Out of the wall","Closed over again"],draw(s,t){
+ rock(-.3);const b=.5+.5*Math.sin(t*2);
+ if(s===0){at(.15,-.36);cloth(0,0,.34+.03*b,.1+.07*b,5,.05,1,STONE);dust(.15,-.24,t,9);at(.1,.35,-.6);you(t,0);light(.2,0,1.7,WHITE)}
+ if(s===1){at(.15,-.36);oval(0,0,.3,.12,K.pit,false);at(.15,-.36,Math.PI/2);cap(-.05,0,.3,.06*Math.sin(t*3),.06,STONE);for(const f of[-.5,-.15,.2,.5])cap(.3,0,.3+Math.cos(f)*.16,Math.sin(f)*.16+.02*Math.sin(t*9+f*5),.02,PALE,false);at(-.2,.4,-.8);me(t,{go:0});light(.3,0,1.7,WHITE);dust(.1,-.2,t,7)}
+ if(s===2){const q=T(t,2),u=Math.min(1,q*2);at(.15,-.36);oval(0,0,.44,.16,K.pit,false);for(let n=0;n<9;n++){at(.15+Math.sin(n*2.3)*.6,-.15+(n%4)*.13,n);box(0,0,.06+.02*(n%3),.05,.015,STONE)}at(.15,-.42+.34*u,Math.PI/2);for(const e of[-1,1]){cap(0,e*.18,.2,e*.32,.06,e>0?STONE:PALE);cap(.2,e*.32,.5,e*.14,.05,e>0?STONE:PALE)}oval(0,0,.18,.26,STONE);cap(-.1,-.1,.1,-.18,.06,PALE);oval(.12,0,.13,.12,PALE);oval(.1,.05,.11,.08,STONE,false);oval(.2,-.04,.022,.022,K.white,false);at(.15,.62,-1.5);meDown();light(0,0,1.8,WHITE)}
+ if(s===3){at(.15,-.34);cloth(0,0,.36,.07,5,.06,1,STONE);for(let n=0;n<7;n++){at(.15+Math.sin(n*2.3)*.55,-.12+(n%4)*.1,n);box(0,0,.055+.02*(n%3),.05,.015,STONE)}dust(.1,-.2,t,4);light(0,.2,1.5,WHITE)}},
+look:"A quarryman from the fall of 1774, half of him rock by now. One eye. His mouth is packed with rubble.",
+does:"Moves inside the rock as if it were open ground. He goes through walls, so he can leave the one behind you and come out of one in front of you, and he does: he works out where you are going.",
+notice:"Feet. He feels steps through the stone, so the wall he is in is always the one beside you.",
+sneak:"The wall bulges and drips grit for about three seconds before he comes out. Keep to the middle of the gallery, or stand on planks, bones or in water: he can't feel you there. Careful steps take him twice as long to find. In a chase, turn back the way you came: he needs a wall to get ahead of you, and three seconds to come out of it.",
+bad:"Next to the wall he comes out of, he has you: his face, and a blow. Anywhere else it is only a hand feeling about, then all of him, and he chases you on foot at 2.4 m/s. Lose sight of him and he is back in the rock, getting ahead of you. He gives up after a minute, or when you are out of old stone: he can't cross concrete, so the bunkers are safe from him.",
+tell:"Grit running down a dry wall.",
+online:"Shared. He goes for the heaviest step, so the one who runs saves the others.",
+music:"A very low grinding, felt more than heard.",
+pop:"Only if you are right next to the wall he comes out of. Otherwise it is the hand, and the chase."});
+add({n:51,k:2,name:"The swallower",where:"Comes to you. Soft ground on the second and third floors, never the concrete of the bunkers.",st:["The floor sags","It opens","It has you","Spat out, one level down"],draw(s,t){
+ const maw=(r,c)=>{cloth(0,0,r*1.16,r*1.02,9,.05,t*2,PALE);oval(0,0,r,r*.86,[[46,10,16],[70,18,22],[96,30,30]],false);oval(0,0,r*.62,r*.52,[[20,5,8],[26,7,10],[34,10,12]],false);oval(0,0,r*.3,r*.24,K.pit,false);for(let n=0;n<14;n++){const a=n*.449+.1*Math.sin(t*3);cap(Math.cos(a)*r*.98,Math.sin(a)*r*.86,Math.cos(a)*r*(1-c),Math.sin(a)*r*.86*(1-c),.028,K.bone,false)}for(let n=0;n<9;n++){const a=n*.698+.3;cap(Math.cos(a)*r*.62,Math.sin(a)*r*.52,Math.cos(a)*r*(.62-c*.7),Math.sin(a)*r*.52*(1-c),.022,K.bone,false)}};
+ if(s===0){const r=.5+.05*Math.sin(t*2);at(.15,0);for(let n=0;n<3;n++){const q=1-n*.3;oval(0,0,r*q*1.1,r*q*.9,[[58-n*9,50-n*8,40-n*7],[62-n*9,54-n*8,43-n*7],[66-n*9,57-n*8,46-n*7]],false)}at(-.95,0);you(t,0);light(.8,0,1.9,WHITE)}
+ if(s===1){const u=Math.min(1,T(t,2.2)*1.8);at(.3,0);maw(.25+.5*u,.3);at(-.8,0,Math.PI);me(t*2,{go:1,pace:9});light(-.6,0,1.9,WHITE)}
+ if(s===2){const q=T(t,2.2),c=.22+.55*Math.min(1,q*1.6);at(.1,0);maw(.78,.2);at(.1,0,.4+q*.5,1-.35*q);me(t,{go:0,nopack:0,l:[.3,-.3],r:[.3,.3]});at(.1,0);for(let n=0;n<14;n++){const a=n*.449+.1*Math.sin(t*3);cap(Math.cos(a)*.76,Math.sin(a)*.66,Math.cos(a)*.76*(1-c),Math.sin(a)*.66*(1-c),.03,K.bone,false)}light(0,0,1.5,WHITE)}
+ if(s===3){at(0,.05);pool(0,0,.5,SICK);at(0,0,.5);meDown();light(.3,0,.75,[.5,.5,.44]);for(let n=0;n<4;n++){at(.6+.12*n,-.3+.16*n);oval(0,0,.03,.03,SICK,false)}}},
+look:"Nothing, until it opens. Then most of the floor is a mouth, rings of teeth inside rings of teeth.",
+does:"Lies under soft floor ahead of you, where you are going. It can't follow. Step on it and you have about three seconds before it shuts.",
+notice:"Weight. Anything that steps on it.",
+sneak:"The floor over it sags a little and no litter lies there. Throw anything on it and it shuts on that and is busy for a minute. Go round by the wall.",
+bad:"It closes. You wake somewhere else, wet, with your light out and two of your things gone. Nothing says where you are or how you got there. It has dropped you a level, and you find that out for yourself.",
+tell:"A round, clean place on a dirty floor. Warm air.",
+online:"Shared. A friend has those three seconds to pull you out by the arm. Two people on it at once and it can't shut. To everybody else you are simply not there any more.",
+music:"None, then everything stops, like a room with the door closed.",
+pop:"When it shuts on you."});
+add({n:52,k:2,name:"The wax man",where:"Comes to you. Anywhere below the first floor but the flooded parts.",st:["Far off","Nearer","Walking, in the dark","Melting in your light","Right there"],draw(s,t){
+ const wax=(o={})=>{cloth(-.06,0,.24,.27,9,.07,0,ramp(186,142,76));body({robe:1,go:0,coat:ramp(196,152,84),skin:ramp(206,166,100),ry:.25,l:o.l||[.12,-.24],r:o.r||[.12,.24]},0);for(let n=0;n<7;n++)cap(-.2-.02*(n%3),(n-3)*.08,-.34-.05*(n%2),(n-3)*.09,.025,ramp(186,142,76),false);oval(.03,0,.14,.125,ramp(214,176,110));for(const e of[-1,1])oval(.11,e*.045,.028,.024,K.pit,false);oval(.16,0,.02,.02,ramp(230,196,130),false);for(let n=0;n<5;n++){const a=(n-2)*.5+Math.PI,x=.03+Math.cos(a)*.085,y=Math.sin(a)*.08;oval(x,y,.026,.026,K.wax,false);if(!o.out)oval(x,y,.014,.014,K.fire,false)}if(!o.out)light(.03,0,o.r0||.9,WARM)};
+ if(s===0){at(-1.6,0);you(t,0);light(.5,0,1.1,WHITE);at(1.75,-.1,Math.PI);wax({r0:.7+.04*Math.sin(t*9)})}
+ if(s===1){const q=T(t,4),x=q<.5?1.5:.5;at(-1.2,0,q>.25&&q<.6?Math.PI:0);you(t,0);light(.5,0,1.1,WHITE);at(x,-.05,Math.PI);wax({r0:.8})}
+ if(s===2){const q=T(t,3);at(-1.4,.1);you(t,0,{off:1});at(1.4-1.9*q,0,Math.PI);wax({r0:.55,l:[.3,-.14+.03*Math.sin(t*5)],r:[.3,.14-.03*Math.sin(t*5)]})}
+ if(s===3){const q=T(t,4);at(-1.1,0);you(t,0);light(.7,0,2,WHITE);at(.55,0);pool(0,0,.15+.5*q,[[120,82,36],[176,130,66],[220,180,112]]);if(q<.85){at(.55,0,Math.PI,1-.35*q);wax({out:q>.5})}}
+ if(s===4){at(-.3,0);you(t,0,{off:1});at(.28,0,Math.PI);wax({r0:.8,l:[.34,-.2],r:[.34,.2]})}},
+look:"A man poured out of old candles, with five of them burning in the top of his head. His face has run.",
+does:"Stands at the far end of a gallery. He never moves while a light is on him or somebody is looking. Every time you look away, he is one candle's length of gallery nearer: about 6 m.",
+notice:"Backs. He only walks toward people who aren't looking at him.",
+sneak:"Hold your light on him for twelve seconds and he softens, sinks and goes out, but it has to be unbroken and within 5 m. Or walk away backward, facing him. Or leave by a squeeze: he won't fit and will not bend.",
+bad:"You turn round and he is there. One blow, and your light is sealed with wax: it stays at half for five minutes.",
+tell:"Warm wax on the floor, in drops, about a step apart. A smell like a church.",
+online:"He holds still if any player is looking at him, so two people can walk one behind the other and be safe. Private when you're alone.",
+music:"A music box with the wax melting in it, only while you have your back to him.",
+pop:"If he kills you, or you turn round and he is there and you never knew."});
+/* ---- the thing: the one already in the game, drawn here the way person2d.js draws it ---- */
+const TP=[[84,74,70],[132,118,110],[176,162,150]],TJ=[[62,48,48],[98,82,78],[128,110,104]],thing9=(t,go)=>{const s=Math.sin(t*9),c=Math.cos(t*9),sh=Math.sin(t*23)*.006;for(const e of[-1,1]){const a=s*e*go,kx=-.3-.04*a,fx=-.4+.2*a;cap(-.2,e*.07,kx,e*.27,.036,TJ);cap(kx,e*.27,fx,e*.2,.028,TP);oval(fx,e*.2,.045,.03,TJ);const ex=.12-.1*a,hx=.4-.22*a,hy=e*(.15+.03*c*go);cap(.1,e*.11,ex,e*.3,.036,TP);cap(ex,e*.3,hx,hy,.027,TP);for(const f of[-.35,0,.35])cap(hx,hy,hx+Math.cos(f)*.085,hy+Math.sin(f)*.07,.011,TJ,false)}
+ cap(-.22,0,.06,0,.105,TP);oval(.1,0,.155,.165,TP);oval(-.24,0,.1,.115,TP,false);for(let n=0;n<7;n++)oval(-.28+n*.062,0,.016,.016,TJ,false);for(const e of[-1,1])for(let n=0;n<3;n++)cap(-.1+n*.075,e*.03,-.12+n*.075,e*.085,.008,TJ,false);cap(.18,0,.27+sh,sh,.04,TJ);oval(.34+sh,sh*2,.115,.075,TP);oval(.385+sh,.034,.026,.02,K.pit,false);oval(.385+sh,-.034,.026,.02,K.pit,false);oval(.44,0,.02,.03,K.pit,false)};
+add({n:54,k:2,name:"The thing",where:"Comes to you. Already in the game: these are changes to it.",st:["Coming","Listening"],solo:1,draw(s,t){thing9(t,s?0:1);light(0,0,1.1,[.5,.48,.44])},
+look:"Pale, long and low, on all fours. A small head, two pits and a hole.",
+does:"Hunts by sound and nothing else. Your light doesn't bring it, and it can't see you. It has a range: 40 m round the place where it first heard you. It stays inside that and gives up at the edge.",
+notice:"Running from 20 m, walking from 11. Sneaking, it can't hear you at all until it is within 1 m. Standing still, never.",
+sneak:"Sneak: it can go by at arm's length. Put your light on it and it runs, and it doesn't come for you again for five minutes. Or walk out of its range: then it is done with you, and it doesn't come for you again until the scare clock next brings it, 15 to 40 minutes on.",
+bad:"A blow, and it runs off. It can come back after 25 seconds, not sooner, and only if you are still in its range and it hears you. Three blows kill.",
+pop:"If it kills you, or hits you and you never heard it coming.",
+online:"The five minutes and the 25 seconds are for the person, not the group. Lit by anybody, it leaves everybody who is within 10 m of that light alone for the five minutes, so staying together is worth it. A friend making noise draws it off you."});
+/* ---- 53: Ric's own, 2026-12-01: "it only attacks you if your light dies. and your not around anyone. and there will be a noise que for it" ---- */
+const GREY=ramp(104,128,120);
+const hums=(t,o={})=>{const g=o.go?Math.sin(t*5):0;cloth(-.14,0,.24,.2,8,.06,t,K.felt);for(const e of[-1,1]){cap(0,e*.15,.26,e*.34,.04,GREY);cap(.26,e*.34,o.reach?.74:.5+g*e*.08,e*(o.reach?.16:.22),.032,GREY);for(const f of[-.4,-.13,.13,.4])cap(o.reach?.74:.5+g*e*.08,e*(o.reach?.16:.22),(o.reach?.74:.5+g*e*.08)+Math.cos(f)*.2,e*(o.reach?.16:.22)+Math.sin(f)*.2,.011,GREY,false)}oval(0,0,.15,.2,GREY);oval(.13,0,.17,.125,GREY);for(const e of[-1,1]){oval(.2,e*.07,.05,.044,K.pit);oval(.215,e*.07,.014,.014,K.lit,false)}cap(.29,-.045,.29,.045,.012,K.black,false)};
+add({n:53,k:2,name:"The one who hums",where:"Many areas on every floor below the first, and over the top of everybody else's. See the map.",st:["Your light dies","Three notes","New batteries: gone","It has you","With a friend: nothing"],draw(s,t){
+ if(s===0){const q=T(t,4);at(0,0);you(t,0,{off:q>.5});if(q<.5)light(.6,0,.6+1.1*Math.max(0,1-q*2)+.06*Math.sin(t*30),WHITE);else light(0,0,.42,[.3,.34,.4])}
+ if(s===1){}
+ if(s===2){const q=T(t,3);at(.2,0);you(t,0,{off:q<.4});if(q<.4)light(0,0,.42,[.3,.34,.4]);else light(.5,0,1.9,WHITE);if(q>.36&&q<.52){at(-.75-(q-.36)*4,.05,Math.PI);hums(t,{go:1})}}
+ if(s===3){const q=T(t,2);at(.1,0);me(t,{robe:1,l:[.1,-.3],r:[.1,.3]});light(0,0,1.1,[.42,.48,.52]);at(-.62+.12*Math.min(1,q*5),0);hums(t,{reach:1})}
+ if(s===4){at(-.4,-.2);you(t,0,{off:1});at(.5,.2,Math.PI);you(t,0,{coat:ramp(112,84,60)});light(.6,0,1.9,WHITE);at(-.4,-.2);light(0,0,.7,[.5,.5,.46])}},
+look:"Nearly two and a half meters, gray, bald, and too thin. Eyes made for no light at all. Its mouth is sewn shut, so all it can do is hum. You only ever see it once.",
+does:"It stays just outside people's light, anywhere in its areas, and does nothing. It isn't on any path and can't be found or fought.",
+notice:"Your light dying while nobody is near. That means the batteries going flat. Switching your light off yourself doesn't count, so sneaking in the dark is safe.",
+sneak:"You have three seconds to start putting a battery in. The notes are one second apart. Start, and it has to wait for you to finish: 2.6 seconds, standing still, with it right there. Any light saves you: a candle, a lamp, your own. So does anybody alive within 12 m. Change batteries early and it never comes.",
+bad:"Three notes, each nearer, always from behind. After the third it stops, and then it has you. It kills.",
+tell:"The humming, and only the humming: there is nothing to see. In its area with your light on you sometimes hear one note, far off, about once in three minutes. When the light dies: three notes, one second apart.",
+online:"One for each player, and only that player hears it. Friends within 12 m keep it away even with their own lights off. If it takes you they find your light on the floor, dead, and nothing else.",
+music:"Every other sound drops away under the notes, so you can't miss them. They are the same three notes every time, so people learn to dread them.",
+pop:"When it has you."});
+add({n:57,sign:1,name:"Things you see",where:"Anywhere below the first floor.",st:["A light far off goes out","Candles out, nearest last","Wet footprints that stop","Chalk still falling","Breath in your light"],draw(s,t){
+ if(s===0){const q=T(t,5);at(-1.5,0);you(t,0);light(.6,0,1.2,WHITE);if(q<.6){const b=.04*Math.sin(t*2);at(1.7,-.1+b);oval(0,0,.05,.05,K.lit,false);light(0,0,1.1,[.6,.56,.46])}}
+ if(s===1){const q=T(t,6);at(-1.6,.15);you(t,0);light(.5,0,.9,WHITE);for(let n=0;n<4;n++){at(1.75-n*.75,-.35);const z=(q-.2-n*.17)*5;if(z>0){oval(0,0,.04,.04,K.wax);if(z<1)for(let k=0;k<3;k++)oval(.03*Math.sin(t*3+k*2),-z*(.12+.1*k),.02+.015*z,.02,K.grey,false)}else candle(0,0,t+n,1.2)}}
+ if(s===2){at(-1.6,0);you(t,0);light(.9,0,1.6,WHITE);light(1.8,0,1.2,[.6,.56,.48]);for(let n=0;n<5;n++)foot(-.75+n*.4,.02*Math.sin(n*3),n%2?1:-1)}
+ if(s===3){rock(-.3);at(-1.2,.35,-.4);you(t,0);light(.6,0,1.5,WHITE);light(1.4,0,1,[.6,.56,.48]);arrow(.3,-.42,Math.PI);dust(.25,-.35,t,9)}
+ if(s===4){at(-1.1,0);you(t,0);light(.6,0,1.6,WHITE);const q=T(t,4);if(q<.5){const z=q/.5;for(let k=0;k<6;k++){at(.65-z*.4+k*.05,-.2+Math.sin(k*4)*.08);oval(0,0,.04+.05*z,.03+.04*z,ramp(108,104,96),false)}}}},
+look:"A lamp at the far end of a gallery that isn't a player's, and goes out when you lift yours. A row of candles going out one at a time, toward you. Bare wet footprints that come round a corner and stop in the middle of the floor. An arrow with the dust still coming off it. A breath across your beam that isn't yours.",
+tell:"Candles and footprints can be the real thing: the acolyte, the washerwoman.",
+online:"Candles, prints and chalk are there for everybody. The far lamp and the breath are only ever shown to one player."});
+add({n:58,sign:1,name:"Things you hear",where:"Anywhere below the first floor. Sound only: there is nothing to see, so there is no picture.",st:[""],draw(s,t){},
+look:"Your own footsteps, and when you stop there is one more. A heavy door, far off. Three knocks from inside the rock. A pebble rolling, somewhere close. Something heavy set down over your head.",
+tell:"Knocking can be the wall dead. A door can be the choir's.",
+online:"The door, the knocking, the stone and the roof are heard by everybody near enough. The extra step is heard by one player, always the last in line."});
+add({n:59,sign:1,name:"Things that moved",where:"Rooms below the first floor, and only while nobody is looking.",st:["The chair has turned","A skull has turned","A wheel still spinning","Your own prints, coming back","Your light dips"],draw(s,t){
+ const q=T(t,5),b=q>.5,away=q>.25&&q<.6;
+ if(s===0){at(.7,-.1,b?Math.PI:-.6);box(0,0,.2,.2,.02,K.wood);cap(-.24,-.2,-.24,.2,.06,ramp(150,110,66));for(const e of[-1,1])cap(.05,e*.12,-.1,e*.12,.012,ramp(60,42,26),false);light(0,0,1,[.5,.46,.4]);at(-1,.1,away?Math.PI:0);you(t,0);light(.7,0,1.8,WHITE)}
+ if(s===1){for(let n=0;n<5;n++){at(.7,-.8+n*.4,n===2&&b?Math.PI:0);oval(0,0,.12,.11,K.bone);oval(.09,0,.05,.06,K.bone,false);for(const e of[-1,1])oval(.06,e*.04,.022,.02,K.pit,false)}at(.7,0);light(0,0,1,[.5,.46,.4]);at(-.9,0,away?Math.PI:0);you(t,0);light(.7,0,1.9,WHITE)}
+ if(s===2){at(.6,0,.2);ring(.3,.022,K.iron);const a0=t*5;for(let n=0;n<6;n++){const a=n*1.047+a0;cap(0,0,Math.cos(a)*.28,Math.sin(a)*.28,.009,K.white,false)}cap(.0,0,-.42,-.08,.026,K.crim);cap(-.42,-.08,-.62,.24,.026,K.crim);cap(0,0,-.62,.24,.02,K.crim);cap(-.42,-.08,-.46,-.22,.016,K.iron);box(-.46,-.24,.06,.03,.01,K.black);light(-.1,0,1,[.5,.46,.4]);at(-1.2,.2);you(t,0);light(.7,0,1.9,WHITE)}
+ if(s===3){at(-1.5,0);you(t,0);light(.9,0,1.8,WHITE);light(2,0,1.4,[.6,.56,.48]);for(let n=0;n<5;n++){const e=n%2?.08:-.08;at(-.85+n*.45,-.2+e);oval(0,0,.085,.036,WET,false);oval(-.12,0,.034,.03,WET,false);at(-.7+n*.45,.28-e,Math.PI);oval(0,0,.085,.036,WET,false);oval(-.12,0,.034,.03,WET,false)}}
+ if(s===4){at(-.8,0);const d=q>.4&&q<.62;you(t,0,{off:d});if(d)light(.5,.13,.7,[.6,.42,.2]);else light(.7,0,1.7,WHITE)}},
+look:"A chair that was facing the table and is facing you. One skull in a row, turned round. A bicycle on its side with the wheel still going. A second line of your own boot prints, coming back beside the first. Your flashlight sinking to a glow for a second and coming up again.",
+tell:"The dip can be the Borrowed. Your prints never are anything.",
+online:"Chair, skull and wheel move for everybody, and only when no player has them in view or in a light. Prints and the dip are private."});
+/* ---- Ric's changes of 2026-12-01, second pass ----
+   redo replaces a state by its name (and renames it), drop takes one out, more adds one at the end */
+const redo=(n,old,name,f)=>{const c=sheet.find(c=>c.n===n),i=c.st.indexOf(old),d=c.draw;if(i<0)throw new Error(n+" has no "+old);c.st[i]=name;if(f)c.draw=(s,t,sl)=>s===i?f(t,d,i):d(s,t,sl)};
+const drop=(n,names)=>{const c=sheet.find(c=>c.n===n),d=c.draw,sp=c.spd,keep=c.st.map((s,i)=>i).filter(i=>!names.includes(c.st[i]));if(keep.length!==c.st.length-names.length)throw new Error(n+" drop");c.st=keep.map(i=>c.st[i]);c.draw=(s,t,sl)=>d(keep[s],t,sl);if(sp)c.spd=keep.map(i=>sp[i]||0)};
+/* 11: whichever you drink she lets you by, and you find out on the far side */
+const way11=()=>{at(0,0);for(const e of[-1,1])box(0,e*1.3,2.4,.55,.01,ramp(86,78,66))};
+redo(11,"Water: she lets you by","Either one: she lets you by");
+redo(11,"Poison, at first","10 to 15 seconds on, if it was poison",t=>{way11();const b=T(t,1.6)<.5;at(0,0);pool(.75,0,.24,SICK);at(.05,-.1,.4);if(b)for(let n=0;n<4;n++)oval(.3+n*.09,Math.sin(n*9+t*8)*.03,.03,.03,SICK,false);me(t,{l:[.2,-.12],r:[.2,.12],lean:.05});light(.3,0,1.6,WHITE)});
+redo(11,"Poison, later","Then blood",t=>{way11();at(0,0);pool(.75,0,.22,GORE);pool(.5,.15,.12,SICK);at(.05,-.05,.3);if(T(t,1.4)<.4)for(let n=0;n<4;n++)oval(.3+n*.09,Math.sin(n*9+t*8)*.03,.03,.03,GORE,false);me(t,{robe:1,l:[.26,-.2],r:[.26,.2],lean:.07});light(.3,0,1.3,WHITE)});
+more(11,["Right three times running"],(k,t)=>{way11();const q=T(t,2),u=be(.55,.65,q);at(.75-.75*u,0,Math.PI);cloth(-.07,0,.3,.33,11,.03,t*.5,K.crim);body({robe:1,coat:K.crim,ry:.28,rx:.2,skin:K.pale,l:u>.1?[.62,-.14]:[.42,-.22],r:u>.1?[.62,.14]:[.42,.22]},t);if(u<.1)for(const e of[-1,1])oval(.5,e*.22,.06,.06,ramp(70,100,96));face(.11,K.pale);oval(.01,0,.12,.115,K.white);oval(-.02,0,.085,.085,K.hair,false);light(.4,0,1.7,WARM);at(-.7,0);me(t,{})});
+/* 16: candles and a cross in the room. The cross turns over as the door shuts. Every candle and your flashlight go out together; two seconds of black, and that is
+   when they die; five seconds in there with them in a faint red; four of black and silence; then her face (Ric, 2026-12-01) */
+const room16=(t,lit=1,flip=0)=>{at(1.66,0);box(0,0,.36,.42,.02,ramp(70,62,52));at(1.66,0,Math.PI*flip);cap(-.34,0,.34,0,.045,K.wood);cap(.12,-.2,.12,.2,.042,K.wood);oval(.12,0,.03,.03,K.gold,false);for(const[x,y]of[[-1.2,-1.35],[-1.2,1.35],[-.2,-1.42],[-.2,1.42],[.85,-1.42],[.85,1.42],[1.85,-.72],[1.85,.72],[1.85,-1.3],[1.85,1.3]]){at(x,y);oval(0,0,.04,.04,K.wax);oval(0,0,.02,.02,K.wax,false);if(lit)candle(0,0,t+x*3+y,1.0);else{oval(0,0,.012,.012,K.pit,false);for(let k=0;k<2;k++){const q=T(t*.6+k*.5+x,1);oval(Math.sin(q*5+x)*.03,-.04-q*.2,.016,.014,K.grey,false)}}}};
+const dead16=t=>{for(const[x,y,r]of[[.1,.1,.5],[.9,.7,.3],[-1.2,-.75,.3],[-.9,.9,.28],[1.2,-.7,.3]]){at(0,0);pool(x,y,r,GORE)}for(const[x,y,a]of[[-1.2,-.85,.6],[-1,.95,2.4],[.95,.8,5.2],[1.3,-.65,3.6],[-.2,1.2,1.1],[.35,-1.15,4.4]]){at(x,y,a);corpse(ramp(70,68,72),ramp(70,68,72),ramp(176,156,138))}const l=Math.sin(t*13)*.025;at(.1,0,Math.PI);cloth(-.02,0,.2,.23,7,.035,1,ramp(70,68,72));body({robe:1,coat:ramp(70,68,72),rx:.16,skin:GORE,l:[.2,-.4],r:[.2,.4]},t);oval(l,0,.15,.125,ramp(186,164,144));for(const e of[-1,1])oval(-.02+l,e*.045,.024,.02,K.pit,false);oval(.08+l,0,.045+.012*Math.sin(t*13),.062,K.pit,false);cap(.055+l,-.04,.055+l,.04,.008,K.bone,false)};
+{const c=sheet.find(c=>c.n===16),d=c.draw,all=c.st.indexOf("All of it, start to end");c.st=["Singing","You came in","The door shuts, the cross turns over","Praying, too fast","Two seconds of black, then all dead","All of it, start to end"];
+ const seven=(t,o)=>{for(let n=0;n<7;n++){const r=n<4?0:1,X=.1+r*.7,y=r?(n-5)*.72:(n-1.5)*.7,A=Math.atan2(-y,-2-X),D=Math.atan2(Math.sin(A),Math.cos(A));choir1(t,X,y,D*o.turn,{eyes:o.turn>.5,sh:o.pray})}};
+ const me16=(t,x,go)=>{at(x,0);me(t,{go,r:[.27,.13]});cap(.27,.13,.43,.13,.034,K.torch);light(.6,.1,1.4,WHITE)},seen16=t=>{room16(t,0,1);oakDoor(1);dead16(t);at(-1.05+.1*Math.sin(t*.8),0,.5*Math.sin(t*1.1));me(t,{r:[.27,.13]});cap(.27,.13,.43,.13,.034,K.torch);at(0,0);light(.1,0,2.7,[.62,.2,.17]);light(-1.05,0,1.1,[.3,.16,.15])};
+ c.draw=(s,t)=>{
+  if(s===0){room16(t);seven(t,{turn:0});return}
+  if(s===1){room16(t);oakDoor(0);seven(t,{turn:1});me16(t,-1.6,0);return}
+  if(s===2){const q=T(t,4),u=be(.25,.5,q);room16(t,1,u);oakDoor(u);seven(t,{turn:1});me16(t,-1.05,0);return}
+  if(s===3){room16(t,1,1);oakDoor(1);seven(t,{turn:1,pray:1});at(0,0);me16(t,-1.05,0);return}
+  if(s===4){if(T(t,7)>2/7)seen16(t);return}
+  const q=T(t,23);/* 0-2.5 singing, 2.5-5 they look, 5-7 further in, 7-7.8 door and cross, 7.8-11.8 praying, 2 black, 5 dead, 4 black */
+  const e=q*23;if(e<11.8){const turn=be(2.5,3.1,e),sh=be(7,7.8,e),x=e<2.5?-2.0+.4*e/2.5:e<5?-1.6:mixn(-1.6,-1.05,be(5,7,e));room16(t,1,sh);oakDoor(sh);seven(t,{turn,pray:e>7.8});me16(t,x,e<2.5||e>5&&e<7?1:0)}else if(e>13.8&&e<18.8)seen16(t)}}
+/* 22: caught stealing */
+more(22,["Caught: he comes after you"],(k,t)=>{const q=T(t,2.4);wagon(t,-1.75,0,0);at(-.35+.35*q,.05);scy(.2,-.16,-.9+.12*Math.sin(t*9));ank(t*2,{go:1,l:[.24,-.16],r:[.34,.18],lean:.07});at(1.0+.2*q,.1);me(t*2.2,{go:1,pace:11});light(.4,0,1.2,WHITE);at(.35,.5);oval(0,0,.045,.045,K.lit);at(.5,.28,.7);box(0,0,.08,.05,.01,K.red)});
+/* 27: a flashlight at the edge of the screen, and what is holding it */
+const bearer=(t,o={})=>{body({go:o.go||0,coat:K.coat,robe:o.robe,l:o.l||[.16,-.2],r:o.r||[.16,.2],glove:K.dead,under(){box(-.22,0,.13,.168,.055,K.pack)}},t);oval(.02,0,.14,.134,ramp(150,62,42));oval(-.03,0,.1,.1,K.cap,false);oval(.085,0,.085,.1,K.dead);oval(.1,0,.062,.076,K.pit,false);oval(.1,0,.026,.028,K.lit,false);for(let n=0;n<8;n++){const a=n*.785;cap(.1+Math.cos(a)*.06,Math.sin(a)*.074,.1+Math.cos(a)*.036,Math.sin(a)*.044,.008,K.bone,false)}light(.14,0,1.5,WHITE)};
+redo(27,"As a flashlight","At the edge of your screen",t=>{at(-1.1,.15);you(t,0);light(.6,0,1.3,WHITE);at(2.3,-.25+.12*Math.sin(t*1.3));light(0,0,1.5,WHITE);light(-.5,.1,.9,WHITE)});
+redo(27,"Leading you","You go: it goes out",t=>{const q=T(t,5);at(-1.1+.7*q,.15);you(t,1);light(.6,0,1.3,WHITE);if(q<.55){at(2.3,-.25+.1*Math.sin(t*1.3));light(0,0,1.5,WHITE);light(-.5,.1,.9,WHITE)}});
+redo(27,"Laughing","Or it turns away round a corner",t=>{const q=T(t,5),u=be(.35,.7,q);at(-1.1+.7*q,.15);you(t,1);light(.6,0,1.3,WHITE);const a=Math.PI*(1-u)-.9*u;at(2.15+.2*u,-.5);light(0,0,1.0*(1-u)+.01,WHITE);light(Math.cos(a)*.75,-Math.sin(a)*.75,1.2*(1-.75*u)+.01,WHITE)});
+redo(27,"Goes out","Alone, a long way on: you see it",t=>{const q=T(t,4),u=be(.45,.6,q);at(-.8,.1);you(t,q<.3?1:0);light(.5,0,1.2,WHITE);at(.75-.35*be(.6,.68,q),.05,Math.PI*u);bearer(t,{l:u>.9?[.4,-.18]:0,r:u>.9?[.4,.18]:0})});
+/* 37: hard to see, and gone */
+drop(37,["Caught","Hit: he runs","Turning your arrow","With your things"]);
+redo(37,"Creeping","All you see of him",t=>{const q=T(t,4);at(-1.0+.25,0);you(t,0,{});light(.5,0,1.1,WHITE);if(q>.35&&q<.62){const u=be(.5,.6,q);at(.72+1.2*u,-.42-.5*u,q<.5?2.6:-.4,.72);red(t,{go:q>.5?22:0})}});
+more(37,["The second thing, and he is done with you"],(k,t)=>{const X=ox,Y=oy,A=Math.atan2(sa,ca),q=T(t,2.4),u=be(.3,.85,q);at(X+.3,Y,A);me(t,{});light(.5,0,1.1,WHITE);at(X-.15-1.6*u,Y+.1*Math.sin(t*9)*u,A+Math.PI,.72);oval(-.26,0,.15,.17,K.felt);red(t,{go:21})});
+/* 47: in pieces, then all at once */
+redo(47,"All you usually see","A hand, round a corner",t=>{at(0,0);box(.95,-.95,.75,.75,.01,ramp(86,78,66));at(-1.0,.3);you(t,0);light(.7,0,1.6,WHITE);const q=T(t,5);if(q>.2&&q<.72){at(1.05,-.02);const P=ramp(158,150,132);for(const f of[0,.1,.2]){cap(.0+f*1.1,-.22,-.02+f*1.15,-.06,.022,P);cap(-.02+f*1.15,-.06,-.03+f*1.2,.05,.014,P,false)}light(.1,0,.5,[.55,.55,.6])}});
+redo(47,"Gone","The edge of a skull",t=>{at(-.9,.15);you(t,0);light(.7,0,1.5,WHITE);const q=T(t,5);at(0,0);if(q>.25&&q<.65){at(1.6,-.35,Math.PI);mare(t);}at(0,0);box(1.75,-.95,.9,.62,.01,ramp(24,21,18),false);at(1.25,-.25);light(0,0,.4,[.5,.5,.55])});
+redo(47,"Standing there","Over the man reading");
+more(47,["At the end: running at you"],(k,t)=>{const q=T(t,1.5);at(-1.1,0);me(t,{l:[.1,-.28],r:[.2,.22]});light(.6,0,1.6,WHITE);at(2.1-2.6*q,0,Math.PI);mare(t*2.6,{go:1,reach:q>.5});light(.3,0,.8,[.6,.6,.64])});
+/* 48: the phones */
+redo(48,"A phone rings, he comes","A phone, ringing",t=>{concrete(-.75);phone(.5,-.6,t,{ring:T(t,3)<.55});at(-.6,.15,-.6);you(t,0);light(.6,0,1.5,WHITE)});
+redo(48,"You answer it","You answer, and it is him");
+redo(48,"You ring another one","Calling a friend",t=>{concrete(-.75);at(0,0);box(0,0,.05,1.8,.01,K.pit,false);for(const e of[-1,1]){const x=e*1.1;phone(x,-.6,t,{off:1});at(0,0);wire([[x+.12,-.55],[x+.3,-.36],[x+.18,-.2]],.012);at(x,-.05,-1.571);me(t,{l:[.2,-.2],r:[.1,.16]});cap(.12,.12,.04,.2,.03,K.black);light(.2,0,1.3,WHITE)}});
+redo(48,"Standing over you","You never answered: he goes by",t=>{concrete(-.75);const q=T(t,5);at(-.2,.5,-1.2);you(t,0);light(.3,0,1.6,WHITE);at(0,0);wire([[2.2,-.2],[1.4,-.1],[1.1-2.6*q+.12,-.15]]);at(1.1-2.6*q,-.2,Math.PI);opr(t,{go:.8})});
+redo(48,"He has heard you","You heard him breathe: he sees you");
+redo(48,"Pulling the plugs","At the board: the puzzle",t=>{at(.8,0);box(0,0,.34,.95,.02,K.wood);box(.04,0,.26,.86,.01,K.black,false);const q=Math.floor(T(t,9)*6);for(let n=0;n<6;n++){const y=-.7+n*.28;oval(-.1,y,.03,.03,n<q?K.lit:[[60,16,12],[110,24,18],[150,40,30]],false);box(.0,y,.05,.03,.005,K.wax,false);oval(.2,y,.022,.022,K.iron)}const to=[3,0,5,1,4,2];for(let n=0;n<q;n++)cap(-.02,-.7+n*.28,.2,-.7+to[n]*.28,.013,n%2?K.crim:K.wax,false);at(.8,0);light(-.1,0,.6+.2*q,[.9,.8,.5]);at(.12,-.1,0);me(t,{l:[.4,-.2+.05*Math.sin(t*3)],r:[.4,.1+.1*Math.sin(t*2)]});light(.3,0,.9,WHITE)});
+more(48,["All six: the drawer opens"],(k,t)=>{const q=T(t,4),u=be(.15,.4,q);at(.8,0);box(0,0,.34,.95,.02,K.wood);box(.04,0,.26,.86,.01,K.black,false);for(let n=0;n<6;n++)oval(-.1,-.7+n*.28,.03,.03,K.lit,false);light(-.1,0,1.9,[.9,.8,.5]);at(.5-.22*u,.45);box(0,0,.17,.2,.01,K.wood);box(0,0,.13,.16,.005,K.pit,false);if(u>.5){cap(-.04,0,.08,0,.03,K.wood);cap(.03,-.07,.03,.07,.022,K.wood);oval(.03,0,.022,.022,K.gold)}at(-.15,.1,.2);me(t,{r:[.28+.1*be(.5,.8,q),.14]});light(.3,0,.9,WHITE)});
+/* 50: through the walls, in front of you */
+redo(50,"A hand","Away from the wall: only a hand");
+redo(50,"Out of the wall","Beside the wall: he has you");
+more(50,["Through the rock, to in front of you","The chase"],(k,t)=>{const q=T(t,3.4),man=(x,y,a,o={})=>{at(x,y,a);for(const e of[-1,1]){cap(0,e*.18,.22,e*.3,.06,e>0?STONE:PALE);cap(.22,e*.3,o.r||.4,e*.2,.05,e>0?STONE:PALE)}body({go:o.go||0,pace:8,robe:0,coat:STONE,leg:STONE,boot:STONE,l:[.2,-.28],r:[.2,.28],rx:.18,ry:.26},t);oval(.1,0,.13,.12,PALE);oval(.08,.05,.11,.08,STONE,false);oval(.18,-.04,.022,.022,K.white,false)};rock(-.5);
+ if(k===0){const u=be(.15,.5,q),o=be(.5,.7,q);at(-.9+.5*q,.35);you(t,1);light(.6,0,1.5,WHITE);for(let n=0;n<5;n++){const x=-1.3+2.3*u-n*.06;at(x,-.62);if(q<.55)cloth(0,0,.22,.06+.02*(n%2),5,.06,n,STONE)}if(q>.45){at(1.05,-.52);oval(0,0,.36,.13,K.pit,false);man(1.05,-.62+.75*o,Math.PI/2+.8*o,{r:.5});dust(1.05,-.4,t,5);light(0,0,.6,[.5,.45,.4])}}
+ else{at(.55+.15*q,.2);me(t*2.2,{go:1,pace:11});light(.5,0,1.4,WHITE);man(-.75+.2*q,.2,0,{go:1,r:.5});light(.2,0,.9,[.6,.54,.46])}});
+redo(51,"Spat out, one level down","After");
+redo(53,"Three notes","Three notes, in the dark",t=>{at(0,0);you(t,0,{off:1});light(0,0,.42,[.3,.34,.4])});
+drop(13,["On the edge of your light"]);
+redo(27,"Only you can see it","Only you can see it",t=>{at(2.3,-.5+.1*Math.sin(t*1.3));light(0,0,1.5,WHITE);light(-.5,.1,.9,WHITE);at(-.7,-.1,-.15);me(t,{r:[.27,.13]});cap(.27,.13,.43,.13,.034,K.torch);light(.5,0,1.1,WHITE);at(-1.1,.65,.1+.25*Math.sin(t));you(t,0);at(-.9,-.95,.4+.2*Math.sin(t*.8));you(t,0)});
+add({n:0,name:"You",where:"What the player has to be able to do for all of these.",st:["Holding the cross up","The totem wakes you","Struggling, held","Giving a hand","Sick","Dead"],draw(s,t){
+ if(s===0){const p=.5+.5*Math.sin(t*3);at(-.2,0);light(.4,0,1.5+.2*p,[1,.95,.75]);me(t,{l:[.4,0],r:[.22,.2],go:.6,pace:3});held(.4,0,1);at(.28,0);for(let n=0;n<3;n++){const q=T(t+n*.5,1.5);ring(.15+q*.9,.005,ramp(170-110*q,155-100*q,110-75*q))}}
+ if(s===1){const q=T(t,5),u=be(.45,.8,q);at(0,0,.2);if(u<.35){meDown();oval(.1,0,.28,.22,K.coat)}else{me(t,{l:[.3-.16*u,-.26],r:[.3-.06*u,.22],lean:.1*(1-u)})}if(q>.3&&q<.75){at(0,0);light(0,0,2.6*Math.sin((q-.3)/.45*3.14),[1,.9,.6]);for(let n=0;n<10;n++){const a=n*.63+q*2,r=.1+(q-.3)*1.8;at(Math.cos(a)*r,Math.sin(a)*r);oval(0,0,.03*(1-q),.02,K.bone,false)}}light(0,0,.9,WHITE)}
+ if(s===2){const j=Math.sin(t*17)*.05;at(j*.6,Math.cos(t*13)*.03,Math.sin(t*5)*.25);me(t,{l:[.12+.22*Math.sin(t*11),-.3],r:[.12-.22*Math.sin(t*11),.3],lean:j});light(0,0,1.6,WHITE)}
+ if(s===3){const q=T(t,3),p=be(.2,.7,q);at(-.5-.1*p,0);me(t,{l:[.4-.1*p,-.06],r:[.16,.2],lean:.08*(1-p)});at(.62-.45*p,0,Math.PI);me(t,{l:[.22,.2],r:[.42,.06]});light(0,0,1.9,WHITE)}
+ if(s===4){const q=T(t,4),g=q<.5,h=ez(Math.sin(t*5)*.5+.5);if(q>.15){at(.5,.05);pool(0,0,(g?.1:.2)+.1*q,g?SICK:GORE)}at(-.15,0,.06*Math.sin(t*2));me(t,{l:[.2,-.1],r:[.2,.1],lean:.05+.08*h,robe:0});for(let n=0;n<4;n++)if(h>.5){at(-.15);oval(.26+n*.08,Math.sin(n*7+t*9)*.02,.024,.024,g?SICK:GORE,false)}light(0,0,1.7,WHITE)}
+ if(s===5){at(0,0,.3);pool(.1,.05,.3+.12*be(0,.6,T(t,6)),GORE);meDown();light(0,0,1.7,WHITE);at(.7,.35,.5);cap(0,0,.16,0,.034,K.torch);oval(.17,0,.026,.03,K.lit,false);light(.4,.1,1,WHITE)}},
+look:"The man you already have. These are the poses he is missing.",
+does:"Holds a cross out in front of him in both hands' reach, gets up off the floor when a totem breaks, struggles when he is held, puts a hand out for somebody, is sick, lies dead with his light still on.",
+notice:"",sneak:"Cross: walk with it up and you go at careful speed, because it takes a hand.",bad:"",tell:"",online:"All of these have to be seen by the others, which is the point of them.",music:""});
+
+sheet.unshift(sheet.pop());
+/* ---- the page ---- */
+let mode="found";const $=document,list=$.getElementById("list");
+const hash=(x,y)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+function render(ctx,img,W2,H2,paint,lm,slide=0,slideY=0){w=W2;h=H2;px=new Uint8Array(w*h*3);glow=new Uint8Array(w*h);lights=[];const o=Math.round(slide/M),o2=Math.round(slideY/M);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=i+o,Y=j+o2,k=(j*w+i)*3,n=hash(X,Y),b=hash(X>>3,(Y+((X>>3)&3))>>3),v=62+n*16+b*14-(n>.985?34:0);px[k]=v*1.05;px[k+1]=v*.96;px[k+2]=v*.8}
+ paint();const d=img.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i,x=(i+.5-w/2)*M,y=(j+.5-h/2)*M;let r=0,g=0,b=0;
+  if(lm==="full"||glow[k])r=g=b=1;else{if(lm==="torch"){const dx=x+2.6,dy=y-.15,D=Math.hypot(dx,dy),a=Math.abs(Math.atan2(dy,dx)),l=(.62*(1-Math.min(1,Math.max(0,(a-.4)/.26)))+.55*Math.exp(-a*a/.04))/(1+Math.pow(D/2.6,2))*1.35;r+=l;g+=l*.95;b+=l*.82}
+  for(const [lx,ly,R,c]of lights){const D=Math.hypot(x-lx,y-ly)/R;if(D<1.6){const l=Math.pow(1-D/1.6,1.5)*1.45;r+=l*c[0];g+=l*c[1];b+=l*c[2]}}
+  const pk=Math.max(r,g,b,1.1)/1.1,q=v=>Math.round(v/pk*24)/24;r=q(r);g=q(g);b=q(b)}
+  d[k*4]=px[k*3]*r;d[k*4+1]=px[k*3+1]*g;d[k*4+2]=px[k*3+2]*b;d[k*4+3]=255}ctx.putImageData(img,0,0)}
+for(const c of sheet){const W=c.solo?84:150,H=c.solo?63:112;c.W=W;c.H=H;const el=$.createElement("article");if(c.n===57)list.insertAdjacentHTML("beforeend",'<h2 style="padding-top:40px">The small things</h2><p class="lead">None of them can hurt you. The rules for them are at the top of the page.</p>');el.id="c"+c.n;el.innerHTML=`<div><canvas width="${W}" height="${H}" role="img" aria-label="${c.name}, seen from above"></canvas><div class="b">${c.st.map((s,i)=>`<button data-s="${i}" aria-pressed="${!i}">${s}</button>`).join("")}</div></div><div><h2>${c.n?c.n+". ":""}${c.name}</h2><p class="where">${c.where}${c.k===undefined?"":" <b>"+["Not a scare.","Uneasy, not a scare by itself.","A real scare."][c.k]+"</b>"}</p><dl>${[["What you see","look"],["What they do","does"],["What they notice","notice"],["Getting past","sneak"],["If it goes wrong","bad"],["The puzzle","puzzle"],["How you know first","tell"],["Online","online"],["Music","music"],["The close-up","pop"]].filter(([a,k])=>c[k]).map(([a,k])=>`<dt>${a}</dt><dd>${c[k]}</dd>`).join("")}</dl></div>`;list.append(el);
+ c.cv=el.querySelector("canvas");c.ctx=c.cv.getContext("2d");c.img=c.ctx.createImageData(W,H);c.s=0;c.a=0;c.to=0;c.sl=0;
+ el.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;c.s=+b.dataset.s;el.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+ if(c.solo)c.cv.addEventListener("pointermove",e=>{const r=c.cv.getBoundingClientRect();c.to=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)});
+ new IntersectionObserver(q=>c.on=q[0].isIntersecting).observe(c.cv)}
+$.getElementById("ctl").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;mode=b.dataset.l;$.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const line=$.getElementById("line"),cols=innerWidth<700?4:8,rows=Math.ceil(sheet.filter(c=>!c.sign).length/cols);line.width=cols*36;line.height=rows*48;const lc=line.getContext("2d"),li=lc.createImageData(line.width,line.height);
+const ones=[()=>you(0,0)];for(const c of sheet)if(c.n&&!c.sign)ones.push(()=>{const X=ox,Y=oy;
+ if(c.n===50||c.n===51){c.n===50?(oval(0,0,.18,.26,STONE),[-1,1].forEach(e=>cap(0,e*.18,.24,e*.3,.06,e>0?STONE:PALE)),oval(.1,0,.13,.12,PALE),oval(.08,.05,.11,.08,STONE,false)):(oval(0,0,.44,.4,PALE),oval(0,0,.34,.3,K.blood,false),oval(0,0,.16,.14,K.pit,false),[...Array(12)].forEach((_,n)=>cap(Math.cos(n*.5236)*.35,Math.sin(n*.5236)*.31,Math.cos(n*.5236)*.2,Math.sin(n*.5236)*.18,.02,K.bone,false)))}else if(c.n===53)hums(0);else if(c.n===27)bearer(0);else if(c.n===52){cloth(-.06,0,.24,.27,9,.07,0,ramp(186,142,76));oval(0,0,.17,.25,ramp(196,152,84));oval(.03,0,.14,.125,ramp(214,176,110));for(const e of[-1,1])oval(.11,e*.045,.028,.024,K.pit,false);for(let n=0;n<5;n++){const a=(n-2)*.5+Math.PI;oval(.03+Math.cos(a)*.085,Math.sin(a)*.08,.026,.026,K.lit,false)}}else if(c.n===45){const I=[[7,7,9],[13,13,16],[34,35,42]];oval(0,0,.12,.115,I);for(let k=0;k<7;k++){const a=k/7*6.283;cap(Math.cos(a)*.08,Math.sin(a)*.08,Math.cos(a+.9)*.16,Math.sin(a+.9)*.16,.024,I,false)}}else if(c.solo)c.draw(0,.3);else if(c.n===8)hood(0,{});else if(c.n===46)demon(1,0);else if(c.n===15)bones(0,1,{});else if(c.n===47)mare(0);else if(c.n===48)opr(0);else if(c.n===11){cloth(-.07,0,.3,.33,11,.03,0,K.crim);body({robe:1,coat:K.crim,ry:.28,rx:.2,skin:K.pale,l:[.22,-.1],r:[.22,.1]},0);oval(.01,0,.12,.115,K.white);oval(-.02,0,.085,.085,K.hair,false)}else if(c.n===9){body({robe:1,coat:ramp(52,44,66),l:[.25,-.1],r:[.25,.1]},0);oval(.02,0,.125,.12,K.white);cloth(-.07,0,.13,.15,6,.06,0,K.white)}else if(c.n===10){body({robe:1,coat:K.black,sleeve:K.white,ry:.3,rx:.21,l:[.3,-.13],r:[.3,.13]},0);cap(-.17,0,.14,0,.026,K.gold,false);cap(-.1,-.13,-.1,.13,.026,K.gold,false);face(.12);oval(.02,0,.115,.11,K.hair);oval(0,0,.06,.06,K.skin,false)}else if(c.n===13){body({robe:1,coat:ramp(52,50,84),l:[.26,-.08],r:[.26,.1]},0);box(.3,0,.085,.13,.01,K.wood);face(.1);oval(0,0,.115,.11,ramp(120,114,106));cap(-.03,-.09,-.03,.09,.018,K.gold,false)}else if(c.n===16){cloth(-.02,0,.2,.23,7,.035,0,K.grey);oval(.01,0,.115,.095,K.dead);for(const e of[-1,1])oval(0,e*.036,.02,.016,K.pit,false);cap(.075,-.035,.075,.035,.008,K.blood,false)}else if(c.n===22){cloth(-.06,0,.22,.27,9,.07,0,K.black);body({robe:1,coat:K.black,rx:.15,skin:K.bone,l:[.3,-.1],r:[.36,.16]},0);cap(.1,.3,.42,-.35,.02,K.wood);cap(.42,-.35,.2,-.45,.02,K.white,false);oval(.14,0,.05,.05,K.bone);oval(0,0,.22,.215,K.felt);oval(-.01,0,.115,.11,ramp(44,38,34))}else if(c.n===21){cloth(-.06,0,.26,.26,9,.08,0,ramp(84,100,98));body({robe:1,coat:ramp(84,100,98),skin:ramp(140,152,142),l:[.45,-.2],r:[.45,.2]},0);for(let n=0;n<9;n++)cap(0,(n-4)*.02,-.35,(n-4)*.09,.02,K.black,false);oval(.06,0,.125,.115,ramp(140,152,142));for(const e of[-1,1])oval(.1,e*.04,.02,.02,K.pit,false);oval(-.02,0,.11,.12,K.black,false)}at(X,Y)});
+render(lc,li,line.width,line.height,()=>ones.forEach((f,i)=>{at(((i%cols)+.5-cols/2)*36*M,((i/cols|0)+.5-rows/2)*48*M,Math.PI/2);f()}),"full");
+let last=0;function frame(now){requestAnimationFrame(frame);if(now-last<45)return;const dt=Math.min(.1,(now-last)/1000);last=now;for(const c of sheet){if(!c.on&&c.drawn)continue;c.drawn=1;const t=still?.6:now/1000;c.a+=Math.atan2(Math.sin(c.to-c.a),Math.cos(c.to-c.a))*.2;if(!still){const v=(c.spd&&c.spd[c.s])||(c.n===22&&c.s===0?.5:0);c.sl+=dt*v;const A=c.solo?c.a:0;c.sx=(c.sx||0)+dt*v*Math.cos(A);c.sy=(c.sy||0)+dt*v*Math.sin(A)}
+ render(c.ctx,c.img,c.W,c.H,()=>{at(0,0,c.solo?c.a:0,1);c.draw(c.s,t,c.sl)},mode,c.n===22||c.n===45?c.sl:c.sx||0,c.n===22||c.n===45?0:c.sy||0)}}requestAnimationFrame(frame);
+/* ---- the close-ups, on the cards of whoever has one. Frames are pictures baked by bake-characters.py ---- */
+/*BAKED*/
+const CLOSE=(()=>{
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches,full=document.getElementById("full"),fx=full.getContext("2d");
+// one sheet is opened when it is wanted and let go afterwards: all of them at once is too much for a phone
+const open=async(n,k)=>createImageBitmap(new Blob([Uint8Array.from(atob(SHEETS[n].s[k]),c=>c.charCodeAt(0))],{type:"image/webp"}));
+const shape=()=>{const a=innerWidth/innerHeight,off=s=>Math.abs(Math.log(s[0]/s[1]/a));let b=0;SHAPES.forEach((s,k)=>{if(off(s)<off(SHAPES[b]))b=k});return b};
+function put(x,im,n,k,t,W,H,sx,sy){const S=SHEETS[n],[w,h]=SHAPES[k];let f=0;while(f+1<S.t.length&&S.t[f+1]<=t+.004)f++;const s=Math.max(W/w,H/h)*(sx||sy?1.03:1),dw=w*s,dh=h*s;x.imageSmoothingEnabled=false;x.drawImage(im,(f%COLS)*w,Math.floor(f/COLS)*h,w,h,Math.round((W-dw)/2+sx*s),Math.round((H-dh)/2+sy*s),Math.round(dw),Math.round(dh))}
+let cur=null,last=-1,pic=null;
+const game=()=>{const s=Math.max(1,Math.round(Math.min(innerWidth,innerHeight)/200)),W=Math.ceil(innerWidth/s),H=Math.ceil(innerHeight/s);if(!pic||pic.width!==W||pic.height!==H){pic=document.createElement("canvas");pic.width=W;pic.height=H;const x=pic.getContext("2d");render(x,x.createImageData(W,H),W,H,()=>{at(0,.3,-Math.PI/2,1.4);you(1,0);light(.7,0,2.6,WHITE)},"found")}fx.imageSmoothingEnabled=false;fx.drawImage(pic,0,0,W*s,H*s)};
+async function play(n){if(cur)return;const mine=cur={n,log:[],im:[]};full.classList.add("on");document.body.style.overflow="hidden";if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen().catch(()=>{});
+ const size=()=>{if(full.width!==innerWidth||full.height!==innerHeight){full.width=innerWidth;full.height=innerHeight;return true}};
+ size();game();const want=async k=>mine.im[k]||(mine.im[k]=await open(n,k));await want(shape());if(cur!==mine)return;
+ if(still){put(fx,mine.im[shape()],n,shape(),.3,full.width,full.height,0,0);return}
+ const lead=900+Math.random()*2600,d=SHEETS[n].d;let t0=0,k0=shape();
+ const f=now=>{if(cur!==mine)return;if(!t0)t0=now+lead;const t=(now-t0)/1000,re=size();if(re){const k=shape();if(mine.im[k])k0=k;else want(k).then(()=>k0=k)}
+  if(t<0){if(re)game()}else if(t<d){const a=9*Math.exp(-t*5)+1.4;put(fx,mine.im[k0],n,k0,t,full.width,full.height,Math.sin(t*97)*a,Math.cos(t*83)*a);mine.log.push([now,t])}else{fx.fillStyle="#000";fx.fillRect(0,0,full.width,full.height);if(t>d+.6)return stop()}requestAnimationFrame(f)};requestAnimationFrame(f)}
+function stop(){if(!cur)return;window.lastRun=cur;for(const i of cur.im)if(i)i.close();cur=null;full.classList.remove("on");document.body.style.overflow="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+full.onclick=()=>{if(cur)stop()};addEventListener("keydown",e=>{if(e.key==="Escape")stop()});document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&cur&&cur.log.length)stop()});
+for(const c of sheet){if(!SHEETS[c.n]||c.sign)continue;const at0=document.querySelector("#c"+c.n+">div"),d=document.createElement("div"),cv=document.createElement("canvas"),b=document.createElement("button");d.className="cu";cv.width=320;cv.height=190;cv.setAttribute("role","img");cv.setAttribute("aria-label",c.name+", close up");b.textContent="Play the close-up, full screen";b.onclick=cv.onclick=()=>play(c.n);d.append(cv,b);at0.append(d);
+ const ob=new IntersectionObserver(async q=>{if(!q[0].isIntersecting)return;ob.disconnect();const im=await open(c.n,1);put(cv.getContext("2d"),im,c.n,1,.3,320,190,0,0);im.close()},{rootMargin:"500px"});ob.observe(cv)}
+document.getElementById("any").onclick=()=>{const k=Object.keys(SHEETS).map(Number).filter(n=>n!==last);play(last=k[Math.floor(Math.random()*k.length)])};
+return{play,open,put,get cur(){return cur}}})();
+</script></body></html>

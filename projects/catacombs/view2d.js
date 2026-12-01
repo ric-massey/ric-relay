@@ -1,0 +1,365 @@
+/* The straight-top-down picture. It reads the world and changes nothing in it.
+   Everything is drawn on one grid of pixels, 29 mm each and the same the man is
+   drawn on: the walls, the floor, the paint and the light as well. Sight and
+   light are worked out from the same distance field bodies walk on, so what you
+   see and what you bump into cannot disagree. Only the ground near you is ever
+   on the graphics card, so it does not care how big the map gets. */
+(function (root) {
+  "use strict";
+  const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  const FS = `
+precision highp float;
+uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
+uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
+uniform sampler2D field, kindT, art, things;
+const float FAR=4.;
+float h1(vec2 p){p=fract(mod(p,289.)*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+7.1));}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float D(vec2 p){return (texture2D(field,(p-org)/win).r-.5)*2.*FAR;}
+vec2 G(vec2 p){float e=.11;return normalize(vec2(D(p+vec2(e,0))-D(p-vec2(e,0)),D(p+vec2(0,e))-D(p-vec2(0,e)))+1e-5);}
+float kind(vec2 p){return floor(texture2D(kindT,(p-org)/win).r*255.+.5);}
+vec3 stones(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=h2(i+g)*.76+.12;float d=length(g+o-f);if(d<a){b=a;a=d;id=h1(i+g+3.3);}else if(d<b)b=d;}return vec3(a,b,id);}
+float bayer(vec2 p){p=mod(floor(p),4.);vec2 q=floor(p*.5),r=mod(p,2.);float f1=mod(2.*r.x+3.*r.y-4.*r.x*r.y,4.);float f2=mod(2.*q.x+3.*q.y-4.*q.x*q.y,4.);return (4.*f1+f2+.5)/16.;}
+/* Can light get from a to b? The last hand's breadth before a wall is not
+   asked about, or a wall at a shallow angle would hide behind its own face. */
+float shade(vec2 a,vec2 b,float slack){vec2 v=b-a;float L=length(v);if(L<.05)return 1.;v/=L;float t=.06,s=1.,end=L-slack;for(int i=0;i<56;i++){if(t>=end)break;float d=D(a+v*t);if(d<-.015)return 0.;s=min(s,(d+.015)*30.);t+=max(.03,d*.8);}return t>=end?s:0.;}
+/* a light that is not the flashlight: a candle flickers on its own, a television jumps, an oil lantern (4) flickers a little */
+float lantern(vec4 l,float c,float sd,vec2 p,vec2 g,bool wall,float fl){if(l.w<=0.)return 0.;float r=length(p-l.xy);if(r>l.z)return 0.;
+  float f=c>3.5?.87+.13*ns(vec2(time*4.+sd*40.,sd)):c>1.5&&c<2.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>.5&&c<1.5?.7+.3*step(.45,h1(vec2(floor(time*9.),sd))):fl;
+  float k=l.w*f*(1.-smoothstep(l.z*.25,l.z,r))/(1.+r*r*.45);if(wall)k*=smoothstep(-.12,.05,dot(g,(l.xy-p)/max(r,.01)));return k>.002?k*shade(l.xy,p,wall?min(.5,r*.5):.05):0.;}
+vec3 tint(float c){return c<.5?vec3(1.25,.80,.42):c<1.5?vec3(.62,.82,1.30):c<2.5?vec3(1.32,.70,.30):c<3.5?vec3(1.15,1.02,.84):vec3(1.30,.88,.50);}
+/* four tones of a colour, darkest first, chosen by t */
+vec3 ramp(vec3 a,vec3 b,vec3 c,vec3 e,float t){return t<.25?a:t<.5?b:t<.75?c:e;}
+/* writing and pictures, out of one sheet of paint: x,y in pixels of it */
+vec4 paint(vec2 xy){return texture2D(art,(floor(xy)+.5)/1024.);}
+/* the same paint in another can: turned round the grey axis, and lighter or darker */
+vec3 recolour(vec3 c,float t){float a=t*6.2831853,co=cos(a),si=sin(a);vec3 k=vec3(.57735);vec3 r=c*co+cross(k,c)*si+k*dot(k,c)*(1.-co);return clamp(r*(.8+.45*fract(t*7.13)),0.,1.);}
+/* the district under a spot: x how much is painted, y water, z how much of the paint is the inspectors' old dates */
+vec4 zone(vec2 w){ w+=vec2((ns(w*.7+5.)-.5)*3.+ns(w*2.9+vec2(0.,8.))-.5,(ns(w*.7+vec2(60.,9.))-.5)*3.+ns(w*2.9+vec2(31.,0.))-.5); vec2 c=floor((w-ZO)/4.); if(c.x<0.||c.y<0.||c.x>7.||c.y>7.)return vec4(1.,0.,.3,0.); int k=int(c.y*8.+c.x); vec4 r=vec4(1.,0.,.3,0.); for(int i=0;i<64;i++){ if(i==k){ r=ZN[i]; } } return r; }
+void main(){
+  vec2 cell=vec2(floor(gl_FragCoord.x),floor(res.y-gl_FragCoord.y)), w=at0+(cell+.5)*M; float d=D(w);
+  if(shut<=0.||-d>.62){gl_FragColor=vec4(0,0,0,1);return;}
+  vec2 g=G(w); vec4 zn=zone(w); bool wall=d<.0; float in_=-d; vec2 p=w; if(d<.10)p=w+g*(.11-d);
+  vec2 v=p-me; float L0=length(v), off=abs(mod(atan(v.y,v.x)-look+9.42477796,6.2831853)-3.14159265);
+  float eye=0.; if(L0<Q.x&&(off<R.w||L0<1.2)) {eye=shade(me,p,wall?min(.5,L0*.5):.05); if(wall)eye*=smoothstep(-.12,.0,dot(g,(me-p)/max(L0,.01)));}
+  if(eye<=0.){gl_FragColor=vec4(0,0,0,1);return;}
+  float sight=max(1.-smoothstep(R.z,R.w,off),(1.-up)*step(L0,1.2));
+  float fl=steady>.5?1.:1.-.035*ns(vec2(time*9.,3.));
+  /* the flashlight: bright in its middle, spread round that, and falling off
+     as the square of the distance, the way light does */
+  float b=(.62*(1.-smoothstep(R.x,R.y,off))+.55*exp(-off*off/(hot*hot)))*(1.-smoothstep(Q.y*.42,Q.y,L0))/(1.+pow(L0/1.9,2.));
+  float t1=lamp*up*up*(b*1.75*fl+.045*exp(-L0*1.1)*sight), pool=lamp*(1.-up)*.5*exp(-L0*L0*5.5);
+  float k0=lantern(L[0],LC.x,LS.x,p,g,wall,fl),k1=lantern(L[1],LC.y,LS.y,p,g,wall,fl),k2=lantern(L[2],LC.z,LS.z,p,g,wall,fl),k3=lantern(L[3],LC.w,LS.w,p,g,wall,fl);
+  float l2=k0+k1+k2+k3; vec3 lc=tint(LC.x)*k0+tint(LC.y)*k1+tint(LC.z)*k2+tint(LC.w)*k3;
+  float lit=(t1+pool+l2*1.25*sight)*eye*gain*shut;
+  if(lit<.006){gl_FragColor=vec4(0,0,0,1);return;}
+  float grain=h1(cell+floor(at0/M+.5)), n=ns(w*1.7)*.6+ns(w*5.1)*.4, big=ns(w*.31+40.); vec3 col; float spec=0.;
+  if(!wall){
+    float k=kind(w-g*(d+.16)), side=smoothstep(.95,.05,d);
+    float tone=n*.75+grain*.22;
+    if((floorK>1.5&&floorK<2.5)||zn.w>1.5){
+      /* poured concrete, in bays, with a pale line painted along the foot of each wall to find the way out by */
+      col=ramp(vec3(.25,.25,.24),vec3(.30,.30,.285),vec3(.345,.345,.33),vec3(.39,.39,.37),n*.6+grain*.35);
+      vec2 j=fract(w/3.2); if(min(j.x,j.y)<.012)col*=.62; if(ns(w*.6+3.)>.68)col*=.86;
+      if(d>.17&&d<.25)col=mix(col,vec3(.72,.78,.62),.85*(.7+.3*ns(w*3.)));
+    } else if(floorK>2.5){
+      /* fine pale dust, laid in rings nobody raked */
+      col=ramp(vec3(.40,.37,.32),vec3(.47,.44,.38),vec3(.53,.50,.44),vec3(.58,.55,.49),n*.5+grain*.4);
+      vec2 c=(floor(w/9.)+.5)*9.; if(fract(length(w-c)*1.6)<.11)col*=.84;
+    } else {
+      /* beaten limestone dust, with the slabs the quarrymen left showing through */
+      col=ramp(vec3(.255,.215,.165),vec3(.335,.285,.215),vec3(.415,.355,.265),vec3(.48,.415,.315),tone);
+      vec3 s=stones(w*vec2(1.5,1.9)+ns(w*2.)*.25); float slab=step(.64,big+ns(w*.9)*.22);
+      if(slab>.5){col=ramp(vec3(.29,.255,.205),vec3(.375,.33,.265),vec3(.44,.39,.31),vec3(.50,.45,.36),s.z*.5+n*.35+grain*.15);if(s.y-s.x<.075)col=vec3(.15,.125,.10);else if(s.y-s.x<.12)col*=1.16;}
+      /* grit, and lumps fallen from the roof, thickest along the walls */
+      vec3 q=stones(w*7.+3.); float lump=.10+.34*side*ns(w*1.3+9.); if(q.z>1.-lump){if(q.x<.24)col=mix(vec3(.34,.30,.24),vec3(.60,.53,.42),q.z*1.4-.4)*(1.15-q.x);else if(q.x<.33)col*=.55;}
+    }
+    if(k>4.5&&k<5.5&&d<1.1){ /* what has come off the bone walls */
+      vec2 u=floor(w*5.5); float a=h1(u)*3.14159; vec2 c=fract(w*5.5)-.5; c=vec2(c.x*cos(a)+c.y*sin(a),c.y*cos(a)-c.x*sin(a)); if(h1(u+9.)<.34*(1.1-d)){float e=max(abs(c.x)-.34,abs(c.y)-.075);e=min(e,length(abs(c)-vec2(.33,.05))-.10);if(e<0.)col=mix(vec3(.50,.43,.30),vec3(.72,.65,.49),h1(u+4.))*(.8+.3*grain);else if(e<.06)col*=.5;}
+    }
+    /* pictures somebody painted or cut into the floor */
+    for(int i=0;i<8;i++){ float id=i==0?DI.x:i==1?DI.y:i==2?DI.z:i==3?DI.w:i==4?DJ.x:i==5?DJ.y:i==6?DJ.z:DJ.w; if(id<0.)continue; vec4 P=DP[i]; float sc=1.+fract(id*.37)*.0; float idd=floor(id); vec2 q=w-P.xy; vec2 xy=vec2(dot(q,P.zw),dot(q,vec2(-P.w,P.z)))/M+64.;
+      if(xy.x>=0.&&xy.y>=0.&&xy.x<128.&&xy.y<128.){vec4 c=paint(xy+vec2(mod(idd,8.)*128.,512.+floor(idd/8.)*128.)); if(c.a>.5){float worn=ns(w*2.3+idd)*.55+grain*.25; vec3 pc=idd>7.5?recolour(c.rgb,fract(id)):c.rgb; if(worn<.62)col=mix(col,pc*(idd>6.5&&idd<7.5?1.:.92),idd>6.5&&idd<7.5?1.:.9);}}}
+    /* water: lying in the low places, or over everything */
+    float wet=ns(w*.42+70.)*.72+ns(w*1.5+11.)*.28;
+    vec3 mud=vec3(.15,.115,.08)*(.75+.45*n);
+    if((floorK>.5&&floorK<1.5)||zn.y>.5){ col=mix(col,mud,.85); /* the dry islands in it are mud */ /* standing water over all of it (the flooded level, or a wet district): dark, a little of the floor under it, and the light lying on top in ripples */
+      float e=1.-smoothstep(.86,.89,wet)*step(.62,ns(w*.2)); col=mix(col,vec3(.045,.058,.058)+col*.07,e*smoothstep(.0,.10,d));
+      float rip=ns(w*vec2(6.,8.)+vec2(time*.25,time*.4))*.7+ns(w*vec2(17.,13.)-vec2(time*.5,time*.2))*.3; float crest=smoothstep(.62,.64,rip)-smoothstep(.65,.69,rip); spec=e*(crest*.5+.10*b+.3*l2*crest)*exp(-L0*.3); }
+    else if(wet>.60&&wet<=.70&&d>.12&&floorK<.5&&zn.w<1.5){ /* mud round the puddle: dark, and a dull shine */ float e=smoothstep(.60,.64,wet); col=mix(col,mud,e*.9); spec=e*step(.86,ns(w*11.))*.18*exp(-L0*.6); }
+    else if(wet>.70&&d>.12&&floorK<2.5){float e=smoothstep(.70,.725,wet);col=mix(col*.55,vec3(.085,.085,.078),e);float rip=ns(w*vec2(7.,9.)+vec2(0.,time*.35));spec=e*step(.80,rip)*.55*exp(-L0*.55);}
+    /* the foot of the wall is in its own shadow */
+    col*=mix(.42,1.,smoothstep(.0,.30,d));
+  } else {
+    float k=kind(w-g*.16), ta=floor(atan(g.y,g.x)*8./3.14159+.5)*3.14159/8.; vec2 gn=vec2(cos(ta),sin(ta)), tn=vec2(-gn.y,gn.x);
+    float u=dot(w,tn), z=in_; vec3 a,bb,c,e; float tone=n*.6+grain*.3; float edge=step(z,.045);
+    if(k>4.5&&k<5.5){ /* bones stacked: the knuckle ends of long bones in rows, and courses of skulls */
+      a=vec3(.085,.06,.04);bb=vec3(.36,.275,.17);c=vec3(.575,.475,.315);e=vec3(.74,.645,.465); float zz=z-.058;
+      if(zz>=0.&&zz<.232){ /* a course of skulls, eight pixels to each, looking out */
+        float uu=u/.232, id=h1(vec2(floor(uu),floor(ta*9.+w.x*.2))); vec2 f=vec2(floor(fract(uu)*8.),floor(zz/.029)); float x=abs(f.x-3.5), y=7.-f.y;
+        float in_s=y<1.?step(x,1.6):y<5.?step(x,3.1):y<6.?step(x,2.6):step(x,1.6);
+        col=in_s<.5||f.x<.5?a:ramp(bb,c,c,e,.30+.35*id+.11*(3.-y)*.5+.14*grain-.05*x);
+        if(in_s>.5&&f.x>.5){ if(y>2.5&&y<4.5&&x>.9&&x<2.6)col=vec3(.045,.03,.022); else if(y>4.5&&y<5.5&&x<.9)col=vec3(.08,.05,.035); else if(y>6.5&&mod(f.x,2.)<.5)col=a*1.6; else if(y<.5||x>2.4)col*=.72; }
+        if(id<.07)col=a;
+      } else { float row=floor((zz+.58)/.087); vec2 q=vec2(u/.087+mod(row,2.)*.5,fract((zz+.58)/.087)); float id=h1(vec2(floor(q.x),row)); vec2 f=vec2(floor(fract(q.x)*3.),floor(q.y*3.)); col=f.x<.5||f.y<.5?a:ramp(bb,bb,c,e,.25+.55*id+.2*grain)*(f.x>1.5&&f.y<1.5?.78:1.); }
+    } else if(k>3.5&&k<4.5){ /* built wall: cut blocks in courses, laid along the wall */
+      float row=floor(z/.15), wid=.34+.16*h1(vec2(row,floor(ta*9.))), uu=u/wid+mod(row,2.)*.5+h1(vec2(row,3.))*.3; vec2 f=vec2(fract(uu)*wid,fract(z/.15)*.15); float id=h1(vec2(floor(uu),row));
+      a=vec3(.23,.195,.15);bb=vec3(.40,.34,.26);c=vec3(.52,.45,.345);e=vec3(.62,.54,.42); col=ramp(bb*.85,bb,c,e,id*.55+n*.3+grain*.15);
+      if(f.x<.026||f.y<.026)col=a*.62;else if(f.x<.056||f.y<.056)col*=1.18;else if(f.x>wid-.03||f.y>.122)col*=.80; if(h1(vec2(floor(uu),row)+5.)<.05)col*=.6;
+    } else if(k>2.5&&k<3.5){ /* dry stone holding the packed fill back */
+      vec3 s=stones(vec2(u*4.3,z*6.5)+.3*ns(w*3.)); a=vec3(.16,.125,.09);bb=vec3(.31,.255,.19);c=vec3(.43,.36,.27);e=vec3(.53,.455,.345); col=ramp(bb*.8,bb,c,e,s.z*.6+n*.25+grain*.15-s.x*.2+.1); if(s.y-s.x<.10)col=a*.55;else if(s.y-s.x<.19)col*=.78;
+    } else if(k>7.5&&k<8.5){ /* fallen roof */
+      vec3 s=stones(w*2.7+.4*ns(w*3.)), q=stones(w*7.); a=vec3(.12,.10,.08);bb=vec3(.27,.235,.19);c=vec3(.38,.33,.27);e=vec3(.47,.42,.34); col=ramp(bb*.8,bb,c,e,s.z*.55+n*.3+grain*.2-.1); if(s.y-s.x<.09)col=a*.6; else if(q.y-q.x<.07)col*=.72;
+    } else if(k>5.5&&k<6.5){ /* concrete, poured against planks, the grain of the boards still in it */
+      a=vec3(.17,.17,.165);bb=vec3(.31,.31,.30);c=vec3(.38,.38,.365);e=vec3(.44,.44,.42); col=ramp(bb*.9,bb,c,e,n*.55+grain*.3+.1*h1(vec2(floor(z/.11),floor(u/1.3))));
+      if(fract(z/.11)<.14)col*=.78; if(fract(u/1.3)<.02)col*=.7; if(ns(w*1.1+5.)>.7)col*=vec3(.9,.86,.8);
+    } else if(k>6.5&&k<7.5){ /* something black and smooth, that the light slides on */
+      col=ramp(vec3(.02,.018,.024),vec3(.04,.036,.046),vec3(.06,.055,.07),vec3(.09,.085,.10),n*.5+grain*.3); spec=step(.82,ns(w*11.+vec2(look*.6,0.)))*.35*exp(-L0*.3);
+    } else if(k>9.5&&k<10.5){ /* rock left standing and cut into a shape, smooth, with the chisel's lines */
+      a=vec3(.24,.21,.16);bb=vec3(.42,.38,.30);c=vec3(.53,.48,.38);e=vec3(.63,.58,.47); col=ramp(bb*.9,bb,c,e,n*.5+grain*.3+.15); if(fract((u+z)*16.)<.18)col*=.9;
+    } else if(k>10.5&&k<11.5){ /* something that was brought down here */
+      col=vec3(.10,.085,.07)*(.9+.2*grain);
+    } else { /* the quarry's own rock, in beds, with the pick marks on it */
+      float bed=floor((z+.05*ns(vec2(u*2.,3.)))/.13), m=fract(u*5.5+h1(vec2(bed,7.))+z*3.2); a=vec3(.20,.165,.12);bb=vec3(.335,.285,.21);c=vec3(.45,.385,.285);e=vec3(.55,.48,.36); col=ramp(bb*.8,bb,c,e,h1(vec2(bed,floor(u*.8)))*.3+n*.5+grain*.2); if(m<.13)col*=.74;else if(m<.22)col*=1.14; if(fract((z+.05*ns(vec2(u*2.,3.)))/.13)<.17)col*=.66;
+    }
+    /* what people wrote on the wall, along the wall, the right way up from the tunnel */
+    bool paintable=k<9.5&&(k<4.5||k>5.5||boneTags>.5)&&!(k>7.5&&k<8.5);
+    /* two layers, cut into different lengths, so writing lands over writing the way it does */
+    /* how much this district paints its walls (ground.js, DISTRICTS): the nearest of the centres around him */
+    float tz=zn.x, old=zn.z;
+    if(paintable&&tagd*tz>0.&&z<.5){ for(int layer=0;layer<2;layer++){ float SL=layer==0?3.95:2.75, sh=layer==0?0.:1.37, seg=floor((u+sh)/SL), hs=h1(vec2(seg+float(layer)*91.,ta*7.13+floor(w.x/400.)+float(layer)*3.));
+      if(hs<min(.97,tagd*tz)*(layer==0?1.:.55)){ float h2_=h1(vec2(seg*1.7,ta+11.+float(layer))), wide=h2_<.18?2.:1., x0=3.+floor(h1(vec2(seg,ta+5.))*12.), lift=floor(h1(vec2(seg,ta+8.))*3.);
+        vec2 xy=vec2(((u+sh)-seg*SL)/M/wide-x0,(z-.012)/M-lift+1.); if(xy.x>=0.&&xy.x<128.&&xy.y>=0.&&xy.y<12.){ float t=fract(hs/max(min(.97,tagd*tz),.001)*1.618+float(layer)*.5), id=t<.8*(1.-old)?TG.x+floor(t/(.8*(1.-old))*TG.y):TG.z+floor((t-.8*(1.-old))/(1.-.8*(1.-old))*TG.w); id=min(id,335.);
+          vec4 c2=paint(xy+vec2(mod(id,8.)*128.,floor(id/8.)*12.)); vec3 pc=id<220.?recolour(c2.rgb,h1(vec2(seg*3.1,ta*5.+float(layer)))):c2.rgb; float fade=layer==1?.75:.92;
+          if(c2.a>.5&&ns(w*3.1+id)>.18+.1*float(layer))col=mix(col,pc*.92,fade); } } } }
+    if(edge>.5)col*=1.22; col*=mix(1.12,.0,smoothstep(.16,.60,z)); col*=.80+.28*dot(g,(me-p)/max(L0,.01));
+  }
+  /* what lies on the floor (things, prints, blood) is painted into its own picture at its own colour, and lit
+     here a pixel at a time like the stone under it: half in the beam, half of it is lit (Ric, 2026-11-30: "it
+     needs to feel part of the world") */
+  { vec4 tp=texture2D(things,(cell+.5)/res); if(tp.a>.01&&d>-.2){ col=mix(col,tp.rgb,tp.a); spec*=1.-tp.a; } }
+  /* what is beside the light and not in it has no colour */
+  float clear=max(max(1.-smoothstep(R.z*.75,R.z*1.5,off),1.-up),step(.02,l2)); col=mix(vec3(dot(col,vec3(.3,.55,.15)))*.7,col,clear);
+  vec3 warm=mix(vec3(1.10,.86,.58),vec3(1.10,1.0,.84),clamp(b*1.2,0.,1.)); warm=mix(warm,lc/max(l2,.0001),clamp(l2/(t1+pool+l2+.001),0.,1.));
+  /* light comes in steps on the pixel grid, broken up where one meets the next */
+  float q=pow(min(lit,1.15),.70)*1.5, N=14.; q=floor(q*N+bayer(cell+floor(at0/M+.5)))/N;
+  vec3 o=col*warm*q*1.55+spec*q*warm; o=o/(1.+o*.62); gl_FragColor=vec4(o,1.);
+}`;
+  const W0 = 224;                                            // cells on the card: 28 m each way
+  function View(canvas, over, world, set) {
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
+    const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return null;
+    const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
+    const GR = root.CatacombsGraffiti, atlas = GR.atlas();
+    let U, tf, tk, ta, tt, lost = false, win = null; const fb = new Uint8Array(W0 * W0), kb = new Uint8Array(W0 * W0);
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const tex = f => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, f); return t; };
+    const NAMES = ["at0", "me", "org", "res", "M", "win", "look", "lamp", "up", "time", "gain", "shut", "steady", "R", "Q", "hot", "field", "kindT", "art", "floorK", "tagd", "things", "boneTags", "TG", "LC", "LS", "DI", "DJ"];
+    function build() {
+      const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(p, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      U = {}; for (const n of NAMES) U[n] = gl.getUniformLocation(p, n); U.L = gl.getUniformLocation(p, "L"); U.DP = gl.getUniformLocation(p, "DP"); U.ZN = gl.getUniformLocation(p, "ZN"); U.ZO = gl.getUniformLocation(p, "ZO");
+      tf = tex(gl.LINEAR); tk = tex(gl.NEAREST); ta = tex(gl.NEAREST); tt = tex(gl.NEAREST); gl.uniform1i(U.things, 3); gl.uniform1i(U.field, 0); gl.uniform1i(U.kindT, 1); gl.uniform1i(U.art, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); win = null;
+      gl.bindTexture(gl.TEXTURE_2D, ta); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+    }
+    build();
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; }); canvas.addEventListener("webglcontextrestored", () => { build(); lost = false; });
+    /* Put the ground round a spot on the card, when it has moved far enough. */
+    function load(l, level, x, y) {
+      const ci = Math.floor(x / cell), cj = Math.floor(y / cell); if (win && win.level === level && Math.abs(ci - win.ci) < 40 && Math.abs(cj - win.cj) < 40) return;
+      const i0 = ci - W0 / 2, j0 = cj - W0 / 2, C = G.C, P = G.PAD, N = G.N, F = G.FAR;
+      for (let pj = Math.floor(j0 / C); pj <= Math.floor((j0 + W0 - 1) / C); pj++) for (let pi = Math.floor(i0 / C); pi <= Math.floor((i0 + W0 - 1) / C); pi++) {
+        const pc = l.piece(pi, pj), a0 = Math.max(i0, pi * C), a1 = Math.min(i0 + W0, pi * C + C), b0 = Math.max(j0, pj * C), b1 = Math.min(j0 + W0, pj * C + C);
+        for (let j = b0; j < b1; j++) for (let i = a0; i < a1; i++) { const s = (j - pj * C + P) * N + i - pi * C + P, t = (j - j0) * W0 + i - i0; fb[t] = Math.max(0, Math.min(255, Math.round((pc.f[s] / (2 * F) + .5) * 255))); kb[t] = pc.kind[s]; }
+      }
+      for (const [t, d] of [[tf, fb], [tk, kb]]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W0, W0, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d); }
+      win = { level, ci, cj, x: i0 * cell, y: j0 * cell };
+    }
+    const cam = { x: world.me.x, y: world.me.y };
+    /* How much light there is on a spot that p can see, 0 to about 1. */
+    function bright(p, x, y, lights) {
+      let b = world.shone(p, x, y) * 1.7; const d = Math.hypot(x - p.x, y - p.y); if (world.power(p) > 0 && d < .8) b = Math.max(b, (1 - world.lifted(p)) * .5 * Math.exp(-d * d * 5.5));
+      if (b < .95 && d < world.RULES.sight && (d < .5 || world.sees(x, y, p))) for (const l of lights) { const r = Math.hypot(x - l.x, y - l.y); if (r < l.r) b += l.i * (1 - r / l.r) * .9; }
+      return Math.min(1, b);
+    }
+    /* A thing standing in stone is lit on the side that faces you. */
+    const face = (p, o) => { const d = Math.hypot(o.x - p.x, o.y - p.y) || 1, r = o.k ? Math.min(o.R, d * .9) + .06 : 0; return [o.x - (o.x - p.x) / d * r, o.y - (o.y - p.y) / d * r]; };
+    /* Blood on the ground, in the light there is on it. */
+    const h1 = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    /* Footprints: a sole and a heel pressed darker into the dust, pointing the way he went, fading as they age.
+       Drawn on the same pixel grid as everything else, and lit by the same light. */
+    function steps(c, p, gx, gy, reach) {
+      const life = world.RULES.prints, now = world.time, P = world.prints;
+      for (const f of P) {
+        if (f.level !== p.level || Math.abs(f.x - p.x) > reach || Math.abs(f.y - p.y) > reach) continue;
+        const age = (now - f.t) / (f.life || life), fade = Math.pow(1 - age, 1.3); if (fade < .02 || age >= 1) continue;
+        const co = Math.cos(f.a), si = Math.sin(f.a), X = f.x / MM - gx, Y = f.y / MM - gy;
+        // mud takes the deepest print; dust a plain one; on stone it is only the water or mud the boot brought
+        const deep = f.on === "mud" ? 1 : f.on === "stone" ? .55 : .8;
+        c.globalAlpha = Math.min(1, fade * deep * .9); c.fillStyle = f.on === "mud" ? "rgb(22,15,9)" : f.mud ? "rgb(60,40,22)" : f.wet ? "rgb(18,16,14)" : "rgb(50,40,30)";
+        for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) {
+          const u = (i * co + j * si) * MM, v = (-i * si + j * co) * MM * f.side;   // along the foot, across it
+          const sole = ((u - .055) / .105) ** 2 + ((v + .008) / .058) ** 2 < 1, heel = ((u + .125) / .05) ** 2 + (v / .048) ** 2 < 1;   // a boot: sole, a gap at the arch, heel
+          if (sole || heel) c.fillRect(Math.round(X + i), Math.round(Y + j), 1, 1);
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    /* Heaps of bones across a tunnel (ground.js, `heaps`): drawn once each, bones every way and a skull now and then,
+       thinning at the edges, with the dark of the gap he can crawl through showing at each end. */
+    const heapArt = new Map();
+    function heapPic(h) {
+      let c = heapArt.get(h.id); if (c) return c; const x0 = Math.min(h.x0, h.x1) - h.r, y0 = Math.min(h.y0, h.y1) - h.r, w = Math.ceil((Math.max(h.x0, h.x1) + h.r - x0) / MM) + 2, ht = Math.ceil((Math.max(h.y0, h.y1) + h.r - y0) / MM) + 2;
+      c = document.createElement("canvas"); c.width = w; c.height = ht; const g = c.getContext("2d"), dx = h.x1 - h.x0, dy = h.y1 - h.y0, L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2);
+      const inside = (X, Y) => { const t = Math.max(0, Math.min(1, ((X - h.x0) * dx + (Y - h.y0) * dy) / L2)); return 1 - Math.hypot(X - h.x0 - dx * t, Y - h.y0 - dy * t) / h.r; };
+      let s = h.s * 1e6 | 0; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      // long bones a forearm to a thigh long (0.22 to 0.46 m), two pixels thick with knobbed ends and a dark line
+      // under each, and skulls: big enough to read as bones and not as grit
+      const n = Math.round((L + 2 * h.r) * 2 * h.r * 30);
+      for (let k = 0; k < n; k++) { const X = x0 + r() * w * MM, Y = y0 + r() * ht * MM, e = inside(X, Y); if (e <= 0 || r() > Math.min(1, e * 2.4)) continue;
+        const px = (X - x0) / MM, py = (Y - y0) / MM, sh = .62 + r() * .38;
+        if (r() < .09) { const R0 = (.08 + r() * .02) / MM; g.fillStyle = "rgb(30,24,18)"; g.beginPath(); g.arc(px + 1, py + 1, R0 + 1, 0, 6.283); g.fill(); g.fillStyle = `rgb(${206 * sh | 0},${192 * sh | 0},${156 * sh | 0})`; g.beginPath(); g.arc(px, py, R0, 0, 6.283); g.fill();
+          const a = r() * 6.283; g.fillStyle = "rgb(26,21,16)"; for (const e2 of [-1, 1]) g.fillRect(Math.round(px + Math.cos(a) * R0 * .4 - Math.sin(a) * e2 * R0 * .35) - 1, Math.round(py + Math.sin(a) * R0 * .4 + Math.cos(a) * e2 * R0 * .35) - 1, 2, 2); continue; }
+        const a = r() * 6.283, len = (.22 + r() * .24) / MM, c = Math.cos(a), si = Math.sin(a);
+        g.fillStyle = "rgb(30,24,18)"; for (let q = -len / 2; q <= len / 2; q += .6) g.fillRect(Math.round(px + c * q) + 1, Math.round(py + si * q) + 1, 2, 2);
+        g.fillStyle = `rgb(${196 * sh | 0},${180 * sh | 0},${142 * sh | 0})`; for (let q = -len / 2; q <= len / 2; q += .6) g.fillRect(Math.round(px + c * q), Math.round(py + si * q), 2, 2);
+        g.fillStyle = `rgb(${226 * sh | 0},${212 * sh | 0},${176 * sh | 0})`; for (const q of [-len / 2, len / 2]) g.fillRect(Math.round(px + c * q) - 1, Math.round(py + si * q) - 1, 3, 3); }
+      // the way in, dark along the floor, at each end
+      g.fillStyle = "rgb(16,13,10)"; for (const [ex, ey, sg] of [[h.x0, h.y0, -1], [h.x1, h.y1, 1]]) for (let q = 0; q < .5; q += MM * .7) { const X = ex + dx / L * q * -sg, Y = ey + dy / L * q * -sg; g.beginPath(); g.arc((X - x0) / MM, (Y - y0) / MM, (.16 - q * .2) / MM, 0, 6.283); g.fill(); }
+      c.x0 = x0; c.y0 = y0; heapArt.set(h.id, c); if (heapArt.size > 120) heapArt.delete(heapArt.keys().next().value); return c;
+    }
+    function heapsOn(c, l, p, gx, gy, reach) {
+      const Q = l.Q; if (!Q || !Q.heaps) return; const G = Q.G, i0 = Math.floor((p.x - reach) / G) - 1, i1 = Math.floor((p.x + reach) / G) + 1, j0 = Math.floor((p.y - reach) / G) - 1, j1 = Math.floor((p.y + reach) / G) + 1;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (const h of Q.heaps(i, j)) { const pic = heapPic(h); c.drawImage(pic, Math.round(pic.x0 / MM) - gx, Math.round(pic.y0 / MM) - gy); }
+    }
+    /* Chalk marks, in the colour of the coat of whoever made them, a little broken where the chalk skipped. On a wall
+       the mark sits across the wall's edge, which is where the picture shows the wall's face. */
+    const CHALK = [152, 196, 194];
+    function chalked(c, p, gx, gy, reach) {
+      for (const m of world.marks) {
+        if (m.level !== p.level || Math.abs(m.x - p.x) > reach || Math.abs(m.y - p.y) > reach) continue;
+        const col = m.colour || CHALK, co = Math.cos(m.a), si = Math.sin(m.a), X = m.x / MM, Y = m.y / MM, S = .17 / MM, seed = (m.t * 997 | 0) + m.by * 31;
+        c.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; c.globalAlpha = .9;
+        const dot = (u, v) => { const x = Math.round(X + (u * co - v * si) * S) - gx, y = Math.round(Y + (u * si + v * co) * S) - gy; if (h1(seed + x * 7, y) < .18) return; c.fillRect(x, y, 1, 1); };
+        const line = (a, b, e, f) => { const n = Math.max(2, Math.ceil(Math.hypot(e - a, f - b) * S * 1.5)); for (let i = 0; i <= n; i++) dot(a + (e - a) * i / n, b + (f - b) * i / n); };
+        // across the way he faced: u along it, v across it
+        if (m.kind === "arrow") { line(-1, 0, 1, 0); line(1, 0, .45, .45); line(1, 0, .45, -.45); }
+        else if (m.kind === "cross") { line(-.7, -.7, .7, .7); line(-.7, .7, .7, -.7); }
+        else if (m.kind === "circle") { const n = Math.ceil(6.3 * S * 1.2); for (let i = 0; i < n; i++) dot(Math.cos(i / n * 6.283) * .75, Math.sin(i / n * 6.283) * .75); }
+        else { for (let k = 0; k < 4; k++) line(-.6 + k * .4, -.6, -.6 + k * .4, .6); line(-.85, -.5, .85, .5); }
+        c.globalAlpha = 1;
+      }
+    }
+    /* Rings spreading from where somebody stepped in water, seen as the light caught on them. */
+    function ripples(p, li, k, gx, gy) {
+      const now = world.time;
+      for (const r of world.ripples) {
+        if (r.level !== p.level || Math.abs(r.x - p.x) > 8 || Math.abs(r.y - p.y) > 8) continue; const age = now - r.t, life = world.RULES.ripple; if (age < 0 || age > life) continue;
+        const b = bright(p, r.x, r.y, li) * k; if (b < .03) continue;
+        for (const [sp, w] of [[1, 1], [.62, .7]]) {
+          const rad = (.06 + world.RULES.rippleSpeed * age * sp) / MM, n = Math.max(8, Math.ceil(rad * 6.3)), fade = (1 - age / life) ** 1.5 * w;
+          ctx.globalAlpha = Math.min(1, fade * .9 * Math.min(1, b * 2.5)); ctx.fillStyle = `rgb(${Math.min(255, 230 * b + 40) | 0},${Math.min(255, 205 * b + 36) | 0},${Math.min(255, 160 * b + 28) | 0})`;
+          const X = r.x / MM - gx, Y = r.y / MM - gy;
+          for (let i = 0; i < n; i++) { const a = i / n * 6.2832; if (Math.sin(a * 3 + r.s) > .55) continue; ctx.fillRect(Math.round(X + Math.cos(a) * rad), Math.round(Y + Math.sin(a) * rad * .92), 1, 1); }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    function stains(c, p, gx, gy, reach) {
+      for (const m of world.blood) {
+        if (m.level !== p.level || Math.hypot(m.x - p.x, m.y - p.y) > reach) continue;
+        const r = m.r / MM, n = Math.ceil(r + 1), X = Math.round(m.x / MM) - gx, Y = Math.round(m.y / MM) - gy;
+        for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = Math.hypot(i, j * 1.12) - (h1(m.s + i * 7, j) - .5) * 1.5; if (d > r) continue; const q = d < r * .5 ? 1 : .72; c.fillStyle = `rgb(${150 * q | 0},${16 * q | 0},${12 * q | 0})`; c.fillRect(X + i, Y + j, 1, 1); }
+      }
+    }
+    /* Dust hanging in the air, seen only where the beam goes through it. */
+    const motes = []; for (let i = 0; i < 90; i++) motes.push({ x: 0, y: 0, z: Math.random(), s: Math.random() * 1e3, new: true });
+    function dust(p, gx, gy, t, k) {
+      if (!world.shining(p)) return;
+      for (const m of motes) {
+        const dx = m.x - p.x, dy = m.y - p.y; if (m.new || dx * dx + dy * dy > 30) { const a = p.look + (Math.random() - .5) * 1.4, r = .6 + Math.random() * 4.4; m.x = p.x + Math.cos(a) * r; m.y = p.y + Math.sin(a) * r; m.new = false; }
+        m.x += Math.sin(t * .3 + m.s) * .0016; m.y += Math.cos(t * .23 + m.s * 1.3) * .0016;
+        const b = world.shone(p, m.x, m.y) * k; if (b < .18) continue; const tw = .5 + .5 * Math.sin(t * (1 + m.z) + m.s);
+        ctx.fillStyle = `rgba(255,236,200,${Math.min(.55, b * .45 * tw).toFixed(3)})`; ctx.fillRect(Math.round(m.x / MM) - gx, Math.round(m.y / MM) - gy, 1, 1);
+      }
+    }
+    /* Nobody is told how hurt they are. It runs down over their eyes, on the same grid as everything else. */
+    const runs = []; let due = 0;
+    function splash(share) { const n = 5 + Math.round(share * 30); for (let i = 0; i < n; i++) { const e = Math.random(), side = e < .36 ? Math.random() * .22 : e > .64 ? 1 - Math.random() * .22 : Math.random(); runs.push({ u: side, y: 0, v: 16 + Math.random() * 60, w: 1 + Math.floor(Math.random() * Math.random() * 4), len: (.12 + Math.random() * Math.random() * .75) * (.45 + share), age: -Math.random() * .5, hold: 5 + Math.random() * 7, s: Math.random() * 1e6 | 0 }); } }
+    function running(p, dt, W, H, t) {
+      if (p.out) { runs.length = 0; return; }
+      due -= dt * p.bleed * (1 + (1 - p.hp) * 2); if (p.bleed > .04 && due <= 0) { due = .8 + Math.random() * 1.2; const side = Math.random(); runs.push({ u: side < .5 ? side * .5 : 1 - (side - .5) * .5, y: 0, v: 10 + Math.random() * 26, w: 1 + (Math.random() < .3), len: .06 + Math.random() * .4 * (1.2 - p.hp), age: 0, hold: 4 + Math.random() * 5, s: Math.random() * 1e6 | 0 }); }
+      const base = Math.max(0, 1 - p.hp - .1);                                  // a rim that closes in while he is badly hurt
+      if (base > 0) { const d = Math.ceil(Math.min(W, H) * .10 * base * (1 + .06 * Math.sin(t * 2.6))); ctx.fillStyle = "rgb(52,6,6)"; for (let x = 0; x < W; x += 1) { const n = d * (.35 + .75 * h1(x >> 1, 3)) | 0; if (n) { ctx.globalAlpha = .62; ctx.fillRect(x, 0, 1, n); ctx.fillRect(x, H - (n * .6 | 0), 1, n); } } for (let y = 0; y < H; y++) { const n = d * (.35 + .75 * h1(y >> 1, 9)) | 0; if (n) { ctx.fillRect(0, y, n, 1); ctx.fillRect(W - n, y, n, 1); } } ctx.globalAlpha = 1; }
+      for (let i = runs.length - 1; i >= 0; i--) {
+        const r = runs[i]; r.age += dt; if (r.age < 0) continue; const end = r.len * H; if (r.y < end) r.y = Math.min(end, r.y + r.v * dt * (.35 + .65 * Math.max(0, Math.sin(r.age * 2.2 + r.s)))); const gone = Math.max(0, (r.age - r.hold) / 5); if (gone >= 1) { runs.splice(i, 1); continue; }
+        const x0 = Math.round(r.u * W); let x = x0; for (let y = 0; y < r.y; y++) { if (h1(r.s + y, 1) < .07) x += h1(r.s + y, 2) < .5 ? 1 : -1; const tip = r.y - y; if (h1(r.s + y * 3, 5) < gone * 1.15) continue; const w = tip < 3 ? r.w + 1 : Math.max(1, r.w - (tip > r.y * .6 ? 1 : 0)); ctx.fillStyle = tip < 2 ? "rgb(138,20,16)" : h1(r.s + y, 8) < .2 ? "rgb(66,8,8)" : "rgb(98,12,11)"; ctx.fillRect(x - (w >> 1), y, w, 1); }
+      }
+      if (p.hit > .4) { ctx.fillStyle = `rgba(120,10,8,${(p.hit - .4) * .5})`; ctx.fillRect(0, 0, W, H); }
+    }
+    /* A drawn prop is kept for each step of light it is seen in, since the light comes in steps anyway. */
+    const kept = new Map();
+    function sprite(o, b, t, fl) {
+      if (o.what === "candles" || o.what === "tv" || o.what === "lamp" || o.what === "end" || o.what === "clock" || o.what === "camp") return props.prop(o, b, t, fl);
+      o.open = world.searched.has(o.id); const step = Math.round(b * 18), gs = fl ? Math.round(fl.grey * 6) : -1, ws = fl ? Math.round(fl.w[2] * 10) : 0, key = o.id + ":" + step + ":" + gs + ":" + ws + (o.open ? "o" : ""); let c = kept.get(key);
+      if (!c) { const s = props.prop(o, fl ? step / 18 * 2.4 : step / 18, t, fl ? { grey: gs / 6, w: [1.10, ws / 10 + .28, ws / 10] } : null); if (!s) return null; c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); kept.set(key, c); if (kept.size > 260) kept.delete(kept.keys().next().value); }
+      return c;
+    }
+    const ZN = new Float32Array(256), PL = new Float32Array(16), PD = new Float32Array(32);
+    function draw(t, dt, p = world.me) {
+      if (lost) return null; const l = world.levels[p.level], R = world.RULES, s = set(), st = l.style;
+      // the picture leans the way he looks, and leans less when he cannot look
+      const k = 1 - Math.exp(-dt * 4), ahead = 1.1 * p.up; cam.x += (p.x + Math.cos(p.look) * ahead - cam.x) * k; cam.y += (p.y + Math.sin(p.look) * ahead - cam.y) * k;
+      if (Math.hypot(cam.x - p.x, cam.y - p.y) > 9) { cam.x = p.x; cam.y = p.y; }
+      // metres across the short side of the screen; a phone gets closer
+      const px = Math.max(Math.min(innerWidth, innerHeight) / s.across, 41), W = Math.ceil(innerWidth / px / MM) + 2, H = Math.ceil(innerHeight / px / MM) + 2;
+      for (const c of [canvas, over, alb]) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } }
+      const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2), dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
+      for (const c of [canvas, over]) { c.style.width = W * MM * px + "px"; c.style.height = H * MM * px + "px"; c.style.transform = `translate(${dx}px,${dy}px)`; }
+      load(l, p.level, p.x, p.y); const li = world.lights(p);
+      const reach = Math.hypot(W, H) * MM / 2 + 1, near = l.around(p.x, p.y, reach + 2);
+      PL.fill(0); const lc = [0, 0, 0, 0], ls = [0, 0, 0, 0]; li.forEach((o, i) => { PL.set([o.x, o.y, o.r, o.i], i * 4); lc[i] = o.c || 0; ls[i] = o.s || 0; });
+      // the pictures on the floor nearest him
+      // the recolour rides in the fraction, so the same picture is never quite the same twice
+      const di = [-1, -1, -1, -1, -1, -1, -1, -1]; PD.fill(0); near.filter(o => o.d != null).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 8).forEach((o, i) => { PD.set([o.x, o.y, Math.cos(o.a), Math.sin(o.a)], i * 4); di[i] = o.d + Math.min(.999, o.s || 0); });
+      const nerve = p.dread > .25 && !s.steady ? 1 - (p.dread - .25) * .9 * (Math.sin(t * 31) * Math.sin(t * 13.7) > .35 ? 1 : 0) : 1;
+      const shut = p.dead ? Math.max(0, 1 - (R.dead - p.dead) * 2.2) : p.climb ? Math.pow(Math.abs(p.climb / R.climb * 2 - 1), 1.3) : 1;
+      const grp = GR.GROUPS, g1 = grp[st.props], g2 = st.mix === "war" ? grp.war : p.level < 2 ? grp.plaque : grp.cata;
+      gl.viewport(0, 0, W, H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tf); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tk); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ta); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform2f(U.at0, gx * MM, gy * MM); gl.uniform2f(U.org, win.x, win.y); gl.uniform2f(U.me, p.x, p.y); gl.uniform2f(U.res, W, H); gl.uniform1f(U.M, MM); gl.uniform1f(U.win, W0 * cell); gl.uniform1f(U.look, p.look); gl.uniform1f(U.lamp, world.power(p) * (world.kindOf(p) === "head" ? world.RULES.head.bright : 1) * nerve); { const u = world.lifted(p); gl.uniform1f(U.up, u * u * (3 - 2 * u)); } gl.uniform1f(U.time, t % 1000); gl.uniform1f(U.gain, s.gain); gl.uniform1f(U.shut, shut); gl.uniform1f(U.steady, s.steady ? 1 : 0); gl.uniform1f(U.hot, R.hot);
+      gl.uniform4f(U.R, R.beam, R.beamEdge, R.clear, R.side); gl.uniform4f(U.Q, R.sight, world.reachOf(p), 0, 0); gl.uniform4fv(U.L, PL); gl.uniform4f(U.LC, ...lc); gl.uniform4f(U.LS, ...ls); gl.uniform4fv(U.DP, PD); gl.uniform4f(U.DI, di[0], di[1], di[2], di[3]); gl.uniform4f(U.DJ, di[4], di[5], di[6], di[7]);
+      gl.uniform1f(U.floorK, st.look || 0); gl.uniform1f(U.tagd, st.tags || 0); { const ox = Math.floor(p.x / 4) * 4 - 16, oy = Math.floor(p.y / 4) * 4 - 16; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const z = world.block(l, ox + i * 4 + 2, oy + j * 4 + 2); ZN.set([z.tg, z.wet, z.old, z.floor || 0], (j * 8 + i) * 4); } gl.uniform4fv(U.ZN, ZN); gl.uniform2f(U.ZO, ox, oy); } gl.uniform1f(U.boneTags, st.props === "wrong" ? 1 : 0); gl.uniform4f(U.TG, g1[0], g1[1], g2[0], g2[1]);
+      /* Everything that lies on the floor is painted at its own colour into `alb`, and the floor's shader lights it
+         a pixel at a time with the stone (see `things` there). Only what gives off light of its own (candles, a
+         lamp, a screen) and the way out are drawn over it, already lit. */
+      const put = (c, x, y, into = ctx) => into.drawImage(c, Math.round(x / MM) - gx - (c.width >> 1), Math.round(y / MM) - gy - (c.height >> 1));
+      actx.clearRect(0, 0, W, H); ctx.clearRect(0, 0, W, H); const glow = [];
+      const things = near.filter(o => o.kind === "well"); for (const o of world.places) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o); for (const o of world.entrances) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o);
+      for (const o of things) { if (o.kind === "way") { const b = bright(p, o.x, o.y, li) * shut * s.gain; if (b > .02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([paint.well(b, o.kind), o.x, o.y]); } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx); }
+      steps(actx, p, gx, gy, reach); stains(actx, p, gx, gy, reach); chalked(actx, p, gx, gy, reach); heapsOn(actx, l, p, gx, gy, reach);
+      for (const o of near) if (o.kind === "prop" && o.d == null) { const self = o.light && o.what !== "door" ? .55 : 0;
+        if (self) { if (world.sees(o.x, o.y, p)) { const c = sprite(o, Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut, t); if (c) glow.push([c, o.x, o.y]); } }
+        else { const c = sprite(o, 1, t); if (c) put(c, o.x, o.y, actx); } }
+      for (const o of world.items(p.level, p.x, p.y, reach)) put(paint.item(o, 1), o.x, o.y, actx);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb); gl.activeTexture(gl.TEXTURE0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // things and people, on the same grid
+      for (const [c, x, y] of glow) put(c, x, y);
+      ripples(p, li, shut * s.gain, gx, gy);
+      const g = world.thing; if (g.mode !== "gone" && g.level === p.level) { const b = Math.min(1, bright(p, g.x, g.y, li) * 1.15) * shut * s.gain; if (b > .012) put(paint.thing(g, b, t), g.x, g.y); }
+      const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
+      const size = o => { if (!o.climb) return 1; const u = 1 - o.climb / R.climb, sm = v => v * v * (3 - 2 * v); return u < .5 ? (o.climbDown ? 1 - .45 * sm(u * 2) : 1 + .4 * sm(u * 2)) : (o.climbDown ? 1.4 - .4 * sm(u * 2 - 1) : .55 + .45 * sm(u * 2 - 1)); };
+      for (const o of world.players) if (o.level === p.level && !o.out) { const b = o === p ? 1 : bright(p, o.x, o.y, li); if (b > .02) putS(paint.person(o, R, t, (o === p ? (world.lightOf(o) > 0 ? 1 : Math.max(.34, Math.min(.9, bright(p, o.x, o.y, li)))) : b) * (p.climb ? Math.max(.1, shut) : 1)), o.x, o.y, size(o)); }
+      // something thrown (step 4): in the air, turning over, bigger at the top of its arc as it comes up toward the eye
+      for (const f of world.flying) if (f.level === p.level) { const q = world.aloft(f), b = Math.min(1, bright(p, q.x, q.y, li)) * shut * s.gain; if (b > .02) putS(paint.item({ what: f.what, a: q.a }, b), q.x, q.y, 1 + .45 * q.h); }
+      if (!s.steady) dust(p, gx, gy, t, shut * s.gain);
+      running(p, dt, W, H, t);
+      // the ground he is about to need, here and at the foot of any shaft near him
+      l.ahead(p.x, p.y); const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1);
+      return { px, sx: innerWidth / 2 + (p.x - cam.x) * px, sy: innerHeight / 2 + (p.y - cam.y) * px };
+    }
+    return { draw, cam, splash, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
+  }
+  root.CatacombsView2D = View;
+})(self);

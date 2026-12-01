@@ -1,0 +1,468 @@
+// The catacombs' rules, without a screen: nobody walks through stone, speed and
+// turning are what they say, both levels are reachable on foot, and you do not
+// see behind you.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const map = require('../map-data.js'), C = require('../core.js');
+let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
+const w = C.create(map, { calm: true }), S = map.scale, R = C.RULES;
+/* The surveyed part of a level as one flat grid, for the tests that go over all of it. */
+const flat = w.levels.slice(0, map.levels.length).map((l, li) => {
+  const s = map.levels[li], field = new Float32Array(s.w * s.h), neck = new Uint8Array(s.w * s.h);
+  for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const k = j * s.w + i; if (l.known((s.i + i + .5) * l.cell, (s.j + j + .5) * l.cell)) { field[k] = l.at('f', s.i + i, s.j + j); neck[k] = l.at('neck', s.i + i, s.j + j); } else field[k] = -1; }
+  return { w: s.w, h: s.h, cell: l.cell, ox: s.i * l.cell, oy: s.j * l.cell, field, neck, dist: l.dist, tight: l.tight };
+});
+
+ok(flat.length === 2 && flat.every(l => l.field.some(v => v > .5)), 'two levels decode');
+ok(w.levels[0].dist(w.me.x, w.me.y) >= R.body - .03, 'the start is standing room');
+
+/* Every place a body fits that can be walked to, on foot, level by level. */
+function reach(li, from) {
+  const l = flat[li], seen = new Uint8Array(l.w * l.h), q = [];
+  const free = i => l.field[i] >= R.body || (l.neck[i] && l.field[i] >= R.thin), idx = (x, y) => Math.floor((y - l.oy) / l.cell) * l.w + Math.floor((x - l.ox) / l.cell);
+  const s = idx(from[0], from[1]);
+  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const i = s + dy * l.w + dx; if (free(i) && !seen[i]) { seen[i] = 1; q.push(i); } }
+  for (let n = 0; n < q.length; n++) for (const d of [1, -1, l.w, -l.w]) { const i = q[n] + d; if (i >= 0 && i < seen.length && !seen[i] && free(i)) { seen[i] = 1; q.push(i); } }
+  return { seen, area: q.length * l.cell * l.cell, at: (x, y) => { const c = idx(x, y); for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (seen[c + dy * l.w + dx]) return true; return false; } };
+}
+const up = reach(0, [w.me.x, w.me.y]), at = w.ramp.at;
+ok(up.area > 6000, `the upper level is one big place on foot (${up.area | 0} m2)`);
+ok(up.at(...at), 'the long descent can be walked to from the start');
+for (const [n, x, y] of [['crossroads', 2708, 2205], ['massacres alcove', 3305, 2815], ['southeast loop', 4460, 2960], ['tombs room', 3205, 2290], ['north chapel', 2822, 1665], ['the long gallery', 3800, 3014], ['the aqueduct', 1480, 1395]])
+  ok(up.at(x / S, y / S), `${n} can be walked to`);
+ok(up.at(2915 / S, 2700 / S), 'the chamber walled off in 1859 has a hole dug into it');
+ok(up.at(4270 / S, 2100 / S), 'so can the Tombe-Issoire galleries');
+{ let all = 0; const l = flat[0]; for (const v of l.field) if (v >= R.body) all++; ok(up.area > all * l.cell * l.cell * .97, `no closed pockets left (${up.area | 0} of ${all * l.cell * l.cell | 0} m2)`); }
+const low = reach(1, at);
+ok(low.area > 250 && low.at(3660 / S, 700 / S), `the descent leads to Fort Mahon below (${low.area | 0} m2)`);
+
+/* Walk the descent for real, through the rules, both ways. */
+function go(px, py, secs = 60) {
+  for (let t = 0; t < secs; t += 1 / 60) {
+    const dx = px / S - w.me.x, dy = py / S - w.me.y; if (Math.hypot(dx, dy) < .5) return true;
+    w.tick(1 / 60, { mx: dx / Math.hypot(dx, dy), my: dy / Math.hypot(dx, dy), look: null });
+  }
+  return false;
+}
+w.me.x = 3358 / S; w.me.y = 1205 / S; w.me.level = 0; const r0 = w.settle(w.levels[0], w.me.x, w.me.y); [w.me.x, w.me.y] = r0;
+const path = [[3438, 1045], [3510, 905], [3535, 862], [3551, 838], [3570, 825], [3588, 780]];
+ok(path.every(p => go(...p)) && w.me.level === 1, 'walking down the descent ends on the lower level');
+ok(path.slice(0, -1).reverse().concat([[3350, 1192]]).every(p => go(...p)) && w.me.level === 0, 'and walking back up ends on the upper one');
+
+/* Every squeeze, walked through by the rules, both ways. A route is found on
+   the ground a body can be on and then steered along a step at a time. */
+let through = 0, stuck = []; 
+for (const [li, l] of flat.entries()) {
+  const done = new Uint8Array(l.neck.length), ok1 = i => l.field[i] >= R.body || (l.neck[i] && l.field[i] >= R.thin);
+  const X = i => (i % l.w + .5) * l.cell + l.ox, Y = i => ((i / l.w | 0) + .5) * l.cell + l.oy;
+  for (let s = 0; s < done.length; s++) {
+    if (!l.neck[s] || done[s]) continue;
+    const q = [s]; done[s] = 1; for (let n = 0; n < q.length; n++) for (const d of [1, -1, l.w, -l.w, l.w + 1, l.w - 1, 1 - l.w, -1 - l.w]) { const i = q[n] + d; if (l.neck[i] && !done[i]) { done[i] = 1; q.push(i); } }
+    const mouths = new Set(); for (const c of q) for (const d of [1, -1, l.w, -l.w]) if (l.field[c + d] >= R.roomy) mouths.add(c + d);
+    const groups = []; while (mouths.size) { const g = [mouths.values().next().value]; mouths.delete(g[0]); for (let n = 0; n < g.length; n++) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const i = g[n] + dy * l.w + dx; if (mouths.delete(i)) g.push(i); } groups.push(g); }
+    if (groups.length < 2) continue;
+    // a little way back from each mouth, where there is standing room
+    const back = g => { const seen = new Set(g), o = g.slice(); for (let n = 0; n < o.length && n < 60; n++) for (const d of [1, -1, l.w, -l.w]) { const i = o[n] + d; if (!seen.has(i) && l.field[i] >= R.body && !l.neck[i]) { seen.add(i); o.push(i); } } return o[o.length - 1]; };
+    const A = back(groups[0]), B = back(groups[1]);
+    for (const [from, to] of [[A, B], [B, A]]) {
+      const inside = new Set(q); const prev = new Map([[from, -1]]), o = [from];
+      for (let n = 0; n < o.length && !prev.has(to) && n < 9000; n++) for (const d of [1, -1, l.w, -l.w, l.w + 1, l.w - 1, 1 - l.w, -1 - l.w]) { const i = o[n] + d; if (!prev.has(i) && ok1(i)) { prev.set(i, o[n]); o.push(i); } }
+      let path = []; for (let i = to; i >= 0 && prev.has(i); i = prev.get(i)) path.unshift(i);
+      if (path.length < 2) continue;
+      const uses = path.some(i => inside.has(i) && l.field[i] < R.body - .06);
+      w.me.level = li; [w.me.x, w.me.y] = w.settle(w.levels[li], X(from), Y(from)) || [X(from), Y(from)]; w.me.squeeze = false; w.me.up = 1; w.me.vx = w.me.vy = 0;
+      let k = 0, still = 0, sq = false, worstUp = 0, turned = 0;
+      for (let t = 0; t < 40 * 60 && Math.hypot(X(to) - w.me.x, Y(to) - w.me.y) > .3; t++) {
+        let b = k; for (let i = k; i < Math.min(path.length, k + 10); i++) if (Math.hypot(X(path[i]) - w.me.x, Y(path[i]) - w.me.y) < .2) b = i; k = b;
+        const g = path[Math.min(path.length - 1, k + 1)], a = Math.atan2(Y(g) - w.me.y, X(g) - w.me.x), f0 = w.me.squeeze ? w.me.look : null;
+        still = w.me.speed < .05 ? still + 1 : 0; const b2 = a + (still > 40 ? (Math.floor(still / 40) % 2 ? 1 : -1) : 0);   // stalled in a corner: wiggle, as a person would
+        w.tick(1 / 60, { mx: Math.cos(b2), my: Math.sin(b2), look: b2 });
+        if (w.me.squeeze) { sq = true; if (w.me.speed > .05) { worstUp = Math.max(worstUp, w.me.up); turned = Math.max(turned, Math.abs(Math.cos(w.me.look - w.me.axis))); } }
+      }
+      const made = Math.hypot(X(to) - w.me.x, Y(to) - w.me.y) <= .3;
+      if (made) { through++; if (worstUp > .06) stuck.push(['not sideways', li, X(q[0]) * S | 0, Y(q[0]) * S | 0, worstUp]); }
+      else stuck.push(['stuck', li, X(q[0]) * S | 0, Y(q[0]) * S | 0, w.me.squeeze, (w.me.x * S) | 0, (w.me.y * S) | 0]);
+    }
+  }
+}
+ok(through > 30 && !stuck.length, `every squeeze can be shuffled through, flashlight down (${through} passages; trouble: ${JSON.stringify(stuck)})`);
+w.me.squeeze = false; w.me.up = 1;
+
+/* A long drunk walk. Nobody gets into stone and nobody teleports. */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let worst = 9, jump = 0, dir = 0;
+for (let i = 0; i < 60000; i++) {
+  if (rnd() < .02) dir = rnd() * 7;
+  const x = w.me.x, y = w.me.y; w.tick(1 / 60, { mx: Math.cos(dir), my: Math.sin(dir), look: null, pace: 'hurry' });
+  worst = Math.min(worst, w.levels[w.me.level].dist(w.me.x, w.me.y) + (w.me.squeeze ? R.body - R.thin : 0)); jump = Math.max(jump, Math.hypot(w.me.x - x, w.me.y - y));
+}
+ok(worst > R.body - .06, `never in a wall in 1000 s of walking (closest ${worst.toFixed(3)} m)`);
+ok(jump < .2, `never jumps (biggest move in a frame ${jump.toFixed(3)} m)`);
+
+/* Speed along the long gallery. */
+w.me.level = 0; w.me.x = 3300 / S; w.me.y = 2985 / S; w.me.vx = w.me.vy = 0; w.me.look = .03;
+for (let i = 0; i < 60; i++) w.tick(1 / 60, { mx: 1, my: .03, look: .03 });
+const x0 = w.me.x; for (let i = 0; i < 300; i++) w.tick(1 / 60, { mx: 1, my: .03, look: .03 });
+const v = (w.me.x - x0) / 5; ok(Math.abs(v - R.walk) < .08, `walks at ${v.toFixed(2)} m/s: a kilometre in ${(1000 / v / 60).toFixed(1)} minutes`);
+w.me.vx = w.me.vy = 0; w.me.look = 0;
+for (let i = 0; i < 30; i++) w.tick(1 / 60, { mx: 0, my: 0, look: Math.PI });
+ok(Math.abs(w.me.look) > 1.6 && Math.abs(w.me.look) < 1.9, 'turning round takes time');
+w.me.look = 0; ok(w.sees(w.me.x + 3, w.me.y) && !w.sees(w.me.x - 3, w.me.y), 'you see ahead and not behind');
+ok(!w.sees(w.me.x + 1, w.me.y + 6), 'you do not see through a wall');
+w.me.look = 0; w.me.vx = w.me.vy = 0; for (let i = 0; i < 90; i++) w.tick(1 / 60, { mx: -1, my: 0, look: 0, pace: 'hurry' });
+ok(w.me.speed < R.walk, 'nobody runs backwards');
+/* ---- off the map ---- */
+{
+  // the first floor is the map and nothing else: no ground past it, and no way up into any (Ric, 2026-12-01)
+  const l = w.levels[1], c0 = w.levels[0].cell, l0 = w.levels[0]; let past = 0; for (let x = -20; x < 330; x += c0 * 3) for (let y = -20; y < 255; y += c0 * 3) if (!l0.known(x, y) && l0.dist(x, y) > R.thin) past++;
+  ok(past === 0, `there is nothing past the edge of the first floor's map (${past})`);
+  { const b = l.style.box, ups = new Set(); for (let x = b[0]; x < b[2]; x += 40) for (let y = b[1]; y < b[3]; y += 40) for (const o of l.around(x, y, 30)) if (o.kind === 'well' && o.to === 0) ups.add(o.id); ok(ups.size === 9, `and the nine shafts are the only ones up to it (${ups.size})`); }
+  const w2 = C.create(map, { calm: true }), w3 = C.create(map, { calm: true, seed: 4 }); let same = 0, diff = 0;
+   for (let k = 0; k < 400; k++) { const x = -40 + k * .31, y = 250 + (k % 17); if (w2.levels[1].dist(x, y) === l.dist(x, y)) same++; if (Math.abs(w3.levels[1].dist(x, y) - l.dist(x, y)) > .05) diff++; }
+  ok(same === 400 && diff > 200, 'the same seed is the same quarry, and another seed is another');
+  let seam = 0; for (let k = 0; k < 2000; k++) { const x = -60 + rnd() * 120, j = Math.floor(rnd() * 12 + 18) * 96, y = j * l.cell; seam = Math.max(seam, Math.abs(l.dist(x, y - 1e-6) - l.dist(x, y + 1e-6))); }
+  ok(seam < .02, `the pieces join without a step (${seam.toFixed(4)} m)`);
+  const wells = []; for (let x = -100; x < 400; x += 50) for (let y = -100; y < 350; y += 50) for (const o of l.around(x, y, 25)) if (o.kind === 'well') wells.push(o);
+  ok(wells.length > 10 && wells.every(o => w.levels[1].dist(o.x, o.y) > R.body && w.levels[o.to].dist(o.x, o.y) > R.body), `shafts have standing room at both ends (${wells.length})`);
+  const o = wells.find(o => o.down); w.me.level = 1; w.me.x = o.x; w.me.y = o.y; w.me.squeeze = false; ok(w.offMap(w.me) && w.use() === 'down', 'a shaft off the map can be climbed');
+  for (let k = 0; k < 60 * 4; k++) w.tick(1 / 60, {}); ok(w.me.level === o.to && !w.me.climb, 'and comes out on the other level');
+}
+/* ---- the thing ---- */
+{
+  const g = C.create(map, { seed: 1859 }), l = g.levels[1], p = g.me, spots = []; for (let x = -100; x < 400; x += 25) for (let y = -100; y < 350; y += 25) for (const o of l.around(x, y, 12)) if (o.kind === 'well' && !l.known(o.x, o.y)) spots.push(o);
+  const put = (n) => { const o = spots[n % spots.length]; p.level = 1; p.x = o.x; p.y = o.y; p.off = 60; p.dead = 0; p.climb = 0; p.squeeze = false; p.hp = 1; p.bleed = 0; p.charge = 1; p.out = false; p.vx = p.vy = 0; };
+  let caught = 0, onMap = 0, lit = 0, shy = 0, tries = 0, steps = 0;
+  for (let n = 0; n < 40; n++) {
+    put(n); g.thing.mode = 'gone'; g.thing.wait = 0; let mode = '';
+    for (let k = 0; k < 60 * 40 && p.hp === 1; k++) {
+      // making noise in the dark, turning on the spot
+      p.speed = 1.2; p.lamp = false; g.tick(1 / 60, { mx: Math.cos(k / 20) * .9, my: Math.sin(k / 20) * .9, look: k / 60 });
+      if (g.thing.mode !== 'gone') { steps++; if (l.known(g.thing.x, g.thing.y)) onMap++; }
+    }
+    if (p.hp < 1) caught++;
+  }
+  ok(caught > 4, `noise in the dark gets you caught (${caught} of 40)`); ok(steps > 0 && onMap === 0, 'it never sets foot on the surveyed map');
+  let quiet = 0; for (let n = 0; n < 40; n++) { put(n); p.lamp = false; p.vx = p.vy = 0; p.speed = 0; g.thing.mode = 'gone'; g.thing.wait = 0; for (let k = 0; k < 60 * 40 && p.hp === 1; k++) { p.lamp = false; g.tick(1 / 60, {}); } if (p.hp < 1) quiet++; }
+  ok(quiet < caught / 2, `somebody still and dark, it mostly loses (${quiet} of 40 caught, against ${caught} making noise)`);
+  // wounds: three blows kill, nothing says so, and they leave a trail
+  put(0); g.blood.length = 0; g.thing.mode = 'gone'; g.thing.wait = 1e9; g.hurt(p, C.RULES.blow, 0); const b0 = g.blood.length; for (let k = 0; k < 60 * 20; k++) g.tick(1 / 60, {});
+  ok(p.hp < .7 && g.blood.length > b0 + 8, `a wound drips (${g.blood.length} marks in 20 s)`); for (let k = 0; k < 60 * 120; k++) g.tick(1 / 60, {}); ok(p.bleed === 0 && p.hp > .75, 'and stops, and slowly mends');
+  put(0); for (let n = 0; n < 2; n++) g.hurt(p, C.RULES.blow, 0); ok(!p.dead, 'two blows do not kill'); g.hurt(p, C.RULES.blow, 0); ok(p.dead > 0, 'the third does'); for (let k = 0; k < 60 * 5; k++) g.tick(1 / 60, {}); ok(p.out, 'and you are out, to choose a way in again');
+  ok(g.entrances.length >= 5 && g.entrances.every(e => g.goDown(p, e.id) && !p.out && p.hp === 1 && g.levels[0].dist(p.x, p.y) > C.RULES.body - .03 && up.at(p.x, p.y) && (g.goUp(p, 'test'), p.out)), `every way in is standing room, joined to the rest (${g.entrances.length})`);
+  g.goDown(p, 'square'); for (let k = 0; k < 60 * 4; k++) g.tick(1 / 60, {}); ok(g.use(p) === 'leave', 'at the foot of one you can go back up'); for (let k = 0; k < 60 * 4; k++) g.tick(1 / 60, {}); ok(p.out, 'and you are out');
+  g.goDown(p, 'square'); for (let k = 0; k < 60 * 4; k++) g.tick(1 / 60, {}); p.charge = .001; for (let k = 0; k < 60 * 2; k++) g.tick(1 / 60, {}); ok(g.power(p) === 0 && g.shone(p, p.x + Math.cos(p.look) * .8, p.y + Math.sin(p.look) * .8) === 0, 'batteries run out'); ok(g.change(p), 'they can be changed'); const bx = p.x; for (let k = 0; k < 60 * 3; k++) g.tick(1 / 60, { mx: 1, my: 0 }); ok(g.power(p) === 1, 'and the light is back');
+  g.thing.wait = 0; p.off = 0;
+  for (let n = 0; n < 60 && tries < 8; n++) { put(n); p.lamp = true; p.up = 1; const a = n, r = l.ray(p.x, p.y, a, 6); if (r < 3.2) continue; tries++; p.look = a; Object.assign(g.thing, { mode: 'stalk', level: 0, x: p.x + Math.cos(a) * 2.6, y: p.y + Math.sin(a) * 2.6, after: 0, held: 0, path: [], think: 0, lost: 0 }); for (let k = 0; k < 60; k++) g.tick(1 / 60, { look: a }); if (p.hp < 1) lit++; else if (g.thing.mode !== 'stalk') shy++; }
+  ok(tries > 2 && lit === 0 && shy >= tries - 1, `in the light it runs (${shy} of ${tries})`);
+  const two = C.create(map, { calm: true }), b = two.join(); b.x += .6; const x1 = two.me.x; for (let k = 0; k < 60; k++) two.tick(1 / 60, [{}, { mx: -1, my: 0, look: 3 }]); ok(two.players.length === 2 && Math.abs(two.me.x - x1) < .01 && b.speed >= 0 && b.look !== two.me.look, 'two people move by their own inputs');
+}
+/* ---- the whole world ---- */
+{
+  const G = require('../ground.js'), seed = 1859, L = G.LEVELS.length;
+  ok(L === 4, `four floors (${G.LEVELS.map(l => l.name).join(', ')})`);
+  let km = 0; const per = []; for (let n = 0; n < L; n++) { const s = G.survey(seed, n); km += s.metres / 1000; per.push(+(s.metres / 1000).toFixed(1)); }
+  ok(km > 75 && km < 100 && per[1] === Math.max(...per) && per[3] === Math.min(...per) && per[3] > per[0] * .75, `${km.toFixed(0)} km of tunnel: the second floor the biggest, the last a bit smaller than the first (${per.join(', ')} km)`);
+  // the bottom can be reached from the top, walked over the true ground of every floor
+  const W = C.create(map, { calm: true }), P = []; for (let n = 0; n < L; n++) P.push(G.plan(seed, n));
+  P[0].shafts = W.levels[0].downs; for (let n = 1; n < L - 1; n++) P[n].shafts = P[n].shafts.filter(s => !W.levels[n].known(s.x, s.y) && !W.levels[n + 1].known(s.x, s.y));
+  const walkFrom = (n, x, y) => { const l = W.levels[n], b = l.style.box, c = n ? .3 : .13, w0 = Math.ceil((b[2] - b[0] + 140) / c), D = new Int32Array(w0 * Math.ceil((b[3] - b[1] + 140) / c)).fill(-1), id = (x, y) => Math.round((y - b[1] + 70) / c) * w0 + Math.round((x - b[0] + 70) / c), q = [id(x, y)]; D[q[0]] = 0;
+    for (let k = 0; k < q.length; k++) for (const d of [1, -1, w0, -w0]) { const i = q[k] + d; if (i >= 0 && i < D.length && D[i] < 0 && l.dist((i % w0) * c + b[0] - 70, ((i / w0) | 0) * c + b[1] - 70) > R.thin) { D[i] = D[q[k]] + 1; q.push(i); } }
+    return (x, y) => { let r = -1; const k = id(x, y); for (let a = -2; a < 3; a++) for (let e = -2; e < 3; e++) if (D[k + a + e * w0] >= 0) r = D[k + a + e * w0] * c; return r; }; };
+  { const f = walkFrom(0, W.entrances[0].x, W.entrances[0].y); ok(W.entrances.length === 6 && W.entrances.every(e => f(e.x, e.y) >= 0) && P[0].shafts.every(s => f(s.x, s.y) >= 0), 'every way in and all nine shafts down join up on the first floor');
+    const e = P[0].shafts.at(-1), d = Math.hypot(e.x - 1515 / 15.62, e.y - 2370 / 15.62); ok(d < 1, `and one shaft down is where Ric put the X (${d.toFixed(2)} m)`); }
+  for (let n = 1; n < L; n++) { const feet = P[n - 1].shafts, f = walkFrom(n, feet[0].x, feet[0].y), on = n < L - 1 ? P[n].shafts : [G.END];
+    ok(feet.every(s => f(s.x, s.y) >= 0) && on.every(s => f(s.x, s.y) >= 0), `on floor ${n + 1}, all ${feet.length} ways in join up, and reach ${n < L - 1 ? `all ${on.length} ways on` : 'the end'} (cut off: ${[...feet, ...on].filter(s => f(s.x, s.y) < 0).map(s => [s.x | 0, s.y | 0]).join('; ')})`); }
+  { const f = walkFrom(L - 1, G.END.x, G.END.y), ws = P[L - 2].shafts.map(s => f(s.x, s.y)); ok(ws.length === 3 && Math.min(...ws) > 200, `three ways down to the last floor, and each a walk from the end (${ws.map(v => v | 0).join(', ')} m)`); }
+  // a shaft has standing room at both ends, on every level
+  let fine = 0, all = 0;
+  for (let n = 0; n < L - 1; n++) for (const s of P[n].shafts.filter((_, i) => i % Math.ceil(P[n].shafts.length / 4) === 0)) { all++; const top = W.levels[n].around(s.x, s.y, 1).find(o => o.kind === 'well' && o.down), foot = W.levels[n + 1].around(s.x, s.y, 1).find(o => o.kind === 'well' && !o.down); if (top && foot && W.levels[n].dist(s.x, s.y) > R.body && W.levels[n + 1].dist(s.x, s.y) > R.body) fine++; }
+  ok(fine === all && all >= 10, `shafts go down from every level and have standing room at both ends (${fine} of ${all})`);
+  // climb all the way down one shaft at a time
+  { const p = W.me; let at = 0; for (let n = 0; n < L - 1; n++) { const s = P[n].shafts[0]; p.level = n; p.x = s.x; p.y = s.y; p.out = false; p.climb = 0; p.squeeze = false; p.dead = 0; if (W.use(p) === 'down') { for (let k = 0; k < 60 * 4; k++) W.tick(1 / 60, {}); if (p.level === n + 1) at++; } } ok(at === L - 1, `climbing down a shaft from each level lands on the next (${at} of ${L - 1})`); }
+  // what stands in a room is stone you go round, and there is always a way round it
+  let stood = 0, round = 0, kinds = new Set();
+  for (let n = 0; n < L; n++) { const l = W.levels[n]; for (let x = -200; x < 500 && stood < 40 * (n + 1); x += 31) for (let y = -150; y < 450; y += 29) for (const o of l.around(x, y, 12)) { if (o.kind !== 'prop') continue; kinds.add(o.what); if (!o.k) continue; stood++; const inside = l.dist(o.x, o.y) < 0; let open = 0; for (let a = 0; a < 24; a++) if (l.dist(o.x + Math.cos(a / 24 * 6.283) * (o.R + .55), o.y + Math.sin(a / 24 * 6.283) * (o.R + .55)) > R.body) open++; if (inside && open >= 18) round++; } }
+  ok(stood > 30 && round >= stood * .97, `statues and furniture are solid and can be walked round (${round} of ${stood})`);
+  ok(kinds.size >= 25, `${kinds.size} kinds of thing stand in the rooms`);
+  // massive open halls, and stuff along the tunnels
+  { const l = W.levels[1], Q = l.Q, b = G.LEVELS[1].box; let big = 0, openShare = 0; for (let J = Math.floor(b[1] / G.HG); J <= b[3] / G.HG; J++) for (let I = Math.floor(b[0] / G.HG); I <= b[2] / G.HG; I++) { const H = Q.hall(I, J); if (!H || H.R < 18) continue; big++; let n = 0, o = 0; for (let k = 0; k < 200; k++) { const a = k * 2.39996, r = Math.sqrt(k / 200) * H.R * .7; n++; if (l.dist(H.x + Math.cos(a) * r, H.y + Math.sin(a) * r) > 0) o++; } openShare += o / n; }
+    ok(big >= 6 && openShare / big > .75, `big open halls on the second floor (${big} over 36 m across, ${(openShare / big * 100) | 0}% open floor)`);
+    let lit = 0, km = G.survey(1859, 1).metres / 1000; for (let j = Math.floor(b[1] / Q.G); j < b[3] / Q.G; j++) for (let i = Math.floor(b[0] / Q.G); i < b[2] / Q.G; i++) lit += Q.litter(i, j).length;
+    ok(lit / km > 60, `things lie along the tunnels (${(lit / km) | 0} a kilometre)`);
+    let sheet = 0; for (let x = 30; x < 290; x += 20) for (let y = 30; y < 210; y += 20) sheet += W.levels[0].around(x, y, 10).filter(o => o.kind === 'prop' && W.levels[0].known(o.x, o.y)).length; ok(sheet > 20, `and on the surveyed sheet, people's rubbish (${sheet})`); }
+  // districts: you can tell where you are by what lies about (Ric: "essentially biomes"), and they are any size and
+  // shape ("at random, not evenly split 90 m"), with what is in them from the real quarries (ground.js, DISTRICTS)
+  { const l = W.levels[1], Q = l.Q, b = G.LEVELS[1].box, per = {}; for (let j = Math.floor(b[1] / Q.G); j < b[3] / Q.G; j++) for (let i = Math.floor(b[0] / Q.G); i < b[2] / Q.G; i++) { const a = Q.node(i, j); if (!a.on) continue; const k = Q.district(...Q.lies(a.x, a.y)).kind, d = per[k] || (per[k] = { nodes: 0, n: 0, what: {} }); d.nodes++; for (const t of Q.litter(i, j)) { const e = per[Q.district(t.x, t.y).kind] || (per[Q.district(t.x, t.y).kind] = { nodes: 0, n: 0, what: {} }); e.n++; e.what[t.what] = (e.what[t.what] || 0) + 1; } }
+    const rate = k => per[k] && per[k].nodes ? per[k].n / per[k].nodes : 0, share = (k, ...w) => per[k] ? w.reduce((a, x) => a + (per[k].what[x] || 0), 0) / Math.max(1, per[k].n) : 0, pc = v => (v * 100) | 0;
+    ok(Object.keys(per).length >= 6, `the second floor has districts of ${Object.keys(per).length} kinds (${Object.keys(per).join(', ')})`);
+    ok(rate('remote') * 8 < rate('rooms'), `the far galleries are nearly empty, the rooms people meet in are not (${rate('remote').toFixed(2)} against ${rate('rooms').toFixed(2)} things a crossing)`);
+    ok(share('rooms', 'trash', 'cans', 'bottles') > .25 && share('remote', 'trash', 'cans', 'bottles') < .03 && share('trodden', 'trash') < .02, `rubbish is where people meet, not along the ways (${pc(share('rooms', 'trash', 'cans', 'bottles'))}% of what lies in the rooms, ${pc(share('trodden', 'trash', 'cans', 'bottles'))}% along the ways, ${pc(share('remote', 'trash', 'cans', 'bottles'))}% far off)`);
+    // sizes: sample the level every 5 m and count how much each district holds
+    const area = new Map(); for (let y = b[1]; y < b[3]; y += 5) for (let x = b[0]; x < b[2]; x += 5) { const c = Q.district(x, y), k = c.I * 100003 + c.J; area.set(k, (area.get(k) || 0) + 25); }
+    const A = [...area.values()].sort((a, c) => a - c), med = A[A.length >> 1], big = A[A.length - 1], small = A[Math.floor(A.length * .1)];
+    ok(A.length > 40 && big > med * 5 && small < med / 5, `districts are all sizes: ${A.length} of them, the smallest tenth under ${small} m², half under ${med}, the biggest ${big} m²`);
+    // and not on a grid: a straight line across the level crosses borders at uneven spacing
+    const gaps = []; let last = Q.district(b[0], 123), at = b[0]; for (let x = b[0]; x < b[2]; x += 1) { const c = Q.district(x, 123); if (c !== last) { gaps.push(x - at); at = x; last = c; } } const gm = gaps.reduce((a, c) => a + c, 0) / gaps.length, gsd = Math.sqrt(gaps.reduce((a, c) => a + (c - gm) ** 2, 0) / gaps.length);
+    ok(gaps.length > 6 && gsd > gm * .45, `and not on a grid: across the level, borders come ${gaps.slice(0, 12).join(', ')} m apart`);
+    // bones are rare (about 1.5 km of 300 km in Paris), water lies in patches
+    let bones = 0, wet = 0, all = 0; for (let y = b[1]; y < b[3]; y += 7) for (let x = b[0]; x < b[2]; x += 7) { const D = Q.district(x, y).D; all++; if (D && D.litter.bones > 4) bones++; if (D && D.wet) wet++; }
+    ok(bones / all < .05 && wet / all > .02 && wet / all < .25, `bones lie in a few pockets (${(bones / all * 100).toFixed(1)}% of the level), water in patches (${(wet / all * 100).toFixed(1)}%)`);
+    { const p = W.me; let spot = null; for (let y = b[1]; y < b[3] && !spot; y += 3) for (let x = b[0]; x < b[2] && !spot; x += 3) if (!l.known(x, y) && W.zone(l, x, y).wet && l.dist(x, y) > .8) spot = [x, y]; ok(!!spot, 'a wet district has water underfoot'); } }
+  // water holds you back
+  { const p = W.me, l = W.levels[2]; const c = l.crossings(250, 200, 300).find(c => l.dist(c.x, c.y) > 1 && [0, 1, 2, 3].every(k => W.zone(l, c.x + Math.cos(k * 1.57) * 9, c.y + Math.sin(k * 1.57) * 9).wet)); p.level = 2; p.x = c.x; p.y = c.y; let best = 0, ba = 0; for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, r = l.ray(p.x, p.y, a, 8); if (r > best) { best = r; ba = a; } } p.look = ba; p.vx = p.vy = 0; for (let k = 0; k < 60; k++) W.tick(1 / 60, { mx: Math.cos(ba), my: Math.sin(ba), look: ba }); const x0 = p.x, y0 = p.y; for (let k = 0; k < 60; k++) W.tick(1 / 60, { mx: Math.cos(ba), my: Math.sin(ba), look: ba }); const v = Math.hypot(p.x - x0, p.y - y0); ok(best > 3 && v < R.walk * .8 && v > R.walk * .6, `wading is slower (${v.toFixed(2)} m/s against ${R.walk})`); }
+  // footprints: one a step, left and right, none in water, gone after a while (Ric: "footprints that fade after a while")
+  { const g = C.create(map, { calm: true }), p = g.me, l = g.levels[0]; const c = g.entrances[0];
+    p.level = 0; p.x = c.x; p.y = c.y; let best = 0, ba = 0; for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, r = l.ray(p.x, p.y, a, 8); if (r > best) { best = r; ba = a; } }
+    for (let k = 0; k < 150; k++) g.tick(1 / 60, { mx: Math.cos(ba), my: Math.sin(ba), look: ba });
+    const P = g.prints.filter(f => f.level === 0), sides = new Set(P.map(f => f.side));
+    ok(P.length >= 2 && sides.size === 2 && P.every(f => Math.abs(f.a - Math.atan2(Math.sin(ba), Math.cos(ba))) < .5), `walking leaves footprints, left and right, pointing the way he went (${P.length} in ${(150 / 60).toFixed(1)} s)`);
+    const n = g.prints.length; for (let k = 0; k < (g.RULES.prints + 20) * 10; k++) g.tick(1 / 10, {}); ok(n > 0 && g.prints.length === 0, `and after ${g.RULES.prints} s they are gone`);
+    const W2 = C.create(map, { calm: true }), q = W2.me, l3 = W2.levels[2], c3 = l3.crossings(250, 200, 300).find(c => l3.dist(c.x, c.y) > 1 && [0, 1, 2, 3].every(k => W2.zone(l3, c.x + Math.cos(k * 1.57) * 9, c.y + Math.sin(k * 1.57) * 9).wet)); q.level = 2; q.x = c3.x; q.y = c3.y; let b3 = 0, a3 = 0; for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, r = l3.ray(q.x, q.y, a, 8); if (r > b3) { b3 = r; a3 = a; } }
+    for (let k = 0; k < 120; k++) W2.tick(1 / 60, { mx: Math.cos(a3), my: Math.sin(a3), look: a3 }); ok(W2.prints.length === 0, 'and none in standing water'); ok(W2.ripples.length > 0, `but each step there sends out a ripple (${W2.ripples.length} still spreading)`);
+    // the floor decides: deep and lasting in mud, plain in dust, nothing from a dry boot on stone (Ric: "Like real life")
+    const W3 = C.create(map, { calm: true }), l0 = W3.levels[1], b0 = G.LEVELS[1].box, count = {}; let mudAt = null, stoneAt = null;
+    for (let y = b0[1]; y < b0[3]; y += 2.3) for (let x = b0[0]; x < b0[2]; x += 2.3) { if (l0.dist(x, y) < .4) continue; const f = W3.floorAt(l0, x, y); count[f] = (count[f] || 0) + 1; const all = k => [[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]].every(([u, v]) => W3.floorAt(l0, x + u, y + v) === k); if (f === "mud" && !mudAt && all("mud")) mudAt = [x, y]; if (f === "stone" && !stoneAt && all("stone")) stoneAt = [x, y]; }
+    const tot = Object.values(count).reduce((a, c) => a + c, 0), sh = k => ((count[k] || 0) / tot * 100).toFixed(1);
+    ok(count.mud && count.stone && count.dust && count.water && count.dust > count.mud, `the second floor's floor is ${sh('dust')}% dust, ${sh('stone')}% stone, ${sh('mud')}% mud, ${sh('water')}% water`);
+    const stepOn = (at, feet) => { const w = C.create(map, { calm: true }), q = w.me; q.level = 1; q.x = at[0]; q.y = at[1]; Object.assign(q, feet || {}); q.gait = w.RULES.step; w.tick(1 / 60, { mx: .01, my: 0, look: 0 }); return w.prints; };
+    const pm = stepOn(mudAt), ps = stepOn(stoneAt), pw = stepOn(stoneAt, { wetFeet: 14 });
+    ok(pm.length === 1 && pm[0].on === "mud" && pm[0].life > C.create(map).RULES.prints, `a step in mud leaves a deep print that lasts ${pm[0] && pm[0].life} s`);
+    ok(ps.length === 0, 'a dry boot on bare stone leaves nothing');
+    ok(pw.length === 1 && pw[0].life < 60, `a wet one leaves a damp mark that dries in ${pw[0] && pw[0].life} s`); }
+// heaps of bones across a tunnel: nobody walks through, anybody crawls (Ric, 2026-11-30)
+{ const w = C.create(map, { calm: true }), p = w.me, L = 1, l = w.levels[L], Q = l.Q, b = G.LEVELS[L].box; let h = null, n = 0;
+  for (let j = Math.floor(b[1] / Q.G) + 3; j < b[3] / Q.G; j++) for (let i = Math.floor(b[0] / Q.G) + 3; i < b[2] / Q.G; i++) { const H = Q.heaps(i, j); n += H.length; if (H.length && !h) h = H[0]; }
+  ok(n > 20 && w.levels[0].Q.heaps && h, `there are heaps of bones to crawl through below the top (${n} on the second floor)`);
+  const dx = h.x1 - h.x0, dy = h.y1 - h.y0, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d; p.out = false; p.level = L; [p.x, p.y] = w.settle(l, h.x0 - ux * (h.r + 1.2), h.y0 - uy * (h.r + 1.2)); const to = [h.x1 + ux * (h.r + 1.2), h.y1 + uy * (h.r + 1.2)];
+  let t = 0, crawled = false, walkedIn = false; for (; t < 60; t += 1 / 30) { const vx = to[0] - p.x, vy = to[1] - p.y, D = Math.hypot(vx, vy); if (D < .4) break; w.tick(1 / 30, { mx: vx / D, my: vy / D, look: null }); if (p.crawl) crawled = true; if (!p.crawl && p.prone === 0 && l.low(p.x, p.y)) walkedIn = true; }
+  ok(!w.prints.some(f => l.low(f.x, f.y)), 'and leaves no boot prints under the bones');
+  ok(crawled && !walkedIn && Math.hypot(to[0] - p.x, to[1] - p.y) < .5 && !p.crawl, `walking at one, he gets down, crawls through on his belly and gets up the far side (${t.toFixed(0)} s)`); }
+// eight ways down from the top level's map (Ric, 2026-11-30: "maybe like 8 and they need to look different then the exit ones")
+{ const w = C.create(map, { calm: true }), p = w.me, l0 = w.levels[0], l1 = w.levels[1], D = l0.downs;
+  const apart = Math.min(...D.flatMap((a, i) => D.slice(i + 1).map(b => Math.hypot(a.x - b.x, a.y - b.y))));
+  ok(D.length === 9 && D.every((d, k) => l0.known(d.x, d.y) && l0.dist(d.x, d.y) > (k < 8 ? .8 : C.RULES.body)), `nine shafts down stand on the top level's map, at least ${apart | 0} m apart`);
+  let went = 0, onward = 0;
+  for (const d of D) { p.out = false; p.level = 0; p.climb = 0; [p.x, p.y] = w.settle(l0, d.x + .7, d.y) || [d.x, d.y]; const o = w.nearby(p); if (!o || o.kind !== "well" || !o.down) continue; w.use(p); for (let k = 0; k < 60 * 4; k++) w.tick(1 / 60, {}); if (p.level !== 1) continue; went++;
+    // from where it comes out, a shaft further down can be walked to
+    const c = .35, k2 = (i, j) => i * 100003 + j, sn = new Set(), q = [[Math.round(p.x / c), Math.round(p.y / c)]]; sn.add(k2(...q[0]));
+    for (let n = 0; n < q.length && n < 200000; n++) { const [i, j] = q[n]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = k2(i + a, j + b); if (sn.has(k)) continue; const x = (i + a) * c, y = (j + b) * c; if (Math.hypot(x - d.x, y - d.y) > 150) continue; if (l1.dist(x, y) > C.RULES.thin) { sn.add(k); q.push([i + a, j + b]); } } }
+    if (l1.around(d.x, d.y, 150).some(o => o.kind === "well" && o.to === 2 && [-1, 0, 1].some(a => [-1, 0, 1].some(b => sn.has(k2(Math.round(o.x / c) + a, Math.round(o.y / c) + b)))))) onward++; }
+  ok(went === 9, `each says go down and takes him to the lower level (${went} of 9)`);
+  ok(onward >= 8, `and from ${onward} of them a shaft further down can be walked to`); }
+// the invented tunnels can be walked, the narrowest side on (Ric, 2026-11-30: "the character needs to be able to move through smaller areas still")
+{ const l0 = C.create(map, { calm: true }).levels[1], Q = l0.Q, b = G.LEVELS[1].box, res = { narrow: [0, 0], other: [0, 0] };
+  for (let j = Math.floor(b[1] / Q.G) + 2; j < b[3] / Q.G - 2; j += 3) for (let i = Math.floor(b[0] / Q.G) + 2; i < b[2] / Q.G - 2; i += 2) {
+    const a = Q.node(i, j), c = Q.node(i + 1, j), lk = Q.link(a, c, 0); if (!lk) continue; const A = Q.lies(a.x, a.y); if (l0.known(...A)) continue;
+    const cls = lk.half < .3 ? "narrow" : "other"; if (res[cls][1] >= 8) continue;
+    const w = C.create(map, { calm: true }), p = w.me; p.level = 1; const s0 = w.settle(w.levels[1], ...A); if (!s0) continue; [p.x, p.y] = s0;
+    const dx = c.x - a.x, dy = c.y - a.y, LL = Math.hypot(dx, dy), pt = t => Q.lies(a.x + dx * t - dy / LL * lk.bend * Math.sin(t * Math.PI), a.y + dy * t + dx / LL * lk.bend * Math.sin(t * Math.PI));
+    let t = 0, got = false; for (let s = 0; s < 90 * 30; s++) { let [tx, ty] = pt(Math.min(1, t)), d = Math.hypot(tx - p.x, ty - p.y); while (d < .6 && t < 1) { t += .03; [tx, ty] = pt(Math.min(1, t)); d = Math.hypot(tx - p.x, ty - p.y); } if (t >= 1 && d < .7) { got = true; break; } w.tick(1 / 30, { mx: (tx - p.x) / d, my: (ty - p.y) / d, look: null }); }
+    res[cls][1]++; if (got) res[cls][0]++;
+    if (res.narrow[1] >= 8 && res.other[1] >= 8) break;
+  }
+  ok(res.other[0] >= 7 && res.narrow[0] >= 6, `the invented tunnels can be walked end to end: ${res.other[0]} of ${res.other[1]}, and ${res.narrow[0]} of ${res.narrow[1]} of the narrowest, side on`); }
+// a first aid kit each: it gives back what is missing and is used up by that much (Ric: "if your hit for 25% ... it will restore 25 and still has 75%")
+{ const w = C.create(map, { calm: true }), p = w.me; const kit = p.bag.find(t => t.what === "kit"); ok(kit && kit.left === 1 && w.patch(p) === "whole", 'everybody starts with a full first aid kit, and it is not used on nothing');
+  w.hurt(p, .25, 0); const g1 = w.patch(p); ok(Math.abs(g1 - .25) < 1e-9 && Math.abs(kit.left - .75) < 1e-9 && p.hp === 1 && p.bleed === 0, `hit for a quarter, it mends the quarter and three quarters are left (${kit.left})`);
+  w.hurt(p, .9, 0); const g2 = w.patch(p); ok(Math.abs(g2 - .75) < 1e-9 && kit.left === 0 && Math.abs(p.hp - .85) < 1e-9, 'hit for more than is left, it gives what is left'); ok(w.patch(p) === "empty", 'and then it is empty'); }
+// anything in the pack can be put down, and somebody else can find it and pick it up (Ric, 2026-11-30)
+{ const w = C.create(map, { calm: true }), p = w.me, l = w.levels[1], c = l.crossings(150, 150, 60).find(c => l.dist(c.x, c.y) > 1.2); p.level = 1; p.x = c.x; p.y = c.y;
+  const page = w.stow(p, "page", { pic: [{ t: "pencil", p: [10, 10, 200, 200] }] }); ok(w.putDown(p, page.id) && !p.bag.includes(page), 'a torn-out page can be put down');
+  const q = w.join(); q.out = false; q.level = 1; q.x = p.x; q.y = p.y; const lying = w.items(1, q.x, q.y, 2).find(o => o.what === "page");
+  ok(lying && lying.thing === page, 'it lies where it was put, for anybody'); w.pickUp(q, lying); ok(q.bag.includes(page) && !w.items(1, q.x, q.y, 2).some(o => o.what === "page") && q.bag.at(-1).pic[0].p[2] === 200, 'and somebody else can pick it up, drawing and all');
+  const kit = p.bag.find(t => t.what === "kit"); w.putDown(p, kit.id); ok(!p.bag.includes(kit) && w.patch(p) === "empty", 'with the kit put down, there is nothing to patch with'); }
+// found looking for bugs, 2026-11-30: a thing put down by a way out could not be picked up (the hole was nearer),
+// and the pack holds eight things and no more
+{ const w = C.create(map, { calm: true }), p = w.me, e = w.entrances[0]; p.out = false; p.level = 0; p.x = e.x; p.y = e.y;
+  const kit = p.bag.find(t => t.what === "kit"); w.putDown(p, kit.id); const o = w.nearby(p); ok(o && o.kind === "item" && o.what === "kit", `standing at a way out, E picks up what he put down there (offered: ${o && (o.what || o.kind)})`);
+  for (let k = 0; k < 14; k++) w.stow(p, "page", { pic: [] }); ok(w.placesIn(p) === w.RULES.bagSize && w.stow(p, "page", { pic: [] }) === null, `the pack has ${w.RULES.bagSize} places and no more`);
+  ok(w.stow(p, "cells") && w.stow(p, "bone") === null, 'full, it still takes more of a kind it has a place for, and nothing new');
+  w.use(p); ok(w.items(0, p.x, p.y, 2).some(t => t.what === "kit") && !p.bag.includes(kit), 'and with it full, a thing on the floor is left there'); }
+// chalk: a mark on the wall ahead, or the floor in front of him, in the mark he picked
+{ const w = C.create(map, { calm: true }), p = w.me, l = w.levels[1], c = l.crossings(150, 150, 60).find(c => l.dist(c.x, c.y) > 1.2); p.level = 1; p.x = c.x; p.y = c.y;
+  let near = 0, ba = 0, far = 0, fa = 0; for (let k = 0; k < 72; k++) { const a = k / 72 * 6.283, r = l.ray(p.x, p.y, a, 3); if (r < 1.1 && r > near) { near = r; ba = a; } if (r > far) { far = r; fa = a; } }
+  p.look = fa; p.mark = "cross"; ok(w.chalk(p) === "floor" && w.marks.at(-1).kind === "cross", 'with nothing close ahead, chalk goes on the floor');
+  if (near) { p.look = ba; ok(w.chalk(p) === "wall" && w.marks.at(-1).wall, `facing a wall ${near.toFixed(2)} m off, it goes on the wall`); }
+  p.bag = p.bag.filter(t => t.what !== "chalk"); ok(w.chalk(p) === "none", 'and with no chalk, nothing'); }
+// a flashlight going flat dims and comes in, and does not flicker
+{ const w = C.create(map, { calm: true }), p = w.me, pts = [1, .3, .2, .1, .03].map(c => { p.charge = c; return [w.power(p), w.reachOf(p)]; });
+  ok(pts.every((v, i) => !i || (v[0] < pts[i - 1][0] || v[0] === 1) && v[1] <= pts[i - 1][1]) && pts[4][1] < w.RULES.reach * .5, `a flat flashlight dims and reaches less: ${pts.map(v => `${(v[0] * 100) | 0}% to ${v[1].toFixed(1)} m`).join(', ')}`); }
+}
+/* ---- weapons ---- */
+{
+  const g = C.create(map, { calm: true, game: 77 }), p = g.me;
+  // nothing lies about: a weapon is found by going through something, and seldom
+  let loose = 0; for (let x = -200; x < 500; x += 40) for (let y = -150; y < 450; y += 40) loose += g.items(0, x, y, 20).length;
+  ok(loose === 0, 'no weapons lie loose in the tunnels');
+  const finds = []; for (let L = 1; L < 4; L++) { const l = g.levels[L]; for (let x = -300; x < 650 && finds.filter(f => f.level === L).length < 60; x += 17) for (let y = -250; y < 560; y += 19) for (const o of l.around(x, y, 9)) if (o.search && !finds.some(f => f.id === o.id)) finds.push(o); }
+  const kindsF = new Set(finds.map(f => f.search));
+  ok(finds.length > 120 && kindsF.size >= 5, `there are things to search through on every floor below the map (${finds.length}: ${[...kindsF].join(', ')})`);
+  /* Something to search every two or three minutes' walk, on every floor (2026-12-01, step 2 of the build order). All of
+     each floor is scanned; things within 15 m of each other are one place to stop, and the floor's tunnel length over the
+     number of those, at 12 minutes a kilometre, is the minutes between them. And every kind of container is somewhere. */
+  { const G = require('../ground.js'), every = new Set(), mins = []; for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();
+      for (let x = b[0]; x < b[2]; x += 20) for (let y = b[1]; y < b[3]; y += 20) for (const o of l.around(x + 10, y + 10, 15)) if (o.search && !seen.has(o.id)) seen.set(o.id, o);
+      const spots = []; for (const o of seen.values()) { every.add(o.search); if (!spots.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 15)) spots.push(o); }
+      mins.push(G.survey(1859, L).metres / spots.length / (1000 / 12)); }
+    ok(mins.every(m => m >= 2 && m <= 3), `a thing to search every 2 to 3 minutes' walk on every floor (${mins.map(m => m.toFixed(1)).join(', ')} min, floors 1 to 4)`);
+    ok(Object.keys(R.slots).every(k => every.has(k)), `every kind of thing to search lies somewhere (${[...every].join(', ')})`); }
+  let got = 0, tried = 0, reached = 0, places = 0, empty = 0, left = 0; const kindsIn = new Set();
+  for (const o of finds) {
+    p.level = o.level; p.out = false; p.climb = 0; p.squeeze = false; p.dead = 0; p.hp = 1; p.arm = null; p.lamp = true; p.charge = 1;
+    let spot = null; for (let k = 0; k < 24 && !spot; k++) { const a = k / 24 * 6.283, r = (o.k ? o.R : o.R * .55) + .35, q = g.settle(g.levels[o.level], o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); if (q && Math.hypot(q[0] - o.x, q[1] - o.y) < r + .3) spot = q; }
+    if (!spot) continue; reached++; [p.x, p.y] = spot; const n = g.nearby(p); if (!n || n.id !== o.id) continue;
+    if (g.use(p) !== 'search') continue; tried++; for (let k = 0; k < 60 * 12 && p.search; k++) g.tick(1 / 60, {}); { const b = g.box(o); if (b.slots.some(t => t && R.arms[t.what])) got++; b.slots.forEach((t, k) => { if (t) kindsIn.add(t.what); places++; if (!t) empty++; g.grab(p, k); p.bag = []; }); if (b.slots.some(t => t)) left++; } g.leaveOff(p);
+  }
+  ok(reached > finds.length * .9 && tried > reached * .97, `each can be reached and gone through (${tried} of ${finds.length})`);
+  ok(got > 0 && got < tried * .25, `weapons are in some, and hard to find (${got} in ${tried})`);
+  ok(!left && kindsIn.size >= 9, `and everything in them can be taken (${[...kindsIn].join(', ')}; ${(empty / places * 100) | 0}% of places have nothing)`);
+  { const o = finds.find(f => g.searched.has(f.id)); p.level = o.level; p.x = o.x; p.y = o.y; const n = g.nearby(p); ok(!n || n.id !== o.id, 'and once gone through, it is not offered again'); }
+  // something gone through fills again, but only once it has been left alone 20 minutes (Ric chose "Slowly, once left")
+  { const g = C.create(map, { calm: true, game: 77 }), p = g.me, o = finds.find(f => f.level === 1 && f.search === 'chest') || finds.find(f => f.level === 1), first = [];
+    p.level = 1; p.x = o.x + .6; p.y = o.y; p.out = false; p.climb = 0; p.into = o; p.search = R.slot; p.lamp = true; p.charge = 1;
+    for (let k = 0; k < 60 * 12 && p.search; k++) g.tick(1 / 60, {}); g.box(o).slots.forEach(t => first.push(t && t.what)); g.leaveOff(p);
+    ok(g.searched.has(o.id), 'a thing is gone through');
+    for (let k = 0; k < 1400; k++) { p.x = o.x + 3; p.y = o.y; p.vx = p.vy = 0; g.tick(1, {}); } ok(g.searched.has(o.id), 'and stays gone through while somebody stays near it, however long');
+    p.out = true; for (let k = 0; k < 1100; k++) g.tick(1, {}); ok(g.searched.has(o.id), 'and for a while after they leave');
+    for (let k = 0; k < 140; k++) g.tick(1, {}); const b = g.box(o); ok(!g.searched.has(o.id) && b.shown === 0, `then after twenty minutes alone it is shut again, with ${b.slots.filter(t => t).length} things in it to find`);
+  }
+  // walking away stops it
+  { const g = C.create(map, { calm: true, game: 77 }), p = g.me, o = finds.find(f => f.level === 1); let sp = null; for (let k = 0; k < 24 && !sp; k++) { const a = k / 24 * 6.283, r = (o.k ? o.R : o.R * .55) + .35; sp = g.settle(g.levels[1], o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); } p.level = 1; p.out = false; [p.x, p.y] = sp;
+    if (g.nearby(p) && g.use(p) === 'search') { g.tick(1, {}); const left = p.search; ok(p.into && g.box(p.into).shown === 1, 'a second turns over one place'); ok(g.use(p) === null && p.search === left, 'pressing E again while searching does not start it over'); for (let k = 0; k < 30; k++) g.tick(1 / 60, { mx: 1, my: 0 }); ok(!p.search && !p.into && !g.searched.has(o.id), 'moving off stops a search, and leaves it unsearched'); } else ok(false, 'could start a search to cut short'); }
+  // one place at a time, and only what has been turned over can be taken
+  { const g = C.create(map, { calm: true, game: 77 }), p = g.me, q = g.join(), o = { id: 'x1', x: p.x + .5, y: p.y, search: 'chest' }, b = g.box(o); p.climb = q.climb = 0; p.arm = null; p.lamp = true;
+    b.slots.splice(0, 6, { id: 'a', what: 'bone' }, null, { id: 'b', what: 'knife' }, { id: 'c', what: 'can' }, { id: 'd', what: 'bar' }, { id: 'e', what: 'skull' }); p.into = o; p.search = R.slot;
+    ok(g.grab(p, 0) === null, 'nothing can be taken before its place is turned over'); const at = []; let n = b.shown; for (let k = 0; k < 120 * 7; k++) { g.tick(1 / 120, [{}, {}]); if (b.shown !== n) { n = b.shown; at.push(((k + 1) / 120).toFixed(1)); } if (k === 150) ok(g.grab(p, 3) === null && g.grab(p, 0) === 'bone', 'and as soon as it is, it can, while the rest are not'); }
+    ok(at.join() === '1.0,2.0,3.0,4.0,5.0,6.0', `six places turn up a second apart (${at.join(', ')})`); ok(p.into && !p.search && g.searched.has('x1'), 'and then he is still at it, with nothing more to turn over');
+    ok(g.grab(p, 2) === 'knife' && p.arm === 'knife' && g.grab(p, 4) === 'bar' && p.arm === 'bar' && b.slots[4].what === 'knife', 'a weapon goes on the loop, and the one there goes back in its place');
+    while (g.placesIn(p) < R.bagSize) g.stow(p, 'page', { pic: [] }); ok(g.grab(p, 5) === null && b.slots[5].what === 'skull', 'with the pack full it stays where it is'); g.leaveOff(p); ok(g.grab(p, 3) === null, 'and nothing once he has left it');
+    q.into = o; ok(g.grab(q, 5) === 'skull' && g.grab(q, 5) === null, 'somebody else can take what was left, once');
+    const o2 = { id: 'x2', x: p.x + .5, y: p.y, search: 'chest' }; p.into = o2; p.search = R.slot; p.lamp = false; for (let k = 0; k < 120 * 3; k++) g.tick(1 / 120, [{}, {}]); ok(g.box(o2).shown === 1, 'in the dark each takes two');
+    p.hp = 1; g.hurt(p, .1, 0); ok(!p.into, 'and being hit ends it'); }
+  // a second person in front gets hit; one behind does not
+  const b = g.join(); p.arm = 'crowbar'; p.look = 0; p.level = 1; const room = g.levels[1]; let spot = null;
+  for (let x = -100; x < 400 && !spot; x += 3) for (let y = -100; y < 300 && !spot; y += 3) if (!room.known(x, y) && room.ray(x, y, 0, 3) > 2.5 && room.ray(x, y, Math.PI, 3) > 2.5 && room.dist(x, y) > .4) spot = [x, y];
+  p.x = spot[0]; p.y = spot[1]; b.level = 1; b.out = false; b.x = p.x + .8; b.y = p.y; b.hp = 1; b.dead = 0;
+  ok(g.swing(p), 'a swing starts'); for (let k = 0; k < 60; k++) g.tick(1 / 60, [{ look: 0 }, {}]);
+  ok(b.hp < 1 && b.bleed > 0, `it hurts somebody in front (${(1 - b.hp).toFixed(2)} of them)`);
+  b.hp = 1; b.bleed = 0; b.x = p.x - .8; for (let k = 0; k < 60; k++) g.tick(1 / 60, [{ look: 0 }, {}]); g.swing(p); for (let k = 0; k < 60; k++) g.tick(1 / 60, [{ look: 0 }, {}]);
+  ok(b.hp === 1, 'and not somebody behind');
+  // the thing: hit, it runs; hit enough, it goes away for a long while
+  b.out = true; Object.assign(g.thing, { mode: 'stalk', level: 1, x: p.x + .7, y: p.y, after: 0, held: 0, path: [], think: 0, lost: 0, harm: 0 }); p.off = 30;
+  let drove = false; for (let n = 0; n < 4 && !drove; n++) { g.thing.x = p.x + .7; g.thing.y = p.y; g.thing.mode = 'stalk'; g.swing(p); for (let k = 0; k < 60; k++) { g.tick(1 / 60, [{ look: 0 }, {}]); if (g.thing.mode === 'gone') drove = true; } }
+  ok(drove && g.thing.wait > 100, `hit hard enough, it goes, for ${g.thing.wait | 0} s`);
+  // dying drops it
+  p.arm = 'knife'; g.hurt(p, 1, 0); ok(!p.arm && g.items(1, p.x, p.y, 2).some(o => o.what === 'knife'), 'whoever dies drops what they carried');
+}
+/* ---- going in again ---- */
+{ const g = C.create(map, { calm: true }), p = g.me, id = g.entrances[0].id, kit = () => p.bag.filter(t => t.what === 'kit'), again = () => { g.goUp(p, 'left'); g.goDown(p, id); };
+  kit()[0].left = 0; again(); ok(kit().length === 1 && kit()[0].left === R.kit, 'going in again, a used-up first aid kit is a full one');
+  kit()[0].left = .4; again(); ok(kit().length === 1 && kit()[0].left === .4, 'and one with something left in it is as he left it');
+  p.bag = []; for (let k = 0; k < R.bagSize; k++) g.stow(p, 'page', { pic: [k] }); g.take(); again();
+  const lying = g.items(0, p.x, p.y, 2).filter(o => o.what === 'page'), pics = [...p.bag, ...lying.map(o => o.thing)].filter(t => t.what === 'page').map(t => t.pic[0]).sort((a, b) => a - b);
+  ok(g.placesIn(p) === R.bagSize && kit().length === 1 && p.bag.some(t => t.what === 'chalk'), `with a full pack he has kit and chalk and still ${R.bagSize} places (${g.placesIn(p)})`);
+  const over = 4;   // twelve pages, then four places: the kit, chalk, the batteries and the matches
+  ok(lying.length === over && pics.join() === [...Array(R.bagSize).keys()].join() && g.take().some(e => e.type === 'spill' && e.n === over), `and what did not fit is at the foot of the shaft, every page accounted for (${lying.length})`);
+}
+/* ---- the far light goes out, and that is all ---- */
+{ const g = C.create(map, {}), p = g.me; Object.assign(g.wisp, { on: 1, level: 0, x: p.x + 3, y: p.y, who: p.id, i: 1 }); g.take(); g.tick(1 / 120, {}); const e = g.take();
+  ok(!g.wisp.on && !p.out && !e.some(v => v.type === 'out'), 'the far light going out puts nobody out'); }
+/* ---- what he leaves, and what he is heard doing ---- */
+{ const g = C.create(map, { calm: true }), p = g.me; let heaps = 0, badH = 0, bury = 0, tights = 0, badT = 0;
+  const reach = o => { const l = g.levels[o.level]; return l.dist(o.x, o.y) >= .08 && !(l.low && l.low(o.x, o.y)) && !l.tight(o.x, o.y); };
+  const die = (level, x, y) => { Object.assign(p, { level, x, y, arm: 'knife', out: false }); const had = new Set(g.items(level, x, y, 60)); g.drop(p); return g.items(level, x, y, 60).find(o => o.what === 'knife' && !had.has(o)); };
+  for (let L = 1; L < 3; L++) { const l = g.levels[L], Q = l.Q, b = l.style.box; let n = 0; for (let i = Math.floor(b[0] / Q.G); i < b[2] / Q.G && n < 60; i++) for (let j = Math.floor(b[1] / Q.G); j < b[3] / Q.G && n < 60; j++) for (const h of Q.heaps(i, j)) {
+      n++; const s = g.settle(l, (h.x0 + h.x1) / 2, (h.y0 + h.y1) / 2, .15); if (!s) continue; heaps++; const o = die(L, ...s); if (!o || !reach(o)) badH++;
+      for (const t of l.around(s[0], s[1], 5)) if (t.search && (l.low(t.x, t.y) || {}).id === h.id) bury++; } }
+  ok(heaps > 40 && !badH, `killed under the bones, his weapon is left where somebody can stand and take it (${heaps} heaps, ${badH} not)`);
+  ok(!bury, `and no heap lies on anything there is to search (${bury})`);
+  { const l = g.levels[1], b = l.style.box; for (let x = b[0]; x < b[2] && tights < 80; x += 1.3) for (let y = b[1]; y < b[1] + 120 && tights < 80; y += 1.3) { if (l.dist(x, y) < .15 || l.dist(x, y) > .25 || !l.tight(x, y)) continue; tights++; const o = die(1, x, y); if (!o || !reach(o)) badT++; } }
+  ok(tights > 40 && !badT, `and in a squeeze, not in the rock (${tights} places, ${badT} not)`); }
+{ const g = C.create(map, { calm: true }), p = g.me; p.speed = 2.7; p.search = 2; p.into = { id: 'zz', x: p.x + .5, y: p.y, search: 'bag' }; g.tick(1 / 120, {}); ok(p.search > 0 && p.speed === 0, 'having run to it, he does not go on sounding like it while he searches'); }
+{ const g = C.create(map, { calm: true }), p = g.me; p.wetFeet = 9; p.mudFeet = 9; g.goUp(p, 'died'); g.goDown(p, g.entrances[0].id); ok(!p.wetFeet && !p.mudFeet, 'his boots are dry when he goes in again'); }
+{ const g = C.create(map, { calm: true }), p = g.me, l = g.levels[2], b = l.style.box; let n = 0; for (let x = b[0]; x < b[2] && !n; x += 3) for (let y = b[1]; y < b[3] && !n; y += 3) if (l.dist(x, y) > 1.6 && g.floorAt(l, x + .75, y) === 'water') { n++; Object.assign(p, { level: 2, x, y, look: 0, climb: 0, out: false }); ok(g.chalk() === 'water' && !g.marks.length, 'chalk does not mark water'); } ok(n, 'there is water on the flooded level'); }
+/* ---- the end ---- */
+{
+  const g = C.create(map, { calm: true }), p = g.me, E = g.END; p.out = false; p.level = E.level; p.x = E.x + 4; p.y = E.y; p.look = Math.PI; g.take();
+  ok(g.levels[E.level].dist(p.x, p.y) > R.body, 'there is a hall at the end');
+  for (let k = 0; k < 60 * 5; k++) g.tick(1 / 60, { mx: -1, my: 0, look: Math.PI });
+  ok(g.take().some(e => e.type === 'end'), 'and walking into it is the end');
+  { const x = p.x; g.hurt(p, 2, 0); g.tick(1 / 60, { mx: 1, my: 0 }); ok(p.x === x && !p.dead && p.hp === 1, 'there he stays, and nothing can hurt him'); }
+  g.goUp(p, 'end'); g.goDown(p, g.entrances[0].id); Object.assign(p, { level: E.level, x: E.x, y: E.y, climb: 0 }); g.take(); g.tick(1 / 60, {});
+  ok(g.take().some(e => e.type === 'end'), 'and again, for somebody who climbed out and came all the way back');
+}
+/* ---- the pack, and things to carry (step 4 of the build order, 2026-12-01) ----
+   Ric: "Stack + 12 places"; bones, skulls, tins and bottles thrown to make a noise, laid as a trail, and kept; nothing
+   slows him. */
+{ const g = C.create(map, { calm: true, game: 9 }), p = g.me; p.climb = 0;
+  ok(g.placesIn(p) === 4 && p.bag.length === 6, `going in takes four of the twelve places (kit, chalk, batteries, matches: ${g.placesIn(p)})`);
+  for (let k = 0; k < 5; k++) g.stow(p, 'bone'); g.stow(p, 'candle', { left: 1 }); g.stow(p, 'candle', { left: .5 }); g.stow(p, 'matches', { n: 7 });
+  ok(g.placesIn(p) === 6 && p.bag.filter(t => t.what === 'matches').length === 1 && p.bag.find(t => t.what === 'matches').n === 32, `five bones are one place, two candles another, and found matches go in his box (${g.placesIn(p)} places)`);
+  ok(g.stow(p, 'page', { pic: [1] }) && g.stow(p, 'page', { pic: [2] }) && g.placesIn(p) === 8, 'each page keeps a place of its own');
+  // throwing
+  const { x, y } = p; p.look = 0; let best = 0; for (let a = 0; a < 6.28; a += .1) { const d = g.levels[p.level].ray(p.x, p.y, a, 9); if (d > best) { best = d; p.look = a; } }
+  g.stow(p, 'bottle'); ok(g.hurl(p) === 'bottle' && g.flying.length === 1 && !p.bag.some(t => t.what === 'bottle'), 'T throws the loudest he has, a bottle, and it leaves the pack');
+  const f = g.flying[0], far = Math.hypot(f.x1 - x, f.y1 - y); ok(far > .4 && far <= R.throw.reach && far <= best, `it goes where he is looking, as far as ${R.throw.reach} m or the wall (${far.toFixed(1)} m)`);
+  g.take(); for (let k = 0; k < 120; k++) g.tick(1 / 60, {}); const ev = g.take(); ok(!g.flying.length && ev.some(e => e.type === 'smash') && !g.items(p.level, f.x1, f.y1, 1.5).some(o => o.what === 'bottle'), 'a bottle smashes where it lands, and is gone');
+  const bone = p.bag.find(t => t.what === 'bone'); g.hurl(p, bone.id); for (let k = 0; k < 120; k++) g.tick(1 / 60, {}); ok(g.items(p.level, p.x, p.y, 10).some(o => o.thing === bone), 'a bone lands and lies there, to be picked up again');
+  ok(Object.keys(R.throw.loud).sort().join() === 'bone,bottle,can,skull' && R.throw.loud.bottle > R.throw.loud.can && R.throw.loud.can > R.throw.loud.bone, 'a bottle is heard furthest, then a tin, then bones');
+  // the thing goes to the noise
+  { const T = g.thing; Object.assign(T, { mode: 'stalk', level: p.level, x: p.x + 6, y: p.y, after: p.id, lost: 0, decoy: 0 }); ok(g.noise(p.level, p.x + 9, p.y + 2, R.throw.loud.can) && T.sx === p.x + 9 && T.decoy === R.throw.lure, 'a noise it hears draws the thing to it');
+    ok(!g.noise(p.level, p.x + 60, p.y, R.throw.loud.bone), 'one too far off for it to hear does not'); }
+  // laying a trail
+  p.look = 1.1; const n0 = p.bag.filter(t => t.what === 'bone').length; ok(g.mark(p) === 'bone' && p.bag.filter(t => t.what === 'bone').length === n0 - 1, 'G lays a bone down');
+  const laid = g.items(p.level, p.x, p.y, 2).filter(o => o.what === 'bone').find(o => Math.abs(o.a - 1.1) < 1e-9); ok(!!laid, 'pointing the way he faces, where anybody can pick it up');
+  p.squeeze = true; ok(g.hurl(p) === null, 'there is no room to throw in a squeeze'); p.squeeze = false;
+  ok(!('weight' in R) && R.walk === C.RULES.walk, 'and nothing he carries slows him');
+}
+/* ---- lights (step 3 of the build order, 2026-12-01) ----
+   Batteries are found, not endless; a candle is the dimmest and lasts 15 minutes; the headlamp is hands free and a bit
+   brighter, and the hardest thing to find; the oil lantern burns 20 minutes on a full fill, lights all round, softer than
+   the flashlight and brighter than a candle. Ric's words are by RULES in core.js. */
+{ const g = C.create(map, { calm: true, game: 5 }), p = g.me, n = w => p.bag.filter(t => t.what === w), cells = () => n('cells').length, matches = () => n('matches').reduce((a, t) => a + t.n, 0);
+  p.climb = 0; p.lamp = true;
+  ok(cells() === 3 && matches() === 25 && g.kindOf(p) === 'torch', `he goes in with the flashlight, 3 sets of batteries and 25 matches (${cells()}, ${matches()})`);
+  p.charge = .1; ok(g.change(p) === true && cells() === 2, 'changing the batteries takes a set out of the pack');
+  for (let k = 0; k < 60 * 4; k++) g.tick(1 / 60, {}); ok(p.charge > .99 && p.lamp, 'and the light comes on again full');
+  p.bag = p.bag.filter(t => t.what !== 'cells'); ok(g.change(p) === 'none', 'with none left, there is nothing to change them with');
+  // the candle
+  const c = g.stow(p, 'candle', { left: 1, lit: false }); ok(g.light(p, c.id) === 'lit' && matches() === 24 && g.kindOf(p) === 'candle', 'a candle is lit with a match, and is the light in his hand');
+  ok(g.power(p) === 0 && g.glow(p) > 0 && g.shining(p), 'it has no beam, and gives light all round');
+  const behind = [p.x - Math.cos(p.look) * 1, p.y - Math.sin(p.look) * 1]; ok(g.litBy(p, ...behind) > 0, 'including behind him');
+  { const L = g.lights(p); ok(L.some(o => Math.hypot(o.x - p.x, o.y - p.y) < .01 && o.r === R.candle.r), 'and the picture is given it as a light'); }
+  for (let k = 0; k < 600; k++) g.tick(1, {}); ok(c.left > .3 && c.left < .4 && c.lit, `ten minutes burns two thirds of it (${c.left.toFixed(2)} left)`);
+  p.speed = 3; g.tick(1 / 60, { mx: 1, my: 0, run: true }); p.speed = 3; g.tick(1 / 60, {}); ok(!c.lit, 'running puts it out');
+  ok(g.toggle(p) === 'lit' && c.lit && matches() === 23, 'the light switch lights it again, with another match');
+  for (let k = 0; k < 400; k++) g.tick(1, {}); ok(!p.bag.includes(c) && g.kindOf(p) === 'torch', 'after fifteen minutes it is gone, and his hand is empty for the flashlight');
+  // the lantern and its oil
+  const L = g.stow(p, 'lantern', { oil: 0, lit: false }), o = g.stow(p, 'oil', { left: 1 }); ok(g.light(p, L.id) === 'dry', 'a lantern with no oil cannot be lit');
+  ok(g.light(p, o.id) === 'filled' && L.oil === 1 && !p.bag.includes(o), 'a flask fills it');
+  ok(g.light(p, L.id) === 'lit', 'and then it lights');
+  const cd = R.candle.i, ln = g.glow(p); ok(ln > cd && ln < 1 && R.lantern.r > R.candle.r && R.lantern.r < R.reach, `brighter than a candle, softer than the flashlight (${cd}, ${ln.toFixed(2)}, 1)`);
+  ok(g.litBy(p, p.x - Math.cos(p.look) * 2.5, p.y - Math.sin(p.look) * 2.5) > 0 || !g.sees(0, 0, p), 'and it lights the way behind him too');
+  for (let k = 0; k < 1190; k++) g.tick(1, {}); ok(L.lit, 'it burns a while');
+  for (let k = 0; k < 20; k++) g.tick(1, {}); ok(!L.lit && L.oil === 0 && p.bag.includes(L), 'and goes out after twenty minutes, the lantern still in the pack');
+  // set down burning
+  const c2 = g.stow(p, 'candle', { left: 1, lit: false }); p.use = null; g.light(p, c2.id); g.putDown(p, c2.id);
+  ok(c2.lit && g.kindOf(p) === 'torch' && g.lights(p).some(o => o.r === R.candle.r), 'a candle set down goes on burning where it lies, and lights round it');
+  { let it = null; for (let k = 0; k < 120 && !it; k++) { const q = g.nearby(p, 2); if (q && q.kind === 'item' && q.what === 'candle') it = q; else g.tick(1 / 60, {}); } if (it) { g.pickUp(p, it); ok(g.kindOf(p) === 'candle' && c2.lit, 'picked up burning, it is in his hand again'); } else ok(false, 'could find the candle he put down'); }
+  // the headlamp
+  const h = g.stow(p, 'headlamp', { charge: 1 }); ok(g.light(p, h.id) === 'headon' && g.kindOf(p) === 'head' && !c2.lit, 'putting the headlamp on puts the candle out');
+  ok(g.reachOf(p) > R.reach && R.head.bright > 1, `the headlamp carries further (${g.reachOf(p)} m) and is brighter`);
+  p.up = 0; ok(g.shining(p) && g.lifted(p) === 1, 'and it stays lit with his hands down, side on or crawling');
+  const was = p.charge; for (let k = 0; k < 430; k++) g.tick(1, {}); ok(h.charge === 0 && p.charge === was, 'a set lasts it seven minutes, the flashlight\'s set untouched');
+  ok(g.light(p, h.id) === 'headoff' && g.kindOf(p) === 'torch', 'off his head again, the flashlight is in his hand');
+  // going in again
+  for (const t of p.bag.filter(t => ['lantern', 'headlamp', 'candle'].includes(t.what))) g.putDown(p, t.id); g.goUp(p, 'left'); g.goDown(p, g.entrances[0].id); ok(cells() === 3 && matches() === 25, `going in again tops the pack up to 3 sets and 25 matches (${cells()}, ${matches()})`);
+}
+/* What a walk finds against what the light burns, searching everything passed: enough to go on, not plenty. And the
+   headlamp is the hardest thing to find. */
+{ const tot = { min: 0, sec: 0, headlamp: 0, lantern: 0, cells: 0 }, G = require('../ground.js');
+  for (const game of [1, 2]) { const g = C.create(map, { calm: true, game }); for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();
+    for (let x = b[0]; x < b[2]; x += 20) for (let y = b[1]; y < b[3]; y += 20) for (const o of l.around(x + 10, y + 10, 15)) if (o.search && !seen.has(o.id)) seen.set(o.id, o);
+    tot.min += G.survey(1859, L).metres / (1000 / 12);
+    for (const o of seen.values()) for (const t of g.box(o).slots) { if (!t) continue; if (t.what in tot) tot[t.what]++;
+      tot.sec += t.what === 'cells' ? R.charge : t.what === 'candle' ? R.candle.burn * t.left : t.what === 'oil' ? R.lantern.burn * t.left : t.what === 'lantern' ? R.lantern.burn * t.oil : t.what === 'headlamp' ? R.charge * t.charge : 0; } } }
+  const k = tot.sec / 60 / tot.min; ok(k > .9 && k < 1.6, `searching all you pass finds ${k.toFixed(2)} minutes of light a minute walked`);
+  ok(tot.headlamp > 0 && tot.headlamp < tot.lantern && tot.headlamp < tot.cells, `the headlamp is the rarest light (a headlamp per ${(tot.min / tot.headlamp) | 0} min walked, a lantern per ${(tot.min / tot.lantern) | 0}, batteries per ${(tot.min / tot.cells) | 0})`); }
+if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs: all ok');

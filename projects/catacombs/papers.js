@@ -1,0 +1,228 @@
+/* The backpack and what is in it: the 1859 sheet, folded; a notebook; a sketch
+   book; batteries. And the same sheet opened up above ground, to choose a way
+   in. All of it is held in the light of his flashlight, which here goes where
+   the mouse does, so nothing can be read in the dark. The world goes on while
+   any of it is open. What is written stays in this browser. */
+(function (root) {
+  "use strict";
+  const KEY = "catacombs:notebook", PAGES = 8;
+
+  /* ---- the pictures ----  drawn on the same coarse grid as everything below ground */
+  function art(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); const hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const r = (a, b, u, v, col) => { x.fillStyle = col; x.fillRect(a, b, u, v); };
+    // a filled shape with a dark line, three tones lit from the upper left, and a grain
+    const solid = (inside, cols, line = "#17100b", grain = .10) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inside(i, j)) continue; const e = !inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || !inside(i, j + 1); if (e) { r(i, j, 1, 1, line); continue; } const hi = !inside(i - 2, j) || !inside(i, j - 2), lo = !inside(i + 3, j) || !inside(i, j + 3), g = hash(i, j); r(i, j, 1, 1, cols[hi ? 2 : lo ? 0 : g < grain ? 0 : g > 1 - grain ? 2 : 1]); } };
+    const box = (a, b, u, v, k = 2) => (i, j) => { const p = Math.max(a + k - i, 0, i - (a + u - 1 - k)), q = Math.max(b + k - j, 0, j - (b + v - 1 - k)); return i >= a && j >= b && i < a + u && j < b + v && p * p + q * q <= k * k + .5; };
+    fn({ x, r, solid, box, hash, w, h }); return c; }
+  const LEATHER = ["#5a3a22", "#7f5632", "#a87a4a"], DARK = ["#3a2416", "#54371f", "#71502f"], PAPER = ["#bfae88", "#dccfae", "#efe6cb"], RED = ["#4d1a16", "#742a22", "#98433a"], GREEN = ["#36402f", "#4e5b42", "#6f7d5d"], STEEL = ["#55534e", "#86837b", "#bab6aa"], BONE = ["#8f7750", "#bfa676", "#e0cfa4"];
+  const pics = {
+    bag: () => art(190, 150, ({ r, solid, box, hash }) => {
+      solid((i, j) => box(14, 2, 162, 60, 22)(i, j), DARK, "#120b07"); for (let i = 28; i < 162; i += 5) r(i, 11, 3, 1, "#b08a58"); // the flap, thrown back
+      solid((i, j) => box(2, 64, 30, 68, 10)(i, j) || box(158, 64, 30, 68, 10)(i, j), LEATHER); solid((i, j) => box(14, 30, 162, 116, 16)(i, j), LEATHER); solid((i, j) => box(22, 38, 146, 78, 12)(i, j), ["#100a07", "#1a110b", "#241810"], "#0a0604", .2);
+      for (let i = 26; i < 164; i += 5) { r(i, 121, 3, 1, "#c29a62"); } r(84, 116, 22, 26, "#3a2416"); r(86, 118, 18, 22, "#5d3f24"); r(90, 126, 10, 8, "#b59a5a"); r(92, 128, 6, 4, "#3a2416");
+      r(4, 78, 26, 3, "#3a2416"); r(160, 78, 26, 3, "#3a2416"); for (let i = 5; i < 29; i += 4) { r(i, 82, 2, 1, "#c29a62"); r(i + 156, 82, 2, 1, "#c29a62"); }
+      for (let n = 0; n < 160; n++) { const a = 16 + hash(n, 1) * 158 | 0, b = 118 + hash(n, 2) * 26 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
+    }),
+    map: () => art(62, 74, ({ r, solid, box, hash }) => { solid(box(4, 2, 54, 70, 1), PAPER, "#4a3c26", .06); for (let n = 0; n < 26; n++) { let a = 8 + hash(n, 1) * 46 | 0, b = 6 + hash(n, 2) * 60 | 0; const c = n % 4 === 0 ? "#9b3a32" : n % 4 === 1 ? "#cf9f3c" : "#7d705a"; for (let k = 0; k < 9; k++) { if (a > 6 && a < 55 && b > 4 && b < 68) r(a, b, n % 4 === 1 ? 2 : 1, n % 4 === 1 ? 2 : 1, c); hash(n, k + 9) < .5 ? a++ : b += hash(n, k + 30) < .5 ? 1 : -1; } } r(31, 3, 1, 68, "#a8966e"); r(32, 3, 1, 68, "#f6efd8"); r(5, 36, 52, 1, "#a8966e"); r(5, 37, 52, 1, "#f6efd8"); r(18, 52, 2, 2, "#6a1712"); r(22, 56, 2, 2, "#6a1712"); r(20, 54, 2, 2, "#6a1712"); r(22, 52, 2, 2, "#6a1712"); r(18, 56, 2, 2, "#6a1712"); }),
+    notes: () => art(50, 66, ({ r, solid, box }) => { solid(box(8, 4, 38, 60, 1), PAPER, "#4a3c26"); solid(box(4, 2, 40, 60, 3), RED, "#1d0907"); r(9, 3, 2, 58, "#3b110e"); r(17, 14, 20, 12, "#dccfae"); r(17, 14, 20, 1, "#efe6cb"); r(19, 18, 14, 1, "#6b5c44"); r(19, 21, 10, 1, "#6b5c44"); r(36, 2, 2, 60, "#2a0d0a"); }),
+    draw: () => art(64, 58, ({ r, solid, box }) => { solid(box(6, 6, 54, 48, 1), PAPER, "#4a3c26"); solid(box(2, 4, 54, 48, 2), GREEN, "#12150f"); for (let j = 7; j < 50; j += 5) { r(2, j, 6, 2, "#1a1a18"); r(2, j, 6, 1, "#9c988c"); } for (const [a, b, u, v] of [[18, 18, 24, 1], [18, 18, 1, 16], [41, 18, 1, 9], [30, 27, 12, 1], [30, 27, 1, 12], [18, 34, 12, 1]]) r(a, b, u, v, "#c8cfb8"); for (let k = 0; k < 30; k++) { r(28 + k, 50 - k, 3, 2, k < 3 ? "#2a2724" : k < 6 ? "#d8b98a" : "#c08a2c"); r(28 + k, 49 - k, 2, 1, k < 6 ? "#e8d2ae" : "#e0ad4c"); } }),
+    // a stick of chalk, the colour of his coat
+    chalk: () => art(40, 16, ({ r, solid, box }) => { solid(box(2, 4, 36, 9, 3), ["#4f7a7e", "#70a0a2", "#98c4c2"], "#1d2c2e"); r(5, 6, 28, 1, "#b8dcd8"); r(30, 5, 6, 7, "#5d8c8e"); }),
+    // a page torn out of the sketchbook, folded once, with the drawing showing through
+    page: () => art(40, 46, ({ r, solid, box, hash }) => { solid(box(3, 2, 34, 42, 1), PAPER, "#4a3c26", .05); for (let k = 0; k < 6; k++) r(3 + (hash(k, 9) * 3 | 0) * 0, 3 + k * 7, 1, 3, "#8f8264"); r(20, 2, 1, 42, "#b3a37f"); for (let k = 0; k < 24; k++) r(8 + (hash(k, 1) * 24 | 0), 8 + (hash(k, 2) * 30 | 0), 2, 1, "#4a4440"); }),
+    // a first aid kit: a red tin with a white cross, a handle on top
+    kit: () => art(46, 38, ({ r, solid, box }) => { r(16, 1, 14, 3, "#2a2a26"); r(16, 1, 2, 7, "#2a2a26"); r(28, 1, 2, 7, "#2a2a26"); solid(box(2, 6, 42, 30, 3), ["#5e100c", "#9a1c16", "#c43226"], "#1e0604"); r(4, 8, 38, 2, "#d65040"); r(20, 12, 6, 20, "#efe7d6"); r(13, 19, 20, 6, "#efe7d6"); r(20, 12, 6, 1, "#fffaf0"); r(13, 19, 20, 1, "#fffaf0"); r(2, 22, 42, 1, "#3e0a08"); }),
+    bone: () => art(46, 22, ({ solid, box }) => solid((i, j) => box(6, 8, 34, 6, 2)(i, j) || box(2, 3, 9, 8, 3)(i, j) || box(2, 11, 9, 8, 3)(i, j) || box(35, 3, 9, 8, 3)(i, j) || box(35, 11, 9, 8, 3)(i, j), BONE, "#3a2c1a")),
+    skull: () => art(38, 40, ({ r, solid, box }) => { solid((i, j) => box(3, 2, 32, 26, 12)(i, j) || box(10, 24, 18, 13, 3)(i, j), BONE, "#3a2c1a"); solid(box(8, 15, 9, 8, 3), ["#1a120a", "#241a10", "#2e2216"], "#0e0905"); solid(box(21, 15, 9, 8, 3), ["#1a120a", "#241a10", "#2e2216"], "#0e0905"); r(18, 24, 2, 4, "#2a1e12"); for (let i = 13; i < 27; i += 4) r(i, 31, 1, 5, "#5a4a32"); }),
+    can: () => art(26, 34, ({ r, solid, box }) => { solid(box(3, 3, 20, 28, 3), STEEL, "#1c1b19"); r(4, 11, 18, 11, "#7a3a22"); r(4, 11, 18, 2, "#9a5234"); r(5, 5, 16, 1, "#d8d4c6"); r(5, 28, 16, 1, "#6a675f"); }),
+    bottle: () => art(22, 52, ({ r, solid, box }) => { solid((i, j) => box(3, 20, 16, 30, 4)(i, j) || box(8, 2, 6, 22, 1)(i, j), ["#1e3a22", "#33603c", "#5c8f62"], "#0c160e"); r(8, 2, 6, 3, "#8a6a3c"); r(5, 28, 12, 10, "#b9ad88"); r(6, 24, 1, 20, "#86b48a"); }),
+    cells: () => art(46, 40, ({ r, solid, box }) => { for (const [a, b] of [[3, 6], [17, 3], [31, 7]]) { solid(box(a, b, 12, 31, 2), ["#22221f", "#34342f", "#56564e"], "#0c0c0b"); r(a + 1, b + 4, 10, 8, "#b8742c"); r(a + 2, b + 4, 2, 8, "#e0a050"); r(a + 4, b - 2, 4, 3, "#bab6aa"); } r(1, 21, 44, 3, "#6f5a36"); r(1, 21, 44, 1, "#97805a"); }),
+    /* the lights (step 3, 2026-12-01): a box of matches open on its tray, a candle, a flask of lamp oil, the oil lantern on
+       its bail, and the headlamp on its strap */
+    matches: () => art(44, 26, ({ r, solid, box }) => { solid(box(2, 4, 40, 18, 2), ["#6a4a1e", "#9a6e2c", "#c4944a"], "#21160a"); r(4, 6, 36, 3, "#e8d8a8"); r(5, 7, 34, 1, "#3a2a12"); solid(box(10, 10, 32, 11, 1), ["#c8b88c", "#dccda2", "#efe4c2"], "#4a3c22", .04); for (let k = 0; k < 7; k++) { r(13 + k * 4, 12, 2, 7, "#b89a64"); r(13 + k * 4, 11, 2, 3, "#9a2a1a"); } }),
+    candle: () => art(20, 50, ({ r, solid, box }) => { solid(box(4, 14, 12, 34, 3), ["#b8aa80", "#dcd0aa", "#f0e8cc"], "#4a4030"); r(6, 14, 4, 6, "#f8f2dc"); r(9, 8, 2, 7, "#1e1812"); solid(box(13, 20, 3, 9, 1), ["#c8bc96", "#e4dab6", "#f4eed8"], "#4a4030"); }),
+    oil: () => art(34, 46, ({ r, solid, box }) => { solid(box(4, 12, 26, 32, 4), ["#2c3a2e", "#44584a", "#6a8070"], "#0e1410"); solid(box(12, 4, 10, 10, 2), STEEL, "#1c1b19"); r(14, 2, 6, 3, "#3a2a1a"); r(8, 22, 18, 12, "#c8b47a"); r(10, 25, 14, 2, "#6a4a1e"); r(10, 29, 10, 1, "#6a4a1e"); r(6, 14, 2, 26, "#88a090"); }),
+    lantern: () => art(40, 62, ({ r, solid, box }) => { for (let k = 0; k < 14; k++) { r(6 + k * 2, 8 - Math.round(Math.sin(k / 13 * 3.14) * 6), 2, 2, "#3a3632"); } solid(box(9, 8, 22, 8, 3), ["#6a4c1c", "#a07a34", "#d0aa60"], "#22180a"); solid(box(11, 16, 18, 24, 6), ["#8a7a52", "#c4b07a", "#efe0a8"], "#3a2e18", .03); r(19, 22, 2, 12, "#2a2014"); r(13, 18, 2, 18, "#fff4d0"); for (const a of [12, 26]) r(a, 16, 2, 24, "#5a4420"); solid(box(6, 40, 28, 16, 4), ["#6a4c1c", "#a07a34", "#d0aa60"], "#22180a"); r(10, 44, 20, 2, "#e0c070"); }),
+    headlamp: () => art(52, 34, ({ r, solid, box }) => { for (let i = 0; i < 48; i++) { const j = 20 + Math.round(Math.sin(i / 47 * 3.14) * -10); r(2 + i, j, 1, 4, "#2a2a30"); r(2 + i, j + 1, 1, 1, "#5a5a68"); } solid(box(16, 6, 20, 16, 4), ["#2c2c30", "#46464c", "#6a6a72"], "#0c0c0e"); solid(box(20, 9, 12, 10, 4), ["#a89a70", "#d8cca0", "#f4ecc8"], "#2a2418", .03); r(22, 11, 3, 3, "#ffffff"); }),
+    loop: () => art(22, 46, ({ r, solid, box }) => { solid((i, j) => box(3, 4, 16, 38, 5)(i, j) && !box(7, 9, 8, 28, 3)(i, j), DARK, "#120b07"); r(9, 4, 4, 5, "#86837b"); }),
+    // what can hang from the loop, standing on end
+    crowbar: () => art(22, 92, ({ r, solid, box }) => { solid(box(9, 8, 5, 80, 2), RED, "#1d0907"); solid((i, j) => box(9, 2, 5, 9, 2)(i, j) || box(13, 2, 6, 4, 1)(i, j), RED, "#1d0907"); solid(box(8, 84, 7, 6, 1), STEEL, "#1c1b19"); }),
+    pick: () => art(40, 92, ({ solid, box }) => { solid(box(17, 10, 6, 80, 2), LEATHER, "#1d1209"); solid((i, j) => box(3, 4, 34, 8, 3)(i, j) && (j > 5 || Math.abs(i - 20) < 13), STEEL, "#1c1b19"); }),
+    knife: () => art(22, 60, ({ solid, box }) => { solid(box(8, 34, 7, 22, 2), LEATHER, "#1d1209"); solid((i, j) => box(8, 4, 7, 32, 2)(i, j) && (j > 8 || i < 12), STEEL, "#1c1b19"); }),
+    bar: () => art(22, 100, ({ solid, box }) => { solid(box(8, 4, 6, 92, 2), ["#5a3018", "#8a5230", "#b07040"], "#1d1209"); })
+  };
+
+  /* The sheet as eight panels on hinges: four columns, each carried by the one before, each with its lower half hinged
+     on its upper. Each panel has the map on its face and plain paper on its back. */
+  function folds() {
+    const FW = 1290 / 4, FH = 930 / 2, pan = (c, r) => `<div class="pp-pan" data-r="${r}" style="top:${r * FH}px"><i class="f" style="background-position:${-c * FW}px ${-r * FH}px"></i><i class="b"></i><i class="sh"></i><i class="shb"></i></div>`;
+    let h = ""; for (let c = 3; c >= 0; c--) h = `<div class="pp-col" data-c="${c}" style="left:${c ? FW : 0}px">${pan(c, 0)}${pan(c, 1)}${h}</div>`; return h;
+  }
+  function Papers(el, world, sheet, hooks) {
+    el.innerHTML = `
+      <div class="pp-pack" hidden><div class="pp-find" hidden><div class="pp-in"></div><h2></h2><div class="pp-slots"></div><p role="status"></p></div><div class="pp-bag"><div class="pp-pic" data-p="bag"></div>
+        <button class="pp-it" data-o="map" style="left:15%;top:5%;width:30%"><div class="pp-pic" data-p="map"></div><span>Map</span></button>
+        <button class="pp-it" data-o="notes" style="left:43%;top:12%;width:21%"><div class="pp-pic" data-p="notes"></div><span>Notebook</span></button>
+        <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
+        <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
+        <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
+      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div>
+        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg></div></div></div></div>
+      <div class="pp-book" hidden><div class="pp-cover">
+        <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
+        <div class="pp-page pp-draw" hidden><canvas width="1000" height="700" aria-label="A page to draw on"></canvas><div class="pp-tools"><button data-a="pencil">Pencil</button><button data-a="red">Red</button><button data-a="rub">Eraser</button><button data-a="undo">Undo</button><button data-a="tear">Tear out</button><span class="pp-gap"></span><button data-a="prev" aria-label="Page before">‹</button><span class="pp-no"></span><button data-a="next" aria-label="Next page">›</button></div></div></div></div>
+      <div class="pp-dark"></div><p class="pp-off" role="status"></p><h2 class="pp-ask" hidden></h2>
+      <button class="pp-close">Put away</button>`;
+    const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), text = $("textarea"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), shut = $(".pp-close");
+    el.querySelectorAll("[data-p]").forEach(d => d.append(pics[d.dataset.p]()));
+    let open = null, z = 1, x = 0, y = 0, tool = "pencil", page = 0, line = null, closing = 0, mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my;
+    let data = { text: "", pages: Array.from({ length: PAGES }, () => []) };
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.text === "string" && Array.isArray(d.pages)) { data.text = d.text; d.pages.slice(0, PAGES).forEach((p, i) => { if (Array.isArray(p)) data.pages[i] = p.filter(s => s && Array.isArray(s.p)); }); } } catch (e) {}
+    text.value = data.text; let later = 0; const save = () => { clearTimeout(later); later = 0; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }, keep = () => { clearTimeout(later); later = setTimeout(save, 300); };
+    addEventListener("pagehide", () => { if (later) save(); });
+    text.oninput = () => { data.text = text.value; keep(); };
+    addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }); addEventListener("pointerdown", e => { mx = e.clientX; my = e.clientY; });
+
+    /* ---- the map ---- */
+    const PW = 1290, PH = 930;                               // the sheet's size on screen at 1:1
+    const onSheet = (a, b) => [(a - sheet.x) / sheet.w * PW, (b - sheet.y) / sheet.h * PH];
+    /* ---- unfolding it ----
+       Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make
+       the animation smooth and realistic". The sheet is a packet in the middle of the screen, a quarter wide and half
+       high: the fan opens a quarter at a time, each swinging out on its hinge from the one before (so the last are
+       carried by the first, as paper is), then the lower half swings down. The paper is kept centred on the screen as
+       it grows, faces turned away from the light are darker, and the back of the paper shows while a fold is past
+       upright. Times in seconds, each hinge eased in and out. */
+    const cols = [...el.querySelectorAll(".pp-col")], lows = [...el.querySelectorAll('.pp-pan[data-r="1"]')], rise = $(".pp-rise"), FW = PW / 4, FH = PH / 2, UNF = 1.75;
+    const ease = v => v <= 0 ? 0 : v >= 1 ? 1 : v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2, stage = (t, a, b) => ease((t - a) / (b - a));
+    let uf = -1;
+    function fold(t) {
+      const A = [0, 178 * (1 - stage(t, .2, .7)), -178 * (1 - stage(t, .5, 1)), 178 * (1 - stage(t, .8, 1.3))], B = -178 * (1 - stage(t, 1.18, UNF)), rad = Math.PI / 180;
+      let g = 0, x = FW, lo = 0, hi = FW; const cosB = Math.cos(B * rad), down = (1 - Math.abs(cosB)) * .5;
+      cols.forEach((c, k) => { if (k) { c.style.transform = `rotateY(${A[k]}deg)`; g += A[k]; x += FW * Math.cos(g * rad); lo = Math.min(lo, x); hi = Math.max(hi, x); }
+        const sh = (1 - Math.abs(Math.cos(g * rad))) * .55; for (const s of c.querySelectorAll(':scope > .pp-pan .sh, :scope > .pp-pan .shb')) s.style.opacity = sh.toFixed(3); });
+      for (const p of lows) { p.style.transform = `rotateX(${B}deg)`; for (const s of p.querySelectorAll(".sh,.shb")) s.style.opacity = Math.min(.7, +s.style.opacity + down).toFixed(3); }
+      const h = FH + FH * Math.max(0, cosB), k0 = stage(t, 0, .2);
+      rise.style.transform = `translate(${PW / 2 - (lo + hi) / 2}px,${PH / 2 - h / 2}px) scale(${.9 + .1 * k0})`; rise.style.opacity = k0.toFixed(3);
+    }
+    function flat() { uf = -1; for (const c of cols) c.style.transform = ""; for (const p of lows) p.style.transform = ""; for (const s of el.querySelectorAll(".pp-pan .sh,.pp-pan .shb")) s.style.opacity = 0; rise.style.transform = rise.style.opacity = ""; map.classList.add("flat"); }
+    function unfold() { map.classList.remove("flat", "out"); if (matchMedia("(prefers-reduced-motion:reduce)").matches) return flat(); uf = 0; fold(0); }
+    for (const e of world.entrances) { const b = document.createElement("button"), [a, d] = onSheet(e.px, e.py); b.className = "pp-way"; b.style.left = a + "px"; b.style.top = d + "px"; b.innerHTML = "<i></i><span></span>"; b.lastChild.textContent = e.name; if (a > PW * .8 || e.id === "catacombes") b.classList.add("left"); b.onclick = () => { if (open === "choose") hooks.enter(e.id); }; $(".pp-ways").append(b); }
+    const place = () => { paper.style.transform = `translate(${x}px,${y}px) scale(${z})`; paper.style.setProperty("--k", 1 / Math.pow(z, .8)); };
+    function keepIn() { const m = 120; x = Math.min(innerWidth - m, Math.max(m - PW * z, x)); y = Math.min(innerHeight - m, Math.max(m - PH * z, y)); }
+    function spot(p) { return onSheet(p.x * world.scale, p.y * world.scale); }
+    const P = new Map();
+    hold.onpointerdown = e => { if (e.target.closest(".pp-way") && open === "choose") return; P.set(e.pointerId, [e.clientX, e.clientY]); try { hold.setPointerCapture(e.pointerId); } catch (_) {} };
+    hold.onpointermove = e => { const a = P.get(e.pointerId); if (!a) return; const gap = () => { const n = [...P.values()]; return Math.hypot(n[0][0] - n[1][0], n[0][1] - n[1][1]); }, two = P.size === 2, g = two ? gap() : 0; x += (e.clientX - a[0]) / P.size; y += (e.clientY - a[1]) / P.size; a[0] = e.clientX; a[1] = e.clientY; if (two && g) { const n = [...P.values()]; zoom((n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2, gap() / g); } keepIn(); place(); };
+    hold.onpointerup = hold.onpointercancel = e => P.delete(e.pointerId);
+    function zoom(px, py, k) { const o = z; z = Math.max(.22, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
+    hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
+
+    /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
+    const arm = $(".pp-arm"), armPics = {}; let shown = null;
+    function tick(dt = .016, p = world.me) {
+      if (!open) return; if (open === "search") { look(p); if (!open) return; }
+      if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (uf >= UNF) flat(); else fold(uf); }
+      if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } const k = 1 - Math.exp(-dt * 9); lx += (mx - lx) * k; ly += (my - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
+      const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
+      if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
+      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = on ? (p.level ? "You are on the lower level." : "") : "You're off the map."; off.classList.toggle("gone", !on);
+      if (on) { const [a, b] = spot(p); mark.style.left = a + "px"; mark.style.top = b + "px"; mark.querySelector(".dir").style.transform = `rotate(${p.look}rad)`; }
+    }
+
+    /* ---- the books ---- */
+    function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
+    function stroke(s) {
+      const p = s.p; c.globalCompositeOperation = s.t === "rub" ? "destination-out" : "source-over"; c.lineCap = c.lineJoin = "round"; c.strokeStyle = s.t === "red" ? "rgba(150,40,30,.82)" : "rgba(45,42,40,.80)"; c.lineWidth = s.t === "rub" ? 26 : 2.6;
+      c.beginPath(); c.moveTo(p[0], p[1]); if (p.length < 4) c.lineTo(p[0] + .1, p[1]); for (let i = 2; i + 3 < p.length; i += 2) c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); if (p.length >= 4) c.lineTo(p[p.length - 2], p[p.length - 1]); c.stroke();
+    }
+    function paint() { c.clearRect(0, 0, cv.width, cv.height); for (const s of viewing ? viewing.pic : data.pages[page]) stroke(s); c.globalCompositeOperation = "source-over"; }
+    /* Where the pointer is on the page. The canvas is fitted inside its box (object-fit: contain), so the drawing
+       can be narrower or shorter than the box; measured against the box, a mark at the edge landed an inch in
+       toward the middle (Ric, 2026-11-30). Measure against the picture itself. */
+    const at = e => { const r = cv.getBoundingClientRect(), k = Math.min(r.width / 1000, r.height / 700), x0 = r.left + (r.width - 1000 * k) / 2, y0 = r.top + (r.height - 700 * k) / 2; return [Math.round((e.clientX - x0) / k), Math.round((e.clientY - y0) / k)]; };
+    cv.onpointerdown = e => { if (e.button || viewing) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} line = { t: tool, p: at(e), id: e.pointerId }; data.pages[page].push(line); paint(); };
+    cv.onpointermove = e => { if (!line || e.pointerId !== line.id) return; const [a, b] = at(e), p = line.p; if (Math.hypot(a - p[p.length - 2], b - p[p.length - 1]) > 2.5) { p.push(a, b); paint(); } };
+    cv.onpointerup = cv.onpointercancel = e => { if (line && e.pointerId === line.id) { delete line.id; line = null; keep(); } };
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (dragged) { dragged = false; return; } if (b.dataset.o) return take(b.dataset.o);
+      if (b.dataset.k) { if (e.detail === 0) take1(+b.dataset.k); return; } if (open === "search" && b.dataset.t) return;
+      if (b.dataset.t) { const t = world.me.bag.find(q => q.id === b.dataset.t); if (!t) return; if (t.what === "page") { viewing = t; return openUp("draw"); } if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; } return hooks.use(t); }
+      if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); });
+    /* Take something out of the pack. */
+    function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); }
+    /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
+       pack. A tap uses it; dragged off the pack, it is put down at his feet (Ric, 2026-11-30: "Drag it out of the
+       pack"). The weapon on its loop can be dragged off the same way. */
+    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp" };
+    /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
+    const STATE = { matches: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), oil: t => (t.left < .5 ? " (half full)" : ""),
+      lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
+    /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
+       kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
+       off puts that one down. */
+    const SLOTS = [[18, 41], [35, 44], [52, 41], [69, 44], [22, 56], [39, 59], [56, 56], [73, 59], [18, 71], [35, 74], [52, 71], [69, 74]];
+    function fill() {
+      own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
+      for (const t of world.me.bag) { const k = stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
+      groups.slice(0, SLOTS.length).forEach((g, i) => {
+        const t = g.find(q => q.lit) || g[0], b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l}%;top:${tp}%;width:${t.what === "chalk" ? 12 : 14}%`;
+        const d = document.createElement("div"); d.className = "pp-pic"; d.append(pics[t.what] ? pics[t.what]() : pics.page()); const sp = document.createElement("span");
+        sp.textContent = NAME[t.what] + (g.length > 1 ? ` ×${g.length}` : "") + (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : ""); b.append(d, sp); own.append(b); });
+    }
+    /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
+       pack. What turns up is dragged into the pack; by the keyboard, Enter on it takes it. */
+    const find = $(".pp-find"), slotsEl = $(".pp-slots"), findSay = find.querySelector("p"); let cells = [], now = null;
+    function lay(b) {
+      slotsEl.textContent = ""; cells = b.slots.map((t, k) => { const s = document.createElement("button"); s.className = "pp-slot"; s.dataset.k = k; const i = document.createElement("i"), d = document.createElement("div"), n = document.createElement("span"), v = root.CatacombsThings ? root.CatacombsThings.cover(b.what, k + Math.floor(b.s * 60)) : document.createElement("div"); d.className = "pp-pic"; v.classList.add("pp-cov"); s.append(d, n, v, i); slotsEl.append(s); return { s, i, d, n, v, was: undefined }; });
+      find.querySelector("h2").textContent = hooks.title ? hooks.title(b.what) : ""; find.dataset.what = b.what; slotsEl.style.setProperty("--n", b.slots.length === 4 ? 2 : 3);
+      // what it is the inside of, at the same size of pixel as the pack
+      const pic = $(".pp-in"); pic.textContent = ""; if (root.CatacombsThings) { const z = find.getBoundingClientRect(), px = innerWidth < 700 ? 2.4 : 3; pic.append(root.CatacombsThings.panel(b.what, (find.offsetWidth || z.width || 300) / px, (find.offsetHeight || z.height || 300) / px)); }
+    }
+    function look(p) {
+      const o = p.into; if (!o) return openUp(null); const b = world.box(o); if (now !== b) { now = b; lay(b); }
+      const part = 1 - p.search / world.RULES.slot;
+      cells.forEach((c, k) => {
+        const t = k < b.shown ? b.slots[k] : undefined, st = k < b.shown ? (t ? "has" : "empty") : k === b.shown ? "busy" : "shut";
+        const done = st === "busy" ? Math.max(0, Math.min(1, part)) : st === "shut" ? 0 : 1; c.i.style.width = (st === "busy" ? done * 100 : 0) + "%"; if (c.done !== done) { c.done = done; c.v.style.clipPath = `inset(0 0 ${done * 100}% 0)`; c.v.style.transform = `translateY(${-done * 16}%) rotate(${st === "busy" ? Math.sin(done * 19) * 2.4 : 0}deg)`; } if (c.was === t && c.st === st) return;
+        if (drag && drag.slot === k && c.was !== t) letGo(); c.was = t; c.st = st; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = t ? NAME[t.what] || "" : ""; if (t && pics[t.what]) c.d.append(pics[t.what]());
+        c.s.setAttribute("aria-label", t ? NAME[t.what] + ". Enter takes it." : st === "empty" ? "Nothing" : st === "busy" ? "Searching" : "Not searched yet"); c.s.disabled = !t;
+      });
+      const got = b.slots.some(t => t), line = b.shown < b.slots.length ? (world.lightOf(p) < .05 ? "By feel, in the dark." : "") : got ? "That's everything." : hooks.none ? hooks.none(b) : ""; if (findSay.textContent !== line) findSay.textContent = line;
+    }
+    const take1 = k => { if (hooks.grab && hooks.grab(k)) { fill(); look(world.me); } };
+    const loop = $(".pp-loop"); let drag = null, dragged = false;
+    bag.addEventListener("pointerdown", e => { const s = open === "search" && e.target.closest(".pp-slot.has"), b = s || e.target.closest("[data-t]") || (e.target.closest(".pp-loop") && world.me.arm ? loop : null); if (!b || e.button || (drag && e.pointerId !== drag.pid)) return; letGo(); drag = { pid: e.pointerId, id: b === loop ? "arm" : b.dataset.t, slot: s ? +s.dataset.k : -1, x: e.clientX, y: e.clientY, from: b, ghost: null }; dragged = false; });
+    addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.pid) return; if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { const src = (drag.from === loop && drag.from.querySelector(".pp-arm canvas")) || drag.from.querySelector("canvas"), g = src.cloneNode(true); g.getContext("2d").drawImage(src, 0, 0); const r = drag.from.getBoundingClientRect(); g.className = "pp-ghost"; g.style.width = r.width + "px"; el.append(g); drag.ghost = g; drag.from.style.opacity = .25; }
+      if (drag.ghost) { drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px"; const r = $(".pp-bag").getBoundingClientRect(), outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; drag.ghost.classList.toggle("out", drag.slot >= 0 ? !outside : outside); } });
+    addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.pid) return;   // another finger lifting is nothing to do with it
+      const d = drag; drag = null; if (!d.ghost) return; dragged = true; setTimeout(() => { dragged = false; }, 0); d.ghost.remove(); d.from.style.opacity = ""; const r = $(".pp-bag").getBoundingClientRect(), off = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; if (d.slot >= 0) { if (!off) take1(d.slot); } else if (off) { hooks.drop(d.id); fill(); } });
+    // a touch the browser takes for a scroll is cancelled: put the thing back rather than leave its picture hanging
+    // (and so is one the pack closes on, when he is hit: it was never let go of, so it is not put down)
+    const letGo = () => { if (!drag) return; if (drag.ghost) { drag.ghost.remove(); drag.from.style.opacity = ""; } drag = null; };
+    addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.pid) letGo(); });
+    marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; world.me.mark = b.dataset.m; hooks.marked(b.dataset.m); });
+    /* A page taken out of the pack is looked at, not drawn on. */
+    let viewing = null;
+
+    function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
+    function openUp(what, say) {
+      clearTimeout(closing); letGo(); const was = open; open = what; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
+      bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
+      if (!was) { lx = mx; ly = my; }
+      if (what === "map" || what === "choose") {
+        z = Math.min(1.15, Math.max(.34, Math.min(innerWidth * .94 / PW, innerHeight * (what === "choose" ? .74 : .86) / PH))); if (innerWidth < 700) z = .37; x = (innerWidth - PW * z) / 2; if (innerWidth < 700) x = innerWidth / 2 - PW * z * .554; y = (innerHeight - PH * z) / 2 + (what === "choose" ? 14 : 0);
+        if (innerWidth < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = innerWidth / 2 - a * z; y = innerHeight / 2 - b * z; }
+        place(); unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
+      } else if (what === "pack") { fill(); anim(bag, "lift"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
+      else if (what === "search") { fill(); anim(bag, "lift"); }
+      else { anim(book, "lift"); show(); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
+      tick(.5);
+    }
+    /* Down out of sight before it is gone. */
+    function away() { if (!open) return; if (open === "choose") return hooks.back(); const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(null), 260); }
+    shut.onclick = away;
+    // `unfoldAt(t)` holds the unfolding at t seconds, for looking at it a frame at a time (tests and the console)
+    return { open: openUp, away, take, tick, fill, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+  }
+  root.CatacombsPapers = Papers;
+})(self);

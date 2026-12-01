@@ -931,7 +931,13 @@ nobody had linked was a page nobody could find.
   `projects/world-builder/test/travel.test.mjs` runs in the quick checks. Destination names are
   grouped into stable categories by `test/day.mjs` so names do not distort day measurements.
   
-- **`projects/dads-race/` (HERMISCUS) is the one project with no room.** It is the
+- **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
+  `PROJECTS`, the search, the sitemap or `latest.js`. One sheet of the real Paris catacombs, life size,
+  walkable, inside a quarry of four floors and about 87 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
+  about it: **ask before making**. Its `README.md` has what he settled; the rules (`core.js`) never draw,
+  because a first-person view will share them. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), and walks the
+  top to the end through shafts: a change to `LEVELS` in `ground.js` that breaks either goes red.
+- **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The
   website only ever runs its demo**: the real Supabase key lives in the git-ignored
