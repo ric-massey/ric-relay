@@ -83,7 +83,7 @@
        find weapons. And they need to be hard to find"). They are found by searching, and seldom. */
     slot: 1, slotDark: 2,             // s to turn over each place in something, one at a time, with a light and without
     /* How many places each thing has to look in, and what else can be in one (weights; `none` is nothing). Chosen. */
-    slots: { body: 4, skeleton: 3, bag: 4, chest: 6, crate: 5, barrel: 3, bucket: 2, cart: 4, trash: 5, mattress: 2, sleepingbag: 3 },
+    slots: { body: 4, skeleton: 3, bag: 4, chest: 6, crate: 5, barrel: 3, bucket: 2, cart: 4, trash: 5, mattress: 2, sleepingbag: 3, ankou: 6 },
     stuff: {
       body: { none: 5, chalk: .7, bottle: .8, kit: .25, cells: .28, matches: .3, candle: .1, headlamp: .05 }, skeleton: { none: 3, bone: 4, skull: 1, candle: .1, matches: .06 },
       bag: { none: 4, can: 1.2, bottle: 1, chalk: .8, kit: .4, cells: .4, matches: .42, candle: .21, oil: .06, headlamp: .06 },
@@ -94,6 +94,8 @@
       // get and find"). All chosen; the test measures what light a walk finds against what it burns.
       barrel: { none: 4, bottle: 2, bone: .4, oil: .56 }, bucket: { none: 3, chalk: 1.2, bone: .3, candle: .21 }, cart: { none: 5, bone: 1.2, skull: .3, chalk: .4, can: .3, oil: .16, lantern: .12, candle: .14 },
       trash: { none: 5, can: 2.4, bottle: 1.6, chalk: .2, cells: .32, matches: .3, candle: .17 }, mattress: { none: 4, bottle: .6, can: .5, kit: .3, cells: .16, candle: .14, matches: .18 },
+      // the Ankou's cart: what the dead had on them (mobs.js, batch 3)
+      ankou: { none: 2, cells: 2, kit: 1, chalk: 1, candle: 1, matches: 1, bottle: .5 },
       sleepingbag: { none: 4, can: 1, bottle: .6, chalk: .4, kit: .4, cells: .24, candle: .17, matches: .24, headlamp: .05 }
     },
     // chance there is a weapon in it. The new containers are as stingy as the old (an iron bar in a cart, a knife under
@@ -102,7 +104,7 @@
        "Slowly, once left (about 20 minutes)", 2026-12-01): a searched route stays poor a while, then has new things in
        it, by new dice. Both numbers chosen. */
     refill: 1200, refillNear: 12,
-    luck: { body: .16, skeleton: .07, chest: .22, crate: .13, bag: .18, barrel: .04, bucket: 0, cart: .08, trash: .04, mattress: .06, sleepingbag: .06 }
+    luck: { ankou: .35, body: .16, skeleton: .07, chest: .22, crate: .13, bag: .18, barrel: .04, bucket: 0, cart: .08, trash: .04, mattress: .06, sleepingbag: .06 }
   };
   const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
   const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -417,7 +419,7 @@
       for (const o of entrances) if (o.level === p.level) see(o);
       for (const o of items(p.level, p.x, p.y, 2)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < (best && (best.kind === "way" || best.kind === "well") ? 1.1 : Math.min(bd + .25, 1.1))) { bd = d; best = o; } }   // a thing at his feet wins over the hole he is standing by
       // something to go through: close enough to reach into, and not already gone through by anybody
-      for (const o of levels[p.level].around(p.x, p.y, 2.5)) if (o.search && !bare(o)) { const d = Math.hypot(o.x - p.x, o.y - p.y) - (o.k ? o.R : o.R * .55); if (d < Math.min(bd, .75)) { bd = d; best = o; } }
+      for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])]) if (o.search && !bare(o)) { const d = Math.hypot(o.x - p.x, o.y - p.y) - (o.k ? o.R : o.R * .55); if (d < Math.min(bd, .75)) { bd = d; best = o; } }
       return best;
     }
     /* Do the thing there is to do here. */
@@ -712,7 +714,10 @@
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
     var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, game, h32: Ground.h32,
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
-      setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box }) : null;
+      setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box, leaveOff,
+      drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); },
+      /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
+      wayUp: (L, x, y) => { let best = null, bd = 1e9; const c = L === 0 ? entrances : levels[L].around(x, y, 45).filter(o => o.kind === "well" && o.to < L); for (const o of c) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = [o.x, o.y]; } } return best; } }) : null;
     return { RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };

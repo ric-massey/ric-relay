@@ -15,7 +15,14 @@ surfaces, each character's footsteps, attacks and voice, the Choir's praying, do
 lights and the full designed cast. Checklist only (Ric, 2026-12-01: "Don't make the
 sounds yet"); it does not authorize creating or implementing audio.
 
-[SOUND-SOURCES-BATCH-1.md](SOUND-SOURCES-BATCH-1.md) lists 18 CC0 recording
+Source research now lives **beside each matching item in that checklist** (Ric,
+2026-12-01: "getting the links putting them next to the item they are covering").
+It includes 143 individually checked CC0 download sources across the whole list,
+with direct matches, layer materials, playback rules and unresolved performances
+distinguished. These are description-and-license-checked candidates; listening
+selection and implementation are still pending.
+
+[SOUND-SOURCES-BATCH-1.md](SOUND-SOURCES-BATCH-1.md) keeps the earlier 18 CC0 recording
 candidates for the first audio step: footsteps, water, clothing and movement,
 including ladders. Ric requested source research later on 2026-12-01; the file has
 original download links, individual license checks, proposed uses and remaining
@@ -217,6 +224,30 @@ area" has nothing to keep you out of yet), the one who hums, the cross and the t
 sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
 far ahead the swallower lies), `mobs.js` says so.
 
+### Who is down there: batch 3 (2026-12-01)
+
+The rest of the second floor that needs no words:
+
+- **Cataphiles** (1): alive and harmless, on the first floor and the second. Up to three about on each floor someone is
+  on, coming from out of sight and going home when nobody is near; they wander (on the surveyed sheet, which nothing
+  routes over, they walk on down the way they face) and sit for a while. Their headlamps light them. Stand still by
+  one, looking at him, for a second and he points a whole arm toward the nearest way up, right about two times in
+  three. Swing at one and he runs. Their talk, which says who else they have seen, is sound, so left out.
+- **The acolyte** (14): one walks a district in each part of the second floor (`acolyte1` in the lower quarry,
+  `acolyte2` in the old workings), in a brown habit with the hood a hole and a tray of candles, lighting a candle in a
+  niche every 6 m. Each burns twenty minutes and shrinks, so the trail says how long ago he passed; it goes out
+  behind. He hears at two thirds of the usual distances and his eyes are bandaged, so a light means nothing. Heard,
+  he pinches out the candle and listens half a minute; heard again, he screams (sound, left out), and what it does is
+  kept: the thing comes. Kill one and there is one candle on him; another walks the district an hour later.
+- **The Ankou** (22): a district of the old workings. Very tall, black rags, a hat so wide it is most of him, a scythe
+  with the blade the wrong way, and a two-wheeled cart with the dead on it in their own coats. He walks and kneels, and
+  turns round 8 to 40 seconds apart, stopping half a second before (the creak stopping is sound; the stopping is
+  drawn). Rob the cart from behind: E, and it is searched like anything else (`RULES.stuff.ankou`: what the dead had,
+  weapons one time in three). Seen stealing: his close-up, you are off the cart, and after a moment to turn he comes
+  after you, no faster than you and never out of his galleries. He knows you after: if he ever sees you again, one cut.
+  Stand in his way and he waits ten seconds for you to move. Dying near him putting your things on the cart is not
+  built yet.
+
 ### Who is down there: batch 2 (2026-12-01)
 
 Ric: "Push everything. When your at 99% on tokens or you finish": so the batches go on without stopping to play each,
@@ -249,8 +280,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   Nobody who did not see him die sees any of it. He is back in another room two hours later.
 - The close-ups 45, 15 and 47 are copied in with the rest (`make-closeups.mjs`).
 
-Still to come: the rest of the second floor (cataphiles, the spiritists, La Voisin, the acolyte, the White Lady, the
-Ankou), the third and fourth floors, the one who hums, the cross and the totem, and the small things that moved.
+Still to come: the second floor's ones you deal with (the spiritists, La Voisin, the White Lady), the third and fourth floors, the one who hums, the cross and the totem, and the small things that moved.
 
 ### Four floors (2026-12-01)
 

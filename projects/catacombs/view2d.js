@@ -206,6 +206,8 @@ void main(){
     function air(c, p, gx, gy, t, li) {
       const MS = world.mobs.state, now = world.time;
       for (const k of MS.candles) if (k.level === p.level && now < k.out) { c.fillStyle = "rgb(255,214,120)"; c.fillRect(Math.round(k.x / MM - gx), Math.round(k.y / MM - gy) - 1, 1, 2); }
+      // the acolyte's candles in the niches: tall when new, stubs near twenty minutes, out once he has pinched them
+      for (const k of MS.niches) if (k.level === p.level && Math.abs(k.x - p.x) < 20 && Math.abs(k.y - p.y) < 20) { const age = (now - k.t) / world.mobs.MOBS.acolyte.burn, on = !k.out && age < 1; if (!on && age > 1.4) continue; const X = Math.round(k.x / MM - gx), Y = Math.round(k.y / MM - gy); c.fillStyle = "rgb(214,204,176)"; c.fillRect(X, Y, 1, age < .5 ? 2 : 1); if (on) { c.fillStyle = "rgb(255,214,120)"; c.fillRect(X, Y - 1, 1, 1); } }
       for (const m of MS.reader) if (m.level === p.level && m.phase !== "dead") for (let n = 0; n < 5; n++) { const a = n / 5 * 6.283 + .3; c.fillStyle = "rgb(255,214,120)"; c.fillRect(Math.round((m.x + Math.cos(a) * .95) / MM - gx), Math.round((m.y + Math.sin(a) * .95) / MM - gy) - 1, 1, 2); }
       // dust off a bone wall somebody is running against, and at one and a half seconds the skulls rattle
       for (const d of MS.dust) if (d.level === p.level) { const k = bright(p, d.x, d.y, li); if (k < .05) continue; c.globalAlpha = Math.min(.8, k) * (1 - (now - d.t) / 1.5); c.fillStyle = d.rattle ? "rgb(200,184,150)" : "rgb(150,138,116)"; c.fillRect(Math.round(d.x / MM - gx + (d.rattle ? Math.sin(t * 60) : 0)), Math.round(d.y / MM - gy + (now - d.t) * 6), 1, 1); } c.globalAlpha = 1;
@@ -399,6 +401,10 @@ void main(){
         for (const m of MS.reader) if (m.level === p.level && (world.sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
         for (const o of MS.pieces) if (o.who === p.id && o.level === p.level) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
         for (const o of MS.mares) if (o.level === p.level && (o.kill || o.run === p.id)) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
+        // batch 3: cataphiles (their headlamps light them), acolytes, the Ankou and his cart
+        for (const m of MS.cataphiles) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, .5)), m.x, m.y);
+        for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && world.sees(m.x, m.y, p)) put(paint.acolyte(m, b, t), m.x, m.y); }
+        for (const m of MS.ankou) if (m.level === p.level) { const bc = lit(m.cx, m.cy, 0); if (bc > .012) put(paint.ankoucart({ dir: Math.atan2(m.y - m.cy, m.x - m.cx) }, bc, t), m.cx, m.cy); const b = lit(m.x, m.y, 0); if (b > .012) put(paint.ankou(m, b, t), m.x, m.y); }
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };

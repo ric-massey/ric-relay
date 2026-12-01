@@ -34,6 +34,10 @@
     seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 5, fold: 120, corner: .9, fast: 3.5 },
     walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, home: 60, down: 4 },
     reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 1.6 },
+    /* Batch 3: the rest of the second floor that needs no words. */
+    cataphile: { n: 3, walk: 1.1, sit: [15, 50], point: 4, right: 2 / 3, flee: 3, home: 140 },
+    acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30 },
+    ankou: { walk: .8, cart: 1.3, turn: [8, 40], look: 3, sees: 10, wait: 10, chase: 2.2, kneel: [30, 60] },
     near: 60   // where nobody is within this many metres, the residents are not stepped (the mockup's "Online")
   };
   const VISITORS = ["thing", "buried", "swallower", "wax"];
@@ -41,7 +45,7 @@
 
   function create(w) {
     const R = w.RULES, rnd = w.rnd, now = w.now, events = w.events;
-    const state = { buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [] };
+    const state = { buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -235,7 +239,9 @@
        Drawn when the world starts and kept, so people can learn it: one district each for the Seven and the man
        reading on the second floor, and every bone district on any floor below the first is the wall dead's. Later
        batches add their own residents the same way, without moving these. */
-    const RES = { seven: { level: 1, ok: c => ["remote", "trodden", "work"].includes(c.kind) }, reader: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" } };
+    const RES = { seven: { level: 1, ok: c => ["remote", "trodden", "work"].includes(c.kind) }, reader: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" },
+      // batch 3: an acolyte walks a district in each part of the second floor; the Ankou the wide galleries of the old workings
+      acolyte1: { level: 1, ok: c => c.set === "cata" && c.kind !== "bones" }, acolyte2: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, ankou: { level: 1, ok: c => c.set === "old" && (c.kind === "work" || c.kind === "remote") } };
     const owned = new Map(), seat = {}, claimed = {};
     const dkey = (L, c) => L + ":" + c.I + "," + c.J;
     function claim(L) {
@@ -327,7 +333,11 @@
       if (tgt && bd < .6 && !b.rest && !tgt.climb) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); b.rest = W.rest; scared(tgt); }
     }
     /* A swing that lands on one knocks it down for a few seconds. `inArc` is core.js's test for the swing. */
-    function struck(p, inArc) { const hit = []; for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones"); } return hit; }
+    function struck(p, inArc) { const hit = []; for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones"); }
+      // a cataphile runs, loudly; an acolyte dies, and there is one candle on him; he is replaced in an hour
+      for (const m of state.cataphiles) if (m.level === p.level && m.phase !== "flee" && inArc(m.x, m.y, .25)) { Object.assign(m, { phase: "flee", t: 0, from: p.id }); hit.push("cataphile"); }
+      for (const m of state.acolytes.slice()) if (m.level === p.level && inArc(m.x, m.y, .25)) { state.acolytes.splice(state.acolytes.indexOf(m), 1); if (seat[m.name]) seat[m.name].dead = w.now() + 3600; w.drop1(p.level, m.x, m.y, "candle", { left: .5, lit: false }); hit.push("acolyte"); }
+      return hit; }
 
     /* ---- the man reading (13) and the Mare (47) ----
        He reads in a chalk circle with five candles, in a room in his district. Step into the room and he looks up, has
@@ -369,6 +379,101 @@
         else if (w.now() - o.t > MOBS.reader.mare + .2) state.mares.splice(i, 1); }
     }
 
+    /* ---- walking about, for those who keep to a district: a reachable open spot near by, in it ---- */
+    function wander(m, l, key, far = 12) {
+      for (let n = 0; n < 12; n++) { const a = w.rnd() * 6.283, d = 4 + w.rnd() * far, x = m.x + Math.cos(a) * d, y = m.y + Math.sin(a) * d; if (l.dist(x, y) < .5 || l.known(x, y) || (key && !sameDistrict(m.level, x, y, key))) continue;
+        const path = w.route(l, m.x, m.y, x, y, false); if (path.length > 3) { m.path = path; return true; } }
+      return false;
+    }
+    function step(m, l, dt, v) { let g = m.path[0]; while (g && Math.hypot(g[0] - m.x, g[1] - m.y) < .25) { m.path.shift(); g = m.path[0]; } if (!g) return 0; const L = Math.hypot(g[0] - m.x, g[1] - m.y), s = Math.min(L, v * dt), q = w.settle(l, m.x + (g[0] - m.x) / L * s, m.y + (g[1] - m.y) / L * s, .2); if (!q) { m.path = []; return 0; } const went = Math.hypot(q[0] - m.x, q[1] - m.y); m.dir = Math.atan2(g[1] - m.y, g[0] - m.x); [m.x, m.y] = q; m.gait = (m.gait || 0) + went; return went; }
+
+    /* ---- cataphiles (1): alive, harmless, on the first floor and in the lower quarry of the second. They wander, sit
+       with candles, and go home. Stand still by one, looking at him, and he points a whole arm toward the nearest way
+       up, right about two times in three. Swing at one and he runs. Their talk is sound, so left out. ---- */
+    function tickCataphiles(dt) {
+      const K = MOBS.cataphile;
+      for (const L of [0, 1]) { const here = w.players.filter(q => q.level === L && !q.out && !q.dead); if (!here.length) continue; const l = w.levels[L];
+        // a few about, out of sight, somewhere he could have come from
+        if (state.cataphiles.filter(m => m.level === L).length < K.n && w.rnd() < dt / 20) { const q = here[0], a = w.rnd() * 6.283, d = 25 + w.rnd() * 35, x = q.x + Math.cos(a) * d, y = q.y + Math.sin(a) * d;
+          if (l.dist(x, y) > .5 && !w.open(L, q.x, q.y, x, y) && (L === 0 || !concrete(L, x, y))) state.cataphiles.push({ level: L, x, y, dir: a, phase: "walk", t: 0, path: [], gait: 0, s: w.rnd(), sit: 0, coat: Math.floor(w.rnd() * 4), next: 0 }); }
+      }
+      for (const m of state.cataphiles.slice()) { const l = w.levels[m.level]; m.t += dt;
+        if (!nearAny(m.level, m.x, m.y, K.home)) { state.cataphiles.splice(state.cataphiles.indexOf(m), 1); continue; }   // gone home
+        if (m.phase === "flee") { const q = w.players.find(o => o.id === m.from); if (q) { const a = Math.atan2(m.y - q.y, m.x - q.x), r = l.ray(m.x, m.y, a, 1), s = Math.min(r - .3, K.flee * dt); if (s > 0) { m.x += Math.cos(a) * s; m.y += Math.sin(a) * s; m.dir = a; m.gait += s; } } if (m.t > 6) state.cataphiles.splice(state.cataphiles.indexOf(m), 1); continue; }
+        if (m.phase === "point") { if (m.t > K.point) Object.assign(m, { phase: "walk", t: 0, point: null }); continue; }
+        // somebody stopped by him and looking at him: he points the way up
+        const q = w.players.find(o => o.level === m.level && !o.out && !o.dead && o.speed < .2 && Math.hypot(o.x - m.x, o.y - m.y) < 2.5 && w.sees(m.x, m.y, o));
+        if (q) { m.watched = (m.watched || 0) + dt; if (m.watched > 1) { const up = w.wayUp(m.level, m.x, m.y), a = up && w.rnd() < K.right ? Math.atan2(up[1] - m.y, up[0] - m.x) : w.rnd() * 6.283; Object.assign(m, { phase: "point", t: 0, point: a, dir: a, watched: 0 }); events.push({ type: "points", who: q.id, a }); continue; } } else m.watched = 0;
+        if (m.phase === "sit") { if (m.t > m.sit) Object.assign(m, { phase: "walk", t: 0 }); continue; }
+        if (!m.path.length) { if (w.rnd() < .3) { Object.assign(m, { phase: "sit", t: 0, sit: span(K.sit) }); continue; } if (m.level ? !wander(m, l, null) : !walkOn(m, l)) { m.path = []; } }
+        step(m, l, dt, K.walk);
+      }
+    }
+    /* On the surveyed sheet nothing routes (it is the real place): a cataphile walks on down the way he faces. */
+    function walkOn(m, l) { for (let n = 0; n < 10; n++) { const a = m.dir + (w.rnd() - .5) * 2.4, r = l.ray(m.x, m.y, a, 14); if (r > 3) { const d = r * (.4 + .4 * w.rnd()); m.path = []; for (let k = 1; k <= 6; k++) m.path.push([m.x + Math.cos(a) * d * k / 6, m.y + Math.sin(a) * d * k / 6]); return true; } } return false; }
+
+    /* ---- the acolyte (14): brown habit, the hood a hole, a tray of candles. Walks a long round of his district lighting
+       candles in the niches, each burning twenty minutes, so the trail says how long ago he passed. Hears at two thirds
+       of the usual distances, and his eyes are bandaged: a light means nothing. Heard once, he pinches out the candle
+       and listens half a minute; heard again, he screams, and what is down there knows where you are (the scream is a
+       sound, left out; what it does is not: the thing comes). Kill one and there is one candle on him. ---- */
+    function tickAcolytes(dt) {
+      const A = MOBS.acolyte, H = MOBS.seven.hear;
+      for (const name of ["acolyte1", "acolyte2"]) { const own = seat[name]; if (!own) continue; let m = state.acolytes.find(o => o.name === name);
+        if (!m) { if (!nearAny(own.level, own.x, own.y, 160) || (own.dead && w.now() < own.dead)) continue; const at = spotIn(own.level, own.key, own.c, .6, 9, 14 + name.length); if (!at) { seat[name] = null; continue; }
+          m = { name, level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, phase: "round", t: 0, path: [], gait: 0, lit: 0 }; state.acolytes.push(m); }
+        if (!nearAny(m.level, m.x, m.y, MOBS.near)) continue; const l = w.levels[m.level]; m.t += dt;
+        let heard = null; for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const n = noise(q); if (n && Math.hypot(q.x - m.x, q.y - m.y) < H[n] * A.hear) heard = q; }
+        if (m.phase === "round") {
+          if (heard) { Object.assign(m, { phase: "listen", t: 0, by: heard.id }); const c = state.niches.filter(o => o.level === m.level && !o.out).sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))[0]; if (c && Math.hypot(c.x - m.x, c.y - m.y) < 2) c.out = w.now(); continue; }
+          if (!m.path.length) wander(m, l, m.key, 14); m.lit += step(m, l, dt, A.walk);
+          if (m.lit > A.every) { m.lit = 0; let best = null; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, d = l.ray(m.x, m.y, a, 1.3); if (d < 1.25 && (!best || d < best.d)) best = { a, d }; } if (best) { state.niches.push({ level: m.level, x: m.x + Math.cos(best.a) * (best.d - .08), y: m.y + Math.sin(best.a) * (best.d - .08), t: w.now(), out: 0 }); if (state.niches.length > 300) state.niches.shift(); } }
+        } else if (m.phase === "listen") {
+          if (heard && m.t > 1) { Object.assign(m, { phase: "round", t: 0 }); events.push({ type: "scream", level: m.level, x: m.x, y: m.y }); if (w.thing.mode === "gone") w.place(heard); continue; }
+          if (m.t > A.listen) Object.assign(m, { phase: "round", t: 0 });
+        }
+      }
+      for (let i = state.niches.length; i--;) if (w.now() - state.niches[i].t > A.burn + 600) state.niches.splice(i, 1);
+    }
+
+    /* ---- the Ankou (22): very tall, black rags, a hat so wide it is most of him from above, a scythe with the blade the
+       wrong way round, and a two-wheeled cart with the dead on it in their own coats. He walks the wide galleries of the
+       old workings, kneels at the dead and lays them on. Behind the cart he knows nothing until he turns round, 8 to 40
+       seconds apart; he stops half a second before (the creak stopping is sound; the stopping is not). Rob the cart from
+       behind (E: it is searched like anything else). Seen stealing: his face, and he comes after you, no faster than
+       you and never out of his galleries, and he knows you now: if he ever sees you again he kills you, one cut. Stand
+       in his way and he waits ten seconds for you to move. ---- */
+    function tickAnkou(dt) {
+      const K = MOBS.ankou, own = seat.ankou; if (!own) return; let m = state.ankou[0];
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = spotIn(own.level, own.key, own.c, 1, 9, 22); if (!at) { seat.ankou = null; return; }
+        m = { level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, cx: at.x, cy: at.y, phase: "walk", t: 0, path: [], gait: 0, turnAt: w.now() + span(K.turn), kneelAt: w.now() + span(K.kneel), wait: 0, knows: {} }; state.ankou.push(m); }
+      if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; const l = w.levels[m.level]; m.t += dt;
+      const front = q => { const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir))); return d < K.sees && off < 1.2 && w.open(m.level, m.x, m.y, q.x, q.y); };
+      // caught, you have a moment while he brings the scythe round: "You can get away, he isn't faster than you"
+      const cut = q => { if (w.now() < (m.grace || 0)) return; w.hurt(q, 1, Math.atan2(q.y - m.y, q.x - m.x)); events.push({ type: "cut", who: q.id }); };
+      for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue;
+        if (front(q)) { if (m.knows[q.id]) { if (Math.hypot(q.x - m.x, q.y - m.y) < 1.6) cut(q); else { m.phase = "hunt"; m.prey = q.id; } }
+          else if (q.into && q.into.id === "ankou") { m.knows[q.id] = true; closeup(q, 22); scared(q); w.leaveOff(q); Object.assign(m, { phase: "hunt", prey: q.id, t: 0, grace: w.now() + 1.6 }); events.push({ type: "caught", who: q.id }); } } }
+      if (m.phase === "hunt") { const q = w.players[m.prey]; if (!q || q.dead || q.out || q.level !== m.level || !sameDistrict(m.level, q.x, q.y, m.key) || m.t > 40) { Object.assign(m, { phase: "walk", t: 0, path: [] }); }
+        else { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, false); } step(m, l, dt, K.chase); if (Math.hypot(q.x - m.x, q.y - m.y) < 1.2) cut(q); } }
+      else if (m.phase === "turned") { m.dir = m.face + Math.PI; if (m.t > K.look) Object.assign(m, { phase: "walk", t: 0, dir: m.face, turnAt: w.now() + span(K.turn) }); }
+      else if (m.phase === "stop") { if (m.t > .5) Object.assign(m, { phase: "turned", t: 0, face: m.dir }); }
+      else if (m.phase === "kneel") { if (m.t > 6) Object.assign(m, { phase: "walk", t: 0, kneelAt: w.now() + span(K.kneel) }); }
+      else {
+        if (w.now() > m.turnAt) { Object.assign(m, { phase: "stop", t: 0 }); }
+        else if (w.now() > m.kneelAt) { Object.assign(m, { phase: "kneel", t: 0 }); }
+        else { // somebody standing in his way: he waits ten seconds, then
+          const blk = w.players.find(q => q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < 1.5 && front(q)); if (blk) { m.wait += dt; if (m.wait > K.wait) { cut(blk); m.wait = 0; } }
+          else { m.wait = 0; if (!m.path.length) wander(m, l, m.key, 14); step(m, l, dt, K.walk); } }
+      }
+      // the cart comes behind him
+      const bx = m.x - Math.cos(m.phase === "turned" ? m.face : m.dir) * K.cart, by = m.y - Math.sin(m.phase === "turned" ? m.face : m.dir) * K.cart; m.cx += (bx - m.cx) * Math.min(1, dt * 3); m.cy += (by - m.cy) * Math.min(1, dt * 3);
+      // robbing a cart that has moved on stops
+      for (const q of w.players) if (q.into && q.into.id === "ankou" && Math.hypot(q.x - m.cx, q.y - m.cy) > 1.4) w.leaveOff(q);
+    }
+    /* What can be searched that is not lying in the ground: the Ankou's cart. */
+    function searchables(L) { const o = []; for (const m of state.ankou) if (m.level === L) o.push({ id: "ankou", kind: "cart", search: "ankou", x: m.cx, y: m.cy, k: 0, R: .7, level: L, s: .5 }); return o; }
+
     /* ---- every step ---- */
     function tick(dt) {
       const t = now();
@@ -376,7 +481,7 @@
       for (const m of state.swallower.slice()) tickSwallower(m, dt);
       for (const m of state.wax.slice()) tickWax(m, dt);
       for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
-      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt);
+      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
       for (let i = state.chalk.length; i--;) if (t - state.chalk[i].t > 6) state.chalk.splice(i, 1);
@@ -404,10 +509,13 @@
     function lights(level) {
       const o = []; for (const m of state.wax) if (m.level === level && m.phase !== "melt") o.push({ x: m.x, y: m.y, r: 1.5, i: .38, c: 2, s: .41 });
       for (const c of state.candles) if (c.level === level && now() < c.out) o.push({ x: c.x, y: c.y, r: 1.3, i: .3, c: 2, s: (c.x * 3.1) % 1 });
-      for (const m of state.reader) if (m.level === level && m.phase !== "dead") o.push({ x: m.x, y: m.y, r: 2.6, i: .5, c: 2, s: .77 }); return o;
+      for (const m of state.reader) if (m.level === level && m.phase !== "dead") o.push({ x: m.x, y: m.y, r: 2.6, i: .5, c: 2, s: .77 });
+      for (const m of state.cataphiles) if (m.level === level && m.phase !== "flee") o.push({ x: m.x, y: m.y, r: 2.6, i: .4, c: 3, s: m.s });   // their headlamps
+      for (const c of state.niches) if (c.level === level && !c.out && now() - c.t < MOBS.acolyte.burn) o.push({ x: c.x, y: c.y, r: 1.3, i: .3 * (1 - .5 * (now() - c.t) / MOBS.acolyte.burn), c: 2, s: (c.x * 5.3) % 1 });
+      return o;
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL };
 });

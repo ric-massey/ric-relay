@@ -187,6 +187,42 @@
         for (const e of [-1, 1]) { cap(-.1, e * .16, .2 + go * e * .1, e * .26, .028, MARE); fingers(.2 + go * e * .1, e * .26, 0); } skull(); }
       ctx.putImageData(img, 0, 0); return canvas;
     }
+    /* Batch 3 (mobs.js). Cataphiles are drawn as he is, in their own colours: mustard oilskin and a red dry-bag, a
+       headlamp, bare hair; pointing, a whole arm out toward the way up. */
+    const OILS = [[[110, 86, 26], [156, 124, 44], [196, 164, 74]], [[96, 70, 30], [140, 104, 48], [182, 142, 78]], [[60, 78, 40], [90, 112, 60], [124, 148, 86]], [[120, 60, 30], [166, 92, 46], [206, 130, 72]]];
+    const DRYBAG = [[110, 20, 18], [160, 34, 28], [206, 64, 52]], HAIRB = [[30, 22, 16], [52, 38, 26], [76, 58, 40]];
+    function other(m, R, t, light) {
+      const keep = { coat: C.coat, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim }; Object.assign(C, { coat: OILS[m.coat || 0], pack: DRYBAG, flap: DRYBAG.map(c => c.map(v => v * .8)), cap: HAIRB, rim: HAIRB });
+      try { person({ ...m, hold: "head", lit: true, up: 1, swap: 0, hp: 1, steps: 0, look: m.dir, body: m.dir, face: m.dir, speed: m.phase === "walk" ? R.walk : m.phase === "flee" ? 2.7 : 0, vx: Math.cos(m.dir), vy: Math.sin(m.dir), gait: m.gait || 0, climb: 0, prone: 0, swing: 0 }, R, t, light); }
+      finally { Object.assign(C, keep); }
+      if (m.point != null) { turn(m.point); cap(0, .15, .5, .15, .04, OILS[m.coat || 0]); oval(.52, .15, .045, .045, C.skin); ctx.putImageData(img, 0, 0); }
+      return canvas;
+    }
+    const HABIT = [[54, 38, 24], [80, 58, 36], [108, 82, 54]], RAGS = [[8, 8, 10], [16, 16, 20], [30, 30, 36]], BONEH = [[150, 140, 120], [196, 186, 164], [226, 218, 198]];
+    /* The acolyte: a brown habit, the hood so far forward there is only a hole, a rope belt, a tray of candles. */
+    function acolyte(m, light, t) {
+      px.fill(0); dim = light; warm = .8; turn(m.dir || 0); const s = Math.sin((m.gait || 0) * 5);
+      oval(-.02, 0, .17, .23, HABIT); cap(-.02, -.2, -.02, .2, .012, [[150, 128, 80], [180, 158, 104], [206, 188, 136]], false); box(.22, 0, .07, .16, .01, [[60, 60, 64], [96, 96, 100], [140, 140, 146]]);
+      for (let n = 0; n < 5; n++) { const y = -.12 + n * .06; oval(.22, y, .018, .018, [[200, 186, 150], [228, 218, 190], [244, 238, 220]], false); if (m.phase !== "listen") lit(() => oval(.22, y, .01, .01, [[255, 170, 60], [255, 214, 120], [255, 244, 200]], false)); }
+      for (const e of [-1, 1]) cap(.02, e * .17, .18, e * .12, .045, HABIT); oval(.03, 0, .12, .115, HABIT); oval(.07, 0, .06, .06, PIT, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* The Ankou: very tall, black rags, bone hands, a hat so wide it is most of him; the scythe's blade the wrong way. */
+    function ankou(m, light, t) {
+      px.fill(0); dim = light; warm = .5; turn(m.dir || 0); const k = m.phase === "kneel";
+      cap(-.1, .32, .55, .32, .014, [[60, 44, 30], [90, 66, 44], [120, 90, 60]]); cap(-.1, .32, -.25, .12, .012, [[120, 120, 126], [180, 180, 188], [230, 230, 236]]);
+      for (const e of [-1, 1]) { cap(0, e * .2, .25 - (k ? .1 : 0), e * .26, .05, RAGS); oval(.27 - (k ? .1 : 0), e * .26, .04, .04, BONEH); }
+      oval(-.02, 0, .2, .27, RAGS); oval(0, 0, .3, .3, [[10, 10, 12], [22, 22, 26], [38, 38, 44]]); ring(0, 0, .29, .012, [[30, 30, 34], [46, 46, 52], [66, 66, 74]]); oval(0, 0, .1, .1, RAGS, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* His cart: two wheels, boards, the dead on it in their own coats. */
+    function ankoucart(m, light, t) {
+      px.fill(0); dim = light; warm = .5; turn(m.dir || 0);
+      for (const e of [-1, 1]) { box(0, e * .42, .26, .05, .02, [[30, 24, 18], [50, 40, 30], [74, 60, 44]]); }
+      box(0, 0, .5, .38, .03, [[54, 40, 26], [80, 60, 38], [106, 82, 54]]); for (let n = 0; n < 3; n++) { const y = -.24 + n * .24; cap(-.4, y, .38, y, .1, [[[34, 36, 42], [56, 58, 64], [82, 84, 90]], [[58, 43, 29], [86, 64, 44], [116, 90, 63]], [[30, 43, 57], [46, 66, 85], [70, 94, 116]]][n]); oval(.42, y, .07, .07, [[132, 112, 98], [166, 144, 126], [194, 174, 154]]); }
+      cap(.5, 0, .9, 0, .02, [[54, 40, 26], [80, 60, 38], [106, 82, 54]]);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -335,7 +371,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);
