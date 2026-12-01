@@ -87,6 +87,8 @@
     stuff: {
       body: { cross: .03, none: 5, chalk: .7, bottle: .8, kit: .25, cells: .28, matches: .3, candle: .1, headlamp: .05 }, skeleton: { none: 3, bone: 4, skull: 1, candle: .1, matches: .06 },
       bag: { none: 4, can: 1.2, bottle: 1, chalk: .8, kit: .4, cells: .4, matches: .42, candle: .21, oil: .06, headlamp: .06 },
+      // never a totem on the dead, nor in their bags, nor on the Ankou's cart: it would have been used (Ric, 2026-12-01: "Totems
+      // won't show up on dead bodies cuz it would have been used"). Only chests and crates may hold one.
       // the cross and the totem are the prizes of the spiritists' table and the operator's switchboard, neither built yet, so
       // until then they turn up very seldom (mobs.js, batch 6)
       chest: { cross: .05, totem: .03, none: 5, bottle: 1, can: .6, chalk: .6, bone: .5, kit: .5, candle: .28, matches: .3, oil: .2, lantern: .24, cells: .16, headlamp: .04 }, crate: { none: 5, bottle: 2.4, can: 1.6, chalk: .3, candle: .32, oil: .24, lantern: .16, cells: .16 },

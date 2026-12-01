@@ -54,6 +54,9 @@
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3 },
     voisin: { walk: .6, reach: 5, speak: 2, tell: 10, green: [10, 15], blood: 10, dies: 10, streak: 3, forget: 3600, pass: 25 },
     lady: { notice: 8, throw: 4, open: 3600, walk: 20, dance: 5 },
+    /* The operator (48), after the batches (Ric, 2026-12-01: "build the operator. Don't worry about the sounds. Just make
+       it so there is a place for the sounds"). */
+    operator: { phones: 10, apart: 20, ring: [30, 90], rings: 20, his: .45, walk: 1, chase: 2.2, sees: 14, wire: 70, drag: .5, every: 3, mash: .25, home: [150, 300], sit: 30 },
     near: 60   // where nobody is within this many metres, the residents are not stepped (the mockup's "Online")
   };
   const VISITORS = ["thing", "buried", "swallower", "wax"];
@@ -61,7 +64,7 @@
 
   function create(w) {
     const R = w.RULES, rnd = w.rnd, now = w.now, events = w.events;
-    const state = { choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
+    const state = { operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -263,7 +266,7 @@
       washer1: { level: 2, ok: c => c.set !== "war" && c.kind !== "bones" }, washer2: { level: 2, ok: c => c.set !== "war" && c.kind !== "bones" },
       hooded: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, priest: { level: 3, ok: c => c.kind !== "bones" },
       // batch 6: the Choir's hall on the fourth floor, La Voisin's and the White Lady's narrow ways in the old workings
-      choir: { level: 3, ok: c => c.kind !== "bones" }, voisin: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, lady: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" } };
+      choir: { level: 3, ok: c => c.kind !== "bones" }, operator: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, voisin: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, lady: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" } };
     const owned = new Map(), seat = {}, claimed = {};
     const dkey = (L, c) => L + ":" + c.I + "," + c.J;
     function claim(L) {
@@ -535,7 +538,7 @@
       }
     }
     /* E while held: struggle. */
-    function struggle(p) { if (!p.held) return false; p.held.struggle = (p.held.struggle || 0) + MOBS.washer.mash; return true; }
+    function struggle(p) { if (!p.held) return false; p.held.struggle = (p.held.struggle || 0) + (p.held.by === "operator" ? MOBS.operator.mash : MOBS.washer.mash); return true; }
 
     /* ---- the hooded men (8): the bunkers. Brown leather coats, crossed belts, black hoods with the point fallen back, old
        submachine guns. Six of them, walking in twos, burning crosses as they go: charred on the floor, warm ash minutes
@@ -777,6 +780,7 @@
     }
     /* E by La Voisin or the White Lady: speak to her, or agree. */
     function speak(p) {
+      if (phoneBy(p)) return answer(p);
       const v = state.voisin[0]; if (v && v.level === p.level && Math.hypot(p.x - v.x, p.y - v.y) < MOBS.voisin.speak && !(v.let[p.id] > w.now())) { p.asked = { who: "voisin" }; events.push({ type: "voisin", who: p.id }); return "speak"; }
       const m = state.lady[0]; if (m && m.level === p.level && Math.hypot(p.x - m.x, p.y - m.y) < 2.5 && m.asked[p.id] && !(m.open[p.id] > w.now()) && !m.deal[p.id]) { const ask = m.asked[p.id];
         if (ask === "something you carry") { const t = p.bag.find(o => o.id !== p.use); if (!t) return "nothing"; p.bag.splice(p.bag.indexOf(t), 1); m.open[p.id] = w.now() + MOBS.lady.open; events.push({ type: "ladyopen", who: p.id, took: t.what }); }
@@ -786,6 +790,87 @@
       return null;
     }
 
+    /* ---- the operator (48): the bunkers, one area. Dead and still at work: a gray-green wool coat, a rubber mask with two
+       round fogged eyes, a headset, and a black wire from the headset along the floor behind him all the way back to his
+       switchboard. Telephones on the walls round his area about every 25 m, each with a painted number and a name on a
+       brass plate. Some ring, and some of the ones that ring are him. If you have never heard him breathe he walks
+       straight past you. Answer one that is him and you hear breathing, and nothing else, and from then on he comes at you
+       on sight from 14 m in front of him until you leave the floor. You can pick up any phone that is not ringing, wind
+       the crank and ask for a number (typed, Ric: "it should be text and you type it"), and it rings at that phone. He
+       comes at 2.2 m/s, slower than you run, and cannot leave his wire: 70 m of it along the way he walked. If he reaches
+       you it goes round your leg and he pulls you back toward the board, a blow every three seconds; a friend can pull
+       you loose, and alone you can struggle (E, again and again), which is this game's stand-in for the friend until
+       there is a network. Left out on purpose: the switchboard puzzle of six callers, which Ric has deferred ("Idk yet.
+       Probably won't happen"), and the wire catching on pillars, which is drawn as a length limit for now. ---- */
+    const NAMES = ["GARNIER", "LEFEBVRE", "MOREAU", "ROUSSEL", "BLANCHARD", "DUVAL", "FAURE", "MERCIER", "LAMBERT", "BONNET", "GIRARD", "ROUSSEAU", "CHEVALIER", "BRUNET", "AUBERT"];
+    const sound = (name, level, x, y, who) => events.push({ type: "sound", name, level, x, y, who });
+    function tickOperator(dt) {
+      const K = MOBS.operator, own = seat.operator; if (!own) return; let m = state.operator[0];
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 180)) return; const l = w.levels[own.level];
+        // the board on a wall, and the phones round the area on the walls, about 25 m apart
+        const wallBy = (x, y) => { let best = null; for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, d = l.ray(x, y, a, 1.6); if (d < 1.55 && (!best || d < best.d)) best = { a, d }; } return best && { x: x + Math.cos(best.a) * (best.d - .06), y: y + Math.sin(best.a) * (best.d - .06), a: best.a }; };
+        const at = spotIn(own.level, own.key, own.c, .7, 6, 48); if (!at) { seat.operator = null; return; } const b = wallBy(at.x, at.y) || { x: at.x, y: at.y, a: 0 };
+        const used = new Set(); for (let n = 0; n < own.c.at.length * 3 && state.phones.length < K.phones; n++) { const o = own.c.at[Math.floor(w.h32(n, 48, w.game + 61) * own.c.at.length)], x = o[0] + (w.h32(48, n, w.game) - .5) * 8, y = o[1] + (w.h32(n, 49, w.game) - .5) * 8;
+          if (l.dist(x, y) < .4 || l.known(x, y) || !sameDistrict(own.level, x, y, own.key)) continue; const wp = wallBy(x, y); if (!wp || state.phones.some(q => Math.hypot(q.x - wp.x, q.y - wp.y) < K.apart) || Math.hypot(wp.x - b.x, wp.y - b.y) < 8) continue;
+          let num; do { num = 10 + Math.floor(w.h32(n, used.size, w.game + 63) * 89); } while (used.has(num)); used.add(num);
+          state.phones.push({ level: own.level, x: wp.x, y: wp.y, a: wp.a, num, name: NAMES[(num * 7) % NAMES.length], ring: 0, his: false }); }
+        m = { level: own.level, key: own.key, bx: b.x, by: b.y, ba: b.a, x: b.x - Math.cos(b.a) * .6, y: b.y - Math.sin(b.a) * .6, dir: b.a + Math.PI, phase: "sit", t: 0, path: [], gait: 0, wire: [[b.x, b.y]], len: 0, next: w.now() + span(K.ring), home: w.now() + span(K.home), rest: 0, seen: {} }; state.operator.push(m); }
+      if (!nearAny(m.level, m.x, m.y, MOBS.near) && !w.players.some(q => q.held && q.held.by === "operator")) return; const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt);
+      // the phones: now and then one rings for twenty seconds, and some of the time it is him
+      if (w.now() > m.next) { m.next = w.now() + span(K.ring); const ph = state.phones[Math.floor(w.rnd() * state.phones.length)]; if (ph && !ph.ring) { ph.ring = w.now() + K.rings; ph.his = w.rnd() < K.his; } }
+      for (const ph of state.phones) if (ph.ring && w.now() > ph.ring) ph.ring = 0;
+      // leaving the floor forgets the breathing
+      for (const q of w.players) if (q.opHeard != null && q.level !== q.opHeard) q.opHeard = null;
+      // who he comes at: somebody who has heard him breathe, on sight, in front of him
+      if (m.phase !== "drag") for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.opHeard !== m.level || q.held) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir)));
+        if (d < K.sees && off < 1.2 && w.open(m.level, m.x, m.y, q.x, q.y) && m.phase !== "hunt") { Object.assign(m, { phase: "hunt", prey: q.id, t: 0 }); scared(q); if (!m.seen[q.id]) { m.seen[q.id] = true; closeup(q, 48); } events.push({ type: "operator", who: q.id }); } }
+      if (m.phase === "drag") { const q = w.players[m.prey]; if (!q || q.dead || q.out || !q.held || q.held.by !== "operator") { Object.assign(m, { phase: "walk", t: 0, path: [] }); if (q && q.held && q.held.by === "operator") q.held = null; return; }
+        if ((q.held.struggle || 0) >= 1) { q.held = null; Object.assign(m, { phase: "walk", t: 0, path: [], rest: 4 }); events.push({ type: "letgo", who: q.id }); return; } q.held.struggle = Math.max(0, (q.held.struggle || 0) - dt * .3);
+        // back along the wire toward the board, with him
+        const g = m.wire[m.wire.length - 1], d = Math.hypot(g[0] - q.x, g[1] - q.y); if (d < .3 && m.wire.length > 1) m.wire.pop(); else { const s2 = Math.min(d, K.drag * dt), xy = w.settle(l, q.x + (g[0] - q.x) / Math.max(d, 1e-3) * s2, q.y + (g[1] - q.y) / Math.max(d, 1e-3) * s2); if (xy) [q.x, q.y] = xy; }
+        m.x = q.x + Math.cos(m.dir) * .5; m.y = q.y + Math.sin(m.dir) * .5; m.dir = Math.atan2(m.wire[m.wire.length - 1][1] - m.y, m.wire[m.wire.length - 1][0] - m.x); m.len = trail(m);
+        if (m.t > K.every) { m.t = 0; w.hurt(q, R.blow, m.dir + Math.PI); if (q.dead) { closeup(q, 48); q.held = null; } } return; }
+      if (m.phase === "hunt") { const q = w.players[m.prey]; if (!q || q.dead || q.out || q.level !== m.level || q.opHeard !== m.level || m.t > 60) { Object.assign(m, { phase: "walk", t: 0, path: [] }); return; }
+        m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, false); } walkWire(m, l, dt, K.chase);
+        if (Math.hypot(q.x - m.x, q.y - m.y) < .7 && !m.rest) { q.held = { by: "operator", struggle: 0 }; q.vx = q.vy = 0; q.into = null; Object.assign(m, { phase: "drag", t: 0 }); sound("wire-leg", m.level, q.x, q.y); events.push({ type: "wired", who: q.id }); } return; }
+      // back at his board every few minutes; otherwise walking his corridors
+      if (m.phase === "sit") { m.dir = m.ba + Math.PI; if (m.t > K.sit) Object.assign(m, { phase: "walk", t: 0, path: [], home: w.now() + span(K.home) }); return; }
+      if (m.phase === "home") { if (Math.hypot(m.x - m.bx, m.y - m.by) < 1) { Object.assign(m, { phase: "sit", t: 0 }); return; } if (!m.path.length) m.path = w.route(l, m.x, m.y, m.bx - Math.cos(m.ba) * .6, m.by - Math.sin(m.ba) * .6, false); walkWire(m, l, dt, K.walk); return; }
+      if (w.now() > m.home) { Object.assign(m, { phase: "home", path: [] }); return; }
+      if (!m.path.length) wander(m, l, m.key, 14); walkWire(m, l, dt, K.walk);
+    }
+    const trail = m => { let s2 = 0; for (let i = 1; i < m.wire.length; i++) s2 += Math.hypot(m.wire[i][0] - m.wire[i - 1][0], m.wire[i][1] - m.wire[i - 1][1]); return s2 + Math.hypot(m.x - m.wire[m.wire.length - 1][0], m.y - m.wire[m.wire.length - 1][1]); };
+    /* A step with the wire behind him: it is laid where he walks and taken up where he walks back over it, and he cannot
+       go past 70 m of it. */
+    function walkWire(m, l, dt, v) {
+      const K = MOBS.operator, x0 = m.x, y0 = m.y, went = step(m, l, dt, v); if (!went) return;
+      const last = m.wire[m.wire.length - 1], prev = m.wire[m.wire.length - 2];
+      if (prev && Math.hypot(m.x - prev[0], m.y - prev[1]) < .4) m.wire.pop(); else if (Math.hypot(m.x - last[0], m.y - last[1]) > .5) m.wire.push([m.x, m.y]);
+      m.len = trail(m); if (m.len > K.wire) { m.x = x0; m.y = y0; m.wire.pop(); m.len = trail(m); m.path = []; if (!m.taut) { m.taut = true; sound("wire-taut", m.level, m.x, m.y); events.push({ type: "taut", level: m.level }); } } else m.taut = false;
+    }
+    /* E by a phone: answer it if it rings (and if it is him, you hear him breathe); otherwise wind the crank and ask for a
+       number, which the page asks for in words and then calls `dial` with what was typed. */
+    function phoneBy(p) { return state.phones.find(ph => ph.level === p.level && Math.hypot(ph.x - p.x, ph.y - p.y) < 1.2); }
+    function answer(p) {
+      const ph = phoneBy(p); if (!ph) return null; sound("phone-pickup", ph.level, ph.x, ph.y);
+      if (ph.ring) { const his = ph.his; ph.ring = 0; if (his) { p.opHeard = p.level; sound("operator-breathing", ph.level, ph.x, ph.y, p.id); events.push({ type: "breathing", who: p.id }); return "breathing"; } sound("phone-nobody", ph.level, ph.x, ph.y, p.id); events.push({ type: "nobody", who: p.id }); return "nobody"; }
+      sound("phone-crank", ph.level, ph.x, ph.y); p.asked = { who: "phone", from: ph.num }; events.push({ type: "dial", who: p.id, num: ph.num, name: ph.name }); return "dial";
+    }
+    function dial(p, typed) {
+      if (!p.asked || p.asked.who !== "phone") return null; p.asked = null; const n = parseInt(String(typed).replace(/\D/g, ""), 10), ph = state.phones.find(q => q.num === n && q.level === p.level);
+      if (!ph) { events.push({ type: "nonumber", who: p.id }); return "none"; } sound("phone-connect", p.level, p.x, p.y); ph.ring = w.now() + MOBS.operator.rings; ph.his = false; events.push({ type: "ringing", who: p.id, num: n }); return "ringing";
+    }
+    /* What goes on, for the page to keep a sound going while it does: phones ringing, his line hum and steps, the wire. */
+    function going(L) {
+      const o = []; for (const ph of state.phones) if (ph.level === L && ph.ring) o.push({ id: "ring" + ph.num, name: "phone-ring", x: ph.x, y: ph.y });
+      for (const m of state.operator) if (m.level === L) { o.push({ id: "op-hum", name: "operator-hum", x: m.x, y: m.y }); o.push({ id: "board", name: "switchboard", x: m.bx, y: m.by });
+        if (m.phase === "walk" || m.phase === "home") { o.push({ id: "op-steps", name: "operator-steps", x: m.x, y: m.y }); o.push({ id: "op-wire", name: "wire-drag", x: m.x, y: m.y }); }
+        if (m.phase === "hunt") { o.push({ id: "op-run", name: "operator-run", x: m.x, y: m.y }); o.push({ id: "op-wire", name: "wire-drag", x: m.x, y: m.y }); }
+        if (m.phase === "drag") o.push({ id: "op-drag", name: "dragged", x: m.x, y: m.y }); }
+      for (const m of state.ankou) if (m.level === L && m.phase === "walk") o.push({ id: "cart", name: "cart-creak", x: m.cx, y: m.cy });
+      return o;
+    }
+
     /* ---- every step ---- */
     function tick(dt) {
       const t = now();
@@ -793,7 +878,7 @@
       for (const m of state.swallower.slice()) tickSwallower(m, dt);
       for (const m of state.wax.slice()) tickWax(m, dt);
       for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
-      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickLady(dt);
+      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickLady(dt); tickOperator(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
       for (let i = state.chalk.length; i--;) if (t - state.chalk[i].t > 6) state.chalk.splice(i, 1);
@@ -832,7 +917,7 @@
       return o;
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { dial, going, phoneBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL };
 });

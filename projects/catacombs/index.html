@@ -47,6 +47,7 @@ h1{font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",se
 input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self:end}
 .row button{justify-self:end;background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;cursor:pointer}
+#dialer{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:12px;z-index:30;align-items:center}#dialer[hidden]{display:none}#dialer input,#dialer button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 12px}#dialer input{width:5em}
 #bottles{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:14px;z-index:30}#bottles[hidden]{display:none}
 #bottles button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 18px;cursor:pointer}
 .row select{justify-self:end;background:#0d0b0a;color:var(--ink);font:inherit;border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
@@ -168,6 +169,7 @@ body.in .relay-return{display:none!important}
     <div class="row"><span>Screen</span><button id="full">Full screen</button></div></div>
     <div id="sctl" hidden><h3>Controls</h3><dl id="keys"></dl></div></div></div></section>
 <div id="bottles" hidden><button data-b="0">The left bottle</button><button data-b="1">The right bottle</button></div>
+<div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
 <div id="fade"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
@@ -177,6 +179,7 @@ body.in .relay-return{display:none!important}
 <script src="core.js"></script>
 <script src="closeups/meta.js"></script>
 <script src="closeup.js"></script>
+<script src="sounds.js"></script>
 <script src="things2d.js"></script>
 <script src="person2d.js"></script>
 <script src="view2d.js"></script>
@@ -267,6 +270,19 @@ function use() { const d = world.use(); if (d === "down") say("You climb down.",
 const pick = $("bottles"); pick.onclick = e => { const b = e.target.closest && e.target.closest("button"); if (b) drink(+b.dataset.b); };
 function bottles(on) { pick.hidden = !on; if (on) say(touch ? "Two bottles, the same green. Choose one." : "Two bottles, the same green. 1: the left. 2: the right.", 8); }
 function drink(k) { if (pick.hidden) return; bottles(false); world.mobs.choose(world.me, k); }
+/* The operator's phones (mobs.js): wind the crank and type the number you want (Ric: "it should be text and you type it"). */
+const dialer = $("dialer"), dialnum = $("dialnum");
+function asked(on) { dialer.hidden = !on; if (on) { dialnum.value = ""; setTimeout(() => dialnum.focus && dialnum.focus(), 0); } }
+function ask() { if (dialer.hidden) return; const v = dialnum.value; asked(false); if (dialnum.blur) dialnum.blur(); world.mobs.dial(world.me, v); }
+$("dialgo").onclick = ask; dialnum.onkeydown = e => { if (e.key === "Enter") ask(); if (e.key === "Escape") asked(false); };
+/* The place for the sounds (sounds.js): a cue plays only if a file has been listed for it; nothing plays until then. */
+const Sounds = (() => { const S = self.CatacombsSounds || { CUES: {}, FILES: {}, EVENTS: {} }, loops = new Map();
+  const vol = (c, x, y, level) => { const p = world.me, cue = S.CUES[c] || {}; if (level != null && level !== p.level) return 0; const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y), far = cue.far || 10; return d > far ? 0 : 1 - d / far; };
+  const make = c => { const f = S.FILES[c]; if (!f || typeof Audio === "undefined") return null; return new Audio("sounds/" + f); };
+  function play(c, x, y, level) { const v = vol(c, x, y, level), a = v ? make(c) : null; if (!a) return; a.volume = v; a.play().catch(() => {}); }
+  function keep(list) { const seen = new Set(); for (const o of list) { seen.add(o.id); let a = loops.get(o.id); if (!a) { a = make(o.name); if (!a) continue; a.loop = true; loops.set(o.id, a); a.play().catch(() => {}); } a.volume = vol(o.name, o.x, o.y); }
+    for (const [id, a] of loops) if (!seen.has(id)) { a.pause(); loops.delete(id); } }
+  return { play, keep, S }; })();
 /* Throwing, and laying a trail (step 4, 2026-12-01). */
 const throwOne = id => { if (state !== "play") return; const w = world.hurl(world.me, id); if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); };
 const layOne = () => { if (state !== "play" || papers.showing) return; const w = world.mark(world.me); if (!w) say("You have nothing to lay down.", 2.5); buttons(); };   // the "put" event says where it lies
@@ -276,7 +292,7 @@ const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "
 const chalk = () => { if (state !== "play" || papers.showing) return; const r = world.chalk(); if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.tagName === "TEXTAREA";
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT";
   if (e.code === "Escape") { if (e.repeat) return; if (papers.showing) papers.away(); else if (state === "play") go("pause"); else if (state === "pause") go("play"); else if (state === "menu") go("title"); e.preventDefault(); return; }
   if (state !== "play" || typing) return;
   if (!e.repeat) { if (e.code === "KeyB" || e.code === "Tab") { if (e.code === "Tab" && papers.showing) return; e.preventDefault(); return pull(); }   /* in the pack, Tab goes from thing to thing */
@@ -319,13 +335,21 @@ function frame(now) {
   // there is one world and it does not wait: it goes on behind every menu
   world.me.busy = !!papers.showing && papers.showing !== "choose" && papers.showing !== "search"; acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 14) { world.tick(1 / 120, input()); acc -= 1 / 120; } if (n >= 14) acc = 0;
   for (const e of world.take()) {
+    if (e.type === "sound") { const own = (Sounds.S.CUES[e.name] || {}).own; if (e.who == null ? !own : e.who === world.me.id) Sounds.play(e.name, e.x, e.y, e.level); continue; }
     if (e.who !== world.me.id) continue;
+    if (Sounds.S.EVENTS[e.type]) Sounds.play(Sounds.S.EVENTS[e.type], world.me.x, world.me.y, world.me.level);
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
     else if (e.type === "killed") { if (state === "pause") go("play"); $("over").classList.add("on"); buttons(); }
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
     else if (e.type === "closeup") closeups.play(e.n);
     else if (e.type === "in") closeups.load();
     else if (e.type === "voisin") bottles(true);
+    else if (e.type === "dial") { say(`No. ${e.num}. ${e.name}. You wind the crank.`, 4); asked(true); }
+    else if (e.type === "breathing") say("Breathing, and nothing else.", 4);
+    else if (e.type === "nobody") say("Nobody there.", 2.5);
+    else if (e.type === "nonumber") say("Nobody answers that number.", 3);
+    else if (e.type === "ringing") say(`No. ${e.num} is ringing.`, 3);
+    else if (e.type === "wired") say(touch ? "The wire is round your leg. Tap Use, again and again." : "The wire is round your leg. E, again and again.", 4);
     else if (e.type === "voisintell") say("Orange water, and smoke.", 3);
     else if (e.type === "drank") say("She steps aside.", 2.5);
     else if (e.type === "sick") say("Your hands have gone green.", 3);
@@ -354,12 +378,13 @@ function frame(now) {
     else if (e.type === "got") buttons();
     else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); if (state !== "title") choose(died ? "Choose where to go in again." : "You're out. Choose where to go back in."); $("fade").classList.remove("on"); }, died ? 300 : 700); }
   }
-  papers.tick(dt); if (state === "title" || state === "menu") { titleLight(dt, clock); return; } if (world.me.out) return;
+  papers.tick(dt); Sounds.keep(state === "play" && !world.me.out && world.mobs ? world.mobs.going(world.me.level) : []); if (state === "title" || state === "menu") { titleLight(dt, clock); return; } if (world.me.out) return;
   at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby() : null;
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
   $("tu").hidden = !(touch && o);
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $("say").classList.remove("on"); }
+  else if (!touch && !papers.showing && world.mobs && world.mobs.phoneBy(p)) { const ph = world.mobs.phoneBy(p); $("say").textContent = `E: the telephone (No. ${ph.num}, ${ph.name})`; $("say").classList.add("on"); }
   else if (o && !touch) { const w = o.kind === "well" ? (o.down ? "E: go down" : "E: climb up") : o.kind === "way" ? "E: climb back out" : o.kind === "item" ? `E: pick up the ${named(o.what)}` : o.search ? `E: ${VERB[o.search]}` : o.kind === "shaft" ? "E: look up the shaft" : "E: the steps"; if (w) { $("say").textContent = w; $("say").classList.add("on"); } else $("say").classList.remove("on"); } else $("say").classList.remove("on");
 }
 requestAnimationFrame(frame);
