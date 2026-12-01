@@ -253,7 +253,6 @@ window.KONDRITE_SOUNDS = {
       "music/flying-cosmic-navigation.mp3",
       "music/flying-deep-space-flight.mp3",
       "music/flying-endless-void.mp3",
-      "music/flying-orbit.mp3",
       "music/flying-space-walk.mp3"
     ],
     "idle": [
