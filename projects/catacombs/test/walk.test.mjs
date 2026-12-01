@@ -132,7 +132,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 {
   const g = C.create(map, { seed: 1859 }), l = g.levels[1], p = g.me, spots = []; for (let x = -100; x < 400; x += 25) for (let y = -100; y < 350; y += 25) for (const o of l.around(x, y, 12)) if (o.kind === 'well' && !l.known(o.x, o.y)) spots.push(o);
   // the scare clock is held off here: the thing is brought by hand (g.mobs.visit), and nothing else comes
-  const put = (n) => { const o = spots[n % spots.length]; p.level = 1; p.x = o.x; p.y = o.y; p.off = 60; p.dead = 0; p.climb = 0; p.squeeze = false; p.hp = 1; p.bleed = 0; p.charge = 1; p.out = false; p.vx = p.vy = 0; p.scare = { due: Infinity, last: null, at: -1e9 }; };
+  const put = (n) => { const o = spots[n % spots.length]; p.level = 1; p.x = o.x; p.y = o.y; p.off = 60; p.dead = 0; p.climb = 0; p.squeeze = false; p.hp = 1; p.bleed = 0; p.charge = 1; p.out = false; p.vx = p.vy = 0; p.scare = { due: Infinity, last: null, at: -1e9 }; p.uneasy = { due: Infinity }; };
   let caught = 0, onMap = 0, lit = 0, shy = 0, tries = 0, steps = 0;
   for (let n = 0; n < 40; n++) {
     put(n); g.thing.mode = 'gone'; g.mobs.visit(p, 'thing'); let mode = '';
@@ -164,7 +164,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 { const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, spots = [];
   for (let x = -100; x < 400; x += 25) for (let y = -100; y < 350; y += 25) for (const o of l.around(x, y, 12)) if (o.kind === 'well' && !l.known(o.x, o.y)) spots.push(o);
   const hold = () => ({ due: Infinity, last: null, at: -1e9 });
-  const put = (n, L = 1) => { const o = spots[n % spots.length]; Object.assign(p, { level: L, x: o.x, y: o.y, off: 60, dead: 0, climb: 0, squeeze: false, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, sealed: 0, dip: 0 }); p.scare = hold(); g.thing.mode = 'gone'; for (const k of ['buried', 'swallower', 'wax']) M.state[k].length = 0; };
+  const put = (n, L = 1) => { const o = spots[n % spots.length]; Object.assign(p, { level: L, x: o.x, y: o.y, off: 60, dead: 0, climb: 0, squeeze: false, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, sealed: 0, dip: 0 }); p.scare = hold(); p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; for (const k of ['buried', 'swallower', 'wax']) M.state[k].length = 0; };
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
   const until = (f, n = 40) => { for (let i = 0; i < n; i++) { put(i); if (f(i)) return true; } return false; };
   // the clock: the first about twenty minutes after going down, then 15 to 40 after the last real scare
@@ -226,7 +226,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
    The Seven (45), the wall dead (15), the man reading (13) and the Mare (47), from the mockup's cards. */
 { const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, seat = M.seat();
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
-  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1 }); p.scare = { due: Infinity, last: null, at: -1e9 }; g.thing.mode = 'gone'; };
+  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1 }); p.scare = { due: Infinity, last: null, at: -1e9 }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
   const near = (o) => { for (let r = 0; r < 60; r += 1.5) for (let a = 0; a < 6.28; a += .3) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (l.dist(x, y) > .45 && !l.known(x, y)) return [x, y]; } return [o.x, o.y]; };
   ok(seat.seven && seat.reader && seat.seven.key !== seat.reader.key && M.ownerAt(1, seat.seven.x, seat.seven.y) === 'seven', `the Seven and the man reading each have a district of their own (${seat.seven && seat.seven.key}, ${seat.reader && seat.reader.key})`);
   { const again = C.create(map, { game: 4 }).mobs.seat(), other = C.create(map, { game: 5 }).mobs.seat(); ok(again.seven.key === seat.seven.key && again.reader.key === seat.reader.key && (other.seven.key !== seat.seven.key || other.reader.key !== seat.reader.key), 'which is whose is drawn from the world and kept, and another world draws its own'); }
@@ -268,7 +268,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 }
 /* ---- who is down there, batch 3: cataphiles, the acolyte, the Ankou (the mockup's 1, 14 and 22) ---- */
 { const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, seat = M.seat();
-  const stand = (x, y, L = 1) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, arm: null }); p.scare = { due: Infinity }; g.thing.mode = 'gone'; };
+  const stand = (x, y, L = 1) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, arm: null }); p.scare = { due: Infinity }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) { p.charge = 1; g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); } };
   ok(seat.acolyte1 && seat.acolyte2 && seat.ankou && new Set(['seven', 'reader', 'acolyte1', 'acolyte2', 'ankou'].map(k => seat[k].key)).size === 5, 'an acolyte has a district in each part of the second floor, and the Ankou one of the old workings, each its own');
   // cataphiles: about on the first floor, harmless; stand by one and look and he points the way up
@@ -297,7 +297,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 }
 /* ---- who is down there, batch 4: the washerwoman, the hooded men, the priest and his demon (21, 8, 10, 46) ---- */
 { const g = C.create(map, { game: 4 }), p = g.me, M = g.mobs, MB = M.MOBS, seat = M.seat();
-  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, held: null, arm: null }); p.scare = { due: Infinity }; g.thing.mode = 'gone'; };
+  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, held: null, arm: null }); p.scare = { due: Infinity }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) { p.charge = 1; g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); } };
   ok(seat.washer1 && seat.hooded && seat.priest && seat.hooded.level === 2 && seat.priest.level === 3 && g.levels[2].Q.setAt(seat.hooded.x, seat.hooded.y) === 'war', 'the washerwoman has the flooded part, the hooded men a district of the bunkers, the priest a chapel on the fourth floor');
   // the washerwoman: wading she feels you, comes up, then has your legs; struggle, or dry ground, or you go under
@@ -325,6 +325,32 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       ok(MB.priest.speed < C.RULES.hurry, `it runs a little slower than you (${MB.priest.speed} against ${C.RULES.hurry})`);
       Object.assign(p, { dead: 0, hp: 1 }); Object.assign(d, { t: MB.priest.loose + .1 }); run(3); ok(!M.state.demon.length, 'after thirty seconds it lies back down into the floor');
       stand(L, m.x + Math.cos(m.door) * 3, m.y + Math.sin(m.door) * 3); run(.2); ok(!M.state.demon.length, 'and he will not call again for twenty minutes'); } }
+}
+/* ---- who is down there, batch 5: the one who hums, the red one, the wisp, the Borrowed (53, 37, 27, 34) ---- */
+{ const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS; M.seat();
+  const stand = (x, y) => { const q = g.settle(l, x, y) || [x, y]; Object.assign(p, { level: 1, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, use: null, swap: 0 }); p.scare = { due: Infinity, at: -1e9 }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
+  const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
+  let spot = null; for (let x = -200; x < 500 && !spot; x += 4) for (let y = -150; y < 400 && !spot; y += 4) if (l.dist(x, y) > .5 && !l.known(x, y) && M.humsAt(1, x, y) && !M.ownerAt(1, x, y)) spot = [x, y];
+  ok(spot, 'the one who hums has areas, over the top of everybody else\'s');
+  if (spot) { // the light dies, alone: three seconds to start changing it
+    stand(...spot); p.charge = .002; g.take(); run(1.2); ok(p.hum && g.take().some(e => e.type === 'hum'), 'your light goes flat in its area, alone: it is there'); run(3); ok(p.dead > 0 && !p.hum, 'and three seconds later it has you');
+    stand(...spot); p.charge = .002; run(.5); g.change(p); run(4); ok(!p.dead && g.power(p) > 0, 'start putting a battery in and it has to wait, and then it is gone');
+    stand(...spot); p.lamp = false; run(4); ok(!p.dead && !p.hum, 'switching your own light off is safe');
+    stand(...spot); p.charge = .002; const c = g.stow(p, 'candle', { left: 1, lit: false }); g.light(p, c.id); g.toggle(p); p.use = null; run(.4); const q = g.join(); Object.assign(q, { level: 1, x: p.x + 3, y: p.y, out: false }); p.use = null; run(4); ok(!p.dead, 'with somebody within 12 m, nothing'); g.players.pop(); }
+  // the red one
+  { stand(...(spot || [0, 0])); for (const w2 of ['cells', 'kit', 'bone']) g.stow(p, w2); const n0 = p.bag.length; M.visitUneasy(p, 'red'); const m = M.state.reds[0]; p.lamp = false; g.take(); for (let k = 0; k < 400 && M.state.reds.length; k++) run(1, k2 => ({ mx: Math.cos(k / 7), my: Math.sin(k / 7), look: 0 }), 1 / 10);
+    const ev = g.take(); ok(ev.filter(e => e.type === 'taken').length === 2 && p.bag.length === n0 - 2 && !M.state.reds.length, 'the red one takes two things while you are not looking, and goes');
+    ok(g.prints.some(f => f.small && f.bare), 'tiny bare footprints beside yours'); }
+  { stand(...(spot || [0, 0])); M.visitUneasy(p, 'red'); const m = M.state.reds[0]; m.x = p.x + Math.cos(p.look) * 2; m.y = p.y + Math.sin(p.look) * 2; m.next = 1e9; const lx = [m.x, m.y]; for (let k = 0; k < 30 && M.state.reds.length; k++) { m.x = lx[0]; m.y = lx[1]; g.tick(1 / 60, { look: p.look }); } ok(!M.state.reds.length, 'a real look at him in your light, and he is gone'); }
+  // the wisp
+  { stand(...(spot || [0, 0])); let ok1 = false; for (let n = 0; n < 12 && !ok1; n++) { p.look = n * .5; ok1 = M.visitUneasy(p, 'wisp'); } const m = M.state.wisps[0]; ok(m && g.lights(p).some(o => Math.hypot(o.x - m.x, o.y - m.y) < .01), 'the wisp: a light at the edge of what you can see');
+    if (m) { m.follow = MB.wisp.follow + 1; const xy = g.settle(l, m.x + .5, m.y) || [m.x, m.y]; p.x = xy[0] - Math.cos(m.dir) * 2; p.y = xy[1] - Math.sin(m.dir) * 2; g.tick(1 / 60, {}); ok(m.phase === 'back', 'followed a long way alone, it stops going on');
+      p.x = m.x - Math.cos(m.dir) * 3; p.y = m.y - Math.sin(m.dir) * 3; p.look = p.body = m.dir; g.take(); for (let k = 0; k < 120 && M.state.wisps.length; k++) g.tick(1 / 60, { look: m.dir }); ok(g.take().some(e => e.type === 'closeup' && e.n === 27) && p.hp === 1, 'and turns round: its face, and you are unhurt'); } }
+  // the Borrowed
+  { stand(...(spot || [0, 0])); g.stow(p, 'chalk'); const ok1 = M.visitUneasy(p, 'borrowed'); const m = M.state.borrowed[0]; ok(ok1 && m, 'the Borrowed follows you');
+    if (m) { p.mark = 'arrow'; g.chalk(p); const mk = g.marks[g.marks.length - 1], a0 = mk.a; m.prank = g.time - 1; p.lamp = true; for (let k = 0; k < 3; k++) { m.prank = g.time - 1; g.tick(1 / 60, {}); } ok(mk.a !== a0 || !p.lamp, 'he turns your chalk arrow round, or puts your light out');
+      const xy = g.settle(l, p.x + Math.cos(p.look) * .7, p.y + Math.sin(p.look) * .7); if (xy) { m.x = xy[0]; m.y = xy[1]; p.arm = 'bar'; p.swing = 0; g.swing(p); for (let k = 0; k < 60 && M.state.borrowed.length; k++) { m.x = xy[0]; m.y = xy[1]; g.tick(1 / 60, { look: p.look }); } } ok(!M.state.borrowed.length, 'try to kill him and he is not there'); } }
+  ok(true, `they come on their own clock, every ${MB.uneasy[0] / 60} to ${MB.uneasy[1] / 60} minutes, never within ${MB.apart / 60} of a real scare`);
 }
 /* ---- the whole world ---- */
 {

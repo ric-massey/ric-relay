@@ -42,6 +42,14 @@
     washer: { hear: { run: 25, walk: 15, careful: 5 }, swim: 1.6, look: 2, under: 3, hold: 5, drag: .45, mash: .25, free: 1 },
     hooded: { pairs: 3, walk: 1, hear: { run: 20, walk: 11, careful: 5 }, light: 12, aim: 1.2, again: 2, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
     priest: { door: 4, rise: 2.5, loose: 30, speed: 2.4, rest: 1.2, again: 20 * 60 },
+    /* Batch 5: the ones who come to you alone. The wisp (27), the Borrowed (34) and the red one (37) on a looser clock of
+       their own, every 20 to 40 minutes, never in the five minutes either side of a real scare; and the one who hums (53),
+       outside every clock, in many areas over the top of everybody else's. */
+    uneasy: [20 * 60, 40 * 60], apart: 5 * 60,
+    hums: { share: .3, notes: 3, friend: 12 },
+    red: { take: [40, 80], hide: 30, things: 2, look: 4, behind: 4.5 },
+    wisp: { show: [12, 16], close: 9, follow: 120, alone: 40, give: 60, life: 600 },
+    borrowed: { life: [20 * 60, 30 * 60], back: 6, prank: [90, 200] },
     near: 60   // where nobody is within this many metres, the residents are not stepped (the mockup's "Online")
   };
   const VISITORS = ["thing", "buried", "swallower", "wax"];
@@ -49,7 +57,7 @@
 
   function create(w) {
     const R = w.RULES, rnd = w.rnd, now = w.now, events = w.events;
-    const state = { washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
+    const state = { reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -348,6 +356,8 @@
       // a hooded man hit goes down dead for an hour; the demon turns on whoever hit it
       for (const m of state.hooded) if (!m.dead && m.level === p.level && inArc(m.x, m.y, .25)) { m.dead = w.now() + MOBS.hooded.dead; hit.push("hooded"); }
       for (const d of state.demon) if (d.level === p.level && d.phase === "loose" && inArc(d.x, d.y, .4)) { d.prey = p.id; hit.push("demon"); }
+      // the Borrowed: try to kill him and he is not there
+      for (const m of state.borrowed.slice()) if (m.who === p.id && inArc(m.x, m.y, .25)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); hit.push("nothing"); }
       return hit; }
 
     /* ---- the man reading (13) and the Mare (47) ----
@@ -585,6 +595,95 @@
       }
     }
 
+    /* ---- the one who hums (53): it stays just outside people's light anywhere in its areas and does nothing, until a
+       light dies (the batteries going flat, never switching it off yourself) with nobody alive within 12 m. Then you
+       have three seconds to start putting a battery in, and it waits while you do. Any light saves you: a candle, a lamp,
+       your own. Otherwise it has you. Its three notes are the only warning in the mockup, and they are sound, so left
+       out: the light going flat is all there is to go on. You only ever see it once. ---- */
+    const humsAt = (L, x, y) => { if (L < 1) return false; const c = w.district(L, x, y); return !!c && w.h32(c.I * 7 + L, c.J * 13, w.game + 530) < MOBS.hums.share; };
+    function tickHums(dt) {
+      for (const p of w.players) { if (p.out || p.dead || p.level < 1) { p.hum = null; continue; }
+        const flat = w.flat(p), friend = w.players.some(q => q !== p && !q.out && !q.dead && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < MOBS.hums.friend);
+        const lit = w.lightOf(p) > 0 || w.lightsNear(p, 2.5);
+        if (!p.hum) { if (flat && !p.flatWas && humsAt(p.level, p.x, p.y) && !friend && !lit) { p.hum = { t: 0 }; events.push({ type: "hum", who: p.id }); } p.flatWas = flat; continue; }
+        p.flatWas = flat; if (friend || lit) { p.hum = null; continue; }   // saved, and it is gone
+        if (p.swap > 0) { p.hum.t = 0; continue; }                            // it has to wait while you change them
+        p.hum.t += dt; if (p.hum.t >= MOBS.hums.notes) { p.hum = null; closeup(p, 53); w.hurt(p, 1, p.look + Math.PI); scared(p); events.push({ type: "hummed", who: p.id }); }
+      }
+    }
+
+    /* ---- the looser clock: the wisp, the Borrowed and the red one, one at a time ---- */
+    function tickUneasy(dt) {
+      for (const p of w.players) { if (!below(p)) continue; const c = clock(p); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null };
+        const busy = state.reds.some(m => m.who === p.id) || state.wisps.some(m => m.who === p.id) || state.borrowed.some(m => m.who === p.id);
+        if (busy || w.now() < p.uneasy.due || w.now() - c.at < MOBS.apart || c.due - w.now() < MOBS.apart) continue;
+        const pick = ["red", "wisp", "borrowed"].filter(k => k !== p.uneasy.last).sort(() => w.rnd() - .5);
+        for (const k of pick) if (k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p)) { p.uneasy.last = k; p.uneasy.due = w.now() + span(MOBS.uneasy); events.push({ type: "uneasy", who: p.id, what: k }); break; }
+        if (p.uneasy.due <= w.now()) p.uneasy.due = w.now() + 30;
+      }
+    }
+
+    /* ---- the red one (37): hard to see; mostly a red something at the edge of your light, and it is not there. A real
+       look at him (in your light within 4 m) and he holds something out, puts it down and goes, or just runs. When you
+       are not looking he takes something, and hides it within 30 m in something you can search. Two things, and he
+       leaves you alone. Four times your running pace, through any gap; he cannot be hit. Tiny bare footprints beside
+       yours are the tell. ---- */
+    function red(p) { state.reds.push({ who: p.id, level: p.level, x: p.x, y: p.y, dir: 0, took: 0, next: w.now() + span(MOBS.red.take), gait: 0, foot: 0 }); return true; }
+    function tickReds(dt) {
+      const K = MOBS.red;
+      for (const m of state.reds.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level) { state.reds.splice(state.reds.indexOf(m), 1); continue; }
+        // he keeps just behind, out of the beam
+        const a = p.look + Math.PI + .5 * Math.sin(w.now() * .3), d = Math.min(K.behind, l.ray(p.x, p.y, a, K.behind + .5) - .3), gx = p.x + Math.cos(a) * d, gy = p.y + Math.sin(a) * d, go = Math.hypot(gx - m.x, gy - m.y);
+        if (go > .05) { const s2 = Math.min(go, 10 * dt), q = w.settle(l, m.x + (gx - m.x) / go * s2, m.y + (gy - m.y) / go * s2, .1); if (q) { m.gait += s2; m.dir = Math.atan2(gy - m.y, gx - m.x); [m.x, m.y] = q; } else { m.x = gx; m.y = gy; } }
+        m.foot -= dt; if (m.foot <= 0 && p.speed > .3) { m.foot = .5; const o = p.look + Math.PI / 2; w.prints.push({ level: p.level, x: p.x + Math.cos(o) * .35, y: p.y + Math.sin(o) * .35, a: p.look, side: 1, t: w.now(), life: 120, on: "dust", wet: false, mud: false, bare: true, small: true, s: 0 }); }
+        if (w.shone(p, m.x, m.y) > .05 && Math.hypot(p.x - m.x, p.y - m.y) < K.look) { if (w.rnd() < .5) w.drop1(m.level, m.x, m.y, ["candle", "cells", "matches"][Math.floor(w.rnd() * 3)], { left: .7, n: 5, lit: false }); events.push({ type: "redgone", who: p.id }); state.reds.splice(state.reds.indexOf(m), 1); continue; }
+        if (w.now() > m.next && !w.sees(m.x, m.y, p)) { m.next = w.now() + span(K.take); const can = p.bag.filter(t => t.id !== p.use && t.what !== "matches"); if (can.length) { const t = can[Math.floor(w.rnd() * can.length)]; p.bag.splice(p.bag.indexOf(t), 1); w.hide(p.level, p.x, p.y, K.hide, t); events.push({ type: "taken", who: p.id, what: t.what }); }
+          if (++m.took >= K.things) state.reds.splice(state.reds.indexOf(m), 1); }
+      }
+    }
+
+    /* ---- the wisp (27): a flashlight at the very edge of what you can see, round a bend or at the far end of a gallery.
+       Right before you would see what holds it, it goes out, and is there again further on, always further from anybody.
+       Follow it about two minutes, alone, and you turn one more corner and it has not gone anywhere: it stands with its
+       back to you, and turns round. You, with a hole where the face is, and the light at the back of it. Then it is
+       gone, you are unhurt, and a long way from anybody; two times in five there is something good there. Stop
+       following and in a minute it gives up. Its footsteps are sound, left out. ---- */
+    function wisp(p) { const at = further(p, p.look, MOBS.wisp.show); if (!at) return false; state.wisps.push({ who: p.id, level: p.level, x: at[0], y: at[1], phase: "light", born: w.now(), follow: 0, idle: 0, dir: Math.atan2(at[1] - p.y, at[0] - p.x) }); return true; }
+    function further(p, around, [lo, hi]) { const l = w.levels[p.level]; let best = null; for (let k = 0; k < 20; k++) { const a = around + (k / 20 - .5) * 2.2, r = l.ray(p.x, p.y, a, hi); if (r >= lo * .7 && (!best || r > best.r)) best = { a, r }; } if (!best) return null; const d = best.r - .5; return [p.x + Math.cos(best.a) * d, p.y + Math.sin(best.a) * d]; }
+    function tickWisps(dt) {
+      const K = MOBS.wisp;
+      for (const m of state.wisps.slice()) { const p = w.players[m.who]; if (!p || p.dead || p.out || p.level !== m.level || w.now() - m.born > K.life) { state.wisps.splice(state.wisps.indexOf(m), 1); continue; }
+        const d = Math.hypot(p.x - m.x, p.y - m.y), alone = !w.players.some(q => q !== p && !q.out && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < K.alone);
+        if (m.phase === "light") { if (p.speed > .3 && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5) { m.follow += dt; m.idle = 0; } else m.idle += dt;
+          if (m.idle > K.give) { state.wisps.splice(state.wisps.indexOf(m), 1); continue; }
+          if (d < K.close) { if (m.follow > K.follow && alone) { const at = further(p, Math.atan2(m.y - p.y, m.x - p.x), [6, 10]) || [m.x, m.y]; Object.assign(m, { phase: "back", x: at[0], y: at[1], dir: Math.atan2(at[1] - p.y, at[0] - p.x) }); }
+            else { const at = further({ ...p, x: m.x, y: m.y }, Math.atan2(m.y - p.y, m.x - p.x), K.show); if (at) { m.x = at[0]; m.y = at[1]; } else state.wisps.splice(state.wisps.indexOf(m), 1); } } continue; }
+        if (m.phase === "back" && d < 5 && w.sees(m.x, m.y, p)) { m.phase = "turned"; m.t = w.now(); closeup(p, 27); events.push({ type: "wispturns", who: p.id }); continue; }
+        if (m.phase === "turned" && w.now() - m.t > 1.5) { if (w.rnd() < .4) w.drop1(m.level, m.x, m.y, ["cells", "kit", "candle", "lantern"][Math.floor(w.rnd() * 4)], { left: 1, oil: .5, lit: false }); state.wisps.splice(state.wisps.indexOf(m), 1); }
+      }
+    }
+
+    /* ---- the Borrowed (34): in your head. Another player, one you know if you have been with anybody (alone, he is you),
+       but his arm swings with the leg on the same side. He follows you, stops when you stop, and you see him about half
+       the time. Now and then he messes with you: a chalk arrow you made points the other way, your light is off. Try to
+       kill him and he is not there. Leave him alone and after twenty to thirty minutes you notice you have not seen him in
+       a while. Nobody else sees him; the chalk is real. His whispering is sound, left out. ---- */
+    function borrowed(p) { const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.back, l.ray(p.x, p.y, a, 7) - .4); if (d < 2) return false;
+      state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), path: [], gait: 0, steps: 0, seen: true, flip: 0, dir: 0 }); return true; }
+    function tickBorrowed(dt) {
+      const K = MOBS.borrowed;
+      for (const m of state.borrowed.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
+        m.flip -= dt; if (m.flip <= 0) { m.flip = 4 + w.rnd() * 10; m.seen = w.rnd() < .5; }
+        const d = Math.hypot(p.x - m.x, p.y - m.y); m.speed = 0;
+        if (d > K.back && p.speed > .2) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false); } const went = step(m, l, dt, Math.min(2.7, p.speed * 1.05)); m.speed = went / dt; m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
+        if (d > 25) { const a = p.look + Math.PI, r = Math.min(K.back, l.ray(p.x, p.y, a, 7) - .4); m.x = p.x + Math.cos(a) * r; m.y = p.y + Math.sin(a) * r; }
+        if (w.now() > m.prank) { m.prank = w.now() + span(K.prank);
+          const mine = w.marks.filter(o => o.by === p.id && o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < 40 && o.kind === "arrow");
+          if (mine.length && w.rnd() < .5) { const o = mine[Math.floor(w.rnd() * mine.length)]; o.a += Math.PI; events.push({ type: "prank", who: p.id, what: "chalk" }); }
+          else if (w.power(p) > 0 && !p.swap) { p.lamp = false; events.push({ type: "prank", who: p.id, what: "light" }); } }
+      }
+    }
+
     /* ---- every step ---- */
     function tick(dt) {
       const t = now();
@@ -592,7 +691,7 @@
       for (const m of state.swallower.slice()) tickSwallower(m, dt);
       for (const m of state.wax.slice()) tickWax(m, dt);
       for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
-      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt);
+      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
       for (let i = state.chalk.length; i--;) if (t - state.chalk[i].t > 6) state.chalk.splice(i, 1);
@@ -621,6 +720,7 @@
       const o = []; for (const m of state.wax) if (m.level === level && m.phase !== "melt") o.push({ x: m.x, y: m.y, r: 1.5, i: .38, c: 2, s: .41 });
       for (const c of state.candles) if (c.level === level && now() < c.out) o.push({ x: c.x, y: c.y, r: 1.3, i: .3, c: 2, s: (c.x * 3.1) % 1 });
       for (const m of state.reader) if (m.level === level && m.phase !== "dead") o.push({ x: m.x, y: m.y, r: 2.6, i: .5, c: 2, s: .77 });
+      for (const m of state.wisps) if (m.level === level && m.phase === "light") o.push({ x: m.x, y: m.y, r: 2.4, i: .55, c: 3, s: .2 });
       for (const m of state.priest) if (m.level === level) o.push({ x: m.x - Math.cos(m.door) * .5, y: m.y - Math.sin(m.door) * .5, r: 3, i: .55, c: 3, s: 0 });   // the altar's candles, with no flicker
       for (const c of state.crosses) if (c.level === level && now() < c.t + 180) o.push({ x: c.x, y: c.y, r: c.big ? 3.5 : 1.6, i: c.big ? .7 : .35 * (1 - Math.max(0, now() - c.t) / 180), c: 0, s: .5 });
       for (const m of state.cataphiles) if (m.level === level && m.phase !== "flee") o.push({ x: m.x, y: m.y, r: 2.6, i: .4, c: 3, s: m.s });   // their headlamps
@@ -628,7 +728,7 @@
       return o;
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL };
 });

@@ -79,7 +79,7 @@
       // arms. The right one has the flashlight and goes where he looks.
       // the arm swings with the other leg: the left one goes forward with the right foot,
       // and the same whichever way he is stepping
-      const free = s * fx * going * mix(.11, .2, fast), P = m.pack || 0;
+      const same = m.same ? -1 : 1, free = s * fx * going * mix(.11, .2, fast) * same, P = m.pack || 0;   // the Borrowed (mobs.js): his arm swings with the leg on the same side
       let lx = mix(mix(.12 + free, .30, P), .035, k), ly = mix(mix(-.215, -.07 + .02 * Math.sin(t * 11) * P, P), lead < 0 ? -.40 - sh : -.30, k), wa = Math.PI - .25;
       // swinging what is in that hand: back and up to the left, then hard across in front of him
       if (m.search > 0 && k < .3) { lx = .34 + .04 * Math.sin(t * 9); ly = -.06 + .05 * Math.sin(t * 6.3); }
@@ -92,7 +92,7 @@
       cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
       oval(lean * .4 - .005, sway, rx, ry, C.coat);
       const off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
-      const hx0 = mix(.27, .03, k) - s * fx * .022 * going, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off), hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0;
+      const hx0 = mix(.27, .03, k) - s * fx * .022 * going * same, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off), hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0;
       cap(.0, .195, hx - .03, hy, .058, C.cuff);
       /* What is in his hand (step 3, 2026-12-01): the flashlight; a candle, a stub of wax with its flame; the oil lantern
          on its bail, glass round the flame; or nothing, with the headlamp on his head. */
@@ -264,6 +264,16 @@
       for (const e of [-1, 1]) lit(() => oval(.46, e * .055, .022, .018, [[220, 100, 20], [255, 150, 40], [255, 210, 120]], false));
       ctx.putImageData(img, 0, 0); return canvas;
     }
+    /* Batch 5 (mobs.js). The red one: knee-high, red all over, a big round head, big ears, two stubs of horn, yellow
+       eyes, a thin tail. The wisp, when it turns round: you, the same coat and pack, with a hole where the face is. */
+    const REDS = [[110, 16, 14], [170, 30, 24], [214, 70, 56]];
+    function redone(m, light, t) {
+      px.fill(0); dim = light; warm = .4; turn(m.dir || 0); const s = Math.sin((m.gait || 0) * 9);
+      cap(-.08, 0, -.3, .06 * Math.sin(t * 4), .012, REDS, false); for (const e of [-1, 1]) { cap(-.02, e * .05, -.1 + s * e * .05, e * .07, .022, REDS); cap(.02, e * .07, .1 - s * e * .04, e * .09, .018, REDS); }
+      oval(-.02, 0, .07, .08, REDS); oval(.06, 0, .085, .09, REDS); for (const e of [-1, 1]) { oval(.04, e * .1, .035, .025, REDS); cap(.1, e * .04, .14, e * .06, .01, [[60, 50, 40], [90, 76, 60], [120, 104, 84]], false); lit(() => oval(.12, e * .03, .014, .012, [[200, 180, 30], [240, 220, 60], [255, 245, 140]], false)); }
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    function faceless(m, R, t, light) { person({ ...m, hold: "torch", lit: false, swap: 0, hp: 1, climb: 0, prone: 0, swing: 0, up: 1 }, R, t, light); turn(m.face != null ? m.face : m.look); oval(.06, 0, .07, .07, PIT, false); ctx.putImageData(img, 0, 0); return canvas; }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -413,7 +423,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);

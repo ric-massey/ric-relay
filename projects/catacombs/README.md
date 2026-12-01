@@ -229,6 +229,35 @@ area" has nothing to keep you out of yet), the one who hums, the cross and the t
 sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
 far ahead the swallower lies), `mobs.js` says so.
 
+### Who is down there: batch 5 (2026-12-01)
+
+The ones who come to you alone, each seen by nobody else:
+
+- **The one who hums** (53): many areas on every floor below the first (`humsAt`: about three districts in ten, lying
+  over everybody else's). It does nothing until your light goes flat (the batteries, never switching it off yourself)
+  with nobody alive within 12 m and no other light by you. Then you have three seconds to start putting a battery in;
+  it waits while you do, and is gone. Any light saves you, and so does somebody near. Otherwise its close-up, and it
+  has you. Its three notes are the mockup's only warning and they are sound, so for now the light going flat is all
+  there is to go on: change batteries early and it never comes. It is outside the scare clock; being taken starts it
+  again.
+- **The looser clock**: the wisp, the Borrowed and the red one come one at a time, every 20 to 40 minutes, never the same
+  one twice running and never within five minutes of a real scare (`tickUneasy`).
+- **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. He keeps just
+  behind you, out of the beam, leaving tiny bare footprints beside yours. When you are not looking he takes something
+  from the pack (never the light in your hand) and hides it within 30 m in something you can search (`hide` in
+  `core.js`), where it turns up when that is gone through. Two things and he leaves you. Get him in your light within
+  4 m and he puts something down for you and goes, or just runs. He cannot be caught.
+- **The wisp** (27): a flashlight at the edge of what you can see, down a gallery or round a bend; come within 9 m and it
+  is further on. Follow it for two minutes with nobody within 40 m and it stops going on: it stands with its back to you
+  and, when you are close, turns round: you, the same coat and pack, a hole where the face is. Its close-up; you are
+  unhurt, a long way from anybody, and two times in five there is something good there. Stop following and in a minute
+  it gives up. Not to be confused with the far light that goes out, which is one of the small things.
+- **The Borrowed** (34): you (alone, the one you know is you), but his arm swings with the leg on the same side, which is
+  how to tell (`same` in `person2d.js` flips the arms' swing). He follows a few metres behind, stops when you stop, and
+  is there to see about half the time. Now and then he turns one of your chalk arrows round or puts your light out.
+  Swing at him and he is not there. After twenty to thirty minutes he is gone. His whispering is sound, left out.
+- Their close-ups (53, 27) are copied in with the rest.
+
 ### Who is down there: batch 4 (2026-12-01)
 
 The deeper floors:
@@ -312,7 +341,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   Nobody who did not see him die sees any of it. He is back in another room two hours later.
 - The close-ups 45, 15 and 47 are copied in with the rest (`make-closeups.mjs`).
 
-Still to come: the second floor's ones you deal with (the spiritists, La Voisin, the White Lady), the Choir, the operator, the one who hums, the cross and the totem, and the small things that moved.
+Still to come: the second floor's ones you deal with (the spiritists, La Voisin, the White Lady), the Choir, the operator, the cross and the totem, and the small things that moved.
 
 ### Four floors (2026-12-01)
 

@@ -416,6 +416,10 @@ void main(){
         for (const o of MS.shots) if (o.level === p.level) { ctx.strokeStyle = "rgba(255,226,150,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(o.x / MM - gx, o.y / MM - gy); ctx.lineTo(o.tx / MM - gx, o.ty / MM - gy); ctx.stroke(); }
         for (const m of MS.priest) if (m.level === p.level) { const b = lit(m.x, m.y, .5); put(paint.priest(m, b, t), m.x, m.y); }
         for (const d of MS.demon) if (d.level === p.level) { const b = lit(d.x, d.y, .25); put(paint.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx); }
+        // batch 5, only for the one they came to: the red one at the edge of the light, the wisp turned round, the Borrowed
+        for (const m of MS.reds) if (m.who === p.id && m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
+        for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && m.phase !== "light" && world.sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
+        for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen) { const b = lit(m.x, m.y, 0); if (b > .03 && world.sees(m.x, m.y, p)) put(paint.person({ ...p, x: m.x, y: m.y, look: m.dir, body: m.dir, face: m.dir, speed: m.speed || 0, vx: m.vx || 0, vy: m.vy || 0, gait: m.gait, steps: Math.floor(m.gait / R.step), lit: false, hold: "torch", same: true, swap: 0, climb: 0, prone: 0, swing: 0, search: 0, into: null }, R, t, b), m.x, m.y); }
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };

@@ -716,7 +716,14 @@
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
     var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, game, h32: Ground.h32,
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
-      ripples,
+      ripples, lightOf,
+      /* the light in hand has gone flat (not switched off): what the one who hums waits for */
+      flat: p => beams(p) && p.lamp && cellOf(p) <= 0 && !p.out,
+      lightsNear: (p, r) => lights(p).some(o => o.i > .1 && Math.hypot(o.x - p.x, o.y - p.y) < r),
+      /* the red one hides what he took in something searchable within r, else under whatever is there */
+      hide: (L, x, y, r, t) => { const o = levels[L].around(x, y, r).filter(o => o.search && Math.hypot(o.x - x, o.y - y) < r).sort(() => rnd() - .5)[0];
+        if (o) { const b = box(o); let k = b.slots.findIndex((s, i) => !s && i >= b.shown); if (k < 0) { b.slots.push(null); k = b.slots.length - 1; } b.slots[k] = t; searched.delete(o.id); return o; }
+        dropped.push({ kind: "item", id: "d" + t.id + ":red", what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); return null; },
       setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box, leaveOff,
       drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); },
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
