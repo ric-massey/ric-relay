@@ -932,7 +932,7 @@ nobody had linked was a page nobody could find.
   grouped into stable categories by `test/day.mjs` so names do not distort day measurements.
   
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
-  `PROJECTS`, the search, the sitemap or `latest.js`. One sheet of the real Paris catacombs, life size,
+  `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 87 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
   about it: **ask before making**. Its `README.md` has what he settled; the rules (`core.js`) never draw,
   because a first-person view will share them. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, and walks the

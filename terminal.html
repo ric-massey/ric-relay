@@ -1160,6 +1160,13 @@ type Sydney's cat's name for a surprise!</div>
         setTimeout(() => goTo("projects/kondrite/sounds/listen.html"), 450);
         return "patching audio feed ...\nKONDRITE listening booth: every sound, what it is for, and a button to hear it.";
       },
+      // The catacombs game being built (projects/catacombs/). Still unlisted: no room card, not in PROJECTS or the
+      // search. Typing its name is the way in (Ric, 2026-12-01: "Make it so you type catacombs and it pops up").
+      catacombs: () => {
+        setTimeout(() => goTo("projects/catacombs/index.html"), 650);
+        return "lifting the cover ...\nit's a long way down.";
+      },
+      catacomb: () => COMMANDS.catacombs(),
       // The private visitor counter. Unlisted like listen — the numbers are
       // behind the site password; anybody typing this just gets a sign-in box.
       visitors: () => {

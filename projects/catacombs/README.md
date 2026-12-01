@@ -8,7 +8,7 @@ the rules take any number of players, but nothing connects them over a network. 
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
 
-Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`.
+Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is in `COMMANDS` and `EASTER_EGGS.md`, not `help`.
 
 ## What Ric has settled (2026-11-30)
 
