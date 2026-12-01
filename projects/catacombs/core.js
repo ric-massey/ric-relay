@@ -317,6 +317,7 @@
     /* input: mx,my the way to walk (length up to 1), look an angle or null, pace */
     function move(p, dt, input) {
       const l = levels[p.level];
+      if (p.held) { p.vx = p.vy = 0; p.speed = 0; if (input.look != null) p.look = input.look; return; }   // the washerwoman has his legs (mobs.js)
       let mx = +input.mx || 0, my = +input.my || 0; const len = Math.hypot(mx, my);
       if (len > 1) { mx /= len; my /= len; }
       let want = input.look; if (want == null && len > .1) want = Math.atan2(my, mx);
@@ -424,6 +425,7 @@
     }
     /* Do the thing there is to do here. */
     function use(p = me) {
+      if (p.held && mobs && mobs.struggle(p)) return "struggle";
       if (p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy || p.into) return null; const o = nearby(p); if (!o) return null;   // E again while searching does not start it over
       if (o.kind === "well") { p.climb = RULES.climb; p.climbTo = o.to; p.climbDown = !!o.down; p.vx = p.vy = 0; events.push({ type: "climb", who: p.id, to: p.climbTo }); return o.down ? "down" : "up"; }
       if (o.kind === "item") { take(p, o); return "took"; }
@@ -714,6 +716,7 @@
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
     var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, game, h32: Ground.h32,
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
+      ripples,
       setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box, leaveOff,
       drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); },
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */

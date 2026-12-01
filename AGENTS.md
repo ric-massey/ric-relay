@@ -935,15 +935,17 @@ nobody had linked was a page nobody could find.
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 87 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
   about it: **ask before making**. Its `README.md` has what he settled; the rules (`core.js`) never draw,
-  because a first-person view will share them. `projects/catacombs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It is a checklist only; Ric: "Don't make the sounds yet". `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
+  because a first-person view will share them. `projects/catacombs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It is a checklist only; Ric: "Don't make the sounds yet". `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; the washerwoman, the hooded men, the priest and his demon in batch 4; from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
   top to the end through shafts: a change to `LEVELS` in `ground.js` that breaks either goes red.
   `projects/catacombs/SOUND-SOURCES-BATCH-1.md` holds 18 individually checked CC0 recording
   candidates for footsteps, water, clothing and movement (Ric requested online source research,
   2026-12-01), with original download links and gaps; listening selection and audio implementation
   are still pending.
   Ric then asked for links beside the matching items throughout `SOUND-CHECKLIST.md`, so that
-  checklist is now the maintained source list, with 143 individually checked CC0 download
-  candidates, layer materials and unresolved performances identified; the separate first-batch
+  checklist is now the maintained source list. A second pass at unfinished items brings it to
+  167 individually checked download sources/packs (166 CC0, one performer-dedicated public-domain
+  chant), with candidates, partial references and open voice decisions distinguished. Thirteen
+  entries still explicitly need exact performances or ending cues; the separate first-batch
   file is background. This is link research only, not permission to make or implement sounds.
 - **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the

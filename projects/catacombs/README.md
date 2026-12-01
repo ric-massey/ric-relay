@@ -17,10 +17,15 @@ sounds yet"); it does not authorize creating or implementing audio.
 
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
-It includes 143 individually checked CC0 download sources across the whole list,
-with direct matches, layer materials, playback rules and unresolved performances
-distinguished. These are description-and-license-checked candidates; listening
-selection and implementation are still pending.
+It includes 167 individually checked download sources/packs: 166 CC0 and one
+performer-dedicated public-domain chant. A second pass at the unfinished items
+added 24 sources and improved 49 entries, including sung plainsong, a full choir,
+French voice material, warnings, female attack takes and more specific object and
+movement recordings. Direct matches, incomplete references, playback rules and
+open voice decisions stay distinguished. Thirteen entries still explicitly need
+exact performances or ending cues, including four with no suitable source at all.
+These are description-and-license-checked candidates; listening selection and
+implementation are still pending.
 
 [SOUND-SOURCES-BATCH-1.md](SOUND-SOURCES-BATCH-1.md) keeps the earlier 18 CC0 recording
 candidates for the first audio step: footsteps, water, clothing and movement,
@@ -224,6 +229,33 @@ area" has nothing to keep you out of yet), the one who hums, the cross and the t
 sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
 far ahead the swallower lies), `mobs.js` says so.
 
+### Who is down there: batch 4 (2026-12-01)
+
+The deeper floors:
+
+- **The washerwoman** (21): two districts of the flooded part of the third floor. Under the surface she is a paler
+  patch with hair spreading round it, and rings on the water with nobody in them. She feels anything moving in the
+  water by its ripples (wading 15 m, running 25, careful 5; nothing on dry ground), comes up near you and looks, goes
+  under, then comes up beneath you and has your legs: her close-up, and she drags you toward deeper water. You cannot
+  walk; E, again and again, struggles free (about four quick presses), and reaching dry ground ends it too. Five
+  seconds held and you are pulled under. The page says "Something has your legs. E, again and again."
+- **The hooded men** (8): one district of the bunkers. Six, in brown leather with crossed belts and black hoods, walking
+  in twos and burning crosses as they go: charred on the floor, warm ash for a quarter of an hour, a glow for the first
+  three minutes (it lights the ground round it). About once an hour all six meet round a burning cross and chant ten
+  minutes (the chant is sound; the meeting is not), and walking into that room is all six shooting. A pair notices noise
+  at the usual distances and a light in front of it from 12 m, aims 1.2 s, and fires: a shot is a blow, its line drawn
+  for a moment. They never follow you past their district. A swing kills one; he stays dead an hour. Their close-up if
+  they kill you or shoot you without your having seen them in the last 30 s. The arms room is not built yet.
+- **The priest** (10) **and his demon** (46): one chapel on the fourth floor. A black vestment with a gold cross upside
+  down on the back, white lace sleeves, a shaved crown, a black altar whose candles do not flicker, and a gold cup on it
+  you can take (it does nothing; the pack calls it "A gold cup"). Come within 4 m of him, through the door, and he
+  turns with his arms up: it is lying in the floor between you, a darker patch with orange eyes, and gets up in two and
+  a half seconds. Then thirty seconds of it: a blow a hit, 2.4 m/s against your 2.7, never tiring, and it does not fit
+  through a squeeze. Then it lies back down into the floor wherever it is, and he will not call again for twenty
+  minutes, so somebody can go in after and take the cup. Its close-up if it kills you. The bell is sound, left out.
+- The operator (48) is not built: nearly all of him is telephones ringing and breathing on the line, which waits for
+  sound.
+
 ### Who is down there: batch 3 (2026-12-01)
 
 The rest of the second floor that needs no words:
@@ -280,7 +312,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   Nobody who did not see him die sees any of it. He is back in another room two hours later.
 - The close-ups 45, 15 and 47 are copied in with the rest (`make-closeups.mjs`).
 
-Still to come: the second floor's ones you deal with (the spiritists, La Voisin, the White Lady), the third and fourth floors, the one who hums, the cross and the totem, and the small things that moved.
+Still to come: the second floor's ones you deal with (the spiritists, La Voisin, the White Lady), the Choir, the operator, the one who hums, the cross and the totem, and the small things that moved.
 
 ### Four floors (2026-12-01)
 

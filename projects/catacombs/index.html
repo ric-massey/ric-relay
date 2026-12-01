@@ -264,7 +264,7 @@ function use() { const d = world.use(); if (d === "down") say("You climb down.",
 const throwOne = id => { if (state !== "play") return; const w = world.hurl(world.me, id); if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); };
 const layOne = () => { if (state !== "play" || papers.showing) return; const w = world.mark(world.me); if (!w) say("You have nothing to lay down.", 2.5); buttons(); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) world.swing(); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cells: "batteries", matches: "matches", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s;
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s;
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; const r = world.chalk(); if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -318,6 +318,8 @@ function frame(now) {
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
     else if (e.type === "closeup") closeups.play(e.n);
     else if (e.type === "in") closeups.load();
+    else if (e.type === "held") say(touch ? "Something has your legs. Tap Use, again and again." : "Something has your legs. E, again and again.", 3);
+    else if (e.type === "letgo") say("It lets go.", 2);
     else if (e.type === "smash") say("Glass breaks, out in the dark.", 2.5);
     else if (e.type === "landed") say(e.what === "can" ? "The tin rattles away across the stone." : "It clatters somewhere ahead.", 2.5);
     else if (e.type === "blown") say("Running, the candle goes out.", 3);

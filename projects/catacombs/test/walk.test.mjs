@@ -295,6 +295,37 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       ok(p.hp === 1, 'and you have a moment to run'); for (let k = 0; k < 60 * 6 && p.hp === 1; k++) g.tick(1 / 60, { mx: Math.cos(m.dir) , my: Math.sin(m.dir), pace: 'hurry', look: m.dir }); ok(MB.ankou.chase < C.RULES.hurry, `he is no faster than you (${MB.ankou.chase} m/s against ${C.RULES.hurry})`);
       Object.assign(p, { hp: 1, dead: 0 }); Object.assign(m, { phase: 'walk', t: 0, grace: 0, turnAt: 1e9, kneelAt: 1e9 }); const xy = g.settle(l, m.x + Math.cos(m.dir) * 1.2, m.y + Math.sin(m.dir) * 1.2); if (xy) { [p.x, p.y] = xy; run(.2); } ok(!xy || p.dead > 0 || p.hp < .1, 'and if he ever sees you again, one cut'); } }
 }
+/* ---- who is down there, batch 4: the washerwoman, the hooded men, the priest and his demon (21, 8, 10, 46) ---- */
+{ const g = C.create(map, { game: 4 }), p = g.me, M = g.mobs, MB = M.MOBS, seat = M.seat();
+  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, held: null, arm: null }); p.scare = { due: Infinity }; g.thing.mode = 'gone'; };
+  const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) { p.charge = 1; g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); } };
+  ok(seat.washer1 && seat.hooded && seat.priest && seat.hooded.level === 2 && seat.priest.level === 3 && g.levels[2].Q.setAt(seat.hooded.x, seat.hooded.y) === 'war', 'the washerwoman has the flooded part, the hooded men a district of the bunkers, the priest a chapel on the fourth floor');
+  // the washerwoman: wading she feels you, comes up, then has your legs; struggle, or dry ground, or you go under
+  { const L = 2, l = g.levels[2]; stand(L, seat.washer1.x, seat.washer1.y); run(1); const m = M.state.washer.find(o => o.name === 'washer1'); ok(m && g.floorAt(l, m.x, m.y) === 'water', 'she is in the water of her district');
+    if (m) { let rings = 0; const r0 = g.ripples.length; run(3); rings = g.ripples.filter(o => Math.hypot(o.x - m.x, o.y - m.y) < .3).length; ok(rings > 0, 'rings on the water with nobody in them');
+      // wading toward her
+      const grab = () => { Object.assign(m, { phase: 'under', t: MB.washer.under + .1, prey: p.id }); p.x = m.x + .3; p.y = m.y; if (g.floorAt(l, p.x, p.y) !== 'water') { p.x = m.x; p.y = m.y; } g.take(); g.tick(1 / 60, {}); return !!p.held; };
+      ok(grab() && g.take().some(e => e.type === 'closeup' && e.n === 21), 'she comes up under you and has your legs: her face');
+      const x0 = p.x; run(.5, { mx: 1, my: 0 }); ok(p.held && Math.hypot(p.x - x0, 0) < .5, 'held, you cannot walk away');
+      for (let k = 0; k < 6; k++) { g.use(p); run(.05); } ok(!p.held && p.hp === 1, 'struggle (E, again and again) and she lets go');
+      Object.assign(m, { phase: 'swim', t: 0 }); p.hp = 1; grab(); run(MB.washer.hold + .3); ok(p.dead > 0, 'five seconds held and you are pulled under'); } }
+  // the hooded men: in twos; a light in front from 12 m or noise; aim 1.2 s, then a shot is a blow; never past their edge
+  { const L = 2, l = g.levels[2]; stand(L, seat.hooded.x, seat.hooded.y); run(1); ok(M.state.hooded.length === 6, 'six hooded men, walking in twos');
+    p.lamp = false; for (const o of M.state.hooded) { o.x = seat.hooded.x; o.y = seat.hooded.y; } { const xy = g.settle(l, seat.hooded.x + 40, seat.hooded.y) || [seat.hooded.x + 40, seat.hooded.y]; [p.x, p.y] = xy; } for (let k = 0; k < 1200; k++) { p.lamp = false; p.hp = 1; g.tick(.5, {}); } ok(M.state.crosses.length > 0, `burning crosses as they go (${M.state.crosses.length} in ten minutes)`);
+    const m = M.state.hooded[0]; let a = 0, far = 0; for (let u = 0; u < 6.28; u += .1) { const r = Math.min(l.ray(m.x, m.y, u, 9), 8.5); const x = m.x + Math.cos(u) * (r - .5), y = m.y + Math.sin(u) * (r - .5); if (r > far && M.ownerAt(2, x, y) === 'hooded') { far = r; a = u; } }
+    if (far > 5) { stand(L, m.x + Math.cos(a) * Math.min(8, far - .5), m.y + Math.sin(a) * Math.min(8, far - .5)); p.look = p.body = a + Math.PI; Object.assign(m, { dir: a, phase: 'walk', path: [] }); for (const o of M.state.hooded) if (o !== m) Object.assign(o, { x: m.x + 30, y: m.y }); const hp0 = p.hp; g.take();
+      run(.6, { look: a + Math.PI }); ok(m.phase === 'aim' && p.hp === hp0, 'a light in front of them and they stop and aim'); run(1); ok(p.hp < hp0, 'and fire: a shot is a blow'); } else ok(true, 'no long way to test from here');
+    const own = M.seat().hooded; own.ritualAt = g.time; stand(L, seat.hooded.x + 80, seat.hooded.y); run(.1); ok(own.ritual, 'about once an hour all six meet round a burning cross'); }
+  // the priest and his demon
+  { const L = 3, l = g.levels[3]; stand(L, seat.priest.x, seat.priest.y); run(.5); const m = M.state.priest[0]; ok(m && m.phase === 'mass' && g.items(3, m.x, m.y, 2).some(o => o.what === 'cup'), 'the priest says mass, with a gold cup on the altar');
+    if (m) { stand(L, m.x + Math.cos(m.door) * (MB.priest.door + 2), m.y + Math.sin(m.door) * (MB.priest.door + 2)); run(.5); ok(!M.state.demon.length, 'outside the door, nothing');
+      stand(L, m.x + Math.cos(m.door) * 3, m.y + Math.sin(m.door) * 3); g.take(); run(.1); const d = M.state.demon[0]; ok(d && m.phase === 'called' && d.phase === 'lying', 'cross his threshold: he turns, and it is lying in the floor');
+      run(MB.priest.rise - .2); ok(d.phase === 'lying', 'two and a half seconds to get up'); run(.4); ok(d.phase === 'loose', 'and it is up');
+      let hits = 0; for (let k = 0; k < 60 * 29 && !p.dead; k++) { const hp = p.hp; g.tick(1 / 60, {}); if (p.hp < hp) hits++; p.charge = 1; } ok(hits > 0, 'a blow a hit');
+      ok(MB.priest.speed < C.RULES.hurry, `it runs a little slower than you (${MB.priest.speed} against ${C.RULES.hurry})`);
+      Object.assign(p, { dead: 0, hp: 1 }); Object.assign(d, { t: MB.priest.loose + .1 }); run(3); ok(!M.state.demon.length, 'after thirty seconds it lies back down into the floor');
+      stand(L, m.x + Math.cos(m.door) * 3, m.y + Math.sin(m.door) * 3); run(.2); ok(!M.state.demon.length, 'and he will not call again for twenty minutes'); } }
+}
 /* ---- the whole world ---- */
 {
   const G = require('../ground.js'), seed = 1859, L = G.LEVELS.length;

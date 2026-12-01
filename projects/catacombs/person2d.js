@@ -223,6 +223,47 @@
       cap(.5, 0, .9, 0, .02, [[54, 40, 26], [80, 60, 38], [106, 82, 54]]);
       ctx.putImageData(img, 0, 0); return canvas;
     }
+    /* Batch 4 (mobs.js). */
+    const SKINW = [[70, 86, 76], [104, 122, 108], [140, 156, 140]], HAIRW = [[6, 6, 8], [14, 14, 18], [26, 26, 32]], CLOTHW = [[70, 74, 72], [104, 108, 106], [140, 144, 140]];
+    const LEATHERH = [[52, 34, 20], [80, 54, 32], [110, 78, 48]], HOOD = [[8, 8, 8], [18, 18, 18], [32, 32, 32]], GUN = [[20, 20, 22], [40, 40, 44], [66, 66, 72]];
+    const VEST = [[8, 6, 8], [18, 14, 18], [32, 26, 32]], GOLD = [[140, 104, 30], [196, 156, 54], [236, 206, 110]], LACE = [[180, 178, 170], [220, 218, 210], [244, 242, 236]], ASH = [[60, 58, 56], [96, 92, 88], [132, 128, 122]];
+    /* The washerwoman: under the water a paler patch with hair spreading round it; up, gray-green skin and long black
+       wet hair; holding, her hands round your legs. */
+    function washer(m, light, t) {
+      px.fill(0); dim = light; warm = .3; turn(m.dir || 0);
+      for (let n = 0; n < 11; n++) { const a = (n - 5) * .3 + Math.PI, L = .3 + .12 * Math.sin(t * 2 + n); cap(0, 0, Math.cos(a) * L, Math.sin(a) * L + .03 * Math.sin(t * 3 + n), .02, HAIRW, false); }
+      if (m.phase === "swim" || m.phase === "under") { oval(0, 0, .14, .12, SKINW.map(c => c.map(v => v * .6)), false); ctx.putImageData(img, 0, 0); return canvas; }
+      oval(-.1, 0, .16, .2, CLOTHW); oval(.04, 0, .11, .1, SKINW); for (const e of [-1, 1]) oval(.1, e * .035, .02, .018, [[200, 204, 200], [226, 230, 226], [244, 246, 244]], false);
+      if (m.phase === "hold") for (const e of [-1, 1]) { cap(.05, e * .1, .3, e * .05, .03, SKINW); for (const f of [-.3, 0, .3]) cap(.3, e * .05, .3 + Math.cos(f) * .07, e * .05 + Math.sin(f) * .07, .01, SKINW, false); }
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* A hooded man: brown leather, crossed belts, a black hood with the point fallen back, an old submachine gun. */
+    function hooded(m, light, t) {
+      px.fill(0); dim = light; warm = .6; turn(m.dir || 0); const s = Math.sin((m.gait || 0) * 5) * (m.phase === "walk" ? 1 : 0), aim = m.phase === "aim";
+      for (const e of [-1, 1]) { const st = s * e * .12; cap(-.04, e * .08, -.2 + st, e * .1, .05, LEATHERH); }
+      oval(-.02, 0, .17, .23, LEATHERH); cap(-.12, -.18, .1, .18, .012, [[30, 22, 14], [50, 38, 24], [70, 54, 34]], false); cap(-.12, .18, .1, -.18, .012, [[30, 22, 14], [50, 38, 24], [70, 54, 34]], false);
+      if (aim) { cap(.05, .12, .45, .03, .035, GUN); cap(.05, -.14, .3, .0, .045, LEATHERH); } else { cap(-.05, .2, .25, .2, .03, GUN); for (const e of [-1, 1]) cap(.02, e * .17, .16, e * .19, .045, LEATHERH); }
+      oval(.02, 0, .12, .115, HOOD); cap(-.04, 0, -.2, .02, .04, HOOD); for (const e of [-1, 1]) oval(.11, e * .04, .015, .012, [[150, 140, 120], [180, 170, 150], [206, 196, 176]], false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* The priest at his altar: black vestment, a gold cross upside down on his back, white lace sleeves, a shaved crown.
+       Called, he has turned round and his arms are up. */
+    function priest(m, light, t) {
+      px.fill(0); dim = light; warm = 1; turn(m.dir || 0); const up = m.phase === "called";
+      oval(-.02, 0, .2, .26, VEST); cap(-.16, 0, .08, 0, .016, GOLD, false); cap(.0, -.07, .0, .07, .016, GOLD, false);
+      for (const e of [-1, 1]) { cap(0, e * .2, up ? .3 : .16, e * (up ? .3 : .14), .05, VEST); oval(up ? .32 : .18, e * (up ? .31 : .14), .045, .045, LACE); }
+      oval(.02, 0, .115, .11, [[150, 128, 112], [180, 160, 142], [206, 188, 170]]); ring(.02, 0, .1, .016, [[40, 34, 30], [60, 52, 46], [84, 74, 66]]);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* His demon: two and a half metres lying down, gray as ash, cracks in the back that glow, horns that come forward,
+       arms past its knees, orange eyes. Lying, it is in the floor, and only the eyes and the cracks show. */
+    function demon(d, light, t) {
+      px.fill(0); dim = light; warm = .4; turn(d.dir || 0); const lying = d.phase === "lying" || d.phase === "down", go = d.phase === "loose" ? Math.sin((d.gait || 0) * 3) : 0, q = d.phase === "lying" ? Math.min(1, d.t / 2.5) : d.phase === "down" ? 1 - Math.min(1, d.t / 2) : 1;
+      if (!lying || q > .2) { for (const e of [-1, 1]) { cap(-.5, e * .15, -.95 - go * e * .2, e * .2, .08, ASH); cap(0, e * .3, .55 + go * e * .25, e * .4, .07, ASH); for (const f of [-.3, 0, .3]) cap(.55 + go * e * .25, e * .4, .7 + go * e * .25, e * .4 + f * .2, .02, ASH, false); }
+        oval(-.2, 0, .45 * q + .1, .32, ASH); for (let n = 0; n < 5; n++) lit(() => cap(-.5 + n * .14, -.1 + (n % 2) * .15, -.42 + n * .14, .05 - (n % 2) * .1, .012, [[200, 80, 20], [255, 130, 40], [255, 190, 100]], false)); oval(.35, 0, .16, .15, ASH); for (const e of [-1, 1]) cap(.4, e * .1, .62, e * .06, .03, [[60, 54, 48], [90, 82, 74], [120, 110, 100]]); }
+      for (const e of [-1, 1]) lit(() => oval(.46, e * .055, .022, .018, [[220, 100, 20], [255, 150, 40], [255, 210, 120]], false));
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -253,6 +294,7 @@
       can: () => cap(-.035, 0, .035, 0, .033, STEEL),
       bottle: () => { cap(-.08, 0, .03, 0, .036, [[18, 44, 26], [34, 74, 44], [66, 116, 72]]); cap(.04, 0, .11, 0, .014, [[18, 44, 26], [34, 74, 44], [66, 116, 72]]); },
       chalk: () => cap(-.04, 0, .04, 0, .011, [[80, 122, 126], [112, 160, 162], [152, 196, 194]]),
+      cup: () => { oval(0, 0, .06, .06, [[140, 104, 30], [196, 156, 54], [236, 206, 110]]); oval(0, 0, .035, .035, [[90, 60, 14], [120, 84, 24], [150, 110, 40]], false); },
       page: () => { box(0, 0, .105, .075, 0, [[176, 160, 124], [214, 202, 170], [236, 228, 204]]); for (const [a, b, c, d] of [[-.06, -.03, .02, .02], [-.02, .03, .07, -.02], [.0, -.04, .05, .01]]) cap(a, b, c, d, .004, [[60, 56, 52], [74, 68, 64], [90, 84, 78]], false); }
     };
 
@@ -371,7 +413,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);

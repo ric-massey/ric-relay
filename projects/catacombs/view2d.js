@@ -199,6 +199,11 @@ void main(){
       for (const m of MS.wax) if (m.level === p.level && m.phase === "melt") disc(c, gx, gy, m.x, m.y, .15 + .4 * Math.min(1, m.t / 3), (u, v, k) => k > .8 ? "rgb(150,106,48)" : "rgb(206,166,100)");
       for (const k of MS.candles) if (k.level === p.level) { disc(c, gx, gy, k.x, k.y, .035, () => "rgb(214,204,176)"); }
       // the holes the wall dead left, the shape of where they were; the reader's chalk circle and five candles
+      // burnt crosses: charred on the floor, warm ash minutes old, a glow fresher still; the priest's altar and its dark threshold
+      for (const o of MS.crosses) if (o.level === p.level && Math.abs(o.x - p.x) < 20 && Math.abs(o.y - p.y) < 20) { const age = now - o.t, col = age < 180 ? "rgb(150,60,20)" : age < 900 ? "rgb(70,64,58)" : "rgb(22,18,16)", L = o.big ? .6 : .35;
+        disc(c, gx, gy, o.x, o.y, L, (u, v) => (Math.abs(u) < .05 && Math.abs(v) < L) || (Math.abs(v + L * .35) < .05 && Math.abs(u) < L * .6) ? col : null); }
+      for (const m of MS.priest) if (m.level === p.level) { const ax = m.x - Math.cos(m.door) * .55, ay = m.y - Math.sin(m.door) * .55; disc(c, gx, gy, ax, ay, .45, (u, v) => Math.abs(u * Math.cos(m.door) + v * Math.sin(m.door)) < .18 ? "rgb(10,9,10)" : null);
+        disc(c, gx, gy, m.x + Math.cos(m.door) * 2.2, m.y + Math.sin(m.door) * 2.2, 1.2, (u, v, k) => k < .9 ? "rgb(20,18,18)" : null); }
       for (const h of MS.holes) if (h.level === p.level) disc(c, gx, gy, h.x, h.y, .3, (u, v, k) => k > .8 ? "rgb(40,32,24)" : "rgb(6,5,4)");
       for (const m of MS.reader) if (m.level === p.level) { disc(c, gx, gy, m.x, m.y, .95, (u, v, k) => k > .93 ? "rgb(214,212,200)" : null); for (let n = 0; n < 5; n++) { const a = n / 5 * 6.283 + .3; disc(c, gx, gy, m.x + Math.cos(a) * .95, m.y + Math.sin(a) * .95, .04, () => "rgb(214,204,176)"); } }
     }
@@ -405,6 +410,12 @@ void main(){
         for (const m of MS.cataphiles) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, .5)), m.x, m.y);
         for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && world.sees(m.x, m.y, p)) put(paint.acolyte(m, b, t), m.x, m.y); }
         for (const m of MS.ankou) if (m.level === p.level) { const bc = lit(m.cx, m.cy, 0); if (bc > .012) put(paint.ankoucart({ dir: Math.atan2(m.y - m.cy, m.x - m.cx) }, bc, t), m.cx, m.cy); const b = lit(m.x, m.y, 0); if (b > .012) put(paint.ankou(m, b, t), m.x, m.y); }
+        // batch 4: the washerwoman (under the water only a paler patch), the hooded men and their shots, the priest, his demon
+        for (const m of MS.washer) if (m.level === p.level) { const b = lit(m.x, m.y, 0) * (m.phase === "swim" || m.phase === "under" ? .6 : 1); if (b > .012) put(paint.washer(m, b, t), m.x, m.y, m.phase === "swim" || m.phase === "under" ? actx : ctx); }
+        for (const m of MS.hooded) if (m.level === p.level && !m.dead) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.hooded(m, b, t), m.x, m.y); }
+        for (const o of MS.shots) if (o.level === p.level) { ctx.strokeStyle = "rgba(255,226,150,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(o.x / MM - gx, o.y / MM - gy); ctx.lineTo(o.tx / MM - gx, o.ty / MM - gy); ctx.stroke(); }
+        for (const m of MS.priest) if (m.level === p.level) { const b = lit(m.x, m.y, .5); put(paint.priest(m, b, t), m.x, m.y); }
+        for (const d of MS.demon) if (d.level === p.level) { const b = lit(d.x, d.y, .25); put(paint.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx); }
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
