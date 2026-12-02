@@ -230,7 +230,7 @@ now play quietly, chosen only from the current floor's pool:
 | 4 | Horror Atmosphere, Scary Ambient Wind, Braindead, Crypt |
 
 The first song waits 30–90 simulation seconds; completed songs leave 60–180 seconds
-of silence. Eight-second fades and gain `.045` keep them under actions/warnings.
+of silence. Eight-second fades and gain `.055` keep them under actions/warnings.
 The next choice avoids an immediate repeat. These are initial timing/mix choices.
 Playback randomness is local to audio, never the world's seeded dice. Changing
 floors, dying, surfacing, or prescribed hall/Choir silence cancels the song; a fresh
@@ -243,6 +243,23 @@ The catalogued floor pools and durations are generated from `TRACKS` in
 Braindead and its MP3 conversion are CC-BY-SA 3.0; the credits list every creator,
 license, changes and Alexandr Zhelanov's requested artist link. Ending music remains
 undecided; the final hall keeps its prescribed silence.
+
+## The music, levelled (2026-12-02)
+
+Ric asked whether the music was right. The songs were the right files, credited and on
+the right floors, but at one playback gain they came out up to 6 dB apart (Ancient
+Caverns about twice as loud as Scary Ambient Wind), both Dark Cavern originals peak
+2.5 dB over full scale, Horror Atmosphere ran 20 LU from quiet to loud so its quiet half
+vanished at the game's level, and the title ended on 2.3 s of silence, which was a gap
+every time the menu music looped. Ric: "Fix em".
+
+So `MUSIC_FILTERS` in `build-sounds.py` gives each floor song a fixed gain, measured with
+ffmpeg's `ebur128`, to about -18 LUFS (all seven now within 0.1 LU), then a limiter
+1.5 dB under full scale (true peaks now -1.9 dB or lower). Horror Atmosphere is gently
+compressed first (2.5:1 under -34 dB; range 20 to 11 LU, like the Dark Caverns). The
+playback gain rose from `.045` to `.055` so the songs sit about as loud on average as
+before. The title is cut at 285.45 s. No song's pitch, tempo or notes changed. To
+re-measure: `ffmpeg -i <file> -af ebur128=peak=true -f null -`.
 
 ## The unpicked clips, re-cut (2026-12-02)
 

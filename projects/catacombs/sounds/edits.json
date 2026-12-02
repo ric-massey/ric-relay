@@ -1385,6 +1385,7 @@
       "start": 0,
       "duration": 136.294,
       "gain": 1,
+      "processing": "volume=-4.4dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1393,7 +1394,7 @@
         1,
         2
       ],
-      "sha256": "4bca7bf5343c63ea7ec31320dc6531fc8b91000583264d5a860e541f1b440180"
+      "sha256": "25f946aa3f2d356712d091a6a84e5687a1dc2610e88d883a3f42ae261d3858e9"
     },
     {
       "file": "music-braindead-1.mp3",
@@ -1402,6 +1403,7 @@
       "start": 0,
       "duration": 128.548625,
       "gain": 1,
+      "processing": "volume=-2.9dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1409,7 +1411,7 @@
       "floors": [
         3
       ],
-      "sha256": "bce0ce27bc8b021f557cdc9dc1ffc10d44d081ba6507ee129a1b26346691f965"
+      "sha256": "06723655381b5b9c40791d852d7c045d8db60c785551d11fd3b17c7afe112da7"
     },
     {
       "file": "music-crypt-1.mp3",
@@ -1418,6 +1420,7 @@
       "start": 0,
       "duration": 69.90375,
       "gain": 1,
+      "processing": "volume=-2.3dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1426,7 +1429,7 @@
         0,
         3
       ],
-      "sha256": "ff71fbdd1b6b339e391b413ab35b5a73ccb91d26b238c7453d1d483dc444054e"
+      "sha256": "2d717f3662d90d6eeb256a308d14cd45a9b47409a5210e78bfb27b6d8f4aba5e"
     },
     {
       "file": "music-dark-cavern-1-1.mp3",
@@ -1435,6 +1438,7 @@
       "start": 0,
       "duration": 119.997875,
       "gain": 1,
+      "processing": "volume=-0.7dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1443,7 +1447,7 @@
         0,
         1
       ],
-      "sha256": "6780cb0f356bcd3f98dc3dedabd8cd65c3b19dd112b329cfde3623b8d258e055"
+      "sha256": "c21d6b3d29f5c6d02b74ada2c6cdd47049f51c837f50c18bf14658c4c198edef"
     },
     {
       "file": "music-dark-cavern-2-1.mp3",
@@ -1452,6 +1456,7 @@
       "start": 0,
       "duration": 119.997875,
       "gain": 1,
+      "processing": "volume=-0.6dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1460,7 +1465,7 @@
         0,
         1
       ],
-      "sha256": "0a7aaaefb4de409c66b884985d3e6662ba160a16b8b6059e2734f6bd7e1c6cbc"
+      "sha256": "99cafa9fb95e49a9025bf799188680c3683334caac19f6342df504aae7832e44"
     },
     {
       "file": "music-horror-atmosphere-1.mp3",
@@ -1469,6 +1474,7 @@
       "start": 0,
       "duration": 323.8505,
       "gain": 1,
+      "processing": "acompressor=threshold=-34dB:ratio=2.5:attack=80:release=1000,volume=12.2dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1477,7 +1483,7 @@
         1,
         3
       ],
-      "sha256": "d188af7c8294e9b9440a4df7602697d4bc62871a806761b8721254ef808fa2d2"
+      "sha256": "f82289b17b24771c51fbff0865dff2f47e9948a57463156e97cb5e03583f0060"
     },
     {
       "file": "music-scary-wind-1.mp3",
@@ -1486,6 +1492,7 @@
       "start": 0,
       "duration": 122.044125,
       "gain": 1,
+      "processing": "volume=1.9dB,alimiter=limit=0.84:level=disabled",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
@@ -1494,21 +1501,22 @@
         2,
         3
       ],
-      "sha256": "ac7e583fcbabfbfc02b2babadac93bcec2f426524b96167ee55bc03d02ce553f"
+      "sha256": "284e0fef47eacabbd95386787a0a6be1bd47fdde54a2f5abca8bad4bc86bec72"
     },
     {
       "file": "music-title-1.mp3",
       "cue": "music-title",
       "source": "S186",
       "start": 0,
-      "duration": 287.721125,
+      "duration": 285.45,
       "gain": 0.65,
+      "processing": "atrim=end=285.45,volume=0.65",
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
       "role": "title-music",
       "floors": [],
-      "sha256": "5d256daeee6bbea0ee4ff483fe42b931054f17a03ac4c444e0e49e8baac1dfdd"
+      "sha256": "4fca45e26206c285cf9cf375ac92c04ba3f6fa079c21b1290bae22663b6159cf"
     },
     {
       "file": "oil-pour-1.wav",

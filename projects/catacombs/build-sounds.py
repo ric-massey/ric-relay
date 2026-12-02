@@ -177,6 +177,24 @@ TRACKS = {
     "music-ancient-caverns": ("S178", [1, 2]),
     "music-crypt": ("S179", [0, 3]),
 }
+# Floor music is evened out to about -18 LUFS (EBU R128), so no song is twice as loud
+# as the next at the one playback gain. Gains were measured from each source with
+# ffmpeg's ebur128 (2026-12-02): Horror Atmosphere ran 20 LU from quiet to loud and
+# is gently compressed first, or its quiet half vanished at the game's quiet level;
+# both Dark Cavern originals peak 2.5 dB over full scale, so every floor song ends in
+# a limiter 1.5 dB under full scale. The title keeps its .65 and loses the 2.3 s of
+# silence the file ends on, which was a gap every time the menu music looped.
+MUSIC_FILTERS = {
+    "music-title": "atrim=end=285.45,volume=0.65",
+    "music-horror-atmosphere": "acompressor=threshold=-34dB:ratio=2.5:attack=80:release=1000,volume=12.2dB",
+    "music-scary-wind": "volume=1.9dB",
+    "music-dark-cavern-1": "volume=-0.7dB",
+    "music-dark-cavern-2": "volume=-0.6dB",
+    "music-braindead": "volume=-2.9dB",
+    "music-ancient-caverns": "volume=-4.4dB",
+    "music-crypt": "volume=-2.3dB",
+}
+MUSIC_LIMIT = "alimiter=limit=0.84:level=disabled"
 REVERSE = {"priest-reversed"}
 LOOPS = {"room-tone", "shaft-air", "priest-song", "priest-reversed",
     "choir-song", "choir-laugh", "reader-whisper", "borrowed-whisper", "wax-music-box",
@@ -297,12 +315,13 @@ def main():
             raise ValueError("Source checksum changed: " + sid)
         name = cue + "-1.mp3"
         music_gain = .65 if cue == "music-title" else 1
-        subprocess.run([args.ffmpeg, "-v", "error", "-y", "-i", str(path), "-ac", "2", "-ar", "44100", "-af", f"volume={music_gain}",
+        chain = MUSIC_FILTERS[cue] + ("" if cue == "music-title" else "," + MUSIC_LIMIT)
+        subprocess.run([args.ffmpeg, "-v", "error", "-y", "-i", str(path), "-ac", "2", "-ar", "44100", "-af", chain,
             "-c:a", "libmp3lame", "-b:a", "128k", "-map_metadata", "-1", str(dest / name)], check=True)
         pcm = subprocess.check_output([args.ffmpeg, "-v", "error", "-i", str(dest / name),
             "-ac", "1", "-ar", "8000", "-f", "f32le", "-"])
         records.append({"file": name, "cue": cue, "source": sid, "start": 0, "duration": len(pcm) / 32000,
-            "gain": music_gain, "rate": 1, "reversed": False, "loop_seam": False, "role": "floor-music" if floors else "title-music", "floors": floors,
+            "gain": music_gain, "processing": chain, "rate": 1, "reversed": False, "loop_seam": False, "role": "floor-music" if floors else "title-music", "floors": floors,
             "sha256": hashlib.sha256((dest / name).read_bytes()).hexdigest()})
     records.sort(key=lambda r: r["file"])
     expected = {f"{cue}-{i + 1}.wav" for cue, (_, cuts) in CUTS.items() for i in range(len(cuts))} | {cue + "-1.mp3" for cue in TRACKS}
@@ -379,11 +398,11 @@ def main():
         "Initial water-drop cleanup, 2026-12-02 (superseded by S180 below): one small S050 contact replaced the dense repeating sequence and its louder wet tail. The scene plays isolated drops 25–35 seconds apart on wet ground and 60–90 seconds apart on dry ground, never as a loop.",
         "Ric selected [Footsteps](https://opengameart.org/content/footsteps) by **spookymodem**, licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/), on 2026-12-02. Changes: separated contacts, mono/22.05 kHz conversion, level adjustment and fades; no pitch change. These replace stone/dust walking and running. The initial two-take alternation and once-per-twelve final crunch were superseded by the randomized revision below. The reduced player mix and proximity remain.",
         "Ric also selected AntumDeluge's CC0 Zipper (S171) for backpack opening/closing and OwlishMedia's CC0 202 More Sound Effects (S172) for cloth/chest audition on 2026-12-02. Cloth uses members 04/05. The booth's 58 numbered door/key and cloth candidates are mono/22.05 kHz conversions, not extra gameplay cues; their archive member names and checksums are in candidates/edits.json.",
-        "Floor music, 2026-12-02: Ric supplied six OpenGameArt pages (including both Dark Cavern variants) and asked for songs sometimes at random, with silence allowed, assigned only by floor. Full tracks are converted to stereo 44.1 kHz/128 kbps MP3 with metadata removed; no pitch or composition changes. Playback supplies quiet gain and fades. Braindead by Kim Lightyear (KLY), and this converted version, are licensed CC-BY-SA 3.0. Scary Ambient Wind by Alexandr Zhelanov: https://soundcloud.com/alexandr-zhelanov . Other creator/license/source links follow in the table.",
+        "Floor music, 2026-12-02: Ric supplied six OpenGameArt pages (including both Dark Cavern variants) and asked for songs sometimes at random, with silence allowed, assigned only by floor. Full tracks are converted to stereo 44.1 kHz/128 kbps MP3 with metadata removed; no pitch, tempo or composition changes. Each is levelled to about -18 LUFS with a fixed gain and a limiter 1.5 dB under full scale (2026-12-02); Horror Atmosphere is also gently compressed (2.5:1 under -34 dB) to narrow its 20 LU range. Exact chains are in edits.json. Playback supplies quiet gain and fades. Braindead by Kim Lightyear (KLY), and this converted version, are licensed CC-BY-SA 3.0. Scary Ambient Wind by Alexandr Zhelanov: https://soundcloud.com/alexandr-zhelanov . Other creator/license/source links follow in the table.",
         "Listening revisions, 2026-12-02: Ric rejected fixed footstep order, weak/airy voices and mismatched handling. Dust running now uses one contact; stone/mud, doors, cloth, pages and pickups use audio-local random variation with repeat control. Stone's final crunch stays uncommon. Crawling and squeezing share the same movement bed. Backpack closing is the literal reversal of the rendered zipper opening. The hall bell is one cleaned isolated strike by RP1312; water is Blender Foundation's amb_waterdrip_4.flac, the last file Ric chose. Chalk uses sinny's recordings on stone. The Messy Feast by Eldritch Grim supplies the swallower's mouth closing.",
         "Page Flips by Wandering Door Games is licensed under [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): https://wanderingdoorgames.obviousgain.ca/ . Its trimmed, mono, faded edits remain under that license. Flips/folds follow paper animation beats; the six Inventory Sound Effects by artisticdude are CC-BY 3.0 and are also available as audition clips.",
         "HaelDB's recorded human yells replace the cataphile moan and supply a lowered, echoed dark Choir scream. The demon attack uses a longer lowered AlienGrowl performance. Seven prayer cuts start in active speech, run faster, and overlap simultaneously; breath-only baptizing excerpts are retired. These are recorded performances, with exact rate/filter changes in edits.json. Robinhood76's real male Stop replaces the electronic voice, at recorded pitch with only low-cut EQ; exact whisper-yell casting remains provisional. Its source and shipped edit are CC-BY-NC 4.0, for noncommercial use with attribution.",
-        "Insydnis's Spelunker's Anthem (Cave Theme), CC-BY 3.0, is the title/menu music, converted with 0.65 gain to leave headroom for the source's hot peaks. It starts only after a sound-enabled interaction, stops on entering play, and streams rather than decoding into a long-lived PCM buffer.",
+        "Insydnis's Spelunker's Anthem (Cave Theme), CC-BY 3.0, is the title/menu music, converted with 0.65 gain to leave headroom for the source's hot peaks, and ends at 285.45 s, cutting the 2.3 s of trailing silence so the menu loop has no gap (2026-12-02). It starts only after a sound-enabled interaction, stops on entering play, and streams rather than decoding into a long-lived PCM buffer.",
         "The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.", "",
         "[edits.json](edits.json) records every source-time cut, level and output checksum.",
         "The source [manifest](../sound-sources/manifest.json) keeps the downloaded version and checksum.",

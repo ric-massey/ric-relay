@@ -1032,7 +1032,7 @@ nobody had linked was a page nobody could find.
   "a bit at random", "floors not to specific areas"). S173–S179 are seven full tracks from his six music pages,
   including both Dark Cavern versions. `TRACKS` in `build-sounds.py` assigns floors and generates durations/pools
   in `sounds/catalogue.js`. Audio-local random selection waits 30–90 simulation seconds initially, then 60–180
-  seconds between songs, with eight-second fades and gain .045. No immediate repeats; changing floors or prescribed
+  seconds between songs, with eight-second fades and gain .055 (each song levelled to about -18 LUFS, 2026-12-02). No immediate repeats; changing floors or prescribed
   silence cancels the song and starts a new quiet gap. Full MP3s stream via native Audio, never the Web Audio decode
   cache, and keep mute/duck/floor cleanup. The listening room has a Floor music filter and full-clip seek bar.
   Braindead by Kim Lightyear (KLY) and its conversion remain CC-BY-SA 3.0; preserve that license and all credits,
