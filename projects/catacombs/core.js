@@ -310,6 +310,9 @@
     }
     function bleedAt(p, r) { blood.push({ level: p.level, x: p.x + (rnd() - .5) * .3, y: p.y + (rnd() - .5) * .3, r, s: Math.floor(rnd() * 1e6) }); if (blood.length > 1800) blood.shift(); }
     /* Nobody is told a number. They bleed, and they slow down. */
+    /* The fastest he can run right now, by tick's own rules: hurt, wading and La Voisin's poison slow him. Read by a
+       chasing cataphile, who always stays a little slower (Ric, 2026-12-02: "make it so your a bit faster then them"). */
+    function topSpeed(p) { let s = RULES.hurry * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(levels[p.level], p.x, p.y).wet ? RULES.wade : 1); if (p.poison && time > p.poison.green) s *= .6; return s; }
     function hurt(p, share, from) {
       if (p.dead || p.out || p.found) return; p.hp -= share; p.bleed = Math.min(1, p.bleed + share * 1.7); p.hit = 1; p.vx += Math.cos(from) * 2.4; p.vy += Math.sin(from) * 2.4; for (let n = 0; n < 5; n++) bleedAt(p, .05 + rnd() * .09);
       events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null;
@@ -771,7 +774,7 @@
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
     var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
-      ripples, lightOf,
+      ripples, lightOf, topSpeed,
       /* the light in hand has gone flat (not switched off): what the one who hums waits for */
       flat: p => beams(p) && p.lamp && cellOf(p) <= 0 && !p.out,
       lightsNear: (p, r) => lights(p).some(o => o.i > .1 && Math.hypot(o.x - p.x, o.y - p.y) < r),
@@ -804,7 +807,7 @@
       boxes.clear(); for (const [k, v] of s.boxes) boxes.set(k, v); fills.clear(); for (const [k, v] of s.fills) fills.set(k, v);
       if (mobs && s.mobs) mobs.load(s.mobs);
     }
-    return { save, load, RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { save, load, RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

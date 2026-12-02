@@ -341,6 +341,18 @@ void main(){
     /* Nobody is told how hurt they are. It runs down over their eyes, on the same grid as everything else. */
     const runs = []; let due = 0;
     function splash(share) { const n = 5 + Math.round(share * 30); for (let i = 0; i < n; i++) { const e = Math.random(), side = e < .36 ? Math.random() * .22 : e > .64 ? 1 - Math.random() * .22 : Math.random(); runs.push({ u: side, y: 0, v: 16 + Math.random() * 60, w: 1 + Math.floor(Math.random() * Math.random() * 4), len: (.12 + Math.random() * Math.random() * .75) * (.45 + share), age: -Math.random() * .5, hold: 5 + Math.random() * 7, s: Math.random() * 1e6 | 0 }); } }
+    /* ?debug (2026-12-02, Ric: "when I spawn in I get a guy which follows what I do but doesn't move"): every figure
+       drawn in your shape this frame, numbered on screen and listed in the corner with where the rules have it. A copy of
+       you with no number on it is not anybody in the world: it is the drawing. Off unless the address asks for it. */
+    const DEBUG = typeof location !== "undefined" && /[?&]debug\b/.test(location.search); let dbgEl = null;
+    function debugDraw(p, gx, gy, MS) {
+      const rows = [], mark = (n, x, y, c) => { const sx = Math.round(x / MM) - gx, sy = Math.round(y / MM) - gy; ctx.fillStyle = c; ctx.fillRect(sx - 1, sy - 1, 3, 3); ctx.font = "8px monospace"; ctx.fillText(String(n), sx + 3, sy - 3); };
+      const f = v => v.toFixed(1);
+      world.players.forEach((o, i) => { rows.push(`${rows.length + 1} player ${i}${o === p ? " (you)" : ""} L${o.level} ${f(o.x)},${f(o.y)} look ${f(o.look)}${o.out ? " out" : ""}${o.climb ? " climbing" : ""}`); if (o.level === p.level && !o.out) mark(rows.length, o.x, o.y, o === p ? "#6f6" : "#f66"); });
+      if (MS) for (const [k, list] of [["borrowed", MS.borrowed], ["wisp", MS.wisps], ["cataphile", MS.cataphiles]]) for (const m of list) { rows.push(`${rows.length + 1} ${k} L${m.level} ${f(m.x)},${f(m.y)} ${m.phase || ""}`); if (m.level === p.level) mark(rows.length, m.x, m.y, "#ff6"); }
+      if (!dbgEl) { dbgEl = document.createElement("pre"); dbgEl.style.cssText = "position:fixed;left:8px;bottom:8px;margin:0;padding:6px 8px;background:#000c;color:#cfc;font:11px/1.3 monospace;z-index:99;pointer-events:none;max-width:60vw;white-space:pre-wrap"; document.body.append(dbgEl); }
+      dbgEl.textContent = `debug: ${world.players.length} player(s) in the world, floor ${p.level + 1}\n` + rows.join("\n");
+    }
     function running(p, dt, W, H, t) {
       if (p.out) { runs.length = 0; return; }
       due -= dt * p.bleed * (1 + (1 - p.hp) * 2); if (p.bleed > .04 && due <= 0) { due = .8 + Math.random() * 1.2; const side = Math.random(); runs.push({ u: side < .5 ? side * .5 : 1 - (side - .5) * .5, y: 0, v: 10 + Math.random() * 26, w: 1 + (Math.random() < .3), len: .06 + Math.random() * .4 * (1.2 - p.hp), age: 0, hold: 4 + Math.random() * 5, s: Math.random() * 1e6 | 0 }); }
@@ -453,6 +465,7 @@ void main(){
       for (const f of world.flying) if (f.level === p.level) { const q = world.aloft(f), b = Math.min(1, bright(p, q.x, q.y, li)) * shut * s.gain; if (b > .02) putS(paint.item({ what: f.what, a: q.a }, b), q.x, q.y, 1 + .45 * q.h); }
       if (!s.steady) dust(p, gx, gy, t, shut * s.gain);
       if (MS) for (const m of MS.choir) if (m.level === p.level && m.inside.includes(p.id)) { if (m.phase === "red") { ctx.fillStyle = "rgba(90,0,0,.38)"; ctx.fillRect(0, 0, W, H); } else if (m.phase === "black" || m.phase === "black2") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); } }
+      if (DEBUG) debugDraw(p, gx, gy, MS);
       running(p, dt, W, H, t);
       // the ground he is about to need, here and at the foot of any shaft near him
       l.ahead(p.x, p.y); const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1);

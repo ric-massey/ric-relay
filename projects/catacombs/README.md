@@ -682,6 +682,23 @@ The rest of the second floor that needs no words:
     within 9 m comes at you, all of them, at 1.8 m/s, and strikes every 2 s: 0.1 of you bare-handed, 0.6 of his
     weapon's harm with one (a bat 0.18). Hit him and he runs; he gives up after 30 s or at 15 m, and leaves you be
     a minute and a half.
+  - **You can always outrun one** (2026-12-02). Ric was beaten to death by a rough one he could not get away from
+    ("make it so your a bit faster then them"): a hit slows you, and badly hurt your run is 1.7 m/s, under his 1.8, so
+    each blow made the next one surer. Now he runs at 1.8 or at 85% of the fastest you can run right now
+    (`slower`; core's `topSpeed`: hurt, wading, poison), whichever is less. Turn and run and you get away; back
+    off watching him and you walk, as anybody does who goes where he is not looking.
+  - **His voice** (2026-12-02, Ric: "Screaming if attacking wimpering if hiding"): a rough one screams as he comes
+    at you and with every swing (the human yells), and runs, not walks, while he chases. Running off after you hit
+    him he is to whimper; until Ric picks the recording he is silent there (the yell that used to play is moved to
+    the attack).
+  - **His look is being redrawn**: he was your body, pack and all, in another coat, and Ric took one for the
+    Borrowed. `docs/mockups/catacombs/cataphiles.html` shows a caving helmet, coveralls and a satchel at the hip
+    (`other(..., "new")` in `person2d.js`); the game draws the old look until Ric picks.
+  - **`?debug` on the address** (2026-12-02) numbers everyone the world holds near you, on the map and in a list in
+    the bottom-left corner: you green, other players red, the Borrowed, wisps and cataphiles yellow. Ric saw, on his
+    phone, on his first time in, a still figure in his own colours by the ladder that turned when he turned. Solo has
+    no second player and none of the cast was there, and it would not happen again here. If he catches it with
+    `?debug` on, a figure with no number is the drawing, not anybody in the world; a number says who it is.
   - **What they carry**: three in ten nothing; the rest one or two of a bat, batteries, a candle, matches, chalk, a
     first aid kit, a bottle, lamp oil, a knife or (rarely) a headlamp. Each wants one thing, a bone most often.
   - **Trading**: E by one ("E: talk to him"). One who trades says what he would give and for what ("He'd give you a

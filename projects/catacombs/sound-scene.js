@@ -69,7 +69,7 @@
         const travelled = old && Number.isFinite(m.gait) ? Math.max(0, m.gait - old.gait) : moved;
         let carry = (old ? old.carry : 0) + (travelled < 4 ? travelled : 0);
         const movedNow = travelled > .0001 && travelled < 4;
-        const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: "bone-step", seven: "seven-legs", cataphiles: phase === "flee" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
+        const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
         const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : .72;
         if (foot && movedNow && carry >= stride && !["gone", "dot", "down", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
@@ -90,7 +90,9 @@
           if (changed && phase === "melt") point("wax-melt", m);
         }
         if (kind === "reader" && phase === "reading") loop("reader-whisper", m, id + ":reading");
-        if (kind === "cataphiles" && changed && phase === "flee") point("cataphile-shout", m);
+        // a rough one screams as he comes at you and with every swing (Ric, 2026-12-02: "Screaming if attacking"); running
+        // off he whimpers instead, once Ric has picked the recording in the listening room, and until then he is silent
+        if (kind === "cataphiles" && ((changed && phase === "chase") || (attacked && phase === "chase"))) point("cataphile-shout", m);
         if (kind === "demon" && ((!old && m.t < .2) || changed) && ["lying", "down"].includes(phase)) point("demon-rise", m);
         if (kind === "ankou" && phase === "walk" && movedNow) {
           const at = { ...m, x: m.cx, y: m.cy };

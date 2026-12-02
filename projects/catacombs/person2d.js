@@ -72,10 +72,11 @@
       const rx = mix(.172, .118, k) + breath, ry = .25, sway = mix(s * .012 * going, 0, k), lean = fast * .035;
       // the pack: on his back, or off it and dragged along behind in one hand
       const bx = mix(mix(-.205, .31, m.pack || 0), .0, k), by = mix(sway, -lead * .40 + sh * .4, k);
-      if (k > .02 && k < .98 || k >= .98) cap(0, -lead * .2, .01, by * .9, .042, C.cuff);
+      if (m.satchel) { cap(-.12, -.16, .1, .19, .014, C.strap, false); box(-.02, .24, .075, .06, .025, C.pack); box(-.02, .25, .05, .035, .015, C.flap); }
+      else { if (k > .02 && k < .98 || k >= .98) cap(0, -lead * .2, .01, by * .9, .042, C.cuff);
       box(bx - .02, by, mix(.13, .10, k), mix(.168, .13, k), .055, C.pack); box(bx - .03, by, mix(.062, .05, k), mix(.105, .09, k), .03, C.flap);
       cap(bx - mix(.16, .0, k), by - mix(.145, .10, k), bx - mix(.16, .0, k), by + mix(.145, .10, k), mix(.05, .032, k), C.roll);
-      for (const e of [-1, 1]) cap(bx - mix(.18, .03, k), by + e * .07, bx - mix(.10, -.03, k), by + e * .07, .012, C.strap, false);
+      for (const e of [-1, 1]) cap(bx - mix(.18, .03, k), by + e * .07, bx - mix(.10, -.03, k), by + e * .07, .012, C.strap, false); }
       // arms. The right one has the flashlight and goes where he looks.
       // the arm swings with the other leg: the left one goes forward with the right foot,
       // and the same whichever way he is stepping
@@ -109,6 +110,9 @@
       for (let n = 0; n < 9; n++) if (hurt > .06 + n * .085) { const a = n * 2.4 + 1, r = .05 + .012 * n; oval(Math.cos(a) * r * 1.1 * (1 - k * .4) - .03, Math.sin(a) * r * 1.5, .030 + .012 * (n % 3), .026 + .010 * ((n + 1) % 3), BLOOD, false); }
       // head: a knitted cap with a turned-up rim, and the tip of his nose under it
       turn(k > .5 ? m.face : m.look); const hd = lean * 1.3 + .02 + bob;
+      // a caving helmet with the lamp on its brow (the cataphiles' proposed look, 2026-12-02)
+      if (m.helm) { oval(hd + .1, 0, .04, .045, C.skin); oval(hd, 0, .15, .14, m.helm.map(c => c.map(v => v * .7))); oval(hd - .005, 0, .125, .118, m.helm, false); for (const e of [-1, 1]) oval(hd - .02, e * .065, .045, .012, m.helm.map(c => c.map(v => Math.min(255, v + 18))), false);
+        box(hd + .135, 0, .03, .055, .012, C.lamp); box(hd + .162, 0, .01, .04, .005, on ? C.lit : C.glass, false); ctx.putImageData(img, 0, 0); return canvas; }
       oval(hd + .105, 0, .04, .045, C.skin); oval(hd, 0, .128, .122, C.rim); oval(hd - .01, 0, .098, .098, C.cap, false); oval(hd - .015, 0, .03, .03, C.rim, false);
       if (m.hold === "head") { for (const e of [-1, 1]) cap(hd + .1, e * .085, hd - .06, e * .13, .016, C.band, false); box(hd + .12, 0, .04, .06, .015, C.lamp); box(hd + .158, 0, .014, .045, .006, on ? C.lit : C.glass, false); }
       ctx.putImageData(img, 0, 0); return canvas;
@@ -191,9 +195,17 @@
        headlamp, bare hair; pointing, a whole arm out toward the way up. */
     const OILS = [[[110, 86, 26], [156, 124, 44], [196, 164, 74]], [[96, 70, 30], [140, 104, 48], [182, 142, 78]], [[60, 78, 40], [90, 112, 60], [124, 148, 86]], [[120, 60, 30], [166, 92, 46], [206, 130, 72]]];
     const DRYBAG = [[110, 20, 18], [160, 34, 28], [206, 64, 52]], HAIRB = [[30, 22, 16], [52, 38, 26], [76, 58, 40]];
-    function other(m, R, t, light) {
-      const keep = { coat: C.coat, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim }; Object.assign(C, { coat: OILS[m.coat || 0], pack: DRYBAG, flap: DRYBAG.map(c => c.map(v => v * .8)), cap: HAIRB, rim: HAIRB });
-      try { person({ ...m, hold: "head", lit: true, up: 1, swap: 0, hp: 1, steps: 0, look: m.dir, body: m.dir, face: m.dir, speed: m.phase === "walk" ? R.walk : m.phase === "flee" || m.phase === "chase" ? 2.7 : 0, vx: Math.cos(m.dir), vy: Math.sin(m.dir), gait: m.gait || 0, climb: 0, prone: 0, arm: m.arm || null, swing: m.swing || 0 }, R, t, light); }
+    /* Proposed 2026-12-02 (Ric: they look too much like you): a caving helmet with the lamp on it, a satchel at the hip
+       instead of a pack on the back, and coveralls in grey-blue, worn orange, drab or green, nothing like your teal coat
+       and red cap. Drawn only by docs/mockups/catacombs/cataphiles.html until Ric says. */
+    const HELMS = [[[150, 140, 120], [204, 196, 176], [236, 230, 214]], [[156, 120, 20], [214, 172, 40], [240, 208, 96]], [[60, 62, 66], [96, 98, 104], [140, 142, 148]]];
+    const SUITS = [[[60, 66, 78], [90, 98, 112], [124, 132, 146]], [[130, 70, 30], [176, 102, 50], [210, 140, 86]], [[70, 64, 56], [104, 96, 84], [140, 130, 116]], [[56, 70, 58], [84, 102, 86], [116, 136, 118]]];
+    const SATCH = [[60, 48, 34], [92, 74, 52], [124, 102, 74]];
+    function other(m, R, t, light, look) {
+      const neu = look === "new", n = m.coat || 0, keep = { coat: C.coat, cuff: C.cuff, leg: C.leg, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim };
+      if (neu) { const S = SUITS[n % SUITS.length]; Object.assign(C, { coat: S, cuff: S.map(c => c.map(v => v * .85)), leg: S.map(c => c.map(v => v * .7)), pack: SATCH, flap: SATCH.map(c => c.map(v => v * .8)) }); }
+      else Object.assign(C, { coat: OILS[n], pack: DRYBAG, flap: DRYBAG.map(c => c.map(v => v * .8)), cap: HAIRB, rim: HAIRB });
+      try { person({ ...m, helm: neu ? HELMS[n % HELMS.length] : null, satchel: neu, hold: "head", lit: true, up: 1, swap: 0, hp: 1, steps: 0, look: m.dir, body: m.dir, face: m.dir, speed: m.phase === "walk" ? R.walk : m.phase === "flee" || m.phase === "chase" ? 2.7 : 0, vx: Math.cos(m.dir), vy: Math.sin(m.dir), gait: m.gait || 0, climb: 0, prone: 0, arm: m.arm || null, swing: m.swing || 0 }, R, t, light); }
       finally { Object.assign(C, keep); }
       if (m.point != null) { turn(m.point); cap(0, .15, .5, .15, .04, OILS[m.coat || 0]); oval(.52, .15, .045, .045, C.skin); ctx.putImageData(img, 0, 0); }
       return canvas;

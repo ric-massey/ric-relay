@@ -44,10 +44,12 @@
        nothing." `come` s between arrivals on average; `group` the odds of one, two or three together; `mood` the odds
        for a group (on the first floor nothing hurts you, so `rough` is read as `ignore` there); `deal` s an offer stands;
        a rough one comes at you from `sees` m, strikes every `rest` s (`blow` bare-handed, 0.6 of his weapon's harm if he
-       has one: he means to hurt you, not to kill you), runs at `run` m/s, and gives up after `chase` s or at `lose` m, then leaves you be for `calm` s. `empty`
+       has one: he means to hurt you, not to kill you), runs at `run` m/s but never faster than `slower` of the
+       fastest you can run right now, so turning and running always gets you away, hurt or wading (Ric, 2026-12-02: he
+       could not get away once he had been hit, because a hit slows you below 1.8), and gives up after `chase` s or at `lose` m, then leaves you be for `calm` s. `empty`
        is the share who carry nothing; `has` and `wants` are weights. All chosen, none measured. */
     cataphile: { n: 5, walk: 1.1, sit: [10, 35], point: 4, right: 2 / 3, flee: 3, home: 140, come: 15, group: [.55, .3, .15],
-      mood: { trade: .5, ignore: .3, rough: .2 }, deal: 6, sees: 9, rest: 2, blow: .1, run: 1.8, chase: 30, lose: 15, calm: 90, empty: .3,
+      mood: { trade: .5, ignore: .3, rough: .2 }, deal: 6, sees: 9, rest: 2, blow: .1, run: 1.8, slower: .85, chase: 30, lose: 15, calm: 90, empty: .3,
       has: { bat: 2, knife: .5, cells: 2, candle: 2, matches: 1.5, chalk: 1, kit: 1, bottle: .8, oil: .5, headlamp: .25 },
       wants: { bone: 3, skull: 1.2, can: 1, bottle: 1, cells: 1, candle: 1, matches: 1, chalk: .6, kit: .5 } },
     acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30 },
@@ -544,7 +546,7 @@
       m.dir = Math.atan2(q.y - m.y, q.x - m.x);
       if (d < .85) { if (!m.rest && !q.climb) { const A = m.arm && w.RULES.arms[m.arm]; w.hurt(q, A ? A.harm * .6 : K.blow, Math.atan2(q.y - m.y, q.x - m.x)); m.rest = K.rest; m.swing = A ? A.wind + A.rest : 0; events.push({ type: "catahit", who: q.id }); } return; }
       if (!m.path.length || now > m.go) { m.go = now + .7; m.path = w.route(l, m.x, m.y, q.x, q.y, false, .24, true); }
-      step(m, l, dt, K.run);
+      step(m, l, dt, Math.min(K.run, K.slower * w.topSpeed(q)));
     }
     /* E by a cataphile: what he says, and a second E while his offer stands takes it. */
     function bargain(p, m) {

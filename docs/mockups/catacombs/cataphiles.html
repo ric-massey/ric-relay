@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: what the cataphiles look like</title>
+<style>
+body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 Georgia,serif}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-weight:normal;font-size:26px;margin:0 0 4px}h2{font-weight:normal;font-size:20px;margin:28px 0 6px}
+p{max-width:760px;color:#c9bfae}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+figure{margin:0;text-align:center}figcaption{font-size:13px;color:#9a907f;margin-top:4px}
+canvas{background:#0d0c0b;border:1px solid #3a352f;image-rendering:pixelated;width:168px;height:168px}
+label{color:#c9bfae;font-size:14px;margin-right:16px}
+</style></head><body><main>
+<h1>What the cataphiles look like</h1>
+<p>2026-12-02. Ric: a rough cataphile looked so much like him that he took it for the Borrowed. Drawn here by the game's
+own painter (<code>person2d.js</code>), from straight above at three times size. Nothing in the game changes until Ric
+picks.</p>
+<p><label><input type="checkbox" id="walk" checked> Walking</label><label><input type="checkbox" id="turn" checked> Turning</label></p>
+
+<h2>You</h2>
+<p>Teal coat, red knitted cap, a tan pack on your back, the flashlight in your hand.</p>
+<div class="row" id="you"></div>
+
+<h2>The cataphiles now</h2>
+<p>Your body and your pack, in an oilskin coat, with a headlamp and a red dry bag. In the dark, mostly a person with a pack like you.</p>
+<div class="row" id="now"></div>
+
+<h2>Proposed</h2>
+<p>A caving helmet with the lamp on its brow (white, yellow or grey), coveralls in grey-blue, worn orange, drab or green,
+and no pack on the back: a satchel on a strap at the hip. The round helmet and the missing pack are what read first from above.</p>
+<div class="row" id="new"></div>
+</main>
+<script src="../../../projects/catacombs/person2d.js"></script>
+<script>
+const R = { walk: 1.39, hurry: 2.7, step: .72, squeeze: .34, careful: .6, arms: {} };
+const P = self.CatacombsPerson, figs = [];
+function fig(where, caption, draw) {
+  const f = document.createElement("figure"), c = document.createElement("canvas"); c.width = c.height = P.pixels;
+  f.append(c); const cap = document.createElement("figcaption"); cap.textContent = caption; f.append(cap); document.getElementById(where).append(f);
+  figs.push({ c, draw, painter: P.Painter() });
+}
+const base = { x: 0, y: 0, up: 1, hp: 1, lit: true, swap: 0, steps: 0, climb: 0, prone: 0, pack: 0, axis: 0, going: 1, search: 0, swing: 0 };
+fig("you", "you, with the flashlight", (pt, t, a, g, sp) => pt.person({ ...base, hold: "torch", look: a, body: a, face: a, speed: sp, gait: g, vx: Math.cos(a), vy: Math.sin(a) }, R, t, 1));
+for (let n = 0; n < 4; n++) fig("now", "coat " + (n + 1), (pt, t, a, g, sp) => pt.other({ ...base, coat: n, dir: a, phase: sp ? "walk" : "wait", gait: g }, R, t, 1));
+for (let n = 0; n < 4; n++) fig("new", "helmet " + (n % 3 + 1) + ", coveralls " + (n + 1), (pt, t, a, g, sp) => pt.other({ ...base, coat: n, dir: a, phase: sp ? "walk" : "wait", gait: g }, R, t, 1, "new"));
+const walk = document.getElementById("walk"), turn = document.getElementById("turn");
+function frame(ms) {
+  const t = ms / 1000, a = turn.checked ? -Math.PI / 2 + t * .5 : -Math.PI / 2, sp = walk.checked ? R.walk : 0, g = walk.checked ? t * R.walk : 0;
+  for (const f of figs) { const src = f.draw(f.painter, t, a, g, sp), x = f.c.getContext("2d"); x.clearRect(0, 0, f.c.width, f.c.height); x.drawImage(src, 0, 0); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
