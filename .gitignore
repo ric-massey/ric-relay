@@ -139,3 +139,8 @@ projects/universe/runs/_test/
 # Photos: what this machine has already sent to R2 (projects/photos/README.md).
 # Machine state, not the album -- another machine's copy says nothing useful.
 projects/photos/.uploaded.json
+
+# Catacombs: downloaded audition sources stay local until selected for the game.
+# The manifest, license details and downloader are committed beside them.
+projects/catacombs/sound-sources/files/
+projects/catacombs/sound-sources/__pycache__/

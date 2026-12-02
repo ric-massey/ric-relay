@@ -15,6 +15,20 @@ surfaces, each character's footsteps, attacks and voice, the Choir's praying, do
 lights and the full designed cast. Checklist only (Ric, 2026-12-01: "Don't make the
 sounds yet"); it does not authorize creating or implementing audio.
 
+Ric subsequently authorized downloads (2026-12-01: "Download all of them please").
+[sound-sources/README.md](sound-sources/README.md) indexes the local candidates and
+[sound-sources/manifest.json](sound-sources/manifest.json) records sources, creators,
+licenses, cue mappings, download versions, sizes and checksums.
+All 163 currently assigned sources/packs are downloaded (158.4 MiB), including the
+90-clip female voice pack; file checksums, audio structure and archive CRCs passed.
+`sound-sources/download.py` resumes downloads from current checklist assignments;
+`sound-sources/files/` is gitignored audition material. Freesound files are public
+HQ MP3 previews and BigSoundBank files are public player MP3s; neither is the
+original uploaded WAV/AIFF/FLAC. Commons recordings and the OpenGameArt voice-pack
+ZIP are original downloads. Six retired references are excluded. Files are not
+processed or wired into `sounds.js`; track selection and audio implementation
+remain separate work.
+
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
 It includes 169 individually checked download sources/packs: 168 CC0 and one

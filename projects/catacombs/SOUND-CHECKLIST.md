@@ -15,7 +15,11 @@ requested online source research, then asked for links beside the items througho
 this checklist: "getting the links putting them next to the item they are covering".
 The download candidates now live beside their matching items below. The earlier
 [first batch shortlist](SOUND-SOURCES-BATCH-1.md) is background. Sound creation and
-game integration remain deferred. This list includes
+game integration remain deferred. Ric later authorized **downloading** the current
+candidates: "Download all of them please" (2026-12-01). The local files and their
+versions are listed in [sound-sources/README.md](sound-sources/README.md), with
+source/license/checksum records in [the download manifest](sound-sources/manifest.json).
+This list includes
 existing gameplay and future encounters; a listed sound does not mean its action is
 already playable. Character implementations are being added in batches, so check
 the current code before wiring any cue. Optional treatments and actions that need
@@ -86,8 +90,15 @@ puzzle branch**. The earlier 13-entry missing-performance count no longer applie
 Dialogue and ending source references retired by these decisions stay in the index
 for traceability, not as instructions to bring those sounds back.
 
-No sounds were downloaded, generated, edited or wired into the game. Every task
-remains unchecked. Source IDs below are links to the actual sound pages; the
+All **163 currently assigned sources/packs have been downloaded** under Ric's
+later authorization, totaling 158.4 MiB. Checksums, MP3 frames, Ogg pages and the
+voice-pack archive CRCs were verified; the pack contains 90 audio clips.
+Freesound downloads are its public high-quality MP3 previews, and the two
+BigSoundBank downloads are public player MP3s; these are compressed copies, not the
+original uploaded files. Commons provides the original chant/choir recordings and
+OpenGameArt the original voice-pack ZIP. The local index distinguishes each version.
+Six retired references are excluded. No sounds were generated, edited or assigned
+to game cues. Every implementation task remains unchecked. Source IDs below link to the actual sound pages; the
 [download source index](#download-sources) records creators and known limitations.
 A matching source for one movement does not provide a character's entire voice or
 footstep set. Radio captures and live choir performances without clear rights to
@@ -1406,5 +1417,5 @@ not a claim that every title literally describes the resulting game effect.
 | S165 | [Interrior wooden door metal handle opening and closing (multi-take)](https://freesound.org/people/Sadiquecat/sounds/801839/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Several takes of operating a metal handle on an interior wooden door. Conditional handling candidate only; does not authorize making the illuminated door interactive. |
 | S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Chords played on a broken harpsichord. More complete detuned-instrument material than one sampled note, but not an approved character tune; slowdown remains playback work. |
 | S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. **Not currently assigned:** Earlier ending room-tone reference; retired after Ric chose silence. |
-| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01; no audio downloaded or edited. |
-| S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. No audio downloaded, edited or implemented. |
+| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01. Local download/version is recorded in the download index; no editing or integration. |
+| S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. Local download/version is recorded in the download index; no processing or integration. |

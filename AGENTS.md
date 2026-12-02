@@ -955,6 +955,16 @@ nobody had linked was a page nobody could find.
   decisions override older audio suggestions on the character cards; the checklist and nearest
   README record them. The separate first-batch file is background. This is documentation/link
   research only, not permission to make or implement sounds.
+  Ric then authorized downloading the current candidates (2026-12-01: "Download all of them
+  please"). `projects/catacombs/sound-sources/README.md` is the local file index;
+  `manifest.json` beside it records sources, licenses, cue mappings, versions and checksums,
+  and `download.py` resumes the downloads using Python's standard library. Its `files/` folder
+  is gitignored source/audition material, not shipped game audio. Freesound uses public HQ MP3
+  previews, BigSoundBank public player MP3s, and Commons/OpenGameArt original recordings/packs;
+  do not describe previews as original WAV/AIFF/FLAC downloads. Six retired sources are excluded.
+  All 163 current sources/packs are downloaded locally (158.4 MiB), including 90 voice clips
+  in the pack; checksums, audio structure and archive CRCs passed.
+  Download authorization does not assign any files to `sounds.js` or authorize audio creation.
 - **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The

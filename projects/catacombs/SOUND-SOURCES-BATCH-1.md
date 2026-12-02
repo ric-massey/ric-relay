@@ -17,8 +17,10 @@ without required attribution. See the [Creative Commons CC0 terms](https://creat
 These recommendations use the creators' recording descriptions and file metadata;
 they have not had a listening audition, and are not yet final sound selections.
 
-No audio was generated, downloaded, edited or implemented for this research. The
-gameplay checklist remains unchecked. This source list covers recordings, not a
+No audio was generated, downloaded, edited or implemented during this first research
+pass. Ric subsequently authorized downloads; the current files and versions are in
+[the local download index](sound-sources/README.md). The gameplay checklist remains
+unchecked. This source list covers recordings, not a
 decision that synthesized or generated audio belongs in Catacombs.
 
 ## Download these first
