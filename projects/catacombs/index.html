@@ -275,7 +275,7 @@ const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on
 function buttons() { const on = touch && state === "play" && !papers.showing && !world.me.out; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !(on && world.me.arm); $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
-  hush(); state = s; if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
+  hush(); state = s; if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose"].includes(s)); if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
   $("title").hidden = s !== "title"; $("multi").hidden = s !== "multi"; $("pause").hidden = s !== "pause" && s !== "menu"; document.body.classList.toggle("in", s === "play"); keys.clear(); L.id = Rr.id = null; L.dx = L.dy = 0; Rr.a = null; if (s !== "play" && s !== "choose" && papers.showing) papers.open(null);
   $("ptitle").textContent = s === "menu" ? "Before you go in" : "Menu"; $("pnote").hidden = s === "menu"; $("res").textContent = s === "menu" ? "Back" : "Go on"; $("quit").hidden = s === "menu"; if (s === "pause" || s === "menu") $("res").focus(); else if (s === "play") document.activeElement && document.activeElement.blur(); t0 = 0; buttons();
 }
@@ -320,13 +320,14 @@ function asked(on) { if (!on && !dialer.hidden) Sounds.play("phone-hangup"); dia
 function ask() { if (dialer.hidden) return; const v = dialnum.value; asked(false); if (dialnum.blur) dialnum.blur(); act("dial", [v]); }
 $("dialgo").onclick = ask; dialnum.onkeydown = e => { if (e.key === "Enter") ask(); if (e.key === "Escape") asked(false); };
 /* Playback reads the rules' events; it never changes the world or consumes its dice. */
-const Sounds = self.CatacombsSounds ? self.CatacombsSounds.create({ listener: () => world.me }) : { play() {}, keep() {}, tick() {}, event() {}, scene() {}, unlock() {}, stop() {}, active() {}, setVolume() {} };
+const Sounds = self.CatacombsSounds ? self.CatacombsSounds.create({ listener: () => world.me }) : { play() {}, keep() {}, tick() {}, event() {}, scene() {}, unlock() {}, stop() {}, active() {}, setVolume() {}, title() {} };
 Sounds.setVolume(set.volume); $("volume").value = set.volume;
 $("volume").oninput = e => { set.volume = +e.target.value; Sounds.setVolume(set.volume); saveSet(); };
-addEventListener("pointerdown", () => Sounds.unlock()); addEventListener("keydown", () => Sounds.unlock());
-document.addEventListener("visibilitychange", () => { Sounds.active(!document.hidden && ["play", "pause"].includes(state)); });
+const enableSound = () => { Sounds.unlock(); Sounds.title(["title", "menu", "multi", "choose"].includes(state)); };
+addEventListener("pointerdown", enableSound); addEventListener("keydown", enableSound);
+document.addEventListener("visibilitychange", () => { Sounds.active(!document.hidden && ["play", "pause", "title", "menu", "multi", "choose"].includes(state)); });
 addEventListener("pagehide", () => Sounds.stop());
-let rungTime = 0, packSound = false;
+let rungTime = 0;
 /* Throwing, and laying a trail (step 4, 2026-12-01). */
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
 const layOne = () => { if (state !== "play" || papers.showing) return; act("mark", [], w => { if (!w) say("You have nothing to lay down.", 2.5); buttons(); }); };   // the "put" event says where it lies
@@ -386,9 +387,9 @@ function frame(now) {
   requestAnimationFrame(frame); drawnAt = performance.now(); const dt = t0 ? Math.min(.1, (now - t0) / 1000) : 1 / 60; t0 = now; if (document.hidden) return; clock += dt;
   // there is one world and it does not wait: it goes on behind every menu
   const mine = input(); mine.busy = !!papers.showing && papers.showing !== "choose" && papers.showing !== "search"; advance(dt, mine);
-  Sounds.active(["play", "pause"].includes(state)); Sounds.scene(world, dt);
+  Sounds.active(["play", "pause", "title", "menu", "multi", "choose"].includes(state)); Sounds.scene(world, dt);
   for (const e of world.take()) {
-    Sounds.active(["play", "pause"].includes(state)); Sounds.event(e, world);
+    Sounds.active(["play", "pause", "title", "menu", "multi", "choose"].includes(state)); Sounds.event(e, world);
     if (e.type === "sound") continue;
     if (e.who !== world.me.id) continue;
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
@@ -434,9 +435,8 @@ function frame(now) {
   papers.tick(dt);
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
   const audible = ["play", "pause"].includes(state) && !world.me.out;
-  Sounds.active(audible);
-  const packNow = audible && !!papers.showing && papers.showing !== "choose" && papers.showing !== "search";
-  if (packNow !== packSound) { if (audible) Sounds.play(packNow ? "pack-open" : "pack-close"); packSound = packNow; }
+  Sounds.active(audible || ["title", "menu", "multi", "choose"].includes(state));
+  Sounds.title(["title", "menu", "multi", "choose"].includes(state));
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
   if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;

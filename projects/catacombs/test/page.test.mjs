@@ -66,15 +66,30 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
   g.key('KeyE'); ok(!g.papers.showing && !p.into, 'E again leaves it'); go(); g.key('KeyW'); ok(!g.papers.showing && !p.into, 'and so does walking off'); go(); w.hurt(p, .1, 0); g.run(.1); ok(!g.papers.showing && !p.into, 'and being hit'); }
 
 /* ---- dragging something off the pack ---- */
-function pack() {
-  const on = {}, saved = [], el = El(), dropped = [], self = {}, world = { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
-  const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: true }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
+function pack(reduced = true) {
+  const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = {}, world = { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
+  const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   new Function(...Object.keys(env), readFileSync(at('papers.js'), 'utf8'))(...Object.values(env));
-  const P = self.CatacombsPapers(el, world, { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
+  const P = self.CatacombsPapers(el, world, { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
-  return { saved, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
+  return { saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
+}
+// Paper sounds follow the same unfolding clock as the visual hinge angles.
+{
+  const k = pack(false); k.P.open('map'); const times = [];
+  for (let t = 0; t < 2; t += 1 / 120) { const before = k.sounds.length; k.P.tick(1 / 120); if (k.sounds.length > before) times.push(t); }
+  ok(times.length === 4 && times.every((t, i) => Math.abs(t - [.2, .5, .8, 1.18][i]) < .055), 'map rustles land on the four visual hinge beats');
+  k.P.open('map'); k.P.tick(.03); k.P.open(null); const count = k.sounds.length;
+  for (let i = 0; i < 240; i++) k.P.tick(1 / 120);
+  ok(k.sounds.length === count, 'closing a map cancels its remaining fold sounds');
+}
+{
+  const k = pack(true); k.P.open('map'); k.P.tick(2);
+  ok(k.sounds.filter(n => n === 'paper-fold').length === 1, 'reduced motion has one immediate rustle instead of delayed phantom folds');
+  k.P.open('notes'); ok(k.sounds.at(-1) === 'book-open' && k.el.querySelector('.pp-book').cls.has('lift'), 'book opening sound and visual lift start together');
+  k.P.away(); ok(k.sounds.at(-1) === 'book-close' && k.el.querySelector('.pp-book').cls.has('out'), 'book closing sound begins with the downward movement');
 }
 { const k = pack(); k.grab(); k.fire('pointerup', 900, 600); ok(k.dropped.join() === 't0', 'dragged off the pack, it is put down'); }
 { const k = pack(); k.grab(); k.fire('pointerup', 230, 230); ok(!k.dropped.length, 'let go of inside it, it is not'); }

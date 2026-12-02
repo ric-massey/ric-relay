@@ -476,8 +476,9 @@ for t in atlas/test/*.test.mjs; do node "$t" || break; done
 ```
 
 The Catacombs sound check also holds its [listening room](projects/catacombs/sounds/listen.html)
-to the shipped recordings and credited chest/cloth candidates. The page plays each
-clip, previews the game mix and keeps copyable review notes in the browser.
+to the shipped recordings and credited handling candidates. The page plays each
+clip, previews the game mix (including all seven urgent prayers together), offers
+the selected title/floor songs, and keeps copyable review notes in the browser.
 
 Served locally, the pages that talk to the Cloudflare Worker (`/climb`, `/media`, `/log`,
 `/strava`) get a 404 from a plain static server first. That is expected. The training

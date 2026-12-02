@@ -19,20 +19,20 @@ Ric subsequently authorized downloads (2026-12-01: "Download all of them please"
 [sound-sources/README.md](sound-sources/README.md) indexes the local candidates and
 [sound-sources/manifest.json](sound-sources/manifest.json) records sources, creators,
 licenses, cue mappings, download versions, sizes and checksums.
-All 173 currently assigned sources/packs are downloaded (204.3 MiB), including the
+All 181 currently assigned sources/packs are downloaded (229.2 MiB), including the
 90-clip female voice pack; file checksums, audio structure and archive CRCs passed.
 `sound-sources/download.py` resumes downloads from current checklist assignments;
 `sound-sources/files/` is gitignored audition material. Freesound files are public
 HQ MP3 previews and BigSoundBank files are public player MP3s; neither is the
 original uploaded WAV/AIFF/FLAC. Commons recordings and the OpenGameArt voice-pack
-ZIP are original downloads. Six retired references are excluded. Files are not
+ZIP are original downloads. Nine retired references are excluded. Files are not
 all shipped: only the selected first-pass cuts are wired into `sounds.js` and committed
 in `sounds/`. The remaining candidates stay local, for later selection.
 
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
-It includes 179 checked download sources/packs: 174 CC0, three CC-BY 3.0,
-one CC-BY-SA 3.0 and one performer-dedicated public-domain chant, including a bell candidate for entering
+It includes 190 checked download sources/packs: 180 CC0, six CC-BY 3.0,
+one each CC-BY-SA 3.0, CC-BY-SA 4.0 and CC-BY-NC 4.0, and one performer-dedicated public-domain chant, including a bell candidate for entering
 the final hall. A second pass at the unfinished items
 added 24 sources and improved 49 entries, including sung plainsong, a full choir,
 French voice material, warnings, female attack takes and more specific object and
@@ -101,10 +101,11 @@ in `.github/checks.mjs` alongside the existing page and walk tests.
 ## The audible cast and world (2026-12-01)
 
 Ric: "go for it", after the remaining creature footsteps, attacks, voices, ambience,
-doors and music were identified. The game now uses **170 recordings from 101
-sources**, about 31.7 MiB: mono PCM WAV effects and stereo MP3 floor songs. Effects
-are CC0 except S144's performer dedication and S170 (CC-BY 3.0); selected music
-also includes CC-BY 3.0 and CC-BY-SA 3.0, with attribution in the sound credits. `sounds/catalogue.js` is generated from
+doors and music were identified. The game now uses **197 recordings from 100
+sources**, about 36.6 MiB: mono PCM WAV effects and stereo MP3 songs. Sources include
+CC0, public domain, CC-BY 3.0, CC-BY-SA 3.0/4.0 and the Stop warning
+(CC-BY-NC 4.0, noncommercial use). Preserve each recording's terms and attribution
+in the sound credits. `sounds/catalogue.js` is generated from
 `build-sounds.py`; do not edit the file list by hand. `sounds/edits.json` records
 source times, level, reversal, rate changes, loop seams and output checksums.
 
@@ -181,24 +182,25 @@ to walking. Proximity, creature levels and enemy hearing stay unchanged.
 
 On 2026-12-02 Ric reported an intermittent "weird gummy sound", mostly near water
 or mud, then clarified that a water drop is fine but "the drips are just too fast"
-and "it plays every 2 sec". The S050 sequence now supplies one small 0.30-second
-contact, excluding the dense taps and louder wet tail. It never loops: individual
+and "it plays every 2 sec". The initial S050 replacement was one 0.30-second contact. Ric then selected the
+last [Ambient Water Drips](https://opengameart.org/content/ambient-water-drips) file,
+Blender Foundation's `amb_waterdrip_4.flac` (S180, CC-BY 3.0), now a 1.34-second cut. It never loops: individual
 drops play 25–35 simulation seconds apart on water/floor-2 mud and 60–90 seconds
 apart on dry ground. Quiet room tone, footfalls and creature water cues continue.
-The sound test checks the gaps, no repeated-frame/catch-up bursts, and the short
-recorded contact. This remains a listening revision for Ric to review in play.
+The sound test checks the gaps, no repeated-frame/catch-up bursts, and the selected
+recorded clip. This remains a listening revision for Ric to review in play.
 
 Ric also chose [Footsteps by spookymodem](https://opengameart.org/content/footsteps)
 on 2026-12-02 over the "thick loud thud". Stone/dust walking and sprinting now use
-three isolated contacts from that WAV: the first two alternate and the final crunch
-plays once per twelve contacts, using audio-only counters. Water/mud keep their own
-recordings. The quieter human gait mix and proximity remain. The source is CC-BY 3.0;
+isolated contacts from that WAV. The initial ordered pattern was superseded by
+his later randomization request below. Water/mud keep their own recordings. The quieter human gait mix and proximity remain. The source is CC-BY 3.0;
 `sounds/CREDITS.md` records its creator, license and editing changes.
 
 Ric selected AntumDeluge's [Zipper](https://opengameart.org/content/zipper) for the
 backpack and OwlishMedia's [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects)
-for cloth/chest sounds (2026-12-02; both CC0). Opening and closing use the zipper.
-The existing cloth actions use short cuts from `Cloth_04.wav` / `Cloth_05.wav`.
+for cloth/chest sounds (2026-12-02; both CC0). Opening uses the zipper; closing is its literal PCM reversal.
+Cloth actions use random cuts from `Cloth_04.wav` / `Cloth_05.wav` and the selected
+Inventory Sound Effects cloth/leather recordings.
 The pack's door/key members are only numbered; its 51 door/key and seven cloth
 recordings are audition candidates until Ric identifies the chest replacement.
 
@@ -206,7 +208,8 @@ recordings are audition candidates until Ric identifies the chest replacement.
 KONDRITE's sound page (2026-12-02). It lists every game cue and individual clip,
 with game-mix playback using `sounds.js`, twelve-contact footstep previews, raw
 clip buttons, search/group filters, a separate listening volume and stop-all.
-Long game loops stop after eight seconds. It also lists those 58 candidates,
+Long game loops stop after eight seconds. All seven prayers have a simultaneous
+scene-mix button. It also lists 64 candidates (58 door/cloth and six inventory),
 clearly separated from game cues. Notes/ratings stay in `catacombs:listen:v1`
 local storage until copied; nothing is sent. Sources, creators and licenses link
 from each row. It works served and via `file://`, where the game engine uses its
@@ -234,12 +237,61 @@ floors, dying, surfacing, or prescribed hall/Choir silence cancels the song; a f
 gap follows. The floor songs do not choose by room, coordinates or encounter.
 Long tracks stream through native Audio, retaining the game's mute/duck/floor
 checks, instead of keeping minutes of stereo PCM decoded in Web Audio. The booth's
-Floor music filter lists all seven; Clip 1 plays a full song with a seek bar.
+Music filter lists the seven floor tracks and the title track; Clip 1 plays a full song with a seek bar.
 The catalogued floor pools and durations are generated from `TRACKS` in
 `build-sounds.py`. Rebuild one with `--only music-crypt`, for example. Kim Lightyear's
 Braindead and its MP3 conversion are CC-BY-SA 3.0; the credits list every creator,
 license, changes and Alexandr Zhelanov's requested artist link. Ending music remains
 undecided; the final hall keeps its prescribed silence.
+
+## Listening revisions (2026-12-02)
+
+Ric asked to randomize mud and stone rather than cycle in order, keep dust running
+consistent, and use the same drag when crawling and squeezing. All variant selection
+now uses audio-local weighted randomness. Sets of three or more avoid an immediate
+repeat; two-take sets allow up to two repeats so they do not become a forced A/B
+cycle. Stone has three ordinary contacts and an uncommon final crunch (weight .15
+against 1 each); dust walking also keeps its final crunch uncommon. Dust running
+uses one contact. Footfalls still follow distance travelled at recorded pitch,
+with the quieter player mix and proximity. Crawling and squeezing share `crawl-drag`
+only while moving; neither adds ordinary boots or a second transition rustle.
+
+The voiced hall bell is replaced by RP1312's cleaned single strike (S187). Chalk
+uses both sinny takes (S181/182). Eldritch Grim's The Messy Feast (S183) fits the
+swallower's mouth closing. Cloth, leather, metal pickups and door variants also
+choose randomly; the six Inventory Sound Effects recordings (S185) are on the
+listening page, with cloth/leather/metal used in game. Coin/trade remain audition
+choices rather than invented actions.
+
+Page Flips by Wandering Door Games (S184) supplies eight page turns, four folding
+variants and book handling. The map emits folds at .20/.50/.80/1.18 seconds of its
+visual unfolding clock, cancels remaining beats when shut, and emits one immediate
+rustle for reduced motion. Notebook/sketchbook opening and closing start their
+sound on the same frame as the lift/down animation; turning a page sounds when
+the visible page changes. Backpack zip sounds now come directly from its lift/down
+hooks. Opening-page clips warm first to avoid arriving after the animation. These
+private UI cues also work on the entry map above ground. The trimmed Page Flips
+edits remain CC-BY-SA 4.0 and retain the artist's requested credit and link.
+
+HaelDB's human yells replace the cataphile moan and supply a lowered, echoed Choir
+scream. The demon attack uses a longer lowered AlienGrowl excerpt. Prayer cuts now
+contain active speech, sped up 1.4 times, with all seven looping together at the
+same entry time; the breathing-only baptizing excerpt is retired. The prescribed
+Choir blackouts still cut every layer. Phone connection uses three actual switch
+clicks at higher playback gain. Gunshot is one isolated .65-second round, not a
+burst; this adds no new gun/ammunition rules.
+
+The hooded warning now uses Robinhood76's recorded male Stop, at recorded pitch
+with only low-cut EQ. **The exact whisper-yell delivery remains provisional**;
+Ric could not find a preferred take. Source and edit are **CC-BY-NC 4.0**, suitable
+for this noncommercial personal game; preserve the credit and restriction.
+
+Ric chose Insydnis's [Spelunker's Anthem (Cave Theme)](https://opengameart.org/content/spelunkers-anthem-cave-theme)
+(S186, CC-BY 3.0) for the title. It starts only after a sound-enabled click/key,
+loops through title/menu/entry selection, and stops on entering play. Mute and
+hidden tabs stop it too. Like floor songs, it streams without decoding minutes of
+PCM; it is outside all floor pools. The offline conversion uses gain .65 for
+headroom; playback gain is .16. It does not replace the undecided exit music.
 
 These are playable arrangements for review, not final casting approval. The choir
 recording is a mixed ensemble; seven prayer layers use different offsets of three

@@ -404,5 +404,53 @@
     "member": "Keys, Locks, Door/Key_Lock_Door_51.wav",
     "group": "door",
     "sha256": "2320544fdfc0f90618850f3f6fe5b74290c2915c9f7dabec8a8f6033b54f3ba8"
+  },
+  {
+    "file": "candidates/inventory-cloth-inventory.wav",
+    "source": "S185",
+    "member": "inventory_sound_effects/cloth-inventory.wav",
+    "group": "inventory",
+    "label": "cloth inventory",
+    "sha256": "a5c155f9884161e0d509cd1e7baff360ef5f2319e530d254cf3b3b50a78c901b"
+  },
+  {
+    "file": "candidates/inventory-leather-inventory.wav",
+    "source": "S185",
+    "member": "inventory_sound_effects/leather_inventory.wav",
+    "group": "inventory",
+    "label": "leather inventory",
+    "sha256": "b49aa8bf19e0eb6babd42ec309153c0222743c21e6102d9d7a6cfb165ed51a76"
+  },
+  {
+    "file": "candidates/inventory-metal-clash.wav",
+    "source": "S185",
+    "member": "inventory_sound_effects/metal-clash.wav",
+    "group": "inventory",
+    "label": "metal clash",
+    "sha256": "c347807aa9e61bd95a472789abc3e875f21c7417d7104296b39673a4ea3d47fd"
+  },
+  {
+    "file": "candidates/inventory-ring-inventory.wav",
+    "source": "S185",
+    "member": "inventory_sound_effects/ring_inventory.wav",
+    "group": "inventory",
+    "label": "ring inventory",
+    "sha256": "e485f93054b4e51baf7b386685923e7918ece653563c04ca3627fb5904da9422"
+  },
+  {
+    "file": "candidates/inventory-sell-buy-item.wav",
+    "source": "S185",
+    "member": "inventory_sound_effects/sell:buy_item.wav",
+    "group": "inventory",
+    "label": "sell buy item",
+    "sha256": "bb49ae68794011fd6a483bc748f11c37079a68958fd0e4772bbd1d283ab70ee6"
+  },
+  {
+    "file": "candidates/inventory-turn-page.wav",
+    "source": "S185",
+    "member": "inventory_sound_effects/turn_page.wav",
+    "group": "inventory",
+    "label": "turn page",
+    "sha256": "d9cdc087b8669c0718ac2cad3568d2e506f72853f0711511046c4a6190965ef9"
   }
 ]

@@ -37,7 +37,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   const env = { self: {} }; vm.runInNewContext(readFileSync(at('sounds/library.js'), 'utf8'), env);
   const library = JSON.parse(JSON.stringify(env.self.CatacombsSoundLibrary));
   assert.deepEqual(library.clips, JSON.parse(readFileSync(at('sounds/edits.json'))).clips, 'the booth lists the exact game edits');
-  assert.equal(library.candidates.length, 58);
+  assert.equal(library.candidates.length, 64);
   assert.deepEqual(library.candidates, JSON.parse(readFileSync(at('sounds/candidates/edits.json'))));
   assert.deepEqual(library.candidates.map(c => c.file.split('/').at(-1)).sort(), readdirSync(at('sounds/candidates/')).filter(f => f.endsWith('.wav')).sort());
   for (const c of [...library.clips, ...library.candidates]) {
@@ -48,20 +48,23 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   assert.equal(library.sources.S170.license, 'CC-BY 3.0');
   assert.equal(library.sources.S170.creator, 'spookymodem');
   for (const cue of ['pack-open', 'pack-close']) assert(library.clips.filter(c => c.cue === cue).every(c => c.source === 'S171'));
-  assert.deepEqual(library.clips.filter(c => c.cue === 'cloth').map(c => c.member), ['Cloth/Cloth_04.wav', 'Cloth/Cloth_05.wav']);
-  console.log('ok listening-room catalogue, all 58 candidates, attribution and selected zipper/cloth stay in sync');
+  assert.deepEqual(library.clips.filter(c => c.cue === 'cloth').map(c => c.member), ['Cloth/Cloth_04.wav', 'Cloth/Cloth_05.wav', 'inventory_sound_effects/cloth-inventory.wav', 'inventory_sound_effects/leather_inventory.wav']);
+  assert.equal(library.sources.S184.license, 'CC-BY-SA 4.0');
+  assert.equal(library.sources.S190.license, 'CC-BY-NC 4.0');
+  console.log('ok listening-room catalogue, all 64 candidates, attribution and selected zipper/cloth stay in sync');
 }
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
   const files = Object.values(S.FILES).flat();
-  assert.equal(files.length, 170);
+  assert.equal(files.length, 197);
   assert.deepEqual([...files].sort(), edits.clips.map(c => c.file).sort());
   assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => /\.(wav|mp3)$/.test(f)).sort());
   for (const clip of edits.clips) {
     const b = readFileSync(at('sounds/' + clip.file));
     assert.equal(createHash('sha256').update(b).digest('hex'), clip.sha256);
-    if (clip.role === 'floor-music') {
-      assert(clip.duration > 30 && clip.floors.length, 'floor music has a full duration and floor assignments');
+    if (clip.role && clip.role.endsWith('-music')) {
+      assert(clip.duration > 30, 'full music track');
+      assert(clip.role === 'title-music' ? !clip.floors.length : clip.floors.length, 'title music stays outside floor pools');
       assert(b.toString('ascii', 0, 3) === 'ID3' || (b[0] === 255 && (b[1] & 224) === 224), 'music is MP3');
       continue;
     }
@@ -80,8 +83,15 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       offset += 8 + size + (size % 2);
     }
     assert(peak > 100 && peak < 25000, clip.file + ' contains audible PCM with headroom');
+    if (/^choir-prayer-/.test(clip.cue)) {
+      let energy = 0; for (let i = offset + 8; i < offset + 8 + frames * 2; i += 2) energy += b.readInt16LE(i) ** 2;
+      assert(Math.sqrt(energy / frames) > 1300, 'each prayer has active audible speech, not a breath-only excerpt');
+      assert(clip.processing.includes('atempo=1.4'), 'prayers use the urgent tempo');
+    }
+    if (clip.cue === 'phone-connect') assert(peak > 15000, 'phone connection is an audible contact');
+    if (clip.cue === 'hall-bell') assert.equal(clip.source, 'S187', 'clean isolated bell replaces the crowd recording');
     if (clip.cue === 'water-drips') {
-      assert(frames / 22050 <= .35, 'one drop replaces the dense multi-drop sequence');
+      assert(frames / 22050 <= 1.4 && clip.source === 'S180', 'the last selected Ambient Water Drips file replaces the old sequence');
       assert.equal(clip.loop_seam, false, 'the drop is a contact, not a loop');
     }
     if (/^(stone|dust|mud|water)-(walk|run)$/.test(clip.cue)) {
@@ -94,19 +104,30 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       if (clip.cue.startsWith('water-')) assert.equal(clip.source, 'S133', 'selected shoe splashes replace the squeaky take');
     }
   }
-  console.log('ok all 170 shipped recordings match the cue list, edit record, PCM headroom and checksums');
+  console.log('ok all 197 shipped recordings match the cue list, edit record, PCM headroom and checksums');
 }
 {
-  for (const floor of ['stone', 'dust']) for (const pace of ['walk', 'hurry']) {
-    const { s, world, audios } = setup(); s.unlock(); const variants = [];
-    for (let i = 0; i < 36; i++) {
+  for (const floor of ['stone', 'dust', 'mud']) for (const pace of ['walk', 'hurry']) {
+    let seed = 0x12345;
+    const random = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
+    const { s, world, audios } = setup(false, random); s.unlock(); const picks = [];
+    for (let i = 0; i < 240; i++) {
       s.event({ type: 'step', who: i % 2, x: 0, y: 0, level: 0, floor, pace }, world);
-      variants.push(Number(audios.at(-1).url.match(/-(\d)\.wav$/)[1]));
+      picks.push(Number(audios.at(-1).url.match(/-(\d)\.wav$/)[1]));
     }
-    assert.deepEqual(variants.slice(0, 12), [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3]);
-    assert.equal(variants.filter(i => i === 3).length, 3, 'the final crunch is occasional for walking and sprinting, locally and remotely');
+    if (floor === 'dust' && pace === 'hurry') assert(picks.every(i => i === 1), 'dust running has one consistent contact');
+    else {
+      assert(picks.every((v, i) => !i || v !== picks[i - 1]), 'multi-take footsteps avoid immediate repeats');
+      assert(picks.some((v, i) => i > 3 && v !== picks[i - 3]), 'steps do not follow a fixed three-contact order');
+      if (floor === 'stone') {
+        const crunches = picks.filter(i => i === 4).length;
+        assert(crunches > 0 && crunches < 40, 'the final stone crunch remains uncommon');
+        assert(picks.includes(1) && picks.includes(2) && picks.includes(3), 'three regular contacts break A/B alternation');
+      }
+      if (floor === 'mud') assert.equal(new Set(picks).size, 4, 'all mud takes are available');
+    }
   }
-  console.log('ok chosen dry footsteps alternate two contacts with the final crunch once per twelve');
+  console.log('ok random stone/mud/dust walking with repeat control and consistent dust running');
 }
 {
   const { s, p, world, audios } = setup();
@@ -144,8 +165,9 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       assert.equal(audios.at(-1).volume, original * .5, 'walking is also half as loud as before the latest request');
       s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'careful' }, world);
       assert.equal(audios.at(-1).volume, original * .14, 'careful feet retain their quieter balance');
+      const count = audios.length;
       s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'hurry', squeeze: true }, world);
-      assert.equal(audios.at(-1).volume, original * .14, 'squeezes retain their quieter balance');
+      assert.equal(audios.length, count, 'squeezing uses body movement rather than ordinary boots');
     }
     s.play(floor + '-run', 0, 0, 0);
     assert.equal(audios.at(-1).volume, original, 'shared recordings retain their base gain outside player steps');
@@ -221,6 +243,29 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   p.dead = 4; s.event({ type: 'killed', who: p.id }, world);
   assert(audios.at(-1).url.includes('body-fall'), 'the fatal hit can finish audibly');
   console.log('ok broadcast creature events and fatal-hit tails');
+}
+{
+  const open = readFileSync(at('sounds/pack-open-1.wav')), close = readFileSync(at('sounds/pack-close-1.wav'));
+  assert.equal(open.length, close.length);
+  for (let i = 44; i < open.length; i += 2) assert.equal(open.readInt16LE(i), close.readInt16LE(close.length - (i - 44) - 2));
+  const { s, p, world, audios } = setup(); s.unlock();
+  for (const mode of ['crawl', 'squeeze']) {
+    p[mode] = true; p.speed = 1; s.scene(world);
+    assert(audios.some(a => /crawl-drag/.test(a.url) && a.loop && !a.paused), 'crawling and squeezing share the same movement bed');
+    p[mode] = false; p.speed = 0; s.scene(world);
+    assert(audios.filter(a => /crawl-drag/.test(a.url)).every(a => a.paused), 'stopping movement stops the shared scrape');
+  }
+  console.log('ok exact reversed zipper and identical crawling/squeezing movement');
+}
+{
+  const { s, p, audios } = setup(); p.out = true;
+  s.title(true); assert.equal(audios.length, 0, 'title music waits for a gesture');
+  s.unlock(); s.title(true); assert(audios.at(-1).url.includes('music-title'));
+  const title = audios.at(-1), count = audios.length; s.title(true); assert.equal(audios.length, count, 'title music is not restarted each frame');
+  s.title(false); assert(title.paused, 'entering the game stops title music');
+  s.title(true); s.active(false); assert(audios.every(a => a.paused), 'hidden tab stops title music');
+  s.active(true); s.title(true); s.setVolume(0); assert(audios.every(a => a.paused), 'zero volume immediately mutes title music');
+  console.log('ok title music gesture, single voice, play transition, hidden tab and mute');
 }
 // The scene observer is exercised with exact phases, then with a real saved
 // world. These are playback promises, independent of movement/AI implementation.

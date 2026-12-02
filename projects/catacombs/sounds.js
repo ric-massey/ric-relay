@@ -69,10 +69,14 @@
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: .45 };
   const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
-  // Ric (2026-12-02): alternate the two main OGA contacts; the final crunch only occasionally.
-  configure("stone-walk stone-run dust-walk dust-run", { sequence: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2] });
+  // Ric (2026-12-02): random stone/mud/doors/cloth; one consistent dust-run contact.
+  // Three ordinary stone contacts avoid forced A/B alternation; the old last crunch stays rare.
+  configure("stone-walk stone-run", { weights: [1, 1, 1, .15] });
+  configure("dust-walk", { weights: [1, 1, .15] });
   configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
+  configure("music-title", { own: true, title: true, loop: true, stream: true, gain: .16, about: "Spelunker\'s Anthem on the title/menu screens, after a sound-enabled interaction." });
+  configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: .28 });
   const floorMusic = root.CatacombsFloorMusic || [];
   // Full songs stream rather than retaining minutes of stereo PCM per track.
   for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .045, about: "Occasional quiet floor music, with silence between full tracks." });
@@ -86,12 +90,15 @@
   configure("operator-hum", { gain: .055 }); configure("switchboard", { gain: .10 });
   configure("hum-1 hum-2 hum-3", { own: true, gain: .8, critical: true });
   configure("battery-open battery-close", { critical: true });
+  configure("hooded-callout", { gain: .30 });
+  configure("phone-connect", { gain: .7, critical: true });
+  configure("demon-attack", { gain: .65 });
   configure("hall-bell", { own: true, gain: .55, critical: true });
   configure("hurt body-fall choir-scream", { own: true, gain: .65, tail: true, critical: true });
   configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
   configure("gunshot acolyte-scream", { far: 40, gain: .65, tail: true });
   configure("seven-legs", { gain: .48 }); configure("thing-step demon-step", { gain: .60, far: 18 });
-  configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .12, far: 20, critical: true });
+  configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .18, far: 20, critical: true });
   /* Events the rules already send, and the cue each plays. */
   const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs" };
   Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
@@ -103,11 +110,13 @@
   function create(options = {}) {
     const listener = options.listener || (() => null), base = options.base || "sounds/";
     const loops = new Map(), voices = new Set(), buffers = new Map(), variants = new Map();
+    const random = options.random || Math.random;
+    let titleOn = false, titleVoice = null;
     let context = null, master = null, unlocked = false, enabled = true, generation = 0, volume = .7, quiet = false, duck = 1, observedWorld = null;
     const native = options.native === true || (typeof location !== "undefined" && location.protocol === "file:");
     const gainAt = (name, x, y, level, extra = 1) => {
       const p = listener(), cue = CUES[name] || {};
-      if (!p || !enabled || !volume || (quiet && !(quiet === "hall" && name === "hall-bell")) || p.out || (p.dead && !cue.tail) || (level != null && level !== p.level)) return 0;
+      if (!p || !enabled || !volume || (titleOn && !cue.title && !cue.ui) || (quiet && !(quiet === "hall" && name === "hall-bell")) || (p.out && !cue.title && !cue.ui) || (p.dead && !cue.tail && !cue.title && !cue.ui) || (level != null && level !== p.level)) return 0;
       const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y), far = cue.far || 10;
       return Math.max(0, 1 - d / far) * (cue.gain == null ? .6 : cue.gain) * extra * (cue.critical ? 1 : duck);
     };
@@ -128,13 +137,16 @@
       if (context) {
         if (context.state === "suspended") context.resume().catch(() => {});
         const warming = [];
-        for (const [name, list] of Object.entries(FILES)) if (!CUES[name].loop || CUES[name].warm) for (const file of list) warming.push(load(file));
+        // Paper can move on the first click, before the world starts; warm those small cuts first.
+        const warm = Object.entries(FILES).sort(([a], [b]) => Number(!!CUES[b].ui) - Number(!!CUES[a].ui));
+        for (const [name, list] of warm) if (!CUES[name].loop || CUES[name].warm) for (const file of list) warming.push(load(file));
         return Promise.all(warming); // The listening room waits so its first audition is not discarded as stale.
       }
       return Promise.resolve();
     }
     function remove(v) {
       if (!voices.delete(v)) return;
+      if (v === titleVoice) titleVoice = null;
       if (v.audio) { v.audio.pause(); v.audio.removeAttribute("src"); v.audio.load(); }
       if (v.source) { try { v.source.stop(); } catch (_) {} v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.filter) v.filter.disconnect(); }
     }
@@ -151,9 +163,14 @@
     function play(name, x, y, level, extra = 1, loop = false, tag = null, offset = 0) {
       const g = gainAt(name, x, y, level, extra), list = FILES[name];
       if (!unlocked || !g || !list) return null;
-      const index = variants.get(name) || 0; variants.set(name, index + 1);
-      const sequence = CUES[name].sequence;
-      const file = list[sequence ? sequence[index % sequence.length] : index % list.length], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
+      const previous = variants.get(name), weights = CUES[name].weights || list.map(() => 1);
+      // With two takes allow up to two repeats; rejecting every repeat would force A/B order.
+      const choices = list.map((_, i) => i).filter(i => !previous || list.length === 1 ||
+        i !== previous.index || (list.length === 2 && previous.run < 2));
+      let draw = random() * choices.reduce((sum, i) => sum + weights[i], 0), index = choices.at(-1);
+      for (const i of choices) { draw -= weights[i]; if (draw < 0) { index = i; break; } }
+      variants.set(name, { index, run: previous && previous.index === index ? previous.run + 1 : 1 });
+      const file = list[index], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
       if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop && !CUES[v.name].critical) || (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical)); if (oldest) remove(oldest); else return null; }
       voices.add(v);
       const valid = () => voices.has(v) && v.generation === generation && gainAt(name, v.x, v.y, v.floor, v.extra) > 0;
@@ -209,7 +226,7 @@
         const actor = world.players.find(p => p.id === e.who);
         if (!actor || actor.out || actor.dead) return;
         const floor = e.floor || world.floorAt(world.levels[e.level], e.x, e.y);
-        if (e.crawl) return; // no ordinary boots while on hands and knees
+        if (e.crawl || e.squeeze) return; // no ordinary boots while on hands and knees
         const running = e.pace === "hurry" && !e.squeeze;
         // Ric (2026-12-01): "quieter footsteps please" — halve every player gait again.
         // Apply at the event so creature cues that reuse these recordings keep their mix.
@@ -227,7 +244,8 @@
         if (own ? e.who === p.id : e.who == null || actor) play(name, e.x == null ? (own ? null : actor && actor.x) : e.x, e.y == null ? actor && actor.y : e.y, e.level == null ? actor && actor.level : e.level);
       }
       if (e.who !== p.id) return;
-      if (e.type === "squeeze" || e.type === "crawl") play("cloth");
+      // Crawling and squeezing share the scene-owned movement loop; no overlapping entry hit.
+      if (e.type === "squeeze" || e.type === "crawl") return;
       const actions = { hurt: "hurt", killed: "body-fall", patched: "bandage", chalked: "chalk-draw", swing: "swing", drank: "drink", swallowed: "gasp", sickblood: "gasp", totem: "cross-turn", sealed: "wax-melt" };
       if (actions[e.type]) play(actions[e.type]);
       if (e.type === "searching") play(["chest", "crate"].includes(e.what) ? "search-wood" : ["barrel", "bucket", "cart", "ankou"].includes(e.what) ? "search-metal" : e.what === "skeleton" ? "search-bones" : e.what === "trash" ? "search-trash" : "search-cloth");
@@ -236,9 +254,15 @@
       if (e.type === "small" && e.what === "breath") play("gasp");
       if (e.type === "prank" && e.what === "light") play("light-switch");
     }
-    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel, music: floorMusic, random: options.random || Math.random }) : null;
-    function readScene(world, dt) { observedWorld = world; if (scene) scene.read(world, dt); }
-    return { play, keep, tick, event, unlock, stop, active, setVolume, scene: readScene, S: { CUES, FILES, EVENTS } };
+    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel, music: floorMusic, random }) : null;
+    function title(on) {
+      if (on && !titleOn) { stop(); quiet = false; duck = 1; }
+      titleOn = !!on;
+      if (!titleOn && titleVoice) remove(titleVoice);
+      if (titleOn && !titleVoice) titleVoice = play("music-title", null, null, null, 1, true);
+    }
+    function readScene(world, dt) { observedWorld = world; if (titleOn) { keep([]); return; } if (scene) scene.read(world, dt); }
+    return { play, keep, tick, event, unlock, stop, active, setVolume, title, scene: readScene, S: { CUES, FILES, EVENTS } };
   }
   root.CatacombsSounds = { CUES, FILES, EVENTS, create };
 })(typeof self !== "undefined" ? self : this);
