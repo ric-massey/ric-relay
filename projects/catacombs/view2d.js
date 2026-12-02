@@ -150,6 +150,7 @@ void main(){
   function View(canvas, over, world, set) {
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return null;
+    const tagLayer = document.createElement("div"), tags = new Map(); tagLayer.className = "tags"; tagLayer.setAttribute("aria-hidden", "true"); over.after(tagLayer);
     const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), way = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
     const GR = root.CatacombsGraffiti, atlas = GR.atlas();
     let U, tf, tk, ta, tt, lost = false, win = null; const fb = new Uint8Array(W0 * W0), kb = new Uint8Array(W0 * W0);
@@ -473,6 +474,14 @@ void main(){
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
       const size = o => { if (!o.climb) return 1; const u = 1 - o.climb / R.climb, sm = v => v * v * (3 - 2 * v); return u < .5 ? (o.climbDown ? 1 - .45 * sm(u * 2) : 1 + .4 * sm(u * 2)) : (o.climbDown ? 1.4 - .4 * sm(u * 2 - 1) : .55 + .45 * sm(u * 2 - 1)); };
       for (const o of world.players) if (o.level === p.level && !o.out) { const b = o === p ? 1 : bright(p, o.x, o.y, li); if (b > .02) putS(paint.person(o, R, t, (o === p ? (world.lightOf(o) > 0 ? 1 : Math.max(.34, Math.min(.9, bright(p, o.x, o.y, li)))) : b) * (p.climb ? Math.max(.1, shut) : 1)), o.x, o.y, size(o)); }
+      /* everybody else's name over them while you can see them (Ric, 2026-12-02); yours you know. Page text, not the canvas:
+         the canvas is a few pixels a metre blown up, and a name drawn on it came out a smudge. */
+      const shown = new Set();
+      for (const o of world.players) if (o !== p && o.name && o.level === p.level && !o.out && !o.dead) { const b = Math.min(1, bright(p, o.x, o.y, li)) * shut; if (b > .12 && world.sees(o.x, o.y, p)) {
+        let e = tags.get(o.id); if (!e) { e = document.createElement("span"); tagLayer.append(e); tags.set(o.id, e); }
+        if (e.textContent !== o.name) e.textContent = o.name; shown.add(o.id);
+        e.style.opacity = Math.min(1, b * 1.4).toFixed(2); e.style.transform = `translate(${Math.round(innerWidth / 2 + (o.x - cam.x) * px)}px,${Math.round(innerHeight / 2 + (o.y - cam.y - .75) * px)}px) translate(-50%,-100%)`; } }
+      for (const [id, e] of tags) if (!shown.has(id)) { e.remove(); tags.delete(id); }
       // something thrown (step 4): in the air, turning over, bigger at the top of its arc as it comes up toward the eye
       for (const f of world.flying) if (f.level === p.level) { const q = world.aloft(f), b = Math.min(1, bright(p, q.x, q.y, li)) * shut * s.gain; if (b > .02) putS(paint.item({ what: f.what, a: q.a }, b), q.x, q.y, 1 + .45 * q.h); }
       if (!s.steady) dust(p, gx, gy, t, shut * s.gain);
@@ -483,7 +492,7 @@ void main(){
       l.ahead(p.x, p.y); const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1);
       return { px, sx: innerWidth / 2 + (p.x - cam.x) * px, sy: innerHeight / 2 + (p.y - cam.y) * px };
     }
-    return { draw, cam, splash, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
+    return { draw, cam, splash, hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
   }
   root.CatacombsView2D = View;
 })(self);

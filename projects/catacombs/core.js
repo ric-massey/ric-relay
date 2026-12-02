@@ -47,6 +47,7 @@
        can put anything on the ground so someone else can find it and pick it up"): the first aid kit, the chalk,
        pages torn out of the sketchbook, and the weapon off its loop. Going in again from above, he has a kit and
        chalk if he lost them. */
+    looks: 8,                         // shirts, packs and caps to choose from (dress); person2d.js has their colours
     chalkReach: 1.3, bagSize: 12,      // m; and how many places the front of the pack has
     /* Step 4 of the build order (Ric, 2026-12-01: "Stack + 12 places"): things of a kind share a place in the pack, so all
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
@@ -138,11 +139,26 @@
     /* The ways in: real shafts off the sheet, each with standing room at its
        foot. You come down one and can go back up any of them. */
     const entrances = map.entrances.map(e => { const p = settle(levels[0], e.x / S, e.y / S); return { kind: "way", id: e.id, name: e.name, level: 0, x: p[0], y: p[1], px: e.px, py: e.py }; });
+    /* The colours somebody chose before going into a server (Ric, 2026-12-02: "before logging in you choose your colors.
+       Shirt backpack and head"): which of `RULES.looks` shirts, packs and caps, as three numbers. Kept on the player, so
+       it is saved and sent with the world like anything else, and set only through the `dress` action. The colours
+       themselves are person2d.js's; the rules only hold the choice. */
+    function dress(p, d) {
+      if (!p || !Array.isArray(d) || d.length !== 3 || !d.every(n => Number.isInteger(n) && n >= 0 && n < RULES.looks)) return false;
+      p.dress = d.slice(); return true;
+    }
+    /* The name somebody goes by in a server (Ric, 2026-12-02: "the name of the server and your character edit and name"),
+       cut the way the room list cuts a player's name: twelve letters, numbers, spaces, ' and -. Drawn over them for
+       everybody else; empty is nameless. Set only through the `rename` action, like `dress`. */
+    function rename(p, n) {
+      if (!p || typeof n !== "string") return false;
+      p.name = n.replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 12); return true;
+    }
     function join() {
       const p = { id: players.length, level: 0, x: entrances[0].x, y: entrances[0].y, look: 2.6, body: 2.6, vx: 0, vy: 0, wx: 1, wy: 0, speed: 0, lamp: true, walked: 0, gait: 0, steps: 0,
         squeeze: false, axis: 0, face: 0, up: 1, going: 0, went: false, ex: 0, ey: 0, idle: 0,
         out: !!opts.above, way: entrances[0].id, climb: 0, climbTo: 0, dead: 0, off: 0, dread: 0, deaths: 0,
-        hp: 1, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true };
+        hp: 1, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
       restock(p); players.push(p); return p;
     }
     const me = join();
@@ -807,7 +823,7 @@
       boxes.clear(); for (const [k, v] of s.boxes) boxes.set(k, v); fills.clear(); for (const [k, v] of s.fills) fills.set(k, v);
       if (mobs && s.mobs) mobs.load(s.mobs);
     }
-    return { save, load, RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

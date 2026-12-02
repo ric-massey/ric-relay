@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);
 [hidden]{display:none!important}
 #c,#o{position:fixed;left:0;top:0;image-rendering:pixelated;touch-action:none;transform-origin:0 0}
 #o{pointer-events:none}
+.tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}.tags span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;letter-spacing:.02em;color:#e6dccb;text-shadow:0 1px 2px #000,0 0 4px #000}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* the entrance: the old sheet on a table in the dark, and a flashlight */
@@ -50,7 +51,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
 #multi .note{margin:-.6em 0 1.4em;color:var(--dim);max-width:34em}#multi .note.bad{color:#d9a48c}
 #servers{display:grid;gap:2px;max-width:520px;margin:0 0 1.4em}#servers button{display:flex;justify-content:space-between;align-items:baseline;gap:18px;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:52px;font-size:22px;cursor:pointer;color:var(--ink);text-align:left}
 #servers button:last-child{border-bottom:1px solid var(--line)}#servers button:hover,#servers button:focus-visible{color:#fff}#servers button:disabled{color:var(--dim);cursor:default}#servers small{color:var(--dim);font-size:15px}#servers .none{color:var(--dim);margin:0}
-#mname{background:none;border:0;border-bottom:1px solid var(--line);font-size:19px;padding:6px 0;width:min(320px,100%);margin:0 0 4px}#mname::placeholder{color:var(--dim)}
+/* what you wear in a server (Ric, 2026-12-02: "before logging in you choose your colors. Shirt backpack and head") */
+#mdress{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 26px;align-items:center;max-width:520px;margin:0 0 1.6em}#mdress[hidden]{display:none}
+#mman{grid-row:span 3;width:112px;height:112px;image-rendering:pixelated;border:1px solid var(--line);background:#0d0b0a}
+#mdress fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}#mdress legend{float:left;width:5.6em;color:var(--dim);font-size:16px;padding:0}
+#mdress fieldset button{width:30px;height:30px;padding:0;border:1px solid #000;outline:1px solid var(--line);cursor:pointer;background:var(--c)}
+#mdress fieldset button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+@media (pointer:coarse){#mdress fieldset button{width:40px;height:40px}}
+#multi .field{display:grid;gap:2px;max-width:520px;margin:0 0 1.1em;color:var(--dim);font-size:16px}#multi .field[hidden]{display:none}
+#multi .field input,#servers .pw input{background:none;border:0;border-bottom:1px solid var(--line);font-size:19px;padding:6px 0;width:min(320px,100%);color:var(--ink)}#multi input::placeholder{color:var(--dim)}
+#mform[hidden]{display:none}#mform h3{font-weight:400;font-size:16px;color:var(--dim);margin:0 0 6px}
+#servers .pw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:0 0 12px}#servers .pw button{font-size:18px;min-height:44px;padding:0;border:0}
 .row button{justify-self:end;background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;cursor:pointer}
 #dialer{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:12px;z-index:30;align-items:center}#dialer[hidden]{display:none}#dialer input,#dialer button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 12px}#dialer input{width:5em}
 #bottles{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:14px;z-index:30}#bottles[hidden]{display:none}
@@ -176,8 +187,13 @@ body.in .relay-return{display:none!important}
     <label class="row"><span>Close-ups<small>when one of them gets you</small></span><select id="cups"><option value="full">Full</option><option value="still">Still picture</option><option value="off">Off</option></select></label>
     <div class="row"><span>Screen</span><button id="full">Full screen</button></div></div>
     <div id="sctl" hidden><h3>Controls</h3><dl id="keys"></dl></div></div></div></section>
-<section id="multi" hidden aria-label="Multiplayer"><h2>Multiplayer</h2><p class="note" id="mnote">Somebody makes a server, and anybody clicks it to come down too.</p>
-  <div id="servers"></div><div class="menu" id="mhost"><input id="mname" maxlength="24" placeholder="A name for it, if you like" aria-label="Server name" autocomplete="off"><button class="first" id="mmake">Create server</button></div>
+<section id="multi" hidden aria-label="Multiplayer"><h2 id="mtitle">Multiplayer</h2><p class="note" id="mnote">Join somebody's server, or make one of your own.</p>
+  <div class="menu" id="mpick"><button class="first" id="mjoin">Join one</button><button class="first" id="mnew">Make one</button></div>
+  <div id="mform" hidden><label class="field" id="mnamef">The server's name<input id="mname" maxlength="24" placeholder="The way down" autocomplete="off"></label>
+  <label class="field">Your name<input id="myou" maxlength="12" placeholder="Nobody, if you leave it" autocomplete="off"></label>
+  <h3>You</h3><div id="mdress" aria-label="What you wear"><canvas id="mman" width="30" height="30" aria-hidden="true"></canvas><fieldset data-d="0"><legend>Shirt</legend></fieldset><fieldset data-d="1"><legend>Backpack</legend></fieldset><fieldset data-d="2"><legend>Head</legend></fieldset></div>
+  <label class="field" id="mpassf">A password, if you want one<input id="mpass" type="password" maxlength="24" placeholder="None: anybody can come in" autocomplete="new-password"></label></div>
+  <div id="servers"></div><div class="menu" id="mhost"><button class="first" id="mmake">Make the server</button></div>
   <div class="menu" id="mown" hidden><button class="first" id="mgo">Go in</button><button id="mclose">Close server</button></div><div class="menu" id="min" hidden><button class="first" id="mgo2">Go in</button><button id="mleave">Leave the server</button></div><div class="menu"><button id="mback">Back</button></div></section>
 <div id="bottles" hidden><button data-b="0">The left bottle</button><button data-b="1">The right bottle</button></div>
 <div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
@@ -289,19 +305,46 @@ net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, 
   /* A background tab: the server's steps go on (a guest's too, or it would fall behind), with nobody's hands on the
      keys, and only what happened to you is kept for when you look again. */
   pump: dt => { advance(dt, { mx: 0, my: 0, look: null, busy: false }); const me = world.me.id, keep = world.events.filter(e => e.who === me && e.type !== "step" && e.type !== "sound"); world.events.length = 0; world.events.push(...keep); },
-  joined: () => { paintMulti(); if (state === "multi") cut(() => choose("Choose where to go in.")); },
+  joined: () => { act("dress", [dress]); act("rename", [you]); paintMulti(); if (state === "multi") cut(() => choose("Choose where to go in.")); },
   /* Out of somebody's server, by choice or not: back to a world of your own, at the list, saying why. */
-  left: why => { const f = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.load(f.save()); world.me = world.players[0]; papers.open(null); $("over").classList.remove("on"); $("end").hidden = true; go("multi"); net.look(true); paintMulti(); $("mnote").textContent = why; } }) : null;
+  left: why => { const f = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.load(f.save()); world.me = world.players[0]; papers.open(null); $("over").classList.remove("on"); $("end").hidden = true; go("multi"); mview = "join"; net.look(true); paintMulti(); $("mnote").textContent = why; } }) : null;
+/* What you wear in a server: chosen here before going in, kept in this browser, and put on (the `dress` action) the moment
+   you are in one, so everybody sees it. Alone, he wears what he always did. */
+let dress = [0, 0, 0]; try { const d = JSON.parse(localStorage.getItem("catacombs:dress")); if (Array.isArray(d) && d.length === 3 && d.every(n => Number.isInteger(n) && n >= 0 && n < world.RULES.looks)) dress = d; } catch (e) {}
+/* The name you go by in a server, kept in this browser beside what you wear (Ric, 2026-12-02). */
+let you = ""; try { you = (localStorage.getItem("catacombs:name") || "").slice(0, 12); } catch (e) {}
+/* Multiplayer opens on a choice, Join one or Make one (Ric, 2026-12-02): joining asks your name and how you look and lists
+   the servers; making one asks the server's name, your name, how you look and a password if you want one. */
+let mview = "pick";
+let manPaint = null;
+function paintDress() {
+  if (!self.CatacombsPerson) return; manPaint = manPaint || self.CatacombsPerson.Painter();
+  const W = self.CatacombsPerson.DRESS, parts = ["shirt", "pack", "head"];
+  document.querySelectorAll("#mdress fieldset").forEach(f => {
+    const i = +f.dataset.d; if (f.querySelectorAll("button").length !== W[parts[i]].length) W[parts[i]].forEach(([name, c], k) => { const b = document.createElement("button"); b.type = "button"; b.style.setProperty("--c", `rgb(${c[1].join(",")})`); b.setAttribute("aria-label", `${f.querySelector("legend").textContent}: ${name}`); b.title = name; b.onclick = () => { dress[i] = k; try { localStorage.setItem("catacombs:dress", JSON.stringify(dress)); } catch (e) {} paintDress(); }; f.append(b); });
+    f.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === dress[i] ? "true" : "false"));
+  });
+  const a = -Math.PI / 2, pic = manPaint.person({ ...world.me, dress, look: a, body: a, face: a, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, climb: 0, prone: 0, swing: 0, swap: 0, hp: 1, lit: true, hold: "torch", arm: null, crawl: false, squeeze: false, search: 0, into: null }, world.RULES, 0, 1);
+  const c = $("mman").getContext("2d"); c.clearRect(0, 0, 30, 30); c.drawImage(pic, 13, 13, 30, 30, 0, 0, 30, 30);   // the middle of the painter, where he is
+}
 function paintMulti() {
   if (!net) return; const r = net.role, n = net.people(), joined = r === "guest" && net.G && net.G.pid != null;
-  $("mhost").hidden = !!r; $("mown").hidden = r !== "host"; $("min").hidden = !joined; $("servers").hidden = !!r; $("mnote").classList.remove("bad");
+  const v = r ? "in" : mview; $("mpick").hidden = v !== "pick"; $("mform").hidden = v !== "join" && v !== "new"; $("mnamef").hidden = $("mpassf").hidden = v !== "new";
+  $("mhost").hidden = v !== "new"; $("servers").hidden = v !== "join"; $("mown").hidden = r !== "host"; $("min").hidden = !joined; $("mnote").classList.remove("bad");
+  $("mtitle").textContent = v === "join" ? "Join a server" : v === "new" ? "Make a server" : "Multiplayer";
   if (r === "host") $("mnote").textContent = `"${net.title}" is open. ${n === 1 ? "Nobody else has come in yet." : n === 2 ? "One other person is in it." : `${n - 1} other people are in it.`} It's in everybody's list while this page is open, in a background tab too.`;
   else if (joined) $("mnote").textContent = "You're in somebody else's server.";
 }
 const goIn = () => cut(() => { net.look(false); if (world.me.out) choose("Choose where to go in."); else go("play"); });
-if (net) { $("tmp").hidden = false; $("tmp").onclick = () => { go("multi"); net.look(!net.role); if (!net.role) $("mnote").textContent = "Somebody makes a server, and anybody clicks it to come down too."; paintMulti(); };
-  $("mback").onclick = () => { net.look(false); go("title"); }; $("mmake").onclick = () => { net.look(false); net.create($("mname").value).then(paintMulti); };
-  $("mname").onkeydown = e => { if (e.key === "Enter") $("mmake").click(); }; $("mgo").onclick = $("mgo2").onclick = goIn; $("mclose").onclick = () => { net.close(); paintMulti(); net.look(true); }; $("mleave").onclick = () => net.leave(); }
+const NOTES = { pick: "Join somebody's server, or make one of your own.", join: "Pick your name and how you look, then click a server to go in.", new: "Name it, pick your name and how you look, and lock it with a password if you want." };
+function mshow(v) { mview = v; net.look(v === "join" && !net.role); if (!net.role) $("mnote").textContent = NOTES[v]; if (v !== "pick") { $("myou").value = you; paintDress(); } paintMulti(); if (v === "new") $("mname").focus(); }
+if (net) { $("tmp").hidden = false; $("tmp").onclick = () => { go("multi"); mshow("pick"); };
+  $("mjoin").onclick = () => mshow("join"); $("mnew").onclick = () => mshow("new");
+  $("myou").oninput = () => { you = $("myou").value.slice(0, 12); net.you = you.replace(/[^\p{L}\p{N} '-]/gu, "").trim(); try { localStorage.setItem("catacombs:name", you); } catch (e) {} };
+  net.you = you.replace(/[^\p{L}\p{N} '-]/gu, "").trim();
+  $("mback").onclick = () => { if (!net.role && mview !== "pick") return mshow("pick"); net.look(false); go("title"); };
+  $("mmake").onclick = () => { act("dress", [dress]); act("rename", [you]); net.look(false); net.create($("mname").value, $("mpass").value).then(paintMulti); $("mpass").value = ""; };
+  $("mname").onkeydown = $("mpass").onkeydown = e => { if (e.key === "Enter") $("mmake").click(); }; $("mgo").onclick = $("mgo2").onclick = goIn; $("mclose").onclick = () => { net.close(); mview = "pick"; paintMulti(); }; $("mleave").onclick = () => net.leave(); }
 $("tset").onclick = () => { tab(false); go("menu"); }; $("tctl").onclick = () => { tab(true); go("menu"); }; $("pset").onclick = () => tab(false); $("pctl").onclick = () => tab(true);
 $("res").onclick = () => go(state === "menu" ? "title" : "play"); $("quit").onclick = () => cut(() => { if (!world.me.out) act("up", ["quit"]); if (!(net && net.role)) world.take(); go("title"); });
 const lamp = () => act("toggle", [], r => { if (r === "dead") say("The batteries are dead.", 2.5); else if (r === "nomatch") say("You have no matches.", 2.5); else if (r === "dry") say("The lantern is out of oil.", 2.5); else if (r === "lit") say("You strike a match.", 2); });
@@ -447,7 +490,7 @@ function frame(now) {
   Sounds.title(["title", "menu", "multi", "choose"].includes(state));
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
-  if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
+  if (state === "title" || state === "menu" || state === "multi" || world.me.out) view.hideTags(); if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
   at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby() : null;
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }

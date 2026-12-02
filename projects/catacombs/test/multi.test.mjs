@@ -20,11 +20,11 @@ const guests = [];
 function newGuest(n) {
   const w = C.create(map, { above: true, game: 1000 + n }), g = { w, n, joined: false, said: [] };
   g.link = { to: m => g.G && g.G.receive(m) };
-  g.G = Multi.guest(w, Multi.actions(w), (m, rel) => wire(msg => H.receive(g.link, msg), m, rel), { you: pid => { g.joined = true; g.G.act('down', [w.entrances[n % 6].id]); } });
+  g.G = Multi.guest(w, Multi.actions(w), (m, rel) => wire(msg => H.receive(g.link, msg), m, rel), { you: pid => { g.joined = true; g.G.act('dress', [[n, n + 2, 7]]); g.G.act('rename', ['Guest <' + n + '>  with a long name']); g.G.act('down', [w.entrances[n % 6].id]); } });
   H.add(g.link); guests.push(g); return g;
 }
 const input = (k, who) => { const a = Math.sin(k / 300 + who * 1.7) * 3; return { mx: Math.cos(a), my: Math.sin(a), look: a, pace: (k / 900 | 0) % 3 === 0 ? 'hurry' : 'walk' }; };
-const ACTS = [['toggle'], ['use'], ['swing'], ['chalk'], ['hurl'], ['mark'], ['setMark', ['circle']], ['setMark', ['bogus']], ['join'], ['leave']];
+const ACTS = [['toggle'], ['use'], ['swing'], ['chalk'], ['hurl'], ['mark'], ['setMark', ['circle']], ['setMark', ['bogus']], ['join'], ['leave'], ['dress', [[9, 0, 0]]], ['dress', [[1, 1]]], ['rename', [42]]];
 let hostRes = 0, guestRes = 0;
 function frame(f) {
   deliver();
@@ -34,6 +34,7 @@ function frame(f) {
 }
 const settle = n => { for (let i = 0; i < n; i++) { deliver(); for (const g of guests) if (g.G) g.G.pump(); } };
 
+H.act('dress', [[3, 4, 5]]); H.act('rename', ['Ric']);   // the host puts on what it chose, and its name, as the server opens
 let f = 0; newGuest(1);
 for (; f < 30 * 60; f++) frame(f);
 const g2 = newGuest(2);
@@ -43,6 +44,8 @@ ok(guests.every(g => g.joined && g.w.me === g.w.players[g.G.pid] && g.G.pid > 0)
 ok(guests.every(g => !g.w.me.out), 'and both chose a way down and went in');
 ok(hw.players.length === 3, `nobody could make or remove a player by asking (${hw.players.length} players)`);
 ok(guests.every(g => g.w.save() === hw.save()), 'every copy of the world is exactly the host\'s after a minute and a half');
+ok(hw.players.map(p => p.dress.join('')).join(' ') === '345 137 247' && guests.every(g => g.w.players.every((p, i) => p.dress.join() === hw.players[i].dress.join())), `everybody wears what they chose, in every copy, and a bad choice changes nothing (${hw.players.map(p => p.dress.join('')).join(' ')})`);
+ok(hw.players.map(p => p.name).join('|') === 'Ric|Guest 1 with|Guest 2 with' && guests.every(g => g.w.players.every((p, i) => p.name === hw.players[i].name)), `everybody goes by the name they chose, cut to twelve, in every copy, and a name that isn't words changes nothing (${hw.players.map(p => p.name).join('|')})`);
 ok(hostRes > 10 && guestRes > 10, `actions came back with what they came to (${hostRes} the host's, ${guestRes} the guests')`);
 
 /* A guest knocked out of true asks for the world again and is put right. */

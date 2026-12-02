@@ -44,6 +44,7 @@
       leaveOff: p => world.leaveOff(p), down: (p, id) => world.goDown(p, id), up: (p, how) => world.goUp(p, how === "end" ? "end" : "quit"),
       choose: (p, k) => world.mobs && world.mobs.choose(p, k), dial: (p, v) => world.mobs && world.mobs.dial(p, String(v).slice(0, 3)),
       setMark: (p, m) => { if (world.MARKS.includes(m)) p.mark = m; },
+      dress: (p, d) => world.dress(p, d), rename: (p, n) => world.rename(p, n),
       join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "left"); }
     };
     DO.join.host = DO.leave.host = true; return DO;
@@ -143,7 +144,7 @@
     const post = (p, body) => get(p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const hostKey = (() => { const make = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); try { let k = localStorage.getItem("catacombs.hostkey.v1"); if (!k) { k = make(); localStorage.setItem("catacombs.hostkey.v1", k); } return k; } catch (e) { return make(); } })();
     let ice = null; const iceReady = () => ice || (ice = get("/ice").then(r => r.ok ? r.json() : null).then(d => d && N.setIce(d.iceServers)).catch(() => false));
-    const M = { role: null, H: null, G: null, title: "" };
+    const M = { role: null, H: null, G: null, title: "", you: "" };   // `you`: the name the page has you going by, for the list
     const say = (s, bad) => { const e = $("mnote"); e.textContent = s; e.classList.toggle("bad", !!bad); };
 
     /* A clock that keeps going in a background tab (a page's own timers slow to once a second or worse there), so the
@@ -155,26 +156,26 @@
     else setInterval(() => { if (M.role === "host") hostBeat(); }, 2000);
 
     /* ---- hosting ---- */
-    let room = "";
+    let room = "", pass = "";   // the password is sent with every beat, as KONDRITE does; the service keeps only a hash
     const handlers = { onOpen: l => { if (M.H) { M.H.add(l); o.changed(); } }, onMessage: (m, l) => { if (M.H) M.H.receive(l, m); }, onClose: l => { if (M.H) { M.H.drop(l); o.changed(); } } };
     async function hostBeat() {
       if (M.role !== "host" || !room) return; let d;
-      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: "", title: M.title, mode: "catacombs", players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
+      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
       catch (e) { return say("Can't reach the list, so nobody can see your server just now.", true); }
       for (const j of d.joins || []) {
         if (N.host.links.length >= MAX - 1) continue;
         try { await iceReady(); const made = await N.host.answer(j.offer, handlers); await post("/room/" + room + "/answer", { key: hostKey, id: j.id, answer: made.code }); } catch (e) {}
       }
     }
-    M.create = async name => {
-      if (M.role) return; await iceReady();
+    M.create = async (name, password) => {
+      if (M.role) return; await iceReady(); pass = String(password || "").slice(0, 24);
       M.title = String(name || "").replace(/[^\p{L}\p{N} '\-!?.]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24) || "The way down";
       room = "c" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
       M.H = host(o.world(), o.DO, (l, m, rel) => l.send(m, rel)); M.role = "host"; roomAt = performance.now();
-      await hostBeat(); if (M.role !== "host") return; say(`"${M.title}" is open. It's in everybody's list while this page is.`); o.changed();
+      await hostBeat(); if (M.role !== "host") return; say(`"${M.title}" is open${pass ? ", locked" : ""}. It's in everybody's list while this page is.`); o.changed();
     };
     M.close = () => {
-      if (M.role !== "host") return; if (room) post("/room/" + room + "/close", { key: hostKey }).catch(() => {}); room = "";
+      if (M.role !== "host") return; if (room) post("/room/" + room + "/close", { key: hostKey }).catch(() => {}); room = ""; pass = "";
       const H = M.H; M.role = null; M.H = null; N.host.close(); for (const l of H.links) if (l.pid != null) o.DO.leave(o.world().players[l.pid]);
       say("The server is closed. The world goes on, just you in it."); o.changed();
     };
@@ -185,20 +186,32 @@
       try { const r = await get("/rooms"), d = await r.json(); draw((d.rooms || []).filter(x => x.mode === "catacombs")); }
       catch (e) { draw(null); }
     }
+    let asking = null;   // the locked server whose password is being typed: the list holds still meanwhile
     function draw(rooms) {
-      const box = $("servers"); box.textContent = "";
+      if (asking) return; const box = $("servers"); box.textContent = "";
       if (!rooms) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Can't reach the list of servers."; box.append(p); return; }
       if (!rooms.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Nobody has a server open. Make one and they'll see it."; box.append(p); return; }
-      for (const s of rooms) { const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("small"); t.textContent = s.title || "A server"; n.textContent = s.players >= s.max ? "full" : s.players === 1 ? "one person" : s.players + " people"; b.append(t, n); b.disabled = s.players >= s.max || !!M.role; b.onclick = () => join(s); box.append(b); }
+      for (const s of rooms) { const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("small"); t.textContent = s.title || "A server";
+        n.textContent = [s.host ? "made by " + s.host : "", s.players >= s.max ? "full" : s.players === 1 ? "one person" : s.players + " people", s.locked ? "locked" : ""].filter(Boolean).join(" · ");
+        b.append(t, n); b.disabled = s.players >= s.max || !!M.role; b.onclick = () => s.locked ? ask(s, b) : join(s, ""); box.append(b); }
     }
-    M.look = on => { clearInterval(looking); looking = 0; if (on) { list(); looking = setInterval(list, 3000); } };
-    async function join(s) {
+    /* A locked server asks for its password right under it, the way KONDRITE's list does, and the list waits. */
+    function ask(s, b) {
+      asking = s; M.look(false); const f = document.createElement("form"), i = document.createElement("input"), go = document.createElement("button"), no = document.createElement("button");
+      f.className = "pw"; i.type = "password"; i.maxLength = 24; i.placeholder = "Its password"; i.setAttribute("aria-label", `Password for ${s.title || "the server"}`); i.autocomplete = "off";
+      go.textContent = "Go in"; no.type = "button"; no.textContent = "Not this one";
+      f.onsubmit = e => { e.preventDefault(); if (!i.value) return i.focus(); asking = null; join(s, i.value); };
+      no.onclick = () => { asking = null; f.remove(); M.look(true); };
+      f.append(i, go, no); b.after(f); i.focus();
+    }
+    M.look = on => { clearInterval(looking); looking = 0; if (!on) asking = null; if (on) { list(); looking = setInterval(list, 3000); } };
+    async function join(s, password) {
       if (M.role) return; M.look(false); say(`Going into "${s.title}"…`);
       try {
         await iceReady(); const w = o.world();
         M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => o.joined(pid), drift: () => {} }); M.role = "guest";
         const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
-        const r = await post("/room/" + s.id + "/join", { offer, name: "", pass: "" }), d = await r.json(); if (!r.ok) throw new Error(d.error || "That server didn't answer.");
+        const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw new Error(d.error === "wrong password" ? "That isn't its password." : r.status === 429 ? "Too many wrong passwords. Wait a minute and try again." : d.error || "That server didn't answer.");
         for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw new Error(g.error || "That server went away."); }
         throw new Error("That server isn't answering. They may have closed it.");
       } catch (e) { gone(e.message || "That didn't work."); }

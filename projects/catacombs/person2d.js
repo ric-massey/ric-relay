@@ -16,6 +16,23 @@
     torch: [[18, 18, 20], [40, 41, 45], [70, 72, 78]], glass: [[120, 104, 70], [150, 134, 96], [180, 166, 130]], lit: [[255, 214, 128], [255, 236, 178], [255, 250, 224]],
     wax: [[176, 164, 128], [216, 206, 172], [240, 234, 210]], wick: [[20, 16, 12], [34, 28, 22], [52, 44, 36]], brass: [[92, 66, 26], [150, 116, 48], [206, 172, 96]], band: [[52, 70, 46], [74, 98, 66], [100, 128, 90]], lamp: [[84, 86, 92], [132, 136, 142], [186, 190, 196]], flame: [[255, 170, 60], [255, 214, 120], [255, 244, 200]]
   };
+  /* What somebody can wear (Ric, 2026-12-02: "before logging in you choose your colors. Shirt backpack and head"), chosen
+     on the Multiplayer screen and kept on the player as `dress` (core.js). Eight of each, `looks` in the rules; the first
+     is what he always wore, exactly. The rest are given as the middle tone and the shadow and highlight worked out from
+     it. Nothing here is a cataphile's colour (their mustard oilskin and red dry-bag), so a friend is not taken for one. */
+  const tone = (r, g, b) => [[r * .64, g * .64, b * .64], [r, g, b], [r + (255 - r) * .3, g + (255 - g) * .3, b + (255 - b) * .3]].map(c => c.map(Math.round));
+  const DRESS = {
+    shirt: [["teal", C.coat], ["navy", tone(52, 66, 112)], ["olive", tone(96, 106, 62)], ["maroon", tone(118, 44, 50)], ["charcoal", tone(64, 64, 68)], ["sand", tone(168, 148, 112)], ["plum", tone(104, 62, 98)], ["forest", tone(48, 94, 64)]],
+    pack: [["tan", C.pack], ["black", tone(52, 52, 56)], ["olive", tone(98, 106, 62)], ["navy", tone(50, 62, 98)], ["grey", tone(122, 124, 128)], ["orange", tone(200, 112, 42)], ["blue", tone(52, 108, 170)], ["yellow", tone(198, 168, 52)]],
+    head: [["red", C.cap], ["black", tone(50, 48, 50)], ["grey", tone(130, 130, 132)], ["navy", tone(50, 62, 110)], ["green", tone(66, 122, 72)], ["yellow", tone(212, 172, 52)], ["white", tone(204, 202, 194)], ["pink", tone(200, 98, 142)]]
+  };
+  const shade = (R, k) => R.map(c => c.map(v => Math.round(v * k)));
+  /* The colours a choice comes to, for the painter and for the swatches on the page. The first of each keeps his own
+     cuffs, flap and rim; the others darken their own. */
+  function dressed(d) {
+    const [a, b, c] = (d || [0, 0, 0]).map((n, i) => Math.max(0, Math.min(7, n | 0)));
+    return { coat: DRESS.shirt[a][1], cuff: a ? shade(DRESS.shirt[a][1], .85) : C.cuff, pack: DRESS.pack[b][1], flap: b ? shade(DRESS.pack[b][1], .8) : C.flap, cap: DRESS.head[c][1], rim: c ? shade(DRESS.head[c][1], .72) : C.rim };
+  }
   function Painter(N = N0) {
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = N; const ctx = canvas.getContext("2d"), img = ctx.createImageData(N, N), px = img.data;
     let a = 0, ca = 1, sa = 0, dim = 1, warm = 0;
@@ -39,7 +56,14 @@
     const turn = v => { a = Math.round(v / (Math.PI / 24)) * (Math.PI / 24); ca = Math.cos(a); sa = Math.sin(a); };
     const mix = (p, q, k) => p + (q - p) * k;
 
+    /* Somebody in the colours they chose: the same drawing with his coat, pack and cap swapped for theirs, and put back
+       after, as the cataphiles are (other). The wisp and the Borrowed copy a player whole, so they wear the same. */
     function person(m, R, t, light = 1) {
+      if (!m.dress || !(m.dress[0] || m.dress[1] || m.dress[2])) return drawn(m, R, t, light);
+      const keep = { coat: C.coat, cuff: C.cuff, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim };
+      Object.assign(C, dressed(m.dress)); try { return drawn(m, R, t, light); } finally { Object.assign(C, keep); }
+    }
+    function drawn(m, R, t, light = 1) {
       px.fill(0); const q = 1 - m.up, k = q * q * (3 - 2 * q);         // how far into side-on he is
       const torch = (m.hold || "torch") === "torch"; dim = light * (m.lit && torch && !m.swap ? mix(.95, .76, k) : 1); warm = m.lit ? 1 : 0;
       /* On a ladder, seen from above: hands on the rungs ahead of him, one over the other, the pack on his back.
@@ -497,5 +521,5 @@
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
     return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless, singer, voisin, lady, operator, phone, board };
   }
-  root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
+  root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M, DRESS, dressed };
 })(self);

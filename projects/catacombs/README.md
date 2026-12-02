@@ -8,6 +8,8 @@ single-player and player-hosted multiplayer use the same rules (see Playing toge
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
 
+**What is left to do, and the bugs not fixed yet: [TODO.md](TODO.md)** (2026-12-02).
+
 **A change of direction is being talked through: [DIRECTION.md](DIRECTION.md)** (2026-12-01). It covers two
 games (lead your brother out; a vault run), one fixed map that can be learned, distinct kinds of place on floor 2,
 maps that are found, and keeping what you bring out. Nothing in it is built yet.
@@ -1204,10 +1206,15 @@ KONDRITE's way instead, having just tried KONDRITE online: "do what kondrite doe
 anything", "click create server ... other people can join it without a passcode. just click multiplayer then click
 the server thats available". So:
 
-- **Multiplayer** on the title page lists the servers open now. Clicking one goes in; there is no password and no
-  name to type. **Create server** (a name is optional) makes this page the server, and it stays in everybody's list
-  while the page is open, in a background tab too. **Close server**, or closing the page, ends it; everybody else is
-  told and goes back to a world of their own.
+- **Multiplayer** on the title page asks one thing: **Join one** or **Make one** (Ric, 2026-12-02: "it says join or
+  make one"). **Make one** asks the server's name, your name, your colours and, if you want one, a password; empty,
+  anybody can come in. **Join one** lists the servers open now, each with who made it, how many are in it and whether
+  it is locked, with your name and colours above the list to change before you pick. Clicking an open one goes in; a
+  locked one asks its password first, in the list, and the room service says whether it was right (wrong ones are
+  told "That isn't its password", and too many in a minute are made to wait). The password goes to the room service
+  only, which keeps it hashed, never in the game or its saves. **Make the server** makes this page the server, and it
+  stays in everybody's list while the page is open, in a background tab too. **Close server**, or closing the page,
+  ends it; everybody else is told and goes back to a world of their own. Back goes from either screen to the choice.
 - **So "one world" now means one per server**, not one for everybody: a server's world lives in its host's page and
   ends with it. That was the price of not running a server, and it is KONDRITE's.
 - **The connection and the list are KONDRITE's own**, unchanged: `../kondrite/net.js` (WebRTC straight between
@@ -1230,7 +1237,19 @@ the server thats available". So:
 - A guest's own movement takes the trip to the host and back before it shows, as a KONDRITE guest's shooting does.
 - A page that stops getting frames (a background tab, or a covered window that still says it is visible) keeps a
   server's or a guest's steps going on a worker's clock, as KONDRITE does.
-- Not done: names over people's heads, and anything shown about who is in the server beyond a count.
+- **You choose your colours before going in** (Ric, 2026-12-02: "before logging in you choose your colors. Shirt backpack
+  and head"). The Multiplayer screen shows him and eight shirts, eight packs and eight caps; the first of each is what he
+  always wore. The choice is kept in this browser (`catacombs:dress`) and put on with the `dress` action the moment you
+  are in a server, as host or guest, so it is on the player (`p.dress`, three numbers) and travels and saves like
+  everything else. The colours are `DRESS` in `person2d.js`; the rules only check the numbers (`RULES.looks`). None is a
+  cataphile's mustard or red dry-bag. The wisp and the Borrowed copy a player, so they wear the same. Alone you wear the
+  old colours; a host who closes the server keeps theirs.
+- **Your name is over your head for everybody else** (same day). It is kept in this browser (`catacombs:name`), up to
+  12 letters, numbers, spaces, `'` and `-`, and put on with the `rename` action as you join or make a server, so it is
+  on the player (`p.name`), travels and saves. It shows only while they can see you by some light, never through
+  stone, and fades with that light. It is page text laid over the canvas (`.tags`), not drawn on it: the canvas is a
+  few pixels a metre blown up, and a name drawn there came out a smudge. You do not see your own.
+- Not done: anything shown about who is in the server beyond names and a count.
 
 To try it on one computer: run KONDRITE's room service (`node projects/kondrite/server/rooms.js`, port 8787) and serve
 the repo on port 8000 (the service only answers the site and localhost:8000), then open
