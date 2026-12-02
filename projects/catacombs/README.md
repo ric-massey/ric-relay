@@ -151,6 +151,15 @@ remain bounded at 32, with critical warnings protected from ordinary foley.
 Death/attack tails can finish; the surface, hidden tab and ending stop playback.
 Close-up sound follows the encounter even with its picture set to Off.
 
+Ric's feedback on 2026-12-01: "the players sprinting feet noises are ok but too loud"
+and "make it so it proximity sounds if ti isnt already". Player sprint footfalls now
+use half their previous playback gain on every surface, for both the local player
+and other players. Walking, creature balance and enemy hearing are unchanged.
+Proximity was already active: volume fades to zero at each cue's range (20 m for
+player sprints, 11 m for walking), with other floors silent. Active sounds follow
+listener movement; moving loops also use their current distance and stereo position
+when decoding finishes, rather than their old loading position.
+
 These are playable arrangements for review, not final casting approval. The choir
 recording is a mixed ensemble; seven prayer layers use different offsets of three
 performances, rather than seven separately cast female voices. The hum motif changes

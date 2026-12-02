@@ -993,6 +993,11 @@ nobody had linked was a page nobody could find.
   but stops the ongoing scene on the surface, death, ending and hidden tabs (the fatal impact tail may finish).
   The rules emit events and never play audio or
   spend their seeded dice on variants. `test/sounds.test.mjs` runs in `.github/checks.mjs`.
+  **Player sprint feet are quieter** (2026-12-01, Ric: "ok but too loud", and "proximity sounds if ti isnt already"):
+  human `step` events use half the previous sprint gain, locally and for other players, without changing walking,
+  creature mix or enemy hearing. Proximity already fades each source to zero at its cue range and excludes other
+  floors. Moving loops use their current coordinates even when a pending decode finishes; do not restore the
+  captured loading position. The sound test holds local/remote sprint balance and near/middle/far attenuation.
 - **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The

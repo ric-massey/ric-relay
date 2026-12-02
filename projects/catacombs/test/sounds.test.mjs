@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), C = require('../core.js'), map = require('../map-data.js');
 const at = f => new URL('../' + f, import.meta.url), src = readFileSync(at('sounds.js'), 'utf8');
 function setup(web = false) {
-  const audios = [], started = [], pending = [], loads = [];
+  const audios = [], started = [], pending = [], loads = [], pans = [];
   class Audio {
     constructor(url) { this.url = url; audios.push(this); }
     play() { this.played = true; return Promise.resolve(); }
@@ -18,7 +18,7 @@ function setup(web = false) {
   const node = () => ({ connect() {}, disconnect() {}, gain: parameter(), pan: parameter() });
   class AC {
     constructor() { this.destination = node(); this.state = 'running'; this.currentTime = 0; }
-    createGain() { return node(); } createStereoPanner() { return node(); }
+    createGain() { return node(); } createStereoPanner() { const p = node(); pans.push(p); return p; }
     createBufferSource() { return { ...node(), start() { started.push(this); }, stop() { this.stopped = true; } }; }
     decodeAudioData() { return new Promise(resolve => pending.push(resolve)); }
   }
@@ -30,7 +30,7 @@ function setup(web = false) {
   const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
   const s = self.CatacombsSounds.create({ listener: () => p, native: !web });
   const world = { me: p, players: [p, { ...p, id: 1 }], levels: [{}], floorAt: () => 'mud' };
-  return { s, p, world, S: self.CatacombsSounds, audios, started, pending, loads };
+  return { s, p, world, S: self.CatacombsSounds, audios, started, pending, loads, pans };
 }
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 {
@@ -80,6 +80,45 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   s.active(false); assert(audios.every(a => a.paused));
   s.active(true); p.out = true; const n = audios.length; s.play('light-switch'); assert.equal(audios.length, n);
   console.log('ok actual surface/pace routing, private cues, distance, floors, crawling, mute and hidden/surface silence');
+}
+{
+  const { s, world, audios } = setup(); s.unlock();
+  for (const floor of ['stone', 'dust', 'mud', 'water']) {
+    s.play(floor + '-run', 0, 0, 0); const original = audios.at(-1).volume;
+    for (const who of [0, 1]) {
+      s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'hurry' }, world);
+      assert.equal(audios.at(-1).volume, original * .5, 'both local and remote player sprints use half their former gain');
+    }
+    s.event({ type: 'step', who: 0, x: 0, y: 0, level: 0, floor, pace: 'walk' }, world);
+    assert.equal(audios.at(-1).volume, original, 'walking and creature recordings retain their balance');
+  }
+  const levels = [];
+  for (const x of [1, 10, 19]) {
+    s.event({ type: 'step', who: 1, x, y: 0, level: 0, floor: 'stone', pace: 'hurry' }, world);
+    levels.push(audios.at(-1).volume);
+  }
+  assert(levels[0] > levels[1] && levels[1] > levels[2], 'remote feet fade continuously with proximity');
+  const n = audios.length;
+  s.event({ type: 'step', who: 1, x: 20, y: 0, level: 0, floor: 'stone', pace: 'hurry' }, world);
+  assert.equal(audios.length, n, 'sprinting is inaudible at its 20 m cutoff');
+  console.log('ok quieter player sprints on every surface and near/middle/far proximity');
+}
+{
+  const { s, p, audios } = setup(); s.unlock();
+  s.play('thing-step', 12, 0, 0); const a = audios.at(-1), distant = a.volume;
+  p.x = 10; s.tick(); assert(a.volume > distant, 'a creature gets louder as the listener approaches');
+  p.level = 1; s.tick(); assert(a.paused, 'crossing floors stops an active creature sound');
+  console.log('ok live proximity follows listener movement and floor changes');
+}
+{
+  const { s, p, pending, started, pans } = setup(true); s.unlock(); await flush();
+  const ring = { id: 'moving-phone', name: 'phone-ring', x: 4, y: 0, level: 0 };
+  s.keep([ring]); await flush();
+  p.x = 100; ring.x = 99; s.keep([ring]); s.tick();
+  pending.forEach(resolve => resolve({})); await flush();
+  assert.equal(started.length, 1, 'late decoding uses the moving source\'s current distance');
+  assert.equal(pans.at(-1).pan.value, -1 / 6, 'late decoding also starts at the current stereo position');
+  console.log('ok moving sources retain correct proximity and direction while loading');
 }
 {
   const { s, S, audios, p } = setup(); s.unlock();

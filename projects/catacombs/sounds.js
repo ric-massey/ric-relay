@@ -146,14 +146,14 @@
       const file = list[index % list.length], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
       if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop && !CUES[v.name].critical) || (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical)); if (oldest) remove(oldest); else return null; }
       voices.add(v);
-      const valid = () => voices.has(v) && v.generation === generation && gainAt(name, x, y, level, extra) > 0;
+      const valid = () => voices.has(v) && v.generation === generation && gainAt(name, v.x, v.y, v.floor, v.extra) > 0;
       if (context) load(file).then(buffer => {
         if (!buffer || !valid() || (!loop && Date.now() - v.born > 350)) { remove(v); return; }
         const source = context.createBufferSource(), gain = context.createGain(); v.source = source; v.gain = gain;
         source.buffer = buffer; source.loop = loop; gain.gain.value = v.level; source.connect(gain);
         let end = gain;
         if (context.createBiquadFilter && (x != null || CUES[name].filter)) { v.filter = context.createBiquadFilter(); v.filter.type = "lowpass"; v.filter.frequency.value = CUES[name].filter || 14000; end.connect(v.filter); end = v.filter; }
-        if (context.createStereoPanner && x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
+        if (context.createStereoPanner && v.x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (v.x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
         end.connect(master);
         source.onended = () => remove(v); source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
       });
@@ -200,7 +200,10 @@
         if (!actor || actor.out || actor.dead) return;
         const floor = e.floor || world.floorAt(world.levels[e.level], e.x, e.y);
         if (e.crawl) return; // no ordinary boots while on hands and knees
-        play(`${floor}-${e.pace === "hurry" && !e.squeeze ? "run" : "walk"}`, e.x, e.y, e.level, e.pace === "careful" || e.squeeze ? .28 : 1);
+        const running = e.pace === "hurry" && !e.squeeze;
+        // Ric, 2026-12-01: player sprint feet are too loud. Lower human
+        // footfalls here so creatures sharing a recording keep their balance.
+        play(`${floor}-${running ? "run" : "walk"}`, e.x, e.y, e.level, e.pace === "careful" || e.squeeze ? .28 : running ? .5 : 1);
         return;
       }
       if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }
