@@ -1,6 +1,6 @@
 {
   "created_at": "2026-12-02T00:22:25+00:00",
-  "authorization": "Ric authorized the downloads on 2026-12-01 and selected S170 footsteps, S171 zipper and S172 cloth/chest candidates on 2026-12-02. Selected edits are integrated under his separate implementation authorization. Ric selected S173-S179 for intermittent floor music on 2026-12-02.",
+  "authorization": "Ric authorized the downloads on 2026-12-01 and selected S170 footsteps, S171 zipper and S172 cloth/chest candidates on 2026-12-02. Selected edits are integrated under his separate implementation authorization. Ric selected S173-S179 for intermittent floor music on 2026-12-02. Ric authorized the detailed listening revisions and selected title music on 2026-12-02.",
   "policy": "Current assignments only. Public Freesound HQ MP3s and BigSoundBank player MP3s; Commons/OGA originals. Retired references excluded.",
   "sources": [
     {
@@ -192,15 +192,7 @@
         },
         {
           "section": "Pack and item handling",
-          "item": "Opening it."
-        },
-        {
-          "section": "Pack and item handling",
           "item": "Searching its pockets."
-        },
-        {
-          "section": "Pack and item handling",
-          "item": "Closing it."
         },
         {
           "section": "Pack and item handling",
@@ -386,15 +378,7 @@
         },
         {
           "section": "Pack and item handling",
-          "item": "Opening it."
-        },
-        {
-          "section": "Pack and item handling",
           "item": "Searching its pockets."
-        },
-        {
-          "section": "Pack and item handling",
-          "item": "Closing it."
         },
         {
           "section": "Pack and item handling",
@@ -1580,22 +1564,6 @@
       "checklist_items": [
         {
           "section": "Notebook and sketchbook",
-          "item": "Opening the notebook."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Closing the notebook."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Opening the sketchbook."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Closing the sketchbook."
-        },
-        {
-          "section": "Notebook and sketchbook",
           "item": "Putting it into the pack."
         },
         {
@@ -2434,6 +2402,10 @@
         {
           "section": "The hooded men card 8",
           "item": "Chant ending."
+        },
+        {
+          "section": "The Choir card 16",
+          "item": "Four-second frantic prayer sequence."
         }
       ],
       "active": true,
@@ -3406,27 +3378,7 @@
       "checklist_items": [
         {
           "section": "Footsteps on different ground",
-          "item": "Normal boots on dusty quarry floor."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Careful steps on dust."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Running on dust."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Walking through standing water."
-        },
-        {
-          "section": "Footsteps on different ground",
           "item": "Careful wading."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Running through water with larger splashes."
         },
         {
           "section": "Footsteps on different ground",
@@ -3815,14 +3767,6 @@
         {
           "section": "Floor and room ambience",
           "item": "Dry concrete bunkers on floor three."
-        },
-        {
-          "section": "Floor and room ambience",
-          "item": "Distant water drips."
-        },
-        {
-          "section": "Floor and room ambience",
-          "item": "Nearby water drips."
         },
         {
           "section": "Floor and room ambience",
@@ -4644,18 +4588,6 @@
       "checklist_items": [
         {
           "section": "Footsteps on different ground",
-          "item": "Normal boots on dusty quarry floor."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Careful steps on dust."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Running on dust."
-        },
-        {
-          "section": "Footsteps on different ground",
           "item": "Loose gravel shifting underfoot where that ground exists."
         },
         {
@@ -4851,10 +4783,6 @@
         },
         {
           "section": "The priest and demon cards 10 and 46",
-          "item": "Demon attack movements."
-        },
-        {
-          "section": "The priest and demon cards 10 and 46",
           "item": "Blows connecting."
         },
         {
@@ -5035,10 +4963,6 @@
         {
           "section": "The spiritists card 9",
           "item": "Distinct hit, pain and collapse reactions for sitters where appropriate."
-        },
-        {
-          "section": "The priest and demon cards 10 and 46",
-          "item": "Demon attack movements."
         },
         {
           "section": "The priest and demon cards 10 and 46",
@@ -7421,14 +7345,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [
         {
-          "section": "Notebook and sketchbook",
-          "item": "Turning a page forward."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Turning a page backward."
-        },
-        {
           "section": "The man reading card 13",
           "item": "Small book or page movements."
         },
@@ -7515,22 +7431,6 @@
         {
           "section": "Map",
           "item": "Returning it to the pack."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Opening the notebook."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Closing the notebook."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Opening the sketchbook."
-        },
-        {
-          "section": "Notebook and sketchbook",
-          "item": "Closing the sketchbook."
         },
         {
           "section": "Notebook and sketchbook",
@@ -7924,10 +7824,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [
         {
-          "section": "The operator card 48",
-          "item": "Line connection sounds."
-        },
-        {
           "section": "The operator switchboard puzzle",
           "item": "Lifting a cord."
         },
@@ -8050,10 +7946,6 @@
         {
           "section": "The Choir card 16",
           "item": "Seven overlapping prayers, each with different words."
-        },
-        {
-          "section": "The Choir card 16",
-          "item": "Four-second frantic prayer sequence."
         },
         {
           "section": "The Choir card 16",
@@ -8251,10 +8143,6 @@
         },
         {
           "section": "The hooded men card 8",
-          "item": "Submachine-gun fire."
-        },
-        {
-          "section": "The hooded men card 8",
           "item": "Bullet impacts."
         },
         {
@@ -8284,10 +8172,6 @@
         {
           "section": "The spiritists card 9",
           "item": "Distinct hit, pain and collapse reactions for sitters where appropriate."
-        },
-        {
-          "section": "The priest and demon cards 10 and 46",
-          "item": "Demon attack movements."
         },
         {
           "section": "The priest and demon cards 10 and 46",
@@ -8649,10 +8533,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [
         {
-          "section": "Footsteps on different ground",
-          "item": "Running on stone."
-        },
-        {
           "section": "The buried man card 50",
           "item": "Heavy uneven pursuit footsteps."
         },
@@ -8793,14 +8673,6 @@
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [
-        {
-          "section": "Footsteps on different ground",
-          "item": "Normal boots on exposed stone."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Careful steps on stone."
-        },
         {
           "section": "Footsteps on different ground",
           "item": "Wet boots continuing onto dry stone."
@@ -9350,10 +9222,6 @@
           "item": "That encounter's close-up."
         },
         {
-          "section": "The Choir card 16",
-          "item": "Final close-up cue."
-        },
-        {
           "section": "The White Lady card 20",
           "item": "Rejection or attack movement."
         },
@@ -9551,7 +9419,7 @@
       "checklist_items": [
         {
           "section": "The hooded men card 8",
-          "item": "Submachine-gun fire."
+          "item": "Single gunshot per firing event."
         },
         {
           "section": "The hooded men card 8",
@@ -10825,15 +10693,7 @@
       "checklist_items": [
         {
           "section": "Footsteps on different ground",
-          "item": "Walking through standing water."
-        },
-        {
-          "section": "Footsteps on different ground",
           "item": "Careful wading."
-        },
-        {
-          "section": "Footsteps on different ground",
-          "item": "Running through water with larger splashes."
         },
         {
           "section": "Footsteps on different ground",
@@ -11818,41 +11678,9 @@
       "creator": "pyro13djt",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "checklist_items": [
-        {
-          "section": "The hooded men card 8",
-          "item": "One shouted warning."
-        }
-      ],
-      "active": true,
-      "status": "downloaded",
-      "file": {
-        "path": "files/S148__Go-Away.wav__public-hq-mp3.mp3",
-        "download_url": "https://cdn.freesound.org/previews/331/331908_4316284-hq.mp3",
-        "resolved_url": "https://cdn.freesound.org/previews/331/331908_4316284-hq.mp3",
-        "kind": "public-hq-mp3",
-        "bytes": 1187823,
-        "sha256": "d8e2bd338cc430ae7d588874bd80fe2e9a4f8341128518d6cf5057754c13b04b",
-        "content_type": "audio/mpeg",
-        "downloaded_at": "2026-12-02T00:31:15+00:00",
-        "audio_structure": {
-          "duration_seconds": 49.4759,
-          "frames": 1894,
-          "sample_rates": [
-            44100
-          ],
-          "bitrates_kbps": [
-            112,
-            128,
-            160,
-            192,
-            224,
-            256,
-            320
-          ],
-          "skipped_nonframe_bytes": 0
-        }
-      },
+      "checklist_items": [],
+      "active": false,
+      "status": "retired-not-downloaded",
       "license_check": {
         "checked_at": "2026-12-02T00:31:00+00:00",
         "page_sha256": "4861534bc072eb36dc8194cbb10637514a9cf171ea1e4257c909bfdc68864741",
@@ -11867,40 +11695,9 @@
       "creator": "awchacon",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "checklist_items": [
-        {
-          "section": "The hooded men card 8",
-          "item": "One shouted warning."
-        }
-      ],
-      "active": true,
-      "status": "downloaded",
-      "file": {
-        "path": "files/S149__stop.wav__public-hq-mp3.mp3",
-        "download_url": "https://cdn.freesound.org/previews/591/591282_13322965-hq.mp3",
-        "resolved_url": "https://cdn.freesound.org/previews/591/591282_13322965-hq.mp3",
-        "kind": "public-hq-mp3",
-        "bytes": 21240,
-        "sha256": "5e5aa237adb6dadf3e99a3c60da8d368a2c0476c69d22e99f8703610496ad57d",
-        "content_type": "audio/mpeg",
-        "downloaded_at": "2026-12-02T00:31:16+00:00",
-        "audio_structure": {
-          "duration_seconds": 0.8882,
-          "frames": 34,
-          "sample_rates": [
-            44100
-          ],
-          "bitrates_kbps": [
-            80,
-            128,
-            160,
-            192,
-            224,
-            256
-          ],
-          "skipped_nonframe_bytes": 0
-        }
-      },
+      "checklist_items": [],
+      "active": false,
+      "status": "retired-not-downloaded",
       "license_check": {
         "checked_at": "2026-12-02T00:31:16+00:00",
         "page_sha256": "56e0982906cb9a8a79a4a00913258e57d94187748bb8fb1d8d6c37cc30f44642",
@@ -12388,6 +12185,10 @@
         {
           "section": "The wax man card 52",
           "item": "A voice, scream or deliberately voiceless treatment to decide."
+        },
+        {
+          "section": "The priest and demon cards 10 and 46",
+          "item": "Demon attack movements."
         }
       ],
       "active": true,
@@ -12646,44 +12447,9 @@
       "creator": "kgeshev",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "checklist_items": [
-        {
-          "section": "Interface and ending",
-          "item": "Entering the final hall."
-        }
-      ],
-      "active": true,
-      "status": "downloaded",
-      "file": {
-        "path": "files/S168__BELL.wav__public-hq-mp3.mp3",
-        "download_url": "https://cdn.freesound.org/previews/378/378799_7025952-hq.mp3",
-        "resolved_url": "https://cdn.freesound.org/previews/378/378799_7025952-hq.mp3",
-        "kind": "public-hq-mp3",
-        "bytes": 68832,
-        "sha256": "cad92c88133bcb8ca5c3680070a0a6d269ee4d1e7f6a7921c4dee6233eef723b",
-        "content_type": "audio/mpeg",
-        "downloaded_at": "2026-12-02T00:33:04+00:00",
-        "audio_structure": {
-          "duration_seconds": 4.56,
-          "frames": 190,
-          "sample_rates": [
-            48000
-          ],
-          "bitrates_kbps": [
-            32,
-            80,
-            96,
-            112,
-            128,
-            160,
-            192,
-            224,
-            256,
-            320
-          ],
-          "skipped_nonframe_bytes": 0
-        }
-      },
+      "checklist_items": [],
+      "active": false,
+      "status": "retired-not-downloaded",
       "license_check": {
         "checked_at": "2026-12-02T00:33:03+00:00",
         "page_sha256": "8f43e12100b2963c1b5c6a449b2353ceb659528b4bccf34832c4a330e50f67be",
@@ -13281,15 +13047,497 @@
         "content_type": "audio/mpeg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
       }
+    },
+    {
+      "id": "S180",
+      "title": "Ambient Water Drips 4",
+      "source_url": "https://opengameart.org/content/ambient-water-drips",
+      "creator": "Blender Foundation",
+      "license": "CC-BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Ambient Water Drips 4, selected revision material."
+        },
+        {
+          "section": "Floor and room ambience",
+          "item": "Distant water drips."
+        },
+        {
+          "section": "Floor and room ambience",
+          "item": "Nearby water drips."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "d08ce588078ca67e01ed46556710cfa27ea7750fb87de167c7233f001c3bbd5a"
+      },
+      "file": {
+        "path": "files/S180__ambient-water-drips__original.flac",
+        "kind": "original",
+        "bytes": 33158,
+        "sha256": "158277eb25045a843ab07e04eeaf0d42093c631e6f08a4049b5dce488ea6dffe",
+        "download_url": "https://opengameart.org/sites/default/files/amb_waterdrip_4.flac",
+        "resolved_url": "https://opengameart.org/sites/default/files/amb_waterdrip_4.flac",
+        "downloaded_at": "2026-12-02T06:17:27+00:00"
+      }
+    },
+    {
+      "id": "S181",
+      "title": "Drawing with chalk 1",
+      "source_url": "https://opengameart.org/content/drawing-with-chalk",
+      "creator": "sinny",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Drawing with chalk 1, selected revision material."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "c1da33a025c79d79a1fd9a92a385087b9beb26f6aa64b5096db8ca5b135aed09"
+      },
+      "file": {
+        "path": "files/S181__drawing-with-chalk__original.mp3",
+        "kind": "original",
+        "bytes": 22477,
+        "sha256": "40c8ae36c40151865c9372031ca7d6394dbf2356615f2accccc6bd8221cedb10",
+        "download_url": "https://opengameart.org/sites/default/files/chalk_drawing_01.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/chalk_drawing_01.mp3",
+        "downloaded_at": "2026-12-02T06:17:27+00:00"
+      }
+    },
+    {
+      "id": "S182",
+      "title": "Drawing with chalk 2",
+      "source_url": "https://opengameart.org/content/drawing-with-chalk",
+      "creator": "sinny",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Drawing with chalk 2, selected revision material."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "c1da33a025c79d79a1fd9a92a385087b9beb26f6aa64b5096db8ca5b135aed09"
+      },
+      "file": {
+        "path": "files/S182__drawing-with-chalk__2__original.mp3",
+        "kind": "original",
+        "bytes": 28847,
+        "sha256": "064c42be9159a2f8022946e72a0c131e4605149ca5d760a6246ae16b9c8b0810",
+        "download_url": "https://opengameart.org/sites/default/files/chalk_drawing_02.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/chalk_drawing_02.mp3",
+        "downloaded_at": "2026-12-02T06:17:27+00:00"
+      }
+    },
+    {
+      "id": "S183",
+      "title": "The Messy Feast",
+      "source_url": "https://opengameart.org/content/the-messy-feast",
+      "creator": "Eldritch Grim",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "The Messy Feast, selected revision material."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "23e27a19b7f81c9c53ee6f2be70013826a49cdd103c53df15364d8aaad088e27"
+      },
+      "file": {
+        "path": "files/S183__the-messy-feast__original.mp3",
+        "kind": "original",
+        "bytes": 2929490,
+        "sha256": "5eb18c4283b7a6bf6d2dda1e27e958f35d97c032e96ae1683e4850cf3363ee18",
+        "download_url": "https://opengameart.org/sites/default/files/messyeaters_0.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/messyeaters_0.mp3",
+        "downloaded_at": "2026-12-02T06:17:27+00:00"
+      }
+    },
+    {
+      "id": "S184",
+      "title": "Page Flips",
+      "source_url": "https://opengameart.org/content/page-flips",
+      "creator": "Wandering Door Games",
+      "license": "CC-BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Page Flips, selected revision material."
+        },
+        {
+          "section": "Notebook and sketchbook",
+          "item": "Opening the notebook."
+        },
+        {
+          "section": "Notebook and sketchbook",
+          "item": "Closing the notebook."
+        },
+        {
+          "section": "Notebook and sketchbook",
+          "item": "Opening the sketchbook."
+        },
+        {
+          "section": "Notebook and sketchbook",
+          "item": "Closing the sketchbook."
+        },
+        {
+          "section": "Notebook and sketchbook",
+          "item": "Turning a page forward."
+        },
+        {
+          "section": "Notebook and sketchbook",
+          "item": "Turning a page backward."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "f9bd0b88ef4efc70c9c6bc9537001c11ebe8f1f516837bc3ff78d5e69c8654d5"
+      },
+      "file": {
+        "path": "files/S184__page-flips__original.zip",
+        "kind": "original-pack",
+        "bytes": 372062,
+        "sha256": "74d407e24f7014687a5902c75c25236c3feb9c0a46dca568aa842aa162316993",
+        "download_url": "https://opengameart.org/sites/default/files/pageflips.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/pageflips.zip",
+        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "archive_audio_files": [
+          "Page Flips/page_flip_06.ogg",
+          "Page Flips/multi_page_flip_01.ogg",
+          "Page Flips/page_flip_03.ogg",
+          "Page Flips/page_flip_08.ogg",
+          "Page Flips/page_flip_07.ogg",
+          "Page Flips/page_flip_soft_01.ogg",
+          "Page Flips/page_flip_05.ogg",
+          "Page Flips/close_book_01.ogg",
+          "Page Flips/page_flip_04.ogg",
+          "Page Flips/page_flip_01.ogg",
+          "Page Flips/page_flips_preview.ogg",
+          "Page Flips/page_flip_02.ogg"
+        ]
+      },
+      "attribution_notice": "\"Page Flips\" by Wandering Door Games is licensed under CC-BY-SA4.0 https://wanderingdoorgames.obviousgain.ca/"
+    },
+    {
+      "id": "S185",
+      "title": "Inventory Sound Effects",
+      "source_url": "https://opengameart.org/content/inventory-sound-effects",
+      "creator": "artisticdude",
+      "license": "CC-BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Inventory Sound Effects, selected revision material."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "5022bf80757992e54cdd23843cae23f442511ef65d67f4e006d8f018501f9163"
+      },
+      "file": {
+        "path": "files/S185__inventory-sound-effects__original.zip",
+        "kind": "original-pack",
+        "bytes": 522542,
+        "sha256": "a61770f1564e285b2dd52e6fd6808e4b170520c25d67e49e3e0c107ac659288c",
+        "download_url": "https://opengameart.org/sites/default/files/inventory_sound_effects.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/inventory_sound_effects.zip",
+        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "archive_audio_files": [
+          "inventory_sound_effects/cloth-inventory.wav",
+          "inventory_sound_effects/leather_inventory.wav",
+          "inventory_sound_effects/metal-clash.wav",
+          "inventory_sound_effects/ring_inventory.wav",
+          "inventory_sound_effects/sell:buy_item.wav",
+          "inventory_sound_effects/turn_page.wav"
+        ]
+      }
+    },
+    {
+      "id": "S186",
+      "title": "Spelunker's Anthem (Cave Theme)",
+      "source_url": "https://opengameart.org/content/spelunkers-anthem-cave-theme",
+      "creator": "Insydnis",
+      "license": "CC-BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Spelunker's Anthem (Cave Theme), selected revision material."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "ca2e1c3700254d9db8409eeceeba26961c56026c79f070f5ee6cddf49573a95f"
+      },
+      "file": {
+        "path": "files/S186__spelunkers-anthem-cave-theme__original.mp3",
+        "kind": "original",
+        "bytes": 11511640,
+        "sha256": "0923df471ce67ae18224e74a0816f1b8874e233d78903f7d7b0b21998af7dadd",
+        "download_url": "https://opengameart.org/sites/default/files/Spelunker%27s%20Anthem%20%28Cave%20Theme%29_0.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/Spelunker%27s%20Anthem%20%28Cave%20Theme%29_0.mp3",
+        "downloaded_at": "2026-12-02T06:17:27+00:00"
+      }
+    },
+    {
+      "id": "S188",
+      "title": "Zombie Skeleton Monster Voice Effects",
+      "source_url": "https://opengameart.org/content/zombie-skeleton-monster-voice-effects",
+      "creator": "ArcadeParty",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Zombie Skeleton Monster Voice Effects, downloaded alternative; no shipped take selected."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "af64343be0fae2c9e9c7888e91d6e9bec5e4b32ad9c9a9d1a14b5c9fabe9dc78"
+      },
+      "file": {
+        "path": "files/S188__zombie-skeleton-monster-voice-effects__original.zip",
+        "kind": "original-pack",
+        "bytes": 2047881,
+        "sha256": "041ef356efc5d947db903530d68eb55b7e6fbfb77b96fdd092ab81eb8be59d57",
+        "download_url": "https://opengameart.org/sites/default/files/Voice%20Effects%20Zombie-Skeleton-Monster%20Human%20Male.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/Voice%20Effects%20Zombie-Skeleton-Monster%20Human%20Male.zip",
+        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "archive_audio_files": [
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanDeath1.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanDeath2.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanYell1.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanYell2.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanYell3.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanYell4.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/humanYell5.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/preview.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieDeath1.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieDeath2.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieDeath3.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieDeath4.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell1.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell10.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell2.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell3.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell4.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell5.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell6.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell7.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell8.wav",
+          "Voice Effects Zombie-Skeleton-Monster Human Male/zombieYell9.wav"
+        ]
+      }
+    },
+    {
+      "id": "S189",
+      "title": "Male Grunt Yelling Sounds",
+      "source_url": "https://opengameart.org/content/male-gruntyelling-sounds",
+      "creator": "HaelDB",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Male Grunt Yelling Sounds, selected revision material."
+        },
+        {
+          "section": "The Choir card 16",
+          "item": "Final close-up cue."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:17:27+00:00",
+        "page_sha256": "f8ea4a32b0284849fc62a98ada47400047ebd502faf1aeb25bd5062db8ef6958"
+      },
+      "file": {
+        "path": "files/S189__male-gruntyelling-sounds__original.zip",
+        "kind": "original-pack",
+        "bytes": 9715828,
+        "sha256": "e9100a4e3b9dcd146993089970dc6097dcf9935fa4683b196040012bad65d67a",
+        "download_url": "https://opengameart.org/sites/default/files/yelling%20sounds.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/yelling%20sounds.zip",
+        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "archive_audio_files": [
+          "yelling sounds/1yell1.wav",
+          "yelling sounds/1yell10.wav",
+          "yelling sounds/1yell11.wav",
+          "yelling sounds/1yell12.wav",
+          "yelling sounds/1yell13.wav",
+          "yelling sounds/1yell14.wav",
+          "yelling sounds/1yell15.wav",
+          "yelling sounds/1yell16.wav",
+          "yelling sounds/1yell2.wav",
+          "yelling sounds/1yell3.wav",
+          "yelling sounds/1yell4.wav",
+          "yelling sounds/1yell5.wav",
+          "yelling sounds/1yell6.wav",
+          "yelling sounds/1yell7.wav",
+          "yelling sounds/1yell8.wav",
+          "yelling sounds/1yell9.wav",
+          "yelling sounds/2yell1.wav",
+          "yelling sounds/2yell10.wav",
+          "yelling sounds/2yell11.wav",
+          "yelling sounds/2yell2.wav",
+          "yelling sounds/2yell3.wav",
+          "yelling sounds/2yell4.wav",
+          "yelling sounds/2yell5.wav",
+          "yelling sounds/2yell6.wav",
+          "yelling sounds/2yell7.wav",
+          "yelling sounds/2yell8.wav",
+          "yelling sounds/2yell9.wav",
+          "yelling sounds/3grunt1.wav",
+          "yelling sounds/3grunt2.wav",
+          "yelling sounds/3grunt3.wav",
+          "yelling sounds/3grunt4.wav",
+          "yelling sounds/3grunt5.wav",
+          "yelling sounds/3grunt6.wav",
+          "yelling sounds/3yell1.wav",
+          "yelling sounds/3yell10.wav",
+          "yelling sounds/3yell11.wav",
+          "yelling sounds/3yell12.wav",
+          "yelling sounds/3yell13.wav",
+          "yelling sounds/3yell14.wav",
+          "yelling sounds/3yell15.wav",
+          "yelling sounds/3yell16.wav",
+          "yelling sounds/3yell2.wav",
+          "yelling sounds/3yell3.wav",
+          "yelling sounds/3yell4.wav",
+          "yelling sounds/3yell5.wav",
+          "yelling sounds/3yell6.wav",
+          "yelling sounds/3yell7.wav",
+          "yelling sounds/3yell8.wav",
+          "yelling sounds/3yell9.wav",
+          "yelling sounds/yell1.wav",
+          "yelling sounds/yell10.wav",
+          "yelling sounds/yell11.wav",
+          "yelling sounds/yell12.wav",
+          "yelling sounds/yell13.wav",
+          "yelling sounds/yell2.wav",
+          "yelling sounds/yell3.wav",
+          "yelling sounds/yell4.wav",
+          "yelling sounds/yell5.wav",
+          "yelling sounds/yell6.wav",
+          "yelling sounds/yell7.wav",
+          "yelling sounds/yell8.wav",
+          "yelling sounds/yell9.wav"
+        ]
+      }
+    },
+    {
+      "id": "S187",
+      "title": "2016.07.22 Bell Single 01.wav",
+      "source_url": "https://freesound.org/people/RP1312/sounds/350616/",
+      "creator": "RP1312",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "active": true,
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Clean single hall bell."
+        },
+        {
+          "section": "Interface and ending",
+          "item": "Entering the final hall."
+        }
+      ],
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:04:58+00:00",
+        "page_sha256": "52455edc3258faefa9c34f5c54a6c51818db1e6f69fc21e18d1bd4d236e7b8b0",
+        "source_duration_seconds": 3.5035,
+        "original_download": "Requires a Freesound login; no authenticated original downloaded."
+      },
+      "file": {
+        "path": "files/S187__2016.07.22-Bell-Single-01.wav__public-hq-mp3.mp3",
+        "download_url": "https://cdn.freesound.org/previews/350/350616_4582947-hq.mp3",
+        "resolved_url": "https://cdn.freesound.org/previews/350/350616_4582947-hq.mp3",
+        "kind": "public-hq-mp3",
+        "bytes": 79008,
+        "sha256": "4124a311f3906eda8fa765eb8f0ad11c4601fe9fc1181fa5cb57a00ac7657e16",
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T06:05:00+00:00",
+        "transport": "single request"
+      }
+    },
+    {
+      "id": "S190",
+      "title": "00363 voice shouting stop.wav",
+      "source_url": "https://freesound.org/people/Robinhood76/sounds/60521/",
+      "creator": "Robinhood76",
+      "license": "CC-BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "active": true,
+      "checklist_items": [
+        {
+          "section": "Listening review revisions (2026-12-02)",
+          "item": "Performed male Stop warning."
+        },
+        {
+          "section": "The hooded men card 8",
+          "item": "One shouted warning."
+        }
+      ],
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T06:15:51+00:00",
+        "page_sha256": "eafbd068e11f24082cb28b1e0a3038f33e0dc363031c930e8055c7792cae6471",
+        "source_duration_seconds": 2.41982,
+        "original_download": "Requires a Freesound login; no authenticated original downloaded."
+      },
+      "file": {
+        "path": "files/S190__00363-voice-shouting-stop.wav__public-hq-mp3.mp3",
+        "download_url": "https://cdn.freesound.org/previews/60/60521_321967-hq.mp3",
+        "resolved_url": "https://cdn.freesound.org/previews/60/60521_321967-hq.mp3",
+        "kind": "public-hq-mp3",
+        "bytes": 57245,
+        "sha256": "251935cc43927d165183003ae75ff27b6aff32b15e18e53163586852c9caada8",
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T06:15:52+00:00",
+        "transport": "single request"
+      }
     }
   ],
-  "updated_at": "2026-12-02T05:31:47+00:00",
+  "updated_at": "2026-12-02T06:38:05+00:00",
   "summary": {
-    "catalog_sources": 179,
-    "active_sources": 173,
-    "downloaded_sources": 173,
+    "catalog_sources": 190,
+    "active_sources": 181,
+    "downloaded_sources": 181,
     "failed_sources": 0,
-    "bytes": 214258799
+    "bytes": 240301082
   },
   "verification": {
     "verified_at": "2026-12-02T00:38:35+00:00",

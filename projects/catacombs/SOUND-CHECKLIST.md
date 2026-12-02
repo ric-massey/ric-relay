@@ -31,12 +31,11 @@ of recorded rather than synthesized sounds applies here remains undecided.
 
 ## Source status
 
-Links beside the individual items are the primary download/preview pages. All
-linked sound candidates below were individually checked for their listed licenses
-on **2026-12-01**: CC0, except S144, an explicit worldwide public-domain dedication
-with an unrestricted-use fallback grant. These permit commercial use and editing
-without required credit; the recording's permission matters separately from the
-composition. [CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/);
+Links beside the individual items are the primary download/preview pages. The original candidates were individually license-checked on **2026-12-01**:
+CC0 except S144, an explicit public-domain dedication. Later additions were checked
+on **2026-12-02** and include CC-BY 3.0, CC-BY-SA 3.0/4.0 and the performed Stop
+warning under **CC-BY-NC 4.0** (noncommercial use with credit). Preserve each
+source's terms; the recording's permission matters separately from the composition. [CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/);
 [S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).
 Freesound requires an account to download originals. The linked itch.io pack is
 free with optional payment; OpenGameArt and Commons provide file links. These links
@@ -58,8 +57,9 @@ Multiple links can be alternatives or material for different phases of an action
 they are not instructions to play all the recordings together. The pass covers all
 805 original checklist entries, including retired proposals preserved as decisions.
 The original research pass linked 710 entries using 163 sources/packs; the full index
-now retains 179 sources (174 CC0, three CC-BY 3.0, one CC-BY-SA 3.0 and one public-domain recording), including
-six earlier references that are no longer assigned to a cue. Other entries record
+now retains 190 sources (180 CC0, six CC-BY 3.0, one each CC-BY-SA 3.0/4.0 and
+CC-BY-NC 4.0, and one public-domain recording), including
+nine earlier references that are no longer assigned to a cue. Other entries record
 playback, silence, text-only interactions, removed requirements or pending decisions.
 A link does not mean the cue is finished; casting and arrangement limitations beside
 other candidates still apply.
@@ -78,8 +78,8 @@ Ric's subsequent decisions replace the former list of 13 unresolved entries:
   [S169](https://freesound.org/people/frosthardr/sounds/346638/) is a CC0 gibberish/whisper candidate.
 - Named callers and extra French caller variations are **deferred and may be
   omitted**. Both entries refer to the same proposed switchboard dialogue branch.
-- Entering the final hall gets a **bell**: [S168](https://freesound.org/people/kgeshev/sounds/378799/)
-  is the new CC0 candidate. Discovering the pack/light needs **no sound**; the ending
+- Entering the final hall gets a **bell**: the initial S168 candidate was replaced
+  by [S187](https://freesound.org/people/RP1312/sounds/350616/) after Ric heard voices. Discovering the pack/light needs **no sound**; the ending
   itself is **silent**. Leaving gets **music, with the track/style undecided**.
 
 These decisions are Ric's, 2026-12-01, following the numbered unresolved list.
@@ -89,20 +89,20 @@ puzzle branch**. The earlier 13-entry missing-performance count no longer applie
 Dialogue and ending source references retired by these decisions stay in the index
 for traceability, not as instructions to bring those sounds back.
 
-All **173 currently assigned sources/packs have been downloaded** under Ric's
-later authorization, totaling 204.3 MiB. Checksums, MP3 frames, Ogg pages and the
+All **181 currently assigned sources/packs have been downloaded** under Ric's
+later authorization, totaling 229.2 MiB. Checksums, MP3 frames, Ogg pages and the
 voice-pack archive CRCs were verified; the pack contains 90 audio clips.
 Freesound downloads are its public high-quality MP3 previews, and the two
 BigSoundBank downloads are public player MP3s; these are compressed copies, not the
 original uploaded files. Commons provides the original chant/choir recordings and
 OpenGameArt the original voice-pack ZIP and S170 footstep WAV (selected by Ric, 2026-12-02). The local index distinguishes each version.
-Six retired references are excluded. The first implementation now ships 48 recording
+Nine retired references are excluded. The original implementation shipped 48 recording
 cuts: surface/pace footsteps, climbing contacts, pack/cloth handling, light/battery
 actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
 [first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
 Checked items below mean a first playable implementation, not final mix approval.
 Ric subsequently said **"go for it"** to the remaining playable sound categories.
-The current pass ships **170 clips from 101 sources**, with the cast, operator,
+The current pass ships **197 clips from 100 sources**, with the cast, operator,
 Choir sequence, three-note warning, music excerpts, ambience, doors and handling
 wired to current actions. See [the audible cast and world](README.md#the-audible-cast-and-world-2026-12-01)
 and [credits/arrangement limits](sounds/CREDITS.md). The sound scene reads existing
@@ -123,6 +123,30 @@ before assigning one to chests.
 
 - [ ] Choose a chest opening from the numbered door/key candidates. — [S172](https://opengameart.org/content/202-more-sound-effects) (CC0).
 
+## Listening review revisions (2026-12-02)
+
+Ric requested the last water-drop file, chalk/page/inventory replacements, natural
+voices, a dark scream and attack, and urgent overlapping prayers. Stone/mud now
+choose random variants with repeat control; dust running uses one contact. Crawl
+and squeeze share one movement bed. Backpack closing reverses opening exactly.
+Map/book/page sounds follow their visual animation hooks; reduced motion gives
+one immediate fold. The listening room includes an All seven prayer mix and six
+inventory candidates. Title music starts after interaction, stops for play, and
+never enters a floor-music pool. The warning voice
+remains a listening choice: its new performed male Stop is unpitched, not a synthetic voice.
+
+- [x] Ambient Water Drips 4, selected revision material. — [S180](https://opengameart.org/content/ambient-water-drips) (Blender Foundation; CC-BY 3.0).
+- [x] Drawing with chalk 1, selected revision material. — [S181](https://opengameart.org/content/drawing-with-chalk) (sinny; CC0).
+- [x] Drawing with chalk 2, selected revision material. — [S182](https://opengameart.org/content/drawing-with-chalk) (sinny; CC0).
+- [x] The Messy Feast, selected revision material. — [S183](https://opengameart.org/content/the-messy-feast) (Eldritch Grim; CC0).
+- [x] Page Flips, selected revision material. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0).
+- [x] Inventory Sound Effects, selected revision material. — [S185](https://opengameart.org/content/inventory-sound-effects) (artisticdude; CC-BY 3.0).
+- [x] Spelunker's Anthem (Cave Theme), selected revision material. — [S186](https://opengameart.org/content/spelunkers-anthem-cave-theme) (Insydnis; CC-BY 3.0).
+- [ ] Zombie Skeleton Monster Voice Effects, downloaded alternative; no shipped take selected. — [S188](https://opengameart.org/content/zombie-skeleton-monster-voice-effects) (ArcadeParty; CC0).
+- [x] Male Grunt Yelling Sounds, selected revision material. — [S189](https://opengameart.org/content/male-gruntyelling-sounds) (HaelDB; CC0).
+- [x] Clean single hall bell. — [S187](https://freesound.org/people/RP1312/sounds/350616/) (RP1312; CC0).
+- [x] Performed male Stop warning. — [S190](https://freesound.org/people/Robinhood76/sounds/60521/) (Robinhood76; CC-BY-NC 4.0; noncommercial personal-game use).
+
 ## Core movement
 
 ### Footsteps on different ground
@@ -133,19 +157,19 @@ S045 dirt replaces S060 gravel and selected S133 shoe splashes replace S135 wate
 The quieter sprint gain and proximity remain. Ric subsequently selected S170 for dry feet (2026-12-02), superseding S045 dirt and S109/S110 player contacts; creature-specific cuts keep their sources. Walking-recorded contacts supply the
 faster movement cadence where noted; dedicated careful performances remain pending.
 
-- [x] Normal boots on dusty quarry floor. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Ric's selected lighter cave footsteps; first two contacts alternate, final crunch once per twelve.
+- [x] Normal boots on dusty quarry floor. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Ric's selected lighter cave footsteps; random contacts with repeat control; final crunch uncommon.
 - [ ] Careful steps on dust. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Quieter walking cuts are wired; a dedicated careful performance remains pending.
-- [x] Running on dust. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Shorter contact cuts at sprint cadence; final crunch once per twelve.
-- [x] Normal boots on exposed stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Ric's selected lighter cave footsteps; first two contacts alternate, final crunch once per twelve.
+- [x] Running on dust. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). One consistent contact at sprint cadence.
+- [x] Normal boots on exposed stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Ric's selected lighter cave footsteps; random contacts with repeat control; final crunch uncommon.
 - [ ] Careful steps on stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Quieter walking cuts are wired; a dedicated careful performance remains pending.
-- [x] Running on stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Shorter contact cuts at sprint cadence; final crunch once per twelve.
+- [x] Running on stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Random short contacts at sprint cadence; final crunch uncommon.
 - [ ] Normal boots on bunker concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) (CC0; candidate). Recorded basement boots; choose quieter contacts for careful pace.
 - [ ] Careful steps on concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) (CC0; candidate). Recorded basement boots; choose quieter contacts for careful pace.
 - [ ] Running on concrete, with sharper reflections. — [S037](https://bigsoundbank.com/fast-steps-on-concrete-s1319.html) (CC0; candidate). Recorded concrete run outdoors.
-- [x] Walking through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
-- [ ] Pulling a boot free of mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
-- [ ] Careful movement through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
-- [x] Running through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
+- [x] Walking through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Four contacts choose randomly with no immediate repeat; careful performance remains reviewable.
+- [ ] Pulling a boot free of mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Four contacts choose randomly with no immediate repeat; careful performance remains reviewable.
+- [ ] Careful movement through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Four contacts choose randomly with no immediate repeat; careful performance remains reviewable.
+- [x] Running through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Four contacts choose randomly with no immediate repeat; careful performance remains reviewable.
 - [x] Walking through standing water. — [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; selected shoe-splash contacts).
 - [ ] Careful wading. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [x] Running through water with larger splashes. — [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; shorter shoe splashes at sprint cadence; dedicated running performance still reviewable).
@@ -372,12 +396,12 @@ Map zoom and panning do not inherently need electronic interface sounds.
 
 ### Notebook and sketchbook
 
-- [ ] Opening the notebook. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S095](https://freesound.org/people/lawrencefish/sounds/704523/) (CC0; candidate).
-- [ ] Closing the notebook. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S095](https://freesound.org/people/lawrencefish/sounds/704523/) (CC0; candidate).
-- [ ] Opening the sketchbook. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S095](https://freesound.org/people/lawrencefish/sounds/704523/) (CC0; candidate).
-- [ ] Closing the sketchbook. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S095](https://freesound.org/people/lawrencefish/sounds/704523/) (CC0; candidate).
-- [ ] Turning a page forward. — [S094](https://freesound.org/people/Aurelon/sounds/677133/) (CC0; candidate).
-- [ ] Turning a page backward. — [S094](https://freesound.org/people/Aurelon/sounds/677133/) (CC0; candidate).
+- [x] Opening the notebook. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0). Random page movement on the matching lift/down/page-selection visual hook.
+- [x] Closing the notebook. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0). Random page movement on the matching lift/down/page-selection visual hook.
+- [x] Opening the sketchbook. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0). Random page movement on the matching lift/down/page-selection visual hook.
+- [x] Closing the sketchbook. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0). Random page movement on the matching lift/down/page-selection visual hook.
+- [x] Turning a page forward. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0). Random page movement on the matching lift/down/page-selection visual hook.
+- [x] Turning a page backward. — [S184](https://opengameart.org/content/page-flips) (Wandering Door Games; CC-BY-SA 4.0). Random page movement on the matching lift/down/page-selection visual hook.
 - [ ] Pencil touching paper. — [S098](https://freesound.org/people/GeorgeHopkins/sounds/650994/) (CC0; candidate). Same writing material; distinguish red tool only if justified.
 - [ ] Pencil strokes following actual drawing. — [S098](https://freesound.org/people/GeorgeHopkins/sounds/650994/) (CC0; candidate). Same writing material; distinguish red tool only if justified.
 - [ ] A different texture for the red tool, if appropriate. — [S098](https://freesound.org/people/GeorgeHopkins/sounds/650994/) (CC0; candidate). Same writing material; distinguish red tool only if justified.
@@ -621,9 +645,9 @@ His music box is prescribed in the character design. It was deferred with sound.
 - [ ] Faster boots during pursuit or repositioning. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Choose distinct takes for the pair.
 - [ ] Leather coats and equipment belts. — [S081](https://freesound.org/people/unreadpages/sounds/338213/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) + [S020](https://freesound.org/people/alec_mackay/sounds/463655/) (CC0; layer material).
 - [ ] Weapon handling. — [S107](https://freesound.org/people/moneybags-anon/sounds/620933/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling substitute only; not an SMG-specific manipulation take.
-- [ ] One shouted warning. — [S148](https://freesound.org/people/pyro13djt/sounds/331908/) + [S149](https://freesound.org/people/awchacon/sounds/591282/) (CC0; candidate). Performed Go away in varied deliveries, or a male Stop. Select an assertive/shouted take after audition; exact warning words are still a casting choice.
+- [ ] One shouted warning. — [S190](https://freesound.org/people/Robinhood76/sounds/60521/) (Robinhood76; CC-BY-NC 4.0). Real male Stop now plays at recorded pitch. Exact hushed whisper-yell casting remains provisional.
 - [ ] Raising and aiming guns. — [S107](https://freesound.org/people/moneybags-anon/sounds/620933/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling substitute only; not an SMG-specific manipulation take.
-- [ ] Gunfire, single rounds (Ric, 2026-12-02: "single fire weapons"; the game now plays the last round of S118 alone). — [S118](https://freesound.org/people/Franki-01234/sounds/201672/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) (CC0; layer material). Recorded blank-firing MP5 is distant, with street echo; impacts need their own layers.
+- [x] Single gunshot per firing event (Ric, 2026-12-02: "single fire weapons"). — [S118](https://freesound.org/people/Franki-01234/sounds/201672/) (CC0). Isolated .65-second final round from the recording replaces the multi-shot excerpt. Ric wants future limited-ammunition single-fire guns; future rules are not implemented here.
 - [ ] Bullet impacts. — [S118](https://freesound.org/people/Franki-01234/sounds/201672/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) (CC0; layer material). Recorded blank-firing MP5 is distant, with street echo; impacts need their own layers.
 - [ ] Pain reactions and screams when hit. — [S116](https://freesound.org/people/marc3122/sounds/556976/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) (CC0; layer material).
 - [ ] Death reactions. — [S116](https://freesound.org/people/marc3122/sounds/556976/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) (CC0; layer material).
@@ -687,7 +711,7 @@ sitters do not get up, so they do not need wandering footsteps.
 - [ ] Body unfolding during its 2.5-second rise. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Floor/body emergence layers; not a completed demon effect.
 - [ ] First hands and feet contacting the floor. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S042](https://freesound.org/people/lori.mortimer/sounds/744789/) (CC0; layer material). Boot/contact-vibration material for a heavier gait.
 - [x] Heavy demon pursuit footsteps. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S042](https://freesound.org/people/lori.mortimer/sounds/744789/) (CC0; layer material). Boot/contact-vibration material for a heavier gait.
-- [x] Demon attack movements. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
+- [x] Demon attack movements. — [S162](https://freesound.org/people/eurekaliza94/sounds/370165/) (CC0). Longer lowered AlienGrowl excerpt replaces the small growl.
 - [ ] Blows connecting. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
 - [ ] Demon effort, attack or scream identity, if voiced. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
 - [ ] Priest and demon hit reactions if combat supports them. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
@@ -798,7 +822,7 @@ prayers, the door and the laugh, with the card's exact timing.
 - [x] Door closing and fastening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
 - [x] Wooden cross turning over. — [S142](https://freesound.org/people/utsuru/sounds/183453/) + [S013](https://freesound.org/people/LampEight/sounds/400652/) (CC0; layer material). Wood contact/creak material, not a breaking cross.
 - [ ] Seven overlapping prayers, each with different words. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
-- [x] Four-second frantic prayer sequence. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
+- [x] Four-second frantic prayer sequence. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S030](https://freesound.org/people/cycro/sounds/146143/) (CC0). Seven active-speech cuts at 1.4 times tempo, layered simultaneously; breath-only S104 retired from playback. Exact separately cast female voices remain open.
 - [ ] Every candle extinguishing together. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) (CC0; candidate). Synchronize the flame extinguishing; no extra switch click.
 - [ ] Player's light dying with them. — Automatic blackout: stop the active light treatment; no switch click is implied.
 - [ ] First two-second blackout's intended sound treatment. — Sound treatment undecided; do not fill the specified black interval automatically.
@@ -809,7 +833,7 @@ prayers, the door and the laugh, with the card's exact timing.
 - [ ] Trying the dead flashlight. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). A physical failed switch attempt, without an electronic beep.
 - [x] Laugh cutting off. — Preserve the card's exact silence/stop; no extra sting.
 - [x] Four seconds of complete silence. — Preserve the card's exact silence/stop; no extra sting.
-- [ ] Final close-up cue. — [S115](https://freesound.org/people/CalGre/sounds/467126/) (CC0; candidate). Candidate only after the prescribed silence; decide the final close-up voice.
+- [x] Final close-up cue. — [S189](https://opengameart.org/content/male-gruntyelling-sounds) (HaelDB; CC0). Lowered, echoed dark scream after the exact four-second silence.
 - [x] Door reopening for people outside. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
 - [x] Ordinary song returning afterward. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
 - [ ] Muffled prayer heard outside the closed door. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
@@ -985,7 +1009,7 @@ The final haunting does not injure the player; do not make its ending a death cu
 - [ ] Hanging up. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Turning the crank. — [S041](https://freesound.org/people/craigsmith/sounds/675943/) (CC0; candidate).
 - [ ] Asking for a number. — **Text prompt and typed response** (Ric, 2026-12-01: "it should be text and you type it"). No recorded number-request line or live voice input needed for this exchange.
-- [ ] Line connection sounds. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) + [S102](https://freesound.org/people/Soundscape_Leuphana/sounds/210313/) (CC0; layer material). Physical contacts; choose period-appropriate line treatment.
+- [x] Line connection sounds. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0). Three audible isolated switch clicks, randomized at increased gain.
 - [ ] Voice filtered through the receiver. — Filter the actual voice-chat or scripted line; no new recording.
 - [ ] His breathing through the receiver. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Quiet line hum throughout his area. — [S067](https://freesound.org/people/kyles/sounds/453445/) (CC0; candidate). Electrical transformer recording is a substitute; filter and stop with him.
@@ -1143,8 +1167,8 @@ rather than a loud announcement of its movement.
 - [ ] Unfamiliar atmosphere on floor four. — [S111](https://freesound.org/people/callmethefoo/sounds/744447/) + [S026](https://freesound.org/people/speedyrce/sounds/329777/) + [S114](https://freesound.org/people/aerror/sounds/196037/) (CC0; layer material). Optional scene texture; final ambience and story direction undecided.
 - [ ] Final hall. — [S111](https://freesound.org/people/callmethefoo/sounds/744447/) + [S026](https://freesound.org/people/speedyrce/sounds/329777/) + [S114](https://freesound.org/people/aerror/sounds/196037/) (CC0; layer material). Optional scene texture; final ambience and story direction undecided.
 - [ ] Transitions between acoustic spaces. — Blend current layers and change room acoustics; no new download.
-- [x] Distant water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; isolated 0.30-second contact). Ric, 2026-12-02: water drops are fine but the sequence was too fast and sounded gummy. One quiet drop every 60–90 seconds on dry ground, no repeating multi-drop clip.
-- [x] Nearby water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; same isolated contact). One drop every 25–35 seconds on water/floor-2 mud; the dense sequence and louder wet tail are excluded.
+- [x] Distant water drips. — [S180](https://opengameart.org/content/ambient-water-drips) (Blender Foundation; CC-BY 3.0). Last file, amb_waterdrip_4.flac, cut to 1.34 seconds. Sparse events every 60–90 seconds on dry ground, never looped.
+- [x] Nearby water drips. — [S180](https://opengameart.org/content/ambient-water-drips) (Blender Foundation; CC-BY 3.0). Same selected clip every 25–35 seconds on water/floor-2 mud; no catch-up burst.
 - [ ] Drips striking stone. — [S123](https://freesound.org/people/MPierluissi/sounds/473802/) (CC0; candidate). Stone-drop source is finger-on-rock foley.
 - [ ] Drips striking standing water. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
 - [ ] Small water movement in flooded passages. — [S134](https://freesound.org/people/vjoe1985/sounds/233975/) + [S126](https://freesound.org/people/swordofkings128/sounds/398042/) (CC0; layer material). General flooded-room movement is still pending; the existing swimming cue belongs to the washerwoman, not the ambient bed.
@@ -1195,7 +1219,7 @@ operator's phones and the moving bicycle scare have their own entries above.
 - [ ] Dropdown selection. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional restrained physical UI contact; not a required electronic beep.
 - [ ] Giving up and leaving. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional restrained physical UI contact; not a required electronic beep.
 - [ ] Returning to entrance selection after death. — [S021](https://freesound.org/people/adamdavidsmith/sounds/877181/) (CC0; candidate). Optional restrained physical UI contact; not a required electronic beep.
-- [ ] Entering the final hall. — [S168](https://freesound.org/people/kgeshev/sounds/378799/) (CC0; candidate). **Bell confirmed** (Ric, 2026-12-01: "A bell is perfect for this"). A church-bell recording is linked for audition; the precise delivery, level and timing remain for later selection. No ambient drone or entrance score requested.
+- [x] Entering the final hall. — [S187](https://freesound.org/people/RP1312/sounds/350616/) (RP1312; CC0). Clean isolated bell replaces S168 because Ric heard voices. Once per entry, no continuing bed.
 - [ ] Discovering the pack and still-lit flashlight. — **No sound needed** (Ric, 2026-12-01). No discovery sting or new audio cue.
 - [ ] Ending atmosphere or deliberate silence. — **Intentional silence** (Ric, 2026-12-01: "Silence lol"). No ending ambience, drone or music bed. The hall-entry bell is a separate event, not a continuing background.
 - [ ] Leaving the ending. — **Decision pending: music** (Ric, 2026-12-01: "Music that's not decided"). Music belongs on leaving, with track/style still undecided. Do not select a replacement room-tone bed or generate music.
@@ -1457,9 +1481,9 @@ not a claim that every title literally describes the resulting game effect.
 | S165 | [Interrior wooden door metal handle opening and closing (multi-take)](https://freesound.org/people/Sadiquecat/sounds/801839/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Several takes of operating a metal handle on an interior wooden door. Conditional handling candidate only; does not authorize making the illuminated door interactive. |
 | S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Chords played on a broken harpsichord. More complete detuned-instrument material than one sampled note, but not an approved character tune; slowdown remains playback work. |
 | S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. **Not currently assigned:** Earlier ending room-tone reference; retired after Ric chose silence. |
-| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01. Local download/version is recorded in the download index; the second pass now uses its edited final-hall bell. |
+| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Former hall bell, retired from playback because Ric heard background voices; replaced by S187. |
 | S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. The second pass uses a filtered excerpt for the reader; final casting remains provisional. |
-| S170 | [Footsteps](https://opengameart.org/content/footsteps) | spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this cave-footstep WAV on 2026-12-02 instead of the thick thud. First two contacts alternate; the final crunch is occasional. Shipped edits credit the creator, license and changes in `sounds/CREDITS.md`. |
+| S170 | [Footsteps](https://opengameart.org/content/footsteps) | spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this cave-footstep WAV on 2026-12-02 instead of the thick thud. Stone/dust walking choose random contacts with an uncommon final crunch; dust running uses one consistent contact. Shipped edits credit the creator, license and changes in `sounds/CREDITS.md`. |
 | S171 | [Zipper](https://opengameart.org/content/zipper) | AntumDeluge | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this zipper for the backpack on 2026-12-02. Original WAV, trimmed for opening and closing. |
 | S172 | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this pack for chest/cloth sounds on 2026-12-02. Cloth 04/05 are wired; 58 cloth and numbered door/key candidates are on the listening page. Numbered door/key files need Ric's selection before replacing the chest cue. |
 | S173 | [Horror Atmosphere](https://opengameart.org/content/horror-atmosphere) | Juhani Junkala (SubspaceAudio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
@@ -1469,3 +1493,14 @@ not a claim that every title literally describes the resulting game effect.
 | S177 | [Braindead](https://opengameart.org/content/braindead) | Kim Lightyear (KLY) | [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
 | S178 | [Ancient Caverns Horror Ambient Loop](https://opengameart.org/content/ancient-caverns-horror-ambient-loop) | congusbongus | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
 | S179 | [Crypt](https://opengameart.org/content/crypt) | Machine | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S180 | [Ambient Water Drips 4](https://opengameart.org/content/ambient-water-drips) | Blender Foundation | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S181 | [Drawing with chalk 1](https://opengameart.org/content/drawing-with-chalk) | sinny | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S182 | [Drawing with chalk 2](https://opengameart.org/content/drawing-with-chalk) | sinny | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S183 | [The Messy Feast](https://opengameart.org/content/the-messy-feast) | Eldritch Grim | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S184 | [Page Flips](https://opengameart.org/content/page-flips) | Wandering Door Games | [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S185 | [Inventory Sound Effects](https://opengameart.org/content/inventory-sound-effects) | artisticdude | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S186 | [Spelunker's Anthem (Cave Theme)](https://opengameart.org/content/spelunkers-anthem-cave-theme) | Insydnis | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S188 | [Zombie Skeleton Monster Voice Effects](https://opengameart.org/content/zombie-skeleton-monster-voice-effects) | ArcadeParty | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S189 | [Male Grunt Yelling Sounds](https://opengameart.org/content/male-gruntyelling-sounds) | HaelDB | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Selected during Ric's 2026-12-02 listening review; exact cuts and any archive members are in `sounds/edits.json`. |
+| S187 | [2016.07.22 Bell Single 01.wav](https://freesound.org/people/RP1312/sounds/350616/) | RP1312 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | One cleaned isolated metal bell, replacing the voice-contaminated hall recording. |
+| S190 | [00363 voice shouting stop.wav](https://freesound.org/people/Robinhood76/sounds/60521/) | Robinhood76 | [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | A real man saying Stop; isolated and kept at recorded pitch. Licensed for this noncommercial personal game; preserve the NC license and credit. Exact whisper-yell casting remains provisional. |

@@ -101,7 +101,8 @@
        upright. Times in seconds, each hinge eased in and out. */
     const cols = [...el.querySelectorAll(".pp-col")], lows = [...el.querySelectorAll('.pp-pan[data-r="1"]')], rise = $(".pp-rise"), FW = PW / 4, FH = PH / 2, UNF = 1.75;
     const ease = v => v <= 0 ? 0 : v >= 1 ? 1 : v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2, stage = (t, a, b) => ease((t - a) / (b - a));
-    let uf = -1;
+    let uf = -1, foldBeat = 0;
+    const foldBeats = [.2, .5, .8, 1.18];
     function fold(t) {
       const A = [0, 178 * (1 - stage(t, .2, .7)), -178 * (1 - stage(t, .5, 1)), 178 * (1 - stage(t, .8, 1.3))], B = -178 * (1 - stage(t, 1.18, UNF)), rad = Math.PI / 180;
       let g = 0, x = FW, lo = 0, hi = FW; const cosB = Math.cos(B * rad), down = (1 - Math.abs(cosB)) * .5;
@@ -112,7 +113,7 @@
       rise.style.transform = `translate(${PW / 2 - (lo + hi) / 2}px,${PH / 2 - h / 2}px) scale(${.9 + .1 * k0})`; rise.style.opacity = k0.toFixed(3);
     }
     function flat() { uf = -1; for (const c of cols) c.style.transform = ""; for (const p of lows) p.style.transform = ""; for (const s of el.querySelectorAll(".pp-pan .sh,.pp-pan .shb")) s.style.opacity = 0; rise.style.transform = rise.style.opacity = ""; map.classList.add("flat"); }
-    function unfold() { map.classList.remove("flat", "out"); if (matchMedia("(prefers-reduced-motion:reduce)").matches) return flat(); uf = 0; fold(0); }
+    function unfold() { map.classList.remove("flat", "out"); foldBeat = 0; if (matchMedia("(prefers-reduced-motion:reduce)").matches) { if (hooks.sound) hooks.sound("paper-fold"); return flat(); } uf = 0; fold(0); }
     for (const e of world.entrances) { const b = document.createElement("button"), [a, d] = onSheet(e.px, e.py); b.className = "pp-way"; b.style.left = a + "px"; b.style.top = d + "px"; b.innerHTML = "<i></i><span></span>"; b.lastChild.textContent = e.name; if (a > PW * .8 || e.id === "catacombes") b.classList.add("left"); b.onclick = () => { if (open === "choose") hooks.enter(e.id); }; $(".pp-ways").append(b); }
     const place = () => { paper.style.transform = `translate(${x}px,${y}px) scale(${z})`; paper.style.setProperty("--k", 1 / Math.pow(z, .8)); };
     function keepIn() { const m = 120; x = Math.min(innerWidth - m, Math.max(m - PW * z, x)); y = Math.min(innerHeight - m, Math.max(m - PH * z, y)); }
@@ -128,7 +129,7 @@
     const arm = $(".pp-arm"), armPics = {}; let shown = null;
     function tick(dt = .016, p = world.me) {
       if (!open) return; if (open === "search") { look(p); if (!open) return; }
-      if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (uf >= UNF) flat(); else fold(uf); }
+      if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
       if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } const k = 1 - Math.exp(-dt * 9); lx += (mx - lx) * k; ly += (my - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
       const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
@@ -154,7 +155,7 @@
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (dragged) { dragged = false; return; } if (b.dataset.o) return take(b.dataset.o);
       if (b.dataset.k) { if (e.detail === 0) take1(+b.dataset.k); return; } if (open === "search" && b.dataset.t) return;
       if (b.dataset.t) { const t = world.me.bag.find(q => q.id === b.dataset.t); if (!t) return; if (t.what === "page") { viewing = t; return openUp("draw"); } if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; } return hooks.use(t); }
-      if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; if (hooks.sound) hooks.sound("paper-tear"); data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (hooks.sound && ["prev", "next"].includes(a)) hooks.sound("page-turn"); if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); });
+      if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; if (hooks.sound) hooks.sound("paper-tear"); data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); if (hooks.sound && ["prev", "next"].includes(a)) hooks.sound("page-turn"); });
     /* Take something out of the pack. */
     function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); }
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
@@ -214,7 +215,6 @@
 
     function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
     function openUp(what, say) {
-      if (hooks.sound && what !== open && ["map", "notes", "draw"].includes(what)) hooks.sound(what === "map" ? "paper-fold" : "page-turn");
       clearTimeout(closing); letGo(); const was = open; open = what; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
       bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
@@ -222,13 +222,16 @@
         z = Math.min(1.15, Math.max(.34, Math.min(innerWidth * .94 / PW, innerHeight * (what === "choose" ? .74 : .86) / PH))); if (innerWidth < 700) z = .37; x = (innerWidth - PW * z) / 2; if (innerWidth < 700) x = innerWidth / 2 - PW * z * .554; y = (innerHeight - PH * z) / 2 + (what === "choose" ? 14 : 0);
         if (innerWidth < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = innerWidth / 2 - a * z; y = innerHeight / 2 - b * z; }
         place(); unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
-      } else if (what === "pack") { fill(); anim(bag, "lift"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
+      } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
-      else { anim(book, "lift"); show(); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
+      else { anim(book, "lift"); show(); if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
       tick(.5);
     }
     /* Down out of sight before it is gone. */
-    function away() { if (!open) return; if (open === "choose") return hooks.back(); const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(null), 260); }
+    function away() { if (!open) return; if (open === "choose") return hooks.back(); if (hooks.sound && ["notes", "draw"].includes(open)) hooks.sound("book-close");
+      if (hooks.sound && open === "map") hooks.sound("paper-fold");
+      if (hooks.sound && open === "pack") hooks.sound("pack-close");
+      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(null), 260); }
     shut.onclick = away;
     // `unfoldAt(t)` holds the unfolding at t seconds, for looking at it a frame at a time (tests and the console)
     return { open: openUp, away, take, tick, fill, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };

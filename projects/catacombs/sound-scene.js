@@ -37,7 +37,7 @@
         const gap = (wet ? 25 : 60) + (Math.floor(dripAt) * 7 % (wet ? 11 : 31));
         if (time - dripAt >= gap) { audio.play("water-drips", null, null, p.level, wet ? .7 : .25); dripAt = time; }
         if (p.climb) local("shaft-air", .6);
-        if (p.crawl && p.speed > .03) local("crawl-drag", .6);
+        if ((p.crawl || p.squeeze) && p.speed > .03) local("crawl-drag", .6);
         // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
         // This local listening state never changes the world or spends its seeded dice.
         const pool = music.filter(t => t.floors.includes(p.level));
