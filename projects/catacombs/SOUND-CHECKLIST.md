@@ -102,7 +102,7 @@ actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
 [first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
 Checked items below mean a first playable implementation, not final mix approval.
 Ric subsequently said **"go for it"** to the remaining playable sound categories.
-The current pass ships **197 clips from 100 sources**, with the cast, operator,
+The current pass ships **217 clips from 100 sources**, with the cast, operator,
 Choir sequence, three-note warning, music excerpts, ambience, doors and handling
 wired to current actions. See [the audible cast and world](README.md#the-audible-cast-and-world-2026-12-01)
 and [credits/arrangement limits](sounds/CREDITS.md). The sound scene reads existing
