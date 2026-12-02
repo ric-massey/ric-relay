@@ -43,16 +43,29 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
     const b = readFileSync(at('sounds/' + clip.file));
     assert.equal(createHash('sha256').update(b).digest('hex'), clip.sha256);
     assert.equal(b.toString('ascii', 0, 4), 'RIFF'); assert.equal(b.toString('ascii', 8, 12), 'WAVE');
-    let offset = 12, peak = 0;
+    let offset = 12, peak = 0, peakFrame = 0, frames = 0;
     while (offset + 8 <= b.length) {
       const size = b.readUInt32LE(offset + 4);
       if (b.toString('ascii', offset, offset + 4) === 'data') {
-        for (let i = offset + 8; i + 1 < offset + 8 + size; i += 2) peak = Math.max(peak, Math.abs(b.readInt16LE(i)));
+        frames = size / 2;
+        for (let i = 0; i < frames; i++) {
+          const sample = Math.abs(b.readInt16LE(offset + 8 + i * 2));
+          if (sample > peak) { peak = sample; peakFrame = i; }
+        }
         break;
       }
       offset += 8 + size + (size % 2);
     }
     assert(peak > 100 && peak < 25000, clip.file + ' contains audible PCM with headroom');
+    if (/^(stone|dust|mud|water)-(walk|run)$/.test(clip.cue)) {
+      // Ric rejected extra air, a squeak and coarse box-breaking gravel (2026-12-01).
+      // Keep contacts prompt and short; checksum validation alone permits a bad recut.
+      assert.equal(clip.rate, 1, 'player contacts retain their recorded pitch');
+      assert(peakFrame / 22050 < .1, clip.file + ' lands promptly without a long lead-in');
+      assert(frames / 22050 <= (clip.cue.endsWith('-run') ? .32 : .43), clip.file + ' avoids a long handling tail');
+      if (clip.cue.startsWith('dust-')) assert.equal(clip.source, 'S045', 'fine dirt replaces rejected coarse gravel');
+      if (clip.cue.startsWith('water-')) assert.equal(clip.source, 'S133', 'selected shoe splashes replace the squeaky take');
+    }
   }
   console.log('ok all 167 shipped recordings match the cue list, edit record, PCM headroom and checksums');
 }

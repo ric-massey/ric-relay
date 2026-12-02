@@ -121,9 +121,15 @@ restrictions were also excluded despite their CC0 labels.
 
 ### Footsteps on different ground
 
-- [x] Normal boots on dusty quarry floor. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
+Cleanup, 2026-12-01: Ric reported a sprint squeak, gravel like "minecraft breaking a box",
+and extra "air". All player clips now use tighter contact cuts at recorded pitch;
+S045 dirt replaces S060 gravel and selected S133 shoe splashes replace S135 water.
+The quieter sprint gain and proximity remain. Walking-recorded contacts supply the
+faster movement cadence where noted; dedicated careful performances remain pending.
+
+- [x] Normal boots on dusty quarry floor. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) (CC0; selected fine dirty-ground contacts).
 - [ ] Careful steps on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
-- [x] Running on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
+- [x] Running on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) (CC0; shorter contacts from the walking take at the game's sprint cadence).
 - [x] Normal boots on exposed stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate).
 - [ ] Careful steps on stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate). Careful steps need a suitably quiet contact, not just slower playback.
 - [x] Running on stone. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
@@ -134,9 +140,9 @@ restrictions were also excluded despite their CC0 labels.
 - [ ] Pulling a boot free of mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
 - [ ] Careful movement through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
 - [x] Running through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
-- [x] Walking through standing water. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
+- [x] Walking through standing water. — [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; selected shoe-splash contacts).
 - [ ] Careful wading. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
-- [x] Running through water with larger splashes. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
+- [x] Running through water with larger splashes. — [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; shorter shoe splashes at sprint cadence; dedicated running performance still reviewable).
 - [ ] Entering water from dry ground. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [ ] Stepping out of water. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [ ] Wet boots continuing onto dry stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) + [S008](https://freesound.org/people/SpliceSound/sounds/338106/) (CC0; layer material). Wet-sole layer; barefoot wet tile is a material substitute.

@@ -13,16 +13,19 @@ import wave
 
 ROOT = Path(__file__).resolve().parent
 # Explicit source-time cuts, in seconds. Keep these with the credit record so a
-# replacement original can be cut again. Gravel is a provisional dust surface.
+# replacement original can be cut again. Player footsteps are contact-only cuts:
+# Ric (2026-12-01) rejected the squeak, gravel "breaking a box" and extra "air".
+# S045's fine dirty-ground contacts replace coarse gravel; S133's controlled shoe
+# splashes replace the outdoor water take. The game supplies the pace, not a loop.
 CUTS = {
-    "stone-walk": ("S110", [(1.68, .66), (2.61, .66), (3.57, .66), (4.54, .66)]),
-    "stone-run": ("S109", [(2.11, .32), (2.49, .32), (4.34, .32), (5.10, .32)]),
-    "dust-walk": ("S060", [(1.43, .65), (2.48, .65), (3.60, .65), (4.61, .65)]),
-    "dust-run": ("S060", [(13.72, .40), (14.57, .40), (15.29, .40), (16.22, .40)]),
-    "mud-walk": ("S088", [(.89, .78), (1.97, .78), (3.07, .78), (4.08, .78)]),
-    "mud-run": ("S088", [(5.71, .52), (6.72, .52), (7.58, .52), (8.51, .52)]),
-    "water-walk": ("S135", [(2.13, .64), (2.88, .64), (3.84, .64), (4.40, .64)]),
-    "water-run": ("S135", [(30.00, .45), (30.44, .45), (31.00, .45), (31.67, .45)]),
+    "stone-walk": ("S110", [(1.845, .36), (2.775, .36), (3.725, .36), (4.695, .36)]),
+    "stone-run": ("S109", [(2.20, .23), (2.58, .23), (4.43, .23), (5.27, .23)]),
+    "dust-walk": ("S045", [(.98, .32), (1.97, .32), (2.99, .32), (0, .32)]),
+    "dust-run": ("S045", [(1, .23), (1.99, .23), (3, .23), (0, .23)]),
+    "mud-walk": ("S088", [(1.015, .40), (2.095, .40), (3.195, .40), (4.205, .40)]),
+    "mud-run": ("S088", [(5.825, .31), (6.835, .31), (7.695, .31), (8.625, .31)]),
+    "water-walk": ("S133", [(35.79, .42), (36.62, .42), (41.33, .42), (45.28, .42)]),
+    "water-run": ("S133", [(35.81, .30), (36.64, .30), (41.35, .30), (45.30, .30)]),
     "rung": ("S077", [(8.12, .65), (9.28, .65), (10.43, .65)]),
     "light-switch": ("S056", [(0, .23)]),
     "match-strike": ("S083", [(0, 1.2)]),
@@ -147,15 +150,19 @@ LOOPS = {"room-tone", "water-drips", "shaft-air", "priest-song", "priest-reverse
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--only", nargs="+", metavar="CUE", help="Rebuild selected cues, keeping the other verified clips")
     args = parser.parse_args()
+    selected = set(args.only or CUTS)
+    if selected - CUTS.keys():
+        parser.error("Unknown cues: " + ", ".join(sorted(selected - CUTS.keys())))
     manifest = json.loads((ROOT / "sound-sources/manifest.json").read_text(encoding="utf-8"))
     sources = {s["id"]: s for s in manifest["sources"]}
     dest = ROOT / "sounds"
     dest.mkdir(exist_ok=True)
-    records = []
+    records = [] if not args.only else [r for r in json.loads((dest / "edits.json").read_text(encoding="utf-8"))["clips"] if r["cue"] not in selected]
     # Decode each source once. Public VBR previews may have unreliable seek tables;
     # cutting decoded samples also keeps fades local to each excerpt.
-    for sid in sorted({sid for sid, _ in CUTS.values()}):
+    for sid in sorted({sid for cue, (sid, _) in CUTS.items() if cue in selected}):
         source = sources[sid]
         path = ROOT / "sound-sources" / source["file"]["path"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != source["file"]["sha256"]:
@@ -163,7 +170,7 @@ def main():
         pcm = subprocess.check_output([args.ffmpeg, "-v", "error", "-i", str(path),
             "-ac", "1", "-ar", "22050", "-f", "f32le", "-"])
         decoded = array.array("f", pcm)
-        for cue, (_, cuts) in ((c, spec) for c, spec in CUTS.items() if spec[0] == sid):
+        for cue, (_, cuts) in ((c, spec) for c, spec in CUTS.items() if c in selected and spec[0] == sid):
           for index, (start, duration) in enumerate(cuts):
             name = f"{cue}-{index + 1}.wav"
             samples = decoded[round(start * 22050):round((start + duration) * 22050)]
@@ -197,6 +204,9 @@ def main():
                             "rate": rate, "reversed": cue in REVERSE, "loop_seam": cue in LOOPS,
                             "sha256": hashlib.sha256(output.read_bytes()).hexdigest()})
     records.sort(key=lambda r: r["file"])
+    expected = {f"{cue}-{i + 1}.wav" for cue, (_, cuts) in CUTS.items() for i in range(len(cuts))}
+    if {r["file"] for r in records} != expected:
+        raise ValueError("The edit record is incomplete; rebuild without --only first")
     catalogue = {}
     for r in records:
         catalogue.setdefault(r["cue"], []).append(r["file"])
@@ -207,10 +217,11 @@ def main():
         "clips": records}, indent=2) + "\n", encoding="utf-8")
     used = sorted({sid for sid, _ in CUTS.values()})
     lines = ["# Catacombs sound credits", "", "First implementation, 2026-12-01 (Ric: \"Start implementing the sound please in catacombs\").",
-        "", "These are edits of the downloaded public HQ MP3 previews, not the original WAV/FLAC uploads.",
+        "", "These are edits of the downloaded public MP3 previews/player copies, not the original WAV/FLAC uploads. S133 is the BigSoundBank player MP3; the source manifest distinguishes each version.",
         "Second implementation authorized 2026-12-01: Ric, ‘go for it’ to the remaining playable sound categories.",
         "All selected recordings are CC0 except S144, performer-dedicated public domain. No synthesized audio.",
-        "Dust uses gravel and careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.",
+        "Player-footstep cleanup, 2026-12-01: Ric rejected a squeak, gravel sounding like ‘breaking a box’, and extra ‘air’. Dust now uses fine dirty-ground contacts (S045), water uses selected shoe splashes (S133), and all player cuts are short single contacts without rate changes. Sprint cadence comes from movement, including where walk-recorded contacts are reused. The half-gain player sprint mix and proximity remain unchanged.",
+        "Careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.",
         "The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.", "",
         "[edits.json](edits.json) records every source-time cut, level and output checksum.",
         "The source [manifest](../sound-sources/manifest.json) keeps the downloaded version and checksum.",

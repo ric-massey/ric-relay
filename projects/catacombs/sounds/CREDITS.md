@@ -2,10 +2,11 @@
 
 First implementation, 2026-12-01 (Ric: "Start implementing the sound please in catacombs").
 
-These are edits of the downloaded public HQ MP3 previews, not the original WAV/FLAC uploads.
+These are edits of the downloaded public MP3 previews/player copies, not the original WAV/FLAC uploads. S133 is the BigSoundBank player MP3; the source manifest distinguishes each version.
 Second implementation authorized 2026-12-01: Ric, ‘go for it’ to the remaining playable sound categories.
 All selected recordings are CC0 except S144, performer-dedicated public domain. No synthesized audio.
-Dust uses gravel and careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.
+Player-footstep cleanup, 2026-12-01: Ric rejected a squeak, gravel sounding like ‘breaking a box’, and extra ‘air’. Dust now uses fine dirty-ground contacts (S045), water uses selected shoe splashes (S133), and all player cuts are short single contacts without rate changes. Sprint cadence comes from movement, including where walk-recorded contacts are reused. The half-gain player sprint mix and proximity remain unchanged.
+Careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.
 The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.
 
 [edits.json](edits.json) records every source-time cut, level and output checksum.
@@ -38,6 +39,7 @@ Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/t
 | S038 | [Vacuum Chord Being Pulled Out 01](https://freesound.org/people/swiftoid/sounds/184305/) — swiftoid | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S041 | [S34-35 Old fashioned wall phone crank and ring.wav](https://freesound.org/people/craigsmith/sounds/675943/) — craigsmith | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S042 | [Monster footsteps](https://freesound.org/people/lori.mortimer/sounds/744789/) — lori.mortimer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S045 | [Footsteps_Walk.wav](https://freesound.org/people/Nox_Sound/sounds/490951/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S046 | [Heavy wooden door opening and closing](https://freesound.org/people/kyles/sounds/406192/) — kyles | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S047 | [Wood Door Close with Metal Latch 01](https://freesound.org/people/MadMaxSFX/sounds/352330/) — MadMaxSFX | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S049 | [Drink / Drinking liquid](https://freesound.org/people/Breviceps/sounds/445970/) — Breviceps | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -46,7 +48,6 @@ Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/t
 | S056 | [Small_Flashlight_Click_on_03.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) — Rudmer_Rotteveel | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S057 | [Man gasp of breath](https://freesound.org/people/ckvoiceover/sounds/401333/) — ckvoiceover | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S058 | [Breaking a glass bottle](https://freesound.org/people/dasebr/sounds/212698/) — dasebr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| S060 | [Footsteps_Mountain_Boots_Gravel_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/556002/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S061 | [Gravel Stone Dirt Debris Falling Small 1 13](https://freesound.org/people/Sheyvan/sounds/569746/) — Sheyvan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S062 | [Monster Growl 1.wav](https://freesound.org/people/jackieAZ/sounds/262431/) — jackieAZ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S064 | [Voice_AdultMale_PainGrunts_09.wav](https://freesound.org/people/MrFossy/sounds/547209/) — MrFossy | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -90,7 +91,7 @@ Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/t
 | S127 | [Melee Weapon Swings](https://freesound.org/people/deleted_user_3656686/sounds/215160/) — deleted_user_3656686 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S129 | [Rummage through trash; angry.wav](https://freesound.org/people/bodallasfan888/sounds/682459/) — bodallasfan888 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S131 | [mournful violin2.aif](https://freesound.org/people/cottager/sounds/90061/) — cottager | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| S135 | [water walking running.wav](https://freesound.org/people/obin/sounds/192414/) — obin | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S133 | [Shoes in the Water](https://bigsoundbank.com/shoes-in-the-water-s0690.html) — Joseph SARDIN | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S136 | [Thick_Foamy_Wet_Cloth_Movement.wav](https://freesound.org/people/gokalp_gonen/sounds/640594/) — gokalp_gonen | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S137 | [Wet Sourdough Starter Kneading](https://freesound.org/people/marlonnnnnn/sounds/837964/) — marlonnnnnn | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S138 | [Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/559470/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

@@ -72,7 +72,7 @@ opening/closing; cloth on squeeze/crawl transitions; flashlight clicks, matches,
 extinguishing a flame, opening/closing the battery compartment; and bottles, tins
 and bones landing. These follow actual rule events, with no changes to movement,
 enemy hearing, resources or the world's seeded dice. Crawling does not play boots.
-Dust uses gravel provisionally; concrete currently uses the stone set. Dedicated
+The first pass used gravel for dust; the cleanup below replaces it. Concrete uses the stone set. Dedicated
 careful performances, wet-sole layers, crawling, creature sounds, ambience, room
 acoustics and ending music remain on the checklist.
 
@@ -102,7 +102,7 @@ in `.github/checks.mjs` alongside the existing page and walk tests.
 
 Ric: "go for it", after the remaining creature footsteps, attacks, voices, ambience,
 doors and music were identified. The game now uses **167 recording cuts from 94
-sources**, about 16.7 MiB of mono PCM WAVs. Sources are CC0 except S144's explicit
+sources**, about 16.4 MiB of mono PCM WAVs. Sources are CC0 except S144's explicit
 performer public-domain dedication. `sounds/catalogue.js` is generated from
 `build-sounds.py`; do not edit the file list by hand. `sounds/edits.json` records
 source times, level, reversal, rate changes, loop seams and output checksums.
@@ -159,6 +159,19 @@ Proximity was already active: volume fades to zero at each cue's range (20 m for
 player sprints, 11 m for walking), with other floors silent. Active sounds follow
 listener movement; moving loops also use their current distance and stereo position
 when decoding finishes, rather than their old loading position.
+
+Player-footstep cleanup (2026-12-01): Ric reported a sprint "squeak", gravel like
+"minecraft breaking a box", and extra "air" around another contact. Dust now uses
+S045's fine dirty-ground contacts instead of coarse gravel, water uses selected
+S133 shoe splashes instead of the outdoor take, and all 32 player clips have tighter
+lead-ins and tails. These keep their recorded pitch; sprint cadence comes from
+movement, including where walking recordings supply the contacts. The quieter
+sprint gain and proximity above remain unchanged. The asset tests require prompt,
+short contacts and preserve these replacement sources. Listening approval remains Ric's.
+
+To recut only selected cues offline, use
+`python projects/catacombs/build-sounds.py --ffmpeg /path/to/ffmpeg --only stone-walk stone-run`.
+Other recordings stay intact; the complete catalogue, edit record and credits regenerate.
 
 These are playable arrangements for review, not final casting approval. The choir
 recording is a mixed ensemble; seven prayer layers use different offsets of three
