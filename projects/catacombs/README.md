@@ -173,6 +173,11 @@ To recut only selected cues offline, use
 `python projects/catacombs/build-sounds.py --ffmpeg /path/to/ffmpeg --only stone-walk stone-run`.
 Other recordings stay intact; the complete catalogue, edit record and credits regenerate.
 
+Ric then asked "quieter footsteps please" (2026-12-01). All player footsteps now
+play at half the level of the mix above: walking, sprinting, careful steps and
+squeezes, locally and for other players. Sprint keeps its existing reduction relative
+to walking. Proximity, creature levels and enemy hearing stay unchanged.
+
 These are playable arrangements for review, not final casting approval. The choir
 recording is a mixed ensemble; seven prayer layers use different offsets of three
 performances, rather than seven separately cast female voices. The hum motif changes

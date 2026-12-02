@@ -1003,6 +1003,9 @@ nobody had linked was a page nobody could find.
   lead-ins/tails at their recorded pitch. Walk-recorded contacts can supply sprint cadence through movement.
   The half-gain sprint mix and proximity remain. `build-sounds.py --ffmpeg <path> --only stone-walk stone-run`
   rebuilds selected cues while retaining other clips; it still regenerates the complete catalogue, edits and credits.
+  Ric then asked **"quieter footsteps please"** (2026-12-01): all human footfalls (walking, sprinting, careful
+  and squeezing) now use half that mix again, for local and remote players. This multiplier belongs on player
+  events: creature cues reuse the recordings. Distance/floor rules and enemy hearing stay unchanged.
 - **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The

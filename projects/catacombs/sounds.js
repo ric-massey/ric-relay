@@ -201,9 +201,10 @@
         const floor = e.floor || world.floorAt(world.levels[e.level], e.x, e.y);
         if (e.crawl) return; // no ordinary boots while on hands and knees
         const running = e.pace === "hurry" && !e.squeeze;
-        // Ric, 2026-12-01: player sprint feet are too loud. Lower human
-        // footfalls here so creatures sharing a recording keep their balance.
-        play(`${floor}-${running ? "run" : "walk"}`, e.x, e.y, e.level, e.pace === "careful" || e.squeeze ? .28 : running ? .5 : 1);
+        // Ric (2026-12-01): "quieter footsteps please" — halve every player gait again.
+        // Apply at the event so creature cues that reuse these recordings keep their mix.
+        const gain = .5 * (e.pace === "careful" || e.squeeze ? .28 : running ? .5 : 1);
+        play(`${floor}-${running ? "run" : "walk"}`, e.x, e.y, e.level, gain);
         return;
       }
       if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }

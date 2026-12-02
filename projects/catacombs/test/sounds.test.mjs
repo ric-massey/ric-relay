@@ -100,10 +100,16 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
     s.play(floor + '-run', 0, 0, 0); const original = audios.at(-1).volume;
     for (const who of [0, 1]) {
       s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'hurry' }, world);
-      assert.equal(audios.at(-1).volume, original * .5, 'both local and remote player sprints use half their former gain');
+      assert.equal(audios.at(-1).volume, original * .25, 'both local and remote player sprints use the further reduced gain');
+      s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'walk' }, world);
+      assert.equal(audios.at(-1).volume, original * .5, 'walking is also half as loud as before the latest request');
+      s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'careful' }, world);
+      assert.equal(audios.at(-1).volume, original * .14, 'careful feet retain their quieter balance');
+      s.event({ type: 'step', who, x: 0, y: 0, level: 0, floor, pace: 'hurry', squeeze: true }, world);
+      assert.equal(audios.at(-1).volume, original * .14, 'squeezes retain their quieter balance');
     }
-    s.event({ type: 'step', who: 0, x: 0, y: 0, level: 0, floor, pace: 'walk' }, world);
-    assert.equal(audios.at(-1).volume, original, 'walking and creature recordings retain their balance');
+    s.play(floor + '-run', 0, 0, 0);
+    assert.equal(audios.at(-1).volume, original, 'shared recordings retain their base gain outside player steps');
   }
   const levels = [];
   for (const x of [1, 10, 19]) {
@@ -114,7 +120,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   const n = audios.length;
   s.event({ type: 'step', who: 1, x: 20, y: 0, level: 0, floor: 'stone', pace: 'hurry' }, world);
   assert.equal(audios.length, n, 'sprinting is inaudible at its 20 m cutoff');
-  console.log('ok quieter player sprints on every surface and near/middle/far proximity');
+  console.log('ok quieter player walking, sprinting and careful steps on every surface and near/middle/far proximity');
 }
 {
   const { s, p, audios } = setup(); s.unlock();
