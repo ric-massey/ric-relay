@@ -79,7 +79,7 @@
   configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: .28 });
   const floorMusic = root.CatacombsFloorMusic || [];
   // Full songs stream rather than retaining minutes of stereo PCM per track.
-  for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .045, about: "Occasional quiet floor music, with silence between full tracks." });
+  for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .055, about: "Occasional quiet floor music, with silence between full tracks." });
   configure("priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim", { loop: true, gain: .24, far: 20 });
   configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: .3 });
   configure("cart-creak ankou-fiddle", { far: 60, critical: true });

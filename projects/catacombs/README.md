@@ -105,8 +105,8 @@ in `.github/checks.mjs` alongside the existing page and walk tests.
 ## The audible cast and world (2026-12-01)
 
 Ric: "go for it", after the remaining creature footsteps, attacks, voices, ambience,
-doors and music were identified. The game now uses **197 recordings from 100
-sources**, about 36.6 MiB: mono PCM WAV effects and stereo MP3 songs. Sources include
+doors and music were identified. The game now uses **217 recordings from 100
+sources**, about 36.7 MiB: mono PCM WAV effects and stereo MP3 songs. Sources include
 CC0, public domain, CC-BY 3.0, CC-BY-SA 3.0/4.0 and the Stop warning
 (CC-BY-NC 4.0, noncommercial use). Preserve each recording's terms and attribution
 in the sound credits. `sounds/catalogue.js` is generated from
@@ -234,7 +234,7 @@ now play quietly, chosen only from the current floor's pool:
 | 4 | Horror Atmosphere, Scary Ambient Wind, Braindead, Crypt |
 
 The first song waits 30–90 simulation seconds; completed songs leave 60–180 seconds
-of silence. Eight-second fades and gain `.045` keep them under actions/warnings.
+of silence. Eight-second fades and gain `.055` keep them under actions/warnings.
 The next choice avoids an immediate repeat. These are initial timing/mix choices.
 Playback randomness is local to audio, never the world's seeded dice. Changing
 floors, dying, surfacing, or prescribed hall/Choir silence cancels the song; a fresh
@@ -247,6 +247,42 @@ The catalogued floor pools and durations are generated from `TRACKS` in
 Braindead and its MP3 conversion are CC-BY-SA 3.0; the credits list every creator,
 license, changes and Alexandr Zhelanov's requested artist link. Ending music remains
 undecided; the final hall keeps its prescribed silence.
+
+## The music, levelled (2026-12-02)
+
+Ric asked whether the music was right. The songs were the right files, credited and on
+the right floors, but at one playback gain they came out up to 6 dB apart (Ancient
+Caverns about twice as loud as Scary Ambient Wind), both Dark Cavern originals peak
+2.5 dB over full scale, Horror Atmosphere ran 20 LU from quiet to loud so its quiet half
+vanished at the game's level, and the title ended on 2.3 s of silence, which was a gap
+every time the menu music looped. Ric: "Fix em".
+
+So `MUSIC_FILTERS` in `build-sounds.py` gives each floor song a fixed gain, measured with
+ffmpeg's `ebur128`, to about -18 LUFS (all seven now within 0.1 LU), then a limiter
+1.5 dB under full scale (true peaks now -1.9 dB or lower). Horror Atmosphere is gently
+compressed first (2.5:1 under -34 dB; range 20 to 11 LU, like the Dark Caverns). The
+playback gain rose from `.045` to `.055` so the songs sit about as loud on average as
+before. The title is cut at 285.45 s. No song's pitch, tempo or notes changed. To
+re-measure: `ffmpeg -i <file> -af ebur128=peak=true -f null -`.
+
+## The unpicked clips, re-cut (2026-12-02)
+
+Ric: the sounds he had hand-picked were fine, but "the ones i didnt feel off". Measured,
+most of those were cut at round-number source times (2 s, 4 s, 6 s …) rather than at
+the sound: some began a quarter of a second to three seconds before it (the priest's
+bell, the trunk, the growls, the crank), some held only near-silence that the level
+step then raised twelve times into hiss (a thing step, an Ankou step, a pencil stroke),
+and some stopped in the middle of the sound with a 25 ms chop. Forty-nine cues were
+re-cut from the same recordings: each now starts about 10 ms before a detected onset and
+ends in its decay, with a fade-out of natural length per cue (`FADE_OUT` in
+`build-sounds.py`, recorded as `fade_out` in `sounds/edits.json`). Footstep cues gained
+takes where the recording had good ones (217 clips, up from 197). `stone-grind` and
+`crawl-drag` are played as loops by the scene and now have loop seams. `bone-step` uses
+the bones-on-bones clatter (S016) instead of a near-silent slice of a fall. No
+recording was swapped for a new one and nothing Ric picked (S170 onward) changed.
+`test/sounds.test.mjs` fails if a re-cut clip starts more than 80 ms before its sound
+or holds boosted noise rather than the event. This was measured, not heard: the
+choice of recordings is still Claude's, and Ric's ear decides which to replace next.
 
 ## Listening revisions (2026-12-02)
 

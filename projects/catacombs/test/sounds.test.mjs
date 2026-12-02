@@ -56,7 +56,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
   const files = Object.values(S.FILES).flat();
-  assert.equal(files.length, 197);
+  assert.equal(files.length, 217);
   assert.deepEqual([...files].sort(), edits.clips.map(c => c.file).sort());
   assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => /\.(wav|mp3)$/.test(f)).sort());
   for (const clip of edits.clips) {
@@ -88,6 +88,14 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       assert(Math.sqrt(energy / frames) > 1300, 'each prayer has active audible speech, not a breath-only excerpt');
       assert(clip.processing.includes('atempo=1.4'), 'prayers use the urgent tempo');
     }
+    if (clip.fade_out != null) {
+      // Re-cut 2026-12-02 (Ric: the clips he had not picked "feel off"). Round-number cuts
+      // had begun up to three seconds early or held only boosted silence; a re-cut clip
+      // reaches a fifth of its peak within 80 ms and is not mostly hiss below it.
+      let first = 0; while (first < frames && Math.abs(b.readInt16LE(offset + 8 + first * 2)) < peak / 5) first++;
+      assert(first / 22050 < .08, clip.file + ' starts on its sound, not before it');
+      assert(clip.gain <= 12 && peak > 6000, clip.file + ' holds the event itself, not boosted noise');
+    }
     if (clip.cue === 'phone-connect') assert(peak > 15000, 'phone connection is an audible contact');
     if (clip.cue === 'hall-bell') assert.equal(clip.source, 'S187', 'clean isolated bell replaces the crowd recording');
     if (clip.cue === 'water-drips') {
@@ -104,7 +112,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       if (clip.cue.startsWith('water-')) assert.equal(clip.source, 'S133', 'selected shoe splashes replace the squeaky take');
     }
   }
-  console.log('ok all 197 shipped recordings match the cue list, edit record, PCM headroom and checksums');
+  console.log('ok all 217 shipped recordings match the cue list, edit record, PCM headroom and checksums');
 }
 {
   for (const floor of ['stone', 'dust', 'mud']) for (const pace of ['walk', 'hurry']) {
