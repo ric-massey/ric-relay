@@ -292,6 +292,36 @@ area" has nothing to keep you out of yet), the one who hums, the cross and the t
 sound. The numbers are the mockup's; where something here is my own (how near a wall the buried man can feel you, how
 far ahead the swallower lies), `mobs.js` says so.
 
+### The operator (2026-12-01)
+
+Ric: "build the operator. Don't worry about the sounds. Just make it so there is a place for the sounds."
+
+- **Him** (48, `tickOperator` in `mobs.js`): one district of the bunkers on the third floor. A gray-green wool coat, a
+  rubber mask with two round fogged eyes, a headset, and a black wire from it along the floor behind him all the way
+  back to his switchboard on a wall (six red lamps over the jacks). He sits at the board, walks his corridors laying
+  the wire where he goes and taking it up where he walks back over it, and goes back to the board every few minutes.
+- **His phones**: ten on the walls round his area, 20 m apart, each with its own painted number and a name. "His area"
+  is what his wire reaches, not the district's line: his district and the war ground beside it that no other resident
+  keeps, within 55 m of the board. Most of his districts are about 30 m across, and inside the line only one to three
+  phones fitted (measured 2026-12-01); now it is nine or ten in every world tried. Now and then one rings for twenty
+  seconds, and about half the time it is him.
+- **Answering** (E at a phone): a ringing one that is him gives breathing and nothing else, and from then on he comes
+  at you on sight from 14 m in front of him until you leave the floor. One that is not him: nobody there. A phone that
+  is not ringing: you wind the crank and a box asks for a number, typed (Ric: "it should be text and you type it"); a
+  number on one of his phones rings that phone, and anything else is "Nobody answers that number." If you have never
+  heard him breathe he walks straight past you.
+- **The wire** is 70 m. He cannot go past it: at the end it goes taut and holds him. He comes at 2.2 m/s, slower than
+  you run. If he reaches you the wire goes round your leg and he pulls you back along it toward the board, a blow
+  every three seconds. A friend can pull you loose; alone, E again and again struggles free, which stands in for the
+  friend until there is a network. His close-up is 48.
+- **Left out on purpose**: the switchboard puzzle of six callers (Ric deferred it: "Idk yet. Probably won't happen"),
+  and the wire catching on pillars and corners, which for now is only its length. The sounds he asks for (bell,
+  receiver, crank, breathing, line hum, steps, wire, board) are named in `sounds.js` and are silent until a file is
+  listed for them.
+- `test/walk.test.mjs` holds all of it: the phones (how many, on walls, own numbers, 20 m apart), walking past somebody
+  who never heard him, the crank and a typed number, the breathing, the grab, the drag and the blow, struggling free,
+  the 70 m, and forgetting on leaving the floor.
+
 ### Who is down there: batch 6 (2026-12-01)
 
 The ones you deal with, and what holds them off:
@@ -300,8 +330,9 @@ The ones you deal with, and what holds them off:
   seconds at a time, cracking each time, three uses; holding it you go at careful pace (it takes a hand). It keeps the
   White Lady, the washerwoman, the wisp and the Borrowed off you; nothing on the living or on demons. The totem turns
   one death into being knocked out for eight seconds, waking with full health, and breaks. In the mockup they are the
-  prizes of the spiritists' table and the operator's switchboard; neither is built, so until then they turn up very
-  seldom in chests and on bodies (`RULES.stuff`).
+  prizes of the spiritists' table and the operator's switchboard; neither puzzle is built, so until then they turn up
+  very seldom (`RULES.stuff`). A totem is only ever in a chest, never on a body, a skeleton, a bag or the Ankou's cart
+  (Ric, 2026-12-01: "Totems won't show up on dead bodies cuz it would have been used").
 - **La Voisin** (11): crimson velvet sewn with gold eagles, a white coif, two green bottles, walking up and down one
   narrow way of the old workings that you cannot get past her in. At 10 m a line of text: "Orange water, and smoke."
   Speak (E) and there are two bottles on the screen (or 1 and 2): one water, one poison, new each time. Either way she
@@ -320,8 +351,8 @@ The ones you deal with, and what holds them off:
   are dead. A totem wakes you outside the door. Afterward it is as it was, and your pack is in the middle of the floor.
 - Their close-ups (16, 11, 20) are copied in.
 
-Not built yet, from the mockup's cast: the spiritists' table (9), the operator and his switchboard (48, which is mostly
-sound), the hooded men's arms room, the things that moved (59), and your things going onto the Ankou's cart when you die
+Not built yet, from the mockup's cast: the spiritists' table (9), the operator's switchboard puzzle (see below), the
+hooded men's arms room, the things that moved (59), and your things going onto the Ankou's cart when you die
 in his galleries.
 
 ### Who is down there: batch 5 (2026-12-01)
@@ -377,8 +408,7 @@ The deeper floors:
   a half seconds. Then thirty seconds of it: a blow a hit, 2.4 m/s against your 2.7, never tiring, and it does not fit
   through a squeeze. Then it lies back down into the floor wherever it is, and he will not call again for twenty
   minutes, so somebody can go in after and take the cup. Its close-up if it kills you. The bell is sound, left out.
-- The operator (48) is not built: nearly all of him is telephones ringing and breathing on the line, which waits for
-  sound.
+- The operator (48) came later, after batch 6: see "The operator" above it.
 
 ### Who is down there: batch 3 (2026-12-01)
 

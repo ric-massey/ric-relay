@@ -223,6 +223,10 @@ void main(){
       for (const d of MS.dust) if (d.level === p.level) { const k = bright(p, d.x, d.y, li); if (k < .05) continue; c.globalAlpha = Math.min(.8, k) * (1 - (now - d.t) / 1.5); c.fillStyle = d.rattle ? "rgb(200,184,150)" : "rgb(150,138,116)"; c.fillRect(Math.round(d.x / MM - gx + (d.rattle ? Math.sin(t * 60) : 0)), Math.round(d.y / MM - gy + (now - d.t) * 6), 1, 1); } c.globalAlpha = 1;
       for (const b of MS.breath) if (b.level === p.level) { const age = (now - b.t) / 2; for (let n = 0; n < 40; n++) { const s = hq(n, 3) - .5, x = b.x + Math.cos(b.a) * (age * 1.2 - .6 + s * .5) + (hq(n, 5) - .5) * .25, y = b.y + Math.sin(b.a) * (age * 1.2 - .6 + s * .5) + (hq(n, 6) - .5) * .25, k = world.shone(p, x, y);
           if (k < .05) continue; c.globalAlpha = Math.min(.5, k * 1.6) * Math.sin(Math.PI * Math.min(1, age)); c.fillStyle = "rgb(210,214,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
+      // the operator's phones and board on the walls, and his wire along the floor from the board to his headset
+      for (const ph of MS.phones) if (ph.level === p.level && Math.abs(ph.x - p.x) < 40 && Math.abs(ph.y - p.y) < 40) { const k = paint.phone(ph, 1, t); c.drawImage(k, Math.round(ph.x / MM) - gx - (k.width >> 1), Math.round(ph.y / MM) - gy - (k.height >> 1)); }
+      for (const m of MS.operator) if (m.level === p.level) { const k = paint.board(m, 1, t); c.drawImage(k, Math.round(m.bx / MM) - gx - (k.width >> 1), Math.round(m.by / MM) - gy - (k.height >> 1));
+        c.strokeStyle = "rgb(14,14,15)"; c.lineWidth = 1; c.beginPath(); m.wire.concat([[m.x, m.y]]).forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](Math.round(x / MM - gx) + .5, Math.round(y / MM - gy) + .5)); c.stroke(); }
       for (const d of MS.chalk) if (d.level === p.level) { const age = now - d.t; for (let n = 0; n < 14; n++) { const f = ((age * .7 + hq(n, 2)) % 1), x = d.x + (hq(n, 8) - .5) * .3, y = d.y + (hq(n, 9) - .5) * .3 + f * .25, k = bright(p, x, y, li); if (k < .05) continue; c.globalAlpha = Math.min(1, k) * (1 - age / 6) * (1 - f); c.fillStyle = "rgb(226,226,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
     }
     /* How much light there is on a spot that p can see, 0 to about 1. */
@@ -432,6 +436,8 @@ void main(){
           if (!dark) for (let n = 0; n < 7; n++) { const row = n < 4 ? 0 : 1, k = row ? n - 4 : n, side = (k - (row ? 1 : 1.5)) * .7, back = -.6 - row * .8, x = m.x + Math.cos(m.door) * back - Math.sin(m.door) * side, y = m.y + Math.sin(m.door) * back + Math.cos(m.door) * side;
             if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(paint.singer({ dir: m.door, dead: red, open: m.phase === "pray" }, b, t), x, y); }
           if (red) put(paint.singer({ dir: m.door + Math.PI, open: true }, .45, t), m.x, m.y); }
+        // the operator, walking his corridors or over you
+        for (const m of MS.operator) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.operator(m, b, t), m.x, m.y); }
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };

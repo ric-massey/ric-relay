@@ -300,6 +300,37 @@
       oval(.02, 0, .1, .095, BLACKH); oval(.07, 0, .05, .05, [[200, 200, 206], [228, 228, 234], [248, 248, 252]], false);
       ctx.putImageData(img, 0, 0); return canvas;
     }
+    /* The operator (48): a gray-green wool coat, a rubber mask with two round fogged eyes, a headset over it, and the
+       black wire out of the back of the headset. Hunting, his arms come up in front of him; dragging, they hold the wire. */
+    const WOOL = [[50, 58, 46], [76, 86, 68], [104, 116, 92]], MASK = [[20, 20, 18], [36, 36, 34], [56, 56, 52]], FOG = [[132, 140, 134], [168, 176, 170], [200, 208, 202]];
+    const BAKE = [[12, 10, 9], [26, 22, 19], [44, 38, 33]], WOODP = [[62, 42, 24], [94, 66, 40], [126, 92, 58]], LAMP = [[110, 18, 14], [176, 38, 28], [240, 96, 72]];
+    function operator(m, light, t) {
+      px.fill(0); dim = light; warm = .5; turn(m.dir || 0); const go = m.phase === "walk" || m.phase === "home" || m.phase === "hunt", s = Math.sin((m.gait || 0) * 5) * (go ? 1 : 0);
+      for (const e of [-1, 1]) cap(-.04, e * .08, -.2 + s * e * .12, e * .1, .05, WOOL);
+      oval(-.02, 0, .17, .23, WOOL); cap(-.1, 0, -.2, 0, .012, BAKE, false);   // the wire leaving his back
+      if (m.phase === "hunt") for (const e of [-1, 1]) cap(.02, e * .17, .3, e * .11, .045, WOOL);
+      else if (m.phase === "drag") for (const e of [-1, 1]) cap(.02, e * .17, .22, e * .04, .045, WOOL);
+      else if (m.phase === "sit") { cap(.02, -.17, .26, -.14 + Math.sin(t * 1.1) * .05, .045, WOOL); cap(.02, .17, .24, .12, .045, WOOL); }
+      else for (const e of [-1, 1]) cap(.0, e * .17, .14 + s * e * .06, e * .19, .045, WOOL);
+      oval(.02, 0, .115, .11, MASK); oval(.13, 0, .035, .04, MASK); for (const e of [-1, 1]) { oval(.08, e * .048, .028, .028, FOG, false); oval(.02, e * .118, .03, .032, BAKE); }
+      cap(.02, -.118, .02, .118, .013, BAKE, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* One of his telephones on the wall: a wooden box, two brass bells on top, the handset on its hook at one side and
+       the crank at the other. `a` points at the wall. Ringing, the bells and the handset shake. */
+    function phone(ph, light, t) {
+      px.fill(0); dim = light; warm = .5; turn(ph.a); const j = ph.ring ? Math.sin(t * 70) * .008 : 0;
+      box(.03, 0, .08, .12, .015, WOODP); for (const e of [-1, 1]) oval(-.02 + j, e * .055 + j, .04, .04, C.brass);
+      cap(-.02, .15, .07, .15 + j, .022, BAKE); oval(.02, -.155, .025, .025, BAKE);   // the handset on its hook, the crank
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
+    /* His switchboard against the wall: the cabinet, the jacks, six red lamps over them (the six calls nobody put through). */
+    function board(m, light, t) {
+      px.fill(0); dim = light; warm = .5; turn(m.ba);
+      box(.06, 0, .1, .5, .02, WOODP); for (let n = 0; n < 6; n++) oval(-.02, -.375 + n * .15, .018, .018, LAMP, false);
+      for (let n = 0; n < 8; n++) oval(-.045, -.42 + n * .12, .01, .01, BAKE, false);
+      ctx.putImageData(img, 0, 0); return canvas;
+    }
     /* A shaft with rungs. `way` is one of the ways in: there is a little gray daylight at its foot. */
     function well(light, kind) {
       px.fill(0); dim = kind === "way" ? Math.max(light, .16) : light; warm = kind === "way" ? .1 : .6; turn(0); const r = kind === "well" ? .52 : .40; oval(0, 0, r + .08, r + .08, C.pack.map(c => c.map(v => v * .72))); oval(0, 0, r, r, kind === "well" ? HOLE : IRON);
@@ -451,7 +482,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); ctx.putImageData(img, 0, 0); return canvas; }
-    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless, singer, voisin, lady };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless, singer, voisin, lady, operator, phone, board };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M };
 })(self);

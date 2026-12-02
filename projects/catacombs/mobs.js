@@ -56,7 +56,7 @@
     lady: { notice: 8, throw: 4, open: 3600, walk: 20, dance: 5 },
     /* The operator (48), after the batches (Ric, 2026-12-01: "build the operator. Don't worry about the sounds. Just make
        it so there is a place for the sounds"). */
-    operator: { phones: 10, apart: 20, ring: [30, 90], rings: 20, his: .45, walk: 1, chase: 2.2, sees: 14, wire: 70, drag: .5, every: 3, mash: .25, home: [150, 300], sit: 30 },
+    operator: { phones: 10, apart: 20, area: 55, ring: [30, 90], rings: 20, his: .45, walk: 1, chase: 2.2, sees: 14, wire: 70, drag: .5, every: 3, mash: .25, home: [150, 300], sit: 30 },
     near: 60   // where nobody is within this many metres, the residents are not stepped (the mockup's "Online")
   };
   const VISITORS = ["thing", "buried", "swallower", "wax"];
@@ -805,22 +805,25 @@
     const NAMES = ["GARNIER", "LEFEBVRE", "MOREAU", "ROUSSEL", "BLANCHARD", "DUVAL", "FAURE", "MERCIER", "LAMBERT", "BONNET", "GIRARD", "ROUSSEAU", "CHEVALIER", "BRUNET", "AUBERT"];
     const sound = (name, level, x, y, who) => events.push({ type: "sound", name, level, x, y, who });
     function tickOperator(dt) {
+      // leaving the floor forgets the breathing: first, because the rest is not stepped once nobody is near him
+      for (const q of w.players) if (q.opHeard != null && q.level !== q.opHeard) q.opHeard = null;
       const K = MOBS.operator, own = seat.operator; if (!own) return; let m = state.operator[0];
       if (!m) { if (!nearAny(own.level, own.x, own.y, 180)) return; const l = w.levels[own.level];
         // the board on a wall, and the phones round the area on the walls, about 25 m apart
         const wallBy = (x, y) => { let best = null; for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, d = l.ray(x, y, a, 1.6); if (d < 1.55 && (!best || d < best.d)) best = { a, d }; } return best && { x: x + Math.cos(best.a) * (best.d - .06), y: y + Math.sin(best.a) * (best.d - .06), a: best.a }; };
         const at = spotIn(own.level, own.key, own.c, .7, 6, 48); if (!at) { seat.operator = null; return; } const b = wallBy(at.x, at.y) || { x: at.x, y: at.y, a: 0 };
-        const used = new Set(); for (let n = 0; n < own.c.at.length * 3 && state.phones.length < K.phones; n++) { const o = own.c.at[Math.floor(w.h32(n, 48, w.game + 61) * own.c.at.length)], x = o[0] + (w.h32(48, n, w.game) - .5) * 8, y = o[1] + (w.h32(n, 49, w.game) - .5) * 8;
-          if (l.dist(x, y) < .4 || l.known(x, y) || !sameDistrict(own.level, x, y, own.key)) continue; const wp = wallBy(x, y); if (!wp || state.phones.some(q => Math.hypot(q.x - wp.x, q.y - wp.y) < K.apart) || Math.hypot(wp.x - b.x, wp.y - b.y) < 8) continue;
-          let num; do { num = 10 + Math.floor(w.h32(n, used.size, w.game + 63) * 89); } while (used.has(num)); used.add(num);
+        const used = new Set(); // "his area" is what his wire reaches, not the district's line: his own district and the war ground next to it that
+        // nobody else keeps, within 55 m of the board. Most of his districts are only 30 m across, and ten phones 20 m
+        // apart do not fit in one (measured 2026-12-01: 1 to 3 of them did).
+        for (let n = 0; n < 3000 && state.phones.length < K.phones; n++) { const a = w.h32(n, 48, w.game + 61) * 6.283, r = Math.sqrt(w.h32(48, n, w.game)) * K.area, x = b.x + Math.cos(a) * r, y = b.y + Math.sin(a) * r;
+          if (l.dist(x, y) < .4 || l.known(x, y) || kind(own.level, x, y) !== "war" || (!sameDistrict(own.level, x, y, own.key) && ownerAt(own.level, x, y))) continue; const wp = wallBy(x, y); if (!wp || state.phones.some(q => Math.hypot(q.x - wp.x, q.y - wp.y) < K.apart) || Math.hypot(wp.x - b.x, wp.y - b.y) < 8) continue;
+          let num, k = 0; do { num = 10 + Math.floor(w.h32(n, k++, w.game + 63) * 89); } while (used.has(num)); used.add(num);   // a new draw each time, or a repeat loops for ever
           state.phones.push({ level: own.level, x: wp.x, y: wp.y, a: wp.a, num, name: NAMES[(num * 7) % NAMES.length], ring: 0, his: false }); }
         m = { level: own.level, key: own.key, bx: b.x, by: b.y, ba: b.a, x: b.x - Math.cos(b.a) * .6, y: b.y - Math.sin(b.a) * .6, dir: b.a + Math.PI, phase: "sit", t: 0, path: [], gait: 0, wire: [[b.x, b.y]], len: 0, next: w.now() + span(K.ring), home: w.now() + span(K.home), rest: 0, seen: {} }; state.operator.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near) && !w.players.some(q => q.held && q.held.by === "operator")) return; const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt);
       // the phones: now and then one rings for twenty seconds, and some of the time it is him
       if (w.now() > m.next) { m.next = w.now() + span(K.ring); const ph = state.phones[Math.floor(w.rnd() * state.phones.length)]; if (ph && !ph.ring) { ph.ring = w.now() + K.rings; ph.his = w.rnd() < K.his; } }
       for (const ph of state.phones) if (ph.ring && w.now() > ph.ring) ph.ring = 0;
-      // leaving the floor forgets the breathing
-      for (const q of w.players) if (q.opHeard != null && q.level !== q.opHeard) q.opHeard = null;
       // who he comes at: somebody who has heard him breathe, on sight, in front of him
       if (m.phase !== "drag") for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.opHeard !== m.level || q.held) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir)));
         if (d < K.sees && off < 1.2 && w.open(m.level, m.x, m.y, q.x, q.y) && m.phase !== "hunt") { Object.assign(m, { phase: "hunt", prey: q.id, t: 0 }); scared(q); if (!m.seen[q.id]) { m.seen[q.id] = true; closeup(q, 48); } events.push({ type: "operator", who: q.id }); } }

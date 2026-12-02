@@ -383,6 +383,41 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       run(MB.choir.black + MB.choir.black2 + 1); const ev = g.take(); ok(ev.some(e => e.type === 'closeup' && e.n === 16) && (p.dead > 0 || p.out), 'then her face, and you are dead');
       run(6); ok(m.phase === 'sing' && g.items(L, m.x, m.y, 1.5).length >= n0, 'and afterward the candles are lit, the Choir sings, and your pack is in the middle of the floor'); } }
 }
+/* ---- the operator (48): his phones, his wire, his board ---- */
+{ const g = C.create(map, { game: 4 }), p = g.me, M = g.mobs, K = M.MOBS.operator, own = M.seat().operator;
+  const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], dead: 0, ko: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, held: null, asked: null }); p.scare = { due: Infinity }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
+  const run = (secs, inp = {}) => { for (let k = 0; k < secs * 60; k++) { p.charge = 1; g.tick(1 / 60, inp); } };
+  ok(own && own.level === 2, 'the operator keeps a district of the bunkers on the third floor');
+  stand(own.level, own.x, own.y); run(1); const m = M.state.operator[0], l = g.levels[own.level], ph = M.state.phones;
+  ok(m && m.phase === 'sit' && Math.hypot(m.x - m.bx, m.y - m.by) < 1, 'he starts at his switchboard');
+  ok(ph.length >= 8 && ph.length <= K.phones, `phones round his area (${ph.length})`);
+  ok(ph.every(a => l.dist(a.x, a.y) < .25) && new Set(ph.map(a => a.num)).size === ph.length && ph.every(a => ph.every(b => a === b || Math.hypot(a.x - b.x, a.y - b.y) >= K.apart)), `each on a wall, its own number, ${K.apart} m apart`);
+  if (m) {
+    // never heard him: he walks straight past
+    m.phase = 'walk'; m.path = []; stand(m.level, m.x + Math.cos(m.dir) * 4, m.y + Math.sin(m.dir) * 4); run(3); ok(m.phase !== 'hunt' && !p.held, 'if you have never heard him breathe he walks straight past you');
+    // a silent phone: wind the crank and ask for a number
+    const a = ph[0], b = ph[1]; a.ring = 0; b.ring = 0; stand(m.level, a.x, a.y); g.take();
+    ok(g.use(p) === 'dial' && g.take().some(e => e.type === 'dial' && e.num === a.num), 'pick up a phone that is not ringing and you are asked for a number');
+    ok(M.dial(p, String(b.num)) === 'ringing' && b.ring > g.time && !b.his, 'type another phone\'s number and it rings there');
+    g.use(p); ok(M.dial(p, '7') === 'none', 'a number nobody has: nobody answers');
+    // a ringing one that is him
+    a.ring = g.time + K.rings; a.his = true; ok(M.phoneBy(p) === a && g.use(p) === 'breathing' && p.opHeard === m.level && g.take().some(e => e.type === 'breathing'), 'answer one that is him and you hear breathing, and nothing else');
+    // now he comes, on sight, and the wire goes round your leg
+    Object.assign(m, { phase: 'walk', path: [], rest: 0, t: 0 }); stand(m.level, m.x + Math.cos(m.dir) * 5, m.y + Math.sin(m.dir) * 5); p.opHeard = m.level; g.take();
+    let held = false; for (let k = 0; k < 60 * 15 && !held; k++) { p.charge = 1; g.tick(1 / 60, {}); held = !!(p.held && p.held.by === 'operator'); }
+    ok(held && g.take().some(e => e.type === 'wired'), 'from then on he comes at you on sight, and the wire goes round your leg');
+    if (held) { const tip = () => m.wire.length, w0 = tip(), hp0 = p.hp; run(K.every + .5); ok(tip() <= w0 && p.hp < hp0, 'he pulls you back along his wire, a blow every three seconds');
+      for (let k = 0; k < 30 && p.held; k++) { g.use(p); g.tick(1 / 60, {}); } ok(!p.held && m.phase === 'walk', 'E again and again and you are free'); }
+    // the wire: put him at the end of 69.5 m of it and send him further, and it holds him
+    { p.opHeard = null; let at = null; for (let n = 0; n < 4000 && !at; n++) { const a2 = n * 2.4, x = m.bx + Math.cos(a2) * (K.wire - .5), y = m.by + Math.sin(a2) * (K.wire - .5), x2 = m.bx + Math.cos(a2) * (K.wire + 2.5), y2 = m.by + Math.sin(a2) * (K.wire + 2.5);
+        if (l.dist(x, y) > .5 && l.dist(x2, y2) > .5 && !l.known(x, y)) at = [x, y, x2, y2]; }
+      if (at) { Object.assign(m, { phase: 'walk', x: at[0], y: at[1], wire: [[m.bx, m.by]], path: [[at[2], at[3]]], home: g.time + 999, taut: false }); stand(m.level, at[0] - 2, at[1]); g.take(); let most = 0;
+        for (let k = 0; k < 120; k++) { p.charge = 1; g.tick(1 / 60, {}); most = Math.max(most, m.len); if (!m.path.length) m.path = [[at[2], at[3]]]; }
+        ok(most <= K.wire + .05 && g.take().some(e => e.type === 'taut'), `he cannot go past ${K.wire} m of wire (at most ${most.toFixed(2)} m), and it goes taut`); }
+      else ok(false, 'found a place 70 m from his board to try the wire'); }
+    p.opHeard = m.level; stand(1, p.x, p.y); run(.1); ok(p.opHeard == null, 'leaving the floor forgets the breathing');
+  }
+}
 /* ---- the whole world ---- */
 {
   const G = require('../ground.js'), seed = 1859, L = G.LEVELS.length;
