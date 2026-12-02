@@ -939,6 +939,16 @@
             for (let j = e; j <= f; j++) for (let i = a; i <= b; i++) { const k = j * N + i; if (kind[k] !== 0 || sd[k] >= 0) continue; const X = tx(k) - o.x, Y = ty(k) - o.y; if (P.f(X * c + Y * s, -X * s + Y * c) < 0) kind[k] = o.k; }
           }
         }
+        /* Below the top, the ground ends 20 m past the floor's box. A piece wholly further out than 24 m is never dug
+           (above), but the tunnels are laid out to 38 m past the box; one that ran on into a solid piece had open
+           ground on one side of the seam and deep rock on the other, and walking over it threw you about 5 m back
+           (Ric, 2026-12-02: "there is an edge of the map btw when you pass it it teliprts yo back"). So everything
+           past 20 m is rock, here as in the solid pieces beside it, and a tunnel ends against a wall like any other.
+           What carries a way between floors is left open, as the pieces it crosses are dug. */
+        if (li > 0) { const fill = st.walls === "concrete" ? 6 : st.walls === "bone" ? 5 : 1;
+          const X0 = k => x0 + (k % N + .5) * cell, Y0 = k => y0 + ((k / N | 0) + .5) * cell, kept = (X, Y) => carry.some(c => { if (!c) return false; const ax = c.b.x - c.a.x, ay = c.b.y - c.a.y, t = Math.max(0, Math.min(1, ((X - c.a.x) * ax + (Y - c.a.y) * ay) / (ax * ax + ay * ay || 1))); return Math.hypot(X - c.a.x - ax * t, Y - c.a.y - ay * t) < 6; });
+          if (!(x0 > st.box[0] - 20 && y0 > st.box[1] - 20 && x0 + size < st.box[2] + 20 && y0 + size < st.box[3] + 20))
+            for (let k = 0; k < kind.length; k++) if (kind[k] === 0 && !inBox(li, X0(k), Y0(k), 20) && !kept(X0(k), Y0(k))) kind[k] = fill; }
         const cap = FAR / cell, ins = chamfer(i => kind[i] !== 0, N, N, cap), out = chamfer(i => kind[i] === 0, N, N, cap);
         const g = new Float32Array(N * N); for (let i = 0; i < g.length; i++) g[i] = (ins[i] > 0 ? ins[i] - .5 : .5 - out[i]) * cell;
         const f = g.slice(); // one light smoothing, so the walls are not stair steps

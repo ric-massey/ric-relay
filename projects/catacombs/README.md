@@ -950,6 +950,12 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
   The test checks every top-level way off is walled, the lower one is open, and that 4 of the 6 shafts down
   within 160 m of it can be walked to. Somebody who climbs up a shaft into the top level's invented ground
   stays out there: the wall works both ways, so they go back down.
+- **Below the top, the ground ends 20 m past each floor's box** (2026-12-02, Ric: "there is an edge of the map btw
+  when you pass it it teliprts yo back"). Pieces of ground wholly more than 24 m out are never dug, but tunnels were
+  laid out to 38 m; one that ran into a solid piece was open on one side of the seam and deep rock on the other, and
+  walking over it threw you about 5 m back. Everything past 20 m is now rock in every piece, so a tunnel there ends
+  against a wall; what carries a way between floors stays open. Walking out over every edge of floors 2 to 4 found
+  4 to 5 m jumps on floor 2's south edge before, and none after.
 - **Things on the ground are lit with the floor, a pixel at a time** (Ric, 2026-11-30: things on the ground
   "need to react to the light correctly", then "it's choosing to be lit up by the center and all parts of it
   light up at the same time. it needs to feel part of the world"). Everything that lies on the floor (things,
