@@ -19,8 +19,10 @@ they have not had a listening audition, and are not yet final sound selections.
 
 No audio was generated, downloaded, edited or implemented during this first research
 pass. Ric subsequently authorized downloads; the current files and versions are in
-[the local download index](sound-sources/README.md). The gameplay checklist remains
-unchecked. This source list covers recordings, not a
+[the local download index](sound-sources/README.md). Ric then authorized implementation
+(2026-12-01: "Start implementing the sound please in catacombs"); selected first-pass
+cuts are in [sounds/CREDITS.md](sounds/CREDITS.md), and the maintained checklist marks
+what now plays. This historical source list covers recordings, not a
 decision that synthesized or generated audio belongs in Catacombs.
 
 ## Download these first

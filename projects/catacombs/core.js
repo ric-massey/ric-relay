@@ -179,7 +179,7 @@
        out of the pack as he starts; "none" if there is none. */
     function change(p = me) {
       if (p.out || p.dead || p.climb || p.squeeze || p.swap) return false; const k = p.bag.findIndex(t => t.what === "cells"); if (k < 0) return "none";
-      p.bag.splice(k, 1); const t = held(p); p.swapFor = t && t.what === "headlamp" ? t.id : null; p.swap = RULES.swap; p.busy = false; p.vx = p.vy = 0; return true;
+      p.bag.splice(k, 1); const t = held(p); p.swapFor = t && t.what === "headlamp" ? t.id : null; p.swap = RULES.swap; p.busy = false; p.vx = p.vy = 0; events.push({ type: "changing", who: p.id }); return true;
     }
     /* Strike a match: true if he had one. */
     function match(p) { const k = p.bag.findIndex(t => t.what === "matches" && t.n > 0); if (k < 0) return false; const b = p.bag[k]; b.n--; if (b.n <= 0) p.bag.splice(k, 1); events.push({ type: "match", who: p.id }); return true; }
@@ -196,7 +196,7 @@
       if (t.what === "headlamp") { if (p.use === t.id) { p.use = null; return "headoff"; } putOut(p); p.use = t.id; p.lamp = true; return t.charge > 0 ? "headon" : "headflat"; }
       if (t.what === "oil") { const L = p.bag.find(q => q.what === "lantern"); if (!L) return "nolantern"; if (L.oil > .99) return "full"; const give = Math.min(1 - L.oil, t.left); L.oil += give; t.left -= give; if (t.left <= .005) p.bag.splice(p.bag.indexOf(t), 1); return "filled"; }
       if (t.what === "candle" || t.what === "lantern") {
-        if (p.use === t.id) { t.lit = false; p.use = null; p.lamp = false; return "away"; }
+        if (p.use === t.id) { if (t.lit) events.push({ type: "extinguished", who: p.id }); t.lit = false; p.use = null; p.lamp = false; return "away"; }
         if (t.what === "lantern" && t.oil <= .005) return "dry";
         if (!match(p)) return "nomatch"; putOut(p); t.lit = true; p.use = t.id; p.lamp = false; events.push({ type: "lit", who: p.id, what: t.what }); return "lit";
       }
@@ -206,8 +206,8 @@
        again with a match. */
     function toggle(p = me) {
       if (p.dead || p.climb || p.out || p.swap) return null; const t = held(p);
-      if (t && (t.what === "candle" || t.what === "lantern")) { if (t.lit) { t.lit = false; return "out"; } if (t.what === "lantern" && t.oil <= .005) return "dry"; if (!match(p)) return "nomatch"; t.lit = true; events.push({ type: "lit", who: p.id, what: t.what }); return "lit"; }
-      if (cellOf(p) <= 0) return "dead"; p.lamp = !p.lamp; return p.lamp ? "on" : "off";
+      if (t && (t.what === "candle" || t.what === "lantern")) { if (t.lit) { t.lit = false; events.push({ type: "extinguished", who: p.id }); return "out"; } if (t.what === "lantern" && t.oil <= .005) return "dry"; if (!match(p)) return "nomatch"; t.lit = true; events.push({ type: "lit", who: p.id, what: t.what }); return "lit"; }
+      if (cellOf(p) <= 0) return "dead"; p.lamp = !p.lamp; events.push({ type: "switched", who: p.id }); return p.lamp ? "on" : "off";
     }
     /* Burn a candle or the lantern for dt: false once there is nothing left. */
     function burnOne(t, dt) { const L = RULES[t.what]; if (t.what === "candle") { t.left = Math.max(0, t.left - dt / L.burn); return t.left > 0; } t.oil = Math.max(0, t.oil - dt / L.burn); return t.oil > 0; }
@@ -272,7 +272,7 @@
     function land(f) {
       const T = RULES.throw, q = settle(levels[f.level], f.x1, f.y1, .08) || [f.x1, f.y1];
       if (f.what !== "bottle") { dropped.push({ kind: "item", id: "d" + f.thing.id + ":" + f.who + ":" + (time | 0), what: f.what, thing: f.thing, level: f.level, x: q[0], y: q[1], a: f.spin }); if (dropped.length > 400) dropped.shift(); }
-      events.push({ type: f.what === "bottle" ? "smash" : "landed", who: f.who, what: f.what, x: q[0], y: q[1] }); noise(f.level, q[0], q[1], T.loud[f.what]); if (mobs) mobs.landed(f.level, q[0], q[1]);
+      events.push({ type: f.what === "bottle" ? "smash" : "landed", who: f.who, what: f.what, x: q[0], y: q[1], level: f.level }); noise(f.level, q[0], q[1], T.loud[f.what]); if (mobs) mobs.landed(f.level, q[0], q[1]);
     }
     /* A noise at x, y heard `r` m off: the thing goes to it, and for a while is not listening for anybody else. */
     function noise(level, x, y, r) {
@@ -391,7 +391,7 @@
       p.body += wrap((p.squeeze ? p.face : p.look) - p.body) * (1 - Math.exp(-dt * 9));
       const went = Math.hypot(p.x - fx, p.y - fy); if (went > 1e-5) { p.wx = p.x - fx; p.wy = p.y - fy; }
       p.speed = dt ? went / dt : 0; p.walked += went; p.gait += went;
-      if (p.gait >= RULES.step) { p.gait -= RULES.step; p.steps++; const inWet = !!zone(l, p.x, p.y).wet; events.push({ type: "step", who: p.id, x: p.x, y: p.y, level: p.level, pace: input.pace || "walk", wet: inWet });
+      if (p.gait >= RULES.step) { p.gait -= RULES.step; p.steps++; const inWet = !!zone(l, p.x, p.y).wet; events.push({ type: "step", who: p.id, x: p.x, y: p.y, level: p.level, pace: input.pace || "walk", wet: inWet, floor: floorAt(l, p.x, p.y), crawl: p.crawl, squeeze: p.squeeze });
         // a footprint, left or right of the way he went; none in water, wet ones for a while after
         const a = Math.atan2(p.wy || 0, p.wx || 1e-9), side = p.steps % 2 ? 1 : -1, x = p.x - Math.sin(a) * side * .09, y = p.y + Math.cos(a) * side * .09, on = floorAt(l, x, y);
         if (p.prone > 0) { /* on his belly: no boot prints */ } else if (on === "water") { p.wetFeet = RULES.wetSteps; p.mudFeet = 0; ripples.push({ level: p.level, x, y, t: time, s: p.steps * 1.7 }); if (ripples.length > 200) ripples.shift(); }

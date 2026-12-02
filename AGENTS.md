@@ -935,12 +935,11 @@ nobody had linked was a page nobody could find.
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 87 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
   about it: **ask before making**. Its `README.md` has what he settled; the rules (`core.js`) never draw,
-  because a first-person view will share them. `projects/catacombs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It is a checklist only; Ric: "Don't make the sounds yet". `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; the washerwoman, the hooded men, the priest and his demon in batch 4; the one who hums, the red one, the wisp and the Borrowed in batch 5; the Choir, La Voisin, the White Lady, the cross and the totem in batch 6; from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
+  because a first-person view will share them. `projects/catacombs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It began as a checklist only (Ric: "Don't make the sounds yet"); his later implementation authorization and the first pass are recorded below. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; the washerwoman, the hooded men, the priest and his demon in batch 4; the one who hums, the red one, the wisp and the Borrowed in batch 5; the Choir, La Voisin, the White Lady, the cross and the totem in batch 6; from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
   top to the end through shafts: a change to `LEVELS` in `ground.js` that breaks either goes red.
   `projects/catacombs/SOUND-SOURCES-BATCH-1.md` holds 18 individually checked CC0 recording
   candidates for footsteps, water, clothing and movement (Ric requested online source research,
-  2026-12-01), with original download links and gaps; listening selection and audio implementation
-  are still pending.
+  2026-12-01), with original download links and gaps; the first recorded sound pass below draws from it.
   Ric then asked for links beside the matching items throughout `SOUND-CHECKLIST.md`, so that
   checklist is now the maintained source list. A second pass at unfinished items brings it to
   169 individually checked download sources/packs (168 CC0, one performer-dedicated public-domain
@@ -953,8 +952,8 @@ nobody had linked was a page nobody could find.
   from that gap list. The ending is a bell on entering
   the final hall, no discovery cue, silence during the ending, then music on leaving. These later
   decisions override older audio suggestions on the character cards; the checklist and nearest
-  README record them. The separate first-batch file is background. This is documentation/link
-  research only, not permission to make or implement sounds.
+  README record them. The separate first-batch file is background. That source research initially
+  authorized documentation and links only; Ric later authorized implementation, below.
   Ric then authorized downloading the current candidates (2026-12-01: "Download all of them
   please"). `projects/catacombs/sound-sources/README.md` is the local file index;
   `manifest.json` beside it records sources, licenses, cue mappings, versions and checksums,
@@ -964,7 +963,18 @@ nobody had linked was a page nobody could find.
   do not describe previews as original WAV/AIFF/FLAC downloads. Six retired sources are excluded.
   All 163 current sources/packs are downloaded locally (158.4 MiB), including 90 voice clips
   in the pack; checksums, audio structure and archive CRCs passed.
-  Download authorization does not assign any files to `sounds.js` or authorize audio creation.
+  Download authorization initially assigned no sounds. Ric then said **"Start implementing the sound please in catacombs"**
+  (2026-12-01), superseding the earlier "Don't make the sounds yet" restriction for this work.
+  `sounds.js` now plays 48 short recording cuts in `sounds/`: surface/pace footsteps, rung contacts,
+  pack/cloth handling, light/battery actions and thrown-object impacts at their landing positions.
+  `sounds/CREDITS.md` and `sounds/edits.json` credit the 15 CC0 sources, their preview versions and exact cuts;
+  `build-sounds.py --ffmpeg <path>` rebuilds them offline from the gitignored downloads. No runtime dependencies.
+  Dust uses gravel provisionally, concrete uses stone and careful steps use quieter walking takes;
+  crawling has no ordinary boot sounds. Cast/ambience/ending audio and detailed acoustics remain open.
+  The saved Sound slider mutes at zero. Playback uses one gesture-unlocked Web Audio context, bounded voices,
+  distance/floor checks and stereo position, with native Audio on `file://`; it keeps playing behind menus,
+  but stops on the surface, death, ending and hidden tabs. The rules emit events and never play audio or
+  spend their seeded dice on variants. `test/sounds.test.mjs` runs in `.github/checks.mjs`.
 - **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The

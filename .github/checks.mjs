@@ -67,8 +67,9 @@ const SUITES = [
   /* The Physics Sandbox was World Builder's physics half until 2026-11-25. Its
      settings, presets and conservation checks are seconds, so they run here. */
   ['physics-sandbox settings, presets and conservation', ['projects/physics-sandbox/test/physics.test.mjs']],
-  ['catacombs: nobody walks through stone, 100+ km, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
+  ['catacombs: nobody walks through stone, four floors, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
   ['catacombs page: dying, giving up, the far light and the pack', ['projects/catacombs/test/page.test.mjs']],
+  ['catacombs recorded sound and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['projects/physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['projects/physics-sandbox/test/shape.test.mjs']],
   ['physics-sandbox chemistry', ['projects/physics-sandbox/test/chemistry.test.mjs']],

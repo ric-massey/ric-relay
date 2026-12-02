@@ -10,12 +10,11 @@ nuns praying", "the doors closing", "footsteps on different grounds" and "a lant
 turning on". The praying nuns are covered under the Choir, card 16. Their exact
 character design remains the one on that card.
 
-**Checklist only. Ric: "Don't make the sounds yet" (2026-12-01).** Ric subsequently
+**Implementation authorized 2026-12-01: "Start implementing the sound please in catacombs".** Ric initially said "Don't make the sounds yet", then
 requested online source research, then asked for links beside the items throughout
 this checklist: "getting the links putting them next to the item they are covering".
 The download candidates now live beside their matching items below. The earlier
-[first batch shortlist](SOUND-SOURCES-BATCH-1.md) is background. Sound creation and
-game integration remain deferred. Ric later authorized **downloading** the current
+[first batch shortlist](SOUND-SOURCES-BATCH-1.md) is background. Ric later authorized **downloading** the current
 candidates: "Download all of them please" (2026-12-01). The local files and their
 versions are listed in [sound-sources/README.md](sound-sources/README.md), with
 source/license/checksum records in [the download manifest](sound-sources/manifest.json).
@@ -97,8 +96,13 @@ Freesound downloads are its public high-quality MP3 previews, and the two
 BigSoundBank downloads are public player MP3s; these are compressed copies, not the
 original uploaded files. Commons provides the original chant/choir recordings and
 OpenGameArt the original voice-pack ZIP. The local index distinguishes each version.
-Six retired references are excluded. No sounds were generated, edited or assigned
-to game cues. Every implementation task remains unchecked. Source IDs below link to the actual sound pages; the
+Six retired references are excluded. The first implementation now ships 48 recording
+cuts: surface/pace footsteps, climbing contacts, pack/cloth handling, light/battery
+actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
+[first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
+Checked items below mean a first playable implementation, not final mix approval.
+Careful footsteps, concrete, creature sounds, ambience and detailed acoustics remain open.
+Source IDs below link to the actual sound pages; the
 [download source index](#download-sources) records creators and known limitations.
 A matching source for one movement does not provide a character's entire voice or
 footstep set. Radio captures and live choir performances without clear rights to
@@ -109,22 +113,22 @@ restrictions were also excluded despite their CC0 labels.
 
 ### Footsteps on different ground
 
-- [ ] Normal boots on dusty quarry floor. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
+- [x] Normal boots on dusty quarry floor. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
 - [ ] Careful steps on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
-- [ ] Running on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
-- [ ] Normal boots on exposed stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate).
+- [x] Running on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
+- [x] Normal boots on exposed stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate).
 - [ ] Careful steps on stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate). Careful steps need a suitably quiet contact, not just slower playback.
-- [ ] Running on stone. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
+- [x] Running on stone. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
 - [ ] Normal boots on bunker concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) (CC0; candidate). Recorded basement boots; choose quieter contacts for careful pace.
 - [ ] Careful steps on concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) (CC0; candidate). Recorded basement boots; choose quieter contacts for careful pace.
 - [ ] Running on concrete, with sharper reflections. — [S037](https://bigsoundbank.com/fast-steps-on-concrete-s1319.html) (CC0; candidate). Recorded concrete run outdoors.
-- [ ] Walking through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
+- [x] Walking through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
 - [ ] Pulling a boot free of mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
 - [ ] Careful movement through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
-- [ ] Running through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
-- [ ] Walking through standing water. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
+- [x] Running through mud. — [S088](https://freesound.org/people/Nox_Sound/sounds/548384/) (CC0; candidate). Select gentle contacts for careful movement; suction needs audition.
+- [x] Walking through standing water. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [ ] Careful wading. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
-- [ ] Running through water with larger splashes. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
+- [x] Running through water with larger splashes. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [ ] Entering water from dry ground. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [ ] Stepping out of water. — [S135](https://freesound.org/people/obin/sounds/192414/) + [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S133](https://bigsoundbank.com/shoes-in-the-water-s0690.html) (CC0; candidate). Choose the correct depth and gait; excerpt splash transitions.
 - [ ] Wet boots continuing onto dry stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) + [S008](https://freesound.org/people/SpliceSound/sounds/338106/) (CC0; layer material). Wet-sole layer; barefoot wet tile is a material substitute.
@@ -132,7 +136,7 @@ restrictions were also excluded despite their CC0 labels.
 - [ ] Loose gravel shifting underfoot where that ground exists. — [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; candidate). Use scrape/scuff sections for stops and turns.
 - [ ] A stopping step after running. — [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) + [S128](https://freesound.org/people/Nox_Sound/sounds/555868/) (CC0; candidate). Use scrape/scuff sections matching the actual floor; these are alternatives.
 - [ ] Small boot adjustments when turning in place, if movement warrants it. — [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) + [S128](https://freesound.org/people/Nox_Sound/sounds/555868/) (CC0; candidate). Use scrape/scuff sections matching the actual floor; these are alternatives.
-- [ ] Material transitions without restarting or doubling a footstep. — Playback behaviour; no separate audio download.
+- [x] Material transitions without restarting or doubling a footstep. — Playback behaviour; no separate audio download.
 
 Use multiple performances per surface and pace. Match footfalls to actual movement
 and gait; no walking sounds while stationary or ordinary boot steps during a crawl.
@@ -173,7 +177,7 @@ and gait; no walking sounds while stationary or ordinary boot steps during a cra
 ### Shafts and ladders
 
 - [ ] Grabbing an iron rung. — [S077](https://freesound.org/people/alec_mackay/sounds/463658/) + [S076](https://freesound.org/people/alec_mackay/sounds/463649/) (CC0; layer material). Select individual rung/grip/creak contacts.
-- [ ] Boots landing on successive rungs. — [S077](https://freesound.org/people/alec_mackay/sounds/463658/) + [S076](https://freesound.org/people/alec_mackay/sounds/463649/) (CC0; layer material). Select individual rung/grip/creak contacts.
+- [x] Boots landing on successive rungs. — [S077](https://freesound.org/people/alec_mackay/sounds/463658/) + [S076](https://freesound.org/people/alec_mackay/sounds/463649/) (CC0; layer material). Select individual rung/grip/creak contacts.
 - [ ] Alternating hand grips. — [S077](https://freesound.org/people/alec_mackay/sounds/463658/) + [S076](https://freesound.org/people/alec_mackay/sounds/463649/) (CC0; layer material). Select individual rung/grip/creak contacts.
 - [ ] Ladder or rung creaks. — [S077](https://freesound.org/people/alec_mackay/sounds/463658/) + [S076](https://freesound.org/people/alec_mackay/sounds/463649/) (CC0; layer material). Select individual rung/grip/creak contacts.
 - [ ] Pack brushing the shaft wall. — [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S035](https://freesound.org/people/sdavega/sounds/881570/) (CC0; layer material).
@@ -227,21 +231,21 @@ and injury without implying a stamina meter.
 
 ### Flashlight and headlamp
 
-- [ ] Flashlight switch on. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
-- [ ] Flashlight switch off. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
+- [x] Flashlight switch on. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
+- [x] Flashlight switch off. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
 - [ ] Handling the flashlight. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling/strap layer; no switch sound unless actually pressed.
 - [ ] Lowering it for the pack, searching, crawling or squeezing. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling/strap layer; no switch sound unless actually pressed.
 - [ ] Raising it again. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling/strap layer; no switch sound unless actually pressed.
-- [ ] Opening the battery compartment. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
+- [x] Opening the battery compartment. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
 - [ ] Removing depleted batteries. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
 - [ ] Batteries knocking together in the hand. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
 - [ ] Inserting replacements. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
-- [ ] Closing the compartment. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
+- [x] Closing the compartment. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
 - [ ] The switch or contact as light returns. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
 - [ ] An unsuccessful switch attempt with dead batteries. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
 - [ ] Handling or putting on the headlamp. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling/strap layer; no switch sound unless actually pressed.
-- [ ] Headlamp switch on. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
-- [ ] Headlamp switch off. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
+- [x] Headlamp switch on. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
+- [x] Headlamp switch off. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). Switch action only; no electronic failure beep.
 - [ ] Replacing the headlamp batteries. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; layer material). Calculator cells and controller-cover substitutes.
 - [ ] Putting the headlamp away. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling/strap layer; no switch sound unless actually pressed.
 
@@ -254,12 +258,12 @@ handling should fit that interval.
 - [ ] Opening the matchbox. — [S085](https://freesound.org/people/ken788/sounds/386771/) + [S084](https://freesound.org/people/JarredGibb/sounds/248238/) (CC0; candidate).
 - [ ] Matches shifting inside. — [S084](https://freesound.org/people/JarredGibb/sounds/248238/) (CC0; candidate).
 - [ ] Taking out a match. — [S084](https://freesound.org/people/JarredGibb/sounds/248238/) (CC0; candidate).
-- [ ] Striking a match. — [S083](https://freesound.org/people/JarredGibb/sounds/248236/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; layer material). Isolate the match/wick portion.
+- [x] Striking a match. — [S083](https://freesound.org/people/JarredGibb/sounds/248236/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; layer material). Isolate the match/wick portion.
 - [ ] The match catching. — [S083](https://freesound.org/people/JarredGibb/sounds/248236/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; layer material). Isolate the match/wick portion.
 - [ ] Its brief close flame. — [S083](https://freesound.org/people/JarredGibb/sounds/248236/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; layer material). Isolate the match/wick portion.
 - [ ] Lighting a candle. — [S083](https://freesound.org/people/JarredGibb/sounds/248236/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; layer material). Wick source includes a gas lighter; omit that part.
-- [ ] Blowing or snuffing a candle out. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate). Choose a tiny close excerpt; do not exaggerate candles.
-- [ ] Running extinguishing a candle. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate). Choose a tiny close excerpt; do not exaggerate candles.
+- [x] Blowing or snuffing a candle out. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate). Choose a tiny close excerpt; do not exaggerate candles.
+- [x] Running extinguishing a candle. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate). Choose a tiny close excerpt; do not exaggerate candles.
 - [ ] Setting a burning candle down. — [S140](https://freesound.org/people/Vrymaa/sounds/734665/) + [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; layer material). Small handling and wick layers.
 - [ ] Picking a burning candle up. — [S140](https://freesound.org/people/Vrymaa/sounds/734665/) + [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; layer material). Small handling and wick layers.
 - [ ] A tiny wick sputter as a candle finishes, if used. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate). Choose a tiny close excerpt; do not exaggerate candles.
@@ -288,9 +292,9 @@ Ordinary candles should be almost inaudible, including when many are in a room.
 ### Pack and item handling
 
 - [ ] Pulling the pack around. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
-- [ ] Opening it. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
+- [x] Opening it. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
 - [ ] Searching its pockets. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
-- [ ] Closing it. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
+- [x] Closing it. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
 - [ ] Putting it back on. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
 - [ ] Lifting an item from a pocket. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
 - [ ] Returning an item. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
@@ -409,14 +413,14 @@ progress instead of playing one short cue for the entire container.
 - [ ] Taking a throwable out. — [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate).
 - [ ] The throwing arm moving. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S121](https://freesound.org/people/Nightflame/sounds/422513/) (CC0; layer material). Arm/cloth motion; keep whoosh restrained.
 - [ ] Releasing the object. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S121](https://freesound.org/people/Nightflame/sounds/422513/) (CC0; layer material). Arm/cloth motion; keep whoosh restrained.
-- [ ] Bottle impact and glass breaking. — [S058](https://freesound.org/people/dasebr/sounds/212698/) (CC0; candidate).
-- [ ] Glass fragments scattering and settling. — [S058](https://freesound.org/people/dasebr/sounds/212698/) (CC0; candidate).
-- [ ] Tin can impact. — [S022](https://freesound.org/people/IENBA/sounds/658475/) (CC0; candidate).
-- [ ] Tin bouncing. — [S022](https://freesound.org/people/IENBA/sounds/658475/) (CC0; candidate).
+- [x] Bottle impact and glass breaking. — [S058](https://freesound.org/people/dasebr/sounds/212698/) (CC0; candidate).
+- [x] Glass fragments scattering and settling. — [S058](https://freesound.org/people/dasebr/sounds/212698/) (CC0; candidate).
+- [x] Tin can impact. — [S022](https://freesound.org/people/IENBA/sounds/658475/) (CC0; candidate).
+- [x] Tin bouncing. — [S022](https://freesound.org/people/IENBA/sounds/658475/) (CC0; candidate).
 - [ ] Tin rolling and rattling to a stop. — [S024](https://freesound.org/people/21100375/sounds/593129/) (CC0; candidate).
-- [ ] Skull impact. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S016](https://freesound.org/people/Wigglesworth/sounds/837032/) (CC0; layer material). Bone material; no literal skull roll selected.
+- [x] Skull impact. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S016](https://freesound.org/people/Wigglesworth/sounds/837032/) (CC0; layer material). Bone material; no literal skull roll selected.
 - [ ] Skull bouncing or rolling. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S016](https://freesound.org/people/Wigglesworth/sounds/837032/) (CC0; layer material). Bone material; no literal skull roll selected.
-- [ ] Bone impact. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S016](https://freesound.org/people/Wigglesworth/sounds/837032/) (CC0; layer material). Bone material; no literal skull roll selected.
+- [x] Bone impact. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S016](https://freesound.org/people/Wigglesworth/sounds/837032/) (CC0; layer material). Bone material; no literal skull roll selected.
 - [ ] Bone skittering and settling. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S016](https://freesound.org/people/Wigglesworth/sounds/837032/) (CC0; layer material). Bone material; no literal skull roll selected.
 - [ ] Close-wall impact versions. — Reuse the actual material impact with distance and room processing.
 - [ ] Distant landing versions. — Reuse the actual material impact with distance and room processing.
@@ -1181,7 +1185,7 @@ what is happening in the live world.
 - [ ] Warning sounds remain audible over ambience and music. — Playback behaviour; no separate audio download.
 - [ ] Multiple nearby sources have sensible limits. — Playback behaviour; no separate audio download.
 - [ ] Repeated sounds use alternate performances and sensible spacing. — Playback behaviour; no separate audio download.
-- [ ] Footsteps stop when movement stops. — Playback behaviour; no separate audio download.
+- [x] Footsteps stop when movement stops. — Playback behaviour; no separate audio download.
 - [ ] Short actions do not start duplicate overlapping loops. — Playback behaviour; no separate audio download.
 - [ ] Loops stop when their source is gone or its action ends. — Playback behaviour; no separate audio download.
 - [ ] Audio starts promptly enough to match impacts and close-ups. — Playback behaviour; no separate audio download.

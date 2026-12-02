@@ -3,7 +3,7 @@
 A game being built. Your brother went into the Paris catacombs and you go in after him. What is
 here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 87 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
-part that is not mapped, and an end at the bottom. No sound yet, no story yet, and nobody else in it:
+part that is not mapped, and an end at the bottom. A first recorded sound pass, no story yet, and nobody else in it:
 the rules take any number of players, but nothing connects them over a network. Ric is particular about this
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
@@ -12,8 +12,8 @@ Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `la
 
 The audio backlog is [SOUND-CHECKLIST.md](SOUND-CHECKLIST.md), covering actions,
 surfaces, each character's footsteps, attacks and voice, the Choir's praying, doors,
-lights and the full designed cast. Checklist only (Ric, 2026-12-01: "Don't make the
-sounds yet"); it does not authorize creating or implementing audio.
+lights and the full designed cast. Ric initially said "Don't make the sounds yet";
+on 2026-12-01 he authorized implementation: "Start implementing the sound please in catacombs".
 
 Ric subsequently authorized downloads (2026-12-01: "Download all of them please").
 [sound-sources/README.md](sound-sources/README.md) indexes the local candidates and
@@ -26,8 +26,8 @@ All 163 currently assigned sources/packs are downloaded (158.4 MiB), including t
 HQ MP3 previews and BigSoundBank files are public player MP3s; neither is the
 original uploaded WAV/AIFF/FLAC. Commons recordings and the OpenGameArt voice-pack
 ZIP are original downloads. Six retired references are excluded. Files are not
-processed or wired into `sounds.js`; track selection and audio implementation
-remain separate work.
+all shipped: only the selected first-pass cuts are wired into `sounds.js` and committed
+in `sounds/`. The remaining candidates stay local, for later selection.
 
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
@@ -39,8 +39,7 @@ French voice material, warnings, female attack takes and more specific object an
 movement recordings. Direct matches, incomplete references, playback rules and
 open voice decisions stay distinguished. Earlier references retired by Ric's later
 decisions remain marked as unassigned in the source index. These are
-description-and-license-checked candidates; listening selection and implementation
-are still pending.
+description-and-license-checked candidates; most still await selection and implementation.
 
 Ric settled the former 13 unresolved entries on 2026-12-01: cataphiles mostly ignore
 you, so no planned conversation, gossip or spoken directions; La Voisin is silent
@@ -54,13 +53,48 @@ a CC0 gibberish/whisper recording for later audition. The ending gets a bell on
 entering the final hall, no sound for finding the pack/light, silence during the
 ending, and music when leaving, with that music undecided. These later decisions
 override older voice/dialogue suggestions on the character cards. They are
-recorded direction; audio creation and gameplay changes remain deferred.
+recorded direction; the first sound pass below implements none of that deferred dialogue or ending music.
 
 [SOUND-SOURCES-BATCH-1.md](SOUND-SOURCES-BATCH-1.md) keeps the earlier 18 CC0 recording
 candidates for the first audio step: footsteps, water, clothing and movement,
 including ladders. Ric requested source research later on 2026-12-01; the file has
 original download links, individual license checks, proposed uses and remaining
-gaps. Listening selection, audio creation and game integration are still pending.
+gaps. The first implementation below draws from those movement sources.
+
+## Recorded sound, first pass (2026-12-01)
+
+Ric: "Start implementing the sound please in catacombs". `sounds.js` now plays 48
+short, local recording cuts: walking/running on stone, dust, mud and water; quieter
+walking for careful steps and squeezes; iron rung contacts during climbing; pack
+opening/closing; cloth on squeeze/crawl transitions; flashlight clicks, matches,
+extinguishing a flame, opening/closing the battery compartment; and bottles, tins
+and bones landing. These follow actual rule events, with no changes to movement,
+enemy hearing, resources or the world's seeded dice. Crawling does not play boots.
+Dust uses gravel provisionally; concrete currently uses the stone set. Dedicated
+careful performances, wet-sole layers, crawling, creature sounds, ambience, room
+acoustics and ending music remain on the checklist.
+
+The Settings sound slider is saved in this browser; zero mutes immediately. A
+gesture unlocks one Web Audio context and warms the short clips. Voices are capped
+at 32, variants rotate, distance reduces volume, other floors are silent, and world
+sounds pan left/right with the fixed top-down camera. Pending downloads cannot
+replay old footsteps or survive leaving. Menus and the pack keep the live world's
+audio; the surface, death, ending and hidden tabs stop it. Native Audio provides
+the `file://` fallback (without stereo panning); the game also works without audio
+support or with a failed clip. Use a local server for full Web Audio playback.
+
+`sounds/CREDITS.md` credits the 15 CC0 source recordings. `sounds/edits.json`
+records exact cuts, level changes and output checksums. They are cut from the
+downloaded public HQ MP3 previews, **not original WAV/FLAC masters**. The builder
+`python projects/catacombs/build-sounds.py --ffmpeg /path/to/ffmpeg` is an offline
+asset tool using Python's standard library and FFmpeg; the game needs no build or
+dependencies. The committed WAVs are mono 22.05 kHz PCM, about 1.5 MiB total.
+The cuts and mix are a first pass for Ric to review in play, not a final listening approval.
+
+`node projects/catacombs/test/sounds.test.mjs` checks the real clip manifest and
+checksums, surface/pace routing, private cues, floors, distance, voice bounds,
+loop cleanup, mute, decode cancellation and successful/failed rule actions. It runs
+in `.github/checks.mjs` alongside the existing page and walk tests.
 
 ## What Ric has settled (2026-11-30)
 
@@ -774,6 +808,9 @@ friend's model the same frames. Then put it back on card 9 (load `table.json` in
 | `closeups/` | the close-ups' pictures and `meta.js`. **Generated** by `make-closeups.mjs` from the mockup's `closeups.json`, never edited |
 | `graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `index.html` | entrance, controls, menu, settings |
+| `sounds.js`, `sounds/` | playback, selected recording cuts, credits and edit record; unassigned cues stay silent |
+| `build-sounds.py` | offline cuts from the gitignored local sources; no runtime dependency |
+| `test/sounds.test.mjs` | shipped clip integrity and playback lifecycle |
 | `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about three and a half minutes on Ric's desktop |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, dragging. Seconds |
 
@@ -841,7 +878,7 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   on the entrance and in the menu.
 - **Online play is not built.** It needs a server that runs the rules for everybody (the site's
   Worker could hold one in a Durable Object) and a deploy. Until then each page is its own world.
-- The page has no sound. Ric's rule for KONDRITE is recordings people made, never synthesised;
-  ask him before assuming it holds here.
+- The first sound pass uses recordings people made. No decision has been made that KONDRITE's
+  recordings-only rule applies to every future Catacombs sound; do not invent that restriction.
 
 The page leaves out `assets/visit.js` on purpose while it is unlisted.

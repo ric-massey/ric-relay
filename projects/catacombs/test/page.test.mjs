@@ -92,6 +92,6 @@ function pack() {
 /* ---- the close-ups and every script parse ----  the pictures are the mockup's (make-closeups.mjs), and a script that
    does not parse leaves the page saying it needs WebGL, which no other test here would notice (it happened, 2026-12-01) */
 { let same = true; try { execFileSync('node', [fileURLToPath(at('make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
-  const bad1 = ['ground.js', 'mobs.js', 'core.js', 'closeup.js', 'things2d.js', 'person2d.js', 'view2d.js', 'graffiti.js', 'papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
+  const bad1 = ['ground.js', 'mobs.js', 'core.js', 'closeup.js', 'sounds.js', 'things2d.js', 'person2d.js', 'view2d.js', 'graffiti.js', 'papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
   ok(!bad1.length, `every script the page loads parses (${bad1.join(', ') || 'all'})`); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');

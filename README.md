@@ -454,7 +454,7 @@ belong here.
 ## Checking your work
 
 There is no build. There is a test runner: `node .github/checks.mjs` runs every quick
-suite in the repo in a couple of seconds, `--slow` adds the two games' simulations, and
+suite in the repo in parallel (several minutes; the simulations dominate), `--slow` adds the longer simulations, and
 `.github/workflows/checks.yml` runs it on every push. So: run that, serve the folder,
 and open the pages you touched.
 
@@ -468,6 +468,7 @@ Or one suite at a time:
 ```bash
 node projects/kondrite/test/smoke.js
 node projects/kondrite/test/campaign.js
+node projects/catacombs/test/sounds.test.mjs
 node worker/test.mjs
 node projects/climbing/test/parse-parity.js
 for t in projects/offramp/test/*.test.js; do node "$t" || break; done

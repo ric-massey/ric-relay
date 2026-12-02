@@ -162,6 +162,7 @@ body.in .relay-return{display:none!important}
   <p class="src">The map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
   <div><div id="sset"><h3>Settings</h3>
+    <label class="row"><span>Sound<small>silent at zero</small></span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Sound volume"></label>
     <label class="row"><span>Brightness</span><input id="gain" type="range" min="0.7" max="1.8" step="0.05"></label>
     <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="10" max="17" step="0.5"></label>
     <label class="row"><span>Steady light<small>no flicker</small></span><input id="steady" type="checkbox"></label>
@@ -194,8 +195,8 @@ $("keys").innerHTML = (touch
   ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
   : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use it); drag something off the pack to put it down"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
 /* settings, kept in this browser */
-const set = { gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
-try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
+const set = { volume: .7, gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
+try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
 const saveSet = () => { try { localStorage.setItem("catacombs:settings", JSON.stringify(set)); } catch (e) {} };
 $("gain").value = set.gain; $("across").value = set.across; $("steady").checked = set.steady; $("cups").value = set.cups; $("cups").onchange = e => { set.cups = e.target.value; saveSet(); };
 /* The close-ups (closeup.js): the mockup's pictures, Full, Still picture or Off. */
@@ -275,14 +276,14 @@ const dialer = $("dialer"), dialnum = $("dialnum");
 function asked(on) { dialer.hidden = !on; if (on) { dialnum.value = ""; setTimeout(() => dialnum.focus && dialnum.focus(), 0); } }
 function ask() { if (dialer.hidden) return; const v = dialnum.value; asked(false); if (dialnum.blur) dialnum.blur(); world.mobs.dial(world.me, v); }
 $("dialgo").onclick = ask; dialnum.onkeydown = e => { if (e.key === "Enter") ask(); if (e.key === "Escape") asked(false); };
-/* The place for the sounds (sounds.js): a cue plays only if a file has been listed for it; nothing plays until then. */
-const Sounds = (() => { const S = self.CatacombsSounds || { CUES: {}, FILES: {}, EVENTS: {} }, loops = new Map();
-  const vol = (c, x, y, level) => { const p = world.me, cue = S.CUES[c] || {}; if (level != null && level !== p.level) return 0; const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y), far = cue.far || 10; return d > far ? 0 : 1 - d / far; };
-  const make = c => { const f = S.FILES[c]; if (!f || typeof Audio === "undefined") return null; return new Audio("sounds/" + f); };
-  function play(c, x, y, level) { const v = vol(c, x, y, level), a = v ? make(c) : null; if (!a) return; a.volume = v; a.play().catch(() => {}); }
-  function keep(list) { const seen = new Set(); for (const o of list) { seen.add(o.id); let a = loops.get(o.id); if (!a) { a = make(o.name); if (!a) continue; a.loop = true; loops.set(o.id, a); a.play().catch(() => {}); } a.volume = vol(o.name, o.x, o.y); }
-    for (const [id, a] of loops) if (!seen.has(id)) { a.pause(); loops.delete(id); } }
-  return { play, keep, S }; })();
+/* Playback reads the rules' events; it never changes the world or consumes its dice. */
+const Sounds = self.CatacombsSounds ? self.CatacombsSounds.create({ listener: () => world.me }) : { play() {}, keep() {}, tick() {}, event() {}, unlock() {}, stop() {}, active() {}, setVolume() {} };
+Sounds.setVolume(set.volume); $("volume").value = set.volume;
+$("volume").oninput = e => { set.volume = +e.target.value; Sounds.setVolume(set.volume); saveSet(); };
+addEventListener("pointerdown", () => Sounds.unlock()); addEventListener("keydown", () => Sounds.unlock());
+document.addEventListener("visibilitychange", () => { Sounds.active(!document.hidden && ["play", "pause"].includes(state)); });
+addEventListener("pagehide", () => Sounds.stop());
+let rungTime = 0, packSound = false;
 /* Throwing, and laying a trail (step 4, 2026-12-01). */
 const throwOne = id => { if (state !== "play") return; const w = world.hurl(world.me, id); if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); };
 const layOne = () => { if (state !== "play" || papers.showing) return; const w = world.mark(world.me); if (!w) say("You have nothing to lay down.", 2.5); buttons(); };   // the "put" event says where it lies
@@ -335,9 +336,9 @@ function frame(now) {
   // there is one world and it does not wait: it goes on behind every menu
   world.me.busy = !!papers.showing && papers.showing !== "choose" && papers.showing !== "search"; acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 14) { world.tick(1 / 120, input()); acc -= 1 / 120; } if (n >= 14) acc = 0;
   for (const e of world.take()) {
-    if (e.type === "sound") { const own = (Sounds.S.CUES[e.name] || {}).own; if (e.who == null ? !own : e.who === world.me.id) Sounds.play(e.name, e.x, e.y, e.level); continue; }
+    Sounds.active(["play", "pause"].includes(state)); Sounds.event(e, world);
+    if (e.type === "sound") continue;
     if (e.who !== world.me.id) continue;
-    if (Sounds.S.EVENTS[e.type]) Sounds.play(Sounds.S.EVENTS[e.type], world.me.x, world.me.y, world.me.level);
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
     else if (e.type === "killed") { if (state === "pause") go("play"); $("over").classList.add("on"); buttons(); }
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
@@ -378,7 +379,15 @@ function frame(now) {
     else if (e.type === "got") buttons();
     else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); if (state !== "title") choose(died ? "Choose where to go in again." : "You're out. Choose where to go back in."); $("fade").classList.remove("on"); }, died ? 300 : 700); }
   }
-  papers.tick(dt); Sounds.keep(state === "play" && !world.me.out && world.mobs ? world.mobs.going(world.me.level) : []); if (state === "title" || state === "menu") { titleLight(dt, clock); return; } if (world.me.out) return;
+  papers.tick(dt);
+  // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
+  const audible = ["play", "pause"].includes(state) && !world.me.out && !world.me.dead;
+  Sounds.active(audible); Sounds.keep(audible && world.mobs ? world.mobs.going(world.me.level).map(o => ({ ...o, level: world.me.level })) : []);
+  const packNow = audible && !!papers.showing && papers.showing !== "choose" && papers.showing !== "search";
+  if (packNow !== packSound) { if (audible) Sounds.play(packNow ? "pack-open" : "pack-close"); packSound = packNow; }
+  if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
+  Sounds.tick();
+  if (state === "title" || state === "menu") { titleLight(dt, clock); return; } if (world.me.out) return;
   at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby() : null;
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
@@ -388,7 +397,7 @@ function frame(now) {
   else if (o && !touch) { const w = o.kind === "well" ? (o.down ? "E: go down" : "E: climb up") : o.kind === "way" ? "E: climb back out" : o.kind === "item" ? `E: pick up the ${named(o.what)}` : o.search ? `E: ${VERB[o.search]}` : o.kind === "shaft" ? "E: look up the shaft" : "E: the steps"; if (w) { $("say").textContent = w; $("say").classList.add("on"); } else $("say").classList.remove("on"); } else $("say").classList.remove("on");
 }
 requestAnimationFrame(frame);
-self.CATACOMBS = { get world() { return world; }, view, papers, set, go, get state() { return state; } };   // for tests and the console
+self.CATACOMBS = { get world() { return world; }, view, papers, sounds: Sounds, set, go, get state() { return state; } };   // for tests and the console
 })();
 </script>
 <script src="../relay-return.js" data-home="../../index.html"></script>

@@ -1,7 +1,9 @@
 # Catacombs downloaded sound candidates
 
 Ric authorized these downloads on 2026-12-01: "Download all of them please".
-This folder holds audition/source material; no files are assigned to the game.
+This folder holds audition/source material. Ric subsequently authorized implementation
+(2026-12-01: "Start implementing the sound please in catacombs"); selected cuts now
+ship in [../sounds/](../sounds/CREDITS.md), with exact edits and credits there.
 
 Downloaded **163 of 163 current sources/packs**
 (158.4 MiB). The six retired checklist references are excluded.
@@ -27,7 +29,9 @@ worldwide to the public domain with an unrestricted-use fallback grant.
 [S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).
 
 `files/` is local and gitignored. The manifest, index and downloader are tracked.
-The recordings have not been trimmed, processed, listening-approved, or integrated.
+The source downloads are unchanged. Fifteen sources supply the first 48 trimmed
+game clips; the other candidates remain unassigned. Final listening approval and
+the rest of the audio backlog remain open.
 
 To resume missing downloads or verify/reuse files already present, run from the repo root:
 
