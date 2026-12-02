@@ -590,7 +590,8 @@
       for (const t of levels[p.level].around(p.x, p.y, 13)) if (t.light) o.push({ x: t.x, y: t.y, r: t.light.r, i: t.light.i, c: t.light.c, s: t.s });
       // a candle or a lantern somebody is carrying, his own included, and one put down still burning
       for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const L = RULES[held(q).what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: L.c, s: .13 + q.id * .29 }); } }
-      if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 14) o.push(m);
+      // 17, not 14: the wisp shows 12 to 16 m off, and past 14 its light was dropped here (found 2026-12-02)
+      if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 17) o.push(m);
       for (const d of dropped) if (d.thing && d.thing.lit && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 13) { const L = RULES[d.what]; o.push({ x: d.x, y: d.y, r: L.r, i: L.i * Math.min(1, fuelOf(d.thing) * 10), c: L.c, s: (d.x * 7.3 + d.y) % 1 }); }
       return o.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - a.r * .5 - Math.hypot(b.x - p.x, b.y - p.y) + b.r * .5).slice(0, n);
     }

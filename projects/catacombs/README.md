@@ -1,7 +1,7 @@
 # Catacombs
 
 A game being built. Your brother went into the Paris catacombs and you go in after him. What is
-here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 101 km of
+here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 100 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
 part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, no story yet:
 single-player and player-hosted multiplayer use the same rules (see Playing together). Ric is particular about this
@@ -468,7 +468,8 @@ Batch 1 is everything that comes to you, in `mobs.js`:
   running, and only where it can be: no buried man or swallower in the bunkers' concrete, no swallower on the fourth
   floor, no wax man in the flooded part. A real scare is one of them noticing you, coming at you or touching you, your
   light finding it inside 5 m, or getting away from it. The clock waits while one is after you, and nothing comes on the
-  first floor or on the surveyed sheets.
+  first floor or on the surveyed sheets. Since 2026-12-02 it comes in residents' districts too: most of the second
+  floor is somebody's now (below), and keeping it out would have all but ended it there.
 - **The thing** (54): the changes above, under "Why it is like this".
 - **The buried man** (50): he feels your steps through the stone (not standing still, not in water, not in the middle of
   a wide gallery; careful steps take him twice as long), then the wall just ahead of you bulges and runs with grit for
@@ -674,12 +675,22 @@ The rest of the second floor that needs no words:
 Ric: "Push everything. When your at 99% on tokens or you finish": so the batches go on without stopping to play each,
 and are pushed as they are done. Batch 2 is the second floor's own scares, and the districts they live in:
 
-- **Whose district is whose** (`claim`, `ownerAt` in `mobs.js`): drawn from the world's dice when it starts and kept, so
-  it can be learned, told and marked. The Seven gets one tunnel district (remote, trodden or work) and the man reading
-  one district of the old workings, both on the second floor; every bone district on any floor below the first is the
-  wall dead's. A district is kept with points that really lie in it, because the district map is warped by noise and
-  its centre can be outside it. Later residents claim theirs the same way without moving these. Nothing on the scare
-  clock comes to you while you are in somebody's district.
+- **Whose district is whose** (`claim`, `ownerAt` in `mobs.js`): the same in every game, as the ground is (`SEAT`;
+  Ric, 2026-12-02: "Residents should claim the same spots each multiplayer game"), so it can be learned, told and
+  marked. Where in the district each one stands is the same every game too. Every bone district on any floor below
+  the first is the wall dead's. A district is kept with points that really lie in it, because the district map is
+  warped by noise and its centre can be outside it. (The scare clock kept out of residents' districts until
+  2026-12-02; see above.)
+- **The second floor is mostly lived in** (`copies` in `mobs.js`; Ric, 2026-12-02: "the empty ground should be mostly
+  full with like maybe 20% nothing", "Cuz your not always positively running into the mobs in areas that have them",
+  and "Copies of everyone"). Past the one of each, about three districts in four get a copy (`seven~3`) of a
+  resident their kind of place suits (`SUITS`): the Seven and the two women where the ways are tight and turn hard
+  (raw, the Hagues grid, cracks, the lattice; the braids and canyons for some), the man reading where there are rooms,
+  the Ankou where it is wide (galleries, tubes), an acolyte anywhere in his part. The wrong part and a district in four
+  are left to nobody. Measured: 19% of the floor's open ground is nobody's and not the hum's, the same in every game,
+  and all 112 of them (the seven firsts and their copies) are there when somebody comes. Before, it was 69%, with
+  places 236 m from anybody's ground. Each copy is a whole one: a Lady's leave and an Ankou who knows you are that
+  copy's alone. Floors 3 and 4 are as they were.
 - **The Seven** (45): a black dot the size of a football in a tight tunnel of his district. Touch him and he unfolds,
   seven legs, and comes through anything at up to 5.4 m/s (twice your run), going at a light he can see from 17 m, else
   by sound (running 20 m, walking 11, careful 5, still never). He needs 4 m to get up to speed, and at speed he cannot
@@ -711,7 +722,7 @@ biggest", then "keep the real map just make floor 4 a bit smaller then floor 1",
 | Floor | `LEVELS` | What it is | Tunnel |
 |---|---|---|---|
 | 1 | 0 | the survey's upper sheet and nothing else (`bare`: the seed digs nothing there) | 5.4 km, measured |
-| 2 | 1 | the lower quarry, and the **old workings** in big patches of it, in kinds of place since 2026-12-02 (below) | 65 km |
+| 2 | 1 | the lower quarry, and the **old workings** in big patches of it, in kinds of place since 2026-12-02 (below) | 64 km |
 | 3 | 2 | **flooded**, and the **war's bunkers** in big patches of it, dry and concrete | 26 km |
 | 4 | 3 | **underneath**, where the end is, laid out like floor 1 since 2026-12-02 (below) | 4.5 km |
 
@@ -776,7 +787,7 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
     body through side on broke the walk test's count of what joins; and `district()` keeps the answer for the
     middle of each 2 m square, not for whichever spot in it was asked first, which had made the ground depend on
     the order it was dug in. Residents take only districts with real ground in them (six of the 9 m sample points),
-    and which they take is drawn with the game in `h32`'s second place: in its third, games 4 and 5 drew the same.
+    and which they take is the same in every game (`SEAT`).
     The big halls stand in the cave kinds too (a hall there is where the roof came down), but not in the laid-out
     ones (`BUILT`).
   - **Inspectors' passages** (`LEVELS[1].ways`) run dead straight across the floor through all of them, in dressed

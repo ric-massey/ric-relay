@@ -85,6 +85,9 @@
 
   function create(w) {
     const R = w.RULES, rnd = w.rnd, now = w.now, events = w.events;
+    // Where everybody lives and where in it they stand is the same in every game, as the ground is (Ric, 2026-12-02:
+    // "Residents should claim the same spots each multiplayer game"): those draws take this in place of the game.
+    const SEAT = 1859;
     const state = { operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
@@ -308,16 +311,34 @@
         // and not a sliver: since 2026-12-02 districts there are smaller, and an edge of one may hold no tunnel at all
         const can = all.filter(c => RES[name].ok(c) && !owned.has(dkey(L, c)) && c.at.length >= 6);
         if (!can.length) continue; // (the game goes in h32's second place: in its third, one game's draw and the next's came out nearly alike)
-        const c = can[Math.floor(w.h32(L, name.length * 31 + w.game * 7919, 900) * can.length)]; owned.set(dkey(L, c), name);
+        const c = can[Math.floor(w.h32(L, name.length * 31 + SEAT * 7919, 900) * can.length)]; owned.set(dkey(L, c), name);
         // seated where the ground is the district's own kind (a district's edges can lie in the floor's other part)
         const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), mid = (good.length ? good : c.at)[(good.length ? good : c.at).length >> 1]; seat[name] = { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
+      if (L === 1) copies(L, all, Q);
     }
-    function ownerAt(L, x, y) { if (L < 1) return null; const c = w.district(L, x, y); if (!c) return null; if (c.kind === "bones") return "walldead"; claim(L); return owned.get(dkey(L, c)) || null; }
+    /* The second floor is mostly lived in (Ric, 2026-12-02: "the empty ground should be mostly full with like maybe 20%
+       nothing", and "Copies of everyone"; you do not always meet who lives somewhere, so lived-in ground is not crowded).
+       Past the one of each above, nearly every district is given to one of them as well, a copy with a seat of its own
+       ("seven~3"), picked from those its kind of place suits: the Seven and the two women where the ways are tight and
+       turn hard, the man reading where there are rooms, the Ankou where it is wide, an acolyte anywhere in his part.
+       About a district in four is left to nobody (and the wrong part always is); the hum is in some of those. */
+    const SUITS = { seven: ["raw", "hagues", "joints", "braids", "lattice"], voisin: ["raw", "hagues", "joints", "canyons", "lattice"], lady: ["raw", "hagues", "joints", "canyons", "braids"],
+      reader: ["cellars", "clumps", "lattice"], ankou: ["galleries", "tubes"] }, EMPTY = .27;
+    function copies(L, all, Q) {
+      const n = {}; for (const c of all) { const k = dkey(L, c); if (owned.has(k) || c.kind === "bones" || c.place === "wrong" || c.at.length < 3 || w.h32(c.I + 77, c.J + 91, SEAT + 1) < EMPTY) continue;
+        const can = Object.keys(SUITS).filter(b => SUITS[b].includes(c.place)); can.push(c.set === "old" ? "acolyte2" : "acolyte1");
+        const b = can[Math.floor(w.h32(c.I + 13, c.J + 17, SEAT + 2) * can.length)], id = b + "~" + (n[b] = (n[b] || 0) + 1); owned.set(k, id);
+        const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), at = good.length ? good : c.at, mid = at[at.length >> 1]; seat[id] = { level: L, c, key: k, x: mid[0], y: mid[1] }; }
+    }
+    /* Each of them and their copies: the seats whose name is theirs. */
+    const seatsOf = base => Object.keys(seat).filter(k => k === base || k.startsWith(base + "~"));
+    const kindOf = id => id.split("~")[0];
+    function ownerAt(L, x, y) { if (L < 1) return null; const c = w.district(L, x, y); if (!c) return null; if (c.kind === "bones") return "walldead"; claim(L); const o = owned.get(dkey(L, c)); return o ? kindOf(o) : null; }
     const sameDistrict = (L, x, y, key) => { const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
     /* A spot in a district: open by `lo` to `hi` metres, off the surveyed sheet, the best of a few tries. */
     function spotIn(L, key, c, lo, hi, salt) {
       const l = w.levels[L]; let best = null;
-      for (let n = 0; n < 1500; n++) { const o = c.at[Math.floor(w.h32(n, salt + 3, w.game + 29) * c.at.length)], a = w.h32(n, salt, w.game + 31) * 6.283, d = Math.sqrt(w.h32(salt, n, w.game + 37)) * 9, x = o[0] + Math.cos(a) * d, y = o[1] + Math.sin(a) * d, f = l.dist(x, y);
+      for (let n = 0; n < 1500; n++) { const o = c.at[Math.floor(w.h32(n, salt + 3, SEAT + 29) * c.at.length)], a = w.h32(n, salt, SEAT + 31) * 6.283, d = Math.sqrt(w.h32(salt, n, SEAT + 37)) * 9, x = o[0] + Math.cos(a) * d, y = o[1] + Math.sin(a) * d, f = l.dist(x, y);
         if (f < lo || f > hi || l.known(x, y) || (key && !sameDistrict(L, x, y, key))) continue; if (!best || (hi > 5 ? f > best.f : true)) best = { x, y, f }; if (hi < 5 && best) break; }
       return best;
     }
@@ -328,10 +349,11 @@
        at twice your running pace, but he carries his weight: 4 m to get up to speed, and at full speed he cannot take a
        corner. He goes at a light he can see from 17 m, else by sound. A hit and he lies relaxed five seconds. Two
        minutes without finding anybody and he folds up where he is. ---- */
-    function tickSeven(dt) {
-      const S = MOBS.seven, own = seat.seven; if (!own) return; let m = state.seven[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, .3, .72, 45); if (!at) { seat.seven = null; return; }
-        m = { level: own.level, x: at.x, y: at.y, phase: "dot", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {} }; state.seven.push(m); }
+    function tickSeven(dt) { for (const id of seatsOf("seven")) sevenOne(dt, id); }
+    function sevenOne(dt, id) {
+      const S = MOBS.seven, own = seat[id]; if (!own) return; let m = state.seven.find(o => (o.id || "seven") === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, .3, .72, 45); if (!at) { seat[id] = null; return; }
+        m = { id, level: own.level, x: at.x, y: at.y, phase: "dot", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {} }; state.seven.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; m.t += dt; const l = w.levels[m.level];
       if (m.phase === "dot") { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { Object.assign(m, { phase: "chase", v: 0, t: 0, lost: 0, path: [] }); scared(q); events.push({ type: "unfolds", who: q.id }); } return; }
       if (m.phase === "relax") { if (m.t > S.relax) Object.assign(m, { phase: "chase", t: 0, v: 0 }); return; }
@@ -411,12 +433,13 @@
        the edge of the skull, hair, an arm, never twice the same way and further apart as it goes on. At the end it runs
        at you from behind (the sprinting footsteps are sound, so left out), and is gone. He is back two hours later in
        another room. Only those who saw him die see any of it. ---- */
-    function tickReader(dt) {
-      const R2 = MOBS.reader, own = seat.reader; if (!own) return; let m = state.reader[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, 1.8, 9, 13 + (w.game % 97)); if (!at) { seat.reader = null; return; }
-        m = { level: own.level, x: at.x, y: at.y, phase: "reading", t: 0, back: 0, dir: w.rnd() * 6.283, turn: 0 }; state.reader.push(m); }
+    function tickReader(dt) { for (const id of seatsOf("reader")) readerOne(dt, id); }
+    function readerOne(dt, id) {
+      const R2 = MOBS.reader, own = seat[id]; if (!own) return; let m = state.reader.find(o => (o.id || "reader") === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, 1.8, 9, 13 + (SEAT % 97)); if (!at) { seat[id] = null; return; }
+        m = { id, level: own.level, x: at.x, y: at.y, phase: "reading", t: 0, back: 0, dir: w.rnd() * 6.283, turn: 0 }; state.reader.push(m); }
       m.t += dt;
-      if (m.phase === "dead") { if (w.now() > m.back) { state.reader.length = 0; } return; }
+      if (m.phase === "dead") { if (w.now() > m.back) state.reader.splice(state.reader.indexOf(m), 1); return; }
       if (m.phase === "reading") { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R2.room && w.open(m.level, m.x, m.y, q.x, q.y)) { Object.assign(m, { phase: "looks", t: 0, dir: Math.atan2(q.y - m.y, q.x - m.x) }); break; } return; }
       if (m.phase === "looks") { m.turn = Math.sin(m.t * 14) * .5; if (m.t > R2.look) { Object.assign(m, { phase: "mare", t: 0 }); state.mares.push({ level: m.level, x: m.x - Math.cos(m.dir) * .6, y: m.y - Math.sin(m.dir) * .6, dir: m.dir, t: w.now(), kill: true }); } return; }
       if (m.phase === "mare" && m.t > R2.mare) {
@@ -547,7 +570,7 @@
        sound, left out; what it does is not: the thing comes). Kill one and there is one candle on him. ---- */
     function tickAcolytes(dt) {
       const A = MOBS.acolyte, H = MOBS.seven.hear;
-      for (const name of ["acolyte1", "acolyte2"]) { const own = seat[name]; if (!own) continue; let m = state.acolytes.find(o => o.name === name);
+      for (const name of [...seatsOf("acolyte1"), ...seatsOf("acolyte2")]) { const own = seat[name]; if (!own) continue; let m = state.acolytes.find(o => o.name === name);
         if (!m) { if (!nearAny(own.level, own.x, own.y, 160) || (own.dead && w.now() < own.dead)) continue; const at = spotIn(own.level, own.key, own.c, .6, 9, 14 + name.length); if (!at) { seat[name] = null; continue; }
           m = { name, level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, phase: "round", t: 0, path: [], gait: 0, lit: 0 }; state.acolytes.push(m); }
         if (!nearAny(m.level, m.x, m.y, MOBS.near)) continue; const l = w.levels[m.level]; m.t += dt;
@@ -571,17 +594,18 @@
        behind (E: it is searched like anything else). Seen stealing: his face, and he comes after you, no faster than
        you and never out of his galleries, and he knows you now: if he ever sees you again he kills you, one cut. Stand
        in his way and he waits ten seconds for you to move. ---- */
-    function tickAnkou(dt) {
-      const K = MOBS.ankou, own = seat.ankou; if (!own) return; let m = state.ankou[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = spotIn(own.level, own.key, own.c, 1, 9, 22); if (!at) { seat.ankou = null; return; }
-        m = { level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, cx: at.x, cy: at.y, phase: "walk", t: 0, path: [], gait: 0, turnAt: w.now() + span(K.turn), kneelAt: w.now() + span(K.kneel), wait: 0, knows: {} }; state.ankou.push(m); }
+    function tickAnkou(dt) { for (const id of seatsOf("ankou")) ankouOne(dt, id); }
+    function ankouOne(dt, id) {
+      const K = MOBS.ankou, own = seat[id]; if (!own) return; let m = state.ankou.find(o => (o.id || "ankou") === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = spotIn(own.level, own.key, own.c, 1, 9, 22); if (!at) { seat[id] = null; return; }
+        m = { id, level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, cx: at.x, cy: at.y, phase: "walk", t: 0, path: [], gait: 0, turnAt: w.now() + span(K.turn), kneelAt: w.now() + span(K.kneel), wait: 0, knows: {} }; state.ankou.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; const l = w.levels[m.level]; m.t += dt;
       const front = q => { const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir))); return d < K.sees && off < 1.2 && w.open(m.level, m.x, m.y, q.x, q.y); };
       // caught, you have a moment while he brings the scythe round: "You can get away, he isn't faster than you"
       const cut = q => { if (w.now() < (m.grace || 0)) return; w.hurt(q, 1, Math.atan2(q.y - m.y, q.x - m.x)); events.push({ type: "cut", who: q.id }); };
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue;
         if (front(q)) { if (m.knows[q.id]) { if (Math.hypot(q.x - m.x, q.y - m.y) < 1.6) cut(q); else { m.phase = "hunt"; m.prey = q.id; } }
-          else if (q.into && q.into.id === "ankou") { m.knows[q.id] = true; closeup(q, 22); scared(q); w.leaveOff(q); Object.assign(m, { phase: "hunt", prey: q.id, t: 0, grace: w.now() + 1.6 }); events.push({ type: "caught", who: q.id }); } } }
+          else if (q.into && q.into.id === (m.id || "ankou")) { m.knows[q.id] = true; closeup(q, 22); scared(q); w.leaveOff(q); Object.assign(m, { phase: "hunt", prey: q.id, t: 0, grace: w.now() + 1.6 }); events.push({ type: "caught", who: q.id }); } } }
       if (m.phase === "hunt") { const q = w.players[m.prey]; if (!q || q.dead || q.out || q.level !== m.level || !sameDistrict(m.level, q.x, q.y, m.key) || m.t > 40) { Object.assign(m, { phase: "walk", t: 0, path: [] }); }
         else { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, false); } step(m, l, dt, K.chase); if (Math.hypot(q.x - m.x, q.y - m.y) < 1.2) cut(q); } }
       else if (m.phase === "turned") { m.dir = m.face + Math.PI; if (m.t > K.look) Object.assign(m, { phase: "walk", t: 0, dir: m.face, turnAt: w.now() + span(K.turn) }); }
@@ -597,10 +621,10 @@
       // the cart comes behind him
       const bx = m.x - Math.cos(m.phase === "turned" ? m.face : m.dir) * K.cart, by = m.y - Math.sin(m.phase === "turned" ? m.face : m.dir) * K.cart; m.cx += (bx - m.cx) * Math.min(1, dt * 3); m.cy += (by - m.cy) * Math.min(1, dt * 3);
       // robbing a cart that has moved on stops
-      for (const q of w.players) if (q.into && q.into.id === "ankou" && Math.hypot(q.x - m.cx, q.y - m.cy) > 1.4) w.leaveOff(q);
+      for (const q of w.players) if (q.into && q.into.id === (m.id || "ankou") && Math.hypot(q.x - m.cx, q.y - m.cy) > 1.4) w.leaveOff(q);
     }
     /* What can be searched that is not lying in the ground: the Ankou's cart. */
-    function searchables(L) { const o = []; for (const m of state.ankou) if (m.level === L) o.push({ id: "ankou", kind: "cart", search: "ankou", x: m.cx, y: m.cy, k: 0, R: .7, level: L, s: .5 }); return o; }
+    function searchables(L) { const o = []; for (const m of state.ankou) if (m.level === L) o.push({ id: m.id || "ankou", kind: "cart", search: "ankou", x: m.cx, y: m.cy, k: 0, R: .7, level: L, s: .5 }); return o; }
 
     /* ---- the washerwoman (21): she lives in the water of the flooded part, under the surface: a paler patch with hair
        spreading round it. She feels anything standing or moving in the water by its ripples (wading 15 m, running 25,
@@ -611,7 +635,7 @@
     function tickWasher(dt) {
       const W = MOBS.washer;
       for (const name of ["washer1", "washer2"]) { const own = seat[name]; if (!own) continue; let m = state.washer.find(o => o.name === name);
-        if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) continue; let at = null; for (let n = 0; n < 2000 && !at; n++) { const o = own.c.at[Math.floor(w.h32(n, 21, w.game) * own.c.at.length)], x = o[0] + (w.h32(21, n, w.game) - .5) * 18, y = o[1] + (w.h32(n, 22, w.game) - .5) * 18; if (w.levels[own.level].dist(x, y) > .4 && wet(own.level, x, y) && sameDistrict(own.level, x, y, own.key)) at = [x, y]; }
+        if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) continue; let at = null; for (let n = 0; n < 2000 && !at; n++) { const o = own.c.at[Math.floor(w.h32(n, 21, SEAT) * own.c.at.length)], x = o[0] + (w.h32(21, n, SEAT) - .5) * 18, y = o[1] + (w.h32(n, 22, SEAT) - .5) * 18; if (w.levels[own.level].dist(x, y) > .4 && wet(own.level, x, y) && sameDistrict(own.level, x, y, own.key)) at = [x, y]; }
           if (!at) { seat[name] = null; continue; } m = { name, level: own.level, key: own.key, x: at[0], y: at[1], dir: 0, phase: "swim", t: 0, ring: 0, prey: null }; state.washer.push(m); }
         if (!nearAny(m.level, m.x, m.y, MOBS.near)) continue; const l = w.levels[m.level]; m.t += dt;
         // rings on the water with nobody in the middle of them
@@ -712,7 +736,7 @@
        have three seconds to start putting a battery in, and it waits while you do. Any light saves you: a candle, a lamp,
        your own. Otherwise it has you. Its three notes are the only warning in the mockup, and they are sound, so left
        out: the light going flat is all there is to go on. You only ever see it once. ---- */
-    const humsAt = (L, x, y) => { if (L < 1) return false; const c = w.district(L, x, y); return !!c && w.h32(c.I * 7 + L, c.J * 13, w.game + 530) < MOBS.hums.share; };
+    const humsAt = (L, x, y) => { if (L < 1) return false; const c = w.district(L, x, y); return !!c && w.h32(c.I * 7 + L, c.J * 13, SEAT + 530) < MOBS.hums.share; };
     function tickHums(dt) {
       for (const p of w.players) { if (p.out || p.dead || p.level < 1) { p.hum = null; continue; }
         const flat = w.flat(p), friend = w.players.some(q => q !== p && !q.out && !q.dead && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < MOBS.hums.friend);
@@ -801,7 +825,7 @@
     /* A narrow way in a district: tight, and long enough to walk up and down. */
     function narrowIn(own, salt, need = 3) { const l = w.levels[own.level];
       const try1 = (x, y) => { const f = l.dist(x, y); if (f < .42 || f > .7 || l.known(x, y) || !sameDistrict(own.level, x, y, own.key)) return null; let a = 0, far = 0; for (let k = 0; k < 16; k++) { const u = k / 16 * 3.1416, r2 = Math.min(l.ray(x, y, u, 6), l.ray(x, y, u + Math.PI, 6)); if (r2 > far) { far = r2; a = u; } } return far > need ? { x, y, a, reach: Math.min(MOBS.voisin.reach, far - .5) } : null; };
-      for (let n = 0; n < 3000; n++) { const o = own.c.at[Math.floor(w.h32(n, salt, w.game + 41) * own.c.at.length)], r = try1(o[0] + (w.h32(salt, n, w.game + 43) - .5) * 18, o[1] + (w.h32(n, salt + 1, w.game + 47) - .5) * 18); if (r) return r; }
+      for (let n = 0; n < 3000; n++) { const o = own.c.at[Math.floor(w.h32(n, salt, SEAT + 41) * own.c.at.length)], r = try1(o[0] + (w.h32(salt, n, SEAT + 43) - .5) * 18, o[1] + (w.h32(n, salt + 1, SEAT + 47) - .5) * 18); if (r) return r; }
       // a small district can hide its few narrow ways from three thousand guesses: then look everywhere in it, in order
       for (const o of own.c.at) for (let i = -9; i <= 9; i += .5) for (let j = -9; j <= 9; j += .5) { const r = try1(o[0] + i, o[1] + j); if (r) return r; }
       return null; }
@@ -841,15 +865,18 @@
        you which it was. If it was poison: ten to fifteen seconds and it starts, green, and you slow; ten seconds more and
        it is blood; ten more and you are dead, and the kit does nothing. Choose right three times in a row and she does not
        step aside: she takes you. The tell is a line of text at 10 m: orange water and smoke. ---- */
-    function tickVoisin(dt) {
-      const K = MOBS.voisin, own = seat.voisin; if (!own) return; let m = state.voisin[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 11); if (!at) { seat.voisin = null; return; } m = { level: own.level, x: at.x, y: at.y, x0: at.x, y0: at.y, a: at.a, reach: at.reach, s: 0, v: 1, dir: at.a, phase: "walk", let: {}, told: {}, t: 0 }; state.voisin.push(m); }
+    function tickVoisin(dt) { for (const id of seatsOf("voisin")) voisinOne(dt, id); }
+    function voisinOne(dt, id) {
+      const K = MOBS.voisin, own = seat[id]; if (!own) return; let m = state.voisin.find(o => (o.id || "voisin") === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 11); if (!at) { seat[id] = null; return; } m = { id, level: own.level, x: at.x, y: at.y, x0: at.x, y0: at.y, a: at.a, reach: at.reach, s: 0, v: 1, dir: at.a, phase: "walk", let: {}, told: {}, t: 0 }; state.voisin.push(m); }
       const l = w.levels[m.level]; m.t += dt;
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y); if (d < K.tell && !m.told[q.id] && w.open(m.level, m.x, m.y, q.x, q.y)) { m.told[q.id] = true; events.push({ type: "voisintell", who: q.id }); } if (d > K.tell * 2) m.told[q.id] = false; }
       const near = w.players.find(q => q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < K.speak && !(m.let[q.id] > w.now()));
       if (near) { m.phase = "wait"; m.dir = Math.atan2(near.y - m.y, near.x - m.x); }
       else { m.phase = "walk"; m.s += m.v * K.walk * dt; if (Math.abs(m.s) > m.reach) { m.s = Math.sign(m.s) * m.reach; m.v = -m.v; } const xy = w.settle(l, m.x0 + Math.cos(m.a) * m.s, m.y0 + Math.sin(m.a) * m.s, .2); if (xy) [m.x, m.y] = xy; m.dir = m.a + (m.v < 0 ? Math.PI : 0); }
       bar(m, q => m.let[q.id] > w.now());
+    }
+    function tickPoison() {
       for (const q of w.players) { const P = q.poison; if (!P || q.dead || q.out) continue;
         if (!P.saidGreen && w.now() > P.green) { P.saidGreen = true; events.push({ type: "sick", who: q.id }); }
         if (!P.saidBlood && w.now() > P.blood) { P.saidBlood = true; q.bleed = 1; events.push({ type: "sickblood", who: q.id }); }
@@ -857,7 +884,7 @@
     }
     /* The bottle he chose: 0 or 1. Which one is poison is new each time, so nobody can copy anybody. */
     function choose(p, k) {
-      const m = state.voisin[0]; if (!m || !p.asked || p.asked.who !== "voisin") return null; p.asked = null; const K = MOBS.voisin, poison = w.rnd() < .5;
+      const m = p.asked && state.voisin.find(o => (o.id || "voisin") === (p.asked.id || "voisin")); if (!m || !p.asked || p.asked.who !== "voisin") return null; p.asked = null; const K = MOBS.voisin, poison = w.rnd() < .5;
       p.voisin = p.voisin && w.now() - p.voisin.at < K.forget ? p.voisin : { right: 0, at: 0 }; p.voisin.at = w.now();
       if (poison) { p.voisin.right = 0; const g = w.now() + span(K.green); p.poison = { green: g, blood: g + K.blood, dies: g + K.blood + K.dies }; }
       else if (++p.voisin.right >= K.streak) { p.voisin.right = 0; closeup(p, 11); w.hurt(p, 1, 0); events.push({ type: "taken", who: p.id, by: "voisin" }); return "taken"; }
@@ -869,9 +896,10 @@
        your light out, to be walked with, or one dance. Agree (E) and the way is open for you for about an hour. Refuse,
        push past, and you are thrown 4 m: a blow. Hold the cross up and she lets you by without asking. ---- */
     const ASKS = ["something you carry", "your light out", "to be walked with", "one dance"];
-    function tickLady(dt) {
-      const K = MOBS.lady, own = seat.lady; if (!own) return; let m = state.lady[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 20, 3.6) || narrowIn(own, 20); if (!at) { seat.lady = null; return; } m = { level: own.level, x: at.x, y: at.y, dir: at.a, open: {}, asked: {}, deal: {} }; state.lady.push(m); }
+    function tickLady(dt) { for (const id of seatsOf("lady")) ladyOne(dt, id); }
+    function ladyOne(dt, id) {
+      const K = MOBS.lady, own = seat[id]; if (!own) return; let m = state.lady.find(o => (o.id || "lady") === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 20, 3.6) || narrowIn(own, 20); if (!at) { seat[id] = null; return; } m = { id, level: own.level, x: at.x, y: at.y, dir: at.a, open: {}, asked: {}, deal: {} }; state.lady.push(m); }
       const l = w.levels[m.level];
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y);
         if (q.cross > w.now()) m.open[q.id] = w.now() + K.open;
@@ -886,11 +914,12 @@
       for (const id in m.deal) { const deal = m.deal[id], q = w.players[id]; if (deal && q && deal.ask === "to be walked with") { const xy = w.settle(l, q.x - Math.cos(q.look) * .8, q.y - Math.sin(q.look) * .8); if (xy) { m.x = xy[0]; m.y = xy[1]; } } }
       bar(m, q => m.open[q.id] > w.now());
     }
+    const nearest = (list, p) => { let b = null, bd = 1e9; for (const m of list) { if (m.level !== p.level) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; b = m; } } return b; };
     /* E by La Voisin or the White Lady: speak to her, or agree. */
     function speak(p) {
       if (phoneBy(p)) return answer(p);
-      const v = state.voisin[0]; if (v && v.level === p.level && Math.hypot(p.x - v.x, p.y - v.y) < MOBS.voisin.speak && !(v.let[p.id] > w.now())) { p.asked = { who: "voisin" }; events.push({ type: "voisin", who: p.id }); return "speak"; }
-      const m = state.lady[0]; if (m && m.level === p.level && Math.hypot(p.x - m.x, p.y - m.y) < 2.5 && m.asked[p.id] && !(m.open[p.id] > w.now()) && !m.deal[p.id]) { const ask = m.asked[p.id];
+      const v = nearest(state.voisin, p); if (v && v.level === p.level && Math.hypot(p.x - v.x, p.y - v.y) < MOBS.voisin.speak && !(v.let[p.id] > w.now())) { p.asked = { who: "voisin", id: v.id || "voisin" }; events.push({ type: "voisin", who: p.id }); return "speak"; }
+      const m = nearest(state.lady, p); if (m && m.level === p.level && Math.hypot(p.x - m.x, p.y - m.y) < 2.5 && m.asked[p.id] && !(m.open[p.id] > w.now()) && !m.deal[p.id]) { const ask = m.asked[p.id];
         if (ask === "something you carry") { const t = p.bag.find(o => o.id !== p.use); if (!t) return "nothing"; p.bag.splice(p.bag.indexOf(t), 1); m.open[p.id] = w.now() + MOBS.lady.open; events.push({ type: "ladyopen", who: p.id, took: t.what }); }
         else if (ask === "your light out") { p.lamp = false; const t = p.use && p.bag.find(o => o.id === p.use); if (t && t.lit) t.lit = false; m.open[p.id] = w.now() + MOBS.lady.open; events.push({ type: "ladyopen", who: p.id }); }
         else m.deal[p.id] = { ask, went: 0 };
@@ -924,9 +953,9 @@
         const used = new Set(); // "his area" is what his wire reaches, not the district's line: his own district and the war ground next to it that
         // nobody else keeps, within 55 m of the board. Most of his districts are only 30 m across, and ten phones 20 m
         // apart do not fit in one (measured 2026-12-01: 1 to 3 of them did).
-        for (let n = 0; n < 3000 && state.phones.length < K.phones; n++) { const a = w.h32(n, 48, w.game + 61) * 6.283, r = Math.sqrt(w.h32(48, n, w.game)) * K.area, x = b.x + Math.cos(a) * r, y = b.y + Math.sin(a) * r;
+        for (let n = 0; n < 3000 && state.phones.length < K.phones; n++) { const a = w.h32(n, 48, SEAT + 61) * 6.283, r = Math.sqrt(w.h32(48, n, SEAT)) * K.area, x = b.x + Math.cos(a) * r, y = b.y + Math.sin(a) * r;
           if (l.dist(x, y) < .4 || l.known(x, y) || kind(own.level, x, y) !== "war" || (!sameDistrict(own.level, x, y, own.key) && ownerAt(own.level, x, y))) continue; const wp = wallBy(x, y); if (!wp || state.phones.some(q => Math.hypot(q.x - wp.x, q.y - wp.y) < K.apart) || Math.hypot(wp.x - b.x, wp.y - b.y) < 8) continue;
-          let num, k = 0; do { num = 10 + Math.floor(w.h32(n, k++, w.game + 63) * 89); } while (used.has(num)); used.add(num);   // a new draw each time, or a repeat loops for ever
+          let num, k = 0; do { num = 10 + Math.floor(w.h32(n, k++, SEAT + 63) * 89); } while (used.has(num)); used.add(num);   // a new draw each time, or a repeat loops for ever
           state.phones.push({ level: own.level, x: wp.x, y: wp.y, a: wp.a, num, name: NAMES[(num * 7) % NAMES.length], ring: 0, his: false }); }
         m = { level: own.level, key: own.key, bx: b.x, by: b.y, ba: b.a, x: b.x - Math.cos(b.a) * .6, y: b.y - Math.sin(b.a) * .6, dir: b.a + Math.PI, phase: "sit", t: 0, path: [], gait: 0, wire: [[b.x, b.y]], len: 0, next: w.now() + span(K.ring), home: w.now() + span(K.home), rest: 0, seen: {} }; state.operator.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near) && !w.players.some(q => q.held && q.held.by === "operator")) return; const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt);
@@ -979,7 +1008,7 @@
         if (m.phase === "walk" || m.phase === "home") { o.push({ id: "op-steps", name: "operator-steps", x: m.x, y: m.y }); o.push({ id: "op-wire", name: "wire-drag", x: m.x, y: m.y }); }
         if (m.phase === "hunt") { o.push({ id: "op-run", name: "operator-run", x: m.x, y: m.y }); o.push({ id: "op-wire", name: "wire-drag", x: m.x, y: m.y }); }
         if (m.phase === "drag") o.push({ id: "op-drag", name: "dragged", x: m.x, y: m.y }); }
-      for (const m of state.ankou) if (m.level === L && m.phase === "walk") o.push({ id: "cart", name: "cart-creak", x: m.cx, y: m.cy });
+      for (const m of state.ankou) if (m.level === L && m.phase === "walk") o.push({ id: "cart" + (m.id || ""), name: "cart-creak", x: m.cx, y: m.cy });
       return o;
     }
 
@@ -990,14 +1019,14 @@
       for (const m of state.swallower.slice()) tickSwallower(m, dt);
       for (const m of state.wax.slice()) tickWax(m, dt);
       for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
-      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickLady(dt); tickOperator(dt);
+      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickPoison(); tickLady(dt); tickOperator(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
       for (let i = state.chalk.length; i--;) if (t - state.chalk[i].t > 6) state.chalk.splice(i, 1);
       for (let i = state.drops.length; i--;) if (t - state.drops[i].t > 600) state.drops.splice(i, 1);
       for (const p of w.players) {
         if (p.out || p.dead) continue; const c = clock(p);
-        if (!below(p) || after(p) || t < c.due || ownerAt(p.level, p.x, p.y)) continue;
+        if (!below(p) || after(p) || t < c.due) continue;   // anywhere, somebody's district too (Ric, 2026-12-02, once most of the second floor was lived in)
         // the clock has run out: one of the four comes, never the one that came last, and only where it can be
         const pick = VISITORS.filter(v => v !== c.last && can(v, p)).sort(() => rnd() - .5);
         let came = null; for (const v of pick) if ((v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : wax(p))) { came = v; break; }
