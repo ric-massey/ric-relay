@@ -331,7 +331,7 @@ let rungTime = 0, packSound = false;
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
 const layOne = () => { if (state !== "play" || papers.showing) return; act("mark", [], w => { if (!w) say("You have nothing to lay down.", 2.5); buttons(); }); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) act("swing"); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s;
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk" })[w] || an(named(w));
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; act("chalk", [], r => { if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); }); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -409,6 +409,14 @@ function frame(now) {
     else if (e.type === "sickblood") say("You are coughing blood.", 3);
     else if (e.type === "lady") say(`A woman in white is in the way. She asks for ${e.ask}. ${touch ? "Use" : "E"}: yes.`, 6);
     else if (e.type === "ladyopen") say("She lets you by.", 2.5);
+    // cataphiles (Ric, 2026-12-02): some trade, some ignore you, some have nothing, some come at you
+    else if (e.type === "cataoffer") say(`He'd give you ${one(e.give)} for ${one(e.want)}. ` + (e.can ? `${touch ? "Use" : "E"}: yes.` : "You haven't got one."), 6);
+    else if (e.type === "traded") say(`You hand over the ${named(e.gave)}. ` + (world.RULES.arms[e.got] ? `${an(named(e.got)).replace("a", "A")}: you hang it from the loop on your pack.` : `He gives you ${one(e.got)}.`), 4);
+    else if (e.type === "cataempty") say("He shows you his empty hands. He has nothing to trade.", 3.5);
+    else if (e.type === "catadone") say("He has what he wanted. He's done trading.", 3);
+    else if (e.type === "cataignore") say("He looks straight past you and says nothing.", 3);
+    else if (e.type === "cataangry") say("He's coming at you.", 2.5);
+    else if (e.type === "missed") say("A round cracks past you.", 2);
     else if (e.type === "thrown") say("She throws you back.", 2.5);
     else if (e.type === "totem") say("The totem breaks.", 3);
     else if (e.type === "woke") say("You come round.", 2.5);
@@ -443,9 +451,11 @@ function frame(now) {
   at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby() : null;
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
-  $("tu").hidden = !(touch && o);
+  const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);
+  $("tu").hidden = !(touch && (o || cata));
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $("say").classList.remove("on"); }
   else if (!touch && !papers.showing && world.mobs && world.mobs.phoneBy(p)) { const ph = world.mobs.phoneBy(p); $("say").textContent = `E: the telephone (No. ${ph.num}, ${ph.name})`; $("say").classList.add("on"); }
+  else if (cata && !touch) { $("say").textContent = "E: talk to him"; $("say").classList.add("on"); }
   else if (o && !touch) { const w = o.kind === "well" ? (o.down ? "E: go down" : "E: climb up") : o.kind === "way" ? "E: climb back out" : o.kind === "item" ? `E: pick up the ${named(o.what)}` : o.search ? `E: ${VERB[o.search]}` : o.kind === "shaft" ? "E: look up the shaft" : "E: the steps"; if (w) { $("say").textContent = w; $("say").classList.add("on"); } else $("say").classList.remove("on"); } else $("say").classList.remove("on");
 }
 requestAnimationFrame(frame);

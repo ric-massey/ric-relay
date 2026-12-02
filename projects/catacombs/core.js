@@ -77,6 +77,8 @@
       crowbar: { name: "crowbar", reach: 1.0, arc: 1.5, wind: .2, rest: .6, harm: .34, noise: 9 },
       pick: { name: "quarryman's pick", reach: 1.15, arc: 1.2, wind: .34, rest: .95, harm: .5, noise: 10 },
       knife: { name: "knife", reach: .72, arc: 1.1, wind: .09, rest: .34, harm: .22, noise: 4 },
+      // only ever had from a cataphile (Ric, 2026-12-02: "sometimes they will trade a bone for a bat"); not in any search table
+      bat: { name: "baseball bat", reach: 1.05, arc: 1.6, wind: .24, rest: .7, harm: .3, noise: 8 },
       bar: { name: "iron bar", reach: 1.08, arc: 1.4, wind: .26, rest: .7, harm: .38, noise: 9 }
     },
     /* Weapons are not lying about (Ric, 2026-11-30: "stuff that you can search through ... so you can
@@ -250,6 +252,14 @@
       if (need < .01 && p.bleed <= 0) return "whole"; const give = Math.min(need, kit.left); p.hp += give; kit.left = Math.max(0, kit.left - give); p.bleed = 0;
       events.push({ type: "patched", who: p.id, give, left: kit.left }); return give;
     }
+    /* A swap with somebody living (a cataphile): one `want` out of the pack for `give`, a weapon onto the loop (the one
+       there is put down) or a thing into the pack. Nothing changes hands if he has none to spare or there is no room. */
+    function trade(p, want, give) {
+      const k = p.bag.findIndex(t => t.what === want && t.id !== p.use && t.id !== p.swapFor); if (k < 0) return false; const was = p.bag.splice(k, 1)[0];
+      if (!RULES.arms[give] && !room(p, give)) { p.bag.splice(k, 0, was); return false; }
+      if (RULES.arms[give]) { if (p.arm) drop(p); p.arm = give; p.swing = 0; } else { const t = pack(p, fresh(give, more(give, .7))); if (t.lit) t.lit = false; }
+      return true;
+    }
     /* Put something in the pack: a torn-out page, or whatever is handed in. */
     function stow(p, what, more) { if (!room(p, what)) return null; return pack(p, fresh(what, more)); }
     /* Put something from the pack (or the weapon, "arm") down at his feet, where anybody can find it. */
@@ -323,6 +333,33 @@
       p.face = Math.abs(wrap(a - p.look)) < Math.PI / 2 ? a : a + Math.PI; events.push({ type: "squeeze", who: p.id, on: true });
     }
 
+    /* Is there really a squeeze here? Ric, 2026-12-02: walking into an ordinary wall or a pillar put him side on, and
+       cracks that looked wide enough were not. Pressed against stone every spot is too narrow for shoulders, so that alone
+       said "squeeze" at about nine bumps in ten (measured: 370 of 400 on the first floor, 6 of them leading anywhere).
+       Now the ground round him (2.4 m, 5 cm squares) is felt the way ground.js finds its necks: where his shoulders can
+       already go from where he stands is his side; a squeeze is a way a body side on (breathing out, as the shuffle lets
+       it) gets from the gap to room for shoulders that is NOT his side, ahead of him, within 1.5 m. Slack along a wall,
+       round a pillar or into a corner only ever comes back to his side, so it is no squeeze. Returns the test for a spot. */
+    function feel(l, p, way) {
+      const h = .05, R0 = 2.4, n = Math.round(2 * R0 / h), ox = p.x - R0, oy = p.y - R0, T = RULES.thin - .03, B = RULES.body - .02, c = Math.cos(way), s = Math.sin(way);
+      const f = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) f[j * n + i] = l.dist(ox + (i + .5) * h, oy + (j + .5) * h);
+      const at = (x, y) => { const i = Math.floor((x - ox) / h), j = Math.floor((y - oy) / h); return i < 0 || j < 0 || i >= n || j >= n ? -1 : j * n + i; };
+      const nb = k => { const i = k % n, o = []; if (i > 0) o.push(k - 1); if (i < n - 1) o.push(k + 1); if (k >= n) o.push(k - n); if (k < n * n - n) o.push(k + n); return o; };
+      // his side: shoulder room he can walk to from where he stands (from the roomiest square at his feet)
+      const mine = new Uint8Array(n * n); let s0 = -1; const c0 = at(p.x, p.y);
+      for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++) { const k = c0 + dj * n + di; if (k >= 0 && k < n * n && f[k] >= B && (s0 < 0 || f[k] > f[s0])) s0 = k; }
+      if (s0 >= 0) { const q = [s0]; mine[s0] = 1; for (let m = 0; m < q.length; m++) for (const k of nb(q[m])) if (!mine[k] && f[k] >= B) { mine[k] = 1; q.push(k); } }
+      return (x, y) => {
+        const st = at(x, y); if (st < 0 || f[st] < T || f[st] >= B) return false;
+        const seen = new Map([[st, 0]]), q = [st];
+        for (let m = 0; m < q.length; m++) { const d = seen.get(q[m]); if (d >= 1.5 / h) continue;
+          for (const k of nb(q[m])) { if (seen.has(k) || f[k] < T) continue; seen.set(k, d + 1);
+            if (f[k] >= B) { if (mine[k]) continue; const X = ox + (k % n + .5) * h - p.x, Y = oy + ((k / n | 0) + .5) * h - p.y; if (X * c + Y * s > .25) return true; continue; }
+            q.push(k); } }
+        return false;
+      };
+    }
+
     /* input: mx,my the way to walk (length up to 1), look an angle or null, pace */
     function move(p, dt, input) {
       const l = levels[p.level];
@@ -371,12 +408,14 @@
         // stopped by a gap that shoulders do not fit but a body side on does
         if (len > .3 && got < hoped * .5) {
           // ahead, or a little to either side: he feels for the gap
-          const way = Math.atan2(my, mx), c = Math.cos(way), s = Math.sin(way); let go = false;
-          look: for (const o of [0, .45, -.45, .9, -.9]) for (const f of [.06, .12, .2, .3, .42]) {
-            const g = settle(l, p.x + Math.cos(way + o) * f, p.y + Math.sin(way + o) * f, RULES.thin);
-            if (g && (l.tight(...g) ? l.dist(...g) < RULES.roomy : l.dist(...g) < RULES.body - .02) && Math.hypot(g[0] - p.x, g[1] - p.y) < .5 && (g[0] - p.x) * c + (g[1] - p.y) * s > .02) { go = true; break look; }
-          }
-          if (go) { enter(p, way); p.vx = p.vy = 0; break; }
+          const way = Math.atan2(my, mx), c = Math.cos(way), s = Math.sin(way); let go = null;
+          // (felt for at most five times a second: following a gap through is the costly part)
+          if (!(time - (p.felt || -1) < .2)) { p.felt = time; let through = null; const leads = (x, y) => (through = through || feel(l, p, way))(x, y);
+            look: for (const o of [0, .22, -.22, .45, -.45]) for (const f of [.06, .12, .2, .3, .42]) {
+              const g = settle(l, p.x + Math.cos(way + o) * f, p.y + Math.sin(way + o) * f, RULES.thin - .03);
+              if (g && Math.hypot(g[0] - p.x, g[1] - p.y) < .5 && (g[0] - p.x) * c + (g[1] - p.y) * s > .02 && (l.tight(...g) ? l.dist(...g) < RULES.roomy : l.dist(...g) < RULES.body - .02 && leads(g[0], g[1]))) { go = way + o; break look; }
+            } }
+          if (go != null) { enter(p, go); p.vx = p.vy = 0; break; }
         }
         // a heap of bones: nobody walks into it; pushing on into it, he gets down and crawls
         if (q && !p.crawl && l.low && l.low(q[0], q[1])) { if (len > .3) { p.crawl = true; p.vx = p.vy = 0; events.push({ type: "crawl", who: p.id, on: true }); } break; }
@@ -455,12 +494,12 @@
     const thing = { level: 0, x: 0, y: 0, vx: 0, vy: 0, dir: 0, mode: "gone", wait: 25, after: null, sx: 0, sy: 0, gait: 0, speed: 0, held: 0, path: [], think: 0, shown: 0, fled: 0 };
     const free = (l, x, y) => l.dist(x, y) > .24 && !l.known(x, y);
     /* Steps toward a spot, by the ground that can be walked, within about 14 m. */
-    function route(l, x, y, gx, gy, awayFrom, fit = .24) {
+    function route(l, x, y, gx, gy, awayFrom, fit = .24, free = false) {   // free: may go on the surveyed sheet too (the living walk there)
       const c = .3, W = 95, H2 = W >> 1, ox = Math.round(x / c) - H2, oy = Math.round(y / c) - H2, prev = new Int32Array(W * W).fill(-2), q = [H2 * W + H2]; prev[q[0]] = -1;
       let best = q[0], bs = Infinity; const score = i => { const X = (ox + i % W) * c, Y = (oy + (i / W | 0)) * c; return awayFrom ? -Math.hypot(X - gx, Y - gy) : Math.hypot(X - gx, Y - gy); };
       for (let n = 0; n < q.length; n++) {
         const i = q[n], s = score(i); if (s < bs) { bs = s; best = i; } if (!awayFrom && s < .35) break; const a = i % W, b = i / W | 0;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + dx, Y = b + dy; if (X < 0 || Y < 0 || X >= W || Y >= W) continue; const k = Y * W + X; if (prev[k] === -2 && l.dist((ox + X) * c, (oy + Y) * c) > fit && !l.known((ox + X) * c, (oy + Y) * c)) { prev[k] = i; q.push(k); } }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + dx, Y = b + dy; if (X < 0 || Y < 0 || X >= W || Y >= W) continue; const k = Y * W + X; if (prev[k] === -2 && l.dist((ox + X) * c, (oy + Y) * c) > fit && (free || !l.known((ox + X) * c, (oy + Y) * c))) { prev[k] = i; q.push(k); } }
       }
       const o = []; for (let i = best; i >= 0; i = prev[i]) o.unshift([(ox + i % W) * c, (oy + (i / W | 0)) * c]); o.shift(); return o;
     }
@@ -729,7 +768,7 @@
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
-    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
+    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
       ripples, lightOf,
       /* the light in hand has gone flat (not switched off): what the one who hums waits for */

@@ -39,12 +39,29 @@
     walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, home: 60, down: 4 },
     reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 1.6 },
     /* Batch 3: the rest of the second floor that needs no words. */
-    cataphile: { n: 3, walk: 1.1, sit: [15, 50], point: 4, right: 2 / 3, flee: 3, home: 140 },
+    /* Ric, 2026-12-02: "the cataphiles dont move they stay in one spot. add in trading. sometimes they will trade a bone
+       for a bat sometimes they ignore you sometimes they are in groups sometimes they attack you. sometimes they have
+       nothing." `come` s between arrivals on average; `group` the odds of one, two or three together; `mood` the odds
+       for a group (on the first floor nothing hurts you, so `rough` is read as `ignore` there); `deal` s an offer stands;
+       a rough one comes at you from `sees` m, strikes every `rest` s (`blow` bare-handed, 0.6 of his weapon's harm if he
+       has one: he means to hurt you, not to kill you), runs at `run` m/s, and gives up after `chase` s or at `lose` m, then leaves you be for `calm` s. `empty`
+       is the share who carry nothing; `has` and `wants` are weights. All chosen, none measured. */
+    cataphile: { n: 5, walk: 1.1, sit: [10, 35], point: 4, right: 2 / 3, flee: 3, home: 140, come: 15, group: [.55, .3, .15],
+      mood: { trade: .5, ignore: .3, rough: .2 }, deal: 6, sees: 9, rest: 2, blow: .1, run: 1.8, chase: 30, lose: 15, calm: 90, empty: .3,
+      has: { bat: 2, knife: .5, cells: 2, candle: 2, matches: 1.5, chalk: 1, kit: 1, bottle: .8, oil: .5, headlamp: .25 },
+      wants: { bone: 3, skull: 1.2, can: 1, bottle: 1, cells: 1, candle: 1, matches: 1, chalk: .6, kit: .5 } },
     acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30 },
     ankou: { walk: .8, cart: 1.3, turn: [8, 40], look: 3, sees: 10, wait: 10, chase: 2.2, kneel: [30, 60] },
     /* Batch 4: the deeper floors. The washerwoman (21), the hooded men (8), the priest (10) and his demon (46). */
     washer: { hear: { run: 25, walk: 15, careful: 5 }, swim: 1.6, look: 2, under: 3, hold: 5, drag: .45, mash: .25, free: 1 },
-    hooded: { pairs: 3, walk: 1, hear: { run: 20, walk: 11, careful: 5 }, light: 12, aim: 1.2, again: 2, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
+    /* Ric, 2026-12-02: "they needs single fire weapons they need to only popup when they get close and you should see them
+       first before they see you if your looking their way ... needs to be a cooldown on the jumpscare for them". So: one
+       aimed round, then `again` s working the bolt; a round hits at `hit` near, falling to `miss` at `far` m, and less
+       often somebody running; they hear at shorter ranges and see a light at `light` m, and each carries a shaded lantern
+       (in `lights`) that shows him from much further; their face comes up at most once in `face` s, and only within
+       `close` m (or when they kill you). Was: hear 20/11/5, light 12, a shot every 2 s that always hit, the face whenever
+       you had not seen one for 30 s. All chosen. */
+    hooded: { pairs: 3, walk: 1, hear: { run: 12, walk: 7, careful: 3 }, light: 8, aim: 1.2, again: 3.5, hit: .85, miss: .3, far: 20, face: 300, close: 8, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
     priest: { door: 4, rise: 2.5, loose: 30, speed: 2.4, rest: 1.2, again: 20 * 60 },
     /* Batch 5: the ones who come to you alone. The wisp (27), the Borrowed (34) and the red one (37) on a looser clock of
        their own, every 20 to 40 minutes, never in the five minutes either side of a real scare; and the one who hums (53),
@@ -262,15 +279,19 @@
        Drawn when the world starts and kept, so people can learn it: one district each for the Seven and the man
        reading on the second floor, and every bone district on any floor below the first is the wall dead's. Later
        batches add their own residents the same way, without moving these. */
-    const RES = { seven: { level: 1, ok: c => ["remote", "trodden", "work"].includes(c.kind) }, reader: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" },
+    /* Since 2026-12-02 each has a kind of place made for them (DIRECTION.md: "The residents get places made for them"):
+       the Seven and La Voisin and the White Lady the raw ways (not the canyons: their bends are smooth, and the Seven
+       must meet a hard corner to overshoot it), the man reading the cellars, the Ankou the galleries,
+       and on the fourth floor the Choir and the priest a chapel each (`chapel`, which of the two). */
+    const RES = { seven: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" }, reader: { level: 1, ok: c => c.place === "cellars" && c.kind !== "bones" },
       // batch 3: an acolyte walks a district in each part of the second floor; the Ankou the wide galleries of the old workings
-      acolyte1: { level: 1, ok: c => c.set === "cata" && c.kind !== "bones" }, acolyte2: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, ankou: { level: 1, ok: c => c.set === "old" && (c.kind === "work" || c.kind === "remote") },
+      acolyte1: { level: 1, ok: c => c.set === "cata" && c.kind !== "bones" }, acolyte2: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, ankou: { level: 1, ok: c => c.place === "galleries" && c.kind !== "bones" },
       // batch 4: the washerwoman in two districts of the flooded part, the hooded men in one of the bunkers, the priest
       // in one chapel on the fourth floor
       washer1: { level: 2, ok: c => c.set !== "war" && c.kind !== "bones" }, washer2: { level: 2, ok: c => c.set !== "war" && c.kind !== "bones" },
-      hooded: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, priest: { level: 3, ok: c => c.kind !== "bones" },
+      hooded: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, priest: { level: 3, chapel: 1 },
       // batch 6: the Choir's hall on the fourth floor, La Voisin's and the White Lady's narrow ways in the old workings
-      choir: { level: 3, ok: c => c.kind !== "bones" }, operator: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, voisin: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, lady: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" } };
+      choir: { level: 3, chapel: 0 }, operator: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, voisin: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" }, lady: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" } };
     const owned = new Map(), seat = {}, claimed = {};
     const dkey = (L, c) => L + ":" + c.I + "," + c.J;
     function claim(L) {
@@ -278,8 +299,18 @@
       // a district is warped by noise round its centre, so each is kept with points that really are in it
       for (let x = b[0]; x < b[2]; x += 9) for (let y = b[1]; y < b[3]; y += 9) { const c = w.district(L, x, y); if (!c) continue; const k = dkey(L, c); if (!seen.has(k)) seen.set(k, { c, at: [] }); seen.get(k).at.push([x, y]); }
       const all = [...seen.values()].sort((a, b) => a.c.I - b.c.I || a.c.J - b.c.J).map(o => Object.assign(Object.create(o.c), { at: o.at }));
-      for (const name in RES) { if (RES[name].level !== L) continue; const can = all.filter(c => RES[name].ok(c) && !owned.has(dkey(L, c)) && Math.hypot(c.x - (b[0] + b[2]) / 2, c.y - (b[1] + b[3]) / 2) < 300);
-        if (!can.length) continue; const c = can[Math.floor(w.h32(L, name.length * 31, w.game * 7 + 900) * can.length)]; owned.set(dkey(L, c), name); const mid = c.at[c.at.length >> 1]; seat[name] = { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
+      const Q = w.levels[L].Q, chapels = Q && Q.features ? Q.features().filter(f => f.kind === "chapel") : [];
+      for (const name in RES) { if (RES[name].level !== L) continue;
+        // a chapel's resident has the district the chapel is in, and keeps to the chapel itself
+        if (RES[name].chapel != null) { const f = chapels[RES[name].chapel]; if (!f) continue; const d = w.district(L, f.x, f.y), c = Object.assign(Object.create(d), { at: [[f.x, f.y], [f.x + Math.cos(f.a) * 6, f.y + Math.sin(f.a) * 6], [f.x - Math.cos(f.a) * 6, f.y - Math.sin(f.a) * 6]] });
+          owned.set(dkey(L, d), name); seat[name] = { level: L, c, key: dkey(L, d), x: f.x, y: f.y, chapel: true }; continue; }
+        // anywhere on the floor (it was within 300 m of the middle, so nobody ever met one: DIRECTION.md)
+        // and not a sliver: since 2026-12-02 districts there are smaller, and an edge of one may hold no tunnel at all
+        const can = all.filter(c => RES[name].ok(c) && !owned.has(dkey(L, c)) && c.at.length >= 6);
+        if (!can.length) continue; // (the game goes in h32's second place: in its third, one game's draw and the next's came out nearly alike)
+        const c = can[Math.floor(w.h32(L, name.length * 31 + w.game * 7919, 900) * can.length)]; owned.set(dkey(L, c), name);
+        // seated where the ground is the district's own kind (a district's edges can lie in the floor's other part)
+        const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), mid = (good.length ? good : c.at)[(good.length ? good : c.at).length >> 1]; seat[name] = { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
     }
     function ownerAt(L, x, y) { if (L < 1) return null; const c = w.district(L, x, y); if (!c) return null; if (c.kind === "bones") return "walldead"; claim(L); return owned.get(dkey(L, c)) || null; }
     const sameDistrict = (L, x, y, key) => { const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
@@ -287,7 +318,7 @@
     function spotIn(L, key, c, lo, hi, salt) {
       const l = w.levels[L]; let best = null;
       for (let n = 0; n < 1500; n++) { const o = c.at[Math.floor(w.h32(n, salt + 3, w.game + 29) * c.at.length)], a = w.h32(n, salt, w.game + 31) * 6.283, d = Math.sqrt(w.h32(salt, n, w.game + 37)) * 9, x = o[0] + Math.cos(a) * d, y = o[1] + Math.sin(a) * d, f = l.dist(x, y);
-        if (f < lo || f > hi || l.known(x, y) || !sameDistrict(L, x, y, key)) continue; if (!best || (hi > 5 ? f > best.f : true)) best = { x, y, f }; if (hi < 5 && best) break; }
+        if (f < lo || f > hi || l.known(x, y) || (key && !sameDistrict(L, x, y, key))) continue; if (!best || (hi > 5 ? f > best.f : true)) best = { x, y, f }; if (hi < 5 && best) break; }
       return best;
     }
     const nearAny = (L, x, y, r) => w.players.some(q => !q.out && !q.dead && q.level === L && Math.hypot(q.x - x, q.y - y) < r);
@@ -421,30 +452,93 @@
     }
     function step(m, l, dt, v) { let g = m.path[0]; while (g && Math.hypot(g[0] - m.x, g[1] - m.y) < .25) { m.path.shift(); g = m.path[0]; } if (!g) return 0; const L = Math.hypot(g[0] - m.x, g[1] - m.y), s = Math.min(L, v * dt), q = w.settle(l, m.x + (g[0] - m.x) / L * s, m.y + (g[1] - m.y) / L * s, .2); if (!q) { m.path = []; return 0; } const went = Math.hypot(q[0] - m.x, q[1] - m.y); m.dir = Math.atan2(g[1] - m.y, g[0] - m.x); [m.x, m.y] = q; m.gait = (m.gait || 0) + went; return went; }
 
-    /* ---- cataphiles (1): alive, harmless, on the first floor and in the lower quarry of the second. They wander, sit
-       with candles, and go home. Stand still by one, looking at him, and he points a whole arm toward the nearest way
-       up, right about two times in three. Swing at one and he runs. Their talk is sound, so left out. ---- */
+    /* ---- cataphiles (1): alive, on the first floor and in the lower quarry of the second. They come alone or two or
+       three together, walk the tunnels (the surveyed sheet too), sit with candles and go home. Stand still by one,
+       looking at him, and he points a whole arm toward the nearest way up, right about two times in three. Each group
+       has a mood: some trade (E: what he would give and for what; E again and it changes hands), some ignore you, and on
+       the second floor some are rough and come at you. Some carry nothing. Swing at one and he runs. Their talk is
+       sound, so left out. Until 2026-12-02 they hardly moved: on the sheet they walked only straight lines a ray could
+       see, on the second floor the route they asked for refused the surveyed ground they stood on, and one try at
+       arriving every 20 s mostly landed in rock (measured: one in three minutes on the first floor, none on the second). */
+    const pickW = T => { let all = 0; for (const k in T) all += T[k]; let t = w.rnd() * all; for (const k in T) { t -= T[k]; if (t < 0) return k; } return null; };
+    function cataphile(L, x, y, a, mood, lead) {
+      const K = MOBS.cataphile, has = [];
+      if (w.rnd() >= K.empty) { const n = w.rnd() < .35 ? 2 : 1; for (let k = 0; k < n; k++) { const t = pickW(K.has); if (!has.includes(t)) has.push(t); } }
+      let wants = pickW(K.wants); if (has.includes(wants)) wants = "bone";
+      const m = { id: "c" + Math.floor(w.rnd() * 1e9), level: L, x, y, dir: a, phase: "walk", t: 0, path: [], gait: 0, s: w.rnd(), sit: 0, coat: Math.floor(w.rnd() * 4), next: 0,
+        mood, lead, has, wants, arm: has.find(t => w.RULES.arms[t]) || null, swing: 0, rest: 0, calm: 0, offer: null, go: 0, at: null, watched: 0, pointed: 0 };
+      state.cataphiles.push(m); return m;
+    }
     function tickCataphiles(dt) {
-      const K = MOBS.cataphile;
+      const K = MOBS.cataphile, now = w.now();
       for (const L of [0, 1]) { const here = w.players.filter(q => q.level === L && !q.out && !q.dead); if (!here.length) continue; const l = w.levels[L];
-        // a few about, out of sight, somewhere he could have come from
-        if (state.cataphiles.filter(m => m.level === L).length < K.n && w.rnd() < dt / 20) { const q = here[0], a = w.rnd() * 6.283, d = 25 + w.rnd() * 35, x = q.x + Math.cos(a) * d, y = q.y + Math.sin(a) * d;
-          if (l.dist(x, y) > .5 && !w.open(L, q.x, q.y, x, y) && (L === 0 || !concrete(L, x, y))) state.cataphiles.push({ level: L, x, y, dir: a, phase: "walk", t: 0, path: [], gait: 0, s: w.rnd(), sit: 0, coat: Math.floor(w.rnd() * 4), next: 0 }); }
+        // now and then a few more, out of sight, somewhere they could have come from
+        if (state.cataphiles.filter(m => m.level === L).length < K.n && w.rnd() < dt / K.come) { const q = here[Math.floor(w.rnd() * here.length)];
+          for (let n = 0; n < 30; n++) { const a = w.rnd() * 6.283, d = 25 + w.rnd() * 35, x = q.x + Math.cos(a) * d, y = q.y + Math.sin(a) * d;
+            if (l.dist(x, y) < .6 || (L > 0 && concrete(L, x, y)) || here.some(o => Math.hypot(o.x - x, o.y - y) < 25 || w.open(L, o.x, o.y, x, y))) continue;
+            const g = w.rnd(), size = g < K.group[0] ? 1 : g < K.group[0] + K.group[1] ? 2 : 3; let mood = pickW(K.mood); if (mood === "rough" && L === 0) mood = "ignore";
+            const head = cataphile(L, x, y, a, mood, null);
+            for (let k = 1; k < size; k++) { const b = a + (w.rnd() - .5) * 3, at = w.settle(l, x - Math.cos(b) * (.8 + k * .4), y - Math.sin(b) * (.8 + k * .4), .22); if (at) cataphile(L, at[0], at[1], a, mood, head.id); }
+            break; } }
       }
-      for (const m of state.cataphiles.slice()) { const l = w.levels[m.level]; m.t += dt;
+      for (const m of state.cataphiles.slice()) { const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt); m.swing = Math.max(0, m.swing - dt);
         if (!nearAny(m.level, m.x, m.y, K.home)) { state.cataphiles.splice(state.cataphiles.indexOf(m), 1); continue; }   // gone home
         if (m.phase === "flee") { const q = w.players.find(o => o.id === m.from); if (q) { const a = Math.atan2(m.y - q.y, m.x - q.x), r = l.ray(m.x, m.y, a, 1), s = Math.min(r - .3, K.flee * dt); if (s > 0) { m.x += Math.cos(a) * s; m.y += Math.sin(a) * s; m.dir = a; m.gait += s; } } if (m.t > 6) state.cataphiles.splice(state.cataphiles.indexOf(m), 1); continue; }
+        if (m.phase === "chase") { chase(m, l, dt); continue; }
         if (m.phase === "point") { if (m.t > K.point) Object.assign(m, { phase: "walk", t: 0, point: null }); continue; }
-        // somebody stopped by him and looking at him: he points the way up
-        const q = w.players.find(o => o.level === m.level && !o.out && !o.dead && o.speed < .2 && Math.hypot(o.x - m.x, o.y - m.y) < 2.5 && w.sees(m.x, m.y, o));
-        if (q) { m.watched = (m.watched || 0) + dt; if (m.watched > 1) { const up = w.wayUp(m.level, m.x, m.y), a = up && w.rnd() < K.right ? Math.atan2(up[1] - m.y, up[0] - m.x) : w.rnd() * 6.283; Object.assign(m, { phase: "point", t: 0, point: a, dir: a, watched: 0 }); events.push({ type: "points", who: q.id, a }); continue; } } else m.watched = 0;
+        if (m.phase === "talk") { const q = m.offer && w.players.find(o => o.id === m.offer.who); if (q) m.dir = Math.atan2(q.y - m.y, q.x - m.x); if (!m.offer || now > m.offer.until) Object.assign(m, { phase: "walk", t: 0, offer: null }); continue; }
+        // a rough one who sees somebody near comes for him, and whoever he is with comes too
+        if (m.mood === "rough" && now > m.calm) { const q = w.players.find(o => o.level === m.level && !o.out && !o.dead && !o.climb && Math.hypot(o.x - m.x, o.y - m.y) < K.sees && w.sees(m.x, m.y, o));
+          if (q) { for (const o of group(m)) if (o.phase !== "flee") Object.assign(o, { phase: "chase", t: 0, at: q.id, path: [], go: 0 }); events.push({ type: "cataangry", who: q.id }); continue; } }
+        // somebody stopped by him and looking at him: he points the way up, once while they stay (not the rough ones)
+        const q = m.mood !== "rough" && w.players.find(o => o.level === m.level && !o.out && !o.dead && o.speed < .2 && Math.hypot(o.x - m.x, o.y - m.y) < 2.5 && w.sees(m.x, m.y, o));
+        if (q) { m.watched += dt; if (m.watched > 1 && !m.pointed) { const up = w.wayUp(m.level, m.x, m.y), a = up && w.rnd() < K.right ? Math.atan2(up[1] - m.y, up[0] - m.x) : w.rnd() * 6.283; Object.assign(m, { phase: "point", t: 0, point: a, dir: a, watched: 0, pointed: 1 }); events.push({ type: "points", who: q.id, a }); continue; } } else { m.watched = 0; m.pointed = 0; }
+        // one who came with somebody keeps by him: walks up behind when left, waits (or sits) when close
+        const head = m.lead && state.cataphiles.find(o => o.id === m.lead && o.level === m.level && o.phase !== "flee");
+        if (m.lead && !head) m.lead = null;
+        if (head) { const d = Math.hypot(head.x - m.x, head.y - m.y);
+          if (d > 2.2) { if (!m.path.length || now > m.go) { m.go = now + 1; m.path = w.route(l, m.x, m.y, head.x, head.y, false, .24, true); } if (m.phase !== "walk") Object.assign(m, { phase: "walk", t: 0 }); step(m, l, dt, K.walk * 1.2); }
+          else { m.path = []; const sit = head.phase === "sit"; if (m.phase !== (sit ? "sit" : "wait")) Object.assign(m, { phase: sit ? "sit" : "wait", t: 0, sit: 1e9 }); if (!sit) m.dir = head.dir; }
+          continue; }
         if (m.phase === "sit") { if (m.t > m.sit) Object.assign(m, { phase: "walk", t: 0 }); continue; }
-        if (!m.path.length) { if (w.rnd() < .3) { Object.assign(m, { phase: "sit", t: 0, sit: span(K.sit) }); continue; } if (m.level ? !wander(m, l, null) : !walkOn(m, l)) { m.path = []; } }
+        if (m.phase === "wait") Object.assign(m, { phase: "walk", t: 0 });
+        if (!m.path.length) { if (m.t > 8 && w.rnd() < .3) { Object.assign(m, { phase: "sit", t: 0, sit: span(K.sit) }); continue; } roam(m, l); }
         step(m, l, dt, K.walk);
       }
     }
-    /* On the surveyed sheet nothing routes (it is the real place): a cataphile walks on down the way he faces. */
-    function walkOn(m, l) { for (let n = 0; n < 10; n++) { const a = m.dir + (w.rnd() - .5) * 2.4, r = l.ray(m.x, m.y, a, 14); if (r > 3) { const d = r * (.4 + .4 * w.rnd()); m.path = []; for (let k = 1; k <= 6; k++) m.path.push([m.x + Math.cos(a) * d * k / 6, m.y + Math.sin(a) * d * k / 6]); return true; } } return false; }
+    const group = m => { const h = m.lead || m.id; return state.cataphiles.filter(o => o.id === h || o.lead === h); };
+    /* Walking about: on down the way he was going, as a rule, to somewhere he can get to a few metres to a dozen off. */
+    function roam(m, l) {
+      for (let n = 0; n < 12; n++) { const a = m.dir + (w.rnd() - .5) * (n < 6 ? 2.4 : 6.283), d = 5 + w.rnd() * 9, x = m.x + Math.cos(a) * d, y = m.y + Math.sin(a) * d; if (l.dist(x, y) < .5) continue;
+        const path = w.route(l, m.x, m.y, x, y, false, .24, true); if (path.length > 6) { m.path = path; return true; } }
+      return false;
+    }
+    /* A rough one after somebody: closes, strikes when near, gives up when it has gone on too long or he has lost him.
+       Hit him and he runs (in `strike`). */
+    function chase(m, l, dt) {
+      const K = MOBS.cataphile, now = w.now(), q = w.players.find(o => o.id === m.at), d = q ? Math.hypot(q.x - m.x, q.y - m.y) : Infinity;
+      if (!q || q.level !== m.level || q.out || q.dead || m.t > K.chase || d > K.lose) { for (const o of group(m)) if (o.phase === "chase") Object.assign(o, { phase: "walk", t: 0, path: [], at: null, calm: now + K.calm }); return; }
+      m.dir = Math.atan2(q.y - m.y, q.x - m.x);
+      if (d < .85) { if (!m.rest && !q.climb) { const A = m.arm && w.RULES.arms[m.arm]; w.hurt(q, A ? A.harm * .6 : K.blow, Math.atan2(q.y - m.y, q.x - m.x)); m.rest = K.rest; m.swing = A ? A.wind + A.rest : 0; events.push({ type: "catahit", who: q.id }); } return; }
+      if (!m.path.length || now > m.go) { m.go = now + .7; m.path = w.route(l, m.x, m.y, q.x, q.y, false, .24, true); }
+      step(m, l, dt, K.run);
+    }
+    /* E by a cataphile: what he says, and a second E while his offer stands takes it. */
+    function bargain(p, m) {
+      const K = MOBS.cataphile, now = w.now();
+      if (m.mood !== "trade") { events.push({ type: "cataignore", who: p.id }); return "ignored"; }
+      const give = m.has[0], want = m.wants, hasIt = !!want && p.bag.some(t => t.what === want && t.id !== p.use);
+      if (!want) { events.push({ type: "catadone", who: p.id }); return "nothing"; }
+      if (!give) { events.push({ type: "cataempty", who: p.id }); return "nothing"; }
+      if (m.offer && m.offer.who === p.id && now <= m.offer.until && hasIt) {
+        if (!w.trade(p, want, give)) { events.push({ type: "full", who: p.id }); return "full"; }
+        m.has.shift(); m.wants = null; m.arm = m.has.find(t => w.RULES.arms[t]) || null; Object.assign(m, { offer: null, phase: "walk", t: 0 });
+        events.push({ type: "traded", who: p.id, gave: want, got: give }); return "traded"; }
+      Object.assign(m, { phase: "talk", t: 0, path: [], offer: { who: p.id, until: now + K.deal } });
+      events.push({ type: "cataoffer", who: p.id, give, want, can: hasIt }); return "offer";
+    }
+    /* The cataphile E would speak to: the nearest within 2.5 m who can see him, not running and not after him. */
+    function cataBy(p) { let b = null, bd = 2.5; for (const m of state.cataphiles) { if (m.level !== p.level || m.phase === "flee" || m.phase === "chase") continue; const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && w.sees(m.x, m.y, p)) { bd = d; b = m; } } return b; }
 
     /* ---- the acolyte (14): brown habit, the hood a hole, a tray of candles. Walks a long round of his district lighting
        candles in the niches, each burning twenty minutes, so the trail says how long ago he passed. Hears at two thirds
@@ -545,10 +639,10 @@
     function struggle(p) { if (!p.held) return false; p.held.struggle = (p.held.struggle || 0) + (p.held.by === "operator" ? MOBS.operator.mash : MOBS.washer.mash); return true; }
 
     /* ---- the hooded men (8): the bunkers. Brown leather coats, crossed belts, black hoods with the point fallen back, old
-       submachine guns. Six of them, walking in twos, burning crosses as they go: charred on the floor, warm ash minutes
+       bolt-action rifles. Six of them, walking in twos, burning crosses as they go: charred on the floor, warm ash minutes
        old, a glow fresher still. About once an hour all six meet round a burning cross and chant ten minutes, and then
        nobody walks the district; walk in on it and all six shoot. A pair hears you at the usual distances and sees a
-       light in front of them from 12 m: it aims 1.2 s, then fires, and a shot is one blow. They will not leave their
+       light in front of them from 8 m: it aims 1.2 s, then fires one round, and a round that hits is one blow. They will not leave their
        district. Killed, they stay dead an hour, then two new ones come down. ---- */
     function tickHooded(dt) {
       const H = MOBS.hooded, own = seat.hooded; if (!own) return; const l = w.levels[own.level];
@@ -570,7 +664,11 @@
         if (tgt && m.phase !== "aim") { Object.assign(m, { phase: "aim", aim: H.aim, at: tgt.id }); scared(tgt); events.push({ type: "callout", level: m.level, x: m.x, y: m.y }); }
         if (m.phase === "aim") { const q = w.players[m.at]; if (!q || q.dead || q.out || !sameDistrict(q.level, q.x, q.y, m.key)) { Object.assign(m, { phase: "walk", t: 0 }); continue; }
           m.dir = Math.atan2(q.y - m.y, q.x - m.x); m.aim -= dt; if (m.aim > 0) continue; m.aim = H.again;
-          if (w.open(m.level, m.x, m.y, q.x, q.y) && Math.hypot(q.x - m.x, q.y - m.y) < 25) { w.hurt(q, R.blow, m.dir); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: q.x, ty: q.y, t: w.now() }); if (q.dead || w.now() - (q.sawHooded || -1e9) > 30) closeup(q, 8); }
+          const d = Math.hypot(q.x - m.x, q.y - m.y);
+          if (w.open(m.level, m.x, m.y, q.x, q.y) && d < 25) { const chance = Math.max(H.miss, H.hit - (H.hit - H.miss) * d / H.far) * (q.speed > 2 ? .75 : 1);
+            if (w.rnd() < chance) { w.hurt(q, R.blow, m.dir); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: q.x, ty: q.y, t: w.now() });
+              if (q.dead || (d < H.close && w.now() - (q.hoodedFace || -1e9) > H.face)) { q.hoodedFace = w.now(); closeup(q, 8); } }
+            else { const a = m.dir + (w.rnd() < .5 ? -1 : 1) * (.06 + .1 * w.rnd()); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: m.x + Math.cos(a) * (d + 3), ty: m.y + Math.sin(a) * (d + 3), t: w.now(), miss: true }); events.push({ type: "missed", who: q.id }); } }
           continue; }
         // walking, in twos: the second keeps by the first, and they burn a cross every few minutes
         const lead = state.hooded.find(o => o.pair === m.pair && o !== m && !o.dead); if (lead && state.hooded.indexOf(m) > state.hooded.indexOf(lead)) { m.path = Math.hypot(lead.x - m.x, lead.y - m.y) > 1.2 ? [[lead.x, lead.y]] : []; step(m, l, dt, H.walk * 1.2); }
@@ -701,8 +799,12 @@
     /* ---- somebody in a narrow way you cannot get round: nobody passes within half a metre of her unless let by ---- */
     function bar(m, lets) { for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || lets(q)) continue; const d = Math.hypot(q.x - m.x, q.y - m.y); if (d < .55 && d > 1e-3) { const xy = w.settle(w.levels[m.level], m.x + (q.x - m.x) / d * .55, m.y + (q.y - m.y) / d * .55); if (xy) [q.x, q.y] = xy; q.vx = q.vy = 0; } } }
     /* A narrow way in a district: tight, and long enough to walk up and down. */
-    function narrowIn(own, salt) { const l = w.levels[own.level]; for (let n = 0; n < 3000; n++) { const o = own.c.at[Math.floor(w.h32(n, salt, w.game + 41) * own.c.at.length)], x = o[0] + (w.h32(salt, n, w.game + 43) - .5) * 18, y = o[1] + (w.h32(n, salt + 1, w.game + 47) - .5) * 18, f = l.dist(x, y);
-        if (f < .42 || f > .7 || l.known(x, y) || !sameDistrict(own.level, x, y, own.key)) continue; let a = 0, far = 0; for (let k = 0; k < 16; k++) { const u = k / 16 * 3.1416, r2 = Math.min(l.ray(x, y, u, 6), l.ray(x, y, u + Math.PI, 6)); if (r2 > far) { far = r2; a = u; } } if (far > 3) return { x, y, a, reach: Math.min(MOBS.voisin.reach, far - .5) }; } return null; }
+    function narrowIn(own, salt, need = 3) { const l = w.levels[own.level];
+      const try1 = (x, y) => { const f = l.dist(x, y); if (f < .42 || f > .7 || l.known(x, y) || !sameDistrict(own.level, x, y, own.key)) return null; let a = 0, far = 0; for (let k = 0; k < 16; k++) { const u = k / 16 * 3.1416, r2 = Math.min(l.ray(x, y, u, 6), l.ray(x, y, u + Math.PI, 6)); if (r2 > far) { far = r2; a = u; } } return far > need ? { x, y, a, reach: Math.min(MOBS.voisin.reach, far - .5) } : null; };
+      for (let n = 0; n < 3000; n++) { const o = own.c.at[Math.floor(w.h32(n, salt, w.game + 41) * own.c.at.length)], r = try1(o[0] + (w.h32(salt, n, w.game + 43) - .5) * 18, o[1] + (w.h32(n, salt + 1, w.game + 47) - .5) * 18); if (r) return r; }
+      // a small district can hide its few narrow ways from three thousand guesses: then look everywhere in it, in order
+      for (const o of own.c.at) for (let i = -9; i <= 9; i += .5) for (let j = -9; j <= 9; j += .5) { const r = try1(o[0] + i, o[1] + j); if (r) return r; }
+      return null; }
 
     /* ---- the Choir (16): seven in gray shifts, shaved, heads tipped straight back, in a hall of candles with a wooden
        cross on a stone at the far end. Their singing is the music, so it is sound, left out. Step in and all seven are
@@ -715,7 +817,9 @@
        the floor. ---- */
     function tickChoir(dt) {
       const K = MOBS.choir, own = seat.choir; if (!own) return; let m = state.choir[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = spotIn(own.level, own.key, own.c, 3, 20, 16); if (!at) { seat.choir = null; return; } const l = w.levels[own.level]; let door = 0, far = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, d = l.ray(at.x, at.y, a, 12); if (d > far) { far = d; door = a; } }
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return;
+        // in the chapel itself, whichever district its edge lies in (a spot elsewhere in that district may be in another)
+        const f0 = w.levels[own.level].dist(own.x, own.y), at = own.chapel && f0 >= 3 ? { x: own.x, y: own.y, f: f0 } : spotIn(own.level, own.chapel ? null : own.key, own.c, 3, 20, 16); if (!at) { seat.choir = null; return; } const l = w.levels[own.level]; let door = 0, far = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, d = l.ray(at.x, at.y, a, 12); if (d > far) { far = d; door = a; } }
         m = { level: own.level, x: at.x, y: at.y, R: Math.min(at.f, 5), door, phase: "sing", t: 0, inside: [], cross: 0 }; state.choir.push(m); }
       m.t += dt; const l = w.levels[m.level], inn = q => q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < m.R;
       if (m.phase === "sing" || m.phase === "look") { const here = w.players.filter(inn); m.phase = here.length ? "look" : "sing";
@@ -767,7 +871,7 @@
     const ASKS = ["something you carry", "your light out", "to be walked with", "one dance"];
     function tickLady(dt) {
       const K = MOBS.lady, own = seat.lady; if (!own) return; let m = state.lady[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 20); if (!at) { seat.lady = null; return; } m = { level: own.level, x: at.x, y: at.y, dir: at.a, open: {}, asked: {}, deal: {} }; state.lady.push(m); }
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 20, 3.6) || narrowIn(own, 20); if (!at) { seat.lady = null; return; } m = { level: own.level, x: at.x, y: at.y, dir: at.a, open: {}, asked: {}, deal: {} }; state.lady.push(m); }
       const l = w.levels[m.level];
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y);
         if (q.cross > w.now()) m.open[q.id] = w.now() + K.open;
@@ -791,6 +895,7 @@
         else if (ask === "your light out") { p.lamp = false; const t = p.use && p.bag.find(o => o.id === p.use); if (t && t.lit) t.lit = false; m.open[p.id] = w.now() + MOBS.lady.open; events.push({ type: "ladyopen", who: p.id }); }
         else m.deal[p.id] = { ask, went: 0 };
         return "agree"; }
+      const c = cataBy(p); if (c) return bargain(p, c);
       return null;
     }
 
@@ -914,7 +1019,8 @@
       const o = []; for (const m of state.wax) if (m.level === level && m.phase !== "melt") o.push({ x: m.x, y: m.y, r: 1.5, i: .38, c: 2, s: .41 });
       for (const c of state.candles) if (c.level === level && now() < c.out) o.push({ x: c.x, y: c.y, r: 1.3, i: .3, c: 2, s: (c.x * 3.1) % 1 });
       for (const m of state.reader) if (m.level === level && m.phase !== "dead") o.push({ x: m.x, y: m.y, r: 2.6, i: .5, c: 2, s: .77 });
-      for (const m of state.lady) if (m.level === level) o.push({ x: m.x, y: m.y, r: 1.6, i: .35, c: 1, s: 0 });   // a little cold light of her own
+      for (const m of state.lady) if (m.level === level) o.push({ x: m.x, y: m.y, r: 1.6, i: .35, c: 1, s: 0 });
+      for (const m of state.hooded) if (m.level === level && !m.dead) o.push({ x: m.x, y: m.y, r: 1.8, i: .3, c: 2, s: .63 });   // a shaded lantern each, seen before they see you (Ric, 2026-12-02)   // a little cold light of her own
       for (const m of state.choir) if (m.level === level && (m.phase === "sing" || m.phase === "look" || m.phase === "shut" || m.phase === "after")) o.push({ x: m.x, y: m.y, r: m.R + 1, i: .6, c: 2, s: .9 });
       for (const m of state.wisps) if (m.level === level && m.phase === "light") o.push({ x: m.x, y: m.y, r: 2.4, i: .55, c: 3, s: .2 });
       for (const m of state.priest) if (m.level === level) o.push({ x: m.x - Math.cos(m.door) * .5, y: m.y - Math.sin(m.door) * .5, r: 3, i: .55, c: 3, s: 0 });   // the altar's candles, with no flicker
@@ -934,7 +1040,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { save, load, dial, going, phoneBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL };
 });

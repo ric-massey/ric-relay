@@ -193,7 +193,7 @@
     const DRYBAG = [[110, 20, 18], [160, 34, 28], [206, 64, 52]], HAIRB = [[30, 22, 16], [52, 38, 26], [76, 58, 40]];
     function other(m, R, t, light) {
       const keep = { coat: C.coat, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim }; Object.assign(C, { coat: OILS[m.coat || 0], pack: DRYBAG, flap: DRYBAG.map(c => c.map(v => v * .8)), cap: HAIRB, rim: HAIRB });
-      try { person({ ...m, hold: "head", lit: true, up: 1, swap: 0, hp: 1, steps: 0, look: m.dir, body: m.dir, face: m.dir, speed: m.phase === "walk" ? R.walk : m.phase === "flee" ? 2.7 : 0, vx: Math.cos(m.dir), vy: Math.sin(m.dir), gait: m.gait || 0, climb: 0, prone: 0, swing: 0 }, R, t, light); }
+      try { person({ ...m, hold: "head", lit: true, up: 1, swap: 0, hp: 1, steps: 0, look: m.dir, body: m.dir, face: m.dir, speed: m.phase === "walk" ? R.walk : m.phase === "flee" || m.phase === "chase" ? 2.7 : 0, vx: Math.cos(m.dir), vy: Math.sin(m.dir), gait: m.gait || 0, climb: 0, prone: 0, arm: m.arm || null, swing: m.swing || 0 }, R, t, light); }
       finally { Object.assign(C, keep); }
       if (m.point != null) { turn(m.point); cap(0, .15, .5, .15, .04, OILS[m.coat || 0]); oval(.52, .15, .045, .045, C.skin); ctx.putImageData(img, 0, 0); }
       return canvas;
@@ -237,12 +237,12 @@
       if (m.phase === "hold") for (const e of [-1, 1]) { cap(.05, e * .1, .3, e * .05, .03, SKINW); for (const f of [-.3, 0, .3]) cap(.3, e * .05, .3 + Math.cos(f) * .07, e * .05 + Math.sin(f) * .07, .01, SKINW, false); }
       ctx.putImageData(img, 0, 0); return canvas;
     }
-    /* A hooded man: brown leather, crossed belts, a black hood with the point fallen back, an old submachine gun. */
+    /* A hooded man: brown leather, crossed belts, a black hood with the point fallen back, an old bolt-action rifle. */
     function hooded(m, light, t) {
       px.fill(0); dim = light; warm = .6; turn(m.dir || 0); const s = Math.sin((m.gait || 0) * 5) * (m.phase === "walk" ? 1 : 0), aim = m.phase === "aim";
       for (const e of [-1, 1]) { const st = s * e * .12; cap(-.04, e * .08, -.2 + st, e * .1, .05, LEATHERH); }
       oval(-.02, 0, .17, .23, LEATHERH); cap(-.12, -.18, .1, .18, .012, [[30, 22, 14], [50, 38, 24], [70, 54, 34]], false); cap(-.12, .18, .1, -.18, .012, [[30, 22, 14], [50, 38, 24], [70, 54, 34]], false);
-      if (aim) { cap(.05, .12, .45, .03, .035, GUN); cap(.05, -.14, .3, .0, .045, LEATHERH); } else { cap(-.05, .2, .25, .2, .03, GUN); for (const e of [-1, 1]) cap(.02, e * .17, .16, e * .19, .045, LEATHERH); }
+      if (aim) { cap(.05, .12, .62, .03, .028, GUN); cap(.05, -.14, .3, .0, .045, LEATHERH); } else { cap(-.15, .2, .38, .2, .024, GUN); for (const e of [-1, 1]) cap(.02, e * .17, .16, e * .19, .045, LEATHERH); }
       oval(.02, 0, .12, .115, HOOD); cap(-.04, 0, -.2, .02, .04, HOOD); for (const e of [-1, 1]) oval(.11, e * .04, .015, .012, [[150, 140, 120], [180, 170, 150], [206, 196, 176]], false);
       ctx.putImageData(img, 0, 0); return canvas;
     }
@@ -347,6 +347,7 @@
     const WEAPON = {
       crowbar: { len: .62, draw: (x, y, c, s, L) => { cap(x, y, x + c * L, y + s * L, .017, REDP); cap(x + c * L, y + s * L, x + c * (L + .03) - s * .06, y + s * (L + .03) + c * .06, .015, REDP); cap(x - c * .04, y - s * .04, x - c * .08 + s * .03, y - s * .08 - c * .03, .014, IRON); } },
       pick: { len: .7, draw: (x, y, c, s, L) => { cap(x - c * .06, y - s * .06, x + c * L, y + s * L, .02, HAFT); const hx = x + c * L, hy = y + s * L; cap(hx - s * .2, hy + c * .2, hx + s * .2, hy - c * .2, .022, IRON); } },
+      bat: { len: .74, draw: (x, y, c, s, L) => { cap(x - c * .06, y - s * .06, x + c * L * .45, y + s * L * .45, .016, HAFT); cap(x + c * L * .45, y + s * L * .45, x + c * L, y + s * L, .03, HAFT); } },
       knife: { len: .3, draw: (x, y, c, s, L) => { cap(x, y, x + c * .1, y + s * .1, .018, HAFT); cap(x + c * .1, y + s * .1, x + c * L, y + s * L, .013, STEEL); } },
       bar: { len: .78, draw: (x, y, c, s, L) => cap(x - c * .1, y - s * .1, x + c * L, y + s * L, .019, RUST) }
     };

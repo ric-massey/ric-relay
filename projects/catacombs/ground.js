@@ -36,12 +36,20 @@
      workings in the lower quarry, the war's bunkers in the flooded level (see `mixed`). */
   const LEVELS = [
     { name: "upper", bare: true, km: 5.4, G: 13, room: 0, roomR: [2.6, 3.2], pillars: 3, link: [0, 0, 0], warp: 1, walls: "quarry", look: 0, down: 0, box: [19, 17, 294, 215], props: "cata", small: 0, tags: .34, hall: 0, litter: 0 },
-    { name: "lower", mix: "old", share: .45, G: 13, room: .13, roomR: [2.6, 3.2], pillars: 2.6, link: [.70, .70, .20], warp: 1, walls: "quarry", look: 0, down: .016, box: [-235, -195, 549, 429], props: "cata", small: .04, tags: .26, hall: .5, litter: .3, find: .75 },
+    { name: "lower", mix: "old", share: .45, G: 13, room: .13, roomR: [2.6, 3.2], pillars: 2.6, link: [.70, .70, .20], warp: 1, walls: "quarry", look: 0, down: .016, box: [-235, -195, 549, 429], props: "cata", small: .04, tags: .26, hall: .5, litter: .3, find: 1.3 },
     { name: "flooded", mix: "war", share: .36, G: 14, room: .13, roomR: [2.6, 2.6], pillars: 3.2, link: [.68, .68, .14], warp: 1.1, walls: "wet", look: 0, down: 0, box: [-30, -45, 552, 455], props: "wet", small: .03, tags: .16, hall: .42, litter: .22, find: 1.6 },
-    { name: "underneath", G: 18, room: .52, roomR: [2.8, 2.6], pillars: 0, link: [.66, .66, .18], warp: .35, walls: "bone", look: 3, down: 0, box: [235, 125, 525, 405], props: "wrong", small: .10, tags: .14, hall: .6, litter: .25 }
+    { name: "underneath", G: 18, room: 0, roomR: [2.8, 2.6], pillars: 0, link: [0, 0, 0], warp: .35, walls: "bone", look: 3, down: 0, box: [235, 125, 525, 405], props: "wrong", small: .10, tags: .14, hall: 0, litter: .25, find: .7,
+      // floor 1's way of being laid out, dug by nobody (Ric, 2026-12-02: "4 should take insperation from the 1st", and
+      // chose new ground in its style over a copy of it): see `features`
+      streets: { margin: 10, min: 16, gap: 14, len: [30, 140], target: 2250, main: .95, mains: 1, half: [.6, 1.1], skew: .7, rock: .4, workings: 20, rooms: 12, chapels: 2 } }
   ];
+  /* The inspectors' passages on the second floor: a few long, dead straight galleries right across it, the way the
+     inspectors cut them under the streets, to steer by (DIRECTION.md, "Different kinds of place"). */
+  LEVELS[1].ways = { margin: 20, min: 80, gap: 45, len: [150, 420], target: 3200, main: .85, mains: 2, half: [.75, .85], skew: .25 };
   /* The end of it: the far side of the bottom level. Three ways down to it and no more, all on the near side. */
   const END = { level: 3, x: 484, y: 366, r: 9.5 }, LAST = 3;
+  LEVELS[3].streets.start = [END.x, END.y];
+
   const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const WALLS = { cata: "quarry", old: "old", wet: "wet", war: "concrete", wrong: "bone" };
 
@@ -193,6 +201,131 @@
     war: { office: 3, store: 2, remote: 2, trodden: 1 },
     wrong: { remote: 2, shoes: 1.5, chairs: 1.5, doors: 1.5, bones: 1 }
   };
+  /* ---- kinds of place ----
+     Ric, 2026-12-01: "imagine a bunch of different types of areas. think manmade demon made like we dont just make
+     random tunels that good for one area but not the entirety of level 2", then 2026-12-02: "redesign 2 and 4 please
+     like in my plan". DIRECTION.md's rule: a kind of place is different in its shape first. So on the second floor
+     every district is also one of these, and it decides how the ground there is dug:
+       - `lattice`: the bent net of tunnels with rooms, as before;
+       - `galleries`: the quarry's own galleries, open ground left standing on square pillars in rows;
+       - `clumps`: tight clusters of rooms, few ways in;
+       - `raw`: low, narrow, twisting ways nobody squared off, nothing standing in them, heaps to crawl;
+       - `cellars`: a vaulted spine with small cells off both sides through doorways, now and then a crypt;
+       - `ossuary`: every bone district, narrow corridors in an exact grid between walls of bones;
+       - `wrong`: rare and small. Rings inside rings, too round and ribbed, each joined to the next by one way only.
+     Then Ric, the same day: the bent net "with these big ball openings" was half the floor, "fine for like 25%. But
+     then you gotta change it up", from how real catacombs and caves look. So five more, each read off a real form
+     (cave forms after Palmer's classification of passage and cave patterns; the Paris workings after the IGC):
+       - `hagues`: the 18th-century long-wall working, narrow corridors side by side between dry-stone walls;
+       - `tubes`: phreatic tubes, wide, round and smooth in long easy bends, swelling where they meet;
+       - `canyons`: vadose canyons, narrow and tightly winding, a branchwork of side ways that mostly pinch out;
+       - `braids`: an anastomotic maze, curving ways that split and join again on one bedding plane;
+       - `joints`: a network maze, straight narrow rifts along two sets of cracks, crossing like city blocks.
+     A shaped kind (SHAPED) is dug by its own shape (`shapeAt`), not by the lattice; the lattice's crossings inside it
+     stay, joined by ways nobody digs, so everything that asks how the floor joins up still can. Weights chosen. */
+  const PLACES = {
+    lower: { cata: { lattice: 1.7, galleries: .9, clumps: .7, raw: .35, cellars: 1, hagues: .5, tubes: .7, canyons: .9, braids: .9, joints: .6, wrong: .12 },
+      old: { lattice: 1.2, galleries: 1.2, raw: .4, cellars: .8, hagues: 1, tubes: .6, canyons: .9, braids: .8, joints: .7, wrong: .1 } }
+  };
+  const SHAPED = { galleries: 1, ossuary: 1, cellars: 1, wrong: 1, hagues: 1, tubes: 1, canyons: 1, braids: 1, joints: 1 };
+  // the shaped places that were laid out by hand and keep no big hall; in the caves a hall is where the roof came down
+  const BUILT = { galleries: 1, ossuary: 1, cellars: 1, wrong: 1, hagues: 1 };
+  /* A shaped district's ground at x, y: positive in stone, negative in the open, about metres. */
+  function shapeAt(c, x, y) {
+    const ca = Math.cos(c.ang), sa = Math.sin(c.ang), X = x - c.x, Y = y - c.y, u = X * ca + Y * sa, v = -X * sa + Y * ca;
+    if (c.place === "galleries") {
+      // pillars 3 to 4.6 m square, ways 1.9 to 2.4 m between them; one in eight was never left, or taken since
+      const P = 5 + 1.6 * c.s1, ph = P / 2 - 1.05 - .25 * c.s2, i = Math.round(u / P), j = Math.round(v / P);
+      return h32(i, j, c.salt) < .13 ? -1 : ph - Math.max(Math.abs(u - i * P), Math.abs(v - j * P));
+    }
+    if (c.place === "ossuary") { const dv = Math.abs(v - Math.round(v / 4) * 4), du = Math.abs(u - Math.round(u / 9) * 9); return Math.min(dv - .6, du - .55); }
+    if (c.place === "cellars") {
+      const S = 16, B = 3.6, j = Math.round(v / S), w = v - j * S; let o = Math.min(Math.abs(w) - 1, Math.abs(u - Math.round(u / 20) * 20) - .8);
+      for (let k = Math.round(u / B) - 1; k <= Math.round(u / B) + 1; k++) for (const side of [-1, 1]) {
+        if (h32(k * 2 + (side > 0), j, c.salt) < .22) continue; const big = h32(k, j * 2 + (side > 0), c.salt + 1) < .16, hw = big ? 2.4 : 1.2, hd = big ? 2.3 : 1.1, du = u - k * B, cy = side * (1.5 + hd);
+        o = Math.min(o, Math.max(Math.abs(du) - hw, Math.abs(w - cy) - hd), Math.max(Math.abs(du) - .45, Math.abs(w - side * 1.25) - .32));
+      }
+      return o;
+    }
+    if (c.place === "wrong") {
+      const r = Math.hypot(u, v), a = Math.atan2(v, u), m = Math.floor(r / 6), s = r * a, rib = Math.max(0, Math.cos(s / 1.6 * 6.2832)) ** 6;
+      const ring = Math.abs(r - Math.round(r / 6) * 6) - (.95 - .3 * rib), am = c.s2 * 6.2832 + m * 2.4, spoke = Math.cos(a - am) > 0 ? r * Math.abs(Math.sin(a - am)) - .75 : 9;
+      return Math.max(Math.min(ring, spoke, r - 3.2), r - c.w);
+    }
+    if (c.place === "hagues") {
+      /* The long-wall working of the 18th century (hagues et bourrages): the stone taken out in one sweep and the
+         space packed with rubble behind dry-stone walls, leaving narrow corridors side by side. Each corridor jogs a
+         little where one stretch of wall ends and the next begins, and between two corridors there is at least one
+         cut through in every 13 m. */
+      const S = 5.5 + 1.5 * c.s1, j = Math.round(v / S), K = 13, k = Math.floor(u / K), sh = (k2, j2) => (h32(k2, j2, c.salt) - .5) * .4;
+      let o = Math.abs(v - j * S - sh(k, j)) - .55;
+      const jb = Math.floor(v / S), w = v - jb * S;
+      for (let kk = k - 1; kk <= k + 1; kk++) for (let n = 0; n < 2; n++) { if (n && h32(kk, jb, c.salt + 2) > .4) continue;
+        const cu = kk * K + 1.5 + 10 * h32(kk * 2 + n, jb, c.salt + 1); o = Math.min(o, Math.max(Math.abs(u - cu) - .55, Math.abs(w - S / 2) - S / 2)); }
+      return o;
+    }
+    if (c.place === "tubes") {
+      /* Phreatic tubes: dissolved while the rock was full of water, so round and smooth, wide, curving in long easy
+         bends (a meander's wavelength is some ten to fifteen times its width), here and there swelling where two
+         meet. They run side by side T apart, and a tube crosses from one to the next in every 30 m. */
+      const T = 16 + 6 * c.s1, A = 2.5 + 1.5 * c.s2, lam = 22 + 12 * c.s1, kw = 6.2832 / lam;
+      const vc = (j, x) => j * T + A * Math.sin(x * kw + j * 2.3) + (noise(x * .045, j * 3.7, c.salt + 3) - .5) * 6, hw = (j, x) => .8 + .65 * noise(x * .06, j * 3.1, c.salt + 2);
+      const jb = Math.floor(v / T); let o = 9;
+      for (let j = jb - 1; j <= jb + 2; j++) { const d = v - vc(j, u), s = (vc(j, u + .5) - vc(j, u - .5)); o = Math.min(o, Math.abs(d) / Math.sqrt(1 + s * s) - hw(j, u)); }
+      const K = 30, k = Math.floor(u / K);
+      for (let kk = k - 1; kk <= k + 1; kk++) for (let j = jb - 1; j <= jb; j++) {
+        const cu = kk * K + 4 + 22 * h32(kk, j, c.salt + 4), a = vc(j, cu), b = vc(j + 1, cu), uc = cu + 1.6 * Math.sin((v - a) * .45 + kk);
+        o = Math.min(o, Math.max(Math.abs(u - uc) - .75, Math.abs(v - (a + b) / 2) - (b - a) / 2), len(u - cu, v - a) - 1.8 - .8 * h32(kk, j, c.salt + 5));
+      }
+      return o;
+    }
+    if (c.place === "canyons") {
+      /* Vadose canyons: cut down by a stream with air above it, so narrow and tall, winding tightly, with side
+         passages that came in as tributaries and mostly pinch out. A branchwork: trunks T apart, a side way off
+         one now and then, and one in three blocks that goes all the way through to the next trunk. */
+      const T = 22 + 6 * c.s1, A = 1.6 + .8 * c.s2, kw = 6.2832 / (7 + 3 * c.s1);
+      const vc = (j, x) => j * T + A * Math.sin(x * kw + j * 1.7) + (noise(x * .07, j * 2.9, c.salt + 6) - .5) * 4;
+      const jb = Math.floor(v / T); let o = 9;
+      for (let j = jb - 1; j <= jb + 2; j++) { const d = v - vc(j, u), s = (vc(j, u + .5) - vc(j, u - .5)); o = Math.min(o, Math.abs(d) / Math.sqrt(1 + s * s) - .52 - .15 * noise(u * .2, j, c.salt + 7)); }
+      const K = 9, k = Math.floor(u / K);
+      for (let kk = k - 2; kk <= k + 2; kk++) for (let j = jb - 1; j <= jb + 1; j++) for (const dir of [1, -1]) {
+        // (only those that can reach this spot: a side way keeps within about 4 m of its own line and runs one way)
+        if (Math.abs(u - kk * K - 4.5) > 8 || (dir > 0 ? v < j * T - 6 || v > (j + 1) * T + 8 : v > j * T + 6 || v < j * T - T * .55 - 9)) continue;
+        const t = h32(kk * 2 + (dir > 0), j, c.salt + 8), through = dir > 0 && ((kk % 3) + 3) % 3 === Math.floor(h32(Math.floor(kk / 3), j, c.salt + 9) * 3);
+        if (!through && t > .55) continue;
+        const cu = kk * K + 1 + 7 * h32(kk, j * 2 + (dir > 0), c.salt + 11), v0 = vc(j, cu), Lt = through ? vc(j + 1, cu) - v0 + 1.5 : 3 + (T * .55) * t / .55;
+        const dv = (v - v0) * dir, q = Math.max(0, Math.min(Lt, dv)), ut = cu + (through ? 0 : .3 * q * (h32(kk, j, c.salt + 12) - .5)) + .7 * Math.sin(q * .8 + kk), hw = through ? .52 : .55 - .17 * q / Lt;
+        o = Math.min(o, len(u - ut, dv - q) - hw);
+      }
+      return o;
+    }
+    if (c.place === "braids") {
+      /* An anastomotic maze: on one bedding plane the water found many ways at once, so the passages split and join
+         again in curving loops, all of a height and few of a width. The edges between cells of a bent Voronoi
+         pattern, which always join up. */
+      const P = 7 + 2.5 * c.s1, U = u + (noise(u * .1, v * .1, c.salt + 13) - .5) * 4, V = v + (noise(u * .1, v * .1, c.salt + 14) - .5) * 4;
+      const I = Math.floor(U / P), J = Math.floor(V / P), pt = (i, j) => [(i + .15 + .7 * h32(i, j, c.salt + 15)) * P, (j + .15 + .7 * h32(i, j, c.salt + 16)) * P];
+      let best = 1e9, bi = 0, bj = 0;
+      for (let j = J - 1; j <= J + 1; j++) for (let i = I - 1; i <= I + 1; i++) { const p = pt(i, j), d = (U - p[0]) ** 2 + (V - p[1]) ** 2; if (d < best) { best = d; bi = i; bj = j; } }
+      const p1 = pt(bi, bj); let e = 1e9;
+      for (let j = bj - 2; j <= bj + 2; j++) for (let i = bi - 2; i <= bi + 2; i++) { if (i === bi && j === bj) continue; const p = pt(i, j), dx = p[0] - p1[0], dy = p[1] - p1[1], L = Math.hypot(dx, dy) || 1e-6; e = Math.min(e, ((p[0] + p1[0]) / 2 - U) * dx / L + ((p[1] + p1[1]) / 2 - V) * dy / L); }
+      return Math.abs(e) - .52 - .35 * noise(U * .18, V * .18, c.salt + 17);
+    }
+    if (c.place === "joints") {
+      /* A network maze: the rock cracked along two sets of joints, and water opened them into straight narrow rifts
+         that cross like city blocks, not square, not evenly spaced, some stretches never opened. */
+      let o = 9; const P = 4.5 + 2 * c.s1;
+      for (const [ang, set] of [[0, 0], [1.13 + .3 * c.s2, 1]]) {
+        const ca = Math.cos(ang), sa = Math.sin(ang), a = u * ca + v * sa, b = -u * sa + v * ca, n0 = Math.round(b / P);
+        for (let n = n0 - 1; n <= n0 + 1; n++) { const at = n * P + (h32(n, set, c.salt + 18) - .5) * P * .5, m = Math.floor(a / 6); if (h32(n * 2 + set, m, c.salt + 19) < .14) continue;
+          o = Math.min(o, Math.abs(b - at) - .48 - .2 * h32(n, set, c.salt + 20) - .1 * noise(a * .3, n, c.salt + 21)); }
+      }
+      return o;
+    }
+    return 9;
+  }
+  const segX = (ax, ay, bx, by, cx, cy, dx, dy) => { const rx = bx - ax, ry = by - ay, sx = dx - cx, sy = dy - cy, d = rx * sy - ry * sx; if (Math.abs(d) < 1e-9) return null; const t = ((cx - ax) * sy - (cy - ay) * sx) / d, u = ((cx - ax) * ry - (cy - ay) * rx) / d; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null; };
+  const segD = (x, y, s) => { const dx = s.x1 - s.x0, dy = s.y1 - s.y0, t = Math.max(0, Math.min(1, ((x - s.x0) * dx + (y - s.y0) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - s.x0 - dx * t, y - s.y0 - dy * t); };
   const HG = 140;                                                                 // the lattice the big halls are on
 
   function bytes(b64) {
@@ -294,27 +427,47 @@
        how far the ground is straightened there, since they were poured and not dug. */
     const mixed = st.mix ? (x, y) => smooth(.40, .60, noise(x * .009, y * .009, S + 400) * .8 + noise(x * .024, y * .024, S + 401) * .2 + (st.share - .5) * .5) : () => 0;
     const square = st.mix === "war" ? mixed : () => 0, setAt = (x, y) => mixed(x, y) > .5 ? st.mix : st.props;
-    const node = (i, j) => {
-      const X = (i + .5) * G, Y = (j + .5) * G, sq = square(X, Y) > .5, x = sq ? X : (i + .15 + .7 * h32(i, j, S + 1)) * G, y = sq ? Y : (j + .15 + .7 * h32(i, j, S + 2)) * G, t = h32(i, j, S + 3), on = !st.bare && inBox(level, x, y);
-      return { i, j, x, y, on, sq, room: on && t < (st.mix === "old" && mixed(X, Y) > .5 ? .34 : st.room) ? st.roomR[0] + st.roomR[1] * h32(i, j, S + 4) : 0, r: sq ? .85 : .8 + .7 * h32(i, j, S + 5) };
+    const PL = PLACES[st.name], nodes = new Map();
+    const node0 = (i, j) => {
+      const X = (i + .5) * G, Y = (j + .5) * G, sq = square(X, Y) > .5, x = sq ? X : (i + .15 + .7 * h32(i, j, S + 1)) * G, y = sq ? Y : (j + .15 + .7 * h32(i, j, S + 2)) * G, t = h32(i, j, S + 3), on = !st.bare && !st.streets && inBox(level, x, y);
+      // what kind of place the crossing is in (see PLACES); in a shaped one it is only a mark for how the floor joins up
+      const pc = PL && on ? district(X, Y) : null, place = pc ? pc.place : "lattice", inside = pc && SHAPED[place] ? pc : null;
+      return { i, j, x, y, on, sq, place, inside, room: on && !inside && place !== "raw" && t < (place === "clumps" ? .5 : st.mix === "old" && mixed(X, Y) > .5 ? .34 : st.room) ? st.roomR[0] + st.roomR[1] * h32(i, j, S + 4) : 0, r: sq ? .85 : .8 + .7 * h32(i, j, S + 5) };
     };
+    const node = (i, j) => { const key = i * 100003 + j; let o = nodes.get(key); if (!o) { o = node0(i, j); nodes.set(key, o); if (nodes.size > 40000) nodes.delete(nodes.keys().next().value); } return o; };
     const link = (a, b, k) => {
       if (!a.on || !b.on) return null; if (a.sq && b.sq && k === 2) return null;
-      const t = h32(a.i * 2 + k, a.j, S + 6); if (t > st.link[k]) return null;
+      // inside a shaped place: a way nobody digs, since the place's own shape is the way
+      // (only within one district: two places side by side are joined by a dug tunnel, since a sparse shape such as
+      // the canyons does not reach its edge everywhere, and two of them met across solid rock)
+      if (a.inside && b.inside && a.inside.I === b.inside.I && a.inside.J === b.inside.J) return k === 2 ? null : { a, b, half: 1, bend: 0, ghost: true };
+      const t = h32(a.i * 2 + k, a.j, S + 6); if (t > st.link[k] * (a.place === "clumps" && b.place === "clumps" ? .7 : 1)) return null;
       const u = h32(a.i, a.j * 2 + k, S + 7);
+      if (a.place === "raw" || b.place === "raw") return { a, b, half: u < .3 ? .3 : .42 + .14 * h32(a.i, a.j, S + 8 + k), bend: (h32(a.i, a.j, S + 12 + k) - .5) * 5 };
       if (a.sq && b.sq) return { a, b, half: u < .25 ? .46 : .7, bend: 0 };
       return { a, b, half: u < .12 ? .28 : u < .3 ? .42 : .55 + .55 * h32(a.i, a.j, S + 8 + k), bend: (h32(a.i, a.j, S + 12 + k) - .5) * 5 };
     };
     /* Which district a true spot is in (see DISTRICTS): the centre with the least d² − w², from a spot pushed
        about by noise. Kept for each 2 m square asked about, since litter, halls and the picture ask a lot. */
     const centres = new Map(), cache = new Map();
-    const centre = (I, J) => { const key = I * 100003 + J; let c = centres.get(key); if (!c) { const x = (I + .1 + .8 * h32(I, J, S + 300)) * CG, y = (J + .1 + .8 * h32(I, J, S + 301)) * CG, set = setAt(x, y), kind = pick(KINDS[set], h32(I, J, S + 302)), D = DISTRICTS[kind]; c = { I, J, x, y, set, kind, D, w: kind === "bones" ? 8 + 22 * h32(I, J, S + 303) : 10 + 150 * h32(I, J, S + 303) ** 3 }; centres.set(key, c); if (centres.size > 4000) centres.delete(centres.keys().next().value); } return c; };
+    const centre = (I, J) => { const key = I * 100003 + J; let c = centres.get(key); if (!c) { const x = (I + .1 + .8 * h32(I, J, S + 300)) * CG, y = (J + .1 + .8 * h32(I, J, S + 301)) * CG, set = setAt(x, y), kind = pick(KINDS[set], h32(I, J, S + 302)), D = DISTRICTS[kind];
+      const place = kind === "bones" ? (PL ? "ossuary" : "lattice") : PL ? pick(PL[set], h32(I, J, S + 304)) : "lattice";
+      c = { I, J, x, y, set, kind, D, place, ang: h32(I, J, S + 305) * Math.PI / 2, s1: h32(I, J, S + 306), s2: h32(I, J, S + 307), salt: S + 500 + I * 7 + J * 13,
+        w: kind === "bones" ? 8 + 22 * h32(I, J, S + 303) : place === "wrong" ? 15 + 9 * h32(I, J, S + 303) : place === "galleries" ? 10 + 80 * h32(I, J, S + 303) ** 3 : PL ? 10 + 75 * h32(I, J, S + 303) ** 3 : 10 + 150 * h32(I, J, S + 303) ** 3 }; centres.set(key, c); if (centres.size > 4000) centres.delete(centres.keys().next().value); } return c; };
     function district(x, y) {
       const ck = Math.floor(x / 2) * 100003 + Math.floor(y / 2); let got = cache.get(ck); if (got) return got;
-      const qx = x + (noise(x * .02, y * .02, S + 310) - .5) * 44 + (noise(x * .08, y * .08, S + 311) - .5) * 10, qy = y + (noise(x * .02, y * .02, S + 312) - .5) * 44 + (noise(x * .08, y * .08, S + 313) - .5) * 10;
+      got = exact(Math.floor(x / 2) * 2 + 1, Math.floor(y / 2) * 2 + 1); cache.set(ck, got); if (cache.size > 60000) cache.delete(cache.keys().next().value); return got;   // the square's middle, so the answer never depends on which spot in it was asked first
+    }
+    /* The same, asked of the spot itself rather than its 2 m square: for the edges of the shaped places, which are
+       walls, and came out in 2 m stair steps. */
+    function exact(x, y) {
+      let got = null; const qx = x + (noise(x * .02, y * .02, S + 310) - .5) * 44 + (noise(x * .08, y * .08, S + 311) - .5) * 10, qy = y + (noise(x * .02, y * .02, S + 312) - .5) * 44 + (noise(x * .08, y * .08, S + 313) - .5) * 10;
       const I0 = Math.floor(qx / CG), J0 = Math.floor(qy / CG); let bd = 1e18;
-      for (let J = J0 - 3; J <= J0 + 3; J++) for (let I = I0 - 3; I <= I0 + 3; I++) { const c = centre(I, J), d = (c.x - qx) ** 2 + (c.y - qy) ** 2 - c.w * c.w; if (d < bd) { bd = d; got = c; } }
-      cache.set(ck, got); if (cache.size > 60000) cache.delete(cache.keys().next().value); return got;
+      // a wrong place is a perfect circle cut out of whatever was there, not a district with a ragged edge like the rest
+      let odd = null;
+      for (let J = J0 - 3; J <= J0 + 3; J++) for (let I = I0 - 3; I <= I0 + 3; I++) { const c = centre(I, J); if (c.place === "wrong") { if (len(c.x - x, c.y - y) < c.w + 1.5) odd = c; continue; } const d = (c.x - qx) ** 2 + (c.y - qy) ** 2 - c.w * c.w; if (d < bd) { bd = d; got = c; } }
+      if (odd) got = odd;
+      return got;
     }
     /* The ground is bent before anything is dug in it; nothing is straight. */
     const warp = W ? (x, y) => { const U = W * (1 - square(x, y)); return [x + ((noise(x * .055, y * .055, S + 24) - .5) * 13 + (noise(x * .17, y * .17, S + 20) - .5) * 3.4 + (noise(x * .8, y * .8, S + 21) - .5) * .7) * U,
@@ -323,18 +476,22 @@
     const lies = W ? (x, y) => { let a = x, b = y; for (let n = 0; n < 14; n++) { const w = warp(a, b); a += (x - w[0]) * .7; b += (y - w[1]) * .7; } return [a, b]; } : (x, y) => [x, y];
     /* What stands at a crossing, if anything, and where it truly lies. Asked of
        the seed alone, so every piece of ground agrees about it. */
+    /* The most open spot within a few metres of x, y in a shaped place, and how far it is from stone there. */
+    function roomy(x, y) { let best = null; for (let r = 0; r <= 2.4; r += .8) for (let d = 0; d < (r ? 8 : 1); d++) { const px = x + Math.cos(d * .785) * r, py = y + Math.sin(d * .785) * r, c = district(px, py); if (!SHAPED[c.place]) continue; const f = -shapeAt(c, px, py); if (!best || f > best[2]) best = [px, py, f]; } return best; }
     const things = new Map();
     function thing(i, j) {
       const key = i * 100003 + j; if (things.has(key)) return things.get(key);
       const a = node(i, j); let o = null;
       if (a.on) {
-        const here = district(...lies(a.x, a.y)), set = SETS[setAt(...lies(a.x, a.y))], t = h32(i, j, S + 70), what = a.room ? (t < .62 ? pick(set.room, h32(i, j, S + 71)) : null) : (t < st.small * ((here.D || {}).small ?? 1) ? pick(set.small, h32(i, j, S + 72)) : null);
+        const here = district(...lies(a.x, a.y)), set = SETS[setAt(...lies(a.x, a.y))], t = h32(i, j, S + 70), what = a.room || (a.inside && t < .35) ? (t < .62 ? pick(set.room, h32(i, j, S + 71)) : null) : (t < st.small * ((here.D || {}).small ?? 1) ? pick(set.small, h32(i, j, S + 72)) : null);
         if (what && PROPS[what]) {
-          const P = PROPS[what], c = lies(a.x, a.y); let free = a.room || a.r;
+          const P = PROPS[what]; let c = lies(a.x, a.y), free = a.room || a.r;
+          // in a shaped place it stands on the most open spot near the crossing, measured by the place's own shape
+          if (a.inside) { const q = roomy(c[0], c[1]); if (!q) { things.set(key, null); return null; } c = [q[0], q[1]]; free = q[2]; }
           // a big hall has things of its own; a crossing inside one leaves it to them
           let inside = false; for (let J = Math.floor(c[1] / HG) - 1; J <= Math.floor(c[1] / HG) + 1; J++) for (let I = Math.floor(c[0] / HG) - 1; I <= Math.floor(c[0] / HG) + 1; I++) { const H = hall(I, J); if (H && H.edge(c[0] - H.x, c[1] - H.y) < 3) inside = true; }
           if (inside) { things.set(key, null); return null; }
-          if (W) { free = 9; for (let d = 0; d < 16; d++) { const ca = Math.cos(d * .3927), sa = Math.sin(d * .3927); let s = 0; while (s < 9) { s += .12; const w = warp(c[0] + ca * s, c[1] + sa * s); if (len(w[0] - a.x, w[1] - a.y) > (a.room || a.r)) break; } free = Math.min(free, s); } }
+          if (W && !a.inside) { free = 9; for (let d = 0; d < 16; d++) { const ca = Math.cos(d * .3927), sa = Math.sin(d * .3927); let s = 0; while (s < 9) { s += .12; const w = warp(c[0] + ca * s, c[1] + sa * s); if (len(w[0] - a.x, w[1] - a.y) > (a.room || a.r)) break; } free = Math.min(free, s); } }
           const ang = a.sq ? Math.floor(h32(i, j, S + 73) * 4) * Math.PI / 2 : h32(i, j, S + 73) * 6.2832;
           // anything that stands must leave a good way round it; a picture on the floor must fit on the floor
           const need = P.k ? P.R + 1.15 : P.d != null ? P.R * .8 : P.R * .6;
@@ -359,7 +516,7 @@
       if (st.hall && t < st.hall) {
         const R0 = 12 + 18 * h32(I, J, S + 81), x = (I + .25 + .5 * h32(I, J, S + 82)) * HG, y = (J + .25 + .5 * h32(I, J, S + 83)) * HG, sqr = square(x, y) > .5, wide = sqr ? .55 + .45 * h32(I, J, S + 84) : 1;
         const edge = sqr ? (X, Y) => Math.max(Math.abs(X) - R0, Math.abs(Y) - R0 * wide) : (X, Y) => { const d = len(X, Y) || 1e-6, c = X / d, s2 = Y / d; return d - R0 * (.74 + .42 * noise(c * 1.6 + I * 5.1 + 9, s2 * 1.6 + J * 3.7 + 9, S + 85) + .1 * noise(c * 5 + 3, s2 * 5 + 3, S + 86)); };
-        let ok = inBox(level, x - R0 - 6, y - R0 - 6) && inBox(level, x + R0 + 6, y + R0 + 6) && !(level === END.level && len(x - END.x, y - END.y) < R0 + 25);
+        let ok = !BUILT[district(x, y).place] && inBox(level, x - R0 - 6, y - R0 - 6) && inBox(level, x + R0 + 6, y + R0 + 6) && !(level === END.level && len(x - END.x, y - END.y) < R0 + 25);
         if (ok && me.sheet) for (let d = 0; d < 24 && ok; d++) if (me.sheet(x + Math.cos(d * .2618) * (R0 * 1.25 + 4), y + Math.sin(d * .2618) * (R0 * 1.25 + 4))) ok = false;
         if (ok) {
           const at = district(x, y), Dh = at.D, set = Dh && Dh.hall ? Dh.hall : SETS[setAt(x, y)].hall, walls = WALLS[setAt(x, y)], spots = [];
@@ -407,12 +564,14 @@
           const t = .15 + .7 * h32(i * 8 + q, j * 3 + k, S + 101), mid = lies(a.x + dx * t, a.y + dy * t), D = district(mid[0], mid[1]).D;
           if (h32(i * 8 + q, j * 3 + k, S + 100) >= Math.min(.95, st.litter * .5 * (D ? D.n : 1))) continue;
           const side = (h32(i * 8 + q, j * 3 + k, S + 102) - .5) * Math.max(0, l.half - .25) * 1.5, off = l.bend * Math.sin(t * Math.PI) + side;
-          let what = pick(tilt(D ? D.litter : SETS[setAt(...mid)].litter), h32(i * 8 + q, j * 3 + k, S + 103)); const c = lies(a.x + dx * t - dy / L * (l.bend * Math.sin(t * Math.PI) + (PROPS[what].search ? 0 : side)), a.y + dy * t + dx / L * (l.bend * Math.sin(t * Math.PI) + (PROPS[what].search ? 0 : side)));
+          let what = pick(tilt(D ? D.litter : SETS[setAt(...mid)].litter), h32(i * 8 + q, j * 3 + k, S + 103)); let c = lies(a.x + dx * t - dy / L * (l.bend * Math.sin(t * Math.PI) + (PROPS[what].search ? 0 : side)), a.y + dy * t + dx / L * (l.bend * Math.sin(t * Math.PI) + (PROPS[what].search ? 0 : side)));
           // nobody lies in a squeeze to be searched: there is no room to kneel by them
           if (PROPS[what].search && l.half < .5) what = "bones";
           // a mattress or a heap of rubbish does not fit in a narrow tunnel; something small lies there instead
           if (PROPS[what].d == null && !ALONG[what] && PROPS[what].R > Math.max(.45, l.half * 1.25)) what = st.props === "wrong" ? "shoes" : "rags";
           if (me.sheet && me.sheet(c[0], c[1])) continue;
+          // along a way nobody dug, it lies in the open of the place's own shape, or not at all
+          if (l.ghost) { const r = roomy(c[0], c[1]); if (!r || r[2] < PROPS[what].R * .6 + .15 || district(r[0], r[1]).kind !== district(mid[0], mid[1]).kind) continue; c = [r[0], r[1]]; }   // and still in the district it was chosen for
           o.push(make1(what, c[0], c[1], h32(i * 8 + q, j * 3 + k, S + 104) * 6.2832, `${level}:l${i},${j},${k},${q}`, h32(i * 8 + q, j * 3 + k, S + 105)));
         }
       }
@@ -426,9 +585,9 @@
     function heaps(i, j) {
       const key = i * 100003 + j; if (heaped.has(key)) return heaped.get(key); const o = [], a = node(i, j);
       if (a.on && !a.sq) for (const [k, b] of [[0, node(i + 1, j)], [1, node(i, j + 1)], [2, node(i + 1, j + 1)]]) {
-        const l = link(a, b, k); if (!l || l.half < .42) continue; const dx = b.x - a.x, dy = b.y - a.y, L = len(dx, dy) || 1; if (L < 6) continue;   // not in a squeeze: nobody can crawl side on
+        const l = link(a, b, k); if (!l || l.half < .42 || l.ghost) continue; const dx = b.x - a.x, dy = b.y - a.y, L = len(dx, dy) || 1; if (L < 6) continue;   // not in a squeeze: nobody can crawl side on
         const pt = t => lies(a.x + dx * t - dy / L * l.bend * Math.sin(t * Math.PI), a.y + dy * t + dx / L * l.bend * Math.sin(t * Math.PI));
-        const mid = pt(.5), D = district(mid[0], mid[1]), chance = D.kind === "bones" ? .4 : level > 0 && D.kind === "remote" ? .03 : 0;
+        const mid = pt(.5), D = district(mid[0], mid[1]), chance = D.kind === "bones" ? .4 : a.place === "raw" || b.place === "raw" ? .1 : level > 0 && D.kind === "remote" ? .03 : 0;
         if (h32(i * 3 + k, j, S + 120) >= chance || (me.sheet && me.sheet(mid[0], mid[1]))) continue;
         const run = (1.4 + 1.6 * h32(i * 3 + k, j, S + 121)) / L / 2, t0 = .5 - run, t1 = .5 + run, A = pt(t0), B = pt(t1);
         o.push({ x0: A[0], y0: A[1], x1: B[0], y1: B[1], r: l.half + SLACK + .35, s: h32(i * 3 + k, j, S + 122), id: `${level}:h${i},${j},${k}` });
@@ -450,7 +609,130 @@
       for (let j = j0 - 2; j <= j0 + 1; j++) for (let i = i0 - 2; i <= i0 + 1; i++) for (const h of heaps(i, j)) if (under(h, x, y)) return h;
       return null;
     }
-    const me = { node, link, warp, lies, thing, hall, hallAt, litter, heaps, low, make1, district, centre, setAt, square, S, G, st, sheet: null }; return me;
+    /* ---- what is laid out by line rather than by lattice ----
+       The inspectors' passages on the second floor, and the whole of the fourth (Ric, 2026-12-02: "4 should take
+       insperation from the 1st"). Floor 1, the real sheet, is long straight galleries that meet the way streets do,
+       tight clumps of rooms and pillars off them, and big stretches of solid rock between. So the fourth floor is
+       grown that way: streets, each starting on one already there and running straight until it meets another or the
+       edge, none alongside another, none starting where the rock is solid (`rock`, by noise); then clumps of pillars
+       across the streets, rooms off them through doorways, and two chapels. Each piece is a shape (`sdf`, positive in
+       stone) and what stands and lies in it. Asked of the seed alone, once. Every number chosen. */
+    let feats = null;
+    function features(x0, y0, x1, y1) {
+      if (!feats) feats = plot();
+      return x0 == null ? feats : feats.filter(f => f.b[0] < x1 && f.b[2] > x0 && f.b[1] < y1 && f.b[3] > y0);
+    }
+    function plot() {
+      const out = [], P = st.streets || st.ways; if (!P) return out;
+      const b = st.box, m = P.margin, R = (k, q) => h32(k, q, S + 700), segs = [];
+      const inside = (x, y, e = m) => x > b[0] + e && x < b[2] - e && y > b[1] + e && y < b[3] - e;
+      const add = (x, y, a, L, half, from) => {
+        const c = Math.cos(a), s = Math.sin(a); let t = 1;
+        for (let k = 1; k <= 60; k++) if (!inside(x + c * L * k / 60, y + s * L * k / 60)) { t = (k - 1) / 60; break; }
+        let X = x + c * L * t, Y = y + s * L * t, end = null;
+        // it stops where it meets a street, a little way into it
+        for (const q of segs) { if (q === from) continue; const r = segX(x + c * 2, y + s * 2, X, Y, q.x0, q.y0, q.x1, q.y1); if (r == null) continue; X = x + c * 2 + (X - x - c * 2) * r + c * .5; Y = y + s * 2 + (Y - y - s * 2) * r + s * .5; end = q; }
+        const L2 = len(X - x, Y - y); if (L2 < P.min) return null;
+        for (let k = 1; k < 4; k++) { const px = x + (X - x) * k / 4, py = y + (Y - y) * k / 4; for (const q of segs) if (q !== from && q !== end && segD(px, py, q) < P.gap) return null; }
+        const o = { x0: x, y0: y, x1: X, y1: Y, a, half, L: L2 }; segs.push(o); return o;
+      };
+      const s0 = P.start || [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], a0 = R(1, 1) * Math.PI, first = add(s0[0], s0[1], a0, 2000, P.main, null);
+      add(s0[0], s0[1], a0 + Math.PI, 2000, P.main, first);
+      let total = segs.reduce((a, q) => a + q.L, 0);
+      for (let k = 0; k < 6000 && total < P.target; k++) {
+        let r = R(k, 2) * total, f = segs[segs.length - 1]; for (const q of segs) { r -= q.L; if (r < 0) { f = q; break; } }
+        const t = .06 + .88 * R(k, 3), px = f.x0 + (f.x1 - f.x0) * t, py = f.y0 + (f.y1 - f.y0) * t;
+        if (P.rock && noise(px * .011, py * .011, S + 710) < P.rock) continue;
+        const turn = (R(k, 4) < .5 ? 1 : -1) * (Math.PI / 2 + (R(k, 5) - .5) * P.skew), L = P.len[0] + (P.len[1] - P.len[0]) * R(k, 6) ** 1.5;
+        const o = add(px, py, f.a + turn, L, segs.length < P.mains ? P.main : P.half[0] + (P.half[1] - P.half[0]) * R(k, 7), f); if (o) total += o.L;
+      }
+      /* A street of the fourth floor: walls as uneven as the sheet's; and the first, like the long one down the sheet's
+         west side, is two galleries side by side with a wall between, opened through every 12 m. */
+      function street(q, n) {
+        const dx = (q.x1 - q.x0) / q.L, dy = (q.y1 - q.y0) / q.L, wob = (x, y) => (noise(x * .55, y * .55, S + 730) - .5) * .45 + (noise(x * 2, y * 2, S + 731) - .5) * .12;
+        if (n) return (x, y) => segD(x, y, q) - q.half + wob(x, y);
+        return (x, y) => { const X = x - q.x0, Y = y - q.y0, a = X * dx + Y * dy, e = X * -dy + Y * dx, t = Math.max(0, Math.min(q.L, a)), o = len(a - t, 0);
+          const g = Math.min(len(o, e - 1.3), len(o, e + 1.3)) - .6, c = Math.max(Math.abs(a - Math.round(a / 12) * 12) - .55, Math.abs(e) - 1.3, o);
+          return Math.min(g, c) + wob(x, y); };
+      }
+      segs.forEach((q, n) => out.push({ kind: "way", n, ...q, x: (q.x0 + q.x1) / 2, y: (q.y0 + q.y1) / 2, r: 0, metres: q.L, things: [],
+        b: [Math.min(q.x0, q.x1) - q.half - 1, Math.min(q.y0, q.y1) - q.half - 1, Math.max(q.x0, q.x1) + q.half + 1, Math.max(q.y0, q.y1) + q.half + 1], sdf: st.streets ? street(q, n) : (x, y) => segD(x, y, q) - q.half }));
+      if (st.streets) {
+        // a place beside a street, clear of every other street and piece
+        const spot = (k, rad, off, tries, loose) => {
+          for (let n = 0; n < tries; n++) {
+            const z = k * 131 + n; let r = R(z, 20) * total, f = segs[0]; for (const q of segs) { r -= q.L; if (r < 0) { f = q; break; } }
+            const t = .15 + .7 * R(z, 21), px = f.x0 + (f.x1 - f.x0) * t, py = f.y0 + (f.y1 - f.y0) * t, side = R(z, 22) < .5 ? 1 : -1, nx = -Math.sin(f.a) * side, ny = Math.cos(f.a) * side, o2 = off(f), cx = px + nx * o2, cy = py + ny * o2;
+            if (!inside(cx, cy, rad + 3)) continue;
+            // workings may run into other streets and into each other, as on the sheet; nothing else may
+            if (loose) { if (out.some(g => g.r && g.kind !== "working" && len(g.x - cx, g.y - cy) < g.r + rad + 3)) continue; }
+            else if (segs.some(q => q !== f && segD(cx, cy, q) < rad + 3) || out.some(g => g.r && len(g.x - cx, g.y - cy) < g.r + rad + 3)) continue;
+            if (level === END.level && len(cx - END.x, cy - END.y) < rad + END.r + 8) continue;
+            return { f, px, py, cx, cy, nx, ny, a: f.a };
+          }
+          return null;
+        };
+        const local = (o, x, y) => { const X = x - o.cx, Y = y - o.cy; return [X * Math.cos(o.a) + Y * Math.sin(o.a), X * o.nx + Y * o.ny]; };
+        const at = (o, u, v) => [o.cx + Math.cos(o.a) * u + o.nx * v, o.cy + Math.sin(o.a) * u + o.ny * v];
+        const door = (o, half) => (x, y) => segD(x, y, { x0: o.px, y0: o.py, x1: o.cx, y1: o.cy }) - half;
+        const scatter = (f, set, count, rad, z) => {
+          for (let n = 0, tries = 0; tries < 90 && f.things.length < count; tries++) {
+            const q = z * 7 + tries, a = R(q, 40) * 6.2832, r = Math.sqrt(R(q, 41)) * rad, x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r, what = pick(tilt(set), R(q, 42)), Pq = PROPS[what], need = Pq.k ? Pq.R + 1.15 : Pq.R * .6 + .1;
+            if (-f.sdf(x, y) < need || f.things.some(t => len(t.x - x, t.y - y) < t.R + Pq.R + (Pq.k || t.k ? 1.4 : .25))) continue;
+            f.things.push(make1(what, x, y, R(q, 43) * 6.2832, `${level}:f${z}:${n++}`, R(q, 44)));
+          }
+        };
+        /* Two chapels: a nave 24 by 14 m on two rows of pillars, an apse at the far end, pews down both sides of the
+           aisle, a figure in the apse, and a door from the street. The Choir has one, the priest the other. */
+        for (let k = 0; k < P.chapels; k++) {
+          const hw = 12, hd = 7, o = spot(1000 + k, 20, f => f.half + 2 + hd, 800); if (!o) continue; const dr = door(o, .8);
+          const sdf = (x, y) => { const [u, v] = local(o, x, y); let open = Math.min(Math.max(Math.abs(u) - hw, Math.abs(v) - hd), len(u - hw, v) - hd);
+            if (Math.abs(u) < hw - 1) { const pu = Math.round(u / 4) * 4; open = Math.max(open, .5 - Math.min(len(u - pu, v - 4.5), len(u - pu, v + 4.5))); }
+            return Math.min(open, dr(x, y)); };
+          const f = { kind: "chapel", n: k, x: o.cx, y: o.cy, r: 20, a: o.a, b: [o.cx - 21, o.cy - 21, o.cx + 21, o.cy + 21], sdf, metres: 4 * hw + 20, things: [] };
+          let n = 0; const put = (what, u, v, a) => { const p = at(o, u, v); f.things.push(make1(what, p[0], p[1], a, `${level}:c${k}:${n++}`, h32(k, n, S + 721))); };
+          for (let u = -9; u < 8; u += 2.2) for (const v of [-2.5, 2.5]) if (!(v < 0 && Math.abs(u) < 1.3)) put("bench", u, v, Math.atan2(o.ny, o.nx));
+          for (const [what, u, v] of [["angel", hw + 3.5, 0], ["candles", hw + 1, -2.5], ["candles", hw + 1, 2.5], ["candles", -hw + 1, -5.6], ["candles", -hw + 1, 5.6], ["chest", hw + 2.5, 3.8], ["skulls", -10, 0]]) put(what, u, v, o.a + Math.PI);
+          out.push(f);
+        }
+        /* Workings: where the stone was taken out wide and left standing on pillars of whatever size and shape the
+           rock allowed, ragged at the edge, often running into each other and over a street. The sheet is mostly
+           these, strung along its galleries. */
+        for (let k = 0; k < P.workings; k++) {
+          const Rr = 8 + 10 * R(k, 30) ** 1.3, el = 1 + .9 * R(k, 34), o = spot(2000 + k, Rr * 1.2 * el, f => f.half + Rr * (.3 + .4 * R(k, 33)), 400, true); if (!o) continue;
+          const Pp = 5 + 2 * R(k, 31), sal = S + 740 + k;
+          const sdf = (x, y) => { const [u, v] = local(o, x, y), d = len(u / el, v) || 1e-6; let e = d - Rr * (.62 + .55 * noise(u / el / d * 1.3 + k * 5, v / d * 1.3 + 9, sal) + .2 * noise(u / el / d * 4 + 3, v / d * 4 + k, sal + 1));
+            e += (noise(x * .5, y * .5, sal + 2) - .5) * .5;
+            const i0 = Math.round(u / Pp), j0 = Math.round(v / Pp);
+            for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { if (h32(i, j, sal) < .3) continue;
+              const px = i * Pp + (h32(i, j, sal + 3) - .5) * 2.2, py = j * Pp + (h32(i, j, sal + 4) - .5) * 2.2, rr = .7 + 1.5 * h32(i, j, sal + 5) ** 2, dd = len(u - px, v - py) || 1e-6;
+              e = Math.max(e, rr * (1 + .45 * (noise((u - px) / dd * 1.2 + i, (v - py) / dd * 1.2 + j, sal + 6) - .5)) - dd); }
+            return e; };
+          const f = { kind: "working", n: k, x: o.cx, y: o.cy, r: Rr * 1.2 * el, b: [o.cx - Rr * 1.3 * el, o.cy - Rr * 1.3 * el, o.cx + Rr * 1.3 * el, o.cy + Rr * 1.3 * el], sdf, metres: Math.PI * Rr * Rr * 2 / Pp * .6, things: [] };
+          const D = district(o.cx, o.cy).D; scatter(f, D && D.hall ? D.hall : SETS[st.props].hall, 3 + Rr * Rr / 45, Rr * .8, 2000 + k); out.push(f);
+        }
+        /* Rooms off the streets, each through its own doorway. */
+        for (let k = 0; k < P.rooms; k++) {
+          const hw = 1.5 + 1.7 * R(k, 50), hd = 1.4 + 1.2 * R(k, 51), rad = len(hw, hd), o = spot(3000 + k, rad, f => f.half + 1 + hd, 300); if (!o) continue; const dr = door(o, .6);
+          const sdf = (x, y) => { const [u, v] = local(o, x, y); return Math.min(Math.max(Math.abs(u) - hw, Math.abs(v) - hd), dr(x, y)); };
+          const f = { kind: "room", n: k, x: o.cx, y: o.cy, r: rad, b: [o.cx - rad - 1, o.cy - rad - 1, o.cx + rad + 1, o.cy + rad + 1], sdf, metres: 2 * hw + 1, things: [] };
+          scatter(f, SETS[st.props].room, 1 + (R(k, 52) < .4), Math.min(hw, hd), 3000 + k); out.push(f);
+        }
+      }
+      // what lies along a street, as along a tunnel of the lattice
+      for (const f of out) if (f.kind === "way" && st.litter) {
+        const n0 = Math.floor(f.L / 6); for (let q = 0; q < n0; q++) {
+          const z = f.n * 997 + q, t = (q + .2 + .6 * R(z, 60)) / n0, x = f.x0 + (f.x1 - f.x0) * t, y = f.y0 + (f.y1 - f.y0) * t, D = district(x, y).D;
+          if (R(z, 61) >= Math.min(.95, st.litter * .5 * (D ? D.n : 1) * 48 / G)) continue;
+          let what = pick(tilt(D ? D.litter : SETS[setAt(x, y)].litter), R(z, 62));
+          if (PROPS[what].d == null && !ALONG[what] && PROPS[what].R > Math.max(.45, f.half * 1.25)) what = st.props === "wrong" ? "shoes" : "rags";
+          const side = PROPS[what].search ? 0 : (R(z, 63) - .5) * (f.half - .25) * 1.5, px = x - Math.sin(f.a) * side, py = y + Math.cos(f.a) * side;
+          f.things.push(make1(what, px, py, R(z, 64) * 6.2832, `${level}:w${f.n},${q}`, R(z, 65)));
+        }
+      }
+      return out;
+    }
+    const me = { node, link, warp, lies, thing, hall, hallAt, litter, heaps, low, make1, district, centre, setAt, square, features, roomy, exact, S, G, st, sheet: null }; return me;
   }
 
   function create(map, seed, R) {
@@ -494,6 +776,12 @@
           const a = Q.node(i, j); if (!a.on || !ok.has(i * 100003 + j)) continue; const p = Q.lies(a.x, a.y), L = len(p[0] - s.x, p[1] - s.y); if (L >= bd || L > 44 || known(...p)) continue;
           // not through the surveyed sheet, whose rock is never dug
           let hits = 0; for (let t = 1; t < L; t += .3) for (const e of [-.9, 0, .9]) if (known(s.x + (p[0] - s.x) * t / L - (p[1] - s.y) / L * e, s.y + (p[1] - s.y) * t / L + (p[0] - s.x) / L * e)) hits++; if (L + hits * 12 < bd) { bd = L + hits * 12; best = a; }
+        }
+        // or beside one of the straight ways (on the fourth floor the only ways there are), which all join up
+        for (const f of Q.features(s.x - 120, s.y - 120, s.x + 120, s.y + 120)) if (f.kind === "way") {
+          const dx = f.x1 - f.x0, dy = f.y1 - f.y0, t = Math.max(.02, Math.min(.98, ((s.x - f.x0) * dx + (s.y - f.y0) * dy) / (dx * dx + dy * dy || 1))), p = [f.x0 + dx * t, f.y0 + dy * t], L = len(p[0] - s.x, p[1] - s.y);
+          // not beside the surveyed sheet, where a passage is broken off by rock it may not cut
+          if (L >= bd || known(...p) || [0, 1, 2, 3, 4, 5, 6, 7].some(n => known(p[0] + Math.cos(n * .785) * 4, p[1] + Math.sin(n * .785) * 4))) continue; if (L > (st.streets ? 150 : 60)) continue; let hits = 0; for (let t2 = 1; t2 < L; t2 += .3) for (const e of [-.9, 0, .9]) if (known(s.x + (p[0] - s.x) * t2 / L - (p[1] - s.y) / L * e, s.y + (p[1] - s.y) * t2 / L + (p[0] - s.x) / L * e)) hits++; if (L + hits * 12 < bd) { const w = Q.warp(p[0], p[1]); bd = L + hits * 12; best = { x: w[0], y: w[1], on: true }; }
         }
         feet.set(s.id, best); return best;
       };
@@ -561,14 +849,29 @@
           const ga = Math.floor((x0 - 9) / G) - 1, gb = Math.floor((x0 + size + 9) / G) + 1, gc = Math.floor((y0 - 9) / G) - 1, gd = Math.floor((y0 + size + 9) / G) + 1;
           for (let j = gc; j <= gd; j++) for (let i = ga; i <= gb; i++) {
             const a = Q.node(i, j); if (!a.on) continue; const r = a.room || a.r, o = Q.thing(i, j); if (o && o.k) stood.push(o);
-            bent(a.x, a.y, a.x, a.y, r * (a.sq ? 1.42 : 1) + .2, k => {
+            if (a.inside) { const door = [[Q.node(i + 1, j), 0], [Q.node(i, j + 1), 1], [Q.node(i + 1, j + 1), 2]].some(([b, k]) => { const l = Q.link(a, b, k); return l && !l.ghost; })
+                || [[Q.node(i - 1, j), 0], [Q.node(i, j - 1), 1], [Q.node(i - 1, j - 1), 2]].some(([b, k]) => { const l = Q.link(b, a, k); return l && !l.ghost; });
+              if (door) { bent(a.x, a.y, a.x, a.y, 1.5, k => Math.hypot(wx[k] - a.x, wy[k] - a.y) - 1.2);
+                // and on to the nearest open ground of the place's own shape, so a door never ends against rock
+                const c0 = Q.lies(a.x, a.y); let to = null; for (let r = 0; r <= 9 && !to; r += .5) for (let n = 0; n < 16 && !to; n++) { const x = c0[0] + Math.cos(n * .3927) * r, y = c0[1] + Math.sin(n * .3927) * r, c = Q.exact(x, y); if (SHAPED[c.place] && shapeAt(c, x, y) < -.35) to = [x, y]; }
+                if (to && len(to[0] - c0[0], to[1] - c0[1]) > .3) dig({ a: { x: c0[0], y: c0[1] }, b: { x: to[0], y: to[1] }, half: .6, bend: 0, calm: true }, true); } }
+            else bent(a.x, a.y, a.x, a.y, r * (a.sq ? 1.42 : 1) + .2, k => {
               const u = wx[k] - a.x, w2 = wy[k] - a.y; let v = a.sq && a.room ? Math.max(Math.abs(u), Math.abs(w2)) - r : Math.hypot(u, w2) - r;
               // pillars of stacked stone hold a big room up, except round whatever stands in it
               if (st.pillars && !a.sq && a.room > st.pillars && !o) { const P = 2.1, pi = Math.round(u / P), pj = Math.round(w2 / P); if (h32(i * 31 + pi, j * 17 + pj, Q.S + 40) < .62) v = Math.max(v, .34 + .22 * h32(pi, pj, Q.S + 41) - Math.hypot(u - pi * P, w2 - pj * P)); }
               return v;
             });
-            const e = Q.link(a, Q.node(i + 1, j), 0), d = Q.link(a, Q.node(i, j + 1), 1); const z = Q.link(a, Q.node(i + 1, j + 1), 2); if (e) dig(e); if (d) dig(d); if (z) dig(z);
+            const e = Q.link(a, Q.node(i + 1, j), 0), d = Q.link(a, Q.node(i, j + 1), 1); const z = Q.link(a, Q.node(i + 1, j + 1), 2); if (e && !e.ghost) dig(e); if (d && !d.ghost) dig(d); if (z && !z.ghost) dig(z);
           }
+          /* The shaped places, each by its own shape (`shapeAt`), a block of 12 cells at a time where one is near. */
+          if (Q.st.name in PLACES) for (let b = 0; b < M; b++) for (let a = 0; a < M; a++) {
+            const xs = x0 + a * B * cell, ys = y0 + b * B * cell, e = B * cell, cs = [[0, 0], [e, 0], [0, e], [e, e], [e / 2, e / 2]].map(([p, q]) => Q.district(xs + p, ys + q));
+            if (!cs.some(c => SHAPED[c.place])) continue; const one = cs.every(c => c === cs[0]) ? cs[0] : null;
+            for (let j = b * B; j < b * B + B; j++) for (let i = a * B; i < a * B + B; i++) { const k = j * N + i; if (kind[k] !== 255) continue; const x = tx(k), y = ty(k), c = one || Q.exact(x, y); if (!SHAPED[c.place]) continue; const v = shapeAt(c, x, y); if (v < sd[k]) sd[k] = v; }
+          }
+          // the straight ways, and on the fourth floor everything else laid out with them
+          const fs = Q.features(x0 - 2, y0 - 2, x0 + size + 2, y0 + size + 2);
+          for (const f of fs) { over(f.b[0], f.b[1], f.b[2], f.b[3], 0, k => f.sdf(tx(k), ty(k))); for (const o of f.things) if (o.k) stood.push(o); }
           // the big halls
           const hs = []; for (let J = Math.floor((y0 - 70) / HG); J <= Math.floor((y0 + size + 70) / HG); J++) for (let I = Math.floor((x0 - 70) / HG); I <= Math.floor((x0 + size + 70) / HG); I++) {
             const H = Q.hall(I, J); if (!H || H.x + H.R * 1.3 < x0 || H.x - H.R * 1.3 > x0 + size || H.y + H.R * 1.3 < y0 || H.y - H.R * 1.3 > y0 + size) continue; hs.push(H);
@@ -577,6 +880,18 @@
           for (const s of shafts(x0 - 45, y0 - 45, x0 + size + 45, y0 + size + 45)) {
             if (s.sheet && li === 0) continue; const a = foot(s); if (!a) continue; over(s.x, s.y, s.x, s.y, 1.6, k => Math.hypot(tx(k) - s.x, ty(k) - s.y) - 1.25);
             const at = Q.lies(a.x, a.y); dig({ a: { x: s.x, y: s.y }, b: { x: at[0], y: at[1] }, half: .7, bend: 0, calm: true }, true);   // a wander as wide as the others pinched some of these shut
+            // a crossing inside a shaped place is only a mark, so go on to the place's own open ground, as a door does
+            // and to open ground that goes somewhere: a sparse shape cut by its district's edge leaves pieces that join
+            // nothing (a canyon's side way whose canyon is in the next district), so a spot counts only if its open
+            // ground, within the district, runs on at least 30 m
+            const mine = (x, y, m = -.3) => { const c = Q.exact(x, y); return c.I === a.inside.I && c.J === a.inside.J && shapeAt(c, x, y) < m; };
+            const leads = (x, y) => { const s = .2, seen = new Set([0]), q = [[0, 0]]; for (let n = 0; n < q.length && n < 40000; n++) { const [i, j] = q[n]; if (Math.hypot(i, j) * s > 30) return true;
+              for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + di, J = j + dj, k = I * 4001 + J; if (seen.has(k)) continue; seen.add(k); if (mine(x + I * s, y + J * s, -R.thin - .03)) q.push([I, J]); } } return false; };   // ground a body passes, side on
+            if (a.inside) { const memo = Q.toward || (Q.toward = new Map()); let to = memo.get(s.id); if (to === undefined) { to = null; for (let r = 0; r <= 16 && !to; r += .5) for (let n = 0; n < 24 && !to; n++) { const x = at[0] + Math.cos(n * .2618) * r, y = at[1] + Math.sin(n * .2618) * r; if (mine(x, y) && leads(x, y)) to = [x, y]; }
+                // a sliver of a district may hold only such pieces: then straight on towards its middle until one leads
+                if (!to) { const cx = a.inside.x, cy = a.inside.y, L = len(cx - at[0], cy - at[1]); for (let t = 1; t < L && !to; t += .5) { const x = at[0] + (cx - at[0]) * t / L, y = at[1] + (cy - at[1]) * t / L; if (mine(x, y) && leads(x, y)) to = [x, y]; } }
+                memo.set(s.id, to); }
+              if (to && len(to[0] - at[0], to[1] - at[1]) > .3) dig({ a: { x: at[0], y: at[1] }, b: { x: to[0], y: to[1] }, half: .6, bend: 0, calm: true }, true); }
           }
           for (const l of carry) if (Math.min(l.a.x, l.b.x) - 6 < x0 + size && Math.max(l.a.x, l.b.x) + 6 > x0 && Math.min(l.a.y, l.b.y) - 6 < y0 + size && Math.max(l.a.y, l.b.y) + 6 > y0) {
             dig(l, true);
@@ -609,6 +924,11 @@
              top, going on off the map is the point. */
           if (li === 0 && src.w) { const ink = new Uint8Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) ink[j * N + i] = sheet(i0 + i, j0 + j) !== UNKNOWN ? 1 : 0;
             const toSheet = chamfer(q => ink[q] === 1, N, N, 40), shut = EDGE / cell; for (let k = 0; k < kind.length; k++) if (!ink[k] && toSheet[k] <= shut) kind[k] = 3; }
+          // the cellars are dressed stone, the ossuary walls stacked bones with lines of skulls, and the inspectors' passages
+          // walled in dressed stone where they run (the fourth floor is bone everywhere, as it was)
+          if (Q.st.name in PLACES) for (let k = 0; k < kind.length; k++) if (kind[k] && kind[k] !== 255) { const pl = Q.district(tx(k), ty(k)).place; if (pl === "cellars") kind[k] = noise(tx(k) * .11, ty(k) * .11, Q.S + 61) < .2 ? 1 : 3; else if (pl === "hagues") kind[k] = noise(tx(k) * .3, ty(k) * .3, Q.S + 63) < .15 ? 8 : 3; else if (pl === "tubes" || pl === "canyons" || pl === "braids" || pl === "joints") kind[k] = 1; else if (pl === "ossuary") kind[k] = noise(tx(k) * .5, ty(k) * .5, Q.S + 62) < .35 ? 7 : 5; }
+          if (Q.st.ways) for (const f of fs) if (f.kind === "way") { const a = Math.max(0, Math.floor((f.b[0] - 1 - x0) / cell)), b = Math.min(N - 1, Math.ceil((f.b[2] + 1 - x0) / cell)), e = Math.max(0, Math.floor((f.b[1] - 1 - y0) / cell)), g = Math.min(N - 1, Math.ceil((f.b[3] + 1 - y0) / cell));
+            for (let j = e; j <= g; j++) for (let i = a; i <= b; i++) { const k = j * N + i; if (kind[k] && kind[k] !== 255 && f.sdf(tx(k), ty(k)) < .9) kind[k] = 3; } }
           // a hall's pillars are built of dry stone (concrete in the war), and its heaps are fallen roof
           for (const H of hs) { const a = Math.max(0, Math.floor((H.x - H.R * 1.25 - x0) / cell)), b = Math.min(N - 1, Math.ceil((H.x + H.R * 1.25 - x0) / cell)), e = Math.max(0, Math.floor((H.y - H.R * 1.25 - y0) / cell)), f = Math.min(N - 1, Math.ceil((H.y + H.R * 1.25 - y0) / cell));
             for (let j = e; j <= f; j++) for (let i = a; i <= b; i++) { const k = j * N + i; if (!kind[k] || kind[k] === 255) continue; const X = tx(k) - H.x, Y = ty(k) - H.y; if (H.edge(X, Y) > -.05) continue; const sym = H.walls; kind[k] = H.heaps.some(q => len(X - q.X, Y - q.Y) < q.r + .1) ? 8 : sym === "concrete" ? 6 : sym === "bone" ? 5 : sym === "quarry" ? 3 : 1; } }
@@ -663,11 +983,14 @@
         if (src.w) { const D = 2.6; for (let j = Math.floor((y - r) / D); j <= Math.floor((y + r) / D); j++) for (let i = Math.floor((x - r) / D); i <= Math.floor((x + r) / D); i++) {
           if (h32(i, j, Q.S + 200) >= .1) continue; const px = (i + h32(i, j, Q.S + 201)) * D, py = (j + h32(i, j, Q.S + 202)) * D; if (len(px - x, py - y) > r || !known(px, py) || dist(px, py) < .3) continue;
           o.push({ kind: "prop", ...Q.make1(pick(SETS.sheet, h32(i, j, Q.S + 203)), px, py, h32(i, j, Q.S + 204) * 6.2832, `${li}:s${i},${j}`, h32(i, j, Q.S + 205)) }); } }
+        for (const f of Q.features(x - r - 2, y - r - 2, x + r + 2, y + r + 2)) for (const t of f.things) if (len(t.x - x, t.y - y) < r + t.R && !known(t.x, t.y)) o.push({ kind: "prop", ...t });
         if (li === END.level && Math.hypot(END.x - x, END.y - y) < r + 2) o.push({ kind: "prop", what: "end", x: END.x, y: END.y, a: .6, k: 0, R: 1, light: PROPS.end.light, id: "end", level: li, s: .5 });
         return o;
       }
       /* The crossings near a spot, where they truly lie: for whatever the game puts down. */
-      function crossings(x, y, r) { const o = []; for (let j = Math.floor((y - r - 12) / G); j <= Math.floor((y + r + 12) / G); j++) for (let i = Math.floor((x - r - 12) / G); i <= Math.floor((x + r + 12) / G); i++) { const a = Q.node(i, j); if (!a.on) continue; const c = Q.lies(a.x, a.y); if (Math.hypot(c[0] - x, c[1] - y) < r && !known(c[0], c[1])) o.push({ i, j, x: c[0], y: c[1], room: a.room, thing: Q.thing(i, j) }); } return o; }
+      function crossings(x, y, r) { const o = []; for (let j = Math.floor((y - r - 12) / G); j <= Math.floor((y + r + 12) / G); j++) for (let i = Math.floor((x - r - 12) / G); i <= Math.floor((x + r + 12) / G); i++) { const a = Q.node(i, j); if (!a.on) continue; const c = Q.lies(a.x, a.y); if (Math.hypot(c[0] - x, c[1] - y) < r && !known(c[0], c[1])) o.push({ i, j, x: c[0], y: c[1], room: a.room, thing: Q.thing(i, j) }); }
+        for (const f of Q.features(x - r, y - r, x + r, y + r)) if (f.kind === "way") for (let q = 0; q * 12 < f.L; q++) { const t = (q * 12 + 6) / f.L; if (t > 1) break; const px = f.x0 + (f.x1 - f.x0) * t, py = f.y0 + (f.y1 - f.y0) * t; if (Math.hypot(px - x, py - y) < r && !known(px, py)) o.push({ i: 50000 + f.n, j: q, x: px, y: py, room: 0, thing: null }); }
+        return o; }
       levels0.push({ unknownAt: (x, y) => !known(x, y) });
       return { name: st.name, index: li, style: st, cell, src, downs, low: (x, y) => Q.low(x, y), known, dist, away, ray, tight, nearTight, at, piece, ahead, around, crossings, carry, Q, get made() { return pieces.size; } };
     });
@@ -688,6 +1011,7 @@
         m += Math.max(0, Math.hypot(q[0] - p[0], q[1] - p[1]) + Math.hypot(r[0] - q[0], r[1] - q[1]) - (a.room || a.r) - (n.room || n.r));
       }
     }
+    for (const f of Q.features()) m += f.metres;
     return { metres: m, links, rooms };
   }
   /* Every shaft from level n down, and the crossings of a level and how they
@@ -700,5 +1024,8 @@
     const shafts = []; for (let j = Math.floor(b[1] / SG); j <= Math.ceil(b[3] / SG); j++) for (let i = Math.floor(b[0] / SG); i <= Math.ceil(b[2] / SG); i++) { const s = shaftAt(seed, level, i, j); if (s) shafts.push(s); }
     return { Q, nodes, shafts, key: k2 };
   }
-  return { create, survey, plan, shaftAt, main, lastWays, FAR, C, PAD, N, UNKNOWN, SG, HG, CG, LEVELS, PROPS, SETS, DISTRICTS, KINDS, END, h32, noise };
+  /* One map, always the same (Ric, 2026-12-01: "i want the maps to be the same always so someone can learn areas to
+     go"). Whatever seed a game has, the ground is this one; the game's seed still decides everything else. */
+  const GROUND = 1859;
+  return { create: (map, seed, R) => create(map, GROUND, R), survey: (s, l) => survey(GROUND, l), plan: (s, l) => plan(GROUND, l), shaftAt: (s, ...a) => shaftAt(GROUND, ...a), main: (s, ...a) => main(GROUND, ...a), lastWays: () => lastWays(GROUND), GROUND, PLACES, SHAPED, shapeAt, FAR, C, PAD, N, UNKNOWN, SG, HG, CG, LEVELS, PROPS, SETS, DISTRICTS, KINDS, END, h32, noise };
 });

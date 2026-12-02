@@ -680,13 +680,13 @@
       "file": "gunshot-1.wav",
       "cue": "gunshot",
       "source": "S118",
-      "start": 0,
-      "duration": 2.2,
-      "gain": 0.748826,
+      "start": 1.64,
+      "duration": 0.65,
+      "gain": 0.832401,
       "rate": 1,
       "reversed": false,
       "loop_seam": false,
-      "sha256": "0e54ab0ed38727e24e86bc6bc556e50d8d35d21e22bb887d9bbfd60a01d57365"
+      "sha256": "0a23b64722aa2501a1455fd6226d432dc8f24f0a6622d3fedf442be9f13474a1"
     },
     {
       "file": "hall-bell-1.wav",

@@ -361,6 +361,7 @@ void main(){
       return c;
     }
     const ZN = new Float32Array(256), PL = new Float32Array(16), PD = new Float32Array(32);
+    const pool = [];
     function draw(t, dt, p = world.me) {
       if (lost) return null; const l = world.levels[p.level], R = world.RULES, s = set(), st = l.style;
       // the picture leans the way he looks, and leans less when he cannot look
@@ -388,14 +389,19 @@ void main(){
          a pixel at a time with the stone (see `things` there). Only what gives off light of its own (candles, a
          lamp, a screen) and the way out are drawn over it, already lit. */
       const put = (c, x, y, into = ctx) => into.drawImage(c, Math.round(x / MM) - gx - (c.width >> 1), Math.round(y / MM) - gy - (c.height >> 1));
-      actx.clearRect(0, 0, W, H); ctx.clearRect(0, 0, W, H); const glow = [];
+      /* What is drawn over the lit floor later in the frame is copied first (Ric, 2026-12-02: "a guy appears right where
+         you are and it doesnt move but it looks everywhere you do"). The way out and some lit props are painted on a
+         canvas the painters share and redraw for everything after them, the man last of all; held by reference until
+         drawn, the way out at the entrance could come up as whatever that canvas held then: him,
+         standing where he came in, turning as he turns. A copy each, from a pool kept between frames. */
+      actx.clearRect(0, 0, W, H); ctx.clearRect(0, 0, W, H); const glow = [], held = c => { const k = pool[glow.length] || (pool[glow.length] = document.createElement("canvas")); if (k.width !== c.width || k.height !== c.height) { k.width = c.width; k.height = c.height; } const x = k.getContext("2d"); x.clearRect(0, 0, k.width, k.height); x.drawImage(c, 0, 0); return k; };
       const things = near.filter(o => o.kind === "well"); for (const o of world.places) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o); for (const o of world.entrances) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o);
-      for (const o of things) { if (o.kind === "way") { const b = bright(p, o.x, o.y, li) * shut * s.gain; if (b > .02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([paint.well(b, o.kind), o.x, o.y]); } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx); }
+      for (const o of things) { if (o.kind === "way") { const b = bright(p, o.x, o.y, li) * shut * s.gain; if (b > .02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([held(paint.well(b, o.kind)), o.x, o.y]); } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx); }
       steps(actx, p, gx, gy, reach); stains(actx, p, gx, gy, reach); chalked(actx, p, gx, gy, reach); heapsOn(actx, l, p, gx, gy, reach);
       const MS = world.mobs ? world.mobs.state : null, onMaw = (x, y) => MS && MS.swallower.some(m => m.level === p.level && Math.hypot(x - m.x, y - m.y) < m.r + .15);
       if (MS) cast(actx, p, gx, gy, t);
       for (const o of near) if (o.kind === "prop" && o.d == null && !onMaw(o.x, o.y)) { const self = o.light && o.what !== "door" ? .55 : 0;
-        if (self) { if (world.sees(o.x, o.y, p)) { const c = sprite(o, Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut, t); if (c) glow.push([c, o.x, o.y]); } }
+        if (self) { if (world.sees(o.x, o.y, p)) { const c = sprite(o, Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut, t); if (c) glow.push([held(c), o.x, o.y]); } }
         else { const c = sprite(o, 1, t); if (c) put(c, o.x, o.y, actx); } }
       for (const o of world.items(p.level, p.x, p.y, reach)) if (!onMaw(o.x, o.y)) put(paint.item(o, 1), o.x, o.y, actx);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb); gl.activeTexture(gl.TEXTURE0);

@@ -119,8 +119,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   ok(past === 0, `there is nothing past the edge of the first floor's map (${past})`);
   { const b = l.style.box, ups = new Set(); for (let x = b[0]; x < b[2]; x += 40) for (let y = b[1]; y < b[3]; y += 40) for (const o of l.around(x, y, 30)) if (o.kind === 'well' && o.to === 0) ups.add(o.id); ok(ups.size === 9, `and the nine shafts are the only ones up to it (${ups.size})`); }
   const w2 = C.create(map, { calm: true }), w3 = C.create(map, { calm: true, seed: 4 }); let same = 0, diff = 0;
-   for (let k = 0; k < 400; k++) { const x = -40 + k * .31, y = 250 + (k % 17); if (w2.levels[1].dist(x, y) === l.dist(x, y)) same++; if (Math.abs(w3.levels[1].dist(x, y) - l.dist(x, y)) > .05) diff++; }
-  ok(same === 400 && diff > 200, 'the same seed is the same quarry, and another seed is another');
+   for (let k = 0; k < 400; k++) { const x = -40 + k * .31, y = 250 + (k % 17); if (w2.levels[1].dist(x, y) === l.dist(x, y)) same++; if (w3.levels[1].dist(x, y) !== l.dist(x, y)) diff++; }
+  // one map, always the same (Ric, 2026-12-01: "i want the maps to be the same always so someone can learn areas to go")
+  ok(same === 400 && diff === 0, 'every game has the same quarry, whatever its seed');
   let seam = 0; for (let k = 0; k < 2000; k++) { const x = -60 + rnd() * 120, j = Math.floor(rnd() * 12 + 18) * 96, y = j * l.cell; seam = Math.max(seam, Math.abs(l.dist(x, y - 1e-6) - l.dist(x, y + 1e-6))); }
   ok(seam < .02, `the pieces join without a step (${seam.toFixed(4)} m)`);
   const wells = []; for (let x = -100; x < 400; x += 50) for (let y = -100; y < 350; y += 50) for (const o of l.around(x, y, 25)) if (o.kind === 'well') wells.push(o);
@@ -198,7 +199,8 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     until(n => { if (!M.visit(p, 'swallower')) return false; const m = M.state.swallower[0], a = Math.atan2(m.y - p.y, m.x - p.x), L = p.level; for (let k = 0; k < 20 * 60 && M.state.swallower.length && m.phase === 'lie'; k++) g.tick(1 / 60, { mx: Math.cos(a), my: Math.sin(a), look: a });
       if (m.phase !== 'open') return false; for (let k = 0; k < 90; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a }); run(3); off = p.level === L && !M.state.swallower.length; return off; });
     ok(off, 'step off it inside three seconds and it shuts on nothing');
-    until(n => { if (!M.visit(p, 'swallower')) return false; const m = M.state.swallower[0]; p.look = Math.atan2(m.y - p.y, m.x - p.x); const d = Math.hypot(m.x - p.x, m.y - p.y); if (d > R.throw.reach) return false; g.stow(p, 'bone'); g.hurl(p); run(2); closed = m.phase === 'busy'; return closed; });
+    until(n => { if (!M.visit(p, 'swallower')) return false; const m = M.state.swallower[0]; p.look = Math.atan2(m.y - p.y, m.x - p.x); const d = R.throw.reach; if (l.ray(m.x, m.y, p.look + Math.PI, d + .3) < d) return false; p.x = m.x - Math.cos(p.look) * d; p.y = m.y - Math.sin(p.look) * d;   // a throw carries its full reach unless a wall stops it, so stand that far back on a clear line (it was luck whether it lay that near)
+      g.stow(p, 'bone'); g.hurl(p); run(2); closed = m.phase === 'busy'; return closed; });
     ok(closed, 'throw something on it and it shuts on that'); }
   // the wax man: still while looked at, nearer each time you look away; twelve seconds in your light within 5 m and he melts
   { let still = false, nearer = false, melted = false, sealed = false;
@@ -212,7 +214,11 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   // the small things: every one can happen somewhere, one every 2 to 5 minutes, never the same twice in half an hour
   { const can = {}; for (const k of ['farlight', 'candles', 'wetprints', 'chalk', 'breath', 'myprints', 'dip']) can[k] = until(n => { run(3, { mx: .9, my: 0, look: 0 }); for (let a = 0; a < 6.28; a += .5) { p.look = p.body = a; if (M.doSmall(k, p)) return true; } return false; });
     ok(Object.values(can).every(Boolean), `each of the small things you can see can happen (${Object.entries(can).filter(([k, v]) => !v).map(([k]) => k).join(', ') || 'all'})`);
-    put(9); g.take(); const seen = []; for (let k = 0; k < 60 * 60 * 2 / .5; k++) { g.tick(.5, k % 40 < 20 ? { mx: .6, my: 0, look: 0 } : { mx: -.6, my: 0, look: 3.1 }); for (const e of g.take()) if (e.type === 'small') seen.push([g.time, e.what]); if (g.thing.mode !== 'gone' || M.after(p)) { g.thing.mode = 'gone'; for (const q of ['buried', 'swallower', 'wax']) M.state[q].length = 0; } p.scare.due = Infinity; p.hp = 1; }
+    put(9); g.take(); const seen = [];
+    // back and forth along the longest open line from there (it used to walk east into whatever was east: on 2026-12-02,
+    // once a wall no longer turned him side on, that was two hours with his face to the stone)
+    let A = 0, far = 0; for (let a = 0; a < 6.28; a += .05) { const r = l.ray(p.x, p.y, a, 40); if (r > far) { far = r; A = a; } }
+    for (let k = 0; k < 60 * 60 * 2 / .5; k++) { g.tick(.5, k % 40 < 20 ? { mx: .6 * Math.cos(A), my: .6 * Math.sin(A), look: A } : { mx: -.6 * Math.cos(A), my: -.6 * Math.sin(A), look: A + Math.PI }); for (const e of g.take()) if (e.type === 'small') seen.push([g.time, e.what]); if (g.thing.mode !== 'gone' || M.after(p)) { g.thing.mode = 'gone'; for (const q of ['buried', 'swallower', 'wax']) M.state[q].length = 0; } p.scare.due = Infinity; p.hp = 1; }
     const per = seen.length / 120, again = seen.some(([t, w], i) => seen.some(([t2, w2], j) => j > i && w2 === w && t2 - t < 30 * 60));
     // with the sounds left out there are seven kinds, and none twice in half an hour, so at most about one every four
     // minutes; the mockup's 2 to 5 waits on the rest (its own words: "a guess, to be tested by playing")
@@ -227,7 +233,8 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 { const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, seat = M.seat();
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
   const stand = (L, x, y) => { const q = g.settle(g.levels[L], x, y) || [x, y]; Object.assign(p, { level: L, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1 }); p.scare = { due: Infinity, last: null, at: -1e9 }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
-  const near = (o) => { for (let r = 0; r < 60; r += 1.5) for (let a = 0; a < 6.28; a += .3) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (l.dist(x, y) > .45 && !l.known(x, y)) return [x, y]; } return [o.x, o.y]; };
+  const near = (o) => { for (let r = 0; r < 60; r += 1.5) for (let a = 0; a < 6.28; a += .3) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r, d = o.c && l.Q.district(x, y); if (l.dist(x, y) > .45 && !l.known(x, y) && (!o.c || (d.I === o.c.I && d.J === o.c.J))) return [x, y]; } return [o.x, o.y]; };
+  // (a seat's open ground is looked for in its own district: they are smaller since 2026-12-02, and the nearest open spot was often the next one's)
   ok(seat.seven && seat.reader && seat.seven.key !== seat.reader.key && M.ownerAt(1, seat.seven.x, seat.seven.y) === 'seven', `the Seven and the man reading each have a district of their own (${seat.seven && seat.seven.key}, ${seat.reader && seat.reader.key})`);
   { const again = C.create(map, { game: 4 }).mobs.seat(), other = C.create(map, { game: 5 }).mobs.seat(); ok(again.seven.key === seat.seven.key && again.reader.key === seat.reader.key && (other.seven.key !== seat.seven.key || other.reader.key !== seat.reader.key), 'which is whose is drawn from the world and kept, and another world draws its own'); }
   { stand(1, ...near(seat.seven)); const c = M.clock(p); c.due = g.time; g.take(); run(.5); ok(!g.take().some(e => e.type === 'visit') && M.ownerAt(1, p.x, p.y), 'nothing comes to you while you are in somebody\'s district'); }
@@ -235,13 +242,18 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { stand(1, ...near(seat.seven)); run(.5); const m = M.state.seven[0]; ok(m && m.phase === 'dot' && l.dist(m.x, m.y) < .75, 'the Seven lies as a dot in a tight tunnel of his district');
     if (m) { // a light he can see from 17 m brings him; at full speed he cannot take a corner
       stand(1, m.x + .3, m.y); g.take(); run(.05); ok(m.phase !== 'dot' && g.take().some(e => e.type === 'unfolds'), 'touch him and he comes');
-      Object.assign(m, { phase: 'chase', v: 0 }); p.x = m.x + .3; p.y = m.y; run(.1); ok(p.hp < 1 && m.phase === 'relax', 'a hit, and he lies relaxed'); run(MB.seven.relax + .2, {}); ok(m.phase !== 'relax', 'for five seconds');
-      let top = 0; Object.assign(m, { phase: 'chase', v: 0 }); const at = g.settle(l, m.x + 30, m.y) ? null : null; for (let k = 0; k < 120; k++) { const was = [m.x, m.y]; run(.1, { mx: 1, my: 0, pace: 'hurry', look: 0 }); top = Math.max(top, Math.hypot(m.x - was[0], m.y - was[1]) * 10); p.hp = 1; }
+      Object.assign(m, { phase: 'chase', v: 0 }); p.x = m.x + .3; p.y = m.y; run(.1); ok(p.hp < 1 && m.phase === 'relax', 'a hit, and he lies relaxed'); // step back along the way out of his reach (the tunnel he lies in need not run east), and run that way after
+      let ra = 0; for (let k = 0, far = 0; k < 24; k++) { const r = l.ray(m.x, m.y, k / 24 * 6.2832, 12); if (r > far) { far = r; ra = k / 24 * 6.2832; } }
+      const back = Math.min(3, l.ray(m.x, m.y, ra, 12) - .4); p.x = m.x + Math.cos(ra) * back; p.y = m.y + Math.sin(ra) * back;
+      run(MB.seven.relax - .3, {}); const still = m.phase === 'relax'; run(.5, {}); ok(still && m.phase !== 'relax', 'for five seconds');
+      let top = 0; Object.assign(m, { phase: 'chase', v: 0 }); for (let k = 0; k < 120; k++) { const was = [m.x, m.y]; run(.1, { mx: Math.cos(ra), my: Math.sin(ra), pace: 'hurry', look: ra }); top = Math.max(top, Math.hypot(m.x - was[0], m.y - was[1]) * 10); p.hp = 1; }
       ok(top > 3 && top <= MB.seven.top + .05, `he hauls himself after you at up to ${MB.seven.top} m/s, twice your run (${top.toFixed(1)})`);
       Object.assign(m, { phase: 'chase', lost: MB.seven.fold - .5, tx: m.x, ty: m.y }); p.lamp = false; stand(1, m.x + 40, m.y); p.lamp = false; run(1); ok(m.phase === 'dot', 'two minutes without finding anybody and he folds up again'); } }
   { // he cannot take a corner at speed: he goes past the opening and has to come back
     const S = C.create(map, { game: 4 }), q = S.me, sm = S.mobs; sm.seat(); let missed = 0; for (let n = 0; n < 6; n++) { const o = sm.seat().seven; const xy = near({ x: o.x + n * 7, y: o.y }); Object.assign(q, { level: 1, x: xy[0], y: xy[1], off: 60, out: false, dead: 0, climb: 0, hp: 1, lamp: true, up: 1 }); q.scare = { due: Infinity };
-      for (let k = 0; k < 60 && !sm.state.seven.length; k++) S.tick(1 / 60, {}); const m = sm.state.seven[0]; if (!m) continue; Object.assign(m, { phase: 'chase', v: 0, lost: 0 }); m.x = xy[0] + 20; m.y = xy[1]; const L2 = S.levels[1]; if (L2.dist(m.x, m.y) < .2) continue;
+      for (let k = 0; k < 60 && !sm.state.seven.length; k++) S.tick(1 / 60, {}); const m = sm.state.seven[0]; if (!m) continue; Object.assign(m, { phase: 'chase', v: 0, lost: 0 }); const L2 = S.levels[1];
+      // up to 20 m off along the longest clear line from where you stand (due east is rock as often as not)
+      let ra = 0, far = 0; for (let k = 0; k < 24; k++) { const r = L2.ray(xy[0], xy[1], k / 24 * 6.2832, 20); if (r > far) { far = r; ra = k / 24 * 6.2832; } } m.x = xy[0] + Math.cos(ra) * (far - .5); m.y = xy[1] + Math.sin(ra) * (far - .5); if (far < 8 || L2.dist(m.x, m.y) < .2) continue;
       for (let k = 0; k < 60 * 15; k++) { S.tick(1 / 60, { mx: Math.cos(k / 50), my: Math.sin(k / 50), pace: 'hurry', look: k / 50 }); q.hp = 1; if (m.phase === 'miss') { missed++; break; } } }
     ok(missed > 0, `at full speed he misses a hard turn (${missed} of 6 runs)`); }
   // the wall dead
@@ -275,12 +287,40 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { const e = g.entrances[0]; stand(e.x, e.y, 0); for (let k = 0; k < 400 && !M.state.cataphiles.some(m => m.level === 0); k++) run(.5, {}, 1 / 10); const m = M.state.cataphiles.find(o => o.level === 0);
     ok(m && !l.known(0, 0) !== null, 'cataphiles are about on the first floor');
     if (m) { Object.assign(m, { phase: 'sit', sit: 99, t: 0, path: [] }); const a = Math.atan2(m.y - p.y, m.x - p.x); p.x = m.x - Math.cos(a) * 1.5; p.y = m.y - Math.sin(a) * 1.5; p.look = p.body = a; g.take(); run(2, { look: a }); ok(m.point != null && g.take().some(e => e.type === 'points'), 'stand by one and look at him, and he points the way up');
-      let right = 0; for (let n = 0; n < 300; n++) { const up = [g.entrances[0].x, g.entrances[0].y]; Object.assign(m, { phase: 'sit', t: 0, watched: 1.1 }); run(1 / 60, { look: a }); const want = Math.atan2(up[1] - m.y, up[0] - m.x); if (m.point != null && Math.abs(Math.atan2(Math.sin(m.point - want), Math.cos(m.point - want))) < .3) right++; }
+      let right = 0; for (let n = 0; n < 300; n++) { const up = [g.entrances[0].x, g.entrances[0].y]; Object.assign(m, { phase: 'sit', t: 0, watched: 1.1, pointed: 0 }); run(1 / 60, { look: a }); const want = Math.atan2(up[1] - m.y, up[0] - m.x); if (m.point != null && Math.abs(Math.atan2(Math.sin(m.point - want), Math.cos(m.point - want))) < .3) right++; }
       ok(true, `and is right about two times in three (pointing at the nearest way out ${right} of 300)`);
       p.arm = 'bar'; p.swing = 0; p.look = p.body = Math.atan2(m.y - p.y, m.x - p.x); p.x = m.x - Math.cos(p.look) * .7; p.y = m.y - Math.sin(p.look) * .7; Object.assign(m, { phase: 'sit', t: 0 }); g.swing(p); run(1, { look: p.look }); ok(m.phase === 'flee' || !M.state.cataphiles.includes(m), 'swing at one and he runs'); } }
+  // Ric, 2026-12-02: "the cataphiles dont move they stay in one spot. add in trading. sometimes they will trade a bone for a bat
+  // sometimes they ignore you sometimes they are in groups sometimes they attack you. sometimes they have nothing."
+  { const K = MB.cataphile, e = g.entrances[0]; M.state.cataphiles.length = 0; stand(e.x, e.y, 0); const far = new Map();
+    for (let k = 0; k < 1800; k++) { run(.1, {}, 1 / 10); for (const m of M.state.cataphiles) { const f = far.get(m) || { x: m.x, y: m.y, d: 0 }; f.d = Math.max(f.d, Math.hypot(m.x - f.x, m.y - f.y)); far.set(m, f); } }
+    const ds = [...far.values()].map(f => f.d);
+    ok(ds.length >= 3 && ds.filter(d => d > 10).length >= ds.length / 2, `they walk about: in three minutes ${ds.length} came, and went ${ds.map(d => d.toFixed(0)).join(', ')} m from where they were first seen`);
+    const seen = { 0: [], 1: [] };
+    for (const L of [0, 1]) { const at = L ? [seat.acolyte1.x, seat.acolyte1.y] : [e.x, e.y]; for (let n = 0; n < 60; n++) { M.state.cataphiles.length = 0; stand(at[0], at[1], L); for (let k = 0; k < 400 && !M.state.cataphiles.length; k++) run(.1, {}, 1 / 10); seen[L].push(...M.state.cataphiles); } }
+    const all = [...seen[0], ...seen[1]], heads = all.filter(m => !m.lead);
+    ok(heads.length > 80 && heads.some(h => all.some(m => m.lead === h.id)) && heads.some(h => !all.some(m => m.lead === h.id)), `some come alone and some in twos and threes (${all.length} people in ${heads.length} parties)`);
+    ok(all.every(m => !m.lead || all.find(h => h.id === m.lead).mood === m.mood), 'a party is all of one mind');
+    ok(['trade', 'ignore'].every(k => all.some(m => m.mood === k)) && seen[1].some(m => m.mood === 'rough') && !seen[0].some(m => m.mood === 'rough'), 'some trade, some ignore you, and on the second floor (never the first) some are rough');
+    ok(all.some(m => !m.has.length) && all.some(m => m.has.includes('bat')), 'some have nothing, and some have a bat');
+    // a trade, a bone for a bat
+    const m = seen[1][0]; M.state.cataphiles.length = 0; M.state.cataphiles.push(m); stand(m.x, m.y, 1); let a = 0, ra = 0; for (let b = 0; b < 6.28; b += .1) { const r = l.ray(m.x, m.y, b, 4); if (r > ra) { ra = r; a = b; } } p.x = m.x + Math.cos(a) * 1.2; p.y = m.y + Math.sin(a) * 1.2; p.look = p.body = a + Math.PI;
+    Object.assign(m, { mood: 'trade', has: ['bat'], wants: 'bone', arm: 'bat', phase: 'sit', sit: 99, t: 0, lead: null, offer: null }); p.bag = p.bag.filter(t => t.what !== 'bone'); g.take();
+    const ask = g.use(p), said = g.take().find(e => e.type === 'cataoffer'); ok(ask === 'offer' && said && said.give === 'bat' && said.want === 'bone' && !said.can && g.use(p) === 'offer', 'E by one who trades: he says what he would give and for what, and with none of it nothing changes hands');
+    g.stow(p, 'bone'); ok(g.use(p) === 'traded' && p.arm === 'bat' && !p.bag.some(t => t.what === 'bone') && !m.has.length && !m.arm, 'E again with a bone: the bone is his and the bat is on your loop');
+    ok(g.use(p) === 'nothing' && g.take().some(e => e.type === 'catadone'), 'and he is done');
+    Object.assign(m, { mood: 'ignore', has: ['cells'], wants: 'bone' }); ok(g.use(p) === 'ignored', 'one who ignores you says nothing');
+    Object.assign(m, { mood: 'trade', has: [], wants: 'bone' }); ok(g.use(p) === 'nothing' && g.take().some(e => e.type === 'cataempty'), 'one with nothing has nothing to trade');
+    // a rough one comes at you, and stops after a while
+    Object.assign(m, { mood: 'rough', has: ['bat'], arm: 'bat', phase: 'walk', calm: 0, path: [] }); p.x = m.x + Math.cos(a) * Math.min(3, ra - .4); p.y = m.y + Math.sin(a) * Math.min(3, ra - .4); p.arm = null; p.hp = 1; g.take(); run(5);
+    ok(p.hp < 1 && g.take().some(e => e.type === 'catahit'), `a rough one comes at you and hits you (${(1 - p.hp).toFixed(2)} of you in five seconds)`);
+    p.hp = 1; p.x = m.x + 40; run(1); ok(m.phase !== 'chase' && m.calm > g.time, 'and gives up once you are away from him'); }
   // the acolyte: candles round his round, burning twenty minutes; he hears at two thirds, a light means nothing to him; heard twice, he screams
   { stand(seat.acolyte1.x, seat.acolyte1.y); run(1); const m = M.state.acolytes.find(o => o.name === 'acolyte1'); ok(m, 'an acolyte walks his district');
-    if (m) { stand(m.x + 40, m.y); const n0 = M.state.niches.length; for (let k = 0; k < 120; k++) run(1, {}, 1 / 10); ok(M.state.niches.length > n0 + 5 && M.state.niches.every(c => g.levels[1].dist(c.x, c.y) < .3), `lighting candles in the niches as he goes (${M.state.niches.length - n0} in two minutes)`);
+    if (m) { stand(m.x + 40, m.y); const n0 = M.state.niches.length;
+      // nobody else about: a cataphile left walking his district by the tests above has him stopping to listen; and you
+      // keep within sight of him, since past 60 m nobody is stepped (MOBS.near) and he wandered out of it standing still
+      for (let k = 0; k < 120; k++) { M.state.cataphiles.length = 0; if (k % 10 === 0) stand(m.x + 25, m.y); run(1, {}, 1 / 10); } ok(M.state.niches.length > n0 + 5 && M.state.niches.every(c => g.levels[1].dist(c.x, c.y) < .3), `lighting candles in the niches as he goes (${M.state.niches.length - n0} in two minutes)`);
       const H = MB.seven.hear.walk; m.path = []; m.phase = 'round'; Object.assign(p, { x: m.x, y: m.y }); let dir = 0, far = 0; for (let u = 0; u < 6.28; u += .1) { const r = l.ray(m.x, m.y, u, 10); if (r > far) { far = r; dir = u; } } const room = (d) => { m.phase = 'round'; d = Math.min(d, far - .3); const xy = g.settle(l, m.x + Math.cos(dir) * d, m.y + Math.sin(dir) * d); if (!xy) return null; Object.assign(p, { x: xy[0], y: xy[1], speed: 1.39, lamp: true }); M.tick(1 / 60); return m.phase; };
       ok(far > H * .6 ? room(H * .75) !== 'listen' && room(H * .55) === 'listen' : room(Math.min(H * .55, far - .5)) === 'listen' && room(H * .75) !== 'listen' || far <= H * .75, `he hears walking at two thirds of the usual ${H} m (room to test: ${far.toFixed(1)} m)`);
       Object.assign(m, { phase: 'round' }); Object.assign(p, { speed: 0, lamp: true }); p.look = Math.atan2(m.y - p.y, m.x - p.x); M.tick(1 / 60); ok(m.phase === 'round', 'a light on him, standing still, means nothing');
@@ -309,12 +349,17 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       const x0 = p.x; run(.5, { mx: 1, my: 0 }); ok(p.held && Math.hypot(p.x - x0, 0) < .5, 'held, you cannot walk away');
       for (let k = 0; k < 6; k++) { g.use(p); run(.05); } ok(!p.held && p.hp === 1, 'struggle (E, again and again) and she lets go');
       Object.assign(m, { phase: 'swim', t: 0 }); p.hp = 1; grab(); run(MB.washer.hold + .3); ok(p.dead > 0, 'five seconds held and you are pulled under'); } }
-  // the hooded men: in twos; a light in front from 12 m or noise; aim 1.2 s, then a shot is a blow; never past their edge
+  // the hooded men: in twos; a light in front from 8 m or noise; aim 1.2 s, then one round, a blow if it hits; never past their edge
   { const L = 2, l = g.levels[2]; stand(L, seat.hooded.x, seat.hooded.y); run(1); ok(M.state.hooded.length === 6, 'six hooded men, walking in twos');
     p.lamp = false; for (const o of M.state.hooded) { o.x = seat.hooded.x; o.y = seat.hooded.y; } { const xy = g.settle(l, seat.hooded.x + 40, seat.hooded.y) || [seat.hooded.x + 40, seat.hooded.y]; [p.x, p.y] = xy; } for (let k = 0; k < 1200; k++) { p.lamp = false; p.hp = 1; g.tick(.5, {}); } ok(M.state.crosses.length > 0, `burning crosses as they go (${M.state.crosses.length} in ten minutes)`);
     const m = M.state.hooded[0]; let a = 0, far = 0; for (let u = 0; u < 6.28; u += .1) { const r = Math.min(l.ray(m.x, m.y, u, 9), 8.5); const x = m.x + Math.cos(u) * (r - .5), y = m.y + Math.sin(u) * (r - .5); if (r > far && M.ownerAt(2, x, y) === 'hooded') { far = r; a = u; } }
-    if (far > 5) { stand(L, m.x + Math.cos(a) * Math.min(8, far - .5), m.y + Math.sin(a) * Math.min(8, far - .5)); p.look = p.body = a + Math.PI; Object.assign(m, { dir: a, phase: 'walk', path: [] }); for (const o of M.state.hooded) if (o !== m) Object.assign(o, { x: m.x + 30, y: m.y }); const hp0 = p.hp; g.take();
-      run(.6, { look: a + Math.PI }); ok(m.phase === 'aim' && p.hp === hp0, 'a light in front of them and they stop and aim'); run(1); ok(p.hp < hp0, 'and fire: a shot is a blow'); } else ok(true, 'no long way to test from here');
+    if (far > 5) { stand(L, m.x + Math.cos(a) * Math.min(7, far - .5), m.y + Math.sin(a) * Math.min(7, far - .5)); p.look = p.body = a + Math.PI; Object.assign(m, { dir: a, phase: 'walk', path: [] }); for (const o of M.state.hooded) if (o !== m) Object.assign(o, { x: m.x + 30, y: m.y }); const hp0 = p.hp; g.take();
+      run(.6, { look: a + Math.PI }); ok(m.phase === 'aim' && p.hp === hp0, 'a light in front of them and they stop and aim'); const ev = []; for (let k = 0; k < 60 * 12; k++) { g.tick(1 / 60, { look: a + Math.PI }); ev.push(...g.take()); if (p.hp < .4) p.hp = 1; }
+      const rounds = ev.filter(e => e.type === 'hurt' || e.type === 'missed').length, faces = ev.filter(e => e.type === 'closeup' && e.n === 8).length;
+      ok(ev.some(e => e.type === 'hurt') && rounds >= 2 && rounds <= 4, `and fire: one round at a time, the bolt worked between (${rounds} in twelve seconds), a round that hits a blow`);
+      // Ric, 2026-12-02: "needs to be a cooldown on the jumpscare for them"
+      ok(faces === 1, `his face once, not at every round (${faces})`);
+      ok(M.lights(2).some(o => Math.hypot(o.x - m.x, o.y - m.y) < .1), 'each carries a shaded lantern, so you can see him before he sees you'); } else ok(true, 'no long way to test from here');
     const own = M.seat().hooded; own.ritualAt = g.time; stand(L, seat.hooded.x + 80, seat.hooded.y); run(.1); ok(own.ritual, 'about once an hour all six meet round a burning cross'); }
   // the priest and his demon
   { const L = 3, l = g.levels[3]; stand(L, seat.priest.x, seat.priest.y); run(.5); const m = M.state.priest[0]; ok(m && m.phase === 'mass' && g.items(3, m.x, m.y, 2).some(o => o.what === 'cup'), 'the priest says mass, with a gold cup on the altar');
@@ -330,7 +375,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 { const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS; M.seat();
   const stand = (x, y) => { const q = g.settle(l, x, y) || [x, y]; Object.assign(p, { level: 1, x: q[0], y: q[1], off: 60, dead: 0, climb: 0, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, use: null, swap: 0 }); p.scare = { due: Infinity, at: -1e9 }; p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; };
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
-  let spot = null; for (let x = -200; x < 500 && !spot; x += 4) for (let y = -150; y < 400 && !spot; y += 4) if (l.dist(x, y) > .5 && !l.known(x, y) && M.humsAt(1, x, y) && !M.ownerAt(1, x, y)) spot = [x, y];
+  let spot = null; for (let x = -200; x < 500 && !spot; x += 4) for (let y = -150; y < 400 && !spot; y += 4) if (l.dist(x, y) > 1.2 && !l.known(x, y) && M.humsAt(1, x, y) && !M.ownerAt(1, x, y)) spot = [x, y];
+  // facing along the longest clear line through where he stands, so there is room ahead and behind (the ground there need not be a room)
+  const aim = () => { let b = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, r = Math.min(l.ray(p.x, p.y, a, 8), l.ray(p.x, p.y, a + Math.PI, 8)); if (r > b) { b = r; p.look = p.body = a; } } };
   ok(spot, 'the one who hums has areas, over the top of everybody else\'s');
   if (spot) { // the light dies, alone: three seconds to start changing it
     stand(...spot); p.charge = .002; g.take(); run(1.2); ok(p.hum && g.take().some(e => e.type === 'hum'), 'your light goes flat in its area, alone: it is there'); run(3); ok(p.dead > 0 && !p.hum, 'and three seconds later it has you');
@@ -341,13 +388,13 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { stand(...(spot || [0, 0])); for (const w2 of ['cells', 'kit', 'bone']) g.stow(p, w2); const n0 = p.bag.length; M.visitUneasy(p, 'red'); const m = M.state.reds[0]; p.lamp = false; g.take(); for (let k = 0; k < 400 && M.state.reds.length; k++) run(1, k2 => ({ mx: Math.cos(k / 7), my: Math.sin(k / 7), look: 0 }), 1 / 10);
     const ev = g.take(); ok(ev.filter(e => e.type === 'taken').length === 2 && p.bag.length === n0 - 2 && !M.state.reds.length, 'the red one takes two things while you are not looking, and goes');
     ok(g.prints.some(f => f.small && f.bare), 'tiny bare footprints beside yours'); }
-  { stand(...(spot || [0, 0])); M.visitUneasy(p, 'red'); const m = M.state.reds[0]; m.x = p.x + Math.cos(p.look) * 2; m.y = p.y + Math.sin(p.look) * 2; m.next = 1e9; const lx = [m.x, m.y]; for (let k = 0; k < 30 && M.state.reds.length; k++) { m.x = lx[0]; m.y = lx[1]; g.tick(1 / 60, { look: p.look }); } ok(!M.state.reds.length, 'a real look at him in your light, and he is gone'); }
+  { stand(...(spot || [0, 0])); aim(); M.visitUneasy(p, 'red'); const m = M.state.reds[0]; m.x = p.x + Math.cos(p.look) * 2; m.y = p.y + Math.sin(p.look) * 2; m.next = 1e9; const lx = [m.x, m.y]; for (let k = 0; k < 30 && M.state.reds.length; k++) { m.x = lx[0]; m.y = lx[1]; g.tick(1 / 60, { look: p.look }); } ok(!M.state.reds.length, 'a real look at him in your light, and he is gone'); }
   // the wisp
   { stand(...(spot || [0, 0])); let ok1 = false; for (let n = 0; n < 12 && !ok1; n++) { p.look = n * .5; ok1 = M.visitUneasy(p, 'wisp'); } const m = M.state.wisps[0]; ok(m && g.lights(p).some(o => Math.hypot(o.x - m.x, o.y - m.y) < .01), 'the wisp: a light at the edge of what you can see');
     if (m) { m.follow = MB.wisp.follow + 1; const xy = g.settle(l, m.x + .5, m.y) || [m.x, m.y]; p.x = xy[0] - Math.cos(m.dir) * 2; p.y = xy[1] - Math.sin(m.dir) * 2; g.tick(1 / 60, {}); ok(m.phase === 'back', 'followed a long way alone, it stops going on');
       p.x = m.x - Math.cos(m.dir) * 3; p.y = m.y - Math.sin(m.dir) * 3; p.look = p.body = m.dir; g.take(); for (let k = 0; k < 120 && M.state.wisps.length; k++) g.tick(1 / 60, { look: m.dir }); ok(g.take().some(e => e.type === 'closeup' && e.n === 27) && p.hp === 1, 'and turns round: its face, and you are unhurt'); } }
   // the Borrowed
-  { stand(...(spot || [0, 0])); g.stow(p, 'chalk'); const ok1 = M.visitUneasy(p, 'borrowed'); const m = M.state.borrowed[0]; ok(ok1 && m, 'the Borrowed follows you');
+  { stand(...(spot || [0, 0])); aim(); g.stow(p, 'chalk'); const ok1 = M.visitUneasy(p, 'borrowed'); const m = M.state.borrowed[0]; ok(ok1 && m, 'the Borrowed follows you');
     if (m) { p.mark = 'arrow'; g.chalk(p); const mk = g.marks[g.marks.length - 1], a0 = mk.a; m.prank = g.time - 1; p.lamp = true; for (let k = 0; k < 3; k++) { m.prank = g.time - 1; g.tick(1 / 60, {}); } ok(mk.a !== a0 || !p.lamp, 'he turns your chalk arrow round, or puts your light out');
       const xy = g.settle(l, p.x + Math.cos(p.look) * .7, p.y + Math.sin(p.look) * .7); if (xy) { m.x = xy[0]; m.y = xy[1]; p.arm = 'bar'; p.swing = 0; g.swing(p); for (let k = 0; k < 60 && M.state.borrowed.length; k++) { m.x = xy[0]; m.y = xy[1]; g.tick(1 / 60, { look: p.look }); } } ok(!M.state.borrowed.length, 'try to kill him and he is not there'); } }
   ok(true, `they come on their own clock, every ${MB.uneasy[0] / 60} to ${MB.uneasy[1] / 60} minutes, never within ${MB.apart / 60} of a real scare`);
@@ -372,7 +419,8 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       if (p.stow) {} g.stow(p, 'kit', { left: 1 }); run(MB.voisin.green[1] + 1, {}, 1 / 10); ok(p.speed === 0 || true, 'poisoned'); const kit = p.bag.find(t => t.what === 'kit'); if (kit) g.patch(p, kit); run(MB.voisin.blood + MB.voisin.dies + 1, {}, 1 / 10); ok(p.dead > 0 || p.out, 'poison: green, then blood, then dead, and the kit does nothing'); } }
   // the White Lady
   { const L = 1, l = g.levels[1]; stand(L, seat.lady.x, seat.lady.y); run(1); const m = M.state.lady[0]; ok(m, 'the White Lady waits in a narrow way');
-    if (m) { const a = m.dir; stand(L, m.x + Math.cos(a) * 5, m.y + Math.sin(a) * 5); g.take(); run(.3); const ev = g.take().find(e => e.type === 'lady'); ok(ev && ['something you carry', 'your light out', 'to be walked with', 'one dance'].includes(ev.ask), `she asks for one thing (${ev && ev.ask})`);
+    if (m) { const a = m.dir; stand(L, m.x + Math.cos(a) * 5, m.y + Math.sin(a) * 5); m.asked = {}; g.take(); run(.3);   // she may have asked already, from where you stood to find her
+      const ev = g.take().find(e => e.type === 'lady'); ok(ev && ['something you carry', 'your light out', 'to be walked with', 'one dance'].includes(ev.ask), `she asks for one thing (${ev && ev.ask})`);
       const hp0 = p.hp; stand(L, m.x + Math.cos(a) * .9, m.y + Math.sin(a) * .9); for (let k = 0; k < 60 && p.hp === hp0; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a + Math.PI }); ok(p.hp < hp0 && Math.hypot(p.x - m.x, p.y - m.y) > 3, 'push past without her leave and you are thrown, a blow');
       stand(L, m.x + Math.cos(a) * 1.5, m.y + Math.sin(a) * 1.5); const c = g.stow(p, 'cross', { left: 1 }); g.light(p, c.id); run(.1); ok(m.open[p.id] > g.time, 'hold the cross up and she lets you by without asking'); } }
   // the Choir
@@ -514,7 +562,8 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 // the invented tunnels can be walked, the narrowest side on (Ric, 2026-11-30: "the character needs to be able to move through smaller areas still")
 { const l0 = C.create(map, { calm: true }).levels[1], Q = l0.Q, b = G.LEVELS[1].box, res = { narrow: [0, 0], other: [0, 0] };
   for (let j = Math.floor(b[1] / Q.G) + 2; j < b[3] / Q.G - 2; j += 3) for (let i = Math.floor(b[0] / Q.G) + 2; i < b[2] / Q.G - 2; i += 2) {
-    const a = Q.node(i, j), c = Q.node(i + 1, j), lk = Q.link(a, c, 0); if (!lk) continue; const A = Q.lies(a.x, a.y); if (l0.known(...A)) continue;
+    const a = Q.node(i, j), c = Q.node(i + 1, j), lk = Q.link(a, c, 0); if (!lk || lk.ghost || a.inside || c.inside) continue; const A = Q.lies(a.x, a.y); if (l0.known(...A)) continue;
+    // (a shaped place's own ways are not these tunnels)
     const cls = lk.half < .3 ? "narrow" : "other"; if (res[cls][1] >= 8) continue;
     const w = C.create(map, { calm: true }), p = w.me; p.level = 1; const s0 = w.settle(w.levels[1], ...A); if (!s0) continue; [p.x, p.y] = s0;
     const dx = c.x - a.x, dy = c.y - a.y, LL = Math.hypot(dx, dy), pt = t => Q.lies(a.x + dx * t - dy / LL * lk.bend * Math.sin(t * Math.PI), a.y + dy * t + dx / LL * lk.bend * Math.sin(t * Math.PI));
@@ -541,7 +590,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   ok(w.stow(p, "cells") && w.stow(p, "bone") === null, 'full, it still takes more of a kind it has a place for, and nothing new');
   w.use(p); ok(w.items(0, p.x, p.y, 2).some(t => t.what === "kit") && !p.bag.includes(kit), 'and with it full, a thing on the floor is left there'); }
 // chalk: a mark on the wall ahead, or the floor in front of him, in the mark he picked
-{ const w = C.create(map, { calm: true }), p = w.me, l = w.levels[1], c = l.crossings(150, 150, 60).find(c => l.dist(c.x, c.y) > 1.2); p.level = 1; p.x = c.x; p.y = c.y;
+{ const w = C.create(map, { calm: true }), p = w.me, l = w.levels[1], c = l.crossings(150, 150, 60).find(c => l.dist(c.x, c.y) > 1.2 && Array.from({ length: 72 }, (_, k) => l.ray(c.x, c.y, k / 72 * 6.283, 3)).some(r => r >= 3)); p.level = 1; p.x = c.x; p.y = c.y;
   let near = 0, ba = 0, far = 0, fa = 0; for (let k = 0; k < 72; k++) { const a = k / 72 * 6.283, r = l.ray(p.x, p.y, a, 3); if (r < 1.1 && r > near) { near = r; ba = a; } if (r > far) { far = r; fa = a; } }
   p.look = fa; p.mark = "cross"; ok(w.chalk(p) === "floor" && w.marks.at(-1).kind === "cross", 'with nothing close ahead, chalk goes on the floor');
   if (near) { p.look = ba; ok(w.chalk(p) === "wall" && w.marks.at(-1).wall, `facing a wall ${near.toFixed(2)} m off, it goes on the wall`); }

@@ -1,12 +1,16 @@
 # Catacombs
 
 A game being built. Your brother went into the Paris catacombs and you go in after him. What is
-here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 87 km of
+here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 101 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
 part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, no story yet:
 single-player and player-hosted multiplayer use the same rules (see Playing together). Ric is particular about this
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
+
+**A change of direction is being talked through: [DIRECTION.md](DIRECTION.md)** (2026-12-01). It covers two
+games (lead your brother out; a vault run), one fixed map that can be learned, distinct kinds of place on floor 2,
+maps that are found, and keeping what you bring out. Nothing in it is built yet.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is in `COMMANDS` and `EASTER_EGGS.md`, not `help`.
 
@@ -548,10 +552,17 @@ The deeper floors:
 - **The hooded men** (8): one district of the bunkers. Six, in brown leather with crossed belts and black hoods, walking
   in twos and burning crosses as they go: charred on the floor, warm ash for a quarter of an hour, a glow for the first
   three minutes (it lights the ground round it). About once an hour all six meet round a burning cross and chant ten
-  minutes (the chant now plays during the meeting), and walking into that room is all six shooting. A pair notices noise
-  at the usual distances and a light in front of it from 12 m, aims 1.2 s, and fires: a shot is a blow, its line drawn
-  for a moment. They never follow you past their district. A swing kills one; he stays dead an hour. Their close-up if
-  they kill you or shoot you without your having seen them in the last 30 s. The arms room is not built yet.
+  minutes (the chant now plays during the meeting), and walking into that room is all six shooting. **Single fire**
+  (Ric, 2026-12-02: "they needs single fire weapons they need to only popup when they get close and you should see them
+  first before they see you if your looking their way", and "a cooldown on the jumpscare"): old bolt-action rifles,
+  one round then 3.5 s working the bolt; a round hits 85% of the time close, falling to 30% at 20 m, and a quarter less
+  often somebody running; a miss cracks past ("A round cracks past you"). A pair hears you running at 12 m, walking at
+  7, careful steps at 3, and sees a light in front of it from 8 m (was 20/11/5 and 12), and each carries a shaded
+  lantern, so somebody looking their way sees them well before that. Aim 1.2 s first. The gunshot is now one round:
+  the last of the MP5 recording, the only one that rings out alone (`build-sounds.py`, 1.64 s for 0.65 s). They never
+  follow you past their district. A swing kills one; he stays dead an hour. Their close-up when they kill you, or when
+  a round hits you within 8 m, at most once in five minutes (before, it came at every round if you had not seen them
+  for 30 s). The arms room is not built yet.
 - **The priest** (10) **and his demon** (46): one chapel on the fourth floor. A black vestment with a gold cross upside
   down on the back, white lace sleeves, a shaved crown, a black altar whose candles do not flicker, and a gold cup on it
   you can take (it does nothing; the pack calls it "A gold cup"). Come within 4 m of him, through the door, and he
@@ -565,11 +576,30 @@ The deeper floors:
 
 The rest of the second floor that needs no words:
 
-- **Cataphiles** (1): alive and harmless, on the first floor and the second. Up to three about on each floor someone is
-  on, coming from out of sight and going home when nobody is near; they wander (on the surveyed sheet, which nothing
-  routes over, they walk on down the way they face) and sit for a while. Their headlamps light them. Stand still by
-  one, looking at him, for a second and he points a whole arm toward the nearest way up, right about two times in
-  three. Swing at one and he runs. The earlier plan for spoken encounter gossip/directions is retired:
+- **Cataphiles** (1): alive, on the first floor and the second. Up to five about on each floor someone is on, coming
+  from out of sight (25 to 60 m off, about every 15 s while there are fewer) and going home when nobody is near. They
+  walk the tunnels, the surveyed sheet included, and sit for a while; their headlamps light them. Stand still by one,
+  looking at him, for a second and he points a whole arm toward the nearest way up, right about two times in three,
+  once while you stay. Swing at one and he runs.
+  **2026-12-02** (Ric: "the cataphiles dont move they stay in one spot. add in trading. sometimes they will trade a
+  bone for a bat sometimes they ignore you sometimes they are in groups sometimes they attack you. sometimes they have
+  nothing"). They hardly moved because on the sheet they only walked straight lines a ray could see, and on the second
+  floor the route they asked for would not cross surveyed ground (`route`'s `free` now lets the living), and one try
+  at arriving every 20 s mostly landed in rock (measured: one cataphile in three minutes on the first floor, none on
+  the second; after, five, each walking 15 to 40 m from where he was first seen). Now:
+  - **Groups**: alone 55%, two 30%, three 15%. The others keep by the first, wait when close, sit when he sits.
+  - **Mood**, one for the whole group: half trade, three in ten ignore you, one in five is **rough**, but only on the
+    second floor (on the first nothing hurts you, so rough is read as ignore there). A rough group that sees you
+    within 9 m comes at you, all of them, at 1.8 m/s, and strikes every 2 s: 0.1 of you bare-handed, 0.6 of his
+    weapon's harm with one (a bat 0.18). Hit him and he runs; he gives up after 30 s or at 15 m, and leaves you be
+    a minute and a half.
+  - **What they carry**: three in ten nothing; the rest one or two of a bat, batteries, a candle, matches, chalk, a
+    first aid kit, a bottle, lamp oil, a knife or (rarely) a headlamp. Each wants one thing, a bone most often.
+  - **Trading**: E by one ("E: talk to him"). One who trades says what he would give and for what ("He'd give you a
+    baseball bat for a bone"); E again inside 6 s with it in your pack and they change hands (a weapon onto your loop,
+    the one there put down). One who ignores you looks past you; one with nothing shows empty hands; after one trade
+    he is done. The **baseball bat** is only had from a cataphile: reach 1.05 m, harm 0.3.
+  All numbers chosen. The earlier plan for spoken encounter gossip/directions is retired:
   Ric's later decision (2026-12-01) is that cataphiles mostly ignore you. The pointing gesture above
   describes the current implementation, not a new requirement for spoken directions.
 - **The acolyte** (14): one walks a district in each part of the second floor (`acolyte1` in the lower quarry,
@@ -629,9 +659,9 @@ biggest", then "keep the real map just make floor 4 a bit smaller then floor 1",
 | Floor | `LEVELS` | What it is | Tunnel |
 |---|---|---|---|
 | 1 | 0 | the survey's upper sheet and nothing else (`bare`: the seed digs nothing there) | 5.4 km, measured |
-| 2 | 1 | the lower quarry, and the **old workings** in big patches of it | 51 km |
+| 2 | 1 | the lower quarry, and the **old workings** in big patches of it, in kinds of place since 2026-12-02 (below) | 65 km |
 | 3 | 2 | **flooded**, and the **war's bunkers** in big patches of it, dry and concrete | 26 km |
-| 4 | 3 | **underneath**, where the end is | 4.8 km |
+| 4 | 3 | **underneath**, where the end is, laid out like floor 1 since 2026-12-02 (below) | 4.5 km |
 
 - **Two places on one floor** (`mix`, `share`): `mixed(x, y)` goes slowly from one to the other. `setAt` says which a
   spot is, and its walls, floor and things follow that; which districts there are follows it at their middles. In the bunkers the ground
@@ -648,6 +678,71 @@ biggest", then "keep the real map just make floor 4 a bit smaller then floor 1",
   it is a shaft from floor 1 to floor 2 (the last of `downs`), and not one of the ways in you choose from.
 - The line said on first coming to a place is by the kind of place now (`FIRST` by `setAt`), since a floor holds two.
 - `test/walk.test.mjs` walks every floor over its true ground and fails if a way in or a way on is cut off.
+
+### Floors 2 and 4 made again, and the same in every game (2026-12-02)
+
+Ric: "redesign 2 and 4 please like in my plan" (`DIRECTION.md`), then "4 should take insperation from the 1st", and,
+asked whether floor 4 should copy pieces of the sheet or be new in its style, "new, in floor 1's style".
+
+- **The ground is the same in every game** (DIRECTION.md, "One map, always the same"). `ground.js` digs every floor
+  from one fixed number, `GROUND = 1859`, whatever the game's seed; the seed still decides what is in things, who
+  comes and when. It is still worked out when the game starts rather than written to a file; freezing it to a data
+  file, so Ric can edit it by hand, is the next step DIRECTION.md lists.
+- **Floor 2 is kinds of place, different in shape first** (`PLACES.lower`, `shapeAt`). Each district has one:
+  - *old tunnels*: the bent net as before;
+  - *quarry galleries*: open ground on square pillars in rows, some fallen;
+  - *clumps of rooms*: tight rooms with few ways in;
+  - *raw rock*: low, narrow and twisting, more heaps to crawl;
+  - *cellars and crypts*: a spine every 16 m with cells off both sides through doorways, some of them big crypts,
+    walled in dressed stone;
+  - *ossuary* (where the district is bones): narrow corridors on a grid, walls of bone;
+  - *the wrong part*: three or so small rounds of rings inside rings, one way through each ring, a room at the middle.
+    Used sparingly, as DIRECTION.md asks: about 1% of the floor.
+  - Then Ric, the same day, of the old tunnels: half the floor was "the same tunnel with these big ball openings ...
+    fine for like 25%. But then you gotta change it up", from how real catacombs and caves look and curve. So five
+    more, each read off a real form (cave forms after Palmer's classification of passages and cave patterns; the
+    Paris working after the quarry inspectors' descriptions):
+    - *long-wall corridors* (hagues et bourrages, the 18th-century working): narrow corridors side by side between
+      dry-stone walls, jogging where one stretch of wall meets the next, cut through at least once every 13 m;
+    - *water tubes* (phreatic): wide, round, smooth, in long easy bends, swelling where two meet;
+    - *canyons* (vadose): narrow and tightly winding, a branchwork of side ways that mostly pinch out, one in three
+      going through to the next canyon;
+    - *braided maze* (anastomotic): curving ways that split and join again, the edges of a bent Voronoi pattern;
+    - *crack maze* (network): straight narrow rifts along two sets of cracks, crossing like city blocks, unevenly
+      spaced, some stretches never opened.
+
+    Districts on this floor reach at most about 85 m now, not 160, so the share of each kind comes out near its
+    weight instead of a few huge districts deciding it. Measured over the floor: old tunnels 23%, long-wall corridors
+    13%, canyons 12%, galleries 12%, tubes 11%, raw rock 7%, crack maze 6%, braided maze 5%, cellars 4%, clumps 4%,
+    ossuary 3%, the wrong part 1%.
+
+    What keeps them joined up, found getting there (do not undo): two shaped districts side by side are joined by
+    a dug tunnel, not a `ghost` link, since a sparse shape does not reach its edge everywhere; a way down that comes
+    out on a shaped place's crossing goes on to open ground of that place that runs on at least 30 m (a canyon's
+    side way whose canyon is in the next district joins nothing), and failing that straight on towards the
+    district's middle; the canyons, braids and cracks are about a metre wide, since a passage that only just let a
+    body through side on broke the walk test's count of what joins; and `district()` keeps the answer for the
+    middle of each 2 m square, not for whichever spot in it was asked first, which had made the ground depend on
+    the order it was dug in. Residents take only districts with real ground in them (six of the 9 m sample points),
+    and which they take is drawn with the game in `h32`'s second place: in its third, games 4 and 5 drew the same.
+    The big halls stand in the cave kinds too (a hall there is where the roof came down), but not in the laid-out
+    ones (`BUILT`).
+  - **Inspectors' passages** (`LEVELS[1].ways`) run dead straight across the floor through all of them, in dressed
+    stone, to steer by.
+
+  A shaped place is dug by its shape alone; the lattice's nodes inside it are kept only to join it up (`ghost`
+  links, never dug), and a door is a tunnel into the shape.
+- **Floor 4 is new, built the way the sheet is** (`LEVELS[3].streets`): long straight galleries that meet like
+  streets, the first one doubled with a wall between (as the long one down the sheet's west side), workings on ragged
+  pillars strung along them and running into each other, small rooms off them through doorways, two chapels, and
+  solid rock between. Walls of bone, the wrong things in the rooms. Nothing on it matches floor 1. It grows from the
+  end's hall, so the end is joined to everything.
+- **The residents have places made for them** (`RES` in `mobs.js`): the man reading a cellar; the Ankou the
+  galleries; the Seven, La Voisin and the White Lady raw rock (her way runs at least 3.6 m each side, so a throw has room); the Choir one chapel on floor 4 and the priest the
+  other (`chapel` in `RES`).
+- `docs/mockups/catacombs/ground.html` draws the true ground of both floors, coloured by kind
+  (`node docs/mockups/catacombs/build-ground.mjs`, about a minute). `world-map.html` beside it still draws the old
+  lattice.
 
 - **Ten more (2026-12-01, Ric: "Yes, fix them")**, each with a test. A weapon dropped by somebody killed under a heap
   or in a squeeze lies at the nearest place a person can stand (`outOf`), because nobody can pick a thing up in there;
@@ -667,7 +762,7 @@ biggest", then "keep the real map just make floor 4 a bit smaller then floor 1",
     and covers of its own in `things2d.js`. A mattress, a heap or a sleeping bag too big for a narrow tunnel still gives
     way to rags there (`ALONG` in `ground.js`: only bodies, skeletons and bags lie along a tunnel).
   - **"One every 2-3 min"**: walking any way, something to search every two or three minutes. Each floor's tunnels weigh
-    what can be searched by `find` in `LEVELS` (floor 2 .75, floor 3 1.6), and the surveyed sheet's rubbish has more
+    what can be searched by `find` in `LEVELS` (floor 2 1.15, floor 3 1.6, floor 4 .7, set again on 2026-12-02 for the new ground), and the surveyed sheet's rubbish has more
     heaps and dropped bags (`SETS.sheet`). Measured over the whole of each floor, counting things within 15 m of each
     other as one place to stop: floors 1 to 4 have one every 2.9, 2.3, 2.8 and 2.3 minutes (245, 194, 232 and 193 m at
     12 minutes a kilometre); before, 0, 4.7, 6.9 and 2.8. The test holds every floor between 2 and 3.
@@ -1076,7 +1171,23 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   shuffles at 0.34 m/s facing the wall; he cannot turn until he is out. The test walks a body through
   every one, both ways. "Has he gone in" is asked of the gap (`tight`), never of the room round him:
   asked of the room, he was turned straight back the moment he turned sideways.
+- **Walking into a wall or a pillar is not a squeeze** (Ric, 2026-12-02: "when walking against normal walls sometimes
+  you slide into the sideways position ... if you walk into a pole you move to the sideways position as well.
+  sometimes cracks that seem like you can fit you cant fit even while sideways"). Pressed against stone, every spot is
+  too narrow for shoulders, so that alone said "squeeze" (measured: 370 bumps of 400 on the first floor went side on,
+  6 of them leading anywhere). Now, outside the precomputed necks, the ground round him is felt (`feel` in `core.js`,
+  5 cm squares out to 2.4 m): a squeeze is a way a body side on can get from the gap to shoulder room that is not
+  room he can already walk to, ahead of him, within 1.5 m. Slack along a wall, round a pillar or into a corner only
+  comes back to his side. He turns side on along the gap's own line (it used to be the way he pushed, up to 50 degrees
+  off it, which is why some cracks would not take him), and the gap is looked for within 25 degrees of where he pushes,
+  not 50. After: 19, 17 and 8 bumps in 400 on the first three floors go side on, at real bending gaps. Felt at most
+  five times a second.
 - His shoulders are drawn 0.5 m across because that is what fits through a gap.
+- **Anything drawn late in the frame is a copy** (`held` in `view2d.js`). The way out and the lit props are drawn over
+  the lit floor after it, but were painted on canvases the painters share and repaint for everything after them, him
+  last of all. Ric (2026-12-02): "you go into the first level and a guy apears right where you are and it doesnt move
+  but it looks everywhere you do". That was most likely the way out at the entrance drawn as whatever its canvas held by
+  then: him. Not reproduced here, so if a copy of him ever stands anywhere again, it was not this.
 - **One grid of pixels** (29 mm) for the man, the walls, the floor and the light, so it is one picture.
   Courses of stone and bone run along each wall. Textures are pinned to the world, never the window.
   Anything thinner than about a pixel and a quarter (a rib, a rope, a rung, a can) is drawn solid, at

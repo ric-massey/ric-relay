@@ -54,6 +54,7 @@
     crowbar: () => art(22, 92, ({ r, solid, box }) => { solid(box(9, 8, 5, 80, 2), RED, "#1d0907"); solid((i, j) => box(9, 2, 5, 9, 2)(i, j) || box(13, 2, 6, 4, 1)(i, j), RED, "#1d0907"); solid(box(8, 84, 7, 6, 1), STEEL, "#1c1b19"); }),
     pick: () => art(40, 92, ({ solid, box }) => { solid(box(17, 10, 6, 80, 2), LEATHER, "#1d1209"); solid((i, j) => box(3, 4, 34, 8, 3)(i, j) && (j > 5 || Math.abs(i - 20) < 13), STEEL, "#1c1b19"); }),
     knife: () => art(22, 60, ({ solid, box }) => { solid(box(8, 34, 7, 22, 2), LEATHER, "#1d1209"); solid((i, j) => box(8, 4, 7, 32, 2)(i, j) && (j > 8 || i < 12), STEEL, "#1c1b19"); }),
+    bat: () => art(22, 96, ({ solid, box }) => { solid((i, j) => box(7, 4, 8, 52, 3)(i, j) || box(9, 50, 4, 42, 1)(i, j), ["#4a2e16", "#7a5230", "#a87a48"], "#1d1209"); }),
     bar: () => art(22, 100, ({ solid, box }) => { solid(box(8, 4, 6, 92, 2), ["#5a3018", "#8a5230", "#b07040"], "#1d1209"); })
   };
 
@@ -159,7 +160,7 @@
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
        pack. A tap uses it; dragged off the pack, it is put down at his feet (Ric, 2026-11-30: "Drag it out of the
        pack"). The weapon on its loop can be dragged off the same way. */
-    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp" };
+    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), oil: t => (t.left < .5 ? " (half full)" : ""),
       lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };

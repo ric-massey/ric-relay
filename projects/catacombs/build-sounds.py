@@ -70,7 +70,7 @@ CUTS.update({
     "hooded-step": ("S036", [(2, .6), (4, .6)]),
     "hooded-callout": ("S149", [(0, .8)]),
     "hooded-chant": ("S030", [(1, 16)]),
-    "gunshot": ("S118", [(0, 2.2)]),
+    "gunshot": ("S118", [(1.64, .65)]),   # one round, the last, the only one that rings out alone (Ric, 2026-12-02: "single fire weapons")
     "priest-bell": ("S011", [(2, 5)]),
     "priest-song": ("S144", [(20, 24)]),
     "priest-reversed": ("S144", [(20, 24)]),
