@@ -1,11 +1,11 @@
-/* Recorded sound, first pass (Ric, 2026-12-01: "Start implementing the sound please in catacombs").
+/* Recorded sound (Ric, 2026-12-01: "Start implementing the sound please in catacombs", then "go for it").
 
    Every sound the game asks for has a name here. The rules never play anything: they say what happened (an event, or
    something going on, like a phone ringing), and the page (index.html, `Sounds` below) looks the name up here and plays
    the file if there is one. Unassigned cast cues remain silent. Credits and exact cuts: sounds/CREDITS.md.
 
-   To add one: put the recording in projects/catacombs/sounds/ and give its file name in FILES, e.g.
-       "phone-ring": ["phone-ring.ogg"],
+   To add one: add its licensed source-time cut to build-sounds.py and rebuild.
+   sounds/catalogue.js supplies FILES; never hand-edit the generated catalogue.
    Sources, licences and which recording is meant for which cue are in SOUND-CHECKLIST.md (and credit every one).
 
    CUES says what each name is for: `loop` for something that goes on while it is happening, `far` for how many metres
@@ -65,6 +65,27 @@
   }
   for (const cue of ["light-switch", "match-strike", "flame-out", "battery-open", "battery-close", "bottle-smash", "bone-land", "pack-open", "pack-close"]) files(cue, 1);
   files("rung", 3); files("tin-land", 2); files("cloth", 2);
+  // Asset names are generated from the source-time edit recipes, never hand copied.
+  Object.assign(FILES, root.CatacombsSoundFiles || {});
+  for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: .45 };
+  const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
+  configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
+  configure("priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim", { loop: true, gain: .24, far: 20 });
+  configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: .3 });
+  configure("cart-creak ankou-fiddle", { far: 60, critical: true });
+  configure("choir-song priest-song priest-reversed", { far: 40 });
+  configure("borrowed-whisper wax-music-box", { own: true });
+  configure("reader-whisper", { far: 12, gain: .20, filter: 1500 });
+  configure("operator-breathing phone-nobody", { own: true, filter: 1200 });
+  configure("operator-hum", { gain: .055 }); configure("switchboard", { gain: .10 });
+  configure("hum-1 hum-2 hum-3", { own: true, gain: .8, critical: true });
+  configure("battery-open battery-close", { critical: true });
+  configure("hall-bell", { own: true, gain: .55, critical: true });
+  configure("hurt body-fall choir-scream", { own: true, gain: .65, tail: true, critical: true });
+  configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
+  configure("gunshot acolyte-scream", { far: 40, gain: .65, tail: true });
+  configure("seven-legs", { gain: .48 }); configure("thing-step demon-step", { gain: .60, far: 18 });
+  configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .12, far: 20, critical: true });
   /* Events the rules already send, and the cue each plays. */
   const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs" };
   Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
@@ -76,13 +97,13 @@
   function create(options = {}) {
     const listener = options.listener || (() => null), base = options.base || "sounds/";
     const loops = new Map(), voices = new Set(), buffers = new Map(), variants = new Map();
-    let context = null, master = null, unlocked = false, enabled = true, generation = 0, volume = .7;
+    let context = null, master = null, unlocked = false, enabled = true, generation = 0, volume = .7, quiet = false, duck = 1, observedWorld = null;
     const native = options.native === true || (typeof location !== "undefined" && location.protocol === "file:");
     const gainAt = (name, x, y, level, extra = 1) => {
       const p = listener(), cue = CUES[name] || {};
-      if (!p || !enabled || !volume || p.out || p.dead || (level != null && level !== p.level)) return 0;
+      if (!p || !enabled || !volume || (quiet && !(quiet === "hall" && name === "hall-bell")) || p.out || (p.dead && !cue.tail) || (level != null && level !== p.level)) return 0;
       const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y), far = cue.far || 10;
-      return Math.max(0, 1 - d / far) * (cue.gain == null ? .6 : cue.gain) * extra;
+      return Math.max(0, 1 - d / far) * (cue.gain == null ? .6 : cue.gain) * extra * (cue.critical ? 1 : duck);
     };
     function load(file) {
       if (!buffers.has(file)) buffers.set(file, fetch(base + file).then(r => {
@@ -94,19 +115,23 @@
       unlocked = true;
       if (!native && !context) {
         const AC = root.AudioContext || root.webkitAudioContext;
-        if (AC) { try { context = new AC(); master = context.createGain(); master.gain.value = volume; master.connect(context.destination); } catch (_) {} }
+        if (AC) { try { context = new AC(); master = context.createGain(); master.gain.value = volume;
+          if (context.createDynamicsCompressor) { const limiter = context.createDynamicsCompressor(); limiter.threshold.value = -10; limiter.knee.value = 6; limiter.ratio.value = 8; limiter.attack.value = .003; limiter.release.value = .12; master.connect(limiter); limiter.connect(context.destination); } else master.connect(context.destination);
+        } catch (_) {} }
       }
       if (context) {
         if (context.state === "suspended") context.resume().catch(() => {});
-        for (const list of Object.values(FILES)) for (const file of list) load(file);
+        for (const [name, list] of Object.entries(FILES)) if (!CUES[name].loop || CUES[name].warm) for (const file of list) load(file);
       }
     }
     function remove(v) {
       if (!voices.delete(v)) return;
       if (v.audio) { v.audio.pause(); v.audio.removeAttribute("src"); v.audio.load(); }
-      if (v.source) { try { v.source.stop(); } catch (_) {} v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); }
+      if (v.source) { try { v.source.stop(); } catch (_) {} v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.filter) v.filter.disconnect(); }
     }
-    function stop() { generation++; for (const v of [...voices]) remove(v); loops.clear(); }
+    function stop() { generation++; for (const v of [...voices]) remove(v); loops.clear(); if (scene) scene.reset(); }
+    function cancel(tag) { for (const v of [...voices]) if (v.tag === tag) remove(v); }
+    function mix(silent, amount = 1) { quiet = silent; duck = amount; if (quiet) { for (const v of [...voices]) if (quiet !== "hall" || v.name !== "hall-bell") remove(v); loops.clear(); } }
     function setVolume(n) {
       volume = Number.isFinite(+n) ? Math.max(0, Math.min(1, +n)) : .7;
       if (master) master.gain.value = volume;
@@ -114,23 +139,27 @@
       for (const v of voices) if (v.audio) v.audio.volume = Math.min(1, v.level * volume);
     }
     function active(on) { if (enabled !== on) { enabled = on; if (!on) stop(); } }
-    function play(name, x, y, level, extra = 1, loop = false) {
+    function play(name, x, y, level, extra = 1, loop = false, tag = null, offset = 0) {
       const g = gainAt(name, x, y, level, extra), list = FILES[name];
       if (!unlocked || !g || !list) return null;
       const index = variants.get(name) || 0; variants.set(name, index + 1);
-      const file = list[index % list.length], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now() };
-      if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop); if (oldest) remove(oldest); else return null; }
+      const file = list[index % list.length], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
+      if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop && !CUES[v.name].critical) || (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical)); if (oldest) remove(oldest); else return null; }
       voices.add(v);
       const valid = () => voices.has(v) && v.generation === generation && gainAt(name, x, y, level, extra) > 0;
       if (context) load(file).then(buffer => {
         if (!buffer || !valid() || (!loop && Date.now() - v.born > 350)) { remove(v); return; }
         const source = context.createBufferSource(), gain = context.createGain(); v.source = source; v.gain = gain;
         source.buffer = buffer; source.loop = loop; gain.gain.value = v.level; source.connect(gain);
-        if (context.createStereoPanner && x != null) { v.pan = context.createStereoPanner(); gain.connect(v.pan); v.pan.connect(master); } else gain.connect(master);
-        source.onended = () => remove(v); source.start();
+        let end = gain;
+        if (context.createBiquadFilter && (x != null || CUES[name].filter)) { v.filter = context.createBiquadFilter(); v.filter.type = "lowpass"; v.filter.frequency.value = CUES[name].filter || 14000; end.connect(v.filter); end = v.filter; }
+        if (context.createStereoPanner && x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
+        end.connect(master);
+        source.onended = () => remove(v); source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
       });
       else if (typeof root.Audio !== "undefined") {
         const a = new root.Audio(base + file); v.audio = a; a.loop = loop; a.volume = Math.min(1, g * volume);
+        if (loop && offset) a.onloadedmetadata = () => { if (Number.isFinite(a.duration) && a.duration > 0) a.currentTime = v.offset % a.duration; };
         a.onended = a.onerror = () => remove(v); const pending = a.play(); if (pending) pending.catch(() => remove(v));
       } else remove(v);
       return v;
@@ -141,8 +170,8 @@
         if (!gainAt(o.name, o.x, o.y, o.level)) continue;
         seen.add(o.id); let v = loops.get(o.id);
         if (v && (!voices.has(v) || v.name !== o.name || v.floor !== o.level)) { remove(v); loops.delete(o.id); v = null; }
-        if (!v) { v = play(o.name, o.x, o.y, o.level, 1, true); if (v) loops.set(o.id, v); }
-        if (v) { v.x = o.x; v.y = o.y; }
+        if (!v) { v = play(o.name, o.x, o.y, o.level, o.gain == null ? 1 : o.gain, true, o.id, o.offset || 0); if (v) loops.set(o.id, v); }
+        if (v) { v.x = o.x; v.y = o.y; v.extra = o.gain == null ? 1 : o.gain; v.offset = o.offset || 0; }
       }
       for (const [id, v] of loops) if (!seen.has(id)) { remove(v); loops.delete(id); }
     }
@@ -153,6 +182,11 @@
         if (!v.level) { remove(v); continue; }
         if (v.gain) v.gain.gain.setTargetAtTime(v.level, context.currentTime, .025);
         if (v.audio) v.audio.volume = Math.min(1, v.level * volume);
+        if (v.filter && v.x != null && observedWorld && typeof observedWorld.open === "function" && Date.now() > (v.checkAt || 0)) {
+          v.checkAt = Date.now() + 250;
+          const open = observedWorld.open(p.level, p.x, p.y, v.x, v.y);
+          v.filter.frequency.setTargetAtTime(open ? (CUES[v.name].filter || 14000) : 800, context.currentTime, .08);
+        }
         // World screen axes, matching the fixed top-down camera; private foley is centred.
         if (v.pan) v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, (v.x - p.x) / 6)), context.currentTime, .025);
       }
@@ -170,11 +204,27 @@
         return;
       }
       if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }
+      if (e.type === "impact") { play((e.targets || []).includes("bones") ? "bones-rattle" : "punch", e.x, e.y, e.level); if ((e.targets || []).includes("acolyte")) play("acolyte-scream", e.x, e.y, e.level, .65); return; }
+      if (e.type === "readerdies") { play("punch", e.x, e.y, e.level); return; }
+      const actor = world.players.find(q => q.id === e.who);
+      // Broadcast spatial events such as acolyte screams have no `who`.
+      if (EVENTS[e.type] && !["hum", "unfolds", "doorshuts", "grit", "walls", "called"].includes(e.type)) {
+        const name = EVENTS[e.type], own = CUES[name].own;
+        if (own ? e.who === p.id : e.who == null || actor) play(name, e.x == null ? (own ? null : actor && actor.x) : e.x, e.y == null ? actor && actor.y : e.y, e.level == null ? actor && actor.level : e.level);
+      }
       if (e.who !== p.id) return;
-      if (EVENTS[e.type]) play(EVENTS[e.type]);
       if (e.type === "squeeze" || e.type === "crawl") play("cloth");
+      const actions = { hurt: "hurt", killed: "body-fall", patched: "bandage", chalked: "chalk-draw", swing: "swing", drank: "drink", swallowed: "gasp", sickblood: "gasp", totem: "cross-turn", sealed: "wax-melt" };
+      if (actions[e.type]) play(actions[e.type]);
+      if (e.type === "searching") play(["chest", "crate"].includes(e.what) ? "search-wood" : ["barrel", "bucket", "cart", "ankou"].includes(e.what) ? "search-metal" : e.what === "skeleton" ? "search-bones" : e.what === "trash" ? "search-trash" : "search-cloth");
+      if (["took", "got", "put"].includes(e.type)) play(["can", "cup", "bar", "pick", "knife", "hatchet", "crowbar"].includes(e.what) ? "item-metal" : e.what === "bottle" ? "item-glass" : "cloth");
+      if (e.type === "closeup") { const close = { 54: "thing-attack", 50: "buried-attack", 51: "swallower-shut", 52: "wax-melt", 45: "bones-rattle", 15: "bones-rattle", 22: "scythe", 21: "washer-grab", 46: "demon-attack", 16: "choir-scream", 47: "gasp", 53: "punch" }; if (close[e.n]) play(close[e.n]); }
+      if (e.type === "small" && e.what === "breath") play("gasp");
+      if (e.type === "prank" && e.what === "light") play("light-switch");
     }
-    return { play, keep, tick, event, unlock, stop, active, setVolume, S: { CUES, FILES, EVENTS } };
+    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel }) : null;
+    function readScene(world, dt) { observedWorld = world; if (scene) scene.read(world, dt); }
+    return { play, keep, tick, event, unlock, stop, active, setVolume, scene: readScene, S: { CUES, FILES, EVENTS } };
   }
   root.CatacombsSounds = { CUES, FILES, EVENTS, create };
 })(typeof self !== "undefined" ? self : this);

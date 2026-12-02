@@ -3,8 +3,10 @@
 First implementation, 2026-12-01 (Ric: "Start implementing the sound please in catacombs").
 
 These are edits of the downloaded public HQ MP3 previews, not the original WAV/FLAC uploads.
-All selected recordings are CC0. Playback is a first pass; dust uses gravel and careful steps use quieter walking cuts.
-No creature voices, music, synthetic sounds or artificial room echo are in this pass.
+Second implementation authorized 2026-12-01: Ric, ‘go for it’ to the remaining playable sound categories.
+All selected recordings are CC0 except S144, performer-dedicated public domain. No synthesized audio.
+Dust uses gravel and careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.
+The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.
 
 [edits.json](edits.json) records every source-time cut, level and output checksum.
 The source [manifest](../sound-sources/manifest.json) keeps the downloaded version and checksum.
@@ -13,17 +15,96 @@ Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/t
 | Source | Recording / creator | License |
 |---|---|---|
 | S003 | [backpack rustling sounds](https://freesound.org/people/breadparticles/sounds/657832/) — breadparticles | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S004 | [Bag Sounds, Movement, Searching, Zipper,.wav](https://freesound.org/people/The_Runner_01/sounds/554445/) — The_Runner_01 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S005 | [bandaging.aif](https://freesound.org/people/toefur/sounds/288924/) — toefur | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S007 | [01-14 Footsteps, Tile, Male Barefoot, Scuffs.wav](https://freesound.org/people/SpliceSound/sounds/197404/) — SpliceSound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S008 | [Footsteps, barefoot on wet tile.wav](https://freesound.org/people/SpliceSound/sounds/338106/) — SpliceSound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S010 | [Xbox One S Controller Battery Cover Manipulation 01](https://freesound.org/people/loganzsound/sounds/871541/) — loganzsound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S011 | [Death Knell - Totenglocke](https://freesound.org/people/donStevo/sounds/553299/) — donStevo | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S013 | [Wood panel board debris pull scrape](https://freesound.org/people/LampEight/sounds/400652/) — LampEight | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S014 | [Body falling to floor.wav](https://freesound.org/people/jmdh/sounds/181177/) — jmdh | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S015 | [Falling Bones.wav](https://freesound.org/people/spookymodem/sounds/202091/) — spookymodem | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S016 | [Clatter of sticks on sticks or bones on bones](https://freesound.org/people/Wigglesworth/sounds/837032/) — Wigglesworth | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S018 | [Male breathing](https://freesound.org/people/zogmachine/sounds/202606/) — zogmachine | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S020 | [metal buckles.wav](https://freesound.org/people/alec_mackay/sounds/463655/) — alec_mackay | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S021 | [Switch Click](https://freesound.org/people/adamdavidsmith/sounds/877181/) — adamdavidsmith | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S022 | [Drop Can](https://freesound.org/people/IENBA/sounds/658475/) — IENBA | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S029 | [Chalk on sidewalk](https://freesound.org/people/delabril/sounds/350307/) — delabril | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S030 | [Demon Chant (Latin)](https://freesound.org/people/cycro/sounds/146143/) — cycro | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S031 | [Opening Antique Trunk - Latches and Opening.wav](https://freesound.org/people/OverlookHotelRecords/sounds/271378/) — OverlookHotelRecords | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S033 | [Old Scots Clock - Ticking.wav](https://freesound.org/people/fauxpress/sounds/42139/) — fauxpress | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S036 | [concrete_17a_boots_walk.wav](https://freesound.org/people/sturmankin/sounds/272253/) — sturmankin | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S037 | [Fast Steps on Concrete](https://bigsoundbank.com/fast-steps-on-concrete-s1319.html) — Joseph SARDIN | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S038 | [Vacuum Chord Being Pulled Out 01](https://freesound.org/people/swiftoid/sounds/184305/) — swiftoid | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S041 | [S34-35 Old fashioned wall phone crank and ring.wav](https://freesound.org/people/craigsmith/sounds/675943/) — craigsmith | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S042 | [Monster footsteps](https://freesound.org/people/lori.mortimer/sounds/744789/) — lori.mortimer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S046 | [Heavy wooden door opening and closing](https://freesound.org/people/kyles/sounds/406192/) — kyles | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S047 | [Wood Door Close with Metal Latch 01](https://freesound.org/people/MadMaxSFX/sounds/352330/) — MadMaxSFX | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S049 | [Drink / Drinking liquid](https://freesound.org/people/Breviceps/sounds/445970/) — Breviceps | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S050 | [03_Dripping_Water.wav](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) — 15GPanskaSupsakPatrik | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S053 | [210426 engraving scratching.wav](https://freesound.org/people/TRP/sounds/616957/) — TRP | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S056 | [Small_Flashlight_Click_on_03.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) — Rudmer_Rotteveel | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S057 | [Man gasp of breath](https://freesound.org/people/ckvoiceover/sounds/401333/) — ckvoiceover | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S058 | [Breaking a glass bottle](https://freesound.org/people/dasebr/sounds/212698/) — dasebr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S060 | [Footsteps_Mountain_Boots_Gravel_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/556002/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S061 | [Gravel Stone Dirt Debris Falling Small 1 13](https://freesound.org/people/Sheyvan/sounds/569746/) — Sheyvan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S062 | [Monster Growl 1.wav](https://freesound.org/people/jackieAZ/sounds/262431/) — jackieAZ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S064 | [Voice_AdultMale_PainGrunts_09.wav](https://freesound.org/people/MrFossy/sounds/547209/) — MrFossy | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S067 | [hum electric transformer in large room2.flac](https://freesound.org/people/kyles/sounds/453445/) — kyles | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S068 | [Humming C D A for alexggqs](https://freesound.org/people/drotzruhn/sounds/439504/) — drotzruhn | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S069 | [male_hum.wav](https://freesound.org/people/mahakush/sounds/368817/) — mahakush | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S070 | [Foley_Cloth_Movement_Jacket_96khz.wav](https://freesound.org/people/Nox_Sound/sounds/555307/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S077 | [metal ladder rungs feet.wav](https://freesound.org/people/alec_mackay/sounds/463658/) — alec_mackay | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S078 | [Oil Lantern Open and Close](https://freesound.org/people/ImAFoley/sounds/516740/) — ImAFoley | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S080 | [female evil laughter.wav](https://freesound.org/people/Me_Is_Chaos/sounds/275652/) — Me_Is_Chaos | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S082 | [male-foot-walk-marble-stereo.aif](https://freesound.org/people/ragamuffin/sounds/118985/) — ragamuffin | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S083 | [Match - Strike and Light 02.wav](https://freesound.org/people/JarredGibb/sounds/248236/) — JarredGibb | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S087 | [Icky Worm Slime Monster](https://freesound.org/people/qubodup/sounds/200279/) — qubodup | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S088 | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S089 | [Field recording Brahms lullaby music box](https://freesound.org/people/Garuda1982/sounds/416384/) — Garuda1982 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S091 | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) — PhilllChabbb | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S094 | [Paging through book](https://freesound.org/people/Aurelon/sounds/677133/) — Aurelon | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S095 | [paper folding and unfolding.wav](https://freesound.org/people/lawrencefish/sounds/704523/) — lawrencefish | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S096 | [Tearing paper - 6](https://freesound.org/people/Valerie-Vivegnis/sounds/759323/) — Valerie-Vivegnis | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S098 | [Pencil - drawing lines](https://freesound.org/people/GeorgeHopkins/sounds/650994/) — GeorgeHopkins | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S099 | [Telephone Ring (old German W48)](https://freesound.org/people/meisterleise/sounds/332073/) — meisterleise | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S100 | [rotary phone dial and hang up](https://freesound.org/people/odilonmarcenaro/sounds/555550/) — odilonmarcenaro | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S102 | [Cable plug being pulled out](https://freesound.org/people/Soundscape_Leuphana/sounds/210313/) — Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S103 | [Personal prayer in German](https://freesound.org/people/Roses1401/sounds/570605/) — Roses1401 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S104 | [formula_baptizandi.wav](https://freesound.org/people/cormi/sounds/128513/) — cormi | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S105 | [Padrenuestro (Our Father prayer in Spanish)](https://freesound.org/people/NyxLurvig/sounds/499653/) — NyxLurvig | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S106 | [Punch Hit 1.wav](https://freesound.org/people/joe_anderson22/sounds/439747/) — joe_anderson22 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S108 | [Stone Slab Door Grinding - Heavy Rock Scrape (Mono)](https://freesound.org/people/NahuelMartinez/sounds/844329/) — NahuelMartinez | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S109 | [Footsteps_Mountain_Boots_Rock_Run_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/558471/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S110 | [Footsteps_Mountain_Boots_Rock_Walk_Sequence_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/558472/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S111 | [Soft Room Tone](https://freesound.org/people/callmethefoo/sounds/744447/) — callmethefoo | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S112 | [ROPEMvmt_Rope Zip Slow_MP_8.wav](https://freesound.org/people/MPierluissi/sounds/527422/) — MPierluissi | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S115 | [Female Scream.wav](https://freesound.org/people/CalGre/sounds/467126/) — CalGre | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S116 | [Male Screams [1]](https://freesound.org/people/marc3122/sounds/556976/) — marc3122 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S118 | [MP5 submachine gun down the block.aif](https://freesound.org/people/Franki-01234/sounds/201672/) — Franki-01234 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S119 | [candle-extinguish.wav](https://freesound.org/people/Krokulator/sounds/653911/) — Krokulator | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S120 | [water splash 2](https://freesound.org/people/swordofkings128/sounds/398039/) — swordofkings128 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S121 | [Swinging staff whoosh (strong) 04.wav](https://freesound.org/people/Nightflame/sounds/422513/) — Nightflame | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S122 | [Stones Falling](https://freesound.org/people/iwanPlays/sounds/567251/) — iwanPlays | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S126 | [water swimming 3](https://freesound.org/people/swordofkings128/sounds/398042/) — swordofkings128 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S127 | [Melee Weapon Swings](https://freesound.org/people/deleted_user_3656686/sounds/215160/) — deleted_user_3656686 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S129 | [Rummage through trash; angry.wav](https://freesound.org/people/bodallasfan888/sounds/682459/) — bodallasfan888 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S131 | [mournful violin2.aif](https://freesound.org/people/cottager/sounds/90061/) — cottager | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S135 | [water walking running.wav](https://freesound.org/people/obin/sounds/192414/) — obin | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S136 | [Thick_Foamy_Wet_Cloth_Movement.wav](https://freesound.org/people/gokalp_gonen/sounds/640594/) — gokalp_gonen | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S137 | [Wet Sourdough Starter Kneading](https://freesound.org/people/marlonnnnnn/sounds/837964/) — marlonnnnnn | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S138 | [Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/559470/) — Nox_Sound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S139 | [Four_Voices_Whispering_2.wav](https://freesound.org/people/geoneo0/sounds/193811/) — geoneo0 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S141 | [mystic wind howling](https://freesound.org/people/launemax/sounds/250036/) — launemax | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S144 | [Dies irae - Gregorian chant](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) — Membeth | [Public domain](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing) |
+| S145 | [Ave verum corpus - William Byrd](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) — Stile Antico; recording published by StPaulsIndy | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S149 | [stop.wav](https://freesound.org/people/awchacon/sounds/591282/) — awchacon | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S156 | [Crawling 1](https://freesound.org/people/heavenly-roads/sounds/510214/) — heavenly-roads | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S157 | [Barrel - Move and close](https://freesound.org/people/Vrymaa/sounds/779177/) — Vrymaa | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S159 | [fabric rubbing / pulling](https://freesound.org/people/dynamique/sounds/554561/) — dynamique | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S160 | [Wine bottles clinking on a concrete floor](https://freesound.org/people/jmayoff/sounds/253337/) — jmayoff | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S162 | [AlienGrowl.wav](https://freesound.org/people/eurekaliza94/sounds/370165/) — eurekaliza94 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S163 | [CreatureGrowlBreath.mp3](https://freesound.org/people/shelbyshark/sounds/467461/) — shelbyshark | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) — redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) — kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) — frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

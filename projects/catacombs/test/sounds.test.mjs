@@ -23,7 +23,10 @@ function setup(web = false) {
     decodeAudioData() { return new Promise(resolve => pending.push(resolve)); }
   }
   const self = { Audio, ...(web ? { AudioContext: AC } : {}) };
-  vm.runInNewContext(src, { self, fetch: url => { loads.push(url); return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }); }, Date });
+  const env = { self, fetch: url => { loads.push(url); return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }); }, Date };
+  vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sound-scene.js'), 'utf8'), env);
+  vm.runInNewContext(src, env);
   const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
   const s = self.CatacombsSounds.create({ listener: () => p, native: !web });
   const world = { me: p, players: [p, { ...p, id: 1 }], levels: [{}], floorAt: () => 'mud' };
@@ -33,7 +36,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
   const files = Object.values(S.FILES).flat();
-  assert.equal(files.length, 48);
+  assert.equal(files.length, 167);
   assert.deepEqual([...files].sort(), edits.clips.map(c => c.file).sort());
   assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => f.endsWith('.wav')).sort());
   for (const clip of edits.clips) {
@@ -51,7 +54,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
     }
     assert(peak > 100 && peak < 25000, clip.file + ' contains audible PCM with headroom');
   }
-  console.log('ok all 48 shipped recordings match the cue list, edit record and checksums');
+  console.log('ok all 167 shipped recordings match the cue list, edit record, PCM headroom and checksums');
 }
 {
   const { s, p, world, audios } = setup();
@@ -90,12 +93,14 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   console.log('ok persistent loops, distance cleanup, bounded voices and stop');
 }
 {
-  const { s, pending, started, loads } = setup(true); s.unlock(); await flush();
-  assert.equal(loads.length, 48, 'gesture warms each decoded clip once');
+  const { s, S, pending, started, loads } = setup(true); s.unlock(); await flush();
+  const warm = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].loop || S.CUES[n].warm).flatMap(([, f]) => f).length;
+  assert.equal(loads.length, warm, 'gesture warms actions and critical warnings once');
+  assert(!loads.some(f => f.includes('choir-song')), 'long music is loaded only near the encounter');
   s.play('light-switch'); s.stop(); pending.forEach(resolve => resolve({})); await flush();
   assert.equal(started.length, 0, 'a decode completing after leaving cannot play');
   s.play('light-switch'); await flush(); assert.equal(started.length, 1);
-  s.setVolume(0); assert(started[0].stopped); s.unlock(); assert.equal(loads.length, 48);
+  s.setVolume(0); assert(started[0].stopped); s.unlock(); assert.equal(loads.length, warm);
   console.log('ok real Web Audio path: cached loads, canceled pending playback and immediate mute');
 }
 {
@@ -106,6 +111,90 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   p.charge = .1; assert.equal(w.change(p), true); assert(w.take().some(e => e.type === 'changing'));
   for (let i = 0; i < 330; i++) w.tick(1 / 120, {});
   assert(w.take().some(e => e.type === 'fresh'), 'battery completion is distinct from opening');
+  const q = w.join(); Object.assign(q, { out: false, climb: 0, x: p.x + .05, y: p.y }); p.arm = 'bar'; p.look = 0; w.take();
+  w.strike(p); assert(w.take().some(e => e.type === 'impact' && e.targets.includes(q.id)), 'a real combat contact emits its material impact');
   console.log('ok successful actions emit their cues; failed actions do not');
+}
+{
+  const { s, p, world, audios } = setup(); s.unlock();
+  s.event({ type: 'scream', level: 0, x: 3, y: 0 }, world);
+  assert(audios.at(-1).url.includes('acolyte-scream'), 'a broadcast scream with no who is audible');
+  s.event({ type: 'scream', level: 1, x: 3, y: 0 }, world);
+  assert.equal(audios.length, 1, 'broadcasts respect floors');
+  p.dead = 4; s.event({ type: 'killed', who: p.id }, world);
+  assert(audios.at(-1).url.includes('body-fall'), 'the fatal hit can finish audibly');
+  console.log('ok broadcast creature events and fatal-hit tails');
+}
+// The scene observer is exercised with exact phases, then with a real saved
+// world. These are playback promises, independent of movement/AI implementation.
+function sceneWorld() {
+  const g = setup(); g.s.unlock();
+  Object.assign(g.world, { time: 10, END: { level: 3, x: 20, y: 20, r: 9.5 },
+    sees: () => false, open: () => true, mobs: { state: {}, seat: () => ({}) } });
+  return g;
+}
+{
+  const { s, world, audios } = sceneWorld();
+  const c = { level: 0, x: 2, y: 0, phase: 'sing', t: 0, inside: [], R: 5 };
+  world.mobs.state.choir = [c]; s.scene(world); assert(audios.some(a => a.url.includes('choir-song') && !a.paused));
+  c.phase = 'look'; s.scene(world); assert(audios.filter(a => a.url.includes('choir-song')).every(a => a.paused), 'song stops on first entry');
+  c.phase = 'pray'; c.t = 2; c.inside = [0]; s.scene(world);
+  assert.equal(audios.filter(a => /choir-prayer/.test(a.url) && !a.paused).length, 7);
+  c.phase = 'black'; s.scene(world); s.event({ type: 'switched', who: 0 }, world); s.tick();
+  assert(audios.every(a => a.paused), 'first blackout is unfilled');
+  c.phase = 'red'; c.t = 8; s.scene(world); assert(audios.some(a => a.url.includes('choir-laugh') && !a.paused));
+  c.phase = 'black2'; s.scene(world); s.tick(); assert(audios.every(a => a.paused), 'all sources stop for four seconds of silence');
+  c.phase = 'after'; s.scene(world); s.event({ type: 'closeup', who: 0, n: 16 }, world);
+  assert(audios.at(-1).url.includes('choir-scream'));
+  console.log('ok Choir song, entry stop, seven prayer layers, laugh and both exact silence phases');
+}
+{
+  const { s, p, world, audios } = sceneWorld();
+  p.hum = { t: 0 }; s.scene(world);
+  assert(audios.some(a => a.url.includes('hum-1-')));
+  p.hum.t = .99; const n = audios.length; s.scene(world); assert.equal(audios.length, n);
+  p.hum.t = 1; s.scene(world); assert(audios.at(-1).url.includes('hum-2-'));
+  p.hum.t = 2; s.scene(world); assert(audios.at(-1).url.includes('hum-3-'));
+  p.swap = 1; s.scene(world); assert(audios.filter(a => /hum-[123]-/.test(a.url)).every(a => a.paused));
+  p.swap = 0; p.hum = null; s.scene(world);
+  assert(!audios.some(a => /hum-[123]-/.test(a.url) && !a.paused));
+  console.log('ok private three-note warning on simulation seconds, canceled for batteries and rescue');
+}
+{
+  const { s, world, audios } = sceneWorld();
+  const a = { x: 1, y: 0, cx: 0, cy: 0, gait: 0, level: 0, phase: 'walk' };
+  world.mobs.state.ankou = [a]; s.scene(world); a.x += .1; a.gait += .1; s.scene(world);
+  assert(audios.some(v => v.url.includes('cart-creak') && !v.paused));
+  a.phase = 'stop'; s.scene(world); assert(audios.filter(v => /cart-creak|ankou-fiddle/.test(v.url)).every(v => v.paused));
+  const r = { x: 2, y: 0, level: 0, phase: 'reading' }; world.mobs.state.reader = [r]; s.scene(world);
+  assert(audios.some(v => v.url.includes('reader-whisper') && !v.paused));
+  r.phase = 'looks'; s.scene(world); assert(audios.filter(v => v.url.includes('reader-whisper')).every(v => v.paused));
+  console.log('ok the Ankou stops creak and fiddle before turning; the reader stops whispering when looking up');
+}
+{
+  const { s, world, audios } = sceneWorld();
+  world.mobs.state.dust = [{ x: 1, y: 0, level: 0, rattle: true, t: world.time }];
+  s.scene(world); assert(audios.some(a => a.url.includes('bones-rattle')), 'the warning is heard before skeletons wake');
+  const n = audios.filter(a => a.url.includes('bones-rattle')).length; s.scene(world);
+  assert.equal(audios.filter(a => a.url.includes('bones-rattle')).length, n, 'particle density does not spam the warning');
+  console.log('ok the wall-dead warning is audible before emergence and is rate limited');
+}
+{
+  const { s, p, world, audios } = sceneWorld(); p.level = 3; p.x = p.y = 20;
+  s.scene(world); const n = audios.filter(v => v.url.includes('hall-bell')).length;
+  s.scene(world); s.event({ type: 'switched', who: 0 }, world); s.tick();
+  assert.equal(n, 1); assert.equal(audios.filter(v => v.url.includes('hall-bell')).length, 1);
+  assert(audios.filter(v => !v.paused).every(v => v.url.includes('hall-bell')), 'hall has its entry bell then silence');
+  console.log('ok final-hall entry bell is once per entry, with no bed or exit-music substitute');
+}
+{
+  const { S } = setup(); const w = C.create(map, { above: true, game: 4 }); w.goDown(w.me, w.entrances[0].id);
+  const s = S.create({ listener: () => w.me, native: true }); s.unlock();
+  const before = w.save(); s.scene(w, 1 / 60); s.scene(w, 1 / 60);
+  assert(w.save() === before, 'listening changes no saved state, dice or multiplayer fingerprint');
+  const control = C.create(map, { above: true, game: 4 }); control.load(before);
+  for (let i = 0; i < 180; i++) { const input = { mx: 1, my: 0, pace: 'walk' }; w.tick(1 / 60, input); s.scene(w, 1 / 60); control.tick(1 / 60, input); }
+  assert(w.save() === control.save(), 'a populated world also keeps its complete fingerprint while listening');
+  console.log('ok observing the real world is byte-identical to not observing it');
 }
 console.log('catacombs sounds: all ok');

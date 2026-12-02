@@ -3,8 +3,8 @@
 A game being built. Your brother went into the Paris catacombs and you go in after him. What is
 here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 87 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
-part that is not mapped, and an end at the bottom. A first recorded sound pass, no story yet, and nobody else in it:
-the rules take any number of players, but nothing connects them over a network. Ric is particular about this
+part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, no story yet:
+single-player and player-hosted multiplayer use the same rules (see Playing together). Ric is particular about this
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
 
@@ -63,6 +63,8 @@ gaps. The first implementation below draws from those movement sources.
 
 ## Recorded sound, first pass (2026-12-01)
 
+This records the first 48-clip pass. The second pass below is the current playback.
+
 Ric: "Start implementing the sound please in catacombs". `sounds.js` now plays 48
 short, local recording cuts: walking/running on stone, dust, mud and water; quieter
 walking for careful steps and squeezes; iron rung contacts during climbing; pack
@@ -95,6 +97,67 @@ The cuts and mix are a first pass for Ric to review in play, not a final listeni
 checksums, surface/pace routing, private cues, floors, distance, voice bounds,
 loop cleanup, mute, decode cancellation and successful/failed rule actions. It runs
 in `.github/checks.mjs` alongside the existing page and walk tests.
+
+## The audible cast and world (2026-12-01)
+
+Ric: "go for it", after the remaining creature footsteps, attacks, voices, ambience,
+doors and music were identified. The game now uses **167 recording cuts from 94
+sources**, about 16.7 MiB of mono PCM WAVs. Sources are CC0 except S144's explicit
+performer public-domain dedication. `sounds/catalogue.js` is generated from
+`build-sounds.py`; do not edit the file list by hand. `sounds/edits.json` records
+source times, level, reversal, rate changes, loop seams and output checksums.
+
+`sound-scene.js` reads actors' existing positions, gait and phases. It never starts
+an encounter, writes an actor, calls the lazy district initializer `mobs.seat()`, or
+spends the world's dice. Hearing it and not hearing it leave byte-identical saves
+and multiplayer fingerprints. Footsteps follow actual travelled distance, with
+different recordings for the thing, buried man, Seven, wall dead, acolytes, hooded
+men, demon, Ankou, operator and red one. The Borrowed is private to its target;
+the washerwoman swims and the White Lady has no invented boot sounds.
+
+The timing that matters:
+
+- The wax man's music box plays only to his target while looking away. The reader
+  whispers unintelligibly until he looks up. Cataphiles have movement and a frightened
+  shout, without the retired conversation/gossip/directions.
+- The Ankou's cart and fiddle stop during the half-second pause before his turn.
+  Other layers are reduced nearby to leave that warning readable.
+- The priest sings normally during mass and backward while the demon is called.
+  The hooded ritual chants only while its existing timed cross is active.
+- The Choir sings outside, stops on entry, shuts its wooden door, prays in seven
+  overlapping layers, laughs in the red interval and cuts to the prescribed silence.
+  Both black intervals are unfilled; the final close-up follows the four-second silence.
+- The closed-mouth hum warning uses the same three notes, on simulation seconds
+  zero, one and two, growing nearer. Battery changes stop the notes; rescue cancels
+  them. Other layers duck while the warning sounds. Nobody else hears it.
+- Operator bells, receiver/crank/connection, filtered breathing, board ticks, boots,
+  cable and dragging follow the actual phones and operator. Named caller dialogue
+  remains deferred.
+- Quiet room tone, sparse drips, flooded water and shaft air leave room for silence.
+  Entering the final hall rings its bell once; other sound there is suppressed.
+  Exit music remains unassigned while its style/track is undecided.
+
+There is also first aid, chalk, searching by container material, pickups, combat,
+pouring oil, lantern handling, paper folding/turning/tearing and pencil strokes.
+Notebook keystrokes do not acquire a typewriter sound. Static scenery doors and
+props without interactions do not acquire invented opening events.
+
+Spatial events are audible to nearby players on the same floor, including broadcasts
+without a `who` field. Private warnings stay private. Web Audio applies left/right
+position and low-pass muffling through stone; file playback retains distance and
+floor checks without those filters. Longer songs and ambience decode near the
+encounter; the initial gesture warms short actions and critical warnings. Voices
+remain bounded at 32, with critical warnings protected from ordinary foley.
+Death/attack tails can finish; the surface, hidden tab and ending stop playback.
+Close-up sound follows the encounter even with its picture set to Off.
+
+These are playable arrangements for review, not final casting approval. The choir
+recording is a mixed ensemble; seven prayer layers use different offsets of three
+performances, rather than seven separately cast female voices. The hum motif changes
+the rate of one real humming take. The wax box, harpsichord and fiddle use provisional
+recording excerpts. Dedicated careful/concrete takes, exact material contact layers,
+future sound-only encounters, unimplemented interactions and final music/casting
+choices remain honestly unchecked in `SOUND-CHECKLIST.md`.
 
 ## What Ric has settled (2026-11-30)
 
@@ -248,7 +311,7 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
 Ric: "Can you add in all the mobs to the game now? Ask any questions you need". The cast is already designed:
 `docs/mockups/catacombs/characters.html`, "Who is down there", the second draft with his changes of 1 December, a card
 each with where they live, what they do, how to get past and what goes wrong. That page is the spec. His answers:
-**"In batches, play each"**; **"Leave sound parts out"** (the game has no sound, and anything only heard waits for it);
+**"In batches, play each"**; **"Leave sound parts out"** (the initial creature-only batches; superseded for playable sound by the authorization above);
 the close-ups **"Use them, with the setting"**; and his brother's notes **after all the mobs**, so they can point at
 where the cast lives too.
 
@@ -313,12 +376,10 @@ Ric: "build the operator. Don't worry about the sounds. Just make it so there is
   heard him breathe he walks straight past you.
 - **The wire** is 70 m. He cannot go past it: at the end it goes taut and holds him. He comes at 2.2 m/s, slower than
   you run. If he reaches you the wire goes round your leg and he pulls you back along it toward the board, a blow
-  every three seconds. A friend can pull you loose; alone, E again and again struggles free, which stands in for the
-  friend until there is a network. His close-up is 48.
+  every three seconds. A friend can pull you loose; alone, E again and again struggles free, until a friend-pull interaction is implemented. His close-up is 48.
 - **Left out on purpose**: the switchboard puzzle of six callers (Ric deferred it: "Idk yet. Probably won't happen"),
   and the wire catching on pillars and corners, which for now is only its length. The sounds he asks for (bell,
-  receiver, crank, breathing, line hum, steps, wire, board) are named in `sounds.js` and are silent until a file is
-  listed for them.
+  receiver, crank, breathing, line hum, steps, wire, board) are assigned in `sounds.js` and follow his state in `sound-scene.js`.
 - `test/walk.test.mjs` holds all of it: the phones (how many, on walls, own numbers, 20 m apart), walking past somebody
   who never heard him, the crank and a typed number, the breathing, the grab, the drag and the blow, struggling free,
   the 70 m, and forgetting on leaving the floor.
@@ -345,7 +406,7 @@ The ones you deal with, and what holds them off:
   open for you for about an hour. Push past without her leave and you are thrown 4 m, a blow. Hold the cross up and she
   lets you by without asking.
 - **The Choir** (16): a hall on the fourth floor, seven in gray shifts with their heads tipped back, candles all round
-  and a wooden cross on a stone at the far end. Their singing is sound, left out. Step in and they are all looking at
+  and a wooden cross on a stone at the far end. Their singing now plays and stops on entry. Step in and they are all looking at
   you; leave and nothing happens. Go on past the third row and the door shuts (nobody in there can get out), the cross
   turns over, they pray very fast four seconds, every light goes out, two seconds of black; then a faint red with
   nothing lit, all of them dead and one standing in the middle; five seconds; black again, four; her close-up, and you
@@ -364,8 +425,7 @@ The ones who come to you alone, each seen by nobody else:
   over everybody else's). It does nothing until your light goes flat (the batteries, never switching it off yourself)
   with nobody alive within 12 m and no other light by you. Then you have three seconds to start putting a battery in;
   it waits while you do, and is gone. Any light saves you, and so does somebody near. Otherwise its close-up, and it
-  has you. Its three notes are the mockup's only warning and they are sound, so for now the light going flat is all
-  there is to go on: change batteries early and it never comes. It is outside the scare clock; being taken starts it
+  has you. Its three recorded warning notes now sound a second apart: change batteries early and it never comes. It is outside the scare clock; being taken starts it
   again.
 - **The looser clock**: the wisp, the Borrowed and the red one come one at a time, every 20 to 40 minutes, never the same
   one twice running and never within five minutes of a real scare (`tickUneasy`).
@@ -382,7 +442,7 @@ The ones who come to you alone, each seen by nobody else:
 - **The Borrowed** (34): you (alone, the one you know is you), but his arm swings with the leg on the same side, which is
   how to tell (`same` in `person2d.js` flips the arms' swing). He follows a few metres behind, stops when you stop, and
   is there to see about half the time. Now and then he turns one of your chalk arrows round or puts your light out.
-  Swing at him and he is not there. After twenty to thirty minutes he is gone. His whispering is sound, left out.
+  Swing at him and he is not there. After twenty to thirty minutes he is gone. His whispering now plays only to his target.
 - Their close-ups (53, 27) are copied in with the rest.
 
 ### Who is down there: batch 4 (2026-12-01)
@@ -398,7 +458,7 @@ The deeper floors:
 - **The hooded men** (8): one district of the bunkers. Six, in brown leather with crossed belts and black hoods, walking
   in twos and burning crosses as they go: charred on the floor, warm ash for a quarter of an hour, a glow for the first
   three minutes (it lights the ground round it). About once an hour all six meet round a burning cross and chant ten
-  minutes (the chant is sound; the meeting is not), and walking into that room is all six shooting. A pair notices noise
+  minutes (the chant now plays during the meeting), and walking into that room is all six shooting. A pair notices noise
   at the usual distances and a light in front of it from 12 m, aims 1.2 s, and fires: a shot is a blow, its line drawn
   for a moment. They never follow you past their district. A swing kills one; he stays dead an hour. Their close-up if
   they kill you or shoot you without your having seen them in the last 30 s. The arms room is not built yet.
@@ -408,7 +468,7 @@ The deeper floors:
   turns with his arms up: it is lying in the floor between you, a darker patch with orange eyes, and gets up in two and
   a half seconds. Then thirty seconds of it: a blow a hit, 2.4 m/s against your 2.7, never tiring, and it does not fit
   through a squeeze. Then it lies back down into the floor wherever it is, and he will not call again for twenty
-  minutes, so somebody can go in after and take the cup. Its close-up if it kills you. The bell is sound, left out.
+  minutes, so somebody can go in after and take the cup. Its close-up if it kills you. The bell now sounds once on approaching the chapel.
 - The operator (48) came later, after batch 6: see "The operator" above it.
 
 ### Who is down there: batch 3 (2026-12-01)
@@ -426,11 +486,11 @@ The rest of the second floor that needs no words:
   `acolyte2` in the old workings), in a brown habit with the hood a hole and a tray of candles, lighting a candle in a
   niche every 6 m. Each burns twenty minutes and shrinks, so the trail says how long ago he passed; it goes out
   behind. He hears at two thirds of the usual distances and his eyes are bandaged, so a light means nothing. Heard,
-  he pinches out the candle and listens half a minute; heard again, he screams (sound, left out), and what it does is
+  he pinches out the candle and listens half a minute; heard again, he screams audibly, and what it does is
   kept: the thing comes. Kill one and there is one candle on him; another walks the district an hour later.
 - **The Ankou** (22): a district of the old workings. Very tall, black rags, a hat so wide it is most of him, a scythe
   with the blade the wrong way, and a two-wheeled cart with the dead on it in their own coats. He walks and kneels, and
-  turns round 8 to 40 seconds apart, stopping half a second before (the creak stopping is sound; the stopping is
+  turns round 8 to 40 seconds apart, stopping half a second before (the creak and fiddle now stop too; the stopping is
   drawn). Rob the cart from behind: E, and it is searched like anything else (`RULES.stuff.ankou`: what the dead had,
   weapons one time in three). Seen stealing: his close-up, you are off the cart, and after a moment to turn he comes
   after you, no faster than you and never out of his galleries. He knows you after: if he ever sees you again, one cut.
@@ -465,7 +525,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   kills him and is gone; it does not touch you. For whoever was in the room, half an hour to an hour of pieces of it at
   the very edge of the light (three fingers, the edge of the skull, hair, an arm), never twice from the same side,
   further apart as it goes on and only while there is a light; go closer and there is nothing. At the end it runs at
-  you from behind (its sprinting footsteps are sound, so left out), its close-up, and it is over. It never hurts you.
+  you from behind (its sprinting footsteps now approach from behind), its close-up, and it is over. It never hurts you.
   Nobody who did not see him die sees any of it. He is back in another room two hours later.
 - The close-ups 45, 15 and 47 are copied in with the rest (`make-closeups.mjs`).
 
@@ -879,7 +939,7 @@ the repo on port 8000 (the service only answers the site and localhost:8000), th
 | `graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `index.html` | entrance, controls, menu, settings, the Multiplayer screen; every action goes through its `act` |
 | `multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
-| `sounds.js`, `sounds/` | playback, selected recording cuts, credits and edit record; unassigned cues stay silent |
+| `sounds.js`, `sound-scene.js`, `sounds/` | playback, read-only audible scene, recording cuts, generated catalogue, credits and edit record |
 | `build-sounds.py` | offline cuts from the gitignored local sources; no runtime dependency |
 | `test/sounds.test.mjs` | shipped clip integrity and playback lifecycle |
 | `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about three and a half minutes on Ric's desktop |
@@ -949,8 +1009,8 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   has them too). The test stands in each one and checks it joins the rest.
 - No Mochi and no trip modes: the page stubs `RELAY_EFFECTS`. The way back to the terminal shows
   on the entrance and in the menu.
-- **Online play is not built.** It needs a server that runs the rules for everybody (the site's
-  Worker could hold one in a Durable Object) and a deploy. Until then each page is its own world.
+- **Online play is player-hosted** (2026-12-01). The host and guests run the same lockstep rules;
+  see Playing together above. Audio observes that state independently on each device.
 - The first sound pass uses recordings people made. No decision has been made that KONDRITE's
   recordings-only rule applies to every future Catacombs sound; do not invent that restriction.
 

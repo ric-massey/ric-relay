@@ -101,7 +101,15 @@ cuts: surface/pace footsteps, climbing contacts, pack/cloth handling, light/batt
 actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
 [first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
 Checked items below mean a first playable implementation, not final mix approval.
-Careful footsteps, concrete, creature sounds, ambience and detailed acoustics remain open.
+Ric subsequently said **"go for it"** to the remaining playable sound categories.
+The second pass ships **167 clips from 94 sources**, with the cast, operator,
+Choir sequence, three-note warning, music excerpts, ambience, doors and handling
+wired to current actions. See [the audible cast and world](README.md#the-audible-cast-and-world-2026-12-01)
+and [credits/arrangement limits](sounds/CREDITS.md). The sound scene reads existing
+world state; it does not add new encounters or interactions. Seven prayer layers
+are arranged from three recorded performances; the choir is a mixed ensemble.
+Dedicated casting, careful/concrete takes, future interactions and exit music
+remain open. Unchecked micro-actions are not a promise that they are playable.
 Source IDs below link to the actual sound pages; the
 [download source index](#download-sources) records creators and known limitations.
 A matching source for one movement does not provide a character's entire voice or
@@ -496,18 +504,18 @@ needs a warning identity beyond a generic close-up sting.
 ### The buried man card 50
 
 - [ ] Very low grinding inside stone. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Moving-stone material; time and locate with the wall.
-- [ ] Grinding moving along the wall. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Moving-stone material; time and locate with the wall.
+- [x] Grinding moving along the wall. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Moving-stone material; time and locate with the wall.
 - [ ] Grinding crossing behind the player. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Moving-stone material; time and locate with the wall.
 - [ ] The wall beginning to bulge. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Moving-stone material; time and locate with the wall.
-- [ ] Grit trickling during the three-second warning. — [S061](https://freesound.org/people/Sheyvan/sounds/569746/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; candidate).
+- [x] Grit trickling during the three-second warning. — [S061](https://freesound.org/people/Sheyvan/sounds/569746/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; candidate).
 - [ ] Larger fragments breaking free. — [S061](https://freesound.org/people/Sheyvan/sounds/569746/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; candidate).
 - [ ] A hand pushing through. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S114](https://freesound.org/people/aerror/sounds/196037/) + [S061](https://freesound.org/people/Sheyvan/sounds/569746/) (CC0; layer material). Emergence/hand material; sequence still needs design.
 - [ ] Fingers feeling or scraping along stone. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S114](https://freesound.org/people/aerror/sounds/196037/) + [S061](https://freesound.org/people/Sheyvan/sounds/569746/) (CC0; layer material). Emergence/hand material; sequence still needs design.
 - [ ] His body forcing its way out. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S114](https://freesound.org/people/aerror/sounds/196037/) + [S061](https://freesound.org/people/Sheyvan/sounds/569746/) (CC0; layer material). Emergence/hand material; sequence still needs design.
 - [ ] Rock fragments falling from him. — [S061](https://freesound.org/people/Sheyvan/sounds/569746/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; candidate).
-- [ ] Heavy uneven pursuit footsteps. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Human boot and falling-stone material; not a finished quarryman gait.
+- [x] Heavy uneven pursuit footsteps. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Human boot and falling-stone material; not a finished quarryman gait.
 - [ ] Attack movement. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Impact/stone/effort layers; mouth remains rubble-filled.
-- [ ] The blow connecting. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Impact/stone/effort layers; mouth remains rubble-filled.
+- [x] The blow connecting. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Impact/stone/effort layers; mouth remains rubble-filled.
 - [ ] Weapon-hit reactions as supported by combat. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Impact/stone/effort layers; mouth remains rubble-filled.
 - [ ] A rubble-choked effort or pain sound, if voiced. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Impact/stone/effort layers; mouth remains rubble-filled.
 - [ ] Close-up sound. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Impact/stone/effort layers; mouth remains rubble-filled.
@@ -520,20 +528,20 @@ of assuming an ordinary monster roar.
 
 ### The swallower card 51
 
-- [ ] Floor beginning to sag. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
+- [x] Floor beginning to sag. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Soil or stone stretching and separating. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
-- [ ] Mouth opening. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
+- [x] Mouth opening. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Teeth or internal structures shifting. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Close air movement from the opening. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] The three-second open interval. — Timing of the open-mouth layers; no standalone warning beep.
-- [ ] Mouth shutting. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
+- [x] Mouth shutting. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Catching a thrown object. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Crushing or swallowing the object. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Subdued busy or digesting texture, if wanted. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Its close-up. — [S087](https://freesound.org/people/qubodup/sounds/200279/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Mouth/food/stone material for a designed creature; not a finished effect.
 - [ ] Surrounding sound becoming enclosed or cutting away when swallowed. — Duck/cut or restore the current environment; no new download.
 - [ ] Wet clothing moving on waking below. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) (CC0; candidate).
-- [ ] A gasp or first breath on waking. — [S057](https://freesound.org/people/ckvoiceover/sounds/401333/) (CC0; candidate).
+- [x] A gasp or first breath on waking. — [S057](https://freesound.org/people/ckvoiceover/sounds/401333/) (CC0; candidate).
 - [ ] The new floor's ambience returning. — Duck/cut or restore the current environment; no new download.
 
 No footsteps: it lies in the floor and cannot follow. Do not use a travel sound
@@ -542,10 +550,10 @@ that explains where the player was transported.
 ### The wax man card 52
 
 - [ ] His damaged music box. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
-- [ ] Music box starting only while the player looks away. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
-- [ ] Music box stopping when watched. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
+- [x] Music box starting only while the player looks away. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
+- [x] Music box stopping when watched. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
 - [ ] Slowing or warping character in the music box. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
-- [ ] Soft wax footfalls while unobserved. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
+- [x] Soft wax footfalls while unobserved. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
 - [ ] Wax drops landing along his path. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
 - [ ] His candles at very close range. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate).
 - [ ] Attack movement. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) (CC0; layer material). Impact/sticky material; optional voice remains undecided.
@@ -554,9 +562,9 @@ that explains where the player was transported.
 - [ ] Weapon-hit reactions if combat supports them. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) (CC0; layer material). Impact/sticky material; optional voice remains undecided.
 - [ ] A voice, scream or deliberately voiceless treatment to decide. — [S162](https://freesound.org/people/eurekaliza94/sounds/370165/) + [S163](https://freesound.org/people/shelbyshark/sounds/467461/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Optional performed rough-voice/breath alternatives, or the existing sticky contact for a nonvocal version. **Design open:** choose whether he has a voice; these do not settle a wax-man scream.
 - [ ] Close-up sound. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) (CC0; layer material). Impact/sticky material; optional voice remains undecided.
-- [ ] Wax softening under sustained light. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
+- [x] Wax softening under sustained light. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
 - [ ] Body beginning to slump. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
-- [ ] Melting wax settling onto the floor. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
+- [x] Melting wax settling onto the floor. — [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S137](https://freesound.org/people/marlonnnnnn/sounds/837964/) (CC0; layer material). Sticky/melting material substitute; no literal moving wax body.
 - [ ] Five flames extinguishing. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) + [S140](https://freesound.org/people/Vrymaa/sounds/734665/) (CC0; candidate).
 - [ ] Music box winding down or stopping as he melts. — [S089](https://freesound.org/people/Garuda1982/sounds/416384/) + [S090](https://freesound.org/people/Anthousai/sounds/336609/) (CC0; layer material). Mechanical box recording; warp/start/stop later. Final character tune undecided.
 
@@ -564,8 +572,8 @@ His music box is prescribed in the character design. It was deferred with sound.
 
 ### Cataphiles card 1
 
-- [ ] Individual walking footsteps. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate).
-- [ ] Running footsteps when frightened. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
+- [x] Individual walking footsteps. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate).
+- [x] Running footsteps when frightened. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
 - [ ] Packs and equipment moving. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Sitting down and standing up. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Quiet conversation between two or three people. — **Not needed** (Ric, 2026-12-01): cataphiles mostly ignore the player. Remove this planned conversation cue from active audio sourcing; retain the entry only as a record of the decision.
@@ -574,14 +582,14 @@ His music box is prescribed in the character design. It was deferred with sound.
 - [ ] Drinking and bottle handling. — [S049](https://freesound.org/people/Breviceps/sounds/445970/) + [S059](https://freesound.org/people/giddster/sounds/805573/) (CC0; layer material).
 - [ ] Clothing and headlamp handling. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Pain reactions if attacked. — [S063](https://freesound.org/people/Kodack/sounds/256603/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; candidate).
-- [ ] Frightened shouts or screams when attacked. — [S116](https://freesound.org/people/marc3122/sounds/556976/) (CC0; candidate). Nonverbal voice pool; named words need original lines.
+- [x] Frightened shouts or screams when attacked. — [S116](https://freesound.org/people/marc3122/sounds/556976/) (CC0; candidate). Nonverbal voice pool; named words need original lines.
 - [ ] Calling out while running away. — [S116](https://freesound.org/people/marc3122/sounds/556976/) (CC0; candidate). Nonverbal voice pool; named words need original lines.
 - [ ] Distant cheap radio playing something French. — [S154](https://freesound.org/people/Sadiquecat/sounds/879589/) (CC0; candidate). Original bilingual French mini-lesson is a possible programme, with no captured broadcast or music-rights gap. A French lesson is a content option to audition, not an approved station; cheap-speaker filtering and distance are later playback work.
 - [ ] Radio becoming clearer on approach. — [S154](https://freesound.org/people/Sadiquecat/sounds/879589/) (CC0; candidate). Original bilingual French mini-lesson is a possible programme, with no captured broadcast or music-rights gap. A French lesson is a content option to audition, not an approved station; cheap-speaker filtering and distance are later playback work.
 
 ### The hooded men card 8
 
-- [ ] Two sets of patrolling boots. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Choose distinct takes for the pair.
+- [x] Two sets of patrolling boots. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Choose distinct takes for the pair.
 - [ ] Faster boots during pursuit or repositioning. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Choose distinct takes for the pair.
 - [ ] Leather coats and equipment belts. — [S081](https://freesound.org/people/unreadpages/sounds/338213/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) + [S020](https://freesound.org/people/alec_mackay/sounds/463655/) (CC0; layer material).
 - [ ] Weapon handling. — [S107](https://freesound.org/people/moneybags-anon/sounds/620933/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Handling substitute only; not an SMG-specific manipulation take.
@@ -642,24 +650,24 @@ sitters do not get up, so they do not need wandering footsteps.
 
 ### The priest and demon cards 10 and 46
 
-- [ ] One distant bell. — [S011](https://freesound.org/people/donStevo/sounds/553299/) (CC0; candidate).
-- [ ] Priest's plainsong. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
+- [x] One distant bell. — [S011](https://freesound.org/people/donStevo/sounds/553299/) (CC0; candidate).
+- [x] Priest's plainsong. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
 - [ ] Vestments moving as he turns. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; candidate).
 - [ ] Raising his arms. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; candidate).
 - [ ] Priest movement or footsteps only where his actions require them. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S042](https://freesound.org/people/lori.mortimer/sounds/744789/) (CC0; layer material). Boot/contact-vibration material for a heavier gait.
 - [ ] Demon separating from the floor. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Floor/body emergence layers; not a completed demon effect.
 - [ ] Body unfolding during its 2.5-second rise. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Floor/body emergence layers; not a completed demon effect.
 - [ ] First hands and feet contacting the floor. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S042](https://freesound.org/people/lori.mortimer/sounds/744789/) (CC0; layer material). Boot/contact-vibration material for a heavier gait.
-- [ ] Heavy demon pursuit footsteps. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S042](https://freesound.org/people/lori.mortimer/sounds/744789/) (CC0; layer material). Boot/contact-vibration material for a heavier gait.
-- [ ] Demon attack movements. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
+- [x] Heavy demon pursuit footsteps. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) + [S042](https://freesound.org/people/lori.mortimer/sounds/744789/) (CC0; layer material). Boot/contact-vibration material for a heavier gait.
+- [x] Demon attack movements. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
 - [ ] Blows connecting. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
 - [ ] Demon effort, attack or scream identity, if voiced. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
 - [ ] Priest and demon hit reactions if combat supports them. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
 - [ ] Demon close-up. — [S062](https://freesound.org/people/jackieAZ/sounds/262431/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Human-performed voice and impact layers; cast the demon separately.
-- [ ] Plainsong reversing and becoming loud. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
+- [x] Plainsong reversing and becoming loud. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
 - [ ] Demon returning to the floor after the chase. — [S108](https://freesound.org/people/NahuelMartinez/sounds/844329/) + [S136](https://freesound.org/people/gokalp_gonen/sounds/640594/) + [S122](https://freesound.org/people/iwanPlays/sounds/567251/) (CC0; layer material). Floor/body emergence layers; not a completed demon effect.
-- [ ] Reversed song ending. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
-- [ ] Normal plainsong continuing. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
+- [x] Reversed song ending. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
+- [x] Normal plainsong continuing. — [S144](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg) (Public domain; candidate). A full sung Gregorian chant released by its performer into the public domain. Reversal, level, stopping and resuming are later arrangement/playback work.
 - [ ] Gold cup handling if taken. — [S023](https://freesound.org/people/ValentinPetiteau/sounds/624490/) (CC0; layer material). Small-metal handling substitute; no exact cup take.
 
 ### La Voisin card 11
@@ -690,7 +698,7 @@ choice before the delayed symptoms.
 
 ### The man reading card 13
 
-- [ ] Unintelligible whispered words while reading. — [S169](https://freesound.org/people/frosthardr/sounds/346638/) (CC0; candidate). Ric, 2026-12-01: "he is whispering words you can't understand". Quiet human whisper with no intelligible passage or nine-word requirement. Select indistinct whispered takes after audition; no text needs writing. No audio created or implemented.
+- [x] Unintelligible whispered words while reading. — [S169](https://freesound.org/people/frosthardr/sounds/346638/) (CC0; candidate). Ric, 2026-12-01: "he is whispering words you can't understand". Quiet human whisper with no intelligible passage or nine-word requirement. Select indistinct whispered takes after audition; no text needs writing. The second pass uses an excerpt as the filtered reader loop; final casting remains provisional.
 - [ ] Breath and pauses within the whispering. — [S169](https://freesound.org/people/frosthardr/sounds/346638/) + [S018](https://freesound.org/people/zogmachine/sounds/202606/) (CC0; candidate). Prefer the whisper performance's natural breaths and pauses; a separate breath take is only an alternative.
 - [ ] Small book or page movements. — [S017](https://freesound.org/people/launemax/sounds/250017/) + [S094](https://freesound.org/people/Aurelon/sounds/677133/) (CC0; candidate).
 - [ ] Whispering breaking off when somebody enters. — Playback behaviour: stop his whispering at the entrance event as he looks up. No separate download or spoken reply.
@@ -755,27 +763,27 @@ prayers, the door and the laugh, with the card's exact timing.
 
 - [ ] Beautiful seven-voice song. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
 - [ ] Distant song carrying through galleries. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
-- [ ] Song stopping instantly at the first step inside. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
+- [x] Song stopping instantly at the first step inside. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
 - [ ] Small synchronized head or clothing movement in the sudden quiet. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; candidate).
-- [ ] Singing restarting if the player backs out. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) + [S032](https://freesound.org/people/xSylviaMoonx/sounds/147881/) (CC0; candidate). Full choral performance or the earlier short layered-vocal texture as alternatives. Neither supplies seven isolated female parts; sequence timing remains to implement.
-- [ ] Heavy wooden door swinging shut. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
-- [ ] Door closing and fastening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
-- [ ] Wooden cross turning over. — [S142](https://freesound.org/people/utsuru/sounds/183453/) + [S013](https://freesound.org/people/LampEight/sounds/400652/) (CC0; layer material). Wood contact/creak material, not a breaking cross.
+- [x] Singing restarting if the player backs out. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) + [S032](https://freesound.org/people/xSylviaMoonx/sounds/147881/) (CC0; candidate). Full choral performance or the earlier short layered-vocal texture as alternatives. Neither supplies seven isolated female parts; sequence timing remains to implement.
+- [x] Heavy wooden door swinging shut. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
+- [x] Door closing and fastening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
+- [x] Wooden cross turning over. — [S142](https://freesound.org/people/utsuru/sounds/183453/) + [S013](https://freesound.org/people/LampEight/sounds/400652/) (CC0; layer material). Wood contact/creak material, not a breaking cross.
 - [ ] Seven overlapping prayers, each with different words. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
-- [ ] Four-second frantic prayer sequence. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
+- [x] Four-second frantic prayer sequence. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
 - [ ] Every candle extinguishing together. — [S119](https://freesound.org/people/Krokulator/sounds/653911/) (CC0; candidate). Synchronize the flame extinguishing; no extra switch click.
 - [ ] Player's light dying with them. — Automatic blackout: stop the active light treatment; no switch click is implied.
 - [ ] First two-second blackout's intended sound treatment. — Sound treatment undecided; do not fill the specified black interval automatically.
-- [ ] Lone survivor's laugh. — [S080](https://freesound.org/people/Me_Is_Chaos/sounds/275652/) (CC0; candidate). Select a matching five-second passage; outside muffling is playback.
+- [x] Lone survivor's laugh. — [S080](https://freesound.org/people/Me_Is_Chaos/sounds/275652/) (CC0; candidate). Select a matching five-second passage; outside muffling is playback.
 - [ ] Player footsteps during the five seconds in the red room. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate). Player footsteps; no invented wandering choir footsteps.
 - [ ] Player movement and clothing in that interval. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; candidate).
 - [ ] Trying the locked door. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
 - [ ] Trying the dead flashlight. — [S056](https://freesound.org/people/Rudmer_Rotteveel/sounds/457462/) (CC0; candidate). A physical failed switch attempt, without an electronic beep.
-- [ ] Laugh cutting off. — Preserve the card's exact silence/stop; no extra sting.
-- [ ] Four seconds of complete silence. — Preserve the card's exact silence/stop; no extra sting.
+- [x] Laugh cutting off. — Preserve the card's exact silence/stop; no extra sting.
+- [x] Four seconds of complete silence. — Preserve the card's exact silence/stop; no extra sting.
 - [ ] Final close-up cue. — [S115](https://freesound.org/people/CalGre/sounds/467126/) (CC0; candidate). Candidate only after the prescribed silence; decide the final close-up voice.
-- [ ] Door reopening for people outside. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
-- [ ] Ordinary song returning afterward. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
+- [x] Door reopening for people outside. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Heavy wooden door/latch; timing and outside muffling in playback.
+- [x] Ordinary song returning afterward. — [S145](https://commons.wikimedia.org/wiki/File:Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg) (CC0; candidate). Full Byrd choral performance, replacing the texture-only match. Mixed ensemble rather than seven separate female voices; casting and timing remain open.
 - [ ] Muffled prayer heard outside the closed door. — [S103](https://freesound.org/people/Roses1401/sounds/570605/) + [S105](https://freesound.org/people/NyxLurvig/sounds/499653/) + [S104](https://freesound.org/people/cormi/sounds/128513/) (CC0; layer material). Spoken German/Spanish/Latin prayer material only; not a seven-person female ensemble. Exact voices, words and four-second overlap still needed.
 - [ ] Muffled laugh heard outside the closed door. — [S080](https://freesound.org/people/Me_Is_Chaos/sounds/275652/) (CC0; candidate). Select a matching five-second passage; outside muffling is playback.
 - [ ] Choir foot or body movement only where the actual sequence shows it. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; candidate).
@@ -785,7 +793,7 @@ extra screams or interface noise. Everybody trapped inside receives the same tim
 
 ### The White Lady card 20
 
-- [ ] Woman humming independently of surrounding rhythm. — [S068](https://freesound.org/people/drotzruhn/sounds/439504/) (CC0; candidate). Dry female notes; rhythm/tune still to arrange.
+- [x] Woman humming independently of surrounding rhythm. — [S068](https://freesound.org/people/drotzruhn/sounds/439504/) (CC0; candidate). Dry female notes; rhythm/tune still to arrange.
 - [ ] Her request. — **Text only** (Ric, 2026-12-01): the White Lady's requests are shown as text. No spoken request recordings needed; her separately prescribed humming is unaffected.
 - [ ] Response when accepted. — **Text only / no spoken reply** (Ric's White Lady dialogue decision, 2026-12-01). Any acceptance response belongs with her text interaction, without a voice clip.
 - [ ] Handling an offered object. — [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Select the requested object's own material later.
@@ -827,12 +835,12 @@ Her movement is swimming and surfacing, not footsteps on dry ground.
 
 ### The Ankou card 22
 
-- [ ] Cart wheel creaking. — [S093](https://freesound.org/people/craigsmith/sounds/437078/) + [S138](https://freesound.org/people/Nox_Sound/sounds/559470/) (CC0; layer material). Wooden-cart and wheel-mechanism material; distance handled in playback.
-- [ ] Distant creak heard before he is visible. — [S093](https://freesound.org/people/craigsmith/sounds/437078/) + [S138](https://freesound.org/people/Nox_Sound/sounds/559470/) (CC0; layer material). Wooden-cart and wheel-mechanism material; distance handled in playback.
+- [x] Cart wheel creaking. — [S093](https://freesound.org/people/craigsmith/sounds/437078/) + [S138](https://freesound.org/people/Nox_Sound/sounds/559470/) (CC0; layer material). Wooden-cart and wheel-mechanism material; distance handled in playback.
+- [x] Distant creak heard before he is visible. — [S093](https://freesound.org/people/craigsmith/sounds/437078/) + [S138](https://freesound.org/people/Nox_Sound/sounds/559470/) (CC0; layer material). Wooden-cart and wheel-mechanism material; distance handled in playback.
 - [ ] Axle and wooden cart movement. — [S093](https://freesound.org/people/craigsmith/sounds/437078/) + [S138](https://freesound.org/people/Nox_Sound/sounds/559470/) (CC0; layer material). Wooden ox-cart recording plus edited coffee-grinder mechanism; layer proposal.
 - [ ] Wheels rolling over stone. — [S093](https://freesound.org/people/craigsmith/sounds/437078/) + [S138](https://freesound.org/people/Nox_Sound/sounds/559470/) (CC0; layer material). Wooden ox-cart recording plus edited coffee-grinder mechanism; layer proposal.
 - [ ] Bodies and possessions shifting in the cart. — [S014](https://freesound.org/people/jmdh/sounds/181177/) + [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Body/cloth handling layers; no exact corpse-lift sequence.
-- [ ] His individual footsteps. — [S082](https://freesound.org/people/ragamuffin/sounds/118985/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Distinct walk/run takes needed; marble hall echo in leather source.
+- [x] His individual footsteps. — [S082](https://freesound.org/people/ragamuffin/sounds/118985/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Distinct walk/run takes needed; marble hall echo in leather source.
 - [ ] Pursuit footsteps. — [S082](https://freesound.org/people/ragamuffin/sounds/118985/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate). Distinct walk/run takes needed; marble hall echo in leather source.
 - [ ] Black clothing moving. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Kneeling beside a body. — [S071](https://freesound.org/people/josecruz98/sounds/393021/) + [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) (CC0; layer material). Human kneeling material; cast the Ankou contact separately.
@@ -841,7 +849,7 @@ Her movement is swimming and surfacing, not footsteps on dry ground.
 - [ ] Placing it on the cart. — [S014](https://freesound.org/people/jmdh/sounds/181177/) + [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material). Body/cloth handling layers; no exact corpse-lift sequence.
 - [ ] Taking an item off the cart. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Stolen item entering the player's pack. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
-- [ ] Creak stopping half a second before he turns. — Stop the active wheel/fiddle source at the warning moment.
+- [x] Creak stopping half a second before he turns. — Stop the active wheel/fiddle source at the warning moment.
 - [ ] His turn. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) + [S065](https://freesound.org/people/alec_mackay/sounds/463672/) (CC0; layer material).
 - [ ] Being caught stealing. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S057](https://freesound.org/people/ckvoiceover/sounds/401333/) (CC0; layer material). Capture/close-up layers; theft should not receive a warning voice.
 - [ ] Close-up. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S057](https://freesound.org/people/ckvoiceover/sounds/401333/) (CC0; layer material). Capture/close-up layers; theft should not receive a warning voice.
@@ -849,8 +857,8 @@ Her movement is swimming and surfacing, not footsteps on dry ground.
 - [ ] Scythe movement. — [S121](https://freesound.org/people/Nightflame/sounds/422513/) + [S074](https://freesound.org/people/wgwgsa/sounds/755342/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Long swing and impact/voice material, not a literal scythe strike.
 - [ ] Killing cut and victim reaction. — [S121](https://freesound.org/people/Nightflame/sounds/422513/) + [S074](https://freesound.org/people/wgwgsa/sounds/755342/) + [S064](https://freesound.org/people/MrFossy/sounds/547209/) (CC0; layer material). Long swing and impact/voice material, not a literal scythe strike.
 - [ ] His voice or deliberate silence to decide; no generic roar by default. — [S015](https://freesound.org/people/spookymodem/sounds/202091/) + [S081](https://freesound.org/people/unreadpages/sounds/338213/) (CC0; layer material). Nonvocal bone/rag contact option. **Design open:** retain silence around the cart/fiddle identity unless an actual voice is chosen; these links are body material, not speech.
-- [ ] Slow fiddle synchronized with the wheel. — [S131](https://freesound.org/people/cottager/sounds/90061/) (CC0; candidate). Self-performed mournful violin, with added echo; wheel-synchronized tune remains to arrange.
-- [ ] Fiddle stopping before the turn too. — [S131](https://freesound.org/people/cottager/sounds/90061/) (CC0; candidate). Self-performed mournful violin, with added echo; wheel-synchronized tune remains to arrange.
+- [x] Slow fiddle synchronized with the wheel. — [S131](https://freesound.org/people/cottager/sounds/90061/) (CC0; candidate). Self-performed mournful violin, with added echo; wheel-synchronized tune remains to arrange.
+- [x] Fiddle stopping before the turn too. — [S131](https://freesound.org/people/cottager/sounds/90061/) (CC0; candidate). Self-performed mournful violin, with added echo; wheel-synchronized tune remains to arrange.
 
 The stopping creak is a survival cue. Other audio cannot bury it. The design places
 the distant creak about 60 m away.
@@ -942,9 +950,9 @@ The final haunting does not injure the player; do not make its ending a death cu
 
 ### The operator card 48
 
-- [ ] Old telephone bells. — [S099](https://freesound.org/people/meisterleise/sounds/332073/) (CC0; candidate). Same bell for friendly and operator calls.
-- [ ] Distant ringing through two tunnels. — [S099](https://freesound.org/people/meisterleise/sounds/332073/) (CC0; candidate). Same bell for friendly and operator calls.
-- [ ] Close ringing beside a phone. — [S099](https://freesound.org/people/meisterleise/sounds/332073/) (CC0; candidate). Same bell for friendly and operator calls.
+- [x] Old telephone bells. — [S099](https://freesound.org/people/meisterleise/sounds/332073/) (CC0; candidate). Same bell for friendly and operator calls.
+- [x] Distant ringing through two tunnels. — [S099](https://freesound.org/people/meisterleise/sounds/332073/) (CC0; candidate). Same bell for friendly and operator calls.
+- [x] Close ringing beside a phone. — [S099](https://freesound.org/people/meisterleise/sounds/332073/) (CC0; candidate). Same bell for friendly and operator calls.
 - [ ] Picking up a receiver. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Hanging up. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Turning the crank. — [S041](https://freesound.org/people/craigsmith/sounds/675943/) (CC0; candidate).
@@ -953,16 +961,16 @@ The final haunting does not injure the player; do not make its ending a death cu
 - [ ] Voice filtered through the receiver. — Filter the actual voice-chat or scripted line; no new recording.
 - [ ] His breathing through the receiver. — [S100](https://freesound.org/people/odilonmarcenaro/sounds/555550/) (CC0; candidate).
 - [ ] Quiet line hum throughout his area. — [S067](https://freesound.org/people/kyles/sounds/453445/) (CC0; candidate). Electrical transformer recording is a substitute; filter and stop with him.
-- [ ] Line hum stopping when he stops. — [S067](https://freesound.org/people/kyles/sounds/453445/) (CC0; candidate). Electrical transformer recording is a substitute; filter and stop with him.
+- [x] Line hum stopping when he stops. — [S067](https://freesound.org/people/kyles/sounds/453445/) (CC0; candidate). Electrical transformer recording is a substitute; filter and stop with him.
 - [ ] His boots on concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
 - [ ] Faster pursuit footsteps. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) + [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
 - [ ] Wool coat and mask movement. — [S070](https://freesound.org/people/Nox_Sound/sounds/555307/) + [S055](https://freesound.org/people/gtrempe/sounds/444726/) (CC0; layer material). Cloth/close-breath material; no wool-specific take.
-- [ ] Cable dragging behind him. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
+- [x] Cable dragging behind him. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
 - [ ] Cable scraping around corners. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
 - [ ] Cable becoming taut. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
 - [ ] Cable catching on a pillar. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
 - [ ] Movement stopped by a snag. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
-- [ ] Wire tightening around a player's leg. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
+- [x] Wire tightening around a player's leg. — [S038](https://freesound.org/people/swiftoid/sounds/184305/) + [S112](https://freesound.org/people/MPierluissi/sounds/527422/) (CC0; layer material). Vacuum cable/rope-contact substitutes; floor dragging and tension need layering.
 - [ ] Attack or capture movement. — [S035](https://freesound.org/people/sdavega/sounds/881570/) + [S055](https://freesound.org/people/gtrempe/sounds/444726/) + [S038](https://freesound.org/people/swiftoid/sounds/184305/) (CC0; layer material).
 - [ ] Player being dragged. — [S035](https://freesound.org/people/sdavega/sounds/881570/) + [S055](https://freesound.org/people/gtrempe/sounds/444726/) + [S038](https://freesound.org/people/swiftoid/sounds/184305/) (CC0; layer material).
 - [ ] Victim cries and repeated injury impacts while dragged. — [S064](https://freesound.org/people/MrFossy/sounds/547209/) + [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S057](https://freesound.org/people/ckvoiceover/sounds/401333/) (CC0; layer material).
@@ -999,18 +1007,18 @@ number prompt is text with typed input, separately from any possible caller puzz
 ### The one who hums card 53
 
 - [ ] Single distant humming note while the light works. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
-- [ ] Recognizable three-note warning motif. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
-- [ ] First note from behind. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
-- [ ] Second note one second later and nearer. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
-- [ ] Third note another second later and nearer again. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
-- [ ] Competing sounds dropping away beneath the notes. — Duck or restore the active mix; no separate download.
+- [x] Recognizable three-note warning motif. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
+- [x] First note from behind. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
+- [x] Second note one second later and nearer. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
+- [x] Third note another second later and nearer again. — [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; candidate). Raw male hum only; exact three-note motif and one-second spacing need a dedicated performance.
+- [x] Competing sounds dropping away beneath the notes. — Duck or restore the active mix; no separate download.
 - [ ] Battery handling staying readable during the warning. — [S009](https://freesound.org/people/nodzSound/sounds/506536/) + [S010](https://freesound.org/people/loganzsound/sounds/871541/) (CC0; candidate).
-- [ ] Reaction to restored light. — Stop the private hum/threat when saved; no reward sting prescribed.
+- [x] Reaction to restored light. — Stop the private hum/threat when saved; no reward sting prescribed.
 - [ ] Attack after the third note. — [S106](https://freesound.org/people/joe_anderson22/sounds/439747/) + [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; layer material). Attack contact plus optional closed-mouth vocal material; the warning hum alone is not an impact. Exact attack/close-up treatment still open.
 - [ ] Close-up. — [S069](https://freesound.org/people/mahakush/sounds/368817/) + [S055](https://freesound.org/people/gtrempe/sounds/444726/) + [S057](https://freesound.org/people/ckvoiceover/sounds/401333/) (CC0; layer material). Closed-mouth voice/attack material; no open-mouth scream.
 - [ ] Player's death. — [S014](https://freesound.org/people/jmdh/sounds/181177/) + [S055](https://freesound.org/people/gtrempe/sounds/444726/) + [S069](https://freesound.org/people/mahakush/sounds/368817/) (CC0; layer material). Body/closed-mouth voice material; no open-mouth scream.
 - [ ] Dropped flashlight landing. — [S155](https://freesound.org/people/haynze/sounds/423750/) (CC0; candidate). Actual flashlight drop/roll; hardwood recording, so stone-floor resonance still needs audition.
-- [ ] Normal ambience returning when the threat is averted. — Duck or restore the active mix; no separate download.
+- [x] Normal ambience returning when the threat is averted. — Duck or restore the active mix; no separate download.
 
 The same three notes return every time. They are the warning. Its mouth is sewn
 shut, so its voice is humming, not an invented open-mouth scream. Only the targeted
@@ -1107,14 +1115,14 @@ rather than a loud announcement of its movement.
 - [ ] Unfamiliar atmosphere on floor four. — [S111](https://freesound.org/people/callmethefoo/sounds/744447/) + [S026](https://freesound.org/people/speedyrce/sounds/329777/) + [S114](https://freesound.org/people/aerror/sounds/196037/) (CC0; layer material). Optional scene texture; final ambience and story direction undecided.
 - [ ] Final hall. — [S111](https://freesound.org/people/callmethefoo/sounds/744447/) + [S026](https://freesound.org/people/speedyrce/sounds/329777/) + [S114](https://freesound.org/people/aerror/sounds/196037/) (CC0; layer material). Optional scene texture; final ambience and story direction undecided.
 - [ ] Transitions between acoustic spaces. — Blend current layers and change room acoustics; no new download.
-- [ ] Distant water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
-- [ ] Nearby water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
+- [x] Distant water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
+- [x] Nearby water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
 - [ ] Drips striking stone. — [S123](https://freesound.org/people/MPierluissi/sounds/473802/) (CC0; candidate). Stone-drop source is finger-on-rock foley.
 - [ ] Drips striking standing water. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
-- [ ] Small water movement in flooded passages. — [S134](https://freesound.org/people/vjoe1985/sounds/233975/) + [S126](https://freesound.org/people/swordofkings128/sounds/398042/) (CC0; layer material). Subdued water material; no swimmers implied.
+- [x] Small water movement in flooded passages. — [S134](https://freesound.org/people/vjoe1985/sounds/233975/) + [S126](https://freesound.org/people/swordofkings128/sounds/398042/) (CC0; layer material). Subdued water material; no swimmers implied.
 - [ ] Occasional settling grit. — [S061](https://freesound.org/people/Sheyvan/sounds/569746/) (CC0; candidate).
 - [ ] Rare stone ticks or shifts. — [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S075](https://freesound.org/people/mateozugi19/sounds/446846/) (CC0; layer material). Very sparse settling texture.
-- [ ] Air movement where a shaft or connection justifies it. — [S141](https://freesound.org/people/launemax/sounds/250036/) (CC0; candidate). Window/door wind with added reverb; use only where airflow is justified.
+- [x] Air movement where a shaft or connection justifies it. — [S141](https://freesound.org/people/launemax/sounds/250036/) (CC0; candidate). Window/door wind with added reverb; use only where airflow is justified.
 
 These are proposed layers. Leave room for silence and avoid a constant loud horror
 drone. Concrete, rough stone, flooded passages and broad halls should sound different.
@@ -1122,10 +1130,10 @@ drone. Concrete, rough stone, flooded passages and broad halls should sound diff
 ### Doors
 
 - [ ] Choir door hinge creak while closing. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
-- [ ] Choir door's heavy wooden impact. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
-- [ ] Choir latch or fastening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
+- [x] Choir door's heavy wooden impact. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
+- [x] Choir latch or fastening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
 - [ ] Trying the shut Choir door. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
-- [ ] Choir door reopening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
+- [x] Choir door reopening. — [S046](https://freesound.org/people/kyles/sounds/406192/) + [S047](https://freesound.org/people/MadMaxSFX/sounds/352330/) (CC0; candidate). Choose the hinge, impact, latch or handling excerpt.
 - [ ] Sound becoming muffled as that door shuts. — Reuse selected door recording with position, distance and filtering.
 - [ ] Distant heavy door used in sound-only scares. — Reuse selected door recording with position, distance and filtering.
 - [ ] Bunker metal door opening or closing if implemented as an action. — [S086](https://freesound.org/people/giddster/sounds/336660/) (CC0; candidate).
@@ -1421,5 +1429,5 @@ not a claim that every title literally describes the resulting game effect.
 | S165 | [Interrior wooden door metal handle opening and closing (multi-take)](https://freesound.org/people/Sadiquecat/sounds/801839/) | Sadiquecat | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Several takes of operating a metal handle on an interior wooden door. Conditional handling candidate only; does not authorize making the illuminated door interactive. |
 | S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Chords played on a broken harpsichord. More complete detuned-instrument material than one sampled note, but not an approved character tune; slowdown remains playback work. |
 | S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. **Not currently assigned:** Earlier ending room-tone reference; retired after Ric chose silence. |
-| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01. Local download/version is recorded in the download index; no editing or integration. |
+| S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01. Local download/version is recorded in the download index; the second pass now uses its edited final-hall bell. |
 | S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. Local download/version is recorded in the download index; no processing or integration. |

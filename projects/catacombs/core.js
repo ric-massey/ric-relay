@@ -679,6 +679,7 @@
         events.push({ type: "struck", who: p.id, it: true }); if (thing.harm >= 1) { thing.harm = 0; leave(120 + rnd() * 90); events.push({ type: "drove", who: p.id }); }
       }
       if (mobs) hits.push(...mobs.struck(p, inArc));
+      if (hits.length) events.push({ type: "impact", who: p.id, targets: hits.slice(), x: p.x, y: p.y, level: p.level });
       if (!hits.length) events.push({ type: "struck", who: p.id, it: false });
       return hits;
     }

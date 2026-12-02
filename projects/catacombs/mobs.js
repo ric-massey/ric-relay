@@ -1,4 +1,8 @@
-/* Who is down there, besides you: batch 1 of the cast in docs/mockups/catacombs/characters.html ("Who is down there",
+/* Sound note, 2026-12-01: the historical "sound, left out" notes below describe
+   the initial creature-only batches. Current playback is in sound-scene.js,
+   reading this state without modifying the rules or multiplayer fingerprints.
+   Sound-only encounters not represented here remain future work.
+   Who is down there, besides you: batch 1 of the cast in docs/mockups/catacombs/characters.html ("Who is down there",
    the second draft with Ric's changes of 2026-12-01). Ric, 2026-12-01: "add in all the mobs", then "In batches, play
    each", "Leave sound parts out", close-ups "Use them, with the setting", and his brother's notes after all of them.
 

@@ -29,9 +29,10 @@ worldwide to the public domain with an unrestricted-use fallback grant.
 [S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).
 
 `files/` is local and gitignored. The manifest, index and downloader are tracked.
-The source downloads are unchanged. Fifteen sources supply the first 48 trimmed
-game clips; the other candidates remain unassigned. Final listening approval and
-the rest of the audio backlog remain open.
+The source downloads are unchanged. Following Ric's "go for it" (2026-12-01),
+94 sources supply 167 trimmed game clips in the second pass. The other candidates
+remain unassigned. Final casting/listening approval, exit music and unimplemented
+interactions remain open; see the game's README for exact playback coverage.
 
 To resume missing downloads or verify/reuse files already present, run from the repo root:
 

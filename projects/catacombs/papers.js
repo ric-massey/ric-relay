@@ -146,13 +146,14 @@
        can be narrower or shorter than the box; measured against the box, a mark at the edge landed an inch in
        toward the middle (Ric, 2026-11-30). Measure against the picture itself. */
     const at = e => { const r = cv.getBoundingClientRect(), k = Math.min(r.width / 1000, r.height / 700), x0 = r.left + (r.width - 1000 * k) / 2, y0 = r.top + (r.height - 700 * k) / 2; return [Math.round((e.clientX - x0) / k), Math.round((e.clientY - y0) / k)]; };
-    cv.onpointerdown = e => { if (e.button || viewing) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} line = { t: tool, p: at(e), id: e.pointerId }; data.pages[page].push(line); paint(); };
-    cv.onpointermove = e => { if (!line || e.pointerId !== line.id) return; const [a, b] = at(e), p = line.p; if (Math.hypot(a - p[p.length - 2], b - p[p.length - 1]) > 2.5) { p.push(a, b); paint(); } };
+    let pencilAt = 0;
+    cv.onpointerdown = e => { if (e.button || viewing) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} line = { t: tool, p: at(e), id: e.pointerId }; data.pages[page].push(line); if (hooks.sound && tool !== "rub") hooks.sound("pencil"); pencilAt = Date.now(); paint(); };
+    cv.onpointermove = e => { if (!line || e.pointerId !== line.id) return; const [a, b] = at(e), p = line.p; if (Math.hypot(a - p[p.length - 2], b - p[p.length - 1]) > 2.5) { p.push(a, b); if (hooks.sound && tool !== "rub" && Date.now() - pencilAt > 300) { hooks.sound("pencil"); pencilAt = Date.now(); } paint(); } };
     cv.onpointerup = cv.onpointercancel = e => { if (line && e.pointerId === line.id) { delete line.id; line = null; keep(); } };
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (dragged) { dragged = false; return; } if (b.dataset.o) return take(b.dataset.o);
       if (b.dataset.k) { if (e.detail === 0) take1(+b.dataset.k); return; } if (open === "search" && b.dataset.t) return;
       if (b.dataset.t) { const t = world.me.bag.find(q => q.id === b.dataset.t); if (!t) return; if (t.what === "page") { viewing = t; return openUp("draw"); } if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; } return hooks.use(t); }
-      if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); });
+      if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; if (hooks.sound) hooks.sound("paper-tear"); data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (hooks.sound && ["prev", "next"].includes(a)) hooks.sound("page-turn"); if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); });
     /* Take something out of the pack. */
     function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); }
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
@@ -212,6 +213,7 @@
 
     function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
     function openUp(what, say) {
+      if (hooks.sound && what !== open && ["map", "notes", "draw"].includes(what)) hooks.sound(what === "map" ? "paper-fold" : "page-turn");
       clearTimeout(closing); letGo(); const was = open; open = what; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
       bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
