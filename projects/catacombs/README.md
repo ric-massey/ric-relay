@@ -875,7 +875,12 @@ Dead bodies skeletons on the floor. So you can find weapons. And they need to be
 - **Everywhere else is decorated too.** Every tunnel has up to four things along it (`litter`): cans,
   bottles, paper, stones, candle stubs, rags, spray cans, rubbish bags, bones, skulls, rope, helmets,
   buckets, shoes, painted floors. About 110 a kilometre on the top level. The surveyed sheet gets
-  only what people drop (cans, bottles, paper, stones, stubs): nothing stands there and nobody lies there.
+  only what people drop (cans, bottles, paper, stones, stubs), and nobody lies there. The one thing that stands
+  there is six chests (Ric, 2026-12-02: "No first floor needs chests too"; until then floor 1 had none, floor 2 23,
+  floor 3 7, floor 4 1). They are picked like the shafts down: open ground on the sheet with 1.5 m clear all round,
+  so none closes a tunnel, as far from each other as they can be, kept 25 m off the ways in and 8 m off the shafts
+  (`chests0` in `ground.js`; how many is `SHEET_CHESTS`, chosen at about one a kilometre). Each is stamped into the
+  sheet's floor as solid as a chest below, and searched like one. The sheet's walls are not touched.
 - **What people leave and what the quarrymen left**: mattresses, sleeping bags, camps (a mattress,
   candles burning, cans, a stove), rubbish, crates, chests, barrels, buckets, rope, helmets, ladders,
   ore carts on rails, benches cut in the rock, stoves. Each draws a little differently (`s`).
@@ -931,8 +936,8 @@ beautifully", and from the turn before, weapons and an end.
   nothing, a dress form, a grandfather clock on its back running backwards, steps down that stop in
   the floor, shoes lined up, a bicycle, a telephone, bottles, candles somebody left burning, and
   pictures on floors (an eye, a spiral, a sun, a chalk outline, hopscotch, a compass rose, a sea, and
-  a hole that is paint). Each level has its own mix (`SETS`). Nothing is placed on the surveyed sheet:
-  it is the real place.
+  a hole that is paint). Each level has its own mix (`SETS`). Nothing is placed on the surveyed sheet
+  but its six chests (above): it is the real place.
 - **Writing on the walls** (`graffiti.js`): 336 strips in a five-pixel font, because seen from above
   only about 20 cm of a wall shows. People's tags and directions, the quarry inspectors' street
   plaques (real streets: the inspectors cut real street names into the rock), the 1910 flood line, war
