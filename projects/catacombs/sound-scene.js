@@ -5,9 +5,9 @@
 (function (root) {
   "use strict";
   root.CatacombsSoundScene = function (audio) {
-    let previous = new WeakMap(), nextId = 0, hum = -1, lastWorld = null, lastLevel = null, lastPlayer = null, lastTime = -1, hall = false, rattleAt = -Infinity;
+    let previous = new WeakMap(), nextId = 0, hum = -1, lastWorld = null, lastLevel = null, lastPlayer = null, lastTime = -1, hall = false, rattleAt = -Infinity, dripAt = null;
     const signals = new Set();
-    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; };
+    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; };
     function read(world, dt = 0) {
       const p = world.me, time = world.time || 0, state = world.mobs && world.mobs.state || {}, loops = [];
       if (world !== lastWorld || p.level !== lastLevel || p !== lastPlayer || time < lastTime) { reset(); hall = false; signals.clear(); lastWorld = world; lastLevel = p.level; lastPlayer = p; }
@@ -27,12 +27,16 @@
       // The final hall has its entry bell and then silence, before and during the ending.
       if (!inHall && !hush) {
         local("room-tone", p.level === 3 ? .45 : .7);
+        // Ric (2026-12-02): keep drops, but the repeating sequence is too fast/gummy.
+        // One isolated contact, spaced by simulation time without touching world dice.
         const floor = world.floorAt && world.floorAt(world.levels[p.level], p.x, p.y);
-        if (floor === "water" || (p.level === 2 && floor === "mud")) local("water-drips", .9);
-        else if (Math.floor(time / 12) % 3 === 0) local("water-drips", .3);
+        const wet = floor === "water" || (p.level === 2 && floor === "mud");
+        if (dripAt == null) dripAt = time;
+        const gap = (wet ? 25 : 60) + (Math.floor(dripAt) * 7 % (wet ? 11 : 31));
+        if (time - dripAt >= gap) { audio.play("water-drips", null, null, p.level, wet ? .7 : .25); dripAt = time; }
         if (p.climb) local("shaft-air", .6);
         if (p.crawl && p.speed > .03) local("crawl-drag", .6);
-      }
+      } else dripAt = time; // Resume with a fresh gap after prescribed silence.
       if (p.hum && !p.swap) {
         const note = Math.min(2, Math.floor(p.hum.t));
         if (note !== hum) { audio.cancel("hum"); audio.play("hum-" + (note + 1), null, null, p.level, [.45, .7, 1][note], false, "hum"); hum = note; }

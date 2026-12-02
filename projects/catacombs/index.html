@@ -153,6 +153,7 @@ body.in .relay-return{display:none!important}
 @media (max-width:760px){#pause .cols{grid-template-columns:1fr}#title .veil{background:linear-gradient(0deg,rgba(0,0,0,.94) 18%,transparent 82%)}.row{grid-template-columns:1fr 1.1fr}#title .in{bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px))}.src{font-size:12px}.pp-notes textarea{padding-left:40px;font-size:19px}}
 @media (max-height:560px){h1{font-size:44px}.menu button{min-height:40px;font-size:19px}.lead{margin-bottom:.6em}.src{display:none}#title .in{bottom:20px;left:max(6vw,160px)}}
 @media (prefers-reduced-motion:reduce){.unfold .pp-rise,.unfold .pp-folds i,.pp-crease,.pp-ways,.pp-mark,.out *,.lift *{animation:none!important}.pp-it{transition:none}#fade,#over,#say{transition:none}}
+#sset .note a{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -168,6 +169,7 @@ body.in .relay-return{display:none!important}
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
   <div><div id="sset"><h3>Settings</h3>
     <label class="row"><span>Sound<small>silent at zero</small></span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Sound volume"></label>
+    <p class="note"><a href="sounds/listen.html" target="_blank" rel="noopener">Listen to every sound &amp; leave notes ↗</a></p>
     <label class="row"><span>Brightness</span><input id="gain" type="range" min="0.7" max="1.8" step="0.05"></label>
     <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="10" max="17" step="0.5"></label>
     <label class="row"><span>Steady light<small>no flicker</small></span><input id="steady" type="checkbox"></label>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catacombs — listening room</title>
+<meta name="description" content="Listen to every Catacombs sound, compare the chest and cloth candidates, and keep notes.">
+<style>
+:root{color-scheme:dark;--bg:#151613;--paper:#20211c;--line:#424538;--ink:#e1dfcf;--dim:#aaa998;--light:#d5c38f;--green:#bac5a2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}main{max-width:1000px;margin:auto;padding:28px 20px 90px}a{color:var(--light);text-underline-offset:4px}header{padding:25px 0 24px;border-bottom:1px solid var(--line)}.eyebrow,.meta,button,input,select,label,.count,summary{font:13px/1.5 ui-monospace,Consolas,monospace}.eyebrow{color:var(--dim);letter-spacing:.14em;text-transform:uppercase}h1{font-weight:400;font-size:clamp(34px,7vw,52px);line-height:1.1;margin:12px 0}h2{font-size:23px;font-weight:400;margin:38px 0 6px}h3{font-size:21px;font-weight:400;margin:0}p{margin:8px 0}.dim,.meta{color:var(--dim)}.intro{max-width:68ch}.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tools input[type=search]{flex:1;min-width:180px}.tools label{display:flex;align-items:center;gap:10px}.tools input[type=range]{width:100px;accent-color:var(--light)}input,select,textarea{background:#11120f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px;font:inherit}input[type=search],select{min-height:44px}button{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:3px;background:#2c3025;color:var(--ink);padding:9px 12px;cursor:pointer}button:hover{border-color:var(--light)}button.active{background:var(--light);color:var(--bg);border-color:var(--light)}button.mix{border-color:#8e957a;color:var(--green)}button.mix.active{color:var(--bg)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--light);outline-offset:3px}.status{min-height:24px;margin:10px 0;color:var(--light);font:13px/1.5 ui-monospace,Consolas,monospace}.card{background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:18px;margin:12px 0}.card.rated{border-left:3px solid var(--light)}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.identity{min-width:0}.plays{display:flex;flex-wrap:wrap;gap:7px;align-items:center;flex-shrink:0;max-width:45%;justify-content:flex-end}.about{margin-top:7px;max-width:72ch}.meta{font-size:12px;overflow-wrap:anywhere}.source{margin-top:12px}.source a{color:var(--dim)}details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim)}.notes{display:flex;gap:10px;flex-wrap:wrap}.notes select{flex:0 0 170px}.notes textarea{flex:1;min-width:200px;min-height:68px;resize:vertical;font-size:16px}.file{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--dim);overflow-wrap:anywhere}.footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}.footer p{flex:1;min-width:220px}.export{display:block;width:100%;min-height:160px;margin-top:14px;font:14px/1.5 ui-monospace,Consolas,monospace}[hidden]{display:none!important}.empty{padding:30px 0;color:var(--dim)}@media(max-width:600px){main{padding:18px 14px 70px}.head{display:block}.plays{max-width:100%;justify-content:flex-start;margin-top:14px}.tools{position:static}.tools input[type=search]{flex-basis:100%}.tools select{flex:1}.notes textarea{min-width:0;flex-basis:100%}.card{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Catacombs</a>
+<header>
+<div class="eyebrow">Sound review · Catacombs</div>
+<h1>The listening room</h1>
+<p class="intro">Every sound the game has, with its purpose and each recording on its own button. Compare the chest and cloth candidates below, and leave notes beside anything you want changed.</p>
+<p class="dim intro">Game mix uses the game's playback and current levels. Clip buttons play the individual recording at your listening volume. Loops stop after eight seconds. Nothing plays until you press a button.</p>
+</header>
+<div class="tools">
+<input id="search" type="search" placeholder="Find footsteps, backpack, Choir…" aria-label="Find sounds">
+<select id="group" aria-label="Sound group"><option value="all">Everything</option><option value="footsteps">Player footsteps</option><option value="handling">Backpack &amp; handling</option><option value="combat">Impacts &amp; injury</option><option value="environment">Ambience</option><option value="residents">Residents</option><option value="candidates">Chest &amp; cloth candidates</option></select>
+<label>Volume <input id="volume" type="range" min="0" max="100" value="70" aria-label="Listening volume"></label>
+<button id="stop" type="button">Stop all</button>
+</div>
+<p id="status" class="status" role="status">Loading sound list…</p>
+<h2 id="game-heading">In the game</h2>
+<p id="game-count" class="meta"></p>
+<div id="game"></div>
+<section id="candidate-section">
+<h2>Chest &amp; cloth candidates</h2>
+<p class="intro dim">From OwlishMedia's <a href="https://opengameart.org/content/202-more-sound-effects">202 More Sound Effects</a>. The pack numbers its door/key recordings without naming individual actions. These are choices to audition, not extra game sounds. Mark “Use this” and say which action it fits. Cloth 04 and 05 already supply the game's short fabric cuts.</p>
+<div id="candidates"></div>
+</section>
+<p id="empty" class="empty" hidden>No matching sounds.</p>
+<div class="footer"><p class="meta">Notes stay in this browser. Copy them to share your choices.</p><span id="noted" class="count"></span><button id="copy" type="button">Copy notes</button></div>
+<textarea id="export" class="export" aria-label="Notes to copy" readonly hidden></textarea>
+<p class="meta"><a href="CREDITS.md">All recording credits and editing details</a> · <a href="../SOUND-CHECKLIST.md">Sound checklist</a></p>
+<noscript><p>This page needs JavaScript to list the recordings. <a href="CREDITS.md">Recording credits</a>.</p></noscript>
+</main>
+<script src="catalogue.js"></script>
+<script src="library.js"></script>
+<script src="../sounds.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id), library = self.CatacombsSoundLibrary, S = self.CatacombsSounds;
+  if (!library || !S) { $("status").textContent = "The sound list could not load. Reload the page to try again."; return; }
+  const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
+  const engine = S.create({ listener: () => p, base: "./", native: location.protocol === "file:" });
+  const world = { me: p, players: [p], levels: [{}] }, cards = [], key = "catacombs:listen:v1";
+  let notes = {}, raw = null, timers = [], active = null;
+  try { notes = JSON.parse(localStorage.getItem(key)) || {}; } catch (_) {}
+  const title = s => s.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  const foot = cue => /^(stone|dust|mud|water)-(walk|run)$/.test(cue);
+  const category = cue => foot(cue) || ["rung", "crawl-drag"].includes(cue) ? "footsteps" :
+    /^(pack-|cloth$|light-|match-|flame-|battery-|lantern-|bandage$|chalk-|search-|item-|drink$|oil-|paper-|page-|pencil$)/.test(cue) ? "handling" :
+    /^(hurt|body-fall|gasp|punch|swing|bottle-smash|tin-land|bone-land)$/.test(cue) ? "combat" :
+    /^(room-tone|water-drips|shaft-air|hall-bell|door-open)$/.test(cue) ? "environment" : "residents";
+  const purposes = {
+    "pack-open": "Opening your backpack: the zipper Ric selected.", "pack-close": "Closing your backpack: the same zipper, at the closing level.",
+    cloth: "Short fabric movement during handling, squeezing and crawl transitions. Cloth 04/05 from the new pack.",
+    "search-wood": "Searching a chest or crate. Current game sound; compare the numbered candidates below before choosing its replacement.",
+    "water-drips": "One isolated drop: 25–35 seconds apart on wet ground, 60–90 on dry. Game mix plays one now; it never loops.",
+    "room-tone": "The quiet background under ordinary underground play.", "shaft-air": "Air movement during a climb.",
+    "hall-bell": "Once when entering the final hall; the hall is otherwise silent.",
+    rung: "Hands and boots contacting iron rungs while climbing.", "crawl-drag": "Movement against the floor while crawling; ordinary boot steps stay silent.",
+    "search-cloth": "Searching a bag, clothing or other fabric container.", "search-metal": "Searching a barrel, bucket, cart or the Ankou's cart.",
+    "search-bones": "Searching a skeleton.", "search-trash": "Searching rubbish.",
+    "item-metal": "Handling a metal object such as a can, tool or weapon.", "item-glass": "Handling a glass bottle.",
+    "hum-1": "First private humming note when your light is about to fail. The following notes arrive one second apart.",
+    "hum-2": "Second private warning note, louder and nearer.", "hum-3": "Final private warning note. Changing batteries or being rescued cancels the warning.",
+    "priest-song": "The priest's forward chant during mass.", "priest-reversed": "The same chant reversed while his demon is being called.",
+    "choir-door": "The Choir's door closing after you enter.", "choir-scream": "The Choir's final close-up, after its silent interval.",
+    "reader-whisper": "Unintelligible reading; stops when the reader looks up.", "borrowed-whisper": "The Borrowed whispering, audible only to its target.",
+    "voisin-music": "La Voisin's provisional harpsichord music.", "lady-hum": "The White Lady's quiet humming.",
+    "choir-song": "The Choir outside their room. Stops when you enter.", "choir-laugh": "Laughter in the red interval, before the prescribed silence."
+  };
+  function purpose(cue) {
+    if (foot(cue)) return `${cue.endsWith("-run") ? "Sprinting" : "Walking"} on ${cue.split("-")[0]}. Quiet player mix and proximity apply in game.` +
+      (/^(stone|dust)-/.test(cue) ? " Contacts 1/2 alternate; crunch 3 occurs once per twelve." : "");
+    return purposes[cue] || S.CUES[cue].about || title(cue) + ": the game's current recorded cue.";
+  }
+  function stop() {
+    timers.forEach(clearTimeout); timers = []; engine.stop();
+    if (raw) { raw.pause(); raw.removeAttribute("src"); raw.load(); raw = null; }
+    if (active) { active.classList.remove("active"); active.setAttribute("aria-pressed", "false"); active = null; }
+  }
+  function begin(button, label) {
+    const was = active === button; stop();
+    if (was) { $("status").textContent = "Stopped."; return false; }
+    active = button; button.classList.add("active"); button.setAttribute("aria-pressed", "true");
+    $("status").textContent = "Playing · " + label; return true;
+  }
+  function finish() { stop(); $("status").textContent = "Ready to listen."; }
+  function button(label, aria, parent, action) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-label", aria); b.setAttribute("aria-pressed", "false"); b.onclick = () => action(b); parent.append(b); return b;
+  }
+  function playFile(file, label, b) {
+    if (!begin(b, label)) return;
+    const a = raw = new Audio(file); a.volume = +$("volume").value / 100;
+    a.onended = () => { if (raw === a) finish(); };
+    a.onerror = () => { if (raw === a) { finish(); $("status").textContent = "Could not play " + file + ". Reload to try again."; } };
+    a.play().catch(() => { if (raw === a) { finish(); $("status").textContent = "Playback did not start. Press a clip to try again."; } });
+  }
+  async function playGame(cue, b, pattern = false) {
+    if (!begin(b, title(cue) + (pattern ? " · twelve contacts" : " · game mix"))) return;
+    engine.setVolume(+$("volume").value / 100);
+    $("status").textContent = "Preparing · " + title(cue);
+    await engine.unlock();
+    if (active !== b) return; // Stop or a new choice during loading cancels this audition.
+    $("status").textContent = "Playing · " + title(cue) + (pattern ? " · twelve contacts" : " · game mix");
+    const step = () => engine.event({ type: "step", who: 0, floor: cue.split("-")[0], pace: cue.endsWith("-run") ? "hurry" : "walk", x: 0, y: 0, level: 0 }, world);
+    if (pattern) {
+      for (let i = 0; i < 12; i++) timers.push(setTimeout(step, i * 550));
+      timers.push(setTimeout(finish, 6800));
+    } else {
+      if (foot(cue)) step(); else engine.play(cue, null, null, 0, 1, !!S.CUES[cue].loop);
+      const duration = Math.max(...library.clips.filter(c => c.cue === cue).map(c => c.duration / c.rate));
+      timers.push(setTimeout(finish, (S.CUES[cue].loop ? 8 : duration + .3) * 1000));
+    }
+  }
+  function remember(id, rating, note, card) {
+    if (rating || note.trim()) notes[id] = { rating, note }; else delete notes[id];
+    card.classList.toggle("rated", !!notes[id]);
+    try { localStorage.setItem(key, JSON.stringify(notes)); } catch (_) { $("status").textContent = "Browser storage is unavailable; copy your notes before leaving."; }
+    $("noted").textContent = Object.keys(notes).length + " noted";
+  }
+  function makeCard(id, name, about, group, sourceId, parent) {
+    const card = document.createElement("article"); card.className = "card"; card.id = id; card.dataset.group = group;
+    const head = document.createElement("div"); head.className = "head";
+    const identity = document.createElement("div"); identity.className = "identity";
+    const h = document.createElement("h3"), link = document.createElement("a"); link.href = "#" + id; link.textContent = name; h.append(link); identity.append(h);
+    const plays = document.createElement("div"); plays.className = "plays"; head.append(identity, plays); card.append(head);
+    const description = document.createElement("p"); description.className = "about"; description.textContent = about; card.append(description);
+    const source = library.sources[sourceId], credits = document.createElement("p"); credits.className = "meta source";
+    const credit = document.createElement("a"); credit.href = source.source_url; credit.textContent = source.title + " · " + source.creator;
+    const license = document.createElement("a"); license.href = source.license_url; license.textContent = source.license;
+    credits.append(credit, " · ", license); card.append(credits);
+    const details = document.createElement("details"), summary = document.createElement("summary"); summary.textContent = "Notes & recording details"; details.append(summary);
+    const fields = document.createElement("div"); fields.className = "notes";
+    const rating = document.createElement("select"); rating.setAttribute("aria-label", name + " rating");
+    for (const text of ["", "Keep", "Too loud", "Too quiet", "Wrong texture", "Use this", "Replace"]) { const o = document.createElement("option"); o.value = text; o.textContent = text || "Choose a note…"; rating.append(o); }
+    const note = document.createElement("textarea"); note.placeholder = "What should change, or which action this fits…"; note.setAttribute("aria-label", name + " notes");
+    if (notes[id]) { rating.value = notes[id].rating || ""; note.value = notes[id].note || ""; card.classList.add("rated"); }
+    rating.onchange = note.oninput = () => remember(id, rating.value, note.value, card);
+    fields.append(rating, note); details.append(fields); card.append(details); parent.append(card);
+    const record = { id, name, card, plays, details, sourceId, files: [] }; cards.push(record); return record;
+  }
+  const cueNames = Object.keys(S.FILES).sort((a, b) => category(a).localeCompare(category(b)) || a.localeCompare(b));
+  for (const cue of cueNames) {
+    const clips = library.clips.filter(c => c.cue === cue), row = makeCard("cue-" + cue, title(cue), purpose(cue), category(cue), clips[0].source, $("game"));
+    button("Game mix", title(cue) + " game mix", row.plays, b => playGame(cue, b)).classList.add("mix");
+    if (foot(cue)) button("12 steps", title(cue) + " twelve-step pattern", row.plays, b => playGame(cue, b, true));
+    for (const [i, file] of S.FILES[cue].entries()) {
+      row.files.push(file); button("Clip " + (i + 1), title(cue) + " clip " + (i + 1), row.plays, b => playFile(file, title(cue) + " · clip " + (i + 1), b));
+      const info = clips.find(c => c.file === file), detail = document.createElement("p"); detail.className = "file";
+      detail.textContent = file + " · " + info.duration.toFixed(2) + " s source cut" + (info.member ? " · " + info.member : ""); row.details.append(detail);
+    }
+  }
+  for (const candidate of library.candidates) {
+    const id = candidate.file.split("/").at(-1).replace(".wav", ""), name = (candidate.group === "cloth" ? "Cloth " : "Door / key ") + id.split("-").at(-1);
+    const row = makeCard("candidate-" + id, name, candidate.group === "cloth" ? "Fabric candidate from the pack. Compare with the game's short cloth cuts." : "Numbered door/key candidate. Mark the one you want for opening a chest.", "candidates", candidate.source, $("candidates"));
+    row.files.push(candidate.file); button("Play clip", name + " candidate", row.plays, b => playFile(candidate.file, name + " · candidate", b));
+    const detail = document.createElement("p"); detail.className = "file"; detail.textContent = candidate.member; row.details.append(detail);
+  }
+  function filter() {
+    const query = $("search").value.trim().toLowerCase(), group = $("group").value; let game = 0, candidates = 0;
+    for (const row of cards) {
+      const source = library.sources[row.sourceId], match = (group === "all" || row.card.dataset.group === group) &&
+        [row.name, row.card.textContent, ...row.files, source.creator].join(" ").toLowerCase().includes(query);
+      row.card.hidden = !match; if (match) { if (row.card.dataset.group === "candidates") candidates++; else game++; }
+    }
+    $("game-heading").hidden = $("game-count").hidden = !game; $("candidate-section").hidden = !candidates;
+    $("game-count").textContent = game + " cues shown · " + library.clips.length + " recordings in the game";
+    $("empty").hidden = !!(game + candidates);
+  }
+  $("search").oninput = filter; $("group").onchange = filter;
+  $("stop").onclick = finish;
+  $("volume").oninput = () => { engine.setVolume(+$("volume").value / 100); if (raw) raw.volume = +$("volume").value / 100; };
+  $("copy").onclick = async () => {
+    const text = ["Catacombs sound notes", ...cards.filter(r => notes[r.id]).map(r => {
+      const n = notes[r.id]; return "\n" + r.name + " [" + r.id + "]\n" + r.files.join(", ") + "\n" + [n.rating, n.note].filter(Boolean).join(" · ");
+    })].join("\n");
+    $("export").value = text; $("export").hidden = false;
+    try { await navigator.clipboard.writeText(text); $("status").textContent = "Notes copied. Paste them into the chat."; }
+    catch (_) { $("export").focus(); $("export").select(); $("status").textContent = "Your notes are selected below. Copy them to share."; }
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) finish(); });
+  addEventListener("pagehide", stop);
+  $("noted").textContent = Object.keys(notes).length + " noted";
+  $("status").textContent = library.clips.length + " game recordings · " + library.candidates.length + " candidates · ready to listen.";
+  filter();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

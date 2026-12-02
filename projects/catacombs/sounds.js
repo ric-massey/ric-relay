@@ -61,7 +61,7 @@
   const FILES = {};
   const files = (cue, count) => { FILES[cue] = Array.from({ length: count }, (_, i) => `${cue}-${i + 1}.wav`); };
   for (const surface of ["stone", "dust", "mud", "water"]) for (const pace of ["walk", "run"]) {
-    const cue = `${surface}-${pace}`; CUES[cue] = { far: pace === "run" ? 20 : 11, gain: .56 }; files(cue, 4);
+    const cue = `${surface}-${pace}`; CUES[cue] = { far: pace === "run" ? 20 : 11, gain: .56 }; files(cue, surface === "stone" || surface === "dust" ? 3 : 4);
   }
   for (const cue of ["light-switch", "match-strike", "flame-out", "battery-open", "battery-close", "bottle-smash", "bone-land", "pack-open", "pack-close"]) files(cue, 1);
   files("rung", 3); files("tin-land", 2); files("cloth", 2);
@@ -69,7 +69,10 @@
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: .45 };
   const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
+  // Ric (2026-12-02): alternate the two main OGA contacts; the final crunch only occasionally.
+  configure("stone-walk stone-run dust-walk dust-run", { sequence: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2] });
   configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
+  configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
   configure("priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim", { loop: true, gain: .24, far: 20 });
   configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: .3 });
   configure("cart-creak ankou-fiddle", { far: 60, critical: true });
@@ -121,8 +124,11 @@
       }
       if (context) {
         if (context.state === "suspended") context.resume().catch(() => {});
-        for (const [name, list] of Object.entries(FILES)) if (!CUES[name].loop || CUES[name].warm) for (const file of list) load(file);
+        const warming = [];
+        for (const [name, list] of Object.entries(FILES)) if (!CUES[name].loop || CUES[name].warm) for (const file of list) warming.push(load(file));
+        return Promise.all(warming); // The listening room waits so its first audition is not discarded as stale.
       }
+      return Promise.resolve();
     }
     function remove(v) {
       if (!voices.delete(v)) return;
@@ -143,7 +149,8 @@
       const g = gainAt(name, x, y, level, extra), list = FILES[name];
       if (!unlocked || !g || !list) return null;
       const index = variants.get(name) || 0; variants.set(name, index + 1);
-      const file = list[index % list.length], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
+      const sequence = CUES[name].sequence;
+      const file = list[sequence ? sequence[index % sequence.length] : index % list.length], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
       if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop && !CUES[v.name].critical) || (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical)); if (oldest) remove(oldest); else return null; }
       voices.add(v);
       const valid = () => voices.has(v) && v.generation === generation && gainAt(name, v.x, v.y, v.floor, v.extra) > 0;

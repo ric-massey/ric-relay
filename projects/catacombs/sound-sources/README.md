@@ -1,14 +1,14 @@
 # Catacombs downloaded sound candidates
 
 Ric authorized these downloads on 2026-12-01: "Download all of them please".
-This folder holds audition/source material. Ric subsequently authorized implementation
-(2026-12-01: "Start implementing the sound please in catacombs"); selected cuts now
-ship in [../sounds/](../sounds/CREDITS.md), with exact edits and credits there.
+Ric also selected OpenGameArt footsteps, zipper and cloth/chest candidates on 2026-12-02.
+This folder holds unchanged audition/source material. Selected edits ship in
+[../sounds/](../sounds/CREDITS.md), following Ric's implementation authorization.
 
-Downloaded **163 of 163 current sources/packs**
-(158.4 MiB). The six retired checklist references are excluded.
+Downloaded **166 of 166 current sources/packs**
+(173.4 MiB). The six retired checklist references are excluded.
 
-Versions: 158 Freesound HQ MP3 previews, 2 BigSoundBank player MP3s, 2 original recordings, and 1 voice-pack ZIP containing 90 clips.
+Versions: 158 Freesound HQ MP3 previews, 2 BigSoundBank player MP3s, 4 original recordings, and 2 audio ZIPs containing 292 clips.
 
 **Format matters:** Freesound files marked `public-hq-mp3` are the public
 high-quality MP3 previews, not the original uploaded WAV/AIFF/FLAC files.
@@ -16,23 +16,23 @@ Freesound requires sign-in for originals. These are compressed audition copies;
 originals should be obtained before final editing where quality matters.
 BigSoundBank files marked `public-mp3` are its public player copies, also compressed.
 The normal browser WAV-download flow was not completed. Commons files marked
-`original` and the OpenGameArt `original-pack` ZIP are
-the source downloads. The ZIP retains the complete female voice pack.
+`original`, the OpenGameArt original WAVs and its `original-pack` ZIPs are
+the source downloads. The ZIPs retain the complete voice and household-effect packs.
 [Freesound download/format FAQ](https://freesound.org/help/faq/#how-do-i-download-a-sound).
 
 The links below open the local files. Clicking an ID opens its original source page.
 The [manifest](manifest.json) records each source, creator, license, checklist uses,
 download URL, byte count, SHA-256, and the latest source-page license check.
-All current candidates list CC0 except S144: its performer released that chant
-worldwide to the public domain with an unrestricted-use fallback grant.
+Current candidates list CC0 except S144 (performer-dedicated public domain)
+and S170 ([Footsteps by spookymodem](https://opengameart.org/content/footsteps),
+[CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)). S170's shipped edits
+are attributed with their changes in the game's sound credits.
 [CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/);
 [S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).
 
 `files/` is local and gitignored. The manifest, index and downloader are tracked.
-The source downloads are unchanged. Following Ric's "go for it" (2026-12-01),
-94 sources supply 167 trimmed game clips in the second pass. The other candidates
-remain unassigned. Final casting/listening approval, exit music and unimplemented
-interactions remain open; see the game's README for exact playback coverage.
+94 sources supply 163 trimmed game clips. Other candidates remain unassigned.
+Final casting/listening approval, exit music and unimplemented interactions remain open.
 
 To resume missing downloads or verify/reuse files already present, run from the repo root:
 
@@ -210,3 +210,6 @@ It uses Python 3 and the standard library, with three concurrent transfers.
 | [S166](https://freesound.org/people/redz_410/sounds/627307/) | [Half Alive Harpsichord .wav](files/S166__Half-Alive-Harpsichord-.wav__public-hq-mp3.mp3) | public-hq-mp3 | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S168](https://freesound.org/people/kgeshev/sounds/378799/) | [BELL.wav](files/S168__BELL.wav__public-hq-mp3.mp3) | public-hq-mp3 | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S169](https://freesound.org/people/frosthardr/sounds/346638/) | [gibberish mumbling and whispering.aif](files/S169__gibberish-mumbling-and-whispering.aif__public-hq-mp3.mp3) | public-hq-mp3 | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S170](https://opengameart.org/content/footsteps) | [Footsteps](files/S170__Footsteps__original.wav) | original | spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [S171](https://opengameart.org/content/zipper) | [Zipper](files/S171__Zipper__original.wav) | original | AntumDeluge | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S172](https://opengameart.org/content/202-more-sound-effects) | [202 More Sound Effects](files/S172__202-More-Sound-Effects__original-pack.zip) | original-pack | OwlishMedia | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

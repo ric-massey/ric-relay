@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import subprocess
 import wave
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 # Explicit source-time cuts, in seconds. Keep these with the credit record so a
@@ -18,10 +19,12 @@ ROOT = Path(__file__).resolve().parent
 # S045's fine dirty-ground contacts replace coarse gravel; S133's controlled shoe
 # splashes replace the outdoor water take. The game supplies the pace, not a loop.
 CUTS = {
-    "stone-walk": ("S110", [(1.845, .36), (2.775, .36), (3.725, .36), (4.695, .36)]),
-    "stone-run": ("S109", [(2.20, .23), (2.58, .23), (4.43, .23), (5.27, .23)]),
-    "dust-walk": ("S045", [(.98, .32), (1.97, .32), (2.99, .32), (0, .32)]),
-    "dust-run": ("S045", [(1, .23), (1.99, .23), (3, .23), (0, .23)]),
+    # Ric chose spookymodem's OpenGameArt Footsteps on 2026-12-02. Two main
+    # contacts and the final crunch are cut separately; sounds.js makes the last rare.
+    "stone-walk": ("S170", [(.465, .40), (1.30, .40), (3.235, .35)]),
+    "stone-run": ("S170", [(.475, .28), (1.31, .30), (3.245, .29)]),
+    "dust-walk": ("S170", [(.465, .40), (1.30, .40), (3.235, .35)]),
+    "dust-run": ("S170", [(.475, .28), (1.31, .30), (3.245, .29)]),
     "mud-walk": ("S088", [(1.015, .40), (2.095, .40), (3.195, .40), (4.205, .40)]),
     "mud-run": ("S088", [(5.825, .31), (6.835, .31), (7.695, .31), (8.625, .31)]),
     "water-walk": ("S133", [(35.79, .42), (36.62, .42), (41.33, .42), (45.28, .42)]),
@@ -35,9 +38,9 @@ CUTS = {
     "bottle-smash": ("S058", [(0, 2.3)]),
     "tin-land": ("S022", [(3.5, 1.8), (7.6, 1.8)]),
     "bone-land": ("S015", [(0, 2.8)]),
-    "pack-open": ("S003", [(2.3, 1.1)]),
-    "pack-close": ("S003", [(4.7, .8)]),
-    "cloth": ("S070", [(1.5, .8), (3.5, .8)]),
+    "pack-open": ("S171", [(0, .79)]),
+    "pack-close": ("S171", [(0, .79)]),
+    "cloth": ("S172", [(.08, .42), (.015, .35)]),
 }
 
 # The second pass: performed voices and material recordings, never generated
@@ -110,7 +113,9 @@ CUTS.update({
     "wire-leg": ("S102", [(0, .3)]),
     "dragged": ("S159", [(2, 2)]),
     "room-tone": ("S111", [(8, 12)]),
-    "water-drips": ("S050", [(2, 12)]),
+    # Ric (2026-12-02): the sequence was too fast/gummy. Keep one small contact,
+    # excluding the dense taps and the much louder wet transients at its end.
+    "water-drips": ("S050", [(2.42, .30)]),
     "shaft-air": ("S141", [(20, 8)]),
     "hall-bell": ("S168", [(0, 4.4)]),
     "hurt": ("S064", [(0, .3)]),
@@ -140,8 +145,11 @@ for i, (sid, start) in enumerate([("S103", 30), ("S105", 2), ("S104", 2),
         ("S103", 65), ("S105", 9), ("S104", 12), ("S103", 95)], 1):
     CUTS[f"choir-prayer-{i}"] = (sid, [(start, 4)])
 RATES = {"hum-2": 2 ** (2 / 12), "hum-3": 2 ** (-3 / 12)}
+# The ZIP names describe cloth accurately; the numbered door/key files remain
+# audition candidates until Ric identifies the chest sound he wants.
+MEMBERS = {"cloth": ["Cloth/Cloth_04.wav", "Cloth/Cloth_05.wav"]}
 REVERSE = {"priest-reversed"}
-LOOPS = {"room-tone", "water-drips", "shaft-air", "priest-song", "priest-reversed",
+LOOPS = {"room-tone", "shaft-air", "priest-song", "priest-reversed",
     "choir-song", "choir-laugh", "reader-whisper", "borrowed-whisper", "wax-music-box",
     "ankou-fiddle", "voisin-music", "lady-hum", "cart-creak", "operator-hum", "switchboard",
     "wire-drag", "dragged", "thing-breath", "washer-swim"}
@@ -167,11 +175,21 @@ def main():
         path = ROOT / "sound-sources" / source["file"]["path"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != source["file"]["sha256"]:
             raise ValueError(f"Source checksum changed: {sid}")
-        pcm = subprocess.check_output([args.ffmpeg, "-v", "error", "-i", str(path),
-            "-ac", "1", "-ar", "22050", "-f", "f32le", "-"])
-        decoded = array.array("f", pcm)
+        cache = {}
+        def decode(member=None):
+            if member not in cache:
+                original = None
+                if member:
+                    with zipfile.ZipFile(path) as archive:
+                        original = archive.read(member)
+                pcm = subprocess.check_output([args.ffmpeg, "-v", "error", "-i", "pipe:0" if member else str(path),
+                    "-ac", "1", "-ar", "22050", "-f", "f32le", "-"], input=original)
+                cache[member] = array.array("f", pcm)
+            return cache[member]
         for cue, (_, cuts) in ((c, spec) for c, spec in CUTS.items() if c in selected and spec[0] == sid):
           for index, (start, duration) in enumerate(cuts):
+            member = MEMBERS[cue][index] if cue in MEMBERS else None
+            decoded = decode(member)
             name = f"{cue}-{index + 1}.wav"
             samples = decoded[round(start * 22050):round((start + duration) * 22050)]
             peak = max(map(abs, samples), default=0)
@@ -203,10 +221,18 @@ def main():
                             "start": start, "duration": duration, "gain": round(gain, 6),
                             "rate": rate, "reversed": cue in REVERSE, "loop_seam": cue in LOOPS,
                             "sha256": hashlib.sha256(output.read_bytes()).hexdigest()})
+            if member:
+                records[-1]["member"] = member
     records.sort(key=lambda r: r["file"])
     expected = {f"{cue}-{i + 1}.wav" for cue, (_, cuts) in CUTS.items() for i in range(len(cuts))}
     if {r["file"] for r in records} != expected:
         raise ValueError("The edit record is incomplete; rebuild without --only first")
+    # A selected recipe may lose variants. Remove only obsolete generated clips
+    # belonging to that cue; never leave the previous fourth contact shipping.
+    for cue in selected:
+        for old in dest.glob(cue + "-*.wav"):
+            if old.name not in expected:
+                old.unlink()
     catalogue = {}
     for r in records:
         catalogue.setdefault(r["cue"], []).append(r["file"])
@@ -215,13 +241,45 @@ def main():
     (dest / "edits.json").write_text(json.dumps({"format": "mono PCM WAV, 22050 Hz, 16 bit",
         "edits": "Decoded sample trims, peak adjustment, edge fades or 100 ms loop seam, optional recorded-voice rate change/reversal; metadata removed.",
         "clips": records}, indent=2) + "\n", encoding="utf-8")
+    # The booth lists the same files and provenance as the game, without fetches
+    # so it also works from file://. Candidate clips stay outside the game catalogue.
+    candidates = dest / "candidates"
+    candidates.mkdir(exist_ok=True)
+    candidate_index = candidates / "edits.json"
+    previews = json.loads(candidate_index.read_text(encoding="utf-8")) if candidate_index.exists() else []
+    if "cloth" in selected or not candidate_index.exists():
+        previews = []
+        source = sources["S172"]
+        path = ROOT / "sound-sources" / source["file"]["path"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != source["file"]["sha256"]:
+            raise ValueError("Source checksum changed: S172")
+        with zipfile.ZipFile(path) as archive:
+            for member in archive.namelist():
+                if not member.endswith(".wav") or not member.startswith(("Cloth/", "Keys, Locks, Door/")):
+                    continue
+                group = "cloth" if member.startswith("Cloth/") else "door"
+                number = member.rsplit("_", 1)[1].split(".")[0]
+                name = f"{group}-{number}.wav"
+                subprocess.run([args.ffmpeg, "-v", "error", "-y", "-i", "pipe:0", "-ac", "1", "-ar", "22050",
+                    "-map_metadata", "-1", str(candidates / name)], input=archive.read(member), check=True)
+                previews.append({"file": "candidates/" + name, "source": "S172", "member": member,
+                    "group": group, "sha256": hashlib.sha256((candidates / name).read_bytes()).hexdigest()})
+        candidate_index.write_text(json.dumps(previews, indent=2) + "\n", encoding="utf-8")
+    library = {"clips": records, "candidates": previews,
+        "sources": {sid: {k: sources[sid][k] for k in ("title", "creator", "source_url", "license", "license_url")}
+            for sid in sorted({r["source"] for r in records + previews})}}
+    (dest / "library.js").write_text("/* Generated by build-sounds.py; do not edit. */\nself.CatacombsSoundLibrary = " +
+        json.dumps(library, ensure_ascii=False) + ";\n", encoding="utf-8")
     used = sorted({sid for sid, _ in CUTS.values()})
     lines = ["# Catacombs sound credits", "", "First implementation, 2026-12-01 (Ric: \"Start implementing the sound please in catacombs\").",
-        "", "These are edits of the downloaded public MP3 previews/player copies, not the original WAV/FLAC uploads. S133 is the BigSoundBank player MP3; the source manifest distinguishes each version.",
+        "", "Most sources are downloaded public MP3 previews/player copies, not original WAV/FLAC uploads. S133 is the BigSoundBank player MP3; S170 is the original OpenGameArt WAV. The source manifest distinguishes every version.",
         "Second implementation authorized 2026-12-01: Ric, ‘go for it’ to the remaining playable sound categories.",
-        "All selected recordings are CC0 except S144, performer-dedicated public domain. No synthesized audio.",
+        "Selected recordings are CC0 except S144 (performer-dedicated public domain) and S170 (CC-BY 3.0). No synthesized audio.",
         "Player-footstep cleanup, 2026-12-01: Ric rejected a squeak, gravel sounding like ‘breaking a box’, and extra ‘air’. Dust now uses fine dirty-ground contacts (S045), water uses selected shoe splashes (S133), and all player cuts are short single contacts without rate changes. Sprint cadence comes from movement, including where walk-recorded contacts are reused. The half-gain player sprint mix and proximity remain unchanged.",
         "Careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.",
+        "Water-drop cleanup, 2026-12-02: one small S050 contact replaces the dense repeating sequence and its louder wet tail. The scene plays isolated drops 25–35 seconds apart on wet ground and 60–90 seconds apart on dry ground, never as a loop.",
+        "Ric selected [Footsteps](https://opengameart.org/content/footsteps) by **spookymodem**, licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/), on 2026-12-02. Changes: separated contacts, mono/22.05 kHz conversion, level adjustment and fades; no pitch change. These replace stone/dust walking and running. The first two alternate; the final crunch occurs once per twelve contacts. The reduced player mix and proximity remain.",
+        "Ric also selected AntumDeluge's CC0 Zipper (S171) for backpack opening/closing and OwlishMedia's CC0 202 More Sound Effects (S172) for cloth/chest audition on 2026-12-02. Cloth uses members 04/05. The booth's 58 numbered door/key and cloth candidates are mono/22.05 kHz conversions, not extra gameplay cues; their archive member names and checksums are in candidates/edits.json.",
         "The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.", "",
         "[edits.json](edits.json) records every source-time cut, level and output checksum.",
         "The source [manifest](../sound-sources/manifest.json) keeps the downloaded version and checksum.",

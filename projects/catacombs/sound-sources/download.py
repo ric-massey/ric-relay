@@ -68,7 +68,7 @@ def sources():
     for line in text.splitlines():
         if line.startswith('##'):
             section = line.lstrip('# ')
-        if line.startswith('- [ ] '):
+        if re.match(r'^- \[[ x]\] ', line):
             item = line.split(' \u2014 ')[0][6:]
             for sid in set(re.findall(r'\[(S\d{3})\]\(', line)):
                 cues.setdefault(sid, []).append({'section': section, 'item': item})
@@ -98,8 +98,10 @@ def download_choices(row, page):
         checked['original_download'] = 'Public player MP3 saved. The WAV browser-download flow was not completed.'
         return [{'url': urllib.parse.urljoin(url, html.unescape(direct.group(1))),
                  'kind': 'public-mp3', 'extension': '.mp3'}], checked
-    if row['license'] == 'CC0':
-        assert re.search(r'creativecommons\.org/publicdomain/zero/1\.0', page), 'CC0 missing from current source page'
+    if row['license'] in {'CC0', 'CC-BY 3.0'}:
+        expected = {'CC0': 'creativecommons.org/publicdomain/zero/1.0',
+                    'CC-BY 3.0': 'creativecommons.org/licenses/by/3.0'}[row['license']]
+        assert expected in page, row['license'] + ' missing from current source page'
     else:
         assert row['id'] == 'S144' and 'This applies worldwide' in page, 'Public-domain dedication not confirmed'
     if 'freesound.org/people/' in url:
@@ -122,9 +124,10 @@ def download_choices(row, page):
         return [{'url': direct[0], 'kind': 'original', 'extension': '.ogg'}], checked
     if 'opengameart.org/' in url:
         direct = [urllib.parse.urljoin(url, u) for u, _ in links
-                  if re.search(r'/sites/default/files/.*\.zip$', u, re.I)]
-        assert len(set(direct)) == 1, 'Expected one original voice-pack archive'
-        return [{'url': direct[0], 'kind': 'original-pack', 'extension': '.zip'}], checked
+                  if re.search(r'/sites/default/files/.*\.(zip|wav)$', u, re.I)]
+        assert len(set(direct)) == 1, 'Expected one original OpenGameArt audio file/archive'
+        extension = Path(urllib.parse.urlparse(direct[0]).path).suffix.lower()
+        return [{'url': direct[0], 'kind': 'original-pack' if extension == '.zip' else 'original', 'extension': extension}], checked
     raise ValueError('No download handler for source')
 
 
@@ -258,34 +261,40 @@ def write_index(data):
         kinds[kind] = kinds.get(kind, 0) + 1
     size = sum(r['file']['bytes'] for r in downloaded) / (1024 * 1024)
     pack_clips = sum(len(r['file'].get('archive_audio_files', [])) for r in downloaded)
+    clips = json.loads((ROOT.parent / 'sounds/edits.json').read_text(encoding='utf-8'))['clips']
     lines = [
         '# Catacombs downloaded sound candidates', '',
         'Ric authorized these downloads on 2026-12-01: "Download all of them please".',
-        'This folder holds audition/source material; no files are assigned to the game.', '',
+        'Ric also selected OpenGameArt footsteps, zipper and cloth/chest candidates on 2026-12-02.',
+        'This folder holds unchanged audition/source material. Selected edits ship in',
+        '[../sounds/](../sounds/CREDITS.md), following Ric\'s implementation authorization.', '',
         f"Downloaded **{len(downloaded)} of {data['summary']['active_sources']} current sources/packs**",
         f'({size:.1f} MiB). The six retired checklist references are excluded.', '',
         f"Versions: {kinds.get('public-hq-mp3', 0)} Freesound HQ MP3 previews, "
         f"{kinds.get('public-mp3', 0)} BigSoundBank player MP3s, "
         f"{kinds.get('original', 0)} original recordings, and "
-        f"{kinds.get('original-pack', 0)} voice-pack ZIP containing {pack_clips} clips.", '',
+        f"{kinds.get('original-pack', 0)} audio ZIPs containing {pack_clips} clips.", '',
         '**Format matters:** Freesound files marked `public-hq-mp3` are the public',
         'high-quality MP3 previews, not the original uploaded WAV/AIFF/FLAC files.',
         'Freesound requires sign-in for originals. These are compressed audition copies;',
         'originals should be obtained before final editing where quality matters.',
         'BigSoundBank files marked `public-mp3` are its public player copies, also compressed.',
         'The normal browser WAV-download flow was not completed. Commons files marked',
-        '`original` and the OpenGameArt `original-pack` ZIP are',
-        'the source downloads. The ZIP retains the complete female voice pack.',
+        '`original`, the OpenGameArt original WAVs and its `original-pack` ZIPs are',
+        'the source downloads. The ZIPs retain the complete voice and household-effect packs.',
         '[Freesound download/format FAQ](https://freesound.org/help/faq/#how-do-i-download-a-sound).', '',
         'The links below open the local files. Clicking an ID opens its original source page.',
         'The [manifest](manifest.json) records each source, creator, license, checklist uses,',
         'download URL, byte count, SHA-256, and the latest source-page license check.',
-        'All current candidates list CC0 except S144: its performer released that chant',
-        'worldwide to the public domain with an unrestricted-use fallback grant.',
+        'Current candidates list CC0 except S144 (performer-dedicated public domain)',
+        'and S170 ([Footsteps by spookymodem](https://opengameart.org/content/footsteps),',
+        '[CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)). S170\'s shipped edits',
+        'are attributed with their changes in the game\'s sound credits.',
         '[CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/);',
         '[S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).', '',
         '`files/` is local and gitignored. The manifest, index and downloader are tracked.',
-        'The recordings have not been trimmed, processed, listening-approved, or integrated.', '',
+        f"{len({c['source'] for c in clips})} sources supply {len(clips)} trimmed game clips. Other candidates remain unassigned.",
+        'Final casting/listening approval, exit music and unimplemented interactions remain open.', '',
         'To resume missing downloads or verify/reuse files already present, run from the repo root:', '',
         '```powershell', 'python projects/catacombs/sound-sources/download.py', '```', '',
         'The downloader reads active assignments in [SOUND-CHECKLIST.md](../SOUND-CHECKLIST.md),',
@@ -311,7 +320,7 @@ def main():
     previous = json.loads(MANIFEST.read_text(encoding='utf-8')) if MANIFEST.exists() else {}
     old = {r['id']: r for r in previous.get('sources', [])}
     data = {'created_at': previous.get('created_at', now()),
-            'authorization': 'Ric: Download all of them please (2026-12-01). Download only; no game integration.',
+            'authorization': 'Ric: Download all of them please (2026-12-01), then selected S170 footsteps, S171 zipper and S172 cloth/chest candidates (2026-12-02). Selected edits are integrated under his separate implementation authorization.',
             'policy': 'Current assignments only. Public Freesound HQ MP3s and BigSoundBank player MP3s; Commons/OGA originals. Retired references excluded.',
             'sources': sources()}
     queue = []

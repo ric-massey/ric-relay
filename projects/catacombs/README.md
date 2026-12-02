@@ -19,7 +19,7 @@ Ric subsequently authorized downloads (2026-12-01: "Download all of them please"
 [sound-sources/README.md](sound-sources/README.md) indexes the local candidates and
 [sound-sources/manifest.json](sound-sources/manifest.json) records sources, creators,
 licenses, cue mappings, download versions, sizes and checksums.
-All 163 currently assigned sources/packs are downloaded (158.4 MiB), including the
+All 166 currently assigned sources/packs are downloaded (173.4 MiB), including the
 90-clip female voice pack; file checksums, audio structure and archive CRCs passed.
 `sound-sources/download.py` resumes downloads from current checklist assignments;
 `sound-sources/files/` is gitignored audition material. Freesound files are public
@@ -31,8 +31,8 @@ in `sounds/`. The remaining candidates stay local, for later selection.
 
 Source research now lives **beside each matching item in that checklist** (Ric,
 2026-12-01: "getting the links putting them next to the item they are covering").
-It includes 169 individually checked download sources/packs: 168 CC0 and one
-performer-dedicated public-domain chant, including a bell candidate for entering
+It includes 172 checked download sources/packs: 170 CC0, one CC-BY 3.0 footstep
+recording selected by Ric, and one performer-dedicated public-domain chant, including a bell candidate for entering
 the final hall. A second pass at the unfinished items
 added 24 sources and improved 49 entries, including sung plainsong, a full choir,
 French voice material, warnings, female attack takes and more specific object and
@@ -101,9 +101,9 @@ in `.github/checks.mjs` alongside the existing page and walk tests.
 ## The audible cast and world (2026-12-01)
 
 Ric: "go for it", after the remaining creature footsteps, attacks, voices, ambience,
-doors and music were identified. The game now uses **167 recording cuts from 94
-sources**, about 16.4 MiB of mono PCM WAVs. Sources are CC0 except S144's explicit
-performer public-domain dedication. `sounds/catalogue.js` is generated from
+doors and music were identified. The game now uses **163 recording cuts from 94
+sources**, about 15.9 MiB of mono PCM WAVs. Sources are CC0 except S144's explicit
+performer public-domain dedication and S170 (CC-BY 3.0). `sounds/catalogue.js` is generated from
 `build-sounds.py`; do not edit the file list by hand. `sounds/edits.json` records
 source times, level, reversal, rate changes, loop seams and output checksums.
 
@@ -133,7 +133,7 @@ The timing that matters:
 - Operator bells, receiver/crank/connection, filtered breathing, board ticks, boots,
   cable and dragging follow the actual phones and operator. Named caller dialogue
   remains deferred.
-- Quiet room tone, sparse drips, flooded water and shaft air leave room for silence.
+- Quiet room tone, sparse individual drops, creature water movement and shaft air leave room for silence.
   Entering the final hall rings its bell once; other sound there is suppressed.
   Exit music remains unassigned while its style/track is undecided.
 
@@ -177,6 +177,41 @@ Ric then asked "quieter footsteps please" (2026-12-01). All player footsteps now
 play at half the level of the mix above: walking, sprinting, careful steps and
 squeezes, locally and for other players. Sprint keeps its existing reduction relative
 to walking. Proximity, creature levels and enemy hearing stay unchanged.
+
+On 2026-12-02 Ric reported an intermittent "weird gummy sound", mostly near water
+or mud, then clarified that a water drop is fine but "the drips are just too fast"
+and "it plays every 2 sec". The S050 sequence now supplies one small 0.30-second
+contact, excluding the dense taps and louder wet tail. It never loops: individual
+drops play 25–35 simulation seconds apart on water/floor-2 mud and 60–90 seconds
+apart on dry ground. Quiet room tone, footfalls and creature water cues continue.
+The sound test checks the gaps, no repeated-frame/catch-up bursts, and the short
+recorded contact. This remains a listening revision for Ric to review in play.
+
+Ric also chose [Footsteps by spookymodem](https://opengameart.org/content/footsteps)
+on 2026-12-02 over the "thick loud thud". Stone/dust walking and sprinting now use
+three isolated contacts from that WAV: the first two alternate and the final crunch
+plays once per twelve contacts, using audio-only counters. Water/mud keep their own
+recordings. The quieter human gait mix and proximity remain. The source is CC-BY 3.0;
+`sounds/CREDITS.md` records its creator, license and editing changes.
+
+Ric selected AntumDeluge's [Zipper](https://opengameart.org/content/zipper) for the
+backpack and OwlishMedia's [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects)
+for cloth/chest sounds (2026-12-02; both CC0). Opening and closing use the zipper.
+The existing cloth actions use short cuts from `Cloth_04.wav` / `Cloth_05.wav`.
+The pack's door/key members are only numbered; its 51 door/key and seven cloth
+recordings are audition candidates until Ric identifies the chest replacement.
+
+**[The listening room](sounds/listen.html)** is Ric's requested equivalent of
+KONDRITE's sound page (2026-12-02). It lists every game cue and individual clip,
+with game-mix playback using `sounds.js`, twelve-contact footstep previews, raw
+clip buttons, search/group filters, a separate listening volume and stop-all.
+Long game loops stop after eight seconds. It also lists those 58 candidates,
+clearly separated from game cues. Notes/ratings stay in `catacombs:listen:v1`
+local storage until copied; nothing is sent. Sources, creators and licenses link
+from each row. It works served and via `file://`, where the game engine uses its
+native Audio fallback. Settings links to it in a new tab; it stays unlisted and
+`noindex`. `sounds/library.js` and `sounds/candidates/edits.json` are generated by
+`build-sounds.py`, alongside the catalogue and credits; do not hand edit them.
 
 These are playable arrangements for review, not final casting approval. The choir
 recording is a mixed ensemble; seven prayer layers use different offsets of three
@@ -968,6 +1003,8 @@ the repo on port 8000 (the service only answers the site and localhost:8000), th
 | `multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
 | `sounds.js`, `sound-scene.js`, `sounds/` | playback, read-only audible scene, recording cuts, generated catalogue, credits and edit record |
 | `build-sounds.py` | offline cuts from the gitignored local sources; no runtime dependency |
+| `sounds/listen.html` | sound review, raw/game playback, chest/cloth candidates and local copyable notes |
+| `sounds/library.js`, `sounds/candidates/` | generated review metadata and CC0 source-pack previews; candidates are not game cues |
 | `test/sounds.test.mjs` | shipped clip integrity and playback lifecycle |
 | `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about three and a half minutes on Ric's desktop |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |

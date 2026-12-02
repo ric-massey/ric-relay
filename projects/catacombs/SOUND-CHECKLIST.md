@@ -57,8 +57,8 @@ listening-approved final assets.
 Multiple links can be alternatives or material for different phases of an action;
 they are not instructions to play all the recordings together. The pass covers all
 805 original checklist entries, including retired proposals preserved as decisions.
-710 entries have candidate/reference links using 163 sources/packs; the full index
-retains 169 researched sources (168 CC0 and one public-domain recording), including
+The original research pass linked 710 entries using 163 sources/packs; the full index
+now retains 172 sources (170 CC0, one public-domain recording and one CC-BY 3.0 recording), including
 six earlier references that are no longer assigned to a cue. Other entries record
 playback, silence, text-only interactions, removed requirements or pending decisions.
 A link does not mean the cue is finished; casting and arrangement limitations beside
@@ -89,20 +89,20 @@ puzzle branch**. The earlier 13-entry missing-performance count no longer applie
 Dialogue and ending source references retired by these decisions stay in the index
 for traceability, not as instructions to bring those sounds back.
 
-All **163 currently assigned sources/packs have been downloaded** under Ric's
-later authorization, totaling 158.4 MiB. Checksums, MP3 frames, Ogg pages and the
+All **166 currently assigned sources/packs have been downloaded** under Ric's
+later authorization, totaling 173.4 MiB. Checksums, MP3 frames, Ogg pages and the
 voice-pack archive CRCs were verified; the pack contains 90 audio clips.
 Freesound downloads are its public high-quality MP3 previews, and the two
 BigSoundBank downloads are public player MP3s; these are compressed copies, not the
 original uploaded files. Commons provides the original chant/choir recordings and
-OpenGameArt the original voice-pack ZIP. The local index distinguishes each version.
+OpenGameArt the original voice-pack ZIP and S170 footstep WAV (selected by Ric, 2026-12-02). The local index distinguishes each version.
 Six retired references are excluded. The first implementation now ships 48 recording
 cuts: surface/pace footsteps, climbing contacts, pack/cloth handling, light/battery
 actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
 [first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
 Checked items below mean a first playable implementation, not final mix approval.
 Ric subsequently said **"go for it"** to the remaining playable sound categories.
-The second pass ships **167 clips from 94 sources**, with the cast, operator,
+The current pass ships **163 clips from 94 sources**, with the cast, operator,
 Choir sequence, three-note warning, music excerpts, ambience, doors and handling
 wired to current actions. See [the audible cast and world](README.md#the-audible-cast-and-world-2026-12-01)
 and [credits/arrangement limits](sounds/CREDITS.md). The sound scene reads existing
@@ -117,6 +117,12 @@ footstep set. Radio captures and live choir performances without clear rights to
 the underlying music were not selected. Sources with contradictory extra reuse
 restrictions were also excluded despite their CC0 labels.
 
+S171 is selected for backpack opening/closing; S172 supplies the new cloth cuts.
+The numbered door/key recordings need a choice in [the listening booth](sounds/listen.html)
+before assigning one to chests.
+
+- [ ] Choose a chest opening from the numbered door/key candidates. — [S172](https://opengameart.org/content/202-more-sound-effects) (CC0).
+
 ## Core movement
 
 ### Footsteps on different ground
@@ -124,15 +130,15 @@ restrictions were also excluded despite their CC0 labels.
 Cleanup, 2026-12-01: Ric reported a sprint squeak, gravel like "minecraft breaking a box",
 and extra "air". All player clips now use tighter contact cuts at recorded pitch;
 S045 dirt replaces S060 gravel and selected S133 shoe splashes replace S135 water.
-The quieter sprint gain and proximity remain. Walking-recorded contacts supply the
+The quieter sprint gain and proximity remain. Ric subsequently selected S170 for dry feet (2026-12-02), superseding S045 dirt and S109/S110 player contacts; creature-specific cuts keep their sources. Walking-recorded contacts supply the
 faster movement cadence where noted; dedicated careful performances remain pending.
 
-- [x] Normal boots on dusty quarry floor. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) (CC0; selected fine dirty-ground contacts).
-- [ ] Careful steps on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) + [S060](https://freesound.org/people/Nox_Sound/sounds/556002/) (CC0; layer material). Dirty ground/gravel approximation; not dedicated fine-dust takes.
-- [x] Running on dust. — [S045](https://freesound.org/people/Nox_Sound/sounds/490951/) (CC0; shorter contacts from the walking take at the game's sprint cadence).
-- [x] Normal boots on exposed stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate).
-- [ ] Careful steps on stone. — [S110](https://freesound.org/people/Nox_Sound/sounds/558472/) (CC0; candidate). Careful steps need a suitably quiet contact, not just slower playback.
-- [x] Running on stone. — [S109](https://freesound.org/people/Nox_Sound/sounds/558471/) (CC0; candidate).
+- [x] Normal boots on dusty quarry floor. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Ric's selected lighter cave footsteps; first two contacts alternate, final crunch once per twelve.
+- [ ] Careful steps on dust. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Quieter walking cuts are wired; a dedicated careful performance remains pending.
+- [x] Running on dust. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Shorter contact cuts at sprint cadence; final crunch once per twelve.
+- [x] Normal boots on exposed stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Ric's selected lighter cave footsteps; first two contacts alternate, final crunch once per twelve.
+- [ ] Careful steps on stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Quieter walking cuts are wired; a dedicated careful performance remains pending.
+- [x] Running on stone. — [S170](https://opengameart.org/content/footsteps) (spookymodem; CC-BY 3.0). Shorter contact cuts at sprint cadence; final crunch once per twelve.
 - [ ] Normal boots on bunker concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) (CC0; candidate). Recorded basement boots; choose quieter contacts for careful pace.
 - [ ] Careful steps on concrete. — [S036](https://freesound.org/people/sturmankin/sounds/272253/) (CC0; candidate). Recorded basement boots; choose quieter contacts for careful pace.
 - [ ] Running on concrete, with sharper reflections. — [S037](https://bigsoundbank.com/fast-steps-on-concrete-s1319.html) (CC0; candidate). Recorded concrete run outdoors.
@@ -306,9 +312,9 @@ Ordinary candles should be almost inaudible, including when many are in a room.
 ### Pack and item handling
 
 - [ ] Pulling the pack around. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
-- [x] Opening it. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
+- [x] Opening it. — [S171](https://opengameart.org/content/zipper) (AntumDeluge; CC0). Ric's selected backpack zipper, 2026-12-02.
 - [ ] Searching its pockets. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
-- [x] Closing it. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
+- [x] Closing it. — [S171](https://opengameart.org/content/zipper) (AntumDeluge; CC0). Ric's selected backpack zipper, 2026-12-02.
 - [ ] Putting it back on. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
 - [ ] Lifting an item from a pocket. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
 - [ ] Returning an item. — [S004](https://freesound.org/people/The_Runner_01/sounds/554445/) + [S003](https://freesound.org/people/breadparticles/sounds/657832/) (CC0; candidate). Choose opening, closing, movement or item-transfer portion.
@@ -1121,11 +1127,11 @@ rather than a loud announcement of its movement.
 - [ ] Unfamiliar atmosphere on floor four. — [S111](https://freesound.org/people/callmethefoo/sounds/744447/) + [S026](https://freesound.org/people/speedyrce/sounds/329777/) + [S114](https://freesound.org/people/aerror/sounds/196037/) (CC0; layer material). Optional scene texture; final ambience and story direction undecided.
 - [ ] Final hall. — [S111](https://freesound.org/people/callmethefoo/sounds/744447/) + [S026](https://freesound.org/people/speedyrce/sounds/329777/) + [S114](https://freesound.org/people/aerror/sounds/196037/) (CC0; layer material). Optional scene texture; final ambience and story direction undecided.
 - [ ] Transitions between acoustic spaces. — Blend current layers and change room acoustics; no new download.
-- [x] Distant water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
-- [x] Nearby water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
+- [x] Distant water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; isolated 0.30-second contact). Ric, 2026-12-02: water drops are fine but the sequence was too fast and sounded gummy. One quiet drop every 60–90 seconds on dry ground, no repeating multi-drop clip.
+- [x] Nearby water drips. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; same isolated contact). One drop every 25–35 seconds on water/floor-2 mud; the dense sequence and louder wet tail are excluded.
 - [ ] Drips striking stone. — [S123](https://freesound.org/people/MPierluissi/sounds/473802/) (CC0; candidate). Stone-drop source is finger-on-rock foley.
 - [ ] Drips striking standing water. — [S050](https://freesound.org/people/15GPanskaSupsakPatrik/sounds/461211/) (CC0; candidate).
-- [x] Small water movement in flooded passages. — [S134](https://freesound.org/people/vjoe1985/sounds/233975/) + [S126](https://freesound.org/people/swordofkings128/sounds/398042/) (CC0; layer material). Subdued water material; no swimmers implied.
+- [ ] Small water movement in flooded passages. — [S134](https://freesound.org/people/vjoe1985/sounds/233975/) + [S126](https://freesound.org/people/swordofkings128/sounds/398042/) (CC0; layer material). General flooded-room movement is still pending; the existing swimming cue belongs to the washerwoman, not the ambient bed.
 - [ ] Occasional settling grit. — [S061](https://freesound.org/people/Sheyvan/sounds/569746/) (CC0; candidate).
 - [ ] Rare stone ticks or shifts. — [S122](https://freesound.org/people/iwanPlays/sounds/567251/) + [S075](https://freesound.org/people/mateozugi19/sounds/446846/) (CC0; layer material). Very sparse settling texture.
 - [x] Air movement where a shaft or connection justifies it. — [S141](https://freesound.org/people/launemax/sounds/250036/) (CC0; candidate). Window/door wind with added reverb; use only where airflow is justified.
@@ -1436,4 +1442,7 @@ not a claim that every title literally describes the resulting game effect.
 | S166 | [Half Alive Harpsichord .wav](https://freesound.org/people/redz_410/sounds/627307/) | redz_410 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Chords played on a broken harpsichord. More complete detuned-instrument material than one sampled note, but not an approved character tune; slowdown remains playback work. |
 | S167 | [Dungeon Air](https://freesound.org/people/Flamiffer/sounds/530161/) | Flamiffer | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | An empty-room recording stretched, reverberated and bass-enhanced for a large interior. Optional quiet hall bed, not a field recording of catacombs or a settled ending score. **Not currently assigned:** Earlier ending room-tone reference; retired after Ric chose silence. |
 | S168 | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Church-bell recording, about 4.5 seconds. Candidate for the confirmed final-hall entry bell; tone, tail and playback level need audition. Individual page and CC0 license checked 2026-12-01. Local download/version is recorded in the download index; the second pass now uses its edited final-hall bell. |
-| S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. Local download/version is recorded in the download index; no processing or integration. |
+| S169 | [gibberish mumbling and whispering.aif](https://freesound.org/people/frosthardr/sounds/346638/) | frosthardr | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Mono recorded made-up/indistinct utterances, about 44.6 seconds, including mumbling and whispering. Candidate for the man reading: audition quiet whispered passages and confirm they remain unintelligible; do not use voiced/louder takes by default. Individual page and CC0 checked 2026-12-01. The second pass uses a filtered excerpt for the reader; final casting remains provisional. |
+| S170 | [Footsteps](https://opengameart.org/content/footsteps) | spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this cave-footstep WAV on 2026-12-02 instead of the thick thud. First two contacts alternate; the final crunch is occasional. Shipped edits credit the creator, license and changes in `sounds/CREDITS.md`. |
+| S171 | [Zipper](https://opengameart.org/content/zipper) | AntumDeluge | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this zipper for the backpack on 2026-12-02. Original WAV, trimmed for opening and closing. |
+| S172 | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this pack for chest/cloth sounds on 2026-12-02. Cloth 04/05 are wired; 58 cloth and numbered door/key candidates are on the listening page. Numbered door/key files need Ric's selection before replacing the chest cue. |

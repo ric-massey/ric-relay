@@ -34,9 +34,27 @@ function setup(web = false) {
 }
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 {
+  const env = { self: {} }; vm.runInNewContext(readFileSync(at('sounds/library.js'), 'utf8'), env);
+  const library = JSON.parse(JSON.stringify(env.self.CatacombsSoundLibrary));
+  assert.deepEqual(library.clips, JSON.parse(readFileSync(at('sounds/edits.json'))).clips, 'the booth lists the exact game edits');
+  assert.equal(library.candidates.length, 58);
+  assert.deepEqual(library.candidates, JSON.parse(readFileSync(at('sounds/candidates/edits.json'))));
+  assert.deepEqual(library.candidates.map(c => c.file.split('/').at(-1)).sort(), readdirSync(at('sounds/candidates/')).filter(f => f.endsWith('.wav')).sort());
+  for (const c of [...library.clips, ...library.candidates]) {
+    const source = library.sources[c.source];
+    assert(source.creator && /^https:\/\//.test(source.source_url) && source.license_url, 'every playable file has creator/source/license links');
+    assert.equal(createHash('sha256').update(readFileSync(at('sounds/' + c.file))).digest('hex'), c.sha256);
+  }
+  assert.equal(library.sources.S170.license, 'CC-BY 3.0');
+  assert.equal(library.sources.S170.creator, 'spookymodem');
+  for (const cue of ['pack-open', 'pack-close']) assert(library.clips.filter(c => c.cue === cue).every(c => c.source === 'S171'));
+  assert.deepEqual(library.clips.filter(c => c.cue === 'cloth').map(c => c.member), ['Cloth/Cloth_04.wav', 'Cloth/Cloth_05.wav']);
+  console.log('ok listening-room catalogue, all 58 candidates, attribution and selected zipper/cloth stay in sync');
+}
+{
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
   const files = Object.values(S.FILES).flat();
-  assert.equal(files.length, 167);
+  assert.equal(files.length, 163);
   assert.deepEqual([...files].sort(), edits.clips.map(c => c.file).sort());
   assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => f.endsWith('.wav')).sort());
   for (const clip of edits.clips) {
@@ -57,17 +75,33 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       offset += 8 + size + (size % 2);
     }
     assert(peak > 100 && peak < 25000, clip.file + ' contains audible PCM with headroom');
+    if (clip.cue === 'water-drips') {
+      assert(frames / 22050 <= .35, 'one drop replaces the dense multi-drop sequence');
+      assert.equal(clip.loop_seam, false, 'the drop is a contact, not a loop');
+    }
     if (/^(stone|dust|mud|water)-(walk|run)$/.test(clip.cue)) {
       // Ric rejected extra air, a squeak and coarse box-breaking gravel (2026-12-01).
       // Keep contacts prompt and short; checksum validation alone permits a bad recut.
       assert.equal(clip.rate, 1, 'player contacts retain their recorded pitch');
       assert(peakFrame / 22050 < .1, clip.file + ' lands promptly without a long lead-in');
       assert(frames / 22050 <= (clip.cue.endsWith('-run') ? .32 : .43), clip.file + ' avoids a long handling tail');
-      if (clip.cue.startsWith('dust-')) assert.equal(clip.source, 'S045', 'fine dirt replaces rejected coarse gravel');
+      if (/^(stone|dust)-/.test(clip.cue)) assert.equal(clip.source, 'S170', 'dry feet use Ric\'s selected OpenGameArt recording');
       if (clip.cue.startsWith('water-')) assert.equal(clip.source, 'S133', 'selected shoe splashes replace the squeaky take');
     }
   }
-  console.log('ok all 167 shipped recordings match the cue list, edit record, PCM headroom and checksums');
+  console.log('ok all 163 shipped recordings match the cue list, edit record, PCM headroom and checksums');
+}
+{
+  for (const floor of ['stone', 'dust']) for (const pace of ['walk', 'hurry']) {
+    const { s, world, audios } = setup(); s.unlock(); const variants = [];
+    for (let i = 0; i < 36; i++) {
+      s.event({ type: 'step', who: i % 2, x: 0, y: 0, level: 0, floor, pace }, world);
+      variants.push(Number(audios.at(-1).url.match(/-(\d)\.wav$/)[1]));
+    }
+    assert.deepEqual(variants.slice(0, 12), [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3]);
+    assert.equal(variants.filter(i => i === 3).length, 3, 'the final crunch is occasional for walking and sprinting, locally and remotely');
+  }
+  console.log('ok chosen dry footsteps alternate two contacts with the final crunch once per twelve');
 }
 {
   const { s, p, world, audios } = setup();
@@ -190,6 +224,30 @@ function sceneWorld() {
   Object.assign(g.world, { time: 10, END: { level: 3, x: 20, y: 20, r: 9.5 },
     sees: () => false, open: () => true, mobs: { state: {}, seat: () => ({}) } });
   return g;
+}
+{
+  for (const level of [0, 2]) for (const floor of ['stone', 'water', 'mud']) {
+    const { s, p, world, audios } = sceneWorld();
+    p.level = level; world.floorAt = () => floor;
+    const wet = floor === 'water' || (level === 2 && floor === 'mud'), times = [];
+    const drops = () => audios.filter(a => a.url.includes('water-drips'));
+    for (let time = 0; time <= 300; time++) {
+      const before = drops().length;
+      world.time = time; s.scene(world);
+      assert(audios.some(a => a.url.includes('room-tone') && !a.paused), 'quiet room tone remains');
+      if (drops().length > before) {
+        const gap = time - (times.at(-1) || 0);
+        assert(gap >= (wet ? 25 : 60) && gap <= (wet ? 35 : 90), 'isolated drops have long gaps appropriate to the ground');
+        assert.equal(drops().at(-1).loop, false, 'drop never loops'); times.push(time);
+      }
+      const count = drops().length; s.scene(world);
+      assert.equal(drops().length, count, 'repeated frames cannot retrigger the drop');
+    }
+    assert(times.length >= (wet ? 8 : 3), 'drops remain audible, rather than being removed');
+    const count = drops().length; world.time += 1000; s.scene(world);
+    assert.equal(drops().length, count + 1, 'a time jump plays one drop without a catch-up burst');
+  }
+  console.log('ok isolated water drops are sparse, never loop, and never burst on repeated frames or time jumps');
 }
 {
   const { s, world, audios } = sceneWorld();
