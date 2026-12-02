@@ -1,6 +1,6 @@
 {
   "created_at": "2026-12-02T00:22:25+00:00",
-  "authorization": "Ric authorized the downloads on 2026-12-01 and selected S170 footsteps, S171 zipper and S172 cloth/chest candidates on 2026-12-02. Selected edits are integrated under his separate implementation authorization. Ric selected S173-S179 for intermittent floor music on 2026-12-02. Ric authorized the detailed listening revisions and selected title music on 2026-12-02.",
+  "authorization": "Ric: Download all of them please (2026-12-01), then selected footsteps, zipper, cloth/chest candidates, floor/title music, water, chalk, pages and inventory sounds in the 2026-12-02 listening review. Selected edits are integrated under his separate implementation authorization.",
   "policy": "Current assignments only. Public Freesound HQ MP3s and BigSoundBank player MP3s; Commons/OGA originals. Retired references excluded.",
   "sources": [
     {
@@ -7899,12 +7899,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T00:36:01+00:00",
-        "page_sha256": "ca58ef477fad1c993d6c040492a816ca07aa6504faa3ab506c89093481bb6ca3",
-        "source_duration_seconds": 845.728,
-        "original_download": "Requires a Freesound login; no authenticated original downloaded."
-      },
       "file": {
         "path": "files/S103__Personal-prayer-in-German__public-hq-mp3.mp3",
         "download_url": "https://cdn.freesound.org/previews/570/570605_3442171-hq.mp3",
@@ -7933,6 +7927,12 @@
           ],
           "skipped_nonframe_bytes": 0
         }
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T00:36:01+00:00",
+        "page_sha256": "ca58ef477fad1c993d6c040492a816ca07aa6504faa3ab506c89093481bb6ca3",
+        "source_duration_seconds": 845.728,
+        "original_download": "Requires a Freesound login; no authenticated original downloaded."
       }
     },
     {
@@ -9419,7 +9419,7 @@
       "checklist_items": [
         {
           "section": "The hooded men card 8",
-          "item": "Single gunshot per firing event."
+          "item": "Single gunshot per firing event (Ric, 2026-12-02: \"single fire weapons\")."
         },
         {
           "section": "The hooded men card 8",
@@ -11680,13 +11680,7 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [],
       "active": false,
-      "status": "retired-not-downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T00:31:00+00:00",
-        "page_sha256": "4861534bc072eb36dc8194cbb10637514a9cf171ea1e4257c909bfdc68864741",
-        "source_duration_seconds": 49.4121,
-        "original_download": "Requires a Freesound login; no authenticated original downloaded."
-      }
+      "status": "retired-not-downloaded"
     },
     {
       "id": "S149",
@@ -11697,13 +11691,7 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [],
       "active": false,
-      "status": "retired-not-downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T00:31:16+00:00",
-        "page_sha256": "56e0982906cb9a8a79a4a00913258e57d94187748bb8fb1d8d6c37cc30f44642",
-        "source_duration_seconds": 0.824308,
-        "original_download": "Requires a Freesound login; no authenticated original downloaded."
-      }
+      "status": "retired-not-downloaded"
     },
     {
       "id": "S150",
@@ -12449,13 +12437,7 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "checklist_items": [],
       "active": false,
-      "status": "retired-not-downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T00:33:03+00:00",
-        "page_sha256": "8f43e12100b2963c1b5c6a449b2353ceb659528b4bccf34832c4a330e50f67be",
-        "source_duration_seconds": 4.50135,
-        "original_download": "Requires a Freesound login; no authenticated original downloaded."
-      }
+      "status": "retired-not-downloaded"
     },
     {
       "id": "S169",
@@ -12544,10 +12526,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:08:13+00:00",
-        "page_sha256": "6885119176a81954f6f116bebe52faa05c67266ddd97113158ea187df84f158a"
-      },
       "file": {
         "path": "files/S170__Footsteps__original.wav",
         "download_url": "https://opengameart.org/sites/default/files/Footsteps.wav",
@@ -12563,6 +12541,10 @@
           "sample_rate": 44100,
           "duration_seconds": 3.9938321995464854
         }
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:08:13+00:00",
+        "page_sha256": "6885119176a81954f6f116bebe52faa05c67266ddd97113158ea187df84f158a"
       }
     },
     {
@@ -12584,10 +12566,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:12:37+00:00",
-        "page_sha256": "8225a0fc6574d025cf3bdb25de7ed60059b70d25b40cb7eadfa594b75188cade"
-      },
       "file": {
         "path": "files/S171__Zipper__original.wav",
         "download_url": "https://opengameart.org/sites/default/files/zipper-1.wav",
@@ -12601,6 +12579,10 @@
           "sample_rate": 44100,
           "duration_seconds": 0.8214285714285714
         }
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:12:37+00:00",
+        "page_sha256": "8225a0fc6574d025cf3bdb25de7ed60059b70d25b40cb7eadfa594b75188cade"
       }
     },
     {
@@ -12618,10 +12600,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:12:37+00:00",
-        "page_sha256": "f7e86358b0f2c1a0c55669a8e96054272c3a27e1355659ad291c53556cd71335"
-      },
       "file": {
         "path": "files/S172__202-More-Sound-Effects__original-pack.zip",
         "download_url": "https://opengameart.org/sites/default/files/MoreSounds.zip",
@@ -12834,6 +12812,10 @@
           "Velcro/Velcro_02.wav",
           "Velcro/Velcro_03.wav"
         ]
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:12:37+00:00",
+        "page_sha256": "f7e86358b0f2c1a0c55669a8e96054272c3a27e1355659ad291c53556cd71335"
       }
     },
     {
@@ -12851,10 +12833,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:46+00:00",
-        "page_sha256": "78b2ab93b553b6690ea0c11a608e197f01ab370b336ba0f6b0445a252adb118e"
-      },
       "file": {
         "path": "files/S173__horror-atmosphere__original.ogg",
         "kind": "original",
@@ -12864,6 +12842,10 @@
         "resolved_url": "https://opengameart.org/sites/default/files/Juhani%20Junkala%20-%20Post%20Apocalyptic%20Wastelands%20%5BLoop%20Ready%5D.ogg",
         "content_type": "audio/ogg",
         "downloaded_at": "2026-12-02T05:31:46+00:00"
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:46+00:00",
+        "page_sha256": "78b2ab93b553b6690ea0c11a608e197f01ab370b336ba0f6b0445a252adb118e"
       }
     },
     {
@@ -12880,11 +12862,8 @@
         }
       ],
       "active": true,
+      "attribution_notice": "https://soundcloud.com/alexandr-zhelanov",
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:46+00:00",
-        "page_sha256": "96a0f516d43f844aaa3715a9b6863a23c7d0d698b432aee3c1159a7413726137"
-      },
       "file": {
         "path": "files/S174__scary-ambient-wind__original.mp3",
         "kind": "original",
@@ -12895,7 +12874,10 @@
         "content_type": "audio/mpeg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
       },
-      "attribution_notice": "https://soundcloud.com/alexandr-zhelanov"
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:46+00:00",
+        "page_sha256": "96a0f516d43f844aaa3715a9b6863a23c7d0d698b432aee3c1159a7413726137"
+      }
     },
     {
       "id": "S175",
@@ -12912,10 +12894,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:47+00:00",
-        "page_sha256": "460e36ee70acad0c76eb6da5d96392561a6708e09c1a72032f43342649f268ec"
-      },
       "file": {
         "path": "files/S175__dark-cavern-ambient__original.ogg",
         "kind": "original",
@@ -12925,6 +12903,10 @@
         "resolved_url": "https://opengameart.org/sites/default/files/dark_cavern_ambient_001.ogg",
         "content_type": "audio/ogg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:47+00:00",
+        "page_sha256": "460e36ee70acad0c76eb6da5d96392561a6708e09c1a72032f43342649f268ec"
       }
     },
     {
@@ -12942,10 +12924,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:47+00:00",
-        "page_sha256": "460e36ee70acad0c76eb6da5d96392561a6708e09c1a72032f43342649f268ec"
-      },
       "file": {
         "path": "files/S176__dark-cavern-ambient__2__original.ogg",
         "kind": "original",
@@ -12955,6 +12933,10 @@
         "resolved_url": "https://opengameart.org/sites/default/files/dark_cavern_ambient_002.ogg",
         "content_type": "audio/ogg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:47+00:00",
+        "page_sha256": "460e36ee70acad0c76eb6da5d96392561a6708e09c1a72032f43342649f268ec"
       }
     },
     {
@@ -12971,11 +12953,8 @@
         }
       ],
       "active": true,
+      "attribution_notice": "Kim Lightyear",
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:47+00:00",
-        "page_sha256": "f4dc04971ed14571defedc7387b4530835894b9d3d058356feabcf4bf419900d"
-      },
       "file": {
         "path": "files/S177__braindead__original.mp3",
         "kind": "original",
@@ -12986,7 +12965,10 @@
         "content_type": "audio/mpeg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
       },
-      "attribution_notice": "Kim Lightyear"
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:47+00:00",
+        "page_sha256": "f4dc04971ed14571defedc7387b4530835894b9d3d058356feabcf4bf419900d"
+      }
     },
     {
       "id": "S178",
@@ -13003,10 +12985,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:47+00:00",
-        "page_sha256": "949679e61c83cba3da94aca3712ffe708bb9b45937adbbab0a591b581153b1d7"
-      },
       "file": {
         "path": "files/S178__ancient-caverns-horror-ambient-loop__original.ogg",
         "kind": "original",
@@ -13016,6 +12994,10 @@
         "resolved_url": "https://opengameart.org/sites/default/files/caverns_0.ogg",
         "content_type": "audio/ogg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:47+00:00",
+        "page_sha256": "949679e61c83cba3da94aca3712ffe708bb9b45937adbbab0a591b581153b1d7"
       }
     },
     {
@@ -13033,10 +13015,6 @@
       ],
       "active": true,
       "status": "downloaded",
-      "license_check": {
-        "checked_at": "2026-12-02T05:31:47+00:00",
-        "page_sha256": "c1fed48a437c3642f99aedd5f68b677d22777b44e807310493f91d64cbd5377c"
-      },
       "file": {
         "path": "files/S179__crypt__original.mp3",
         "kind": "original",
@@ -13046,6 +13024,10 @@
         "resolved_url": "https://opengameart.org/sites/default/files/Dark%20Loop.mp3",
         "content_type": "audio/mpeg",
         "downloaded_at": "2026-12-02T05:31:47+00:00"
+      },
+      "license_check": {
+        "checked_at": "2026-12-02T05:31:47+00:00",
+        "page_sha256": "c1fed48a437c3642f99aedd5f68b677d22777b44e807310493f91d64cbd5377c"
       }
     },
     {
@@ -13072,17 +13054,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "d08ce588078ca67e01ed46556710cfa27ea7750fb87de167c7233f001c3bbd5a"
+        "checked_at": "2026-12-02T22:00:36+00:00",
+        "page_sha256": "94e08e00d889d49ed2c994fe72be1d84a76a9cfe32d0a7bb41bf1e17dd6665dd"
       },
       "file": {
-        "path": "files/S180__ambient-water-drips__original.flac",
+        "path": "files/S180__Ambient-Water-Drips-4__original.flac",
+        "download_url": "https://opengameart.org/sites/default/files/amb_waterdrip_4.flac",
+        "resolved_url": "https://opengameart.org/sites/default/files/amb_waterdrip_4.flac",
         "kind": "original",
         "bytes": 33158,
         "sha256": "158277eb25045a843ab07e04eeaf0d42093c631e6f08a4049b5dce488ea6dffe",
-        "download_url": "https://opengameart.org/sites/default/files/amb_waterdrip_4.flac",
-        "resolved_url": "https://opengameart.org/sites/default/files/amb_waterdrip_4.flac",
-        "downloaded_at": "2026-12-02T06:17:27+00:00"
+        "content_type": "application/octet-stream",
+        "downloaded_at": "2026-12-02T22:00:37+00:00",
+        "transport": "single request"
       }
     },
     {
@@ -13101,17 +13085,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "c1da33a025c79d79a1fd9a92a385087b9beb26f6aa64b5096db8ca5b135aed09"
+        "checked_at": "2026-12-02T22:00:36+00:00",
+        "page_sha256": "ce2aa556abe173b491cd6a3ad2fc771e17f9107fb2038643f08c00166a71052f"
       },
       "file": {
-        "path": "files/S181__drawing-with-chalk__original.mp3",
+        "path": "files/S181__Drawing-with-chalk-1__original.mp3",
+        "download_url": "https://opengameart.org/sites/default/files/chalk_drawing_01.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/chalk_drawing_01.mp3",
         "kind": "original",
         "bytes": 22477,
         "sha256": "40c8ae36c40151865c9372031ca7d6394dbf2356615f2accccc6bd8221cedb10",
-        "download_url": "https://opengameart.org/sites/default/files/chalk_drawing_01.mp3",
-        "resolved_url": "https://opengameart.org/sites/default/files/chalk_drawing_01.mp3",
-        "downloaded_at": "2026-12-02T06:17:27+00:00"
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T22:00:37+00:00",
+        "transport": "single request"
       }
     },
     {
@@ -13130,17 +13116,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "c1da33a025c79d79a1fd9a92a385087b9beb26f6aa64b5096db8ca5b135aed09"
+        "checked_at": "2026-12-02T22:00:36+00:00",
+        "page_sha256": "a358494535478549b5d92517f122b6b8b831e600c089ababc101e7232f6ff11e"
       },
       "file": {
-        "path": "files/S182__drawing-with-chalk__2__original.mp3",
+        "path": "files/S182__Drawing-with-chalk-2__original.mp3",
+        "download_url": "https://opengameart.org/sites/default/files/chalk_drawing_02.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/chalk_drawing_02.mp3",
         "kind": "original",
         "bytes": 28847,
         "sha256": "064c42be9159a2f8022946e72a0c131e4605149ca5d760a6246ae16b9c8b0810",
-        "download_url": "https://opengameart.org/sites/default/files/chalk_drawing_02.mp3",
-        "resolved_url": "https://opengameart.org/sites/default/files/chalk_drawing_02.mp3",
-        "downloaded_at": "2026-12-02T06:17:27+00:00"
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T22:00:37+00:00",
+        "transport": "single request"
       }
     },
     {
@@ -13210,19 +13198,22 @@
         }
       ],
       "active": true,
+      "attribution_notice": "\"Page Flips\" by Wandering Door Games is licensed under CC-BY-SA4.0 https://wanderingdoorgames.obviousgain.ca/",
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "f9bd0b88ef4efc70c9c6bc9537001c11ebe8f1f516837bc3ff78d5e69c8654d5"
+        "checked_at": "2026-12-02T22:00:37+00:00",
+        "page_sha256": "4259b3ab6fbc81dcc25d3e6903bb511e1a15a5cbcf3070090cb493a099fcca33"
       },
       "file": {
-        "path": "files/S184__page-flips__original.zip",
+        "path": "files/S184__Page-Flips__original-pack.zip",
+        "download_url": "https://opengameart.org/sites/default/files/pageflips.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/pageflips.zip",
         "kind": "original-pack",
         "bytes": 372062,
         "sha256": "74d407e24f7014687a5902c75c25236c3feb9c0a46dca568aa842aa162316993",
-        "download_url": "https://opengameart.org/sites/default/files/pageflips.zip",
-        "resolved_url": "https://opengameart.org/sites/default/files/pageflips.zip",
-        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "content_type": "application/zip",
+        "downloaded_at": "2026-12-02T22:00:38+00:00",
+        "transport": "single request",
         "archive_audio_files": [
           "Page Flips/page_flip_06.ogg",
           "Page Flips/multi_page_flip_01.ogg",
@@ -13237,8 +13228,7 @@
           "Page Flips/page_flips_preview.ogg",
           "Page Flips/page_flip_02.ogg"
         ]
-      },
-      "attribution_notice": "\"Page Flips\" by Wandering Door Games is licensed under CC-BY-SA4.0 https://wanderingdoorgames.obviousgain.ca/"
+      }
     },
     {
       "id": "S185",
@@ -13256,17 +13246,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "5022bf80757992e54cdd23843cae23f442511ef65d67f4e006d8f018501f9163"
+        "checked_at": "2026-12-02T22:00:38+00:00",
+        "page_sha256": "a8c28111eea0eef670776727b1725b49bb0fc1982cdae2e8dd09629514505498"
       },
       "file": {
-        "path": "files/S185__inventory-sound-effects__original.zip",
+        "path": "files/S185__Inventory-Sound-Effects__original-pack.zip",
+        "download_url": "https://opengameart.org/sites/default/files/inventory_sound_effects.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/inventory_sound_effects.zip",
         "kind": "original-pack",
         "bytes": 522542,
         "sha256": "a61770f1564e285b2dd52e6fd6808e4b170520c25d67e49e3e0c107ac659288c",
-        "download_url": "https://opengameart.org/sites/default/files/inventory_sound_effects.zip",
-        "resolved_url": "https://opengameart.org/sites/default/files/inventory_sound_effects.zip",
-        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "content_type": "application/zip",
+        "downloaded_at": "2026-12-02T22:00:39+00:00",
+        "transport": "single request",
         "archive_audio_files": [
           "inventory_sound_effects/cloth-inventory.wav",
           "inventory_sound_effects/leather_inventory.wav",
@@ -13293,17 +13285,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "ca2e1c3700254d9db8409eeceeba26961c56026c79f070f5ee6cddf49573a95f"
+        "checked_at": "2026-12-02T22:00:38+00:00",
+        "page_sha256": "2ceee77dc5692a23e13776f599a7a16893bb4d76e364a4fd5d7dda18a01631ca"
       },
       "file": {
-        "path": "files/S186__spelunkers-anthem-cave-theme__original.mp3",
+        "path": "files/S186__Spelunker-s-Anthem-Cave-Theme__original.mp3",
+        "download_url": "https://opengameart.org/sites/default/files/Spelunker%27s%20Anthem%20%28Cave%20Theme%29_0.mp3",
+        "resolved_url": "https://opengameart.org/sites/default/files/Spelunker%27s%20Anthem%20%28Cave%20Theme%29_0.mp3",
         "kind": "original",
         "bytes": 11511640,
         "sha256": "0923df471ce67ae18224e74a0816f1b8874e233d78903f7d7b0b21998af7dadd",
-        "download_url": "https://opengameart.org/sites/default/files/Spelunker%27s%20Anthem%20%28Cave%20Theme%29_0.mp3",
-        "resolved_url": "https://opengameart.org/sites/default/files/Spelunker%27s%20Anthem%20%28Cave%20Theme%29_0.mp3",
-        "downloaded_at": "2026-12-02T06:17:27+00:00"
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T22:00:44+00:00",
+        "transport": "single request"
       }
     },
     {
@@ -13322,17 +13316,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "af64343be0fae2c9e9c7888e91d6e9bec5e4b32ad9c9a9d1a14b5c9fabe9dc78"
+        "checked_at": "2026-12-02T22:00:39+00:00",
+        "page_sha256": "58793f4fc03ed2d652ef21d6379092c1f055594d238ad6722a4b6095c343c0e8"
       },
       "file": {
-        "path": "files/S188__zombie-skeleton-monster-voice-effects__original.zip",
+        "path": "files/S188__Zombie-Skeleton-Monster-Voice-Effects__original-pack.zip",
+        "download_url": "https://opengameart.org/sites/default/files/Voice%20Effects%20Zombie-Skeleton-Monster%20Human%20Male.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/Voice%20Effects%20Zombie-Skeleton-Monster%20Human%20Male.zip",
         "kind": "original-pack",
         "bytes": 2047881,
         "sha256": "041ef356efc5d947db903530d68eb55b7e6fbfb77b96fdd092ab81eb8be59d57",
-        "download_url": "https://opengameart.org/sites/default/files/Voice%20Effects%20Zombie-Skeleton-Monster%20Human%20Male.zip",
-        "resolved_url": "https://opengameart.org/sites/default/files/Voice%20Effects%20Zombie-Skeleton-Monster%20Human%20Male.zip",
-        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "content_type": "application/zip",
+        "downloaded_at": "2026-12-02T22:00:42+00:00",
+        "transport": "single request",
         "archive_audio_files": [
           "Voice Effects Zombie-Skeleton-Monster Human Male/humanDeath1.wav",
           "Voice Effects Zombie-Skeleton-Monster Human Male/humanDeath2.wav",
@@ -13379,17 +13375,19 @@
       "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:17:27+00:00",
-        "page_sha256": "f8ea4a32b0284849fc62a98ada47400047ebd502faf1aeb25bd5062db8ef6958"
+        "checked_at": "2026-12-02T22:00:40+00:00",
+        "page_sha256": "2d50ba07f85410b525354044617304b2b3504a581cde5c52f211893a39e79656"
       },
       "file": {
-        "path": "files/S189__male-gruntyelling-sounds__original.zip",
+        "path": "files/S189__Male-Grunt-Yelling-Sounds__original-pack.zip",
+        "download_url": "https://opengameart.org/sites/default/files/yelling%20sounds.zip",
+        "resolved_url": "https://opengameart.org/sites/default/files/yelling%20sounds.zip",
         "kind": "original-pack",
         "bytes": 9715828,
         "sha256": "e9100a4e3b9dcd146993089970dc6097dcf9935fa4683b196040012bad65d67a",
-        "download_url": "https://opengameart.org/sites/default/files/yelling%20sounds.zip",
-        "resolved_url": "https://opengameart.org/sites/default/files/yelling%20sounds.zip",
-        "downloaded_at": "2026-12-02T06:17:27+00:00",
+        "content_type": "application/zip",
+        "downloaded_at": "2026-12-02T22:00:48+00:00",
+        "transport": "single request",
         "archive_audio_files": [
           "yelling sounds/1yell1.wav",
           "yelling sounds/1yell10.wav",
@@ -13463,7 +13461,6 @@
       "creator": "RP1312",
       "license": "CC0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "active": true,
       "checklist_items": [
         {
           "section": "Listening review revisions (2026-12-02)",
@@ -13474,10 +13471,11 @@
           "item": "Entering the final hall."
         }
       ],
+      "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:04:58+00:00",
-        "page_sha256": "52455edc3258faefa9c34f5c54a6c51818db1e6f69fc21e18d1bd4d236e7b8b0",
+        "checked_at": "2026-12-02T22:00:43+00:00",
+        "page_sha256": "944d55059b995b14865680b4a449150085d67424c0d2a28bf2edbb8e4c9b2719",
         "source_duration_seconds": 3.5035,
         "original_download": "Requires a Freesound login; no authenticated original downloaded."
       },
@@ -13489,7 +13487,7 @@
         "bytes": 79008,
         "sha256": "4124a311f3906eda8fa765eb8f0ad11c4601fe9fc1181fa5cb57a00ac7657e16",
         "content_type": "audio/mpeg",
-        "downloaded_at": "2026-12-02T06:05:00+00:00",
+        "downloaded_at": "2026-12-02T22:00:45+00:00",
         "transport": "single request"
       }
     },
@@ -13500,7 +13498,6 @@
       "creator": "Robinhood76",
       "license": "CC-BY-NC 4.0",
       "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-      "active": true,
       "checklist_items": [
         {
           "section": "Listening review revisions (2026-12-02)",
@@ -13511,10 +13508,11 @@
           "item": "One shouted warning."
         }
       ],
+      "active": true,
       "status": "downloaded",
       "license_check": {
-        "checked_at": "2026-12-02T06:15:51+00:00",
-        "page_sha256": "eafbd068e11f24082cb28b1e0a3038f33e0dc363031c930e8055c7792cae6471",
+        "checked_at": "2026-12-02T22:00:45+00:00",
+        "page_sha256": "fefe7ada6ed64b47f0c8c51e8f316f58e4bcf234e8c621c0854657086c7ab7e7",
         "source_duration_seconds": 2.41982,
         "original_download": "Requires a Freesound login; no authenticated original downloaded."
       },
@@ -13526,31 +13524,116 @@
         "bytes": 57245,
         "sha256": "251935cc43927d165183003ae75ff27b6aff32b15e18e53163586852c9caada8",
         "content_type": "audio/mpeg",
-        "downloaded_at": "2026-12-02T06:15:52+00:00",
+        "downloaded_at": "2026-12-02T22:00:47+00:00",
+        "transport": "single request"
+      }
+    },
+    {
+      "id": "S191",
+      "title": "Whimper_Gasp_1_Male",
+      "source_url": "https://freesound.org/people/Drkvixn91/sounds/318077/",
+      "creator": "Drkvixn91",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Cataphiles card 1",
+          "item": "Whimpering while running off after being hit."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T22:00:45+00:00",
+        "page_sha256": "cb0c1d72bec2c25b470f194804ab99dd3aa2f8eddfccdbbe0dea11a50eba866a",
+        "source_duration_seconds": 0.980317,
+        "original_download": "Requires a Freesound login; no authenticated original downloaded."
+      },
+      "file": {
+        "path": "files/S191__Whimper_Gasp_1_Male__public-hq-mp3.mp3",
+        "download_url": "https://cdn.freesound.org/previews/318/318077_5057106-hq.mp3",
+        "resolved_url": "https://cdn.freesound.org/previews/318/318077_5057106-hq.mp3",
+        "kind": "public-hq-mp3",
+        "bytes": 24212,
+        "sha256": "9148ed58562b0ce640efd3f88bfa368417226f64288bbf97f8e9ac98b4e57fad",
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T22:00:46+00:00",
+        "transport": "single request"
+      }
+    },
+    {
+      "id": "S192",
+      "title": "Man sobbing, crying, or whimpering.mp3",
+      "source_url": "https://freesound.org/people/SnowFightStudios/sounds/643669/",
+      "creator": "SnowFightStudios",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Cataphiles card 1",
+          "item": "Whimpering while running off after being hit."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T22:00:48+00:00",
+        "page_sha256": "f3ddf04bf445db8cc0ed147a574a79977eefd6bcfb5de2de24b6b7efb25c6e35",
+        "source_duration_seconds": 6.19973,
+        "original_download": "Requires a Freesound login; no authenticated original downloaded."
+      },
+      "file": {
+        "path": "files/S192__Man-sobbing-crying-or-whimpering.mp3__public-hq-mp3.mp3",
+        "download_url": "https://cdn.freesound.org/previews/643/643669_12064174-hq.mp3",
+        "resolved_url": "https://cdn.freesound.org/previews/643/643669_12064174-hq.mp3",
+        "kind": "public-hq-mp3",
+        "bytes": 129351,
+        "sha256": "786985fd1a83c59a99490c954279311329d6d35d2c3c5dc1cadd184f830007f0",
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T22:00:50+00:00",
+        "transport": "single request"
+      }
+    },
+    {
+      "id": "S193",
+      "title": "whimpering oh god.wav",
+      "source_url": "https://freesound.org/people/Reitanna/sounds/344039/",
+      "creator": "Reitanna",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checklist_items": [
+        {
+          "section": "Cataphiles card 1",
+          "item": "Whimpering while running off after being hit."
+        }
+      ],
+      "active": true,
+      "status": "downloaded",
+      "license_check": {
+        "checked_at": "2026-12-02T22:00:47+00:00",
+        "page_sha256": "8945987f68fb90059efec56aa5d27fcc2d86bab5ad900c657d8895375806a50a",
+        "source_duration_seconds": 3.35528,
+        "original_download": "Requires a Freesound login; no authenticated original downloaded."
+      },
+      "file": {
+        "path": "files/S193__whimpering-oh-god.wav__public-hq-mp3.mp3",
+        "download_url": "https://cdn.freesound.org/previews/344/344039_950925-hq.mp3",
+        "resolved_url": "https://cdn.freesound.org/previews/344/344039_950925-hq.mp3",
+        "kind": "public-hq-mp3",
+        "bytes": 81772,
+        "sha256": "12d297cd86037a19ff0ef5e69b900f9e783af60961874770b25eaf6169162945",
+        "content_type": "audio/mpeg",
+        "downloaded_at": "2026-12-02T22:00:51+00:00",
         "transport": "single request"
       }
     }
   ],
-  "updated_at": "2026-12-02T06:38:05+00:00",
+  "updated_at": "2026-12-02T22:01:08+00:00",
   "summary": {
-    "catalog_sources": 190,
-    "active_sources": 181,
-    "downloaded_sources": 181,
+    "catalog_sources": 193,
+    "active_sources": 184,
+    "downloaded_sources": 184,
     "failed_sources": 0,
-    "bytes": 240301082
-  },
-  "verification": {
-    "verified_at": "2026-12-02T00:38:35+00:00",
-    "sources": 163,
-    "sha256_verified": 163,
-    "duration_warnings": 0,
-    "checks": [
-      "file size and SHA-256",
-      "complete MP3 frame structure",
-      "complete Ogg page structure",
-      "ZIP CRCs",
-      "Freesound preview duration compared with source page"
-    ],
-    "voice_pack_audio_clips": 90
+    "bytes": 240536417
   }
 }

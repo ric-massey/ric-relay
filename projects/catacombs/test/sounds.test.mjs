@@ -37,7 +37,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   const env = { self: {} }; vm.runInNewContext(readFileSync(at('sounds/library.js'), 'utf8'), env);
   const library = JSON.parse(JSON.stringify(env.self.CatacombsSoundLibrary));
   assert.deepEqual(library.clips, JSON.parse(readFileSync(at('sounds/edits.json'))).clips, 'the booth lists the exact game edits');
-  assert.equal(library.candidates.length, 64);
+  assert.equal(library.candidates.length, 67);
   assert.deepEqual(library.candidates, JSON.parse(readFileSync(at('sounds/candidates/edits.json'))));
   assert.deepEqual(library.candidates.map(c => c.file.split('/').at(-1)).sort(), readdirSync(at('sounds/candidates/')).filter(f => f.endsWith('.wav')).sort());
   for (const c of [...library.clips, ...library.candidates]) {
@@ -51,7 +51,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   assert.deepEqual(library.clips.filter(c => c.cue === 'cloth').map(c => c.member), ['Cloth/Cloth_04.wav', 'Cloth/Cloth_05.wav', 'inventory_sound_effects/cloth-inventory.wav', 'inventory_sound_effects/leather_inventory.wav']);
   assert.equal(library.sources.S184.license, 'CC-BY-SA 4.0');
   assert.equal(library.sources.S190.license, 'CC-BY-NC 4.0');
-  console.log('ok listening-room catalogue, all 64 candidates, attribution and selected zipper/cloth stay in sync');
+  console.log('ok listening-room catalogue, all 67 candidates (with the three cataphile whimpers), attribution and selected zipper/cloth stay in sync');
 }
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Catacombs — listening room</title>
-<meta name="description" content="Listen to every Catacombs sound, compare the chest, cloth and inventory candidates, and keep notes.">
+<meta name="description" content="Listen to every Catacombs sound, compare the chest, cloth, inventory and whimper candidates, and keep notes.">
 <style>
 :root{color-scheme:dark;--bg:#151613;--paper:#20211c;--line:#424538;--ink:#e1dfcf;--dim:#aaa998;--light:#d5c38f;--green:#bac5a2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}main{max-width:1000px;margin:auto;padding:28px 20px 90px}a{color:var(--light);text-underline-offset:4px}header{padding:25px 0 24px;border-bottom:1px solid var(--line)}.eyebrow,.meta,button,input,select,label,.count,summary{font:13px/1.5 ui-monospace,Consolas,monospace}.eyebrow{color:var(--dim);letter-spacing:.14em;text-transform:uppercase}h1{font-weight:400;font-size:clamp(34px,7vw,52px);line-height:1.1;margin:12px 0}h2{font-size:23px;font-weight:400;margin:38px 0 6px}h3{font-size:21px;font-weight:400;margin:0}p{margin:8px 0}.dim,.meta{color:var(--dim)}.intro{max-width:68ch}.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tools input[type=search]{flex:1;min-width:180px}.tools label{display:flex;align-items:center;gap:10px}.tools input[type=range]{width:100px;accent-color:var(--light)}input,select,textarea{background:#11120f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px;font:inherit}input[type=search],select{min-height:44px}button{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:3px;background:#2c3025;color:var(--ink);padding:9px 12px;cursor:pointer}button:hover{border-color:var(--light)}button.active{background:var(--light);color:var(--bg);border-color:var(--light)}button.mix{border-color:#8e957a;color:var(--green)}button.mix.active{color:var(--bg)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--light);outline-offset:3px}.status{min-height:24px;margin:10px 0;color:var(--light);font:13px/1.5 ui-monospace,Consolas,monospace}.card{background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:18px;margin:12px 0}.card.rated{border-left:3px solid var(--light)}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.identity{min-width:0}.plays{display:flex;flex-wrap:wrap;gap:7px;align-items:center;flex-shrink:0;max-width:45%;justify-content:flex-end}.about{margin-top:7px;max-width:72ch}.meta{font-size:12px;overflow-wrap:anywhere}.source{margin-top:12px}.source a{color:var(--dim)}details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim)}.notes{display:flex;gap:10px;flex-wrap:wrap}.notes select{flex:0 0 170px}.notes textarea{flex:1;min-width:200px;min-height:68px;resize:vertical;font-size:16px}.file{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--dim);overflow-wrap:anywhere}.footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}.footer p{flex:1;min-width:220px}.export{display:block;width:100%;min-height:160px;margin-top:14px;font:14px/1.5 ui-monospace,Consolas,monospace}[hidden]{display:none!important}.empty{padding:30px 0;color:var(--dim)}@media(max-width:600px){main{padding:18px 14px 70px}.head{display:block}.plays{max-width:100%;justify-content:flex-start;margin-top:14px}.tools{position:static}.tools input[type=search]{flex-basis:100%}.tools select{flex:1}.notes textarea{min-width:0;flex-basis:100%}.card{padding:15px}}
 #seek-label{flex-basis:100%;gap:12px}#seek{flex:1;min-width:120px;min-height:44px}#clock{min-width:100px}
@@ -17,12 +17,12 @@
 <header>
 <div class="eyebrow">Sound review · Catacombs</div>
 <h1>The listening room</h1>
-<p class="intro">Every sound the game has, with its purpose and each recording on its own button. Compare the chest, cloth and inventory candidates below, and leave notes beside anything you want changed.</p>
+<p class="intro">Every sound the game has, with its purpose and each recording on its own button. Compare the chest, cloth, inventory and whimper candidates below, and leave notes beside anything you want changed.</p>
 <p class="dim intro">Game mix uses the game's playback and current levels. Clip buttons play the individual recording at your listening volume. Loops stop after eight seconds. Nothing plays until you press a button.</p>
 </header>
 <div class="tools">
 <input id="search" type="search" placeholder="Find footsteps, backpack, Choir…" aria-label="Find sounds">
-<select id="group" aria-label="Sound group"><option value="all">Everything</option><option value="footsteps">Player footsteps</option><option value="handling">Backpack &amp; handling</option><option value="combat">Impacts &amp; injury</option><option value="environment">Ambience</option><option value="music">Music</option><option value="residents">Residents</option><option value="candidates">Handling candidates</option></select>
+<select id="group" aria-label="Sound group"><option value="all">Everything</option><option value="footsteps">Player footsteps</option><option value="handling">Backpack &amp; handling</option><option value="combat">Impacts &amp; injury</option><option value="environment">Ambience</option><option value="music">Music</option><option value="residents">Residents</option><option value="candidates">Candidates</option></select>
 <label>Volume <input id="volume" type="range" min="0" max="100" value="70" aria-label="Listening volume"></label>
 <button id="stop" type="button">Stop all</button>
 <label id="seek-label" hidden>Position <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Recording position"><output id="clock">0:00</output></label>
@@ -32,7 +32,7 @@
 <p id="game-count" class="meta"></p>
 <div id="game"></div>
 <section id="candidate-section">
-<h2>Handling candidates</h2>
+<h2>Candidates</h2>
 <p class="intro dim">From OwlishMedia's <a href="https://opengameart.org/content/202-more-sound-effects">202 More Sound Effects</a>. Also includes the six selected Inventory Sound Effects by artisticdude. The door pack numbers its door/key recordings without naming individual actions. These are choices to audition, not extra game sounds. Mark “Use this” and say which action it fits. Cloth 04 and 05 already supply the game's short fabric cuts.</p>
 <div id="candidates"></div>
 </section>
@@ -191,8 +191,8 @@
     }
   }
   for (const candidate of library.candidates) {
-    const id = candidate.file.split("/").at(-1).replace(".wav", ""), name = candidate.group === "inventory" ? "Inventory · " + title(candidate.label) : (candidate.group === "cloth" ? "Cloth " : "Door / key ") + id.split("-").at(-1);
-    const row = makeCard("candidate-" + id, name, candidate.group === "inventory" ? "From artisticdude's Inventory Sound Effects. Applicable cloth, leather and metal takes are used in game; coin/trade sounds remain audition choices." : candidate.group === "cloth" ? "Fabric candidate from the pack. Compare with the game's short cloth cuts." : "Numbered door/key candidate. Mark the one you want for opening a chest.", "candidates", candidate.source, $("candidates"));
+    const id = candidate.file.split("/").at(-1).replace(".wav", ""), name = candidate.group === "inventory" ? "Inventory · " + title(candidate.label) : candidate.group === "whimper" ? "Cataphile whimper " + id.split("-").at(-1) : (candidate.group === "cloth" ? "Cloth " : "Door / key ") + id.split("-").at(-1);
+    const row = makeCard("candidate-" + id, name, candidate.group === "inventory" ? "From artisticdude's Inventory Sound Effects. Applicable cloth, leather and metal takes are used in game; coin/trade sounds remain audition choices." : candidate.group === "whimper" ? "A rough cataphile running off after you hit him. Whole recording; mark the one you want and it gets cut to fit." : candidate.group === "cloth" ? "Fabric candidate from the pack. Compare with the game's short cloth cuts." : "Numbered door/key candidate. Mark the one you want for opening a chest.", "candidates", candidate.source, $("candidates"));
     row.files.push(candidate.file); button("Play clip", name + " candidate", row.plays, b => playFile(candidate.file, name + " · candidate", b));
     const detail = document.createElement("p"); detail.className = "file"; detail.textContent = candidate.member; row.details.append(detail);
   }

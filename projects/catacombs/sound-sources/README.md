@@ -5,10 +5,10 @@ Ric selected footsteps, zipper, floor/title music, water, chalk, pages and inven
 This folder holds unchanged audition/source material. Selected edits ship in
 [../sounds/](../sounds/CREDITS.md), following Ric's implementation authorization.
 
-Downloaded **181 of 181 current sources/packs**
-(229.2 MiB). The 9 retired checklist references are excluded.
+Downloaded **184 of 184 current sources/packs**
+(229.4 MiB). The 9 retired checklist references are excluded.
 
-Versions: 157 Freesound HQ MP3 previews, 2 BigSoundBank player MP3s, 16 original recordings, and 6 audio ZIPs containing 394 clips.
+Versions: 160 Freesound HQ MP3 previews, 2 BigSoundBank player MP3s, 16 original recordings, and 6 audio ZIPs containing 394 clips.
 
 **Format matters:** Freesound files marked `public-hq-mp3` are the public
 high-quality MP3 previews, not the original uploaded WAV/AIFF/FLAC files.
@@ -31,7 +31,7 @@ music conversions and attribution notices are in the game's sound credits.
 [S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).
 
 `files/` is local and gitignored. The manifest, index and downloader are tracked.
-100 sources supply 197 trimmed game clips. Other candidates remain unassigned.
+100 sources supply 217 trimmed game clips. Other candidates remain unassigned.
 Final casting/listening approval, exit music and unimplemented interactions remain open.
 
 To resume missing downloads or verify/reuse files already present, run from the repo root:
@@ -217,14 +217,17 @@ It uses Python 3 and the standard library, with three concurrent transfers.
 | [S177](https://opengameart.org/content/braindead) | [Braindead](files/S177__braindead__original.mp3) | original | Kim Lightyear (KLY) | [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [S178](https://opengameart.org/content/ancient-caverns-horror-ambient-loop) | [Ancient Caverns Horror Ambient Loop](files/S178__ancient-caverns-horror-ambient-loop__original.ogg) | original | congusbongus | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S179](https://opengameart.org/content/crypt) | [Crypt](files/S179__crypt__original.mp3) | original | Machine | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [S180](https://opengameart.org/content/ambient-water-drips) | [Ambient Water Drips 4](files/S180__ambient-water-drips__original.flac) | original | Blender Foundation | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [S181](https://opengameart.org/content/drawing-with-chalk) | [Drawing with chalk 1](files/S181__drawing-with-chalk__original.mp3) | original | sinny | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| [S182](https://opengameart.org/content/drawing-with-chalk) | [Drawing with chalk 2](files/S182__drawing-with-chalk__2__original.mp3) | original | sinny | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S180](https://opengameart.org/content/ambient-water-drips) | [Ambient Water Drips 4](files/S180__Ambient-Water-Drips-4__original.flac) | original | Blender Foundation | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [S181](https://opengameart.org/content/drawing-with-chalk) | [Drawing with chalk 1](files/S181__Drawing-with-chalk-1__original.mp3) | original | sinny | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S182](https://opengameart.org/content/drawing-with-chalk) | [Drawing with chalk 2](files/S182__Drawing-with-chalk-2__original.mp3) | original | sinny | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S183](https://opengameart.org/content/the-messy-feast) | [The Messy Feast](files/S183__the-messy-feast__original.mp3) | original | Eldritch Grim | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| [S184](https://opengameart.org/content/page-flips) | [Page Flips](files/S184__page-flips__original.zip) | original-pack | Wandering Door Games | [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| [S185](https://opengameart.org/content/inventory-sound-effects) | [Inventory Sound Effects](files/S185__inventory-sound-effects__original.zip) | original-pack | artisticdude | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [S186](https://opengameart.org/content/spelunkers-anthem-cave-theme) | [Spelunker's Anthem (Cave Theme)](files/S186__spelunkers-anthem-cave-theme__original.mp3) | original | Insydnis | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| [S188](https://opengameart.org/content/zombie-skeleton-monster-voice-effects) | [Zombie Skeleton Monster Voice Effects](files/S188__zombie-skeleton-monster-voice-effects__original.zip) | original-pack | ArcadeParty | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| [S189](https://opengameart.org/content/male-gruntyelling-sounds) | [Male Grunt Yelling Sounds](files/S189__male-gruntyelling-sounds__original.zip) | original-pack | HaelDB | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S184](https://opengameart.org/content/page-flips) | [Page Flips](files/S184__Page-Flips__original-pack.zip) | original-pack | Wandering Door Games | [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [S185](https://opengameart.org/content/inventory-sound-effects) | [Inventory Sound Effects](files/S185__Inventory-Sound-Effects__original-pack.zip) | original-pack | artisticdude | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [S186](https://opengameart.org/content/spelunkers-anthem-cave-theme) | [Spelunker's Anthem (Cave Theme)](files/S186__Spelunker-s-Anthem-Cave-Theme__original.mp3) | original | Insydnis | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [S188](https://opengameart.org/content/zombie-skeleton-monster-voice-effects) | [Zombie Skeleton Monster Voice Effects](files/S188__Zombie-Skeleton-Monster-Voice-Effects__original-pack.zip) | original-pack | ArcadeParty | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S189](https://opengameart.org/content/male-gruntyelling-sounds) | [Male Grunt Yelling Sounds](files/S189__Male-Grunt-Yelling-Sounds__original-pack.zip) | original-pack | HaelDB | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S187](https://freesound.org/people/RP1312/sounds/350616/) | [2016.07.22 Bell Single 01.wav](files/S187__2016.07.22-Bell-Single-01.wav__public-hq-mp3.mp3) | public-hq-mp3 | RP1312 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S190](https://freesound.org/people/Robinhood76/sounds/60521/) | [00363 voice shouting stop.wav](files/S190__00363-voice-shouting-stop.wav__public-hq-mp3.mp3) | public-hq-mp3 | Robinhood76 | [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| [S191](https://freesound.org/people/Drkvixn91/sounds/318077/) | [Whimper_Gasp_1_Male](files/S191__Whimper_Gasp_1_Male__public-hq-mp3.mp3) | public-hq-mp3 | Drkvixn91 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S192](https://freesound.org/people/SnowFightStudios/sounds/643669/) | [Man sobbing, crying, or whimpering.mp3](files/S192__Man-sobbing-crying-or-whimpering.mp3__public-hq-mp3.mp3) | public-hq-mp3 | SnowFightStudios | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S193](https://freesound.org/people/Reitanna/sounds/344039/) | [whimpering oh god.wav](files/S193__whimpering-oh-god.wav__public-hq-mp3.mp3) | public-hq-mp3 | Reitanna | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

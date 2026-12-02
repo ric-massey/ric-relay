@@ -381,6 +381,19 @@ def main():
                     "-map_metadata", "-1", str(candidates / name)], input=archive.read(member), check=True)
                 previews.append({"file": "candidates/" + name, "source": "S185", "member": member,
                     "group": "inventory", "label": label.replace("-", " "), "sha256": hashlib.sha256((candidates / name).read_bytes()).hexdigest()})
+    # A rough cataphile whimpers as he runs off after being hit (Ric, 2026-12-02: "Screaming if attacking
+    # wimpering if hiding"). Three whole recordings to choose from; none plays in the game until Ric picks one.
+    if "cataphile-shout" in selected or not any(p["group"] == "whimper" for p in previews):
+        previews = [p for p in previews if p["group"] != "whimper"]
+        for number, sid in enumerate(("S191", "S192", "S193"), 1):
+            source = sources[sid]; path = ROOT / "sound-sources" / source["file"]["path"]
+            if hashlib.sha256(path.read_bytes()).hexdigest() != source["file"]["sha256"]:
+                raise ValueError("Source checksum changed: " + sid)
+            name = f"whimper-{number:02d}.wav"
+            subprocess.run([args.ffmpeg, "-v", "error", "-y", "-i", str(path), "-ac", "1", "-ar", "22050",
+                "-map_metadata", "-1", str(candidates / name)], check=True)
+            previews.append({"file": "candidates/" + name, "source": sid, "member": source["title"],
+                "group": "whimper", "sha256": hashlib.sha256((candidates / name).read_bytes()).hexdigest()})
     candidate_index.write_text(json.dumps(previews, indent=2) + "\n", encoding="utf-8")
 
     library = {"clips": records, "candidates": previews,

@@ -23,7 +23,7 @@ Ric subsequently authorized downloads (2026-12-01: "Download all of them please"
 [sound-sources/README.md](sound-sources/README.md) indexes the local candidates and
 [sound-sources/manifest.json](sound-sources/manifest.json) records sources, creators,
 licenses, cue mappings, download versions, sizes and checksums.
-All 181 currently assigned sources/packs are downloaded (229.2 MiB), including the
+All 184 currently assigned sources/packs are downloaded (229.4 MiB), including the
 90-clip female voice pack; file checksums, audio structure and archive CRCs passed.
 `sound-sources/download.py` resumes downloads from current checklist assignments;
 `sound-sources/files/` is gitignored audition material. Freesound files are public
@@ -689,7 +689,8 @@ The rest of the second floor that needs no words:
     off watching him and you walk, as anybody does who goes where he is not looking.
   - **His voice** (2026-12-02, Ric: "Screaming if attacking wimpering if hiding"): a rough one screams as he comes
     at you and with every swing (the human yells), and runs, not walks, while he chases. Running off after you hit
-    him he is to whimper; until Ric picks the recording he is silent there (the yell that used to play is moved to
+    him he is to whimper; until Ric picks one of the three CC0 recordings in the listening room's candidates (S191–S193,
+    downloaded 2026-12-02, Ric: "Yep") he is silent there (the yell that used to play is moved to
     the attack).
   - **His look is being redrawn**: he was your body, pack and all, in another coat, and Ric took one for the
     Borrowed. `docs/mockups/catacombs/cataphiles.html` shows a caving helmet, coveralls and a satchel at the hip

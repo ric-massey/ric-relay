@@ -452,5 +452,26 @@
     "group": "inventory",
     "label": "turn page",
     "sha256": "d9cdc087b8669c0718ac2cad3568d2e506f72853f0711511046c4a6190965ef9"
+  },
+  {
+    "file": "candidates/whimper-01.wav",
+    "source": "S191",
+    "member": "Whimper_Gasp_1_Male",
+    "group": "whimper",
+    "sha256": "c9cc20edb5d0b031aca55e9c53643b1226e39f9af263ccf0253631550cc372f7"
+  },
+  {
+    "file": "candidates/whimper-02.wav",
+    "source": "S192",
+    "member": "Man sobbing, crying, or whimpering.mp3",
+    "group": "whimper",
+    "sha256": "c854ea04a2a08ed38f44722f442e226d7d6092e929c6d2af1a7e14fa33c337af"
+  },
+  {
+    "file": "candidates/whimper-03.wav",
+    "source": "S193",
+    "member": "whimpering oh god.wav",
+    "group": "whimper",
+    "sha256": "777929e8d07c6b9f1f609c1fc455bc832a5bc9cad798e23ab49b2a48cfd63f20"
   }
 ]
