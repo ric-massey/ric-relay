@@ -206,7 +206,7 @@
     // (and so is one the pack closes on, when he is hit: it was never let go of, so it is not put down)
     const letGo = () => { if (!drag) return; if (drag.ghost) { drag.ghost.remove(); drag.from.style.opacity = ""; } drag = null; };
     addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.pid) letGo(); });
-    marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; world.me.mark = b.dataset.m; hooks.marked(b.dataset.m); });
+    marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; hooks.marked(b.dataset.m);   /* the page sets it (index.html `act`), so it is the same step for everybody in a server */ });
     /* A page taken out of the pack is looked at, not drawn on. */
     let viewing = null;
 

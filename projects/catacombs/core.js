@@ -121,7 +121,7 @@
   function create(map, opts = {}) {
     const seed = opts.seed == null ? 1859 : opts.seed, S = map.scale, levels = Ground.create(map, seed, RULES), END = Ground.END;
     // the tunnels are fixed; what is lying in them is this world's own
-    const game = opts.game == null ? seed : opts.game;
+    let game = opts.game == null ? seed : opts.game;   // `let`: a world joined over the network takes the host's (load)
     const ramp = { top: map.ramp.top.map(v => v / S), at: map.ramp.switch.map(v => v / S) }, end = map.ramp.end.map(v => v / S);
     const rd = [end[0] - ramp.top[0], end[1] - ramp.top[1]], rl = Math.hypot(...rd); rd[0] /= rl; rd[1] /= rl;
     const places = map.places.filter(p => !map.entrances.some(e => e.px === p.x && e.py === p.y)).map(p => ({ ...p, x: p.x / S, y: p.y / S, id: `${p.kind}${p.x},${p.y}` }));
@@ -728,7 +728,7 @@
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
-    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, game, h32: Ground.h32,
+    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
       ripples, lightOf,
       /* the light in hand has gone flat (not switched off): what the one who hums waits for */
@@ -742,7 +742,28 @@
       drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); },
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
       wayUp: (L, x, y) => { let best = null, bd = 1e9; const c = L === 0 ? entrances : levels[L].around(x, y, 45).filter(o => o.kind === "well" && o.to < L); for (const o of c) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = [o.x, o.y]; } } return best; } }) : null;
-    return { RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    /* The world as it stands, as plain data, and put back (multiplayer, 2026-12-01). Everybody in a game runs the same
+       world from the same inputs (index.html), so somebody joining one already going is handed this, and so is anybody
+       whose copy has drifted from the host's. The tunnels are not in it: they come from the seed. Everything that the
+       rules change is, and `load` puts it back into the objects the rules already hold, so nothing keeps an old one.
+       test/save.test.mjs runs a saved world and the original on side by side and holds them equal. */
+    const put = (o, v) => { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, v); };
+    const fill = (a, v) => a.splice(0, a.length, ...v);
+    function save() {
+      return JSON.stringify({ v: 1, game, time, rs, made, refillAt, players, blood, prints, ripples, marks, flying, dropped, thing, wisp,
+        taken: [...taken], searched: [...searched], boxes: [...boxes], fills: [...fills], mobs: mobs ? mobs.save() : null });
+    }
+    function load(text) {
+      const s = JSON.parse(text); if (s.v !== 1) throw new Error("not a world this game can read");
+      game = s.game; time = s.time; rs = s.rs; made = s.made; refillAt = s.refillAt; events.length = 0;
+      s.players.forEach((q, i) => { if (players[i]) put(players[i], q); else players.push(q); }); players.length = s.players.length;
+      fill(blood, s.blood); fill(prints, s.prints); fill(ripples, s.ripples); fill(marks, s.marks); fill(flying, s.flying); fill(dropped, s.dropped);
+      put(thing, s.thing); put(wisp, s.wisp);
+      taken.clear(); for (const k of s.taken) taken.add(k); searched.clear(); for (const k of s.searched) searched.add(k);
+      boxes.clear(); for (const [k, v] of s.boxes) boxes.set(k, v); fills.clear(); for (const [k, v] of s.fills) fills.set(k, v);
+      if (mobs && s.mobs) mobs.load(s.mobs);
+    }
+    return { save, load, RULES, levels, places, players, me, join, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

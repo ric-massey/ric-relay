@@ -1,0 +1,220 @@
+/* Catacombs — playing together (2026-12-01)
+   ────────────────────────────────────────────────────────────────────────────
+   Ric: "do what kondrite does". So it is KONDRITE's way exactly: somebody presses Create server, their own page is
+   the server, and it is in everybody's list until they close it; anybody presses Multiplayer, clicks it and is in. No
+   accounts and no password. The connection is KONDRITE's own (`../kondrite/net.js`, WebRTC straight between the
+   browsers) and so is the list (KONDRITE's room service, with these rooms marked `mode: "catacombs"`, which KONDRITE's
+   own lobby leaves out). Nothing here was deployed for it.
+
+   How the world is shared: everybody runs the same world. Its rules (core.js) do exactly the same thing from the same
+   inputs on any machine with the same JavaScript engine (test/save.test.mjs), so what crosses the wire is not the
+   world but what people did to it: each step's movement for every player, and every action (a light, a swing, a
+   search, a shaft). The host's page decides the order, a step at a time, and every guest plays the same steps in the
+   same order. Somebody who joins a game already going is handed the world as it stands (`world.save`) first.
+
+   Different browsers can disagree in the last bit of a sine, and the world would slowly come apart between them, so
+   every two seconds the host sends a fingerprint of its world and a guest whose copy no longer matches asks for the
+   whole of it again. That is also the only thing that can move a guest's world by itself.
+
+   The two halves: `Lockstep` (no network, no page — test/multi.test.mjs drives a host and two guests over a pretend
+   wire) and `page`, the lobby and the wire, which only a browser has.                                            */
+(function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.CatacombsMulti = make(); })(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const DT = 1 / 120, CHECK = 240, PACE = ["walk", "hurry", "careful"], IDLE = [0, 0, null, 0, 0], CHUNK = 48000, MAX = 8;
+
+  /* What travels for one player's step, and what the rules are given from it. Rounded, because the host has to give
+     its own rules exactly what it sends everybody else. */
+  const pack = i => !i ? IDLE : [Math.round((+i.mx || 0) * 1000) / 1000, Math.round((+i.my || 0) * 1000) / 1000, i.look == null || !isFinite(i.look) ? null : Math.round(i.look * 1e4) / 1e4, Math.max(0, PACE.indexOf(i.pace)), i.busy ? 1 : 0];
+  const unpack = a => ({ mx: a[0], my: a[1], look: a[2], pace: PACE[a[3]] || "walk" });
+  const okIn = a => Array.isArray(a) && a.length === 5 && [0, 1, 3, 4].every(k => typeof a[k] === "number" && isFinite(a[k])) && (a[2] === null || (typeof a[2] === "number" && isFinite(a[2]))) && Math.hypot(a[0], a[1]) <= 1.01;
+  /* A fingerprint of a world, to notice two copies drifting apart. */
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  /* What a guest is told an action came to. The rules sometimes answer with one of their own objects; only whether
+     there was one goes back. */
+  const plain = r => r === undefined ? null : r && typeof r === "object" && !Array.isArray(r) ? true : r;
+
+  /* Everything a person can do to the world, by name, so it can be sent. The page does them only through here, alone
+     or not (index.html `act`); `join` and `leave` are the host's, and a guest asking for one is ignored. */
+  function actions(world) {
+    const DO = {
+      toggle: p => world.toggle(p), use: p => world.use(p), swing: p => world.swing(p), chalk: p => world.chalk(p), mark: p => world.mark(p),
+      hurl: (p, id) => world.hurl(p, id), change: p => world.change(p), light: (p, id) => world.light(p, id),
+      patch: (p, id) => { const t = p.bag.find(q => q.id === id), r = t ? world.patch(p, t) : null; return [r == null ? null : r, t ? t.left : 0]; },
+      grab: (p, k) => world.grab(p, k), drop: (p, id) => world.putDown(p, id), stow: (p, what, more) => what === "page" && world.stow(p, "page", more),
+      leaveOff: p => world.leaveOff(p), down: (p, id) => world.goDown(p, id), up: (p, how) => world.goUp(p, how === "end" ? "end" : "quit"),
+      choose: (p, k) => world.mobs && world.mobs.choose(p, k), dial: (p, v) => world.mobs && world.mobs.dial(p, String(v).slice(0, 3)),
+      setMark: (p, m) => { if (world.MARKS.includes(m)) p.mark = m; },
+      join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "left"); }
+    };
+    DO.join.host = DO.leave.host = true; return DO;
+  }
+
+  /* One step of the shared world: the actions first, in the order the host took them, then everybody's movement. */
+  function step(world, DO, cmds, ins, told) {
+    for (const c of cmds) { const f = DO[c[1]], p = c[0] < 0 ? null : world.players[c[0]]; let r = null; if (f && (p || c[0] < 0)) { try { r = f(p, ...(c[2] || [])); } catch (e) { r = null; } } if (told) told(c, r); }
+    const all = world.players.map((p, i) => { const a = ins[i] || IDLE; p.busy = !!a[4]; return unpack(a); });
+    world.tick(DT, all);
+  }
+
+  /* ---- the host: keeps the clock and the order ---- */
+  function host(world, DO, send) {
+    const H = { k: 0, links: new Set(), queue: [], inputs: [], recs: [] };
+    /* `link` is whatever the wire calls one person; `send(link, msg, reliable)` gets it there. */
+    H.add = link => { link.pid = null; link.from = null; link.seq = new Map(); H.links.add(link); H.queue.push([-1, "join", [], link]); };
+    H.drop = link => { if (!H.links.delete(link)) return; if (link.pid != null) H.queue.push([link.pid, "leave", []]); };
+    /* The host's own actions go in the same queue as everybody else's, so they happen at the same step everywhere. */
+    H.act = (name, args, done) => H.queue.push([world.me.id, name, args || [], null, done]);
+    H.receive = (link, m) => {
+      if (!m || !H.links.has(link)) return;
+      if (m.t === "in" && link.pid != null && okIn(m.i)) H.inputs[link.pid] = m.i;
+      else if (m.t === "do" && link.pid != null && typeof m.n === "string" && DO[m.n] && !DO[m.n].host && Array.isArray(m.a) && m.a.length <= 3) H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
+      else if (m.t === "sync") link.want = true;
+    };
+    /* One step, with the host's own movement. */
+    H.tick = mine => {
+      const cmds = H.queue.splice(0), done = [];
+      // somebody coming in, or asking for the world again, is given it as it stands before this step
+      let snap = null; for (const l of H.links) if (l.want || cmds.some(c => c[3] === l && c[1] === "join")) { snap = snap || world.save(); l.want = false; l.snap = { k: H.k, save: snap }; l.from = H.k; }
+      const ins = world.players.map((p, i) => i === world.me.id ? pack(mine) : H.inputs[i] || IDLE);
+      step(world, DO, cmds, ins, (c, r) => {
+        if (c[1] === "join" && c[3] && r) { c[3].pid = r.id; c[3].you = r.id; }
+        if (c[4]) done.push([c[4], r]); else if (c[3] && c[5] != null) (c[3].res = c[3].res || []).push([c[5], plain(r)]);
+      });
+      H.k++; const rec = [cmds.map(c => [c[0], c[1], c[2]]), ins]; if (H.k % CHECK === 0) rec.push(hash(world.save())); H.recs.push(rec);
+      for (const [f, r] of done) f(r);
+    };
+    /* After the steps of a frame: everybody is sent what they have not had. */
+    H.flush = () => {
+      const recs = H.recs.splice(0), first = H.k - recs.length + 1;
+      for (const l of H.links) {
+        if (l.snap) { const s = l.snap.save, n = Math.ceil(s.length / CHUNK); for (let i = 0; i < n; i++) send(l, { t: "w", k: l.snap.k, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) }, true); l.snap = null; }
+        if (l.from == null) continue;
+        const mine = []; let last = null;
+        for (let j = 0; j < recs.length; j++) { if (first + j <= l.from) continue; const [c, ins, h] = recs[j], same = last && ins.length === last.length && ins.every((a, i) => a === last[i] || (a && last[i] && a.every((v, q) => v === last[i][q]))); mine.push(h == null ? [c, same ? 0 : ins] : [c, same ? 0 : ins, h]); last = ins; }
+        if (mine.length) send(l, { t: "f", k: Math.max(first, l.from + 1), r: mine }, true);
+        if (l.you != null) { send(l, { t: "you", pid: l.you }, true); l.you = null; }
+        if (l.res) { for (const [s, v] of l.res) send(l, { t: "r", s, v }, true); l.res = null; }
+      }
+    };
+    H.people = () => 1 + [...H.links].filter(l => l.pid != null).length;
+    return H;
+  }
+
+  /* ---- a guest: plays the host's steps ---- */
+  function guest(world, DO, send, hooks = {}) {
+    const G = { k: -1, ready: false, pid: null, inbox: [], parts: [], waiting: new Map(), seq: 0, sent: null, sentAt: -1e9 };
+    G.receive = m => {
+      if (!m) return;
+      if (m.t === "w") { if (m.i === 0) G.parts = []; G.parts[m.i] = m.d; if (G.parts.filter(x => x != null).length === m.n) { world.load(G.parts.join("")); G.parts = []; G.k = m.k; G.ready = true; if (G.pid != null) world.me = world.players[G.pid]; } }
+      else if (m.t === "you") { G.pid = m.pid; G.pending = true; }
+      else if (m.t === "f") G.inbox.push(m);
+      else if (m.t === "r") { const f = G.waiting.get(m.s); G.waiting.delete(m.s); if (f) f(m.v); }
+    };
+    /* Play every step that has come in. Returns how many. */
+    G.pump = () => {
+      let n = 0;
+      while (G.inbox.length) {
+        const m = G.inbox.shift(); if (!G.ready) continue; let ins = null;
+        for (let j = 0; j < m.r.length; j++) {
+          const k = m.k + j, [c, i, h] = m.r[j]; if (i !== 0) ins = i; if (k <= G.k) continue;
+          if (k !== G.k + 1 || !ins) { G.ready = false; G.inbox.length = 0; send({ t: "sync" }, true); return n; }
+          step(world, DO, c, ins); G.k = k; n++;
+          if (h != null && hash(world.save()) !== h) { G.ready = false; G.inbox.length = 0; send({ t: "sync" }, true); if (hooks.drift) hooks.drift(k); return n; }
+        }
+      }
+      // told who we are once the step that made us has been played here
+      if (G.pending && G.ready && world.players[G.pid]) { G.pending = false; world.me = world.players[G.pid]; if (hooks.you) hooks.you(G.pid); }
+      return n;
+    };
+    G.act = (name, args, done) => { const s = ++G.seq; if (done) G.waiting.set(s, done); send({ t: "do", s, n: name, a: args || [] }, true); };
+    /* Our own movement, whenever it changes and a few times a second besides, on the fast channel that may lose it. */
+    G.input = (i, now) => { const a = pack(i), j = JSON.stringify(a); if (j !== G.sent || now - G.sentAt > 150) { G.sent = j; G.sentAt = now; send({ t: "in", i: a }, false); } };
+    return G;
+  }
+
+  /* ════ the page: the list, the wire, and keeping the server going in a background tab ════ */
+  const ROOM_HOST = "https://kondrite-rooms.rmbuster82.workers.dev";
+  function page(o) {
+    const N = (typeof self !== "undefined" ? self : globalThis).KondriteNet; if (!N || !N.supported || typeof fetch !== "function") return null;
+    const $ = i => document.getElementById(i);
+    /* `?rooms=` points at a local room runner for testing, loopback only, as in KONDRITE's lobby. */
+    const SERVICE = (() => { const a = (new URLSearchParams(location.search).get("rooms") || "").trim(); try { const u = new URL(a); if (/^https?:$/.test(u.protocol) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)) return a.replace(/\/+$/, ""); } catch (e) {} return ROOM_HOST; })();
+    const get = (p, opts) => fetch(SERVICE + p, Object.assign({ signal: AbortSignal.timeout(6000), cache: "no-store" }, opts));
+    const post = (p, body) => get(p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const hostKey = (() => { const make = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); try { let k = localStorage.getItem("catacombs.hostkey.v1"); if (!k) { k = make(); localStorage.setItem("catacombs.hostkey.v1", k); } return k; } catch (e) { return make(); } })();
+    let ice = null; const iceReady = () => ice || (ice = get("/ice").then(r => r.ok ? r.json() : null).then(d => d && N.setIce(d.iceServers)).catch(() => false));
+    const M = { role: null, H: null, G: null, title: "" };
+    const say = (s, bad) => { const e = $("mnote"); e.textContent = s; e.classList.toggle("bad", !!bad); };
+
+    /* A clock that keeps going in a background tab (a page's own timers slow to once a second or worse there), so the
+       server's world does not stop for everybody when its host looks at another tab. KONDRITE does the same. */
+    let beat = null; try { beat = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 50)"], { type: "text/javascript" }))); } catch (e) {}
+    let beatAt = 0, roomAt = 0;
+    /* "Not drawing" rather than "hidden": a minimized or covered window can say it is visible and still get no frames. */
+    if (beat) beat.onmessage = () => { const now = performance.now(); if (M.role && (document.hidden || now - o.drawn() > 250)) o.pump(Math.min(.25, (now - (beatAt || now)) / 1000)); beatAt = now; if (M.role === "host" && now - roomAt > 2000) { roomAt = now; hostBeat(); } };
+    else setInterval(() => { if (M.role === "host") hostBeat(); }, 2000);
+
+    /* ---- hosting ---- */
+    let room = "";
+    const handlers = { onOpen: l => { if (M.H) { M.H.add(l); o.changed(); } }, onMessage: (m, l) => { if (M.H) M.H.receive(l, m); }, onClose: l => { if (M.H) { M.H.drop(l); o.changed(); } } };
+    async function hostBeat() {
+      if (M.role !== "host" || !room) return; let d;
+      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: "", title: M.title, mode: "catacombs", players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
+      catch (e) { return say("Can't reach the list, so nobody can see your server just now.", true); }
+      for (const j of d.joins || []) {
+        if (N.host.links.length >= MAX - 1) continue;
+        try { await iceReady(); const made = await N.host.answer(j.offer, handlers); await post("/room/" + room + "/answer", { key: hostKey, id: j.id, answer: made.code }); } catch (e) {}
+      }
+    }
+    M.create = async name => {
+      if (M.role) return; await iceReady();
+      M.title = String(name || "").replace(/[^\p{L}\p{N} '\-!?.]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24) || "The way down";
+      room = "c" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      M.H = host(o.world(), o.DO, (l, m, rel) => l.send(m, rel)); M.role = "host"; roomAt = performance.now();
+      await hostBeat(); if (M.role !== "host") return; say(`"${M.title}" is open. It's in everybody's list while this page is.`); o.changed();
+    };
+    M.close = () => {
+      if (M.role !== "host") return; if (room) post("/room/" + room + "/close", { key: hostKey }).catch(() => {}); room = "";
+      const H = M.H; M.role = null; M.H = null; N.host.close(); for (const l of H.links) if (l.pid != null) o.DO.leave(o.world().players[l.pid]);
+      say("The server is closed. The world goes on, just you in it."); o.changed();
+    };
+
+    /* ---- the list, and going into somebody else's ---- */
+    let looking = 0;
+    async function list() {
+      try { const r = await get("/rooms"), d = await r.json(); draw((d.rooms || []).filter(x => x.mode === "catacombs")); }
+      catch (e) { draw(null); }
+    }
+    function draw(rooms) {
+      const box = $("servers"); box.textContent = "";
+      if (!rooms) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Can't reach the list of servers."; box.append(p); return; }
+      if (!rooms.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Nobody has a server open. Make one and they'll see it."; box.append(p); return; }
+      for (const s of rooms) { const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("small"); t.textContent = s.title || "A server"; n.textContent = s.players >= s.max ? "full" : s.players === 1 ? "one person" : s.players + " people"; b.append(t, n); b.disabled = s.players >= s.max || !!M.role; b.onclick = () => join(s); box.append(b); }
+    }
+    M.look = on => { clearInterval(looking); looking = 0; if (on) { list(); looking = setInterval(list, 3000); } };
+    async function join(s) {
+      if (M.role) return; M.look(false); say(`Going into "${s.title}"…`);
+      try {
+        await iceReady(); const w = o.world();
+        M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => o.joined(pid), drift: () => {} }); M.role = "guest";
+        const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
+        const r = await post("/room/" + s.id + "/join", { offer, name: "", pass: "" }), d = await r.json(); if (!r.ok) throw new Error(d.error || "That server didn't answer.");
+        for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw new Error(g.error || "That server went away."); }
+        throw new Error("That server isn't answering. They may have closed it.");
+      } catch (e) { gone(e.message || "That didn't work."); }
+    }
+    function gone(why) { if (M.role !== "guest") return; M.role = null; M.G = null; N.guest.close(); o.left(why); }
+    M.leave = () => gone("You left the server.");
+
+    /* ---- every frame (or every beat in a background tab) ---- */
+    M.tick = mine => M.H.tick(mine);
+    let counted = 0; M.flush = () => { if (!M.H) return; M.H.flush(); const n = M.H.people(); if (n !== counted) { counted = n; o.changed(); } };
+    M.act = (name, args, done) => (M.role === "host" ? M.H : M.G).act(name, args, done);
+    M.input = i => { if (M.G && M.G.pid != null) M.G.input(i, performance.now()); };
+    M.pump = () => M.G ? M.G.pump() : 0;
+    M.people = () => M.H ? M.H.people() : 0;
+    return M;   // a page closed without Close server leaves its room in the list for the 25 s the service keeps one
+  }
+
+  return { host, guest, page, actions, pack, unpack, hash, DT, CHECK };
+});

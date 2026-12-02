@@ -125,7 +125,8 @@ in `.github/checks.mjs` alongside the existing page and walk tests.
 - Invented connections are both: dug crawls on the real level, big crossings through the deep ones.
 
 - **Multiplayer only, one world.** Everybody plays the same live map, so **nothing may pause it**: menus,
-  the pack and the map all leave it running. There will be **an end** eventually. No network yet.
+  the pack and the map all leave it running. There will be **an end** eventually. Since 2026-12-01 there is a
+  network, KONDRITE's way: one world per server, which lives in its host's page (see "Playing together" below).
 - **You enter from the top.** Going in, you choose one of six real shafts on the map; you can climb back
   out of any of them and go in at another; when you die you choose again. No camps, no beds, no waking
   up down there (built and taken out 2026-11-30: "you dont start sleepinbg there"), and not sealed in.
@@ -823,6 +824,45 @@ means being shot (a sitter's `aim` and `shoot` frames, then black); the flash an
 friend's model the same frames. Then put it back on card 9 (load `table.json` into the page the way
 `bake-characters.py` loads the close-ups) and test it on a phone and a computer.
 
+## Playing together (2026-12-01)
+
+Ric looked at an always-on server (one world on the Cloudflare Worker, which would have fit the free plan) and chose
+KONDRITE's way instead, having just tried KONDRITE online: "do what kondrite does". He wanted it easy: "no accounts or
+anything", "click create server ... other people can join it without a passcode. just click multiplayer then click
+the server thats available". So:
+
+- **Multiplayer** on the title page lists the servers open now. Clicking one goes in; there is no password and no
+  name to type. **Create server** (a name is optional) makes this page the server, and it stays in everybody's list
+  while the page is open, in a background tab too. **Close server**, or closing the page, ends it; everybody else is
+  told and goes back to a world of their own.
+- **So "one world" now means one per server**, not one for everybody: a server's world lives in its host's page and
+  ends with it. That was the price of not running a server, and it is KONDRITE's.
+- **The connection and the list are KONDRITE's own**, unchanged: `../kondrite/net.js` (WebRTC straight between
+  browsers, with the TURN relay when the room service offers one) and KONDRITE's room service, where these rooms are
+  `mode: "catacombs"`. KONDRITE's lobby shows only rooms in one of its own modes, and this one only `catacombs`. Nothing
+  was deployed for it. Like KONDRITE, two people on networks that refuse each other (a school, an office, some phone
+  networks) may not connect, and are told so.
+- **Everybody runs the same world; only what people did travels** (`multi.js`). The rules give exactly the same world
+  from the same steps on any one JavaScript engine (`test/save.test.mjs`), so the host keeps the clock and the order,
+  120 steps a second, and sends each step's movement and actions; every guest plays the same steps. Somebody joining a
+  game that is going is first handed the world as it stands (`world.save()`, about 30 KB). Different browsers can
+  disagree in the last bit of a sine, so every two seconds the host sends a fingerprint of its world, and a guest whose
+  copy differs asks for the whole of it again. In the browser, a guest knocked 30 cm out of place asked once and matched.
+- **Everything a person does goes through `act` in `index.html`**, by the names in `multi.js`'s `actions`. Alone it
+  happens at once, exactly as before; in a server it happens at the next step for everybody, and what it came to is sent
+  back to whoever did it. **A new action must be added there, not called on the world from the page**, or it will
+  happen in one copy only. The chalk mark chosen in the pack is one of them, so `papers.js` no longer sets it.
+- **`core.js` `save`/`load` must hold everything the rules change.** A new piece of state that is not in them makes a
+  joined world come apart from the host's, and `test/save.test.mjs` goes red. The same goes for `mobs.js`'s.
+- A guest's own movement takes the trip to the host and back before it shows, as a KONDRITE guest's shooting does.
+- A page that stops getting frames (a background tab, or a covered window that still says it is visible) keeps a
+  server's or a guest's steps going on a worker's clock, as KONDRITE does.
+- Not done: names over people's heads, and anything shown about who is in the server beyond a count.
+
+To try it on one computer: run KONDRITE's room service (`node projects/kondrite/server/rooms.js`, port 8787) and serve
+the repo on port 8000 (the service only answers the site and localhost:8000), then open
+`http://localhost:8000/projects/catacombs/?rooms=http://localhost:8787` in two tabs.
+
 ## Files
 
 | File | What it is |
@@ -837,11 +877,14 @@ friend's model the same frames. Then put it back on card 9 (load `table.json` in
 | `closeup.js` | plays a close-up full screen (Full, Still picture or Off), browser only |
 | `closeups/` | the close-ups' pictures and `meta.js`. **Generated** by `make-closeups.mjs` from the mockup's `closeups.json`, never edited |
 | `graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
-| `index.html` | entrance, controls, menu, settings |
+| `index.html` | entrance, controls, menu, settings, the Multiplayer screen; every action goes through its `act` |
+| `multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
 | `sounds.js`, `sounds/` | playback, selected recording cuts, credits and edit record; unassigned cues stay silent |
 | `build-sounds.py` | offline cuts from the gitignored local sources; no runtime dependency |
 | `test/sounds.test.mjs` | shipped clip integrity and playback lifecycle |
 | `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about three and a half minutes on Ric's desktop |
+| `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
+| `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, dragging. Seconds |
 
 ## The map

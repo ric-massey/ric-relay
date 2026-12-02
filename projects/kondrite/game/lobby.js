@@ -651,7 +651,9 @@ async function refreshRooms() {
     const r = await roomFetch("/rooms");
     const data = await r.json();
     if (!browsing) return;
-    drawRooms(Array.isArray(data.rooms) ? data.rooms : []);
+    /* The room service's list is shared: the catacombs' servers are in it too, marked `mode: "catacombs"`
+       (projects/catacombs/multi.js). Only rooms playing one of this game's own modes are this game's. */
+    drawRooms((Array.isArray(data.rooms) ? data.rooms : []).filter(room => MODES[room.mode]));
   } catch (_) {
     if (browsing) say("Lost the room service. The list has stopped updating.", true);
   }

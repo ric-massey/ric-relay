@@ -919,8 +919,18 @@
       for (const c of state.niches) if (c.level === level && !c.out && now() - c.t < MOBS.acolyte.burn) o.push({ x: c.x, y: c.y, r: 1.3, i: .3 * (1 - .5 * (now() - c.t) / MOBS.acolyte.burn), c: 2, s: (c.x * 5.3) % 1 });
       return o;
     }
+    /* Everything above that changes as the world goes on, as plain data, and put back into the same objects (multiplayer,
+       2026-12-01: somebody joining a game already going is handed the world as it stands; core.js `save`). The objects
+       stay the ones the functions above hold, so only their contents are replaced. */
+    const put = (o, v) => { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, v); };
+    const save = () => ({ state, small, seat, claimed, owned: [...owned], touch: [...touch] });
+    function load(s) {
+      for (const k of Object.keys(state)) state[k].splice(0, state[k].length, ...(s.state[k] || []));
+      put(small, s.small); put(seat, s.seat); put(claimed, s.claimed);
+      owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
+    }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { dial, going, phoneBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { save, load, dial, going, phoneBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL };
 });

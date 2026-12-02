@@ -70,6 +70,8 @@ const SUITES = [
   ['catacombs: nobody walks through stone, four floors, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
   ['catacombs page: dying, giving up, the far light and the pack', ['projects/catacombs/test/page.test.mjs']],
   ['catacombs recorded sound and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
+  ['catacombs multiplayer: a saved world goes on exactly as the original', ['projects/catacombs/test/save.test.mjs']],
+  ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['projects/physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['projects/physics-sandbox/test/shape.test.mjs']],
   ['physics-sandbox chemistry', ['projects/physics-sandbox/test/chemistry.test.mjs']],
