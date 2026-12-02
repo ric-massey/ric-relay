@@ -150,7 +150,7 @@ void main(){
   function View(canvas, over, world, set) {
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return null;
-    const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
+    const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), way = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
     const GR = root.CatacombsGraffiti, atlas = GR.atlas();
     let U, tf, tk, ta, tt, lost = false, win = null; const fb = new Uint8Array(W0 * W0), kb = new Uint8Array(W0 * W0);
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -344,10 +344,19 @@ void main(){
     /* ?debug (2026-12-02, Ric: "when I spawn in I get a guy which follows what I do but doesn't move"): every figure
        drawn in your shape this frame, numbered on screen and listed in the corner with where the rules have it. A copy of
        you with no number on it is not anybody in the world: it is the drawing. Off unless the address asks for it. */
-    const DEBUG = typeof location !== "undefined" && /[?&]debug\b/.test(location.search); let dbgEl = null;
+    const DEBUG = typeof location !== "undefined" && /[?&]debug\b/.test(location.search); let dbgEl = null, dbgMe = null, dbgDraws = [];
+    /* ...and every picture drawn within 4 m of you, boxed and lettered, with the lines of this file that drew it (Ric's
+       copy came back with no number on it, so it is the drawing; this says which part of it). Debug only: reading the
+       stack on every draw is slow. */
+    if (DEBUG) { const real = ctx.drawImage; ctx.drawImage = function (img, ...a) {
+      if (dbgMe && (a.length === 2 || a.length === 4) && img.width >= 8) { const w = a.length === 4 ? a[2] : img.width, h = a.length === 4 ? a[3] : img.height;
+        if (Math.hypot(a[0] + w / 2 - dbgMe[0], a[1] + h / 2 - dbgMe[1]) * MM < 4) dbgDraws.push({ x: a[0], y: a[1], w, h, from: [...String(new Error().stack).matchAll(/view2d\.js:(\d+)/g)].map(m => m[1]).slice(1).join("<") }); }
+      return real.call(this, img, ...a); }; }
     function debugDraw(p, gx, gy, MS) {
       const rows = [], mark = (n, x, y, c) => { const sx = Math.round(x / MM) - gx, sy = Math.round(y / MM) - gy; ctx.fillStyle = c; ctx.fillRect(sx - 1, sy - 1, 3, 3); ctx.font = "8px monospace"; ctx.fillText(String(n), sx + 3, sy - 3); };
-      const f = v => v.toFixed(1);
+      const f = v => v.toFixed(1); dbgMe = null;
+      dbgDraws.forEach((d, i) => { const n = String.fromCharCode(65 + i % 26); ctx.strokeStyle = "#0ff"; ctx.lineWidth = 1; ctx.strokeRect(d.x + .5, d.y + .5, d.w - 1, d.h - 1); ctx.fillStyle = "#0ff"; ctx.font = "8px monospace"; ctx.fillText(n, d.x + 1, d.y + 8);
+        rows.push(`${n} drawn by line ${d.from || "?"}, ${d.w}x${d.h}, ${f((d.x + d.w / 2 - Math.round(p.x / MM) + gx) * MM)},${f((d.y + d.h / 2 - Math.round(p.y / MM) + gy) * MM)} m from you`); });
       world.players.forEach((o, i) => { rows.push(`${rows.length + 1} player ${i}${o === p ? " (you)" : ""} L${o.level} ${f(o.x)},${f(o.y)} look ${f(o.look)}${o.out ? " out" : ""}${o.climb ? " climbing" : ""}`); if (o.level === p.level && !o.out) mark(rows.length, o.x, o.y, o === p ? "#6f6" : "#f66"); });
       if (MS) for (const [k, list] of [["borrowed", MS.borrowed], ["wisp", MS.wisps], ["cataphile", MS.cataphiles]]) for (const m of list) { rows.push(`${rows.length + 1} ${k} L${m.level} ${f(m.x)},${f(m.y)} ${m.phase || ""}`); if (m.level === p.level) mark(rows.length, m.x, m.y, "#ff6"); }
       if (!dbgEl) { dbgEl = document.createElement("pre"); dbgEl.style.cssText = "position:fixed;left:8px;bottom:8px;margin:0;padding:6px 8px;background:#000c;color:#cfc;font:11px/1.3 monospace;z-index:99;pointer-events:none;max-width:60vw;white-space:pre-wrap"; document.body.append(dbgEl); }
@@ -381,7 +390,7 @@ void main(){
       // metres across the short side of the screen; a phone gets closer
       const px = Math.max(Math.min(innerWidth, innerHeight) / s.across, 41), W = Math.ceil(innerWidth / px / MM) + 2, H = Math.ceil(innerHeight / px / MM) + 2;
       for (const c of [canvas, over, alb]) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } }
-      const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2), dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
+      const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2); if (DEBUG) { dbgDraws = []; dbgMe = [Math.round(p.x / MM) - gx, Math.round(p.y / MM) - gy]; } const dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
       for (const c of [canvas, over]) { c.style.width = W * MM * px + "px"; c.style.height = H * MM * px + "px"; c.style.transform = `translate(${dx}px,${dy}px)`; }
       load(l, p.level, p.x, p.y); const li = world.lights(p);
       const reach = Math.hypot(W, H) * MM / 2 + 1, near = l.around(p.x, p.y, reach + 2);
@@ -406,10 +415,12 @@ void main(){
          drawn, the way out at the entrance could come up as whatever that canvas held then: him,
          standing where he came in, turning as he turns. Copying each onto a canvas of its own first did not cure
          it on an iPhone (Ric's screenshots, 5 pm the same day), so nothing is held at all now: each is painted at
-         the moment it is drawn, as every figure is, and nothing comes between the painting and the drawing. */
+         the moment it is drawn, as every figure is, and nothing comes between the painting and the drawing. That did not
+         cure it either (5:55 pm, ?debug on: a copy with no number, a metre from him, where the hole is), so the way out
+         has a painter of its own (`way`) that never paints anybody: whatever an iPhone reads from it is the hole. */
       actx.clearRect(0, 0, W, H); ctx.clearRect(0, 0, W, H); const glow = [];
       const things = near.filter(o => o.kind === "well"); for (const o of world.places) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o); for (const o of world.entrances) if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach) things.push(o);
-      for (const o of things) { if (o.kind === "way") { const b = bright(p, o.x, o.y, li) * shut * s.gain; if (b > .02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([() => paint.well(b, o.kind), o.x, o.y]); } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx); }
+      for (const o of things) { if (o.kind === "way") { const b = bright(p, o.x, o.y, li) * shut * s.gain; if (b > .02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([() => way.well(b, o.kind), o.x, o.y]); } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx); }
       steps(actx, p, gx, gy, reach); stains(actx, p, gx, gy, reach); chalked(actx, p, gx, gy, reach); heapsOn(actx, l, p, gx, gy, reach);
       const MS = world.mobs ? world.mobs.state : null, onMaw = (x, y) => MS && MS.swallower.some(m => m.level === p.level && Math.hypot(x - m.x, y - m.y) < m.r + .15);
       if (MS) cast(actx, p, gx, gy, t);
