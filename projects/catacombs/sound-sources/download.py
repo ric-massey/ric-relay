@@ -27,6 +27,13 @@ FILES = ROOT / 'files'
 HEADERS = {'User-Agent': 'CatacombsSourceDownload/1.0 (licensed audio research)',
            'Accept-Encoding': 'identity'}
 LOCK = threading.Lock()
+OGA_FILES = {
+    'S170': 'Footsteps.wav', 'S171': 'zipper-1.wav', 'S172': 'MoreSounds.zip',
+    'S173': 'Juhani Junkala - Post Apocalyptic Wastelands [Loop Ready].ogg',
+    'S174': 'Scary Ambient Wind.mp3', 'S175': 'dark_cavern_ambient_001.ogg',
+    'S176': 'dark_cavern_ambient_002.ogg', 'S177': 'Kim Lightyear - Braindead_0.mp3',
+    'S178': 'caverns_0.ogg', 'S179': 'Dark Loop.mp3',
+}
 
 
 def now():
@@ -84,6 +91,10 @@ def sources():
                        'creator': parts[2], 'license': license_name,
                        'license_url': license_url, 'checklist_items': cues.get(sid, []),
                        'active': sid in cues})
+    for row in result:
+        notice = {'S174': 'https://soundcloud.com/alexandr-zhelanov', 'S177': 'Kim Lightyear'}.get(row['id'])
+        if notice:
+            row['attribution_notice'] = notice
     assert len({row['id'] for row in result}) == len(result)
     return result
 
@@ -98,9 +109,10 @@ def download_choices(row, page):
         checked['original_download'] = 'Public player MP3 saved. The WAV browser-download flow was not completed.'
         return [{'url': urllib.parse.urljoin(url, html.unescape(direct.group(1))),
                  'kind': 'public-mp3', 'extension': '.mp3'}], checked
-    if row['license'] in {'CC0', 'CC-BY 3.0'}:
+    if row['license'] in {'CC0', 'CC-BY 3.0', 'CC-BY-SA 3.0'}:
         expected = {'CC0': 'creativecommons.org/publicdomain/zero/1.0',
-                    'CC-BY 3.0': 'creativecommons.org/licenses/by/3.0'}[row['license']]
+                    'CC-BY 3.0': 'creativecommons.org/licenses/by/3.0',
+                    'CC-BY-SA 3.0': 'creativecommons.org/licenses/by-sa/3.0'}[row['license']]
         assert expected in page, row['license'] + ' missing from current source page'
     else:
         assert row['id'] == 'S144' and 'This applies worldwide' in page, 'Public-domain dedication not confirmed'
@@ -124,7 +136,11 @@ def download_choices(row, page):
         return [{'url': direct[0], 'kind': 'original', 'extension': '.ogg'}], checked
     if 'opengameart.org/' in url:
         direct = [urllib.parse.urljoin(url, u) for u, _ in links
-                  if re.search(r'/sites/default/files/.*\.(zip|wav)$', u, re.I)]
+                  if re.search(r'/sites/default/files/[^/]+\.(zip|wav|ogg|mp3|flac)$', u, re.I)]
+        if row['id'] in OGA_FILES:
+            direct = [u for u in direct if Path(urllib.parse.unquote(urllib.parse.urlparse(u).path)).name == OGA_FILES[row['id']]]
+        elif any(u.endswith('.zip') for u in direct):
+            direct = [u for u in direct if u.endswith('.zip')]
         assert len(set(direct)) == 1, 'Expected one original OpenGameArt audio file/archive'
         extension = Path(urllib.parse.urlparse(direct[0]).path).suffix.lower()
         return [{'url': direct[0], 'kind': 'original-pack' if extension == '.zip' else 'original', 'extension': extension}], checked
@@ -265,7 +281,7 @@ def write_index(data):
     lines = [
         '# Catacombs downloaded sound candidates', '',
         'Ric authorized these downloads on 2026-12-01: "Download all of them please".',
-        'Ric also selected OpenGameArt footsteps, zipper and cloth/chest candidates on 2026-12-02.',
+        'Ric also selected OpenGameArt footsteps, zipper, cloth/chest candidates and floor music on 2026-12-02.',
         'This folder holds unchanged audition/source material. Selected edits ship in',
         '[../sounds/](../sounds/CREDITS.md), following Ric\'s implementation authorization.', '',
         f"Downloaded **{len(downloaded)} of {data['summary']['active_sources']} current sources/packs**",
@@ -286,10 +302,9 @@ def write_index(data):
         'The links below open the local files. Clicking an ID opens its original source page.',
         'The [manifest](manifest.json) records each source, creator, license, checklist uses,',
         'download URL, byte count, SHA-256, and the latest source-page license check.',
-        'Current candidates list CC0 except S144 (performer-dedicated public domain)',
-        'and S170 ([Footsteps by spookymodem](https://opengameart.org/content/footsteps),',
-        '[CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)). S170\'s shipped edits',
-        'are attributed with their changes in the game\'s sound credits.',
+        'Current sources include CC0, performer-dedicated public domain, CC-BY 3.0',
+        'and CC-BY-SA 3.0 works. The table records each source\'s license. Shipped edits,',
+        'music conversions and attribution notices are in the game\'s sound credits.',
         '[CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/);',
         '[S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).', '',
         '`files/` is local and gitignored. The manifest, index and downloader are tracked.',

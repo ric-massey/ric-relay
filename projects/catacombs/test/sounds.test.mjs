@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), C = require('../core.js'), map = require('../map-data.js');
 const at = f => new URL('../' + f, import.meta.url), src = readFileSync(at('sounds.js'), 'utf8');
-function setup(web = false) {
+function setup(web = false, random = () => .25) {
   const audios = [], started = [], pending = [], loads = [], pans = [];
   class Audio {
     constructor(url) { this.url = url; audios.push(this); }
@@ -28,7 +28,7 @@ function setup(web = false) {
   vm.runInNewContext(readFileSync(at('sound-scene.js'), 'utf8'), env);
   vm.runInNewContext(src, env);
   const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
-  const s = self.CatacombsSounds.create({ listener: () => p, native: !web });
+  const s = self.CatacombsSounds.create({ listener: () => p, native: !web, random });
   const world = { me: p, players: [p, { ...p, id: 1 }], levels: [{}], floorAt: () => 'mud' };
   return { s, p, world, S: self.CatacombsSounds, audios, started, pending, loads, pans };
 }
@@ -54,12 +54,17 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
   const files = Object.values(S.FILES).flat();
-  assert.equal(files.length, 163);
+  assert.equal(files.length, 170);
   assert.deepEqual([...files].sort(), edits.clips.map(c => c.file).sort());
-  assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => f.endsWith('.wav')).sort());
+  assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => /\.(wav|mp3)$/.test(f)).sort());
   for (const clip of edits.clips) {
     const b = readFileSync(at('sounds/' + clip.file));
     assert.equal(createHash('sha256').update(b).digest('hex'), clip.sha256);
+    if (clip.role === 'floor-music') {
+      assert(clip.duration > 30 && clip.floors.length, 'floor music has a full duration and floor assignments');
+      assert(b.toString('ascii', 0, 3) === 'ID3' || (b[0] === 255 && (b[1] & 224) === 224), 'music is MP3');
+      continue;
+    }
     assert.equal(b.toString('ascii', 0, 4), 'RIFF'); assert.equal(b.toString('ascii', 8, 12), 'WAVE');
     let offset = 12, peak = 0, peakFrame = 0, frames = 0;
     while (offset + 8 <= b.length) {
@@ -89,7 +94,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       if (clip.cue.startsWith('water-')) assert.equal(clip.source, 'S133', 'selected shoe splashes replace the squeaky take');
     }
   }
-  console.log('ok all 163 shipped recordings match the cue list, edit record, PCM headroom and checksums');
+  console.log('ok all 170 shipped recordings match the cue list, edit record, PCM headroom and checksums');
 }
 {
   for (const floor of ['stone', 'dust']) for (const pace of ['walk', 'hurry']) {
@@ -224,6 +229,44 @@ function sceneWorld() {
   Object.assign(g.world, { time: 10, END: { level: 3, x: 20, y: 20, r: 9.5 },
     sees: () => false, open: () => true, mobs: { state: {}, seat: () => ({}) } });
   return g;
+}
+{
+  const env = { self: {} };
+  vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sound-scene.js'), 'utf8'), env);
+  const music = env.self.CatacombsFloorMusic, heard = new Set();
+  assert.equal(music.length, 7, 'all selected songs, including both Dark Cavern variants');
+  for (let level = 0; level < 4; level++) {
+    const pool = music.filter(t => t.floors.includes(level)); assert(pool.length >= 2);
+    for (let index = 0; index < pool.length; index++) {
+      let kept = [], calls = 0;
+      const read = env.self.CatacombsSoundScene({ music, random: () => calls++ ? (index + .5) / pool.length : 0,
+        mix() {}, play() {}, cancel() {}, keep(list) { kept = list; } }).read;
+      const p = { id: 0, level, x: 0, y: 0 }, world = { me: p, time: 0, levels: [{}], floorAt: () => 'stone' };
+      const song = () => kept.find(o => o.id === 'local:floor-music');
+      read(world); assert(!song(), 'enter a floor in silence');
+      world.time = 29; read(world); assert(!song(), 'initial quiet gap is not skipped');
+      world.time = 30; read(world); const chosen = song(); assert.equal(chosen.name, pool[index].cue); heard.add(chosen.name);
+      world.time = 34; read(world); assert.equal(song().gain, .5, 'music fades in over eight seconds');
+      p.x = 1000; p.y = -2000; world.time = 40; read(world); assert.equal(song().name, chosen.name, 'area/coordinates cannot choose a different song');
+      world.time = 30 + pool[index].duration - 4; read(world); assert(Math.abs(song().gain - .5) < 1e-6, 'full track fades out');
+      world.time = 30 + pool[index].duration; read(world); assert(!song(), 'silence follows a complete track');
+      world.time += 59; read(world); assert(!song(), 'a full quiet interval separates tracks');
+      world.time += 200; read(world); assert.notEqual(song().name, chosen.name, 'next random choice avoids immediately repeating the same song');
+      p.level = (level + 1) % 4; read(world); assert(!song(), 'changing floor cancels music and restarts the quiet gap');
+    }
+  }
+  assert.equal(heard.size, 7, 'every selected song is reachable in its floor pool');
+  console.log('ok random full songs use floors only, with fades, silence, no immediate repeats and floor-change cleanup');
+}
+{
+  const { s, audios, loads, S } = setup(true); s.unlock(); await flush();
+  const cue = Object.keys(S.FILES).find(n => n.startsWith('music-'));
+  s.play(cue, null, null, 0, 1, true); await flush();
+  assert(audios.some(a => a.url.endsWith('.mp3') && a.played), 'full songs use streaming media playback');
+  assert(!loads.some(f => f.endsWith('.mp3')), 'long songs never enter the Web Audio decode cache');
+  s.setVolume(0); assert(audios.every(a => a.paused), 'mute immediately stops streamed songs');
+  console.log('ok long floor songs stream without decoded-buffer accumulation and stop on mute');
 }
 {
   for (const level of [0, 2]) for (const floor of ['stone', 'water', 'mud']) {

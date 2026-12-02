@@ -1,5 +1,5 @@
 {
-  "format": "mono PCM WAV, 22050 Hz, 16 bit",
+  "format": "effects: mono PCM WAV, 22050 Hz, 16 bit; floor music: stereo MP3, 44100 Hz, 128 kbps",
   "edits": "Decoded sample trims, peak adjustment, edge fades or 100 ms loop seam, optional recorded-voice rate change/reversal; metadata removed.",
   "clips": [
     {
@@ -987,6 +987,124 @@
       "reversed": false,
       "loop_seam": false,
       "sha256": "af788852ba1d4e488b1f1542f8a36b772b42743c5355f1b2bae3ba4a399c5bf7"
+    },
+    {
+      "file": "music-ancient-caverns-1.mp3",
+      "cue": "music-ancient-caverns",
+      "source": "S178",
+      "start": 0,
+      "duration": 136.294,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        1,
+        2
+      ],
+      "sha256": "4bca7bf5343c63ea7ec31320dc6531fc8b91000583264d5a860e541f1b440180"
+    },
+    {
+      "file": "music-braindead-1.mp3",
+      "cue": "music-braindead",
+      "source": "S177",
+      "start": 0,
+      "duration": 128.548625,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        3
+      ],
+      "sha256": "bce0ce27bc8b021f557cdc9dc1ffc10d44d081ba6507ee129a1b26346691f965"
+    },
+    {
+      "file": "music-crypt-1.mp3",
+      "cue": "music-crypt",
+      "source": "S179",
+      "start": 0,
+      "duration": 69.90375,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        0,
+        3
+      ],
+      "sha256": "ff71fbdd1b6b339e391b413ab35b5a73ccb91d26b238c7453d1d483dc444054e"
+    },
+    {
+      "file": "music-dark-cavern-1-1.mp3",
+      "cue": "music-dark-cavern-1",
+      "source": "S175",
+      "start": 0,
+      "duration": 119.997875,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        0,
+        1
+      ],
+      "sha256": "6780cb0f356bcd3f98dc3dedabd8cd65c3b19dd112b329cfde3623b8d258e055"
+    },
+    {
+      "file": "music-dark-cavern-2-1.mp3",
+      "cue": "music-dark-cavern-2",
+      "source": "S176",
+      "start": 0,
+      "duration": 119.997875,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        0,
+        1
+      ],
+      "sha256": "0a7aaaefb4de409c66b884985d3e6662ba160a16b8b6059e2734f6bd7e1c6cbc"
+    },
+    {
+      "file": "music-horror-atmosphere-1.mp3",
+      "cue": "music-horror-atmosphere",
+      "source": "S173",
+      "start": 0,
+      "duration": 323.8505,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        1,
+        3
+      ],
+      "sha256": "d188af7c8294e9b9440a4df7602697d4bc62871a806761b8721254ef808fa2d2"
+    },
+    {
+      "file": "music-scary-wind-1.mp3",
+      "cue": "music-scary-wind",
+      "source": "S174",
+      "start": 0,
+      "duration": 122.044125,
+      "gain": 1,
+      "rate": 1,
+      "reversed": false,
+      "loop_seam": false,
+      "role": "floor-music",
+      "floors": [
+        2,
+        3
+      ],
+      "sha256": "ac7e583fcbabfbfc02b2babadac93bcec2f426524b96167ee55bc03d02ce553f"
     },
     {
       "file": "oil-pour-1.wav",

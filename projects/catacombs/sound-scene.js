@@ -7,7 +7,9 @@
   root.CatacombsSoundScene = function (audio) {
     let previous = new WeakMap(), nextId = 0, hum = -1, lastWorld = null, lastLevel = null, lastPlayer = null, lastTime = -1, hall = false, rattleAt = -Infinity, dripAt = null;
     const signals = new Set();
-    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; };
+    let song = null, songAt = null, lastSong = null;
+    const random = audio.random || Math.random, music = audio.music || [];
+    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; };
     function read(world, dt = 0) {
       const p = world.me, time = world.time || 0, state = world.mobs && world.mobs.state || {}, loops = [];
       if (world !== lastWorld || p.level !== lastLevel || p !== lastPlayer || time < lastTime) { reset(); hall = false; signals.clear(); lastWorld = world; lastLevel = p.level; lastPlayer = p; }
@@ -18,7 +20,7 @@
       const hush = !!choir && ["black", "black2"].includes(choir.phase);
       const cartNear = (state.ankou || []).some(m => m.level === p.level && Math.hypot(p.x - m.x, p.y - m.y) < 30);
       audio.mix(inHall ? "hall" : hush, p.hum && !p.swap ? .18 : cartNear ? .5 : 1);
-      if (p.dead) { audio.keep([]); return; }
+      if (p.dead) { song = null; songAt = null; audio.keep([]); return; }
       const local = (name, gain = 1) => loops.push({ id: "local:" + name, name, gain, offset: time });
       const point = (name, m, gain = 1, tag) => audio.play(name, m.x, m.y, m.level, gain, false, tag);
       const loop = (name, m, id, gain = 1, offset = time) => loops.push({ id, name, x: m.x, y: m.y, level: m.level, gain, offset });
@@ -36,7 +38,23 @@
         if (time - dripAt >= gap) { audio.play("water-drips", null, null, p.level, wet ? .7 : .25); dripAt = time; }
         if (p.climb) local("shaft-air", .6);
         if (p.crawl && p.speed > .03) local("crawl-drag", .6);
-      } else dripAt = time; // Resume with a fresh gap after prescribed silence.
+        // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
+        // This local listening state never changes the world or spends its seeded dice.
+        const pool = music.filter(t => t.floors.includes(p.level));
+        if (pool.length) {
+          if (songAt == null) songAt = time + 30 + random() * 60;
+          if (song && time >= song.until) { lastSong = song.track.cue; song = null; songAt = time + 60 + random() * 120; }
+          if (!song && time >= songAt) {
+            const choices = pool.length > 1 ? pool.filter(t => t.cue !== lastSong) : pool;
+            const track = choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
+            song = { track, at: time, until: time + track.duration };
+          }
+          if (song) {
+            const fade = Math.max(0, Math.min(1, (time - song.at) / 8, (song.until - time) / 8));
+            loops.push({ id: "local:floor-music", name: song.track.cue, gain: fade, offset: time - song.at });
+          }
+        }
+      } else { dripAt = time; song = null; songAt = null; } // Resume with fresh gaps after prescribed silence.
       if (p.hum && !p.swap) {
         const note = Math.min(2, Math.floor(p.hum.t));
         if (note !== hum) { audio.cancel("hum"); audio.play("hum-" + (note + 1), null, null, p.level, [.45, .7, 1][note], false, "hum"); hum = note; }

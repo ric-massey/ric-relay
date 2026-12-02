@@ -73,6 +73,9 @@
   configure("stone-walk stone-run dust-walk dust-run", { sequence: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2] });
   configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
+  const floorMusic = root.CatacombsFloorMusic || [];
+  // Full songs stream rather than retaining minutes of stereo PCM per track.
+  for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .045, about: "Occasional quiet floor music, with silence between full tracks." });
   configure("priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim", { loop: true, gain: .24, far: 20 });
   configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: .3 });
   configure("cart-creak ankou-fiddle", { far: 60, critical: true });
@@ -154,7 +157,7 @@
       if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop && !CUES[v.name].critical) || (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical)); if (oldest) remove(oldest); else return null; }
       voices.add(v);
       const valid = () => voices.has(v) && v.generation === generation && gainAt(name, v.x, v.y, v.floor, v.extra) > 0;
-      if (context) load(file).then(buffer => {
+      if (context && !CUES[name].stream) load(file).then(buffer => {
         if (!buffer || !valid() || (!loop && Date.now() - v.born > 350)) { remove(v); return; }
         const source = context.createBufferSource(), gain = context.createGain(); v.source = source; v.gain = gain;
         source.buffer = buffer; source.loop = loop; gain.gain.value = v.level; source.connect(gain);
@@ -233,7 +236,7 @@
       if (e.type === "small" && e.what === "breath") play("gasp");
       if (e.type === "prank" && e.what === "light") play("light-switch");
     }
-    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel }) : null;
+    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel, music: floorMusic, random: options.random || Math.random }) : null;
     function readScene(world, dt) { observedWorld = world; if (scene) scene.read(world, dt); }
     return { play, keep, tick, event, unlock, stop, active, setVolume, scene: readScene, S: { CUES, FILES, EVENTS } };
   }

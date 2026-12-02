@@ -4,12 +4,13 @@ First implementation, 2026-12-01 (Ric: "Start implementing the sound please in c
 
 Most sources are downloaded public MP3 previews/player copies, not original WAV/FLAC uploads. S133 is the BigSoundBank player MP3; S170 is the original OpenGameArt WAV. The source manifest distinguishes every version.
 Second implementation authorized 2026-12-01: Ric, ‘go for it’ to the remaining playable sound categories.
-Selected recordings are CC0 except S144 (performer-dedicated public domain) and S170 (CC-BY 3.0). No synthesized audio.
+Effects are CC0 except S144 (performer-dedicated public domain) and S170 (CC-BY 3.0). Selected floor music also includes CC-BY 3.0 and CC-BY-SA 3.0 works, credited below. The game generates no audio; the music may use electronic/composed instrumentation.
 Player-footstep cleanup, 2026-12-01: Ric rejected a squeak, gravel sounding like ‘breaking a box’, and extra ‘air’. Dust now uses fine dirty-ground contacts (S045), water uses selected shoe splashes (S133), and all player cuts are short single contacts without rate changes. Sprint cadence comes from movement, including where walk-recorded contacts are reused. The half-gain player sprint mix and proximity remain unchanged.
 Careful steps use quieter walking cuts. The Choir recording is a mixed ensemble; its seven prayer layers use offset excerpts of three performances, not seven separately cast female voices.
 Water-drop cleanup, 2026-12-02: one small S050 contact replaces the dense repeating sequence and its louder wet tail. The scene plays isolated drops 25–35 seconds apart on wet ground and 60–90 seconds apart on dry ground, never as a loop.
 Ric selected [Footsteps](https://opengameart.org/content/footsteps) by **spookymodem**, licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/), on 2026-12-02. Changes: separated contacts, mono/22.05 kHz conversion, level adjustment and fades; no pitch change. These replace stone/dust walking and running. The first two alternate; the final crunch occurs once per twelve contacts. The reduced player mix and proximity remain.
 Ric also selected AntumDeluge's CC0 Zipper (S171) for backpack opening/closing and OwlishMedia's CC0 202 More Sound Effects (S172) for cloth/chest audition on 2026-12-02. Cloth uses members 04/05. The booth's 58 numbered door/key and cloth candidates are mono/22.05 kHz conversions, not extra gameplay cues; their archive member names and checksums are in candidates/edits.json.
+Floor music, 2026-12-02: Ric supplied six OpenGameArt pages (including both Dark Cavern variants) and asked for songs sometimes at random, with silence allowed, assigned only by floor. Full tracks are converted to stereo 44.1 kHz/128 kbps MP3 with metadata removed; no pitch or composition changes. Playback supplies quiet gain and fades. Braindead by Kim Lightyear (KLY), and this converted version, are licensed CC-BY-SA 3.0. Scary Ambient Wind by Alexandr Zhelanov: https://soundcloud.com/alexandr-zhelanov . Other creator/license/source links follow in the table.
 The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.
 
 [edits.json](edits.json) records every source-time cut, level and output checksum.
@@ -112,3 +113,10 @@ Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/t
 | S170 | [Footsteps](https://opengameart.org/content/footsteps) — spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | S171 | [Zipper](https://opengameart.org/content/zipper) — AntumDeluge | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S172 | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) — OwlishMedia | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S173 | [Horror Atmosphere](https://opengameart.org/content/horror-atmosphere) — Juhani Junkala (SubspaceAudio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S174 | [Scary Ambient Wind](https://opengameart.org/content/scary-ambient-wind) — Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| S175 | [Dark Cavern Ambient 1](https://opengameart.org/content/dark-cavern-ambient) — Paul Wortmann | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S176 | [Dark Cavern Ambient 2](https://opengameart.org/content/dark-cavern-ambient) — Paul Wortmann | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S177 | [Braindead](https://opengameart.org/content/braindead) — Kim Lightyear (KLY) | [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| S178 | [Ancient Caverns Horror Ambient Loop](https://opengameart.org/content/ancient-caverns-horror-ambient-loop) — congusbongus | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| S179 | [Crypt](https://opengameart.org/content/crypt) — Machine | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

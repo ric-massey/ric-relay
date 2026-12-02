@@ -58,7 +58,7 @@ Multiple links can be alternatives or material for different phases of an action
 they are not instructions to play all the recordings together. The pass covers all
 805 original checklist entries, including retired proposals preserved as decisions.
 The original research pass linked 710 entries using 163 sources/packs; the full index
-now retains 172 sources (170 CC0, one public-domain recording and one CC-BY 3.0 recording), including
+now retains 179 sources (174 CC0, three CC-BY 3.0, one CC-BY-SA 3.0 and one public-domain recording), including
 six earlier references that are no longer assigned to a cue. Other entries record
 playback, silence, text-only interactions, removed requirements or pending decisions.
 A link does not mean the cue is finished; casting and arrangement limitations beside
@@ -89,8 +89,8 @@ puzzle branch**. The earlier 13-entry missing-performance count no longer applie
 Dialogue and ending source references retired by these decisions stay in the index
 for traceability, not as instructions to bring those sounds back.
 
-All **166 currently assigned sources/packs have been downloaded** under Ric's
-later authorization, totaling 173.4 MiB. Checksums, MP3 frames, Ogg pages and the
+All **173 currently assigned sources/packs have been downloaded** under Ric's
+later authorization, totaling 204.3 MiB. Checksums, MP3 frames, Ogg pages and the
 voice-pack archive CRCs were verified; the pack contains 90 audio clips.
 Freesound downloads are its public high-quality MP3 previews, and the two
 BigSoundBank downloads are public player MP3s; these are compressed copies, not the
@@ -102,7 +102,7 @@ actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
 [first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
 Checked items below mean a first playable implementation, not final mix approval.
 Ric subsequently said **"go for it"** to the remaining playable sound categories.
-The current pass ships **163 clips from 94 sources**, with the cast, operator,
+The current pass ships **170 clips from 101 sources**, with the cast, operator,
 Choir sequence, three-note warning, music excerpts, ambience, doors and handling
 wired to current actions. See [the audible cast and world](README.md#the-audible-cast-and-world-2026-12-01)
 and [credits/arrangement limits](sounds/CREDITS.md). The sound scene reads existing
@@ -306,6 +306,22 @@ Ordinary candles should be almost inaudible, including when many are in a room.
 - [ ] The flame faltering as oil runs out. — [S140](https://freesound.org/people/Vrymaa/sounds/734665/) + [S119](https://freesound.org/people/Krokulator/sounds/653911/) (CC0; layer material). Wick/flame material; not a large fire loop.
 - [ ] Setting the lantern down. — [S079](https://freesound.org/people/ImAFoley/sounds/516739/) + [S078](https://freesound.org/people/ImAFoley/sounds/516740/) (CC0; candidate).
 - [ ] Picking it up again. — [S079](https://freesound.org/people/ImAFoley/sounds/516739/) + [S078](https://freesound.org/people/ImAFoley/sounds/516740/) (CC0; candidate).
+
+### Occasional floor music (2026-12-02)
+
+Ric supplied these tracks and said "no song is okay silence can be good"; play
+them "a bit at random", fitting floors rather than specific areas. The two Dark
+Cavern variants are separate choices. Playback starts after 30–90 seconds, uses
+quiet full tracks with eight-second fades, then leaves 60–180 seconds of silence.
+Floor changes and prescribed silences cancel the song and restart the quiet gap.
+
+- [x] Horror Atmosphere, occasional floor song. — [S173](https://opengameart.org/content/horror-atmosphere) (Juhani Junkala (SubspaceAudio); CC0).
+- [x] Scary Ambient Wind, occasional floor song. — [S174](https://opengameart.org/content/scary-ambient-wind) (Alexandr Zhelanov; CC-BY 3.0).
+- [x] Dark Cavern Ambient 1, occasional floor song. — [S175](https://opengameart.org/content/dark-cavern-ambient) (Paul Wortmann; CC0).
+- [x] Dark Cavern Ambient 2, occasional floor song. — [S176](https://opengameart.org/content/dark-cavern-ambient) (Paul Wortmann; CC0).
+- [x] Braindead, occasional floor song. — [S177](https://opengameart.org/content/braindead) (Kim Lightyear (KLY); CC-BY-SA 3.0).
+- [x] Ancient Caverns Horror Ambient Loop, occasional floor song. — [S178](https://opengameart.org/content/ancient-caverns-horror-ambient-loop) (congusbongus; CC0).
+- [x] Crypt, occasional floor song. — [S179](https://opengameart.org/content/crypt) (Machine; CC-BY 3.0).
 
 ## Backpack and papers
 
@@ -1446,3 +1462,10 @@ not a claim that every title literally describes the resulting game effect.
 | S170 | [Footsteps](https://opengameart.org/content/footsteps) | spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this cave-footstep WAV on 2026-12-02 instead of the thick thud. First two contacts alternate; the final crunch is occasional. Shipped edits credit the creator, license and changes in `sounds/CREDITS.md`. |
 | S171 | [Zipper](https://opengameart.org/content/zipper) | AntumDeluge | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this zipper for the backpack on 2026-12-02. Original WAV, trimmed for opening and closing. |
 | S172 | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this pack for chest/cloth sounds on 2026-12-02. Cloth 04/05 are wired; 58 cloth and numbered door/key candidates are on the listening page. Numbered door/key files need Ric's selection before replacing the chest cue. |
+| S173 | [Horror Atmosphere](https://opengameart.org/content/horror-atmosphere) | Juhani Junkala (SubspaceAudio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S174 | [Scary Ambient Wind](https://opengameart.org/content/scary-ambient-wind) | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S175 | [Dark Cavern Ambient 1](https://opengameart.org/content/dark-cavern-ambient) | Paul Wortmann | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S176 | [Dark Cavern Ambient 2](https://opengameart.org/content/dark-cavern-ambient) | Paul Wortmann | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S177 | [Braindead](https://opengameart.org/content/braindead) | Kim Lightyear (KLY) | [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S178 | [Ancient Caverns Horror Ambient Loop](https://opengameart.org/content/ancient-caverns-horror-ambient-loop) | congusbongus | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |
+| S179 | [Crypt](https://opengameart.org/content/crypt) | Machine | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Ric selected this floor music on 2026-12-02. Random local playback with silence, never selected by an area. Full stereo MP3 conversion; attribution and editing details in `sounds/CREDITS.md`. |

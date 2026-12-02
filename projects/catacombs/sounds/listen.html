@@ -8,6 +8,7 @@
 <meta name="description" content="Listen to every Catacombs sound, compare the chest and cloth candidates, and keep notes.">
 <style>
 :root{color-scheme:dark;--bg:#151613;--paper:#20211c;--line:#424538;--ink:#e1dfcf;--dim:#aaa998;--light:#d5c38f;--green:#bac5a2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}main{max-width:1000px;margin:auto;padding:28px 20px 90px}a{color:var(--light);text-underline-offset:4px}header{padding:25px 0 24px;border-bottom:1px solid var(--line)}.eyebrow,.meta,button,input,select,label,.count,summary{font:13px/1.5 ui-monospace,Consolas,monospace}.eyebrow{color:var(--dim);letter-spacing:.14em;text-transform:uppercase}h1{font-weight:400;font-size:clamp(34px,7vw,52px);line-height:1.1;margin:12px 0}h2{font-size:23px;font-weight:400;margin:38px 0 6px}h3{font-size:21px;font-weight:400;margin:0}p{margin:8px 0}.dim,.meta{color:var(--dim)}.intro{max-width:68ch}.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tools input[type=search]{flex:1;min-width:180px}.tools label{display:flex;align-items:center;gap:10px}.tools input[type=range]{width:100px;accent-color:var(--light)}input,select,textarea{background:#11120f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px;font:inherit}input[type=search],select{min-height:44px}button{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:3px;background:#2c3025;color:var(--ink);padding:9px 12px;cursor:pointer}button:hover{border-color:var(--light)}button.active{background:var(--light);color:var(--bg);border-color:var(--light)}button.mix{border-color:#8e957a;color:var(--green)}button.mix.active{color:var(--bg)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--light);outline-offset:3px}.status{min-height:24px;margin:10px 0;color:var(--light);font:13px/1.5 ui-monospace,Consolas,monospace}.card{background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:18px;margin:12px 0}.card.rated{border-left:3px solid var(--light)}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.identity{min-width:0}.plays{display:flex;flex-wrap:wrap;gap:7px;align-items:center;flex-shrink:0;max-width:45%;justify-content:flex-end}.about{margin-top:7px;max-width:72ch}.meta{font-size:12px;overflow-wrap:anywhere}.source{margin-top:12px}.source a{color:var(--dim)}details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim)}.notes{display:flex;gap:10px;flex-wrap:wrap}.notes select{flex:0 0 170px}.notes textarea{flex:1;min-width:200px;min-height:68px;resize:vertical;font-size:16px}.file{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--dim);overflow-wrap:anywhere}.footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}.footer p{flex:1;min-width:220px}.export{display:block;width:100%;min-height:160px;margin-top:14px;font:14px/1.5 ui-monospace,Consolas,monospace}[hidden]{display:none!important}.empty{padding:30px 0;color:var(--dim)}@media(max-width:600px){main{padding:18px 14px 70px}.head{display:block}.plays{max-width:100%;justify-content:flex-start;margin-top:14px}.tools{position:static}.tools input[type=search]{flex-basis:100%}.tools select{flex:1}.notes textarea{min-width:0;flex-basis:100%}.card{padding:15px}}
+#seek-label{flex-basis:100%;gap:12px}#seek{flex:1;min-width:120px;min-height:44px}#clock{min-width:100px}
 </style>
 </head>
 <body>
@@ -21,9 +22,10 @@
 </header>
 <div class="tools">
 <input id="search" type="search" placeholder="Find footsteps, backpack, Choir…" aria-label="Find sounds">
-<select id="group" aria-label="Sound group"><option value="all">Everything</option><option value="footsteps">Player footsteps</option><option value="handling">Backpack &amp; handling</option><option value="combat">Impacts &amp; injury</option><option value="environment">Ambience</option><option value="residents">Residents</option><option value="candidates">Chest &amp; cloth candidates</option></select>
+<select id="group" aria-label="Sound group"><option value="all">Everything</option><option value="footsteps">Player footsteps</option><option value="handling">Backpack &amp; handling</option><option value="combat">Impacts &amp; injury</option><option value="environment">Ambience</option><option value="music">Floor music</option><option value="residents">Residents</option><option value="candidates">Chest &amp; cloth candidates</option></select>
 <label>Volume <input id="volume" type="range" min="0" max="100" value="70" aria-label="Listening volume"></label>
 <button id="stop" type="button">Stop all</button>
+<label id="seek-label" hidden>Position <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Recording position"><output id="clock">0:00</output></label>
 </div>
 <p id="status" class="status" role="status">Loading sound list…</p>
 <h2 id="game-heading">In the game</h2>
@@ -55,7 +57,7 @@
   try { notes = JSON.parse(localStorage.getItem(key)) || {}; } catch (_) {}
   const title = s => s.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   const foot = cue => /^(stone|dust|mud|water)-(walk|run)$/.test(cue);
-  const category = cue => foot(cue) || ["rung", "crawl-drag"].includes(cue) ? "footsteps" :
+  const category = cue => cue.startsWith("music-") ? "music" : foot(cue) || ["rung", "crawl-drag"].includes(cue) ? "footsteps" :
     /^(pack-|cloth$|light-|match-|flame-|battery-|lantern-|bandage$|chalk-|search-|item-|drink$|oil-|paper-|page-|pencil$)/.test(cue) ? "handling" :
     /^(hurt|body-fall|gasp|punch|swing|bottle-smash|tin-land|bone-land)$/.test(cue) ? "combat" :
     /^(room-tone|water-drips|shaft-air|hall-bell|door-open)$/.test(cue) ? "environment" : "residents";
@@ -79,6 +81,11 @@
     "choir-song": "The Choir outside their room. Stops when you enter.", "choir-laugh": "Laughter in the red interval, before the prescribed silence."
   };
   function purpose(cue) {
+    if (cue.startsWith("music-")) {
+      const track = library.clips.find(c => c.cue === cue);
+      return "Occasional quiet music for floor" + (track.floors.length > 1 ? "s " : " ") + track.floors.map(f => f + 1).join(", ") +
+        ". Full tracks fade in/out, with 60–180 seconds of silence between songs. Game mix previews eight seconds; Clip 1 plays the full recording with a seek bar.";
+    }
     if (foot(cue)) return `${cue.endsWith("-run") ? "Sprinting" : "Walking"} on ${cue.split("-")[0]}. Quiet player mix and proximity apply in game.` +
       (/^(stone|dust)-/.test(cue) ? " Contacts 1/2 alternate; crunch 3 occurs once per twelve." : "");
     return purposes[cue] || S.CUES[cue].about || title(cue) + ": the game's current recorded cue.";
@@ -87,6 +94,7 @@
     timers.forEach(clearTimeout); timers = []; engine.stop();
     if (raw) { raw.pause(); raw.removeAttribute("src"); raw.load(); raw = null; }
     if (active) { active.classList.remove("active"); active.setAttribute("aria-pressed", "false"); active = null; }
+    $("seek-label").hidden = true;
   }
   function begin(button, label) {
     const was = active === button; stop();
@@ -102,6 +110,9 @@
   function playFile(file, label, b) {
     if (!begin(b, label)) return;
     const a = raw = new Audio(file); a.volume = +$("volume").value / 100;
+    const clock = n => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+    a.onloadedmetadata = () => { if (raw === a && Number.isFinite(a.duration) && a.duration > 10) { $("seek").max = a.duration; $("seek").value = 0; $("seek-label").hidden = false; } };
+    a.ontimeupdate = () => { if (raw === a) { $("seek").value = a.currentTime; $("clock").textContent = clock(a.currentTime) + " / " + clock(a.duration || 0); } };
     a.onended = () => { if (raw === a) finish(); };
     a.onerror = () => { if (raw === a) { finish(); $("status").textContent = "Could not play " + file + ". Reload to try again."; } };
     a.play().catch(() => { if (raw === a) { finish(); $("status").textContent = "Playback did not start. Press a clip to try again."; } });
@@ -140,6 +151,10 @@
     const credit = document.createElement("a"); credit.href = source.source_url; credit.textContent = source.title + " · " + source.creator;
     const license = document.createElement("a"); license.href = source.license_url; license.textContent = source.license;
     credits.append(credit, " · ", license); card.append(credits);
+    if (source.attribution_notice) {
+      if (source.attribution_notice.startsWith("https://")) { const notice = document.createElement("a"); notice.href = source.attribution_notice; notice.textContent = "Artist page"; credits.append(" · ", notice); }
+      else credits.append(" · " + source.attribution_notice);
+    }
     const details = document.createElement("details"), summary = document.createElement("summary"); summary.textContent = "Notes & recording details"; details.append(summary);
     const fields = document.createElement("div"); fields.className = "notes";
     const rating = document.createElement("select"); rating.setAttribute("aria-label", name + " rating");
@@ -181,6 +196,7 @@
   $("search").oninput = filter; $("group").onchange = filter;
   $("stop").onclick = finish;
   $("volume").oninput = () => { engine.setVolume(+$("volume").value / 100); if (raw) raw.volume = +$("volume").value / 100; };
+  $("seek").oninput = () => { if (raw && Number.isFinite(raw.duration)) raw.currentTime = +$("seek").value; };
   $("copy").onclick = async () => {
     const text = ["Catacombs sound notes", ...cards.filter(r => notes[r.id]).map(r => {
       const n = notes[r.id]; return "\n" + r.name + " [" + r.id + "]\n" + r.files.join(", ") + "\n" + [n.rating, n.note].filter(Boolean).join(" · ");

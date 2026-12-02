@@ -1,14 +1,14 @@
 # Catacombs downloaded sound candidates
 
 Ric authorized these downloads on 2026-12-01: "Download all of them please".
-Ric also selected OpenGameArt footsteps, zipper and cloth/chest candidates on 2026-12-02.
+Ric also selected OpenGameArt footsteps, zipper, cloth/chest candidates and floor music on 2026-12-02.
 This folder holds unchanged audition/source material. Selected edits ship in
 [../sounds/](../sounds/CREDITS.md), following Ric's implementation authorization.
 
-Downloaded **166 of 166 current sources/packs**
-(173.4 MiB). The six retired checklist references are excluded.
+Downloaded **173 of 173 current sources/packs**
+(204.3 MiB). The six retired checklist references are excluded.
 
-Versions: 158 Freesound HQ MP3 previews, 2 BigSoundBank player MP3s, 4 original recordings, and 2 audio ZIPs containing 292 clips.
+Versions: 158 Freesound HQ MP3 previews, 2 BigSoundBank player MP3s, 11 original recordings, and 2 audio ZIPs containing 292 clips.
 
 **Format matters:** Freesound files marked `public-hq-mp3` are the public
 high-quality MP3 previews, not the original uploaded WAV/AIFF/FLAC files.
@@ -23,15 +23,14 @@ the source downloads. The ZIPs retain the complete voice and household-effect pa
 The links below open the local files. Clicking an ID opens its original source page.
 The [manifest](manifest.json) records each source, creator, license, checklist uses,
 download URL, byte count, SHA-256, and the latest source-page license check.
-Current candidates list CC0 except S144 (performer-dedicated public domain)
-and S170 ([Footsteps by spookymodem](https://opengameart.org/content/footsteps),
-[CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)). S170's shipped edits
-are attributed with their changes in the game's sound credits.
+Current sources include CC0, performer-dedicated public domain, CC-BY 3.0
+and CC-BY-SA 3.0 works. The table records each source's license. Shipped edits,
+music conversions and attribution notices are in the game's sound credits.
 [CC0 terms](https://creativecommons.org/publicdomain/zero/1.0/);
 [S144 dedication](https://commons.wikimedia.org/wiki/File:Dies.irae.ogg#Licensing).
 
 `files/` is local and gitignored. The manifest, index and downloader are tracked.
-94 sources supply 163 trimmed game clips. Other candidates remain unassigned.
+101 sources supply 170 trimmed game clips. Other candidates remain unassigned.
 Final casting/listening approval, exit music and unimplemented interactions remain open.
 
 To resume missing downloads or verify/reuse files already present, run from the repo root:
@@ -213,3 +212,10 @@ It uses Python 3 and the standard library, with three concurrent transfers.
 | [S170](https://opengameart.org/content/footsteps) | [Footsteps](files/S170__Footsteps__original.wav) | original | spookymodem | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [S171](https://opengameart.org/content/zipper) | [Zipper](files/S171__Zipper__original.wav) | original | AntumDeluge | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [S172](https://opengameart.org/content/202-more-sound-effects) | [202 More Sound Effects](files/S172__202-More-Sound-Effects__original-pack.zip) | original-pack | OwlishMedia | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S173](https://opengameart.org/content/horror-atmosphere) | [Horror Atmosphere](files/S173__horror-atmosphere__original.ogg) | original | Juhani Junkala (SubspaceAudio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S174](https://opengameart.org/content/scary-ambient-wind) | [Scary Ambient Wind](files/S174__scary-ambient-wind__original.mp3) | original | Alexandr Zhelanov | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [S175](https://opengameart.org/content/dark-cavern-ambient) | [Dark Cavern Ambient 1](files/S175__dark-cavern-ambient__original.ogg) | original | Paul Wortmann | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S176](https://opengameart.org/content/dark-cavern-ambient) | [Dark Cavern Ambient 2](files/S176__dark-cavern-ambient__2__original.ogg) | original | Paul Wortmann | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S177](https://opengameart.org/content/braindead) | [Braindead](files/S177__braindead__original.mp3) | original | Kim Lightyear (KLY) | [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [S178](https://opengameart.org/content/ancient-caverns-horror-ambient-loop) | [Ancient Caverns Horror Ambient Loop](files/S178__ancient-caverns-horror-ambient-loop__original.ogg) | original | congusbongus | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [S179](https://opengameart.org/content/crypt) | [Crypt](files/S179__crypt__original.mp3) | original | Machine | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
