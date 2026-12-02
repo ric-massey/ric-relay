@@ -1167,6 +1167,12 @@ type Sydney's cat's name for a surprise!</div>
         return "lifting the cover ...\nit's a long way down.";
       },
       catacomb: () => COMMANDS.catacombs(),
+      // The same game with ?debug on, which numbers everyone the world holds near you (Ric, 2026-12-02: "make it so
+      // its the page when i type catacombsdebug in the terminal").
+      catacombsdebug: () => {
+        setTimeout(() => goTo("projects/catacombs/index.html?debug"), 650);
+        return "lifting the cover ...\ndebug on: everyone near you gets a number.";
+      },
       // The private visitor counter. Unlisted like listen — the numbers are
       // behind the site password; anybody typing this just gets a sign-in box.
       visitors: () => {
