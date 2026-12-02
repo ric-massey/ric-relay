@@ -70,8 +70,7 @@
   for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: .45 };
   const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
   // Ric (2026-12-02): random stone/mud/doors/cloth; one consistent dust-run contact.
-  // Three ordinary stone contacts avoid forced A/B alternation; the old last crunch stays rare.
-  configure("stone-walk stone-run", { weights: [1, 1, 1, .15] });
+  // Stone (2026-12-02) is six even boot steps a pace, chosen at random without weights.
   configure("dust-walk", { weights: [1, 1, .15] });
   configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.

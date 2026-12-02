@@ -56,7 +56,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
   const files = Object.values(S.FILES).flat();
-  assert.equal(files.length, 217);
+  assert.equal(files.length, 221);
   assert.deepEqual([...files].sort(), edits.clips.map(c => c.file).sort());
   assert.deepEqual([...files].sort(), readdirSync(at('sounds/')).filter(f => /\.(wav|mp3)$/.test(f)).sort());
   for (const clip of edits.clips) {
@@ -108,11 +108,13 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       assert.equal(clip.rate, 1, 'player contacts retain their recorded pitch');
       assert(peakFrame / 22050 < .1, clip.file + ' lands promptly without a long lead-in');
       assert(frames / 22050 <= (clip.cue.endsWith('-run') ? .32 : .43), clip.file + ' avoids a long handling tail');
-      if (/^(stone|dust)-/.test(clip.cue)) assert.equal(clip.source, 'S170', 'dry feet use Ric\'s selected OpenGameArt recording');
+      if (clip.cue.startsWith('dust-')) assert.equal(clip.source, 'S170', 'dust uses Ric\'s selected OpenGameArt recording');
+      // Ric (2026-12-02): S170 on stone "doesnt sound like footsteps at all".
+      if (clip.cue.startsWith('stone-')) assert.equal(clip.source, clip.cue === 'stone-walk' ? 'S036' : 'S037', 'stone uses boot steps on concrete');
       if (clip.cue.startsWith('water-')) assert.equal(clip.source, 'S133', 'selected shoe splashes replace the squeaky take');
     }
   }
-  console.log('ok all 217 shipped recordings match the cue list, edit record, PCM headroom and checksums');
+  console.log('ok all 221 shipped recordings match the cue list, edit record, PCM headroom and checksums');
 }
 {
   for (const floor of ['stone', 'dust', 'mud']) for (const pace of ['walk', 'hurry']) {
@@ -128,9 +130,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       assert(picks.every((v, i) => !i || v !== picks[i - 1]), 'multi-take footsteps avoid immediate repeats');
       assert(picks.some((v, i) => i > 3 && v !== picks[i - 3]), 'steps do not follow a fixed three-contact order');
       if (floor === 'stone') {
-        const crunches = picks.filter(i => i === 4).length;
-        assert(crunches > 0 && crunches < 40, 'the final stone crunch remains uncommon');
-        assert(picks.includes(1) && picks.includes(2) && picks.includes(3), 'three regular contacts break A/B alternation');
+        assert.equal(new Set(picks).size, 6, 'all six even stone steps are used');
       }
       if (floor === 'mud') assert.equal(new Set(picks).size, 4, 'all mud takes are available');
     }

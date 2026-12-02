@@ -95,7 +95,7 @@
         ". Full tracks fade in/out, with 60–180 seconds of silence between songs. Game mix previews eight seconds; Clip 1 plays the full recording with a seek bar.";
     }
     if (foot(cue)) return `${cue.endsWith("-run") ? "Sprinting" : "Walking"} on ${cue.split("-")[0]}. Quiet player mix and proximity apply in game.` +
-      (/^(stone|dust)-/.test(cue) ? (cue === "dust-run" ? " One consistent contact, without alternating textures." : " Random contact selection with repeat control; the last crunch stays uncommon.") : "");
+      (/^(stone|dust)-/.test(cue) ? (cue === "dust-run" ? " One consistent contact, without alternating textures." : cue === "dust-walk" ? " Random contact selection with repeat control; the last crunch stays uncommon." : " Six boot steps on concrete, random with repeat control.") : "");
     return purposes[cue] || S.CUES[cue].about || title(cue) + ": the game's current recorded cue.";
   }
   function stop() {

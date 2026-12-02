@@ -105,7 +105,7 @@ in `.github/checks.mjs` alongside the existing page and walk tests.
 ## The audible cast and world (2026-12-01)
 
 Ric: "go for it", after the remaining creature footsteps, attacks, voices, ambience,
-doors and music were identified. The game now uses **217 recordings from 100
+doors and music were identified. The game now uses **221 recordings from 100
 sources**, about 36.7 MiB: mono PCM WAV effects and stereo MP3 songs. Sources include
 CC0, public domain, CC-BY 3.0, CC-BY-SA 3.0/4.0 and the Stop warning
 (CC-BY-NC 4.0, noncommercial use). Preserve each recording's terms and attribution
@@ -195,8 +195,13 @@ The sound test checks the gaps, no repeated-frame/catch-up bursts, and the selec
 recorded clip. This remains a listening revision for Ric to review in play.
 
 Ric also chose [Footsteps by spookymodem](https://opengameart.org/content/footsteps)
-on 2026-12-02 over the "thick loud thud". Stone/dust walking and sprinting now use
-isolated contacts from that WAV. The initial ordered pattern was superseded by
+on 2026-12-02 over the "thick loud thud". Dust walking and sprinting use
+isolated contacts from that WAV. On stone it did not work: Ric, the same day, "footsteps on
+the stone is the most annoying sound ever doesnt sound like footsteps at all". So stone
+walking is now six single boot steps on concrete from sturmankin's `concrete_17a_boots_walk`
+(S036, CC0) and sprinting six from Joseph Sardin's *Fast Steps on Concrete* (S037, CC0),
+each chosen for silence before the heel and a short tail, played at random with no
+immediate repeat and no rare crunch. The old thud (S110/S109) is not back. The initial ordered pattern was superseded by
 his later randomization request below. Water/mud keep their own recordings. The quieter human gait mix and proximity remain. The source is CC-BY 3.0;
 `sounds/CREDITS.md` records its creator, license and editing changes.
 
@@ -290,8 +295,8 @@ Ric asked to randomize mud and stone rather than cycle in order, keep dust runni
 consistent, and use the same drag when crawling and squeezing. All variant selection
 now uses audio-local weighted randomness. Sets of three or more avoid an immediate
 repeat; two-take sets allow up to two repeats so they do not become a forced A/B
-cycle. Stone has three ordinary contacts and an uncommon final crunch (weight .15
-against 1 each); dust walking also keeps its final crunch uncommon. Dust running
+cycle. Stone has six even boot steps since 2026-12-02 (see above); dust walking
+keeps an uncommon final crunch (weight .15 against 1 each). Dust running
 uses one contact. Footfalls still follow distance travelled at recorded pitch,
 with the quieter player mix and proximity. Crawling and squeezing share `crawl-drag`
 only while moving; neither adds ordinary boots or a second transition rustle.
