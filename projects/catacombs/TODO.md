@@ -268,6 +268,68 @@ player run playable early, even with placeholder notes, and play it, so the rest
    meeting: floor 2, 9.2 to 2.8 minutes; floor 3, 13.6 to 1.9; floor 4, 4.7 to 1.9. README, "Where they are".
    **Left, waiting on the map**: the ways to the prizes (multiplayer) and to your brother (single player), each in
    their own places, as ends of the routes (`ways` in `mobs.js` has the place for them).
+   **Next: a build-up before the confrontation (planned 2026-12-03, nothing of it built).** Ric: "It should have like 10
+   min to 15 min of buildup. You ran into an area. And now it has 15ish minutes till it actually confronts you." This
+   replaces "walk in and it comes" for the four (the thing, the buried man, the swallower, the wax man). **The Seven do
+   not count** (Ric: "The seven if you don't touch shouldn't count"): you only meet one if you touch it, so they are not
+   part of this and the share of first meetings that are the Seven is no worry. Ric asked "how do you do that with
+   multiplayer?", then for research on other horror games, then for it all written up. What it came to:
+   - **The build-up and the multiplayer** (Ric's list one):
+     1. **Keep the 15-minute build-up, but have something happen in it**: distant sounds, then closer ones, then a near
+        miss where it comes and goes, then quiet, then the real confrontation.
+     2. **Some signs are false**: a sound that leads to nothing.
+     3. **Multiplayer works the Phasmophobia way**: one clock per area, shared by everybody. It wakes when the first
+        person walks in and runs only while somebody is inside; leaving does not reset it, it cools slowly (about half
+        the speed it rose), so stepping out for two minutes does not buy fifteen. Darkness and noise speed it up:
+        running, light, noise and rubbing the walls faster, crouching in the dark slower, more people in the area a
+        little faster. A careful group gets near the full 15 minutes, a loud one about 8. Each player hears and sees the
+        stages from where they stand: near it you hear it close, a friend further off hears it faint. The clock is part
+        of the world, saved with it and run from the same steps, so nothing new is sent between players.
+     4. **Separation is where the danger is.** When it confronts, it picks from the people in its area: whoever is
+        alone, furthest from the others, or loudest. Together is safer; splitting up is the risk.
+     5. **A cap on how many monsters can be peaking at once**, like Lethal Company's budget, so several areas do not all
+        come to a head at the same time.
+     6. **Being caught does not mean replaying the same 15 minutes** (Amnesia's lesson). Ric: not an issue for us,
+        because "the monsters move constantly so they are never in the same spot".
+   - **Consistent enough, changed enough** (Ric: "how do we make the monsters consistent enough but changed enough to
+     not be boring"). Fixed rules, changing moments: you can learn what each one is and how to live through it, never
+     when, where or how it comes.
+     - **The same every time**: one true tell for each (the buried man knocks inside the walls, the swallower is in the
+       floor, the wax man waits in a room), so once you hear it you know what is coming; how it hunts (roams, in the
+       walls, in a room); and what keeps you alive (the Mare cannot hurt you in the light; rubbing the walls draws the
+       buried man). If that rule changed, dying would feel unfair.
+     - **What changes** (Ric's list two):
+       1. **Where.** They already move.
+       2. **The build-up.** Each of the four has a pool of signs and draws a different few each time, in a different
+          order. One time knocking, then a scrape, then silence; next time a scrape, silence, then the knocking right
+          beside you. It always comes, never by the same route.
+       3. **Whether the near miss happens.** Some build-ups have one, some go straight to the confrontation; if there
+          were always one, players would learn to relax after it.
+       4. **False signs.** Now and then a sign leads to nothing.
+       5. **It learns you** (Alien: Isolation: the alien learned to look in lockers if you hid in them a lot). If you
+          keep escaping the buried man by stepping away from walls, he starts coming out of corners; if you always hide
+          in the same kind of place, they start looking there. The rule for surviving stays fair, but the same trick
+          stops working for good. In multiplayer it learns from what the group does, off the world's dice, saved.
+       6. **It gets bolder over a run.** Early it shows itself only briefly; later it comes closer, stays longer and
+          hunts harder.
+       7. *(Ric's seventh, not written yet.)*
+   - **Still to settle with Ric**: what the roaming thing's "area" is, since it moves (proposed: the same clock, and if
+     you leave it may follow you); the exact signs in each pool; how far the cooling and the speed-ups go.
+   - **Proposed order** (ask before building): a pool of signs for each of the four and a build-up that draws from
+     them; Ric plays it; then false signs and the near miss; then the cap; learning and getting bolder last.
+   - **Where it came from** (read 2026-12-03, mostly developer write-ups and small studies, not settled science): Left 4
+     Dead's director (build up, peak, relax; [Valve, GDC 2009](https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf));
+     Alien: Isolation's menace gauge and the alien backing off at its peak
+     ([Game Developer](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation));
+     Phasmophobia hunting from the sanity of the players inside, which darkness drains
+     ([wiki](https://phasmophobia.fandom.com/wiki/Hunt)); Lethal Company's danger rising through the day under a budget
+     ([mod notes](https://thunderstore.io/c/lethal-company/p/ButteryStancakes/SpawnCycleFixes/)); Cursed Companions,
+     whose players died before they were scared when monsters came on nearness alone
+     ([Game Developer](https://www.gamedeveloper.com/design/how-we-developed-the-co-op-horror-game-cursed-companions));
+     Amnesia's near misses and its lesson about replaying
+     ([Frictional](https://gamedeveloper.com/design/four-ways-to-design-for-horror-from-i-amnesia-i-dev-frictional-games));
+     Mr. X's footsteps ([GamingBolt](https://gamingbolt.com/seven-years-later-mr-x-is-still-resident-evils-scariest-stalker));
+     and approaching sounds raising fear more than still ones ([Leiden thesis](https://theses.liacs.nl/pdf/20152016-KockesenG.pdf)).
 4. **The items, about thirty, each with a reason.** Today there are about twenty: the kit, chalk, batteries, candles,
    matches, oil, a lantern, the headlamp, bones, skulls, tins, bottles, the cross, the totem, sketchbook pages, the
    notebook, the map and the swung weapons. Which stay, what each is for (the cross and the totem have no use yet), and
