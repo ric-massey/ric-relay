@@ -896,6 +896,11 @@ The rest of the second floor that needs no words:
     phone, on his first time in, a still figure in his own colours by the ladder that turned when he turned. Solo has
     no second player and none of the cast was there, and it would not happen again here. If he catches it with
     `?debug` on, a figure with no number is the drawing, not anybody in the world; a number says who it is.
+    **Found 2026-12-03**: it was the drawing. Every figure was painted on one shared canvas and stamped onto the
+    screen, the man last; a phone's browser that copies a stamp only when the frame is shown drew every figure as him,
+    in his clothes, facing his way and never moving, while the cataphiles under them still traded and hit (Ric: "They
+    still point the same way I do and dress the same way as me"). The painter now puts each picture on a canvas of
+    its own from a ring of 256 (`stamp` in `person2d.js`); `test/page.test.mjs` holds it.
   - **What they carry**: three in ten nothing; the rest one or two of a bat, batteries, a candle, matches, chalk, a
     first aid kit, a bottle, lamp oil, a knife or (rarely) a headlamp. Each wants one thing, a bone most often.
   - **Trading**: E by one ("E: talk to him"). One who trades says what he would give and for what ("He'd give you a

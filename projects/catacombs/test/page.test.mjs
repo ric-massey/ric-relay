@@ -106,6 +106,16 @@ function pack(reduced = true) {
 { const g = page(); g.enter(); const shown = () => ['tp', 'tm', 'tl'].every(i => !g.$(i).hidden);
   ok(!shown(), 'with a mouse there are no touch buttons'); g.lands('touch'); ok(shown(), 'a finger on the screen brings Menu, Pack and Light');
   g.lands('mouse'); ok(!shown(), 'and a mouse click takes them away again'); }
+/* ---- every figure keeps its own picture (Ric, 2026-12-03: cataphiles drawn as him, "They still point the same way I
+   do and dress the same way as me"): a browser may copy a stamped canvas only when the frame is shown, so two figures
+   in one frame must never be painted on the same canvas */
+{ const self = {}, made = [], cv = () => { const c = { width: 0, height: 0, pix: null }; c.getContext = () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: d => { c.pix = d.data.slice(); }, drawImage() {} }); made.push(c); return c; };
+  new Function('self', 'document', readFileSync(at('draw/person2d.js'), 'utf8'))(self, { createElement: cv });
+  const w = C.create(map, { above: true, game: 1 }), P = self.CatacombsPerson.Painter(), me = { ...w.me, level: 0, up: 1, climb: 0, prone: 0, lit: true };
+  const cat = { id: 'c', level: 0, x: 0, y: 0, dir: 2, phase: 'walk', gait: .3, coat: 0, has: [], arm: null, swing: 0 };
+  const a = P.other(cat, w.RULES, 1, 1), b = P.person(me, w.RULES, 1, 1), same = (x, y) => x.pix.length === y.pix.length && x.pix.every((v, i) => v === y.pix[i]);
+  ok(a !== b, 'a cataphile and the man are painted on different canvases');
+  ok(!same(a, b), "and the cataphile's canvas still holds the cataphile once the man has been painted"); }
 /* ---- every kind of thing to search has its drawing, its inside and its covers ---- */
 { let drawn = 0; const self = {}, cv = () => { const c = El(); c.getContext = () => ({ fillRect() { drawn++; } }); return c; };
   new Function('self', 'document', readFileSync(at('draw/things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });
