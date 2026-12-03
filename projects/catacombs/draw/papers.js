@@ -229,7 +229,8 @@
     /* ---- the books ---- */
     function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
     function stroke(s) {
-      const p = s.p; c.globalCompositeOperation = s.t === "rub" ? "destination-out" : "source-over"; c.lineCap = c.lineJoin = "round"; c.strokeStyle = s.t === "red" ? "rgba(150,40,30,.82)" : "rgba(45,42,40,.80)"; c.lineWidth = s.t === "rub" ? 26 : 2.6;
+      const p = s.p;
+      if (s.t === "word") { c.globalCompositeOperation = "source-over"; c.fillStyle = "rgba(45,42,40,.85)"; c.font = '26px "Jacques Francois",Georgia,serif'; c.textAlign = "center"; c.fillText(String(s.w || "").slice(0, 8), p[0], p[1]); return; }   // a word written in, as the copied key's letters c.globalCompositeOperation = s.t === "rub" ? "destination-out" : "source-over"; c.lineCap = c.lineJoin = "round"; c.strokeStyle = s.t === "red" ? "rgba(150,40,30,.82)" : "rgba(45,42,40,.80)"; c.lineWidth = s.t === "rub" ? 26 : 2.6;
       c.beginPath(); c.moveTo(p[0], p[1]); if (p.length < 4) c.lineTo(p[0] + .1, p[1]); for (let i = 2; i + 3 < p.length; i += 2) c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); if (p.length >= 4) c.lineTo(p[p.length - 2], p[p.length - 1]); c.stroke();
     }
     function paint() { c.clearRect(0, 0, cv.width, cv.height); for (const s of viewing ? viewing.pic : data.pages[page]) stroke(s); c.globalCompositeOperation = "source-over"; }
@@ -345,7 +346,10 @@
       let i = 0; const draw = () => { if (i >= pts.length) return; const a = pts[i], b = pts[i + 1]; if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } i++; setTimeout(draw, 30); }; draw();
     }
     // `unfoldAt(t)` holds the unfolding at t seconds, for looking at it a frame at a time (tests and the console)
-    return { open: openUp, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+    /* Lines put on a page from outside (the crown's key copied off the stone): on this page if it is empty, else the next
+       empty one; -1 when every page has something on it. */
+    function sketch(strokes) { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (data.pages[i].length) continue; data.pages[i].push(...strokes); page = i; save(); if (open === "draw") show(); return i; } return -1; }
+    return { open: openUp, sketch, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
   }
   root.CatacombsPapers = Papers;
 })(self);

@@ -30,6 +30,7 @@
       if (d.skull) { const [r, c] = d.skull.split(",").map(Number); return H.act("skull", [r, c], res => skullSaid(res, b)); }
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res));
       if (d.x === "key") return show("niche");
+      if (d.x === "copy") { const n = H.sketch ? H.sketch(keyStrokes()) : -1; b.textContent = n < 0 ? "Your sketchbook is full" : `Copied to page ${n + 1}`; b.disabled = true; if (n >= 0 && H.sound) H.sound("pencil"); return; }
       if (d.x === "turn") return;
       if (d.x === "apart") return H.act("unfit", [item && item.id], () => away());
     });
@@ -82,7 +83,24 @@
     function niche() {
       const k = A().key, cell = (i, j) => `<span class="cr-k">${k[i]}${shape(i, 26, "#3a2c1e")}</span>`; let g = "";
       for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += cell(i); g += `</div>`; }
-      frame("niche", `<div class="cr-stone niche"><p class="cr-note">Scratched into the stone of the niche, a grid of lines and dots. The tin is empty now: its piece of map and the note are in your pack.</p><div class="cr-key">${g}</div><p class="cr-note">You can copy it into your sketchbook. It stays here.</p></div>`, "Step back");
+      frame("niche", `<div class="cr-stone niche"><p class="cr-note">Scratched into the stone of the niche, a grid of lines and dots. The tin is empty now: its piece of map and the note are in your pack.</p><div class="cr-key">${g}</div><div class="cr-go cr-copy"><button class="cr-btn" data-x="copy">Copy to sketchbook</button></div></div>`, "Step back");
+    }
+    /* The key as pencil lines on a sketchbook page (1000 by 700), laid out as it is on the stone (Ric, 2026-12-03: "You
+       need to be able to click a button and it copies to sketchbook"): each letter over its shape, the shapes as lines
+       and dots, the same geometry as `shape`. */
+    function keyStrokes() {
+      const k = A().key, out = [], S = 48, m = 6, gap = 44, W = 80, Hh = 104, groups = [[0, 9, 3], [9, 9, 3], [18, 4, 2], [22, 4, 2]];
+      let x0 = (1000 - (groups.reduce((t, g) => t + g[2] * W, 0) + gap * 3)) / 2; const y0 = 186;
+      const seg = (ox, oy, ...p) => out.push({ t: "pencil", p: p.map((v, i) => Math.round((i % 2 ? oy : ox) + v)) });
+      for (const [from, n, cols] of groups) { for (let i = from; i < from + n; i++) {
+        const j = i - from, cx = x0 + (j % cols) * W, cy = y0 + Math.floor(j / cols) * Hh, ox = cx + (W - S) / 2, oy = cy + 38, a = m, b = S - m, c = S / 2;
+        out.push({ t: "word", p: [cx + W / 2, cy + 28], w: k[i] });
+        const g = i < 18 ? i % 9 : (i - 18) % 4, dot = (i >= 9 && i < 18) || i >= 22;
+        if (i < 18) { const col = g % 3, row = Math.floor(g / 3); if (row > 0) seg(ox, oy, a, a, b, a); if (row < 2) seg(ox, oy, a, b, b, b); if (col > 0) seg(ox, oy, a, a, a, b); if (col < 2) seg(ox, oy, b, a, b, b); }
+        else { const v = [[a, a, c, b, b, a], [a, a, b, c, a, b], [b, a, a, c, b, b], [a, b, c, a, b, b]][g]; seg(ox, oy, ...v.slice(0, 4)); seg(ox, oy, ...v.slice(2)); }   // two straight strokes: one of three points is drawn as a curve
+        if (dot) { const dx = i < 18 ? c : [c, c + 6, c - 6, c][g], dy = i < 18 ? c : [c - 6, c, c, c + 6][g]; seg(ox, oy, dx - 1.5, dy, dx + 1.5, dy); seg(ox, oy, dx, dy - 1.5, dx, dy + 1.5); }
+      } x0 += cols * W + gap; }
+      return out;
     }
     /* Puzzle 3, close: the plaque on floor 2, each letter pressed. */
     function plaque() {

@@ -215,6 +215,11 @@ Pack text:
 The key in the niche can be looked at again from the close-up as often as you like. You can draw it into your
 sketchbook. It does not go in the pack: you have to remember it, copy it, or come back.
 
+**Changed 2026-12-03, after Ric played it** ("You need to be able to click a button and it copies to sketchbook. No
+need for the bottom words. Just. 'Copy to sketchbook'"): the niche has a **Copy to sketchbook** button, which pencils
+the whole key, letters over shapes, onto the first empty sketchbook page (`keyStrokes` in draw/crown.js,
+`papers.sketch`; a letter is a stroke of kind `word`). The line under the key is gone.
+
 **The confession gains a line:**
 
 > *Jacques's wall: opened. A note in his marks. The key is cut in the niche.*

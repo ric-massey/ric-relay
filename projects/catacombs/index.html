@@ -252,7 +252,7 @@ body.in .relay-return{display:none!important}
 .cr-card.shut{filter:saturate(.45) brightness(.72);opacity:.78;transform:none;box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 0 38px rgba(120,86,40,.3)}.cr-card.shut:hover{transform:none}
 .cr-card.shut .cr-soon{color:#3e3226;font-size:15px}
 .cr-go{position:sticky;bottom:0;margin:26px calc(-1 * max(5vw,18px)) 0;padding:16px max(5vw,18px) max(16px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.92) 34%)}
-.cr-go .cr-btn{min-height:52px;font-size:19px;white-space:nowrap}.cr-go .first{font-size:21px;padding:0 34px}.cr-go .cr-note{flex-basis:100%;text-align:center;margin:0}
+.cr-go .cr-btn{min-height:52px;font-size:19px;white-space:nowrap}.cr-copy{position:static;margin:22px 0 0;padding:0;background:none}.cr-go .cr-btn:disabled{opacity:.7;cursor:default;filter:none}.cr-go .first{font-size:21px;padding:0 34px}.cr-go .cr-note{flex-basis:100%;text-align:center;margin:0}
 body:has(.cr:not([hidden])) .relay-return{display:none!important}
 @media (max-width:560px){.cr.prizes{padding-top:max(26px,env(safe-area-inset-top))}.cr.prizes h2{font-size:34px}.cr.prizes .cr-note{margin-bottom:1.1em}
   .cr-cards{gap:14px}.cr-card{padding:16px 18px 14px;transform:none}.cr-card:nth-child(even){transform:none}.cr-card h3{font-size:22px}.cr-card .cr-line{font-size:16px}
@@ -377,7 +377,7 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
 /* The King's Crown's screens (draw/crown.js). `afterCrown` is what happens when the one showing is put away. */
 let afterCrown = null, awarded = false;
 const screens = CatacombsCrownScreens($("crown"), { world: () => world, act, say: (t, n) => say(t, n), sound: n => Sounds.play(n),
-  map: () => { papers.open("map"); papers.floor(1); }, closed: () => { const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
+  map: () => { papers.open("map"); papers.floor(1); }, sketch: s => papers.sketch(s), closed: () => { const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
 /* A paper, a piece or the crown tapped in the pack. */
 function crownThing(t) {
   const P = world.RULES.papers; if (!P.includes(t.what) && t.what !== "piece" && t.what !== "crown") return false;
