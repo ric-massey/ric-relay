@@ -23,7 +23,7 @@ function page() {
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {} };
-  const env = { document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
+  const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
     CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => ({ sx: 0, sy: 0 }), splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
     CatacombsCrownScreens: () => ({ show() {}, away() {}, paint() {}, showing: null, sheet() {}, shape() {} }) };
@@ -32,8 +32,9 @@ function page() {
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
   const G = env.self.CATACOMBS, enter = () => { $('go').onclick(); run(1.2); hooks.enter(G.world.entrances[0].id); run(2.8); };
   const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; };
-  const lands = type => (on.pointerdown || []).forEach(f => f({ pointerType: type, target: {}, preventDefault() {} }));
-  return { lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
+  const lands = type => { if (type === 'touch') (on.touchstart || []).forEach(f => f({ target: {} })); (on.pointerdown || []).forEach(f => f({ pointerType: type === 'tap' ? 'mouse' : type, target: {}, preventDefault() {} })); };
+  const finger = () => (on.touchstart || []).forEach(f => f({ target: {} }));
+  return { finger, lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
 }
 
 /* ---- the far light ---- */
@@ -105,7 +106,8 @@ function pack(reduced = true) {
    anything"): the first finger brings Menu, Pack and Light, and a mouse click on a touch-screen laptop takes them away */
 { const g = page(); g.enter(); const shown = () => ['tp', 'tm', 'tl'].every(i => !g.$(i).hidden);
   ok(!shown(), 'with a mouse there are no touch buttons'); g.lands('touch'); ok(shown(), 'a finger on the screen brings Menu, Pack and Light');
-  g.lands('mouse'); ok(!shown(), 'and a mouse click takes them away again'); }
+  g.lands('mouse'); ok(shown(), 'a phone that calls the same tap a mouse keeps them'); g.run(2); g.lands('mouse'); ok(!shown(), 'and a real mouse click later takes them away again');
+  const h = page(); h.enter(); h.finger(); h.lands('tap'); ok(['tp', 'tm', 'tl'].every(i => !h.$(i).hidden), 'a phone whose taps come only as touches and mouse pointers still gets them'); }
 /* ---- every figure keeps its own picture (Ric, 2026-12-03: cataphiles drawn as him, "They still point the same way I
    do and dress the same way as me"): a browser may copy a stamped canvas only when the frame is shown, so two figures
    in one frame must never be painted on the same canvas */
