@@ -14,10 +14,10 @@ character design remains the one on that card.
 requested online source research, then asked for links beside the items throughout
 this checklist: "getting the links putting them next to the item they are covering".
 The download candidates now live beside their matching items below. The earlier
-[first batch shortlist](SOUND-SOURCES-BATCH-1.md) is background. Ric later authorized **downloading** the current
+The first-batch shortlist that came before it was folded in and removed (2026-12-02). Ric later authorized **downloading** the current
 candidates: "Download all of them please" (2026-12-01). The local files and their
-versions are listed in [sound-sources/README.md](sound-sources/README.md), with
-source/license/checksum records in [the download manifest](sound-sources/manifest.json).
+versions are listed in [sound-sources/README.md](../sound-sources/README.md), with
+source/license/checksum records in [the download manifest](../sound-sources/manifest.json).
 This list includes
 existing gameplay and future encounters; a listed sound does not mean its action is
 already playable. Character implementations are being added in batches, so check
@@ -98,14 +98,14 @@ original uploaded files. Commons provides the original chant/choir recordings an
 OpenGameArt the original voice-pack ZIP and S170 footstep WAV (selected by Ric, 2026-12-02). The local index distinguishes each version.
 Nine retired references are excluded. The original implementation shipped 48 recording
 cuts: surface/pace footsteps, climbing contacts, pack/cloth handling, light/battery
-actions and thrown-object impacts. [Credits and cuts](sounds/CREDITS.md) and the
-[first-pass scope](README.md#recorded-sound-first-pass-2026-12-01) record what plays.
+actions and thrown-object impacts. [Credits and cuts](../sounds/CREDITS.md) and the
+[first-pass scope](../README.md#sound) record what plays.
 Checked items below mean a first playable implementation, not final mix approval.
 Ric subsequently said **"go for it"** to the remaining playable sound categories.
 The current pass ships **221 clips from 100 sources**, with the cast, operator,
 Choir sequence, three-note warning, music excerpts, ambience, doors and handling
-wired to current actions. See [the audible cast and world](README.md#the-audible-cast-and-world-2026-12-01)
-and [credits/arrangement limits](sounds/CREDITS.md). The sound scene reads existing
+wired to current actions. See [the audible cast and world](../README.md#what-plays-now)
+and [credits/arrangement limits](../sounds/CREDITS.md). The sound scene reads existing
 world state; it does not add new encounters or interactions. Seven prayer layers
 are arranged from three recorded performances; the choir is a mixed ensemble.
 Dedicated casting, careful/concrete takes, future interactions and exit music
@@ -118,7 +118,7 @@ the underlying music were not selected. Sources with contradictory extra reuse
 restrictions were also excluded despite their CC0 labels.
 
 S171 is selected for backpack opening/closing; S172 supplies the new cloth cuts.
-The numbered door/key recordings need a choice in [the listening booth](sounds/listen.html)
+The numbered door/key recordings need a choice in [the listening booth](../sounds/listen.html)
 before assigning one to chests.
 
 - [ ] Choose a chest opening from the numbered door/key candidates. — [S172](https://opengameart.org/content/202-more-sound-effects) (CC0).
@@ -1295,14 +1295,14 @@ what is happening in the live world.
 
 ## Source files
 
-- [README.md](README.md): settled game decisions and current implementation notes.
-- [core.js](core.js): movement, surfaces, lights, searching, weapons and event timing.
-- [mobs.js](mobs.js): creature rules and scare scheduling.
-- [papers.js](papers.js): backpack, map, notebook, drawing, searching and dragging.
-- [index.html](index.html): controls, settings, menus, transitions and ending.
-- [closeup.js](closeup.js): close-up playback and its settings.
-- [ground.js](ground.js): floors, districts, passages and props.
-- [Character designs](../../docs/mockups/catacombs/characters.html): cast behaviour,
+- [README.md](../README.md): settled game decisions and current implementation notes.
+- [core.js](../rules/core.js): movement, surfaces, lights, searching, weapons and event timing.
+- [mobs.js](../rules/mobs.js): creature rules and scare scheduling.
+- [papers.js](../draw/papers.js): backpack, map, notebook, drawing, searching and dragging.
+- [index.html](../index.html): controls, settings, menus, transitions and ending.
+- [closeup.js](../draw/closeup.js): close-up playback and its settings.
+- [ground.js](../rules/ground.js): floors, districts, passages and props.
+- [Character designs](../../../docs/mockups/catacombs/characters.html): cast behaviour,
   music, warning cues, shared or private events and exact encounter sequences.
 
 

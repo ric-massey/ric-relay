@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-const require = createRequire(import.meta.url), map = require('../map-data.js'), C = require('../core.js'), at = f => new URL('../' + f, import.meta.url);
+const require = createRequire(import.meta.url), map = require('../map/map-data.js'), C = require('../rules/core.js'), at = f => new URL('../' + f, import.meta.url);
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 
 /* An element that holds classes and listeners, and makes whatever it is asked for. */
@@ -23,9 +23,9 @@ function page() {
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {} };
-  const env = { document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../multi.js') },
+  const env = { document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
-    CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => ({ sx: 0, sy: 0 }), splash() {}, snap() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; } };
+    CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => ({ sx: 0, sy: 0 }), splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; } };
   const src = [...readFileSync(at('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('CatacombsPapers'));
   new Function(...Object.keys(env), src)(...Object.values(env));
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
@@ -69,7 +69,7 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
 function pack(reduced = true) {
   const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = {}, world = { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
   const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
-  new Function(...Object.keys(env), readFileSync(at('papers.js'), 'utf8'))(...Object.values(env));
+  new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
   const P = self.CatacombsPapers(el, world, { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
@@ -101,12 +101,12 @@ function pack(reduced = true) {
   const d = k.saved.length && JSON.parse(k.saved.at(-1)); ok(d && d.pages[0].length === 1 && !('id' in d.pages[0][0]), 'a line he was drawing when he was hit is kept, even if the page is closed at once'); }
 /* ---- every kind of thing to search has its drawing, its inside and its covers ---- */
 { let drawn = 0; const self = {}, cv = () => { const c = El(); c.getContext = () => ({ fillRect() { drawn++; } }); return c; };
-  new Function('self', 'document', readFileSync(at('things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });
-  const src = readFileSync(at('things2d.js'), 'utf8'), has = (name, k) => new RegExp('\n    ' + k + ':').test(src.slice(src.indexOf('const ' + name + ' = {')));
+  new Function('self', 'document', readFileSync(at('draw/things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });
+  const src = readFileSync(at('draw/things2d.js'), 'utf8'), has = (name, k) => new RegExp('\n    ' + k + ':').test(src.slice(src.indexOf('const ' + name + ' = {')));
   ok(K.every(k => { let all = true; for (const s of [.05, .5, .95]) for (const open of [false, true]) { drawn = 0; T[k]({ s, open }); all = all && drawn > 5; } drawn = 0; self.CatacombsThings.panel(k, 100, 90); self.CatacombsThings.cover(k, 3); return all && drawn > 500 && has('PANEL', k) && has('COVER', k); }), `each thing to search is drawn, shut and gone through, inside and over (${K.join(', ')})`); }
 /* ---- the close-ups and every script parse ----  the pictures are the mockup's (make-closeups.mjs), and a script that
    does not parse leaves the page saying it needs WebGL, which no other test here would notice (it happened, 2026-12-01) */
-{ let same = true; try { execFileSync('node', [fileURLToPath(at('make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
-  const bad1 = ['ground.js', 'mobs.js', 'core.js', 'closeup.js', 'sounds.js', 'sound-scene.js', 'sounds/catalogue.js', 'things2d.js', 'person2d.js', 'view2d.js', 'graffiti.js', 'papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
+{ let same = true; try { execFileSync('node', [fileURLToPath(at('tools/make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
+  const bad1 = ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'draw/closeup.js', 'sounds/sounds.js', 'sounds/sound-scene.js', 'sounds/catalogue.js', 'draw/things2d.js', 'draw/person2d.js', 'draw/view2d.js', 'draw/graffiti.js', 'draw/papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
   ok(!bad1.length, `every script the page loads parses (${bad1.join(', ') || 'all'})`); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');

@@ -26,7 +26,7 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* the entrance: the old sheet on a table in the dark, and a flashlight */
 #title{position:fixed;inset:0;background:#000;overflow:hidden;--x:68%;--y:44%}
-#title .map{position:absolute;inset:-7%;background:url(sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86);-webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
+#title .map{position:absolute;inset:-7%;background:url(map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86);-webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
 #title .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.74) 30%,transparent 62%)}
 #title .in{position:absolute;left:max(6vw,24px);bottom:max(9vh,28px);max-width:min(460px,calc(100vw - 48px))}
 h1{font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",serif;margin:0 0 .22em}
@@ -101,7 +101,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .pp-col{position:absolute;top:0;width:322.5px;height:930px;transform-origin:0 0;transform-style:preserve-3d}
 .pp-pan{position:absolute;left:0;width:100%;height:465px;transform-origin:50% 0;transform-style:preserve-3d}
 .pp-pan i{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.pp-pan .f{background:url(sheet.jpg) no-repeat;background-size:1290px 930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.pp-pan .f{background:url(map/sheet.jpg) no-repeat;background-size:1290px 930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 .pp-pan .b{background:#cbbd9b linear-gradient(135deg,rgba(255,250,235,.18),rgba(70,50,20,.16));transform:rotateY(180deg)}
 .pp-pan .sh{background:#000;opacity:0;transform:translateZ(.2px)}.pp-pan .shb{background:#000;opacity:0;transform:rotateY(180deg) translateZ(.2px)}
 .out .pp-rise,.out .pp-cover,.out .pp-bag{animation:drop .26s ease-in both}
@@ -200,22 +200,22 @@ body.in .relay-return{display:none!important}
 <div id="fade"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
-<script src="map-data.js"></script>
-<script src="ground.js"></script>
-<script src="mobs.js"></script>
-<script src="core.js"></script>
+<script src="map/map-data.js"></script>
+<script src="rules/ground.js"></script>
+<script src="rules/mobs.js"></script>
+<script src="rules/core.js"></script>
 <script src="closeups/meta.js"></script>
-<script src="closeup.js"></script>
+<script src="draw/closeup.js"></script>
 <script src="sounds/catalogue.js"></script>
-<script src="sounds.js"></script>
-<script src="sound-scene.js"></script>
-<script src="things2d.js"></script>
-<script src="person2d.js"></script>
-<script src="view2d.js"></script>
-<script src="graffiti.js"></script>
-<script src="papers.js"></script>
+<script src="sounds/sounds.js"></script>
+<script src="sounds/sound-scene.js"></script>
+<script src="draw/things2d.js"></script>
+<script src="draw/person2d.js"></script>
+<script src="draw/view2d.js"></script>
+<script src="draw/graffiti.js"></script>
+<script src="draw/papers.js"></script>
 <script src="../kondrite/net.js"></script>
-<script src="multi.js"></script>
+<script src="rules/multi.js"></script>
 <script>
 "use strict";
 (() => {

@@ -1,6 +1,6 @@
 /* Writes ground.html: the true ground of the second and fourth floors, as the game digs it, coloured by kind of
-   place (DIRECTION.md, "Different kinds of place"; built 2026-12-02). Unlike world-map.html, which draws the old
-   lattice and proposes where people live, this is read straight off `ground.js`'s distance field, so it is what you
+   place (DIRECTION.md, "Different kinds of place"; built 2026-12-02). Unlike the old world map (removed 2026-12-02), which drew the old
+   lattice and proposed where people live, this is read straight off `ground.js`'s distance field, so it is what you
    walk. Run it again when the ground changes (about two minutes):
      node docs/mockups/catacombs/build-ground.mjs
    It only reads the game. The page carries its pictures in itself, so it can be sent. */
@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import zlib from 'node:zlib';
 const require = createRequire(import.meta.url), here = new URL('.', import.meta.url);
-const G = require('../../../projects/catacombs/ground.js'), map = require('../../../projects/catacombs/map-data.js'), C = require('../../../projects/catacombs/core.js');
+const G = require('../../../projects/catacombs/rules/ground.js'), map = require('../../../projects/catacombs/map/map-data.js'), C = require('../../../projects/catacombs/rules/core.js');
 const W = C.create(map, { calm: true }), levels = W.levels;
 const KIND = {
   lattice: ['#d8cdb4', 'Old tunnels', 'the bent net of tunnels and rooms, as before'],

@@ -4,7 +4,7 @@
 // to end exactly as the host's, and a guest whose copy is knocked out of true has to be put right by itself.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const map = require('../map-data.js'), C = require('../core.js'), Multi = require('../multi.js');
+const map = require('../map/map-data.js'), C = require('../rules/core.js'), Multi = require('../rules/multi.js');
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 const gen = seed => () => (seed = seed * 48271 % 2147483647) / 2147483647, r = gen(5);
 

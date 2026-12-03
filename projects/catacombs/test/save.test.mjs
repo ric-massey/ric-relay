@@ -5,7 +5,7 @@
 // and do things (walk, run, light, swing, chalk, throw, search) on their own deterministic schedule.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const map = require('../map-data.js'), C = require('../core.js'), Ground = require('../ground.js');
+const map = require('../map/map-data.js'), C = require('../rules/core.js'), Ground = require('../rules/ground.js');
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 
 /* A little generator of its own, so the test's choices never touch the world's dice. */

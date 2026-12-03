@@ -1,6 +1,6 @@
 """Build the game's recorded sound from the local, licensed downloads. Offline only.
 
-python projects/catacombs/build-sounds.py --ffmpeg /path/to/ffmpeg
+python projects/catacombs/tools/build-sounds.py --ffmpeg /path/to/ffmpeg
 No Python packages needed. The game plays the committed WAV/MP3 files directly.
 """
 import argparse
@@ -12,7 +12,7 @@ import subprocess
 import wave
 import zipfile
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 # Explicit source-time cuts, in seconds. Keep these with the credit record so a
 # replacement original can be cut again. Player footsteps are contact-only cuts:
 # Ric (2026-12-01) rejected the squeak, gravel "breaking a box" and extra "air".
@@ -421,7 +421,7 @@ def main():
         "The three-note motif changes the rate of one recorded closed-mouth hum. Creature material layers, music excerpts and the mix remain reviewable first arrangements. Exit music is unchosen and unassigned.", "",
         "[edits.json](edits.json) records every source-time cut, level and output checksum.",
         "The source [manifest](../sound-sources/manifest.json) keeps the downloaded version and checksum.",
-        "Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/to/ffmpeg`.", "",
+        "Rebuild offline with `python projects/catacombs/tools/build-sounds.py --ffmpeg /path/to/ffmpeg`.", "",
         "| Source | Recording / creator | License |", "|---|---|---|"]
     for sid in used:
         source = sources[sid]

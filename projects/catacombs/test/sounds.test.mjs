@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url), C = require('../core.js'), map = require('../map-data.js');
-const at = f => new URL('../' + f, import.meta.url), src = readFileSync(at('sounds.js'), 'utf8');
+const require = createRequire(import.meta.url), C = require('../rules/core.js'), map = require('../map/map-data.js');
+const at = f => new URL('../' + f, import.meta.url), src = readFileSync(at('sounds/sounds.js'), 'utf8');
 function setup(web = false, random = () => .25) {
   const audios = [], started = [], pending = [], loads = [], pans = [];
   class Audio {
@@ -25,7 +25,7 @@ function setup(web = false, random = () => .25) {
   const self = { Audio, ...(web ? { AudioContext: AC } : {}) };
   const env = { self, fetch: url => { loads.push(url); return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }); }, Date };
   vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
-  vm.runInNewContext(readFileSync(at('sound-scene.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
   vm.runInNewContext(src, env);
   const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
   const s = self.CatacombsSounds.create({ listener: () => p, native: !web, random });
@@ -286,7 +286,7 @@ function sceneWorld() {
 {
   const env = { self: {} };
   vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
-  vm.runInNewContext(readFileSync(at('sound-scene.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
   const music = env.self.CatacombsFloorMusic, heard = new Set();
   assert.equal(music.length, 7, 'all selected songs, including both Dark Cavern variants');
   for (let level = 0; level < 4; level++) {

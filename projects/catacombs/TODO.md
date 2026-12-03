@@ -1,7 +1,7 @@
 # Catacombs — to do
 
 Ric's list for the game (started 2026-12-02: "a todo list for catacombs. it will also have a bugs section"; then
-"todo will be directions but more detailed"). [DIRECTION.md](DIRECTION.md) is the *why*; this file is the *what next*.
+"todo will be directions but more detailed"). [DIRECTION.md](docs/DIRECTION.md) is the *why*; this file is the *what next*.
 On 2026-12-02 Ric played it and said everything he thought in one go; his words are quoted under each item, and
 **where they differ from DIRECTION.md, these are the newer word and win.**
 
@@ -26,6 +26,10 @@ just before. Fixed ones move to the README with the fix, and come off this list.
       The worst so far is **the stone footsteps** (Ric: "i think is the super annoying one"); he needs to hear more of
       the rest before saying which. A pass through `sounds/listen.html` with Ric, writing down each one that is wrong,
       is the way in.
+- [ ] **Mobs are sometimes drawn as you** (Ric, 2026-12-02: "the mobs sometimes just me. the last mob i found was the
+      skeletons and they were me and faced in the directions that i looked"). The skeletons showed your figure and
+      turned whichever way you looked, so a monster is being drawn with the player's own figure and facing. `?debug`
+      on the address numbers who the world holds near you, which should tell which monster it was.
 - [ ] **Mobs are too rare and too random** (2026-12-02: "I have ran into 2 that worked the way intended. but it takes
       me forever to even get to the point that im running into them and even then its random"). Measure how long a
       player walks before meeting each one, and which of them never showed up properly. Ties in with placing them
@@ -33,63 +37,119 @@ just before. Fixed ones move to the README with the fix, and come off this list.
 
 ## What we still need to figure out, in order
 
-Ric, 2026-12-02: "analyze the game and everything i said … make a list in order and you can order it". These are the
-decisions that have to be made before the To do below can be built, read off the game as it stands (README, `core.js`,
-`mobs.js`) against what Ric said. Ordered so that each one's answer is there for the ones after it: the shape of the
-two games first, then the map everything is placed on, then what is placed on it, then how it feels, then the website.
+Ric, 2026-12-02: "analyze the game and everything i said … make a list in order", then "order it in the order we
+should do it". These are the decisions to make before the To do below can be built, read off the game as it stands
+(README, `core.js`, `mobs.js`) against what Ric said, **in the order to work through them**. The reasoning for the
+order: what needs no map comes first (weapons, monsters, items, how it plays), so nothing waits on the map Ric is
+drawing; then the things only Ric can decide (the map, your brother); then what is placed on the map (found maps,
+prizes, the table); the website last. One opinion that goes with it (Claude's, not a decision): get one whole single
+player run playable early, even with placeholder notes, and play it, so the rest is built on something known to be fun.
 
-1. **One rule for health.** Today he has no number: he is a whole (1), a crowbar takes a third, "three blows kill", and
-   nobody sees it except as blood. Ric gave a bullet **75 damage**. Is that 75 out of 100 (a bullet leaves you a
-   quarter, so one shot does not kill and two do)? And do the hooded men's rounds do the same 75 to you?
-2. **What single player is, next to multiplayer.** The game was built as "multiplayer only, one world, nothing may
-   pause it". Now single player has its own story. Is single player a world of one that can pause? Can friends play
-   the brother story together? Reaching him was planned at "10+ hours"; does single player save and carry on later,
-   and how long should a whole game take? What happens when you die in single player: go in again from the top with
-   the world as you left it (as now), or start over?
-3. **The map's size and the floors that are left.** Everything below (your brother, the notes, the five prizes, the
-   keys, the found maps) is placed on fixed spots, so the map has to be settled first: how big each floor is (smaller,
-   to be learned?), whether floor 3 is redone in kinds of place, which kinds still come in (wells, sewer, cataphile
-   rooms, collapses), and then freezing it.
-4. **Your brother, all of it.** Where he is (always the same place). Is that the round hall at the bottom that ends the
-   game today ("His flashlight is still on" is a placeholder)? How many notes, on which floors, and what they say
-   (the story is Ric's to write). How he follows you, how fast, what he does when something comes, and how he can die.
-   Which exits count as getting out: any of the six shafts? What the win looks like with him, and with only his
-   necklace.
-5. **The five prizes, one at a time** (Ric: "we will have to go through each individually"): where each is, what its
-   clue paper says, which need a key (and where the key is) or a boss, and what each does while carried (the ledger's
-   exits and safe rooms). Who hired you for each, and where you hand it over. The drug's field, cow and burning, and
-   what the others in the room see.
-6. **Multiplayer's rules round the prizes.** Five prizes and no two players the same: is a server five players at
-   most, or can the rest only aid? How you say you are aiding somebody, and what counts as "getting it with him" for
-   the award. If the one carrying it dies and an aider picks it up, who gets it? Can somebody not aiding steal it?
-7. **Every monster, one at a time** (Ric's pass): what each does, how it attacks, which are **bosses** (and which prize
-   each guards), which can be killed (the thing cannot be, today), what each drops, and how each touches the brother
-   story and the prizes. The swallower and the cataphiles are already decided (below).
-8. **Where the monsters are, and how often you meet them.** Single player places them to pull you off the notes'
-   trail; is multiplayer placed the same way, or left as it is? How long should you walk before meeting something?
-   This is the answer to "it takes me forever … and even then its random".
-9. **The items, about thirty, each with a reason.** Today there are about twenty: the kit, chalk, batteries, candles,
+### Already decided (2026-12-02)
+
+- **Health**: you have **100**; a bullet does **75**.
+- **Single player** is **solo only** (friends cannot play the brother story together), **can pause**, **saves only
+  with an account** on ricmassey.com, and **when you die you start again with nothing and the map resets**.
+- **Your brother** is at the round hall at the bottom, where the game ends today.
+- **Multiplayer's prizes**: **five players** go for the five prizes and **anybody else aids**. On the prize menu each
+  prize shows who has chosen it; to aid somebody you click the same prize and **your name is listed under theirs** (a
+  group of friends would all pick one this way). **Anybody can steal what you carry.** The award goes to **everybody
+  listed on the prize** if any of them gets it out, even those who died going back to help: those who **got out
+  alive** get it **shimmering** (moving or flickering a little), the others a still picture. Ric's example: five go
+  in, three die, two get it out, all five get the award.
+- **The Cata Guide** (Ric's name for it, 2026-12-02): a book everybody has, listing every item and what it does and
+  every monster and how to fight it. Some entries say **unknown**, and **you can write in it**. Always in the pack;
+  **cannot be stolen** or swallowed.
+- **The roulette table** is top down for now; first person waits on models made in Blender.
+- **A run stays long and harsh on purpose** (Ric, 2026-12-02: "keep harsh on purpose"): probably **about 3 hours**
+  to finish, not the 10+ first planned, and **the more you learn, the easier it is**. Dying in single player still
+  resets everything.
+- **A server holds about 25 players, about 5 to a prize** (Ric: "probably like idk 25 people, 5 people per item … we
+  will have to do more research on that").
+- **The drug's award is a vial of blood** where the others shimmer gold (Ric, 2026-12-02); how taking it is counted
+  is settled with the prizes.
+- **The writing** (the brother's notes, the clue papers, who hires you, the Cata Guide) is **a mix of Ric and
+  Claude** (2026-12-02).
+- **The first version friends play is multiplayer, with Ric** (2026-12-02: "ive told friends it will be multiplayer i
+  want their first time to be with me"). Single player is not the thing to ship first.
+- **The first few minutes** are taught by the Cata Guide and the prompts the game already gives; nothing more for now.
+
+### In order
+
+1. **Every weapon** (Ric: "we probably should go through all the weapons"): the crowbar, pick, knife, bat and iron bar,
+   and the guns (the hooded man's with 4 rounds, the roulette table's with 2). Each one's damage out of 100, reach,
+   speed and noise; how rare guns and bullets are, and how far a shot is heard. First, because monsters are fought
+   with them and the Cata Guide lists them.
+2. **Every monster, one at a time**: what each does, how it attacks, which are **bosses** (and which prize each
+   guards), which can be killed (the thing cannot be, today), what each drops, how each touches your brother's story
+   and the prizes, and what its Cata Guide entry says. The swallower and the cataphiles are already decided (below).
+3. **Where the monsters are, and how often you meet them.** Single player places them to pull you off the notes'
+   trail; is multiplayer placed the same way? How long should you walk before meeting something? The answer to "it
+   takes me forever … and even then its random".
+4. **The items, about thirty, each with a reason.** Today there are about twenty: the kit, chalk, batteries, candles,
    matches, oil, a lantern, the headlamp, bones, skulls, tins, bottles, the cross, the totem, sketchbook pages, the
-   notebook, the map and five swung weapons. Which stay, what each is for (the cross and the totem have no use yet),
-   and the new ones: guns, bullets, keys, notes, clues, found maps, the necklace, monster drops. How rare guns and
-   bullets are, whether any gun can be found or only taken (the hooded man's, with 4) or won (the roulette table's,
-   with 2), and how far a shot is heard. How many sticks of chalk you start with, now one is 50 marks.
-10. **The roulette table.** It is parked as a first-person scene. Does it come back in the top-down game first, and
-    where is it?
-11. **Maps in the hand.** Where maps 2, 3 and 4 lie on the floor above theirs, and how exact each is. Which clues carry
-    a piece of a map, and of what. How a pencil mark is made and how many a map takes; how a map is handed over; and
-    which marks your brother left, where.
-12. **Stamina.** How long a sprint lasts and how fast it comes back, and how you know it is running out, since health
-    shows only as blood (breathing, his pace, a bar?).
-13. **Holding and using things.** What "in your hand" is: one hand or two, the light in the other, how a thing gets
-    from the pack to the hand and back, and what each item does when used.
-14. **Phone and computer.** What each must do the same and what may differ, then going through every screen and
-    action on a phone. First person stays a computer-only later step?
-15. **Sound.** The stone footsteps first; then the listening-room pass, writing down each sound that is wrong, the
-    acolyte's scream among them. Exit music is still undecided.
-16. **Signed in: awards, the necklace, the collection.** The future project: the sign-in page, where the awards show
-    in the terminal, keeping the necklace (both colours) and the prizes. Is anything else kept between games
-    (DIRECTION.md's "what you bring out")?
+   notebook, the map and the swung weapons. Which stay, what each is for (the cross and the totem have no use yet), and
+   the new ones: bullets, keys, notes, clues, found maps, the necklace, what monsters drop. How many sticks of chalk
+   you start with, now one is 50 marks. Then **the Cata Guide**: how it looks, what starts known and what starts
+   unknown, how you write in it.
+5. **Lights, and the rules for each** (Ric, 2026-12-02: "lights are a massive deal in this game and they work pretty
+   well so far but light sources and the rules for the light sources need to be figured out"). Today: the
+   **flashlight** (a beam, 5 m, a set of batteries lasts 7 minutes and takes 2.6 s to change in the dark, dims over its
+   last quarter; you start with 3 sets), the **headlamp** (hands free, a bit brighter, same batteries, rarest thing
+   there is), the **oil lantern** (all round, softer, flickers, 20 minutes of oil), the **candle** (dimmest, 15
+   minutes, can be set down) and **matches** (25 to start). To settle: which light sources there are (keep these, add
+   any?), and for each how far and how bright, beam or all round, how long, what it burns and how rare that is, whether
+   it takes a hand, whether it can be set down and left, and what happens as it runs out. Then how light meets
+   everything else: which monsters see your light first, which are drawn to it or kept off by it, whether being dark
+   hides you, and what other players see of your light. Before holding things, because the light is what is in your
+   other hand.
+6. **Holding and using things.** What "in your hand" is: one hand or two, the light in the other, how a thing gets
+   from the pack to the hand and back, and what each item does when used.
+   **Decided (Ric, 2026-12-02): click an item in the pack and its choices come up along the bottom of the screen** —
+   **Drop**, **Use**, **Consume**, **Put in hand** — so it works the same with a finger and a mouse. Only the choices
+   that item has are shown. On a computer most of these will also have a key (Ric: "some of that is more of a mobile
+   problem less of desktop since we can use keybinds"), so the bar matters most on a phone. Still to settle: what other choices there are (perhaps throw, lay down, give to another
+   player, read, write in, light or put out, reload), and which items have which.
+7. **Stamina.** How long a sprint lasts, how fast it comes back, and how you know it is running out, since health
+   shows only as blood (breathing, his pace, a bar?).
+8. **Phone, computer, and the settings to change them.** Once moving, holding and stamina are settled: what each
+   must do the same and what may differ, then going through every screen and action on a phone. Is first person a
+   computer-only later step? **And a controls page** (Ric, 2026-12-02: "we need to be able to change settings too"):
+   on a computer, keys you can change, and other ways to move for people on a laptop without a mouse (Ric's examples:
+   space or the up arrow to go forward and the arrows to turn); on a phone, moving where the buttons are. **Borrow
+   from KONDRITE** (Ric: "some of the settings can be stolen from kondrite"): its controls page in
+   `projects/kondrite/game/settings.js` and `controls.js` already has tabs for the mouse, keys, a controller and the
+   touchscreen, keys bound by where they are on the keyboard (so WASD stays put on a French one), two touch layouts
+   (a stick, or arrows) and dragging the touch pad where you want it. Decide which of that Catacombs takes.
+   **And speed on a phone** (Ric: "that will all need checking when we get there"): the freezes were on a computer,
+   so measure a long walk on a phone too, mobs loading in included.
+9. **Sound.** The stone footsteps first; then the listening-room pass, writing down each sound that is wrong, the
+   acolyte's scream among them. Exit music is still undecided.
+10. **Signing in and saving.** Single player saves only with an account, so this comes before the stories need it:
+    the sign-in page, and what a save holds. **Awards are only really received with an account**; someone could make
+    their page look as if they had one, so look for a way to protect them a bit — not super important (Ric,
+    2026-12-02).
+11. **Servers for many players.** About 25 to a server (research the number: how many the host's page and the room
+    service can carry in lockstep). **When the host leaves, the server moves** (Ric, 2026-12-02: "pause it immediately
+    for everyone and then ask who wants to be host"): in lockstep every player's page already holds the whole world,
+    so a guest can take it over; the world stops for everybody, somebody says they will host, and the rest join them.
+    To work out: what happens to the last moments the host had and the others did not, and what if nobody offers.
+    Also **joining late**: what a player who comes in after the start can pick or aid.
+12. **The map — Ric's.** He is drawing it ("at some point in time ill work on this too"): each floor's size, whether
+    floor 3 is redone in kinds of place, which kinds still come in, then freezing it. Everything after this is placed
+    on it.
+13. **Your brother — Ric's.** The notes and what they say, how he follows you and how he can die, which exits count,
+    and what winning looks like, with him and with only his necklace ("im not sure ill need to work on the rest of
+    this too").
+14. **Maps in the hand.** Where maps 2, 3 and 4 lie on the floor above theirs, and how exact each is. Which clues
+    carry a piece of a map. How a pencil mark is made and how many a map takes; how a map is handed over; which marks
+    your brother left, where.
+15. **The five prizes, one at a time**: where each is, what its clue says, which need a key (and where the key is) or
+    a boss, what each does while carried (the ledger's exits and safe rooms), who hired you for each and where you
+    hand it over. The drug's field, cow and burning, and what the others in the room see.
+16. **The roulette table**: where it is.
+17. **Awards, the necklace, the collection.** Where the awards show in the terminal, keeping the necklace (both
+    colours) and the prizes, and whether anything else is kept between games.
 
 ## To do
 

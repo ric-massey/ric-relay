@@ -21,7 +21,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CHECKLIST = ROOT.parent / 'SOUND-CHECKLIST.md'
+CHECKLIST = ROOT.parent / 'docs' / 'SOUND-CHECKLIST.md'
 MANIFEST = ROOT / 'manifest.json'
 FILES = ROOT / 'files'
 HEADERS = {'User-Agent': 'CatacombsSourceDownload/1.0 (licensed audio research)',
@@ -319,7 +319,7 @@ def write_index(data):
         'Final casting/listening approval, exit music and unimplemented interactions remain open.', '',
         'To resume missing downloads or verify/reuse files already present, run from the repo root:', '',
         '```powershell', 'python projects/catacombs/sound-sources/download.py', '```', '',
-        'The downloader reads active assignments in [SOUND-CHECKLIST.md](../SOUND-CHECKLIST.md),',
+        'The downloader reads active assignments in [SOUND-CHECKLIST.md](../docs/SOUND-CHECKLIST.md),',
         'checks the listed license on each fetched source page, and saves the advertised',
         'public download. Existing files are reused only when size and SHA-256 match.',
         'It uses Python 3 and the standard library, with three concurrent transfers.', '',

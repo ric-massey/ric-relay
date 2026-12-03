@@ -934,11 +934,11 @@ nobody had linked was a page nobody could find.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
-  about it: **ask before making**. **`projects/catacombs/TODO.md` is his to-do list for the game, with a Bugs section** (2026-12-02); add found bugs there. **`projects/catacombs/DIRECTION.md` is a direction change under discussion**
+  about it: **ask before making**. **Its files are in folders by job since 2026-12-02** (Ric: "organize the files"): `rules/` (ground, core, mobs, multi: Node and browser, draw nothing), `map/` (the generated sheet), `draw/` (the views, papers, close-ups), `sounds/` (playback and the recordings), `tools/` (the offline builders), `docs/` (DIRECTION and the sound checklist), with `index.html`, `README.md` and `TODO.md` at the top; the README's "Files" maps every one. **`projects/catacombs/TODO.md` is his to-do list for the game, with a Bugs section** (2026-12-02); add found bugs there. **`projects/catacombs/docs/DIRECTION.md` is a direction change under discussion**
   (2026-12-01): single player becomes finding your brother and leading him out, multiplayer becomes a vault run,
   and one fixed map with distinct kinds of place replaces the seeded quarry on floors 2 and 3. Nothing in it is
   built; read it before changing the ground or the game's goals, and build none of it until Ric says. **Floors 2 and 4 were built from it on 2026-12-02** (Ric: "redesign 2 and 4 please like in my plan", "4 should take insperation from the 1st"): every game digs the same ground (`GROUND` in `ground.js`, whatever the seed); floor 2 is kinds of place, different in shape first (`PLACES`, `shapeAt`), the old bent tunnels kept to about a quarter and five more read off real workings and caves (Ric: "fine for like 25%. But then you gotta change it up"), with the wrong part kept to about 1%; floor 4 is new, laid out like the sheet (`LEVELS[3].streets`), sharing nothing with floor 1; the residents live in places made for them (`RES` in `mobs.js`), the same districts in every game (`SEAT`; Ric: "the same spots each multiplayer game"), and on floor 2 about three districts in four hold a copy of one of them (`copies`; Ric: "maybe 20% nothing", "Copies of everyone"), so the scare clock now comes in residents' districts too. Not frozen to a data file yet. README, "Floors 2 and 4 made again"; `docs/mockups/catacombs/ground.html` draws it. **Bug fixes of 2026-12-02** (README has each, with Ric's words): walking into a wall or a pillar no longer turns him side on (`feel` in `core.js` decides whether a gap leads anywhere; don't go back to "too narrow for shoulders" alone, which said squeeze at nine bumps in ten); cataphiles walk (`route`'s `free` lets the living cross surveyed ground), come in groups, and trade, ignore you, carry nothing or, on the second floor only, attack (the bat is only had from them) — never faster than 85% of the fastest you can run right now, so you can always get away, screaming as they come (README, "You can always outrun one"; their new look waits on Ric in `docs/mockups/catacombs/cataphiles.html`); and the hooded men fire single rounds that can miss, notice you closer, carry lanterns you see first, and show their face at most once in five minutes. Its `README.md` has what he settled; the rules (`core.js`) never draw,
-  because a first-person view will share them. `projects/catacombs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It began as a checklist only (Ric: "Don't make the sounds yet"); his later implementation authorization and the first pass are recorded below. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; the washerwoman, the hooded men, the priest and his demon in batch 4; the one who hums, the red one, the wisp and the Borrowed in batch 5; the Choir, La Voisin, the White Lady, the cross and the totem in batch 6; then the operator, his ten phones round what his 70 m wire reaches, a typed number at a silent phone, and the wire round your leg; from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
+  because a first-person view will share them. `projects/catacombs/docs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It began as a checklist only (Ric: "Don't make the sounds yet"); his later implementation authorization and the first pass are recorded below. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; the washerwoman, the hooded men, the priest and his demon in batch 4; the one who hums, the red one, the wisp and the Borrowed in batch 5; the Choir, La Voisin, the White Lady, the cross and the totem in batch 6; then the operator, his ten phones round what his 70 m wire reaches, a typed number at a silent phone, and the wire round your leg; from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
   top to the end through shafts: a change to `LEVELS` in `ground.js` that breaks either goes red.
   **It has multiplayer, KONDRITE's way** (2026-12-01, Ric: "do what kondrite does", no accounts): Multiplayer asks
   Join one or Make one (2026-12-02); making one takes a server name, your name and colours and an optional password,
@@ -949,9 +949,8 @@ nobody had linked was a page nobody could find.
   every two seconds), so **every action the page takes goes through `act` in `index.html`** (choosing your shirt, pack and cap before going in is one: `dress`, 2026-12-02) and **everything the
   rules change must be in `core.js`/`mobs.js` `save`/`load`**: `test/save.test.mjs` and `test/multi.test.mjs` hold
   both. The README's "Playing together" has the rest.
-  `projects/catacombs/SOUND-SOURCES-BATCH-1.md` holds 18 individually checked CC0 recording
-  candidates for footsteps, water, clothing and movement (Ric requested online source research,
-  2026-12-01), with original download links and gaps; the first recorded sound pass below draws from it.
+  The first 18-source shortlist for footsteps, water, clothing and movement (Ric requested online source research,
+  2026-12-01) was folded into the checklist and its file removed on 2026-12-02.
   Ric then asked for links beside the matching items throughout `SOUND-CHECKLIST.md`, so that
   checklist is now the maintained source list. A second pass at unfinished items brings it to
   179 checked download sources/packs (174 CC0, one performer-dedicated public-domain
@@ -977,16 +976,16 @@ nobody had linked was a page nobody could find.
   in the pack; checksums, audio structure and archive CRCs passed.
   Download authorization initially assigned no sounds. Ric then said **"Start implementing the sound please in catacombs"**
   (2026-12-01), superseding the earlier "Don't make the sounds yet" restriction for this work.
-  The first pass in `sounds.js` played 48 short recording cuts in `sounds/`: surface/pace footsteps, rung contacts,
+  The first pass in `sounds/sounds.js` played 48 short recording cuts in `sounds/`: surface/pace footsteps, rung contacts,
   pack/cloth handling, light/battery actions and thrown-object impacts at their landing positions.
   Its `sounds/CREDITS.md` and `sounds/edits.json` credited 15 CC0 sources, their preview versions and exact cuts;
-  `build-sounds.py --ffmpeg <path>` rebuilds them offline from the gitignored downloads. No runtime dependencies.
+  `tools/build-sounds.py --ffmpeg <path>` rebuilds them offline from the gitignored downloads. No runtime dependencies.
   The first pass used gravel for dust; the player-footstep cleanup below replaces it. Concrete uses stone and careful steps use quieter walking takes;
   crawling has no ordinary boot sounds. Ric then said **"go for it"** (2026-12-01) to the remaining playable
   sound categories: the current pass has **221 clips from 100 sources** (CC0/public domain, CC-BY 3.0, CC-BY-SA 3.0/4.0,
   and the noncommercial Stop warning under CC-BY-NC 4.0), with updated credits and exact edits. The unpicked clips were re-cut onto their sounds on 2026-12-02 (Ric: "the ones i didnt feel off"):
-  never cut at a round-number time again; start on a detected onset and set a `FADE_OUT` (README, "The unpicked clips, re-cut"). `sounds/catalogue.js` is generated by `build-sounds.py`, never
-  hand edited. `sound-scene.js` reads positions, gait and phases without writing to the world or calling the lazy
+  never cut at a round-number time again; start on a detected onset and set a `FADE_OUT` (README, "Making and checking sounds"). `sounds/catalogue.js` is generated by `tools/build-sounds.py`, never
+  hand edited. `sounds/sound-scene.js` reads positions, gait and phases without writing to the world or calling the lazy
   `mobs.seat()` initializer; the sound tests hold the entire save/fingerprint byte-identical with and without it.
   Cast footsteps/contacts/attacks, private Borrowed/wax/three-note warnings, operator phones and wire, reader whispers,
   priest's forward/reversed chant, Choir song/prayers/laugh/blackout silence, Ankou creak/fiddle stop-before-turn,
@@ -1007,7 +1006,7 @@ nobody had linked was a page nobody could find.
   **Player contacts were recut** (2026-12-01, Ric: a "squeak", gravel "breaking a box", and extra "air"):
   dust now uses S045's finer dirt, water uses selected S133 shoe splashes, and all 32 player clips have shorter
   lead-ins/tails at their recorded pitch. Walk-recorded contacts can supply sprint cadence through movement.
-  The half-gain sprint mix and proximity remain. `build-sounds.py --ffmpeg <path> --only stone-walk stone-run`
+  The half-gain sprint mix and proximity remain. `tools/build-sounds.py --ffmpeg <path> --only stone-walk stone-run`
   rebuilds selected cues while retaining other clips; it still regenerates the complete catalogue, edits and credits.
   Ric then asked **"quieter footsteps please"** (2026-12-01): all human footfalls (walking, sprinting, careful
   and squeezing) now use half that mix again, for local and remote players. This multiplier belongs on player
@@ -1015,7 +1014,7 @@ nobody had linked was a page nobody could find.
   **Water drops are isolated and sparse** (2026-12-02): Ric heard a "weird gummy sound" near water/mud,
   then clarified "im okay witha water drop the drips are just too fast ... it plays every 2 sec". The initial S050
   single contact was superseded by his selected last Ambient Water Drips file, S180 `amb_waterdrip_4.flac` (1.34 s).
-  `water-drips` no longer loops: `sound-scene.js` spaces drops 25–35 simulation seconds apart on water/floor-2
+  `water-drips` no longer loops: `sounds/sound-scene.js` spaces drops 25–35 simulation seconds apart on water/floor-2
   mud and 60–90 seconds on dry ground, without spending world dice. Silence resets the gap; time jumps never
   catch up with a burst. Quiet room tone, footfalls and creature water cues remain.
   **Dry footsteps use Ric's selected [Footsteps](https://opengameart.org/content/footsteps) by spookymodem**
@@ -1024,10 +1023,10 @@ nobody had linked was a page nobody could find.
   audio-local weighted random contacts, superseding the initial ordered twelve-step cycle at Ric's later request.
   Dust running uses one consistent contact. **Stone left S170 the same day** (Ric: "doesnt sound like footsteps at all"): six single boot steps on concrete (S036 walking, S037 sprinting, both CC0), random, no rare crunch. The quieter gait mix and proximity remain; wet feet keep their sources.
   **`projects/catacombs/sounds/listen.html` is the listening room** (Ric, 2026-12-02: "i want the same sort of
-  page for this game" as KONDRITE's). Every game cue/clip, actual `sounds.js` game-mix playback, raw clips,
+  page for this game" as KONDRITE's). Every game cue/clip, actual `sounds/sounds.js` game-mix playback, raw clips,
   footstep patterns, search/groups, volume/stop, creator/license links and browser-local copyable notes. Settings
   links to it in a new tab; it stays unlisted and noindex, with file playback supported. `sounds/library.js` and
-  `sounds/candidates/edits.json` are generated by `build-sounds.py`, never hand edited. Candidate WAVs are
+  `sounds/candidates/edits.json` are generated by `tools/build-sounds.py`, never hand edited. Candidate WAVs are
   51 numbered door/key and seven cloth files from OwlishMedia's CC0 pack (S172), plus six inventory files (S185) and three whimpers for a fleeing cataphile (S191–S193, CC0, for Ric to pick); keep them distinct from
   gameplay cues. Ric also chose AntumDeluge's CC0 Zipper (S171) for opening/closing the backpack. Cloth uses
   S172 members 04/05 and S185 cloth/leather; its variants and door variants choose randomly. Door/key filenames do not identify chest actions: await Ric's choice on the listening page
@@ -1035,7 +1034,7 @@ nobody had linked was a page nobody could find.
   provenance; its generated index describes current integration rather than resetting to the old download-only text.
   **Floor music is intermittent, never tied to an area** (Ric, 2026-12-02: "no song is okay silence can be good",
   "a bit at random", "floors not to specific areas"). S173–S179 are seven full tracks from his six music pages,
-  including both Dark Cavern versions. `TRACKS` in `build-sounds.py` assigns floors and generates durations/pools
+  including both Dark Cavern versions. `TRACKS` in `tools/build-sounds.py` assigns floors and generates durations/pools
   in `sounds/catalogue.js`. Audio-local random selection waits 30–90 simulation seconds initially, then 60–180
   seconds between songs, with eight-second fades and gain .055 (each song levelled to about -18 LUFS, 2026-12-02). No immediate repeats; changing floors or prescribed
   silence cancels the song and starts a new quiet gap. Full MP3s stream via native Audio, never the Web Audio decode

@@ -11,7 +11,7 @@ things to search, and no bad guys or anything scary. Ric: "the game loop isnt st
 
 What was measured afterwards, on the game as it stood (`01439e02`):
 
-- **Floor 2 is one even net of tunnels.** On the world map (`docs/mockups/catacombs/world-map.html`), floor 2 is
+- **Floor 2 is one even net of tunnels.** On the old world map (`docs/mockups/catacombs/world-map.html`, removed 2026-12-02), floor 2 was
   crossings about every 13 m from edge to edge, with the same wobble on every tunnel and round halls on a 140 m grid.
   A district changes the colour and what lies on the floor, never the shape. Floor 1, the real 1859 sheet, has long
   straight galleries under the streets, tight clumps of rooms and pillars, and big stretches of solid rock. Ric:
@@ -209,7 +209,7 @@ Proposed, for how it is kept:
 
 Each step is asked about before it is started (Ric: **ask before making**).
 
-These steps are broken into pieces, with the questions for each, in [TODO.md](TODO.md) (2026-12-02); tick them there.
+These steps are broken into pieces, with the questions for each, in [TODO.md](../TODO.md) (2026-12-02); tick them there.
 Ric's word after playing on 2026-12-02 is also there, and it is newer than this file: single player is notes from
 your brother leading you to him with mobs placed to pull you away; multiplayer is five named prizes with a clue each;
 and every floor's map is found on the floor above (which replaces "no maps of the bottom floors" above).

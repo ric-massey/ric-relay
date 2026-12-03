@@ -40,7 +40,7 @@ To resume missing downloads or verify/reuse files already present, run from the 
 python projects/catacombs/sound-sources/download.py
 ```
 
-The downloader reads active assignments in [SOUND-CHECKLIST.md](../SOUND-CHECKLIST.md),
+The downloader reads active assignments in [SOUND-CHECKLIST.md](../docs/SOUND-CHECKLIST.md),
 checks the listed license on each fetched source page, and saves the advertised
 public download. Existing files are reused only when size and SHA-256 match.
 It uses Python 3 and the standard library, with three concurrent transfers.

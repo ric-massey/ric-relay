@@ -19,7 +19,7 @@ The three-note motif changes the rate of one recorded closed-mouth hum. Creature
 
 [edits.json](edits.json) records every source-time cut, level and output checksum.
 The source [manifest](../sound-sources/manifest.json) keeps the downloaded version and checksum.
-Rebuild offline with `python projects/catacombs/build-sounds.py --ffmpeg /path/to/ffmpeg`.
+Rebuild offline with `python projects/catacombs/tools/build-sounds.py --ffmpeg /path/to/ffmpeg`.
 
 | Source | Recording / creator | License |
 |---|---|---|

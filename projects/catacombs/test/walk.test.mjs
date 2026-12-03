@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-const map = require('../map-data.js'), C = require('../core.js');
+const map = require('../map/map-data.js'), C = require('../rules/core.js');
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 const w = C.create(map, { calm: true }), S = map.scale, R = C.RULES;
 /* The surveyed part of a level as one flat grid, for the tests that go over all of it. */
@@ -225,7 +225,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     ok(seen.length >= 12 && seen.length <= 28 && !again, `small things, ${seen.length} in two hours below, never the same twice in half an hour`);
     put(9, 0); p.level = 0; const s0 = seen.length; g.take(); run(20 * 60, {}, .5); ok(!g.take().some(e => e.type === 'small'), 'and none on the first floor'); }
   // the close-ups the rules can call for are all in the game
-  { const meta = readFileSync(new URL('../closeups/meta.js', import.meta.url), 'utf8'), src = readFileSync(new URL('../mobs.js', import.meta.url), 'utf8') + readFileSync(new URL('../core.js', import.meta.url), 'utf8');
+  { const meta = readFileSync(new URL('../closeups/meta.js', import.meta.url), 'utf8'), src = readFileSync(new URL('../rules/mobs.js', import.meta.url), 'utf8') + readFileSync(new URL('../rules/core.js', import.meta.url), 'utf8');
     const called = [...new Set([...src.matchAll(/closeup\(p, (\d+)\)|type: "closeup", who: p\.id, n: (\d+)/g)].map(m => m[1] || m[2]))]; ok(called.length >= 4 && called.every(n => meta.includes(`"${n}":`)), `every close-up the rules call for is here (${called.join(', ')})`); }
 }
 /* ---- who is down there, batch 2: whose district is whose, and the second floor's scares ----
@@ -474,7 +474,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 }
 /* ---- the whole world ---- */
 {
-  const G = require('../ground.js'), seed = 1859, L = G.LEVELS.length;
+  const G = require('../rules/ground.js'), seed = 1859, L = G.LEVELS.length;
   ok(L === 4, `four floors (${G.LEVELS.map(l => l.name).join(', ')})`);
   let km = 0; const per = []; for (let n = 0; n < L; n++) { const s = G.survey(seed, n); km += s.metres / 1000; per.push(+(s.metres / 1000).toFixed(1)); }
   ok(km > 75 && km < 100 && per[1] === Math.max(...per) && per[3] === Math.min(...per) && per[3] > per[0] * .75, `${km.toFixed(0)} km of tunnel: the second floor the biggest, the last a bit smaller than the first (${per.join(', ')} km)`);
@@ -617,7 +617,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   /* Something to search every two or three minutes' walk, on every floor (2026-12-01, step 2 of the build order). All of
      each floor is scanned; things within 15 m of each other are one place to stop, and the floor's tunnel length over the
      number of those, at 12 minutes a kilometre, is the minutes between them. And every kind of container is somewhere. */
-  { const G = require('../ground.js'), every = new Set(), mins = []; for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();
+  { const G = require('../rules/ground.js'), every = new Set(), mins = []; for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();
       for (let x = b[0]; x < b[2]; x += 20) for (let y = b[1]; y < b[3]; y += 20) for (const o of l.around(x + 10, y + 10, 15)) if (o.search && !seen.has(o.id)) seen.set(o.id, o);
       const spots = []; for (const o of seen.values()) { every.add(o.search); if (!spots.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 15)) spots.push(o); }
       mins.push(G.survey(1859, L).metres / spots.length / (1000 / 12)); }
@@ -774,7 +774,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 }
 /* What a walk finds against what the light burns, searching everything passed: enough to go on, not plenty. And the
    headlamp is the hardest thing to find. */
-{ const tot = { min: 0, sec: 0, headlamp: 0, lantern: 0, cells: 0 }, G = require('../ground.js');
+{ const tot = { min: 0, sec: 0, headlamp: 0, lantern: 0, cells: 0 }, G = require('../rules/ground.js');
   for (const game of [1, 2]) { const g = C.create(map, { calm: true, game }); for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();
     for (let x = b[0]; x < b[2]; x += 20) for (let y = b[1]; y < b[3]; y += 20) for (const o of l.around(x + 10, y + 10, 15)) if (o.search && !seen.has(o.id)) seen.set(o.id, o);
     tot.min += G.survey(1859, L).metres / (1000 / 12);
