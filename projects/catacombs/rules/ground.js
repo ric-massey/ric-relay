@@ -46,9 +46,17 @@
   /* The inspectors' passages on the second floor: a few long, dead straight galleries right across it, the way the
      inspectors cut them under the streets, to steer by (DIRECTION.md, "Different kinds of place"). */
   LEVELS[1].ways = { margin: 20, min: 80, gap: 45, len: [150, 420], target: 3200, main: .85, mains: 2, half: [.75, .85], skew: .25 };
+  /* The streets the inspectors' passages run under, in the order the passages are laid out, written on floor 2's map
+     (KINGS-CROWN.md; Ric, 2026-12-03: "i like the names"). The first two are one line, split where it starts. The
+     ninth is Rue d'Enfer, where the crown's second place is (`CROWN`). */
+  LEVELS[1].ways.names = ["RUE ST JACQUES", "RUE ST JACQUES", "BD ST MICHEL", "RUE DE LA SANTÉ", "AV. DU MAINE", "R. DE LA TOMBE ISSOIRE", "RUE DAREAU", "RUE HALLÉ", "RUE D'ENFER", "RUE CASSINI", "BD ARAGO", "RUE DE VAUGIRARD", "RUE D'ALÉSIA"];
   /* The end of it: the far side of the bottom level. Three ways down to it and no more, all on the near side. */
   const END = { level: 3, x: 484, y: 366, r: 9.5 }, LAST = 3;
   LEVELS[3].streets.start = [END.x, END.y];
+  /* Where the King's Crown's places hang off the second floor's inspectors' passages: which passage (its number in the
+     order they are laid out), how far along it in metres. Picked 2026-12-03 where the rock beside them is near enough
+     solid (way 8 at 98 m: 1% open in 32 by 12 m; way 5 at 138 m is in the cellars). */
+  const CROWN = { enfer: { way: 8, s: 98 }, crypt: { way: 5, s: 138 } };
 
   const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const WALLS = { cata: "quarry", old: "old", wet: "wet", war: "concrete", wrong: "bone" };
@@ -82,6 +90,10 @@
     // pictures on the floor; `d` is which one, in the picture's paint box
     eye: { d: 0, R: 1.9 }, spiral: { d: 1, R: 1.9 }, sun: { d: 2, R: 1.9 }, chalk: { d: 3, R: 1.9 }, hopscotch: { d: 4, R: 1.9 }, rose: { d: 5, R: 1.9 }, wave: { d: 6, R: 1.9 }, hole: { d: 7, R: 1.9 },
     end: { k: 0, R: 1, light: { r: 6, i: 1, c: 3 } },
+    // the King's Crown's places (KINGS-CROWN.md; `CROWN` below): the ossuary's fire bowl, lit; a stone plaque on a wall;
+    // the lead coffin on its stone
+    firebowl: { k: 0, R: .34, light: { r: 4.6, i: .85, c: 2 } }, plaque: { k: 0, R: .45 },
+    coffin: { k: 11, f: (x, y) => sq(x, y, 1.0, .42, .05), R: 1.1 },
     // what people leave down here, and what the quarrymen did (Ric, 2026-11-30: "chests beds trash
     // look at what is in catacombs"): mattresses and camps where people sleep the night, rubbish,
     // tools and carts of the old workings, benches cut in the rock
@@ -619,7 +631,7 @@
        stone) and what stands and lies in it. Asked of the seed alone, once. Every number chosen. */
     let feats = null;
     function features(x0, y0, x1, y1) {
-      if (!feats) feats = plot();
+      if (!feats) { feats = plot(); feats.push(...crownPlaces(level, feats)); }
       return x0 == null ? feats : feats.filter(f => f.b[0] < x1 && f.b[2] > x0 && f.b[1] < y1 && f.b[3] > y0);
     }
     function plot() {
@@ -732,7 +744,48 @@
       }
       return out;
     }
-    const me = { node, link, warp, lies, thing, hall, hallAt, litter, heaps, low, make1, district, centre, setAt, square, features, roomy, exact, S, G, st, sheet: null }; return me;
+    /* The King's Crown's places (KINGS-CROWN.md, built 2026-12-03). Ric: "Do. All 4 stages please". The ground is one
+       map in every game (GROUND), so each place is written down here where it is. Floor 1 is the surveyed sheet and
+       nothing is dug on it: the fire bowl and the plaque only stand against the real bone wall at 234, 178.3 (a
+       straight run of it, picked off the sheet 2026-12-03). On floor 2 they hang off two inspectors' passages: the
+       hidden way and the gravediggers' cellar behind the plaque on the one named Rue d'Enfer (way 8), and the crypt
+       in the cellars beside way 5. Each is cut out of rock of its own (`zone`: inside it, nothing of the lattice is
+       left but the place itself), so the hidden way is not found from the other side. The hidden way and the cellar
+       are one piece behind a gate (`gate`): shut, it is rock; opened (core.js through crown.js), the pieces of ground
+       it touches are dug again. Every number chosen. */
+    function crownPlaces(L, out) {
+      const o = [];
+      const make = (what, x, y, a, id, extra) => ({ ...make1(what, x, y, a, `${L}:crown:${id}`, .5), sheet: true, ...extra });
+      if (L === 0) {
+        const t = [make("firebowl", 230.7, 179.75, 0, "bowl"), make("plaque", 234, 178.5, Math.PI / 2, "innocents", { text: ["BONES FROM THE CEMETERY OF THE INNOCENTS", "LAID HERE IN 1786"] })];
+        o.push({ kind: "crown", n: 0, x: 234, y: 179, r: 4, b: [228, 175, 240, 183], metres: 0, things: t });
+      }
+      if (L === 1) {
+        const ways = out.filter(f => f.kind === "way"), at = (f, s, side) => { const dx = (f.x1 - f.x0) / f.L, dy = (f.y1 - f.y0) / f.L; return { f, x: f.x0 + dx * s, y: f.y0 + dy * s, dx, dy, nx: -dy * side, ny: dx * side }; };
+        // local ground: u out from the passage's wall, v along it
+        const W = (o2, u, v) => [o2.x + o2.nx * u + o2.dx * v, o2.y + o2.ny * u + o2.dy * v], UV = (o2, x, y) => { const X = x - o2.x, Y = y - o2.y; return [X * o2.nx + Y * o2.ny, X * o2.dx + Y * o2.dy]; };
+        const cap = (u, v, a, b, c, d, h) => { const ex = c - a, ey = d - b, t = Math.max(0, Math.min(1, ((u - a) * ex + (v - b) * ey) / (ex * ex + ey * ey))); return len(u - a - ex * t, v - b - ey * t) - h; };
+        const boxd = (u, v, cu, cv, hu, hv) => sq(u - cu, v - cv, hu, hv, .15);
+        const bb = (o2, u0, v0, u1, v1) => { const p = [W(o2, u0, v0), W(o2, u1, v0), W(o2, u0, v1), W(o2, u1, v1)]; return [Math.min(...p.map(q => q[0])) - 1, Math.min(...p.map(q => q[1])) - 1, Math.max(...p.map(q => q[0])) + 1, Math.max(...p.map(q => q[1])) + 1]; };
+        const wob = (x, y) => (noise(x * .7, y * .7, S + 760) - .5) * .18;
+        // the Rue d'Enfer plaque, and behind the wall beside it the gravediggers' own way and their cellar
+        const e = ways[CROWN.enfer.way]; if (e) { const A = at(e, CROWN.enfer.s, 1), h = e.half;
+          const pl = W(A, h - .04, -1.6);
+          o.push({ kind: "crown", n: 1, x: pl[0], y: pl[1], r: 1, b: [pl[0] - 1, pl[1] - 1, pl[0] + 1, pl[1] + 1], metres: 0, things: [make("plaque", pl[0], pl[1], Math.atan2(-A.ny, -A.nx), "enfer", { text: ["RUE D'ENFER"] })] });
+          const heaps = [[24.8, 2.0], [27.6, 2.0], [24.8, 6.0], [27.6, 6.0], [28.7, 3.1]], niche = W(A, 29.35, 5.3);
+          const sdf = (x, y) => { const [u, v] = UV(A, x, y); return Math.min(cap(u, v, h - .3, 0, 12, 0, .52), cap(u, v, 12, 0, 24.2, 4, .52), boxd(u, v, 26.5, 4, 3, 2.5)) + wob(x, y); };
+          const zone = (x, y) => { const [u, v] = UV(A, x, y); return sq(u - 16.6, v - 3, 15.2, 5.8, .5); };
+          const things = heaps.map(([u, v], k) => { const q = W(A, u, v); return make("bones", q[0], q[1], k * 1.3, "heap" + k, { heap: k, search: "heap" }); });
+          o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 20, b: bb(A, 0, -4, 33, 10), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A }); }
+        // the crypt, in the cellars beside way 5
+        const c = ways[CROWN.crypt.way]; if (c) { const B = at(c, CROWN.crypt.s, -1), h = c.half, mid = W(B, 9.6, 0);
+          const sdf = (x, y) => { const [u, v] = UV(B, x, y); return Math.min(cap(u, v, h - .3, 0, 6.4, 0, .62), boxd(u, v, 9.6, 0, 3.4, 2.7)) + wob(x, y); };
+          const zone = (x, y) => { const [u, v] = UV(B, x, y); return sq(u - 7.9, v, 6.3, 4.4, .5); };
+          o.push({ kind: "crown", n: 3, x: mid[0], y: mid[1], r: 8, b: bb(B, 0, -6, 15, 6), sdf, zone, wall: 5, metres: 0, things: [make("coffin", mid[0], mid[1], Math.atan2(B.dy, B.dx), "coffin")], crypt: { x: mid[0], y: mid[1], r: 5.2 }, B }); }
+      }
+      return o;
+    }
+    const me = { node, link, warp, lies, thing, hall, hallAt, litter, heaps, low, make1, district, centre, setAt, square, features, roomy, exact, S, G, st, sheet: null, crown: () => features().filter(f => f.kind === "crown") }; return me;
   }
 
   function create(map, seed, R) {
@@ -765,7 +818,15 @@
       return out.map(([x, y], k) => ({ x, y, n: 0, id: `d0:${k}`, sheet: true }));
     })();
     const levels = srcs.map((src, li) => {
-      const kind0 = unpack(src), Q = quarry(seed, li), G = Q.G, st = LEVELS[li], pieces = new Map(); let lastK = null, last = null;
+      const kind0 = unpack(src), Q = quarry(seed, li), G = Q.G, st = LEVELS[li], pieces = new Map(); let lastK = null, last = null, version = 0;
+      /* The gates on this floor that are shut (the crown's hidden way: `crownPlaces`). Every one starts shut, in every
+         world; `gate` opens or shuts one and digs again the pieces it touches. */
+      const shut = new Set(); for (const f of Q.features()) if (f.gate) shut.add(f.gate);
+      function gate(id, open) {
+        if (open === !shut.has(id)) return false; if (open) shut.delete(id); else shut.add(id);
+        for (const f of Q.features()) if (f.gate === id) { const m = PAD * cell; for (const k of [...pieces.keys()]) { const ci = Math.floor(k / 65536) - 32768, cj = k % 65536 - 32768, px0 = ci * C * cell - m, py0 = cj * C * cell - m, s = C * cell + 2 * m; if (px0 < f.b[2] && px0 + s > f.b[0] && py0 < f.b[3] && py0 + s > f.b[1]) pieces.delete(k); } }
+        lastK = null; last = null; version++; return true;
+      }
       const sheet = (i, j) => { const a = i - src.i, b = j - src.j; return a < 0 || b < 0 || a >= src.w || b >= src.h ? UNKNOWN : kind0[b * src.w + a]; };
       const known = (x, y) => sheet(Math.floor(x / cell), Math.floor(y / cell)) !== UNKNOWN; if (src.w) Q.sheet = known;
       /* The node on this level a shaft at x, y comes out beside. */
@@ -871,7 +932,7 @@
           }
           // the straight ways, and on the fourth floor everything else laid out with them
           const fs = Q.features(x0 - 2, y0 - 2, x0 + size + 2, y0 + size + 2);
-          for (const f of fs) { over(f.b[0], f.b[1], f.b[2], f.b[3], 0, k => f.sdf(tx(k), ty(k))); for (const o of f.things) if (o.k) stood.push(o); }
+          for (const f of fs) { if (!f.sdf || (f.gate && shut.has(f.gate))) continue; over(f.b[0], f.b[1], f.b[2], f.b[3], 0, k => f.sdf(tx(k), ty(k))); for (const o of f.things) if (o.k) stood.push(o); }
           // the big halls
           const hs = []; for (let J = Math.floor((y0 - 70) / HG); J <= Math.floor((y0 + size + 70) / HG); J++) for (let I = Math.floor((x0 - 70) / HG); I <= Math.floor((x0 + size + 70) / HG); I++) {
             const H = Q.hall(I, J); if (!H || H.x + H.R * 1.3 < x0 || H.x - H.R * 1.3 > x0 + size || H.y + H.R * 1.3 < y0 || H.y - H.R * 1.3 > y0 + size) continue; hs.push(H);
@@ -929,6 +990,9 @@
           if (Q.st.name in PLACES) for (let k = 0; k < kind.length; k++) if (kind[k] && kind[k] !== 255) { const pl = Q.district(tx(k), ty(k)).place; if (pl === "cellars") kind[k] = noise(tx(k) * .11, ty(k) * .11, Q.S + 61) < .2 ? 1 : 3; else if (pl === "hagues") kind[k] = noise(tx(k) * .3, ty(k) * .3, Q.S + 63) < .15 ? 8 : 3; else if (pl === "tubes" || pl === "canyons" || pl === "braids" || pl === "joints") kind[k] = 1; else if (pl === "ossuary") kind[k] = noise(tx(k) * .5, ty(k) * .5, Q.S + 62) < .35 ? 7 : 5; }
           if (Q.st.ways) for (const f of fs) if (f.kind === "way") { const a = Math.max(0, Math.floor((f.b[0] - 1 - x0) / cell)), b = Math.min(N - 1, Math.ceil((f.b[2] + 1 - x0) / cell)), e = Math.max(0, Math.floor((f.b[1] - 1 - y0) / cell)), g = Math.min(N - 1, Math.ceil((f.b[3] + 1 - y0) / cell));
             for (let j = e; j <= g; j++) for (let i = a; i <= b; i++) { const k = j * N + i; if (kind[k] && kind[k] !== 255 && f.sdf(tx(k), ty(k)) < .9) kind[k] = 3; } }
+          // the crown's places are cut in rock of their own: inside a zone, only the place itself is open
+          for (const f of fs) if (f.zone) { const a = Math.max(0, Math.floor((f.b[0] - x0) / cell)), b = Math.min(N - 1, Math.ceil((f.b[2] - x0) / cell)), e = Math.max(0, Math.floor((f.b[1] - y0) / cell)), g = Math.min(N - 1, Math.ceil((f.b[3] - y0) / cell)), dug = !(f.gate && shut.has(f.gate));
+            for (let j = e; j <= g; j++) for (let i = a; i <= b; i++) { const k = j * N + i, X = tx(k), Y = ty(k); if (f.zone(X, Y) >= 0) continue; if (dug && f.sdf(X, Y) < 0) { kind[k] = 0; continue; } kind[k] = f.wall === 5 ? (noise(X * .11, Y * .11, Q.S + 61) < .26 ? 7 : 5) : f.wall; } }
           // a hall's pillars are built of dry stone (concrete in the war), and its heaps are fallen roof
           for (const H of hs) { const a = Math.max(0, Math.floor((H.x - H.R * 1.25 - x0) / cell)), b = Math.min(N - 1, Math.ceil((H.x + H.R * 1.25 - x0) / cell)), e = Math.max(0, Math.floor((H.y - H.R * 1.25 - y0) / cell)), f = Math.min(N - 1, Math.ceil((H.y + H.R * 1.25 - y0) / cell));
             for (let j = e; j <= f; j++) for (let i = a; i <= b; i++) { const k = j * N + i; if (!kind[k] || kind[k] === 255) continue; const X = tx(k) - H.x, Y = ty(k) - H.y; if (H.edge(X, Y) > -.05) continue; const sym = H.walls; kind[k] = H.heaps.some(q => len(X - q.X, Y - q.Y) < q.r + .1) ? 8 : sym === "concrete" ? 6 : sym === "bone" ? 5 : sym === "quarry" ? 3 : 1; } }
@@ -993,7 +1057,7 @@
         if (src.w) { const D = 2.6; for (let j = Math.floor((y - r) / D); j <= Math.floor((y + r) / D); j++) for (let i = Math.floor((x - r) / D); i <= Math.floor((x + r) / D); i++) {
           if (h32(i, j, Q.S + 200) >= .1) continue; const px = (i + h32(i, j, Q.S + 201)) * D, py = (j + h32(i, j, Q.S + 202)) * D; if (len(px - x, py - y) > r || !known(px, py) || dist(px, py) < .3) continue;
           o.push({ kind: "prop", ...Q.make1(pick(SETS.sheet, h32(i, j, Q.S + 203)), px, py, h32(i, j, Q.S + 204) * 6.2832, `${li}:s${i},${j}`, h32(i, j, Q.S + 205)) }); } }
-        for (const f of Q.features(x - r - 2, y - r - 2, x + r + 2, y + r + 2)) for (const t of f.things) if (len(t.x - x, t.y - y) < r + t.R && !known(t.x, t.y)) o.push({ kind: "prop", ...t });
+        for (const f of Q.features(x - r - 2, y - r - 2, x + r + 2, y + r + 2)) { if (f.gate && shut.has(f.gate)) continue; for (const t of f.things) if (len(t.x - x, t.y - y) < r + t.R && (!known(t.x, t.y) || t.sheet)) o.push({ kind: "prop", ...t }); }
         if (li === END.level && Math.hypot(END.x - x, END.y - y) < r + 2) o.push({ kind: "prop", what: "end", x: END.x, y: END.y, a: .6, k: 0, R: 1, light: PROPS.end.light, id: "end", level: li, s: .5 });
         return o;
       }
@@ -1002,7 +1066,7 @@
         for (const f of Q.features(x - r, y - r, x + r, y + r)) if (f.kind === "way") for (let q = 0; q * 12 < f.L; q++) { const t = (q * 12 + 6) / f.L; if (t > 1) break; const px = f.x0 + (f.x1 - f.x0) * t, py = f.y0 + (f.y1 - f.y0) * t; if (Math.hypot(px - x, py - y) < r && !known(px, py)) o.push({ i: 50000 + f.n, j: q, x: px, y: py, room: 0, thing: null }); }
         return o; }
       levels0.push({ unknownAt: (x, y) => !known(x, y) });
-      return { name: st.name, index: li, style: st, cell, src, downs, low: (x, y) => Q.low(x, y), known, dist, away, ray, tight, nearTight, at, piece, ahead, around, crossings, carry, Q, get made() { return pieces.size; } };
+      return { name: st.name, index: li, style: st, cell, src, downs, low: (x, y) => Q.low(x, y), known, dist, away, ray, tight, nearTight, at, piece, ahead, around, crossings, carry, Q, gate, shut, get version() { return version; }, get made() { return pieces.size; } };
     });
     return levels;
   }
@@ -1037,5 +1101,5 @@
   /* One map, always the same (Ric, 2026-12-01: "i want the maps to be the same always so someone can learn areas to
      go"). Whatever seed a game has, the ground is this one; the game's seed still decides everything else. */
   const GROUND = 1859;
-  return { create: (map, seed, R) => create(map, GROUND, R), survey: (s, l) => survey(GROUND, l), plan: (s, l) => plan(GROUND, l), shaftAt: (s, ...a) => shaftAt(GROUND, ...a), main: (s, ...a) => main(GROUND, ...a), lastWays: () => lastWays(GROUND), GROUND, PLACES, SHAPED, shapeAt, FAR, C, PAD, N, UNKNOWN, SG, HG, CG, LEVELS, PROPS, SETS, DISTRICTS, KINDS, END, h32, noise };
+  return { CROWN, create: (map, seed, R) => create(map, GROUND, R), survey: (s, l) => survey(GROUND, l), plan: (s, l) => plan(GROUND, l), shaftAt: (s, ...a) => shaftAt(GROUND, ...a), main: (s, ...a) => main(GROUND, ...a), lastWays: () => lastWays(GROUND), GROUND, PLACES, SHAPED, shapeAt, FAR, C, PAD, N, UNKNOWN, SG, HG, CG, LEVELS, PROPS, SETS, DISTRICTS, KINDS, END, h32, noise };
 });

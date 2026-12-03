@@ -468,6 +468,15 @@
       quarryman: () => { cap(-.24, -.2, .26, .17, .02, WOOD); cap(.2, .1, .3, .24, .026, STD); oval(-.02, 0, .17, .27, ST); for (const e of [-1, 1]) cap(0, e * .24, .16, e * .26, .045, ST); box(.28, .27, .05, .05, .015, STD); oval(.02, 0, .16, .16, ST); oval(.02, 0, .095, .095, STD, false); oval(0, 0, .09, .09, ST, false); },
       face: () => { oval(0, 0, .5, .5, ST); for (const e of [-1, 1]) { cap(.2, e * .08, .2, e * .3, .035, ST); oval(.12, e * .17, .075, .055, BLK, false); } cap(.12, 0, -.08, 0, .055, ST); oval(-.07, 0, .035, .06, STD, false); oval(-.26, 0, .06, .15, BLK, false); for (let n = -2; n <= 2; n++) cap(-.24, n * .05, -.28, n * .05, .01, ST, false); },
       cairn: () => { oval(.02, 0, .085, .08, BONE); for (const e of [-1, 1]) oval(.04, e * .03, .02, .018, BLK, false); },
+      /* the King's Crown's places (crown.js): the ossuary's fire bowl on its pedestal, burning; a carved plaque on the
+         wall; and the lead coffin on its stone, its lid cracked and crooked, open once it is lifted, with the crown on
+         the skull until somebody takes it */
+      firebowl: (o, t) => { oval(0, 0, .3, .3, STD); oval(0, 0, .24, .24, ST); oval(0, 0, .17, .17, BLK, false); for (let n = 0; n < 5; n++) flame(Math.cos(n * 1.3) * .07, Math.sin(n * 1.3) * .07, t || 0, n); },
+      plaque: () => { box(-.03, 0, .05, .42, .01, STD); box(-.01, 0, .035, .38, .01, ST); for (let n = -3; n <= 3; n++) box(.0, n * .1, .012, .035, 0, STD, false); },
+      coffin: o => { box(0, 0, 1.12, .52, .04, STD); const LEAD = [[70, 72, 76], [104, 106, 112], [142, 144, 150]];
+        if (!o.lid) { rbox(.04, .03, .98, .4, .03, .05, LEAD); cap(-.3, -.36, .1, .4, .008, BLK, false); for (const [a, b] of [[-.2, 0], [.1, 0]]) box(a, b, .1, .012, 0, GRAYD, false); return; }
+        box(0, 0, .98, .4, .02, LEAD); box(0, 0, .9, .32, .01, BLK, false); oval(-.62, 0, .09, .1, BONE); cap(-.5, 0, .55, 0, .05, CLOTH); for (const e of [-1, 1]) cap(-.4, e * .13, .4, e * .1, .035, CLOTH);
+        if (!o.taken) lit(() => { box(-.62, 0, .05, .12, .01, YEL); for (const e of [-.08, 0, .08]) oval(-.68, e, .02, .02, RED, false); }); rbox(.05, .58, .98, .2, .02, .1, LEAD); },
       table: () => { for (const e of [-1, 1]) for (let n = 0; n < 5; n++) chair(-1 + n * .5, e * .64, e > 0 ? -Math.PI / 2 : Math.PI / 2); rbox(1.6, .1, .17, .17, .02, 2.6, WOOD); rbox(1.48, .18, .03, .17, .01, 2.6, WOODL);
         box(0, 0, 1.32, .4, .03, WOODL); for (let n = -5; n <= 5; n++) cap(-1.25, n * .07, 1.25, n * .07, .004, WOOD, false); box(0, 0, 1.22, .12, 0, CLOTH, false);
         for (const e of [-1, 1]) for (let n = 0; n < 5; n++) { oval(-1 + n * .5, e * .26, .08, .08, PORC); oval(-1 + n * .5, e * .26, .045, .045, PORC, false); oval(-.9 + n * .5, e * .16, .022, .022, GLASS); }

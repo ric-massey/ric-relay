@@ -1,0 +1,91 @@
+// The King's Crown (docs/KINGS-CROWN.md), played through by the rules alone: two players take the prize, one leads and
+// one helps; the skull wall, the tin and Jacques's note on the first floor; the Rue d'Enfer plaque, the hidden way and
+// the cellar on the second; the three pieces fitted, the map lined up, the tomb opened, the crown carried out. A save
+// taken halfway has to load into the same world, and the places the crown makes have to be walkable: on 2026-12-03 the
+// hidden way stopped 0.4 m short of the cellar and nothing but a walk caught it.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const map = require('../map/map-data.js'), C = require('../rules/core.js');
+let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
+
+const w = C.create(map, { above: true, game: 777 }); const p = w.me, q = w.join(), cr = w.crown, a = cr.state.a;
+const lines = () => p.bag.find(t => t.what === 'confession').lines;
+
+// Stage 1: the prize menu, the letter and the confession
+ok(!cr.live(), 'nothing of the crown answers until somebody leads it');
+ok(cr.prize(p, 'crown', 'lead') && cr.prize(q, 'crown', 'aid'), 'one leads the crown and one helps');
+ok(!cr.prize(q, 'grail', 'lead'), 'only the crown is built');
+cr.ready(p); cr.ready(q);
+ok(['letter', 'confession'].every(k => p.bag.some(t => t.what === k)), 'the letter and the confession are in the pack');
+ok(w.placesIn(p) === w.placesIn(q), 'the papers share one place in the pack');
+
+// Stage 2: the skull wall, the tin and the cipher
+w.goDown(p, w.entrances[0].id); Object.assign(p, { x: 234, y: 179.3, climb: 0 });
+w.goDown(q, w.entrances[0].id); Object.assign(q, { x: 233, y: 179.6, climb: 0 });
+ok(w.nearby(p) && w.nearby(p).what === 'wall', 'the ossuary wall is there to look at');
+ok(w.lights(p).some(l => Math.hypot(l.x - 230.7, l.y - 179.75) < .1), 'the fire bowl lights the wall');
+const wrong = a.row === 0 && a.col === 0 ? [1, 1] : [0, 0];
+ok(cr.skull(p, ...wrong) === 'wrong' && cr.skull(p, a.row, a.col) === 'stuck', 'a wrong skull jams the wall for a while');
+w.tick(61, [{}, {}]); w.take();
+ok(cr.skull(p, a.row, a.col) === 'right', 'the right skull opens the niche');
+ok(p.bag.some(t => t.what === 'note') && p.bag.some(t => t.what === 'piece'), 'the tin gives the note and the first piece');
+ok(lines().join() === 'wall' && q.bag.find(t => t.what === 'confession').lines.join() === 'wall', 'both confessions grow a line');
+const note = p.bag.find(t => t.what === 'note');
+for (const c of cr.NOTE) if (cr.ABC.includes(c)) cr.cipher(p, note.id, a.key.indexOf(c), c);
+ok(note.done, 'the note decodes');
+
+// Stage 3: the plaque, the hidden way and the cellar
+const l1 = w.levels[1];
+ok(l1.shut.has('enfer'), 'the hidden way starts shut');
+const pl = cr.spots({ level: 1, out: false }).find(o => o.what === 'plaque'); Object.assign(p, { level: 1, x: pl.x, y: pl.y });
+ok(w.nearby(p) && w.nearby(p).what === 'plaque', 'the Rue d\'Enfer plaque is there to press');
+ok(cr.press(p, cr.STREET.indexOf(a.man)) === 'right' && !l1.shut.has('enfer'), 'the second man\'s letter opens the way');
+const w2 = C.create(map, { above: true, game: 5 }); w2.join(); w2.load(w.save());
+ok(w.save() === w2.save() && !w2.levels[1].shut.has('enfer'), 'a save taken here loads into the same world');
+for (const o of w.items(1, p.x, p.y, 4)) w.pickUp(p, o);
+ok(['piece', 'candle', 'scrap'].every(k => p.bag.filter(t => t.what === k).length), 'the second piece, a candle and the scrap lie inside');
+
+/* Can a person walk there from here? A flood over the open ground, 0.15 m a step and
+   eight ways, kept the rules' half a shoulder width (RULES.body, 0.25 m) off rock. */
+function reach(l, from, tos, r = .25) {
+  const S = .15, x0 = from[0] - 45, y0 = from[1] - 45, N = 600, seen = new Uint8Array(N * N), at = (i, j) => [x0 + i * S, y0 + j * S];
+  const st = [Math.round((from[0] - x0) / S), Math.round((from[1] - y0) / S)], Q = [st]; seen[st[0] * N + st[1]] = 1;
+  const best = tos.map(() => 1e9);
+  while (Q.length) { const [i, j] = Q.pop(), [x, y] = at(i, j); tos.forEach((t, k) => { best[k] = Math.min(best[k], Math.hypot(x - t[0], y - t[1])); });
+    for (const [u, v] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1], [i + 1, j + 1], [i - 1, j - 1], [i + 1, j - 1], [i - 1, j + 1]]) { if (u < 0 || v < 0 || u >= N || v >= N || seen[u * N + v]) continue; seen[u * N + v] = 1; if (l.dist(...at(u, v)) > r) Q.push([u, v]); } }
+  return best;
+}
+const f2 = l1.Q.crown().find(f => f.n === 2), A = f2.A, W = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
+const heaps = l1.around(...W(26, 4), 5).filter(o => o.heap != null);
+ok(heaps.length === 5 && heaps.every(h => h.search === 'heap'), 'five heaps to search in the cellar');
+const far = reach(l1, [pl.x, pl.y], [W(29, 5.3), ...heaps.map(h => [h.x, h.y])]);
+ok(far.every(d => d < 1.3), `the cellar's niche and every heap can be walked to from the plaque (nearest ${far.map(d => d.toFixed(1)).join(', ')} m)`);
+
+Object.assign(p, { x: W(29, 5.3)[0], y: W(29, 5.3)[1], look: Math.atan2(A.ny, A.nx) });
+ok(!cr.readable(p), 'the cellar wall cannot be read in the dark');
+const cand = p.bag.find(t => t.what === 'candle'); w.light(p, cand.id); w.putDown(p, cand.id);
+Object.assign(p, { x: W(27.5, 5)[0], y: W(27.5, 5)[1] });
+ok(cr.readable(p) && cr.readable(p).what === 'cellar', 'a candle in the niche lets the mark be read');
+
+// Stage 4: the third piece, the map, the tomb, the crown
+const h = heaps.find(o => o.heap === a.heap); Object.assign(p, { x: h.x, y: h.y });
+const b = w.box(h); p.into = h; b.shown = b.slots.length; const k = b.slots.findIndex(t => t && t.what === 'piece');
+ok(k >= 0 && w.grab(p, k) && cr.state.piece3, 'the marked heap holds the third piece');
+ok(cr.fit(p) && p.bag.some(t => t.what === 'gmap') && !p.bag.some(t => t.what === 'piece'), 'three pieces fit into the gravediggers\' map');
+const g = p.bag.find(t => t.what === 'gmap'), c = cr.cut();
+ok(!cr.line(p, g.id, c.x, c.y, c.turn + 1) && cr.line(p, g.id, c.x + 2, c.y, c.turn), 'the map lines up only the right way round');
+const f3 = l1.Q.crown().find(f => f.n === 3), B = f3.B;
+const toTomb = reach(l1, [B.x, B.y], [[f3.crypt.x, f3.crypt.y]]);
+ok(toTomb[0] < 1.6, `the tomb can be walked to from its way (${toTomb[0].toFixed(1)} m)`);
+Object.assign(p, { x: B.x + B.nx * 8, y: B.y + B.ny * 8 }); p.into = null;
+ok(w.nearby(p).what === 'lid' && w.use(p) && w.nearby(p).what === 'crown' && w.use(p), 'the lid comes off and the crown is taken');
+ok(p.bag.some(t => t.what === 'crown'), 'the crown is carried');
+ok(w.mobs.state.bones.filter(o => o.key === 'crypt').length === 7, 'the crypt\'s dead stand up');
+w.goUp(p, 'left');
+ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
+
+// Dying with the papers leaves them where you fell
+const w3 = C.create(map, { above: true, game: 9 }), r = w3.me; w3.crown.prize(r, 'crown', 'lead'); w3.crown.ready(r); w3.goDown(r, w3.entrances[0].id); w3.hurt(r, 2, 0);
+ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'s confession is left on the floor');
+
+if (bad) { console.error(bad, 'failed'); process.exit(1); }

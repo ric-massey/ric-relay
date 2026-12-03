@@ -74,6 +74,7 @@ const SUITES = [
   ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],
   ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['projects/catacombs/test/weapons.test.mjs']],
   ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['projects/catacombs/test/monsters.test.mjs']],
+  ["catacombs: the King's Crown: every puzzle, the hidden way walkable, the crown carried out", ['projects/catacombs/test/crown.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['projects/physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['projects/physics-sandbox/test/shape.test.mjs']],
   ['physics-sandbox chemistry', ['projects/physics-sandbox/test/chemistry.test.mjs']],

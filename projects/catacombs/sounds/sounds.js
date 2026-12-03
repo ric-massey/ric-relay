@@ -248,6 +248,9 @@
       if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }
       if (e.type === "impact") { play((e.targets || []).includes("bones") ? "bones-rattle" : "punch", e.x, e.y, e.level); if ((e.targets || []).includes("acolyte")) play("acolyte-scream", e.x, e.y, e.level, .65); return; }
       if (e.type === "readerdies") { play("punch", e.x, e.y, e.level); return; }
+      // the King's Crown (crown.js): a wrong skull rattles the wall, the plaque's stone grinds, the slab and the lid move
+      if (e.type === "rattle" && e.r) { play("bones-rattle", e.x, e.y, e.level); return; }
+      if (["catches", "slab", "niche", "lid"].includes(e.type)) { play("stone-grind", e.x, e.y, e.level, e.type === "catches" ? .6 : 1); return; }
       const actor = world.players.find(q => q.id === e.who);
       // Broadcast spatial events such as acolyte screams have no `who`.
       if (EVENTS[e.type] && !["hum", "unfolds", "doorshuts", "grit", "walls", "called"].includes(e.type)) {

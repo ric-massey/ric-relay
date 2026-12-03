@@ -673,7 +673,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       const spots = []; for (const o of seen.values()) { every.add(o.search); if (!spots.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 15)) spots.push(o); }
       mins.push(G.survey(1859, L).metres / spots.length / (1000 / 12)); }
     ok(mins.every(m => m >= 2 && m <= 3), `a thing to search every 2 to 3 minutes' walk on every floor (${mins.map(m => m.toFixed(1)).join(', ')} min, floors 1 to 4)`);
-    ok(Object.keys(R.slots).filter(k => k !== 'ankou').every(k => every.has(k)), `every kind of thing to search lies somewhere (the Ankou's cart goes about with him) (${[...every].join(', ')})`); }
+    ok(Object.keys(R.slots).filter(k => k !== 'ankou' && k !== 'heap').every(k => every.has(k)), `every kind of thing to search lies somewhere (the Ankou's cart goes about with him; the gravediggers' heaps are behind the crown's shut way, and test/crown.test.mjs finds them) (${[...every].join(', ')})`); }
   let got = 0, tried = 0, reached = 0, places = 0, empty = 0, left = 0; const kindsIn = new Set();
   for (const o of finds) {
     p.level = o.level; p.out = false; p.climb = 0; p.squeeze = false; p.dead = 0; p.hp = 1; p.arm = null; p.lamp = true; p.charge = 1;

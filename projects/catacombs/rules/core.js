@@ -4,9 +4,9 @@
    another person's game, can run on the same file. x is east, y is south,
    angles run clockwise from east. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ground.js"), require("./mobs.js"));
-  else root.Catacombs = factory(root.CatacombsGround, root.CatacombsMobs);
-})(typeof self !== "undefined" ? self : this, function (Ground, Mobs) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ground.js"), require("./mobs.js"), require("./crown.js"));
+  else root.Catacombs = factory(root.CatacombsGround, root.CatacombsMobs, root.CatacombsCrown);
+})(typeof self !== "undefined" ? self : this, function (Ground, Mobs, Crown) {
   "use strict";
   const RULES = {
     body: 0.25,                       // m, half the width of the shoulders: 0.5 m across
@@ -56,7 +56,9 @@
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
        takes four (the kit, chalk, batteries, matches). A kit, a page, a headlamp and a lantern each keep a place of their
        own: they are each different. Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
-    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds"],
+    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece"],
+    // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
+    papers: ["letter", "confession", "note", "scrap", "gmap"],
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -116,9 +118,9 @@
        find weapons. And they need to be hard to find"). They are found by searching, and seldom. */
     slot: 1, slotDark: 2,             // s to turn over each place in something, one at a time, with a light and without
     /* How many places each thing has to look in, and what else can be in one (weights; `none` is nothing). Chosen. */
-    slots: { body: 4, skeleton: 3, bag: 4, chest: 6, crate: 5, barrel: 3, bucket: 2, cart: 4, trash: 5, mattress: 2, sleepingbag: 3, ankou: 6 },
+    slots: { heap: 3, body: 4, skeleton: 3, bag: 4, chest: 6, crate: 5, barrel: 3, bucket: 2, cart: 4, trash: 5, mattress: 2, sleepingbag: 3, ankou: 6 },
     stuff: {
-      body: { cross: .03, none: 5, chalk: .7, bottle: .8, kit: .25, cells: .28, matches: .3, candle: .1, headlamp: .05 }, skeleton: { none: 3, bone: 4, skull: 1, candle: .1, matches: .06 },
+      body: { cross: .03, none: 5, chalk: .7, bottle: .8, kit: .25, cells: .28, matches: .3, candle: .1, headlamp: .05 }, skeleton: { none: 3, bone: 4, skull: 1, candle: .1, matches: .06 }, heap: { none: 2, bone: 4, skull: 2 },
       bag: { none: 4, can: 1.2, bottle: 1, chalk: .8, kit: .4, cells: .4, matches: .42, candle: .21, oil: .06, headlamp: .06 },
       // never a totem on the dead, nor in their bags, nor on the Ankou's cart: it would have been used (Ric, 2026-12-01: "Totems
       // won't show up on dead bodies cuz it would have been used"). Only chests and crates may hold one.
@@ -200,7 +202,7 @@
       restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
     /* Back up into the air, or given up on. */
-    function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); events.push({ type: "out", who: p.id, how }); }
+    function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); events.push({ type: "out", who: p.id, how }); if (crown) crown.out(p, how); }
     /* How strong his light is: steady, then failing over the last of the batteries. */
     /* A flashlight going flat does not flicker (Ric, 2026-11-30: "it should not go as far slowly and get
        dimmer"): over the last quarter of the batteries it fades smoothly, and its reach comes in with it,
@@ -262,9 +264,9 @@
     function fresh(what, more) { return { id: "t" + (made++), what, ...more }; }
     /* The pack's places: a kind that stacks is one place however many there are, anything else is one each. */
     // declared, not assigned, because going in (`restock`) asks them before this line is reached
-    function placeOf(t) { return RULES.stack.includes(t.what) ? t.what : t.id; }
+    function placeOf(t) { return RULES.papers.includes(t.what) ? "papers" : RULES.stack.includes(t.what) ? t.what : t.id; }
     function placesIn(p) { return new Set(p.bag.map(placeOf)).size; }
-    function room(p, what) { if (what === "rounds") { const b = p.bag.find(t => t.what === "rounds"); return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize; } return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || placesIn(p) < RULES.bagSize; }
+    function room(p, what) { if (what === "rounds") { const b = p.bag.find(t => t.what === "rounds"); return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize; } return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || (RULES.papers.includes(what) && p.bag.some(t => RULES.papers.includes(t.what))) || placesIn(p) < RULES.bagSize; }
     /* Into the pack: matches go into the box he has, everything else in with its kind or a place of its own. */
     function pack(p, t) {
       // rounds are counted, as matches are, and no more than `rounds.most` carried: what does not fit is left in t
@@ -368,7 +370,7 @@
       events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null;
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
-      if (p.hp <= 0) { p.hp = 0; drop(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
+      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
     }
 
     /* Past the middle of the sloping descent you are on the other level. Both
@@ -523,6 +525,7 @@
       for (const o of entrances) if (o.level === p.level) see(o);
       for (const o of items(p.level, p.x, p.y, 2)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < (best && (best.kind === "way" || best.kind === "well") ? 1.1 : Math.min(bd + .25, 1.1))) { bd = d; best = o; } }   // a thing at his feet wins over the hole he is standing by
       // something to go through: close enough to reach into, and not already gone through by anybody
+      if (crown) for (const o of crown.spots(p)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(bd + .3, o.r || 1.6)) { bd = d; best = o; } }   // the King's Crown's places
       for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])]) if (o.search && !bare(o)) { const d = Math.hypot(o.x - p.x, o.y - p.y) - (o.k ? o.R : o.R * .55); if (d < Math.min(bd, .75)) { bd = d; best = o; } }
       return best;
     }
@@ -535,6 +538,7 @@
       if (o.kind === "well") { p.climb = RULES.climb; p.climbTo = o.to; p.climbDown = !!o.down; p.vx = p.vy = 0; events.push({ type: "climb", who: p.id, to: p.climbTo }); return o.down ? "down" : "up"; }
       if (o.kind === "item") { take(p, o); return "took"; }
       if (o.search) { const b = box(o); p.search = b.shown < b.slots.length ? RULES.slot : 0; p.into = o; p.vx = p.vy = 0; events.push({ type: "searching", who: p.id, what: o.search }); return "search"; }
+      if (o.kind === "crown") return crown.use(p, o);
       if (o.kind === "way") { p.climb = RULES.climb; p.climbTo = -1; p.climbDown = false; p.vx = p.vy = 0; events.push({ type: "climb", who: p.id, to: -1 }); return "leave"; }
       return o.kind;
     }
@@ -751,6 +755,7 @@
       const ammo = set === "war" ? A.war[o.search] || 0 : o.level === 3 ? Math.max(A.deep[o.search] || 0, A[o.search] || 0) : o.level >= 1 ? A[o.search] || 0 : 0;
       if (ammo && at(91) < ammo) b.slots[Math.floor(at(92) * n)] = fresh("rounds", { n: 1 + Math.floor(at(93) * 4) });
       if (o.level === 3 && o.search === "chest" && at(94) < RULES.gunChest) b.slots[Math.floor(at(95) * n)] = fresh("pistol", { loaded: Math.floor(at(96) * 3) });
+      if (crown) crown.filled(o, b);
       boxes.set(o.id, b); return b;
     }
     /* Filling again. A thing anybody has started on is forgotten once it has been left alone long enough, so the next
@@ -780,7 +785,7 @@
       if (RULES.arms[t.what]) { b.slots[k] = p.arm ? fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {}) : null; p.arm = t.what; p.loaded = t.loaded || 0; p.swing = 0; p.load = 0; }
       else if (t.what === "rounds") { if (!room(p, "rounds")) { events.push({ type: "full", who: p.id }); return null; } pack(p, t); if (t.n <= 0) b.slots[k] = null; }
       else { if (!room(p, t.what)) { events.push({ type: "full", who: p.id }); return null; } b.slots[k] = null; pack(p, t); }
-      events.push({ type: "got", who: p.id, what: t.what }); return t.what;
+      if (crown) crown.got(p, t); events.push({ type: "got", who: p.id, what: t.what }); return t.what;
     }
     /* What is in his free hand: the weapon on the loop, or his fists (Ric, 2026-12-02: "yes fists it does 10 damage"). */
     const armOf = p => (p.arm && RULES.arms[p.arm]) || RULES.fists;
@@ -880,11 +885,12 @@
       for (let i = flying.length; i--;) if (time - flying[i].t0 >= flying[i].dur) land(flying.splice(i, 1)[0]);
       // a candle or the lantern put down goes on burning where it lies; a candle burnt down is gone
       for (let i = dropped.length; i--;) { const d = dropped[i]; if (d.thing && d.thing.lit && !burnOne(d.thing, dt)) { d.thing.lit = false; if (d.what === "candle") dropped.splice(i, 1); } }
-      if (time >= refillAt) { refillAt = time + 2; refill(); } if (opts.calm !== true) { haunt(dt); lure(dt); if (mobs) mobs.tick(dt); }
+      if (time >= refillAt) { refillAt = time + 2; refill(); } if (opts.calm !== true) { haunt(dt); lure(dt); if (mobs) mobs.tick(dt); if (crown) crown.tick(); }
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
     var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
+      inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
       ripples, lightOf, topSpeed,
       /* the light in hand has gone flat (not switched off): what the one who hums waits for */
@@ -908,6 +914,9 @@
       drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); },
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
       wayUp: (L, x, y) => { let best = null, bd = 1e9; const c = L === 0 ? entrances : levels[L].around(x, y, 45).filter(o => o.kind === "well" && o.to < L); for (const o of c) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = [o.x, o.y]; } } return best; } }) : null;
+    /* The prizes, and the King's Crown all the way through (crown.js). */
+    var crown = Crown ? Crown.create({ levels, players, events, now: () => time, h32: Ground.h32, game, fresh, room, pack, lay, noise, searched, mobs, dropped: () => dropped,
+      layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":c" + (made++), what: t.what, thing: t, level: L, x, y, a: 0 }); } }) : null;
     /* The world as it stands, as plain data, and put back (multiplayer, 2026-12-01). Everybody in a game runs the same
        world from the same inputs (index.html), so somebody joining one already going is handed this, and so is anybody
        whose copy has drifted from the host's. The tunnels are not in it: they come from the seed. Everything that the
@@ -917,7 +926,7 @@
     const fill = (a, v) => a.splice(0, a.length, ...v);
     function save() {
       return JSON.stringify({ v: 1, game, time, rs, made, refillAt, players, blood, prints, ripples, marks, flying, dropped, thing, wisp,
-        taken: [...taken], searched: [...searched], boxes: [...boxes], fills: [...fills], mobs: mobs ? mobs.save() : null });
+        taken: [...taken], searched: [...searched], boxes: [...boxes], fills: [...fills], mobs: mobs ? mobs.save() : null, crown: crown ? crown.save() : null });
     }
     function load(text) {
       const s = JSON.parse(text); if (s.v !== 1) throw new Error("not a world this game can read");
@@ -928,8 +937,9 @@
       taken.clear(); for (const k of s.taken) taken.add(k); searched.clear(); for (const k of s.searched) searched.add(k);
       boxes.clear(); for (const [k, v] of s.boxes) boxes.set(k, v); fills.clear(); for (const [k, v] of s.fills) fills.set(k, v);
       if (mobs && s.mobs) mobs.load(s.mobs);
+      if (crown) crown.load(s.crown ? JSON.parse(JSON.stringify(s.crown)) : null);
     }
-    return { save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

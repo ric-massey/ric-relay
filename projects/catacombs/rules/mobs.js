@@ -41,7 +41,7 @@
     buried: { feel: 5, again: 3, bulge: 3, grab: 1.5, hand: 1, slow: .5, off: 2.5, sink: .8, lost: 3, gives: 90, fist: 3.2, life: 3 },
     /* Ric, 2026-12-02: 25 to be swallowed, five seconds inside, a fall of 10 onto the floor below, and one to three kinds
        of thing gone, all of each, left lying at its edge; never the papers (`keep`). Was two things, no harm. */
-    swallower: { shut: 3, busy: 60, life: 180, lose: 2, harm: .25, inside: 5, fall: .1, kinds: [1, 3], keep: ["map", "sketchbook", "notebook", "guide", "page"] },
+    swallower: { shut: 3, busy: 60, life: 180, lose: 2, harm: .25, inside: 5, fall: .1, kinds: [1, 3], keep: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap"] },
     wax: { step: 6, walk: 1.2, melt: 12, meltAt: 5, strike: 1.4, seal: 300, life: 240, drops: .7 },
     /* Batch 2: the second floor's residents. The Seven (45), the wall dead (15), the man reading (13) and the Mare (47). */
     /* Ric, 2026-12-02: it cannot be killed; three hits of anything (`hits`) and it runs (`run` s) and hides as a ball, and
@@ -441,7 +441,7 @@
     const seatsOf = base => Object.keys(seat).filter(k => k === base || k.startsWith(base + "~"));
     const kindOf = id => id.split("~")[0];
     function ownerAt(L, x, y) { if (L < 1) return null; const c = w.district(L, x, y); if (!c) return null; if (c.kind === "bones") return "walldead"; claim(L); const o = owned.get(dkey(L, c)); return o ? kindOf(o) : null; }
-    const sameDistrict = (L, x, y, key) => { const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
+    const sameDistrict = (L, x, y, key) => { if (key === "crypt") return !!w.inCrypt && w.inCrypt(L, x, y); const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
     /* A spot in a district: open by `lo` to `hi` metres, off the surveyed sheet, the best of a few tries. */
     function spotIn(L, key, c, lo, hi, salt) {
       const l = w.levels[L]; let best = null;
@@ -588,6 +588,10 @@
        and stop at the district's edge; a blow each, three kill. A swing knocks one down. When nobody has moved fast in
        there for a minute they walk back and climb in. ---- */
     const touch = new Map();
+    /* The King's Crown's crypt (crown.js): taking the crown stands every skeleton in its walls up, and they follow only
+       inside the crypt; with nobody left in it they climb back in after fifteen seconds. */
+    function rise(p, key, n) { touch.set(key, { amount: 0, last: w.now(), fast: w.now(), home: 15 }); wake(p, key, n); }
+    function stir(key) { const a = touch.get(key); if (a) a.fast = w.now(); }
     function tickWalls(dt) {
       const W = MOBS.walls;
       for (const p of w.players) {
@@ -601,8 +605,8 @@
       for (let i = state.dust.length; i--;) if (w.now() - state.dust[i].t > 1.5) state.dust.splice(i, 1);
       for (const b of state.bones.slice()) tickBone(b, dt);
     }
-    function wake(p, key) {
-      const l = w.levels[p.level], n = 3 + Math.floor(w.rnd() * 2); let made = 0;
+    function wake(p, key, many) {
+      const l = w.levels[p.level], n = many || 3 + Math.floor(w.rnd() * 2); let made = 0;
       for (let k = 0; k < 24 && made < n; k++) { const a = p.body + Math.PI + (k / 24 - .5) * 5.5, d = l.ray(p.x, p.y, a, 6); if (d > 5.9 || d < .55) continue;
         const hx = p.x + Math.cos(a) * d, hy = p.y + Math.sin(a) * d, x = p.x + Math.cos(a) * (d - .3), y = p.y + Math.sin(a) * (d - .3); if (state.bones.some(b => Math.hypot(b.hx - hx, b.hy - hy) < .8)) continue;
         state.bones.push({ level: p.level, key, x, y, hx, hy, dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() }); state.holes.push({ level: p.level, x: hx, y: hy, t: w.now() }); made++; }
@@ -612,7 +616,7 @@
       const W = MOBS.walls, l = w.levels[b.level], a = touch.get(b.key); b.t += dt; b.rest = Math.max(0, b.rest - dt);
       if (b.phase === "out") { if (b.t > 1) Object.assign(b, { phase: "walk", t: 0 }); return; }
       if (b.phase === "down") { if (b.t > W.down) Object.assign(b, { phase: "walk", t: 0 }); return; }
-      if (b.phase !== "back" && a && w.now() - a.fast > W.home) Object.assign(b, { phase: "back", path: [] });
+      if (b.phase !== "back" && a && w.now() - a.fast > (a.home || W.home)) Object.assign(b, { phase: "back", path: [] });
       let tgt = null, bd = 1e9; if (b.phase === "walk") for (const q of w.players) { if (q.level !== b.level || q.out || q.dead || !sameDistrict(q.level, q.x, q.y, b.key)) continue; const d = Math.hypot(q.x - b.x, q.y - b.y); if (d < bd) { bd = d; tgt = q; } }
       const gx = b.phase === "back" ? b.hx : tgt ? tgt.x : null, gy = b.phase === "back" ? b.hy : tgt ? tgt.y : null; if (gx == null) return;
       if (b.phase === "back" && Math.hypot(b.x - b.hx, b.y - b.hy) < .75) { state.bones.splice(state.bones.indexOf(b), 1); const h = state.holes.find(o => o.x === b.hx && o.y === b.hy); if (h) state.holes.splice(state.holes.indexOf(h), 1); return; }
@@ -1407,7 +1411,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { rise, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

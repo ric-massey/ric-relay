@@ -137,7 +137,9 @@
         if (o.open) { const L = [[96, 30, 26], [134, 46, 40], [168, 74, 62]]; tex((x, y) => Math.max(Math.abs(y + .02) - .19, Math.abs(x + .2) - .5), -.2, 0, .55, (x, y) => mul(L[Math.sin(x * 40) > .7 ? 2 : 1], .9 + .1 * h(x / M, y / M))); cloth(boxD(-.2, -.3, .5, .1, .04), -.2, -.3, .52, F.map(v => mul(v, .85)), o.s + 3, 9); cap(-.7, -.2, .3, -.2, .011, STEEL, false); } },
       helmet: o => { const c = o.s > .5 ? [[142, 112, 22], [194, 162, 44], [236, 212, 112]] : [[40, 54, 36], [60, 78, 52], [92, 110, 78]]; oval(M, M, .15, .125, SH, false); oval(.02, 0, .155, .12, c.map(v => mul(v, .75))); oval(-.01, 0, .125, .112, c); oval(-.05, -.04, .05, .04, [c[2], c[2], c[2]], false); for (const e of [-.04, 0, .04]) cap(-.1, e, .07, e, .005, [c[0], c[0], c[0]], false); if (o.s > .5) { oval(.11, 0, .038, .036, STEEL); oval(.12, 0, .019, .018, [[210, 206, 170], [238, 236, 206], [255, 252, 230]], false); cap(.08, .02, -.12, .07, .007, DARK, false); } else { cap(-.1, -.1, -.2, -.02, .009, LEATHER, false); cap(-.2, -.02, -.1, .1, .009, LEATHER, false); } if (o.s % .3 > .22) cap(-.02, .05, .05, .02, .008, RUST, false); },
       bones: o => scatter(o, 8 + Math.floor(o.s * 7), (a, r, i) => { const x = Math.cos(a) * r * .55, y = Math.sin(a) * r * .55; if (i % 5 === 2) skull(x, y, a * 3, h(i, 4) < .4); else if (i % 5 === 4) { for (let n = 0; n < 3; n++) cap(x + n * .04, y, x + n * .04 + .05, y + .13, .009, BONE, false); } else { const L = .18 + .2 * h(i, 6); rbox(x + M, y + M, L * .45, .015, 0, h(i, 5) * 6.28, SH, false); bone(x, y, h(i, 5) * 6.28, L, .018); } }),
-      skull: o => { oval(M, M, .1, .09, SH, false); skull(0, 0, 0, o.s > .4); }
+      skull: o => { oval(M, M, .1, .09, SH, false); skull(0, 0, 0, o.s > .4); },
+      // the gravediggers' cellar's heaps (crown.js) are bones like any others
+      heap: o => T.skeleton(o)
     };
     return T;
   }
@@ -164,7 +166,8 @@
     mattress: { edge: [12, 30, 12, 12], draw: (r, w, t) => { grainy(r, 0, 0, w, t, (i, j) => { const st = (i % 9) < 3, g = h(i, j); return mul(st ? [96, 100, 112] : [168, 160, 140], .82 + .16 * g); }); grainy(r, 9, 26, w - 18, t - 34, (i, j) => { const g = h(i, j), k = Math.sin(i * .3 + j * .2) + Math.sin(j * .4 - i * .1); return mul(k > .8 ? [214, 206, 182] : [168, 158, 132], .8 + .25 * g); }); r(9, 26, w - 18, 2, [60, 56, 48]); for (let k = 0; k < 30; k++) r(10 + h(k, 2) * (w - 24), 27 + h(k, 3) * (t - 40), 3, 2, [80, 70, 54]); } },
     sleepingbag: { edge: [12, 30, 12, 12], draw: (r, w, t) => { grainy(r, 0, 0, w, t, (i, j) => { const b = j % 16; return mul(b < 2 ? [40, 30, 50] : b < 7 ? [104, 76, 118] : [80, 56, 90], .9 + .12 * h(i, j)); }); for (let j = 0; j < t; j += 3) { r(w - 8, j, 4, 2, [150, 154, 160]); r(w - 7, j, 2, 1, [210, 214, 220]); } grainy(r, 9, 26, w - 22, t - 34, (i, j) => mul(j % 12 < 2 ? [96, 30, 26] : [148, 54, 44], .85 + .2 * h(i, j))); } },
     /* the Ankou's cart from behind: its boards, and the dead in their own coats */
-    ankou: { edge: [12, 30, 12, 12], draw: (r, w, t) => { PANEL.cart.draw(r, w, t); for (let k = 0; k < 3; k++) grainy(r, 14 + k * ((w - 28) / 3), 30, (w - 28) / 3 - 4, t - 44, (i, j) => mul([[34, 36, 42], [58, 43, 29], [46, 66, 85]][k], .8 + .3 * h(i >> 1, j >> 1))); } }
+    ankou: { edge: [12, 30, 12, 12], draw: (r, w, t) => { PANEL.cart.draw(r, w, t); for (let k = 0; k < 3; k++) grainy(r, 14 + k * ((w - 28) / 3), 30, (w - 28) / 3 - 4, t - 44, (i, j) => mul([[34, 36, 42], [58, 43, 29], [46, 66, 85]][k], .8 + .3 * h(i >> 1, j >> 1))); } },
+    heap: { edge: [12, 30, 12, 12], draw: (r, w, t) => PANEL.skeleton.draw(r, w, t) }
   };
   function panel(kind, w, t) { const c = document.createElement("canvas"); c.width = Math.max(60, Math.round(w)); c.height = Math.max(60, Math.round(t)); const P = PANEL[kind] || PANEL.bag, r = brush(c); P.draw(r, c.width, c.height); r(0, 0, c.width, 1, [12, 8, 6]); r(0, c.height - 1, c.width, 1, [8, 5, 4]); r(0, 0, 1, c.height, [12, 8, 6]); r(c.width - 1, 0, 1, c.height, [8, 5, 4]); return c; }
   /* What is over a place until it is turned over: folded cloth, straw, a pocket, a stone and dust. */
@@ -180,7 +183,8 @@
     trash: (r, n, s) => { grainy(r, 0, 0, n, n, (i, j) => { const k = Math.sin(i * .35 + s + Math.sin(j * .2) * 2) + Math.sin(j * .3 - i * .1 + s); return k > 1.3 ? [88, 90, 96] : k > .7 ? [44, 45, 50] : [16, 16, 18]; }); },
     mattress: (r, n, s) => { grainy(r, 0, 0, n, n, (i, j) => mul((i + (s | 0)) % 9 < 3 ? [96, 100, 112] : [168, 160, 140], .82 + .16 * h(i, j))); r(0, n / 2, n, 1, [70, 66, 58]); for (let i = 2; i < n; i += 6) r(i, n / 2 - 1, 2, 3, [196, 188, 164]); },
     sleepingbag: (r, n, s) => { const c = [[[52, 36, 60], [80, 56, 90], [112, 86, 124]], [[36, 56, 38], [56, 84, 56], [84, 116, 80]], [[38, 50, 74], [58, 76, 108], [90, 108, 144]]][Math.floor(h(s, 4) * 3)]; grainy(r, 0, 0, n, n, (i, j) => { const b = j % 12; return mul(c[b < 2 ? 0 : b < 6 ? 2 : 1], .9 + .12 * h(i, j)); }); },
-    ankou: (r, n, s) => COVER.body(r, n, s)
+    ankou: (r, n, s) => COVER.body(r, n, s),
+    heap: (r, n, s) => COVER.skeleton(r, n, s)
   };
   function cover(kind, s) { const c = document.createElement("canvas"); c.width = c.height = 48; (COVER[kind] || COVER.bag)(brush(c), 48, s + 1); return c; }
   root.CatacombsThings = { THINGS, panel, cover };

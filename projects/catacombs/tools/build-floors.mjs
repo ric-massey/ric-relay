@@ -1,0 +1,28 @@
+/* Writes map/floors.js: the maps of floors 2, 3 and 4 that everybody carries from the start (KINGS-CROWN.md; Ric,
+   2026-12-03: "everyone will have access to all the maps off rip. but they only show entrences and exits they do not
+   show where you are except for on floor 1"). Read straight off ground.js's distance field, so the tunnels on the map
+   are the tunnels you walk; each floor's open ground row by row as runs, the shafts up and down, and on floor 2 the
+   inspectors' passages with the streets they run under. The hidden way at Rue d'Enfer is shut while this runs, so it
+   is not on the map. Run it again when the ground changes (a few minutes):
+     node projects/catacombs/tools/build-floors.mjs
+   A file of runs, not a picture, because a page opened from a folder may not read a picture's pixels. */
+import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
+const require = createRequire(import.meta.url), here = new URL('..', import.meta.url);
+const G = require('../rules/ground.js'), map = require('../map/map-data.js'), C = require('../rules/core.js');
+const W = C.create(map, { calm: true }), levels = W.levels;
+function floor(L, res) {
+  const l = levels[L], b = G.LEVELS[L].box, w = Math.ceil((b[2] - b[0]) / res), h = Math.ceil((b[3] - b[1]) / res), rows = [];
+  for (let j = 0; j < h; j++) { const run = []; let open = false, n = 0;
+    for (let i = 0; i < w; i++) { const o = l.dist(b[0] + (i + .5) * res, b[1] + (j + .5) * res) > 0; if (o !== open) { run.push(n); n = 0; open = o; } n++; }
+    if (open) run.push(n); rows.push(run.join(",")); }
+  const r1 = v => Math.round(v * 10) / 10;
+  const downs = L < 3 ? G.plan(1, L).shafts.filter(s => !l.known(s.x, s.y) && !(levels[L + 1] && levels[L + 1].known(s.x, s.y))).map(s => [r1(s.x), r1(s.y)]) : [];
+  const ups = (L === 1 ? levels[0].downs : G.plan(1, L - 1).shafts).map(s => [r1(s.x), r1(s.y)]);
+  const names = G.LEVELS[L].ways && G.LEVELS[L].ways.names, ways = names ? l.Q.features().filter(f => f.kind === "way").map((f, n) => ({ name: names[n], a: [r1(f.x0), r1(f.y0)], b: [r1(f.x1), r1(f.y1)] })) : [];
+  return { L, box: b, res, w, h, rows: rows.join(";"), ups, downs, ways };
+}
+const t0 = Date.now(), F = [floor(1, .5), floor(2, .5), floor(3, .25)];
+const out = `/* The maps of floors 2, 3 and 4, made by tools/build-floors.mjs from the ground itself. Never edit by hand. */\n(function (r) { const F = ${JSON.stringify(F)}; if (typeof module === "object" && module.exports) module.exports = F; else r.CATACOMBS_FLOORS = F; })(typeof self !== "undefined" ? self : this);\n`;
+writeFileSync(new URL('map/floors.js', here), out);
+console.log('drawn in', ((Date.now() - t0) / 1000).toFixed(0), 's;', (out.length / 1024).toFixed(0), 'KB');

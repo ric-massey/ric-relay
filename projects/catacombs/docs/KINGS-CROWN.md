@@ -2,7 +2,7 @@
 
 The first of the five prizes written all the way through (2026-12-03), from the first click to the award: every
 screen, every line of text the player reads, every puzzle and its answer, and what changes from game to game. It is
-written to be built from, a screen and a place at a time. **Nothing in it is built. Ric called it ready to build on 2026-12-03** ("i like the names i like it i think its ready").
+written to be built from, a screen and a place at a time. Ric called it ready to build on 2026-12-03 ("i like the names i like it i think its ready"), and **it was built the same day, all four stages** (Ric: "Do. All 4 stages please"). The calls made in building it, where this file left them open, are in the README's "The King's Crown".
 
 Lines marked **Settled** are Ric's calls, in his words. **Everything else is Claude's draft**, including every name and
 every word of the papers (the writing is a mix of Ric's and Claude's, Settled 2026-12-02). Ric changes any of it by

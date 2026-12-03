@@ -61,6 +61,15 @@
     pistol: () => art(40, 30, ({ r, solid, box }) => { solid((i, j) => box(2, 3, 34, 9, 2)(i, j) || box(24, 9, 10, 19, 2)(i, j), ["#18181a", "#38383c", "#66666c"], "#08080a"); r(4, 5, 30, 1, "#8a8a92"); r(26, 14, 6, 12, "#3a2a1c"); }),
     revolver: () => art(44, 32, ({ r, solid, box }) => { solid((i, j) => box(2, 6, 30, 6, 2)(i, j) || box(18, 3, 13, 13, 4)(i, j) || box(28, 10, 11, 20, 3)(i, j), ["#18181a", "#38383c", "#66666c"], "#08080a"); r(20, 5, 9, 1, "#8a8a92"); r(30, 14, 7, 14, "#5a3a20"); }),
     rifle: () => art(26, 110, ({ r, solid, box }) => { solid(box(10, 2, 5, 60, 1), ["#18181a", "#38383c", "#66666c"], "#08080a"); solid(box(7, 52, 11, 54, 3), LEATHER, "#1d1209"); r(15, 40, 6, 3, "#38383c"); }),
+    /* the King's Crown's (crown.js): the papers, one place between them; a torn scrap of map; the gravediggers' map put
+       together; the crown */
+    letter: () => art(44, 52, ({ r, solid, box, hash }) => { solid(box(4, 3, 36, 46, 1), PAPER, "#4a3c26", .05); for (let k = 0; k < 9; k++) r(9, 10 + k * 4, 18 + (hash(k, 4) * 10 | 0), 1, "#5a4a36"); r(26, 42, 10, 1, "#3a2c1e"); }),
+    confession: () => art(44, 52, ({ r, solid, box, hash }) => { solid(box(4, 3, 36, 46, 1), ["#b2a07a", "#cfc19c", "#e2d6b6"], "#4a3c26", .08); r(9, 9, 24, 1, "#3a2c1e"); for (let k = 0; k < 8; k++) r(9, 14 + k * 4, 22 + (hash(k, 7) * 6 | 0), 1, hash(k, 8) < .5 ? "#a89878" : "#8a7a5c"); }),
+    note: () => art(40, 40, ({ r, solid, box }) => { solid(box(3, 3, 34, 34, 1), PAPER, "#4a3c26", .05); for (let k = 0; k < 4; k++) for (let m = 0; m < 4; m++) { const a = 8 + m * 7, b = 8 + k * 7; r(a, b, 4, 1, "#3a2c1e"); r(a + 3, b, 1, 4, "#3a2c1e"); if ((k + m) % 3 === 0) r(a + 1, b + 2, 1, 1, "#3a2c1e"); } }),
+    scrap: () => art(34, 22, ({ r, solid, box }) => { solid(box(2, 3, 30, 16, 1), PAPER, "#4a3c26", .08); r(6, 9, 20, 1, "#5a4a36"); r(6, 13, 14, 1, "#5a4a36"); }),
+    piece: () => art(40, 40, ({ r, solid, hash }) => { solid((i, j) => i > 2 && j > 2 && i < 36 - (j % 5 < 2 ? 2 : 0) && j < 36 - (i % 4 < 2 ? 2 : 0), ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", .08); for (let n = 0; n < 40; n++) r(6 + (hash(n, 1) * 26 | 0), 6 + (hash(n, 2) * 26 | 0), 2, 1, "#6b4a2a"); for (let k = 0; k < 24; k++) r(6 + k, 30 - k, 1, 1, "#9a1f16"); }),
+    gmap: () => art(60, 60, ({ r, solid, hash }) => { solid((i, j) => i > 2 && j > 2 && i < 57 && j < 57, ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", .08); for (let n = 0; n < 90; n++) r(5 + (hash(n, 1) * 50 | 0), 5 + (hash(n, 2) * 50 | 0), 2, 1, "#6b4a2a"); for (let k = 4; k < 56; k++) { r(k, 30, 1, 1, "#9a1f16"); r(k, k, 1, 1, "#9a1f16"); r(30, k, 1, 1, "#9a1f16"); } r(30, 4, 1, 52, "#c8b68c"); r(4, 30, 52, 1, "#c8b68c"); }),
+    crown: () => art(48, 34, ({ r, solid }) => { solid((i, j) => j > 12 && j < 30 && i > 3 && i < 45 || (j > 2 && j <= 12 && i > 3 && i < 45 && Math.abs(((i - 4) % 10) - 5) < (j - 2) * .5), ["#7a5410", "#c49a36", "#ecd07a"], "#2a1a04"); for (const [a, c] of [[9, "#8a1820"], [17, "#1a5a8a"], [25, "#2a7a3a"], [33, "#8a1820"], [40, "#d8d8e0"]]) r(a, 19, 3, 3, c); r(6, 15, 36, 1, "#f6e4a8"); }),
     rounds: () => art(34, 26, ({ r, solid, box }) => { for (const a of [3, 12, 21]) { solid(box(a, 8, 8, 16, 1), ["#6a4c18", "#a07a30", "#d0a858"], "#2a1c08"); solid(box(a + 1, 2, 6, 8, 3), ["#5a3a24", "#8a5a36", "#b07a4e"], "#1c120a"); r(a + 2, 10, 1, 12, "#ecd08a"); } })
   };
 
@@ -79,7 +88,8 @@
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
       <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div>
-        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg></div></div></div></div>
+        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div></div></div>
+        <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div></div>
       <div class="pp-book" hidden><div class="pp-cover">
         <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
         <div class="pp-page pp-draw" hidden><canvas width="1000" height="700" aria-label="A page to draw on"></canvas><div class="pp-tools"><button data-a="pencil">Pencil</button><button data-a="red">Red</button><button data-a="rub">Eraser</button><button data-a="undo">Undo</button><button data-a="tear">Tear out</button><span class="pp-gap"></span><button data-a="prev" aria-label="Page before">‹</button><span class="pp-no"></span><button data-a="next" aria-label="Next page">›</button></div></div></div></div>
@@ -139,9 +149,52 @@
       if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } const k = 1 - Math.exp(-dt * 9); lx += (mx - lx) * k; ly += (my - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
       const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
-      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = on ? (p.level ? "You are on the lower level." : "") : "You're off the map."; off.classList.toggle("gone", !on);
+      if (floor) { mark.style.display = "none"; off.textContent = ""; off.classList.remove("gone"); layTick(); return; }
+      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = on ? (p.level ? "You are on a lower floor." : "") : "You're off the map."; off.classList.toggle("gone", !on);
       if (on) { const [a, b] = spot(p); mark.style.left = a + "px"; mark.style.top = b + "px"; mark.querySelector(".dir").style.transform = `rotate(${p.look}rad)`; }
     }
+
+    /* ---- the other floors (KINGS-CROWN.md; Ric, 2026-12-03: "everyone will have access to all the maps off rip. but
+       they only show entrences and exits they do not show where you are except for on floor 1") ----
+       Floors 2 to 4 from map/floors.js, drawn once each into the same 1290 by 930 the sheet takes, so they are dragged
+       and zoomed as it is: the tunnels in ink, the shafts up as rings and down as rings with a dot, and on floor 2 the
+       inspectors' passages with the streets they run under. Never where you are. On floor 2, the gravediggers' map,
+       once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
+    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), tabs = $(".pp-floors"), drawnLow = {}; let floor = 0;
+    const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
+    const toSheet = (F, x, y) => { const f = fit(F); return [f.x0 + (x - F.box[0]) * f.k, f.y0 + (y - F.box[1]) * f.k]; };
+    function drawLow(F) {
+      const g = low.getContext("2d"), f = fit(F), K = 2; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#cdbd98"; g.fillRect(0, 0, low.width, low.height); g.fillStyle = "#ddd0ae"; g.fillRect(f.x0 * K, f.y0 * K, (F.box[2] - F.box[0]) * f.k * K, (F.box[3] - F.box[1]) * f.k * K);
+      const rows = F.rows.split(";"), px = F.res * f.k * K, ink = (dx, dy, col) => { g.fillStyle = col; rows.forEach((s, j) => { if (!s) return; let at = 0, o = false; for (const n of s.split(",").map(Number)) { if (o) g.fillRect(f.x0 * K + at * px + dx, f.y0 * K + j * px + dy, n * px + .6, px + .6); at += n; o = !o; } }); };
+      for (const [dx, dy] of [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6]]) ink(dx, dy, "#4a321c"); ink(0, 0, "#efe5c8");
+      g.setTransform(K, 0, 0, K, 0, 0);
+      for (const w of F.ways) { const [a, b] = toSheet(F, ...w.a), [c, d] = toSheet(F, ...w.b), ang = Math.atan2(d - b, c - a), up = Math.abs(ang) > Math.PI / 2; g.save(); g.translate((a + c) / 2, (b + d) / 2); g.rotate(up ? ang + Math.PI : ang); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillStyle = "#4a120d"; g.textAlign = "center"; g.fillText(w.name, 0, -6); g.restore(); }
+      for (const [x, y] of F.ups) { const [a, b] = toSheet(F, x, y); g.strokeStyle = "#5f1812"; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 5, 0, 6.283); g.stroke(); }
+      for (const [x, y] of F.downs) { const [a, b] = toSheet(F, x, y); g.strokeStyle = "#1e3a5a"; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 5, 0, 6.283); g.stroke(); g.fillStyle = "#1e3a5a"; g.beginPath(); g.arc(a, b, 1.8, 0, 6.283); g.fill(); }
+      g.font = '15px "Jacques Francois",Georgia,serif'; g.fillStyle = "#3a2c1e"; g.textAlign = "left"; g.fillText(`Floor ${F.L + 1}`, 18, 26); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillText("rings: ways up · rings with a dot: ways down", 18, 42);
+    }
+    function showFloor(n, quiet) {
+      floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; tabs.hidden = open === "choose" || !FLOORS.length;
+      for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-selected", +b.dataset.f === floor ? "true" : "false");
+      low.hidden = !floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
+      layBuild(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
+    }
+    tabs.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) showFloor(+b.dataset.f); });
+    /* the gravediggers' map over floor 2: dragged, turned a quarter at a time, settling when it lies on the real ground */
+    let gl = null;
+    function layBuild() {
+      lay2.textContent = ""; gl = null; if (floor !== 1 || !hooks.crownMap) return; const G = hooks.crownMap(); if (!G) return; const F = FLOORS.find(q => q.L === 1), f = fit(F);
+      if (G.lined) { const [a, b] = toSheet(F, ...G.cut.tomb); lay2.innerHTML = `<svg class="pp-x" viewBox="-12 -12 24 24" style="left:${a}px;top:${b}px"><path d="M-8 -8L8 8M8 -8L-8 8"/></svg>`; return; }
+      const size = G.cut.size * f.k, c = hooks.crownSheet(400); c.className = "pp-g"; c.style.width = c.style.height = size + "px"; const turn = document.createElement("button"); turn.className = "pp-turn"; turn.textContent = "Turn"; lay2.append(c, turn);
+      gl = { c, turn, size, F, x: PW / 2, y: PH / 2, q: 0, id: G.id }; place2();
+      c.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} gl.drag = [e.clientX, e.clientY]; };
+      c.onpointermove = e => { if (!gl.drag) return; gl.x += (e.clientX - gl.drag[0]) / z; gl.y += (e.clientY - gl.drag[1]) / z; gl.drag = [e.clientX, e.clientY]; place2(); };
+      c.onpointerup = c.onpointercancel = () => { if (!gl || !gl.drag) return; gl.drag = null; settle(); };
+      turn.onpointerdown = e => e.stopPropagation(); turn.onclick = e => { e.stopPropagation(); gl.q = (gl.q + 1) % 4; place2(); settle(); };
+    }
+    function place2() { if (!gl) return; gl.c.style.left = gl.x - gl.size / 2 + "px"; gl.c.style.top = gl.y - gl.size / 2 + "px"; gl.c.style.transform = `rotate(${gl.q * 90}deg)`; gl.turn.style.left = gl.x + gl.size / 2 + 6 + "px"; gl.turn.style.top = gl.y - gl.size / 2 + "px"; }
+    function settle() { const f = fit(gl.F), x = gl.F.box[0] + (gl.x - f.x0) / f.k, y = gl.F.box[1] + (gl.y - f.y0) / f.k; hooks.crownLine(gl.id, x, y, gl.q, ok => { if (ok) { if (hooks.sound) hooks.sound("paper-fold"); layBuild(); } }); }
+    function layTick() { if (floor === 1 && hooks.crownMap) { const G = hooks.crownMap(), has = !!G, lined = G && G.lined; if ((has && !lined) !== !!gl || (lined && !lay2.querySelector(".pp-x"))) layBuild(); } }
 
     /* ---- the books ---- */
     function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
@@ -167,7 +220,8 @@
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
        pack. A tap uses it; dragged off the pack, it is put down at his feet (Ric, 2026-11-30: "Drag it out of the
        pack"). The weapon on its loop can be dragged off the same way. */
-    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp" };
+    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
+      letter: "The archivist's letter", confession: "The confession", note: "Jacques's note", scrap: "The scrap", piece: "Map piece", gmap: "The gravediggers' map", crown: "The King's Crown" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), oil: t => (t.left < .5 ? " (half full)" : ""),
       lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
@@ -177,12 +231,13 @@
     const SLOTS = [[19, 49], [36, 50], [53, 49], [70, 50], [23, 61], [40, 62], [57, 61], [74, 62], [19, 73], [36, 74], [53, 73], [70, 74]];
     function fill() {
       own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
-      for (const t of world.me.bag) { const k = stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
+      const papers = (world.RULES && world.RULES.papers) || [];
+      for (const t of world.me.bag) { const k = papers.includes(t.what) ? "papers" : stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
       groups.slice(0, SLOTS.length).forEach((g, i) => {
         // every picture at one scale: its width in the pack follows its own width in pixels, so a candle is not as wide as a kit
         const t = g.find(q => q.lit) || g[0], c = pics[t.what] ? pics[t.what]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
         const d = document.createElement("div"); d.className = "pp-pic"; d.append(c); const sp = document.createElement("span");
-        sp.textContent = NAME[t.what] + (g.length > 1 ? ` ×${g.length}` : "") + (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : ""); b.append(d, sp); own.append(b); });
+        sp.textContent = (g.length > 1 && papers.includes(t.what) ? "Papers" : NAME[t.what]) + (g.length > 1 ? ` ×${g.length}` : "") + (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : ""); b.append(d, sp); own.append(b); });
     }
     /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
        pack. What turns up is dragged into the pack; by the keyboard, Enter on it takes it. */
@@ -227,7 +282,8 @@
       if (what === "map" || what === "choose") {
         z = Math.min(1.15, Math.max(.34, Math.min(innerWidth * .94 / PW, innerHeight * (what === "choose" ? .74 : .86) / PH))); if (innerWidth < 700) z = .37; x = (innerWidth - PW * z) / 2; if (innerWidth < 700) x = innerWidth / 2 - PW * z * .554; y = (innerHeight - PH * z) / 2 + (what === "choose" ? 14 : 0);
         if (innerWidth < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = innerWidth / 2 - a * z; y = innerHeight / 2 - b * z; }
-        place(); unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
+        showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
+        place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
       else { anim(book, "lift"); show(); if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
@@ -258,7 +314,7 @@
       let i = 0; const draw = () => { if (i >= pts.length) return; const a = pts[i], b = pts[i + 1]; if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } i++; setTimeout(draw, 30); }; draw();
     }
     // `unfoldAt(t)` holds the unfolding at t seconds, for looking at it a frame at a time (tests and the console)
-    return { open: openUp, away, take, tick, fill, scrawl, scribble, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+    return { open: openUp, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
   }
   root.CatacombsPapers = Papers;
 })(self);

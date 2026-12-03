@@ -55,11 +55,14 @@ test/               the suites .github/checks.mjs runs
 | `rules/ground.js` | the ground in 12 m pieces, read off the sheet or made from the fixed ground number |
 | `rules/core.js` | the rules: bodies, light, sight, ways in, wounds, batteries, the thing, `save`/`load` |
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
+| `rules/crown.js` | the King's Crown: the prize menu's choices, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
+| `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack. **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
 | `map/map-data.js`, `map/sheet.jpg` | the surveyed levels, and the paper. **Generated** from the plates outside the repo (see The map), never edited |
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
 | `draw/person2d.js` | the man, the cast, shafts, weapons and everything standing in rooms, on the pixel grid |
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
+| `draw/crown.js` | the crown's screens: the prize menu, the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
 | `draw/graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `draw/closeup.js` | plays a close-up full screen (Full, Still picture or Off) |
@@ -1111,6 +1114,34 @@ game code, loaded by nothing).
 means being shot (a sitter's `aim` and `shoot` frames, then black); the flash and blood on every shot. Then give a
 friend's model the same frames. Then put it back on card 9 (load `table.json` into the page the way
 `bake-characters.py` loads the close-ups) and test it on a phone and a computer.
+
+## The King's Crown (built 2026-12-03)
+
+Ric: "Do. All 4 stages please", for [docs/KINGS-CROWN.md](docs/KINGS-CROWN.md), which is the spec. What was built, and
+the calls Claude made where the spec left them open (each one Ric's to change):
+
+- **Multiplayer only, for now.** The prize menu comes before going in on a server, and none of the crown's places
+  answer until somebody leads it, so single player is exactly as it was. One leads and any others may aid; the other
+  four prizes are on the menu, greyed, not built.
+- **Every map is in the pack from the start, and only the first shows where you are** (Ric, 2026-12-03). The floor
+  tabs on the folding map draw floors 2 to 4 from `map/floors.js`.
+- **Answers come from the game number** (`Ground.h32`), kept in the crown's state so a save carries them: which skull
+  (a count and a row), which man (and so which letter on the plaque), the cipher's key, which heap and which way the
+  map turns.
+- **A wrong guess costs the same on both floors**: a noise the cast hear and a minute before the wall or plaque will
+  move again.
+- **The king is the King of Thunes.** The crown is carried like anything else and dropped where you die.
+- **The crown's places are fixed ground**, made in `crownPlaces` (ground.js): the fire bowl and plaque at the real
+  ossuary wall on floor 1, and on floor 2 the Rue d'Enfer plaque, a way behind the wall that is rock until the plaque
+  opens it (a level's `gate`), the gravediggers' cellar with five heaps and the crypt. A place's `zone` is forced to
+  rock except where the place is open, and its things show on surveyed ground (`sheet`).
+- **Every action the screens take goes through `act`** (prize, ready, skull, press, cipher, fit, unfit, line), so
+  everybody's world agrees; the crown's state is in `save`/`load`.
+- Opening the coffin stands the crypt's seven wall dead up (`mobs.rise`), and they keep up while somebody is in it.
+
+`test/crown.test.mjs` plays all of it through the rules and floods the open ground to prove the hidden way, the
+cellar and the crypt can be walked into: on the day it was built the way stopped 0.4 m short of the cellar, and only a
+walk found it.
 
 ## Playing together (2026-12-01)
 

@@ -396,7 +396,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
     prize that day: difficulty is how many puzzles and how hard each is (easy 2–3, medium 4–5, hard 6–7+); every
     puzzle's answer is where to go next; the first clue sends you to the first place. Levels (Ric): the brother's
     notes medium, the Grail hard, the crown medium, the drug hard, the wallet medium, the ledger easy.
-    **The crown is ready to build** (Ric, 2026-12-03: "i think its ready"). **The Holy Grail is written up** in
+    **The crown is built** (2026-12-03, all four stages; README, "The King's Crown"; multiplayer only so far). **The Holy Grail is written up** in
     [docs/HOLY-GRAIL.md](docs/HOLY-GRAIL.md) (draft, waiting on Ric), from his idea: the Grail is behind the Choir, who need the
     cross, and the cross is only had by winning Russian roulette at the spiritists' table; the table can be rigged,
     and working out how to rig it, and that you need the cross, are puzzles. The Cata Guide's line that the Choir
@@ -450,7 +450,7 @@ they will always be in the same spots. some you may need keys to get to or have 
 - [ ] **Somebody hired you** to bring it out: that is why you are going after any of them (Ric, 2026-12-02). Getting
       out with it means taking it back to them.
 - [ ] **The prizes**, always in the same spots:
-  - [ ] **The King's Crown** — worth millions; searched for and never found; said to be buried with him.
+  - [x] **The King's Crown** (built 2026-12-03) — worth millions; searched for and never found; said to be buried with him.
   - [ ] **The Holy Grail** — "something that needs no definition".
   - [ ] **The Smuggler's Ledger** — a waterproof logbook hidden by 18th-century bootleggers; it shows secret exits,
         safe rooms, or corrupt city officials. (Whether it shows them in the game is decided in the prize-by-prize pass below.)
