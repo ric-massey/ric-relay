@@ -264,6 +264,12 @@ body.in .relay-return{display:none!important}
    on Ric's phone (2026-12-03) "(pointer:coarse)" alone said no, so the thumbs walked him but Menu, Pack and Light never
    showed (Ric: "Mobile doesn't have a way to open maps or backpack or anything"). */
 const $ = i => document.getElementById(i);
+/* ?debug: anything that goes wrong is shown on the screen, for a phone, where there is no console to read */
+const oopsEl = /[?&]debug\b/.test(location.search) ? document.body.appendChild(Object.assign(document.createElement("pre"), { style: "position:fixed;left:8px;right:8px;top:80px;z-index:99;margin:0;font:12px/1.3 monospace;color:#f88;white-space:pre-wrap;pointer-events:none" })) : null;
+let oopsErr = "", oopsNow = "";
+function oops(e, now) { if (!oopsEl) return; if (now != null) oopsNow = now; else oopsErr = (oopsErr + "\n" + (e && (e.stack || e.message) || e)).slice(-1500); oopsEl.textContent = oopsNow + oopsErr; }
+addEventListener("error", e => oops(e.error || e.message)); addEventListener("unhandledrejection", e => oops(e.reason));
+
 let touch = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("touch");
 function controls() { document.body.classList.toggle("touch", touch); $("keys").innerHTML = (touch
   ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
@@ -365,7 +371,7 @@ const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on
 function buttons() { const on = touch && state === "play" && !papers.showing && !world.me.out; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
-  hush(); state = s; if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(s)); if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
+  hush(); state = s; try { if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(s)); } catch (e) { oops(e); }   /* the music never stops a screen changing */ if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
   $("title").hidden = s !== "title"; $("multi").hidden = s !== "multi"; $("pause").hidden = s !== "pause" && s !== "menu"; document.body.classList.toggle("in", s === "play"); keys.clear(); L.id = Rr.id = null; L.dx = L.dy = 0; Rr.a = null; if (s !== "play" && s !== "choose" && papers.showing) papers.open(null); if (s !== "prize" && s !== "play" && s !== "choose" && screens.showing) { afterCrown = null; screens.away(); }
   $("ptitle").textContent = s === "menu" ? "Before you go in" : "Menu"; $("pnote").hidden = s === "menu"; $("res").textContent = s === "menu" ? "Back" : "Go on"; $("quit").hidden = s === "menu"; if (s === "pause" || s === "menu") $("res").focus(); else if (s === "play") document.activeElement && document.activeElement.blur(); t0 = 0; buttons();
 }
@@ -526,9 +532,13 @@ function advance(dt, mine) {
   if (net) net.flush();
 }
 let drawnAt = 0;   // when the last frame ran (multi.js keeps a server going without them)
+let btnAt = 0;
 function frame(now) {
   requestAnimationFrame(frame); drawnAt = performance.now(); const dt = t0 ? Math.min(.1, (now - t0) / 1000) : 1 / 60; t0 = now; if (document.hidden) return; clock += dt;
   // there is one world and it does not wait: it goes on behind every menu
+  /* the touch buttons are looked at again four times a second, so a step that missed them (Ric's iPhone, 2026-12-03:
+     in play, "Tap Pack" said, and no Pack, in Safari, Chrome and the home-screen app alike) cannot leave them hidden */
+  if ((btnAt += dt) > .25) { btnAt = 0; try { buttons(); if (oopsEl) oops(null, `touch ${touch} · ${state} · pack ${papers.showing || "shut"} · out ${!!world.me.out} · Menu ${$("tp").hidden ? "hidden" : "shown at " + ["left", "top", "width"].map(k => Math.round($("tp").getBoundingClientRect()[k])).join(",") + " of " + innerWidth + "x" + innerHeight}`); } catch (e) { oops(e); } }
   const mine = input(); mine.busy = !!papers.showing && papers.showing !== "choose" && papers.showing !== "search"; advance(dt, mine);
   Sounds.active(["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state)); Sounds.scene(world, dt);
   for (const e of world.take()) {

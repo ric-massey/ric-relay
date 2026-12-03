@@ -107,6 +107,7 @@ function pack(reduced = true) {
 { const g = page(); g.enter(); const shown = () => ['tp', 'tm', 'tl'].every(i => !g.$(i).hidden);
   ok(!shown(), 'with a mouse there are no touch buttons'); g.lands('touch'); ok(shown(), 'a finger on the screen brings Menu, Pack and Light');
   g.lands('mouse'); ok(shown(), 'a phone that calls the same tap a mouse keeps them'); g.run(2); g.lands('mouse'); ok(!shown(), 'and a real mouse click later takes them away again');
+  g.lands('touch'); for (const i of ['tp', 'tm', 'tl']) g.$(i).hidden = true; g.run(.5); ok(shown(), 'buttons a missed step left hidden are back within half a second');
   const h = page(); h.enter(); h.finger(); h.lands('tap'); ok(['tp', 'tm', 'tl'].every(i => !h.$(i).hidden), 'a phone whose taps come only as touches and mouse pointers still gets them'); }
 /* ---- every figure keeps its own picture (Ric, 2026-12-03: cataphiles drawn as him, "They still point the same way I
    do and dress the same way as me"): a browser may copy a stamped canvas only when the frame is shown, so two figures
