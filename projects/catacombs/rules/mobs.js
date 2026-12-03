@@ -23,10 +23,14 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const MOBS = {
-    /* One scare clock per player (the mockup's "Areas"): the first about 20 minutes after going down, then 15 to 30
-       minutes after the last real scare, one time in five 30 to 40. Then one of the four comes to you, never the same
-       one twice running, and only where it can be. */
-    first: [18 * 60, 22 * 60], next: [15 * 60, 30 * 60], late: [30 * 60, 40 * 60], lateOdds: .2,
+    /* The four who come to you have ground of their own, not a clock (Ric, 2026-12-03: "these need to have an area...
+       not a clock"; until then the first came 18 to 22 minutes after going down wherever you were, then every 15 to 30,
+       and a walker could go an hour meeting nothing). Each has districts (`haunts`), most of them on the ways people
+       walk: `share.on` of the districts the ways run through, `share.off` of the rest. Walk into one and it comes, in its
+       own way: the thing roams it, the buried man hides in its walls, the swallower lies on its floor, the wax man stands
+       in its room. What is left of the old clock is a rest: not in the `first` s after going down, not in the `next` s
+       after a real scare, and one district is `quiet` for you a while once its visitor has been. All chosen. */
+    first: [45, 90], next: [90, 240], quiet: 20 * 60, share: { on: .35, off: .12 },
     /* Between the scares, something small, one every 2 to 5 minutes (the mockup: "a guess, to be tested by playing"),
        never the same one twice in half an hour, never in the 90 s after a real scare, never while anything has noticed
        you, never on the first floor. */
@@ -158,7 +162,7 @@
     const clock = p => p.scare || (p.scare = { due: now() + span(MOBS.first), last: null, at: -1e9 });
     /* A real scare: one of them noticed you, came at you or touched you, your light found it inside 5 m, or you got
        away from it. The clock starts again from here. */
-    function scared(p) { const c = clock(p); c.at = now(); c.due = now() + span(rnd() < MOBS.lateOdds ? MOBS.late : MOBS.next); }
+    function scared(p) { const c = clock(p); c.at = now(); c.due = now() + span(MOBS.next); }
     /* Is anybody after this player now? */
     const after = p => (w.thing.mode !== "gone" && w.thing.after === p.id) || ["buried", "swallower", "wax"].some(k => state[k].some(m => m.who === p.id));
     /* Where he is going: the way he is moving, or the way he faces. */
@@ -167,9 +171,9 @@
     const closeup = (p, n) => events.push({ type: "closeup", who: p.id, n });
 
     /* ---- the buried man (50) ---- */
-    function buried(p) {
+    function buried(p, key) {
       if (state.buried.some(m => m.who === p.id)) return false;
-      state.buried.push({ who: p.id, level: p.level, phase: "seek", felt: 0, need: MOBS.buried.feel, born: now(), x: p.x, y: p.y, t: 0, rest: 0, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: 0, hp: MOBS.buried.life }); return true;
+      state.buried.push({ who: p.id, key: key || null, level: p.level, phase: "seek", felt: 0, need: MOBS.buried.feel, born: now(), x: p.x, y: p.y, t: 0, rest: 0, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: 0, hp: MOBS.buried.life }); return true;
     }
     /* A wall just ahead of where he is going: the point on its face, and the way out of it. */
     function wallAhead(p) {
@@ -183,10 +187,14 @@
       if (now() - m.born > B.gives) return done("buried", m, true);
       m.rest = Math.max(0, m.rest - dt); m.t += dt;
       if (m.phase === "seek") {
-        // he feels steps through the stone: not standing still, not in water, not in the middle of a wide gallery, and
-        // careful steps take him twice as long
-        const water = w.floorAt(l, p.x, p.y) === "water", near = l.dist(p.x, p.y) < .75;
-        if (p.speed > .25 && !water && near) m.felt += dt * (p.speed < .9 ? .5 : 1);
+        // he lives in the walls of his own ground: leave it before he has come out and he stays in the rock
+        if (m.key) { const c = w.district(p.level, p.x, p.y); if (!c || dkey(p.level, c) !== m.key) return done("buried", m, false); }
+        // he feels steps through the stone: not standing still, not in water, careful steps take him twice as long, and
+        // the nearer the wall the sooner: brushing along it three times as fast as walking by it, the middle of a wide
+        // gallery a quarter (Ric, 2026-12-03: "if they rubbed against walls they would be more likely"; it was by the
+        // wall or nothing)
+        const water = w.floorAt(l, p.x, p.y) === "water", f = l.dist(p.x, p.y), by = f < R.body + .12 ? 3 : f < .75 ? 1 : .25;
+        if (p.speed > .25 && !water) m.felt += dt * by * (p.speed < .9 ? .5 : 1);
         if (m.felt >= m.need) { const a = wallAhead(p); if (a) { Object.assign(m, { phase: "bulge", t: 0, wx: a.x, wy: a.y, nx: a.nx, ny: a.ny }); scared(p); events.push({ type: "grit", who: p.id }); } else m.felt = m.need * .6; }
         return;
       }
@@ -287,9 +295,13 @@
     }
 
     /* ---- the wax man (52) ---- */
-    function wax(p) {
+    function wax(p, h) {
       if (state.wax.some(m => m.who === p.id)) return false;
       const l = w.levels[p.level]; let best = null;
+      // his own room (Ric, 2026-12-03: "some are in a specific room"): he stands in the roomiest part of his ground, and
+      // is there once you come within 30 m of it; facing the way in, so he has to be found
+      if (h && h.spot) { if (Math.hypot(p.x - h.spot[0], p.y - h.spot[1]) > 30) return false; const q = w.settle(l, h.spot[0], h.spot[1]); if (!q || flooded(p.level, q[0], q[1])) return false; const [x, y] = q;
+        state.wax.push({ who: p.id, level: p.level, x, y, dir: Math.atan2(p.y - y, p.x - x), phase: "stand", born: now(), lit: 0, seen: -1e9, watched: false, close: 0, path: [], think: 0, gait: 0, drop: 0, t: 0, found: false, room: true }); return true; }
       for (let k = 0; k < 24; k++) { const a = p.look + (k / 24 - .5) * 2.4, r = l.ray(p.x, p.y, a, 24); if (r >= 12 && (!best || r > best.r)) best = { a, r }; }
       if (!best) return false; const d = Math.min(best.r - .6, 22), x = p.x + Math.cos(best.a) * d, y = p.y + Math.sin(best.a) * d;
       if (l.known(x, y) || l.dist(x, y) < .32 || flooded(p.level, x, y)) return false;
@@ -400,11 +412,13 @@
           owned.set(dkey(L, d), name); seat[name] = { level: L, c, key: dkey(L, d), x: f.x, y: f.y, chapel: true }; continue; }
         // anywhere on the floor (it was within 300 m of the middle, so nobody ever met one: DIRECTION.md)
         // and not a sliver: since 2026-12-02 districts there are smaller, and an edge of one may hold no tunnel at all
-        const can = all.filter(c => RES[name].ok(c) && !owned.has(dkey(L, c)) && c.at.length >= 6);
+        // and one the ways run through, where there is one (Ric, 2026-12-03: residents "On the ways people walk")
+        const can0 = all.filter(c => RES[name].ok(c) && !owned.has(dkey(L, c)) && c.at.length >= 6), onw = can0.filter(c => c.at.length >= 12 && onWays(L, c).length >= 2), can = onw.length ? onw : can0;   // and not a scrap of one: they need room to live in
         if (!can.length) continue; // (the game goes in h32's second place: in its third, one game's draw and the next's came out nearly alike)
         const c = can[Math.floor(w.h32(L, name.length * 31 + SEAT * 7919, 900) * can.length)]; owned.set(dkey(L, c), name);
         // seated where the ground is the district's own kind (a district's edges can lie in the floor's other part)
-        const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), mid = (good.length ? good : c.at)[(good.length ? good : c.at).length >> 1]; seat[name] = { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
+        const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), mid = (good.length ? good : c.at)[(good.length ? good : c.at).length >> 1], on = onTheWay(L, c, good);
+        seat[name] = on ? { level: L, c: on.c, key: dkey(L, c), x: on.x, y: on.y } : { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
       if (L === 1) copies(L, all, Q);
       nests(L);
     }
@@ -420,7 +434,8 @@
       const n = {}; for (const c of all) { const k = dkey(L, c); if (owned.has(k) || c.kind === "bones" || c.place === "wrong" || c.at.length < 3 || w.h32(c.I + 77, c.J + 91, SEAT + 1) < EMPTY) continue;
         const can = Object.keys(SUITS).filter(b => SUITS[b].includes(c.place)); can.push(c.set === "old" ? "acolyte2" : "acolyte1");
         const b = can[Math.floor(w.h32(c.I + 13, c.J + 17, SEAT + 2) * can.length)], id = b + "~" + (n[b] = (n[b] || 0) + 1); owned.set(k, id);
-        const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), at = good.length ? good : c.at, mid = at[at.length >> 1]; seat[id] = { level: L, c, key: k, x: mid[0], y: mid[1] }; }
+        const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), at = good.length ? good : c.at, mid = at[at.length >> 1], on = onTheWay(L, c, good);
+        seat[id] = on ? { level: L, c: on.c, key: k, x: on.x, y: on.y } : { level: L, c, key: k, x: mid[0], y: mid[1] }; }
     }
     /* Each of them and their copies: the seats whose name is theirs. */
     const seatsOf = base => Object.keys(seat).filter(k => k === base || k.startsWith(base + "~"));
@@ -432,10 +447,94 @@
       const l = w.levels[L]; let best = null;
       for (let n = 0; n < 1500; n++) { const o = c.at[Math.floor(w.h32(n, salt + 3, SEAT + 29) * c.at.length)], a = w.h32(n, salt, SEAT + 31) * 6.283, d = Math.sqrt(w.h32(salt, n, SEAT + 37)) * 9, x = o[0] + Math.cos(a) * d, y = o[1] + Math.sin(a) * d, f = l.dist(x, y);
         if (f < lo || f > hi || l.known(x, y) || (key && !sameDistrict(L, x, y, key))) continue; if (!best || (hi > 5 ? f > best.f : true)) best = { x, y, f }; if (hi < 5 && best) break; }
+      // a resident kept to the ways (`onTheWay`) who finds no such room by them looks over the whole district
+      const whole = Object.getPrototypeOf(c); if (!best && whole && Object.prototype.hasOwnProperty.call(whole, "at") && whole.at !== c.at) return spotIn(L, key, whole, lo, hi, salt);
       return best;
     }
     const nearAny = (L, x, y, r) => w.players.some(q => !q.out && !q.dead && q.level === L && Math.hypot(q.x - x, q.y - y) < r);
     const noise = q => q.speed > 2 ? "run" : q.speed > .9 ? "walk" : q.speed > .25 ? "careful" : null;
+
+    /* ---- the ways people walk (TODO "In order" 3; Ric, 2026-12-03: "they need to kinda be in the way of the directions
+       your going", and the residents "On the ways people walk") ----
+       From each way onto a floor (the shafts from above and below, the foot of the long descent, the fourth floor's
+       chapels and workings), the shortest way along the tunnels to its three nearest, on the quarry's own graph of them;
+       and the streets and the inspectors' passages, which are walked for themselves. Points every 3 m along all of it.
+       From the ground alone, so the same in every game, and never saved. When the prizes and your brother have places
+       they become ends here too: multiplayer's routes to the prizes, single player's to him, and in different places
+       (Ric: "for multiplayer it will be to whatever object your getting and for singlplayer it will be for your brother",
+       "they will be placed in different areas"). Measured by test/meet.mjs. */
+    const wayCache = {};
+    function ways(L) {
+      if (wayCache[L]) return wayCache[L];
+      const l = w.levels[L], pl = w.plan(L), Q = pl.Q, pts = [], ends = [...(L > 0 ? w.plan(L - 1).shafts : []), ...pl.shafts].map(s => [s.x, s.y]);
+      if (L === 1) ends.push(w.rampAt);
+      const ins = ends.slice();   // the ways onto the floor, before the chapels and workings join them
+      for (const f of Q && Q.features ? Q.features() : []) { if (f.kind === "chapel" || f.kind === "working") ends.push([f.x, f.y]);
+        if (f.kind === "way") for (let t = 0; t <= f.L; t += 3) pts.push([f.x0 + (f.x1 - f.x0) * t / f.L, f.y0 + (f.y1 - f.y0) * t / f.L]); }
+      if (pl.nodes.size && ends.length > 1) {
+        // the graph is on the quarry's straight plan; `lies` puts a point of it where it really is
+        const keys = [...pl.nodes.keys()], idx = new Map(keys.map((k, i) => [k, i])), real = keys.map(k => { const a = pl.nodes.get(k).a; return Q.lies(a.x, a.y); });
+        const nearest = (x, y) => { let b = 0, bd = Infinity; for (let i = 0; i < keys.length; i++) { const d = Math.hypot(real[i][0] - x, real[i][1] - y); if (d < bd) { bd = d; b = i; } } return b; };
+        const at = ends.map(e => nearest(e[0], e[1])), seg = new Set();
+        for (let e = 0; e < ends.length; e++) {
+          const from = new Int32Array(keys.length).fill(-2), q = [at[e]]; from[at[e]] = -1;
+          for (let n = 0; n < q.length; n++) for (const k of pl.nodes.get(keys[q[n]]).to) { const j = idx.get(k); if (j != null && from[j] === -2) { from[j] = q[n]; q.push(j); } }
+          const others = ends.map((o, i) => [i, Math.hypot(o[0] - ends[e][0], o[1] - ends[e][1])]).filter(o => o[0] !== e && at[o[0]] !== at[e] && from[at[o[0]]] !== -2).sort((a, b) => a[1] - b[1]).slice(0, 3);
+          for (const [o] of others) for (let j = at[o]; from[j] >= 0; j = from[j]) seg.add(Math.min(j, from[j]) * 1e6 + Math.max(j, from[j]));
+        }
+        for (const s of seg) { const A = pl.nodes.get(keys[Math.floor(s / 1e6)]).a, B = pl.nodes.get(keys[s % 1e6]).a, n = Math.max(1, Math.ceil(Math.hypot(B.x - A.x, B.y - A.y) / 3));
+          for (let k = 0; k <= n; k++) pts.push(Q.lies(A.x + (B.x - A.x) * k / n, A.y + (B.y - A.y) * k / n)); }
+      }
+      // kept on a 10 m grid for asking how far off the nearest is. Nothing here asks the ground itself (`dist`): that
+      // digs the whole floor at once, and did, for a minute and a half
+      const grid = new Map(), cell = (x, y) => Math.floor(x / 10) * 100003 + Math.floor(y / 10), kept = pts;
+      for (const p of pts) { const k = cell(p[0], p[1]); (grid.get(k) || grid.set(k, []).get(k)).push(p); }
+      // the roomiest places, for the wax man: the widest spots on the plan, and the fourth floor's rooms
+      const rooms = []; for (const v of pl.nodes.values()) if (v.a.on && v.to.length) rooms.push({ at: Q.lies(v.a.x, v.a.y), r: (v.a.r || 0) + (v.a.room ? 3 : 0) });
+      for (const f of Q && Q.features ? Q.features() : []) if (f.kind !== "way") rooms.push({ at: [f.x, f.y], r: f.r || 3 });
+      const far = (x, y, r = 12) => { let b = Infinity; const n = Math.ceil(r / 10), i0 = Math.floor(x / 10), j0 = Math.floor(y / 10);
+        for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) for (const p of grid.get((i0 + i) * 100003 + j0 + j) || []) b = Math.min(b, Math.hypot(p[0] - x, p[1] - y)); return b; };
+      return (wayCache[L] = { pts: kept, far, rooms, ends, ins });
+    }
+    /* A district's points that lie on the ways (within 12 m of one, where a body can stand). */
+    const onWays = (L, c) => { const W = ways(L); return c.at.filter(([x, y]) => W.far(x, y) < 12); };
+    /* Seated on the ways: the resident keeps to the part of its district they run through, and sits nearest them. */
+    function onTheWay(L, c, at) {
+      const on = onWays(L, c), W = ways(L); if (on.length < 2) return null;
+      let best = on[0]; for (const p of on) if (W.far(...p) < W.far(...best)) best = p;
+      const good = at.length ? on.filter(p => at.includes(p)) : []; if (good.length) { best = good[0]; for (const p of good) if (W.far(...p) < W.far(...best)) best = p; }
+      return { c: Object.assign(Object.create(c), { at: on }), x: best[0], y: best[1] };
+    }
+
+    /* ---- the four's own ground (Ric, 2026-12-03: "these need to have an area... not a clock", and "they need to have
+       different playstyles, some are roaming some are in a specific room others are hiding") ----
+       A district each, most on the ways. The thing roams its ground, the buried man hides in its walls, the swallower
+       lies hidden on its floor, the wax man stands in its room. Which suits where is by the kind of place, and which
+       district is whose by the ground's own numbers: the same in every game, never saved. */
+    const FITS = { thing: null, buried: ["raw", "hagues", "joints", "canyons", "braids", "tubes", "lattice"],
+      swallower: ["galleries", "lattice", "tubes", "cellars", "clumps"], wax: ["cellars", "clumps", "lattice", "galleries"] };
+    const fits = (v, L, c) => (FITS[v] === null || !c.place || FITS[v].includes(c.place)) &&
+      (v === "thing" ? L >= 1 : v === "wax" ? L >= 1 && !(L === 2 && c.set !== "war") : (L === 1 || L === 2) && !(L === 2 && c.set === "war"));
+    const hauntCache = {};
+    function haunts(L) {
+      if (hauntCache[L]) return hauntCache[L];
+      const out = new Map(), l = w.levels[L], b = w.box(L), W = ways(L), seen = new Map();
+      for (let x = b[0]; x < b[2]; x += 9) for (let y = b[1]; y < b[3]; y += 9) { const c = w.district(L, x, y); if (!c) continue; const k = dkey(L, c);
+        if (!seen.has(k)) seen.set(k, { c, at: [], on: 0, room: null }); const o = seen.get(k); if (!l.known(x, y)) { o.at.push([x, y]); if (W.far(x, y) < 12) o.on++; } }
+      for (const r of W.rooms) { const c = w.district(L, r.at[0], r.at[1]), o = c && seen.get(dkey(L, c)); if (o && !l.known(r.at[0], r.at[1]) && (!o.room || r.r - (W.far(...r.at, 20) < 20 ? 0 : 1) > o.room.s)) o.room = { at: r.at, s: r.r - (W.far(...r.at, 20) < 20 ? 0 : 1) }; }
+      // never where a way onto the floor comes out: you would meet it at the foot of every ladder (measured: most walkers did)
+      const ins = new Set(W.ins.map(e => { const c = w.district(L, e[0], e[1]); return c ? dkey(L, c) : null; }));
+      for (const [k, o] of seen) { const c = o.c; if (c.kind === "bones" || o.at.length < 2 || ins.has(k)) continue;
+        const fit = VISITORS.filter(v => fits(v, L, c)); if (!fit.length || w.h32(c.I * 5 + L, c.J * 7, SEAT + 600) >= (o.on >= 2 ? MOBS.share.on : MOBS.share.off)) continue;
+        const kind = fit[Math.floor(w.h32(c.I + 3, c.J * 3 + L, SEAT + 601) * fit.length)];
+        // the wax man's room: the roomiest place in the district, on the ways if it can be
+        const spot = kind === "wax" ? (o.room ? o.room.at : o.at[o.at.length >> 1]) : null;
+        if (kind === "wax" && !o.room) continue;   // no room in it to stand in
+        out.set(k, { kind, key: k, spot, at: o.at });
+      }
+      return (hauntCache[L] = out);
+    }
+    function hauntAt(L, x, y) { if (L < 1 || !w.levels[L]) return null; const c = w.district(L, x, y); return c ? haunts(L).get(dkey(L, c)) || null : null; }
 
     /* ---- the Seven (45): a black ball the size of a football in tight tunnels, asleep. Touch it, hit it or shoot it and
        it comes, through anything, at twice your running pace, but it carries its weight: 4 m to get up to speed, and at
@@ -445,8 +544,11 @@
        finding anybody and it folds up where it is. Since 2026-12-02 it is many, anywhere on floors 2 to 4 ("they
        shouldnt have a soper general area"), not in districts: `nests` lays them out the same in every game. ---- */
     function nests(L) {
-      if (L < 1 || L > 3 || !w.levels[L]) return; const S = MOBS.seven, l = w.levels[L], b = w.box(L); let k = 0;
-      for (let n = 0; n < S.many * 400 && k < S.many; n++) { const x = b[0] + w.h32(n, L * 11 + 45, SEAT + 450) * (b[2] - b[0]), y = b[1] + w.h32(L * 11 + 45, n, SEAT + 451) * (b[3] - b[1]), f = l.dist(x, y);
+      if (L < 1 || L > 3 || !w.levels[L]) return; const S = MOBS.seven, l = w.levels[L], b = w.box(L), W = ways(L); let k = 0;
+      // two in three within 8 m of the ways people walk (Ric, 2026-12-03: "in the way of the directions your going"), the
+      // rest anywhere: the Seven hide, and it is easily avoided only if you know what it is
+      for (let n = 0; n < S.many * 400 && k < S.many; n++) { const by = k % 3 < 2 && W.pts.length, o = by ? W.pts[Math.floor(w.h32(n, L * 11 + 46, SEAT + 452) * W.pts.length)] : null, a = w.h32(L, n, SEAT + 453) * 6.283, r = w.h32(n, L, SEAT + 454) * 8;
+        const x = by ? o[0] + Math.cos(a) * r : b[0] + w.h32(n, L * 11 + 45, SEAT + 450) * (b[2] - b[0]), y = by ? o[1] + Math.sin(a) * r : b[1] + w.h32(L * 11 + 45, n, SEAT + 451) * (b[3] - b[1]), f = l.dist(x, y);
         if (f < .3 || f > .9 || l.known(x, y)) continue; seat["seven~" + L + "~" + k] = { level: L, x, y, ball: true }; k++; }
     }
     function tickSeven(dt) { for (const id of seatsOf("seven")) sevenOne(dt, id); }
@@ -625,7 +727,11 @@
           if (h.still >= M.still) { q.held = { by: "mare", struggle: 0, hurt: 0 }; q.vx = q.vy = 0; q.into = null; state.mares.push({ level: q.level, x: q.x - Math.cos(q.look) * .25, y: q.y - Math.sin(q.look) * .25, dir: q.look, t: w.now(), ride: q.id }); scared(q); events.push({ type: "mareride", who: q.id }); } }
         else h.still = 0;
         // (3) the run, from behind
-        if (h.left <= 0 && w.now() >= Math.min(h.next, h.until) && !h.ran && !q.held) { h.ran = true; const a = q.look + Math.PI, d = Math.min(8, w.levels[q.level].ray(q.x, q.y, a, 9) - .3); state.mares.push({ level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, dir: a + Math.PI, t: w.now(), run: q.id, from: [q.x + Math.cos(a) * d, q.y + Math.sin(a) * d] }); events.push({ type: "marecomes", who: q.id }); }
+        if (h.left <= 0 && w.now() >= Math.min(h.next, h.until) && !h.ran && !q.held) { h.ran = true;
+          // from behind, or as near behind as has room to run: with your back to a wall it began inside you, and your own
+          // light shattered it at once (found 2026-12-03, when the man reading moved onto the ways)
+          let a = q.look + Math.PI, d = Math.min(8, w.levels[q.level].ray(q.x, q.y, a, 9) - .3);
+          for (let k = 1; k <= 6 && d < 2; k++) for (const s of [1, -1]) { const b = q.look + Math.PI + s * k * .35, e = Math.min(8, w.levels[q.level].ray(q.x, q.y, b, 9) - .3); if (e > d) { a = b; d = e; } } state.mares.push({ level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, dir: a + Math.PI, t: w.now(), run: q.id, from: [q.x + Math.cos(a) * d, q.y + Math.sin(a) * d] }); events.push({ type: "marecomes", who: q.id }); }
       }
       // a beam put square on a piece and it is gone; otherwise it waits, and goes
       for (let i = state.pieces.length; i--;) { const o = state.pieces[i], q = w.players[o.who]; if (!q || q.level !== o.level || Math.hypot(q.x - o.x, q.y - o.y) < 2) { state.pieces.splice(i, 1); continue; }
@@ -635,7 +741,8 @@
         if (o.ride != null) { const q = w.players[o.ride]; if (!q || !q.held || q.held.by !== "mare") { state.mares.splice(i, 1); continue; } o.x = q.x - Math.cos(q.look) * .25; o.y = q.y - Math.sin(q.look) * .25; o.dir = q.look; continue; }
         if (o.run != null) { const q = w.players[o.run], u = Math.min(1, (w.now() - o.t) / R2.run); if (!q || q.dead || q.out || q.level !== o.level) { state.mares.splice(i, 1); continue; } o.x = o.from[0] + (q.x - o.from[0]) * u; o.y = o.from[1] + (q.y - o.from[1]) * u; o.dir = Math.atan2(q.y - o.y, q.x - o.x);
           // turned and lit in time: it shatters, and it is over
-          if (u > .1 && w.players.some(r => r.level === o.level && !r.out && !r.dead && litUp(r, o.x, o.y))) { q.mare = null; scared(q); events.push({ type: "mareshatters", who: q.id, level: o.level, x: o.x, y: o.y }); state.mares.splice(i, 1); continue; }
+          // (not once it is on you: within half a metre which way it lies means nothing, and its last frame read as lit)
+          if (u > .1 && Math.hypot(q.x - o.x, q.y - o.y) > .5 && w.players.some(r => r.level === o.level && !r.out && !r.dead && litUp(r, o.x, o.y))) { q.mare = null; scared(q); events.push({ type: "mareshatters", who: q.id, level: o.level, x: o.x, y: o.y }); state.mares.splice(i, 1); continue; }
           if (u >= 1) { closeup(q, 47); w.hurt(q, M.miss, o.dir); scared(q); events.push({ type: "mareran", who: q.id }); state.mares.splice(i, 1); if (!q.dead) haunt(q); else q.mare = null; } }
         else if (w.now() - o.t > MOBS.reader.mare + .2) state.mares.splice(i, 1); }
     }
@@ -942,7 +1049,8 @@
     function tickUneasy(dt) {
       for (const p of w.players) { if (!below(p)) continue; const c = clock(p); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null };
         const busy = state.reds.some(m => m.who === p.id) || state.wisps.some(m => m.who === p.id) || state.borrowed.some(m => m.who === p.id);
-        if (busy || w.now() < p.uneasy.due || w.now() - c.at < MOBS.apart || c.due - w.now() < MOBS.apart) continue;
+        // (it also kept clear of the next scare the clock had set; the four have ground now, so there is no knowing when)
+        if (busy || w.now() < p.uneasy.due || w.now() - c.at < MOBS.apart) continue;
         const pick = ["red", "wisp", "borrowed"].filter(k => k !== p.uneasy.last).sort(() => w.rnd() - .5);
         for (const k of pick) if (k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p)) { p.uneasy.last = k; p.uneasy.due = w.now() + span(MOBS.uneasy); events.push({ type: "uneasy", who: p.id, what: k }); break; }
         if (p.uneasy.due <= w.now()) p.uneasy.due = w.now() + 30;
@@ -1256,11 +1364,11 @@
       for (let i = state.drops.length; i--;) if (t - state.drops[i].t > 600) state.drops.splice(i, 1);
       for (const p of w.players) {
         if (p.out || p.dead) continue; const c = clock(p);
-        if (!below(p) || after(p) || t < c.due) continue;   // anywhere, somebody's district too (Ric, 2026-12-02, once most of the second floor was lived in)
-        // the clock has run out: one of the four comes, never the one that came last, and only where it can be
-        const pick = VISITORS.filter(v => v !== c.last && can(v, p)).sort(() => rnd() - .5);
-        let came = null; for (const v of pick) if ((v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : wax(p))) { came = v; break; }
-        if (came) { c.last = came; c.due = Infinity; events.push({ type: "visit", who: p.id, what: came }); } else c.due = t + 20;
+        if (!below(p) || after(p) || t < c.due) continue;   // somebody's district too (Ric, 2026-12-02, once most of the second floor was lived in)
+        // in one of the four's own ground, and not just after it was here for you: it comes, in its own way
+        const h = hauntAt(p.level, p.x, p.y); if (!h || !can(h.kind, p)) continue; c.quiet = c.quiet || {}; if (c.quiet[h.key] > t) continue;
+        const came = h.kind === "thing" ? w.thing.mode === "gone" && w.place(p) : h.kind === "buried" ? buried(p, h.key) : h.kind === "swallower" ? swallower(p) : wax(p, h);
+        if (came) { c.last = h.kind; c.due = Infinity; c.quiet[h.key] = t + MOBS.quiet; events.push({ type: "visit", who: p.id, what: h.kind }); } else c.due = t + 5;
       }
       // between the scares, something small for one of them
       if (small.next == null) small.next = t + span(MOBS.small);
@@ -1270,9 +1378,9 @@
       }
     }
     /* The scare clock waits again once whoever came has gone. */
-    function free(p) { const c = clock(p); if (c.due === Infinity && !after(p)) c.due = now() + span(rnd() < MOBS.lateOdds ? MOBS.late : MOBS.next); }
-    /* Going in: the first comes about twenty minutes after. */
-    function enter(p) { p.scare = { due: now() + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9 }; for (const k of ["buried", "swallower", "wax"]) for (const m of state[k].filter(m => m.who === p.id)) state[k].splice(state[k].indexOf(m), 1); }
+    function free(p) { const c = clock(p); if (c.due === Infinity && !after(p)) c.due = now() + span(MOBS.next); }
+    /* Going in: a minute or so before any of the four can come. */
+    function enter(p) { p.scare = { due: now() + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: p.scare && p.scare.quiet || {} }; for (const k of ["buried", "swallower", "wax"]) for (const m of state[k].filter(m => m.who === p.id)) state[k].splice(state[k].indexOf(m), 1); }
     /* Lights of their own: the five candles in the wax man's head, and the row of candles before they go out. */
     function lights(level) {
       const o = []; for (const m of state.wax) if (m.level === level && m.phase !== "melt") o.push({ x: m.x, y: m.y, r: 1.5, i: .38, c: 2, s: .41 });
@@ -1299,7 +1407,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

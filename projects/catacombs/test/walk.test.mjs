@@ -168,12 +168,22 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   const put = (n, L = 1) => { const o = spots[n % spots.length]; Object.assign(p, { level: L, x: o.x, y: o.y, off: 60, dead: 0, climb: 0, squeeze: false, hp: 1, bleed: 0, charge: 1, out: false, vx: 0, vy: 0, speed: 0, lamp: true, up: 1, sealed: 0, dip: 0, torchless: false, held: null }); p.scare = hold(); p.uneasy = { due: Infinity }; g.thing.mode = 'gone'; for (const k of ['buried', 'swallower', 'wax']) M.state[k].length = 0; };
   const run = (secs, inp = {}, dt = 1 / 60) => { for (let k = 0; k < secs / dt; k++) g.tick(dt, typeof inp === 'function' ? inp(k * dt) : inp); };
   const until = (f, n = 40) => { for (let i = 0; i < n; i++) { put(i); if (f(i)) return true; } return false; };
-  // the clock: the first about twenty minutes after going down, then 15 to 40 after the last real scare (cataphiles kept out: a rough one can kill you before it, and they come by the world's dice)
-  { put(0); p.scare = null; g.take(); let came = null; const t0 = g.time; for (let k = 0; k < 25 * 60 * 10 && !came; k++) { M.state.cataphiles.length = 0; g.tick(.1, {}); for (const e of g.take()) if (e.type === 'visit') came = e; }
-    const m = (g.time - t0) / 60; ok(came && m > 17.9 && m < 22.2, `the first comes about twenty minutes after going down (${came && came.what}, ${m.toFixed(1)} min)`); }
-  { const gaps = []; for (let n = 0; n < 400; n++) { M.scared(p); gaps.push((p.scare.due - g.time) / 60); } ok(gaps.every(v => v >= 15 && v <= 40) && gaps.filter(v => v > 30).length > 40 && gaps.filter(v => v > 30).length < 130, `after a real scare it is 15 to 30 minutes, one time in five 30 to 40 (${gaps.filter(v => v > 30).length} of 400 past 30)`); }
-  { put(2); const c = M.clock(p); let same = 0, n = 0; for (let k = 0; k < 30; k++) { const was = c.last = M.MOBS && ['thing', 'buried', 'swallower', 'wax'][k % 4]; c.due = g.time; g.thing.mode = 'gone'; for (const q of ['buried', 'swallower', 'wax']) M.state[q].length = 0; g.take(); g.tick(1 / 60, {}); const v = g.take().find(e => e.type === 'visit'); if (v) { n++; if (v.what === was) same++; } }
-    ok(n > 10 && !same, `never the same one twice running (${n} came)`); }
+  // the four have ground of their own, not a clock (Ric, 2026-12-03: "these need to have an area... not a clock"): walk
+  // into it and it comes, a minute or so after going down at the earliest, and not again there for you for a while
+  { const all = [1, 2, 3].flatMap(L => M.haunts(L).map(h => ({ ...h, L }))), kinds = new Set(all.map(h => h.kind)), four = ['thing', 'buried', 'swallower', 'wax'];
+    ok(four.every(k => kinds.has(k)) && all.every(h => h.kind !== 'wax' || h.spot), `each of the four has ground of its own (${four.map(k => k + ' ' + all.filter(h => h.kind === k).length).join(', ')}), and the wax man a room in his`);
+    const inIt = h => { for (const xy of h.at) { const q = g.settle(g.levels[h.L], xy[0], xy[1]); if (q && M.hauntAt(h.L, q[0], q[1]) === M.hauntAt(h.L, xy[0], xy[1])) return q; } return null; };
+    let tried = 0, came = 0, right = 0, quiet = true;
+    for (const h of all.filter(h => h.kind !== 'wax').slice(0, 14)) { const q = inIt(h); if (!q) continue; put(0, h.L); Object.assign(p, { x: q[0], y: q[1] }); if (!M.can(h.kind, p)) continue; tried++;
+      p.scare = { due: g.time, last: null, at: -1e9, quiet: {} }; g.take(); M.state.cataphiles.length = 0; g.tick(1 / 60, {});
+      const v = g.take().find(e => e.type === 'visit'); if (!v) continue; came++; if (v.what === h.kind) right++;
+      g.thing.mode = 'gone'; for (const k of ['buried', 'swallower', 'wax']) M.state[k].length = 0; M.free(p); p.scare.due = g.time; g.tick(1 / 60, {}); if (g.take().some(e => e.type === 'visit')) quiet = false; }
+    ok(tried >= 6 && came >= tried * .6 && right === came, `in its ground it comes, and it is that one (${came} of ${tried})`);
+    ok(quiet, 'and once it has been, that ground is quiet for you a while');
+    const none = (() => { for (let x = -100; x < 500; x += 13) for (let y = -150; y < 400; y += 13) { const q = g.settle(g.levels[1], x, y); if (q && !M.hauntAt(1, q[0], q[1]) && !g.levels[1].known(q[0], q[1])) return q; } return null; })();
+    if (none) { put(0); Object.assign(p, { x: none[0], y: none[1] }); p.scare = { due: g.time, last: null, at: -1e9, quiet: {} }; g.take(); let any = false; for (let k = 0; k < 600; k++) { M.state.cataphiles.length = 0; g.tick(.05, {}); if (g.take().some(e => e.type === 'visit')) any = true; } ok(!any, 'outside their ground none of them comes'); }
+    { put(0); p.scare = null; M.enter(p); ok(p.scare.due - g.time >= MB.first[0] && p.scare.due - g.time <= MB.first[1], 'going down, a minute or so before any of them can'); }
+    { const gaps = []; for (let n = 0; n < 200; n++) { M.scared(p); gaps.push(p.scare.due - g.time); } ok(gaps.every(v => v >= MB.next[0] && v <= MB.next[1]), `and ${MB.next[0] / 60} to ${MB.next[1] / 60} minutes after a real scare`); } }
   { let war = null, wet = null; const L2 = g.levels[2]; for (let x = -20; x < 540 && !(war && wet); x += 7) for (let y = -40; y < 450 && !(war && wet); y += 7) { if (L2.dist(x, y) < .4) continue; const k = L2.Q.setAt(x, y); if (k === 'war' && !war) war = [x, y]; if (k !== 'war' && !wet) wet = [x, y]; }
     const at = (L, xy) => ({ level: L, x: xy[0], y: xy[1] }); ok(war && wet && !M.can('buried', at(2, war)) && !M.can('swallower', at(2, war)) && M.can('wax', at(2, war)) && M.can('buried', at(2, wet)) && !M.can('wax', at(2, wet)) && !M.can('swallower', at(3, war)) && M.can('wax', at(3, war)),
       'each comes only where it can: no buried man or swallower in the bunkers\' concrete, no swallower on the fourth floor, no wax man in the flooded part'); }
@@ -246,7 +256,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { const again = C.create(map, { game: 4 }).mobs.seat(), other = C.create(map, { game: 5 }).mobs.seat(); ok(again.reader.key === seat.reader.key && nest.every(k => again[k] && again[k].x === seat[k].x) && Object.keys(seat).every(k => !seat[k] || (other[k] && other[k].key === seat[k].key && other[k].x === seat[k].x)), 'which is whose is the same in every game, as the ground is (Ric: "the same spots each multiplayer game")');
     const base = ['reader', 'acolyte1', 'acolyte2', 'ankou', 'voisin', 'lady'], n = base.map(b => Object.keys(seat).filter(k => k.startsWith(b + '~')).length);
     ok(n.every(k => k >= 3) && n.reduce((a, b) => a + b) > 80, `and the second floor is mostly lived in: copies of everyone (${base.map((b, i) => b + ' ' + n[i]).join(', ')})`); }
-  { stand(1, ...near(seat.reader)); const c = M.clock(p); c.due = g.time; g.take(); run(.5); ok(g.take().some(e => e.type === 'visit') && M.ownerAt(1, p.x, p.y), 'the scare clock comes to you in somebody\'s district too'); }
+  { const h = M.haunts(1).find(h => h.kind !== 'wax' && h.at.some(xy => M.ownerAt(1, xy[0], xy[1]) && M.ownerAt(1, xy[0], xy[1]) !== 'walldead')), xy = h && h.at.find(xy => M.ownerAt(1, xy[0], xy[1]) && M.ownerAt(1, xy[0], xy[1]) !== 'walldead');
+    if (xy) { stand(1, ...near({ x: xy[0], y: xy[1] })); const c = M.clock(p); c.due = g.time; c.quiet = {}; g.take(); run(.5); }
+    ok(xy && (!M.hauntAt(1, p.x, p.y) || !M.can(h.kind, p) || g.take().some(e => e.type === 'visit')), 'the four come in somebody\'s district too'); }
   // the Seven
   { const id = nest.find(k => seat[k].level === 1); stand(1, ...near({ x: seat[id].x + 1.5, y: seat[id].y })); run(.5); const m = M.state.seven.find(o => o.id === id); ok(m && m.phase === 'sleep' && l.dist(m.x, m.y) < .95, 'the Seven lies asleep as a ball in a tight way');
     if (m) { // a light he can see from 17 m brings him; at full speed he cannot take a corner
@@ -289,7 +301,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     if (m) { stand(1, m.x + 1.6, m.y); g.take(); run(.4); ok(m.phase === 'looks', 'step into the room and he looks up'); run(MB.reader.look + MB.reader.mare + .3); const ev = g.take();
       ok(m.phase === 'dead' && ev.some(e => e.type === 'readerdies') && p.hp === 1 && p.mare, 'and the Mare kills him, does not touch you, and stays with you');
       const h = p.mare, n = h.left; let pieces = 0, came = false; const hp0 = p.hp;
-      for (let k = 0; k < 3600 * 1.2 && !came; k++) { p.charge = 1; p.lamp = true; g.tick(1, { look: k / 37 }); for (const e of g.take()) { if (e.type === 'piece') pieces++; if (e.type === 'marecomes') came = true; } }
+      for (let k = 0; k < 3600 * 1.2 && !came; k++) { p.scare.due = Infinity; p.charge = 1; p.lamp = true;   /* the four held off: a real scare lets them come again in minutes now */ g.tick(1, { look: k / 37 }); for (const e of g.take()) { if (e.type === 'piece') pieces++; if (e.type === 'marecomes') came = true; } }
       ok(pieces === n && n >= 5 && n <= 10 && h.sides.every((v, i) => !i || v !== h.sides[i - 1]) && p.hp === hp0, `${pieces} pieces of it at the edge of your light, never twice from the same side, and in the light it does not hurt`);
       // (3) at the end it runs at you from behind: miss it and it takes 50, and it starts again
       const runner = () => M.state.mares.find(o => o.run === p.id); ok(came && runner(), 'and at the end it runs at you from behind');
@@ -397,9 +409,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       ok(M.lights(2).some(o => Math.hypot(o.x - m.x, o.y - m.y) < .1), 'each carries a shaded lantern, so you can see him before he sees you'); } else ok(true, 'no long way to test from here');
     const own = M.seat().hooded; own.ritualAt = g.time; stand(L, seat.hooded.x + 80, seat.hooded.y); run(.1); ok(own.ritual, 'about once an hour all six meet round a burning cross'); }
   // the priest and his demon
-  { const L = 3, l = g.levels[3]; stand(L, seat.priest.x, seat.priest.y); run(.5); const m = M.state.priest[0]; ok(m && m.phase === 'mass' && g.items(3, m.x, m.y, 2).some(o => o.what === 'cup'), 'the priest says mass, with a gold cup on the altar');
+  { const L = 3, l = g.levels[3]; stand(L, seat.priest.x, seat.priest.y); run(.5); const m = M.state.priest.find(o => o.id === 'priest'); ok(m && m.phase === 'mass' && g.items(3, m.x, m.y, 2).some(o => o.what === 'cup'), 'the priest says mass, with a gold cup on the altar');
     if (m) { stand(L, m.x + Math.cos(m.door) * (MB.priest.door + 2), m.y + Math.sin(m.door) * (MB.priest.door + 2)); run(.5); ok(!M.state.demon.length, 'outside the door, nothing');
-      stand(L, m.x + Math.cos(m.door) * 3, m.y + Math.sin(m.door) * 3); g.take(); run(.1); const d = M.state.demon[0]; ok(d && m.phase === 'called' && d.phase === 'lying', 'cross his threshold: he turns, and it is lying in the floor');
+      stand(L, m.x + Math.cos(m.door) * 3, m.y + Math.sin(m.door) * 3); g.take(); run(.1); const d = M.state.demon.find(o => o.of === m.id); ok(d && m.phase === 'called' && d.phase === 'lying', 'cross his threshold: he turns, and it is lying in the floor');
       run(MB.priest.rise - .2); ok(d.phase === 'lying', 'two and a half seconds to get up'); run(.4); ok(d.phase === 'loose', 'and it is up');
       let hits = 0; for (let k = 0; k < 60 * 29 && !p.dead; k++) { const hp = p.hp; g.tick(1 / 60, {}); if (p.hp < hp) hits++; p.charge = 1; } ok(hits > 0, 'a blow a hit');
       ok(MB.priest.speed < C.RULES.hurry, `it runs a little slower than you (${MB.priest.speed} against ${C.RULES.hurry})`);

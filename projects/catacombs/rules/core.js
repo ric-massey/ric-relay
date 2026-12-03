@@ -568,7 +568,7 @@
       }
       return false;
     }
-    /* The thing (the mockup's 54, changed 2026-12-01): it comes only when the scare clock brings it (mobs.js), hunts by
+    /* The thing (the mockup's 54, changed 2026-12-01): it comes only when you walk into its ground (mobs.js `haunts`; until 2026-12-03 a clock), hunts by
        sound and nothing else, and keeps to 40 m round where it first heard you. Running from 20 m, walking from 11,
        sneaking only within 1 m, standing still never. A light on it and it runs, and is gone. After a blow it runs off
        and cannot strike again for 25 s. */
@@ -895,6 +895,9 @@
         if (o) { const b = box(o); let k = b.slots.findIndex((s, i) => !s && i >= b.shown); if (k < 0) { b.slots.push(null); k = b.slots.length - 1; } b.slots[k] = t; searched.delete(o.id); return o; }
         dropped.push({ kind: "item", id: "d" + t.id + ":red", what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); return null; },
       setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box, leaveOff,
+      /* the ground's own plan of a floor (its tunnels as a graph, and its ways down) and the foot of the long descent:
+         what the ways people walk are worked out from (mobs.js, `ways`) */
+      plan: L => Ground.plan(seed, L), rampAt: ramp.at,
       /* an item that was somebody's, put down where something left it (the swallower's edge, the Borrowed's pranks) */
       layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":l" + (made++), what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); if (dropped.length > 400) dropped.shift(); },
       /* into the pack if there is room, else at his feet (the White Lady's token) */

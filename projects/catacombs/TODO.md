@@ -33,7 +33,9 @@ just before. Fixed ones move to the README with the fix, and come off this list.
 - [ ] **Mobs are too rare and too random** (2026-12-02: "I have ran into 2 that worked the way intended. but it takes
       me forever to even get to the point that im running into them and even then its random"). Measure how long a
       player walks before meeting each one, and which of them never showed up properly. Ties in with placing them
-      on purpose (single player, below).
+      on purpose (single player, below). **Mostly fixed 2026-12-03** (In order 3): the four have ground instead of a
+      20-minute clock and everybody stands on the ways people walk; the median wait is now 2 to 3 minutes. Left: placing
+      them on the ways to the prizes and your brother, once those have places.
 
 ## What we still need to figure out, in order
 
@@ -258,6 +260,14 @@ player run playable early, even with placeholder notes, and play it, so the rest
      it was a clock).
    - **Single player and multiplayer are placed in different areas** (Ric: "they will be placed in different areas").
    - Still open: how long you should walk before meeting something (asked, answered with the above instead).
+   **Built (2026-12-03, Ric: "1,2 do both", and "they need to have different playstyles, some are roaming some are in a
+   specific room others are hiding. also if they rubbed against walls they would be more likely")**: the four have ground
+   of their own and no clock (the thing roams it, the buried man hides in its walls, the swallower on its floor, the wax
+   man stands in its room); rubbing against the walls brings the buried man three times as fast; residents and two Seven
+   in three stand on the ways people walk, worked out between the ways onto each floor. Median wait to the first
+   meeting: floor 2, 9.2 to 2.8 minutes; floor 3, 13.6 to 1.9; floor 4, 4.7 to 1.9. README, "Where they are".
+   **Left, waiting on the map**: the ways to the prizes (multiplayer) and to your brother (single player), each in
+   their own places, as ends of the routes (`ways` in `mobs.js` has the place for them).
 4. **The items, about thirty, each with a reason.** Today there are about twenty: the kit, chalk, batteries, candles,
    matches, oil, a lantern, the headlamp, bones, skulls, tins, bottles, the cross, the totem, sketchbook pages, the
    notebook, the map and the swung weapons. Which stay, what each is for (the cross and the totem have no use yet), and

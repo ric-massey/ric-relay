@@ -24,7 +24,7 @@ in `COMMANDS` and `EASTER_EGGS.md`, not `help`. `catacombsdebug` opens it with `
 - [How it plays: what Ric has settled](#how-it-plays-what-ric-has-settled-2026-11-30)
 - [The world](#the-world): the whole quarry, districts, things to search, paint and prints, four floors, floors 2
   and 4 made again, the build order and the edges
-- [Who is down there](#who-is-down-there): every monster as Ric settled it, batches 1 to 6, the operator, the spiritists' table
+- [Who is down there](#who-is-down-there): where they are and how often you meet them, every monster as Ric settled it, batches 1 to 6, the operator, the spiritists' table
 - [Playing together](#playing-together-2026-12-01)
 - [Sound](#sound)
 - [The map](#the-map) and [why it is like this](#why-it-is-like-this)
@@ -54,7 +54,7 @@ test/               the suites .github/checks.mjs runs
 | `index.html` | entrance, controls, menu, settings, the Multiplayer screen; every action goes through its `act` |
 | `rules/ground.js` | the ground in 12 m pieces, read off the sheet or made from the fixed ground number |
 | `rules/core.js` | the rules: bodies, light, sight, ways in, wounds, batteries, the thing, `save`/`load` |
-| `rules/mobs.js` | who else is down there: the scare clock, the ones who come to you, the residents, the small things. Draws nothing |
+| `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
 | `map/map-data.js`, `map/sheet.jpg` | the surveyed levels, and the paper. **Generated** from the plates outside the repo (see The map), never edited |
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
@@ -637,6 +637,56 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
 
 The spec is `docs/mockups/catacombs/characters.html`, a card each. The numbers in brackets are its cards.
 
+### Where they are, and how often you meet them (2026-12-03, TODO.md "In order" 3)
+
+Ric played and found it took "forever" to meet anything, and then at random. Measured (`node test/meet.mjs 40`, a
+walker going at walking pace from the ways onto each floor): on floor 2, 22 of 40 walkers met nobody in an hour, and the
+rest after a median of 21 minutes; floor 3 was worse and floor 4 met nothing. The four who come to you came on one
+clock, the first 18 to 22 minutes after going down. Ric's answers, built the same day ("1,2 do both"):
+
+- **The ways people walk** (`ways` in `mobs.js`): from each way onto a floor (the shafts from above and below, the foot
+  of the long descent, the fourth floor's chapels and workings) the shortest way along the tunnels to its three nearest,
+  on the ground's own plan of them (`plan` in `ground.js`), with the streets and the inspectors' passages. Points every
+  3 m. It is read off the plan, never off the dug ground: asking the ground (`dist`) along all of it dug every floor at
+  once and took a minute and a half. When the prizes and your brother have places they become ends of these routes
+  too, multiplayer's to the prizes and single player's to him, in different places (Ric: "in the way of the directions
+  your going", "they will be placed in different areas"). Not built: they have no places yet.
+- **Residents stand on them** (Ric: "On the ways people walk"): a resident takes a district the ways run through where
+  there is one big enough to live in (twelve 9 m points or more: the hooded men's ritual found no room in a scrap), a copy keeps the district it has; either keeps to the part within 12 m
+  of them (`onTheWay`), looking over the whole district only when that part has no room for what it needs, and is
+  seated nearest them.
+  Two Seven in three lie within 8 m of them; the rest anywhere, hiding.
+- **The four have ground, not a clock** (Ric: "these need to have an area... not a clock"), and each its own way (Ric:
+  "some are roaming some are in a specific room others are hiding"): about a district in three the ways run through,
+  and one in eight of the rest, belongs to one of them (`haunts`), by the kind of place: **the thing** roams its ground
+  (anywhere on floors 2 to 4); **the buried man** hides in its walls (the tight ways: raw rock, hagues, joints, canyons,
+  braids, tubes, lattice); **the swallower** lies hidden on its floor (galleries, lattice, tubes, cellars, clumps); **the
+  wax man** stands in its room, the roomiest place in it, and is there once you come within 30 m. Walk in and it comes;
+  leave the buried man's ground before he is out and he stays in the rock. Once one has been, that district is quiet for
+  you for 20 minutes. Which is whose is the same in every game and never saved.
+- **Rub against the walls and the buried man comes sooner** (Ric: "if they rubbed against walls they would be more
+  likely"): brushing along the wall he feels you three times as fast as walking by it, and in the middle of a wide
+  gallery a quarter as fast (it was by the wall or nothing).
+- **What is left of the clock is a rest**: none of the four in the first 45 to 90 s after going down, nor 1.5 to 4
+  minutes after a real scare. The wisp, the Borrowed and the red one keep their own looser clock; it used to stay five
+  minutes clear of the next scare too, which there is no knowing now.
+
+Measured after (`node test/meet.mjs 40`; the walker goes side on through tight ways, as a player can, and the figures
+before were taken again with that same walker): the median wait to the first meeting went from 9.2 to 2.8 minutes on
+floor 2, 13.6 to 1.9 on floor 3, and 4.7 to 1.9 on floor 4, and "before" did not count the four, who then came 20
+minutes in. About a walker in four still meets nobody in an hour, most of them shut in by the walker itself (some never
+get out of the foot of a ladder: it covers 2 to 17 m²), so read that figure as the walker's, not the floor's. The four
+were kept out of any district a way onto the floor comes out in: with them in, most walkers met one at the ladder's foot.
+
+All the numbers are chosen. `test/walk.test.mjs` holds the four's ground; `test/meet.mjs` measures the rest. The fourth floor
+is small (fourteen districts) and has one piece of ground of the four, the thing's.
+
+Found on the way: the Mare's run at the end came from straight behind you even when your back was to a wall, so it
+began inside you and your own light shattered it at once. It now comes from as near behind as has 2 m to run in. And in its last frame, a few centimetres off, which way it
+lay meant nothing and it read as lit: a Mare already on you can no longer be shattered. Placing
+the residents takes as long as it did (about 15 s for all four floors, mostly the Seven's nests asking the ground), and
+that is likely part of the freezing in Bugs.
+
 ### Every monster (2026-12-02, TODO.md "In order" 2)
 
 Ric went through the cast one at a time, then said "build the entire thing please". **Where a batch below says
@@ -713,7 +763,8 @@ where the cast lives too.
 
 Batch 1 is everything that comes to you, in `mobs.js`:
 
-- **The scare clock**, one per player: the first about 20 minutes after going down, then 15 to 30 minutes after the last
+- *(Since 2026-12-03 the four have ground of their own and there is no clock: "Where they are", above. This is how it
+  was.)* **The scare clock**, one per player: the first about 20 minutes after going down, then 15 to 30 minutes after the last
   real scare (one time in five 30 to 40). When it runs out, one of the four below comes, never the same one twice
   running, and only where it can be: no buried man or swallower in the bunkers' concrete, no swallower on the fourth
   floor, no wax man in the flooded part. A real scare is one of them noticing you, coming at you or touching you, your
@@ -1280,7 +1331,7 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   rope read as black scribbles on the floor until 2026-11-30. The man and the thing keep their outlines.
 - Only 28 m of ground is ever on the graphics card, so the size of the map costs nothing.
 - **The thing** cannot abide a light on it: it runs, and is gone. Since 2026-12-01 (the mockup's card 54, "Who is down
-  there" above) it comes only when the scare clock brings it, hunts by sound alone (running from 20 m, walking from 11,
+  there" above) it comes only in its own ground (since 2026-12-03; it was the scare clock), hunts by sound alone (running from 20 m, walking from 11,
   careful steps only within 1 m, standing still never; a light no longer brings it), keeps to 40 m round where it first
   heard you, and after a blow cannot strike again for 25 s. Somebody still and dark it loses, and can pass within a hand
   of (the test counts it). It never sets foot on surveyed ground. The far light is nobody; it goes out, now as one of the
