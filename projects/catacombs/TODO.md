@@ -385,12 +385,32 @@ player run playable early, even with placeholder notes, and play it, so the rest
 13. **Your brother — Ric's.** The notes and what they say, how he follows you and how he can die, which exits count,
     and what winning looks like, with him and with only his necklace ("im not sure ill need to work on the rest of
     this too").
-14. **Maps in the hand.** Where maps 2, 3 and 4 lie on the floor above theirs, and how exact each is. Which clues
+14. **Maps in the hand.** Every floor's map is carried from the start (Ric, 2026-12-03; was: found on the floor above), so: how exact each lower map is and what it names. Which clues
     carry a piece of a map. How a pencil mark is made and how many a map takes; how a map is handed over; which marks
     your brother left, where.
 15. **The five prizes, one at a time**: where each is, what its clue says, which need a key (and where the key is) or
     a boss, what each does while carried (the ledger's exits and safe rooms), who hired you for each and where you
     hand it over. The drug's field, cow and burning, and what the others in the room see.
+    **Started 2026-12-03 with the King's Crown**, written out from the first click to the award in
+    [docs/KINGS-CROWN.md](docs/KINGS-CROWN.md) (design only). Its first section holds the rules Ric set for every
+    prize that day: difficulty is how many puzzles and how hard each is (easy 2–3, medium 4–5, hard 6–7+); every
+    puzzle's answer is where to go next; the first clue sends you to the first place. Levels (Ric): the brother's
+    notes medium, the Grail hard, the crown medium, the drug hard, the wallet medium, the ledger easy.
+    **The crown is ready to build** (Ric, 2026-12-03: "i think its ready"). **The Holy Grail is written up** in
+    [docs/HOLY-GRAIL.md](docs/HOLY-GRAIL.md) (draft, waiting on Ric), from his idea: the Grail is behind the Choir, who need the
+    cross, and the cross is only had by winning Russian roulette at the spiritists' table; the table can be rigged,
+    and working out how to rig it, and that you need the cross, are puzzles. The Cata Guide's line that the Choir
+    love that Jesus died for their sins is the first teaser. Rewritten the same day as a story mode from Ric's own
+    story: a rich man (Laurent Vasseur) hired Marcel a year ago; Marcel's last message on a terminal gives his camp's
+    PIN (floor 2); torn map scraps lead to a headstone riddle (floor 3), the riddle to the Choir and Marcel's body outside
+    it (floor 4), the camp's card to the table, where the tally wall (13 wins) and his signature, oil and bullet teach
+    the rig; take the cross, not the gun; through the Choir; the locked door sends you for the key. Marcel's friend Julien (Ric) is a
+    one-off acolyte on floor 3, blind by his own hand, lighting candles: come too close and he screams, the Mare kills
+    him and follows you, and his journal (with the seal that opens the key's panel) is what the Grail cannot be had
+    without. **Build order** (Claude's view, 2026-12-03): the crown first, since it makes the pieces both share (prize
+    menu, letters, the log, papers in the pack, a drawn map over a real one, the award); the Grail second.
+    **The brother's notes** (Ric, same day): a word puzzle in themselves, "certain words are capitalized or
+    something", thought out as carefully as murder-mystery box puzzles.
 16. **The roulette table**: where it is.
 17. **Awards, the necklace, the collection.** Where the awards show in the terminal, keeping the necklace (both
     colours) and the prizes, and whether anything else is kept between games.
@@ -461,9 +481,15 @@ Ric, 2026-12-02: "the first map shows you where you are. you can find the 2nd ma
 3rd map on the 2nd floor and 4th map on the 3rd floor. sometimes clues have parts of maps." This replaces
 DIRECTION.md's "no maps of the bottom floors in single player".
 
+**Changed 2026-12-03** (Ric: "everyone will have access to all the maps off rip. but they only show entrences and
+exits they do not show where you are except for on floor 1 … it make the puzzles worth it so the drawn map you have
+to line up with the real one"). This replaces finding each floor's map on the floor above.
+
 - [ ] Floor 1's map shows where you are (as it does now).
-- [ ] Floor 2's map is found somewhere on floor 1, floor 3's on floor 2, floor 4's on floor 3.
-- [ ] **The found maps (2 to 4) do not show where you are** (Ric, 2026-12-02). But a map can already carry marks:
+- [ ] **Every floor's map is in the pack from the start.** Floors 2 to 4 show their tunnels and the ways in and out,
+      and never where you are. The inspectors' passages carry their street names (Ric, 2026-12-03: "i like the names").
+- [ ] ~~Floor 2's map is found somewhere on floor 1, floor 3's on floor 2, floor 4's on floor 3.~~ Replaced above.
+- [ ] **The lower maps (2 to 4) do not show where you are** (Ric, 2026-12-02). But a map can already carry marks:
       in multiplayer, from other players who used it; in single player, marks left by your brother.
 - [ ] Some clues carry a piece of a map.
 - [ ] **Pencil marks on maps**, and they stay on the map: "if you die or give your map to someone else they need to

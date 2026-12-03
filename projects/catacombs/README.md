@@ -73,6 +73,8 @@ test/               the suites .github/checks.mjs runs
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
+| `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Design only, nothing built; Ric called it ready to build (2026-12-03) |
+| `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its

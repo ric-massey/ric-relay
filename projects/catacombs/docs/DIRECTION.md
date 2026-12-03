@@ -212,4 +212,6 @@ Each step is asked about before it is started (Ric: **ask before making**).
 These steps are broken into pieces, with the questions for each, in [TODO.md](../TODO.md) (2026-12-02); tick them there.
 Ric's word after playing on 2026-12-02 is also there, and it is newer than this file: single player is notes from
 your brother leading you to him with mobs placed to pull you away; multiplayer is five named prizes with a clue each;
-and every floor's map is found on the floor above (which replaces "no maps of the bottom floors" above).
+and every floor's map is found on the floor above (which replaces "no maps of the bottom floors" above). That too was
+replaced on 2026-12-03: everybody carries every floor's map from the start, and only floor 1's shows where you are
+(TODO, "3. Maps").
