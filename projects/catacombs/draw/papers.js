@@ -88,14 +88,14 @@
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
       <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div>
-        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div></div></div>
+        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div></div></div>
         <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div></div>
       <div class="pp-book" hidden><div class="pp-cover">
         <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
         <div class="pp-page pp-draw" hidden><canvas width="1000" height="700" aria-label="A page to draw on"></canvas><div class="pp-tools"><button data-a="pencil">Pencil</button><button data-a="red">Red</button><button data-a="rub">Eraser</button><button data-a="undo">Undo</button><button data-a="tear">Tear out</button><span class="pp-gap"></span><button data-a="prev" aria-label="Page before">‹</button><span class="pp-no"></span><button data-a="next" aria-label="Next page">›</button></div></div></div></div>
       <div class="pp-dark"></div><p class="pp-off" role="status"></p><h2 class="pp-ask" hidden></h2>
       <button class="pp-close">Put away</button>`;
-    const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), text = $("textarea"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), shut = $(".pp-close");
+    const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), inn = $(".pp-inn"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), text = $("textarea"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), shut = $(".pp-close");
     el.querySelectorAll("[data-p]").forEach(d => d.append(pics[d.dataset.p]()));
     let open = null, z = 1, x = 0, y = 0, tool = "pencil", page = 0, line = null, closing = 0, mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my;
     let data = { text: "", pages: Array.from({ length: PAGES }, () => []) };
@@ -148,8 +148,12 @@
       if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
       if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } const k = 1 - Math.exp(-dt * 9); lx += (mx - lx) * k; ly += (my - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
       const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
+      if (open !== "map" || floor) inn.hidden = true;
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
       if (floor) { mark.style.display = "none"; off.textContent = ""; off.classList.remove("gone"); layTick(); return; }
+      /* the King's Crown: the archivist pencilled the Innocents' wall on his map (Ric, 2026-12-03: "it's impossible to
+         figure out where the ossuary is"; the whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere) */
+      const wall = hooks.crownWall && hooks.crownWall(); inn.hidden = !wall; if (wall) { const [a, b] = spot({ x: wall[0], y: wall[1] }); inn.style.left = a + "px"; inn.style.top = b + "px"; }
       const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = on ? (p.level ? "You are on a lower floor." : "") : "You're off the map."; off.classList.toggle("gone", !on);
       if (on) { const [a, b] = spot(p); mark.style.left = a + "px"; mark.style.top = b + "px"; mark.querySelector(".dir").style.transform = `rotate(${p.look}rad)`; }
     }

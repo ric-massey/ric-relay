@@ -167,6 +167,10 @@ Pack text for the confession: **The confession** · *Père Anselme's page, copie
 **Settled, built:** you choose one of six real shafts on the floor 1 map. The ossuary is on it and the map shows where
 you are, so this is the player's first piece of reading: find the ossuary and go in near it.
 
+**Changed 2026-12-03, after Ric played it** ("it's impossible to figure out where the ossuary is", then "I can't
+find that on the map I looked all over it"): the whole sheet is the ossuary, so the clue named no one place. While
+you hold the letter and the wall is shut, the floor 1 map carries a pencilled cross, "Innocents, 1786", at the wall.
+
 **Settled** (2026-12-03): the pack holds **all four floors' maps** from the start. Floor 1's shows where you are.
 Floors 2, 3 and 4 show their tunnels and **the ways in and out** (the shafts up and down), and never where you are.
 

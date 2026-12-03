@@ -1149,6 +1149,9 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   rock except where the place is open, and its things show on surveyed ground (`sheet`).
 - **Every action the screens take goes through `act`** (prize, ready, skull, press, cipher, fit, unfit, line), so
   everybody's world agrees; the crown's state is in `save`/`load`.
+- **The wall is pencilled on the floor 1 map** while you hold the letter and the wall is still shut: a cross and
+  "Innocents, 1786" (`crownWall` in index.html, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
+  map I looked all over it". The whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere.
 - Opening the coffin stands the crypt's seven wall dead up (`mobs.rise`), and they keep up while somebody is in it.
 
 `test/crown.test.mjs` plays all of it through the rules and floods the open ground to prove the hidden way, the

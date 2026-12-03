@@ -199,7 +199,7 @@ body.in .relay-return{display:none!important}
 @media (prefers-reduced-motion:reduce){.cr-award.shim .cr-medal,.cr-bones.shake{animation:none}}
 .pp-floors{position:absolute;left:50%;transform:translateX(-50%);top:max(64px,calc(env(safe-area-inset-top) + 64px));display:flex;gap:4px;z-index:2}.pp-floors button{background:rgba(16,13,9,.8);border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer}.pp-floors button[aria-selected=true]{border-color:var(--ink);color:#fff}
 .pp-low{position:absolute;left:0;top:0;width:1290px;height:930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-lay{position:absolute;inset:0;pointer-events:none}.pp-g{position:absolute;opacity:.62;pointer-events:auto;cursor:grab;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.pp-turn{position:absolute;pointer-events:auto;background:rgba(16,13,9,.85);border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer;transform:scale(var(--k,1));transform-origin:0 0}.pp-x{position:absolute;width:34px;height:34px;margin:-17px;transform:scale(var(--k,1))}.pp-x path{stroke:#9a1f16;stroke-width:3.4;fill:none;stroke-linecap:round}
+.pp-turn{position:absolute;pointer-events:auto;background:rgba(16,13,9,.85);border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer;transform:scale(var(--k,1));transform-origin:0 0}.pp-x{position:absolute;width:34px;height:34px;margin:-17px;transform:scale(var(--k,1))}.pp-x path{stroke:#9a1f16;stroke-width:3.4;fill:none;stroke-linecap:round}.pp-inn{position:absolute;pointer-events:none;transform:scale(var(--k,1));transform-origin:0 0}.pp-inn svg{position:absolute;width:26px;height:26px;left:-13px;top:-13px;overflow:visible}.pp-inn path{stroke:#221d19;stroke-width:3.2;fill:none;stroke-linecap:round}.pp-inn span{position:absolute;left:15px;top:-26px;white-space:nowrap;font:italic 18px "Jacques Francois",Georgia,serif;color:#221d19;text-shadow:0 0 3px #e8dcc0,0 0 3px #e8dcc0,0 0 6px #e8dcc0}
 #sset .note a{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
 </style>
 </head>
@@ -312,6 +312,7 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   marked: m => (act("setMark", [m]), say(touch ? `Chalk: ${MARK[m]}. Tap Chalk facing a wall or the floor.` : `Chalk: ${MARK[m]}. Press Q facing a wall or the floor.`, 4)),
   say: (s) => say(s, 2.5),
   // the King's Crown's map over floor 2 (draw/papers.js): the gravediggers' map, if you have it put together
+  crownWall: () => { const c = world.crown, s = c && !c.state.wall.open && world.me.bag.some(q => q.what === "letter") && c.spots({ level: 0, out: false }).find(o => o.what === "wall"); return s ? [s.x, s.y] : null; },
   crownMap: () => { const t = world.me.bag.find(q => q.what === "gmap"); return t && world.crown ? { id: t.id, lined: !!t.lined, cut: world.crown.cut() } : null; },
   crownSheet: px => screens.sheet(px), crownLine: (id, x, y, q, done) => act("line", [id, x, y, q], done),
   enter: id => { if (busy) return; cut(() => { papers.open(null); act("down", [id]); go("play"); view.snap(); wasOff = false; say("You climb down. It's a long way.", 3.5); }); } });
