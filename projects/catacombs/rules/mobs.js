@@ -441,7 +441,7 @@
     const seatsOf = base => Object.keys(seat).filter(k => k === base || k.startsWith(base + "~"));
     const kindOf = id => id.split("~")[0];
     function ownerAt(L, x, y) { if (L < 1) return null; const c = w.district(L, x, y); if (!c) return null; if (c.kind === "bones") return "walldead"; claim(L); const o = owned.get(dkey(L, c)); return o ? kindOf(o) : null; }
-    const sameDistrict = (L, x, y, key) => { if (key === "crypt") return !!w.inCrypt && w.inCrypt(L, x, y); const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
+    const sameDistrict = (L, x, y, key) => { if (key === "crypt") return !!w.inCrypt && w.inCrypt(L, x, y); if (key === "crown-wall") return L === 0 && Math.hypot(x - 234, y - 179.3) < 12; const c = w.district(L, x, y); return !!c && dkey(L, c) === key; };
     /* A spot in a district: open by `lo` to `hi` metres, off the surveyed sheet, the best of a few tries. */
     function spotIn(L, key, c, lo, hi, salt) {
       const l = w.levels[L]; let best = null;
@@ -606,9 +606,13 @@
       for (const b of state.bones.slice()) tickBone(b, dt);
     }
     function wake(p, key, many) {
-      const l = w.levels[p.level], n = many || 3 + Math.floor(w.rnd() * 2); let made = 0;
-      for (let k = 0; k < 24 && made < n; k++) { const a = p.body + Math.PI + (k / 24 - .5) * 5.5, d = l.ray(p.x, p.y, a, 6); if (d > 5.9 || d < .55) continue;
-        const hx = p.x + Math.cos(a) * d, hy = p.y + Math.sin(a) * d, x = p.x + Math.cos(a) * (d - .3), y = p.y + Math.sin(a) * (d - .3); if (state.bones.some(b => Math.hypot(b.hx - hx, b.hy - hy) < .8)) continue;
+      const l = w.levels[p.level], n = many || 3 + Math.floor(w.rnd() * 2), wall = key === "crown-wall", tries = wall ? 96 : 24; let made = 0;
+      // The puzzle can face any way on the surveyed first floor: search the whole wall, not just behind the player.
+      for (let k = 0; k < tries && made < n; k++) { const a = wall ? -Math.PI / 2 + k / tries * Math.PI * 2 : p.body + Math.PI + (k / 24 - .5) * 5.5, d = l.ray(p.x, p.y, a, 6); if (d > 5.9 || d < .55) continue;
+        const hx = p.x + Math.cos(a) * d, hy = p.y + Math.sin(a) * d; let x = p.x + Math.cos(a) * (d - .3), y = p.y + Math.sin(a) * (d - .3);
+        if (state.bones.some(b => b.level === p.level && Math.hypot(b.hx - hx, b.hy - hy) < .8)) continue;
+        // At an oblique ray, 30 cm back along it may still be inside the wall's shoulder clearance.
+        if (wall) { const q = w.settle(l, x, y, .28); if (!q || l.dist(...q) < .24) continue; [x, y] = q; }
         state.bones.push({ level: p.level, key, x, y, hx, hy, dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() }); state.holes.push({ level: p.level, x: hx, y: hy, t: w.now() }); made++; }
       if (made) { scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
     }
@@ -620,7 +624,7 @@
       let tgt = null, bd = 1e9; if (b.phase === "walk") for (const q of w.players) { if (q.level !== b.level || q.out || q.dead || !sameDistrict(q.level, q.x, q.y, b.key)) continue; const d = Math.hypot(q.x - b.x, q.y - b.y); if (d < bd) { bd = d; tgt = q; } }
       const gx = b.phase === "back" ? b.hx : tgt ? tgt.x : null, gy = b.phase === "back" ? b.hy : tgt ? tgt.y : null; if (gx == null) return;
       if (b.phase === "back" && Math.hypot(b.x - b.hx, b.y - b.hy) < .75) { state.bones.splice(state.bones.indexOf(b), 1); const h = state.holes.find(o => o.x === b.hx && o.y === b.hy); if (h) state.holes.splice(state.holes.indexOf(h), 1); return; }
-      b.think -= dt; if (b.think <= 0) { b.think = .4; b.path = w.route(l, b.x, b.y, gx, gy, false); }
+      b.think -= dt; if (b.think <= 0) { b.think = .4; b.path = w.route(l, b.x, b.y, gx, gy, false, b.key === "crown-wall" ? .2 : .24, b.key === "crown-wall"); }
       let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
       if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, W.speed * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
       if (tgt && bd < .6 && !b.rest && !tgt.climb) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); b.rest = W.rest; scared(tgt); }

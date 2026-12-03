@@ -184,9 +184,15 @@ body.in .relay-return{display:none!important}
 .cr-log{border-top:1px solid rgba(60,40,20,.3);padding-top:10px;color:#1e2a4a;font-style:italic}.cr-scrap{max-width:420px;transform:rotate(-1.5deg)}
 .cr-stone{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 30%,#5e5547,#2a251f 80%) #3a342c;padding:22px clamp(10px,3vw,34px) 28px;box-shadow:inset 0 0 40px #000;text-align:center}
 .cr-carved{color:#c9bc9c;letter-spacing:.06em;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.12);margin:0 0 18px;font-size:clamp(13px,1.6vw,18px)}
-.cr-bones{display:grid;gap:3px;justify-content:center}.cr-bones.shake{animation:shake .5s}@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
-.cr-row{display:flex;gap:2px;justify-content:center}.cr-skull{width:clamp(14px,3.3vw,36px);aspect-ratio:54/62;padding:0;border:0;cursor:pointer;background:none center/contain no-repeat;margin:0 -1px}
-.cr-skull:hover,.cr-skull:focus-visible{filter:brightness(1.25)}.cr-skull.in{transform:scale(.8);filter:brightness(.6);transition:transform .4s,filter .4s}
+/* Keep the first-person wall at a readable scale. Only this panel scrolls sideways; the page never does. */
+.cr.wall{padding-top:max(3vh,18px)}.cr-wall-head{text-align:center;max-width:720px;margin:0 auto 18px}.cr-wall-head .cr-carved{margin-bottom:10px}.cr-wall-count{color:#e6d8b5;margin:0;font-size:16px}.cr-wall-clue{color:#eee3ca;font-size:17px;line-height:1.5;margin:12px 0}.cr-wall-hint{color:#b9ad94;font-size:13px;margin:8px 0 0}
+.cr-wall-pan{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%;border-block:1px solid #5a4d34;background:#16140f;box-shadow:inset 0 0 30px #000;scrollbar-color:#8d7951 #17140e;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.cr-wall-pan:focus-visible{outline:2px solid #d7bd7d;outline-offset:4px}
+.cr-bones{image-rendering:pixelated;width:max-content;display:grid;background:#1c1810 url("draw/skull-wall.png") 0 0/432px 540px repeat-x;box-shadow:inset 0 12px 24px #0006,inset 0 -12px 24px #0006}
+.cr-bones.shake{animation:shake .5s}@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.cr-row{display:grid;grid-template-columns:0 repeat(24,72px);height:108px;gap:0;position:relative}.cr-row-num{position:sticky;left:0;z-index:2;align-self:start;display:grid;place-items:center;width:22px;height:22px;margin-top:3px;background:#18140de8;border-radius:0 0 4px 0;color:#e0d1ab;font:12px Georgia,serif;pointer-events:none}
+.cr-skull{width:72px;height:108px;min-height:108px;padding:0;border:0;cursor:pointer;background:none;position:relative;isolation:isolate;-webkit-tap-highlight-color:transparent}.cr-skull span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:#eee3c9;background:#17130de8;border-radius:3px;padding:2px 5px;font:12px/16px Georgia,serif;pointer-events:none;opacity:0}.cr-skull:hover span,.cr-skull:focus-visible span{opacity:1}
+.cr-skull:hover{box-shadow:inset 0 0 18px #f4d79033}.cr-skull:focus-visible{outline:2px solid #e1c481;outline-offset:-3px}.cr-skull.in::before{content:"";position:absolute;inset:12% 8% 17%;border-radius:44% 44% 30% 30%;background:#0009;box-shadow:inset 0 0 16px #000;transition:background .4s}.cr.wall>.cr-in>.cr-note{margin-top:16px;color:#d8caaa}
+@media(max-width:600px){.cr.wall{padding-inline:12px}.cr-wall-clue{font-size:16px}.cr-wall-count{font-size:14px}}
 .cr-key{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;margin:10px 0}.cr-grid{display:grid;gap:4px}.cr-grid.g9{grid-template-columns:repeat(3,44px)}.cr-grid.g4{grid-template-columns:repeat(2,44px)}
 .cr-k{display:grid;justify-items:center;font-size:15px;padding:2px 0;background:none}.cr-k b{font-weight:400;color:#1a130c;text-shadow:.6px .9px 0 rgba(255,236,200,.24),-.4px -.6px 0 rgba(0,0,0,.55)}.cr-k svg{display:block}
 .cr-letters{display:flex;justify-content:center;gap:2px;font-size:clamp(26px,6vw,64px);letter-spacing:.04em}.cr-letters button,.cr-letters span{background:none;border:0;color:#d8ccae;font:inherit;padding:0 .08em;text-shadow:0 2px 0 #000,0 -1px 0 rgba(255,255,255,.15);min-width:.6em}.cr-letters button{cursor:pointer}.cr-letters button:hover,.cr-letters button:focus-visible{color:#fff}
@@ -195,7 +201,8 @@ body.in .relay-return{display:none!important}
 .cr-p{font-size:22px;padding-bottom:6px}.cr-said{margin-top:1.2em!important;font-style:italic}.cr-cipher{max-width:900px}
 .cr-table{position:relative;height:min(70vh,560px);background:#3a2a1c radial-gradient(ellipse at 50% 40%,#5a432c,#2a1d12 75%);box-shadow:inset 0 0 50px #000;touch-action:none;overflow:hidden}.cr-target{position:absolute;right:6%;top:50%;transform:translateY(-50%);border:1px dashed rgba(233,223,200,.18)}
 .cr-piece{position:absolute;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}.cr-piece.set{filter:none}
-.cr-award{text-align:center;margin:30px auto 0}.cr-medal{width:110px;height:110px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff2b8,#d4a838 40%,#7a5410 80%);box-shadow:0 0 0 3px #3a2a08}.cr-award.shim .cr-medal{animation:shim 2.4s infinite}@keyframes shim{50%{filter:brightness(1.35) drop-shadow(0 0 14px #ffd870)}}
+.cr-award{text-align:center;margin:30px auto 0}.cr-medal{display:block;width:min(320px,90%);height:auto;margin:0 auto 14px;filter:drop-shadow(0 12px 16px #0009)}.cr-award.shim .cr-medal{animation:shim 2.4s infinite}@keyframes shim{50%{filter:brightness(1.2) drop-shadow(0 0 14px #c8974366)}}
+.cr-prize-art{display:block;width:180px;max-width:85%;height:124px;object-fit:contain;margin:-4px auto 2px;filter:drop-shadow(0 8px 5px #39200655)}.cr.treasure .cr-in{text-align:center;max-width:700px}.cr-treasure{display:block;width:min(580px,100%);height:auto;margin:0 auto 20px;filter:drop-shadow(0 18px 24px #000)}.pp-pic img{width:100%;height:auto;image-rendering:auto;display:block}
 @media (prefers-reduced-motion:reduce){.cr-award.shim .cr-medal,.cr-bones.shake{animation:none}}
 .pp-floors{position:absolute;left:50%;transform:translateX(-50%);top:max(64px,calc(env(safe-area-inset-top) + 64px));display:flex;gap:4px;z-index:2}.pp-floors button{background:rgba(16,13,9,.8);border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer}.pp-floors button[aria-selected=true]{border-color:var(--ink);color:#fff}
 .pp-low{position:absolute;left:0;top:0;width:1290px;height:930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-lay{position:absolute;inset:0;pointer-events:none}.pp-g{position:absolute;opacity:.62;pointer-events:auto;cursor:grab;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
@@ -391,7 +398,7 @@ const screens = CatacombsCrownScreens($("crown"), { world: () => world, act, say
 /* A paper, a piece or the crown tapped in the pack. */
 function crownThing(t) {
   const P = world.RULES.papers; if (!P.includes(t.what) && t.what !== "piece" && t.what !== "crown") return false;
-  if (t.what === "crown") { say("The King's Crown. Gold, heavy, set with stones of every colour. Nobody made this for a king.", 5); return true; }
+  if (t.what === "crown") { papers.open(null); screens.show("crown", t); return true; }
   papers.open(null); if (t.what === "piece") { screens.show("pieces"); return true; }
   if (t.what === "gmap") { papers.open("map"); papers.floor(1); return true; }
   if (world.me.bag.filter(q => P.includes(q.what)).length > 1) screens.show("sheaf"); else screens.show(t.what, t); return true;
@@ -622,6 +629,7 @@ function frame(now) {
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
     else if (e.type === "killed") { if (state === "pause") go("play"); $("over").classList.add("on"); buttons(); }
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
+    else if (e.type === "skulltrap") { if (screens.showing === "wall") screens.away(); papers.open(null); say("Three skeletons tear out of the wall!", 4); }
     else if (e.type === "closeup") closeups.play(e.n);
     else if (e.type === "in") { closeups.load(); view.snap(); }
     else if (e.type === "voisin") bottles(true);

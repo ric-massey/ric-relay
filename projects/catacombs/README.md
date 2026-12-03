@@ -3,7 +3,7 @@
 A game being built. Your brother went into the Paris catacombs and you go in after him. What is
 here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 100 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
-part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, no story yet:
+part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, the King's Crown treasure run in multiplayer, and the brother's story still to come:
 single-player and player-hosted multiplayer use the same rules (see Playing together). Ric is particular about this
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
@@ -62,6 +62,8 @@ test/               the suites .github/checks.mjs runs
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
 | `draw/person2d.js` | the man, the cast, shafts, weapons and everything standing in rooms, on the pixel grid |
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
+| `draw/skull-wall.png` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
+| `draw/crown.svg` | the King of Thunes's patched gold circlet, five fleurs-de-lis and mismatched stolen jewellery; the prize card, pack, inspection and award share it |
 | `draw/crown.js` | the crown's screens: the prize menu, the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
 | `draw/graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
@@ -76,7 +78,7 @@ test/               the suites .github/checks.mjs runs
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
-| `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Design only, nothing built; Ric called it ready to build (2026-12-03) |
+| `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
 
@@ -88,16 +90,17 @@ Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-
 
 | Test | What it holds |
 |---|---|
-| `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about three and a half minutes on Ric's desktop |
+| `test/walk.test.mjs` | the rules: `node projects/catacombs/test/walk.test.mjs`, about 23 minutes in the full parallel check run on Ric's desktop, measured 2026-12-03 (the older three-and-a-half-minute figure is superseded) |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
 | `test/weapons.test.mjs` | every weapon: the same damage a second, fists, the sledgehammer, guns, rounds before a gun. About a minute |
+| `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 
-All seven run in `.github/checks.mjs`. Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
+All eight suites run in `.github/checks.mjs` (`meet.mjs` is the separate manual measurement). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
 `/projects/catacombs/` to play; Web Audio needs a server, `file://` falls back to native Audio.
 
 ## How it plays: what Ric has settled (2026-11-30)
@@ -1148,8 +1151,9 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **Answers come from the game number** (`Ground.h32`), kept in the crown's state so a save carries them: which skull
   (a count and a row), which man (and so which letter on the plaque), the cipher's key, which heap and which way the
   map turns.
-- **A wrong guess costs the same on both floors**: a noise the cast hear and a minute before the wall or plaque will
-  move again.
+- **The skull wall has three attempts, shared by everybody**, instead of a minute's rest (Ric, 2026-12-03: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out"). The first two mistakes rattle immediately; the third plays the existing skeleton close-up and releases exactly three wall dead on floor 1. Nearby players are taken out of the puzzle so they can react. The count then resets; a correct answer clears it and opens the niche. Closing the screen, changing players or saving does not clear mistakes. The skeletons can cross surveyed ground in the 12 m round the wall, then return after 15 s with nobody there. Old saves lose the obsolete wall timer. **The floor 2 plaque still jams for a minute after a wrong letter.**
+- **The puzzle is an actual wall of skulls and stacked long bones**, seen from in front (Ric, 2026-12-03: "I don’t like that image lol I’m saying that same quality I want it to actually look like a wall of skulls"). This replaces the separate skull-icon buttons. `draw/skull-wall.png` is continuous, detailed ossuary art made with the built-in imagegen tool and redrawn as coarse pixel art in the existing skeleton scare's bone palette at Ric's next request ("Fit it to the game style. More pixelated"): six skulls across and five down, repeated four times sideways, for five rows of exactly 24. Transparent 72 × 108 px hit areas sit over those skulls. The count, row labels and carried confession stay readable; individual skull numbers appear on hover or keyboard focus. The whole wall scrolls sideways inside its frame on a phone. The original bug was Ric's "it doesn’t tell you how many in the row. It draws a plank".
+- **The crown is designed** (Ric, 2026-12-03: "The crown needs to be designed"): a dented, open gold circlet with five uneven fleurs-de-lis, scratches, a riveted repair, and mismatched stolen rings, a bishop's ruby, sapphire, emerald and pearls. `draw/crown.svg` is shared by the prize card, pack, its inspection and the award; the coffin has the same circlet and unequal jewels from above. Tapping it in the pack opens the large design. Survivors' awards shimmer; the others keep the still crown, respecting reduced motion.
 - **The king is the King of Thunes.** The crown is carried like anything else and dropped where you die.
 - **The crown's places are fixed ground**, made in `crownPlaces` (ground.js): the fire bowl and plaque at the real
   ossuary wall on floor 1, and on floor 2 the Rue d'Enfer plaque, a way behind the wall that is rock until the plaque
@@ -1160,11 +1164,25 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **The wall is pencilled on the floor 1 map** while you hold the letter and the wall is still shut: a cross and
   "Innocents, 1786" (`crownWall` in index.html, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
   map I looked all over it". The whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere.
-- Opening the coffin stands the crypt's seven wall dead up (`mobs.rise`), and they keep up while somebody is in it.
+- Taking the crown stands the crypt's seven wall dead up (`mobs.rise`), and they keep up while somebody is in it.
 
 `test/crown.test.mjs` plays all of it through the rules and floods the open ground to prove the hidden way, the
 cellar and the crypt can be walked into: on the day it was built the way stopped 0.4 m short of the cellar, and only a
 walk found it.
+
+### Skull-wall artwork prompt (2026-12-03)
+
+Made with the built-in imagegen tool, saved in `draw/skull-wall.png` (1122 × 1402, no EXIF). The generated picture was redrawn as coarse pixel art using the same tool, with `closeups/15-1.webp` as the actual game-style reference at Ric's request ("Fit it to the game style. More pixelated"); that final output is used directly. Its six-by-five layout was visually counted before integration. Generation prompt:
+
+<details><summary>Generation prompt</summary>
+
+Use case: stylized-concept. Asset type: finished production game environment texture, NOT a UI mockup. Create a detailed front-facing Paris catacombs ossuary WALL built physically from old human skulls and densely stacked femurs and long bones. It must read as one continuous wall of real aged bone, with volume, natural occlusion, chalky weathering, fine cracks, deep eye sockets, believable teeth, warm muted ivory and ochre bone, a little dark limestone visible deep behind it. First-person horror-game environmental art, high detail and material quality, restrained realistic painterly rendering. No cartoon icons, no flat SVG shapes, no black outlines, no cards, no buttons, no floating isolated skulls, no living creatures, no glowing eyes, no writing or numbers, no plaque. A warm flashlight lights the whole wall softly from above and a little left, enough detail to see and count each skull; dark recesses, no dramatic vignette obscuring edge skulls. CRITICAL PRODUCTION LAYOUT: portrait 4:5 image, ideally 1024 by 1280. Exactly SIX columns and FIVE rows of front-facing skulls, 30 skulls total. Each skull occupies the middle of its equal rectangular cell in a regular 6-column by 5-row layout; skull centers at x=1/12,3/12,5/12,7/12,9/12,11/12 of width, and y=1/10,3/10,5/10,7/10,9/10 of height. Skulls should fill about 80 percent of each cell's width and 70 percent of each cell's height. Minor individual asymmetry, staining and missing teeth, but every skull clear and countable, centered. Dense stacks of real long bones wedge between skulls and form horizontal layers below their jaws; they must sit in and be supported by that bone masonry. NO additional skulls anywhere between or behind these 30. Orthographic straight-on wall view, no floor, ceiling, border, side walls, perspective convergence or frames. Left and right edges must tile seamlessly to continue this wall horizontally: same material and brightness at both edges, no edge shadow or framing. This image will be repeated horizontally four times in an interactive puzzle to make exactly 24 skulls in each of five rows. The result must look like a single ossuary wall, not a grid of skull portraits.
+
+Final edit prompt:
+
+STYLE-TRANSFER EDIT. Image 1 is the target: preserve its continuous ossuary wall and EXACT six columns by five rows, 30 skulls total, with the same positions and interlocked long bones. Image 2 is the game's actual skeleton jump-scare sprite sheet: STYLE AND PALETTE REFERENCE ONLY, do not copy its tiled animation layout, eyes, reaching hands or foreground skeleton. The user rejected the previous wall as too photographic and asked 'Fit it to the game style. More pixelated'. REDRAW image 1 as authentic deliberately low-resolution horror-game PIXEL ART matching image 2, NOT a photo with a fine mosaic filter. Think an underlying 192 x 240 pixel canvas, then enlarged NEAREST NEIGHBOR so each logical pixel is a clearly visible approximately 6 x 6 square in a 1152 x 1440 output. Exactly six skulls across means about 32 logical pixels per skull cell. Broad sculpted pixel clusters, stepped contours, deep black sockets, simplified but recognizable teeth, strong shaded brows and cheekbones. RESTRICT palette to the game skeleton's muted ochre bone colors #766244, #ac9468, #d4c294, a pale highlight #e8d9aa, dark brown #3b3223 and near-black #15130e. Use these as discrete flat shading bands, NO smooth gradients, NO photographic speckles, NO soft anti-aliasing, NO blur and NO tiny multicolored mosaic fragments. Large purposeful pixels like the supplied game reference. Keep all skulls inert with empty black eye sockets, no eyeballs or glow. Preserve the five countable horizontal skull rows in a single physical wall of skulls and tightly stacked bones; seamless horizontal continuation, straight-on view, same portrait proportions. No text, UI, border, numbers, new objects, added skulls or removed skulls. This needs to look like an environment from the SAME pixel-art game as image 2.
+
+</details>
 
 ## Playing together (2026-12-01)
 

@@ -23,10 +23,11 @@ function page() {
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {} };
+  const crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
   const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
     CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => ({ sx: 0, sy: 0 }), splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
-    CatacombsCrownScreens: () => ({ show() {}, away() {}, paint() {}, showing: null, sheet() {}, shape() {} }) };
+    CatacombsCrownScreens: () => crownScreens };
   const src = [...readFileSync(at('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('CatacombsPapers'));
   new Function(...Object.keys(env), src)(...Object.values(env));
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
@@ -34,7 +35,7 @@ function page() {
   const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; };
   const lands = type => { if (type === 'touch') (on.touchstart || []).forEach(f => f({ target: {} })); (on.pointerdown || []).forEach(f => f({ pointerType: type === 'tap' ? 'mouse' : type, target: {}, preventDefault() {} })); };
   const finger = () => (on.touchstart || []).forEach(f => f({ target: {} }));
-  return { finger, lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
+  return { screens: crownScreens, finger, lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
 }
 
 /* ---- the far light ---- */
@@ -42,6 +43,11 @@ function page() {
   Object.assign(w.wisp, { on: 1, level: 0, x: p.x + 3, y: p.y, who: p.id, i: 1 }); g.run(2);
   ok(!w.wisp.on && g.G.state === 'play' && !g.calls.some(c => c[0] === 'choose'), 'when the far light goes out you are still down there'); }
 { const g = page(); g.enter(); g.G.world.goUp(g.G.world.me, 'left'); g.run(2); ok(g.G.state === 'choose' && g.papers.showing === 'choose', 'climbing out does ask where to go back in'); }
+
+/* A nearby friend's third wrong skull must also let this player move, rather than leave the wall over the fight. */
+{ const g = page(); g.enter(); g.screens.show('wall'); g.papers.open('pack');
+  g.G.world.events.push({ type: 'skulltrap', who: g.G.world.me.id }); g.run(.05);
+  ok(!g.screens.showing && !g.papers.showing && /Three skeletons/.test(g.$('say').textContent), "the skull trap closes the nearby player's puzzle and pack and explains what came out"); }
 
 /* ---- dying, and giving up part way through it ---- */
 { const g = page(); g.enter(); g.G.world.hurt(g.G.world.me, 2, 0); g.run(.5); ok(g.$('over').cls.has('on'), 'killed, it says so'); g.run(5); ok(g.G.state === 'choose' && !g.$('over').cls.has('on'), 'then it is gone and you choose again'); }
@@ -94,6 +100,10 @@ function pack(reduced = true) {
   k.P.open('notes'); ok(k.sounds.at(-1) === 'book-open' && k.el.querySelector('.pp-book').cls.has('lift'), 'book opening sound and visual lift start together');
   k.P.away(); ok(k.sounds.at(-1) === 'book-close' && k.el.querySelector('.pp-book').cls.has('out'), 'book closing sound begins with the downward movement');
 }
+// The crown's pack art is an image: dragging it must not assume every item is a canvas.
+{ const k = pack(), pic = El(); delete pic.getContext; const ghost = El(); delete ghost.getContext; pic.cloneNode = () => ghost;
+  const query = k.it.querySelector; k.it.querySelector = s => s === 'canvas' ? null : s === 'img' ? pic : query(s);
+  k.grab(); k.fire('pointerup', 900, 600); ok(k.dropped.join() === 't0' && ghost.removed, 'the crown image can be dragged out of the pack and its ghost is removed'); }
 { const k = pack(); k.grab(); k.fire('pointerup', 900, 600); ok(k.dropped.join() === 't0', 'dragged off the pack, it is put down'); }
 { const k = pack(); k.grab(); k.fire('pointerup', 230, 230); ok(!k.dropped.length, 'let go of inside it, it is not'); }
 { const k = pack(); k.grab(); const gh = k.ghost(); k.P.open(null); k.box.rect = El().rect; k.fire('pointerup', 230, 230);

@@ -10,6 +10,12 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## Crown polish completed (2026-12-03)
+
+- [x] **Design the multiplayer King's Crown**: patched gold, five fleurs-de-lis and mismatched stolen jewels, shared by the prize card, pack, inspection and award; a matching coffin drawing. Ric: "The crown needs to be designed."
+- [x] **Fix the skull row clue and the plank-like wall**: clearly state 24 per row, number the skulls and rows, and keep the carried confession visible. The continuous front-facing skull-and-long-bone wall replaces separate skull icons, with transparent tap targets over 24 skulls per row; it scrolls on a phone. Later clarification: "I want it to actually look like a wall of skulls", then "Fit it to the game style. More pixelated"; the integrated art uses the skeleton scare's palette and coarse pixel shading. Ric: "it doesn’t tell you how many in the row. It draws a plank", "as if it was first person like the skeleton scare".
+- [x] **Replace the skull wall's minute rest**: three consecutive wrong guesses, shared and saved across players, play the skeleton scare and release three actual skeletons. The puzzle closes so nearby players can react. Correct guesses clear the count. Ric: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out". README, "The King's Crown"; `test/crown.test.mjs` covers the trap and multiplayer/save parity.
+
 ## Bugs
 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did

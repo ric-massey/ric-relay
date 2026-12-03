@@ -55,10 +55,7 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 - **The map pieces are a metapuzzle**: what each place gave is put together for the last answer (puzzle hunts).
 - **The places stay, the answers change**: the prize is always in the same spot (Settled, 2026-12-02); the skull, the
   second man's letter, the cipher's key and the heap are drawn from the game's seed.
-- **A wrong guess costs a noise and a minute, never the run.** Everybody on the server can hear the noise. **Settled for
-  floor 1** (Ric, 2026-12-03: "wrong guesses in the first floor is good"). **Floor 2 and down: open.** Ric: "the 2nd
-  floor maybe noises as you get closer to the end the more scary it will get and more dangerous. but i can figure
-  that out later."
+- **The skull wall: three wrong guesses in a row, then the skeleton scare and three skeletons out of the wall.** Settled 2026-12-03 after playing (Ric: "The skulls need to change from 1 min rest to if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out"). This replaces the first-floor minute lock. The first two guesses rattle with no wait; the shared streak resets on the third or on solving it. The floor 2 plaque still has its minute lock.
 
 ---
 
@@ -197,13 +194,12 @@ surveyed sheet. Place them on plate 18 when built.)
 
 #### Puzzle 1: the skull wall (medium)
 
-The close-up: the stretch of wall under the plaque fills the screen, five rows of skulls, each one you can click.
+The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **24 skulls in each row**, numbers every skull from the left and labels each row. On a phone, swipe the wall sideways; skulls stay large enough to tap. The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.png`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Individual numbers appear only on hover or keyboard focus; they are not separate icon tiles.
 
 - **What it needs:** the confession's line *by the dozen, the third row down, from the left.*
 - **The answer (this game):** the **12th skull of the 3rd row**, counted from the left.
 - **Right:** the skull sinks in with a dry click. A stone below the rows slides out into a **niche**.
-- **Wrong:** the whole wall rattles (heard 20 m) and the text *The bones settle.* For a minute every skull is stuck;
-  clicking shows *It won't move.*
+- **Wrong:** the first two guesses rattle the wall (heard 20 m), with no lockout. On the **third consecutive wrong guess**, the skeleton close-up plays and **three real skeletons jump out**. The puzzle closes for nearby players so they can move and fight. They chase within 12 m of the wall on the mapped floor, returning 15 seconds after everybody leaves. The wall's counter is shared across players and survives closing it or rejoining; it resets after the third mistake or the right answer.
 - **In the niche:** a rusted **tin box**, and on the stone inside the niche **a grid of lines and dots scratched in**
   (the cipher's key, Part 4).
 - **The tin holds:** **Map piece 1** and **Jacques's note**.
@@ -222,7 +218,7 @@ opens the sketchbook on a clean page beside the key, and you copy it by hand. On
 the page, on a phone held sideways or a computer beside it (`body.copying` in index.html; `papers.blank()` finds the
 page). Put away gives the key the whole screen again; Step back, or Esc, puts both away.
 
-The wall's skulls are painted like the skeletons' (the same bone colours, lit from the upper left; `skullPics` in draw/crown.js), and the key's shapes and letters are cut into the stone (a dark groove with a lit lower edge).
+The wall is detailed, front-facing ossuary artwork (`draw/skull-wall.png`), six skulls by five repeated four times under the puzzle's transparent targets, and the key's shapes and letters are cut into the stone (a dark groove with a lit lower edge).
 
 **The confession gains a line:**
 
@@ -419,6 +415,10 @@ Then the award: **The King's Crown**, gold, shimmering for those who got out ali
 names of everybody who was on it.
 
 ---
+
+### The crown's design (built 2026-12-03)
+
+Ric: "The crown needs to be designed." The King of Thunes's crown is an open, dented gold circlet: five uneven fleurs-de-lis, old scratches, a riveted patch and stolen jewellery soldered into it. A bishop's oval ruby ring, a crooked square sapphire, an emerald earring and unmatched pearls tell the final letter's story. The same local `draw/crown.svg` appears in the prize menu, pack, large inspection and award; the coffin shows its matching silhouette and stones from above. The award shimmers only for those who survived, and remains still with reduced motion.
 
 ## Part 4. The answers, and what changes each game
 

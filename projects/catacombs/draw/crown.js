@@ -19,60 +19,9 @@
     return `<svg viewBox="0 0 ${s} ${s}" width="${s}" height="${s}" aria-hidden="true"><path d="${d}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${dot ? `<circle cx="${dx}" cy="${dy}" r="2.2" fill="${ink}"/>` : ""}</svg>`;
   }
 
-/* The ossuary's skulls, close up (Ric, 2026-12-03: "The skulls need to be modeled better. Like the skulls on the
-     skeletons"). Painted once, eight of them, each a skull seen from the front with no jaw, as they are set in the
-     Innocents' wall: the cranium and cheeks shaded as round things under a light from above and to the left, in the
-     skeletons' three bone colours (person2d.js BONES) running up to a highlight; brow ridges over deep sockets that
-     are darkest under the brow; the nose's opening; the cheekbones throwing a shadow; the upper teeth. Each differs in
-     its tilt, width, staining, a crack or a missing tooth, so the wall does not repeat. Supersampled 3 by 3 a pixel. */
-  let SKULLS = null;
-  function skullPics() {
-    if (SKULLS) return SKULLS; const W = 54, H = 62, SS = 3, out = [];
-    const ramp = [[52, 40, 26], [118, 98, 68], [172, 148, 104], [212, 194, 148], [238, 226, 194]];
-    const tone = s => { s = Math.max(0, Math.min(.999, s)) * (ramp.length - 1); const i = Math.floor(s), f = s - i, a = ramp[i], b = ramp[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
-    const hash = (a, b, c) => { let n = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-    const L = (() => { const v = [-.45, -.62, .64], m = Math.hypot(...v); return v.map(q => q / m); })();
-    for (let k = 0; k < 8; k++) {
-      const R = (n) => hash(k + 1, n, 77), tilt = (R(1) - .5) * .16, sx = .93 + R(2) * .12, stain = R(3), crack = R(4) < .45, gone = R(5) < .5 ? Math.floor(R(6) * 6) : -1, warm = .9 + R(7) * .14;
-      const ct = Math.cos(tilt), st = Math.sin(tilt);
-      /* the skull's parts at a point, u across and v down, both about -1 to 1 */
-      const ell = (u, v, cx, cy, rx, ry) => 1 - ((u - cx) / rx) ** 2 - ((v - cy) / ry) ** 2;
-      const height = (u, v) => { let h = -1; const a = ell(u, v, 0, -.22, .86, .74); if (a > 0) h = Math.max(h, Math.sqrt(a)); const b = ell(u, v, 0, .2, .74, .5); if (b > 0 && v > -.15) h = Math.max(h, .82 * Math.sqrt(b));
-        if (v > .3 && v < .88 && Math.abs(u) < .4 - .12 * Math.max(0, (v - .55) / .33)) h = Math.max(h, .55 - .2 * (u / .4) ** 2); return h; };
-      const socket = (u, v) => { const x = (Math.abs(u) - .335) / .245, y = (v - .15) / .215; return x ** 4 + y ** 4; };
-      const nose = (u, v) => v > .31 && v < .57 && Math.abs(u) < .025 + .13 * Math.sqrt((v - .31) / .26) && !(v > .5 && Math.abs(u) < .018);
-      const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), img = g.createImageData(W, H), px = img.data;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        let r = 0, gg = 0, b = 0, a = 0, sh = 0;
-        for (let sy = 0; sy < SS; sy++) for (let sxx = 0; sxx < SS; sxx++) {
-          const X = (x + (sxx + .5) / SS - W / 2) / (W / 2) / sx, Y = (y + (sy + .5) / SS - H * .47) / (H * .49);
-          const u = X * ct + Y * st, v = -X * st + Y * ct, h = height(u, v);
-          if (h < 0) { if (height(u - .07, v - .07) >= 0) sh++; continue; }
-          const e = .02, nx = -(height(u + e, v) - height(u - e, v)) / (2 * e) * .55, ny = -(height(u, v + e) - height(u, v - e)) / (2 * e) * .55, m = Math.hypot(nx, ny, 1);
-          let s = .22 + .78 * Math.max(0, (nx * L[0] + ny * L[1] + L[2]) / m); s = .18 + s * .78;
-          const so = socket(u, v);
-          if (so < 1) { const deep = 1 - so, under = Math.max(0, (.15 - v) / .2); s = .02 + .2 * (1 - deep) * (1 - under) + .08 * Math.max(0, (v - .2) / .15) * (1 - deep); }
-          else if (so < 1.9 && v < .2) s += .12 * (1.9 - so);                                      // the brow over each socket catches the light
-          else if (so < 1.7 && v > .2) s -= .1 * (1.7 - so);                                       // and the socket's lower rim falls away
-          if (nose(u, v)) s = .04 + .1 * ((v - .31) / .26);
-          if (Math.abs(u) > .4 && Math.abs(u) < .72 && v > .33 && v < .5) s *= .72;                 // under the cheekbones
-          if (v > .6 && v < .87 && Math.abs(u) < .34) { const t = (u + .34) / .0971, f = t - Math.floor(t), ti = Math.floor(t);
-            if (ti === gone) s = .05; else if (f < .14 || v > .835) s = Math.min(s, .14); else s = s * .9 + .1 * (1 - (v - .6) / .27); }
-          if (v > .55 && v < .62 && Math.abs(u) < .36) s *= .78;                                     // the gum line over the teeth
-          if (crack) { const cu = .12 + .1 * Math.sin(v * 7 + k), d = Math.abs(u - cu); if (v < -.25 && v > -.95 && d < .018) s *= .4; }
-          const sutur = Math.abs(v + .58 + .05 * Math.sin(u * 22 + k)); if (sutur < .012 && Math.abs(u) < .6) s *= .7;   // the coronal suture
-          const n = (hash(x, y, k) - .5) * .07; let [R0, G0, B0] = tone(s + n);
-          const dirt = stain * Math.max(0, .5 + .5 * Math.sin(u * 3 + v * 4 + k)) * .35; R0 = R0 * warm * (1 - dirt * .35); G0 = G0 * (1 - dirt * .45); B0 = B0 * (1 - dirt * .6) / warm;
-          r += R0; gg += G0; b += B0; a++;
-        }
-        const n = SS * SS, i = (y * W + x) * 4;
-        if (a) { const shw = sh / n * .55; px[i] = r / a; px[i + 1] = gg / a; px[i + 2] = b / a; px[i + 3] = Math.round(255 * (a / n + (1 - a / n) * shw)); if (a < n) { const f = a / n; px[i] *= f; px[i + 1] *= f; px[i + 2] *= f; } }
-        else if (sh) { px[i] = px[i + 1] = px[i + 2] = 6; px[i + 3] = Math.round(255 * sh / n * .55); }
-      }
-      g.putImageData(img, 0, 0); out.push(c.toDataURL());
-    }
-    return SKULLS = out;
-  }
+  /* Ric, 2026-12-03: "I want it to actually look like a wall of skulls." One continuous, front-facing ossuary,
+     built-in imagegen artwork in skull-wall.png: six skulls across and five down, repeated four times horizontally.
+     Transparent hit areas follow those exact cells. There are no separate icon pictures or button backgrounds. */
 
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
@@ -104,7 +53,7 @@
         const btn = here ? `<button data-prize="${z.id}" data-how="off">Step off</button>` : !z.built ? `<span class="cr-soon">Not ready yet</span>` : q.lead == null ? `<button data-prize="${z.id}" data-how="lead">Lead</button>` : `<button data-prize="${z.id}" data-how="aid">Aid</button>`;
         const pips = { Easy: 1, Medium: 2, Hard: 3 }[z.level] || 2, lv = `<span class="cr-lv">${[1, 2, 3].map(k => `<i class="${k <= pips ? "on" : ""}"></i>`).join("")} ${z.level}</span>`;
         const who = !z.built ? "" : `<p class="cr-who">${q.lead != null ? `Led by <b>${lead}</b>` : "Nobody leads it yet"}${q.aid.length ? `<br>Aiding: <b>${q.aid.map(name).join(", ")}</b>` : ""}</p>`;
-        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
+        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<img class="cr-prize-art" src="draw/crown.svg" alt="A battered gold crown set with mismatched stolen jewels.">` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
       frame("prizes", `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="cr-btn" data-x="close">Back</button><button class="cr-btn first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc(W().players[st.won.by] && W().players[st.won.by].name || "Somebody")} brought it up.</p>` : ""}</div>`, "Back");
       el.querySelector(".cr-close").dataset.x = "close";
     }
@@ -125,16 +74,25 @@
         <p><i>Count as we counted the dead: ${a.countSaid}, ${a.rowSaid} row down, from the left.</i></p>
         ${lines.length ? `<div class="cr-log">${lines.map(k => `<p>${esc(C().LINES[k])}</p>`).join("")}</div>` : ""}<div class="cr-faded"></div></div>`; }
     const scrap = () => `<div class="cr-paper cr-scrap"><p><i>Louis wrote in the dark. Give him light, and give it low.</i></p></div>`;
-    /* Puzzle 1, close: five rows of twenty-four skulls under the plaque. */
+    /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
+       The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
     function wall() {
-      let h = ""; for (let r = 0; r < 5; r++) { h += `<div class="cr-row">`; for (let c = 0; c < 24; c++) h += `<button class="cr-skull k${(r * 7 + c * 3 + (c >> 2)) % 8}" data-skull="${r},${c}" aria-label="Row ${r + 1}, skull ${c + 1}"></button>`; h += `</div>`; }
-      if (!document.getElementById("cr-skulls")) { const st = document.createElement("style"); st.id = "cr-skulls"; st.textContent = skullPics().map((u, i) => `.cr-skull.k${i}{background-image:url(${u})}`).join(""); document.head.append(st); }
-      frame("wall", `<div class="cr-stone"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS<br>LAID HERE IN 1786</p><div class="cr-bones">${h}</div></div><p class="cr-note" role="status"></p>`, "Step back");
+      let h = "";
+      for (let r = 0; r < 5; r++) {
+        h += `<div class="cr-row" role="group" aria-label="Row ${r + 1}, 24 skulls"><span class="cr-row-num" aria-hidden="true">${r + 1}</span>`;
+        for (let c = 0; c < 24; c++) h += `<button class="cr-skull" data-skull="${r},${c}" aria-label="Row ${r + 1}, skull ${c + 1} of 24"><span aria-hidden="true">${c + 1}</span></button>`;
+        h += `</div>`;
+      }
+      const clue = me().bag.some(t => t.what === "confession") ? `<p class="cr-wall-clue">Your confession: <i>Count as we counted the dead: ${esc(A().countSaid)}, ${esc(A().rowSaid)} row down, from the left.</i></p>` : "";
+      frame("wall", `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS<br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · 24 skulls in each row · Count from the left</p>${clue}<p class="cr-wall-hint">Scroll sideways to see the whole wall.</p></div><div class="cr-wall-pan" tabindex="0" role="region" aria-label="Skull wall, scroll sideways for all 24 skulls in each row"><div class="cr-bones">${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`, "Step back");
     }
-    function skullSaid(r, b) { const n = el.querySelector(".cr-note"); if (!n) return;
+    function skullSaid(r, b) {
+      if (r === "scare") { away(); return; }
+      const n = el.querySelector(".cr-note"); if (!n || open !== "wall") return;
       if (r === "right") { b.classList.add("in"); if (H.sound) H.sound("rattle"); n.textContent = "The skull sinks in with a dry click. A stone slides out below the rows."; setTimeout(() => open === "wall" && show("niche"), 1600); }
-      else if (r === "wrong") { el.querySelector(".cr-bones").classList.remove("shake"); void el.offsetWidth; el.querySelector(".cr-bones").classList.add("shake"); n.textContent = "The bones settle."; }
-      else if (r === "stuck") n.textContent = "It won't move."; else if (r === "open") show("niche"); }
+      else if (r === "wrong") { el.querySelector(".cr-bones").classList.remove("shake"); void el.offsetWidth; el.querySelector(".cr-bones").classList.add("shake"); n.textContent = C().state.wall.wrong === 2 ? "The bones rattle harder. Something shifts behind them." : "The bones rattle. Nothing opens."; }
+      else if (r === "open") show("niche");
+    }
     /* The niche: the tin (emptied into the pack) and the key scratched on its stone, as often as you like. */
     function niche() {
       const k = A().key, cell = (i, j) => `<span class="cr-k"><b>${k[i]}</b>${shape(i, 26, "#140e09", true)}</span>`; let g = "";
@@ -196,11 +154,12 @@
     }
     function award(won) {
       const p = me(), alive = won.alive.includes(p.id), on = won.all.includes(p.id), names = won.all.map(i => esc(W().players[i] && W().players[i].name || "Somebody")).join(", ");
-      frame("award", `${lastLetter()}${on ? `<div class="cr-award${alive ? " shim" : ""}"><div class="cr-medal"></div><h2>The King's Crown</h2><p>${names}</p><p class="cr-note">${alive ? "You got out with it." : "You were on it. Somebody else got it out."}</p></div>` : ""}`, "Close");
+      frame("award", `${lastLetter()}${on ? `<div class="cr-award${alive ? " shim" : ""}"><img class="cr-medal" src="draw/crown.svg" alt="The King of Thunes’s battered gold crown, set with stolen jewels."><h2>The King's Crown</h2><p>${names}</p><p class="cr-note">${alive ? "You got out with it." : "You were on it. Somebody else got it out."}</p></div>` : ""}`, "Close");
     }
     function paint() {
       if (!open) return; const t = item;
       if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
+      else if (open === "crown") frame("treasure", `<img class="cr-treasure" src="draw/crown.svg" alt="A dented gold crown with five fleurs-de-lis, patched metal and mismatched stolen jewels."><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; note(cur); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);

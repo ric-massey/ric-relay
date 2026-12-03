@@ -43,7 +43,7 @@
       return { count: c[0], countSaid: c[1], col: c[0] - 1, row, rowSaid: ROWS[row], man, name: MEN[man], key: key.join(""), heap: Math.floor(h(4) * 5), turn: Math.floor(h(5) * 4) };
     }
     function blank(game) {
-      return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, lock: 0 }, plaque: { open: false, lock: 0 },
+      return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0 }, plaque: { open: false, lock: 0 },
         piece3: false, lid: false, taken: false, risen: false, alive: [], won: null };
     }
     st = blank(w.game);
@@ -104,9 +104,20 @@
 
     /* Puzzle 1: a skull, by its row (0 at the top) and its place in the row (0 at the left). */
     function skull(p, row, col) {
-      if (!live() || !near(p, 0, 234, 179.3, T.reach + .4) || !ok(p)) return null; if (st.wall.open) return "open"; if (w.now() < st.wall.lock) return "stuck";
-      if (row !== st.a.row || col !== st.a.col) { wrong(p, st.wall, T.rattle, "rattle"); return "wrong"; }
-      st.wall.open = true; give(p, "piece", { n: 1 }); give(p, "note", { typed: {} }); told(0, 234, 179.3, "wall");
+      if (!live() || !near(p, 0, 234, 179.3, T.reach + .4) || !ok(p)) return null; if (st.wall.open) return "open";
+      if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || row >= 5 || col < 0 || col >= 24) return null;
+      /* Ric, 2026-12-03: three wrong in a row releases three skeletons, instead of a minute's rest. The wall is
+         shared, so the attempts belong to it (and its save), not to a browser or an individual player's screen. */
+      if (row !== st.a.row || col !== st.a.col) {
+        w.noise(p.level, p.x, p.y, T.rattle);
+        w.events.push({ type: "rattle", who: p.id, level: p.level, x: p.x, y: p.y, r: T.rattle });
+        if (++st.wall.wrong < 3) return "wrong";
+        st.wall.wrong = 0;
+        for (const q of w.players) if (near(q, 0, 234, 179.3, T.near)) w.events.push({ type: "skulltrap", who: q.id });
+        if (w.mobs) w.mobs.rise(p, "crown-wall", 3);
+        return "scare";
+      }
+      st.wall.open = true; st.wall.wrong = 0; give(p, "piece", { n: 1 }); give(p, "note", { typed: {} }); told(0, 234, 179.3, "wall");
       w.events.push({ type: "niche", who: p.id, level: 0, x: 234, y: 178.6 }); return "right";
     }
     /* Puzzle 3: a letter of the plaque, by its place in RUE D'ENFER. */
@@ -170,7 +181,11 @@
 
     /* ---- as the world goes ---- */
     const inCrypt = (L, x, y) => { if (L !== 1) return false; const f = place(3); return !!f && f.zone(x, y) < .3; };
-    function tick() { if (st.risen && w.mobs && w.mobs.stir && w.players.some(q => !q.out && !q.dead && inCrypt(q.level, q.x, q.y))) w.mobs.stir("crypt"); }
+    function tick() {
+      if (!w.mobs || !w.mobs.stir) return;
+      if (st.risen && w.players.some(q => !q.out && !q.dead && inCrypt(q.level, q.x, q.y))) w.mobs.stir("crypt");
+      if (w.players.some(q => near(q, 0, 234, 179.3, T.near))) w.mobs.stir("crown-wall");
+    }
     /* Killed: the crown's things drop where he falls (Part 7); the letter he keeps. */
     function died(p) { const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
     /* Out at the top: with the crown, the prize is won, for everybody on it (Settled 2026-12-02). */
@@ -183,7 +198,7 @@
     /* the coffin is drawn as it stands (person2d.js reads `lid` and `taken` off the thing) */
     function mirror() { const k = thing(place(3), "coffin"); if (k) { k.lid = st.lid; k.taken = st.taken; } }
     function save() { return st; }
-    function load(s) { st = s || blank(w.game); const l = L1(); if (l && l.gate) l.gate("enfer", st.plaque.open); mirror(); }
+    function load(s) { st = s || blank(w.game); st.wall.wrong = st.wall.wrong || 0; delete st.wall.lock; const l = L1(); if (l && l.gate) l.gate("enfer", st.plaque.open); mirror(); }
     return { PRIZES, STREET, NOTE, ABC, MEN, LINES, PAPERS, get state() { return st; }, on, live, prize, ready, spots, use, skull, press, cipher, fit, unfit, line, cut, readable, filled, got, inCrypt, tick, died, out, save, load,
       redraw: game => { st.a = draw(game); } };
   }
