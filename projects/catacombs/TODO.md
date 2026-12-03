@@ -410,7 +410,7 @@ they effect the stories and what they can do how they attack everything. most ar
       batches and `docs/mockups/catacombs/characters.html`, and write the answers into the README.
 - [x] **The swallower steals something** (built 2026-12-02 as Ric changed it in the monster pass: 1 to 3 kinds, never the map or papers, and they lie at its edge, not on the floor above) (Ric's example): it takes something from you — **never your main map**, but
       other maps can go — and puts it on the floor **above** you, where you were swallowed.
-- [ ] **Cataphiles can be swallowed too** (Ric, 2026-12-02): they lose something themselves, and what they lose ends
+- [x] **Cataphiles can be swallowed too** (built 2026-12-03: one who walks onto a swallower freezes as it sags, it shuts on him three seconds later, and 1 to 3 kinds of what he carried lie at its edge; he is not seen again) (Ric, 2026-12-02): they lose something themselves, and what they lose ends
       up on the floor next to the swallower.
 
 ### 6. Stamina

@@ -682,6 +682,9 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The swallower**: 25, **five seconds inside** (`#inside`), then the floor below and 10 more for the fall. It takes 1 to
   3 kinds of thing, all of each, the flashlight included (`p.torchless`, until you pick it up again), **never the map,
   the sketchbook, the notebook or the Cata Guide**, and what it took lies at its edge.
+  **Cataphiles can be swallowed too** (built 2026-12-03): one who walks onto it feels it sag and freezes (`sunk`), three
+  seconds later it shuts on him and is busy a minute, and 1 to 3 kinds of what he carried lie at its edge (`gulp`). He is
+  not seen again; you hear it shut, and within 15 m you are told.
 - **The red one**: a hit and he drops what he took, and runs. He cannot be killed.
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our

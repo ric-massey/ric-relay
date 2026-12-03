@@ -68,6 +68,16 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   g.take(); M.struck(q, only(m), { harm: 1 }); ok(!M.state.buried.includes(m) && g.take().some(e => e.type === 'buriedies'), 'the third 100 from a friend and he is dead');
   M.visit(p, 'buried'); const s = M.state.buried[0]; s.phase = 'seek'; M.struck(p, only(s), { harm: 1 }); ok(s.hp === 3, 'in the wall, nothing reaches him'); }
 
+/* ---- cataphiles can be swallowed too (Ric, 2026-12-02): it sags under him, he freezes, it shuts, and what he lost lies at its edge ---- */
+{ const { g, p, M, MB } = fresh(); let made = false; for (let k = 0; k < 16 && !made; k++) { p.look = p.body = k * .4; made = M.visit(p, "swallower"); }
+  ok(made, "a swallower lies on the second floor"); if (made) { const m = M.state.swallower[0];
+    const c = { id: "cs", level: p.level, x: m.x, y: m.y, dir: 0, phase: "walk", t: 0, path: [], gait: 0, s: .5, sit: 0, coat: 0, next: 0, mood: "ignore", lead: null, has: ["bat", "matches"], wants: "bone", arm: "bat", swing: 0, rest: 0, calm: 0, offer: null, go: 0, at: null, watched: 0, pointed: 0 };
+    M.state.cataphiles.length = 0; M.state.cataphiles.push(c); const away = (() => { for (let a = 0; a < 6.28; a += .3) { const r = g.levels[p.level].ray(m.x, m.y, a, 7); if (r > 6) return [m.x + Math.cos(a) * 5, m.y + Math.sin(a) * 5]; } return [m.x + 5, m.y]; })(); p.x = away[0]; p.y = away[1];
+    g.take(); for (let k = 0; k < 6; k++) { p.charge = 1; g.tick(1 / 60, {}); } ok(c.phase === "sunk" && m.phase === "open", "a cataphile walks onto it: it sags and he freezes");
+    for (let k = 0; k < (MB.swallower.shut + .5) * 60; k++) { p.charge = 1; p.hp = 1; g.tick(1 / 60, {}); } const ev = g.take().find(e => e.type === "cataswallowed"), left = g.items(p.level, m.x, m.y, 1.5).map(o => o.what);
+    ok(ev && !M.state.cataphiles.includes(c) && ev.lost.length >= 1 && ev.lost.every(k => left.includes(k)) && M.state.swallower.includes(m) && m.phase === "busy", `three seconds and it shuts on him, and what he lost lies at its edge (${ev && ev.lost.join(", ")})`);
+    ok(p.level === 1 && !p.held, "and you are left where you were"); } }
+
 /* ---- the red one: hit him and he drops what he took ---- */
 { const { g, p, M } = fresh(); const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, took: 1, next: 1e9, gait: 0, foot: 0, got: [{ id: 'x1', what: 'cells' }] }; M.state.reds.push(m); g.take();
   M.struck(p, only(m), { harm: .1 }); ok(!M.state.reds.includes(m) && g.items(p.level, m.x, m.y, 1).some(o => o.what === 'cells') && g.take().some(e => e.type === 'reddrops'), 'hit the red one and he drops what he took, and is gone'); }

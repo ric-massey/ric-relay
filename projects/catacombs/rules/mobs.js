@@ -234,6 +234,12 @@
       if (!p || p.dead || p.out || p.level !== m.level) return done("swallower", m, false);
       const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < 8) m.near = true;
       if (m.phase === "busy") { if (m.t >= S.busy) done("swallower", m, true); return; }
+      // a cataphile who walks onto it: it sags under him and he freezes, not knowing what it is, and three seconds later
+      // it shuts on him (Ric, 2026-12-02: "cataphiles can be swallowed too")
+      if (m.phase === "lie" || (m.phase === "open" && m.eats)) { const c = m.eats ? state.cataphiles.find(o => o.id === m.eats) : state.cataphiles.find(o => o.level === m.level && Math.hypot(o.x - m.x, o.y - m.y) < m.r);
+        if (c && !m.eats) { Object.assign(m, { phase: "open", t: 0, eats: c.id }); Object.assign(c, { phase: "sunk", t: 0, path: [] }); events.push({ type: "sags", level: m.level, x: m.x, y: m.y, who: null }); return; }
+        if (c && m.eats) { if (m.t >= S.shut) { gulp(c, m); Object.assign(m, { phase: "busy", t: 0, eats: null }); } return; }
+        if (m.eats) { Object.assign(m, { phase: "lie", eats: null }); } }
       if (m.phase === "lie") {
         if (d < m.r) { Object.assign(m, { phase: "open", t: 0 }); scared(p); events.push({ type: "sags", who: p.id }); return; }
         if (now() - m.born > S.life || d > 30) done("swallower", m, m.near);
@@ -242,6 +248,17 @@
       // open: three seconds, and then it shuts on whoever is on it
       if (m.t < S.shut) return;
       if (d < m.r) { swallow(p, m); done("swallower", m, false); scared(p); } else done("swallower", m, true);
+    }
+    /* It has a cataphile: one to three kinds of what he carried, all of each, lie round its edge, and he is gone below
+       (no cataphile lives on the floor under; he is not seen again).
+       The ones with him are left to themselves. */
+    function gulp(c, m) {
+      const S = MOBS.swallower, kinds = [...new Set(c.has)], n = Math.min(kinds.length, Math.round(span(S.kinds))), lost = [];
+      for (let k = 0; k < n; k++) { const what = kinds.splice(Math.floor(rnd() * kinds.length), 1)[0], a = rnd() * 6.283, r = m.r + .15 + rnd() * .2, xy = w.settle(w.levels[m.level], m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, .06) || [m.x, m.y];
+        lost.push(what); w.drop1(m.level, xy[0], xy[1], what, what === "matches" ? { n: 4 } : what === "candle" ? { left: .7, lit: false } : {}); }
+      state.cataphiles.splice(state.cataphiles.indexOf(c), 1);
+      for (const o of state.cataphiles) if (o.lead === c.id || o.id === c.lead || (c.lead && o.lead === c.lead)) o.lead = null;
+      events.push({ type: "cataswallowed", level: m.level, x: m.x, y: m.y, lost });
     }
     /* Inside it: five seconds, and then the floor below. */
     function tickInside(p) {
@@ -662,6 +679,7 @@
       }
       for (const m of state.cataphiles.slice()) { const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt); m.swing = Math.max(0, m.swing - dt);
         if (!nearAny(m.level, m.x, m.y, K.home)) { state.cataphiles.splice(state.cataphiles.indexOf(m), 1); continue; }   // gone home
+        if (m.phase === "sunk") { if (!state.swallower.some(o => o.eats === m.id)) Object.assign(m, { phase: "walk", t: 0 }); continue; }   // standing frozen on the swallower
         if (m.phase === "flee") { const q = w.players.find(o => o.id === m.from); if (q) { const a = Math.atan2(m.y - q.y, m.x - q.x), r = l.ray(m.x, m.y, a, 1), s = Math.min(r - .3, K.flee * dt); if (s > 0) { m.x += Math.cos(a) * s; m.y += Math.sin(a) * s; m.dir = a; m.gait += s; } } if (m.t > 6) state.cataphiles.splice(state.cataphiles.indexOf(m), 1); continue; }
         if (m.phase === "chase") { chase(m, l, dt); continue; }
         if (m.phase === "point") { if (m.t > K.point) Object.assign(m, { phase: "walk", t: 0, point: null }); continue; }
