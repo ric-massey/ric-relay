@@ -88,8 +88,9 @@
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
       <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div>
-        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div></div></div>
-        <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div></div>
+        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
+        <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div>
+        <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
       <div class="pp-book" hidden><div class="pp-cover">
         <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
         <div class="pp-page pp-draw" hidden><canvas width="1000" height="700" aria-label="A page to draw on"></canvas><div class="pp-tools"><button data-a="pencil">Pencil</button><button data-a="red">Red</button><button data-a="rub">Eraser</button><button data-a="undo">Undo</button><button data-a="tear">Tear out</button><span class="pp-gap"></span><button data-a="prev" aria-label="Page before">‹</button><span class="pp-no"></span><button data-a="next" aria-label="Next page">›</button></div></div></div></div>
@@ -135,9 +136,10 @@
     function keepIn() { const m = 120; x = Math.min(innerWidth - m, Math.max(m - PW * z, x)); y = Math.min(innerHeight - m, Math.max(m - PH * z, y)); }
     function spot(p) { return onSheet(p.x * world.scale, p.y * world.scale); }
     const P = new Map();
-    hold.onpointerdown = e => { if (e.target.closest(".pp-way") && open === "choose") return; P.set(e.pointerId, [e.clientX, e.clientY]); try { hold.setPointerCapture(e.pointerId); } catch (_) {} };
-    hold.onpointermove = e => { const a = P.get(e.pointerId); if (!a) return; const gap = () => { const n = [...P.values()]; return Math.hypot(n[0][0] - n[1][0], n[0][1] - n[1][1]); }, two = P.size === 2, g = two ? gap() : 0; x += (e.clientX - a[0]) / P.size; y += (e.clientY - a[1]) / P.size; a[0] = e.clientX; a[1] = e.clientY; if (two && g) { const n = [...P.values()]; zoom((n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2, gap() / g); } keepIn(); place(); };
-    hold.onpointerup = hold.onpointercancel = e => P.delete(e.pointerId);
+    hold.onpointerdown = e => { if (e.target.closest(".pp-way") && open === "choose") return; if (inking && !P.size && e.button === 0 && map.classList.contains("flat")) penDown(e); else if (pen1) penStop(true); P.set(e.pointerId, [e.clientX, e.clientY]); try { hold.setPointerCapture(e.pointerId); } catch (_) {} };
+    hold.onpointermove = e => { const a = P.get(e.pointerId); if (!a) return; if (pen1 && pen1.id === e.pointerId) { a[0] = e.clientX; a[1] = e.clientY; return penMove(e); } const gap = () => { const n = [...P.values()]; return Math.hypot(n[0][0] - n[1][0], n[0][1] - n[1][1]); }, two = P.size === 2, g = two ? gap() : 0; x += (e.clientX - a[0]) / P.size; y += (e.clientY - a[1]) / P.size; a[0] = e.clientX; a[1] = e.clientY; if (two && g) { const n = [...P.values()]; zoom((n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2, gap() / g); } keepIn(); place(); };
+    hold.onpointerup = hold.onpointercancel = e => { if (pen1 && pen1.id === e.pointerId) penStop(); P.delete(e.pointerId); };
+    hold.addEventListener("contextmenu", e => { if (inking) e.preventDefault(); });
     function zoom(px, py, k) { const o = z; z = Math.max(.22, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
     hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
@@ -181,7 +183,7 @@
       floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; tabs.hidden = open === "choose" || !FLOORS.length;
       for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-selected", +b.dataset.f === floor ? "true" : "false");
       low.hidden = !floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
-      layBuild(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
+      layBuild(); inkPaint(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
     }
     tabs.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) showFloor(+b.dataset.f); });
     /* the gravediggers' map over floor 2: dragged, turned a quarter at a time, settling when it lies on the real ground */
@@ -199,6 +201,30 @@
     function place2() { if (!gl) return; gl.c.style.left = gl.x - gl.size / 2 + "px"; gl.c.style.top = gl.y - gl.size / 2 + "px"; gl.c.style.transform = `rotate(${gl.q * 90}deg)`; gl.turn.style.left = gl.x + gl.size / 2 + 6 + "px"; gl.turn.style.top = gl.y - gl.size / 2 + "px"; }
     function settle() { const f = fit(gl.F), x = gl.F.box[0] + (gl.x - f.x0) / f.k, y = gl.F.box[1] + (gl.y - f.y0) / f.k; hooks.crownLine(gl.id, x, y, gl.q, ok => { if (ok) { if (hooks.sound) hooks.sound("paper-fold"); layBuild(); } }); }
     function layTick() { if (floor === 1 && hooks.crownMap) { const G = hooks.crownMap(), has = !!G, lined = G && G.lined; if ((has && !lined) !== !!gl || (lined && !lay2.querySelector(".pp-x"))) layBuild(); } }
+
+    /* ---- your own pencil on the map (Ric, 2026-12-03: "Mobile and pc need an option to mark your map"; asked how, he
+       chose a pencil drawn freely, kept "only for this game") ----
+       Mark the map puts the pencil out: one finger or the left button draws, two fingers or the right button still move
+       and zoom the map. Rub out takes away a whole line it touches, Undo takes back the last line or rubbing. Each floor's
+       map keeps its own lines, in the sheet's own measure so they move and zoom with it, and they are kept for the game
+       you are in (world.game) and nothing else: a new game, or another server, starts with a clean map. They are the
+       player's own pencil on their own paper, so they are not the world's and go through no act. */
+    const ink = $(".pp-ink"), pen = $(".pp-pen"), NS = "http://www.w3.org/2000/svg"; let inking = false, penTool = "pencil", pen1 = null, inkOf = { game: null };
+    const inkGame = () => { if (inkOf.game !== world.game) inkOf = { game: world.game, f: [[], [], [], []], undo: [] }; return inkOf; }, inks = () => inkGame().f[floor] || (inkOf.f[floor] = []);
+    const onPaper = e => { const r = paper.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / z * 10) / 10, Math.round((e.clientY - r.top) / z * 10) / 10]; };
+    function inkD(p) { let d = `M${p[0]} ${p[1]}`; if (p.length < 4) return d + "l.1 0"; for (let i = 2; i + 3 < p.length; i += 2) d += `Q${p[i]} ${p[i + 1]} ${(p[i] + p[i + 2]) / 2} ${(p[i + 1] + p[i + 3]) / 2}`; return d + `L${p[p.length - 2]} ${p[p.length - 1]}`; }
+    function inkLine(s) { const e = document.createElementNS(NS, "path"); e.setAttribute("d", inkD(s.p)); e.setAttribute("class", s.t); s.el = e; return e; }
+    function inkPaint() { ink.textContent = ""; for (const s of inks()) ink.append(inkLine(s)); }
+    function rubAt(q) { const L = inks(), reach = 14 / Math.pow(z, .8); for (let i = L.length - 1; i >= 0; i--) { const p = L[i].p; for (let k = 0; k < p.length; k += 2) if (Math.hypot(p[k] - q[0], p[k + 1] - q[1]) < reach) { inkOf.undo.push({ f: floor, s: L[i], i }); L.splice(i, 1); inkPaint(); break; } } }
+    function penDown(e) { const q = onPaper(e); pen1 = { id: e.pointerId }; if (penTool === "rub") return rubAt(q); pen1.s = { t: penTool, p: q }; inks().push(pen1.s); inkOf.undo.push({ f: floor, s: pen1.s }); ink.append(inkLine(pen1.s)); if (hooks.sound) hooks.sound("pencil"); }
+    function penMove(e) { const q = onPaper(e); if (penTool === "rub") return rubAt(q); const p = pen1.s.p; if (Math.hypot(q[0] - p[p.length - 2], q[1] - p[p.length - 1]) < 1.6 / z) return; p.push(q[0], q[1]); pen1.s.el.setAttribute("d", inkD(p)); }
+    /* a second finger landing means the map is being moved: a line only just begun was the first finger of that */
+    function penStop(moved) { const s = pen1 && pen1.s; pen1 = null; if (!moved || !s || s.p.length > 12) return; const L = inks(), i = L.indexOf(s); if (i >= 0) L.splice(i, 1); const u = inkOf.undo; if (u.length && u[u.length - 1].s === s) u.pop(); inkPaint(); }
+    function penBar() { map.classList.toggle("inking", inking); for (const b of pen.querySelectorAll("[aria-pressed]")) b.setAttribute("aria-pressed", b.dataset.pen === penTool ? "true" : "false"); }
+    pen.addEventListener("pointerdown", e => e.stopPropagation());
+    pen.addEventListener("click", e => { const b = e.target.closest("[data-pen]"); if (!b) return; const d = b.dataset.pen;
+      if (d === "on" || d === "off") inking = d === "on"; else if (d === "undo") { const u = inkGame().undo.pop(); if (u) { const L = inkOf.f[u.f]; if (u.i == null) { const i = L.indexOf(u.s); if (i >= 0) L.splice(i, 1); } else L.splice(Math.min(u.i, L.length), 0, u.s); if (u.f !== floor) showFloor(u.f, true); inkPaint(); } } else penTool = d;
+      penBar(); });
 
     /* ---- the books ---- */
     function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
@@ -286,6 +312,7 @@
       if (what === "map" || what === "choose") {
         z = Math.min(1.15, Math.max(.34, Math.min(innerWidth * .94 / PW, innerHeight * (what === "choose" ? .74 : .86) / PH))); if (innerWidth < 700) z = .37; x = (innerWidth - PW * z) / 2; if (innerWidth < 700) x = innerWidth / 2 - PW * z * .554; y = (innerHeight - PH * z) / 2 + (what === "choose" ? 14 : 0);
         if (innerWidth < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = innerWidth / 2 - a * z; y = innerHeight / 2 - b * z; }
+        inking = false; pen1 = null; penBar();
         showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }

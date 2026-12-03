@@ -1135,6 +1135,14 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **Multiplayer only, for now.** The prize menu comes before going in on a server, and none of the crown's places
   answer until somebody leads it, so single player is exactly as it was. One leads and any others may aid; the other
   four prizes are on the menu, greyed, not built.
+- **The letter leads to the page it encloses** (Ric, 2026-12-03: "When you read the letter. It should take you to the
+  next page the one he said he leaves with you. Otherwise you don't know where you should spawn"). Going in on the
+  crown, the letter's button is "Read the page he enclosed", the confession's is "Choose where to go in", then the way
+  in (`prizeMenu` in index.html; `show`'s fourth argument is the button's words).
+- **The prize page is slips of paper** (Ric, 2026-12-03: "needs prettied up. Like way nicer to see and use on
+  mobile"): each prize a card of the letter's paper, its difficulty as one to three dots, a red seal on the one you
+  lead or aid, the unbuilt ones greyed and shorter on a phone; Back and Go in sit in a bar that stays at the foot of
+  the screen, so going in never needs a scroll.
 - **Every map is in the pack from the start, and only the first shows where you are** (Ric, 2026-12-03). The floor
   tabs on the folding map draw floors 2 to 4 from `map/floors.js`.
 - **Answers come from the game number** (`Ground.h32`), kept in the crown's state so a save carries them: which skull
@@ -1316,6 +1324,23 @@ KONDRITE's recordings-only rule binds this game; don't invent that restriction e
   is one real take at changed rates; the wax box, harpsichord and fiddle are excerpts; the hooded men's whisper-yell
   waits on a take Ric likes. Dedicated careful and concrete takes, exact material layers and final casting stay
   unchecked in the checklist. The choice of recordings is still Claude's until Ric's ear replaces one.
+
+### Your own pencil on the map (2026-12-03)
+
+Ric: "Mobile and pc need an option to mark your map"; asked how, he chose a pencil drawn freely, kept "only for this
+game". **Mark the map**, above Put away, puts the pencil out: one finger or the left button draws, two fingers or the
+right button still move and zoom; Pencil, Red, Rub out (takes away a whole line it touches), Undo (the last line or
+rubbing), Done. Each floor's map keeps its own lines, in the sheet's own measure so they move and zoom with it. They
+are kept for the game you are in (`world.game`, a read-only getter on the world) and a new game or server starts
+clean. They are the player's own pencil on their own paper, not the world's, so they go through no `act` and are not
+in `save`. A line only just begun when a second finger lands is taken back: that finger was the start of a pinch.
+
+### Polished (2026-12-03)
+
+Ric: "I don't really like the square boxes. It all needs polished. Like way more polished"; asked which, he picked
+the buttons and the prize cards. The buttons are pills: dark glass with a warm rim for the ordinary ones, candle brass
+for the one that moves you on (Go in, Done); the floor tabs are one pill with the floor you are on in paper. All of it
+is one block at the foot of index.html's style, "Polished".
 
 ## The map
 

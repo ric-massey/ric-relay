@@ -20,7 +20,7 @@
 
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
-    let open = null, item = null, onGo = null, drag = null;
+    let open = null, item = null, onGo = null, drag = null, closeAs = null;
     const W = () => H.world(), C = () => W().crown, S = () => C().state, me = () => W().me;
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !open) return; const d = b.dataset;
       if (d.x === "close") return away();
@@ -38,16 +38,18 @@
     el.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); away(); } }, true);
 
     function frame(cls, inner, close = "Put it away") { el.hidden = false; el.className = "cr " + cls; el.innerHTML = `<div class="cr-in">${inner}</div><button class="cr-close" data-x="close">${close}</button>`; }
-    function away() { if (!open) return; open = null; item = null; el.hidden = true; el.innerHTML = ""; drag = null; if (H.closed) H.closed(); }
-    function show(what, it, go) { open = what; item = it || null; onGo = go || onGo; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
+    function away() { if (!open) return; open = null; item = null; closeAs = null; el.hidden = true; el.innerHTML = ""; drag = null; if (H.closed) H.closed(); }
+    function show(what, it, go, label) { open = what; item = it || null; onGo = go || onGo; closeAs = label || null; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
 
     /* Screen 2: the prizes, who leads and who aids each, and Go in. */
     function prizes() {
       const st = S(), p = me(), name = id => { const q = W().players[id]; return esc(q && q.name || (id === p.id ? "You" : "Somebody")); }, mine = C().on(p);
       const cards = C().PRIZES.map(z => { const q = st.prizes[z.id], lead = q.lead != null ? name(q.lead) : "— nobody yet", here = q.lead === p.id || q.aid.includes(p.id);
         const btn = here ? `<button data-prize="${z.id}" data-how="off">Step off</button>` : !z.built ? `<span class="cr-soon">Not ready yet</span>` : q.lead == null ? `<button data-prize="${z.id}" data-how="lead">Lead</button>` : `<button data-prize="${z.id}" data-how="aid">Aid</button>`;
-        return `<div class="cr-card${here ? " on" : ""}"><h3>${z.name}</h3><p class="cr-lv">${z.level}</p><p>${z.line}</p><p class="cr-who">Led by: ${lead}${q.aid.length ? `<br>Aiding: ${q.aid.map(name).join(", ")}` : ""}</p>${btn}</div>`; }).join("");
-      frame("prizes", `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc(W().players[st.won.by] && W().players[st.won.by].name || "Somebody")} brought it up.</p>` : ""}</div>`, "Back");
+        const pips = { Easy: 1, Medium: 2, Hard: 3 }[z.level] || 2, lv = `<span class="cr-lv">${[1, 2, 3].map(k => `<i class="${k <= pips ? "on" : ""}"></i>`).join("")} ${z.level}</span>`;
+        const who = !z.built ? "" : `<p class="cr-who">${q.lead != null ? `Led by <b>${lead}</b>` : "Nobody leads it yet"}${q.aid.length ? `<br>Aiding: <b>${q.aid.map(name).join(", ")}</b>` : ""}</p>`;
+        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
+      frame("prizes", `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="cr-btn" data-x="close">Back</button><button class="cr-btn first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc(W().players[st.won.by] && W().players[st.won.by].name || "Somebody")} brought it up.</p>` : ""}</div>`, "Back");
       el.querySelector(".cr-close").dataset.x = "close";
     }
     /* The papers, on paper. */
@@ -140,7 +142,7 @@
     }
     function paint() {
       if (!open) return; const t = item;
-      if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter()); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t));
+      if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; note(cur); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);

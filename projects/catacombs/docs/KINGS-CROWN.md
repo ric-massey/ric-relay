@@ -116,6 +116,9 @@ The other four cards (their lines are drafts too):
 
 ### Screen 3. The letter
 
+**Changed 2026-12-03, after Ric played it**: putting the letter away now opens the page it encloses (the confession),
+and putting that away opens the way in. Ric: "Otherwise you don't know where you should spawn."
+
 **Settled** (2026-12-02): somebody hired you, and getting out with the prize is taking it back to them. Ric
 (2026-12-03): "a letter is the next thing you see from the guy hiring you."
 
