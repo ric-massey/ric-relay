@@ -62,8 +62,9 @@
        often somebody running; they hear at shorter ranges and see a light at `light` m, and each carries a shaded lantern
        (in `lights`) that shows him from much further; their face comes up at most once in `face` s, and only within
        `close` m (or when they kill you). Was: hear 20/11/5, light 12, a shot every 2 s that always hit, the face whenever
-       you had not seen one for 30 s. All chosen. */
-    hooded: { pairs: 3, walk: 1, hear: { run: 12, walk: 7, careful: 3 }, light: 8, aim: 1.2, again: 3.5, hit: .85, miss: .3, far: 20, face: 300, close: 8, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
+       you had not seen one for 30 s. All chosen, but `harm`: a round does 75 of your 100 (Ric, 2026-12-02; it was the
+       0.36 every blow did), and `rounds` is what is left in his rifle when he falls (TODO.md, 1). */
+    hooded: { harm: .75, rounds: 4, pairs: 3, walk: 1, hear: { run: 12, walk: 7, careful: 3 }, light: 8, aim: 1.2, again: 3.5, hit: .85, miss: .3, far: 20, face: 300, close: 8, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
     priest: { door: 4, rise: 2.5, loose: 30, speed: 2.4, rest: 1.2, again: 20 * 60 },
     /* Batch 5: the ones who come to you alone. The wisp (27), the Borrowed (34) and the red one (37) on a looser clock of
        their own, every 20 to 40 minutes, never in the five minutes either side of a real scare; and the one who hums (53),
@@ -422,7 +423,10 @@
       for (const m of state.cataphiles) if (m.level === p.level && m.phase !== "flee" && inArc(m.x, m.y, .25)) { Object.assign(m, { phase: "flee", t: 0, from: p.id }); hit.push("cataphile"); }
       for (const m of state.acolytes.slice()) if (m.level === p.level && inArc(m.x, m.y, .25)) { state.acolytes.splice(state.acolytes.indexOf(m), 1); if (seat[m.name]) seat[m.name].dead = w.now() + 3600; w.drop1(p.level, m.x, m.y, "candle", { left: .5, lit: false }); hit.push("acolyte"); }
       // a hooded man hit goes down dead for an hour; the demon turns on whoever hit it
-      for (const m of state.hooded) if (!m.dead && m.level === p.level && inArc(m.x, m.y, .25)) { m.dead = w.now() + MOBS.hooded.dead; hit.push("hooded"); }
+      // and the first time each is killed, his rifle is left where he fell with 4 rounds in it (Ric, 2026-12-02: "if you kill a
+      // hooded guy you should be able to take his weapon"; "killing a hooded guy is also suppose to be huge"). Once each, or
+      // six men coming back every hour would make guns common.
+      for (const m of state.hooded) if (!m.dead && m.level === p.level && inArc(m.x, m.y, .25)) { m.dead = w.now() + MOBS.hooded.dead; hit.push("hooded"); if (!m.gave) { m.gave = true; w.drop1(m.level, m.x, m.y, "rifle", { loaded: MOBS.hooded.rounds }); events.push({ type: "hoodedgun", who: p.id }); } }
       for (const d of state.demon) if (d.level === p.level && d.phase === "loose" && inArc(d.x, d.y, .4)) { d.prey = p.id; hit.push("demon"); }
       // the Borrowed: try to kill him and he is not there
       for (const m of state.borrowed.slice()) if (m.who === p.id && inArc(m.x, m.y, .25)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); hit.push("nothing"); }
@@ -668,7 +672,7 @@
        bolt-action rifles. Six of them, walking in twos, burning crosses as they go: charred on the floor, warm ash minutes
        old, a glow fresher still. About once an hour all six meet round a burning cross and chant ten minutes, and then
        nobody walks the district; walk in on it and all six shoot. A pair hears you at the usual distances and sees a
-       light in front of them from 8 m: it aims 1.2 s, then fires one round, and a round that hits is one blow. They will not leave their
+       light in front of them from 8 m: it aims 1.2 s, then fires one round, and a round that hits does 75 of your 100. They will not leave their
        district. Killed, they stay dead an hour, then two new ones come down. ---- */
     function tickHooded(dt) {
       const H = MOBS.hooded, own = seat.hooded; if (!own) return; const l = w.levels[own.level];
@@ -692,7 +696,7 @@
           m.dir = Math.atan2(q.y - m.y, q.x - m.x); m.aim -= dt; if (m.aim > 0) continue; m.aim = H.again;
           const d = Math.hypot(q.x - m.x, q.y - m.y);
           if (w.open(m.level, m.x, m.y, q.x, q.y) && d < 25) { const chance = Math.max(H.miss, H.hit - (H.hit - H.miss) * d / H.far) * (q.speed > 2 ? .75 : 1);
-            if (w.rnd() < chance) { w.hurt(q, R.blow, m.dir); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: q.x, ty: q.y, t: w.now() });
+            if (w.rnd() < chance) { w.hurt(q, H.harm, m.dir); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: q.x, ty: q.y, t: w.now() });
               if (q.dead || (d < H.close && w.now() - (q.hoodedFace || -1e9) > H.face)) { q.hoodedFace = w.now(); closeup(q, 8); } }
             else { const a = m.dir + (w.rnd() < .5 ? -1 : 1) * (.06 + .1 * w.rnd()); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: m.x + Math.cos(a) * (d + 3), ty: m.y + Math.sin(a) * (d + 3), t: w.now(), miss: true }); events.push({ type: "missed", who: q.id }); } }
           continue; }

@@ -474,6 +474,12 @@ void main(){
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
       const size = o => { if (!o.climb) return 1; const u = 1 - o.climb / R.climb, sm = v => v * v * (3 - 2 * v); return u < .5 ? (o.climbDown ? 1 - .45 * sm(u * 2) : 1 + .4 * sm(u * 2)) : (o.climbDown ? 1.4 - .4 * sm(u * 2 - 1) : .55 + .45 * sm(u * 2 - 1)); };
       for (const o of world.players) if (o.level === p.level && !o.out) { const b = o === p ? 1 : bright(p, o.x, o.y, li); if (b > .02) putS(paint.person(o, R, t, (o === p ? (world.lightOf(o) > 0 ? 1 : Math.max(.34, Math.min(.9, bright(p, o.x, o.y, li)))) : b) * (p.climb ? Math.max(.1, shut) : 1)), o.x, o.y, size(o)); }
+      /* With a gun out, a line from you to where a round would go: the first thing in the way, or the wall (Ric, 2026-12-02:
+         "if you have a weapon out it should have a line to as far as you can see of where the bullet will hit"). It is
+         `aim` in core.js, the same that `fire` uses, so the line is the shot. Yours only: it is what you know, not a light. */
+      if (p.arm && R.arms[p.arm] && R.arms[p.arm].gun && !p.dead && !p.out && !p.climb && world.aim) { const a = world.aim(p), x0 = p.x / MM - gx, y0 = p.y / MM - gy, x1 = a.x / MM - gx, y1 = a.y / MM - gy;
+        ctx.save(); ctx.globalAlpha = .55 * shut; ctx.strokeStyle = "rgb(210,60,40)"; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = .9 * shut; ctx.fillStyle = "rgb(230,80,50)"; ctx.fillRect(Math.round(x1) - 1, Math.round(y1) - 1, 3, 3); ctx.restore(); }
       /* everybody else's name over them while you can see them (Ric, 2026-12-02); yours you know. Page text, not the canvas:
          the canvas is a few pixels a metre blown up, and a name drawn on it came out a smudge. */
       const shown = new Set();

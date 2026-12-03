@@ -183,14 +183,66 @@ How many floors and how much tunnel there are is now "Four floors" below; what f
   painted on bones except at the bottom.
 - **Lights**: candles, lamps, a television and the end throw their own light, each its colour, four at
   a time, and a candle flickers on its own. Dust hangs in the beam (not with Steady light on).
-- **Weapons** are a crowbar, a quarryman's pick, a knife and an iron bar. They are found by searching
-  (below), never lying loose. E picks up one somebody dropped and it hangs from the loop on the pack; one at a time, and
-  picking up another drops the first. Space or right click swings it (Swing on a phone, shown only
-  while carrying). It lands a moment after the swing starts, in an arc where he looks, and hurts
-  anybody in it; a swing is heard (4 to 10 m). **The thing cannot be killed**: hit, it runs; hit for a
-  whole person's worth, it goes for two to three and a half minutes. Dying drops what you carried.
-  What lies where is this world's own dice (`game`), so the tunnels stay the same and what is in
-  them changes, as Ric said. Reach, arc, timing and harm are `RULES.arms`, chosen, not measured.
+- **Weapons** are a knife, a crowbar, an iron bar, a quarryman's pick and a sledgehammer, found by searching (below),
+  never lying loose, and the baseball bat, only ever traded from a cataphile. E picks up one somebody dropped and it
+  hangs from the loop on the pack; one at a time, and picking up another drops the first. Space or right click swings
+  it (Swing on a phone, now always shown, since with nothing on the loop you swing your fists). It lands a moment after
+  the swing starts, in an arc where he looks, and hurts anybody in it; a swing is heard (2 to 12 m). **The thing cannot
+  be killed**: hit, it runs; hit for a whole person's worth, it goes for two to three and a half minutes. Dying drops
+  what you carried. What lies where is this world's own dice (`game`), so the tunnels stay the same and what is in
+  them changes, as Ric said.
+
+### Every weapon (2026-12-02, TODO.md "In order" 1)
+
+Ric's answers, built the same day ("build all of 1 please"); `test/weapons.test.mjs` holds all of it.
+
+- **The longer the wind-up, the harder the hit, and every swung weapon does the same damage a second** (Ric: "all of
+  them except for the gun need to have the same dps"; "if you cant dodge them then they cant do much damage", with a
+  reaction time of about 0.25 s and the connection's delay on top). 40 a second; wind-up is damage × 0.0062 s.
+  Knife 20, pick 65 at 0.4 s and sledgehammer 98 are Ric's numbers; the rest follow from the rule. Anything over 70
+  winds up at least 0.5 s. You have 100.
+
+  | | damage | wind-up | recovery | a swing every | reach | heard from |
+  |---|---|---|---|---|---|---|
+  | fists | 10 | 0.10 | 0.40 | 0.50 s | 0.6 m | 2 m |
+  | knife | 20 | 0.12 | 0.38 | 0.50 s | 0.72 m | 4 m |
+  | bat | 30 | 0.19 | 0.56 | 0.75 s | 1.05 m | 8 m |
+  | crowbar | 35 | 0.22 | 0.66 | 0.88 s | 1.0 m | 9 m |
+  | iron bar | 40 | 0.25 | 0.75 | 1.00 s | 1.08 m | 9 m |
+  | pick | 65 | 0.40 | 1.23 | 1.63 s | 1.15 m | 10 m |
+  | sledgehammer | 98 | 0.60 | 1.85 | 2.45 s | 1.25 m | 12 m |
+
+- **Fists** do 10 (Ric) and are slower than the rest, 20 a second, so bare hands never match a weapon. A punch is the
+  fist drawn back and thrown straight out.
+- **The sledgehammer knocks you down for 1.5 s** (Ric): flat on the floor, no moving or swinging, then up. Its
+  recovery is longer than that, so one sledge cannot land twice before you are up. It goes further back before it
+  comes over than the lighter ones.
+- **Guns.** A round does 75 (Ric), the hooded men's included (theirs did 36, the blow every monster does). With a gun
+  on the loop **a line runs from you to where the round would go**, the first body in the way or the wall, up to 60 m
+  (Ric: "a line to as far as you can see of where the bullet will hit"). It is `aim` in `core.js`, the same function
+  `fire` uses, so the line is the shot: no dice, no spread. Yours only. Each shot is **a second of raising the gun**
+  (Ric: "a 1 sec animation of you raising the gun"), round by his left, out straight, a kick and a flash, held a moment
+  and lowered. The tracer and the bang are the hooded men's own (`mobs.js` `shots`), and **a shot is heard 100 m off**
+  (Ric suggested it; a pistol is about 160 dB and stone carries it further than open air): the sound's range, and the
+  thing's hearing. An empty gun is loaded from the pack (2.2 s, as many as it holds), and clicks if there are none.
+  Three guns, one kind of round:
+  - the **pistol** (holds 8), only in floor 4's chests, one chest in four (Ric: "maybe only on level 4 in a few chests
+    … 25% chance"), with 0 to 2 rounds in it. Floor 4 has about five chests, so a game has one or two.
+  - the **bolt-action rifle** (holds 5), off a hooded man you kill, with 4 rounds in it (Ric: "if you kill a hooded guy
+    you should be able to take his weapon"). Once a man: they come back after an hour, and six rifles an hour would
+    make guns common.
+  - the **revolver** (holds 6), won at the roulette table with 2 rounds. The table is not built, so nothing gives it
+    yet. The pistol's floor and the hooded men are the two exceptions to "guns only on floor 4" (Ric).
+- **Rounds** turn up loose, more often than guns, **at most 10 carried** (Ric), counted in one place in the pack like
+  matches. Only where they fit (Ric: "they shouldnt be in every bin they should be in certain areas that fit the
+  areas"): on the dead and in their bags (floors 2 to 4), more in the war's bunkers on floor 3, and in floor 4's chests
+  and bags; never in skeletons, buckets, barrels or carts, never on the first floor. `RULES.ammo` is tuned so **about
+  half of runs see rounds before they find a gun** (Ric: "a 50/50 chance on seeing beofre you get a gun"): the test
+  walks twelve games forty times each, 18 things searched a floor and floor 4 until the gun, and gets 49%.
+- **Same in single player and multiplayer**: one set of rules, through `act` like every other action.
+- **Not done**: monsters have no health yet (TODO.md "In order" 2 asks first), so against them any hit does what any
+  hit did; no new sounds for loading, an empty click or the sledge (Ric chooses recordings); the revolver waits on the
+  table.
 
 ### Districts, so you know roughly where you are (2026-11-30)
 
@@ -761,7 +813,8 @@ The deeper floors:
   7, careful steps at 3, and sees a light in front of it from 8 m (was 20/11/5 and 12), and each carries a shaded
   lantern, so somebody looking their way sees them well before that. Aim 1.2 s first. The gunshot is now one round:
   the last of the MP5 recording, the only one that rings out alone (`tools/build-sounds.py`, 1.64 s for 0.65 s). They never
-  follow you past their district. A swing kills one; he stays dead an hour. Their close-up when they kill you, or when
+  follow you past their district. A round of theirs does 75 of your 100 (since 2026-12-02; "Every weapon", above). A
+  swing kills one; he stays dead an hour, and the first time each falls he leaves his rifle with 4 rounds in it. Their close-up when they kill you, or when
   a round hits you within 8 m, at most once in five minutes (before, it came at every round if you had not seen them
   for 30 s). The arms room is not built yet.
 - **The priest** (10) **and his demon** (46): one chapel on the fourth floor. A black vestment with a gold cross upside

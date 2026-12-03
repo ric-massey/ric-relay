@@ -53,7 +53,7 @@
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
        takes four (the kit, chalk, batteries, matches). A kit, a page, a headlamp and a lantern each keep a place of their
        own: they are each different. Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
-    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk"],
+    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds"],
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -72,16 +72,43 @@
        The lives are chosen, not measured. */
     prints: 240, wetSteps: 14, mudSteps: 10, dries: 45, life: { mud: 2.5, dust: 1 },
     ripple: 2.2, rippleSpeed: .30,    // a ring from a step in water: s it lasts, m/s it spreads (small water waves go about this fast)
-    /* What can be found down there and swung. reach in m, arc in rad, wind and
-       rest in s, harm a share of somebody, and how far off it is heard, in m. */
+    /* What can be found down there and swung, and the guns. reach in m, arc in rad, wind and rest in s, harm a share
+       of somebody (out of his 100), and how far off it is heard, in m.
+       Ric, 2026-12-02 (TODO.md, "In order" 1): the longer the wind-up, the harder the hit, and every swung weapon does
+       the same damage a second ("all of them except for the gun need to have the same dps"); "if you cant dodge them
+       then they cant do much damage", and people react in about 0.25 s, with the connection's delay on top. So
+       harm / (wind + rest) is `dps` for every one (test/weapons.test.mjs holds it), and wind is harm x 0.62 s (what puts
+       the pick, his number, at 0.4 s). Knife 20, pick 65 and the sledgehammer's 98 are his; the rest follow from the
+       rule. Anything over 70 winds up at least 0.5 s. The sledge knocks whoever it hits down for `fell` s, and its rest
+       is longer than that, so it cannot land twice on somebody before they are up. */
+    dps: .4,
+    fists: { name: "fists", reach: .6, arc: 1.0, wind: .1, rest: .4, harm: .1, noise: 2 },   // his 10; slower than the rest (20 a second) so bare hands never match a weapon
     arms: {
-      crowbar: { name: "crowbar", reach: 1.0, arc: 1.5, wind: .2, rest: .6, harm: .34, noise: 9 },
-      pick: { name: "quarryman's pick", reach: 1.15, arc: 1.2, wind: .34, rest: .95, harm: .5, noise: 10 },
-      knife: { name: "knife", reach: .72, arc: 1.1, wind: .09, rest: .34, harm: .22, noise: 4 },
+      knife: { name: "knife", reach: .72, arc: 1.1, wind: .12, rest: .38, harm: .2, noise: 4 },
       // only ever had from a cataphile (Ric, 2026-12-02: "sometimes they will trade a bone for a bat"); not in any search table
-      bat: { name: "baseball bat", reach: 1.05, arc: 1.6, wind: .24, rest: .7, harm: .3, noise: 8 },
-      bar: { name: "iron bar", reach: 1.08, arc: 1.4, wind: .26, rest: .7, harm: .38, noise: 9 }
+      bat: { name: "baseball bat", reach: 1.05, arc: 1.6, wind: .19, rest: .56, harm: .3, noise: 8, trade: true },
+      crowbar: { name: "crowbar", reach: 1.0, arc: 1.5, wind: .22, rest: .655, harm: .35, noise: 9 },
+      bar: { name: "iron bar", reach: 1.08, arc: 1.4, wind: .25, rest: .75, harm: .4, noise: 9 },
+      pick: { name: "quarryman's pick", reach: 1.15, arc: 1.2, wind: .4, rest: 1.225, harm: .65, noise: 10 },
+      sledge: { name: "sledgehammer", reach: 1.25, arc: 1.3, wind: .6, rest: 1.85, harm: .98, noise: 12, fell: 1.5 },
+      /* Guns (Ric, 2026-12-02). A round does 75. Every shot is a second of raising the gun (`wind`), then the round goes
+         where the line drawn from you says: the first thing along it, or the wall. Heard 100 m off. None is found loose
+         or in an ordinary search: the pistol only in floor 4's chests (`gunChest`), the rifle only off a hooded man you
+         killed (4 rounds in it), the revolver only won at the roulette table (2 in it; the table is not built). They
+         take one kind of round, carried in the pack, at most `rounds.most`. */
+      pistol: { name: "pistol", gun: true, wind: 1, rest: .35, harm: .75, noise: 100, holds: 8 },
+      rifle: { name: "bolt-action rifle", gun: true, wind: 1, rest: 1.2, harm: .75, noise: 100, holds: 5 },
+      revolver: { name: "revolver", gun: true, wind: 1, rest: .5, harm: .75, noise: 100, holds: 6 }
     },
+    // how far the line and a round go, in m ("as far as you can see"), s to load a gun from the pack, and the most rounds
+    // carried. One chest in four on floor 4 has a pistol in it, with 0 to 2 rounds loaded
+    gunRange: 60, rounds: { most: 10, load: 2.2 }, gunChest: .25,
+    /* Loose rounds (Ric, 2026-12-02: "they shouldnt be in every bin they should be in certain areas that fit the areas
+       and they should be something you have a 50/50 chance on seeing beofre you get a gun"). Only where somebody with a
+       gun would have been: on the dead and in their bags, and in the war's bunkers; on floor 4, where the guns are. The
+       chance a thing has some, 1 to 4 rounds; tuned so about half of runs see rounds before a gun
+       (test/weapons.test.mjs walks it). Never in skeletons, buckets, barrels or carts. */
+    ammo: { body: .08, bag: .03, war: { body: .15, bag: .1, chest: .15, crate: .12, trash: .04, mattress: .06 }, deep: { chest: .12, bag: .08 } },
     /* Weapons are not lying about (Ric, 2026-11-30: "stuff that you can search through ... so you can
        find weapons. And they need to be hard to find"). They are found by searching, and seldom. */
     slot: 1, slotDark: 2,             // s to turn over each place in something, one at a time, with a light and without
@@ -158,14 +185,14 @@
       const p = { id: players.length, level: 0, x: entrances[0].x, y: entrances[0].y, look: 2.6, body: 2.6, vx: 0, vy: 0, wx: 1, wy: 0, speed: 0, lamp: true, walked: 0, gait: 0, steps: 0,
         squeeze: false, axis: 0, face: 0, up: 1, going: 0, went: false, ex: 0, ey: 0, idle: 0,
         out: !!opts.above, way: entrances[0].id, climb: 0, climbTo: 0, dead: 0, off: 0, dread: 0, deaths: 0,
-        hp: 1, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
+        hp: 1, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
       restock(p); players.push(p); return p;
     }
     const me = join();
     /* Come down one of the shafts. */
     function goDown(p, id) {
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
-      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
+      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
       restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
@@ -234,9 +261,12 @@
     // declared, not assigned, because going in (`restock`) asks them before this line is reached
     function placeOf(t) { return RULES.stack.includes(t.what) ? t.what : t.id; }
     function placesIn(p) { return new Set(p.bag.map(placeOf)).size; }
-    function room(p, what) { return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || placesIn(p) < RULES.bagSize; }
+    function room(p, what) { if (what === "rounds") { const b = p.bag.find(t => t.what === "rounds"); return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize; } return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || placesIn(p) < RULES.bagSize; }
     /* Into the pack: matches go into the box he has, everything else in with its kind or a place of its own. */
-    function pack(p, t) { if (t.what === "matches") { const b = p.bag.find(q => q.what === "matches"); if (b) { b.n += t.n; return b; } } p.bag.push(t); return t; }
+    function pack(p, t) {
+      // rounds are counted, as matches are, and no more than `rounds.most` carried: what does not fit is left in t
+      if (t.what === "rounds") { const b = p.bag.find(q => q.what === "rounds"), most = RULES.rounds.most, k = Math.min(t.n, most - (b ? b.n : 0)); t.n -= k; if (b) { b.n += k; return b; } const n = fresh("rounds", { n: k }); if (k) p.bag.push(n); return n; }
+      if (t.what === "matches") { const b = p.bag.find(q => q.what === "matches"); if (b) { b.n += t.n; return b; } } p.bag.push(t); return t; }
     /* What a thing found down there has left in it, by a number 0 to 1 from the dice: a kit partly used, a few matches, a
        candle burnt down some way, a flask partly full, a lantern with a little oil, a headlamp on part of a set. */
     const more = (what, u) => ({ cross: { left: 1 }, kit: { left: RULES.kit * (.3 + .7 * u) }, matches: { n: 3 + Math.floor(u * 13) }, candle: { left: .35 + .65 * u, lit: false },
@@ -273,7 +303,7 @@
     function trade(p, want, give) {
       const k = p.bag.findIndex(t => t.what === want && t.id !== p.use && t.id !== p.swapFor); if (k < 0) return false; const was = p.bag.splice(k, 1)[0];
       if (!RULES.arms[give] && !room(p, give)) { p.bag.splice(k, 0, was); return false; }
-      if (RULES.arms[give]) { if (p.arm) drop(p); p.arm = give; p.swing = 0; } else { const t = pack(p, fresh(give, more(give, .7))); if (t.lit) t.lit = false; }
+      if (RULES.arms[give]) { if (p.arm) drop(p); p.arm = give; p.loaded = 0; p.swing = 0; } else { const t = pack(p, fresh(give, more(give, .7))); if (t.lit) t.lit = false; }
       return true;
     }
     /* Put something in the pack: a torn-out page, or whatever is handed in. */
@@ -545,7 +575,7 @@
       // out of its range: it is done with you
       if (thing.home && Math.hypot(p.x - thing.home[0], p.y - thing.home[1]) > 40) { leave(20 + rnd() * 30, true); return; }
       // splashing carries further than walking, and a swing further than either
-      const wet = zone(levels[p.level], p.x, p.y).wet && p.speed > .25 ? 1.4 : 1, arm = p.swing > 0 && p.arm ? RULES.arms[p.arm].noise : p.search > 0 ? 5 : 0;
+      const wet = zone(levels[p.level], p.x, p.y).wet && p.speed > .25 ? 1.4 : 1, arm = time - (p.shot || -1e9) < 1 ? RULES.arms.pistol.noise : p.swing > 0 ? armOf(p).noise : p.search > 0 ? 5 : 0;
       const heard = Math.max(arm, (p.speed > 2 ? 20 : p.speed > .9 ? 11 : p.speed > .25 ? 1 : 0) * wet);
       const knows = d < heard;
       if (knows && !thing.home) thing.home = [p.x, p.y];
@@ -619,7 +649,8 @@
        Asked of this world's own dice at each crossing, so it is the same for
        everybody in it. Once picked up it is gone from there; what is dropped
        lies where it fell. */
-    const taken = new Set(), dropped = [], kinds = Object.keys(RULES.arms), searched = new Set();
+    // what can be found by searching: the swung weapons, not the bat (only ever traded) and never a gun (TODO.md, 1)
+    const taken = new Set(), dropped = [], kinds = Object.keys(RULES.arms).filter(k => !RULES.arms[k].gun && !RULES.arms[k].trade), searched = new Set();
     /* What kind of district a spot is in (ground.js, DISTRICTS): how much of its walls are painted, whether there is
        water underfoot, and how much of the writing is old. The surveyed sheet is the way people come: some paint,
        no standing water. The flooded level is under water everywhere. */
@@ -670,13 +701,14 @@
     function drop(p, placed) {
       if (!p.arm) return; const l = levels[p.level], a = p.look + (placed ? .4 : 2.2); let at;
       if (stands(l, p.x, p.y)) { at = [p.x + Math.cos(a) * .3, p.y + Math.sin(a) * .3]; if (l.dist(...at) < .08 || l.ray(p.x, p.y, a, .3) < .3) at = [p.x, p.y]; } else at = outOf(p);
-      if (placed) events.push({ type: "put", who: p.id, what: p.arm }); dropped.push({ kind: "item", id: "d" + dropped.length + ":" + p.id + ":" + (time | 0), what: p.arm, level: p.level, x: at[0], y: at[1], a: p.look }); if (dropped.length > 400) dropped.shift(); p.arm = null;
+      if (placed) events.push({ type: "put", who: p.id, what: p.arm }); dropped.push({ kind: "item", id: "d" + dropped.length + ":" + p.id + ":" + (time | 0), what: p.arm, thing: fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {}), level: p.level, x: at[0], y: at[1], a: p.look }); if (dropped.length > 400) dropped.shift(); p.arm = null; p.loaded = 0; p.load = 0;
     }
     function take(p, o) {
       if (!RULES.arms[o.what] && !room(p, o.what)) { events.push({ type: "full", who: p.id }); return; }
+      if (o.what === "rounds") { const t = o.thing || fresh("rounds", { n: 1 }); o.thing = t; pack(p, t); if (t.n <= 0) { const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id); } events.push({ type: "took", who: p.id, what: "rounds" }); return; }
       const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id);
       if (!RULES.arms[o.what]) { const t = pack(p, o.thing || fresh(o.what, more(o.what, .5))); if (t.lit) { if (!p.use) { p.use = t.id; p.lamp = false; } else t.lit = false; } events.push({ type: "took", who: p.id, what: o.what }); return; }
-      if (p.arm) drop(p); p.arm = o.what; p.swing = 0; events.push({ type: "took", who: p.id, what: o.what });
+      if (p.arm) drop(p); p.arm = o.what; p.loaded = o.thing && o.thing.loaded || 0; p.swing = 0; p.load = 0; events.push({ type: "took", who: p.id, what: o.what });
     }
     /* ---- going through something ----
        Ric, 2026-12-01: "you have to drag the stuff you want into your bag and the slots take a secound to fell each one
@@ -692,6 +724,11 @@
       // weapons are where they always were, and as seldom
       const t = Ground.h32(o.id.length * 131 + (o.x * 100 | 0), o.y * 100 | 0, g * 17 + 11);
       if (t < (RULES.luck[o.search] || 0)) b.slots[Math.floor(at(90) * n)] = fresh(kinds[Math.floor(Ground.h32(o.x * 37 | 0, o.y * 41 | 0, g * 17 + 12) * kinds.length)]);
+      // loose rounds, only where they fit the place (RULES.ammo), in a place of their own; then the gun, so it wins its place
+      const A = RULES.ammo, set = levels[o.level] && levels[o.level].Q ? levels[o.level].Q.setAt(o.x, o.y) : null;
+      const ammo = set === "war" ? A.war[o.search] || 0 : o.level === 3 ? Math.max(A.deep[o.search] || 0, A[o.search] || 0) : o.level >= 1 ? A[o.search] || 0 : 0;
+      if (ammo && at(91) < ammo) b.slots[Math.floor(at(92) * n)] = fresh("rounds", { n: 1 + Math.floor(at(93) * 4) });
+      if (o.level === 3 && o.search === "chest" && at(94) < RULES.gunChest) b.slots[Math.floor(at(95) * n)] = fresh("pistol", { loaded: Math.floor(at(96) * 3) });
       boxes.set(o.id, b); return b;
     }
     /* Filling again. A thing anybody has started on is forgotten once it has been left alone long enough, so the next
@@ -718,19 +755,52 @@
        was on it into that place). Gives what he took, or null. */
     function grab(p, k) {
       const b = p.into && !p.dead && !p.out ? box(p.into) : null; if (!b || !(k >= 0 && k < b.shown) || !b.slots[k]) return null; const t = b.slots[k];
-      if (RULES.arms[t.what]) { b.slots[k] = p.arm ? fresh(p.arm) : null; p.arm = t.what; p.swing = 0; }
+      if (RULES.arms[t.what]) { b.slots[k] = p.arm ? fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {}) : null; p.arm = t.what; p.loaded = t.loaded || 0; p.swing = 0; p.load = 0; }
+      else if (t.what === "rounds") { if (!room(p, "rounds")) { events.push({ type: "full", who: p.id }); return null; } pack(p, t); if (t.n <= 0) b.slots[k] = null; }
       else { if (!room(p, t.what)) { events.push({ type: "full", who: p.id }); return null; } b.slots[k] = null; pack(p, t); }
       events.push({ type: "got", who: p.id, what: t.what }); return t.what;
     }
-    /* Swing whatever is in his free hand. It lands a moment after, where he is looking. */
+    /* What is in his free hand: the weapon on the loop, or his fists (Ric, 2026-12-02: "yes fists it does 10 damage"). */
+    const armOf = p => (p.arm && RULES.arms[p.arm]) || RULES.fists;
+    /* Swing whatever is in his free hand, or raise the gun and fire it. It lands a moment after, where he is looking.
+       A gun with nothing in it is loaded from the pack first (`rounds.load` s), and clicks if there is nothing to load. */
     function swing(p = me) {
-      if (!p.arm || p.swing > 0 || p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy) return false;
-      const A = RULES.arms[p.arm]; p.swing = A.wind + A.rest; p.struck = false; events.push({ type: "swing", who: p.id, what: p.arm }); return true;
+      if (p.swing > 0 || p.load > 0 || p.down > 0 || p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy) return false;
+      const A = armOf(p);
+      if (A.gun && !p.loaded) { const r = p.bag.find(t => t.what === "rounds" && t.n > 0); if (!r) { events.push({ type: "click", who: p.id, what: p.arm }); return false; } p.load = RULES.rounds.load; events.push({ type: "loading", who: p.id, what: p.arm }); return true; }
+      p.swing = A.wind + A.rest; p.struck = false; events.push({ type: "swing", who: p.id, what: p.arm || "fists" }); return true;
+    }
+    /* Where a round from p would go now: along where he looks, to the first body in the way or the wall, `gunRange` at
+       most. The same line is drawn in front of him while a gun is out, so the line is where the round goes. Mobs are
+       asked by a dry run of their own `struck` (a test that only notes, and says no), so nothing is changed by asking. */
+    function aim(p = me) {
+      const l = levels[p.level], c = Math.cos(p.look), s = Math.sin(p.look), wall = l.ray(p.x, p.y, p.look, RULES.gunRange);
+      let best = { d: wall, who: null };
+      const on = (x, y, r) => { const u = x - p.x, v = y - p.y, d = u * c + v * s; if (d <= .05 || d >= best.d) return -1; return Math.abs(u * s - v * c) < r && open(p.level, p.x, p.y, x, y) ? d : -1; };
+      for (const q of players) if (q !== p && !q.out && !q.dead && q.level === p.level) { const d = on(q.x, q.y, RULES.body); if (d > 0) best = { d, who: q }; }
+      if (thing.mode !== "gone" && thing.level === p.level) { const d = on(thing.x, thing.y, .3); if (d > 0) best = { d, who: "thing" }; }
+      if (mobs) mobs.struck(p, (x, y, r) => { const d = on(x, y, r); if (d > 0) best = { d, who: "mob", x, y }; return false; });
+      return { x: p.x + c * best.d, y: p.y + s * best.d, d: best.d, who: best.who, mx: best.x, my: best.y };
+    }
+    function fire(p) {
+      const A = RULES.arms[p.arm], at = aim(p), hits = []; p.loaded = Math.max(0, p.loaded - 1); p.shot = time;
+      if (at.who && at.who !== "thing" && at.who !== "mob") { hurt(at.who, A.harm, p.look); hits.push(at.who.id); }
+      else if (at.who === "thing") { thing.harm = (thing.harm || 0) + A.harm; thing.mode = "flee"; thing.fled = 0; thing.think = 0; thing.held = 1.2; thing.rest = RULES.fist; hits.push("thing"); if (thing.harm >= 1) { thing.harm = 0; leave(120 + rnd() * 90); events.push({ type: "drove", who: p.id }); } }
+      else if (at.who === "mob" && mobs) hits.push(...mobs.struck(p, (x, y) => x === at.mx && y === at.my));
+      // the tracer and the bang are the hooded men's own (mobs.js `shots`), so both sound and look the same
+      if (mobs) mobs.state.shots.push({ level: p.level, x: p.x, y: p.y, tx: at.x, ty: at.y, t: time, who: p.id });
+      events.push({ type: "fired", who: p.id, what: p.arm, x: p.x, y: p.y, level: p.level, targets: hits, left: p.loaded });
+      return hits;
     }
     function strike(p) {
-      const A = RULES.arms[p.arm], hits = [];
+      const A = armOf(p), hits = [];
+      if (A.gun) return fire(p);
       const inArc = (x, y, r) => { const d = Math.hypot(x - p.x, y - p.y); if (d > A.reach + r) return false; const off = Math.abs(wrap(Math.atan2(y - p.y, x - p.x) - p.look)); return off < A.arc / 2 + Math.atan2(r, Math.max(d, .01)) && open(p.level, p.x, p.y, x, y); };
-      for (const q of players) if (q !== p && !q.out && !q.dead && q.level === p.level && inArc(q.x, q.y, RULES.body)) { hurt(q, A.harm, Math.atan2(q.y - p.y, q.x - p.x)); hits.push(q.id); }
+      for (const q of players) if (q !== p && !q.out && !q.dead && q.level === p.level && inArc(q.x, q.y, RULES.body)) {
+        hurt(q, A.harm, Math.atan2(q.y - p.y, q.x - p.x)); hits.push(q.id);
+        // the sledgehammer puts you on the floor (Ric, 2026-12-02: "it should take 1.5 sec to get up")
+        if (A.fell && !q.dead) { q.down = A.fell; q.swing = 0; q.load = 0; q.search = 0; q.into = null; q.vx = q.vy = 0; events.push({ type: "felled", who: q.id, by: p.id }); }
+      }
       if (thing.mode !== "gone" && thing.level === p.level && inArc(thing.x, thing.y, .3)) {
         // it cannot be killed. Hurt enough, it goes, and stays gone a long while
         thing.harm = (thing.harm || 0) + A.harm; thing.mode = "flee"; thing.fled = 0; thing.think = 0; thing.held = 1.2; thing.rest = RULES.fist;
@@ -748,6 +818,10 @@
       p.hit = Math.max(0, p.hit - dt * 2.2);
       if (p.dead) { p.dead -= dt; p.speed = 0; if (p.dead <= 0) goUp(p, "died"); return; }
       if (p.ko > 0) { p.ko -= dt; p.speed = 0; p.vx = p.vy = 0; if (p.ko <= 0) { p.ko = 0; p.hp = 1; p.bleed = 0; events.push({ type: "woke", who: p.id }); } return; }
+      // knocked down by the sledgehammer: on the floor, and getting up
+      if (p.down > 0) { p.down = Math.max(0, p.down - dt); p.speed = 0; p.vx = p.vy = 0; if (!p.down) events.push({ type: "up", who: p.id }); return; }
+      // loading a gun from the pack: as many as it holds, or as many as he has
+      if (p.load > 0) { p.load = Math.max(0, p.load - dt); if (!p.load && p.arm && RULES.arms[p.arm] && RULES.arms[p.arm].gun) { const r = p.bag.find(t => t.what === "rounds"); if (r) { const k = Math.min(r.n, RULES.arms[p.arm].holds - p.loaded); p.loaded += k; r.n -= k; if (r.n <= 0) p.bag.splice(p.bag.indexOf(r), 1); events.push({ type: "loaded", who: p.id, n: p.loaded }); } } }
       // blood: fast from a fresh wound, then slower, on whatever is underfoot
       if (p.bleed > 0) { p.bleed = Math.max(0, p.bleed - dt / RULES.clot); p.drip -= dt * (.35 + p.bleed * 2.6) + p.speed * dt * .5 * p.bleed; if (p.drip <= 0) { p.drip = .55 + rnd() * .5; bleedAt(p, .02 + .05 * p.bleed * rnd() + (p.speed < .1 ? .02 : 0)); } }
       else p.hp = Math.min(1, p.hp + RULES.mend * dt);
@@ -771,7 +845,7 @@
       // going through something: on his knees, hands in it, and nothing else
       if (p.into) { const o = p.into, moving = input && Math.hypot(+input.mx || 0, +input.my || 0) > .3; p.vx = p.vy = p.speed = 0; p.look = p.body = wrap(Math.atan2(o.y - p.y, o.x - p.x));
         if (moving || p.dead || p.busy || p.swing) leaveOff(p); else { rummage(p, o, dt); p.off = offMap(p) ? p.off + dt : 0; return; } }
-      if (p.swing > 0) { const A = RULES.arms[p.arm] || { rest: 0 }; p.swing = Math.max(0, p.swing - dt); if (!p.struck && p.swing <= A.rest) { p.struck = true; if (p.arm) strike(p); } }
+      if (p.swing > 0) { const A = armOf(p); p.swing = Math.max(0, p.swing - dt); if (!p.struck && p.swing <= A.rest) { p.struck = true; strike(p); } }
       move(p, dt, p.busy || p.swap ? { look: (input || {}).look } : input || {}); p.off = offMap(p) ? p.off + dt : 0;
       { const l = levels[p.level], at = p.level && p.gait % 3 < .1 && !l.known(p.x, p.y) ? l.Q.setAt(p.x, p.y) : null; if (at && !p.been[at]) { p.been[at] = true; events.push({ type: "first", who: p.id, level: p.level, at }); } }
       // the end of it
@@ -823,7 +897,7 @@
       boxes.clear(); for (const [k, v] of s.boxes) boxes.set(k, v); fills.clear(); for (const [k, v] of s.fills) fills.set(k, v);
       if (mobs && s.mobs) mobs.load(s.mobs);
     }
-    return { save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, aim, armOf, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

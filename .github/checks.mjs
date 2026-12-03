@@ -72,6 +72,7 @@ const SUITES = [
   ['catacombs recorded sound, listening room and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
   ['catacombs multiplayer: a saved world goes on exactly as the original', ['projects/catacombs/test/save.test.mjs']],
   ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],
+  ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['projects/catacombs/test/weapons.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['projects/physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['projects/physics-sandbox/test/shape.test.mjs']],
   ['physics-sandbox chemistry', ['projects/physics-sandbox/test/chemistry.test.mjs']],

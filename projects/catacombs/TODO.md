@@ -76,11 +76,58 @@ player run playable early, even with placeholder notes, and play it, so the rest
 
 ### In order
 
-1. **Every weapon** (Ric: "we probably should go through all the weapons"): the crowbar, pick, knife, bat and iron bar,
+1. ~~**Every weapon**~~ **done 2026-12-02** (Ric: "we probably should go through all the weapons"): the crowbar, pick, knife, bat and iron bar,
    and the guns (the hooded man's with 4 rounds, the roulette table's with 2). Each one's damage out of 100, reach,
    speed and noise; how rare guns and bullets are, and how far a shot is heard. First, because monsters are fought
    with them and the Cata Guide lists them.
-2. **Every monster, one at a time**: what each does, how it attacks, which are **bosses** (and which prize each
+   **Done (2026-12-02, Ric: "build all of 1 please")**: everything below is in the game; README, "Every weapon", has
+   what was built and `test/weapons.test.mjs` holds it. Left: monster health (item 2), sounds for loading, an empty
+   click and the sledge (Ric chooses recordings), and the revolver, which waits on the roulette table (item 16).
+   **Ric's answers (2026-12-02):**
+   - **The longer the wind-up, the harder the hit, and every swung weapon does the same damage a second** (Ric: "all
+     of them except for the gun need to have the same dps"). A slow weapon hits hard but less often. **If you can't
+     dodge it, it can't do much damage** (Ric): most people react in about 0.25 s, then the multiplayer connection
+     adds its own delay on top, so a swing faster than that has to be weak.
+   - **Knife 20. Quarryman's pick 65, 0.4 s wind-up. A new sledgehammer, 98**, which knocks you down; you take
+     1.5 s to get up. Anything over 70 takes at least 0.5 s to wind up.
+   - **Fists do 10.**
+   - **Same in single player and multiplayer**, and each weapon drawn and animated properly, not just numbers.
+   - Built from that (Claude's working; Ric said build it): 40 damage a second for every swung weapon, and
+     wind-up = damage × 0.0062 s (that is what puts the pick at 0.4).
+
+     | | damage | wind-up | recovery | one swing every | reach | heard from |
+     |---|---|---|---|---|---|---|
+     | fists | 10 | 0.10 | 0.40 | 0.50 s | 0.6 m | 2 m |
+     | knife | 20 | 0.12 | 0.38 | 0.50 s | 0.72 m | 4 m |
+     | bat | 30 | 0.19 | 0.56 | 0.75 s | 1.05 m | 8 m |
+     | crowbar | 35 | 0.22 | 0.66 | 0.88 s | 1.0 m | 9 m |
+     | iron bar | 40 | 0.25 | 0.75 | 1.00 s | 1.08 m | 9 m |
+     | pick | 65 | 0.40 | 1.23 | 1.63 s | 1.15 m | 10 m |
+     | sledgehammer | 98, knocks down 1.5 s | 0.60 | 1.85 | 2.45 s | 1.25 m | 12 m |
+
+     Fists are left slower (20 a second) so bare hands never match a weapon; at 40 a second they would swing four
+     times a second. The sledge's recovery (1.85 s) is longer than the 1.5 s on the ground, so one sledge can't hit
+     you twice before you're up.
+   - **Guns are redone completely.** With a gun out, a line runs from you as far as you can see to where the round
+     would hit. Shooting plays a 1 s animation of raising the gun. A bullet does 75 (decided earlier).
+   - **Loose rounds turn up in searches, more often than guns. You carry at most 10.**
+   - **Guns are pretty rare**: only on floor 4, in a few chests, about a 25% chance each. The hooded man's gun (4 rounds)
+     and the roulette pistol (2) are meant to be **massive** finds, and killing a hooded man a huge thing.
+   - **How far a shot is heard**: Ric suggested 100 m. A pistol is about 160 dB at the muzzle and stone tunnels carry
+     sound much further than open air, so that is if anything on the short side; 100 m to start, and measure it in play.
+   - **Where rounds turn up** (Ric, 2026-12-02: "they shouldnt be in every bin they should be in certain areas that
+     fit the areas and they should be something you have a 50/50 chance on seeing beofre you get a gun"): only in
+     places where rounds make sense, and rare enough that about half of players have seen rounds by the time they
+     find a gun. Proposed (Claude's, waiting on Ric): the war's concrete (the bunkers, the hooded men's ground) and the
+     bodies and bags of the dead; never in skeletons, buckets or barrels. The 50/50 gets measured with a test that
+     walks to the first gun over many seeds and counts how often rounds were found first.
+   - **The roulette pistol and the hooded men's guns are the exceptions** to "guns only on floor 4" (Ric,
+     2026-12-02): the pistol is won at the table wherever it is, and a hooded man's gun is taken off him on floor 3.
+     Every other gun is found only in floor 4's chests.
+2. **Every monster, one at a time**: **First, do monsters have health?** (Ric, 2026-12-02: left for this pass.) Today
+   any one hit kills a hooded man or an acolyte, sends a cataphile running and knocks the skeletons down, so a knife
+   and a sledgehammer do the same to them. Only players and the thing count damage. With health, which weapon you
+   carry matters against monsters too. what each does, how it attacks, which are **bosses** (and which prize each
    guards), which can be killed (the thing cannot be, today), what each drops, how each touches your brother's story
    and the prizes, and what its Cata Guide entry says. The swallower and the cataphiles are already decided (below).
 3. **Where the monsters are, and how often you meet them.** Single player places them to pull you off the notes'
@@ -231,9 +278,10 @@ DIRECTION.md's "no maps of the bottom floors in single player".
 - [ ] **About 30 items, each with a reason** (Ric: "almost every item needs a reason and more items probably need to
       be added, probably around 30 items"). List what there is now and what each is for; cut or give a use to any
       that has none; then propose the new ones to Ric before making them.
-- [ ] **Weapons are hard to find, bullets harder** (Ric: "weapons need to be sought after and bullets even more").
+- [ ] **Weapons are hard to find, bullets harder** (guns and rounds done 2026-12-02, README "Every weapon"; the swung
+      weapons' rates are still as before) (Ric: "weapons need to be sought after and bullets even more").
       Lower how often they turn up in searches; measure it.
-- [ ] **Take a hooded man's gun when you kill him** (Ric: "if you kill a hooded guy you should be able to take his
+- [x] **Take a hooded man's gun when you kill him** (built 2026-12-02, README "Every weapon") (Ric: "if you kill a hooded guy you should be able to take his
       weapon"), with **4 rounds** in it (Ric, 2026-12-02).
 - [ ] **Killing monsters gives you things with benefits** (Ric: "you should get things for killing monsters that have
       benefits"). What each drops comes out of the monster pass below.

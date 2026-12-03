@@ -59,6 +59,7 @@
     /* Somebody in the colours they chose: the same drawing with his coat, pack and cap swapped for theirs, and put back
        after, as the cataphiles are (other). The wisp and the Borrowed copy a player whole, so they wear the same. */
     function person(m, R, t, light = 1) {
+      if (m.down > 0) m = { ...m, prone: 1, speed: 0, swing: 0 };   // knocked down by the sledgehammer: flat on the floor
       if (!m.dress || !(m.dress[0] || m.dress[1] || m.dress[2])) return drawn(m, R, t, light);
       const keep = { coat: C.coat, cuff: C.cuff, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim };
       Object.assign(C, dressed(m.dress)); try { return drawn(m, R, t, light); } finally { Object.assign(C, keep); }
@@ -109,11 +110,24 @@
       // swinging what is in that hand: back and up to the left, then hard across in front of him
       if (m.search > 0 && k < .3) { lx = .34 + .04 * Math.sin(t * 9); ly = -.06 + .05 * Math.sin(t * 6.3); }
       const W = m.arm && WEAPON[m.arm], A = W && R.arms && R.arms[m.arm];
-      if (W && A && m.swing > 0 && k < .3) {
-        const u = 1 - m.swing / (A.wind + A.rest), wt = A.wind / (A.wind + A.rest), sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); }, v = (u - wt) / (1 - wt);
-        const th = u < wt ? mix(-1.3, -2.35, sm(0, 1, u / wt)) : mix(mix(-2.35, .6, sm(0, .22, v)), -1.3, sm(.45, 1, v)); lx = -.01 + Math.cos(th) * .32; ly = -.2 + Math.sin(th) * .32; wa = th + .35;
+      const sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+      if (W && A && m.swing > 0 && k < .3 && A.gun) {
+        /* a gun (TODO.md, 1, Ric: "when you shoot it does a 1 sec animation of you raising the gun"): up from his side
+           over the second it takes, out straight where he looks, a kick at the shot, held a moment, then down again */
+        const u = 1 - m.swing / (A.wind + A.rest), wt = A.wind / (A.wind + A.rest), v = (u - wt) / (1 - wt), off = Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
+        const up = u < wt ? sm(0, 1, u / wt) : 1 - sm(.55, 1, v), kick = u >= wt ? Math.max(0, 1 - v * 6) : 0, th = mix(-1.45, off * .55, up), r = mix(.3, .36, up) - kick * .05;
+        lx = -.01 + Math.cos(th) * r; ly = -.2 + Math.sin(th) * r; wa = mix(-Math.PI - .25, off, up) - kick * .35;   // round by his left, out from him, never across his body
+        if (kick > .4) oval(lx + Math.cos(wa) * (W.len + .06), ly + Math.sin(wa) * (W.len + .06), .05 * kick, .05 * kick, FLASH, false);
+      } else if (W && A && m.swing > 0 && k < .3) {
+        const u = 1 - m.swing / (A.wind + A.rest), wt = A.wind / (A.wind + A.rest), v = (u - wt) / (1 - wt);
+        // the heavier it is, the further back it goes before it comes over
+        const back = W.heavy ? -2.7 : -2.35, th = u < wt ? mix(-1.3, back, sm(0, 1, u / wt)) : mix(mix(back, .6, sm(0, .22, v)), -1.3, sm(.45, 1, v)); lx = -.01 + Math.cos(th) * .32; ly = -.2 + Math.sin(th) * .32; wa = th + .35;
+      } else if (!m.arm && m.swing > 0 && k < .3 && R.fists) {
+        // a punch: the fist drawn back a little, then straight out where he looks, and back
+        const F = R.fists, u = 1 - m.swing / (F.wind + F.rest), wt = F.wind / (F.wind + F.rest), v = (u - wt) / (1 - wt);
+        const out = u < wt ? -.4 * sm(0, 1, u / wt) : mix(-.4, 1, sm(0, .25, v)) * (1 - sm(.35, 1, v)); lx = mix(.12, .4, Math.max(0, out)) - .06 * Math.max(0, -out); ly = mix(-.215, -.1, Math.max(0, out));
       }
-      if (W && k < .6) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 ? 1 : .62);
+      if (W && k < .6) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 || W.gun ? 1 : .62);
       cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
       oval(lean * .4 - .005, sway, rx, ry, C.coat);
       const off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
@@ -379,13 +393,22 @@
     }
     /* What he can carry in his free hand, and how it is drawn: from the hand outward. */
     function weapon(W, hx, hy, a, len) { W.draw(hx, hy, Math.cos(a), Math.sin(a), W.len * len); }
+    const BLUED = [[24, 24, 26], [56, 58, 62], [104, 108, 116]], GRIP = [[30, 22, 16], [52, 38, 26], [82, 62, 42]], FLASH = [[200, 120, 30], [250, 200, 90], [255, 246, 200]];
+    // a box along the haft's line (c, s), w across it and h along it, for the sledgehammer's head
+    const box2 = (x, y, c, s, h, w, ramp) => cap(x - s * w / 2, y + c * w / 2, x + s * w / 2, y - c * w / 2, h / 2, ramp);
     const RUST = [[70, 40, 26], [110, 62, 36], [150, 90, 52]], STEEL = [[60, 62, 66], [130, 134, 140], [200, 204, 210]], HAFT = [[64, 42, 24], [100, 68, 40], [136, 98, 60]], REDP = [[70, 14, 12], [130, 28, 22], [176, 52, 40]];
     const WEAPON = {
       crowbar: { len: .62, draw: (x, y, c, s, L) => { cap(x, y, x + c * L, y + s * L, .017, REDP); cap(x + c * L, y + s * L, x + c * (L + .03) - s * .06, y + s * (L + .03) + c * .06, .015, REDP); cap(x - c * .04, y - s * .04, x - c * .08 + s * .03, y - s * .08 - c * .03, .014, IRON); } },
       pick: { len: .7, draw: (x, y, c, s, L) => { cap(x - c * .06, y - s * .06, x + c * L, y + s * L, .02, HAFT); const hx = x + c * L, hy = y + s * L; cap(hx - s * .2, hy + c * .2, hx + s * .2, hy - c * .2, .022, IRON); } },
       bat: { len: .74, draw: (x, y, c, s, L) => { cap(x - c * .06, y - s * .06, x + c * L * .45, y + s * L * .45, .016, HAFT); cap(x + c * L * .45, y + s * L * .45, x + c * L, y + s * L, .03, HAFT); } },
       knife: { len: .3, draw: (x, y, c, s, L) => { cap(x, y, x + c * .1, y + s * .1, .018, HAFT); cap(x + c * .1, y + s * .1, x + c * L, y + s * L, .013, STEEL); } },
-      bar: { len: .78, draw: (x, y, c, s, L) => cap(x - c * .1, y - s * .1, x + c * L, y + s * L, .019, RUST) }
+      bar: { len: .78, draw: (x, y, c, s, L) => cap(x - c * .1, y - s * .1, x + c * L, y + s * L, .019, RUST) },
+      // the sledgehammer (Ric, 2026-12-02): a long ash haft and a heavy square head across its end
+      sledge: { len: .84, heavy: true, draw: (x, y, c, s, L) => { cap(x - c * .08, y - s * .08, x + c * L, y + s * L, .021, HAFT); const hx = x + c * L, hy = y + s * L; box2(hx, hy, c, s, .12, .2, IRON); box2(hx + c * .015, hy + s * .015, c, s, .06, .16, STEEL); } },
+      // the guns: a pistol, the hooded men's bolt-action rifle with its wooden stock, and the table's revolver with its drum
+      pistol: { len: .2, gun: true, draw: (x, y, c, s, L) => { cap(x - c * .02 + s * .015, y - s * .02 - c * .015, x - c * .05 + s * .05, y - s * .05 - c * .05, .02, GRIP); cap(x - c * .04, y - s * .04, x + c * L, y + s * L, .022, BLUED); } },
+      rifle: { len: .78, gun: true, draw: (x, y, c, s, L) => { cap(x - c * .3, y - s * .3, x + c * .22, y + s * .22, .03, HAFT); cap(x + c * .1, y + s * .1, x + c * L, y + s * L, .013, BLUED); cap(x + c * .04 - s * .05, y + s * .04 + c * .05, x + c * .04, y + s * .04, .01, BLUED); } },
+      revolver: { len: .24, gun: true, draw: (x, y, c, s, L) => { cap(x - c * .02 + s * .015, y - s * .02 - c * .015, x - c * .05 + s * .05, y - s * .05 - c * .05, .022, HAFT); cap(x - c * .03, y - s * .03, x + c * L, y + s * L, .016, BLUED); oval(x + c * .06, y + s * .06, .036, .036, BLUED); } }
     };
     /* Lying on the floor where it was left. */
     function item(o, light) { px.fill(0); dim = light; warm = .6; turn(o.a || 0); const W = WEAPON[o.what]; if (W) W.draw(-W.len / 2, 0, 1, 0, W.len); else if (DROPS[o.what]) DROPS[o.what](o); ctx.putImageData(img, 0, 0); return canvas; }

@@ -223,7 +223,7 @@ const $ = i => document.getElementById(i), touch = matchMedia("(pointer:coarse)"
 document.body.classList.toggle("touch", touch);
 $("keys").innerHTML = (touch
   ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
-  : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use it); drag something off the pack to put it down"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+  : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying, or your fists; with a gun, raise it and fire down the line in front of you (an empty one is loaded from your pack)"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use it); drag something off the pack to put it down"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
 /* settings, kept in this browser */
 const set = { volume: .7, gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
 try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
@@ -288,7 +288,7 @@ $("endb").onclick = () => { const e = $("end"); if (state !== "end" || !e.classL
 let state = "title", at = null, t0 = 0, clock = 0, sayT = 0, acc = 0, wasOff = false, busy = false;
 const keys = new Set(), mouse = { x: innerWidth * .68, y: innerHeight * .44, used: false, a: world.me.look }, L = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, Rr = { id: null, x: 0, y: 0, a: null };
 const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on"); sayT = n; };
-function buttons() { const on = touch && state === "play" && !papers.showing && !world.me.out; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !(on && world.me.arm); $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
+function buttons() { const on = touch && state === "play" && !papers.showing && !world.me.out; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
   hush(); state = s; if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose"].includes(s)); if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
@@ -375,7 +375,7 @@ let rungTime = 0;
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
 const layOne = () => { if (state !== "play" || papers.showing) return; act("mark", [], w => { if (!w) say("You have nothing to lay down.", 2.5); buttons(); }); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) act("swing"); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk" })[w] || an(named(w));
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; act("chalk", [], r => { if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); }); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -461,6 +461,13 @@ function frame(now) {
     else if (e.type === "cataignore") say("He looks straight past you and says nothing.", 3);
     else if (e.type === "cataangry") say("He's coming at you.", 2.5);
     else if (e.type === "missed") say("A round cracks past you.", 2);
+    // the weapons (TODO.md, 1)
+    else if (e.type === "click") say("Click. There's nothing in it, and no rounds in your pack.", 3);
+    else if (e.type === "loading") say("You load it from your pack.", 2);
+    else if (e.type === "loaded") say(e.n === 1 ? "One round in it." : `${e.n} rounds in it.`, 2.5);
+    else if (e.type === "fired" && e.left === 0) say("That was the last one in it.", 2.5);
+    else if (e.type === "felled") say("It takes you off your feet.", 2);
+    else if (e.type === "hoodedgun") say("He drops his rifle as he falls.", 3.5);
     else if (e.type === "thrown") say("She throws you back.", 2.5);
     else if (e.type === "totem") say("The totem breaks.", 3);
     else if (e.type === "woke") say("You come round.", 2.5);
@@ -471,7 +478,7 @@ function frame(now) {
     else if (e.type === "blown") say("Running, the candle goes out.", 3);
     else if (e.type === "burnt") say(e.what === "candle" ? "The candle burns down to nothing." : "The lantern runs out of oil.", 4);
     else if (e.type === "fresh") say("", .01);
-    else if (e.type === "took") { say(world.RULES.arms[e.what] ? `${an(world.RULES.arms[e.what].name).replace("a", "A")}. You hang it from the loop on your pack.` : `You pick up the ${named(e.what)} and put ${e.what === "cells" || e.what === "matches" ? "them" : "it"} in your pack.`, 3.5); buttons(); }
+    else if (e.type === "took") { say(world.RULES.arms[e.what] ? `${an(world.RULES.arms[e.what].name).replace("a", "A")}. You hang it from the loop on your pack.` : `You pick up the ${named(e.what)} and put ${e.what === "cells" || e.what === "matches" || e.what === "rounds" ? "them" : "it"} in your pack.`, 3.5); buttons(); }
     else if (e.type === "crawl" && e.on) say("Bones, heaped to the roof. You get down and crawl.", 3);
     else if (e.type === "full") say("The pack is full.", 2.5);
     else if (e.type === "spill") say(e.n > 1 ? "The pack is full. Some of it is left at the foot of the shaft." : "The pack is full. One thing is left at the foot of the shaft.", 4);

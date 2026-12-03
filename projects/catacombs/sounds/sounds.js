@@ -42,7 +42,7 @@
     "cart-creak": { loop: true, far: 60, about: "the Ankou's wheel" },
     "washer-grab": { far: 8, about: "her hands, and the water" },
     "hooded-callout": { far: 20, about: "a pair calling out" },
-    "gunshot": { far: 60, about: "a shot" },
+    "gunshot": { far: 100, about: "a shot" },
     "priest-bell": { far: 20, about: "one bell" },
     "demon-rise": { far: 15, about: "it getting up" },
     "hum-notes": { own: true, about: "the three notes, one second apart" },
@@ -95,7 +95,9 @@
   configure("hall-bell", { own: true, gain: .55, critical: true });
   configure("hurt body-fall choir-scream", { own: true, gain: .65, tail: true, critical: true });
   configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
-  configure("gunshot acolyte-scream", { far: 40, gain: .65, tail: true });
+  configure("acolyte-scream", { far: 40, gain: .65, tail: true });
+  // a shot is heard 100 m off (Ric, 2026-12-02, TODO.md 1: stone tunnels carry a pistol's 160 dB further than open air)
+  configure("gunshot", { far: 100, gain: .65, tail: true });
   configure("seven-legs", { gain: .48 }); configure("thing-step demon-step", { gain: .60, far: 18 });
   configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .18, far: 20, critical: true });
   /* Events the rules already send, and the cue each plays. */
