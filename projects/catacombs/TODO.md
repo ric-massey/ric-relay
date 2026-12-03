@@ -124,12 +124,109 @@ player run playable early, even with placeholder notes, and play it, so the rest
    - **The roulette pistol and the hooded men's guns are the exceptions** to "guns only on floor 4" (Ric,
      2026-12-02): the pistol is won at the table wherever it is, and a hooded man's gun is taken off him on floor 3.
      Every other gun is found only in floor 4's chests.
-2. **Every monster, one at a time**: **First, do monsters have health?** (Ric, 2026-12-02: left for this pass.) Today
+2. **Every monster, one at a time** (**gone through with Ric 2026-12-02; answers below, not built**): **First, do monsters have health?** (Ric, 2026-12-02: left for this pass.) Today
    any one hit kills a hooded man or an acolyte, sends a cataphile running and knocks the skeletons down, so a knife
    and a sledgehammer do the same to them. Only players and the thing count damage. With health, which weapon you
    carry matters against monsters too. what each does, how it attacks, which are **bosses** (and which prize each
    guards), which can be killed (the thing cannot be, today), what each drops, how each touches your brother's story
    and the prizes, and what its Cata Guide entry says. The swallower and the cataphiles are already decided (below).
+   **Ric's answers, first round (2026-12-02):**
+   - **Health depends on the monster** (Ric: "it depends on the monsters we will have to go through each one"): no
+     rule for all of them; each one's health, or none, is settled in its own pass.
+   - **The living have 100, the same as you**: cataphiles, acolytes and hooded men. So 5 knife hits, 2 of the pick,
+     the sledge or a bullet.
+   - **The thing can be killed, but very hard** (it is driven off at 100 today and cannot die). How hard, and what
+     killing it does for the rest of the game, is in its own pass.
+   - **The bosses** guard three of the five prizes:
+     - **The Choir** (Ric: "that is genius"): **you need a totem and a key** for its prize.
+     - **The hooded men.**
+     - **The skeletons** (the wall dead), Ric thinks, for the third.
+     - **Two prizes need no monster**, but one of those two is **the operator's phone puzzle** (the switchboard he
+       had put off: "Probably won't happen", now back).
+     Which prize goes with which is for the prize pass (15).
+   **One at a time (2026-12-02):**
+   - **The thing (54)**: **500 health, and it keeps its wounds** between fights. It is still driven off every 100, so
+     killing it is five fights won, or one with a gun and friends. **Dead, it is gone for whoever killed it** and
+     their group: their scare clocks never bring it again; everybody else's still can (there is one thing in the
+     world today, brought by each player's clock, so this is a rule about whose clock may call it). **It drops
+     nothing.** The Cata Guide starts with "It hates light. It hunts by sound. Stand still in the dark."; how to kill
+     it is unknown, for you to write in.
+   - **The Seven (45)**: **one of the most deadly, and it cannot be killed** (Ric: "this one is so dangerous because
+     its easily avoidable. but you can use it to kill people around you if they dont know what it is"). **Three hits
+     of anything** (fists to a bullet) and it runs off and hides as a ball; **touch, hit or shoot the ball and it comes
+     at you again**. **Three modes, no wandering** (Ric: "they dont roam they have three modes sleep and chase/kill and
+     hide"): asleep as a ball, chasing to kill, hiding as a ball. When it chases it moves like the Grievers in *The
+     Maze Runner* ("swift fast but big and soemtimes you get lucky"). **Not tied to a district any more**: **many**
+     of them, anywhere on **floors 2 to 4** (the first stays safe). It drops nothing. The Cata Guide's entry is **"Don't
+     touch"** with a picture of the ball. (Replaces three-hits-kill, the districts and `SUITS` copies for the Seven.)
+   - **The wall dead (15)**: **cannot be killed; knock-down only**, as today. A hit breaks one apart, and it **may
+     leave a bone behind by accident**, then the bones rattle and it rebuilds (Ric: "you can wrap around later to find
+     them"). So a fight can pay a bone or a skull, now and then. **How they guard their prize is decided with the
+     crown** (Ric: "that will be figured out when we go through the crown"), so the skeletons' prize is the King's
+     Crown. The Cata Guide **tells all of it** from the start.
+   - **Cataphiles (1)**: 100 health (above). **Hit, one runs, unless he is rough**: a rough one fights back until he
+     is under half, then runs. **Killed, he drops what he carried**, his group runs or comes at you, and the
+     cataphiles on that floor are rough with you for a while. The Cata Guide **tells all of it**: people like you, some
+     trade, some ignore you, some on the second floor are rough, stand still and look and they may point the way up.
+   - **The acolyte (14)**: 100 health. **You hear him crying**, and see his candles; that is how you know he is there.
+     Blind, he hears you and **screams, and the thing comes, kills him, and goes for you**. **That thing does not run
+     from your light the first time**: the light hurts it, then it goes back to its usual ways; or hit it and it runs
+     (Ric: "this one will not go away by the light the first time it will get damage then switch to normal or if you
+     hit it then it will run away"). **Hit him before he has heard you and he screams and runs, slowly.** **Killed, he
+     drops 1 to 3 candles and 2 to 10 matches**, both at random. The Cata Guide: **a blind man who screams when he
+     hears things, known for his candles and his crying.** (Ric's bug that his scream sounds wrong is still under
+     Bugs; a crying sound is new and needs a recording.)
+   - **The hooded men (8)**: a boss. 100 health each. **Their prize is kept in the arms room** (the card's room, not
+     built yet), guarded by all six. The Cata Guide: **they carry rifles and will kill you on sight; sometimes seen
+     burning crosses.**
+   - **The priest (10) and his demon (46)**: **the priest has 100; the demon cannot be hurt.** **Kill the priest and
+     the Mare haunts you**, as after the reading man and the roulette table. **He is on the third floor as well** as the
+     fourth (Ric: "3rd floor lol"): a second chapel. The Cata Guide: **"Don't let him lift his arms."**
+   - **The Choir (16)**: a boss. **Walk in holding a cross and they ignore you; then a key** for the prize (this
+     replaces the totem: the cross gets you in, the key opens it). **Touch one and they sing louder; at the loudest you
+     die the way they always kill.** There is **a note in the hall: they love Jesus and are thankful he died for our
+     sins.** The Cata Guide: **"No one has left the room alive."**
+   - **The Ankou (22)**: **cannot be hurt.** Rob him or keep away. The Cata Guide: **"Death with a cart. Never let him
+     see you take from it."**
+   - **The buried man (50)**, **reworked**: he comes out of the wall like the skeletons, but **300 health** and **very
+     slow: half your walking pace while he chases** (Ric: "if we move 1 while walking he moves .5"). **Get a little way
+     off and he goes back into the wall and comes out next to you again.** **His jumpscare does damage.** **Friends can
+     hit him while he is scaring one of them.** Ric's way to beat him: keep him close, 1 to 2 m, so he does not go
+     back in, and hurt him.
+   - **The wax man (52)**: **light only**; weapons do nothing to wax.
+   - **The washerwoman (21)**: **mashing E only**, as now; she cannot be hit.
+   - **The operator (48)**: **a blade cuts his wire** and he goes back to the board to mend it; he cannot be hurt.
+     **He kills in one hit**, so the way is to stay away, and **he is slow** (Ric: "if he isnt make him slow"; today
+     he comes at 2.2 m/s, between your walk and your run, so slower than that). His phone puzzle is settled with its
+     prize.
+   - **La Voisin (11)**: **cannot be hurt, and a hit does nothing.** **Come up to her to pass and it goes to first
+     person**: she holds the two bottles and you choose, **with a button to turn back the other way** instead.
+   - **The White Lady (20)**, **reworked**: **a ghost; she cannot be hurt.** She does not trouble you; **she sings
+     lullabies.** **Dance with her and you follow her arrows** (a minigame). **Get it wrong and she is angry and throws
+     you: 50 damage.** **Do it well and she gives you a token.** **Try to hurt her and she screams, and the thing comes
+     out at you.** (What the token is, and whether her other asks and the cross stay, are still open.)
+   - **The Mare (47)**: **it should hurt you**, and **your friends should see it too**: sneaking round you, just at
+     the edge of your light. Ric: "we need to figure him out i dont have ideas … i want it so he can hurt you but idk
+     how to make it work yet." **Open**: needs ideas brought to Ric.
+   - **The swallower (51)**: **swallowed costs 25 health**; **5 seconds inside**, then you land on the floor below and
+     **fall for 10 more**. **It takes 1 to 3 kinds of thing, all of each** (all your kits, all your matches), anything
+     including the flashlight, **but never the map, the sketchbook, the notebook or the Cata Guide**. **What it took
+     lies at the edge of where it is**, so a friend who sees can get your things back. (This replaces "two things" and
+     "put on the floor above".)
+   - **The red one (37)**: **a hit makes him drop what he took**, and he runs. He cannot be killed.
+   - **The wisp (27)**: **as it is.**
+   - **The Borrowed (34)**, **reworked**: **he is you going crazy** (Ric: "he is there to mess with you lagh at you
+     and make you feel like your not alone"). **He looks like another wanderer, a normal man, except that he follows
+     you**, and only the one he is tied to sees him. **He cannot be hit; walk through him and he goes invisible and is
+     back in a few seconds.** **He never hurts you.** For **15 to 30 minutes** he: **draws on your map while you have
+     it open**; **goes through your pack while you are in it**, taking things out of bags before you can, and **lifting
+     batteries out and setting them on the ground** so you see them go; **types notes in your notebook**; and still
+     turns your chalk arrows and puts your light out. **Some item, not chosen yet, keeps him off you.** Ric: "if you
+     think of more ways for him to mess with you thats great do them."
+   - **The one who hums (53)**: **as it is.**
+   **Still open after this pass**: the Mare's design; what the White Lady's token is; the item that keeps the Borrowed
+   off; the Cata Guide lines for the buried man, the wax man, the washerwoman, the operator, the women, the swallower
+   and the ones who come alone; and the prizes the bosses guard (item 15). **Nothing above is built yet.**
 3. **Where the monsters are, and how often you meet them.** Single player places them to pull you off the notes'
    trail; is multiplayer placed the same way? How long should you walk before meeting something? The answer to "it
    takes me forever … and even then its random".

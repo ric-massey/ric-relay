@@ -240,7 +240,7 @@ Ric's answers, built the same day ("build all of 1 please"); `test/weapons.test.
   half of runs see rounds before they find a gun** (Ric: "a 50/50 chance on seeing beofre you get a gun"): the test
   walks twelve games forty times each, 18 things searched a floor and floor 4 until the gun, and gets 49%.
 - **Same in single player and multiplayer**: one set of rules, through `act` like every other action.
-- **Not done**: monsters have no health yet (TODO.md "In order" 2 asks first), so against them any hit does what any
+- **Not done**: monsters have no health yet (decided with Ric in TODO.md "In order" 2 on 2026-12-02, not built), so against them any hit does what any
   hit did; no new sounds for loading, an empty click or the sledge (Ric chooses recordings); the revolver waits on the
   table.
 
