@@ -148,7 +148,9 @@
     function tick(dt = .016, p = world.me) {
       if (!open) return; if (open === "search") { look(p); if (!open) return; }
       if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
-      if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } const k = 1 - Math.exp(-dt * 9); lx += (mx - lx) * k; ly += (my - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
+      if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
+      const R = el.getBoundingClientRect(), wide = mx < R.left || mx > R.right || my < R.top || my > R.bottom, tx = (wide ? R.left + R.width / 2 : mx) - R.left, ty = (wide ? R.top + R.height / 2 : my) - R.top;
+      const k = 1 - Math.exp(-dt * 9); lx += (tx - lx) * k; ly += (ty - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
       const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
       if (open !== "map" || floor) inn.hidden = true;
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
@@ -230,7 +232,6 @@
     function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
     function stroke(s) {
       const p = s.p;
-      if (s.t === "word") { c.globalCompositeOperation = "source-over"; c.fillStyle = "rgba(45,42,40,.85)"; c.font = '26px "Jacques Francois",Georgia,serif'; c.textAlign = "center"; c.fillText(String(s.w || "").slice(0, 8), p[0], p[1]); return; }   // a word written in, as the copied key's letters c.globalCompositeOperation = s.t === "rub" ? "destination-out" : "source-over"; c.lineCap = c.lineJoin = "round"; c.strokeStyle = s.t === "red" ? "rgba(150,40,30,.82)" : "rgba(45,42,40,.80)"; c.lineWidth = s.t === "rub" ? 26 : 2.6;
       c.beginPath(); c.moveTo(p[0], p[1]); if (p.length < 4) c.lineTo(p[0] + .1, p[1]); for (let i = 2; i + 3 < p.length; i += 2) c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); if (p.length >= 4) c.lineTo(p[p.length - 2], p[p.length - 1]); c.stroke();
     }
     function paint() { c.clearRect(0, 0, cv.width, cv.height); for (const s of viewing ? viewing.pic : data.pages[page]) stroke(s); c.globalCompositeOperation = "source-over"; }
@@ -346,10 +347,10 @@
       let i = 0; const draw = () => { if (i >= pts.length) return; const a = pts[i], b = pts[i + 1]; if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } i++; setTimeout(draw, 30); }; draw();
     }
     // `unfoldAt(t)` holds the unfolding at t seconds, for looking at it a frame at a time (tests and the console)
-    /* Lines put on a page from outside (the crown's key copied off the stone): on this page if it is empty, else the next
-       empty one; -1 when every page has something on it. */
-    function sketch(strokes) { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (data.pages[i].length) continue; data.pages[i].push(...strokes); page = i; save(); if (open === "draw") show(); return i; } return -1; }
-    return { open: openUp, sketch, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+    /* A clean page to copy something onto: this one if it is empty, else the next empty one (or this one, if all have
+       something on them). */
+    function blank() { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (!data.pages[i].length) { page = i; break; } } if (open === "draw") show(); }
+    return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
   }
   root.CatacombsPapers = Papers;
 })(self);
