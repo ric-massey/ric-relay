@@ -217,11 +217,12 @@ sketchbook. It does not go in the pack: you have to remember it, copy it, or com
 
 **Changed 2026-12-03, after Ric played it** ("You need to be able to click a button and it copies to sketchbook",
 then "Actually..... make it so your sketchbook pops up and you have to write it in yourself", "Make sure it works on
-phone and computer. Phones are sometimes held horizontally"): the niche has a **Copy to sketchbook** button, which
+phone and computer. Phones are sometimes held horizontally", then "Remove copy to sketchbook … have the sketchbook up with the stone"): opening the niche
 opens the sketchbook on a clean page beside the key, and you copy it by hand. On a phone held upright the key is above
 the page, on a phone held sideways or a computer beside it (`body.copying` in index.html; `papers.blank()` finds the
 page). Put away gives the key the whole screen again; Step back, or Esc, puts both away.
 
+The wall's skulls are painted like the skeletons' (the same bone colours, lit from the upper left; `skullPics` in draw/crown.js), and the key's shapes and letters are cut into the stone (a dark groove with a lit lower edge).
 
 **The confession gains a line:**
 

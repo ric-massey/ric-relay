@@ -10,12 +10,68 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /* A pigpen shape: its cell (0 to 25) drawn as the lines round it in the grids, with a dot in the second of each pair. */
-  function shape(cell, s = 28, ink = "#2d2620") {
+  function shape(cell, s = 28, ink = "#2d2620", carved = false) {
     const g = cell < 18 ? cell % 9 : (cell - 18) % 4, dot = (cell >= 9 && cell < 18) || cell >= 22, m = 4, a = m, b = s - m, c = s / 2; let d = "";
     if (cell < 18) { const col = g % 3, row = Math.floor(g / 3); if (row > 0) d += `M${a} ${a}H${b}`; if (row < 2) d += `M${a} ${b}H${b}`; if (col > 0) d += `M${a} ${a}V${b}`; if (col < 2) d += `M${b} ${a}V${b}`; }
     else d = [`M${a} ${a}L${c} ${b}L${b} ${a}`, `M${a} ${a}L${b} ${c}L${a} ${b}`, `M${b} ${a}L${a} ${c}L${b} ${b}`, `M${a} ${b}L${c} ${a}L${b} ${b}`][g];
     const dx = cell < 18 ? c : [c, c + 5, c - 5, c][g], dy = cell < 18 ? c : [c - 5, c, c, c + 5][g];
+    if (carved) return `<svg viewBox="0 0 ${s} ${s}" width="${s}" height="${s}" aria-hidden="true" class="cut"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="rgba(255,236,200,.22)" stroke-width="3" transform="translate(.7 .9)"/><path d="${d}" stroke="${ink}" stroke-width="2.9"/><path d="${d}" stroke="#2a2118" stroke-width="1.1" transform="translate(.35 .45)"/></g>${dot ? `<circle cx="${dx + .6}" cy="${dy + .8}" r="2.4" fill="rgba(255,236,200,.2)"/><circle cx="${dx}" cy="${dy}" r="2.4" fill="${ink}"/>` : ""}</svg>`;
     return `<svg viewBox="0 0 ${s} ${s}" width="${s}" height="${s}" aria-hidden="true"><path d="${d}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${dot ? `<circle cx="${dx}" cy="${dy}" r="2.2" fill="${ink}"/>` : ""}</svg>`;
+  }
+
+/* The ossuary's skulls, close up (Ric, 2026-12-03: "The skulls need to be modeled better. Like the skulls on the
+     skeletons"). Painted once, eight of them, each a skull seen from the front with no jaw, as they are set in the
+     Innocents' wall: the cranium and cheeks shaded as round things under a light from above and to the left, in the
+     skeletons' three bone colours (person2d.js BONES) running up to a highlight; brow ridges over deep sockets that
+     are darkest under the brow; the nose's opening; the cheekbones throwing a shadow; the upper teeth. Each differs in
+     its tilt, width, staining, a crack or a missing tooth, so the wall does not repeat. Supersampled 3 by 3 a pixel. */
+  let SKULLS = null;
+  function skullPics() {
+    if (SKULLS) return SKULLS; const W = 54, H = 62, SS = 3, out = [];
+    const ramp = [[52, 40, 26], [118, 98, 68], [172, 148, 104], [212, 194, 148], [238, 226, 194]];
+    const tone = s => { s = Math.max(0, Math.min(.999, s)) * (ramp.length - 1); const i = Math.floor(s), f = s - i, a = ramp[i], b = ramp[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+    const hash = (a, b, c) => { let n = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const L = (() => { const v = [-.45, -.62, .64], m = Math.hypot(...v); return v.map(q => q / m); })();
+    for (let k = 0; k < 8; k++) {
+      const R = (n) => hash(k + 1, n, 77), tilt = (R(1) - .5) * .16, sx = .93 + R(2) * .12, stain = R(3), crack = R(4) < .45, gone = R(5) < .5 ? Math.floor(R(6) * 6) : -1, warm = .9 + R(7) * .14;
+      const ct = Math.cos(tilt), st = Math.sin(tilt);
+      /* the skull's parts at a point, u across and v down, both about -1 to 1 */
+      const ell = (u, v, cx, cy, rx, ry) => 1 - ((u - cx) / rx) ** 2 - ((v - cy) / ry) ** 2;
+      const height = (u, v) => { let h = -1; const a = ell(u, v, 0, -.22, .86, .74); if (a > 0) h = Math.max(h, Math.sqrt(a)); const b = ell(u, v, 0, .2, .74, .5); if (b > 0 && v > -.15) h = Math.max(h, .82 * Math.sqrt(b));
+        if (v > .3 && v < .88 && Math.abs(u) < .4 - .12 * Math.max(0, (v - .55) / .33)) h = Math.max(h, .55 - .2 * (u / .4) ** 2); return h; };
+      const socket = (u, v) => { const x = (Math.abs(u) - .335) / .245, y = (v - .15) / .215; return x ** 4 + y ** 4; };
+      const nose = (u, v) => v > .31 && v < .57 && Math.abs(u) < .025 + .13 * Math.sqrt((v - .31) / .26) && !(v > .5 && Math.abs(u) < .018);
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), img = g.createImageData(W, H), px = img.data;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let r = 0, gg = 0, b = 0, a = 0, sh = 0;
+        for (let sy = 0; sy < SS; sy++) for (let sxx = 0; sxx < SS; sxx++) {
+          const X = (x + (sxx + .5) / SS - W / 2) / (W / 2) / sx, Y = (y + (sy + .5) / SS - H * .47) / (H * .49);
+          const u = X * ct + Y * st, v = -X * st + Y * ct, h = height(u, v);
+          if (h < 0) { if (height(u - .07, v - .07) >= 0) sh++; continue; }
+          const e = .02, nx = -(height(u + e, v) - height(u - e, v)) / (2 * e) * .55, ny = -(height(u, v + e) - height(u, v - e)) / (2 * e) * .55, m = Math.hypot(nx, ny, 1);
+          let s = .22 + .78 * Math.max(0, (nx * L[0] + ny * L[1] + L[2]) / m); s = .18 + s * .78;
+          const so = socket(u, v);
+          if (so < 1) { const deep = 1 - so, under = Math.max(0, (.15 - v) / .2); s = .02 + .2 * (1 - deep) * (1 - under) + .08 * Math.max(0, (v - .2) / .15) * (1 - deep); }
+          else if (so < 1.9 && v < .2) s += .12 * (1.9 - so);                                      // the brow over each socket catches the light
+          else if (so < 1.7 && v > .2) s -= .1 * (1.7 - so);                                       // and the socket's lower rim falls away
+          if (nose(u, v)) s = .04 + .1 * ((v - .31) / .26);
+          if (Math.abs(u) > .4 && Math.abs(u) < .72 && v > .33 && v < .5) s *= .72;                 // under the cheekbones
+          if (v > .6 && v < .87 && Math.abs(u) < .34) { const t = (u + .34) / .0971, f = t - Math.floor(t), ti = Math.floor(t);
+            if (ti === gone) s = .05; else if (f < .14 || v > .835) s = Math.min(s, .14); else s = s * .9 + .1 * (1 - (v - .6) / .27); }
+          if (v > .55 && v < .62 && Math.abs(u) < .36) s *= .78;                                     // the gum line over the teeth
+          if (crack) { const cu = .12 + .1 * Math.sin(v * 7 + k), d = Math.abs(u - cu); if (v < -.25 && v > -.95 && d < .018) s *= .4; }
+          const sutur = Math.abs(v + .58 + .05 * Math.sin(u * 22 + k)); if (sutur < .012 && Math.abs(u) < .6) s *= .7;   // the coronal suture
+          const n = (hash(x, y, k) - .5) * .07; let [R0, G0, B0] = tone(s + n);
+          const dirt = stain * Math.max(0, .5 + .5 * Math.sin(u * 3 + v * 4 + k)) * .35; R0 = R0 * warm * (1 - dirt * .35); G0 = G0 * (1 - dirt * .45); B0 = B0 * (1 - dirt * .6) / warm;
+          r += R0; gg += G0; b += B0; a++;
+        }
+        const n = SS * SS, i = (y * W + x) * 4;
+        if (a) { const shw = sh / n * .55; px[i] = r / a; px[i + 1] = gg / a; px[i + 2] = b / a; px[i + 3] = Math.round(255 * (a / n + (1 - a / n) * shw)); if (a < n) { const f = a / n; px[i] *= f; px[i + 1] *= f; px[i + 2] *= f; } }
+        else if (sh) { px[i] = px[i + 1] = px[i + 2] = 6; px[i + 3] = Math.round(255 * sh / n * .55); }
+      }
+      g.putImageData(img, 0, 0); out.push(c.toDataURL());
+    }
+    return SKULLS = out;
   }
 
   function Screens(el, H) {
@@ -30,9 +86,6 @@
       if (d.skull) { const [r, c] = d.skull.split(",").map(Number); return H.act("skull", [r, c], res => skullSaid(res, b)); }
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res));
       if (d.x === "key") return show("niche");
-      /* the sketchbook opens beside the key and you copy it yourself (Ric, 2026-12-03: "make it so your sketchbook pops
-         up and you have to write it in yourself") */
-      if (d.x === "copy") { if (H.copyBy) H.copyBy(); return; }
       if (d.x === "turn") return;
       if (d.x === "apart") return H.act("unfit", [item && item.id], () => away());
     });
@@ -74,7 +127,8 @@
     const scrap = () => `<div class="cr-paper cr-scrap"><p><i>Louis wrote in the dark. Give him light, and give it low.</i></p></div>`;
     /* Puzzle 1, close: five rows of twenty-four skulls under the plaque. */
     function wall() {
-      let h = ""; for (let r = 0; r < 5; r++) { h += `<div class="cr-row">`; for (let c = 0; c < 24; c++) h += `<button class="cr-skull" data-skull="${r},${c}" aria-label="Row ${r + 1}, skull ${c + 1}"></button>`; h += `</div>`; }
+      let h = ""; for (let r = 0; r < 5; r++) { h += `<div class="cr-row">`; for (let c = 0; c < 24; c++) h += `<button class="cr-skull k${(r * 7 + c * 3 + (c >> 2)) % 8}" data-skull="${r},${c}" aria-label="Row ${r + 1}, skull ${c + 1}"></button>`; h += `</div>`; }
+      if (!document.getElementById("cr-skulls")) { const st = document.createElement("style"); st.id = "cr-skulls"; st.textContent = skullPics().map((u, i) => `.cr-skull.k${i}{background-image:url(${u})}`).join(""); document.head.append(st); }
       frame("wall", `<div class="cr-stone"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS<br>LAID HERE IN 1786</p><div class="cr-bones">${h}</div></div><p class="cr-note" role="status"></p>`, "Step back");
     }
     function skullSaid(r, b) { const n = el.querySelector(".cr-note"); if (!n) return;
@@ -83,9 +137,10 @@
       else if (r === "stuck") n.textContent = "It won't move."; else if (r === "open") show("niche"); }
     /* The niche: the tin (emptied into the pack) and the key scratched on its stone, as often as you like. */
     function niche() {
-      const k = A().key, cell = (i, j) => `<span class="cr-k">${k[i]}${shape(i, 26, "#3a2c1e")}</span>`; let g = "";
+      const k = A().key, cell = (i, j) => `<span class="cr-k"><b>${k[i]}</b>${shape(i, 26, "#140e09", true)}</span>`; let g = "";
       for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += cell(i); g += `</div>`; }
-      frame("niche", `<div class="cr-stone niche"><p class="cr-note">Scratched into the stone of the niche, a grid of lines and dots. The tin is empty now: its piece of map and the note are in your pack.</p><div class="cr-key">${g}</div><div class="cr-go cr-copy"><button class="cr-btn" data-x="copy">Copy to sketchbook</button></div></div>`, "Step back");
+      frame("niche", `<div class="cr-stone niche"><p class="cr-note">Scratched into the stone of the niche, a grid of lines and dots. The tin is empty now: its piece of map and the note are in your pack.</p><div class="cr-key">${g}</div></div>`, "Step back");
+      if (H.copyBy) H.copyBy();
     }
     /* Puzzle 3, close: the plaque on floor 2, each letter pressed. */
     function plaque() {

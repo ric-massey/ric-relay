@@ -182,13 +182,13 @@ body.in .relay-return{display:none!important}
 .cr-paper p{margin:0 0 .8em}.cr-from{font-style:italic;color:#5a4a36}.cr-sig{text-align:right;font-style:italic}.cr-conf .cr-clear{font-size:20px}.cr-faded{height:46px;margin:6px 0 14px;background:repeating-linear-gradient(transparent 0 20px,rgba(90,70,40,.12) 20px 22px)}
 .cr-names{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.cr-mk{vertical-align:-3px}.cr-mk path{fill:none;stroke:#3a2c1e;stroke-width:2;stroke-linecap:round}
 .cr-log{border-top:1px solid rgba(60,40,20,.3);padding-top:10px;color:#1e2a4a;font-style:italic}.cr-scrap{max-width:420px;transform:rotate(-1.5deg)}
-.cr-stone{background:#3a342c radial-gradient(ellipse at 50% 30%,#5a5144,#2a251f 80%);padding:22px clamp(10px,3vw,34px) 28px;box-shadow:inset 0 0 40px #000;text-align:center}
+.cr-stone{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 30%,#5e5547,#2a251f 80%) #3a342c;padding:22px clamp(10px,3vw,34px) 28px;box-shadow:inset 0 0 40px #000;text-align:center}
 .cr-carved{color:#c9bc9c;letter-spacing:.06em;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.12);margin:0 0 18px;font-size:clamp(13px,1.6vw,18px)}
 .cr-bones{display:grid;gap:3px;justify-content:center}.cr-bones.shake{animation:shake .5s}@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
-.cr-row{display:flex;gap:2px;justify-content:center}.cr-skull{width:clamp(14px,3.2vw,34px);aspect-ratio:.86;padding:0;border:0;cursor:pointer;border-radius:46% 46% 40% 40%;background:radial-gradient(circle at 32% 48%,#1a140e 0 13%,transparent 15%),radial-gradient(circle at 68% 48%,#1a140e 0 13%,transparent 15%),radial-gradient(circle at 50% 70%,#2a2016 0 6%,transparent 8%),radial-gradient(ellipse at 45% 35%,#e0cfa4,#a88f62 70%,#5a4a32)}
+.cr-row{display:flex;gap:2px;justify-content:center}.cr-skull{width:clamp(14px,3.3vw,36px);aspect-ratio:54/62;padding:0;border:0;cursor:pointer;background:none center/contain no-repeat;margin:0 -1px}
 .cr-skull:hover,.cr-skull:focus-visible{filter:brightness(1.25)}.cr-skull.in{transform:scale(.8);filter:brightness(.6);transition:transform .4s,filter .4s}
 .cr-key{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;margin:10px 0}.cr-grid{display:grid;gap:4px}.cr-grid.g9{grid-template-columns:repeat(3,44px)}.cr-grid.g4{grid-template-columns:repeat(2,44px)}
-.cr-k{display:grid;justify-items:center;color:#e0d6bc;font-size:15px;background:rgba(220,205,170,.85);color:#2a2016;padding:2px 0}.cr-k svg{display:block}
+.cr-k{display:grid;justify-items:center;font-size:15px;padding:2px 0;background:none}.cr-k b{font-weight:400;color:#1a130c;text-shadow:.6px .9px 0 rgba(255,236,200,.24),-.4px -.6px 0 rgba(0,0,0,.55)}.cr-k svg{display:block}
 .cr-letters{display:flex;justify-content:center;gap:2px;font-size:clamp(26px,6vw,64px);letter-spacing:.04em}.cr-letters button,.cr-letters span{background:none;border:0;color:#d8ccae;font:inherit;padding:0 .08em;text-shadow:0 2px 0 #000,0 -1px 0 rgba(255,255,255,.15);min-width:.6em}.cr-letters button{cursor:pointer}.cr-letters button:hover,.cr-letters button:focus-visible{color:#fff}
 .cr-stone.plaque{max-width:760px;margin:10vh auto 0;padding:34px 20px}
 .cr-text{display:flex;flex-wrap:wrap;gap:12px 20px;line-height:1}.cr-word{display:inline-flex;gap:3px;align-items:flex-end}.cr-c{display:grid;justify-items:center;gap:2px}.cr-c input{width:26px;height:30px;text-align:center;border:0;border-bottom:1px solid #8a7a5c;background:none;color:#8a8278;font:20px "Jacques Francois",Georgia,serif;text-transform:uppercase;-webkit-user-select:text;user-select:text}.cr-c input.ink{color:#1c1814}
@@ -252,11 +252,11 @@ body.in .relay-return{display:none!important}
 .cr-card.shut{filter:saturate(.45) brightness(.72);opacity:.78;transform:none;box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 0 38px rgba(120,86,40,.3)}.cr-card.shut:hover{transform:none}
 .cr-card.shut .cr-soon{color:#3e3226;font-size:15px}
 .cr-go{position:sticky;bottom:0;margin:26px calc(-1 * max(5vw,18px)) 0;padding:16px max(5vw,18px) max(16px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.92) 34%)}
-.cr-go .cr-btn{min-height:52px;font-size:19px;white-space:nowrap}.cr-copy{position:static;margin:22px 0 0;padding:0;background:none}
+.cr-go .cr-btn{min-height:52px;font-size:19px;white-space:nowrap}
 /* copying the key by hand: the key and the sketchbook share the screen, the key above on a phone held upright, beside
    it on a phone held sideways or a computer (Ric, 2026-12-03: "Phones are sometimes held horizontally") */
 body.copying #crown{inset:0 0 auto 0;height:42vh;height:42dvh;padding:max(10px,env(safe-area-inset-top)) 10px 8px;overflow:auto;background:rgba(0,0,0,.94)}
-body.copying #crown .cr-close,body.copying #crown .cr-copy,body.copying #crown .cr-note{display:none}
+body.copying #crown .cr-close,body.copying #crown .cr-note{display:none}
 body.copying #crown{display:grid;align-content:center}body.copying #crown .cr-stone{padding:12px 8px;display:grid;place-items:center}body.copying .cr-key{gap:10px 16px;margin:0}
 body.copying .cr-grid{gap:3px}body.copying .cr-grid.g9{grid-template-columns:repeat(3,36px)}body.copying .cr-grid.g4{grid-template-columns:repeat(2,36px)}body.copying .cr-k{font-size:13px}
 body.copying #papers{top:42vh;top:42dvh}body.copying .pp-tools{padding:2px 6px;gap:0}body.copying .pp-tools [data-a=tear]{display:none}body.copying .pp-tools button{min-height:38px;min-width:38px;padding:0 7px;font-size:15px}body.copying .pp-book{padding:8px 8px 70px}body.copying .pp-draw canvas{max-height:calc(58vh - 140px);max-height:calc(58dvh - 140px)}
