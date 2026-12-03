@@ -494,7 +494,6 @@ function frame(now) {
     else if (e.type === "read") say(e.text, 7);
     else if (e.type === "louder") say(e.loud >= 1 ? "They are as loud as they can be." : "They sing louder.", 2.5);
     else if (e.type === "inside") say("The floor closes over you.", 3);
-    else if (e.type === "cataswallowed") { const me = world.me; if (me.level === e.level && Math.hypot(me.x - e.x, me.y - e.y) < 15) say(e.lost.length ? "The floor closes over a cataphile. His things lie at the edge." : "The floor closes over a cataphile.", 3.5); }
     else if (e.type === "swallowed") say("You drop, and land hard, somewhere below.", 3);
     else if (e.type === "mareride") say(touch ? "Something is on you in the dark. Tap Use, again and again." : "Something is on you in the dark. E, again and again.", 4);
     else if (e.type === "foundswitch") say(e.lit ? "You find the switch." : "You find the switch. Nothing.", 2.5);

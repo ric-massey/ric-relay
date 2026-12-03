@@ -89,6 +89,7 @@ Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
 | `test/weapons.test.mjs` | every weapon: the same damage a second, fists, the sledgehammer, guns, rounds before a gun. About a minute |
+| `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 
 All seven run in `.github/checks.mjs`. Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
@@ -684,7 +685,8 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   the sketchbook, the notebook or the Cata Guide**, and what it took lies at its edge.
   **Cataphiles can be swallowed too** (built 2026-12-03): one who walks onto it feels it sag and freezes (`sunk`), three
   seconds later it shuts on him and is busy a minute, and 1 to 3 kinds of what he carried lie at its edge (`gulp`). He is
-  not seen again; you hear it shut, and within 15 m you are told.
+  not seen again. Nothing tells you: you hear it shut, and walk over to find his things (Ric, 2026-12-03: "it shouldnt
+  tell you what happened you should hear it and then you should walk over to it and see the stuff").
 - **The red one**: a hit and he drops what he took, and runs. He cannot be killed.
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our

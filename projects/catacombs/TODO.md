@@ -242,6 +242,22 @@ player run playable early, even with placeholder notes, and play it, so the rest
 3. **Where the monsters are, and how often you meet them.** Single player places them to pull you off the notes'
    trail; is multiplayer placed the same way? How long should you walk before meeting something? The answer to "it
    takes me forever … and even then its random".
+   **Measured (2026-12-03, `node test/meet.mjs 40`, a walker at walking pace from the ways in to each floor, "met" =
+   within 12 m and in sight of where somebody lives):** floor 2, 22 of 40 met nobody in an hour, the rest after a median of
+   21 minutes, and nearly always the Seven; floor 3, 26 of 40 nobody, the rest only the Seven (its five residents were never
+   met); floor 4, nobody at all (its three ways in may be the walker's limit, not the floor's; check before trusting it).
+   On top of that, the four who come to you (the thing, the buried man, the swallower, the wax man) come on one clock per
+   player: the first 18 to 22 minutes after going down, then every 15 to 30, wherever you are.
+   **Ric's answers (2026-12-03):**
+   - **They should be in the way of where you are going** (Ric: "they need to kinda be in the way of the directions your
+     going"): in multiplayer, on the way to whatever prize you are after; in single player, on the way to your brother.
+     So this needs to know where the prizes and your brother are; what the prizes *are* can wait.
+   - **Residents stand on the ways people walk**: the main passages, the ways in, the crossings, not the middle of a
+     district off to one side.
+   - **The four should have an area, not a clock** (Ric: "these need to have an area... not a clock"; he had not known
+     it was a clock).
+   - **Single player and multiplayer are placed in different areas** (Ric: "they will be placed in different areas").
+   - Still open: how long you should walk before meeting something (asked, answered with the above instead).
 4. **The items, about thirty, each with a reason.** Today there are about twenty: the kit, chalk, batteries, candles,
    matches, oil, a lantern, the headlamp, bones, skulls, tins, bottles, the cross, the totem, sketchbook pages, the
    notebook, the map and the swung weapons. Which stay, what each is for (the cross and the totem have no use yet), and
@@ -410,7 +426,7 @@ they effect the stories and what they can do how they attack everything. most ar
       batches and `docs/mockups/catacombs/characters.html`, and write the answers into the README.
 - [x] **The swallower steals something** (built 2026-12-02 as Ric changed it in the monster pass: 1 to 3 kinds, never the map or papers, and they lie at its edge, not on the floor above) (Ric's example): it takes something from you — **never your main map**, but
       other maps can go — and puts it on the floor **above** you, where you were swallowed.
-- [x] **Cataphiles can be swallowed too** (built 2026-12-03: one who walks onto a swallower freezes as it sags, it shuts on him three seconds later, and 1 to 3 kinds of what he carried lie at its edge; he is not seen again) (Ric, 2026-12-02): they lose something themselves, and what they lose ends
+- [x] **Cataphiles can be swallowed too** (built 2026-12-03: one who walks onto a swallower freezes as it sags, it shuts on him three seconds later, and 1 to 3 kinds of what he carried lie at its edge; he is not seen again; nothing tells you, you hear it and go and look) (Ric, 2026-12-02): they lose something themselves, and what they lose ends
       up on the floor next to the swallower.
 
 ### 6. Stamina
