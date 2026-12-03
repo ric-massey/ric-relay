@@ -392,7 +392,7 @@ DIRECTION.md's "no maps of the bottom floors in single player".
       Lower how often they turn up in searches; measure it.
 - [x] **Take a hooded man's gun when you kill him** (built 2026-12-02, README "Every weapon") (Ric: "if you kill a hooded guy you should be able to take his
       weapon"), with **4 rounds** in it (Ric, 2026-12-02).
-- [ ] **Killing monsters gives you things with benefits** (Ric: "you should get things for killing monsters that have
+- [x] **Killing monsters gives you things with benefits** (built 2026-12-02: a cataphile drops what he carried, an acolyte 1 to 3 candles and 2 to 10 matches, a hooded man his rifle once; the bosses' prizes wait on item 15) (Ric: "you should get things for killing monsters that have
       benefits"). What each drops comes out of the monster pass below.
 - [ ] **Polish holding things, moving them to your hand and using them** (Ric, 2026-12-02).
 - [ ] **The Russian roulette table's winnings: the cross, and the gun with 2 bullets. A bullet does 75 damage.**
@@ -405,10 +405,10 @@ DIRECTION.md's "no maps of the bottom floors in single player".
 Ric, 2026-12-02: "i need to go through all the monsters with an llm to figure out exactly everything they do and how
 they effect the stories and what they can do how they attack everything. most are done but some need worked on."
 
-- [ ] **A session going through the whole cast with Ric**, one at a time: what each does, how it attacks, how it
+- [x] **A session going through the whole cast with Ric** (done and built 2026-12-02; README, "Every monster"), one at a time: what each does, how it attacks, how it
       touches the two stories (your brother; the prizes), what it drops when killed. Start from `mobs.js`, the README's
       batches and `docs/mockups/catacombs/characters.html`, and write the answers into the README.
-- [ ] **The swallower steals something** (Ric's example): it takes something from you — **never your main map**, but
+- [x] **The swallower steals something** (built 2026-12-02 as Ric changed it in the monster pass: 1 to 3 kinds, never the map or papers, and they lie at its edge, not on the floor above) (Ric's example): it takes something from you — **never your main map**, but
       other maps can go — and puts it on the floor **above** you, where you were swallowed.
 - [ ] **Cataphiles can be swallowed too** (Ric, 2026-12-02): they lose something themselves, and what they lose ends
       up on the floor next to the swallower.
