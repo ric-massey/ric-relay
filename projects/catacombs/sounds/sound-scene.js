@@ -71,7 +71,7 @@
         const movedNow = travelled > .0001 && travelled < 4;
         const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
         const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : .72;
-        if (foot && movedNow && carry >= stride && !["gone", "dot", "down", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
+        if (foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
           carry %= stride;
         }
@@ -110,6 +110,7 @@
           if (!signals.has(key) && Math.hypot(p.x - m.x, p.y - m.y) < 18) { signals.add(key); point("priest-bell", m); }
         }
         if (kind === "borrowed" && m.who === p.id) loop("borrowed-whisper", m, id + ":whisper", .45);
+        if (kind === "acolytes" && phase === "round") loop("acolyte-cry", m, id + ":cry", .5);
         if (kind === "voisin") loop("voisin-music", m, id + ":harpsichord", .5);
         if (kind === "lady") loop("lady-hum", m, id + ":hum", .5);
         if (kind === "choir") {
@@ -121,9 +122,9 @@
           if (changed && phase === "after") point("door-open", m);
         }
         if (kind === "operator") {
-          if (["walk", "hunt", "home", "drag"].includes(phase)) loop("operator-hum", m, id + ":hum");
+          if (["walk", "hunt", "home", "mend"].includes(phase)) loop("operator-hum", m, id + ":hum");
           loop("switchboard", { ...m, x: m.bx, y: m.by }, id + ":board");
-          if (movedNow) loop(phase === "drag" ? "dragged" : "wire-drag", m, id + ":wire", .6);
+          if (movedNow && phase !== "mend") loop("wire-drag", m, id + ":wire", .6);
         }
         previous.set(m, { id, x: m.x, y: m.y, gait: m.gait || 0, carry, phase, rest: m.rest || 0 });
       }

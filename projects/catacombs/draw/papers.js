@@ -239,8 +239,26 @@
       if (hooks.sound && open === "pack") hooks.sound("pack-close");
       const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(null), 260); }
     shut.onclick = away;
+    /* The Borrowed (mobs.js, Ric 2026-12-02): while the notebook is open he writes in it, a line at a time as if typed;
+       while the map is open he draws on it, in pencil, where you are looking. Both are this browser's own, as the
+       notebook always was; the map's marks last until the page is closed. */
+    const typing = [];
+    function scrawl(line) { const add = (data.text && !data.text.endsWith("\n") ? "\n" : "") + line + "\n"; for (const ch of add) typing.push(ch); if (typing.length === add.length) typeOn(); }
+    function typeOn() { if (!typing.length) return; data.text += typing.shift(); text.value = data.text; keep(); setTimeout(typeOn, 70 + Math.random() * 120); }
+    let scribbles = null;
+    function scribble(seed) {
+      if (!scribbles) { scribbles = document.createElement("canvas"); scribbles.width = PW; scribbles.height = PH; scribbles.className = "pp-scrib"; scribbles.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"; paper.append(scribbles); }
+      let r = seed >>> 0; const rnd = () => ((r = Math.imul(r ^ (r >>> 15), 2246822507) + 0x9e3779b9 >>> 0) / 4294967296);
+      const g = scribbles.getContext("2d"), [cx, cy] = world.offMap(world.me) ? [PW * (.2 + .6 * rnd()), PH * (.2 + .6 * rnd())] : spot(world.me), x0 = cx + (rnd() - .5) * 260, y0 = cy + (rnd() - .5) * 200, kind = Math.floor(rnd() * 4);
+      g.strokeStyle = "rgba(45,42,40,.8)"; g.lineWidth = 2; g.lineCap = g.lineJoin = "round"; const pts = [];
+      if (kind === 0) for (let k = 0; k <= 40; k++) { const a = k / 40 * 6.283 * 1.15, rr = 26 + 6 * Math.sin(k * 1.7); pts.push([x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr * .8]); }        // a ring round somewhere
+      else if (kind === 1) { pts.push([x0 - 22, y0 - 22], [x0 + 22, y0 + 22], null, [x0 + 22, y0 - 22], [x0 - 22, y0 + 22]); }                                                  // an X
+      else if (kind === 2) for (let k = 0; k < 14; k++) pts.push([x0 + k * 14 + (rnd() - .5) * 6, y0 + Math.sin(k * 1.3) * 8 + (rnd() - .5) * 6]);                                      // a line that goes nowhere
+      else for (let k = 0; k < 30; k++) pts.push([x0 + (rnd() - .5) * 60, y0 + (rnd() - .5) * 40]);                                                                                     // scratched over
+      let i = 0; const draw = () => { if (i >= pts.length) return; const a = pts[i], b = pts[i + 1]; if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } i++; setTimeout(draw, 30); }; draw();
+    }
     // `unfoldAt(t)` holds the unfolding at t seconds, for looking at it a frame at a time (tests and the console)
-    return { open: openUp, away, take, tick, fill, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+    return { open: openUp, away, take, tick, fill, scrawl, scribble, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
   }
   root.CatacombsPapers = Papers;
 })(self);

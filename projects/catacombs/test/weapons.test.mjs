@@ -46,8 +46,8 @@ const run = (w, s, n = 2) => { for (let k = 0; k < s * 120; k++) w.tick(1 / 120,
   w.pickUp(p, o); ok(p.bag.find(t => t.what === 'rounds').n === 10 && t.n === 3, 'no more than 10 rounds are carried; the rest are left'); }
 { const w = C.create(map, { calm: true }), m = w.mobs; ok(m.MOBS.hooded.harm === .75 && m.MOBS.hooded.rounds === 4, "a hooded man's round does 75, and his rifle holds 4 when he falls");
   const p = w.me; Object.assign(p, { level: 2, x: 0, y: 0, out: false }); m.state.hooded.push({ level: 2, x: .5, y: 0, dead: 0, pair: 0 });
-  m.struck(p, () => true); const g = w.items(2, .5, 0, 2).find(o => o.what === 'rifle'); ok(g && g.thing.loaded === 4, 'killed, he leaves his rifle with 4 rounds in it');
-  m.state.hooded[0].dead = 0; m.struck(p, () => true); ok(w.items(2, .5, 0, 2).filter(o => o.what === 'rifle').length === 1, 'once: killed again, there is no second rifle'); }
+  m.struck(p, () => true, { harm: 1 }); const g = w.items(2, .5, 0, 2).find(o => o.what === 'rifle'); ok(g && g.thing.loaded === 4, 'killed (he has 100), he leaves his rifle with 4 rounds in it');
+  m.state.hooded[0].dead = 0; m.struck(p, () => true, { harm: 1 }); ok(w.items(2, .5, 0, 2).filter(o => o.what === 'rifle').length === 1, 'once: killed again, there is no second rifle'); }
 
 // what is found where
 function things(game) { const g = C.create(map, { calm: true, game }), all = []; for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();

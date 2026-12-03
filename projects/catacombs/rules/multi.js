@@ -44,6 +44,8 @@
       leaveOff: p => world.leaveOff(p), down: (p, id) => world.goDown(p, id), up: (p, how) => world.goUp(p, how === "end" ? "end" : "quit"),
       choose: (p, k) => world.mobs && world.mobs.choose(p, k), dial: (p, v) => world.mobs && world.mobs.dial(p, String(v).slice(0, 3)),
       setMark: (p, m) => { if (world.MARKS.includes(m)) p.mark = m; },
+      // the White Lady's dance, an arrow at a time; and which of the papers is open, for the Borrowed (mobs.js)
+      step: (p, k) => world.mobs && world.mobs.dance(p, +k), paper: (p, v) => { p.paper = ["pack", "map", "notes", "draw"].includes(v) ? v : null; },
       dress: (p, d) => world.dress(p, d), rename: (p, n) => world.rename(p, n),
       join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "left"); }
     };

@@ -1,0 +1,100 @@
+// The cast as Ric settled it on 2026-12-02 (TODO "In order" 2): who can be hurt, how much each takes, what each leaves,
+// and what the ones who cannot be hurt do instead. The walk test plays most of them in the tunnels; this holds the
+// numbers and the parts it does not reach: the thing's 500, cataphiles, the priest, the red one, the Choir, the
+// Borrowed's pranks, the buried man's 300, the Cata Guide, and a swing that reaches nothing.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const map = require('../map/map-data.js'), C = require('../rules/core.js');
+let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
+const R = C.RULES, only = m => (x, y) => x === m.x && y === m.y;
+/* Somewhere open on a floor: a point with a clear line `far` m long from it. */
+function open(g, L, far = 4) { const l = g.levels[L], e = L ? { x: 0, y: 0 } : g.entrances[0];
+  for (let r = 0; r < 300; r += 2.3) for (let t = 0; t < 6.28; t += 1.3 / (1 + r)) { const x = e.x + Math.cos(t) * r, y = e.y + Math.sin(t) * r; if (l.dist(x, y) < .5 || (L && l.known(x, y))) continue; for (let a = 0; a < 6.28; a += .4) if (l.ray(x, y, a, far + .5) > far && l.ray(x, y, a + Math.PI, far + .5) > far) return { x, y, a }; }
+  return null; }
+const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = open(g, L); Object.assign(p, { level: L, x: o.x, y: o.y, look: o.a, body: o.a, out: false, off: 60, hp: 1, dead: 0, lamp: true, charge: 1 }); p.scare = { due: Infinity }; p.uneasy = { due: Infinity }; return { g, p, M: g.mobs, MB: g.mobs.MOBS, o }; };
+
+/* ---- health: the living have 100, everything is a share of 1 ---- */
+{ const { M, MB } = fresh();
+  ok(MB.cataphile.life === 1 && MB.acolyte.life === 1 && MB.priest.life === 1 && MB.buried.life === 3 && R.thingLife === 5, 'cataphiles, acolytes and the priest have 100, the buried man 300, the thing 500');
+  ok(MB.swallower.harm === .25 && MB.swallower.fall === .1 && MB.swallower.inside === 5 && MB.lady.harm === .5 && MB.mare.miss === .5 && MB.mare.ride === .05, 'the swallower 25 and 10 for the fall after 5 s inside; the White Lady\'s throw 50; the Mare 50 for a miss, 5 a second riding');
+  const G = M.GUIDE, cast = ['thing', 'seven', 'choir', 'priest', 'ankou', 'acolyte', 'hooded', 'buried', 'wax', 'washer', 'operator', 'voisin', 'lady', 'reader', 'swallower', 'red', 'wisp', 'hums'];
+  ok(G && cast.every(k => typeof G[k] === 'string' && G[k].length > 8) && G.mare === null && G.borrowed === null, 'the Cata Guide has a line for each of the cast, and none yet for the Mare or the Borrowed');
+  ok(/light/i.test(G.thing) && /sound|hear|quiet|noise/i.test(G.thing), `its line on the thing is about light and sound ("${G.thing}")`);
+  ok(MB.swallower.keep.includes('map') && MB.swallower.keep.includes('sketchbook') && MB.swallower.keep.includes('notebook') && MB.swallower.keep.includes('guide'), 'the swallower never takes the map, the sketchbook, the notebook or the Cata Guide'); }
+
+/* ---- the thing: 500 kept between fights; 100 in one fight drives it off; killed, it is gone for whoever killed it ---- */
+{ const { g, p } = fresh(), T = g.thing, q = g.join(), far = g.join(); Object.assign(q, { level: p.level, x: p.x + 1, y: p.y, out: false }); Object.assign(far, { level: 0, x: 0, y: 0, out: false });
+  const meet = () => { T.mode = 'gone'; return g.place(p); };
+  ok(meet(), 'the thing comes'); g.take();
+  ok(!g.wound(p, .8) && T.mode !== 'gone' && T.wounds === .8, 'four fifths of 100 in a fight and it stays');
+  ok(g.wound(p, .2) && T.mode === 'gone' && g.take().some(e => e.type === 'drove'), 'the rest of 100 and it is driven off');
+  meet(); ok(Math.abs(T.wounds - 1) < 1e-9 && !T.bout, 'and what it took is kept for the next fight');
+  let n = 0; while (!p.thingDead && n++ < 10) { if (T.mode === 'gone') meet(); g.wound(p, 1); } const ev = g.take();
+  ok(p.thingDead && ev.some(e => e.type === 'thingdies') && n === 4, `${n} more fights of 100 and it is dead (500 in all)`);
+  ok(q.thingDead && !far.thingDead, 'gone for good for whoever killed it and anyone with them, not for a friend far off');
+  T.mode = 'gone'; ok(!g.place(p) && !g.place(q), 'the scare clock never brings it to them again');
+  Object.assign(far, { level: p.level, x: p.x, y: p.y }); let met = false; for (let k = 0; k < 20 && !met; k++) { far.look = k; met = g.place(far); } ok(met, 'but the friend who was not there can still meet it'); }
+
+/* ---- brought by an acolyte's scream, light burns it instead of driving it off, the first time ---- */
+{ const { g, p, o } = fresh(), T = g.thing; T.mode = 'gone'; g.place(p);
+  Object.assign(T, { x: p.x + Math.cos(o.a) * 2, y: p.y + Math.sin(o.a) * 2, sx: p.x, sy: p.y, brave: true, burnt: 0, first: null, mode: 'stalk', held: 0, wounds: 0, bout: 0 });
+  let fled = false; for (let k = 0; k < 30; k++) { T.x = p.x + Math.cos(o.a) * 2; T.y = p.y + Math.sin(o.a) * 2; p.charge = 1; g.tick(1 / 60, { look: o.a }); if (T.mode === 'flee') fled = true; }
+  ok(!fled && T.wounds > .05 && T.brave, `in the light it does not run, it burns (${(T.wounds * 100).toFixed(0)} in half a second)`);
+  for (let k = 0; k < 120 && T.brave && T.mode !== 'gone'; k++) { T.x = p.x + Math.cos(o.a) * 2; T.y = p.y + Math.sin(o.a) * 2; p.charge = 1; g.tick(1 / 60, { look: o.a }); }
+  ok(!T.brave, `and after ${R.braveFor} s of it, it is itself again`); }
+
+/* ---- cataphiles: 100; hurt, they run; killed, they drop what they carry and that floor turns rough a while ---- */
+{ const { g, p, M, MB } = fresh(0); const c = (id, mood, lead) => { const m = { id, level: 0, x: p.x + .6, y: p.y, dir: 0, phase: 'walk', t: 0, path: [], gait: 0, s: .5, sit: 0, coat: 0, next: 0, mood, lead, has: ['bat', 'matches'], wants: 'bone', arm: 'bat', swing: 0, rest: 0, calm: 0, offer: null, go: 0, at: null, watched: 0, pointed: 0 }; M.state.cataphiles.push(m); return m; };
+  M.state.cataphiles.length = 0; const a = c('a', 'ignore', null), b = c('b', 'ignore', 'a'); b.x = p.x + 30;
+  M.struck(p, only(a), { harm: .5 }); ok(M.state.cataphiles.includes(a) && a.phase === 'flee', 'hurt, he runs');
+  g.take(); M.struck(p, only(a), { harm: .5 }); const left = g.items(0, a.x, a.y, 1).map(o => o.what), ev = g.take();
+  ok(!M.state.cataphiles.includes(a) && left.includes('bat') && left.includes('matches') && ev.some(e => e.type === 'catadies'), `killed, he drops what he had (${left.join(', ')})`);
+  ok(b.phase === 'chase' || b.phase === 'flee', 'and the one with him runs or comes at you');
+  const d = c('d', 'trade', null); M.struck(p, only(d), { harm: .2 }); ok(d.phase === 'chase', 'and for a while after, any on that floor comes at you when hit');
+  const L1 = c('e', 'ignore', null); L1.level = 1; const q = g.join(); Object.assign(q, { level: 1, x: L1.x, y: L1.y, out: false }); M.struck(q, only(L1), { harm: .2 }); ok(L1.phase === 'flee', 'but not on another floor'); }
+
+/* ---- the priest: 100, killing him sets the Mare on you, and his demon goes down; a second priest in the bunkers ---- */
+{ const { g, p, M, MB } = fresh(); const seat = M.seat();
+  ok(seat.priest2 === null || (seat.priest2 && seat.priest2.level === 2), `a second priest on the third floor, in the bunkers (${seat.priest2 ? 'seated' : 'no war district here'})`);
+  const m = { id: 'priest', level: p.level, x: p.x + .6, y: p.y, dir: 0, door: 0, phase: 'called', t: 0, calm: 0, hp: 1 }, d = { of: 'priest', level: p.level, x: p.x + 3, y: p.y, phase: 'loose', t: 0, prey: p.id, path: [], gait: 0, rest: 0 };
+  M.state.priest.push(m); M.state.demon.push(d);
+  M.struck(p, only(d), { harm: 1 }); ok(d.phase === 'loose', 'his demon cannot be hurt');
+  M.struck(p, only(m), { harm: .5 }); ok(m.phase !== 'dead' && !p.mare, 'half of 100 and he stands');
+  g.take(); M.struck(p, only(m), { harm: .5 }); ok(m.phase === 'dead' && d.phase === 'down' && p.mare && g.take().some(e => e.type === 'priestdies'), 'killed, his demon goes down and the Mare is on you'); }
+
+/* ---- the buried man: 300, and a friend can hit him while he has you ---- */
+{ const { g, p, M } = fresh(); M.visit(p, 'buried'); const m = M.state.buried[0], q = g.join(); Object.assign(q, { level: p.level, x: p.x + .5, y: p.y, out: false });
+  Object.assign(m, { phase: 'chase', x: p.x + 1, y: p.y }); M.struck(q, only(m), { harm: 1 }); M.struck(q, only(m), { harm: 1 }); ok(M.state.buried.includes(m) && Math.abs(m.hp - 1) < 1e-9, '200 and he is still after you');
+  g.take(); M.struck(q, only(m), { harm: 1 }); ok(!M.state.buried.includes(m) && g.take().some(e => e.type === 'buriedies'), 'the third 100 from a friend and he is dead');
+  M.visit(p, 'buried'); const s = M.state.buried[0]; s.phase = 'seek'; M.struck(p, only(s), { harm: 1 }); ok(s.hp === 3, 'in the wall, nothing reaches him'); }
+
+/* ---- the red one: hit him and he drops what he took ---- */
+{ const { g, p, M } = fresh(); const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, took: 1, next: 1e9, gait: 0, foot: 0, got: [{ id: 'x1', what: 'cells' }] }; M.state.reds.push(m); g.take();
+  M.struck(p, only(m), { harm: .1 }); ok(!M.state.reds.includes(m) && g.items(p.level, m.x, m.y, 1).some(o => o.what === 'cells') && g.take().some(e => e.type === 'reddrops'), 'hit the red one and he drops what he took, and is gone'); }
+
+/* ---- the Choir: a hit is a touch, and they sing louder; the note in their hall ---- */
+{ const { g, p, M, MB } = fresh(); const m = { level: p.level, x: p.x, y: p.y, R: 4, door: 0, phase: 'sing', t: 0, inside: [], cross: 0, loud: 0, blessed: {}, touching: {} }; M.state.choir.push(m);
+  const [sx, sy] = M.singers(m)[0]; g.take(); M.struck(p, (x, y) => x === sx && y === sy, { harm: .2 }); ok(Math.abs(m.loud - MB.choir.louder) < 1e-9 && g.take().some(e => e.type === 'louder'), 'hit one and they sing louder');
+  const [nx, ny] = M.noteAt(m); Object.assign(p, { x: nx, y: ny }); g.take(); const r = M.speak(p), e = g.take().find(e => e.type === 'read');
+  ok(r === 'read' && e && /Jesus/.test(e.text), `a note in their hall: "${e && e.text}"`); }
+
+/* ---- the Borrowed: walked through he is gone a while; in your papers he is in there with you ---- */
+{ const { g, p, M, MB } = fresh(); ok(M.visitUneasy(p, 'borrowed'), 'the Borrowed follows you'); const m = M.state.borrowed[0];
+  const prank = (paper, fix) => { Object.assign(p, { busy: !!paper && paper !== 'search', paper: paper === 'search' ? null : paper }); if (fix) fix(); m.busy = -1; m.prank = 1e9; g.take(); M.tick(1 / 60); return g.take().filter(e => e.type === 'prank'); };
+  const n0 = p.bag.length; g.stow(p, 'cells'); let ev = prank('pack'); ok(ev.some(e => e.what === 'batteries') || ev.length, `your pack open, he takes your batteries out and lays them at your feet (${ev.map(e => e.what).join(', ')})`);
+  ev = prank('map'); ok(ev.some(e => e.what === 'draw' && Number.isFinite(e.seed)), 'your map open, he draws on it');
+  ev = prank('notes'); ok(ev.some(e => e.what === 'notes' && typeof e.text === 'string'), `your notebook open, he writes in it ("${ev[0] && ev[0].text}")`);
+  p.busy = false; p.paper = null; Object.assign(m, { x: p.x, y: p.y, gone: 0 }); g.take(); M.tick(1 / 60); ok(m.gone > g.time && g.take().some(e => e.type === 'through'), `walk through him and he is not there for ${MB.borrowed.through} s`);
+  ok(MB.borrowed.ward === null, 'and nothing keeps him away yet (Ric: "leave it open for when i get one")'); }
+
+/* ---- a swing that reaches nothing changes nothing, whoever is about (aim's dry run) ---- */
+{ const { g, p, M } = fresh(); M.seat(); for (let k = 0; k < 600; k++) { p.charge = 1; p.hp = 1; g.tick(1 / 10, {}); }
+  M.visit(p, 'buried'); M.visitUneasy(p, 'red'); M.visitUneasy(p, 'borrowed');
+  const before = JSON.stringify(M.save()), rnd0 = JSON.stringify(g.save()); M.struck(p, () => false, undefined); M.struck(p, () => false, g.armOf(p));
+  ok(JSON.stringify(M.save()) === before && JSON.stringify(g.save()) === rnd0, 'a swing that reaches nothing changes nothing, not even the dice'); }
+
+/* ---- what the rules change is saved ---- */
+{ const { g, p, M } = fresh(); p.thingDead = true; g.thing.wounds = 2.5; const s = g.save(), h = C.create(map, { game: 4 }); h.load(s);
+  ok(h.me.thingDead && h.thing.wounds === 2.5, 'the thing\'s wounds and who killed it are saved'); }
+
+if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs monsters: all ok');

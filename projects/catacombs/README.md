@@ -24,7 +24,7 @@ in `COMMANDS` and `EASTER_EGGS.md`, not `help`. `catacombsdebug` opens it with `
 - [How it plays: what Ric has settled](#how-it-plays-what-ric-has-settled-2026-11-30)
 - [The world](#the-world): the whole quarry, districts, things to search, paint and prints, four floors, floors 2
   and 4 made again, the build order and the edges
-- [Who is down there](#who-is-down-there): batches 1 to 6, the operator, the spiritists' table
+- [Who is down there](#who-is-down-there): every monster as Ric settled it, batches 1 to 6, the operator, the spiritists' table
 - [Playing together](#playing-together-2026-12-01)
 - [Sound](#sound)
 - [The map](#the-map) and [why it is like this](#why-it-is-like-this)
@@ -88,8 +88,10 @@ Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
+| `test/weapons.test.mjs` | every weapon: the same damage a second, fists, the sledgehammer, guns, rounds before a gun. About a minute |
+| `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 
-All five run in `.github/checks.mjs`. Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
+All seven run in `.github/checks.mjs`. Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
 `/projects/catacombs/` to play; Web Audio needs a server, `file://` falls back to native Audio.
 
 ## How it plays: what Ric has settled (2026-11-30)
@@ -517,7 +519,7 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
   solid rock between. Walls of bone, the wrong things in the rooms. Nothing on it matches floor 1. It grows from the
   end's hall, so the end is joined to everything.
 - **The residents have places made for them** (`RES` in `mobs.js`): the man reading a cellar; the Ankou the
-  galleries; the Seven, La Voisin and the White Lady raw rock (her way runs at least 3.6 m each side, so a throw has room); the Choir one chapel on floor 4 and the priest the
+  galleries; La Voisin and the White Lady raw rock (the Seven too, until 2026-12-02) (her way runs at least 3.6 m each side, so a throw has room); the Choir one chapel on floor 4 and the priest the
   other (`chapel` in `RES`).
 - `docs/mockups/catacombs/ground.html` draws the true ground of both floors, coloured by kind
   (`node docs/mockups/catacombs/build-ground.mjs`, about a minute).
@@ -634,6 +636,67 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
 
 The spec is `docs/mockups/catacombs/characters.html`, a card each. The numbers in brackets are its cards.
 
+### Every monster (2026-12-02, TODO.md "In order" 2)
+
+Ric went through the cast one at a time, then said "build the entire thing please". **Where a batch below says
+otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`) and a weapon's `harm` .2 is 20.
+`mobs.struck(p, inArc, A)` is the one door for a hit: `A` is the weapon (`armOf`), and `aim`'s dry run passes an
+`inArc` that is always false and no `A`, so **nothing in `struck` may change unless `inArc` said yes**
+(`test/monsters.test.mjs` holds the whole world byte for byte across one).
+
+- **The thing**: 500 (`RULES.thingLife`), **kept between fights** (`thing.wounds`). 100 in one fight (`bout`) drives it
+  off; at 500 it is dead, and gone for good for whoever killed it and anybody within 30 m of it (`p.thingDead`): their
+  scare clocks never bring it again. It drops nothing. `wound()` in `core.js` is where a blow, a round or a burn lands.
+- **The Seven**: cannot be killed. **Three hits of anything and it runs, and hides as a ball** somewhere else; touch or
+  hit the ball and it unfolds. **Many, not one**: `MOBS.seven.many` (26) a floor on floors 2 to 4, laid out the same in
+  every game by `nests` (Ric: "they shouldnt have a soper general area"). It is no longer a district resident, has no
+  `seat.seven` and is not copied. Its phases are sleep, chase, relax (2 s), miss, run and hide.
+- **The wall dead**: knocked down only; now and then a hit leaves a bone, or a skull.
+- **Cataphiles**: 100. Hurt, they run, unless rough and above half. Killed, they drop what they carried, the ones with
+  them run or come at you, and **that floor's cataphiles come at you when hit for ten minutes** (`grudge`, saved).
+- **Acolytes**: 100. Hit, one screams and runs. Heard while he listens, he screams and brings the thing **to him
+  first** (`thing.first`), and that once **light burns it instead of driving it off** (`thing.brave`: 25 a second for
+  `RULES.braveFor` s, then it is itself again). Killed, 1 to 3 candles and 2 to 10 matches, and his seat is empty an hour.
+- **The hooded men**: 100 each, the rifle once each, as before.
+- **The priest**: 100, and **a second one on the third floor**, in the bunkers (`priest2`). Killed, his demon goes down and
+  the Mare is on you; he is back in two hours. **The demon cannot be hurt.**
+- **The Ankou, the wax man, the washerwoman, La Voisin**: cannot be hurt. Wax is light only, the washerwoman mash E only.
+- **The buried man**: 300, **half your walking pace**, and more than 2.5 m off for half a second (or out of sight) he
+  sinks back into the wall and comes out beside you again (Ric: "if we move 1 while walking he moves .5"). **His
+  jumpscare hurts.** Friends can hit him while he has one of them; in the wall nothing reaches him.
+- **The operator**: cannot be hurt. **A blade cuts his wire** (`blade: true` on the knife) and he walks back to his board
+  and mends it (`mend`, 45 s). **One touch kills**, and he comes at 1.1 m/s, slower than you walk. The wire round your
+  leg and the drag are gone.
+- **La Voisin**: come within 2 m and she holds the bottles out without being asked; the page goes to first person
+  (`#bottles`), and 1, 2 or **turn back** (3) chooses. Turning back steps you away and she lets you be six seconds.
+- **The White Lady**: a ghost. She cannot be hurt, does not stand in your way, asks nothing and sings lullabies. **E by
+  her and she dances**: six arrows, 1.6 s each (the page sends them as `step`); a wrong one or none in time and she
+  throws you 4 m for 50; all six and she gives you **a token** (Ric: "it will be for future stuff"; it does nothing
+  yet). Once an hour. Try to hurt her and she screams, and the thing comes.
+- **The Mare**, from Ric's three ideas: **(1)** its pieces wait at the edge of your light, for friends to see too, and
+  hide there (peek round and pull back, curl, slide off; `person2d.js` animates each by its age and side); a beam put
+  on one and it is gone. **(2)** **It only hurts in the dark**: stand still three seconds with no light near and it
+  rides you, the screen closes in (`#ride`), you cannot move, 5 a second; mashing E finds your switch, and a friend can
+  hit it off you. **(3)** At the end it runs at you from behind: turn and light it in time and it shatters and it is
+  over; miss and it takes 50 and the haunting starts again.
+- **The swallower**: 25, **five seconds inside** (`#inside`), then the floor below and 10 more for the fall. It takes 1 to
+  3 kinds of thing, all of each, the flashlight included (`p.torchless`, until you pick it up again), **never the map,
+  the sketchbook, the notebook or the Cata Guide**, and what it took lies at its edge.
+- **The red one**: a hit and he drops what he took, and runs. He cannot be killed.
+- **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
+  (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
+  sins." The key and its prize wait on TODO 15.
+- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. While your pack,
+  map or notebook is open (`paper`, sent by the page) or you are searching, he is in there with you: he snatches from
+  what you are searching, lays your batteries at your feet, draws on your map (`papers.scribble`) or writes in your
+  notebook (`papers.scrawl`). He lasts 15 to 30 minutes. Nothing keeps him away yet; `MOBS.borrowed.ward` is the place
+  for it (Ric: "leave it open for when i get one").
+- **The wisp and the one who hums**: as they were.
+- **The Cata Guide**: `GUIDE` in `mobs.js`, a line for each of the cast; the Mare and the Borrowed have none yet.
+
+The new sounds (an acolyte crying, the wire cut, the Lady's scream and steps, the Mare riding and shattering, the
+Choir louder, inside the swallower) are cues with no recording yet: their places are in `sounds/sounds.js`.
+
 ### Batch 1: what comes to you (2026-12-01)
 
 Ric: "Can you add in all the mobs to the game now? Ask any questions you need". The cast is already designed:
@@ -699,7 +762,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
 - **The second floor is mostly lived in** (`copies` in `mobs.js`; Ric, 2026-12-02: "the empty ground should be mostly
   full with like maybe 20% nothing", "Cuz your not always positively running into the mobs in areas that have them",
   and "Copies of everyone"). Past the one of each, about three districts in four get a copy (`seven~3`) of a
-  resident their kind of place suits (`SUITS`): the Seven and the two women where the ways are tight and turn hard
+  resident their kind of place suits (`SUITS`): the two women (and the Seven, until it became many on 2026-12-02) where the ways are tight and turn hard
   (raw, the Hagues grid, cracks, the lattice; the braids and canyons for some), the man reading where there are rooms,
   the Ankou where it is wide (galleries, tubes), an acolyte anywhere in his part. The wrong part and a district in four
   are left to nobody. Measured: 19% of the floor's open ground is nobody's and not the hum's, the same in every game,

@@ -441,11 +441,12 @@ void main(){
         for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (world.sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
         // batch 2: the Seven, the wall dead, the man reading (lit by his own candles), and the Mare for those it haunts
         const lit = (x, y, floor) => Math.max(floor, Math.min(1, bright(p, x, y, li))) * shut * s.gain;
-        for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.seven(m, b, t), m.x, m.y, m.phase === "dot" ? actx : ctx); }
+        for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.seven(m, b, t), m.x, m.y, m.phase === "sleep" || m.phase === "hide" ? actx : ctx); }
         for (const o of MS.bones) if (o.level === p.level) { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
         for (const m of MS.reader) if (m.level === p.level && (world.sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
-        for (const o of MS.pieces) if (o.who === p.id && o.level === p.level) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
-        for (const o of MS.mares) if (o.level === p.level && (o.kill || o.run === p.id)) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
+        // the Mare's pieces and the whole of it, for friends too (Ric, 2026-12-02: "i want your friends to see it too")
+        for (const o of MS.pieces) if (o.level === p.level) put(paint.mare({ ...o, age: world.time - o.t }, lit(o.x, o.y, .3), t), o.x, o.y);
+        for (const o of MS.mares) if (o.level === p.level) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
         // batch 3: cataphiles (their headlamps light them), acolytes, the Ankou and his cart
         for (const m of MS.cataphiles) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, .5)), m.x, m.y);
         for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && world.sees(m.x, m.y, p)) put(paint.acolyte(m, b, t), m.x, m.y); }
@@ -459,12 +460,13 @@ void main(){
         // batch 5, only for the one they came to: the red one at the edge of the light, the wisp turned round, the Borrowed
         for (const m of MS.reds) if (m.who === p.id && m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
         for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && m.phase !== "light" && world.sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
-        for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen) { const b = lit(m.x, m.y, 0); if (b > .03 && world.sees(m.x, m.y, p)) put(paint.person({ ...p, x: m.x, y: m.y, look: m.dir, body: m.dir, face: m.dir, speed: m.speed || 0, vx: m.vx || 0, vy: m.vy || 0, gait: m.gait, steps: Math.floor(m.gait / R.step), lit: false, hold: "torch", same: true, swap: 0, climb: 0, prone: 0, swing: 0, search: 0, into: null }, R, t, b), m.x, m.y); }
+        // the Borrowed, an ordinary wanderer by the look of him (Ric, 2026-12-02), and only for his own; walked through, not there
+        for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen && !(m.gone > world.time)) { const b = lit(m.x, m.y, 0); if (b > .03 && world.sees(m.x, m.y, p)) put(paint.other({ ...m, phase: (m.speed || 0) > .2 ? "walk" : "wait" }, R, t, b), m.x, m.y); }
         // batch 6: La Voisin and the White Lady in their narrow ways; the Choir, in rows facing the door, and what follows
         for (const m of MS.voisin) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .02) put(paint.voisin(m, b, t), m.x, m.y); }
         for (const m of MS.lady) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.lady(m, lit(m.x, m.y, .45), t), m.x, m.y);
         for (const m of MS.choir) if (m.level === p.level) { const red = m.phase === "red", dark = m.phase === "black" || m.phase === "black2";
-          if (!dark) for (let n = 0; n < 7; n++) { const row = n < 4 ? 0 : 1, k = row ? n - 4 : n, side = (k - (row ? 1 : 1.5)) * .7, back = -.6 - row * .8, x = m.x + Math.cos(m.door) * back - Math.sin(m.door) * side, y = m.y + Math.sin(m.door) * back + Math.cos(m.door) * side;
+          if (!dark) for (let n = 0; n < 7; n++) { const [x, y] = world.mobs.singers(m)[n];
             if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(paint.singer({ dir: m.door, dead: red, open: m.phase === "pray" }, b, t), x, y); }
           if (red) put(paint.singer({ dir: m.door + Math.PI, open: true }, .45, t), m.x, m.y); }
         // the operator, walking his corridors or over you

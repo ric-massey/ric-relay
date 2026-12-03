@@ -196,7 +196,7 @@
     /* The Seven: a dot the size of a football; unwrapped, seven legs longer than your arm taking hold of the walls. */
     function seven(m, light, t) {
       px.fill(0); dim = light; warm = .5; turn(m.dir || 0);
-      if (m.phase === "dot") { oval(0, 0, .11, .11, INK); ctx.putImageData(img, 0, 0); return canvas; }
+      if (m.phase === "dot" || m.phase === "sleep" || m.phase === "hide") { oval(0, 0, .11, .11, INK); ctx.putImageData(img, 0, 0); return canvas; }
       const g = m.gait || 0; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + .3 * Math.sin(g * 3 + k * 1.7), L = .55 + .1 * Math.sin(g * 4 + k), kx = Math.cos(a) * L * .5, ky = Math.sin(a) * L * .5 + .05 * Math.sin(g * 5 + k);
         cap(0, 0, kx, ky, .03, LEG); cap(kx, ky, Math.cos(a) * L, Math.sin(a) * L, .02, LEG); }
       oval(0, 0, .14, .13, INK); ctx.putImageData(img, 0, 0); return canvas;
@@ -220,11 +220,23 @@
     const PAPERS = [[170, 160, 132], [206, 198, 172], [232, 226, 206]];
     /* The Mare: a long bare skull like a horse's on a neck too long, pale three-fingered arms, a body of hair and dark.
        Mostly only a piece of it: three fingers round a corner, the edge of the skull, hair, one arm drawn back. */
+    /* The Mare. Its pieces at the edge of the light hide (Ric, 2026-12-02: "he needs more animations for hiding on the
+       edges of light"): each comes out, holds, and pulls back the way it came (`side`, outward from the beam), and each
+       kind moves its own way: fingers round a corner that curl and let go, the skull leaning in and ducking back, a face
+       peeking past a hand and gone, fingers sliding along the edge, hair drawn back, an arm reaching and withdrawing.
+       `age` is how long the piece has been there; the whole of it (the kill, the run, riding somebody) as before. */
     function mare(o, light, t) {
-      px.fill(0); dim = light; warm = .3; turn(o.dir || o.a || 0); const k = o.kind;
-      const skull = () => { cap(.12, 0, .42, 0, .07, MARE); oval(.12, 0, .1, .09, MARE); for (const e of [-1, 1]) oval(.18, e * .05, .02, .016, PIT, false); for (let n = 0; n < 4; n++) cap(.32 + n * .03, -.03, .32 + n * .03, .03, .006, PIT, false); };
-      const fingers = (x, y, a) => { for (const f of [-.25, 0, .25]) cap(x, y, x + Math.cos(a + f) * .2, y + Math.sin(a + f) * .2, .012, MARE, false); };
-      if (k === "fingers") fingers(0, 0, 0); else if (k === "skull") skull(); else if (k === "hair") { for (let n = 0; n < 9; n++) cap(-.2, (n - 4) * .04, .15 + .05 * Math.sin(t * 3 + n), (n - 4) * .05, .018, HAIRD, false); } else if (k === "arm") { cap(-.3, 0, .15, 0, .03, MARE); fingers(.15, 0, 0); }
+      px.fill(0); dim = light; warm = .3; turn(o.dir || o.a || 0); const k = o.kind, age = o.age || 0, s = o.side || 1;
+      const show = Math.min(1, age / .3) * Math.min(1, Math.max(0, (1.4 - age) / .4)), hide = 1 - show, dy = s * hide * .24;
+      const skull = (x = 0, y = 0) => { cap(.12 + x, y, .42 + x, y, .07, MARE); oval(.12 + x, y, .1, .09, MARE); for (const e of [-1, 1]) oval(.18 + x, y + e * .05, .02, .016, PIT, false); for (let n = 0; n < 4; n++) cap(.32 + x + n * .03, y - .03, .32 + x + n * .03, y + .03, .006, PIT, false); };
+      const fingers = (x, y, a, curl = 0) => { for (const f of [-.25, 0, .25]) { const kx = x + Math.cos(a + f) * .11, ky = y + Math.sin(a + f) * .11, b = a + f + curl * s * 1.3; cap(x, y, kx, ky, .012, MARE, false); cap(kx, ky, kx + Math.cos(b) * .1, ky + Math.sin(b) * .1, .011, MARE, false); } };
+      if (k === "fingers") fingers(0, dy, 0, hide * .8);
+      else if (k === "curl") fingers(0, dy, 0, .5 + .5 * Math.sin(age * 7));
+      else if (k === "slide") fingers(0, s * (-.18 + .4 * Math.min(1, age / 1.4)) + dy * .5, 0, .2);
+      else if (k === "skull") skull(-.16 + .16 * show - .05 * Math.max(0, Math.sin(age * 9)) * show, dy);
+      else if (k === "peek") { skull(-.22 + .22 * show, dy * 1.4 - s * .05); fingers(.1, dy - s * .14, 0, .3); }
+      else if (k === "hair") { for (let n = 0; n < 9; n++) cap(-.2 - hide * .2, (n - 4) * .04 + dy, .15 - hide * .25 + .05 * Math.sin(t * 3 + n), (n - 4) * .05 + dy, .018, HAIRD, false); }
+      else if (k === "arm") { const r = .15 * show - .1; cap(-.3, dy, r, dy, .03, MARE); fingers(r, dy, 0, hide); }
       else { const go = o.run != null ? Math.sin(t * 22) : 0; oval(-.2, 0, .24, .2, HAIRD); for (let n = 0; n < 8; n++) cap(-.35, (n - 3.5) * .05, -.6 - .05 * Math.sin(t * 9 + n), (n - 3.5) * .07, .02, HAIRD, false); cap(-.05, 0, .12, 0, .04, HAIRD);
         for (const e of [-1, 1]) { cap(-.1, e * .16, .2 + go * e * .1, e * .26, .028, MARE); fingers(.2 + go * e * .1, e * .26, 0); } skull(); }
       ctx.putImageData(img, 0, 0); return canvas;

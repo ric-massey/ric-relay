@@ -49,7 +49,16 @@
     "choir-door": { far: 20, about: "the Choir's door shutting" },
     "bottle-smash": { far: 18, about: "a thrown bottle" },
     "tin-land": { far: 12, about: "a thrown tin" },
-    "bone-land": { far: 8, about: "a thrown bone or skull" }
+    "bone-land": { far: 8, about: "a thrown bone or skull" },
+    // TODO.md "In order" 2 (2026-12-02): places for sounds the monsters' new ways need; no recording chosen yet
+    "acolyte-cry": { loop: true, far: 18, about: "the acolyte crying as he walks his round; how you know he is there" },
+    "wire-cut": { far: 10, about: "a blade through the operator's wire" },
+    "lady-scream": { far: 40, about: "the White Lady screaming when somebody tries to hurt her" },
+    "lady-step": { own: true, about: "one beat of her dance, answered right" },
+    "mare-ride": { own: true, loop: true, about: "breathing, close, while the Mare is on you in the dark" },
+    "mare-shatter": { far: 15, about: "the Mare coming apart in a beam" },
+    "choir-louder": { far: 30, about: "the Choir's song swelling when one is touched" },
+    "swallowed-inside": { own: true, about: "inside the swallower: muffled, wet, closing" }
   };
   Object.assign(CUES, {
     "light-switch": { own: true, gain: .42 }, "match-strike": { own: true, gain: .48 },
@@ -101,7 +110,8 @@
   configure("seven-legs", { gain: .48 }); configure("thing-step demon-step", { gain: .60, far: 18 });
   configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .18, far: 20, critical: true });
   /* Events the rules already send, and the cue each plays. */
-  const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs" };
+  const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs",
+    wirecut: "wire-cut", ladyscreams: "lady-scream", danced: "lady-step", mareshatters: "mare-shatter", louder: "choir-louder", inside: "swallowed-inside", rattle: "bones-rattle" };
   Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
 
   /* One AudioContext, unlocked in a real gesture. Decoded files are shared, voices

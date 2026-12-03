@@ -31,13 +31,27 @@
        never the same one twice in half an hour, never in the 90 s after a real scare, never while anything has noticed
        you, never on the first floor. */
     small: [120, 300], smallRepeat: 30 * 60, smallAfter: 90,
-    buried: { feel: 5, again: 3, bulge: 3, grab: 1, hand: 1, speed: 2.4, lost: 3, gives: 60, fist: 3.2 },
-    swallower: { shut: 3, busy: 60, life: 180, lose: 2 },
+    /* Reworked with Ric, 2026-12-02 (TODO 2): 300 health (`life`, in shares of yours), half your walking pace while he
+       chases (`slow`), back into the wall once you are `off` m away, and out beside you again after `again` s of
+       steps; his coming out hurts. Was speed 2.4 and only losing sight of you sent him back. */
+    buried: { feel: 5, again: 3, bulge: 3, grab: 1.5, hand: 1, slow: .5, off: 2.5, sink: .8, lost: 3, gives: 90, fist: 3.2, life: 3 },
+    /* Ric, 2026-12-02: 25 to be swallowed, five seconds inside, a fall of 10 onto the floor below, and one to three kinds
+       of thing gone, all of each, left lying at its edge; never the papers (`keep`). Was two things, no harm. */
+    swallower: { shut: 3, busy: 60, life: 180, lose: 2, harm: .25, inside: 5, fall: .1, kinds: [1, 3], keep: ["map", "sketchbook", "notebook", "guide", "page"] },
     wax: { step: 6, walk: 1.2, melt: 12, meltAt: 5, strike: 1.4, seal: 300, life: 240, drops: .7 },
     /* Batch 2: the second floor's residents. The Seven (45), the wall dead (15), the man reading (13) and the Mare (47). */
-    seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 5, fold: 120, corner: .9, fast: 3.5 },
-    walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, home: 60, down: 4 },
-    reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 1.6 },
+    /* Ric, 2026-12-02: it cannot be killed; three hits of anything (`hits`) and it runs (`run` s) and hides as a ball, and
+       touched, hit or shot, a ball comes at you. Asleep, chasing, hiding; many of them (`many` a floor) anywhere on floors
+       2 to 4, no districts. `fold` s of finding nobody and it sleeps where it is. */
+    seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 2, fold: 120, corner: .9, fast: 3.5, hits: 3, run: 4, many: 26 },
+    /* a hit breaks one apart; `bone` is how often it leaves a bone (or a skull, one in `skull`) and rebuilds without it */
+    walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, home: 60, down: 4, bone: .3, skull: .25 },
+    reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 2.4 },
+    /* The Mare (Ric, 2026-12-02, his 1, 2 and 3): its pieces wait at the edge of the light (`show` s), seen by friends too,
+       and go when a beam is put on them (`gone`: within that share of the beam's half-width); it only hurts in the dark:
+       stood still `still` s with no light while haunted, it rides you, `ride` a second, mashing E `mash` each toward
+       finding the switch; and the run at the end (`reader.run` s from behind) shatters if lit in time, else `miss`. */
+    mare: { still: 3, ride: .05, mash: .2, gone: .6, miss: .5, again: 10 },
     /* Batch 3: the rest of the second floor that needs no words. */
     /* Ric, 2026-12-02: "the cataphiles dont move they stay in one spot. add in trading. sometimes they will trade a bone
        for a bat sometimes they ignore you sometimes they are in groups sometimes they attack you. sometimes they have
@@ -49,10 +63,12 @@
        could not get away once he had been hit, because a hit slows you below 1.8), and gives up after `chase` s or at `lose` m, then leaves you be for `calm` s. `empty`
        is the share who carry nothing; `has` and `wants` are weights. All chosen, none measured. */
     cataphile: { n: 5, walk: 1.1, sit: [10, 35], point: 4, right: 2 / 3, flee: 3, home: 140, come: 15, group: [.55, .3, .15],
-      mood: { trade: .5, ignore: .3, rough: .2 }, deal: 6, sees: 9, rest: 2, blow: .1, run: 1.8, slower: .85, chase: 30, lose: 15, calm: 90, empty: .3,
+      mood: { trade: .5, ignore: .3, rough: .2 }, deal: 6, life: 1, under: .5, grudge: 10 * 60, sees: 9, rest: 2, blow: .1, run: 1.8, slower: .85, chase: 30, lose: 15, calm: 90, empty: .3,
       has: { bat: 2, knife: .5, cells: 2, candle: 2, matches: 1.5, chalk: 1, kit: 1, bottle: .8, oil: .5, headlamp: .25 },
       wants: { bone: 3, skull: 1.2, can: 1, bottle: 1, cells: 1, candle: 1, matches: 1, chalk: .6, kit: .5 } },
-    acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30 },
+    /* 100 health (Ric, 2026-12-02); hit before he has heard you he screams and runs, slowly (`flee` m/s for `fled` s);
+       his scream brings the thing, which goes to him first (`doomed` s at most); killed, 1 to 3 candles, 2 to 10 matches */
+    acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30, life: 1, flee: .7, fled: 8, doomed: 25, candles: [1, 3], matches: [2, 10] },
     ankou: { walk: .8, cart: 1.3, turn: [8, 40], look: 3, sees: 10, wait: 10, chase: 2.2, kneel: [30, 60] },
     /* Batch 4: the deeper floors. The washerwoman (21), the hooded men (8), the priest (10) and his demon (46). */
     washer: { hear: { run: 25, walk: 15, careful: 5 }, swim: 1.6, look: 2, under: 3, hold: 5, drag: .45, mash: .25, free: 1 },
@@ -65,25 +81,59 @@
        you had not seen one for 30 s. All chosen, but `harm`: a round does 75 of your 100 (Ric, 2026-12-02; it was the
        0.36 every blow did), and `rounds` is what is left in his rifle when he falls (TODO.md, 1). */
     hooded: { harm: .75, rounds: 4, pairs: 3, walk: 1, hear: { run: 12, walk: 7, careful: 3 }, light: 8, aim: 1.2, again: 3.5, hit: .85, miss: .3, far: 20, face: 300, close: 8, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
-    priest: { door: 4, rise: 2.5, loose: 30, speed: 2.4, rest: 1.2, again: 20 * 60 },
+    priest: { door: 4, rise: 2.5, loose: 30, speed: 2.4, rest: 1.2, again: 20 * 60, life: 1, back: 2 * 3600 },
     /* Batch 5: the ones who come to you alone. The wisp (27), the Borrowed (34) and the red one (37) on a looser clock of
        their own, every 20 to 40 minutes, never in the five minutes either side of a real scare; and the one who hums (53),
        outside every clock, in many areas over the top of everybody else's. */
     uneasy: [20 * 60, 40 * 60], apart: 5 * 60,
     hums: { share: .3, notes: 3, friend: 12 },
-    red: { take: [40, 80], hide: 30, things: 2, look: 4, behind: 4.5 },
+    red: { take: [40, 80], hide: 30, things: 2, look: 4, behind: 4.5 },   // a hit and he drops what he has (Ric, 2026-12-02)
     wisp: { show: [12, 16], close: 9, follow: 120, alone: 40, give: 60, life: 600 },
-    borrowed: { life: [20 * 60, 30 * 60], back: 6, prank: [90, 200] },
+    /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
+       item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
+       pranks while the pack, the map or the notebook is open. */
+    borrowed: { life: [15 * 60, 30 * 60], back: 6, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
-    choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3 },
+    /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
+    choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: .34, quiet: 60 },
     voisin: { walk: .6, reach: 5, speak: 2, tell: 10, green: [10, 15], blood: 10, dies: 10, streak: 3, forget: 3600, pass: 25 },
-    lady: { notice: 8, throw: 4, open: 3600, walk: 20, dance: 5 },
+    /* Reworked with Ric, 2026-12-02: a ghost who sings; E by her and she dances, `steps` arrows, `beat` s each to press
+       it; a wrong one or none and she throws you `throw` m for `harm` (50); all right and a token; once an hour each. */
+    lady: { near: 2.5, throw: 4, harm: .5, steps: 6, beat: 1.6, again: 3600 },
     /* The operator (48), after the batches (Ric, 2026-12-01: "build the operator. Don't worry about the sounds. Just make
        it so there is a place for the sounds"). */
-    operator: { phones: 10, apart: 20, area: 55, ring: [30, 90], rings: 20, his: .45, walk: 1, chase: 2.2, sees: 14, wire: 70, drag: .5, every: 3, mash: .25, home: [150, 300], sit: 30 },
+    /* Ric, 2026-12-02: one touch kills, he is slow (`chase` was 2.2, past your walk), and a blade cuts his wire: then he
+       goes back to the board and mends it (`mend` s). The wire round your leg came out with it. */
+    operator: { phones: 10, apart: 20, area: 55, ring: [30, 90], rings: 20, his: .45, walk: .9, chase: 1.1, sees: 14, wire: 70, home: [150, 300], sit: 30, mend: 45 },
     near: 60   // where nobody is within this many metres, the residents are not stepped (the mockup's "Online")
   };
   const VISITORS = ["thing", "buried", "swallower", "wax"];
+  /* What the Cata Guide says of each (TODO.md "In order" 2 and 4; the book itself is not built). Ric's own words where he
+     gave them (2026-12-02); the rest drafted and taken with "build the entire thing". `null`: nobody who met it wrote
+     anything down. `how` on the thing is left for you to write in. */
+  const GUIDE = {
+    thing: "It hates light. It hunts by sound. Stand still in the dark.",
+    seven: "Don't touch.",
+    walldead: "The walls of the bone rooms. Run against them and they come out. They cannot be killed: knock one down and it gets up again, and sometimes it leaves a bone.",
+    cataphile: "People like you. Some trade, some ignore you, some on the second floor are rough. Stand still and look at one and he may point the way up.",
+    acolyte: "A blind man who screams when he hears things. Known for his candles and his crying.",
+    hooded: "They carry rifles and will kill you on sight. Sometimes seen burning crosses.",
+    priest: "Don't let him lift his arms.",
+    choir: "No one has left the room alive.",
+    ankou: "Death with a cart. Never let him see you take from it.",
+    buried: "He's in the walls. Keep moving, or keep him close.",
+    wax: "He moves only when no one is looking. Light melts wax.",
+    washer: "Never wade where the water is still.",
+    operator: "If a phone rings, don't answer. One touch kills.",
+    voisin: "One bottle is water.",
+    lady: "She sings. Dance well.",
+    reader: "Never step into his room.",
+    swallower: "Never step on a clean floor.",
+    red: "Count your things.",
+    wisp: "Don't follow lights.",
+    hums: "Never let your light die alone.",
+    mare: null, borrowed: null
+  };
   const SMALL = ["farlight", "candles", "wetprints", "chalk", "breath", "myprints", "dip"];
 
   function create(w) {
@@ -98,7 +148,7 @@
     const concrete = (level, x, y) => level === 2 && kind(level, x, y) === "war";
     const flooded = (level, x, y) => level === 2 && kind(level, x, y) !== "war";
     const can = (v, p) => {
-      if (v === "thing") return true;
+      if (v === "thing") return !p.thingDead && !w.thing.dead;   // killed, never again for those who killed it
       if (v === "buried") return (p.level === 1 || p.level === 2) && !concrete(p.level, p.x, p.y);
       if (v === "swallower") return (p.level === 1 || p.level === 2) && !concrete(p.level, p.x, p.y);
       if (v === "wax") return p.level >= 1 && !flooded(p.level, p.x, p.y);
@@ -119,7 +169,7 @@
     /* ---- the buried man (50) ---- */
     function buried(p) {
       if (state.buried.some(m => m.who === p.id)) return false;
-      state.buried.push({ who: p.id, level: p.level, phase: "seek", felt: 0, need: MOBS.buried.feel, born: now(), x: p.x, y: p.y, t: 0, rest: 0, unseen: 0, path: [], think: 0, gait: 0, dir: 0 }); return true;
+      state.buried.push({ who: p.id, level: p.level, phase: "seek", felt: 0, need: MOBS.buried.feel, born: now(), x: p.x, y: p.y, t: 0, rest: 0, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: 0, hp: MOBS.buried.life }); return true;
     }
     /* A wall just ahead of where he is going: the point on its face, and the way out of it. */
     function wallAhead(p) {
@@ -142,16 +192,21 @@
       }
       if (m.phase === "bulge") {
         if (m.t < B.bulge) return;
-        // right next to the wall he comes out of: he has you
-        if (Math.hypot(p.x - m.wx, p.y - m.wy) < B.grab + R.body) { w.hurt(p, R.blow, Math.atan2(p.y - m.wy, p.x - m.wx)); closeup(p, 50); Object.assign(m, { phase: "seek", felt: 0, need: B.feel + 3 }); return; }
-        Object.assign(m, { phase: "hand", t: 0, x: m.wx + m.nx * .3, y: m.wy + m.ny * .3, dir: Math.atan2(m.ny, m.nx) }); return;
+        // he comes out of the wall: right beside him, it hurts (Ric, 2026-12-02: "when he does his jumpscare it should
+        // damage you"), and then he is out, after him, either way
+        Object.assign(m, { phase: "hand", t: 0, x: m.wx + m.nx * .3, y: m.wy + m.ny * .3, dir: Math.atan2(m.ny, m.nx) });
+        if (Math.hypot(p.x - m.wx, p.y - m.wy) < B.grab + R.body) { w.hurt(p, R.blow, Math.atan2(p.y - m.wy, p.x - m.wx)); closeup(p, 50); m.rest = B.fist; }
+        return;
       }
-      if (m.phase === "hand") { if (m.t >= B.hand) Object.assign(m, { phase: "chase", t: 0, unseen: 0 }); return; }
-      // out of the wall, after him on foot. Lose sight of him and he is back in the rock, getting ahead
+      if (m.phase === "hand") { if (m.t >= B.hand) Object.assign(m, { phase: "chase", t: 0, unseen: 0, far: 0 }); return; }
+      if (m.phase === "sink") { if (m.t >= B.sink) Object.assign(m, { phase: "seek", felt: 0, need: B.again }); return; }
+      // out of the wall, after him on foot, at half his walking pace. Get a little way off, or out of sight, and he is
+      // back in the rock and comes out beside you again: so the way to beat him is to keep him close and hurt him
       const d = Math.hypot(p.x - m.x, p.y - m.y), sees = w.open(m.level, m.x, m.y, p.x, p.y) && d < 14;
-      m.unseen = sees ? 0 : m.unseen + dt; if (m.unseen > B.lost) { Object.assign(m, { phase: "seek", felt: 0, need: B.again }); return; }
+      m.unseen = sees ? 0 : m.unseen + dt; m.far = d > B.off ? m.far + dt : 0;
+      if (m.unseen > B.lost || m.far > .5) { Object.assign(m, { phase: "sink", t: 0 }); events.push({ type: "sinks", who: p.id }); return; }
       m.think -= dt; if (m.think <= 0) { m.think = .35; m.path = w.route(l, m.x, m.y, p.x, p.y, false); }
-      walk(m, l, dt, B.speed, p);
+      walk(m, l, dt, R.walk * B.slow, p);
       if (d < .62 && !m.rest && !p.climb) { w.hurt(p, R.blow, Math.atan2(p.y - m.y, p.x - m.x)); m.rest = B.fist; scared(p); }
     }
     /* Step along a path at v m/s. */
@@ -188,17 +243,30 @@
       if (m.t < S.shut) return;
       if (d < m.r) { swallow(p, m); done("swallower", m, false); scared(p); } else done("swallower", m, true);
     }
-    /* Something thrown lands on it: it shuts on that and is busy for a minute. */
-    function landed(level, x, y) { for (const m of state.swallower) if (m.level === level && m.phase !== "busy" && Math.hypot(x - m.x, y - m.y) < m.r + .1) { Object.assign(m, { phase: "busy", t: 0 }); events.push({ type: "shut", level, x: m.x, y: m.y }); return true; } return false; }
-    /* It has him: he wakes a level down, wet, his light out, two of his things gone. Nothing says where. */
-    function swallow(p, m) {
-      closeup(p, 51); const L = Math.min(w.levels.length - 1, p.level + 1), l = w.levels[L], b = w.box(L); let at = null;
+    /* Inside it: five seconds, and then the floor below. */
+    function tickInside(p) {
+      const S = MOBS.swallower, h = p.held; if (!h || h.by !== "swallower" || now() < h.until) return;
+      p.held = null; if (p.dead || p.out) return; const L = Math.min(w.levels.length - 1, p.level + 1), l = w.levels[L], b = w.box(L); let at = null;
       const cx = Math.max(b[0] + 6, Math.min(b[2] - 6, p.x)), cy = Math.max(b[1] + 6, Math.min(b[3] - 6, p.y));
       for (let r = 0; r < 90 && !at; r += 1.5) for (let k = 0; k < 16 && !at; k++) { const a = k / 16 * 6.283 + r, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (l.dist(x, y) > .45 && !l.known(x, y) && w.floorAt(l, x, y) !== "water") at = w.settle(l, x, y); }
-      if (!at) return;
-      w.putOut(p); p.lamp = false; p.wetFeet = R.wetSteps; p.squeeze = false; p.crawl = false; p.vx = p.vy = p.speed = 0; p.into = null;
-      for (let n = 0; n < 2 && p.bag.length; n++) { const k = Math.floor(rnd() * p.bag.length); if (p.bag[k].id === p.use) p.use = null; p.bag.splice(k, 1); }
-      p.level = L; [p.x, p.y] = at; p.look = p.body = rnd() * 6.283; events.push({ type: "swallowed", who: p.id }); events.push({ type: "level", who: p.id, level: L });
+      if (!at) return; p.level = L; [p.x, p.y] = at; p.look = p.body = rnd() * 6.283; p.wetFeet = R.wetSteps;
+      events.push({ type: "swallowed", who: p.id }); events.push({ type: "level", who: p.id, level: L }); w.hurt(p, S.fall, p.look);
+    }
+    /* Something thrown lands on it: it shuts on that and is busy for a minute. */
+    function landed(level, x, y) { for (const m of state.swallower) if (m.level === level && m.phase !== "busy" && Math.hypot(x - m.x, y - m.y) < m.r + .1) { Object.assign(m, { phase: "busy", t: 0 }); events.push({ type: "shut", level, x: m.x, y: m.y }); return true; } return false; }
+    /* It has him: 25, five seconds inside (`tickInside`), then he lands a floor down for 10 more. One to three kinds of
+       his things, all of each, flashlight included and never the papers, lie round the edge where it was, for a friend
+       to find. Nothing says where. */
+    function swallow(p, m) {
+      const S = MOBS.swallower; closeup(p, 51);
+      w.putOut(p); p.lamp = false; p.squeeze = false; p.crawl = false; p.vx = p.vy = p.speed = 0; p.into = null;
+      const kinds = [...new Set(p.bag.filter(t => !S.keep.includes(t.what)).map(t => t.what))]; if (!p.torchless) kinds.push("flashlight");
+      const n = Math.min(kinds.length, Math.round(span(S.kinds))), lie = (t, i) => { const a = rnd() * 6.283, r = m.r + .15 + rnd() * .2, xy = w.settle(w.levels[m.level], m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, .06) || [m.x, m.y]; w.layAt(m.level, xy[0], xy[1], t); };
+      const took = []; for (let k = 0; k < n; k++) { const what = kinds.splice(Math.floor(rnd() * kinds.length), 1)[0]; took.push(what);
+        if (what === "flashlight") { p.torchless = true; lie({ id: "f" + p.id + ":" + Math.floor(now()), what: "flashlight", charge: p.charge }); continue; }
+        for (const t of p.bag.filter(t => t.what === what)) { if (t.id === p.use) p.use = null; if (t.lit) t.lit = false; p.bag.splice(p.bag.indexOf(t), 1); lie(t); } }
+      p.held = { by: "swallower", until: now() + S.inside, struggle: 0 }; events.push({ type: "inside", who: p.id, took });
+      w.hurt(p, S.harm, p.look);
     }
 
     /* ---- the wax man (52) ---- */
@@ -289,16 +357,19 @@
        the Seven and La Voisin and the White Lady the raw ways (not the canyons: their bends are smooth, and the Seven
        must meet a hard corner to overshoot it), the man reading the cellars, the Ankou the galleries,
        and on the fourth floor the Choir and the priest a chapel each (`chapel`, which of the two). */
-    const RES = { seven: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" }, reader: { level: 1, ok: c => c.place === "cellars" && c.kind !== "bones" },
+    // (the Seven left the districts on 2026-12-02: `nests`)
+    const RES = { reader: { level: 1, ok: c => c.place === "cellars" && c.kind !== "bones" },
       // batch 3: an acolyte walks a district in each part of the second floor; the Ankou the wide galleries of the old workings
       acolyte1: { level: 1, ok: c => c.set === "cata" && c.kind !== "bones" }, acolyte2: { level: 1, ok: c => c.set === "old" && c.kind !== "bones" }, ankou: { level: 1, ok: c => c.place === "galleries" && c.kind !== "bones" },
       // batch 4: the washerwoman in two districts of the flooded part, the hooded men in one of the bunkers, the priest
       // in one chapel on the fourth floor
       washer1: { level: 2, ok: c => c.set !== "war" && c.kind !== "bones" }, washer2: { level: 2, ok: c => c.set !== "war" && c.kind !== "bones" },
       hooded: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, priest: { level: 3, chapel: 1 },
+      // and a second priest in the bunkers of the third floor (Ric, 2026-12-02: "3rd floor lol"), with his own demon
+      priest2: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" },
       // batch 6: the Choir's hall on the fourth floor, La Voisin's and the White Lady's narrow ways in the old workings
       choir: { level: 3, chapel: 0 }, operator: { level: 2, ok: c => c.set === "war" && c.kind !== "bones" }, voisin: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" }, lady: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" } };
-    const owned = new Map(), seat = {}, claimed = {};
+    const owned = new Map(), seat = {}, claimed = {}, grudge = {};   // grudge: floor → until when its cataphiles are rough with you
     const dkey = (L, c) => L + ":" + c.I + "," + c.J;
     function claim(L) {
       if (claimed[L]) return; claimed[L] = true; const b = w.box(L), seen = new Map();
@@ -318,6 +389,7 @@
         // seated where the ground is the district's own kind (a district's edges can lie in the floor's other part)
         const good = c.at.filter(([x, y]) => Q.setAt(x, y) === c.set), mid = (good.length ? good : c.at)[(good.length ? good : c.at).length >> 1]; seat[name] = { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] }; }
       if (L === 1) copies(L, all, Q);
+      nests(L);
     }
     /* The second floor is mostly lived in (Ric, 2026-12-02: "the empty ground should be mostly full with like maybe 20%
        nothing", and "Copies of everyone"; you do not always meet who lives somewhere, so lived-in ground is not crowded).
@@ -325,7 +397,7 @@
        ("seven~3"), picked from those its kind of place suits: the Seven and the two women where the ways are tight and
        turn hard, the man reading where there are rooms, the Ankou where it is wide, an acolyte anywhere in his part.
        About a district in four is left to nobody (and the wrong part always is); the hum is in some of those. */
-    const SUITS = { seven: ["raw", "hagues", "joints", "braids", "lattice"], voisin: ["raw", "hagues", "joints", "canyons", "lattice"], lady: ["raw", "hagues", "joints", "canyons", "braids"],
+    const SUITS = { voisin: ["raw", "hagues", "joints", "canyons", "lattice"], lady: ["raw", "hagues", "joints", "canyons", "braids"],
       reader: ["cellars", "clumps", "lattice"], ankou: ["galleries", "tubes"] }, EMPTY = .27;
     function copies(L, all, Q) {
       const n = {}; for (const c of all) { const k = dkey(L, c); if (owned.has(k) || c.kind === "bones" || c.place === "wrong" || c.at.length < 3 || w.h32(c.I + 77, c.J + 91, SEAT + 1) < EMPTY) continue;
@@ -348,28 +420,39 @@
     const nearAny = (L, x, y, r) => w.players.some(q => !q.out && !q.dead && q.level === L && Math.hypot(q.x - x, q.y - y) < r);
     const noise = q => q.speed > 2 ? "run" : q.speed > .9 ? "walk" : q.speed > .25 ? "careful" : null;
 
-    /* ---- the Seven (45): a black dot the size of a football in tight tunnels. Touch him and he comes, through anything,
-       at twice your running pace, but he carries his weight: 4 m to get up to speed, and at full speed he cannot take a
-       corner. He goes at a light he can see from 17 m, else by sound. A hit and he lies relaxed five seconds. Two
-       minutes without finding anybody and he folds up where he is. ---- */
+    /* ---- the Seven (45): a black ball the size of a football in tight tunnels, asleep. Touch it, hit it or shoot it and
+       it comes, through anything, at twice your running pace, but it carries its weight: 4 m to get up to speed, and at
+       full speed it cannot take a corner, which is where you sometimes get lucky (Ric, 2026-12-02: "swift fast but big
+       and soemtimes you get lucky", like the Grievers). It goes at a light it can see from 17 m, else by sound. It cannot
+       be killed: three hits of anything and it runs and hides as a ball again, somewhere else. Two minutes without
+       finding anybody and it folds up where it is. Since 2026-12-02 it is many, anywhere on floors 2 to 4 ("they
+       shouldnt have a soper general area"), not in districts: `nests` lays them out the same in every game. ---- */
+    function nests(L) {
+      if (L < 1 || L > 3 || !w.levels[L]) return; const S = MOBS.seven, l = w.levels[L], b = w.box(L); let k = 0;
+      for (let n = 0; n < S.many * 400 && k < S.many; n++) { const x = b[0] + w.h32(n, L * 11 + 45, SEAT + 450) * (b[2] - b[0]), y = b[1] + w.h32(L * 11 + 45, n, SEAT + 451) * (b[3] - b[1]), f = l.dist(x, y);
+        if (f < .3 || f > .9 || l.known(x, y)) continue; seat["seven~" + L + "~" + k] = { level: L, x, y, ball: true }; k++; }
+    }
     function tickSeven(dt) { for (const id of seatsOf("seven")) sevenOne(dt, id); }
+    const ball = m => m.phase === "sleep" || m.phase === "hide";
     function sevenOne(dt, id) {
-      const S = MOBS.seven, own = seat[id]; if (!own) return; let m = state.seven.find(o => (o.id || "seven") === id);
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return; const at = spotIn(own.level, own.key, own.c, .3, .72, 45); if (!at) { seat[id] = null; return; }
-        m = { id, level: own.level, x: at.x, y: at.y, phase: "dot", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {} }; state.seven.push(m); }
+      const S = MOBS.seven, own = seat[id]; if (!own) return; let m = state.seven.find(o => o.id === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 140)) return;
+        m = { id, level: own.level, x: own.x, y: own.y, phase: "sleep", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {}, hits: 0 }; state.seven.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; m.t += dt; const l = w.levels[m.level];
-      if (m.phase === "dot") { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { Object.assign(m, { phase: "chase", v: 0, t: 0, lost: 0, path: [] }); scared(q); events.push({ type: "unfolds", who: q.id }); } return; }
+      if (ball(m)) { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { wake7(m, q); break; } return; }
       if (m.phase === "relax") { if (m.t > S.relax) Object.assign(m, { phase: "chase", t: 0, v: 0 }); return; }
-      // what he goes for: a light he can see, else the loudest he can hear
+      // hit three times: it runs from whoever hit it last, and curls up somewhere out of the way
+      if (m.phase === "run") { const q = w.players[m.from]; m.think -= dt; if (m.think <= 0 && q) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, true, .12); } m.v = S.top; step(m, l, dt, S.top); if (m.t > S.run) Object.assign(m, { phase: "hide", t: 0, v: 0, hits: 0, path: [] }); return; }
+      // what it goes for: a light it can see, else the loudest it can hear
       let tgt = null, best = 1e9;
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), lit = w.power(q) > 0 && w.lifted(q) > .5 && d < S.light && w.open(m.level, m.x, m.y, q.x, q.y), n = noise(q), heard = n && d < S.hear[n];
         if (w.shone(q, m.x, m.y) > .05) m.lit[q.id] = w.now(); if ((lit || heard) && d < best) { best = d; tgt = q; } }
-      if (tgt) { m.lost = 0; m.tx = tgt.x; m.ty = tgt.y; } else { m.lost += dt; if (m.lost > S.fold) { Object.assign(m, { phase: "dot", v: 0 }); return; } }
+      if (tgt) { m.lost = 0; m.tx = tgt.x; m.ty = tgt.y; } else { m.lost += dt; if (m.lost > S.fold) { Object.assign(m, { phase: "sleep", v: 0, hits: 0 }); return; } }
       if (m.tx == null) return;
       if (m.phase === "miss") { const s = m.v * dt, q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); m.v = Math.max(0, m.v - 7 * dt); m.left -= s; if (q && s > 0) { [m.x, m.y] = q; m.gait += s; } if (m.left <= 0 || m.v < .3 || !q) Object.assign(m, { phase: "chase", v: 0 }); return; }
       m.think -= dt; if (m.think <= 0) { m.think = .3; m.path = w.route(l, m.x, m.y, m.tx, m.ty, false, .12); }
       let g = m.path[0]; while (g && Math.hypot(g[0] - m.x, g[1] - m.y) < .3) { m.path.shift(); g = m.path[0]; }
-      if (g) { // the way ahead turns hard at speed: he goes on past the opening
+      if (g) { // the way ahead turns hard at speed: it goes on past the opening
         const k = m.path[Math.min(3, m.path.length - 1)], want = Math.atan2(k[1] - m.y, k[0] - m.x), turn = Math.abs(Math.atan2(Math.sin(want - m.dir), Math.cos(want - m.dir)));
         if (m.v > S.fast && turn > S.corner) { const r = l.ray(m.x, m.y, m.dir, 3.2); Object.assign(m, { phase: "miss", left: Math.max(.3, Math.min(2 + w.h32(m.x * 9 | 0, m.y * 9 | 0, 5), r - .25)) }); return; }
         m.dir = Math.atan2(g[1] - m.y, g[0] - m.x); m.v = Math.min(S.top, m.v + S.top * S.top / (2 * S.ramp) * dt); const L = Math.hypot(g[0] - m.x, g[1] - m.y), s = Math.min(L, m.v * dt), q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); if (q) { m.gait += Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; }
@@ -377,6 +460,8 @@
       for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && !q.climb && Math.hypot(q.x - m.x, q.y - m.y) < .6) {
         w.hurt(q, R.blow, Math.atan2(q.y - m.y, q.x - m.x)); scared(q); if (q.dead || w.now() - (m.lit[q.id] || -1e9) > 30) closeup(q, 45); Object.assign(m, { phase: "relax", t: 0, v: 0 }); break; }
     }
+    /* A ball touched, hit or shot: it unfolds and comes. */
+    function wake7(m, q) { Object.assign(m, { phase: "chase", v: 0, t: 0, lost: 0, path: [], hits: 0, tx: q.x, ty: q.y }); scared(q); events.push({ type: "unfolds", who: q.id }); }
 
     /* ---- the wall dead (15): the walls of a bone district. Two seconds of running with a shoulder against them, all told
        in one district (walking a quarter as fast, careful not at all; ten seconds of touching nothing and it is
@@ -417,19 +502,56 @@
       if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, W.speed * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
       if (tgt && bd < .6 && !b.rest && !tgt.climb) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); b.rest = W.rest; scared(tgt); }
     }
-    /* A swing that lands on one knocks it down for a few seconds. `inArc` is core.js's test for the swing. */
-    function struck(p, inArc) { const hit = []; for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones"); }
-      // a cataphile runs, loudly; an acolyte dies, and there is one candle on him; he is replaced in an hour
-      for (const m of state.cataphiles) if (m.level === p.level && m.phase !== "flee" && inArc(m.x, m.y, .25)) { Object.assign(m, { phase: "flee", t: 0, from: p.id }); hit.push("cataphile"); }
-      for (const m of state.acolytes.slice()) if (m.level === p.level && inArc(m.x, m.y, .25)) { state.acolytes.splice(state.acolytes.indexOf(m), 1); if (seat[m.name]) seat[m.name].dead = w.now() + 3600; w.drop1(p.level, m.x, m.y, "candle", { left: .5, lit: false }); hit.push("acolyte"); }
-      // a hooded man hit goes down dead for an hour; the demon turns on whoever hit it
-      // and the first time each is killed, his rifle is left where he fell with 4 rounds in it (Ric, 2026-12-02: "if you kill a
-      // hooded guy you should be able to take his weapon"; "killing a hooded guy is also suppose to be huge"). Once each, or
-      // six men coming back every hour would make guns common.
-      for (const m of state.hooded) if (!m.dead && m.level === p.level && inArc(m.x, m.y, .25)) { m.dead = w.now() + MOBS.hooded.dead; hit.push("hooded"); if (!m.gave) { m.gave = true; w.drop1(m.level, m.x, m.y, "rifle", { loaded: MOBS.hooded.rounds }); events.push({ type: "hoodedgun", who: p.id }); } }
+    /* A swing, a round, or (from core.js `aim`) a dry run that only asks, with `inArc` saying no to everything and no
+       weapon, so nothing here may change unless `inArc` said yes. `A` is the weapon: its harm takes health from those who
+       have it (Ric, 2026-12-02: "the living have 100, same as you"). */
+    const harmOf = A => A ? A.harm : 0;
+    function struck(p, inArc, A) { const hit = [], H = harmOf(A), now = w.now();
+      // the wall dead cannot be killed: a hit breaks one apart, now and then leaving a bone behind, and it rebuilds
+      for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones");
+        if (w.rnd() < MOBS.walls.bone) w.drop1(b.level, b.x + (w.rnd() - .5) * .4, b.y + (w.rnd() - .5) * .4, w.rnd() < MOBS.walls.skull ? "skull" : "bone", {}); events.push({ type: "rattle", level: b.level, x: b.x, y: b.y }); }
+      // the Seven: three hits and it runs; a ball hit unfolds
+      for (const m of state.seven) if (m.level === p.level && inArc(m.x, m.y, ball(m) ? .13 : .3)) { hit.push("seven");
+        if (ball(m)) wake7(m, p); else if (m.phase !== "run" && ++m.hits >= MOBS.seven.hits) { Object.assign(m, { phase: "run", t: 0, from: p.id, path: [], think: 0 }); events.push({ type: "sevenruns", who: p.id }); } }
+      // a cataphile: hurt, he runs, or a rough one fights on until he is under half; killed, he drops what he carried,
+      // the ones with him run or come at you, and that floor's cataphiles are rough with you a while
+      const K = MOBS.cataphile;
+      for (const m of state.cataphiles.slice()) if (m.level === p.level && inArc(m.x, m.y, .25)) { hit.push("cataphile"); m.hp = (m.hp == null ? K.life : m.hp) - H;
+        if (m.hp <= 0) { state.cataphiles.splice(state.cataphiles.indexOf(m), 1); for (const t of m.has) w.drop1(m.level, m.x + (w.rnd() - .5) * .5, m.y + (w.rnd() - .5) * .5, t, t === "matches" ? { n: 4 } : t === "candle" ? { left: .7, lit: false } : {});
+          grudge[m.level] = now + K.grudge; events.push({ type: "catadies", who: p.id, level: m.level, x: m.x, y: m.y });
+          for (const o of group(m)) if (o !== m) Object.assign(o, o.mood === "rough" || w.rnd() < .5 ? { phase: "chase", t: 0, at: p.id, path: [], go: 0 } : { phase: "flee", t: 0, from: p.id }); }
+        else if ((m.mood === "rough" || now < (grudge[m.level] || 0)) && m.hp > K.under) { for (const o of group(m)) if (o.phase !== "flee") Object.assign(o, { phase: "chase", t: 0, at: p.id, path: [], go: 0 }); }
+        else Object.assign(m, { phase: "flee", t: 0, from: p.id }); }
+      // an acolyte: 100. Killed, his candles and matches; hit, he screams and runs, slowly
+      const AC = MOBS.acolyte;
+      for (const m of state.acolytes.slice()) if (m.level === p.level && inArc(m.x, m.y, .25)) { hit.push("acolyte"); m.hp = (m.hp == null ? AC.life : m.hp) - H;
+        if (m.hp <= 0) killAcolyte(m, p.id);
+        else { Object.assign(m, { phase: "flee", t: 0, from: p.id, path: [] }); events.push({ type: "scream", level: m.level, x: m.x, y: m.y }); } }
+      // a hooded man: 100. Down dead for an hour, and the first time each is killed his rifle is left where he fell with 4
+      // rounds in it (Ric, 2026-12-02: "killing a hooded guy is also suppose to be huge"; once each, or six men coming back
+      // every hour would make guns common). Hurt and not dead, he and his partner turn on you.
+      for (const m of state.hooded) if (!m.dead && m.level === p.level && inArc(m.x, m.y, .25)) { hit.push("hooded"); m.hp = (m.hp == null ? 1 : m.hp) - H;
+        if (m.hp <= 0) { m.dead = now + MOBS.hooded.dead; m.hp = 1; events.push({ type: "hooddies", who: p.id }); if (!m.gave) { m.gave = true; w.drop1(m.level, m.x, m.y, "rifle", { loaded: MOBS.hooded.rounds }); events.push({ type: "hoodedgun", who: p.id }); } }
+        else for (const o of state.hooded) if (!o.dead && o.pair === m.pair && o.phase !== "aim") Object.assign(o, { phase: "aim", aim: MOBS.hooded.aim, at: p.id }); }
+      // the priest: 100, and killing him sets the Mare on you; his demon cannot be hurt, and turns on whoever hits it
+      for (const m of state.priest) if (m.phase !== "dead" && m.level === p.level && inArc(m.x, m.y, .25)) { hit.push("priest"); m.hp = (m.hp == null ? MOBS.priest.life : m.hp) - H;
+        if (m.hp <= 0) { Object.assign(m, { phase: "dead", t: 0, back: now + MOBS.priest.back }); for (const d of state.demon) if (d.of === m.id && d.phase !== "down") Object.assign(d, { phase: "down", t: 0 }); haunt(p); scared(p); events.push({ type: "priestdies", who: p.id }); } }
       for (const d of state.demon) if (d.level === p.level && d.phase === "loose" && inArc(d.x, d.y, .4)) { d.prey = p.id; hit.push("demon"); }
-      // the Borrowed: try to kill him and he is not there
-      for (const m of state.borrowed.slice()) if (m.who === p.id && inArc(m.x, m.y, .25)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); hit.push("nothing"); }
+      // the buried man: 300, and friends can hit him while he has one of them
+      for (const m of state.buried.slice()) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase") && inArc(m.x, m.y, .3)) { hit.push("buried"); m.hp -= H;
+        if (m.hp <= 0) { const q = w.players[m.who]; done("buried", m, true); events.push({ type: "buriedies", who: p.id, level: m.level, x: m.x, y: m.y }); if (q) scared(q); } }
+      // the red one: he drops what he has and runs
+      for (const m of state.reds.slice()) if (m.level === p.level && inArc(m.x, m.y, .2)) { hit.push("red"); for (const t of m.got || []) w.layAt(m.level, m.x + (w.rnd() - .5) * .4, m.y + (w.rnd() - .5) * .4, t); m.got = []; state.reds.splice(state.reds.indexOf(m), 1); events.push({ type: "reddrops", who: p.id }); }
+      // the operator's wire: a blade cuts it, and he goes back to his board to mend it; nothing hurts him
+      if (A && A.blade) for (const m of state.operator) if (m.level === p.level && !m.cut && m.wire.some(([x, y]) => inArc(x, y, .05))) { hit.push("wire"); Object.assign(m, { cut: true, phase: "mend", t: 0, path: [] }); sound("wire-cut", m.level, p.x, p.y); events.push({ type: "wirecut", who: p.id }); }
+      // the White Lady is a ghost: try to hurt her and she screams, and the thing comes out at you
+      for (const m of state.lady) if (m.level === p.level && inArc(m.x, m.y, .25)) { hit.push("nothing"); if (now > (m.screamed || 0)) { m.screamed = now + 30; events.push({ type: "ladyscreams", level: m.level, x: m.x, y: m.y, who: p.id }); if (w.thing.mode === "gone" && w.place(p)) { w.thing.sx = p.x; w.thing.sy = p.y; w.thing.noticed = true; } } }
+      // the Mare riding somebody: a friend can knock it off
+      for (const o of state.mares) if (o.ride != null && o.ride !== p.id && o.level === p.level && inArc(o.x, o.y, .3)) { hit.push("mare"); const q = w.players[o.ride]; if (q) unride(q); }
+      // the Choir: hit one and it is a touch, and they sing louder
+      for (const m of state.choir) if (m.level === p.level && (m.phase === "sing" || m.phase === "look") && singers(m).some(([x, y]) => inArc(x, y, .2))) { hit.push("choir"); louder(m, p); }
+      // the Borrowed cannot be hit: he is not there
+      for (const m of state.borrowed) if (m.who === p.id && !(m.gone > now) && inArc(m.x, m.y, .25)) { m.gone = now + MOBS.borrowed.through; hit.push("nothing"); }
       return hit; }
 
     /* ---- the man reading (13) and the Mare (47) ----
@@ -453,23 +575,51 @@
         for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < 12 && w.open(m.level, m.x, m.y, q.x, q.y)) { haunt(q); scared(q); }
       }
     }
-    /* Haunted: pieces of it, then the run at the end. Used by the spiritists' table too, when that comes. */
-    function haunt(q) { const R2 = MOBS.reader, n = Math.round(span(R2.pieces)), until = w.now() + span(R2.haunt); q.mare = { until, left: n, next: w.now() + 40 + w.rnd() * 80, sides: [] }; }
+    /* Haunted: pieces of it, then the run at the end. The reader's death, the priest's (`struck`), the table when that comes.
+       Ric, 2026-12-02, three things: (1) the pieces wait at the very edge of the light, hiding there, and friends see them
+       too: fingers round a corner that curl and slide off, the skull leaning in and ducking back, a face that peeks and
+       pulls away, hair, an arm; a beam put square on one and it is gone. (2) "i love that it only hurts you in the dark":
+       stand still with no light and it rides you (`ride`): you cannot move, it takes 5 a second, E again and again finds
+       your switch, and a friend can hit it off you. (3) at the end it runs at you from behind: turn and light it in time
+       and it shatters, and that is the end of it; too late, and it takes 50 and starts again. */
+    const PIECES = ["fingers", "skull", "hair", "arm", "peek", "curl", "slide"];
+    function haunt(q) { const R2 = MOBS.reader, n = Math.round(span(R2.pieces)), until = w.now() + span(R2.haunt); q.mare = { until, left: n, next: w.now() + 40 + w.rnd() * 80, sides: [], still: 0, calm: 0 }; }
+    const offBeam = (q, x, y) => { const a = Math.atan2(y - q.y, x - q.x) - q.look; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
+    const litUp = (q, x, y) => w.power(q) > 0 && w.lifted(q) > .5 && offBeam(q, x, y) < R.beamEdge * MOBS.mare.gone && Math.hypot(x - q.x, y - q.y) < w.reachOf(q) + .5 && w.open(q.level, q.x, q.y, x, y);
+    function unride(q) { if (q.held && q.held.by === "mare") q.held = null; for (let i = state.mares.length; i--;) if (state.mares[i].ride === q.id) state.mares.splice(i, 1); if (q.mare) { q.mare.still = 0; q.mare.calm = w.now() + MOBS.mare.again; } events.push({ type: "mareoff", who: q.id }); }
     function tickHaunts(dt) {
-      const R2 = MOBS.reader;
-      for (const q of w.players) { const h = q.mare; if (!h || q.out || q.dead) continue;
+      const R2 = MOBS.reader, M = MOBS.mare;
+      for (const q of w.players) { const h = q.mare; if (!h || q.out || q.dead) { if (q.held && q.held.by === "mare") unride(q); continue; }
         if (h.left > 0 && w.now() >= h.next && w.power(q) > 0 && w.lifted(q) > .5) {
           // at the very edge of the light, never twice from the same side; the gaps grow
           const side = [-1, 1].find(s => h.sides[h.sides.length - 1] !== s) || 1, a = q.look + side * R.beamEdge * (.8 + .2 * w.rnd()), d = Math.min(w.reachOf(q) - .2, w.levels[q.level].ray(q.x, q.y, a, 6) - .15);
-          if (d > 1.2) { state.pieces.push({ who: q.id, level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, a: a + Math.PI, kind: ["fingers", "skull", "hair", "arm"][Math.floor(w.rnd() * 4)], t: w.now() }); h.sides.push(side); h.left--; const gap = (h.until - w.now()) / (h.left + 1); h.next = w.now() + gap * (.7 + .6 * w.rnd()); events.push({ type: "piece", who: q.id }); }
+          if (d > 1.2) { state.pieces.push({ who: q.id, level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, a: a + Math.PI, side, kind: PIECES[Math.floor(w.rnd() * PIECES.length)], t: w.now() }); h.sides.push(side); h.left--; const gap = (h.until - w.now()) / (h.left + 1); h.next = w.now() + gap * (.7 + .6 * w.rnd()); events.push({ type: "piece", who: q.id }); }
           else h.next = w.now() + 5;
         }
-        if (h.left <= 0 && w.now() >= Math.min(h.next, h.until) && !h.ran) { h.ran = true; const a = q.look + Math.PI, d = Math.min(8, w.levels[q.level].ray(q.x, q.y, a, 9) - .3); state.mares.push({ level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, dir: a + Math.PI, t: w.now(), run: q.id, from: [q.x + Math.cos(a) * d, q.y + Math.sin(a) * d] }); }
+        // (2) in the dark, standing still: it rides you
+        const dark = w.lightOf(q) <= 0 && !w.lightsNear(q, 2.5);
+        if (q.held && q.held.by === "mare") { const r = q.held;
+          if (!dark) { unride(q); continue; }
+          r.hurt = (r.hurt || 0) + dt; if (r.hurt >= 1) { r.hurt -= 1; w.hurt(q, M.ride, q.look + Math.PI); if (q.dead) { closeup(q, 47); unride(q); continue; } q.held = r; }
+          r.struggle = Math.max(0, (r.struggle || 0) - dt * .15);
+          if (r.struggle >= 1) { if (w.cellOf(q) > 0 && !(q.dark > w.now())) q.lamp = true; events.push({ type: "foundswitch", who: q.id, lit: w.cellOf(q) > 0 }); unride(q); }
+          continue; }
+        if (!h.ran && dark && q.speed < .2 && !q.held && w.now() > (h.calm || 0)) { h.still = (h.still || 0) + dt;
+          if (h.still >= M.still) { q.held = { by: "mare", struggle: 0, hurt: 0 }; q.vx = q.vy = 0; q.into = null; state.mares.push({ level: q.level, x: q.x - Math.cos(q.look) * .25, y: q.y - Math.sin(q.look) * .25, dir: q.look, t: w.now(), ride: q.id }); scared(q); events.push({ type: "mareride", who: q.id }); } }
+        else h.still = 0;
+        // (3) the run, from behind
+        if (h.left <= 0 && w.now() >= Math.min(h.next, h.until) && !h.ran && !q.held) { h.ran = true; const a = q.look + Math.PI, d = Math.min(8, w.levels[q.level].ray(q.x, q.y, a, 9) - .3); state.mares.push({ level: q.level, x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d, dir: a + Math.PI, t: w.now(), run: q.id, from: [q.x + Math.cos(a) * d, q.y + Math.sin(a) * d] }); events.push({ type: "marecomes", who: q.id }); }
       }
-      for (let i = state.pieces.length; i--;) { const o = state.pieces[i], q = w.players[o.who]; if (w.now() - o.t > R2.show || !q || Math.hypot(q.x - o.x, q.y - o.y) < 2) state.pieces.splice(i, 1); }
+      // a beam put square on a piece and it is gone; otherwise it waits, and goes
+      for (let i = state.pieces.length; i--;) { const o = state.pieces[i], q = w.players[o.who]; if (!q || q.level !== o.level || Math.hypot(q.x - o.x, q.y - o.y) < 2) { state.pieces.splice(i, 1); continue; }
+        if (w.players.some(r => r.level === o.level && !r.out && !r.dead && litUp(r, o.x, o.y)) && w.now() - o.t > .15) { state.pieces.splice(i, 1); events.push({ type: "piecegone", who: q.id, level: o.level, x: o.x, y: o.y }); continue; }
+        if (w.now() - o.t > R2.show) state.pieces.splice(i, 1); }
       for (let i = state.mares.length; i--;) { const o = state.mares[i];
-        if (o.run != null) { const q = w.players[o.run], u = Math.min(1, (w.now() - o.t) / R2.run); if (!q) { state.mares.splice(i, 1); continue; } o.x = o.from[0] + (q.x - o.from[0]) * u; o.y = o.from[1] + (q.y - o.from[1]) * u; o.dir = Math.atan2(q.y - o.y, q.x - o.x);
-          if (u >= 1) { closeup(q, 47); q.mare = null; scared(q); events.push({ type: "mareran", who: q.id }); state.mares.splice(i, 1); } }
+        if (o.ride != null) { const q = w.players[o.ride]; if (!q || !q.held || q.held.by !== "mare") { state.mares.splice(i, 1); continue; } o.x = q.x - Math.cos(q.look) * .25; o.y = q.y - Math.sin(q.look) * .25; o.dir = q.look; continue; }
+        if (o.run != null) { const q = w.players[o.run], u = Math.min(1, (w.now() - o.t) / R2.run); if (!q || q.dead || q.out || q.level !== o.level) { state.mares.splice(i, 1); continue; } o.x = o.from[0] + (q.x - o.from[0]) * u; o.y = o.from[1] + (q.y - o.from[1]) * u; o.dir = Math.atan2(q.y - o.y, q.x - o.x);
+          // turned and lit in time: it shatters, and it is over
+          if (u > .1 && w.players.some(r => r.level === o.level && !r.out && !r.dead && litUp(r, o.x, o.y))) { q.mare = null; scared(q); events.push({ type: "mareshatters", who: q.id, level: o.level, x: o.x, y: o.y }); state.mares.splice(i, 1); continue; }
+          if (u >= 1) { closeup(q, 47); w.hurt(q, M.miss, o.dir); scared(q); events.push({ type: "mareran", who: q.id }); state.mares.splice(i, 1); if (!q.dead) haunt(q); else q.mare = null; } }
         else if (w.now() - o.t > MOBS.reader.mare + .2) state.mares.splice(i, 1); }
     }
 
@@ -517,10 +667,10 @@
         if (m.phase === "point") { if (m.t > K.point) Object.assign(m, { phase: "walk", t: 0, point: null }); continue; }
         if (m.phase === "talk") { const q = m.offer && w.players.find(o => o.id === m.offer.who); if (q) m.dir = Math.atan2(q.y - m.y, q.x - m.x); if (!m.offer || now > m.offer.until) Object.assign(m, { phase: "walk", t: 0, offer: null }); continue; }
         // a rough one who sees somebody near comes for him, and whoever he is with comes too
-        if (m.mood === "rough" && now > m.calm) { const q = w.players.find(o => o.level === m.level && !o.out && !o.dead && !o.climb && Math.hypot(o.x - m.x, o.y - m.y) < K.sees && w.sees(m.x, m.y, o));
+        if ((m.mood === "rough" || now < (grudge[m.level] || 0)) && now > m.calm) { const q = w.players.find(o => o.level === m.level && !o.out && !o.dead && !o.climb && Math.hypot(o.x - m.x, o.y - m.y) < K.sees && w.sees(m.x, m.y, o));
           if (q) { for (const o of group(m)) if (o.phase !== "flee") Object.assign(o, { phase: "chase", t: 0, at: q.id, path: [], go: 0 }); events.push({ type: "cataangry", who: q.id }); continue; } }
         // somebody stopped by him and looking at him: he points the way up, once while they stay (not the rough ones)
-        const q = m.mood !== "rough" && w.players.find(o => o.level === m.level && !o.out && !o.dead && o.speed < .2 && Math.hypot(o.x - m.x, o.y - m.y) < 2.5 && w.sees(m.x, m.y, o));
+        const q = m.mood !== "rough" && !(now < (grudge[m.level] || 0)) && w.players.find(o => o.level === m.level && !o.out && !o.dead && o.speed < .2 && Math.hypot(o.x - m.x, o.y - m.y) < 2.5 && w.sees(m.x, m.y, o));
         if (q) { m.watched += dt; if (m.watched > 1 && !m.pointed) { const up = w.wayUp(m.level, m.x, m.y), a = up && w.rnd() < K.right ? Math.atan2(up[1] - m.y, up[0] - m.x) : w.rnd() * 6.283; Object.assign(m, { phase: "point", t: 0, point: a, dir: a, watched: 0, pointed: 1 }); events.push({ type: "points", who: q.id, a }); continue; } } else { m.watched = 0; m.pointed = 0; }
         // one who came with somebody keeps by him: walks up behind when left, waits (or sits) when close
         const head = m.lead && state.cataphiles.find(o => o.id === m.lead && o.level === m.level && o.phase !== "flee");
@@ -578,19 +728,32 @@
       const A = MOBS.acolyte, H = MOBS.seven.hear;
       for (const name of [...seatsOf("acolyte1"), ...seatsOf("acolyte2")]) { const own = seat[name]; if (!own) continue; let m = state.acolytes.find(o => o.name === name);
         if (!m) { if (!nearAny(own.level, own.x, own.y, 160) || (own.dead && w.now() < own.dead)) continue; const at = spotIn(own.level, own.key, own.c, .6, 9, 14 + name.length); if (!at) { seat[name] = null; continue; }
-          m = { name, level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, phase: "round", t: 0, path: [], gait: 0, lit: 0 }; state.acolytes.push(m); }
+          m = { name, level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, phase: "round", t: 0, path: [], gait: 0, lit: 0, hp: A.life }; state.acolytes.push(m); }
         if (!nearAny(m.level, m.x, m.y, MOBS.near)) continue; const l = w.levels[m.level]; m.t += dt;
         let heard = null; for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const n = noise(q); if (n && Math.hypot(q.x - m.x, q.y - m.y) < H[n] * A.hear) heard = q; }
+        if (m.phase === "flee") { const q = w.players[m.from]; if (q) { if (!m.path.length || m.t % 1 < dt) m.path = w.route(l, m.x, m.y, q.x, q.y, true); step(m, l, dt, A.flee); } if (m.t > A.fled) Object.assign(m, { phase: "round", t: 0, path: [] }); continue; }
+        // he screamed and it is coming: it goes to him first, and when it gets there he is dead
+        if (m.phase === "doomed") { const T = w.thing; if (T.mode !== "gone" && T.level === m.level && Math.hypot(T.x - m.x, T.y - m.y) < 1.1) { killAcolyte(m, null); events.push({ type: "thingfeeds", level: m.level, x: m.x, y: m.y }); continue; }
+          if (T.mode === "gone" || m.t > A.doomed) { if (T.first && Math.hypot(T.first[0] - m.x, T.first[1] - m.y) < .1) T.first = null; Object.assign(m, { phase: "round", t: 0 }); } continue; }
         if (m.phase === "round") {
           if (heard) { Object.assign(m, { phase: "listen", t: 0, by: heard.id }); const c = state.niches.filter(o => o.level === m.level && !o.out).sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))[0]; if (c && Math.hypot(c.x - m.x, c.y - m.y) < 2) c.out = w.now(); continue; }
           if (!m.path.length) wander(m, l, m.key, 14); m.lit += step(m, l, dt, A.walk);
           if (m.lit > A.every) { m.lit = 0; let best = null; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, d = l.ray(m.x, m.y, a, 1.3); if (d < 1.25 && (!best || d < best.d)) best = { a, d }; } if (best) { state.niches.push({ level: m.level, x: m.x + Math.cos(best.a) * (best.d - .08), y: m.y + Math.sin(best.a) * (best.d - .08), t: w.now(), out: 0 }); if (state.niches.length > 300) state.niches.shift(); } }
         } else if (m.phase === "listen") {
-          if (heard && m.t > 1) { Object.assign(m, { phase: "round", t: 0 }); events.push({ type: "scream", level: m.level, x: m.x, y: m.y }); if (w.thing.mode === "gone") w.place(heard); continue; }
+          // heard again: he screams, and the thing comes, kills him, and goes for you; and the light does not send it off
+          // the first time (Ric, 2026-12-02)
+          if (heard && m.t > 1) { events.push({ type: "scream", level: m.level, x: m.x, y: m.y });
+            if (w.thing.mode === "gone" && w.place(heard)) { Object.assign(w.thing, { first: [m.x, m.y], brave: true, burnt: 0, noticed: true }); Object.assign(m, { phase: "doomed", t: 0 }); } else Object.assign(m, { phase: "round", t: 0 }); continue; }
           if (m.t > A.listen) Object.assign(m, { phase: "round", t: 0 });
         }
       }
       for (let i = state.niches.length; i--;) if (w.now() - state.niches[i].t > A.burn + 600) state.niches.splice(i, 1);
+    }
+    /* Dead (by you, or by the thing he called): 1 to 3 candles and 2 to 10 matches where he fell; another comes in an hour. */
+    function killAcolyte(m, by) {
+      const A = MOBS.acolyte; state.acolytes.splice(state.acolytes.indexOf(m), 1); if (seat[m.name]) seat[m.name].dead = w.now() + 3600;
+      for (let n = Math.round(span(A.candles)); n > 0; n--) w.drop1(m.level, m.x + (w.rnd() - .5) * .5, m.y + (w.rnd() - .5) * .5, "candle", { left: .3 + .6 * w.rnd(), lit: false });
+      w.drop1(m.level, m.x, m.y, "matches", { n: Math.round(span(A.matches)) }); events.push({ type: "acolytedies", who: by, level: m.level, x: m.x, y: m.y });
     }
 
     /* ---- the Ankou (22): very tall, black rags, a hat so wide it is most of him from above, a scythe with the blade the
@@ -666,7 +829,7 @@
       }
     }
     /* E while held: struggle. */
-    function struggle(p) { if (!p.held) return false; p.held.struggle = (p.held.struggle || 0) + (p.held.by === "operator" ? MOBS.operator.mash : MOBS.washer.mash); return true; }
+    function struggle(p) { if (!p.held) return false; p.held.struggle = (p.held.struggle || 0) + (p.held.by === "mare" ? MOBS.mare.mash : MOBS.washer.mash); return true; }
 
     /* ---- the hooded men (8): the bunkers. Brown leather coats, crossed belts, black hoods with the point fallen back, old
        bolt-action rifles. Six of them, walking in twos, burning crosses as they go: charred on the floor, warm ash minutes
@@ -714,15 +877,18 @@
        and him, its full length, and opens its eyes; two and a half seconds to get up, then thirty seconds of it, a blow a
        hit, a little slower than you run and never tiring, and it does not fit in anything you go through sideways. Then
        it lies back down into the floor wherever it is. He will not call again for twenty minutes. ---- */
-    function tickPriest(dt) {
-      const P = MOBS.priest, own = seat.priest; if (!own) return; let m = state.priest[0];
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = spotIn(own.level, own.key, own.c, 1.8, 12, 10); if (!at) { seat.priest = null; return; } const l = w.levels[own.level]; let door = 0, far = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, d = l.ray(at.x, at.y, a, 8); if (d > far) { far = d; door = a; } }
-        m = { level: own.level, x: at.x, y: at.y, dir: door + Math.PI, door, phase: "mass", t: 0, calm: 0 }; state.priest.push(m); w.drop1(own.level, at.x - Math.cos(door) * .55, at.y - Math.sin(door) * .55, "cup", {}); }
+    function tickPriest(dt) { for (const id of ["priest", "priest2"]) priestOne(dt, id); }
+    function priestOne(dt, id) {
+      const P = MOBS.priest, own = seat[id]; if (!own) return; let m = state.priest.find(o => (o.id || "priest") === id);
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = spotIn(own.level, own.key, own.c, 1.8, 12, 10); if (!at) { seat[id] = null; return; } const l = w.levels[own.level]; let door = 0, far = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, d = l.ray(at.x, at.y, a, 8); if (d > far) { far = d; door = a; } }
+        m = { id, level: own.level, x: at.x, y: at.y, dir: door + Math.PI, door, phase: "mass", t: 0, calm: 0, hp: P.life }; state.priest.push(m); if (!own.cup) { own.cup = true; w.drop1(own.level, at.x - Math.cos(door) * .55, at.y - Math.sin(door) * .55, "cup", {}); } }
       m.t += dt;
+      // killed, he is gone two hours, and then he is back at his altar saying mass
+      if (m.phase === "dead") { if (w.now() > m.back) state.priest.splice(state.priest.indexOf(m), 1); return; }
       if (m.phase === "mass") { if (w.now() < m.calm) return; for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < P.door && w.open(m.level, m.x, m.y, q.x, q.y)) {
-          const dx = m.x + Math.cos(m.door) * 2.2, dy = m.y + Math.sin(m.door) * 2.2; Object.assign(m, { phase: "called", t: 0, prey: q.id, dir: m.door }); state.demon.push({ level: m.level, x: dx, y: dy, dir: m.door + Math.PI, phase: "lying", t: 0, prey: q.id, path: [], gait: 0, rest: 0, think: 0 }); scared(q); events.push({ type: "called", who: q.id }); break; }
+          const dx = m.x + Math.cos(m.door) * 2.2, dy = m.y + Math.sin(m.door) * 2.2; Object.assign(m, { phase: "called", t: 0, prey: q.id, dir: m.door }); state.demon.push({ of: m.id, level: m.level, x: dx, y: dy, dir: m.door + Math.PI, phase: "lying", t: 0, prey: q.id, path: [], gait: 0, rest: 0, think: 0 }); scared(q); events.push({ type: "called", who: q.id }); break; }
         return; }
-      if (m.phase === "called" && !state.demon.length) Object.assign(m, { phase: "mass", t: 0, calm: w.now() + P.again, dir: m.door + Math.PI });
+      if (m.phase === "called" && !state.demon.some(d => d.of === m.id)) Object.assign(m, { phase: "mass", t: 0, calm: w.now() + P.again, dir: m.door + Math.PI });
     }
     function tickDemon(dt) {
       const P = MOBS.priest;
@@ -770,17 +936,19 @@
        are not looking he takes something, and hides it within 30 m in something you can search. Two things, and he
        leaves you alone. Four times your running pace, through any gap; he cannot be hit. Tiny bare footprints beside
        yours are the tell. ---- */
-    function red(p) { state.reds.push({ who: p.id, level: p.level, x: p.x, y: p.y, dir: 0, took: 0, next: w.now() + span(MOBS.red.take), gait: 0, foot: 0 }); return true; }
+    function red(p) { state.reds.push({ who: p.id, level: p.level, x: p.x, y: p.y, dir: 0, took: 0, next: w.now() + span(MOBS.red.take), gait: 0, foot: 0, got: [] }); return true; }
+    /* He goes, and hides what he has on him within 30 m in something you can search (a hit makes him drop it instead). */
+    function redGoes(m) { const p = w.players[m.who]; for (const t of m.got || []) w.hide(m.level, p && p.level === m.level ? p.x : m.x, p && p.level === m.level ? p.y : m.y, MOBS.red.hide, t); m.got = []; state.reds.splice(state.reds.indexOf(m), 1); }
     function tickReds(dt) {
       const K = MOBS.red;
-      for (const m of state.reds.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level) { state.reds.splice(state.reds.indexOf(m), 1); continue; }
+      for (const m of state.reds.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level) { redGoes(m); continue; }
         // he keeps just behind, out of the beam
         const a = p.look + Math.PI + .5 * Math.sin(w.now() * .3), d = Math.min(K.behind, l.ray(p.x, p.y, a, K.behind + .5) - .3), gx = p.x + Math.cos(a) * d, gy = p.y + Math.sin(a) * d, go = Math.hypot(gx - m.x, gy - m.y);
         if (go > .05) { const s2 = Math.min(go, 10 * dt), q = w.settle(l, m.x + (gx - m.x) / go * s2, m.y + (gy - m.y) / go * s2, .1); if (q) { m.gait += s2; m.dir = Math.atan2(gy - m.y, gx - m.x); [m.x, m.y] = q; } else { m.x = gx; m.y = gy; } }
         m.foot -= dt; if (m.foot <= 0 && p.speed > .3) { m.foot = .5; const o = p.look + Math.PI / 2; w.prints.push({ level: p.level, x: p.x + Math.cos(o) * .35, y: p.y + Math.sin(o) * .35, a: p.look, side: 1, t: w.now(), life: 120, on: "dust", wet: false, mud: false, bare: true, small: true, s: 0 }); }
-        if (w.shone(p, m.x, m.y) > .05 && Math.hypot(p.x - m.x, p.y - m.y) < K.look) { if (w.rnd() < .5) w.drop1(m.level, m.x, m.y, ["candle", "cells", "matches"][Math.floor(w.rnd() * 3)], { left: .7, n: 5, lit: false }); events.push({ type: "redgone", who: p.id }); state.reds.splice(state.reds.indexOf(m), 1); continue; }
-        if (w.now() > m.next && !w.sees(m.x, m.y, p)) { m.next = w.now() + span(K.take); const can = p.bag.filter(t => t.id !== p.use && t.what !== "matches"); if (can.length) { const t = can[Math.floor(w.rnd() * can.length)]; p.bag.splice(p.bag.indexOf(t), 1); w.hide(p.level, p.x, p.y, K.hide, t); events.push({ type: "taken", who: p.id, what: t.what }); }
-          if (++m.took >= K.things) state.reds.splice(state.reds.indexOf(m), 1); }
+        if (w.shone(p, m.x, m.y) > .05 && Math.hypot(p.x - m.x, p.y - m.y) < K.look) { if (w.rnd() < .5) w.drop1(m.level, m.x, m.y, ["candle", "cells", "matches"][Math.floor(w.rnd() * 3)], { left: .7, n: 5, lit: false }); events.push({ type: "redgone", who: p.id }); redGoes(m); continue; }
+        if (w.now() > m.next && !w.sees(m.x, m.y, p)) { m.next = w.now() + span(K.take); const can = p.bag.filter(t => t.id !== p.use && t.what !== "matches"); if (can.length) { const t = can[Math.floor(w.rnd() * can.length)]; p.bag.splice(p.bag.indexOf(t), 1); (m.got || (m.got = [])).push(t); events.push({ type: "taken", who: p.id, what: t.what }); }
+          if (++m.took >= K.things) redGoes(m); }
       }
     }
 
@@ -805,23 +973,40 @@
       }
     }
 
-    /* ---- the Borrowed (34): in your head. Another player, one you know if you have been with anybody (alone, he is you),
-       but his arm swings with the leg on the same side. He follows you, stops when you stop, and you see him about half
-       the time. Now and then he messes with you: a chalk arrow you made points the other way, your light is off. Try to
-       kill him and he is not there. Leave him alone and after twenty to thirty minutes you notice you have not seen him in
-       a while. Nobody else sees him; the chalk is real. His whispering is sound, left out. ---- */
+    /* ---- the Borrowed (34), reworked with Ric, 2026-12-02: "he is you going crazy". Another wanderer, a normal man by
+       the look of him, except that he follows you, and only you see him. He cannot be hit, and walk through him and he
+       is not there for a few seconds. He never hurts you. For 15 to 30 minutes he messes with you: while the map is open
+       he draws on it; while you are going through something he takes what turns up before you can; while the pack is
+       open he lifts a set of batteries out and puts it on the ground; while the notebook is open he writes in it; and
+       otherwise he turns your chalk arrows round, chalks one of his own in your colour, and puts your light out. His
+       whispering is a sound. Nothing keeps him off yet (`ward`, for when something does). The page does what he does to
+       the map and the notebook, from the events; the rest is here. ---- */
+    const SCRAWL = ["you are not alone", "turn around", "it's me", "I was here first", "why are you still down here", "left. no. right.", "count your batteries", "you wrote this", "he can hear you", "don't look behind you", "ha ha ha ha ha", "I like your light", "you missed a turn", "we've been here before"];
     function borrowed(p) { const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.back, l.ray(p.x, p.y, a, 7) - .4); if (d < 2) return false;
-      state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), path: [], gait: 0, steps: 0, seen: true, flip: 0, dir: 0 }); return true; }
+      state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), busy: w.now() + span(MOBS.borrowed.busy), path: [], gait: 0, steps: 0, seen: true, flip: 0, dir: 0, gone: 0, coat: Math.floor(w.rnd() * 4) }); return true; }
+    const warded = p => !!MOBS.borrowed.ward && p.bag.some(t => t.what === MOBS.borrowed.ward);
     function tickBorrowed(dt) {
       const K = MOBS.borrowed;
-      for (const m of state.borrowed.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until || p.cross > w.now()) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
-        m.flip -= dt; if (m.flip <= 0) { m.flip = 4 + w.rnd() * 10; m.seen = w.rnd() < .5; }
+      for (const m of state.borrowed.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until || warded(p)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
+        m.flip -= dt; if (m.flip <= 0) { m.flip = 4 + w.rnd() * 10; m.seen = w.rnd() < .6; }
         const d = Math.hypot(p.x - m.x, p.y - m.y); m.speed = 0;
-        if (d > K.back && p.speed > .2) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false); } const went = step(m, l, dt, Math.min(2.7, p.speed * 1.05)); m.speed = went / dt; m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
+        if (d < .45 && !(m.gone > w.now())) { m.gone = w.now() + K.through; events.push({ type: "through", who: p.id }); }
+        if (d > K.back && p.speed > .2) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(2.7, p.speed * 1.05)); m.speed = went / dt; m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
+        else if (d <= K.back) m.dir = Math.atan2(p.y - m.y, p.x - m.x);
         if (d > 25) { const a = p.look + Math.PI, r = Math.min(K.back, l.ray(p.x, p.y, a, 7) - .4); m.x = p.x + Math.cos(a) * r; m.y = p.y + Math.sin(a) * r; }
-        if (w.now() > m.prank) { m.prank = w.now() + span(K.prank);
+        // in the papers, or going through something: he is in there with you
+        const paper = p.into ? "search" : p.busy ? p.paper : null;
+        if (paper && w.now() > m.busy) { m.busy = w.now() + span(K.busy);
+          if (paper === "search") { const t = w.snatch(p); if (t) { const a = w.rnd() * 6.283, xy = w.settle(l, p.x + Math.cos(a) * 1.2, p.y + Math.sin(a) * 1.2, .06) || [p.x, p.y]; w.layAt(p.level, xy[0], xy[1], t); events.push({ type: "prank", who: p.id, what: "snatch", got: t.what }); } }
+          else if (paper === "pack") { const t = p.bag.find(o => o.what === "cells"); if (t) { p.bag.splice(p.bag.indexOf(t), 1); const a = p.look + (w.rnd() - .5) * 1.4, xy = w.settle(l, p.x + Math.cos(a) * .45, p.y + Math.sin(a) * .45, .06) || [p.x, p.y]; w.layAt(p.level, xy[0], xy[1], t); events.push({ type: "prank", who: p.id, what: "cells" }); } }
+          else if (paper === "map") events.push({ type: "prank", who: p.id, what: "draw", seed: Math.floor(w.rnd() * 1e9) });
+          else if (paper === "notes") events.push({ type: "prank", who: p.id, what: "notes", text: SCRAWL[Math.floor(w.rnd() * SCRAWL.length)] });
+          continue; }
+        if (w.now() > m.prank) { m.prank = w.now() + span(K.prank); const r = w.rnd();
           const mine = w.marks.filter(o => o.by === p.id && o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < 40 && o.kind === "arrow");
-          if (mine.length && w.rnd() < .5) { const o = mine[Math.floor(w.rnd() * mine.length)]; o.a += Math.PI; events.push({ type: "prank", who: p.id, what: "chalk" }); }
+          if (mine.length && r < .4) { const o = mine[Math.floor(w.rnd() * mine.length)]; o.a += Math.PI; events.push({ type: "prank", who: p.id, what: "chalk" }); }
+          else if (r < .65) { // an arrow in your own chalk, on a wall near by, that you never drew
+            const a = w.rnd() * 6.283, wd = l.ray(p.x, p.y, a, 4); if (wd < 3.9 && wd > .8) { const last = w.marks.filter(o => o.by === p.id).slice(-1)[0]; w.marks.push({ level: p.level, x: p.x + Math.cos(a) * (wd - .05), y: p.y + Math.sin(a) * (wd - .05), a: w.rnd() * 6.283, kind: "arrow", wall: true, by: p.id, colour: last ? last.colour : null, t: w.now() }); events.push({ type: "prank", who: p.id, what: "mark" }); } }
           else if (w.power(p) > 0 && !p.swap) { p.lamp = false; events.push({ type: "prank", who: p.id, what: "light" }); } }
       }
     }
@@ -850,11 +1035,17 @@
       if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return;
         // in the chapel itself, whichever district its edge lies in (a spot elsewhere in that district may be in another)
         const f0 = w.levels[own.level].dist(own.x, own.y), at = own.chapel && f0 >= 3 ? { x: own.x, y: own.y, f: f0 } : spotIn(own.level, own.chapel ? null : own.key, own.c, 3, 20, 16); if (!at) { seat.choir = null; return; } const l = w.levels[own.level]; let door = 0, far = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, d = l.ray(at.x, at.y, a, 12); if (d > far) { far = d; door = a; } }
-        m = { level: own.level, x: at.x, y: at.y, R: Math.min(at.f, 5), door, phase: "sing", t: 0, inside: [], cross: 0 }; state.choir.push(m); }
+        m = { level: own.level, x: at.x, y: at.y, R: Math.min(at.f, 5), door, phase: "sing", t: 0, inside: [], cross: 0, loud: 0, blessed: {}, touching: {} }; state.choir.push(m); }
       m.t += dt; const l = w.levels[m.level], inn = q => q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < m.R;
+      m.loud = Math.max(0, (m.loud || 0) - dt / K.quiet); m.blessed = m.blessed || {}; m.touching = m.touching || {};
       if (m.phase === "sing" || m.phase === "look") { const here = w.players.filter(inn); m.phase = here.length ? "look" : "sing";
-        const deep = here.filter(q => Math.hypot(q.x - m.x, q.y - m.y) < m.R - K.past); if (deep.length) { Object.assign(m, { phase: "shut", t: 0, inside: here.map(q => q.id) }); for (const q of here) { scared(q); events.push({ type: "doorshuts", who: q.id }); } } return; }
-      if (m.phase === "after") { if (m.t > K.reset) Object.assign(m, { phase: "sing", t: 0, inside: [], cross: 0 }); return; }
+        // come in with the cross held up and they let you be for as long as you stay (Ric, 2026-12-02); out, and that is over
+        for (const q of w.players) { if (!inn(q)) m.blessed[q.id] = false; else if (q.cross > w.now()) m.blessed[q.id] = true; }
+        // touch one and they sing louder; at the loudest it ends the way it always ends, for everybody in there
+        for (const q of here) { const on = singers(m).some(([x, y]) => Math.hypot(q.x - x, q.y - y) < R.body + .15); if (on && !m.touching[q.id]) louder(m, q); m.touching[q.id] = on; }
+        const deep = here.filter(q => Math.hypot(q.x - m.x, q.y - m.y) < m.R - K.past && !m.blessed[q.id]);
+        if (deep.length || m.loud >= 1) { Object.assign(m, { phase: "shut", t: 0, inside: here.map(q => q.id) }); for (const q of here) { scared(q); events.push({ type: "doorshuts", who: q.id }); } } return; }
+      if (m.phase === "after") { if (m.t > K.reset) Object.assign(m, { phase: "sing", t: 0, inside: [], cross: 0, loud: 0, touching: {} }); return; }
       const inside = m.inside.map(i => w.players[i]).filter(q => q && !q.out && q.level === m.level);
       // the door is shut: nobody in there gets out
       for (const q of inside) { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d > m.R - .3) { const xy = w.settle(l, m.x + (q.x - m.x) / d * (m.R - .3), m.y + (q.y - m.y) / d * (m.R - .3)); if (xy) [q.x, q.y] = xy; q.vx = q.vy = 0; } }
@@ -864,6 +1055,13 @@
       if (m.t >= at[4] && m.phase !== "after") { m.phase = "after"; m.t = 0;
         for (const q of inside) { if (q.dead) continue; closeup(q, 16); w.hurt(q, 1, 0); if (q.ko > 0) { const xy = w.settle(l, m.x + Math.cos(m.door) * (m.R + 1.2), m.y + Math.sin(m.door) * (m.R + 1.2)); if (xy) [q.x, q.y] = xy; } else { for (const t of q.bag.splice(0)) w.drop1(m.level, m.x + (w.rnd() - .5) * .6, m.y + (w.rnd() - .5) * .6, t.what, t); } q.dark = 0; } }
     }
+
+    /* Where the seven stand: two rows facing the door (view2d.js draws them from this too). */
+    function singers(m) { const o = []; for (let n = 0; n < 7; n++) { const row = n < 4 ? 0 : 1, k = row ? n - 4 : n, side = (k - (row ? 1 : 1.5)) * .7, back = -.6 - row * .8; o.push([m.x + Math.cos(m.door) * back - Math.sin(m.door) * side, m.y + Math.sin(m.door) * back + Math.cos(m.door) * side]); } return o; }
+    function louder(m, q) { m.loud = Math.min(1, (m.loud || 0) + MOBS.choir.louder); events.push({ type: "louder", who: q.id, loud: m.loud }); }
+    /* The note in the hall, on the stone under the cross (Ric, 2026-12-02). */
+    const CHOIR_NOTE = "They love Jesus, and they are thankful he died for our sins.";
+    const noteAt = m => [m.x - Math.cos(m.door) * (m.R - .7), m.y - Math.sin(m.door) * (m.R - .7)];
 
     /* ---- La Voisin (11): crimson velvet sewn with gold eagles, a white coif, the hem burnt, two bottles the same green.
        She walks up and down one narrow way you cannot get round her in. Come up to her and she waits for you to speak (E).
@@ -878,6 +1076,10 @@
       const l = w.levels[m.level]; m.t += dt;
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y); if (d < K.tell && !m.told[q.id] && w.open(m.level, m.x, m.y, q.x, q.y)) { m.told[q.id] = true; events.push({ type: "voisintell", who: q.id }); } if (d > K.tell * 2) m.told[q.id] = false; }
       const near = w.players.find(q => q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < K.speak && !(m.let[q.id] > w.now()));
+      // in her face, to pass: she holds up the two bottles (Ric, 2026-12-02: "it needs to go to first person"); the page
+      // shows her, close, and you choose one or turn back (`choose` 0, 1 or 2)
+      if (near && !near.asked && !(m.back && m.back[near.id] > w.now())) { near.asked = { who: "voisin", id: m.id || "voisin" }; events.push({ type: "voisin", who: near.id }); }
+      for (const q of w.players) if (q.asked && q.asked.who === "voisin" && q.asked.id === (m.id || "voisin") && (q.level !== m.level || q.dead || q.out || Math.hypot(q.x - m.x, q.y - m.y) > K.speak + 1.2)) { q.asked = null; events.push({ type: "voisinback", who: q.id }); }
       if (near) { m.phase = "wait"; m.dir = Math.atan2(near.y - m.y, near.x - m.x); }
       else { m.phase = "walk"; m.s += m.v * K.walk * dt; if (Math.abs(m.s) > m.reach) { m.s = Math.sign(m.s) * m.reach; m.v = -m.v; } const xy = w.settle(l, m.x0 + Math.cos(m.a) * m.s, m.y0 + Math.sin(m.a) * m.s, .2); if (xy) [m.x, m.y] = xy; m.dir = m.a + (m.v < 0 ? Math.PI : 0); }
       bar(m, q => m.let[q.id] > w.now());
@@ -890,46 +1092,51 @@
     }
     /* The bottle he chose: 0 or 1. Which one is poison is new each time, so nobody can copy anybody. */
     function choose(p, k) {
-      const m = p.asked && state.voisin.find(o => (o.id || "voisin") === (p.asked.id || "voisin")); if (!m || !p.asked || p.asked.who !== "voisin") return null; p.asked = null; const K = MOBS.voisin, poison = w.rnd() < .5;
+      const m = p.asked && state.voisin.find(o => (o.id || "voisin") === (p.asked.id || "voisin")); if (!m || !p.asked || p.asked.who !== "voisin") return null; p.asked = null; const K = MOBS.voisin;
+      // the other way: you step back from her, and she lets you be a few seconds before she holds them up again
+      if (k === 2) { (m.back || (m.back = {}))[p.id] = w.now() + 6; const a = Math.atan2(p.y - m.y, p.x - m.x), xy = w.settle(w.levels[p.level], m.x + Math.cos(a) * (K.speak + .6), m.y + Math.sin(a) * (K.speak + .6)); if (xy) [p.x, p.y] = xy; p.vx = p.vy = 0; events.push({ type: "voisinback", who: p.id }); return "back"; }
+      const poison = w.rnd() < .5;
       p.voisin = p.voisin && w.now() - p.voisin.at < K.forget ? p.voisin : { right: 0, at: 0 }; p.voisin.at = w.now();
       if (poison) { p.voisin.right = 0; const g = w.now() + span(K.green); p.poison = { green: g, blood: g + K.blood, dies: g + K.blood + K.dies }; }
       else if (++p.voisin.right >= K.streak) { p.voisin.right = 0; closeup(p, 11); w.hurt(p, 1, 0); events.push({ type: "taken", who: p.id, by: "voisin" }); return "taken"; }
       m.let[p.id] = w.now() + K.pass; events.push({ type: "drank", who: p.id }); return "drank";
     }
 
-    /* ---- the White Lady (20): a white gown with a long train, black hair to the waist, a little cold light of her own,
-       no shadow, no footprints. She waits where the way is too narrow to pass and asks one thing of each person: an object,
-       your light out, to be walked with, or one dance. Agree (E) and the way is open for you for about an hour. Refuse,
-       push past, and you are thrown 4 m: a blow. Hold the cross up and she lets you by without asking. ---- */
-    const ASKS = ["something you carry", "your light out", "to be walked with", "one dance"];
+    /* ---- the White Lady (20), reworked with Ric, 2026-12-02: a white gown with a long train, black hair to the waist, a
+       little cold light of her own, no shadow, no footprints. A ghost: she cannot be hurt, she does not stand in your way,
+       and she sings lullabies. E by her and she dances with you: arrows, one at a time, `beat` s each to answer (the page
+       sends them as `step`); a wrong one or none in time and she is angry and throws you 4 m for 50; all of them and she
+       gives you a token (Ric: "it will be for future stuff"). Try to hurt her and she screams, and the thing comes
+       (`struck`). Once an hour each. ---- */
     function tickLady(dt) { for (const id of seatsOf("lady")) ladyOne(dt, id); }
     function ladyOne(dt, id) {
       const K = MOBS.lady, own = seat[id]; if (!own) return; let m = state.lady.find(o => (o.id || "lady") === id);
-      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 20, 3.6) || narrowIn(own, 20); if (!at) { seat[id] = null; return; } m = { id, level: own.level, x: at.x, y: at.y, dir: at.a, open: {}, asked: {}, deal: {} }; state.lady.push(m); }
-      const l = w.levels[m.level];
-      for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y);
-        if (q.cross > w.now()) m.open[q.id] = w.now() + K.open;
-        if (d < K.notice && !m.asked[q.id] && !(m.open[q.id] > w.now()) && w.open(m.level, m.x, m.y, q.x, q.y)) { m.asked[q.id] = ASKS[Math.floor(w.h32(q.id + 1, 7, w.game + 202) * ASKS.length)]; q.asked = { who: "lady" }; events.push({ type: "lady", who: q.id, ask: m.asked[q.id] }); }
-        // a deal under way: walked with her twenty metres, or a dance (standing with her five seconds)
-        const deal = m.deal[q.id]; if (deal) { if (deal.ask === "to be walked with") { deal.went += Math.max(0, q.speed) * dt; if (deal.went > K.walk) { m.open[q.id] = w.now() + K.open; m.deal[q.id] = null; events.push({ type: "ladyopen", who: q.id }); } }
-          else if (deal.ask === "one dance") { if (d < 1.5 && q.speed < .2) deal.went += dt; else deal.went = 0; if (deal.went > K.dance) { m.open[q.id] = w.now() + K.open; m.deal[q.id] = null; events.push({ type: "ladyopen", who: q.id }); } } }
-        // pushing past without her leave: thrown 4 m, a blow
-        if (d < .6 && !(m.open[q.id] > w.now())) { const a = Math.atan2(q.y - m.y, q.x - m.x), r = Math.min(K.throw, l.ray(m.x, m.y, a, K.throw + .3) - .3), xy = w.settle(l, m.x + Math.cos(a) * r, m.y + Math.sin(a) * r); if (xy) [q.x, q.y] = xy; w.hurt(q, R.blow, a); if (q.dead) closeup(q, 20); events.push({ type: "thrown", who: q.id }); }
-      }
-      // a walk: she comes along beside him; otherwise she stands in the way
-      for (const id in m.deal) { const deal = m.deal[id], q = w.players[id]; if (deal && q && deal.ask === "to be walked with") { const xy = w.settle(l, q.x - Math.cos(q.look) * .8, q.y - Math.sin(q.look) * .8); if (xy) { m.x = xy[0]; m.y = xy[1]; } } }
-      bar(m, q => m.open[q.id] > w.now());
+      if (!m) { if (!nearAny(own.level, own.x, own.y, 160)) return; const at = narrowIn(own, 20, 3.6) || narrowIn(own, 20); if (!at) { seat[id] = null; return; } m = { id, level: own.level, x: at.x, y: at.y, dir: at.a, dance: {}, danced: {} }; state.lady.push(m); }
+      m.dance = m.dance || {}; m.danced = m.danced || {};
+      for (const k in m.dance) { const d = m.dance[k], q = w.players[k]; if (!d) continue;
+        if (!q || q.dead || q.out || q.level !== m.level || Math.hypot(q.x - m.x, q.y - m.y) > K.near + 1.5) { m.dance[k] = null; continue; }   // walked off: it just stops
+        m.dir = Math.atan2(q.y - m.y, q.x - m.x); if (w.now() > d.until) misstep(m, q); }
+    }
+    function dance(p, k) {
+      const m = state.lady.find(o => o.dance && o.dance[p.id]); if (!m) return null; const d = m.dance[p.id], K = MOBS.lady;
+      if (+k !== d.seq[d.i]) { misstep(m, p); return "wrong"; }
+      events.push({ type: "danced", who: p.id, i: d.i }); if (++d.i < d.seq.length) { d.until = w.now() + K.beat; return "right"; }
+      m.dance[p.id] = null; m.danced[p.id] = w.now() + K.again; w.give(p, "token"); events.push({ type: "token", who: p.id }); return "token";
+    }
+    function misstep(m, q) {
+      const K = MOBS.lady, l = w.levels[m.level], a = Math.atan2(q.y - m.y, q.x - m.x), r = Math.max(0, Math.min(K.throw, l.ray(m.x, m.y, a, K.throw + .3) - .3)), xy = w.settle(l, m.x + Math.cos(a) * r, m.y + Math.sin(a) * r);
+      m.dance[q.id] = null; m.danced[q.id] = w.now() + K.again; if (xy) [q.x, q.y] = xy; w.hurt(q, K.harm, a); if (q.dead) closeup(q, 20); events.push({ type: "thrown", who: q.id });
     }
     const nearest = (list, p) => { let b = null, bd = 1e9; for (const m of list) { if (m.level !== p.level) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; b = m; } } return b; };
     /* E by La Voisin or the White Lady: speak to her, or agree. */
     function speak(p) {
       if (phoneBy(p)) return answer(p);
-      const v = nearest(state.voisin, p); if (v && v.level === p.level && Math.hypot(p.x - v.x, p.y - v.y) < MOBS.voisin.speak && !(v.let[p.id] > w.now())) { p.asked = { who: "voisin", id: v.id || "voisin" }; events.push({ type: "voisin", who: p.id }); return "speak"; }
-      const m = nearest(state.lady, p); if (m && m.level === p.level && Math.hypot(p.x - m.x, p.y - m.y) < 2.5 && m.asked[p.id] && !(m.open[p.id] > w.now()) && !m.deal[p.id]) { const ask = m.asked[p.id];
-        if (ask === "something you carry") { const t = p.bag.find(o => o.id !== p.use); if (!t) return "nothing"; p.bag.splice(p.bag.indexOf(t), 1); m.open[p.id] = w.now() + MOBS.lady.open; events.push({ type: "ladyopen", who: p.id, took: t.what }); }
-        else if (ask === "your light out") { p.lamp = false; const t = p.use && p.bag.find(o => o.id === p.use); if (t && t.lit) t.lit = false; m.open[p.id] = w.now() + MOBS.lady.open; events.push({ type: "ladyopen", who: p.id }); }
-        else m.deal[p.id] = { ask, went: 0 };
-        return "agree"; }
+      // the White Lady: a dance, if she has not danced with you this hour
+      const m = nearest(state.lady, p); if (m && Math.hypot(p.x - m.x, p.y - m.y) < MOBS.lady.near && !(m.dance && m.dance[p.id])) {
+        if ((m.danced || {})[p.id] > w.now()) { events.push({ type: "ladyno", who: p.id }); return "no"; }
+        const K = MOBS.lady, seq = []; for (let n = 0; n < K.steps; n++) seq.push(Math.floor(w.rnd() * 4)); (m.dance || (m.dance = {}))[p.id] = { seq, i: 0, until: w.now() + K.beat + 1 }; events.push({ type: "dance", who: p.id }); return "dance"; }
+      // the note in the Choir's hall
+      for (const c of state.choir) { const [x, y] = noteAt(c); if (c.level === p.level && Math.hypot(p.x - x, p.y - y) < 1.2) { events.push({ type: "read", who: p.id, text: CHOIR_NOTE }); return "read"; } }
       const c = cataBy(p); if (c) return bargain(p, c);
       return null;
     }
@@ -964,22 +1171,20 @@
           let num, k = 0; do { num = 10 + Math.floor(w.h32(n, k++, SEAT + 63) * 89); } while (used.has(num)); used.add(num);   // a new draw each time, or a repeat loops for ever
           state.phones.push({ level: own.level, x: wp.x, y: wp.y, a: wp.a, num, name: NAMES[(num * 7) % NAMES.length], ring: 0, his: false }); }
         m = { level: own.level, key: own.key, bx: b.x, by: b.y, ba: b.a, x: b.x - Math.cos(b.a) * .6, y: b.y - Math.sin(b.a) * .6, dir: b.a + Math.PI, phase: "sit", t: 0, path: [], gait: 0, wire: [[b.x, b.y]], len: 0, next: w.now() + span(K.ring), home: w.now() + span(K.home), rest: 0, seen: {} }; state.operator.push(m); }
-      if (!nearAny(m.level, m.x, m.y, MOBS.near) && !w.players.some(q => q.held && q.held.by === "operator")) return; const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt);
+      if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; const l = w.levels[m.level]; m.t += dt; m.rest = Math.max(0, m.rest - dt);
       // the phones: now and then one rings for twenty seconds, and some of the time it is him
       if (w.now() > m.next) { m.next = w.now() + span(K.ring); const ph = state.phones[Math.floor(w.rnd() * state.phones.length)]; if (ph && !ph.ring) { ph.ring = w.now() + K.rings; ph.his = w.rnd() < K.his; } }
       for (const ph of state.phones) if (ph.ring && w.now() > ph.ring) ph.ring = 0;
       // who he comes at: somebody who has heard him breathe, on sight, in front of him
-      if (m.phase !== "drag") for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.opHeard !== m.level || q.held) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir)));
+      if (m.phase !== "mend") for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.opHeard !== m.level || q.held) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir)));
         if (d < K.sees && off < 1.2 && w.open(m.level, m.x, m.y, q.x, q.y) && m.phase !== "hunt") { Object.assign(m, { phase: "hunt", prey: q.id, t: 0 }); scared(q); if (!m.seen[q.id]) { m.seen[q.id] = true; closeup(q, 48); } events.push({ type: "operator", who: q.id }); } }
-      if (m.phase === "drag") { const q = w.players[m.prey]; if (!q || q.dead || q.out || !q.held || q.held.by !== "operator") { Object.assign(m, { phase: "walk", t: 0, path: [] }); if (q && q.held && q.held.by === "operator") q.held = null; return; }
-        if ((q.held.struggle || 0) >= 1) { q.held = null; Object.assign(m, { phase: "walk", t: 0, path: [], rest: 4 }); events.push({ type: "letgo", who: q.id }); return; } q.held.struggle = Math.max(0, (q.held.struggle || 0) - dt * .3);
-        // back along the wire toward the board, with him
-        const g = m.wire[m.wire.length - 1], d = Math.hypot(g[0] - q.x, g[1] - q.y); if (d < .3 && m.wire.length > 1) m.wire.pop(); else { const s2 = Math.min(d, K.drag * dt), xy = w.settle(l, q.x + (g[0] - q.x) / Math.max(d, 1e-3) * s2, q.y + (g[1] - q.y) / Math.max(d, 1e-3) * s2); if (xy) [q.x, q.y] = xy; }
-        m.x = q.x + Math.cos(m.dir) * .5; m.y = q.y + Math.sin(m.dir) * .5; m.dir = Math.atan2(m.wire[m.wire.length - 1][1] - m.y, m.wire[m.wire.length - 1][0] - m.x); m.len = trail(m);
-        if (m.t > K.every) { m.t = 0; w.hurt(q, R.blow, m.dir + Math.PI); if (q.dead) { closeup(q, 48); q.held = null; } } return; }
+      // his wire cut (a blade, `struck`): back to the board along what is left of it, and he sits mending it
+      if (m.phase === "mend") { if (Math.hypot(m.x - m.bx, m.y - m.by) < 1) { m.dir = m.ba + Math.PI; if (m.t > K.mend) { Object.assign(m, { phase: "sit", t: 0, cut: false, wire: [[m.bx, m.by]], len: 0 }); events.push({ type: "mended", level: m.level }); } return; }
+        m.t = 0; if (!m.path.length) m.path = w.route(l, m.x, m.y, m.bx - Math.cos(m.ba) * .6, m.by - Math.sin(m.ba) * .6, false); if (!step(m, l, dt, K.walk)) m.path = []; m.wire = [[m.bx, m.by]]; m.len = 0; return; }
       if (m.phase === "hunt") { const q = w.players[m.prey]; if (!q || q.dead || q.out || q.level !== m.level || q.opHeard !== m.level || m.t > 60) { Object.assign(m, { phase: "walk", t: 0, path: [] }); return; }
         m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, false); } walkWire(m, l, dt, K.chase);
-        if (Math.hypot(q.x - m.x, q.y - m.y) < .7 && !m.rest) { q.held = { by: "operator", struggle: 0 }; q.vx = q.vy = 0; q.into = null; Object.assign(m, { phase: "drag", t: 0 }); sound("wire-leg", m.level, q.x, q.y); events.push({ type: "wired", who: q.id }); } return; }
+        // he reaches you: one touch, and you are dead (Ric, 2026-12-02: "he will kill you in one hit so you just need to stay away")
+        if (Math.hypot(q.x - m.x, q.y - m.y) < .7 && !m.rest && !q.climb) { w.hurt(q, 1, m.dir); closeup(q, 48); m.rest = 3; events.push({ type: "optouch", who: q.id }); Object.assign(m, { phase: "home", path: [] }); } return; }
       // back at his board every few minutes; otherwise walking his corridors
       if (m.phase === "sit") { m.dir = m.ba + Math.PI; if (m.t > K.sit) Object.assign(m, { phase: "walk", t: 0, path: [], home: w.now() + span(K.home) }); return; }
       if (m.phase === "home") { if (Math.hypot(m.x - m.bx, m.y - m.by) < 1) { Object.assign(m, { phase: "sit", t: 0 }); return; } if (!m.path.length) m.path = w.route(l, m.x, m.y, m.bx - Math.cos(m.ba) * .6, m.by - Math.sin(m.ba) * .6, false); walkWire(m, l, dt, K.walk); return; }
@@ -1013,7 +1218,7 @@
       for (const m of state.operator) if (m.level === L) { o.push({ id: "op-hum", name: "operator-hum", x: m.x, y: m.y }); o.push({ id: "board", name: "switchboard", x: m.bx, y: m.by });
         if (m.phase === "walk" || m.phase === "home") { o.push({ id: "op-steps", name: "operator-steps", x: m.x, y: m.y }); o.push({ id: "op-wire", name: "wire-drag", x: m.x, y: m.y }); }
         if (m.phase === "hunt") { o.push({ id: "op-run", name: "operator-run", x: m.x, y: m.y }); o.push({ id: "op-wire", name: "wire-drag", x: m.x, y: m.y }); }
-        if (m.phase === "drag") o.push({ id: "op-drag", name: "dragged", x: m.x, y: m.y }); }
+        if (m.phase === "mend") o.push({ id: "op-steps", name: "operator-steps", x: m.x, y: m.y }); }
       for (const m of state.ankou) if (m.level === L && m.phase === "walk") o.push({ id: "cart" + (m.id || ""), name: "cart-creak", x: m.cx, y: m.cy });
       return o;
     }
@@ -1025,6 +1230,7 @@
       for (const m of state.swallower.slice()) tickSwallower(m, dt);
       for (const m of state.wax.slice()) tickWax(m, dt);
       for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
+      for (const p of w.players) tickInside(p);
       tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickPoison(); tickLady(dt); tickOperator(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
@@ -1068,14 +1274,14 @@
        2026-12-01: somebody joining a game already going is handed the world as it stands; core.js `save`). The objects
        stay the ones the functions above hold, so only their contents are replaced. */
     const put = (o, v) => { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, v); };
-    const save = () => ({ state, small, seat, claimed, owned: [...owned], touch: [...touch] });
+    const save = () => ({ state, small, seat, claimed, grudge, owned: [...owned], touch: [...touch] });
     function load(s) {
       for (const k of Object.keys(state)) state[k].splice(0, state[k].length, ...(s.state[k] || []));
-      put(small, s.small); put(seat, s.seat); put(claimed, s.claimed);
+      put(small, s.small); put(seat, s.seat); put(claimed, s.claimed); put(grudge, s.grudge || {});
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
-  return { create, MOBS, VISITORS, SMALL };
+  return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

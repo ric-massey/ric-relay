@@ -64,8 +64,14 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
 #servers .pw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:0 0 12px}#servers .pw button{font-size:18px;min-height:44px;padding:0;border:0}
 .row button{justify-self:end;background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;cursor:pointer}
 #dialer{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:12px;z-index:30;align-items:center}#dialer[hidden]{display:none}#dialer input,#dialer button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 12px}#dialer input{width:5em}
-#bottles{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);display:flex;gap:14px;z-index:30}#bottles[hidden]{display:none}
-#bottles button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 18px;cursor:pointer}
+#bottles{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 45%,rgba(20,8,6,.55),#000 78%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding-bottom:9vh}#bottles[hidden]{display:none}
+#bottles canvas{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(92vw,120vh);image-rendering:pixelated}#bottles .row{position:relative;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#dance{position:fixed;left:50%;top:22vh;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}#dance[hidden]{display:none}
+#dance b{font-size:64px;line-height:1;color:#e8eef4;text-shadow:0 0 18px rgba(200,220,255,.7)}#dance i{display:block;width:160px;height:3px;background:rgba(220,230,240,.25)}#dance i span{display:block;height:100%;background:#e8eef4}
+#dance .pads{display:flex;gap:8px;pointer-events:auto}#dance .pads[hidden]{display:none}
+#inside{position:fixed;inset:0;background:#000;z-index:25;opacity:0;pointer-events:none;transition:opacity .4s}#inside.on{opacity:1}
+#ride{position:fixed;inset:0;z-index:24;pointer-events:none;opacity:0;transition:opacity .6s}
+#bottles button,#dance .pads button{font:inherit;color:var(--ink);background:#0d0b0a;border:1px solid var(--line);min-height:44px;padding:0 18px;cursor:pointer}
 .row select{justify-self:end;background:#0d0b0a;color:var(--ink);font:inherit;border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:var(--ink)}dd{margin:0;color:var(--dim)}
 #over{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -195,7 +201,9 @@ body.in .relay-return{display:none!important}
   <label class="field" id="mpassf">A password, if you want one<input id="mpass" type="password" maxlength="24" placeholder="None: anybody can come in" autocomplete="new-password"></label></div>
   <div id="servers"></div><div class="menu" id="mhost"><button class="first" id="mmake">Make the server</button></div>
   <div class="menu" id="mown" hidden><button class="first" id="mgo">Go in</button><button id="mclose">Close server</button></div><div class="menu" id="min" hidden><button class="first" id="mgo2">Go in</button><button id="mleave">Leave the server</button></div><div class="menu"><button id="mback">Back</button></div></section>
-<div id="bottles" hidden><button data-b="0">The left bottle</button><button data-b="1">The right bottle</button></div>
+<div id="bottles" hidden><canvas width="160" height="100" aria-label="La Voisin, close, holding out two green bottles"></canvas><div class="row"><button data-b="0">The left bottle</button><button data-b="1">The right bottle</button><button data-b="2">Turn back</button></div></div>
+<div id="dance" hidden aria-live="polite"><b></b><i><span></span></i><div class="pads"><button data-k="3" aria-label="Left">&#8592;</button><button data-k="0" aria-label="Up">&#8593;</button><button data-k="2" aria-label="Down">&#8595;</button><button data-k="1" aria-label="Right">&#8594;</button></div></div>
+<div id="inside"></div><div id="ride"></div>
 <div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
 <div id="fade"></div>
 <noscript>This needs JavaScript.</noscript>
@@ -355,8 +363,32 @@ let packed = false, packAsk = 0, played = 0; try { packed = localStorage.getItem
 function use() { act("use", [], d => { if (d === "down") say("You climb down.", 2.6); else if (d === "up") say("You climb up.", 2.6); else if (d === "leave") say("You climb back up.", 2.6); else if (d === "shaft") say("Rungs, going up into the dark. The top is shut."); else if (d === "stairs") say("Steps, going up. They end in stone."); }); }
 /* La Voisin's two bottles (mobs.js, batch 6): one water, one poison, the same green. A choice on the screen, or 1 and 2. */
 const pick = $("bottles"); pick.onclick = e => { const b = e.target.closest && e.target.closest("button"); if (b) drink(+b.dataset.b); };
-function bottles(on) { pick.hidden = !on; if (on) say(touch ? "Two bottles, the same green. Choose one." : "Two bottles, the same green. 1: the left. 2: the right.", 8); }
+/* Up to her, it is her face and the two bottles, close (Ric, 2026-12-02: "it needs to go to first person and she is
+   holding the two bottles and you have to choose. with a button to go the other way too"). */
+function bottles(on) { pick.hidden = !on; if (on) { voisinFace(pick.querySelector("canvas")); say(touch ? "She holds out two bottles, the same green." : "She holds out two bottles, the same green. 1: the left. 2: the right. 3: turn back.", 8); } }
 function drink(k) { if (pick.hidden) return; bottles(false); act("choose", [k]); }
+function voisinFace(cv) {
+  const g = cv.getContext("2d"), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; g.clearRect(0, 0, 160, 100);
+  // crimson velvet sewn with gold eagles, a white coif, her face in shadow under it, two bottles the same green held out
+  for (let y = 40; y < 100; y++) { const half = 26 + (y - 40) * .55; r(80 - half, y, half * 2, 1, y % 7 ? "#6e1220" : "#5a0e1a"); }
+  for (const [x, y] of [[62, 62], [94, 58], [72, 82], [100, 86], [56, 92]]) { r(x, y, 5, 1, "#c8a040"); r(x + 1, y - 1, 3, 1, "#e0bc58"); r(x + 2, y + 1, 1, 2, "#c8a040"); }
+  r(66, 8, 28, 34, "#e8e2d6"); r(64, 14, 32, 30, "#d8d0c0"); r(70, 16, 20, 24, "#2a1c16"); r(72, 18, 16, 20, "#3a2820"); r(75, 25, 3, 2, "#cfc6b0"); r(83, 25, 3, 2, "#cfc6b0"); r(77, 33, 6, 1, "#1a100c");
+  for (const s of [-1, 1]) { const x = 80 + s * 44; r(x - 9, 62, 18, 10, "#d6c4a8"); r(x - 6, 30, 12, 34, "#1f5a2a"); r(x - 4, 32, 4, 28, "#3a8a48"); r(x - 3, 22, 6, 9, "#1f5a2a"); r(x - 3, 19, 6, 3, "#8a6a40");
+    for (let k = 0; k < 6; k++) r(x + s * (-12 - k * 3), 64 + k * 2, 4, 4, "#6e1220"); }
+}
+/* What the cast does to the screen (TODO.md 2): the dance's arrow, inside the swallower, the Mare on you in the dark, and
+   which of the papers is open (the Borrowed goes through them with you). */
+const ARROW = ["\u2191", "\u2192", "\u2193", "\u2190"], danceEl = $("dance"), insideEl = $("inside"), rideEl = $("ride"); let paperWas = "";
+const myDance = () => { const M = world.mobs; if (!M) return null; for (const m of M.state.lady) if (m.dance && m.dance[world.me.id]) return m.dance[world.me.id]; return null; };
+danceEl.querySelector(".pads").onclick = e => { const b = e.target.closest("button"); if (b) act("step", [+b.dataset.k]); };
+function monsters() {
+  const me = world.me, d = state === "play" ? myDance() : null; danceEl.hidden = !d;
+  if (d) { const b = danceEl.querySelector("b"), k = ARROW[d.seq[d.i]]; if (b.textContent !== k + "") b.textContent = k; danceEl.querySelector("i span").style.width = Math.max(0, Math.min(1, (d.until - world.time) / world.mobs.MOBS.lady.beat)) * 100 + "%"; danceEl.querySelector(".pads").hidden = !touch; }
+  insideEl.classList.toggle("on", !!(me.held && me.held.by === "swallower"));
+  const ride = me.held && me.held.by === "mare"; rideEl.style.opacity = ride ? 1 : 0;
+  if (ride) { const s = Math.max(0, Math.min(1, me.held.struggle || 0)), o = 18 + 22 * s + 4 * Math.sin(world.time * 2.2); rideEl.style.background = `radial-gradient(circle at 50% 50%,rgba(0,0,0,0) ${o}%,rgba(0,0,0,.97) ${o + 16}%)`; }
+  const pv = papers.showing && ["pack", "map", "notes", "draw"].includes(papers.showing) ? papers.showing : ""; if (pv !== paperWas && state === "play") { paperWas = pv; act("paper", [pv]); }
+}
 /* The operator's phones (mobs.js): wind the crank and type the number you want (Ric: "it should be text and you type it"). */
 const dialer = $("dialer"), dialnum = $("dialnum");
 function asked(on) { if (!on && !dialer.hidden) Sounds.play("phone-hangup"); dialer.hidden = !on; if (on) { dialnum.value = ""; setTimeout(() => dialnum.focus && dialnum.focus(), 0); } }
@@ -375,7 +407,7 @@ let rungTime = 0;
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
 const layOne = () => { if (state !== "play" || papers.showing) return; act("mark", [], w => { if (!w) say("You have nothing to lay down.", 2.5); buttons(); }); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) act("swing"); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds", token: "token", flashlight: "flashlight" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; act("chalk", [], r => { if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); }); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -383,8 +415,10 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT";
   if (e.code === "Escape") { if (e.repeat) return; if (papers.showing) papers.away(); else if (state === "play") go("pause"); else if (state === "pause") go("play"); else if (state === "menu") go("title"); else if (state === "multi") { net.look(false); go("title"); } e.preventDefault(); return; }
   if (state !== "play" || typing) return;
+  // dancing with the White Lady: the arrows (and W A S D) are her steps, not walking
+  if (myDance() && !papers.showing) { const k = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 }[e.code]; if (k != null) { e.preventDefault(); if (!e.repeat) act("step", [k]); return; } }
   if (!e.repeat) { if (e.code === "KeyB" || e.code === "Tab") { if (e.code === "Tab" && papers.showing) return; e.preventDefault(); return pull(); }   /* in the pack, Tab goes from thing to thing */
-  if (!papers.showing) { if (e.code === "KeyF") lamp(); if (e.code === "KeyE") use(); if (e.code === "KeyQ") chalk(); if (e.code === "KeyT") throwOne(); if (!pick.hidden && (e.code === "Digit1" || e.code === "Digit2")) drink(e.code === "Digit1" ? 0 : 1); if (e.code === "KeyG") layOne(); if (e.code === "Space") { e.preventDefault(); swing(); } } }
+  if (!papers.showing) { if (e.code === "KeyF") lamp(); if (e.code === "KeyE") use(); if (e.code === "KeyQ") chalk(); if (e.code === "KeyT") throwOne(); if (!pick.hidden && (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3")) drink(e.code === "Digit1" ? 0 : e.code === "Digit2" ? 1 : 2); if (e.code === "KeyG") layOne(); if (e.code === "Space") { e.preventDefault(); swing(); } } }
   // walking off, or E again, leaves what he is going through
   if (papers.showing === "search" && /^(Key[EWASD]|Arrow(Up|Down|Left|Right))$/.test(e.code) && !e.repeat) { papers.open(null); if (e.code === "KeyE") return; }
   if (papers.showing) return; keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
@@ -441,18 +475,41 @@ function frame(now) {
     else if (e.type === "closeup") closeups.play(e.n);
     else if (e.type === "in") { closeups.load(); view.snap(); }
     else if (e.type === "voisin") bottles(true);
+    else if (e.type === "voisinback") bottles(false);
     else if (e.type === "dial") { say(`No. ${e.num}. ${e.name}. You wind the crank.`, 4); asked(true); }
     else if (e.type === "breathing") say("Breathing, and nothing else.", 4);
     else if (e.type === "nobody") say("Nobody there.", 2.5);
     else if (e.type === "nonumber") say("Nobody answers that number.", 3);
     else if (e.type === "ringing") say(`No. ${e.num} is ringing.`, 3);
-    else if (e.type === "wired") say(touch ? "The wire is round your leg. Tap Use, again and again." : "The wire is round your leg. E, again and again.", 4);
+    else if (e.type === "wirecut") say("You cut his wire.", 3);
     else if (e.type === "voisintell") say("Orange water, and smoke.", 3);
     else if (e.type === "drank") say("She steps aside.", 2.5);
     else if (e.type === "sick") say("Your hands have gone green.", 3);
     else if (e.type === "sickblood") say("You are coughing blood.", 3);
-    else if (e.type === "lady") say(`A woman in white is in the way. She asks for ${e.ask}. ${touch ? "Use" : "E"}: yes.`, 6);
-    else if (e.type === "ladyopen") say("She lets you by.", 2.5);
+    else if (e.type === "dance") say(touch ? "She takes your hands. Follow her: tap the arrows." : "She takes your hands. Follow her: the arrows.", 3.5);
+    else if (e.type === "token") { say("She gives you a token.", 3.5); buttons(); }
+    else if (e.type === "ladyno") say("She has danced with you already.", 3);
+    else if (e.type === "ladyscreams") say("She screams.", 2.5);
+    // TODO.md 2 (2026-12-02): every monster, as Ric settled it
+    else if (e.type === "read") say(e.text, 7);
+    else if (e.type === "louder") say(e.loud >= 1 ? "They are as loud as they can be." : "They sing louder.", 2.5);
+    else if (e.type === "inside") say("The floor closes over you.", 3);
+    else if (e.type === "swallowed") say("You drop, and land hard, somewhere below.", 3);
+    else if (e.type === "mareride") say(touch ? "Something is on you in the dark. Tap Use, again and again." : "Something is on you in the dark. E, again and again.", 4);
+    else if (e.type === "foundswitch") say(e.lit ? "You find the switch." : "You find the switch. Nothing.", 2.5);
+    else if (e.type === "mareshatters") say("It comes apart in the light.", 3);
+    else if (e.type === "prank" && e.what === "draw") papers.scribble(e.seed);
+    else if (e.type === "prank" && e.what === "notes") papers.scrawl(e.text);
+    else if (e.type === "prank" && e.what === "cells") { say("A set of batteries lifts out of your pack and drops at your feet.", 3.5); if (papers.showing === "pack") papers.fill(); buttons(); }
+    else if (e.type === "prank" && e.what === "snatch") { say("It's gone before you can take it.", 2.5); if (papers.showing === "search") papers.fill(); }
+    else if (e.type === "reddrops") say("He drops what he took.", 3);
+    else if (e.type === "sevenruns") say("It runs.", 2);
+    else if (e.type === "catadies") say("He doesn't get up.", 3);
+    else if (e.type === "acolytedies") say(e.who === world.me.id ? "He doesn't get up." : "The crying stops.", 3);
+    else if (e.type === "hooddies") say("He goes down.", 2.5);
+    else if (e.type === "priestdies") say("He falls across the altar.", 3.5);
+    else if (e.type === "buriedies") say("He sags, and doesn't move again.", 3.5);
+    else if (e.type === "thingdies") say("It doesn't get up. It won't come for you again.", 5);
     // cataphiles (Ric, 2026-12-02): some trade, some ignore you, some have nothing, some come at you
     else if (e.type === "cataoffer") say(`He'd give you ${one(e.give)} for ${one(e.want)}. ` + (e.can ? `${touch ? "Use" : "E"}: yes.` : "You haven't got one."), 6);
     else if (e.type === "traded") say(`You hand over the ${named(e.gave)}. ` + (world.RULES.arms[e.got] ? `${an(named(e.got)).replace("a", "A")}: you hang it from the loop on your pack.` : `He gives you ${one(e.got)}.`), 4);
@@ -478,6 +535,7 @@ function frame(now) {
     else if (e.type === "blown") say("Running, the candle goes out.", 3);
     else if (e.type === "burnt") say(e.what === "candle" ? "The candle burns down to nothing." : "The lantern runs out of oil.", 4);
     else if (e.type === "fresh") say("", .01);
+    else if (e.type === "took" && e.what === "flashlight") { say("Your flashlight.", 2.5); buttons(); }
     else if (e.type === "took") { say(world.RULES.arms[e.what] ? `${an(world.RULES.arms[e.what].name).replace("a", "A")}. You hang it from the loop on your pack.` : `You pick up the ${named(e.what)} and put ${e.what === "cells" || e.what === "matches" || e.what === "rounds" ? "them" : "it"} in your pack.`, 3.5); buttons(); }
     else if (e.type === "crawl" && e.on) say("Bones, heaped to the roof. You get down and crawl.", 3);
     else if (e.type === "full") say("The pack is full.", 2.5);
@@ -490,7 +548,7 @@ function frame(now) {
     else if (e.type === "got") buttons();
     else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); if (state !== "title") choose(died ? "Choose where to go in again." : "You're out. Choose where to go back in."); $("fade").classList.remove("on"); }, died ? 300 : 700); }
   }
-  papers.tick(dt);
+  papers.tick(dt); monsters(dt);
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
   const audible = ["play", "pause"].includes(state) && !world.me.out;
   Sounds.active(audible || ["title", "menu", "multi", "choose"].includes(state));

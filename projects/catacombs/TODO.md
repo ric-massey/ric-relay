@@ -124,7 +124,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
    - **The roulette pistol and the hooded men's guns are the exceptions** to "guns only on floor 4" (Ric,
      2026-12-02): the pistol is won at the table wherever it is, and a hooded man's gun is taken off him on floor 3.
      Every other gun is found only in floor 4's chests.
-2. **Every monster, one at a time** (**gone through with Ric 2026-12-02; answers below, not built**): **First, do monsters have health?** (Ric, 2026-12-02: left for this pass.) Today
+2. ~~**Every monster, one at a time**~~ **done 2026-12-02** (gone through with Ric, then built: Ric, "build the entire thing please"; README, "Every monster"; `test/monsters.test.mjs`). The bosses' prizes and keys wait on 15: **First, do monsters have health?** (Ric, 2026-12-02: left for this pass.) Today
    any one hit kills a hooded man or an acolyte, sends a cataphile running and knocks the skeletons down, so a knife
    and a sledgehammer do the same to them. Only players and the thing count damage. With health, which weapon you
    carry matters against monsters too. what each does, how it attacks, which are **bosses** (and which prize each
@@ -203,11 +203,17 @@ player run playable early, even with placeholder notes, and play it, so the rest
      person**: she holds the two bottles and you choose, **with a button to turn back the other way** instead.
    - **The White Lady (20)**, **reworked**: **a ghost; she cannot be hurt.** She does not trouble you; **she sings
      lullabies.** **Dance with her and you follow her arrows** (a minigame). **Get it wrong and she is angry and throws
-     you: 50 damage.** **Do it well and she gives you a token.** **Try to hurt her and she screams, and the thing comes
-     out at you.** (What the token is, and whether her other asks and the cross stay, are still open.)
+     you: 50 damage.** **Do it well and she gives you a token** (Ric: "its called a token. it will be for future stuff"; it does nothing yet). **Try to hurt her and she screams, and the thing comes
+     out at you.** (Built without them: she asks nothing and the cross does nothing to her. Whether her old asks or the cross come back is still open.)
    - **The Mare (47)**: **it should hurt you**, and **your friends should see it too**: sneaking round you, just at
      the edge of your light. Ric: "we need to figure him out i dont have ideas … i want it so he can hurt you but idk
-     how to make it work yet." **Open**: needs ideas brought to Ric.
+     how to make it work yet." **Then he took three ideas** (Ric: "yeah i like 1,2,3"; "i love that it only hurts you
+     in the dark"; "he needs more animations for hiding on the edges of light"): **(1)** its pieces wait at the edge of
+     the light, and friends see them too; they peek round and pull back, fingers curl and slide off, a skull leans in
+     and ducks, and put your beam on one and it is gone. **(2)** **It only hurts in the dark**: stand still with no
+     light and it rides you, the screen closes in, you cannot move, 5 a second, and mashing E finds your switch; a
+     friend can hit it off you. **(3)** At the end it runs at you from behind: turn and light it in time and it
+     shatters; miss and it takes 50 and the haunting starts again.
    - **The swallower (51)**: **swallowed costs 25 health**; **5 seconds inside**, then you land on the floor below and
      **fall for 10 more**. **It takes 1 to 3 kinds of thing, all of each** (all your kits, all your matches), anything
      including the flashlight, **but never the map, the sketchbook, the notebook or the Cata Guide**. **What it took
@@ -221,12 +227,18 @@ player run playable early, even with placeholder notes, and play it, so the rest
      back in a few seconds.** **He never hurts you.** For **15 to 30 minutes** he: **draws on your map while you have
      it open**; **goes through your pack while you are in it**, taking things out of bags before you can, and **lifting
      batteries out and setting them on the ground** so you see them go; **types notes in your notebook**; and still
-     turns your chalk arrows and puts your light out. **Some item, not chosen yet, keeps him off you.** Ric: "if you
+     turns your chalk arrows and puts your light out. **For now nothing keeps him off you**; leave room for an item that will (Ric: "leave it open for when i get one"). Ric: "if you
      think of more ways for him to mess with you thats great do them."
    - **The one who hums (53)**: **as it is.**
-   **Still open after this pass**: the Mare's design; what the White Lady's token is; the item that keeps the Borrowed
-   off; the Cata Guide lines for the buried man, the wax man, the washerwoman, the operator, the women, the swallower
-   and the ones who come alone; and the prizes the bosses guard (item 15). **Nothing above is built yet.**
+   **The Cata Guide's lines** for the ones Ric did not word, drafted and taken with "build the entire thing"
+   (2026-12-02): the buried man "He's in the walls. Keep moving, or keep him close."; the wax man "He moves only when
+   no one is looking. Light melts wax."; the washerwoman "Never wade where the water is still."; the operator "If a
+   phone rings, don't answer. One touch kills."; La Voisin "One bottle is water."; the White Lady "She sings. Dance
+   well."; the man reading "Never step into his room."; the swallower "Never step on a clean floor."; the red one
+   "Count your things."; the wisp "Don't follow lights."; the one who hums "Never let your light die alone."; the Mare
+   and the Borrowed have none (nobody who met them wrote it down). They are `GUIDE` in `rules/mobs.js`; the book that
+   shows them is item 4.
+   **Still open after this pass**: the prizes the bosses guard (item 15), and whether the White Lady's old asks or the cross come back (built without them).
 3. **Where the monsters are, and how often you meet them.** Single player places them to pull you off the notes'
    trail; is multiplayer placed the same way? How long should you walk before meeting something? The answer to "it
    takes me forever … and even then its random".
