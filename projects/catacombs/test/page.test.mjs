@@ -32,7 +32,8 @@ function page() {
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
   const G = env.self.CATACOMBS, enter = () => { $('go').onclick(); run(1.2); hooks.enter(G.world.entrances[0].id); run(2.8); };
   const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; };
-  return { key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
+  const lands = type => (on.pointerdown || []).forEach(f => f({ pointerType: type, target: {}, preventDefault() {} }));
+  return { lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
 }
 
 /* ---- the far light ---- */
@@ -100,6 +101,11 @@ function pack(reduced = true) {
 { const k = pack(), cv = k.el.querySelector('.pp-draw canvas'); cv.rect = { left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700 }; cv.setPointerCapture = () => {}; k.P.open('draw');
   cv.onpointerdown({ button: 0, pointerId: 1, clientX: 200, clientY: 200 }); cv.onpointermove({ pointerId: 1, clientX: 300, clientY: 300 }); k.P.open(null); k.fire('pagehide');
   const d = k.saved.length && JSON.parse(k.saved.at(-1)); ok(d && d.pages[0].length === 1 && !('id' in d.pages[0][0]), 'a line he was drawing when he was hit is kept, even if the page is closed at once'); }
+/* ---- a phone that does not say it is one (Ric, 2026-12-03: "Mobile doesn't have a way to open maps or backpack or
+   anything"): the first finger brings Menu, Pack and Light, and a mouse click on a touch-screen laptop takes them away */
+{ const g = page(); g.enter(); const shown = () => ['tp', 'tm', 'tl'].every(i => !g.$(i).hidden);
+  ok(!shown(), 'with a mouse there are no touch buttons'); g.lands('touch'); ok(shown(), 'a finger on the screen brings Menu, Pack and Light');
+  g.lands('mouse'); ok(!shown(), 'and a mouse click takes them away again'); }
 /* ---- every kind of thing to search has its drawing, its inside and its covers ---- */
 { let drawn = 0; const self = {}, cv = () => { const c = El(); c.getContext = () => ({ fillRect() { drawn++; } }); return c; };
   new Function('self', 'document', readFileSync(at('draw/things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });

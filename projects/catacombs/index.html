@@ -260,11 +260,17 @@ body.in .relay-return{display:none!important}
 <script>
 "use strict";
 (() => {
-const $ = i => document.getElementById(i), touch = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("touch");
-document.body.classList.toggle("touch", touch);
-$("keys").innerHTML = (touch
+/* Is this a touch screen? Asked once at load, and answered again whenever a finger or a mouse lands:
+   on Ric's phone (2026-12-03) "(pointer:coarse)" alone said no, so the thumbs walked him but Menu, Pack and Light never
+   showed (Ric: "Mobile doesn't have a way to open maps or backpack or anything"). */
+const $ = i => document.getElementById(i);
+let touch = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("touch");
+function controls() { document.body.classList.toggle("touch", touch); $("keys").innerHTML = (touch
   ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
   : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying, or your fists; with a gun, raise it and fire down the line in front of you (an empty one is loaded from your pack)"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use it); drag something off the pack to put it down"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+}
+controls();
+addEventListener("pointerdown", e => { const t = e.pointerType === "touch" || e.pointerType === "pen"; if (e.pointerType !== "mouse" && !t) return; if (t !== touch) { touch = t; controls(); buttons(); } }, true);   // a laptop with a touch screen goes back to the keys on a mouse click
 /* settings, kept in this browser */
 const set = { volume: .7, gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
 try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
