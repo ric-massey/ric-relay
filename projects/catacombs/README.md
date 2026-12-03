@@ -149,6 +149,9 @@ All seven run in `.github/checks.mjs`. Serve the repo (`python -m http.server 80
   screen decides it is a phone**, whatever the browser said at load (2026-12-03). Ric's phone said it had no touch
   screen, so his thumbs walked him and none of the buttons ever showed (Ric: "Mobile doesn't have a way to open
   maps or backpack or anything"). A mouse click goes back to the keys, for a laptop with a touch screen.
+  On his iPhone the buttons still did not show while "Tap Pack" did, in Safari, Chrome and the home-screen app
+  alike, and Chrome on a computer could not make it happen; so the buttons are looked at again four times a second,
+  and `?debug` writes on the screen any error and why they are on or off (open, cause not yet known).
 - The sketchbook's page is fitted inside its box, so a mark is placed against the page itself, not the box;
   measured against the box, a mark at the edge landed an inch toward the middle.
 - **The map pulls out of the pack and is lit by the mouse.** It marks your place while you are on the
