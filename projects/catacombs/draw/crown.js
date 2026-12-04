@@ -1,6 +1,6 @@
 /* The King's Crown's screens (docs/KINGS-CROWN.md, built 2026-12-03): the prize menu, the papers (the archivist's two
-   letters, the confession that gains a line at each place, the scrap), the skull wall close up and the key cut in its
-   niche, the Rue d'Enfer plaque close up, Jacques's note in pigpen with a box under each shape, the three torn pieces on
+   letters, the confession that gains a line at each place and carries the cipher key, the scrap), the skull wall and
+   its niche, the Rue d'Enfer plaque close up, Jacques's note in pigpen with a box under each shape, the three torn pieces on
    the pack's table, and the award. Everything they change goes through `act` (index.html), so a server does it at the
    same step for everybody; they only read the world. The rules are rules/crown.js. */
 (function (root) {
@@ -34,7 +34,6 @@
       if (d.paper) { const t = me().bag.find(q => q.id === d.paper); if (t && t.what === "gmap") { away(); if (H.map) H.map(); return; } if (t) show(t.what === "note" ? "note" : t.what, t); return; }
       if (d.skull) { const [r, c] = d.skull.split(",").map(Number); return H.act("skull", [r, c], res => skullSaid(res, b)); }
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res));
-      if (d.x === "key") return show("niche");
       if (d.x === "turn") return;
       if (d.x === "apart") return H.act("unfit", [item && item.id], () => away());
     });
@@ -61,20 +60,28 @@
     }
     /* The papers, on paper. */
     const A = () => S().a, man = () => A().name;
-    function letter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>To whoever reads this,</p>
+    function letter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>To the Explorer,</p>
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
-      <p>They did not hand it over. They took the coffin deeper, where nobody would ever dig, and each of them kept one share of the way back to it, so that none of the three could take it alone. None of them ever came back for it.</p>
-      <p>Five years later one of them, dying, told a priest. The priest wrote it down. I found his page last winter, in a box of parish papers nobody had opened since the Revolution. I have copied it for you. It is enclosed.</p>
-      <p>I am too old for ladders. You are not.</p><p>Bring me the crown and you will be paid more than you will need.</p><p>Begin where it begins.</p><p class="cr-sig">É. Garnier</p></div>`; }
+      <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>
+      <p>Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.</p>
+      <p>On your map, I marked the place he always mentioned: the wall of the Innocents, 1786.</p>
+      <p>I am far too old for ladders.</p><p>Bring me the crown, if it exists, and I will give you more riches than the crown is worth.</p><p class="cr-sig">É. Garnier</p></div>`; }
     function lastLetter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>You found him.</p>
       <p>I owe you the truth now. I always believed the gravediggers were wrong, and that <i>le Roi</i> was only a joke cut into a pauper's coffin. Look at the stones in that crown. No goldsmith to any king set them. They are rings, earrings, a bishop's ring, a dozen other people's treasures, all prised out and set in gold together.</p>
       <p>He was the King of Thunes: the king of the beggars and thieves of Paris, crowned by his own people in the Court of Miracles, and buried with everything they ever stole for him. No church would take him, so they put him with the poor at the Innocents, and three gravediggers, long after, did what his subjects would have done. They stole it.</p>
       <p>Your payment is waiting. So is my thanks.</p><p class="cr-sig">É. Garnier</p></div>`; }
     function confession(t) { const a = A(), lines = (t && t.lines) || [];
-      return `<div class="cr-paper cr-conf"><p class="cr-clear">The ossuary. The wall of the Innocents, 1786. Beneath the lamp.</p><div class="cr-faded"></div>
-        <p class="cr-names">${mark("cross")} Jacques Morel · ${mark("key")} ${esc(man())} Lenoir · ${mark("spade")} Louis Fayet</p><p><i>Three of us, three pieces.</i></p>
-        <p><i>Count as we counted the dead: ${a.countSaid}, ${a.rowSaid} row down, from the left.</i></p>
-        ${lines.length ? `<div class="cr-log">${lines.map(k => `<p>${esc(C().LINES[k])}</p>`).join("")}</div>` : ""}<div class="cr-faded"></div></div>`; }
+      return `<div class="cr-paper cr-conf"><p><i>Count as we counted the dead: ${esc(a.countSaid)}, ${esc(a.rowSaid)} row down, from the left.</i></p>
+        <p><i>Three of us, three pieces.</i></p><p class="cr-names">${mark("cross")} Jacques Morel · ${mark("key")} ${esc(man())} Lenoir · ${mark("spade")} Louis Fayet</p>
+        <p class="cr-key-title">Cipher key</p>${cipherKey()}
+        ${lines.length ? `<div class="cr-log">${lines.map(k => `<p>${esc(C().LINES[k])}</p>`).join("")}</div>` : ""}</div>`; }
+    /* Ric, 2026-12-04: give the letter-to-symbol key on this starting page, instead of after the skulls. It uses
+       the same seeded alphabet as Jacques's note, so every game's printed key decodes its own note. */
+    function cipherKey() {
+      const k = A().key; let g = "";
+      for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += `<span class="cr-k" role="img" aria-label="${k[i]}: cipher symbol ${i + 1}"><b>${k[i]}</b>${shape(i, 26)}</span>`; g += `</div>`; }
+      return `<div class="cr-key">${g}</div>`;
+    }
     const scrap = () => `<div class="cr-paper cr-scrap"><p><i>Louis wrote in the dark. Give him light, and give it low.</i></p></div>`;
     /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
        The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
@@ -95,12 +102,9 @@
       else if (r === "wrong") { el.querySelector(".cr-bones").classList.remove("shake"); void el.offsetWidth; el.querySelector(".cr-bones").classList.add("shake"); n.textContent = C().state.wall.wrong === 2 ? "The bones rattle harder. Something shifts behind them." : "The bones rattle. Nothing opens."; }
       else if (r === "open") show("niche");
     }
-    /* The niche: the tin (emptied into the pack) and the key scratched on its stone, as often as you like. */
+    /* The niche gives the tin's papers; the cipher key is already on the carried starting page. */
     function niche() {
-      const k = A().key, cell = (i, j) => `<span class="cr-k"><b>${k[i]}</b>${shape(i, 26, "#140e09", true)}</span>`; let g = "";
-      for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += cell(i); g += `</div>`; }
-      frame("niche", `<div class="cr-stone niche"><p class="cr-note">Scratched into the stone of the niche, a grid of lines and dots. The tin is empty now: its piece of map and the note are in your pack.</p><div class="cr-key">${g}</div></div>`, "Step back");
-      if (H.copyBy) H.copyBy();
+      frame("niche", `<div class="cr-stone niche"><p class="cr-note">The tin is empty now: its piece of map and Jacques's note are in your pack.</p></div>`, "Step back");
     }
     /* Puzzle 3, close: the plaque on floor 2, each letter pressed. */
     function plaque() {

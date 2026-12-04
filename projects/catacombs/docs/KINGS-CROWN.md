@@ -68,7 +68,7 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 | **Jacques Morel** | the first gravedigger | his mark: **a cross** · his lock: the skull wall |
 | **Denis Lenoir** | the second gravedigger | his mark: **a key** · his lock: the street plaque · *his first name changes each game* |
 | **Louis Fayet** | the third gravedigger | his mark: **a spade** · his lock: the cellar |
-| **Père Anselme** | the priest Jacques confessed to, dying, in 1791 | wrote the confession down; never seen |
+| **Garnier's dying friend** | one of the gravediggers, who told Garnier where he wrote a note three months ago | Ric's revised opening, 2026-12-04; replaces the priest's confession story |
 | **The King** | *le Roi*, buried at the Innocents | **who he was** is the last letter's reveal (Part 5) |
 
 **The king (draft, Ric to decide).** He was the **King of Thunes**: the king of the beggars and thieves of Paris, the
@@ -125,43 +125,41 @@ the pack and can be read again there.
 
 > Archives nationales, Paris
 >
-> To whoever reads this,
+> To the Explorer,
 >
 > In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to
 > Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin
 > with no name on it, only two words scratched in the lid: *le Roi*. The King. In it was a crown.
 >
-> They did not hand it over. They took the coffin deeper, where nobody would ever dig, and each of them kept one
-> share of the way back to it, so that none of the three could take it alone. None of them ever came back for it.
+> They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.
 >
-> Five years later one of them, dying, told a priest. The priest wrote it down. I found his page last winter, in a
-> box of parish papers nobody had opened since the Revolution. I have copied it for you. It is enclosed.
+> Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.
 >
-> I am too old for ladders. You are not.
+> On your map, I marked the place he always mentioned: the wall of the Innocents, 1786.
 >
-> Bring me the crown and you will be paid more than you will need.
+> I am far too old for ladders.
 >
-> Begin where it begins.
+> Bring me the crown, if it exists, and I will give you more riches than the crown is worth.
 >
 > É. Garnier
 
-**Enclosed: the confession.** A copy in Garnier's hand of Père Anselme's page. The first line is clear:
+**Revised by Ric, 2026-12-04**, with spelling and punctuation corrected; the first paragraph stays word for word. The historical timeline is Ric's supplied story, rather than the older priest-and-parish-papers draft.
 
-> **The ossuary. The wall of the Innocents, 1786. Beneath the lamp.**
+**Enclosed: the second page** (still called *The confession* in the pack and saved items). It reads, in this order:
 
-Below it the ink is faded to nothing, except:
+> *Count as we counted the dead: by the dozen, the third row down, from the left.*
+
+> *Three of us, three pieces.*
 
 > ✝ Jacques Morel · ⚿ Denis Lenoir · ⚒ Louis Fayet
->
-> *Three of us, three pieces.*
->
-> *Count as we counted the dead: by the dozen, the third row down, from the left.*
+
+Below the names is **the full letter-to-symbol cipher key**, in this game's order (Part 4), printed in ink on the same page. It is available before choosing an entrance. Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please". The count, row and second man's name still change with the seed; the parenthesised blank in Ric's draft stands for that game's complete skull clue. The old faded address and priest attribution are gone; Garnier's first letter and pencilled map mark give the address.
 
 (The three marks, a cross, a key and a spade, are drawn by each name. They matter at the cellar.)
 
 **Into the pack:** *The archivist's letter* and *The confession*.
 
-Pack text for the confession: **The confession** · *Père Anselme's page, copied by Garnier. Most of it has faded.*
+Pack title for the second page: **The confession**. Its clue, names and cipher key can be read again there.
 
 ### Screen 4. Choosing a way in
 
@@ -201,35 +199,24 @@ The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five row
 - **The answer (this game):** the **12th skull of the 3rd row**, counted from the left.
 - **Right:** the skull sinks in with a dry click. A stone below the rows slides out into a **niche**.
 - **Wrong:** the first two guesses rattle the wall (heard 20 m), with no lockout. On the **third consecutive wrong guess**, the skeleton close-up plays and **three real skeletons jump out**. The puzzle closes for nearby players so they can move and fight. They chase within 12 m of the wall on the mapped floor, returning 15 seconds after everybody leaves. The wall's counter is shared across players and survives closing it or rejoining; it resets after the third mistake or the right answer.
-- **In the niche:** a rusted **tin box**, and on the stone inside the niche **a grid of lines and dots scratched in**
-  (the cipher's key, Part 4).
+- **In the niche:** a rusted **tin box**. The cipher key is already on the second starting page (Ric's revision, 2026-12-04).
 - **The tin holds:** **Map piece 1** and **Jacques's note**.
 
 Pack text:
 - **Map piece 1** · *A scrap of old paper. A few tunnels in brown ink, and one line in red. A cross in the corner.*
 - **Jacques's note** · *A paper covered in small shapes, some with dots.*
 
-The key in the niche can be looked at again from the close-up as often as you like. You can draw it into your
-sketchbook. It does not go in the pack: you have to remember it, copy it, or come back.
-
-**Changed 2026-12-03, after Ric played it** ("You need to be able to click a button and it copies to sketchbook",
-then "Actually..... make it so your sketchbook pops up and you have to write it in yourself", "Make sure it works on
-phone and computer. Phones are sometimes held horizontally", then "Remove copy to sketchbook … have the sketchbook up with the stone"): opening the niche
-opens the sketchbook on a clean page beside the key, and you copy it by hand. On a phone held upright the key is above
-the page, on a phone held sideways or a computer beside it (`body.copying` in index.html; `papers.blank()` finds the
-page). Put away gives the key the whole screen again; Step back, or Esc, puts both away.
-
-The wall is detailed, front-facing ossuary artwork (`draw/skull-wall.webp`), six skulls by five repeated four times under the puzzle's transparent targets, and the key's shapes and letters are cut into the stone (a dark groove with a lit lower edge).
+**Changed 2026-12-04:** the niche no longer supplies a carved cipher key or automatically opens a blank sketchbook page. This supersedes the 2026-12-03 hand-copying flow: the player already carries the printed key on the second page and may still take out the sketchbook beside it from the pack. The wall remains detailed, front-facing ossuary artwork (`draw/skull-wall.webp`), six skulls by five repeated four times under the puzzle's transparent targets.
 
 **The confession gains a line:**
 
-> *Jacques's wall: opened. A note in his marks. The key is cut in the niche.*
+> *Jacques's wall: opened. A note in his marks. The cipher key is on this page.*
 
 #### Puzzle 2: Jacques's cipher (medium)
 
 Opening **Jacques's note** in the pack shows the shapes in a row, with an empty box under each.
 
-- **What it needs:** the grid scratched in the niche. The note is in **pigpen**, the Freemasons' cipher of the 1700s:
+- **What it needs:** the key printed on the second starting page. The note is in **pigpen**, the Freemasons' cipher of the 1700s:
   each letter is drawn as the shape of its cell in a grid, with or without a dot.
 - **What it says (this game):**
 
@@ -466,8 +453,7 @@ The note **RUE D'ENFER, ONE FLOOR DOWN. PRESS THE SECOND MAN'S LETTER.** has 45 
 (A C D E F H L M N O P R S T U W), from all four grids, so a player who gets a few right from the key sees the rest
 fall into place.
 
-The niche shows **the grids drawn with their letters in** (the key is a picture of the grids above, in this game's
-order). Reading the note is matching each shape to its cell.
+The second starting page shows **the letter-to-symbol key** in four groups, in this game's order. Reading the note is matching each shape to its letter. It is available from the beginning rather than earned at the skull wall (Ric, 2026-12-04).
 
 ---
 
@@ -477,11 +463,11 @@ For whoever builds it, every piece of text in one place, in order:
 
 1. The prize card (Screen 2).
 2. **The archivist's letter** (Screen 3).
-3. **The confession**: the first line, the names with their marks, *Three of us, three pieces*, the skull line.
+3. **The confession**: the skull line, *Three of us, three pieces*, the names with their marks, then the cipher key (Ric's order, 2026-12-04).
 4. The plaque at the Innocents' wall.
 5. Prompts: *Look at the wall* · *The bones settle.* · *It won't move.*
 6. Pack: *Map piece 1*, *Jacques's note*, and their lines.
-7. Confession line: *Jacques's wall: opened. A note in his marks. The key is cut in the niche.*
+7. Confession line: *Jacques's wall: opened. A note in his marks. The cipher key is on this page.*
 8. The note decoded: *Rue d'Enfer, one floor down. Press the second man's letter.* and its confession line.
 9. Floor 2's Rue d'Enfer plaque. Prompts: *Look at the plaque* · *Something catches.*
 10. The scrap: *Louis wrote in the dark. Give him light, and give it low.*
@@ -547,6 +533,6 @@ the Rue d'Enfer passage, and the cellar to the crypt. `ways` in `rules/mobs.js` 
 
 - **The king:** the King of Thunes, as drafted, or something else.
 - ~~All the names~~: Émile Garnier, Jacques Morel, Denis Lenoir, Louis Fayet, Père Anselme. **Ric likes them** (2026-12-03).
-- **Every word of both letters and the papers.**
+- **The remaining papers and last letter.** Ric supplied the first two pages' wording on 2026-12-04; it is now used, with spelling and punctuation corrected.
 - **Wrong guesses on floor 2**: maybe noises, getting scarier and more dangerous the deeper toward the end (Ric, 2026-12-03: "i can figure that out later").
 - **The crown when carried:** the glint, one pack place, the swallower taking it.

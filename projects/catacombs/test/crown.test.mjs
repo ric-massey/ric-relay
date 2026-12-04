@@ -20,6 +20,21 @@ cr.ready(p); cr.ready(q);
 ok(['letter', 'confession'].every(k => p.bag.some(t => t.what === k)), 'the letter and the confession are in the pack');
 ok(w.placesIn(p) === w.placesIn(q), 'the papers share one place in the pack');
 
+// The starting page must carry this game's usable key before anybody solves the skull wall (Ric, 2026-12-04).
+{
+  const root = {}, el = { addEventListener() {} }; let copied = false;
+  new Function('self', readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8'))(root);
+  const screens = root.CatacombsCrownScreens(el, { world: () => w, act() {}, copyBy() { copied = true; } });
+  screens.show('letter');
+  ok(el.innerHTML.includes('To the Explorer,') && el.innerHTML.includes('They believed it was sacred.') && el.innerHTML.includes('Three months ago,') && el.innerHTML.includes('more riches than the crown is worth.'), 'the first letter uses Ric\'s revised invitation');
+  ok(el.innerHTML.includes('In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans.'), 'the original opening paragraph stays');
+  screens.show('confession', p.bag.find(t => t.what === 'confession'));
+  ok(!cr.state.wall.open && [...a.key].every((c, i) => el.innerHTML.includes(`aria-label="${c}: cipher symbol ${i + 1}"`)) && (el.innerHTML.match(/class="cr-k"/g) || []).length === 26, 'all 26 letter-to-symbol mappings are carried before the skull wall is solved');
+  ok(el.innerHTML.indexOf('Count as we counted the dead:') < el.innerHTML.indexOf('Three of us, three pieces.') && el.innerHTML.indexOf('Three of us, three pieces.') < el.innerHTML.indexOf('Jacques Morel') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid) && el.innerHTML.includes(a.name), 'the second page keeps the seeded skull clue, then three pieces, then the names');
+  screens.show('niche');
+  ok(!el.innerHTML.includes('cr-key') && !copied && el.innerHTML.includes("Jacques's note"), 'the niche holds the found papers without a second key or automatic sketchbook');
+}
+
 // Stage 2: the skull wall, the tin and the cipher
 w.goDown(p, w.entrances[0].id); Object.assign(p, { x: 234, y: 179.3, climb: 0 });
 w.goDown(q, w.entrances[0].id); Object.assign(q, { x: 233, y: 179.6, climb: 0 });

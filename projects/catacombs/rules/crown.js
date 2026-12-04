@@ -25,7 +25,7 @@
   /* the papers share one place in the pack, and the pieces stack (core.js `placeOf`) */
   const PAPERS = ["letter", "confession", "note", "scrap", "gmap"], CARRIED = ["confession", "note", "scrap", "piece", "gmap", "crown"];
   const LINES = {
-    wall: "Jacques's wall: opened. A note in his marks. The key is cut in the niche.",
+    wall: "Jacques's wall: opened. A note in his marks. The cipher key is on this page.",
     note: "Jacques's note: \"Rue d'Enfer, one floor down. Press the second man's letter.\"",
     plaque: "Denis's plaque: a hidden way. \"Louis wrote in the dark. Give him light, and give it low.\"",
     piece: "Louis's piece: found. Three of three.",

@@ -216,7 +216,8 @@ body.in .relay-return{display:none!important}
 .cr-skull:hover{box-shadow:inset 0 0 18px #f4d79033}.cr-skull:focus-visible{outline:2px solid #e1c481;outline-offset:-3px}.cr-skull.in::before{content:"";position:absolute;inset:12% 8% 17%;border-radius:44% 44% 30% 30%;background:#0009;box-shadow:inset 0 0 16px #000;transition:background .4s}.cr.wall>.cr-in>.cr-note{margin-top:16px;color:#d8caaa}
 @media(max-width:600px){.cr.wall{padding-inline:12px}.cr-wall-clue{font-size:16px}.cr-wall-count{font-size:14px}}
 .cr-key{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;margin:10px 0}.cr-grid{display:grid;gap:4px}.cr-grid.g9{grid-template-columns:repeat(3,44px)}.cr-grid.g4{grid-template-columns:repeat(2,44px)}
-.cr-k{display:grid;justify-items:center;font-size:15px;padding:2px 0;background:none}.cr-k b{font-weight:400;color:#1a130c;text-shadow:.6px .9px 0 rgba(255,236,200,.24),-.4px -.6px 0 rgba(0,0,0,.55)}.cr-k svg{display:block}
+.cr-k{display:grid;justify-items:center;font-size:15px;padding:2px 0;background:none}.cr-k b{font-weight:400;color:#1a130c}.cr-k svg{display:block}.cr-key-title{text-align:center;font-style:italic}
+@media(max-width:600px){.cr-conf .cr-key{gap:18px}.cr-conf .cr-grid.g9{grid-template-columns:repeat(3,36px)}.cr-conf .cr-grid.g4{grid-template-columns:repeat(2,36px)}}
 .cr-letters{display:flex;justify-content:center;gap:2px;font-size:clamp(26px,6vw,64px);letter-spacing:.04em}.cr-letters button,.cr-letters span{background:none;border:0;color:#d8ccae;font:inherit;padding:0 .08em;text-shadow:0 2px 0 #000,0 -1px 0 rgba(255,255,255,.15);min-width:.6em}.cr-letters button{cursor:pointer}.cr-letters button:hover,.cr-letters button:focus-visible{color:#fff}
 .cr-stone.plaque{max-width:760px;margin:10vh auto 0;padding:34px 20px}
 .cr-text{display:flex;flex-wrap:wrap;gap:12px 20px;line-height:1}.cr-word{display:inline-flex;gap:3px;align-items:flex-end}.cr-c{display:grid;justify-items:center;gap:2px}.cr-c input{width:26px;height:30px;text-align:center;border:0;border-bottom:1px solid #8a7a5c;background:none;color:#8a8278;font:20px "Jacques Francois",Georgia,serif;text-transform:uppercase;-webkit-user-select:text;user-select:text}.cr-c input.ink{color:#1c1814}
@@ -286,16 +287,7 @@ body.reading .pp-tools{padding:2px 6px;gap:0}body.reading .pp-tools button{min-h
 body.reading #papers{left:46vw}body.reading .pp-bag{width:min(720px,50vw,calc((100vh - 130px)*1.27))}body.reading .pp-pack{padding:20px 10px 76px}
 @media (orientation:portrait){body.reading #crown{inset:0 0 auto 0;width:auto;height:48vh;height:48dvh}body.reading #papers{left:0;top:48vh;top:48dvh}
   body.reading .pp-pack{padding:6px 8px 66px}body.reading .pp-bag{width:min(94vw,calc((52vh - 90px)*1.27),calc((52dvh - 90px)*1.27))}body.reading .pp-draw canvas{max-height:calc(52vh - 150px);max-height:calc(52dvh - 150px)}}
-/* copying the key by hand: the key and the sketchbook share the screen, the key above on a phone held upright, beside
-   it on a phone held sideways or a computer (Ric, 2026-12-03: "Phones are sometimes held horizontally") */
-body.copying #crown{inset:0 0 auto 0;height:42vh;height:42dvh;padding:max(10px,env(safe-area-inset-top)) 10px 8px;overflow:auto;background:rgba(0,0,0,.94)}
-body.copying #crown .cr-close,body.copying #crown .cr-note{display:none}
-body.copying #crown{display:grid;align-content:center}body.copying #crown .cr-stone{padding:12px 8px;display:grid;place-items:center}body.copying .cr-key{gap:10px 16px;margin:0}
-body.copying .cr-grid{gap:3px}body.copying .cr-grid.g9{grid-template-columns:repeat(3,36px)}body.copying .cr-grid.g4{grid-template-columns:repeat(2,36px)}body.copying .cr-k{font-size:13px}
-body.copying #papers{top:42vh;top:42dvh}body.copying .pp-tools{padding:2px 6px;gap:0}body.copying .pp-tools [data-a=tear]{display:none}body.copying .pp-tools button{min-height:38px;min-width:38px;padding:0 7px;font-size:15px}body.copying .pp-book{padding:8px 8px 70px}body.copying .pp-draw canvas{max-height:calc(58vh - 140px);max-height:calc(58dvh - 140px)}
-@media (orientation:landscape){body.copying #crown{inset:0 auto 0 0;width:46vw;height:auto;padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-  body.copying #papers{top:0;left:46vw}body.copying .pp-book{padding:8px 8px 66px}body.copying .pp-draw canvas{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}}
-@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){body.copying .cr-grid.g9{grid-template-columns:repeat(3,54px)}body.copying .cr-grid.g4{grid-template-columns:repeat(2,54px)}body.copying .cr-k{font-size:17px;padding:4px 0}body.copying .cr-k svg{width:34px;height:34px}body.copying .cr-key{gap:18px 24px}}.cr-go .cr-btn:disabled{opacity:.7;cursor:default;filter:none}.cr-go .first{font-size:21px;padding:0 34px}.cr-go .cr-note{flex-basis:100%;text-align:center;margin:0}
+.cr-go .cr-btn:disabled{opacity:.7;cursor:default;filter:none}.cr-go .first{font-size:21px;padding:0 34px}.cr-go .cr-note{flex-basis:100%;text-align:center;margin:0}
 body:has(.cr:not([hidden])) .relay-return{display:none!important}
 @media (max-width:560px){.cr.prizes{padding-top:max(26px,env(safe-area-inset-top))}.cr.prizes h2{font-size:34px}.cr.prizes .cr-note{margin-bottom:1.1em}
   .cr-cards{gap:14px}.cr-card{padding:16px 18px 14px;transform:none}.cr-card:nth-child(even){transform:none}.cr-card h3{font-size:22px}.cr-card .cr-line{font-size:16px}
@@ -406,7 +398,7 @@ try { view = CatacombsView2D($("c"), $("o"), world, () => set); } catch (e) { co
 if (!view) { document.querySelector(".lead").textContent = "This needs WebGL, and this browser does not have it."; $("go").hidden = true; return; }
 papers = CatacombsPapers($("papers"), world, M.sheet, {
   sound: name => Sounds.play(name),
-  closed: () => { document.body.classList.remove("copying", "reading"); act("leaveOff"); keys.clear(); buttons(); },   // putting the sketchbook away gives the key back the whole screen
+  closed: () => { document.body.classList.remove("reading"); act("leaveOff"); keys.clear(); buttons(); },
   grab: k => act("grab", [k]), title: w => TITLE[w] || "", none: b => { const L = NONE[b.what] || NONE.bag; return L[Math.floor(b.s * L.length)]; }, back: () => cut(() => { papers.open(null); go("title"); }),
   cells: () => { papers.open(null); act("change", [], r => { if (r === true) say("You change the batteries.", 3); else if (r === "none") say("You have no batteries left.", 3); }); },
   use: t => { if (crownThing(t)) return;
@@ -424,7 +416,7 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
 /* The King's Crown's screens (draw/crown.js). `afterCrown` is what happens when the one showing is put away. */
 let afterCrown = null, awarded = false;
 const screens = CatacombsCrownScreens($("crown"), { world: () => world, act, say: (t, n) => say(t, n), sound: n => Sounds.play(n),
-  map: () => { papers.open("map"); papers.floor(1); }, copyBy: () => { document.body.classList.remove("reading"); document.body.classList.add("copying"); papers.blank(); papers.open("draw"); buttons(); }, closed: () => { document.body.classList.remove("reading"); if (document.body.classList.contains("copying")) { document.body.classList.remove("copying"); papers.open(null); } const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
+  map: () => { papers.open("map"); papers.floor(1); }, closed: () => { document.body.classList.remove("reading"); const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
 /* A paper, a piece or the crown tapped in the pack. */
 function crownThing(t) {
   const P = world.RULES.papers; if (!P.includes(t.what) && t.what !== "piece" && t.what !== "crown") return false;
