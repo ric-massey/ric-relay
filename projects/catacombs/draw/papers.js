@@ -71,36 +71,56 @@
     scrap: () => art(34, 22, ({ r, solid, box }) => { solid(box(2, 3, 30, 16, 1), PAPER, "#4a3c26", .08); r(6, 9, 20, 1, "#5a4a36"); r(6, 13, 14, 1, "#5a4a36"); }),
     piece: () => art(40, 40, ({ r, solid, hash }) => { solid((i, j) => i > 2 && j > 2 && i < 36 - (j % 5 < 2 ? 2 : 0) && j < 36 - (i % 4 < 2 ? 2 : 0), ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", .08); for (let n = 0; n < 40; n++) r(6 + (hash(n, 1) * 26 | 0), 6 + (hash(n, 2) * 26 | 0), 2, 1, "#6b4a2a"); for (let k = 0; k < 24; k++) r(6 + k, 30 - k, 1, 1, "#9a1f16"); }),
     gmap: () => art(60, 60, ({ r, solid, hash }) => { solid((i, j) => i > 2 && j > 2 && i < 57 && j < 57, ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", .08); for (let n = 0; n < 90; n++) r(5 + (hash(n, 1) * 50 | 0), 5 + (hash(n, 2) * 50 | 0), 2, 1, "#6b4a2a"); for (let k = 4; k < 56; k++) { r(k, 30, 1, 1, "#9a1f16"); r(k, k, 1, 1, "#9a1f16"); r(30, k, 1, 1, "#9a1f16"); } r(30, 4, 1, 52, "#c8b68c"); r(4, 30, 52, 1, "#c8b68c"); }),
-    /* The King of Thunes's crown (Ric, 2026-12-03: "Make the kings crown fit the rest of the game"): drawn on the same
-       coarse grid as the rest of the pack, and this one picture is the crown everywhere: the pack, the prize card, the
-       crown held up and the award (draw/crown.js scales it up, pixel for pixel). An open gold circlet, five uneven
-       fleurs-de-lis (the fourth bent), a riveted patch, a dent, and stolen stones that do not match. */
-    crown: () => trim(art(80, 50, ({ r, solid, box, hash }) => {
-      const G = ["#7a5410", "#c49a36", "#ecd07a"], GOLD = "#2a1a04", top = i => Math.round(27 + 3 * (1 - ((i - 40) / 37) ** 2));
-      solid((i, j) => i > 6 && i < 73 && j >= 24 - Math.round(2 * (1 - ((i - 40) / 33) ** 2)) && j < top(i) + 2, ["#3e2a08", "#5e4212", "#80601e"], GOLD, .04);   // the back of the circlet, seen over the front
-      const pts = [[9, 15, 0], [24, 12, 0], [40, 8, 0], [56, 12, 2], [71, 16, 0]];
-      const fleur = (i, j) => pts.some(([cx, ty, bend]) => { const d = j - ty;
-        if (Math.abs(i - cx) <= 1 && d >= 8 && j <= top(i) + 1) return true;                                     // the stem
-        if (d >= 0 && d <= 10 && Math.abs(i - cx - bend * (1 - d / 10)) <= 3.8 * Math.sin(Math.PI * (d + 1) / 12)) return true;   // the middle petal
-        for (const e of [-1, 1]) { if ((i - cx - e * 4) ** 2 + (j - ty - 9) ** 2 <= 7) return true; if ((i - cx - e * 6) ** 2 + (j - ty - 6) ** 2 <= 2.3) return true; }   // the side petals curling out
-        return d >= 11 && d <= 12 && Math.abs(i - cx) <= 4; });                                                  // the collar
-      solid(fleur, G, GOLD, .03);
-      solid((i, j) => i >= 3 && i <= 76 && j >= top(i) && j <= top(i) + 13 && !(i <= 4 && (j === top(i) || j === top(i) + 13)) && !(i >= 75 && (j === top(i) || j === top(i) + 13)), G, GOLD, .03);   // the band
-      for (let i = 6; i < 75; i += 3) { r(i, top(i) + 2, 1, 1, "#f6e4a8"); r(i, top(i) + 11, 1, 1, "#5a3c0c"); }   // the beaded rims
-      const at = i => top(i) + 6;
-      solid((i, j) => ((i - 40) / 4.4) ** 2 + ((j - at(40)) / 3.6) ** 2 <= 1, ["#5a0f16", "#a8202c", "#e8606a"], "#2a0508", 0); r(38, at(40) - 2, 2, 1, "#ffd0d0");   // a ruby, too big for it
-      solid(box(23, at(26) - 3, 7, 7, 1), ["#14304e", "#2a64a0", "#8ac8f0"], "#081624", 0); r(24, at(26) - 2, 1, 1, "#e0f4ff");   // a square sapphire
-      solid((i, j) => Math.abs(i - 54) + Math.abs(j - at(54)) <= 3.5, ["#0e3a22", "#21804a", "#8ce0a0"], "#05180d", 0); r(53, at(54) - 2, 1, 1, "#e0ffe8");   // an emerald, cut differently
-      for (const [a, b] of [[11, 0], [14, 2], [11, 3]]) { r(a, at(12) - 2 + b, 2, 2, "#d8d2c0"); r(a, at(12) - 2 + b, 1, 1, "#fffaf0"); }   // three pearls, one gone
-      r(12, at(12) + 3, 1, 1, "#3a2808");
-      solid((i, j) => (i - 68) ** 2 + (j - at(68)) ** 2 <= 3.2, ["#3a1450", "#6a2a8a", "#b07ad0"], "#1a0828", 0);   // an amethyst
-      solid(box(60, top(62) + 3, 5, 8, 0), ["#6e5216", "#9a7a30", "#b89a58"], "#4a3208", .1);   // a patch, riveted over a split
-      for (const [a, b] of [[61, 4], [63, 4], [61, 9], [63, 9]]) r(a, top(62) + b, 1, 1, "#e8e0c8");
-      for (const [a, b] of [[19, 9], [20, 10], [46, 10], [47, 11], [33, 4]]) r(a, top(a) + b, 1, 1, "#6a4a10");   // dents and scratches
-      r(39, 10, 1, 1, "#fff6c8"); r(23, 14, 1, 1, "#fff6c8"); r(8, 18, 1, 1, "#fff6c8");                            // light on the points
-      solid((i, j) => (i - 40) ** 2 + (j - 20) ** 2 <= 2.2, ["#14304e", "#2a64a0", "#8ac8f0"], "#081624", 0);       // a chip of sapphire in the middle collar
-      void hash;
-    }), 6),   // the empty rows over the points cut off
+    /* The King of Thunes's crown (Ric, 2026-12-03: "Make the kings crown fit the rest of the game", then "Remodel it.
+       Make it yours"): the one picture of it, in the pack's pixels, that the prize card, the crown held up and the award
+       scale up pixel for pixel (draw/crown.js). The king of the beggars' crown, so nobody made it for a king: an open gold
+       circlet seen a little from above, the inside of its back and the back points showing; five uneven fleurs-de-lis, the
+       fourth bent and the last with a petal snapped off; and what was stolen, each in a setting of its own: a bishop's ruby
+       still in its silver ring setting, a square sapphire set crooked, an emerald earring with its pearl drop hanging below
+       the band, a row of pearls with one gone, and a split mended with lead solder. Grime from two centuries in a coffin
+       sits in the lower edge and round the stones. */
+    crown: () => trim(art(96, 64, ({ r, solid, hash }) => {
+      const G = ["#7a5410", "#c49a36", "#ecd07a"], IN = ["#2e1f06", "#4a3410", "#6a4c18"], LINE = "#2a1a04", SILVER = ["#5a5a62", "#9a9aa4", "#e2e2ea"];
+      const sq = i => Math.sqrt(Math.max(0, 1 - ((i - 48) / 44) ** 2)), top = i => Math.round(33 + 7 * sq(i)), bot = i => Math.round(47 + 7 * sq(i)), back = i => Math.round(33 - 7 * sq(i)), mid = i => Math.round(40 + 7 * sq(i));
+      /* a fleur-de-lis standing on y = base, h tall: the middle petal, two side petals curling out, a collar and its stem */
+      const fleur = (cx, base, h, sc, bend, snapped) => (i, j) => { const ty = base - h, d = j - ty, ph = Math.round(h * .8);
+        if (d < 0 || j > base + 1) return false;
+        if (d >= ph && d <= ph + 2 && Math.abs(i - cx) <= 4.5 * sc) return true;                                        // the collar
+        if (d > ph + 2 && Math.abs(i - cx) <= Math.max(1, 1.4 * sc)) return true;                                       // the stem
+        if (d <= ph && Math.abs(i - cx - bend * (1 - d / ph)) <= 4.4 * sc * Math.sin(Math.PI * (d + 1) / (ph + 2))) return true;
+        for (const e of [-1, 1]) { if (e === snapped) continue;
+          if ((i - cx - e * 4.8 * sc) ** 2 + (j - ty - .72 * h) ** 2 <= 7 * sc * sc) return true;
+          if ((i - cx - e * 7.4 * sc) ** 2 + (j - ty - .5 * h) ** 2 <= 2.6 * sc * sc) return true; }
+        return false; };
+      for (const x0 of [21, 39, 57, 75]) solid(fleur(x0, back(x0) + 1, 11, .6, 0, 0), IN, LINE, .02);                 // the back points, in the crown's own shadow
+      solid((i, j) => i > 5 && i < 91 && j >= back(i) && j < top(i) + 1, IN, LINE, .03);                               // the inside of the back
+      const pts = [[12, 17, 0, 0], [30, 21, 0, 0], [48, 25, 0, 0], [66, 21, 3, 0], [84, 17, 0, -1]];
+      for (const [cx, h, bend, snap] of pts) solid(fleur(cx, top(cx) + 1, h, 1.2, bend, snap), G, LINE, .02);
+      solid((i, j) => i >= 4 && i <= 92 && j >= top(i) && j <= bot(i), G, LINE, .02);                                  // the front of the band
+      for (let i = 7; i < 90; i++) { if (i % 3 === 0) r(i, top(i) + 2, 1, 1, "#f6e4a8"); if (i % 3 === 1) r(i, bot(i) - 2, 1, 1, "#5a3c0c"); }   // beaded rims
+      for (let i = 8; i < 89; i += 1) if ((i + Math.round(2 * Math.sin(i / 2.2))) % 5 === 0) r(i, mid(i) + (i % 2 ? -4 : 4), 1, 1, "#8a6418");  // worn engraving
+      /* a stone in a setting: a rim of metal, the stone, four claws and a glint */
+      const set = (cx, cy, inside, rim, stone, metal = G) => { solid((i, j) => inside(i - cx, j - cy, rim), metal, LINE, 0); solid((i, j) => inside(i - cx, j - cy, 0), stone, "#120808", 0); };
+      const oval = (rx, ry) => (u, v, k) => (u / (rx + k)) ** 2 + (v / (ry + k)) ** 2 <= 1;
+      set(48, mid(48), oval(5.2, 4), 1.6, ["#5a0f16", "#a8202c", "#ee6a72"], SILVER); r(46, mid(48) - 2, 2, 1, "#ffd8d8"); r(45, mid(48) - 1, 1, 1, "#ffb0b0");
+      for (const [u, v] of [[-6, -4], [6, -4], [-6, 4], [6, 4]]) r(48 + u, mid(48) + v, 1, 1, "#f0f0f6");                // the ring's silver claws
+      const tilt = (half) => (u, v, k) => { const c = Math.cos(.38), sn = Math.sin(.38), p = u * c + v * sn, q = -u * sn + v * c; return Math.abs(p) <= half + k && Math.abs(q) <= half + k; };
+      set(31, mid(31), tilt(3), 1.4, ["#14304e", "#2a64a0", "#8ac8f0"]); r(30, mid(31) - 2, 1, 1, "#e0f4ff");
+      const oct = (rx, ry) => (u, v, k) => Math.abs(u) <= rx + k && Math.abs(v) <= ry + k && Math.abs(u) + Math.abs(v) <= rx + ry - 1.5 + k * 1.4;
+      set(65, mid(65) - 1, oct(3.4, 2.6), 1.4, ["#0e3a22", "#21804a", "#8ce0a0"]); r(63, mid(65) - 3, 1, 1, "#e0ffe8");
+      r(65, bot(65) - 1, 1, 4, "#c49a36"); r(66, bot(65), 1, 2, "#7a5410");                                         // the earring's hook, through the band
+      solid((i, j) => (i - 65) ** 2 + (j - bot(65) - 5) ** 2 <= 5.2, ["#a8a090", "#d8d2c0", "#f6f2e8"], "#3a3428", 0); r(64, bot(65) + 4, 1, 1, "#ffffff");   // and its pearl, hanging
+      for (const [x, gone] of [[14, false], [18, true], [22, false]]) { const y = mid(x);
+        if (gone) { r(x - 1, y - 1, 3, 3, "#3a2808"); r(x, y, 1, 1, "#1a1004"); r(x - 2, y, 1, 1, "#f0d890"); r(x + 2, y, 1, 1, "#f0d890"); }       // an empty socket and its bent claws
+        else { solid((i, j) => (i - x) ** 2 + (j - y) ** 2 <= 3.6, ["#a8a090", "#d8d2c0", "#f6f2e8"], "#3a3428", 0); r(x - 1, y - 1, 1, 1, "#ffffff"); } }
+      for (let j = top(79) + 1; j < bot(79); j++) { const x = 79 + ((j * 7) % 3) - 1; r(x - 1, j, 3, 1, hash(x, j) < .5 ? "#6e6e72" : "#8e8e94"); if (hash(j, 9) < .3) r(x + 2, j, 1, 1, "#5a5a5e"); }   // a split, mended with lead
+      r(77, mid(79) - 1, 4, 3, "#7a7a80"); r(78, mid(79) - 1, 2, 1, "#b4b4ba");                                          // a blob of the solder
+      solid((i, j) => (i - 87) ** 2 + (j - mid(87)) ** 2 <= 2.4, ["#3a0a10", "#6a1420", "#b04050"], "#120406", 0);       // a garnet, small
+      for (let i = 5; i < 92; i++) for (let j = bot(i) - 3; j < bot(i); j++) if (hash(i, j + 40) < .3) r(i, j, 1, 1, hash(j, i) < .5 ? "#5a4626" : "#4a3a20");   // coffin grime along the lower edge
+      for (const [x, y] of [[38, 0], [57, 1], [25, -1], [72, 0]]) r(x, mid(x) + y, 1, 1, "#5a4626");
+      for (const [cx, h, bend] of pts) r(cx + bend - 1, top(cx) + 1 - h + 2, 1, 1, "#fff6c8");                       // light on each point's tip
+      r(47, top(48) - 1, 1, 1, "#fff6c8"); r(9, top(9) + 3, 1, 1, "#fff6c8");
+    }), 11),   // the empty rows over the points cut off
     rounds: () => art(34, 26, ({ r, solid, box }) => { for (const a of [3, 12, 21]) { solid(box(a, 8, 8, 16, 1), ["#6a4c18", "#a07a30", "#d0a858"], "#2a1c08"); solid(box(a + 1, 2, 6, 8, 3), ["#5a3a24", "#8a5a36", "#b07a4e"], "#1c120a"); r(a + 2, 10, 1, 12, "#ecd08a"); } })
   };
 
@@ -255,8 +275,8 @@
       const dir = n > floor ? 1 : -1, old = !quiet && open === "map" ? paperCopy() : null; clearFlip();
       penStop(); P.clear(); swipe = null; pageDrag = 0; floor = n; mapCase.setAttribute("aria-label", open === "choose" ? "Choose an entrance" : "Open book of four maps"); nav.hidden = open === "choose" || !FLOORS.length;
       prevMap.disabled = floor === 0; nextMap.disabled = floor === 3 || !FLOORS.length;
-      $(".pp-map-floor").textContent = `Floor ${floor + 1}`; $(".pp-map-count").textContent = `${floor + 1} / 4`;
-      $(".pp-map-swipe").textContent = floor === 0 ? "Swipe left for Floor 2" : floor === 3 ? "Swipe right for Floor 3" : "Swipe left for next · Right to go back";
+      $(".pp-map-floor").textContent = `Floor ${floor + 1}`; $(".pp-map-count").textContent = `${floor + 1} of 4`; mapCase.style.setProperty("--done", floor);   // the pages turned stand at the left edge
+      $(".pp-map-swipe").textContent = floor === 0 ? "Swipe, or tap the corner, for Floor 2" : floor === 3 ? "Swipe right, or tap the corner, for Floor 3" : "Swipe or tap a corner to turn";
       if (!textures.has(floor)) { drawLow(F); textures.set(floor, `url("${low.toDataURL("image/png")}")`); }
       for (const f of el.querySelectorAll(".pp-pan .f")) f.style.backgroundImage = open === "choose" ? 'url("map/sheet.jpg")' : textures.get(floor);
       spawnDowns.hidden = open !== "choose"; low.hidden = true; rise.style.visibility = ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; inn.hidden = !!floor;
