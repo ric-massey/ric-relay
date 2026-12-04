@@ -16,9 +16,7 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 - [x] **Fix the skull row clue and the plank-like wall**: clearly state 24 per row, number the skulls and rows, and keep the carried confession visible. The continuous front-facing skull-and-long-bone wall replaces separate skull icons, with transparent tap targets over 24 skulls per row; it scrolls on a phone. Later clarification: "I want it to actually look like a wall of skulls", then "Fit it to the game style. More pixelated"; the integrated art uses the skeleton scare's palette and coarse pixel shading. Ric: "it doesn’t tell you how many in the row. It draws a plank", "as if it was first person like the skeleton scare".
 - [x] **Replace the skull wall's minute rest**: three consecutive wrong guesses, shared and saved across players, play the skeleton scare and release three actual skeletons. The puzzle closes so nearby players can react. Correct guesses clear the count. Ric: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out". README, "The King's Crown"; `test/crown.test.mjs` covers the trap and multiplayer/save parity.
 
-- [x] **Mark floor 1's entrances into floor 2**, blue circles with a centre dot like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the marked base sheet; `test/page.test.mjs` checks positions and floor switching.
-
-- [x] **Put all four maps in an open book**, one map across both facing pages (Ric's clarification, 2026-12-03). Two-sided leaves flip about the centre; mobile swipes left for next/right for previous, PC uses arrows. Mobile paper light stays centred. Spawn selection retains its original full-screen folding survey. Pencil marks, pan/zoom and Crown tracing are preserved. README, "The map book"; `test/page.test.mjs`.
+- [x] **Mark floor 1's entrances into floor 2**, blue circles with a centre dot like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching.
 
 ## Bugs
 

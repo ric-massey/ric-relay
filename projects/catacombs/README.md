@@ -57,7 +57,6 @@ test/               the suites .github/checks.mjs runs
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/crown.js` | the King's Crown: the prize menu's choices, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
-| `map/floor1.svg` | the marked base sheet printed into the map book; **generated** by `tools/build-floor1.mjs`, never edited |
 | `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack. **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
 | `map/map-data.js`, `map/sheet.jpg` | the surveyed levels, and the paper. **Generated** from the plates outside the repo (see The map), never edited |
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
@@ -65,7 +64,7 @@ test/               the suites .github/checks.mjs runs
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/crown.js` | the crown's screens: the prize menu, the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
-| `draw/papers.js` | the backpack, its pictures, the open map book with page flips, swipe/arrow navigation, choosing a way in, the books, searching |
+| `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
 | `draw/graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `draw/closeup.js` | plays a close-up full screen (Full, Still picture or Off) |
 | `closeups/` | the close-ups' pictures and `meta.js`. **Generated** by `tools/make-closeups.mjs` from the mockup's `closeups.json`, never edited |
@@ -76,7 +75,6 @@ test/               the suites .github/checks.mjs runs
 | `sounds/library.js`, `sounds/candidates/` | the listening room's list and its audition-only candidates. **Generated**; candidates are not game cues |
 | `sound-sources/download.py`, `manifest.json`, `README.md` | the downloader, and every source's creator, licence, version and checksum |
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
-| `tools/build-floor1.mjs` | `node projects/catacombs/tools/build-floor1.mjs` rebuilds the marked first sheet from the original survey and real connections; `--check` verifies it; no image library |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
@@ -419,14 +417,13 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   Nobody walks into one; pushing on into it he gets down (0.7 s), crawls at 0.32 m/s with the light held low
   ahead, and gets up on the far side. He cannot use, swing or search on his belly. The speed is chosen.
 - The sketchbook's paper is exactly the page (it was wider, and its edges could not be drawn on).
-- **The spawn-selection map unfolds like paper** (Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start
+- **The map unfolds like paper** (Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start
   with it in the middle and make the animation smooth and realistic"). The sheet is eight panels on hinges (`folds`
   in `papers.js`): folded in half, then in four like a fan, as a real map is. It appears as a packet in the middle of
   the screen, the fan opens a quarter at a time, each carried by the one before, then the lower half swings down
   toward you. It stays centred as it grows, panels turned from the light are darker, and the back of the paper
   shows past upright. 1.75 s, each hinge eased; with reduced motion it is simply open. The route names and the
   creases come in once it is flat. `papers.unfoldAt(t)` holds it at t seconds, for looking a frame at a time.
-  The carried maps now use the open book and page flips below (Ric's correction, 2026-12-03); spawn selection keeps this unfold.
 - **The type is Jacques Francois** (Ric, 2026-12-01: "make the texts cool fonts"). IM Fell English went in first
   and came out the same day ("this still reminds me of ai ... find another. one that feels french or foreign");
   he picked this from six French and European faces set side by side. It is Cyreal's revival of French book type
@@ -1149,8 +1146,8 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   lead or aid, the unbuilt ones greyed and shorter on a phone; Back and Go in sit in a bar that stays at the foot of
   the screen, so going in never needs a scroll.
 - **Every map is in the pack from the start, and only the first shows where you are** (Ric, 2026-12-03). The floor
-  book prints floors 2 to 4 from `map/floors.js`; the marked base sheet is `map/floor1.svg`.
-- **Floor 1's marked sheet is the base map** (Ric, 2026-12-03: "Make that the base map too please"). `map/floor1.svg`, made by `tools/build-floor1.mjs`, combines the untouched surveyed JPEG with blue circle-and-dot marks for all nine shafts and the long descent into floor 2. It is printed across the carried book's facing pages. The paper margin includes the west-edge shaft; `papers.js` maps the book's player, entrance and Crown markers through the SVG's same viewBox. Spawn selection keeps the original JPEG, unpadded survey coordinates and its existing runtime shaft overlay, separately from the carried book. Rebuild it after those connections change; the page suite runs `--check`.
+  tabs on the folding map draw floors 2 to 4 from `map/floors.js`.
+- **Floor 1 marks every way down to floor 2 with a blue circle and centre dot**, like the lower-floor maps (Ric, 2026-12-03: "Give me the level 1 map with the entrances to level two marked. As blue circles with a dot in the middle"). The nine shafts come straight from `world.levels[0].downs`, plus the top of the long sloping descent from `world.ramp.top`: ten marks, including the ninth Rue Neuve connection that used to be unmarked. `papers.js` places an SVG overlay on the original survey in the same scale as the player marker; it moves and zooms with the paper, shows on the carried map and entrance-selection sheet, and hides on lower floors. A paper halo keeps the west-edge marker legible beyond the sheet crop. No ground or generated map changed. `test/page.test.mjs` checks all ten positions, the symbols, floor switching and unchanged multiplayer state.
 - **Answers come from the game number** (`Ground.h32`), kept in the crown's state so a save carries them: which skull
   (a count and a row), which man (and so which letter on the plaque), the cipher's key, which heap and which way the
   map turns.
@@ -1356,24 +1353,14 @@ are kept for the game you are in (`world.game`, a read-only getter on the world)
 clean. They are the player's own pencil on their own paper, not the world's, so they go through no `act` and are not
 in `save`. A line only just begun when a second finger lands is taken back: that finger was the start of a pinch.
 
+On a phone the light over the papers stays in their middle and does not move (Ric, 2026-12-03: "make it so the light is always in the middle on mobile and doesn't move"), so a finger dragging the map or drawing on it does not pull the light away. On a computer it still follows the pointer. The carried maps were bound into an open book with page turns for a day and taken back the same day (Ric, 2026-12-03: "i dont like the map book turn it back i just dont like all the buttons"; he chose the sheet as it was): they are the unfolding sheet with its floor tabs again. Don't bring the book back unless he asks.
+
 ### Polished (2026-12-03)
 
 Ric: "I don't really like the square boxes. It all needs polished. Like way more polished"; asked which, he picked
 the buttons and the prize cards. The buttons are pills: dark glass with a warm rim for the ordinary ones, candle brass
-for the one that moves you on (Go in, Done). The floor tabs were replaced by the bound map book below at Ric's next request. These treatments are at the foot of index.html's style, "Polished".
-
-### The map book (2026-12-03)
-
-Ric first asked to put the maps together like a book, then clarified: "I meant an open book and the maps should flip like pages on a book and it shouldn't effect the spawn map. That map should stay the way it was." He confirmed **one map across both pages**. The carried Maps item opens a leather-bound spread with facing paper pages and a centre binding. It starts on the marked floor 1 base sheet; the top floor tabs are gone. This is shared by single player and multiplayer.
-
-- **The book, remodelled** (Ric, 2026-12-03: "make the book fit the rest of the game too", then of ChatGPT's version, "Remodel it. Make it yours"): an open book held in your light, drawn in the pack's pixels. Its leather cover, stitched edge and brass corners are pixel art from `papers.js`, nine-sliced onto `.pp-mapcase` (`--cover`; `--px` is three screen pixels to one of the art's, two on a phone). **The pages already turned stand at the left edge and those still to come at the right** (`--done`, set by `showFloor`), so the book's thickness says where you are in it. The floor is the book's title above it, a red ribbon hangs from the spine, and the bar of arrows that used to fill the bottom of the case is gone, so the map has that room. Flat tones and hard edges throughout; no soft shadows or gradients. On a phone held sideways the book takes the screen's height and the pencil and Put away stand at its right.
-- **Page turns:** each page that can turn has its corner dog-eared (the old arrow buttons, `.pp-map-prev` / `.pp-map-next`): click or tap it. A corner with no page behind it is not there. Keyboard arrows work while the title is focused. A two-sided leaf rotates about the centre in 0.65 s, carrying the old and new maps and their pencil marks. The stationary old half remains until the turn finishes. Turns play one page sound, cannot overlap and do not wrap at either end. Reduced motion switches the spread immediately.
-- **Mobile:** swipe **left for next, right to go back**, correcting the previous direction. At the fitted view, the map surface accepts page swipes; zoomed in, one finger pans instead. The title over the book always accepts page swipes, zoomed or not. Two fingers pinch/pan; cancelled gestures and vertical drags never change floor. Phones reporting mouse pointers after touching use the game's established touch mode too. Pencil mode draws; Done returns to page swipes.
-- **Light:** Ric: "make it so the light is always in the middle on mobile and doesn't move." All paper screens use fixed central lighting in touch mode, and the map's light is centred on its spread. Fingers can turn pages without dragging the light away. PC paper light still follows the cursor. The map still needs the player's light.
-- **Spawn selection stays separate:** the original full-screen survey (`map/sheet.jpg`), entrance positions, raw survey coordinates, mobile framing and eight-panel 1.75 s unfold are restored. Its existing runtime blue shaft overlay is `.pp-spawn-downs`; it does not use the padded book SVG or book frame/navigation.
-- **Contents:** floors 2–4 are rendered once into cached textures from `map/floors.js`. Pan/zoom use the spread's inner viewport. Each floor retains its own pencil marks for the current game; the Crown tracing still lines up in real floor 2 coordinates. Opening and turning the book changes no world or multiplayer state.
-
-`test/page.test.mjs` covers marker alignment, spawn isolation and original coordinates/unfold sounds, two-sided page turns in both directions, PC boundaries, mobile swipe cancellation and pinch/pan, fixed mobile versus cursor-following PC light, annotations and Crown tracing on a phone-sized book. Browser layout checks use the actual CSS and papers module at desktop, phone portrait and phone landscape sizes; screenshot capture was unavailable, so verification uses live DOM, rendered bounds, texture sources and console errors.
+for the one that moves you on (Go in, Done); the floor tabs are one pill with the floor you are on in paper. All of it
+is one block at the foot of index.html's style, "Polished".
 
 ## The map
 
