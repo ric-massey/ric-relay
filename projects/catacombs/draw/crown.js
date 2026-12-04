@@ -120,14 +120,97 @@
       away(); if (H.niche) H.niche();
     }
     /* Puzzle 3, close: the plaque on floor 2, each letter pressed. */
-    /* Each letter is its own stone, set in the wall, and pressing one pushes it in (Ric, 2026-12-04: "The plaque needs
-       designed a stone for each letter. So it looks like you push them in"). The right one stays in; a wrong one goes
-       in and comes back out. Under it, cut into the wall: what to press. Nothing says what the right one opens (Ric: "It
-       needs to open something next to you it shouldn't say that it does"): you see it when you step back. */
+    /* The plaque is a piece of the wall itself, a rubble wall of rough stones set in mortar, and each letter of the street
+       is cut into a stone of its own that you push in (Ric, 2026-12-04: "I want it to look like the wall ... each stone
+       gets a letter for the name. And you can click the stones and the wall fits the style of the game"). The words
+       under it are cut a word to a stone, so no letter ever sits on a joint (Ric: "Don't put letters on any cracks").
+       It is drawn here in the game's pixels, never from a photograph: a fixed layout (`rubble`), the cut stones first,
+       the rest of the wall a Voronoi of rough stones round them, lit by the torch from the middle. The right stone stays
+       in; a wrong one goes in and comes back out; behind every cut stone is the dark hole it goes into. Nothing says
+       what the right one opens (Ric: "It needs to open something next to you it shouldn't say that it does"). */
+    const RW = 240, RH = 104;
+    let RUB = null;
+    function rubble() {
+      if (RUB) return RUB;
+      let z = 0x51a7e3; const R = () => (z = (Math.imul(z, 1103515245) + 12345) >>> 0) / 4294967296, J = k => (R() * 2 - 1) * k;
+      // a stone is a jittered quad (convex), so its edge is a line between rough corners
+      const quad = (x, y, w, h, k) => { const c = [[x - w / 2 + J(k), y - h / 2 + J(k)], [x + w / 2 + J(k), y - h / 2 + J(k)], [x + w / 2 + J(k), y + h / 2 + J(k)], [x - w / 2 + J(k), y + h / 2 + J(k)]];
+        const E = c.map((a, i) => { const b = c[(i + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [a[0], a[1], dy / l, -dx / l]; });
+        return { x, y, w, h, c, E, x0: Math.floor(Math.min(...c.map(q => q[0]))) - 1, y0: Math.floor(Math.min(...c.map(q => q[1]))) - 1, x1: Math.ceil(Math.max(...c.map(q => q[0]))) + 1, y1: Math.ceil(Math.max(...c.map(q => q[1]))) + 1 }; };
+      const sd = (q, x, y) => { let d = -1e9; for (const e of q.E) d = Math.max(d, (x - e[0]) * e[2] + (y - e[1]) * e[3]); return d; };
+      const street = [...C().STREET], cut = [];
+      const parts = street.map((c, i) => c === " " ? { gap: 6 } : c === "'" ? { w: 9, h: 24, ch: c, i, mark: 1 } : { w: 19 + Math.round(R() * 3), h: 24 + Math.round(R() * 3), ch: c, i });
+      let total = -3.4; for (const q of parts) total += (q.gap || q.w) + (q.gap ? 0 : 3.4);
+      let x = (RW - total) / 2;
+      for (const q of parts) { if (q.gap) { x += q.gap; continue; } const st = quad(x + q.w / 2, 36 + J(1.2), q.w, q.h, 1.8); Object.assign(st, { ch: q.ch, i: q.i, mark: q.mark, press: !q.mark }); cut.push(st); x += q.w + 3.4; }
+      const words = C().UNDER.split(" "), ww = words.map(w => 7 + w.length * 5.8);
+      total = ww.reduce((a, b) => a + b, 0) + 3.4 * (words.length - 1); x = (RW - total) / 2;
+      words.forEach((w, k) => { const st = quad(x + ww[k] / 2, 73 + J(1.6), ww[k], 14 + Math.round(R() * 2), 1.5); Object.assign(st, { word: w }); cut.push(st); x += ww[k] + 3.4; });
+      // the rest of the wall: rough stones round them, wider than tall, of mixed sizes
+      const seeds = [], near = (px, py) => { let d = 1e9; for (const q of cut) d = Math.min(d, sd(q, px, py)); return d; };
+      for (let t = 0; t < 6000 && seeds.length < 400; t++) { const px = -8 + R() * (RW + 16), py = -8 + R() * (RH + 16), r = 8 + R() * 10;
+        if (near(px, py) < r * .6) continue; if (seeds.some(s => Math.hypot((s[0] - px) * .75, (s[1] - py) * 1.3) < Math.min(r, s[2]) * .9)) continue; seeds.push([px, py, r]); }
+      // label every pixel: a cut stone (0..), mortar (-1), or a rough stone (1000 + its seed)
+      const L = new Int32Array(RW * RH);
+      for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) { const px = i + .5, py = j + .5; let lab = -2, m = 1e9;
+        for (let k = 0; k < cut.length; k++) { const d = sd(cut[k], px, py); if (d < 0) { lab = k; break; } m = Math.min(m, d); }
+        if (lab === -2) { if (m < 2.1) lab = -1; else { let d1 = 1e9, d2 = 1e9, b = -1; for (let k = 0; k < seeds.length; k++) { const s = seeds[k], d = Math.hypot((s[0] - px) * .75, (s[1] - py) * 1.3); if (d < d1) { d2 = d1; d1 = d; b = k; } else if (d < d2) d2 = d; }
+          lab = d2 - d1 < 1.7 ? -1 : 1000 + b; } }
+        L[j * RW + i] = lab; }
+      /* The letters are cut in pixels too (Ric, 2026-12-04: "Make the letter pixel art too"): the street's in a 7 × 9
+         face with serifs, two wall pixels to one of the letter's, and the words under it in a plain 5 × 7, one to one.
+         A cut pixel is a groove, dark, and the pixel under it catches the light off its lower edge. */
+      const BIG = { R: ["######.", ".#....#", ".#....#", ".#....#", ".#####.", ".#..#..", ".#...#.", ".#....#", "###..##"], U: ["###.###", ".#...#.", ".#...#.", ".#...#.", ".#...#.", ".#...#.", ".#...#.", ".#...#.", "..###.."],
+        E: ["#######", ".#....#", ".#.....", ".#..#..", ".####..", ".#..#..", ".#.....", ".#....#", "#######"], D: ["#####..", ".#...#.", ".#....#", ".#....#", ".#....#", ".#....#", ".#....#", ".#...#.", "#####.."],
+        N: ["##...##", ".##...#", ".#.#..#", ".#.#..#", ".#..#.#", ".#..#.#", ".#...##", ".#....#", "###...#"], F: ["#######", ".#....#", ".#.....", ".#..#..", ".####..", ".#..#..", ".#.....", ".#.....", "###...."],
+        "'": ["#", "#", "#"] };
+      const SMALL = { T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."], H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"], E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+        F: ["#####", "#....", "#....", "####.", "#....", "#....", "#...."], I: [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."], R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+        S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."], L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"], O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+        N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"], D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."], U: ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+        "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"] };
+      const G = new Uint8Array(RW * RH);
+      const cutIn = (text, font, sc, cx, cy, top) => { const gl = [...text].map(c => font[c] || font.E), w = gl.reduce((a, g) => a + g[0].length * sc, 0) + (gl.length - 1) * sc, h = gl[0].length * sc;
+        let x0 = Math.round(cx - w / 2), y0 = top != null ? Math.round(top) : Math.round(cy - h / 2);
+        for (const g of gl) { g.forEach((row, r) => [...row].forEach((v, c) => { if (v !== "#") return; for (let a = 0; a < sc; a++) for (let b = 0; b < sc; b++) G[(y0 + r * sc + a) * RW + x0 + c * sc + b] = 1; })); x0 += g[0].length * sc + sc; } };
+      for (const q of cut) { if (q.word) cutIn(q.word, SMALL, 1, q.x, q.y - .5); else if (q.mark) cutIn("'", BIG, 2, q.x, q.y, q.y - q.h / 2 + 4); else cutIn(q.ch, BIG, 2, q.x, q.y - .5); }
+      // the same tan as the walls in the game: the built wall's four tones (view2d.js, "built wall: cut blocks in courses")
+      const WALL = [[87, 74, 56], [102, 87, 66], [133, 115, 88], [158, 138, 107], [172, 152, 118]], DARK = [59, 50, 38];
+      const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177) >>> 0; h ^= h >>> 13; return (h % 1000) / 1000; };
+      const at = (i, j) => i < 0 || j < 0 || i >= RW || j >= RH ? -1 : L[j * RW + i];
+      const light = (i, j) => { const dx = (i - RW / 2) / (RW * .58), dy = (j - RH * .48) / (RH * .78), r = Math.min(1, Math.hypot(dx, dy)); return 1 - .58 * r * r; };
+      // what a stone's pixel looks like: one of four tones, as the walls are, a step lighter along its top and left and a
+      // step darker along its bottom and right; a cut is a groove with its lower lip lit
+      const stonePx = (lab, i, j) => { const base = lab >= 1000 ? ((lab * 37) % 41) / 41 : .42 + ((lab * 13) % 7) / 30;
+        let t = Math.floor((base * .7 + hash(i, j) * .28 + hash(i >> 1, j >> 1) * .18) * 4) + 1; t = Math.max(1, Math.min(3, t));
+        if (at(i, j - 1) !== lab || at(i - 1, j) !== lab) t++; else if (at(i, j + 1) !== lab || at(i + 1, j) !== lab) t--;
+        let c = WALL[Math.max(0, Math.min(4, t))]; const g = G[j * RW + i];
+        if (g) c = DARK.map(v => v * .62); else if (j > 0 && G[(j - 1) * RW + i]) c = WALL[4]; else if (i > 0 && G[j * RW + i - 1]) c = WALL[Math.max(0, t - 1)];
+        const f = light(i, j); return [c[0] * f, c[1] * f, c[2] * f]; };
+      const wall = new Uint8ClampedArray(RW * RH * 4);
+      for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) { const lab = L[j * RW + i], o = (j * RW + i) * 4; let c;
+        if (lab === -1) { const up = at(i, j - 1), f = light(i, j) * (hash(i, j) < .3 ? .88 : 1); c = (up >= 0 ? DARK.map(v => v * .5) : DARK).map(v => v * f); }
+        else if (lab < 1000 && cut[lab].press) { const f = light(i, j) * (at(i, j - 1) !== lab || at(i, j - 2) !== lab ? .55 : 1); c = [20 * f, 16 * f, 13 * f]; }   // the hole behind a stone that can be pushed
+        else c = stonePx(lab, i, j);
+        wall[o] = c[0]; wall[o + 1] = c[1]; wall[o + 2] = c[2]; wall[o + 3] = 255; }
+      // each stone that can be pushed is its own picture, laid over its hole
+      for (let k = 0; k < cut.length; k++) { const q = cut[k]; if (!q.press) continue; const w = q.x1 - q.x0, h = q.y1 - q.y0, px = new Uint8ClampedArray(w * h * 4);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const I = q.x0 + i, Jj = q.y0 + j; if (at(I, Jj) !== k) continue; const c = stonePx(k, I, Jj), o = (j * w + i) * 4; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255; }
+        q.px = px; q.pw = w; q.ph = h; }
+      return RUB = { cut, wall, L, G, W: RW, H: RH };
+    }
+    const pc = (v, of) => +(v / of * 100).toFixed(3) + "%";
     function plaque() {
-      const s = C().STREET, opened = S().plaque.open, at = s.indexOf(A().man);
-      frame("plaque", `<div class="cr-stone plaque"><div class="cr-letters">${[...s].map((c, i) => /[A-Z]/.test(c) ? `<button class="cr-block${opened && i === at ? " in" : ""}" data-press="${i}" aria-label="Press the stone ${c}">${c}</button>` : c === "'" ? `<span class="cr-mark">'</span>` : `<span class="cr-gap"></span>`).join("")}</div>
-        <p class="cr-under">${esc(C().UNDER)}</p></div><p class="cr-note" role="status"></p>`, "Step back"); }
+      const opened = S().plaque.open, at = C().STREET.indexOf(A().man), W = rubble();
+      const box = q => `left:${pc(q.x0, RW)};top:${pc(q.y0, RH)};width:${pc(q.x1 - q.x0, RW)};height:${pc(q.y1 - q.y0, RH)}`;
+      const stones = W.cut.map(q => q.press
+        ? `<button class="cr-block${opened && q.i === at ? " in" : ""}" data-press="${q.i}" style="${box(q)}" aria-label="Press the stone ${q.ch}"><canvas width="${q.pw}" height="${q.ph}"></canvas></button>` : "").join("");
+      const under = W.cut.filter(q => q.word).map(q => `<span class="cr-word-cut">${esc(q.word)}</span>`).join(" ");
+      frame("plaque", `<div class="cr-rubble-scroll"><div class="cr-rubble" role="group" aria-label="${esc(C().STREET)}"><canvas class="cr-rubble-wall" width="${RW}" height="${RH}"></canvas>${stones}<p class="cr-under">${under}</p></div></div><p class="cr-note" role="status"></p>`, "Step back");
+      if (!el.querySelector) return;
+      const bg = el.querySelector(".cr-rubble-wall"), g = bg && bg.getContext && bg.getContext("2d"); if (g) g.putImageData(new ImageData(W.wall, RW, RH), 0, 0);
+      for (const b of el.querySelectorAll(".cr-block")) { const q = W.cut.find(q => q.i === +b.dataset.press), c = b.querySelector("canvas"), h = q && c.getContext && c.getContext("2d"); if (h) h.putImageData(new ImageData(q.px, q.pw, q.ph), 0, 0); }
+    }
     function pressSaid(r, b) { const n = el.querySelector(".cr-note"); if (!n) return;
       if (r === "right") { n.textContent = ""; if (b) b.classList.add("in"); setTimeout(() => open === "plaque" && away(), 2600); }
       else if (r === "wrong") { if (b) { b.classList.remove("push"); void b.offsetWidth; b.classList.add("push"); } n.textContent = "Somewhere in the stone, a bell rings once."; }
@@ -235,7 +318,7 @@
       const start = performance.now(); function stop() { cancelAnimationFrame(id); c.remove(); if (dusting && dusting.c === c) dusting = null; }
       dusting = { c, stop }; id = requestAnimationFrame(step);
     }
-    return { show, read, limit, away, paint, dust, get ids() { return readers.map(t => t.id); }, get count() { return readers.length; }, get showing() { return open; }, sheet: gSheet, shape };
+    return { show, read, limit, away, paint, dust, get ids() { return readers.map(t => t.id); }, get count() { return readers.length; }, get showing() { return open; }, sheet: gSheet, shape, rubble };
   }
   /* The floor maps are rows of runs (tools/build-floors.mjs): is a spot open ground? */
   const ROWS = new WeakMap();

@@ -226,21 +226,24 @@ body.in .relay-return{display:none!important}
 .cr-key{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;margin:10px 0}.cr-grid{display:grid;gap:4px}.cr-grid.g9{grid-template-columns:repeat(3,44px)}.cr-grid.g4{grid-template-columns:repeat(2,44px)}
 .cr-k{display:grid;justify-items:center;font-size:15px;padding:2px 0;background:none}.cr-k b{font-weight:400;color:#1a130c}.cr-k svg{display:block}.cr-key-title{text-align:center;font-style:italic}
 @media(max-width:600px){.cr-conf .cr-key{gap:18px}.cr-conf .cr-grid.g9{grid-template-columns:repeat(3,36px)}.cr-conf .cr-grid.g4{grid-template-columns:repeat(2,36px)}}
-.cr-letters{display:flex;justify-content:center;gap:2px;font-size:clamp(26px,6vw,64px);letter-spacing:.04em}.cr-letters button,.cr-letters span{background:none;border:0;color:#d8ccae;font:inherit;padding:0 .08em;text-shadow:0 2px 0 #000,0 -1px 0 rgba(255,255,255,.15);min-width:.6em}.cr-letters button{cursor:pointer}.cr-letters button:hover,.cr-letters button:focus-visible{color:#fff}
-.cr-stone.plaque{max-width:820px;margin:10vh auto 0;padding:30px clamp(10px,2.4vw,26px) 26px}
-/* the plaque's letters, each cut in its own dressed stone set in the wall, pushed in when pressed (Ric, 2026-12-04: "a
-   stone for each letter. So it looks like you push them in"): the right one stays in, a wrong one goes in and back out */
-.cr-stone.plaque .cr-letters{gap:clamp(3px,.7vw,8px);align-items:stretch;flex-wrap:nowrap}
-.cr-block{flex:0 1 auto;width:clamp(30px,8vw,76px);aspect-ratio:3/4;position:relative;cursor:pointer;color:#e2d6b8!important;font:inherit;padding:0!important;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,#7a6f5d,#544a3c 60%,#41392e)!important;
-  border:0!important;box-shadow:0 0 0 2px #15110c,inset 2px 2px 0 rgba(255,240,210,.18),inset -3px -4px 0 rgba(0,0,0,.45),3px 5px 0 #0d0a07;
-  text-shadow:-1px -1px 0 rgba(0,0,0,.85),1px 1px 0 rgba(255,236,200,.22)!important;transition:transform .45s cubic-bezier(.3,.6,.4,1),box-shadow .45s,filter .45s}
-.cr-block:hover,.cr-block:focus-visible{filter:brightness(1.12);outline:none}
-.cr-block.in{transform:scale(.9) translateY(2px);filter:brightness(.62);box-shadow:0 0 0 2px #15110c,inset 4px 6px 10px rgba(0,0,0,.85),inset -1px -1px 0 rgba(255,240,210,.08),0 0 0 #0d0a07;cursor:default}
+/* the plaque is the wall itself: rough stones drawn in the game's pixels (crown.js `rubble`), each letter cut in a stone of
+   its own you push in, and the words under it cut a word to a stone (Ric, 2026-12-04: "I want it to look like the wall
+   ... each stone gets a letter for the name", "Don't put letters on any cracks"). The right one stays in, a wrong one
+   goes in and back out. The letters are cut in the picture's own pixels (Ric: "Make the letter pixel art too"). */
+.cr.plaque .cr-in{max-width:none}
+/* on a phone the stones would be smaller than a finger, so the wall keeps a width and scrolls sideways, as the skull wall does */
+.cr-rubble-scroll{overflow-x:auto;margin:6vh -12px 0;padding:0 12px;-webkit-overflow-scrolling:touch}
+.cr-rubble{position:relative;width:max(560px,min(1000px,100%));aspect-ratio:240/104;margin:0 auto;container-type:inline-size;box-shadow:0 0 0 1px #0b0907}
+.cr-rubble canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.cr-block{position:absolute;background:none!important;border:0!important;padding:0!important;margin:0;cursor:pointer;transition:transform .45s cubic-bezier(.3,.6,.4,1),filter .45s;transform-origin:50% 50%}
+.cr-block canvas{filter:drop-shadow(.25cqw .35cqw 0 rgba(0,0,0,.55))}
+.cr-block:hover,.cr-block:focus-visible{filter:brightness(1.14);outline:none}
+.cr-block.in{transform:scale(.9);filter:brightness(.55);cursor:default}.cr-block.in canvas{filter:none}
 .cr-block.push{animation:crPush .9s ease}
-@keyframes crPush{0%{transform:none}25%,45%{transform:scale(.9) translateY(2px);filter:brightness(.62);box-shadow:0 0 0 2px #15110c,inset 4px 6px 10px rgba(0,0,0,.85),0 0 0 #0d0a07}100%{transform:none}}
-.cr-stone.plaque .cr-gap{width:clamp(8px,2vw,22px)}.cr-stone.plaque .cr-mark{align-self:center;color:#d8ccae;padding:0}
-.cr-under{margin:22px 0 0;color:#cbbf9f;font-size:clamp(13px,1.9vw,19px);letter-spacing:.14em;text-shadow:-1px -1px 0 #000,1px 1px 0 rgba(255,236,200,.15)}
+@keyframes crPush{0%{transform:none}25%,45%{transform:scale(.9);filter:brightness(.55)}100%{transform:none}}
+/* the words are cut into the wall's picture; this is them for a screen reader */
+.cr-under{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
+.cr.plaque .cr-note{text-align:center;margin-top:1em}
 /* dust and sand shaken down off the vault when the right stone goes in, run down the screen like the blood (view2d.js) */
 .cr-dust{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;image-rendering:pixelated}
 .cr-text{display:flex;flex-wrap:wrap;gap:12px 20px;line-height:1}.cr-word{display:inline-flex;gap:3px;align-items:flex-end}.cr-c{display:grid;justify-items:center;gap:2px}.cr-c input{width:26px;height:30px;text-align:center;border:0;border-bottom:1px solid #8a7a5c;background:none;color:#8a8278;font:20px "Jacques Francois",Georgia,serif;text-transform:uppercase;-webkit-user-select:text;user-select:text}.cr-c input.ink{color:#1c1814}
@@ -379,11 +382,13 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
 <script src="map/map-data.js"></script>
+<script src="rules/dmath.js"></script>
 <script src="rules/ground.js"></script>
 <script src="map/floors.js"></script>
 <script src="rules/mobs.js"></script>
 <script src="rules/crown.js"></script>
 <script src="rules/core.js"></script>
+<script src="rules/digger.js"></script>
 <script src="closeups/meta.js"></script>
 <script src="draw/closeup.js"></script>
 <script src="sounds/catalogue.js"></script>
@@ -441,6 +446,9 @@ fresh(); const DO = self.CatacombsMulti.actions(world); let net = null;
 /* Everything a person does to the world goes through here, by name (multi.js `actions`): alone it happens at once, as it
    always did; in a server it is sent and happens at the same step for everybody, and `done` hears what it came to. */
 function act(name, args = [], done) { if (net && net.role) return net.act(name, args, done); const r = DO[name](world.me, ...args); if (done) done(r); return r; }
+/* the ground dug off this thread, round him and round whoever is about to appear (rules/digger.js), so running about
+   does not stop the game for a piece of ground at a time (2026-12-04) */
+try { const digger = self.CatacombsDigger && CatacombsDigger(M, Catacombs.RULES); if (digger) self.catacombsDig = (w, p, extra) => digger.frame(w, p, extra); } catch (e) { console.error(e); }
 try { view = CatacombsView2D($("c"), $("o"), world, () => set); } catch (e) { console.error(e); }
 if (!view) { document.querySelector(".lead").textContent = "This needs WebGL, and this browser does not have it."; $("go").hidden = true; return; }
 papers = CatacombsPapers($("papers"), world, M.sheet, {
@@ -551,7 +559,7 @@ if (!self.CatacombsMulti || !self.CatacombsMulti.page) $("go").hidden = false;
    browser that can make one, the button is never shown and the game is as it was. ---- */
 net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, DO, changed: () => paintMulti(), drawn: () => drawnAt,
   /* a second world, never drawn or sent, that a guest plays its own movement on ahead of the host (multi.js `predict`) */
-  shadow: () => { const w = Catacombs.create(M, { above: true, game: 0 }); w.scale = M.scale; return w; },
+  shadow: () => { const w = Catacombs.create(M, { above: true, game: 0, levels: world.levels }); w.scale = M.scale; return w; },   // the same ground as the real world, so nothing is dug twice
   /* A background tab: the server's steps go on (a guest's too, or it would fall behind), with nobody's hands on the
      keys, and only what happened to you is kept for when you look again. */
   pump: dt => { advance(dt, { mx: 0, my: 0, look: null, busy: false }); const me = world.me.id, keep = world.events.filter(e => e.who === me && e.type !== "step" && e.type !== "sound"); world.events.length = 0; world.events.push(...keep); },

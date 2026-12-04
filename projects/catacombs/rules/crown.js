@@ -9,8 +9,9 @@
    What changes each game (KINGS-CROWN.md, Part 4) is drawn once from the game's number, so everybody on a server has
    the same answers: which skull, which second man, the cipher's key and which heap. Single player is as it was: none
    of the crown's places answer until somebody leads it. */
-(function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.CatacombsCrown = make(); })(typeof self !== "undefined" ? self : this, function () {
+(function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(require("./dmath.js")); else root.CatacombsCrown = make(root.CatacombsMath); })(typeof self !== "undefined" ? self : this, function (Dm) {
   "use strict";
+  const Math = Dm.math;   // the same maths on every device: rules/dmath.js
   const PRIZES = [
     { id: "crown", name: "The King's Crown", level: "Medium", line: "Taken from a king's coffin in 1786. Never seen again.", built: true },
     { id: "grail", name: "The Holy Grail", level: "Hard", line: "It needs no introduction." },
@@ -51,7 +52,10 @@
       for (let i = 25; i > 0; i--) { const j = Math.floor(h(10 + i) * (i + 1)); [key[i], key[j]] = [key[j], key[i]]; }
       // three different first letters off the plaque, and which of the three men is the second of his name
       const pool = "RUEDNF".split(""), first = pool.splice(Math.floor(h(3) * 6), 1)[0], second = pool.splice(Math.floor(h(40) * 5), 1)[0], third = pool[Math.floor(h(41) * 4)];
-      const two = Math.floor(h(42) * 3), men = [first, second, third].map((l, k) => ({ l, name: MEN[l], sur: SUR[k][0], mark: SUR[k][1], ii: k === two })), man = men[two].l;
+      // the second of his name is never the D: D for "the 2nd" is too easy a guess (Ric, 2026-12-04: "Make it so the 2nd
+      // can never be the letter D. That's a cop out lol"). A D may still be one of the other two.
+      const may = [first, second, third].map((l, k) => l === "D" ? -1 : k).filter(k => k >= 0), two = may[Math.floor(h(42) * may.length)];
+      const men = [first, second, third].map((l, k) => ({ l, name: MEN[l], sur: SUR[k][0], mark: SUR[k][1], ii: k === two })), man = men[two].l;
       return { count: c[0], countSaid: c[1], col: c[0] - 1, row, rowSaid: ROWS[row], men, two, man, name: MEN[man], key: key.join(""), heap: Math.floor(h(4) * 5), turn: Math.floor(h(5) * 4) };
     }
     function blank(game) {

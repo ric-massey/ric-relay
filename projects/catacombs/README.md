@@ -57,6 +57,8 @@ test/               the suites .github/checks.mjs runs
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/crown.js` | the King's Crown: the prize menu's choices, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
+| `rules/dmath.js` | sin, cos, atan2, exp, log, pow and hypot in + − × ÷ and √ only, so every device works a world out to the same bit; and `shuffle`. Every rules file starts `const Math = Dm.math` |
+| `rules/digger.js` | browser only: digs the ground in a worker, round you and round whoever is about to appear, so the game never stops to dig |
 | `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack, and floor 1 last (in the survey sheet's own box). **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
 | `map/floor-1.png` to `floor-4.png` | the carried maps, baked at 2580 × 1860 into compact indexed PNGs by `tools/build-map-images.py`. Generated from `floors.js`; never edit by hand |
 | `tools/build-map-images.py` | offline map painter; uses Pillow in a throwaway environment and the shipped Jacques Francois font. `--check` verifies reproducible output; the game has no new runtime dependency |
@@ -100,8 +102,10 @@ Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
+| `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
+| `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
 
-All eight suites run in `.github/checks.mjs` (`meet.mjs` is the separate manual measurement). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
+All ten suites run in `.github/checks.mjs` (`meet.mjs` is the separate manual measurement). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
 `/projects/catacombs/` to play; Web Audio needs a server, `file://` falls back to native Audio.
 
 ## How it plays: what Ric has settled (2026-11-30)
@@ -702,6 +706,22 @@ clock, the first 18 to 22 minutes after going down. Ric's answers, built the sam
 - **Rub against the walls and the buried man comes sooner** (Ric: "if they rubbed against walls they would be more
   likely"): brushing along the wall he feels you three times as fast as walking by it, and in the middle of a wide
   gallery a quarter as fast (it was by the wall or nothing).
+- **They come within 70 m, and running about does not stop the game** (2026-12-04; TODO Bugs, "The game freezes
+  while running around"). Measured first: on the second floor a step took 0.1 ms, but every 20 to 60 s one took 1 to 5
+  seconds, and going down a shaft one took most of a minute. All of it was the ground being dug: a 12 m piece takes
+  about 160 ms there, and somebody about to appear tried 1,500 spots over the whole of their district (a hundred metres
+  and more), each new piece dug on the spot; the Seven's nests were placed by trying ground all over the floor; and the
+  page dug a piece a frame round you. Now: everybody looks first beside their seat (6, 16, 32, 48 m out) before the
+  whole district (`spotIn`, `narrowIn`); the nests are placed from the ways and the quarry's own plan, digging nothing,
+  and each finds its tight spot only when somebody first comes near (`nestAt`); everybody comes within 70 m (`COME`,
+  `comes`) rather than 140 to 180, since nobody is stepped further than 60 m from a player and coming further off
+  showed nothing; between 60 and 70 m each waits for its own half second in eight, so a shaft into a crowd does not
+  make them all at once; and the page digs in a worker (`rules/digger.js`), seven pieces out round you, round the foot
+  of a shaft you stand by, and round whoever is about to come. In the browser, running a minute on the second floor
+  went from 16 stops over 0.3 s to 2 (0.13 and 0.4 s), and arriving from 11 s to about 1. Landing somewhere nothing
+  was dug ahead (going down a shaft you did not stand beside) still costs a second or two. `rules/digger.js` changes
+  nothing in the world: a piece made there is the piece the game would make, and two copies of a world can have dug
+  different pieces and still agree.
 - **What is left of the clock is a rest**: none of the four in the first 45 to 90 s after going down, nor 1.5 to 4
   minutes after a real scare. The wisp, the Borrowed and the red one keep their own looser clock; it used to stay five
   minutes clear of the next scare too, which there is no knowing now.
@@ -1212,11 +1232,29 @@ says only *Rue d'Enfer, one floor down.*; the crawl goes on to the cellar; the c
 and the candle. So:
 - **All three first names are drawn each game** from the plaque's letters (`draw` in `rules/crown.js`: `men`, `two`),
   and the one who is the second of his name is printed with **II** on the second page. His first letter is the answer
-  (`a.man`, as before). Every line that names them goes through `said(k)`, which fills `{0}`–`{2}` in `LINES`; the
+  (`a.man`, as before). **He is never the D** (same day, Ric: "Make it so the 2nd can never be the letter D. That's a
+  cop out lol"): D for "the 2nd" is the guess anybody would make, so `two` is drawn only from the men whose letter is
+  not D. A D can still be one of the other two. Every line that names them goes through `said(k)`, which fills `{0}`–`{2}` in `LINES`; the
   note's and papers' names read `men[0]`. A save from before has its answers drawn again on load.
 - **The plaque is a row of stones** (`.cr-block` in index.html): pressing one pushes it in; a wrong one comes back
   out, the right one stays in. Under it, cut in the wall: **THE FIRST LETTER OF THE 2ND** (`UNDER`). The right
   stone says nothing at all; the close-up closes after 2.6 s and the open slab is beside you.
+- **The plaque is the wall itself** (same day, Ric: "I want it to look like the wall.... like the picture I added but
+  each stone gets a letter for the name. And you can click the stones and the wall fits the style of the game. Don't
+  use this picture it was an example. The words underneath can go across a few stones or something. Don't put letters
+  on any cracks tho"). `rubble()` in `draw/crown.js` draws a rough stone wall in the game's pixels (240 × 104, scaled
+  up pixel for pixel, never a photograph): the cut stones are laid first, one per letter of RUE D'ENFER (the apostrophe
+  on a narrow one of its own) and one per word of *THE FIRST LETTER OF THE 2ND*, each a quad with rough corners, and
+  the rest of the wall is a Voronoi of rough stones round them, wider than they are tall, with pale mortar, lit along
+  their tops and shadowed beneath, and the torch's light falling off to the edges. Each letter stone is its own button
+  with its own picture over the dark hole it goes into, so pushing one shows the hole round it. On a phone the wall
+  keeps 560 px and scrolls sideways, as the skull wall does. The layout is fixed, the same every game.
+  Then (Ric: "Make the letter pixel art too and make it the same tan as the rest of the walls in the game please"):
+  the stones take the built wall's four tans from `view2d.js` (a stone is one of four tones, a step lighter along its
+  top and left, a step darker below), the joints its darkest; and the letters are cut in the picture's own pixels,
+  RUE D'ENFER in a 7 × 9 face with serifs at two wall pixels to one, the words in a plain 5 × 7 (`BIG`, `SMALL`), each
+  cut a dark groove with its lower lip catching the light. `test/crown.test.mjs` checks a stone for every letter, a
+  stone for every word, and that every cut pixel, and a pixel round it, is on its own stone and never on a joint.
 - **Sand and dust** run down the screen of everybody within 12 m (`dust` events, `dust()` in `draw/crown.js`): trickles
   of sand from a few cracks along the top, a first shower of grains, fine dust hanging in the air, on a grid four
   pixels a cell like the blood; six seconds, over the close-up and the game. Reduced motion shows only the dust, still.
@@ -1300,6 +1338,17 @@ the server thats available". So:
   - Still a round trip: swinging, searching and every other action, and everybody else's movement, which the guest
     sees as the host last said. `test/multi.test.mjs` holds a guest on a line whose reliable channel stalls for half a
     second at a time, and the walking ahead.
+- **A server made on a computer works on a phone** (2026-12-04, Ric: "is there anyway to make it so servers made by a pc
+  work on mobile too?"). Everybody runs the world on their own device, so every device has to work it out to the same
+  bit. + − × ÷ and √ come out the same everywhere; `Math.sin`, `cos`, `atan2`, `exp`, `pow`, `hypot` and `**` do not:
+  Chrome (V8) and every browser on an iPhone (Safari's engine) round them differently in the last bit. A world hosted
+  on a computer and joined from an iPhone came apart within seconds, and the guest was handed the whole world again
+  every two seconds. The rules now use `rules/dmath.js` instead (fdlibm's methods, written in + − × ÷ and √ only), and
+  the three places that shuffled with `sort(() => rnd() - .5)` use its `shuffle`, because how often a sort calls its
+  comparer is each engine's own business, and every extra call took a die off the world's dice. **Anything new in
+  `rules/` keeps to that: `Math.*` as usual (it is `dmath`'s there), never `**`, never a sort by dice**;
+  `test/dmath.test.mjs` reads the rules for all three. Not yet tried on Ric's own phone against his computer: that is
+  the check that settles it.
 - A page that stops getting frames (a background tab, or a covered window that still says it is visible) keeps a
   server's or a guest's steps going on a worker's clock, as KONDRITE does.
 - **You choose your colours before going in** (Ric, 2026-12-02: "before logging in you choose your colors. Shirt backpack

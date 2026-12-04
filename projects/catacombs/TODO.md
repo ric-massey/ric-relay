@@ -17,6 +17,10 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 - [x] **The Innocents slot is a gap in the skulls, not a chest; two wall torches; no rubbish at the wall** (Ric, 2026-12-04: "it needs its own design not a chest design", "Two torches either side", "Rubbish and trash is in the way of the innocents wall"). The slot shows no "That's everything" line (Ric: "I don't [want] the that's everything text"), and the torches stand just off the wall face with the flame where the light is: inside the rock they lit nothing.
 - [x] **The plaque made again** (Ric, 2026-12-04): a stone for each letter, pushed in; *THE FIRST LETTER OF THE 2ND* under it; the note only leads to the plaque; one of the three names (any, by game) has II and his initial is the answer; the right stone says nothing, and sand and dust run down the screen; behind the slab a room with a chest (map piece 2, the scrap, the candle) and bones to crawl under on to the cellar. Not yet: a sound of its own for the sand.
 
+- [x] **The plaque is the wall** (2026-12-04, Ric: "I want it to look like the wall ... each stone gets a letter for the name", "Don't put letters on any cracks"): a rubble wall in the game's pixels, a stone per letter to press, the words under it a word to a stone; then the letters cut in pixels and the stones the walls' own tan (Ric: "Make the letter pixel art too and make it the same tan as the rest of the walls"). README, "The plaque is the wall itself".
+
+- [x] **The 2nd is never D** (2026-12-04, Ric: "Make it so the 2nd can never be the letter D. That's a cop out lol"): the man with II is drawn only from those whose letter is not D.
+
 - [x] **Restore the original Innocents E prompt** (Ric, 2026-12-04): "E: look at the wall", original target, range and close-up; keep that wording after solving, with the requested searchable contents behind the solved wall.
 - [x] **Crown skull slot and paired papers** (Ric, 2026-12-04): ordinary timed search with clickable map piece and note, shared saved contents without duplication; remove the cipher description. Plain text paper choices appear above the backpack; the first opens left of it, the second hides it and takes its right-hand place. One close puts both away and returns to the backpack. Keep at most two open items, Jacques Francois type and existing paper styling (Ric clarified the sequence the same day).
 - [x] **Readable passage names and creases** (2026-12-04): names from the 1859 survey on floor 1; twice-size dark, paper-outlined lettering on floors 1 and 2, with labels kept apart. Floors 3 and 4 remain unnamed at Ric's request. All four now share the same fold creases (Ric: "2,3,4 also need the creases from folding").
@@ -40,11 +44,12 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did
 just before. Fixed ones move to the README with the fix, and come off this list.
 
+Fixed 2026-12-04 and moved to the README: **the game freezing while running around** (README, "They come within 70 m,
+and running about does not stop the game"), **a server made on a computer coming apart on a phone** (README, "Playing
+together"), and **mobs drawn as you**, which was already fixed on 2026-12-03 by the painter's ring of canvases
+(`person2d.js`) and had stayed on this list.
 
-- [ ] **The game freezes while running around** (2026-12-02: "running around a bunch the game did keep freezing and
-      that i thin was it loading in mobs"). Likely the residents being seated or spawned when you come near
-      (`claim`, `spotIn`, `nearAny` in `mobs.js` search thousands of spots at once). Measure first: time each tick
-      while walking a long route, find the spikes, then spread or precompute the work.
+
 - [ ] **The acolyte screams wrong** (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
       super weird … the sound is all fucked up"). That is the acolyte (candles, never attacks). Find which cue played
       as a scream and why; check it in the listening room.
@@ -52,10 +57,6 @@ just before. Fixed ones move to the README with the fix, and come off this list.
       The worst so far is **the stone footsteps** (Ric: "i think is the super annoying one"); he needs to hear more of
       the rest before saying which. A pass through `sounds/listen.html` with Ric, writing down each one that is wrong,
       is the way in.
-- [ ] **Mobs are sometimes drawn as you** (Ric, 2026-12-02: "the mobs sometimes just me. the last mob i found was the
-      skeletons and they were me and faced in the directions that i looked"). The skeletons showed your figure and
-      turned whichever way you looked, so a monster is being drawn with the player's own figure and facing. `?debug`
-      on the address numbers who the world holds near you, which should tell which monster it was.
 - [ ] **Mobs are too rare and too random** (2026-12-02: "I have ran into 2 that worked the way intended. but it takes
       me forever to even get to the point that im running into them and even then its random"). Measure how long a
       player walks before meeting each one, and which of them never showed up properly. Ties in with placing them

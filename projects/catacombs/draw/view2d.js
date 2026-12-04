@@ -520,7 +520,9 @@ void main(){
       if (DEBUG) debugDraw(p, gx, gy, MS);
       running(p, dt, W, H, t);
       // the ground he is about to need, here and at the foot of any shaft near him
-      l.ahead(p.x, p.y); const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1);
+      // (dug by the page's worker when it has one, rules/digger.js; else here, a piece a frame)
+      const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8);
+      if (root.catacombsDig) root.catacombsDig(world, p, sh2 ? [[sh2.to, sh2.x, sh2.y]] : []); else { l.ahead(p.x, p.y); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1); }
       return { px, sx: innerWidth / 2 + (p.x - cam.x) * px, sy: innerHeight / 2 + (p.y - cam.y) * px };
     }
     return { draw, cam, splash, toScreen: (x, y) => [innerWidth / 2 + (x - cam.x) * lastPx, innerHeight / 2 + (y - cam.y) * lastPx], hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };

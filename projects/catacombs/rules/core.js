@@ -4,10 +4,11 @@
    another person's game, can run on the same file. x is east, y is south,
    angles run clockwise from east. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ground.js"), require("./mobs.js"), require("./crown.js"));
-  else root.Catacombs = factory(root.CatacombsGround, root.CatacombsMobs, root.CatacombsCrown);
-})(typeof self !== "undefined" ? self : this, function (Ground, Mobs, Crown) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ground.js"), require("./mobs.js"), require("./crown.js"), require("./dmath.js"));
+  else root.Catacombs = factory(root.CatacombsGround, root.CatacombsMobs, root.CatacombsCrown, root.CatacombsMath);
+})(typeof self !== "undefined" ? self : this, function (Ground, Mobs, Crown, Dm) {
   "use strict";
+  const Math = Dm.math;   // the same maths on every device: rules/dmath.js
   const RULES = {
     body: 0.25,                       // m, half the width of the shoulders: 0.5 m across
     thin: 0.14,                       // m, half of him side on, with the pack off his back
@@ -167,7 +168,7 @@
   const beam = off => .62 * (1 - smooth(RULES.beam, RULES.beamEdge, off)) + .55 * Math.exp(-Math.pow(off / RULES.hot, 2));
 
   function create(map, opts = {}) {
-    const seed = opts.seed == null ? 1859 : opts.seed, S = map.scale, levels = Ground.create(map, seed, RULES), END = Ground.END;
+    const seed = opts.seed == null ? 1859 : opts.seed, S = map.scale, levels = opts.levels || Ground.create(map, seed, RULES), END = Ground.END;   // `levels`: the ground of another world of the same map, shared (a guest's copy for walking ahead, multi.js `predict`: the ground is the same, so it is dug once)
     // the tunnels are fixed; what is lying in them is this world's own
     let game = opts.game == null ? seed : opts.game;   // `let`: a world joined over the network takes the host's (load)
     const ramp = { top: map.ramp.top.map(v => v / S), at: map.ramp.switch.map(v => v / S) }, end = map.ramp.end.map(v => v / S);
@@ -935,7 +936,7 @@
       flat: p => beams(p) && p.lamp && cellOf(p) <= 0 && !p.out,
       lightsNear: (p, r) => lights(p).some(o => o.i > .1 && Math.hypot(o.x - p.x, o.y - p.y) < r),
       /* the red one hides what he took in something searchable within r, else under whatever is there */
-      hide: (L, x, y, r, t) => { const o = levels[L].around(x, y, r).filter(o => o.search && Math.hypot(o.x - x, o.y - y) < r).sort(() => rnd() - .5)[0];
+      hide: (L, x, y, r, t) => { const o = Dm.shuffle(levels[L].around(x, y, r).filter(o => o.search && Math.hypot(o.x - x, o.y - y) < r), rnd)[0];
         if (o) { const b = box(o); let k = b.slots.findIndex((s, i) => !s && i >= b.shown); if (k < 0) { b.slots.push(null); k = b.slots.length - 1; } b.slots[k] = t; searched.delete(o.id); return o; }
         dropped.push({ kind: "item", id: "d" + t.id + ":red", what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); return null; },
       setAt: (L, x, y) => levels[L].Q ? levels[L].Q.setAt(x, y) : null, box: L => Ground.LEVELS[L].box, leaveOff,

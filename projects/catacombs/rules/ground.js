@@ -16,10 +16,11 @@
    dug out, so it is stone in the distance field, and bodies, light and shadow
    all go round it without being told. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.CatacombsGround = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./dmath.js"));
+  else (root.CatacombsGround = factory(root.CatacombsMath)).source = String(factory);   // its own text, for rules/digger.js's worker
+})(typeof self !== "undefined" ? self : this, function (Dm) {
   "use strict";
+  const Math = Dm.math;   // the same maths on every device: rules/dmath.js
   const C = 96, PAD = 36, N = C + PAD * 2, FAR = 4;        // cells to a piece, the margin it is worked out with
   const UNKNOWN = 9;
   const SG = 13;                                          // the lattice shafts are dug on, on every level
@@ -262,7 +263,7 @@
       return o;
     }
     if (c.place === "wrong") {
-      const r = Math.hypot(u, v), a = Math.atan2(v, u), m = Math.floor(r / 6), s = r * a, rib = Math.max(0, Math.cos(s / 1.6 * 6.2832)) ** 6;
+      const r = Math.hypot(u, v), a = Math.atan2(v, u), m = Math.floor(r / 6), s = r * a, rib = Math.pow(Math.max(0, Math.cos(s / 1.6 * 6.2832)), 6);
       const ring = Math.abs(r - Math.round(r / 6) * 6) - (.95 - .3 * rib), am = c.s2 * 6.2832 + m * 2.4, spoke = Math.cos(a - am) > 0 ? r * Math.abs(Math.sin(a - am)) - .75 : 9;
       return Math.max(Math.min(ring, spoke, r - 3.2), r - c.w);
     }
@@ -320,7 +321,7 @@
       const P = 7 + 2.5 * c.s1, U = u + (noise(u * .1, v * .1, c.salt + 13) - .5) * 4, V = v + (noise(u * .1, v * .1, c.salt + 14) - .5) * 4;
       const I = Math.floor(U / P), J = Math.floor(V / P), pt = (i, j) => [(i + .15 + .7 * h32(i, j, c.salt + 15)) * P, (j + .15 + .7 * h32(i, j, c.salt + 16)) * P];
       let best = 1e9, bi = 0, bj = 0;
-      for (let j = J - 1; j <= J + 1; j++) for (let i = I - 1; i <= I + 1; i++) { const p = pt(i, j), d = (U - p[0]) ** 2 + (V - p[1]) ** 2; if (d < best) { best = d; bi = i; bj = j; } }
+      for (let j = J - 1; j <= J + 1; j++) for (let i = I - 1; i <= I + 1; i++) { const p = pt(i, j), d = Math.pow((U - p[0]), 2) + Math.pow((V - p[1]), 2); if (d < best) { best = d; bi = i; bj = j; } }
       const p1 = pt(bi, bj); let e = 1e9;
       for (let j = bj - 2; j <= bj + 2; j++) for (let i = bi - 2; i <= bi + 2; i++) { if (i === bi && j === bj) continue; const p = pt(i, j), dx = p[0] - p1[0], dy = p[1] - p1[1], L = Math.hypot(dx, dy) || 1e-6; e = Math.min(e, ((p[0] + p1[0]) / 2 - U) * dx / L + ((p[1] + p1[1]) / 2 - V) * dy / L); }
       return Math.abs(e) - .52 - .35 * noise(U * .18, V * .18, c.salt + 17);
@@ -467,7 +468,7 @@
     const centre = (I, J) => { const key = I * 100003 + J; let c = centres.get(key); if (!c) { const x = (I + .1 + .8 * h32(I, J, S + 300)) * CG, y = (J + .1 + .8 * h32(I, J, S + 301)) * CG, set = setAt(x, y), kind = pick(KINDS[set], h32(I, J, S + 302)), D = DISTRICTS[kind];
       const place = kind === "bones" ? (PL ? "ossuary" : "lattice") : PL ? pick(PL[set], h32(I, J, S + 304)) : "lattice";
       c = { I, J, x, y, set, kind, D, place, ang: h32(I, J, S + 305) * Math.PI / 2, s1: h32(I, J, S + 306), s2: h32(I, J, S + 307), salt: S + 500 + I * 7 + J * 13,
-        w: kind === "bones" ? 8 + 22 * h32(I, J, S + 303) : place === "wrong" ? 15 + 9 * h32(I, J, S + 303) : place === "galleries" ? 10 + 80 * h32(I, J, S + 303) ** 3 : PL ? 10 + 75 * h32(I, J, S + 303) ** 3 : 10 + 150 * h32(I, J, S + 303) ** 3 }; centres.set(key, c); if (centres.size > 4000) centres.delete(centres.keys().next().value); } return c; };
+        w: kind === "bones" ? 8 + 22 * h32(I, J, S + 303) : place === "wrong" ? 15 + 9 * h32(I, J, S + 303) : place === "galleries" ? 10 + 80 * Math.pow(h32(I, J, S + 303), 3) : PL ? 10 + 75 * Math.pow(h32(I, J, S + 303), 3) : 10 + 150 * Math.pow(h32(I, J, S + 303), 3) }; centres.set(key, c); if (centres.size > 4000) centres.delete(centres.keys().next().value); } return c; };
     function district(x, y) {
       const ck = Math.floor(x / 2) * 100003 + Math.floor(y / 2); let got = cache.get(ck); if (got) return got;
       got = exact(Math.floor(x / 2) * 2 + 1, Math.floor(y / 2) * 2 + 1); cache.set(ck, got); if (cache.size > 60000) cache.delete(cache.keys().next().value); return got;   // the square's middle, so the answer never depends on which spot in it was asked first
@@ -479,7 +480,7 @@
       const I0 = Math.floor(qx / CG), J0 = Math.floor(qy / CG); let bd = 1e18;
       // a wrong place is a perfect circle cut out of whatever was there, not a district with a ragged edge like the rest
       let odd = null;
-      for (let J = J0 - 3; J <= J0 + 3; J++) for (let I = I0 - 3; I <= I0 + 3; I++) { const c = centre(I, J); if (c.place === "wrong") { if (len(c.x - x, c.y - y) < c.w + 1.5) odd = c; continue; } const d = (c.x - qx) ** 2 + (c.y - qy) ** 2 - c.w * c.w; if (d < bd) { bd = d; got = c; } }
+      for (let J = J0 - 3; J <= J0 + 3; J++) for (let I = I0 - 3; I <= I0 + 3; I++) { const c = centre(I, J); if (c.place === "wrong") { if (len(c.x - x, c.y - y) < c.w + 1.5) odd = c; continue; } const d = Math.pow((c.x - qx), 2) + Math.pow((c.y - qy), 2) - c.w * c.w; if (d < bd) { bd = d; got = c; } }
       if (odd) got = odd;
       return got;
     }
@@ -664,7 +665,7 @@
         let r = R(k, 2) * total, f = segs[segs.length - 1]; for (const q of segs) { r -= q.L; if (r < 0) { f = q; break; } }
         const t = .06 + .88 * R(k, 3), px = f.x0 + (f.x1 - f.x0) * t, py = f.y0 + (f.y1 - f.y0) * t;
         if (P.rock && noise(px * .011, py * .011, S + 710) < P.rock) continue;
-        const turn = (R(k, 4) < .5 ? 1 : -1) * (Math.PI / 2 + (R(k, 5) - .5) * P.skew), L = P.len[0] + (P.len[1] - P.len[0]) * R(k, 6) ** 1.5;
+        const turn = (R(k, 4) < .5 ? 1 : -1) * (Math.PI / 2 + (R(k, 5) - .5) * P.skew), L = P.len[0] + (P.len[1] - P.len[0]) * Math.pow(R(k, 6), 1.5);
         const o = add(px, py, f.a + turn, L, segs.length < P.mains ? P.main : P.half[0] + (P.half[1] - P.half[0]) * R(k, 7), f); if (o) total += o.L;
       }
       /* A street of the fourth floor: walls as uneven as the sheet's; and the first, like the long one down the sheet's
@@ -720,13 +721,13 @@
            rock allowed, ragged at the edge, often running into each other and over a street. The sheet is mostly
            these, strung along its galleries. */
         for (let k = 0; k < P.workings; k++) {
-          const Rr = 8 + 10 * R(k, 30) ** 1.3, el = 1 + .9 * R(k, 34), o = spot(2000 + k, Rr * 1.2 * el, f => f.half + Rr * (.3 + .4 * R(k, 33)), 400, true); if (!o) continue;
+          const Rr = 8 + 10 * Math.pow(R(k, 30), 1.3), el = 1 + .9 * R(k, 34), o = spot(2000 + k, Rr * 1.2 * el, f => f.half + Rr * (.3 + .4 * R(k, 33)), 400, true); if (!o) continue;
           const Pp = 5 + 2 * R(k, 31), sal = S + 740 + k;
           const sdf = (x, y) => { const [u, v] = local(o, x, y), d = len(u / el, v) || 1e-6; let e = d - Rr * (.62 + .55 * noise(u / el / d * 1.3 + k * 5, v / d * 1.3 + 9, sal) + .2 * noise(u / el / d * 4 + 3, v / d * 4 + k, sal + 1));
             e += (noise(x * .5, y * .5, sal + 2) - .5) * .5;
             const i0 = Math.round(u / Pp), j0 = Math.round(v / Pp);
             for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { if (h32(i, j, sal) < .3) continue;
-              const px = i * Pp + (h32(i, j, sal + 3) - .5) * 2.2, py = j * Pp + (h32(i, j, sal + 4) - .5) * 2.2, rr = .7 + 1.5 * h32(i, j, sal + 5) ** 2, dd = len(u - px, v - py) || 1e-6;
+              const px = i * Pp + (h32(i, j, sal + 3) - .5) * 2.2, py = j * Pp + (h32(i, j, sal + 4) - .5) * 2.2, rr = .7 + 1.5 * Math.pow(h32(i, j, sal + 5), 2), dd = len(u - px, v - py) || 1e-6;
               e = Math.max(e, rr * (1 + .45 * (noise((u - px) / dd * 1.2 + i, (v - py) / dd * 1.2 + j, sal + 6) - .5)) - dd); }
             return e; };
           const f = { kind: "working", n: k, x: o.cx, y: o.cy, r: Rr * 1.2 * el, b: [o.cx - Rr * 1.3 * el, o.cy - Rr * 1.3 * el, o.cx + Rr * 1.3 * el, o.cy + Rr * 1.3 * el], sdf, metres: Math.PI * Rr * Rr * 2 / Pp * .6, things: [] };
@@ -1041,7 +1042,9 @@
       const key = (ci, cj) => (ci + 32768) * 65536 + (cj + 32768);
       function piece(ci, cj) {
         const k = key(ci, cj); if (k === lastK) return last;
-        let p = pieces.get(k); if (!p) { p = make(ci, cj); pieces.set(k, p); if (pieces.size > 500) pieces.delete(pieces.keys().next().value); }
+        // kept in the order they were last used, so the ones dropped past 500 are the ones furthest behind, never the ground
+        // underfoot (first made, first dropped had a long walk drop the pieces round you and dig them again)
+        let p = pieces.get(k); if (!p) { p = make(ci, cj); pieces.set(k, p); if (pieces.size > 500) pieces.delete(pieces.keys().next().value); } else { pieces.delete(k); pieces.set(k, p); }
         lastK = k; last = p; return p;
       }
       const at = (arr, i, j) => { const ci = Math.floor(i / C), cj = Math.floor(j / C), p = piece(ci, cj); return p[arr][(j - cj * C + PAD) * N + i - ci * C + PAD]; };
@@ -1062,6 +1065,16 @@
         for (let q = 0; q <= r; q++) for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) if (Math.max(Math.abs(i), Math.abs(j)) === q && !pieces.has(key(ci + i, cj + j))) { piece(ci + i, cj + j); return true; }
         return false;
       }
+      /* For digging somewhere else (a browser's worker, rules/digger.js): which pieces round x, y are not made yet,
+         nearest first, as [ci, cj]; and taking one made elsewhere. A piece is the same wherever it is made, from the
+         seed, the floor and which gates are open, so one put here is the one `piece` would have made; `version` says
+         whether a gate moved while it was being made, and then it is thrown away. */
+      function want(x, y, r = 2) {
+        const ci = Math.floor(x / cell / C), cj = Math.floor(y / cell / C), out = [];
+        for (let q = 0; q <= r; q++) for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) if (Math.max(Math.abs(i), Math.abs(j)) === q && !pieces.has(key(ci + i, cj + j))) out.push([ci + i, cj + j]);
+        return out;
+      }
+      function put(ci, cj, p, v) { const k = key(ci, cj); if (v !== version || pieces.has(k)) return false; pieces.set(k, p); if (pieces.size > 500) pieces.delete(pieces.keys().next().value); return true; }
       /* What the seed put down here: shafts, and what stands in the rooms. */
       function around(x, y, r) {
         const o = [];
@@ -1087,7 +1100,7 @@
         for (const f of Q.features(x - r, y - r, x + r, y + r)) if (f.kind === "way") for (let q = 0; q * 12 < f.L; q++) { const t = (q * 12 + 6) / f.L; if (t > 1) break; const px = f.x0 + (f.x1 - f.x0) * t, py = f.y0 + (f.y1 - f.y0) * t; if (Math.hypot(px - x, py - y) < r && !known(px, py)) o.push({ i: 50000 + f.n, j: q, x: px, y: py, room: 0, thing: null }); }
         return o; }
       levels0.push({ unknownAt: (x, y) => !known(x, y) });
-      return { name: st.name, index: li, style: st, cell, src, downs, low: (x, y) => Q.low(x, y), known, dist, away, ray, tight, nearTight, at, piece, ahead, around, crossings, carry, Q, gate, shut, get version() { return version; }, get made() { return pieces.size; } };
+      return { name: st.name, index: li, style: st, cell, src, downs, low: (x, y) => Q.low(x, y), known, dist, away, ray, tight, nearTight, at, piece, make, ahead, want, put, around, crossings, carry, Q, gate, shut, get version() { return version; }, get made() { return pieces.size; } };
     });
     return levels;
   }

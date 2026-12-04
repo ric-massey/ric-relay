@@ -21,8 +21,9 @@
 
    The two halves: `Lockstep` (no network, no page — test/multi.test.mjs drives a host and two guests over a pretend
    wire) and `page`, the lobby and the wire, which only a browser has.                                            */
-(function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.CatacombsMulti = make(); })(typeof self !== "undefined" ? self : this, function () {
+(function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(require("./dmath.js")); else root.CatacombsMulti = make(root.CatacombsMath); })(typeof self !== "undefined" ? self : this, function (Dm) {
   "use strict";
+  const Math = Dm.math;   // the same maths on every device: rules/dmath.js
   const DT = 1 / 120, CHECK = 240, PACE = ["walk", "hurry", "careful"], IDLE = [0, 0, null, 0, 0], CHUNK = 48000, MAX = 5;   // five to a server at most, the host included (Ric, 2026-12-03: "a max of 5 people to a map to prevent lag")
   /* A guest's world got there one frame at a time on the reliable channel, which keeps order: one lost packet held
      every step behind it until it was sent again, a fifth of a second to a second on wifi, and the host never waits

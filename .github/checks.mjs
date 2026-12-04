@@ -71,6 +71,8 @@ const SUITES = [
   ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list and cached named maps', ['projects/catacombs/test/page.test.mjs']],
   ['catacombs recorded sound, listening room and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
   ['catacombs multiplayer: a saved world goes on exactly as the original', ['projects/catacombs/test/save.test.mjs']],
+  ['catacombs multiplayer: the same maths on a computer and a phone (no engine trig, no **, no sorting by dice)', ['projects/catacombs/test/dmath.test.mjs']],
+  ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['projects/catacombs/test/digger.test.mjs']],
   ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],
   ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['projects/catacombs/test/weapons.test.mjs']],
   ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['projects/catacombs/test/monsters.test.mjs']],

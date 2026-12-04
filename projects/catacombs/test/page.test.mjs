@@ -243,7 +243,7 @@ function pack(reduced = true, model = null, extra = {}) {
 /* ---- the close-ups and every script parse ----  the pictures are the mockup's (make-closeups.mjs), and a script that
    does not parse leaves the page saying it needs WebGL, which no other test here would notice (it happened, 2026-12-01) */
 { let same = true; try { execFileSync('node', [fileURLToPath(at('tools/make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
-  const bad1 = ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'draw/closeup.js', 'sounds/sounds.js', 'sounds/sound-scene.js', 'sounds/catalogue.js', 'draw/things2d.js', 'draw/person2d.js', 'draw/view2d.js', 'draw/graffiti.js', 'draw/papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
+  const bad1 = ['rules/dmath.js', 'rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'draw/closeup.js', 'sounds/sounds.js', 'sounds/sound-scene.js', 'sounds/catalogue.js', 'draw/things2d.js', 'draw/person2d.js', 'draw/view2d.js', 'draw/graffiti.js', 'draw/papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
   ok(!bad1.length, `every script the page loads parses (${bad1.join(', ') || 'all'})`); }
 /* a letter read beside the open pack, and the map, notebook and sketchbook put back into the pack they came out of
    (Ric, 2026-12-03: "letters should open next to the backpack", "when exiting map or scratchpaper it should go to the backpack first") */
