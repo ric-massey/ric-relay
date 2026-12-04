@@ -1,4 +1,4 @@
-/* The backpack and what is in it: the 1859 sheet, folded; a notebook; a sketch
+/* The backpack and what is in it: four folding maps bound in one book; a notebook; a sketch
    book; batteries. And the same sheet opened up above ground, to choose a way
    in. All of it is held in the light of his flashlight, which here goes where
    the mouse does, so nothing can be read in the dark. The world goes on while
@@ -23,7 +23,8 @@
       r(4, 78, 26, 3, "#3a2416"); r(160, 78, 26, 3, "#3a2416"); for (let i = 5; i < 29; i += 4) { r(i, 82, 2, 1, "#c29a62"); r(i + 156, 82, 2, 1, "#c29a62"); }
       for (let n = 0; n < 160; n++) { const a = 16 + hash(n, 1) * 158 | 0, b = 118 + hash(n, 2) * 26 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
     }),
-    map: () => art(62, 74, ({ r, solid, box, hash }) => { solid(box(4, 2, 54, 70, 1), PAPER, "#4a3c26", .06); for (let n = 0; n < 26; n++) { let a = 8 + hash(n, 1) * 46 | 0, b = 6 + hash(n, 2) * 60 | 0; const c = n % 4 === 0 ? "#9b3a32" : n % 4 === 1 ? "#cf9f3c" : "#7d705a"; for (let k = 0; k < 9; k++) { if (a > 6 && a < 55 && b > 4 && b < 68) r(a, b, n % 4 === 1 ? 2 : 1, n % 4 === 1 ? 2 : 1, c); hash(n, k + 9) < .5 ? a++ : b += hash(n, k + 30) < .5 ? 1 : -1; } } r(31, 3, 1, 68, "#a8966e"); r(32, 3, 1, 68, "#f6efd8"); r(5, 36, 52, 1, "#a8966e"); r(5, 37, 52, 1, "#f6efd8"); r(18, 52, 2, 2, "#6a1712"); r(22, 56, 2, 2, "#6a1712"); r(20, 54, 2, 2, "#6a1712"); r(22, 52, 2, 2, "#6a1712"); r(18, 56, 2, 2, "#6a1712"); }),
+    // A bound collection of fold-out maps, matching the book that opens (Ric, 2026-12-03).
+    map: () => art(62, 74, ({ r, solid, box }) => { solid(box(8, 3, 48, 66, 3), DARK, "#180f09"); solid(box(13, 6, 42, 59, 1), PAPER, "#4a3c26"); solid(box(3, 1, 48, 66, 3), LEATHER, "#180f09"); r(9, 2, 2, 63, "#4a2d18"); r(12, 3, 1, 60, "#b28a54"); for (let j = 7; j < 63; j += 7) r(5, j, 4, 1, "#b28a54"); solid(box(17, 13, 27, 36, 2), PAPER, "#4a3c26"); r(30, 14, 1, 33, "#a8966e"); r(18, 30, 25, 1, "#a8966e"); for (const [x, y] of [[23, 22], [35, 38]]) { r(x - 2, y - 2, 5, 1, "#1e3a5a"); r(x - 2, y + 2, 5, 1, "#1e3a5a"); r(x - 2, y - 1, 1, 3, "#1e3a5a"); r(x + 2, y - 1, 1, 3, "#1e3a5a"); r(x, y, 1, 1, "#1e3a5a"); } r(51, 12, 6, 5, "#6d3226"); r(51, 25, 6, 5, "#555d3a"); r(51, 38, 6, 5, "#33536a"); r(51, 51, 6, 5, "#947540"); }),
     notes: () => art(50, 66, ({ r, solid, box }) => { solid(box(8, 4, 38, 60, 1), PAPER, "#4a3c26"); solid(box(4, 2, 40, 60, 3), RED, "#1d0907"); r(9, 3, 2, 58, "#3b110e"); r(17, 14, 20, 12, "#dccfae"); r(17, 14, 20, 1, "#efe6cb"); r(19, 18, 14, 1, "#6b5c44"); r(19, 21, 10, 1, "#6b5c44"); r(36, 2, 2, 60, "#2a0d0a"); }),
     draw: () => art(64, 58, ({ r, solid, box }) => { solid(box(6, 6, 54, 48, 1), PAPER, "#4a3c26"); solid(box(2, 4, 54, 48, 2), GREEN, "#12150f"); for (let j = 7; j < 50; j += 5) { r(2, j, 6, 2, "#1a1a18"); r(2, j, 6, 1, "#9c988c"); } for (const [a, b, u, v] of [[18, 18, 24, 1], [18, 18, 1, 16], [41, 18, 1, 9], [30, 27, 12, 1], [30, 27, 1, 12], [18, 34, 12, 1]]) r(a, b, u, v, "#c8cfb8"); for (let k = 0; k < 30; k++) { r(28 + k, 50 - k, 3, 2, k < 3 ? "#2a2724" : k < 6 ? "#d8b98a" : "#c08a2c"); r(28 + k, 49 - k, 2, 1, k < 6 ? "#e8d2ae" : "#e0ad4c"); } }),
     // a stick of chalk, the colour of his coat
@@ -83,14 +84,14 @@
   function Papers(el, world, sheet, hooks) {
     el.innerHTML = `
       <div class="pp-pack" hidden><div class="pp-find" hidden><div class="pp-in"></div><h2></h2><div class="pp-slots"></div><p role="status"></p></div><div class="pp-bag"><div class="pp-pic" data-p="bag"></div>
-        <button class="pp-it" data-o="map" style="left:15%;top:5%;width:30%"><div class="pp-pic" data-p="map"></div><span>Map</span></button>
+        <button class="pp-it" data-o="map" style="left:15%;top:5%;width:30%"><div class="pp-pic" data-p="map"></div><span>Maps</span></button>
         <button class="pp-it" data-o="notes" style="left:43%;top:12%;width:21%"><div class="pp-pic" data-p="notes"></div><span>Notebook</span></button>
         <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
-      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by blue circles with a dot"></svg>
+      <div class="pp-map" hidden><div class="pp-mapcase" role="group" aria-label="Book of four unfolding maps"><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div>
         <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
-        <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div>
+        <div class="pp-mapnav" role="group" aria-label="Turn map pages"><button class="pp-map-prev" aria-label="Previous floor map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pp-map-caption"><span class="pp-map-floor" role="status" aria-live="polite">Floor 1</span><small class="pp-map-count">1 / 4</small><small class="pp-map-swipe">Swipe right for next · Left to go back</small></div><button class="pp-map-next" aria-label="Next floor map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
         <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
       <div class="pp-book" hidden><div class="pp-cover">
         <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
@@ -99,7 +100,7 @@
       <button class="pp-close">Put away</button>`;
     const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), inn = $(".pp-inn"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), text = $("textarea"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), shut = $(".pp-close");
     el.querySelectorAll("[data-p]").forEach(d => d.append(pics[d.dataset.p]()));
-    let open = null, z = 1, x = 0, y = 0, tool = "pencil", page = 0, line = null, closing = 0, mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my;
+    let open = null, z = 1, homeZ = 1, x = 0, y = 0, pageDrag = 0, swipe = null, tool = "pencil", page = 0, line = null, closing = 0, mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my;
     let data = { text: "", pages: Array.from({ length: PAGES }, () => []) };
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.text === "string" && Array.isArray(d.pages)) { data.text = d.text; d.pages.slice(0, PAGES).forEach((p, i) => { if (Array.isArray(p)) data.pages[i] = p.filter(s => s && Array.isArray(s.p)); }); } } catch (e) {}
     text.value = data.text; let later = 0; const save = () => { clearTimeout(later); later = 0; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }, keep = () => { clearTimeout(later); later = setTimeout(save, 300); };
@@ -109,16 +110,9 @@
 
     /* ---- the map ---- */
     const PW = 1290, PH = 930;                               // the sheet's size on screen at 1:1
-    const onSheet = (a, b) => [(a - sheet.x) / sheet.w * PW, (b - sheet.y) / sheet.h * PH];
-    /* Ric, 2026-12-03: mark the ways into floor 2 just like floors 2–4: a blue ring with a dot. Read the actual
-       shafts and the top of the sloping descent, never a second list of positions. The ninth shaft is included now.
-       This sits over the survey, so the generated map and its original drawing stay untouched. */
-    const downsMap = $(".pp-downs"), downs = [...(world.levels && world.levels[0].downs || [])];
-    if (world.ramp && world.ramp.top) downs.push({ id: "ramp", x: world.ramp.top[0], y: world.ramp.top[1] });
-    downsMap.innerHTML = `<title>Blue circles with a dot: ways down to Floor 2</title>${downs.map(s => {
-      const [x, y] = onSheet(s.x * world.scale, s.y * world.scale);
-      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="6.5"/><circle class="pp-down-ring" r="5"/><circle class="pp-down-dot" r="1.8"/></g>`;
-    }).join("")}<g class="pp-down-key"><rect x="12" y="10" width="210" height="24" rx="2"/><text x="18" y="26">Blue ring with a dot: to Floor 2</text></g>`;
+    // map/floor1.svg includes the marked survey, its legend and a paper margin. Keep markers on that same drawing.
+    const BASE = { x: -24, y: -48, w: 1338, h: 1002 };
+    const onSheet = (a, b) => [((a - sheet.x) / sheet.w * PW - BASE.x) / BASE.w * PW, ((b - sheet.y) / sheet.h * PH - BASE.y) / BASE.h * PH];
     /* ---- unfolding it ----
        Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make
        the animation smooth and realistic". The sheet is a packet in the middle of the screen, a quarter wide and half
@@ -139,18 +133,37 @@
       const h = FH + FH * Math.max(0, cosB), k0 = stage(t, 0, .2);
       rise.style.transform = `translate(${PW / 2 - (lo + hi) / 2}px,${PH / 2 - h / 2}px) scale(${.9 + .1 * k0})`; rise.style.opacity = k0.toFixed(3);
     }
-    function flat() { uf = -1; for (const c of cols) c.style.transform = ""; for (const p of lows) p.style.transform = ""; for (const s of el.querySelectorAll(".pp-pan .sh,.pp-pan .shb")) s.style.opacity = 0; rise.style.transform = rise.style.opacity = ""; map.classList.add("flat"); }
+    function flat() { uf = -1; for (const c of cols) c.style.transform = ""; for (const p of lows) p.style.transform = ""; for (const s of el.querySelectorAll(".pp-pan .sh,.pp-pan .shb")) s.style.opacity = 0; rise.style.transform = rise.style.opacity = ""; map.classList.add("flat"); mapCase.classList.remove("turn-next", "turn-prev"); }
     function unfold() { map.classList.remove("flat", "out"); foldBeat = 0; if (matchMedia("(prefers-reduced-motion:reduce)").matches) { if (hooks.sound) hooks.sound("paper-fold"); return flat(); } uf = 0; fold(0); }
     for (const e of world.entrances) { const b = document.createElement("button"), [a, d] = onSheet(e.px, e.py); b.className = "pp-way"; b.style.left = a + "px"; b.style.top = d + "px"; b.innerHTML = "<i></i><span></span>"; b.lastChild.textContent = e.name; if (a > PW * .8 || e.id === "catacombes") b.classList.add("left"); b.onclick = () => { if (open === "choose") hooks.enter(e.id); }; $(".pp-ways").append(b); }
-    const place = () => { paper.style.transform = `translate(${x}px,${y}px) scale(${z})`; paper.style.setProperty("--k", 1 / Math.pow(z, .8)); };
-    function keepIn() { const m = 120; x = Math.min(innerWidth - m, Math.max(m - PW * z, x)); y = Math.min(innerHeight - m, Math.max(m - PH * z, y)); }
+    const viewBox = () => { const r = hold.getBoundingClientRect(); return { left: r.left, top: r.top, w: r.width || innerWidth, h: r.height || innerHeight }; };
+    const place = () => { paper.style.transform = `translate(${x + pageDrag}px,${y}px) scale(${z})`; paper.style.setProperty("--k", 1 / Math.pow(z, .8)); };
+    function frameMap() { const v = viewBox(); homeZ = Math.min(1.15, v.w * .96 / PW, v.h * .94 / PH); z = homeZ; x = (v.w - PW * z) / 2; y = (v.h - PH * z) / 2; place(); }
+    function keepIn() { const v = viewBox(), m = Math.min(80, v.w * .2, v.h * .2); x = Math.min(v.w - m, Math.max(m - PW * z, x)); y = Math.min(v.h - m, Math.max(m - PH * z, y)); }
     function spot(p) { return onSheet(p.x * world.scale, p.y * world.scale); }
     const P = new Map();
-    hold.onpointerdown = e => { if (e.target.closest(".pp-way") && open === "choose") return; if (inking && !P.size && e.button === 0 && map.classList.contains("flat")) penDown(e); else if (pen1) penStop(true); P.set(e.pointerId, [e.clientX, e.clientY]); try { hold.setPointerCapture(e.pointerId); } catch (_) {} };
-    hold.onpointermove = e => { const a = P.get(e.pointerId); if (!a) return; if (pen1 && pen1.id === e.pointerId) { a[0] = e.clientX; a[1] = e.clientY; return penMove(e); } const gap = () => { const n = [...P.values()]; return Math.hypot(n[0][0] - n[1][0], n[0][1] - n[1][1]); }, two = P.size === 2, g = two ? gap() : 0; x += (e.clientX - a[0]) / P.size; y += (e.clientY - a[1]) / P.size; a[0] = e.clientX; a[1] = e.clientY; if (two && g) { const n = [...P.values()]; zoom((n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2, gap() / g); } keepIn(); place(); };
-    hold.onpointerup = hold.onpointercancel = e => { if (pen1 && pen1.id === e.pointerId) penStop(); P.delete(e.pointerId); };
+    // Some phones report mouse pointers after a touchstart; follow the same touch mode the game's buttons use.
+    const finger = e => e.pointerType === "touch" || (e.pointerType === "mouse" && document.body && document.body.classList.contains("touch"));
+    function beginSwipe(e, rail) {
+      if (P.size > (rail ? 0 : 1)) { swipe = null; pageDrag = 0; place(); return; }
+      if (!finger(e) || open !== "map" || inking || !map.classList.contains("flat") || (!rail && z > homeZ * 1.04)) return;
+      swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: null };
+    }
+    function moveSwipe(e) {
+      if (!swipe || swipe.id !== e.pointerId) return false; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (!swipe.mode && Math.hypot(dx, dy) > 8) { if (Math.abs(dx) < Math.abs(dy) * 1.2) { swipe = null; pageDrag = 0; place(); return false; } swipe.mode = "turn"; }
+      pageDrag = Math.max(-48, Math.min(48, dx * .3)); place(); return true;
+    }
+    function finishSwipe(e, cancelled) {
+      if (!swipe || swipe.id !== e.pointerId) return; const s = swipe, dx = e.clientX - s.x, dy = e.clientY - s.y;
+      swipe = null; pageDrag = 0; place(); if (!cancelled && s.mode === "turn" && Math.abs(dx) >= Math.max(44, Math.min(80, viewBox().w * .18)) && Math.abs(dx) > Math.abs(dy) * 1.4) turnMap(dx > 0 ? 1 : -1);
+    }
+    hold.onpointerdown = e => { if (e.target.closest(".pp-way") && open === "choose") return; if (inking && !P.size && e.button === 0 && map.classList.contains("flat")) penDown(e); else if (pen1) penStop(true); P.set(e.pointerId, [e.clientX, e.clientY]); beginSwipe(e, false); try { hold.setPointerCapture(e.pointerId); } catch (_) {} };
+    hold.onpointermove = e => { const a = P.get(e.pointerId); if (!a) return; if (pen1 && pen1.id === e.pointerId) { a[0] = e.clientX; a[1] = e.clientY; return penMove(e); } if (P.size === 1 && moveSwipe(e)) { a[0] = e.clientX; a[1] = e.clientY; return; } const gap = () => { const n = [...P.values()]; return Math.hypot(n[0][0] - n[1][0], n[0][1] - n[1][1]); }, two = P.size === 2, g = two ? gap() : 0; x += (e.clientX - a[0]) / P.size; y += (e.clientY - a[1]) / P.size; a[0] = e.clientX; a[1] = e.clientY; if (two && g) { const n = [...P.values()]; zoom((n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2, gap() / g); } keepIn(); place(); };
+    hold.onpointerup = e => { if (pen1 && pen1.id === e.pointerId) penStop(); P.delete(e.pointerId); finishSwipe(e, false); };
+    hold.onpointercancel = e => { if (pen1 && pen1.id === e.pointerId) penStop(); P.delete(e.pointerId); finishSwipe(e, true); };
     hold.addEventListener("contextmenu", e => { if (inking) e.preventDefault(); });
-    function zoom(px, py, k) { const o = z; z = Math.max(.22, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
+    function zoom(px, py, k) { const v = viewBox(), o = z; px -= v.left; py -= v.top; z = Math.max(homeZ, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
     hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
@@ -161,6 +174,7 @@
       if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
       const R = el.getBoundingClientRect(), wide = mx < R.left || mx > R.right || my < R.top || my > R.bottom, tx = (wide ? R.left + R.width / 2 : mx) - R.left, ty = (wide ? R.top + R.height / 2 : my) - R.top;
       const k = 1 - Math.exp(-dt * 9); lx += (tx - lx) * k; ly += (ty - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
+      if (open === "map" || open === "choose") { const v = viewBox(); map.style.setProperty("--map-mx", (lx + R.left - v.left) + "px"); map.style.setProperty("--map-my", (ly + R.top - v.top) + "px"); }
       const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
       if (open !== "map" || floor) inn.hidden = true;
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
@@ -174,11 +188,12 @@
 
     /* ---- the other floors (KINGS-CROWN.md; Ric, 2026-12-03: "everyone will have access to all the maps off rip. but
        they only show entrences and exits they do not show where you are except for on floor 1") ----
-       Floors 2 to 4 from map/floors.js, drawn once each into the same 1290 by 930 the sheet takes, so they are dragged
+       Floors 2 to 4 from map/floors.js, drawn once each into the same 1290 by 930 the marked base sheet takes and
+       printed onto its eight folding panels (2026-12-03: "they all should unfold"), so they are dragged
        and zoomed as it is: the tunnels in ink, the shafts up as rings and down as rings with a dot, and on floor 2 the
        inspectors' passages with the streets they run under. Never where you are. On floor 2, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
-    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), tabs = $(".pp-floors"), drawnLow = {}; let floor = 0;
+    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), nav = $(".pp-mapnav"), mapCase = $(".pp-mapcase"), prevMap = $(".pp-map-prev"), nextMap = $(".pp-map-next"), textures = new Map([[0, 'url("map/floor1.svg")']]); let floor = 0;
     const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
     const toSheet = (F, x, y) => { const f = fit(F); return [f.x0 + (x - F.box[0]) * f.k, f.y0 + (y - F.box[1]) * f.k]; };
     function drawLow(F) {
@@ -192,12 +207,29 @@
       g.font = '15px "Jacques Francois",Georgia,serif'; g.fillStyle = "#3a2c1e"; g.textAlign = "left"; g.fillText(`Floor ${F.L + 1}`, 18, 26); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillText("rings: ways up · rings with a dot: ways down", 18, 42);
     }
     function showFloor(n, quiet) {
-      floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; tabs.hidden = open === "choose" || !FLOORS.length;
-      for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-selected", +b.dataset.f === floor ? "true" : "false");
-      low.hidden = !floor; downsMap.hidden = !!floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
-      layBuild(); inkPaint(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
+      n = Math.max(0, Math.min(3, n | 0)); const F = FLOORS.find(q => q.L === n); if (n && !F) n = 0; if (!quiet && n === floor) return;
+      penStop(); P.clear(); swipe = null; pageDrag = 0; floor = n; nav.hidden = open === "choose" || !FLOORS.length;
+      prevMap.disabled = floor === 0; nextMap.disabled = floor === 3 || !FLOORS.length;
+      $(".pp-map-floor").textContent = `Floor ${floor + 1}`; $(".pp-map-count").textContent = `${floor + 1} / 4`;
+      $(".pp-map-swipe").textContent = floor === 0 ? "Swipe right for Floor 2" : floor === 3 ? "Swipe left for Floor 3" : "Swipe right for next · Left to go back";
+      if (!textures.has(floor)) { drawLow(F); textures.set(floor, `url("${low.toDataURL("image/png")}")`); }
+      for (const f of el.querySelectorAll(".pp-pan .f")) f.style.backgroundImage = textures.get(floor);
+      low.hidden = true; rise.style.visibility = ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; inn.hidden = !!floor;
+      layBuild(); inkPaint(); if (!quiet) { frameMap(); unfold(); }
     }
-    tabs.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) showFloor(+b.dataset.f); });
+    /* One book, four fold-out leaves (Ric, 2026-12-03). Rightward swipes advance, as requested. A turn always refits
+       the new sheet and runs the same hinges and paper sounds, including floors 2–4. Never change world state. */
+    function turnMap(dir) { if (open !== "map" || floor + dir < 0 || floor + dir > 3 || !FLOORS.length) return false;
+      mapCase.classList.remove("turn-next", "turn-prev"); mapCase.classList.add(dir > 0 ? "turn-next" : "turn-prev"); showFloor(floor + dir); return true; }
+    prevMap.onclick = () => turnMap(-1); nextMap.onclick = () => turnMap(1);
+    // The bottom edge is always a page-turn area, including when the map itself is zoomed or panned.
+    const railTouches = new Set();
+    nav.onpointerdown = e => { if (!finger(e) || e.target.closest("button")) return; railTouches.add(e.pointerId); if (railTouches.size > 1) { swipe = null; pageDrag = 0; place(); return; } beginSwipe(e, true); try { nav.setPointerCapture(e.pointerId); } catch (_) {} };
+    nav.onpointermove = e => { if (railTouches.size === 1) moveSwipe(e); };
+    nav.onpointerup = e => { railTouches.delete(e.pointerId); finishSwipe(e, false); };
+    nav.onpointercancel = e => { railTouches.delete(e.pointerId); finishSwipe(e, true); };
+    nav.addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); e.stopPropagation(); turnMap(e.key === "ArrowRight" ? 1 : -1); });
+    addEventListener("resize", () => { if (open === "map" || open === "choose") { penStop(); railTouches.clear(); P.clear(); swipe = null; pageDrag = 0; frameMap(); } });
     /* the gravediggers' map over floor 2: dragged, turned a quarter at a time, settling when it lies on the real ground */
     let gl = null;
     function layBuild() {
@@ -318,16 +350,14 @@
     let viewing = null;
 
     function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
-    function openUp(what, say) {
-      clearTimeout(closing); letGo(); const was = open; open = what; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
+    function openUp(what, say, firstFloor = 0) {
+      clearTimeout(closing); letGo(); swipe = null; pageDrag = 0; railTouches.clear(); P.clear(); if (what !== "map" && what !== "choose") uf = -1; const was = open; open = what; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
       bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
       if (what === "map" || what === "choose") {
-        z = Math.min(1.15, Math.max(.34, Math.min(innerWidth * .94 / PW, innerHeight * (what === "choose" ? .74 : .86) / PH))); if (innerWidth < 700) z = .37; x = (innerWidth - PW * z) / 2; if (innerWidth < 700) x = innerWidth / 2 - PW * z * .554; y = (innerHeight - PH * z) / 2 + (what === "choose" ? 14 : 0);
-        if (innerWidth < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = innerWidth / 2 - a * z; y = innerHeight / 2 - b * z; }
         inking = false; pen1 = null; penBar();
-        showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
-        place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
+        showFloor(what === "choose" ? 0 : firstFloor, true); frameMap(); unfold();
+        for (const b of el.querySelectorAll(".pp-way")) { b.tabIndex = what === "choose" ? 0 : -1; b.setAttribute("aria-hidden", what === "choose" ? "false" : "true"); }
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
       else { anim(book, "lift"); show(); if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }

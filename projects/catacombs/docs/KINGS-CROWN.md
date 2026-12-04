@@ -36,6 +36,7 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
   with the real one." A drawn map found in a puzzle is a piece of a real floor's map, and lining it up with that map
   is the puzzle.
   **Floor 1's ways down are marked too** (2026-12-03, Ric): blue circles with a centre dot at the nine shafts and the start of the long descent, matching the lower-floor maps. The ninth shaft, formerly unmarked, is included.
+  **All four maps are bound into one book** (Ric, same day): floor 1's marked sheet is the base map, rightward mobile swipes advance and left goes back, PC uses left/right arrows, and every floor unfolds on the same hinged paper. The top tabs are gone. The book opens on floor 1; opening the Crown's tracing map still selects floor 2 explicitly.
 - **Little reading** (Ric, 2026-12-03: "People who play games don't love reading… The single pages are good. The long
   stuff is not"). Most papers are a line or two: a message at most about forty words, a page about thirty, a letter
   about eighty. Longer reading is done somewhere safe (upstairs, before going in). Nothing has to be read where it is

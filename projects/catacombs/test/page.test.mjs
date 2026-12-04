@@ -14,7 +14,7 @@ function El() {
     classList: { add: (...a) => a.forEach(c => cls.add(c)), remove: (...a) => a.forEach(c => cls.delete(c)), toggle: (c, v) => { v ? cls.add(c) : cls.delete(c); }, contains: c => cls.has(c) },
     addEventListener: (t, f) => (on[t] = on[t] || []).push(f), querySelector: s => { if (!found.has(s)) found.set(s, El()); return found.get(s); }, querySelectorAll: () => [],
     append() {}, remove() { e.removed = true; }, focus() {}, blur() {}, setAttribute() {}, cloneNode: () => (e.clone = El()), closest: () => null, getBoundingClientRect: () => e.rect, lastChild: {},
-    getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) };
+    toDataURL: () => "data:image/png;base64,map", getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) };
   return e;
 }
 function page() {
@@ -75,33 +75,99 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
   g.key('KeyE'); ok(!g.papers.showing && !p.into, 'E again leaves it'); go(); g.key('KeyW'); ok(!g.papers.showing && !p.into, 'and so does walking off'); go(); w.hurt(p, .1, 0); g.run(.1); ok(!g.papers.showing && !p.into, 'and being hit'); }
 
 /* ---- dragging something off the pack ---- */
-function pack(reduced = true, model = null) {
+function pack(reduced = true, model = null, width = 1280, height = 800, extraHooks = {}) {
   const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
-  const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
+  const faces = Array.from({ length: 8 }, () => El()), cols = Array.from({ length: 4 }, () => El()), bottoms = Array.from({ length: 4 }, () => El());
+  el.querySelectorAll = s => s === '.pp-pan .f' ? faces : s === '.pp-col' ? cols : s === '.pp-pan[data-r="1"]' ? bottoms : [];
+  const env = { self, document: { body: El(), createElement: () => El(), createElementNS: () => { const e = El(); e.setAttribute = (k, v) => e[k] = v; return e; } }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: width, innerHeight: height, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
-  const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
+  const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name), ...extraHooks }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
-  return { saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
+  const strokes = [], ink = el.querySelector('.pp-ink'); ink.append = (...p) => strokes.push(...p); Object.defineProperty(ink, 'textContent', { get: () => '', set() { strokes.length = 0; } });
+  const hold = el.querySelector('.pp-hold'); hold.rect = { left: 30, top: 60, width: width - 60, height: height - 180 };
+  const gesture = (where, kind, x, y, id = 1, pointerType = 'touch') => where['onpointer' + kind]({ clientX: x, clientY: y, pointerId: id, pointerType, button: 0, target: { closest: () => null }, preventDefault() {}, stopPropagation() {} });
+  return { body: env.document.body, strokes, faces, cols, hold, gesture, saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
 }
-// Floor 1's blue ring-and-dot markers use the actual nine shafts plus the long descent, in survey pixels.
+// The marked sheet is the base texture, with the same coordinate frame as the player and entrance markers.
 {
   const w = C.create(map, { above: true, calm: true, game: 1 }); w.scale = map.scale;
-  const before = w.save(), k = pack(true, w), svg = k.el.querySelector('.pp-downs'); k.P.open('map');
-  const markers = [...svg.innerHTML.matchAll(/<g data-down="([^"]+)" transform="translate\(([-.\d]+) ([-.\d]+)\)"/g)];
+  const before = w.save(), k = pack(true, w), svg = readFileSync(at('map/floor1.svg'), 'utf8'); k.P.open('map');
+  const markers = [...svg.matchAll(/<g data-down="([^"]+)" transform="translate\(([-.\d]+) ([-.\d]+)\)"/g)];
   const expected = [...w.levels[0].downs, { id: 'ramp', x: w.ramp.top[0], y: w.ramp.top[1] }];
   ok(markers.length === 10 && expected.every(s => {
     const m = markers.find(m => m[1] === s.id), x = (s.x * map.scale - map.sheet.x) / map.sheet.w * 1290, y = (s.y * map.scale - map.sheet.y) / map.sheet.h * 930;
-    return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001;
-  }), 'all nine first-floor shafts and the sloping descent are marked at their real positions');
-  ok((svg.innerHTML.match(/class="pp-down-ring" r="5"/g) || []).length === 10 && (svg.innerHTML.match(/class="pp-down-dot" r="1.8"/g) || []).length === 10, 'every connection uses the same circle and centre-dot sizes as the lower-floor maps');
-  ok(markers.some(m => m[1] === 'd0:8') && markers.some(m => +m[2] < 0), 'the old unmarked ninth shaft and the shaft just beyond the sheet edge are both kept');
-  ok(!svg.hidden, 'the connections show on the carried floor 1 map');
-  k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
-  k.P.floor(0); ok(!svg.hidden, 'switching back restores them');
-  k.P.open('choose'); ok(!svg.hidden, 'the same connections show on the entrance-selection map');
-  ok(w.save() === before, 'showing and switching the map changes no game or multiplayer state');
+    const spot = k.P.spot(s);
+    return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001 && Math.abs(spot[0] - (x + 24) / 1338 * 1290) < .001 && Math.abs(spot[1] - (y + 48) / 1002 * 930) < .001;
+  }), 'the marked base sheet and player marker agree on every shaft and the sloping descent');
+  ok(svg.includes('viewBox="-24 -48 1338 1002"') && markers.every(m => +m[2] >= -24 && +m[2] < 1314), 'the base sheet includes a paper margin for the west-edge shaft');
+  ok((svg.match(/class="down-ring" r="5"/g) || []).length === 10 && (svg.match(/class="down-dot" r="1.8"/g) || []).length === 10, 'every connection is printed on the base sheet with the matching circle and centre dot');
+  ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')), 'every folding panel prints the marked base map');
+  ok(!k.el.innerHTML.includes('pp-floors') && k.el.innerHTML.includes('pp-mapcase'), 'the maps live in a book with no row of floor tabs');
+  k.P.floor(1); ok(k.faces.every(f => f.style.backgroundImage.startsWith('url("data:image/png')) && k.el.querySelector('.pp-low').hidden && k.el.querySelector('.pp-rise').style.visibility === '', 'floor 2 is printed on the same folding panels, not a separate flat canvas');
+  k.P.floor(0); ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')), 'returning to floor 1 restores the marked base sheet');
+  k.P.open('choose'); ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')) && k.el.querySelector('.pp-mapnav').hidden, 'choosing an entrance uses the marked first sheet with no page turns');
+  ok(w.save() === before, 'opening and turning the book changes no game or multiplayer state');
+  let fresh = true; try { execFileSync('node', [fileURLToPath(at('tools/build-floor1.mjs')), '--check']); } catch { fresh = false; }
+  ok(fresh, 'the marked base map matches the real ground and original survey');
+}
+// PC arrows have boundaries, and every floor unfolds with its own four hinge sounds.
+{
+  const k = pack(false), label = () => k.el.querySelector('.pp-map-floor').textContent;
+  const finish = () => { for (let i = 0; i < 240; i++) k.P.tick(1 / 120); };
+  k.P.open('map');
+  for (let floor = 1; floor <= 4; floor++) {
+    ok(label() === 'Floor ' + floor && !k.el.querySelector('.pp-map').cls.has('flat'), `floor ${floor} starts folded`);
+    const before = k.sounds.length; finish();
+    ok(k.el.querySelector('.pp-map').cls.has('flat') && k.sounds.length - before === 4, `floor ${floor} unfolds through all four paper beats`);
+    k.el.querySelector('.pp-map-next').onclick();
+  }
+  ok(label() === 'Floor 4' && k.el.querySelector('.pp-map-next').disabled, 'the right arrow stops at floor 4');
+  for (let i = 0; i < 4; i++) k.el.querySelector('.pp-map-prev').onclick();
+  ok(label() === 'Floor 1' && k.el.querySelector('.pp-map-prev').disabled, 'the left arrow stops at floor 1');
+  k.P.open(null); k.P.open('map'); ok(label() === 'Floor 1', 'the book always opens on the marked base map');
+}
+// Mobile: right advances, left goes back; cancelled touches, vertical drags and pinching do not turn pages.
+{
+  const k = pack(true, null, 375, 812), label = () => k.el.querySelector('.pp-map-floor').textContent, rail = k.el.querySelector('.pp-mapnav');
+  const swipe = (where, dx, cancel = false) => { k.gesture(where, 'down', 100, 180); k.gesture(where, 'move', 100 + dx, 180); k.gesture(where, cancel ? 'cancel' : 'up', 100 + dx, 180); };
+  k.P.open('map'); swipe(k.hold, 110); ok(label() === 'Floor 2', 'a rightward mobile swipe advances to floor 2');
+  swipe(k.hold, -110); ok(label() === 'Floor 1', 'a leftward mobile swipe returns to floor 1');
+  swipe(k.hold, 110, true); ok(label() === 'Floor 1', 'a cancelled swipe cannot turn the page');
+  k.gesture(k.hold, 'down', 100, 100); k.gesture(k.hold, 'move', 108, 230); k.gesture(k.hold, 'up', 108, 230); ok(label() === 'Floor 1', 'vertical panning does not turn a page');
+  k.gesture(k.hold, 'down', 100, 100, 1); k.gesture(k.hold, 'down', 200, 100, 2); k.gesture(k.hold, 'move', 300, 100, 2); k.gesture(k.hold, 'up', 300, 100, 2); k.gesture(k.hold, 'up', 100, 100, 1);
+  ok(label() === 'Floor 1', 'pinching zooms without accidentally turning the page');
+  swipe(k.hold, 110); ok(label() === 'Floor 1', 'one finger pans the zoomed map instead of changing floors');
+  swipe(rail, 110); ok(label() === 'Floor 2', 'the bottom edge still turns pages while zoomed');
+  k.P.open('choose'); swipe(rail, 110); ok(label() === 'Floor 1', 'the entrance-selection map cannot be swiped to a lower floor');
+}
+// Ric's phone can announce a touch as a mouse pointer: use the game's established touch mode too.
+{
+  const k = pack(true, null, 375, 812), label = () => k.el.querySelector('.pp-map-floor').textContent;
+  const swipe = () => { k.gesture(k.hold, 'down', 80, 160, 1, 'mouse'); k.gesture(k.hold, 'move', 210, 160, 1, 'mouse'); k.gesture(k.hold, 'up', 210, 160, 1, 'mouse'); };
+  k.P.open('map'); swipe(); ok(label() === 'Floor 1', 'a real mouse drag still pans instead of changing maps');
+  k.P.open('map'); k.body.classList.add('touch'); swipe(); ok(label() === 'Floor 2', 'a phone reporting mouse pointers can still swipe between maps');
+}
+// The new book viewport must not change where the Crown's tracing sheet lands on floor 2.
+{
+  const F = require('../map/floors.js').find(f => f.L === 1), cut = { x: 40, y: -20, size: 40, tomb: [41, -19] }, tracing = El(); let placed;
+  const k = pack(true, null, 375, 812, { crownMap: () => ({ id: 'g1', lined: false, cut }), crownSheet: () => tracing, crownLine: (id, x, y, q, done) => { placed = [id, x, y, q]; done(false); } });
+  const beforeSound = k.sounds.length; k.P.open('map', null, 1);
+  ok(k.el.querySelector('.pp-map-floor').textContent === 'Floor 2' && k.sounds.length - beforeSound === 1, 'opening the Crown tracing selects floor 2 directly, with one reduced-motion rustle');
+  const scale = Math.min(1290 / (F.box[2] - F.box[0]), 930 / (F.box[3] - F.box[1])), x0 = (1290 - (F.box[2] - F.box[0]) * scale) / 2, y0 = (930 - (F.box[3] - F.box[1]) * scale) / 2;
+  const zoom = Math.min(1.15, (375 - 60) * .96 / 1290, (812 - 180) * .94 / 930), x = 100 + (x0 + (cut.x - F.box[0]) * scale - 1290 / 2) * zoom, y = 100 + (y0 + (cut.y - F.box[1]) * scale - 930 / 2) * zoom;
+  tracing.onpointerdown({ clientX: 100, clientY: 100, pointerId: 1, preventDefault() {}, stopPropagation() {} }); tracing.onpointermove({ clientX: x, clientY: y }); tracing.onpointerup();
+  ok(placed && placed[0] === 'g1' && Math.hypot(placed[1] - cut.x, placed[2] - cut.y) < .001, 'the Crown tracing map still lines up in real floor coordinates inside the phone-sized book');
+}
+// Drawing on a leaf must not be mistaken for a page swipe, and each leaf keeps its own marks.
+{
+  const k = pack(true, null, 375, 812), label = () => k.el.querySelector('.pp-map-floor').textContent;
+  k.P.open('map'); k.el.querySelector('.pp-pen').on.click[0]({ target: { closest: () => ({ dataset: { pen: 'on' } }) } });
+  k.gesture(k.hold, 'down', 100, 180); k.gesture(k.hold, 'move', 220, 180); k.gesture(k.hold, 'up', 220, 180);
+  ok(label() === 'Floor 1' && k.strokes.length === 1, 'a horizontal pencil line draws on the map without turning it');
+  const line = k.strokes[0].d; k.P.floor(1); ok(k.strokes.length === 0, 'floor 2 starts with its own blank annotation layer');
+  k.P.floor(0); ok(k.strokes.length === 1 && k.strokes[0].d === line, 'turning back restores the exact pencil line');
 }
 // Paper sounds follow the same unfolding clock as the visual hinge angles.
 {
