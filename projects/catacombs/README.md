@@ -1240,6 +1240,8 @@ To try it on one computer: run KONDRITE's room service (`node projects/kondrite/
 the repo on port 8000 (the service only answers the site and localhost:8000), then open
 `http://localhost:8000/projects/catacombs/?rooms=http://localhost:8787` in two tabs.
 
+**Everybody sees everybody's flashlight** (Ric, 2026-12-03: "lights need to be seen by everyone in multiplayer. like my light needs to be seen by the other player"). Candles and lanterns were already shared (`lights()` in core.js lists every player's); the flashlight and headlamp beam was drawn only for your own. Now the floor shader (`draw/view2d.js`, `beam2`) draws the two nearest other players' beams as well, from where they stand and the way they look, at their own power and reach, stopped by the walls between them and the spot, and seen only where you can see. What is in their beam is lit for you too (`bright`), and somebody holding a light on is lit round them. It is drawing only: the rules, saves and lockstep are unchanged.
+
 ## Sound
 
 **How it got here.** Ric first asked for a backlog only ("Don't make the sounds yet"), then for source research with
