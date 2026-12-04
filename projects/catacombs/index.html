@@ -262,6 +262,15 @@ body.in .relay-return{display:none!important}
 .cr-card.shut .cr-soon{color:#3e3226;font-size:15px}
 .cr-go{position:sticky;bottom:0;margin:26px calc(-1 * max(5vw,18px)) 0;padding:16px max(5vw,18px) max(16px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.92) 34%)}
 .cr-go .cr-btn{min-height:52px;font-size:19px;white-space:nowrap}
+/* reading a letter beside the pack (Ric, 2026-12-03: "letters should open next to the backpack"): the letter on the left,
+   the pack and whatever is taken out of it on the right; on a phone held upright, the letter above. Put away from either
+   side and the other has the whole screen again. */
+body.reading #crown{inset:0 auto 0 0;width:46vw;padding:max(14px,env(safe-area-inset-top)) 14px 14px max(14px,env(safe-area-inset-left));background:rgba(0,0,0,.94)}
+body.reading #crown .cr-close{position:sticky;bottom:0;left:auto;transform:none;display:block;margin:16px auto 0}
+body.reading .pp-tools{padding:2px 6px;gap:0}body.reading .pp-tools button{min-height:38px;min-width:38px;padding:0 7px;font-size:15px}body.reading .pp-book{padding:8px 8px 66px}body.reading .pp-draw canvas{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}
+body.reading #papers{left:46vw}body.reading .pp-bag{width:min(720px,50vw,calc((100vh - 130px)*1.27))}body.reading .pp-pack{padding:20px 10px 76px}
+@media (orientation:portrait){body.reading #crown{inset:0 0 auto 0;width:auto;height:48vh;height:48dvh}body.reading #papers{left:0;top:48vh;top:48dvh}
+  body.reading .pp-pack{padding:6px 8px 66px}body.reading .pp-bag{width:min(94vw,calc((52vh - 90px)*1.27),calc((52dvh - 90px)*1.27))}body.reading .pp-draw canvas{max-height:calc(52vh - 150px);max-height:calc(52dvh - 150px)}}
 /* copying the key by hand: the key and the sketchbook share the screen, the key above on a phone held upright, beside
    it on a phone held sideways or a computer (Ric, 2026-12-03: "Phones are sometimes held horizontally") */
 body.copying #crown{inset:0 0 auto 0;height:42vh;height:42dvh;padding:max(10px,env(safe-area-inset-top)) 10px 8px;overflow:auto;background:rgba(0,0,0,.94)}
@@ -378,7 +387,7 @@ try { view = CatacombsView2D($("c"), $("o"), world, () => set); } catch (e) { co
 if (!view) { document.querySelector(".lead").textContent = "This needs WebGL, and this browser does not have it."; $("go").hidden = true; return; }
 papers = CatacombsPapers($("papers"), world, M.sheet, {
   sound: name => Sounds.play(name),
-  closed: () => { document.body.classList.remove("copying"); act("leaveOff"); keys.clear(); buttons(); },   // putting the sketchbook away gives the key back the whole screen
+  closed: () => { document.body.classList.remove("copying", "reading"); act("leaveOff"); keys.clear(); buttons(); },   // putting the sketchbook away gives the key back the whole screen
   grab: k => act("grab", [k]), title: w => TITLE[w] || "", none: b => { const L = NONE[b.what] || NONE.bag; return L[Math.floor(b.s * L.length)]; }, back: () => cut(() => { papers.open(null); go("title"); }),
   cells: () => { papers.open(null); act("change", [], r => { if (r === true) say("You change the batteries.", 3); else if (r === "none") say("You have no batteries left.", 3); }); },
   use: t => { if (crownThing(t)) return;
@@ -396,13 +405,16 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
 /* The King's Crown's screens (draw/crown.js). `afterCrown` is what happens when the one showing is put away. */
 let afterCrown = null, awarded = false;
 const screens = CatacombsCrownScreens($("crown"), { world: () => world, act, say: (t, n) => say(t, n), sound: n => Sounds.play(n),
-  map: () => { papers.open("map"); papers.floor(1); }, copyBy: () => { document.body.classList.add("copying"); papers.blank(); papers.open("draw"); buttons(); }, closed: () => { if (document.body.classList.contains("copying")) { document.body.classList.remove("copying"); papers.open(null); } const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
+  map: () => { papers.open("map"); papers.floor(1); }, copyBy: () => { document.body.classList.remove("reading"); document.body.classList.add("copying"); papers.blank(); papers.open("draw"); buttons(); }, closed: () => { document.body.classList.remove("reading"); if (document.body.classList.contains("copying")) { document.body.classList.remove("copying"); papers.open(null); } const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
 /* A paper, a piece or the crown tapped in the pack. */
 function crownThing(t) {
   const P = world.RULES.papers; if (!P.includes(t.what) && t.what !== "piece" && t.what !== "crown") return false;
   if (t.what === "crown") { papers.open(null); screens.show("crown", t); return true; }
-  papers.open(null); if (t.what === "piece") { screens.show("pieces"); return true; }
+  if (t.what === "piece") { papers.open(null); screens.show("pieces"); return true; }
   if (t.what === "gmap") { papers.open("map"); papers.floor(1); return true; }
+  /* a letter is read beside the open pack, so the notebook and sketchbook can still be taken out to work on it (Ric,
+     2026-12-03: "letters should open next to the backpack") */
+  document.body.classList.add("reading");
   if (world.me.bag.filter(q => P.includes(q.what)).length > 1) screens.show("sheaf"); else screens.show(t.what, t); return true;
 }
 /* In a server, before going in: the prizes (Screen 2). On the crown for the first time, the archivist's letter, then the

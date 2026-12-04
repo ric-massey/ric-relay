@@ -192,14 +192,14 @@
     function unfold() { map.classList.remove("flat", "out"); foldBeat = 0; if (matchMedia("(prefers-reduced-motion:reduce)").matches) { if (hooks.sound) hooks.sound("paper-fold"); return flat(); } uf = 0; fold(0); }
     for (const e of world.entrances) { const b = document.createElement("button"), [a, d] = onSheet(e.px, e.py); b.className = "pp-way"; b.style.left = a + "px"; b.style.top = d + "px"; b.innerHTML = "<i></i><span></span>"; b.lastChild.textContent = e.name; if (a > PW * .8 || e.id === "catacombes") b.classList.add("left"); b.onclick = () => { if (open === "choose") hooks.enter(e.id); }; $(".pp-ways").append(b); }
     const place = () => { paper.style.transform = `translate(${x}px,${y}px) scale(${z})`; paper.style.setProperty("--k", 1 / Math.pow(z, .8)); };
-    function keepIn() { const m = 120; x = Math.min(innerWidth - m, Math.max(m - PW * z, x)); y = Math.min(innerHeight - m, Math.max(m - PH * z, y)); }
+    function keepIn() { const m = 120; x = Math.min(el.clientWidth - m, Math.max(m - PW * z, x)); y = Math.min(el.clientHeight - m, Math.max(m - PH * z, y)); }
     function spot(p) { return onSheet(p.x * world.scale, p.y * world.scale); }
     const P = new Map();
     hold.onpointerdown = e => { if (e.target.closest(".pp-way") && open === "choose") return; if (inking && !P.size && e.button === 0 && map.classList.contains("flat")) penDown(e); else if (pen1) penStop(true); P.set(e.pointerId, [e.clientX, e.clientY]); try { hold.setPointerCapture(e.pointerId); } catch (_) {} };
     hold.onpointermove = e => { const a = P.get(e.pointerId); if (!a) return; if (pen1 && pen1.id === e.pointerId) { a[0] = e.clientX; a[1] = e.clientY; return penMove(e); } const gap = () => { const n = [...P.values()]; return Math.hypot(n[0][0] - n[1][0], n[0][1] - n[1][1]); }, two = P.size === 2, g = two ? gap() : 0; x += (e.clientX - a[0]) / P.size; y += (e.clientY - a[1]) / P.size; a[0] = e.clientX; a[1] = e.clientY; if (two && g) { const n = [...P.values()]; zoom((n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2, gap() / g); } keepIn(); place(); };
     hold.onpointerup = hold.onpointercancel = e => { if (pen1 && pen1.id === e.pointerId) penStop(); P.delete(e.pointerId); };
     hold.addEventListener("contextmenu", e => { if (inking) e.preventDefault(); });
-    function zoom(px, py, k) { const o = z; z = Math.max(.22, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
+    function zoom(px, py, k) { const R = el.getBoundingClientRect(); px -= R.left; py -= R.top; const o = z;   /* the papers may share the screen with a letter (body.reading), so the map is placed in their own box */ z = Math.max(.22, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
     hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
@@ -307,7 +307,11 @@
       if (b.dataset.t) { const t = world.me.bag.find(q => q.id === b.dataset.t); if (!t) return; if (t.what === "page") { viewing = t; return openUp("draw"); } if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; } return hooks.use(t); }
       if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; if (hooks.sound) hooks.sound("paper-tear"); data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); if (hooks.sound && ["prev", "next"].includes(a)) hooks.sound("page-turn"); });
     /* Take something out of the pack. */
-    function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); }
+    function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); fromPack = true; shut.textContent = "Back to the pack"; }
+    /* The map, notebook or sketchbook taken out of the pack goes back into it when put away, so the pack is open again
+       (Ric, 2026-12-03: "when exiting map or scratchpaper it should go to the backpack first"). Opened any other way
+       (a key, the crown's screens), putting it away closes the papers as before. */
+    let fromPack = false;
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
        pack. A tap uses it; dragged off the pack, it is put down at his feet (Ric, 2026-11-30: "Drag it out of the
        pack"). The weapon on its loop can be dragged off the same way. */
@@ -368,12 +372,12 @@
 
     function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
     function openUp(what, say) {
-      clearTimeout(closing); letGo(); const was = open; open = what; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
+      clearTimeout(closing); letGo(); const was = open; open = what; fromPack = false; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
       bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
       if (what === "map" || what === "choose") {
-        z = Math.min(1.15, Math.max(.34, Math.min(innerWidth * .94 / PW, innerHeight * (what === "choose" ? .74 : .86) / PH))); if (innerWidth < 700) z = .37; x = (innerWidth - PW * z) / 2; if (innerWidth < 700) x = innerWidth / 2 - PW * z * .554; y = (innerHeight - PH * z) / 2 + (what === "choose" ? 14 : 0);
-        if (innerWidth < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = innerWidth / 2 - a * z; y = innerHeight / 2 - b * z; }
+        const VW = el.clientWidth, VH = el.clientHeight; z = Math.min(1.15, Math.max(.34, Math.min(VW * .94 / PW, VH * (what === "choose" ? .74 : .86) / PH))); if (VW < 700) z = .37; x = (VW - PW * z) / 2; if (VW < 700) x = VW / 2 - PW * z * .554; y = (VH - PH * z) / 2 + (what === "choose" ? 14 : 0);
+        if (VW < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = VW / 2 - a * z; y = VH / 2 - b * z; }
         inking = false; pen1 = null; penBar();
         showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
@@ -386,7 +390,7 @@
     function away() { if (!open) return; if (open === "choose") return hooks.back(); if (hooks.sound && ["notes", "draw"].includes(open)) hooks.sound("book-close");
       if (hooks.sound && open === "map") hooks.sound("paper-fold");
       if (hooks.sound && open === "pack") hooks.sound("pack-close");
-      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(null), 260); }
+      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open, back = fromPack && ["map", "notes", "draw"].includes(open); anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(back ? "pack" : null), 260); }
     shut.onclick = away;
     /* The Borrowed (mobs.js, Ric 2026-12-02): while the notebook is open he writes in it, a line at a time as if typed;
        while the map is open he draws on it, in pencil, where you are looking. Both are this browser's own, as the

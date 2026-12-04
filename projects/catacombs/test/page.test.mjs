@@ -157,4 +157,9 @@ function pack(reduced = true, model = null) {
 { let same = true; try { execFileSync('node', [fileURLToPath(at('tools/make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
   const bad1 = ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'draw/closeup.js', 'sounds/sounds.js', 'sounds/sound-scene.js', 'sounds/catalogue.js', 'draw/things2d.js', 'draw/person2d.js', 'draw/view2d.js', 'draw/graffiti.js', 'draw/papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
   ok(!bad1.length, `every script the page loads parses (${bad1.join(', ') || 'all'})`); }
+/* a letter read beside the open pack, and the map, notebook and sketchbook put back into the pack they came out of
+   (Ric, 2026-12-03: "letters should open next to the backpack", "when exiting map or scratchpaper it should go to the backpack first") */
+{ const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
+  ok(pj.includes('openUp(o); fromPack = true;') && pj.includes('openUp(back ? "pack" : null)') && pj.includes('["map", "notes", "draw"].includes(open)'), 'the map, notebook and sketchbook taken out of the pack go back into it');
+  ok(ix.includes('document.body.classList.add("reading")') && ix.includes('body.reading #papers{left:46vw}') && !ix.includes('papers.open(null); if (t.what === "piece")'), 'a letter opens beside the pack, which stays open'); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');
