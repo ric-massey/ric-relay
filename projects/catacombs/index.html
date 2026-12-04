@@ -489,6 +489,8 @@ $("go").onclick = () => cut(() => choose("Choose where to go in."));
 /* ---- playing together (multi.js): a server is this page, KONDRITE's way. Without KONDRITE's connection code, or a
    browser that can make one, the button is never shown and the game is as it was. ---- */
 net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, DO, changed: () => paintMulti(), drawn: () => drawnAt,
+  /* a second world, never drawn or sent, that a guest plays its own movement on ahead of the host (multi.js `predict`) */
+  shadow: () => { const w = Catacombs.create(M, { above: true, game: 0 }); w.scale = M.scale; return w; },
   /* A background tab: the server's steps go on (a guest's too, or it would fall behind), with nobody's hands on the
      keys, and only what happened to you is kept for when you look again. */
   pump: dt => { advance(dt, { mx: 0, my: 0, look: null, busy: false }); const me = world.me.id, keep = world.events.filter(e => e.who === me && e.type !== "step" && e.type !== "sound"); world.events.length = 0; world.events.push(...keep); },
@@ -748,7 +750,10 @@ function frame(now) {
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) view.hideTags(); if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
-  at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
+  /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
+     answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
+  const ahead = net && net.role === "guest" ? net.predict() : null, was = ahead && {}; if (ahead) for (const f in ahead) { was[f] = world.me[f]; world.me[f] = ahead[f]; }
+  try { at = view.draw(clock, dt); } finally { if (ahead) for (const f in was) world.me[f] = was[f]; } if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
   const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);

@@ -16,11 +16,25 @@
    every two seconds the host sends a fingerprint of its world and a guest whose copy no longer matches asks for the
    whole of it again. That is also the only thing that can move a guest's world by itself.
 
+   Since 2026-12-03 the steps also ride on the fast channel, so a lost packet does not freeze a guest, and a guest is
+   drawn a moment ahead of the host on a copy of the world (`predict`), so its own walking and light answer at once.
+
    The two halves: `Lockstep` (no network, no page — test/multi.test.mjs drives a host and two guests over a pretend
    wire) and `page`, the lobby and the wire, which only a browser has.                                            */
 (function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.CatacombsMulti = make(); })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const DT = 1 / 120, CHECK = 240, PACE = ["walk", "hurry", "careful"], IDLE = [0, 0, null, 0, 0], CHUNK = 48000, MAX = 8;
+  /* A guest's world got there one frame at a time on the reliable channel, which keeps order: one lost packet held
+     every step behind it until it was sent again, a fifth of a second to a second on wifi, and the host never waits
+     on it, so only the guests froze (Ric, 2026-12-03: "its lagging for people who arent the server owner alot"). So
+     the last few steps also go on the fast channel, which loses but never waits, and a guest plays whichever copy
+     comes first. `SPARE` is how many steps ride along on each fast copy, `ROOM` the most text one may be (about one
+     packet: a fast message cut into pieces is lost when any piece is), and `GAP` how long a missing step is waited for
+     on the reliable channel before the guest asks for the world again. */
+  const SPARE = 10, ROOM = 1100, GAP = 3000;
+  /* A guest sees itself walk and look at once, not a round trip later: `AHEAD` is the most steps (a quarter of a
+     second) it plays its own movement ahead of the host, on a copy of the world that is drawn from and never sent. */
+  const AHEAD = 30, POSE = ["x", "y", "look", "body", "vx", "vy", "wx", "wy", "speed", "walked", "gait", "steps", "up", "prone", "axis", "face", "idle"];
 
   /* What travels for one player's step, and what the rules are given from it. Rounded, because the host has to give
      its own rules exactly what it sends everybody else. */
@@ -66,15 +80,16 @@
 
   /* ---- the host: keeps the clock and the order ---- */
   function host(world, DO, send) {
-    const H = { k: 0, links: new Set(), queue: [], inputs: [], recs: [] };
+    const H = { k: 0, links: new Set(), queue: [], inputs: [], recs: [], recent: [] };
     /* `link` is whatever the wire calls one person; `send(link, msg, reliable)` gets it there. */
-    H.add = link => { link.pid = null; link.from = null; link.seq = new Map(); H.links.add(link); H.queue.push([-1, "join", [], link]); };
+    H.add = link => { link.pid = null; link.from = null; link.seq = new Map(); link.q = -1; link.used = -1; H.links.add(link); H.queue.push([-1, "join", [], link]); };
     H.drop = link => { if (!H.links.delete(link)) return; if (link.pid != null) H.queue.push([link.pid, "leave", []]); };
     /* The host's own actions go in the same queue as everybody else's, so they happen at the same step everywhere. */
     H.act = (name, args, done) => H.queue.push([world.me.id, name, args || [], null, done]);
     H.receive = (link, m) => {
       if (!m || !H.links.has(link)) return;
-      if (m.t === "in" && link.pid != null && okIn(m.i)) H.inputs[link.pid] = m.i;
+      // the fast channel does not keep order: an older movement arriving after a newer one is not taken
+      if (m.t === "in" && link.pid != null && okIn(m.i)) { const q = Number.isInteger(m.q) ? m.q : null; if (q == null || q > link.q) { H.inputs[link.pid] = m.i; if (q != null) link.q = q; } }
       else if (m.t === "do" && link.pid != null && typeof m.n === "string" && DO[m.n] && !DO[m.n].host && Array.isArray(m.a) && m.a.length <= 3) H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
       else if (m.t === "sync") link.want = true;
     };
@@ -89,17 +104,27 @@
         if (c[4]) done.push([c[4], r]); else if (c[3] && c[5] != null) (c[3].res = c[3].res || []).push([c[5], plain(r)]);
       });
       H.k++; const rec = [cmds.map(c => [c[0], c[1], c[2]]), ins]; if (H.k % CHECK === 0) rec.push(hash(world.save())); H.recs.push(rec);
+      H.recent.push(rec); if (H.recent.length > SPARE) H.recent.shift();
+      // which of each guest's movements this step was played with, so the guest knows what is still only its own
+      for (const l of H.links) l.used = l.q;
       for (const [f, r] of done) f(r);
     };
+    /* Steps `from` to H.k as a message's records: a step whose movement is the same as the one before carries 0. */
+    const records = (list, first, after) => { const out = []; let last = null;
+      for (let j = 0; j < list.length; j++) { if (first + j <= after) continue; const [c, ins, h] = list[j], same = last && ins.length === last.length && ins.every((a, i) => a === last[i] || (a && last[i] && a.every((v, q) => v === last[i][q]))); out.push(h == null ? [c, same ? 0 : ins] : [c, same ? 0 : ins, h]); last = ins; }
+      return out; };
     /* After the steps of a frame: everybody is sent what they have not had. */
     H.flush = () => {
       const recs = H.recs.splice(0), first = H.k - recs.length + 1;
       for (const l of H.links) {
         if (l.snap) { const s = l.snap.save, n = Math.ceil(s.length / CHUNK); for (let i = 0; i < n; i++) send(l, { t: "w", k: l.snap.k, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) }, true); l.snap = null; }
         if (l.from == null) continue;
-        const mine = []; let last = null;
-        for (let j = 0; j < recs.length; j++) { if (first + j <= l.from) continue; const [c, ins, h] = recs[j], same = last && ins.length === last.length && ins.every((a, i) => a === last[i] || (a && last[i] && a.every((v, q) => v === last[i][q]))); mine.push(h == null ? [c, same ? 0 : ins] : [c, same ? 0 : ins, h]); last = ins; }
-        if (mine.length) send(l, { t: "f", k: Math.max(first, l.from + 1), r: mine }, true);
+        const mine = records(recs, first, l.from), a = l.used;
+        if (mine.length) send(l, { t: "f", k: Math.max(first, l.from + 1), r: mine, a }, true);
+        /* the same steps and a few before them on the fast channel, cut to what fits in one packet */
+        if (mine.length) { const f0 = H.k - H.recent.length + 1; let spare = records(H.recent, f0, l.from), k = H.k - spare.length + 1, text;
+          while (spare.length > 1 && (text = JSON.stringify(spare)).length > ROOM) { spare = records(H.recent.slice(H.recent.length - spare.length + 1), H.k - spare.length + 2, l.from); k = H.k - spare.length + 1; }
+          if (spare.length) send(l, { t: "f", k, r: spare, a }, false); }
         if (l.you != null) { send(l, { t: "you", pid: l.you }, true); l.you = null; }
         if (l.res) { for (const [s, v] of l.res) send(l, { t: "r", s, v }, true); l.res = null; }
       }
@@ -110,33 +135,72 @@
 
   /* ---- a guest: plays the host's steps ---- */
   function guest(world, DO, send, hooks = {}) {
-    const G = { k: -1, ready: false, pid: null, inbox: [], parts: [], waiting: new Map(), seq: 0, sent: null, sentAt: -1e9 };
+    /* `ahead`: steps that came before the one wanted next (the fast channel's copies are not in order), by step, with
+       their movement written out in full; `gapAt` when the next one was first found missing. */
+    const G = { k: -1, ready: false, pid: null, inbox: [], parts: [], waiting: new Map(), seq: 0, sent: null, sentAt: -1e9,
+      ahead: new Map(), gapAt: 0, ins: null, acked: -1, q: 0, hist: [], acks: new Map(), shadow: null, cost: 0, slowUntil: 0 };
     G.receive = m => {
       if (!m) return;
-      if (m.t === "w") { if (m.i === 0) G.parts = []; G.parts[m.i] = m.d; if (G.parts.filter(x => x != null).length === m.n) { world.load(G.parts.join("")); G.parts = []; G.k = m.k; G.ready = true; if (G.pid != null) world.me = world.players[G.pid]; } }
+      if (m.t === "w") { if (m.i === 0) G.parts = []; G.parts[m.i] = m.d; if (G.parts.filter(x => x != null).length === m.n) { world.load(G.parts.join("")); G.parts = []; G.k = m.k; G.ready = true; G.ahead.clear(); G.ins = null; G.gapAt = 0; if (G.pid != null) world.me = world.players[G.pid]; } }
       else if (m.t === "you") { G.pid = m.pid; G.pending = true; }
-      else if (m.t === "f") G.inbox.push(m);
+      else if (m.t === "f" && Array.isArray(m.r) && Number.isInteger(m.k)) G.inbox.push(m);
       else if (m.t === "r") { const f = G.waiting.get(m.s); G.waiting.delete(m.s); if (f) f(m.v); }
     };
-    /* Play every step that has come in. Returns how many. */
-    G.pump = () => {
+    const resync = () => { G.ready = false; G.inbox.length = 0; G.ahead.clear(); G.ins = null; G.gapAt = 0; send({ t: "sync" }, true); };
+    /* Play every step that has come in, from either channel, in order. Returns how many. */
+    G.pump = now => {
       let n = 0;
-      while (G.inbox.length) {
-        const m = G.inbox.shift(); if (!G.ready) continue; let ins = null;
-        for (let j = 0; j < m.r.length; j++) {
-          const k = m.k + j, [c, i, h] = m.r[j]; if (i !== 0) ins = i; if (k <= G.k) continue;
-          if (k !== G.k + 1 || !ins) { G.ready = false; G.inbox.length = 0; send({ t: "sync" }, true); return n; }
-          step(world, DO, c, ins); G.k = k; n++;
-          if (h != null && hash(world.save()) !== h) { G.ready = false; G.inbox.length = 0; send({ t: "sync" }, true); if (hooks.drift) hooks.drift(k); return n; }
-        }
+      for (const m of G.inbox.splice(0)) {
+        if (!G.ready) continue; let ins = null;
+        for (let j = 0; j < m.r.length; j++) { const k = m.k + j, [c, i, h] = m.r[j]; if (i !== 0) ins = i; if (k <= G.k || G.ahead.has(k) || !ins) continue; G.ahead.set(k, [c, ins, h]); }
+        if (Number.isInteger(m.a)) { const last = m.k + m.r.length - 1; if (!(G.acks.get(last) >= m.a)) G.acks.set(last, m.a); }
       }
+      while (G.ready && G.ahead.has(G.k + 1)) {
+        const k = G.k + 1, [c, ins, h] = G.ahead.get(k); G.ahead.delete(k);
+        step(world, DO, c, ins); G.k = k; G.ins = ins; n++;
+        if (h != null && hash(world.save()) !== h) { resync(); if (hooks.drift) hooks.drift(k); return n; }
+      }
+      // which of our movements the host has played, as of the steps played here
+      for (const [k, a] of G.acks) if (k <= G.k) { if (a > G.acked) G.acked = a; G.acks.delete(k); }
+      // a step that never comes, on either channel, is asked for the hard way
+      if (G.ready && G.ahead.size) { const t = now == null ? Date.now() : now; if (!G.gapAt) G.gapAt = t; else if (t - G.gapAt > GAP) resync(); } else G.gapAt = 0;
       // told who we are once the step that made us has been played here
       if (G.pending && G.ready && world.players[G.pid]) { G.pending = false; world.me = world.players[G.pid]; if (hooks.you) hooks.you(G.pid); }
       return n;
     };
     G.act = (name, args, done) => { const s = ++G.seq; if (done) G.waiting.set(s, done); send({ t: "do", s, n: name, a: args || [] }, true); };
-    /* Our own movement, whenever it changes and a few times a second besides, on the fast channel that may lose it. */
-    G.input = (i, now) => { const a = pack(i), j = JSON.stringify(a); if (j !== G.sent || now - G.sentAt > 150) { G.sent = j; G.sentAt = now; send({ t: "in", i: a }, false); } };
+    /* Our own movement, whenever it changes and twenty times a second besides, on the fast channel that may lose it.
+       Each different movement is numbered (`q`, sent again under the same number), and kept with when it began, until
+       the host says it has played it. */
+    G.input = (i, now) => {
+      const a = pack(i), j = JSON.stringify(a);
+      if (j !== G.sent) { G.q++; G.hist.push({ q: G.q, t: now, a }); if (G.hist.length > 400) G.hist.shift(); }
+      if (j !== G.sent || now - G.sentAt > 50) { G.sent = j; G.sentAt = now; send({ t: "in", i: a, q: G.q }, false); }
+    };
+    /* Where we are about to be: the world as the host last said, on a copy, played on with our own movements the host
+       has not played yet, for as long as each was held, and everybody else's as they last were. Only drawn from: what it
+       returns is how we stand (POSE), or null when there is nothing to show ahead of the host, or a copy cannot be had.
+       `make` gives a world to play it on. A copy that costs too much stops for a while, and the old lag comes back. */
+    G.predict = (now, make) => {
+      while (G.hist.length && G.hist[0].q <= G.acked) G.hist.shift();
+      const me = G.ready && G.pid != null && world.players[G.pid];
+      if (!me || !G.ins || !G.hist.length || now < G.slowUntil || me.out || me.dead) return null;
+      const t0 = G.hist[0].t, steps = Math.min(AHEAD, Math.floor((now - t0) / 1000 / DT)); if (steps < 1) return null;
+      const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
+      try { if (!G.shadow) { G.shadow = make(); if (!G.shadow) return null; G.shadow.load(world.save()); } } catch (e) { G.shadow = null; G.slowUntil = now + 10000; return null; }   // making the copy is not counted against it
+      const began = clock();
+      try {
+        G.shadow.load(world.save());
+        let h = 0; for (let s = 0; s < steps; s++) { const ts = t0 + s * DT * 1000; while (h + 1 < G.hist.length && G.hist[h + 1].t <= ts) h++;
+          const ins = G.ins.slice(); while (ins.length < world.players.length) ins.push(IDLE); ins[G.pid] = G.hist[h].a; step(G.shadow, null, [], ins); }
+      } catch (e) { G.shadow = null; G.slowUntil = now + 10000; return null; }
+      const cost = clock() - began; G.cost = G.cost * .9 + cost * .1;
+      if (G.cost > 8) { G.slowUntil = now + 10000; G.cost = 0; }
+      const q = G.shadow.players[G.pid];
+      // through a shaft, a squeeze or a fall: the host's word for it, not a guess
+      if (!q || q.level !== me.level || q.out || q.dead || !!q.climb !== !!me.climb || !!q.squeeze !== !!me.squeeze || !!q.crawl !== !!me.crawl || !!q.into !== !!me.into) return null;
+      const pose = {}; for (const f of POSE) pose[f] = q[f]; return pose;
+    };
     return G;
   }
 
@@ -231,10 +295,12 @@
     let counted = 0; M.flush = () => { if (!M.H) return; M.H.flush(); const n = M.H.people(); if (n !== counted) { counted = n; o.changed(); } };
     M.act = (name, args, done) => (M.role === "host" ? M.H : M.G).act(name, args, done);
     M.input = i => { if (M.G && M.G.pid != null) M.G.input(i, performance.now()); };
-    M.pump = () => M.G ? M.G.pump() : 0;
+    M.pump = () => M.G ? M.G.pump(performance.now()) : 0;
+    /* how a guest stands a moment ahead of the host, for drawing only (`G.predict`); `o.shadow` makes the copy */
+    M.predict = () => M.role === "guest" && M.G ? M.G.predict(performance.now(), o.shadow) : null;
     M.people = () => M.H ? M.H.people() : 0;
     return M;   // a page closed without Close server leaves its room in the list for the 25 s the service keeps one
   }
 
-  return { host, guest, page, actions, pack, unpack, hash, DT, CHECK };
+  return { host, guest, page, actions, pack, unpack, hash, DT, CHECK, POSE };
 });

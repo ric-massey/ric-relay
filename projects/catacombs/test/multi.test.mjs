@@ -59,4 +59,55 @@ for (let i = 0; i < 120; i++, f++) frame(f);
 settle(3);
 ok(hw.players[1].out && g2.w.players[1].out, 'somebody who leaves climbs out, for everybody');
 ok(g2.w.save() === hw.save(), 'and the one still there is still exactly the host\'s');
+/* A bad line (2026-12-03, Ric: "its lagging for people who arent the server owner alot"). The reliable channel keeps
+   order, so one lost packet holds everything behind it until it is sent again; here it is held for 30 frames at a time,
+   now and then, while the fast channel loses one in five and comes out of order. A guest has to keep playing on the
+   fast copies through every hold, never ask for the world again because of one, and still end exactly as the host. */
+{
+  const lag = [], fast = []; let biggest = 0, held = 0, syncs = 0, played = 0, stalled = 0;
+  const w3 = C.create(map, { above: true, game: 77 }), g3 = { w: w3 };
+  g3.link = { to: m => g3.G && g3.G.receive(m) };
+  const wire3 = (to, m, reliable) => { const c = JSON.parse(JSON.stringify(m)); if (!reliable && m.t === 'f') biggest = Math.max(biggest, JSON.stringify(m).length); if (reliable) lag.push([to, c]); else if (r() > .2) fast.push([to, c]); };
+  const H3 = Multi.host(hw, hDO, (link, m, rel) => link === g3.link ? wire3(link.to, m, rel) : wire(link.to, m, rel));
+  g3.G = Multi.guest(w3, Multi.actions(w3), (m, rel) => { if (m.t === 'sync') syncs++; wire3(msg => H3.receive(g3.link, msg), m, rel); }, { you: () => { g3.G.act('down', [w3.entrances[3].id]); } });
+  H3.add(g3.link);
+  for (let i = 0; i < 40 * 60; i++) {
+    if (i > 300 && i % 200 === 0) held = 30;
+    // the fast mail comes in any order; the reliable mail waits while it is held, then all comes at once, in order
+    fast.sort(() => r() - .5); for (const [to, m] of fast.splice(0)) to(m);
+    if (held > 0) held--; else for (const [to, m] of lag.splice(0)) to(m);
+    const before = g3.G.k; played += g3.G.pump(i * 16); if (held > 0 && i > 300 && g3.G.k > before) stalled++;
+    if (g3.G.pid != null) g3.G.input(input(i * 2, 3), i * 16);
+    for (let t = 0; t < 2; t++) H3.tick(input(H3.k, 0)); H3.flush();
+  }
+  held = 0; for (let i = 0; i < 5; i++) { for (const [to, m] of fast.splice(0)) to(m); for (const [to, m] of lag.splice(0)) to(m); g3.G.pump(40 * 60 * 16); }
+  ok(g3.G.ready && w3.save() === hw.save(), `a guest on a bad line ends exactly as the host (${played} steps played)`);
+  ok(biggest > 0 && biggest < 1200, `each fast copy fits in about one packet (the biggest was ${biggest} characters)`);
+  ok(syncs === 0, `and never had to ask for the whole world again (${syncs} times)`);
+  ok(stalled > 100, `it kept playing while the reliable channel was held (${stalled} frames moved on while it was)`);
+
+  /* Seeing yourself at once: the guest's own movement is played ahead on a copy of the world, the host's word on
+     everything else, and the guest's own world is not touched by it. */
+  const shadowMade = []; const make = () => { const w = C.create(map, { above: true, game: 5 }); shadowMade.push(w); return w; };
+  for (let i = 0; i < 120; i++) { for (const [to, m] of fast.splice(0)) to(m); for (const [to, m] of lag.splice(0)) to(m); g3.G.pump(40 * 60 * 16 + i * 16); H3.tick(input(H3.k, 0)); H3.flush(); }
+  const me = w3.players[g3.G.pid], T = 100000; let tm = T;
+  const mail3 = now => { for (const [to, m] of fast.splice(0)) to(m); for (const [to, m] of lag.splice(0)) to(m); g3.G.pump(now); };
+  // he turns to the way with the most room in front of him, and the host plays that, so nothing is left to send
+  let a = 0, room = -1; for (let i = 0; i < 24; i++) { const b = i / 24 * 6.283, d = w3.levels[me.level].ray(me.x, me.y, b, 6); if (d > room) { room = d; a = b; } }
+  for (let i = 0; i < 120; i++) { tm += 1000 / 60; mail3(tm); g3.G.input({ mx: 0, my: 0, look: a, pace: 'walk' }, tm); for (let t = 0; t < 2; t++) H3.tick(input(H3.k, 0)); H3.flush(); }
+  mail3(tm);
+  // then walks that way, hard, with the host's answer not back yet: the movement is sent and the reply sits in the mail
+  g3.G.input({ mx: Math.cos(a), my: Math.sin(a), look: a, pace: 'hurry' }, tm);
+  for (let i = 0; i < 12; i++) { tm += 1000 / 60; for (let t = 0; t < 2; t++) H3.tick(input(H3.k, 0)); H3.flush(); }
+  const sure = w3.save(), at = [me.x, me.y], pose = g3.G.predict(tm, make), went = pose ? (pose.x - at[0]) * Math.cos(a) + (pose.y - at[1]) * Math.sin(a) : 0;
+  ok(pose && Multi.POSE.every(f => f in pose), 'a guest is told where it is about to be');
+  ok(went > .15, `ahead of the host it has already set off that way (${went.toFixed(2)} m in a fifth of a second, ${room.toFixed(1)} m of room)`);
+  ok(w3.save() === sure && shadowMade.length === 1, 'and its own world is just as it was: the walking ahead was done on a copy');
+  // the host's steps come in: what is drawn ahead is caught up to, and nothing is left ahead of it
+  for (let i = 0; i < 40; i++) { tm += 1000 / 60; mail3(tm); g3.G.input({ mx: Math.cos(a), my: Math.sin(a), look: a, pace: 'hurry' }, tm); for (let t = 0; t < 2; t++) H3.tick(input(H3.k, 0)); H3.flush(); }
+  mail3(tm);
+  ok(g3.G.acked === g3.G.q && g3.G.predict(tm, make) === null, `once the host has played the movement, nothing is drawn ahead (${g3.G.acked} of ${g3.G.q})`);
+  ok(w3.save() === hw.save(), 'and the guest is still exactly the host');
+}
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

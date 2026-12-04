@@ -946,7 +946,7 @@ nobody had linked was a page nobody could find.
   other players' heads (`rename`, `p.name`). It reuses `projects/kondrite/net.js`
   and KONDRITE's room service as they are, with `mode: "catacombs"` (KONDRITE's lobby lists only its own modes), and
   nothing was deployed. Everybody runs the same world from the same steps (`multi.js`, lockstep with a fingerprint
-  every two seconds), so **every action the page takes goes through `act` in `index.html`** (choosing your shirt, pack and cap before going in is one: `dress`, 2026-12-02) and **everything the
+  every two seconds; since 2026-12-03 the steps also go on the fast channel and a guest draws itself ahead on a copy of the world, `predict`, because guests lagged — never move a guest's real world from the prediction), so **every action the page takes goes through `act` in `index.html`** (choosing your shirt, pack and cap before going in is one: `dress`, 2026-12-02) and **everything the
   rules change must be in `core.js`/`mobs.js` `save`/`load`**: `test/save.test.mjs` and `test/multi.test.mjs` hold
   both. The README's "Playing together" has the rest.
   **The carried map is four sheets folded together, with no floor buttons** (2026-12-03, Ric: "get rid of the floor 1-2-3-4 buttons"; "just a sideways V right angle"): a tap on the right half turns to the next floor, the left half back, and two bare chevrons at the sides do the same, never in a circle or a box (README, "Four sheets folded together"). Don't put floor tabs back.

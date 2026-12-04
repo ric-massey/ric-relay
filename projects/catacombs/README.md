@@ -1219,7 +1219,23 @@ the server thats available". So:
   happen in one copy only. The chalk mark chosen in the pack is one of them, so `papers.js` no longer sets it.
 - **`core.js` `save`/`load` must hold everything the rules change.** A new piece of state that is not in them makes a
   joined world come apart from the host's, and `test/save.test.mjs` goes red. The same goes for `mobs.js`'s.
-- A guest's own movement takes the trip to the host and back before it shows, as a KONDRITE guest's shooting does.
+- **Guests no longer lag behind the host** (2026-12-03, Ric: "we need to make the server higher quality for catacombs. its
+  lagging for people who arent the server owner alot"). Two things did it, and only guests felt either:
+  - Every step reached a guest on the reliable channel, which keeps order, so one lost packet held every step behind it
+    until it was sent again (a fifth of a second to a second on wifi, often). Now the last few steps (`SPARE`, cut to
+    about one packet, `ROOM`) also go on the fast channel with every frame, and a guest plays whichever copy comes first,
+    in order, from `ahead`. A step missing on both for three seconds (`GAP`) is when it asks for the whole world again,
+    not the moment one is out of order.
+  - A guest's own walking and light waited for the trip to the host and back. Now its movements are numbered (`q`), the
+    host says which one each step was played with (`a`), and the page draws the guest where it is about to be:
+    `predict` plays the movements the host has not played yet, up to a quarter of a second, on a second copy of the
+    world (`shadow`) that is never sent, and the page puts that pose (`POSE`) on its player only while drawing. The
+    shared world is untouched, so lockstep, saves and fingerprints are exactly as before. Through a shaft, a squeeze, a
+    crawl or a death the host's word is drawn instead of a guess; a copy that costs over 8 ms a frame stops for ten
+    seconds and the old lag comes back rather than the frame rate going.
+  - Still a round trip: swinging, searching and every other action, and everybody else's movement, which the guest
+    sees as the host last said. `test/multi.test.mjs` holds a guest on a line whose reliable channel stalls for half a
+    second at a time, and the walking ahead.
 - A page that stops getting frames (a background tab, or a covered window that still says it is visible) keeps a
   server's or a guest's steps going on a worker's clock, as KONDRITE does.
 - **You choose your colours before going in** (Ric, 2026-12-02: "before logging in you choose your colors. Shirt backpack
