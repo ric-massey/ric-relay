@@ -45,6 +45,7 @@
     moreLight: 2,                     // how much more often batteries and candles are found than `stuff` says (Ric, 2026-12-03)
     head: { reach: 5.6, bright: 1.15 },
     candle: { r: 2.4, i: .32, burn: 900, c: 2 },
+    redDim: .9,                       // the red candle (the gravediggers' chest, crown.js) is a little dimmer than a candle, and red (c 5) (Ric, 2026-12-04: "a bit dimmer then a normal candle. Just a tiny bit")
     lantern: { r: 4.6, i: .68, burn: 1200, c: 4 },
     /* The thing's life (Ric, 2026-12-02: "500, kept between fights"), in shares of yours: 5 is 500. One brought by an
        acolyte's scream stands in the light `braveFor` s the first time, burnt `burns` a second (chosen), then runs as ever. */
@@ -235,7 +236,7 @@
     /* how far up the beam is: a headlamp is on his head, so it is never put down to go side on or crawl */
     const lifted = p => kindOf(p) === "head" ? 1 : p.up;
     /* a candle's or the lantern's light, fading over the last tenth of what it burns */
-    function glow(p) { const t = held(p); if (!t || !t.lit || p.out || p.dead || !RULES[t.what] || !RULES[t.what].burn) return 0; return RULES[t.what].i * Math.min(1, fuelOf(t) * 10); }
+    function glow(p) { const t = held(p); if (!t || !t.lit || p.out || p.dead || !RULES[t.what] || !RULES[t.what].burn) return 0; return RULES[t.what].i * (t.red ? RULES.redDim : 1) * Math.min(1, fuelOf(t) * 10); }
     const shining = p => !p.dead && ((power(p) > 0 && lifted(p) > .5) || glow(p) > 0);
     /* enough to read the pack and the map by, 0 to 1 */
     const lightOf = p => p.dead ? 0 : Math.max(lifted(p) > .5 || p.busy ? power(p) : 0, Math.min(1, glow(p) * 1.6));
@@ -278,7 +279,7 @@
     function fresh(what, more) { return { id: "t" + (made++), what, ...more }; }
     /* The pack's places: a kind that stacks is one place however many there are, anything else is one each. */
     // declared, not assigned, because going in (`restock`) asks them before this line is reached
-    function placeOf(t) { return RULES.tucked.includes(t.what) ? null : RULES.stack.includes(t.what) ? t.what : t.id; }
+    function placeOf(t) { return RULES.tucked.includes(t.what) ? null : RULES.stack.includes(t.what) && !t.red ? t.what : t.id; }   // the red candle is not one of the candles
     function placesIn(p) { const s = new Set(p.bag.map(placeOf)); s.delete(null); return s.size; }
     function room(p, what) { if (RULES.tucked.includes(what)) return true; if (what === "rounds") { const b = p.bag.find(t => t.what === "rounds"); return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize; } return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || (RULES.papers.includes(what) && p.bag.some(t => RULES.papers.includes(t.what))) || placesIn(p) < RULES.bagSize; }
     /* Into the pack: matches go into the box he has, everything else in with its kind or a place of its own. */
@@ -552,7 +553,7 @@
          2026-12-03: "the trash is in the way of the bones"): within reach, the nearest counting up to half a metre against
          one behind him. It still has to be nearer than anything else here, as before. */
       let sb = null, sd = Infinity, sr = 0;
-      for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])]) if (o.search && !bare(o)) { const d0 = Math.hypot(o.x - p.x, o.y - p.y), d = d0 - (o.k ? o.R : o.R * .55); if (d >= .75) continue;
+      for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])]) if (o.search && !bare(o) && (o.den == null || (crown && crown.sees(p, o)))) { const d0 = Math.hypot(o.x - p.x, o.y - p.y), d = d0 - (o.k ? o.R : o.R * .55); if (d >= .75) continue;
         const s = d + (d0 < .05 ? 0 : .25 * (1 - Math.cos(wrap(Math.atan2(o.y - p.y, o.x - p.x) - p.look)))); if (s < sd) { sd = s; sb = o; sr = d; } }
       if (sb && sr < bd) { bd = sr; best = sb; }
       return best;
@@ -690,10 +691,10 @@
       // candles somebody left burning, a lamp plugged into nothing, a television nobody is watching
       for (const t of levels[p.level].around(p.x, p.y, 13)) if (t.light) o.push({ x: t.x, y: t.y, r: t.light.r, i: t.light.i, c: t.light.c, s: t.s });
       // a candle or a lantern somebody is carrying, his own included, and one put down still burning
-      for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const L = RULES[held(q).what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: L.c, s: .13 + q.id * .29 }); } }
+      for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const t = held(q), L = RULES[t.what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: t.red ? 5 : L.c, s: .13 + q.id * .29 }); } }
       // 17, not 14: the wisp shows 12 to 16 m off, and past 14 its light was dropped here (found 2026-12-02)
       if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 17) o.push(m);
-      for (const d of dropped) if (d.thing && d.thing.lit && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 13) { const L = RULES[d.what]; o.push({ x: d.x, y: d.y, r: L.r, i: L.i * Math.min(1, fuelOf(d.thing) * 10), c: L.c, s: (d.x * 7.3 + d.y) % 1 }); }
+      for (const d of dropped) if (d.thing && d.thing.lit && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 13) { const L = RULES[d.what]; o.push({ x: d.x, y: d.y, r: L.r, i: L.i * (d.thing.red ? RULES.redDim : 1) * Math.min(1, fuelOf(d.thing) * 10), c: d.thing.red ? 5 : L.c, s: (d.x * 7.3 + d.y) % 1 }); }
       return o.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - a.r * .5 - Math.hypot(b.x - p.x, b.y - p.y) + b.r * .5).slice(0, n);
     }
 

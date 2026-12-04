@@ -87,7 +87,7 @@
       return `<div class="cr-paper cr-conf"><p><i>Count as we counted the dead: ${esc(a.countSaid)}, ${esc(a.rowSaid)} row down, from the left.</i></p>
         <p><i>Three of us, three pieces.</i></p><p class="cr-names">${names()}</p>
         <p class="cr-key-title">Cipher key</p>${cipherKey()}
-        ${lines.length ? `<div class="cr-log">${lines.map(k => `<p>${esc(C().said(k))}</p>`).join("")}</div>` : ""}</div>`; }
+        ${lines.length ? `<div class="cr-log">${lines.filter(k => C().said(k)).map(k => `<p>${esc(C().said(k))}</p>`).join("")}</div>` : ""}</div>`; }
     /* Ric, 2026-12-04: give the letter-to-symbol key on this starting page, instead of after the skulls. It uses
        the same seeded alphabet as Jacques's note, so every game's printed key decodes its own note. */
     function cipherKey() {
@@ -95,7 +95,7 @@
       for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += `<span class="cr-k" role="img" aria-label="${k[i]}: cipher symbol ${i + 1}"><b>${k[i]}</b>${shape(i, 26)}</span>`; g += `</div>`; }
       return `<div class="cr-key">${g}</div>`;
     }
-    const scrap = () => `<div class="cr-paper cr-scrap"><p><i>${esc(first(2))} wrote in the dark. Give him light, and give it low.</i></p></div>`;
+    const scrap = () => `<div class="cr-paper cr-scrap"><p><i>${C().RIDDLE.map(esc).join("<br>")}</i></p></div>`;
     /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
        The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
     function wall() {

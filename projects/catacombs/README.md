@@ -35,7 +35,7 @@ Cleaned up into folders on 2026-12-02 (Ric: "organize the files make it all pret
 that arent needed anymore"). The page stays `index.html` at the top so its address never changes.
 
 ```
-index.html          the page: entrance, controls, menu, settings, the Multiplayer screen
+index.html          the page: entrance, controls, menu, settings, the Become a Cataphile screen
 README.md, TODO.md  this file, and Ric's list of what is left and the bugs
 rules/              what happens. Node and browser, draws nothing
 map/                the surveyed sheet. Generated, never edited
@@ -51,7 +51,7 @@ test/               the suites .github/checks.mjs runs
 
 | File | What it is |
 |---|---|
-| `index.html` | entrance, controls, menu, settings, the Multiplayer screen; every action goes through its `act` |
+| `index.html` | entrance, controls, menu, settings, the Become a Cataphile screen; every action goes through its `act` |
 | `rules/ground.js` | the ground in 12 m pieces, read off the sheet or made from the fixed ground number |
 | `rules/core.js` | the rules: bodies, light, sight, ways in, wounds, batteries, the thing, `save`/`load` |
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
@@ -1265,6 +1265,30 @@ and the candle. So:
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.
 
+  **The red candle** (2026-12-04, Ric, looking at the pictures of the cellar: "Remove this - The words in the wall";
+  then "Put his skeleton farther away"; then, as he set it out: "In darkness everything is still black. The candle. We
+  will call it a red candle. When you use the red candle it makes it so you can see his footprints from a long time
+  ago. They should be a fluorescent green. The footsteps lead to his skeleton. Which it is green under the red candle.
+  The red candle is a bit dimmer then a normal candle. Just a tiny bit. If your not holding the candle. The skeleton is
+  almost invisible and doesn't have a prompt to search"). Nothing is cut in the end wall any more. Three ways lead on
+  out of the cellar, each about eleven metres with a bend and a dead end (`DENS` in `ground.js`; the crown place's
+  rock, `zone`, grew to hold them, which changed floor 2's map, so `map/floors.js` and the four map PNGs were made
+  again). The third man lies at the end of one of them, a different one each game (`den` in `rules/crown.js`); the
+  other two are empty. The chest's candle is the red candle: a candle to the rules (`red: true` on it, its own place in
+  the pack, its own picture and name in `papers.js`), lit and held like any, with a red light (`c` 5 in `view2d.js`)
+  at `redDim` (0.9) of a candle's. Only while somebody holds it lit (`reds`, `prints`) do his footprints show,
+  fluorescent green, a stride apart from among the heaps to where he lies, fading at the edge of its light, and he is
+  drawn green; in any other light, or in the dark, he is drawn at a fraction of his strength and nothing marks him. The
+  E to search him is there only for whoever is holding it lit (`sees`, read by `nearby` in `core.js`). Searched, he is
+  a skull, a bone and Map piece 3. Taking the piece writes nothing on the confession and says nothing (Ric: "Erase the
+  three of three thing and the new line in confession that's stupid"); a saved confession with that line hides it.
+  The scrap is Ric's riddle (2026-12-04, his words): *Clothe a flame in what the fallen spilled. / Seek the forest’s
+  colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.* It is
+  `RIDDLE` in `rules/crown.js`; the scrap shows its four lines and the confession's chest line quotes them. Two prompt bugs were fixed on the same walk: the heaps and the
+  Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `index.html`), and a box or a thing on the
+  floor took the prompt line from words that could be read there; the words now show with its E on the line under
+  them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.
+
 ### Skull-wall artwork prompt (2026-12-03)
 
 Made with the built-in imagegen tool, saved in `draw/skull-wall.webp` (864 × 1080 WebP, 230 KB, no EXIF; the generated 1122 × 1402 PNG was 2 MB and shown at 432 × 540, so it was cut to twice that for sharp phones on 2026-12-03). The generated picture was redrawn as coarse pixel art using the same tool, with `closeups/15-1.webp` as the actual game-style reference at Ric's request ("Fit it to the game style. More pixelated"); that final output is used directly. Its six-by-five layout was visually counted before integration. Generation prompt:
@@ -1293,7 +1317,44 @@ the server thats available". So:
   included: the list shows a full server as full and its button greyed, and the host answers no more joins. The host
   counts only live connections, because KONDRITE's link list keeps the ones that have gone, and at five a few people
   leaving would otherwise have shut the server for good.
-- **Multiplayer** on the title page asks one thing: **Join one** or **Make one** (Ric, 2026-12-02: "it says join or
+- **The button is Become a Cataphile, and it is there from the first paint** (Ric, 2026-12-04: "The multiplayer button
+  takes longer than the rest of the page to load. I also want you to change it from multiplayer. To 'Become a
+  Cataphile'"). It used to be hidden in the markup and shown only once every script had run and the world was built, so
+  it came in after Settings and Controls. Now it is in the markup like them and is taken away only if a server cannot
+  be made here (no `CatacombsMulti.page`, or `page` gives nothing), and then the title says that going in needs a
+  server. The screen it opens carries the same name until you pick Join or Make.
+- **There is no single player** (Ric, 2026-12-04: "Remove single player in its entirety. I planned it at a multiplayer
+  only game. For now"). **Go in after him** is gone from the title, with nothing to bring it back. The rules still run a
+  world on its own, because that is the world behind the title and the one a host's server starts from; only the way in
+  is gone. `test/page.test.mjs` goes red if the button comes back, and enters a world through `CATACOMBS.choose`.
+- **The join and make screens, cleaned up** (2026-12-04, Ric: "look at the page for changing what you look like and
+  selecting a server and cleaning it up making everything easier to see and understand"). The first screen is two
+  outlined choices, **Join a server** and **Make a server**, each with a line saying what it does. Then **You** sits on
+  one side (him drawn big, your name with what it is for under it, and the shirt, backpack and head, each saying which
+  colour is chosen) and on the other either **Servers open now** or **Your server** (its name, an optional password,
+  and an outlined **Open the server**). Each server is a row with its name, who made it and how many are in it (*2 of
+  5 in*), and on the right what a click does: **Join →**, **Password →** or **Full**. When the list cannot be reached or
+  is empty it says so in a dashed box, and that it keeps trying. On a phone it is one column, You first, with the eight
+  colours sized to fit one row. Nothing it does changed: the same ids, the same `act` calls, the same list service.
+  (Served from `localhost`, the list service refuses the page, so the list says it cannot reach it; that is the
+  service's rule, not a fault.)
+- **He looks where you do** (2026-12-04, Ric: "when your moving your mouse around and selecting things your character
+  turns and has a light that is shining behind the ui a bit"). On the join and make screens he turns to the pointer, or
+  to whatever was just tapped or tabbed to, torch lit, and the torch throws a faint beam that way under the words, with
+  a soft spot where it lands (`aimAt`, `lightUp` in `index.html`; `#multi::before` and `::after`). Before anything moves
+  he looks across at the list. It is drawing only: no action, nothing saved, nothing sent. The beam was brightened the
+  same day (Ric: "Brighten the beam"), about twice what it first was.
+- **M opens the map** (2026-12-04, Ric: "when your in game. And you press M. It opens your map"). M opens it straight
+  from the game, or from the open pack, and M again puts it away (`mapKey` in `index.html`; in Controls). The same rules
+  as B: not while dead, on a ladder, out or changing what he holds, and not crawling or squeezing ("There's no room to
+  open the map."). `test/page.test.mjs` holds it.
+- **The King's Crown's papers are read by your light** (2026-12-04, Ric: "all the letters in the kings crown are bright
+  including the two when you first start. Those need to be dark and you shine the light on them"). Every paper the
+  prize shows (both opening letters, the confession, the note, the scrap, the last letter) lies in the dark, and a soft
+  pool of light follows the pointer, or the last place a finger touched (`shine` in `index.html`, `.cr-paper::after`).
+  The darkness takes no clicks, so the cipher's boxes still work; it is the page's alone, and nothing in
+  `draw/crown.js` or the rules changed.
+- **Become a Cataphile** (called Multiplayer until 2026-12-04) on the title page asks one thing: **Join one** or **Make one** (Ric, 2026-12-02: "it says join or
   make one"). **Make one** asks the server's name, your name, your colours and, if you want one, a password; empty,
   anybody can come in. **Join one** lists the servers open now, each with who made it, how many are in it and whether
   it is locked, with your name and colours above the list to change before you pick. Clicking an open one goes in; a

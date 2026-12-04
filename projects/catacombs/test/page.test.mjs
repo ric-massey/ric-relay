@@ -33,7 +33,8 @@ function page(realScreens = false) {
   const src = [...readFileSync(at('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('CatacombsPapers'));
   new Function(...Object.keys(env), src)(...Object.values(env));
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
-  const G = env.self.CATACOMBS, enter = () => { $('go').onclick(); run(1.2); hooks.enter(G.world.entrances[0].id); run(2.8); };
+  const G = env.self.CATACOMBS, enter = () => { G.choose('Choose where to go in.'); run(1.2);   // a world of its own, as the title runs behind it: there is no single player button (2026-12-04)
+    hooks.enter(G.world.entrances[0].id); run(2.8); };
   const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; };
   const lands = type => { if (type === 'touch') (on.touchstart || []).forEach(f => f({ target: {} })); (on.pointerdown || []).forEach(f => f({ pointerType: type === 'tap' ? 'mouse' : type, target: {}, preventDefault() {} })); };
   const finger = () => (on.touchstart || []).forEach(f => f({ target: {} }));
@@ -259,4 +260,19 @@ function pack(reduced = true, model = null, extra = {}) {
 { const v = readFileSync(at('draw/view2d.js'), 'utf8'), pj = readFileSync(at('draw/papers.js'), 'utf8');
   ok(/win\.v === l\.version/.test(v) && /v: l\.version/.test(v), "the view draws the ground again when a gate opens (the Rue d'Enfer way was rock until you walked off)");
   ok(/b\.what === "niche" \? "" : "That's everything\."/.test(pj), 'the Innocents slot says nothing once both things show'); }
+// every kind of thing that can be gone through has words for its E (the cellar's heaps and the Ankou's cart said
+// "E: undefined" until 2026-12-04); the Innocents slot is the crown's own and keeps "E: look at the wall"
+{ const ix = readFileSync(at('index.html'), 'utf8'), verb = ix.match(/const VERB = \{([\s\S]*?)\};/)[1], have = new Set([...verb.matchAll(/(\w+):\s*"/g)].map(m => m[1]));
+  const kinds = new Set(); for (const f of ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'rules/crown.js', 'draw/things2d.js']) for (const m of readFileSync(at(f), 'utf8').matchAll(/search: "(\w+)"/g)) kinds.add(m[1]);
+  const missing = [...kinds].filter(k => k !== 'niche' && !have.has(k));
+  ok(kinds.size > 10 && !missing.length, 'everything that can be searched says what E does (' + (missing.join(', ') || 'none missing') + ')');
+  ok(/\(!o \|\| o\.search \|\| o\.kind === "item"\) && world\.crown && world\.crown\.readable\(p\)/.test(ix), 'what can be read shows even with a box or a thing on the floor in reach'); }
+// M opens the map in the game and puts it away again (Ric, 2026-12-04: "when your in game. And you press M. It opens your map").
+{ const g = page(); g.enter(); g.G.world.me.climb = 0; g.key('KeyM'); const opened = g.papers.showing; g.key('KeyM');
+  ok(opened === 'map' && !g.papers.showing, 'M opens the map in the game, and M again puts it away'); }
+// One way in, and it is there from the first paint (Ric, 2026-12-04: "Remove single player in its entirety", and the
+// button "takes longer than the rest of the page to load"): no Go in after him, and Become a Cataphile is not hidden in the markup.
+{ const ix = readFileSync(at('index.html'), 'utf8'), b = ix.match(/<button[^>]*id="tmp"[^>]*>([^<]*)</);
+  ok(!/id="go"/.test(ix) && !ix.includes('>Go in after him<'), 'there is no single player button');
+  ok(b && b[1] === 'Become a Cataphile' && !/id="tmp"[^>]*hidden/.test(b[0]), 'Become a Cataphile is on the title from the first paint'); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');

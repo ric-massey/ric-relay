@@ -24,7 +24,8 @@ float bayer(vec2 p){p=mod(floor(p),4.);vec2 q=floor(p*.5),r=mod(p,2.);float f1=m
 /* Can light get from a to b? The last hand's breadth before a wall is not
    asked about, or a wall at a shallow angle would hide behind its own face. */
 float shade(vec2 a,vec2 b,float slack){vec2 v=b-a;float L=length(v);if(L<.05)return 1.;v/=L;float t=.06,s=1.,end=L-slack;for(int i=0;i<56;i++){if(t>=end)break;float d=D(a+v*t);if(d<-.015)return 0.;s=min(s,(d+.015)*30.);t+=max(.03,d*.8);}return t>=end?s:0.;}
-/* a light that is not the flashlight: a candle flickers on its own, a television jumps, an oil lantern (4) flickers a little */
+/* a light that is not the flashlight: a candle flickers on its own, a television jumps, an oil lantern (4) flickers a little,
+   and the red candle (5) flickers like a candle, red (redDim in core.js, Ric 2026-12-04) */
 /* another player's flashlight (Ric, 2026-12-03: "my light needs to be seen by the other player"): the same beam as his
    own, from where they stand and the way they look, stopped by the walls between them and the spot. o: x, y, look, power. */
 float beam2(vec4 o,float reach,vec2 p,vec2 g,bool wall,float fl){if(o.w<=0.)return 0.;vec2 v=p-o.xy;float L=length(v);if(L>reach)return 0.;
@@ -32,9 +33,9 @@ float beam2(vec4 o,float reach,vec2 p,vec2 g,bool wall,float fl){if(o.w<=0.)retu
   float b=(.62*(1.-smoothstep(R.x,R.y,off))+.55*exp(-off*off/(hot*hot)))*(1.-smoothstep(reach*.42,reach,L))/(1.+pow(L/1.9,2.));if(b<.004)return 0.;
   float s=shade(o.xy,p,wall?min(.5,L*.5):.05);if(wall)s*=smoothstep(-.12,.0,dot(g,(o.xy-p)/max(L,.01)));return o.w*b*1.75*fl*s;}
 float lantern(vec4 l,float c,float sd,vec2 p,vec2 g,bool wall,float fl){if(l.w<=0.)return 0.;float r=length(p-l.xy);if(r>l.z)return 0.;
-  float f=c>3.5?.87+.13*ns(vec2(time*4.+sd*40.,sd)):c>1.5&&c<2.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>.5&&c<1.5?.7+.3*step(.45,h1(vec2(floor(time*9.),sd))):fl;
+  float f=c>4.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>3.5?.87+.13*ns(vec2(time*4.+sd*40.,sd)):c>1.5&&c<2.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>.5&&c<1.5?.7+.3*step(.45,h1(vec2(floor(time*9.),sd))):fl;
   float k=l.w*f*(1.-smoothstep(l.z*.25,l.z,r))/(1.+r*r*.45);if(wall)k*=smoothstep(-.12,.05,dot(g,(l.xy-p)/max(r,.01)));return k>.002?k*shade(l.xy,p,wall?min(.5,r*.5):.05):0.;}
-vec3 tint(float c){return c<.5?vec3(1.25,.80,.42):c<1.5?vec3(.62,.82,1.30):c<2.5?vec3(1.32,.70,.30):c<3.5?vec3(1.15,1.02,.84):vec3(1.30,.88,.50);}
+vec3 tint(float c){return c>4.5?vec3(1.55,.42,.30):c<.5?vec3(1.25,.80,.42):c<1.5?vec3(.62,.82,1.30):c<2.5?vec3(1.32,.70,.30):c<3.5?vec3(1.15,1.02,.84):vec3(1.30,.88,.50);}
 /* four tones of a colour, darkest first, chosen by t */
 vec3 ramp(vec3 a,vec3 b,vec3 c,vec3 e,float t){return t<.25?a:t<.5?b:t<.75?c:e;}
 /* writing and pictures, out of one sheet of paint: x,y in pixels of it */
@@ -311,6 +312,27 @@ void main(){
       const Q = l.Q; if (!Q || !Q.heaps) return; const G = Q.G, i0 = Math.floor((p.x - reach) / G) - 1, i1 = Math.floor((p.x + reach) / G) + 1, j0 = Math.floor((p.y - reach) / G) - 1, j1 = Math.floor((p.y + reach) / G) + 1;
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (const h of Q.heaps(i, j)) { const pic = heapPic(h); c.drawImage(pic, Math.round(pic.x0 / MM) - gx, Math.round(pic.y0 / MM) - gy); }
     }
+    /* The red candle (crown.js `prints`, Ric 2026-12-04): where a red candle held lit reaches, the third gravedigger's
+       footprints from long ago show fluorescent green on the floor, left and right a stride apart, from among the heaps
+       to where he lies, brightest near the flame and gone at the edge of its light. In any other light, nothing. */
+    const GREEN = "rgb(118,255,96)";
+    const redAt = (R, x, y) => { let b = 0; for (const q of R) b = Math.max(b, 1 - Math.hypot(x - q.x, y - q.y) / q.r); return b; };
+    function footprints(c, p, gx, gy) {
+      const T = world.crown && world.crown.prints && world.crown.prints(p); if (!T) return;
+      const P = T.path, steps = []; let gone = 0, n = 0;
+      for (let k = 0; k + 1 < P.length; k++) { const [x0, y0] = P[k], [x1, y1] = P[k + 1], L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+        for (let s = (.35 - gone % .35) % .35; s < L; s += .35) { const side = n++ % 2 ? .1 : -.1; steps.push([x0 + ux * s - uy * side, y0 + uy * s + ux * side, ux, uy]); } gone += L; }
+      c.fillStyle = GREEN;
+      for (const [x, y, ux, uy] of steps) { const b = redAt(T.at, x, y); if (b <= 0) continue; c.globalAlpha = Math.min(1, b * 1.6);
+        // a shoe from above: the sole, a gap, the heel, about 26 cm long
+        for (const [a, w] of [[.08, .045], [.04, .05], [0, .045], [-.06, .035], [-.1, .035]]) for (let e = -w; e <= w; e += MM * .8) { const X = Math.round((x + ux * a - uy * e) / MM) - gx, Y = Math.round((y + uy * a + ux * e) / MM) - gy; c.fillRect(X, Y, 1, 1); } }
+      c.globalAlpha = 1;
+    }
+    /* him, under the red candle: the picture washed fluorescent green, as bright as the red light on him */
+    function greened(c) { if (!c) return c; const x = c.getContext("2d"), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+      // each pixel's own brightness, squared, in green: the pale bones shine, his rags and the stain under him stay dark
+      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; let v = Math.max(d[i], d[i + 1], d[i + 2]) / 255; v = Math.min(1, v * v * 1.5); d[i] = 110 * v; d[i + 1] = 255 * v; d[i + 2] = 90 * v; }
+      x.putImageData(im, 0, 0); return c; }
     /* Chalk marks, in the colour of the coat of whoever made them, a little broken where the chalk skipped. On a wall
        the mark sits across the wall's edge, which is where the picture shows the wall's face. */
     const CHALK = [152, 196, 194];
@@ -448,14 +470,19 @@ void main(){
       steps(actx, p, gx, gy, reach); stains(actx, p, gx, gy, reach); chalked(actx, p, gx, gy, reach); heapsOn(actx, l, p, gx, gy, reach);
       const MS = world.mobs ? world.mobs.state : null, onMaw = (x, y) => MS && MS.swallower.some(m => m.level === p.level && Math.hypot(x - m.x, y - m.y) < m.r + .15);
       if (MS) cast(actx, p, gx, gy, t);
-      for (const o of near) if (o.kind === "prop" && o.d == null && !onMaw(o.x, o.y)) { const self = o.light && o.what !== "door" ? .55 : 0;
+      // the third gravedigger: only where he lies, green under a red candle, all but invisible in any other light
+      const RED = world.crown && world.crown.reds ? world.crown.reds(p.level) : [];
+      for (const o of near) if (o.den != null && o.him) { const b = redAt(RED, o.x, o.y);
+        if (b > 0) { if (world.sees(o.x, o.y, p)) glow.push([() => greened(sprite(o, Math.min(1, .45 + b), t)), o.x, o.y]); }
+        else { const c = sprite(o, 1, t); if (c) { actx.globalAlpha = .07; put(c, o.x, o.y, actx); actx.globalAlpha = 1; } } }
+      for (const o of near) if (o.kind === "prop" && o.d == null && o.den == null && !onMaw(o.x, o.y)) { const self = o.light && o.what !== "door" ? .55 : 0;
         if (self) { if (world.sees(o.x, o.y, p)) { const v = Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut; if (sprite(o, v, t)) glow.push([() => sprite(o, v, t), o.x, o.y]); } }
         else { const c = sprite(o, 1, t); if (c) put(c, o.x, o.y, actx); } }
       for (const o of world.items(p.level, p.x, p.y, reach)) if (!onMaw(o.x, o.y)) put(paint.item(o, 1), o.x, o.y, actx);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb); gl.activeTexture(gl.TEXTURE0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // things and people, on the same grid
-      for (const [draw, x, y] of glow) put(draw(), x, y);
+      footprints(ctx, p, gx, gy); for (const [draw, x, y] of glow) put(draw(), x, y);
       ripples(p, li, shut * s.gain, gx, gy);
       const g = world.thing; if (g.mode !== "gone" && g.level === p.level) { const b = Math.min(1, bright(p, g.x, g.y, li) * 1.15) * shut * s.gain; if (b > .012) put(paint.thing(g, b, t), g.x, g.y); }
       // batch 1 of the cast (mobs.js): the buried man out of the wall, and the wax man, lit by his own five candles

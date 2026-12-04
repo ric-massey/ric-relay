@@ -261,11 +261,13 @@
     let asking = null;   // the locked server whose password is being typed: the list holds still meanwhile
     function draw(rooms) {
       if (asking) return; const box = $("servers"); box.textContent = "";
-      if (!rooms) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Can't reach the list of servers."; box.append(p); return; }
-      if (!rooms.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Nobody has a server open. Make one and they'll see it."; box.append(p); return; }
-      for (const s of rooms) { const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("small"); t.textContent = s.title || "A server";
-        n.textContent = [s.host ? "made by " + s.host : "", s.players >= s.max ? "full" : s.players === 1 ? "one person" : s.players + " people", s.locked ? "locked" : ""].filter(Boolean).join(" · ");
-        b.append(t, n); b.disabled = s.players >= s.max || !!M.role; b.onclick = () => s.locked ? ask(s, b) : join(s, ""); box.append(b); }
+      if (!rooms) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Can't reach the list of servers just now. It keeps trying every few seconds."; box.append(p); return; }
+      if (!rooms.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Nobody has a server open right now. Go back and make one, and it shows here for everybody."; box.append(p); return; }
+      /* each server: its name, who made it and how full it is, and on the right what clicking it does (2026-12-04) */
+      for (const s of rooms) { const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("small"), g = document.createElement("span"), full = s.players >= s.max; t.className = "sname"; g.className = "go"; t.textContent = s.title || "A server";
+        n.textContent = [s.host ? "made by " + s.host : "", `${s.players} of ${s.max} in`].filter(Boolean).join(" · ");
+        g.textContent = full ? "Full" : s.locked ? "Password →" : "Join →";
+        b.append(t, g, n); b.disabled = s.players >= s.max || !!M.role; b.onclick = () => s.locked ? ask(s, b) : join(s, ""); box.append(b); }
     }
     /* A locked server asks for its password right under it, the way KONDRITE's list does, and the list waits. */
     function ask(s, b) {

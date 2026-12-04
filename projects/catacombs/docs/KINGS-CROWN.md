@@ -287,9 +287,12 @@ them in"). Cut in the wall under it: **THE FIRST LETTER OF THE 2ND**.
   it, searched like any chest: **Map piece 2**, **the scrap** and **a candle stub**, once, kept in the crown's save
   (never refilled). Until 2026-12-04 the three lay on the floor just inside.
 
-The scrap reads:
+The scrap reads (Ric's words, 2026-12-04; until then it said *Louis wrote in the dark. Give him light, and give it low.*):
 
-> *Louis wrote in the dark. Give him light, and give it low.*
+> *Clothe a flame in what the fallen spilled.*  
+> *Seek the forest’s colour on the barren stone.*  
+> *Follow the journey that outlived its traveller.*  
+> *Stop where the traveller did.*
 
 Pack text:
 - **Map piece 2** · *Another scrap. More brown tunnels, another red line. A key in the corner.*
@@ -299,7 +302,7 @@ Pack text:
 **The confession gains two lines,** one as the stone goes in and one when the scrap is taken from the chest:
 
 > *Denis's plaque: opened.*
-> *Denis's chest: "Louis wrote in the dark. Give him light, and give it low."*
+> *Denis's chest: "Clothe a flame in what the fallen spilled. Seek the forest’s colour on the barren stone. Follow the journey that outlived its traveller. Stop where the traveller did."*
 
 **The way on, out of the room,** is choked with bones across its whole width, and **you crawl under them** (crawling
 is only ever under bones: Ric, 2026-11-30). Past them it is the old hidden way, about 15 m with one bend, to the
@@ -313,6 +316,13 @@ stays open for everybody**, for the rest of the game.
 empty niche** about the size of a candle. Bare stone above it. It looks like nothing.
 
 #### Puzzle 4: light, and low (medium)
+
+> **Changed 2026-12-04, as built** (Ric: "Remove this - The words in the wall"; "Put his skeleton farther away"; then
+> the red candle): nothing is cut in the wall. The chest's candle is a **red candle**, a tiny bit dimmer than a candle.
+> Held lit, it shows the third man's **footprints from long ago in fluorescent green**, leading out of the cellar down
+> one of three side ways to where **his skeleton lies, green under it**. Without it he is almost invisible and there is
+> nothing to search. Searching him gives a skull, a bone and Map piece 3, and the confession gains no line. README, "The
+> red candle". What follows is the first design, kept for the record.
 
 - **What it needs:** the scrap's *give him light, and give it low*.
 - **How it works:** a flashlight on the end wall shows bare stone. **Set a candle down in the floor niche** (setting a
@@ -332,9 +342,8 @@ empty niche** about the size of a candle. Bare stone above it. It looks like not
 
 Pack text: **Map piece 3** · *The last scrap, rolled tight. Brown tunnels, a red line. A spade in the corner.*
 
-**The confession gains a line:**
-
-> *Louis's piece: found. Three of three.*
+**The confession gains no line here** (Ric, 2026-12-04: "Erase the three of three thing and the new line in
+confession that's stupid"). The first design had *Louis's piece: found. Three of three.*
 
 #### Puzzle 5: the three pieces (medium)
 
@@ -495,10 +504,10 @@ For whoever builds it, every piece of text in one place, in order:
 8. The note decoded: *Rue d'Enfer, one floor down.* and its confession line.
 9. Floor 2's Rue d'Enfer plaque, each letter a stone, and under it *THE FIRST LETTER OF THE 2ND*. Prompts: *Look at the plaque* · *Somewhere in the stone, a bell rings once.* Nothing at all for the right one.
 10. The chest behind the slab: *Map piece 2*, *The scrap*, *Candle stub*.
-11. The scrap: *Louis wrote in the dark. Give him light, and give it low.*
-12. Confession lines: *Denis's plaque: opened.* · *Denis's chest: "Louis wrote in the dark. …"*
+11. The scrap: *Clothe a flame in what the fallen spilled. / Seek the forest’s colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.*
+12. Confession lines: *Denis's plaque: opened.* · *Denis's chest: "Clothe a flame in what the fallen spilled. …"*
 13. The cellar wall: *My piece lies with my mark. — L. F.*
-14. Pack: *Map piece 3*. Confession line: *Louis's piece: found. Three of three.*
+14. Pack: *Map piece 3*. (No confession line: taken out 2026-12-04.)
 15. Pack: *The gravediggers' map*. Confession line: *Where the three lines cross.*
 16. The coffin lid: *le Roi*. Prompts: *Lift the lid* · *Take the crown*.
 17. Pack: *The King's Crown* · *… Nobody made this for a king.*

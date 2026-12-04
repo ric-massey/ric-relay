@@ -47,6 +47,8 @@
     cup: () => art(30, 40, ({ r, solid, box }) => { solid((i, j) => box(4, 3, 22, 18, 6)(i, j) || box(12, 20, 6, 12, 1)(i, j) || box(7, 31, 16, 6, 2)(i, j), ["#7a5410", "#c49a36", "#ecd07a"], "#2a1a04"); r(8, 6, 3, 10, "#f6e4a8"); }),
     matches: () => art(44, 26, ({ r, solid, box }) => { solid(box(2, 4, 40, 18, 2), ["#6a4a1e", "#9a6e2c", "#c4944a"], "#21160a"); r(4, 6, 36, 3, "#e8d8a8"); r(5, 7, 34, 1, "#3a2a12"); solid(box(10, 10, 32, 11, 1), ["#c8b88c", "#dccda2", "#efe4c2"], "#4a3c22", .04); for (let k = 0; k < 7; k++) { r(13 + k * 4, 12, 2, 7, "#b89a64"); r(13 + k * 4, 11, 2, 3, "#9a2a1a"); } }),
     candle: () => art(20, 50, ({ r, solid, box }) => { solid(box(4, 14, 12, 34, 3), ["#b8aa80", "#dcd0aa", "#f0e8cc"], "#4a4030"); r(6, 14, 4, 6, "#f8f2dc"); r(9, 8, 2, 7, "#1e1812"); solid(box(13, 20, 3, 9, 1), ["#c8bc96", "#e4dab6", "#f4eed8"], "#4a4030"); }),
+    // the red candle: the candle's own shape in dark red wax
+    redcandle: () => art(20, 50, ({ r, solid, box }) => { solid(box(4, 14, 12, 34, 3), ["#5a1410", "#8a2418", "#b43a26"], "#4a4030"); r(6, 14, 4, 6, "#d0604a"); r(9, 8, 2, 7, "#1e1812"); solid(box(13, 20, 3, 9, 1), ["#6a1a12", "#962a1c", "#c0442e"], "#4a4030"); }),
     oil: () => art(34, 46, ({ r, solid, box }) => { solid(box(4, 12, 26, 32, 4), ["#2c3a2e", "#44584a", "#6a8070"], "#0e1410"); solid(box(12, 4, 10, 10, 2), STEEL, "#1c1b19"); r(14, 2, 6, 3, "#3a2a1a"); r(8, 22, 18, 12, "#c8b47a"); r(10, 25, 14, 2, "#6a4a1e"); r(10, 29, 10, 1, "#6a4a1e"); r(6, 14, 2, 26, "#88a090"); }),
     lantern: () => art(40, 62, ({ r, solid, box }) => { for (let k = 0; k < 14; k++) { r(6 + k * 2, 8 - Math.round(Math.sin(k / 13 * 3.14) * 6), 2, 2, "#3a3632"); } solid(box(9, 8, 22, 8, 3), ["#6a4c1c", "#a07a34", "#d0aa60"], "#22180a"); solid(box(11, 16, 18, 24, 6), ["#8a7a52", "#c4b07a", "#efe0a8"], "#3a2e18", .03); r(19, 22, 2, 12, "#2a2014"); r(13, 18, 2, 18, "#fff4d0"); for (const a of [12, 26]) r(a, 16, 2, 24, "#5a4420"); solid(box(6, 40, 28, 16, 4), ["#6a4c1c", "#a07a34", "#d0aa60"], "#22180a"); r(10, 44, 20, 2, "#e0c070"); }),
     headlamp: () => art(52, 34, ({ r, solid, box }) => { for (let i = 0; i < 48; i++) { const j = 20 + Math.round(Math.sin(i / 47 * 3.14) * -10); r(2 + i, j, 1, 4, "#2a2a30"); r(2 + i, j + 1, 1, 1, "#5a5a68"); } solid(box(16, 6, 20, 16, 4), ["#2c2c30", "#46464c", "#6a6a72"], "#0c0c0e"); solid(box(20, 9, 12, 10, 4), ["#a89a70", "#d8cca0", "#f4ecc8"], "#2a2418", .03); r(22, 11, 3, 3, "#ffffff"); }),
@@ -359,15 +361,15 @@
       return hooks.use(t);
     }
     function inspect(t) {
-      const pic = lookEl.querySelector(".pp-pic"), c = pics[t.what] ? pics[t.what]() : pics.page(), k = Math.max(2, Math.floor(260 / Math.max(c.width, c.height * 1.2)));
+      const pic = lookEl.querySelector(".pp-pic"), c = pics[kind(t)] ? pics[kind(t)]() : pics.page(), k = Math.max(2, Math.floor(260 / Math.max(c.width, c.height * 1.2)));
       pic.textContent = ""; pic.append(c); pic.style.width = `min(${c.width * k}px, 70vw)`;
-      lookEl.querySelector("h2").textContent = NAME[t.what] + stateOf(t); lookEl.querySelector("p").textContent = DESC[t.what] || ""; lookEl.hidden = false;
+      lookEl.querySelector("h2").textContent = NAME[kind(t)] + stateOf(t); lookEl.querySelector("p").textContent = DESC[kind(t)] || ""; lookEl.hidden = false;
       const f = lookEl.querySelector("button"); if (f) f.focus({ preventScroll: true });
     }
     /* the papers' tabs, sticking up out of the notebook */
     function tuck() {
       tucks.innerHTML = ""; const L = world.me.bag.filter(q => tucked().includes(q.what)); tucks.hidden = !L.length;
-      for (const t of L) { const b = document.createElement("button"); b.className = "pp-tuck"; b.dataset.tt = t.id; b.textContent = NAME[t.what]; tucks.append(b); }
+      for (const t of L) { const b = document.createElement("button"); b.className = "pp-tuck"; b.dataset.tt = t.id; b.textContent = NAME[kind(t)]; tucks.append(b); }
     }
     function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); backTo = "pack"; shut.textContent = "Back to the pack"; }
     /* The map, notebook or sketchbook taken out of the pack goes back into it when put away, so the pack is open again
@@ -378,16 +380,18 @@
     const firstMan = () => { const c = world.crown, m = c && c.state && c.state.a.men; return m ? m[0].name : "Jacques"; };
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
        pack. A click drops down what can be done with it (Use, Drop, Inspect); Drop puts it down at his feet. */
+    /* the red candle (crown.js) is a candle to the rules and a thing of its own here: its picture, name and words */
+    const kind = t => t && t.red ? "redcandle" : t && t.what;
     const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
-      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", piece: "Map piece", gmap: "The gravediggers' map", crown: "The King's Crown" };
+      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", crown: "The King's Crown" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
-    const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), oil: t => (t.left < .5 ? " (half full)" : ""),
+    const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), get redcandle() { return this.candle; }, oil: t => (t.left < .5 ? " (half full)" : ""),
       lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
-    const stateOf = t => (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : "");
+    const stateOf = t => (STATE[kind(t)] ? STATE[kind(t)](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : "");
     /* what Inspect says about each thing: what it is, plainly, and never what it is for in a puzzle */
     const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", page: "A page torn out of your sketchbook and folded twice.",
       bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
-      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head.",
+      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head.",
       letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
@@ -396,12 +400,12 @@
     function fill() {
       own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
       const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; tuck();
-      for (const t of world.me.bag) { if (papers.includes(t.what)) continue; const k = stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
+      for (const t of world.me.bag) { if (papers.includes(t.what)) continue; const k = stack.includes(t.what) && !t.red ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
       groups.slice(0, SLOTS.length).forEach((g, i) => {
         // every picture at one scale: its width in the pack follows its own width in pixels, so a candle is not as wide as a kit
-        const t = g.find(q => q.lit) || g[0], c = pics[t.what] ? pics[t.what]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
+        const t = g.find(q => q.lit) || g[0], c = pics[kind(t)] ? pics[kind(t)]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
         const d = document.createElement("div"); d.className = "pp-pic"; d.append(c); const sp = document.createElement("span");
-        sp.textContent = NAME[t.what] + (g.length > 1 ? ` ×${g.length}` : "") + stateOf(t); b.append(d, sp); own.append(b); });
+        sp.textContent = NAME[kind(t)] + (g.length > 1 ? ` ×${g.length}` : "") + stateOf(t); b.append(d, sp); own.append(b); });
     }
     /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
        pack. What turns up is taken into the pack with a click (or Enter). */
@@ -418,8 +422,8 @@
       cells.forEach((c, k) => {
         const t = k < b.shown ? b.slots[k] : undefined, st = k < b.shown ? (t ? "has" : "empty") : k === b.shown ? "busy" : "shut";
         const done = st === "busy" ? Math.max(0, Math.min(1, part)) : st === "shut" ? 0 : 1; c.i.style.width = (st === "busy" ? done * 100 : 0) + "%"; if (c.done !== done) { c.done = done; c.v.style.clipPath = `inset(0 0 ${done * 100}% 0)`; c.v.style.transform = `translateY(${-done * 16}%) rotate(${st === "busy" ? Math.sin(done * 19) * 2.4 : 0}deg)`; } if (c.was === t && c.st === st) return;
-        c.was = t; c.st = st; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = t ? NAME[t.what] || "" : ""; if (t && pics[t.what]) c.d.append(pics[t.what]());
-        c.s.setAttribute("aria-label", t ? NAME[t.what] + ". Enter takes it." : st === "empty" ? "Nothing" : st === "busy" ? "Searching" : "Not searched yet"); c.s.disabled = !t;
+        c.was = t; c.st = st; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = t ? NAME[kind(t)] || "" : ""; if (t && pics[kind(t)]) c.d.append(pics[kind(t)]());
+        c.s.setAttribute("aria-label", t ? NAME[kind(t)] + ". Enter takes it." : st === "empty" ? "Nothing" : st === "busy" ? "Searching" : "Not searched yet"); c.s.disabled = !t;
       });
       // the wall slot says nothing once both things show (Ric, 2026-12-04: "I don't [want] the that's everything text")
       const got = b.slots.some(t => t), line = b.shown < b.slots.length ? (world.lightOf(p) < .05 ? "By feel, in the dark." : "") : got ? (b.what === "niche" ? "" : "That's everything.") : hooks.none ? hooks.none(b) : ""; if (findSay.textContent !== line) findSay.textContent = line;

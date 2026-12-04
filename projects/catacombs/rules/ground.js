@@ -789,12 +789,22 @@
              chest that has the next clue and the next map. Then you have to crawl out", on to the cellar): two metres of
              way in, a small room with the chest against its far wall, and the way on choked with bones, crawled under,
              then the old way round to the cellar. */
-          const sdf = (x, y) => { const [u, v] = UV(A, x, y); return Math.min(cap(u, v, h - .3, 0, 3.4, 0, .52), boxd(u, v, 5.3, 0, 2.0, 1.7), cap(u, v, 7, .9, 12, .9, .52), cap(u, v, 12, .9, 24.2, 4, .52), boxd(u, v, 26.5, 4, 3, 2.5)) + wob(x, y); };
-          const zone = (x, y) => { const [u, v] = UV(A, x, y); return sq(u - 16.6, v - 3, 15.2, 5.8, .5); };
+          /* Three ways on out of the cellar, each about eleven metres with a bend in it and a dead end (Ric, 2026-12-04:
+             "Put his skeleton farther away"). The third gravedigger lies at the end of one of them, a different one each
+             game (crown.js `den`; the other two are empty), seen only by the red candle's light, which also shows his
+             footprints along `DENS`, from among the heaps to where he lies. */
+          const DENS = [[[25, 4], [29.3, 3], [35.5, 3], [35.5, -3.2]], [[26, 4.6], [27.5, 6.3], [27.5, 11.5], [33.6, 11.5]], [[26.6, 3.4], [28.5, 1.7], [28.5, -3.5], [22, -3.5]]];
+          const ends = [[35.5, -3.6], [34, 11.5], [21.5, -3.5]];
+          const dens = (u, v) => Math.min(cap(u, v, 29.3, 3, 35.5, 3, .52), cap(u, v, 35.5, 3, 35.5, -2.6, .52), boxd(u, v, 35.5, -3.6, .9, .9),
+            cap(u, v, 27.5, 6.3, 27.5, 11.5, .52), cap(u, v, 27.5, 11.5, 33.2, 11.5, .52), boxd(u, v, 34, 11.5, .9, .9),
+            cap(u, v, 28.5, 1.7, 28.5, -3.5, .52), cap(u, v, 28.5, -3.5, 22.3, -3.5, .52), boxd(u, v, 21.5, -3.5, .9, .9));
+          const sdf = (x, y) => { const [u, v] = UV(A, x, y); return Math.min(cap(u, v, h - .3, 0, 3.4, 0, .52), boxd(u, v, 5.3, 0, 2.0, 1.7), cap(u, v, 7, .9, 12, .9, .52), cap(u, v, 12, .9, 24.2, 4, .52), boxd(u, v, 26.5, 4, 3, 2.5), dens(u, v)) + wob(x, y); };
+          const zone = (x, y) => { const [u, v] = UV(A, x, y); return sq(u - 19.7, v - 3.75, 18.3, 10.25, .5); };
           const things = heaps.map(([u, v], k) => { const q = W(A, u, v); return make("bones", q[0], q[1], k * 1.3, "heap" + k, { heap: k, search: "heap" }); });
+          ends.forEach(([u, v], k) => { const q = W(A, u, v); things.push(make("bones", q[0], q[1], k * 2.1 + .4, "den" + k, { den: k, whole: true, search: "heap" })); });
           const ch = W(A, 6.6, -1.05); things.push(make("chest", ch[0], ch[1], Math.atan2(A.dy, A.dx) + Math.PI, "chest", { search: "chest" }));
           const c0 = W(A, 8.1, .9), c1 = W(A, 10.9, .9);
-          o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 20, b: bb(A, 0, -4, 33, 10), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A,
+          o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 23, b: bb(A, 0, -7, 39, 15), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A, dens: DENS.map(d => d.map(([u, v]) => W(A, u, v))),
             chest: ch, heaps: [{ x0: c0[0], y0: c0[1], x1: c1[0], y1: c1[1], r: .52 + .35 + .1, s: .37, id: "1:crown-crawl" }] }); }
         // the crypt, in the cellars beside way 5
         const c = ways[CROWN.crypt.way]; if (c) { const B = at(c, CROWN.crypt.s, -1), h = c.half, mid = W(B, 9.6, 0);

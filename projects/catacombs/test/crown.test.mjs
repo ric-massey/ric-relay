@@ -154,7 +154,7 @@ ok(chest && chest.search === 'chest', 'a chest stands in the room behind the sla
   Object.assign(p, { x: chest.x - A.nx * .8, y: chest.y - A.ny * .8 }); p.into = chest; cb.shown = cb.slots.length;
   for (let k = 0; k < cb.slots.length; k++) if (cb.slots[k]) w.grab(p, k); p.into = null;
   ok(['piece', 'candle', 'scrap'].every(k => p.bag.some(t => t.what === k)) && cb.slots.every(t => !t) && w.box(chest) === cb, 'taken, they are gone from it for good');
-  const conf = p.bag.find(t => t.what === 'confession'); ok(conf.lines.includes('chest') && cr.said('chest').startsWith(a.men[1].name) && cr.said('chest').includes(`${a.men[2].name} wrote in the dark`), 'the scrap writes its line in this game\'s names'); }
+  const conf = p.bag.find(t => t.what === 'confession'); ok(conf.lines.includes('chest') && cr.said('chest').startsWith(a.men[1].name) && cr.said('chest').includes('Clothe a flame in what the fallen spilled.') && cr.said('chest').includes('Stop where the traveller did.') && cr.RIDDLE.length === 4, 'the scrap is Ric’s riddle, all four lines'); }
 const crawl = l1.low(...W(9.5, .9));
 ok(crawl && crawl.id === '1:crown-crawl', 'the way on out of the room is choked with bones, to be crawled under');
 { const toChest = reach(l1, [pl.x, pl.y], [f2.chest]); ok(toChest[0] < 1.3, `the chest can be walked to from the plaque (${toChest[0].toFixed(1)} m)`); }
@@ -174,16 +174,35 @@ ok(heaps.length === 5 && heaps.every(h => h.search === 'heap'), 'five heaps to s
 const far = reach(l1, [pl.x, pl.y], [W(29, 5.3), ...heaps.map(h => [h.x, h.y])]);
 ok(far.every(d => d < 1.3), `the cellar's niche and every heap can be walked to from the plaque (nearest ${far.map(d => d.toFixed(1)).join(', ')} m)`);
 
-Object.assign(p, { x: W(29, 5.3)[0], y: W(29, 5.3)[1], look: Math.atan2(A.ny, A.nx) });
-ok(!cr.readable(p), 'the cellar wall cannot be read in the dark');
-const cand = p.bag.find(t => t.what === 'candle'); w.light(p, cand.id); w.putDown(p, cand.id);
-Object.assign(p, { x: W(27.5, 5)[0], y: W(27.5, 5)[1] });
-ok(cr.readable(p) && cr.readable(p).what === 'cellar', 'a candle in the niche lets the mark be read');
+// the words that were cut in the end wall came out (Ric, 2026-12-04). The third man lies farther off, at the end of one
+// of three ways on out of the cellar, and only the red candle from the chest, held lit, shows him and his footprints.
+const dens = l1.around(...W(28, 4), 14).filter(o => o.den != null).sort((x, y) => x.den - y.den);
+ok(dens.length === 3 && dens.every(d => d.whole && d.search === 'heap'), 'three ways on out of the cellar, with a dead end each');
+{ const d = reach(l1, [pl.x, pl.y], dens.map(o => [o.x, o.y])); ok(d.every(x => x < 1.3), `every one of them can be walked to (${d.map(x => x.toFixed(1)).join(', ')} m)`); }
+{ const c0 = W(26.5, 4), hid = dens.map(o => { for (let t = .1; t < .95; t += .02) if (l1.dist(c0[0] + (o.x - c0[0]) * t, c0[1] + (o.y - c0[1]) * t) > 0) return true; return false; });
+  ok(hid.every(Boolean), 'none of them can be seen from the middle of the cellar'); }
+ok(dens.every(o => Math.hypot(o.x - W(26.5, 4)[0], o.y - W(26.5, 4)[1]) > 6), 'each lies well away from the heaps');
+cr.tick();
+ok(dens.filter(o => o.him).length === 1 && dens.find(o => o.him).den === a.den, 'he lies in one of them, and the other two are empty');
+const red = p.bag.find(t => t.what === 'candle');
+ok(red && red.red && w.RULES.redDim < 1 && w.RULES.redDim >= .85, 'the chest’s candle is the red candle, a little dimmer than a candle');
+ok(!cr.readable(p), 'nothing is cut in the cellar wall');
+const his = dens[a.den]; Object.assign(p, { x: his.x + .4, y: his.y, look: Math.PI });
+const prompt = () => { const o = w.nearby(p); return o && o.den != null; };
+ok(!prompt() && !cr.sees(p, his) && !cr.prints(p), 'without the red candle he cannot be found: nothing to search, no footprints');
+p.use = red.id; ok(!prompt(), 'a red candle held but not lit shows nothing');
+p.use = null; ok(w.light(p, red.id) === 'lit' && p.use === red.id, 'lit, it is in his hand');
+ok(prompt() && cr.sees(p, his), 'holding the red candle lit, he is there to search');
+{ const T = cr.prints(p), end = T && T.path[T.path.length - 1]; ok(T && Math.hypot(end[0] - his.x, end[1] - his.y) < .8, 'and his footprints show, and lead to him'); }
+{ const L = w.lights(p, 8).find(l => l.c === 5); ok(L && Math.abs(L.i - w.RULES.candle.i * w.RULES.redDim) < 1e-9, 'it gives a red light, a tiny bit dimmer than a candle’s'); }
+{ p.use = null; ok(!prompt() && !cr.prints(p), 'put back in the pack, he is gone again'); p.use = red.id; }
+{ const q = dens.find(o => !o.him), at = [p.x, p.y]; Object.assign(p, { x: q.x + .4, y: q.y }); ok(!prompt(), 'the other two dead ends have nothing to search, red candle or not'); Object.assign(p, { x: at[0], y: at[1] }); }
 
 // Stage 4: the third piece, the map, the tomb, the crown
-const h = heaps.find(o => o.heap === a.heap); Object.assign(p, { x: h.x, y: h.y });
+const h = his;
 const b = w.box(h); p.into = h; b.shown = b.slots.length; const k = b.slots.findIndex(t => t && t.what === 'piece');
-ok(k >= 0 && w.grab(p, k) && cr.state.piece3, 'the marked heap holds the third piece');
+ok(b.slots.map(t => t && t.what).join() === 'skull,bone,piece', 'searched, he is a skull, a bone and the third piece');
+ok(k >= 0 && w.grab(p, k) && cr.state.piece3, 'he holds the third piece');
 ok(cr.fit(p) && p.bag.some(t => t.what === 'gmap') && !p.bag.some(t => t.what === 'piece'), 'three pieces fit into the gravediggers\' map');
 const g = p.bag.find(t => t.what === 'gmap'), c = cr.cut();
 ok(!cr.line(p, g.id, c.x, c.y, c.turn + 1) && cr.line(p, g.id, c.x + 2, c.y, c.turn), 'the map lines up only the right way round');
