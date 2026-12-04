@@ -475,7 +475,9 @@ for t in projects/offramp/test/*.test.js; do node "$t" || break; done
 for t in atlas/test/*.test.mjs; do node "$t" || break; done
 ```
 
-The Catacombs crown check (`projects/catacombs/test/crown.test.mjs`) plays the multiplayer prize through, checks its skull wall's five rows of 24 and the shared three-mistake skeleton trap, and verifies saved worlds chase identically. The designed crown appears on its prize card, in the pack and as the award (2026-12-03). The opening letters use Ric's revised wording, and the second page carries the cipher key before the skull puzzle (2026-12-04).
+The Catacombs crown check (`projects/catacombs/test/crown.test.mjs`) plays the multiplayer prize through, checks its skull wall's five rows of 24 and the shared three-mistake skeleton trap, and verifies saved worlds chase identically. The designed crown appears on its prize card, in the pack and as the award (2026-12-03). The opening letters use Ric's revised wording, and the second page carries the cipher key before the skull puzzle (2026-12-04). The skull slot uses timed searching and manual pickup, preserving shared contents without refill or duplicate rewards. The page checks cover plain text paper choices, the first paper beside the pack, the second replacing it, and closing both back to the pack; Crown checks cover the two-item limit and cipher input targeting. The page also verifies the original Innocents E prompt before and after solving the skulls.
+
+Catacombs' carried maps use compact baked PNGs and stop redrawing the cave while open; the world keeps running. Floors 1 and 2 carry readable passage names; all four sheets have fold creases and a red-up, blue-down key with plain rings. The page check verifies image freshness, map switching and drawing resuming after damage (2026-12-04; its README has the offline image-building command).
 
 The Catacombs sound check also holds its [listening room](projects/catacombs/sounds/listen.html)
 to the shipped recordings and credited handling candidates. The page plays each

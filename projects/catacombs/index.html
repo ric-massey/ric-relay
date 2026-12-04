@@ -94,10 +94,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 #papers{position:fixed;inset:0;background:rgba(0,0,0,.72);--light:1;--mx:50%;--my:50%;overflow:hidden}
 #papers.choosing{background:#000}
 .pp-map,.pp-book,.pp-pack{position:absolute;inset:0}
-.pp-dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,206,130,.10) 0,rgba(0,0,0,0) 9vmax,rgba(0,0,0,.26) 16vmax,rgba(0,0,0,.70) 25vmax,rgba(0,0,0,.93) 36vmax,rgba(0,0,0,.965) 44vmax)}
+.pp-dark{position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+/* Move a fixed light texture on the compositor, rather than repainting a viewport-sized gradient at every mouse move. */
+.pp-dark::before{content:"";position:absolute;left:-100vmax;top:-100vmax;width:200vmax;height:200vmax;will-change:transform;transform:translate3d(var(--mx),var(--my),0);background:radial-gradient(circle at center,rgba(255,206,130,.10) 0,rgba(0,0,0,0) 9vmax,rgba(0,0,0,.26) 16vmax,rgba(0,0,0,.70) 25vmax,rgba(0,0,0,.93) 36vmax,rgba(0,0,0,.965) 44vmax)}
 .pp-dark::after{content:"";position:absolute;inset:0;background:#000;opacity:calc((1 - var(--light))*.965)}
-.finding~.pp-dark{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,206,130,.08) 0,rgba(0,0,0,0) 22vmax,rgba(0,0,0,.30) 48vmax,rgba(0,0,0,.62) 90vmax)}
-.unlit .pp-dark{background:none}.unlit .pp-pack .pp-dark::after{opacity:.9}
+.finding~.pp-dark::before{background:radial-gradient(circle at center,rgba(255,206,130,.08) 0,rgba(0,0,0,0) 22vmax,rgba(0,0,0,.30) 48vmax,rgba(0,0,0,.62) 90vmax)}
+.unlit .pp-dark::before{background:none}.unlit .pp-pack .pp-dark::after{opacity:.9}
 .pp-hold{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;perspective:2200px}
 .pp-sheet{position:absolute;left:0;top:0;width:1290px;height:930px;transform-origin:0 0;transform-style:preserve-3d}
 /* the other three floors, folded in with this one (Ric, 2026-12-03): the sheets still to come stick out to the right, the
@@ -127,7 +129,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .pp-col{position:absolute;top:0;width:322.5px;height:930px;transform-origin:0 0;transform-style:preserve-3d}
 .pp-pan{position:absolute;left:0;width:100%;height:465px;transform-origin:50% 0;transform-style:preserve-3d}
 .pp-pan i{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.pp-pan .f{background:url(map/sheet.jpg) no-repeat;background-size:1290px 930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-map.inked .pp-pan .f{background-image:var(--face)}.pp-map.inked .pp-down-key{display:none}
+.pp-pan .f{background:url(map/sheet.jpg) no-repeat;background-size:1290px 930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-map.inked .pp-pan .f{background-image:url(map/floor-1.png)}.pp-map.inked .pp-down-key{display:none}
+/* The hinges exist only during unfolding. A flat sheet pans and zooms as one cached image (Ric, 2026-12-04). */
+.pp-face{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-map.flat .pp-face{display:block}.pp-map.flat .pp-folds{display:none}.pp-map.flat .pp-sheet,.pp-map.flat .pp-rise{transform-style:flat}
 .pp-pan .b{background:#cbbd9b linear-gradient(135deg,rgba(255,250,235,.18),rgba(70,50,20,.16));transform:rotateY(180deg)}
 .pp-pan .sh{background:#000;opacity:0;transform:translateZ(.2px)}.pp-pan .shb{background:#000;opacity:0;transform:rotateY(180deg) translateZ(.2px)}
 .out .pp-rise,.out .pp-cover,.out .pp-bag{animation:drop .26s ease-in both}
@@ -142,8 +146,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 @keyframes in{from{opacity:0}}
 .pp-mark{position:absolute;pointer-events:none;width:56px;height:56px;margin:-28px;overflow:visible;transform:scale(var(--k,1))}
 .pp-mark path{fill:none;stroke:#5a1410;stroke-width:4.6;stroke-linecap:round}.pp-mark .dir{stroke-width:3.4;opacity:.86}
-/* The blue ring and dot match the lower-floor maps. A paper halo keeps edge-of-sheet shafts readable. */
-.pp-downs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .35s}.pp-map:not(.flat) .pp-downs{opacity:0;transition:none}.pp-down-halo{fill:#efe5c8;opacity:.9}.pp-down-ring{fill:none;stroke:#1e3a5a;stroke-width:2}.pp-down-dot{fill:#1e3a5a}.pp-down-key rect{fill:#efe5c8;opacity:.95}.pp-down-key text{fill:#1e3a5a;font:italic 11px "Jacques Francois",Georgia,serif}
+/* Plain blue rings match the lower-floor maps. A paper halo keeps edge-of-sheet shafts readable. */
+.pp-downs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .35s}.pp-map:not(.flat) .pp-downs{opacity:0;transition:none}.pp-down-halo{fill:#efe5c8;opacity:.9}.pp-down-ring{fill:none;stroke:#1e3a5a;stroke-width:2}.pp-down-key rect{fill:#efe5c8;opacity:.95}.pp-down-key text{font:16px "Jacques Francois",Georgia,serif}
 .pp-way{position:absolute;width:52px;height:52px;margin:-26px;padding:0;background:none;border:0;transform:scale(var(--k,1));pointer-events:none;color:#3c0f0b}
 .pp-way i{position:absolute;inset:13px;border:4px solid #5f1812;border-radius:50%;background:rgba(246,232,200,.55)}
 .pp-way span{position:absolute;left:46px;top:50%;transform:translateY(-50%);white-space:nowrap;font:italic 21px/1 "Jacques Francois","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#4a120d;background:rgba(240,228,200,.82);padding:4px 8px}
@@ -158,16 +162,20 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .pp-bag{position:relative;width:min(720px,94vw,calc((100vh - 130px)*1.27))}
 .pp-it{position:absolute;padding:0;background:none;border:0;cursor:pointer;transition:transform .16s}
 .pp-it:hover,.pp-it:focus-visible{transform:translateY(-5%);z-index:2}
-.pp-it span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:2px 10px;background:rgba(0,0,0,.75);white-space:nowrap;opacity:0;transition:opacity .16s}
+.pp-it span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:2px 10px;background:rgba(0,0,0,.75);white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none}
 .pp-it:hover span,.pp-it:focus-visible span{opacity:1}
-.pp-own .pp-it{position:absolute;touch-action:none}.pp-loop{touch-action:none}.pp-ghost{position:fixed;z-index:9;transform:translate(-50%,-50%);pointer-events:none;image-rendering:pixelated;opacity:.8;transition:opacity .15s}.pp-ghost.out{opacity:1;filter:drop-shadow(0 6px 8px #000)}
+.pp-own .pp-it{position:absolute}
 .pp-marks{position:absolute;left:8%;right:8%;bottom:-2%;text-align:center;background:rgba(10,8,6,.86);padding:8px 10px;border:1px solid var(--line)}.pp-marks p{margin:0 0 6px}.pp-marks div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.pp-marks button{min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);cursor:pointer}.pp-marks button[aria-pressed=true]{background:rgba(112,152,150,.35)}body.touch .pp-key{display:none}
-.pp-loop{position:absolute;right:3.6%;top:38%;width:10%}.pp-arm{position:absolute;left:4%;top:-62%;width:92%;pointer-events:none}.pp-arm canvas{width:100%}
+.pp-loop{position:absolute;right:3.6%;top:38%;width:10%;padding:0;background:none;border:0;cursor:pointer}.pp-arm{position:absolute;left:4%;top:-62%;width:92%;pointer-events:none}.pp-arm canvas{width:100%}
 body.touch .pp-it span{opacity:1;font-size:14px;top:-25px;padding:1px 6px}body.touch .pp-it[data-o=draw] span{top:auto;bottom:-25px}body.touch #papers.choosing .pp-way span{font-size:17px}
 /* going through something: its places beside the open pack, each turned over in its turn */
 .pp-pack.finding{grid-template-columns:minmax(250px,380px) minmax(0,600px);justify-content:center;gap:clamp(16px,4vw,60px)}.pp-find{position:relative;width:100%;padding:13px 42px 16px;filter:drop-shadow(0 16px 26px #000)}.pp-in{position:absolute;inset:0;z-index:-1}.pp-in canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+/* the slot in the Innocents wall is searched in front of the same wall you click on (Ric, 2026-12-04): the skull wall's own
+   art behind it, and the slots a dark hollow in it */
+.pp-find[data-what=niche] .pp-in{background:#1c1810 url("draw/skull-wall.webp") center/432px 540px repeat;image-rendering:pixelated;box-shadow:inset 0 0 26px #000c}.pp-find[data-what=niche] .pp-in canvas{display:none}
+.pp-find[data-what=niche] .pp-slots{background:#0b0806;box-shadow:0 0 0 6px #0b0806,0 0 22px 12px #000d}
 .pp-find h2{font-weight:400;font-size:27px;line-height:1.2;margin:8px 0 34px;text-shadow:0 0 6px #000,0 0 2px #000,0 2px 0 #000}.pp-find p{margin:8px 0 0;min-height:1.45em;color:var(--ink);text-align:center;text-shadow:0 0 5px #000,0 0 2px #000}.pp-slots{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:9px}
-.pp-slot{position:relative;aspect-ratio:1;padding:0 4px 20px;background:rgba(8,5,3,.62);border:0;box-shadow:inset 0 3px 9px rgba(0,0,0,.85),0 1px 0 rgba(233,223,200,.10);display:grid;place-items:center;overflow:hidden;touch-action:none}
+.pp-slot{position:relative;aspect-ratio:1;padding:0 4px 20px;background:rgba(8,5,3,.62);border:0;box-shadow:inset 0 3px 9px rgba(0,0,0,.85),0 1px 0 rgba(233,223,200,.10);display:grid;place-items:center;overflow:hidden}
 .pp-cov{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 100%}.pp-slot.has .pp-cov,.pp-slot.empty .pp-cov{display:none}.pp-slot.shut .pp-cov{filter:brightness(.8)}.pp-slot.shut::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(6,4,2,.75),inset 0 -6px 10px rgba(6,4,2,.55)}
 .pp-slot i{position:absolute;left:0;bottom:0;height:4px;background:var(--ink)}.pp-slot.busy{box-shadow:inset 0 3px 9px rgba(0,0,0,.85),0 0 0 2px rgba(233,223,200,.55)}
 .pp-slot.has{cursor:grab;background:radial-gradient(circle at 50% 42%,rgba(255,214,150,.20),rgba(8,5,3,.55) 72%);box-shadow:inset 0 3px 9px rgba(0,0,0,.7),0 0 0 1px rgba(233,223,200,.42)}.pp-slot.has:hover,.pp-slot.has:focus-visible{background:radial-gradient(circle at 50% 42%,rgba(255,220,160,.36),rgba(8,5,3,.5) 76%)}.pp-slot.has .pp-pic{animation:turnup .3s cubic-bezier(.2,.9,.3,1.3) both}@keyframes turnup{from{transform:translateY(16%) scale(.72);opacity:0}}
@@ -219,7 +227,22 @@ body.in .relay-return{display:none!important}
 .cr-k{display:grid;justify-items:center;font-size:15px;padding:2px 0;background:none}.cr-k b{font-weight:400;color:#1a130c}.cr-k svg{display:block}.cr-key-title{text-align:center;font-style:italic}
 @media(max-width:600px){.cr-conf .cr-key{gap:18px}.cr-conf .cr-grid.g9{grid-template-columns:repeat(3,36px)}.cr-conf .cr-grid.g4{grid-template-columns:repeat(2,36px)}}
 .cr-letters{display:flex;justify-content:center;gap:2px;font-size:clamp(26px,6vw,64px);letter-spacing:.04em}.cr-letters button,.cr-letters span{background:none;border:0;color:#d8ccae;font:inherit;padding:0 .08em;text-shadow:0 2px 0 #000,0 -1px 0 rgba(255,255,255,.15);min-width:.6em}.cr-letters button{cursor:pointer}.cr-letters button:hover,.cr-letters button:focus-visible{color:#fff}
-.cr-stone.plaque{max-width:760px;margin:10vh auto 0;padding:34px 20px}
+.cr-stone.plaque{max-width:820px;margin:10vh auto 0;padding:30px clamp(10px,2.4vw,26px) 26px}
+/* the plaque's letters, each cut in its own dressed stone set in the wall, pushed in when pressed (Ric, 2026-12-04: "a
+   stone for each letter. So it looks like you push them in"): the right one stays in, a wrong one goes in and back out */
+.cr-stone.plaque .cr-letters{gap:clamp(3px,.7vw,8px);align-items:stretch;flex-wrap:nowrap}
+.cr-block{flex:0 1 auto;width:clamp(30px,8vw,76px);aspect-ratio:3/4;position:relative;cursor:pointer;color:#e2d6b8!important;font:inherit;padding:0!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,#7a6f5d,#544a3c 60%,#41392e)!important;
+  border:0!important;box-shadow:0 0 0 2px #15110c,inset 2px 2px 0 rgba(255,240,210,.18),inset -3px -4px 0 rgba(0,0,0,.45),3px 5px 0 #0d0a07;
+  text-shadow:-1px -1px 0 rgba(0,0,0,.85),1px 1px 0 rgba(255,236,200,.22)!important;transition:transform .45s cubic-bezier(.3,.6,.4,1),box-shadow .45s,filter .45s}
+.cr-block:hover,.cr-block:focus-visible{filter:brightness(1.12);outline:none}
+.cr-block.in{transform:scale(.9) translateY(2px);filter:brightness(.62);box-shadow:0 0 0 2px #15110c,inset 4px 6px 10px rgba(0,0,0,.85),inset -1px -1px 0 rgba(255,240,210,.08),0 0 0 #0d0a07;cursor:default}
+.cr-block.push{animation:crPush .9s ease}
+@keyframes crPush{0%{transform:none}25%,45%{transform:scale(.9) translateY(2px);filter:brightness(.62);box-shadow:0 0 0 2px #15110c,inset 4px 6px 10px rgba(0,0,0,.85),0 0 0 #0d0a07}100%{transform:none}}
+.cr-stone.plaque .cr-gap{width:clamp(8px,2vw,22px)}.cr-stone.plaque .cr-mark{align-self:center;color:#d8ccae;padding:0}
+.cr-under{margin:22px 0 0;color:#cbbf9f;font-size:clamp(13px,1.9vw,19px);letter-spacing:.14em;text-shadow:-1px -1px 0 #000,1px 1px 0 rgba(255,236,200,.15)}
+/* dust and sand shaken down off the vault when the right stone goes in, run down the screen like the blood (view2d.js) */
+.cr-dust{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;image-rendering:pixelated}
 .cr-text{display:flex;flex-wrap:wrap;gap:12px 20px;line-height:1}.cr-word{display:inline-flex;gap:3px;align-items:flex-end}.cr-c{display:grid;justify-items:center;gap:2px}.cr-c input{width:26px;height:30px;text-align:center;border:0;border-bottom:1px solid #8a7a5c;background:none;color:#8a8278;font:20px "Jacques Francois",Georgia,serif;text-transform:uppercase;-webkit-user-select:text;user-select:text}.cr-c input.ink{color:#1c1814}
 .cr-p{font-size:22px;padding-bottom:6px}.cr-said{margin-top:1.2em!important;font-style:italic}.cr-cipher{max-width:900px}
 .cr-table{position:relative;height:min(70vh,560px);background:#3a2a1c radial-gradient(ellipse at 50% 40%,#5a432c,#2a1d12 75%);box-shadow:inset 0 0 50px #000;touch-action:none;overflow:hidden}.cr-target{position:absolute;right:6%;top:50%;transform:translateY(-50%);border:1px dashed rgba(233,223,200,.18)}
@@ -287,6 +310,30 @@ body.reading .pp-tools{padding:2px 6px;gap:0}body.reading .pp-tools button{min-h
 body.reading #papers{left:46vw}body.reading .pp-bag{width:min(720px,50vw,calc((100vh - 130px)*1.27))}body.reading .pp-pack{padding:20px 10px 76px}
 @media (orientation:portrait){body.reading #crown{inset:0 0 auto 0;width:auto;height:48vh;height:48dvh}body.reading #papers{left:0;top:48vh;top:48dvh}
   body.reading .pp-pack{padding:6px 8px 66px}body.reading .pp-bag{width:min(94vw,calc((52vh - 90px)*1.27),calc((52dvh - 90px)*1.27))}body.reading .pp-draw canvas{max-height:calc(52vh - 150px);max-height:calc(52dvh - 150px)}}
+/* What can be done with a thing drops down under it (Ric, 2026-12-04: "almost like a dropdown"): plain words on the dark,
+   in the game's type. Papers are tabs sticking up out of the notebook, each dropping down the same list. */
+.pp-menu{position:absolute;z-index:8;transform:translateX(-50%);margin-top:6px;display:grid;min-width:9em;background:#0c0a08;border:1px solid var(--line);box-shadow:0 10px 24px #000;padding:4px 0}.pp-menu[hidden]{display:none}
+.pp-menu.up{transform:translate(-50%,-100%);margin-top:-6px}
+.pp-menu button{font:inherit;font-size:18px;color:var(--dim);background:none;border:0;border-radius:0;box-shadow:none;min-height:44px;padding:0 18px;text-align:left;cursor:pointer}
+.pp-menu button:hover,.pp-menu button:focus-visible{color:var(--ink);background:rgba(233,223,200,.08);outline:0}
+.pp-cover{position:relative}
+.pp-tucks{position:absolute;left:34px;right:18px;bottom:100%;display:flex;flex-wrap:wrap-reverse;gap:4px 6px;align-items:flex-end}.pp-tucks[hidden]{display:none}
+.pp-tuck{font:italic 16px/1.2 "Jacques Francois",Georgia,serif;color:#2d2a28;background:#ddd1b4;border:0;border-radius:2px 2px 0 0;box-shadow:inset 0 -7px 8px -6px rgba(40,25,10,.45),0 -2px 6px rgba(0,0,0,.5);min-height:40px;padding:8px 14px 6px;cursor:pointer;transform:rotate(-1deg)}
+.pp-tuck:nth-child(2n){background:#e6dcc3;transform:rotate(1.2deg)}.pp-tuck:nth-child(3n){background:#d6c8a6;transform:rotate(-.4deg)}
+.pp-tuck:hover,.pp-tuck:focus-visible{transform:translateY(-4px);outline:0;color:#000}
+.pp-look{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(0,0,0,.62)}.pp-look[hidden]{display:none}
+.pp-look-in{display:grid;justify-items:center;gap:10px;max-width:min(560px,90vw);padding:22px 26px;background:rgba(10,8,6,.92);border:1px solid var(--line);box-shadow:0 18px 40px #000;text-align:center}
+.pp-look-in .pp-pic{filter:drop-shadow(0 8px 10px #000)}.pp-look-in h2{font-weight:400;font-size:24px;margin:4px 0 0}.pp-look-in p{margin:0;color:var(--dim)}
+.pp-look-in button{font:inherit;color:var(--dim);background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer}.pp-look-in button:hover,.pp-look-in button:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.cr-readers{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}.cr-reader{min-width:0;max-height:calc(100dvh - 118px);overflow:auto;padding-bottom:8px}.cr-reader h2{font:inherit;font-size:18px;line-height:1.45;color:var(--ink);margin:0 0 14px;text-align:center}.cr-reader .cr-paper{width:100%;font-size:18px;padding:clamp(20px,3vw,46px) clamp(20px,4vw,56px)}
+/* Keep long papers accessible without the browser's bright scrollbar cutting through the scene (Ric, 2026-12-04). */
+.cr.reading,.cr-reader{scrollbar-width:none;-ms-overflow-style:none}
+.cr.reading::-webkit-scrollbar,.cr-reader::-webkit-scrollbar{display:none;width:0;height:0}
+body.comparing #crown{inset:0;width:100%;height:100%;padding:20px 20px 84px}body.comparing #crown .cr-in{max-width:1400px}body.comparing #crown .cr-close{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0}
+body.comparing #papers{visibility:hidden;pointer-events:none}body.comparing .cr-readers{grid-template-columns:repeat(2,minmax(0,1fr))}body.comparing .cr-reader{max-height:calc(100dvh - 110px)}
+body.reading #papers:has(.pp-pack:not([hidden]))>.pp-close{display:none}
+body.reading .pp-pack.finding{display:flex;flex-direction:column;align-items:center;overflow:auto;gap:16px}body.reading .pp-find{flex:none;max-width:100%;min-width:0}
+@media (orientation:portrait){.cr-reader{max-height:calc(48dvh - 106px)}body.comparing .cr-readers{height:calc(100dvh - 110px);grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:16px}body.comparing .cr-reader{min-height:0;max-height:none}}
 .cr-go .cr-btn:disabled{opacity:.7;cursor:default;filter:none}.cr-go .first{font-size:21px;padding:0 34px}.cr-go .cr-note{flex-basis:100%;text-align:center;margin:0}
 body:has(.cr:not([hidden])) .relay-return{display:none!important}
 @media (max-width:560px){.cr.prizes{padding-top:max(26px,env(safe-area-inset-top))}.cr.prizes h2{font-size:34px}.cr.prizes .cr-note{margin-bottom:1.1em}
@@ -370,7 +417,7 @@ addEventListener("error", e => oops(e.error || e.message)); addEventListener("un
 let touch = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("touch");
 function controls() { document.body.classList.toggle("touch", touch); $("keys").innerHTML = (touch
   ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
-  : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying, or your fists; with a gun, raise it and fire down the line in front of you (an empty one is loaded from your pack)"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use it); drag something off the pack to put it down"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+  : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying, or your fists; with a gun, raise it and fire down the line in front of you (an empty one is loaded from your pack)"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use, drop or inspect it)"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
 }
 controls();
 let fingerAt = -1e9;   // a finger: some phones send its tap as a "mouse" pointer as well, so a mouse only counts when no finger came first
@@ -398,14 +445,18 @@ try { view = CatacombsView2D($("c"), $("o"), world, () => set); } catch (e) { co
 if (!view) { document.querySelector(".lead").textContent = "This needs WebGL, and this browser does not have it."; $("go").hidden = true; return; }
 papers = CatacombsPapers($("papers"), world, M.sheet, {
   sound: name => Sounds.play(name),
-  closed: () => { document.body.classList.remove("reading"); act("leaveOff"); keys.clear(); buttons(); },
+  opened: what => { if (["map", "notes", "draw"].includes(what)) screens.limit(1); if (what && screens.showing === "reading") { document.body.classList.add("reading"); document.body.classList.toggle("comparing", screens.count > 1); } },
+  closed: () => {
+    if (screens.showing === "reading") screens.away();
+    document.body.classList.remove("reading", "comparing"); act("leaveOff"); keys.clear(); buttons();
+  },
   grab: k => act("grab", [k]), title: w => TITLE[w] || "", none: b => { const L = NONE[b.what] || NONE.bag; return L[Math.floor(b.s * L.length)]; }, back: () => cut(() => { papers.open(null); go("title"); }),
   cells: () => { papers.open(null); act("change", [], r => { if (r === true) say("You change the batteries.", 3); else if (r === "none") say("You have no batteries left.", 3); }); },
   use: t => { if (crownThing(t)) return;
     if (LIGHTS[t.what]) return lit(t); if (world.RULES.throw.loud[t.what]) { papers.open(null); throwOne(t.id); return; } if (t.what !== "kit") return; papers.open(null); act("patch", [t.id], ([r, k]) => { if (r === "whole") say("You're not hurt.", 2.5); else if (r === "empty") say("The first aid kit is empty.", 3); else if (r != null) { say(`You clean the wound and bind it. ${k > .9 ? "The kit is still nearly full." : k > .6 ? "Most of the kit is left." : k > .35 ? "About half the kit is left." : k > .005 ? "There isn't much left in the kit." : "That was the last of the kit."}`, 4); } }); },
   drop: id => { act("drop", [id], r => { if (r) buttons(); }); },
   /* In a server the page is torn out before the pack is known to have room, so a full pack loses it, and says so. */
-  tear: pic => { const alone = !(net && net.role); let got; act("stow", ["page", { pic }], r => { got = r; if (!alone && !r) say("The pack is full. The page is lost.", 3); }); if (alone && !got) { say("The pack is full.", 2.5); return false; } say("You tear the page out, fold it and put it in the pack.", 3.5); return true; },
+  tear: pic => { const alone = !(net && net.role); let got; act("stow", ["page", { pic }], r => { got = r; if (!alone && !r) say("The pack is full. The page is lost.", 3); }); if (alone && !got) { say("The pack is full.", 2.5); return false; } say("You tear the page out, fold it and tuck it in the notebook.", 3.5); return true; },
   marked: m => (act("setMark", [m]), say(touch ? `Chalk: ${MARK[m]}. Tap Chalk facing a wall or the floor.` : `Chalk: ${MARK[m]}. Press Q facing a wall or the floor.`, 4)),
   say: (s) => say(s, 2.5),
   // the King's Crown's map over floor 2 (draw/papers.js): the gravediggers' map, if you have it put together
@@ -416,7 +467,14 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
 /* The King's Crown's screens (draw/crown.js). `afterCrown` is what happens when the one showing is put away. */
 let afterCrown = null, awarded = false;
 const screens = CatacombsCrownScreens($("crown"), { world: () => world, act, say: (t, n) => say(t, n), sound: n => Sounds.play(n),
-  map: () => { papers.open("map"); papers.floor(1); }, closed: () => { document.body.classList.remove("reading"); const f = afterCrown; afterCrown = null; if (f) f(); buttons(); } });
+  niche: () => use(),
+  reading: n => { document.body.classList.toggle("reading", n > 0); document.body.classList.toggle("comparing", n > 1); },
+  map: () => { papers.open("map"); papers.floor(1); }, closed: back => {
+    document.body.classList.remove("reading", "comparing"); const f = afterCrown; afterCrown = null;
+    // Closing a letter returns to its pack. If a hit already closed the pack, both stay put away.
+    if (back && papers.showing && papers.showing !== "notes" && !f && state === "play" && !world.me.dead) { act("leaveOff"); papers.open("pack"); }
+    if (f) f(); buttons();
+  } });
 /* A paper, a piece or the crown tapped in the pack. */
 function crownThing(t) {
   const P = world.RULES.papers; if (!P.includes(t.what) && t.what !== "piece" && t.what !== "crown") return false;
@@ -426,7 +484,7 @@ function crownThing(t) {
   /* a letter is read beside the open pack, so the notebook and sketchbook can still be taken out to work on it (Ric,
      2026-12-03: "letters should open next to the backpack") */
   document.body.classList.add("reading");
-  if (world.me.bag.filter(q => P.includes(q.what)).length > 1) screens.show("sheaf"); else screens.show(t.what, t); return true;
+  screens.read(t); return true;
 }
 /* In a server, before going in: the prizes (Screen 2). On the crown for the first time, the archivist's letter, then the
    way in (Screen 3); Back is the server's page again. */
@@ -457,6 +515,7 @@ function lit2(t, r) {
 const FIRST = { old: "Older workings. Somebody dug these by hand, a long time before the map.", wet: "Water. It's over your boots.", war: "Concrete. Somebody built this.", wrong: "This shouldn't be here." };
 /* What it is he is going through, and what there is to say when there was nothing in it. */
 const NONE = {
+  niche: ["The slot is empty."],
   body: ["The pockets are empty.", "Keys to somewhere, and nothing else.", "There's nothing on them."],
   skeleton: ["Rags, and nothing else.", "Nothing but dust.", "A button. That's all."],
   chest: ["Rotten cloth.", "Empty.", "Somebody got here first."],
@@ -660,6 +719,8 @@ function frame(now) {
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
     else if (e.type === "killed") { if (state === "pause") go("play"); $("over").classList.add("on"); buttons(); }
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
+    else if (e.type === "dust") screens.dust();
+    else if (e.type === "plaquetrap") { if (screens.showing === "plaque") screens.away(); papers.open(null); }
     else if (e.type === "skulltrap") { if (screens.showing === "wall") screens.away(); papers.open(null); say("Three skeletons tear out of the wall!", 4); }
     else if (e.type === "closeup") closeups.play(e.n);
     else if (e.type === "in") { closeups.load(); view.snap(); }
@@ -734,7 +795,7 @@ function frame(now) {
     else if (e.type === "first" && FIRST[e.at]) say(FIRST[e.at], 5);
     else if (e.type === "end") theEnd();
     else if (e.type === "searching") { hush(); papers.open("search"); buttons(); }
-    else if (e.type === "got") buttons();
+    else if (e.type === "got") { if (papers.showing === "search" || papers.showing === "pack") papers.fill(); buttons(); }
     else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); const ask = died ? "Choose where to go in again." : "You're out. Choose where to go back in."; if (state !== "title") { if (net && net.role) prizeMenu(ask); else choose(ask); } $("fade").classList.remove("on"); }, died ? 300 : 700); }
     // the King's Crown (crown.js)
     else if (e.type === "decoded") say("Every shape read. The note's line goes on the confession.", 4);
@@ -754,8 +815,11 @@ function frame(now) {
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) { view.hideTags(); windBar(null); } if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
-  const ahead = net && net.role === "guest" ? net.predict() : null, was = ahead && {}; if (ahead) for (const f in ahead) { was[f] = world.me[f]; world.me[f] = ahead[f]; }
-  try { at = view.draw(clock, dt); windBar(world.me); } finally { if (ahead) for (const f in was) world.me[f] = was[f]; } if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
+  // The map covers the cave: keep simulation, networking, audio and damage above alive, but reuse the cave's last picture.
+  if (papers.showing === "map") { view.hideTags(); windBar(null); }
+  else { const ahead = net && net.role === "guest" ? net.predict() : null, was = ahead && {}; if (ahead) for (const f in ahead) { was[f] = world.me[f]; world.me[f] = ahead[f]; }
+    try { at = view.draw(clock, dt); windBar(world.me); } finally { if (ahead) for (const f in was) world.me[f] = was[f]; } }
+  if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
   const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);

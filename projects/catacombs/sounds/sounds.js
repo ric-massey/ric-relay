@@ -250,6 +250,8 @@
       if (e.type === "readerdies") { play("punch", e.x, e.y, e.level); return; }
       // the King's Crown (crown.js): a wrong skull rattles the wall, the plaque's stone grinds, the slab and the lid move
       if (e.type === "rattle" && e.r) { play("bones-rattle", e.x, e.y, e.level); return; }
+      // a wrong letter on the Rue d'Enfer plaque: one bell and nothing else; the second wrong is the stone grinding as he comes out
+      if (e.type === "plaquebell") { play("priest-bell", e.x, e.y, e.level, .8); return; }
       if (["catches", "slab", "niche", "lid"].includes(e.type)) { play("stone-grind", e.x, e.y, e.level, e.type === "catches" ? .6 : 1); return; }
       const actor = world.players.find(q => q.id === e.who);
       // Broadcast spatial events such as acolyte screams have no `who`.

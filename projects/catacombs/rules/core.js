@@ -63,11 +63,15 @@
     chalkReach: 1.3, bagSize: 12,      // m; and how many places the front of the pack has
     /* Step 4 of the build order (Ric, 2026-12-01: "Stack + 12 places"): things of a kind share a place in the pack, so all
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
-       takes four (the kit, chalk, batteries, matches). A kit, a page, a headlamp and a lantern each keep a place of their
-       own: they are each different. Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
+       takes four (the kit, chalk, batteries, matches). A kit, a headlamp and a lantern each keep a place of their
+       own: they are each different (papers take none: `tucked`). Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
     stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece"],
     // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
     papers: ["letter", "confession", "note", "scrap", "gmap"],
+    /* Every paper is tucked into the notebook and takes none of the pack's places (Ric, 2026-12-04: "Any papers go in the
+       notebook. They shouldn't take up space in your backpack anyway"): the crown's papers, its map pieces and the pages
+       torn out of the sketchbook. */
+    tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page"],
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -273,9 +277,9 @@
     function fresh(what, more) { return { id: "t" + (made++), what, ...more }; }
     /* The pack's places: a kind that stacks is one place however many there are, anything else is one each. */
     // declared, not assigned, because going in (`restock`) asks them before this line is reached
-    function placeOf(t) { return RULES.papers.includes(t.what) ? "papers" : RULES.stack.includes(t.what) ? t.what : t.id; }
-    function placesIn(p) { return new Set(p.bag.map(placeOf)).size; }
-    function room(p, what) { if (what === "rounds") { const b = p.bag.find(t => t.what === "rounds"); return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize; } return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || (RULES.papers.includes(what) && p.bag.some(t => RULES.papers.includes(t.what))) || placesIn(p) < RULES.bagSize; }
+    function placeOf(t) { return RULES.tucked.includes(t.what) ? null : RULES.stack.includes(t.what) ? t.what : t.id; }
+    function placesIn(p) { const s = new Set(p.bag.map(placeOf)); s.delete(null); return s.size; }
+    function room(p, what) { if (RULES.tucked.includes(what)) return true; if (what === "rounds") { const b = p.bag.find(t => t.what === "rounds"); return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize; } return (RULES.stack.includes(what) && p.bag.some(t => t.what === what)) || (RULES.papers.includes(what) && p.bag.some(t => RULES.papers.includes(t.what))) || placesIn(p) < RULES.bagSize; }
     /* Into the pack: matches go into the box he has, everything else in with its kind or a place of its own. */
     function pack(p, t) {
       // rounds are counted, as matches are, and no more than `rounds.most` carried: what does not fit is left in t
@@ -286,7 +290,7 @@
     const more = (what, u) => ({ cross: { left: 1 }, kit: { left: RULES.kit * (.3 + .7 * u) }, matches: { n: 3 + Math.floor(u * 13) }, candle: { left: .35 + .65 * u, lit: false },
       oil: { left: .4 + .6 * u }, lantern: { oil: .4 * u, lit: false }, headlamp: { charge: .2 + .6 * u } })[what] || {};
     /* Going in again: a full kit if he has none with anything left in it (a used-up one is swapped for it, in its own
-       place), and chalk if he has none. The pack still holds eight, so what does not fit, the newest pages first, is
+       place), and chalk if he has none. The pack still holds eight, so what does not fit is
        left at the foot of the shaft where it can be picked up. Nothing is thrown away. */
     function restock(p) {
       if (p.torchless) { p.torchless = false; p.charge = 1; }   // a new flashlight from the car
@@ -297,10 +301,10 @@
       for (let c = p.bag.filter(t => t.what === "cells").length; c < RULES.cells; c++) p.bag.push(fresh("cells"));
       { const boxes = p.bag.filter(t => t.what === "matches"), n = boxes.reduce((a, t) => a + t.n, 0); if (n < RULES.matches) { if (boxes.length) boxes[0].n += RULES.matches - n; else p.bag.push(fresh("matches", { n: RULES.matches })); } }
       let n = 0;
-      // a place at a time: the newest page, then what is only carried (the whole of its place), then a second kit
+      // a place at a time: what is only carried (the whole of its place), then a second kit (pages are in the notebook)
       while (placesIn(p) > RULES.bagSize) {
-        let k = p.bag.length - 1; while (k >= 0 && p.bag[k].what !== "page") k--;
-        if (k < 0) { const j = ["bone", "skull", "can", "bottle"].find(w => p.bag.some(t => t.what === w)); if (j) { for (const t of p.bag.filter(t => t.what === j)) { lay(p, t); n++; } p.bag = p.bag.filter(t => t.what !== j); continue; } }
+        let k = -1;
+        { const j = ["bone", "skull", "can", "bottle"].find(w => p.bag.some(t => t.what === w)); if (j) { for (const t of p.bag.filter(t => t.what === j)) { lay(p, t); n++; } p.bag = p.bag.filter(t => t.what !== j); continue; } }
         if (k < 0) k = p.bag.findIndex((t, i) => t.what === "kit" && p.bag.findIndex(o => o.what === "kit") < i);
         if (k < 0) break; lay(p, p.bag.splice(k, 1)[0]); n++;
       }
@@ -769,6 +773,7 @@
        you run out of light your just fucked"). */
     const lit = T => { const o = {}; for (const w in T) o[w] = w === "cells" || w === "candle" ? T[w] * RULES.moreLight : T[w]; return o; };
     function box(o) {
+      const prize = crown && crown.container(o); if (prize) return prize;
       let b = boxes.get(o.id); if (b) return b; const f = fills.get(o.id) || 0, g = game + f * 7907, n = RULES.slots[o.search] || 3, at = k => Ground.h32((o.x * 100 | 0) + k * 7919, (o.y * 100 | 0) - k * 31, g * 17 + 40), T = lit(RULES.stuff[o.search] || { none: 1 });
       let all = 0; for (const w in T) all += T[w];
       b = { id: o.id, what: o.search, level: o.level, x: o.x, y: o.y, quiet: time, shown: 0, s: Ground.h32(o.x * 13 | 0, o.y * 7 | 0, game + 5), slots: [] };

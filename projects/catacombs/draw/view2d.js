@@ -173,16 +173,18 @@ void main(){
     }
     build();
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; }); canvas.addEventListener("webglcontextrestored", () => { build(); lost = false; });
-    /* Put the ground round a spot on the card, when it has moved far enough. */
+    /* Put the ground round a spot on the card, when it has moved far enough, or when the ground itself changed: a gate
+       opening (the Rue d'Enfer slab) bumps the floor's `version`, and without this the way stayed drawn as rock until
+       you walked 40 cells off (found 2026-12-04, playing the King's Crown through). */
     function load(l, level, x, y) {
-      const ci = Math.floor(x / cell), cj = Math.floor(y / cell); if (win && win.level === level && Math.abs(ci - win.ci) < 40 && Math.abs(cj - win.cj) < 40) return;
+      const ci = Math.floor(x / cell), cj = Math.floor(y / cell); if (win && win.level === level && win.v === l.version && Math.abs(ci - win.ci) < 40 && Math.abs(cj - win.cj) < 40) return;
       const i0 = ci - W0 / 2, j0 = cj - W0 / 2, C = G.C, P = G.PAD, N = G.N, F = G.FAR;
       for (let pj = Math.floor(j0 / C); pj <= Math.floor((j0 + W0 - 1) / C); pj++) for (let pi = Math.floor(i0 / C); pi <= Math.floor((i0 + W0 - 1) / C); pi++) {
         const pc = l.piece(pi, pj), a0 = Math.max(i0, pi * C), a1 = Math.min(i0 + W0, pi * C + C), b0 = Math.max(j0, pj * C), b1 = Math.min(j0 + W0, pj * C + C);
         for (let j = b0; j < b1; j++) for (let i = a0; i < a1; i++) { const s = (j - pj * C + P) * N + i - pi * C + P, t = (j - j0) * W0 + i - i0; fb[t] = Math.max(0, Math.min(255, Math.round((pc.f[s] / (2 * F) + .5) * 255))); kb[t] = pc.kind[s]; }
       }
       for (const [t, d] of [[tf, fb], [tk, kb]]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W0, W0, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d); }
-      win = { level, ci, cj, x: i0 * cell, y: j0 * cell };
+      win = { level, ci, cj, x: i0 * cell, y: j0 * cell, v: l.version };
     }
     const cam = { x: world.me.x, y: world.me.y };
     /* ---- batch 1 of the cast (mobs.js) ----  a pixel at a time on the game's grid, in a disc of radius r round x, y */

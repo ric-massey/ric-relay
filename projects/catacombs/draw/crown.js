@@ -25,7 +25,8 @@
 
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
-    let open = null, item = null, onGo = null, drag = null, closeAs = null;
+    let open = null, item = null, onGo = null, drag = null, closeAs = null, readers = [];
+    const paperNames = { letter: "The archivist's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The scrap" };
     const W = () => H.world(), C = () => W().crown, S = () => C().state, me = () => W().me;
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !open) return; const d = b.dataset;
       if (d.x === "close") return away();
@@ -33,19 +34,29 @@
       if (d.x === "go") { const f = onGo; open = null; el.hidden = true; el.innerHTML = ""; if (f) f(); return; }   // not `away`: going in is not backing out
       if (d.paper) { const t = me().bag.find(q => q.id === d.paper); if (t && t.what === "gmap") { away(); if (H.map) H.map(); return; } if (t) show(t.what === "note" ? "note" : t.what, t); return; }
       if (d.skull) { const [r, c] = d.skull.split(",").map(Number); return H.act("skull", [r, c], res => skullSaid(res, b)); }
-      if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res));
+      if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res, b));
       if (d.x === "turn") return;
       if (d.x === "apart") return H.act("unfit", [item && item.id], () => away());
     });
-    el.addEventListener("input", e => { const i = e.target; if (!i.dataset || i.dataset.cell == null || open !== "note") return; const v = i.value.slice(-1).toUpperCase(); i.value = v;
-      H.act("cipher", [item.id, +i.dataset.cell, v], () => paint()); for (const o of el.querySelectorAll(`input[data-cell="${i.dataset.cell}"]`)) if (o !== i) o.value = v; });
+    el.addEventListener("input", e => { const i = e.target; if (!i.dataset || i.dataset.cell == null || !["note", "reading"].includes(open)) return; const v = i.value.slice(-1).toUpperCase(); i.value = v;
+      H.act("cipher", [i.dataset.note || item.id, +i.dataset.cell, v], () => paint()); });
     el.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); away(); } }, true);
 
     function frame(cls, inner, close = "Put it away") { el.hidden = false; el.className = "cr " + cls; el.innerHTML = `<div class="cr-in">${inner}</div><button class="cr-close" data-x="close">${close}</button>`;
       // pictures the pack also shows are its own drawings (papers.js), scaled up pixel for pixel
       if (el.querySelectorAll && root.CatacombsPapers && root.CatacombsPapers.picture) for (const s of el.querySelectorAll(".cr-pic[data-pic]")) { const c = root.CatacombsPapers.picture(s.dataset.pic); if (c) s.append(c); } }
-    function away() { if (!open) return; open = null; item = null; closeAs = null; el.hidden = true; el.innerHTML = ""; drag = null; if (H.closed) H.closed(); }
-    function show(what, it, go, label) { open = what; item = it || null; onGo = go || onGo; closeAs = label || null; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
+    function away() { if (!open) return; const back = open === "reading"; open = null; item = null; readers = []; closeAs = null; el.hidden = true; el.innerHTML = ""; drag = null; if (H.reading) H.reading(0); if (H.closed) H.closed(back); }
+    function show(what, it, go, label) { readers = []; if (H.reading) H.reading(0); open = what; item = it || null; onGo = go || onGo; closeAs = label || null; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
+    /* Reading from the pack preserves the first paper when a second is chosen. A third replaces the second,
+       so the key can stay on the table while other clues are compared (Ric, 2026-12-04: "2 things open"). */
+    function read(t) {
+      if (!t || !paperNames[t.what]) return;
+      if (open !== "reading") readers = []; open = "reading"; item = null; onGo = null; closeAs = null;
+      const i = readers.findIndex(q => q.id === t.id); if (i >= 0) readers[i] = t; else if (readers.length < 2) readers.push(t); else readers[1] = t;
+      if (H.reading) H.reading(readers.length); paint(); if (H.sound) H.sound("paper-fold");
+    }
+    // A map or book uses the second place too; keep the first clue and put the second back.
+    function limit(n) { if (open !== "reading" || readers.length <= n) return; readers = readers.slice(0, n); if (H.reading) H.reading(readers.length); paint(); }
 
     /* Screen 2: the prizes, who leads and who aids each, and Go in. */
     function prizes() {
@@ -59,7 +70,9 @@
       el.querySelector(".cr-close").dataset.x = "close";
     }
     /* The papers, on paper. */
-    const A = () => S().a, man = () => A().name;
+    const A = () => S().a, men = () => A().men || [], first = k => (men()[k] || { name: ["Jacques", "Denis", "Louis"][k] }).name;
+    /* the three, each with his mark; the second of his name says so (Ric, 2026-12-04: "one of the names has II next to it") */
+    const names = () => men().map(m => `<span class="cr-man">${mark(m.mark)} ${esc(m.name)} ${esc(m.sur)}${m.ii ? " II" : ""}</span>`).join(" · ");
     function letter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>To the Explorer,</p>
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
       <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>
@@ -72,9 +85,9 @@
       <p>Your payment is waiting. So is my thanks.</p><p class="cr-sig">É. Garnier</p></div>`; }
     function confession(t) { const a = A(), lines = (t && t.lines) || [];
       return `<div class="cr-paper cr-conf"><p><i>Count as we counted the dead: ${esc(a.countSaid)}, ${esc(a.rowSaid)} row down, from the left.</i></p>
-        <p><i>Three of us, three pieces.</i></p><p class="cr-names">${mark("cross")} Jacques Morel · ${mark("key")} ${esc(man())} Lenoir · ${mark("spade")} Louis Fayet</p>
+        <p><i>Three of us, three pieces.</i></p><p class="cr-names">${names()}</p>
         <p class="cr-key-title">Cipher key</p>${cipherKey()}
-        ${lines.length ? `<div class="cr-log">${lines.map(k => `<p>${esc(C().LINES[k])}</p>`).join("")}</div>` : ""}</div>`; }
+        ${lines.length ? `<div class="cr-log">${lines.map(k => `<p>${esc(C().said(k))}</p>`).join("")}</div>` : ""}</div>`; }
     /* Ric, 2026-12-04: give the letter-to-symbol key on this starting page, instead of after the skulls. It uses
        the same seeded alphabet as Jacques's note, so every game's printed key decodes its own note. */
     function cipherKey() {
@@ -82,7 +95,7 @@
       for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += `<span class="cr-k" role="img" aria-label="${k[i]}: cipher symbol ${i + 1}"><b>${k[i]}</b>${shape(i, 26)}</span>`; g += `</div>`; }
       return `<div class="cr-key">${g}</div>`;
     }
-    const scrap = () => `<div class="cr-paper cr-scrap"><p><i>Louis wrote in the dark. Give him light, and give it low.</i></p></div>`;
+    const scrap = () => `<div class="cr-paper cr-scrap"><p><i>${esc(first(2))} wrote in the dark. Give him light, and give it low.</i></p></div>`;
     /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
        The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
     function wall() {
@@ -102,22 +115,29 @@
       else if (r === "wrong") { el.querySelector(".cr-bones").classList.remove("shake"); void el.offsetWidth; el.querySelector(".cr-bones").classList.add("shake"); n.textContent = C().state.wall.wrong === 2 ? "The bones rattle harder. Something shifts behind them." : "The bones rattle. Nothing opens."; }
       else if (r === "open") show("niche");
     }
-    /* The niche gives the tin's papers; the cipher key is already on the carried starting page. */
+    /* The niche uses the normal searchable-container screen, beside the player's pack. */
     function niche() {
-      frame("niche", `<div class="cr-stone niche"><p class="cr-note">The tin is empty now: its piece of map and Jacques's note are in your pack.</p></div>`, "Step back");
+      away(); if (H.niche) H.niche();
     }
     /* Puzzle 3, close: the plaque on floor 2, each letter pressed. */
+    /* Each letter is its own stone, set in the wall, and pressing one pushes it in (Ric, 2026-12-04: "The plaque needs
+       designed a stone for each letter. So it looks like you push them in"). The right one stays in; a wrong one goes
+       in and comes back out. Under it, cut into the wall: what to press. Nothing says what the right one opens (Ric: "It
+       needs to open something next to you it shouldn't say that it does"): you see it when you step back. */
     function plaque() {
-      const s = C().STREET; frame("plaque", `<div class="cr-stone plaque"><div class="cr-letters">${[...s].map((c, i) => /[A-Z]/.test(c) ? `<button data-press="${i}">${c}</button>` : `<span>${c === " " ? "&nbsp;" : c}</span>`).join("")}</div></div><p class="cr-note" role="status"></p>`, "Step back"); }
-    function pressSaid(r) { const n = el.querySelector(".cr-note"); if (!n) return;
-      if (r === "right") { n.textContent = "The letter gives under your hand. Stone grinds. Beside the plaque, a slab of the wall swings back."; setTimeout(() => open === "plaque" && away(), 2400); }
-      else if (r === "wrong") n.textContent = "Something catches."; else if (r === "stuck") n.textContent = "It won't move."; else if (r === "open") n.textContent = "The slab beside it stands open."; }
+      const s = C().STREET, opened = S().plaque.open, at = s.indexOf(A().man);
+      frame("plaque", `<div class="cr-stone plaque"><div class="cr-letters">${[...s].map((c, i) => /[A-Z]/.test(c) ? `<button class="cr-block${opened && i === at ? " in" : ""}" data-press="${i}" aria-label="Press the stone ${c}">${c}</button>` : c === "'" ? `<span class="cr-mark">'</span>` : `<span class="cr-gap"></span>`).join("")}</div>
+        <p class="cr-under">${esc(C().UNDER)}</p></div><p class="cr-note" role="status"></p>`, "Step back"); }
+    function pressSaid(r, b) { const n = el.querySelector(".cr-note"); if (!n) return;
+      if (r === "right") { n.textContent = ""; if (b) b.classList.add("in"); setTimeout(() => open === "plaque" && away(), 2600); }
+      else if (r === "wrong") { if (b) { b.classList.remove("push"); void b.offsetWidth; b.classList.add("push"); } n.textContent = "Somewhere in the stone, a bell rings once."; }
+      else if (r === "scare" && b) b.classList.add("push"); }
     /* Puzzle 2: the note's shapes, a box under each; the same shape is the same letter, so one fills the others. */
     function note(t) {
       const a = A(), N = C().NOTE, typed = t.typed || {};
       const words = N.split(" ").map(w => `<span class="cr-word">${[...w].map(ch => { const i = a.key.indexOf(ch); if (i < 0) return `<span class="cr-p">${esc(ch)}</span>`; const v = typed[i] || "", right = v && a.key[i] === v;
-        return `<label class="cr-c">${shape(i, 26)}<input data-cell="${i}" maxlength="1" value="${v}" class="${right ? "ink" : ""}" aria-label="The letter for this shape" autocomplete="off" spellcheck="false"></label>`; }).join("")}</span>`).join(" ");
-      frame("note", `<div class="cr-paper cr-cipher"><p class="cr-note">Jacques's note. A paper covered in small shapes, some with dots.</p><div class="cr-text">${words}</div>${t.done ? `<p class="cr-said">${esc(N)}</p>` : ""}</div>`);
+        return `<label class="cr-c">${shape(i, 26)}<input data-note="${esc(t.id)}" data-cell="${i}" maxlength="1" value="${v}" class="${right ? "ink" : ""}" aria-label="The letter for this shape" autocomplete="off" spellcheck="false"></label>`; }).join("")}</span>`).join(" ");
+      return `<div class="cr-paper cr-cipher"><div class="cr-text">${words}</div>${t.done ? `<p class="cr-said">${esc(N)}</p>` : ""}</div>`;
     }
     /* Puzzle 5: the pieces you have on the pack's table; dragged, they snap where their torn edges fit. The sheet is
        SQ across: piece 1 its upper left, piece 2 its upper right, piece 3 its lower half, torn along edges they share. */
@@ -164,15 +184,58 @@
     }
     function paint() {
       if (!open) return; const t = item;
-      if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
+      if (open === "reading") {
+        const active = document.activeElement, cell = active && active.dataset && active.dataset.cell, id = active && active.dataset && active.dataset.note;
+        readers = readers.map(q => me().bag.find(b => b.id === q.id) || q);
+        const body = q => q.what === "letter" ? letter() : q.what === "confession" ? confession(q) : q.what === "note" ? note(q) : scrap();
+        frame("reading", `<div class="cr-readers">${readers.map(q => `<section class="cr-reader" aria-label="${esc(paperNames[q.what])}"><h2>${esc(paperNames[q.what])}</h2>${body(q)}</section>`).join("")}</div>`, readers.length > 1 ? "Put both away" : "Back to the backpack");
+        if (cell != null) { const input = [...el.querySelectorAll(`input[data-cell="${cell}"]`)].find(i => i.dataset.note === id); if (input) input.focus(); }
+      }
+      else if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
       else if (open === "crown") frame("treasure", `<span class="cr-pic cr-treasure" data-pic="crown" role="img" aria-label="A dented gold crown with five fleurs-de-lis, patched metal and mismatched stolen jewels."></span><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
-      else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; note(cur); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
+      else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; frame("paper", note(cur)); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);
-      else if (open === "sheaf") { const L = { letter: "The archivist's letter", confession: "The confession", note: "Jacques's note", scrap: "The scrap", gmap: "The gravediggers' map" };
+      else if (open === "sheaf") { const L = { letter: "The archivist's letter", confession: "The confession", note: `${first(0)}'s note`, scrap: "The scrap", gmap: "The gravediggers' map" };
         frame("sheaf", `<h2>Papers</h2><div class="cr-sheaf">${me().bag.filter(q => L[q.what]).map(q => `<button data-paper="${q.id}">${L[q.what]}</button>`).join("")}</div>`); }
     }
-    return { show, away, paint, get showing() { return open; }, sheet: gSheet, shape };
+    /* The right stone goes in, and the vault above sheds what a hundred years left on it (Ric, 2026-12-04: "there needs to
+       be visible sand falling down the screen like the blood does. But have it be sand and dust particles"): trickles of
+       sand pouring from cracks along the top, grains bouncing off nothing on their way down, and fine dust that drifts
+       and hangs, on a coarse grid like the blood's. About six seconds; over the close-up and the game alike. With
+       reduced motion, only the hanging dust, still. */
+    let dusting = null;
+    function dust() {
+      if (typeof document === "undefined") return; if (dusting) dusting.stop();
+      const c = document.createElement("canvas"), g = c.getContext("2d"), K = 4, still = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      c.className = "cr-dust"; c.setAttribute("aria-hidden", "true"); document.body.append(c);
+      const W = c.width = Math.ceil(innerWidth / K), H = c.height = Math.ceil(innerHeight / K), r = Math.random, SAND = ["#b59a6a", "#9c8256", "#c9b184", "#857049", "#d8c49a"];
+      // where the sand comes through: a few cracks along the top, each pouring for a while and thinning out
+      const cracks = Array.from({ length: 5 + Math.floor(r() * 4) }, () => ({ x: Math.floor(r() * W), rate: 30 + r() * 60, from: r() * .8, until: 3 + r() * 2.2, wob: r() * 6 }));
+      const grains = [], motes = Array.from({ length: Math.floor(W * H / 260) }, () => ({ x: r() * W, y: r() * H * .5 - H * .15, vx: (r() - .5) * 3, vy: 2 + r() * 5, a: .12 + r() * .25, age: -r() * 1.5 }));
+      // a first shake: a shower of loose grains all across the top
+      for (let i = 0; i < W * 1.2; i++) grains.push({ x: r() * W, y: -r() * H * .8, vx: (r() - .5) * 3, vy: r() * 8, c: SAND[Math.floor(r() * 5)] });
+      let t = 0, last = performance.now(), id = 0;
+      function step(now) {
+        const dt = Math.min(.05, (now - last) / 1000); last = now; t += still ? 0 : dt; g.clearRect(0, 0, W, H);
+        const fade = Math.max(0, Math.min(1, (6.2 - t) / 1.8));
+        // the dust hanging in the air, catching what light there is
+        g.fillStyle = `rgba(150,130,100,${(.10 * fade * Math.min(1, t * 2 + (still ? 1 : 0))).toFixed(3)})`; g.fillRect(0, 0, W, H);
+        for (const m of motes) { m.age += dt; if (m.age < 0) continue; m.x += (m.vx + Math.sin(t * .8 + m.y * .05) * 2) * dt; m.y += m.vy * dt;
+          g.fillStyle = `rgba(214,198,160,${(m.a * fade).toFixed(3)})`; g.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); }
+        if (!still) {
+          for (const k of cracks) if (t > k.from && t < k.until) { const n = k.rate * dt * (1 - (t - k.from) / (k.until - k.from)); for (let i = 0; i < n; i++) grains.push({ x: k.x + Math.sin(t * 9 + k.wob) * .6 + (r() - .5) * 1.4, y: 0, vx: (r() - .5) * 1.5, vy: 10 + r() * 10, c: SAND[Math.floor(r() * 5)] }); }
+          for (let i = grains.length - 1; i >= 0; i--) { const q = grains[i]; q.vy = Math.min(H * .5, q.vy + 70 * dt); q.x += q.vx * dt; q.y += q.vy * dt; if (q.y > H + 2) { grains.splice(i, 1); continue; }
+            g.fillStyle = q.c; g.globalAlpha = fade; g.fillRect(Math.round(q.x), Math.round(q.y), 1, q.vy > H * .35 ? 2 : 1); }
+          g.globalAlpha = 1;
+        }
+        if ((still && t === 0 && now - start > 2500) || (!still && t > 6.2)) return stop();
+        id = requestAnimationFrame(step);
+      }
+      const start = performance.now(); function stop() { cancelAnimationFrame(id); c.remove(); if (dusting && dusting.c === c) dusting = null; }
+      dusting = { c, stop }; id = requestAnimationFrame(step);
+    }
+    return { show, read, limit, away, paint, dust, get ids() { return readers.map(t => t.id); }, get count() { return readers.length; }, get showing() { return open; }, sheet: gSheet, shape };
   }
   /* The floor maps are rows of runs (tools/build-floors.mjs): is a spot open ground? */
   const ROWS = new WeakMap();

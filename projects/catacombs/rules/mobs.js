@@ -175,6 +175,18 @@
       if (state.buried.some(m => m.who === p.id)) return false;
       state.buried.push({ who: p.id, key: key || null, level: p.level, phase: "seek", felt: 0, need: MOBS.buried.feel, born: now(), x: p.x, y: p.y, t: 0, rest: 0, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: 0, hp: MOBS.buried.life }); return true;
     }
+    /* The Rue d'Enfer plaque's trap (crown.js; Ric, 2026-12-04: "Get it wrong twice the burried man does a jump scare"):
+       he does not wait to feel your steps. He comes out of the nearest wall at once, with his close-up and his blow, the
+       same as when he catches you by a wall (the bulge to hand step above), and then he is after you as always. If he is
+       already after this player, that one stays; nothing doubles. */
+    function burst(p) {
+      if (state.buried.some(m => m.who === p.id)) return false; const B = MOBS.buried, l = w.levels[p.level];
+      let best = null; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, d = l.ray(p.x, p.y, a, 3); if (d < 2.9 && (!best || d < best.d)) best = { d, a }; }
+      if (!best) return buried(p);
+      const wx = p.x + Math.cos(best.a) * best.d, wy = p.y + Math.sin(best.a) * best.d, nx = -Math.cos(best.a), ny = -Math.sin(best.a);
+      state.buried.push({ who: p.id, key: null, level: p.level, phase: "hand", felt: 0, need: B.feel, born: now(), x: wx + nx * .3, y: wy + ny * .3, t: 0, rest: B.fist, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: Math.atan2(ny, nx), hp: B.life, wx, wy, nx, ny });
+      scared(p); events.push({ type: "grit", who: p.id }); w.hurt(p, R.blow, Math.atan2(p.y - wy, p.x - wx)); closeup(p, 50); return true;
+    }
     /* A wall just ahead of where he is going: the point on its face, and the way out of it. */
     function wallAhead(p) {
       const l = w.levels[p.level], h = heading(p), far = Math.max(.6, Math.min(2.6, l.ray(p.x, p.y, h, 3) - .4)), ax = p.x + Math.cos(h) * far, ay = p.y + Math.sin(h) * far;
@@ -1435,7 +1447,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { forget, rise, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { forget, rise, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

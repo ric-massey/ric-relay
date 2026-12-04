@@ -35,7 +35,7 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
   on floor 2 and floor 4's on floor 3. Why (Ric): "it make the puzzles worth it so the drawn map you have to line up
   with the real one." A drawn map found in a puzzle is a piece of a real floor's map, and lining it up with that map
   is the puzzle.
-  **Floor 1's ways down are marked too** (2026-12-03, Ric): blue circles with a centre dot at the nine shafts and the start of the long descent, matching the lower-floor maps. The ninth shaft, formerly unmarked, is included.
+  **Floor 1's ways down are marked too** (2026-12-03, Ric): blue rings at the nine shafts and the start of the long descent, matching the lower-floor maps. The ninth shaft, formerly unmarked, is included. **Updated 2026-12-04** (Ric: "say red is up and blue is down … remove the center dot on the blue rings"): every floor's key now states **Red: up · Blue: down**, and blue rings have no centre dot.
 - **Little reading** (Ric, 2026-12-03: "People who play games don't love reading… The single pages are good. The long
   stuff is not"). Most papers are a line or two: a message at most about forty words, a page about thirty, a letter
   about eighty. Longer reading is done somewhere safe (upstairs, before going in). Nothing has to be read where it is
@@ -56,7 +56,7 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 - **The map pieces are a metapuzzle**: what each place gave is put together for the last answer (puzzle hunts).
 - **The places stay, the answers change**: the prize is always in the same spot (Settled, 2026-12-02); the skull, the
   second man's letter, the cipher's key and the heap are drawn from the game's seed.
-- **The skull wall: three wrong guesses in a row, then the skeleton scare and three skeletons out of the wall.** Settled 2026-12-03 after playing (Ric: "The skulls need to change from 1 min rest to if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out"). This replaces the first-floor minute lock. The first two guesses rattle with no wait; the shared streak resets on the third or on solving it. The floor 2 plaque still has its minute lock.
+- **The skull wall: three wrong guesses in a row, then the skeleton scare and three skeletons out of the wall.** Settled 2026-12-03 after playing (Ric: "The skulls need to change from 1 min rest to if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out"). This replaces the first-floor minute lock. The first two guesses rattle with no wait; the shared streak resets on the third or on solving it. The floor 2 plaque's minute lock came out on 2026-12-04 (see Puzzle 3).
 
 ---
 
@@ -65,9 +65,17 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 | Who | What | Notes |
 |---|---|---|
 | **Émile Garnier** | the archivist who hires you, at the Archives nationales | writes the first and last letters |
-| **Jacques Morel** | the first gravedigger | his mark: **a cross** · his lock: the skull wall |
+| **Jacques Morel** | the first gravedigger | his mark: **a cross** · his lock: the skull wall · *his first name changes each game* |
 | **Denis Lenoir** | the second gravedigger | his mark: **a key** · his lock: the street plaque · *his first name changes each game* |
-| **Louis Fayet** | the third gravedigger | his mark: **a spade** · his lock: the cellar |
+| **Louis Fayet** | the third gravedigger | his mark: **a spade** · his lock: the cellar · *his first name changes each game* |
+
+**All three first names are drawn each game, and one of the three is the second of his name** (2026-12-04, Ric: "Make
+it so one of the names has II next to it. They are the 2nd in their lineage. And that's the letter you press"; asked
+which one, "Any of the three, by game"). The first names come from the plaque's letters, three different ones (**R**
+René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François), so Jacques and Louis are only this
+document's example names; the surnames and marks never change. The second page prints the one with **II** after his
+surname, e.g. *⚿ Nicolas Lenoir II*. Every line that names them (the note's name, the confession's lines, the scrap,
+the cellar wall's initial) uses that game's names.
 | **Garnier's dying friend** | one of the gravediggers, who told Garnier where he wrote a note three months ago | Ric's revised opening, 2026-12-04; replaces the priest's confession story |
 | **The King** | *le Roi*, buried at the Innocents | **who he was** is the last letter's reveal (Part 5) |
 
@@ -151,7 +159,7 @@ the pack and can be read again there.
 
 > *Three of us, three pieces.*
 
-> ✝ Jacques Morel · ⚿ Denis Lenoir · ⚒ Louis Fayet
+> ✝ Jacques Morel · ⚿ Denis Lenoir II · ⚒ Louis Fayet  *(this game's names; one of them has II)*
 
 Below the names is **the full letter-to-symbol cipher key**, in this game's order (Part 4), printed in ink on the same page. It is available before choosing an entrance. Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please". The count, row and second man's name still change with the seed; the parenthesised blank in Ric's draft stands for that game's complete skull clue. The old faded address and priest attribution are gone; Garnier's first letter and pencilled map mark give the address.
 
@@ -178,8 +186,9 @@ streets, as a real quarry survey does. Without them, a clue that names a street 
 
 ### Place 1. The Innocents' wall (floor 1, the ossuary)
 
-**What is there.** In the bone passages of the ossuary, a **stone fire bowl on a pedestal**, the real ossuary's
-sepulchral lamp, once lit to draw air through the quarries. Beside it on the wall, **a carved stone plaque**:
+**What is there.** In the bone passages of the ossuary, **two torches in iron brackets on the wall**, one either side of
+the place you look at the wall from (built as the real ossuary's stone fire bowl until 2026-12-04, when Ric moved the
+light onto the wall: "Two torches either side"). Between them on the wall, **a carved stone plaque**:
 
 > **BONES FROM THE CEMETERY OF THE INNOCENTS**
 > **LAID HERE IN 1786**
@@ -195,16 +204,17 @@ surveyed sheet. Place them on plate 18 when built.)
 
 The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **24 skulls in each row**, numbers every skull from the left and labels each row. On a phone, swipe the wall sideways; skulls stay large enough to tap. The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.webp`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Individual numbers appear only on hover or keyboard focus; they are not separate icon tiles.
 
+**E restored 2026-12-04:** keep the original **E: look at the wall** prompt, target, range and skull close-up. The prompt remains the same after solving the skulls; only the solved wall opens the requested searchable contents. Ric: "i just want the e prompt back to what it was".
+
 - **What it needs:** the confession's line *by the dozen, the third row down, from the left.*
 - **The answer (this game):** the **12th skull of the 3rd row**, counted from the left.
 - **Right:** the skull sinks in with a dry click. A stone below the rows slides out into a **niche**.
 - **Wrong:** the first two guesses rattle the wall (heard 20 m), with no lockout. On the **third consecutive wrong guess**, the skeleton close-up plays and **three real skeletons jump out**. The puzzle closes for nearby players so they can move and fight. They chase within 12 m of the wall on the mapped floor, returning 15 seconds after everybody leaves. The wall's counter is shared across players and survives closing it or rejoining; it resets after the third mistake or the right answer.
-- **In the niche:** a rusted **tin box**. The cipher key is already on the second starting page (Ric's revision, 2026-12-04).
-- **The tin holds:** **Map piece 1** and **Jacques's note**.
+- **In the niche:** a slot in the stone, using the same search screen and loading as bags and bodies (Ric, 2026-12-04). Two places reveal **Map piece 1** and **Jacques's note** one at a time; click each revealed item to move it to your backpack. They stay there if the pack is full. Search progress and remaining items are shared and saved, with no refill or duplicate rewards. The cipher key is already on the second starting page.
 
 Pack text:
 - **Map piece 1** · *A scrap of old paper. A few tunnels in brown ink, and one line in red. A cross in the corner.*
-- **Jacques's note** · *A paper covered in small shapes, some with dots.*
+- **Jacques's note** opens directly on its cipher symbols and writing spaces, without the former descriptive sentence.
 
 **Changed 2026-12-04:** the niche no longer supplies a carved cipher key or automatically opens a blank sketchbook page. This supersedes the 2026-12-03 hand-copying flow: the player already carries the printed key on the second page and may still take out the sketchbook beside it from the pack. The wall remains detailed, front-facing ossuary artwork (`draw/skull-wall.webp`), six skulls by five repeated four times under the puzzle's transparent targets.
 
@@ -214,13 +224,17 @@ Pack text:
 
 #### Puzzle 2: Jacques's cipher (medium)
 
-Opening **Jacques's note** in the pack shows the shapes in a row, with an empty box under each.
+Reading **Jacques's note** shows the shapes in a row, with an empty box under each. Every paper is tucked in the notebook (2026-12-04): its tab on the notebook drops down Read, Drop and Inspect, and Read opens it beside the notebook. Two papers can be open at once; closing puts both away. Only two items can be open; maps and books also use the second place. Keep Jacques Francois lettering and the existing paper styling.
 
 - **What it needs:** the key printed on the second starting page. The note is in **pigpen**, the Freemasons' cipher of the 1700s:
   each letter is drawn as the shape of its cell in a grid, with or without a dot.
 - **What it says (this game):**
 
-  > **RUE D'ENFER, ONE FLOOR DOWN. PRESS THE SECOND MAN'S LETTER.**
+  > **RUE D'ENFER, ONE FLOOR DOWN.**
+
+  It leads you to the plaque and no further: what to press is cut under the plaque itself (Ric, 2026-12-04: "The
+  clue should be leading you to the plaque. Not saying the first letter of the 2nd thing"). Until that date it ended
+  *Press the second man's letter.*
 
   (The apostrophe, comma and full stops are drawn as they are; only letters are in code.)
 - **How you answer:** type a letter in each box, or work it out on paper and type only what you're sure of. Every
@@ -231,7 +245,7 @@ Opening **Jacques's note** in the pack shows the shapes in a row, with an empty 
 
 **The confession gains a line:**
 
-> *Jacques's note: "Rue d'Enfer, one floor down. Press the second man's letter."*
+> *Jacques's note: "Rue d'Enfer, one floor down."*
 
 Rue d'Enfer, Hell Street, is the old road the ossuary was dug under. The game already has its plaque (`graffiti.js`
 has RUE D'ENFER). **One floor down** means the inspectors' passage under it on floor 2, not floor 1's plaque. Somebody
@@ -254,16 +268,24 @@ It is the only plaque on that passage, so once you are on the right passage you 
 
 **The prompt:** **E · Look at the plaque**.
 
-#### Puzzle 3: the second man's letter (medium)
+#### Puzzle 3: the first letter of the 2nd (medium)
 
-The close-up: the plaque fills the screen. Each letter can be pressed.
+The close-up: the plaque fills the screen. **Each letter is cut in a stone of its own, set in the wall, and pressing
+one pushes it in** (Ric, 2026-12-04: "The plaque needs designed a stone for each letter. So it looks like you push
+them in"). Cut in the wall under it: **THE FIRST LETTER OF THE 2ND**.
 
-- **What it needs:** the note's *press the second man's letter*, and the confession's names. The second man is
-  **Denis** Lenoir, so his letter is **D**.
-- **Right:** the D gives under your hand. Stone grinds. Beside the plaque **a slab of the wall swings back on a low,
-  hidden passage**: the gravediggers' own way, walled off from the inspectors' passage since 1786.
-- **Wrong:** a grinding that stops halfway (heard 30 m), *Something catches.*, and for a minute the plaque is stuck.
-- **On a ledge just inside:** **Map piece 2** and **a candle stub** wrapped in a scrap of paper.
+- **What it needs:** the words under the plaque, and the confession's names. The one with **II** is the 2nd of his
+  name; in this example **Denis** Lenoir II, so his letter is **D**. (Any of the three can be the one, by game.)
+- **Right:** the D's stone goes in and stays in, stone grinds, and **sand and dust come down the screen** the way blood
+  runs down it when you are hurt (Ric: "visible sand falling down the screen like the blood does. But have it be sand
+  and dust particles"), about six seconds, on everybody within 12 m. **Nothing says what opened** (Ric: "It needs to
+  open something next to you it shouldn't say that it does"): beside the plaque a slab of the wall has gone, and you
+  see it when you step back.
+- **Wrong** (Ric, 2026-12-04: "If you get it wrong it plays a bell and nothing happens. Get it wrong twice the burried man does a jump scare"; "Take the lock out"): the first wrong letter rings a bell once, *Somewhere in the stone, a bell rings once.*, and nothing else; the stone pressed goes in and comes back out. A second wrong letter in a row grinds the stone (heard 30 m) and the buried man comes straight out of the nearest wall: his close-up, his blow, then after you as he always is. The count is shared and saved, and the right letter or the scare clears it. No lock either way.
+- **Behind the slab** (Ric: "it leads to a room with a chest that has the next clue and the next map. Then you have to
+  crawl out"): two metres of way in, then a small room, about 4 by 3.4 m, with **a chest** against its far wall. In
+  it, searched like any chest: **Map piece 2**, **the scrap** and **a candle stub**, once, kept in the crown's save
+  (never refilled). Until 2026-12-04 the three lay on the floor just inside.
 
 The scrap reads:
 
@@ -274,12 +296,15 @@ Pack text:
 - **Candle stub** · *Short, and old. It will still burn.* (An ordinary candle in every way.)
 - **The scrap** · *Wrapped round the candle.* (Its words as above.)
 
-**The confession gains a line:**
+**The confession gains two lines,** one as the stone goes in and one when the scrap is taken from the chest:
 
-> *Denis's plaque: a hidden way. "Louis wrote in the dark. Give him light, and give it low."*
+> *Denis's plaque: opened.*
+> *Denis's chest: "Louis wrote in the dark. Give him light, and give it low."*
 
-**The hidden passage** is low (you go at careful pace) and about 30 m long, with one bend, and ends in the gravediggers'
-cellar. **Once opened it stays open for everybody**, for the rest of the game.
+**The way on, out of the room,** is choked with bones across its whole width, and **you crawl under them** (crawling
+is only ever under bones: Ric, 2026-11-30). Past them it is the old hidden way, about 15 m with one bend, to the
+gravediggers' cellar. Ric chose this ("On to the cellar") over a crawl back out to the passage. **Once opened it all
+stays open for everybody**, for the rest of the game.
 
 ### Place 3. The gravediggers' cellar (floor 2)
 
@@ -416,11 +441,11 @@ server gets the same, through the world's dice).
 | | This game (the example above) | What it is drawn from |
 |---|---|---|
 | **Which skull** | the 12th of the 3rd row | the confession says it: *by the dozen* (12), *a baker's dozen* (13), *by the score* (20) or *by the half-dozen* (6); *the first* to *the fifth row down*. Always *from the left* |
-| **The second man** | Denis (D) | one letter of RUE D'ENFER: **R** René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François. His surname, Lenoir, stays. The confession's names and Jacques's note change with him |
+| **The three first names, and which is II** | Jacques, Denis II, Louis (D) | three different letters of RUE D'ENFER: **R** René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François; and which of the three is the second of his name. Surnames and marks stay. Every line that names them changes with them |
 | **The cipher's key** | the standard grid (below) | the 26 letters laid into the grids in a different order. What the note says stays the same |
 | **The heap** | the end wall | one of the five |
 
-The second man's letter must be on the plaque, which is why his name changes and the street doesn't: the hidden
+The answer's letter must be on the plaque, which is why the names change and the street doesn't: the hidden
 passage is behind floor 2's Rue d'Enfer plaque.
 
 ### The cipher
@@ -449,9 +474,8 @@ A letter is written as the lines round its cell. In the standard key, which this
 | H | ⊓ (left, right, above) | | | |
 | I | ┌ (above and left) | | | |
 
-The note **RUE D'ENFER, ONE FLOOR DOWN. PRESS THE SECOND MAN'S LETTER.** has 45 letters and uses 16 different ones
-(A C D E F H L M N O P R S T U W), from all four grids, so a player who gets a few right from the key sees the rest
-fall into place.
+The note **RUE D'ENFER, ONE FLOOR DOWN.** has 21 letters and uses 9 different ones (D E F L N O R U W). The whole
+key is on the second page, so the note no longer has to carry enough letters to be worked out without it.
 
 The second starting page shows **the letter-to-symbol key** in four groups, in this game's order. Reading the note is matching each shape to its letter. It is available from the beginning rather than earned at the skull wall (Ric, 2026-12-04).
 
@@ -468,11 +492,11 @@ For whoever builds it, every piece of text in one place, in order:
 5. Prompts: *Look at the wall* · *The bones settle.* · *It won't move.*
 6. Pack: *Map piece 1*, *Jacques's note*, and their lines.
 7. Confession line: *Jacques's wall: opened. A note in his marks. The cipher key is on this page.*
-8. The note decoded: *Rue d'Enfer, one floor down. Press the second man's letter.* and its confession line.
-9. Floor 2's Rue d'Enfer plaque. Prompts: *Look at the plaque* · *Something catches.*
-10. The scrap: *Louis wrote in the dark. Give him light, and give it low.*
-11. Pack: *Map piece 2*, *Candle stub*, *The scrap*.
-12. Confession line: *Denis's plaque: a hidden way. …*
+8. The note decoded: *Rue d'Enfer, one floor down.* and its confession line.
+9. Floor 2's Rue d'Enfer plaque, each letter a stone, and under it *THE FIRST LETTER OF THE 2ND*. Prompts: *Look at the plaque* · *Somewhere in the stone, a bell rings once.* Nothing at all for the right one.
+10. The chest behind the slab: *Map piece 2*, *The scrap*, *Candle stub*.
+11. The scrap: *Louis wrote in the dark. Give him light, and give it low.*
+12. Confession lines: *Denis's plaque: opened.* · *Denis's chest: "Louis wrote in the dark. …"*
 13. The cellar wall: *My piece lies with my mark. — L. F.*
 14. Pack: *Map piece 3*. Confession line: *Louis's piece: found. Three of three.*
 15. Pack: *The gravediggers' map*. Confession line: *Where the three lines cross.*
@@ -521,7 +545,7 @@ the Rue d'Enfer passage, and the cellar to the crypt. `ways` in `rules/mobs.js` 
    time, settling when its tunnels sit on the real ones, then leaving the crossing marked.
 6. **Writing that shows only by a candle set in one niche.**
 7. **The places:** the lamp and the Innocents' plaque on plate 18; on floor 2, an inspectors' passage under Rue
-   d'Enfer with its one plaque, the hidden passage behind it, the cellar at its end, and the crypt.
+   d'Enfer with its one plaque, the room and chest behind it, the bones to crawl under, the cellar at its end, and the crypt.
 8. **All four maps in the pack from the start** (Settled 2026-12-03): floors 2 to 4 drawn with their tunnels, the ways
    in and out and the inspectors' passages' names (Settled), never where you are.
 9. **The crown:** a pack place, the glint, and the wall dead standing up when it is taken.

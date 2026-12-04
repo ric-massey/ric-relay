@@ -18,28 +18,34 @@ ok(cr.prize(p, 'crown', 'lead') && cr.prize(q, 'crown', 'aid'), 'one leads the c
 ok(!cr.prize(q, 'grail', 'lead'), 'only the crown is built');
 cr.ready(p); cr.ready(q);
 ok(['letter', 'confession'].every(k => p.bag.some(t => t.what === k)), 'the letter and the confession are in the pack');
-ok(w.placesIn(p) === w.placesIn(q), 'the papers share one place in the pack');
+ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.includes(t.what)) }) && w.placesIn(p) === w.placesIn(q), "the papers are tucked in the notebook and take none of the pack's places");
 
 // The starting page must carry this game's usable key before anybody solves the skull wall (Ric, 2026-12-04).
 {
-  const root = {}, el = { addEventListener() {} }; let copied = false;
+  const root = {}, el = { addEventListener() {} }; let copied = false, searched = false;
   new Function('self', readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8'))(root);
-  const screens = root.CatacombsCrownScreens(el, { world: () => w, act() {}, copyBy() { copied = true; } });
+  const screens = root.CatacombsCrownScreens(el, { world: () => w, act() {}, copyBy() { copied = true; }, niche() { searched = true; } });
   screens.show('letter');
   ok(el.innerHTML.includes('To the Explorer,') && el.innerHTML.includes('They believed it was sacred.') && el.innerHTML.includes('Three months ago,') && el.innerHTML.includes('more riches than the crown is worth.'), 'the first letter uses Ric\'s revised invitation');
   ok(el.innerHTML.includes('In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans.'), 'the original opening paragraph stays');
   screens.show('confession', p.bag.find(t => t.what === 'confession'));
   ok(!cr.state.wall.open && [...a.key].every((c, i) => el.innerHTML.includes(`aria-label="${c}: cipher symbol ${i + 1}"`)) && (el.innerHTML.match(/class="cr-k"/g) || []).length === 26, 'all 26 letter-to-symbol mappings are carried before the skull wall is solved');
-  ok(el.innerHTML.indexOf('Count as we counted the dead:') < el.innerHTML.indexOf('Three of us, three pieces.') && el.innerHTML.indexOf('Three of us, three pieces.') < el.innerHTML.indexOf('Jacques Morel') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid) && el.innerHTML.includes(a.name), 'the second page keeps the seeded skull clue, then three pieces, then the names');
+  ok(el.innerHTML.indexOf('Count as we counted the dead:') < el.innerHTML.indexOf('Three of us, three pieces.') && el.innerHTML.indexOf('Three of us, three pieces.') < el.innerHTML.indexOf(`${a.men[0].name} Morel`) && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid) && el.innerHTML.includes(a.name), 'the second page keeps the seeded skull clue, then three pieces, then the names');
+  // Ric, 2026-12-04: one of the three is the second of his name, and his first letter is the plaque's answer
+  ok(a.men.length === 3 && new Set(a.men.map(m => m.l)).size === 3 && a.men.every(m => 'RUEDNF'.includes(m.l)) && a.men.filter(m => m.ii).length === 1 && a.men.find(m => m.ii).l === a.man, 'three different first names off the plaque, one of them the second of his name, and his letter is the answer');
+  ok(a.men.every(m => el.innerHTML.includes(`${m.name} ${m.sur}${m.ii ? ' II' : ''}`)) && (el.innerHTML.match(/ II</g) || []).length === 1, 'the names are printed, with II after the one');
+  { const seen = new Set(); for (let g = 1; g <= 40; g++) { const x = C.create(map, { above: true, game: g }); seen.add(x.crown.state.a.two); } ok(seen.size === 3, 'each of the three is the second of his name in some game'); }
+  ok(!cr.NOTE.includes('PRESS') && cr.UNDER === 'THE FIRST LETTER OF THE 2ND', 'the note only leads to the plaque; the plaque says what to press');
   screens.show('niche');
-  ok(!el.innerHTML.includes('cr-key') && !copied && el.innerHTML.includes("Jacques's note"), 'the niche holds the found papers without a second key or automatic sketchbook');
+  ok(searched && !el.innerHTML && !copied, 'the niche hands off to normal searching, without a second key or automatic sketchbook');
 }
 
 // Stage 2: the skull wall, the tin and the cipher
 w.goDown(p, w.entrances[0].id); Object.assign(p, { x: 234, y: 179.3, climb: 0 });
 w.goDown(q, w.entrances[0].id); Object.assign(q, { x: 233, y: 179.6, climb: 0 });
 ok(w.nearby(p) && w.nearby(p).what === 'wall', 'the ossuary wall is there to look at');
-ok(w.lights(p).some(l => Math.hypot(l.x - 230.7, l.y - 179.75) < .1), 'the fire bowl lights the wall');
+ok([232.7, 235.3].every(x => w.lights(p).some(l => Math.hypot(l.x - x, l.y - 179) < .1) && w.levels[0].dist(x, 179) > .1), 'two torches either side of the prompt light the wall, standing in the open: inside the rock they lit nothing');
+ok(!w.levels[0].around(234, 179, 6).some(t => t.kind === 'prop' && !t.sheet && Math.abs(t.x - 234) < 6 && Math.abs(t.y - 179) < 4), 'no rubbish lies in the way of the Innocents wall');
 const wrong = a.row === 0 && a.col === 0 ? [1, 1] : [0, 0];
 // The wall shares three consecutive errors across people; closing it or rejoining never resets them.
 ok(cr.skull(p, ...wrong) === 'wrong' && cr.state.wall.wrong === 1, 'the first wrong skull rattles, with no timed lock');
@@ -67,22 +73,78 @@ Object.assign(p, { x: 234, y: 179.3, hit: 0, dead: false, hp: 1 });
 Object.assign(q, { x: 233, y: 179.6, hit: 0, dead: false, hp: 1 });
 ok(cr.skull(p, a.row, a.col) === 'right', 'the right skull opens the niche');
 ok(cr.state.wall.wrong === 0, 'the right answer clears consecutive errors');
-ok(p.bag.some(t => t.what === 'note') && p.bag.some(t => t.what === 'piece'), 'the tin gives the note and the first piece');
+ok(!p.bag.some(t => t.what === 'note' || t.what === 'piece'), 'solving the skull does not automatically put either item in the pack');
+ok(w.nearby(p).search === 'niche' && w.use(p) === 'search', 'the opened wall is searched through the same use action as bags and bodies');
+const slot = w.box(p.into);
+ok(slot.slots.length === 2 && slot.slots[0].what === 'piece' && slot.slots[1].what === 'note' && !slot.shown && w.grab(p, 0) === null, 'the map piece and paper wait in two unrevealed slots');
+const beforeLoot = C.create(map, { above: true, game: 5 }); beforeLoot.join(); beforeLoot.load(w.save());
+ok(beforeLoot.save() === w.save() && beforeLoot.box(beforeLoot.me.into).slots[1].what === 'note', 'a late join keeps the same waiting items and search progress');
+slot.shown = 2;
+ok(w.grab(p, 0) === 'piece' && w.grab(p, 1) === 'note', 'the player moves each revealed item into the pack');
+w.leaveOff(p); Object.assign(q, { x: p.x, y: p.y }); w.use(q);
+ok(w.grab(q, 0) === null && w.grab(q, 1) === null && w.box(q.into).slots.every(t => !t), 'another player cannot take the same items twice');
+w.leaveOff(q);
 ok(lines().join() === 'wall' && q.bag.find(t => t.what === 'confession').lines.join() === 'wall', 'both confessions grow a line');
 const note = p.bag.find(t => t.what === 'note');
 for (const c of cr.NOTE) if (cr.ABC.includes(c)) cr.cipher(p, note.id, a.key.indexOf(c), c);
 ok(note.done, 'the note decodes');
+
+// Real loading, interrupted searching, and a full pack: neither quest item may disappear or refill.
+{
+  const g = C.create(map, { above: true, calm: true, game: 18 }), r = g.me;
+  g.crown.prize(r, 'crown', 'lead'); g.crown.ready(r); g.goDown(r, g.entrances[0].id);
+  Object.assign(r, { x: 234, y: 179.3, climb: 0 });
+  g.crown.skull(r, g.crown.state.a.row, g.crown.state.a.col); g.use(r);
+  const b = g.box(r.into), step = s => { for (let t = 0; t < s; t += .05) g.tick(.05, [{}]); };
+  step(g.RULES.slot * .5); ok(b.shown === 0, 'the first slot takes time to search');
+  step(g.RULES.slot * .6); ok(b.shown === 1 && g.grab(r, 1) === null, 'slots reveal one at a time, and the second cannot be taken early');
+  g.leaveOff(r); g.use(r); step(g.RULES.slot * 1.1); ok(b.shown === 2, 'leaving and returning preserves revealed slots');
+  r.bag = []; for (let i = 0; i < g.RULES.bagSize; i++) g.stow(r, 'kit');
+  ok(g.grab(r, 0) === 'piece' && g.placesIn(r) === g.RULES.bagSize, 'a full pack still takes the map piece: it goes in the notebook');
+  g.leaveOff(r); Object.assign(r, { out: true }); g.tick(g.RULES.refill + 3, [{}]);
+  ok(g.crown.state.wall.box === b && b.slots[0] === null && b.slots[1].what === 'note', 'time away never refills a taken map piece or loses the remaining paper');
+  const legacy = JSON.parse(g.save()); delete legacy.crown.wall.loot; delete legacy.crown.wall.box; g.load(JSON.stringify(legacy));
+  ok(g.box({ id: 'crown-wall-niche' }).slots.every(t => !t), 'an old opened-wall save does not duplicate its previously awarded items');
+}
 
 // Stage 3: the plaque, the hidden way and the cellar
 const l1 = w.levels[1];
 ok(l1.shut.has('enfer'), 'the hidden way starts shut');
 const pl = cr.spots({ level: 1, out: false }).find(o => o.what === 'plaque'); Object.assign(p, { level: 1, x: pl.x, y: pl.y });
 ok(w.nearby(p) && w.nearby(p).what === 'plaque', 'the Rue d\'Enfer plaque is there to press');
-ok(cr.press(p, cr.STREET.indexOf(a.man)) === 'right' && !l1.shut.has('enfer'), 'the second man\'s letter opens the way');
+// Ric, 2026-12-04: a wrong letter rings a bell and nothing happens; the second wrong one brings the buried man out of the
+// wall with his jump scare; and there is no minute's lock either way
+{ const bad1 = [...cr.STREET].findIndex(c => /[A-Z]/.test(c) && c !== a.man), hp0 = p.hp; w.take();
+  ok(cr.press(p, bad1) === 'wrong' && cr.state.plaque.wrong === 1 && l1.shut.has('enfer'), 'a wrong letter: the way stays shut');
+  const ev1 = w.take();
+  ok(ev1.some(e => e.type === 'plaquebell') && !ev1.some(e => e.type === 'catches' || e.type === 'closeup') && p.hp === hp0 && !w.mobs.state.buried.some(m => m.who === p.id), 'the first wrong letter rings a bell and nothing else happens');
+  const copy = C.create(map, { above: true, game: 5 }); copy.join(); copy.load(w.save());
+  ok(copy.save() === w.save() && copy.crown.state.plaque.wrong === 1, 'the wrong letter is saved and shared');
+  ok(cr.press(p, bad1) === 'scare' && cr.state.plaque.wrong === 0 && !('lock' in cr.state.plaque), 'the second wrong letter, straight away: no lock, the trap');
+  const ev2 = w.take(), him = w.mobs.state.buried.find(m => m.who === p.id);
+  ok(him && him.phase === 'hand' && him.level === 1 && Math.hypot(him.x - p.x, him.y - p.y) < 3.5, 'the buried man comes out of the wall beside him');
+  ok(ev2.some(e => e.type === 'closeup' && e.n === 50 && e.who === p.id) && ev2.some(e => e.type === 'plaquetrap' && e.who === p.id) && p.hp < hp0, 'his jump scare plays, it hurts, and the plaque lets go of the player');
+  ok(!w.mobs.burst(p) && w.mobs.state.buried.filter(m => m.who === p.id).length === 1, 'a second trap does not make a second buried man');
+  w.mobs.state.buried.splice(w.mobs.state.buried.indexOf(him), 1); p.hp = hp0; }
+const f2 = l1.Q.crown().find(f => f.n === 2), A = f2.A, W = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
+ok(!l1.low(...W(9.5, .9)), 'while it is shut, nothing behind the wall is crawled under');
+w.take();
+ok(cr.press(p, cr.STREET.indexOf(a.man)) === 'right' && !l1.shut.has('enfer'), 'the letter of the second of his name opens the way');
+{ const ev = w.take(); ok(ev.some(e => e.type === 'dust' && e.who === p.id) && ev.some(e => e.type === 'slab'), 'dust comes down on him as it opens'); }
 const w2 = C.create(map, { above: true, game: 5 }); w2.join(); w2.load(w.save());
 ok(w.save() === w2.save() && !w2.levels[1].shut.has('enfer'), 'a save taken here loads into the same world');
-for (const o of w.items(1, p.x, p.y, 4)) w.pickUp(p, o);
-ok(['piece', 'candle', 'scrap'].every(k => p.bag.filter(t => t.what === k).length), 'the second piece, a candle and the scrap lie inside');
+ok(!w.items(1, p.x, p.y, 6).some(o => ['piece', 'candle', 'scrap'].includes(o.what)), 'nothing is left lying on the floor');
+// Ric, 2026-12-04: "it leads to a room with a chest that has the next clue and the next map. Then you have to crawl out"
+const chest = l1.around(...f2.chest, 1).find(o => o.id === '1:crown:chest');
+ok(chest && chest.search === 'chest', 'a chest stands in the room behind the slab');
+{ const cb = w.box(chest); ok(cb === cr.state.plaque.box && ['piece', 'scrap', 'candle'].every(k => cb.slots.some(t => t && t.what === k)) && cb.slots.find(t => t && t.what === 'piece').n === 2, 'in it: the second piece, the scrap and a candle');
+  Object.assign(p, { x: chest.x - A.nx * .8, y: chest.y - A.ny * .8 }); p.into = chest; cb.shown = cb.slots.length;
+  for (let k = 0; k < cb.slots.length; k++) if (cb.slots[k]) w.grab(p, k); p.into = null;
+  ok(['piece', 'candle', 'scrap'].every(k => p.bag.some(t => t.what === k)) && cb.slots.every(t => !t) && w.box(chest) === cb, 'taken, they are gone from it for good');
+  const conf = p.bag.find(t => t.what === 'confession'); ok(conf.lines.includes('chest') && cr.said('chest').startsWith(a.men[1].name) && cr.said('chest').includes(`${a.men[2].name} wrote in the dark`), 'the scrap writes its line in this game\'s names'); }
+const crawl = l1.low(...W(9.5, .9));
+ok(crawl && crawl.id === '1:crown-crawl', 'the way on out of the room is choked with bones, to be crawled under');
+{ const toChest = reach(l1, [pl.x, pl.y], [f2.chest]); ok(toChest[0] < 1.3, `the chest can be walked to from the plaque (${toChest[0].toFixed(1)} m)`); }
 
 /* Can a person walk there from here? A flood over the open ground, 0.15 m a step and
    eight ways, kept the rules' half a shoulder width (RULES.body, 0.25 m) off rock. */
@@ -94,7 +156,6 @@ function reach(l, from, tos, r = .25) {
     for (const [u, v] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1], [i + 1, j + 1], [i - 1, j - 1], [i + 1, j - 1], [i - 1, j + 1]]) { if (u < 0 || v < 0 || u >= N || v >= N || seen[u * N + v]) continue; seen[u * N + v] = 1; if (l.dist(...at(u, v)) > r) Q.push([u, v]); } }
   return best;
 }
-const f2 = l1.Q.crown().find(f => f.n === 2), A = f2.A, W = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
 const heaps = l1.around(...W(26, 4), 5).filter(o => o.heap != null);
 ok(heaps.length === 5 && heaps.every(h => h.search === 'heap'), 'five heaps to search in the cellar');
 const far = reach(l1, [pl.x, pl.y], [W(29, 5.3), ...heaps.map(h => [h.x, h.y])]);
@@ -123,15 +184,36 @@ ok(w.mobs.state.bones.filter(o => o.key === 'crypt').length === 7, 'the crypt\'s
 w.goUp(p, 'left');
 ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
 
+// Walked, not flooded: in through the slab, across the room, down on his belly under the bones, and on to the cellar
+{ const w4 = C.create(map, { above: true, game: 12 }), r = w4.me, c4 = w4.crown; c4.prize(r, 'crown', 'lead'); c4.ready(r); w4.goDown(r, w4.entrances[0].id);
+  const L = w4.levels[1], F = L.Q.crown().find(f => f.n === 2), B2 = F.A, V = (u, v) => [B2.x + B2.nx * u + B2.dx * v, B2.y + B2.ny * u + B2.dy * v];
+  const at = c4.spots({ level: 1, out: false }).find(o => o.what === 'plaque'); Object.assign(r, { level: 1, x: at.x, y: at.y, climb: 0 }); c4.press(r, c4.STREET.indexOf(c4.state.a.man));
+  let crawled = false; for (const [gx, gy] of [V(1.5, 0), V(4.5, .6), V(7, .9), V(12, .9), V(18, 2.4), V(24.2, 4)]) for (let n = 0; n < 4800; n++) { const dx = gx - r.x, dy = gy - r.y, d = Math.hypot(dx, dy); if (d < .3) break; w4.tick(1 / 120, { mx: dx / d, my: dy / d, look: Math.atan2(dy, dx), pace: 'walk' }); crawled = crawled || r.crawl; }
+  const e = V(24.2, 4); ok(crawled && !r.crawl && Math.hypot(r.x - e[0], r.y - e[1]) < .5, 'walked from the plaque through the room, crawled under the bones and stood up again on the way to the cellar'); }
+
 // Dying with the papers leaves them where you fell
 const w3 = C.create(map, { above: true, game: 9 }), r = w3.me; w3.crown.prize(r, 'crown', 'lead'); w3.crown.ready(r); w3.goDown(r, w3.entrances[0].id); w3.hurt(r, 2, 0);
 ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'s confession is left on the floor');
 
 // Render the actual screens: a lost row/count or a missing skull image made this puzzle unusable in play.
 {
-  const root = {}, el = { addEventListener() {}, querySelector: () => ({ dataset: {} }) };
-  new Function('self', readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8'))(root);
-  const screens = root.CatacombsCrownScreens(el, { world: () => w, act() {} });
+  const root = {}, events = {}, el = { addEventListener(k, f) { events[k] = f; }, querySelector: () => ({ dataset: {} }), querySelectorAll: () => [] }; let reading = 0, typed, back;
+  new Function('self', 'document', readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8'))(root, { activeElement: null });
+  const screens = root.CatacombsCrownScreens(el, { world: () => w, act(name, args, done) { typed = [name, args]; if (done) done(); }, reading(n) { reading = n; }, closed(toPack) { back = toPack; } });
+  const conf = p.bag.find(t => t.what === 'confession'); screens.read(conf); screens.read(note);
+  ok(reading === 2 && (el.innerHTML.match(/class="cr-reader"/g) || []).length === 2 && el.innerHTML.includes('Cipher key') && el.innerHTML.includes(`data-note="${note.id}"`), 'the confession key and cipher can be open together');
+  const letter = p.bag.find(t => t.what === 'letter'); screens.read(letter);
+  ok(screens.count === 2 && el.innerHTML.includes('Cipher key') && !el.innerHTML.includes(`data-note="${note.id}"`), 'a third paper replaces the second, keeping the first clue and a maximum of two');
+  screens.read(note);
+  ok(!el.innerHTML.includes('A paper covered in small shapes, some with dots.'), 'the cipher page has no unwanted description');
+  events.input({ target: { dataset: { cell: '2', note: note.id }, value: 'R' } });
+  ok(typed[0] === 'cipher' && typed[1][0] === note.id && typed[1][1] === 2, 'typing in a paired cipher uses that paper\'s own item ID');
+  screens.limit(1);
+  ok(screens.count === 1 && el.innerHTML.includes('Cipher key') && !el.innerHTML.includes(`data-note="${note.id}"`), 'opening a map or book leaves only the first note, for two open items in total');
+  screens.read(note);
+  ok(!el.innerHTML.includes('data-readclose'), 'the paired view has one close action instead of separate paper buttons');
+  events.click({ target: { closest: () => ({ dataset: { x: 'close' } }) } });
+  ok(reading === 0 && screens.count === 0 && el.hidden && back === true, 'closing the papers puts both away and asks to return to the backpack');
   screens.show('wall');
   ok((el.innerHTML.match(/data-skull=/g) || []).length === 120 && (el.innerHTML.match(/of 24/g) || []).length === 120, 'the skull wall renders all five rows of 24, with a count on every target');
   ok(el.innerHTML.includes('5 rows · 24 skulls in each row') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid), 'the wall states the row length and keeps the carried confession visible');

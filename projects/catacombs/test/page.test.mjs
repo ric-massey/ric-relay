@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 const require = createRequire(import.meta.url), map = require('../map/map-data.js'), C = require('../rules/core.js'), at = f => new URL('../' + f, import.meta.url);
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 
@@ -13,21 +14,22 @@ function El() {
   const e = { cls, on, style: { setProperty() {} }, dataset: {}, hidden: false, textContent: '', rect: { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, removed: false,
     classList: { add: (...a) => a.forEach(c => cls.add(c)), remove: (...a) => a.forEach(c => cls.delete(c)), toggle: (c, v) => { v ? cls.add(c) : cls.delete(c); }, contains: c => cls.has(c) },
     addEventListener: (t, f) => (on[t] = on[t] || []).push(f), querySelector: s => { if (!found.has(s)) found.set(s, El()); return found.get(s); }, querySelectorAll: () => [],
-    append() {}, remove() { e.removed = true; }, focus() {}, blur() {}, setAttribute() {}, cloneNode: () => (e.clone = El()), closest: () => null, getBoundingClientRect: () => e.rect, lastChild: {},
+    append() {}, remove() { e.removed = true; }, focus() {}, blur() {}, setAttribute() {}, cloneNode: () => (e.clone = El()), closest: () => null, getBoundingClientRect: () => e.rect, lastChild: {}, firstChild: { style: {} },
     getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) };
   return e;
 }
-function page() {
-  const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks;
+function page(realScreens = false) {
+  const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks, draws = 0;
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {} };
-  const crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
+  let crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
+  const screenRoot = {}; if (realScreens) new Function('self', 'document', readFileSync(at('draw/crown.js'), 'utf8'))(screenRoot, document);
   const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
-    CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => ({ sx: 0, sy: 0 }), splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
-    CatacombsCrownScreens: () => crownScreens };
+    CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
+    CatacombsCrownScreens: (el, h) => { if (realScreens) crownScreens = screenRoot.CatacombsCrownScreens(el, h); return crownScreens; } };
   const src = [...readFileSync(at('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('CatacombsPapers'));
   new Function(...Object.keys(env), src)(...Object.values(env));
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
@@ -35,8 +37,17 @@ function page() {
   const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; };
   const lands = type => { if (type === 'touch') (on.touchstart || []).forEach(f => f({ target: {} })); (on.pointerdown || []).forEach(f => f({ pointerType: type === 'tap' ? 'mouse' : type, target: {}, preventDefault() {} })); };
   const finger = () => (on.touchstart || []).forEach(f => f({ target: {} }));
-  return { screens: crownScreens, finger, lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
+  return { draws: () => draws, screens: crownScreens, body: document.body, finger, lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
 }
+
+// A carried map stops drawing the cave, without pausing time, multiplayer actions or damage (Ric, 2026-12-04).
+{ const g = page(); g.enter(); const w = g.G.world; w.me.climb = 0;
+  g.papers.open('map'); const n = g.draws(), t = w.time; g.run(.4);
+  ok(g.draws() === n && w.time > t + .3, 'while reading the map, the world keeps stepping and the cave is not redrawn');
+  w.hurt(w.me, .1, 0); g.run(.05);
+  ok(!g.papers.showing && g.draws() > n, 'damage closes the map and immediately resumes cave drawing');
+  g.papers.open('map'); const m = g.draws(); g.papers.open(null); g.run(.05);
+  ok(g.draws() > m, 'putting the map away also resumes drawing'); }
 
 /* ---- the far light ---- */
 { const g = page(); g.enter(); const w = g.G.world, p = w.me; ok(g.G.state === 'play' && !p.out, 'choosing a way in puts you down there'); g.calls.length = 0;
@@ -75,17 +86,72 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
   g.key('KeyE'); ok(!g.papers.showing && !p.into, 'E again leaves it'); go(); g.key('KeyW'); ok(!g.papers.showing && !p.into, 'and so does walking off'); go(); w.hurt(p, .1, 0); g.run(.1); ok(!g.papers.showing && !p.into, 'and being hit'); }
 
 /* ---- dragging something off the pack ---- */
-function pack(reduced = true, model = null) {
+function pack(reduced = true, model = null, extra = {}) {
   const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
   const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
-  const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
+  const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name), ...extra }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
   return { saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
 }
-// Floor 1's blue ring-and-dot markers use the actual nine shafts plus the long descent, in survey pixels.
+// The niche uses real slots; what it gives is tucked in the notebook, whose tabs drop down Read, Drop and Inspect.
+// Keep the original wall prompt and E action; solving the skull only adds the requested searchable contents.
+{
+  const g = page(true); g.enter(); const w = g.G.world, p = w.me; p.climb = 0;
+  w.crown.prize(p, 'crown', 'lead'); w.crown.ready(p); g.run(12);
+  Object.assign(p, { x: 234, y: 179.3, busy: false }); g.run(.05);
+  ok(g.$('say').textContent === 'E: look at the wall', 'the Innocents uses its original E prompt');
+  g.key('KeyE'); ok(g.screens.showing === 'wall', 'E opens the original skull-wall screen'); g.screens.away();
+  const a = w.crown.state.a; w.crown.skull(p, a.row, a.col); w.take(); g.run(.05);
+  ok(g.$('say').textContent === 'E: look at the wall', 'the E prompt stays the same after the skull is solved');
+  g.key('KeyE'); g.run(.05);
+  ok(g.papers.showing === 'search' && p.into && p.into.search === 'niche', 'E at the solved wall still accesses its searchable map piece and note');
+}
+
+{
+  const w = C.create(map, { above: true, calm: true, game: 22 }), p = w.me, used = [];
+  w.crown.prize(p, 'crown', 'lead'); w.crown.ready(p); w.goDown(p, w.entrances[0].id); Object.assign(p, { x: 234, y: 179.3, climb: 0 });
+  w.crown.skull(p, w.crown.state.a.row, w.crown.state.a.col); w.use(p); const b = w.box(p.into); b.shown = 2;
+  const k = pack(true, w, { grab: n => w.grab(p, n), use: t => used.push(t.id), paperIds: () => used }); k.P.open('search');
+  const click = dataset => k.el.on.click.forEach(f => f({ detail: 1, target: { closest: () => ({ dataset, getBoundingClientRect: () => ({ left: 0, top: 0, right: 40, bottom: 40, width: 40, height: 40 }) }) } }));
+  click({ k: '0' }); click({ k: '1' });
+  ok(p.bag.some(t => t.what === 'piece') && p.bag.some(t => t.what === 'note') && b.slots.every(t => !t) && k.P.showing === 'search', 'ordinary pointer clicks take both niche items and keep the search open');
+  click({ t: p.bag.find(t => t.what === 'piece').id });
+  ok(used.length === 0 && k.P.showing === 'search', 'tapping ordinary inventory while searching leaves it packed');
+  const conf = p.bag.find(t => t.what === 'confession'), note = p.bag.find(t => t.what === 'note'), menu = k.el.querySelector('.pp-menu'), look = k.el.querySelector('.pp-look');
+  ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.includes(t.what)) }), 'the papers the niche gave are tucked in the notebook, using no place in the pack');
+  k.P.open('notes'); const tucks = k.el.querySelector('.pp-tucks');
+  ok(!tucks.hidden, 'the notebook shows its tucked papers');
+  click({ tt: conf.id }); ok(!menu.hidden && /Read/.test(menu.innerHTML) && /Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML), "a paper's tab drops down Read, Drop and Inspect");
+  click({ mn: 'use' }); ok(used.join() === conf.id && menu.hidden && k.P.showing === 'notes', 'Read opens it beside the notebook, which stays open');
+  click({ tt: note.id }); click({ mn: 'look' }); ok(!look.hidden && look.querySelector('h2').textContent === `${w.crown.state.a.men[0].name}'s note`, "Inspect shows it up close with its name, this game's first man's");
+  k.P.away(); ok(look.hidden && k.P.showing === 'notes', 'putting away the close-up leaves the notebook open');
+  click({ tt: note.id }); click({ mn: 'drop' }); ok(k.dropped.includes(note.id), 'Drop puts a paper down');
+  k.P.open('pack'); const kit = p.bag.find(t => t.what === 'kit');
+  click({ t: kit.id }); ok(!menu.hidden && /Use/.test(menu.innerHTML) && /Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML) && !/Throw/.test(menu.innerHTML), 'a thing in the pack drops down Use, Drop and Inspect, and no Throw');
+  click({ t: kit.id }); ok(menu.hidden, 'clicking it again closes the list');
+  const bone = { id: 'tb', what: 'bone' }; p.bag.push(bone); click({ t: 'tb' }); ok(!/Use/.test(menu.innerHTML), 'a bone has nothing to use it for here: it is thrown with T');
+}
+// Actual page hooks and Crown screens: the second paper occupies the pack's side, and closing returns to the pack.
+{
+  const g = page(true); g.enter(); const w = g.G.world, p = w.me; p.climb = 0;
+  w.crown.prize(p, 'crown', 'lead'); w.crown.ready(p); g.papers.open('pack');
+  g.useKit(p.bag.find(t => t.what === 'confession'));
+  ok(g.screens.count === 1 && g.body.cls.has('reading') && !g.body.cls.has('comparing') && g.papers.showing === 'pack', 'the first paper opens on the left while the backpack remains on the right');
+  g.useKit(p.bag.find(t => t.what === 'letter'));
+  ok(g.screens.count === 2 && g.body.cls.has('comparing'), 'the second paper activates the full two-paper view');
+  g.screens.away();
+  ok(g.screens.count === 0 && !g.body.cls.has('reading') && !g.body.cls.has('comparing') && g.papers.showing === 'pack', 'closing the two papers restores just the backpack');
+  for (const count of [1, 2]) {
+    g.papers.open('pack');
+    for (const t of p.bag.filter(t => ['letter', 'confession'].includes(t.what)).slice(0, count)) g.useKit(t);
+    w.hurt(p, .1, 0); g.run(.05);
+    ok(!g.screens.showing && !g.papers.showing && !g.body.cls.has('reading') && !g.body.cls.has('comparing'), `damage puts away the pack and all ${count} open paper(s)`);
+  }
+}
+// Floor 1's plain blue rings use the actual nine shafts plus the long descent, in survey pixels.
 {
   const w = C.create(map, { above: true, calm: true, game: 1 }); w.scale = map.scale;
   const before = w.save(), k = pack(true, w), svg = k.el.querySelector('.pp-downs'); k.P.open('map');
@@ -95,7 +161,7 @@ function pack(reduced = true, model = null) {
     const m = markers.find(m => m[1] === s.id), x = (s.x * map.scale - map.sheet.x) / map.sheet.w * 1290, y = (s.y * map.scale - map.sheet.y) / map.sheet.h * 930;
     return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001;
   }), 'all nine first-floor shafts and the sloping descent are marked at their real positions');
-  ok((svg.innerHTML.match(/class="pp-down-ring" r="5"/g) || []).length === 10 && (svg.innerHTML.match(/class="pp-down-dot" r="1.8"/g) || []).length === 10, 'every connection uses the same circle and centre-dot sizes as the lower-floor maps');
+  ok((svg.innerHTML.match(/class="pp-down-ring" r="5"/g) || []).length === 10 && !svg.innerHTML.includes('pp-down-dot') && svg.innerHTML.includes('Red: up') && svg.innerHTML.includes('Blue: down'), 'all ten connections are plain blue rings and the key says red up, blue down');
   ok(markers.some(m => m[1] === 'd0:8') && markers.some(m => +m[2] < 0), 'the old unmarked ninth shaft and the shaft just beyond the sheet edge are both kept');
   ok(!svg.hidden, 'the connections show on the carried floor 1 map');
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
@@ -103,11 +169,19 @@ function pack(reduced = true, model = null) {
   /* floor 1 in play is drawn like the others, on the survey sheet's own box, so everything on the sheet lines up (Ric, 2026-12-03) */
   { const F = require('../map/floors.js'), F0 = F.find(q => q.L === 0), s = map.sheet, kk = map.scale, pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
     ok(F[0].L === 1 && F0 && [s.x / kk, s.y / kk, (s.x + s.w) / kk, (s.y + s.h) / kk].every((v, i) => Math.abs(F0.box[i] - v) < 1e-9) && F0.rows.split(';').length === F0.h, 'floor 1 is in map/floors.js, last, in the survey sheet\'s own box');
-    ok(pj.includes('inkFace(what === "map")') && ix.includes('.pp-map.inked .pp-pan .f{background-image:var(--face)}'), 'the carried map in play shows floor 1 in ink; choosing where to go in keeps the survey'); }
+    ok(k.el.querySelector('.pp-face').src === 'map/floor-1.png' && ix.includes('.pp-map.inked .pp-pan .f{background-image:url(map/floor-1.png)}'), 'the carried map in play shows baked floor 1 in ink');
+    for (let n = 1; n <= 3; n++) { k.P.floor(n); ok(k.el.querySelector('.pp-low').src === `map/floor-${n + 1}.png`, `floor ${n + 1} displays its baked image`); } k.P.floor(0);
+    const hash = createHash('sha256').update(readFileSync(at('map/floors.js'))).digest('hex');
+    ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
+    const names = n => { const png = readFileSync(at(`map/floor-${n}.png`)); for (let i = 8; i < png.length;) { const size = png.readUInt32BE(i), type = png.toString('ascii', i + 4, i + 8), text = png.toString('latin1', i + 8, i + 8 + size); if (type === 'tEXt' && text.startsWith('map-names\0')) return JSON.parse(text.slice(10)); i += size + 12; } return null; };
+    ok(names(1).includes('Rue des Catacombes') && names(1).includes("Avenue d'Enfer") && names(2).includes("RUE D'ENFER") && names(2).length === F[0].ways.length && names(3).length === 0 && names(4).length === 0, 'floors 1 and 2 have their passage names, while floors 3 and 4 stay unnamed');
+    ok([1, 2, 3, 4].every(n => readFileSync(at(`map/floor-${n}.png`)).includes(Buffer.from('map-key\0Red: up | Blue: down; plain rings'))), 'every baked floor uses the red-up, blue-down key and plain rings');
+    ok(pj.includes('alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div>'), 'one crease layer sits above every floor image, outside the first-floor-only unfolding layer');
+    ok(!pj.includes('function drawLow(') && !pj.includes('toDataURL(') && ix.includes('.pp-map.flat .pp-folds{display:none}'), 'opening or switching maps does not rasterise tunnels or retain the eight folding faces on screen'); }
   /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */
   { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
   ok(typeof k.P.turn === 'function' && k.P.turn(-1) === false, 'there is no floor before the first');
-  k.P.open('choose'); ok(!svg.hidden, 'the same connections show on the entrance-selection map');
+  k.P.open('choose'); ok(!svg.hidden && k.el.querySelector('.pp-face').src === 'map/sheet.jpg', 'choosing an entrance keeps the original survey and its connections');
   ok(w.save() === before, 'showing and switching the map changes no game or multiplayer state');
 }
 // Paper sounds follow the same unfolding clock as the visual hinge angles.
@@ -125,15 +199,16 @@ function pack(reduced = true, model = null) {
   k.P.open('notes'); ok(k.sounds.at(-1) === 'book-open' && k.el.querySelector('.pp-book').cls.has('lift'), 'book opening sound and visual lift start together');
   k.P.away(); ok(k.sounds.at(-1) === 'book-close' && k.el.querySelector('.pp-book').cls.has('out'), 'book closing sound begins with the downward movement');
 }
-// The crown's pack art is an image: dragging it must not assume every item is a canvas.
-{ const k = pack(), pic = El(); delete pic.getContext; const ghost = El(); delete ghost.getContext; pic.cloneNode = () => ghost;
-  const query = k.it.querySelector; k.it.querySelector = s => s === 'canvas' ? null : s === 'img' ? pic : query(s);
-  k.grab(); k.fire('pointerup', 900, 600); ok(k.dropped.join() === 't0' && ghost.removed, 'the crown image can be dragged out of the pack and its ghost is removed'); }
-{ const k = pack(); k.grab(); k.fire('pointerup', 900, 600); ok(k.dropped.join() === 't0', 'dragged off the pack, it is put down'); }
-{ const k = pack(); k.grab(); k.fire('pointerup', 230, 230); ok(!k.dropped.length, 'let go of inside it, it is not'); }
-{ const k = pack(); k.grab(); const gh = k.ghost(); k.P.open(null); k.box.rect = El().rect; k.fire('pointerup', 230, 230);
-  ok(!k.dropped.length, 'hit while dragging, with the pack closed on him, he has not put it down'); ok(gh.removed && k.it.style.opacity === '', 'and its picture is gone from the screen'); }
-{ const k = pack(); k.grab(); k.fire('pointerup', 900, 600, 2); k.fire('pointercancel', 0, 0, 2); ok(!k.dropped.length, 'another finger lifting does not put it down'); k.fire('pointerup', 900, 600); ok(k.dropped.join() === 't0', 'and the one holding it still does'); }
+// Nothing is dragged into or out of the pack (Ric, 2026-12-04: "This mechanic has been finicky"): no pointer listener on
+// the pack, Drop on the list puts a thing down, and the weapon on its loop drops down the same list.
+{ const world = { me: { bag: [{ id: 'k1', what: 'kit', left: 1 }], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => true, scale: 1 };
+  const k = pack(true, world), menu = k.el.querySelector('.pp-menu');
+  const click = dataset => k.el.on.click.forEach(f => f({ detail: 1, target: { closest: s => s === '.pp-menu' && !dataset.mn ? null : { dataset, getBoundingClientRect: () => ({ left: 0, top: 0, right: 40, bottom: 40, width: 40, height: 40 }) } } }));
+  ok(!(k.el.querySelector('.pp-pack').on.pointerdown || []).length, 'nothing in the pack can be dragged');
+  click({ arm: '1' }); ok(menu.hidden, 'an empty loop has no list');
+  world.me.arm = 'crowbar'; click({ arm: '1' }); ok(!menu.hidden && !/Use/.test(menu.innerHTML) && /Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML), 'the weapon on its loop drops down Drop and Inspect');
+  click({ mn: 'drop' }); ok(k.dropped.join() === 'arm' && menu.hidden, 'Drop puts the weapon down');
+  click({ t: 'k1' }); click({ mn: 'drop' }); ok(k.dropped.join() === 'arm,k1', 'and Drop on a thing in the pack puts it down'); }
 { const k = pack(), cv = k.el.querySelector('.pp-draw canvas'); cv.rect = { left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700 }; cv.setPointerCapture = () => {}; k.P.open('draw');
   cv.onpointerdown({ button: 0, pointerId: 1, clientX: 200, clientY: 200 }); cv.onpointermove({ pointerId: 1, clientX: 300, clientY: 300 }); k.P.open(null); k.fire('pagehide');
   const d = k.saved.length && JSON.parse(k.saved.at(-1)); ok(d && d.pages[0].length === 1 && !('id' in d.pages[0][0]), 'a line he was drawing when he was hit is kept, even if the page is closed at once'); }
@@ -153,7 +228,13 @@ function pack(reduced = true, model = null) {
   const cat = { id: 'c', level: 0, x: 0, y: 0, dir: 2, phase: 'walk', gait: .3, coat: 0, has: [], arm: null, swing: 0 };
   const a = P.other(cat, w.RULES, 1, 1), b = P.person(me, w.RULES, 1, 1), same = (x, y) => x.pix.length === y.pix.length && x.pix.every((v, i) => v === y.pix[i]);
   ok(a !== b, 'a cataphile and the man are painted on different canvases');
-  ok(!same(a, b), "and the cataphile's canvas still holds the cataphile once the man has been painted"); }
+  ok(!same(a, b), "and the cataphile's canvas still holds the cataphile once the man has been painted");
+  /* going through the open pack is a movement, not a pose (Ric, 2026-12-04: "an animation for searching your backpack
+     instead of the t pose"): open, the picture changes as time passes and is not the pack held still */
+  const st = { ...me, speed: 0, vx: 0, vy: 0, gait: 0, swing: 0, swap: 0, hp: 1, look: 0, body: 0, face: 0, x: 0, y: 0 }, pic = (pack, t) => P.person({ ...st, pack }, w.RULES, t, 1).pix.slice();
+  // breathing alone changes about 15 pixels between these two moments; his hand in the pack and up out of it, about 110
+  const differ = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++; return n; };
+  ok(differ(pic(1, .5), pic(1, 1.7)) > 60, 'going through the open pack moves: his hand digs in it and comes up with something'); }
 /* ---- every kind of thing to search has its drawing, its inside and its covers ---- */
 { let drawn = 0; const self = {}, cv = () => { const c = El(); c.getContext = () => ({ fillRect() { drawn++; } }); return c; };
   new Function('self', 'document', readFileSync(at('draw/things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });
@@ -167,7 +248,7 @@ function pack(reduced = true, model = null) {
 /* a letter read beside the open pack, and the map, notebook and sketchbook put back into the pack they came out of
    (Ric, 2026-12-03: "letters should open next to the backpack", "when exiting map or scratchpaper it should go to the backpack first") */
 { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
-  ok(pj.includes('openUp(o); fromPack = true;') && pj.includes('openUp(back ? "pack" : null)') && pj.includes('["map", "notes", "draw"].includes(open)'), 'the map, notebook and sketchbook taken out of the pack go back into it');
+  ok(pj.includes('openUp(o); backTo = "pack";') && pj.includes('openUp(back)') && pj.includes('["map", "notes", "draw"].includes(open)'), 'the map, notebook and sketchbook taken out of the pack go back into it');
   ok(ix.includes('document.body.classList.add("reading")') && ix.includes('body.reading #papers{left:46vw}') && !ix.includes('papers.open(null); if (t.what === "piece")'), 'a letter opens beside the pack, which stays open'); }
 /* the rules' `me` is players[0], the host: a call from a page that leaves the player out asks about the host, which in a
    server showed everybody the host's prompt (Ric, 2026-12-03). Every page-side call names its player. */
@@ -175,4 +256,7 @@ function pack(reduced = true, model = null) {
   const files = ['index.html', 'draw/view2d.js', 'draw/papers.js', 'draw/crown.js', 'sounds/sound-scene.js'], left = [];
   for (const n of files) { const t = readFileSync(at(n), 'utf8'); for (const k of names) if (t.includes('world.' + k + '()')) left.push(n + ': ' + k); }
   ok(names.includes('nearby') && !left.length, "the page asks the rules about its own player, never the host by default (" + (left.join(', ') || 'none') + ')'); }
+{ const v = readFileSync(at('draw/view2d.js'), 'utf8'), pj = readFileSync(at('draw/papers.js'), 'utf8');
+  ok(/win\.v === l\.version/.test(v) && /v: l\.version/.test(v), "the view draws the ground again when a gate opens (the Rue d'Enfer way was rock until you walked off)");
+  ok(/b\.what === "niche" \? "" : "That's everything\."/.test(pj), 'the Innocents slot says nothing once both things show'); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');

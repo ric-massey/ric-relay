@@ -12,18 +12,32 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 ## Crown polish completed (2026-12-03)
 
+- [x] **Papers in the notebook, and Use / Drop / Inspect** (Ric, 2026-12-04): every paper is tucked in the notebook as a tab and takes no pack place; tabs drop down Read · Drop · Inspect, pack things drop down Use · Drop · Inspect (no Throw), and Inspect shows the thing up close over the pack. README, "Papers are tucked in the notebook".
+- [x] **No dragging into or out of the pack** (Ric, 2026-12-04: "This mechanic has been finicky"): a click takes from a search; Drop on the list puts things down; the weapon loop has the list too.
+- [x] **The Innocents slot is a gap in the skulls, not a chest; two wall torches; no rubbish at the wall** (Ric, 2026-12-04: "it needs its own design not a chest design", "Two torches either side", "Rubbish and trash is in the way of the innocents wall"). The slot shows no "That's everything" line (Ric: "I don't [want] the that's everything text"), and the torches stand just off the wall face with the flame where the light is: inside the rock they lit nothing.
+- [x] **The plaque made again** (Ric, 2026-12-04): a stone for each letter, pushed in; *THE FIRST LETTER OF THE 2ND* under it; the note only leads to the plaque; one of the three names (any, by game) has II and his initial is the answer; the right stone says nothing, and sand and dust run down the screen; behind the slab a room with a chest (map piece 2, the scrap, the candle) and bones to crawl under on to the cellar. Not yet: a sound of its own for the sand.
+
+- [x] **Restore the original Innocents E prompt** (Ric, 2026-12-04): "E: look at the wall", original target, range and close-up; keep that wording after solving, with the requested searchable contents behind the solved wall.
+- [x] **Crown skull slot and paired papers** (Ric, 2026-12-04): ordinary timed search with clickable map piece and note, shared saved contents without duplication; remove the cipher description. Plain text paper choices appear above the backpack; the first opens left of it, the second hides it and takes its right-hand place. One close puts both away and returns to the backpack. Keep at most two open items, Jacques Francois type and existing paper styling (Ric clarified the sequence the same day).
+- [x] **Readable passage names and creases** (2026-12-04): names from the 1859 survey on floor 1; twice-size dark, paper-outlined lettering on floors 1 and 2, with labels kept apart. Floors 3 and 4 remain unnamed at Ric's request. All four now share the same fold creases (Ric: "2,3,4 also need the creases from folding").
+
+- [x] **Going through the pack is animated, not a T pose** (2026-12-04, Ric: "make an animation for searching your backpack instead of the t pose"): flap open, light shining in, head bowed, the hand digging and coming up with something. README, "Going through the pack is a movement, not a pose".
+
+- [x] **Use compact map images and cut map rendering overhead** (2026-12-04, Ric: "alright perfect do both"): four baked PNGs, one image after unfolding, a transformed light gradient and no cave redraw while reading the map. World time, multiplayer, damage and pencil marks continue. README, "Compact maps and less rendering work".
+
 - [x] **Revise both opening letters and give the cipher key at the start** (2026-12-04): Ric's wording with spelling and punctuation corrected; the count clue, three pieces, names and seeded letter-to-symbol key share the second page. The skull niche gives its map piece and encoded note without opening the sketchbook. Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please".
 
 - [x] **Design the multiplayer King's Crown**: patched gold, five fleurs-de-lis and mismatched stolen jewels, shared by the prize card, pack, inspection and award; a matching coffin drawing. Ric: "The crown needs to be designed."
 - [x] **Fix the skull row clue and the plank-like wall**: clearly state 24 per row, number the skulls and rows, and keep the carried confession visible. The continuous front-facing skull-and-long-bone wall replaces separate skull icons, with transparent tap targets over 24 skulls per row; it scrolls on a phone. Later clarification: "I want it to actually look like a wall of skulls", then "Fit it to the game style. More pixelated"; the integrated art uses the skeleton scare's palette and coarse pixel shading. Ric: "it doesn’t tell you how many in the row. It draws a plank", "as if it was first person like the skeleton scare".
 - [x] **Replace the skull wall's minute rest**: three consecutive wrong guesses, shared and saved across players, play the skeleton scare and release three actual skeletons. The puzzle closes so nearby players can react. Correct guesses clear the count. Ric: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out". README, "The King's Crown"; `test/crown.test.mjs` covers the trap and multiplayer/save parity.
 
-- [x] **Mark floor 1's entrances into floor 2**, blue circles with a centre dot like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching.
+- [x] **Mark floor 1's entrances into floor 2**, blue rings like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching. Updated 2026-12-04: the key says "Red: up · Blue: down" and all blue centre dots are removed, as Ric requested.
 
 ## Bugs
 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did
 just before. Fixed ones move to the README with the fix, and come off this list.
+
 
 - [ ] **The game freezes while running around** (2026-12-02: "running around a bunch the game did keep freezing and
       that i thin was it loading in mobs"). Likely the residents being seated or spawned when you come near

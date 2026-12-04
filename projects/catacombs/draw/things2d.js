@@ -151,7 +151,17 @@
   const grainy = (r, x0, y0, w, hh, f) => { for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) r(x0 + i, y0 + j, 1, 1, f(i, j)); };
   const wood = (c, bw, s, across) => (i, j) => { const u = across ? i : j, v = across ? j : i, n = Math.floor(u / bw), f = u - n * bw; if (!f) return mul(c[0], .45); const g = h(u * 3 + n, Math.floor(v / 7) + s * 70 + h(u, 4) * 5); return mul(c[f === 1 ? 2 : g < .14 ? 0 : g > .9 ? 2 : 1], .82 + .26 * h(n, s * 50 + Math.floor(v / 60))); };
   const weave = (c, s) => (i, j) => { const k = Math.sin(i * .11 + j * .06 + s * 9) + Math.sin(j * .13 - i * .04); return mul(c[k > 1.1 ? 2 : k < -1 ? 0 : 1], ((i + j) % 2 ? .93 : 1.03) * (.96 + .08 * h(i, j))); };
+  /* A skull, face on, 14 by 13 pixels at scale k, and the knob end of a long bone, 5 by 4: the Innocents wall's pieces. */
+  const WALL = typeof Image === "function" ? Object.assign(new Image(), { src: "draw/skull-wall.webp" }) : null;   // index.html is the page, so this is its path
+  const BN = [[118, 98, 68], [172, 148, 104], [212, 194, 148]], HOLE = [18, 13, 9];
+  function skull(r, x, y, k, sh) {
+    const P = (a, b, u, v, c) => r(x + a * k, y + b * k, u * k, v * k, c), b = BN.map(c => mul(c, sh));
+    P(3, 0, 8, 1, b[1]); P(1, 1, 12, 1, b[1]); P(0, 2, 14, 6, b[1]); P(1, 8, 12, 1, b[1]); P(3, 9, 8, 3, b[0]); P(3, 1, 5, 1, b[2]); P(1, 2, 4, 2, b[2]);
+    P(11, 3, 3, 5, b[0]); P(2, 4, 4, 3, HOLE); P(8, 4, 4, 3, HOLE); P(6, 7, 2, 2, HOLE); for (let q = 0; q < 4; q++) P(4 + q * 2, 10, 1, 1, HOLE);
+  }
+  function boneEnd(r, x, y, sh) { const b = BN.map(c => mul(c, sh)); r(x, y, 5, 4, b[1]); r(x, y, 5, 1, b[2]); r(x + 4, y + 1, 1, 3, b[0]); r(x + 2, y + 2, 1, 1, HOLE); }
   const PANEL = {
+    // the slot in the Innocents wall has no panel of its own: index.html puts the skull wall's art behind it
     chest: { edge: [12, 30, 12, 14], draw: (r, w, t) => { const c = [[40, 25, 15], [58, 37, 22], [78, 52, 32]]; grainy(r, 0, 0, w, t, wood(c, 13, 2)); for (const a of [0, w - 10]) grainy(r, a, 0, 10, t, wood([[34, 21, 13], [50, 32, 19], [68, 45, 28]], 5, 5, true)); grainy(r, 10, 26, w - 20, t - 36, weave([[30, 12, 12], [42, 17, 16], [54, 24, 21]], .4)); r(10, 26, w - 20, 3, [14, 8, 5]); r(10, 26, 2, t - 36, [18, 10, 7]); r(w - 12, 26, 2, t - 36, [60, 30, 26]);
       for (const a of [0, w - 12]) for (const b of [0, t - 10]) { r(a, b, 12, 10, IRON[0]); r(a, b, 12, 2, IRON[1]); r(a + 3, b + 4, 2, 2, IRON[2]); r(a + 8, b + 4, 2, 2, IRON[2]); } const m = w / 2 | 0; r(m - 9, t - 12, 18, 12, IRON[0]); r(m - 6, t - 10, 12, 9, BRASS[0]); r(m - 5, t - 10, 10, 7, BRASS[1]); r(m - 5, t - 10, 10, 1, BRASS[2]); r(m - 1, t - 8, 2, 4, DARK[0]); } },
     crate: { edge: [11, 30, 11, 12], draw: (r, w, t) => { const c = [[60, 46, 29], [82, 64, 41], [104, 84, 56]]; grainy(r, 0, 0, w, t, wood(c.map(v => mul(v, .72)), 12, 3)); for (const a of [0, w - 9]) grainy(r, a, 0, 9, t, wood(c.map(v => mul(v, .85)), 9, 6, true)); r(9, 26, w - 18, t - 35, [20, 14, 9]); for (let i = 0; i < w * t / 22; i++) { const a = 10 + h(i, 1) * (w - 24), b = 27 + h(i, 2) * (t - 40), L = 4 + h(i, 3) * 8, up = h(i, 4) < .5; for (let k = 0; k < L; k++) r(a + k * .8, b + (up ? -k : k) * .35, 1, 1, mul(STRAW[Math.floor(h(i, 5) * 3)], .5)); } for (const a of [3, w - 6]) for (let b = 6; b < t; b += 24) { r(a, b, 2, 2, [40, 34, 30]); r(a, b, 1, 1, [130, 122, 112]); } } },
@@ -172,6 +182,9 @@
   function panel(kind, w, t) { const c = document.createElement("canvas"); c.width = Math.max(60, Math.round(w)); c.height = Math.max(60, Math.round(t)); const P = PANEL[kind] || PANEL.bag, r = brush(c); P.draw(r, c.width, c.height); r(0, 0, c.width, 1, [12, 8, 6]); r(0, c.height - 1, c.width, 1, [8, 5, 4]); r(0, 0, 1, c.height, [12, 8, 6]); r(c.width - 1, 0, 1, c.height, [8, 5, 4]); return c; }
   /* What is over a place until it is turned over: folded cloth, straw, a pocket, a stone and dust. */
   const COVER = {
+    // one skull out of the wall's own art (draw/skull-wall.webp, the wall you click on) pushed into the hollow until it is
+    // moved aside; drawn in pixels until the art has loaded, and in the tests
+    niche: (r, n, s, c) => { if (WALL && WALL.complete && WALL.naturalWidth) { const g = c.getContext("2d"), k = Math.floor(h(s, 7) * 30); g.imageSmoothingEnabled = true; g.drawImage(WALL, 10 + (k % 6) * 143, 45 + ((k / 6 | 0) % 5) * 203, 140, 160, -2, -2, n + 4, n + 8); return; } r(0, 0, n, n, [30, 23, 16]); for (let i = 0; i < 40; i++) r(h(i, s) * n, h(s, i + 3) * n, 2, 1, [70 + h(i, 9) * 30, 60 + h(i, 9) * 24, 44]); for (let x = 1; x < n; x += 9) boneEnd(r, x, n - 8, .7 + .3 * h(x, s)); skull(r, 10 + h(s, 5) * 6 - 3, 6, 2, .75 + .25 * h(s, 6)); },
     chest: (r, n, s) => { const c = [[[58, 48, 36], [84, 71, 54], [112, 97, 76]], [[44, 30, 46], [66, 46, 68], [92, 68, 92]], [[38, 48, 38], [56, 70, 54], [80, 96, 76]]][Math.floor(h(s, 2) * 3)]; grainy(r, 0, 0, n, n, weave(c, s)); for (let k = 0; k < 3; k++) { const y = 10 + k * 14 + (h(s, k) * 6 | 0); for (let i = 0; i < n; i++) { const j = y + Math.sin(i * .12 + k + s) * 3; r(i, j, 1, 2, mul(c[0], .62)); r(i, j + 2, 1, 1, c[2]); } } },
     crate: (r, n, s) => { r(0, 0, n, n, [52, 40, 20]); for (let i = 0; i < 210; i++) { const a = h(i, s) * n, b = h(s, i) * n, L = 6 + h(i, 3) * 12, k = (h(i, s + 4) - .5) * 1.8, c = STRAW[Math.floor(h(i, 5) * 3)]; for (let q = 0; q < L; q++) r(a + q - L / 2, b + q * k - L / 2 * k, 1, 1, mul(c, .52 + .34 * h(i, 6))); } },
     bag: (r, n, s) => { const c = [[72, 63, 44], [82, 72, 51], [92, 82, 60]]; grainy(r, 0, 0, n, n, weave(c, s)); r(0, 14, n, 2, mul(c[0], .5)); r(0, 16, n, 1, c[2]); for (let i = 1; i < n; i += 5) { r(i, 18, 3, 1, [150, 132, 92]); } r(n / 2 - 4, 0, 8, 30, LEATHER[0]); r(n / 2 - 3, 0, 6, 30, LEATHER[1]); r(n / 2 - 6, 20, 12, 9, BRASS[0]); r(n / 2 - 5, 21, 10, 7, BRASS[1]); r(n / 2 - 3, 23, 6, 3, LEATHER[0]); },
@@ -186,6 +199,6 @@
     ankou: (r, n, s) => COVER.body(r, n, s),
     heap: (r, n, s) => COVER.skeleton(r, n, s)
   };
-  function cover(kind, s) { const c = document.createElement("canvas"); c.width = c.height = 48; (COVER[kind] || COVER.bag)(brush(c), 48, s + 1); return c; }
+  function cover(kind, s) { const c = document.createElement("canvas"); c.width = c.height = 48; (COVER[kind] || COVER.bag)(brush(c), 48, s + 1, c); return c; }
   root.CatacombsThings = { THINGS, panel, cover };
 })(self);

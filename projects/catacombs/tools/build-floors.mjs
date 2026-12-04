@@ -6,7 +6,8 @@
    inspectors' passages with the streets they run under. The hidden way at Rue d'Enfer is shut while this runs, so it
    is not on the map. Run it again when the ground changes (a few minutes):
      node projects/catacombs/tools/build-floors.mjs
-   A file of runs, not a picture, because a page opened from a folder may not read a picture's pixels. */
+   Then run tools/build-map-images.py to bake the four carried-map PNGs. Keep these runs too: the crown's torn
+   map puzzle reads the geometry directly without fetching image pixels, including when opened from a folder. */
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 const require = createRequire(import.meta.url), here = new URL('..', import.meta.url);

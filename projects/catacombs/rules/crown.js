@@ -20,17 +20,26 @@
   const COUNTS = [[6, "by the half-dozen"], [12, "by the dozen"], [13, "by the baker's dozen"], [20, "by the score"]];
   const ROWS = ["the first", "the second", "the third", "the fourth", "the fifth"];
   const MEN = { R: "René", U: "Urbain", E: "Étienne", D: "Denis", N: "Nicolas", F: "François" };
-  const STREET = "RUE D'ENFER", NOTE = "RUE D'ENFER, ONE FLOOR DOWN. PRESS THE SECOND MAN'S LETTER.";
+  /* The three gravediggers, in the order they are listed, with their surnames and marks. Their first names are drawn
+     each game from the plaque's letters, and one of the three is the second of his name (Ric, 2026-12-04: "Make it so
+     one of the names has II next to it. They are the 2nd in their lineage. And that's the letter you press", and,
+     asked which one, "Any of the three, by game"). */
+  const SUR = [["Morel", "cross"], ["Lenoir", "key"], ["Fayet", "spade"]];
+  /* Ric, 2026-12-04: the note leads you to the plaque, and the plaque says what to press ("Under the plaque. It should
+     say 'the first letter of the 2nd'. Not the clue. The clue should be leading you to the plaque"). */
+  const STREET = "RUE D'ENFER", NOTE = "RUE D'ENFER, ONE FLOOR DOWN.", UNDER = "THE FIRST LETTER OF THE 2ND";
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   /* the papers share one place in the pack, and the pieces stack (core.js `placeOf`) */
   const PAPERS = ["letter", "confession", "note", "scrap", "gmap"], CARRIED = ["confession", "note", "scrap", "piece", "gmap", "crown"];
+  /* {0}, {1} and {2} are the three men's first names in this game (`said`). */
   const LINES = {
-    wall: "Jacques's wall: opened. A note in his marks. The cipher key is on this page.",
-    note: "Jacques's note: \"Rue d'Enfer, one floor down. Press the second man's letter.\"",
-    plaque: "Denis's plaque: a hidden way. \"Louis wrote in the dark. Give him light, and give it low.\"",
-    piece: "Louis's piece: found. Three of three.",
+    wall: "{0}'s wall: opened. A note in his marks. The cipher key is on this page.",
+    note: "{0}'s note: \"Rue d'Enfer, one floor down.\"",
+    plaque: "{1}'s plaque: opened.",
+    chest: "{1}'s chest: \"{2} wrote in the dark. Give him light, and give it low.\"",
+    piece: "{2}'s piece: found. Three of three.",
     map: "Where the three lines cross." };
-  const T = { lock: 60, rattle: 20, grind: 30, near: 12, read: 3, candle: .9, reach: 1.6, fit: 6, home: 15 };
+  const T = { rattle: 20, grind: 30, near: 12, read: 3, candle: .9, reach: 1.6, fit: 6, home: 15 };
 
   function create(w) {
     // w: { levels, players, events, now, h32, game, fresh, room, pack, lay, noise, searched, mobs }
@@ -38,12 +47,15 @@
     /* The answers, from the game's number (`h32`, the ground's own hash, so no die of the world's is spent). */
     function draw(game) {
       const h = k => w.h32(k * 977 + 13, k * 31 + 7, game * 41 + 901), c = COUNTS[Math.floor(h(1) * 4)], row = Math.floor(h(2) * 5);
-      const man = "RUEDNF"[Math.floor(h(3) * 6)], key = ABC.split("");
+      const key = ABC.split("");
       for (let i = 25; i > 0; i--) { const j = Math.floor(h(10 + i) * (i + 1)); [key[i], key[j]] = [key[j], key[i]]; }
-      return { count: c[0], countSaid: c[1], col: c[0] - 1, row, rowSaid: ROWS[row], man, name: MEN[man], key: key.join(""), heap: Math.floor(h(4) * 5), turn: Math.floor(h(5) * 4) };
+      // three different first letters off the plaque, and which of the three men is the second of his name
+      const pool = "RUEDNF".split(""), first = pool.splice(Math.floor(h(3) * 6), 1)[0], second = pool.splice(Math.floor(h(40) * 5), 1)[0], third = pool[Math.floor(h(41) * 4)];
+      const two = Math.floor(h(42) * 3), men = [first, second, third].map((l, k) => ({ l, name: MEN[l], sur: SUR[k][0], mark: SUR[k][1], ii: k === two })), man = men[two].l;
+      return { count: c[0], countSaid: c[1], col: c[0] - 1, row, rowSaid: ROWS[row], men, two, man, name: MEN[man], key: key.join(""), heap: Math.floor(h(4) * 5), turn: Math.floor(h(5) * 4) };
     }
     function blank(game) {
-      return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0 }, plaque: { open: false, lock: 0 },
+      return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0, loot: true }, plaque: { open: false, wrong: 0, loot: true },
         piece3: false, lid: false, taken: false, risen: false, alive: [], won: null };
     }
     st = blank(w.game);
@@ -76,7 +88,8 @@
     /* ---- where there is something to do (core.js `nearby`) ---- */
     function spots(p) {
       if (!live() || p.out) return []; const o = [];
-      if (p.level === 0) { const f = place(0); if (f) o.push({ kind: "crown", what: "wall", level: 0, x: 234, y: 179.3 }); }
+      // Keep the original wall target and E prompt after solving it; only its contents become searchable.
+      if (p.level === 0) { const f = place(0); if (f) o.push({ kind: "crown", what: "wall", ...(st.wall.open ? { id: "crown-wall-niche", search: "niche" } : {}), level: 0, x: 234, y: 179.3 }); }
       if (p.level === 1) {
         const f = place(1), t = thing(f, "plaque"); if (t) o.push({ kind: "crown", what: "plaque", level: 1, x: t.x + Math.cos(t.a) * .6, y: t.y + Math.sin(t.a) * .6 });
         const c = place(3), k = thing(c, "coffin"); if (k && !(st.lid && st.taken)) o.push({ kind: "crown", what: st.lid ? "crown" : "lid", level: 1, x: k.x, y: k.y, r: 1.8 });
@@ -99,8 +112,6 @@
       for (const q of w.players) { if (only ? q !== only : !near(q, L, x, y, T.near)) continue;
         for (const t of q.bag) if (t.what === "confession" && !t.lines.includes(key)) { t.lines.push(key); w.events.push({ type: "confession", who: q.id, key }); } }
     }
-    function give(p, what, more) { const t = w.fresh(what, more || {}); if (w.room(p, what)) w.pack(p, t); else w.lay(p, t); return t; }
-    function wrong(p, lock, r, sound) { lock.lock = w.now() + T.lock; w.noise(p.level, p.x, p.y, r); w.events.push({ type: sound, who: p.id, level: p.level, x: p.x, y: p.y, r }); }
 
     /* Puzzle 1: a skull, by its row (0 at the top) and its place in the row (0 at the left). */
     function skull(p, row, col) {
@@ -117,21 +128,45 @@
         if (w.mobs) w.mobs.rise(p, "crown-wall", 3);
         return "scare";
       }
-      st.wall.open = true; st.wall.wrong = 0; give(p, "piece", { n: 1 }); give(p, "note", { typed: {} }); told(0, 234, 179.3, "wall");
+      st.wall.open = true; st.wall.wrong = 0; told(0, 234, 179.3, "wall");
       w.events.push({ type: "niche", who: p.id, level: 0, x: 234, y: 178.6 }); return "right";
+    }
+    /* Ric, 2026-12-04: the opened slot is searched like a bag or body. Keep its contents in the crown save, outside
+       ordinary boxes' refill cycle: closing it, another player or twenty minutes away must never duplicate a prize. */
+    function container(o) {
+      // the gravediggers' chest behind the plaque: the next map piece, the scrap and the candle it was wrapped round,
+      // once, kept in the crown's save like the niche (Ric, 2026-12-04: "a room with a chest that has the next clue and
+      // the next map")
+      if (o && o.id === "1:crown:chest") { if (!st.plaque.open) return null;
+        if (!st.plaque.box) st.plaque.box = { id: o.id, what: "chest", level: 1, x: o.x, y: o.y, shown: 0, s: w.h32(o.x * 13 | 0, o.y * 7 | 0, w.game + 5),
+          slots: st.plaque.loot === false ? [null, null, null] : [w.fresh("piece", { n: 2 }), w.fresh("scrap"), w.fresh("candle", { left: .8, lit: false })] };
+        return st.plaque.box; }
+      if (!o || o.id !== "crown-wall-niche" || !st.wall.open) return null;
+      if (!st.wall.box) st.wall.box = { id: o.id, what: "niche", level: 0, x: 234, y: 179.3, shown: 0,
+        s: w.h32(234, 179, st.a.col + st.a.row * 24), slots: st.wall.loot ? [w.fresh("piece", { n: 1 }), w.fresh("note", { typed: {} })] : [null, null] };
+      return st.wall.box;
     }
     /* Puzzle 3: a letter of the plaque, by its place in RUE D'ENFER. */
     function press(p, i) {
-      const f = place(1), t = thing(f, "plaque"); if (!live() || !t || !near(p, 1, t.x, t.y, T.reach + .6) || !ok(p)) return null; if (st.plaque.open) return "open"; if (w.now() < st.plaque.lock) return "stuck";
+      const f = place(1), t = thing(f, "plaque"); if (!live() || !t || !near(p, 1, t.x, t.y, T.reach + .6) || !ok(p)) return null; if (st.plaque.open) return "open";
       const c = STREET[i]; if (!c || !/[A-Z]/.test(c)) return null;
-      if (c !== st.a.man) { wrong(p, st.plaque, T.grind, "catches"); return "wrong"; }
-      opened(p); return "right";
+      /* Ric, 2026-12-04: "It should be a danger if you get it wrong. Not just a minute wait", then "If you get it wrong it
+         plays a bell and nothing happens. Get it wrong twice the burried man does a jump scare", and "Take the lock out".
+         Two wrong in a row, like the wall's three: shared and saved, cleared by the scare and by the right letter. */
+      if (c !== st.a.man) {
+        if (++st.plaque.wrong < 2) { w.events.push({ type: "plaquebell", who: p.id, level: p.level, x: t.x, y: t.y }); return "wrong"; }
+        st.plaque.wrong = 0; w.noise(p.level, p.x, p.y, T.grind); w.events.push({ type: "catches", who: p.id, level: p.level, x: p.x, y: p.y, r: T.grind });
+        for (const q of w.players) if (near(q, 1, t.x, t.y, T.near)) w.events.push({ type: "plaquetrap", who: q.id });
+        if (w.mobs) w.mobs.burst(p); return "scare";
+      }
+      st.plaque.wrong = 0; opened(p); return "right";
     }
     function opened(p) {
-      st.plaque.open = true; L1().gate("enfer", true); const f = place(2), A = f.A, at = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
-      // on a ledge just inside: the second piece, and a candle stub wrapped in the scrap
-      const [x1, y1] = at(f.half + 1.1, 0); w.layAt(1, x1, y1, w.fresh("piece", { n: 2 })); w.layAt(1, x1 + A.dx * .3, y1 + A.dy * .3, w.fresh("candle", { left: .8, lit: false })); w.layAt(1, x1 - A.dx * .3, y1 - A.dy * .3, w.fresh("scrap"));
+      // the second piece, the scrap and the candle are in the chest in the room behind it (`container`)
+      st.plaque.open = true; L1().gate("enfer", true); const f = place(2);
       told(1, p.x, p.y, "plaque"); w.events.push({ type: "slab", who: p.id, level: 1, x: f.mouth[0], y: f.mouth[1] });
+      // the dust shaken down off the vault onto everybody near enough to see it (draw/crown.js `dust`)
+      for (const q of w.players) if (near(q, 1, f.mouth[0], f.mouth[1], T.near)) w.events.push({ type: "dust", who: q.id });
     }
     /* Puzzle 2: a letter typed under one of the note's shapes. A shape is its cell in the grids (0 to 25). */
     function cipher(p, id, cell, letter) {
@@ -170,14 +205,17 @@
       if (Math.hypot(p.x - nx, p.y - ny) > T.read) return null;
       const lit = w.dropped().some(d => d.level === 1 && d.thing && d.thing.lit && d.what === "candle" && Math.hypot(d.x - nx, d.y - ny) < T.candle);
       const ahead = ((p.x - nx) * -f.A.nx + (p.y - ny) * -f.A.ny) > .2;   // in front of the wall, not round its side
-      return lit && ahead ? { what: "cellar", text: ["MY PIECE LIES WITH MY MARK.", "— L. F."], x: nx, y: ny } : null;
+      return lit && ahead ? { what: "cellar", text: ["MY PIECE LIES WITH MY MARK.", `— ${st.a.men ? st.a.men[2].name[0] : "L"}. F.`], x: nx, y: ny } : null;
     }
     /* The heaps of the cellar: whichever is Louis's has the third piece in it, rolled up in the marked skull. */
     function filled(o, b) {
       if (!o || o.heap == null || o.heap !== st.a.heap || st.piece3) return;
       if (!b.slots.some(t => t && t.what === "piece")) b.slots[b.slots.length - 1] = w.fresh("piece", { n: 3, skull: true });
     }
-    function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; told(p.level, p.x, p.y, "piece"); } }
+    function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; told(p.level, p.x, p.y, "piece"); }
+      if (t && t.what === "scrap") told(p.level, p.x, p.y, "chest", p); }
+    /* a line of the confession in this game's names */
+    function said(k) { const m = st.a.men || []; return String(LINES[k] || "").replace(/\{(\d)\}/g, (_, i) => m[i] ? m[i].name : ""); }
 
     /* ---- as the world goes ---- */
     const inCrypt = (L, x, y) => { if (L !== 1) return false; const f = place(3); return !!f && f.zone(x, y) < .3; };
@@ -198,9 +236,14 @@
     /* the coffin is drawn as it stands (person2d.js reads `lid` and `taken` off the thing) */
     function mirror() { const k = thing(place(3), "coffin"); if (k) { k.lid = st.lid; k.taken = st.taken; } }
     function save() { return st; }
-    function load(s) { st = s || blank(w.game); st.wall.wrong = st.wall.wrong || 0; delete st.wall.lock; const l = L1(); if (l && l.gate) l.gate("enfer", st.plaque.open); mirror(); }
-    return { PRIZES, STREET, NOTE, ABC, MEN, LINES, PAPERS, get state() { return st; }, on, live, prize, ready, spots, use, skull, press, cipher, fit, unfit, line, cut, readable, filled, got, inCrypt, tick, died, out, save, load,
+    // Older opened-wall saves already awarded both items; migrating them must leave the new slot empty.
+    function load(s) { st = s || blank(w.game); st.wall.wrong = st.wall.wrong || 0; if (st.wall.loot == null) st.wall.loot = !st.wall.open; delete st.wall.lock; st.plaque.wrong = st.plaque.wrong || 0; delete st.plaque.lock;
+      // a save from before the chest (2026-12-04) laid its three things on the floor: the chest is empty for it. A save
+      // from before the names were drawn has its answers drawn again, which changes the second man; an opened plaque
+      // stays open
+      if (st.plaque.loot == null) st.plaque.loot = !st.plaque.open; if (!st.a.men) st.a = draw(w.game); const l = L1(); if (l && l.gate) l.gate("enfer", st.plaque.open); mirror(); }
+    return { PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, got, inCrypt, tick, died, out, save, load,
       redraw: game => { st.a = draw(game); } };
   }
-  return { create, PRIZES, PAPERS, STREET, NOTE, ABC, MEN, LINES };
+  return { create, PRIZES, PAPERS, STREET, NOTE, UNDER, ABC, MEN, LINES };
 });

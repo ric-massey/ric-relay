@@ -93,6 +93,8 @@
     // the King's Crown's places (KINGS-CROWN.md; `CROWN` below): the ossuary's fire bowl, lit; a stone plaque on a wall;
     // the lead coffin on its stone
     firebowl: { k: 0, R: .34, light: { r: 4.6, i: .85, c: 2 } }, plaque: { k: 0, R: .45 },
+    // a torch in an iron bracket on a wall; two of them light the Innocents wall in place of the bowl (Ric, 2026-12-04)
+    torch: { k: 0, R: .14, light: { r: 3.8, i: .72, c: 2 } },
     coffin: { k: 11, f: (x, y) => sq(x, y, 1.0, .42, .05), R: 1.1 },
     // what people leave down here, and what the quarrymen did (Ric, 2026-11-30: "chests beds trash
     // look at what is in catacombs"): mattresses and camps where people sleep the night, rubbish,
@@ -595,7 +597,7 @@
        a capsule from `a` to `b` as wide as the tunnel and a little more; nobody walks through it, anybody crawls. */
     const heaped = new Map();
     function heaps(i, j) {
-      const key = i * 100003 + j; if (heaped.has(key)) return heaped.get(key); const o = [], a = node(i, j);
+      const key = i * 100003 + j; if (heaped.has(key)) return withCrown(heaped.get(key), i, j); const o = [], a = node(i, j);
       if (a.on && !a.sq) for (const [k, b] of [[0, node(i + 1, j)], [1, node(i, j + 1)], [2, node(i + 1, j + 1)]]) {
         const l = link(a, b, k); if (!l || l.half < .42 || l.ghost) continue; const dx = b.x - a.x, dy = b.y - a.y, L = len(dx, dy) || 1; if (L < 6) continue;   // not in a squeeze: nobody can crawl side on
         const pt = t => lies(a.x + dx * t - dy / L * l.bend * Math.sin(t * Math.PI), a.y + dy * t + dx / L * l.bend * Math.sin(t * Math.PI));
@@ -605,7 +607,14 @@
         o.push({ x0: A[0], y0: A[1], x1: B[0], y1: B[1], r: l.half + SLACK + .35, s: h32(i * 3 + k, j, S + 122), id: `${level}:h${i},${j},${k}` });
         if (buries(o[o.length - 1], i, j)) o.pop();
       }
-      heaped.set(key, o); if (heaped.size > 6000) heaped.delete(heaped.keys().next().value); return o;
+      heaped.set(key, o); if (heaped.size > 6000) heaped.delete(heaped.keys().next().value); return withCrown(o, i, j);
+    }
+    /* The heap the gravediggers left across the way out of their chest room (`crownPlaces`), in the lattice square its
+       middle is in, while its gate is open: shut, it is in the rock and is neither crawled under nor drawn. */
+    function withCrown(o, i, j) {
+      if (!features().some(f => f.heaps)) return o; const add = [];
+      for (const f of features()) if (f.heaps && !(f.gate && me.shut && me.shut.has(f.gate))) for (const h of f.heaps) if (Math.floor((h.x0 + h.x1) / 2 / G) === i && Math.floor((h.y0 + h.y1) / 2 / G) === j) add.push(h);
+      return add.length ? o.concat(add) : o;
     }
     /* A heap does not lie on anything there is to search: nobody could ever reach it. */
     const under = (h, x, y) => { const dx = h.x1 - h.x0, dy = h.y1 - h.y0, t = Math.max(0, Math.min(1, ((x - h.x0) * dx + (y - h.y0) * dy) / (dx * dx + dy * dy || 1))); return len(x - h.x0 - dx * t, y - h.y0 - dy * t) < h.r; };
@@ -757,7 +766,9 @@
       const o = [];
       const make = (what, x, y, a, id, extra) => ({ ...make1(what, x, y, a, `${L}:crown:${id}`, .5), sheet: true, ...extra });
       if (L === 0) {
-        const t = [make("firebowl", 230.7, 179.75, 0, "bowl"), make("plaque", 234, 178.5, Math.PI / 2, "innocents", { text: ["BONES FROM THE CEMETERY OF THE INNOCENTS", "LAID HERE IN 1786"] })];
+        /* Two torches on the wall, one either side of where "E: look at the wall" is asked (Ric, 2026-12-04: the bowl stood
+           in the middle of the floor, so the wall did not seem to be under its light; "Two torches either side"). */
+        const t = [make("torch", 232.7, 179.0, Math.PI / 2, "torch-w"), make("torch", 235.3, 179.0, Math.PI / 2, "torch-e"), make("plaque", 234, 178.5, Math.PI / 2, "innocents", { text: ["BONES FROM THE CEMETERY OF THE INNOCENTS", "LAID HERE IN 1786"] })];
         o.push({ kind: "crown", n: 0, x: 234, y: 179, r: 4, b: [228, 175, 240, 183], metres: 0, things: t });
       }
       if (L === 1) {
@@ -773,10 +784,17 @@
           const pl = W(A, h - .04, -1.6);
           o.push({ kind: "crown", n: 1, x: pl[0], y: pl[1], r: 1, b: [pl[0] - 1, pl[1] - 1, pl[0] + 1, pl[1] + 1], metres: 0, things: [make("plaque", pl[0], pl[1], Math.atan2(-A.ny, -A.nx), "enfer", { text: ["RUE D'ENFER"] })] });
           const heaps = [[24.8, 2.0], [27.6, 2.0], [24.8, 6.0], [27.6, 6.0], [28.7, 3.1]], niche = W(A, 29.35, 5.3);
-          const sdf = (x, y) => { const [u, v] = UV(A, x, y); return Math.min(cap(u, v, h - .3, 0, 12, 0, .52), cap(u, v, 12, 0, 24.2, 4, .52), boxd(u, v, 26.5, 4, 3, 2.5)) + wob(x, y); };
+          /* Behind the slab (Ric, 2026-12-04: "It needs to open something next to you ... And it leads to a room with a
+             chest that has the next clue and the next map. Then you have to crawl out", on to the cellar): two metres of
+             way in, a small room with the chest against its far wall, and the way on choked with bones, crawled under,
+             then the old way round to the cellar. */
+          const sdf = (x, y) => { const [u, v] = UV(A, x, y); return Math.min(cap(u, v, h - .3, 0, 3.4, 0, .52), boxd(u, v, 5.3, 0, 2.0, 1.7), cap(u, v, 7, .9, 12, .9, .52), cap(u, v, 12, .9, 24.2, 4, .52), boxd(u, v, 26.5, 4, 3, 2.5)) + wob(x, y); };
           const zone = (x, y) => { const [u, v] = UV(A, x, y); return sq(u - 16.6, v - 3, 15.2, 5.8, .5); };
           const things = heaps.map(([u, v], k) => { const q = W(A, u, v); return make("bones", q[0], q[1], k * 1.3, "heap" + k, { heap: k, search: "heap" }); });
-          o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 20, b: bb(A, 0, -4, 33, 10), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A }); }
+          const ch = W(A, 6.6, -1.05); things.push(make("chest", ch[0], ch[1], Math.atan2(A.dy, A.dx) + Math.PI, "chest", { search: "chest" }));
+          const c0 = W(A, 8.1, .9), c1 = W(A, 10.9, .9);
+          o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 20, b: bb(A, 0, -4, 33, 10), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A,
+            chest: ch, heaps: [{ x0: c0[0], y0: c0[1], x1: c1[0], y1: c1[1], r: .52 + .35 + .1, s: .37, id: "1:crown-crawl" }] }); }
         // the crypt, in the cellars beside way 5
         const c = ways[CROWN.crypt.way]; if (c) { const B = at(c, CROWN.crypt.s, -1), h = c.half, mid = W(B, 9.6, 0);
           const sdf = (x, y) => { const [u, v] = UV(B, x, y); return Math.min(cap(u, v, h - .3, 0, 6.4, 0, .62), boxd(u, v, 9.6, 0, 3.4, 2.7)) + wob(x, y); };
@@ -829,7 +847,7 @@
         lastK = null; last = null; version++; return true;
       }
       const sheet = (i, j) => { const a = i - src.i, b = j - src.j; return a < 0 || b < 0 || a >= src.w || b >= src.h ? UNKNOWN : kind0[b * src.w + a]; };
-      const known = (x, y) => sheet(Math.floor(x / cell), Math.floor(y / cell)) !== UNKNOWN; if (src.w) Q.sheet = known;
+      const known = (x, y) => sheet(Math.floor(x / cell), Math.floor(y / cell)) !== UNKNOWN; if (src.w) Q.sheet = known; Q.shut = shut;
       /* The node on this level a shaft at x, y comes out beside. */
       const feet = new Map();
       const foot = s => {
@@ -1057,6 +1075,8 @@
         for (let j = Math.floor((y - r - 14) / G); j <= Math.floor((y + r + 14) / G); j++) for (let i = Math.floor((x - r - 14) / G); i <= Math.floor((x + r + 14) / G); i++) for (const t of Q.litter(i, j)) if (len(t.x - x, t.y - y) < r + t.R && !known(t.x, t.y)) o.push({ kind: "prop", ...t });
         if (src.w) { const D = 2.6; for (let j = Math.floor((y - r) / D); j <= Math.floor((y + r) / D); j++) for (let i = Math.floor((x - r) / D); i <= Math.floor((x + r) / D); i++) {
           if (h32(i, j, Q.S + 200) >= .1) continue; const px = (i + h32(i, j, Q.S + 201)) * D, py = (j + h32(i, j, Q.S + 202)) * D; if (len(px - x, py - y) > r || !known(px, py) || dist(px, py) < .3) continue;
+          // nothing of this lies in one of the King's Crown's places (Ric, 2026-12-04: "Rubbish and trash is in the way of the innocents wall")
+          if (Q.features(px - .5, py - .5, px + .5, py + .5).some(f => f.kind === "crown")) continue;
           o.push({ kind: "prop", ...Q.make1(pick(SETS.sheet, h32(i, j, Q.S + 203)), px, py, h32(i, j, Q.S + 204) * 6.2832, `${li}:s${i},${j}`, h32(i, j, Q.S + 205)) }); } }
         for (const f of Q.features(x - r - 2, y - r - 2, x + r + 2, y + r + 2)) { if (f.gate && shut.has(f.gate)) continue; for (const t of f.things) if (len(t.x - x, t.y - y) < r + t.R && (!known(t.x, t.y) || t.sheet)) o.push({ kind: "prop", ...t }); }
         if (li === END.level && Math.hypot(END.x - x, END.y - y) < r + 2) o.push({ kind: "prop", what: "end", x: END.x, y: END.y, a: .6, k: 0, R: 1, light: PROPS.end.light, id: "end", level: li, s: .5 });

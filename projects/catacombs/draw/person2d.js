@@ -118,6 +118,20 @@
       if (m.search > 0 && k < .3) { lx = .34 + .04 * Math.sin(t * 9); ly = -.06 + .05 * Math.sin(t * 6.3); }
       const W = m.arm && WEAPON[m.arm], A = W && R.arms && R.arms[m.arm];
       const sm = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+      /* Going through the open pack (Ric, 2026-12-04: "make an animation for searching your backpack instead of the t
+         pose"). It used to come round in front and he stood over it, one hand flat on it and the light held straight out.
+         Now the flap is thrown open, the light points down into it, his head bows over it, and his left hand digs about,
+         comes out with something, holds it up a moment, and puts it back: a cycle of 2.4 s, shifted by where he stands so
+         two people at their packs are not in step. Drawing only: nothing here is read by the rules. */
+      const dig = k < .3 && !(m.swing > 0) ? sm(.15, .9, P) * (1 - k / .3) : 0, DT = t + (m.x || 0) * 1.3 + (m.y || 0) * .7;
+      let lip = false, got = null;
+      if (dig > 0) {
+        const u = (DT / 2.4) % 1, o = u < .45 ? 0 : u < .6 ? sm(.45, .6, u) : u < .8 ? 1 : 1 - sm(.8, 1, u), jig = (1 - o) * .024;
+        lx = mix(lx, mix(bx + .01 + Math.sin(DT * 13) * jig, .27, o), dig); ly = mix(ly, mix(by - .02 + Math.sin(DT * 9.7) * jig * 1.4, -.2 + Math.sin(DT * 3) * .012, o), dig);
+        lip = dig > .5 && o < .5; if (dig > .5 && o > .35) got = FOUND[Math.floor(DT / 2.4) % FOUND.length];
+        // the open mouth of it, and the flap thrown forward over the far side
+        box(bx + .19, by, .04, .1, .02, C.flap); oval(bx, by, .06 * dig, .09 * dig, HOLE, false);
+      }
       if (W && A && m.swing > 0 && k < .3 && A.gun) {
         /* a gun (TODO.md, 1, Ric: "when you shoot it does a 1 sec animation of you raising the gun"): up from his side
            over the second it takes, out straight where he looks, a kick at the shot, held a moment, then down again */
@@ -136,9 +150,13 @@
       }
       if (W && k < .6) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 || W.gun ? 1 : .62);
       cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
-      oval(lean * .4 - .005, sway, rx, ry, C.coat);
-      const off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
-      const hx0 = mix(.27, .03, k) - s * fx * .022 * going * same, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off), hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0;
+      if (got) box(lx + .075, ly - .005, .032, .024, .008, got);
+      if (lip) cap(bx + .07, by - .1, bx + .07, by + .1, .026, C.pack);   // the near edge of the pack over his wrist: his hand is in it
+      oval(lean * .4 - .005, sway + (dig ? Math.sin(DT * 2.6) * .008 * dig : 0), rx, ry, C.coat);
+      let off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
+      if (dig) off = mix(off, Math.atan2(by + .08 - .17, bx - .17), dig);   // the light rests on the near edge of the pack, shining in
+      const hx0 = mix(.27, .03, k) - s * fx * .022 * going * same, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off);
+      let hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0; if (dig) { hx = mix(hx, .17, dig); hy = mix(hy, .17, dig); }
       cap(.0, .195, hx - .03, hy, .058, C.cuff);
       /* What is in his hand (step 3, 2026-12-01): the flashlight; a candle, a stub of wax with its flame; the oil lantern
          on its bail, glass round the flame; or nothing, with the headlamp on his head. */
@@ -154,7 +172,8 @@
       // where he has been hurt: it soaks into the coat, and there is more of it the worse he is
       for (let n = 0; n < 9; n++) if (hurt > .06 + n * .085) { const a = n * 2.4 + 1, r = .05 + .012 * n; oval(Math.cos(a) * r * 1.1 * (1 - k * .4) - .03, Math.sin(a) * r * 1.5, .030 + .012 * (n % 3), .026 + .010 * ((n + 1) % 3), BLOOD, false); }
       // head: a knitted cap with a turned-up rim, and the tip of his nose under it
-      turn(k > .5 ? m.face : m.look); const hd = lean * 1.3 + .02 + bob;
+      // over the open pack his head is bowed to it and follows his hand a little, whatever the mouse is doing
+      turn(k > .5 ? m.face : dig > .5 ? m.body - .25 + Math.sin(DT * .9) * .12 : m.look); const hd = lean * 1.3 + .02 + bob + .025 * dig;
       // a caving helmet with the lamp on its brow (the cataphiles' proposed look, 2026-12-02)
       if (m.helm) { oval(hd + .1, 0, .04, .045, C.skin); oval(hd, 0, .15, .14, m.helm.map(c => c.map(v => v * .7))); oval(hd - .005, 0, .125, .118, m.helm, false); for (const e of [-1, 1]) oval(hd - .02, e * .065, .045, .012, m.helm.map(c => c.map(v => Math.min(255, v + 18))), false);
         box(hd + .135, 0, .03, .055, .012, C.lamp); box(hd + .162, 0, .01, .04, .005, on ? C.lit : C.glass, false); return stamp(); }
@@ -225,6 +244,8 @@
       return stamp();
     }
     const PAPERS = [[170, 160, 132], [206, 198, 172], [232, 226, 206]];
+    // what comes up out of the pack while he goes through it, in turn: a paper, a tin, the first aid kit, batteries
+    const FOUND = [PAPERS, TIN, [[120, 24, 22], [176, 38, 34], [214, 92, 84]], [[30, 30, 34], [52, 52, 58], [150, 118, 48]]];
     /* The Mare: a long bare skull like a horse's on a neck too long, pale three-fingered arms, a body of hair and dark.
        Mostly only a piece of it: three fingers round a corner, the edge of the skull, hair, one arm drawn back. */
     /* The Mare. Its pieces at the edge of the light hide (Ric, 2026-12-02: "he needs more animations for hiding on the
@@ -478,6 +499,8 @@
       /* the King's Crown's places (crown.js): the ossuary's fire bowl on its pedestal, burning; a carved plaque on the
          wall; and the lead coffin on its stone, its lid cracked and crooked, open once it is lifted, with the crown on
          the skull until somebody takes it */
+      // a torch from above, about the length of a forearm: its iron bracket flat on the wall a third of a metre back (x is out from the wall), the flame where the light is, in the open, the stick held out over the floor, burning at the end
+      torch: (o, t) => { box(-.32, 0, .04, .16, .008, GRAYD); cap(-.31, 0, -.18, 0, .02, GRAYD); cap(-.26, 0, .01, 0, .035, WOOD); oval(.02, 0, .06, .06, AMBER); for (let n = 0; n < 7; n++) flame(.04 + Math.cos(n * .9) * .04, Math.sin(n * .9) * .04, t || 0, n); },
       firebowl: (o, t) => { oval(0, 0, .3, .3, STD); oval(0, 0, .24, .24, ST); oval(0, 0, .17, .17, BLK, false); for (let n = 0; n < 5; n++) flame(Math.cos(n * 1.3) * .07, Math.sin(n * 1.3) * .07, t || 0, n); },
       plaque: () => { box(-.03, 0, .05, .42, .01, STD); box(-.01, 0, .035, .38, .01, ST); for (let n = -3; n <= 3; n++) box(.0, n * .1, .012, .035, 0, STD, false); },
       coffin: o => { box(0, 0, 1.12, .52, .04, STD); const LEAD = [[70, 72, 76], [104, 106, 112], [142, 144, 150]];

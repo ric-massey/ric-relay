@@ -136,15 +136,17 @@
         <button class="pp-it" data-o="notes" style="left:43%;top:12%;width:21%"><div class="pp-pic" data-p="notes"></div><span>Notebook</span></button>
         <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
-        <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
-      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-stack" aria-hidden="true">${[0, 1, 2].map(() => "<i></i>").join("")}</div><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by blue circles with a dot"></svg>
-        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
+        <button class="pp-loop" data-arm="1" aria-label="The weapon on its loop"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></button></div></div>
+      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-stack" aria-hidden="true">${[0, 1, 2].map(() => "<i></i>").join("")}</div><div class="pp-rise"><img class="pp-face" src="map/sheet.jpg" alt="Floor 1 map" draggable="false"><div class="pp-folds">${folds()}</div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by plain blue rings"></svg>
+        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><img class="pp-low" width="2580" height="1860" alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
         <button class="pp-turn back" aria-label="The floor before"></button><button class="pp-turn next" aria-label="The next floor"></button>
         <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
-      <div class="pp-book" hidden><div class="pp-cover">
+      <div class="pp-book" hidden><div class="pp-cover"><div class="pp-tucks" aria-label="Papers tucked in the notebook"></div>
         <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
         <div class="pp-page pp-draw" hidden><canvas width="1000" height="700" aria-label="A page to draw on"></canvas><div class="pp-tools"><button data-a="pencil">Pencil</button><button data-a="red">Red</button><button data-a="rub">Eraser</button><button data-a="undo">Undo</button><button data-a="tear">Tear out</button><span class="pp-gap"></span><button data-a="prev" aria-label="Page before">‹</button><span class="pp-no"></span><button data-a="next" aria-label="Next page">›</button></div></div></div></div>
       <div class="pp-dark"></div><p class="pp-off" role="status"></p><h2 class="pp-ask" hidden></h2>
+      <div class="pp-menu" role="menu" hidden></div>
+      <div class="pp-look" hidden><div class="pp-look-in"><div class="pp-pic"></div><h2></h2><p></p><button data-lookclose="1">Put it back</button></div></div>
       <button class="pp-close">Put away</button>`;
     const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), inn = $(".pp-inn"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), text = $("textarea"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), shut = $(".pp-close");
     el.querySelectorAll("[data-p]").forEach(d => d.append(pics[d.dataset.p]()));
@@ -159,15 +161,15 @@
     /* ---- the map ---- */
     const PW = 1290, PH = 930;                               // the sheet's size on screen at 1:1
     const onSheet = (a, b) => [(a - sheet.x) / sheet.w * PW, (b - sheet.y) / sheet.h * PH];
-    /* Ric, 2026-12-03: mark the ways into floor 2 just like floors 2–4: a blue ring with a dot. Read the actual
+    /* Ric, 2026-12-04: red means up, blue means down, with no centre dot. Read the actual
        shafts and the top of the sloping descent, never a second list of positions. The ninth shaft is included now.
        This sits over the survey, so the generated map and its original drawing stay untouched. */
     const downsMap = $(".pp-downs"), downs = [...(world.levels && world.levels[0].downs || [])];
     if (world.ramp && world.ramp.top) downs.push({ id: "ramp", x: world.ramp.top[0], y: world.ramp.top[1] });
-    downsMap.innerHTML = `<title>Blue circles with a dot: ways down to Floor 2</title>${downs.map(s => {
+    downsMap.innerHTML = `<title>Red: up · Blue: down</title>${downs.map(s => {
       const [x, y] = onSheet(s.x * world.scale, s.y * world.scale);
-      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="6.5"/><circle class="pp-down-ring" r="5"/><circle class="pp-down-dot" r="1.8"/></g>`;
-    }).join("")}<g class="pp-down-key"><rect x="12" y="10" width="210" height="24" rx="2"/><text x="18" y="26">Blue ring with a dot: to Floor 2</text></g>`;
+      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="6.5"/><circle class="pp-down-ring" r="5"/></g>`;
+    }).join("")}<g class="pp-down-key"><rect x="12" y="10" width="250" height="32" rx="2"/><text x="18" y="32"><tspan fill="#5f1812">Red: up · </tspan><tspan fill="#1e3a5a">Blue: down</tspan></text></g>`;
     /* ---- unfolding it ----
        Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make
        the animation smooth and realistic". The sheet is a packet in the middle of the screen, a quarter wide and half
@@ -203,14 +205,16 @@
     hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
-    const arm = $(".pp-arm"), armPics = {}; let shown = null;
+    const arm = $(".pp-arm"), armPics = {}; let shown = null, lastMX = null, lastMY = null, lastLight = null;
     function tick(dt = .016, p = world.me) {
       if (!open) return; if (open === "search") { look(p); if (!open) return; }
       if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
       if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
       const R = el.getBoundingClientRect(), mobile = !!(document.body && document.body.classList.contains("touch")), wide = mobile || mx < R.left || mx > R.right || my < R.top || my > R.bottom, tx = (wide ? R.left + R.width / 2 : mx) - R.left, ty = (wide ? R.top + R.height / 2 : my) - R.top;   // on a phone the light stays in the middle (Ric, 2026-12-03), so a finger can drag the map without pulling it away
-      const k = 1 - Math.exp(-dt * 9); lx += (tx - lx) * k; ly += (ty - ly) * k; el.style.setProperty("--mx", lx + "px"); el.style.setProperty("--my", ly + "px");
-      const light = open === "choose" ? 1 : world.lightOf(p); el.style.setProperty("--light", light.toFixed(3)); el.classList.toggle("unlit", light < .05);
+      const k = 1 - Math.exp(-dt * 9); lx = Math.abs(tx - lx) < .25 ? tx : lx + (tx - lx) * k; ly = Math.abs(ty - ly) < .25 ? ty : ly + (ty - ly) * k;
+      const sx = Math.round(lx * 2) / 2 + "px", sy = Math.round(ly * 2) / 2 + "px";
+      if (sx !== lastMX) { el.style.setProperty("--mx", sx); lastMX = sx; } if (sy !== lastMY) { el.style.setProperty("--my", sy); lastMY = sy; }
+      const light = open === "choose" ? 1 : world.lightOf(p), brightness = light.toFixed(3); if (brightness !== lastLight) { el.style.setProperty("--light", brightness); lastLight = brightness; } el.classList.toggle("unlit", light < .05);
       if (open !== "map" || floor) inn.hidden = true;
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
       if (floor) { mark.style.display = "none"; off.textContent = ""; off.classList.remove("gone"); layTick(); return; }
@@ -223,37 +227,27 @@
 
     /* ---- the other floors (KINGS-CROWN.md; Ric, 2026-12-03: "everyone will have access to all the maps off rip. but
        they only show entrences and exits they do not show where you are except for on floor 1") ----
-       Floors 2 to 4 from map/floors.js, drawn once each into the same 1290 by 930 the sheet takes, so they are dragged
-       and zoomed as it is: the tunnels in ink, the shafts up as rings and down as rings with a dot, and on floor 2 the
+       All four are baked PNGs (tools/build-map-images.py, Ric, 2026-12-04), fitted into the same 1290 by 930 the sheet takes, so they are dragged
+       and zoomed as it is: the tunnels in ink, the shafts up as red rings and down as plain blue rings, and on floor 2 the
        inspectors' passages with the streets they run under. Never where you are. On floor 2, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
-    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), stack = $(".pp-stack"), turnBack = $(".pp-turn.back"), turnNext = $(".pp-turn.next"), drawnLow = {}; let floor = 0;
+    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), face = $(".pp-face"), lay2 = $(".pp-lay"), stack = $(".pp-stack"), turnBack = $(".pp-turn.back"), turnNext = $(".pp-turn.next"); let floor = 0;
     const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
     const toSheet = (F, x, y) => { const f = fit(F); return [f.x0 + (x - F.box[0]) * f.k, f.y0 + (y - F.box[1]) * f.k]; };
-    function drawLow(F, cv = low) {
-      const g = cv.getContext("2d"), f = fit(F), K = 2; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#cdbd98"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#ddd0ae"; g.fillRect(f.x0 * K, f.y0 * K, (F.box[2] - F.box[0]) * f.k * K, (F.box[3] - F.box[1]) * f.k * K);
-      const rows = F.rows.split(";"), px = F.res * f.k * K, ink = (dx, dy, col) => { g.fillStyle = col; rows.forEach((s, j) => { if (!s) return; let at = 0, o = false; for (const n of s.split(",").map(Number)) { if (o) g.fillRect(f.x0 * K + at * px + dx, f.y0 * K + j * px + dy, n * px + .6, px + .6); at += n; o = !o; } }); };
-      for (const [dx, dy] of [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6]]) ink(dx, dy, "#4a321c"); ink(0, 0, "#efe5c8");
-      g.setTransform(K, 0, 0, K, 0, 0);
-      for (const w of F.ways) { const [a, b] = toSheet(F, ...w.a), [c, d] = toSheet(F, ...w.b), ang = Math.atan2(d - b, c - a), up = Math.abs(ang) > Math.PI / 2; g.save(); g.translate((a + c) / 2, (b + d) / 2); g.rotate(up ? ang + Math.PI : ang); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillStyle = "#4a120d"; g.textAlign = "center"; g.fillText(w.name, 0, -6); g.restore(); }
-      for (const [x, y] of F.ups) { const [a, b] = toSheet(F, x, y); g.strokeStyle = "#5f1812"; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 5, 0, 6.283); g.stroke(); }
-      for (const [x, y] of F.downs) { const [a, b] = toSheet(F, x, y); g.strokeStyle = "#1e3a5a"; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 5, 0, 6.283); g.stroke(); g.fillStyle = "#1e3a5a"; g.beginPath(); g.arc(a, b, 1.8, 0, 6.283); g.fill(); }
-      g.font = '15px "Jacques Francois",Georgia,serif'; g.fillStyle = "#3a2c1e"; g.textAlign = "left"; g.fillText(`Floor ${F.L + 1}`, 18, 26); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillText("rings: ways up · rings with a dot: ways down", 18, 42);
-    }
     /* Floor 1 in play is drawn the same way as the others (Ric, 2026-12-03: "make it so the first map matches the other
        maps in the game not when spawning just in the game. design wise"): the same ink on the same paper, from map/floors.js,
        put on the folding panels so it still unfolds. Its box is the survey sheet's, so everything on the sheet lies where it
        did. Choosing where to go in keeps the 1859 survey. */
-    const F0 = FLOORS.find(q => q.L === 0); let face = null;
+    const F0 = FLOORS.find(q => q.L === 0);
     function inkFace(on) {
-      if (on && F0 && !face) { const c = document.createElement("canvas"); c.width = low.width; c.height = low.height; if (c.getContext && c.toDataURL) { drawLow(F0, c); face = c.toDataURL("image/png"); map.style.setProperty("--face", `url(${face})`); } }
-      map.classList.toggle("inked", !!(on && face));
+      face.src = on && F0 ? "map/floor-1.png" : "map/sheet.jpg";
+      map.classList.toggle("inked", !!(on && F0));
     }
     function showFloor(n, quiet) {
       floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; stack.hidden = open === "choose" || !FLOORS.length; turnBack.hidden = stack.hidden || floor === 0; turnNext.hidden = stack.hidden || floor === 3;
       /* the four floors are four sheets folded together: the ones still to come stick out on the right, the ones gone through on the left */
       Array.from(stack.children || []).forEach((s, k) => { const before = k < floor, d = before ? floor - k : k - floor + 1; s.className = before ? "l" : "r"; s.style.setProperty("--d", d); });
-      low.hidden = !floor; downsMap.hidden = !!floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
+      low.hidden = !floor; downsMap.hidden = !!floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); low.src = `map/floor-${floor + 1}.png`; low.alt = `Floor ${floor + 1} map`; }
       layBuild(); inkPaint(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
     }
     /* No floor buttons (Ric, 2026-12-03: "when you click the right side of the page it goes to the next one, the left side
@@ -326,44 +320,95 @@
     cv.onpointerdown = e => { if (e.button || viewing) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} line = { t: tool, p: at(e), id: e.pointerId }; data.pages[page].push(line); if (hooks.sound && tool !== "rub") hooks.sound("pencil"); pencilAt = Date.now(); paint(); };
     cv.onpointermove = e => { if (!line || e.pointerId !== line.id) return; const [a, b] = at(e), p = line.p; if (Math.hypot(a - p[p.length - 2], b - p[p.length - 1]) > 2.5) { p.push(a, b); if (hooks.sound && tool !== "rub" && Date.now() - pencilAt > 300) { hooks.sound("pencil"); pencilAt = Date.now(); } paint(); } };
     cv.onpointerup = cv.onpointercancel = e => { if (line && e.pointerId === line.id) { delete line.id; line = null; keep(); } };
-    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (dragged) { dragged = false; return; } if (b.dataset.o) return take(b.dataset.o);
-      if (b.dataset.k) { if (e.detail === 0) take1(+b.dataset.k); return; } if (open === "search" && b.dataset.t) return;
-      if (b.dataset.t) { const t = world.me.bag.find(q => q.id === b.dataset.t); if (!t) return; if (t.what === "page") { viewing = t; return openUp("draw"); } if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; } return hooks.use(t); }
+    el.addEventListener("click", e => { const b = e.target.closest("button");
+      // a click anywhere but the open list or another thing closes the list; a click beside the close-up puts it back
+      if (!menu.hidden && !e.target.closest(".pp-menu") && !(b && (b.dataset.t || b.dataset.tt || b.dataset.arm))) closeMenu();
+      if (!lookEl.hidden && !b) { lookEl.hidden = true; return; }
+      if (!b) return; if (b.dataset.o) return take(b.dataset.o);
+      if (b.dataset.arm) { if (!world.me.arm || open !== "pack") return; if (menuFor === "arm") return closeMenu(); return openMenu({ id: "arm", what: world.me.arm }, b); }
+      if (b.dataset.mn) { const t = menuFor === "arm" ? (world.me.arm ? { id: "arm", what: world.me.arm } : null) : world.me.bag.find(q => q.id === menuFor), a = b.dataset.mn; closeMenu(); if (!t) return; if (a === "use") return useOne(t); if (a === "drop") { hooks.drop(t.id); fill(); return; } return inspect(t); }
+      if (b.dataset.lookclose) { lookEl.hidden = true; return; }
+      if (b.dataset.tt) { const t = world.me.bag.find(q => q.id === b.dataset.tt); if (!t || menuFor === t.id) return closeMenu(); return openMenu(t, b); }
+      if (b.dataset.k != null) { take1(+b.dataset.k); return; }
+      if (b.dataset.t) {
+        const t = world.me.bag.find(q => q.id === b.dataset.t);
+        if (!t || open === "search") return;
+        if (menuFor === t.id) return closeMenu(); return openMenu(t, b);
+      }
       if (b.dataset.a === "tear") { if (viewing) return; const s = data.pages[page]; if (!s.length) return hooks.say("There's nothing on this page."); if (!hooks.tear(s.slice())) return; if (hooks.sound) hooks.sound("paper-tear"); data.pages[page] = []; keep(); show(); return; } const a = b.dataset.a; if (!a) return; if (a === "undo") { data.pages[page].pop(); keep(); } else if (a === "prev") page = (page + PAGES - 1) % PAGES; else if (a === "next") page = (page + 1) % PAGES; else tool = a; show(); if (hooks.sound && ["prev", "next"].includes(a)) hooks.sound("page-turn"); });
     /* Take something out of the pack. */
-    function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); fromPack = true; shut.textContent = "Back to the pack"; }
+    /* What can be done with a thing, dropped down under it (Ric, 2026-12-04: "Just use, drop, inspect"; no throwing from
+       here, T still throws). A paper's Use is Read. Every paper is tucked in the notebook (RULES.tucked) rather than
+       in the pack, and its tab drops down the same list. Inspect shows it up close over the pack, with a line about it. */
+    const menu = $(".pp-menu"), lookEl = $(".pp-look"), tucks = $(".pp-tucks"); let menuFor = null;
+    const tucked = () => (world.RULES && world.RULES.tucked) || [];
+    const USE = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, cross: 1, kit: 1, chalk: 1, crown: 1 };
+    function closeMenu() { menu.hidden = true; menuFor = null; }
+    function openMenu(t, b) {
+      const paper = tucked().includes(t.what), opts = [];
+      if (paper || USE[t.what]) opts.push(["use", paper ? "Read" : "Use"]);
+      opts.push(["drop", "Drop"], ["look", "Inspect"]);
+      menu.innerHTML = opts.map(([a, l]) => `<button data-mn="${a}" role="menuitem">${l}</button>`).join("");
+      menuFor = t.id; const r = b.getBoundingClientRect(), R = el.getBoundingClientRect(), up = r.bottom + opts.length * 46 + 16 > R.bottom;
+      menu.style.left = `${r.left + r.width / 2 - R.left}px`; menu.style.top = `${(up ? r.top : r.bottom) - R.top}px`; menu.classList.toggle("up", up); menu.hidden = false;
+      const f = menu.querySelector("button"); if (f) f.focus({ preventScroll: true });
+    }
+    function useOne(t) {
+      if (t.what === "page") { const was = open; viewing = t; openUp("draw"); backTo = was === "notes" ? "notes" : "pack"; shut.textContent = "Put it back"; return; }
+      if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; }
+      return hooks.use(t);
+    }
+    function inspect(t) {
+      const pic = lookEl.querySelector(".pp-pic"), c = pics[t.what] ? pics[t.what]() : pics.page(), k = Math.max(2, Math.floor(260 / Math.max(c.width, c.height * 1.2)));
+      pic.textContent = ""; pic.append(c); pic.style.width = `min(${c.width * k}px, 70vw)`;
+      lookEl.querySelector("h2").textContent = NAME[t.what] + stateOf(t); lookEl.querySelector("p").textContent = DESC[t.what] || ""; lookEl.hidden = false;
+      const f = lookEl.querySelector("button"); if (f) f.focus({ preventScroll: true });
+    }
+    /* the papers' tabs, sticking up out of the notebook */
+    function tuck() {
+      tucks.innerHTML = ""; const L = world.me.bag.filter(q => tucked().includes(q.what)); tucks.hidden = !L.length;
+      for (const t of L) { const b = document.createElement("button"); b.className = "pp-tuck"; b.dataset.tt = t.id; b.textContent = NAME[t.what]; tucks.append(b); }
+    }
+    function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); backTo = "pack"; shut.textContent = "Back to the pack"; }
     /* The map, notebook or sketchbook taken out of the pack goes back into it when put away, so the pack is open again
        (Ric, 2026-12-03: "when exiting map or scratchpaper it should go to the backpack first"). Opened any other way
        (a key, the crown's screens), putting it away closes the papers as before. */
-    let fromPack = false;
+    let backTo = null;
+    /* the first gravedigger's name in this game (rules/crown.js draws the three) */
+    const firstMan = () => { const c = world.crown, m = c && c.state && c.state.a.men; return m ? m[0].name : "Jacques"; };
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
-       pack. A tap uses it; dragged off the pack, it is put down at his feet (Ric, 2026-11-30: "Drag it out of the
-       pack"). The weapon on its loop can be dragged off the same way. */
+       pack. A click drops down what can be done with it (Use, Drop, Inspect); Drop puts it down at his feet. */
     const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
-      letter: "The archivist's letter", confession: "The confession", note: "Jacques's note", scrap: "The scrap", piece: "Map piece", gmap: "The gravediggers' map", crown: "The King's Crown" };
+      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", piece: "Map piece", gmap: "The gravediggers' map", crown: "The King's Crown" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), oil: t => (t.left < .5 ? " (half full)" : ""),
       lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
+    const stateOf = t => (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : "");
+    /* what Inspect says about each thing: what it is, plainly, and never what it is for in a puzzle */
+    const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", page: "A page torn out of your sketchbook and folded twice.",
+      bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
+      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head.",
+      letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
        off puts that one down. */
     const SLOTS = [[19, 49], [36, 50], [53, 49], [70, 50], [23, 61], [40, 62], [57, 61], [74, 62], [19, 73], [36, 74], [53, 73], [70, 74]];
     function fill() {
       own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
-      const papers = (world.RULES && world.RULES.papers) || [];
-      for (const t of world.me.bag) { const k = papers.includes(t.what) ? "papers" : stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
+      const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; tuck();
+      for (const t of world.me.bag) { if (papers.includes(t.what)) continue; const k = stack.includes(t.what) ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
       groups.slice(0, SLOTS.length).forEach((g, i) => {
         // every picture at one scale: its width in the pack follows its own width in pixels, so a candle is not as wide as a kit
         const t = g.find(q => q.lit) || g[0], c = pics[t.what] ? pics[t.what]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
         const d = document.createElement("div"); d.className = "pp-pic"; d.append(c); const sp = document.createElement("span");
-        sp.textContent = (g.length > 1 && papers.includes(t.what) ? "Papers" : NAME[t.what]) + (g.length > 1 ? ` ×${g.length}` : "") + (STATE[t.what] ? STATE[t.what](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : ""); b.append(d, sp); own.append(b); });
+        sp.textContent = NAME[t.what] + (g.length > 1 ? ` ×${g.length}` : "") + stateOf(t); b.append(d, sp); own.append(b); });
     }
     /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
-       pack. What turns up is dragged into the pack; by the keyboard, Enter on it takes it. */
+       pack. What turns up is taken into the pack with a click (or Enter). */
     const find = $(".pp-find"), slotsEl = $(".pp-slots"), findSay = find.querySelector("p"); let cells = [], now = null;
     function lay(b) {
       slotsEl.textContent = ""; cells = b.slots.map((t, k) => { const s = document.createElement("button"); s.className = "pp-slot"; s.dataset.k = k; const i = document.createElement("i"), d = document.createElement("div"), n = document.createElement("span"), v = root.CatacombsThings ? root.CatacombsThings.cover(b.what, k + Math.floor(b.s * 60)) : document.createElement("div"); d.className = "pp-pic"; v.classList.add("pp-cov"); s.append(d, n, v, i); slotsEl.append(s); return { s, i, d, n, v, was: undefined }; });
-      find.querySelector("h2").textContent = hooks.title ? hooks.title(b.what) : ""; find.dataset.what = b.what; slotsEl.style.setProperty("--n", b.slots.length === 4 ? 2 : 3);
+      { const h = find.querySelector("h2"), t = hooks.title ? hooks.title(b.what) : ""; h.textContent = t || " "; }   /* the slot in the skulls goes untitled, its place kept so the slots still sit in the hollow (Ric, 2026-12-04: "They know what it is") */ find.dataset.what = b.what; slotsEl.style.setProperty("--n", b.what === "niche" || b.slots.length === 4 ? 2 : 3);
       // what it is the inside of, at the same size of pixel as the pack
       const pic = $(".pp-in"); pic.textContent = ""; if (root.CatacombsThings) { const z = find.getBoundingClientRect(), px = innerWidth < 700 ? 2.4 : 3; pic.append(root.CatacombsThings.panel(b.what, (find.offsetWidth || z.width || 300) / px, (find.offsetHeight || z.height || 300) / px)); }
     }
@@ -373,30 +418,25 @@
       cells.forEach((c, k) => {
         const t = k < b.shown ? b.slots[k] : undefined, st = k < b.shown ? (t ? "has" : "empty") : k === b.shown ? "busy" : "shut";
         const done = st === "busy" ? Math.max(0, Math.min(1, part)) : st === "shut" ? 0 : 1; c.i.style.width = (st === "busy" ? done * 100 : 0) + "%"; if (c.done !== done) { c.done = done; c.v.style.clipPath = `inset(0 0 ${done * 100}% 0)`; c.v.style.transform = `translateY(${-done * 16}%) rotate(${st === "busy" ? Math.sin(done * 19) * 2.4 : 0}deg)`; } if (c.was === t && c.st === st) return;
-        if (drag && drag.slot === k && c.was !== t) letGo(); c.was = t; c.st = st; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = t ? NAME[t.what] || "" : ""; if (t && pics[t.what]) c.d.append(pics[t.what]());
+        c.was = t; c.st = st; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = t ? NAME[t.what] || "" : ""; if (t && pics[t.what]) c.d.append(pics[t.what]());
         c.s.setAttribute("aria-label", t ? NAME[t.what] + ". Enter takes it." : st === "empty" ? "Nothing" : st === "busy" ? "Searching" : "Not searched yet"); c.s.disabled = !t;
       });
-      const got = b.slots.some(t => t), line = b.shown < b.slots.length ? (world.lightOf(p) < .05 ? "By feel, in the dark." : "") : got ? "That's everything." : hooks.none ? hooks.none(b) : ""; if (findSay.textContent !== line) findSay.textContent = line;
+      // the wall slot says nothing once both things show (Ric, 2026-12-04: "I don't [want] the that's everything text")
+      const got = b.slots.some(t => t), line = b.shown < b.slots.length ? (world.lightOf(p) < .05 ? "By feel, in the dark." : "") : got ? (b.what === "niche" ? "" : "That's everything.") : hooks.none ? hooks.none(b) : ""; if (findSay.textContent !== line) findSay.textContent = line;
     }
     const take1 = k => { if (hooks.grab && hooks.grab(k)) { fill(); look(world.me); } };
-    const loop = $(".pp-loop"); let drag = null, dragged = false;
-    bag.addEventListener("pointerdown", e => { const s = open === "search" && e.target.closest(".pp-slot.has"), b = s || e.target.closest("[data-t]") || (e.target.closest(".pp-loop") && world.me.arm ? loop : null); if (!b || e.button || (drag && e.pointerId !== drag.pid)) return; letGo(); drag = { pid: e.pointerId, id: b === loop ? "arm" : b.dataset.t, slot: s ? +s.dataset.k : -1, x: e.clientX, y: e.clientY, from: b, ghost: null }; dragged = false; });
-    addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.pid) return; if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { const src = (drag.from === loop && (drag.from.querySelector(".pp-arm canvas") || drag.from.querySelector(".pp-arm img"))) || drag.from.querySelector("canvas") || drag.from.querySelector("img"); if (!src) return;
-        const g = src.cloneNode(true); if (g.getContext) g.getContext("2d").drawImage(src, 0, 0); const r = drag.from.getBoundingClientRect(); g.className = "pp-ghost"; g.style.width = r.width + "px"; el.append(g); drag.ghost = g; drag.from.style.opacity = .25; }
-      if (drag.ghost) { drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px"; const r = $(".pp-bag").getBoundingClientRect(), outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; drag.ghost.classList.toggle("out", drag.slot >= 0 ? !outside : outside); } });
-    addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.pid) return;   // another finger lifting is nothing to do with it
-      const d = drag; drag = null; if (!d.ghost) return; dragged = true; setTimeout(() => { dragged = false; }, 0); d.ghost.remove(); d.from.style.opacity = ""; const r = $(".pp-bag").getBoundingClientRect(), off = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; if (d.slot >= 0) { if (!off) take1(d.slot); } else if (off) { hooks.drop(d.id); fill(); } });
-    // a touch the browser takes for a scroll is cancelled: put the thing back rather than leave its picture hanging
-    // (and so is one the pack closes on, when he is hit: it was never let go of, so it is not put down)
-    const letGo = () => { if (!drag) return; if (drag.ghost) { drag.ghost.remove(); drag.from.style.opacity = ""; } drag = null; };
-    addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.pid) letGo(); });
+    /* Nothing is dragged into or out of the pack any more (Ric, 2026-12-04: "remove dragging … This mechanic has been
+       finicky"): a click takes what turns up in a search, and a thing is put down by Drop on its list. The weapon on its
+       loop drops down the same list. */
+    const loop = $(".pp-loop");
     marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; hooks.marked(b.dataset.m);   /* the page sets it (index.html `act`), so it is the same step for everybody in a server */ });
     /* A page taken out of the pack is looked at, not drawn on. */
     let viewing = null;
 
     function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
     function openUp(what, say) {
-      clearTimeout(closing); letGo(); const was = open; open = what; fromPack = false; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
+      if (hooks.opened) hooks.opened(what);
+      clearTimeout(closing); closeMenu(); lookEl.hidden = true; const was = open; open = what; backTo = null; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
       bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
       if (what === "map" || what === "choose") {
@@ -407,14 +447,14 @@
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
-      else { anim(book, "lift"); show(); if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
+      else { anim(book, "lift"); show(); tuck(); tucks.hidden = tucks.hidden || what !== "notes"; if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
       tick(.5);
     }
     /* Down out of sight before it is gone. */
-    function away() { if (!open) return; if (open === "choose") return hooks.back(); if (hooks.sound && ["notes", "draw"].includes(open)) hooks.sound("book-close");
+    function away() { if (!open) return; if (!lookEl.hidden) { lookEl.hidden = true; return; } if (!menu.hidden) { closeMenu(); return; } if (open === "choose") return hooks.back(); if (hooks.sound && ["notes", "draw"].includes(open)) hooks.sound("book-close");
       if (hooks.sound && open === "map") hooks.sound("paper-fold");
       if (hooks.sound && open === "pack") hooks.sound("pack-close");
-      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open, back = fromPack && ["map", "notes", "draw"].includes(open); anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(back ? "pack" : null), 260); }
+      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open, back = ["map", "notes", "draw"].includes(open) ? backTo : null; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(back), 260); }
     shut.onclick = away;
     /* The Borrowed (mobs.js, Ric 2026-12-02): while the notebook is open he writes in it, a line at a time as if typed;
        while the map is open he draws on it, in pencil, where you are looking. Both are this browser's own, as the
