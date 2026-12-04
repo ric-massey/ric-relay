@@ -228,4 +228,14 @@ ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'
   }
 }
 
+// Ric, 2026-12-04: "Make an animation for them to stand with the map". With the map open he stands holding it (`read`),
+// and the pack stays on his back; with the pack open it comes off as before. Drawn from what is shared (`busy`, `paper`).
+{ const w5 = C.create(map, { above: true, game: 4 }), r = w5.me; w5.goDown(r, w5.entrances[0].id); r.climb = 0;
+  const hold = (busy, paper) => { r.paper = paper; for (let n = 0; n < 120; n++) { r.busy = busy; w5.tick(1 / 120, { mx: 0, my: 0, look: 0, busy }); } };
+  hold(true, 'map'); ok(r.read > .99 && r.pack < .01, 'with the map open he stands holding it, his pack on his back');
+  hold(false, null); ok(r.read < .01, 'put away, he lets it go');
+  hold(true, 'pack'); ok(r.read === 0 && r.pack > .99, 'with the pack open the pack comes off instead');
+  const root = {}; new Function('self', readFileSync(new URL('../draw/person2d.js', import.meta.url), 'utf8'))(root);
+  ok(/read/.test(readFileSync(new URL('../draw/person2d.js', import.meta.url), 'utf8')) && typeof root.CatacombsPerson.Painter === 'function', 'the drawing knows the pose'); }
+
 if (bad) { console.error(bad, 'failed'); process.exit(1); }

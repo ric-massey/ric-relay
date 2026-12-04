@@ -23,6 +23,8 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 - [x] **Going through the pack is animated, not a T pose** (2026-12-04, Ric: "make an animation for searching your backpack instead of the t pose"): flap open, light shining in, head bowed, the hand digging and coming up with something. README, "Going through the pack is a movement, not a pose".
 
+- [x] **Standing with the map** (2026-12-04, Ric: "M can open the maps. Make an animation for them to stand with the map please"): pack stays on, the sheet unfolds in both hands, head bowed over it. Other players see it. README, "Reading the map, he stands and holds it".
+
 - [x] **Use compact map images and cut map rendering overhead** (2026-12-04, Ric: "alright perfect do both"): four baked PNGs, one image after unfolding, a transformed light gradient and no cave redraw while reading the map. World time, multiplayer, damage and pencil marks continue. README, "Compact maps and less rendering work".
 
 - [x] **Revise both opening letters and give the cipher key at the start** (2026-12-04): Ric's wording with spelling and punctuation corrected; the count clue, three pieces, names and seeded letter-to-symbol key share the second page. The skull niche gives its map piece and encoded note without opening the sketchbook. Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please".

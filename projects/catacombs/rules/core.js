@@ -203,14 +203,14 @@
       const p = { id: players.length, level: 0, x: entrances[0].x, y: entrances[0].y, look: 2.6, body: 2.6, vx: 0, vy: 0, wx: 1, wy: 0, speed: 0, lamp: true, walked: 0, gait: 0, steps: 0,
         squeeze: false, axis: 0, face: 0, up: 1, going: 0, went: false, ex: 0, ey: 0, idle: 0,
         out: !!opts.above, way: entrances[0].id, climb: 0, climbTo: 0, dead: 0, off: 0, dread: 0, deaths: 0,
-        hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
+        hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
       restock(p); players.push(p); return p;
     }
     const me = join();
     /* Come down one of the shafts. */
     function goDown(p, id) {
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
-      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
+      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
       restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
@@ -893,8 +893,12 @@
         for (const q of p.bag) if (q.lit && q.id !== p.use) q.lit = false;   // nothing burns in the pack
         p.hold = kindOf(p); p.lit = power(p) > 0 || glow(p) > 0; }
       if (p.swap) { p.swap = Math.max(0, p.swap - dt); if (!p.swap) { const h = p.swapFor && p.bag.find(q => q.id === p.swapFor); if (h) h.charge = 1; else p.charge = 1; if (beams(p)) p.lamp = true; p.swapFor = null; events.push({ type: "fresh", who: p.id }); } }
-      // the pack comes round in front to be looked in, and goes back on
-      p.pack += ((p.busy || p.swap ? 1 : 0) - p.pack) * (1 - Math.exp(-dt * 9));
+      // the pack comes round in front to be looked in, and goes back on; with the map open it stays on his back and he
+      // stands holding the map open in front of him instead (`read`, drawn by person2d.js; Ric, 2026-12-04: "Make an
+      // animation for them to stand with the map"). Which paper is open is already shared: `paper` (multi.js)
+      const map = !!p.busy && p.paper === "map" && !p.swap;
+      p.pack += ((p.busy && !map || p.swap ? 1 : 0) - p.pack) * (1 - Math.exp(-dt * 9));
+      p.read = (p.read || 0) + ((map ? 1 : 0) - (p.read || 0)) * (1 - Math.exp(-dt * 6)); if (p.read < 1e-4 && !map) p.read = 0;
       if (p.climb) {
         const was = p.climb; p.climb = Math.max(0, p.climb - dt); p.speed = 0; p.gait += dt * .5; p.up = Math.max(0, p.up - dt / RULES.stow);
         if (was > RULES.climb / 2 && p.climb <= RULES.climb / 2) { if (p.climbTo < 0) { goUp(p, "left"); return; } p.level = p.climbTo; const q = settle(levels[p.level], p.x, p.y); if (q) [p.x, p.y] = q; events.push({ type: "level", who: p.id, level: p.level }); }

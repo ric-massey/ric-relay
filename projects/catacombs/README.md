@@ -416,6 +416,13 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   batteries brings the pack round too, so it plays then as well. Drawing only: the rules read none of it, and it works
   in whatever colours he chose. `test/page.test.mjs` holds that the open pack moves (about 110 pixels between two
   moments against 15 for breathing alone).
+- **Reading the map, he stands and holds it** (2026-12-04, Ric: "M can open the maps. Make an animation for them to
+  stand with the map please"). With the map open (`p.paper === "map"`, already shared through `act("paper")`) his pack
+  stays on his back, he faces front, and a sheet unfolds between his two hands, inked with lines and creased; his head
+  tips down to it and drifts slowly side to side as if following a way along it (`person2d.js`, `rd`). `p.read` in
+  `core.js` eases in and out so the sheet opens and folds rather than appearing. Your own figure is not drawn while
+  your own map covers the screen; it is what the others see. Any other paper, or the open pack, does what it did.
+  `test/crown.test.mjs` holds the rule: map open, `read` to 1 and the pack stays on; put away, back to 0.
 - **Eight ways down from the top level's map** (Ric: "maybe like 8 and they need to look different then the exit
   ones. they need to say go down"): square stone-lined shafts with iron rungs (the ways out are round iron
   covers), chosen from the sheet's open ground with room round them, spread as far apart as they go (72 m at the

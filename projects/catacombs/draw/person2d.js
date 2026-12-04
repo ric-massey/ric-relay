@@ -67,6 +67,7 @@
        after, as the cataphiles are (other). The wisp and the Borrowed copy a player whole, so they wear the same. */
     function person(m, R, t, light = 1) {
       if (m.down > 0) m = { ...m, prone: 1, speed: 0, swing: 0 };   // knocked down by the sledgehammer: flat on the floor
+      if (m.read > 0) m = { ...m, up: Math.max(m.up, Math.min(1, m.read * 20)) };       // reading the map he stands square to it, not side on
       if (!m.dress || !(m.dress[0] || m.dress[1] || m.dress[2])) return drawn(m, R, t, light);
       const keep = { coat: C.coat, cuff: C.cuff, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim };
       Object.assign(C, dressed(m.dress)); try { return drawn(m, R, t, light); } finally { Object.assign(C, keep); }
@@ -148,6 +149,13 @@
         const F = R.fists, u = 1 - m.swing / (F.wind + F.rest), wt = F.wind / (F.wind + F.rest), v = (u - wt) / (1 - wt);
         const out = u < wt ? -.4 * sm(0, 1, u / wt) : mix(-.4, 1, sm(0, .25, v)) * (1 - sm(.35, 1, v)); lx = mix(.12, .4, Math.max(0, out)) - .06 * Math.max(0, -out); ly = mix(-.215, -.1, Math.max(0, out));
       }
+      /* Reading the map (Ric, 2026-12-04: "Make an animation for them to stand with the map"): he stands still with it
+         held open in both hands in front of his chest, the light in his right hand turned down onto it, his head bowed
+         over it. It opens out from folded as `read` comes up (core.js), sways with his breath, and now and then he tips
+         it to look closer. Drawing only: nothing here is read by the rules. */
+      const rd = k < .3 && !(m.swing > 0) && !dig ? Math.min(1, (m.read || 0) * 1.25) * (1 - k / .3) : 0, RT = t + (m.x || 0) * 1.1 + (m.y || 0) * .9;
+      const tip = rd ? Math.sin(RT * .55) * Math.sin(RT * .23) : 0, mw = .02 + .07 * sm(0, .7, rd), mh = .04 + .16 * sm(.25, 1, rd), mx0 = .28 + .012 * tip, my0 = Math.sin(RT * 1.9) * .006;
+      if (rd > 0) { lx = mix(lx, mx0 - mw * .35, rd); ly = mix(ly, my0 - mh - .005, rd); }
       if (W && k < .6) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 || W.gun ? 1 : .62);
       cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
       if (got) box(lx + .075, ly - .005, .032, .024, .008, got);
@@ -155,8 +163,15 @@
       oval(lean * .4 - .005, sway + (dig ? Math.sin(DT * 2.6) * .008 * dig : 0), rx, ry, C.coat);
       let off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
       if (dig) off = mix(off, Math.atan2(by + .08 - .17, bx - .17), dig);   // the light rests on the near edge of the pack, shining in
+      if (rd) off = mix(off, -1.2, rd);                                   // and on the map, from its right-hand corner
       const hx0 = mix(.27, .03, k) - s * fx * .022 * going * same, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off);
       let hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0; if (dig) { hx = mix(hx, .17, dig); hy = mix(hy, .17, dig); }
+      if (rd) { hx = mix(hx, mx0 - mw * .35, rd); hy = mix(hy, my0 + mh + .005, rd);
+        // the sheet: the paper, its folds, the brown ink of the tunnels, and his left thumb on its edge
+        box(mx0, my0, mw, mh, .006, PAPERS);
+        if (rd > .5) { const ink = INKS; for (const [a, b, c, d] of MAPLINES) cap(mx0 + a * mw, my0 + b * mh, mx0 + c * mw, my0 + d * mh, .006, ink, false);
+          cap(mx0 - mw, my0, mx0 + mw, my0, .004, CREASE, false); cap(mx0, my0 - mh, mx0, my0 + mh, .004, CREASE, false); }
+        oval(lx, ly + .01, .04, .04, C.skin); }
       cap(.0, .195, hx - .03, hy, .058, C.cuff);
       /* What is in his hand (step 3, 2026-12-01): the flashlight; a candle, a stub of wax with its flame; the oil lantern
          on its bail, glass round the flame; or nothing, with the headlamp on his head. */
@@ -173,7 +188,7 @@
       for (let n = 0; n < 9; n++) if (hurt > .06 + n * .085) { const a = n * 2.4 + 1, r = .05 + .012 * n; oval(Math.cos(a) * r * 1.1 * (1 - k * .4) - .03, Math.sin(a) * r * 1.5, .030 + .012 * (n % 3), .026 + .010 * ((n + 1) % 3), BLOOD, false); }
       // head: a knitted cap with a turned-up rim, and the tip of his nose under it
       // over the open pack his head is bowed to it and follows his hand a little, whatever the mouse is doing
-      turn(k > .5 ? m.face : dig > .5 ? m.body - .25 + Math.sin(DT * .9) * .12 : m.look); const hd = lean * 1.3 + .02 + bob + .025 * dig;
+      turn(k > .5 ? m.face : dig > .5 ? m.body - .25 + Math.sin(DT * .9) * .12 : rd > .5 ? m.body + Math.sin(RT * .4) * .1 : m.look); const hd = lean * 1.3 + .02 + bob + .025 * dig + .03 * rd;
       // a caving helmet with the lamp on its brow (the cataphiles' proposed look, 2026-12-02)
       if (m.helm) { oval(hd + .1, 0, .04, .045, C.skin); oval(hd, 0, .15, .14, m.helm.map(c => c.map(v => v * .7))); oval(hd - .005, 0, .125, .118, m.helm, false); for (const e of [-1, 1]) oval(hd - .02, e * .065, .045, .012, m.helm.map(c => c.map(v => Math.min(255, v + 18))), false);
         box(hd + .135, 0, .03, .055, .012, C.lamp); box(hd + .162, 0, .01, .04, .005, on ? C.lit : C.glass, false); return stamp(); }
@@ -245,6 +260,9 @@
     }
     const PAPERS = [[170, 160, 132], [206, 198, 172], [232, 226, 206]];
     // what comes up out of the pack while he goes through it, in turn: a paper, a tin, the first aid kit, batteries
+    /* the carried map as he holds it: ink lines across the sheet (in its own -1..1), and the darker folds */
+    const INKS = [[70, 48, 30], [104, 74, 48], [132, 98, 66]], CREASE = [[140, 130, 104], [172, 162, 136], [196, 188, 162]];
+    const MAPLINES = [[-.8, -.6, .5, -.6], [.5, -.6, .5, .7], [-.6, .2, .8, .2], [-.6, -.9, -.6, .8], [.1, .2, .1, .9], [-.9, .6, -.2, .6]];
     const FOUND = [PAPERS, TIN, [[120, 24, 22], [176, 38, 34], [214, 92, 84]], [[30, 30, 34], [52, 52, 58], [150, 118, 48]]];
     /* The Mare: a long bare skull like a horse's on a neck too long, pale three-fingered arms, a body of hair and dark.
        Mostly only a piece of it: three fingers round a corner, the edge of the skull, hair, one arm drawn back. */
