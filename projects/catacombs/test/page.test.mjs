@@ -180,6 +180,9 @@ function pack(reduced = true, model = null, extra = {}) {
     ok(pj.includes('alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div>'), 'one crease layer sits above every floor image, outside the first-floor-only unfolding layer');
     ok(!pj.includes('function drawLow(') && !pj.includes('toDataURL(') && ix.includes('.pp-map.flat .pp-folds{display:none}'), 'opening or switching maps does not rasterise tunnels or retain the eight folding faces on screen'); }
   /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */
+  // the pack's words only show on a hover, or on the one thing whose list is open; the map sits at the others' scale (Ric, 2026-12-04)
+  { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'), mw = +(pj.match(/data-o="map" style="[^"]*width:(\d+)%/) || [])[1];
+    ok(!/body\.touch \.pp-it span\{[^}]*opacity:1/.test(ix) && ix.includes('.pp-it.on span') && mw > 0 && mw <= 15, 'the names in the pack wait for a hover, and the map is no bigger than a place'); }
   { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
   ok(typeof k.P.turn === 'function' && k.P.turn(-1) === false, 'there is no floor before the first');
   k.P.open('choose'); ok(!svg.hidden && k.el.querySelector('.pp-face').src === 'map/sheet.jpg', 'choosing an entrance keeps the original survey and its connections');

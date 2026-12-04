@@ -134,7 +134,7 @@
   function Papers(el, world, sheet, hooks) {
     el.innerHTML = `
       <div class="pp-pack" hidden><div class="pp-find" hidden><div class="pp-in"></div><h2></h2><div class="pp-slots"></div><p role="status"></p></div><div class="pp-bag"><div class="pp-pic" data-p="bag"></div>
-        <button class="pp-it" data-o="map" style="left:15%;top:5%;width:30%"><div class="pp-pic" data-p="map"></div><span>Map</span></button>
+        <button class="pp-it" data-o="map" style="left:25%;top:17%;width:15%"><div class="pp-pic" data-p="map"></div><span>Map</span></button>
         <button class="pp-it" data-o="notes" style="left:43%;top:12%;width:21%"><div class="pp-pic" data-p="notes"></div><span>Notebook</span></button>
         <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
@@ -345,13 +345,16 @@
     const menu = $(".pp-menu"), lookEl = $(".pp-look"), tucks = $(".pp-tucks"); let menuFor = null;
     const tucked = () => (world.RULES && world.RULES.tucked) || [];
     const USE = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, cross: 1, kit: 1, chalk: 1, crown: 1 };
-    function closeMenu() { menu.hidden = true; menuFor = null; }
+    /* the thing whose list is open says its name, the one time a finger can't hover (Ric, 2026-12-04: "I hate the words make
+       it so you have to hover to see what the words are in the backpack") */
+    let named = null; const name = n => { if (named && named.classList) named.classList.remove("on"); named = n; if (n && n.classList) n.classList.add("on"); };
+    function closeMenu() { menu.hidden = true; menuFor = null; name(null); }
     function openMenu(t, b) {
       const paper = tucked().includes(t.what), opts = [];
       if (paper || USE[t.what]) opts.push(["use", paper ? "Read" : "Use"]);
       opts.push(["drop", "Drop"], ["look", "Inspect"]);
       menu.innerHTML = opts.map(([a, l]) => `<button data-mn="${a}" role="menuitem">${l}</button>`).join("");
-      menuFor = t.id; const r = b.getBoundingClientRect(), R = el.getBoundingClientRect(), up = r.bottom + opts.length * 46 + 16 > R.bottom;
+      name(b); menuFor = t.id; const r = b.getBoundingClientRect(), R = el.getBoundingClientRect(), up = r.bottom + opts.length * 46 + 16 > R.bottom;
       menu.style.left = `${r.left + r.width / 2 - R.left}px`; menu.style.top = `${(up ? r.top : r.bottom) - R.top}px`; menu.classList.toggle("up", up); menu.hidden = false;
       const f = menu.querySelector("button"); if (f) f.focus({ preventScroll: true });
     }
@@ -449,7 +452,7 @@
         inking = false; pen1 = null; penBar();
         inkFace(what === "map"); showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
-      } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
+      } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
       else { anim(book, "lift"); show(); tuck(); tucks.hidden = tucks.hidden || what !== "notes"; if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
       tick(.5);

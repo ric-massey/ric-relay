@@ -188,11 +188,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .pp-it{position:absolute;padding:0;background:none;border:0;cursor:pointer;transition:transform .16s}
 .pp-it:hover,.pp-it:focus-visible{transform:translateY(-5%);z-index:2}
 .pp-it span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:2px 10px;background:rgba(0,0,0,.75);white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none}
-.pp-it:hover span,.pp-it:focus-visible span{opacity:1}
+.pp-it:hover span,.pp-it:focus-visible span,.pp-it.on span{opacity:1}
 .pp-own .pp-it{position:absolute}
 .pp-marks{position:absolute;left:8%;right:8%;bottom:-2%;text-align:center;background:rgba(10,8,6,.86);padding:8px 10px;border:1px solid var(--line)}.pp-marks p{margin:0 0 6px}.pp-marks div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.pp-marks button{min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);cursor:pointer}.pp-marks button[aria-pressed=true]{background:rgba(112,152,150,.35)}body.touch .pp-key{display:none}
 .pp-loop{position:absolute;right:3.6%;top:38%;width:10%;padding:0;background:none;border:0;cursor:pointer}.pp-arm{position:absolute;left:4%;top:-62%;width:92%;pointer-events:none}.pp-arm canvas{width:100%}
-body.touch .pp-it span{opacity:1;font-size:14px;top:-25px;padding:1px 6px}body.touch .pp-it[data-o=draw] span{top:auto;bottom:-25px}body.touch #papers.choosing .pp-way span{font-size:17px}
+/* no names showing on a touch screen either: a thing says its name when its list is open (`.on`) */body.touch .pp-it span{font-size:14px;top:-25px;padding:1px 6px}body.touch .pp-it[data-o=draw] span{top:auto;bottom:-25px}body.touch #papers.choosing .pp-way span{font-size:17px}
 /* going through something: its places beside the open pack, each turned over in its turn */
 .pp-pack.finding{grid-template-columns:minmax(250px,380px) minmax(0,600px);justify-content:center;gap:clamp(16px,4vw,60px)}.pp-find{position:relative;width:100%;padding:13px 42px 16px;filter:drop-shadow(0 16px 26px #000)}.pp-in{position:absolute;inset:0;z-index:-1}.pp-in canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 /* the slot in the Innocents wall is searched in front of the same wall you click on (Ric, 2026-12-04): the skull wall's own
