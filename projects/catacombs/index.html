@@ -98,6 +98,24 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .unlit .pp-dark{background:none}.unlit .pp-pack .pp-dark::after{opacity:.9}
 .pp-hold{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;perspective:2200px}
 .pp-sheet{position:absolute;left:0;top:0;width:1290px;height:930px;transform-origin:0 0;transform-style:preserve-3d}
+/* the other three floors, folded in with this one (Ric, 2026-12-03): the sheets still to come stick out to the right, the
+   ones gone through to the left, each a little further and a little crooked. Shown once the sheet lies flat. */
+.pp-stack{position:absolute;inset:0;pointer-events:none;display:none}.pp-map.flat .pp-stack{display:block}.pp-stack[hidden]{display:none!important}
+.pp-stack i{position:absolute;inset:0;background:#d9cba6;border:1px solid #8a7652;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pp-stack i.r{transform:translate(calc(var(--d) * 9px),calc(var(--d) * 6px)) rotate(calc(var(--d) * .35deg));z-index:calc(-1 * var(--d))}
+.pp-stack i.l{transform:translate(calc(var(--d) * -9px),calc(var(--d) * 6px)) rotate(calc(var(--d) * -.35deg));z-index:calc(-1 * var(--d))}
+.pp-stack i:nth-child(2){background:#d2c39c}.pp-stack i:nth-child(3){background:#cbbb92}
+/* the arrows at the sides (Ric, 2026-12-03: "put arrows, dont put a circle or square around it, just a sideways V right
+   angle"): two strokes at a right angle and nothing else, the paper's colour with a dark edge so they read over the map */
+#papers .pp-turn{position:absolute;top:50%;z-index:2;width:48px;height:72px;margin-top:-36px;padding:0;border:0;background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:0;cursor:pointer}.pp-turn[hidden]{display:none}
+.pp-turn.back{left:max(4px,env(safe-area-inset-left))}.pp-turn.next{right:max(4px,env(safe-area-inset-right))}
+.pp-turn::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;border:solid #efe4c6;border-width:4px 4px 0 0;filter:drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000)}
+.pp-turn.next::before{transform:translate(-70%,-50%) rotate(45deg)}.pp-turn.back::before{transform:translate(-30%,-50%) rotate(-135deg)}
+.pp-turn:hover::before{border-color:#fff8e2}.pp-turn:focus-visible{outline:2px solid #f0cf8e;outline-offset:-2px}
+/* turning: the next sheet comes in from the right, the one before from the left */
+.pp-sheet.next{animation:turnNext .28s ease-out}.pp-sheet.back{animation:turnBack .28s ease-out}
+@keyframes turnNext{from{translate:60px 0;opacity:.35}to{translate:0 0;opacity:1}}@keyframes turnBack{from{translate:-60px 0;opacity:.35}to{translate:0 0;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pp-sheet.next,.pp-sheet.back{animation:none}}
 .pp-rise{position:absolute;inset:0;transform-style:preserve-3d}
 /* The panels take no clicks. Their shading stands .2px in front of the paper, and so in front of the rings you go in by:
    lying there unseen, it took every click meant for one (2026-12-01). The map is dragged by .pp-hold, under it all. */
@@ -206,7 +224,6 @@ body.in .relay-return{display:none!important}
 .cr-award{text-align:center;margin:30px auto 0}.cr-medal{width:min(320px,80%);margin:0 auto 14px;filter:drop-shadow(0 8px 0 #0008)}.cr-award.shim .cr-medal{animation:shim 2.4s infinite}@keyframes shim{50%{filter:brightness(1.2) drop-shadow(0 0 14px #c8974366)}}
 .cr-pic{display:block}.cr-pic canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.cr-prize-art{width:160px;max-width:70%;margin:2px auto 8px;filter:drop-shadow(0 4px 0 #3920064d)}.cr.treasure .cr-in{text-align:center;max-width:700px}.cr-treasure{width:min(480px,88%);margin:0 auto 20px;filter:drop-shadow(0 10px 0 #000a)}.pp-pic img{width:100%;height:auto;image-rendering:auto;display:block}
 @media (prefers-reduced-motion:reduce){.cr-award.shim .cr-medal,.cr-bones.shake{animation:none}}
-.pp-floors{position:absolute;left:50%;transform:translateX(-50%);top:max(64px,calc(env(safe-area-inset-top) + 64px));display:flex;gap:4px;z-index:2}.pp-floors button{background:rgba(16,13,9,.8);border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer}.pp-floors button[aria-selected=true]{border-color:var(--ink);color:#fff}
 .pp-low{position:absolute;left:0;top:0;width:1290px;height:930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-lay{position:absolute;inset:0;pointer-events:none}.pp-g{position:absolute;opacity:.62;pointer-events:auto;cursor:grab;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .pp-turn{position:absolute;pointer-events:auto;background:rgba(16,13,9,.85);border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer;transform:scale(var(--k,1));transform-origin:0 0}.pp-x{position:absolute;width:34px;height:34px;margin:-17px;transform:scale(var(--k,1))}.pp-x path{stroke:#9a1f16;stroke-width:3.4;fill:none;stroke-linecap:round}.pp-inn{position:absolute;pointer-events:none;transform:scale(var(--k,1));transform-origin:0 0}.pp-inn svg{position:absolute;width:26px;height:26px;left:-13px;top:-13px;overflow:visible}.pp-inn path{stroke:#221d19;stroke-width:3.2;fill:none;stroke-linecap:round}.pp-inn span{position:absolute;left:15px;top:-26px;white-space:nowrap;font:italic 18px "Jacques Francois",Georgia,serif;color:#221d19;text-shadow:0 0 3px #e8dcc0,0 0 3px #e8dcc0,0 0 6px #e8dcc0}
 #sset .note a{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
@@ -219,16 +236,12 @@ body.in .relay-return{display:none!important}
   transition:border-color .2s,filter .2s,transform .12s;-webkit-tap-highlight-color:transparent;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .cr-close:hover,.pp-close:hover,.cr-go .cr-btn:hover,.cr-sheaf button:hover,.row button:hover,#bottles button:hover,.pp-marks button:hover,.pp-turn:hover,.pp-pen button:hover{border-color:rgba(240,210,160,.55);filter:brightness(1.12)}
 .cr-close:active,.pp-close:active,.cr-go .cr-btn:active,.cr-sheaf button:active,.row button:active,#bottles button:active,.pp-marks button:active,.pp-pen button:active,.cr-card button:active{transform:scale(.97)}
-.cr-close:focus-visible,.pp-close:focus-visible,.cr-go .cr-btn:focus-visible,.cr-card button:focus-visible,.pp-floors button:focus-visible,.pp-pen button:focus-visible{outline:2px solid #f0cf8e;outline-offset:3px}
+.cr-close:focus-visible,.pp-close:focus-visible,.cr-go .cr-btn:focus-visible,.cr-card button:focus-visible,.pp-pen button:focus-visible{outline:2px solid #f0cf8e;outline-offset:3px}
 .cr-close,.pp-close{transform:translateX(-50%);white-space:nowrap;max-width:calc(100vw - 32px)}.cr-close:active,.pp-close:active{transform:translateX(-50%) scale(.97)}
 .cr-go .first,.pp-pen .pp-pen-done{background:linear-gradient(180deg,#f0d394,#c08f45);color:#1f160b;border-color:#f6dfab;box-shadow:inset 0 1px 0 rgba(255,250,225,.6),0 0 22px rgba(232,176,90,.28),0 8px 20px rgba(0,0,0,.5)}
 .cr-go .first:hover,.pp-pen .pp-pen-done:hover{filter:brightness(1.07)}
 .pp-marks{border-radius:18px;border-color:rgba(233,200,150,.2)}.pp-marks button[aria-pressed=true]{background:linear-gradient(180deg,#f0d394,#c08f45);color:#1f160b}
 /* the floors: one pill with the floor you are on lifted out of it in paper */
-.pp-floors{gap:2px;padding:4px;border-radius:999px;background:rgba(16,13,9,.82);border:1px solid rgba(233,200,150,.22);box-shadow:0 8px 22px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.pp-floors button{border:0;border-radius:999px;background:none;min-height:40px;padding:0 15px;white-space:nowrap;color:var(--dim);transition:background .2s,color .2s}
-.pp-floors button[aria-selected=true]{background:linear-gradient(180deg,#efe5cc,#d8c9a4);color:#2a2016;box-shadow:inset 0 1px 0 #fff8e6,0 2px 6px rgba(0,0,0,.4)}
-@media (max-width:420px){.pp-floors button{padding:0 10px;font-size:15px}}
 /* the pencil: a pill above Put away; out, it opens into its tools */
 .pp-pen{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);display:flex;justify-content:center;max-width:calc(100vw - 16px)}
 .pp-pen-go{display:inline-flex;align-items:center;gap:9px}.pp-pen svg{width:20px;height:20px}.pp-pen svg path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}

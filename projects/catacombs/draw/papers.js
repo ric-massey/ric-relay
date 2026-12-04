@@ -137,9 +137,9 @@
         <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
-      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by blue circles with a dot"></svg>
+      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-stack" aria-hidden="true">${[0, 1, 2].map(() => "<i></i>").join("")}</div><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by blue circles with a dot"></svg>
         <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
-        <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div>
+        <button class="pp-turn back" aria-label="The floor before"></button><button class="pp-turn next" aria-label="The next floor"></button>
         <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
       <div class="pp-book" hidden><div class="pp-cover">
         <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
@@ -227,7 +227,7 @@
        and zoomed as it is: the tunnels in ink, the shafts up as rings and down as rings with a dot, and on floor 2 the
        inspectors' passages with the streets they run under. Never where you are. On floor 2, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
-    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), tabs = $(".pp-floors"), drawnLow = {}; let floor = 0;
+    const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), stack = $(".pp-stack"), turnBack = $(".pp-turn.back"), turnNext = $(".pp-turn.next"), drawnLow = {}; let floor = 0;
     const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
     const toSheet = (F, x, y) => { const f = fit(F); return [f.x0 + (x - F.box[0]) * f.k, f.y0 + (y - F.box[1]) * f.k]; };
     function drawLow(F) {
@@ -241,12 +241,24 @@
       g.font = '15px "Jacques Francois",Georgia,serif'; g.fillStyle = "#3a2c1e"; g.textAlign = "left"; g.fillText(`Floor ${F.L + 1}`, 18, 26); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillText("rings: ways up · rings with a dot: ways down", 18, 42);
     }
     function showFloor(n, quiet) {
-      floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; tabs.hidden = open === "choose" || !FLOORS.length;
-      for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-selected", +b.dataset.f === floor ? "true" : "false");
+      floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; stack.hidden = open === "choose" || !FLOORS.length; turnBack.hidden = stack.hidden || floor === 0; turnNext.hidden = stack.hidden || floor === 3;
+      /* the four floors are four sheets folded together: the ones still to come stick out on the right, the ones gone through on the left */
+      Array.from(stack.children || []).forEach((s, k) => { const before = k < floor, d = before ? floor - k : k - floor + 1; s.className = before ? "l" : "r"; s.style.setProperty("--d", d); });
       low.hidden = !floor; downsMap.hidden = !!floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
       layBuild(); inkPaint(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
     }
-    tabs.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) showFloor(+b.dataset.f); });
+    /* No floor buttons (Ric, 2026-12-03: "when you click the right side of the page it goes to the next one, the left side
+       goes back, and get rid of the floor 1-2-3-4 buttons"): a tap on the right half of the sheet turns to the next floor,
+       on the left half back. Only a tap: a drag still moves the map, two fingers still zoom, and the pencil still draws. */
+    function turn(by) { const n = floor + by; if (open !== "map" || !FLOORS.length || n < 0 || n > 3) return false; showFloor(n, true); if (hooks.sound) hooks.sound("page-turn");
+      paper.classList.remove("next", "back"); void paper.offsetWidth; paper.classList.add(by > 0 ? "next" : "back"); return true; }
+    turnBack.onclick = () => turn(-1); turnNext.onclick = () => turn(1);   // the arrows at the sides do the same
+    const side = e => { const r = paper.getBoundingClientRect(); return e.clientX >= r.left + r.width / 2 ? 1 : -1; };
+    let tap = null;
+    hold.addEventListener("pointerdown", e => { tap = !P.size || P.size === 1 && P.has(e.pointerId) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+    hold.addEventListener("pointerup", e => { const a = tap; tap = null; if (!a || a.id !== e.pointerId || e.button || inking || open !== "map" || !map.classList.contains("flat")) return;
+      if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 8 || performance.now() - a.t > 500 || P.size > 1) return; turn(side(e)); }, true);
+    hold.addEventListener("pointermove", e => { if (tap && e.pointerId !== tap.id) tap = null; if (P.size || inking || open !== "map") { hold.style.cursor = ""; return; } const s = side(e), n = floor + s; hold.style.cursor = FLOORS.length && n >= 0 && n <= 3 ? (s > 0 ? "e-resize" : "w-resize") : ""; });
     /* the gravediggers' map over floor 2: dragged, turned a quarter at a time, settling when it lies on the real ground */
     let gl = null;
     function layBuild() {
@@ -414,7 +426,7 @@
     /* A clean page to copy something onto: this one if it is empty, else the next empty one (or this one, if all have
        something on them). */
     function blank() { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (!data.pages[i].length) { page = i; break; } } if (open === "draw") show(); }
-    return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+    return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
   }
   Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)
   root.CatacombsPapers = Papers;

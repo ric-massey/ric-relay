@@ -1146,7 +1146,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   lead or aid, the unbuilt ones greyed and shorter on a phone; Back and Go in sit in a bar that stays at the foot of
   the screen, so going in never needs a scroll.
 - **Every map is in the pack from the start, and only the first shows where you are** (Ric, 2026-12-03). The floor
-  tabs on the folding map draw floors 2 to 4 from `map/floors.js`.
+  sheets folded in with the first draw floors 2 to 4 from `map/floors.js`.
 - **Floor 1 marks every way down to floor 2 with a blue circle and centre dot**, like the lower-floor maps (Ric, 2026-12-03: "Give me the level 1 map with the entrances to level two marked. As blue circles with a dot in the middle"). The nine shafts come straight from `world.levels[0].downs`, plus the top of the long sloping descent from `world.ramp.top`: ten marks, including the ninth Rue Neuve connection that used to be unmarked. `papers.js` places an SVG overlay on the original survey in the same scale as the player marker; it moves and zooms with the paper, shows on the carried map and entrance-selection sheet, and hides on lower floors. A paper halo keeps the west-edge marker legible beyond the sheet crop. No ground or generated map changed. `test/page.test.mjs` checks all ten positions, the symbols, floor switching and unchanged multiplayer state.
 - **Answers come from the game number** (`Ground.h32`), kept in the crown's state so a save carries them: which skull
   (a count and a row), which man (and so which letter on the plaque), the cipher's key, which heap and which way the
@@ -1355,13 +1355,15 @@ in `save`. A line only just begun when a second finger lands is taken back: that
 
 On a phone the light over the papers stays in their middle and does not move (Ric, 2026-12-03: "make it so the light is always in the middle on mobile and doesn't move"), so a finger dragging the map or drawing on it does not pull the light away. On a computer it still follows the pointer. The carried maps were bound into an open book with page turns for a day and taken back the same day (Ric, 2026-12-03: "i dont like the map book turn it back i just dont like all the buttons"; he chose the sheet as it was): they are the unfolding sheet with its floor tabs again. Don't bring the book back unless he asks.
 
+**Four sheets folded together** (Ric, 2026-12-03: "imagine 4 pieces of paper folded together and when you click the right side of the page it goes to the next one, the left side goes back, and get rid of the floor 1-2-3-4 buttons", then "put arrows, dont put a circle or square around it, just a sideways V right angle"). There are no floor buttons. The other three floors are sheets lying under this one: those still to come stick out on the right, those gone through on the left, each a little further and more crooked (`.pp-stack`, set in `showFloor`). A tap on the right half of the sheet turns to the next floor and on the left half back (`turn` in papers.js); only a tap, so a drag still moves the map, two fingers still zoom and the pencil still draws. Two plain right-angle arrows at the sides do the same, with no circle or box round them (`.pp-turn`; the game's general button style is undone for them on purpose), each gone where there is no floor that way. The next sheet comes in from the right, the one before from the left, with the page-turn sound; none of it touches the world or a save. The spawn map has no stack, no arrows and no turning.
+
 A letter (the archivist's, the confession, Jacques's note, the scrap) opens **beside the open pack**, not over it (Ric, 2026-12-03: "i opened the letter and cant see my backpack to open notes or scratchpaper. so letters should open next to the backpack"): the letter on the left half, or the top half on a phone held upright, and the pack in the other, so the notebook and sketchbook can be taken out and worked in with the letter still in view (`body.reading` in index.html, the same split as copying the key). Put either away and the other has the whole screen. The crown, the map pieces and the gravediggers' map still open on their own. **The map, notebook and sketchbook taken out of the pack go back into it** when put away ("Back to the pack", Escape, or the pack key) rather than closing everything (Ric, same day: "when exiting map or scratchpaper it should go to the backpack first"); opened any other way, as by a key, they close as before (`fromPack` in papers.js). The map in a half-screen is placed and zoomed in the papers' own box, not the window.
 
 ### Polished (2026-12-03)
 
 Ric: "I don't really like the square boxes. It all needs polished. Like way more polished"; asked which, he picked
 the buttons and the prize cards. The buttons are pills: dark glass with a warm rim for the ordinary ones, candle brass
-for the one that moves you on (Go in, Done); the floor tabs are one pill with the floor you are on in paper. All of it
+for the one that moves you on (Go in, Done); the floor tabs were a pill until the same day (see "Four sheets folded together"). All of it
 is one block at the foot of index.html's style, "Polished".
 
 ## The map

@@ -100,6 +100,9 @@ function pack(reduced = true, model = null) {
   ok(!svg.hidden, 'the connections show on the carried floor 1 map');
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
   k.P.floor(0); ok(!svg.hidden, 'switching back restores them');
+  /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */
+  { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
+  ok(typeof k.P.turn === 'function' && k.P.turn(-1) === false, 'there is no floor before the first');
   k.P.open('choose'); ok(!svg.hidden, 'the same connections show on the entrance-selection map');
   ok(w.save() === before, 'showing and switching the map changes no game or multiplayer state');
 }
