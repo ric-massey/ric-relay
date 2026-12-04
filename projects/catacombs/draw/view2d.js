@@ -10,7 +10,7 @@
   const FS = `
 precision highp float;
 uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
-uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[2]; uniform vec2 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
+uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
 uniform sampler2D field, kindT, art, things;
 const float FAR=4.;
 float h1(vec2 p){p=fract(mod(p,289.)*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
@@ -57,7 +57,7 @@ void main(){
   float b=(.62*(1.-smoothstep(R.x,R.y,off))+.55*exp(-off*off/(hot*hot)))*(1.-smoothstep(Q.y*.42,Q.y,L0))/(1.+pow(L0/1.9,2.));
   float t1=lamp*up*up*(b*1.75*fl+.045*exp(-L0*1.1)*sight), pool=lamp*(1.-up)*.5*exp(-L0*L0*5.5);
   float k0=lantern(L[0],LC.x,LS.x,p,g,wall,fl),k1=lantern(L[1],LC.y,LS.y,p,g,wall,fl),k2=lantern(L[2],LC.z,LS.z,p,g,wall,fl),k3=lantern(L[3],LC.w,LS.w,p,g,wall,fl);
-  float ob=beam2(OB[0],OR.x,p,g,wall,fl)+beam2(OB[1],OR.y,p,g,wall,fl);
+  float ob=beam2(OB[0],OR.x,p,g,wall,fl)+beam2(OB[1],OR.y,p,g,wall,fl)+beam2(OB[2],OR.z,p,g,wall,fl)+beam2(OB[3],OR.w,p,g,wall,fl);
   float l2=k0+k1+k2+k3; vec3 lc=tint(LC.x)*k0+tint(LC.y)*k1+tint(LC.z)*k2+tint(LC.w)*k3;
   float lit=(t1+pool+ob*sight+l2*1.25*sight)*eye*gain*shut;
   if(lit<.006){gl_FragColor=vec4(0,0,0,1);return;}
@@ -238,16 +238,23 @@ void main(){
       for (const d of MS.chalk) if (d.level === p.level) { const age = now - d.t; for (let n = 0; n < 14; n++) { const f = ((age * .7 + hq(n, 2)) % 1), x = d.x + (hq(n, 8) - .5) * .3, y = d.y + (hq(n, 9) - .5) * .3 + f * .25, k = bright(p, x, y, li); if (k < .05) continue; c.globalAlpha = Math.min(1, k) * (1 - age / 6) * (1 - f); c.fillStyle = "rgb(226,226,220)"; c.fillRect(Math.round(x / MM - gx), Math.round(y / MM - gy), 1, 1); } c.globalAlpha = 1; }
     }
     /* The other players' flashlights near enough to be seen by p, nearest first (two at most, as the shader takes). */
+    let BEAMS = [];   // this frame's, worked out once where the floor is drawn
     function beamsBy(p) {
       const o = []; for (const q of world.players) { if (q === p || q.out || q.dead || q.level !== p.level) continue; const w = world.power(q) * (world.kindOf(q) === "head" ? world.RULES.head.bright : 1);
         if (w <= 0 || world.lifted(q) <= .5) continue; const r = world.reachOf(q), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < r + world.RULES.sight) o.push({ x: q.x, y: q.y, look: q.look, w, r, d }); }
-      return o.sort((a, b) => a.d - b.d).slice(0, 2);
+      /* the cataphiles' headlamps (Ric, 2026-12-03: "their headlamps surround them, it needs to be more like the flashlight") */
+      for (const l of world.lights(p, 8)) if (l.head != null) { const d = Math.hypot(l.x - p.x, l.y - p.y); o.push({ x: l.x, y: l.y, look: l.head, w: .8, r: world.RULES.head.reach, d, cata: true }); }
+      return o.sort((a, b) => a.d - b.d).slice(0, 4);
     }
+    /* How much of a beam falls on a spot, as world.shone works it out for a player's, for the ones that are not a player's */
+    const beamOn = (b, level, x, y) => { const d = Math.hypot(x - b.x, y - b.y); if (d > b.r || d < .05) return 0; const R = world.RULES, a = Math.atan2(y - b.y, x - b.x), off = Math.abs(((a - b.look) % 6.2832 + 9.4248) % 6.2832 - 3.1416);
+      const k = (.62 * (off < R.beam ? 1 : off > R.beamEdge ? 0 : 1 - (off - R.beam) / (R.beamEdge - R.beam)) + .55 * Math.exp(-Math.pow(off / R.hot, 2))) * (1 - d / b.r) * b.w; return k > .004 && world.levels[level].ray(b.x, b.y, a, d) >= d - .06 ? k : 0; };
     /* How much light there is on a spot that p can see, 0 to about 1. */
     function bright(p, x, y, lights) {
       let b = world.shone(p, x, y) * 1.7; const d = Math.hypot(x - p.x, y - p.y); if (world.power(p) > 0 && d < .8) b = Math.max(b, (1 - world.lifted(p)) * .5 * Math.exp(-d * d * 5.5));
       if (b < .95 && d < world.RULES.sight && (d < .5 || world.sees(x, y, p))) { for (const l of lights) { const r = Math.hypot(x - l.x, y - l.y); if (r < l.r) b += l.i * (1 - r / l.r) * .9; }
-        for (const q of world.players) if (q !== p && !q.out && q.level === p.level) { b += world.shone(q, x, y) * 1.7; if (world.power(q) > 0 && Math.hypot(x - q.x, y - q.y) < .8) b = Math.max(b, .45); } }   // in another player's beam, or holding one
+        for (const q of world.players) if (q !== p && !q.out && q.level === p.level) { b += world.shone(q, x, y) * 1.7; if (world.power(q) > 0 && Math.hypot(x - q.x, y - q.y) < .8) b = Math.max(b, .45); }
+        for (const q of BEAMS) if (q.cata) b += beamOn(q, p.level, x, y) * 1.7; }   // in another player's beam, or holding one; or in a cataphile's
       return Math.min(1, b);
     }
     /* A thing standing in stone is lit on the side that faces you. */
@@ -396,7 +403,7 @@ void main(){
       if (!c) { const s = props.prop(o, fl ? step / 18 * 2.4 : step / 18, t, fl ? { grey: gs / 6, w: [1.10, ws / 10 + .28, ws / 10] } : null); if (!s) return null; c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); kept.set(key, c); if (kept.size > 260) kept.delete(kept.keys().next().value); }
       return c;
     }
-    const ZN = new Float32Array(256), PL = new Float32Array(16), PD = new Float32Array(32), OB = new Float32Array(8);
+    const ZN = new Float32Array(256), PL = new Float32Array(16), PD = new Float32Array(32), OB = new Float32Array(16);
     function draw(t, dt, p = world.me) {
       if (lost) return null; const l = world.levels[p.level], R = world.RULES, s = set(), st = l.style;
       // the picture leans the way he looks, and leans less when he cannot look
@@ -407,7 +414,7 @@ void main(){
       for (const c of [canvas, over, alb]) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } }
       const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2); if (DEBUG) { dbgDraws = []; dbgMe = [Math.round(p.x / MM) - gx, Math.round(p.y / MM) - gy]; } const dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
       for (const c of [canvas, over]) { c.style.width = W * MM * px + "px"; c.style.height = H * MM * px + "px"; c.style.transform = `translate(${dx}px,${dy}px)`; }
-      load(l, p.level, p.x, p.y); const li = world.lights(p);
+      load(l, p.level, p.x, p.y); const li = world.lights(p, 8).map(o => o.head != null ? { ...o, r: 1.1, i: .2 } : o).slice(0, 4);   // a headlamp is a beam (beamsBy), and only spills a little round its wearer
       const reach = Math.hypot(W, H) * MM / 2 + 1, near = l.around(p.x, p.y, reach + 2);
       PL.fill(0); const lc = [0, 0, 0, 0], ls = [0, 0, 0, 0]; li.forEach((o, i) => { PL.set([o.x, o.y, o.r, o.i], i * 4); lc[i] = o.c || 0; ls[i] = o.s || 0; });
       // the pictures on the floor nearest him
@@ -418,7 +425,7 @@ void main(){
       const grp = GR.GROUPS, g1 = grp[st.props], g2 = st.mix === "war" ? grp.war : p.level < 2 ? grp.plaque : grp.cata;
       gl.viewport(0, 0, W, H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tf); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tk); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ta); gl.activeTexture(gl.TEXTURE0);
       gl.uniform2f(U.at0, gx * MM, gy * MM); gl.uniform2f(U.org, win.x, win.y); gl.uniform2f(U.me, p.x, p.y); gl.uniform2f(U.res, W, H); gl.uniform1f(U.M, MM); gl.uniform1f(U.win, W0 * cell); gl.uniform1f(U.look, p.look); gl.uniform1f(U.lamp, world.power(p) * (world.kindOf(p) === "head" ? world.RULES.head.bright : 1) * nerve); { const u = world.lifted(p); gl.uniform1f(U.up, u * u * (3 - 2 * u)); } gl.uniform1f(U.time, t % 1000); gl.uniform1f(U.gain, s.gain); gl.uniform1f(U.shut, shut); gl.uniform1f(U.steady, s.steady ? 1 : 0); gl.uniform1f(U.hot, R.hot);
-      gl.uniform4f(U.R, R.beam, R.beamEdge, R.clear, R.side); gl.uniform4f(U.Q, R.sight, world.reachOf(p), 0, 0); gl.uniform4fv(U.L, PL); { OB.fill(0); const ob = beamsBy(p); ob.forEach((q, i) => OB.set([q.x, q.y, q.look, q.w], i * 4)); gl.uniform4fv(U.OB, OB); gl.uniform2f(U.OR, ob[0] ? ob[0].r : 0, ob[1] ? ob[1].r : 0); } gl.uniform4f(U.LC, ...lc); gl.uniform4f(U.LS, ...ls); gl.uniform4fv(U.DP, PD); gl.uniform4f(U.DI, di[0], di[1], di[2], di[3]); gl.uniform4f(U.DJ, di[4], di[5], di[6], di[7]);
+      gl.uniform4f(U.R, R.beam, R.beamEdge, R.clear, R.side); gl.uniform4f(U.Q, R.sight, world.reachOf(p), 0, 0); gl.uniform4fv(U.L, PL); { OB.fill(0); const ob = BEAMS = beamsBy(p); ob.forEach((q, i) => OB.set([q.x, q.y, q.look, q.w], i * 4)); gl.uniform4fv(U.OB, OB); gl.uniform4f(U.OR, ...[0, 1, 2, 3].map(i => ob[i] ? ob[i].r : 0)); } gl.uniform4f(U.LC, ...lc); gl.uniform4f(U.LS, ...ls); gl.uniform4fv(U.DP, PD); gl.uniform4f(U.DI, di[0], di[1], di[2], di[3]); gl.uniform4f(U.DJ, di[4], di[5], di[6], di[7]);
       gl.uniform1f(U.floorK, st.look || 0); gl.uniform1f(U.tagd, st.tags || 0); { const ox = Math.floor(p.x / 4) * 4 - 16, oy = Math.floor(p.y / 4) * 4 - 16; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const z = world.block(l, ox + i * 4 + 2, oy + j * 4 + 2); ZN.set([z.tg, z.wet, z.old, z.floor || 0], (j * 8 + i) * 4); } gl.uniform4fv(U.ZN, ZN); gl.uniform2f(U.ZO, ox, oy); } gl.uniform1f(U.boneTags, st.props === "wrong" ? 1 : 0); gl.uniform4f(U.TG, g1[0], g1[1], g2[0], g2[1]);
       /* Everything that lies on the floor is painted at its own colour into `alb`, and the floor's shader lights it
          a pixel at a time with the stone (see `things` there). Only what gives off light of its own (candles, a

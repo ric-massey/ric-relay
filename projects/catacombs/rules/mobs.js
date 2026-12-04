@@ -1400,7 +1400,7 @@
       for (const m of state.wisps) if (m.level === level && m.phase === "light") o.push({ x: m.x, y: m.y, r: 2.4, i: .55, c: 3, s: .2 });
       for (const m of state.priest) if (m.level === level) o.push({ x: m.x - Math.cos(m.door) * .5, y: m.y - Math.sin(m.door) * .5, r: 3, i: .55, c: 3, s: 0 });   // the altar's candles, with no flicker
       for (const c of state.crosses) if (c.level === level && now() < c.t + 180) o.push({ x: c.x, y: c.y, r: c.big ? 3.5 : 1.6, i: c.big ? .7 : .35 * (1 - Math.max(0, now() - c.t) / 180), c: 0, s: .5 });
-      for (const m of state.cataphiles) if (m.level === level && m.phase !== "flee") o.push({ x: m.x, y: m.y, r: 2.6, i: .4, c: 3, s: m.s });   // their headlamps
+      for (const m of state.cataphiles) if (m.level === level && m.phase !== "flee") o.push({ x: m.x, y: m.y, r: 2.6, i: .4, c: 3, s: m.s, head: m.dir });   // their headlamps (`head`, the way it points, is for drawing it as a beam: view2d.js)
       for (const c of state.niches) if (c.level === level && !c.out && now() - c.t < MOBS.acolyte.burn) o.push({ x: c.x, y: c.y, r: 1.3, i: .3 * (1 - .5 * (now() - c.t) / MOBS.acolyte.burn), c: 2, s: (c.x * 5.3) % 1 });
       return o;
     }
