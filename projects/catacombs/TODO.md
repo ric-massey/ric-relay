@@ -18,7 +18,7 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 - [x] **Mark floor 1's entrances into floor 2**, blue circles with a centre dot like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the marked base sheet; `test/page.test.mjs` checks positions and floor switching.
 
-- [x] **Bind all four unfolding maps into a book**, with the marked floor 1 sheet as the base (Ric, 2026-12-03). Mobile swipes right for next/left for previous, PC has arrows at the bottom, and the cover has a book outline. Every floor unfolds; pencil marks, pan/zoom and Crown tracing are preserved. README, "The map book"; `test/page.test.mjs`.
+- [x] **Put all four maps in an open book**, one map across both facing pages (Ric's clarification, 2026-12-03). Two-sided leaves flip about the centre; mobile swipes left for next/right for previous, PC uses arrows. Mobile paper light stays centred. Spawn selection retains its original full-screen folding survey. Pencil marks, pan/zoom and Crown tracing are preserved. README, "The map book"; `test/page.test.mjs`.
 
 ## Bugs
 

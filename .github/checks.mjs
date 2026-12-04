@@ -68,7 +68,7 @@ const SUITES = [
      settings, presets and conservation checks are seconds, so they run here. */
   ['physics-sandbox settings, presets and conservation', ['projects/physics-sandbox/test/physics.test.mjs']],
   ['catacombs: nobody walks through stone, four floors, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
-  ['catacombs page: map book, every floor unfolds, mobile swipes, PC arrows and marked base sheet', ['projects/catacombs/test/page.test.mjs']],
+  ['catacombs page: open map book, page flips, spawn isolation, mobile swipes and centred light', ['projects/catacombs/test/page.test.mjs']],
   ['catacombs recorded sound, listening room and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
   ['catacombs multiplayer: a saved world goes on exactly as the original', ['projects/catacombs/test/save.test.mjs']],
   ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],

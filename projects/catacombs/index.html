@@ -221,20 +221,35 @@ body.in .relay-return{display:none!important}
 .cr-go .first,.pp-pen .pp-pen-done{background:linear-gradient(180deg,#f0d394,#c08f45);color:#1f160b;border-color:#f6dfab;box-shadow:inset 0 1px 0 rgba(255,250,225,.6),0 0 22px rgba(232,176,90,.28),0 8px 20px rgba(0,0,0,.5)}
 .cr-go .first:hover,.pp-pen .pp-pen-done:hover{filter:brightness(1.07)}
 .pp-marks{border-radius:18px;border-color:rgba(233,200,150,.2)}.pp-marks button[aria-pressed=true]{background:linear-gradient(180deg,#f0d394,#c08f45);color:#1f160b}
-/* A leather map book with four fold-out leaves (Ric, 2026-12-03): the paper stays inside its binding and the
-   whole drawing, including floor 1's blue markers, is printed on each leaf before the hinges unfold. */
+/* An open leather map book (Ric, 2026-12-03): one map spans both facing pages; a two-sided leaf turns
+   about the centre. The spawn selector keeps its original full-screen folding survey below. */
 .pp-mapcase{position:absolute;z-index:1;left:50%;top:calc(50% - 35px);transform:translate(-50%,-50%);width:min(1100px,96vw,calc((100dvh - 264px)*1.387 + 50px));height:min(calc(100dvh - 172px),calc((96vw - 48px)*.72 + 84px),800px);min-width:min(340px,96vw);min-height:180px;border:1px solid #79583a;border-radius:9px 17px 17px 7px;background:radial-gradient(ellipse at 65% 20%,#513b28,#2b1d14 75%);box-shadow:inset 0 0 0 4px #21160f,inset 0 0 0 6px #76533566,3px 3px 0 #cbbd9a,5px 5px 0 #503922,7px 7px 0 #baaa85,0 28px 60px #000}
-.pp-mapcase::before{content:"";position:absolute;left:0;top:0;bottom:0;width:27px;border-radius:7px 0 0 7px;background:linear-gradient(90deg,#130e0a,#63482e 30%,#362417 65%,#180f09);box-shadow:inset -3px 0 5px #0008,2px 0 2px #b18a4933;pointer-events:none}
-.pp-mapcase::after{content:"";position:absolute;inset:8px;border:1px dashed #b28a5466;border-radius:4px 10px 10px 3px;pointer-events:none}.pp-mapcase .pp-hold{inset:12px 14px 76px 36px;z-index:1;border-radius:1px 3px 3px 1px;background:#bdae8b;box-shadow:inset 12px 0 14px -9px #26190d99,inset 0 0 0 1px #4c372344}
+.pp-mapcase::before{content:"";position:absolute;left:calc(50% - 13.5px);top:0;bottom:0;width:27px;border-radius:7px 0 0 7px;background:linear-gradient(90deg,#130e0a,#63482e 30%,#362417 65%,#180f09);box-shadow:inset -3px 0 5px #0008,2px 0 2px #b18a4933;pointer-events:none}
+.pp-mapcase::after{content:"";position:absolute;inset:8px;border:1px dashed #b28a5466;border-radius:4px 10px 10px 3px;pointer-events:none}.pp-mapcase .pp-hold{inset:12px 14px 76px 14px;z-index:1;border-radius:1px 3px 3px 1px;background:#bdae8b;box-shadow:inset 12px 0 14px -9px #26190d99,inset 0 0 0 1px #4c372344}
 /* The binding's controls remain readable; the map inside it still needs the player's light. */
 .pp-mapcase .pp-hold::after{content:"";position:absolute;inset:0;z-index:10;pointer-events:none;background:linear-gradient(rgba(0,0,0,calc((1 - var(--light))*.965)),rgba(0,0,0,calc((1 - var(--light))*.965))),radial-gradient(circle at var(--map-mx,50%) var(--map-my,50%),rgba(255,206,130,.10) 0,transparent 9vmax,rgba(0,0,0,.26) 16vmax,rgba(0,0,0,.70) 25vmax,rgba(0,0,0,.93) 36vmax,rgba(0,0,0,.965) 44vmax)}
-.pp-mapnav{position:absolute;left:35px;right:14px;bottom:10px;min-height:55px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;z-index:2;touch-action:none}
+.pp-mapnav{position:absolute;left:14px;right:14px;bottom:10px;min-height:55px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;z-index:2;touch-action:none}
 .pp-mapnav button{width:46px;height:46px;padding:10px;border:1px solid #b48b5066;border-radius:50%;color:#ead4a7;background:linear-gradient(#5b432b,#2b1d13);box-shadow:inset 0 1px 0 #ffe3ab22,0 3px 8px #0007;cursor:pointer}.pp-mapnav button:hover{filter:brightness(1.2)}.pp-mapnav button:disabled{opacity:.25;cursor:default}.pp-mapnav button svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pp-map-caption{display:grid;justify-items:center;gap:2px;color:#eee1c1;pointer-events:none}.pp-map-floor{font-size:20px;line-height:1.1}.pp-map-count{font-size:12px;color:#d1be98}.pp-map-swipe{display:none;text-align:center;font-size:11px;line-height:1.3;color:#d1be98}body.touch .pp-mapnav button{visibility:hidden}body.touch .pp-map-swipe{display:block}
-.pp-map:not(.flat) .pp-lay{visibility:hidden}.pp-mapcase.turn-next .pp-rise{transform-origin:65% 50%}.pp-mapcase.turn-prev .pp-rise{transform-origin:35% 50%}
+.pp-map:not(.flat) .pp-lay{visibility:hidden}
 @media(pointer:coarse){.pp-mapnav button{visibility:hidden}.pp-map-swipe{display:block}}
-@media(max-width:480px){.pp-mapnav{left:30px;right:10px;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px}.pp-mapnav button{width:44px;height:44px}.pp-map-floor{font-size:17px}.pp-mapcase .pp-hold{left:30px;right:10px}}
+@media(max-width:480px){.pp-mapnav{left:10px;right:10px;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px}.pp-mapnav button{width:44px;height:44px}.pp-map-floor{font-size:17px}.pp-mapcase .pp-hold{left:10px;right:10px}}
 @media(prefers-reduced-motion:reduce){.pp-mapcase *{animation:none!important;transition:none!important}}
+/* An open spread, with a central binding and a two-sided leaf rotating across it. */
+.pp-mapcase .pp-hold{background:linear-gradient(90deg,#e5d8b8,#ede2c3 45%,#b4a17b 49%,#76613e 50%,#e0d2ae 51%,#f0e6c9 56%,#e5d8b8)}
+.pp-mapcase .pp-hold::before{content:"";position:absolute;inset:0 auto 0 calc(50% - 10px);width:20px;z-index:11;pointer-events:none;background:linear-gradient(90deg,transparent,#291c0b55 43%,#1c130b66 50%,#fff5d155 55%,transparent)}
+#papers:not(.choosing) .pp-crease{display:none}#papers:not(.choosing) .pp-pan .f{box-shadow:none}
+.pp-leaf{position:absolute;top:0;width:50%;height:100%;z-index:3;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.pp-leaf-front,.pp-leaf-back{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;background:#e6d9b8;box-shadow:0 0 1px #8f7a54,6px 5px 22px #0006}.pp-leaf-back{transform:rotateY(180deg)}
+.pp-leaf *,.pp-leaf-stay *{pointer-events:none!important}
+.pp-leaf-front::after,.pp-leaf-back::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#281b0c22,transparent 15%,transparent 85%,#281b0c22)}
+.pp-leaf-view{position:absolute;top:0;transform-style:preserve-3d}.pp-leaf-stay{position:absolute;top:0;width:50%;height:100%;overflow:hidden;z-index:2;pointer-events:none}
+.pp-mapcase.turning .pp-mapnav button{pointer-events:none}
+/* The spawn selector is the original full-screen folding survey, outside the carried book's presentation. */
+#papers.choosing .pp-mapcase{inset:0;width:100%;height:100%;min-width:0;min-height:0;transform:none;border:0;border-radius:0;background:none;box-shadow:none;z-index:auto}
+#papers.choosing .pp-mapcase::before,#papers.choosing .pp-mapcase::after,#papers.choosing .pp-mapcase .pp-hold::before,#papers.choosing .pp-mapcase .pp-hold::after{display:none}
+#papers.choosing .pp-mapcase .pp-hold{inset:0;border-radius:0;background:none;box-shadow:none;z-index:auto}
+.pp-spawn-downs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .35s}.pp-map:not(.flat) .pp-spawn-downs{opacity:0;transition:none}
 /* the pencil: a pill above Put away; out, it opens into its tools */
 .pp-pen{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);display:flex;justify-content:center;max-width:calc(100vw - 16px)}
 .pp-pen-go{display:inline-flex;align-items:center;gap:9px}.pp-pen svg{width:20px;height:20px}.pp-pen svg path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}

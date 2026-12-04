@@ -10,10 +10,10 @@ let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m);
 /* An element that holds classes and listeners, and makes whatever it is asked for. */
 function El() {
   const cls = new Set(), found = new Map(), on = {};
-  const e = { cls, on, style: { setProperty() {} }, dataset: {}, hidden: false, textContent: '', rect: { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, removed: false,
+  const e = { cls, on, style: { setProperty(k, v) { this[k] = v; } }, dataset: {}, hidden: false, textContent: '', rect: { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, removed: false,
     classList: { add: (...a) => a.forEach(c => cls.add(c)), remove: (...a) => a.forEach(c => cls.delete(c)), toggle: (c, v) => { v ? cls.add(c) : cls.delete(c); }, contains: c => cls.has(c) },
     addEventListener: (t, f) => (on[t] = on[t] || []).push(f), querySelector: s => { if (!found.has(s)) found.set(s, El()); return found.get(s); }, querySelectorAll: () => [],
-    append() {}, remove() { e.removed = true; }, focus() {}, blur() {}, setAttribute() {}, cloneNode: () => (e.clone = El()), closest: () => null, getBoundingClientRect: () => e.rect, lastChild: {},
+    append(...nodes) { (e.appended ||= []).push(...nodes); }, remove() { e.removed = true; }, focus() {}, blur() {}, setAttribute() {}, cloneNode: () => (e.clone = El()), closest: () => null, getBoundingClientRect: () => e.rect, lastChild: {},
     toDataURL: () => "data:image/png;base64,map", getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) };
   return e;
 }
@@ -86,6 +86,7 @@ function pack(reduced = true, model = null, width = 1280, height = 800, extraHoo
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
   const strokes = [], ink = el.querySelector('.pp-ink'); ink.append = (...p) => strokes.push(...p); Object.defineProperty(ink, 'textContent', { get: () => '', set() { strokes.length = 0; } });
+  el.rect = { left: 0, top: 0, right: width, bottom: height, width, height };
   const hold = el.querySelector('.pp-hold'); hold.rect = { left: 30, top: 60, width: width - 60, height: height - 180 };
   const gesture = (where, kind, x, y, id = 1, pointerType = 'touch') => where['onpointer' + kind]({ clientX: x, clientY: y, pointerId: id, pointerType, button: 0, target: { closest: () => null }, preventDefault() {}, stopPropagation() {} });
   return { body: env.document.body, strokes, faces, cols, hold, gesture, saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
@@ -103,49 +104,55 @@ function pack(reduced = true, model = null, width = 1280, height = 800, extraHoo
   }), 'the marked base sheet and player marker agree on every shaft and the sloping descent');
   ok(svg.includes('viewBox="-24 -48 1338 1002"') && markers.every(m => +m[2] >= -24 && +m[2] < 1314), 'the base sheet includes a paper margin for the west-edge shaft');
   ok((svg.match(/class="down-ring" r="5"/g) || []).length === 10 && (svg.match(/class="down-dot" r="1.8"/g) || []).length === 10, 'every connection is printed on the base sheet with the matching circle and centre dot');
-  ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')), 'every folding panel prints the marked base map');
+  ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')), 'the open spread prints the marked base map');
   ok(!k.el.innerHTML.includes('pp-floors') && k.el.innerHTML.includes('pp-mapcase'), 'the maps live in a book with no row of floor tabs');
-  k.P.floor(1); ok(k.faces.every(f => f.style.backgroundImage.startsWith('url("data:image/png')) && k.el.querySelector('.pp-low').hidden && k.el.querySelector('.pp-rise').style.visibility === '', 'floor 2 is printed on the same folding panels, not a separate flat canvas');
+  k.P.floor(1); ok(k.faces.every(f => f.style.backgroundImage.startsWith('url("data:image/png')) && k.el.querySelector('.pp-low').hidden && k.el.querySelector('.pp-rise').style.visibility === '', 'floor 2 fills the same spread with its own map texture');
   k.P.floor(0); ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')), 'returning to floor 1 restores the marked base sheet');
-  k.P.open('choose'); ok(k.faces.every(f => f.style.backgroundImage.includes('map/floor1.svg')) && k.el.querySelector('.pp-mapnav').hidden, 'choosing an entrance uses the marked first sheet with no page turns');
+  k.P.open('choose'); ok(k.faces.every(f => f.style.backgroundImage.includes('map/sheet.jpg')) && k.el.querySelector('.pp-mapnav').hidden && !k.el.querySelector('.pp-spawn-downs').hidden, 'spawn selection restores the original survey and its separate markers, with no book navigation');
+  const shaft = expected[0], spawnSpot = k.P.spot(shaft);
+  ok(Math.abs(spawnSpot[0] - (shaft.x * map.scale - map.sheet.x) / map.sheet.w * 1290) < .001 && Math.abs(spawnSpot[1] - (shaft.y * map.scale - map.sheet.y) / map.sheet.h * 930) < .001, 'spawn selection keeps the original unpadded survey coordinates');
   ok(w.save() === before, 'opening and turning the book changes no game or multiplayer state');
   let fresh = true; try { execFileSync('node', [fileURLToPath(at('tools/build-floor1.mjs')), '--check']); } catch { fresh = false; }
   ok(fresh, 'the marked base map matches the real ground and original survey');
 }
-// PC arrows have boundaries, and every floor unfolds with its own four hinge sounds.
+// PC arrows turn a two-sided leaf at the centre; repeated clicks cannot interrupt a turn.
 {
-  const k = pack(false), label = () => k.el.querySelector('.pp-map-floor').textContent;
-  const finish = () => { for (let i = 0; i < 240; i++) k.P.tick(1 / 120); };
+  const k = pack(false), label = () => k.el.querySelector('.pp-map-floor').textContent, book = k.el.querySelector('.pp-mapcase');
+  const leaf = () => k.hold.appended.filter(e => e.className === 'pp-leaf').at(-1);
   k.P.open('map');
-  for (let floor = 1; floor <= 4; floor++) {
-    ok(label() === 'Floor ' + floor && !k.el.querySelector('.pp-map').cls.has('flat'), `floor ${floor} starts folded`);
-    const before = k.sounds.length; finish();
-    ok(k.el.querySelector('.pp-map').cls.has('flat') && k.sounds.length - before === 4, `floor ${floor} unfolds through all four paper beats`);
-    k.el.querySelector('.pp-map-next').onclick();
+  ok(k.el.querySelector('.pp-map').cls.has('flat') && k.sounds.at(-1) === 'book-open', 'the carried map opens as a full book spread');
+  for (let floor = 2; floor <= 4; floor++) {
+    const before = k.sounds.length; k.el.querySelector('.pp-map-next').onclick(); const page = leaf();
+    ok(label() === 'Floor ' + floor && book.cls.has('turning') && page.style.transformOrigin === '0 50%' && page.appended.length === 2, `the next map turns the right leaf about the centre, with front and back faces (${floor})`);
+    k.el.querySelector('.pp-map-next').onclick(); ok(label() === 'Floor ' + floor, 'a second click waits for the current turn');
+    k.P.tick(.3); ok(/^rotateY\(-/.test(page.style.transform), 'next turns the leaf leftwards');
+    k.P.tick(.4); ok(page.removed && !book.cls.has('turning') && k.sounds.length - before === 1 && k.sounds.at(-1) === 'page-turn', 'the completed turn removes its copies and plays one page sound');
   }
-  ok(label() === 'Floor 4' && k.el.querySelector('.pp-map-next').disabled, 'the right arrow stops at floor 4');
-  for (let i = 0; i < 4; i++) k.el.querySelector('.pp-map-prev').onclick();
-  ok(label() === 'Floor 1' && k.el.querySelector('.pp-map-prev').disabled, 'the left arrow stops at floor 1');
-  k.P.open(null); k.P.open('map'); ok(label() === 'Floor 1', 'the book always opens on the marked base map');
+  k.el.querySelector('.pp-map-next').onclick(); ok(label() === 'Floor 4' && k.el.querySelector('.pp-map-next').disabled, 'the right arrow stops at floor 4');
+  for (let i = 0; i < 3; i++) { k.el.querySelector('.pp-map-prev').onclick(); const page = leaf(); k.P.tick(.3); ok(page.style.transformOrigin === '100% 50%' && /^rotateY\([\d.]+deg/.test(page.style.transform), 'previous turns the left leaf rightwards'); k.P.tick(.4); }
+  k.el.querySelector('.pp-map-prev').onclick(); ok(label() === 'Floor 1' && k.el.querySelector('.pp-map-prev').disabled, 'the left arrow stops at floor 1');
+  k.el.querySelector('.pp-map-next').onclick(); const page = leaf(); k.P.open(null);
+  ok(page.removed && !book.cls.has('turning'), 'closing during a turn removes the animated leaf');
+  k.P.open('map'); ok(label() === 'Floor 1', 'the book always opens on the marked base map');
 }
-// Mobile: right advances, left goes back; cancelled touches, vertical drags and pinching do not turn pages.
+// Mobile: left advances, right goes back; cancelled touches, vertical drags and pinching do not turn pages.
 {
   const k = pack(true, null, 375, 812), label = () => k.el.querySelector('.pp-map-floor').textContent, rail = k.el.querySelector('.pp-mapnav');
   const swipe = (where, dx, cancel = false) => { k.gesture(where, 'down', 100, 180); k.gesture(where, 'move', 100 + dx, 180); k.gesture(where, cancel ? 'cancel' : 'up', 100 + dx, 180); };
-  k.P.open('map'); swipe(k.hold, 110); ok(label() === 'Floor 2', 'a rightward mobile swipe advances to floor 2');
-  swipe(k.hold, -110); ok(label() === 'Floor 1', 'a leftward mobile swipe returns to floor 1');
-  swipe(k.hold, 110, true); ok(label() === 'Floor 1', 'a cancelled swipe cannot turn the page');
+  k.P.open('map'); swipe(k.hold, -110); ok(label() === 'Floor 2', 'a leftward mobile swipe advances to floor 2');
+  swipe(k.hold, 110); ok(label() === 'Floor 1', 'a rightward mobile swipe returns to floor 1');
+  swipe(k.hold, -110, true); ok(label() === 'Floor 1', 'a cancelled swipe cannot turn the page');
   k.gesture(k.hold, 'down', 100, 100); k.gesture(k.hold, 'move', 108, 230); k.gesture(k.hold, 'up', 108, 230); ok(label() === 'Floor 1', 'vertical panning does not turn a page');
   k.gesture(k.hold, 'down', 100, 100, 1); k.gesture(k.hold, 'down', 200, 100, 2); k.gesture(k.hold, 'move', 300, 100, 2); k.gesture(k.hold, 'up', 300, 100, 2); k.gesture(k.hold, 'up', 100, 100, 1);
   ok(label() === 'Floor 1', 'pinching zooms without accidentally turning the page');
   swipe(k.hold, 110); ok(label() === 'Floor 1', 'one finger pans the zoomed map instead of changing floors');
-  swipe(rail, 110); ok(label() === 'Floor 2', 'the bottom edge still turns pages while zoomed');
+  swipe(rail, -110); ok(label() === 'Floor 2', 'the bottom edge still turns pages while zoomed');
   k.P.open('choose'); swipe(rail, 110); ok(label() === 'Floor 1', 'the entrance-selection map cannot be swiped to a lower floor');
 }
 // Ric's phone can announce a touch as a mouse pointer: use the game's established touch mode too.
 {
   const k = pack(true, null, 375, 812), label = () => k.el.querySelector('.pp-map-floor').textContent;
-  const swipe = () => { k.gesture(k.hold, 'down', 80, 160, 1, 'mouse'); k.gesture(k.hold, 'move', 210, 160, 1, 'mouse'); k.gesture(k.hold, 'up', 210, 160, 1, 'mouse'); };
+  const swipe = () => { k.gesture(k.hold, 'down', 80, 160, 1, 'mouse'); k.gesture(k.hold, 'move', -50, 160, 1, 'mouse'); k.gesture(k.hold, 'up', -50, 160, 1, 'mouse'); };
   k.P.open('map'); swipe(); ok(label() === 'Floor 1', 'a real mouse drag still pans instead of changing maps');
   k.P.open('map'); k.body.classList.add('touch'); swipe(); ok(label() === 'Floor 2', 'a phone reporting mouse pointers can still swipe between maps');
 }
@@ -154,7 +161,7 @@ function pack(reduced = true, model = null, width = 1280, height = 800, extraHoo
   const F = require('../map/floors.js').find(f => f.L === 1), cut = { x: 40, y: -20, size: 40, tomb: [41, -19] }, tracing = El(); let placed;
   const k = pack(true, null, 375, 812, { crownMap: () => ({ id: 'g1', lined: false, cut }), crownSheet: () => tracing, crownLine: (id, x, y, q, done) => { placed = [id, x, y, q]; done(false); } });
   const beforeSound = k.sounds.length; k.P.open('map', null, 1);
-  ok(k.el.querySelector('.pp-map-floor').textContent === 'Floor 2' && k.sounds.length - beforeSound === 1, 'opening the Crown tracing selects floor 2 directly, with one reduced-motion rustle');
+  ok(k.el.querySelector('.pp-map-floor').textContent === 'Floor 2' && k.sounds.length - beforeSound === 1, 'opening the Crown tracing selects floor 2 directly, with one book-opening sound');
   const scale = Math.min(1290 / (F.box[2] - F.box[0]), 930 / (F.box[3] - F.box[1])), x0 = (1290 - (F.box[2] - F.box[0]) * scale) / 2, y0 = (930 - (F.box[3] - F.box[1]) * scale) / 2;
   const zoom = Math.min(1.15, (375 - 60) * .96 / 1290, (812 - 180) * .94 / 930), x = 100 + (x0 + (cut.x - F.box[0]) * scale - 1290 / 2) * zoom, y = 100 + (y0 + (cut.y - F.box[1]) * scale - 930 / 2) * zoom;
   tracing.onpointerdown({ clientX: 100, clientY: 100, pointerId: 1, preventDefault() {}, stopPropagation() {} }); tracing.onpointermove({ clientX: x, clientY: y }); tracing.onpointerup();
@@ -169,18 +176,29 @@ function pack(reduced = true, model = null, width = 1280, height = 800, extraHoo
   const line = k.strokes[0].d; k.P.floor(1); ok(k.strokes.length === 0, 'floor 2 starts with its own blank annotation layer');
   k.P.floor(0); ok(k.strokes.length === 1 && k.strokes[0].d === line, 'turning back restores the exact pencil line');
 }
-// Paper sounds follow the same unfolding clock as the visual hinge angles.
+// Mobile paper light stays in the middle through dragging; desktop light still follows the mouse.
 {
-  const k = pack(false); k.P.open('map'); const times = [];
+  const k = pack(true, null, 375, 812), light = k.el.querySelector('.pp-map').style;
+  k.body.classList.add('touch'); k.P.open('map'); k.P.tick(.1);
+  const middle = [light['--map-mx'], light['--map-my']];
+  k.fire('pointermove', 2, 3); k.P.tick(.1); k.fire('pointermove', 370, 805); k.P.tick(.1);
+  ok(middle[0] === k.hold.rect.width / 2 + 'px' && middle[1] === k.hold.rect.height / 2 + 'px' && light['--map-mx'] === middle[0] && light['--map-my'] === middle[1], 'mobile map light stays at the centre of the spread regardless of finger position');
+  ok(k.el.style['--mx'] === '187.5px' && k.el.style['--my'] === '406px', 'the mobile pack and notebooks also have a fixed central light');
+  k.body.classList.remove('touch'); k.fire('pointermove', 60, 90); k.P.tick(.5);
+  ok(light['--map-mx'] !== middle[0] && light['--map-my'] !== middle[1], 'desktop paper light still follows the cursor');
+}
+// Only the spawn map keeps its old four-hinge unfolding and sounds.
+{
+  const k = pack(false); k.P.open('choose'); const times = [];
   for (let t = 0; t < 2; t += 1 / 120) { const before = k.sounds.length; k.P.tick(1 / 120); if (k.sounds.length > before) times.push(t); }
-  ok(times.length === 4 && times.every((t, i) => Math.abs(t - [.2, .5, .8, 1.18][i]) < .055), 'map rustles land on the four visual hinge beats');
-  k.P.open('map'); k.P.tick(.03); k.P.open(null); const count = k.sounds.length;
+  ok(times.length === 4 && times.every((t, i) => Math.abs(t - [.2, .5, .8, 1.18][i]) < .055), 'spawn map rustles still land on the four original hinge beats');
+  k.P.open('choose'); k.P.tick(.03); k.P.open(null); const count = k.sounds.length;
   for (let i = 0; i < 240; i++) k.P.tick(1 / 120);
-  ok(k.sounds.length === count, 'closing a map cancels its remaining fold sounds');
+  ok(k.sounds.length === count, 'closing the spawn map cancels its remaining fold sounds');
 }
 {
-  const k = pack(true); k.P.open('map'); k.P.tick(2);
-  ok(k.sounds.filter(n => n === 'paper-fold').length === 1, 'reduced motion has one immediate rustle instead of delayed phantom folds');
+  const k = pack(true); k.P.open('choose'); k.P.tick(2);
+  ok(k.sounds.filter(n => n === 'paper-fold').length === 1, 'reduced motion gives the spawn map one immediate rustle');
   k.P.open('notes'); ok(k.sounds.at(-1) === 'book-open' && k.el.querySelector('.pp-book').cls.has('lift'), 'book opening sound and visual lift start together');
   k.P.away(); ok(k.sounds.at(-1) === 'book-close' && k.el.querySelector('.pp-book').cls.has('out'), 'book closing sound begins with the downward movement');
 }
