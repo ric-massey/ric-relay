@@ -1347,6 +1347,10 @@ KONDRITE's recordings-only rule binds this game; don't invent that restriction e
   waits on a take Ric likes. Dedicated careful and concrete takes, exact material layers and final casting stay
   unchecked in the checklist. The choice of recordings is still Claude's until Ric's ear replaces one.
 
+### The lamp, and things lying over each other (2026-12-03)
+
+Ric: "the trash is in the way of the bones prompts for under the lamp and the lamp needs to look more like a lamp". Where two things to go through lie over each other, rubbish on a skeleton say, the prompt used to be whichever edge was nearest, so the rubbish could keep the skeleton from ever being offered. Now, of the searchable things within reach, the one he faces wins (`nearby` in core.js: up to half a metre of nearness counted against one behind him); turn toward the bones and it says "E: go through the bones". It still has to be nearer than anything else there, a way down or a thing at his feet, as before. The lamp (`ART.lamp` in person2d.js) was a lit circle with a cord, which from straight above is all a standing lamp is; it is now a table lamp knocked over and left on: an iron foot, a brass neck, a pleated cloth shade with a brass rim, and the bulb lit in its open end. Its light and the ground it stands on are unchanged.
+
 ### Your own pencil on the map (2026-12-03)
 
 Ric: "Mobile and pc need an option to mark your map"; asked how, he chose a pencil drawn freely, kept "only for this

@@ -500,7 +500,16 @@
         for (const e of [-1, 1]) oval(.74, e * .07, .03, .03, CHROME); oval(-.2, .08, .05, .04, YEL); oval(-.16, .08, .022, .018, YEL, false); },
       tv: (o, t) => { box(-.05, 0, .3, .34, .02, WOOD); for (const e of [-.2, 0, .2]) cap(-.33, e, .23, e, .006, WOODL, false); box(0, 0, .22, .26, .04, BLK); box(.04, 0, .15, .2, .03, GRAYD, false);
         lit(() => { for (let j = -6; j <= 6; j++) { const v = hh(Math.floor(t * 14), j) * .8 + .2; box(.2, j * .028, .014, .014, 0, [[60 * v, 80 * v, 100 * v], [120 * v, 150 * v, 180 * v], [190 * v, 214 * v, 240 * v]], false); } }); },
-      lamp: (o) => { cord(0, 0, Math.PI, 18, o.s * 1000); oval(0, 0, .07, .07, BLK); lit(() => { oval(0, 0, .17, .17, [[200, 160, 100], [236, 204, 150], [255, 236, 196]]); oval(0, 0, .06, .06, [[255, 220, 150], [255, 240, 200], [255, 252, 236]], false); }); },
+      /* a lamp knocked over and left on (Ric, 2026-12-03: "the lamp needs to look more like a lamp"): seen from
+         above a lamp standing up is only a round shade, so it lies on its side, the iron foot, the brass neck, the pleated
+         cloth shade, and the bulb lit in its open end, its cord running off from the foot */
+      lamp: (o) => { cord(-.52, 0, Math.PI, 18, o.s * 1000); oval(-.52, 0, .13, .13, GRAYD); oval(-.52, 0, .08, .08, [[70, 70, 74], [104, 104, 110], [140, 140, 148]]);
+        cap(-.52, 0, -.24, 0, .03, BRASS); oval(-.27, 0, .045, .045, BRASS);
+        const SHADE = [[132, 104, 68], [190, 158, 108], [228, 204, 156]], PLEAT = [[104, 80, 50], [140, 112, 74], [168, 138, 94]], hw = x => .1 + .13 * Math.min(1, Math.max(0, (x + .26) / .48));
+        fill((x, y) => Math.max(Math.abs(y) - hw(x), -.26 - x, x - .22), -.02, 0, .34, SHADE);
+        for (let n = -4; n <= 4; n++) cap(-.24, n / 4.6 * hw(-.24), .2, n / 4.6 * hw(.2), .005, PLEAT, false);
+        cap(.22, -hw(.22), .22, hw(.22), .016, BRASS, false); oval(.225, 0, .03, hw(.22) - .02, BLK, false);
+        lit(() => { oval(.21, 0, .028, hw(.22) - .04, [[210, 160, 90], [246, 210, 146], [255, 236, 196]], false); oval(.16, 0, .05, .05, [[255, 228, 170], [255, 244, 214], [255, 254, 240]], false); }); },
       mannequin: () => { cap(-.2, 0, .2, 0, .012, WOOD, false); cap(0, -.2, 0, .2, .012, WOOD, false); oval(0, 0, .21, .21, RED); oval(0, 0, .12, .17, CLOTH); oval(0, 0, .04, .04, WOOD); },
       clock: (o, t) => { box(0, 0, .22, .3, .03, WOOD); box(0, -.13, .09, .1, .01, [[30, 40, 40], [50, 62, 62], [80, 94, 94]]); oval(0, -.13, .035, .035, BRASS); oval(0, .14, .13, .13, BRASS); oval(0, .14, .11, .11, PORC);
         // it goes, and it goes the wrong way

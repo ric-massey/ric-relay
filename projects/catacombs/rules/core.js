@@ -526,7 +526,13 @@
       for (const o of items(p.level, p.x, p.y, 2)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < (best && (best.kind === "way" || best.kind === "well") ? 1.1 : Math.min(bd + .25, 1.1))) { bd = d; best = o; } }   // a thing at his feet wins over the hole he is standing by
       // something to go through: close enough to reach into, and not already gone through by anybody
       if (crown) for (const o of crown.spots(p)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(bd + .3, o.r || 1.6)) { bd = d; best = o; } }   // the King's Crown's places
-      for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])]) if (o.search && !bare(o)) { const d = Math.hypot(o.x - p.x, o.y - p.y) - (o.k ? o.R : o.R * .55); if (d < Math.min(bd, .75)) { bd = d; best = o; } }
+      /* of things to go through lying over each other (rubbish on a skeleton under a lamp), the one he faces wins (Ric,
+         2026-12-03: "the trash is in the way of the bones"): within reach, the nearest counting up to half a metre against
+         one behind him. It still has to be nearer than anything else here, as before. */
+      let sb = null, sd = Infinity, sr = 0;
+      for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])]) if (o.search && !bare(o)) { const d0 = Math.hypot(o.x - p.x, o.y - p.y), d = d0 - (o.k ? o.R : o.R * .55); if (d >= .75) continue;
+        const s = d + (d0 < .05 ? 0 : .25 * (1 - Math.cos(wrap(Math.atan2(o.y - p.y, o.x - p.x) - p.look)))); if (s < sd) { sd = s; sb = o; sr = d; } }
+      if (sb && sr < bd) { bd = sr; best = sb; }
       return best;
     }
     /* Do the thing there is to do here. */
