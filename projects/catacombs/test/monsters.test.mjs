@@ -107,4 +107,26 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
 { const { g, p, M } = fresh(); p.thingDead = true; g.thing.wounds = 2.5; const s = g.save(), h = C.create(map, { game: 4 }); h.load(s);
   ok(h.me.thingDead && h.thing.wounds === 2.5, 'the thing\'s wounds and who killed it are saved'); }
 
+/* ---- dead, everything after you lets you go (Ric, 2026-12-03: "if you die the mare should not follow you anymore when
+   you die any deamons chasing you reset and the timers as well") ---- */
+{ const { g, p, M, MB } = fresh(), q = g.join(); Object.assign(q, { level: p.level, x: p.x + 1, y: p.y, out: false, hp: 1 });
+  M.state.priest.push({ id: 'priest', level: p.level, x: p.x + 40, y: p.y, dir: 0, door: 0, phase: 'mass', t: 0, calm: 0, hp: 1 });
+  const d = { of: 'priest', level: p.level, x: p.x + 3, y: p.y, phase: 'loose', t: 0, prey: p.id, path: [], gait: 0, rest: 0 };
+  const c = { id: 'c1', level: p.level, x: p.x + 4, y: p.y, phase: 'chase', at: p.id, t: 0, path: [], mood: 'rough', hp: 1, calm: 0 };
+  const hd = { level: p.level, x: p.x + 6, y: p.y, phase: 'aim', at: p.id, t: 0, pair: 9 };
+  const wh = { level: p.level, x: p.x + 2, y: p.y, phase: 'hold', prey: p.id, t: 0 }, wq = { level: p.level, x: p.x + 2, y: p.y, phase: 'hold', prey: q.id, t: 0 };
+  M.state.demon.push(d); M.state.cataphiles.push(c); M.state.hooded.push(hd); M.state.washer.push(wh, wq);
+  M.visitUneasy(p, 'red'); M.visitUneasy(q, 'red'); p.poison = { green: 0 }; p.scare = { due: g.time + 5, last: 'buried', at: g.time };
+  const mine = M.state.reds.filter(m => m.who === p.id).length, theirs = M.state.reds.filter(m => m.who === q.id).length;
+  // the Mare, from the priest's death
+  const h = { until: g.time + 999, left: 3, next: g.time + 999, sides: [], still: 0, calm: 0 }; p.mare = h; M.state.pieces.push({ who: p.id, level: p.level, x: p.x + 2, y: p.y, a: 0, side: 1, kind: 'arm', t: g.time });
+  ok(p.mare && mine === 1 && theirs === 1, 'the Mare and the red one are on him, and a red one on his friend');
+  g.hurt(p, 5, 0); ok(p.dead && p.mare, 'he dies; nothing has let go until the step is over');
+  g.tick(1 / 60, [{}, {}]);
+  ok(!p.mare && !M.state.pieces.some(o => o.who === p.id), 'the Mare no longer follows him');
+  ok(d.prey == null && d.phase === 'down' && c.phase === 'walk' && c.at == null && hd.phase === 'walk' && hd.at == null && wh.prey == null, 'the demon, the cataphile, the hooded man and the washerwoman all let him go');
+  ok(wq.prey === q.id && M.state.reds.filter(m => m.who === q.id).length === 1 && M.state.reds.filter(m => m.who === p.id).length === 0, 'what his friend has going is left as it was');
+  ok(!p.poison && p.scare.due > g.time + 30 && !p.uneasy, 'and the poison is gone and the scare clock and the unease start over');
+  const sv = g.save(); g.load(sv); ok(!g.players[0].mare, 'and it stays that way in a saved world'); }
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs monsters: all ok');

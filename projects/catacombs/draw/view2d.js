@@ -157,7 +157,7 @@ void main(){
   function View(canvas, over, world, set) {
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return null;
-    const tagLayer = document.createElement("div"), tags = new Map(); tagLayer.className = "tags"; tagLayer.setAttribute("aria-hidden", "true"); over.after(tagLayer);
+    let lastPx = 0; const tagLayer = document.createElement("div"), tags = new Map(); tagLayer.className = "tags"; tagLayer.setAttribute("aria-hidden", "true"); over.after(tagLayer);
     const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), way = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
     const GR = root.CatacombsGraffiti, atlas = GR.atlas();
     let U, tf, tk, ta, tt, lost = false, win = null; const fb = new Uint8Array(W0 * W0), kb = new Uint8Array(W0 * W0);
@@ -410,7 +410,7 @@ void main(){
       const k = 1 - Math.exp(-dt * 4), ahead = 1.1 * p.up; cam.x += (p.x + Math.cos(p.look) * ahead - cam.x) * k; cam.y += (p.y + Math.sin(p.look) * ahead - cam.y) * k;
       if (Math.hypot(cam.x - p.x, cam.y - p.y) > 9) { cam.x = p.x; cam.y = p.y; }
       // metres across the short side of the screen; a phone gets closer
-      const px = Math.max(Math.min(innerWidth, innerHeight) / s.across, 41), W = Math.ceil(innerWidth / px / MM) + 2, H = Math.ceil(innerHeight / px / MM) + 2;
+      const px = lastPx = Math.max(Math.min(innerWidth, innerHeight) / s.across, 41), W = Math.ceil(innerWidth / px / MM) + 2, H = Math.ceil(innerHeight / px / MM) + 2;
       for (const c of [canvas, over, alb]) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } }
       const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2); if (DEBUG) { dbgDraws = []; dbgMe = [Math.round(p.x / MM) - gx, Math.round(p.y / MM) - gy]; } const dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
       for (const c of [canvas, over]) { c.style.width = W * MM * px + "px"; c.style.height = H * MM * px + "px"; c.style.transform = `translate(${dx}px,${dy}px)`; }
@@ -503,10 +503,10 @@ void main(){
       if (p.arm && R.arms[p.arm] && R.arms[p.arm].gun && !p.dead && !p.out && !p.climb && world.aim) { const a = world.aim(p), x0 = p.x / MM - gx, y0 = p.y / MM - gy, x1 = a.x / MM - gx, y1 = a.y / MM - gy;
         ctx.save(); ctx.globalAlpha = .55 * shut; ctx.strokeStyle = "rgb(210,60,40)"; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = .9 * shut; ctx.fillStyle = "rgb(230,80,50)"; ctx.fillRect(Math.round(x1) - 1, Math.round(y1) - 1, 3, 3); ctx.restore(); }
-      /* everybody else's name over them while you can see them (Ric, 2026-12-02); yours you know. Page text, not the canvas:
+      /* everybody else's name over them while you can see them (Ric, 2026-12-02); never yours (Ric, 2026-12-03: "you dont neerd ur name on your head"), by id as well as by object. Page text, not the canvas:
          the canvas is a few pixels a metre blown up, and a name drawn on it came out a smudge. */
       const shown = new Set();
-      for (const o of world.players) if (o !== p && o.name && o.level === p.level && !o.out && !o.dead) { const b = Math.min(1, bright(p, o.x, o.y, li)) * shut; if (b > .12 && world.sees(o.x, o.y, p)) {
+      for (const o of world.players) if (o !== p && o.id !== p.id && o.id !== (world.me && world.me.id) && o.name && o.level === p.level && !o.out && !o.dead) { const b = Math.min(1, bright(p, o.x, o.y, li)) * shut; if (b > .12 && world.sees(o.x, o.y, p)) {
         let e = tags.get(o.id); if (!e) { e = document.createElement("span"); tagLayer.append(e); tags.set(o.id, e); }
         if (e.textContent !== o.name) e.textContent = o.name; shown.add(o.id);
         e.style.opacity = Math.min(1, b * 1.4).toFixed(2); e.style.transform = `translate(${Math.round(innerWidth / 2 + (o.x - cam.x) * px)}px,${Math.round(innerHeight / 2 + (o.y - cam.y - .75) * px)}px) translate(-50%,-100%)`; } }
@@ -521,7 +521,7 @@ void main(){
       l.ahead(p.x, p.y); const sh2 = near.find(o => o.kind === "well" && Math.hypot(o.x - p.x, o.y - p.y) < 8); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1);
       return { px, sx: innerWidth / 2 + (p.x - cam.x) * px, sy: innerHeight / 2 + (p.y - cam.y) * px };
     }
-    return { draw, cam, splash, hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
+    return { draw, cam, splash, toScreen: (x, y) => [innerWidth / 2 + (x - cam.x) * lastPx, innerHeight / 2 + (y - cam.y) * lastPx], hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
   }
   root.CatacombsView2D = View;
 })(self);

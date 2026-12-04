@@ -362,8 +362,8 @@ player run playable early, even with placeholder notes, and play it, so the rest
    that item has are shown. On a computer most of these will also have a key (Ric: "some of that is more of a mobile
    problem less of desktop since we can use keybinds"), so the bar matters most on a phone. Still to settle: what other choices there are (perhaps throw, lay down, give to another
    player, read, write in, light or put out, reload), and which items have which.
-7. **Stamina.** How long a sprint lasts, how fast it comes back, and how you know it is running out, since health
-   shows only as blood (breathing, his pace, a bar?).
+7. ~~**Stamina.**~~ Done 2026-12-03: 5 s of sprint, 2 s before it starts coming back, 12 s to fill, usable while it
+   fills; a small grey bar over your head, no breathing (README, "Stamina, dying, and the eraser").
 8. **Phone, computer, and the settings to change them.** Once moving, holding and stamina are settled: what each
    must do the same and what may differ, then going through every screen and action on a phone. Is first person a
    computer-only later step? **And a controls page** (Ric, 2026-12-02: "we need to be able to change settings too"):

@@ -823,7 +823,29 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   // going in again
   for (const t of p.bag.filter(t => ['lantern', 'headlamp', 'candle'].includes(t.what))) g.putDown(p, t.id); g.goUp(p, 'left'); g.goDown(p, g.entrances[0].id); ok(cells() === 3 && matches() === 25, `going in again tops the pack up to 3 sets and 25 matches (${cells()}, ${matches()})`);
 }
-/* What a walk finds against what the light burns, searching everything passed: enough to go on, not plenty. And the
+/* ---- stamina (2026-12-03, Ric: "add in stamina please"; then "stamana do 7 sec please with a 12 sec cooldown but you can
+   use it as its refilling it should be a small grey bar") ----
+   Only sprinting spends it; what has come back can be run on at once; and the cataphiles' 85% follows it. */
+{ const g = C.create(map, { calm: true, game: 5 }), p = g.me; g.goDown(p, g.entrances[0].id); for (let k = 0; k < 400; k++) g.tick(1 / 60, {});
+  const l = g.levels[p.level]; let a = 0, room = -1; for (let i = 0; i < 24; i++) { const b = i / 24 * 6.283, d = l.ray(p.x, p.y, b, 30); if (d > room) { room = d; a = b; } }
+  const run = (s, pace, go = 1) => { for (let k = 0; k < Math.round(s * 60); k++) g.tick(1 / 60, { mx: Math.cos(a) * go, my: Math.sin(a) * go, look: a, pace }); };
+  ok(R.wind === 5 && R.windBack === 12 && R.windWait === 2, 'five seconds of sprint, two before it starts back, all back in twelve after that');
+  ok(!p.climb && p.wind === 1 && !p.blown, 'he goes in with his wind full');
+  run(3, 'walk'); ok(p.wind === 1, 'walking spends none of it');
+  for (let k = 0; k < 60; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a + 3.1416, pace: 'walk' });   // back to where there is room
+  run(.8, 'hurry'); const top = p.speed; run(1.2, 'hurry');
+  ok(top > R.walk * 1.4 && Math.abs(p.wind - (1 - 2 / R.wind)) < .01, `sprinting spends it (${p.wind.toFixed(2)} left after 2 s, at ${top.toFixed(1)} m/s)`);
+  ok(g.topSpeed(p) > R.walk * 1.5, 'with wind left, a cataphile is held to 85% of a sprint');
+  g.take(); let t = 0; while (!p.blown && t < 20 * 60) { run(1 / 60, 'hurry'); t++; }
+  ok(p.blown && Math.abs(t / 60 - 3) < .1 && g.take().some(e => e.type === 'winded' && e.who === p.id), `after ${R.wind} s in all he is out of it (${(2 + t / 60).toFixed(1)} s)`);
+  ok(g.topSpeed(p) <= R.walk + 1e-9, 'and then the fastest he can go is a walk, which is what the 85% of the cataphiles reads');
+  run(1.9, 'walk'); ok(p.wind === 0, 'for two seconds after a sprint none of it comes back');
+  run(3.1, 'walk'); const back = p.wind; ok(Math.abs(back - 3 / R.windBack) < .02, `three seconds after that gives a quarter of it back (${back.toFixed(2)})`);
+  ok(g.topSpeed(p) > R.walk * 1.5, 'and he can sprint on that at once: there is no waiting for it to fill');
+  run(.5, 'hurry'); ok(p.wind < back && p.speed > R.walk * 1.3, `and does (${p.speed.toFixed(1)} m/s, ${p.wind.toFixed(2)} left)`);
+  run(R.windWait + R.windBack, 'walk'); ok(p.wind === 1 && !p.blown, `and ${R.windWait} s and ${R.windBack} s later it is all back`);
+  const sv = g.save(); p.wind = .3; p.blown = true; g.load(sv); ok(p.wind === 1 && !p.blown, 'stamina is saved with him, for a server'); }
+/* What a walk finds against what the light burns, searching everything passed: enough to go on, a little more than that since 2026-12-03. And the
    headlamp is the hardest thing to find. */
 { const tot = { min: 0, sec: 0, headlamp: 0, lantern: 0, cells: 0 }, G = require('../rules/ground.js');
   for (const game of [1, 2]) { const g = C.create(map, { calm: true, game }); for (let L = 0; L < 4; L++) { const l = g.levels[L], b = G.LEVELS[L].box, seen = new Map();
@@ -831,6 +853,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     tot.min += G.survey(1859, L).metres / (1000 / 12);
     for (const o of seen.values()) for (const t of g.box(o).slots) { if (!t) continue; if (t.what in tot) tot[t.what]++;
       tot.sec += t.what === 'cells' ? R.charge : t.what === 'candle' ? R.candle.burn * t.left : t.what === 'oil' ? R.lantern.burn * t.left : t.what === 'lantern' ? R.lantern.burn * t.oil : t.what === 'headlamp' ? R.charge * t.charge : 0; } } }
-  const k = tot.sec / 60 / tot.min; ok(k > .9 && k < 1.6, `searching all you pass finds ${k.toFixed(2)} minutes of light a minute walked`);
+  // it was .9 to 1.6; batteries and candles turn up twice as often since 2026-12-03 (Ric: "if you run out of light your just fucked")
+  const k = tot.sec / 60 / tot.min; ok(k > 1.3 && k < 2.4, `searching all you pass finds ${k.toFixed(2)} minutes of light a minute walked`);
   ok(tot.headlamp > 0 && tot.headlamp < tot.lantern && tot.headlamp < tot.cells, `the headlamp is the rarest light (a headlamp per ${(tot.min / tot.headlamp) | 0} min walked, a lantern per ${(tot.min / tot.lantern) | 0}, batteries per ${(tot.min / tot.cells) | 0})`); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs: all ok');

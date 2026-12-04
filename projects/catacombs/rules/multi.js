@@ -23,7 +23,7 @@
    wire) and `page`, the lobby and the wire, which only a browser has.                                            */
 (function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.CatacombsMulti = make(); })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  const DT = 1 / 120, CHECK = 240, PACE = ["walk", "hurry", "careful"], IDLE = [0, 0, null, 0, 0], CHUNK = 48000, MAX = 8;
+  const DT = 1 / 120, CHECK = 240, PACE = ["walk", "hurry", "careful"], IDLE = [0, 0, null, 0, 0], CHUNK = 48000, MAX = 5;   // five to a server at most, the host included (Ric, 2026-12-03: "a max of 5 people to a map to prevent lag")
   /* A guest's world got there one frame at a time on the reliable channel, which keeps order: one lost packet held
      every step behind it until it was sent again, a fifth of a second to a second on wifi, and the host never waits
      on it, so only the guests froze (Ric, 2026-12-03: "its lagging for people who arent the server owner alot"). So
@@ -234,7 +234,7 @@
       try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
       catch (e) { return say("Can't reach the list, so nobody can see your server just now.", true); }
       for (const j of d.joins || []) {
-        if (N.host.links.length >= MAX - 1) continue;
+        if (N.host.links.filter(l => !l.dead).length >= MAX - 1) continue;   // the list keeps links that have gone, so count only the live ones
         try { await iceReady(); const made = await N.host.answer(j.offer, handlers); await post("/room/" + room + "/answer", { key: hostKey, id: j.id, answer: made.code }); } catch (e) {}
       }
     }

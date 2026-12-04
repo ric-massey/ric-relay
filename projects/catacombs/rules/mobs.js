@@ -1387,8 +1387,28 @@
     }
     /* The scare clock waits again once whoever came has gone. */
     function free(p) { const c = clock(p); if (c.due === Infinity && !after(p)) c.due = now() + span(MOBS.next); }
+    /* Dead, everything that was after you lets you go (Ric, 2026-12-03: "if you die the mare should not follow you anymore
+       when you die any deamons chasing you reset and the timers as well"). Called the moment he dies (core.js `hurt`) and
+       again going back in. The Mare and its pieces, whatever came to you alone (the buried man, the swallower, the wax man,
+       the red one, the wisp, the Borrowed), and every one hunting, chasing, aiming at or holding you goes back to what it
+       does with nobody about; the Ankou forgets your face; the scare clock and the unease start over, as on a first way in;
+       La Voisin's poison, the wax man's seal and the three notes are gone. What others in a server have going is left. */
+    function forget(p) {
+      const id = p.id, t = now();
+      if (p.held && p.held.by === "mare") unride(p); p.mare = null; p.held = null; p.hum = null; p.poison = null; p.sealed = 0; p.asked = null;
+      const cut = (k, f) => { for (let i = state[k].length; i--;) if (f(state[k][i])) state[k].splice(i, 1); };
+      for (const k of ["pieces", "reds", "wisps", "borrowed", "buried", "swallower", "wax"]) cut(k, m => m.who === id);
+      cut("mares", m => m.ride === id || m.run === id);
+      for (const m of state.cataphiles) if (m.at === id && m.phase === "chase") Object.assign(m, { phase: "walk", t: 0, path: [], at: null, calm: t + MOBS.cataphile.calm });
+      for (const m of state.cataphiles) if (m.from === id && m.phase === "flee") Object.assign(m, { phase: "walk", t: 0, path: [], from: null });
+      for (const m of state.hooded) if (m.at === id) Object.assign(m, { phase: "walk", t: 0, at: null });
+      for (const m of [...state.acolytes, ...state.ankou, ...state.operator]) { if (m.prey === id) Object.assign(m, { phase: "walk", t: 0, path: [], prey: null }); if (m.knows) delete m.knows[id]; }
+      for (const m of state.washer) if (m.prey === id) Object.assign(m, { phase: "swim", t: 0, prey: null });
+      for (const m of state.demon) if (m.prey === id) Object.assign(m, { phase: "down", t: 0, prey: null });
+      p.uneasy = null; p.scare = { due: t + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: {} };
+    }
     /* Going in: a minute or so before any of the four can come. */
-    function enter(p) { p.scare = { due: now() + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: p.scare && p.scare.quiet || {} }; for (const k of ["buried", "swallower", "wax"]) for (const m of state[k].filter(m => m.who === p.id)) state[k].splice(state[k].indexOf(m), 1); }
+    function enter(p) { forget(p); p.scare = { due: now() + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: p.scare && p.scare.quiet || {} }; for (const k of ["buried", "swallower", "wax"]) for (const m of state[k].filter(m => m.who === p.id)) state[k].splice(state[k].indexOf(m), 1); }
     /* Lights of their own: the five candles in the wax man's head, and the row of candles before they go out. */
     function lights(level) {
       const o = []; for (const m of state.wax) if (m.level === level && m.phase !== "melt") o.push({ x: m.x, y: m.y, r: 1.5, i: .38, c: 2, s: .41 });
@@ -1415,7 +1435,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { rise, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { forget, rise, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

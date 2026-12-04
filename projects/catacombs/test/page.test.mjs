@@ -100,6 +100,10 @@ function pack(reduced = true, model = null) {
   ok(!svg.hidden, 'the connections show on the carried floor 1 map');
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
   k.P.floor(0); ok(!svg.hidden, 'switching back restores them');
+  /* floor 1 in play is drawn like the others, on the survey sheet's own box, so everything on the sheet lines up (Ric, 2026-12-03) */
+  { const F = require('../map/floors.js'), F0 = F.find(q => q.L === 0), s = map.sheet, kk = map.scale, pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
+    ok(F[0].L === 1 && F0 && [s.x / kk, s.y / kk, (s.x + s.w) / kk, (s.y + s.h) / kk].every((v, i) => Math.abs(F0.box[i] - v) < 1e-9) && F0.rows.split(';').length === F0.h, 'floor 1 is in map/floors.js, last, in the survey sheet\'s own box');
+    ok(pj.includes('inkFace(what === "map")') && ix.includes('.pp-map.inked .pp-pan .f{background-image:var(--face)}'), 'the carried map in play shows floor 1 in ink; choosing where to go in keeps the survey'); }
   /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */
   { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
   ok(typeof k.P.turn === 'function' && k.P.turn(-1) === false, 'there is no floor before the first');

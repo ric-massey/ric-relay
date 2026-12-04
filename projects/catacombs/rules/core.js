@@ -16,6 +16,14 @@
     squeeze: 0.34,                    // m/s, shuffling sideways
     stow: 0.45,                       // s to put the flashlight down, or bring it back up
     walk: 1.39, careful: 0.6, hurry: 2.7,   // m/s; a real 1 km is 12 minutes
+    /* Stamina (Ric, 2026-12-03: "add in stamina please"; TODO 6). Only sprinting spends it (Ric, 2026-12-02). Ric's numbers,
+       the same day: "7 sec to deplete it when full" (then "5 sec stamina"), it "takes [2] sec to start refuling and 12 sec to fully come back",
+       and "if it has grey in it you can use the stamina" — no lockout: whatever is back can be run on at once. `windWait`
+       is the pause after the last sprint before any comes back (`p.breath`). Over the last `windFade` a sprint slows toward
+       a walk, so at the bottom he walks rather than stuttering. `blown` only says he ran it dry, until `windAgain` is
+       back, and decides nothing. The page shows it as a small grey bar over his head while it is not full, and that is
+       all that shows it (Ric: "remove the breathing"). */
+    wind: 5, windBack: 12, windWait: 2, windAgain: .3, windFade: .15,
     turn: 3.5,                        // rad/s: a look right behind takes about 0.9 s
     away: 0.5,                        // share of speed left when walking where you are not looking
     step: 0.72,                       // m between footfalls
@@ -33,6 +41,7 @@
        "you can find oil a full oil lantern is 20 min of light brighter then a cndle softer then a flashlight can see more
        angles tho and it does flicker a bit", so it lights all round. Reach and brightness are chosen. */
     cells: 3, matches: 25,
+    moreLight: 2,                     // how much more often batteries and candles are found than `stuff` says (Ric, 2026-12-03)
     head: { reach: 5.6, bright: 1.15 },
     candle: { r: 2.4, i: .32, burn: 900, c: 2 },
     lantern: { r: 4.6, i: .68, burn: 1200, c: 4 },
@@ -190,14 +199,14 @@
       const p = { id: players.length, level: 0, x: entrances[0].x, y: entrances[0].y, look: 2.6, body: 2.6, vx: 0, vy: 0, wx: 1, wy: 0, speed: 0, lamp: true, walked: 0, gait: 0, steps: 0,
         squeeze: false, axis: 0, face: 0, up: 1, going: 0, went: false, ex: 0, ey: 0, idle: 0,
         out: !!opts.above, way: entrances[0].id, climb: 0, climbTo: 0, dead: 0, off: 0, dread: 0, deaths: 0,
-        hp: 1, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
+        hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
       restock(p); players.push(p); return p;
     }
     const me = join();
     /* Come down one of the shafts. */
     function goDown(p, id) {
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
-      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
+      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
       restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
@@ -364,13 +373,13 @@
     /* Nobody is told a number. They bleed, and they slow down. */
     /* The fastest he can run right now, by tick's own rules: hurt, wading and La Voisin's poison slow him. Read by a
        chasing cataphile, who always stays a little slower (Ric, 2026-12-02: "make it so your a bit faster then them"). */
-    function topSpeed(p) { let s = RULES.hurry * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(levels[p.level], p.x, p.y).wet ? RULES.wade : 1); if (p.poison && time > p.poison.green) s *= .6; return s; }
+    function topSpeed(p) { const w = p.wind == null ? 1 : p.wind; let s = (w < RULES.windFade ? RULES.walk + (RULES.hurry - RULES.walk) * w / RULES.windFade : RULES.hurry) * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(levels[p.level], p.x, p.y).wet ? RULES.wade : 1); if (p.poison && time > p.poison.green) s *= .6; return s; }
     function hurt(p, share, from) {
       if (p.dead || p.out || p.found) return; p.hp -= share; p.bleed = Math.min(1, p.bleed + share * 1.7); p.hit = 1; p.vx += Math.cos(from) * 2.4; p.vy += Math.sin(from) * 2.4; for (let n = 0; n < 5; n++) bleedAt(p, .05 + rnd() * .09);
       events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null;
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
-      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
+      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
     }
 
     /* Past the middle of the sloping descent you are on the other level. Both
@@ -433,7 +442,15 @@
       p.prone = Math.max(0, Math.min(1, p.prone + (p.crawl ? dt : -dt) / RULES.prone));
       if (want != null && want === want) { const d = wrap(want - p.look), m = RULES.turn * dt; p.look = wrap(p.look + Math.max(-m, Math.min(m, d))); }
       // a hurt man is a slower one, and standing water holds anybody back
-      let sp = (RULES[input.pace] || RULES.walk) * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(l, p.x, p.y).wet ? RULES.wade : 1);
+      /* stamina: sprinting with somewhere to go spends it, anything else gets it back; out of it, a walk */
+      if (p.wind == null) p.wind = 1;
+      const sprint = input.pace === "hurry" && len > .05 && !p.crawl && !p.squeeze;
+      if (sprint) { p.wind = Math.max(0, p.wind - dt / RULES.wind); p.breath = 0; } else if ((p.breath = (p.breath || 0) + dt) > RULES.windWait) p.wind = Math.min(1, p.wind + dt / RULES.windBack);
+      if (p.wind <= 0 && !p.blown) { p.blown = true; events.push({ type: "winded", who: p.id }); } else if (p.blown && p.wind >= RULES.windAgain) p.blown = false;
+      const pace = input.pace;
+      const hurt = (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(l, p.x, p.y).wet ? RULES.wade : 1);
+      let sp = (RULES[pace] || RULES.walk) * hurt;
+      if (pace === "hurry" && p.wind < RULES.windFade) sp = (RULES.walk + (RULES.hurry - RULES.walk) * p.wind / RULES.windFade) * hurt;   // the last of it: slowing toward a walk
       if (p.cross > time) sp = Math.min(sp, RULES.careful);            // holding the cross up takes a hand (mobs.js, batch 6)
       if (p.poison && time > p.poison.green) sp *= .6;                  // La Voisin's poison: green, and slower
       if (len > .05) {
@@ -485,7 +502,7 @@
       p.body += wrap((p.squeeze ? p.face : p.look) - p.body) * (1 - Math.exp(-dt * 9));
       const went = Math.hypot(p.x - fx, p.y - fy); if (went > 1e-5) { p.wx = p.x - fx; p.wy = p.y - fy; }
       p.speed = dt ? went / dt : 0; p.walked += went; p.gait += went;
-      if (p.gait >= RULES.step) { p.gait -= RULES.step; p.steps++; const inWet = !!zone(l, p.x, p.y).wet; events.push({ type: "step", who: p.id, x: p.x, y: p.y, level: p.level, pace: input.pace || "walk", wet: inWet, floor: floorAt(l, p.x, p.y), crawl: p.crawl, squeeze: p.squeeze });
+      if (p.gait >= RULES.step) { p.gait -= RULES.step; p.steps++; const inWet = !!zone(l, p.x, p.y).wet; events.push({ type: "step", who: p.id, x: p.x, y: p.y, level: p.level, pace: pace || "walk", wet: inWet, floor: floorAt(l, p.x, p.y), crawl: p.crawl, squeeze: p.squeeze });
         // a footprint, left or right of the way he went; none in water, wet ones for a while after
         const a = Math.atan2(p.wy || 0, p.wx || 1e-9), side = p.steps % 2 ? 1 : -1, x = p.x - Math.sin(a) * side * .09, y = p.y + Math.cos(a) * side * .09, on = floorAt(l, x, y);
         if (p.prone > 0) { /* on his belly: no boot prints */ } else if (on === "water") { p.wetFeet = RULES.wetSteps; p.mudFeet = 0; ripples.push({ level: p.level, x, y, t: time, s: p.steps * 1.7 }); if (ripples.length > 200) ripples.shift(); }
@@ -748,8 +765,11 @@
        places to look in, turned over one at a time, and what is in them stays there until somebody takes it. The same
        for everybody in this world: places one person has turned over are turned over for the next. */
     const boxes = new Map();
+    /* Batteries and candles turn up `moreLight` times as often as the tables say (Ric, 2026-12-03: more common, because "if
+       you run out of light your just fucked"). */
+    const lit = T => { const o = {}; for (const w in T) o[w] = w === "cells" || w === "candle" ? T[w] * RULES.moreLight : T[w]; return o; };
     function box(o) {
-      let b = boxes.get(o.id); if (b) return b; const f = fills.get(o.id) || 0, g = game + f * 7907, n = RULES.slots[o.search] || 3, at = k => Ground.h32((o.x * 100 | 0) + k * 7919, (o.y * 100 | 0) - k * 31, g * 17 + 40), T = RULES.stuff[o.search] || { none: 1 };
+      let b = boxes.get(o.id); if (b) return b; const f = fills.get(o.id) || 0, g = game + f * 7907, n = RULES.slots[o.search] || 3, at = k => Ground.h32((o.x * 100 | 0) + k * 7919, (o.y * 100 | 0) - k * 31, g * 17 + 40), T = lit(RULES.stuff[o.search] || { none: 1 });
       let all = 0; for (const w in T) all += T[w];
       b = { id: o.id, what: o.search, level: o.level, x: o.x, y: o.y, quiet: time, shown: 0, s: Ground.h32(o.x * 13 | 0, o.y * 7 | 0, game + 5), slots: [] };
       for (let k = 0; k < n; k++) { let t = at(k) * all, what = "none"; for (const w in T) { t -= T[w]; if (t < 0) { what = w; break; } } b.slots.push(what === "none" ? null : fresh(what, more(what, at(k + 20)))); }
@@ -885,6 +905,7 @@
       if (p.level === END.level && !p.found && Math.hypot(p.x - END.x, p.y - END.y) < 2.4) { p.found = true; events.push({ type: "end", who: p.id }); }
     }
     /* One input, or one for each player in the order they joined. */
+    const fallen = [];   // who died since the last step ended (mobs.js `forget`)
     function tick(dt, input) {
       time += dt; const all = Array.isArray(input) ? input : [input]; for (let i = prints.length; i--;) if (time - prints[i].t > prints[i].life) prints.splice(i, 1); while (ripples.length && time - ripples[0].t > RULES.ripple) ripples.shift();
       players.forEach((p, i) => one(p, dt, all[i]));
@@ -892,6 +913,8 @@
       // a candle or the lantern put down goes on burning where it lies; a candle burnt down is gone
       for (let i = dropped.length; i--;) { const d = dropped[i]; if (d.thing && d.thing.lit && !burnOne(d.thing, dt)) { d.thing.lit = false; if (d.what === "candle") dropped.splice(i, 1); } }
       if (time >= refillAt) { refillAt = time + 2; refill(); } if (opts.calm !== true) { haunt(dt); lure(dt); if (mobs) mobs.tick(dt); if (crown) crown.tick(); }
+      // dead this step: everything after him lets him go (mobs.js `forget`), once nothing is in the middle of its turn
+      while (fallen.length) { const q = fallen.shift(); if (mobs) mobs.forget(q); }
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */

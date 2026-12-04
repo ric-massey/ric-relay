@@ -230,8 +230,8 @@
     const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), stack = $(".pp-stack"), turnBack = $(".pp-turn.back"), turnNext = $(".pp-turn.next"), drawnLow = {}; let floor = 0;
     const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
     const toSheet = (F, x, y) => { const f = fit(F); return [f.x0 + (x - F.box[0]) * f.k, f.y0 + (y - F.box[1]) * f.k]; };
-    function drawLow(F) {
-      const g = low.getContext("2d"), f = fit(F), K = 2; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#cdbd98"; g.fillRect(0, 0, low.width, low.height); g.fillStyle = "#ddd0ae"; g.fillRect(f.x0 * K, f.y0 * K, (F.box[2] - F.box[0]) * f.k * K, (F.box[3] - F.box[1]) * f.k * K);
+    function drawLow(F, cv = low) {
+      const g = cv.getContext("2d"), f = fit(F), K = 2; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#cdbd98"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#ddd0ae"; g.fillRect(f.x0 * K, f.y0 * K, (F.box[2] - F.box[0]) * f.k * K, (F.box[3] - F.box[1]) * f.k * K);
       const rows = F.rows.split(";"), px = F.res * f.k * K, ink = (dx, dy, col) => { g.fillStyle = col; rows.forEach((s, j) => { if (!s) return; let at = 0, o = false; for (const n of s.split(",").map(Number)) { if (o) g.fillRect(f.x0 * K + at * px + dx, f.y0 * K + j * px + dy, n * px + .6, px + .6); at += n; o = !o; } }); };
       for (const [dx, dy] of [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6]]) ink(dx, dy, "#4a321c"); ink(0, 0, "#efe5c8");
       g.setTransform(K, 0, 0, K, 0, 0);
@@ -239,6 +239,15 @@
       for (const [x, y] of F.ups) { const [a, b] = toSheet(F, x, y); g.strokeStyle = "#5f1812"; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 5, 0, 6.283); g.stroke(); }
       for (const [x, y] of F.downs) { const [a, b] = toSheet(F, x, y); g.strokeStyle = "#1e3a5a"; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 5, 0, 6.283); g.stroke(); g.fillStyle = "#1e3a5a"; g.beginPath(); g.arc(a, b, 1.8, 0, 6.283); g.fill(); }
       g.font = '15px "Jacques Francois",Georgia,serif'; g.fillStyle = "#3a2c1e"; g.textAlign = "left"; g.fillText(`Floor ${F.L + 1}`, 18, 26); g.font = 'italic 11px "Jacques Francois",Georgia,serif'; g.fillText("rings: ways up · rings with a dot: ways down", 18, 42);
+    }
+    /* Floor 1 in play is drawn the same way as the others (Ric, 2026-12-03: "make it so the first map matches the other
+       maps in the game not when spawning just in the game. design wise"): the same ink on the same paper, from map/floors.js,
+       put on the folding panels so it still unfolds. Its box is the survey sheet's, so everything on the sheet lies where it
+       did. Choosing where to go in keeps the 1859 survey. */
+    const F0 = FLOORS.find(q => q.L === 0); let face = null;
+    function inkFace(on) {
+      if (on && F0 && !face) { const c = document.createElement("canvas"); c.width = low.width; c.height = low.height; if (c.getContext && c.toDataURL) { drawLow(F0, c); face = c.toDataURL("image/png"); map.style.setProperty("--face", `url(${face})`); } }
+      map.classList.toggle("inked", !!(on && face));
     }
     function showFloor(n, quiet) {
       floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; stack.hidden = open === "choose" || !FLOORS.length; turnBack.hidden = stack.hidden || floor === 0; turnNext.hidden = stack.hidden || floor === 3;
@@ -303,6 +312,9 @@
     function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
     function stroke(s) {
       const p = s.p;
+      /* each tool's own ink: the eraser rubs out what is under it (Ric, 2026-12-03: "eraser doesnt work on scratch pad"; this
+         line had gone out with the copied key's words in c7e5f088, so every stroke was drawn alike) */
+      c.globalCompositeOperation = s.t === "rub" ? "destination-out" : "source-over"; c.lineCap = c.lineJoin = "round"; c.strokeStyle = s.t === "red" ? "rgba(150,40,30,.82)" : "rgba(45,42,40,.80)"; c.lineWidth = s.t === "rub" ? 26 : 2.6;
       c.beginPath(); c.moveTo(p[0], p[1]); if (p.length < 4) c.lineTo(p[0] + .1, p[1]); for (let i = 2; i + 3 < p.length; i += 2) c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); if (p.length >= 4) c.lineTo(p[p.length - 2], p[p.length - 1]); c.stroke();
     }
     function paint() { c.clearRect(0, 0, cv.width, cv.height); for (const s of viewing ? viewing.pic : data.pages[page]) stroke(s); c.globalCompositeOperation = "source-over"; }
@@ -391,7 +403,7 @@
         const VW = el.clientWidth, VH = el.clientHeight; z = Math.min(1.15, Math.max(.34, Math.min(VW * .94 / PW, VH * (what === "choose" ? .74 : .86) / PH))); if (VW < 700) z = .37; x = (VW - PW * z) / 2; if (VW < 700) x = VW / 2 - PW * z * .554; y = (VH - PH * z) / 2 + (what === "choose" ? 14 : 0);
         if (VW < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = VW / 2 - a * z; y = VH / 2 - b * z; }
         inking = false; pen1 = null; penBar();
-        showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
+        inkFace(what === "map"); showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }

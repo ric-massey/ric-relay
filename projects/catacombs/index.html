@@ -80,6 +80,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 #say{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 70px));transform:translateX(-50%);max-width:min(90vw,32em);text-align:center;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .35s}
 #say.on{opacity:1}
 #fade{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity .9s}#fade.on{opacity:1}
+/* stamina (Ric, 2026-12-03: "the stamana bar should be above your head. small grey bar"): over your own head, only while it is not full */
+#wind{position:fixed;left:0;top:0;width:30px;height:3px;background:rgba(40,38,36,.55);box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .4s}#wind.on{opacity:1}#wind i{display:block;height:100%;background:#9a958e;transform-origin:0 50%}
 .t{position:fixed;width:60px;height:60px;padding:0;border-radius:50%;background:rgba(16,13,9,.6);border:1px solid var(--line);font-size:14px;touch-action:none}
 #tp{left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
 #tl{right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
@@ -125,7 +127,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .pp-col{position:absolute;top:0;width:322.5px;height:930px;transform-origin:0 0;transform-style:preserve-3d}
 .pp-pan{position:absolute;left:0;width:100%;height:465px;transform-origin:50% 0;transform-style:preserve-3d}
 .pp-pan i{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.pp-pan .f{background:url(map/sheet.jpg) no-repeat;background-size:1290px 930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.pp-pan .f{background:url(map/sheet.jpg) no-repeat;background-size:1290px 930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-map.inked .pp-pan .f{background-image:var(--face)}.pp-map.inked .pp-down-key{display:none}
 .pp-pan .b{background:#cbbd9b linear-gradient(135deg,rgba(255,250,235,.18),rgba(70,50,20,.16));transform:rotateY(180deg)}
 .pp-pan .sh{background:#000;opacity:0;transform:translateZ(.2px)}.pp-pan .shb{background:#000;opacity:0;transform:rotateY(180deg) translateZ(.2px)}
 .out .pp-rise,.out .pp-cover,.out .pp-bag{animation:drop .26s ease-in both}
@@ -306,11 +308,11 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <canvas id="c" aria-label="The catacombs from above, lit only where you look"></canvas><canvas id="o" aria-hidden="true"></canvas>
 <div id="over"><h2>It had you.</h2></div>
 <div id="end" hidden><h2>His flashlight is still on.</h2><p>This is as far down as it goes.</p><button id="endb">Climb back up</button></div>
-<div id="say" role="status"></div><div id="pad" hidden></div>
+<div id="say" role="status"></div><div id="pad" hidden></div><div id="wind" aria-hidden="true"><i></i></div>
 <button class="t" id="tp" hidden>Menu</button><button class="t" id="tm" hidden>Pack</button><button class="t" id="tl" hidden>Light</button><button class="t" id="tu" hidden>Use</button><button class="t" id="th" hidden>Swing</button><button class="t" id="tq" hidden>Chalk</button>
 <div id="papers" hidden></div><div id="crown" hidden></div>
 <main id="title"><div class="map"></div><div class="veil"></div><div class="in"><h1>Catacombs</h1><p class="lead">Your brother went in eleven days ago. You have his map.</p>
-  <div class="menu"><button class="first" id="go">Go in after him</button><button id="tmp" hidden>Multiplayer</button><button id="tset">Settings</button><button id="tctl">Controls</button></div>
+  <div class="menu"><button class="first" id="go" hidden>Go in after him</button><button class="first" id="tmp" hidden>Multiplayer</button><button id="tset">Settings</button><button id="tctl">Controls</button></div>
   <p class="src">The map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
   <div><div id="sset"><h3>Settings</h3>
@@ -364,6 +366,10 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
    showed (Ric: "Mobile doesn't have a way to open maps or backpack or anything"). */
 const $ = i => document.getElementById(i);
 /* ?debug: anything that goes wrong is shown on the screen, for a phone, where there is no console to read */
+const windEl = document.getElementById("wind"), windFill = windEl.firstChild; let windShown = -1;
+function windBar(p) { const w = p && !p.dead && !p.out && !p.climb && p.wind != null ? p.wind : 1, r = Math.round(w * 200) / 200;
+  if (r !== windShown) { windShown = r; windEl.classList.toggle("on", r < 1); windFill.style.transform = `scaleX(${r})`; }
+  if (r < 1 && view.toScreen) { const [x, y] = view.toScreen(p.x, p.y - .62); windEl.style.transform = `translate(${Math.round(x - 15)}px,${Math.round(y - 3)}px)`; } }
 const oopsEl = /[?&]debug\b/.test(location.search) ? document.body.appendChild(Object.assign(document.createElement("pre"), { style: "position:fixed;left:8px;right:8px;top:80px;z-index:99;margin:0;font:12px/1.3 monospace;color:#f88;white-space:pre-wrap;pointer-events:none" })) : null;
 let oopsErr = "", oopsNow = "";
 function oops(e, now) { if (!oopsEl) return; if (now != null) oopsNow = now; else oopsErr = (oopsErr + "\n" + (e && (e.stack || e.message) || e)).slice(-1500); oopsEl.textContent = oopsNow + oopsErr; }
@@ -486,6 +492,10 @@ const tab = c => { $("sset").hidden = c; $("sctl").hidden = !c; };
 const cut = f => { if (busy) return; busy = true; $("fade").classList.add("on"); setTimeout(() => { f(); busy = false; $("fade").classList.remove("on"); }, 900); };
 function choose(ask) { go("choose"); papers.open("choose", ask); }
 $("go").onclick = () => cut(() => choose("Choose where to go in."));
+/* Single player is hidden from the title for now, multiplayer only (Ric, 2026-12-03: "hide singleplayer on the main page of
+   catacombs please just have multiplayer for now"). It is all still here: only the button is hidden, and it comes back if
+   multiplayer cannot load, so the title is never left with no way in. */
+if (!self.CatacombsMulti || !self.CatacombsMulti.page) $("go").hidden = false;
 /* ---- playing together (multi.js): a server is this page, KONDRITE's way. Without KONDRITE's connection code, or a
    browser that can make one, the button is never shown and the game is as it was. ---- */
 net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, DO, changed: () => paintMulti(), drawn: () => drawnAt,
@@ -749,11 +759,11 @@ function frame(now) {
   Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(state));
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
-  if (state === "title" || state === "menu" || state === "multi" || world.me.out) view.hideTags(); if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
+  if (state === "title" || state === "menu" || state === "multi" || world.me.out) { view.hideTags(); windBar(null); } if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
   const ahead = net && net.role === "guest" ? net.predict() : null, was = ahead && {}; if (ahead) for (const f in ahead) { was[f] = world.me[f]; world.me[f] = ahead[f]; }
-  try { at = view.draw(clock, dt); } finally { if (ahead) for (const f in was) world.me[f] = was[f]; } if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
+  try { at = view.draw(clock, dt); windBar(world.me); } finally { if (ahead) for (const f in was) world.me[f] = was[f]; } if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
   const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);

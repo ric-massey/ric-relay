@@ -57,7 +57,7 @@ test/               the suites .github/checks.mjs runs
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/crown.js` | the King's Crown: the prize menu's choices, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
-| `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack. **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
+| `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack, and floor 1 last (in the survey sheet's own box). **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
 | `map/map-data.js`, `map/sheet.jpg` | the surveyed levels, and the paper. **Generated** from the plates outside the repo (see The map), never edited |
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
 | `draw/person2d.js` | the man, the cast, shafts, weapons and everything standing in rooms, on the pixel grid |
@@ -595,7 +595,8 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
     bags, chests and sleeping bags, rarest of all. Measured over the whole quarry for two games, searching everything
     passed: about 1.2 minutes of light found for each minute walked, batteries every 25 minutes, a candle every 17, a
     lantern every 95 or so, a headlamp every 260 to 350. The test holds the ratio between 0.9 and 1.6 and the headlamp
-    rarest. Going in with three sets is 21 minutes of beam.
+    rarest. **Since 2026-12-03 candles and batteries come twice as often** (`RULES.moreLight`; Ric: "if you run out of
+    light your just fucked", then "More common"): about 1.6 minutes of light a minute walked, held between 1.3 and 2.4. Going in with three sets is 21 minutes of beam.
   - **The pack was fuller**: going in, the kit, chalk, three sets and the matches took six of its eight places. Step 4
     (next) settled it.
 - **Step 4 of the build order: the pack, and things to carry (2026-12-01).** Ric's choices:
@@ -1191,6 +1192,13 @@ KONDRITE's way instead, having just tried KONDRITE online: "do what kondrite doe
 anything", "click create server ... other people can join it without a passcode. just click multiplayer then click
 the server thats available". So:
 
+- **Single player is hidden for now, and a server holds five** (Ric, 2026-12-03: "hide singleplayer on the main page of
+  catacombs please just have multiplayer for now. also make it so its a max of 5 people to a map to prevent lag"). The
+  title shows **Multiplayer** where **Go in after him** was; only the button is hidden (`#go`), single player itself is
+  untouched, and the button comes back by itself if multiplayer cannot load. `MAX` in `rules/multi.js` is 5, the host
+  included: the list shows a full server as full and its button greyed, and the host answers no more joins. The host
+  counts only live connections, because KONDRITE's link list keeps the ones that have gone, and at five a few people
+  leaving would otherwise have shut the server for good.
 - **Multiplayer** on the title page asks one thing: **Join one** or **Make one** (Ric, 2026-12-02: "it says join or
   make one"). **Make one** asks the server's name, your name, your colours and, if you want one, a password; empty,
   anybody can come in. **Join one** lists the servers open now, each with who made it, how many are in it and whether
@@ -1383,6 +1391,8 @@ On a phone the light over the papers stays in their middle and does not move (Ri
 
 **Four sheets folded together** (Ric, 2026-12-03: "imagine 4 pieces of paper folded together and when you click the right side of the page it goes to the next one, the left side goes back, and get rid of the floor 1-2-3-4 buttons", then "put arrows, dont put a circle or square around it, just a sideways V right angle"). There are no floor buttons. The other three floors are sheets lying under this one: those still to come stick out on the right, those gone through on the left, each a little further and more crooked (`.pp-stack`, set in `showFloor`). A tap on the right half of the sheet turns to the next floor and on the left half back (`turn` in papers.js); only a tap, so a drag still moves the map, two fingers still zoom and the pencil still draws. Two plain right-angle arrows at the sides do the same, with no circle or box round them (`.pp-turn`; the game's general button style is undone for them on purpose), each gone where there is no floor that way. The next sheet comes in from the right, the one before from the left, with the page-turn sound; none of it touches the world or a save. The spawn map has no stack, no arrows and no turning.
 
+**Floor 1 in ink, like the others** (Ric, 2026-12-03: "make it so the first map matches the other maps in the game not when spawning just in the game. design wise"). The map carried in play draws floor 1 the way floors 2 to 4 are drawn: the tunnels in ink on the same paper, "Floor 1" and the same key at the top, the ways in as red rings and the ways down as blue rings with a dot. It is read off the ground by `tools/build-floors.mjs` like the rest, and goes last in `map/floors.js` so `crown.js`'s `[0]` is still floor 2. Its box is the survey sheet's own, in metres, so the mark of where you are, the Innocents, the ways and your pencil lie exactly where they did on the survey. `inkFace` in papers.js draws it once, on the first opening, onto the folding panels (`.pp-map.inked`), so it still unfolds. Choosing where to go in keeps the 1859 survey; don't put the survey back on the map in play.
+
 A letter (the archivist's, the confession, Jacques's note, the scrap) opens **beside the open pack**, not over it (Ric, 2026-12-03: "i opened the letter and cant see my backpack to open notes or scratchpaper. so letters should open next to the backpack"): the letter on the left half, or the top half on a phone held upright, and the pack in the other, so the notebook and sketchbook can be taken out and worked in with the letter still in view (`body.reading` in index.html, the same split as copying the key). Put either away and the other has the whole screen. The crown, the map pieces and the gravediggers' map still open on their own. **The map, notebook and sketchbook taken out of the pack go back into it** when put away ("Back to the pack", Escape, or the pack key) rather than closing everything (Ric, same day: "when exiting map or scratchpaper it should go to the backpack first"); opened any other way, as by a key, they close as before (`fromPack` in papers.js). The map in a half-screen is placed and zoomed in the papers' own box, not the window.
 
 ### Polished (2026-12-03)
@@ -1474,5 +1484,24 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   see Playing together above. Audio observes that state independently on each device.
 - The first sound pass uses recordings people made. No decision has been made that KONDRITE's
   recordings-only rule applies to every future Catacombs sound; do not invent that restriction.
+
+## Stamina, dying, and the eraser (2026-12-03)
+
+- **Stamina** (Ric: "add in stamina please", then "[2] sec to start refuling and 12 sec to fully come back", "if it has
+  grey in it you can use the stamina", and "5 sec stamina"): five seconds of sprint from full. Only sprinting spends it (`p.wind`, `RULES.wind`,
+  `windBack`, `windWait`); there is no lockout, so whatever has come back can be run on at once, and over its last 15% a
+  sprint slows toward a walk. The cataphiles' 85% reads `topSpeed`, which follows it, so you can still always get away.
+  It shows as a **small grey bar over your own head** while it is not full (Ric: "the stamana bar should be above your
+  head. small grey bar"), and nothing else shows it: the breathing that went in with it came out the same day (Ric:
+  "remove the breathing"). Ric first chose 15 s / 20 s with breathing only; his later numbers and the bar replace that. `test/walk.test.mjs` holds it.
+- **Dying lets everything go** (Ric: "if you die the mare should not follow you anymore when you die any deamons chasing
+  you reset and the timers as well"). `mobs.forget(p)` runs at the end of the step he dies in (never in the middle of a
+  monster's loop): the Mare and her pieces, the demon, cataphiles, hooded men, the washerwoman, acolytes, the Ankou, the
+  operator, the red ones, wisps, the Borrowed, the buried man, the swallower and the wax man all let him go; poison and
+  unease end; the scare clock starts over. What a friend has going is left alone. Going in again calls it too.
+  `test/monsters.test.mjs` holds it.
+- **The sketchbook's eraser rubs out again**: each stroke sets its own ink (the eraser draws with `destination-out`), a
+  line that had been lost, so every stroke drew in pencil.
+- **Your own name is never over your head** (Ric: "you dont neerd ur name on your head"); the check is by id as well.
 
 The page leaves out `assets/visit.js` on purpose while it is unlisted.
