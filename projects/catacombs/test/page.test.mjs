@@ -165,4 +165,10 @@ function pack(reduced = true, model = null) {
 { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
   ok(pj.includes('openUp(o); fromPack = true;') && pj.includes('openUp(back ? "pack" : null)') && pj.includes('["map", "notes", "draw"].includes(open)'), 'the map, notebook and sketchbook taken out of the pack go back into it');
   ok(ix.includes('document.body.classList.add("reading")') && ix.includes('body.reading #papers{left:46vw}') && !ix.includes('papers.open(null); if (t.what === "piece")'), 'a letter opens beside the pack, which stays open'); }
+/* the rules' `me` is players[0], the host: a call from a page that leaves the player out asks about the host, which in a
+   server showed everybody the host's prompt (Ric, 2026-12-03). Every page-side call names its player. */
+{ const core = readFileSync(at('rules/core.js'), 'utf8'), names = [...core.matchAll(/function (\w+)\([^)]*= me\b/g)].map(m => m[1]);
+  const files = ['index.html', 'draw/view2d.js', 'draw/papers.js', 'draw/crown.js', 'sounds/sound-scene.js'], left = [];
+  for (const n of files) { const t = readFileSync(at(n), 'utf8'); for (const k of names) if (t.includes('world.' + k + '()')) left.push(n + ': ' + k); }
+  ok(names.includes('nearby') && !left.length, "the page asks the rules about its own player, never the host by default (" + (left.join(', ') || 'none') + ')'); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');

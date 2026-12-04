@@ -748,7 +748,7 @@ function frame(now) {
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) view.hideTags(); if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
-  at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby() : null;
+  at = view.draw(clock, dt); if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
   played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : "Press B to open your backpack: your map, notebook and first aid kit are in it.", 6); }
   const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);

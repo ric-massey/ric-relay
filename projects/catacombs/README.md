@@ -1240,6 +1240,8 @@ To try it on one computer: run KONDRITE's room service (`node projects/kondrite/
 the repo on port 8000 (the service only answers the site and localhost:8000), then open
 `http://localhost:8000/projects/catacombs/?rooms=http://localhost:8787` in two tabs.
 
+**Each player sees only their own prompt** (Ric, 2026-12-03: "whenever the server owner is running over a prompt everyone sees the prompt"). The `E: …` line came from `world.nearby()` with no player named, and the rules' default player (`me` in core.js) is `players[0]`, the host, so in a server everybody was shown what the host was standing by. The page now asks `world.nearby(p)` for its own player, and `test/page.test.mjs` fails if a page-side call leaves the player out of any rule that defaults to `me`.
+
 **Everybody sees everybody's flashlight** (Ric, 2026-12-03: "lights need to be seen by everyone in multiplayer. like my light needs to be seen by the other player"). Candles and lanterns were already shared (`lights()` in core.js lists every player's); the flashlight and headlamp beam was drawn only for your own. Now the floor shader (`draw/view2d.js`, `beam2`) draws the two nearest other players' beams as well, from where they stand and the way they look, at their own power and reach, stopped by the walls between them and the spot, and seen only where you can see. What is in their beam is lit for you too (`bright`), and somebody holding a light on is lit round them. It is drawing only: the rules, saves and lockstep are unchanged.
 
 ## Sound
