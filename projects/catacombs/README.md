@@ -470,9 +470,9 @@ biggest", then "keep the real map just make floor 4 a bit smaller then floor 1",
 - **A shaft comes out where somebody can walk away** (`main`): at a crossing joined to the biggest piece of that
   floor, not counting tunnels the sheet's rock cuts, or the narrowest squeezes.
 - **Three ways down to floor 4** (`lastWays`), all on the far side of it from the end.
-- **A ninth shaft down, unmarked**, at sheet pixel 1515, 2370, where Ric put an X on the map. He asked for an entrance
+- **A ninth shaft down, now marked on the map**, at sheet pixel 1515, 2370, where Ric put an X on the map. He asked for an entrance
   there first; then "take below rue neuve off the map please.  but leave it as a place you can enter the 2nd floor". So
-  it is a shaft from floor 1 to floor 2 (the last of `downs`), and not one of the ways in you choose from.
+  it is a shaft from floor 1 to floor 2 (the last of `downs`), and not one of the ways in you choose from. On 2026-12-03 Ric asked to mark every way into floor 2 with blue circles and dots, so it now appears with the other shafts on the carried map.
 - The line said on first coming to a place is by the kind of place now (`FIRST` by `setAt`), since a floor holds two.
 - `test/walk.test.mjs` walks every floor over its true ground and fails if a way in or a way on is cut off.
 
@@ -1148,6 +1148,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   the screen, so going in never needs a scroll.
 - **Every map is in the pack from the start, and only the first shows where you are** (Ric, 2026-12-03). The floor
   tabs on the folding map draw floors 2 to 4 from `map/floors.js`.
+- **Floor 1 marks every way down to floor 2 with a blue circle and centre dot**, like the lower-floor maps (Ric, 2026-12-03: "Give me the level 1 map with the entrances to level two marked. As blue circles with a dot in the middle"). The nine shafts come straight from `world.levels[0].downs`, plus the top of the long sloping descent from `world.ramp.top`: ten marks, including the ninth Rue Neuve connection that used to be unmarked. `papers.js` places an SVG overlay on the original survey in the same scale as the player marker; it moves and zooms with the paper, shows on the carried map and entrance-selection sheet, and hides on lower floors. A paper halo keeps the west-edge marker legible beyond the sheet crop. No ground or generated map changed. `test/page.test.mjs` checks all ten positions, the symbols, floor switching and unchanged multiplayer state.
 - **Answers come from the game number** (`Ground.h32`), kept in the crown's state so a save carries them: which skull
   (a count and a row), which man (and so which letter on the plaque), the cipher's key, which heap and which way the
   map turns.

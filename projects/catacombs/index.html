@@ -122,6 +122,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 @keyframes in{from{opacity:0}}
 .pp-mark{position:absolute;pointer-events:none;width:56px;height:56px;margin:-28px;overflow:visible;transform:scale(var(--k,1))}
 .pp-mark path{fill:none;stroke:#5a1410;stroke-width:4.6;stroke-linecap:round}.pp-mark .dir{stroke-width:3.4;opacity:.86}
+/* The blue ring and dot match the lower-floor maps. A paper halo keeps edge-of-sheet shafts readable. */
+.pp-downs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .35s}.pp-map:not(.flat) .pp-downs{opacity:0;transition:none}.pp-down-halo{fill:#efe5c8;opacity:.9}.pp-down-ring{fill:none;stroke:#1e3a5a;stroke-width:2}.pp-down-dot{fill:#1e3a5a}.pp-down-key rect{fill:#efe5c8;opacity:.95}.pp-down-key text{fill:#1e3a5a;font:italic 11px "Jacques Francois",Georgia,serif}
 .pp-way{position:absolute;width:52px;height:52px;margin:-26px;padding:0;background:none;border:0;transform:scale(var(--k,1));pointer-events:none;color:#3c0f0b}
 .pp-way i{position:absolute;inset:13px;border:4px solid #5f1812;border-radius:50%;background:rgba(246,232,200,.55)}
 .pp-way span{position:absolute;left:46px;top:50%;transform:translateY(-50%);white-space:nowrap;font:italic 21px/1 "Jacques Francois","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#4a120d;background:rgba(240,228,200,.82);padding:4px 8px}

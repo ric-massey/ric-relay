@@ -88,7 +88,7 @@
         <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
         <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         <div class="pp-loop" aria-hidden="true"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></div></div></div>
-      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div>
+      <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-rise"><div class="pp-folds">${folds()}</div><div class="pp-crease"></div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by blue circles with a dot"></svg>
         <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><canvas class="pp-low" width="2580" height="1860" hidden></canvas><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
         <div class="pp-floors" role="tablist" aria-label="Floor">${[1, 2, 3, 4].map(n => `<button role="tab" data-f="${n - 1}">Floor ${n}</button>`).join("")}</div>
         <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
@@ -110,6 +110,15 @@
     /* ---- the map ---- */
     const PW = 1290, PH = 930;                               // the sheet's size on screen at 1:1
     const onSheet = (a, b) => [(a - sheet.x) / sheet.w * PW, (b - sheet.y) / sheet.h * PH];
+    /* Ric, 2026-12-03: mark the ways into floor 2 just like floors 2–4: a blue ring with a dot. Read the actual
+       shafts and the top of the sloping descent, never a second list of positions. The ninth shaft is included now.
+       This sits over the survey, so the generated map and its original drawing stay untouched. */
+    const downsMap = $(".pp-downs"), downs = [...(world.levels && world.levels[0].downs || [])];
+    if (world.ramp && world.ramp.top) downs.push({ id: "ramp", x: world.ramp.top[0], y: world.ramp.top[1] });
+    downsMap.innerHTML = `<title>Blue circles with a dot: ways down to Floor 2</title>${downs.map(s => {
+      const [x, y] = onSheet(s.x * world.scale, s.y * world.scale);
+      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="6.5"/><circle class="pp-down-ring" r="5"/><circle class="pp-down-dot" r="1.8"/></g>`;
+    }).join("")}<g class="pp-down-key"><rect x="12" y="10" width="210" height="24" rx="2"/><text x="18" y="26">Blue ring with a dot: to Floor 2</text></g>`;
     /* ---- unfolding it ----
        Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make
        the animation smooth and realistic". The sheet is a packet in the middle of the screen, a quarter wide and half
@@ -185,7 +194,7 @@
     function showFloor(n, quiet) {
       floor = n; const F = FLOORS.find(q => q.L === n); if (!F) floor = 0; tabs.hidden = open === "choose" || !FLOORS.length;
       for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-selected", +b.dataset.f === floor ? "true" : "false");
-      low.hidden = !floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
+      low.hidden = !floor; downsMap.hidden = !!floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); if (drawnLow.n !== floor) { drawLow(F); drawnLow.n = floor; } }
       layBuild(); inkPaint(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
     }
     tabs.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) showFloor(+b.dataset.f); });

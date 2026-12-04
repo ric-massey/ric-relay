@@ -75,15 +75,33 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
   g.key('KeyE'); ok(!g.papers.showing && !p.into, 'E again leaves it'); go(); g.key('KeyW'); ok(!g.papers.showing && !p.into, 'and so does walking off'); go(); w.hurt(p, .1, 0); g.run(.1); ok(!g.papers.showing && !p.into, 'and being hit'); }
 
 /* ---- dragging something off the pack ---- */
-function pack(reduced = true) {
-  const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = {}, world = { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
+function pack(reduced = true, model = null) {
+  const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
   const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
-  const P = self.CatacombsPapers(el, world, { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
+  const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name) }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
   return { saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
+}
+// Floor 1's blue ring-and-dot markers use the actual nine shafts plus the long descent, in survey pixels.
+{
+  const w = C.create(map, { above: true, calm: true, game: 1 }); w.scale = map.scale;
+  const before = w.save(), k = pack(true, w), svg = k.el.querySelector('.pp-downs'); k.P.open('map');
+  const markers = [...svg.innerHTML.matchAll(/<g data-down="([^"]+)" transform="translate\(([-.\d]+) ([-.\d]+)\)"/g)];
+  const expected = [...w.levels[0].downs, { id: 'ramp', x: w.ramp.top[0], y: w.ramp.top[1] }];
+  ok(markers.length === 10 && expected.every(s => {
+    const m = markers.find(m => m[1] === s.id), x = (s.x * map.scale - map.sheet.x) / map.sheet.w * 1290, y = (s.y * map.scale - map.sheet.y) / map.sheet.h * 930;
+    return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001;
+  }), 'all nine first-floor shafts and the sloping descent are marked at their real positions');
+  ok((svg.innerHTML.match(/class="pp-down-ring" r="5"/g) || []).length === 10 && (svg.innerHTML.match(/class="pp-down-dot" r="1.8"/g) || []).length === 10, 'every connection uses the same circle and centre-dot sizes as the lower-floor maps');
+  ok(markers.some(m => m[1] === 'd0:8') && markers.some(m => +m[2] < 0), 'the old unmarked ninth shaft and the shaft just beyond the sheet edge are both kept');
+  ok(!svg.hidden, 'the connections show on the carried floor 1 map');
+  k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
+  k.P.floor(0); ok(!svg.hidden, 'switching back restores them');
+  k.P.open('choose'); ok(!svg.hidden, 'the same connections show on the entrance-selection map');
+  ok(w.save() === before, 'showing and switching the map changes no game or multiplayer state');
 }
 // Paper sounds follow the same unfolding clock as the visual hinge angles.
 {

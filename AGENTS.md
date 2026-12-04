@@ -949,6 +949,7 @@ nobody had linked was a page nobody could find.
   every two seconds), so **every action the page takes goes through `act` in `index.html`** (choosing your shirt, pack and cap before going in is one: `dress`, 2026-12-02) and **everything the
   rules change must be in `core.js`/`mobs.js` `save`/`load`**: `test/save.test.mjs` and `test/multi.test.mjs` hold
   both. The README's "Playing together" has the rest.
+  **Floor 1 marks its ways into floor 2 on the map too** (2026-12-03, Ric: "Give me the level 1 map with the entrances to level two marked. As blue circles with a dot in the middle"). `papers.js` reads all nine shafts from `world.levels[0].downs`, plus the long descent's top from `world.ramp.top`, into `.pp-downs`, an SVG overlay in the survey's own coordinates. The previously unmarked ninth shaft is included. It shows on the carried and entrance-selection maps and hides on lower floors; never bake these marks into the surveyed picture or maintain a second list of positions. `test/page.test.mjs` checks the positions and floor switching.
   The first 18-source shortlist for footsteps, water, clothing and movement (Ric requested online source research,
   2026-12-01) was folded into the checklist and its file removed on 2026-12-02.
   Ric then asked for links beside the matching items throughout `SOUND-CHECKLIST.md`, so that

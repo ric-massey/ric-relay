@@ -813,7 +813,8 @@
       const joined = c => !(c[0] > 279 && c[0] < 293 && c[1] > 96 && c[1] < 127);
       out.forEach((o, k) => { if (joined(o)) return; let best = o, bd = -1; for (const c of cand) if (joined(c)) { const d = Math.min(...out.map((p, n) => n === k ? 1e9 : Math.hypot(p[0] - c[0], p[1] - c[1]))); if (d > bd) { bd = d; best = c; } } out[k] = best; });
       // and a ninth, where Ric put an X on the map. It was a way in for an hour; then "take below rue neuve off the map
-      // please.  but leave it as a place you can enter the 2nd floor" (2026-12-01). Nothing marks it on the map
+      // please.  but leave it as a place you can enter the 2nd floor" (2026-12-01). It stays out of the surface-start
+      // list; since 2026-12-03 the carried floor 1 map marks it with the other ways down (papers.js, Ric's request).
       out.push([1515 / scale, 2370 / scale]);
       return out.map(([x, y], k) => ({ x, y, n: 0, id: `d0:${k}`, sheet: true }));
     })();
