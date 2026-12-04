@@ -483,7 +483,7 @@
       coffin: o => { box(0, 0, 1.12, .52, .04, STD); const LEAD = [[70, 72, 76], [104, 106, 112], [142, 144, 150]];
         if (!o.lid) { rbox(.04, .03, .98, .4, .03, .05, LEAD); cap(-.3, -.36, .1, .4, .008, BLK, false); for (const [a, b] of [[-.2, 0], [.1, 0]]) box(a, b, .1, .012, 0, GRAYD, false); return; }
         box(0, 0, .98, .4, .02, LEAD); box(0, 0, .9, .32, .01, BLK, false); oval(-.62, 0, .09, .1, BONE); cap(-.5, 0, .55, 0, .05, CLOTH); for (const e of [-1, 1]) cap(-.4, e * .13, .4, e * .1, .035, CLOTH);
-        if (!o.taken) lit(() => { // the same open, patched circlet and mismatched jewels as draw/crown.svg, from above
+        if (!o.taken) lit(() => { // the same open, patched circlet and mismatched jewels as the pack's crown (papers.js), from above
           oval(-.64, 0, .12, .15, BRASS); oval(-.64, 0, .08, .105, BLK, false);
           for (const [y, col] of [[-.11, [[32, 54, 72], [50, 110, 145], [145, 210, 220]]], [0, RED], [.1, [[22, 54, 35], [60, 110, 70], [150, 185, 120]]]]) oval(-.75, y, .022, .027, col, false);
           for (const y of [-.14, -.075, 0, .075, .14]) { cap(-.71, y, -.79, y, .012, BRASS, false); oval(-.79, y, .016, .022, YEL, false); }

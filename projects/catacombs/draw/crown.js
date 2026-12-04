@@ -42,7 +42,9 @@
       H.act("cipher", [item.id, +i.dataset.cell, v], () => paint()); for (const o of el.querySelectorAll(`input[data-cell="${i.dataset.cell}"]`)) if (o !== i) o.value = v; });
     el.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); away(); } }, true);
 
-    function frame(cls, inner, close = "Put it away") { el.hidden = false; el.className = "cr " + cls; el.innerHTML = `<div class="cr-in">${inner}</div><button class="cr-close" data-x="close">${close}</button>`; }
+    function frame(cls, inner, close = "Put it away") { el.hidden = false; el.className = "cr " + cls; el.innerHTML = `<div class="cr-in">${inner}</div><button class="cr-close" data-x="close">${close}</button>`;
+      // pictures the pack also shows are its own drawings (papers.js), scaled up pixel for pixel
+      if (el.querySelectorAll && root.CatacombsPapers && root.CatacombsPapers.picture) for (const s of el.querySelectorAll(".cr-pic[data-pic]")) { const c = root.CatacombsPapers.picture(s.dataset.pic); if (c) s.append(c); } }
     function away() { if (!open) return; open = null; item = null; closeAs = null; el.hidden = true; el.innerHTML = ""; drag = null; if (H.closed) H.closed(); }
     function show(what, it, go, label) { open = what; item = it || null; onGo = go || onGo; closeAs = label || null; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
 
@@ -53,7 +55,7 @@
         const btn = here ? `<button data-prize="${z.id}" data-how="off">Step off</button>` : !z.built ? `<span class="cr-soon">Not ready yet</span>` : q.lead == null ? `<button data-prize="${z.id}" data-how="lead">Lead</button>` : `<button data-prize="${z.id}" data-how="aid">Aid</button>`;
         const pips = { Easy: 1, Medium: 2, Hard: 3 }[z.level] || 2, lv = `<span class="cr-lv">${[1, 2, 3].map(k => `<i class="${k <= pips ? "on" : ""}"></i>`).join("")} ${z.level}</span>`;
         const who = !z.built ? "" : `<p class="cr-who">${q.lead != null ? `Led by <b>${lead}</b>` : "Nobody leads it yet"}${q.aid.length ? `<br>Aiding: <b>${q.aid.map(name).join(", ")}</b>` : ""}</p>`;
-        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<img class="cr-prize-art" src="draw/crown.svg" alt="A battered gold crown set with mismatched stolen jewels.">` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
+        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<span class="cr-pic cr-prize-art" data-pic="crown" role="img" aria-label="A battered gold crown set with mismatched stolen jewels."></span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
       frame("prizes", `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="cr-btn" data-x="close">Back</button><button class="cr-btn first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc(W().players[st.won.by] && W().players[st.won.by].name || "Somebody")} brought it up.</p>` : ""}</div>`, "Back");
       el.querySelector(".cr-close").dataset.x = "close";
     }
@@ -154,12 +156,12 @@
     }
     function award(won) {
       const p = me(), alive = won.alive.includes(p.id), on = won.all.includes(p.id), names = won.all.map(i => esc(W().players[i] && W().players[i].name || "Somebody")).join(", ");
-      frame("award", `${lastLetter()}${on ? `<div class="cr-award${alive ? " shim" : ""}"><img class="cr-medal" src="draw/crown.svg" alt="The King of Thunes’s battered gold crown, set with stolen jewels."><h2>The King's Crown</h2><p>${names}</p><p class="cr-note">${alive ? "You got out with it." : "You were on it. Somebody else got it out."}</p></div>` : ""}`, "Close");
+      frame("award", `${lastLetter()}${on ? `<div class="cr-award${alive ? " shim" : ""}"><span class="cr-pic cr-medal" data-pic="crown" role="img" aria-label="The King of Thunes’s battered gold crown, set with stolen jewels."></span><h2>The King's Crown</h2><p>${names}</p><p class="cr-note">${alive ? "You got out with it." : "You were on it. Somebody else got it out."}</p></div>` : ""}`, "Close");
     }
     function paint() {
       if (!open) return; const t = item;
       if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
-      else if (open === "crown") frame("treasure", `<img class="cr-treasure" src="draw/crown.svg" alt="A dented gold crown with five fleurs-de-lis, patched metal and mismatched stolen jewels."><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
+      else if (open === "crown") frame("treasure", `<span class="cr-pic cr-treasure" data-pic="crown" role="img" aria-label="A dented gold crown with five fleurs-de-lis, patched metal and mismatched stolen jewels."></span><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; note(cur); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);

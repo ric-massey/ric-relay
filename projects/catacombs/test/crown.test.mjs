@@ -127,7 +127,7 @@ ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'
   ok(!el.innerHTML.includes('Your confession:'), 'a player without the confession is not given its clue');
   for (const mode of ['crown', 'prizes', 'award']) {
     screens.show(mode, mode === 'award' ? { all: [0], alive: [0] } : null);
-    ok(el.innerHTML.includes('src="draw/crown.svg"'), `the ${mode} screen displays the designed crown`);
+    ok(el.innerHTML.includes('class="cr-pic') && el.innerHTML.includes('data-pic="crown"'), `the ${mode} screen displays the designed crown`);
   }
 }
 

@@ -15,6 +15,7 @@
     const box = (a, b, u, v, k = 2) => (i, j) => { const p = Math.max(a + k - i, 0, i - (a + u - 1 - k)), q = Math.max(b + k - j, 0, j - (b + v - 1 - k)); return i >= a && j >= b && i < a + u && j < b + v && p * p + q * q <= k * k + .5; };
     fn({ x, r, solid, box, hash, w, h }); return c; }
   const LEATHER = ["#5a3a22", "#7f5632", "#a87a4a"], DARK = ["#3a2416", "#54371f", "#71502f"], PAPER = ["#bfae88", "#dccfae", "#efe6cb"], RED = ["#4d1a16", "#742a22", "#98433a"], GREEN = ["#36402f", "#4e5b42", "#6f7d5d"], STEEL = ["#55534e", "#86837b", "#bab6aa"], BONE = ["#8f7750", "#bfa676", "#e0cfa4"];
+  const trim = (c, top) => { const o = document.createElement("canvas"); o.width = c.width; o.height = c.height - top; o.getContext("2d").drawImage(c, 0, -top); return o; };
   const pics = {
     bag: () => art(190, 150, ({ r, solid, box, hash }) => {
       solid((i, j) => box(14, 2, 162, 60, 22)(i, j), DARK, "#120b07"); for (let i = 28; i < 162; i += 5) r(i, 11, 3, 1, "#b08a58"); // the flap, thrown back
@@ -70,8 +71,36 @@
     scrap: () => art(34, 22, ({ r, solid, box }) => { solid(box(2, 3, 30, 16, 1), PAPER, "#4a3c26", .08); r(6, 9, 20, 1, "#5a4a36"); r(6, 13, 14, 1, "#5a4a36"); }),
     piece: () => art(40, 40, ({ r, solid, hash }) => { solid((i, j) => i > 2 && j > 2 && i < 36 - (j % 5 < 2 ? 2 : 0) && j < 36 - (i % 4 < 2 ? 2 : 0), ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", .08); for (let n = 0; n < 40; n++) r(6 + (hash(n, 1) * 26 | 0), 6 + (hash(n, 2) * 26 | 0), 2, 1, "#6b4a2a"); for (let k = 0; k < 24; k++) r(6 + k, 30 - k, 1, 1, "#9a1f16"); }),
     gmap: () => art(60, 60, ({ r, solid, hash }) => { solid((i, j) => i > 2 && j > 2 && i < 57 && j < 57, ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", .08); for (let n = 0; n < 90; n++) r(5 + (hash(n, 1) * 50 | 0), 5 + (hash(n, 2) * 50 | 0), 2, 1, "#6b4a2a"); for (let k = 4; k < 56; k++) { r(k, 30, 1, 1, "#9a1f16"); r(k, k, 1, 1, "#9a1f16"); r(30, k, 1, 1, "#9a1f16"); } r(30, 4, 1, 52, "#c8b68c"); r(4, 30, 52, 1, "#c8b68c"); }),
-    // One crown design in the prize menu, the pack, its inspection and the award (Ric, 2026-12-03).
-    crown: () => { const i = document.createElement("img"); i.src = "draw/crown.svg"; i.alt = "A battered gold crown set with mismatched stolen jewels."; i.width = 64; i.height = 44; return i; },
+    /* The King of Thunes's crown (Ric, 2026-12-03: "Make the kings crown fit the rest of the game"): drawn on the same
+       coarse grid as the rest of the pack, and this one picture is the crown everywhere: the pack, the prize card, the
+       crown held up and the award (draw/crown.js scales it up, pixel for pixel). An open gold circlet, five uneven
+       fleurs-de-lis (the fourth bent), a riveted patch, a dent, and stolen stones that do not match. */
+    crown: () => trim(art(80, 50, ({ r, solid, box, hash }) => {
+      const G = ["#7a5410", "#c49a36", "#ecd07a"], GOLD = "#2a1a04", top = i => Math.round(27 + 3 * (1 - ((i - 40) / 37) ** 2));
+      solid((i, j) => i > 6 && i < 73 && j >= 24 - Math.round(2 * (1 - ((i - 40) / 33) ** 2)) && j < top(i) + 2, ["#3e2a08", "#5e4212", "#80601e"], GOLD, .04);   // the back of the circlet, seen over the front
+      const pts = [[9, 15, 0], [24, 12, 0], [40, 8, 0], [56, 12, 2], [71, 16, 0]];
+      const fleur = (i, j) => pts.some(([cx, ty, bend]) => { const d = j - ty;
+        if (Math.abs(i - cx) <= 1 && d >= 8 && j <= top(i) + 1) return true;                                     // the stem
+        if (d >= 0 && d <= 10 && Math.abs(i - cx - bend * (1 - d / 10)) <= 3.8 * Math.sin(Math.PI * (d + 1) / 12)) return true;   // the middle petal
+        for (const e of [-1, 1]) { if ((i - cx - e * 4) ** 2 + (j - ty - 9) ** 2 <= 7) return true; if ((i - cx - e * 6) ** 2 + (j - ty - 6) ** 2 <= 2.3) return true; }   // the side petals curling out
+        return d >= 11 && d <= 12 && Math.abs(i - cx) <= 4; });                                                  // the collar
+      solid(fleur, G, GOLD, .03);
+      solid((i, j) => i >= 3 && i <= 76 && j >= top(i) && j <= top(i) + 13 && !(i <= 4 && (j === top(i) || j === top(i) + 13)) && !(i >= 75 && (j === top(i) || j === top(i) + 13)), G, GOLD, .03);   // the band
+      for (let i = 6; i < 75; i += 3) { r(i, top(i) + 2, 1, 1, "#f6e4a8"); r(i, top(i) + 11, 1, 1, "#5a3c0c"); }   // the beaded rims
+      const at = i => top(i) + 6;
+      solid((i, j) => ((i - 40) / 4.4) ** 2 + ((j - at(40)) / 3.6) ** 2 <= 1, ["#5a0f16", "#a8202c", "#e8606a"], "#2a0508", 0); r(38, at(40) - 2, 2, 1, "#ffd0d0");   // a ruby, too big for it
+      solid(box(23, at(26) - 3, 7, 7, 1), ["#14304e", "#2a64a0", "#8ac8f0"], "#081624", 0); r(24, at(26) - 2, 1, 1, "#e0f4ff");   // a square sapphire
+      solid((i, j) => Math.abs(i - 54) + Math.abs(j - at(54)) <= 3.5, ["#0e3a22", "#21804a", "#8ce0a0"], "#05180d", 0); r(53, at(54) - 2, 1, 1, "#e0ffe8");   // an emerald, cut differently
+      for (const [a, b] of [[11, 0], [14, 2], [11, 3]]) { r(a, at(12) - 2 + b, 2, 2, "#d8d2c0"); r(a, at(12) - 2 + b, 1, 1, "#fffaf0"); }   // three pearls, one gone
+      r(12, at(12) + 3, 1, 1, "#3a2808");
+      solid((i, j) => (i - 68) ** 2 + (j - at(68)) ** 2 <= 3.2, ["#3a1450", "#6a2a8a", "#b07ad0"], "#1a0828", 0);   // an amethyst
+      solid(box(60, top(62) + 3, 5, 8, 0), ["#6e5216", "#9a7a30", "#b89a58"], "#4a3208", .1);   // a patch, riveted over a split
+      for (const [a, b] of [[61, 4], [63, 4], [61, 9], [63, 9]]) r(a, top(62) + b, 1, 1, "#e8e0c8");
+      for (const [a, b] of [[19, 9], [20, 10], [46, 10], [47, 11], [33, 4]]) r(a, top(a) + b, 1, 1, "#6a4a10");   // dents and scratches
+      r(39, 10, 1, 1, "#fff6c8"); r(23, 14, 1, 1, "#fff6c8"); r(8, 18, 1, 1, "#fff6c8");                            // light on the points
+      solid((i, j) => (i - 40) ** 2 + (j - 20) ** 2 <= 2.2, ["#14304e", "#2a64a0", "#8ac8f0"], "#081624", 0);       // a chip of sapphire in the middle collar
+      void hash;
+    }), 6),   // the empty rows over the points cut off
     rounds: () => art(34, 26, ({ r, solid, box }) => { for (const a of [3, 12, 21]) { solid(box(a, 8, 8, 16, 1), ["#6a4c18", "#a07a30", "#d0a858"], "#2a1c08"); solid(box(a + 1, 2, 6, 8, 3), ["#5a3a24", "#8a5a36", "#b07a4e"], "#1c120a"); r(a + 2, 10, 1, 12, "#ecd08a"); } })
   };
 
@@ -203,6 +232,12 @@
        inspectors' passages with the streets they run under. Never where you are. On floor 2, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
     const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), lay2 = $(".pp-lay"), nav = $(".pp-mapnav"), mapCase = $(".pp-mapcase"), prevMap = $(".pp-map-prev"), nextMap = $(".pp-map-next"), textures = new Map([[0, 'url("map/floor1.svg")']]); let floor = 0;
+    /* the book's cover, nine-sliced by index.html (.pp-mapcase): leather, a stitched edge and brass corners, in the
+       backpack's pixels. Twelve of them a corner; the stitches repeat every three so the edges tile. */
+    try { mapCase.style.setProperty("--cover", `url("${art(36, 36, ({ r, solid, box }) => { solid(box(0, 0, 36, 36, 3), LEATHER, "#120b07", .04);
+      for (let k = 6; k < 30; k += 3) { r(k, 3, 2, 1, "#c29a62"); r(k, 32, 2, 1, "#c29a62"); r(3, k, 1, 2, "#c29a62"); r(32, k, 1, 2, "#c29a62"); }
+      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) solid((i, j) => { const u = a ? 35 - i : i, v = b ? 35 - j : j; return u + v < 9 && u >= 0 && v >= 0 && !(u + v < 2); }, ["#6a4c18", "#a07a30", "#d0a858"], "#2a1c08", 0);
+    }).toDataURL()}")`); } catch (e) {}
     const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
     const toSheet = (F, x, y) => { const f = fit(F); return [f.x0 + (x - F.box[0]) * f.k, f.y0 + (y - F.box[1]) * f.k]; };
     function drawLow(F) {
@@ -416,5 +451,6 @@
     function blank() { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (!data.pages[i].length) { page = i; break; } } if (open === "draw") show(); }
     return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
   }
+  Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)
   root.CatacombsPapers = Papers;
 })(self);
