@@ -121,8 +121,8 @@ ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'
   ok((el.innerHTML.match(/data-skull=/g) || []).length === 120 && (el.innerHTML.match(/of 24/g) || []).length === 120, 'the skull wall renders all five rows of 24, with a count on every target');
   ok(el.innerHTML.includes('5 rows · 24 skulls in each row') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid), 'the wall states the row length and keeps the carried confession visible');
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const wallImage = readFileSync(new URL('../draw/skull-wall.png', import.meta.url));
-  ok(page.includes('url("draw/skull-wall.png") 0 0/432px 540px repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(1, 4).toString() === 'PNG', 'one continuous bone wall underlays all 120 transparent skull targets, without separate icon images');
+  const wallImage = readFileSync(new URL('../draw/skull-wall.webp', import.meta.url));
+  ok(page.includes('url("draw/skull-wall.webp") 0 0/432px 540px repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 120 transparent skull targets, without separate icon images');
   p.bag = p.bag.filter(t => t.what !== 'confession'); screens.show('wall');
   ok(!el.innerHTML.includes('Your confession:'), 'a player without the confession is not given its clue');
   for (const mode of ['crown', 'prizes', 'award']) {

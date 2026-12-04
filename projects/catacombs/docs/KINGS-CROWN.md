@@ -196,7 +196,7 @@ surveyed sheet. Place them on plate 18 when built.)
 
 #### Puzzle 1: the skull wall (medium)
 
-The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **24 skulls in each row**, numbers every skull from the left and labels each row. On a phone, swipe the wall sideways; skulls stay large enough to tap. The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.png`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Individual numbers appear only on hover or keyboard focus; they are not separate icon tiles.
+The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **24 skulls in each row**, numbers every skull from the left and labels each row. On a phone, swipe the wall sideways; skulls stay large enough to tap. The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.webp`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Individual numbers appear only on hover or keyboard focus; they are not separate icon tiles.
 
 - **What it needs:** the confession's line *by the dozen, the third row down, from the left.*
 - **The answer (this game):** the **12th skull of the 3rd row**, counted from the left.
@@ -220,7 +220,7 @@ opens the sketchbook on a clean page beside the key, and you copy it by hand. On
 the page, on a phone held sideways or a computer beside it (`body.copying` in index.html; `papers.blank()` finds the
 page). Put away gives the key the whole screen again; Step back, or Esc, puts both away.
 
-The wall is detailed, front-facing ossuary artwork (`draw/skull-wall.png`), six skulls by five repeated four times under the puzzle's transparent targets, and the key's shapes and letters are cut into the stone (a dark groove with a lit lower edge).
+The wall is detailed, front-facing ossuary artwork (`draw/skull-wall.webp`), six skulls by five repeated four times under the puzzle's transparent targets, and the key's shapes and letters are cut into the stone (a dark groove with a lit lower edge).
 
 **The confession gains a line:**
 

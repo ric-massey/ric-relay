@@ -20,7 +20,7 @@
   }
 
   /* Ric, 2026-12-03: "I want it to actually look like a wall of skulls." One continuous, front-facing ossuary,
-     built-in imagegen artwork in skull-wall.png: six skulls across and five down, repeated four times horizontally.
+     built-in imagegen artwork in skull-wall.webp: six skulls across and five down, repeated four times horizontally.
      Transparent hit areas follow those exact cells. There are no separate icon pictures or button backgrounds. */
 
   function Screens(el, H) {
