@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: a cleaner backpack</title>
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+:root{--ink:#e9dfc8;--dim:#b9ad93;--line:rgba(233,223,200,.26)}
+body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 Georgia,serif}
+main{max-width:1320px;margin:0 auto;padding:24px}
+h1{font-weight:normal;font-size:26px;margin:0 0 4px}h2{font-weight:normal;font-size:20px;margin:28px 0 6px}
+p,li{max-width:780px;color:#c9bfae}ul{padding-left:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0}.opts span{color:#9a907f;margin-right:6px}
+.opts button{font:inherit;color:#c9bfae;background:#1e1b17;border:1px solid #3a352f;padding:4px 10px;cursor:pointer}.opts button[aria-pressed=true]{color:#fff;border-color:#c9a46a}
+.now img{max-width:100%;border:1px solid #3a352f}
+/* ---- the stage: the game's own black, type and pills ---- */
+.stage{position:relative;margin:0 auto;background:#000;border:1px solid #3a352f;overflow:hidden;font:17px/1.45 "Jacques Francois",Georgia,serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 12px 22px;box-sizing:border-box;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,45%),rgba(255,236,200,.10),rgba(0,0,0,0) 46%),#000}
+.stage.laptop{width:1280px;max-width:100%;height:780px}.stage.phone{width:390px;height:780px}
+.bag{position:relative;width:min(540px,100%);aspect-ratio:200/236;filter:drop-shadow(0 18px 30px #000)}
+.bag>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.it{font:inherit;color:inherit;position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.it canvas{image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8));transition:transform .12s}
+.arm canvas{filter:drop-shadow(0 0 1px #e0b080) drop-shadow(0 3px 4px #000)}.it:hover canvas,.it:focus-visible canvas{transform:translateY(-2px)}.it:focus-visible{outline:0}
+/* a pocket: lit when it is chosen, never a box drawn round it */
+.pk::before{content:"";position:absolute;inset:6%;border-radius:3px;box-shadow:0 0 0 0 rgba(255,214,150,0);transition:box-shadow .15s,background .15s}
+.pk:hover::before,.pk:focus-visible::before{background:radial-gradient(circle at 50% 45%,rgba(255,214,150,.12),rgba(0,0,0,0) 70%)}
+.pk.on::before{background:radial-gradient(circle at 50% 45%,rgba(255,214,150,.20),rgba(0,0,0,0) 72%);box-shadow:0 0 0 2px rgba(233,200,140,.55)}
+.n{position:absolute;right:9%;top:4%;font-size:13px;line-height:1;color:var(--ink);text-shadow:0 0 3px #000,0 0 2px #000,0 1px 0 #000}
+.m{position:absolute;left:22%;right:22%;bottom:9%;height:3px;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(0,0,0,.5)}.m i{display:block;height:100%;background:#d8c49a}.m.low i{background:#c0503a}
+.cap{position:absolute;left:-6%;right:-6%;bottom:-2px;text-align:center;font-size:11px;white-space:nowrap;line-height:1.1;color:var(--dim);text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:none}
+.stage:not(.always) .cap{display:none}.always .pk .m{bottom:26%}.always .pk canvas{margin-bottom:22%}
+/* the one line under the pack: what it is, how much, and what can be done with it */
+.strip{width:min(540px,100%);min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 4px 0;box-sizing:border-box}
+.who{min-width:0}.who b{display:block;font-weight:400;font-size:20px;line-height:1.15}.who small{color:var(--dim);font-size:15px}
+.acts{display:flex;gap:6px;flex:none}
+.pill{font:inherit;color:var(--ink);background:linear-gradient(#2a241e,#16120e);border:1px solid rgba(233,210,170,.32);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,240,210,.10)}
+.pill:hover,.pill:focus-visible{border-color:rgba(233,210,170,.7)}
+.close{margin-top:2px}
+.phone .strip{flex-direction:column;align-items:stretch;gap:8px}.phone .acts{justify-content:stretch}.phone .acts .pill{flex:1;padding:0 8px}.phone .who{text-align:center}
+.menu{position:absolute;z-index:5;transform:translateX(-50%);display:grid;min-width:8.5em;background:rgba(14,11,8,.96);border:1px solid rgba(233,210,170,.32);border-radius:10px;box-shadow:0 12px 26px #000;padding:4px 0;overflow:hidden}
+.menu button{font:inherit;color:var(--ink);background:none;border:0;text-align:left;padding:9px 18px;min-height:44px;cursor:pointer}.menu button:hover,.menu button:focus-visible{background:rgba(233,210,170,.10)}
+.look{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.62)}.look[hidden]{display:none}
+.look>div{display:grid;justify-items:center;gap:10px;max-width:86%;padding:22px 26px;background:rgba(10,8,6,.94);border:1px solid var(--line);border-radius:12px;text-align:center}
+.look canvas{image-rendering:pixelated}.look p{margin:0;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.it canvas{transition:none}}
+</style></head><body><main>
+<h1>A cleaner backpack</h1>
+<p>2026-12-05. Ric: "I like the look sorta on the backpack but I think we can do better and make it nicer cleaner and
+easier to use", after "keeping it clean and minimal is important to me". Nothing in the game changes until Ric picks.
+The pictures are the game's own (<code>papers.js</code>); the pack itself is drawn again here in the same pixels.</p>
+
+<h2>What is wrong with it now</h2>
+<div class="now"><img src="backpack-now.jpg" alt="The backpack as it is in the game now: things scattered across the open pack, the bottom row sitting over the front pocket and its buckle, the crowbar a thin dark line on the right edge."></div>
+<ul>
+  <li>Things lie about the pack at slightly different heights, and the bottom row sits on the front pocket and its buckle, not in the pack.</li>
+  <li>You cannot see how full it is: the twelve places are invisible, so "the pack is full" is a surprise.</li>
+  <li>How many and how much (bones ×3, a half-burnt candle, batteries going flat) only show by hovering, one thing at a time; on a phone not at all until you tap.</li>
+  <li>The name floats over the row above and can sit on another thing; the list is a plain black box that covers half the pack on a phone.</li>
+  <li>The weapon on its loop is a thin dark line at the right edge, easy to miss; the flashlight is a small thing in a corner.</li>
+  <li>On a phone the pack sits low and small with a third of the screen empty above it.</li>
+</ul>
+
+<h2>Proposed</h2>
+<p>The same leather pack, opened a little taller. Inside, twelve <b>pockets sewn into the lining</b>, four across and three
+down, every thing in the middle of its own; an empty pocket is just an empty pocket, so how full it is shows at a glance.
+The flashlight, map, notebook and sketchbook keep the top. The weapon hangs from its loop on the side, lit like the rest.
+<b>How many</b> is a small ×3 in the pocket's corner and <b>how much is left</b> a thin line under it, so nothing needs a
+hover. Words stay off the pack (Ric: "I hate the words"): the name, and what can be done, are on <b>one line under the
+pack</b>, in the same place every time, filled in when you point at or tap a thing. Try it.</p>
+<div class="opts">
+  <div><span>Screen</span><button data-o="w" data-v="laptop" aria-pressed="true">Laptop</button> <button data-o="w" data-v="phone">Phone</button></div>
+  <div><span>What you can do</span><button data-o="a" data-v="strip" aria-pressed="true">On the line under the pack</button> <button data-o="a" data-v="menu">Dropdown under the thing</button></div>
+  <div><span>Names</span><button data-o="n" data-v="line" aria-pressed="true">Only on the line</button> <button data-o="n" data-v="always">Also under each thing</button></div>
+</div>
+<div class="stage laptop" id="stage">
+  <div class="bag" id="bag"><canvas width="200" height="236"></canvas></div>
+  <div class="strip" id="strip"><div class="who"><b></b><small></small></div><div class="acts"></div></div>
+  <button class="pill close">Close the pack</button>
+  <div class="look" hidden><div><span></span><b style="font-weight:400;font-size:22px"></b><p></p><button class="pill">Put it back</button></div></div>
+</div>
+<p style="margin-top:18px">Kept as it is: Use · Drop · Drop all · Inspect and what each does, papers tucked in the notebook
+with their tabs, B to open and close, Inspect over the pack, the light following the pointer.</p>
+</main>
+<script src="../../../projects/catacombs/draw/papers.js"></script>
+<script>
+"use strict";
+const pic = n => CatacombsPapers.picture(n);
+/* the pack, in papers.js's own way of drawing: a filled shape, a dark line, three tones lit from the upper left, a grain */
+function art(c, fn) { const x = c.getContext("2d"), w = c.width, h = c.height, hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const r = (a, b, u, v, col) => { x.fillStyle = col; x.fillRect(a, b, u, v); };
+  const solid = (inside, cols, line = "#17100b", grain = .10) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inside(i, j)) continue; const e = !inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || !inside(i, j + 1); if (e) { r(i, j, 1, 1, line); continue; } const hi = !inside(i - 2, j) || !inside(i, j - 2), lo = !inside(i + 3, j) || !inside(i, j + 3), g = hash(i, j); r(i, j, 1, 1, cols[hi ? 2 : lo ? 0 : g < grain ? 0 : g > 1 - grain ? 2 : 1]); } };
+  const box = (a, b, u, v, k = 2) => (i, j) => { const p = Math.max(a + k - i, 0, i - (a + u - 1 - k)), q = Math.max(b + k - j, 0, j - (b + v - 1 - k)); return i >= a && j >= b && i < a + u && j < b + v && p * p + q * q <= k * k + .5; };
+  fn({ r, solid, box, hash }); }
+const LEATHER = ["#5a3a22", "#7f5632", "#a87a4a"], DARK = ["#3a2416", "#54371f", "#71502f"], LINING = ["#100a07", "#1a110b", "#241810"];
+/* where things go, in the pack's own pixels (200 × 236) */
+const TOP = { torch: [24, 54, 40, 20], map: [66, 46, 30, 40], notes: [100, 44, 34, 46], draw: [138, 48, 40, 38] };
+const PK = []; for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) PK.push([27 + col * 38, 104 + row * 38, 34, 35]);
+const LOOP = [173, 90, 30, 128];
+art(document.querySelector("#bag canvas"), ({ r, solid, box, hash }) => {
+  solid(box(18, 2, 164, 44, 20), DARK, "#120b07"); for (let i = 32; i < 168; i += 5) r(i, 11, 3, 1, "#b08a58");        // the flap, thrown back
+  for (const a of [2, 176]) { solid(box(a, 100, 22, 92, 8), LEATHER); for (let j = 108; j < 186; j += 5) r(a === 2 ? 6 : 193, j, 1, 3, "#c29a62"); }   // a pocket on each side
+  solid(box(12, 30, 176, 202, 18), LEATHER);                                                                            // the body
+  solid(box(20, 40, 160, 186, 12), LINING, "#0a0604", .2);                                                              // the inside
+  r(24, 96, 152, 1, "#2e2015"); r(24, 97, 152, 1, "#0a0604");                                                          // the seam under the books
+  for (const [x, y, u, v] of PK) { solid(box(x, y, u, v, 3), ["#1f150e", "#271a11", "#302116"], "#0b0705", .07);      // a pocket sewn into the lining
+    for (let i = x + 4; i < x + u - 4; i += 3) r(i, y + 3, 2, 1, "#5b3f27"); r(x + 2, y + 6, u - 4, 1, "#120c08"); }
+  for (let i = 26; i < 176; i += 5) r(i, 228, 3, 1, "#c29a62");                                                       // the stitching round the foot
+  for (let n = 0; n < 120; n++) { const a = 14 + hash(n, 1) * 172 | 0, b = 226 + hash(n, 2) * 6 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
+  solid(box(184, 84, 12, 14, 3), DARK, "#120b07"); r(187, 88, 6, 6, "#0a0604");                                       // the weapon's loop
+});
+/* what is in it: the game's own things, with how many and how much */
+const NAME = { kit: "First aid kit", chalk: "Chalk", cells: "Batteries", matches: "Matches", skull: "A skull", bone: "A bone", cross: "A wooden cross", candle: "A candle", lantern: "Oil lantern", crowbar: "Crowbar", flashlight: "Flashlight", map: "Map", notes: "Notebook", draw: "Sketchbook" };
+const BAG = [
+  { what: "kit", left: .62, said: "most of it left", use: 1 }, { what: "chalk", left: .8, said: "40 marks left", use: 1 }, { what: "cells", n: 3, said: "three sets", use: 1 }, { what: "matches", n: 12, said: "12 in the box", use: 1 },
+  { what: "lantern", left: .18, said: "low on oil", use: 1 }, { what: "candle", left: .5, said: "half burnt", use: 1 }, { what: "bone", n: 2 }, { what: "skull" }, { what: "cross", use: 1 }];
+const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", cells: "Batteries for the flashlight.", matches: "A box of matches.", lantern: "An oil lantern.", candle: "A candle.", bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", cross: "A wooden cross.", crowbar: "A crowbar, rusted at the bend.", flashlight: "Your flashlight.", map: "The 1859 survey, folded, and the floors below.", notes: "Your notebook. Papers you find are tucked in it.", draw: "A sketchbook and a pencil." };
+const stage = document.getElementById("stage"), bagEl = document.getElementById("bag"), strip = document.getElementById("strip"), who = strip.querySelector("b"), how = strip.querySelector("small"), acts = strip.querySelector(".acts"), look = stage.querySelector(".look");
+const opt = { w: "laptop", a: "strip", n: "line" }; let chosen = null, menu = null;
+const pct = (v, of) => (v / of * 100) + "%";
+function place(el, [x, y, u, v]) { el.style.left = pct(x, 200); el.style.top = pct(y, 236); el.style.width = pct(u, 200); el.style.height = pct(v, 236); }
+function thing(t, at, pocket) {
+  const b = document.createElement("button"); b.className = "it" + (pocket ? " pk" : ""); place(b, at);
+  const c = pic(t.what === "notes" || t.what === "map" || t.what === "draw" ? t.what : t.what); const k = pocket ? .5 : t.k || .5;
+  c.style.width = pct(c.width * k, at[2]); c.style.maxHeight = "86%"; c.style.width = (c.width * k / at[2] * 100) + "%"; c.style.height = "auto"; b.append(c);
+  if (t.n > 1) { const n = document.createElement("span"); n.className = "n"; n.textContent = "×" + t.n; b.append(n); }
+  if (t.left != null) { const m = document.createElement("span"); m.className = "m" + (t.left < .25 ? " low" : ""); m.innerHTML = `<i style="width:${Math.round(t.left * 100)}%"></i>`; b.append(m); }
+  const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = (NAME[t.what] || "").replace(/^(A|An) (.)/, (m, a, c) => c.toUpperCase()); b.append(cap);
+  b.setAttribute("aria-label", NAME[t.what] + (t.n > 1 ? `, ${t.n}` : "") + (t.said ? `, ${t.said}` : ""));
+  b.onmouseenter = () => { if (!chosen) tell(t, false); }; b.onmouseleave = () => { if (!chosen) tell(null); };
+  b.onclick = e => { e.stopPropagation(); choose(t, b); };
+  bagEl.append(b); return b;
+}
+for (const [w, at] of Object.entries(TOP)) thing({ what: w === "torch" ? "flashlight" : w, k: w === "torch" ? .62 : .62, said: w === "torch" ? "in your hand" : "", use: 1, top: true }, at, false);
+BAG.forEach((t, i) => thing(t, PK[i], true));
+thing({ what: "crowbar", k: 1, said: "on the loop", arm: true }, LOOP, false).classList.add("arm");
+function tell(t, withActs) {
+  who.textContent = t ? NAME[t.what] + (t.n > 1 ? ` ×${t.n}` : "") : ""; how.textContent = t && t.said ? t.said : "";
+  acts.textContent = ""; if (!t || !withActs || opt.a !== "strip") return; for (const [a, l] of opts(t)) { const p = document.createElement("button"); p.className = "pill"; p.textContent = l; p.onclick = e => { e.stopPropagation(); act(a, t); }; acts.append(p); }
+}
+const opts = t => { const o = []; if (t.use) o.push(["use", t.top ? "Open" : "Use"]); if (!t.top) o.push(["drop", "Drop"]); if (t.n > 1 && !t.top) o.push(["all", "Drop all"]); o.push(["look", "Inspect"]); return o; };
+function choose(t, b) {
+  closeMenu(); for (const x of bagEl.querySelectorAll(".on")) x.classList.remove("on");
+  if (chosen === t) { chosen = null; tell(null); return; }
+  chosen = t; b.classList.add("on"); tell(t, true);
+  if (opt.a === "menu") { menu = document.createElement("div"); menu.className = "menu"; for (const [a, l] of opts(t)) { const m = document.createElement("button"); m.textContent = l; m.onclick = e => { e.stopPropagation(); act(a, t); }; menu.append(m); }
+    const r = b.getBoundingClientRect(), R = stage.getBoundingClientRect(); menu.style.left = (r.left + r.width / 2 - R.left) + "px"; menu.style.top = (r.bottom - R.top + 4) + "px"; stage.append(menu); }
+}
+function closeMenu() { if (menu) menu.remove(); menu = null; }
+function act(a, t) { closeMenu(); if (a === "look") { const s = look.querySelector("span"); s.textContent = ""; const c = pic(t.what); const k = Math.max(2, Math.floor(220 / Math.max(c.width, c.height))); c.style.width = c.width * k + "px"; s.append(c); look.querySelector("b").textContent = NAME[t.what]; look.querySelector("p").textContent = DESC[t.what] || ""; look.hidden = false; return; }
+  how.textContent = a === "use" ? (t.top ? "(opens it)" : "(uses it)") : a === "drop" ? "(puts one down)" : a === "all" ? "(puts them all down)" : ""; }
+look.querySelector("button").onclick = () => { look.hidden = true; };
+stage.addEventListener("click", () => { closeMenu(); chosen = null; for (const x of bagEl.querySelectorAll(".on")) x.classList.remove("on"); tell(null); });
+stage.addEventListener("pointermove", e => { const R = stage.getBoundingClientRect(); stage.style.setProperty("--mx", (e.clientX - R.left) + "px"); stage.style.setProperty("--my", (e.clientY - R.top) + "px"); });
+for (const b of document.querySelectorAll(".opts button")) b.onclick = () => { opt[b.dataset.o] = b.dataset.v; for (const x of document.querySelectorAll(`.opts [data-o="${b.dataset.o}"]`)) x.setAttribute("aria-pressed", x === b);
+  stage.classList.toggle("phone", opt.w === "phone"); stage.classList.toggle("laptop", opt.w === "laptop"); stage.classList.toggle("always", opt.n === "always"); stage.click(); };
+</script>
+</body></html>

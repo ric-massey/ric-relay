@@ -580,6 +580,7 @@ they effect the stories and what they can do how they attack everything. most ar
 ### Also open
 
 - [ ] **Cataphiles' new look** — waits on Ric: `docs/mockups/catacombs/cataphiles.html`.
+- [ ] **A cleaner backpack** — waits on Ric: `docs/mockups/catacombs/backpack.html` (2026-12-05, Ric: "I like the look sorta on the backpack but I think we can do better and make it nicer cleaner and easier to use"). Twelve pockets sewn into the lining, how many and how much shown in the pocket, the name and Use · Drop · Inspect on one line under the pack; its toggles are the questions (actions on the line or a dropdown, names on the line only or under each thing).
 - [ ] **The spiritists' table in first person** (parked 2026-12-01): the candle layer, the chairs, the resting hands,
       then the rewrite of `TABLE` in `table-play.js` (README, "What is wrong in the pictures").
 - [ ] Sound waiting on Ric: exit music; the chest cue (door/key candidates in `sounds/listen.html`); the fleeing
