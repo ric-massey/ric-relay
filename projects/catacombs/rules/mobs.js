@@ -110,7 +110,7 @@
     /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
        item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
        pranks while the pack, the map or the notebook is open. */
-    borrowed: { life: [15 * 60, 30 * 60], back: 6, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
+    borrowed: { life: [15 * 60, 30 * 60], start: 14, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: .34, quiet: 60 },
@@ -1305,26 +1305,48 @@
     }
 
     /* ---- the Borrowed (34), reworked with Ric, 2026-12-02: "he is you going crazy". Another wanderer, a normal man by
-       the look of him, except that he follows you, and only you see him. He cannot be hit, and walk through him and he
-       is not there for a few seconds. He never hurts you. For 15 to 30 minutes he messes with you: while the map is open
-       he draws on it; while you are going through something he takes what turns up before you can; while the pack is
-       open he lifts a set of batteries out and puts it on the ground; while the notebook is open he writes in it; and
-       otherwise he turns your chalk arrows round, chalks one of his own in your colour, and puts your light out. His
-       whispering is a sound. Nothing keeps him off yet (`ward`, for when something does). The page does what he does to
-       the map and the notebook, from the events; the rest is here. ---- */
+       the look of him, except that he follows you, and only you see him. He cannot be hit. He never hurts you. For 15 to
+       30 minutes he messes with you: while the map is open he draws on it; while you are going through something he
+       takes what turns up before you can; while the pack is open he lifts a set of batteries out and puts it on the
+       ground; while the notebook is open he writes in it; and otherwise he turns your chalk arrows round, chalks one of
+       his own in your colour, and puts your light out. Nothing keeps him off yet (`ward`, for when something does). The
+       page does what he does to the map and the notebook, from the events; the rest is here.
+       How he comes for you (2026-12-05, Ric: "we need to creeper him up a lot"; docs/HORROR.md, "The Borrowed"): he starts
+       `start` m back and closes in only while your light is not on him, faster with no light at all (`creep`, `dark`).
+       Your light on him and he stops and looks at you. Walk at him and he backs away from you, still facing you, a little
+       faster than you come: you never get close; with nowhere to back into he is simply not there (`cornered`). A friend
+       walking through him and he is gone. If he reaches you (`got`) he says "I got you" in your ear (`igotyou`, his voice
+       is a sound) and is gone, and he never comes for you again that game (`p.uneasy.got`), though he can for your
+       friends. His whisper grows as he comes (sound-scene.js). ---- */
     const SCRAWL = ["you are not alone", "turn around", "it's me", "I was here first", "why are you still down here", "left. no. right.", "count your batteries", "you wrote this", "he can hear you", "don't look behind you", "ha ha ha ha ha", "I like your light", "you missed a turn", "we've been here before"];
-    function borrowed(p) { const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.back, l.ray(p.x, p.y, a, 7) - .4); if (d < 2) return false;
-      state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), busy: w.now() + span(MOBS.borrowed.busy), path: [], gait: 0, steps: 0, seen: true, flip: 0, dir: 0, gone: 0, coat: Math.floor(w.rnd() * 4) }); return true; }
+    function borrowed(p) { if (p.uneasy && p.uneasy.got) return false; const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.start, l.ray(p.x, p.y, a, MOBS.borrowed.start + 1) - .4); if (d < 2) return false;
+      state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, keep: d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), busy: w.now() + span(MOBS.borrowed.busy), path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: Math.floor(w.rnd() * 4) }); return true; }
     const warded = p => !!MOBS.borrowed.ward && p.bag.some(t => t.what === MOBS.borrowed.ward);
+    // a step straight back from somebody, or as near straight back as the walls allow; null when there is nowhere to go
+    function backAway(m, l, from, s) { const a0 = Math.atan2(m.y - from.y, m.x - from.x);
+      for (const da of [0, .5, -.5, 1, -1, 1.5, -1.5]) { const a = a0 + da; if (l.ray(m.x, m.y, a, s + .35) < s + .3) continue; const q = w.settle(l, m.x + Math.cos(a) * s, m.y + Math.sin(a) * s, .2); if (q && Math.hypot(q[0] - from.x, q[1] - from.y) > Math.hypot(m.x - from.x, m.y - from.y)) return q; }
+      return null; }
+    function behind(m, p, l, r) { const a = p.look + Math.PI, d = Math.max(2, Math.min(r, l.ray(p.x, p.y, a, r + 1) - .4)); m.x = p.x + Math.cos(a) * d; m.y = p.y + Math.sin(a) * d; m.path = []; m.keep = Math.max(m.keep, d); }
     function tickBorrowed(dt) {
       const K = MOBS.borrowed;
       for (const m of state.borrowed.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until || warded(p)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
-        m.flip -= dt; if (m.flip <= 0) { m.flip = 4 + w.rnd() * 10; m.seen = w.rnd() < .6; }
-        const d = Math.hypot(p.x - m.x, p.y - m.y); m.speed = 0;
+        // a friend walks through him: he is gone (Ric, 2026-12-05)
+        if (w.players.some(q => q !== p && !q.out && !q.dead && q.level === m.level && Math.hypot(q.x - m.x, q.y - m.y) < K.friend)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
+        const d = Math.hypot(p.x - m.x, p.y - m.y); m.speed = 0; m.lit = false; m.backing = false;
         if (d < .45 && !(m.gone > w.now())) { m.gone = w.now() + K.through; events.push({ type: "through", who: p.id }); }
-        if (d > K.back && p.speed > .2) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(2.7, p.speed * 1.05)); m.speed = went / dt; m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
-        else if (d <= K.back) m.dir = Math.atan2(p.y - m.y, p.x - m.x);
-        if (d > 25) { const a = p.look + Math.PI, r = Math.min(K.back, l.ray(p.x, p.y, a, 7) - .4); m.x = p.x + Math.cos(a) * r; m.y = p.y + Math.sin(a) * r; }
+        if (d > 25) behind(m, p, l, K.start);
+        else if (!(m.gone > w.now())) {
+          const lit = w.litBy(p, m.x, m.y) > .05, dark = w.lightOf(p) <= .05, toward = p.speed > .3 && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5;
+          if (toward) { // you come at him: he backs off, facing you, a little faster than you come
+            const s = Math.max(.6, p.speed * K.flee) * dt, q = backAway(m, l, p, s);
+            if (q) { const went = Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; m.gait += went; m.speed = went / dt; m.backing = true; m.path = []; }
+            else if (d < K.cornered) { m.gone = w.now() + K.through; behind(m, p, l, K.start); events.push({ type: "borrowedgone", who: p.id }); }
+            m.keep = Math.max(m.keep, Math.hypot(p.x - m.x, p.y - m.y)); }
+          else if (lit) m.keep = Math.max(m.keep, d);   // in your light he stops and looks at you
+          else { m.keep -= (dark ? K.dark : K.creep) * dt;   // in the dark he comes
+            if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null }; p.uneasy.got = true; events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
+            if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(K.fast, p.speed + K.catch)); m.speed = went / dt; } }
+          m.lit = lit; if (!m.speed || m.backing || lit) m.dir = Math.atan2(p.y - m.y, p.x - m.x); m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
         // in the papers, or going through something: he is in there with you
         const paper = p.into ? "search" : p.busy ? p.paper : null;
         if (paper && w.now() > m.busy) { m.busy = w.now() + span(K.busy);

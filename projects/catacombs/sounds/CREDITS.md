@@ -360,6 +360,18 @@ Ric: "tbh if you could change the souldns that arent generated too that woukd be
 
 `music-exit-1.mp3`, 75 s, made with ElevenLabs' Music model (`/v1/music`) on the same plan, then levelled to -18 LUFS. Not a recording and not anybody's composition. Prompt: Slow, quiet, melancholy instrumental for the end of a horror game after escaping the catacombs into dawn: solo cello and soft felt piano, a feeling of relief and exhaustion, but with a low uneasy dissonant drone underneath that never resolves. Sparse, dark ambient, no drums, no vocals.
 
+### The Borrowed's voice, generated with ElevenLabs Voice Design (2026-12-05)
+
+`borrowed-got-1.wav`: the words "I got you", for when the Borrowed reaches you (Ric: "a guy deep gravelly voice that says
+'I got you'. Creepy scary voice"). Not a recording of anybody and not a clone: a voice designed from a description with
+ElevenLabs' voice design (`text_to_voice`), three previews, each speaking a longer line that opens "I got you. I got you...".
+The second "I got you" of the first preview (the slow, trailing one) was cut out, made mono 22.05 kHz, faded and
+levelled to -16 LUFS; the words were checked back with speech-to-text. The other takes are kept, uncommitted, in
+`sound-sources/files/elevenlabs/borrowed/`. Voice description: A very deep, old, gravelly male voice, low bass register,
+rough and cracked like a throat full of grit and dust, slow and breathy, speaking very close to the listener's ear in a
+hushed, menacing, almost-whisper. Sinister and quietly pleased with itself, a man who has been following someone in the
+dark for a long time. Dry, intimate, no reverb, no theatrical villain growl, no accent.
+
 ### Candidates, not in the game (in `sounds/generated/candidates/`, for the listening room)
 
 | File | Length | Prompt |

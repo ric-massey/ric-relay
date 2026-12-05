@@ -76,7 +76,7 @@
   files("rung", 3); files("tin-land", 2); files("cloth", 2);
   /* Generated with ElevenLabs Sound Effects (docs/AI-SOUND-BRIEF.md, 2026-12-04, Ric: "Straight in" for the playtest):
      one take each, wired into play before Ric has picked; prompts in sounds/CREDITS.md and the gitignored log.json. */
-  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty", "knocked-down", "get-up", "lantern-lit", "hooded-sting", "lady-sting", "body-fall", "punch", "swing", "grit", "hurt", "squeeze-exhale", "pack-walk", "pack-run", "plaque-stone", "skull-tap", "pistol-shot", "rifle-shot", "revolver-shot", "hit-blade", "hit-blunt", "hit-sledge", "water-flow", "skeleton-idle"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty", "knocked-down", "get-up", "lantern-lit", "hooded-sting", "lady-sting", "body-fall", "punch", "swing", "grit", "hurt", "squeeze-exhale", "pack-walk", "pack-run", "plaque-stone", "skull-tap", "pistol-shot", "rifle-shot", "revolver-shot", "hit-blade", "hit-blunt", "hit-sledge", "water-flow", "skeleton-idle", "borrowed-got"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   /* docs/MUSIC.md (2026-12-04, Ric: "i mean really do 1-7"): two more takes of every scare, so a second game does not
      sound like the first (6); the chase riser in three takes (3); the two layers of the threat drone (2); the crypt's
      swell under the torches (5); and the exit track, made with ElevenLabs Music (4). */
@@ -125,6 +125,8 @@
   configure("cart-creak ankou-fiddle", { far: 60, critical: true });
   configure("choir-song priest-song priest-reversed", { far: 40 });
   configure("borrowed-whisper wax-music-box", { own: true });
+  configure("borrowed-whisper", { far: 30, gain: .55, about: "The Borrowed whispering: barely there far off, at your ear when he reaches you (sound-scene.js)." });
+  configure("borrowed-got", { own: true, critical: true, far: 8, gain: .9, tail: true, about: "The Borrowed reaching you: a deep, gravelly man's voice, close, saying \"I got you\"." });
   configure("reader-whisper", { far: 12, gain: .20, filter: 1500 });
   configure("operator-breathing phone-nobody", { own: true, filter: 1200 });
   configure("operator-hum", { gain: .055 }); configure("switchboard", { gain: .10 });
@@ -296,6 +298,7 @@
     function event(e, world) {
       const p = listener(), cue = CUES[e.name] || {};
       if (!p) return;
+      if (e.type === "igotyou") { if (e.who === p.id) play("borrowed-got", p.x, p.y, p.level); return; }
       if (e.type === "sound") { if (e.who == null ? !cue.own : e.who === p.id) play(e.name, e.x, e.y, e.level); return; }
       if (e.type === "step") {
         const actor = world.players.find(p => p.id === e.who);

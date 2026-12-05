@@ -804,7 +804,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
   sins." The key and its prize wait on TODO 15.
-- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. While your pack,
+- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. How he comes for you, and "I got you", since 2026-12-05: "The Borrowed comes for you". While your pack,
   map or notebook is open (`paper`, sent by the page) or you are searching, he is in there with you: he snatches from
   what you are searching, lays your batteries at your feet, draws on your map (`papers.scribble`) or writes in your
   notebook (`papers.scrawl`). He lasts 15 to 30 minutes. Nothing keeps him away yet; `MOBS.borrowed.ward` is the place
@@ -1036,8 +1036,8 @@ The ones who come to you alone, each seen by nobody else:
   unhurt, a long way from anybody, and two times in five there is something good there. Stop following and in a minute
   it gives up. Not to be confused with the far light that goes out, which is one of the small things.
 - **The Borrowed** (34): you (alone, the one you know is you), but his arm swings with the leg on the same side, which is
-  how to tell (`same` in `person2d.js` flips the arms' swing). He follows a few metres behind, stops when you stop, and
-  is there to see about half the time. Now and then he turns one of your chalk arrows round or puts your light out.
+  how to tell (`same` in `person2d.js` flips the arms' swing). He follows behind and comes closer in the dark (since
+  2026-12-05; "The Borrowed comes for you" has how). Now and then he turns one of your chalk arrows round or puts your light out.
   Swing at him and he is not there. After twenty to thirty minutes he is gone. His whispering now plays only to his target.
 - Their close-ups (53, 27) are copied in with the rest.
 
@@ -1849,6 +1849,26 @@ recordings to be generated again too, then for the Seven to be made again. What 
 - **The camera** opens at 10 m and goes in to 5 (above, "the camera").
 - **Going in again with a full pack** leaves the last thing packed at the shaft's foot when nothing else can go: since
   papers are tucked in the notebook, a pack of crosses went four places over (`restock`).
+
+## The Borrowed comes for you (2026-12-05)
+
+Ric: "we need to creeper him up a lot", with the rules below; the research is docs/HORROR.md, "The Borrowed". All of it
+is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
+
+- **He starts 14 m back** (`start`) and **closes in only while your light is not on him**: 0.1 m a second with your
+  back to him (`creep`), 0.3 with no light at all (`dark`). Through the rest he keeps pace with you.
+- **Your light on him and he stops and looks at you** (`m.lit`; the light has to reach him: a flashlight reaches 5 m, so
+  far off he is only a shape coming to the edge of your beam).
+- **Walk at him and he backs away, still facing you**, 1.2× as fast as you come (`flee`, `backAway`). You never get
+  closer. With nowhere to back into, he is simply not there and is behind you again (`cornered`).
+- **A friend walking through him and he is gone** (`friend`, the event `borrowedgone`).
+- **His whisper grows as he comes**: the cue reaches 30 m and is cubed on top of the usual fall-off
+  (`sound-scene.js`), so far off it is barely there and the last few metres do most of the rising.
+- **If he reaches you** (within 0.8 m, unlit) a deep, gravelly man's voice says **"I got you"** in your ear
+  (`borrowed-got`, generated, `sounds/CREDITS.md`), and he is gone. **He never comes for you again that game**
+  (`p.uneasy.got`, saved with the player), though he can for your friends. He still never hurts you.
+- His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
+  now also how he gets closer faster.
 
 ## Stamina, dying, and the eraser (2026-12-03)
 

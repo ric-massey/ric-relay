@@ -97,6 +97,30 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   p.busy = false; p.paper = null; Object.assign(m, { x: p.x, y: p.y, gone: 0 }); g.take(); M.tick(1 / 60); ok(m.gone > g.time && g.take().some(e => e.type === 'through'), `walk through him and he is not there for ${MB.borrowed.through} s`);
   ok(MB.borrowed.ward === null, 'and nothing keeps him away yet (Ric: "leave it open for when i get one")'); }
 
+/* ---- the Borrowed coming for you (Ric, 2026-12-05): closer in the dark, still in your light, backing off as you come,
+   gone when a friend walks through him, and "I got you" once, after which he never comes for you again ---- */
+{ const { g, p, M, MB } = fresh(); const K = MB.borrowed; ok(M.visitUneasy(p, 'borrowed'), 'he comes'); const m = M.state.borrowed[0];
+  const run = (s, each) => { for (let t = 0; t < s && M.state.borrowed.includes(m); t += 1 / 30) { if (each) each(); M.tick(1 / 30); } };
+  Object.assign(p, { speed: 0, vx: 0, vy: 0 }); const d0 = () => Math.hypot(p.x - m.x, p.y - m.y);
+  // your light on him (within the beam's reach): he stops and looks at you
+  p.look = Math.atan2(m.y - p.y, m.x - p.x); { const r = Math.min(d0(), g.reachOf(p) - 1.5); Object.assign(m, { x: p.x + Math.cos(p.look) * r, y: p.y + Math.sin(p.look) * r, keep: r, path: [] }); } const a = d0(); run(20); ok(m.lit && Math.abs(d0() - a) < .05 && Math.abs(Math.cos(m.dir - Math.atan2(p.y - m.y, p.x - m.x)) - 1) < 1e-6, `in your light he does not come a step (${a.toFixed(2)} → ${d0().toFixed(2)} m) and he is looking at you`);
+  // your back to him, light on: he comes, slowly
+  p.look += Math.PI; const k0 = m.keep; run(10); ok(!m.lit && m.keep < k0 - K.creep * 9, `your back to him, he comes (${k0.toFixed(1)} → ${m.keep.toFixed(1)} m in 10 s)`);
+  // walk at him: he backs off, facing you, and you never get closer
+  p.look = Math.atan2(m.y - p.y, m.x - p.x); const b = d0(); let least = b;
+  run(3, () => { const u = Math.atan2(m.y - p.y, m.x - p.x), xy = g.settle(g.levels[p.level], p.x + Math.cos(u) * 1.4 / 30, p.y + Math.sin(u) * 1.4 / 30); if (xy) [p.x, p.y] = xy; Object.assign(p, { speed: 1.4, vx: Math.cos(u) * 1.4, vy: Math.sin(u) * 1.4, look: u }); least = Math.min(least, d0()); });
+  ok(least > Math.min(b, K.cornered) - .1 || m.gone > g.time, `walk at him and he backs away (closest ${least.toFixed(2)} m from ${b.toFixed(2)})`);
+  Object.assign(p, { speed: 0, vx: 0, vy: 0 });
+  // no light at all: he comes faster, and when he reaches you he says it, and is gone for good
+  p.lamp = false; g.take(); const k1 = m.keep; run(1); ok(k1 - m.keep > K.dark * .9, 'in the dark he comes faster');
+  run(120); const ev = g.take(); ok(!M.state.borrowed.includes(m) && ev.some(e => e.type === 'igotyou' && e.who === p.id) && p.uneasy.got, '"I got you", and he is gone');
+  ok(!M.visitUneasy(p, 'borrowed'), 'and he never comes for you again that game');
+  // a friend: he can come for them, and walking through him ends it
+  const q = g.join ? g.join() : null;
+  if (q) { Object.assign(q, { level: p.level, x: p.x, y: p.y, out: false, dead: 0, look: p.look, lamp: true, charge: 1, uneasy: { due: Infinity } }); ok(M.visitUneasy(q, 'borrowed'), 'he can still come for your friend');
+    const n = M.state.borrowed.find(o => o.who === q.id); Object.assign(p, { x: n.x, y: n.y }); g.take(); M.tick(1 / 30); ok(!M.state.borrowed.includes(n) && g.take().some(e => e.type === 'borrowedgone'), 'and you walking through him makes him gone'); }
+  else ok(false, 'a second player can join'); }
+
 /* ---- a swing that reaches nothing changes nothing, whoever is about (aim's dry run) ---- */
 { const { g, p, M } = fresh(); M.seat(); for (let k = 0; k < 600; k++) { p.charge = 1; p.hp = 1; g.tick(1 / 10, {}); }
   M.visit(p, 'buried'); M.visitUneasy(p, 'red'); M.visitUneasy(p, 'borrowed');

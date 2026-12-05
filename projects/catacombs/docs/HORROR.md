@@ -379,3 +379,59 @@ empty coffin, the hunt that comes and goes. What changed: the tick is gone (a cl
 answer breaks the pattern, silence is carried by the room tone, the reveal is silent, the King gets one jump scare
 (when he first reaches you), and the one-time scares are private. None of it is tested on a player yet, and the only
 real test is somebody playing it who does not know what is coming.
+
+## The Borrowed (2026-12-05)
+
+Ric: "For the guy who follows you and is invisible to your friends we need to creeper him up a lot", with his rules
+(closer in the dark, stopped and looking at you in your light, backing away so you never get close, gone when a friend
+walks through him, a whisper that grows as he comes, and "I got you" when he reaches you, once a game), then "make sure to
+study what makes things scary". **His rules are built** (README, "The Borrowed comes for you"). What was read, and the
+ideas below that are **not built**: they wait on Ric.
+
+### Sources read (search summaries, not full papers)
+
+- Neuhoff and colleagues on the **auditory looming bias**: an approaching sound is heard as nearer and faster than the
+  same sound going away, a threat response seen in monkeys too, and stronger in people who are less fit to get away.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC5256440 · https://link.springer.com/doi/10.1186/s41235-016-0017-4 ·
+  https://www.cmu.edu/dietrich/psychology/shinn/publications/pdfs/2017/2017pnas_baumgartner.pdf
+- **P.T.'s Lisa**: a hack showed she was behind the player for the whole game, close enough that her sounds were really
+  next to you, and turning round made her vanish. The scare most people remember is the line "look behind you", which
+  only confirms what they had already been feeling. https://www.avclub.com/pt-10-year-anniversary-look-behind-you-explained ·
+  https://www.gamesradar.com/uk/a-pt-camera-hack-reveals-lisa-is-always-behind-you-and-its-absolutely-terrifying
+- **Slender**: minutes of nothing before anything comes, random appearances instead of scripted ones (its author's
+  reaction against Amnesia's scripting), and sound doing more than the picture.
+  https://gamedev.net/articles/game-design/game-design-and-theory/taking-slender-apart-an-introduction-to-horror-games-r3030/ ·
+  https://gamestudies.org/2102/articles/dudek
+- **Sensed presence** (the "third man"): the feeling that somebody is close by. Blanke's lab produced it in ordinary people
+  by putting a delay between their own movement and the touch they felt from it; it also comes with isolation,
+  exhaustion and the dark. https://www.scientificamerican.com/article/the-sensed-presence-effect/ ·
+  https://bps.org.uk/psychologist/mind-can-go-so-far-creating-phantom-others · https://en.wikipedia.org/wiki/Third_man_factor
+
+### What it says about him
+
+- **The whisper is the right instrument.** Sound coming closer is a threat the body reads before the mind does (looming
+  bias). So the whisper rises steeply, not evenly: far off it is under everything, and the last few metres are most of
+  the rise (`sound-scene.js`).
+- **He is a feeling first, a man second.** Lisa and the third man both say the same: the presence is stronger than the
+  sight. The beam reaches 5 m and he starts 14 m back, so for a while he is only a whisper; when he is seen, he is
+  already close.
+- **Never being able to reach him** is what makes him not a monster but something wrong. Something you can walk up to
+  can be dealt with (finding 3, mastery kills fear); something that backs away, facing you, cannot.
+- **Once a game** keeps it from turning into a meter to manage (finding 12, and A Quiet Place in the section above).
+
+### Ideas, not built (Ric to choose)
+
+1. **His steps a beat behind yours.** Blanke's presence came from a delay between your own movement and its echo. His
+   footsteps, played to you alone, landing about a sixth of a second after each of yours (the thing already does this
+   for its follow), and stopping a beat after you stop. Of all of these, this one comes most directly from the research.
+2. **The whisper stops dead when your light finds him.** He stares in silence; turn away and it starts again, nearer.
+   Silence as the hit, as at the crypt's coffin.
+3. **Your light falters near him.** Inside 2 m in the dark, your flashlight flickers once when you go to turn it on:
+   the thing you rely on fails just when you reach for it (finding 6).
+4. **What he leaves after "I got you".** Nothing hurts you, but something stays: an arrow in your own chalk on the wall
+   beside you, pointing at where you stand, or "I got you" in your notebook in your own hand. Proof it happened, found
+   after.
+5. **Your friends see his prints.** They cannot see him, but a second set of prints follows yours, a few steps behind,
+   and stops where you stop. That turns his "only you see him" into something the group argues about.
+6. **Sometimes he is not there when you turn.** On some turns, maybe one in four, the beam finds an empty passage, and
+   the whisper goes on. Uncertainty is the dial (Aarhus); a rule that always holds turns into a rule people play.

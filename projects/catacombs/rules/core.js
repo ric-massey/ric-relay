@@ -1016,7 +1016,7 @@
     var mobs = Mobs ? Mobs.create({ crown: () => crown, follow, RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, beamOff, beamOn, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
-      ripples, lightOf, topSpeed,
+      ripples, lightOf, topSpeed, litBy,
       /* the light in hand has gone flat (not switched off): what the one who hums waits for */
       flat: p => beams(p) && p.lamp && cellOf(p) <= 0 && !p.out,
       lightsNear: (p, r) => lights(p).some(o => o.i > .1 && Math.hypot(o.x - p.x, o.y - p.y) < r),

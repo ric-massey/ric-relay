@@ -193,7 +193,10 @@
           const key = "priest:" + m.level + ":" + m.x;
           if (!signals.has(key) && Math.hypot(p.x - m.x, p.y - m.y) < 18) { signals.add(key); point("priest-bell", m); }
         }
-        if (kind === "borrowed" && m.who === p.id) loop("borrowed-whisper", m, id + ":whisper", .45);
+        // his whisper: barely there far off, at your ear when he is on you (Ric, 2026-12-05). The cue already falls off
+        // straight with distance; the cube on top makes the last few metres do most of the rising, the way a thing
+        // coming closer is heard to (Neuhoff's looming bias, docs/HORROR.md "The Borrowed").
+        if (kind === "borrowed" && m.who === p.id) { const c = Math.max(0, 1 - Math.hypot(p.x - m.x, p.y - m.y) / 30); loop("borrowed-whisper", m, id + ":whisper", .05 + .95 * c * c * c); }
         if (kind === "acolytes" && phase === "round") loop("acolyte-cry", m, id + ":cry", .5);
         if (kind === "voisin") loop("voisin-music", m, id + ":harpsichord", .5);
         if (kind === "lady") loop("lady-hum", m, id + ":hum", .5);
