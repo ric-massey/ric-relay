@@ -17,7 +17,8 @@ except the ones i said".
 - **The sound backlog and every source link: [docs/SOUND-CHECKLIST.md](docs/SOUND-CHECKLIST.md).**
 - **The boy who learns the player: [docs/ADAPTIVE-BOY.md](docs/ADAPTIVE-BOY.md)** (2026-12-05): Ric's
   design brief for a boy who tests voices and learns from encounters with him and other mobs,
-  using pursuit or retreat to lead a player toward a room of children. Design only.
+  using pursuit or retreat to lead a player toward a room of children. His memory lasts across
+  games and ignoring him is the escape (decided the same day). Design only.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
 terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is

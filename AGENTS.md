@@ -934,8 +934,9 @@ nobody had linked was a page nobody could find.
 - **`projects/catacombs/docs/ADAPTIVE-BOY.md` records Ric's adaptive boy design** (2026-12-05,
   "Make a file of what I want it to do"): a laughing boy calling for his mom learns from each
   player's reactions to him, his voices and other mobs, then uses pursuit or retreat to lead
-  them toward a room of children. Design only; the room's outcome and memory lifetime are
-  undecided. Keep the requested behavior distinct from the brief's implementation suggestions.
+  them toward a room of children. Design only. Decided the same day: his memory lasts across games
+  (follow him once, and running from him next time still ends in the room), the steering should
+  go unnoticed, and ignoring him is the one real escape. The room's outcome is undecided. Keep the requested behavior distinct from the brief's implementation suggestions.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
