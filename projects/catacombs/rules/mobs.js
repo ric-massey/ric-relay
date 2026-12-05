@@ -707,8 +707,11 @@
       const fast = now() - b.hot < 4 ? Math.min(KING.rush, MOBS.cataphile.slower * w.topSpeed(h)) : KING.stalk;
       if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
       if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
-        w.hurt(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; b.menace += 6; scared(h);
-        if (!b.reached) { b.reached = true; closeup(h, 45); } }
+        w.hurt(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
+        if (!b.reached) { b.reached = true; closeup(h, 45); }
+        /* one blow and he goes, Alien's way: a visit from him can never kill (a blow is 36%), and he is back 35 to 70 s
+           later. Ric, 2026-12-04: "i dont want sydney to die too much" */
+        Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); }
     }
     // not `walk`: that name is the buried man's and the wax man's (above), and a second declaration replaced theirs
     function kingWalk(b, gx, gy, v, dt, straight) {

@@ -1293,7 +1293,8 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   - *The hunt* (`tickKing`): he comes up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
     is also how he follows up a shaft, `kingclimbs`, rungs below yours), stalks at .95 m/s, rushes only what he hears
     running within 18 m or sees within 9 m, never past 85% of the carrier's top speed, backs off after 24 s near
-    (`menace`) and comes back 35 to 70 s later. Struck, he goes down a few seconds. If the carrier dies he goes to the
+    (`menace`), or at once after landing one blow, and comes back 35 to 70 s later: a blow is 36%, so one visit
+    never kills (Ric, 2026-12-04: "i dont want sydney to die too much"). Struck, he goes down a few seconds. If the carrier dies he goes to the
     crown and takes it home: twelve seconds later the lid grinds shut (`lidshut`), the torches are lit again, and the
     crown is back in the coffin.
   - *Sound* (`sounds.js` `or`, `sound-scene.js`): within 25 m of him the room tone, drips and music drop out, and when he
@@ -1310,8 +1311,10 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     the wall's skulls knock when pressed, the pack rustles while you walk, running water flows where the floor is
     water, a skeleton standing near clicks, and the hooded men's and White Lady's close-ups have stings. Not wired, by
     Ric's earlier call that crawling and squeezing share one drag: `crawl` and `coat-scrape` (made, in the gitignored
-    downloads). Not made: the footsteps (batch E, so the feel of walking does not change without Ric listening),
-    `skeleton-run`, `chest-open` (the chest waits on his pick) and the exit music. Credited with prompts in
+    downloads). The footsteps (all of batch E) and `skeleton-run` are made as listening-room candidates only
+    (`CANDIDATES` in `sounds.js`, files in `sounds/generated/candidates/`, a Generated and a Now button each), so the
+    feel of walking does not change until Ric picks. The listening room shows the generated cues with one "GEN"
+    source (until 2026-12-04 evening a generated cue with no library row stopped the page loading). Not made: `chest-open` (the chest waits on his pick) and the exit music. Credited with prompts in
     `sounds/CREDITS.md`. Retakes are by Ric's ear.
   - *Later the same day*: the confession's lines turn sideways toward him ("Shut it behind you", "He swore the knocking
     was the water", "Take nothing from him"), the last letter asks whether the coffin was empty when you left, the third

@@ -138,7 +138,7 @@
       timers.push(setTimeout(finish, 6800));
     } else {
       if (foot(cue)) step(); else engine.play(cue, null, null, 0, 1, !!S.CUES[cue].loop);
-      const duration = Math.max(...library.clips.filter(c => c.cue === cue).map(c => c.output_duration || c.duration / c.rate));
+      const duration = Math.max(...library.clips.filter(c => c.cue === cue).map(c => c.output_duration || c.duration / c.rate)) || 5;   // a generated take has no library row
       timers.push(setTimeout(finish, (S.CUES[cue].loop ? 8 : duration + .3) * 1000));
     }
   }
@@ -173,9 +173,14 @@
     fields.append(rating, note); details.append(fields); card.append(details); parent.append(card);
     const record = { id, name, card, plays, details, sourceId, files: [] }; cards.push(record); return record;
   }
+  /* Generated takes (sounds.js GENERATED; docs/AI-SOUND-BRIEF.md) have no recording in the build's library: one source
+     stands for all of them, and their prompts are in CREDITS.md. A generated take that replaced a recording keeps the
+     recording's card, with the take as its clip. */
+  library.sources.GEN = { title: "Generated from a text prompt (prompts in CREDITS.md)", creator: "ElevenLabs Sound Effects", source_url: "CREDITS.md", license: "ElevenLabs terms, Creator plan", license_url: "https://elevenlabs.io/terms-of-use" };
+  const generated = file => file.startsWith("generated/");
   const cueNames = Object.keys(S.FILES).sort((a, b) => category(a).localeCompare(category(b)) || a.localeCompare(b));
   for (const cue of cueNames) {
-    const clips = library.clips.filter(c => c.cue === cue), row = makeCard("cue-" + cue, title(cue), purpose(cue), category(cue), clips[0].source, $("game"));
+    const clips = library.clips.filter(c => c.cue === cue), row = makeCard("cue-" + cue, title(cue), S.FILES[cue].every(generated) ? (S.CUES[cue].about ? S.CUES[cue].about + ". " : "") + "A generated take, one of one, playing in the game now." : purpose(cue), category(cue), S.FILES[cue].every(generated) ? "GEN" : clips[0].source, $("game"));
     button("Game mix", title(cue) + " game mix", row.plays, b => playGame(cue, b)).classList.add("mix");
     if (cue === "choir-prayer-1") button("All seven", "All seven urgent Choir prayers", row.plays, async b => {
       if (!begin(b, "All seven urgent Choir prayers")) return;
@@ -187,7 +192,7 @@
     for (const [i, file] of S.FILES[cue].entries()) {
       row.files.push(file); button("Clip " + (i + 1), title(cue) + " clip " + (i + 1), row.plays, b => playFile(file, title(cue) + " · clip " + (i + 1), b));
       const info = clips.find(c => c.file === file), detail = document.createElement("p"); detail.className = "file";
-      detail.textContent = file + " · " + info.duration.toFixed(2) + " s source cut" + (info.member ? " · " + info.member : ""); row.details.append(detail);
+      detail.textContent = info ? file + " · " + info.duration.toFixed(2) + " s source cut" + (info.member ? " · " + info.member : "") : file + " · generated, one take"; row.details.append(detail);
     }
   }
   for (const candidate of library.candidates) {
@@ -195,6 +200,12 @@
     const row = makeCard("candidate-" + id, name, candidate.group === "inventory" ? "From artisticdude's Inventory Sound Effects. Applicable cloth, leather and metal takes are used in game; coin/trade sounds remain audition choices." : candidate.group === "whimper" ? "A rough cataphile running off after you hit him. Whole recording; mark the one you want and it gets cut to fit." : candidate.group === "cloth" ? "Fabric candidate from the pack. Compare with the game's short cloth cuts." : "Numbered door/key candidate. Mark the one you want for opening a chest.", "candidates", candidate.source, $("candidates"));
     row.files.push(candidate.file); button("Play clip", name + " candidate", row.plays, b => playFile(candidate.file, name + " · candidate", b));
     const detail = document.createElement("p"); detail.className = "file"; detail.textContent = candidate.member; row.details.append(detail);
+  }
+  // generated footstep takes to compare with what plays now (sounds.js CANDIDATES), each beside a button for the game's own
+  for (const g of S.CANDIDATES || []) {
+    const name = "Generated · " + title(g.cue), row = makeCard("candidate-gen-" + g.cue, name, "A generated take (AI-SOUND-BRIEF.md) to compare with " + (S.FILES[g.cue] ? "the game's " + title(g.cue) + ", which plays now" : "nothing: the game has no " + title(g.cue) + " yet") + ". It is a run of steps; the chosen one is cut into single steps.", "candidates", "GEN", $("candidates"));
+    row.files.push(g.file); button("Generated", name, row.plays, b => playFile(g.file, name, b));
+    if (S.FILES[g.cue]) button("Now", title(g.cue) + " as it plays now", row.plays, b => playGame(g.cue, b, foot(g.cue)));
   }
   function filter() {
     const query = $("search").value.trim().toLowerCase(), group = $("group").value; let game = 0, candidates = 0;

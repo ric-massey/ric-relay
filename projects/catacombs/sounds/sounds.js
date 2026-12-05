@@ -79,6 +79,10 @@
   for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty", "knocked-down", "get-up", "lantern-lit", "hooded-sting", "lady-sting", "body-fall", "punch", "swing", "grit", "hurt", "squeeze-exhale", "pack-walk", "pack-run", "plaque-stone", "skull-tap", "pistol-shot", "rifle-shot", "revolver-shot", "hit-blade", "hit-blunt", "hit-sledge", "water-flow", "skeleton-idle"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
+  /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
+     skeleton): every footstep made again, because Ric said "alot of them bother me" without saying which. The listening
+     room shows them as candidates; one goes into play only when Ric picks it. */
+  const CANDIDATES = ["dust-walk", "dust-run", "dust-careful", "stone-walk", "stone-run", "stone-careful", "concrete-walk", "concrete-run", "concrete-careful", "mud-walk", "mud-run", "mud-careful", "mud-pull", "water-walk", "water-run", "water-careful", "water-in", "water-out", "wet-boots-stone", "run-stop", "thing-step", "buried-step", "wax-step", "acolyte-step", "hooded-step", "demon-step", "ankou-step", "operator-steps", "operator-run", "red-step", "mare-step", "wisp-step", "seven-legs", "skeleton-run"].map(cue => ({ cue, file: `generated/candidates/${cue}-1.wav` }));
   // the recordings as the build made them, before a generated take replaces a weak one (body-fall, punch, swing, grit, hurt)
   const RECORDED = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, v.slice()]));
   Object.assign(FILES, GENERATED);
@@ -336,5 +340,5 @@
     function readScene(world, dt) { observedWorld = world; if (titleOn) { keep([]); return; } if (scene) scene.read(world, dt); }
     return { play, keep, tick, event, unlock, stop, active, setVolume, title, scene: readScene, S: { CUES, FILES, EVENTS } };
   }
-  root.CatacombsSounds = { CUES, FILES, RECORDED, GENERATED, EVENTS, create };
+  root.CatacombsSounds = { CUES, FILES, RECORDED, GENERATED, CANDIDATES, EVENTS, create };
 })(typeof self !== "undefined" ? self : this);

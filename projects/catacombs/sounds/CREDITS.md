@@ -200,3 +200,42 @@ Not recordings: each was generated from the text prompt below with ElevenLabs' S
 | `hit-sledge-1.wav` | 1.5 s | A sledgehammer smashing into a body, huge heavy impact, the man thrown to the floor |
 | `water-flow-1.wav` | 5 s loop | Water running steadily along a channel in a stone tunnel, quiet trickle and gurgle, some distance away |
 | `skeleton-idle-1.wav` | 3 s loop | A standing skeleton swaying, faint irregular clicks of loose bones and a jaw chattering, close |
+
+### Candidates, not in the game (in `sounds/generated/candidates/`, for the listening room)
+
+| File | Length | Prompt |
+|---|---|---|
+| `candidates/dust-walk-1.wav` | 4.0 s | Footsteps in leather boots walking on dusty limestone grit in a quiet tunnel, soft crunch, 5 steps |
+| `candidates/dust-run-1.wav` | 3.0 s | Running footsteps in boots on dusty limestone grit, quick crunches, 6 steps |
+| `candidates/dust-careful-1.wav` | 4.0 s | Slow careful footsteps in leather boots on dusty limestone grit, light heel-to-toe, 4 steps |
+| `candidates/stone-walk-1.wav` | 4.0 s | Footsteps in leather boots walking on bare limestone floor in a quiet tunnel, solid soft contacts, 5 steps |
+| `candidates/stone-run-1.wav` | 3.0 s | Running footsteps in boots on a limestone tunnel floor, sharp contacts, 6 steps |
+| `candidates/stone-careful-1.wav` | 4.0 s | Slow careful footsteps in leather boots on bare limestone, quiet, 4 steps |
+| `candidates/concrete-walk-1.wav` | 4.0 s | Footsteps in boots on a concrete bunker floor, hard with a slight reflection, 5 steps |
+| `candidates/concrete-run-1.wav` | 3.0 s | Running in boots on concrete in a narrow bunker corridor, sharp short echo, 6 steps |
+| `candidates/concrete-careful-1.wav` | 4.0 s | Slow careful footsteps in boots on a concrete bunker floor, quiet, 4 steps |
+| `candidates/mud-walk-1.wav` | 4.0 s | Walking in boots through thick sticky mud, wet suction as each boot lifts, 4 steps |
+| `candidates/mud-run-1.wav` | 3.0 s | Running in boots through thick mud, heavy wet slaps and squelches, 5 steps |
+| `candidates/mud-careful-1.wav` | 4.0 s | Slow careful steps through thick sticky mud in boots, wet suction, 3 steps |
+| `candidates/mud-pull-1.wav` | 2.0 s | A single boot pulled free of thick sucking mud, wet squelch and release |
+| `candidates/water-walk-1.wav` | 4.0 s | Wading in boots through shin-deep water in a stone tunnel, sloshing, 4 steps |
+| `candidates/water-run-1.wav` | 3.0 s | Running through shin-deep water in boots, big splashes, 5 steps |
+| `candidates/water-careful-1.wav` | 4.0 s | Slow careful wading through shin-deep still water, gentle sloshing, 3 steps |
+| `candidates/water-in-1.wav` | 2.0 s | Stepping from dry stone into shin-deep water in boots, one splash then a slosh |
+| `candidates/water-out-1.wav` | 2.0 s | Stepping out of shin-deep water onto dry stone in boots, dripping, wet squelch |
+| `candidates/wet-boots-stone-1.wav` | 4.0 s | Wet squelching boots walking on dry stone after leaving water, 5 steps |
+| `candidates/run-stop-1.wav` | 1.5 s | A runner in boots skidding to a stop on gritty stone, short scrape and scuff |
+| `candidates/thing-step-1.wav` | 4.0 s | A large unseen creature moving on all fours on stone, heavy hands and clawed feet, uneven, 5 steps |
+| `candidates/buried-step-1.wav` | 4.0 s | A man made of mud and stone walking, heavy wet crumbling footfalls, grit falling, 4 steps |
+| `candidates/wax-step-1.wav` | 4.0 s | A wax figure walking stiffly on stone, soft heavy waxy thuds, slight squeak, 4 steps |
+| `candidates/acolyte-step-1.wav` | 4.0 s | Bare feet walking on cold stone, soft slaps, 5 steps |
+| `candidates/hooded-step-1.wav` | 4.0 s | A man in heavy robes and boots walking slowly on stone, robe swishing, 4 steps |
+| `candidates/demon-step-1.wav` | 4.0 s | Something huge with hooves walking on stone, heavy hard clops and scrapes, 4 steps |
+| `candidates/ankou-step-1.wav` | 4.0 s | An old man in wooden clogs walking slowly on stone, hollow knocks, 4 steps |
+| `candidates/operator-steps-1.wav` | 4.0 s | Work boots walking on a concrete floor, steady, 5 steps |
+| `candidates/operator-run-1.wav` | 3.0 s | Work boots running on concrete, fast and heavy, 6 steps |
+| `candidates/red-step-1.wav` | 3.0 s | Small quick bare footsteps of a child running on stone, light patter, 8 steps |
+| `candidates/mare-step-1.wav` | 3.0 s | Hooves galloping on stone in a tunnel, close, fast, 6 beats |
+| `candidates/wisp-step-1.wav` | 3.0 s | Light soft footsteps on dust that seem to follow you, faint, 5 steps |
+| `candidates/seven-legs-1.wav` | 3.0 s | Many thin spindly legs scratching and skittering fast on stone, like a huge insect |
+| `candidates/skeleton-run-1.wav` | 3.0 s | A skeleton running fast on stone, rapid frantic bone clatter, clacking joints, 6 quick steps |

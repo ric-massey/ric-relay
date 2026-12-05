@@ -243,7 +243,7 @@ ok(!w.mobs.state.bones.some(o => o.king), 'taking it wakes nobody at once');
 // "when you get damaged you need to be able to run away from the skelitons. like 1 sec between hits"
 { const k = w.mobs.state.bones.find(o => o.king), hits = []; let scare = 0;
   for (let n = 0; n < 60 * 40; n++) { const hp = p.hp; w.tick(1 / 60, {}); scare += w.take().filter(e => e.type === 'closeup' && e.n === 45).length; if (p.hp < hp) hits.push(w.time); if (p.dead) break; p.hp = Math.max(p.hp, .5); }
-  ok(hits.length >= 1 && hits.every((t, i) => !i || t - hits[i - 1] >= 1), `he finds the one standing still with the crown, and never hits twice in a second (${hits.length} in 40 s)`);
+  ok(hits.length === 1, `he finds the one standing still with the crown, hits once and goes: a visit never kills (${hits.length} in 40 s)`);
   ok(scare === 1, 'his first reach is the jump scare, once');
   ok(k.halt > 0 || hits.length, 'after a blow the King stands a moment');
   p.hp = Math.max(p.hp, .3); const top = w.topSpeed(p); ok(.85 * top < w.RULES.hurry + 1 && Math.min(2, .85 * top) <= .85 * top + 1e-9, 'he is never faster than 85% of what the man can run'); }
