@@ -642,7 +642,7 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
     the one shown (a tap used it until 2026-12-04), Drop on that list puts one down (nothing is dragged in or out since 2026-12-04). With twelve places taken, more of a kind he has still goes in; nothing
     new does. Going in again with the pack over twelve leaves a whole place at the foot of the shaft at a time: the newest
     page, then a kind that is only carried, then a second kit. Pictures in the pack are drawn at one scale now (a candle is
-    narrower than a kit), and the twelve sit in three rows in the front pocket.
+    narrower than a kit). Since 2026-12-05 the twelve are six elastic loops and six places on the floor of the bag ("A backpack, not an inventory", below).
   - **"Throw to make a noise"**: T (or tapping one in the pack) throws a bottle, tin, skull or bone where he is looking,
     the loudest he has unless he picked one: up to 8 m, or to the wall. It turns over in the air and lands with a noise
     heard 18 m off for a bottle (which smashes and is gone), 12 for a tin, 9 for a skull and 7 for a bone (`RULES.throw`,
@@ -1706,6 +1706,33 @@ A letter (the archivist's, the confession, Jacques's note, the scrap) opens **be
 **The slot in the Innocents wall is a gap in the skulls** (2026-12-04; Ric: it "needs its own design not a chest design", "A gap in the skulls", "Don't say it's the slot in the wall lol. They know what it is", "have the background be the same wall that you click on"): its search screen has no title, and behind it is the skull wall's own art (`draw/skull-wall.webp`, at the wall puzzle's scale, from CSS in index.html), with the slots a dark hollow in it. Each place is covered by one skull cut from that art until it is searched (`COVER.niche` in things2d.js; pixel skulls stand in until the art has loaded, and in the tests). The search and its timing are unchanged.
 
 During a search, the Papers bundle can be opened to read a clue. Other gear stays packed when tapped. If damage interrupts reading, the backpack and every open letter close together so movement resumes (2026-12-04).
+
+**A backpack, not an inventory** (2026-12-05). Ric: "I like the look sorta on the backpack but I think we can do better
+and make it nicer cleaner and easier to use", and after a first mockup with a grid of pockets and buttons under the pack:
+"I like the click and use buttons from before. Not your new ones … give a vertical slot for your notebook and map … make
+it feel more like a backpack and less of an inventory". Drawn first in `docs/mockups/catacombs/backpack.html`, then built
+when he said "Push it". Everything has the place a real pack would give it (`fill` in papers.js):
+
+- **The sleeve at the back.** The map, notebook and sketchbook stand in it, their tops showing above its front; the
+  notebook's red dot sits on its top. A click opens them, as before.
+- **Six elastic loops** hold small things upright, turned head up if they are long: chalk, batteries (Ric: "Batteries can
+  go on a loop they are pretty important"), matches, candles, bones, a cross, tins, bottles, a cup, a totem, rounds, a
+  knife, a spare flashlight (`SMALL`).
+- **The floor of the bag** has six places for big things, lying down, a long thing on its side: the kit, a lantern, a
+  skull, oil, a headlamp, a spare weapon, the crown. Ric asked for it "smaller and loops a bit bigger".
+- Six and six are the **twelve places** the rules have always had (`RULES.bagSize`); a small thing takes a loop first and a
+  big one the floor, and either takes the other's place when its own are full, so what the pack holds did not change.
+- **Two or three of a kind** stand side by side in a loop (as many as fit) or lie in a little pile, with **how many** in a
+  small number on it (Ric: "Pile can show number on it"); the name on hover still says it too.
+- **The flashlight** stands head up in the side pocket; **the weapon** hangs from its strap on the other side, its name
+  on a hover. Neither is one of the twelve.
+- Kept as they were: the name on a hover, the plain list on a click (Use · Drop · Drop all · Inspect), right-click or a
+  held finger to look, nothing dragged, papers tucked in the notebook.
+
+How it is drawn: the pack is two pictures, 260 by 260 of its own pixels (`bag` behind, `bagfront` in front: the sleeve's
+front, the elastic, the side pocket, the strap). Each thing's picture lies between them, at one scale (`K`), so a thing's
+feet are hidden in its loop; its button lies over the front, so its name shows above everything. Pointing at a button
+lifts its picture a little, as the old buttons did.
 
 **The pack and searching, polished** (2026-12-05; Ric chose these from a list, and said "The idea of keeping it clean and
 minimal is important to me"). Nothing new is on screen until it has something to say:

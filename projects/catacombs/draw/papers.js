@@ -17,12 +17,26 @@
   const LEATHER = ["#5a3a22", "#7f5632", "#a87a4a"], DARK = ["#3a2416", "#54371f", "#71502f"], PAPER = ["#bfae88", "#dccfae", "#efe6cb"], RED = ["#4d1a16", "#742a22", "#98433a"], GREEN = ["#36402f", "#4e5b42", "#6f7d5d"], STEEL = ["#55534e", "#86837b", "#bab6aa"], BONE = ["#8f7750", "#bfa676", "#e0cfa4"];
   const trim = (c, top) => { const o = document.createElement("canvas"); o.width = c.width; o.height = c.height - top; o.getContext("2d").drawImage(c, 0, -top); return o; };
   const pics = {
-    bag: () => art(190, 150, ({ r, solid, box, hash }) => {
-      solid((i, j) => box(14, 2, 162, 60, 22)(i, j), DARK, "#120b07"); for (let i = 28; i < 162; i += 5) r(i, 11, 3, 1, "#b08a58"); // the flap, thrown back
-      solid((i, j) => box(2, 64, 30, 68, 10)(i, j) || box(158, 64, 30, 68, 10)(i, j), LEATHER); solid((i, j) => box(14, 30, 162, 116, 16)(i, j), LEATHER); solid((i, j) => box(22, 38, 146, 78, 12)(i, j), ["#100a07", "#1a110b", "#241810"], "#0a0604", .2);
-      for (let i = 26; i < 164; i += 5) { r(i, 121, 3, 1, "#c29a62"); } r(84, 116, 22, 26, "#3a2416"); r(86, 118, 18, 22, "#5d3f24"); r(90, 126, 10, 8, "#b59a5a"); r(92, 128, 6, 4, "#3a2416");
-      r(4, 78, 26, 3, "#3a2416"); r(160, 78, 26, 3, "#3a2416"); for (let i = 5; i < 29; i += 4) { r(i, 82, 2, 1, "#c29a62"); r(i + 156, 82, 2, 1, "#c29a62"); }
-      for (let n = 0; n < 160; n++) { const a = 16 + hash(n, 1) * 158 | 0, b = 118 + hash(n, 2) * 26 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
+    /* The pack, opened (2026-12-05, Ric: "make it feel more like a backpack and less of an inventory"; drawn first in
+       docs/mockups/catacombs/backpack.html): the flap thrown back, a sleeve at the back for the books, a band of elastic
+       loops, the floor of the bag, a side pocket and the weapon's strap. Two layers: `bag` behind what is put away and
+       `bagfront` in front of it, so things stand in the sleeve and the loops with their feet hidden. Both 260 by 260. */
+    bag: () => art(260, 260, ({ r, solid, box, hash }) => {
+      solid(box(34, 2, 192, 42, 18), DARK, "#120b07"); for (let i = 48; i < 212; i += 5) r(i, 10, 3, 1, "#b08a58");   // the flap, thrown back
+      solid(box(22, 28, 216, 228, 18), LEATHER);                                                                       // the body
+      solid(box(30, 40, 200, 212, 12), ["#100a07", "#1a110b", "#241810"], "#0a0604", .2);                              // the inside
+      solid(box(36, 48, 188, 52, 3), ["#1b120c", "#20160e", "#271b12"], "#0b0705", .06);                              // the back of the sleeve
+      for (let j = 172; j < 250; j += 2) for (let i = 34; i < 226; i++) if (hash(i, j) < .05) r(i, j, 1, 1, "#2a1d13");   // grit on the floor
+      for (let i = 36; i < 226; i += 5) r(i, 252, 3, 1, "#c29a62");                                                    // the stitching round the foot
+      for (let n = 0; n < 140; n++) { const a = 24 + hash(n, 1) * 210 | 0, b = 250 + hash(n, 2) * 6 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
+      solid(box(4, 126, 26, 10, 3), ["#0c0805", "#120c08", "#18100a"], "#060403");                                    // the side pocket's mouth
+    }),
+    bagfront: () => art(260, 260, ({ r, solid, box }) => {
+      solid(box(34, 92, 192, 24, 4), DARK, "#120b07"); for (let i = 40; i < 220; i += 5) r(i, 95, 3, 1, "#b08a58"); r(34, 116, 192, 1, "#0a0604");   // the sleeve's front
+      solid(box(34, 152, 192, 16, 2), ["#211810", "#2f2318", "#3d2e20"], "#0d0906", .2);                                // the elastic
+      for (let k = 1; k < 6; k++) { const x = 37 + 31 * k; r(x, 153, 1, 14, "#0d0906"); for (let j = 155; j < 166; j += 4) r(x + 1, j, 1, 1, "#b08a58"); }
+      solid(box(2, 134, 30, 84, 8), LEATHER); for (let j = 142; j < 210; j += 5) r(6, j, 1, 3, "#c29a62"); for (let i = 8; i < 28; i += 5) r(i, 138, 3, 1, "#c29a62");   // the side pocket
+      solid(box(228, 104, 20, 10, 3), DARK, "#120b07"); r(235, 107, 6, 4, "#8a7a5a"); r(236, 108, 4, 2, "#2a2418");    // the weapon's strap and its buckle
     }),
     map: () => art(62, 74, ({ r, solid, box, hash }) => { solid(box(4, 2, 54, 70, 1), PAPER, "#4a3c26", .06); for (let n = 0; n < 26; n++) { let a = 8 + hash(n, 1) * 46 | 0, b = 6 + hash(n, 2) * 60 | 0; const c = n % 4 === 0 ? "#9b3a32" : n % 4 === 1 ? "#cf9f3c" : "#7d705a"; for (let k = 0; k < 9; k++) { if (a > 6 && a < 55 && b > 4 && b < 68) r(a, b, n % 4 === 1 ? 2 : 1, n % 4 === 1 ? 2 : 1, c); hash(n, k + 9) < .5 ? a++ : b += hash(n, k + 30) < .5 ? 1 : -1; } } r(31, 3, 1, 68, "#a8966e"); r(32, 3, 1, 68, "#f6efd8"); r(5, 36, 52, 1, "#a8966e"); r(5, 37, 52, 1, "#f6efd8"); r(18, 52, 2, 2, "#6a1712"); r(22, 56, 2, 2, "#6a1712"); r(20, 54, 2, 2, "#6a1712"); r(22, 52, 2, 2, "#6a1712"); r(18, 56, 2, 2, "#6a1712"); }),
     notes: () => art(50, 66, ({ r, solid, box }) => { solid(box(8, 4, 38, 60, 1), PAPER, "#4a3c26"); solid(box(4, 2, 40, 60, 3), RED, "#1d0907"); r(9, 3, 2, 58, "#3b110e"); r(17, 14, 20, 12, "#dccfae"); r(17, 14, 20, 1, "#efe6cb"); r(19, 18, 14, 1, "#6b5c44"); r(19, 21, 10, 1, "#6b5c44"); r(36, 2, 2, 60, "#2a0d0a"); }),
@@ -55,7 +69,6 @@
     // a flashlight on its side: the barrel, the wider head and its glass (Ric, 2026-12-05: "make it so the flashlight is an item")
     flashlight: () => art(60, 26, ({ r, solid, box }) => { solid(box(3, 8, 36, 11, 3), ["#1e1e22", "#34343a", "#56565e"], "#0a0a0c"); r(14, 7, 6, 2, "#8a8a92"); solid(box(37, 3, 16, 20, 3), ["#2c2c30", "#4a4a52", "#76767e"], "#0c0c0e"); solid(box(52, 5, 5, 16, 2), ["#a89a70", "#d8cca0", "#f4ecc8"], "#2a2418", .03); r(54, 8, 1, 4, "#ffffff"); }),
     headlamp: () => art(52, 34, ({ r, solid, box }) => { for (let i = 0; i < 48; i++) { const j = 20 + Math.round(Math.sin(i / 47 * 3.14) * -10); r(2 + i, j, 1, 4, "#2a2a30"); r(2 + i, j + 1, 1, 1, "#5a5a68"); } solid(box(16, 6, 20, 16, 4), ["#2c2c30", "#46464c", "#6a6a72"], "#0c0c0e"); solid(box(20, 9, 12, 10, 4), ["#a89a70", "#d8cca0", "#f4ecc8"], "#2a2418", .03); r(22, 11, 3, 3, "#ffffff"); }),
-    loop: () => art(22, 46, ({ r, solid, box }) => { solid((i, j) => box(3, 4, 16, 38, 5)(i, j) && !box(7, 9, 8, 28, 3)(i, j), DARK, "#120b07"); r(9, 4, 4, 5, "#86837b"); }),
     // what can hang from the loop, standing on end
     crowbar: () => art(22, 92, ({ r, solid, box }) => { solid(box(9, 8, 5, 80, 2), RED, "#1d0907"); solid((i, j) => box(9, 2, 5, 9, 2)(i, j) || box(13, 2, 6, 4, 1)(i, j), RED, "#1d0907"); solid(box(8, 84, 7, 6, 1), STEEL, "#1c1b19"); }),
     pick: () => art(40, 92, ({ solid, box }) => { solid(box(17, 10, 6, 80, 2), LEATHER, "#1d1209"); solid((i, j) => box(3, 4, 34, 8, 3)(i, j) && (j > 5 || Math.abs(i - 20) < 13), STEEL, "#1c1b19"); }),
@@ -136,12 +149,11 @@
   }
   function Papers(el, world, sheet, hooks) {
     el.innerHTML = `
-      <div class="pp-pack" hidden><div class="pp-find" hidden><div class="pp-in"></div><h2></h2><div class="pp-slots"></div><p role="status"></p></div><div class="pp-bag"><div class="pp-pic" data-p="bag"></div>
-        <button class="pp-it" data-o="map" style="left:25%;top:17%;width:15%"><div class="pp-pic" data-p="map"></div><span>Map</span></button>
-        <button class="pp-it" data-o="notes" style="left:43%;top:12%;width:21%"><div class="pp-pic" data-p="notes"></div><span>Notebook</span></button>
-        <button class="pp-it" data-o="draw" style="left:60%;top:15%;width:26%"><div class="pp-pic" data-p="draw"></div><span>Sketchbook</span></button>
-        <div class="pp-own"></div><div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
-        <button class="pp-loop" data-arm="1" aria-label="The weapon on its loop"><div class="pp-pic" data-p="loop"></div><div class="pp-pic pp-arm"></div></button></div></div>
+      <div class="pp-pack" hidden><div class="pp-find" hidden><div class="pp-in"></div><h2></h2><div class="pp-slots"></div><p role="status"></p></div><div class="pp-bag"><div class="pp-pic" data-p="bag"></div><div class="pp-own"></div><div class="pp-pic pp-front" data-p="bagfront"></div>
+        <div class="pp-hits"><button class="pp-it" data-o="map"><span>Map</span></button><button class="pp-it" data-o="notes"><span>Notebook</span></button><button class="pp-it" data-o="draw"><span>Sketchbook</span></button>
+        <button class="pp-it pp-loop" data-arm="1" aria-label="The weapon on its strap"><span></span></button><div class="pp-ones"></div></div>
+        <div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
+        </div></div>
       <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-stack" aria-hidden="true">${[0, 1, 2].map(() => "<i></i>").join("")}</div><div class="pp-rise"><img class="pp-face" src="map/sheet.jpg" alt="Floor 1 map" draggable="false"><div class="pp-folds">${folds()}</div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by plain blue rings"></svg>
         <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><img class="pp-low" width="2580" height="1860" alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
         <button class="pp-turn back" aria-label="The floor before"></button><button class="pp-turn next" aria-label="The next floor"></button>
@@ -210,11 +222,11 @@
     hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
-    const arm = $(".pp-arm"), armPics = {}; let shown = null, lastMX = null, lastMY = null, lastLight = null;
+    let shown = null, lastMX = null, lastMY = null, lastLight = null;
     function tick(dt = .016, p = world.me) {
       if (!open) return; if (open === "search") { look(p); if (!open) return; }
       if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
-      if (shown !== p.arm) { shown = p.arm; arm.textContent = ""; if (p.arm && pics[p.arm]) { arm.append(armPics[p.arm] || (armPics[p.arm] = pics[p.arm]())); } } /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
+      if (shown !== p.arm) { shown = p.arm; fill(); }   // the weapon on its strap is drawn with the rest /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
       const R = el.getBoundingClientRect(), mobile = !!(document.body && document.body.classList.contains("touch")), wide = mobile || mx < R.left || mx > R.right || my < R.top || my > R.bottom, tx = (wide ? R.left + R.width / 2 : mx) - R.left, ty = (wide ? R.top + R.height / 2 : my) - R.top;   // on a phone the light stays in the middle (Ric, 2026-12-03), so a finger can drag the map without pulling it away
       const k = 1 - Math.exp(-dt * 9); lx = Math.abs(tx - lx) < .25 ? tx : lx + (tx - lx) * k; ly = Math.abs(ty - ly) < .25 ? ty : ly + (ty - ly) * k;
       const sx = Math.round(lx * 2) / 2 + "px", sy = Math.round(ly * 2) / 2 + "px";
@@ -417,24 +429,60 @@
       bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
       pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head. Left on in the pack, it runs its batteries down.", flashlight: "A flashlight. Left on in the pack, it runs its batteries down.",
       letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", get gskull() { return `${deadMan()}'s skull, brown with age. `; }, crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
-    /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
-       kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
-       off puts that one down. */
+    /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"). Things of a kind share one (RULES.stack), drawn as a
+       little pile with how many on it (2026-12-05, Ric: "Pile can show number on it").
+       Where they go (2026-12-05, Ric: "make it feel more like a backpack and less of an inventory", from the mockup
+       docs/mockups/catacombs/backpack.html): the map, notebook and sketchbook stand in the sleeve at the back; six of the
+       places are elastic loops that hold small things upright (batteries among them: "they are pretty important"), and
+       six are the floor of the bag, where big things lie. A small thing goes to a loop first and a big one to the floor,
+       and either takes the other's place when its own are full, so how much the pack holds is what it was. The flashlight
+       stands in the side pocket and the weapon hangs from its strap; neither is one of the twelve.
+       Measured in the pack's own pixels (260 by 260, `bag`), every picture at one scale, K of its pixels to one of the
+       pack's. The pictures lie under the front of the pack (`bagfront`), the buttons over it, so a thing's feet are in
+       its loop and its name still shows on a hover. */
     // the notebook in the pack carries the mark while any paper in it is unread
     function markBook() { const nb = $('[data-o="notes"]'); if (nb && nb.classList) nb.classList.toggle("new", world.me.bag.some(unread)); }
-    const SLOTS = [[19, 49], [36, 50], [53, 49], [70, 50], [23, 61], [40, 62], [57, 61], [74, 62], [19, 73], [36, 74], [53, 73], [70, 74]];
+    const BW = 260, K = .7, LW = 31, LOOPS = [0, 1, 2, 3, 4, 5].map(i => 37 + LW * i), FLOOR = [[82, 192], [134, 189], [186, 194], [88, 228], [138, 231], [190, 226]];
+    const SMALL = ["chalk", "cells", "matches", "candle", "redcandle", "bone", "can", "bottle", "cross", "cup", "totem", "rounds", "knife", "flashlight"];
+    const ones = $(".pp-ones"), lifts = {}, pc = v => (v / BW * 100).toFixed(3) + "%";
+    const bagAt = (e, x, y, u, v) => { e.style.left = pc(x); e.style.top = pc(y); if (u != null) e.style.width = pc(u); if (v != null) e.style.height = pc(v); };
+    // a picture turned a quarter, head up (to stand in a loop or a pocket) or on its side (to lie on the floor)
+    const quarter = (c, up) => { const o = document.createElement("canvas"); o.width = c.height; o.height = c.width; const x = o.getContext("2d"); if (up) { x.translate(0, c.width); x.rotate(-Math.PI / 2); } else { x.translate(c.height, 0); x.rotate(Math.PI / 2); } x.drawImage(c, 0, 0); return o; };
+    // two or three of a kind together, the ones behind a little darker
+    function pile(c, n, dx, dy) { n = Math.min(n || 1, 3); if (n < 2) return c; const o = document.createElement("canvas"); o.width = c.width + (n - 1) * Math.abs(dx); o.height = c.height + (n - 1) * Math.abs(dy); const x = o.getContext("2d");
+      for (let i = n - 1; i >= 0; i--) { x.filter = i ? `brightness(${1 - .18 * i})` : "none"; x.drawImage(c, i * dx, dy < 0 ? i * -dy : (n - 1 - i) * dy); } return o; }
+    function stand(c, x, y, key, cls) { c.className = "pp-thing" + (cls ? " " + cls : ""); bagAt(c, x, y, c.width * K); own.append(c); lifts[key] = c; }
+    const labelOf = (g, t) => NAME[kind(t)] + (g.length > 1 ? ` ×${g.length}` : "") + stateOf(t);
+    function button(t, g, hit, x, y, u) { const b = document.createElement("button"), sp = document.createElement("span"); b.className = "pp-it"; b.dataset.t = t.id; bagAt(b, ...hit); sp.textContent = labelOf(g, t); b.append(sp); ones.append(b);
+      if (g.length > 1) { const n = document.createElement("i"); n.className = "pp-n"; n.textContent = g.length; bagAt(n, x + u - 3, y - 6); ones.append(n); } }
+    const picOf = t => (pics[kind(t)] ? pics[kind(t)]() : pics.page());
     function fill() {
-      own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
+      own.textContent = ""; ones.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
       const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; tuck(); markBook();
       for (const t of world.me.bag) { if (papers.includes(t.what)) continue; const k = stack.includes(t.what) && !t.red ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
-      groups.slice(0, SLOTS.length).forEach((g, i) => {
-        // every picture at one scale: its width in the pack follows its own width in pixels, so a candle is not as wide as a kit
-        const t = g.find(q => q.lit) || g[0], c = pics[kind(t)] ? pics[kind(t)]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
-        const d = document.createElement("div"); d.className = "pp-pic"; d.append(c); const sp = document.createElement("span");
-        sp.textContent = NAME[kind(t)] + (g.length > 1 ? ` ×${g.length}` : "") + stateOf(t); b.append(d, sp); own.append(b); });
-      // his own flashlight has a place of its own, top left beside the map, as the weapon has its loop: it is not one of the twelve
-      { const t = torch(); if (t) { const c = pics.flashlight(), b = document.createElement("button"), d = document.createElement("div"), sp = document.createElement("span"); b.className = "pp-it"; b.dataset.t = "torch"; b.style.cssText = "left:12.5%;top:30%;width:11%"; d.className = "pp-pic"; d.append(c); sp.textContent = NAME.flashlight + stateOf(t); b.append(d, sp); own.append(b); } }
+      // the books, standing in the sleeve with their tops showing
+      { const ws = ["map", "notes", "draw"], cs = ws.map(w => pics[w]()), gap = 10; let x = 130 - (cs.reduce((a, c) => a + c.width * K, 0) + gap * 2) / 2;
+        cs.forEach((c, i) => { const w = ws[i], u = c.width * K, y = 110 - c.height * K - (w === "notes" ? 4 : 0); stand(c, x, y, w, "book"); bagAt($(`[data-o="${w}"]`), x - 2, y - 2, u + 4, 100 - y); x += u + gap; }); }
+      const loops = [], floor = [];
+      for (const g of groups.slice(0, 12)) (SMALL.includes(kind(g[0])) ? (loops.length < 6 ? loops : floor) : (floor.length < 6 ? floor : loops)).push(g);
+      // in a loop: upright, side by side as many as fit, the number says the rest
+      loops.forEach((g, i) => { const t = g.find(q => q.lit) || g[0]; let c = picOf(t); if (c.width > c.height * 1.3) c = quarter(c, true);
+        const room = 52, dx = g.length > 1 ? Math.max(4, Math.min(Math.round(c.width * .55), Math.floor((room - c.width) / (g.length - 1)))) : 0;
+        c = pile(c, dx ? Math.min(g.length, 1 + Math.floor((room - c.width) / dx)) : 1, dx, 0);
+        const u = c.width * K, x = LOOPS[i] + LW / 2 - u / 2, y = 165 - c.height * K; stand(c, x, y, t.id); button(t, g, [LOOPS[i], 120, LW, 50], x, y, u); });
+      // on the floor: lying down, a long thing on its side, more than one in a little pile
+      floor.forEach((g, i) => { const t = g.find(q => q.lit) || g[0]; let p = picOf(t); if (p.height > p.width * 1.6) p = quarter(p, false);
+        const c = pile(p, g.length, Math.round(p.width * .4), -Math.round(p.height * .2)), u = c.width * K, v = c.height * K, [cx, cy] = FLOOR[i], x = cx - u / 2, y = cy - v / 2, hu = Math.max(u, 36) + 6, hv = Math.max(v, 30) + 6;
+        stand(c, x, y, t.id); button(t, g, [cx - hu / 2, cy - hv / 2, hu, hv], x, y, u); });
+      // his own flashlight, head up in the side pocket
+      { const t = torch(); if (t) { const c = quarter(pics.flashlight(), true), u = c.width * K, x = 17 - u / 2, y = 156 - c.height * K; stand(c, x, y, "torch"); button(t, [t], [3, 108, 28, 40], x, y, u); } }
+      // the weapon, hanging from its strap on the other side
+      { const a = world.me.arm, loop = $(".pp-loop"), sp = loop.querySelector("span"); loop.hidden = !a; if (sp) sp.textContent = a ? NAME[a] || "" : "";
+        if (a && pics[a]) { const c = pics[a](), u = c.width * K, v = c.height * K; stand(c, 238 - u / 2, 106, "arm", "pp-armed"); bagAt(loop, 226, 100, 28, v + 10); } }
     }
+    // pointing at a thing lifts its picture a little, as it did when the picture was in the button
+    { const keyOf = b => b.dataset.o || b.dataset.t || (b.dataset.arm ? "arm" : ""), hits = $(".pp-hits");
+      for (const [ev, on] of [["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) hits.addEventListener(ev, e => { const b = e.target && e.target.closest && e.target.closest(".pp-it"), c = b && lifts[keyOf(b)]; if (c) c.classList.toggle("up", on); }); }
     /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
        pack. What turns up is taken into the pack with a click (or Enter). */
     const find = $(".pp-find"), slotsEl = $(".pp-slots"), findSay = find.querySelector("p"); let cells = [], now = null;
@@ -474,7 +522,6 @@
     /* Nothing is dragged into or out of the pack any more (Ric, 2026-12-04: "remove dragging … This mechanic has been
        finicky"): a click takes what turns up in a search, and a thing is put down by Drop on its list. The weapon on its
        loop drops down the same list. */
-    const loop = $(".pp-loop");
     marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; hooks.marked(b.dataset.m);   /* the page sets it (index.html `act`), so it is the same step for everybody in a server */ });
     /* A page taken out of the pack is looked at, not drawn on. */
     let viewing = null;
