@@ -127,7 +127,7 @@ Rebuild offline with `python projects/catacombs/tools/build-sounds.py --ffmpeg /
 
 ## Generated with ElevenLabs Sound Effects (2026-12-04)
 
-Not recordings: each was generated from the text prompt below with ElevenLabs' Sound Effects model on Ric's Creator plan, one take each, converted to mono 22.05 kHz WAV with no other edit (docs/AI-SOUND-BRIEF.md). Ric allowed AI-generated sound here, "not synth" (2026-12-04), and asked for them straight into the game for a playtest.
+Not recordings: each was generated from the text prompt below with ElevenLabs' Sound Effects model on Ric's Creator plan, one take each, kept in `sounds/generated/`, converted to mono 22.05 kHz WAV with no other edit (docs/AI-SOUND-BRIEF.md). Ric allowed AI-generated sound here, "not synth" (2026-12-04), and asked for them straight into the game for a playtest.
 
 | File | Length | Prompt |
 |---|---|---|
@@ -147,3 +147,8 @@ Not recordings: each was generated from the text prompt below with ElevenLabs' S
 | `slab-open-1.wav` | 4 s | A large stone slab in a rubble wall grinding inward and dropping into a hidden room, heavy thud, sand pouring |
 | `catches-turn-1.wav` | 2 s | A hidden stone mechanism clicking and grinding inside a wall, old iron catch giving way |
 | `crawl-bones-1.wav` | 4 s loop | Crawling on hands and knees under a heap of old bones, bones clicking and shifting |
+| `skeleton-rise-1.wav` | 3 s | A skeleton pulling itself out of a wall of stacked skulls and bones, bones sliding and dropping, grinding, clattering |
+| `skeleton-attack-1.wav` | 1 s | A skeleton lunging and striking, sharp bony swipe and clack of bone on flesh |
+| `skeleton-collapse-1.wav` | 2 s | A skeleton struck down and collapsing in a heap on a stone floor, bones scattering and clattering, skull rolling |
+| `jaw-clack-1.wav` | 1 s | A skull's jaw snapping shut twice, dry hard bone click, close |
+| `torch-out-1.wav` | 2 s | A burning wall torch sputtering and going out with a hiss and a last crackle, smoke |

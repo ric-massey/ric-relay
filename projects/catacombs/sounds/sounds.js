@@ -76,7 +76,7 @@
   files("rung", 3); files("tin-land", 2); files("cloth", 2);
   /* Generated with ElevenLabs Sound Effects (docs/AI-SOUND-BRIEF.md, 2026-12-04, Ric: "Straight in" for the playtest):
      one take each, wired into play before Ric has picked; prompts in sounds/CREDITS.md and the gitignored log.json. */
-  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   Object.assign(FILES, GENERATED);
@@ -116,7 +116,7 @@
   configure("torch-crackle king-breath crawl-bones", { loop: true, gain: .4, far: 12 });
   configure("lid-push bone-door slab-open niche-open", { far: 25, gain: .7, critical: true });
   configure("deep-thud rock-knocks wall-rattle bones-stacked", { far: 40, gain: .6, critical: true });
-  configure("skeleton-scream", { far: 30, gain: .6, tail: true }); configure("crown-clink crown-take", { far: 6, gain: .5 });
+  configure("skeleton-scream", { far: 30, gain: .6, tail: true }); configure("skeleton-rise skeleton-collapse torch-out", { far: 20, gain: .6 }); configure("skeleton-attack jaw-clack", { far: 10, gain: .6, tail: true }); configure("crown-clink crown-take", { far: 6, gain: .5 });
   /* Events the rules already send, and the cue each plays. */
   const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs",
     wirecut: "wire-cut", ladyscreams: "lady-scream", danced: "lady-step", mareshatters: "mare-shatter", louder: "choir-louder", inside: "swallowed-inside", rattle: "bones-rattle", cataswallowed: "swallower-shut" };
@@ -270,6 +270,8 @@
       if (e.type === "bonedoor") { play(or("bone-door", "bones-rattle"), e.x, e.y, e.level); return; }
       // each lock answered from below, closer and deeper: four seconds of nothing, then a thud far down; then three knocks
       // in the rock behind the slab; at the third, nothing at all (the pattern broken on purpose)
+      // the wall dead coming out of the wall at you (Ric: "the skelitons need clacking and they need a scream")
+      if (e.type === "walls") { if (e.who === p.id && FILES["skeleton-rise"]) { play("skeleton-rise", p.x, p.y, p.level, .9); later(900, () => play("skeleton-scream", p.x + .8, p.y, p.level, .8)); } return; }
       if (e.type === "kingstir") { if (e.n === 1) later(4000, () => { play(or("deep-thud", "stone-grind"), null, null, p.level, FILES["deep-thud"] ? .9 : .25); play("grit", null, null, p.level, .6); });
         if (e.n === 2) later(5200, () => { if (FILES["rock-knocks"]) play("rock-knocks", e.x, e.y, e.level, 1); else [0, 900, 2300].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, .55))); });
         return; }
@@ -279,7 +281,7 @@
       if (e.type === "stacking") { if (e.who !== p.id) return; if (FILES["bones-stacked"]) play("bones-stacked", e.x, e.y, e.level, 1.4); else [0, 2600, 4300, 7900, 9800].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, .7))); return; }
       if (e.type === "glimpse2") { if (e.who === p.id) play(or("skeleton-walk", "bone-step"), e.x, e.y, e.level, .8); return; }
       if (e.type === "crowntaken") { play(or("crown-take", "item-metal"), e.x, e.y, e.level, .9); return; }
-      if (e.type === "torchout") { play("flame-out", e.x, e.y, e.level, 2.2); return; }
+      if (e.type === "torchout") { play(or("torch-out", "flame-out"), e.x, e.y, e.level, FILES["torch-out"] ? 1 : 2.2); return; }
       // no sound when the coffin is found empty: the silence is the scare. A few seconds later the walls rattle away from you
       if (e.type === "kingout") { later(3500, () => play(or("wall-rattle", "bones-rattle"), e.tx, e.ty, e.level, .9)); return; }
       if (e.type === "kingnear") { if (e.level === 0) play(or("wall-rattle", "bones-rattle"), e.x, e.y, e.level, .8); return; }

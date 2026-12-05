@@ -91,7 +91,10 @@
         }
         const changed = old && old.phase !== phase;
         const attacked = old && (m.rest || 0) > old.rest + .1;
-        if (attacked) { const name = { thing: "thing-attack", buried: "buried-attack", bones: "bones-rattle", demon: "demon-attack" }[kind]; if (name) point(name, m); }
+        if (attacked) { const name = { thing: "thing-attack", buried: "buried-attack", bones: "skeleton-attack", demon: "demon-attack" }[kind]; if (name) point(name, m); }
+        // skeletons: they go to pieces when struck, and click their jaws when they get up to come on again
+        if (kind === "bones" && changed && phase === "down") point("skeleton-collapse", m);
+        if (kind === "bones" && changed && old.phase === "down") point("jaw-clack", m);
         if (kind === "thing" && phase !== "gone" && movedNow) loop("thing-breath", m, id + ":breath", .4);
         if (kind === "buried") {
           if (phase === "bulge") loop("stone-grind", { ...m, x: m.wx, y: m.wy }, id + ":grind", .7, m.t);
