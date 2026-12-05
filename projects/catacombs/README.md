@@ -1,18 +1,23 @@
 # Catacombs
 
-A game being built. Your brother went into the Paris catacombs and you go in after him. What is
-here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 100 km of
+A player-hosted multiplayer game being built in the Paris catacombs. What is here:
+one sheet of the real tunnels, life size, inside a quarry of four floors and about 100 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
-part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, the King's Crown treasure run in multiplayer, and the brother's story still to come:
-single-player and player-hosted multiplayer use the same rules (see Playing together). Ric is particular about this
+part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions,
+and the King's Crown treasure run. The earlier brother-rescue proposal is parked: the current game is
+multiplayer only (Ric, 2026-12-04; see Playing together). Ric is particular about this
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
 
 - **What is left to do, and the bugs not fixed yet: [TODO.md](TODO.md)** (2026-12-02).
-- **A change of direction is being talked through: [docs/DIRECTION.md](docs/DIRECTION.md)** (2026-12-01): two games
+- **The earlier direction proposal: [docs/DIRECTION.md](docs/DIRECTION.md)** (2026-12-01): two proposed games
   (lead your brother out; a vault run), one fixed map that can be learned, distinct kinds of place on floor 2, maps
-  that are found, and keeping what you bring out. Floors 2 and 4 have been built from it; the rest waits on Ric.
+  that are found, and keeping what you bring out. Floors 2 and 4 have been built from it; the brother mode was
+  subsequently parked when Ric made the game multiplayer only (2026-12-04).
 - **The sound backlog and every source link: [docs/SOUND-CHECKLIST.md](docs/SOUND-CHECKLIST.md).**
+- **The boy who learns the player: [docs/ADAPTIVE-BOY.md](docs/ADAPTIVE-BOY.md)** (2026-12-05): Ric's
+  design brief for a boy who tests voices and learns from encounters with him and other mobs,
+  using pursuit or retreat to lead a player toward a room of children. Design only.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
 terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is
@@ -81,6 +86,7 @@ test/               the suites .github/checks.mjs runs
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
+| `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
