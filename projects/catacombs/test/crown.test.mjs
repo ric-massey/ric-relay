@@ -16,7 +16,10 @@ const lines = () => p.bag.find(t => t.what === 'confession').lines;
 ok(!cr.live(), 'nothing of the crown answers until somebody leads it');
 ok(cr.prize(p, 'crown', 'lead') && cr.prize(q, 'crown', 'aid'), 'one leads the crown and one helps');
 ok(!cr.prize(q, 'grail', 'lead'), 'only the crown is built');
+const cellsOf = r => r.bag.filter(t => t.what === 'cells').length, before = cellsOf(p);
 cr.ready(p); cr.ready(q);
+ok(cellsOf(p) === before + 3 && cellsOf(q) === before + 3, 'the crown gives three more sets of batteries, to the lead and the aid (Ric: "3 extra batteries")');
+cr.ready(p); ok(cellsOf(p) === before + 3, 'and only once');
 ok(['letter', 'confession'].every(k => p.bag.some(t => t.what === k)), 'the letter and the confession are in the pack');
 ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.includes(t.what)) }) && w.placesIn(p) === w.placesIn(q), "the papers are tucked in the notebook and take none of the pack's places");
 

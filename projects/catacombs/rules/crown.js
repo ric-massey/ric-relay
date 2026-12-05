@@ -87,10 +87,15 @@
     }
     function off(p) { for (const k in st.prizes) { const q = st.prizes[k]; if (q.lead === p.id) { q.lead = q.aid.length ? q.aid.shift() : null; } q.aid = q.aid.filter(i => i !== p.id); } }
     function back(p, id) { const q = st.prizes[id]; if (q.lead == null) q.lead = p.id; else q.aid.push(p.id); }
-    /* Going in on the crown: the letter and the confession, once each (a confession lost is on your body: Part 7). */
+    /* Going in on the crown: the letter and the confession, once each (a confession lost is on your body: Part 7), and three
+       sets of batteries on top of the three everybody goes in with (Ric, 2026-12-04: "when you do the kings crown you get 3
+       extra batteries"). Batteries share one place in the pack, so they always fit. This runs on the surface, after the
+       pack was filled to three on joining, so going down tops nothing up past six and takes nothing away. */
+    const EXTRA_CELLS = 3;
     function ready(p) {
       if (on(p) !== "crown" || st.given.includes(p.id)) return false; st.given.push(p.id);
       for (const what of ["letter", "confession"]) { const t = w.fresh(what, what === "confession" ? { lines: [], man: st.a.man } : {}); if (w.room(p, what)) w.pack(p, t); else w.lay(p, t); }
+      for (let i = 0; i < EXTRA_CELLS; i++) { const t = w.fresh("cells"); if (w.room(p, "cells")) w.pack(p, t); else w.lay(p, t); }
       return true;
     }
 
