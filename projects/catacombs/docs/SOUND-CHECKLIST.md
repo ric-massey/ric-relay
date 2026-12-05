@@ -26,8 +26,11 @@ additional gameplay are identified beside their entries.
 
 The character cards prescribe some music, warning sounds and silences. Ric's later
 audio decisions recorded below take precedence over earlier dialogue suggestions
-on those cards. Other sound treatments below are proposals, not new settled game rules. Whether KONDRITE's rule
-of recorded rather than synthesized sounds applies here remains undecided.
+on those cards. Other sound treatments below are proposals, not new settled game rules. KONDRITE's rule of
+recorded rather than synthesized sounds does not carry over as written: on 2026-12-04 Ric
+chose AI-generated sounds for gaps here, and said "not synth" — no procedural/oscillator
+synthesis. Each generated file gets a manifest entry and a credit (tool, date, prompt) like
+any recording. What to generate, and how, is [AI-SOUND-BRIEF.md](AI-SOUND-BRIEF.md).
 
 ## Source status
 
