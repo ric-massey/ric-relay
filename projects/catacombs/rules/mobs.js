@@ -110,7 +110,7 @@
     /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
        item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
        pranks while the pack, the map or the notebook is open. */
-    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, every: 120, to: 2, speed: 4.5 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
+    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, every: 120, speed: 4.5, after: 6 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: .34, quiet: 60 },
@@ -1336,6 +1336,8 @@
         if (w.players.some(q => q !== p && !q.out && !q.dead && q.level === m.level && Math.hypot(q.x - m.x, q.y - m.y) < K.friend)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
         const d = Math.hypot(p.x - m.x, p.y - m.y); m.speed = 0; m.lit = false; m.backing = false;
         if (d < .45 && !(m.gone > w.now())) { m.gone = w.now() + K.through; events.push({ type: "through", who: p.id }); }
+        if (m.ghost) { const g = m.ghost, gd = Math.hypot(p.x - g.x, p.y - g.y), s = Math.min(gd, K.rush.speed * dt);
+          if (gd > .5) { g.x += (p.x - g.x) / gd * s; g.y += (p.y - g.y) / gd * s; g.gait += s; } else { m.ghost = null; m.gone = w.now() + K.rush.after; } }
         if (d > 25) behind(m, p, l, K.start);
         else if (!(m.gone > w.now())) {
           const lit = w.litBy(p, m.x, m.y) > .05, dark = w.lightOf(p) <= .05, toward = p.speed > .3 && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5;
@@ -1344,19 +1346,20 @@
           m.wasLit = lit;
           if (toward) { // you come at him: he backs off, facing you, a little faster than you come
             const s = Math.max(.6, p.speed * K.flee) * dt, q = backAway(m, l, p, s);
-            m.rush = false; if (q) { const went = Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; m.gait += went; m.speed = went / dt; m.backing = true; m.path = []; }
+            if (q) { const went = Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; m.gait += went; m.speed = went / dt; m.backing = true; m.path = []; }
             else if (d < K.cornered) { m.gone = w.now() + K.through; behind(m, p, l, K.start); events.push({ type: "borrowedgone", who: p.id }); }
             m.keep = Math.max(m.keep, Math.hypot(p.x - m.x, p.y - m.y)); }
-          else if (lit) { m.keep = Math.max(m.keep, d); m.rush = false; }   // in your light he stops and looks at you
+          else if (lit) m.keep = Math.max(m.keep, d);   // in your light he stops and looks at you
           else { m.keep -= (dark ? K.dark : K.creep) * dt;   // in the dark he comes
-            /* and once in a visit, out of nowhere, he sprints at you, and stops `to` m behind you (2026-12-05, Ric: "the
-               chance of his footsteps sprinting at you too"): about once in `every` s of him in the dark, `from` m off */
-            if (!m.rushed && d > K.rush.from && w.rnd() < dt / K.rush.every) { m.rush = true; m.rushed = true; m.think = 0; }
-            if (m.rush) { m.keep = Math.min(m.keep, K.rush.to); if (d <= K.rush.to + .3) m.rush = false; }
+            /* and once in a visit, out of nowhere, his footsteps sprint at you, and when they get to you nobody is there
+               (2026-12-05, Ric: "the chance of his footsteps sprinting at you too", then "Isn't even there lol"): about once
+               in `every` s of him in the dark, `from` m off. Only the steps come (`m.ghost`, which sound-scene.js plays);
+               he himself is gone from then until `after` s after they arrive, and is back where he was. */
+            if (!m.rushed && d > K.rush.from && w.rnd() < dt / K.rush.every) { m.rushed = true; m.ghost = { x: m.x, y: m.y, gait: 0 }; m.gone = w.now() + 1e6; }   // (not Infinity: a save is JSON, where it would come back null)
             if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null }; p.uneasy.got = true;
               // and in your pack, tucked in the notebook with your papers, his note
               p.bag.push(w.fresh("slip", { text: "I got you." })); events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
-            if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, m.rush ? K.rush.speed : Math.min(K.fast, p.speed + K.catch)); m.speed = went / dt; } }
+            if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(K.fast, p.speed + K.catch)); m.speed = went / dt; } }
           m.lit = lit; if (!m.speed || m.backing || lit) m.dir = Math.atan2(p.y - m.y, p.x - m.x); m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
         // in the papers, or going through something: he is in there with you
         const paper = p.into ? "search" : p.busy ? p.paper : null;
