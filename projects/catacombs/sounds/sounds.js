@@ -298,7 +298,9 @@
     function event(e, world) {
       const p = listener(), cue = CUES[e.name] || {};
       if (!p) return;
-      if (e.type === "igotyou") { if (e.who === p.id) play("borrowed-got", p.x, p.y, p.level); return; }
+      // "I got you", then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
+      if (e.type === "igotyou") { if (e.who !== p.id) return; play("borrowed-got", p.x, p.y, p.level);
+        const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms); at(1500, "pack-open", .8); at(2100, "paper-fold", .9); at(2900, "pack-close", .8); return; }
       if (e.type === "sound") { if (e.who == null ? !cue.own : e.who === p.id) play(e.name, e.x, e.y, e.level); return; }
       if (e.type === "step") {
         const actor = world.players.find(p => p.id === e.who);

@@ -1885,9 +1885,10 @@ going kinda crazy", so his prints stay yours alone):
   (`FLICK` and `p.flick` in `core.js`'s `power`; the event `flicker`). While it stutters it does not hold him.
 - **Sometimes he is not there**: one time in four (`vanish`) that your light comes onto him, he is gone, and is behind
   you again, as close as he was; the whisper goes on.
-- **He leaves a note**: when he gets you, a note (`slip`, one of `SLIP` in `mobs.js`) is tucked in your notebook with
-  your papers. It is in your own hand, it says he is not gone, and one of them has your name in it (put in by the page,
-  `draw/crown.js` `slip`). Read, Drop and Inspect work on it as on any paper; the dead keep it.
+- **He leaves a note**: when he gets you, a note saying "I got you." (`slip`) is tucked in your notebook with your
+  papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
+  `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
+  of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
 
 ## Stamina, dying, and the eraser (2026-12-03)
 

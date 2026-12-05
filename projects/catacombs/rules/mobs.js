@@ -1319,9 +1319,8 @@
        is a sound) and is gone, and he never comes for you again that game (`p.uneasy.got`), though he can for your
        friends. His whisper grows as he comes (sound-scene.js). ---- */
     const SCRAWL = ["you are not alone", "turn around", "it's me", "I was here first", "why are you still down here", "left. no. right.", "count your batteries", "you wrote this", "he can hear you", "don't look behind you", "ha ha ha ha ha", "I like your light", "you missed a turn", "we've been here before"];
-    /* The note he leaves in your pack when he has got you (2026-12-05). It is in your own hand, and it says he is not gone:
-       he got in. `{name}` is the player's name, put in by the page. */
-    const SLIP = ["I didn't get you. I got in.", "You looked back eleven times. I was there every time. Next time, look lower.", "{name}. I've been saying it in your voice all night. Your friends haven't noticed.", "This is your handwriting. Check.", "I'm finished following you. I don't need to any more.", "When you get home, leave the light on. I'm coming up with you."];
+    /* The note he leaves in your pack when he has got you (2026-12-05, Ric: "Maybe it's a note that says I got you. With a
+       sound of him putting it in your backpack"; the sound is sounds.js's, on `igotyou`). */
     function borrowed(p) { if (p.uneasy && p.uneasy.got) return false; const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.start, l.ray(p.x, p.y, a, MOBS.borrowed.start + 1) - .4); if (d < 2) return false;
       state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, keep: d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), busy: w.now() + span(MOBS.borrowed.busy), path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: Math.floor(w.rnd() * 4) }); return true; }
     const warded = p => !!MOBS.borrowed.ward && p.bag.some(t => t.what === MOBS.borrowed.ward);
@@ -1351,8 +1350,8 @@
           else if (lit) m.keep = Math.max(m.keep, d);   // in your light he stops and looks at you
           else { m.keep -= (dark ? K.dark : K.creep) * dt;   // in the dark he comes
             if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null }; p.uneasy.got = true;
-              // and in your pack, tucked in the notebook with your papers, a note he left (Ric: "Come up with something scary")
-              p.bag.push(w.fresh("slip", { text: SLIP[Math.floor(w.rnd() * SLIP.length)] })); events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
+              // and in your pack, tucked in the notebook with your papers, his note
+              p.bag.push(w.fresh("slip", { text: "I got you." })); events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
             if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(K.fast, p.speed + K.catch)); m.speed = went / dt; } }
           m.lit = lit; if (!m.speed || m.backing || lit) m.dir = Math.atan2(p.y - m.y, p.x - m.x); m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
         // in the papers, or going through something: he is in there with you

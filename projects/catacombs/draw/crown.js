@@ -98,8 +98,8 @@
       for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += `<span class="cr-k" role="img" aria-label="${k[i]}: cipher symbol ${i + 1}"><b>${k[i]}</b>${shape(i, 26)}</span>`; g += `</div>`; }
       return `<div class="cr-key">${g}</div>`;
     }
-    /* the Borrowed's note (rules/mobs.js SLIP), in your own hand: pencil, pressed hard, and your name where he wrote it */
-    const slip = q => `<div class="cr-paper cr-slip"><p>${esc(q.text || "").replace(/\{name\}/g, esc(me().name || "You"))}</p></div>`;
+    /* the Borrowed's note (rules/mobs.js), put in your pack when he got you: pencil, pressed hard */
+    const slip = q => `<div class="cr-paper cr-slip"><p>${esc(q.text || "")}</p></div>`;
     const scrap = () => `<div class="cr-paper cr-scrap"><p><i>${C().RIDDLE.map(esc).join("<br>")}</i></p></div>`;
     /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
        The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
