@@ -33,7 +33,7 @@ it in `sounds/sounds.js`. The **Hangs on** column says which event or phase to w
    `check_subscription` to read the credit balance. The server can also clone voices, run voice
    agents and **make phone calls**. Never call those.
 2. **Check the balance first, then make one sound, then check again.** That measures the real
-   cost per sound. There are 97 cues here. At three takes each that is more than the free
+   cost per sound. There are 107 cues here. At three takes each that is more than the free
    plan's credits, so **work through the batches in order** and stop to tell Ric before running
    out. Batches A to D come first.
 3. **Three takes of every cue** (send the same prompt three times), so there is a choice.
@@ -210,6 +210,24 @@ not yet agreed; make these only so Ric can hear the idea.
 | `bones-stacked` | 5 s | Old dry bones being stacked slowly one at a time in a dark passage some distance away, long gaps |
 | `coffin-air` | 2 s | A slow faint breath of stale air escaping a coffin opened after centuries, soft hiss, no voice |
 | `wall-rattle` | 5 s | A wave of old bones rattling inside a wall of stacked skulls, moving along the wall, dry and irregular |
+
+## Batch G2: found on a second look
+
+The puzzle screens (`draw/crown.js`) play nothing when you use them, every weapon lands with the
+same `punch`, all three guns share one `gunshot`, and an empty gun's click is only words on screen.
+
+| Cue | Length | Prompt | Hangs on |
+|---|---|---|---|
+| `plaque-stone` | 1.5 s | A carved stone letter block pushed into a rubble wall, heavy stone sliding in and settling with a dull knock | each stone pressed on the plaque (the right one stays silent past its press, Ric: "it shouldn't say that it does") |
+| `skull-tap` | 1 s | Fingers pressing a skull set in a wall of skulls, dry hollow bone knock, a little grit | each skull chosen on the skull wall |
+| `gun-empty` | 1 s | Pulling the trigger on an empty old revolver, dry metallic click, close | `click` |
+| `pistol-shot` | 2 s | A single shot from an old pistol in a stone tunnel, sharp crack with a short echo | the pistol (today all guns share `gunshot`) |
+| `rifle-shot` | 2 s | A single shot from an old bolt-action rifle in a stone tunnel, louder deep crack and long echo | the rifle |
+| `revolver-shot` | 2 s | A single shot from an old revolver in a stone tunnel, heavy crack, short echo | the revolver |
+| `hit-blade` | 1 s | A knife or hatchet slashing into a body, quick wet cut | knife, hatchet hits |
+| `hit-blunt` | 1 s | A wooden bat or iron crowbar hitting a body hard, heavy thud with a crack | bat, crowbar hits |
+| `hit-sledge` | 1.5 s | A sledgehammer smashing into a body, huge heavy impact, the man thrown to the floor | sledgehammer hits |
+| `water-flow` | 5 s, loop | Water running steadily along a channel in a stone tunnel, quiet trickle and gurgle, some distance away | near running water (the drips are the only water sound today) |
 
 ## Batch H (only if Ric asks): music for leaving
 
