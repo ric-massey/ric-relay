@@ -362,6 +362,11 @@ body.reading #papers{left:46vw}body.reading .pp-bag{width:min(720px,50vw,calc((1
 .pp-tuck{font:italic 16px/1.2 "Jacques Francois",Georgia,serif;color:#2d2a28;background:#ddd1b4;border:0;border-radius:2px 2px 0 0;box-shadow:inset 0 -7px 8px -6px rgba(40,25,10,.45),0 -2px 6px rgba(0,0,0,.5);min-height:40px;padding:8px 14px 6px;cursor:pointer;transform:rotate(-1deg)}
 .pp-tuck:nth-child(2n){background:#e6dcc3;transform:rotate(1.2deg)}.pp-tuck:nth-child(3n){background:#d6c8a6;transform:rotate(-.4deg)}
 .pp-tuck:hover,.pp-tuck:focus-visible{transform:translateY(-4px);outline:0;color:#000}
+/* a paper not read yet: a dot of the red ink on its tab, and on the notebook in the pack (2026-12-05) */
+.pp-tuck{position:relative}.pp-tuck.new::after,.pp-it.new::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#9a1f16;box-shadow:0 0 0 2px rgba(0,0,0,.45)}.pp-tuck.new::after{top:5px;right:5px}.pp-it.new::after{top:6%;right:8%}
+/* a thing in a search that would not go in shakes once, and nothing in a search is picked out with a held finger */
+.pp-slot.two{padding-bottom:36px}.pp-slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pp-slot.nope{animation:nope .4s ease-in-out}@keyframes nope{20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
+@media (prefers-reduced-motion:reduce){.pp-slot.nope{animation:none;box-shadow:inset 0 3px 9px rgba(0,0,0,.85),0 0 0 2px #9a1f16}}
 .pp-look{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(0,0,0,.62)}.pp-look[hidden]{display:none}
 .pp-look-in{display:grid;justify-items:center;gap:10px;max-width:min(560px,90vw);padding:22px 26px;background:rgba(10,8,6,.92);border:1px solid var(--line);box-shadow:0 18px 40px #000;text-align:center}
 .pp-look-in .pp-pic{filter:drop-shadow(0 8px 10px #000)}.pp-look-in h2{font-weight:400;font-size:24px;margin:4px 0 0}.pp-look-in p{margin:0;color:var(--dim)}
@@ -531,8 +536,9 @@ const screens = CatacombsCrownScreens($("crown"), { world: () => world, act, say
   reading: n => { document.body.classList.toggle("reading", n > 0); document.body.classList.toggle("comparing", n > 1); },
   map: () => { papers.open("map"); papers.floor(2); }, closed: back => {
     document.body.classList.remove("reading", "comparing"); const f = afterCrown; afterCrown = null;
-    // Closing a letter returns to its pack. If a hit already closed the pack, both stay put away.
-    if (back && papers.showing && papers.showing !== "notes" && !f && state === "play" && !world.me.dead) { act("leaveOff"); papers.open("pack"); }
+    // Closing a letter, or both, returns to the pack, from the notebook too (2026-12-05: "Closing papers should go to the
+    // backpack first. Not close the backpack"). If a hit already closed the pack, both stay put away.
+    if (back && papers.showing && !f && state === "play" && !world.me.dead) { act("leaveOff"); papers.open("pack"); }
     if (f) f(); buttons();
   } });
 /* A paper, a piece or the crown tapped in the pack. */
@@ -555,8 +561,10 @@ function prizeMenu(ask) {
     if (c && c.on(world.me) === "crown" && !c.state.given.includes(world.me.id)) act("ready", [], () => {
       /* the letter, then the page it says is enclosed, then the way in (Ric, 2026-12-03: "When you read the letter. It should take you
          to the next page the one he said he leaves with you. Otherwise you don't know where you should spawn") */
-      afterCrown = () => { afterCrown = then; screens.show("confession", world.me.bag.find(q => q.what === "confession"), null, "Choose where to go in"); };
-      screens.show("letter", null, null, "Read the page he enclosed"); }); else then(); });
+      // these two are read here, before going in, so their tabs carry no unread mark
+      const had = w => { const t = world.me.bag.find(q => q.what === w); if (t) papers.saw(t.id); return t; };
+      afterCrown = () => { afterCrown = then; screens.show("confession", had("confession"), null, "Choose where to go in"); };
+      had("letter"); screens.show("letter", null, null, "Read the page he enclosed"); }); else then(); });
 }
 /* Tapping a light in the pack (step 3, 2026-12-01): what world.light did, in words. The pack closes for what you would
    want to see by at once. */
@@ -876,16 +884,17 @@ function frame(now) {
     else if (e.type === "burnt") say(e.what === "candle" ? "The candle burns down to nothing." : "The lantern runs out of oil.", 4);
     else if (e.type === "fresh") say("", .01);
     else if (e.type === "took" && e.what === "flashlight" && !e.pack) { say("Your flashlight.", 2.5); buttons(); }
+    else if (e.type === "took" && world.RULES.tucked.includes(e.what)) { say("You pick it up and tuck it in your notebook.", 3.5); buttons(); }
     else if (e.type === "took") { say(world.RULES.arms[e.what] ? `${an(world.RULES.arms[e.what].name).replace("a", "A")}. You hang it from the loop on your pack.` : `You pick up the ${named(e.what)} and put ${e.what === "cells" || e.what === "matches" || e.what === "rounds" ? "them" : "it"} in your pack.`, 3.5); buttons(); }
     else if (e.type === "crawl" && e.on) say("Bones, heaped to the roof. You get down and crawl.", 3);
-    else if (e.type === "full") say("The pack is full.", 2.5);
+    else if (e.type === "full") { if (!papers.full()) say("The pack is full.", 2.5); }
     else if (e.type === "spill") say(e.n > 1 ? "The pack is full. Some of it is left at the foot of the shaft." : "The pack is full. One thing is left at the foot of the shaft.", 4);
     else if (e.type === "put") say(world.RULES.throw.loud[e.what] ? `You lay the ${named(e.what)} down, pointing the way you're going.` : `You put the ${named(e.what)} down.`, 2.5);
     else if (e.type === "drove") say("It goes. It will be a while before it comes back.", 4);
     else if (e.type === "first" && FIRST[e.at]) say(FIRST[e.at], 5);
     else if (e.type === "end") theEnd();
     else if (e.type === "searching") { hush(); papers.open("search"); buttons(); }
-    else if (e.type === "got") { if (papers.showing === "search" || papers.showing === "pack") papers.fill(); buttons(); }
+    else if (e.type === "got") { if (papers.showing === "search" || papers.showing === "pack") papers.fill(); if (world.RULES.tucked.includes(e.what)) papers.tell("Tucked in your notebook."); buttons(); }
     else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); const ask = died ? "Choose where to go in again." : "You're out. Choose where to go back in."; if (state !== "title") { if (net && net.role) prizeMenu(ask); else choose(ask); } $("fade").classList.remove("on"); }, died ? 300 : 700); }
     // the King's Crown (crown.js)
     else if (e.type === "decoded") say("Every shape read. The note's line goes on the confession.", 4);

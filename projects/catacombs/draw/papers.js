@@ -331,10 +331,10 @@
       if (!lookEl.hidden && !b) { lookEl.hidden = true; return; }
       if (!b) return; if (b.dataset.o) return take(b.dataset.o);
       if (b.dataset.arm) { if (!world.me.arm || open !== "pack") return; if (menuFor === "arm") return closeMenu(); return openMenu({ id: "arm", what: world.me.arm }, b); }
-      if (b.dataset.mn) { const t = thingOf(menuFor), a = b.dataset.mn; closeMenu(); if (!t) return; if (a === "use") return useOne(t); if (a === "drop") { hooks.drop(t.id); fill(); return; } return inspect(t); }
+      if (b.dataset.mn) { const t = thingOf(menuFor), a = b.dataset.mn; closeMenu(); if (!t) return; if (a === "use") return useOne(t); if (a === "drop") { hooks.drop(t.id); fill(); return; } if (a === "all") { for (const q of kin(t)) hooks.drop(q.id); fill(); return; } return inspect(t); }
       if (b.dataset.lookclose) { lookEl.hidden = true; return; }
       if (b.dataset.tt) { const t = world.me.bag.find(q => q.id === b.dataset.tt); if (!t || menuFor === t.id) return closeMenu(); return openMenu(t, b); }
-      if (b.dataset.k != null) { take1(+b.dataset.k); return; }
+      if (b.dataset.k != null) { if (heldDone) { heldDone = false; return; } take1(+b.dataset.k); return; }
       if (b.dataset.t) {
         const t = thingOf(b.dataset.t);
         if (!t || open === "search") return;
@@ -357,16 +357,25 @@
        it so you have to hover to see what the words are in the backpack") */
     let named = null; const name = n => { if (named && named.classList) named.classList.remove("on"); named = n; if (n && n.classList) n.classList.add("on"); };
     function closeMenu() { menu.hidden = true; menuFor = null; name(null); }
+    /* the others in its place in the pack (a stack: bones ×3), for Drop all (2026-12-05); a thing alone has none */
+    const kin = t => { const stack = (world.RULES && world.RULES.stack) || []; return t.mine || t.red || !stack.includes(t.what) || tucked().includes(t.what) ? [t] : world.me.bag.filter(q => q.what === t.what && !q.red); };
     function openMenu(t, b) {
       const paper = tucked().includes(t.what), opts = [];
       if (paper || USE[t.what]) opts.push(["use", paper ? "Read" : "Use"]);
-      opts.push(["drop", "Drop"], ["look", "Inspect"]);
+      opts.push(["drop", "Drop"]); if (kin(t).length > 1) opts.push(["all", "Drop all"]); opts.push(["look", "Inspect"]);
       menu.innerHTML = opts.map(([a, l]) => `<button data-mn="${a}" role="menuitem">${l}</button>`).join("");
       name(b); menuFor = t.id; const r = b.getBoundingClientRect(), R = el.getBoundingClientRect(), up = r.bottom + opts.length * 46 + 16 > R.bottom;
       menu.style.left = `${r.left + r.width / 2 - R.left}px`; menu.style.top = `${(up ? r.top : r.bottom) - R.top}px`; menu.classList.toggle("up", up); menu.hidden = false;
       const f = menu.querySelector("button"); if (f) f.focus({ preventScroll: true });
     }
+    /* Papers not read yet (2026-12-05): their tab, and the notebook in the pack, carry a small mark until the paper is read
+       once. Kept by the page for this game only (world.game), as the pencil on the map is; never acted or saved. */
+    let seenOf = { game: null, ids: new Set() };
+    const seen = () => { if (seenOf.game !== world.game) seenOf = { game: world.game, ids: new Set() }; return seenOf.ids; };
+    const unread = t => tucked().includes(t.what) && !seen().has(t.id);
+    function saw(id) { if (!id || seen().has(id)) return; seen().add(id); tuck(); markBook(); }
     function useOne(t) {
+      if (tucked().includes(t.what)) saw(t.id);
       if (t.what === "page") { const was = open; viewing = t; openUp("draw"); backTo = was === "notes" ? "notes" : "pack"; shut.textContent = "Put it back"; return; }
       if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; }
       return hooks.use(t);
@@ -380,7 +389,7 @@
     /* the papers' tabs, sticking up out of the notebook */
     function tuck() {
       tucks.innerHTML = ""; const L = world.me.bag.filter(q => tucked().includes(q.what)); tucks.hidden = !L.length;
-      for (const t of L) { const b = document.createElement("button"); b.className = "pp-tuck"; b.dataset.tt = t.id; b.textContent = NAME[kind(t)]; tucks.append(b); }
+      for (const t of L) { const b = document.createElement("button"); b.className = "pp-tuck" + (unread(t) ? " new" : ""); b.dataset.tt = t.id; b.textContent = NAME[kind(t)]; if (unread(t)) b.setAttribute("aria-label", NAME[kind(t)] + ", not read yet"); tucks.append(b); }
     }
     function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); backTo = "pack"; shut.textContent = "Back to the pack"; }
     /* The map, notebook or sketchbook taken out of the pack goes back into it when put away, so the pack is open again
@@ -411,10 +420,12 @@
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
        off puts that one down. */
+    // the notebook in the pack carries the mark while any paper in it is unread
+    function markBook() { const nb = $('[data-o="notes"]'); if (nb && nb.classList) nb.classList.toggle("new", world.me.bag.some(unread)); }
     const SLOTS = [[19, 49], [36, 50], [53, 49], [70, 50], [23, 61], [40, 62], [57, 61], [74, 62], [19, 73], [36, 74], [53, 73], [70, 74]];
     function fill() {
       own.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
-      const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; tuck();
+      const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; tuck(); markBook();
       for (const t of world.me.bag) { if (papers.includes(t.what)) continue; const k = stack.includes(t.what) && !t.red ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
       groups.slice(0, SLOTS.length).forEach((g, i) => {
         // every picture at one scale: its width in the pack follows its own width in pixels, so a candle is not as wide as a kit
@@ -438,14 +449,28 @@
       const part = 1 - p.search / world.RULES.slot;
       cells.forEach((c, k) => {
         const t = k < b.shown ? b.slots[k] : undefined, st = k < b.shown ? (t ? "has" : "empty") : k === b.shown ? "busy" : "shut";
-        const done = st === "busy" ? Math.max(0, Math.min(1, part)) : st === "shut" ? 0 : 1; c.i.style.width = (st === "busy" ? done * 100 : 0) + "%"; if (c.done !== done) { c.done = done; c.v.style.clipPath = `inset(0 0 ${done * 100}% 0)`; c.v.style.transform = `translateY(${-done * 16}%) rotate(${st === "busy" ? Math.sin(done * 19) * 2.4 : 0}deg)`; } if (c.was === t && c.st === st) return;
-        c.was = t; c.st = st; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = t ? NAME[kind(t)] || "" : ""; if (t && pics[kind(t)]) c.d.append(pics[kind(t)]());
-        c.s.setAttribute("aria-label", t ? NAME[kind(t)] + ". Enter takes it." : st === "empty" ? "Nothing" : st === "busy" ? "Searching" : "Not searched yet"); c.s.disabled = !t;
+        const done = st === "busy" ? Math.max(0, Math.min(1, part)) : st === "shut" ? 0 : 1; c.i.style.width = (st === "busy" ? done * 100 : 0) + "%"; if (c.done !== done) { c.done = done; c.v.style.clipPath = `inset(0 0 ${done * 100}% 0)`; c.v.style.transform = `translateY(${-done * 16}%) rotate(${st === "busy" ? Math.sin(done * 19) * 2.4 : 0}deg)`; }
+        const said = t ? (NAME[kind(t)] || "") + stateOf(t) : ""; if (c.was === t && c.st === st && c.said === said) return;
+        // a slot says how much there is, as the pack does: "Matches (7)", "A candle (half burnt)", "Rounds (3)" (2026-12-05)
+        c.was = t; c.st = st; c.said = said; c.s.className = "pp-slot " + st; c.d.textContent = ""; c.n.textContent = said; if (said && c.n.offsetHeight > 24) c.s.classList.add("two"); if (t && pics[kind(t)]) c.d.append(pics[kind(t)]());
+        c.s.setAttribute("aria-label", t ? said + ". Enter takes it; right-click or hold to look at it." : st === "empty" ? "Nothing" : st === "busy" ? "Searching" : "Not searched yet"); c.s.disabled = !t;
       });
       // the wall slot says nothing once both things show (Ric, 2026-12-04: "I don't [want] the that's everything text")
-      const got = b.slots.some(t => t), line = b.shown < b.slots.length ? (world.lightOf(p) < .05 ? "By feel, in the dark." : "") : got ? (b.what === "niche" ? "" : "That's everything.") : hooks.none ? hooks.none(b) : ""; if (findSay.textContent !== line) findSay.textContent = line;
+      const got = b.slots.some(t => t), line = told && performance.now() < told.until ? told.text : b.shown < b.slots.length ? (world.lightOf(p) < .05 ? "By feel, in the dark." : "") : got ? (b.what === "niche" ? "" : "That's everything.") : hooks.none ? hooks.none(b) : ""; if (findSay.textContent !== line) findSay.textContent = line;
     }
-    const take1 = k => { if (hooks.grab && hooks.grab(k)) { fill(); look(world.me); } };
+    /* What the search says for a moment under its slots, where the eye already is: the overlay over the rest of the screen
+       left the game's own line at the foot of it too dim to read (2026-12-05). `full` also shakes the place that was
+       tried, so it is plain which thing did not go in. */
+    let told = null, tried = -1;
+    const tell = (text, secs = 2.5) => { told = { text, until: performance.now() + secs * 1000 }; if (open === "search") look(world.me); };
+    function full() { if (open !== "search") return false; tell("The pack is full."); const c = cells[tried]; if (c) { c.s.classList.remove("nope"); void c.s.offsetWidth; c.s.classList.add("nope"); setTimeout(() => c.s.classList.remove("nope"), 450); } return true; }
+    const take1 = k => { tried = k; if (hooks.grab && hooks.grab(k)) { fill(); look(world.me); } };
+    /* Looking at a thing before taking it (2026-12-05): a right-click, or holding a finger on it, shows it up close as
+       Inspect does in the pack. A hold does not also take it. */
+    let held = null, heldDone = false;
+    slotsEl.addEventListener("contextmenu", e => { const s = e.target.closest(".pp-slot"); if (!s) return; e.preventDefault(); const b = world.me.into && world.box(world.me.into), t = b && b.slots[+s.dataset.k]; if (t && +s.dataset.k < b.shown) inspect(t); });
+    slotsEl.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; const s = e.target.closest(".pp-slot"); if (!s) return; heldDone = false; clearTimeout(held); held = setTimeout(() => { const b = world.me.into && world.box(world.me.into), t = b && b.slots[+s.dataset.k]; if (t && +s.dataset.k < b.shown) { heldDone = true; inspect(t); } }, 450); });
+    for (const t of ["pointerup", "pointercancel", "pointerleave"]) slotsEl.addEventListener(t, () => clearTimeout(held));
     /* Nothing is dragged into or out of the pack any more (Ric, 2026-12-04: "remove dragging … This mechanic has been
        finicky"): a click takes what turns up in a search, and a thing is put down by Drop on its list. The weapon on its
        loop drops down the same list. */
@@ -499,7 +524,7 @@
     /* A clean page to copy something onto: this one if it is empty, else the next empty one (or this one, if all have
        something on them). */
     function blank() { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (!data.pages[i].length) { page = i; break; } } if (open === "draw") show(); }
-    return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot };
+    return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
   }
   Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)
   root.CatacombsPapers = Papers;

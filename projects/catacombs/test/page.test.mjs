@@ -23,7 +23,7 @@ function page(realScreens = false) {
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
-  const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {} };
+  const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {} };
   let crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
   const screenRoot = {}; if (realScreens) new Function('self', 'document', readFileSync(at('draw/crown.js'), 'utf8'))(screenRoot, document);
   const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
@@ -88,14 +88,14 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
 
 /* ---- dragging something off the pack ---- */
 function pack(reduced = true, model = null, extra = {}) {
-  const on = {}, saved = [], sounds = [], el = El(), dropped = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
-  const env = { self, document: { createElement: () => El() }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
+  const on = {}, saved = [], sounds = [], el = El(), dropped = [], made = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
+  const env = { self, document: { createElement: () => { const e = El(); made.push(e); return e; } }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
   const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name), ...extra }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
-  return { saved, sounds, el, P, box, it, fire, grab, dropped, ghost: () => it.querySelector('canvas').clone };
+  return { saved, sounds, el, P, box, it, fire, grab, dropped, made, ghost: () => it.querySelector('canvas').clone };
 }
 // The niche uses real slots; what it gives is tucked in the notebook, whose tabs drop down Read, Drop and Inspect.
 // Keep the original wall prompt and E action; solving the skull only adds the requested searchable contents.
@@ -134,6 +134,41 @@ function pack(reduced = true, model = null, extra = {}) {
   click({ t: kit.id }); ok(!menu.hidden && /Use/.test(menu.innerHTML) && /Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML) && !/Throw/.test(menu.innerHTML), 'a thing in the pack drops down Use, Drop and Inspect, and no Throw');
   click({ t: kit.id }); ok(menu.hidden, 'clicking it again closes the list');
   const bone = { id: 'tb', what: 'bone' }; p.bag.push(bone); click({ t: 'tb' }); ok(!/Use/.test(menu.innerHTML), 'a bone has nothing to use it for here: it is thrown with T');
+}
+// Polish of 2026-12-05: a search's slots say how much, a full pack is said under them and the slot shakes, a thing in a
+// search can be looked at without taking it, a stack can be dropped all at once, and unread papers carry a mark.
+{
+  const w = C.create(map, { above: true, calm: true, game: 23 }), p = w.me; w.goDown(p, w.entrances[0].id); p.climb = 0;
+  const o = { id: 'polish', x: p.x, y: p.y, level: p.level, search: 'chest' }, b = w.box(o); p.into = o;
+  b.slots = [{ id: 'pa', what: 'matches', n: 7 }, { id: 'pb', what: 'candle', left: .5, lit: false }, { id: 'pc', what: 'sledge' }, { id: 'pd', what: 'scrap' }, null, null]; b.shown = 4;
+  let room = true; const k = pack(true, w, { grab: n => (room ? w.grab(p, n) : null), use() {} }); k.P.open('search'); k.P.tick(.016, p);
+  const said = () => k.made.map(e => e.textContent);
+  ok(said().includes('Matches (7)') && said().includes('A candle (half burnt)'), 'a search\'s slots say how much is there, as the pack does');
+  const slots = k.el.querySelector('.pp-slots'), held = k.el.querySelector('.pp-look');
+  slots.on.contextmenu.forEach(f => f({ preventDefault() {}, target: { closest: () => ({ dataset: { k: '2' } }) } }));
+  ok(!held.hidden && held.querySelector('h2').textContent === 'Sledgehammer' && b.slots[2], 'a right-click looks at a thing in a search without taking it');
+  held.hidden = true;
+  const click = dataset => k.el.on.click.forEach(f => f({ detail: 1, target: { closest: () => ({ dataset, getBoundingClientRect: () => ({ left: 0, top: 0, right: 40, bottom: 40, width: 40, height: 40 }) }) } }));
+  room = false; click({ k: '2' }); ok(k.P.full() && k.made.some(e => e.cls.has('nope')), 'a thing that will not go in shakes its slot');
+  k.P.tick(.016, p); ok(k.el.querySelector('.pp-find').querySelector('p').textContent === 'The pack is full.', 'and the search itself says the pack is full');
+  room = true; click({ k: '3' }); k.P.tell('Tucked in your notebook.'); k.P.tick(.016, p);
+  ok(k.el.querySelector('.pp-find').querySelector('p').textContent === 'Tucked in your notebook.' && p.bag.some(t => t.what === 'scrap'), 'a paper taken from a search says where it went');
+  k.P.open('pack'); const tab = id => k.made.filter(e => e.dataset.tt === id).pop(), scrap = p.bag.find(t => t.what === 'scrap');
+  ok(tab(scrap.id) && tab(scrap.id).className.includes('new') && k.el.querySelector('[data-o="notes"]').cls.has('new'), 'an unread paper is marked on its tab and on the notebook');
+  click({ tt: scrap.id }); click({ mn: 'use' });
+  ok(!tab(scrap.id).className.includes('new'), 'reading it once takes its mark off');
+  for (const id of ['b1', 'b2', 'b3']) p.bag.push({ id, what: 'bone' }); k.P.open('pack'); const menu = k.el.querySelector('.pp-menu');
+  click({ t: 'b1' }); ok(/Drop all/.test(menu.innerHTML), 'a stack drops down Drop all');
+  click({ mn: 'all' }); ok(['b1', 'b2', 'b3'].every(id => k.dropped.includes(id)), 'Drop all puts every one down');
+  click({ t: p.bag.find(t => t.what === 'kit').id }); ok(!/Drop all/.test(menu.innerHTML), 'a thing on its own has no Drop all');
+}
+// Closing a paper read from the notebook goes back to the pack, not to the notebook or out of the pack (2026-12-05).
+{
+  const g = page(true); g.enter(); const w = g.G.world, p = w.me; p.climb = 0;
+  w.crown.prize(p, 'crown', 'lead'); w.crown.ready(p);
+  for (const n of [1, 2]) { g.papers.open('notes'); for (const t of p.bag.filter(t => ['letter', 'confession'].includes(t.what)).slice(0, n)) g.useKit(t); g.screens.away();
+    ok(!g.screens.showing && g.papers.showing === 'pack', `closing ${n} paper${n > 1 ? 's' : ''} read from the notebook returns to the pack`); }
+  g.papers.open('search'); w.events.push({ type: 'full', who: p.id }); g.run(.05); ok(g.$('say').textContent !== 'The pack is full.', 'a full pack is said in the search, not under it');
 }
 // Actual page hooks and Crown screens: the second paper occupies the pack's side, and closing returns to the pack.
 {
