@@ -426,7 +426,11 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   and puts it back, every 2.4 s, shifted by where he stands so two people at their packs are not in step. Changing
   batteries brings the pack round too, so it plays then as well. Drawing only: the rules read none of it, and it works
   in whatever colours he chose. `test/page.test.mjs` holds that the open pack moves (about 110 pixels between two
-  moments against 15 for breathing alone).
+  moments against 15 for breathing alone). **It did not play in a real game until 2026-12-05** (Ric: "it doesn't seem to work"): the
+  rules turn him side on while the pack is open (`busy` sends `up` to 0, which brings the light down round him), and
+  the dig only draws standing, so everybody saw him frozen side on with the pack behind him; the test had drawn him
+  with `up: 1`. Now `person()` draws him standing while the pack is open (drawing only; `up` and the light are
+  unchanged), and the test also draws him as the rules really have him.
 - **Reading the map, he stands and holds it** (2026-12-04, Ric: "M can open the maps. Make an animation for them to
   stand with the map please"). With the map open (`p.paper === "map"`, already shared through `act("paper")`) his pack
   stays on his back, he faces front, and a sheet unfolds between his two hands, inked with lines and creased; his head

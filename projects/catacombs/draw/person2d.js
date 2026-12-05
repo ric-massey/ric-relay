@@ -77,6 +77,11 @@
     function person(m, R, t, light = 1) {
       if (m.down > 0) m = { ...m, prone: 1, speed: 0, swing: 0 };   // knocked down by the sledgehammer: flat on the floor
       if (m.read > 0) m = { ...m, up: Math.max(m.up, Math.min(1, m.read * 20)) };       // reading the map he stands square to it, not side on
+      /* Going through the pack he stands over it too (2026-12-05). The rules put him side on while the pack is open
+         (`busy` sends `up` to 0 in core.js, which is how the light comes down round him), and the dig below only plays
+         standing, so in a real game it never played: only the test, which drew him with `up: 1`, ever saw it. Drawing
+         only: `up` in the rules, and so the light, are left as they are. Not while squeezing or crawling. */
+      if (m.pack > 0 && !m.squeeze && !m.crawl) m = { ...m, up: Math.max(m.up, Math.min(1, m.pack * 2)) };
       if (!m.dress || !(m.dress[0] || m.dress[1] || m.dress[2])) return drawn(m, R, t, light);
       const keep = { coat: C.coat, cuff: C.cuff, pack: C.pack, flap: C.flap, cap: C.cap, rim: C.rim };
       Object.assign(C, dressed(m.dress)); try { return drawn(m, R, t, light); } finally { Object.assign(C, keep); }

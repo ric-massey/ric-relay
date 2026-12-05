@@ -238,7 +238,14 @@ function pack(reduced = true, model = null, extra = {}) {
   const st = { ...me, speed: 0, vx: 0, vy: 0, gait: 0, swing: 0, swap: 0, hp: 1, look: 0, body: 0, face: 0, x: 0, y: 0 }, pic = (pack, t) => P.person({ ...st, pack }, w.RULES, t, 1).pix.slice();
   // breathing alone changes about 15 pixels between these two moments; his hand in the pack and up out of it, about 110
   const differ = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++; return n; };
-  ok(differ(pic(1, .5), pic(1, 1.7)) > 60, 'going through the open pack moves: his hand digs in it and comes up with something'); }
+  ok(differ(pic(1, .5), pic(1, 1.7)) > 60, 'going through the open pack moves: his hand digs in it and comes up with something');
+  // and as the game really has him: the rules put him side on while the pack is open (`up` to 0), which for a day hid
+  // the whole animation, since the test above drew him standing (2026-12-05, Ric: "it doesn't seem to work")
+  { const g = C.create(map, { above: true, game: 1 }), o = g.me; o.out = false; o.climb = 0; o.busy = true;
+    for (let n = 0; n < 60; n++) g.tick(1 / 60, {});
+    ok(o.up < .1 && o.pack > .9, 'with the pack open the rules have him side on and the pack round in front');
+    const real = t => P.person({ ...o, swing: 0, x: 0, y: 0 }, g.RULES, t, 1).pix.slice();
+    ok(differ(real(.5), real(1.7)) > 60, 'and drawn as the rules have him, his hand still digs in the pack'); } }
 /* ---- every kind of thing to search has its drawing, its inside and its covers ---- */
 { let drawn = 0; const self = {}, cv = () => { const c = El(); c.getContext = () => ({ fillRect() { drawn++; } }); return c; };
   new Function('self', 'document', readFileSync(at('draw/things2d.js'), 'utf8'))(self, { createElement: cv }); const n = () => { drawn++; }, K = Object.keys(C.RULES.slots), T = self.CatacombsThings.THINGS({ fill: n, cap: n, oval: n, box: n, rbox: n, ring: n, tex: (f, x, y, r, col) => { n(); col(x, y, -1); }, M: .029 });
