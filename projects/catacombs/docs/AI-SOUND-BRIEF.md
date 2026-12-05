@@ -33,12 +33,14 @@ it in `sounds/sounds.js`. The **Hangs on** column says which event or phase to w
    `check_subscription` to read the credit balance. The server can also clone voices, run voice
    agents and **make phone calls**. Never call those.
 2. **Check the balance first, then make one sound, then check again.** That measures the real
-   cost per sound. There are 107 cues here. At three takes each that is more than the free
-   plan's credits, so **work through the batches in order** and stop to tell Ric before running
+   cost per sound. There are 107 cues here. One take each is roughly 9,000 to 21,000 credits, so the free
+   plan may not cover it: **work through the batches in order** and stop to tell Ric before running
    out. Batches A to D come first.
-3. **Three takes of every cue** (send the same prompt three times), so there is a choice.
-   Name the files `<cue>-<take>.mp3`, for example `skeleton-scream-2.mp3`. Rename them after
-   saving if the tool names them itself.
+3. **One take of every cue first** (Ric, 2026-12-04: "what if we just do 1. and ill go back
+   through … for the ones i dont like"). He listens, then names the cues he doesn't like, and only
+   those get one or two more takes with the same or a reworded prompt. Name the files
+   `<cue>-<take>.mp3`, for example `skeleton-scream-1.mp3`, then `-2`, `-3` for retakes. Rename
+   them after saving if the tool names them itself.
 4. **The tool's lengths are 0.5 to 5 seconds.** For a loop, make one 5-second piece with
    `loop: true`.
 5. **Footsteps are made as a run of steps, not one step.** Ask for 4 to 6 steps in 3 to 4
