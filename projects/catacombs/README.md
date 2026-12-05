@@ -1221,6 +1221,12 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   THE KING along the coffin in 5 × 7 pixel letters with a rule above and below, each cell one of the picture's own
   pixels, a dark cut with a bright lip (`lidTop`, `cut` in `person2d.js`). It turns round when the coffin faces left on
   screen, so it is never upside down, and it slides off with the lid.
+- **The King is the catacombs' own skeleton, wearing the crown's own drawing** (same day, Ric: "the skeliton didnt match
+  the rest of the game", "the kings crown has been designed already. use it please", "we have made skelitons already. why
+  not use those? add the crown?"): in the coffin he is the `skeleton` prop turned head to the head end, on the rags of his
+  robe, and the crown on his head and in the hand that takes it is `pics.crown` from `papers.js`, the same picture the prize
+  card and the award show, made small (`crownAt`, `crownSmall` in `person2d.js`) and set upright on the screen. Don't draw
+  a second skeleton or a second crown for him. Up and walking he is one of the wall dead (`bonewalker`).
 - **You can run from the wall dead** (same day, Ric: "like 1 sec between hits probably. and rn your person gets stuck by
   the skeleton"): `MOBS.walls.gap` (1 s) between any two of their blows on one man (`p.boned`), `halt` (1 s) standing
   after a blow, never faster than 85% of `topSpeed`, and the last step of a route that ends short goes straight at

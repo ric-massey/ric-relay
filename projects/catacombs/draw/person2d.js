@@ -6,6 +6,10 @@
 (function (root) {
   "use strict";
   const N0 = 56, M = .029, OUT = [20, 16, 15];
+  const SMALL = {};
+  function crownSmall(w) { if (SMALL[w] !== undefined) return SMALL[w]; const P = self.CatacombsPapers, big = P && P.picture && P.picture("crown"); if (!big) return null;
+    const h = Math.max(1, Math.round(w * big.height / big.width)), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(big, 0, 0, w, h);
+    return (SMALL[w] = { w, h, d: g.getImageData(0, 0, w, h).data }); }
   const BLOOD = [[54, 9, 8], [92, 16, 13], [124, 24, 19]];
   const C = {
     boot: [[38, 28, 22], [64, 46, 33], [86, 63, 44]], leg: [[31, 34, 41], [46, 50, 60], [61, 66, 77]],
@@ -62,6 +66,11 @@
     const box = (x0, y0, hx, hy, r, ramp, line) => { if (thin(Math.min(hx, hy), line)) { hx = Math.max(hx, M * .55); hy = Math.max(hy, M * .55); line = false; } return fill((x, y) => { const u = Math.abs(x - x0) - hx + r, v = Math.abs(y - y0) - hy + r; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - r; }, x0, y0, Math.hypot(hx, hy), ramp, line); };
     const turn = v => { a = Math.round(v / (Math.PI / 24)) * (Math.PI / 24); ca = Math.cos(a); sa = Math.sin(a); };
     const mix = (p, q, k) => p + (q - p) * k;
+    /* The King's crown is the one drawing of it (papers.js `pics.crown`, Ric 2026-12-04: "the kings crown has been
+       designed already. use it please"), made small to `w` of this picture's pixels and set down upright on the screen,
+       centred where (x, y) is. Drawn once at each size; until papers.js is there it is simply not drawn. */
+    const crownAt = (x, y, w) => { const c = crownSmall(w); if (!c) return; const X = ca * x - sa * y, Y = sa * x + ca * y, i0 = Math.round(X / M + N / 2 - c.w / 2), j0 = Math.round(Y / M + N / 2 - c.h / 2);
+      for (let j = 0; j < c.h; j++) for (let i = 0; i < c.w; i++) { const k = (j * c.w + i) * 4, I = i0 + i, J = j0 + j; if (c.d[k + 3] < 110 || I < 0 || J < 0 || I >= N || J >= N) continue; dot((J * N + I) * 4, [c.d[k], c.d[k + 1], c.d[k + 2]]); } };
 
     /* Somebody in the colours they chose: the same drawing with his coat, pack and cap swapped for theirs, and put back
        after, as the cataphiles are (other). The wisp and the Borrowed copy a player whole, so they wear the same. */
@@ -165,7 +174,7 @@
       else if (act === "grab") { const out = sm(0, .3, au) - sm(.42, .62, au), back = sm(.6, .9, au); lx = mix(mix(.14, .5, out), -.16, back); ly = mix(mix(-.2, -.05, out), -.12, back); crowned = au > .36 && au < .88; }
       if (W && k < .6 && !act) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 || W.gun ? 1 : .62);
       cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
-      if (crowned) { oval(lx + .07, ly, .055, .065, BRASS); oval(lx + .07, ly, .035, .045, BLK, false); oval(lx + .03, ly - .03, .014, .016, RED, false); oval(lx + .03, ly + .03, .014, .016, YEL, false); }
+      if (crowned) crownAt(lx + .06, ly, 9);   // the one drawing of the crown (papers.js), in his hand
       if (got) box(lx + .075, ly - .005, .032, .024, .008, got);
       if (lip) cap(bx + .07, by - .1, bx + .07, by + .1, .026, C.pack);   // the near edge of the pack over his wrist: his hand is in it
       oval(lean * .4 - .005 + shove * .05, sway + (dig ? Math.sin(DT * 2.6) * .008 * dig : 0), rx, ry, C.coat);
@@ -571,14 +580,14 @@
         const kl = o.kl == null ? 1 : o.kl, sl = kl * kl * (3 - 2 * kl);
         box(0, 0, .98, .4, .02, LEAD); box(0, 0, .9, .32, .01, BLK, false);
         // the King, in his rags; gone once he has got up (`king`)
-        if (!o.king) { oval(-.62, 0, .09, .1, BONE); for (const e of [-1, 1]) oval(-.6, e * .035, .02, .018, BLK, false); cap(-.5, 0, .55, 0, .05, CLOTH); for (const e of [-1, 1]) cap(-.4, e * .13, .4, e * .1, .035, CLOTH); }
-        else { cap(-.3, .1, .2, .14, .03, CLOTH); oval(.3, -.1, .05, .04, CLOTH); }
-        if (!o.taken || o.held) lit(() => { // the same open, patched circlet and mismatched jewels as the pack's crown (papers.js), from above
-          oval(-.64, 0, .12, .15, BRASS); oval(-.64, 0, .08, .105, BLK, false);
-          for (const [y, col] of [[-.11, [[32, 54, 72], [50, 110, 145], [145, 210, 220]]], [0, RED], [.1, [[22, 54, 35], [60, 110, 70], [150, 185, 120]]]]) oval(-.75, y, .022, .027, col, false);
-          for (const y of [-.14, -.075, 0, .075, .14]) { cap(-.71, y, -.79, y, .012, BRASS, false); oval(-.79, y, .016, .022, YEL, false); }
-          cap(-.65, .13, -.7, .1, .012, GRAYD, false);
-        }); if (sl < .45) lidTop(.03, mix(.02, .58, sl)); else if (sl < 1) { rbox(mix(.04, .05, sl), mix(.03, .58, sl), .98, mix(.4, .2, sl), mix(.03, .02, sl), mix(.05, .1, sl), LEAD); cap(-.3, -.36 + .55 * sl, .1, .4 + .18 * sl, .008, BLK, false); } else rbox(.05, .58, .98, .2, .02, .1, LEAD); },
+        /* the King: the same skeleton that lies about the catacombs (`skeleton`, `skel`), on what is left of his robe, with
+           the crown's own drawing on his head (Ric, 2026-12-04: "the skeliton didnt match the rest of the game", "we have
+           made skelitons already. why not use those? add the crown?"); once he has got up (`king`) only the rags are left */
+        const RAGS = [[34, 22, 26], [52, 34, 38], [72, 50, 52]];
+        cap(-.38, 0, .62, 0, .15, RAGS); for (const [u, v] of [[.1, .2], [.45, -.19], [-.2, -.2]]) oval(u, v, .07, .04, RAGS, false);
+        if (!o.king) { const was = a; turn(a + Math.PI); ART.skeleton({ s: .5 }); turn(was); }   // the skeleton the catacombs already lie in (MORE.skeleton), his head at the head end
+        else { cap(-.3, .1, .2, .14, .03, RAGS); oval(.3, -.1, .05, .04, RAGS); }
+        if (!o.taken || o.held) lit(() => crownAt(-.85, 0, 10));   /* on his head */ if (sl < .45) lidTop(.03, mix(.02, .58, sl)); else if (sl < 1) { rbox(mix(.04, .05, sl), mix(.03, .58, sl), .98, mix(.4, .2, sl), mix(.03, .02, sl), mix(.05, .1, sl), LEAD); cap(-.3, -.36 + .55 * sl, .1, .4 + .18 * sl, .008, BLK, false); } else rbox(.05, .58, .98, .2, .02, .1, LEAD); },
       table: () => { for (const e of [-1, 1]) for (let n = 0; n < 5; n++) chair(-1 + n * .5, e * .64, e > 0 ? -Math.PI / 2 : Math.PI / 2); rbox(1.6, .1, .17, .17, .02, 2.6, WOOD); rbox(1.48, .18, .03, .17, .01, 2.6, WOODL);
         box(0, 0, 1.32, .4, .03, WOODL); for (let n = -5; n <= 5; n++) cap(-1.25, n * .07, 1.25, n * .07, .004, WOOD, false); box(0, 0, 1.22, .12, 0, CLOTH, false);
         for (const e of [-1, 1]) for (let n = 0; n < 5; n++) { oval(-1 + n * .5, e * .26, .08, .08, PORC); oval(-1 + n * .5, e * .26, .045, .045, PORC, false); oval(-.9 + n * .5, e * .16, .022, .022, GLASS); }
