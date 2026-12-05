@@ -14,12 +14,12 @@
        dice are `random`, never the world's. */
     /* The thing following you (rules/core.js `follow`, 2026-12-05): its steps keep time with yours, a beat behind, and one
        more after you stop. `fol` is this listener's own count of his steps. */
-    let fol = { n: null, due: null, at: -1e9, after: false };
+    let fol = { n: null, due: null, at: -1e9, after: false }, bor = { n: null, due: null, at: -1e9, after: false };
     let sevenMix = 0, sevenAt = 0, threat = 0, wobble = 1, wobbleAt = 0, riserAt = -Infinity, hunting = new WeakMap(), fq = null, fqAt = null;
     const random = audio.random || Math.random, music = audio.music || [];
     // the new parts draw their own dice, so the floor music's choices are what they were; the game turns false quiets on
     const mine = audio.mine || Math.random, quiets = audio.quiets === true;
-    const reset = () => { fol = { n: null, due: null, at: -1e9, after: false }; previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; sevenMix = 0; sevenAt = 0; threat = 0; hunting = new WeakMap(); fq = null; fqAt = null; };
+    const reset = () => { fol = { n: null, due: null, at: -1e9, after: false }; bor = { n: null, due: null, at: -1e9, after: false }; previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; sevenMix = 0; sevenAt = 0; threat = 0; hunting = new WeakMap(); fq = null; fqAt = null; };
     // what can hurt you, and which of its phases mean it is coming for you; a cataphile only counts once he attacks
     const HOSTILE = ["thing", "buried", "swallower", "wax", "seven", "bones", "acolytes", "hooded", "demon", "ankou", "washer", "priest", "borrowed", "reds", "mares", "wisps", "voisin", "lady", "choir", "operator", "cataphiles"];
     const MINE = ["borrowed", "reds", "wisps", "mares"];
@@ -148,7 +148,18 @@
           else if (p.speed < .2 && movedNow && !fol.after && time - fol.at > .5) { fol.after = true; fol.due = time + .05; }   // the one after you stop
           if (fol.due != null && time >= fol.due) { point("thing-step", m, .9); fol.due = null; fol.at = time; }
         }
-        if (!follows && foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
+        /* The Borrowed's steps are yours, a beat late (2026-12-05, docs/HORROR.md "The Borrowed": a delay between your own
+           movement and its echo is what made people in Blanke's lab feel somebody behind them). Each of your steps comes
+           again a sixth of a second later from where he stands, on the ground he stands on, and one more after you stop;
+           none while your light is on him or he is not there. */
+        const echoes = kind === "borrowed" && m.who === p.id;
+        if (echoes) {
+          const n = p.steps || 0, quiet = m.lit || m.gone > time; if (bor.n == null) bor.n = n;
+          if (n !== bor.n) { bor.n = n; bor.after = false; if (!quiet && !p.crawl && !p.squeeze) bor.due = time + .17; }
+          else if (p.speed < .2 && !bor.after && time - bor.at < 1.2 && time - bor.at > .3) { bor.after = true; if (!quiet) bor.due = time + .25; }
+          if (bor.due != null && time >= bor.due) { const fl = world.floorAt ? world.floorAt(world.levels[m.level], m.x, m.y) : "stone"; point(`${fl}-walk`, m, .5); bor.due = null; bor.at = time; }
+        }
+        if (!follows && !echoes && foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
           carry %= stride;
         }
@@ -195,8 +206,9 @@
         }
         // his whisper: barely there far off, at your ear when he is on you (Ric, 2026-12-05). The cue already falls off
         // straight with distance; the cube on top makes the last few metres do most of the rising, the way a thing
-        // coming closer is heard to (Neuhoff's looming bias, docs/HORROR.md "The Borrowed").
-        if (kind === "borrowed" && m.who === p.id) { const c = Math.max(0, 1 - Math.hypot(p.x - m.x, p.y - m.y) / 30); loop("borrowed-whisper", m, id + ":whisper", .05 + .95 * c * c * c); }
+        // coming closer is heard to (Neuhoff's looming bias, docs/HORROR.md "The Borrowed"). In your light it stops dead:
+        // he stares in silence, and when you look away it starts again, nearer.
+        if (kind === "borrowed" && m.who === p.id && !m.lit) { const c = Math.max(0, 1 - Math.hypot(p.x - m.x, p.y - m.y) / 30); loop("borrowed-whisper", m, id + ":whisper", .05 + .95 * c * c * c); }
         if (kind === "acolytes" && phase === "round") loop("acolyte-cry", m, id + ":cry", .5);
         if (kind === "voisin") loop("voisin-music", m, id + ":harpsichord", .5);
         if (kind === "lady") loop("lady-hum", m, id + ":hum", .5);

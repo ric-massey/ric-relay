@@ -99,7 +99,7 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
 
 /* ---- the Borrowed coming for you (Ric, 2026-12-05): closer in the dark, still in your light, backing off as you come,
    gone when a friend walks through him, and "I got you" once, after which he never comes for you again ---- */
-{ const { g, p, M, MB } = fresh(); const K = MB.borrowed; ok(M.visitUneasy(p, 'borrowed'), 'he comes'); const m = M.state.borrowed[0];
+{ const { g, p, M, MB } = fresh(); const K = MB.borrowed, vanish = K.vanish; K.vanish = 0; ok(M.visitUneasy(p, 'borrowed'), 'he comes'); const m = M.state.borrowed[0];
   const run = (s, each) => { for (let t = 0; t < s && M.state.borrowed.includes(m); t += 1 / 30) { if (each) each(); M.tick(1 / 30); } };
   Object.assign(p, { speed: 0, vx: 0, vy: 0 }); const d0 = () => Math.hypot(p.x - m.x, p.y - m.y);
   // your light on him (within the beam's reach): he stops and looks at you
@@ -111,15 +111,21 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   run(3, () => { const u = Math.atan2(m.y - p.y, m.x - p.x), xy = g.settle(g.levels[p.level], p.x + Math.cos(u) * 1.4 / 30, p.y + Math.sin(u) * 1.4 / 30); if (xy) [p.x, p.y] = xy; Object.assign(p, { speed: 1.4, vx: Math.cos(u) * 1.4, vy: Math.sin(u) * 1.4, look: u }); least = Math.min(least, d0()); });
   ok(least > Math.min(b, K.cornered) - .1 || m.gone > g.time, `walk at him and he backs away (closest ${least.toFixed(2)} m from ${b.toFixed(2)})`);
   Object.assign(p, { speed: 0, vx: 0, vy: 0 });
+  // turn your light on with him close in the dark, and it falters before it holds
+  { Object.assign(m, { x: p.x + Math.cos(p.look + Math.PI) * 1.5, y: p.y + Math.sin(p.look + Math.PI) * 1.5, keep: 1.5, gone: 0 }); p.lamp = false; g.take(); g.toggle(p); const seen = []; const ev0 = g.take(); for (let k = 0; k < 30; k++) { seen.push(g.power(p)); g.tick(1 / 30, { look: p.look }); }
+    ok(ev0.some(e => e.type === 'flicker') && seen.some(v => v === 0) && g.power(p) === 1, `with him within ${K.flicker} m your light stutters (${seen.map(v => v.toFixed(1)).join(' ')}) and holds`); m.keep = 4; }
+  // sometimes, when you turn to him, he is not there
+  { K.vanish = 1; Object.assign(m, { wasLit: false, gone: 0, x: p.x + Math.cos(p.look) * 2.5, y: p.y + Math.sin(p.look) * 2.5, path: [] }); M.tick(1 / 30); ok(m.gone > g.time, 'turn round and, sometimes, he is not there'); K.vanish = 0; m.gone = 0; }
   // no light at all: he comes faster, and when he reaches you he says it, and is gone for good
   p.lamp = false; g.take(); const k1 = m.keep; run(1); ok(k1 - m.keep > K.dark * .9, 'in the dark he comes faster');
   run(120); const ev = g.take(); ok(!M.state.borrowed.includes(m) && ev.some(e => e.type === 'igotyou' && e.who === p.id) && p.uneasy.got, '"I got you", and he is gone');
+  const slip = p.bag.find(t => t.what === 'slip'); ok(slip && typeof slip.text === 'string' && R.tucked.includes('slip') && R.kept.includes('slip'), `and in your pack, tucked in the notebook, a note: "${slip && slip.text}"`);
   ok(!M.visitUneasy(p, 'borrowed'), 'and he never comes for you again that game');
   // a friend: he can come for them, and walking through him ends it
   const q = g.join ? g.join() : null;
   if (q) { Object.assign(q, { level: p.level, x: p.x, y: p.y, out: false, dead: 0, look: p.look, lamp: true, charge: 1, uneasy: { due: Infinity } }); ok(M.visitUneasy(q, 'borrowed'), 'he can still come for your friend');
     const n = M.state.borrowed.find(o => o.who === q.id); Object.assign(p, { x: n.x, y: n.y }); g.take(); M.tick(1 / 30); ok(!M.state.borrowed.includes(n) && g.take().some(e => e.type === 'borrowedgone'), 'and you walking through him makes him gone'); }
-  else ok(false, 'a second player can join'); }
+  else ok(false, 'a second player can join'); K.vanish = vanish; }
 
 /* ---- a swing that reaches nothing changes nothing, whoever is about (aim's dry run) ---- */
 { const { g, p, M } = fresh(); M.seat(); for (let k = 0; k < 600; k++) { p.charge = 1; p.hp = 1; g.tick(1 / 10, {}); }

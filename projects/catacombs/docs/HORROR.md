@@ -419,7 +419,7 @@ ideas below that are **not built**: they wait on Ric.
   can be dealt with (finding 3, mastery kills fear); something that backs away, facing you, cannot.
 - **Once a game** keeps it from turning into a meter to manage (finding 12, and A Quiet Place in the section above).
 
-### Ideas, not built (Ric to choose)
+### Ideas (Ric chose 1, 2, 3, 4 as a note in your pack, and 6; built the same day, README "The Borrowed comes for you". Not 5: "No it's okay just you. Your going kinda crazy")
 
 1. **His steps a beat behind yours.** Blanke's presence came from a delay between your own movement and its echo. His
    footsteps, played to you alone, landing about a sixth of a second after each of yours (the thing already does this

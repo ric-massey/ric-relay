@@ -1874,6 +1874,21 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
 - His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
   now also how he gets closer faster.
 
+Then the five more Ric chose from docs/HORROR.md (same day: "Do it" to 1 to 3 and 6, the note for 4, no to 5, "Your
+going kinda crazy", so his prints stay yours alone):
+
+- **His steps are yours, a beat late**: each of your steps comes again 0.17 s later from where he stands, on his ground,
+  and one more after you stop; none while your light is on him or he is not there (`bor` in `sound-scene.js`; his own
+  gait no longer makes a sound).
+- **The whisper stops dead in your light**: he stares in silence, and when you look away it starts again, nearer.
+- **Your light falters**: switch it on with him within 2 m (`flicker`) and it catches, stutters and holds over 0.9 s
+  (`FLICK` and `p.flick` in `core.js`'s `power`; the event `flicker`). While it stutters it does not hold him.
+- **Sometimes he is not there**: one time in four (`vanish`) that your light comes onto him, he is gone, and is behind
+  you again, as close as he was; the whisper goes on.
+- **He leaves a note**: when he gets you, a note (`slip`, one of `SLIP` in `mobs.js`) is tucked in your notebook with
+  your papers. It is in your own hand, it says he is not gone, and one of them has your name in it (put in by the page,
+  `draw/crown.js` `slip`). Read, Drop and Inspect work on it as on any paper; the dead keep it.
+
 ## Stamina, dying, and the eraser (2026-12-03)
 
 - **Stamina** (Ric: "add in stamina please", then "[2] sec to start refuling and 12 sec to fully come back", "if it has

@@ -74,12 +74,12 @@
        own: they are each different (papers take none: `tucked`). Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
     stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece"],
     // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
-    papers: ["letter", "confession", "note", "scrap", "gmap"],
+    papers: ["letter", "confession", "note", "scrap", "gmap", "slip"],
     /* Every paper is tucked into the notebook and takes none of the pack's places (Ric, 2026-12-04: "Any papers go in the
        notebook. They shouldn't take up space in your backpack anyway"): the crown's papers, its map pieces and the pages
        torn out of the sketchbook. */
-    tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page"],
-    kept: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap"],   // what the dead keep (leaveAll): his own papers
+    tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page", "slip"],
+    kept: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap", "slip"],   // what the dead keep (leaveAll): his own papers
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -243,7 +243,9 @@
     const switched = p => { const t = held(p); return t && t.what === "headlamp" ? !!t.on : !!p.lamp; };
     function beamOff(p) { const t = held(p); if (t && t.what === "headlamp") t.on = false; else p.lamp = false; }
     function beamOn(p) { const t = held(p); if (t && t.what === "headlamp") t.on = true; else if (!t) p.lamp = true; }
-    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!switched(p) || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1) * (p.dark > time ? 0 : 1); };   // `dark`: the Choir puts every light out
+    // the Borrowed close by in the dark: your light catches, stutters and holds (2026-12-05; `toggle`), counted back from the end
+    const FLICK = [1, 1, 0, .4, 0, 0, 1, 0, .2, 0, 1];
+    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!switched(p) || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1) * (p.dark > time ? 0 : 1) * (p.flick > time ? FLICK[Math.floor((p.flick - time) / .08) % FLICK.length] : 1); };   // `dark`: the Choir puts every light out
     const reachOf = p => (kindOf(p) === "head" ? RULES.head.reach : RULES.reach) * (.35 + .65 * Math.min(1, power(p) * 1.25));
     /* how far up the beam is: a headlamp is on his head, so it is never put down to go side on or crawl */
     const lifted = p => kindOf(p) === "head" ? 1 : p.up;
@@ -288,7 +290,7 @@
     function toggle(p = me) {
       if (p.dead || p.climb || p.out || p.swap) return null; const t = held(p);
       if (t && (t.what === "candle" || t.what === "lantern")) { if (t.lit) { t.lit = false; events.push({ type: "extinguished", who: p.id }); return "out"; } if (t.what === "lantern" && t.oil <= .005) return "dry"; if (!match(p)) return "nomatch"; t.lit = true; events.push({ type: "lit", who: p.id, what: t.what }); return "lit"; }
-      if (cellOf(p) <= 0) return "dead"; if (switched(p)) beamOff(p); else beamOn(p); events.push({ type: "switched", who: p.id }); return switched(p) ? "on" : "off";
+      if (cellOf(p) <= 0) return "dead"; if (switched(p)) beamOff(p); else { beamOn(p); if (mobs && mobs.lurking(p, mobs.MOBS.borrowed.flicker)) { p.flick = time + FLICK.length * .08; events.push({ type: "flicker", who: p.id }); } } events.push({ type: "switched", who: p.id }); return switched(p) ? "on" : "off";
     }
     /* Burn a candle or the lantern for dt: false once there is nothing left. */
     function burnOne(t, dt) { const L = RULES[t.what]; if (t.what === "candle") { t.left = Math.max(0, t.left - dt / L.burn); return t.left > 0; } t.oil = Math.max(0, t.oil - dt / L.burn); return t.oil > 0; }
@@ -1016,7 +1018,7 @@
     var mobs = Mobs ? Mobs.create({ crown: () => crown, follow, RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, beamOff, beamOn, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
-      ripples, lightOf, topSpeed, litBy,
+      ripples, lightOf, topSpeed, litBy, fresh,
       /* the light in hand has gone flat (not switched off): what the one who hums waits for */
       flat: p => beams(p) && p.lamp && cellOf(p) <= 0 && !p.out,
       lightsNear: (p, r) => lights(p).some(o => o.i > .1 && Math.hypot(o.x - p.x, o.y - p.y) < r),

@@ -26,7 +26,7 @@
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
     let open = null, item = null, onGo = null, drag = null, closeAs = null, readers = [];
-    const paperNames = { letter: "The archivist's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The scrap" };
+    const paperNames = { letter: "The archivist's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The scrap", slip: "A note in your pack" };
     const W = () => H.world(), C = () => W().crown, S = () => C().state, me = () => W().me;
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !open) return; const d = b.dataset;
       if (d.x === "close") return away();
@@ -98,6 +98,8 @@
       for (const [from, n] of [[0, 9], [9, 9], [18, 4], [22, 4]]) { g += `<div class="cr-grid g${n}">`; for (let i = from; i < from + n; i++) g += `<span class="cr-k" role="img" aria-label="${k[i]}: cipher symbol ${i + 1}"><b>${k[i]}</b>${shape(i, 26)}</span>`; g += `</div>`; }
       return `<div class="cr-key">${g}</div>`;
     }
+    /* the Borrowed's note (rules/mobs.js SLIP), in your own hand: pencil, pressed hard, and your name where he wrote it */
+    const slip = q => `<div class="cr-paper cr-slip"><p>${esc(q.text || "").replace(/\{name\}/g, esc(me().name || "You"))}</p></div>`;
     const scrap = () => `<div class="cr-paper cr-scrap"><p><i>${C().RIDDLE.map(esc).join("<br>")}</i></p></div>`;
     /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
        The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
@@ -306,7 +308,7 @@
       if (open === "reading") {
         const active = document.activeElement, cell = active && active.dataset && active.dataset.cell, id = active && active.dataset && active.dataset.note;
         readers = readers.map(q => me().bag.find(b => b.id === q.id) || q);
-        const body = q => q.what === "letter" ? letter() : q.what === "confession" ? confession(q) : q.what === "note" ? note(q) : scrap();
+        const body = q => q.what === "letter" ? letter() : q.what === "confession" ? confession(q) : q.what === "note" ? note(q) : q.what === "slip" ? slip(q) : scrap();
         frame("reading", `<div class="cr-readers">${readers.map(q => `<section class="cr-reader" aria-label="${esc(paperNames[q.what])}"><h2>${esc(paperNames[q.what])}</h2>${body(q)}</section>`).join("")}</div>`, readers.length > 1 ? "Put both away" : "Back to the backpack");
         if (cell != null) { const input = [...el.querySelectorAll(`input[data-cell="${cell}"]`)].find(i => i.dataset.note === id); if (input) input.focus(); }
       }
