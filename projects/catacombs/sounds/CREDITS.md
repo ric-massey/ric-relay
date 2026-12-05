@@ -201,6 +201,39 @@ Not recordings: each was generated from the text prompt below with ElevenLabs' S
 | `water-flow-1.wav` | 5 s loop | Water running steadily along a channel in a stone tunnel, quiet trickle and gurgle, some distance away |
 | `skeleton-idle-1.wav` | 3 s loop | A standing skeleton swaying, faint irregular clicks of loose bones and a jaw chattering, close |
 
+### Added for docs/MUSIC.md (2026-12-04)
+
+Ric: "i mean really do 1-7". Generated the same way: the chase riser, the two layers of the threat drone (made as loops), the crypt's swell, and a second and third take of each scare, from the first take's own prompt.
+
+| File | Length | Prompt |
+|---|---|---|
+| `chase-riser-1.wav` | 5 s | Horror film riser: a dissonant string orchestra cluster swelling from near silence to a shrieking crescendo, bows scraping, getting faster and higher, no drums, no hit at the end |
+| `chase-riser-2.wav` | 5 s | Horror chase riser: low brass and strings in a tone cluster rising in pitch and volume to a screaming peak, tremolo, no percussion |
+| `chase-riser-3.wav` | 5 s | Tense horror swell: high violins glissando upward in a dissonant cluster with a deep rumble growing under it, louder and louder, no hit |
+| `menace-low-1.wav` | 20 s | Very deep dark sub-bass drone, a 40 Hz rumble with slow uneasy beating, like distant machinery inside rock, no melody, steady, quiet |
+| `menace-high-1.wav` | 20 s | Quiet tense high string harmonics, sul ponticello tremolo in a dissonant cluster, unsettling and thin, no melody, steady |
+| `crypt-swell-1.wav` | 6 s | A low choir and strings swelling into a thick dissonant cluster over six seconds, growing darker and louder and closer, no words, no hit |
+| `skeleton-scream-2.wav` | 2 s | An inhuman scream from a skeleton with no throat, dry airless rattling shriek, harsh and broken, bone teeth clattering, horror |
+| `skeleton-scream-3.wav` | 2 s | An inhuman scream from a skeleton with no throat, dry airless rattling shriek, harsh and broken, bone teeth clattering, horror |
+| `skeleton-rise-2.wav` | 3 s | A skeleton pulling itself out of a wall of stacked skulls and bones, bones sliding and dropping, grinding, clattering |
+| `skeleton-rise-3.wav` | 3 s | A skeleton pulling itself out of a wall of stacked skulls and bones, bones sliding and dropping, grinding, clattering |
+| `skeleton-attack-2.wav` | 1 s | A skeleton lunging and striking, sharp bony swipe and clack of bone on flesh |
+| `skeleton-attack-3.wav` | 1 s | A skeleton lunging and striking, sharp bony swipe and clack of bone on flesh |
+| `hooded-sting-2.wav` | 1.5 s | A sudden low drone and muffled chant swell, horror sting, no words |
+| `hooded-sting-3.wav` | 1.5 s | A sudden low drone and muffled chant swell, horror sting, no words |
+| `lady-sting-2.wav` | 2 s | A cold breath of air and a soft distant female wail rising, ghostly sting, no words |
+| `lady-sting-3.wav` | 2 s | A cold breath of air and a soft distant female wail rising, ghostly sting, no words |
+| `wall-rattle-2.wav` | 5 s | A wave of old bones rattling inside a wall of stacked skulls, moving along the wall, dry and irregular |
+| `wall-rattle-3.wav` | 5 s | A wave of old bones rattling inside a wall of stacked skulls, moving along the wall, dry and irregular |
+| `rock-knocks-2.wav` | 4 s | Three slow knocks from inside solid rock, muffled bone on stone, the third knock late |
+| `rock-knocks-3.wav` | 4 s | Three slow knocks from inside solid rock, muffled bone on stone, the third knock late |
+| `deep-thud-2.wav` | 2 s | A single deep heavy stone block set down far below underground, muffled through rock, low and short |
+| `deep-thud-3.wav` | 2 s | A single deep heavy stone block set down far below underground, muffled through rock, low and short |
+
+### Exit track, generated with ElevenLabs Music (2026-12-04)
+
+`music-exit-1.mp3`, 75 s, made with ElevenLabs' Music model (`/v1/music`) on the same plan, then levelled to -18 LUFS. Not a recording and not anybody's composition. Prompt: Slow, quiet, melancholy instrumental for the end of a horror game after escaping the catacombs into dawn: solo cello and soft felt piano, a feeling of relief and exhaustion, but with a low uneasy dissonant drone underneath that never resolves. Sparse, dark ambient, no drums, no vocals.
+
 ### Candidates, not in the game (in `sounds/generated/candidates/`, for the listening room)
 
 | File | Length | Prompt |

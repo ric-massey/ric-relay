@@ -77,6 +77,13 @@
   /* Generated with ElevenLabs Sound Effects (docs/AI-SOUND-BRIEF.md, 2026-12-04, Ric: "Straight in" for the playtest):
      one take each, wired into play before Ric has picked; prompts in sounds/CREDITS.md and the gitignored log.json. */
   for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty", "knocked-down", "get-up", "lantern-lit", "hooded-sting", "lady-sting", "body-fall", "punch", "swing", "grit", "hurt", "squeeze-exhale", "pack-walk", "pack-run", "plaque-stone", "skull-tap", "pistol-shot", "rifle-shot", "revolver-shot", "hit-blade", "hit-blunt", "hit-sledge", "water-flow", "skeleton-idle"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  /* docs/MUSIC.md (2026-12-04, Ric: "i mean really do 1-7"): two more takes of every scare, so a second game does not
+     sound like the first (6); the chase riser in three takes (3); the two layers of the threat drone (2); the crypt's
+     swell under the torches (5); and the exit track, made with ElevenLabs Music (4). */
+  for (const cue of ["skeleton-scream", "skeleton-rise", "skeleton-attack", "hooded-sting", "lady-sting", "wall-rattle", "rock-knocks", "deep-thud"]) GENERATED[cue].push(`generated/${cue}-2.wav`, `generated/${cue}-3.wav`);
+  GENERATED["chase-riser"] = [1, 2, 3].map(n => `generated/chase-riser-${n}.wav`);
+  for (const cue of ["menace-low", "menace-high", "crypt-swell"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  GENERATED["music-exit"] = ["generated/music-exit-1.mp3"];
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -93,6 +100,12 @@
   configure("dust-walk", { weights: [1, 1, .15] });
   configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
+  configure("chase-riser", { own: true, critical: true, gain: .5, about: "A string swell when something starts to hunt you; never while it only waits (docs/MUSIC.md 3)." });
+  configure("menace-low menace-high", { own: true, gain: .45, about: "The threat drone: two layers that follow how hunted you are, loosely, so they never point at anything (docs/MUSIC.md 2)." });
+  configure("crypt-swell", { far: 30, gain: .7, about: "Rises as the crypt's torches die after the crown is lifted, and stops dead with the last one (docs/MUSIC.md 5)." });
+  configure("music-exit", { own: true, title: true, stream: true, gain: .12, about: "Out with the crown: relief with something wrong under it, over the last letter and the award (docs/MUSIC.md 4)." });
+  // his breath is placed in front of or behind you on headphones, not only left and right (docs/MUSIC.md 7)
+  configure("king-breath", { hrtf: true });
   configure("music-title", { own: true, title: true, loop: true, stream: true, gain: .16, about: "Spelunker\'s Anthem on the title/menu screens, after a sound-enabled interaction." });
   configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: .28 });
   const floorMusic = root.CatacombsFloorMusic || [];
@@ -174,7 +187,7 @@
         const warming = [];
         // Paper can move on the first click, before the world starts; warm those small cuts first.
         const warm = Object.entries(FILES).sort(([a], [b]) => Number(!!CUES[b].ui) - Number(!!CUES[a].ui));
-        for (const [name, list] of warm) if (!CUES[name].loop || CUES[name].warm) for (const file of list) warming.push(load(file));
+        for (const [name, list] of warm) if (!CUES[name].stream && (!CUES[name].loop || CUES[name].warm)) for (const file of list) warming.push(load(file));
         return Promise.all(warming); // The listening room waits so its first audition is not discarded as stale.
       }
       return Promise.resolve();
@@ -183,7 +196,7 @@
       if (!voices.delete(v)) return;
       if (v === titleVoice) titleVoice = null;
       if (v.audio) { v.audio.pause(); v.audio.removeAttribute("src"); v.audio.load(); }
-      if (v.source) { try { v.source.stop(); } catch (_) {} v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.filter) v.filter.disconnect(); }
+      if (v.source) { try { v.source.stop(); } catch (_) {} v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.panner) v.panner.disconnect(); if (v.filter) v.filter.disconnect(); }
     }
     function stop() { generation++; for (const v of [...voices]) remove(v); loops.clear(); if (scene) scene.reset(); }
     function cancel(tag) { for (const v of [...voices]) if (v.tag === tag) remove(v); }
@@ -215,7 +228,8 @@
         source.buffer = buffer; source.loop = loop; gain.gain.value = v.level; source.connect(gain);
         let end = gain;
         if (context.createBiquadFilter && (x != null || CUES[name].filter)) { v.filter = context.createBiquadFilter(); v.filter.type = "lowpass"; v.filter.frequency.value = CUES[name].filter || 14000; end.connect(v.filter); end = v.filter; }
-        if (context.createStereoPanner && v.x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (v.x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
+        if (CUES[name].hrtf && context.createPanner && v.x != null) { v.panner = context.createPanner(); Object.assign(v.panner, { panningModel: "HRTF", distanceModel: "linear", refDistance: 1, maxDistance: 1e4, rolloffFactor: 0 }); place(v); end.connect(v.panner); end = v.panner; }
+        else if (context.createStereoPanner && v.x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (v.x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
         end.connect(master);
         source.onended = () => remove(v); source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
       });
@@ -225,6 +239,16 @@
         a.onended = a.onerror = () => remove(v); const pending = a.play(); if (pending) pending.catch(() => remove(v));
       } else remove(v);
       return v;
+    }
+    /* On headphones a stereo pan can only say left or right. For an `hrtf` cue the source is put where it is relative to
+       the way you face (`look`), so a breath behind you sounds behind you. The rolloff is off: gainAt keeps the distance. */
+    function place(v) {
+      const p = listener(); if (!p || !v.panner) return;
+      const a = p.look == null ? p.body || 0 : p.look, dx = v.x - p.x, dy = v.y - p.y;
+      const ahead = dx * Math.cos(a) + dy * Math.sin(a), right = -dx * Math.sin(a) + dy * Math.cos(a), n = Math.hypot(ahead, right) || 1;
+      const t = context.currentTime, P = v.panner;
+      if (P.positionX) { P.positionX.setTargetAtTime(right / n, t, .03); P.positionY.setTargetAtTime(0, t, .03); P.positionZ.setTargetAtTime(-ahead / n, t, .03); }
+      else P.setPosition(right / n, 0, -ahead / n);
     }
     function keep(list) {
       const seen = new Set();
@@ -251,6 +275,7 @@
         }
         // World screen axes, matching the fixed top-down camera; private foley is centred.
         if (v.pan) v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, (v.x - p.x) / 6)), context.currentTime, .025);
+        if (v.panner) place(v);
       }
     }
     function event(e, world) {
@@ -297,8 +322,15 @@
       // bones being stacked, slowly, one at a time, from a dark way you have not taken
       if (e.type === "stacking") { if (e.who !== p.id) return; if (FILES["bones-stacked"]) play("bones-stacked", e.x, e.y, e.level, 1.4); else [0, 2600, 4300, 7900, 9800].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, .7))); return; }
       if (e.type === "glimpse2") { if (e.who === p.id) play(or("skeleton-walk", "bone-step"), e.x, e.y, e.level, .8); return; }
-      if (e.type === "crowntaken") { play(or("crown-take", "item-metal"), e.x, e.y, e.level, .9); return; }
-      if (e.type === "torchout") { play(or("torch-out", "flame-out"), e.x, e.y, e.level, FILES["torch-out"] ? 1 : 2.2); return; }
+      if (e.type === "crowntaken") { play(or("crown-take", "item-metal"), e.x, e.y, e.level, .9); play("crypt-swell", e.x, e.y, e.level, 1, false, "crypt"); return; }
+      if (e.type === "torchout") {
+        play(or("torch-out", "flame-out"), e.x, e.y, e.level, FILES["torch-out"] ? 1 : 2.2);
+        // the swell stops dead with the last torch: the dark he gets up in is silent (docs/MUSIC.md 5)
+        const C = world && world.crown; if (C && C.torches && C.torches().every(t => t.doused)) cancel("crypt");
+        return;
+      }
+      // a blow lands clean: the riser is cut by it (docs/MUSIC.md 3)
+      if (["hurt", "felled", "killed"].includes(e.type) && e.who === p.id) cancel("riser");
       // no sound when the coffin is found empty: the silence is the scare. A few seconds later the walls rattle away from you
       if (e.type === "kingout") { later(3500, () => play(or("wall-rattle", "bones-rattle"), e.tx, e.ty, e.level, .9)); return; }
       if (e.type === "kingnear") { if (e.level === 0) play(or("wall-rattle", "bones-rattle"), e.x, e.y, e.level, .8); return; }
@@ -330,15 +362,21 @@
       if (e.type === "small" && e.what === "breath") play("gasp");
       if (e.type === "prank" && e.what === "light") play("light-switch");
     }
-    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel, music: floorMusic, random }) : null;
+    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel, music: floorMusic, random, quiets: options.quiets !== false, mine: options.mine }) : null;
     function title(on) {
       if (on && !titleOn) { stop(); quiet = false; duck = 1; }
       titleOn = !!on;
       if (!titleOn && titleVoice) remove(titleVoice);
       if (titleOn && !titleVoice) titleVoice = play("music-title", null, null, null, 1, true);
     }
+    /* Out with the crown, over the archivist's last letter and the award: the exit track, once (docs/MUSIC.md 4). */
+    let awardVoice = null, awardPlayed = false;
+    function award(on) {
+      if (!on) { if (awardVoice) remove(awardVoice); awardVoice = null; awardPlayed = false; return; }
+      if (!awardPlayed && FILES["music-exit"]) { awardVoice = play("music-exit"); awardPlayed = !!awardVoice; }
+    }
     function readScene(world, dt) { observedWorld = world; if (titleOn) { keep([]); return; } if (scene) scene.read(world, dt); }
-    return { play, keep, tick, event, unlock, stop, active, setVolume, title, scene: readScene, S: { CUES, FILES, EVENTS } };
+    return { play, keep, tick, event, unlock, stop, active, setVolume, title, award, scene: readScene, S: { CUES, FILES, EVENTS } };
   }
   root.CatacombsSounds = { CUES, FILES, RECORDED, GENERATED, CANDIDATES, EVENTS, create };
 })(typeof self !== "undefined" ? self : this);

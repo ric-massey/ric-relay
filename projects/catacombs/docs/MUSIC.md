@@ -1,9 +1,10 @@
 # Music, and how it makes the Catacombs scary
 
 Research written up on 2026-12-04, after Ric asked: "do research on horror music and how to make it scary in game
-when they should be played and stuff". **Nothing in this file is built yet.** It sets out what the games and studies
-found, what this game already does, and a short list of proposals for Ric to say yes or no to. Ask before making any
-of them. That is the game's rule.
+when they should be played and stuff". It sets out what the games and studies found, what this game already does, and
+seven proposals. **All seven were built the same day** (Ric: "i mean really do 1-7", and "the king is endgame what
+about all of floor 2. and floor 3?"). "As built", at the end, says how each one works; the drone, the riser and the
+false quiets answer to every hunting thing on every floor, not only the King.
 
 ## What the research found
 
@@ -69,10 +70,10 @@ track.
 |---|---|
 | Music must not lie about danger | Floor music is random, 30 to 90 s before the first song, then 60 to 180 s between songs, and only on the songs' own floors (Ric, 2026-12-02: "silence can be good"). It neither announces nor rules out danger. |
 | Silence as a cue | Within 25 m of the King, the room tone, the drips and the music all stop. The tomb is silent until the crown is lifted. No floor music plays while anybody carries the crown. The drips come back first when he goes. |
-| Release after a peak | No music plays on the surface. The ending is a bell in the final hall, then silence. **Exit music is still undecided.** |
+| Release after a peak | No music plays on the surface. The ending is a bell in the final hall, then silence. **Exit music was undecided** (now As built 4). |
 | Proximity sound | Every source fades out at its own range and is panned left or right by its position on screen. Sounds on other floors are never heard. |
 | Stingers kept rare | The King's jump scare is once per game, and the other one-time scares are saved in the crown's `once`. |
-| Avoid repetition | Seven floor tracks, never the same one twice in a row. Generated takes have one variant each so far. |
+| Avoid repetition | Seven floor tracks, never the same one twice in a row. Generated takes had one variant each (three a scare since: As built 6). |
 
 ## Where the game goes against the research
 
@@ -82,7 +83,7 @@ the giveaway Alien: Isolation's team designed against. It is still scary the fir
 her when she is safe. The proposals below each soften it a different way; only Ric can decide whether he wants the
 honesty or the doubt.
 
-## Proposals (none built; Ric decides)
+## Proposals (all built 2026-12-04; see "As built")
 
 1. **False quiets.** Now and then, with no King near, the room tone thins for 10 to 20 s and comes back. Silence
    stays a warning she can't fully trust. If HORROR.md's "trust" rule is to stay, leave this out.
@@ -105,6 +106,41 @@ honesty or the doubt.
 
 Music made for this game would have to follow the game's rules for sounds. It comes from recordings or ElevenLabs
 takes, never synthesised in the page, and it gets credited in `sounds/CREDITS.md`.
+
+## As built (2026-12-04)
+
+All of it is in `sounds/sound-scene.js` and `sounds/sounds.js`, which only read the world: they never write to it or
+spend its dice, so multiplayer stays in step (`test/sounds.test.mjs` holds a real world byte-identical with and without
+listening, and checks each of the seven). The new sounds are ElevenLabs takes, credited in `sounds/CREDITS.md`.
+
+1. **False quiets.** Every 3 to 7 minutes below the first floor (5 to 10 on it), with nothing awake within 30 m and no
+   song playing, the room tone, the drips and the music go for 10 to 20 s. Then the drips come back first, exactly
+   as when the King leaves. HORROR.md's rule 2 ("the drips are honest") is changed by this: Ric asked for all seven.
+   They draw this listener's own dice, so two players do not get the same quiet.
+2. **The threat drone** (`menace-low`, `menace-high`). There's a "how hunted" figure from 0 to 1, worked out from
+   every hostile thing on your floor:
+   - something awake within 30 m counts a little;
+   - something hunting within 40 m counts a lot;
+   - near the King, his `menace` counts.
+
+   The figure is shaken by a slow wobble that changes every 15 to 40 s, and anything under .12 counts as nothing.
+   It rises over about 2.5 s and falls over about 7 s. The low layer follows the figure, and the high strings come in
+   only above .45, which takes something hunting you.
+
+   The low layer is the one sound that stays when the King's silence falls. That makes it near-silence with one
+   chosen sound in it, not dead air. A cataphile counts only once he attacks.
+3. **The chase riser** (`chase-riser`, three takes). It plays when something within 30 m *starts* hunting, which
+   means going into chase, hunt, run, hand, aim, rush, a lunge, the wall dead's stalk, or the King's rush. It never
+   plays for a hunt that was already on when you arrived, and never twice within 25 s. A blow that lands on you cuts it.
+4. **The exit track** (`music-exit`, 75 s, ElevenLabs Music). It plays once over the archivist's last letter and the
+   award, on an otherwise silent surface, and stops when the award closes (`Sounds.award` in `index.html`).
+5. **The crypt's swell** (`crypt-swell`). It starts as the crown is lifted, rises while the torches die, and stops
+   dead with the last one. The dark he gets up in is silent.
+6. **Three takes of every scare**: skeleton scream, rise and attack; hooded and lady stings; wall rattle; rock knocks;
+   deep thud.
+7. **Behind you.** The King's breath (`hrtf` on its cue) goes through an HRTF `PannerNode`, placed relative to the
+   way you face. On headphones, he breathes behind you when he is behind you. Every other sound keeps the screen's
+   left and right.
 
 ## Sources
 

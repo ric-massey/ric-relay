@@ -8,12 +8,25 @@
     let previous = new WeakMap(), nextId = 0, hum = -1, lastWorld = null, lastLevel = null, lastPlayer = null, lastTime = -1, hall = false, rattleAt = -Infinity, dripAt = null;
     const signals = new Set();
     let song = null, songAt = null, lastSong = null;
+    /* docs/MUSIC.md (2026-12-04, Ric: "i mean really do 1-7", and "the king is endgame what about all of floor 2. and
+       floor 3?"): the threat drone (2), the chase riser (3) and the false quiets (1) answer to every hunting thing on
+       every floor, not only the King. All of it is this listener's own: it reads the world, never writes it, and its
+       dice are `random`, never the world's. */
+    let threat = 0, wobble = 1, wobbleAt = 0, riserAt = -Infinity, hunting = new WeakMap(), fq = null, fqAt = null;
     const random = audio.random || Math.random, music = audio.music || [];
-    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; };
+    // the new parts draw their own dice, so the floor music's choices are what they were; the game turns false quiets on
+    const mine = audio.mine || Math.random, quiets = audio.quiets === true;
+    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; threat = 0; hunting = new WeakMap(); fq = null; fqAt = null; };
+    // what can hurt you, and which of its phases mean it is coming for you; a cataphile only counts once he attacks
+    const HOSTILE = ["thing", "buried", "swallower", "wax", "seven", "bones", "acolytes", "hooded", "demon", "ankou", "washer", "priest", "borrowed", "reds", "mares", "wisps", "voisin", "lady", "choir", "operator", "cataphiles"];
+    const MINE = ["borrowed", "reds", "wisps", "mares"];
+    const ASLEEP = new Set(["gone", "dot", "sleep", "hide", "down", "off", "relax", "lying", "dead", "sunk", "home", "sit", "busy", "reading", "flee", "talk", "stand", "watch", "trade"]);
+    const HUNT = new Set(["chase", "hunt", "run", "hand", "aim", "rush", "miss", "stalk"]);
+    const hunts = (kind, m, time) => m.king ? time - (m.hot == null ? -1e9 : m.hot) < 4 : kind === "cataphiles" ? m.phase === "chase" : HUNT.has(m.phase || m.mode || "");
     function read(world, dt = 0) {
       const p = world.me, time = world.time || 0, state = world.mobs && world.mobs.state || {}, loops = [];
       if (world !== lastWorld || p.level !== lastLevel || p !== lastPlayer || time < lastTime) { reset(); hall = false; signals.clear(); lastWorld = world; lastLevel = p.level; lastPlayer = p; }
-      lastTime = time;
+      const step = Math.max(0, Math.min(1, time - lastTime)); lastTime = time;
       if (p.out) { reset(); hall = false; signals.clear(); audio.mix(false); audio.keep([]); return; }
       const end = world.END, inHall = end && p.level === end.level && Math.hypot(p.x - end.x, p.y - end.y) < end.r;
       const choir = (state.choir || []).find(m => m.level === p.level && (m.inside || []).includes(p.id));
@@ -27,19 +40,49 @@
       if (inHall && !hall) audio.play("hall-bell");
       hall = !!inHall;
       /* docs/HORROR.md (2026-12-04): quiet means he is near. Within 25 m of the King the room tone, the drips and the
-         music all drop out (they never stop for any other reason, so the player learns to trust them); from the bone
+         music all drop out (and, since docs/MUSIC.md, now and then for no reason at all: a false quiet, so it is a warning
+         she cannot fully trust; Alien: Isolation kept its alien's music loose for the same reason); from the bone
          wall into the crypt, before the crown is lifted, total silence; and no floor music while anybody carries the
          crown. When he goes, the drips come back first. */
       const kingNear = (state.bones || []).some(b => b.king && b.phase !== "off" && b.level === p.level && Math.hypot(b.x - p.x, b.y - p.y) < 25);
       const C = world.crown, cs = C && C.state, tomb = !!cs && C.live && C.live() && !cs.taken && p.level === 2 && (C.inCrypt(p.level, p.x, p.y) || (C.spots(p) || []).some(o => o.what === "door" && Math.hypot(o.x - p.x, o.y - p.y) < 14));
       const carried = (world.players || []).some(q => !q.out && !q.dead && (q.bag || []).some(t => t.what === "crown"));
-      const still = kingNear || tomb;
+      /* How hunted you are, 0 to 1. Something awake within 30 m is a little; something hunting within 40 m is a lot; the
+         King near you is his `menace`. Alien: Isolation's lesson, kept: the drone must never point at anything, so the
+         target is shaken by a slow wobble of this listener's own and moves slowly, and under .12 it is nothing. */
+      let near = 0, hunt = 0, rose = false;
+      for (const kind of HOSTILE) for (const m of (kind === "thing" ? (world.thing ? [world.thing] : []) : state[kind] || [])) {
+        if (!m || m.level !== p.level || m.dead || m.phase === "off") continue;
+        if (MINE.includes(kind) && m.who != null && (m.run == null ? m.who : m.run) !== p.id) continue;
+        const d = Math.hypot(m.x - p.x, m.y - p.y), on = hunts(kind, m, time) && d < 40, was = hunting.get(m);
+        if (was === false && on && d < 30) rose = true;
+        hunting.set(m, on);
+        if (on) hunt = Math.max(hunt, .5 + .5 * (1 - d / 40));
+        else if (m.king && d < 25) near = Math.max(near, .3 + .4 * Math.min(1, (m.menace || 0) / 24));
+        else if (kind !== "cataphiles" && !ASLEEP.has(m.phase || m.mode || "") && d < 30) near = Math.max(near, .45 * (1 - d / 30));
+      }
+      if (time >= wobbleAt) { wobble = .55 + .45 * mine(); wobbleAt = time + 15 + 25 * mine(); }
+      let aim = Math.max(near, hunt) * wobble; if (aim < .12) aim = 0;
+      threat += (aim - threat) * (1 - Math.exp(-step / (aim > threat ? 2.5 : 7)));
+      // the riser: when something starts to hunt you, never while it only waits, and not twice in 25 s
+      if (rose && time - riserAt > 25) { audio.play("chase-riser", null, null, p.level, .9, false, "riser"); riserAt = time; }
+      /* False quiets: now and then, with nothing near, the room goes quiet just as it does for the King, and the drips
+         come back first. Silence is a warning you cannot fully trust. Every few minutes below the first floor, rarer on it. */
+      const later = () => time + (p.level ? 180 : 300) + mine() * (p.level ? 240 : 300);
+      if (fqAt == null) fqAt = later();
+      // never over a song (a song stopping is its own event) and never with anything near
+      if (quiets && !fq && !song && time >= fqAt && threat < .1 && !kingNear) fq = { until: time + 10 + 10 * mine() };
+      if (fq && time >= fq.until) { fq = null; fqAt = later(); }
+      const still = kingNear || tomb || !!fq;
       if (still) { if (!signals.has("still")) signals.add("still"); dripAt = time; }
       else if (signals.has("still")) { signals.delete("still"); audio.play("water-drips", null, null, p.level, .7); dripAt = time; }
       // the crypt's torches, warm and loud, the most comfortable sound in the game, until they go
       if (C && C.torches && p.level === 2) for (const [i, t] of C.torches().entries()) if (!t.doused && Math.hypot(t.x - p.x, t.y - p.y) < 14) loop("torch-crackle", t, "torch:" + i, .8);
       // his breath, close: rasping through teeth with no throat behind them
       for (const b of state.bones || []) if (b.king && b.phase !== "off" && b.level === p.level && Math.hypot(b.x - p.x, b.y - p.y) < 9) loop("king-breath", b, "king:breath", .9);
+      // the threat drone: a low layer for anything near, the high strings only when you are hunted. It is the one sound
+      // that does not drop out near the King: near-silence with one chosen sound in it, not dead air.
+      if (!inHall && !hush && threat > .03) { local("menace-low", Math.min(1, threat * 1.1)); if (threat > .45) local("menace-high", (threat - .45) / .55); }
       // The final hall has its entry bell and then silence, before and during the ending.
       if (!inHall && !hush && !still) {
         local("room-tone", p.level === 3 ? .45 : .7);
@@ -71,7 +114,8 @@
             loops.push({ id: "local:floor-music", name: song.track.cue, gain: fade, offset: time - song.at });
           }
         }
-      } else { if (!still) dripAt = time; song = null; songAt = null; } // Resume with fresh gaps after prescribed silence.
+      } else if (!fq || kingNear || tomb || inHall || hush) { if (!still) dripAt = time; song = null; songAt = null; } // Resume with fresh gaps after prescribed silence.
+      else if (songAt != null && songAt < fq.until) songAt = fq.until;   // a false quiet only delays the next song
       if (p.hum && !p.swap) {
         const note = Math.min(2, Math.floor(p.hum.t));
         if (note !== hum) { audio.cancel("hum"); audio.play("hum-" + (note + 1), null, null, p.level, [.45, .7, 1][note], false, "hum"); hum = note; }

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), C = require('../rules/core.js'), map = require('../map/map-data.js');
 const at = f => new URL('../' + f, import.meta.url), src = readFileSync(at('sounds/sounds.js'), 'utf8');
-function setup(web = false, random = () => .25) {
+function setup(web = false, random = () => .25, more = { quiets: false }) {   // false quiets are tested on their own, below
   const audios = [], started = [], pending = [], loads = [], pans = [];
   class Audio {
     constructor(url) { this.url = url; audios.push(this); }
@@ -28,7 +28,7 @@ function setup(web = false, random = () => .25) {
   vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
   vm.runInNewContext(src, env);
   const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
-  const s = self.CatacombsSounds.create({ listener: () => p, native: !web, random });
+  const s = self.CatacombsSounds.create({ listener: () => p, native: !web, random, ...more });
   const world = { me: p, players: [p, { ...p, id: 1 }], levels: [{}], floorAt: () => 'mud' };
   return { s, p, world, S: self.CatacombsSounds, audios, started, pending, loads, pans };
 }
@@ -223,7 +223,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 }
 {
   const { s, S, pending, started, loads } = setup(true); s.unlock(); await flush();
-  const warm = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].loop || S.CUES[n].warm).flatMap(([, f]) => f).length;
+  const warm = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].stream && (!S.CUES[n].loop || S.CUES[n].warm)).flatMap(([, f]) => f).length;
   assert.equal(loads.length, warm, 'gesture warms actions and critical warnings once');
   assert(!loads.some(f => f.includes('choir-song')), 'long music is loaded only near the encounter');
   s.play('light-switch'); s.stop(); pending.forEach(resolve => resolve({})); await flush();
@@ -403,12 +403,55 @@ function sceneWorld() {
 }
 {
   const { S } = setup(); const w = C.create(map, { above: true, game: 4 }); w.goDown(w.me, w.entrances[0].id);
-  const s = S.create({ listener: () => w.me, native: true }); s.unlock();
+  const s = S.create({ listener: () => w.me, native: true, quiets: false }); s.unlock();
   const before = w.save(); s.scene(w, 1 / 60); s.scene(w, 1 / 60);
   assert(w.save() === before, 'listening changes no saved state, dice or multiplayer fingerprint');
   const control = C.create(map, { above: true, game: 4 }); control.load(before);
   for (let i = 0; i < 180; i++) { const input = { mx: 1, my: 0, pace: 'walk' }; w.tick(1 / 60, input); s.scene(w, 1 / 60); control.tick(1 / 60, input); }
   assert(w.save() === control.save(), 'a populated world also keeps its complete fingerprint while listening');
   console.log('ok observing the real world is byte-identical to not observing it');
+}
+{ // docs/MUSIC.md (Ric, 2026-12-04: "i mean really do 1-7"; "what about all of floor 2. and floor 3?")
+  const playing = (audios, cue) => audios.some(a => a.url.includes(cue) && !a.paused);
+  // 2, 3: the threat drone and the riser answer to any hunting thing, here the buried man on floor 3
+  { const g = setup(false, () => .25, { quiets: false, mine: () => .99 }); g.s.unlock();
+    const m = { level: 2, x: 12, y: 0, phase: 'walk', gait: 0 }; g.p.level = 2; g.world.levels = [{}, {}, {}];
+    Object.assign(g.world, { time: 10, sees: () => false, open: () => true, mobs: { state: { buried: [m] }, seat: () => ({}) } });
+    for (let t = 10; t < 20; t += .5) { g.world.time = t; g.s.scene(g.world, .5); }
+    assert(playing(g.audios, 'menace-low'), 'something awake near you raises the low drone');
+    assert(!playing(g.audios, 'menace-high') && !g.audios.some(a => a.url.includes('chase-riser')), 'but only a hunt brings the strings and the riser');
+    m.phase = 'chase'; for (let t = 20; t < 30; t += .5) { g.world.time = t; g.s.scene(g.world, .5); }
+    assert.equal(g.audios.filter(a => a.url.includes('chase-riser')).length, 1, 'the riser plays once, when the hunt starts');
+    assert(playing(g.audios, 'menace-high'), 'hunted, the high strings come in');
+    m.phase = 'walk'; g.world.time = 31; g.s.scene(g.world, 1); m.phase = 'chase'; g.world.time = 32; g.s.scene(g.world, 1);
+    assert.equal(g.audios.filter(a => a.url.includes('chase-riser')).length, 1, 'and not again within 25 s');
+    m.phase = 'sleep'; m.x = 100; for (let t = 32; t < 90; t += 1) { g.world.time = t; g.s.scene(g.world, 1); }
+    assert(!playing(g.audios, 'menace-low'), 'with nothing about, the drone dies away');
+    g.p.level = 0; m.level = 0; m.x = 10; m.phase = 'chase'; g.world.levels = [{}]; g.world.time = 0;
+    for (let t = 0; t < 5; t += .5) { g.world.time = t; g.s.scene(g.world, .5); }
+    assert.equal(g.audios.filter(a => a.url.includes('chase-riser')).length, 1, 'a hunt already on when you arrive is not a new one'); }
+  // 1: false quiets, with nothing near, silence the room exactly as the King does, and the drips come back first
+  { const g = setup(false, () => .25, { quiets: true, mine: () => 0 }); g.s.unlock(); g.p.level = 1; g.world.levels = [{}, {}];
+    Object.assign(g.world, { time: 0, sees: () => false, open: () => true, mobs: { state: {}, seat: () => ({}) } });
+    for (let t = 0; t <= 179; t++) { g.world.time = t; g.s.scene(g.world, 1); }
+    assert(playing(g.audios, 'room-tone'), 'the room is as it was');
+    g.world.time = 181; g.s.scene(g.world, 1); assert(!playing(g.audios, 'room-tone'), 'then, for no reason, it goes quiet');
+    const drops = g.audios.filter(a => a.url.includes('water-drips')).length;
+    g.world.time = 191; g.s.scene(g.world, 1);
+    assert(playing(g.audios, 'room-tone') && g.audios.filter(a => a.url.includes('water-drips')).length === drops + 1, 'and comes back, drips first, ten seconds on'); }
+  // 4: the exit track plays over the award even on the silent surface, once, and stops when the award closes
+  { const g = setup(); g.s.unlock(); g.p.out = true; g.s.active(true); g.s.award(true); g.s.award(true);
+    assert.equal(g.audios.filter(a => a.url.includes('music-exit')).length, 1, 'the exit track plays once over the award');
+    g.s.award(false); assert(g.audios.filter(a => a.url.includes('music-exit')).every(a => a.paused), 'and stops when it closes'); }
+  // 5: the crypt's swell starts with the crown and stops dead with the last torch
+  { const g = setup(); g.s.unlock(); g.p.level = 2; const torches = [{ doused: false }, { doused: false }];
+    const world = { crown: { torches: () => torches } };
+    g.s.event({ type: 'crowntaken', who: 0, level: 2, x: 2, y: 0 }, world); assert(playing(g.audios, 'crypt-swell'), 'the swell starts');
+    torches[0].doused = true; g.s.event({ type: 'torchout', level: 2, x: 2, y: 0 }, world); assert(playing(g.audios, 'crypt-swell'), 'it keeps on while one burns');
+    torches[1].doused = true; g.s.event({ type: 'torchout', level: 2, x: 2, y: 0 }, world); assert(!playing(g.audios, 'crypt-swell'), 'and stops dead with the last'); }
+  // 6: every scare has three takes
+  { const { S } = setup(); for (const cue of ['skeleton-scream', 'skeleton-rise', 'skeleton-attack', 'hooded-sting', 'lady-sting', 'wall-rattle', 'rock-knocks', 'deep-thud', 'chase-riser']) assert.equal(S.FILES[cue].length, 3, cue);
+    assert(S.CUES['king-breath'].hrtf, '7: his breath is placed in front of or behind you'); }
+  console.log('ok MUSIC.md: drone, riser, false quiets, exit track, crypt swell, three takes a scare');
 }
 console.log('catacombs sounds: all ok');

@@ -183,7 +183,8 @@ hunt.
    step: bone on stone, then a drag (one foot, the rags of his robe). Never a clean tone, never a loop.
 2. **Quiet means he is near.** The room tone (always there, faint) drops out within about 25 m of him, and the drips
    and the floor music with it, the way animals go quiet before a predator. The drips are honest: they never stop for any other reason, so
-   the player learns to trust them, and the dry floor 1 (drips every 60 to 90 s) is frightening because that comfort
+   the player learns to trust them (*changed 2026-12-04 by docs/MUSIC.md: there are false quiets now, so the silence
+   is a warning that can't be fully trusted; Ric asked for all seven of its proposals*), and the dry floor 1 (drips every 60 to 90 s) is frightening because that comfort
    isn't there.
 3. **Each scare is used once.** Every one-time sound below happens once per crown, then never again.
 

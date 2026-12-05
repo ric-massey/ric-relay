@@ -180,7 +180,7 @@
   const generated = file => file.startsWith("generated/");
   const cueNames = Object.keys(S.FILES).sort((a, b) => category(a).localeCompare(category(b)) || a.localeCompare(b));
   for (const cue of cueNames) {
-    const clips = library.clips.filter(c => c.cue === cue), row = makeCard("cue-" + cue, title(cue), S.FILES[cue].every(generated) ? (S.CUES[cue].about ? S.CUES[cue].about + ". " : "") + "A generated take, one of one, playing in the game now." : purpose(cue), category(cue), S.FILES[cue].every(generated) ? "GEN" : clips[0].source, $("game"));
+    const clips = library.clips.filter(c => c.cue === cue), row = makeCard("cue-" + cue, title(cue), S.FILES[cue].every(generated) ? (S.CUES[cue].about ? S.CUES[cue].about.replace(/\.$/, "") + ". " : "") + (S.FILES[cue].length > 1 ? `Generated takes, ${S.FILES[cue].length} of them, played at random in the game now.` : "A generated take, one of one, playing in the game now.") : purpose(cue), category(cue), S.FILES[cue].every(generated) ? "GEN" : clips[0].source, $("game"));
     button("Game mix", title(cue) + " game mix", row.plays, b => playGame(cue, b)).classList.add("mix");
     if (cue === "choir-prayer-1") button("All seven", "All seven urgent Choir prayers", row.plays, async b => {
       if (!begin(b, "All seven urgent Choir prayers")) return;

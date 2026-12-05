@@ -895,7 +895,10 @@ function frame(now) {
   { const won = world.crown && world.crown.state.won; if (!won) awarded = false; else if (!awarded && won.all.includes(world.me.id) && !screens.showing && ["play", "choose", "prize"].includes(state)) { awarded = true; const was = state === "prize" ? afterCrown : null; afterCrown = was; if (papers.showing && state !== "choose") papers.open(null); screens.show("award", won); } }
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
   const audible = ["play", "pause"].includes(state) && !world.me.out;
-  Sounds.active(audible || ["title", "menu", "multi", "choose", "prize"].includes(state));
+  // out with the crown, the award screen has its own music (docs/MUSIC.md 4), even though the surface is silent
+  const awardOn = screens.showing === "award";
+  Sounds.active(audible || awardOn || ["title", "menu", "multi", "choose", "prize"].includes(state));
+  if (Sounds.award) Sounds.award(awardOn);
   Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(state));
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
