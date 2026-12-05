@@ -132,7 +132,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
       assert(picks.every((v, i) => !i || v !== picks[i - 1]), 'multi-take footsteps avoid immediate repeats');
       assert(picks.some((v, i) => i > 3 && v !== picks[i - 3]), 'steps do not follow a fixed three-contact order');
       if (floor === 'stone') {
-        assert.equal(new Set(picks).size, 6, 'all six even stone steps are used');
+        assert.equal(new Set(picks).size, pace === 'walk' ? 5 : 6, 'every stone step is used (the remade takes, 2026-12-05: five walking, six running)');
       }
       if (floor === 'mud') assert.equal(new Set(picks).size, 4, 'all mud takes are available');
     }

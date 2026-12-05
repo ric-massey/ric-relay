@@ -84,6 +84,14 @@
   GENERATED["chase-riser"] = [1, 2, 3].map(n => `generated/chase-riser-${n}.wav`);
   for (const cue of ["menace-low", "menace-high", "crypt-swell"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   GENERATED["music-exit"] = ["generated/music-exit-1.mp3"];
+  /* Every recorded sound made again (2026-12-05, Ric: "tbh if you could change the souldns that arent generated too that
+     woukd be awesome"), except the floor and title music and the hooded man's spoken "Stop". The recordings stay in
+     FILES' build list and in RECORDED, so the listening room can still play them and any cue can go back. The number is
+     how many pieces each take was cut into; a step is one footfall a piece. Prompts in sounds/CREDITS.md. */
+  const REMADE = {"acolyte-scream":1,"acolyte-step":4,"ankou-fiddle":1,"ankou-step":4,"bandage":1,"battery-close":1,"battery-open":1,"bone-land":1,"bone-step":2,"bones-rattle":3,"book-close":1,"book-open":3,"borrowed-whisper":1,"bottle-smash":1,"buried-attack":1,"buried-emerge":1,"buried-step":3,"cart-creak":1,"cataphile-shout":1,"chalk-draw":2,"choir-door":3,"choir-laugh":1,"choir-prayer-1":1,"choir-prayer-2":1,"choir-prayer-3":1,"choir-prayer-4":1,"choir-prayer-5":1,"choir-prayer-6":1,"choir-prayer-7":1,"choir-scream":1,"choir-song":1,"cloth":3,"crawl-drag":1,"cross-turn":1,"demon-attack":1,"demon-rise":1,"demon-step":3,"door-open":1,"dragged":1,"drink":1,"dust-run":1,"dust-walk":3,"far-scream":1,"flame-out":1,"gasp":1,"gunshot":1,"hall-bell":1,"hooded-chant":1,"hooded-step":4,"hum-1":1,"hum-2":1,"hum-3":1,"item-glass":2,"item-metal":2,"lady-hum":1,"lantern-handle":1,"light-switch":1,"mare-step":1,"match-strike":1,"mud-run":4,"mud-walk":4,"oil-pour":1,"operator-breathing":1,"operator-hum":1,"operator-run":4,"operator-steps":4,"pack-close":1,"pack-open":1,"page-turn":3,"paper-fold":4,"paper-tear":1,"pencil":2,"phone-connect":1,"phone-crank":1,"phone-hangup":1,"phone-nobody":1,"phone-pickup":1,"phone-ring":1,"priest-bell":1,"priest-reversed":1,"priest-song":1,"reader-whisper":1,"red-step":4,"room-tone":1,"rung":3,"scythe":1,"search-bones":1,"search-cloth":2,"search-metal":1,"search-trash":1,"search-wood":1,"seven-legs":6,"shaft-air":1,"stone-grind":1,"stone-run":6,"stone-walk":5,"swallower-open":1,"swallower-shut":2,"switchboard":1,"thing-attack":1,"thing-breath":1,"thing-step":3,"tin-land":2,"voisin-music":1,"washer-grab":1,"washer-swim":1,"water-drips":1,"water-run":2,"water-walk":4,"wax-melt":1,"wax-music-box":1,"wax-step":1,"wire-drag":1,"wire-leg":1,"wire-taut":1,"wisp-step":3};
+  for (const cue of ["seven-ball", "seven-music"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  GENERATED["seven-screech"] = [1, 2, 3].map(n => `generated/seven-screech-${n}.wav`);
+  for (const [cue, n] of Object.entries(REMADE)) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -97,7 +105,7 @@
   const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
   // Ric (2026-12-02): random stone/mud/doors/cloth; one consistent dust-run contact.
   // Stone (2026-12-02) is six even boot steps a pace, chosen at random without weights.
-  configure("dust-walk", { weights: [1, 1, .15] });
+  // dust-walk weighted its third recorded take as a rare crunch; the remade dust steps are three even footfalls
   // Ric (2026-12-04): "music and abience is too quiet" — ambience .035 → .1, water .12 → .2, floor music .055 → .15.
   configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .1 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
@@ -131,7 +139,7 @@
   configure("acolyte-scream", { far: 40, gain: .65, tail: true });
   // a shot is heard 100 m off (Ric, 2026-12-02, TODO.md 1: stone tunnels carry a pistol's 160 dB further than open air)
   configure("gunshot", { far: 100, gain: .65, tail: true });
-  configure("seven-legs", { gain: .48 }); configure("thing-step demon-step", { gain: .60, far: 18 });
+  configure("seven-legs", { gain: .62, far: 22 }); configure("thing-step demon-step", { gain: .60, far: 18 });   // the Seven's: Ric, 2026-12-05, "you should be able to hear its footsteps"
   configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .18, far: 20, critical: true });
   configure("torch-crackle king-breath crawl-bones", { loop: true, gain: .4, far: 12 });
   configure("lid-push bone-door slab-open niche-open", { far: 25, gain: .7, critical: true });
@@ -150,6 +158,12 @@
     wirecut: "wire-cut", ladyscreams: "lady-scream", danced: "lady-step", mareshatters: "mare-shatter", louder: "choir-louder", inside: "swallowed-inside", rattle: "bones-rattle", cataswallowed: "swallower-shut" };
   // only where a generated take exists (GENERATED); a name with no file plays nothing anyway
   Object.assign(EVENTS, { thingdies: "thing-dies", buriedies: "buried-dies", catadies: "cataphile-dies", acolytedies: "acolyte-dies", priestdies: "priest-dies", hooddies: "hooded-dies", catahit: "cataphile-hit", loading: "reload", threw: "throw", marecomes: "mare-comes", mareoff: "mare-off", mareran: "mare-off", wispturns: "wisp-turns", glimpse: "thing-flees", optouch: "operator-touch", in: "manhole", click: "gun-empty", felled: "knocked-down", up: "get-up" });
+  // the small thing `scream` (mobs.js, 2026-12-05): somebody far off down a side way
+  /* The Seven (Ric, 2026-12-05): a noise from the ball, a screech when it is woken, and music of its own while it hunts. */
+  configure("seven-ball", { loop: true, far: 9, gain: .5, about: "a Seven asleep as a ball: a slow wet clicking breath, close to the floor" });
+  configure("seven-screech", { far: 45, gain: .95, tail: true, about: "a Seven unfolding: a screech, scream and insect shriek at once" });
+  configure("seven-music", { loop: true, own: true, gain: .3, about: "the Seven's music while one hunts near you" });
+  EVENTS.farscream = "far-scream"; configure("far-scream", { far: 50, gain: .6, tail: true, about: "Somebody screaming far off down a side way; a small thing, nobody you will find." });
   Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
 
   /* One AudioContext, unlocked in a real gesture. Decoded files are shared, voices
@@ -339,6 +353,7 @@
       // once: climbing with the crown, rungs below yours, out of step with you
       if (e.type === "kingrungs") { if (e.who === p.id) [900, 1700, 2600, 3200, 4300].forEach(t => later(t, () => play("rung", p.x, p.y + .5, p.level, .7))); return; }
       if (e.type === "kingclimbs") { [0, 700, 1500, 2100].forEach(t => later(t, () => play("rung", e.x, e.y, e.level, .8))); return; }
+      if (e.type === "unfolds") { play(or("seven-screech", "seven-legs"), e.x, e.y, e.level, 1); return; }
       if (e.type === "kingsees") { play(or("skeleton-scream", "bones-rattle"), e.x, e.y, e.level, .8); return; }
       // he took the crown home: wherever you are on floor 3, far off, the lid grinding shut
       if (e.type === "lidshut") { if (p.level === 2) play(or("lid-push", "stone-grind"), null, null, 2, .22); return; }

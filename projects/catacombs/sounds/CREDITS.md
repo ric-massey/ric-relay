@@ -230,6 +230,132 @@ Ric: "i mean really do 1-7". Generated the same way: the chase riser, the two la
 | `deep-thud-2.wav` | 2 s | A single deep heavy stone block set down far below underground, muffled through rock, low and short |
 | `deep-thud-3.wav` | 2 s | A single deep heavy stone block set down far below underground, muffled through rock, low and short |
 
+### Every recording made again, and the Seven's own (2026-12-05)
+
+Ric: "tbh if you could change the souldns that arent generated too that woukd be awesome", then, for the Seven, "make sure all the sounds you generate have a pretty deep prompt please". The same model and plan; each take converted to mono 22.05 kHz WAV, peaks to .70 with short fades, and where a take holds several steps or knocks it is cut at their onsets into that many files. `hum-2`, `hum-3`, `priest-reversed` and `pack-close` are made from other takes, as the recordings were. Not replaced: the floor and title music, and the hooded man's spoken "Stop". The recordings these stand in for are still credited above and still in the build (`RECORDED`), so any cue can go back. The prompts for the Seven's four are the longer ones; the rest were written before Ric asked for that.
+
+| Files | Length | Prompt |
+|---|---|---|
+| `acolyte-scream-1.wav` | 2.5 s | A young man screaming in terror in a stone tunnel, a raw ragged scream that breaks, no words |
+| `acolyte-step-1` to `-4.wav` | 4.0 s | Bare feet walking on cold stone, soft slaps, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `ankou-fiddle-1.wav` | 12 s loop | A lone violin playing a slow mournful folk tune, old and slightly out of tune, played by someone walking slowly, no other instruments |
+| `ankou-step-1` to `-4.wav` | 4.0 s | An old man in wooden clogs walking slowly on stone, hollow knocks, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `bandage-1.wav` | 2 s | Tearing a cloth bandage and wrapping it tightly around an arm, fabric rustle and pull, close, dry |
+| `battery-close-1.wav` | 1 s | Snapping a small plastic battery cover shut on a flashlight, one click, very close, dry |
+| `battery-open-1.wav` | 1 s | Sliding open a small plastic battery cover on a flashlight, batteries rattling out into a hand, very close, dry |
+| `bone-land-1.wav` | 2 s | A few dry human bones dropped onto a stone floor, clattering and bouncing, then settling |
+| `bone-step-1` to `-2.wav` | 3 s | Three separate single bony footsteps of a skeleton on stone, dry knock and clack of bone, silence between each step |
+| `bones-rattle-1` to `-3.wav` | 4 s | Three short separate bursts of dry human bones rattling and clattering together, a clear pause between each |
+| `book-close-1.wav` | 1 s | A small leather notebook snapped shut, soft paper thump, very close, dry |
+| `book-open-1` to `-3.wav` | 3 s | Opening a small leather notebook, cover flap and pages falling open, three times with pauses between, close, dry |
+| `borrowed-whisper-1.wav` | 8 s loop | Several overlapping voices whispering urgently right at your ear, unintelligible, breathy, no clear words |
+| `bottle-smash-1.wav` | 2 s | A glass bottle thrown and smashing on a stone floor, shards scattering |
+| `buried-attack-1.wav` | 1 s | A man grunting hard with effort as he strikes, a short guttural grunt muffled as if through earth, no words |
+| `buried-emerge-1.wav` | 2.5 s | A man pulling himself out of a wall of packed earth and stones, rocks and soil crumbling and falling |
+| `buried-step-1` to `-3.wav` | 4.0 s | A man made of mud and stone walking, heavy wet crumbling footfalls, grit falling, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `cart-creak-1.wav` | 10 s loop | A wooden handcart with a rusty iron wheel pushed slowly over stone, rhythmic creak and squeal of the axle |
+| `cataphile-shout-1.wav` | 3 s | Two separate angry wordless shouts of a man in a tunnel, a pause between them |
+| `chalk-draw-1` to `-2.wav` | 2 s | Two quick separate strokes of chalk on a rough stone wall, scratchy, close, dry |
+| `choir-door-1` to `-3.wav` | 7 s | A heavy old wooden door slammed shut with an iron latch, three separate slams with pauses between |
+| `choir-laugh-1.wav` | 3 s | A woman laughing cruelly, low and slow, in a stone room, no words |
+| `choir-prayer-1-1.wav` | 5 s loop | An old woman praying fast under her breath, unintelligible murmured words, close |
+| `choir-prayer-2-1.wav` | 5 s loop | A man murmuring a rapid prayer, unintelligible, breathy, close |
+| `choir-prayer-3-1.wav` | 5 s loop | A young woman whispering a frantic prayer, unintelligible words, close |
+| `choir-prayer-4-1.wav` | 5 s loop | A deep male voice muttering a dark chant, monotone, unintelligible words |
+| `choir-prayer-5-1.wav` | 5 s loop | An old man praying quickly in a hoarse voice, unintelligible words |
+| `choir-prayer-6-1.wav` | 5 s loop | A girl praying in a trembling whisper, unintelligible words, close |
+| `choir-prayer-7-1.wav` | 5 s loop | A woman chanting a low incantation in a monotone, unintelligible words |
+| `choir-scream-1.wav` | 3.5 s | A crowd of voices screaming together in a stone chamber, ragged and terrible, no words |
+| `choir-song-1.wav` | 15 s loop | A small choir of women singing a slow sacred hymn in a stone chapel, wordless, beautiful but slightly dissonant and wrong |
+| `cloth-1` to `-3.wav` | 3.5 s | Four short separate rustles of a heavy canvas jacket as someone moves, pauses between, close, dry |
+| `crawl-drag-1.wav` | 4 s loop | A person crawling on hands and knees over a gritty stone floor, cloth dragging and scraping, steady, close |
+| `cross-turn-1.wav` | 1.5 s | A small wooden cross turned over in a hand, wood creaking and scraping softly, close |
+| `demon-attack-1.wav` | 3 s | A monstrous demon lunging, a deep guttural growl rising to a snarl |
+| `demon-rise-1.wav` | 3 s | Something huge rising out of a stone floor, slabs grinding and cracking, deep rumble |
+| `demon-step-1` to `-3.wav` | 4.0 s | Something huge with hooves walking on stone, heavy hard clops and scrapes, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `door-open-1.wav` | 5 s | A heavy wooden door creaking open, then later creaking shut, a pause between |
+| `dragged-1.wav` | 3 s loop | A body dragged across a stone floor, cloth and boots scraping, steady |
+| `drink-1.wav` | 1 s | A man taking one gulp of water from a metal flask, swallow, very close, dry |
+| `dust-run-1.wav` | 3.0 s | Running footsteps in boots on dusty limestone grit, quick crunches, 6 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `dust-walk-1` to `-3.wav` | 4.0 s | Footsteps in leather boots walking on dusty limestone grit in a quiet tunnel, soft crunch, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `far-scream-1.wav` | 3 s | A person screaming in terror far away down a long stone tunnel, distant, echoing, cut short, no words |
+| `flame-out-1.wav` | 0.6 s | A candle flame snuffed out, a tiny puff, very close, dry |
+| `gasp-1.wav` | 1 s | A man gasping for breath in fright, one sharp intake of air, no words, close |
+| `gunshot-1.wav` | 1.2 s | A single gunshot in a stone tunnel, a sharp crack with a short tail |
+| `hall-bell-1.wav` | 4 s | A single large church bell struck once, deep and resonant, ringing out and fading |
+| `hooded-chant-1.wav` | 15 s loop | Several men chanting low in unison in a stone chamber, a slow dark monotone, unintelligible words |
+| `hooded-step-1` to `-4.wav` | 4.0 s | A man in heavy robes and boots walking slowly on stone, robe swishing, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `hum-1-1.wav` | 1.2 s | A man humming one low steady note with his mouth closed, close, dry, no melody |
+| `hum-2-1.wav` | | `hum-1` pitched up two semitones |
+| `hum-3-1.wav` | | `hum-1` pitched down three semitones |
+| `item-glass-1` to `-2.wav` | 2 s | Two separate clinks of a glass bottle set down on a stone floor, pause between |
+| `item-metal-1` to `-2.wav` | 2 s | Two separate small metal clanks of a tin set down on stone, pause between |
+| `lady-hum-1.wav` | 8 s loop | A woman softly humming a slow sad waltz melody, no words, close, eerie |
+| `lantern-handle-1.wav` | 1 s | The wire handle of an old oil lantern creaking and clinking as it is lifted, close |
+| `light-switch-1.wav` | 0.5 s | A flashlight push button clicked once, one sharp small plastic click, very close, dry |
+| `mare-step-1.wav` | 3.0 s | Hooves galloping on stone in a tunnel, close, fast, 6 beats (the footstep candidate of 2026-12-04, cut into steps) |
+| `match-strike-1.wav` | 2 s | A wooden match struck on the box and flaring into flame, close, dry |
+| `mud-run-1` to `-4.wav` | 3.0 s | Running in boots through thick mud, heavy wet slaps and squelches, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `mud-walk-1` to `-4.wav` | 4.0 s | Walking in boots through thick sticky mud, wet suction as each boot lifts, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `oil-pour-1.wav` | 2.5 s | Lamp oil glugging out of a small metal can into an oil lantern, close |
+| `operator-breathing-1.wav` | 5 s loop | A man breathing slowly and heavily through his mouth very close, wet and patient, no words |
+| `operator-hum-1.wav` | 8 s loop | A low electrical transformer hum in a large underground room, a steady buzz |
+| `operator-run-1` to `-4.wav` | 3.0 s | Work boots running on concrete, fast and heavy, 6 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `operator-steps-1` to `-4.wav` | 4.0 s | Work boots walking on a concrete floor, steady, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `pack-close-1.wav` | | `pack-open` played backwards |
+| `pack-open-1.wav` | 1 s | A zipper on a canvas backpack pulled open in one quick pull, close, dry |
+| `page-turn-1` to `-3.wav` | 6 s | Eight separate page turns of an old paper notebook, a pause between each, close, dry |
+| `paper-fold-1` to `-4.wav` | 3 s | Four quick separate folds of a sheet of stiff paper, pauses between, close, dry |
+| `paper-tear-1.wav` | 1.5 s | A page torn out of a notebook, one slow paper rip, close, dry |
+| `pencil-1` to `-2.wav` | 2 s | Two short separate pencil strokes on paper, scratchy, very close, dry |
+| `phone-connect-1.wav` | 2 s | Three separate loud clicks of an old telephone switchboard plug going in, pauses between |
+| `phone-crank-1.wav` | 2.5 s | An old wall telephone hand crank turned, ratcheting, then a short bell ring |
+| `phone-hangup-1.wav` | 1 s | An old heavy telephone handset put down on its cradle, a clunk and a faint ding |
+| `phone-nobody-1.wav` | 4 s loop | An open telephone line with nobody there, faint hiss, electrical hum and crackle |
+| `phone-pickup-1.wav` | 1 s | An old heavy telephone handset lifted off its cradle, a clunk |
+| `phone-ring-1.wav` | 5 s loop | An old 1940s telephone bell ringing, a double ring then a pause, metallic |
+| `priest-bell-1.wav` | 4 s | A small hand bell rung slowly three times, a death knell, in a stone chapel |
+| `priest-reversed-1.wav` | | `priest-song` played backwards |
+| `priest-song-1.wav` | 15 s loop | An old man's voice chanting a slow Gregorian chant alone in a stone chapel, unintelligible Latin, reverberant |
+| `reader-whisper-1.wav` | 8 s loop | An old man reading aloud in a rapid whisper, unintelligible mumbling, close, no clear language |
+| `red-step-1` to `-4.wav` | 3.0 s | Small quick bare footsteps of a child running on stone, light patter, 8 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `room-tone-1.wav` | 12 s loop | Quiet room tone of a deep underground stone tunnel, faint still air, a very distant low rumble, no wind, no drips, no music |
+| `rung-1` to `-3.wav` | 4 s | A man's boots climbing an iron ladder, three separate metal rung clangs |
+| `scythe-1.wav` | 0.8 s | A long scythe swung hard through the air, one heavy whoosh |
+| `search-bones-1.wav` | 2.5 s | Hands rummaging through a pile of old dry bones, clattering and shifting, close |
+| `search-cloth-1` to `-2.wav` | 2 s | Hands rummaging in a cloth bag, two short separate rustles, close |
+| `search-metal-1.wav` | 2.5 s | Opening a rusty metal box and rummaging inside, metal scrape and clank |
+| `search-trash-1.wav` | 2.5 s | Rummaging through a pile of rubbish, paper, plastic and tins shifting |
+| `search-wood-1.wav` | 3 s | Opening an old wooden crate, the lid creaking up, hands searching inside |
+| `seven-ball-1.wav` | 6 s loop | Close-miked horror creature: a black leathery ball the size of a football curled up asleep on wet stone in a pitch-black catacomb. Slow wet rattling breaths through something that is not a mouth, each ending in a soft cluster of chitinous clicks like folded insect legs twitching, a faint glistening squelch of shifting skin, low gurgle underneath. One breath every two seconds. Dry, close, no music, seamless loop. |
+| `seven-legs-1` to `-4.wav` | 3.5 s | Fast heavy many-legged creature footsteps in a narrow limestone catacomb: seven long jointed legs with hard pointed tips striking and scraping gritty stone floor and walls in rapid uneven bursts, like an enormous spider sprinting. Distinct sharp taps and scrapes, clicking joints, grit kicked loose, a wet body dragging between them. Close, dry, no music, no voices. |
+| `seven-music-1.wav` | 22 s loop | Dark horror chase music loop, a creature hunting you through catacombs: relentless low detuned cello ostinato in a minor key at 140 bpm, harsh col legno string clicks like skittering insect legs, dissonant high violin clusters screeching in swells, sub-bass booms on the downbeat, metallic scrapes, tense ticking. Frantic, claustrophobic, no melody, no vocals, cinematic. Seamless loop. |
+| `seven-screech-1` to `-3.wav` (three takes) | 2.6 s | Horror jump-scare creature scream: a many-legged thing violently unfolding from a tight ball in a narrow stone tunnel. A sharp wet crack and a burst of chitin legs snapping open, then a piercing ragged screech, half human scream, half insect shriek, tearing like metal on glass, a deep guttural roar under it and a rattling clicking tremolo through the cry. Very loud, close, distorted at the peak, short stone echo. |
+| `shaft-air-1.wav` | 10 s loop | Cold air moving down a deep vertical stone shaft, a low hollow moan, faint and steady |
+| `stone-grind-1.wav` | 3 s | A heavy stone slab grinding against stone, one slow scrape |
+| `stone-run-1` to `-6.wav` | 3.0 s | Running footsteps in boots on a limestone tunnel floor, sharp contacts, 6 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `stone-walk-1` to `-5.wav` | 4.0 s | Footsteps in leather boots walking on bare limestone floor in a quiet tunnel, solid soft contacts, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `swallower-open-1.wav` | 2.5 s | A huge wet mouth slowly opening, slime stretching and squelching |
+| `swallower-shut-1` to `-2.wav` | 3 s | A huge wet mouth snapping shut with a wet chomp, twice with a pause between |
+| `switchboard-1.wav` | 8 s loop | An old telephone exchange room, faint relay clicks and a slow mechanical tick |
+| `thing-attack-1.wav` | 2 s | An inhuman creature lunging and slashing, a ragged hissing shriek, wet |
+| `thing-breath-1.wav` | 5 s loop | A large unseen creature breathing slowly in the dark, wet and rasping, close, no voice |
+| `thing-step-1` to `-3.wav` | 4.0 s | A large unseen creature moving on all fours on stone, heavy hands and clawed feet, uneven, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `tin-land-1` to `-2.wav` | 3 s | An empty tin can thrown and bouncing on a stone floor, two separate throws |
+| `voisin-music-1.wav` | 15 s loop | An old harpsichord playing a slow dark baroque melody, slightly out of tune, in an empty room |
+| `washer-grab-1.wav` | 2 s | Something grabbing a person from under dark water, a sudden splash and struggle |
+| `washer-swim-1.wav` | 4 s loop | Something swimming slowly just under the surface of dark water, gentle sloshing |
+| `water-drips-1.wav` | 1.5 s | A single water drop falling into a still pool in a stone cave, one clear plip |
+| `water-run-1` to `-2.wav` | 3.0 s | Running through shin-deep water in boots, big splashes, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `water-walk-1` to `-4.wav` | 4.0 s | Wading in boots through shin-deep water in a stone tunnel, sloshing, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `wax-melt-1.wav` | 3 s | Thick wax melting and dripping, a soft wet squelch and sizzle |
+| `wax-music-box-1.wav` | 15 s loop | An old music box playing a slow lullaby, slightly out of tune |
+| `wax-step-1.wav` | 4.0 s | A wax figure walking stiffly on stone, soft heavy waxy thuds, slight squeak, 4 steps (the footstep candidate of 2026-12-04, cut into steps) |
+| `wire-drag-1.wav` | 2 s | A long telephone wire dragged along a stone floor, rubbery scrape |
+| `wire-leg-1.wav` | 0.6 s | A wire snapping taut around a leg, one quick twang |
+| `wire-taut-1.wav` | 1.5 s | A wire pulled taut and straining, creaking tension |
+| `wisp-step-1` to `-3.wav` | 3.0 s | Light soft footsteps on dust that seem to follow you, faint, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
+
 ### Exit track, generated with ElevenLabs Music (2026-12-04)
 
 `music-exit-1.mp3`, 75 s, made with ElevenLabs' Music model (`/v1/music`) on the same plan, then levelled to -18 LUFS. Not a recording and not anybody's composition. Prompt: Slow, quiet, melancholy instrumental for the end of a horror game after escaping the catacombs into dawn: solo cello and soft felt piano, a feeling of relief and exhaustion, but with a low uneasy dissonant drone underneath that never resolves. Sparse, dark ambient, no drums, no vocals.

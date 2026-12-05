@@ -12,11 +12,14 @@
        floor 3?"): the threat drone (2), the chase riser (3) and the false quiets (1) answer to every hunting thing on
        every floor, not only the King. All of it is this listener's own: it reads the world, never writes it, and its
        dice are `random`, never the world's. */
-    let threat = 0, wobble = 1, wobbleAt = 0, riserAt = -Infinity, hunting = new WeakMap(), fq = null, fqAt = null;
+    /* The thing following you (rules/core.js `follow`, 2026-12-05): its steps keep time with yours, a beat behind, and one
+       more after you stop. `fol` is this listener's own count of his steps. */
+    let fol = { n: null, due: null, at: -1e9, after: false };
+    let sevenMix = 0, sevenAt = 0, threat = 0, wobble = 1, wobbleAt = 0, riserAt = -Infinity, hunting = new WeakMap(), fq = null, fqAt = null;
     const random = audio.random || Math.random, music = audio.music || [];
     // the new parts draw their own dice, so the floor music's choices are what they were; the game turns false quiets on
     const mine = audio.mine || Math.random, quiets = audio.quiets === true;
-    const reset = () => { previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; threat = 0; hunting = new WeakMap(); fq = null; fqAt = null; };
+    const reset = () => { fol = { n: null, due: null, at: -1e9, after: false }; previous = new WeakMap(); hum = -1; rattleAt = -Infinity; dripAt = null; song = null; songAt = null; sevenMix = 0; sevenAt = 0; threat = 0; hunting = new WeakMap(); fq = null; fqAt = null; };
     // what can hurt you, and which of its phases mean it is coming for you; a cataphile only counts once he attacks
     const HOSTILE = ["thing", "buried", "swallower", "wax", "seven", "bones", "acolytes", "hooded", "demon", "ankou", "washer", "priest", "borrowed", "reds", "mares", "wisps", "voisin", "lady", "choir", "operator", "cataphiles"];
     const MINE = ["borrowed", "reds", "wisps", "mares"];
@@ -47,6 +50,12 @@
       const kingNear = (state.bones || []).some(b => b.king && b.phase !== "off" && b.level === p.level && Math.hypot(b.x - p.x, b.y - p.y) < 25);
       const C = world.crown, cs = C && C.state, tomb = !!cs && C.live && C.live() && !cs.taken && p.level === 2 && (C.inCrypt(p.level, p.x, p.y) || (C.spots(p) || []).some(o => o.what === "door" && Math.hypot(o.x - p.x, o.y - p.y) < 14));
       const carried = (world.players || []).some(q => !q.out && !q.dead && (q.bag || []).some(t => t.what === "crown"));
+      /* The Seven's own music (Ric, 2026-12-05: "it needs music and sounds too"): from the moment one unfolds near you to
+         a while after it stops hunting, fading in over a second and out over five. A floor song gives way to it. */
+      const sevenOn = (state.seven || []).some(m => m.level === p.level && ["rise", "chase", "miss", "relax"].includes(m.phase) && Math.hypot(m.x - p.x, m.y - p.y) < 40);
+      if (sevenOn && sevenMix === 0) sevenAt = time;
+      sevenMix = Math.max(0, Math.min(1, sevenMix + (sevenOn ? step : -step / 5)));
+      if (sevenMix > 0) { loops.push({ id: "local:seven-music", name: "seven-music", gain: sevenMix, offset: time - sevenAt }); if (song) { song = null; songAt = time + 60 + random() * 120; } }
       /* How hunted you are, 0 to 1. Something awake within 30 m is a little; something hunting within 40 m is a lot; the
          King near you is his `menace`. Alien: Isolation's lesson, kept: the drone must never point at anything, so the
          target is shaken by a slow wobble of this listener's own and moves slowly, and under .12 it is nothing. */
@@ -100,7 +109,7 @@
         if (floor === "water") local("water-flow", 1);
         // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
         // This local listening state never changes the world or spends its seeded dice.
-        const pool = carried ? [] : music.filter(t => t.floors.includes(p.level));
+        const pool = carried || sevenMix > 0 ? [] : music.filter(t => t.floors.includes(p.level));
         if (pool.length) {
           if (songAt == null) songAt = time + 30 + random() * 60;
           if (song && time >= song.until) { lastSong = song.track.cue; song = null; songAt = time + 60 + random() * 120; }
@@ -132,7 +141,14 @@
         const movedNow = travelled > .0001 && travelled < 4;
         const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: m.king ? "king-step" : "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
         const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : m.king ? 1.1 : .72;   // the King: a step and a drag
-        if (foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
+        const follows = kind === "thing" && phase === "follow";
+        if (follows) {
+          const n = p.steps || 0; if (fol.n == null) fol.n = n;
+          if (n !== fol.n) { fol.n = n; fol.after = false; if (m.speed > .3) fol.due = time + .17; }
+          else if (p.speed < .2 && movedNow && !fol.after && time - fol.at > .5) { fol.after = true; fol.due = time + .05; }   // the one after you stop
+          if (fol.due != null && time >= fol.due) { point("thing-step", m, .9); fol.due = null; fol.at = time; }
+        }
+        if (!follows && foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
           carry %= stride;
         }
@@ -143,7 +159,10 @@
         if (kind === "bones" && changed && phase === "down") point("skeleton-collapse", m);
         if (kind === "bones" && !movedNow && phase !== "off" && phase !== "down" && Math.hypot(m.x - p.x, m.y - p.y) < 7) loop("skeleton-idle", m, id + ":idle", .8);
         if (kind === "bones" && changed && old.phase === "down") point("jaw-clack", m);
-        if (kind === "thing" && phase !== "gone" && movedNow) loop("thing-breath", m, id + ":breath", .4);
+        if (kind === "thing" && phase !== "gone" && movedNow && (!follows || Math.hypot(m.x - p.x, m.y - p.y) < 5)) loop("thing-breath", m, id + ":breath", .4);
+        /* a Seven asleep is never silent (Ric, 2026-12-05: "the ball should make some noise so its easier to see"): a wet
+           clicking breath you hear before your light finds it */
+        if (kind === "seven" && (phase === "sleep" || phase === "hide")) loop("seven-ball", m, id + ":ball", 1, m.t || 0);
         if (kind === "buried") {
           if (phase === "bulge") loop("stone-grind", { ...m, x: m.wx, y: m.wy }, id + ":grind", .7, m.t);
           if (changed && phase === "bulge") point("grit", { ...m, x: m.wx, y: m.wy });

@@ -129,4 +129,28 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   ok(!p.poison && p.scare.due > g.time + 30 && !p.uneasy, 'and the poison is gone and the scare clock and the unease start over');
   const sv = g.save(); g.load(sv); ok(!g.players[0].mare, 'and it stays that way in a saved world'); }
 
+/* ---- the Seven (Ric, 2026-12-05): always a ball until a foot or a hand is on it; its jump scare every time; three to four
+   seconds to run; then it hunts by light alone, and where it lost you it goes on the way it saw you go ---- */
+{ const { g, p, M, MB } = fresh(), S = MB.seven, seat = M.seat(); let m = null;
+  for (const id of Object.keys(seat).filter(k => k.startsWith('seven~1~'))) { const o = seat[id]; if (!o) continue; Object.assign(p, { x: o.x + .9, y: o.y }); for (let k = 0; k < 30 && !(m = M.state.seven.find(s => s.id === id)); k++) g.tick(1 / 30, {}); if (m && m.phase === 'sleep') break; m = null; }
+  ok(m && S.grace[0] === 3 && S.grace[1] === 4, 'a Seven lies asleep as a ball, and gives you three to four seconds');
+  if (m) { const l = g.levels[1], at = (d, a) => { Object.assign(p, { x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d }); };
+    let a = 0, room = 0; for (let k = 0; k < 24; k++) { const r = l.ray(m.x, m.y, k / 24 * 6.2832, 12); if (r > room) { room = r; a = k / 24 * 6.2832; } }
+    const run = (s, dark) => { for (let k = 0; k < Math.round(s * 30); k++) { if (dark) p.lamp = false; g.tick(1 / 30, {}); p.hp = 1; } };
+    at(Math.min(.8, room - .2), a); p.lamp = true; run(2); ok(m.phase === 'sleep', 'beside it, lit, it sleeps on: only a foot or a hand wakes it');
+    const o = g.nearby(p); ok(o && o.kind === 'seven', `walk up to it and E offers it (${o && o.kind})`); g.take();
+    ok(g.use(p) === 'seven' && m.phase === 'rise', 'pick it up and it unfolds'); let ev = g.take();
+    ok(ev.some(e => e.type === 'closeup' && e.n === 45 && e.who === p.id) && ev.some(e => e.type === 'unfolds' && e.x === m.x), 'its jump scare, and its screech where it lies');
+    ok(m.wait >= S.grace[0] && m.wait <= S.grace[1], `a grace of ${m.wait.toFixed(1)} s`);
+    const x0 = m.x, y0 = m.y; at(Math.min(5, room - .3), a); run(S.grace[0] - .2); ok(m.phase === 'rise' && Math.hypot(m.x - x0, m.y - y0) < 1e-9, 'through the grace it stays where it lay, watching');
+    ok(Math.abs(Math.atan2(Math.sin(m.seen.dir - a), Math.cos(m.seen.dir - a))) < .3, 'and it saw which way you went');
+    p.lamp = false; for (const t of p.bag) if (t.lit) t.lit = false; let hid = null; for (let r = 25; r < 50 && !hid; r += 1.7) for (let t = 0; t < 6.28 && !hid; t += .3) { const x = x0 + Math.cos(t) * r, y = y0 + Math.sin(t) * r; if (l.dist(x, y) > .5 && l.ray(x0, y0, Math.atan2(y - y0, x - x0), r) < r - 1) hid = [x, y]; }
+    Object.assign(p, { x: hid[0], y: hid[1] }); run(S.grace[1] - S.grace[0] + .5, true);   // dark, out of its sight, but on its floor (nothing is stepped with nobody within 60 m)
+    ok(['chase', 'miss'].includes(m.phase) && m.tx != null, `then it comes (${m.phase})`);
+    run(8, true); const gone = Math.hypot(m.x - x0, m.y - y0), way = Math.abs(Math.atan2(Math.sin(Math.atan2(m.y - y0, m.x - x0) - a), Math.cos(Math.atan2(m.y - y0, m.x - x0) - a)));
+    ok(gone > 3 && way < 1.3, `with you gone it goes on the way it saw you go (${gone.toFixed(1)} m, ${way.toFixed(2)} rad off it)`);
+    run(S.fold + 1, true); ok(m.phase === 'sleep', 'and, finding nobody, it folds up into a ball again where it is');
+    Object.assign(p, { level: 1, x: m.x + .2, y: m.y }); g.take(); run(.1); ev = g.take(); ok(m.phase === 'rise' && ev.some(e => e.type === 'closeup' && e.n === 45), 'step on it and it is up again, with its jump scare again');
+    const dry = JSON.stringify(m); ok(!M.poke(p, 'nobody') && JSON.stringify(m) === dry, 'and a hand on nothing wakes nothing'); } }
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs monsters: all ok');

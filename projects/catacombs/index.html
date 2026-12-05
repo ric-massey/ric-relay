@@ -37,6 +37,8 @@ h1{font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",se
 .menu button:hover,.menu button:focus-visible{color:#fff}
 .menu button.first{color:var(--ink);font-size:27px}
 .src{margin:1.8em 0 0;font-size:14px;color:#94896f;max-width:36em}
+/* 2026-12-05 (Ric's "do all of it"): half of what scares here is sound placed around you, and only headphones put it there */
+.hp{margin:1.1em 0 0;font-size:16px;color:#b8ab8a}
 /* pause: the same dark, with the place still there behind it */
 #pause,#multi{position:fixed;inset:0;background:rgba(0,0,0,.84);overflow:auto;padding:max(7vh,24px) max(6vw,24px) 90px}
 #pause .cols{display:grid;grid-template-columns:minmax(190px,260px) minmax(0,520px);gap:clamp(24px,6vw,96px);align-items:start}
@@ -391,13 +393,14 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="papers" hidden></div><div id="crown" hidden></div>
 <main id="title"><div class="map"></div><div class="veil"></div><div class="in"><h1>Catacombs</h1><p class="lead"></p>
   <div class="menu"><button class="first" id="tmp">Become a Cataphile</button><button id="tset">Settings</button><button id="tctl">Controls</button></div>
+  <p class="hp">Best with headphones, in the dark.</p>
   <p class="src">The map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
   <div><div id="sset"><h3>Settings</h3>
     <label class="row"><span>Sound<small>silent at zero</small></span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Sound volume"></label>
     <p class="note"><a href="sounds/listen.html" target="_blank" rel="noopener">Listen to every sound &amp; leave notes ↗</a></p>
     <label class="row"><span>Brightness</span><input id="gain" type="range" min="0.7" max="1.8" step="0.05"></label>
-    <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="10" max="17" step="0.5"></label>
+    <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="5" max="17" step="0.5"></label>
     <label class="row"><span>Steady light<small>no flicker</small></span><input id="steady" type="checkbox"></label>
     <label class="row"><span>Close-ups<small>when one of them gets you</small></span><select id="cups"><option value="full">Full</option><option value="still">Still picture</option><option value="off">Off</option></select></label>
     <div class="row"><span>Screen</span><button id="full">Full screen</button></div></div>
@@ -471,8 +474,8 @@ const toTouch = on => { if (on !== touch) { touch = on; controls(); buttons(); }
 addEventListener("touchstart", () => { fingerAt = performance.now(); toTouch(true); }, { capture: true, passive: true });
 addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.pointerType === "pen") { fingerAt = performance.now(); toTouch(true); } else if (e.pointerType === "mouse" && performance.now() - fingerAt > 1500) toTouch(false); }, true);   // a laptop with a touch screen goes back to the keys on a mouse click
 /* settings, kept in this browser */
-const set = { volume: .7, gain: 1, across: 11.5, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
-try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 10 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
+const set = { volume: .7, gain: 1, across: 10, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
+try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 5 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
 const saveSet = () => { try { localStorage.setItem("catacombs:settings", JSON.stringify(set)); } catch (e) {} };
 $("gain").value = set.gain; $("across").value = set.across; $("steady").checked = set.steady; $("cups").value = set.cups; $("cups").onchange = e => { set.cups = e.target.value; saveSet(); };
 /* The close-ups (closeup.js): the mockup's pictures, Full, Still picture or Off. */
@@ -557,16 +560,16 @@ function prizeMenu(ask) {
 }
 /* Tapping a light in the pack (step 3, 2026-12-01): what world.light did, in words. The pack closes for what you would
    want to see by at once. */
-const LIGHTS = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, cross: 1 };
+const LIGHTS = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, flashlight: 1, cross: 1 };
 function lit(t) { act("light", [t.id], r => lit2(t, r)); }
 function lit2(t, r) {
   if (r === "filled") Sounds.play("oil-pour");
   if (["headon", "headflat", "headoff"].includes(r)) Sounds.play("cloth");
   if (r === "lit" && t.what === "lantern") Sounds.play("lantern-handle");
   const w = t.what === "lantern" ? "the lantern" : "the candle";
-  const SAY = { changing: "You change the batteries.", none: "You have no batteries left.", matches: `${t.n} ${t.n === 1 ? "match" : "matches"}.`, headon: "You put the headlamp on.", headflat: "You put the headlamp on. Its batteries are dead.", headoff: "You take the headlamp off.",
+  const SAY = { changing: "You change the batteries.", none: "You have no batteries left.", matches: `${t.n} ${t.n === 1 ? "match" : "matches"}.`, headon: "You put the headlamp on.", headflat: "You put the headlamp on. Its batteries are dead.", headoff: "You take the headlamp off.", torchback: "You take your flashlight out.", torchswap: "You take the other flashlight. Yours goes in the pack.", on: "You switch the flashlight on.", off: "You switch the flashlight off.", dead: "Its batteries are dead.",
     cross: "You hold the cross up.", held: "You are holding it up.", nolantern: "You have nothing to pour it into.", full: "The lantern is full.", filled: "You fill the lantern.", away: `You put ${w} out and away.`, dry: "The lantern is out of oil.", nomatch: "You have no matches.", lit: `You strike a match and light ${w}.` };
-  if (r && SAY[r]) say(SAY[r], 3); if (r === "changing" || r === "headon" || r === "headflat" || r === "headoff" || r === "lit" || r === "away" || r === "cross") papers.open(null); else if (papers.showing === "pack") papers.fill(); buttons();
+  if (r && SAY[r]) say(SAY[r], 3); if (r === "changing" || r === "headon" || r === "headflat" || r === "headoff" || r === "lit" || r === "away" || r === "cross" || r === "torchback" || r === "torchswap" || r === "on") papers.open(null); else if (papers.showing === "pack") papers.fill(); buttons();
 }
 /* The first time in each kind of place below. Short, and only what you would notice. */
 const FIRST = { old: "Older workings. Somebody dug these by hand, a long time before the map.", wet: "Water. It's over your boots.", war: "Concrete. Somebody built this.", wrong: "This shouldn't be here." };
@@ -872,7 +875,7 @@ function frame(now) {
     else if (e.type === "blown") say("Running, the candle goes out.", 3);
     else if (e.type === "burnt") say(e.what === "candle" ? "The candle burns down to nothing." : "The lantern runs out of oil.", 4);
     else if (e.type === "fresh") say("", .01);
-    else if (e.type === "took" && e.what === "flashlight") { say("Your flashlight.", 2.5); buttons(); }
+    else if (e.type === "took" && e.what === "flashlight" && !e.pack) { say("Your flashlight.", 2.5); buttons(); }
     else if (e.type === "took") { say(world.RULES.arms[e.what] ? `${an(world.RULES.arms[e.what].name).replace("a", "A")}. You hang it from the loop on your pack.` : `You pick up the ${named(e.what)} and put ${e.what === "cells" || e.what === "matches" || e.what === "rounds" ? "them" : "it"} in your pack.`, 3.5); buttons(); }
     else if (e.type === "crawl" && e.on) say("Bones, heaped to the roof. You get down and crawl.", 3);
     else if (e.type === "full") say("The pack is full.", 2.5);
@@ -918,7 +921,7 @@ function frame(now) {
   else if (!touch && !papers.showing && world.mobs && world.mobs.phoneBy(p)) { const ph = world.mobs.phoneBy(p); $("say").textContent = `E: the telephone (No. ${ph.num}, ${ph.name})`; $("say").classList.add("on"); }
   else if (cata && !touch) { $("say").textContent = "E: talk to him"; $("say").classList.add("on"); }
   else if (o && o.kind === "crown" && !touch) { $("say").textContent = { wall: "E: look at the wall", plaque: "E: look at the plaque", door: "E: inspect wall", lid: "E: push the top off", crown: "E: take the crown", king: "E: inspect the skeleton" }[o.what]; $("say").classList.add("on"); }
-  else { const w = o && !touch ? (o.kind === "well" ? (o.down ? "E: go down" : "E: climb up") : o.kind === "way" ? "E: climb back out" : o.kind === "item" ? `E: pick up the ${named(o.what)}` : o.search ? `E: ${VERB[o.search]}` : o.kind === "shaft" ? "E: look up the shaft" : "E: the steps") : "";
+  else { const w = o && !touch ? (o.kind === "well" ? (o.down ? "E: go down" : "E: climb up") : o.kind === "way" ? "E: climb back out" : o.kind === "item" ? `E: pick up the ${named(o.what)}` : o.kind === "seven" ? "E: pick it up" : o.search ? `E: ${VERB[o.search]}` : o.kind === "shaft" ? "E: look up the shaft" : "E: the steps") : "";
     // what can be read here (a plaque) shows with the nearest thing's E on the line under it, so a box or a thing on
     // the floor beside it never hides the words (2026-12-04: the cellar wall's words, since taken out, never showed)
     const r = (!o || o.search || o.kind === "item") && world.crown && world.crown.readable(p), line = r ? r.text.join("  ·  ") + (w ? "\n" + w : "") : w;

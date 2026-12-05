@@ -468,7 +468,9 @@ void main(){
       // the picture leans the way he looks, and leans less when he cannot look
       const k = 1 - Math.exp(-dt * 4), ahead = 1.1 * p.up; cam.x += (p.x + Math.cos(p.look) * ahead - cam.x) * k; cam.y += (p.y + Math.sin(p.look) * ahead - cam.y) * k;
       if (Math.hypot(cam.x - p.x, cam.y - p.y) > 9) { cam.x = p.x; cam.y = p.y; }
-      // metres across the short side of the screen; a phone gets closer
+      /* metres across the short side of the screen; a phone gets closer. It opens at 10 and goes in to 5 (Ric, 2026-12-05:
+         "i always have it at the closest. so it just needs to be initially zomed in to the clossest. with the ability to
+         zoom way more in"). Closer than about 8.5 the 5 m beam runs past the screen's edge when he looks up or down. */
       const px = lastPx = Math.max(Math.min(innerWidth, innerHeight) / s.across, 41), W = Math.ceil(innerWidth / px / MM) + 2, H = Math.ceil(innerHeight / px / MM) + 2;
       for (const c of [canvas, over, alb]) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } }
       const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2); if (DEBUG) { dbgDraws = []; dbgMe = [Math.round(p.x / MM) - gx, Math.round(p.y / MM) - gy]; } const dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
@@ -530,7 +532,14 @@ void main(){
         for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
         // batch 2: the Seven, the wall dead, the man reading (lit by his own candles), and the Mare for those it haunts
         const lit = (x, y, floor) => Math.max(floor, Math.min(1, bright(p, x, y, li))) * shut * s.gain;
-        for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.seven(m, b, t), m.x, m.y, m.phase === "sleep" || m.phase === "hide" ? actx : ctx); }
+        /* The Seven. A ball is drawn over the floor, not into it (Ric, 2026-12-05: "make sure you can see it in the
+           water"): drawn into the floor, standing water's shading covered it. In water it rocks and rings the surface. */
+        for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0), round = m.phase === "sleep" || m.phase === "hide"; if (b <= .012) continue;
+          const wet = round && world.floorAt && world.floorAt(world.levels[p.level], m.x, m.y) === "water";
+          if (wet) { const X = m.x / MM - gx, Y = m.y / MM - gy; for (let k = 0; k < 2; k++) { const age = (t * .45 + k * .5 + (m.x * 3 % 1)) % 1, rad = (.13 + age * .32) / MM, n = Math.max(10, Math.ceil(rad * 6.3));
+              ctx.globalAlpha = (1 - age) * .8 * Math.min(1, b * 2.5); ctx.fillStyle = `rgb(${Math.min(255, 220 * b + 40) | 0},${Math.min(255, 200 * b + 36) | 0},${Math.min(255, 160 * b + 30) | 0})`;
+              for (let i = 0; i < n; i++) { const a = i / n * 6.2832; ctx.fillRect(Math.round(X + Math.cos(a) * rad), Math.round(Y + Math.sin(a) * rad * .92), 1, 1); } } ctx.globalAlpha = 1; }
+          put(paint.seven({ ...m, wet }, b, t), m.x, m.y); }
         for (const o of MS.bones) if (o.level === p.level && o.phase !== "off") { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
         for (const m of MS.reader) if (m.level === p.level && (sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
         // the Mare's pieces and the whole of it, for friends too (Ric, 2026-12-02: "i want your friends to see it too")

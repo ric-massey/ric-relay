@@ -50,6 +50,11 @@
     /* The thing's life (Ric, 2026-12-02: "500, kept between fights"), in shares of yours: 5 is 500. One brought by an
        acolyte's scream stands in the light `braveFor` s the first time, burnt `burns` a second (chosen), then runs as ever. */
     thingLife: 5, burns: .25, braveFor: 2,
+    /* The thing following you (2026-12-05, Ric: "do it", to "the thing stalks you"): it walks your way `gap` m behind,
+       moving only while you move, so its steps keep time with yours and stop a beat after you stop; never nearer than
+       `near` while you move (out of the beam's 5 m), and once you have stood `creep` s with your back to it, it comes in to
+       `close`, slowly. After `long` s it either comes for you (it knows where you are for `charge` s) or goes. All chosen. */
+    stalk: { gap: 6.5, near: 5.6, close: 4.2, creep: 1.6, long: [25, 45], charge: 4, crumbs: 50 },
     blow: 0.36, fist: 25,             // share of him one blow takes, and s before the thing can land another (the mockup, 54: "It can come back after 25 seconds, not sooner")
     clot: 34, mend: 0.005,
     /* One first aid kit each, from the start (Ric, 2026-11-30): it gives back what is missing, up to all of
@@ -74,6 +79,7 @@
        notebook. They shouldn't take up space in your backpack anyway"): the crown's papers, its map pieces and the pages
        torn out of the sketchbook. */
     tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page"],
+    kept: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap"],   // what the dead keep (leaveAll): his own papers
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -212,7 +218,7 @@
     /* Come down one of the shafts. */
     function goDown(p, id) {
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
-      Object.assign(p, { out: false, way: id, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
+      Object.assign(p, { out: false, way: id, inAt: time, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
       restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
@@ -231,7 +237,13 @@
     const cellOf = p => { const t = held(p); return !t ? (p.torchless ? 0 : p.charge) : t.what === "headlamp" ? t.charge : 0; };
     const fuelOf = t => t.what === "candle" ? t.left : t.oil;
     /* a small thing can make it dip for a second (mobs.js), and the wax man seals it at half for five minutes */
-    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!p.lamp || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1) * (p.dark > time ? 0 : 1); };   // `dark`: the Choir puts every light out
+    /* Each beam has its own switch (Ric, 2026-12-05: "make it so the flashlights dont drain when clicked off. and they
+       should drain when in the backpack"): `p.lamp` is his own flashlight's, wherever it is, and a headlamp's or another
+       flashlight's is `on` on the thing itself. Putting one away does not switch it off: left on, it runs flat in the pack. */
+    const switched = p => { const t = held(p); return t && t.what === "headlamp" ? !!t.on : !!p.lamp; };
+    function beamOff(p) { const t = held(p); if (t && t.what === "headlamp") t.on = false; else p.lamp = false; }
+    function beamOn(p) { const t = held(p); if (t && t.what === "headlamp") t.on = true; else if (!t) p.lamp = true; }
+    const power = p => { if (!beams(p)) return 0; const c = cellOf(p); return (!switched(p) || p.swap > 0 || c <= 0 || p.out ? 0 : c > .25 ? 1 : Math.pow(c / .25, .8)) * (p.dip > time ? .15 : 1) * (p.sealed > time ? .5 : 1) * (p.dark > time ? 0 : 1); };   // `dark`: the Choir puts every light out
     const reachOf = p => (kindOf(p) === "head" ? RULES.head.reach : RULES.reach) * (.35 + .65 * Math.min(1, power(p) * 1.25));
     /* how far up the beam is: a headlamp is on his head, so it is never put down to go side on or crawl */
     const lifted = p => kindOf(p) === "head" ? 1 : p.up;
@@ -253,17 +265,21 @@
        and light it (a match each time), or put it away; pour oil into the lantern; put a set of batteries in. Says what
        happened, for the page. */
     function light(p = me, id) {
-      if (p.out || p.dead || p.climb || p.swap) return null; const t = p.bag.find(q => q.id === id); if (!t) return null;
+      if (p.out || p.dead || p.climb || p.swap) return null;
+      if (id === "torch") { if (p.torchless) return null; if (!p.use) return toggle(p); putOut(p); p.use = null; return "torchback"; }   // his own flashlight: switched, or out of the pack
+      const t = p.bag.find(q => q.id === id); if (!t) return null;
       if (t.what === "cells") return change(p) === true ? "changing" : "none";
       // the cross: held up ten seconds at a time, cracking a little each time; three uses (the mockup's "The cross")
       if (t.what === "cross") { if (p.cross > time) return "held"; p.cross = time + 10; t.left = Math.max(0, (t.left == null ? 1 : t.left) - 1 / 3); if (t.left <= .01) p.bag.splice(p.bag.indexOf(t), 1); events.push({ type: "cross", who: p.id, left: t.left }); return "cross"; }
       if (t.what === "matches") return "matches";
-      if (t.what === "headlamp") { if (p.use === t.id) { p.use = null; return "headoff"; } putOut(p); p.use = t.id; p.lamp = true; return t.charge > 0 ? "headon" : "headflat"; }
+      if (t.what === "headlamp") { if (p.use === t.id) { p.use = null; return "headoff"; } putOut(p); p.use = t.id; t.on = true; return t.charge > 0 ? "headon" : "headflat"; }
+      // another flashlight, found or taken off the dead: into his hand, switched on, and his own into the pack in its place, switched off
+      if (t.what === "flashlight") { putOut(p); p.use = null; const k = p.bag.indexOf(t); if (p.torchless) p.bag.splice(k, 1); else p.bag[k] = fresh("flashlight", { charge: p.charge, on: false }); p.torchless = false; p.charge = t.charge || 0; p.lamp = p.charge > 0; return "torchswap"; }
       if (t.what === "oil") { const L = p.bag.find(q => q.what === "lantern"); if (!L) return "nolantern"; if (L.oil > .99) return "full"; const give = Math.min(1 - L.oil, t.left); L.oil += give; t.left -= give; if (t.left <= .005) p.bag.splice(p.bag.indexOf(t), 1); return "filled"; }
       if (t.what === "candle" || t.what === "lantern") {
-        if (p.use === t.id) { if (t.lit) events.push({ type: "extinguished", who: p.id }); t.lit = false; p.use = null; p.lamp = false; return "away"; }
+        if (p.use === t.id) { if (t.lit) events.push({ type: "extinguished", who: p.id }); t.lit = false; p.use = null; return "away"; }
         if (t.what === "lantern" && t.oil <= .005) return "dry";
-        if (!match(p)) return "nomatch"; putOut(p); t.lit = true; p.use = t.id; p.lamp = false; events.push({ type: "lit", who: p.id, what: t.what }); return "lit";
+        if (!match(p)) return "nomatch"; putOut(p); t.lit = true; p.use = t.id; events.push({ type: "lit", who: p.id, what: t.what }); return "lit";
       }
       return null;
     }
@@ -272,7 +288,7 @@
     function toggle(p = me) {
       if (p.dead || p.climb || p.out || p.swap) return null; const t = held(p);
       if (t && (t.what === "candle" || t.what === "lantern")) { if (t.lit) { t.lit = false; events.push({ type: "extinguished", who: p.id }); return "out"; } if (t.what === "lantern" && t.oil <= .005) return "dry"; if (!match(p)) return "nomatch"; t.lit = true; events.push({ type: "lit", who: p.id, what: t.what }); return "lit"; }
-      if (cellOf(p) <= 0) return "dead"; p.lamp = !p.lamp; events.push({ type: "switched", who: p.id }); return p.lamp ? "on" : "off";
+      if (cellOf(p) <= 0) return "dead"; if (switched(p)) beamOff(p); else beamOn(p); events.push({ type: "switched", who: p.id }); return switched(p) ? "on" : "off";
     }
     /* Burn a candle or the lantern for dt: false once there is nothing left. */
     function burnOne(t, dt) { const L = RULES[t.what]; if (t.what === "candle") { t.left = Math.max(0, t.left - dt / L.burn); return t.left > 0; } t.oil = Math.max(0, t.oil - dt / L.burn); return t.oil > 0; }
@@ -308,6 +324,9 @@
         let k = -1;
         { const j = ["bone", "skull", "can", "bottle"].find(w => p.bag.some(t => t.what === w)); if (j) { for (const t of p.bag.filter(t => t.what === j)) { lay(p, t); n++; } p.bag = p.bag.filter(t => t.what !== j); continue; } }
         if (k < 0) k = p.bag.findIndex((t, i) => t.what === "kit" && p.bag.findIndex(o => o.what === "kit") < i);
+        // then the last thing he packed that going in does not give him, never the crown: pages used to be what went here,
+        // and since they are tucked in the notebook (2026-12-04) a pack of crosses went in four places over
+        if (k < 0) k = p.bag.findLastIndex(t => placeOf(t) !== null && !["kit", "chalk", "cells", "matches", "crown"].includes(t.what));
         if (k < 0) break; lay(p, p.bag.splice(k, 1)[0]); n++;
       }
       if (n) events.push({ type: "spill", who: p.id, n });
@@ -332,7 +351,8 @@
     /* Put something from the pack (or the weapon, "arm") down at his feet, where anybody can find it. */
     function putDown(p, id) {
       if (p.out || p.dead || p.climb) return false; if (id === "arm") { if (!p.arm) return false; drop(p, true); return true; }
-      const k = p.bag.findIndex(t => t.id === id); if (k < 0) return false; if (p.use === id) { p.use = null; p.lamp = false; } if (p.swapFor === id) return false; lay(p, p.bag.splice(k, 1)[0], true); return true;
+            if (id === "torch") { if (p.torchless || (p.swap && !p.swapFor)) return false; lay(p, fresh("flashlight", { charge: p.charge, on: false }), true); p.torchless = true; p.lamp = false; return true; }   // his own flashlight, down
+      const k = p.bag.findIndex(t => t.id === id); if (k < 0) return false; if (p.use === id) p.use = null; if (p.swapFor === id) return false; lay(p, p.bag.splice(k, 1)[0], true); return true;
     }
     /* ---- throwing, and laying a trail (step 4) ---- */
     const flying = [], THROWN = ["bottle", "can", "skull", "bone"];
@@ -375,6 +395,15 @@
       marks.push({ level: p.level, x: p.x + Math.cos(p.look) * d, y: p.y + Math.sin(p.look) * d, a: p.look, kind: MARKS.includes(p.mark) ? p.mark : "arrow", wall, by: p.id, colour: p.colour || null, t: time });
       if (marks.length > 1500) marks.shift(); events.push({ type: "chalked", who: p.id, wall }); return wall ? "wall" : "floor";
     }
+    /* Dead, he leaves what he carried where he fell, his flashlight with it, for anybody to take (Ric, 2026-12-05: "when
+       someone diees they can go loot their stuff and take the flashlight from them"). He keeps only his own papers and
+       books; the crown's things went down in crown.died, the weapon in drop. Going in again he is given a flashlight,
+       a kit, chalk, batteries and matches, as always (restock). */
+    function leaveAll(p) {
+      putOut(p); p.use = null; const kept = [];
+      for (const t of p.bag) { if (RULES.kept.includes(t.what)) { kept.push(t); continue; } if (t.lit) t.lit = false; if (t.on) t.on = false; lay(p, t); }
+      p.bag = kept; if (!p.torchless) { lay(p, fresh("flashlight", { charge: p.charge, on: false })); p.torchless = true; } p.lamp = false;
+    }
     function bleedAt(p, r) { blood.push({ level: p.level, x: p.x + (rnd() - .5) * .3, y: p.y + (rnd() - .5) * .3, r, s: Math.floor(rnd() * 1e6) }); if (blood.length > 1800) blood.shift(); }
     /* Nobody is told a number. They bleed, and they slow down. */
     /* The fastest he can run right now, by tick's own rules: hurt, wading and La Voisin's poison slow him. Read by a
@@ -385,7 +414,7 @@
       events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null; p.act = null;
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
-      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
+      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); leaveAll(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
     }
 
     /* Past the middle of the sloping descent you are on the other level. Both
@@ -548,6 +577,8 @@
       for (const o of places) if (o.level === p.level) see(o);
       for (const o of levels[p.level].around(p.x, p.y, 2)) if (o.kind === "well") see({ ...o, level: p.level });
       for (const o of entrances) if (o.level === p.level) see(o);
+      // a Seven asleep: a black ball you can pick up (Ric, 2026-12-05: "walks up to it and interacts with it"), within `poke` m
+      if (mobs) for (const m of mobs.balls(p.level)) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < Math.min(bd, mobs.MOBS.seven.poke)) { bd = d; best = { kind: "seven", id: m.id, x: m.x, y: m.y, level: m.level }; } }
       for (const o of items(p.level, p.x, p.y, 2)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < (best && (best.kind === "way" || best.kind === "well") ? 1.1 : Math.min(bd + .25, 1.1))) { bd = d; best = o; } }   // a thing at his feet wins over the hole he is standing by
       // something to go through: close enough to reach into, and not already gone through by anybody
       if (crown) for (const o of crown.spots(p)) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(bd + .3, o.r || 1.6)) { bd = d; best = o; } }   // the King's Crown's places
@@ -568,6 +599,7 @@
       if (p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy || p.into) return null; const o = nearby(p); if (!o) return null;   // E again while searching does not start it over
       if (o.kind === "well") { p.climb = RULES.climb; p.climbTo = o.to; p.climbDown = !!o.down; p.vx = p.vy = 0; events.push({ type: "climb", who: p.id, to: p.climbTo }); return o.down ? "down" : "up"; }
       if (o.kind === "item") { take(p, o); return "took"; }
+      if (o.kind === "seven") return mobs.poke(p, o.id) ? "seven" : null;
       if (o.search) { const b = box(o); p.search = b.shown < b.slots.length ? RULES.slot : 0; p.into = o; p.vx = p.vy = 0; events.push({ type: "searching", who: p.id, what: o.search }); return "search"; }
       if (o.kind === "crown") return crown.use(p, o);
       if (o.kind === "way") { p.climb = RULES.climb; p.climbTo = -1; p.climbDown = false; p.vx = p.vy = 0; events.push({ type: "climb", who: p.id, to: -1 }); return "leave"; }
@@ -603,6 +635,43 @@
       }
       return false;
     }
+    /* Following (2026-12-05): `place` behind him, and it walks his way instead of hunting. `lesson` is the first of a game:
+       it always ends by coming for you, so the steps that keep time with yours mean something for the rest of it. */
+    function follow(p, lesson, end) {
+      if (thing.mode !== "gone" || !place(p)) return false;
+      Object.assign(thing, { mode: "follow", noticed: true, home: null, shadow: { until: time + RULES.stalk.long[0] + rnd() * (RULES.stalk.long[1] - RULES.stalk.long[0]), end: lesson ? "close" : end, lesson: !!lesson, crumbs: [[p.x, p.y]], still: 0, going: 0, foot: 0, side: 1 } });
+      events.push({ type: "follows", who: p.id }); return true;
+    }
+    function shadowing(dt, p, l, d) {
+      const S = RULES.stalk, s = thing.shadow, c = s.crumbs, last = c[c.length - 1];
+      if (!last || Math.hypot(p.x - last[0], p.y - last[1]) > .5) { c.push([p.x, p.y]); if (c.length > S.crumbs) c.shift(); }
+      const moving = p.speed > .25; s.still = moving ? 0 : s.still + dt;
+      if (time > s.until && !s.going) {
+        if (s.end === "close") { thing.shadow = null; Object.assign(thing, { mode: "stalk", sx: p.x, sy: p.y, lost: 0, home: [p.x, p.y], charge: time + S.charge, think: 0 }); events.push({ type: "closing", who: p.id }); return; }
+        s.going = time;
+      }
+      if (s.going && time - s.going > 6) { thing.shadow = null; leave(60 + rnd() * 60, true); return; }
+      // where it goes: his way, `gap` m back along it; going, away from him; stood still with his back to it, toward him
+      let gx = c[0][0], gy = c[0][1], v = 0;
+      if (s.going) { const a = Math.atan2(thing.y - p.y, thing.x - p.x); gx = thing.x + Math.cos(a) * 4; gy = thing.y + Math.sin(a) * 4; v = 1.4; }
+      else {
+        let left = S.gap; for (let i = c.length - 1; i > 0; i--) { const seg = Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]); if (seg >= left) { const t = left / seg; gx = c[i][0] + (c[i - 1][0] - c[i][0]) * t; gy = c[i][1] + (c[i - 1][1] - c[i][1]) * t; left = 0; break; } left -= seg; }
+        const away = Math.abs(wrap(Math.atan2(thing.y - p.y, thing.x - p.x) - p.look)) > RULES.beamEdge + .5;
+        if (moving) v = d < S.near ? 0 : Math.min(2.4, p.speed + (Math.hypot(gx - thing.x, gy - thing.y) > 1.5 ? .5 : 0));
+        else if (s.still < .4) v = d < S.near ? 0 : thing.speed;   // a beat after he stops
+        else if (s.still > S.creep && away && d > S.close) { gx = p.x; gy = p.y; v = .55; }
+      }
+      thing.think -= dt; if (thing.think <= 0) { thing.think = .35; thing.path = route(l, thing.x, thing.y, gx, gy, false); }
+      let goal = thing.path[0]; while (goal && Math.hypot(goal[0] - thing.x, goal[1] - thing.y) < .3) { thing.path.shift(); goal = thing.path[0]; }
+      if (!goal) v = 0; const tx = goal ? goal[0] : thing.x, ty = goal ? goal[1] : thing.y, L = Math.hypot(tx - thing.x, ty - thing.y);
+      const k = 1 - Math.exp(-dt * 8); thing.vx += ((L ? (tx - thing.x) / L : 0) * v - thing.vx) * k; thing.vy += ((L ? (ty - thing.y) / L : 0) * v - thing.vy) * k;
+      const q = settle(l, thing.x + thing.vx * dt, thing.y + thing.vy * dt, .2), ox = thing.x, oy = thing.y; if (q && !l.known(...q)) [thing.x, thing.y] = q;
+      const went = Math.hypot(thing.x - ox, thing.y - oy); thing.speed = went / dt; thing.gait += went;
+      thing.dir += wrap((thing.speed > .2 ? Math.atan2(thing.vy, thing.vx) : Math.atan2(p.y - thing.y, p.x - thing.x)) - thing.dir) * (1 - Math.exp(-dt * 7));
+      // its own prints, bare, over his: turn round and they are there
+      s.foot += went; if (s.foot > .55) { s.foot = 0; s.side = -s.side; const o = thing.dir + Math.PI / 2 * s.side, x = thing.x + Math.cos(o) * .1, y = thing.y + Math.sin(o) * .1, on = floorAt(l, x, y);
+        if (on !== "water") { prints.push({ level: thing.level, x, y, a: thing.dir, side: s.side, t: time, life: 240, on, wet: false, mud: on === "mud", bare: true, s: 0 }); if (prints.length > 4000) prints.shift(); } }
+    }
     /* The thing (the mockup's 54, changed 2026-12-01): it comes only when you walk into its ground (mobs.js `haunts`; until 2026-12-03 a clock), hunts by
        sound and nothing else, and keeps to 40 m round where it first heard you. Running from 20 m, walking from 11,
        sneaking only within 1 m, standing still never. A light on it and it runs, and is gone. After a blow it runs off
@@ -614,10 +683,12 @@
       if (p.dead || p.out || p.level !== thing.level || d > 34 || (!p.off && d > 7)) { leave(18 + rnd() * 25, !p.dead && !p.out && thing.noticed); return; }
       // out of its range: it is done with you
       if (thing.home && Math.hypot(p.x - thing.home[0], p.y - thing.home[1]) > 40) { leave(20 + rnd() * 30, true); return; }
+      // following him: lit, it stops following and runs as it always has
+      if (thing.mode === "follow") { let lit = 0; for (const q of players) if (q.level === thing.level) lit = Math.max(lit, litBy(q, thing.x, thing.y)); if (lit > .05) { thing.shadow = null; thing.mode = "stalk"; thing.lost = 0; } else { shadowing(dt, p, l, d); return; } }
       // splashing carries further than walking, and a swing further than either
       const wet = zone(levels[p.level], p.x, p.y).wet && p.speed > .25 ? 1.4 : 1, arm = time - (p.shot || -1e9) < 1 ? RULES.arms.pistol.noise : p.swing > 0 ? armOf(p).noise : p.search > 0 ? 5 : 0;
       const heard = Math.max(arm, (p.speed > 2 ? 20 : p.speed > .9 ? 11 : p.speed > .25 ? 1 : 0) * wet);
-      const knows = d < heard;
+      const knows = d < heard || time < (thing.charge || 0);
       if (knows && !thing.home) thing.home = [p.x, p.y];
       if (knows && !thing.noticed) { thing.noticed = true; if (mobs) mobs.scared(p); }
       // a noise it went to keeps it from listening for him a while, unless he is right by it
@@ -651,10 +722,13 @@
         // one blow, and it is gone again into the dark before it comes for the next
         hurt(p, RULES.blow, Math.atan2(p.y - thing.y, p.x - thing.x)); thing.rest = RULES.fist; if (mobs) mobs.scared(p);
         // its face, if it kills you or you never saw it coming (in your light in the last 30 s)
-        if (p.dead || time - (thing.lastLit || -1e9) > 30) events.push({ type: "closeup", who: p.id, n: 54 });
+        if (p.dead || time - (thing.lastLit || -1e9) > 30) face(p, 54);
         if (p.dead) leave(30 + rnd() * 20); else { thing.mode = "flee"; thing.fled = 2.4; thing.held = 0; thing.think = 0; }
       }
     }
+    /* A close-up is the first time only (2026-12-05, Ric: "do it", to "each close-up once per player"): after that it just
+       comes out of the dark at you. `p.faces` is saved with him. */
+    function face(p, n) { const f = p.faces || (p.faces = []); if (f.includes(n)) return false; f.push(n); events.push({ type: "closeup", who: p.id, n }); return true; }
     /* Gone. `got` when he got away from it (or drove it off): a real scare, and the clock starts again. */
     /* A blow, a round or a light that burns it. Ric, 2026-12-02: "500, kept between fights": `wounds` never heal, out of
        RULES.thingLife; every 1 (100) in one fight (`bout`) drives it off, and at the full 500 it is dead, gone for good for
@@ -667,7 +741,7 @@
       return false;
     }
     function leave(wait, got) {
-      const p = thing.after == null ? null : players[thing.after]; thing.mode = "gone"; thing.brave = false; thing.first = null; thing.wait = wait; thing.after = null; thing.path = []; thing.home = null; thing.found = false;
+      const p = thing.after == null ? null : players[thing.after]; thing.mode = "gone"; thing.brave = false; thing.first = null; thing.shadow = null; thing.charge = 0; thing.wait = wait; thing.after = null; thing.path = []; thing.home = null; thing.found = false;
       if (p && mobs) { if (got && !p.dead) { mobs.scared(p); events.push({ type: "away", who: p.id, from: "thing" }); } mobs.free(p); }
     }
 
@@ -696,6 +770,8 @@
       for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const t = held(q), L = RULES[t.what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: t.red ? 5 : L.c, s: .13 + q.id * .29 }); } }
       // 17, not 14: the wisp shows 12 to 16 m off, and past 14 its light was dropped here (found 2026-12-02)
       if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 17) o.push(m);
+      // a flashlight lying on the floor still on: a beam along the floor the way it fell (drawn as the cataphiles' are)
+      for (const d of dropped) if (d.what === "flashlight" && d.thing && d.thing.on && d.thing.charge > 0 && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 17) o.push({ x: d.x, y: d.y, r: 1.1, i: .2, c: 0, s: .5, head: d.a });
       for (const d of dropped) if (d.thing && d.thing.lit && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 13) { const L = RULES[d.what]; o.push({ x: d.x, y: d.y, r: L.r, i: L.i * (d.thing.red ? RULES.redDim : 1) * Math.min(1, fuelOf(d.thing) * 10), c: d.thing.red ? 5 : L.c, s: (d.x * 7.3 + d.y) % 1 }); }
       return o.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - a.r * .5 - Math.hypot(b.x - p.x, b.y - p.y) + b.r * .5).slice(0, n);
     }
@@ -760,11 +836,12 @@
     }
     function take(p, o) {
       // his own flashlight back, from where the swallower left it: in his hand, not the pack
-      if (o.what === "flashlight") { if (!p.torchless) { events.push({ type: "full", who: p.id }); return; } const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); p.torchless = false; p.charge = o.thing && o.thing.charge != null ? o.thing.charge : 1; events.push({ type: "took", who: p.id, what: "flashlight" }); return; }
+      if (o.what === "flashlight" && !p.torchless) { if (!room(p, "flashlight")) { events.push({ type: "full", who: p.id }); return; } const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id); const t = o.thing && o.thing.id ? o.thing : fresh("flashlight", { charge: o.thing && o.thing.charge != null ? o.thing.charge : 1 }); t.on = false; pack(p, t); events.push({ type: "took", who: p.id, what: "flashlight", pack: true }); return; }   // another flashlight, into the pack
+      if (o.what === "flashlight") { const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); p.torchless = false; p.charge = o.thing && o.thing.charge != null ? o.thing.charge : 1; events.push({ type: "took", who: p.id, what: "flashlight" }); return; }
       if (!RULES.arms[o.what] && !room(p, o.what)) { events.push({ type: "full", who: p.id }); return; }
       if (o.what === "rounds") { const t = o.thing || fresh("rounds", { n: 1 }); o.thing = t; pack(p, t); if (t.n <= 0) { const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id); } events.push({ type: "took", who: p.id, what: "rounds" }); return; }
       const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id);
-      if (!RULES.arms[o.what]) { const t = pack(p, o.thing || fresh(o.what, more(o.what, .5))); if (t.lit) { if (!p.use) { p.use = t.id; p.lamp = false; } else t.lit = false; } events.push({ type: "took", who: p.id, what: o.what }); return; }
+      if (!RULES.arms[o.what]) { const t = pack(p, o.thing || fresh(o.what, more(o.what, .5))); if (t.lit) { if (!p.use) p.use = t.id; else t.lit = false; } events.push({ type: "took", who: p.id, what: o.what }); return; }
       if (p.arm) drop(p); p.arm = o.what; p.loaded = o.thing && o.thing.loaded || 0; p.swing = 0; p.load = 0; events.push({ type: "took", who: p.id, what: o.what });
     }
     /* ---- going through something ----
@@ -888,15 +965,16 @@
       if (p.bleed > 0) { p.bleed = Math.max(0, p.bleed - dt / RULES.clot); p.drip -= dt * (.35 + p.bleed * 2.6) + p.speed * dt * .5 * p.bleed; if (p.drip <= 0) { p.drip = .55 + rnd() * .5; bleedAt(p, .02 + .05 * p.bleed * rnd() + (p.speed < .1 ? .02 : 0)); } }
       else p.hp = Math.min(1, p.hp + RULES.mend * dt);
       { const t = held(p), k = kindOf(p);
-        if (k === "torch" && p.lamp && p.up > .5 && !p.swap && p.charge > 0) { p.charge = Math.max(0, p.charge - dt / RULES.charge); if (!p.charge) events.push({ type: "flat", who: p.id }); }
-        if (k === "head" && p.lamp && !p.swap && t.charge > 0) { t.charge = Math.max(0, t.charge - dt / RULES.charge); if (!t.charge) events.push({ type: "flat", who: p.id }); }
+        // a beam switched on runs down wherever it is, in his hand or in the pack; switched off it keeps (Ric, 2026-12-05)
+        if (!p.torchless && p.lamp && !(p.swap && !p.swapFor) && p.charge > 0) { p.charge = Math.max(0, p.charge - dt / RULES.charge); if (!p.charge && k === "torch") events.push({ type: "flat", who: p.id }); }
+        for (const q of p.bag) if ((q.what === "headlamp" || q.what === "flashlight") && q.on && q.charge > 0 && !(p.swap && p.swapFor === q.id)) { q.charge = Math.max(0, q.charge - dt / RULES.charge); if (!q.charge && q === t) events.push({ type: "flat", who: p.id }); }
         if (t && t.lit) {
           if (t.what === "candle" && p.speed > 2) { t.lit = false; events.push({ type: "blown", who: p.id }); }   // running puts a candle out
           else if (!burnOne(t, dt)) { t.lit = false; if (t.what === "candle") { p.bag.splice(p.bag.indexOf(t), 1); p.use = null; } events.push({ type: "burnt", who: p.id, what: t.what }); }
         }
         for (const q of p.bag) if (q.lit && q.id !== p.use) q.lit = false;   // nothing burns in the pack
         p.hold = kindOf(p); p.lit = power(p) > 0 || glow(p) > 0; }
-      if (p.swap) { p.swap = Math.max(0, p.swap - dt); if (!p.swap) { const h = p.swapFor && p.bag.find(q => q.id === p.swapFor); if (h) h.charge = 1; else p.charge = 1; if (beams(p)) p.lamp = true; p.swapFor = null; events.push({ type: "fresh", who: p.id }); } }
+      if (p.swap) { p.swap = Math.max(0, p.swap - dt); if (!p.swap) { const h = p.swapFor && p.bag.find(q => q.id === p.swapFor); if (h) { h.charge = 1; h.on = true; } else { p.charge = 1; if (!held(p)) p.lamp = true; } p.swapFor = null; events.push({ type: "fresh", who: p.id }); } }
       // the pack comes round in front to be looked in, and goes back on; with the map open it stays on his back and he
       // stands holding the map open in front of him instead (`read`, drawn by person2d.js; Ric, 2026-12-04: "Make an
       // animation for them to stand with the map"). Which paper is open is already shared: `paper` (multi.js)
@@ -927,13 +1005,15 @@
       for (let i = flying.length; i--;) if (time - flying[i].t0 >= flying[i].dur) land(flying.splice(i, 1)[0]);
       // a candle or the lantern put down goes on burning where it lies; a candle burnt down is gone
       for (let i = dropped.length; i--;) { const d = dropped[i]; if (d.thing && d.thing.lit && !burnOne(d.thing, dt)) { d.thing.lit = false; if (d.what === "candle") dropped.splice(i, 1); } }
+      // and a flashlight left on, lying there, runs down like one in the hand (the small thing `lamp`, mobs.js)
+      for (const d of dropped) if (d.what === "flashlight" && d.thing && d.thing.on && d.thing.charge > 0) d.thing.charge = Math.max(0, d.thing.charge - dt / RULES.charge);
       if (time >= refillAt) { refillAt = time + 2; refill(); } if (opts.calm !== true) { haunt(dt); lure(dt); if (mobs) mobs.tick(dt); if (crown) crown.tick(); }
       // dead this step: everything after him lets him go (mobs.js `forget`), once nothing is in the middle of its turn
       while (fallen.length) { const q = fallen.shift(); if (mobs) mobs.forget(q); }
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
-    var mobs = Mobs ? Mobs.create({ crown: () => crown, RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
+    var mobs = Mobs ? Mobs.create({ crown: () => crown, follow, RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, beamOff, beamOn, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
       ripples, lightOf, topSpeed,
@@ -983,7 +1063,7 @@
       if (mobs && s.mobs) mobs.load(s.mobs);
       if (crown) crown.load(s.crown ? JSON.parse(JSON.stringify(s.crown)) : null);
     }
-    return { get game() { return game; }, save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { get game() { return game; }, save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, switched, beamOff, beamOn, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, follow, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

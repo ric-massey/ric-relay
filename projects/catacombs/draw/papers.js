@@ -52,6 +52,8 @@
     redcandle: () => art(20, 50, ({ r, solid, box }) => { solid(box(4, 14, 12, 34, 3), ["#5a1410", "#8a2418", "#b43a26"], "#4a4030"); r(6, 14, 4, 6, "#d0604a"); r(9, 8, 2, 7, "#1e1812"); solid(box(13, 20, 3, 9, 1), ["#6a1a12", "#962a1c", "#c0442e"], "#4a4030"); }),
     oil: () => art(34, 46, ({ r, solid, box }) => { solid(box(4, 12, 26, 32, 4), ["#2c3a2e", "#44584a", "#6a8070"], "#0e1410"); solid(box(12, 4, 10, 10, 2), STEEL, "#1c1b19"); r(14, 2, 6, 3, "#3a2a1a"); r(8, 22, 18, 12, "#c8b47a"); r(10, 25, 14, 2, "#6a4a1e"); r(10, 29, 10, 1, "#6a4a1e"); r(6, 14, 2, 26, "#88a090"); }),
     lantern: () => art(40, 62, ({ r, solid, box }) => { for (let k = 0; k < 14; k++) { r(6 + k * 2, 8 - Math.round(Math.sin(k / 13 * 3.14) * 6), 2, 2, "#3a3632"); } solid(box(9, 8, 22, 8, 3), ["#6a4c1c", "#a07a34", "#d0aa60"], "#22180a"); solid(box(11, 16, 18, 24, 6), ["#8a7a52", "#c4b07a", "#efe0a8"], "#3a2e18", .03); r(19, 22, 2, 12, "#2a2014"); r(13, 18, 2, 18, "#fff4d0"); for (const a of [12, 26]) r(a, 16, 2, 24, "#5a4420"); solid(box(6, 40, 28, 16, 4), ["#6a4c1c", "#a07a34", "#d0aa60"], "#22180a"); r(10, 44, 20, 2, "#e0c070"); }),
+    // a flashlight on its side: the barrel, the wider head and its glass (Ric, 2026-12-05: "make it so the flashlight is an item")
+    flashlight: () => art(60, 26, ({ r, solid, box }) => { solid(box(3, 8, 36, 11, 3), ["#1e1e22", "#34343a", "#56565e"], "#0a0a0c"); r(14, 7, 6, 2, "#8a8a92"); solid(box(37, 3, 16, 20, 3), ["#2c2c30", "#4a4a52", "#76767e"], "#0c0c0e"); solid(box(52, 5, 5, 16, 2), ["#a89a70", "#d8cca0", "#f4ecc8"], "#2a2418", .03); r(54, 8, 1, 4, "#ffffff"); }),
     headlamp: () => art(52, 34, ({ r, solid, box }) => { for (let i = 0; i < 48; i++) { const j = 20 + Math.round(Math.sin(i / 47 * 3.14) * -10); r(2 + i, j, 1, 4, "#2a2a30"); r(2 + i, j + 1, 1, 1, "#5a5a68"); } solid(box(16, 6, 20, 16, 4), ["#2c2c30", "#46464c", "#6a6a72"], "#0c0c0e"); solid(box(20, 9, 12, 10, 4), ["#a89a70", "#d8cca0", "#f4ecc8"], "#2a2418", .03); r(22, 11, 3, 3, "#ffffff"); }),
     loop: () => art(22, 46, ({ r, solid, box }) => { solid((i, j) => box(3, 4, 16, 38, 5)(i, j) && !box(7, 9, 8, 28, 3)(i, j), DARK, "#120b07"); r(9, 4, 4, 5, "#86837b"); }),
     // what can hang from the loop, standing on end
@@ -329,12 +331,12 @@
       if (!lookEl.hidden && !b) { lookEl.hidden = true; return; }
       if (!b) return; if (b.dataset.o) return take(b.dataset.o);
       if (b.dataset.arm) { if (!world.me.arm || open !== "pack") return; if (menuFor === "arm") return closeMenu(); return openMenu({ id: "arm", what: world.me.arm }, b); }
-      if (b.dataset.mn) { const t = menuFor === "arm" ? (world.me.arm ? { id: "arm", what: world.me.arm } : null) : world.me.bag.find(q => q.id === menuFor), a = b.dataset.mn; closeMenu(); if (!t) return; if (a === "use") return useOne(t); if (a === "drop") { hooks.drop(t.id); fill(); return; } return inspect(t); }
+      if (b.dataset.mn) { const t = thingOf(menuFor), a = b.dataset.mn; closeMenu(); if (!t) return; if (a === "use") return useOne(t); if (a === "drop") { hooks.drop(t.id); fill(); return; } return inspect(t); }
       if (b.dataset.lookclose) { lookEl.hidden = true; return; }
       if (b.dataset.tt) { const t = world.me.bag.find(q => q.id === b.dataset.tt); if (!t || menuFor === t.id) return closeMenu(); return openMenu(t, b); }
       if (b.dataset.k != null) { take1(+b.dataset.k); return; }
       if (b.dataset.t) {
-        const t = world.me.bag.find(q => q.id === b.dataset.t);
+        const t = thingOf(b.dataset.t);
         if (!t || open === "search") return;
         if (menuFor === t.id) return closeMenu(); return openMenu(t, b);
       }
@@ -345,7 +347,12 @@
        in the pack, and its tab drops down the same list. Inspect shows it up close over the pack, with a line about it. */
     const menu = $(".pp-menu"), lookEl = $(".pp-look"), tucks = $(".pp-tucks"); let menuFor = null;
     const tucked = () => (world.RULES && world.RULES.tucked) || [];
-    const USE = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, cross: 1, kit: 1, chalk: 1, crown: 1 };
+    const USE = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, flashlight: 1, cross: 1, kit: 1, chalk: 1, crown: 1 };
+    /* His own flashlight is a thing in the pack too (Ric, 2026-12-05: "make it so the flashlight is an item"): the rules keep
+       it on him (`charge`, `lamp`, `torchless` in core.js), and here it is shown first, as "torch", in his hand or put away
+       while something else is, with Use, Drop and Inspect like the rest. */
+    const torch = () => { const p = world.me; return p.torchless ? null : { id: "torch", what: "flashlight", charge: p.charge, on: p.lamp, mine: true }; };
+    const thingOf = id => id === "arm" ? (world.me.arm ? { id: "arm", what: world.me.arm } : null) : id === "torch" ? torch() : world.me.bag.find(q => q.id === id);
     /* the thing whose list is open says its name, the one time a finger can't hover (Ric, 2026-12-04: "I hate the words make
        it so you have to hover to see what the words are in the backpack") */
     let named = null; const name = n => { if (named && named.classList) named.classList.remove("on"); named = n; if (n && n.classList) n.classList.add("on"); };
@@ -389,15 +396,17 @@
     const kind = t => t && t.red ? "redcandle" : t && t.what;
     const deadMan = () => { const c = world.crown; return c && c.dead ? c.dead() : "The third man"; };
     const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
-      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", get gskull() { return `${deadMan()}'s skull`; }, crown: "The King's Crown" };
+      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", get gskull() { return `${deadMan()}'s skull`; }, crown: "The King's Crown", flashlight: "Flashlight" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), get redcandle() { return this.candle; }, oil: t => (t.left < .5 ? " (half full)" : ""),
-      lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
+      lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? (t.on ? " (on)" : " (off)") : left(t)), flashlight: t => (t.mine && !world.me.use ? " (in your hand)" : left(t)) };
+    /* a beam put away: on, it is still running down (core.js, `switched`); else how much its batteries have left */
+    const left = t => (t.charge <= 0 ? " (flat)" : t.on ? " (left on)" : t.charge < .3 ? " (going flat)" : "");
     const stateOf = t => (STATE[kind(t)] ? STATE[kind(t)](t) : t.what === "kit" ? (t.left > .9 ? "" : t.left > .5 ? " (most of it left)" : t.left > .2 ? " (about half left)" : t.left > .005 ? " (nearly empty)" : " (empty)") : "");
     /* what Inspect says about each thing: what it is, plainly, and never what it is for in a puzzle */
     const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", page: "A page torn out of your sketchbook and folded twice.",
       bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
-      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head.",
+      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head. Left on in the pack, it runs its batteries down.", flashlight: "A flashlight. Left on in the pack, it runs its batteries down.",
       letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", get gskull() { return `${deadMan()}'s skull, brown with age. `; }, crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
@@ -412,6 +421,8 @@
         const t = g.find(q => q.lit) || g[0], c = pics[kind(t)] ? pics[kind(t)]() : pics.page(), b = document.createElement("button"), [l, tp] = SLOTS[i]; b.className = "pp-it"; b.dataset.t = t.id; b.style.cssText = `left:${l + (15 - Math.min(15, c.width * .28)) / 2}%;top:${tp}%;width:${Math.min(15, c.width * .28)}%`;
         const d = document.createElement("div"); d.className = "pp-pic"; d.append(c); const sp = document.createElement("span");
         sp.textContent = NAME[kind(t)] + (g.length > 1 ? ` ×${g.length}` : "") + stateOf(t); b.append(d, sp); own.append(b); });
+      // his own flashlight has a place of its own, top left beside the map, as the weapon has its loop: it is not one of the twelve
+      { const t = torch(); if (t) { const c = pics.flashlight(), b = document.createElement("button"), d = document.createElement("div"), sp = document.createElement("span"); b.className = "pp-it"; b.dataset.t = "torch"; b.style.cssText = "left:12.5%;top:30%;width:11%"; d.className = "pp-pic"; d.append(c); sp.textContent = NAME.flashlight + stateOf(t); b.append(d, sp); own.append(b); } }
     }
     /* ---- what he is going through ----  its places, turned over one at a time (core.js, `rummage`), beside the open
        pack. What turns up is taken into the pack with a click (or Enter). */

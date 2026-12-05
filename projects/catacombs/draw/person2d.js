@@ -255,8 +255,12 @@
     /* The Seven: a dot the size of a football; unwrapped, seven legs longer than your arm taking hold of the walls. */
     function seven(m, light, t) {
       px.fill(0); dim = light; warm = .5; turn(m.dir || 0);
-      if (m.phase === "dot" || m.phase === "sleep" || m.phase === "hide") { oval(0, 0, .11, .11, INK); return stamp(); }
-      const g = m.gait || 0; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + .3 * Math.sin(g * 3 + k * 1.7), L = .55 + .1 * Math.sin(g * 4 + k), kx = Math.cos(a) * L * .5, ky = Math.sin(a) * L * .5 + .05 * Math.sin(g * 5 + k);
+      /* a ball: wet black with a sheen on top, so a light finds it on any floor, water too; it breathes, slowly */
+      if (m.phase === "dot" || m.phase === "sleep" || m.phase === "hide") { const r = .11 + .006 * Math.sin(t * 1.3 + m.x), bob = m.wet ? .012 * Math.sin(t * 1.7 + m.y) : 0;
+        oval(0, bob, r, r, INK); oval(-.035, bob - .04, .035, .026, [[62, 58, 66], [104, 98, 108], [156, 150, 160]], false); oval(-.045, bob - .05, .012, .01, [[150, 146, 152], [200, 196, 204], [236, 232, 240]], false); return stamp(); }
+      // unfolding (`rise`): the legs come out of it over the first second and a half
+      const u = m.phase === "rise" ? Math.min(1, (m.t || 0) / 1.5) : 1;
+      const g = (m.gait || 0) + (m.phase === "rise" ? t * .6 : 0); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + .3 * Math.sin(g * 3 + k * 1.7), L = (.55 + .1 * Math.sin(g * 4 + k)) * u, kx = Math.cos(a) * L * .5, ky = Math.sin(a) * L * .5 + .05 * Math.sin(g * 5 + k);
         cap(0, 0, kx, ky, .03, LEG); cap(kx, ky, Math.cos(a) * L, Math.sin(a) * L, .02, LEG); }
       oval(0, 0, .14, .13, INK); return stamp();
     }
@@ -500,6 +504,15 @@
       cross: () => { cap(-.12, 0, .12, 0, .018, [[74, 48, 24], [122, 84, 48], [168, 122, 74]]); cap(.04, -.07, .04, .07, .018, [[74, 48, 24], [122, 84, 48], [168, 122, 74]]); },
       totem: () => { box(0, 0, .05, .1, .015, [[58, 52, 40], [94, 84, 66], [133, 122, 98]]); },
       cup: () => { oval(0, 0, .06, .06, [[140, 104, 30], [196, 156, 54], [236, 206, 110]]); oval(0, 0, .035, .035, [[90, 60, 14], [120, 84, 24], [150, 110, 40]], false); },
+      /* the lights and what feeds them, so what the dead leave can be seen where they fell (Ric, 2026-12-05) */
+      flashlight: () => { cap(-.09, 0, .05, 0, .022, [[24, 24, 28], [44, 44, 50], [74, 74, 82]]); cap(.06, 0, .085, 0, .03, [[40, 40, 46], [70, 70, 78], [110, 110, 120]]); cap(.09, -.02, .09, .02, .008, [[150, 146, 120], [200, 196, 160], [240, 236, 200]], false); },
+      headlamp: () => { oval(0, 0, .07, .055, [[28, 28, 32], [42, 42, 48], [60, 60, 68]], false); box(.07, 0, .04, .05, .01, [[40, 40, 46], [70, 70, 78], [110, 110, 120]]); },
+      cells: () => { for (const y of [-.018, .018]) { cap(-.04, y, .04, y, .016, [[120, 84, 20], [180, 130, 40], [220, 176, 80]]); cap(.042, y, .05, y, .006, [[90, 90, 96], [140, 140, 148], [190, 190, 196]], false); } },
+      candle: o => cap(-.06, 0, .06, 0, .02, o.thing && o.thing.red ? [[90, 20, 16], [138, 36, 24], [180, 58, 38]] : [[184, 170, 128], [220, 208, 170], [240, 232, 204]]),
+      matches: () => box(0, 0, .07, .045, .006, [[110, 40, 24], [160, 64, 36], [200, 96, 56]]),
+      lantern: () => { oval(0, 0, .065, .065, [[106, 76, 28], [160, 122, 52], [208, 170, 96]]); oval(0, 0, .04, .04, [[60, 54, 40], [96, 88, 70], [140, 132, 110]], false); },
+      oil: () => box(0, 0, .055, .085, .012, [[44, 58, 46], [68, 88, 74], [106, 128, 112]]),
+      rounds: () => { for (const y of [-.012, .012]) cap(-.02, y, .02, y, .007, [[120, 90, 30], [176, 140, 56], [220, 190, 100]], false); },
       page: () => { box(0, 0, .105, .075, 0, [[176, 160, 124], [214, 202, 170], [236, 228, 204]]); for (const [a, b, c, d] of [[-.06, -.03, .02, .02], [-.02, .03, .07, -.02], [.0, -.04, .05, .01]]) cap(a, b, c, d, .004, [[60, 56, 52], [74, 68, 64], [90, 84, 78]], false); }
     };
 

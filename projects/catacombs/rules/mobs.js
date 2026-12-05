@@ -36,6 +36,15 @@
        never the same one twice in half an hour, never in the 90 s after a real scare, never while anything has noticed
        you, never on the first floor. */
     small: [120, 300], smallRepeat: 30 * 60, smallAfter: 90,
+    /* Since 2026-12-05 (Ric: "make it scary", then "do it" to the plan) the small things come every 80 to 200 s, to each
+       player in turn, on the first floor too ("floor 1 i dont want people dieing. sure we can scare them"). Three more
+       signs: a scream far off down a side way, a flashlight lying on the floor still on, and boot prints across the way. */
+    smallNow: [80, 200],
+    /* The thing follows somebody (2026-12-05): the first `first` s after anybody goes below, then again `again` s on, at
+       most `most` times a game, and once more `crown` s after the crown is taken, on the way out. The first always ends
+       with it coming for you (core.js `follow`, the lesson); later ones come or go, even odds; the one with the crown
+       comes. Not within `after` s of a real scare. All chosen. */
+    follow: { first: [240, 480], again: [420, 840], most: 2, crown: [60, 150], after: 60 },
     /* Reworked with Ric, 2026-12-02 (TODO 2): 300 health (`life`, in shares of yours), half your walking pace while he
        chases (`slow`), back into the wall once you are `off` m away, and out beside you again after `again` s of
        steps; his coming out hurts. Was speed 2.4 and only losing sight of you sent him back. */
@@ -47,8 +56,12 @@
     /* Batch 2: the second floor's residents. The Seven (45), the wall dead (15), the man reading (13) and the Mare (47). */
     /* Ric, 2026-12-02: it cannot be killed; three hits of anything (`hits`) and it runs (`run` s) and hides as a ball, and
        touched, hit or shot, a ball comes at you. Asleep, chasing, hiding; many of them (`many` a floor) anywhere on floors
-       2 to 4, no districts. `fold` s of finding nobody and it sleeps where it is. */
-    seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 2, fold: 120, corner: .9, fast: 3.5, hits: 3, run: 4, many: 26 },
+       2 to 4, no districts. `fold` s of finding nobody and it sleeps where it is.
+       Ric, 2026-12-05: "the seven needs to allways be in a ball", and only a player stepping on it or walking up to it and
+       interacting with it wakes it, with its jump scare; then "like 3-4 sec to run" (`grace`), and it goes "in the last
+       dierection it saw you go". It hears nothing: "just see light". `ahead` m is how far on it goes along that way.
+       `hear` is kept for the acolytes, who borrow it; the Seven itself no longer reads it. */
+    seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 2, fold: 60, corner: .9, fast: 3.5, hits: 3, run: 4, many: 26, grace: [3, 4], ahead: 14, poke: 1.1 },
     /* a hit breaks one apart; `bone` is how often it leaves a bone (or a skull, one in `skull`) and rebuilds without it */
     walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, gap: 1, halt: 1, home: 60, down: 4, bone: .3, skull: .25 },
     reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 2.4 },
@@ -139,7 +152,7 @@
     hums: "Never let your light die alone.",
     mare: null, borrowed: null
   };
-  const SMALL = ["farlight", "candles", "wetprints", "chalk", "breath", "myprints", "dip"];
+  const SMALL = ["farlight", "candles", "wetprints", "chalk", "breath", "myprints", "dip", "scream", "lamp", "crossing"];
 
   function create(w) {
     const R = w.RULES, rnd = w.rnd, now = w.now, events = w.events;
@@ -160,6 +173,12 @@
       return false;
     };
     const below = p => !p.out && !p.dead && !p.climb && p.level >= 1 && p.off > 10;
+    /* for the small things: below, as `below` is, or on the first floor a minute after coming in, on the surveyed ground
+       too (Ric, 2026-12-05: on floor 1 "sure we can scare them"; most of floor 1 is the surveyed sheet) */
+    const inside = p => !p.out && !p.dead && !p.climb && (p.off > 10 || (p.level === 0 && now() - (p.inAt == null ? -1e9 : p.inAt) > 60));
+    /* No monster kills on the first floor (Ric, 2026-12-05: "floor 1 i dont want people dieing … you can die to
+       catacphiles and other people"): the wall dead and the King still hit you there, and leave you a sliver. */
+    const blow = (q, harm, a) => w.hurt(q, q.level === 0 ? Math.min(harm, Math.max(0, q.hp - .04)) : harm, a);
     const clock = p => p.scare || (p.scare = { due: now() + span(MOBS.first), last: null, at: -1e9 });
     /* A real scare: one of them noticed you, came at you or touched you, your light found it inside 5 m, or you got
        away from it. The clock starts again from here. */
@@ -169,7 +188,8 @@
     /* Where he is going: the way he is moving, or the way he faces. */
     const heading = p => p.speed > .2 ? Math.atan2(p.vy, p.vx) : p.look;
     const done = (k, m, got) => { state[k].splice(state[k].indexOf(m), 1); const p = w.players[m.who]; if (got && p) { scared(p); events.push({ type: "away", who: p.id, from: k }); } };
-    const closeup = (p, n) => events.push({ type: "closeup", who: p.id, n });
+    // the first time only, for each player and each picture (2026-12-05; core.js `face`): after that it comes out of the dark
+    const closeup = (p, n) => { const f = p.faces || (p.faces = []); if (f.includes(n)) return; f.push(n); events.push({ type: "closeup", who: p.id, n }); };
 
     /* ---- the buried man (50) ---- */
     function buried(p, key) {
@@ -297,8 +317,8 @@
        to find. Nothing says where. */
     function swallow(p, m) {
       const S = MOBS.swallower; closeup(p, 51);
-      w.putOut(p); p.lamp = false; p.squeeze = false; p.crawl = false; p.vx = p.vy = p.speed = 0; p.into = null;
-      const kinds = [...new Set(p.bag.filter(t => !S.keep.includes(t.what)).map(t => t.what))]; if (!p.torchless) kinds.push("flashlight");
+      w.putOut(p); w.beamOff(p); p.lamp = false; p.squeeze = false; p.crawl = false; p.vx = p.vy = p.speed = 0; p.into = null;
+      const kinds = [...new Set(p.bag.filter(t => !S.keep.includes(t.what)).map(t => t.what))]; if (!p.torchless && !kinds.includes("flashlight")) kinds.push("flashlight");
       const n = Math.min(kinds.length, Math.round(span(S.kinds))), lie = (t, i) => { const a = rnd() * 6.283, r = m.r + .15 + rnd() * .2, xy = w.settle(w.levels[m.level], m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, .06) || [m.x, m.y]; w.layAt(m.level, xy[0], xy[1], t); };
       const took = []; for (let k = 0; k < n; k++) { const what = kinds.splice(Math.floor(rnd() * kinds.length), 1)[0]; took.push(what);
         if (what === "flashlight") { p.torchless = true; lie({ id: "f" + p.id + ":" + Math.floor(now()), what: "flashlight", charge: p.charge }); continue; }
@@ -383,6 +403,16 @@
         for (let i = 0; i < 7; i++) { const t = i / 6, d = wd * (1 - t) * .95, x = cx + Math.cos(side) * d + Math.cos(h) * (t - .5) * .6, y = cy + Math.sin(side) * d + Math.sin(h) * (t - .5) * .6; w.prints.push({ level: p.level, x, y, a, side: i % 2 ? 1 : -1, t: now() - (6 - i) * .5, life: 240, on: "dust", wet: true, mud: false, bare: true, s: i }); }
         return true;
       }
+      if (k === "scream") {   // somebody, far off down a way to the side; you will not find them
+        const a = h + (rnd() < .5 ? 1 : -1) * (1 + rnd() * .8), d = 22 + rnd() * 14; events.push({ type: "farscream", who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }); return true; }
+      if (k === "lamp") {   // a flashlight on the floor ahead, still on, pointing wherever it fell; a little left in it, and it is yours
+        const r = l.ray(p.x, p.y, h, 14); if (r < 8) return false; const d = 6.5 + rnd() * Math.min(5, r - 7.5), x = p.x + Math.cos(h) * d, y = p.y + Math.sin(h) * d; if (l.dist(x, y) < .3) return false;
+        w.drop1(p.level, x, y, "flashlight", { charge: .1 + rnd() * .2, on: true }); return true; }
+      if (k === "crossing") {   // muddy boot prints from wall to wall across the way ahead, just made
+        const r = l.ray(p.x, p.y, h, 10); if (r < 6) return false; const cx = p.x + Math.cos(h) * Math.min(6.5, r - 1), cy = p.y + Math.sin(h) * Math.min(6.5, r - 1), s = h + Math.PI / 2;
+        const a1 = l.ray(cx, cy, s, 4), a2 = l.ray(cx, cy, s + Math.PI, 4); if (a1 > 3.9 || a2 > 3.9 || a1 + a2 < 1.2) return false; const n = Math.max(3, Math.round((a1 + a2) / .55));
+        for (let i = 0; i <= n; i++) { const t = i / n, x = cx + Math.cos(s) * (a1 - (a1 + a2) * t) * .9, y = cy + Math.sin(s) * (a1 - (a1 + a2) * t) * .9; w.prints.push({ level: p.level, x, y, a: s + Math.PI, side: i % 2 ? 1 : -1, t: now() - (n - i) * .4, life: 300, on: "dust", wet: false, mud: 1, s: i }); }
+        return true; }
       if (k === "myprints") {
         const mine = w.prints.filter(f => f.level === p.level && !f.bare && now() - f.t < 90 && Math.hypot(f.x - p.x, f.y - p.y) < 14).slice(-10); if (mine.length < 6) return false;
         for (const f of mine) { const o = f.a + Math.PI / 2; w.prints.push({ ...f, x: f.x + Math.cos(o) * .32, y: f.y + Math.sin(o) * .32, a: f.a + Math.PI, side: -f.side, t: now() }); }
@@ -612,15 +642,19 @@
       if (!m) { if (!comes(own, 140) || !(own = nestAt(id))) return;
         m = { id, level: own.level, x: own.x, y: own.y, phase: "sleep", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {}, hits: 0 }; state.seven.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; m.t += dt; const l = w.levels[m.level];
-      if (ball(m)) { for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { wake7(m, q); break; } return; }
+      if (ball(m)) {   // a ball wakes to nothing but a foot on it, a hand (`poke`) or a blow (`struck`)
+        for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.climb) continue; if (Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { wake7(m, q); break; } }
+        return; }
+      // unfolding where it lay: it watches which way you go, and comes when the grace is up
+      if (m.phase === "rise") { sight7(m); if (m.t > m.wait) Object.assign(m, { phase: "chase", t: 0, v: 0, think: 0, path: [], went: false }); return; }
       if (m.phase === "relax") { if (m.t > S.relax) Object.assign(m, { phase: "chase", t: 0, v: 0 }); return; }
       // hit three times: it runs from whoever hit it last, and curls up somewhere out of the way
       if (m.phase === "run") { const q = w.players[m.from]; m.think -= dt; if (m.think <= 0 && q) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, true, .12); } m.v = S.top; step(m, l, dt, S.top); if (m.t > S.run) Object.assign(m, { phase: "hide", t: 0, v: 0, hits: 0, path: [] }); return; }
-      // what it goes for: a light it can see, else the loudest it can hear
-      let tgt = null, best = 1e9;
-      for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y), lit = w.power(q) > 0 && w.lifted(q) > .5 && d < S.light && w.open(m.level, m.x, m.y, q.x, q.y), n = noise(q), heard = n && d < S.hear[n];
-        if (w.shone(q, m.x, m.y) > .05) m.lit[q.id] = w.now(); if ((lit || heard) && d < best) { best = d; tgt = q; } }
-      if (tgt) { m.lost = 0; m.tx = tgt.x; m.ty = tgt.y; } else { m.lost += dt; if (m.lost > S.fold) { Object.assign(m, { phase: "sleep", v: 0, hits: 0 }); return; } }
+      // what it goes for: a light it can see, and nothing else. Lost, it goes on the way it last saw you go
+      if (sight7(m)) { m.lost = 0; m.went = false; m.tx = m.seen.x; m.ty = m.seen.y; }
+      else { m.lost += dt; if (m.lost > S.fold) { Object.assign(m, { phase: "sleep", v: 0, hits: 0, path: [] }); return; }
+        if (m.tx == null && m.seen) { m.tx = m.seen.x; m.ty = m.seen.y; }   // first to where it last saw you
+        if (m.seen && !m.went && Math.hypot(m.seen.x - m.x, m.seen.y - m.y) < .8) { m.went = true; const o = onward(l, m.seen); m.tx = o[0]; m.ty = o[1]; m.think = 0; } }
       if (m.tx == null) return;
       if (m.phase === "miss") { const s = m.v * dt, q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); m.v = Math.max(0, m.v - 7 * dt); m.left -= s; if (q && s > 0) { [m.x, m.y] = q; m.gait += s; } if (m.left <= 0 || m.v < .3 || !q) Object.assign(m, { phase: "chase", v: 0 }); return; }
       m.think -= dt; if (m.think <= 0) { m.think = .3; m.path = w.route(l, m.x, m.y, m.tx, m.ty, false, .12); }
@@ -631,10 +665,31 @@
         m.dir = Math.atan2(g[1] - m.y, g[0] - m.x); m.v = Math.min(S.top, m.v + S.top * S.top / (2 * S.ramp) * dt); const L = Math.hypot(g[0] - m.x, g[1] - m.y), s = Math.min(L, m.v * dt), q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); if (q) { m.gait += Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; }
       } else m.v = 0;
       for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && !q.climb && Math.hypot(q.x - m.x, q.y - m.y) < .6) {
-        w.hurt(q, R.blow, Math.atan2(q.y - m.y, q.x - m.x)); scared(q); if (q.dead || w.now() - (m.lit[q.id] || -1e9) > 30) closeup(q, 45); Object.assign(m, { phase: "relax", t: 0, v: 0 }); break; }
+        w.hurt(q, R.blow, Math.atan2(q.y - m.y, q.x - m.x)); scared(q); Object.assign(m, { phase: "relax", t: 0, v: 0 }); m.seen = { x: q.x, y: q.y, dir: m.seen ? m.seen.dir : q.look, at: now() }; break; }
     }
+    /* What a Seven sees: a light, and only a light (`light` m, a clear line), the nearest. It keeps where it last saw one
+       and which way that one was going (`seen.dir`, from where it saw it before), which is where it goes when it loses it. */
+    function sight7(m) {
+      const S = MOBS.seven; let tgt = null, best = 1e9;
+      for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue; const d = Math.hypot(q.x - m.x, q.y - m.y);
+        if (w.shone(q, m.x, m.y) > .05) m.lit[q.id] = now();
+        if (w.power(q) > 0 && w.lifted(q) > .5 && d < S.light && d < best && w.open(m.level, m.x, m.y, q.x, q.y)) { best = d; tgt = q; } }
+      if (!tgt) return false; const o = m.seen, mv = o ? Math.hypot(tgt.x - o.x, tgt.y - o.y) : 0;
+      m.seen = { x: tgt.x, y: tgt.y, dir: o && mv > .3 ? Math.atan2(tgt.y - o.y, tgt.x - o.x) : o ? o.dir : tgt.look, at: now() }; return true;
+    }
+    /* On along the way it saw you go: as far as the ground runs that way (up to `ahead` m), or the nearest way to it that runs. */
+    function onward(l, s) {
+      let ba = s.dir, br = 0; for (const off of [0, .4, -.4, .8, -.8, 1.2, -1.2]) { const r = l.ray(s.x, s.y, s.dir + off, MOBS.seven.ahead); if (r > 3) { ba = s.dir + off; br = r; break; } if (r > br) { br = r; ba = s.dir + off; } }
+      const r = Math.max(0, br - .3); return [s.x + Math.cos(ba) * r, s.y + Math.sin(ba) * r];
+    }
+    /* A ball within reach to pick up (core.js `nearby` offers it, `use` calls `poke`). */
+    const balls = (L) => state.seven.filter(m => m.level === L && ball(m));
+    function poke(p, id) { const m = state.seven.find(o => o.id === id); if (!m || !ball(m) || m.level !== p.level || Math.hypot(m.x - p.x, m.y - p.y) > MOBS.seven.poke + .3) return false; wake7(m, p); return true; }
     /* A ball touched, hit or shot: it unfolds and comes. */
-    function wake7(m, q) { Object.assign(m, { phase: "chase", v: 0, t: 0, lost: 0, path: [], hits: 0, tx: q.x, ty: q.y }); scared(q); events.push({ type: "unfolds", who: q.id }); }
+    /* Touched, hit or shot: its jump scare, every time (Ric: "thats when it does the jumpscare"), and its screech; it gets
+       up where it lies and gives you `grace` s, watching. */
+    function wake7(m, q) { const S = MOBS.seven; Object.assign(m, { phase: "rise", v: 0, t: 0, lost: 0, path: [], hits: 0, wait: S.grace[0] + w.rnd() * (S.grace[1] - S.grace[0]), tx: null, ty: null, went: false, dir: Math.atan2(q.y - m.y, q.x - m.x), seen: { x: q.x, y: q.y, dir: q.look, at: now() } });
+      scared(q); events.push({ type: "closeup", who: q.id, n: 45 }); events.push({ type: "unfolds", who: q.id, x: m.x, y: m.y, level: m.level }); }
 
     /* ---- the wall dead (15): the walls of a bone district. Two seconds of running with a shoulder against them, all told
        in one district (walking a quarter as fast, careful not at all; ten seconds of touching nothing and it is
@@ -702,15 +757,15 @@
       if (d < 15) b.menace += dt;
       if (b.menace > KING.menace) { Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); return; }
       const n = h.hit > 0 ? null : noise(h);
-      const lit = h.lamp || (h.use && h.bag.some(t => t.id === h.use && t.lit));   // the crown glints in your own light, and he sees it farther
+      const lit = w.power(h) > 0 || (h.use && h.bag.some(t => t.id === h.use && t.lit));   // the crown glints in your own light, and he sees it farther
       if ((n === "run" && d < KING.hear) || (d < (lit ? KING.glint : KING.see) && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
       // a flat rush, not 85% of what the carrier can run (Ric, 2026-12-04: "make his a stagnant 2", asked and chosen "Flat 2
       // only when rushing"): a fresh sprint (2.7) still gets away; winded, she can be caught. One blow and he goes (below).
       const fast = now() - b.hot < 4 ? KING.rush : KING.stalk;
       if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
       if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
-        w.hurt(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
-        if (!b.reached) { b.reached = true; closeup(h, 45); }
+        blow(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
+        if (!b.reached) { b.reached = true; events.push({ type: "closeup", who: h.id, n: 45 }); }   // his one jump scare is his own, even if a Seven has shown this face before
         /* one blow and he goes, Alien's way: a visit from him can never kill (a blow is 36%), and he is back 35 to 70 s
            later. Ric, 2026-12-04: "i dont want sydney to die too much" */
         Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); }
@@ -769,7 +824,7 @@
       if (b.halt > 0) { b.halt -= dt; g = null; }
       const fast = tgt ? Math.min(W.speed, MOBS.cataphile.slower * w.topSpeed(tgt)) : W.speed;
       if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, fast * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
-      if (tgt && bd < .6 && !b.rest && !tgt.climb && !(w.now() - (tgt.boned == null ? -1e9 : tgt.boned) < W.gap)) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); tgt.boned = w.now(); b.rest = W.rest; b.halt = W.halt; scared(tgt); }
+      if (tgt && bd < .6 && !b.rest && !tgt.climb && !(w.now() - (tgt.boned == null ? -1e9 : tgt.boned) < W.gap)) { blow(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); tgt.boned = w.now(); b.rest = W.rest; b.halt = W.halt; scared(tgt); }
     }
     /* A swing, a round, or (from core.js `aim`) a dry run that only asks, with `inArc` saying no to everything and no
        weapon, so nothing here may change unless `inArc` said yes. `A` is the weapon: its harm takes health from those who
@@ -871,7 +926,7 @@
           if (!dark) { unride(q); continue; }
           r.hurt = (r.hurt || 0) + dt; if (r.hurt >= 1) { r.hurt -= 1; w.hurt(q, M.ride, q.look + Math.PI); if (q.dead) { closeup(q, 47); unride(q); continue; } q.held = r; }
           r.struggle = Math.max(0, (r.struggle || 0) - dt * .15);
-          if (r.struggle >= 1) { if (w.cellOf(q) > 0 && !(q.dark > w.now())) q.lamp = true; events.push({ type: "foundswitch", who: q.id, lit: w.cellOf(q) > 0 }); unride(q); }
+          if (r.struggle >= 1) { if (w.cellOf(q) > 0 && !(q.dark > w.now())) w.beamOn(q); events.push({ type: "foundswitch", who: q.id, lit: w.cellOf(q) > 0 }); unride(q); }
           continue; }
         if (!h.ran && dark && q.speed < .2 && !q.held && w.now() > (h.calm || 0)) { h.still = (h.still || 0) + dt;
           if (h.still >= M.still) { q.held = { by: "mare", struggle: 0, hurt: 0 }; q.vx = q.vy = 0; q.into = null; state.mares.push({ level: q.level, x: q.x - Math.cos(q.look) * .25, y: q.y - Math.sin(q.look) * .25, dir: q.look, t: w.now(), ride: q.id }); scared(q); events.push({ type: "mareride", who: q.id }); } }
@@ -1283,7 +1338,7 @@
           if (mine.length && r < .4) { const o = mine[Math.floor(w.rnd() * mine.length)]; o.a += Math.PI; events.push({ type: "prank", who: p.id, what: "chalk" }); }
           else if (r < .65) { // an arrow in your own chalk, on a wall near by, that you never drew
             const a = w.rnd() * 6.283, wd = l.ray(p.x, p.y, a, 4); if (wd < 3.9 && wd > .8) { const last = w.marks.filter(o => o.by === p.id).slice(-1)[0]; w.marks.push({ level: p.level, x: p.x + Math.cos(a) * (wd - .05), y: p.y + Math.sin(a) * (wd - .05), a: w.rnd() * 6.283, kind: "arrow", wall: true, by: p.id, colour: last ? last.colour : null, t: w.now() }); events.push({ type: "prank", who: p.id, what: "mark" }); } }
-          else if (w.power(p) > 0 && !p.swap) { p.lamp = false; events.push({ type: "prank", who: p.id, what: "light" }); } }
+          else if (w.power(p) > 0 && !p.swap) { w.beamOff(p); events.push({ type: "prank", who: p.id, what: "light" }); } }
       }
     }
 
@@ -1331,7 +1386,11 @@
       m.cross = Math.min(1, m.t / K.turn); m.phase = m.t < at[0] ? "shut" : m.t < at[1] ? "pray" : m.t < at[2] ? "black" : m.t < at[3] ? "red" : m.t < at[4] ? "black2" : m.phase;
       if (m.t >= at[1]) for (const q of inside) q.dark = w.now() + 1;   // every light goes out, and will not come on
       if (m.t >= at[4] && m.phase !== "after") { m.phase = "after"; m.t = 0;
-        for (const q of inside) { if (q.dead) continue; closeup(q, 16); w.hurt(q, 1, 0); if (q.ko > 0) { const xy = w.settle(l, m.x + Math.cos(m.door) * (m.R + 1.2), m.y + Math.sin(m.door) * (m.R + 1.2)); if (xy) [q.x, q.y] = xy; } else { for (const t of q.bag.splice(0)) w.drop1(m.level, m.x + (w.rnd() - .5) * .6, m.y + (w.rnd() - .5) * .6, t.what, t); } q.dark = 0; } }
+        for (const q of inside) { if (q.dead) continue; closeup(q, 16);
+          // his pack, flashlight and all, goes in the middle of the floor before he dies, or the dead would leave it where they fell (core.js leaveAll, 2026-12-05); a totem keeps him, and his pack
+          const L0 = m.level, mid = () => [m.x + (w.rnd() - .5) * .6, m.y + (w.rnd() - .5) * .6];
+          if (!q.bag.some(t => t.what === "totem")) { for (const t of q.bag.splice(0)) w.drop1(L0, ...mid(), t.what, t); if (!q.torchless) { w.drop1(L0, ...mid(), "flashlight", { charge: q.charge, on: false }); q.torchless = true; q.lamp = false; } }
+          w.hurt(q, 1, 0); if (q.ko > 0) { const xy = w.settle(l, m.x + Math.cos(m.door) * (m.R + 1.2), m.y + Math.sin(m.door) * (m.R + 1.2)); if (xy) [q.x, q.y] = xy; } q.dark = 0; } }
     }
 
     /* Where the seven stand: two rows facing the door (view2d.js draws them from this too). */
@@ -1522,12 +1581,27 @@
         const came = h.kind === "thing" ? w.thing.mode === "gone" && w.place(p) : h.kind === "buried" ? buried(p, h.key) : h.kind === "swallower" ? swallower(p) : wax(p, h);
         if (came) { c.last = h.kind; c.due = Infinity; c.quiet[h.key] = t + MOBS.quiet; events.push({ type: "visit", who: p.id, what: h.kind }); } else c.due = t + 5;
       }
-      // between the scares, something small for one of them
-      if (small.next == null) small.next = t + span(MOBS.small);
+      tickFollow(t);
+      // between the scares, something small for one of them, each in turn (the one who had one longest ago)
+      if (small.next == null) small.next = t + span(MOBS.smallNow);
       if (t >= small.next) {
-        const p = w.players.filter(q => below(q) && !after(q) && t - clock(q).at > MOBS.smallAfter)[0];
-        small.next = t + (p && smallThing(p) ? span(MOBS.small) : 15);
+        const had = small.had || (small.had = {}), p = w.players.filter(q => inside(q) && !after(q) && t - clock(q).at > MOBS.smallAfter).sort((a, b) => (had[a.id] || -1e9) - (had[b.id] || -1e9))[0];
+        const did = p && smallThing(p); if (did) had[p.id] = t; small.next = t + (did ? span(MOBS.smallNow) : 15);
       }
+    }
+    /* The thing following somebody (MOBS.follow; core.js `follow`). `small.follow` is saved with the rest. */
+    function tickFollow(t) {
+      const F = MOBS.follow, f = small.follow || (small.follow = { next: null, n: 0, crown: false }), C = w.crown && w.crown(), taken = !!(C && C.state && C.state.taken);
+      if (f.next == null) { if (w.players.some(below)) f.next = t + span(F.first); return; }
+      if (taken && !f.crown && f.next > t + F.crown[1]) f.next = t + span(F.crown);   // the way out
+      if (t < f.next || w.thing.mode !== "gone" || w.thing.dead || (f.n >= F.most && (!taken || f.crown))) return;
+      const ok = q => below(q) && !after(q) && can("thing", q) && t - clock(q).at > F.after && !w.levels[q.level].known(q.x, q.y);
+      const qs = w.players.filter(ok); if (!qs.length) { f.next = t + 5; return; }
+      // alone is worse: the one furthest from anybody else on the floor
+      const apart = q => { let m = 1e9; for (const o of w.players) if (o !== q && !o.out && !o.dead && o.level === q.level) m = Math.min(m, Math.hypot(o.x - q.x, o.y - q.y)); return m; };
+      const q = qs.sort((a, b) => apart(b) - apart(a) || a.id - b.id)[0], way = taken && !f.crown, lesson = f.n === 0;
+      if (!w.follow(q, lesson, lesson || way ? "close" : rnd() < .5 ? "close" : "go")) { f.next = t + 5; return; }
+      f.n++; if (way) f.crown = true; f.next = t + span(F.again);
     }
     /* The scare clock waits again once whoever came has gone. */
     function free(p) { const c = clock(p); if (c.due === Infinity && !after(p)) c.due = now() + span(MOBS.next); }
@@ -1579,7 +1653,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { soon, forget, rise, king, kingHunt, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { soon, forget, rise, king, kingHunt, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

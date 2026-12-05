@@ -87,11 +87,12 @@
     }
     function off(p) { for (const k in st.prizes) { const q = st.prizes[k]; if (q.lead === p.id) { q.lead = q.aid.length ? q.aid.shift() : null; } q.aid = q.aid.filter(i => i !== p.id); } }
     function back(p, id) { const q = st.prizes[id]; if (q.lead == null) q.lead = p.id; else q.aid.push(p.id); }
-    /* Going in on the crown: the letter and the confession, once each (a confession lost is on your body: Part 7), and three
-       sets of batteries on top of the three everybody goes in with (Ric, 2026-12-04: "when you do the kings crown you get 3
-       extra batteries"). Batteries share one place in the pack, so they always fit. This runs on the surface, after the
-       pack was filled to three on joining, so going down tops nothing up past six and takes nothing away. */
-    const EXTRA_CELLS = 3;
+    /* Going in on the crown: the letter and the confession, once each (a confession lost is on your body: Part 7), and one
+       set of batteries on top of the three everybody goes in with (Ric, 2026-12-04: "when you do the kings crown you get 3
+       extra batteries", then 2026-12-05: "do just 1 not 3 more"). Batteries share one place in the pack, so they always
+       fit. This runs on the surface, after the pack was filled to three on joining, so going down tops nothing up past
+       four and takes nothing away. */
+    const EXTRA_CELLS = 1;
     function ready(p) {
       if (on(p) !== "crown" || st.given.includes(p.id)) return false; st.given.push(p.id);
       for (const what of ["letter", "confession"]) { const t = w.fresh(what, what === "confession" ? { lines: [], man: st.a.man } : {}); if (w.room(p, what)) w.pack(p, t); else w.lay(p, t); }
@@ -183,7 +184,7 @@
       // the next map")
       if (o && o.id === "1:crown:chest") { if (!st.plaque.open) return null;
         if (!st.plaque.box) st.plaque.box = { id: o.id, what: "chest", level: 1, x: o.x, y: o.y, shown: 0, s: w.h32(o.x * 13 | 0, o.y * 7 | 0, w.game + 5),
-          slots: st.plaque.loot === false ? [null, null, null] : [w.fresh("piece", { n: 2 }), w.fresh("scrap"), w.fresh("candle", { left: .8, lit: false, red: true })] };
+          slots: st.plaque.loot === false ? [null, null, null, null] : [w.fresh("piece", { n: 2 }), w.fresh("scrap"), w.fresh("candle", { left: .8, lit: false, red: true }), w.fresh("candle", { left: 1, lit: false })] };   // and an ordinary candle beside the red one (Ric, 2026-12-05: "an extra candle in the chest with the red candle")
         return st.plaque.box; }
       if (!o || o.id !== "crown-wall-niche" || !st.wall.open) return null;
       if (!st.wall.box) st.wall.box = { id: o.id, what: "niche", level: 0, x: 234, y: 179.3, shown: 0,

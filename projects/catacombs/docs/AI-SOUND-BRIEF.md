@@ -18,6 +18,16 @@ found by reading the code (`rules/` events, `sounds/sounds.js` cues, `sounds/sou
 on the listening page and picked a take. A new cue for a silent event also needs one line wiring
 it in `sounds/sounds.js`. The **Hangs on** column says which event or phase to wire it to.
 
+## Status (2026-12-05)
+
+Everything recorded is now generated too (Ric: "tbh if you could change the souldns that arent generated too that woukd
+be awesome"), batch E's footsteps included, now in play: `REMADE` in `sounds/sounds.js`, 112 cues, credited with their
+prompts in `sounds/CREDITS.md`. Kept as they were: the floor and title music and the spoken "Stop". The Seven has three
+new sounds (`seven-ball`, `seven-screech` in three takes, `seven-music`) and new legs. **Prompts from here on are long
+and detailed** (Ric: "make sure all the sounds you generate have a pretty deep prompt please"): the material, the
+space, what makes it, what to leave out, up to the model's 450-character limit. Ric has not heard any of these yet; the
+listening room plays them beside the recordings.
+
 ## Status (2026-12-04, evening)
 
 Generated through the API directly (the MCP server did not connect that session), and wired straight into play for a

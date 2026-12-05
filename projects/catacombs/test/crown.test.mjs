@@ -18,8 +18,8 @@ ok(cr.prize(p, 'crown', 'lead') && cr.prize(q, 'crown', 'aid'), 'one leads the c
 ok(!cr.prize(q, 'grail', 'lead'), 'only the crown is built');
 const cellsOf = r => r.bag.filter(t => t.what === 'cells').length, before = cellsOf(p);
 cr.ready(p); cr.ready(q);
-ok(cellsOf(p) === before + 3 && cellsOf(q) === before + 3, 'the crown gives three more sets of batteries, to the lead and the aid (Ric: "3 extra batteries")');
-cr.ready(p); ok(cellsOf(p) === before + 3, 'and only once');
+ok(cellsOf(p) === before + 1 && cellsOf(q) === before + 1, 'the crown gives one more set of batteries, to the lead and the aid (Ric, 2026-12-05: "do just 1 not 3 more")');
+cr.ready(p); ok(cellsOf(p) === before + 1, 'and only once');
 ok(['letter', 'confession'].every(k => p.bag.some(t => t.what === k)), 'the letter and the confession are in the pack');
 ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.includes(t.what)) }) && w.placesIn(p) === w.placesIn(q), "the papers are tucked in the notebook and take none of the pack's places");
 
@@ -154,6 +154,7 @@ ok(!w.items(1, p.x, p.y, 6).some(o => ['piece', 'candle', 'scrap'].includes(o.wh
 const chest = l1.around(...f2.chest, 1).find(o => o.id === '1:crown:chest');
 ok(chest && chest.search === 'chest', 'a chest stands in the room behind the slab');
 { const cb = w.box(chest); ok(cb === cr.state.plaque.box && ['piece', 'scrap', 'candle'].every(k => cb.slots.some(t => t && t.what === k)) && cb.slots.find(t => t && t.what === 'piece').n === 2, 'in it: the second piece, the scrap and a candle');
+  ok(cb.slots.filter(t => t && t.what === 'candle').length === 2 && cb.slots.some(t => t && t.what === 'candle' && t.red) && cb.slots.some(t => t && t.what === 'candle' && !t.red), 'and an ordinary candle beside the red one (Ric, 2026-12-05)');
   Object.assign(p, { x: chest.x - A.nx * .8, y: chest.y - A.ny * .8 }); p.into = chest; cb.shown = cb.slots.length;
   for (let k = 0; k < cb.slots.length; k++) if (cb.slots[k]) w.grab(p, k); p.into = null;
   ok(['piece', 'candle', 'scrap'].every(k => p.bag.some(t => t.what === k)) && cb.slots.every(t => !t) && w.box(chest) === cb, 'taken, they are gone from it for good');

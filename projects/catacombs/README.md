@@ -104,11 +104,12 @@ Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-
 | `test/weapons.test.mjs` | every weapon: the same damage a second, fists, the sledgehammer, guns, rounds before a gun. About a minute |
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
+| `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
 | `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
 
-All ten suites run in `.github/checks.mjs` (`meet.mjs` is the separate manual measurement). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
+All ten suites run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are separate manual measurements). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
 `/projects/catacombs/` to play; Web Audio needs a server, `file://` falls back to native Audio.
 
 ## How it plays: what Ric has settled (2026-11-30)
@@ -126,7 +127,10 @@ All ten suites run in `.github/checks.mjs` (`meet.mjs` is the separate manual me
 - **A wall shows the moment the beam is on it**: "i dont like the walls slowly becoming available". The
   beam has a narrow edge, and a wall is never dimmed for being at a shallow angle.
 - **The flashlight stops at 5 m**, always short of the edge of the screen. "you cant see as far as your
-  screen." Change the zoom and check the two against each other.
+  screen." Change the zoom and check the two against each other. **The camera opens at its closest old setting, 10 m
+  across the short side, and goes in to 5** (Settings → Camera; Ric, 2026-12-05: "i always have it at the closest. so it
+  just needs to be initially zomed in to the clossest. with the ability to zoom way more in"). From 10 out the beam still
+  stops short of the edge; closer than about 8.5 it runs off the top and bottom, and that is the player's own choice.
 - **Too narrow means sideways**: "having to move sideways and not being able to look at where your
   going", and the flashlight "he has to put down".
 - **The man** is pixel art, seen from straight above, with a backpack and a flashlight and no gun, in
@@ -759,7 +763,8 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The Seven**: cannot be killed. **Three hits of anything and it runs, and hides as a ball** somewhere else; touch or
   hit the ball and it unfolds. **Many, not one**: `MOBS.seven.many` (26) a floor on floors 2 to 4, laid out the same in
   every game by `nests` (Ric: "they shouldnt have a soper general area"). It is no longer a district resident, has no
-  `seat.seven` and is not copied. Its phases are sleep, chase, relax (2 s), miss, run and hide.
+  `seat.seven` and is not copied. Its phases are sleep, rise, chase, relax (2 s), miss, run and hide. **Since 2026-12-05
+  it is a ball until touched, and hunts by light alone**: see "Scarier", below.
 - **The wall dead**: knocked down only; now and then a hit leaves a bone, or a skull.
 - **Cataphiles**: 100. Hurt, they run, unless rough and above half. Killed, they drop what they carried, the ones with
   them run or come at you, and **that floor's cataphiles come at you when hit for ten minutes** (`grudge`, saved).
@@ -883,7 +888,8 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   and all 112 of them (the seven firsts and their copies) are there when somebody comes. Before, it was 69%, with
   places 236 m from anybody's ground. Each copy is a whole one: a Lady's leave and an Ankou who knows you are that
   copy's alone. Floors 3 and 4 are as they were.
-- **The Seven** (45): a black dot the size of a football in a tight tunnel of his district. Touch him and he unfolds,
+- **The Seven** (45), as first built (since 2026-12-05 it wakes only to a foot, a hand or a blow, gives you three to four
+  seconds, and hunts by light alone: "Scarier", below): a black dot the size of a football in a tight tunnel of his district. Touch him and he unfolds,
   seven legs, and comes through anything at up to 5.4 m/s (twice your run), going at a light he can see from 17 m, else
   by sound (running 20 m, walking 11, careful 5, still never). He needs 4 m to get up to speed, and at speed he cannot
   take a hard turn: he goes 2 to 3 m past the opening and has to start again. A hit and he lies relaxed five seconds;
@@ -1254,9 +1260,10 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   next page the one he said he leaves with you. Otherwise you don't know where you should spawn"). Going in on the
   crown, the letter's button is "Read the page he enclosed", the confession's is "Choose where to go in", then the way
   in (`prizeMenu` in index.html; `show`'s fourth argument is the button's words).
-- **Going in on the crown brings three more sets of batteries** (Ric, 2026-12-04: "when you do the kings crown you get 3
-  extra batteries"). `ready` in `rules/crown.js` hands them over with the letter and the confession, to whoever leads or
-  aids, once each: six sets in all instead of three, still one place in the pack. It runs on the surface after joining
+- **Going in on the crown brings one more set of batteries** (Ric, 2026-12-04: "when you do the kings crown you get 3
+  extra batteries", then 2026-12-05: "actually..... do just 1 not 3 more"). `ready` in `rules/crown.js` hands it over
+  with the letter and the confession, to whoever leads or aids, once each: four sets in all instead of three, still one
+  place in the pack. It runs on the surface after joining
   has filled the pack to three, and going down only tops up to three, so nothing is lost or doubled. `test/crown.test.mjs`.
 - **The opening letters use Ric's revision** (2026-12-04): "To the Explorer", the unchanged 1786 paragraph, the sacred coffin hidden by the gravediggers, Garnier's dying friend three months ago, the marked Innocents wall, and payment worth more than the crown. The second page begins with the seeded skull-count clue, then "Three of us, three pieces", the three marked names, and **the full letter-to-symbol cipher key from the start** (Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please"). It replaces the priest's faded confession story. The skull niche holds map piece 1 and Jacques's encoded note in two searchable slots; each loads through the ordinary timed search and is clicked into the pack, rather than automatically awarded. Search progress and remaining items are shared and saved, and never refill. Older saves whose walls were already open keep their previously awarded items without creating duplicates. It no longer reveals a carved key or opens the sketchbook. The page can still be read beside the pack and copied by hand if wanted. The key uses the same seeded alphabet as the encoded note; no puzzle answer changes.
 - **Keep the original Innocents E interaction** (Ric, 2026-12-04: "i just want the e prompt back to what it was"). The prompt is **E: look at the wall**, before and after solving the skulls; the original interaction point, range and skull close-up stay intact. Only the solved wall's contents use the requested searchable slot. Do not replace the prompt with "look in the slot" or change the interaction range. The page test checks the prompt and E action in both states.
@@ -1391,7 +1398,9 @@ and the candle. So:
   out of the cellar, each about eleven metres with a bend and a dead end (`DENS` in `ground.js`; the crown place's
   rock, `zone`, grew to hold them, which changed floor 2's map, so `map/floors.js` and the four map PNGs were made
   again). The third man lies at the end of one of them, a different one each game (`den` in `rules/crown.js`); the
-  other two are empty. The chest's candle is the red candle: a candle to the rules (`red: true` on it, its own place in
+  other two are empty. Beside it in the chest is an ordinary candle, whole (Ric, 2026-12-05: "make it so you
+  get an extra candle in the chest with the red candle"); a chest opened before that date keeps the three things it had.
+  The chest's candle is the red candle: a candle to the rules (`red: true` on it, its own place in
   the pack, its own picture and name in `papers.js`), lit and held like any, with a red light (`c` 5 in `view2d.js`)
   at `redDim` (0.9) of a candle's. Only while somebody holds it lit (`reds`, `prints`) do his footprints show,
   fluorescent green, a stride apart from among the heaps to where he lies, fading at the edge of its light, and he is
@@ -1561,6 +1570,9 @@ please in catacombs"** (all 2026-12-01), then **"go for it"** to the rest of the
 is the order of these decisions, not a list of passes to keep.
 
 ### What plays now
+
+**Since 2026-12-05 almost all of what is below plays as a generated take instead** ("Scarier", above): the recordings
+are kept and listed so any one can go back.
 
 - **221 recordings cut from 100 sources** (`sounds/edits.json`), about 38 MB: mono 22.05 kHz WAV effects and stereo
   MP3 songs. Licences: CC0 and public domain, CC-BY 3.0, CC-BY-SA 3.0/4.0, and Robinhood76's recorded male "Stop"
@@ -1781,6 +1793,63 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
 - The first sound pass uses recordings people made. No decision has been made that KONDRITE's
   recordings-only rule applies to every future Catacombs sound; do not invent that restriction.
 
+## Scarier (2026-12-05)
+
+Ric played two hours with his girlfriend and said "i just want it to be more scary and idk how", then asked for a
+playtest. `test/playtest.mjs` found two or three spikes in half an hour and long empty stretches between them, the same
+close-up shown again and again, and a quiet way out. He answered "do it... do all of it please", then asked for the
+recordings to be generated again too, then for the Seven to be made again. What came of it:
+
+- **The thing follows you before it hunts you** (`follow` and `shadowing` in `rules/core.js`, `tickFollow` in
+  `rules/mobs.js`, `RULES.stalk`). It comes in behind whoever is furthest from the others, walks his way about 6.5 m
+  back along where he has been, matches his speed, stops a beat after he stops, creeps closer while he stands with his
+  back to it, and leaves its bare prints over his. Its steps keep time with his, one a sixth of a second after each of
+  his (`sound-scene.js`), so the steps that are not yours are the first sign. A friend's light can show it. After 25 to
+  45 s it either goes, or closes (`mode: "stalk"`, four seconds of knowing exactly where he is). The first time in a game
+  is the lesson and always closes; later ones close or go at even odds. Twice a game at most, first 4 to 8 minutes after
+  anybody goes below, never within a minute of a real scare. Ric's question was "how do you know these things are
+  stalking you": this is the answer.
+- **Each close-up once per player** (`face` in core.js, `closeup` in mobs.js, `p.faces`, saved). A face shown a second
+  time is not a scare. Two exceptions: the King's first reach, and a Seven woken (Ric wants that one every time).
+- **Signs on the way**: three more small things (`SMALL`): somebody screaming far off down a side way (`farscream`), a
+  flashlight lying on the floor ahead still switched on, and fresh muddy boot prints crossing the way, wall to wall. One
+  every 80 to 200 s below (`smallNow`), to whoever has gone longest without one, never the same twice in half an hour.
+- **Floor 1 scares but does not kill**: the small things come on every floor now, on floor 1 from a minute after going
+  in and on the surveyed ground too (`inside` in mobs.js; about seven in twenty minutes there). Nothing the cast does takes you below
+  4 there (`blow` in mobs.js: the King's blow and the wall dead's); cataphiles and other players still can (Ric: "you
+  can die to catacphiles and other people. its not like ur imortal").
+- **The crown brings the thing back once**: taking it moves the next follow forward to 60 to 150 s, and that one always
+  closes, so the way out is the peak. (The Seven stirring to footsteps after the crown was in this for an hour and came
+  out with the Seven's remake: it hears nothing now.)
+- **A flashlight left on, dropped, runs down and shines** where it lies (`tick` and `lights` in core.js).
+- **The Seven, made again** (Ric: "the seven needs to allways be in a ball. the ball should make some noise so its easier
+  to see. and you need to make sure you can see it in the water. and if a player steps on it or walks up to it and
+  interacts with it then thats when it does the jumpscare. and then give them like 3-4 sec to run then it goes after
+  you. in the last dierection it saw you go. i alsmost think it shouldnt be able to hear at all just see light. and you
+  should be able to hear its footsteps and it needs music and sounds too"):
+  - A ball until a foot is on it, a hand (**E: pick it up**: `nearby`/`use` in core.js, `balls`/`poke` in mobs.js) or a
+    blow. Nothing else wakes it: not light, not running past.
+  - Woken, its jump scare (close-up 45) every time, and its screech; then it gets up where it lay (`rise`) and gives
+    you 3 to 4 s (`grace`), watching which way you go.
+  - It hunts by light alone (`sight7`): a light it can see within 17 m on a clear line. Lose it and it goes to where it
+    last saw you, then on along the way you were going (`onward`, up to 14 m), and after 60 s of finding nobody it
+    folds up there. Dark, you can get away; lit, it is twice your run.
+  - The ball breathes and clicks (`seven-ball`, heard within 9 m), has a sheen, rocks and rings the surface in water,
+    and is drawn over the floor rather than into it, so standing water no longer hides it (`view2d.js`).
+  - Its legs are louder and carry 22 m, and its own music plays from the moment one unfolds near you to a while after
+    it stops hunting; a floor song gives way to it.
+  - `test/monsters.test.mjs` plays it: asleep beside a lit player, E, the scare, the grace, the way it goes, folding up.
+  - The playtest bot keeps its light on and does not avoid balls, so in a 30-minute game it woke four and was hit to
+    nothing by them about thirty times: a lit player cannot outrun one, and that is the point to check by playing.
+- **Every recording made again** (Ric: "tbh if you could change the souldns that arent generated too that woukd be
+  awesome"): `REMADE` in `sounds/sounds.js`, 112 cues, each cut into as many pieces as it had steps or takes. Kept: the
+  floor and title music, and the hooded man's spoken "Stop". The recordings are still listed in `RECORDED`, and the
+  listening room plays both, so any cue can go back. Ric has not heard these yet.
+- **"Best with headphones, in the dark."** on the title: half of what scares here is sound placed around you.
+- **The camera** opens at 10 m and goes in to 5 (above, "the camera").
+- **Going in again with a full pack** leaves the last thing packed at the shaft's foot when nothing else can go: since
+  papers are tucked in the notebook, a pack of crosses went four places over (`restock`).
+
 ## Stamina, dying, and the eraser (2026-12-03)
 
 - **Stamina** (Ric: "add in stamina please", then "[2] sec to start refuling and 12 sec to fully come back", "if it has
@@ -1796,6 +1865,27 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   operator, the red ones, wisps, the Borrowed, the buried man, the swallower and the wax man all let him go; poison and
   unease end; the scare clock starts over. What a friend has going is left alone. Going in again calls it too.
   `test/monsters.test.mjs` holds it.
+- **The dead leave what they carried where they fell** (Ric, 2026-12-05: "make it so the flashlight is an item so when
+  someone diees they can go loot their stuff and take the flashlight from them"). `leaveAll` in `rules/core.js` lays
+  everything in his pack on the floor where he dies, his flashlight with it, switched off with what its batteries had
+  left; he keeps only his own papers (`RULES.kept`), the crown's things having gone down already in `crown.died`, the
+  weapon in `drop`. Anybody may pick them up, himself included once he has gone in again. Going in, he is given a new
+  flashlight, a kit, chalk, three sets of batteries and 25 matches, as always (`restock`). Things on the floor that had
+  no drawing now have one (`DROPS` in `draw/person2d.js`: the flashlight, headlamp, batteries, candle, matches,
+  lantern, oil and rounds), so a body's things can be seen.
+- **A flashlight is a thing you carry** (same day). His own is still kept on him (`charge`, `lamp`, `torchless`), and
+  the pack shows it in a place of its own, top left beside the map, outside the twelve, as the weapon has its loop. It
+  says whether it is in his hand or left on, and drops down Use · Drop · Inspect: Use takes it back into his hand, or
+  switches it when it is there already; Drop puts it on the floor. Another flashlight, picked up off the floor, goes
+  into the pack as a thing of its own (one place); Use on it swaps it into his hand switched on, and his own goes into
+  the pack switched off. Picked up with no flashlight of his own, it goes straight into his hand, as before.
+- **Every beam has its own switch** (Ric, same day: "make it so the flashlights dont drain when clicked off. and they
+  should drain when in the backpack"). `p.lamp` is his flashlight's switch wherever the flashlight is, and a headlamp's
+  or another flashlight's is `on`, on the thing. Switched off, a beam keeps its batteries; switched on, it runs them down
+  in his hand or in the pack, giving no light from the pack. Lighting a candle or the lantern, or putting the headlamp
+  on, no longer clicks the flashlight off: switch it off first, or it runs flat in the pack. The pack says "(left on)"
+  beside anything still running. The flashlight also runs down now while it is held low to go side on or crawl, since
+  it is switched on. `test/walk.test.mjs`, "every beam its own switch".
 - **The sketchbook's eraser rubs out again**: each stroke sets its own ink (the eraser draws with `destination-out`), a
   line that had been lost, so every stroke drew in pencil.
 - **Your own name is never over your head** (Ric: "you dont neerd ur name on your head"); the check is by id as well.

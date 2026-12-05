@@ -194,6 +194,13 @@
       const info = clips.find(c => c.file === file), detail = document.createElement("p"); detail.className = "file";
       detail.textContent = info ? file + " · " + info.duration.toFixed(2) + " s source cut" + (info.member ? " · " + info.member : "") : file + " · generated, one take"; row.details.append(detail);
     }
+    /* the recording a generated take replaced (2026-12-05, every recording made again), to hear the two side by side */
+    const rec = (S.RECORDED || {})[cue] || [];
+    if (rec.length && !rec.some(generated) && S.FILES[cue].every(generated)) for (const [i, file] of rec.entries()) {
+      button("Recording " + (i + 1), title(cue) + " recording " + (i + 1), row.plays, b => playFile(file, title(cue) + " · recording " + (i + 1), b));
+      const info = clips.find(c => c.file === file), detail = document.createElement("p"); detail.className = "file";
+      detail.textContent = file + " · the recording it replaced" + (info ? " · " + info.duration.toFixed(2) + " s source cut" : ""); row.details.append(detail);
+    }
   }
   for (const candidate of library.candidates) {
     const id = candidate.file.split("/").at(-1).replace(".wav", ""), name = candidate.group === "inventory" ? "Inventory · " + title(candidate.label) : candidate.group === "whimper" ? "Cataphile whimper " + id.split("-").at(-1) : (candidate.group === "cloth" ? "Cloth " : "Door / key ") + id.split("-").at(-1);
