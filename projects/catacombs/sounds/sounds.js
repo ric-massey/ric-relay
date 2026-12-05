@@ -76,7 +76,7 @@
   files("rung", 3); files("tin-land", 2); files("cloth", 2);
   /* Generated with ElevenLabs Sound Effects (docs/AI-SOUND-BRIEF.md, 2026-12-04, Ric: "Straight in" for the playtest):
      one take each, wired into play before Ric has picked; prompts in sounds/CREDITS.md and the gitignored log.json. */
-  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   Object.assign(FILES, GENERATED);
@@ -120,11 +120,12 @@
   // AI-SOUND-BRIEF.md batch D: events that had no sound (2026-12-04)
   configure("mare-comes mare-off operator-touch wisp-turns manhole reload throw", { own: true, gain: .55 });
   configure("thing-dies buried-dies priest-dies", { far: 30, gain: .65, tail: true }); configure("cataphile-dies acolyte-dies hooded-dies cataphile-hit thing-flees", { far: 20, gain: .6, tail: true });
+  configure("king-step", { far: 18, gain: .7 }); configure("gun-empty", { own: true, gain: .6 });
   /* Events the rules already send, and the cue each plays. */
   const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs",
     wirecut: "wire-cut", ladyscreams: "lady-scream", danced: "lady-step", mareshatters: "mare-shatter", louder: "choir-louder", inside: "swallowed-inside", rattle: "bones-rattle", cataswallowed: "swallower-shut" };
   // only where a generated take exists (GENERATED); a name with no file plays nothing anyway
-  Object.assign(EVENTS, { thingdies: "thing-dies", buriedies: "buried-dies", catadies: "cataphile-dies", acolytedies: "acolyte-dies", priestdies: "priest-dies", hooddies: "hooded-dies", catahit: "cataphile-hit", loading: "reload", threw: "throw", marecomes: "mare-comes", mareoff: "mare-off", mareran: "mare-off", wispturns: "wisp-turns", glimpse: "thing-flees", optouch: "operator-touch", in: "manhole" });
+  Object.assign(EVENTS, { thingdies: "thing-dies", buriedies: "buried-dies", catadies: "cataphile-dies", acolytedies: "acolyte-dies", priestdies: "priest-dies", hooddies: "hooded-dies", catahit: "cataphile-hit", loading: "reload", threw: "throw", marecomes: "mare-comes", mareoff: "mare-off", mareran: "mare-off", wispturns: "wisp-turns", glimpse: "thing-flees", optouch: "operator-touch", in: "manhole", click: "gun-empty" });
   Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
 
   /* One AudioContext, unlocked in a real gesture. Decoded files are shared, voices

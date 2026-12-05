@@ -1302,7 +1302,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     take from AI-SOUND-BRIEF.md when one exists and the nearest recording until then.
   - *The letter* gains Garnier's line about what his friend said at the end ("Mind the locks … He hears every one."),
     drafted by Claude at Ric's word, his to change.
-  - *Generated takes* (AI-SOUND-BRIEF.md, Ric: "Straight in" for the playtest): forty-four ElevenLabs takes (with AI-SOUND-BRIEF batch C, and fifteen of batch D hung on the events in `EVENTS`), one each (the skeletons rising, screaming, striking, falling apart and clicking their jaws as they get up included), live
+  - *Generated takes* (AI-SOUND-BRIEF.md, Ric: "Straight in" for the playtest): forty-six ElevenLabs takes (the King's step-and-drag and the empty gun's click among them) (with AI-SOUND-BRIEF batch C, and fifteen of batch D hung on the events in `EVENTS`), one each (the skeletons rising, screaming, striking, falling apart and clicking their jaws as they get up included), live
     in `sounds/generated/` and are listed in `GENERATED` in `sounds.js`, apart from the recordings' `edits.json`
     (sounds.test.mjs checks each is there). Credited with their prompts in `sounds/CREDITS.md`. Retakes are by Ric's ear.
 

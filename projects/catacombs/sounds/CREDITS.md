@@ -175,3 +175,5 @@ Not recordings: each was generated from the text prompt below with ElevenLabs' S
 | `thing-flees-1.wav` | 2 s | A large creature scrambling away fast on stone, claws scraping, hiss |
 | `operator-touch-1.wav` | 2 s | A telephone line crackling with a loud electric snap and a burst of static, jolting |
 | `manhole-1.wav` | 3 s | A heavy cast-iron manhole cover dragged aside on a street at night, iron grinding on stone |
+| `king-step-1.wav` | 2 s | One slow footstep of a skeleton on a stone floor, a dry bone foot set down, then rotten cloth and a bony foot dragging behind it, close, no voice |
+| `gun-empty-1.wav` | 1 s | Pulling the trigger on an empty old revolver, dry metallic click, close |

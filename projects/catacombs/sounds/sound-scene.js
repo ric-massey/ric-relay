@@ -83,8 +83,8 @@
         const travelled = old && Number.isFinite(m.gait) ? Math.max(0, m.gait - old.gait) : moved;
         let carry = (old ? old.carry : 0) + (travelled < 4 ? travelled : 0);
         const movedNow = travelled > .0001 && travelled < 4;
-        const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
-        const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : .72;
+        const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: m.king ? "king-step" : "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
+        const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : m.king ? 1.1 : .72;   // the King: a step and a drag
         if (foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
           carry %= stride;
