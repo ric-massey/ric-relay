@@ -664,7 +664,7 @@
        near too long he goes (`menace`), and comes back. He cannot be killed: a blow puts him down a few seconds. The
        first time he reaches somebody is his jump scare, once. If the carrier dies he goes to the crown and takes it home
        (crown.js `carried`). */
-    const KING = { stalk: .95, rush: 2.3, hear: 18, see: 9, menace: 24, away: [35, 70], back: [18, 40], lose: 55, follow: 16, reach: .6, rest: 1.5, halt: 1, every: 1.5 };
+    const KING = { glint: 14, stalk: .95, rush: 2.3, hear: 18, see: 9, menace: 24, away: [35, 70], back: [18, 40], lose: 55, follow: 16, reach: .6, rest: 1.5, halt: 1, every: 1.5 };
     const holder = () => w.players.find(q => !q.out && !q.dead && q.bag.some(t => t.what === "crown"));
     function kingHunt(x, y, home) {
       for (let i = state.bones.length; i--;) if (state.bones[i].king) state.bones.splice(i, 1);
@@ -694,6 +694,7 @@
         const came = b.level !== h.level; Object.assign(b, { level: h.level, x: at[1], y: at[2], phase: "stalk", t: 0, menace: 0, path: [], think: 0, hot: -1e9 });
         events.push({ type: came ? "kingclimbs" : "kingnear", level: b.level, x: b.x, y: b.y, who: h.id }); return;
       }
+      if (h.climb && !b.rung && b.phase !== "off" && Math.hypot(h.x - b.x, h.y - b.y) < 30) { b.rung = true; events.push({ type: "kingrungs", who: h.id, level: h.level, x: h.x, y: h.y }); }
       if (h.level !== b.level) { gone(KING.follow); return; }
       const d = Math.hypot(h.x - b.x, h.y - b.y);
       if (d > KING.lose) { gone(8); return; }
@@ -701,7 +702,8 @@
       if (d < 15) b.menace += dt;
       if (b.menace > KING.menace) { Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); return; }
       const n = h.hit > 0 ? null : noise(h);
-      if ((n === "run" && d < KING.hear) || (d < KING.see && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
+      const lit = h.lamp || (h.use && h.bag.some(t => t.id === h.use && t.lit));   // the crown glints in your own light, and he sees it farther
+      if ((n === "run" && d < KING.hear) || (d < (lit ? KING.glint : KING.see) && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
       const fast = now() - b.hot < 4 ? Math.min(KING.rush, MOBS.cataphile.slower * w.topSpeed(h)) : KING.stalk;
       if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
       if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {

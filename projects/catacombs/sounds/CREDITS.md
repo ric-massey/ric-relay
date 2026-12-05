@@ -177,3 +177,26 @@ Not recordings: each was generated from the text prompt below with ElevenLabs' S
 | `manhole-1.wav` | 3 s | A heavy cast-iron manhole cover dragged aside on a street at night, iron grinding on stone |
 | `king-step-1.wav` | 2 s | One slow footstep of a skeleton on a stone floor, a dry bone foot set down, then rotten cloth and a bony foot dragging behind it, close, no voice |
 | `gun-empty-1.wav` | 1 s | Pulling the trigger on an empty old revolver, dry metallic click, close |
+| `hurt-1.wav` | 1 s | A man grunting in sudden pain, sharp, no words |
+| `knocked-down-1.wav` | 1.5 s | A man knocked off his feet onto a stone floor, heavy fall, breath knocked out, gear rattling |
+| `get-up-1.wav` | 2 s | A man getting up off a stone floor, grunt, boots scraping, gear settling |
+| `lantern-lit-1.wav` | 2 s | An oil lantern lit from a match, small whoomph of the wick catching and the glass chimney clicking shut |
+| `hooded-sting-1.wav` | 1.5 s | A sudden low drone and muffled chant swell, horror sting, no words |
+| `lady-sting-1.wav` | 2 s | A cold breath of air and a soft distant female wail rising, ghostly sting, no words |
+| `body-fall-1.wav` | 2 s | A man's body falling onto a stone floor, heavy thud, gear and a backpack hitting stone |
+| `punch-1.wav` | 1 s | A hard punch landing on a body, dull meaty thud |
+| `swing-1.wav` | 1 s | A heavy weapon swung hard through the air, deep whoosh |
+| `grit-1.wav` | 2 s | Small grit and sand trickling down a rock wall, close and quiet |
+| `squeeze-exhale-1.wav` | 2 s | One controlled exhale by a man squeezing through a tight rock gap, strained, close, no voice |
+| `pack-walk-1.wav` | 4 s loop | A canvas backpack with straps and buckles moving on someone's back while walking, soft rustle |
+| `pack-run-1.wav` | 4 s loop | A canvas backpack bouncing on a runner's back, straps and buckles jostling |
+| `plaque-stone-1.wav` | 1.5 s | A carved stone letter block pushed into a rubble wall, heavy stone sliding in and settling with a dull knock |
+| `skull-tap-1.wav` | 1 s | Fingers pressing a skull set in a wall of skulls, dry hollow bone knock, a little grit |
+| `pistol-shot-1.wav` | 2 s | A single shot from an old pistol in a stone tunnel, sharp crack with a short echo |
+| `rifle-shot-1.wav` | 2 s | A single shot from an old bolt-action rifle in a stone tunnel, louder deep crack and long echo |
+| `revolver-shot-1.wav` | 2 s | A single shot from an old revolver in a stone tunnel, heavy crack, short echo |
+| `hit-blade-1.wav` | 1 s | A knife or hatchet slashing into a body, quick wet cut |
+| `hit-blunt-1.wav` | 1 s | A wooden bat or iron crowbar hitting a body hard, heavy thud with a crack |
+| `hit-sledge-1.wav` | 1.5 s | A sledgehammer smashing into a body, huge heavy impact, the man thrown to the floor |
+| `water-flow-1.wav` | 5 s loop | Water running steadily along a channel in a stone tunnel, quiet trickle and gurgle, some distance away |
+| `skeleton-idle-1.wav` | 3 s loop | A standing skeleton swaying, faint irregular clicks of loose bones and a jaw chattering, close |

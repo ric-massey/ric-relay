@@ -638,7 +638,10 @@
       const skel = (o, sx = 0, sy = 0, a0 = 0) => { const c = Math.cos(a0), q = Math.sin(a0), P = (x, y) => [sx + x * c - y * q, sy + x * q + y * c], L = (a, b, x2, y2, r) => { const u = P(a, b), v = P(x2, y2); cap(u[0], u[1], v[0], v[1], r, BONE); };
         const sk = P(.68, (o.s - .5) * .1); oval(sk[0], sk[1], .1, .085, BONE); const e1 = P(.7, -.03), e2 = P(.7, .03); oval(e1[0], e1[1], .02, .017, BLK, false); oval(e2[0], e2[1], .02, .017, BLK, false);
         L(.55, 0, .02, 0, .016); for (let r2 = 0; r2 < 5; r2++) { L(.48 - r2 * .07, 0, .42 - r2 * .07, -.13, .011); L(.48 - r2 * .07, 0, .42 - r2 * .07, .13, .011); }
-        L(.0, -.1, .0, .1, .03); const sw = (o.s - .5) * .5; L(.5, -.1, .26, -.3 - sw, .016); L(.26, -.3 - sw, .05, -.36, .014); L(.5, .1, .3, .32, .016); L(.3, .32, .1, .28 + sw * .5, .014);
+        L(.0, -.1, .0, .1, .03); const sw = (o.s - .5) * .5;
+        // `reach`: both arms out past the skull, the fingers' last bones scattered beyond them (the third gravedigger, ground.js)
+        if (o.reach) { L(.5, -.1, .78, -.2, .016); L(.78, -.2, 1.02, -.16, .014); L(.5, .1, .8, .17, .016); L(.8, .17, 1.06, .22, .014); for (const [x, y] of [[1.1, -.18], [1.13, -.13], [1.14, .2], [1.12, .26]]) { const u = P(x, y); oval(u[0], u[1], .012, .012, BONE, false); } }
+        else { L(.5, -.1, .26, -.3 - sw, .016); L(.26, -.3 - sw, .05, -.36, .014); L(.5, .1, .3, .32, .016); L(.3, .32, .1, .28 + sw * .5, .014); }
         L(0, -.08, -.42, -.14, .02); L(-.42, -.14, -.82, -.1 - sw * .3, .017); L(0, .08, -.42, .16 + sw * .4, .02); L(-.42, .16 + sw * .4, -.8, .22, .017); if (o.s > .7) { const r = P(-.95, -.4); oval(r[0], r[1], .03, .03, BONE, false); } };
       return {
         mattress: (o) => { const F = pickR(o.s, FABRICS); box(0, 0, .98, .45, .06, [[F[0][0] * .9, F[0][1] * .9, F[0][2] * .9], F[1], F[2]].map(c => c.map(v => v * .85 + 20))); for (let n = -6; n <= 6; n++) for (let m2 = -2; m2 <= 2; m2++) oval(n * .14, m2 * .16, .008, .008, F, false); if (o.s > .4) box(.7, (o.s - .5) * .2, .16, .22, .06, CLOTH); if (o.s > .6) cap(-.7, .3, .1, -.2, .14, pickR(o.s * 7, FABRICS)); },
@@ -651,7 +654,9 @@
         rags: (o) => scatter(o, 3, (a, r, i) => oval(Math.cos(a) * r * .2, Math.sin(a) * r * .2, .1, .07, pickR(o.s * 11 + i, FABRICS), false)),
         rubble: (o) => scatter(o, 5 + Math.floor(o.s * 8), (a, r, i) => { const z = .03 + .07 * hh(i, o.s * 99 | 0); rbox(Math.cos(a) * r * .45, Math.sin(a) * r * .45, z, z * .8, z * .3, a, ST); }),
         // long bones a hand thick with their knuckle ends, and a skull among every few: pale enough to read as bone, not gravel
-        bones: (o) => scatter(o, 5 + Math.floor(o.s * 6), (a, r, i) => { const x = Math.cos(a) * r * .6, y = Math.sin(a) * r * .6, b2 = hh(i, 5) * 6.28, l2 = .26 + .2 * hh(i, 6), x2 = x + Math.cos(b2) * l2, y2 = y + Math.sin(b2) * l2;
+        // the third gravedigger lies whole, face down, reaching toward the way out, with marks scraped in the floor past
+        // his hands (docs/HORROR.md: he was not resting when it happened)
+        bones: (o) => o.whole ? (() => { skel({ ...o, reach: true }); for (let i = 0; i < 4; i++) cap(1.18 + i * .05, -.22 + i * .14, 1.42 + i * .03, -.26 + i * .15, .008, STD, false); })() : scatter(o, 5 + Math.floor(o.s * 6), (a, r, i) => { const x = Math.cos(a) * r * .6, y = Math.sin(a) * r * .6, b2 = hh(i, 5) * 6.28, l2 = .26 + .2 * hh(i, 6), x2 = x + Math.cos(b2) * l2, y2 = y + Math.sin(b2) * l2;
           if (i % 4 === 1) { oval(x, y, .1, .085, BONE); oval(x + .035, y - .03, .022, .018, BLK, false); oval(x + .035, y + .03, .022, .018, BLK, false); return; }
           cap(x, y, x2, y2, .03, BONE); oval(x, y, .035, .035, BONE); oval(x2, y2, .035, .035, BONE); }),
         skull: () => { oval(0, 0, .1, .085, BONE); oval(.03, -.03, .02, .017, BLK, false); oval(.03, .03, .02, .017, BLK, false); oval(.08, 0, .01, .014, BLK, false); },

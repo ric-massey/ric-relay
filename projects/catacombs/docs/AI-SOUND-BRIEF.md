@@ -18,6 +18,14 @@ found by reading the code (`rules/` events, `sounds/sounds.js` cues, `sounds/sou
 on the listening page and picked a take. A new cue for a silent event also needs one line wiring
 it in `sounds/sounds.js`. The **Hangs on** column says which event or phase to wire it to.
 
+## Status (2026-12-04, evening)
+
+Generated through the API directly (the MCP server did not connect that session), and wired straight into play for a
+playtest at Ric's word: batches A (but `skeleton-walk` as a multi-step take only on the glimpse, and no `skeleton-run`),
+B, C, D, F (not `chest-open`), G (`crawl` and `coat-scrape` made but not wired: crawling and squeezing share one drag by
+Ric's earlier call), and G2. Not made: batch E (footsteps) and H (exit music). The README's "The scarier King's Crown"
+lists where each is wired.
+
 ## Setup (done 2026-12-04)
 
 - The server is ElevenLabs' official `elevenlabs-mcp`, installed with `uv tool install`. It runs

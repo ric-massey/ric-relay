@@ -808,7 +808,9 @@
           const sdf = (x, y) => { const [u, v] = UV(A, x, y); return Math.min(cap(u, v, h - .3, 0, 3.4, 0, .52), boxd(u, v, 5.3, 0, 2.0, 1.7), cap(u, v, 7, .9, 12, .9, .52), cap(u, v, 12, .9, 24.2, 4, .52), boxd(u, v, 26.5, 4, 3, 2.5), dens(u, v)) + wob(x, y); };
           const zone = (x, y) => { const [u, v] = UV(A, x, y); return sq(u - 19.7, v - 3.75, 18.3, 10.25, .5); };
           const things = heaps.map(([u, v], k) => { const q = W(A, u, v); return make("bones", q[0], q[1], k * 1.3, "heap" + k, { heap: k, search: "heap" }); });
-          ends.forEach(([u, v], k) => { const q = W(A, u, v); things.push(make("bones", q[0], q[1], k * 2.1 + .4, "den" + k, { den: k, whole: true, search: "heap" })); });
+          /* he lies face down with his head toward the way he came, as if he was going back out when it happened (docs/HORROR.md:
+             nothing says how he died, but he was not resting) */
+          ends.forEach(([u, v], k) => { const q = W(A, u, v), b = DENS[k][DENS[k].length - 2], q0 = W(A, b[0], b[1]); things.push(make("bones", q[0], q[1], Math.atan2(q0[1] - q[1], q0[0] - q[0]), "den" + k, { den: k, whole: true, search: "heap" })); });
           const ch = W(A, 6.6, -1.05); things.push(make("chest", ch[0], ch[1], Math.atan2(A.dy, A.dx) + Math.PI, "chest", { search: "chest" }));
           const c0 = W(A, 8.1, .9), c1 = W(A, 10.9, .9);
           o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 23, b: bb(A, 0, -7, 39, 15), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A, dens: DENS.map(d => d.map(([u, v]) => W(A, u, v))),

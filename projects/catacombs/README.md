@@ -1302,9 +1302,22 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     take from AI-SOUND-BRIEF.md when one exists and the nearest recording until then.
   - *The letter* gains Garnier's line about what his friend said at the end ("Mind the locks … He hears every one."),
     drafted by Claude at Ric's word, his to change.
-  - *Generated takes* (AI-SOUND-BRIEF.md, Ric: "Straight in" for the playtest): forty-six ElevenLabs takes (the King's step-and-drag and the empty gun's click among them) (with AI-SOUND-BRIEF batch C, and fifteen of batch D hung on the events in `EVENTS`), one each (the skeletons rising, screaming, striking, falling apart and clicking their jaws as they get up included), live
-    in `sounds/generated/` and are listed in `GENERATED` in `sounds.js`, apart from the recordings' `edits.json`
-    (sounds.test.mjs checks each is there). Credited with their prompts in `sounds/CREDITS.md`. Retakes are by Ric's ear.
+  - *Generated takes* (AI-SOUND-BRIEF.md, Ric: "Straight in" for the playtest): 69 ElevenLabs takes, one each, in
+    `sounds/generated/`, listed in `GENERATED` in `sounds.js` apart from the recordings' `edits.json` (`RECORDED` is
+    the build's list, which `sounds.test.mjs` holds to `edits.json`; each generated file is checked to be there).
+    Five replace weak recordings (`body-fall`, `punch`, `swing`, `grit`, `hurt`). Each weapon hits with its own sound
+    (`impact` by the striker's `arm`), each gun fires its own (a hooded man's is the rifle), the plaque's stones and
+    the wall's skulls knock when pressed, the pack rustles while you walk, running water flows where the floor is
+    water, a skeleton standing near clicks, and the hooded men's and White Lady's close-ups have stings. Not wired, by
+    Ric's earlier call that crawling and squeezing share one drag: `crawl` and `coat-scrape` (made, in the gitignored
+    downloads). Not made: the footsteps (batch E, so the feel of walking does not change without Ric listening),
+    `skeleton-run`, `chest-open` (the chest waits on his pick) and the exit music. Credited with prompts in
+    `sounds/CREDITS.md`. Retakes are by Ric's ear.
+  - *Later the same day*: the confession's lines turn sideways toward him ("Shut it behind you", "He swore the knocking
+    was the water", "Take nothing from him"), the last letter asks whether the coffin was empty when you left, the third
+    man lies whole and face down reaching for the way out with marks scraped past his hands (`reach` in `person2d.js`,
+    his angle in `ground.js`), the King sees the crown 14 m off by your own light (9 m in the dark), and once a crown,
+    climbing with it while he is near, you hear rungs below yours (`kingrungs`). All drafted by Claude, Ric's to change.
 
 `test/crown.test.mjs` plays all of it through the rules and floods the open ground to prove the hidden way, the
 cellar and the crypt can be walked into: on the day it was built the way stopped 0.4 m short of the cellar, and only a

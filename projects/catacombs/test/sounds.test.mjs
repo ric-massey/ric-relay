@@ -55,7 +55,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 }
 {
   const { S } = setup(), edits = JSON.parse(readFileSync(at('sounds/edits.json')));
-  const files = Object.values(S.FILES).flat().filter(f => !f.startsWith('generated/'));
+  const files = Object.values(S.RECORDED || S.FILES).flat();
   // ElevenLabs takes (AI-SOUND-BRIEF.md) live apart from the recordings' edits: each one listed is there
   for (const f of Object.values(S.FILES).flat().filter(f => f.startsWith('generated/'))) assert(readdirSync(at('sounds/generated/')).includes(f.slice(10)), f);
   assert.equal(files.length, 221);

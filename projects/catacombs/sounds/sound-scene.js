@@ -52,6 +52,9 @@
         if (time - dripAt >= gap) { audio.play("water-drips", null, null, p.level, wet ? .7 : .25); dripAt = time; }
         if (p.climb) local("shaft-air", .6);
         if ((p.crawl || p.squeeze) && p.speed > .03) local("crawl-drag", .6);
+        // the pack on your back while you walk or run, very quiet; running water where the floor is water
+        else if (p.speed > .9 && !p.climb) local(p.speed > 2 ? "pack-run" : "pack-walk", .8);
+        if (floor === "water") local("water-flow", 1);
         // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
         // This local listening state never changes the world or spends its seeded dice.
         const pool = carried ? [] : music.filter(t => t.floors.includes(p.level));
@@ -94,6 +97,7 @@
         if (attacked) { const name = { thing: "thing-attack", buried: "buried-attack", bones: "skeleton-attack", demon: "demon-attack" }[kind]; if (name) point(name, m); }
         // skeletons: they go to pieces when struck, and click their jaws when they get up to come on again
         if (kind === "bones" && changed && phase === "down") point("skeleton-collapse", m);
+        if (kind === "bones" && !movedNow && phase !== "off" && phase !== "down" && Math.hypot(m.x - p.x, m.y - p.y) < 7) loop("skeleton-idle", m, id + ":idle", .8);
         if (kind === "bones" && changed && old.phase === "down") point("jaw-clack", m);
         if (kind === "thing" && phase !== "gone" && movedNow) loop("thing-breath", m, id + ":breath", .4);
         if (kind === "buried") {
@@ -151,7 +155,7 @@
       const warning = (state.dust || []).find(d => d.rattle && d.level === p.level && time - d.t < .2 && Math.hypot(p.x - d.x, p.y - d.y) < 10);
       if (warning && time - rattleAt > .35) { point("bones-rattle", warning, .5); rattleAt = time; }
       for (const c of state.candles || []) if (c.level === p.level && time >= c.out && !previous.has(c)) { if (time - c.out < .2) point("flame-out", c, .5); previous.set(c, {}); }
-      for (const shot of state.shots || []) if (!previous.has(shot)) { point("gunshot", shot); previous.set(shot, {}); }
+      for (const shot of state.shots || []) if (!previous.has(shot)) { const by = shot.who != null && world.players && world.players.find(q => q.id === shot.who), arm = by ? by.arm : "rifle"; point(["pistol", "rifle", "revolver"].includes(arm) ? arm + "-shot" : "gunshot", shot); previous.set(shot, {}); }
       for (const m of state.mares || []) if (m.run === p.id && !m.kill) { const n = Math.floor((time - m.t) / .23), old = previous.get(m); if (!old || n !== old.note) point("mare-step", m); previous.set(m, { note: n }); }
       for (const m of state.wisps || []) if (m.who === p.id && m.phase === "light") { const n = Math.floor(time / .7), old = previous.get(m); if (old && old.note !== n && p.speed > .3) point("wisp-step", m, .45); previous.set(m, { note: n }); }
       // `mobs.seat()` initializes districts on first call. Never call it from

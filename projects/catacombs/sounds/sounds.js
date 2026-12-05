@@ -76,9 +76,11 @@
   files("rung", 3); files("tin-land", 2); files("cloth", 2);
   /* Generated with ElevenLabs Sound Effects (docs/AI-SOUND-BRIEF.md, 2026-12-04, Ric: "Straight in" for the playtest):
      one take each, wired into play before Ric has picked; prompts in sounds/CREDITS.md and the gitignored log.json. */
-  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty", "knocked-down", "get-up", "lantern-lit", "hooded-sting", "lady-sting", "body-fall", "punch", "swing", "grit", "hurt", "squeeze-exhale", "pack-walk", "pack-run", "plaque-stone", "skull-tap", "pistol-shot", "rifle-shot", "revolver-shot", "hit-blade", "hit-blunt", "hit-sledge", "water-flow", "skeleton-idle"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
+  // the recordings as the build made them, before a generated take replaces a weak one (body-fall, punch, swing, grit, hurt)
+  const RECORDED = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, v.slice()]));
   Object.assign(FILES, GENERATED);
   for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: .45 };
   const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
@@ -120,12 +122,16 @@
   // AI-SOUND-BRIEF.md batch D: events that had no sound (2026-12-04)
   configure("mare-comes mare-off operator-touch wisp-turns manhole reload throw", { own: true, gain: .55 });
   configure("thing-dies buried-dies priest-dies", { far: 30, gain: .65, tail: true }); configure("cataphile-dies acolyte-dies hooded-dies cataphile-hit thing-flees", { far: 20, gain: .6, tail: true });
+  configure("knocked-down get-up squeeze-exhale lantern-lit", { own: true, gain: .5 }); configure("hooded-sting lady-sting", { own: true, gain: .6, critical: true });
+  configure("pack-walk pack-run water-flow", { own: true, loop: true, gain: .12 }); configure("skeleton-idle", { loop: true, far: 7, gain: .35 });
+  configure("plaque-stone skull-tap", { far: 8, gain: .6 }); configure("pistol-shot rifle-shot revolver-shot", { far: 100, gain: .65, tail: true });
+  configure("hit-blade hit-blunt hit-sledge", { far: 12, gain: .6, tail: true });
   configure("king-step", { far: 18, gain: .7 }); configure("gun-empty", { own: true, gain: .6 });
   /* Events the rules already send, and the cue each plays. */
   const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs",
     wirecut: "wire-cut", ladyscreams: "lady-scream", danced: "lady-step", mareshatters: "mare-shatter", louder: "choir-louder", inside: "swallowed-inside", rattle: "bones-rattle", cataswallowed: "swallower-shut" };
   // only where a generated take exists (GENERATED); a name with no file plays nothing anyway
-  Object.assign(EVENTS, { thingdies: "thing-dies", buriedies: "buried-dies", catadies: "cataphile-dies", acolytedies: "acolyte-dies", priestdies: "priest-dies", hooddies: "hooded-dies", catahit: "cataphile-hit", loading: "reload", threw: "throw", marecomes: "mare-comes", mareoff: "mare-off", mareran: "mare-off", wispturns: "wisp-turns", glimpse: "thing-flees", optouch: "operator-touch", in: "manhole", click: "gun-empty" });
+  Object.assign(EVENTS, { thingdies: "thing-dies", buriedies: "buried-dies", catadies: "cataphile-dies", acolytedies: "acolyte-dies", priestdies: "priest-dies", hooddies: "hooded-dies", catahit: "cataphile-hit", loading: "reload", threw: "throw", marecomes: "mare-comes", mareoff: "mare-off", mareran: "mare-off", wispturns: "wisp-turns", glimpse: "thing-flees", optouch: "operator-touch", in: "manhole", click: "gun-empty", felled: "knocked-down", up: "get-up" });
   Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
 
   /* One AudioContext, unlocked in a real gesture. Decoded files are shared, voices
@@ -260,18 +266,19 @@
         return;
       }
       if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }
-      if (e.type === "impact") { play((e.targets || []).includes("bones") ? "bones-rattle" : "punch", e.x, e.y, e.level); if ((e.targets || []).includes("acolyte")) play("acolyte-scream", e.x, e.y, e.level, .65); return; }
+      if (e.type === "impact") { const by = world.players.find(q => q.id === e.who), arm = by && by.arm, hit = !arm ? "punch" : ["knife", "hatchet"].includes(arm) ? "hit-blade" : arm === "sledge" ? "hit-sledge" : "hit-blunt";
+        play((e.targets || []).includes("bones") ? "bones-rattle" : FILES[hit] ? hit : "punch", e.x, e.y, e.level); if ((e.targets || []).includes("acolyte")) play("acolyte-scream", e.x, e.y, e.level, .65); return; }
       if (e.type === "readerdies") { play("punch", e.x, e.y, e.level); return; }
       // the King's Crown (crown.js): a wrong skull rattles the wall, the plaque's stone grinds, the slab and the lid move
-      if (e.type === "rattle" && e.r) { play("bones-rattle", e.x, e.y, e.level); return; }
+      if (e.type === "rattle" && e.r) { play("skull-tap", e.x, e.y, e.level); later(250, () => play("bones-rattle", e.x, e.y, e.level)); return; }
       // a wrong letter on the Rue d'Enfer plaque: one bell and nothing else; the second wrong is the stone grinding as he comes out
-      if (e.type === "plaquebell") { play("priest-bell", e.x, e.y, e.level, .8); return; }
+      if (e.type === "plaquebell") { play("plaque-stone", e.x, e.y, e.level); later(500, () => play("priest-bell", e.x, e.y, e.level, .8)); return; }
       /* docs/HORROR.md (built 2026-12-04): the King. A generated take plays where there is one (AI-SOUND-BRIEF.md), the
          nearest recording we had until then where there is not (`or`). Every one-time cue here happens once a crown. */
       const or = (a, b) => FILES[a] ? a : b, later = (ms, f) => setTimeout(f, ms);
       if (e.type === "lid") { play(or("lid-push", "stone-grind"), e.x, e.y, e.level, 1.2); return; }
-      if (e.type === "niche") { play(or("niche-open", "stone-grind"), e.x, e.y, e.level); return; }
-      if (e.type === "slab") { play(or("slab-open", "stone-grind"), e.x, e.y, e.level); return; }
+      if (e.type === "niche") { play("skull-tap", e.x, e.y, e.level); later(300, () => play(or("niche-open", "stone-grind"), e.x, e.y, e.level)); return; }
+      if (e.type === "slab") { play("plaque-stone", null, null, e.level, .6); later(500, () => play(or("slab-open", "stone-grind"), e.x, e.y, e.level)); return; }
       if (e.type === "catches") { play(or("catches-turn", "stone-grind"), e.x, e.y, e.level, .6); return; }
       if (e.type === "bonedoor") { play(or("bone-door", "bones-rattle"), e.x, e.y, e.level); return; }
       // each lock answered from below, closer and deeper: four seconds of nothing, then a thud far down; then three knocks
@@ -292,6 +299,8 @@
       if (e.type === "kingout") { later(3500, () => play(or("wall-rattle", "bones-rattle"), e.tx, e.ty, e.level, .9)); return; }
       if (e.type === "kingnear") { if (e.level === 0) play(or("wall-rattle", "bones-rattle"), e.x, e.y, e.level, .8); return; }
       // he followed you up a shaft: rungs below yours, out of step
+      // once: climbing with the crown, rungs below yours, out of step with you
+      if (e.type === "kingrungs") { if (e.who === p.id) [900, 1700, 2600, 3200, 4300].forEach(t => later(t, () => play("rung", p.x, p.y + .5, p.level, .7))); return; }
       if (e.type === "kingclimbs") { [0, 700, 1500, 2100].forEach(t => later(t, () => play("rung", e.x, e.y, e.level, .8))); return; }
       if (e.type === "kingsees") { play(or("skeleton-scream", "bones-rattle"), e.x, e.y, e.level, .8); return; }
       // he took the crown home: wherever you are on floor 3, far off, the lid grinding shut
@@ -307,11 +316,13 @@
       if (e.type === "squeeze" || e.type === "crawl") return;
       const actions = { hurt: "hurt", killed: "body-fall", patched: "bandage", chalked: "chalk-draw", swing: "swing", drank: "drink", swallowed: "gasp", sickblood: "gasp", totem: "cross-turn", sealed: "wax-melt" };
       if (actions[e.type]) play(actions[e.type]);
+      if (e.type === "lit" && e.what === "lantern") play("lantern-lit");
+      if (e.type === "squeeze" && e.on) play("squeeze-exhale");
       // HORROR.md: the crown is silent, and clinks only when it is jolted (a blow, a fall), never on a step
-      if (["hurt", "struck", "fell"].includes(e.type) && (p.bag || []).some(t => t.what === "crown")) play(FILES["crown-clink"] ? "crown-clink" : "item-metal", null, null, null, .5);
+      if (["hurt", "felled"].includes(e.type) && (p.bag || []).some(t => t.what === "crown")) play(FILES["crown-clink"] ? "crown-clink" : "item-metal", null, null, null, .5);
       if (e.type === "searching") play(["chest", "crate"].includes(e.what) ? "search-wood" : ["barrel", "bucket", "cart", "ankou"].includes(e.what) ? "search-metal" : e.what === "skeleton" ? "search-bones" : e.what === "trash" ? "search-trash" : "search-cloth");
       if (["took", "got", "put"].includes(e.type)) play(["can", "cup", "bar", "pick", "knife", "hatchet", "crowbar"].includes(e.what) ? "item-metal" : e.what === "bottle" ? "item-glass" : "cloth");
-      if (e.type === "closeup") { const close = { 54: "thing-attack", 50: "buried-attack", 51: "swallower-shut", 52: "wax-melt", 45: "bones-rattle", 15: "bones-rattle", 22: "scythe", 21: "washer-grab", 46: "demon-attack", 16: "choir-scream", 47: "gasp", 53: "punch" }; if (close[e.n]) play(close[e.n]); }
+      if (e.type === "closeup") { const close = { 8: "hooded-sting", 20: "lady-sting", 54: "thing-attack", 50: "buried-attack", 51: "swallower-shut", 52: "wax-melt", 45: "bones-rattle", 15: "bones-rattle", 22: "scythe", 21: "washer-grab", 46: "demon-attack", 16: "choir-scream", 47: "gasp", 53: "punch" }; if (close[e.n]) play(close[e.n]); }
       if (e.type === "small" && e.what === "breath") play("gasp");
       if (e.type === "prank" && e.what === "light") play("light-switch");
     }
@@ -325,5 +336,5 @@
     function readScene(world, dt) { observedWorld = world; if (titleOn) { keep([]); return; } if (scene) scene.read(world, dt); }
     return { play, keep, tick, event, unlock, stop, active, setVolume, title, scene: readScene, S: { CUES, FILES, EVENTS } };
   }
-  root.CatacombsSounds = { CUES, FILES, GENERATED, EVENTS, create };
+  root.CatacombsSounds = { CUES, FILES, RECORDED, GENERATED, EVENTS, create };
 })(typeof self !== "undefined" ? self : this);

@@ -36,11 +36,11 @@
   const RIDDLE = ["Clothe a flame in what the fallen spilled.", "Seek the forest’s colour on the barren stone.", "Follow the journey that outlived its traveller.", "Stop where the traveller did."];
   /* {0}, {1} and {2} are the three men's first names in this game (`said`). */
   const LINES = {
-    wall: "{0}'s wall: opened. A note in his marks. The cipher key is on this page.",
+    wall: "{0}'s wall: opened. A note in his marks. The cipher key is on this page. Shut it behind you, {0} said, every time.",
     note: "{0}'s note: \"Rue d'Enfer, one floor down.\"",
-    plaque: "{1}'s plaque: opened.",
+    plaque: "{1}'s plaque: opened. He swore the knocking was the water.",
     chest: "{1}'s chest: \"" + RIDDLE.join(" ") + "\"",
-    map: "Where the three lines cross." };
+    map: "Where the three lines cross. Take nothing from him." };
   const T = { rattle: 20, grind: 30, near: 12, read: 3, red: 2.4, reach: 1.6, fit: 6, home: 15, push: 1.8, grab: 1.4 };   // push, grab: s he stands to the lid and to the crown
 
   function create(w) {
