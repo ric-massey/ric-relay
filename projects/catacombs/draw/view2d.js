@@ -23,7 +23,11 @@ vec3 stones(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-
 float bayer(vec2 p){p=mod(floor(p),4.);vec2 q=floor(p*.5),r=mod(p,2.);float f1=mod(2.*r.x+3.*r.y-4.*r.x*r.y,4.);float f2=mod(2.*q.x+3.*q.y-4.*q.x*q.y,4.);return (4.*f1+f2+.5)/16.;}
 /* Can light get from a to b? The last hand's breadth before a wall is not
    asked about, or a wall at a shallow angle would hide behind its own face. */
-float shade(vec2 a,vec2 b,float slack){vec2 v=b-a;float L=length(v);if(L<.05)return 1.;v/=L;float t=.06,s=1.,end=L-slack;for(int i=0;i<56;i++){if(t>=end)break;float d=D(a+v*t);if(d<-.015)return 0.;s=min(s,(d+.015)*30.);t+=max(.03,d*.8);}return t>=end?s:0.;}
+/* Something low (kind 12, the King's coffin) is not there to the eye or to a light: it lies on the ground, so it throws
+   no shadow at all, rim included (Ric, 2026-12-04: "you need to see the other side of the coffin", then "flashlight
+   should jkust make thigs brighter. not make shadows ... just shorten the coffin pretend its on the cground"). */
+bool low(vec2 q){float e=.09;return abs(kind(q)-12.)<.5||abs(kind(q+vec2(e,0))-12.)<.5||abs(kind(q-vec2(e,0))-12.)<.5||abs(kind(q+vec2(0,e))-12.)<.5||abs(kind(q-vec2(0,e))-12.)<.5;}
+float shade(vec2 a,vec2 b,float slack){vec2 v=b-a;float L=length(v);if(L<.05)return 1.;v/=L;float t=.06,s=1.,end=L-slack;for(int i=0;i<64;i++){if(t>=end)break;vec2 q=a+v*t;float d=D(q);if(d<.06&&low(q)){t+=.1;continue;}if(d<-.015)return 0.;s=min(s,(d+.015)*30.);t+=max(.03,d*.8);}return t>=end?s:0.;}
 /* a light that is not the flashlight: a candle flickers on its own, a television jumps, an oil lantern (4) flickers a little,
    and the red candle (5) flickers like a candle, red (redDim in core.js, Ric 2026-12-04) */
 /* another player's flashlight (Ric, 2026-12-03: "my light needs to be seen by the other player"): the same beam as his
@@ -47,7 +51,7 @@ vec4 zone(vec2 w){ w+=vec2((ns(w*.7+5.)-.5)*3.+ns(w*2.9+vec2(0.,8.))-.5,(ns(w*.7
 void main(){
   vec2 cell=vec2(floor(gl_FragCoord.x),floor(res.y-gl_FragCoord.y)), w=at0+(cell+.5)*M; float d=D(w);
   if(shut<=0.||-d>.62){gl_FragColor=vec4(0,0,0,1);return;}
-  vec2 g=G(w); vec4 zn=zone(w); bool wall=d<.0; float in_=-d; vec2 p=w; if(d<.10)p=w+g*(.11-d);
+  vec2 g=G(w); vec4 zn=zone(w); bool onlow=d<.06&&low(w); bool wall=d<.0&&!onlow; float in_=-d; vec2 p=w; if(d<.10&&!onlow)p=w+g*(.11-d);   /* under the coffin is lit as floor, not as a wall face */
   vec2 v=p-me; float L0=length(v), off=abs(mod(atan(v.y,v.x)-look+9.42477796,6.2831853)-3.14159265);
   float eye=0.; if(L0<Q.x&&(off<R.w||L0<1.2)) {eye=shade(me,p,wall?min(.5,L0*.5):.05); if(wall)eye*=smoothstep(-.12,.0,dot(g,(me-p)/max(L0,.01)));}
   if(eye<=0.){gl_FragColor=vec4(0,0,0,1);return;}
@@ -126,7 +130,7 @@ void main(){
       col=ramp(vec3(.02,.018,.024),vec3(.04,.036,.046),vec3(.06,.055,.07),vec3(.09,.085,.10),n*.5+grain*.3); spec=step(.82,ns(w*11.+vec2(look*.6,0.)))*.35*exp(-L0*.3);
     } else if(k>9.5&&k<10.5){ /* rock left standing and cut into a shape, smooth, with the chisel's lines */
       a=vec3(.24,.21,.16);bb=vec3(.42,.38,.30);c=vec3(.53,.48,.38);e=vec3(.63,.58,.47); col=ramp(bb*.9,bb,c,e,n*.5+grain*.3+.15); if(fract((u+z)*16.)<.18)col*=.9;
-    } else if(k>10.5&&k<11.5){ /* something that was brought down here */
+    } else if(k>10.5&&k<12.5){ /* something that was brought down here */
       col=vec3(.10,.085,.07)*(.9+.2*grain);
     } else { /* the quarry's own rock, in beds, with the pick marks on it */
       float bed=floor((z+.05*ns(vec2(u*2.,3.)))/.13), m=fract(u*5.5+h1(vec2(bed,7.))+z*3.2); a=vec3(.20,.165,.12);bb=vec3(.335,.285,.21);c=vec3(.45,.385,.285);e=vec3(.55,.48,.36); col=ramp(bb*.8,bb,c,e,h1(vec2(bed,floor(u*.8)))*.3+n*.5+grain*.2); if(m<.13)col*=.74;else if(m<.22)col*=1.14; if(fract((z+.05*ns(vec2(u*2.,3.)))/.13)<.17)col*=.66;
@@ -146,7 +150,7 @@ void main(){
   /* what lies on the floor (things, prints, blood) is painted into its own picture at its own colour, and lit
      here a pixel at a time like the stone under it: half in the beam, half of it is lit (Ric, 2026-11-30: "it
      needs to feel part of the world") */
-  { vec4 tp=texture2D(things,(cell+.5)/res); if(tp.a>.01&&d>-.2){ col=mix(col,tp.rgb,tp.a); spec*=1.-tp.a; } }
+  { vec4 tp=texture2D(things,(cell+.5)/res); if(tp.a>.01&&(d>-.2||onlow)){ /* the coffin (kind 12) is drawn whole: it is low, and its lid is a top, not a wall */ col=mix(col,tp.rgb,tp.a); spec*=1.-tp.a; } }
   /* what is beside the light and not in it has no colour */
   float clear=max(max(1.-smoothstep(R.z*.75,R.z*1.5,off),1.-up),step(.02,l2+ob)); col=mix(vec3(dot(col,vec3(.3,.55,.15)))*.7,col,clear);
   vec3 warm=mix(vec3(1.10,.86,.58),vec3(1.10,1.0,.84),clamp(b*1.2,0.,1.)); warm=mix(warm,lc/max(l2,.0001),clamp(l2/(t1+pool+ob+l2+.001),0.,1.));
@@ -254,9 +258,9 @@ void main(){
       const k = (.62 * (off < R.beam ? 1 : off > R.beamEdge ? 0 : 1 - (off - R.beam) / (R.beamEdge - R.beam)) + .55 * Math.exp(-Math.pow(off / R.hot, 2))) * (1 - d / b.r) * b.w; return k > .004 && world.levels[level].ray(b.x, b.y, a, d) >= d - .06 ? k : 0; };
     /* How much light there is on a spot that p can see, 0 to about 1. */
     function bright(p, x, y, lights) {
-      let b = world.shone(p, x, y) * 1.7; const d = Math.hypot(x - p.x, y - p.y); if (world.power(p) > 0 && d < .8) b = Math.max(b, (1 - world.lifted(p)) * .5 * Math.exp(-d * d * 5.5));
-      if (b < .95 && d < world.RULES.sight && (d < .5 || world.sees(x, y, p))) { for (const l of lights) { const r = Math.hypot(x - l.x, y - l.y); if (r < l.r) b += l.i * (1 - r / l.r) * .9; }
-        for (const q of world.players) if (q !== p && !q.out && q.level === p.level) { b += world.shone(q, x, y) * 1.7; if (world.power(q) > 0 && Math.hypot(x - q.x, y - q.y) < .8) b = Math.max(b, .45); }
+      let b = shoneOn(p, x, y) * 1.7; const d = Math.hypot(x - p.x, y - p.y); if (world.power(p) > 0 && d < .8) b = Math.max(b, (1 - world.lifted(p)) * .5 * Math.exp(-d * d * 5.5));
+      if (b < .95 && d < world.RULES.sight && (d < .5 || sees(x, y, p))) { for (const l of lights) { const r = Math.hypot(x - l.x, y - l.y); if (r < l.r) b += l.i * (1 - r / l.r) * .9; }
+        for (const q of world.players) if (q !== p && !q.out && q.level === p.level) { b += shoneOn(q, x, y) * 1.7; if (world.power(q) > 0 && Math.hypot(x - q.x, y - q.y) < .8) b = Math.max(b, .45); }
         for (const q of BEAMS) if (q.cata) b += beamOn(q, p.level, x, y) * 1.7; }   // in another player's beam, or holding one; or in a cataphile's
       return Math.min(1, b);
     }
@@ -420,10 +424,35 @@ void main(){
       if (p.hit > .4) { ctx.fillStyle = `rgba(120,10,8,${(p.hit - .4) * .5})`; ctx.fillRect(0, 0, W, H); }
     }
     /* A drawn prop is kept for each step of light it is seen in, since the light comes in steps anyway. */
+    /* Seen, or seen over something low (kind 12, the King's coffin) that stands in the way: the rules' own `sees` stops
+       at it as at a wall, and what is past it went undrawn in a lit room (Ric, 2026-12-04: "you need to see the other
+       side of the coffin"). Drawing only; the rules still see what they saw. */
+    let LOWS = [];
+    // a flashlight on something low: the rules' beam stops at its edge, so it is asked of the edge nearest the light
+    function shoneOn(q, x, y) { const v = world.shone(q, x, y); if (v) return v;
+      for (const c of LOWS) { const D = Math.hypot(x - c.x, y - c.y); if (D > c.R) continue; const a = Math.atan2(q.y - c.y, q.x - c.x); return world.shone(q, c.x + Math.cos(a) * (c.R + .05), c.y + Math.sin(a) * (c.R + .05)); }
+      return 0; }
+    function sees(x, y, p) {
+      if (world.sees(x, y, p)) return true; if (!LOWS.length || world.facing(x, y, p) <= 0) return false;
+      const dx = x - p.x, dy = y - p.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      for (const c of LOWS) { const t = (c.x - p.x) * ux + (c.y - p.y) * uy; if (t < 0 || t > L) continue; const off = Math.abs((c.x - p.x) * uy - (c.y - p.y) * ux); if (off > c.R) continue;
+        const e = Math.min(L, t + Math.sqrt(Math.max(0, c.R * c.R - off * off)) + .05); if (e >= L - .05 || world.sees(x, y, { ...p, x: p.x + ux * e, y: p.y + uy * e })) return true; }
+      return false;
+    }
     const kept = new Map();
+    /* The bone wall grinding open and the coffin's lid sliding off (crown.js, Ric 2026-12-04: "you see the wall open
+       there is an animation on the 2d of it opening"): how far along each is, from the world's clock, set on the thing
+       for the drawing (person2d.js) and in steps for the key, so a finished one is one picture again. */
+    const along = (at, d, lag = 0) => at == null ? 1 : Math.max(0, Math.min(1, (world.time - at - lag) / d));
+    function anim(o) {
+      if (o.what === "bonedoor") { o.k = o.gone ? along(o.at, 2.6, .4) : 0; return (o.gone ? "g" : "") + Math.round(o.k * 30); }
+      if (o.what === "coffin") { o.kl = o.lid ? along(o.lidAt, 1.2, .35) : 0; o.held = !!o.taken && along(o.takenAt, .1, .5) < 1;
+        return (o.lid ? "l" : "") + Math.round(o.kl * 24) + (o.taken && !o.held ? "t" : "") + (o.king ? "k" : ""); }
+      return "";
+    }
     function sprite(o, b, t, fl) {
       if (o.what === "candles" || o.what === "tv" || o.what === "lamp" || o.what === "end" || o.what === "clock" || o.what === "camp") return props.prop(o, b, t, fl);
-      o.open = world.searched.has(o.id); const step = Math.round(b * 18), gs = fl ? Math.round(fl.grey * 6) : -1, ws = fl ? Math.round(fl.w[2] * 10) : 0, key = o.id + ":" + step + ":" + gs + ":" + ws + (o.open ? "o" : ""); let c = kept.get(key);
+      o.open = world.searched.has(o.id); const step = Math.round(b * 18), gs = fl ? Math.round(fl.grey * 6) : -1, ws = fl ? Math.round(fl.w[2] * 10) : 0, key = o.id + ":" + step + ":" + gs + ":" + ws + (o.open ? "o" : "") + anim(o); let c = kept.get(key);   // the coffin's lid and crown and the bone door change how they look, and move
       if (!c) { const s = props.prop(o, fl ? step / 18 * 2.4 : step / 18, t, fl ? { grey: gs / 6, w: [1.10, ws / 10 + .28, ws / 10] } : null); if (!s) return null; c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); kept.set(key, c); if (kept.size > 260) kept.delete(kept.keys().next().value); }
       return c;
     }
@@ -439,7 +468,7 @@ void main(){
       const gx = Math.floor(cam.x / MM - W / 2), gy = Math.floor(cam.y / MM - H / 2); if (DEBUG) { dbgDraws = []; dbgMe = [Math.round(p.x / MM) - gx, Math.round(p.y / MM) - gy]; } const dx = innerWidth / 2 - (cam.x - gx * MM) * px, dy = innerHeight / 2 - (cam.y - gy * MM) * px;
       for (const c of [canvas, over]) { c.style.width = W * MM * px + "px"; c.style.height = H * MM * px + "px"; c.style.transform = `translate(${dx}px,${dy}px)`; }
       load(l, p.level, p.x, p.y); const li = world.lights(p, 8).map(o => o.head != null ? { ...o, r: 1.1, i: .2 } : o).slice(0, 4);   // a headlamp is a beam (beamsBy), and only spills a little round its wearer
-      const reach = Math.hypot(W, H) * MM / 2 + 1, near = l.around(p.x, p.y, reach + 2);
+      const reach = Math.hypot(W, H) * MM / 2 + 1, near = l.around(p.x, p.y, reach + 2); LOWS = near.filter(o => o.kind === "prop" && o.k === 12);
       PL.fill(0); const lc = [0, 0, 0, 0], ls = [0, 0, 0, 0]; li.forEach((o, i) => { PL.set([o.x, o.y, o.r, o.i], i * 4); lc[i] = o.c || 0; ls[i] = o.s || 0; });
       // the pictures on the floor nearest him
       // the recolour rides in the fraction, so the same picture is never quite the same twice
@@ -473,10 +502,10 @@ void main(){
       // the third gravedigger: only where he lies, green under a red candle, all but invisible in any other light
       const RED = world.crown && world.crown.reds ? world.crown.reds(p.level) : [];
       for (const o of near) if (o.den != null && o.him) { const b = redAt(RED, o.x, o.y);
-        if (b > 0) { if (world.sees(o.x, o.y, p)) glow.push([() => greened(sprite(o, Math.min(1, .45 + b), t)), o.x, o.y]); }
+        if (b > 0) { if (sees(o.x, o.y, p)) glow.push([() => greened(sprite(o, Math.min(1, .45 + b), t)), o.x, o.y]); }
         else { const c = sprite(o, 1, t); if (c) { actx.globalAlpha = .07; put(c, o.x, o.y, actx); actx.globalAlpha = 1; } } }
       for (const o of near) if (o.kind === "prop" && o.d == null && o.den == null && !onMaw(o.x, o.y)) { const self = o.light && o.what !== "door" ? .55 : 0;
-        if (self) { if (world.sees(o.x, o.y, p)) { const v = Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut; if (sprite(o, v, t)) glow.push([() => sprite(o, v, t), o.x, o.y]); } }
+        if (self) { if (sees(o.x, o.y, p)) { const v = Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut; if (sprite(o, v, t)) glow.push([() => sprite(o, v, t), o.x, o.y]); } }
         else { const c = sprite(o, 1, t); if (c) put(c, o.x, o.y, actx); } }
       for (const o of world.items(p.level, p.x, p.y, reach)) if (!onMaw(o.x, o.y)) put(paint.item(o, 1), o.x, o.y, actx);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb); gl.activeTexture(gl.TEXTURE0);
@@ -488,18 +517,18 @@ void main(){
       // batch 1 of the cast (mobs.js): the buried man out of the wall, and the wax man, lit by his own five candles
       if (MS) {
         for (const m of MS.buried) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase")) { const b = Math.min(1, bright(p, m.x, m.y, li)) * shut * s.gain; if (b > .012) put(paint.buried(m, b, t), m.x, m.y); }
-        for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (world.sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
+        for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
         // batch 2: the Seven, the wall dead, the man reading (lit by his own candles), and the Mare for those it haunts
         const lit = (x, y, floor) => Math.max(floor, Math.min(1, bright(p, x, y, li))) * shut * s.gain;
         for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.seven(m, b, t), m.x, m.y, m.phase === "sleep" || m.phase === "hide" ? actx : ctx); }
         for (const o of MS.bones) if (o.level === p.level) { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
-        for (const m of MS.reader) if (m.level === p.level && (world.sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
+        for (const m of MS.reader) if (m.level === p.level && (sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
         // the Mare's pieces and the whole of it, for friends too (Ric, 2026-12-02: "i want your friends to see it too")
         for (const o of MS.pieces) if (o.level === p.level) put(paint.mare({ ...o, age: world.time - o.t }, lit(o.x, o.y, .3), t), o.x, o.y);
         for (const o of MS.mares) if (o.level === p.level) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
         // batch 3: cataphiles (their headlamps light them), acolytes, the Ankou and his cart
-        for (const m of MS.cataphiles) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, .5)), m.x, m.y);
-        for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && world.sees(m.x, m.y, p)) put(paint.acolyte(m, b, t), m.x, m.y); }
+        for (const m of MS.cataphiles) if (m.level === p.level && sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, .5)), m.x, m.y);
+        for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && sees(m.x, m.y, p)) put(paint.acolyte(m, b, t), m.x, m.y); }
         for (const m of MS.ankou) if (m.level === p.level) { const bc = lit(m.cx, m.cy, 0); if (bc > .012) put(paint.ankoucart({ dir: Math.atan2(m.y - m.cy, m.x - m.cx) }, bc, t), m.cx, m.cy); const b = lit(m.x, m.y, 0); if (b > .012) put(paint.ankou(m, b, t), m.x, m.y); }
         // batch 4: the washerwoman (under the water only a paler patch), the hooded men and their shots, the priest, his demon
         for (const m of MS.washer) if (m.level === p.level) { const b = lit(m.x, m.y, 0) * (m.phase === "swim" || m.phase === "under" ? .6 : 1); if (b > .012) put(paint.washer(m, b, t), m.x, m.y, m.phase === "swim" || m.phase === "under" ? actx : ctx); }
@@ -509,12 +538,12 @@ void main(){
         for (const d of MS.demon) if (d.level === p.level) { const b = lit(d.x, d.y, .25); put(paint.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx); }
         // batch 5, only for the one they came to: the red one at the edge of the light, the wisp turned round, the Borrowed
         for (const m of MS.reds) if (m.who === p.id && m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
-        for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && m.phase !== "light" && world.sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
+        for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && m.phase !== "light" && sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
         // the Borrowed, an ordinary wanderer by the look of him (Ric, 2026-12-02), and only for his own; walked through, not there
-        for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen && !(m.gone > world.time)) { const b = lit(m.x, m.y, 0); if (b > .03 && world.sees(m.x, m.y, p)) put(paint.other({ ...m, phase: (m.speed || 0) > .2 ? "walk" : "wait" }, R, t, b), m.x, m.y); }
+        for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen && !(m.gone > world.time)) { const b = lit(m.x, m.y, 0); if (b > .03 && sees(m.x, m.y, p)) put(paint.other({ ...m, phase: (m.speed || 0) > .2 ? "walk" : "wait" }, R, t, b), m.x, m.y); }
         // batch 6: La Voisin and the White Lady in their narrow ways; the Choir, in rows facing the door, and what follows
         for (const m of MS.voisin) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .02) put(paint.voisin(m, b, t), m.x, m.y); }
-        for (const m of MS.lady) if (m.level === p.level && world.sees(m.x, m.y, p)) put(paint.lady(m, lit(m.x, m.y, .45), t), m.x, m.y);
+        for (const m of MS.lady) if (m.level === p.level && sees(m.x, m.y, p)) put(paint.lady(m, lit(m.x, m.y, .45), t), m.x, m.y);
         for (const m of MS.choir) if (m.level === p.level) { const red = m.phase === "red", dark = m.phase === "black" || m.phase === "black2";
           if (!dark) for (let n = 0; n < 7; n++) { const [x, y] = world.mobs.singers(m)[n];
             if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(paint.singer({ dir: m.door, dead: red, open: m.phase === "pray" }, b, t), x, y); }
@@ -525,7 +554,7 @@ void main(){
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
       const size = o => { if (!o.climb) return 1; const u = 1 - o.climb / R.climb, sm = v => v * v * (3 - 2 * v); return u < .5 ? (o.climbDown ? 1 - .45 * sm(u * 2) : 1 + .4 * sm(u * 2)) : (o.climbDown ? 1.4 - .4 * sm(u * 2 - 1) : .55 + .45 * sm(u * 2 - 1)); };
-      for (const o of world.players) if (o.level === p.level && !o.out) { const b = o === p ? 1 : bright(p, o.x, o.y, li); if (b > .02) putS(paint.person(o, R, t, (o === p ? (world.lightOf(o) > 0 ? 1 : Math.max(.34, Math.min(.9, bright(p, o.x, o.y, li)))) : b) * (p.climb ? Math.max(.1, shut) : 1)), o.x, o.y, size(o)); }
+      for (const o of world.players) if (o.level === p.level && !o.out) { const b = o === p ? 1 : bright(p, o.x, o.y, li); if (b > .02) putS(paint.person(o.act ? { ...o, actU: Math.min(1, (world.time - o.act.at) / o.act.dur) } : o, R, t, (o === p ? (world.lightOf(o) > 0 ? 1 : Math.max(.34, Math.min(.9, bright(p, o.x, o.y, li)))) : b) * (p.climb ? Math.max(.1, shut) : 1)), o.x, o.y, size(o)); }
       /* With a gun out, a line from you to where a round would go: the first thing in the way, or the wall (Ric, 2026-12-02:
          "if you have a weapon out it should have a line to as far as you can see of where the bullet will hit"). It is
          `aim` in core.js, the same that `fire` uses, so the line is the shot. Yours only: it is what you know, not a light. */
@@ -535,7 +564,7 @@ void main(){
       /* everybody else's name over them while you can see them (Ric, 2026-12-02); never yours (Ric, 2026-12-03: "you dont neerd ur name on your head"), by id as well as by object. Page text, not the canvas:
          the canvas is a few pixels a metre blown up, and a name drawn on it came out a smudge. */
       const shown = new Set();
-      for (const o of world.players) if (o !== p && o.id !== p.id && o.id !== (world.me && world.me.id) && o.name && o.level === p.level && !o.out && !o.dead) { const b = Math.min(1, bright(p, o.x, o.y, li)) * shut; if (b > .12 && world.sees(o.x, o.y, p)) {
+      for (const o of world.players) if (o !== p && o.id !== p.id && o.id !== (world.me && world.me.id) && o.name && o.level === p.level && !o.out && !o.dead) { const b = Math.min(1, bright(p, o.x, o.y, li)) * shut; if (b > .12 && sees(o.x, o.y, p)) {
         let e = tags.get(o.id); if (!e) { e = document.createElement("span"); tagLayer.append(e); tags.set(o.id, e); }
         if (e.textContent !== o.name) e.textContent = o.name; shown.add(o.id);
         e.style.opacity = Math.min(1, b * 1.4).toFixed(2); e.style.transform = `translate(${Math.round(innerWidth / 2 + (o.x - cam.x) * px)}px,${Math.round(innerHeight / 2 + (o.y - cam.y - .75) * px)}px) translate(-50%,-100%)`; } }

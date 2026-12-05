@@ -1175,6 +1175,69 @@ friend's model the same frames. Then put it back on card 9 (load `table.json` in
 Ric: "Do. All 4 stages please", for [docs/KINGS-CROWN.md](docs/KINGS-CROWN.md), which is the spec. What was built, and
 the calls Claude made where the spec left them open (each one Ric's to change):
 
+- **`?test=pieces` skips to the map pieces** (2026-12-04, Ric: "Build test link", then "like open a local host on ur
+  browser"). `index.html?test=pieces` starts a world of your own, never a server, with the crown led, the skull wall and
+  the plaque opened and emptied and the third man found, and puts you in the gravediggers' cellar on floor 2 with the
+  letter, the confession, the note, the scrap, the red candle and all three pieces in the notebook. It is for trying
+  Puzzle 5 and the tomb without playing the crown through, served locally
+  (`python3 -m http.server 8912 --bind 127.0.0.1`, then `localhost:8912/projects/catacombs/index.html?test=pieces`; `?test=crypt` starts at the bone wall instead).
+  It only does what playing up to there would have done; nothing on the title or in the terminal points at it.
+- **The tomb is on floor 3, behind a wall of skulls, and the third man's skull opens it** (2026-12-04, Ric: "i want the
+  kings crown to be on level three"; "instead of a normal skull it should be named after the guy whose skull it is. you
+  will need it for getting into the kings room"; "Gap in the bone door"). The crypt (place 3) is off a passage of floor
+  3's quarry, `CROWN.tomb` in `ground.js`, picked by walking floor 3 from the shaft up at 151, 342 for a passage with 15
+  by 10 m of solid rock beside it. Place 4 is two metres of way into the rock, ending at the `bonedoor` prop; the crypt is
+  a `gate` ("crypt") and rock until `use` takes the `gskull` from the pack (`st.door`, saved). The way in has no zone of
+  its own and stops where the crypt's zone starts, because a zone walls everything in it that is not its own place: the
+  first try overlapped and pinched the opened way to 0.22 m. His skull is its own thing, `gskull`, never one of the
+  skulls (it does not stack with them or get thrown in their place), named for him in the pack (`crown.dead()`).
+  The door's flag is `gone`, not `open`: the drawing sets `open` on every prop to mean "searched". The prop cache in
+  `view2d.js` now keys on the coffin's lid and crown and on the door, or a lifted lid stayed drawn shut.
+- **The crypt says nothing; it is all pictures and moving** (2026-12-04, Ric: "i want there to not be words explaining
+  everything"; the whole of what he asked is in `docs/KINGS-CROWN.md`, Place 4). E at the bone wall returns `doorwall`
+  and the page opens `bonewall` (`draw/crown.js`): the skull wall's art, 4 × 7, the gap a button that acts
+  `setskull` (`crown.setSkull`). That opens the gate, stamps `st.doorAt` and sends `dust` with `shake` to everybody near
+  (sand, `screens.dust`, and `body.rumble` shaking the view). The coffin answers only within 1.15 m: `lid` and `crown`
+  stamp `st.lidAt` / `st.takenAt` and give the player `p.act` (`push` 1.8 s, `grab` 1.4 s), during which `core.js`
+  holds him facing the coffin and `person2d.js` draws both hands shoving or the left hand taking the crown to the pack
+  (`actU`, the share done, worked out by `view2d.js` from the world's clock, never written on the player, who is
+  saved). The bone wall opening and the lid sliding are drawn from the same stamps (`anim` in `view2d.js`). Then
+  `king` (**E: inspect the skeleton**): `st.king`, the jump scare, and `mobs.king` stands the King up alone beyond
+  the coffin; taking the crown raises nobody now (Ric: "Only the King"). `?test=crypt` starts in front of the bone
+  wall with the skull in the pack.
+- **The crypt is lit, and the coffin lies flat** (same day, Ric: "the room should have torches in every coorner
+  eluminating the entire thing"; "you need to see the other side of the coffin"; "flashlight should jkust make thigs
+  brighter. not make shadows ... just shorten the coffin pretend its on the cground"). A torch stands in each corner
+  facing in (`corners` in `ground.js`, light r 5.6, i 1.5): four is all the shader takes besides your own beam. The
+  coffin is a new ground kind, **12, low**: solid to walk into, but `shade` in `view2d.js` passes over it and its rim
+  without dimming anything, so it throws no shadow for your sight, your beam or a torch, and the view's own `sees`
+  draws what is past it (the rules' `sees` still stops at it, so nothing that decides anything changed). Anything else
+  given `k: 12` lies flat the same way. Its top is lit as floor, not as a wall face (`onlow`), the beam that reaches
+  its edge lights the whole sprite (`shoneOn`), and the things picture is laid over the whole of it, not only its first
+  20 cm (until then the middle of the lid showed the floor through it).
+- **THE KING is cut in the lid** (same day, Ric: "the top of the coffin should read The King. in pixelated lettering",
+  then "sideways is perfect just make it stylized better take up more room on it. make the coffin look good"): a lead lid
+  in a dressed stone bed, a raised panel in an engraved border, studs round the edge, a little crown at his head and
+  THE KING along the coffin in 5 × 7 pixel letters with a rule above and below, each cell one of the picture's own
+  pixels, a dark cut with a bright lip (`lidTop`, `cut` in `person2d.js`). It turns round when the coffin faces left on
+  screen, so it is never upside down, and it slides off with the lid.
+- **You can run from the wall dead** (same day, Ric: "like 1 sec between hits probably. and rn your person gets stuck by
+  the skeleton"): `MOBS.walls.gap` (1 s) between any two of their blows on one man (`p.boned`), `halt` (1 s) standing
+  after a blow, never faster than 85% of `topSpeed`, and the last step of a route that ends short goes straight at
+  him. Stuck was `move` taking a knock into a wall for feeling for a gap and putting him side on in a squeeze; it no
+  longer does while `p.hit > .3`.
+- **One red line on each piece** (2026-12-04, Ric: "if you get the last one you dont need to find the others", then
+  "one line each. but they need to kinda be randomly drawn lines and can meet in a weird spot not right on the corner").
+  All three lines used to cross on whichever piece held the tomb, so that piece alone gave it away. Now each man drew
+  his own line on his own piece only (`inkLines` in `draw/crown.js`, clipped to the piece's torn edge), at an angle from
+  the game's number (`ink`), turned until it runs a third of the sheet across his piece; each wobbles like a hand's line,
+  less near the crossing so the three still meet. The tomb falls 6 to 12 m from the sheet's middle (`spot`, crown.js
+  `cut`), never on the corner where the pieces join.
+- **The sheet's Turn button** was given the floor arrows' class by mistake, so it drew as a bare corner in the middle of
+  the map and a click on it turned the page (2026-12-04, Ric: "a weird arrow in the middle of the map that is pointing to
+  the right and when i click it it flips the page"). It is `.pp-rot` now, and a tap on the sheet or its button never turns
+  the page.
+
 - **Multiplayer only, for now.** The prize menu comes before going in on a server, and none of the crown's places
   answer until somebody leads it, so single player is exactly as it was. One leads and any others may aid; the other
   four prizes are on the menu, greyed, not built.
@@ -1202,7 +1265,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   ossuary wall on floor 1 (the fire bowl stood in the middle of the floor until 2026-12-04, so the wall did not look lit by
   it; Ric chose "Two torches either side" of the E prompt), with none of the surveyed ground's scattered rubbish inside the
   place (`around` skips any spot in a crown place; Ric: "Rubbish and trash is in the way of the innocents wall"), and on floor 2 the Rue d'Enfer plaque, a way behind the wall that is rock until the plaque
-  opens it (a level's `gate`), the gravediggers' cellar with five heaps and the crypt. A place's `zone` is forced to
+  opens it (a level's `gate`), the gravediggers' cellar with five heaps; on floor 3, since 2026-12-04, the crypt behind its wall of skulls. A place's `zone` is forced to
   rock except where the place is open, and its things show on surveyed ground (`sheet`).
 - **Every action the screens take goes through `act`** (prize, ready, skull, press, cipher, fit, unfit, line), so
   everybody's world agrees; the crown's state is in `save`/`load`.

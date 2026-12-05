@@ -50,7 +50,7 @@
        2 to 4, no districts. `fold` s of finding nobody and it sleeps where it is. */
     seven: { top: 5.4, ramp: 4, light: 17, hear: { run: 20, walk: 11, careful: 5 }, relax: 2, fold: 120, corner: .9, fast: 3.5, hits: 3, run: 4, many: 26 },
     /* a hit breaks one apart; `bone` is how often it leaves a bone (or a skull, one in `skull`) and rebuilds without it */
-    walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, home: 60, down: 4, bone: .3, skull: .25 },
+    walls: { wake: 2, walkRate: .25, forget: 10, speed: 2.0, rest: 3.5, gap: 1, halt: 1, home: 60, down: 4, bone: .3, skull: .25 },
     reader: { room: 2.6, look: 1.2, mare: .6, back: 2 * 3600, haunt: [30 * 60, 60 * 60], pieces: [5, 10], show: 1.4, run: 2.4 },
     /* The Mare (Ric, 2026-12-02, his 1, 2 and 3): its pieces wait at the edge of the light (`show` s), seen by friends too,
        and go when a beam is put on them (`gone`: within that share of the beam's half-width); it only hurts in the dark:
@@ -645,6 +645,15 @@
     /* The King's Crown's crypt (crown.js): taking the crown stands every skeleton in its walls up, and they follow only
        inside the crypt; with nobody left in it they climb back in after fifteen seconds. */
     function rise(p, key, n) { touch.set(key, { amount: 0, last: w.now(), fast: w.now(), home: 15 }); wake(p, key, n); }
+    /* The King of Thunes, out of his own coffin and after whoever looked at him, alone (crown.js; Ric, 2026-12-04:
+       "Only the King"): a wall dead like the others, climbing out over the far side of his coffin rather than out of a
+       wall, so the coffin is between them and the way out is open (on the near side he stood up in it), and back there
+       when he gives up. */
+    function king(p, x, y) { touch.set("crypt", { amount: 0, last: w.now(), fast: w.now(), home: 15 }); const l = w.levels[p.level], a = Math.atan2(y - p.y, x - p.x);
+      let q = null; for (const r of [.95, 1.2, .75]) if ((q = w.settle(l, x + Math.cos(a) * r, y + Math.sin(a) * r, .28))) break;
+      if (!q) q = [x + Math.cos(a) * .95, y + Math.sin(a) * .95];
+      state.bones.push({ level: p.level, key: "crypt", king: true, x: q[0], y: q[1], hx: q[0], hy: q[1], dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() });
+      scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
     function stir(key) { const a = touch.get(key); if (a) a.fast = w.now(); }
     function tickWalls(dt) {
       const W = MOBS.walls;
@@ -680,8 +689,15 @@
       if (b.phase === "back" && Math.hypot(b.x - b.hx, b.y - b.hy) < .75) { state.bones.splice(state.bones.indexOf(b), 1); const h = state.holes.find(o => o.x === b.hx && o.y === b.hy); if (h) state.holes.splice(state.holes.indexOf(h), 1); return; }
       b.think -= dt; if (b.think <= 0) { b.think = .4; b.path = w.route(l, b.x, b.y, gx, gy, false, b.key === "crown-wall" ? .2 : .24, b.key === "crown-wall"); }
       let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
-      if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, W.speed * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
-      if (tgt && bd < .6 && !b.rest && !tgt.climb) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); b.rest = W.rest; scared(tgt); }
+      /* After a blow it stands a second, and it is never faster than 85% of the most the man it is after can run right now,
+         the cataphiles' rule, so a hurt man can still get away (Ric, 2026-12-04: "when you get damaged you need to be able
+         to run away from the skelitons. like 1 sec between hits") */
+      // the route ends a step short of a man who stands still by something: the last of it is straight at him
+      if (!g && tgt && bd < 1.2) g = [tgt.x, tgt.y];
+      if (b.halt > 0) { b.halt -= dt; g = null; }
+      const fast = tgt ? Math.min(W.speed, MOBS.cataphile.slower * w.topSpeed(tgt)) : W.speed;
+      if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, fast * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
+      if (tgt && bd < .6 && !b.rest && !tgt.climb && !(w.now() - (tgt.boned == null ? -1e9 : tgt.boned) < W.gap)) { w.hurt(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); tgt.boned = w.now(); b.rest = W.rest; b.halt = W.halt; scared(tgt); }
     }
     /* A swing, a round, or (from core.js `aim`) a dry run that only asks, with `inArc` saying no to everything and no
        weapon, so nothing here may change unless `inArc` said yes. `A` is the weapon: its harm takes health from those who
@@ -1491,7 +1507,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { soon, forget, rise, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { soon, forget, rise, king, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

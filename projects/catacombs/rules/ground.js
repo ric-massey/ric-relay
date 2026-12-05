@@ -56,8 +56,11 @@
   LEVELS[3].streets.start = [END.x, END.y];
   /* Where the King's Crown's places hang off the second floor's inspectors' passages: which passage (its number in the
      order they are laid out), how far along it in metres. Picked 2026-12-03 where the rock beside them is near enough
-     solid (way 8 at 98 m: 1% open in 32 by 12 m; way 5 at 138 m is in the cellars). */
-  const CROWN = { enfer: { way: 8, s: 98 }, crypt: { way: 5, s: 138 } };
+     solid (way 8 at 98 m: 1% open in 32 by 12 m). The crypt moved to the third floor on 2026-12-04 (Ric: "i want the
+     kings crown to be on level three"): `tomb` is a passage of floor 3's quarry 35 m from the shaft up at 151, 342, where
+     the rock east of it was 97% solid for 15 by 10 m (measured by walking the floor from that shaft), `a` the way into
+     the rock and `wall` how far off the passage's wall is. */
+  const CROWN = { enfer: { way: 8, s: 98 }, tomb: { x: 117, y: 332, a: 0, wall: 1.4 } };
 
   const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const WALLS = { cata: "quarry", old: "old", wet: "wet", war: "concrete", wrong: "bone" };
@@ -96,7 +99,11 @@
     firebowl: { k: 0, R: .34, light: { r: 4.6, i: .85, c: 2 } }, plaque: { k: 0, R: .45 },
     // a torch in an iron bracket on a wall; two of them light the Innocents wall in place of the bowl (Ric, 2026-12-04)
     torch: { k: 0, R: .14, light: { r: 3.8, i: .72, c: 2 } },
-    coffin: { k: 11, f: (x, y) => sq(x, y, 1.0, .42, .05), R: 1.1 },
+    // k 12: solid underfoot but low, so sight and light go over it and it throws only a short shadow (view2d.js `shade`;
+    // Ric, 2026-12-04: "you need to see the other side of the coffin ... i dont want it to cast a crazy big shado")
+    coffin: { k: 12, f: (x, y) => sq(x, y, 1.0, .42, .05), R: 1.1 },
+    // the wall of skulls across the way into the crypt, one gone from the middle (crown.js `use`); opened (`gone`), they lie heaped aside
+    bonedoor: { k: 0, R: .9 },
     // what people leave down here, and what the quarrymen did (Ric, 2026-11-30: "chests beds trash
     // look at what is in catacombs"): mattresses and camps where people sleep the night, rubbish,
     // tools and carts of the old workings, benches cut in the rock
@@ -757,15 +764,21 @@
     /* The King's Crown's places (KINGS-CROWN.md, built 2026-12-03). Ric: "Do. All 4 stages please". The ground is one
        map in every game (GROUND), so each place is written down here where it is. Floor 1 is the surveyed sheet and
        nothing is dug on it: the fire bowl and the plaque only stand against the real bone wall at 234, 178.3 (a
-       straight run of it, picked off the sheet 2026-12-03). On floor 2 they hang off two inspectors' passages: the
-       hidden way and the gravediggers' cellar behind the plaque on the one named Rue d'Enfer (way 8), and the crypt
-       in the cellars beside way 5. Each is cut out of rock of its own (`zone`: inside it, nothing of the lattice is
+       straight run of it, picked off the sheet 2026-12-03). On floor 2 they hang off the inspectors' passage named
+       Rue d'Enfer (way 8): the hidden way and the gravediggers' cellar behind its plaque. The crypt is on floor 3 since
+       2026-12-04, behind a wall of skulls (`CROWN.tomb`, below). Each is cut out of rock of its own (`zone`: inside it, nothing of the lattice is
        left but the place itself), so the hidden way is not found from the other side. The hidden way and the cellar
        are one piece behind a gate (`gate`): shut, it is rock; opened (core.js through crown.js), the pieces of ground
        it touches are dug again. Every number chosen. */
     function crownPlaces(L, out) {
       const o = [];
       const make = (what, x, y, a, id, extra) => ({ ...make1(what, x, y, a, `${L}:crown:${id}`, .5), sheet: true, ...extra });
+      // local ground: u out from the passage's wall, v along it
+      const W = (o2, u, v) => [o2.x + o2.nx * u + o2.dx * v, o2.y + o2.ny * u + o2.dy * v], UV = (o2, x, y) => { const X = x - o2.x, Y = y - o2.y; return [X * o2.nx + Y * o2.ny, X * o2.dx + Y * o2.dy]; };
+      const cap = (u, v, a, b, c, d, h) => { const ex = c - a, ey = d - b, t = Math.max(0, Math.min(1, ((u - a) * ex + (v - b) * ey) / (ex * ex + ey * ey))); return len(u - a - ex * t, v - b - ey * t) - h; };
+      const boxd = (u, v, cu, cv, hu, hv) => sq(u - cu, v - cv, hu, hv, .15);
+      const bb = (o2, u0, v0, u1, v1) => { const p = [W(o2, u0, v0), W(o2, u1, v0), W(o2, u0, v1), W(o2, u1, v1)]; return [Math.min(...p.map(q => q[0])) - 1, Math.min(...p.map(q => q[1])) - 1, Math.max(...p.map(q => q[0])) + 1, Math.max(...p.map(q => q[1])) + 1]; };
+      const wob = (x, y) => (noise(x * .7, y * .7, S + 760) - .5) * .18;
       if (L === 0) {
         /* Two torches on the wall, one either side of where "E: look at the wall" is asked (Ric, 2026-12-04: the bowl stood
            in the middle of the floor, so the wall did not seem to be under its light; "Two torches either side"). */
@@ -774,12 +787,6 @@
       }
       if (L === 1) {
         const ways = out.filter(f => f.kind === "way"), at = (f, s, side) => { const dx = (f.x1 - f.x0) / f.L, dy = (f.y1 - f.y0) / f.L; return { f, x: f.x0 + dx * s, y: f.y0 + dy * s, dx, dy, nx: -dy * side, ny: dx * side }; };
-        // local ground: u out from the passage's wall, v along it
-        const W = (o2, u, v) => [o2.x + o2.nx * u + o2.dx * v, o2.y + o2.ny * u + o2.dy * v], UV = (o2, x, y) => { const X = x - o2.x, Y = y - o2.y; return [X * o2.nx + Y * o2.ny, X * o2.dx + Y * o2.dy]; };
-        const cap = (u, v, a, b, c, d, h) => { const ex = c - a, ey = d - b, t = Math.max(0, Math.min(1, ((u - a) * ex + (v - b) * ey) / (ex * ex + ey * ey))); return len(u - a - ex * t, v - b - ey * t) - h; };
-        const boxd = (u, v, cu, cv, hu, hv) => sq(u - cu, v - cv, hu, hv, .15);
-        const bb = (o2, u0, v0, u1, v1) => { const p = [W(o2, u0, v0), W(o2, u1, v0), W(o2, u0, v1), W(o2, u1, v1)]; return [Math.min(...p.map(q => q[0])) - 1, Math.min(...p.map(q => q[1])) - 1, Math.max(...p.map(q => q[0])) + 1, Math.max(...p.map(q => q[1])) + 1]; };
-        const wob = (x, y) => (noise(x * .7, y * .7, S + 760) - .5) * .18;
         // the Rue d'Enfer plaque, and behind the wall beside it the gravediggers' own way and their cellar
         const e = ways[CROWN.enfer.way]; if (e) { const A = at(e, CROWN.enfer.s, 1), h = e.half;
           const pl = W(A, h - .04, -1.6);
@@ -806,11 +813,25 @@
           const c0 = W(A, 8.1, .9), c1 = W(A, 10.9, .9);
           o.push({ kind: "crown", n: 2, gate: "enfer", x: W(A, 17, 3)[0], y: W(A, 17, 3)[1], r: 23, b: bb(A, 0, -7, 39, 15), sdf, zone, wall: 3, metres: 0, things, niche, mouth: W(A, h, 0), half: h, A, dens: DENS.map(d => d.map(([u, v]) => W(A, u, v))),
             chest: ch, heaps: [{ x0: c0[0], y0: c0[1], x1: c1[0], y1: c1[1], r: .52 + .35 + .1, s: .37, id: "1:crown-crawl" }] }); }
-        // the crypt, in the cellars beside way 5
-        const c = ways[CROWN.crypt.way]; if (c) { const B = at(c, CROWN.crypt.s, -1), h = c.half, mid = W(B, 9.6, 0);
-          const sdf = (x, y) => { const [u, v] = UV(B, x, y); return Math.min(cap(u, v, h - .3, 0, 6.4, 0, .62), boxd(u, v, 9.6, 0, 3.4, 2.7)) + wob(x, y); };
-          const zone = (x, y) => { const [u, v] = UV(B, x, y); return sq(u - 7.9, v, 6.3, 4.4, .5); };
-          o.push({ kind: "crown", n: 3, x: mid[0], y: mid[1], r: 8, b: bb(B, 0, -6, 15, 6), sdf, zone, wall: 5, metres: 0, things: [make("coffin", mid[0], mid[1], Math.atan2(B.dy, B.dx), "coffin")], crypt: { x: mid[0], y: mid[1], r: 5.2 }, B }); }
+      }
+      if (L === 2) {
+        /* The crypt, off a passage of floor 3 (`CROWN.tomb`), behind a wall of skulls: two metres of way into the rock
+           (place 4) end at the bone door, and the crypt beyond (place 3) is rock until the third man's skull is set in it
+           (`gate` "crypt", crown.js). Place 3 comes first so that place 4's way is dug last and the crypt's zone, shut,
+           never walls it up. */
+        const T = CROWN.tomb, B = { x: T.x, y: T.y, nx: Math.cos(T.a), ny: Math.sin(T.a), dx: -Math.sin(T.a), dy: Math.cos(T.a) }, h = T.wall, mid = W(B, h + 8.2, 0), dr = W(B, h + 2.05, 0);
+        const sdf = (x, y) => { const [u, v] = UV(B, x, y); return Math.min(cap(u, v, h + 2.2, 0, h + 5, 0, .62), boxd(u, v, h + 8.2, 0, 3.4, 2.7)) + wob(x, y); };
+        const zone = (x, y) => { const [u, v] = UV(B, x, y); return sq(u - (h + 7.4), v, 5.2, 4.4, .5); };
+        /* a torch burning in every corner, facing in, so the whole crypt is lit once it is open (Ric, 2026-12-04: "the
+           room should have torches in every coorner eluminating the entire thing"). Four is all the view draws at once
+           besides your own beam, and each reaches a little past the middle so nothing is left in the dark. */
+        const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([su, sv], i) => { const u = h + 8.2 + su * (3.4 - .28), v = sv * (2.7 - .28), q = W(B, u, v), c = W(B, h + 8.2, 0);
+          return make("torch", q[0], q[1], Math.atan2(c[1] - q[1], c[0] - q[0]), `crypt-torch-${i}`, { light: { r: 5.6, i: 1.5, c: 2 } }); });
+        o.push({ kind: "crown", n: 3, gate: "crypt", x: mid[0], y: mid[1], r: 8, b: bb(B, h + 1.5, -6, h + 14, 6), sdf, zone, wall: 5, metres: 0, things: [make("coffin", mid[0], mid[1], Math.atan2(B.dy, B.dx), "coffin"), ...corners], crypt: { x: mid[0], y: mid[1], r: 5.2 }, B });
+        // the way in has no zone of its own (the rock there is solid), and stops where the crypt's zone starts: a zone
+        // walls what is in it, so the two overlapping pinched the opened way to 0.22 m (2026-12-04)
+        const sdf4 = (x, y) => { const [u, v] = UV(B, x, y); return cap(u, v, h - .3, 0, h + 1.6, 0, .62) + wob(x, y); };
+        o.push({ kind: "crown", n: 4, x: dr[0], y: dr[1], r: 3, b: bb(B, h - 1, -2.5, h + 3, 2.5), sdf: sdf4, wall: 5, metres: 0, things: [make("bonedoor", dr[0], dr[1], T.a + Math.PI, "bonedoor")], B });
       }
       return o;
     }

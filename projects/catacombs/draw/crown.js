@@ -35,6 +35,7 @@
       if (d.paper) { const t = me().bag.find(q => q.id === d.paper); if (t && t.what === "gmap") { away(); if (H.map) H.map(); return; } if (t) show(t.what === "note" ? "note" : t.what, t); return; }
       if (d.skull) { const [r, c] = d.skull.split(",").map(Number); return H.act("skull", [r, c], res => skullSaid(res, b)); }
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res, b));
+      if (d.gap != null) return H.act("setskull", [], res => gapSaid(res, b));
       if (d.x === "turn") return;
       if (d.x === "apart") return H.act("unfit", [item && item.id], () => away());
     });
@@ -107,6 +108,21 @@
       }
       const clue = me().bag.some(t => t.what === "confession") ? `<p class="cr-wall-clue">Your confession: <i>Count as we counted the dead: ${esc(A().countSaid)}, ${esc(A().rowSaid)} row down, from the left.</i></p>` : "";
       frame("wall", `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS<br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · 24 skulls in each row · Count from the left</p>${clue}<p class="cr-wall-hint">Scroll sideways to see the whole wall.</p></div><div class="cr-wall-pan" tabindex="0" role="region" aria-label="Skull wall, scroll sideways for all 24 skulls in each row"><div class="cr-bones">${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`, "Step back");
+    }
+    /* The bone wall across the way into the crypt, close (Ric, 2026-12-04: "its a picture of the wall just like the
+       other skeliton wall and it has a head missing. so you click the empty spot to place the head"): the same ossuary
+       art, four rows of seven, the middle skull of the second row a dark hole, and not a word on it. The hole is a
+       button; with the third man's skull in the pack it goes in, the hole fills, and the vault shakes its sand down
+       (`dust`, from the rules' event). Without it the bones only rattle. */
+    function bonewall() {
+      let h = "";
+      for (let r = 0; r < 4; r++) { h += `<div class="cr-row">`; for (let c = 0; c < 7; c++) h += r === 1 && c === 3 ? `<button class="cr-skull cr-gap in" data-gap="1" aria-label="The gap in the wall"></button>` : `<span class="cr-skull" aria-hidden="true"></span>`; h += `</div>`; }
+      frame("wall bonewall", `<div class="cr-bones" role="img" aria-label="A wall of skulls packed tight, one missing from the middle">${h}</div>`, "Step back");
+    }
+    function gapSaid(r, b) {
+      if (open !== "bonewall") return; const wall = el.querySelector(".cr-bones");
+      if (r === "set") { b.classList.remove("in"); b.disabled = true; if (H.sound) H.sound("rattle"); setTimeout(() => open === "bonewall" && away(), 900); return; }
+      if (wall) { wall.classList.remove("shake"); void el.offsetWidth; wall.classList.add("shake"); } if (H.sound) H.sound("rattle");
     }
     function skullSaid(r, b) {
       if (r === "scare") { away(); return; }
@@ -246,20 +262,38 @@
         if (Math.hypot(c.left - x, c.top - y) < 36) { cv.style.left = (x - tr.left) + "px"; cv.style.top = (y - tr.top) + "px"; cv.classList.add("set"); if (H.sound) H.sound("paper-fold"); }
         const all = tb.querySelectorAll(".cr-piece"); if (all.length === 3 && tb.querySelectorAll(".cr-piece.set").length === 3) H.act("fit", [], ok => { if (ok) { H.say("Three scraps, one map. The red lines cross in one place. But where?", 5); setTimeout(away, 900); } }); };
     }
-    /* The gravediggers' sheet: floor 2 round the crypt as they drew it, wobbling, turned the way they held it, no names,
-       and three red lines through the tomb. Drawn from the same floor map everybody has (map/floors.js). A pixel at
+    /* The gravediggers' sheet: floor 3 round the crypt as they drew it, wobbling, turned the way they held it, no names,
+       and three red lines that cross at the tomb, one on each piece: each man drew his own line on his own third, so no
+       piece alone shows where they cross (Ric, 2026-12-04: "if you get the last one you dont need to find the others",
+       then "one line each. but they need to kinda be randomly drawn lines and can meet in a weird spot not right on the
+       corner"). Each is a hand's line, wobbling, at an angle the game's number picks, drawn only inside its own piece. Drawn from the same floor map everybody has (map/floors.js). A pixel at
        offset s from its middle shows the ground at offset R^turn s, R a quarter turn clockwise, so turned `turn` times
        clockwise it lies on the real map. */
+    /* the three men's lines, in the sheet's own 420 across: through (tx, ty) at an angle each, turned until it runs at
+       least a third of the sheet's width across his piece and is not near another man's angle; a hand's wobble that
+       grows away from the crossing, so the three still meet at the tomb */
+    const inPiece = (n, x, y) => x >= 0 && y >= 0 && x <= SQ && y <= SQ && (n === 3 ? y >= jh(x) : y < jh(x) && (n === 1 ? x < jv(y) : x >= jv(y)));
+    function inkLines(ink, tx, ty) {
+      const used = [], out = [];
+      for (let n = 1; n <= 3; n++) { const r = (ink && ink[n - 1]) || n / 4; let best = null;
+        for (let k = 0; k < 40 && !best; k++) { const a = (r + k * .079) * Math.PI % Math.PI; if (used.some(b => { const d = Math.abs(a - b) % Math.PI; return Math.min(d, Math.PI - d) < .4; })) continue;
+          let run = 0; for (let t = -600; t <= 600; t += 4) if (inPiece(n, tx + Math.cos(a) * t, ty + Math.sin(a) * t)) run += 4; if (run >= 140) best = a; }
+        const a = best == null ? r * Math.PI : best; used.push(a); const pts = [];
+        for (let t = -600; t <= 600; t += 6) { const off = Math.min(1, Math.abs(t) / 70) * (Math.sin(t * .021 + n * 2.1 + r * 9) * 3.2 + Math.sin(t * .067 + n) * 1.2); pts.push([tx + Math.cos(a) * t - Math.sin(a) * off, ty + Math.sin(a) * t + Math.cos(a) * off]); }
+        out.push(pts); }
+      return out;
+    }
     let sheetCache = null;
     function gSheet(px) {
-      if (sheetCache && sheetCache.px === px) return sheetCache.c; const c = document.createElement("canvas"); c.width = c.height = px; const g = c.getContext("2d"), cut = C().cut(), F = (root.CATACOMBS_FLOORS || [])[0];
+      const cut = C().cut(), key = cut ? `${px}:${cut.x}:${cut.y}:${cut.turn}` : px; if (sheetCache && sheetCache.key === key) return sheetCache.c; const c = document.createElement("canvas"); c.width = c.height = px; const g = c.getContext("2d"), F = (root.CATACOMBS_FLOORS || []).find(q => q.L === 2);
       g.fillStyle = "#d7c69c"; g.fillRect(0, 0, px, px); for (let n = 0; n < 900; n++) { g.fillStyle = `rgba(90,60,30,${.04 + (n % 5) * .01})`; g.fillRect((n * 97) % px, (n * 61 + n * n) % px, 2, 2); }
       if (F && cut) { const k = px / cut.size, rows = floorRows(F), q = cut.turn, rot = (u, v, t) => { for (let i = 0; i < t; i++) [u, v] = [-v, u]; return [u, v]; };
         g.fillStyle = "#6b4a2a";
         for (let y = 0; y < px; y += 2) for (let x = 0; x < px; x += 2) { const [u, v] = rot((x - px / 2) / k, (y - px / 2) / k, q); if (openAt(F, rows, cut.x + u + Math.sin(v * .35) * .45, cut.y + v + Math.sin(u * .31) * .45)) g.fillRect(x, y, 2, 2); }
-        const [tu, tv] = rot(cut.tomb[0] - cut.x, cut.tomb[1] - cut.y, (4 - q) % 4), tx = px / 2 + tu * k, ty = px / 2 + tv * k; g.strokeStyle = "#9a1f16"; g.lineWidth = Math.max(2, px / 160);
-        for (const a of [.3, 1.4, 2.4]) { g.beginPath(); g.moveTo(tx - Math.cos(a) * px * .3, ty - Math.sin(a) * px * .3); g.lineTo(tx + Math.cos(a) * px * .3, ty + Math.sin(a) * px * .3); g.stroke(); } }
-      sheetCache = { px, c }; return c;
+        const [tu, tv] = rot(cut.tomb[0] - cut.x, cut.tomb[1] - cut.y, (4 - q) % 4), tx = px / 2 + tu * k, ty = px / 2 + tv * k, f = SQ / px;
+        inkLines(cut.ink, tx * f, ty * f).forEach((ln, i) => { g.save(); g.scale(1 / f, 1 / f); tear(g, i + 1); g.clip();
+          g.strokeStyle = "#8e1a12"; g.lineWidth = 3.4; g.lineCap = "round"; g.beginPath(); ln.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); }); }
+      sheetCache = { key, c }; return c;
     }
     function award(won) {
       const p = me(), alive = won.alive.includes(p.id), on = won.all.includes(p.id), names = won.all.map(i => esc(W().players[i] && W().players[i].name || "Somebody")).join(", ");
@@ -276,7 +310,7 @@
       }
       else if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
       else if (open === "crown") frame("treasure", `<span class="cr-pic cr-treasure" data-pic="crown" role="img" aria-label="A dented gold crown with five fleurs-de-lis, patched metal and mismatched stolen jewels."></span><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
-      else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
+      else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "bonewall") bonewall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; frame("paper", note(cur)); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);
       else if (open === "sheaf") { const L = { letter: "The archivist's letter", confession: "The confession", note: `${first(0)}'s note`, scrap: "The scrap", gmap: "The gravediggers' map" };

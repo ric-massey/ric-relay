@@ -321,7 +321,7 @@ empty niche** about the size of a candle. Bare stone above it. It looks like not
 > the red candle): nothing is cut in the wall. The chest's candle is a **red candle**, a tiny bit dimmer than a candle.
 > Held lit, it shows the third man's **footprints from long ago in fluorescent green**, leading out of the cellar down
 > one of three side ways to where **his skeleton lies, green under it**. Without it he is almost invisible and there is
-> nothing to search. Searching him gives a skull, a bone and Map piece 3, and the confession gains no line. README, "The
+> nothing to search. Searching him gives **his own skull** (named for him: *Nicolas Fayet's skull*, his first name drawn each game), a bone and Map piece 3, and the confession gains no line. README, "The
 > red candle". What follows is the first design, kept for the record.
 
 - **What it needs:** the scrap's *give him light, and give it low*.
@@ -349,6 +349,13 @@ confession that's stupid"). The first design had *Louis's piece: found. Three of
 
 - **How it works:** with all three pieces in the pack, opening one lays all three out on the pack's table. Drag them.
   **Their torn edges fit only one way** and snap together when they do.
+> **Changed 2026-12-04** (Ric: "if you get the last one you dont need to find the others", then "one line each. but
+> they need to kinda be randomly drawn lines and can meet in a weird spot not right on the corner"): each piece carries
+> **one** man's red line, drawn by hand at an angle the game picks, and only on his own piece. No piece alone shows the
+> crossing; it lies 6 to 12 m from where the pieces meet, wherever the game puts it. The sheet is now of **floor 3**,
+> laid over floor 3's map, because the tomb moved there (Place 4). Where the text below says floor 2 for the sheet, read
+> floor 3.
+
 - **Put together:** one sheet, a gravedigger's drawing of **a section of floor 2**: some tunnels in brown ink, no
   names, no cellar, no north, and **three red lines that cross at one spot**, marked with nothing. That crossing is
   the tomb, but the sheet alone doesn't say where on the floor it is.
@@ -369,13 +376,47 @@ confession that's stupid"). The first design had *Louis's piece: found. Three of
 
 > *Where the three lines cross.*
 
-### Place 4. The tomb (floor 2, the crypts)
+### Place 4. The tomb (floor 3, behind a wall of skulls)
+
+> **Changed 2026-12-04, as built** (Ric: "i want the kings crown to be on level three"; "instead of a normal skull it
+> should be named after the guy whose skull it is. you will need it for getting into the kings room"; "Gap in the bone
+> door"). The crypt is off a passage of floor 3's flooded quarry, about 35 m from the shaft that comes down from floor
+> 2 near 151, 342 (`CROWN.tomb` in `rules/ground.js`). Two metres of way into the rock end at **a wall of skulls with
+> one missing from the middle**, and the crypt is rock until it opens, saved and shared like the plaque.
+>
+> **Changed again 2026-12-04: no words** (Ric: "i want there to not be words explaining everything ... when you walk up.
+> it just says (e) inspect wall. its a picture of the wall just like the other skeliton wall and it has a head missing.
+> so you click the empty spot to place the head. it then does a rumble with sand falling again. and then you see the
+> wall open there is an animation on the 2d of it opening. then you can come in and it says (e) push the top off ...
+> it shows an animation of you pushing it and it sliding off. and it has a skeliton in it. with the crown on it. there
+> is an e that says take the crown. you press it your character grabs it and puts it in his bag. all an animation.
+> then you can press e to inspect the skeliton. it does the jumpscare and the skeliton spawns"). As built:
+>
+> 1. **E: inspect wall** opens a close-up: the skull wall's own art, four rows of seven, the middle of the second row a
+>    dark hole, and nothing written. Clicking the hole with the third man's skull in the pack sets it in; without it
+>    the bones only rattle.
+> 2. The ground shakes and the vault's sand falls down the screen, for everybody near, and on the map the skulls roll
+>    out to either side and the long bones behind them fall into heaps, over two and a half seconds.
+> 3. At the coffin (only from beside it), **E: push the top off**: he stands and shoves with both hands, twice, and the
+>    lid scrapes across and tips off the far side. Inside, the King in his rags with the crown on his skull.
+> 4. **E: take the crown**: his hand goes out, closes on it, brings it back and swings it into the pack.
+> 5. **E: inspect the skeleton**: the skull jump scare, and **only the King** climbs out over the far side of his coffin
+>    and comes after you (Ric: "Only the King"). Taking the crown wakes nobody now.
+>
+> The crypt has a torch burning in every corner and the whole of it is lit; the coffin throws no shadow, as if it lay
+> flat on the floor (Ric: "the room should have torches in every coorner", "pretend its on the cground").
+>
+> The coffin is lead in a stone bed, and THE KING is cut along its lid in pixel letters, under a little crown at his
+> head (Ric: "the top of the coffin should read The King. in pixelated lettering", "sideways is perfect").
+>
+> Nothing on any of it is said in words. The draft below is kept for the record.
+
 
 **What is there.** A vaulted crypt in the cellars-and-crypts ground, bone walls on every side, and on a stone in the
 middle **a lead coffin**. Its lid is cracked across and sits crooked: the gravediggers opened it once. Scratched into
 the lid: ***le Roi***.
 
-**The prompt:** **E · Lift the lid**. Inside: a skeleton, wrapped in rags, and on its skull **the crown**.
+**The prompt:** **E · Lift the lid** (*as built: E: push the top off*). Inside: a skeleton, wrapped in rags, and on its skull **the crown**.
 
 **The prompt:** **E · Take the crown**.
 
@@ -386,8 +427,13 @@ crown was left for this pass (Ric: "that will be figured out when we go through 
 
 **Draft:**
 
-- **Take the crown and every skeleton in the crypt's walls stands up**, bones grinding out of the stacks. Nothing moves
-  before that.
+- ~~**Take the crown and every skeleton in the crypt's walls stands up**, bones grinding out of the stacks. Nothing moves
+  before that.~~ **Superseded 2026-12-04:** looking at the King raises him, and only him (Ric: "Only the King").
+- **Running from them** (2026-12-04, Ric: "when you get damaged you need to be able to run away from the skelitons.
+  like 1 sec between hits probably. and rn your person gets stuck by the skeleton"): no wall dead hits anybody twice in
+  a second, one stands a second after its blow, and none is ever faster than 85% of what its man can run right now (the
+  cataphiles' rule). The getting stuck was the blow itself: knocked into a wall while steering, he was read as feeling
+  for a gap and turned side on into a squeeze. While a blow carries him (`p.hit > .3`) he no longer feels for one.
 - **There is no winning the fight.** Knock them apart, run, and get out of the bone walls while they rebuild.
 - With friends: one carries, the rest knock them down.
 - **They follow only as far as the bone walls go.** Out of the crypts, they stop and sink back.

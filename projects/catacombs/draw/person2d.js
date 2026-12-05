@@ -156,16 +156,25 @@
       const rd = k < .3 && !(m.swing > 0) && !dig ? Math.min(1, (m.read || 0) * 1.25) * (1 - k / .3) : 0, RT = t + (m.x || 0) * 1.1 + (m.y || 0) * .9;
       const tip = rd ? Math.sin(RT * .55) * Math.sin(RT * .23) : 0, mw = .02 + .07 * sm(0, .7, rd), mh = .04 + .16 * sm(.25, 1, rd), mx0 = .28 + .012 * tip, my0 = Math.sin(RT * 1.9) * .006;
       if (rd > 0) { lx = mix(lx, mx0 - mw * .35, rd); ly = mix(ly, my0 - mh - .005, rd); }
-      if (W && k < .6) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 || W.gun ? 1 : .62);
+      /* Both hands to the coffin (crown.js `p.act`, view2d.js gives `actU`, 0 to 1; Ric, 2026-12-04): pushing the lid,
+         he leans in and shoves twice before it goes; taking the crown, his left hand goes out to it, closes, comes back
+         with it and swings it round behind him into the pack. Drawing only. */
+      const act = m.act && k < .3 ? m.act.k : null, au = m.actU || 0;
+      let shove = 0, crowned = false;
+      if (act === "push") { shove = sm(.05, .3, au) * (1 - .35 * sm(.3, .42, au) + .35 * sm(.42, .6, au)) * (1 - sm(.85, 1, au)); lx = .27 + .2 * shove; ly = -.16; }
+      else if (act === "grab") { const out = sm(0, .3, au) - sm(.42, .62, au), back = sm(.6, .9, au); lx = mix(mix(.14, .5, out), -.16, back); ly = mix(mix(-.2, -.05, out), -.12, back); crowned = au > .36 && au < .88; }
+      if (W && k < .6 && !act) weapon(W, lx + .02, ly, wa, m.swing > 0 && k < .3 || W.gun ? 1 : .62);
       cap(-.01, -.2, lx, ly, .058, C.cuff); oval(lx + mix(.04, .02, k), ly + mix(.02, -.02, k), .043, .043, C.skin);
+      if (crowned) { oval(lx + .07, ly, .055, .065, BRASS); oval(lx + .07, ly, .035, .045, BLK, false); oval(lx + .03, ly - .03, .014, .016, RED, false); oval(lx + .03, ly + .03, .014, .016, YEL, false); }
       if (got) box(lx + .075, ly - .005, .032, .024, .008, got);
       if (lip) cap(bx + .07, by - .1, bx + .07, by + .1, .026, C.pack);   // the near edge of the pack over his wrist: his hand is in it
-      oval(lean * .4 - .005, sway + (dig ? Math.sin(DT * 2.6) * .008 * dig : 0), rx, ry, C.coat);
+      oval(lean * .4 - .005 + shove * .05, sway + (dig ? Math.sin(DT * 2.6) * .008 * dig : 0), rx, ry, C.coat);
       let off = k > .3 ? 0 : Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(m.look - m.body), Math.cos(m.look - m.body))));
       if (dig) off = mix(off, Math.atan2(by + .08 - .17, bx - .17), dig);   // the light rests on the near edge of the pack, shining in
       if (rd) off = mix(off, -1.2, rd);                                   // and on the map, from its right-hand corner
       const hx0 = mix(.27, .03, k) - s * fx * .022 * going * same, hy0 = mix(.135, lead > 0 ? .40 + sh : .29, k), co = Math.cos(off), so = Math.sin(off);
       let hx = co * hx0 - so * hy0, hy = so * hx0 + co * hy0; if (dig) { hx = mix(hx, .17, dig); hy = mix(hy, .17, dig); }
+      if (act === "push") { hx = .27 + .2 * shove; hy = .16; }
       if (rd) { hx = mix(hx, mx0 - mw * .35, rd); hy = mix(hy, my0 + mh + .005, rd);
         // the sheet: the paper, its folds, the brown ink of the tunnels, and his left thumb on its edge
         box(mx0, my0, mw, mh, .006, PAPERS);
@@ -500,6 +509,29 @@
     const flame = (x, y, t, sd) => lit(() => { const f = .012 + .006 * Math.sin(t * 13 + sd * 9); oval(x, y, f, f, FLAME, false); });
     // a flex that runs off across the floor and stops, plugged into nothing
     const cord = (x, y, a, n, sd) => { let c = a; for (let i = 0; i < n; i++) { c += (hh(sd, i) - .5) * 1.1; const nx = x + Math.cos(c) * .07, ny = y + Math.sin(c) * .07; cap(x, y, nx, ny, .009, BLK, false); x = nx; y = ny; } };
+    /* The King's lead coffin, and THE KING cut in its lid (Ric, 2026-12-04: "the top of the coffin should read The King.
+       in pixelated lettering", then "sideways is perfect just make it stylized better take up more room on it. make the
+       coffin look good"). The lid is a raised panel inside an engraved border, studded round its edge, with a little
+       crown at his head; the letters are 5 × 7, each cell one of the picture's own pixels, cut in: a dark cut with a
+       bright lip under it. They run along the coffin and turn round when it faces left on screen, never upside down. */
+    const CUT = { T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"], H: ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+      E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"], K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+      I: ["111", "010", "010", "010", "010", "010", "111"], N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
+      G: ["01110", "10001", "10000", "10111", "10001", "10001", "01110"], " ": ["00", "00", "00", "00", "00", "00", "00"],
+      "^": ["1010101", "1111111", "1111111", "0100010", "1111111"] };   // the crown, from above its band
+    const LEAD = [[70, 72, 76], [104, 106, 112], [142, 144, 150]], LEADL = [[88, 90, 96], [124, 126, 132], [164, 166, 172]];
+    const LEADD = [[30, 31, 34], [38, 39, 43], [48, 49, 54]], LEADH = [[176, 178, 184], [190, 192, 198], [204, 206, 212]];
+    const cut = (text, x0, y0) => { const gl = [...text].map(c => CUT[c]), h = gl[0].length, w = gl.reduce((n, g) => n + g[0].length + 1, -1), f = ca < 0 ? -1 : 1;
+      const cx = Math.round(x0 / M), cy = Math.round(y0 / M), cells = []; let col = 0;
+      for (const g of gl) { for (let r = 0; r < h; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === "1") cells.push([cx + f * (col + c - (w >> 1)), cy + f * (r - (h >> 1))]); col += g[0].length + 1; }
+      for (const [u, v] of cells) box((u + .5) * M, (v + f + .5) * M, M * .5, M * .5, 0, LEADH, false);   // the lip the light catches
+      for (const [u, v] of cells) box((u + .5) * M, (v + .5) * M, M * .5, M * .5, 0, LEADD, false); };
+    const lidTop = (x, y) => { box(x, y, .98, .4, .03, LEAD); box(x, y, .9, .32, .02, LEADL, false);
+      box(x, y, .86, .28, 0, LEADD, false); box(x, y, .86 - M, .28 - M, 0, LEADL, false);                 // the engraved border
+      for (const u of [-.94, -.47, 0, .47, .94]) for (const e of [-1, 1]) oval(x + u, y + e * .36, .022, .022, GRAYD, false);   // studs
+      cut("^", x - .7, y); cut("THE KING", x + .1, y);
+      const f = ca < 0 ? -1 : 1; for (const e of [-1, 1]) { const v = (Math.round(y / M) + e * 6 + .5) * M; box(x + .1, v + f * M, .66, M * .5, 0, LEADH, false); box(x + .1, v, .66, M * .5, 0, LEADD, false); }   // a rule above and below the name
+      cap(x + .62, y - .26, x + .78, y - .12, .008, BLK, false); cap(x + .78, y - .12, x + .84, y - .16, .006, BLK, false); };   // the old crack, kept off the letters
     const ART = {
       gisant: () => { box(0, 0, 1.02, .44, .06, STD); box(0, 0, .95, .37, .04, ST); box(.72, 0, .14, .2, .05, STD);
         oval(-.86, 0, .07, .12, ST); oval(-.79, .07, .045, .04, ST);                                // the little dog at his feet
@@ -520,16 +552,33 @@
       // a torch from above, about the length of a forearm: its iron bracket flat on the wall a third of a metre back (x is out from the wall), the flame where the light is, in the open, the stick held out over the floor, burning at the end
       torch: (o, t) => { box(-.32, 0, .04, .16, .008, GRAYD); cap(-.31, 0, -.18, 0, .02, GRAYD); cap(-.26, 0, .01, 0, .035, WOOD); oval(.02, 0, .06, .06, AMBER); for (let n = 0; n < 7; n++) flame(.04 + Math.cos(n * .9) * .04, Math.sin(n * .9) * .04, t || 0, n); },
       firebowl: (o, t) => { oval(0, 0, .3, .3, STD); oval(0, 0, .24, .24, ST); oval(0, 0, .17, .17, BLK, false); for (let n = 0; n < 5; n++) flame(Math.cos(n * 1.3) * .07, Math.sin(n * 1.3) * .07, t || 0, n); },
+      /* the wall of skulls across the way into the crypt (Ric, 2026-12-04, "Gap in the bone door"): seven skulls across,
+         packed in on long bones, one gone from the middle, the dark behind it showing through; set in and opened, the
+         skulls lie heaped either side of the way. x is out from the wall, back down the way. */
+      /* Opening (`k`, view2d.js `anim`) the skulls, the set one too, roll out to either side and the long bones behind them
+         fall, over two and a half seconds, into the heaps the open way keeps */
+      bonedoor: o => { const k = o.gone ? (o.k == null ? 1 : o.k) : 0, e2 = k * k * (3 - 2 * k);
+        if (k < 1) { const f = Math.max(0, 1 - e2 * 1.6); if (f > 0) { box(-.12 - .08 * e2, 0, .1, .64 * f + .02, .02, BONE); for (let n = -6; n <= 6; n++) if (Math.abs(n) * .05 < .64 * f + .02) cap(-.2 - .1 * e2, n * .05, -.04 - .1 * e2, n * .05 + e2 * .06 * Math.sin(n * 2.1), .012, STD, false); } }
+        for (let n = -3; n <= 3; n++) { if (!n && !o.gone) { oval(.0, 0, .075, .07, BLK, false); continue; }
+          const side = n ? Math.sign(n) : (o.s > .5 ? 1 : -1), m = Math.abs(n) - 1 + (n ? 0 : 3), hx = -.1 + (m % 3) * .09, hy = side * (.5 + (m % 2) * .09), u = Math.max(0, Math.min(1, e2 * 1.25 - (3 - Math.abs(n)) * .08));
+          const x = mix(0, hx, u) + Math.sin(u * Math.PI) * .06, y = mix(n * .175, hy, u), r = Math.sin(u * 9 + n) * u * .4;
+          oval(x, y, .075, .07, BONE); for (const e of [-1, 1]) oval(x + .03 * Math.cos(r), y + e * .025 + .03 * Math.sin(r), .016, .014, BLK, false); }
+        if (k > .55) for (const e of [-1, 1]) for (let n = 3; n < 5; n++) oval(-.1 + (n % 3) * .09, e * (.5 + (n % 2) * .09), .065 * Math.min(1, (k - .55) * 3), .06 * Math.min(1, (k - .55) * 3), BONE); },
       plaque: () => { box(-.03, 0, .05, .42, .01, STD); box(-.01, 0, .035, .38, .01, ST); for (let n = -3; n <= 3; n++) box(.0, n * .1, .012, .035, 0, STD, false); },
-      coffin: o => { box(0, 0, 1.12, .52, .04, STD); const LEAD = [[70, 72, 76], [104, 106, 112], [142, 144, 150]];
-        if (!o.lid) { rbox(.04, .03, .98, .4, .03, .05, LEAD); cap(-.3, -.36, .1, .4, .008, BLK, false); for (const [a, b] of [[-.2, 0], [.1, 0]]) box(a, b, .1, .012, 0, GRAYD, false); return; }
-        box(0, 0, .98, .4, .02, LEAD); box(0, 0, .9, .32, .01, BLK, false); oval(-.62, 0, .09, .1, BONE); cap(-.5, 0, .55, 0, .05, CLOTH); for (const e of [-1, 1]) cap(-.4, e * .13, .4, e * .1, .035, CLOTH);
-        if (!o.taken) lit(() => { // the same open, patched circlet and mismatched jewels as the pack's crown (papers.js), from above
+      coffin: o => { box(0, 0, 1.12, .52, .04, STD); box(0, 0, 1.06, .46, .03, ST, false); for (const u of [-1.06, 1.06]) box(u, 0, .04, .46, .01, STD, false);   // a dressed stone bed
+        if (!o.lid) { lidTop(.03, .02); return; }
+        // pushed (`kl`, view2d.js `anim`), the lid scrapes across and tips off the far side
+        const kl = o.kl == null ? 1 : o.kl, sl = kl * kl * (3 - 2 * kl);
+        box(0, 0, .98, .4, .02, LEAD); box(0, 0, .9, .32, .01, BLK, false);
+        // the King, in his rags; gone once he has got up (`king`)
+        if (!o.king) { oval(-.62, 0, .09, .1, BONE); for (const e of [-1, 1]) oval(-.6, e * .035, .02, .018, BLK, false); cap(-.5, 0, .55, 0, .05, CLOTH); for (const e of [-1, 1]) cap(-.4, e * .13, .4, e * .1, .035, CLOTH); }
+        else { cap(-.3, .1, .2, .14, .03, CLOTH); oval(.3, -.1, .05, .04, CLOTH); }
+        if (!o.taken || o.held) lit(() => { // the same open, patched circlet and mismatched jewels as the pack's crown (papers.js), from above
           oval(-.64, 0, .12, .15, BRASS); oval(-.64, 0, .08, .105, BLK, false);
           for (const [y, col] of [[-.11, [[32, 54, 72], [50, 110, 145], [145, 210, 220]]], [0, RED], [.1, [[22, 54, 35], [60, 110, 70], [150, 185, 120]]]]) oval(-.75, y, .022, .027, col, false);
           for (const y of [-.14, -.075, 0, .075, .14]) { cap(-.71, y, -.79, y, .012, BRASS, false); oval(-.79, y, .016, .022, YEL, false); }
           cap(-.65, .13, -.7, .1, .012, GRAYD, false);
-        }); rbox(.05, .58, .98, .2, .02, .1, LEAD); },
+        }); if (sl < .45) lidTop(.03, mix(.02, .58, sl)); else if (sl < 1) { rbox(mix(.04, .05, sl), mix(.03, .58, sl), .98, mix(.4, .2, sl), mix(.03, .02, sl), mix(.05, .1, sl), LEAD); cap(-.3, -.36 + .55 * sl, .1, .4 + .18 * sl, .008, BLK, false); } else rbox(.05, .58, .98, .2, .02, .1, LEAD); },
       table: () => { for (const e of [-1, 1]) for (let n = 0; n < 5; n++) chair(-1 + n * .5, e * .64, e > 0 ? -Math.PI / 2 : Math.PI / 2); rbox(1.6, .1, .17, .17, .02, 2.6, WOOD); rbox(1.48, .18, .03, .17, .01, 2.6, WOODL);
         box(0, 0, 1.32, .4, .03, WOODL); for (let n = -5; n <= 5; n++) cap(-1.25, n * .07, 1.25, n * .07, .004, WOOD, false); box(0, 0, 1.22, .12, 0, CLOTH, false);
         for (const e of [-1, 1]) for (let n = 0; n < 5; n++) { oval(-1 + n * .5, e * .26, .08, .08, PORC); oval(-1 + n * .5, e * .26, .045, .045, PORC, false); oval(-.9 + n * .5, e * .16, .022, .022, GLASS); }

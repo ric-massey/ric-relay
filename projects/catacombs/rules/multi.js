@@ -64,7 +64,7 @@
       dress: (p, d) => world.dress(p, d), rename: (p, n) => world.rename(p, n),
       // the prizes, and the King's Crown's puzzles (crown.js); each checks where he is and what he has itself
       prize: (p, id, how) => world.crown && world.crown.prize(p, String(id), String(how)), ready: p => world.crown && world.crown.ready(p),
-      skull: (p, r, c) => world.crown && world.crown.skull(p, +r, +c), press: (p, i) => world.crown && world.crown.press(p, +i),
+      skull: (p, r, c) => world.crown && world.crown.skull(p, +r, +c), setskull: p => world.crown && world.crown.setSkull(p), press: (p, i) => world.crown && world.crown.press(p, +i),
       cipher: (p, id, c, l) => world.crown && world.crown.cipher(p, id, +c, l), fit: p => world.crown && world.crown.fit(p), unfit: (p, id) => world.crown && world.crown.unfit(p, id),
       line: (p, id, x, y, q) => world.crown && world.crown.line(p, id, +x, +y, +q),
       join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "left"); }

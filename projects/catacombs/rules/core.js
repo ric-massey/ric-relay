@@ -382,7 +382,7 @@
     function topSpeed(p) { const w = p.wind == null ? 1 : p.wind; let s = (w < RULES.windFade ? RULES.walk + (RULES.hurry - RULES.walk) * w / RULES.windFade : RULES.hurry) * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(levels[p.level], p.x, p.y).wet ? RULES.wade : 1); if (p.poison && time > p.poison.green) s *= .6; return s; }
     function hurt(p, share, from) {
       if (p.dead || p.out || p.found) return; p.hp -= share; p.bleed = Math.min(1, p.bleed + share * 1.7); p.hit = 1; p.vx += Math.cos(from) * 2.4; p.vy += Math.sin(from) * 2.4; for (let n = 0; n < 5; n++) bleedAt(p, .05 + rnd() * .09);
-      events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null;
+      events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null; p.act = null;
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
       if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
@@ -484,7 +484,9 @@
         }
         const q = settle(l, nx, ny), got = q ? (q[0] - p.x) * p.vx + (q[1] - p.y) * p.vy : 0;
         // stopped by a gap that shoulders do not fit but a body side on does
-        if (len > .3 && got < hoped * .5) {
+        // (not while a blow is carrying him: knocked into a wall is not feeling for a gap, and it put him side on in a
+        // squeeze with a skeleton behind him; Ric, 2026-12-04: "rn your person gets stuck by the skeleton")
+        if (len > .3 && got < hoped * .5 && !(p.hit > .3)) {
           // ahead, or a little to either side: he feels for the gap
           const way = Math.atan2(my, mx), c = Math.cos(way), s = Math.sin(way); let go = null;
           // (felt for at most five times a second: following a gap through is the costly part)
@@ -909,6 +911,8 @@
       // going through something: on his knees, hands in it, and nothing else
       if (p.into) { const o = p.into, moving = input && Math.hypot(+input.mx || 0, +input.my || 0) > .3; p.vx = p.vy = p.speed = 0; p.look = p.body = wrap(Math.atan2(o.y - p.y, o.x - p.x));
         if (moving || p.dead || p.busy || p.swing) leaveOff(p); else { rummage(p, o, dt); p.off = offMap(p) ? p.off + dt : 0; return; } }
+      // a thing done with both hands (crown.js: the coffin's lid pushed off, the crown taken): he stands to it until it is done
+      if (p.act) { if (time - p.act.at >= p.act.dur || p.dead) p.act = null; else { p.vx = p.vy = p.speed = 0; p.look = p.body = p.act.a; return; } }
       if (p.swing > 0) { const A = armOf(p); p.swing = Math.max(0, p.swing - dt); if (!p.struck && p.swing <= A.rest) { p.struck = true; strike(p); } }
       move(p, dt, p.busy || p.swap ? { look: (input || {}).look } : input || {}); p.off = offMap(p) ? p.off + dt : 0;
       { const l = levels[p.level], at = p.level && p.gait % 3 < .1 && !l.known(p.x, p.y) ? l.Q.setAt(p.x, p.y) : null; if (at && !p.been[at]) { p.been[at] = true; events.push({ type: "first", who: p.id, level: p.level, at }); } }

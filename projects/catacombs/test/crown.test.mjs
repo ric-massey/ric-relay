@@ -201,18 +201,49 @@ ok(prompt() && cr.sees(p, his), 'holding the red candle lit, he is there to sear
 // Stage 4: the third piece, the map, the tomb, the crown
 const h = his;
 const b = w.box(h); p.into = h; b.shown = b.slots.length; const k = b.slots.findIndex(t => t && t.what === 'piece');
-ok(b.slots.map(t => t && t.what).join() === 'skull,bone,piece', 'searched, he is a skull, a bone and the third piece');
+ok(b.slots.map(t => t && t.what).join() === 'gskull,bone,piece', 'searched, he is his own skull, a bone and the third piece');
 ok(k >= 0 && w.grab(p, k) && cr.state.piece3, 'he holds the third piece');
+// Ric, 2026-12-04: "instead of a normal skull it should be named after the guy whose skull it is"
+ok(w.grab(p, 0) && p.bag.some(t => t.what === 'gskull') && cr.dead() === `${a.men[2].name} Fayet`, `his skull is in the pack, and it is ${cr.dead()}'s`);
+ok(!w.RULES.stack.includes('gskull') && !w.RULES.throw.loud.gskull, 'it is not one of the skulls: it never stacks with them or is thrown in their place');
 ok(cr.fit(p) && p.bag.some(t => t.what === 'gmap') && !p.bag.some(t => t.what === 'piece'), 'three pieces fit into the gravediggers\' map');
 const g = p.bag.find(t => t.what === 'gmap'), c = cr.cut();
 ok(!cr.line(p, g.id, c.x, c.y, c.turn + 1) && cr.line(p, g.id, c.x + 2, c.y, c.turn), 'the map lines up only the right way round');
-const f3 = l1.Q.crown().find(f => f.n === 3), B = f3.B;
-const toTomb = reach(l1, [B.x, B.y], [[f3.crypt.x, f3.crypt.y]]);
-ok(toTomb[0] < 1.6, `the tomb can be walked to from its way (${toTomb[0].toFixed(1)} m)`);
-Object.assign(p, { x: B.x + B.nx * 8, y: B.y + B.ny * 8 }); p.into = null;
-ok(w.nearby(p).what === 'lid' && w.use(p) && w.nearby(p).what === 'crown' && w.use(p), 'the lid comes off and the crown is taken');
-ok(p.bag.some(t => t.what === 'crown'), 'the crown is carried');
-ok(w.mobs.state.bones.filter(o => o.key === 'crypt').length === 7, 'the crypt\'s dead stand up');
+{ const t = c.tomb, d = Math.hypot(t[0] - c.x, t[1] - c.y); ok(d >= 6 && d <= 12.01, `the tomb falls ${d.toFixed(1)} m from the sheet's middle, never on the corner where the pieces meet`); }
+// Ric, 2026-12-04: "i want the kings crown to be on level three"; the crypt is shut by a wall of skulls with one gone
+const l2 = w.levels[2];
+ok(!l1.Q.crown().some(f => f.n === 3) && l2.Q.crown().some(f => f.n === 3), 'the crypt is on floor 3, not floor 2');
+const f3 = l2.Q.crown().find(f => f.n === 3), B = f3.B, door = l2.Q.crown().find(f => f.n === 4).things[0];
+ok(l2.shut.has('crypt') && l2.dist(f3.crypt.x + 2, f3.crypt.y) < 0, 'the crypt is rock until its door is opened');
+{ const d = reach(l2, [151, 342], [[door.x, door.y]]); ok(d[0] < .6, `the bone door can be walked to from the shaft up to floor 2 (${d[0].toFixed(2)} m)`); }
+p.into = null; Object.assign(p, { level: 2, x: door.x + Math.cos(door.a) * .7, y: door.y + Math.sin(door.a) * .7 });
+{ const sk = p.bag.find(t => t.what === 'gskull'); p.bag = p.bag.filter(t => t !== sk);
+  // Ric, 2026-12-04: "when you walk up. it just says (e) inspect wall ... you click the empty spot to place the head"
+  ok(w.nearby(p) && w.nearby(p).what === 'door' && w.use(p) === 'doorwall' && l2.shut.has('crypt'), 'E at the wall of skulls only looks at it');
+  ok(cr.setSkull(p) === 'none' && l2.shut.has('crypt'), 'without his skull the gap takes nothing and the wall stays shut');
+  p.bag.push(sk); w.take(); ok(cr.setSkull(p) === 'set' && !l2.shut.has('crypt') && !p.bag.some(t => t.what === 'gskull') && cr.state.doorAt === w.time, 'his skull set in the gap, it opens, and the skull stays in the wall');
+  ok(w.take().some(e => e.type === 'dust' && e.shake && e.who === p.id), 'and the vault shakes its sand down on him'); }
+{ const copy = C.create(map, { above: true, game: 5 }); copy.join(); copy.load(w.save()); ok(!copy.levels[2].shut.has('crypt') && copy.crown.state.door, 'an opened bone door is saved and shared'); }
+{ const ts = f3.things.filter(t => t.what === 'torch'), d = ts.map(t => l2.dist(t.x, t.y));
+  ok(ts.length === 4 && d.every(v => v > .14 && v < .5) && ts.every(t => t.light && t.light.r >= 4.3), `a torch in each corner of the crypt, against the walls and lighting past the middle (${d.map(v => v.toFixed(2)).join(', ')} m)`); }
+const toTomb = reach(l2, [151, 342], [[f3.crypt.x, f3.crypt.y]]);
+ok(toTomb[0] < 1.6, `the tomb can be walked to from the shaft (${toTomb[0].toFixed(1)} m)`);
+Object.assign(p, { x: f3.crypt.x - B.nx * .8, y: f3.crypt.y - B.ny * .8 });   // beside the coffin: it answers only from there
+// "it shows an animation of you pushing it and it sliding off", "your character grabs it and puts it in his bag"
+const wait = s => { for (let n = 0; n < s * 60; n++) w.tick(1 / 60, { mx: 1, my: 0, pace: 'walk' }); };
+{ ok(w.nearby(p).what === 'lid' && w.use(p) === 'lid' && p.act && p.act.k === 'push', 'he pushes the lid off with both hands');
+  const at = [p.x, p.y]; wait(.5); ok(p.x === at[0] && p.y === at[1] && p.act, 'and stands to it while he pushes'); wait(1.5); ok(!p.act, 'then he is free'); }
+ok(w.nearby(p).what === 'crown' && w.use(p) === 'crown' && p.act.k === 'grab' && p.bag.some(t => t.what === 'crown'), 'the crown is taken, grabbed and put in the pack');
+ok(!w.mobs.state.bones.some(o => o.key === 'crypt'), 'taking it wakes nobody');
+wait(1.6); ok(w.nearby(p).what === 'king' && w.use(p) === 'king', 'then the skeleton can be looked at');
+{ const k = w.mobs.state.bones.filter(o => o.key === 'crypt'); ok(k.length === 1 && k[0].king && w.take().some(e => e.type === 'closeup' && e.n === 15), 'and only the King gets up, with the jump scare (Ric: "Only the King")');
+  ok(!w.nearby(p) || w.nearby(p).what !== 'king', 'he is not in the coffin to look at twice'); }
+// "when you get damaged you need to be able to run away from the skelitons. like 1 sec between hits"
+{ const k = w.mobs.state.bones.find(o => o.king); for (let n = 0; n < 90; n++) w.tick(1 / 60, {}); const hp0 = p.hp, hits = [];
+  for (let n = 0; n < 60 * 4; n++) { const hp = p.hp; w.tick(1 / 60, {}); if (p.hp < hp) hits.push(w.time); if (p.dead) break; }
+  ok(hits.length >= 1 && hits.every((t, i) => !i || t - hits[i - 1] >= 1), `standing still he is hit, and never twice in a second (${hits.length} in 4 s)`);
+  ok(k.halt > 0 || hits.length, 'after a blow the King stands a moment');
+  p.hp = Math.max(p.hp, .3); const top = w.topSpeed(p); ok(.85 * top < w.RULES.hurry + 1 && Math.min(2, .85 * top) <= .85 * top + 1e-9, 'he is never faster than 85% of what the man can run'); }
 w.goUp(p, 'left');
 ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
 

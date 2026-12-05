@@ -34,6 +34,7 @@
     // a first aid kit: a red tin with a white cross, a handle on top
     kit: () => art(46, 38, ({ r, solid, box }) => { r(16, 1, 14, 3, "#2a2a26"); r(16, 1, 2, 7, "#2a2a26"); r(28, 1, 2, 7, "#2a2a26"); solid(box(2, 6, 42, 30, 3), ["#5e100c", "#9a1c16", "#c43226"], "#1e0604"); r(4, 8, 38, 2, "#d65040"); r(20, 12, 6, 20, "#efe7d6"); r(13, 19, 20, 6, "#efe7d6"); r(20, 12, 6, 1, "#fffaf0"); r(13, 19, 20, 1, "#fffaf0"); r(2, 22, 42, 1, "#3e0a08"); }),
     bone: () => art(46, 22, ({ solid, box }) => solid((i, j) => box(6, 8, 34, 6, 2)(i, j) || box(2, 3, 9, 8, 3)(i, j) || box(2, 11, 9, 8, 3)(i, j) || box(35, 3, 9, 8, 3)(i, j) || box(35, 11, 9, 8, 3)(i, j), BONE, "#3a2c1a")),
+    gskull: () => pics.skull(),   // the third man's, drawn as any skull: only its name says whose
     skull: () => art(38, 40, ({ r, solid, box }) => { solid((i, j) => box(3, 2, 32, 26, 12)(i, j) || box(10, 24, 18, 13, 3)(i, j), BONE, "#3a2c1a"); solid(box(8, 15, 9, 8, 3), ["#1a120a", "#241a10", "#2e2216"], "#0e0905"); solid(box(21, 15, 9, 8, 3), ["#1a120a", "#241a10", "#2e2216"], "#0e0905"); r(18, 24, 2, 4, "#2a1e12"); for (let i = 13; i < 27; i += 4) r(i, 31, 1, 5, "#5a4a32"); }),
     can: () => art(26, 34, ({ r, solid, box }) => { solid(box(3, 3, 20, 28, 3), STEEL, "#1c1b19"); r(4, 11, 18, 11, "#7a3a22"); r(4, 11, 18, 2, "#9a5234"); r(5, 5, 16, 1, "#d8d4c6"); r(5, 28, 16, 1, "#6a675f"); }),
     bottle: () => art(22, 52, ({ r, solid, box }) => { solid((i, j) => box(3, 20, 16, 30, 4)(i, j) || box(8, 2, 6, 22, 1)(i, j), ["#1e3a22", "#33603c", "#5c8f62"], "#0c160e"); r(8, 2, 6, 3, "#8a6a3c"); r(5, 28, 12, 10, "#b9ad88"); r(6, 24, 1, 20, "#86b48a"); }),
@@ -231,7 +232,7 @@
        they only show entrences and exits they do not show where you are except for on floor 1") ----
        All four are baked PNGs (tools/build-map-images.py, Ric, 2026-12-04), fitted into the same 1290 by 930 the sheet takes, so they are dragged
        and zoomed as it is: the tunnels in ink, the shafts up as red rings and down as plain blue rings, and on floor 2 the
-       inspectors' passages with the streets they run under. Never where you are. On floor 2, the gravediggers' map,
+       inspectors' passages with the streets they run under. Never where you are. On floor 3, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
     const FLOORS = root.CATACOMBS_FLOORS || [], low = $(".pp-low"), face = $(".pp-face"), lay2 = $(".pp-lay"), stack = $(".pp-stack"), turnBack = $(".pp-turn.back"), turnNext = $(".pp-turn.next"); let floor = 0;
     const fit = F => { const bw = F.box[2] - F.box[0], bh = F.box[3] - F.box[1], k = Math.min(PW / bw, PH / bh); return { k, x0: (PW - bw * k) / 2, y0: (PH - bh * k) / 2 }; };
@@ -260,16 +261,16 @@
     turnBack.onclick = () => turn(-1); turnNext.onclick = () => turn(1);   // the arrows at the sides do the same
     const side = e => { const r = paper.getBoundingClientRect(); return e.clientX >= r.left + r.width / 2 ? 1 : -1; };
     let tap = null;
-    hold.addEventListener("pointerdown", e => { tap = !P.size || P.size === 1 && P.has(e.pointerId) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+    hold.addEventListener("pointerdown", e => { /* the gravediggers' sheet and its Turn button are not the page: a tap on them never turns it (2026-12-04) */ if (e.target.closest && e.target.closest(".pp-g, .pp-rot")) { tap = null; return; } tap = !P.size || P.size === 1 && P.has(e.pointerId) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
     hold.addEventListener("pointerup", e => { const a = tap; tap = null; if (!a || a.id !== e.pointerId || e.button || inking || open !== "map" || !map.classList.contains("flat")) return;
       if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 8 || performance.now() - a.t > 500 || P.size > 1) return; turn(side(e)); }, true);
     hold.addEventListener("pointermove", e => { if (tap && e.pointerId !== tap.id) tap = null; if (P.size || inking || open !== "map") { hold.style.cursor = ""; return; } const s = side(e), n = floor + s; hold.style.cursor = FLOORS.length && n >= 0 && n <= 3 ? (s > 0 ? "e-resize" : "w-resize") : ""; });
-    /* the gravediggers' map over floor 2: dragged, turned a quarter at a time, settling when it lies on the real ground */
+    /* the gravediggers' map over floor 3: dragged, turned a quarter at a time, settling when it lies on the real ground */
     let gl = null;
     function layBuild() {
-      lay2.textContent = ""; gl = null; if (floor !== 1 || !hooks.crownMap) return; const G = hooks.crownMap(); if (!G) return; const F = FLOORS.find(q => q.L === 1), f = fit(F);
+      lay2.textContent = ""; gl = null; if (floor !== 2 || !hooks.crownMap) return; const G = hooks.crownMap(); if (!G) return; const F = FLOORS.find(q => q.L === 2), f = fit(F);
       if (G.lined) { const [a, b] = toSheet(F, ...G.cut.tomb); lay2.innerHTML = `<svg class="pp-x" viewBox="-12 -12 24 24" style="left:${a}px;top:${b}px"><path d="M-8 -8L8 8M8 -8L-8 8"/></svg>`; return; }
-      const size = G.cut.size * f.k, c = hooks.crownSheet(400); c.className = "pp-g"; c.style.width = c.style.height = size + "px"; const turn = document.createElement("button"); turn.className = "pp-turn"; turn.textContent = "Turn"; lay2.append(c, turn);
+      const size = G.cut.size * f.k, c = hooks.crownSheet(400); c.className = "pp-g"; c.style.width = c.style.height = size + "px"; const turn = document.createElement("button"); turn.className = "pp-rot"; turn.textContent = "Turn"; lay2.append(c, turn);
       gl = { c, turn, size, F, x: PW / 2, y: PH / 2, q: 0, id: G.id }; place2();
       c.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} gl.drag = [e.clientX, e.clientY]; };
       c.onpointermove = e => { if (!gl.drag) return; gl.x += (e.clientX - gl.drag[0]) / z; gl.y += (e.clientY - gl.drag[1]) / z; gl.drag = [e.clientX, e.clientY]; place2(); };
@@ -278,7 +279,7 @@
     }
     function place2() { if (!gl) return; gl.c.style.left = gl.x - gl.size / 2 + "px"; gl.c.style.top = gl.y - gl.size / 2 + "px"; gl.c.style.transform = `rotate(${gl.q * 90}deg)`; gl.turn.style.left = gl.x + gl.size / 2 + 6 + "px"; gl.turn.style.top = gl.y - gl.size / 2 + "px"; }
     function settle() { const f = fit(gl.F), x = gl.F.box[0] + (gl.x - f.x0) / f.k, y = gl.F.box[1] + (gl.y - f.y0) / f.k; hooks.crownLine(gl.id, x, y, gl.q, ok => { if (ok) { if (hooks.sound) hooks.sound("paper-fold"); layBuild(); } }); }
-    function layTick() { if (floor === 1 && hooks.crownMap) { const G = hooks.crownMap(), has = !!G, lined = G && G.lined; if ((has && !lined) !== !!gl || (lined && !lay2.querySelector(".pp-x"))) layBuild(); } }
+    function layTick() { if (floor === 2 && hooks.crownMap) { const G = hooks.crownMap(), has = !!G, lined = G && G.lined; if ((has && !lined) !== !!gl || (lined && !lay2.querySelector(".pp-x"))) layBuild(); } }
 
     /* ---- your own pencil on the map (Ric, 2026-12-03: "Mobile and pc need an option to mark your map"; asked how, he
        chose a pencil drawn freely, kept "only for this game") ----
@@ -384,9 +385,11 @@
     /* What he carries besides the map, the books and the batteries (`bag` in core.js): drawn in the front of the
        pack. A click drops down what can be done with it (Use, Drop, Inspect); Drop puts it down at his feet. */
     /* the red candle (crown.js) is a candle to the rules and a thing of its own here: its picture, name and words */
+    /* and the third man's skull (crown.js) is a skull to look at, with his name (Ric, 2026-12-04: "instead of a normal skull it should be named after the guy whose skull it is") */
     const kind = t => t && t.red ? "redcandle" : t && t.what;
+    const deadMan = () => { const c = world.crown; return c && c.dead ? c.dead() : "The third man"; };
     const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
-      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", crown: "The King's Crown" };
+      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", get gskull() { return `${deadMan()}'s skull`; }, crown: "The King's Crown" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), get redcandle() { return this.candle; }, oil: t => (t.left < .5 ? " (half full)" : ""),
       lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? " (on)" : t.charge <= 0 ? " (flat)" : t.charge < .3 ? " (going flat)" : "") };
@@ -395,7 +398,7 @@
     const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", page: "A page torn out of your sketchbook and folded twice.",
       bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
       pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head.",
-      letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
+      letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", get gskull() { return `${deadMan()}'s skull, brown with age. `; }, crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"), in three rows across the front of the pack. Things of a
        kind share one (RULES.stack), drawn once with how many there are. A tap uses or throws the one shown; dragging it
        off puts that one down. */
