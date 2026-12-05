@@ -78,6 +78,7 @@
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
       <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>
       <p>Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.</p>
+      <p>He said one more thing, near the end, that I could make nothing of: that the three of them were never hiding it from thieves. "Mind the locks," he said. "He hears every one." I pass it on as he said it.</p>
       <p>On your map, I marked the place he always mentioned: the wall of the Innocents, 1786.</p>
       <p>I am far too old for ladders.</p><p>Bring me the crown, if it exists, and I will give you more riches than the crown is worth.</p><p class="cr-sig">É. Garnier</p></div>`; }
     function lastLetter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>You found him.</p>

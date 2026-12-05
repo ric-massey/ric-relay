@@ -146,7 +146,7 @@
     // Where everybody lives and where in it they stand is the same in every game, as the ground is (Ric, 2026-12-02:
     // "Residents should claim the same spots each multiplayer game"): those draws take this in place of the game.
     const SEAT = 1859;
-    const state = { operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
+    const state = { trail: [], operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -655,6 +655,66 @@
       state.bones.push({ level: p.level, key: "crypt", king: true, x: q[0], y: q[1], hx: q[0], hy: q[1], dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() });
       scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
     function stir(key) { const a = touch.get(key); if (a) a.fast = w.now(); }
+    /* ---- the King of Thunes, out (docs/HORROR.md, built 2026-12-04, Ric: "All of HORROR.md") ----
+       Not a wall dead: he gets up unseen in the dark once the crown is lifted (crown.js) and hunts the CROWN, not a
+       player. Alien: Isolation's way: something always knows where the crown is and brings him up behind its carrier,
+       along the way they came (`state.trail`, which is also how he follows up a shaft); close to, he finds them by his
+       own senses (running is loud, the light shows him). He stalks slower than a walk and only rushes what he hears or
+       sees, never faster than 85% of what its carrier can run right now, so you can always get away. When he has been
+       near too long he goes (`menace`), and comes back. He cannot be killed: a blow puts him down a few seconds. The
+       first time he reaches somebody is his jump scare, once. If the carrier dies he goes to the crown and takes it home
+       (crown.js `carried`). */
+    const KING = { stalk: .95, rush: 2.3, hear: 18, see: 9, menace: 24, away: [35, 70], back: [18, 40], lose: 55, follow: 16, reach: .6, rest: 1.5, halt: 1, every: 1.5 };
+    const holder = () => w.players.find(q => !q.out && !q.dead && q.bag.some(t => t.what === "crown"));
+    function kingHunt(x, y, home) {
+      for (let i = state.bones.length; i--;) if (state.bones[i].king) state.bones.splice(i, 1);
+      state.trail.length = 0;
+      state.bones.push({ level: 2, key: "king", king: true, x, y, hx: home ? home[0] : x, hy: home ? home[1] : y, dir: 0, phase: "stalk", t: 0, rest: 0, halt: 0, path: [], think: 0, gait: 0, menace: 0, next: 0, hot: -1e9, reached: false, s: w.rnd() });
+    }
+    function tickKing(b, dt) {
+      const h = holder(), C = w.crown && w.crown(), lie = !h && C ? C.lying() : null; b.t += dt; b.rest = Math.max(0, b.rest - dt);
+      if (h && now() - (b.trailAt || -1e9) > KING.every) { b.trailAt = now(); state.trail.push([h.level, h.x, h.y, now()]); if (state.trail.length > 160) state.trail.shift(); }
+      if (b.phase === "down") { if (b.t > MOBS.walls.down) Object.assign(b, { phase: "stalk", t: 0 }); return; }
+      const gone = (wait) => Object.assign(b, { phase: "off", t: 0, next: now() + wait, path: [], menace: 0 });
+      // the crown on the floor: he walks to it if he is on its floor, else he is simply gone with it (unseen)
+      if (lie) {
+        if (b.phase !== "off" && b.level === lie.level) { const d = Math.hypot(lie.x - b.x, lie.y - b.y);
+          if (d < .8) { C.carried(lie); events.push({ type: "kingtakes", level: lie.level, x: lie.x, y: lie.y }); state.bones.splice(state.bones.indexOf(b), 1); return; }
+          walk(b, lie.x, lie.y, KING.stalk * 1.4, dt); return; }
+        if (b.phase !== "off") gone(20);
+        if (now() > b.next) { C.carried(lie); events.push({ type: "kingtakes", level: lie.level, x: lie.x, y: lie.y }); state.bones.splice(state.bones.indexOf(b), 1); }
+        return;
+      }
+      if (!h) { if (b.phase !== "off") gone(30); return; }
+      if (b.phase === "off") {
+        if (now() < b.next) return;
+        // back, behind the carrier, where they were a little while ago: ground they walked, so it is open and dug
+        let at = null; for (let i = state.trail.length; i--;) { const t = state.trail[i]; if (t[0] !== h.level || now() - t[3] < 5) continue; const d = Math.hypot(t[1] - h.x, t[2] - h.y); if (d > KING.back[0] && d < KING.back[1]) { at = t; break; } }
+        if (!at) { b.next = now() + 4; return; }
+        const came = b.level !== h.level; Object.assign(b, { level: h.level, x: at[1], y: at[2], phase: "stalk", t: 0, menace: 0, path: [], think: 0, hot: -1e9 });
+        events.push({ type: came ? "kingclimbs" : "kingnear", level: b.level, x: b.x, y: b.y, who: h.id }); return;
+      }
+      if (h.level !== b.level) { gone(KING.follow); return; }
+      const d = Math.hypot(h.x - b.x, h.y - b.y);
+      if (d > KING.lose) { gone(8); return; }
+      if (b.phase === "leave") { if (b.t > 5) { gone(span(KING.away)); return; } const a = Math.atan2(b.y - h.y, b.x - h.x); walk(b, b.x + Math.cos(a) * 6, b.y + Math.sin(a) * 6, KING.stalk, dt); return; }
+      if (d < 15) b.menace += dt;
+      if (b.menace > KING.menace) { Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); return; }
+      const n = h.hit > 0 ? null : noise(h);
+      if ((n === "run" && d < KING.hear) || (d < KING.see && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
+      const fast = now() - b.hot < 4 ? Math.min(KING.rush, MOBS.cataphile.slower * w.topSpeed(h)) : KING.stalk;
+      if (b.halt > 0) b.halt -= dt; else walk(b, h.x, h.y, fast, dt, d < 1.2);
+      if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
+        w.hurt(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; b.menace += 6; scared(h);
+        if (!b.reached) { b.reached = true; closeup(h, 45); } }
+    }
+    function walk(b, gx, gy, v, dt, straight) {
+      const l = w.levels[b.level]; b.think -= dt; if (b.think <= 0) { b.think = .5; b.path = w.route(l, b.x, b.y, gx, gy, false, .24, false) || []; }
+      let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
+      if (!g && straight) g = [gx, gy]; if (!g) return;
+      const L = Math.hypot(g[0] - b.x, g[1] - b.y); if (L < 1e-6) return; const s = Math.min(L, v * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2);
+      if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; }
+    }
     function tickWalls(dt) {
       const W = MOBS.walls;
       for (const p of w.players) {
@@ -680,6 +740,7 @@
       if (made) { scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
     }
     function tickBone(b, dt) {
+      if (b.king && b.key === "king") return tickKing(b, dt);
       const W = MOBS.walls, l = w.levels[b.level], a = touch.get(b.key); b.t += dt; b.rest = Math.max(0, b.rest - dt);
       if (b.phase === "out") { if (b.t > 1) Object.assign(b, { phase: "walk", t: 0 }); return; }
       if (b.phase === "down") { if (b.t > W.down) Object.assign(b, { phase: "walk", t: 0 }); return; }
@@ -705,7 +766,7 @@
     const harmOf = A => A ? A.harm : 0;
     function struck(p, inArc, A) { const hit = [], H = harmOf(A), now = w.now();
       // the wall dead cannot be killed: a hit breaks one apart, now and then leaving a bone behind, and it rebuilds
-      for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones");
+      for (const b of state.bones) if (b.level === p.level && b.phase !== "down" && b.phase !== "off" && inArc(b.x, b.y, .25)) { Object.assign(b, { phase: "down", t: 0 }); hit.push("bones");
         if (w.rnd() < MOBS.walls.bone) w.drop1(b.level, b.x + (w.rnd() - .5) * .4, b.y + (w.rnd() - .5) * .4, w.rnd() < MOBS.walls.skull ? "skull" : "bone", {}); events.push({ type: "rattle", level: b.level, x: b.x, y: b.y }); }
       // the Seven: three hits and it runs; a ball hit unfolds
       for (const m of state.seven) if (m.level === p.level && inArc(m.x, m.y, ball(m) ? .13 : .3)) { hit.push("seven");
@@ -1507,7 +1568,7 @@
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
-    return { soon, forget, rise, king, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { soon, forget, rise, king, kingHunt, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

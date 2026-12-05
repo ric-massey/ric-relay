@@ -400,6 +400,7 @@ confession that's stupid"). The first design had *Louis's piece: found. Three of
 > 3. At the coffin (only from beside it), **E: push the top off**: he stands and shoves with both hands, twice, and the
 >    lid scrapes across and tips off the far side. Inside, the King in his rags with the crown on his skull.
 > 4. **E: take the crown**: his hand goes out, closes on it, brings it back and swings it into the pack.
+> *(Superseded 2026-12-04: HORROR.md is built. No E on the skeleton; the torches die and he rises unseen. README, "The scarier King's Crown".)*
 > 5. **E: inspect the skeleton**: the skull jump scare, and **only the King** climbs out over the far side of his coffin
 >    and comes after you (Ric: "Only the King"). Taking the crown wakes nobody now.
 >

@@ -123,3 +123,27 @@ Rebuild offline with `python projects/catacombs/tools/build-sounds.py --ffmpeg /
 | S187 | [2016.07.22 Bell Single 01.wav](https://freesound.org/people/RP1312/sounds/350616/) — RP1312 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S189 | [Male Grunt Yelling Sounds](https://opengameart.org/content/male-gruntyelling-sounds) — HaelDB | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | S190 | [00363 voice shouting stop.wav](https://freesound.org/people/Robinhood76/sounds/60521/) — Robinhood76 | [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+
+
+## Generated with ElevenLabs Sound Effects (2026-12-04)
+
+Not recordings: each was generated from the text prompt below with ElevenLabs' Sound Effects model on Ric's Creator plan, one take each, converted to mono 22.05 kHz WAV with no other edit (docs/AI-SOUND-BRIEF.md). Ric allowed AI-generated sound here, "not synth" (2026-12-04), and asked for them straight into the game for a playtest.
+
+| File | Length | Prompt |
+|---|---|---|
+| `lid-push-1.wav` | 5 s | A man pushing a heavy lead coffin lid off a stone sarcophagus, slow grinding scrape building, then the lid tipping and crashing down onto the stone floor |
+| `crown-take-1.wav` | 1.5 s | Lifting a gold crown from a skeleton's skull in a coffin, soft metallic scrape, a pearl drop clicking, then cloth as it goes into a bag |
+| `torch-crackle-1.wav` | 5 s loop | Close wall torch of pitch-soaked rags burning in a stone crypt, warm steady crackle with small pops, no wind, no music |
+| `deep-thud-1.wav` | 2 s | A single deep heavy stone block set down far below underground, muffled through rock, low and short |
+| `rock-knocks-1.wav` | 4 s | Three slow knocks from inside solid rock, muffled bone on stone, the third knock late |
+| `bones-stacked-1.wav` | 5 s | Old dry bones being stacked slowly one at a time in a dark passage some distance away, long gaps |
+| `wall-rattle-1.wav` | 5 s | A wave of old bones rattling inside a wall of stacked skulls, moving along the wall, dry and irregular |
+| `king-breath-1.wav` | 3 s loop | Dry rasping breath forced through bare teeth and a ribcage with no throat, broken and irregular, a bony jaw clack, inhuman, no voice |
+| `crown-clink-1.wav` | 1 s | A small gold crown with a hanging pearl jolted inside a cloth pack, a single soft metallic clink |
+| `skeleton-scream-1.wav` | 2 s | An inhuman scream from a skeleton with no throat, dry airless rattling shriek, harsh and broken, bone teeth clattering, horror |
+| `skeleton-walk-1.wav` | 4 s | A walking human skeleton, dry bones clacking and knocking together with every step, bony feet on stone, loose joints rattling, 5 steps |
+| `bone-door-1.wav` | 4 s | A wall of stacked skulls and bones splitting open, bones sliding and tumbling to the floor, dust |
+| `niche-open-1.wav` | 3 s | A carved stone block sliding back into a wall of skulls, dry stone scrape, then dust and small bones trickling |
+| `slab-open-1.wav` | 4 s | A large stone slab in a rubble wall grinding inward and dropping into a hidden room, heavy thud, sand pouring |
+| `catches-turn-1.wav` | 2 s | A hidden stone mechanism clicking and grinding inside a wall, old iron catch giving way |
+| `crawl-bones-1.wav` | 4 s loop | Crawling on hands and knees under a heap of old bones, bones clicking and shifting |

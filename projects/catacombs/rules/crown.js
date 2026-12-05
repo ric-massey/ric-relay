@@ -63,7 +63,7 @@
     }
     function blank(game) {
       return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0, loot: true }, plaque: { open: false, wrong: 0, loot: true },
-        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null };
+        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, stirs: 0, once: {}, order: null, home: null };
     }
     st = blank(w.game);
     /* place 0 is the Innocents wall (floor 1), 1 and 2 the plaque and the cellar (floor 2), 3 the crypt and 4 the way up to
@@ -104,7 +104,7 @@
       }
       if (p.level === 2) {
         const d = thing(place(4), "bonedoor"); if (d && !st.door) o.push({ kind: "crown", what: "door", level: 2, x: d.x + Math.cos(d.a) * .5, y: d.y + Math.sin(d.a) * .5 });
-        const c = place(3), k = thing(c, "coffin"); if (k && st.door && !st.king) o.push({ kind: "crown", what: !st.lid ? "lid" : !st.taken ? "crown" : "king", level: 2, x: k.x, y: k.y, r: 1.15 });
+        const c = place(3), k = thing(c, "coffin"); if (k && st.door && !st.taken) o.push({ kind: "crown", what: !st.lid ? "lid" : "crown", level: 2, x: k.x, y: k.y, r: 1.15 });
       }
       return o;
     }
@@ -125,7 +125,10 @@
       if (o.what === "lid") { if (st.lid) return null; st.lid = true; st.lidAt = w.now(); p.act = { k: "push", at: w.now(), dur: T.push, a: at }; mirror(); w.noise(p.level, p.x, p.y, T.grind);
         w.events.push({ type: "lid", who: p.id, level: 2, x: o.x, y: o.y }); return "lid"; }
       if (o.what === "crown") { if (!st.lid || st.taken) return null; if (!w.room(p, "crown")) { w.events.push({ type: "full", who: p.id }); return null; }
-        st.taken = true; st.takenAt = w.now(); p.act = { k: "grab", at: w.now(), dur: T.grab, a: at }; mirror(); w.pack(p, w.fresh("crown"));
+        st.taken = true; st.takenAt = w.now(); p.act = { k: "grab", at: w.now(), dur: T.grab, a: at };
+        // HORROR.md: the torches go one at a time, farthest first, the last nearest you; then, in the dark, he is gone
+        st.order = torches().map((t, i) => [i, Math.hypot(t.x - p.x, t.y - p.y)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
+        mirror(); w.pack(p, w.fresh("crown"));
         w.events.push({ type: "crowntaken", who: p.id, level: 2, x: o.x, y: o.y }); return "crown"; }
       /* and only then, looking at him, the King himself gets up out of it, alone (Ric, 2026-12-04: "you press e to inspect
          the skeliton. it does the jumpscare and the skeliton spawns", and "Only the King") */
@@ -164,7 +167,7 @@
         if (w.mobs) w.mobs.rise(p, "crown-wall", 3);
         return "scare";
       }
-      st.wall.open = true; st.wall.wrong = 0; told(0, 234, 179.3, "wall");
+      st.wall.open = true; st.wall.wrong = 0; told(0, 234, 179.3, "wall"); stir(p);
       w.events.push({ type: "niche", who: p.id, level: 0, x: 234, y: 178.6 }); return "right";
     }
     /* Ric, 2026-12-04: the opened slot is searched like a bag or body. Keep its contents in the crown save, outside
@@ -199,7 +202,7 @@
     }
     function opened(p) {
       // the second piece, the scrap and the candle are in the chest in the room behind it (`container`)
-      st.plaque.open = true; L1().gate("enfer", true); const f = place(2);
+      st.plaque.open = true; L1().gate("enfer", true); const f = place(2); stir(p);
       told(1, p.x, p.y, "plaque"); w.events.push({ type: "slab", who: p.id, level: 1, x: f.mouth[0], y: f.mouth[1] });
       // the dust shaken down off the vault onto everybody near enough to see it (draw/crown.js `dust`)
       for (const q of w.players) if (near(q, 1, f.mouth[0], f.mouth[1], T.near)) w.events.push({ type: "dust", who: q.id });
@@ -264,17 +267,59 @@
     }
     // taking the third piece writes nothing on the confession (Ric, 2026-12-04: "Erase the three of three thing and the
     // new line in confession that's stupid")
-    function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) st.piece3 = true;
+    function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; stir(p); st.dens = { x: p.x, y: p.y }; }
       if (t && t.what === "scrap") told(p.level, p.x, p.y, "chest", p); }
     /* a line of the confession in this game's names */
     /* the third man, whose skull it is (his first name drawn each game) */
     function dead() { const m = (st.a.men || [])[2]; return m ? `${m.name} ${m.sur}` : "The third man"; }
     function said(k) { const m = st.a.men || []; return String(LINES[k] || "").replace(/\{(\d)\}/g, (_, i) => m[i] ? m[i].name : ""); }
 
+    /* ---- the King, woken (docs/HORROR.md, built 2026-12-04, Ric: "lets do it", "All of HORROR.md") ----
+       Every lock opened is answered from below, each closer and deeper: a thud far down, then three knocks in the rock,
+       and at the third lock nothing at all (the pattern broken on purpose). `kingstir` is the event; the sound reports it. */
+    function stir(p) { st.stirs = (st.stirs || 0) + 1; w.events.push({ type: "kingstir", n: st.stirs, who: p.id, level: p.level, x: p.x, y: p.y }); }
+    const torches = () => { const f = place(3); return f ? f.things.filter(t => t.what === "torch") : []; };
+    const OUT = { first: 1.6, each: .9, rise: 2.6 };   // s after the crown is lifted: the first torch, between torches, then he is gone
+    const torchOut = i => { if (!st.taken || st.takenAt == null || !st.order) return false; const k = st.order.indexOf(i); return k >= 0 && w.now() > st.takenAt + OUT.first + k * OUT.each; };
+    const riseAt = () => st.takenAt + OUT.first + 3 * OUT.each + OUT.rise;
+    /* one-time scares, once a crown each, saved in `once` (HORROR.md "Use each thing once"); private ones go to one player */
+    function once(k, e) { if (st.once[k]) return false; st.once[k] = w.now(); if (e) w.events.push(e); return true; }
+    function scares() {
+      for (const q of w.players) { if (q.out || q.dead || on(q) !== "crown") continue;
+        // the crawl under the bones: part way through, a second crawl the other side of the heap, a beat behind yours
+        if (q.level === 1 && q.crawl && q.prone >= 1 && st.plaque.open && !st.once.crawl) { if (st.crawlAt == null) st.crawlAt = w.now(); if (w.now() - st.crawlAt > 3) once("crawl", { type: "crawlecho", who: q.id, level: 1, x: q.x, y: q.y }); }
+        // walking away from the third man: bones being stacked, slowly, from a dark way they have not taken
+        if (q.level === 1 && st.piece3 && st.dens && !st.once.stack && Math.hypot(q.x - st.dens.x, q.y - st.dens.y) > 9) {
+          const f = place(2), ends = f && f.dens ? f.dens.filter((_, i) => i !== st.a.den).map(d => d[d.length - 1]) : [];
+          const e = ends.sort((a, b) => Math.hypot(a[0] - q.x, a[1] - q.y) - Math.hypot(b[0] - q.x, b[1] - q.y))[0] || [st.dens.x, st.dens.y];
+          once("stack", { type: "stacking", who: q.id, level: 1, x: e[0], y: e[1] }); }
+        // floor 3, before the bone door: one glint of gold at the edge of the beam, and one scrape of bone
+        const d = thing(place(4), "bonedoor");
+        if (q.level === 2 && d && !st.door && !st.once.glimpse && Math.hypot(q.x - d.x, q.y - d.y) < 22 && Math.hypot(q.x - d.x, q.y - d.y) > 8) {
+          const a = q.look != null ? q.look : q.body || 0, r = 5.5, sx = q.x + Math.cos(a + .5) * r, sy = q.y + Math.sin(a + .5) * r;
+          if (w.open && w.open(2, q.x, q.y, sx, sy)) if (once("glimpse", { type: "glimpse2", who: q.id, level: 2, x: sx, y: sy })) st.glint = { who: q.id, x: sx, y: sy, at: w.now() }; }
+      }
+    }
+    /* the crown on the floor, if it is: its carrier died (`died`) */
+    function lying() { const D = w.dropped ? w.dropped() : []; return D.find(d => d.what === "crown"); }
+    /* He found it, and took it home: the lid shuts on it, wherever you are on floor 3 you hear it, and the torches are lit
+       again. Somebody has to go back down for it. */
+    function carried(d) { const D = w.dropped(); const k = D.indexOf(d); if (k >= 0) D.splice(k, 1); st.home = w.now() + 12; }
+    function homeAgain() { st.home = null; st.lid = false; st.taken = false; st.king = false; st.risen = false; st.order = null; mirror();
+      const k = thing(place(3), "coffin"); if (k) w.events.push({ type: "lidshut", level: 2, x: k.x, y: k.y }); }
+
     /* ---- as the world goes ---- */
     const inCrypt = (L, x, y) => { if (L !== 2) return false; const f = place(3); return !!f && f.zone(x, y) < .3; };
     function tick() {
       if (!mirrored) mirror();
+      if (live()) scares();
+      // the torches dying one by one (drawn and lit from `out` on each), then, in the dark, he is gone from the coffin
+      if (st.taken && st.order) for (const [i, t] of torches().entries()) { const o = torchOut(i); if (t.doused !== o) { t.doused = o; if (o) w.events.push({ type: "torchout", level: 2, x: t.x, y: t.y }); } }
+      if (st.taken && !st.king && st.takenAt != null && w.now() > riseAt()) { st.king = true; st.risen = true; mirror();
+        const d = thing(place(4), "bonedoor"), k = thing(place(3), "coffin");
+        if (k) w.events.push({ type: "kingout", level: 2, x: k.x, y: k.y, tx: d ? d.x : k.x, ty: d ? d.y : k.y });
+        if (w.mobs && w.mobs.kingHunt) w.mobs.kingHunt(d ? d.x : k.x, d ? d.y : k.y, k ? [k.x, k.y] : null); }
+      if (st.home != null && w.now() > st.home) homeAgain();
       if (!w.mobs || !w.mobs.stir) return;
       if (st.risen && w.players.some(q => !q.out && !q.dead && inCrypt(q.level, q.x, q.y))) w.mobs.stir("crypt");
       if (w.players.some(q => near(q, 0, 234, 179.3, T.near))) w.mobs.stir("crown-wall");
@@ -293,6 +338,7 @@
     let mirrored = false;
     function mirror() { mirrored = true; const k = thing(place(3), "coffin"); if (k) { k.lid = st.lid; k.taken = st.taken; }
       if (k) { k.lidAt = st.lidAt; k.takenAt = st.takenAt; k.king = st.king; }
+      for (const [i, t] of torches().entries()) t.doused = torchOut(i);
       const d = thing(place(4), "bonedoor"); if (d) { d.gone = st.door; d.at = st.doorAt; }   // not `open`: the drawing uses that for "searched"
       // which of the three dead ends he lies in: the other two are empty (the drawing and `sees` read `him`)
       const f = place(2); if (f) for (const t of f.things) if (t.den != null) t.him = t.den === st.a.den; }
@@ -304,8 +350,9 @@
       // stays open
       if (st.plaque.loot == null) st.plaque.loot = !st.plaque.open; if (!st.a.men) st.a = draw(w.game); if (st.a.den == null) st.a.den = draw(w.game).den; const l = L1(); if (l && l.gate) l.gate("enfer", st.plaque.open);
       // a save from before the tomb went to floor 3 behind its bone door (2026-12-04): shut, and the sheet's new numbers
+      st.stirs = st.stirs || 0; st.once = st.once || {}; if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;
       st.door = !!st.door; st.king = st.king != null ? !!st.king : !!st.risen; if (!st.a.spot) { const d = draw(w.game); st.a.spot = d.spot; st.a.ink = d.ink; } const l2 = L2(); if (l2 && l2.gate) l2.gate("crypt", st.door); mirror(); }
-    return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, save, load,
+    return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, save, load, lying, carried, torchOut, torches,
       redraw: game => { st.a = draw(game); } };
   }
   return { create, PRIZES, PAPERS, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE };

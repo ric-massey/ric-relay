@@ -559,7 +559,7 @@
          wall; and the lead coffin on its stone, its lid cracked and crooked, open once it is lifted, with the crown on
          the skull until somebody takes it */
       // a torch from above, about the length of a forearm: its iron bracket flat on the wall a third of a metre back (x is out from the wall), the flame where the light is, in the open, the stick held out over the floor, burning at the end
-      torch: (o, t) => { box(-.32, 0, .04, .16, .008, GRAYD); cap(-.31, 0, -.18, 0, .02, GRAYD); cap(-.26, 0, .01, 0, .035, WOOD); oval(.02, 0, .06, .06, AMBER); for (let n = 0; n < 7; n++) flame(.04 + Math.cos(n * .9) * .04, Math.sin(n * .9) * .04, t || 0, n); },
+      torch: (o, t) => { box(-.32, 0, .04, .16, .008, GRAYD); cap(-.31, 0, -.18, 0, .02, GRAYD); cap(-.26, 0, .01, 0, .035, WOOD); if (o.doused) { oval(.02, 0, .05, .05, GRAYD); return; } oval(.02, 0, .06, .06, AMBER); for (let n = 0; n < 7; n++) flame(.04 + Math.cos(n * .9) * .04, Math.sin(n * .9) * .04, t || 0, n); },
       firebowl: (o, t) => { oval(0, 0, .3, .3, STD); oval(0, 0, .24, .24, ST); oval(0, 0, .17, .17, BLK, false); for (let n = 0; n < 5; n++) flame(Math.cos(n * 1.3) * .07, Math.sin(n * 1.3) * .07, t || 0, n); },
       /* the wall of skulls across the way into the crypt (Ric, 2026-12-04, "Gap in the bone door"): seven skulls across,
          packed in on long bones, one gone from the middle, the dark behind it showing through; set in and opened, the

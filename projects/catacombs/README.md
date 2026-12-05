@@ -1205,7 +1205,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   (`actU`, the share done, worked out by `view2d.js` from the world's clock, never written on the player, who is
   saved). The bone wall opening and the lid sliding are drawn from the same stamps (`anim` in `view2d.js`). Then
   `king` (**E: inspect the skeleton**): `st.king`, the jump scare, and `mobs.king` stands the King up alone beyond
-  the coffin; taking the crown raises nobody now (Ric: "Only the King"). `?test=crypt` starts in front of the bone
+  the coffin; taking the crown raises nobody now (Ric: "Only the King"). **Superseded 2026-12-04 by [HORROR.md](docs/HORROR.md), built** (Ric: "All of HORROR.md"): there is no E on the skeleton. Taking the crown puts the crypt's four torches out one at a time, farthest first (`doused`), and in the dark he is gone from the coffin, unseen and silent, with no jump scare; his first reach is the jump scare (close-up 45), once. He hunts the crown, not a player (`kingHunt`/`tickKing` in `mobs.js`). `?test=crypt` starts in front of the bone
   wall with the skull in the pack.
 - **The crypt is lit, and the coffin lies flat** (same day, Ric: "the room should have torches in every coorner
   eluminating the entire thing"; "you need to see the other side of the coffin"; "flashlight should jkust make thigs
@@ -1281,6 +1281,30 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   "Innocents, 1786" (`crownWall` in index.html, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
   map I looked all over it". The whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere.
 - Taking the crown raises nobody since 2026-12-04 (Ric: "Only the King"); looking at the King stands him up alone (`mobs.king`).
+- **The scarier King's Crown, built 2026-12-04** (docs/HORROR.md, all of it; Ric: "lets do it", "All of HORROR.md").
+  - *Each lock is answered from below* (`stir` in `crown.js`, event `kingstir`): the niche, a thud far down after four
+    seconds of nothing, with grit; the plaque, three knocks in the rock; the third piece, **nothing** (the pattern broken).
+  - *One-time scares*, saved in `state.once`, each once a crown: the second crawl under the bones (`crawlecho`, private),
+    bones stacked from a dark way once you walk 9 m from the third man (`stacking`, private), a gold glint at the edge of
+    the beam on floor 3 before the bone door (`glimpse2`, `state.glint`, private). Under the red candle, bare bony prints
+    go the other way beside Fayet's (`footprints` in `view2d.js`; nobody says whose).
+  - *The crypt*: the torches crackle, the lid grinds, the crown clicks, the torches go one by one (`torchOut`, drawn dark
+    and giving no light), and he is gone with no sound (`kingout`); seconds later the walls rattle away toward the door.
+  - *The hunt* (`tickKing`): he comes up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
+    is also how he follows up a shaft, `kingclimbs`, rungs below yours), stalks at .95 m/s, rushes only what he hears
+    running within 18 m or sees within 9 m, never past 85% of the carrier's top speed, backs off after 24 s near
+    (`menace`) and comes back 35 to 70 s later. Struck, he goes down a few seconds. If the carrier dies he goes to the
+    crown and takes it home: twelve seconds later the lid grinds shut (`lidshut`), the torches are lit again, and the
+    crown is back in the coffin.
+  - *Sound* (`sounds.js` `or`, `sound-scene.js`): within 25 m of him the room tone, drips and music drop out, and when he
+    goes the drips come back first; from the bone door into the crypt, total silence until the crown is lifted; no floor
+    music while anybody carries the crown; the crown clinks only when its carrier is hurt. Each cue plays a generated
+    take from AI-SOUND-BRIEF.md when one exists and the nearest recording until then.
+  - *The letter* gains Garnier's line about what his friend said at the end ("Mind the locks … He hears every one."),
+    drafted by Claude at Ric's word, his to change.
+  - *Generated takes* (AI-SOUND-BRIEF.md, Ric: "Straight in" for the playtest): sixteen ElevenLabs takes, one each, live
+    in `sounds/generated/` and are listed in `GENERATED` in `sounds.js`, apart from the recordings' `edits.json`
+    (sounds.test.mjs checks each is there). Credited with their prompts in `sounds/CREDITS.md`. Retakes are by Ric's ear.
 
 `test/crown.test.mjs` plays all of it through the rules and floods the open ground to prove the hidden way, the
 cellar and the crypt can be walked into: on the day it was built the way stopped 0.4 m short of the cellar, and only a

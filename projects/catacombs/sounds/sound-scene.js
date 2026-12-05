@@ -26,8 +26,22 @@
       const loop = (name, m, id, gain = 1, offset = time) => loops.push({ id, name, x: m.x, y: m.y, level: m.level, gain, offset });
       if (inHall && !hall) audio.play("hall-bell");
       hall = !!inHall;
+      /* docs/HORROR.md (2026-12-04): quiet means he is near. Within 25 m of the King the room tone, the drips and the
+         music all drop out (they never stop for any other reason, so the player learns to trust them); from the bone
+         wall into the crypt, before the crown is lifted, total silence; and no floor music while anybody carries the
+         crown. When he goes, the drips come back first. */
+      const kingNear = (state.bones || []).some(b => b.king && b.phase !== "off" && b.level === p.level && Math.hypot(b.x - p.x, b.y - p.y) < 25);
+      const C = world.crown, cs = C && C.state, tomb = !!cs && C.live && C.live() && !cs.taken && p.level === 2 && (C.inCrypt(p.level, p.x, p.y) || (C.spots(p) || []).some(o => o.what === "door" && Math.hypot(o.x - p.x, o.y - p.y) < 14));
+      const carried = (world.players || []).some(q => !q.out && !q.dead && (q.bag || []).some(t => t.what === "crown"));
+      const still = kingNear || tomb;
+      if (still) { if (!signals.has("still")) signals.add("still"); dripAt = time; }
+      else if (signals.has("still")) { signals.delete("still"); audio.play("water-drips", null, null, p.level, .7); dripAt = time; }
+      // the crypt's torches, warm and loud, the most comfortable sound in the game, until they go
+      if (C && C.torches && p.level === 2) for (const [i, t] of C.torches().entries()) if (!t.doused && Math.hypot(t.x - p.x, t.y - p.y) < 14) loop("torch-crackle", t, "torch:" + i, .8);
+      // his breath, close: rasping through teeth with no throat behind them
+      for (const b of state.bones || []) if (b.king && b.phase !== "off" && b.level === p.level && Math.hypot(b.x - p.x, b.y - p.y) < 9) loop("king-breath", b, "king:breath", .9);
       // The final hall has its entry bell and then silence, before and during the ending.
-      if (!inHall && !hush) {
+      if (!inHall && !hush && !still) {
         local("room-tone", p.level === 3 ? .45 : .7);
         // Ric (2026-12-02): keep drops, but the repeating sequence is too fast/gummy.
         // One isolated contact, spaced by simulation time without touching world dice.
@@ -40,7 +54,7 @@
         if ((p.crawl || p.squeeze) && p.speed > .03) local("crawl-drag", .6);
         // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
         // This local listening state never changes the world or spends its seeded dice.
-        const pool = music.filter(t => t.floors.includes(p.level));
+        const pool = carried ? [] : music.filter(t => t.floors.includes(p.level));
         if (pool.length) {
           if (songAt == null) songAt = time + 30 + random() * 60;
           if (song && time >= song.until) { lastSong = song.track.cue; song = null; songAt = time + 60 + random() * 120; }
@@ -54,7 +68,7 @@
             loops.push({ id: "local:floor-music", name: song.track.cue, gain: fade, offset: time - song.at });
           }
         }
-      } else { dripAt = time; song = null; songAt = null; } // Resume with fresh gaps after prescribed silence.
+      } else { if (!still) dripAt = time; song = null; songAt = null; } // Resume with fresh gaps after prescribed silence.
       if (p.hum && !p.swap) {
         const note = Math.min(2, Math.floor(p.hum.t));
         if (note !== hum) { audio.cancel("hum"); audio.play("hum-" + (note + 1), null, null, p.level, [.45, .7, 1][note], false, "hum"); hum = note; }
@@ -71,7 +85,7 @@
         const movedNow = travelled > .0001 && travelled < 4;
         const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
         const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : .72;
-        if (foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
+        if (foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
           carry %= stride;
         }

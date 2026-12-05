@@ -330,6 +330,11 @@ void main(){
       for (const [x, y, ux, uy] of steps) { const b = redAt(T.at, x, y); if (b <= 0) continue; c.globalAlpha = Math.min(1, b * 1.6);
         // a shoe from above: the sole, a gap, the heel, about 26 cm long
         for (const [a, w] of [[.08, .045], [.04, .05], [0, .045], [-.06, .035], [-.1, .035]]) for (let e = -w; e <= w; e += MM * .8) { const X = Math.round((x + ux * a - uy * e) / MM) - gx, Y = Math.round((y + uy * a + ux * e) / MM) - gy; c.fillRect(X, Y, 1, 1); } }
+      /* HORROR.md: among his, other prints, bare and bony, going the other way, a little to one side and further apart:
+         toe bones and a heel, no sole. Nobody says whose. */
+      c.fillStyle = "rgb(200,255,190)";
+      for (let i = 0; i < steps.length; i += 2) { const [x0, y0, ux0, uy0] = steps[i], ux = -ux0, uy = -uy0, x = x0 - uy * .24, y = y0 + ux * .24, b = redAt(T.at, x, y); if (b <= 0) continue; c.globalAlpha = Math.min(1, b * 1.3);
+        for (const [a, e] of [[.1, -.03], [.11, -.01], [.11, .01], [.1, .03], [.06, -.02], [.06, .02], [-.08, 0], [-.09, 0], [-.02, -.012], [-.04, .012]]) { const X = Math.round((x + ux * a - uy * e) / MM) - gx, Y = Math.round((y + uy * a + ux * e) / MM) - gy; c.fillRect(X, Y, 1, 1); } }
       c.globalAlpha = 1;
     }
     /* him, under the red candle: the picture washed fluorescent green, as bright as the red light on him */
@@ -445,6 +450,7 @@ void main(){
        for the drawing (person2d.js) and in steps for the key, so a finished one is one picture again. */
     const along = (at, d, lag = 0) => at == null ? 1 : Math.max(0, Math.min(1, (world.time - at - lag) / d));
     function anim(o) {
+      if (o.what === "torch") return o.doused ? "x" : "";
       if (o.what === "bonedoor") { o.k = o.gone ? along(o.at, 2.6, .4) : 0; return (o.gone ? "g" : "") + Math.round(o.k * 30); }
       if (o.what === "coffin") { o.kl = o.lid ? along(o.lidAt, 1.2, .35) : 0; o.held = !!o.taken && along(o.takenAt, .1, .5) < 1;
         return (o.lid ? "l" : "") + Math.round(o.kl * 24) + (o.taken && !o.held ? "t" : "") + (o.king ? "k" : ""); }
@@ -504,7 +510,7 @@ void main(){
       for (const o of near) if (o.den != null && o.him) { const b = redAt(RED, o.x, o.y);
         if (b > 0) { if (sees(o.x, o.y, p)) glow.push([() => greened(sprite(o, Math.min(1, .45 + b), t)), o.x, o.y]); }
         else { const c = sprite(o, 1, t); if (c) { actx.globalAlpha = .07; put(c, o.x, o.y, actx); actx.globalAlpha = 1; } } }
-      for (const o of near) if (o.kind === "prop" && o.d == null && o.den == null && !onMaw(o.x, o.y)) { const self = o.light && o.what !== "door" ? .55 : 0;
+      for (const o of near) if (o.kind === "prop" && o.d == null && o.den == null && !onMaw(o.x, o.y)) { const self = o.light && !o.doused && o.what !== "door" ? .55 : 0;
         if (self) { if (sees(o.x, o.y, p)) { const v = Math.max(self, Math.min(1, bright(p, o.x, o.y, li))) * shut; if (sprite(o, v, t)) glow.push([() => sprite(o, v, t), o.x, o.y]); } }
         else { const c = sprite(o, 1, t); if (c) put(c, o.x, o.y, actx); } }
       for (const o of world.items(p.level, p.x, p.y, reach)) if (!onMaw(o.x, o.y)) put(paint.item(o, 1), o.x, o.y, actx);
@@ -512,6 +518,10 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // things and people, on the same grid
       footprints(ctx, p, gx, gy); for (const [draw, x, y] of glow) put(draw(), x, y);
+      // the glimpse on floor 3 (crown.js `glint`): gold at the edge of the beam for half a second, then nothing
+      const G = world.crown && world.crown.state && world.crown.state.glint;
+      if (G && G.who === p.id && p.level === 2 && world.time - G.at < .5) { const a = 1 - (world.time - G.at) / .5, X = Math.round(G.x / MM) - gx, Y = Math.round(G.y / MM) - gy;
+        ctx.globalAlpha = a; ctx.fillStyle = "rgb(255,214,96)"; ctx.fillRect(X - 1, Y, 3, 1); ctx.fillRect(X, Y - 1, 1, 3); ctx.fillStyle = "rgb(255,248,200)"; ctx.fillRect(X, Y, 1, 1); ctx.fillRect(X + 3, Y + 1, 1, 1); ctx.globalAlpha = 1; }
       ripples(p, li, shut * s.gain, gx, gy);
       const g = world.thing; if (g.mode !== "gone" && g.level === p.level) { const b = Math.min(1, bright(p, g.x, g.y, li) * 1.15) * shut * s.gain; if (b > .012) put(paint.thing(g, b, t), g.x, g.y); }
       // batch 1 of the cast (mobs.js): the buried man out of the wall, and the wax man, lit by his own five candles
@@ -521,7 +531,7 @@ void main(){
         // batch 2: the Seven, the wall dead, the man reading (lit by his own candles), and the Mare for those it haunts
         const lit = (x, y, floor) => Math.max(floor, Math.min(1, bright(p, x, y, li))) * shut * s.gain;
         for (const m of MS.seven) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.seven(m, b, t), m.x, m.y, m.phase === "sleep" || m.phase === "hide" ? actx : ctx); }
-        for (const o of MS.bones) if (o.level === p.level) { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
+        for (const o of MS.bones) if (o.level === p.level && o.phase !== "off") { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
         for (const m of MS.reader) if (m.level === p.level && (sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
         // the Mare's pieces and the whole of it, for friends too (Ric, 2026-12-02: "i want your friends to see it too")
         for (const o of MS.pieces) if (o.level === p.level) put(paint.mare({ ...o, age: world.time - o.t }, lit(o.x, o.y, .3), t), o.x, o.y);

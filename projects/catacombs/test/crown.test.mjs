@@ -234,14 +234,17 @@ const wait = s => { for (let n = 0; n < s * 60; n++) w.tick(1 / 60, { mx: 1, my:
 { ok(w.nearby(p).what === 'lid' && w.use(p) === 'lid' && p.act && p.act.k === 'push', 'he pushes the lid off with both hands');
   const at = [p.x, p.y]; wait(.5); ok(p.x === at[0] && p.y === at[1] && p.act, 'and stands to it while he pushes'); wait(1.5); ok(!p.act, 'then he is free'); }
 ok(w.nearby(p).what === 'crown' && w.use(p) === 'crown' && p.act.k === 'grab' && p.bag.some(t => t.what === 'crown'), 'the crown is taken, grabbed and put in the pack');
-ok(!w.mobs.state.bones.some(o => o.key === 'crypt'), 'taking it wakes nobody');
-wait(1.6); ok(w.nearby(p).what === 'king' && w.use(p) === 'king', 'then the skeleton can be looked at');
-{ const k = w.mobs.state.bones.filter(o => o.key === 'crypt'); ok(k.length === 1 && k[0].king && w.take().some(e => e.type === 'closeup' && e.n === 15), 'and only the King gets up, with the jump scare (Ric: "Only the King")');
-  ok(!w.nearby(p) || w.nearby(p).what !== 'king', 'he is not in the coffin to look at twice'); }
+ok(!w.mobs.state.bones.some(o => o.king), 'taking it wakes nobody at once');
+// docs/HORROR.md (2026-12-04): the torches go one at a time, then in the dark he is gone from the coffin, unseen
+{ const ts = f3.things.filter(t => t.what === 'torch'); wait(2); ok(ts.some(t => t.doused) && ts.some(t => !t.doused), 'the torches go out one at a time');
+  ok(!w.nearby(p) || w.nearby(p).what !== 'king', 'there is no skeleton to inspect: nothing written, nothing pressed');
+  w.take(); wait(5.5); ok(ts.every(t => t.doused) && !w.lights(p).some(l => ts.some(t => t.x === l.x && t.y === l.y)), 'then all four are out, and give no light');
+  const k = w.mobs.state.bones.filter(o => o.king), ev = w.take(); ok(k.length === 1 && cr.state.king && !ev.some(e => e.type === 'closeup') && ev.some(e => e.type === 'kingout'), 'and he is out, unseen, with no jump scare on rising'); }
 // "when you get damaged you need to be able to run away from the skelitons. like 1 sec between hits"
-{ const k = w.mobs.state.bones.find(o => o.king); for (let n = 0; n < 90; n++) w.tick(1 / 60, {}); const hp0 = p.hp, hits = [];
-  for (let n = 0; n < 60 * 4; n++) { const hp = p.hp; w.tick(1 / 60, {}); if (p.hp < hp) hits.push(w.time); if (p.dead) break; }
-  ok(hits.length >= 1 && hits.every((t, i) => !i || t - hits[i - 1] >= 1), `standing still he is hit, and never twice in a second (${hits.length} in 4 s)`);
+{ const k = w.mobs.state.bones.find(o => o.king), hits = []; let scare = 0;
+  for (let n = 0; n < 60 * 40; n++) { const hp = p.hp; w.tick(1 / 60, {}); scare += w.take().filter(e => e.type === 'closeup' && e.n === 45).length; if (p.hp < hp) hits.push(w.time); if (p.dead) break; p.hp = Math.max(p.hp, .5); }
+  ok(hits.length >= 1 && hits.every((t, i) => !i || t - hits[i - 1] >= 1), `he finds the one standing still with the crown, and never hits twice in a second (${hits.length} in 40 s)`);
+  ok(scare === 1, 'his first reach is the jump scare, once');
   ok(k.halt > 0 || hits.length, 'after a blow the King stands a moment');
   p.hp = Math.max(p.hp, .3); const top = w.topSpeed(p); ok(.85 * top < w.RULES.hurry + 1 && Math.min(2, .85 * top) <= .85 * top + 1e-9, 'he is never faster than 85% of what the man can run'); }
 w.goUp(p, 'left');

@@ -2,7 +2,7 @@
 
 Research, 2026-12-04. Ric: "idk how to make the kings crown scary now", then "no do research on horror", then "not the
 crypt the entire thing. the entire adventure."
-Nothing here is built and none of it is agreed. It is reading, with what each finding says about the whole King's Crown,
+**Built 2026-12-04, all of it** (Ric: "lets do it", then "All of HORROR.md"); the README's "The scarier King's Crown" says where each piece lives. What follows is the research and plan as written. (Originally: nothing here is built and none of it is agreed.) It is reading, with what each finding says about the whole King's Crown,
 from the first letter to the award, as it stands ([KINGS-CROWN.md](KINGS-CROWN.md) is the spec). Ric is particular about this game, so ask before building anything from it.
 
 ## Sources read

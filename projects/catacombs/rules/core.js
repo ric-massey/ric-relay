@@ -691,7 +691,7 @@
       const o = [];
       if (wisp.i > 0 && wisp.level === p.level) o.push({ x: wisp.x, y: wisp.y, r: 2.2, i: wisp.i, c: 0, s: 0 });
       // candles somebody left burning, a lamp plugged into nothing, a television nobody is watching
-      for (const t of levels[p.level].around(p.x, p.y, 13)) if (t.light) o.push({ x: t.x, y: t.y, r: t.light.r, i: t.light.i, c: t.light.c, s: t.s });
+      for (const t of levels[p.level].around(p.x, p.y, 13)) if (t.light && !t.doused) o.push({ x: t.x, y: t.y, r: t.light.r, i: t.light.i, c: t.light.c, s: t.s });
       // a candle or a lantern somebody is carrying, his own included, and one put down still burning
       for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const t = held(q), L = RULES[t.what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: t.red ? 5 : L.c, s: .13 + q.id * .29 }); } }
       // 17, not 14: the wisp shows 12 to 16 m off, and past 14 its light was dropped here (found 2026-12-02)
@@ -933,7 +933,7 @@
       for (const p of players) { const t = thing.mode !== "gone" && thing.level === p.level ? Math.max(0, 1 - Math.hypot(thing.x - p.x, thing.y - p.y) / 12) : 0; p.dread += (t - p.dread) * (1 - Math.exp(-dt * .8)); }
     }
     /* Who else is down there (mobs.js): the scare clock, the ones who come to you, the small things. */
-    var mobs = Mobs ? Mobs.create({ RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
+    var mobs = Mobs ? Mobs.create({ crown: () => crown, RULES, levels, players, events, rnd, now: () => time, hurt, open, sees, settle, route, trade, shone, power, lifted, reachOf, floorAt, putOut, prints, marks, thing, place, farLight, get game() { return game; }, h32: Ground.h32,
       inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
       district: (L, x, y) => levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null,
       ripples, lightOf, topSpeed,
@@ -959,7 +959,7 @@
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
       wayUp: (L, x, y) => { let best = null, bd = 1e9; const c = L === 0 ? entrances : levels[L].around(x, y, 45).filter(o => o.kind === "well" && o.to < L); for (const o of c) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = [o.x, o.y]; } } return best; } }) : null;
     /* The prizes, and the King's Crown all the way through (crown.js). */
-    var crown = Crown ? Crown.create({ levels, players, events, now: () => time, h32: Ground.h32, game, fresh, room, pack, lay, noise, searched, mobs, dropped: () => dropped,
+    var crown = Crown ? Crown.create({ levels, players, events, now: () => time, h32: Ground.h32, game, fresh, room, pack, lay, noise, searched, mobs, open, dropped: () => dropped,
       layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":c" + (made++), what: t.what, thing: t, level: L, x, y, a: 0 }); } }) : null;
     /* The world as it stands, as plain data, and put back (multiplayer, 2026-12-01). Everybody in a game runs the same
        world from the same inputs (index.html), so somebody joining one already going is handed this, and so is anybody
