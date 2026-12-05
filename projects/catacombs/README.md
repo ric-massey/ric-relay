@@ -85,7 +85,8 @@ test/               the suites .github/checks.mjs runs
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
 | `docs/AI-SOUND-BRIEF.md` | the prompts and lengths for generating sounds with ElevenLabs (Ric, 2026-12-04: AI-generated, "not synth"), and how a generated take reaches the listening page as a candidate. Nothing generated is in gameplay |
-| `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt. Reading only, nothing agreed |
+| `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt; built 2026-12-04 |
+| `docs/MUSIC.md` | research on horror music and when to play it (Alien: Isolation, Dead Space, Resident Evil, Silent Hill, Lethal Company, the fear studies), measured against the game, with seven proposals. Nothing in it built |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its
 cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their new look, waiting on
