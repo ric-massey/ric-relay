@@ -1885,6 +1885,9 @@ going kinda crazy", so his prints stay yours alone):
   (`FLICK` and `p.flick` in `core.js`'s `power`; the event `flicker`). While it stutters it does not hold him.
 - **Sometimes he is not there**: one time in four (`vanish`) that your light comes onto him, he is gone, and is behind
   you again, as close as he was; the whisper goes on.
+- **Once in a visit he sprints at you** (`rush`; Ric: "the chance of his footsteps sprinting at you too"): about once in
+  two minutes of him in the dark, if he is more than 6 m off, his own running steps come at you, loud, at 4.5 m/s, and
+  stop 2 m behind you. Your light on him or walking at him stops it. Then he goes back to creeping.
 - **He leaves a note**: when he gets you, a note saying "I got you." (`slip`) is tucked in your notebook with your
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place

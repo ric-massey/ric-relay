@@ -116,6 +116,12 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
     ok(ev0.some(e => e.type === 'flicker') && seen.some(v => v === 0) && g.power(p) === 1, `with him within ${K.flicker} m your light stutters (${seen.map(v => v.toFixed(1)).join(' ')}) and holds`); m.keep = 4; }
   // sometimes, when you turn to him, he is not there
   { K.vanish = 1; Object.assign(m, { wasLit: false, gone: 0, x: p.x + Math.cos(p.look) * 2.5, y: p.y + Math.sin(p.look) * 2.5, path: [] }); M.tick(1 / 30); ok(m.gone > g.time, 'turn round and, sometimes, he is not there'); K.vanish = 0; m.gone = 0; }
+  // once in a while, in the dark, he sprints at you and stops just behind you
+  { const every = K.rush.every; K.rush.every = 1e-6; const o9 = open(g, 1, 9); Object.assign(p, { x: o9.x, y: o9.y, look: o9.a }); const a = p.look + Math.PI, r = Math.min(9, g.levels[p.level].ray(p.x, p.y, a, 10) - .5);
+    Object.assign(m, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, keep: r, path: [], gone: 0, rushed: false, rush: false }); let t = 0, fast = 0;
+    for (; t < 6 && (t < .1 || m.rush); t += 1 / 30) { M.tick(1 / 30); fast = Math.max(fast, m.speed || 0); }
+    const d = Math.hypot(p.x - m.x, p.y - m.y); K.rush.every = every;
+    ok(r > K.rush.from && m.rushed && !m.rush && fast > 3.5 && d < K.rush.to + .5 && M.state.borrowed.includes(m), `he sprints at you from ${r.toFixed(1)} m at ${fast.toFixed(1)} m/s, in ${t.toFixed(1)} s, and stops ${d.toFixed(1)} m behind you`); m.keep = Math.max(m.keep, 3); }
   // no light at all: he comes faster, and when he reaches you he says it, and is gone for good
   p.lamp = false; g.take(); const k1 = m.keep; run(1); ok(k1 - m.keep > K.dark * .9, 'in the dark he comes faster');
   run(120); const ev = g.take(); ok(!M.state.borrowed.includes(m) && ev.some(e => e.type === 'igotyou' && e.who === p.id) && p.uneasy.got, '"I got you", and he is gone');
