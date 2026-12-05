@@ -128,6 +128,7 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   // no light at all: he comes faster, and when he reaches you he says it, and is gone for good
   p.lamp = false; g.take(); const k1 = m.keep; run(1); ok(k1 - m.keep > K.dark * .9, 'in the dark he comes faster');
   run(120); const ev = g.take(); ok(!M.state.borrowed.includes(m) && ev.some(e => e.type === 'igotyou' && e.who === p.id) && p.uneasy.got, '"I got you", and he is gone');
+  ok(p.dark > g.time + 1 && g.power(Object.assign(p, { lamp: true })) === 0, `and as he says it your light is out for ${K.blind} s, with no face`); p.lamp = false;
   const slip = p.bag.find(t => t.what === 'slip'); ok(slip && typeof slip.text === 'string' && R.tucked.includes('slip') && R.kept.includes('slip'), `and in your pack, tucked in the notebook, a note: "${slip && slip.text}"`);
   ok(!M.visitUneasy(p, 'borrowed'), 'and he never comes for you again that game');
   // a friend: he can come for them; walking through him hides him a moment, and he goes on haunting them
@@ -140,6 +141,15 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
       ok(ran != null && Math.abs(ran - half) < 2 && from >= K.rush.from - .6 && got != null && got > ran, `placed close: his run comes at ${(ran / 60).toFixed(1)} min, halfway through his ${(2 * half / 60).toFixed(0)}, from ${from.toFixed(1)} m; "I got you" only after, at ${got && (got / 60).toFixed(1)} min`);
       p.out = false; } }
   else ok(false, 'a second player can join'); K.vanish = vanish; }
+
+/* ---- the Borrowed follows you from floor to floor, and only the first floor ends him (Ric, 2026-12-05: "Going up he
+   should follow you unless you get to the first floor") ---- */
+{ const { g, p, M } = fresh(2); ok(M.visitUneasy(p, 'borrowed'), 'he comes for you on floor 3'); const m = M.state.borrowed[0]; m.keep = 7;
+  const o = open(g, 1); Object.assign(p, { level: 1, x: o.x, y: o.y, look: o.a }); g.take(); M.tick(1 / 30);
+  const d = Math.hypot(p.x - m.x, p.y - m.y);
+  ok(M.state.borrowed.includes(m) && m.level === 1 && d >= 2 && g.take().some(e => e.type === 'borrowedfollows'), `go up to floor 2 and he comes with you, ${d.toFixed(1)} m behind`);
+  const e = open(g, 0); Object.assign(p, { level: 0, x: e.x, y: e.y }); M.tick(1 / 30);
+  ok(!M.state.borrowed.includes(m) && !p.uneasy.got, 'reach the first floor and he is gone, without a word'); }
 
 /* ---- a swing that reaches nothing changes nothing, whoever is about (aim's dry run) ---- */
 { const { g, p, M } = fresh(); M.seat(); for (let k = 0; k < 600; k++) { p.charge = 1; p.hp = 1; g.tick(1 / 10, {}); }

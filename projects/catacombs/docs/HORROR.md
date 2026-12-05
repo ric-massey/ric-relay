@@ -461,6 +461,6 @@ Read through search summaries only:
 
 **What it says for him:** a face close-up would be the game's usual scare, and he would be the one character met only
 from behind, only in sound, and never seen up close; putting a face in front of you breaks that (and the close-ups are
-already shown once a player). The voice, behind you and close, is the stronger thing. Proposed, waiting on Ric: no face;
-at the moment he speaks your light goes out for about a second (take away what you rely on, finding 6), the voice, then
-the light back and him gone, and the pack's zip.
+already shown once a player). The voice, behind you and close, is the stronger thing. **Built (Ric: "I like your
+additions")**: no face; at the moment he speaks your light goes out for 1.3 s (`blind`, `p.dark`; take away what you
+rely on, finding 6), the voice, then the light back and him gone, and the pack's zip.

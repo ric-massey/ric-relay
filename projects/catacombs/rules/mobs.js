@@ -110,7 +110,7 @@
     /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
        item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
        pranks while the pack, the map or the notebook is open. */
-    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, speed: 4.5, after: 6 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
+    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, speed: 4.5, after: 6 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, blind: 1.3, ward: null },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: .34, quiet: 60 },
@@ -1331,7 +1331,13 @@
     function behind(m, p, l, r) { const a = p.look + Math.PI, d = Math.max(2, Math.min(r, l.ray(p.x, p.y, a, r + 1) - .4)); m.x = p.x + Math.cos(a) * d; m.y = p.y + Math.sin(a) * d; m.path = []; m.keep = Math.max(m.keep, d); }
     function tickBorrowed(dt) {
       const K = MOBS.borrowed;
-      for (const m of state.borrowed.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until || warded(p)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
+      for (const m of state.borrowed.slice()) { const p = w.players[m.who]; if (!p || p.dead || p.out || p.level < 1 || w.now() > m.until || warded(p)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
+        /* You change floors: he comes with you, as far behind as he was (at least 3 m), unless you are up on the first
+           floor, which ends him (Ric, 2026-12-05: "Going up he should follow you unless you get to the first floor. Only way
+           to get rid of him is wait him out for the timeline and shine light on him when you hear him"). Steps that were
+           running at you on the floor you left stop there; the run counts as had. */
+        if (p.level !== m.level) { m.level = p.level; if (m.ghost) { m.ghost = null; m.gone = w.now() + K.rush.after; } behind(m, p, w.levels[m.level], Math.max(3, m.keep)); events.push({ type: "borrowedfollows", who: p.id, level: m.level }); }
+        const l = w.levels[m.level];
         // a friend walks through him: he is gone (Ric, 2026-12-05)
         // a friend walks through him: he is gone from your sight a moment, and goes on haunting you (Ric, 2026-12-05: "he still
         // haunts you just disappears from your screen for a moment")
@@ -1367,6 +1373,9 @@
             // the steps start out past him, `from` to twice that off, wherever the passage lets them be heard coming from
             if (!m.rushed && !early) { const at = further(p, Math.atan2(m.y - p.y, m.x - p.x), [K.rush.from, K.rush.from * 2]) || [m.x, m.y]; m.rushed = true; m.ghost = { x: at[0], y: at[1], gait: 0 }; m.gone = w.now() + 1e6; }   // (not Infinity: a save is JSON, where it would come back null)
             if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null }; p.uneasy.got = true;
+              // your light goes out as he speaks, and is back a moment later with him gone (Ric, 2026-12-05: "I like your
+              // additions"; docs/HORROR.md, "Jump scare, or the voice?"): no face, the dark is the scare
+              p.dark = w.now() + K.blind;
               // and in your pack, tucked in the notebook with your papers, his note
               p.bag.push(w.fresh("slip", { text: "I got you." })); events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
             if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(K.fast, (p.speed || 0) + K.catch)); m.speed = went / dt; } }

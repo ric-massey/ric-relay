@@ -1871,8 +1871,13 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
 - **His whisper grows as he comes**: the cue reaches 30 m and is cubed on top of the usual fall-off
   (`sound-scene.js`), so far off it is barely there and the last few metres do most of the rising.
 - **If he reaches you** (within 0.8 m, unlit) a deep, gravelly man's voice says **"I got you"** in your ear
-  (`borrowed-got`, generated, `sounds/CREDITS.md`), and he is gone. **He never comes for you again that game**
+  (`borrowed-got`, generated, `sounds/CREDITS.md`), your light goes out for 1.3 s as he says it (`blind`, no face:
+  docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. **He never comes for you again that game**
   (`p.uneasy.got`, saved with the player), though he can for your friends. He still never hurts you.
+- **He follows you between floors** (Ric: "Going up he should follow you unless you get to the first floor. Only way to
+  get rid of him is wait him out for the timeline and shine light on him when you hear him"): change floor and he is
+  behind you there, as far as he was (at least 3 m). Only reaching floor 1, dying, getting out, or his time running out
+  ends a visit, and none of those but "I got you" stops a later one.
 - His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
   now also how he gets closer faster.
 
