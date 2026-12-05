@@ -1613,7 +1613,8 @@ Ric, 2026-12-02: "no song is okay silence can be good", songs "a bit at random",
 | 4 | Horror Atmosphere, Scary Ambient Wind, Braindead, Crypt |
 
 The first waits 30-90 simulation seconds, then 60-180 s of silence between songs, no immediate repeat, eight-second
-fades at gain `.055`. A change of floor, death, the surface or a prescribed silence cancels the song and starts a new
+fades at gain `.15` (`.055` until 2026-12-04, when Ric said "music and abience is too quiet"; the same day room
+tone, drips and shaft air went `.035` → `.1` and running water `.12` → `.2`). A change of floor, death, the surface or a prescribed silence cancels the song and starts a new
 gap. Songs stream through native Audio, never decoded into Web Audio. Pools and durations come from `TRACKS` in
 `tools/build-sounds.py`. **Levelled** (Ric: "Fix em", 2026-12-02): `MUSIC_FILTERS` brings each to about -18 LUFS with a
 limiter 1.5 dB under full scale, Horror Atmosphere gently compressed first; no pitch, tempo or notes changed.

@@ -98,7 +98,8 @@
   // Ric (2026-12-02): random stone/mud/doors/cloth; one consistent dust-run contact.
   // Stone (2026-12-02) is six even boot steps a pace, chosen at random without weights.
   configure("dust-walk", { weights: [1, 1, .15] });
-  configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .035 });
+  // Ric (2026-12-04): "music and abience is too quiet" — ambience .035 → .1, water .12 → .2, floor music .055 → .15.
+  configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .1 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
   configure("chase-riser", { own: true, critical: true, gain: .5, about: "A string swell when something starts to hunt you; never while it only waits (docs/MUSIC.md 3)." });
   configure("menace-low menace-high", { own: true, gain: .45, about: "The threat drone: two layers that follow how hunted you are, loosely, so they never point at anything (docs/MUSIC.md 2)." });
@@ -110,7 +111,7 @@
   configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: .28 });
   const floorMusic = root.CatacombsFloorMusic || [];
   // Full songs stream rather than retaining minutes of stereo PCM per track.
-  for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .055, about: "Occasional quiet floor music, with silence between full tracks." });
+  for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .15, about: "Occasional floor music, with silence between full tracks." });
   configure("priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim", { loop: true, gain: .24, far: 20 });
   configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: .3 });
   configure("cart-creak ankou-fiddle", { far: 60, critical: true });
@@ -140,7 +141,7 @@
   configure("mare-comes mare-off operator-touch wisp-turns manhole reload throw", { own: true, gain: .55 });
   configure("thing-dies buried-dies priest-dies", { far: 30, gain: .65, tail: true }); configure("cataphile-dies acolyte-dies hooded-dies cataphile-hit thing-flees", { far: 20, gain: .6, tail: true });
   configure("knocked-down get-up squeeze-exhale lantern-lit", { own: true, gain: .5 }); configure("hooded-sting lady-sting", { own: true, gain: .6, critical: true });
-  configure("pack-walk pack-run water-flow", { own: true, loop: true, gain: .12 }); configure("skeleton-idle", { loop: true, far: 7, gain: .35 });
+  configure("pack-walk pack-run water-flow", { own: true, loop: true, gain: .12 }); configure("water-flow", { gain: .2 }); configure("skeleton-idle", { loop: true, far: 7, gain: .35 });
   configure("plaque-stone skull-tap", { far: 8, gain: .6 }); configure("pistol-shot rifle-shot revolver-shot", { far: 100, gain: .65, tail: true });
   configure("hit-blade hit-blunt hit-sledge", { far: 12, gain: .6, tail: true });
   configure("king-step", { far: 18, gain: .7 }); configure("gun-empty", { own: true, gain: .6 });
