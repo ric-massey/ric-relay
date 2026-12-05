@@ -152,3 +152,26 @@ Not recordings: each was generated from the text prompt below with ElevenLabs' S
 | `skeleton-collapse-1.wav` | 2 s | A skeleton struck down and collapsing in a heap on a stone floor, bones scattering and clattering, skull rolling |
 | `jaw-clack-1.wav` | 1 s | A skull's jaw snapping shut twice, dry hard bone click, close |
 | `torch-out-1.wav` | 2 s | A burning wall torch sputtering and going out with a hiss and a last crackle, smoke |
+| `acolyte-cry-1.wav` | 5 s loop | A young man quietly sobbing as he walks in a stone tunnel, broken breaths and sniffs, no words, some distance away |
+| `wire-cut-1.wav` | 1 s | A blade cutting through a taut old telephone cable, sharp snap and the wire whipping loose |
+| `lady-scream-1.wav` | 3 s | A woman's ghostly scream echoing through stone tunnels, high and anguished, fading, no words |
+| `lady-step-1.wav` | 1 s | One light soft step of a dancer's slipper on stone, with a faint rustle of a long dress |
+| `mare-ride-1.wav` | 5 s loop | Close heavy breathing of a man pinned down in the dark, strained, panicked, a weight on his chest, no words |
+| `mare-shatter-1.wav` | 2 s | Something made of shadow and glass shattering apart in a beam of light, brittle crack and a rush of air fading |
+| `choir-louder-1.wav` | 4 s | A choir of voices swelling suddenly louder and harsher in a stone chamber, dissonant, no words |
+| `swallowed-inside-1.wav` | 5 s loop | Inside something wet and closing, muffled heartbeat-like squeezing, wet flesh pressing, dull and claustrophobic |
+| `thing-dies-1.wav` | 3 s | A large inhuman creature dying, a ragged wet screech collapsing into a heavy body falling on stone |
+| `buried-dies-1.wav` | 3 s | A man made of mud and stone collapsing, rock and wet earth crumbling and sliding down |
+| `cataphile-dies-1.wav` | 2 s | A man hit hard and falling dead on a stone floor, a short gasp and a heavy body fall |
+| `acolyte-dies-1.wav` | 2 s | A young man's last cry cut short, body falling on stone |
+| `priest-dies-1.wav` | 3 s | An old priest falling, a hand bell dropping and rolling on stone, a last breath |
+| `hooded-dies-1.wav` | 2 s | A man in heavy robes falling, a rifle clattering on stone |
+| `cataphile-hit-1.wav` | 1 s | A man punched hard, grunt of pain, no words |
+| `reload-1.wav` | 2 s | Loading single rounds into an old revolver, brass clicks, cylinder turning |
+| `throw-1.wav` | 1 s | Throwing a small object hard, quick whoosh of an arm and cloth |
+| `mare-comes-1.wav` | 3 s | Something unseen settling in the dark, a low creak and a slow exhale very close, no voice |
+| `mare-off-1.wav` | 2 s | A weight lifting off, a sharp gasp for air, no words |
+| `wisp-turns-1.wav` | 2 s | A faint floating light turning toward you, a soft rising airy whisper and a glassy shimmer, eerie |
+| `thing-flees-1.wav` | 2 s | A large creature scrambling away fast on stone, claws scraping, hiss |
+| `operator-touch-1.wav` | 2 s | A telephone line crackling with a loud electric snap and a burst of static, jolting |
+| `manhole-1.wav` | 3 s | A heavy cast-iron manhole cover dragged aside on a street at night, iron grinding on stone |
