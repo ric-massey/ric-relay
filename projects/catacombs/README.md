@@ -84,6 +84,7 @@ test/               the suites .github/checks.mjs runs
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
+| `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt. Reading only, nothing agreed |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its
 cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their new look, waiting on
@@ -1278,7 +1279,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **The wall is pencilled on the floor 1 map** while you hold the letter and the wall is still shut: a cross and
   "Innocents, 1786" (`crownWall` in index.html, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
   map I looked all over it". The whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere.
-- Taking the crown stands the crypt's seven wall dead up (`mobs.rise`), and they keep up while somebody is in it.
+- Taking the crown raises nobody since 2026-12-04 (Ric: "Only the King"); looking at the King stands him up alone (`mobs.king`).
 
 `test/crown.test.mjs` plays all of it through the rules and floods the open ground to prove the hidden way, the
 cellar and the crypt can be walked into: on the day it was built the way stopped 0.4 m short of the cellar, and only a

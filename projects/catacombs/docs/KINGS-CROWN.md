@@ -451,8 +451,8 @@ Pack text: **The King's Crown** · *Gold, heavy, set with stones of every colour
 - **The crown is one place in the pack.**
 - **It catches the light:** anybody whose beam crosses you sees a glint of gold.
 - **The swallower can take it** (it takes anything but the maps and papers); it then lies at the swallower's edge.
-- **Every way out works.** The crypt is on floor 2, so it is a climb to floor 1 and another to the top, finding your
-  way on floor 2's map again without knowing where you are.
+- **Every way out works.** The crypt is on floor 3 (since 2026-12-04), so it is two climbs to floor 1 and another to the top, finding your
+  way on floors 3 and 2's maps again without knowing where you are.
 
 ### The end: Garnier's last letter, and the award
 
