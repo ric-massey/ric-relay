@@ -70,6 +70,7 @@ const SUITES = [
   ['catacombs: nobody walks through stone, four floors, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
   ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list, the pack and searching polish, the pack drawn as a pack and cached named maps', ['projects/catacombs/test/page.test.mjs']],
   ['catacombs recorded sound, listening room and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
+  ['catacombs: old paper, clean going in and fully dirty at three hours down, marks only ever added', ['projects/catacombs/test/aged.test.mjs']],
   ['catacombs multiplayer: a saved world goes on exactly as the original', ['projects/catacombs/test/save.test.mjs']],
   ['catacombs multiplayer: the same maths on a computer and a phone (no engine trig, no **, no sorting by dice)', ['projects/catacombs/test/dmath.test.mjs']],
   ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['projects/catacombs/test/digger.test.mjs']],

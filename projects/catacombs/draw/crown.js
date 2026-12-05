@@ -66,7 +66,7 @@
         const btn = here ? `<button data-prize="${z.id}" data-how="off">Step off</button>` : !z.built ? `<span class="cr-soon">Not ready yet</span>` : q.lead == null ? `<button data-prize="${z.id}" data-how="lead">Lead</button>` : `<button data-prize="${z.id}" data-how="aid">Aid</button>`;
         const pips = { Easy: 1, Medium: 2, Hard: 3 }[z.level] || 2, lv = `<span class="cr-lv">${[1, 2, 3].map(k => `<i class="${k <= pips ? "on" : ""}"></i>`).join("")} ${z.level}</span>`;
         const who = !z.built ? "" : `<p class="cr-who">${q.lead != null ? `Led by <b>${lead}</b>` : "Nobody leads it yet"}${q.aid.length ? `<br>Aiding: <b>${q.aid.map(name).join(", ")}</b>` : ""}</p>`;
-        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<span class="cr-pic cr-prize-art" data-pic="crown" role="img" aria-label="A battered gold crown set with mismatched stolen jewels."></span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
+        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}" data-paper="card" data-id="${z.id}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<span class="cr-pic cr-prize-art" data-pic="crown" role="img" aria-label="A battered gold crown set with mismatched stolen jewels."></span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
       frame("prizes", `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="cr-btn" data-x="close">Back</button><button class="cr-btn first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc(W().players[st.won.by] && W().players[st.won.by].name || "Somebody")} brought it up.</p>` : ""}</div>`, "Back");
       el.querySelector(".cr-close").dataset.x = "close";
     }
@@ -74,20 +74,20 @@
     const A = () => S().a, men = () => A().men || [], first = k => (men()[k] || { name: ["Jacques", "Denis", "Louis"][k] }).name;
     /* the three, each with his mark; the second of his name says so (Ric, 2026-12-04: "one of the names has II next to it") */
     const names = () => men().map(m => `<span class="cr-man">${mark(m.mark)} ${esc(m.name)} ${esc(m.sur)}${m.ii ? " II" : ""}</span>`).join(" · ");
-    function letter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>To the Explorer,</p>
+    function letter() { return `<div class="cr-paper" data-paper="letter"><p class="cr-from">Archives nationales, Paris</p><p>To the Explorer,</p>
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
       <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>
       <p>Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.</p>
       <p>He said one more thing, near the end, that I could make nothing of: that the three of them were never hiding it from thieves. "Mind the locks," he said. "He hears every one." I pass it on as he said it.</p>
       <p>On your map, I marked the place he always mentioned: the wall of the Innocents, 1786.</p>
       <p>I am far too old for ladders.</p><p>Bring me the crown, if it exists, and I will give you more riches than the crown is worth.</p><p class="cr-sig">É. Garnier</p></div>`; }
-    function lastLetter() { return `<div class="cr-paper"><p class="cr-from">Archives nationales, Paris</p><p>You found him.</p>
+    function lastLetter() { return `<div class="cr-paper" data-paper="letter" data-fresh="1" data-id="last"><p class="cr-from">Archives nationales, Paris</p><p>You found him.</p>
       <p>I owe you the truth now. I always believed the gravediggers were wrong, and that <i>le Roi</i> was only a joke cut into a pauper's coffin. Look at the stones in that crown. No goldsmith to any king set them. They are rings, earrings, a bishop's ring, a dozen other people's treasures, all prised out and set in gold together.</p>
       <p>He was the King of Thunes: the king of the beggars and thieves of Paris, crowned by his own people in the Court of Miracles, and buried with everything they ever stole for him. No church would take him, so they put him with the poor at the Innocents, and three gravediggers, long after, did what his subjects would have done. They stole it.</p>
       <p>One thing more, and do not answer it if you would rather not. When you left him, was the coffin empty?</p>
       <p>Your payment is waiting. So is my thanks.</p><p class="cr-sig">É. Garnier</p></div>`; }
     function confession(t) { const a = A(), lines = (t && t.lines) || [];
-      return `<div class="cr-paper cr-conf"><p><i>Count as we counted the dead: ${esc(a.countSaid)}, ${esc(a.rowSaid)} row down, from the left.</i></p>
+      return `<div class="cr-paper cr-conf" data-paper="conf" data-id="${esc(t && t.id || "")}"><p><i>Count as we counted the dead: ${esc(a.countSaid)}, ${esc(a.rowSaid)} row down, from the left.</i></p>
         <p><i>Three of us, three pieces.</i></p><p class="cr-names">${names()}</p>
         <p class="cr-key-title">Cipher key</p>${cipherKey()}
         ${lines.length ? `<div class="cr-log">${lines.filter(k => C().said(k)).map(k => `<p>${esc(C().said(k))}</p>`).join("")}</div>` : ""}</div>`; }
@@ -99,8 +99,8 @@
       return `<div class="cr-key">${g}</div>`;
     }
     /* the Borrowed's note (rules/mobs.js), put in your pack when he got you: pencil, pressed hard */
-    const slip = q => `<div class="cr-paper cr-slip"><p>${esc(q.text || "")}</p></div>`;
-    const scrap = () => `<div class="cr-paper cr-scrap"><p><i>${C().RIDDLE.map(esc).join("<br>")}</i></p></div>`;
+    const slip = q => `<div class="cr-paper cr-slip" data-paper="slip" data-id="${esc(q.id || "")}"><p>${esc(q.text || "")}</p></div>`;
+    const scrap = () => `<div class="cr-paper cr-scrap" data-paper="scrap"><p><i>${C().RIDDLE.map(esc).join("<br>")}</i></p></div>`;
     /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
        The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
     function wall() {
@@ -240,7 +240,7 @@
       const a = A(), N = C().NOTE, typed = t.typed || {};
       const words = N.split(" ").map(w => `<span class="cr-word">${[...w].map(ch => { const i = a.key.indexOf(ch); if (i < 0) return `<span class="cr-p">${esc(ch)}</span>`; const v = typed[i] || "", right = v && a.key[i] === v;
         return `<label class="cr-c">${shape(i, 26)}<input data-note="${esc(t.id)}" data-cell="${i}" maxlength="1" value="${v}" class="${right ? "ink" : ""}" aria-label="The letter for this shape" autocomplete="off" spellcheck="false"></label>`; }).join("")}</span>`).join(" ");
-      return `<div class="cr-paper cr-cipher"><div class="cr-text">${words}</div>${t.done ? `<p class="cr-said">${esc(N)}</p>` : ""}</div>`;
+      return `<div class="cr-paper cr-cipher" data-paper="note" data-id="${esc(t.id)}"><div class="cr-text">${words}</div>${t.done ? `<p class="cr-said">${esc(N)}</p>` : ""}</div>`;
     }
     /* Puzzle 5: the pieces you have on the pack's table; dragged, they snap where their torn edges fit. The sheet is
        SQ across: piece 1 its upper left, piece 2 its upper right, piece 3 its lower half, torn along edges they share. */
@@ -289,10 +289,13 @@
     }
     let sheetCache = null;
     function gSheet(px) {
-      const cut = C().cut(), key = cut ? `${px}:${cut.x}:${cut.y}:${cut.turn}` : px; if (sheetCache && sheetCache.key === key) return sheetCache.c; const c = document.createElement("canvas"); c.width = c.height = px; const g = c.getContext("2d"), F = (root.CATACOMBS_FLOORS || []).find(q => q.L === 2);
-      g.fillStyle = "#d7c69c"; g.fillRect(0, 0, px, px); for (let n = 0; n < 900; n++) { g.fillStyle = `rgba(90,60,30,${.04 + (n % 5) * .01})`; g.fillRect((n * 97) % px, (n * 61 + n * n) % px, 2, 2); }
+      /* old paper (draw/aged.js), as old as Jacques's note and dirtier the longer you have been down; its ink sits in it */
+      const Ag = root.CatacombsAged, dirt = Ag ? Ag.step(Ag.dirtOf(W(), me())) : 0;
+      const cut = C().cut(), key = (cut ? `${px}:${cut.x}:${cut.y}:${cut.turn}` : px) + ":" + dirt; if (sheetCache && sheetCache.key === key) return sheetCache.c; const c = document.createElement("canvas"); c.width = c.height = px; const g = c.getContext("2d"), F = (root.CATACOMBS_FLOORS || []).find(q => q.L === 2);
+      if (Ag) { g.drawImage(Ag.sheet("gmap", px, px, Ag.hash(W().game + ":gmap"), dirt, 1).c, 0, 0, px, px); g.globalCompositeOperation = "multiply"; }
+      else { g.fillStyle = "#d7c69c"; g.fillRect(0, 0, px, px); for (let n = 0; n < 900; n++) { g.fillStyle = `rgba(90,60,30,${.04 + (n % 5) * .01})`; g.fillRect((n * 97) % px, (n * 61 + n * n) % px, 2, 2); } }
       if (F && cut) { const k = px / cut.size, rows = floorRows(F), q = cut.turn, rot = (u, v, t) => { for (let i = 0; i < t; i++) [u, v] = [-v, u]; return [u, v]; };
-        g.fillStyle = "#6b4a2a";
+        g.fillStyle = Ag ? "rgba(107,74,42,.85)" : "#6b4a2a";
         for (let y = 0; y < px; y += 2) for (let x = 0; x < px; x += 2) { const [u, v] = rot((x - px / 2) / k, (y - px / 2) / k, q); if (openAt(F, rows, cut.x + u + Math.sin(v * .35) * .45, cut.y + v + Math.sin(u * .31) * .45)) g.fillRect(x, y, 2, 2); }
         const [tu, tv] = rot(cut.tomb[0] - cut.x, cut.tomb[1] - cut.y, (4 - q) % 4), tx = px / 2 + tu * k, ty = px / 2 + tv * k, f = SQ / px;
         inkLines(cut.ink, tx * f, ty * f).forEach((ln, i) => { g.save(); g.scale(1 / f, 1 / f); tear(g, i + 1); g.clip();

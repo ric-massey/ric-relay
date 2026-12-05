@@ -69,6 +69,7 @@ test/               the suites .github/checks.mjs runs
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/crown.js` | the crown's screens: the prize menu, the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
+| `draw/aged.js` | old paper: every paper drawn for its size, its own wear, and dirtier the longer you have been down ("Old paper, dirtier the longer you are down") |
 | `draw/graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `draw/closeup.js` | plays a close-up full screen (Full, Still picture or Off) |
 | `closeups/` | the close-ups' pictures and `meta.js`. **Generated** by `tools/make-closeups.mjs` from the mockup's `closeups.json`, never edited |
@@ -1733,6 +1734,33 @@ How it is drawn: the pack is two pictures, 260 by 260 of its own pixels (`bag` b
 front, the elastic, the side pocket, the strap). Each thing's picture lies between them, at one scale (`K`), so a thing's
 feet are hidden in its loop; its button lies over the front, so its name shows above everything. Pointing at a button
 lifts its picture a little, as the old buttons did.
+
+**Old paper, dirtier the longer you are down** (2026-12-05). Ric: "The papers. All of them. Like the leters and notes left
+my people. I want to age them up make them look more like real paper", and on the mockup
+(`docs/mockups/catacombs/papers.html`): "It would be cool if it aged the longer your in the catacombs. Fully dirty at
+3hrs". So every paper is drawn, not filled with a flat colour (`draw/aged.js`):
+
+- **Each paper is old in its own way** (`KINDS`): Garnier's letter is good paper folded in three for the envelope, a ring
+  where a glass stood; the confession is cheaper paper folded in four for the notebook, copied in blue-black; Jacques's
+  note and the gravediggers' map are the oldest things you carry, brown, damp at a corner, chipped; the scrap is torn
+  on two sides with a pale rim of fibres along the tears; the Borrowed's note is pencil on a ruled page torn from a
+  notebook; the prize cards are slips with a dog-ear; your notebook and sketchbook are new.
+- **The catacombs make them dirtier** with the time you have been down (`dirtOf`: from `inAt`, 0 going in, 1 at
+  three hours, 0 on the surface): more browning, grime smeared on, thumbprints where a paper is held, limestone dust
+  and grit, a damp tide line, mud late on, nicks in the edge, the folds grubbier, the ink fading in patches. Garnier's
+  last letter is clean (it came after you came up), and so are the prize cards on the surface.
+- **Nothing moves as it gets dirtier.** Where every mark is comes only from the paper, its size and the game
+  (`plan`); dirt only shows more of them, each mark appearing past a threshold of its own. A stain that is there at an
+  hour is in the same place at three. `test/aged.test.mjs` holds it.
+- **Drawn only when something changes**: as a paper is shown, and again when the dirt has moved a step (five minutes,
+  `STEPS`); a check every 15 seconds catches a paper left open. A letter is about 25 ms to draw on this desktop.
+- **The words are in the paper**: the ink multiplies into it and has browned, as iron-gall ink does. The light's dark is
+  masked to the paper's own outline (`--shape`), so a chipped corner is not a dark box. The notebook's tabs get half
+  the dirt, because a tab has to be read to be found.
+- Canvas 2D only, no `filter` on a canvas (iPhone Safari ignores it). It reads the world and never writes it, and its
+  randomness is its own, so multiplayer is untouched.
+- Not aged: the carried floor maps (baked pictures, and Ric found the map laggy before) and the close-up pictures in the
+  pack, which are pixel art.
 
 **The pack and searching, polished** (2026-12-05; Ric chose these from a list, and said "The idea of keeping it clean and
 minimal is important to me"). Nothing new is on screen until it has something to say:
