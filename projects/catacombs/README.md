@@ -1862,10 +1862,12 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
 - **He starts 14 m back** (`start`) and **closes in only while your light is not on him**: 0.1 m a second with your
   back to him (`creep`), 0.3 with no light at all (`dark`). Through the rest he keeps pace with you.
 - **Your light on him and he stops and looks at you** (`m.lit`; the light has to reach him: a flashlight reaches 5 m, so
-  far off he is only a shape coming to the edge of your beam).
+  far off he is only a shape coming to the edge of your beam). Since the bug hunt the same day, any player's light on
+  him stops him, at the brightness the picture starts to draw him at, so he is never seen moving, even in a friend's beam.
 - **Walk at him and he backs away, still facing you**, 1.2× as fast as you come (`flee`, `backAway`). You never get
   closer. With nowhere to back into, he is simply not there and is behind you again (`cornered`).
-- **A friend walking through him and he is gone** (`friend`, the event `borrowedgone`).
+- **A friend walking through him and he is gone from your sight for 4 s**, then goes on haunting you (`friend`, the
+  event `borrowedgone`; Ric: "he still haunts you just disappears from your screen for a moment").
 - **His whisper grows as he comes**: the cue reaches 30 m and is cubed on top of the usual fall-off
   (`sound-scene.js`), so far off it is barely there and the last few metres do most of the rising.
 - **If he reaches you** (within 0.8 m, unlit) a deep, gravelly man's voice says **"I got you"** in your ear
@@ -1885,10 +1887,12 @@ going kinda crazy", so his prints stay yours alone):
   (`FLICK` and `p.flick` in `core.js`'s `power`; the event `flicker`). While it stutters it does not hold him.
 - **Sometimes he is not there**: one time in four (`vanish`) that your light comes onto him, he is gone, and is behind
   you again, as close as he was; the whisper goes on.
-- **Once in a visit his steps sprint at you, and nobody is there** (`ghost`; Ric: "the chance of his footsteps sprinting
-  at you too", then "Isn't even there lol"): about once in two minutes of him in the dark, if he is more than 6 m off,
-  running steps come at you from where he was, loud, at 4.5 m/s. When they reach you there is nothing. He is not there
-  from the moment they start until six seconds after, then he is back where he was.
+- **Halfway through his time on you, his steps sprint at you, and nobody is there** (`ghost`; Ric: "the chance of his
+  footsteps sprinting at you too", then "Isn't even there lol", then "halfway into him haunting you should be the run
+  sound"). Once a visit, at the half of his 15 to 30 minutes: running steps come at you from 6 to 12 m off, past where
+  he is (`further`), loud, at 4.5 m/s. When they reach you there is nothing. He is not there from the moment they start
+  until six seconds after, then he is back where he was. Until the run he can come no nearer than a line falling from
+  14 m to 7 m at the half (`rush.from` + 1), so "I got you" can only come after it.
 - **He leaves a note**: when he gets you, a note saying "I got you." (`slip`) is tucked in your notebook with your
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place

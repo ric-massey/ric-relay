@@ -435,3 +435,32 @@ ideas below that are **not built**: they wait on Ric.
    and stops where you stop. That turns his "only you see him" into something the group argues about.
 6. **Sometimes he is not there when you turn.** On some turns, maybe one in four, the beam finds an empty passage, and
    the whisper goes on. Uncertainty is the dial (Aarhus); a rule that always holds turns into a rule people play.
+
+### Jump scare, or the voice? (research, 2026-12-05)
+
+Ric: "if he gets right up behind you. Should there be a jump scare? Or is the voice good enough? Research the stuff."
+Read through search summaries only:
+
+- **Jump scares are thinly studied.** A 2020 study of horror games found little prior empirical work and that measured
+  arousal and felt arousal did not move together; a 2026 opinion piece separates the startle reflex (which any loud
+  sudden thing triggers) from a jump scare, and says the research mostly asks why people watch horror, not how the
+  scare works. Startle measured while playing Slender was stronger than while watching it.
+  https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12815854/ ·
+  https://openresearch.newcastle.edu.au/articles/conference_contribution/Using_startle_reflex_to_compare_playing_and_watching_in_a_horror_game/29008496 ·
+  https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1569394/full
+- **The threat of the scare is worth more than the scare** (Thomas Grip); a scare has to be earned by stretched tension,
+  and hit hard when it lands. https://pcgamer.com/what-horror-game-creators-think-about-jump-scares ·
+  https://gamedeveloper.com/design/the-time-and-place-for-jump-scares-according-to-horror-devs
+- **Unseen and close is worse than seen.** Developers on Hellblade, Silent Hill and DeadFright say a voice close to your
+  ear, or being chased by sound alone, frightens more than seeing the thing; no controlled study compares them.
+  https://www.destructoid.com/w-whats-that-noise-five-horror-games-that-use-sound-effectively/ ·
+  https://www.dreadcentral.com/editorials/479943/anatomy-of-a-scare-deadfrights-blind-flights-of-fear/
+- **Behind you is its own zone.** Work on the space around the body finds people treat the space behind them as more
+  threatening than in front, and that threatening sounds (a scream, rough noise) widen it.
+  https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10786954/ · https://www.nature.com/articles/s41598-020-79767-0
+
+**What it says for him:** a face close-up would be the game's usual scare, and he would be the one character met only
+from behind, only in sound, and never seen up close; putting a face in front of you breaks that (and the close-ups are
+already shown once a player). The voice, behind you and close, is the stronger thing. Proposed, waiting on Ric: no face;
+at the moment he speaks your light goes out for about a second (take away what you rely on, finding 6), the voice, then
+the light back and him gone, and the pack's zip.
