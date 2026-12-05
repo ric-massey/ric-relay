@@ -14,7 +14,7 @@ p,li{max-width:780px;color:#c9bfae}ul{padding-left:20px}
 .stage{position:relative;margin:0 auto;border:1px solid #3a352f;overflow:hidden;font:17px/1.45 "Jacques Francois",Georgia,serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 12px 90px;box-sizing:border-box;
   background:radial-gradient(circle at var(--mx,50%) var(--my,45%),rgba(255,236,200,.10),rgba(0,0,0,0) 46%),#000}
 .stage.laptop{width:1280px;max-width:100%;height:780px}.stage.phone{width:390px;height:780px;padding:30px 4px 90px}
-.bag{position:relative;width:min(520px,100%);aspect-ratio:240/290;filter:drop-shadow(0 18px 30px #000)}
+.bag{position:relative;width:min(520px,100%);aspect-ratio:260/260;filter:drop-shadow(0 18px 30px #000)}
 .bag canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
 .bag>.base,.bag>.front{inset:0;width:100%;height:100%}
 .thing{filter:drop-shadow(0 2px 2px rgba(0,0,0,.85));transition:transform .16s}.thing.up{transform:translateY(-4%)}
@@ -24,7 +24,7 @@ p,li{max-width:780px;color:#c9bfae}ul{padding-left:20px}
 .it span{position:absolute;left:50%;top:-25px;transform:translateX(-50%);padding:1px 6px;font-size:14px;background:rgba(0,0,0,.75);white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none;z-index:3}
 .it:hover span,.it:focus-visible span,.it.on span{opacity:1}
 .it.new::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#9a1f16;box-shadow:0 0 0 2px rgba(0,0,0,.45);top:14%;right:22%}
-.n{position:absolute;font-size:12px;line-height:1;color:var(--ink);text-shadow:0 0 3px #000,0 0 2px #000,0 1px 0 #000;pointer-events:none;z-index:2}.stage:not(.marks) .n{display:none}
+.n{position:absolute;font-size:16px;font-style:normal;line-height:1;color:var(--ink);text-shadow:0 0 3px #000,0 0 2px #000,0 1px 0 #000;pointer-events:none;z-index:2}
 .pp-menu{position:absolute;z-index:8;transform:translateX(-50%);margin-top:6px;display:grid;min-width:9em;background:#0c0a08;border:1px solid var(--line);box-shadow:0 10px 24px #000;padding:4px 0}
 .pp-menu.up{transform:translate(-50%,-100%);margin-top:-6px}
 .pp-menu button{font:inherit;font-size:18px;color:var(--dim);background:none;border:0;min-height:44px;padding:0 18px;text-align:left;cursor:pointer}
@@ -55,21 +55,20 @@ until Ric picks. The things are the game's own pictures (<code>papers.js</code>)
 <h2>Proposed</h2>
 <p>Everything has a place a real pack would give it. At the back, a <b>sleeve</b>: the notebook, the map and the
 sketchbook stand up in it, their tops showing, the notebook's red dot on its top when there is a paper unread. In front
-of that, a row of six <b>elastic loops</b> for small things, standing up: chalk, matches, candles, a bone, a cross.
-Big things (the kit, batteries, a lantern, a skull, the oil) <b>lie on the floor of the bag</b>, six of them. The flashlight
+of that, a row of six <b>elastic loops</b> for small things, standing up: chalk, batteries, matches, candles, a bone, a cross (Ric: "Batteries can go on a loop they are pretty important").
+Big things (the kit, a lantern, a skull, the oil) <b>lie on the floor of the bag</b>, six of them, in a floor kept small so the loops can be bigger (Ric: "make it smaller and loops a bit bigger"). The flashlight
 stands head up in the <b>side pocket</b>, and the weapon hangs from its <b>strap on the other side</b>. Six loops and six
 on the floor are the twelve places there are now; a small thing goes to a loop first and a big one to the floor, and
 either takes the other's place when its own are full, so nothing about how much you can carry changes.</p>
-<p>Two of a kind stand <b>side by side in one loop</b>, or lie in a little pile on the floor, so you see there are more
-without a number. Clicking is the game's as it is: the <b>name on hover</b>, with how many and how much
+<p>Two of a kind stand <b>side by side in one loop</b>, or lie in a little pile on the floor, with <b>how many</b> in a
+small number on the pile (Ric, 2026-12-05: "Pile can show number on it"). Clicking is the game's as it is: the <b>name on hover</b>, with how many and how much
 ("Candles (2), one half burnt"), and on a click the <b>plain black list</b> under the thing: Use · Drop · Drop all · Inspect.
 The map, notebook and sketchbook open on a click, as now. Try it.</p>
 <div class="opts">
   <div><span>Screen</span><button data-o="w" data-v="laptop" aria-pressed="true">Laptop</button> <button data-o="w" data-v="phone">Phone</button></div>
-  <div><span>How many</span><button data-o="m" data-v="name" aria-pressed="true">In the name only</button> <button data-o="m" data-v="marks">Also a small number on the thing</button></div>
 </div>
 <div class="stage laptop" id="stage">
-  <div class="bag" id="bag"><canvas class="base" width="240" height="290"></canvas><canvas class="front" width="240" height="290"></canvas></div>
+  <div class="bag" id="bag"><canvas class="base" width="260" height="260"></canvas><canvas class="front" width="260" height="260"></canvas></div>
   <p class="said" id="said"></p>
   <button class="pp-close">Close the pack</button>
   <div class="pp-look" hidden><div class="pp-look-in"><span></span><h3></h3><p></p><button>Put it back</button></div></div>
@@ -80,7 +79,7 @@ or hold to look, papers tucked in the notebook with their tabs, B to open and cl
 <script src="../../../projects/catacombs/draw/papers.js"></script>
 <script>
 "use strict";
-const W = 240, H = 290, K = .7;                       // the pack's pixels, and a picture's pixel in the pack's
+const W = 260, H = 260, K = .7;                       // the pack's pixels, and a picture's pixel in the pack's
 const pic = n => CatacombsPapers.picture(n);
 /* the pack, in papers.js's own way of drawing: a filled shape, a dark line, three tones lit from the upper left, a grain */
 function art(c, fn) { const x = c.getContext("2d"), w = c.width, h = c.height, hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -90,37 +89,37 @@ function art(c, fn) { const x = c.getContext("2d"), w = c.width, h = c.height, h
   fn({ r, solid, box, hash }); }
 const LEATHER = ["#5a3a22", "#7f5632", "#a87a4a"], DARK = ["#3a2416", "#54371f", "#71502f"], LINING = ["#100a07", "#1a110b", "#241810"], ELASTIC = ["#211810", "#2f2318", "#3d2e20"];
 /* where things go, in the pack's pixels */
-const LOOPS = [0, 1, 2, 3, 4, 5].map(i => 36 + 28 * i);                // six loops, 28 wide, from x 36
-const FLOOR = [[72, 198], [124, 190], [174, 200], [80, 246], [130, 252], [178, 244]];
-const SLEEVE_TOP = 92, LOOP_FOOT = 160;
+const LW = 31, LOOPS = [0, 1, 2, 3, 4, 5].map(i => 37 + LW * i);       // six loops, 31 wide, from x 37
+const FLOOR = [[82, 192], [134, 189], [186, 194], [88, 228], [138, 231], [190, 226]];
+const SLEEVE_TOP = 92, LOOP_FOOT = 168;
 
 /* behind everything: the flap thrown back, the body, the lining, the back of the sleeve */
 art(document.querySelector("#bag .base"), ({ r, solid, box, hash }) => {
-  solid(box(32, 2, 176, 42, 18), DARK, "#120b07"); for (let i = 46; i < 194; i += 5) r(i, 10, 3, 1, "#b08a58");
-  solid(box(22, 28, 196, 258, 18), LEATHER);
-  solid(box(30, 40, 180, 240, 12), LINING, "#0a0604", .2);
-  solid(box(36, 48, 168, 52, 3), ["#1b120c", "#20160e", "#271b12"], "#0b0705", .06);                 // the sleeve's back, a shade lighter
-  for (let j = 166; j < 276; j += 2) for (let i = 34; i < 206; i++) if (hash(i, j) < .05) r(i, j, 1, 1, "#2a1d13");   // grit on the floor
-  for (let i = 36; i < 206; i += 5) r(i, 280, 3, 1, "#c29a62");
-  for (let n = 0; n < 140; n++) { const a = 24 + hash(n, 1) * 190 | 0, b = 278 + hash(n, 2) * 6 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
+  solid(box(34, 2, 192, 42, 18), DARK, "#120b07"); for (let i = 48; i < 212; i += 5) r(i, 10, 3, 1, "#b08a58");
+  solid(box(22, 28, 216, 228, 18), LEATHER);
+  solid(box(30, 40, 200, 212, 12), LINING, "#0a0604", .2);
+  solid(box(36, 48, 188, 52, 3), ["#1b120c", "#20160e", "#271b12"], "#0b0705", .06);                 // the sleeve's back, a shade lighter
+  for (let j = 172; j < 250; j += 2) for (let i = 34; i < 226; i++) if (hash(i, j) < .05) r(i, j, 1, 1, "#2a1d13");   // grit on the floor
+  for (let i = 36; i < 226; i += 5) r(i, 252, 3, 1, "#c29a62");
+  for (let n = 0; n < 140; n++) { const a = 24 + hash(n, 1) * 210 | 0, b = 250 + hash(n, 2) * 6 | 0; r(a, b, 1, 1, hash(n, 3) < .5 ? "#6b4628" : "#8f6438"); }
   solid(box(4, 126, 26, 10, 3), ["#0c0805", "#120c08", "#18100a"], "#060403");                       // the side pocket's mouth
 });
 /* in front of what is put away: the sleeve's front, the elastic, the side pocket, the weapon's strap */
 art(document.querySelector("#bag .front"), ({ r, solid, box }) => {
-  solid(box(34, SLEEVE_TOP, 172, 24, 4), DARK, "#120b07"); for (let i = 40; i < 200; i += 5) r(i, SLEEVE_TOP + 3, 3, 1, "#b08a58");
-  r(34, SLEEVE_TOP + 24, 172, 1, "#0a0604");
-  solid(box(34, LOOP_FOOT - 12, 172, 12, 2), ELASTIC, "#0d0906", .2);
-  for (const x of LOOPS.slice(1)) { r(x, LOOP_FOOT - 11, 1, 10, "#0d0906"); r(x + 1, LOOP_FOOT - 10, 1, 1, "#b08a58"); r(x + 1, LOOP_FOOT - 4, 1, 1, "#b08a58"); }
+  solid(box(34, SLEEVE_TOP, 192, 24, 4), DARK, "#120b07"); for (let i = 40; i < 220; i += 5) r(i, SLEEVE_TOP + 3, 3, 1, "#b08a58");
+  r(34, SLEEVE_TOP + 24, 192, 1, "#0a0604");
+  solid(box(34, LOOP_FOOT - 16, 192, 16, 2), ELASTIC, "#0d0906", .2);
+  for (const x of LOOPS.slice(1)) { r(x, LOOP_FOOT - 15, 1, 14, "#0d0906"); for (let j = LOOP_FOOT - 13; j < LOOP_FOOT - 2; j += 4) r(x + 1, j, 1, 1, "#b08a58"); }
   solid(box(2, 134, 30, 84, 8), LEATHER); for (let j = 142; j < 210; j += 5) r(6, j, 1, 3, "#c29a62"); for (let i = 8; i < 28; i += 5) r(i, 138, 3, 1, "#c29a62");
-  solid(box(208, 104, 20, 10, 3), DARK, "#120b07"); r(215, 107, 6, 4, "#8a7a5a"); r(216, 108, 4, 2, "#2a2418");
+  solid(box(228, 104, 20, 10, 3), DARK, "#120b07"); r(235, 107, 6, 4, "#8a7a5a"); r(236, 108, 4, 2, "#2a2418");
 });
 
 /* what is in it: the game's own things */
 const BAG = [
-  { what: "chalk", name: "Chalk", use: 1 }, { what: "matches", name: "Matches (12)", use: 1 },
+  { what: "chalk", name: "Chalk", use: 1 }, { what: "cells", n: 3, name: "Batteries (3)", use: 1 }, { what: "matches", name: "Matches (12)", use: 1 },
   { what: "candle", n: 2, name: "Candles (2), one half burnt", use: 1 }, { what: "bone", n: 2, name: "Bones (2)" }, { what: "cross", name: "A wooden cross", use: 1 },
-  { what: "kit", name: "First aid kit (most left)", use: 1 }, { what: "cells", n: 3, name: "Batteries (3)", use: 1 }, { what: "lantern", name: "Oil lantern (low)", use: 1 }, { what: "skull", name: "A skull" }, { what: "oil", name: "Lamp oil", use: 1 }];
-const SMALL = ["chalk", "matches", "candle", "redcandle", "bone", "can", "bottle", "cross", "cup", "totem"];
+  { what: "kit", name: "First aid kit (most left)", use: 1 }, { what: "lantern", name: "Oil lantern (low)", use: 1 }, { what: "skull", name: "A skull" }, { what: "oil", name: "Lamp oil", use: 1 }];
+const SMALL = ["chalk", "cells", "matches", "candle", "redcandle", "bone", "can", "bottle", "cross", "cup", "totem"];
 const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", cells: "Batteries for the flashlight.", matches: "A box of matches.", lantern: "An oil lantern.", candle: "A candle.", bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", cross: "A wooden cross.", oil: "A bottle of lamp oil.", crowbar: "A crowbar, rusted at the bend.", flashlight: "Your flashlight." };
 
 /* a picture stood up (heads up, as you would push it into a loop) and two or three of a kind together */
@@ -138,7 +137,7 @@ function put(t, c, x, y, hit, cls = "") {
   const b = document.createElement("button"); b.className = "it"; at(b, ...hit);
   const s = document.createElement("span"); s.textContent = t.name; b.append(s); b.setAttribute("aria-label", t.name);
   if (t.unread) b.classList.add("new");
-  if (t.n > 1) { const n = document.createElement("i"); n.className = "n"; n.textContent = t.n; at(n, x + c.width * K - 2, y + c.height * K - 9); n.style.width = "auto"; bagEl.append(n); }
+  if (t.n > 1) { const n = document.createElement("i"); n.className = "n"; n.textContent = t.n; at(n, x + c.width * K - 3, y - 6); n.style.width = "auto"; bagEl.append(n); }
   const up = on => c.classList.toggle("up", on);
   b.onmouseenter = () => up(true); b.onmouseleave = () => up(b === document.activeElement && b.matches(":focus-visible")); b.onfocus = () => up(true); b.onblur = () => up(false);
   b.onclick = e => { e.stopPropagation(); choose(t, b); };
@@ -147,20 +146,21 @@ function put(t, c, x, y, hit, cls = "") {
 }
 /* the sleeve: books stand on the sleeve's floor, their tops above its front */
 const BOOKS = [["map", "Map"], ["notes", "Notebook (3 papers)"], ["draw", "Sketchbook"]];
-{ const cs = BOOKS.map(([w]) => pic(w)), gap = 10, width = cs.reduce((s, c) => s + c.width * K, 0) + gap * 2; let x = 120 - width / 2;
+{ const cs = BOOKS.map(([w]) => pic(w)), gap = 10, width = cs.reduce((s, c) => s + c.width * K, 0) + gap * 2; let x = 130 - width / 2;
   BOOKS.forEach(([w, name], i) => { const c = cs[i], u = c.width * K, v = c.height * K, y = SLEEVE_TOP + 18 - v - (w === "notes" ? 4 : 0);
     put({ what: w, name, book: true, unread: w === "notes" }, c, x, y, [x - 2, y - 2, u + 4, SLEEVE_TOP + 8 - y]); x += u + gap; }); }
 /* the loops and the floor: small things to a loop first, big ones to the floor, either to the other when full */
 { const loops = [], floor = [];
   for (const t of BAG) (SMALL.includes(t.what) ? (loops.length < 6 ? loops : floor) : (floor.length < 6 ? floor : loops)).push(t);
-  loops.forEach((t, i) => { let c = pic(t.what); if (c.width > c.height * 1.1) c = turn(c); c = heap(c, t.n, t.n > 1 ? Math.max(3, Math.min(Math.round(c.width * .55), Math.floor((38 - c.width) / (t.n - 1)))) : 0, 0);   // side by side, inside the loop
-    const u = c.width * K, v = c.height * K, x = LOOPS[i] + 14 - u / 2, y = LOOP_FOOT - 2 - v;
-    put(t, c, x, y, [LOOPS[i], LOOP_FOOT - 40, 28, 42]); });
+  loops.forEach((t, i) => { let c = pic(t.what); if (c.width > c.height * 1.3) c = turn(c); const room = 52, dx = t.n > 1 ? Math.max(4, Math.min(Math.round(c.width * .55), Math.floor((room - c.width) / (t.n - 1)))) : 0;   // side by side, inside the loop:
+    c = heap(c, dx ? Math.min(t.n, 1 + Math.floor((room - c.width) / dx)) : 1, dx, 0);                                                // as many as fit, the number says the rest
+    const u = c.width * K, v = c.height * K, x = LOOPS[i] + LW / 2 - u / 2, y = LOOP_FOOT - 3 - v;
+    put(t, c, x, y, [LOOPS[i], LOOP_FOOT - 48, LW, 50]); });
   floor.forEach((t, i) => { const p = pic(t.what), c = heap(p, t.n, Math.round(p.width * .4), -Math.round(p.height * .2)), u = c.width * K, v = c.height * K, [cx, cy] = FLOOR[i];
     put(t, c, cx - u / 2, cy - v / 2, [cx - Math.max(u, 36) / 2 - 3, cy - Math.max(v, 30) / 2 - 3, Math.max(u, 36) + 6, Math.max(v, 30) + 6]); }); }
 /* the flashlight head up in the side pocket; the weapon hanging from its strap */
 { const c = turn(pic("flashlight")), u = c.width * K, v = c.height * K; put({ what: "flashlight", name: "Flashlight (in your hand)", use: 1, mine: true }, c, 17 - u / 2, 156 - v, [3, 108, 28, 40]); }
-{ const c = pic("crowbar"), u = c.width * K, v = c.height * K; put({ what: "crowbar", name: "Crowbar", arm: true }, c, 218 - u / 2, 106, [206, 100, 28, v + 10], "arm"); }
+{ const c = pic("crowbar"), u = c.width * K, v = c.height * K; put({ what: "crowbar", name: "Crowbar", arm: true }, c, 238 - u / 2, 106, [226, 100, 28, v + 10], "arm"); }
 
 /* the game's list, under the thing (over it when there is no room below) */
 const opts = t => { const o = []; if (t.use) o.push(["use", "Use"]); if (!t.mine) o.push(["drop", "Drop"]); if (t.n > 1) o.push(["all", "Drop all"]); o.push(["look", "Inspect"]); return o; };
@@ -182,6 +182,6 @@ stage.addEventListener("click", closeMenu);
 stage.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); look.hidden = true; } });
 stage.addEventListener("pointermove", e => { const R = stage.getBoundingClientRect(); stage.style.setProperty("--mx", (e.clientX - R.left) + "px"); stage.style.setProperty("--my", (e.clientY - R.top) + "px"); });
 for (const b of document.querySelectorAll(".opts button")) b.onclick = () => { for (const x of document.querySelectorAll(`.opts [data-o="${b.dataset.o}"]`)) x.setAttribute("aria-pressed", x === b);
-  if (b.dataset.o === "w") { stage.classList.toggle("phone", b.dataset.v === "phone"); stage.classList.toggle("laptop", b.dataset.v === "laptop"); } else stage.classList.toggle("marks", b.dataset.v === "marks"); closeMenu(); };
+  if (b.dataset.o === "w") { stage.classList.toggle("phone", b.dataset.v === "phone"); stage.classList.toggle("laptop", b.dataset.v === "laptop"); } closeMenu(); };
 </script>
 </body></html>
