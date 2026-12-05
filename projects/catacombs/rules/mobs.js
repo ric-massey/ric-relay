@@ -680,7 +680,7 @@
       if (lie) {
         if (b.phase !== "off" && b.level === lie.level) { const d = Math.hypot(lie.x - b.x, lie.y - b.y);
           if (d < .8) { C.carried(lie); events.push({ type: "kingtakes", level: lie.level, x: lie.x, y: lie.y }); state.bones.splice(state.bones.indexOf(b), 1); return; }
-          walk(b, lie.x, lie.y, KING.stalk * 1.4, dt); return; }
+          kingWalk(b, lie.x, lie.y, KING.stalk * 1.4, dt); return; }
         if (b.phase !== "off") gone(20);
         if (now() > b.next) { C.carried(lie); events.push({ type: "kingtakes", level: lie.level, x: lie.x, y: lie.y }); state.bones.splice(state.bones.indexOf(b), 1); }
         return;
@@ -697,18 +697,19 @@
       if (h.level !== b.level) { gone(KING.follow); return; }
       const d = Math.hypot(h.x - b.x, h.y - b.y);
       if (d > KING.lose) { gone(8); return; }
-      if (b.phase === "leave") { if (b.t > 5) { gone(span(KING.away)); return; } const a = Math.atan2(b.y - h.y, b.x - h.x); walk(b, b.x + Math.cos(a) * 6, b.y + Math.sin(a) * 6, KING.stalk, dt); return; }
+      if (b.phase === "leave") { if (b.t > 5) { gone(span(KING.away)); return; } const a = Math.atan2(b.y - h.y, b.x - h.x); kingWalk(b, b.x + Math.cos(a) * 6, b.y + Math.sin(a) * 6, KING.stalk, dt); return; }
       if (d < 15) b.menace += dt;
       if (b.menace > KING.menace) { Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); return; }
       const n = h.hit > 0 ? null : noise(h);
       if ((n === "run" && d < KING.hear) || (d < KING.see && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
       const fast = now() - b.hot < 4 ? Math.min(KING.rush, MOBS.cataphile.slower * w.topSpeed(h)) : KING.stalk;
-      if (b.halt > 0) b.halt -= dt; else walk(b, h.x, h.y, fast, dt, d < 1.2);
+      if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
       if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
         w.hurt(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; b.menace += 6; scared(h);
         if (!b.reached) { b.reached = true; closeup(h, 45); } }
     }
-    function walk(b, gx, gy, v, dt, straight) {
+    // not `walk`: that name is the buried man's and the wax man's (above), and a second declaration replaced theirs
+    function kingWalk(b, gx, gy, v, dt, straight) {
       const l = w.levels[b.level]; b.think -= dt; if (b.think <= 0) { b.think = .5; b.path = w.route(l, b.x, b.y, gx, gy, false, .24, false) || []; }
       let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
       if (!g && straight) g = [gx, gy]; if (!g) return;
