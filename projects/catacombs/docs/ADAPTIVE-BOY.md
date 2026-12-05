@@ -121,6 +121,12 @@ Ric, in conversation on 2026-12-05. These settle part of "Still to decide" below
   and pace through his cues stays out. That escape must stay real: a player who gives him nothing
   loses his interest, and he never switches to something that cannot be avoided.
 
+- **He is on floor 3.** Ric: "I'm thinking he should be on floor 3. Floor 2 should have the
+  borrowed and skeletons and stuff." So the children's room, and the trap area round it, are on
+  floor 3's fixed quarry, which `plan()` in `ground.js` can read without digging. The same
+  message proposed that each floor has a main boss with a few others; whether the boy is floor
+  3's boss, and how that sits with the King, is not decided.
+
 The ladder this makes across games: follow him and be led in; run from him and be driven in
 anyway; ignore him and walk free.
 
@@ -153,7 +159,8 @@ splits the group.
 
 - What happens in the children's room, what the children do, and what the encounter means.
 - The boy's nature, appearance, name, vulnerability and response to attacks or being caught.
-- Which floors he can visit, the room's location and how this relates to the treasure runs.
+- Where on floor 3 the room is, whether he ever leaves floor 3, and how this relates to the
+  treasure runs.
 - How early the learning begins, how often he appears and how long he leaves players alone.
 - Whether "different voices" means emotional deliveries, distinct identities, or both; exact
   lines and how those sounds are produced. Calling for his mom and laughing are established.
