@@ -115,7 +115,7 @@ Nothing needs explaining (Ric's "no words explaining everything" holds); the pap
 - **He follows the crown.** Alien's way (finding 8): something always knows where the crown is and points him at it;
   he still has to find it by his own senses, can be lost, backs off and comes back. Three floors of climbing with the
   crown in the pack becomes the adventure's peak instead of a walk home.
-- **The 85% rule stays** (finding 9): you can always outrun him. Fear, not frustration.
+- **The 85% rule stays** (finding 9): you can always outrun him. Fear, not frustration. *(Changed 2026-12-04: Ric set his rush to a flat 2 m/s, so a winded carrier can be caught; one blow and he goes.)*
 - **In a group,** the crown's existing rule (it drops where its carrier dies, anybody can take it) makes carrying it a
   choice with weight: whoever holds it is the one he comes for.
 - **Light.** The crown already glints in other players' beams (Getting out, KINGS-CROWN.md). He could see it too.

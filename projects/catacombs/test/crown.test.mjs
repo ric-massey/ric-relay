@@ -246,7 +246,7 @@ ok(!w.mobs.state.bones.some(o => o.king), 'taking it wakes nobody at once');
   ok(hits.length === 1, `he finds the one standing still with the crown, hits once and goes: a visit never kills (${hits.length} in 40 s)`);
   ok(scare === 1, 'his first reach is the jump scare, once');
   ok(k.halt > 0 || hits.length, 'after a blow the King stands a moment');
-  p.hp = Math.max(p.hp, .3); const top = w.topSpeed(p); ok(.85 * top < w.RULES.hurry + 1 && Math.min(2, .85 * top) <= .85 * top + 1e-9, 'he is never faster than 85% of what the man can run'); }
+  p.hp = 1; p.wind = 1; ok(w.RULES.hurry > 2, 'his rush is a flat 2 m/s, and a fresh sprint on dry ground outruns it (Ric: "make his a stagnant 2")'); }
 w.goUp(p, 'left');
 ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
 

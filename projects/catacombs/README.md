@@ -1292,7 +1292,8 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     and giving no light), and he is gone with no sound (`kingout`); seconds later the walls rattle away toward the door.
   - *The hunt* (`tickKing`): he comes up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
     is also how he follows up a shaft, `kingclimbs`, rungs below yours), stalks at .95 m/s, rushes only what he hears
-    running within 18 m or sees within 9 m, never past 85% of the carrier's top speed, backs off after 24 s near
+    running within 18 m or sees within 9 m, at a flat 2 m/s (Ric, 2026-12-04: "make his a stagnant 2", only when
+    rushing; a fresh sprint, 2.7, gets away, a winded one does not; water slows him by `RULES.wade` as it slows you, Ric: "however much water slows us is how much water should slow the king"), backs off after 24 s near
     (`menace`), or at once after landing one blow, and comes back 35 to 70 s later: a blow is 36%, so one visit
     never kills (Ric, 2026-12-04: "i dont want sydney to die too much"). Struck, he goes down a few seconds. If the carrier dies he goes to the
     crown and takes it home: twelve seconds later the lid grinds shut (`lidshut`), the torches are lit again, and the

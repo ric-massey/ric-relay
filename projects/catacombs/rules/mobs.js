@@ -660,11 +660,11 @@
        player. Alien: Isolation's way: something always knows where the crown is and brings him up behind its carrier,
        along the way they came (`state.trail`, which is also how he follows up a shaft); close to, he finds them by his
        own senses (running is loud, the light shows him). He stalks slower than a walk and only rushes what he hears or
-       sees, never faster than 85% of what its carrier can run right now, so you can always get away. When he has been
+       sees, at a flat 2 m/s (Ric's call): a fresh sprint gets away, a winded one does not, and one blow sends him off. When he has been
        near too long he goes (`menace`), and comes back. He cannot be killed: a blow puts him down a few seconds. The
        first time he reaches somebody is his jump scare, once. If the carrier dies he goes to the crown and takes it home
        (crown.js `carried`). */
-    const KING = { glint: 14, stalk: .95, rush: 2.3, hear: 18, see: 9, menace: 24, away: [35, 70], back: [18, 40], lose: 55, follow: 16, reach: .6, rest: 1.5, halt: 1, every: 1.5 };
+    const KING = { glint: 14, stalk: .95, rush: 2, hear: 18, see: 9, menace: 24, away: [35, 70], back: [18, 40], lose: 55, follow: 16, reach: .6, rest: 1.5, halt: 1, every: 1.5 };
     const holder = () => w.players.find(q => !q.out && !q.dead && q.bag.some(t => t.what === "crown"));
     function kingHunt(x, y, home) {
       for (let i = state.bones.length; i--;) if (state.bones[i].king) state.bones.splice(i, 1);
@@ -704,7 +704,9 @@
       const n = h.hit > 0 ? null : noise(h);
       const lit = h.lamp || (h.use && h.bag.some(t => t.id === h.use && t.lit));   // the crown glints in your own light, and he sees it farther
       if ((n === "run" && d < KING.hear) || (d < (lit ? KING.glint : KING.see) && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
-      const fast = now() - b.hot < 4 ? Math.min(KING.rush, MOBS.cataphile.slower * w.topSpeed(h)) : KING.stalk;
+      // a flat rush, not 85% of what the carrier can run (Ric, 2026-12-04: "make his a stagnant 2", asked and chosen "Flat 2
+      // only when rushing"): a fresh sprint (2.7) still gets away; winded, she can be caught. One blow and he goes (below).
+      const fast = now() - b.hot < 4 ? KING.rush : KING.stalk;
       if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
       if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
         w.hurt(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
@@ -718,6 +720,9 @@
       const l = w.levels[b.level]; b.think -= dt; if (b.think <= 0) { b.think = .5; b.path = w.route(l, b.x, b.y, gx, gy, false, .24, false) || []; }
       let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
       if (!g && straight) g = [gx, gy]; if (!g) return;
+      // water slows him exactly as it slows the living (Ric, 2026-12-04: "however much water slows us is how much water should slow
+      // the king"): RULES.wade on the same wet ground topSpeed reads, standing water and the mud islands both
+      const f = w.floorAt(l, b.x, b.y); if (f === "water" || f === "mud") v *= w.RULES.wade;
       const L = Math.hypot(g[0] - b.x, g[1] - b.y); if (L < 1e-6) return; const s = Math.min(L, v * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2);
       if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; }
     }
