@@ -397,6 +397,7 @@ And for every sound of both:
 2. **The third man.** His ground in `ground.js` (no `l.dist` across the floor; his places are the Crown's fixed
    ground), his visit in `mobs.js`, the fresh prints beside the red candle's old ones, the sounds read by
    `sound-scene.js`. Tests as the Borrowed's.
+2b. **The wisp and the red one remade** ("The wisp and the red one, made frightening", at the end of this file).
 3. **The Court of Miracles.** Their ground on floor 3, the slumped figures among the bone heaps (placed from the fixed
    ground and the seed, never by digging the floor), the statue rule read from your own beam only, the coin.
 4. **The sounds**, generated and put in the listening room for Ric.
@@ -807,3 +808,150 @@ cloud session has none. Every take is a candidate for the listening room until R
 - A haunting starts only after a sign, by the rules above; half the signs lead nowhere (P5).
 - Who sees what: the signs are shared, the haunting is private, the effects are shared (above).
 - "Twice a game" counts only endings reached (P10).
+
+## The wisp and the red one, made frightening (2026-12-06)
+
+Ric: "the wisp and the red one need modified to actually be scary so add that into horror 2 if they are going to be
+used. they need actuall stuff backing why they are scary adn how. and sounds built for them". Earlier the same day he
+called the red one "annoying" and the wisp "may be scary. But very weak" (CAST-AND-FEAR.md). Both come from the
+director (from build step 1b), so if they stay in the game they have to clear the same bar as the Borrowed. **This is a
+plan, nothing is built, and whether they stay at all is Ric's call.** Every choice below says what backs it.
+
+### Why they do not frighten now
+
+- **The wisp is a treasure hunt.** Two times in five it leads to something good. That is the Finnish will-o'-the-wisp,
+  which points to treasure; the frightening one, in most of Europe, leads travellers off the safe way at night (N37).
+  A lure that pays turns dread into curiosity. And all its fear is in one moment, the turn, after two minutes of
+  following a dot of light that does not look like anything.
+- **The red one is a nuisance.** Its whole threat is known: it takes your things, and you have to search 30 m to get
+  them back. A known threat is not creepy (N32); losing a battery is a cost, not a fear; and a thing you can see often,
+  as "a red something", and can chase but never catch, is a chore. It also holds things out and puts them down, which
+  reads as sweet or funny.
+
+### What the research says (N32 to N38)
+
+Read through abstracts and summaries this time, not in full, except where it says so.
+
+- **N32. Creepiness is not knowing whether there is a threat** (McAndrew and Koehnke 2016, 1,341 people online,
+  exploratory): "anxiety aroused by the ambiguity of whether there is something to fear or not and/or by the ambiguity
+  of the precise nature of the threat"; unpredictable and unusual behaviour were what people named. A creature whose
+  purpose you know, even a bad one, is less creepy than one whose purpose you cannot read. https://scottbarrykaufman.com/wp-content/uploads/2016/04/McAndrew-Koehnke-2016.pdf
+- **N33. The space round your body is guarded** (Sambo and Iannetti, Journal of Neuroscience 2013, and the same
+  group's later work on the hand-blink reflex, from summaries): the defensive space round the face has a sharp edge 20
+  to 40 cm out (15 people), is larger in more anxious people, is turned up when people expect a threat, and the defence
+  grows as a threat comes *towards* you, not as it goes away. Something that reaches into the pack on your back is
+  inside that space. https://openaccess.city.ac.uk/id/eprint/4567/
+- **N34. A presence copies you** (Arzy, Seeck, Ortigue, Spinelli and Blanke, Nature 2006; one patient): stimulating one
+  spot of the brain made a "shadow person" behind her that took up her own posture, sitting when she sat. Copying is
+  the core of a presence, the same way the Borrowed's beat-late steps are. https://pubmed.ncbi.nlm.nih.gov/16988702/
+- **N35. The double** (Brugger 2006, a review of fourteen cases of heautoscopy; Freud 1919, after Rank 1914): meeting
+  your double, which may copy you or act on its own, is among the most distressing things the brain can produce (in
+  epilepsy it has been tied to suicide risk); Freud, after Rank, calls the double "the uncanny harbinger of death", and
+  the uncanny "that form of terror that leads back to something long known to us, once very familiar".
+  https://infoscience.epfl.ch/record/154879 · https://www.gutenberg.org/ebooks/34222
+- **N36. What is wrong in a face is what makes it eerie** (Seyama and Nagayama 2007, and MacDorman's follow-ups; the
+  replications are mixed): realism alone did not make faces unpleasant; realism with something wrong, the eyes above
+  all, did. The wisp's double already has a hole where its face should be (close-up 27), which is that finding at its
+  strongest. https://pmc.ncbi.nlm.nih.gov/articles/PMC4264966
+- **N37. The will-o'-the-wisp leads people off the safe way** (folklore, across Europe, as ghosts, fairies or the
+  souls of the unbaptised; only in Finland does it lead to treasure). https://en.wikipedia.org/wiki/Will-o%27-the-wisp
+- **N38. A child's sound where no child should be is film practice, not a finding.** Children singing in a frightening
+  scene is an old technique (PBS on The Exorcist and after), and Lethal Company's Ghost Girl giggles; no experiment
+  testing it was found. So the red one's giggle is marked a design choice. https://www.pbs.org/video/how-the-exorcist-changed-the-sound-of-horror-vyetzk
+
+And two from before: company means safety (N29), and the dark must not mean it is over (P3, N28).
+
+### The wisp, remade: a friend's light
+
+**The idea.** In a game of five, a flashlight at the far end of a gallery is a friend: that is what everybody walks
+towards, because company is safety (N29). The wisp is a friend's light that is not a friend. It is drawn exactly as a
+player's beam is, at a distance where the game shows no name (names show only on a player your own light reaches), and
+it moves like a person walking, the beam swinging a little with each step. Alone in a server, it is still a person's
+light where there is no person. It never pays: there is nothing at the end of it (N37).
+
+**What happens, in order**
+
+1. **Sign, shared: a flashlight clicks on** somewhere ahead in the dark, heard by everybody near (third pass: the signs
+   are shared). Somebody's light just came on. Whose? (N32: is there anything to fear?)
+2. **The light.** Only you see it: a beam at the edge of what you can see, pointing away from you, walking. Its
+   footsteps are **your own**, on your own ground's sound, **in step with you, at the same instant**: when you stop, it
+   stops; when you walk, it walks (N34, a presence that copies you; deliberately not the Borrowed's beat-late steps, so
+   the two are never mistaken for each other). Ask the others and nobody else sees a light; the old tell stays.
+3. **It leads away.** Round bends, always further from your friends (kept from today), into long quiet ways and dead
+   ends. It is never a way to anything good. Following it is the cost: alone and far off, you are also the likeliest
+   player for whatever the director sends next (P2), which is true, not a trick.
+4. **It turns its light on you.** Once, while you follow, the far beam swings round onto you and holds: you have been
+   seen. Then it goes out. Its footsteps, your footsteps, start **coming towards you**, still in step with yours, even
+   when you walk away (N33: the defence grows as a threat comes *towards* you). Stop following now and it gives up in a
+   minute, its steps walking off, as today.
+5. **The turn, the end (N11).** Round one more corner it stands with its back to you, in your own clothes, your pack,
+   your cap (the double: N35; the game already draws it in your clothes). It turns: no face (N36). It raises its light
+   into your eyes, and the screen goes **white**, not dark (P3), for a moment. When the white goes, it has gone, and so
+   have its steps. You are a long way from anybody.
+6. **What stays:** on the floor in front of you, your own footprints, going away from you, where you have not walked
+   (N8, the eerie: a presence where there was none). Footprints are real for everybody, so a friend who comes can see
+   them, and follow them, and find nothing at the end (P8, shared effects).
+
+**Its rules.** It never hurts you. Only you see the light and hear its steps; the click is shared. The white is the one
+sudden hit (N14). Ends on you twice a game at most, like the two new ones; after that only the click. The cross keeps
+it off, as today.
+
+### The red one, remade: something in your pack
+
+**The idea.** The fear is not losing things; it is that something was close enough to open the pack on your back
+(N33), and that you cannot tell what it wants (N32). So it takes nothing you need, it is almost never seen, and it
+comes when your attention is somewhere else.
+
+**What happens, in order**
+
+1. **Sign, shared: small bare feet**, a quick patter somewhere behind, in the gaps between your own steps, heard by
+   everybody near; sometimes a child's giggle far off, cut short (N38, a design choice).
+2. **It comes when you are busy.** Only while you are reading a paper, looking at the map, searching something or
+   working a puzzle: the moments when a player's eyes are off the world, which go on in the world all the same.
+   Behind you, **your own pack is unzipped, slowly**: the game's own zip, the sound you know best, made strange
+   (N35, Freud: the familiar made strange), centred and dull, which is how "behind you" sounds (N15).
+3. **Turn your light round: nothing.** Tiny bare red prints in a ring round where you stood: it walked round you while
+   you read. They go off into the dark. At most a red smear at the very edge of your beam, gone as you look.
+4. **What it took, and what it left.** It takes one small thing you are not using, never a light, a battery, a match,
+   a weapon, a crown piece or a paper, and it does not hide it in a box: it sets it down in the middle of the way
+   ahead of you, neatly, where your light will find it, with its tiny prints facing it. And something has been put
+   *into* your pack: a child's milk tooth, an ordinary thing that does nothing (the coin's and the earth's kind). Did
+   it take, or give? (N32.) Nothing to search for, so nothing to be annoyed by.
+5. **The second time, the end (N11).** You are busy again, and the zip goes again, and this time it does not stop:
+   small hands **inside** your pack, rummaging, right behind you, and quick shallow breathing at the height of your
+   waist. Turn, and your light catches it, the first and only time: something small and red, crouched at your feet,
+   its face turned up to you. It bolts at four times your speed (kept) with a patter of bare feet, and is gone. The
+   tooth is in your pack. Then Quiet.
+
+**Its rules.** It never hurts you and cannot be caught or hit (kept). It is real for everybody (kept), so a friend
+watching you read may see a small red thing at your back, if they are quick (P8). The holding-out and putting-down,
+and the hiding in boxes, go. Ends twice a game, like the others. It comes only from the director, on its ground of
+floors 2 to 4, as today.
+
+### How well this is backed
+
+| Choice | Backed by | How strong |
+|---|---|---|
+| The wisp as a friend's light | N29 (company is safety), N32 (is it a threat?) | Moderate: reasoned from two findings, not tested as such |
+| Steps in step with yours | N34 (one patient), the sensed-presence work in HORROR.md | Moderate |
+| Steps coming towards you | N33 | Moderate to strong for the defence; its use here is reasoned |
+| The double with no face | N35, N36 | Moderate: strong idea, mixed replications for faces |
+| No reward at the end | N37 (folklore), N26 (a lure that pays is a different feeling) | Reasoned |
+| The red one in your pack, behind you | N33, N15 | Moderate |
+| Coming when you are busy | N25 (dread is attention to what is coming), N32 | Reasoned |
+| Taking nothing you need | Ric ("annoying"), N32 | Ric's own report |
+| The giggle | N38 | Weak: practice, not a study |
+
+### Sounds
+
+In [AI-SOUND-BRIEF.md](AI-SOUND-BRIEF.md), **batch J**, written to the same rules as batch I: rough and irregular for
+what should frighten (N30), instant onsets for the hits (N14), three takes of every quiet sign (N26), dry and close.
+The wisp's footsteps are not generated: they are the player's own footstep sounds on their own ground, played in step,
+which is the point. The pack's zip is generated as its own slow take, so it is recognisably *your* pack and not
+quite the sound of you opening it.
+
+### Where it goes in the build
+
+After the third man (step 2) and before the Court (step 3): **2b, the wisp and the red one remade**, each behind the
+director, each tested as the Borrowed is, each played by Ric before it stays. If Ric decides either should go instead,
+the director simply never picks it.

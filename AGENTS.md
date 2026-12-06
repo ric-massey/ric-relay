@@ -968,6 +968,10 @@ nobody had linked was a page nobody could find.
   "won't feel scary" and that it breaks the game; HORROR-2, "How it would be built"): 1a watches only, changes nothing,
   proved equal to the world without it; 1b takes over the slow clock at today's timing, proved equal; 1c tunes for fear
   one change at a time, measured and played; 1d brings the scare clock under it the same way. Don't skip to tuning.
+  **The wisp and the red one are remade in HORROR-2 too** (Ric: they "need modified to actually be scary … if they are
+  going to be used"; plan only, build step 2b): the wisp is a friend's light that is not a friend, with your own steps
+  in step with you, no reward at the end, and an ending in white, not dark; the red one opens your pack behind you while
+  you read or search, takes nothing you need, and leaves a milk tooth. Their sounds are AI-SOUND-BRIEF.md's batch J.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
