@@ -958,7 +958,13 @@ nobody had linked was a page nobody could find.
   sometimes wrong, no mercy (hurt or low light makes a haunting more likely), the director replaces the slow clock
   for the wisp, the Borrowed and the red one straight away, and the quiet after a haunting is 2 to 4 minutes.
   A second pass the same day (Ric: "look deep into horror2 and see if there is anything that needs to be inproved")
-  adds N16 to N23 and eleven proposals at the end, P1 to P11, **none decided**: don't build from them until Ric picks.
+  adds N16 to N23 and eleven changes, P1 to P11, and **Ric took all of them**, asking that they be "surley backed up by
+  good studdies and good sound", that some things be shared and some solo, and that the director be "highly tuned for
+  fear". The third pass at the end of HORROR-2 does that and is the newest where they differ: N24 to N31 read from the
+  papers themselves, a table of how strong the evidence is for each change, **the signs are shared, the haunting is
+  yours alone, what it does is shared again**, two group-only events ("One set too many", "The lookout"), the director's
+  starting numbers (each marked as from a study or chosen, to be set by measuring, never by feel), and the sounds as
+  AI-SOUND-BRIEF.md's batch I. Still nothing built; ask before each step.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular

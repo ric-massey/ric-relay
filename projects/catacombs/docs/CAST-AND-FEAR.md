@@ -233,8 +233,8 @@ may start on you. Everything below that is a proposal for Ric to change.
 - *What you hear:* a shovel. The blade biting into gravel and the scrape of it on stone, on the other side
   of the wall beside you, keeping pace with you. When you light the red candle, the digging stops, and the
   quiet is how you know he is next to you. Someone without the red candle only ever hears him.
-- *The end (open):* the last time you look, the prints are in front of you, toes to your toes, and the
-  candle goes out.
+- *The end:* the last time you look, the prints are in front of you, toes to your toes, then one is behind you;
+  the candle stays lit (HORROR-2.md, third pass), and a handful of wet earth is in your pack.
 - He never hurts you. There is no rule that makes you safe: wait him out, or leave his ground.
 
 **The Court of Miracles.** The King of Thunes's subjects: beggars who were blind or lame by day and

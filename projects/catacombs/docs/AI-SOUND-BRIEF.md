@@ -249,6 +249,29 @@ same `punch`, all three guns share one `gunshot`, and an empty gun's click is on
 | `hit-sledge` | 1.5 s | A sledgehammer smashing into a body, huge heavy impact, the man thrown to the floor | sledgehammer hits |
 | `water-flow` | 5 s, loop | Water running steadily along a channel in a stone tunnel, quiet trickle and gurgle, some distance away | near running water (the drips are the only water sound today) |
 
+## Batch I: HORROR-2's third man and Court of Miracles (proposal)
+
+For [HORROR-2.md](HORROR-2.md)'s third pass (2026-12-06; Ric: "good sound which will need to be generated"). Nothing
+of these two monsters is built, so these are made to be heard in the listening room first. Written to the studies in
+that file: rough and irregular for anything that should frighten (N30), the scrape in the 2 to 5 kHz band (N13),
+instant onsets for the hits (N14), three takes of every quiet sign because quiet signs wear off fastest (N26), and
+dry with no added room, because the game places every sound and makes "behind you" itself (N15). Rule 8 holds: the
+begging is murmured, never words that can be made out.
+
+| Cue | Length | Prompt | Hangs on |
+|---|---|---|---|
+| `tm-shovel-far` | 5 s, 3 takes | A lone man digging with an old iron spade in loose gravel and limestone rubble, heard far away through solid rock deep underground: four or five uneven strokes, the blade biting grit, gravel sliding off the spade, a long pause, two more strokes. Heavily muffled and dull, as if through metres of stone. No voice, no breathing, no music, no wind, no room echo. Irregular rhythm, never even. | the third man's sign in Build, shared by everybody near (third pass) |
+| `tm-dig-wall` | 5 s, 3 takes | Someone digging inside the stone wall right beside the listener, as if tunnelling through the rock a hand's width away: short scraping spade strokes into packed earth and grit, small stones trickling down inside the wall, muffled by limestone but close and intimate. Uneven strokes that stop and start. No voice, no breathing, no music, no room echo. | the digging that keeps pace with you, only for the player he is on |
+| `tm-scrape` | 1.5 s, 3 takes | One slow scrape of a rusted iron shovel blade dragged across a limestone floor right behind the listener: harsh grating metal on stone, piercing in the upper mids around 2 to 5 kilohertz, with a dry gritty edge. Starts instantly with no fade in and stops dead. Very close and dry, no room echo, no voice, no music. | once a visit, behind you, only in the dark (N13, N14) |
+| `tm-steps-extra` | 4 s, 2 takes | Heavy old leather work boots walking slowly on gritty stone, five steps, each a fraction of a second late as if following someone, and now and then the faint drag of an iron spade held low touching the floor. Quiet and close, slightly muffled. No voice, no breathing, no music, no room echo. | "One set too many", the group event |
+| `tm-earth-pack` | 1 s, 2 takes | A handful of wet earth and grit dropped into a canvas backpack: a soft heavy pat, then a trickle of fine gravel sliding down inside the fabric. Close, quiet and dry. No voice, no music. | the third man's ending, the earth left in your pack (P7) |
+| `court-beg-far` | 5 s, 3 takes | Several old beggars murmuring under their breath somewhere far off along a stone ossuary gallery: low pleading mumbles too faint to make out a single word, cracked old voices overlapping, a dry cough, a wet sniff, a sigh, all dulled by distance and stone. No clear speech, no music, no wind. | the Court's sign in Build, shared, always from behind |
+| `court-cup` | 2 s, 3 takes | A few old copper coins rattled in a dented tin cup held out by a shaking hand: three short uneven shakes, a thin metallic jingle and the cup's hollow clank, in a dry stone passage some distance behind the listener. No voice, no music, no room echo. | while they are on you and your light is away, nearer each time |
+| `court-crutch` | 1.5 s, 3 takes | A heavy old wooden crutch dropped and falling flat onto a stone floor in an empty underground gallery: one sudden hard crack of wood on stone with no fade in, a small bounce and a short clattering roll, then silence. Dry and sharp. No voice, no music. | each time one of the Court stands (N14) |
+| `court-beg-ear` | 3 s, 2 takes | Many cracked old voices begging in harsh rasping whispers right at the listener's ear from every side at once: rough and grating, like screams held in the throat, overlapping, desperate and greedy, breath hitting the microphone, no words that can be made out. Very close and dry, ending abruptly. No music, no room echo. | the Court's ending, in the dark, before the blow (N30: rough) |
+| `court-blow` | 1 s, 2 takes | One dull heavy blow of a wooden crutch striking a man's shoulder in the dark: a thick padded thud with a crack of wood, and the short breath knocked out of him, no words. Sudden, close and dry. No music, no room echo. | the Court's one blow |
+| `court-coin-pack` | 1 s, 2 takes | A single small old copper coin dropping into a canvas backpack and clinking once against something metal inside, with a tiny rustle of the fabric. Close and quiet. No voice, no music. | the sou in your pack after the Court |
+
 ## Batch H (only if Ric asks): music for leaving
 
 The exit music is the one sound decision Ric has left open (SOUND-CHECKLIST.md, "Source status").

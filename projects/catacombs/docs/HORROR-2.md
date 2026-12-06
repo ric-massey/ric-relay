@@ -283,8 +283,9 @@ Anybody on it can get him; a Crown player who has taken his map piece off his bo
 5. **Close.** Without the candle, at his nearest: one scrape of a shovel blade on stone, right behind you, centred,
    dull in the treble (N13, N15). Only once a visit.
 6. **The end, on the peak (N11).** The last time you light the candle, the prints are in front of you, turned round,
-   toes to your toes. The candle goes out by itself, with a breath. When you light anything again, the prints are
-   gone, and so is he. Then Quiet.
+   toes to your toes. Then the next print is behind you, facing your back, and nothing else happens; the candle stays
+   lit (changed by P3: the dark must not come to mean it is over). Then Quiet, and a handful of wet earth is in your
+   pack (P7).
 
 **His rules.** He never hurts you himself and there is nothing to do about him: wait him out or leave his ground (he
 does not follow you off floor 2). **He can end on you twice a game** (Ric); after that he comes back only as the
@@ -293,7 +294,8 @@ you.
 
 **Who sees what in a group.** The red candle shows his *old* prints to whoever holds it, as it does today; the *fresh*
 prints and the digging are only for the player he is on. A friend holding the red candle beside you sees an empty
-floor where you are pointing.
+floor where you are pointing. (The third pass adds the far shovel as a shared sign, and "One set too many", which a
+group sees together.)
 
 ## The Court of Miracles (floor 3)
 
@@ -337,7 +339,7 @@ look later.
 | Shovel keeping pace, in the wall | while he is on you; stops a beat after you stop | sensed presence from a delay (Blanke) |
 | The digging stopping | the instant the red candle is lit while he is on you | silence as the hit; the eerie as a failure of presence (N8) |
 | One shovel scrape on stone | once a visit, right behind you, only in the dark | 2 to 5 kHz scrape (N13), dark makes it worse (N6), behind = centred and dull (N15) |
-| A breath, the candle out | the end, once | end on the peak (N11) |
+| (nothing: the candle stays lit) | the end, once | end on the peak (N11); not in the dark (P3) |
 | Begging, far | Build, on the Court's ground, always from behind you | fear of the unseen; the statue rule's build-up (N10) |
 | Tin cup | while they are on you and your light is away from them; nearer each time | the menace you can hear rising (Dead Space's emitters, Alien's gauge) |
 | Crutch clatter | each time one stands; sharp onset | the one hit; sudden onsets don't wear off (N14) |
@@ -363,8 +365,8 @@ And for every sound of both:
   still, and it dies at the end (F6).
 - **No close-up and no jump scare for either.** Both are presences, like the Borrowed (HORROR.md, "Jump scare, or the
   voice?"); the close-ups belong to things that come at you. The Court's blow lands in the dark, with no face.
-- **Something stays after.** The coin; for the third man, the prints that were gone. Proof it happened, found later
-  (as the Borrowed's note).
+- **Something stays after.** The coin; for the third man, a handful of wet earth (P7). Proof it happened, found later
+  (as the Borrowed's note), and a friend can see it.
 
 ## How it would be built (each step asked for first)
 
@@ -542,3 +544,248 @@ whoever played: what was the most frightening moment, and did anything happen so
   place it touches, and it leaves Ric's rule alone.
 - **The statue rule on your own light only** (N10) stays: it is the one thing in the plan that is most frightening
   alone, which is the point of a private haunting.
+
+## Third pass: backed by studies, shared or alone, tuned for fear (2026-12-06)
+
+Ric took all eleven changes, with four conditions: "they need to be surley backed up by good studdies and good sound
+which will need to be generated i think some stuff being a group thing is important and some being solo is important
+and the director needs to be highly tuned for fear." Then "now you can do research btw", once the network let the
+paper sites through. **Where this pass differs from anything above, this pass is the newer.** Nothing here is built.
+
+Every number below is marked as one of two kinds. *From a study* means the study measured it. *Chosen* means it is a
+starting value for the game, picked from what the studies show, to be set by measuring the game (P11), never by feel.
+
+### What was read this time
+
+**In full:** Valve's own slides on Left 4 Dead's director (Booth 2009); Tommy Thompson's two Alien: Isolation articles;
+Andersen et al. 2020 (the haunted house); de Berker et al. 2016 (uncertainty and stress); Rankin et al. 2009 (the
+rules of habituation). **Abstracts** (Europe PMC): Arnal 2015, Kumar 2012, Berns 2006, Boothby 2014, Coan 2006,
+Grillon 1997, Götz and Janik 2011, Grady 2016, Laing and Harrison 2021, Olsson 2007. **Only summaries:** the surveys of
+muted play, the Japanese paper on deaf players and horror, Lin 2017, and the third man factor (an anecdote from
+explorers, not a study).
+
+- Booth, *The AI Systems of Left 4 Dead*, Valve 2009. https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf
+- Thompson, *The Perfect Organism* and *Revisiting the AI of Alien: Isolation*. https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation ·
+  https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation
+- de Berker, Rutledge, Mathys, Marshall, Cross, Dolan and Bestmann, *Computations of uncertainty mediate acute stress
+  responses in humans*, Nature Communications 2016 (45 people). https://pmc.ncbi.nlm.nih.gov/articles/PMC4820542 ·
+  https://www.ucl.ac.uk/news/2016/mar/uncertainty-can-cause-more-stress-inevitable-pain
+- Berns et al., *Neurobiological substrates of dread*, Science 2006 (32 people). https://pubmed.ncbi.nlm.nih.gov/16675703/
+- Rankin et al., *Habituation revisited*, Neurobiology of Learning and Memory 2009, updating Thompson and Spencer 1966.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC2754195
+- Grady et al., *Effect of continuous and partial reinforcement on the acquisition and extinction of human conditioned
+  fear*, Behavioral Neuroscience 2016. https://pubmed.ncbi.nlm.nih.gov/26692449/
+- Laing and Harrison, *Safety learning and the Pavlovian conditioned inhibition of fear in humans*, Neuroscience and
+  Biobehavioral Reviews 2021. https://pubmed.ncbi.nlm.nih.gov/34023357/
+- Coan, Schaefer and Davidson, *Lending a hand*, Psychological Science 2006 (16 people). https://pubmed.ncbi.nlm.nih.gov/17201784/
+- Boothby, Clark and Bargh, *Shared experiences are amplified*, Psychological Science 2014. https://pubmed.ncbi.nlm.nih.gov/25274583/
+- Olsson, Nearing and Phelps, *Learning fears by observing others*, Social Cognitive and Affective Neuroscience 2007.
+  https://pubmed.ncbi.nlm.nih.gov/18985115/
+- Arnal, Flinker, Kleinschmidt, Giraud and Poeppel, *Human screams occupy a privileged niche in the communication
+  soundscape*, Current Biology 2015. https://pubmed.ncbi.nlm.nih.gov/26190070/
+- Grillon et al. 1997, *Darkness facilitates the acoustic startle reflex in humans* (two studies of 25). https://pubmed.ncbi.nlm.nih.gov/9285081/
+- Deaf and hard-of-hearing players in horror: a proposal paper, IPSJ DICOMO 2022 (summary only), and a Wichita State
+  student study of visual cues in a shooter. https://ipsj.ixsq.nii.ac.jp/record/219632/files/IPSJ-DICOMO2022058.pdf ·
+  https://soar.wichita.edu/entities/publication/11939f28-9839-4d34-902b-950c5afedbaf
+- How many play muted: surveys disagree, from about a quarter of phone players (Appington, about 2013) to over 90%
+  (TapResearch). https://destructoid.com/73-of-mobile-gamers-play-with-the-volume-on ·
+  https://blog.tapresearch.com/how-sound-preferences-impact-player-engagement
+- The third man factor (Shackleton, Worsley and Crean each sensed one more companion on the South Georgia crossing).
+  https://en.wikipedia.org/wiki/Third_man_factor
+
+### Corrections, now the sources are read
+
+- **N1 is confirmed by Valve itself.** The slides say: "Estimate the 'emotional intensity' of each Survivor", "Track the
+  max intensity of all 4 Survivors", "If intensity is too high, remove major threats for awhile". Intensity rises "when
+  injured by the Infected, proportional to damage taken", when knocked down, and when something dies near you (more the
+  nearer); it decays toward zero, but **not** while something is still engaging you. Relax lasts 30 to 45 s "or until
+  Survivors have traveled far enough toward the next safe room".
+- **N2, the alien learns, or seems to.** Thompson: behaviours such as searching lockers and crawling into smaller vents
+  were "only activated after the player has repeatedly escaped its clutches using these methods several times, thus
+  providing the illusion that the creature is learning." The menace gauge rises "at different rates depending on
+  whether the creature is nearby and whether the player can hear it moving or actually see it". This is the source
+  for P6.
+- **N16, the sweet spot was found in groups.** Andersen's 110 visitors (92 analysed, aged 12 to 57) went through the
+  haunted house in groups of three to six, as ordinary visitors do. The paper reports the inverted U as "an optimal fear
+  level—a sweet spot"; the "about 6 of 9" figure is the BPS summary's reading, not a number from the abstract.
+
+### New findings (N24 to N31)
+
+- **N24. Not knowing is worse than knowing it will hurt** (de Berker 2016, read in full). 45 people turned over rocks
+  that might hide a snake, and a snake meant a shock. Their stress, their pupils and their sweat all followed
+  *irreducible uncertainty*, which the paper says "is highest when [the chances] are both equal to 0.5, that is, the
+  sequence of outcomes is totally unpredictable." The lead author: "it's much worse not knowing you are going to get a
+  shock than knowing you definitely will or won't". So a sign that leads to something **half** the time is the most
+  stressful sign there is. This is the strongest single source for P5.
+- **N25. The wait itself hurts, and grows** (Berns 2006). 27 of 32 people chose to get a shock sooner rather than wait,
+  and some took a stronger shock to avoid waiting; dread rose through the wait. The Build is where the fear is earned.
+  And some people dread far more than others, which is the inverted U again (N16, P9).
+- **N26. How people get used to things** (Thompson and Spencer 1966, revised by Rankin 2009, read in full). "More
+  frequent stimulation results in more rapid and/or more pronounced response decrement"; a response comes back when the
+  thing is withheld (spontaneous recovery); "if repeated series of habituation training and spontaneous recovery are
+  given, habituation becomes successively more rapid"; "the less intense the stimulus, the more rapid" the getting used
+  to it, and an intense one may not wear off at all; something different restores the response. So: space a monster's
+  visits out (P1), make each visit different (P6), keep the hits rare and strong (N14), and make the quiet signs vary
+  most, because they wear off fastest.
+- **N27. Half-and-half pairing has mixed evidence, and its order matters** (Grady 2016). Pairing a cue with a shock only
+  part of the time *weakened* the fear it taught; partial pairing **followed by** reliable pairing taught a strong fear
+  that lasted after the pairing stopped, while reliable pairing alone faded quickly. So the honest reading for the game:
+  signs that lead to something only sometimes, and an ending that is always announced.
+- **N28. A sign of safety switches fear off** (Laing and Harrison 2021, a review): a cue that comes to mean "no threat"
+  holds fear down. Human studies are few, but the idea is old and sound. If the dark always means a haunting is over,
+  the dark becomes that cue (P3). The same goes for Quiet: nothing reliable may mark it.
+- **N29. Company does two things, and watching teaches.** Holding a hand under threat of shock damped the brain's
+  threat response, a stranger's hand less than a husband's (Coan 2006, 16 women). But attending to the same thing at
+  the same moment as somebody else, without a word, made the experience *stronger*, pleasant or unpleasant (Boothby
+  2014). And watching somebody else go through something bad, knowing it waits for you, teaches the fear as firsthand
+  experience does (Olsson 2007). So company makes it less likely to be on *you*, a shared sign is louder for being
+  shared, and a friend seen being hurt by nothing teaches everybody to fear that place.
+- **N30. Screams are rough** (Arnal 2015). Screams sit in their own band of fast loudness changes, about 30 to 150 per
+  second, which the ear hears as roughness and which speech avoids; roughness makes a sound easier to notice and reaches
+  the brain's danger centres; artificial alarms use it too. The Court's begging at your ear should be rough.
+- **N31. Without sound, horror is easier and less frightening** (IPSJ 2022, a proposal paper, summary only), and visual
+  stand-ins for sounds neither helped nor hurt hearing players in a shooter (a student study). How many people play
+  with the sound down is not known: surveys run from about a quarter to over nine in ten on phones. The evidence is
+  thin, but the cost of P4 is low and its failure (a muted player who only ever gets surprises) is certain.
+
+### How well each change is backed
+
+| Change | Backed by | How strong |
+|---|---|---|
+| P1 how often | N26 (frequent stimulation wears off faster, and faster each round), N20 (Alien's reviews), N16 | Strong that less often is better; the number itself is chosen and measured |
+| P2 groups keep their hauntings | N29 (company damps threat, does not remove it), N3 (Lethal Company, Phasmophobia) | Moderate |
+| P3 not every ending in the dark | N28, N6 | Moderate: sound theory, few human studies |
+| P4 silent twins | N31, N21 | Weak to moderate; cheap, and the failure without it is certain |
+| P5 half the signs lead nowhere | N24 (read in full), N5, N27 | Strong |
+| P6 each visit different | N26, N2 (Alien's unlocking) | Strong |
+| P7 the third man leaves earth | N11 (peak-end), the Borrowed's note | Weak: a design choice, not studied |
+| P8 effects are public | N29, N7 | Moderate |
+| P9 looking back brings signs, not starts | N16, N25 | Moderate |
+| P10 only an ending counts | none needed: a rule | — |
+| P11 measure it | Andersen's method (N16), Valve's intensity | Method |
+
+### What is shared, and what is yours alone
+
+Ric: "some stuff being a group thing is important and some being solo is important." The studies split it cleanly
+(N29, N3, N7): **the waiting is shared, the haunting is yours, and what it does to you is shared again.**
+
+1. **Shared: the signs.** On a monster's ground, the far shovel, the begging, the tin cup are heard by everybody near
+   enough to hear them, by the ordinary rules of distance. Five people hearing the same shovel at the same moment is
+   Boothby's shared attention: it is louder for being shared, and "did you hear that?" is the best line in a co-op
+   horror game. The silent twins (P4) are shown to everybody near, too.
+2. **Alone: the haunting.** When something starts, it starts on one player only, and only they see and hear what is on
+   them. Who it chooses: the one the director's chance fires for, which favours whoever is furthest from the others
+   (P2, Phasmophobia's Banshee). So the group hears a sign together, and one of them, later, finds out it was for them.
+3. **Shared again: what it did.** A friend sees your light die, sees you take the Court's blow from nothing, sees the
+   coin or the earth in your pack (P8). The cause stays yours. This is Olsson's watching-teaches-fear, and the laugh
+   afterwards.
+4. **Two things that only happen to a group**, one for each monster. Each needs two or more living players within
+   about 15 m of each other on that monster's ground, happens at most once a game per server, and goes through every
+   present player's director: it may start only while all of them are in Build, and afterwards all of them go to Quiet.
+   - **One set too many** (the third man, floor 2). While two or more of you walk together and somebody holds the red
+     candle lit, everybody near the candle sees one more set of fresh green prints among yours than there are of you.
+     They keep a beat behind the group (the sensed presence's delay), stop a beat after you stop, and after a while
+     go on ahead alone towards the way down and fade. Nothing else happens; nobody is hurt. It is named for what it
+     is: Shackleton, Worsley and Crean each felt one more walking with them, and none said so until afterwards. Count
+     them yourselves.
+   - **The lookout** (the Court, floor 3). With the group together, the Court obeys **anybody's** light, not only yours:
+     the Coil-Head rule (N10). One of you has to keep a beam on them while the others pass, and the moment no beam is
+     on them, they move. Alone, only your own light counts, as written above. The group version is a job to share;
+     the alone version is helplessness. If they close on the group, it ends as the alone one does, on whichever of you
+     is nearest them: the others see that light die and that friend hit.
+5. **A group that never splits** still hears the signs, still gets the two group events, and still gets a private
+   haunting now and then, more rarely (P2). Somebody who wanders off is the likeliest of all.
+
+### The director, tuned for fear
+
+Ric: "the director needs to be highly tuned for fear." Fear, here, means the top of the inverted U (N16): as much
+dread as possible in the waiting (N17, N25), hits that land because they were waited for (N21), and never so much at
+once that it tips into numbness or giving up. These are the numbers to start from. Each says whether a study gave it.
+
+**Intensity, every second, for each player** (Valve's model, N1):
+- rises with the sound's "how hunted" figure (something awake within 30 m a little, something hunting within 40 m a
+  lot, the King's `menace`);
+- jumps by the share of health lost when hit (*Valve: "proportional to damage taken"*), and by half when `scared()`
+  fires or a close-up is shown (*chosen*);
+- decays towards zero by half every 20 s (*chosen*), and **does not decay while anything is hunting you** (*Valve*).
+
+**The four states** (above): Quiet 2 to 4 minutes (*Ric*), Build, On you, Sent away. Sent away: when intensity stays
+above 0.8 for 24 s while something is on you (*the King's figure, already in the game*), or a visit's own time runs
+out.
+
+**When something starts: a chance each second, never a countdown** (N5). The chance is
+`base × dark × hurt × company × wait`, and these are its parts:
+- `base`: one in 600 per second, so a lone, unhurt player with a light on waits about **ten minutes** in Build on
+  average (*chosen*). With Quiet and a visit's length, that is about one haunting every **15 minutes** alone, inside
+  P1's 12 to 18.
+- `dark` (N6): light off ×2, a candle only ×1.5, a battery under a fifth ×1.3. *Grillon showed the dark makes startle
+  larger; the multipliers are chosen.*
+- `hurt` (no mercy, Ric): ×(1 + share of health lost), so at most ×2. *Chosen.*
+- `company` (P2, N29): ×0.3 for each other living player within 15 m. One friend makes it about three times rarer, two
+  about eleven times; never zero. *Chosen.*
+- `wait` (N25): ×0.5 for the first three minutes of Build, ×1 after, ×1.5 after fifteen minutes, so it is likely in
+  the end and never due. *Chosen.*
+- **Cap:** all of these together at most ×3, so the average wait never drops under about three minutes of Build.
+  *Chosen*, because N26 says that more often means sooner numb.
+- **No start while intensity is over 0.3**: never on top of something still settling (N16). *Chosen.*
+
+**Spacing for each monster** (N26): the same one never twice running (kept from the slow clock), and never on the same
+player within 20 minutes of its last visit to them, so a response has time to come back (spontaneous recovery).
+*Chosen.*
+
+**Signs during Build** (P5, N24, N27):
+- a sign on a monster's ground every 60 to 180 s at random (*chosen*), heard by everybody near (shared, above);
+- **every start is announced**: when the chance fires, the start waits until a sign of that monster has played, so
+  nothing private begins without its bomb under the table (N21). That is the reliable part of N27;
+- **about half of all signs lead to nothing**: false signs are played to keep the share near one in two (N24, the most
+  stressful share there is). That is the partial part;
+- looking back a lot makes signs up to 1.5 times as frequent, and does not bring a start sooner (P9);
+- once a monster's two endings are used, its signs come a third as often, and half of those are followed by a
+  *different* haunt (P5).
+
+**Each visit different** (P6, N2, N26): each visit draws one or two changes from its monster's list (the lists in P6),
+never the same set twice in a game; and, as the alien learned lockers, a visit can answer what you did last time:
+the third man's digging moves to the side you turned to last time; the Court's first standing figure is where you
+held your light last time.
+
+**What the tuning is aiming at** (P11's bot walk measures each; adjust the *chosen* numbers until these hold):
+
+| Measure | Target |
+|---|---|
+| A lone player on haunted ground: average time between starts | 12 to 18 minutes |
+| Share of time in Build, alone | at least 60% |
+| Share of time with something on you, alone | at most 20% |
+| Two starts on one player within 8 minutes | never |
+| Five together, an hour on haunted ground | private starts at least four times rarer than alone, but more than none |
+| Signs followed by a start | close to half |
+| Each start preceded by a sign within 2 minutes | always |
+
+Then real games, with the dev-only record (P11): where each player's director went quiet too long, piled up or never
+reached Build. And the two questions afterwards: what was the most frightening moment, and did anything stop being
+frightening?
+
+### The sounds
+
+Ric: "good sound which will need to be generated". The prompts are in [AI-SOUND-BRIEF.md](AI-SOUND-BRIEF.md), **batch
+I**, written to the studies:
+
+- **Rough and broken, never clean or looped** (N30, and HORROR.md's Blumstein): roughness is what the danger centres
+  answer to, and an irregular sound is slower to get used to.
+- **The scrape sits at 2,000 to 5,000 Hz** (N13): the most unpleasant band there is.
+- **The hits start instantly** (N14): the crutch, the scrape, the blow. Sudden onsets do not wear off.
+- **The quiet signs come in three takes each**, played without repeating, because quiet signs wear off fastest (N26).
+- **Dry, close, no music, no added room**: the game places every sound itself, and makes "behind you" itself (N15).
+
+They are not made yet. Generating them needs the ElevenLabs server, whose key is in the Keychain on Ric's Mac; this
+cloud session has none. Every take is a candidate for the listening room until Ric picks it.
+
+### The plan above, as changed
+
+- The third man's ending (step 6): the candle **stays lit**; the prints stand toes to your toes, then the next print is
+  behind you, facing your back, and nothing else happens (P3). There is no breath and no candle going out.
+- The third man leaves **a handful of wet earth** in your pack (P7), and a friend can see it there.
+- The Court's ending keeps the light dying and the one blow; theirs is the only ending in the dark besides the
+  Borrowed's 1.3 s, which is already built (P3).
+- A haunting starts only after a sign, by the rules above; half the signs lead nowhere (P5).
+- Who sees what: the signs are shared, the haunting is private, the effects are shared (above).
+- "Twice a game" counts only endings reached (P10).
