@@ -22,6 +22,16 @@ is particular about this game, so ask before building any of it. Where it fits i
 - **The Borrowed starts on floor 2 and follows you down**, as he does today.
 - "The idea stays the same": the two monsters as written in CAST-AND-FEAR.md, worked out here, not replaced.
 
+**And his answers to this plan's questions, the same day:**
+
+- **The Court can land one small blow** when it closes round you. It never kills.
+- **Each of the two can reach its ending on a player twice a game**, not once.
+- **The third man's prints are sometimes wrong** when they go on ahead: mostly towards the crypt, sometimes not.
+- **No mercy.** Being hurt or low on light makes a haunting *more* likely, not less.
+- **The director takes over the slow clock straight away**: the wisp, the Borrowed and the red one come when it says,
+  from the day it is built.
+- **The quiet after a haunting is 2 to 4 minutes.**
+
 ## Sources
 
 Read through search summaries, not in full, unless said otherwise. Two primary sources could not be fetched from this
@@ -168,6 +178,7 @@ Worked out every step from what the rules already know, for each player:
   little, something hunting within 40 m a lot, the King's `menace`), plus a hit taken, a close-up shown or a real
   scare (`scared`).
 - **Dark**: your light off, a dying battery, only a candle (N6).
+- **Hurt**: how much health is gone. No mercy (Ric): a hurt player is more likely to be haunted, not less.
 - **Alone**: how far the nearest living player is, and for how long you have been apart (N7).
 - **Running**: sprinting away, the fleeing that Left 4 Dead reads as stress.
 - **Looking back**: how often you turn round (Lethal Company's "looking around"); a player who keeps checking behind
@@ -180,8 +191,8 @@ Each player's director is in one of four states. The names are for the code; the
 
 1. **Quiet.** After something has ended on you. Nothing private may start; the ground is only itself (drips, the
    small things that are always there). It lasts a chance-drawn 2 to 4 minutes, longer than Left 4 Dead's 30 to 45 s
-   because this game is slower and a haunting is longer than a horde, and it ends early only if you go somewhere new
-   (a floor, a place of a story).
+   because this game is slower and a haunting is longer than a horde (Ric chose 2 to 4 minutes), and it ends early
+   only if you go somewhere new (a floor, a place of a story).
 2. **Build.** The director lets signs happen: things heard and not met. A shovel far off behind a wall, a tin cup
    somewhere back the way you came, begging under the drips. Nothing is on you yet. This is where most of the game
    should be, because fear lives in anticipation (F1).
@@ -204,8 +215,8 @@ A haunting can start on a player only when all of these hold:
 - it is not floor 1, and they are not in a fight.
 
 Then, at each second, a small chance. **Never a countdown** (N5): a chance per second means the wait has no shape a
-player can learn, and the anxiety lasts the whole wait. The chance rises with the dark, with being alone longer, and
-with time spent in Build, so it is likely in the end but never due. A player who keeps looking back gets it a little
+player can learn, and the anxiety lasts the whole wait. The chance rises with the dark, with a dying light, with being
+hurt (no mercy: Ric), with being alone longer, and with time spent in Build, so it is likely in the end but never due. A player who keeps looking back gets it a little
 sooner, because they are ready for it (Lethal Company), and a player with a friend beside them almost never.
 
 ### Five players, five directors
@@ -224,12 +235,14 @@ you are alone.
 - Touch floor 1, where nothing private comes.
 - Change anything for anybody else.
 
-### How it takes over (later, not first)
+### How it takes over (straight away: Ric)
 
-First the director wraps the clocks that exist and only answers "may this start now?": the slow clock for the wisp,
-the Borrowed and the red one asks it, and the scare clock's `scared()` feeds it. Nothing else changes, and the game
-should feel the same. Then the third man and the Court are hung on it. Only once it has been played is the slow clock
-taken out and the director left to decide alone. The adaptive boy, when he comes back, reads the same record.
+The slow clock goes the day the director comes in (Ric: "Director right away"). The wisp, the Borrowed and the red one
+become haunts like the two new ones: each has its ground (the Borrowed's is floor 2; the wisp's and the red one's are
+floors 2 to 4, where they come today), and each starts only when the director says, by the rules above, with the same
+rule the slow clock kept that the same one never comes twice running. `p.uneasy` keeps only what it must remember for
+the rest of the game (the Borrowed's `got`); its `due` goes. The scare clock's `scared()` feeds the director. The
+adaptive boy, when he comes back, reads the same record.
 
 ## The third man (floor 2)
 
@@ -254,18 +267,21 @@ Anybody on it can get him; a Crown player who has taken his map piece off his bo
    your own prints, fresh green ones, in step with yours, where nobody is walking (N8, the failure of absence). They
    are only there while the red candle burns, so you choose when to look, and every time you look it costs you the
    candle's wax. Without the red candle you only ever hear him.
-4. **Sometimes they go on ahead.** Now and then the green prints leave yours and go on a few metres, towards the way
-   down to the crypt, the way he was going when he died, and wait there. You never know whether he is showing you the
-   way or taking you somewhere.
+4. **Sometimes they go on ahead, and sometimes they are wrong** (Ric: "Sometimes wrong"). Now and then the green
+   prints leave yours and go on a few metres and wait. Mostly they go towards the way down to the crypt, the way he was
+   going when he died. Sometimes they go into a dead end, or towards something that is already there and should not
+   be walked into (a nest of the Seven, the swallower's floor). He chooses from what the ground already has; nothing is
+   put there for him. You never know whether he is showing you the way or taking you somewhere.
 5. **Close.** Without the candle, at his nearest: one scrape of a shovel blade on stone, right behind you, centred,
    dull in the treble (N13, N15). Only once a visit.
 6. **The end, on the peak (N11).** The last time you light the candle, the prints are in front of you, turned round,
    toes to your toes. The candle goes out by itself, with a breath. When you light anything again, the prints are
    gone, and so is he. Then Quiet.
 
-**His rules.** He never hurts you and there is nothing to do about him: wait him out or leave his ground (it does not
-follow you off floor 2). **Once a game he can end on you**; he can come again after that only as the far-off shovel,
-which is the worst thing about him once you know. If he is on you, the director keeps the Borrowed off you.
+**His rules.** He never hurts you himself and there is nothing to do about him: wait him out or leave his ground (he
+does not follow you off floor 2). **He can end on you twice a game** (Ric); after that he comes back only as the
+far-off shovel, which is the worst thing about him once you know. If he is on you, the director keeps the Borrowed off
+you.
 
 **Who sees what in a group.** The red candle shows his *old* prints to whoever holds it, as it does today; the *fresh*
 prints and the digging are only for the player he is on. A friend holding the red candle beside you sees an empty
@@ -295,12 +311,15 @@ it, and the Court keeps away (one thing on you at a time).
 5. **Turn round, and there are more.** Each look back, one more standing and a little nearer. Hold your light on one
    and the others are not in it. Your beam is narrow; you cannot hold them all.
 6. **The end, on the peak (N11).** When they are close all round you, your light dies. In the dark, the begging is at
-   your ear from every side at once, and then nothing. When the light comes back they are slumped where they first
-   were, far back along the gallery, and there is a coin in your pack: a sou, alms the wrong way round. Then Quiet.
+   your ear from every side at once, **one blow lands** out of the dark (Ric: "One small blow"), and then nothing. When
+   the light comes back they are slumped where they first were, far back along the gallery, and there is a coin in
+   your pack: a sou, alms the wrong way round. Then Quiet.
 
-**Their rules.** Draft: they never hurt you (Ric's call). Leaving their ground ends them. **Once a game they can end on
-you**; after that the begging and the cup can still come, which is worse. The coin is a real thing in your pack, an
-ordinary item that does nothing, so it is still there when you look later.
+**Their rules.** They can land **one small blow** at the end of a visit and no more. It never kills: it is taken as
+the King's is, and like his it never leaves a man in a squeeze (`p.hit`). Who did it is never seen. Leaving their
+ground ends them. **They can end on you twice a game** (Ric); after that the begging and the cup can still come, which
+is worse. The coin is a real thing in your pack, an ordinary item that does nothing, so it is still there when you
+look later.
 
 ## When each sound plays (the rules)
 
@@ -314,7 +333,7 @@ ordinary item that does nothing, so it is still there when you look later.
 | Begging, far | Build, on the Court's ground, always from behind you | fear of the unseen; the statue rule's build-up (N10) |
 | Tin cup | while they are on you and your light is away from them; nearer each time | the menace you can hear rising (Dead Space's emitters, Alien's gauge) |
 | Crutch clatter | each time one stands; sharp onset | the one hit; sudden onsets don't wear off (N14) |
-| Begging at your ear from every side | the end, in the dark, then cut | end on the peak (N11) |
+| Begging at your ear from every side, then the blow | the end, in the dark, then cut | end on the peak (N11); the blow lands in the dark (N6) |
 
 And for every sound of both:
 
@@ -335,15 +354,16 @@ And for every sound of both:
 - **The thing you rely on is the price.** The red candle burns while you look; your light is what holds the Court
   still, and it dies at the end (F6).
 - **No close-up and no jump scare for either.** Both are presences, like the Borrowed (HORROR.md, "Jump scare, or the
-  voice?"); the close-ups belong to things that come at you.
+  voice?"); the close-ups belong to things that come at you. The Court's blow lands in the dark, with no face.
 - **Something stays after.** The coin; for the third man, the prints that were gone. Proof it happened, found later
   (as the Borrowed's note).
 
 ## How it would be built (each step asked for first)
 
-1. **The director, wrapping what is there.** `p.director` (state, how long in it, the figures it reads), in the rules
-   with `save`/`load`; the slow clock and the scare clock ask it; the sound's "how hunted" figure is read from it
-   instead of being worked out twice. The game should feel the same. Tests: save and load in every state, two players
+1. **The director, taking over the slow clock.** `p.director` (state, how long in it, the figures it reads), in the
+   rules with `save`/`load`; the slow clock's `due` comes out and the wisp, the Borrowed and the red one start when the
+   director says (Ric: "Director right away"); the scare clock feeds it; the sound's "how hunted" figure is read from
+   it instead of being worked out twice. Tests: save and load in every state, two players
    apart and together give different curves, the multiplayer fingerprint, the dice rules (`Dm`, no `**`), and a bot
    walk that measures how long each player spends in each state.
 2. **The third man.** His ground in `ground.js` (no `l.dist` across the floor; his places are the Crown's fixed
@@ -352,14 +372,17 @@ And for every sound of both:
 3. **The Court of Miracles.** Their ground on floor 3, the slumped figures among the bone heaps (placed from the fixed
    ground and the seed, never by digging the floor), the statue rule read from your own beam only, the coin.
 4. **The sounds**, generated and put in the listening room for Ric.
-5. **Only then** the director takes over from the slow clock, after Ric has played it.
 
-## Still Ric's to decide
+## Ric's answers (2026-12-06)
 
-1. Can the Court hurt you? (Draft: no.)
-2. Once a game for each ending, or more?
-3. Should the third man's prints going on ahead lead somewhere true (the way to the crypt), or sometimes not?
-4. Should the director be able to hold a haunting back from a player who is having a bad run (hurt, low on light),
-   or is that too kind?
-5. Should the red one, the wisp and the Borrowed stay on the slow clock for good, or all go to the director?
-6. The quiet after a haunting: 2 to 4 minutes is a guess, longer than Left 4 Dead's because this game is slower.
+Asked at the end of the first draft, and answered the same day; each is written into the plan above.
+
+1. Can the Court hurt you? **One small blow**, at the end of a visit, never killing.
+2. Once a game for each ending, or more? **Twice a game.**
+3. Should the third man's prints going on ahead lead somewhere true? **Sometimes wrong.**
+4. Should the director hold a haunting back from a player having a bad run? **No mercy**: hurt and low light make one
+   more likely.
+5. The red one, the wisp and the Borrowed: slow clock or director? **The director, straight away.**
+6. The quiet after a haunting? **2 to 4 minutes.**
+
+Still open: none of this plan is built, and each build step is asked for first.

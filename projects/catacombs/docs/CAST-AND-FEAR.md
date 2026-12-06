@@ -248,7 +248,7 @@ may start on you. Everything below that is a proposal for Ric to change.
   **the clatter of a dropped crutch**: one more has been cured.
 - *The end (open):* when they are all round you, your light dies for a moment; when it comes back they are
   slumped where they were, and there is a coin in your pack. Alms, the wrong way round.
-- Only you see and hear them. Whether they can hurt you is Ric's call; the draft says no.
+- Only you see and hear them. They can land one small blow at the end (Ric, in answer to HORROR-2.md).
 
 **The director (one per person).** Today each private haunt keeps its own clock (`p.uneasy`, `p.scare`)
 and nothing sees the whole; the sound already works out a "how hunted" figure, but sound can only read

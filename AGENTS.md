@@ -953,7 +953,10 @@ nobody had linked was a page nobody could find.
   ("if I click on some another adventure and I stumble into the areas for these mobs I can get them too"), each has
   sound, and each player has their own director. Nothing in it is built; ask before each step. The director goes in
   the rules with `save`/`load`, decides only whether a haunting may start and when one must go, never moves or aims a
-  monster, and never runs on a clock a player could learn.
+  monster, and never runs on a clock a player could learn. Ric's answers to it (same day): the Court can land one
+  small blow that never kills, each new monster can end on a player twice a game, the third man's prints are
+  sometimes wrong, no mercy (hurt or low light makes a haunting more likely), the director replaces the slow clock
+  for the wisp, the Borrowed and the red one straight away, and the quiet after a haunting is 2 to 4 minutes.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
