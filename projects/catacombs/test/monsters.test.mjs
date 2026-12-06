@@ -78,9 +78,9 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
     ok(ev && !M.state.cataphiles.includes(c) && ev.lost.length >= 1 && ev.lost.every(k => left.includes(k)) && M.state.swallower.includes(m) && m.phase === "busy", `three seconds and it shuts on him, and what he lost lies at its edge (${ev && ev.lost.join(", ")})`);
     ok(p.level === 1 && !p.held, "and you are left where you were"); } }
 
-/* ---- the red one: hit him and he drops what he took ---- */
-{ const { g, p, M } = fresh(); const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, took: 1, next: 1e9, gait: 0, foot: 0, got: [{ id: 'x1', what: 'cells' }] }; M.state.reds.push(m); g.take();
-  M.struck(p, only(m), { harm: .1 }); ok(!M.state.reds.includes(m) && g.items(p.level, m.x, m.y, 1).some(o => o.what === 'cells') && g.take().some(e => e.type === 'reddrops'), 'hit the red one and he drops what he took, and is gone'); }
+/* ---- the red one cannot be hit (HORROR-2 2b; the rest of him is in director.test.mjs) ---- */
+{ const { g, p, M } = fresh(); const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, phase: 'near', n: 0, t: 0, gait: 0, foot: 0 }; M.state.reds.push(m); g.take();
+  M.struck(p, only(m), { harm: .1 }); ok(M.state.reds.includes(m) && !g.take().some(e => e.type === 'reddrops'), 'hit the red one and nothing happens to him'); }
 
 /* ---- the Choir: a hit is a touch, and they sing louder; the note in their hall ---- */
 { const { g, p, M, MB } = fresh(); const m = { level: p.level, x: p.x, y: p.y, R: 4, door: 0, phase: 'sing', t: 0, inside: [], cross: 0, loud: 0, blessed: {}, touching: {} }; M.state.choir.push(m);

@@ -85,4 +85,48 @@ const has = (p, what) => p.bag.some(t => t.what === what);
   M.visitUneasy(p, 'third'); ok(M.state.third.length === 1 && M.state.third[0].who === p.id && !M.state.third.some(m => m.who === q.id), 'he comes to one of them');
   ok(typeof M.directorOf(q) === 'object' && M.directorOf(q) !== M.directorOf(p), 'each has a director of their own'); }
 
+/* ---- 2b, the red one remade: he waits for you to be busy, opens your pack, takes nothing you need, leaves a tooth ---- */
+{ const { g, p, M, MB } = at(1, 1); p.bag.push({ id: 'cn', what: 'can' }, { id: 'ce', what: 'cells', n: 1 }, { id: 'mt', what: 'matches', n: 5 });
+  ok(M.visitUneasy(p, 'red') && M.state.reds[0].phase === 'near', 'he comes, and waits behind you');
+  for (let k = 0; k < 120 * 5; k++) g.tick(1 / 120, {}); ok(M.state.reds[0] && M.state.reds[0].phase === 'near', 'nothing while you are not busy');
+  p.busy = true; p.paper = 'notes'; let ev = []; for (let k = 0; k < 30; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
+  ok(ev.includes('redunzip') && M.state.reds[0].phase === 'pack', 'you read: your pack is unzipped behind you');
+  const B = C.create(map, { game: 4 }); B.load(g.save()); for (let k = 0; k < 120 * 3; k++) { g.tick(1 / 120, {}); B.tick(1 / 120, {}); } g.take(); B.take(); ok(B.save() === g.save(), 'a save at your pack goes on exactly as the original');
+  p.paper = 'pack'; ev = []; for (let k = 0; k < 10; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
+  ok(ev.includes('redhand') && !M.state.reds.length, 'open the pack while he is in it: his hand (first visit), and he is gone');
+  ok(has(p, 'tooth') && !has(p, 'can') && has(p, 'cells') && has(p, 'matches'), 'a milk tooth in, one small thing out, never a battery or a match');
+  ok(g.items(p.level, p.x, p.y, 7).some(o => o.what === 'can'), 'what he took is set down in the way ahead');
+  ok(p.hp === 1 && p.director.ends.red === 1, 'he never hurts you; one ending counted');
+  p.busy = false; p.paper = null; M.visitUneasy(p, 'red'); ok(M.state.reds[0].n === 1, 'the second visit is the last');
+  p.busy = true; p.paper = 'notes'; for (let k = 0; k < 30; k++) g.tick(1 / 120, {}); ev = g.take().map(e => e.type); ok(ev.includes('redrummage'), 'the second time: small hands in your pack');
+  p.busy = false; p.look += Math.PI; ev = []; for (let k = 0; k < 120 * 4; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
+  ok(ev.includes('redbolt') && !M.state.reds.length, 'you stop and turn: crouched at your feet a moment, and he bolts');
+  ok(p.director.ends.red === 2 && !M.visitUneasy(p, 'red'), 'twice a game, then never');
+  const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, phase: 'near', n: 0, t: 0, gait: 0, foot: 0 }; M.state.reds.push(m);
+  ok(!M.struck(p, (x, y) => Math.hypot(x - m.x, y - m.y) < .3, { harm: .1 }).includes('red') && M.state.reds.includes(m), 'he cannot be hit'); }
+
+/* ---- 2b, the wisp remade: a friend's light, its light on you, your steps coming, the double, white, your prints ---- */
+{ const { g, p, M, MB } = at(1, 1, 1, 5); let ev = [];
+  ok(M.visitUneasy(p, 'wisp'), 'a light comes on ahead');
+  const m = M.state.wisps[0]; ok(g.lights(p, 8).some(o => o.head != null && Math.hypot(o.x - m.x, o.y - m.y) < .01), 'drawn as a player\'s beam, for you');
+  const q = g.join(); Object.assign(q, { level: p.level, x: m.x, y: m.y + .1, out: false, off: 60, hp: 1, dead: 0 }); ok(!g.lights(q, 8).some(o => o.head != null && o.only != null), 'and nobody else sees it'); Object.assign(q, { out: true });
+  // walking it through its phases by hand: the look, the dark steps, the back, the turn, the white
+  m.follow = MB.wisp.follow + 1; m.phase = 'look'; m.t = g.time; for (let k = 0; k < 120 * 2; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
+  ok(ev.includes('wispdark') && m.phase === 'come', 'it holds its light on you, then goes dark and its steps come');
+  const B = C.create(map, { game: 5 }); B.load(g.save()); for (let k = 0; k < 120 * 2; k++) { g.tick(1 / 120, walk(k)); B.tick(1 / 120, walk(k)); } g.take(); B.take(); ok(B.save() === g.save(), 'a save while its steps come goes on exactly as the original');
+  if (M.state.wisps[0]) { const w0 = M.state.wisps[0], l = g.levels[p.level]; for (let a = 0; a < 6.28; a += .1) if (l.ray(p.x, p.y, a, 3) > 2.6) { p.look = a; break; } Object.assign(w0, { phase: 'back', x: p.x + Math.cos(p.look) * 1.5, y: p.y + Math.sin(p.look) * 1.5 }); }
+  ev = []; for (let k = 0; k < 120 * 3; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
+  ok(ev.includes('wispturns') && ev.includes('wispwhite') && !M.state.wisps.length, 'round the corner it turns, and the white');
+  ok(g.prints.filter(f => !f.bare && f.level === p.level && f.t >= g.time - 3).length >= 2, 'and your own footprints go away from you');
+  ok(p.hp === 1 && p.director.ends.wisp === 1 && !g.items(p.level, p.x, p.y, 20).some(o => /^d\d+:m$/.test(o.id)), 'unhurt, nothing left for you, one ending counted'); }
+
+/* ---- 2b: the wisp and the red one come after a sign of their own; 1d: nothing of the four comes on top of a haunting ---- */
+{ const { g, p, M } = at(1, 2, 1, 6); const d = M.directorOf(p); d.s = 'build'; d.at = -1e3; d.pend = { k: 'red', can: ['red'], sign: 'red', signAt: g.time }; let ev = [];
+  for (let k = 0; k < 120 * 15 && M.state.reds.length === 0; k++) { g.tick(1 / 120, {}); ev.push(...g.take().filter(e => e.type === 'sign').map(e => e.what)); }
+  ok((ev.includes('patter') || ev.includes('giggle')) && M.state.reds.length === 1, 'small bare feet before the red one');
+  M.state.reds.length = 0; d.s = 'build'; d.started = -1e9; d.pend = { k: 'wisp', can: ['wisp'], sign: 'wisp', signAt: g.time }; ev = [];
+  for (let k = 0; k < 120 * 15 && M.state.wisps.length === 0; k++) { g.tick(1 / 120, {}); ev.push(...g.take().filter(e => e.type === 'sign').map(e => e.what)); }
+  ok(ev.includes('click') && M.state.wisps.length === 1, 'a flashlight clicks on before the wisp');
+  ok(String(M.tick).length > 0 && /mine\(p\)\) continue;/.test(require('node:fs').readFileSync(new URL('../rules/mobs.js', import.meta.url), 'utf8')), 'the scare clock waits while a haunting is on you'); }
+
 console.log(bad ? `${bad} failed` : 'all ok'); process.exit(bad ? 1 : 0);

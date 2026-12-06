@@ -72,7 +72,7 @@
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
        takes four (the kit, chalk, batteries, matches). A kit, a headlamp and a lantern each keep a place of their
        own: they are each different (papers take none: `tucked`). Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
-    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece", "sou", "earth"],   // a sou and wet earth: what the Court and the third man leave (HORROR-2)
+    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece", "sou", "earth", "tooth"],   // a sou, wet earth and a milk tooth: what the Court and the third man leave (HORROR-2)
     // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
     papers: ["letter", "confession", "note", "scrap", "gmap", "slip"],
     /* Every paper is tucked into the notebook and takes none of the pack's places (Ric, 2026-12-04: "Any papers go in the
@@ -771,7 +771,7 @@
       // a candle or a lantern somebody is carrying, his own included, and one put down still burning
       for (const q of players) { const g = glow(q); if (g > 0 && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 13) { const t = held(q), L = RULES[t.what]; o.push({ x: q.x, y: q.y, r: L.r, i: g, c: t.red ? 5 : L.c, s: .13 + q.id * .29 }); } }
       // 17, not 14: the wisp shows 12 to 16 m off, and past 14 its light was dropped here (found 2026-12-02)
-      if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 17) o.push(m);
+      if (mobs) for (const m of mobs.lights(p.level)) if (Math.hypot(m.x - p.x, m.y - p.y) < 17 && (m.only == null || m.only === p.id)) o.push(m);   // `only`: the wisp's beam is its own player's
       // a flashlight lying on the floor still on: a beam along the floor the way it fell (drawn as the cataphiles' are)
       for (const d of dropped) if (d.what === "flashlight" && d.thing && d.thing.on && d.thing.charge > 0 && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 17) o.push({ x: d.x, y: d.y, r: 1.1, i: .2, c: 0, s: .5, head: d.a });
       for (const d of dropped) if (d.thing && d.thing.lit && d.level === p.level && Math.hypot(d.x - p.x, d.y - p.y) < 13) { const L = RULES[d.what]; o.push({ x: d.x, y: d.y, r: L.r, i: L.i * (d.thing.red ? RULES.redDim : 1) * Math.min(1, fuelOf(d.thing) * 10), c: d.thing.red ? 5 : L.c, s: (d.x * 7.3 + d.y) % 1 }); }

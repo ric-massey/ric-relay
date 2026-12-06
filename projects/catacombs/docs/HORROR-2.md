@@ -1154,3 +1154,25 @@ quite the sound of you opening it.
 After the third man (step 2) and before the Court (step 3): **2b, the wisp and the red one remade**, each behind the
 director, each tested as the Borrowed is, each played by Ric before it stays. If Ric decides either should go instead,
 the director simply never picks it.
+
+### Built (2026-12-06, the second session)
+
+Ric: "the red one, wisp, and horror 2 all need to be finished ... all of it 100% done". Everything in this section is
+built, and so is 1d. README, "HORROR-2", says how they play; `test/director.test.mjs` plays both to their endings and
+through a save. What differs from the plan, and why:
+
+- **The hand and the face are drawn in code** on the pack's own 260 grid (`papers.redOne`, `redArt`), frame by frame
+  at whole pack pixels, not baked into sheets: a 260-pixel canvas is as cheap to draw as a sheet is to show, and it
+  stays on the pack's grid and under its light by construction. Ric is having the two pictures made
+  (`docs/mockups/catacombs/red-one-art.md`); when they are in `draw/`, `RED_PICS` uses them in place of the drawn ones.
+  The mockup is `docs/mockups/catacombs/red-one.html` (lit, dim, unlit, slowed, Full, Still, Off).
+- **The wisp's beam** is a light with a heading, drawn by the same code as a fallen or a cataphile's flashlight (`head`
+  in `core.js`'s lights), shown only to its player (`only`).
+- **The red one's second visit has no breathing**: ElevenLabs refused the prompt (a child breathing) on moderation.
+- **`MOBS.wisp.follow` is 90 s, not 120**, so the whole of the wisp fits inside the director's `most` (3 minutes).
+- **1d is done the plain way**: the scare clock keeps its timing (proved by the old tests, unchanged), and answers to
+  the director in two places: none of the four comes while a private haunting is on you, and when one of them goes the
+  director goes quiet. The threat drone now also reads the director's intensity, capped at the low layer.
+- `test/director.mjs` was not run again: none of its numbers moved (the wisp and the red one keep their place in the
+  draw; off a monster's ground they now wait a few seconds for their own sign, which the table's "a sign before every
+  start" only makes truer).

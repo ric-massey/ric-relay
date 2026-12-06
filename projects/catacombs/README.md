@@ -828,7 +828,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   seconds later it shuts on him and is busy a minute, and 1 to 3 kinds of what he carried lie at its edge (`gulp`). He is
   not seen again. Nothing tells you: you hear it shut, and walk over to find his things (Ric, 2026-12-03: "it shouldnt
   tell you what happened you should hear it and then you should walk over to it and see the stuff").
-- **The red one**: a hit and he drops what he took, and runs. He cannot be killed.
+- **The red one**: cannot be hit (since 2026-12-06, HORROR-2 2b: he has nothing of yours on him to drop).
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
   sins." The key and its prize wait on TODO 15.
@@ -1053,16 +1053,10 @@ The ones who come to you alone, each seen by nobody else:
   again.
 - **The looser clock** (until 2026-12-06): the wisp, the Borrowed and the red one came one at a time, every 20 to 40
   minutes, never the same one twice running (`tickUneasy`). Each player's director brings them now (below, "HORROR-2").
-- **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. He keeps just
-  behind you, out of the beam, leaving tiny bare footprints beside yours. When you are not looking he takes something
-  from the pack (never the light in your hand) and hides it within 30 m in something you can search (`hide` in
-  `core.js`), where it turns up when that is gone through. Two things and he leaves you. Get him in your light within
-  4 m and he puts something down for you and goes, or just runs. He cannot be caught.
-- **The wisp** (27): a flashlight at the edge of what you can see, down a gallery or round a bend; come within 9 m and it
-  is further on. Follow it for two minutes with nobody within 40 m and it stops going on: it stands with its back to you
-  and, when you are close, turns round: you, the same coat and pack, a hole where the face is. Its close-up; you are
-  unhurt, a long way from anybody, and two times in five there is something good there. Stop following and in a minute
-  it gives up. Not to be confused with the far light that goes out, which is one of the small things.
+- **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. Remade
+  2026-12-06 (below, "HORROR-2", the wisp and the red one): he opens your pack while you are busy.
+- **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"). Not to be confused
+  with the far light that goes out, which is one of the small things.
 - **The Borrowed** (34): you (alone, the one you know is you), but his arm swings with the leg on the same side, which is
   how to tell (`same` in `person2d.js` flips the arms' swing). He follows behind and comes closer in the dark (since
   2026-12-05; "The Borrowed comes for you" has how). Now and then he turns one of your chalk arrows round or puts your light out.
@@ -2048,7 +2042,25 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **The sounds** are AI-SOUND-BRIEF.md's batch I, generated (credits in `sounds/CREDITS.md`). The signs are placed by
   distance like any sound; what haunts you plays only for you.
 
-`node test/director.test.mjs` plays both through to their endings and through a save (in the checks);
+- **The wisp and the red one, remade** (2b, built 2026-12-06; docs/HORROR-2.md's last section). Each comes after a sign
+  of its own, shared: a flashlight clicked on ahead, or small bare feet behind (sometimes a giggle cut short).
+  *The wisp* is a beam drawn as a player's, seen only by you, walking when you walk and away from you and your friends;
+  its footsteps are your own step sound at the same instant (`sounds.js`, "step"). Follow it 45 s and it turns its light
+  on you, goes dark, and your steps come at you in the dark even as you walk away; alone, it then stands round the next
+  corner with its back to you, turns (no face, close-up 27), and the screen goes white (`#white`). Your own footprints go
+  away from you where you never walked. No reward. *The red one* waits behind you until you read, look at the map or
+  the pack, or search; then your pack is unzipped behind you (rummaged, on his second visit). Open the pack while he is
+  there and his hand whips out of it (`papers.redOne`), or on the second visit his smiling face slides past behind it.
+  He takes one small thing you are not using (`MOBS.red.takes`), sets it down in the way ahead with his prints facing
+  it, leaves a ring of prints round you and a milk tooth in your pack; the second time he is crouched at your feet, and
+  your light on him is the only time he is seen before he bolts. Both: twice a game, never hurt you; the red one can't
+  be hit. The hand and face are drawn on the pack's own grid; Ric's own pictures replace them when they are in draw/
+  (`RED_PICS` in `papers.js`; prompts in `docs/mockups/catacombs/red-one-art.md`). Mockup:
+  `docs/mockups/catacombs/red-one.html`. Sounds: batch J (`red-breath` was refused by ElevenLabs and is not made).
+- **The scare clock under the director** (1d): nothing of the four comes while a private haunting is on you, and when a
+  visitor goes the director goes quiet. The threat drone also reads the director's intensity (at most the low layer).
+
+`node test/director.test.mjs` plays all four through to their endings and through a save (in the checks);
 `node test/director.mjs [minutes] [games]` measures the director against the third pass's table, by hand.
 
 ## Stamina, dying, and the eraser (2026-12-03)

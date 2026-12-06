@@ -128,8 +128,14 @@
        dark. All chosen. */
     court: { ground: 45, cell: 6, share: .35, reach: 22, figs: [3, 5], life: [150, 240], stand: [6, 14], walk: 1.1, close: 1.3, ring: 2.2, round: 3, cup: [4, 8], harm: .12, blind: 2.6, blowAt: 1.4 },
     hums: { share: .3, notes: 3, friend: 12 },
-    red: { take: [40, 80], hide: 30, things: 2, look: 4, behind: 4.5 },   // a hit and he drops what he has (Ric, 2026-12-02)
-    wisp: { show: [12, 16], close: 9, follow: 120, alone: 40, give: 60, life: 600 },
+    /* HORROR-2, "The wisp and the red one, made frightening" (2b, built 2026-12-06). The red one: he waits behind you
+       until you are busy (`pack` s at your pack, then he goes), `look` m in your light and he is off, `crouch` s at your
+       feet on the second visit, `bolt` m/s away (four times a run). He takes only one of `takes` and sets it down `ahead`
+       m on. The wisp: `seen` s of following before it turns its light on you (`glare` s), its steps then come at `come`
+       times your pace, `back` m ahead it stands, `white` s after it turns the light goes white, `prints` of your own
+       going away. `follow` was 120 and is 90 so the whole of it fits the director's `most`. All chosen. */
+    red: { look: 4, behind: 4.5, pack: [5, 8], crouch: 1.6, bolt: 6.5, ahead: [3, 6], takes: ["chalk", "bone", "can", "bottle", "sou", "earth"] },
+    wisp: { show: [12, 16], close: 9, follow: 90, seen: 45, glare: 1.5, come: 1.15, back: [4, 8], white: 1.2, prints: 9, alone: 40, give: 60, life: 600 },
     /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
        item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
        pranks while the pack, the map or the notebook is open. */
@@ -170,7 +176,7 @@
     lady: "She sings. Dance well.",
     reader: "Never step into his room.",
     swallower: "Never step on a clean floor.",
-    red: "Count your things.",
+    red: "Check your pack.",
     wisp: "Don't follow lights.",
     hums: "Never let your light die alone.",
     mare: null, borrowed: null
@@ -210,7 +216,7 @@
     const after = p => (w.thing.mode !== "gone" && w.thing.after === p.id) || ["buried", "swallower", "wax"].some(k => state[k].some(m => m.who === p.id));
     /* Where he is going: the way he is moving, or the way he faces. */
     const heading = p => p.speed > .2 ? Math.atan2(p.vy, p.vx) : p.look;
-    const done = (k, m, got) => { state[k].splice(state[k].indexOf(m), 1); const p = w.players[m.who]; if (got && p) { scared(p); events.push({ type: "away", who: p.id, from: k }); } };
+    const done = (k, m, got) => { state[k].splice(state[k].indexOf(m), 1); const p = w.players[m.who]; if (got && p) { scared(p); events.push({ type: "away", who: p.id, from: k }); } if (p && p.director && p.director.s !== "on") quiet(p.director); };   // HORROR-2 1d: quiet after a visitor
     // the first time only, for each player and each picture (2026-12-05; core.js `face`): after that it comes out of the dark
     const closeup = (p, n) => { const f = p.faces || (p.faces = []); if (f.includes(n)) return; f.push(n); events.push({ type: "closeup", who: p.id, n }); };
 
@@ -887,8 +893,7 @@
       // the buried man: 300, and friends can hit him while he has one of them
       for (const m of state.buried.slice()) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase") && inArc(m.x, m.y, .3)) { hit.push("buried"); m.hp -= H;
         if (m.hp <= 0) { const q = w.players[m.who]; done("buried", m, true); events.push({ type: "buriedies", who: p.id, level: m.level, x: m.x, y: m.y }); if (q) scared(q); } }
-      // the red one: he drops what he has and runs
-      for (const m of state.reds.slice()) if (m.level === p.level && inArc(m.x, m.y, .2)) { hit.push("red"); for (const t of m.got || []) w.layAt(m.level, m.x + (w.rnd() - .5) * .4, m.y + (w.rnd() - .5) * .4, t); m.got = []; state.reds.splice(state.reds.indexOf(m), 1); events.push({ type: "reddrops", who: p.id }); }
+      // the red one cannot be hit (HORROR-2, 2b): he is never where you swing, and has nothing of yours on him to drop
       // the operator's wire: a blade cuts it, and he goes back to his board to mend it; nothing hurts him
       if (A && A.blade) for (const m of state.operator) if (m.level === p.level && !m.cut && m.wire.some(([x, y]) => inArc(x, y, .05))) { hit.push("wire"); Object.assign(m, { cut: true, phase: "mend", t: 0, path: [] }); sound("wire-cut", m.level, p.x, p.y); events.push({ type: "wirecut", who: p.id }); }
       // the White Lady is a ghost: try to hurt her and she screams, and the thing comes out at you
@@ -1313,7 +1318,7 @@
     function quiet(d) { d.s = "quiet"; d.at = now(); d.until = now() + MOBS.director.quiet[0] + w.h32(Math.floor(now() * 120), d.n++, SEAT + 91) * (MOBS.director.quiet[1] - MOBS.director.quiet[0]); d.pend = null; d.hot = 0; }
     function directorOf(p) {
       let d = p.director; if (d) return d;
-      d = p.director = { s: "quiet", at: now(), until: 0, i: 0, hp: p.hp, hot: 0, lk: 0, la: p.look || 0, L: p.level, n: p.id * 13, sign: null, signG: null, made: 0, led: 0, pend: null, ends: { third: 0, court: 0 }, seen: {}, last: null, vary: { third: [], court: [] }, turned: null, held: null };
+      d = p.director = { s: "quiet", at: now(), until: 0, i: 0, hp: p.hp, hot: 0, lk: 0, la: p.look || 0, L: p.level, n: p.id * 13, sign: null, signG: null, made: 0, led: 0, pend: null, ends: { third: 0, court: 0, red: 0, wisp: 0 }, seen: {}, last: null, vary: { third: [], court: [] }, turned: null, held: null };
       quiet(d); return d;
     }
     /* A visit is ended by the director (sent away), by its own ending, or by its time: whichever, it is over. */
@@ -1334,10 +1339,13 @@
       // chosen start in two was lost that way, and the director came every half hour instead of every quarter)
       let at = null, best = null, bd = 0;
       if (g === "third") for (let n = 0; n < 12 && !at; n++) { const a = die(p, k + n) * 6.283, r = l.ray(p.x, p.y, a, 18), q = [p.x + Math.cos(a) * (r + .05), p.y + Math.sin(a) * (r + .05)]; if (r > 4 && r < 17.9) at = q; else if (r < 17.9 && r > bd) { bd = r; best = q; } }
-      else for (let n = 0; n < 12 && !at; n++) { const a = p.look + Math.PI + (die(p, k + n) - .5) * 1.4, r = Math.min(14, l.ray(p.x, p.y, a, 16) - .4), q = [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r]; if (r > 4) at = q; else if (r > bd) { bd = r; best = q; } }
+      else if (g !== "wisp") for (let n = 0; n < 12 && !at; n++) { const a = p.look + Math.PI + (die(p, k + n) - .5) * 1.4, r = Math.min(14, l.ray(p.x, p.y, a, 16) - .4), q = [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r]; if (r > 4) at = q; else if (r > bd) { bd = r; best = q; } }
+      /* the wisp's: a flashlight clicking on where its light will be; the red one's: small bare feet behind you, and
+         sometimes a giggle cut short (HORROR-2, 2b) */
+      if (g === "wisp") { const f = further(p, p.look, MOBS.wisp.show); if (!f) return false; directorOf(p).wat = f; events.push({ type: "sign", what: "click", by: p.id, level: p.level, x: f[0], y: f[1] }); return true; }
       at = at || (bd > 1.2 ? best : null);
       if (!at) return false;
-      events.push({ type: "sign", what: g === "third" ? "shovel" : "beg", by: p.id, level: p.level, x: at[0], y: at[1] }); return true;
+      events.push({ type: "sign", what: g === "third" ? "shovel" : g === "red" ? (die(p, k + 30) < .35 ? "giggle" : "patter") : "beg", by: p.id, level: p.level, x: at[0], y: at[1] }); return true;
     }
     /* Each visit different (P6): one or two changes from its monster's list, never the same set twice in a game. */
     const VARY = { third: ["front", "early", "first"], court: ["standing", "mute", "early"] };
@@ -1388,7 +1396,7 @@
         // a sign that was asked for: it plays, and the haunting comes a few seconds after it (every start is announced: N21)
         if (d.pend) {
           const P = d.pend;
-          if (P.signAt != null && t >= P.signAt) { if (g === P.sign && !hunted && sign(p, g, 40)) { d.made++; d.led++; P.signAt = null; P.startAt = t + span2(p, 41, K.after); } else d.pend = null; }
+          if (P.signAt != null && t >= P.signAt) { if ((g === P.sign || P.sign === "red" || P.sign === "wisp") && !hunted && sign(p, P.sign, 40)) { d.made++; d.led++; P.signAt = null; P.startAt = t + span2(p, 41, K.after); } else d.pend = null; }
           else if (P.startAt != null && t >= P.startAt) { d.pend = null; if (!hunted) startAny(p, P.k, P.can, d); }
           continue;
         }
@@ -1411,12 +1419,14 @@
         if (g === "third" && d.ends.third < K.ends && ok("third")) can.push("third", "third", "third");
         if (g === "court" && d.ends.court < K.ends && !crownTaken() && ok("court")) can.push("court", "court", "court");
         if (p.level === 1 && !(p.uneasy && p.uneasy.got) && ok("borrowed")) can.push("borrowed");
-        for (const k of ["red", "wisp"]) if (ok(k)) can.push(k);
+        for (const k of ["red", "wisp"]) if (ok(k) && (d.ends[k] || 0) < K.ends) can.push(k);
         if (!can.length) continue;
         const k = can[Math.floor(die(p, 6) * can.length)];
         // on a monster's ground every start comes after that ground's sign (the third pass: "always"); for one of the
         // old three it is the wrong one: a shovel heard, and it is the Borrowed who comes (P5)
         if (g) d.pend = { k, can: [...new Set(can)], sign: g, signAt: t + span2(p, 7, K.ready) };
+        // the wisp and the red one come after a sign of their own anywhere else: the click, the bare feet (2b)
+        else if (k === "red" || k === "wisp") d.pend = { k, can: [...new Set(can)], sign: k, signAt: t + span2(p, 7, K.ready) };
         else startAny(p, k, [...new Set(can)], d);
       }
       tickGroups(dt);
@@ -1611,45 +1621,118 @@
     }
     const mid = qs => { let x = 0, y = 0; for (const q of qs) { x += q.x; y += q.y; } return [x / qs.length, y / qs.length]; };
 
-    /* ---- the red one (37): hard to see; mostly a red something at the edge of your light, and it is not there. A real
-       look at him (in your light within 4 m) and he holds something out, puts it down and goes, or just runs. When you
-       are not looking he takes something, and hides it within 30 m in something you can search. Two things, and he
-       leaves you alone. Four times your running pace, through any gap; he cannot be hit. Tiny bare footprints beside
-       yours are the tell. ---- */
-    function red(p) { state.reds.push({ who: p.id, level: p.level, x: p.x, y: p.y, dir: 0, took: 0, next: w.now() + span(MOBS.red.take), gait: 0, foot: 0, got: [] }); return true; }
-    /* He goes, and hides what he has on him within 30 m in something you can search (a hit makes him drop it instead). */
-    function redGoes(m) { const p = w.players[m.who]; for (const t of m.got || []) w.hide(m.level, p && p.level === m.level ? p.x : m.x, p && p.level === m.level ? p.y : m.y, MOBS.red.hide, t); m.got = []; state.reds.splice(state.reds.indexOf(m), 1); }
+    /* ---- the red one (37), remade (HORROR-2, "The red one, remade: something in your pack", built 2026-12-06). The
+       fear is not losing things; it is that something was close enough to open the pack on your back, and you cannot
+       tell what it wants. After his sign (small bare feet, sometimes a giggle cut short) he keeps just behind you, out of
+       your beam; your light on him inside `look` m and he is off, a red smear at the edge of it at most. He comes only
+       while you are busy (reading, the map, the pack, searching): your pack is unzipped behind you (`redunzip`), or on
+       his second visit small hands rummage in it (`redrummage`). Open your pack while he is there and the page shows his
+       hand whipping out of it (first visit, `redhand`) or his face sliding past behind it (second, `redface`). Stop
+       being busy and he has gone, leaving a ring of tiny prints round where you stood; on the second visit he is
+       crouched at your feet a moment (`crouch`), and your light on him is the one time he is seen (`redseen`) before he
+       bolts. Either way he has taken one small thing you are not using (never a light, a battery, a match, a weapon, a
+       crown piece or a paper) and set it down neatly in the way ahead, his prints facing it, and left a milk tooth in
+       your pack. He never hurts you and cannot be hit. Real for everybody, so a friend may see him at your back. ---- */
+    function red(p) { const d = directorOf(p); if ((d.ends.red || 0) >= MOBS.director.ends) return false;
+      state.reds.push({ who: p.id, level: p.level, x: p.x, y: p.y, dir: 0, phase: "near", n: d.ends.red || 0, t: w.now(), gait: 0, foot: 0, done: false }); return true; }
+    const redOff = m => { const i = state.reds.indexOf(m); if (i >= 0) state.reds.splice(i, 1); };
+    // sent away, or you left the floor: he is simply gone, and nothing of the ending happens
+    function redGoes(m) { redOff(m); }
+    const bareAt = (L, x, y, a, side) => w.prints.push({ level: L, x, y, a, side, t: w.now(), life: 150, on: "dust", wet: false, mud: false, bare: true, small: true, s: 0 });
+    /* What he did while you were busy: one small thing out, set down ahead of you, and the tooth in. Once a visit, and
+       that visit is one of his two endings. */
+    function redDone(m, p) {
+      if (m.done) return; m.done = true; directorOf(p).ends.red = (directorOf(p).ends.red || 0) + 1;
+      const can = p.bag.filter(t => t.id !== p.use && MOBS.red.takes.includes(t.what) && !t.mine), at = further(p, p.look, MOBS.red.ahead);
+      if (can.length && at) { const t = can[Math.floor(rnd() * can.length)]; p.bag.splice(p.bag.indexOf(t), 1); w.layAt(p.level, at[0], at[1], t);
+        const a = Math.atan2(at[1] - p.y, at[0] - p.x); for (const s of [-1, 1]) bareAt(p.level, at[0] - Math.cos(a) * .3 + Math.cos(a + 1.57) * s * .06, at[1] - Math.sin(a) * .3 + Math.sin(a + 1.57) * s * .06, a, s); }
+      w.give(p, "tooth"); events.push({ type: "redtooth", who: p.id });
+      // the ring: he walked round you while you read
+      for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = p.x + Math.cos(a) * .55, y = p.y + Math.sin(a) * .55; if (w.levels[p.level].dist(x, y) > .05) bareAt(p.level, x, y, a + 1.57, k % 2 ? 1 : -1); }
+    }
+    function redBolt(m, p) { m.phase = "bolt"; m.t = w.now(); const away = Math.atan2(m.y - p.y, m.x - p.x), f = further({ ...p, x: m.x, y: m.y }, away, [6, 14]); m.tx = f ? f[0] : m.x; m.ty = f ? f[1] : m.y; events.push({ type: "redbolt", who: p.id, level: m.level, x: m.x, y: m.y }); }
     function tickReds(dt) {
-      const K = MOBS.red;
+      const K = MOBS.red, t = w.now();
       for (const m of state.reds.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level) { redGoes(m); continue; }
-        // he keeps just behind, out of the beam
-        const a = p.look + Math.PI + .5 * Math.sin(w.now() * .3), d = Math.min(K.behind, l.ray(p.x, p.y, a, K.behind + .5) - .3), gx = p.x + Math.cos(a) * d, gy = p.y + Math.sin(a) * d, go = Math.hypot(gx - m.x, gy - m.y);
-        if (go > .05) { const s2 = Math.min(go, 10 * dt), q = w.settle(l, m.x + (gx - m.x) / go * s2, m.y + (gy - m.y) / go * s2, .1); if (q) { m.gait += s2; m.dir = Math.atan2(gy - m.y, gx - m.x); [m.x, m.y] = q; } else { m.x = gx; m.y = gy; } }
-        m.foot -= dt; if (m.foot <= 0 && p.speed > .3) { m.foot = .5; const o = p.look + Math.PI / 2; w.prints.push({ level: p.level, x: p.x + Math.cos(o) * .35, y: p.y + Math.sin(o) * .35, a: p.look, side: 1, t: w.now(), life: 120, on: "dust", wet: false, mud: false, bare: true, small: true, s: 0 }); }
-        if (w.shone(p, m.x, m.y) > .05 && Math.hypot(p.x - m.x, p.y - m.y) < K.look) { if (w.rnd() < .5) w.drop1(m.level, m.x, m.y, ["candle", "cells", "matches"][Math.floor(w.rnd() * 3)], { left: .7, n: 5, lit: false }); events.push({ type: "redgone", who: p.id }); redGoes(m); continue; }
-        if (w.now() > m.next && !w.sees(m.x, m.y, p)) { m.next = w.now() + span(K.take); const can = p.bag.filter(t => t.id !== p.use && t.what !== "matches"); if (can.length) { const t = can[Math.floor(w.rnd() * can.length)]; p.bag.splice(p.bag.indexOf(t), 1); (m.got || (m.got = [])).push(t); events.push({ type: "taken", who: p.id, what: t.what }); }
-          if (++m.took >= K.things) redGoes(m); }
+        const busy = !!(p.into || p.busy), pack = !!p.busy && p.paper === "pack";
+        if (m.phase === "near") {
+          // he keeps just behind, out of the beam
+          const a = p.look + Math.PI + .5 * Math.sin(t * .3), d = Math.min(K.behind, l.ray(p.x, p.y, a, K.behind + .5) - .3), gx = p.x + Math.cos(a) * d, gy = p.y + Math.sin(a) * d, go = Math.hypot(gx - m.x, gy - m.y);
+          if (go > .05) { const s2 = Math.min(go, 10 * dt), q = w.settle(l, m.x + (gx - m.x) / go * s2, m.y + (gy - m.y) / go * s2, .1); if (q) { m.gait += s2; m.dir = Math.atan2(gy - m.y, gx - m.x); [m.x, m.y] = q; } else { m.x = gx; m.y = gy; } }
+          // tiny bare prints beside yours: the tell
+          m.foot -= dt; if (m.foot <= 0 && p.speed > .3) { m.foot = .5; const o = p.look + Math.PI / 2; bareAt(p.level, p.x + Math.cos(o) * .35, p.y + Math.sin(o) * .35, p.look, 1); }
+          if (w.shone(p, m.x, m.y) > .05 && Math.hypot(p.x - m.x, p.y - m.y) < K.look) { events.push({ type: "redgone", who: p.id }); redGoes(m); continue; }
+          if (busy) { m.phase = "pack"; m.t = t; m.until = t + span(K.pack); events.push({ type: m.n ? "redrummage" : "redunzip", who: p.id, level: m.level, x: p.x, y: p.y }); }
+          continue; }
+        if (m.phase === "pack") {
+          // at your back, at the pack
+          const a = p.look + Math.PI, q = w.settle(l, p.x + Math.cos(a) * .35, p.y + Math.sin(a) * .35, .08); if (q) [m.x, m.y] = q; m.dir = p.look;
+          if (pack) { redDone(m, p); events.push({ type: m.n ? "redface" : "redhand", who: p.id, level: m.level, x: m.x, y: m.y }); m.n ? redBolt(m, p) : redOff(m); continue; }
+          if (!busy) { redDone(m, p); if (m.n) { const c = w.settle(l, p.x + Math.cos(a) * .6, p.y + Math.sin(a) * .6, .1); if (c) [m.x, m.y] = c; m.phase = "crouch"; m.t = t; m.dir = Math.atan2(p.y - m.y, p.x - m.x); } else redOff(m); continue; }
+          if (t > m.until) { redDone(m, p); events.push({ type: "redoff", who: p.id, level: m.level, x: m.x, y: m.y }); redOff(m); }
+          continue; }
+        if (m.phase === "crouch") { m.dir = Math.atan2(p.y - m.y, p.x - m.x);
+          if (w.shone(p, m.x, m.y) > .05) { events.push({ type: "redseen", who: p.id, level: m.level, x: m.x, y: m.y }); redBolt(m, p); }
+          else if (t - m.t > K.crouch) redBolt(m, p);
+          continue; }
+        // bolting: four times your run, straight off down the way, and gone
+        const gx = m.tx - m.x, gy = m.ty - m.y, go = Math.hypot(gx, gy), s2 = Math.min(go, K.bolt * dt);
+        if (go > .05) { const q = w.settle(l, m.x + gx / go * s2, m.y + gy / go * s2, .1); if (q) [m.x, m.y] = q; m.dir = Math.atan2(gy, gx); m.gait += s2; }
+        if (go < .2 || t - m.t > 2.2) redOff(m);
       }
     }
 
-    /* ---- the wisp (27): a flashlight at the very edge of what you can see, round a bend or at the far end of a gallery.
-       Right before you would see what holds it, it goes out, and is there again further on, always further from anybody.
-       Follow it about two minutes, alone, and you turn one more corner and it has not gone anywhere: it stands with its
-       back to you, and turns round. You, with a hole where the face is, and the light at the back of it. Then it is
-       gone, you are unhurt, and a long way from anybody; two times in five there is something good there. Stop
-       following and in a minute it gives up. Its footsteps are sound, left out. ---- */
-    function wisp(p) { const at = further(p, p.look, MOBS.wisp.show); if (!at) return false; state.wisps.push({ who: p.id, level: p.level, x: at[0], y: at[1], phase: "light", born: w.now(), follow: 0, idle: 0, dir: Math.atan2(at[1] - p.y, at[0] - p.x) }); return true; }
+    /* ---- the wisp (27), remade (HORROR-2, "The wisp, remade: a friend's light", built 2026-12-06). A flashlight at the
+       far end of a gallery is a friend: the wisp is a friend's light that is not a friend. After its sign (a flashlight
+       clicking on ahead, heard by everybody near) only you see it: a beam drawn as a player's is, pointing away, walking
+       when you walk and stopping when you stop, always away from you and your friends. Its footsteps are your own, in step
+       with yours (sound-scene.js). Follow it `seen` s and it turns its light onto you and holds (`wisplooks`), then goes
+       out, and its steps, your steps, start coming towards you (`come`), even when you walk away. Alone, round one more
+       corner it stands with its back to you, in your clothes; it turns, no face (close-up 27), and holds its light in
+       your eyes: the screen goes white (`wispwhite`). Then it is gone, and on the floor in front of you are your own
+       footprints going away from you, where you have not walked; real for everybody. It never hurts you and there is
+       nothing at the end of it. Stop following and in a minute it gives up, its steps walking off. The cross keeps it
+       off. ---- */
+    function wisp(p) { const d = directorOf(p); if ((d.ends.wisp || 0) >= MOBS.director.ends || p.cross > w.now()) return false;
+      const at = d.wat || further(p, p.look, MOBS.wisp.show); d.wat = null; if (!at) return false;
+      state.wisps.push({ who: p.id, level: p.level, x: at[0], y: at[1], phase: "light", born: w.now(), follow: 0, idle: 0, dir: Math.atan2(at[1] - p.y, at[0] - p.x), gait: 0, tx: null, ty: null }); return true; }
     function further(p, around, [lo, hi]) { const l = w.levels[p.level]; let best = null; for (let k = 0; k < 20; k++) { const a = around + (k / 20 - .5) * 2.2, r = l.ray(p.x, p.y, a, hi); if (r >= lo * .7 && (!best || r > best.r)) best = { a, r }; } if (!best) return null; const d = best.r - .5; return [p.x + Math.cos(best.a) * d, p.y + Math.sin(best.a) * d]; }
+    const wispOff = m => { const i = state.wisps.indexOf(m); if (i >= 0) state.wisps.splice(i, 1); };
+    // the way away from you and from anybody else on the floor
+    function awayFrom(m, p) { let x = m.x - p.x, y = m.y - p.y; const n = Math.hypot(x, y) || 1; x /= n; y /= n;
+      for (const q of w.players) if (q !== p && !q.out && !q.dead && q.level === m.level) { const e = Math.hypot(m.x - q.x, m.y - q.y); if (e < 40 && e > .1) { x += (m.x - q.x) / e * .7; y += (m.y - q.y) / e * .7; } }
+      return Math.atan2(y, x); }
+    function wispStep(m, l, s, dir) { const q = w.settle(l, m.x + Math.cos(dir) * s, m.y + Math.sin(dir) * s, .15); if (q) { [m.x, m.y] = q; m.gait += s; return true; } return false; }
     function tickWisps(dt) {
-      const K = MOBS.wisp;
-      for (const m of state.wisps.slice()) { const p = w.players[m.who]; if (!p || p.dead || p.out || p.level !== m.level || w.now() - m.born > K.life || p.cross > w.now()) { state.wisps.splice(state.wisps.indexOf(m), 1); continue; }
-        const d = Math.hypot(p.x - m.x, p.y - m.y), alone = !w.players.some(q => q !== p && !q.out && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < K.alone);
-        if (m.phase === "light") { if (p.speed > .3 && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5) { m.follow += dt; m.idle = 0; } else m.idle += dt;
-          if (m.idle > K.give) { state.wisps.splice(state.wisps.indexOf(m), 1); continue; }
-          if (d < K.close) { if (m.follow > K.follow && alone) { const at = further(p, Math.atan2(m.y - p.y, m.x - p.x), [6, 10]) || [m.x, m.y]; Object.assign(m, { phase: "back", x: at[0], y: at[1], dir: Math.atan2(at[1] - p.y, at[0] - p.x) }); }
-            else { const at = further({ ...p, x: m.x, y: m.y }, Math.atan2(m.y - p.y, m.x - p.x), K.show); if (at) { m.x = at[0]; m.y = at[1]; } else state.wisps.splice(state.wisps.indexOf(m), 1); } } continue; }
-        if (m.phase === "back" && d < 5 && w.sees(m.x, m.y, p)) { m.phase = "turned"; m.t = w.now(); closeup(p, 27); events.push({ type: "wispturns", who: p.id }); continue; }
-        if (m.phase === "turned" && w.now() - m.t > 1.5) { if (w.rnd() < .4) w.drop1(m.level, m.x, m.y, ["cells", "kit", "candle", "lantern"][Math.floor(w.rnd() * 4)], { left: 1, oil: .5, lit: false }); state.wisps.splice(state.wisps.indexOf(m), 1); }
+      const K = MOBS.wisp, t = w.now();
+      for (const m of state.wisps.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || t - m.born > K.life || p.cross > t) { wispOff(m); continue; }
+        const d = Math.hypot(p.x - m.x, p.y - m.y), alone = !w.players.some(q => q !== p && !q.out && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < K.alone), moving = p.speed > .3;
+        const toward = moving && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5;
+        if (m.phase === "light") { if (toward) { m.follow += dt; m.idle = 0; } else m.idle += dt;
+          if (m.idle > K.give) { events.push({ type: "wispoff", who: p.id, level: m.level, x: m.x, y: m.y }); wispOff(m); continue; }
+          // it walks when you walk, at your pace, away from you and your friends
+          if (moving) { if (m.tx == null || Math.hypot(m.tx - m.x, m.ty - m.y) < .4) { const f = further({ ...p, x: m.x, y: m.y }, awayFrom(m, p), [5, 12]); if (f) { m.tx = f[0]; m.ty = f[1]; } }
+            if (m.tx != null) { const go = Math.atan2(m.ty - m.y, m.tx - m.x); if (wispStep(m, l, Math.min(p.speed * dt, Math.hypot(m.tx - m.x, m.ty - m.y)), go)) m.dir = go; else m.tx = null; } }
+          // too near: round the bend, its light goes, and it is further on
+          if (d < K.close) { const at = further({ ...p, x: m.x, y: m.y }, awayFrom(m, p), K.show); if (at) { m.x = at[0]; m.y = at[1]; m.tx = null; } else { wispOff(m); continue; } }
+          if (m.follow > K.seen && d < 20 && w.open(m.level, m.x, m.y, p.x, p.y)) { m.phase = "look"; m.t = t; events.push({ type: "wisplooks", who: p.id, level: m.level, x: m.x, y: m.y }); }
+          continue; }
+        if (m.phase === "look") { m.dir = Math.atan2(p.y - m.y, p.x - m.x); if (t - m.t > K.glare) { m.phase = "come"; m.t = t; m.idle = 0; events.push({ type: "wispdark", who: p.id, level: m.level, x: m.x, y: m.y }); } continue; }
+        if (m.phase === "come") {
+          // in the dark, your steps coming at you, in step with yours: they move only when you do
+          if (moving) { m.idle = 0; const go = Math.atan2(p.y - m.y, p.x - m.x); if (!wispStep(m, l, p.speed * K.come * dt, go)) { const at = further({ ...p, x: m.x, y: m.y }, go, [1, 3]); if (at) { m.x = at[0]; m.y = at[1]; } } m.dir = go; }
+          else if ((m.idle += dt) > K.give) { events.push({ type: "wispoff", who: p.id, level: m.level, x: m.x, y: m.y }); wispOff(m); continue; }
+          if (d < 5) { if (!alone || m.follow < K.follow) { events.push({ type: "wispoff", who: p.id, level: m.level, x: m.x, y: m.y }); wispOff(m); continue; }
+            const at = further(p, p.look, K.back); if (!at) continue; Object.assign(m, { phase: "back", x: at[0], y: at[1], dir: Math.atan2(at[1] - p.y, at[0] - p.x) }); }
+          if (toward) m.follow += dt;
+          continue; }
+        if (m.phase === "back" && d < 5 && w.sees(m.x, m.y, p)) { m.phase = "turned"; m.t = t; m.dir = Math.atan2(m.y - p.y, m.x - p.x); closeup(p, 27); events.push({ type: "wispturns", who: p.id }); continue; }
+        if (m.phase === "turned" && t - m.t > K.white) {
+          const D = directorOf(p); D.ends.wisp = (D.ends.wisp || 0) + 1; events.push({ type: "wispwhite", who: p.id, level: m.level, x: m.x, y: m.y });
+          // your own footprints, going away from you, where you have not walked
+          const a = Math.atan2(m.y - p.y, m.x - p.x); let x = p.x + Math.cos(a) * .8, y = p.y + Math.sin(a) * .8;
+          for (let k = 0; k < K.prints; k++) { const s = k % 2 ? 1 : -1, ox = Math.cos(a + 1.57) * s * .12, oy = Math.sin(a + 1.57) * s * .12; if (l.dist(x + ox, y + oy) <= .05) break; w.prints.push({ level: m.level, x: x + ox, y: y + oy, a, side: s, t, life: 300, on: "dust", wet: false, mud: false, s: 0 }); x += Math.cos(a) * .7; y += Math.sin(a) * .7; }
+          wispOff(m); }
       }
     }
 
@@ -1979,7 +2062,10 @@
       for (let i = state.drops.length; i--;) if (t - state.drops[i].t > 600) state.drops.splice(i, 1);
       for (const p of w.players) {
         if (p.out || p.dead) continue; const c = clock(p);
-        if (!below(p) || after(p) || t < c.due) continue;   // somebody's district too (Ric, 2026-12-02, once most of the second floor was lived in)
+        /* HORROR-2 1d (2026-12-06): the scare clock answers to the director. It keeps its own timing (the rest after a
+           real scare is still `next`), but nothing of the four comes while a private haunting is on you, so two never
+           stack, and when one of them has gone the director goes quiet (`free`) before anything private may start. */
+        if (!below(p) || after(p) || t < c.due || mine(p)) continue;   // somebody's district too (Ric, 2026-12-02, once most of the second floor was lived in)
         // in one of the four's own ground, and not just after it was here for you: it comes, in its own way
         const h = hauntAt(p.level, p.x, p.y); if (!h || !can(h.kind, p)) continue; c.quiet = c.quiet || {}; if (c.quiet[h.key] > t) continue;
         const came = h.kind === "thing" ? w.thing.mode === "gone" && w.place(p) : h.kind === "buried" ? buried(p, h.key) : h.kind === "swallower" ? swallower(p) : wax(p, h);
@@ -2008,7 +2094,7 @@
       f.n++; if (way) f.crown = true; f.next = t + span(F.again);
     }
     /* The scare clock waits again once whoever came has gone. */
-    function free(p) { const c = clock(p); if (c.due === Infinity && !after(p)) c.due = now() + span(MOBS.next); }
+    function free(p) { const c = clock(p); if (c.due === Infinity && !after(p)) { c.due = now() + span(MOBS.next); if (p.director && p.director.s !== "on") quiet(p.director); } }
     /* Dead, everything that was after you lets you go (Ric, 2026-12-03: "if you die the mare should not follow you anymore
        when you die any deamons chasing you reset and the timers as well"). Called the moment he dies (core.js `hurt`) and
        again going back in. The Mare and its pieces, whatever came to you alone (the buried man, the swallower, the wax man,
@@ -2040,7 +2126,7 @@
       for (const m of state.lady) if (m.level === level) o.push({ x: m.x, y: m.y, r: 1.6, i: .35, c: 1, s: 0 });
       for (const m of state.hooded) if (m.level === level && !m.dead) o.push({ x: m.x, y: m.y, r: 1.8, i: .3, c: 2, s: .63 });   // a shaded lantern each, seen before they see you (Ric, 2026-12-02)   // a little cold light of her own
       for (const m of state.choir) if (m.level === level && (m.phase === "sing" || m.phase === "look" || m.phase === "shut" || m.phase === "after")) o.push({ x: m.x, y: m.y, r: m.R + 1, i: .6, c: 2, s: .9 });
-      for (const m of state.wisps) if (m.level === level && m.phase === "light") o.push({ x: m.x, y: m.y, r: 2.4, i: .55, c: 3, s: .2 });
+      for (const m of state.wisps) if (m.level === level && (m.phase === "light" || m.phase === "look")) o.push({ x: m.x, y: m.y, r: 1.1, i: .2, c: 0, s: .5, head: m.dir, only: m.who });   // a player's flashlight, drawn as one (a beam, `head`), seen only by whoever it is on (core.js `lights`)
       for (const m of state.priest) if (m.level === level) o.push({ x: m.x - Math.cos(m.door) * .5, y: m.y - Math.sin(m.door) * .5, r: 3, i: .55, c: 3, s: 0 });   // the altar's candles, with no flicker
       for (const c of state.crosses) if (c.level === level && now() < c.t + 180) o.push({ x: c.x, y: c.y, r: c.big ? 3.5 : 1.6, i: c.big ? .7 : .35 * (1 - Math.max(0, now() - c.t) / 180), c: 0, s: .5 });
       for (const m of state.cataphiles) if (m.level === level && m.phase !== "flee") o.push({ x: m.x, y: m.y, r: 2.6, i: .4, c: 3, s: m.s, head: m.dir });   // their headlamps (`head`, the way it points, is for drawing it as a beam: view2d.js)

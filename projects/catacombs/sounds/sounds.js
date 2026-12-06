@@ -95,6 +95,9 @@
   // HORROR-2 (AI-SOUND-BRIEF.md batch I, 2026-12-06): the third man and the Court of Miracles. Three takes of every
   // quiet sign, played without repeating, because quiet signs wear off fastest (N26).
   for (const [cue, n] of Object.entries({ "tm-shovel-far": 3, "tm-dig-wall": 3, "tm-scrape": 3, "tm-steps-extra": 2, "tm-earth-pack": 2, "court-beg-far": 3, "court-cup": 3, "court-crutch": 3, "court-beg-ear": 2, "court-blow": 2, "court-coin-pack": 2 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  // HORROR-2 2b (AI-SOUND-BRIEF.md batch J, 2026-12-06): the wisp and the red one remade. `red-breath` was refused by
+  // ElevenLabs' moderation (a child breathing) and is not made; the rummaging plays alone.
+  for (const [cue, n] of Object.entries({ "wisp-click-far": 3, "wisp-turns": 3, "wisp-white": 2, "red-patter-far": 3, "red-giggle-far": 3, "red-unzip-slow": 2, "red-rummage": 2, "red-bolt": 3, "red-hand-out": 3, "red-face-pass": 3, "red-tooth": 2 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -149,6 +152,13 @@
   configure("tm-steps-extra", { far: 8, gain: .4, about: "One set too many: a fourth set of steps among a group's." });
   configure("tm-earth-pack court-coin-pack", { own: true, gain: .6, about: "Something put in your pack: wet earth, or a sou." });
   configure("court-cup court-crutch", { own: true, far: 22, gain: .55 });
+  // the wisp's and the red one's signs are shared; the rest is yours (2b). The hand and the face start on the picture's
+  // first frame, so they are critical (never dropped for a busy mix).
+  configure("wisp-click-far", { far: 30, gain: .5, about: "The wisp's sign: a flashlight clicked on somewhere ahead. Shared." });
+  configure("red-patter-far red-giggle-far", { far: 26, gain: .45, about: "The red one's sign: small bare feet behind, or a giggle cut short. Shared." });
+  configure("red-unzip-slow red-rummage", { own: true, critical: true, gain: .75, about: "Your own pack, opened behind you while you are busy." });
+  configure("red-hand-out red-face-pass wisp-white", { own: true, critical: true, gain: .8, tail: true });
+  configure("red-tooth", { own: true, gain: .55, about: "A milk tooth in your pack." }); configure("red-bolt", { far: 18, gain: .6 });
   configure("court-beg-ear", { own: true, critical: true, far: 3, gain: .85, hrtf: true, tail: true, about: "The Court close all round you in the dark, begging at your ear." });
   configure("court-blow", { own: true, critical: true, gain: .8, tail: true, about: "The Court's one small blow." });
   configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
@@ -317,7 +327,7 @@
         const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms); at(1500, "pack-open", .8); at(2100, "paper-fold", .9); at(2900, "pack-close", .8); return; }
       // HORROR-2: a sign is heard by all near it; the haunting's own sounds only by whoever it is on (`all` for a
       // lookout's court, which is on the whole group)
-      if (e.type === "sign") { play(e.what === "shovel" ? "tm-shovel-far" : "court-beg-far", e.x, e.y, e.level); return; }
+      if (e.type === "sign") { play({ shovel: "tm-shovel-far", click: "wisp-click-far", patter: "red-patter-far", giggle: "red-giggle-far" }[e.what] || "court-beg-far", e.x, e.y, e.level); return; }
       if (e.type === "oneset") { [0, 520, 1040, 1560].forEach(t => later(t, () => play("tm-steps-extra", e.x, e.y, e.level))); return; }
       { const mine = e.who === p.id || (e.all && e.all.includes(p.id));
         if (e.type === "cup") { if (mine) play("court-cup", e.x, e.y, e.level); return; }
@@ -326,7 +336,15 @@
         if (e.type === "courtblow") { if (mine) play("court-blow", p.x, p.y, p.level); return; }
         if (e.type === "courtend") { if (e.who === p.id) later(1800, () => play("court-coin-pack", p.x, p.y, p.level)); return; }
         if (e.type === "thirdscrape") { if (mine) play("tm-scrape", e.x, e.y, e.level); return; }
-        if (e.type === "thirdend") { if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level)); return; } }
+        if (e.type === "thirdend") { if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level)); return; }
+        // the red one at your pack: centred on you, which is how "behind you" sounds (N15); the hand and the face on
+        // their first frame
+        if (e.type === "redunzip" || e.type === "redrummage") { if (mine) play(e.type === "redunzip" ? "red-unzip-slow" : "red-rummage", p.x, p.y, p.level); return; }
+        if (e.type === "redhand" || e.type === "redface") { if (mine) play(e.type === "redhand" ? "red-hand-out" : "red-face-pass", p.x, p.y, p.level); return; }
+        if (e.type === "redtooth") { if (mine) later(700, () => play("red-tooth", p.x, p.y, p.level)); return; }
+        if (e.type === "redbolt") { play("red-bolt", e.x, e.y, e.level); return; }
+        if (e.type === "wispdark") { if (mine) play("light-switch", e.x, e.y, e.level, .6); return; }
+        if (e.type === "wispwhite") { if (mine) play("wisp-white", p.x, p.y, p.level); return; } }
       if (e.type === "sound") { if (e.who == null ? !cue.own : e.who === p.id) play(e.name, e.x, e.y, e.level); return; }
       if (e.type === "step") {
         const actor = world.players.find(p => p.id === e.who);
@@ -338,6 +356,9 @@
         // Apply at the event so creature cues that reuse these recordings keep their mix.
         const gain = .5 * (e.pace === "careful" || e.squeeze ? .28 : running ? .5 : 1);
         play(`${floor}-${running ? "run" : "walk"}`, e.x, e.y, e.level, gain);
+        /* The wisp's footsteps are your own (HORROR-2 2b): the same step, on your own ground, at the same instant, from
+           where it is, while its light walks ahead and while its steps come at you in the dark. */
+        if (actor.id === p.id && world.mobs) for (const m of world.mobs.state.wisps || []) if (m.who === p.id && m.level === e.level && (m.phase === "light" || m.phase === "come")) play(`${floor}-${running ? "run" : "walk"}`, m.x, m.y, m.level, gain * .9);
         return;
       }
       if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }

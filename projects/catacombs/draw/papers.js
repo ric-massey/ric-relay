@@ -59,6 +59,8 @@
     cross: () => art(30, 46, ({ r, solid, box }) => { solid((i, j) => box(12, 2, 6, 42, 1)(i, j) || box(3, 12, 24, 6, 1)(i, j), ["#4a3018", "#7a5430", "#a87a4a"], "#1d1209"); r(14, 4, 1, 38, "#c49a6a"); }),
     totem: () => art(32, 44, ({ r, solid, box }) => { solid(box(6, 4, 20, 38, 5), ["#3a3428", "#5e5442", "#857a62"], "#14110c"); r(10, 12, 4, 4, "#14110c"); r(18, 12, 4, 4, "#14110c"); r(12, 24, 8, 3, "#14110c"); for (let k = 0; k < 4; k++) r(6, 32 + k * 2, 20, 1, "#9a8e70"); }),
     // a worn copper sou, the King of Thunes's subjects' alms the wrong way round, and a handful of wet earth (HORROR-2)
+    // a child's milk tooth, the red one's (HORROR-2, 2b): the one missing from his smile
+    tooth: () => art(18, 22, ({ r, solid, box }) => { solid((i, j) => box(3, 2, 12, 11, 4)(i, j) || box(4, 10, 4, 9, 1)(i, j) || box(10, 10, 4, 8, 1)(i, j), ["#b8ab8a", "#ddd2b4", "#f4eedc"], "#3a3226", .04); r(7, 6, 4, 1, "#fffaf0"); }),
     sou: () => art(30, 30, ({ r, solid, box }) => { solid(box(4, 4, 22, 22, 10), ["#5c3618", "#8c5a30", "#b8844e"], "#22140a"); r(10, 10, 10, 2, "#d4a670"); r(13, 14, 4, 6, "#5c3618"); }),
     earth: () => art(40, 30, ({ r, solid, box }) => { solid(box(3, 8, 34, 19, 7), ["#241a10", "#3a2a1a", "#563e28"], "#0e0a06"); for (const [a, b] of [[9, 12], [21, 15], [28, 11], [14, 20]]) r(a, b, 3, 2, "#7a6a54"); r(8, 10, 12, 2, "#4c3a26"); }),
     // the priest's cup off his altar (mobs.js, batch 4): gold, and it does nothing
@@ -419,7 +421,7 @@
     /* and the third man's skull (crown.js) is a skull to look at, with his name (Ric, 2026-12-04: "instead of a normal skull it should be named after the guy whose skull it is") */
     const kind = t => t && t.red ? "redcandle" : t && t.what;
     const deadMan = () => { const c = world.crown; return c && c.dead ? c.dead() : "The third man"; };
-    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", sou: "A sou", earth: "Wet earth", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
+    const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", tooth: "A milk tooth", sou: "A sou", earth: "Wet earth", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
       letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The scrap", slip: "A note", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", get gskull() { return `${deadMan()}'s skull`; }, crown: "The King's Crown", flashlight: "Flashlight" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), get redcandle() { return this.candle; }, oil: t => (t.left < .5 ? " (half full)" : ""),
@@ -430,7 +432,7 @@
     /* what Inspect says about each thing: what it is, plainly, and never what it is for in a puzzle */
     const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", page: "A page torn out of your sketchbook and folded twice.", slip: "A scrap of paper, folded small. It was not in your pack before.",
       bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
-      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", sou: "An old copper sou, worn smooth. It was not in your pack before.", earth: "A handful of wet earth and grit. It was not in your pack before.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head. Left on in the pack, it runs its batteries down.", flashlight: "A flashlight. Left on in the pack, it runs its batteries down.",
+      pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", tooth: "A small milk tooth. It was not in your pack before.", sou: "An old copper sou, worn smooth. It was not in your pack before.", earth: "A handful of wet earth and grit. It was not in your pack before.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head. Left on in the pack, it runs its batteries down.", flashlight: "A flashlight. Left on in the pack, it runs its batteries down.",
       letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", get gskull() { return `${deadMan()}'s skull, brown with age. `; }, crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"). Things of a kind share one (RULES.stack), drawn as a
        little pile with how many on it (2026-12-05, Ric: "Pile can show number on it").
@@ -446,7 +448,7 @@
     // the notebook in the pack carries the mark while any paper in it is unread
     function markBook() { const nb = $('[data-o="notes"]'); if (nb && nb.classList) nb.classList.toggle("new", world.me.bag.some(unread)); }
     const BW = 260, K = .7, LW = 31, LOOPS = [0, 1, 2, 3, 4, 5].map(i => 37 + LW * i), FLOOR = [[82, 192], [134, 189], [186, 194], [88, 228], [138, 231], [190, 226]];
-    const SMALL = ["chalk", "cells", "matches", "candle", "redcandle", "bone", "can", "bottle", "cross", "cup", "sou", "earth", "totem", "rounds", "knife", "flashlight"];
+    const SMALL = ["chalk", "cells", "matches", "candle", "redcandle", "bone", "can", "bottle", "cross", "cup", "sou", "earth", "tooth", "totem", "rounds", "knife", "flashlight"];
     const ones = $(".pp-ones"), lifts = {}, pc = v => (v / BW * 100).toFixed(3) + "%";
     const bagAt = (e, x, y, u, v) => { e.style.left = pc(x); e.style.top = pc(y); if (u != null) e.style.width = pc(u); if (v != null) e.style.height = pc(v); };
     // a picture turned a quarter, head up (to stand in a loop or a pocket) or on its side (to lie on the floor)
@@ -541,7 +543,7 @@
         inking = false; pen1 = null; penBar();
         inkFace(what === "map"); showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
-      } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
+      } else if (what === "pack") { redLoad(); fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
       else { anim(book, "lift"); show(); tuck(); tucks.hidden = tucks.hidden || what !== "notes"; if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
       tick(.5);
@@ -574,7 +576,78 @@
     /* A clean page to copy something onto: this one if it is empty, else the next empty one (or this one, if all have
        something on them). */
     function blank() { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (!data.pages[i].length) { page = i; break; } } if (open === "draw") show(); }
-    return { open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
+    /* ---- the red one at your pack (HORROR-2, "Made well", built 2026-12-06). Opened while he is in it, the pack shows
+       his hand whipping out over its far lip (first visit, `redhand`), or his face sliding past behind it (second,
+       `redface`). In the pack's own pixels: a canvas on the pack's 260 grid, drawn a frame at a time at whole pack
+       pixels, scaled up pixelated like the pack. Lit as the pack is lit (the same `.pp-dark` lies over it); with no light
+       only his eyes show. The hand is in the pack (under the sleeve's front, cut off at the far lip, where it goes behind
+       the back wall); the face is behind it (under the pack, above the flap). Ric's own pictures replace the drawn ones
+       when they are in draw/ (`red-hand.png`, `red-face.png`, see docs/HORROR-2.md), taken down to the same size. The
+       close-up setting rules it: Full plays it, Still holds the frame that shows most, Off shows nothing (the sound
+       still plays). Drawn only by the page, from the rules' events; it changes nothing in the world. ---- */
+    const REDS = ["#3d0f0c", "#6e1e17", "#a2382a"], RED_LINE = "#160504";
+    const redArt = {
+      // a hand reaching down into the pack, the arm coming from over the far lip: a child's hand, the fingers too long
+      // and thin, dark nails. `open` splayed (on something), else closed on it.
+      hand: open => art(40, 74, ({ r, solid, box }) => {
+        solid((i, j) => box(13, 0, 13, 40, 5)(i, j) || box(9, 34, 21, 18, 6)(i, j), REDS, RED_LINE, .12);   // the arm and the palm
+        const F = open ? [[6, 46, -3], [13, 49, -1], [20, 50, 1], [27, 48, 3]] : [[11, 48, 0], [16, 50, 0], [21, 50, 0], [26, 48, 0]];
+        for (const [x, y, lean] of F) { solid((i, j) => { const k = j - y; return k >= 0 && k < 20 && Math.abs(i - (x + lean * k / 19)) <= 1.2; }, REDS, RED_LINE, .1); const tip = Math.round(x + lean), ty = y + 18; r(tip - 1, ty, 3, 2, "#140806"); }
+        solid((i, j) => { const k = j - 40; return k >= 0 && k < 14 && Math.abs(i - ((open ? 32 : 28) + k * (open ? .45 : .1))) <= 1.2; }, REDS, RED_LINE, .1);   // the thumb
+        for (let j = 6; j < 34; j += 5) r(15, j, 1, 2, "#8a2a20");   // the knuckly ridge of the arm, lit from the left
+      }),
+      // his face, coming up over the far edge: red all over, big ears, horn stubs, round yellow eyes that do not smile
+      // with the mouth; the mouth `m` 0 closed to 1 open, too many small teeth and one gap where a milk tooth is missing
+      face: (m, look) => art(84, 64, ({ r, solid, box }) => {
+        for (const e of [-1, 1]) solid((i, j) => { const u = (i - 42) * e - 26, v = j - 24; return u > 0 && u < 16 && v > -8 + u * .5 && v < 6 - u * .1; }, REDS, RED_LINE, .12);   // the ears
+        for (const e of [-1, 1]) solid(box(42 + e * 11 - 3, 2, 6, 8, 2), ["#4a1a12", "#5e2418", "#7a3422"], "#120403");   // the horn stubs
+        solid(box(16, 6, 52, 56, 20), REDS, RED_LINE, .12);   // the head
+        for (const e of [-1, 1]) { const ex = 42 + e * 11; solid(box(ex - 6, 22, 12, 12, 6), ["#a8860e", "#e2c21c", "#fff27a"], "#1c1204", .02); r(ex - 1 + look, 26, 3, 4, "#0a0603"); r(ex - 3, 24, 2, 1, "#fffbe0"); }   // the eyes, never blinking
+        if (m < .3) { for (let i = 22; i < 63; i++) r(i, 44 + Math.round(Math.pow((i - 42) / 20, 2) * -5), 1, 2, "#140404"); }   // the smile, shut, too wide
+        else { const hgt = Math.round(3 + m * 7); solid((i, j) => { const u = (i - 42) / 21, top = 41 - Math.round(u * u * 5); return Math.abs(u) < 1 && j >= top && j < top + hgt * (1 - u * u * .6); }, ["#1a0404", "#240707", "#2e0a08"], "#0c0202", 0);
+          for (let i = 24; i < 61; i += 2) { if (i === 46) continue; const u = (i - 42) / 21, top = 41 - Math.round(u * u * 5); r(i, top, 1, 2, "#e6dcc0"); r(i, top + hgt - 2, 1, 2, "#cfc4a6"); } }   // small teeth, and the gap
+      }),
+    };
+    // Ric's own pictures, if he has put them in draw/: used instead, at the drawn one's size
+    // which of Ric's pictures are in draw/ (add "hand", "face" when they are), opened the first time the pack is
+    // opened, so a missing one is never asked for
+    const RED_PICS = [], redOwn = {}; let redAsked = false;
+    const redLoad = () => { if (redAsked) return; redAsked = true; for (const k of RED_PICS) { const im = new Image(); im.onload = () => { redOwn[k] = im; }; im.src = `draw/red-${k}.png`; } };
+    const redFit = (k, c) => { const im = redOwn[k]; if (!im) return c; const o = document.createElement("canvas"); o.width = c.width; o.height = c.height; const x = o.getContext("2d"); x.imageSmoothingEnabled = true; x.drawImage(im, 0, 0, o.width, o.height); return o; };
+    let redPlaying = null;
+    function redOne(kind) {
+      const how = hooks.cups ? hooks.cups() : "full"; if (how === "off" || open !== "pack" || redPlaying) return;
+      const holder = $(".pp-bag"), up = kind === "face" ? 90 : 0, cv = document.createElement("canvas"), x = cv.getContext("2d");
+      cv.width = 260; cv.height = 260 + up; cv.className = "pp-red"; cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText = `position:absolute;left:0;width:100%;top:${-up / 260 * 100}%;image-rendering:pixelated;pointer-events:none`;
+      if (kind === "face") holder.prepend(cv); else holder.insertBefore(cv, $(".pp-front"));
+      // with no light, only the eyes: a second canvas over the dark, holding nothing but them
+      const eyes = el.classList.contains("unlit") && kind === "face" ? cv.cloneNode() : null, ex = eyes && eyes.getContext("2d");
+      if (eyes) { const b = holder.getBoundingClientRect(), s = b.width / 260; eyes.style.cssText = `position:fixed;left:${b.left}px;top:${b.top - up * s}px;width:${b.width}px;image-rendering:pixelated;pointer-events:none;z-index:3`; el.append(eyes); }
+      const own = $(".pp-own"), mine = redPlaying = { kind };
+      /* The frames, at the times they show (s). The hand: splayed on something, a snatch, then out over the far lip, the
+         last fingertips catching on it one frame; about a fifth of a second. The face: ten frames over a third of a
+         second, low at the ends as if crouching and running, the mouth opening in the middle, the eyes on you. */
+      const HAND = [[0, true, 148], [.03, false, 144], [.06, false, 118], [.095, false, 80], [.13, false, 34], [.165, false, 26], [.2, null, 0]];
+      const FACE = Array.from({ length: 11 }, (_, k) => { const f = k / 9; return [k * .033, f, k === 10]; });
+      const frame = t => {
+        x.clearRect(0, 0, cv.width, cv.height); if (ex) ex.clearRect(0, 0, eyes.width, eyes.height);
+        if (kind === "hand") { let f = HAND[0]; for (const h of HAND) if (h[0] <= t) f = h; if (f[1] === null) return false;
+          const c = redFit("hand", redArt.hand(f[1])), tipY = f[2]; x.drawImage(c, 112, tipY - 70); x.clearRect(0, 0, 260, 29);   // behind the back wall past the far lip
+          if (tipY <= 34 && tipY > 28) for (const dx of [6, 13, 20, 27]) { x.fillStyle = "#6e1e17"; x.fillRect(112 + dx, 29, 2, 3); x.fillStyle = "#140806"; x.fillRect(112 + dx, 31, 2, 1); }   // fingertips on the lip
+          if (Math.abs(t - .095) < .02) own.style.transform = `translateY(${-100 / 260}%)`; else own.style.transform = "";
+          return true; }
+        let f = FACE[0]; for (const h of FACE) if (h[0] <= t) f = h; if (f[2]) return false;
+        const u = f[1], cx = Math.round(-50 + u * 360), cy = Math.round(up + 10 - 52 + Math.pow(2 * u - 1, 2) * 30), mouth = Math.max(0, 1 - Math.abs(u - .5) * 3.2), look = Math.max(-2, Math.min(2, Math.round((130 - cx) / 60)));
+        const c = redFit("face", redArt.face(mouth, look)); x.drawImage(c, cx - 42, cy);
+        if (ex) { ex.fillStyle = "#e2c21c"; for (const e of [-1, 1]) ex.fillRect(cx + e * 11 - 4, cy + 24, 8, 8); ex.fillStyle = "#0a0603"; for (const e of [-1, 1]) ex.fillRect(cx + e * 11 - 1 + look, cy + 26, 3, 4); }
+        return true; };
+      const end = () => { if (redPlaying !== mine) return; cv.remove(); if (eyes) eyes.remove(); own.style.transform = ""; redPlaying = null; };
+      if (how === "still") { frame(kind === "hand" ? .095 : .16); setTimeout(end, 700); return; }
+      const t0 = performance.now(), step = now => { if (redPlaying !== mine) return; if (!frame((now - t0) / 1000) || open !== "pack") return end(); requestAnimationFrame(step); };
+      frame(0); requestAnimationFrame(step);
+    }
+    return { redOne, open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
   }
   Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)
   root.CatacombsPapers = Papers;

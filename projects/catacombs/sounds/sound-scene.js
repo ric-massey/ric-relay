@@ -71,6 +71,9 @@
         else if (kind !== "cataphiles" && !ASLEEP.has(m.phase || m.mode || "") && d < 30) near = Math.max(near, .45 * (1 - d / 30));
       }
       if (time >= wobbleAt) { wobble = .55 + .45 * mine(); wobbleAt = time + 15 + 25 * mine(); }
+      /* and the director's intensity (HORROR-2, built 2026-12-06 after "As built" left it for a playtest): what has just
+         happened to you keeps the drone up a while after the thing itself has gone, never above the low layer alone */
+      const D = p.director; if (D && D.i > .3) near = Math.max(near, Math.min(.42, (D.i - .3) * .6));
       let aim = Math.max(near, hunt) * wobble; if (aim < .12) aim = 0;
       threat += (aim - threat) * (1 - Math.exp(-step / (aim > threat ? 2.5 : 7)));
       // the riser: when something starts to hunt you, never while it only waits, and not twice in 25 s
@@ -238,7 +241,7 @@
       for (const c of state.candles || []) if (c.level === p.level && time >= c.out && !previous.has(c)) { if (time - c.out < .2) point("flame-out", c, .5); previous.set(c, {}); }
       for (const shot of state.shots || []) if (!previous.has(shot)) { const by = shot.who != null && world.players && world.players.find(q => q.id === shot.who), arm = by ? by.arm : "rifle"; point(["pistol", "rifle", "revolver"].includes(arm) ? arm + "-shot" : "gunshot", shot); previous.set(shot, {}); }
       for (const m of state.mares || []) if (m.run === p.id && !m.kill) { const n = Math.floor((time - m.t) / .23), old = previous.get(m); if (!old || n !== old.note) point("mare-step", m); previous.set(m, { note: n }); }
-      for (const m of state.wisps || []) if (m.who === p.id && m.phase === "light") { const n = Math.floor(time / .7), old = previous.get(m); if (old && old.note !== n && p.speed > .3) point("wisp-step", m, .45); previous.set(m, { note: n }); }
+      // the wisp's steps are your own, played with yours (sounds.js, "step"), so there is nothing to play for it here
       /* The third man digging in the wall beside you (HORROR-2): keeping pace while you move and stopping a beat after
          you stop, so stopping is how you hear that it was him; silent under the red candle and at his ending. */
       for (const m of state.third || []) if (m.who === p.id && m.level === p.level) { const old = previous.get(m) || { moved: -1e9 }; if (p.speed > .3) old.moved = time; previous.set(m, old);

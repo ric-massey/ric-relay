@@ -426,6 +426,7 @@
       px.fill(0); dim = light; warm = .4; turn(m.dir || 0); const s = Math.sin((m.gait || 0) * 9);
       cap(-.08, 0, -.3, .06 * Math.sin(t * 4), .012, REDS, false); for (const e of [-1, 1]) { cap(-.02, e * .05, -.1 + s * e * .05, e * .07, .022, REDS); cap(.02, e * .07, .1 - s * e * .04, e * .09, .018, REDS); }
       oval(-.02, 0, .07, .08, REDS); oval(.06, 0, .085, .09, REDS); for (const e of [-1, 1]) { oval(.04, e * .1, .035, .025, REDS); cap(.1, e * .04, .14, e * .06, .01, [[60, 50, 40], [90, 76, 60], [120, 104, 84]], false); lit(() => oval(.12, e * .03, .014, .012, [[200, 180, 30], [240, 220, 60], [255, 245, 140]], false)); }
+      if (m.phase === "crouch") lit(() => { cap(.135, -.035, .135, .035, .008, [[120, 20, 16], [40, 6, 4], [40, 6, 4]], false); for (let k = -3; k <= 3; k++) if (k !== 1) oval(.137, k * .01, .004, .004, [[200, 190, 160], [230, 222, 200], [250, 246, 232]]); });   // crouched at your feet, his face turned up, smiling (HORROR-2 2b)
       return stamp();
     }
     function faceless(m, R, t, light) { person({ ...m, hold: "torch", lit: false, swap: 0, hp: 1, climb: 0, prone: 0, swing: 0, up: 1 }, R, t, light); turn(m.face != null ? m.face : m.look); oval(.06, 0, .07, .07, PIT, false); return stamp(); }
@@ -530,6 +531,7 @@
       totem: () => { box(0, 0, .05, .1, .015, [[58, 52, 40], [94, 84, 66], [133, 122, 98]]); },
       // what the Court of Miracles and the third man leave you (HORROR-2): a worn copper sou, a clod of wet earth
       sou: () => { oval(0, 0, .022, .022, [[92, 56, 30], [140, 90, 50], [184, 132, 82]]); },
+      tooth: () => { oval(0, 0, .012, .016, [[184, 171, 138], [221, 210, 180], [244, 238, 220]]); },   // the red one's milk tooth
       earth: () => { oval(0, 0, .05, .04, [[30, 22, 14], [48, 36, 24], [70, 54, 36]]); oval(.015, -.01, .02, .015, [[60, 50, 40], [84, 72, 58], [110, 96, 80]], false); },
       cup: () => { oval(0, 0, .06, .06, [[140, 104, 30], [196, 156, 54], [236, 206, 110]]); oval(0, 0, .035, .035, [[90, 60, 14], [120, 84, 24], [150, 110, 40]], false); },
       /* the lights and what feeds them, so what the dead leave can be seen where they fell (Ric, 2026-12-05) */

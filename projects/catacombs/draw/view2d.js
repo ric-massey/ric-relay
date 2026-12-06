@@ -394,7 +394,10 @@ void main(){
       for (let i = twins.length; i--;) { const o = twins[i], age = world.time - o.t; if (age > 6 || age < 0) { twins.splice(i, 1); continue; } if (o.level !== p.level) continue;
         const X = Math.round(o.x / MM) - gx, Y = Math.round(o.y / MM) - gy, a = Math.min(1, (6 - age) / 1.5) * Math.max(.35, Math.min(1, bright(p, o.x, o.y, li) * 2));
         c.globalAlpha = a;
-        if (o.what === "shovel") { c.fillStyle = "rgb(150,132,104)"; for (let k = 0; k < 9; k++) { const f = (age * 1.3 + k / 9) % 1, dx = Math.round(Math.sin(k * 2.3) * 3); c.fillRect(X + dx, Y - 6 + Math.round(f * 12), 1, 1); } }
+        // the wisp's click: a pinprick of light coming on; the red one's feet: grit kicked up in a quick line (2b)
+        if (o.what === "click") { c.fillStyle = "rgb(255,236,190)"; if (age % 1 < .6) c.fillRect(X, Y, 1, 1); }
+        else if (o.what === "patter" || o.what === "giggle") { c.fillStyle = "rgb(150,98,52)"; for (let k = 0; k < 5; k++) if ((age * 3 + k / 5) % 1 < .5) c.fillRect(X - 4 + k * 2, Y + (k % 2), 1, 1); }
+        else if (o.what === "shovel") { c.fillStyle = "rgb(150,132,104)"; for (let k = 0; k < 9; k++) { const f = (age * 1.3 + k / 9) % 1, dx = Math.round(Math.sin(k * 2.3) * 3); c.fillRect(X + dx, Y - 6 + Math.round(f * 12), 1, 1); } }
         else { for (let k = 0; k < 3; k++) { const dx = Math.round(Math.cos(k * 2.1) * 3), dy = Math.round(Math.sin(k * 2.1) * 2); c.fillStyle = "rgb(150,98,52)"; c.fillRect(X + dx, Y + dy, 2, 2); c.fillStyle = "rgb(214,160,96)"; c.fillRect(X + dx, Y + dy, 1, 1); } } }
       c.globalAlpha = 1;
     }
@@ -594,8 +597,9 @@ void main(){
         for (const m of MS.priest) if (m.level === p.level) { const b = lit(m.x, m.y, .5); put(paint.priest(m, b, t), m.x, m.y); }
         for (const d of MS.demon) if (d.level === p.level) { const b = lit(d.x, d.y, .25); put(paint.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx); }
         // batch 5, only for the one they came to: the red one at the edge of the light, the wisp turned round, the Borrowed
-        for (const m of MS.reds) if (m.who === p.id && m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
-        for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && m.phase !== "light" && sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
+        for (const m of MS.reds) if (m.level === p.level) {   // real for everybody: a friend may see him at your back (2b)
+          const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
+        for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && (m.phase === "back" || m.phase === "turned") && sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
         // the Borrowed, an ordinary wanderer by the look of him (Ric, 2026-12-02), and only for his own; walked through, not there
         for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen && !(m.gone > world.time)) { const b = lit(m.x, m.y, 0); if (b > .03 && sees(m.x, m.y, p)) put(paint.other({ ...m, phase: (m.speed || 0) > .2 ? "walk" : "wait" }, R, t, b), m.x, m.y); }
         // batch 6: La Voisin and the White Lady in their narrow ways; the Choir, in rows facing the door, and what follows

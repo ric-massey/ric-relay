@@ -107,6 +107,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 #end{position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;padding:24px}#end.on{opacity:1;pointer-events:auto}#end h2{font-weight:400;font-size:clamp(34px,5vw,56px);margin:0 0 .4em}#end p{color:var(--dim);margin:0 0 1.6em}#end button{background:none;border:1px solid var(--line);min-height:46px;padding:0 22px;cursor:pointer;justify-self:center}
 #say{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 70px));transform:translateX(-50%);max-width:min(90vw,32em);text-align:center;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .35s;white-space:pre-line}
 #say.on{opacity:1}
+/* the wisp holds its light in your eyes (HORROR-2 2b): white, at once, for a moment, not dark */
+#white{position:fixed;inset:0;background:#fffdf4;pointer-events:none;opacity:0;z-index:61}#white.on{animation:white 1.5s ease-out both}@keyframes white{0%,30%{opacity:1}100%{opacity:0}}
 #fade{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity .9s}#fade.on{opacity:1}
 /* stamina (Ric, 2026-12-03: "the stamana bar should be above your head. small grey bar"): over your own head, only while it is not full */
 #wind{position:fixed;left:0;top:0;width:30px;height:3px;background:rgba(40,38,36,.55);box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .4s}#wind.on{opacity:1}#wind i{display:block;height:100%;background:#9a958e;transform-origin:0 50%}
@@ -452,7 +454,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="dance" hidden aria-live="polite"><b></b><i><span></span></i><div class="pads"><button data-k="3" aria-label="Left">&#8592;</button><button data-k="0" aria-label="Up">&#8593;</button><button data-k="2" aria-label="Down">&#8595;</button><button data-k="1" aria-label="Right">&#8594;</button></div></div>
 <div id="inside"></div><div id="ride"></div>
 <div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
-<div id="fade"></div>
+<div id="fade"></div><div id="white" aria-hidden="true"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
 <script src="map/map-data.js"></script>
@@ -527,7 +529,7 @@ function act(name, args = [], done) { if (net && net.role) return net.act(name, 
 try { const digger = self.CatacombsDigger && CatacombsDigger(M, Catacombs.RULES); if (digger) self.catacombsDig = (w, p, extra) => digger.frame(w, p, extra); } catch (e) { console.error(e); }
 try { view = CatacombsView2D($("c"), $("o"), world, () => set); } catch (e) { console.error(e); }
 if (!view) { document.querySelector(".lead").textContent = "This needs WebGL, and this browser does not have it."; $("tmp").hidden = true; return; }
-papers = CatacombsPapers($("papers"), world, M.sheet, {
+papers = CatacombsPapers($("papers"), world, M.sheet, { cups: () => set.cups,
   sound: name => Sounds.play(name),
   opened: what => { if (["map", "notes", "draw"].includes(what)) screens.limit(1); if (what && screens.showing === "reading") { document.body.classList.add("reading"); document.body.classList.toggle("comparing", screens.count > 1); } },
   closed: () => {
@@ -792,7 +794,7 @@ let rungTime = 0;
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
 const layOne = () => { if (state !== "play" || papers.showing) return; act("mark", [], w => { if (!w) say("You have nothing to lay down.", 2.5); buttons(); }); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) act("swing"); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", sou: "sou", earth: "handful of wet earth", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds", token: "token", flashlight: "flashlight" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", sou: "sou", tooth: "milk tooth", earth: "handful of wet earth", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds", token: "token", flashlight: "flashlight" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; act("chalk", [], r => { if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); }); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -905,7 +907,10 @@ function frame(now) {
     else if (e.type === "prank" && e.what === "notes") papers.scrawl(e.text);
     else if (e.type === "prank" && e.what === "cells") { say("A set of batteries lifts out of your pack and drops at your feet.", 3.5); if (papers.showing === "pack") papers.fill(); buttons(); }
     else if (e.type === "prank" && e.what === "snatch") { say("It's gone before you can take it.", 2.5); if (papers.showing === "search") papers.fill(); }
-    else if (e.type === "reddrops") say("He drops what he took.", 3);
+    // HORROR-2 2b: the red one's hand or face in your open pack, and the wisp's white
+    else if (e.type === "redhand" || e.type === "redface") papers.redOne(e.type === "redhand" ? "hand" : "face");
+    else if (e.type === "redtooth" && papers.showing === "pack") papers.fill();
+    else if (e.type === "wispwhite") { const w = $("white"); w.classList.remove("on"); void w.offsetWidth; w.classList.add("on"); }
     else if (e.type === "sevenruns") say("It runs.", 2);
     else if (e.type === "catadies") say("He doesn't get up.", 3);
     else if (e.type === "acolytedies") say(e.who === world.me.id ? "He doesn't get up." : "The crying stops.", 3);

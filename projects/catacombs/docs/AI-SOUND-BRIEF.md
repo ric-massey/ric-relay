@@ -275,7 +275,10 @@ begging is murmured, never words that can be made out.
 | `court-blow` | 1 s, 2 takes | One dull heavy blow of a wooden crutch striking a man's shoulder in the dark: a thick padded thud with a crack of wood, and the short breath knocked out of him, no words. Sudden, close and dry. No music, no room echo. | the Court's one blow |
 | `court-coin-pack` | 1 s, 2 takes | A single small old copper coin dropping into a canvas backpack and clinking once against something metal inside, with a tiny rustle of the fabric. Close and quiet. No voice, no music. | the sou in your pack after the Court |
 
-## Batch J: the wisp and the red one, remade (proposal)
+## Batch J: the wisp and the red one, remade (generated and in the game, 2026-12-06)
+
+`red-breath` was refused by ElevenLabs' moderation (a child breathing) and is not made; the rummaging plays alone.
+The rest went in as batch I did (`sounds/generated/`, `sounds.js`).
 
 For [HORROR-2.md](HORROR-2.md), "The wisp and the red one, made frightening" (2026-12-06; Ric: "sounds built for
 them"). Same rules as batch I. The wisp's footsteps are **not** generated: they are the player's own footstep sounds

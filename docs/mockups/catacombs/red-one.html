@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mockup: the red one at your pack</title>
+<!-- HORROR-2, "Made well" (2026-12-06): the red one's hand and face played over the game's own pack, by the game's own
+     code (draw/papers.js `redOne`), lit, dim and unlit, at full speed or slowed, Full or Still. For Ric to look at and
+     say what is wrong. The game's styles are read from its page so this can never drift from it. -->
+<style>
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:99;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#000c;font:14px system-ui;color:#ddd}
+  #bar button{font:inherit;padding:6px 10px;background:#2a1d14;color:#eee;border:1px solid #6a5038;border-radius:4px;cursor:pointer}
+  #bar button[aria-pressed=true]{background:#7a5030}
+</style>
+</head>
+<body>
+<div id="papers" hidden></div>
+<div id="bar">
+  <button data-go="hand">Hand (first visit)</button><button data-go="face">Face (second visit)</button>
+  <span>Light:</span><button data-l="1" aria-pressed="true">Lit</button><button data-l=".35">Dim</button><button data-l="0">Unlit</button>
+  <span>Speed:</span><button data-s="1" aria-pressed="true">Full</button><button data-s="8">8× slower</button>
+  <span>Setting:</span><button data-c="full" aria-pressed="true">Full</button><button data-c="still">Still</button><button data-c="off">Off</button>
+</div>
+<script src="../../../projects/catacombs/draw/papers.js"></script>
+<script>
+(async () => {
+  const html = await (await fetch("../../../projects/catacombs/index.html")).text();
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]; const st = document.createElement("style"); st.textContent = css; document.head.prepend(st);
+  let light = 1, cups = "full", slow = 1;
+  const me = { id: 0, bag: [{ id: "a", what: "can" }, { id: "b", what: "cells", n: 2 }, { id: "c", what: "chalk" }, { id: "d", what: "candle", left: 1 }], level: 1, x: 0, y: 0, look: 0, use: null, lamp: true, charge: 1 };
+  const world = { me, players: [me], lightOf: () => light, RULES: { stack: ["cells", "candle", "chalk", "can"], tucked: [] }, time: 0, scale: 1, levels: [{ downs: [] }], power: () => 1, events: [], entrances: [], game: 1, offMap: () => false, box: () => null, held: () => null, crown: null };
+  const papers = CatacombsPapers(document.getElementById("papers"), world, { x: 0, y: 0, w: 1, h: 1 }, { cups: () => cups, sound() {} });
+  document.getElementById("papers").hidden = false; papers.open("pack");
+  // slowed down: the page's clock runs at 1/slow (performance.now is what redOne times itself by)
+  const real = performance.now.bind(performance), t0 = real(); performance.now = () => t0 + (real() - t0) / slow;
+  const raf = requestAnimationFrame; window.requestAnimationFrame = f => raf(() => f(performance.now()));
+  const tick = () => { world.time += 1 / 60; papers.tick && papers.tick(1 / 60); raf(tick); }; tick();
+  const press = (sel, b) => { document.querySelectorAll(sel).forEach(x => x.setAttribute("aria-pressed", x === b)); };
+  document.getElementById("bar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.go) papers.redOne(b.dataset.go);
+    if (b.dataset.l) { light = +b.dataset.l; press("[data-l]", b); }
+    if (b.dataset.s) { slow = +b.dataset.s; press("[data-s]", b); }
+    if (b.dataset.c) { cups = b.dataset.c; press("[data-c]", b); } };
+})();
+</script>
+</body>
+</html>

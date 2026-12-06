@@ -432,3 +432,22 @@ quiet sign, two of the rest, played without repeating. The begging was checked b
 | `candidates/wisp-step-1.wav` | 3.0 s | Light soft footsteps on dust that seem to follow you, faint, 5 steps |
 | `candidates/seven-legs-1.wav` | 3.0 s | Many thin spindly legs scratching and skittering fast on stone, like a huge insect |
 | `candidates/skeleton-run-1.wav` | 3.0 s | A skeleton running fast on stone, rapid frantic bone clatter, clacking joints, 6 quick steps |
+
+### HORROR-2 2b: the wisp and the red one (2026-12-06)
+
+docs/AI-SOUND-BRIEF.md's batch J, made and converted as batch I was (mono 22.05 kHz WAV, -18 LUFS, a short fade, the
+hits trimmed to their first sound). `red-breath` was refused by the service and is not made.
+
+| Files | Length | Prompt |
+|---|---|---|
+| `wisp-click-far-1` to `-3.wav` | 1 s | The click of an old metal flashlight being switched on somewhere ahead in a pitch-dark stone tunnel, some distance away: one small dry mechanical click of a thumb switch and the faint tick of the bulb's filament, nothing else. Slightly muffled by distance, short, no room echo added. No voice, no music, no hum. |
+| `wisp-turns-1` to `-3.wav` | 2 s | A person close in front of the listener turning round slowly on a gritty stone floor: the slow scuff of boots pivoting, the rustle of a heavy canvas coat and the creak of pack straps, then one soft wet click where a mouth should be, as if lips with no face parted. Very close, dry, intimate. No voice, no breathing, no music. |
+| `wisp-white-1` to `-2.wav` | 2 s | A sudden blinding flash heard as sound: an instant harsh high ringing like tinnitus after a bang, rough and buzzing, piercing in the upper mids, starting with no fade in at full strength and slowly thinning away to nothing over two seconds. No explosion, no voice, no music. |
+| `red-patter-far-1` to `-3.wav` | 3 s | Small bare feet pattering quickly over gritty stone somewhere behind the listener in a dark tunnel, a few fast light steps like a small child running on tiptoe, then stopping dead. Soft skin slaps and tiny grit crunches, uneven and hurried. Some distance away, slightly muffled. No voice, no breathing, no music. |
+| `red-giggle-far-1` to `-3.wav` | 2 s | A small child's single breathy giggle far away down a stone tunnel, quiet and short, cut off abruptly in the middle as if a hand covered the mouth. Thin, slightly rough and airy, heavily dulled by distance and stone. No words, no music, no other voices. |
+| `red-unzip-slow-1` to `-2.wav` | 4 s | A canvas backpack being unzipped very slowly and carefully by small fingers, right behind the listener: the coarse metal zip teeth parting one by one in a long uneven pull, stopping, then a little more. Very close, dry and intimate, the fabric creaking under the pull. No voice, no breathing, no music, no room echo. |
+| `red-rummage-1` to `-2.wav` | 4 s | Small hands rummaging inside an open canvas backpack right behind the listener: things inside shifted and knocking softly, a tin, a candle stub, cloth, paper rustling, quick and nervous, stopping and starting. Very close and dry, at waist height. No voice, no music, no room echo. |
+| `red-bolt-1` to `-3.wav` | 2 s | Small bare feet sprinting away impossibly fast over gritty stone from right beside the listener into a long tunnel: a burst of rapid slapping steps that starts instantly at full speed and races off into the distance, fading within two seconds. Dry, no voice, no music. |
+| `red-hand-out-1` to `-3.wav` | 1 s | A small hand snatching something and whipping up out of the mouth of an open canvas backpack right in front of the listener: the tiny knock of an object in the pack, then one fast dry rasp of skin and fingernails dragged over coarse canvas and the flick of the flap, starting instantly and over in a fraction of a second, then nothing. Very close and dry. No voice, no squeak, no music, no room echo. |
+| `red-face-pass-1` to `-3.wav` | 1.5 s | Something small crouched behind an open canvas backpack darting past it from one side to the other: a quick scuff of bare feet and knees on gritty stone, a brush of skin against the canvas, and one held breath let out through the nose through a smile, like a giggle kept in, then small bare feet running off fast. Very close, dry and intimate. No words, no music, no room echo. |
+| `red-tooth-1` to `-2.wav` | 1 s | A single small milk tooth dropped into a canvas backpack and clicking once against a tin inside, a tiny hard bony tick, with the faintest rustle of fabric. Very close and quiet. No voice, no music. |
