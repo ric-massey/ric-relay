@@ -17,7 +17,14 @@ except the ones i said".
 - **The sound backlog and every source link: [docs/SOUND-CHECKLIST.md](docs/SOUND-CHECKLIST.md).**
 - **The boy who learns the player: [docs/ADAPTIVE-BOY.md](docs/ADAPTIVE-BOY.md)** (2026-12-05): Ric's
   design brief for a boy who tests voices and learns from encounters with him and other mobs,
-  using pursuit or retreat to lead a player toward a room of children. Design only.
+  using pursuit or retreat to lead a player toward a room of children. His memory lasts across
+  games and ignoring him is the escape (decided the same day). Design only.
+- **The cast, measured against the Borrowed: [docs/CAST-AND-FEAR.md](docs/CAST-AND-FEAR.md)** (2026-12-06):
+  every monster scored on what makes the Borrowed frightening, what that shows, and ideas to make the
+  game scarier for Ric to choose from. Design only.
+- **The director, the third man and the Court of Miracles: [docs/HORROR-2.md](docs/HORROR-2.md)**
+  (2026-12-06): research on directors, fear, the eerie and sound, and the plan for a director per player and the
+  Crown's two new monsters (the third man on floor 2, the Court on floor 3), with when each sound plays. A plan only.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
 terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is
@@ -88,11 +95,13 @@ test/               the suites .github/checks.mjs runs
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
+| `docs/CAST-AND-FEAR.md` | every monster scored against what makes the Borrowed frightening, a way to use the floors, and ideas to make it scarier. Design only, 2026-12-06 |
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
 | `docs/AI-SOUND-BRIEF.md` | the prompts and lengths for generating sounds with ElevenLabs (Ric, 2026-12-04: AI-generated, "not synth"), and how a generated take reaches the listening page as a candidate. Nothing generated is in gameplay |
 | `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt; built 2026-12-04 |
+| `docs/HORROR-2.md` | the second round of horror research (Left 4 Dead's and Alien: Isolation's directors, the NPU-threat test, the dark and startle, the eerie, the statue rule, sound studies) and the plan for a director per player, the third man and the Court of Miracles; a second pass (haunted-house and film studies, reviews) gives eleven changes, P1 to P11, which Ric took, and a third pass backs them with the papers, splits shared from solo, sets the director's numbers and lists the sounds (AI-SOUND-BRIEF.md batch I). Plan only, 2026-12-06 |
 | `docs/MUSIC.md` | research on horror music and when to play it (Alien: Isolation, Dead Space, Resident Evil, Silent Hill, Lethal Company, the fear studies), measured against the game, with seven proposals, all built 2026-12-04 (its "As built") |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its

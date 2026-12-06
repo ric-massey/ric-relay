@@ -105,20 +105,77 @@ or live speech generation is not required. The exact algorithm remains to be des
 - Multiplayer needs individual learning records, while players still share one world.
   Target selection and conflicting reactions need a design before implementation.
 
+## Decided later the same day
+
+Ric, in conversation on 2026-12-05. These settle part of "Still to decide" below.
+
+- **Why he adapts at all.** Ric: "if you follow him. You get brought to a horrific room. So the
+  next time you play. If you don't follow and instead run away you still end up in the horrific
+  room." The adaptation exists to beat what the player learned from the last game, so **his
+  memory of a player lasts across games**, not only within one.
+- **The steering should go unnoticed.** Ric: "I almost don't want them to notice. I just want
+  them to be directed to a certain location the room." The boy himself is seen; that his
+  appearances are aimed should not be. Any realisation comes afterwards, in the room.
+- **Ignoring him is the escape.** Ric: "Ignored or rusher would be how you don't get caught by
+  his trap." Running away is a reaction, and he uses it. Only a player who keeps their own course
+  and pace through his cues stays out. That escape must stay real: a player who gives him nothing
+  loses his interest, and he never switches to something that cannot be avoided.
+
+- **He is on floor 3.** Ric: "I'm thinking he should be on floor 3. Floor 2 should have the
+  borrowed and skeletons and stuff." So the children's room, and the trap area round it, are on
+  floor 3's fixed quarry, which `plan()` in `ground.js` can read without digging. The same
+  message proposed that each floor has a main boss with a few others; whether the boy is floor
+  3's boss, and how that sits with the King, is not decided.
+
+The ladder this makes across games: follow him and be led in; run from him and be driven in
+anyway; ignore him and walk free.
+
+### What follows from those (proposed, not decided)
+
+- **Where the memory lives.** In the player's browser, entering the world when they join as an
+  action through `act`, like their name and clothes, so every machine runs the same boy and
+  multiplayer stays in lockstep. A different browser, or cleared storage, meets a boy who knows
+  nothing. No accounts, by the game's rule.
+- **A trap, not a chase.** Leading a follower is close to certain: they walk his path. Driving a
+  runner is weaker, because they choose each turn. So the room sits off the main ways, at the end
+  of an area whose ways drain into it, like a fish trap. For a player expected to run, he waits
+  until they are inside its mouth and appears behind them, so running carries them deeper; at the
+  junctions after that he shows himself down the branches that lead away. A follower can be led
+  from farther off. A true ignorer walks through the mouth and out again.
+- **Voices are how he gets past someone ignoring him**: laughing first, then crying, then calling
+  for his mom. A hesitation at any of them is a reaction, and a way in.
+- **Measured before it is tuned**, with bot players on the real ground, the way `test/meet.mjs`
+  measures walkers: a follower, a runner, a freezer, a true ignorer and a half-ignorer who slows for
+  crying. The first three should mostly reach the room, the true ignorer almost never, the
+  half-ignorer some of the time. Each result is the others' control: an ignorer caught means he is
+  unfair, a follower missed means he is broken. The runner's rate is the open question: it depends
+  most on how well the trap area is chosen.
+
+Still open from that conversation: whether anything in the game hints that ignoring works (a
+scrawl like "don't answer him"), and in multiplayer whether he leads away the one who reacts and
+splits the group.
+
 ## Still to decide
 
 - What happens in the children's room, what the children do, and what the encounter means.
 - The boy's nature, appearance, name, vulnerability and response to attacks or being caught.
-- Which floors he can visit, the room's location and how this relates to the treasure runs.
+- Where on floor 3 the room is, whether he ever leaves floor 3, and how this relates to the
+  treasure runs.
 - How early the learning begins, how often he appears and how long he leaves players alone.
 - Whether "different voices" means emotional deliveries, distinct identities, or both; exact
   lines and how those sounds are produced. Calling for his mom and laughing are established.
 - Which observations matter most, how confidence changes and how quickly he adapts again.
-- How long learned behavior persists: within a visit, across death or re-entry, in saved
-  worlds, or across separate games. No persistence policy has been chosen.
+- Persistence across games is decided (above); how long it lasts, and whether he ever forgets a
+  player, is not.
 - How he chooses a target or reacts when several players approach and retreat differently.
+- Whether he replaces the wisp, which already leads players off and is beaten by not following
+  (`docs/CAST-AND-FEAR.md`, point 4), or how the two are kept clearly different.
 - Whether other mobs eventually adapt too. Ric requested learning from their encounters;
   changing those mobs' own behavior is a separate decision.
 
+**Parked until the King's Crown is completely finished** (Ric, 2026-12-06: "I'm not saying the boy is what
+I want to do rn. … I'm just trying to completely finish the kings crown first").
+
 The next implementation should be designed from this brief with those choices made explicitly.
-The request on 2026-12-05 was to record the idea in a file; no gameplay was changed for it.
+The request on 2026-12-05 was to record the idea in a file; no gameplay was changed for it, or
+for the decisions recorded later that day.

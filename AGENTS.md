@@ -934,8 +934,37 @@ nobody had linked was a page nobody could find.
 - **`projects/catacombs/docs/ADAPTIVE-BOY.md` records Ric's adaptive boy design** (2026-12-05,
   "Make a file of what I want it to do"): a laughing boy calling for his mom learns from each
   player's reactions to him, his voices and other mobs, then uses pursuit or retreat to lead
-  them toward a room of children. Design only; the room's outcome and memory lifetime are
-  undecided. Keep the requested behavior distinct from the brief's implementation suggestions.
+  them toward a room of children. Design only. Decided the same day: his memory lasts across games
+  (follow him once, and running from him next time still ends in the room), the steering should
+  go unnoticed, and ignoring him is the one real escape. The room's outcome is undecided. Keep the requested behavior distinct from the brief's implementation suggestions.
+- **`projects/catacombs/docs/CAST-AND-FEAR.md` measures the whole cast against the Borrowed** (2026-12-06,
+  Ric: "I kinda want it the most scary and idk what the best way to do that is … I really like" the
+  Borrowed). A note to choose from, not a plan: no monster changes until Ric picks from it. One thing in it
+  is decided (2026-12-06): **monsters belong to a prize's story, not to a floor** — each prize is its own
+  experience with its own cast, every story's places are in the world at once so a player can stray into
+  another's, almost every puzzle is dangerous, and the Choir is the Holy Grail's, not floor 4's general scare.
+  Also decided there (2026-12-06): the King's Crown's cast is the King, the wall dead, the buried man, **the
+  Borrowed** (starts on floor 2, still follows you down), and two new ones, **the third man** (floor 2) and **the
+  Court of Miracles** (floor 3). The bar for the Crown's cast is how frightening the Borrowed is (the red one, the
+  Ankou, the wisp and the man reading were turned down; the reader and the Mare belong to a place, not a story).
+- **`projects/catacombs/docs/HORROR-2.md` is the plan for a director per player and the Crown's two new monsters**
+  (2026-12-06, Ric: "build out the director plan please for both. Call it horror two"). Research N1 to N15 (directors,
+  fear, the eerie, sound) after HORROR.md's F1 to F12. Decided by Ric: those monsters belong to ground, not a prize
+  ("if I click on some another adventure and I stumble into the areas for these mobs I can get them too"), each has
+  sound, and each player has their own director. Nothing in it is built; ask before each step. The director goes in
+  the rules with `save`/`load`, decides only whether a haunting may start and when one must go, never moves or aims a
+  monster, and never runs on a clock a player could learn. Ric's answers to it (same day): the Court can land one
+  small blow that never kills, each new monster can end on a player twice a game, the third man's prints are
+  sometimes wrong, no mercy (hurt or low light makes a haunting more likely), the director replaces the slow clock
+  for the wisp, the Borrowed and the red one straight away, and the quiet after a haunting is 2 to 4 minutes.
+  A second pass the same day (Ric: "look deep into horror2 and see if there is anything that needs to be inproved")
+  adds N16 to N23 and eleven changes, P1 to P11, and **Ric took all of them**, asking that they be "surley backed up by
+  good studdies and good sound", that some things be shared and some solo, and that the director be "highly tuned for
+  fear". The third pass at the end of HORROR-2 does that and is the newest where they differ: N24 to N31 read from the
+  papers themselves, a table of how strong the evidence is for each change, **the signs are shared, the haunting is
+  yours alone, what it does is shared again**, two group-only events ("One set too many", "The lookout"), the director's
+  starting numbers (each marked as from a study or chosen, to be set by measuring, never by feel), and the sounds as
+  AI-SOUND-BRIEF.md's batch I. Still nothing built; ask before each step.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
