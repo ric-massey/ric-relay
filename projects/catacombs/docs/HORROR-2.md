@@ -70,6 +70,28 @@ full plan, the research and the sounds are in "The wisp and the red one, made fr
      smiling all polished and looks very good and very creepy").
 - **Both are made to a bar** ("Made well", at the end): drawn in the game's own pixels, lit by its light, animated frame
   by frame, their sounds chosen by Ric, and mocked up for him before anything is built.
+- **And their sounds** (Ric: "with sounds dont forget the sounds"). Every moment above has its own, written as prompts in
+  [AI-SOUND-BRIEF.md](AI-SOUND-BRIEF.md), batch J, to be generated, played to Ric in the listening room and only wired
+  once he picks a take:
+
+  | Moment | Sound | Who hears it |
+  |---|---|---|
+  | The wisp's sign | `wisp-click-far`: a flashlight switched on, far ahead | everybody near |
+  | Its steps | **your own footsteps**, on your own ground, in step with you: not generated, and today's `wisp-step` goes | you |
+  | Its steps coming towards you | your own footsteps again, getting nearer | you |
+  | The double turning | `wisp-turns` (replaces today's take): boots pivoting, a coat, a soft wet click where a mouth should be | you |
+  | The light in your eyes | `wisp-white`: a sudden ringing, thinning over two seconds | you |
+  | The red one's sign | `red-patter-far`: small bare feet, then nothing; sometimes `red-giggle-far`, cut short | everybody near |
+  | Your pack opened behind you | `red-unzip-slow`: your own pack's zip, pulled slowly by small fingers | you, and anybody beside you |
+  | His hand out of your pack | `red-hand-out`: a snatch and a rasp of fingernails on canvas, starting on the picture's first frame | you |
+  | What he leaves | `red-tooth`: one small bony tick in your pack | you |
+  | The second time | `red-rummage` and `red-breath`: hands in your pack, quick breathing at your waist | you, and anybody beside you |
+  | His face behind the pack | `red-face-pass`: a scuff, a brush on canvas, a giggle held in through the nose, feet running off | you |
+  | Seen once, and gone | `red-bolt`: bare feet sprinting off, gone in two seconds | everybody near |
+
+  The rules for them are the third pass's: rough and irregular where something should frighten, instant onsets for the
+  sudden hits, three takes of every quiet sign so none is learned, dry and close. Today's `red-step` stays for his feet
+  when he is seen running.
 
 ## Sources
 
