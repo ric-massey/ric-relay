@@ -136,9 +136,66 @@ None of these is decided. They are listed so Ric can point at the ones he wants.
 7. **Ask what scared Ric.** The most reliable evidence is play: which moments, besides the Borrowed and
    the Mare, actually scared him or his friends.
 
+## Decided 2026-12-06: stories, not floors
+
+Ric, after reading the above: "The main thing for me is I want each object and story. You choose to do be
+and feel different. You choose the kings crown you have a completely different experience then the drug.
+But if your doing the king you may find yourself in an area for the drug. If that makes sense. You may not
+know how to do it. But almost all the puzzles are dangerous. And that's good because if you don't know how
+to solve it you shouldn't be rewarded. This is a puzzle horror game. In the catacombs. The kings crown
+should feel like national treasure in the catacombs with spirits and monsters. … Then you choose a
+different card you have different monsters different feel to the game even though it's in the catacombs.
+The choir is a monster for something else I can't remember which one. But it shouldn't be the thing that's
+scary on the 4th floor. The choir is part of that story."
+
+What that settles:
+
+- **Each prize is its own story, with its own monsters and its own feel.** The King's Crown is National
+  Treasure in the catacombs, with spirits and monsters. Another card is a different game in the same tunnels.
+- **The monsters are organised by story, not by floor.** "Which floor is it on" follows from where its
+  story's places are; there is no boss per floor. This answers the floor question above.
+- **Every story's places are in the world all the time.** Five players can lead five prizes in one game, so
+  they have to be. Following your own story you can stray into another's ground, and there you are the
+  one without the clues: you meet its monsters and puzzles without knowing how they work.
+- **Almost every puzzle is dangerous.** Guessing costs something, so not knowing is not rewarded. The
+  crown already works this way (three wrong at the skull wall raises the wall dead; two wrong at the
+  plaque brings the buried man). That becomes a rule for every prize.
+- **The Choir belongs to the Holy Grail** (that is the story Ric could not remember: `docs/HOLY-GRAIL.md`
+  has Marcel's body outside the Choir, and TODO item 2 has the Choir guarding a prize with a totem and a
+  key). It is that story's monster, not the general fear of floor 4.
+
+## A first sort of the cast by story (proposed, for Ric to change)
+
+Who fits which prize, by what the prize is about. The prize lines are the drafts on the menu
+(`docs/KINGS-CROWN.md`, screen 2). Nothing here is decided except the Choir.
+
+| Story | Its feel | Who fits it |
+|---|---|---|
+| **The King's Crown** (medium, built) | National Treasure: 1786, gravediggers, ciphers, a king's tomb | the King, the wall dead at the skull wall, the buried man at the plaque; the man reading and the Mare would fit its spirits |
+| **The Holy Grail** (hard, drafted) | the occult and the church: Marcel, the spiritists' table, a rigged roulette table, a cross | the Choir (decided), the priest and his demon, La Voisin (a real 17th-century poisoner and sorceress), the White Lady |
+| **The Drug** (hard) | 1944: the war under Paris, and a drug that is "pure joy" and kills you in a field | the operator (gas mask, wool coat, field telephones), the bunkers on floor 3; the private haunts (the wisp, the red one) as what the drug does to your head |
+| **The Hardware Wallet** (medium) | now: a man chased into the dark by a cartel | rough cataphiles, armed men; the hooded men could become the cartel, or stay a story of their own |
+| **The Smuggler's Ledger** (easy) | the 1700s: smugglers used the quarries to get round the customs wall | the washerwoman and the flooded part, the Ankou and his cart, the red one (a thief) |
+| **The catacombs themselves** (every story) | being lost underground | the Borrowed, the thing, the small things, cataphiles, the Seven, the swallower, the one who hums |
+
+Two history notes behind the sort, worth checking before writing either story: in August 1944 the Resistance
+ran the Paris uprising from a command post in the quarries under Denfert-Rochereau, and the German army had
+a bunker in them too; and in the 1780s smugglers used the quarries to carry goods under the new customs wall
+round Paris.
+
+Questions this leaves for Ric:
+
+- Does that sort feel right, especially the operator with the Drug and La Voisin with the Grail?
+- Which monsters belong to no story and are met by everybody? The bottom row is a guess. Ric likes the
+  Borrowed most, which is an argument for keeping it in every story.
+- What goes on the fourth floor once the Choir is the Grail's? Floor 4 is where the game ends; under this
+  model it holds whichever stories' places are down there, not a scare of its own.
+- The boy: which story is his? A boy calling for his mother and a room of children is a story by itself, so
+  he may be the brother's notes, a sixth card, or part of one of the five.
+
 ## Still to decide
 
 - What Ric meant by "a position one not a needed to see one".
-- Whether floors are used at all, and if so as kinds of fear or as homes for particular monsters.
+- ~~Whether floors are used at all~~: decided, stories rather than floors (above).
 - Which ideas above to build, and in what order.
 - Whether the boy replaces the wisp.

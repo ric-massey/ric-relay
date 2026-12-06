@@ -418,7 +418,8 @@ player run playable early, even with placeholder notes, and play it, so the rest
 14. **Maps in the hand.** Every floor's map is carried from the start (Ric, 2026-12-03; was: found on the floor above), so: how exact each lower map is and what it names. Which clues
     carry a piece of a map. How a pencil mark is made and how many a map takes; how a map is handed over; which marks
     your brother left, where.
-15. **The five prizes, one at a time**: where each is, what its clue says, which need a key (and where the key is) or
+15. **The five prizes, one at a time** (each its own story with its own monsters and feel, and almost every puzzle
+    dangerous: Ric, 2026-12-06, `docs/CAST-AND-FEAR.md`, "Stories, not floors"): where each is, what its clue says, which need a key (and where the key is) or
     a boss, what each does while carried (the ledger's exits and safe rooms), who hired you for each and where you
     hand it over. The drug's field, cow and burning, and what the others in the room see.
     **Started 2026-12-03 with the King's Crown**, written out from the first click to the award in
