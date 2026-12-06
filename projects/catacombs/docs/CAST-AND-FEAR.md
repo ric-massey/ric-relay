@@ -173,8 +173,9 @@ Who fits which prize, by what the prize is about. The prize lines are the drafts
 |---|---|---|
 | **The King's Crown** (medium, built) | National Treasure: 1786, gravediggers, ciphers, a king's tomb | the King, the wall dead at the skull wall, the buried man at the plaque; the man reading and the Mare would fit its spirits |
 | **The Holy Grail** (hard, drafted) | the occult and the church: Marcel, the spiritists' table, a rigged roulette table, a cross | the Choir (decided), the priest and his demon, La Voisin (a real 17th-century poisoner and sorceress), the White Lady |
-| **The Drug** (hard) | 1944: the war under Paris, and a drug that is "pure joy" and kills you in a field | the operator (gas mask, wool coat, field telephones), the bunkers on floor 3; the private haunts (the wisp, the red one) as what the drug does to your head |
-| **The Hardware Wallet** (medium) | now: a man chased into the dark by a cartel | rough cataphiles, armed men; the hooded men could become the cartel, or stay a story of their own |
+| **The Drug** (hard) | **decided:** made for the hooded men. You start with a gun and will most likely end up in a firefight | the hooded men and their bunkers; the rest of its cast is open |
+| **The Hardware Wallet** (medium) | now: a man chased into the dark by a cartel | rough cataphiles, armed men |
+| **No story yet** | | the operator (TODO item 2 has his phone puzzle as the prize that needs no monster; which prize is open) |
 | **The Smuggler's Ledger** (easy) | the 1700s: smugglers used the quarries to get round the customs wall | the washerwoman and the flooded part, the Ankou and his cart, the red one (a thief) |
 | **The catacombs themselves** (every story) | being lost underground | the Borrowed, the thing, the small things, cataphiles, the Seven, the swallower, the one who hums |
 
@@ -185,12 +186,15 @@ round Paris.
 
 Questions this leaves for Ric:
 
-- Does that sort feel right, especially the operator with the Drug and La Voisin with the Grail?
+- Does that sort feel right, especially La Voisin with the Grail? (The operator with the Drug was wrong.
+  Ric, 2026-12-06: "The drug. See that was made for the hooded men. When you clicked that one my idea was
+  you started with a gun most likely was going to get into a firefight.")
 - Which monsters belong to no story and are met by everybody? The bottom row is a guess. Ric likes the
   Borrowed most, which is an argument for keeping it in every story.
 - What goes on the fourth floor once the Choir is the Grail's? Floor 4 is where the game ends; under this
   model it holds whichever stories' places are down there, not a scare of its own.
-- The boy: which story is his? A boy calling for his mother and a room of children is a story by itself, so
+- The boy waits until the King's Crown is completely finished (Ric, 2026-12-06: "I'm not saying the boy is
+  what I want to do rn. … I'm just trying to completely finish the kings crown first"). Then: which story is his? A boy calling for his mother and a room of children is a story by itself, so
   he may be the brother's notes, a sixth card, or part of one of the five.
 
 ## Still to decide

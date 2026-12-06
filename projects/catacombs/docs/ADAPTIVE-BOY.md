@@ -173,6 +173,9 @@ splits the group.
 - Whether other mobs eventually adapt too. Ric requested learning from their encounters;
   changing those mobs' own behavior is a separate decision.
 
+**Parked until the King's Crown is completely finished** (Ric, 2026-12-06: "I'm not saying the boy is what
+I want to do rn. … I'm just trying to completely finish the kings crown first").
+
 The next implementation should be designed from this brief with those choices made explicitly.
 The request on 2026-12-05 was to record the idea in a file; no gameplay was changed for it, or
 for the decisions recorded later that day.
