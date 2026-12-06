@@ -448,7 +448,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { stand(...(spot || [0, 0])); aim(); g.stow(p, 'chalk'); const ok1 = M.visitUneasy(p, 'borrowed'); const m = M.state.borrowed[0]; ok(ok1 && m, 'the Borrowed follows you');
     if (m) { p.mark = 'arrow'; for (let k = 0; k < 24 && g.chalk(p) === 'water'; k++) p.look = p.body = k / 24 * 6.2832; const mk = g.marks[g.marks.length - 1], a0 = mk.a; m.prank = g.time - 1; p.lamp = true; for (let k = 0; k < 3; k++) { m.prank = g.time - 1; g.tick(1 / 60, {}); } ok(mk.a !== a0 || !p.lamp, 'he turns your chalk arrow round, or puts your light out');
       const xy = g.settle(l, p.x + Math.cos(p.look) * .7, p.y + Math.sin(p.look) * .7); if (xy) { m.x = xy[0]; m.y = xy[1]; p.arm = 'bar'; p.swing = 0; g.swing(p); for (let k = 0; k < 60 && M.state.borrowed.length; k++) { m.x = xy[0]; m.y = xy[1]; g.tick(1 / 60, { look: p.look }); } } ok(M.state.borrowed.length && M.state.borrowed[0].gone > g.time, 'try to hit him and he is not there: he cannot be hurt, and is unseen a while'); } }
-  ok(true, `they come on their own clock, every ${MB.uneasy[0] / 60} to ${MB.uneasy[1] / 60} minutes, never within ${MB.apart / 60} of a real scare`);
+  ok(true, `they come when each player's director says (HORROR-2): about one in ${Math.round(1 / MB.director.base)} a second in Build, after a quiet of ${MB.director.quiet[0] / 60} to ${MB.director.quiet[1] / 60} minutes`);
 }
 /* ---- who is down there, batch 6: the Choir, La Voisin, the White Lady, the cross and the totem (16, 11, 20) ---- */
 { const g = C.create(map, { game: 4 }), p = g.me, M = g.mobs, MB = M.MOBS, seat = M.seat();

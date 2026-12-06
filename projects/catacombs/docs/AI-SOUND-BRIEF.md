@@ -249,10 +249,13 @@ same `punch`, all three guns share one `gunshot`, and an empty gun's click is on
 | `hit-sledge` | 1.5 s | A sledgehammer smashing into a body, huge heavy impact, the man thrown to the floor | sledgehammer hits |
 | `water-flow` | 5 s, loop | Water running steadily along a channel in a stone tunnel, quiet trickle and gurgle, some distance away | near running water (the drips are the only water sound today) |
 
-## Batch I: HORROR-2's third man and Court of Miracles (proposal)
+## Batch I: HORROR-2's third man and Court of Miracles (generated and in the game, 2026-12-06)
 
 For [HORROR-2.md](HORROR-2.md)'s third pass (2026-12-06; Ric: "good sound which will need to be generated"). Nothing
-of these two monsters is built, so these are made to be heard in the listening room first. Written to the studies in
+of these two monsters was built when this was written; on 2026-12-06 (Ric: "horror 2 in catacombs needs to be started
+and completed please") every cue was generated, two or three takes each, and wired in (`sounds/sounds.js`,
+`sounds/sound-scene.js`; credits in `sounds/CREDITS.md`). They are in the game for the playtest, and any take can still
+be swapped from the listening room. Written to the studies in
 that file: rough and irregular for anything that should frighten (N30), the scrape in the 2 to 5 kHz band (N13),
 instant onsets for the hits (N14), three takes of every quiet sign because quiet signs wear off fastest (N26), and
 dry with no added room, because the game places every sound and makes "behind you" itself (N15). Rule 8 holds: the

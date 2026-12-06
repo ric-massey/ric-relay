@@ -321,15 +321,39 @@ void main(){
        to where he lies, brightest near the flame and gone at the edge of its light. In any other light, nothing. */
     const GREEN = "rgb(118,255,96)";
     const redAt = (R, x, y) => { let b = 0; for (const q of R) b = Math.max(b, 1 - Math.hypot(x - q.x, y - q.y) / q.r); return b; };
+    // a shoe from above: the sole, a gap, the heel, about 26 cm long
+    const shoe = (c, x, y, ux, uy, gx, gy) => { for (const [a, w] of [[.08, .045], [.04, .05], [0, .045], [-.06, .035], [-.1, .035]]) for (let e = -w; e <= w; e += MM * .8) { const X = Math.round((x + ux * a - uy * e) / MM) - gx, Y = Math.round((y + uy * a + ux * e) / MM) - gy; c.fillRect(X, Y, 1, 1); } };
+    /* HORROR-2's prints: the third man's beside yours, only for you and only in your own red candle's light (only you
+       see him, prints included), none before its moment (they are laid a beat late); and "One set too many", in anybody's
+       red light, because it happens to the group. Fresh, so they fade only as they age. */
+    function hauntPrints(c, p, gx, gy, RED) {
+      const MS = world.mobs && world.mobs.state, T = world.time; if (!MS || p.level !== 1) return;
+      const own = RED.filter(q => Math.hypot(q.x - p.x, q.y - p.y) < .01), sets = [];
+      for (const m of MS.third || []) if (m.who === p.id && own.length) sets.push([m.prints, own]);
+      for (const m of MS.oneset || []) if (RED.length) sets.push([m.prints, RED]);
+      c.fillStyle = GREEN;
+      for (const [prints, R] of sets) for (const f of prints) { if (f.t > T) continue; const b = redAt(R, f.x, f.y); if (b <= 0) continue;
+        c.globalAlpha = Math.min(1, b * 1.6) * Math.max(0, 1 - (T - f.t) / f.life); shoe(c, f.x, f.y, Math.cos(f.a), Math.sin(f.a), gx, gy); }
+      c.globalAlpha = 1;
+    }
+    /* The Court of Miracles: the slumped figures are everybody's (bones are bones), but for whoever the Court has come
+       to, one that has moved is up and stands where it got to; nobody else sees it move. In the dark of their ending,
+       nothing at all. */
+    function courtOf(p, lit, put) {
+      const MS = world.mobs && world.mobs.state; if (!MS || p.level !== 2) return;
+      const m = (MS.court || []).find(c => c.who === p.id || (c.all && c.all.includes(p.id))), up = new Set();
+      if (m) for (const f of m.figs) if (f.up) up.add(f.s);
+      if (m && m.end) return;
+      for (const o of MS.slumps || []) if (o.level === 2 && !up.has(o.id) && Math.hypot(o.x - p.x, o.y - p.y) < 30) { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.beggar({ dir: o.a, up: false }, b, world.time), o.x, o.y); }
+      if (m) for (const f of m.figs) if (f.up) { const b = lit(f.x, f.y, 0); if (b > .012) put(paint.beggar({ dir: f.dir, up: true, gait: f.gait }, b, world.time), f.x, f.y); }
+    }
     function footprints(c, p, gx, gy) {
       const T = world.crown && world.crown.prints && world.crown.prints(p); if (!T) return;
       const P = T.path, steps = []; let gone = 0, n = 0;
       for (let k = 0; k + 1 < P.length; k++) { const [x0, y0] = P[k], [x1, y1] = P[k + 1], L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
         for (let s = (.35 - gone % .35) % .35; s < L; s += .35) { const side = n++ % 2 ? .1 : -.1; steps.push([x0 + ux * s - uy * side, y0 + uy * s + ux * side, ux, uy]); } gone += L; }
       c.fillStyle = GREEN;
-      for (const [x, y, ux, uy] of steps) { const b = redAt(T.at, x, y); if (b <= 0) continue; c.globalAlpha = Math.min(1, b * 1.6);
-        // a shoe from above: the sole, a gap, the heel, about 26 cm long
-        for (const [a, w] of [[.08, .045], [.04, .05], [0, .045], [-.06, .035], [-.1, .035]]) for (let e = -w; e <= w; e += MM * .8) { const X = Math.round((x + ux * a - uy * e) / MM) - gx, Y = Math.round((y + uy * a + ux * e) / MM) - gy; c.fillRect(X, Y, 1, 1); } }
+      for (const [x, y, ux, uy] of steps) { const b = redAt(T.at, x, y); if (b <= 0) continue; c.globalAlpha = Math.min(1, b * 1.6); shoe(c, x, y, ux, uy, gx, gy); }
       /* HORROR.md: among his, other prints, bare and bony, going the other way, a little to one side and further apart:
          toe bones and a heel, no sole. Nobody says whose. */
       c.fillStyle = "rgb(200,255,190)";
@@ -361,6 +385,19 @@ void main(){
       }
     }
     /* Rings spreading from where somebody stepped in water, seen as the light caught on them. */
+    /* HORROR-2 P4, the silent twins: with the sound at zero a sign is shown, not heard, for a few seconds: grit trickling
+       out of the wall where the digging is, a few coins on the floor where the begging or the cup was. The page decides
+       this (index.html); the world never knows. */
+    const twins = [];
+    function twin(e) { twins.push({ what: e.what || e.type, x: e.x, y: e.y, level: e.level, t: world.time }); if (twins.length > 12) twins.shift(); }
+    function twinsOn(c, p, gx, gy, li) {
+      for (let i = twins.length; i--;) { const o = twins[i], age = world.time - o.t; if (age > 6 || age < 0) { twins.splice(i, 1); continue; } if (o.level !== p.level) continue;
+        const X = Math.round(o.x / MM) - gx, Y = Math.round(o.y / MM) - gy, a = Math.min(1, (6 - age) / 1.5) * Math.max(.35, Math.min(1, bright(p, o.x, o.y, li) * 2));
+        c.globalAlpha = a;
+        if (o.what === "shovel") { c.fillStyle = "rgb(150,132,104)"; for (let k = 0; k < 9; k++) { const f = (age * 1.3 + k / 9) % 1, dx = Math.round(Math.sin(k * 2.3) * 3); c.fillRect(X + dx, Y - 6 + Math.round(f * 12), 1, 1); } }
+        else { for (let k = 0; k < 3; k++) { const dx = Math.round(Math.cos(k * 2.1) * 3), dy = Math.round(Math.sin(k * 2.1) * 2); c.fillStyle = "rgb(150,98,52)"; c.fillRect(X + dx, Y + dy, 2, 2); c.fillStyle = "rgb(214,160,96)"; c.fillRect(X + dx, Y + dy, 1, 1); } } }
+      c.globalAlpha = 1;
+    }
     function ripples(p, li, k, gx, gy) {
       const now = world.time;
       for (const r of world.ripples) {
@@ -519,11 +556,12 @@ void main(){
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb); gl.activeTexture(gl.TEXTURE0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // things and people, on the same grid
-      footprints(ctx, p, gx, gy); for (const [draw, x, y] of glow) put(draw(), x, y);
+      footprints(ctx, p, gx, gy); hauntPrints(ctx, p, gx, gy, RED); for (const [draw, x, y] of glow) put(draw(), x, y);
       // the glimpse on floor 3 (crown.js `glint`): gold at the edge of the beam for half a second, then nothing
       const G = world.crown && world.crown.state && world.crown.state.glint;
       if (G && G.who === p.id && p.level === 2 && world.time - G.at < .5) { const a = 1 - (world.time - G.at) / .5, X = Math.round(G.x / MM) - gx, Y = Math.round(G.y / MM) - gy;
         ctx.globalAlpha = a; ctx.fillStyle = "rgb(255,214,96)"; ctx.fillRect(X - 1, Y, 3, 1); ctx.fillRect(X, Y - 1, 1, 3); ctx.fillStyle = "rgb(255,248,200)"; ctx.fillRect(X, Y, 1, 1); ctx.fillRect(X + 3, Y + 1, 1, 1); ctx.globalAlpha = 1; }
+      twinsOn(ctx, p, gx, gy, li);
       ripples(p, li, shut * s.gain, gx, gy);
       const g = world.thing; if (g.mode !== "gone" && g.level === p.level) { const b = Math.min(1, bright(p, g.x, g.y, li) * 1.15) * shut * s.gain; if (b > .012) put(paint.thing(g, b, t), g.x, g.y); }
       // batch 1 of the cast (mobs.js): the buried man out of the wall, and the wax man, lit by his own five candles
@@ -567,6 +605,7 @@ void main(){
           if (!dark) for (let n = 0; n < 7; n++) { const [x, y] = world.mobs.singers(m)[n];
             if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(paint.singer({ dir: m.door, dead: red, open: m.phase === "pray" }, b, t), x, y); }
           if (red) put(paint.singer({ dir: m.door + Math.PI, open: true }, .45, t), m.x, m.y); }
+        courtOf(p, lit, put);
         // the operator, walking his corridors or over you
         for (const m of MS.operator) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.operator(m, b, t), m.x, m.y); }
         air(ctx, p, gx, gy, t, li);
@@ -600,7 +639,7 @@ void main(){
       if (root.catacombsDig) root.catacombsDig(world, p, sh2 ? [[sh2.to, sh2.x, sh2.y]] : []); else { l.ahead(p.x, p.y); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1); }
       return { px, sx: innerWidth / 2 + (p.x - cam.x) * px, sy: innerHeight / 2 + (p.y - cam.y) * px };
     }
-    return { draw, cam, splash, toScreen: (x, y) => [innerWidth / 2 + (x - cam.x) * lastPx, innerHeight / 2 + (y - cam.y) * lastPx], hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
+    return { draw, cam, splash, twin, toScreen: (x, y) => [innerWidth / 2 + (x - cam.x) * lastPx, innerHeight / 2 + (y - cam.y) * lastPx], hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
   }
   root.CatacombsView2D = View;
 })(self);

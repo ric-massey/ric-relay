@@ -100,10 +100,33 @@
        0.36 every blow did), and `rounds` is what is left in his rifle when he falls (TODO.md, 1). */
     hooded: { harm: .75, rounds: 4, pairs: 3, walk: 1, hear: { run: 12, walk: 7, careful: 3 }, light: 8, aim: 1.2, again: 3.5, hit: .85, miss: .3, far: 20, face: 300, close: 8, ritual: [20 * 60, 60 * 60], every: 60 * 60, chant: 10 * 60, room: 4, dead: 3600, cross: 180 },
     priest: { door: 4, rise: 2.5, loose: 30, speed: 2.4, rest: 1.2, again: 20 * 60, life: 1, back: 2 * 3600 },
-    /* Batch 5: the ones who come to you alone. The wisp (27), the Borrowed (34) and the red one (37) on a looser clock of
-       their own, every 20 to 40 minutes, never in the five minutes either side of a real scare; and the one who hums (53),
-       outside every clock, in many areas over the top of everybody else's. */
-    uneasy: [20 * 60, 40 * 60], apart: 5 * 60,
+    /* Batch 5: the ones who come to you alone. The wisp (27), the Borrowed (34) and the red one (37), once on a looser
+       clock of their own (every 20 to 40 minutes), and since 2026-12-06 when each player's director says (HORROR-2, Ric:
+       "Director right away"); and the one who hums (53), outside every clock, in many areas over the top of everybody
+       else's. */
+    /* HORROR-2's director, third pass, "The director, tuned for fear". `quiet` is Ric's (2 to 4 minutes); `hotFor` is the
+       King's 24 s already in the game; `half` (intensity halves every 20 s) is Valve's shape with a chosen number; the
+       rest is chosen, to be measured (test/director.mjs): `base` one in 300 a second (one in 600 measured
+       too slow: a start every 30 minutes), so a lone player with a light waits about six minutes in Build; `cap` all
+       multipliers together at most 3; `company` x0.45 for each friend within `near` m (x0.3 gave five together none, x0.6 and x0.55 under four times rarer); `wait` x0.5 for the first 3 minutes of Build and x1.5 after 15; `spacing` 20 minutes before the same one comes
+       to you again; `sign` a sign every 60 to 180 s on a monster's ground, `extra` the chance of a false one even when
+       fewer than half have led anywhere; `ready` s from a start being chosen to its sign, `after` s from the sign to the
+       start; `ends` endings a game for each of the two (Ric: "Twice a game"); `most` s the wisp or the red one may stay on you; `gap` s at least between two starts (the third pass: never two within 8 minutes); `oneset` and `lookout` the group events'
+       chance a second. */
+    director: { quiet: [120, 240], build: 60, base: 1 / 300, cap: 3, calm: .3, half: 20, hot: .8, hotFor: 24, company: .45, near: 15, wait: [180, 900], spacing: 20 * 60, sign: [60, 180], extra: .25, ready: [3, 12], after: [2, 6], ends: 2, most: 180, gap: 8 * 60, oneset: 1 / 120, lookout: 1 / 300 },
+    /* The third man (floor 2): his ground `ground` m round the Rue d'Enfer plaque and the cellar's own; a visit `life` s;
+       the digging `beside` m off in the wall; prints on ahead every `ahead` s, `toward` of them towards the way down,
+       `go` m of them; the ending once the visit is `endAt` of its time and `endMin` s old, the candle lit; the scrape not
+       before `scrape` of it; his prints `late` s behind yours; leave his ground `off` s and he is gone; the print behind
+       you `behind` s after the two in front, and `done` s after that the end; "One set too many" lasts `extra` s. All
+       chosen. */
+    third: { ground: 30, life: [120, 240], beside: 2.5, ahead: [25, 50], toward: .7, go: 4.5, endAt: .55, endMin: 90, scrape: .4, late: .17, off: 6, behind: 2.2, done: 1.6, extra: [60, 90] },
+    /* The Court of Miracles (floor 3): their ground `ground` m round the bone door; a figure slumped in about `share` of
+       the `cell` m squares there; a visit takes `figs` of those within `reach` m, lasts `life` s, one more standing every
+       `stand` s, walking `walk` m/s, stopping `close` m off; the end when `round` stand within `ring` m; the cup every
+       `cup` s; the blow `harm` (12 of your 100, never the last of you; Ric: "One small blow") `blowAt` s into `blind` s of
+       dark. All chosen. */
+    court: { ground: 45, cell: 6, share: .35, reach: 22, figs: [3, 5], life: [150, 240], stand: [6, 14], walk: 1.1, close: 1.3, ring: 2.2, round: 3, cup: [4, 8], harm: .12, blind: 2.6, blowAt: 1.4 },
     hums: { share: .3, notes: 3, friend: 12 },
     red: { take: [40, 80], hide: 30, things: 2, look: 4, behind: 4.5 },   // a hit and he drops what he has (Ric, 2026-12-02)
     wisp: { show: [12, 16], close: 9, follow: 120, alone: 40, give: 60, life: 600 },
@@ -159,7 +182,7 @@
     // Where everybody lives and where in it they stand is the same in every game, as the ground is (Ric, 2026-12-02:
     // "Residents should claim the same spots each multiplayer game"): those draws take this in place of the game.
     const SEAT = 1859;
-    const state = { trail: [], operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [] };
+    const state = { trail: [], operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [], third: [], court: [], slumps: [], oneset: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -182,7 +205,7 @@
     const clock = p => p.scare || (p.scare = { due: now() + span(MOBS.first), last: null, at: -1e9 });
     /* A real scare: one of them noticed you, came at you or touched you, your light found it inside 5 m, or you got
        away from it. The clock starts again from here. */
-    function scared(p) { const c = clock(p); c.at = now(); c.due = now() + span(MOBS.next); }
+    function scared(p) { const c = clock(p); c.at = now(); c.due = now() + span(MOBS.next); if (p.director) p.director.i = Math.min(1, p.director.i + .5); }   // and to the director, half its scale (HORROR-2)
     /* Is anybody after this player now? */
     const after = p => (w.thing.mode !== "gone" && w.thing.after === p.id) || ["buried", "swallower", "wax"].some(k => state[k].some(m => m.who === p.id));
     /* Where he is going: the way he is moving, or the way he faces. */
@@ -1250,17 +1273,343 @@
       }
     }
 
-    /* ---- the looser clock: the wisp, the Borrowed and the red one, one at a time ---- */
-    function tickUneasy(dt) {
-      for (const p of w.players) { if (!below(p)) continue; const c = clock(p); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null };
-        const busy = state.reds.some(m => m.who === p.id) || state.wisps.some(m => m.who === p.id) || state.borrowed.some(m => m.who === p.id);
-        // (it also kept clear of the next scare the clock had set; the four have ground now, so there is no knowing when)
-        if (busy || w.now() < p.uneasy.due || w.now() - c.at < MOBS.apart) continue;
-        const pick = Dm.shuffle(["red", "wisp", "borrowed"].filter(k => k !== p.uneasy.last), w.rnd);
-        for (const k of pick) if (k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p)) { p.uneasy.last = k; p.uneasy.due = w.now() + span(MOBS.uneasy); events.push({ type: "uneasy", who: p.id, what: k }); break; }
-        if (p.uneasy.due <= w.now()) p.uneasy.due = w.now() + 30;
+    /* ==== docs/HORROR-2.md, built 2026-12-06 (Ric: "horror 2 in catacombs needs to be started and completed please"):
+       a director for each player, the third man on floor 2 and the Court of Miracles on floor 3. The third pass of that
+       file is the spec; where a number here is not Ric's or a study's, it is the third pass's "chosen" starting value,
+       to be set by measuring the game (test/director.mjs), never by feel. ==== */
+
+    /* ---- the director (HORROR-2, "The director"). One per player, kept on the player (`p.director`), so it is saved
+       and played in step with everything else. It decides only whether something may start on you now and when
+       something on you must go away. It never moves a monster, never tells one where you are and never hurts anybody.
+       Four states: quiet (2 to 4 minutes after something ended on you; Ric), build (signs, things heard and not met),
+       on (one private haunting on you), and sent away, which is only the moment it ends one and goes quiet.
+       It took over the old slow clock that brought the red one, the wisp and the Borrowed every 20 to 40 minutes
+       (Ric: "Director right away"). Its dice are hashes of the time and the player (`die`), not the world's stream, so
+       a server's dice go on as they did for everything else. ---- */
+    const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const die = (p, k) => w.h32(Math.floor(now() * 120), p.id * 977 + k, SEAT + 90);
+    const span2 = (p, k, [a, b]) => a + die(p, k) * (b - a);
+    // the red candle held lit (crown.js `redIn`, the same test)
+    const redLit = q => { const t = q.use && q.bag.find(x => x.id === q.use); return !!(t && t.red && t.lit && t.left > 0) && !q.out && !q.dead; };
+    const crownAt = (L, n) => { const l = w.levels[L]; return l && l.Q && l.Q.crown ? l.Q.crown().find(f => f.n === n) : null; };
+    /* The third man's ground (floor 2): the Rue d'Enfer passage by the plaque, the plaque's room, the hidden way, the
+       cellar and its three side ways. The Court's (floor 3): the way from where you come down to the crypt, and the
+       bone galleries round it; not the crypt itself, which is the King's. Whoever walks into them can get them,
+       whatever prize they chose (Ric: "if I ... stumble into the areas for these mobs I can get them too"). */
+    function onThird(p) { if (p.level !== 1) return false; const a = crownAt(1, 1), b = crownAt(1, 2); return !!((a && Math.hypot(p.x - a.x, p.y - a.y) < MOBS.third.ground) || (b && b.zone && b.zone(p.x, p.y) < 2)); }
+    function onCourt(p) { if (p.level !== 2) return false; const d = crownAt(2, 4); return !!d && Math.hypot(p.x - d.x, p.y - d.y) < MOBS.court.ground && !(w.inCrypt && w.inCrypt(2, p.x, p.y)); }
+    const crownTaken = () => { const C = w.crown && w.crown(); return !!(C && C.state && C.state.taken); };
+    /* Something on you that can hurt you, now: what Left 4 Dead's director reads as being under attack. */
+    const hunting = p => !!p.held || after(p) || state.cataphiles.some(m => m.at === p.id && m.phase === "chase") || state.hooded.some(m => m.at === p.id) ||
+      [state.acolytes, state.ankou, state.operator, state.washer, state.demon].some(L => L.some(m => m.prey === p.id)) ||
+      state.seven.some(m => m.level === p.level && ["rise", "chase", "miss"].includes(m.phase) && Math.hypot(m.x - p.x, m.y - p.y) < 20) ||
+      state.bones.some(b => b.level === p.level && b.phase !== "off" && b.phase !== "down" && Math.hypot(b.x - p.x, b.y - p.y) < 12);
+    /* every private haunting there is, and who it is on (the two group events are on every one of their members) */
+    const onWho = (k, m) => k === "court" && m.all ? m.all : k === "oneset" ? m.members : [m.who];
+    const PRIVATE = ["reds", "wisps", "borrowed", "third", "court", "oneset"];
+    const mine = p => PRIVATE.some(k => state[k].some(m => onWho(k, m).includes(p.id)));
+    // a test that holds the old slow clock off (`p.uneasy.due` Infinity) holds the director off too
+    const holding = p => !!(p.uneasy && p.uneasy.due === Infinity);
+    function quiet(d) { d.s = "quiet"; d.at = now(); d.until = now() + MOBS.director.quiet[0] + w.h32(Math.floor(now() * 120), d.n++, SEAT + 91) * (MOBS.director.quiet[1] - MOBS.director.quiet[0]); d.pend = null; d.hot = 0; }
+    function directorOf(p) {
+      let d = p.director; if (d) return d;
+      d = p.director = { s: "quiet", at: now(), until: 0, i: 0, hp: p.hp, hot: 0, lk: 0, la: p.look || 0, L: p.level, n: p.id * 13, sign: null, signG: null, made: 0, led: 0, pend: null, ends: { third: 0, court: 0 }, seen: {}, last: null, vary: { third: [], court: [] }, turned: null, held: null };
+      quiet(d); return d;
+    }
+    /* A visit is ended by the director (sent away), by its own ending, or by its time: whichever, it is over. */
+    function sendAway(p) {
+      for (const m of state.reds.filter(m => m.who === p.id)) redGoes(m);
+      // never the Borrowed: he is only ever waited out (Ric, 2026-12-05: "Only way to get rid of him is wait him out")
+      for (let i = state.wisps.length; i--;) if (state.wisps[i].who === p.id) state.wisps.splice(i, 1);
+      for (const m of state.third.filter(m => m.who === p.id)) endThird(m, false);
+      for (const m of state.court.filter(m => m.who === p.id || (m.all && m.all.includes(p.id)))) endCourt(m, false);
+      events.push({ type: "sentaway", who: p.id });
+    }
+    /* A sign (Build): heard, never met. Shared: everybody near enough hears it by the ordinary rules of distance, and a
+       player with the sound off sees its silent twin (index.html, P4). Where: the shovel in the rock somewhere round
+       you, the begging always behind you. */
+    function sign(p, g, k) {
+      const l = w.levels[p.level];
+      // the best of twelve tries if none is as far off as wanted, so a narrow passage never loses a sign (measured: one
+      // chosen start in two was lost that way, and the director came every half hour instead of every quarter)
+      let at = null, best = null, bd = 0;
+      if (g === "third") for (let n = 0; n < 12 && !at; n++) { const a = die(p, k + n) * 6.283, r = l.ray(p.x, p.y, a, 18), q = [p.x + Math.cos(a) * (r + .05), p.y + Math.sin(a) * (r + .05)]; if (r > 4 && r < 17.9) at = q; else if (r < 17.9 && r > bd) { bd = r; best = q; } }
+      else for (let n = 0; n < 12 && !at; n++) { const a = p.look + Math.PI + (die(p, k + n) - .5) * 1.4, r = Math.min(14, l.ray(p.x, p.y, a, 16) - .4), q = [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r]; if (r > 4) at = q; else if (r > bd) { bd = r; best = q; } }
+      at = at || (bd > 1.2 ? best : null);
+      if (!at) return false;
+      events.push({ type: "sign", what: g === "third" ? "shovel" : "beg", by: p.id, level: p.level, x: at[0], y: at[1] }); return true;
+    }
+    /* Each visit different (P6): one or two changes from its monster's list, never the same set twice in a game. */
+    const VARY = { third: ["front", "early", "first"], court: ["standing", "mute", "early"] };
+    function vary(d, k) {
+      const L = VARY[k], sets = []; for (let i = 0; i < L.length; i++) { sets.push([L[i]]); for (let j = i + 1; j < L.length; j++) sets.push([L[i], L[j]]); }
+      const used = d.vary[k], left = sets.filter(s => !used.some(u => u.join() === s.join())), pick = left.length ? left[Math.floor(rnd() * left.length)] : [];
+      used.push(pick); return pick;
+    }
+    function startOn(p, k, d) {
+      const ok = k === "third" ? third(p) : k === "court" ? court(p) : k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p);
+      if (!ok) return false;
+      d.s = "on"; d.at = now(); d.started = now(); d.last = k; d.seen[k] = now(); d.hot = 0; events.push({ type: "uneasy", who: p.id, what: k }); return true;
+    }
+    // the one chosen, or if it cannot come just now (the wisp needs somewhere to stand, the red one an edge of light) the
+    // next that can: a chosen start is never quietly lost
+    function startAny(p, k, can, d) { if (startOn(p, k, d)) return true; for (const o of can || []) if (o !== k && startOn(p, o, d)) return true; return false; }
+    function tickDirector(dt) {
+      const K = MOBS.director, t = now();
+      for (const p of w.players) {
+        if (p.out || p.dead) continue;
+        const d = directorOf(p), busy = mine(p), hunted = hunting(p);
+        /* intensity (Valve's model, N1): up to what is after you, up by the share of you a blow took, up by half at a
+           real scare (`scared`); down by half every 20 s, never while something is after you */
+        let near = 0; const T = w.thing; if (T && T.mode !== "gone" && T.level === p.level) near = .45 * Math.max(0, 1 - Math.hypot(T.x - p.x, T.y - p.y) / 30);
+        const aim = hunted ? .9 : near;
+        if (p.hp < d.hp) d.i += d.hp - p.hp; d.hp = p.hp;
+        if (aim > d.i) d.i = aim; else if (!hunted) d.i *= Math.pow(.5, dt / K.half);
+        d.i = Math.min(1, d.i);
+        // looking back (P9): turning fast, often, is a frightened player
+        const turn = Math.abs(wrapA((p.look || 0) - d.la)); d.la = p.look || 0;
+        d.lk = d.lk * Math.exp(-dt / 30) + (dt > 0 && turn / dt > 3 ? dt : 0);
+        const lookF = 1 + .5 * Math.min(1, d.lk / 3);
+        // somewhere new ends the quiet early (a floor)
+        if (d.L !== p.level) { d.L = p.level; if (d.s === "quiet") d.until = Math.min(d.until, t); d.sign = null; if (d.pend) d.pend = null; }
+        if (d.s === "on") {
+          if (!busy) { quiet(d); continue; }
+          d.hot = d.i > K.hot ? d.hot + dt : 0;
+          if (d.hot >= K.hotFor) { sendAway(p); quiet(d); }
+          // the director says when one must go: the wisp and the red one at `most` s (measured: the wisp stayed on a
+          // player nine minutes and a third of the hour was haunted); the Borrowed is waited out, as Ric said
+          else if (["wisp", "red"].includes(d.last) && t - d.at > K.most) { sendAway(p); quiet(d); }
+          continue;
+        }
+        if (busy) { d.s = "on"; d.at = t; d.hot = 0; continue; }   // started from outside (a test, a group event)
+        if (d.s === "quiet") { if (t < d.until) continue; d.s = "build"; d.at = t; d.sign = null; }
+        if (holding(p) || !below(p) || p.level < 1) continue;
+        const g = onThird(p) ? "third" : onCourt(p) ? "court" : null, spent = g && d.ends[g] >= K.ends;
+        // a sign that was asked for: it plays, and the haunting comes a few seconds after it (every start is announced: N21)
+        if (d.pend) {
+          const P = d.pend;
+          if (P.signAt != null && t >= P.signAt) { if (g === P.sign && !hunted && sign(p, g, 40)) { d.made++; d.led++; P.signAt = null; P.startAt = t + span2(p, 41, K.after); } else d.pend = null; }
+          else if (P.startAt != null && t >= P.startAt) { d.pend = null; if (!hunted) startAny(p, P.k, P.can, d); }
+          continue;
+        }
+        // signs during Build on a monster's ground: every 60 to 180 s, more often for somebody looking back (P9), a third
+        // as often once that monster's two endings are used (P5); a false one only while about half have led somewhere (N24)
+        if (g && (d.sign == null || d.signG !== g)) { d.signG = g; d.sign = t + span2(p, 1, K.sign) * (spent ? 3 : 1) / lookF; }
+        if (g && t >= d.sign) {
+          d.sign = t + span2(p, 2, K.sign) * (spent ? 3 : 1) / lookF;
+          if (!hunted && (d.made === 0 || d.led >= d.made / 2 || die(p, 3) < K.extra) && sign(p, g, 4)) d.made++;
+        }
+        // a start: a chance every second, never a countdown (N5), and never on top of anything still settling
+        if (t - d.at < K.build || d.i > K.calm || hunted || t - (d.started == null ? -1e9 : d.started) < K.gap) continue;
+        let friends = 0; for (const q of w.players) if (q !== p && !q.out && !q.dead && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < K.near) friends++;
+        const light = w.lightOf(p), dark = light <= .05 ? 2 : w.power(p) <= 0 ? 1.5 : w.cellOf(p) < .2 ? 1.3 : 1, hurt = 1 + Math.max(0, 1 - p.hp);
+        const waited = t - d.at, wait = waited < K.wait[0] ? .5 : waited > K.wait[1] ? 1.5 : 1;
+        const rate = K.base * Math.min(K.cap, dark * hurt * wait) * Math.pow(K.company, friends);
+        if (die(p, 5) >= rate * dt) continue;
+        const ok = k => k !== d.last && !(t - (d.seen[k] == null ? -1e9 : d.seen[k]) < K.spacing);
+        const can = [];
+        if (g === "third" && d.ends.third < K.ends && ok("third")) can.push("third", "third", "third");
+        if (g === "court" && d.ends.court < K.ends && !crownTaken() && ok("court")) can.push("court", "court", "court");
+        if (p.level === 1 && !(p.uneasy && p.uneasy.got) && ok("borrowed")) can.push("borrowed");
+        for (const k of ["red", "wisp"]) if (ok(k)) can.push(k);
+        if (!can.length) continue;
+        const k = can[Math.floor(die(p, 6) * can.length)];
+        // on a monster's ground every start comes after that ground's sign (the third pass: "always"); for one of the
+        // old three it is the wrong one: a shovel heard, and it is the Borrowed who comes (P5)
+        if (g) d.pend = { k, can: [...new Set(can)], sign: g, signAt: t + span2(p, 7, K.ready) };
+        else startAny(p, k, [...new Set(can)], d);
+      }
+      tickGroups(dt);
+    }
+
+    /* ---- the third man (floor 2; HORROR-2, "The third man"). The third gravedigger, who died below on the way to the
+       King. Never seen: the digging that keeps pace with you in the wall, and, under the red candle, fresh green prints
+       beside yours. He never hurts you; leave his ground or wait him out. His ending, the last time you light the
+       candle: the prints stand toes to your toes, then the next is behind you, facing your back, and the candle stays
+       lit (P3). Then a handful of wet earth in your pack (P7). Twice a game, endings only (P10). ---- */
+    function third(p) {
+      if (state.third.some(m => m.who === p.id) || p.level !== 1) return false;
+      const d = directorOf(p), K = MOBS.third, v = vary(d, "third");
+      state.third.push({ who: p.id, level: 1, born: now(), until: now() + span(K.life), side: d.turned || (rnd() < .5 ? 1 : -1), vary: v, wx: p.x, wy: p.y, prints: [], red: false, scraped: false, early: false, ahead: now() + span(K.ahead), n: p.steps || 0, k: 0, la: p.look || 0, turn: 0, off: 0, end: null });
+      events.push({ type: "thirdcomes", who: p.id }); return true;
+    }
+    function endThird(m, ended) {
+      const i = state.third.indexOf(m); if (i < 0) return; state.third.splice(i, 1);
+      const p = w.players[m.who]; if (!p) return; const d = directorOf(p);
+      d.turned = m.turn > 0 ? 1 : -1;   // he digs next time on the side you turned to (P6)
+      if (ended) { d.ends.third++; events.push({ type: "thirdend", who: p.id, x: p.x, y: p.y, level: p.level }); }
+    }
+    const lay = (m, x, y, a, side, at, life) => { m.prints.push({ x, y, a, side, t: at, life }); if (m.prints.length > 90) m.prints.shift(); };
+    function tickThird(dt) {
+      const K = MOBS.third;
+      for (const m of state.third.slice()) {
+        const p = w.players[m.who], t = now(); if (!p || p.dead || p.out || p.level !== 1) { endThird(m, false); continue; }
+        const l = w.levels[1], life = m.until - m.born, age = t - m.born;
+        for (let i = m.prints.length; i--;) if (t - m.prints[i].t > m.prints[i].life) m.prints.splice(i, 1);
+        if (m.end) {   // the end, on the peak: toes to your toes, then one behind you; nothing else happens
+          const e = t - m.end.at, a = m.end.a;
+          if (m.end.n === 0) { m.end.n = 1; for (const s of [-1, 1]) { const o = a + Math.PI / 2 * s; lay(m, p.x + Math.cos(a) * .42 + Math.cos(o) * .1, p.y + Math.sin(a) * .42 + Math.sin(o) * .1, a + Math.PI, s, t, 40); } }
+          if (m.end.n === 1 && e > K.behind) { m.end.n = 2; lay(m, p.x - Math.cos(a) * .45, p.y - Math.sin(a) * .45, a, 1, t, 40); events.push({ type: "thirdbehind", who: p.id }); }
+          if (e > K.behind + K.done) { w.give(p, "earth"); endThird(m, true); }
+          continue;
+        }
+        if (!onThird(p)) { m.off += dt; if (m.off > K.off) { endThird(m, false); continue; } } else m.off = 0;
+        if (t > m.until) { endThird(m, false); continue; }
+        m.turn += wrapA((p.look || 0) - m.la); m.la = p.look || 0;
+        // the digging: in the wall beside you (in front of you, one visit in a few), where the sound plays it
+        const a = m.vary.includes("front") ? p.look : p.look + m.side * Math.PI / 2, r = l.ray(p.x, p.y, a, K.beside);
+        m.wx = p.x + Math.cos(a) * (r + .3); m.wy = p.y + Math.sin(a) * (r + .3);
+        const red = redLit(p);
+        if (red && !m.red) { events.push({ type: "thirdhush", who: p.id });
+          // `early`: the prints are already there when you light it, a trail coming up behind you to where you stand
+          if (m.vary.includes("early") && !m.early) { m.early = true; const h = p.look + Math.PI; for (let k = 6; k >= 1; k--) { const s = k % 2 ? 1 : -1, o = h + Math.PI / 2; lay(m, p.x + Math.cos(h) * k * .36 + Math.cos(o) * s * .1, p.y + Math.sin(h) * k * .36 + Math.sin(o) * s * .1, p.look, s, t, 90); } } }
+        m.red = red;
+        if (red) {
+          // beside yours, in step, a beat late (Blanke's delay): one fresh print for each of your steps
+          if ((p.steps || 0) !== m.n) { m.n = p.steps || 0; const h = heading(p), s = ++m.k % 2 ? 1 : -1, o = h + Math.PI / 2 * m.side; lay(m, p.x + Math.cos(o) * (.38 + s * .09), p.y + Math.sin(o) * (.38 + s * .09), h, s, t + K.late, 90); }
+          // sometimes they go on ahead a few metres and wait: mostly towards the way down, sometimes not (Ric: "Sometimes wrong")
+          if (t > m.ahead) { m.ahead = t + span(K.ahead); ahead(m, p); }
+          if (age > Math.max(K.endMin, life * K.endAt)) m.end = { at: t, a: p.look || 0, n: 0 };
+        } else {
+          m.n = p.steps || 0;
+          // once a visit, his nearest: one scrape of a shovel on stone right behind you, in the dark (and late in a
+          // visit with the light on, still behind you); early, one visit in a few (`first`)
+          const from = m.vary.includes("first") ? .1 : K.scrape;
+          if (!m.scraped && age > life * from && (w.lightOf(p) <= .05 || age > life * .75)) { m.scraped = true; events.push({ type: "thirdscrape", who: p.id, level: 1, x: p.x - Math.cos(p.look) * .6, y: p.y - Math.sin(p.look) * .6 }); }
+        }
       }
     }
+    /* His prints go on ahead and wait. Where: the way down to the crypt seven times in ten (the way he was going when he
+       died), else somewhere the ground already leads, a dead end or wherever the passage runs on. Nothing is put there. */
+    function ahead(m, p) {
+      const l = w.levels[1]; let to = null;
+      if (rnd() < MOBS.third.toward) { let bd = 1e9; for (const o of l.around(p.x, p.y, 120)) if (o.kind === "well" && o.to > 1) { const dd = Math.hypot(o.x - p.x, o.y - p.y); if (dd < bd) { bd = dd; to = [o.x, o.y]; } } }
+      if (!to) to = further(p, p.look + (rnd() - .5) * 3, [6, 12]);
+      if (!to) return;
+      const path = w.route(l, p.x, p.y, to[0], to[1], false, .24, true) || [], pts = [[p.x, p.y], ...path];
+      let gone = 0, n = 0;
+      for (let k = 0; k + 1 < pts.length && gone < MOBS.third.go; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+        for (let s = 1; s < L && gone < MOBS.third.go; s += .36, gone += .36) { const side = n++ % 2 ? 1 : -1; lay(m, x0 + ux * s - uy * side * .1, y0 + uy * s + ux * side * .1, Math.atan2(uy, ux), side, now() + .2 + n * .05, 70); } }
+    }
+
+    /* ---- the Court of Miracles (floor 3; HORROR-2, "The Court of Miracles"). The King of Thunes's subjects. Slumped
+       figures among the bones of the galleries round the crypt, heads down; most are only bones. When they come for you,
+       one has moved: they stand and come on only while your light is not on them (only yours: nobody can be your
+       lookout), a crutch falls each time one is cured, the tin cup rattles nearer while your light is away. Close all
+       round you, your light dies, the begging is at your ear, one small blow lands (Ric: "One small blow"; it never
+       kills), and when the light comes back they are slumped where they were, and there is a sou in your pack. ---- */
+    /* The slumped figures, public (bones are bones to everybody): placed from the fixed ground and the game's number, a
+       cell at a time as somebody comes near it, never by digging the floor for them. */
+    function tickSlumps() {
+      const K = MOBS.court, seen = small.cells || (small.cells = {});
+      for (const p of w.players) {
+        if (p.out || p.dead || p.level !== 2) continue; const d = crownAt(2, 4); if (!d || Math.hypot(p.x - d.x, p.y - d.y) > K.ground + 12) continue;
+        const l = w.levels[2], i0 = Math.floor((p.x - 14) / K.cell), i1 = Math.floor((p.x + 14) / K.cell), j0 = Math.floor((p.y - 14) / K.cell), j1 = Math.floor((p.y + 14) / K.cell);
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const key = i + "," + j; if (seen[key]) continue; seen[key] = 1;
+          if (w.h32(i, j, SEAT + 71 + w.game) > K.share) continue;
+          for (let n = 0; n < 14; n++) { const x = (i + w.h32(i, n, SEAT + 72)) * K.cell, y = (j + w.h32(n, j, SEAT + 73)) * K.cell;
+            if (Math.hypot(x - d.x, y - d.y) > K.ground || (w.inCrypt && w.inCrypt(2, x, y))) continue;
+            const f = l.dist(x, y); if (f < .32 || f > .7) continue;
+            // sitting against the wall, facing out into the passage
+            let best = 0, a = 0; for (let k = 0; k < 12; k++) { const u = k / 12 * 6.283, r = l.ray(x, y, u, 3); if (r > best) { best = r; a = u; } }
+            state.slumps.push({ id: key, level: 2, x, y, a }); break; }
+        }
+      }
+    }
+    function court(p, members) {
+      if (state.court.length || p.level !== 2 || crownTaken()) return false;
+      const K = MOBS.court, d = directorOf(p), near = state.slumps.filter(s => s.level === 2 && Math.hypot(s.x - p.x, s.y - p.y) < K.reach && Math.hypot(s.x - p.x, s.y - p.y) > 2.5);
+      if (near.length < K.figs[0]) return false;
+      near.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y) || (a.id < b.id ? -1 : 1));
+      const v = vary(d, "court"), n = Math.min(near.length, K.figs[0] + Math.floor(rnd() * (K.figs[1] - K.figs[0] + 1)));
+      const figs = near.slice(0, n).map(s => ({ s: s.id, x: s.x, y: s.y, home: [s.x, s.y], a: s.a, up: false, dir: s.a, path: [], gait: 0, think: 0 }));
+      const m = { who: p.id, all: members || null, level: 2, born: now(), until: now() + span(K.life), figs, next: now() + (v.includes("early") ? 1 : span(K.stand)), cup: now() + span(K.cup), end: null, vary: v, off: 0 };
+      // `standing`: one is already up when you come in, the one where you held your light last time if there is one (P6)
+      if (v.includes("standing")) { const h = d.held, f = h ? figs.slice().sort((a, b) => Math.hypot(a.x - h[0], a.y - h[1]) - Math.hypot(b.x - h[0], b.y - h[1]))[0] : figs[figs.length - 1]; f.up = true; }
+      state.court.push(m); events.push({ type: "courtcomes", who: p.id, all: m.all }); return true;
+    }
+    function endCourt(m, ended) {
+      const i = state.court.indexOf(m); if (i < 0) return; state.court.splice(i, 1);
+      if (!ended) return;
+      const q = w.players[m.end.on]; if (!q) return;
+      directorOf(q).ends.court++; w.give(q, "sou"); events.push({ type: "courtend", who: q.id, x: q.x, y: q.y, level: q.level });
+    }
+    function tickCourt(dt) {
+      const K = MOBS.court;
+      for (const m of state.court.slice()) {
+        const t = now(), ids = m.all || [m.who], on = ids.map(i => w.players[i]).filter(q => q && !q.dead && !q.out && q.level === 2);
+        if (m.end) {
+          const q = w.players[m.end.on], e = t - m.end.at;
+          if (q && !m.end.hit && e > K.blowAt) { m.end.hit = true; if (!q.dead) { const f = m.figs[0], a = Math.atan2(q.y - (f ? f.y : q.y + 1), q.x - (f ? f.x : q.x)); w.hurt(q, Math.min(K.harm, Math.max(0, q.hp - .04)), a, "court"); events.push({ type: "courtblow", who: q.id }); } }
+          if (e > K.blind + .2) { for (const f of m.figs) { f.up = false; f.x = f.home[0]; f.y = f.home[1]; } endCourt(m, true); }
+          continue;
+        }
+        if (!on.length || crownTaken() || t > m.until) { endCourt(m, false); continue; }
+        if (!on.some(onCourt)) { m.off += dt; if (m.off > MOBS.third.off) { endCourt(m, false); continue; } } else m.off = 0;
+        // whose light holds them: only yours, alone; anybody's, in the group's version (the lookout: Coil-Head's rule, N10)
+        const watch = m.all ? w.players.filter(q => !q.dead && !q.out && q.level === 2) : on;
+        const lit = f => watch.some(q => w.litBy(q, f.x, f.y) > .03);
+        const l = w.levels[2], v = on[0];
+        for (const f of m.figs) if (lit(f) && f.up) { const d = directorOf(v); d.held = [f.x, f.y]; }
+        // one more stands, somewhere out of the light; each time, a crutch falls (the one hit: N14)
+        if (t > m.next) { m.next = t + span(K.stand); const can = m.figs.filter(f => !f.up && !lit(f)); if (can.length) { const f = can[Math.floor(rnd() * can.length)]; f.up = true; events.push({ type: "crutch", who: m.who, all: m.all, level: 2, x: f.x, y: f.y }); } }
+        // the standing ones come on while no light is on them, and stop the moment one is
+        let close = 0, near = null, nd = 1e9;
+        for (const f of m.figs) { if (!f.up) continue;
+          let tgt = on[0], td = 1e9; for (const q of on) { const dd = Math.hypot(q.x - f.x, q.y - f.y); if (dd < td) { td = dd; tgt = q; } }
+          if (td < K.ring) close++; if (td < nd) { nd = td; near = f; }
+          if (lit(f)) { f.dir = Math.atan2(tgt.y - f.y, tgt.x - f.x); continue; }
+          if (td > K.close) { f.think -= dt; if (f.think <= 0) { f.think = .7; f.path = w.route(l, f.x, f.y, tgt.x, tgt.y, false, .22, true) || []; } step(f, l, dt, K.walk); } }
+        // the tin cup, nearer each time, while your light is away from every one of them (not at all, one visit in a few)
+        if (!m.vary.includes("mute") && near && t > m.cup && !m.figs.some(f => f.up && lit(f))) { m.cup = t + span(K.cup); events.push({ type: "cup", who: m.who, all: m.all, level: 2, x: near.x, y: near.y }); }
+        // close all round you: the end, on whichever of you is nearest them
+        const ups = m.figs.filter(f => f.up).length;
+        if (close >= Math.min(K.round, m.figs.length)) {
+          let q = on[0], qd = 1e9; for (const o of on) { let s = 0; for (const f of m.figs) if (f.up) s += Math.hypot(o.x - f.x, o.y - f.y); if (s < qd) { qd = s; q = o; } }
+          q.dark = t + K.blind; m.end = { at: t, on: q.id, hit: false }; events.push({ type: "courtclose", who: q.id, all: m.all, level: 2, x: q.x, y: q.y }); }
+        void ups;
+      }
+    }
+
+    /* ---- the two things that only happen to a group (HORROR-2's third pass, "What is shared, and what is yours alone").
+       Each needs two or more living players within 15 m of each other on that monster's ground, all of them in Build,
+       happens at most once a game per server, and afterwards all of them go quiet. ---- */
+    function tickGroups(dt) {
+      const K = MOBS.director, t = now();
+      const groupOf = (p, onG) => w.players.filter(q => !q.out && !q.dead && q.level === p.level && onG(q) && Math.hypot(q.x - p.x, q.y - p.y) < K.near);
+      const ready = qs => qs.length >= 2 && qs.every(q => { const d = q.director; return d && d.s === "build" && !mine(q) && !hunting(q) && !holding(q) && below(q); });
+      /* One set too many (the third man): while two or more of you walk together and somebody holds the red candle lit,
+         one more set of fresh green prints than there are of you, a beat behind; then it goes on ahead alone towards the
+         way down and fades. Shackleton, Worsley and Crean each felt one more walking with them. Nobody is hurt. */
+      if (!small.oneset) for (const p of w.players) { if (p.out || p.dead || !onThird(p) || !redLit(p)) continue;
+        const qs = groupOf(p, onThird); if (!ready(qs) || die(p, 20) >= K.oneset * dt) continue;
+        small.oneset = true; const c = mid(qs);
+        state.oneset.push({ level: 1, members: qs.map(q => q.id), born: t, until: t + span(MOBS.third.extra), x: c[0], y: c[1], walked: 0, k: 0, prints: [], phase: "with", gait: 0 });
+        events.push({ type: "oneset", level: 1, x: c[0], y: c[1] }); break; }
+      for (const m of state.oneset.slice()) {
+        const qs = m.members.map(i => w.players[i]).filter(q => q && !q.out && !q.dead && q.level === 1);
+        for (let i = m.prints.length; i--;) if (t - m.prints[i].t > m.prints[i].life) m.prints.splice(i, 1);
+        if (!qs.length || t > m.until + 25) { state.oneset.splice(state.oneset.indexOf(m), 1); continue; }
+        if (m.phase === "with") {
+          const c = mid(qs), dx = c[0] - m.x, dy = c[1] - m.y, dd = Math.hypot(dx, dy);
+          if (dd > .36) { const h = Math.atan2(dy, dx), s = ++m.k % 2 ? 1 : -1, o = h + Math.PI / 2; m.x = c[0]; m.y = c[1]; m.gait += dd;
+            m.prints.push({ x: c[0] - Math.cos(h) * 1.1 + Math.cos(o) * s * .1, y: c[1] - Math.sin(h) * 1.1 + Math.sin(o) * s * .1, a: h, side: s, t: t + .17, life: 60 }); if (m.prints.length > 80) m.prints.shift(); }
+          if (t > m.until) { m.phase = "on"; const l = w.levels[1]; let to = null, bd = 1e9;
+            for (const o of l.around(c[0], c[1], 120)) if (o.kind === "well" && o.to > 1) { const d2 = Math.hypot(o.x - c[0], o.y - c[1]); if (d2 < bd) { bd = d2; to = [o.x, o.y]; } }
+            const path = to ? w.route(l, c[0], c[1], to[0], to[1], false, .24, true) || [] : [], pts = [c, ...path]; let gone = 0, n = 0;
+            for (let k = 0; k + 1 < pts.length && gone < 9; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+              for (let s = 1; s < L && gone < 9; s += .36, gone += .36) { const side = n++ % 2 ? 1 : -1; m.prints.push({ x: x0 + ux * s - uy * side * .1, y: y0 + uy * s + ux * side * .1, a: Math.atan2(uy, ux), side, t: t + n * .45, life: 24 }); } } }
+        }
+      }
+      /* The lookout (the Court): with the group together the Court obeys anybody's light, not only yours, so one of you
+         has to keep a beam on them while the others pass. Alone, only your own light counts. */
+      if (!small.lookout && !state.court.length && !crownTaken()) for (const p of w.players) { if (p.out || p.dead || !onCourt(p)) continue;
+        const qs = groupOf(p, onCourt); if (!ready(qs) || die(p, 21) >= K.lookout * dt) continue;
+        if (court(p, qs.map(q => q.id))) { small.lookout = true; for (const q of qs) { const d = directorOf(q); d.s = "on"; d.at = t; } } break; }
+      for (const m of state.oneset) for (const i of m.members) { const q = w.players[i]; if (q && q.director) { q.director.s = "on"; } }
+    }
+    const mid = qs => { let x = 0, y = 0; for (const q of qs) { x += q.x; y += q.y; } return [x / qs.length, y / qs.length]; };
 
     /* ---- the red one (37): hard to see; mostly a red something at the edge of your light, and it is not there. A real
        look at him (in your light within 4 m) and he holds something out, puts it down and goes, or just runs. When you
@@ -1372,7 +1721,7 @@
             if (!m.rushed) m.keep = Math.max(m.keep, K.rush.from + 1 + (K.start - K.rush.from - 1) * early);
             // the steps start out past him, `from` to twice that off, wherever the passage lets them be heard coming from
             if (!m.rushed && !early) { const at = further(p, Math.atan2(m.y - p.y, m.x - p.x), [K.rush.from, K.rush.from * 2]) || [m.x, m.y]; m.rushed = true; m.ghost = { x: at[0], y: at[1], gait: 0 }; m.gone = w.now() + 1e6; }   // (not Infinity: a save is JSON, where it would come back null)
-            if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null }; p.uneasy.got = true;
+            if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || {}; p.uneasy.got = true;
               // your light goes out as he speaks, and is back a moment later with him gone (Ric, 2026-12-05: "I like your
               // additions"; docs/HORROR.md, "Jump scare, or the voice?"): no face, the dark is the scare
               p.dark = w.now() + K.blind;
@@ -1623,7 +1972,7 @@
       for (const m of state.wax.slice()) tickWax(m, dt);
       for (let L = 1; L < w.levels.length; L++) if (w.players.some(q => q.level === L && !q.out)) claim(L);
       for (const p of w.players) tickInside(p);
-      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickUneasy(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickPoison(); tickLady(dt); tickOperator(dt);
+      tickSeven(dt); tickWalls(dt); tickReader(dt); tickHaunts(dt); tickCataphiles(dt); tickAcolytes(dt); tickAnkou(dt); tickWasher(dt); tickHooded(dt); tickPriest(dt); tickDemon(dt); tickHums(dt); tickSlumps(); tickDirector(dt); tickThird(dt); tickCourt(dt); tickReds(dt); tickWisps(dt); tickBorrowed(dt); tickChoir(dt); tickVoisin(dt); tickPoison(); tickLady(dt); tickOperator(dt);
       for (let i = state.candles.length; i--;) if (t > state.candles[i].gone) state.candles.splice(i, 1);
       for (let i = state.breath.length; i--;) if (t - state.breath[i].t > 2) state.breath.splice(i, 1);
       for (let i = state.chalk.length; i--;) if (t - state.chalk[i].t > 6) state.chalk.splice(i, 1);
@@ -1670,7 +2019,8 @@
       const id = p.id, t = now();
       if (p.held && p.held.by === "mare") unride(p); p.mare = null; p.held = null; p.hum = null; p.poison = null; p.sealed = 0; p.asked = null;
       const cut = (k, f) => { for (let i = state[k].length; i--;) if (f(state[k][i])) state[k].splice(i, 1); };
-      for (const k of ["pieces", "reds", "wisps", "borrowed", "buried", "swallower", "wax"]) cut(k, m => m.who === id);
+      for (const k of ["pieces", "reds", "wisps", "borrowed", "buried", "swallower", "wax", "third"]) cut(k, m => m.who === id);
+      cut("court", m => m.who === id || (m.all && m.all.includes(id))); for (const m of state.oneset) m.members = m.members.filter(i => i !== id);
       cut("mares", m => m.ride === id || m.run === id);
       for (const m of state.cataphiles) if (m.at === id && m.phase === "chase") Object.assign(m, { phase: "walk", t: 0, path: [], at: null, calm: t + MOBS.cataphile.calm });
       for (const m of state.cataphiles) if (m.from === id && m.phase === "flee") Object.assign(m, { phase: "walk", t: 0, path: [], from: null });
@@ -1678,7 +2028,7 @@
       for (const m of [...state.acolytes, ...state.ankou, ...state.operator]) { if (m.prey === id) Object.assign(m, { phase: "walk", t: 0, path: [], prey: null }); if (m.knows) delete m.knows[id]; }
       for (const m of state.washer) if (m.prey === id) Object.assign(m, { phase: "swim", t: 0, prey: null });
       for (const m of state.demon) if (m.prey === id) Object.assign(m, { phase: "down", t: 0, prey: null });
-      p.uneasy = null; p.scare = { due: t + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: {} };
+      p.uneasy = null; p.director = null; p.scare = { due: t + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: {} };
     }
     /* Going in: a minute or so before any of the four can come. */
     function enter(p) { forget(p); p.scare = { due: now() + span(MOBS.first), last: p.scare ? p.scare.last : null, at: -1e9, quiet: p.scare && p.scare.quiet || {} }; for (const k of ["buried", "swallower", "wax"]) for (const m of state[k].filter(m => m.who === p.id)) state[k].splice(state[k].indexOf(m), 1); }
@@ -1710,7 +2060,7 @@
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
     // the Borrowed within r of p and unlit: what makes p's light falter as it goes on (core.js `toggle`)
     const lurking = (p, r) => state.borrowed.some(m => m.who === p.id && !(m.gone > w.now()) && Math.hypot(m.x - p.x, m.y - p.y) < r);
-    return { lurking, soon, forget, rise, king, kingHunt, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p), struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { lurking, soon, forget, rise, king, kingHunt, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : k === "third" ? third(p) : k === "court" ? court(p) : borrowed(p), directorOf, onThird, onCourt, sendAway, slumps: tickSlumps, struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });

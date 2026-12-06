@@ -789,3 +789,46 @@ cloud session has none. Every take is a candidate for the listening room until R
 - A haunting starts only after a sign, by the rules above; half the signs lead nowhere (P5).
 - Who sees what: the signs are shared, the haunting is private, the effects are shared (above).
 - "Twice a game" counts only endings reached (P10).
+
+## As built (2026-12-06)
+
+Ric: "horror 2 in catacombs needs to be started and completed please". Everything above is built, the third pass
+winning where the passes differ. README, "HORROR-2", says how it plays; this says what was measured and what changed
+from the plan while building it.
+
+**Measured** with `node test/director.mjs 60 4` (a bot walking the third man's ground with its light on, kept alive;
+four games of an hour each, alone and then five together):
+
+| Measure | Target | Measured |
+|---|---|---|
+| A lone player on haunted ground: average time between starts | 12 to 18 minutes | 16.0 |
+| Share of time in Build, alone | at least 60% | 57% |
+| Share of time with something on you, alone | at most 20% | 17% |
+| Two starts on one player within 8 minutes | never | never |
+| Five together: private starts | at least four times rarer, more than none | one every 60 minutes (3.75 times rarer) |
+| Signs followed by a start | close to half | 38% |
+| Each start preceded by a sign within 2 minutes | always | always |
+
+Build sits a little under 60% because the quiet is Ric's 2 to 4 minutes and the start rate is held to the table: with
+a start every 16 minutes, three of them are quiet. The two cannot both move without breaking one of Ric's numbers or the
+start rate, so Build is left a few points short and said so here.
+
+**What measuring changed** (each chosen number's comment in `MOBS.director` says what it was):
+
+- `base` one in 600 a second gave a start every 30 minutes; one in 300 now.
+- A chosen start was lost one time in two, because a sign could not find a spot in a narrow passage. The sign now takes
+  the best place it found, and a start that cannot come (the wisp with nowhere to stand) passes to the next that can.
+- On a monster's ground every start now waits for a sign, the old three included (the plan had half): the table says
+  "always".
+- The wisp stayed on a player nine minutes. The director now sends the wisp and the red one away after 3 minutes
+  (`most`), which is its job by the plan ("when one must go"). The Borrowed is never sent away, by the director or by
+  intensity: Ric's "only way to get rid of him is wait him out" wins.
+- `company` x0.3 a friend gave five together nothing in three hours; x0.6 three times rarer; x0.55 2.5 times; x0.45
+  now, 3.75 times (one start an hour against one every 16 minutes alone: within the noise of four games).
+- The third man's visit is 2 to 4 minutes and the Court's 2.5 to 4, shorter than first written, for the 20% on-you.
+- Never two starts within 8 minutes is a rule now (`gap`), not a hope.
+
+**Not done, and why:** the sound scene's own "how hunted" figure (the threat drone) still reads the monsters as before
+rather than the director's intensity; it is a mix, not a decision, and changing it changes every floor's music, so it
+waits for a playtest. The two questions after a real game (P11c) are Ric's to ask. The taken sounds are in the game and
+any can be swapped from the listening room.

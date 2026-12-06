@@ -285,6 +285,26 @@
       oval(.02, 0, .115, .11, HAIRG); oval(.0, 0, .07, .07, [[150, 128, 112], [180, 160, 142], [206, 188, 170]], false); ring(.02, 0, .108, .008, [[150, 118, 40], [196, 160, 64], [230, 200, 110]]);
       return stamp();
     }
+    /* The Court of Miracles (HORROR-2): the King of Thunes's beggars. Slumped against the wall among the bones, knees
+       up, head down on them, a crutch across their feet, rags the colour of the wall; standing, head still bowed, the
+       crutch gone, the tin cup held out in front. */
+    const RAGC = [[46, 38, 30], [72, 60, 46], [98, 84, 64]], GREYC = [[110, 100, 84], [140, 128, 108], [168, 156, 134]], WOODC = [[60, 40, 24], [88, 62, 38], [116, 86, 56]];
+    function beggar(m, light, t) {
+      px.fill(0); dim = light; warm = .7; turn(m.dir || 0);
+      if (!m.up) {
+        cap(.06, -.07, .28, -.08, .055, RAGC); cap(.06, .07, .28, .08, .055, RAGC);   // knees up, shins down to the feet
+        cap(-.1, -.24, .34, .18, .016, WOODC, false);   // the crutch across them
+        oval(-.08, 0, .15, .2, RAGC); for (const e of [-1, 1]) cap(-.05, e * .16, .18, e * .06, .04, RAGC, false);   // arms round the knees
+        oval(.1, 0, .085, .08, GREYC); oval(.08, 0, .07, .065, RAGC, false);   // the head down on them, a hood over it
+        return stamp();
+      }
+      const s = Math.sin((m.gait || 0) * 5);
+      for (const e of [-1, 1]) { const st = s * e * .1; oval(-.02 + st, e * .1, .07, .05, RAGC); }
+      oval(0, 0, .15, .22, RAGC); cap(.02, -.17, .18, -.05, .04, RAGC); cap(.02, .17, .2, .04, .04, RAGC);
+      oval(.23, 0, .045, .045, GREYC); ring(.23, 0, .045, .008, [[90, 86, 80], [130, 126, 118], [170, 166, 156]]);   // the tin cup
+      oval(.05, 0, .09, .085, RAGC); oval(.09, 0, .04, .05, GREYC, false);   // hooded, head bowed: only the top of it
+      return stamp();
+    }
     const PAPERS = [[170, 160, 132], [206, 198, 172], [232, 226, 206]];
     // what comes up out of the pack while he goes through it, in turn: a paper, a tin, the first aid kit, batteries
     /* the carried map as he holds it: ink lines across the sheet (in its own -1..1), and the darker folds */
@@ -508,6 +528,9 @@
       chalk: () => cap(-.04, 0, .04, 0, .011, [[80, 122, 126], [112, 160, 162], [152, 196, 194]]),
       cross: () => { cap(-.12, 0, .12, 0, .018, [[74, 48, 24], [122, 84, 48], [168, 122, 74]]); cap(.04, -.07, .04, .07, .018, [[74, 48, 24], [122, 84, 48], [168, 122, 74]]); },
       totem: () => { box(0, 0, .05, .1, .015, [[58, 52, 40], [94, 84, 66], [133, 122, 98]]); },
+      // what the Court of Miracles and the third man leave you (HORROR-2): a worn copper sou, a clod of wet earth
+      sou: () => { oval(0, 0, .022, .022, [[92, 56, 30], [140, 90, 50], [184, 132, 82]]); },
+      earth: () => { oval(0, 0, .05, .04, [[30, 22, 14], [48, 36, 24], [70, 54, 36]]); oval(.015, -.01, .02, .015, [[60, 50, 40], [84, 72, 58], [110, 96, 80]], false); },
       cup: () => { oval(0, 0, .06, .06, [[140, 104, 30], [196, 156, 54], [236, 206, 110]]); oval(0, 0, .035, .035, [[90, 60, 14], [120, 84, 24], [150, 110, 40]], false); },
       /* the lights and what feeds them, so what the dead leave can be seen where they fell (Ric, 2026-12-05) */
       flashlight: () => { cap(-.09, 0, .05, 0, .022, [[24, 24, 28], [44, 44, 50], [74, 74, 82]]); cap(.06, 0, .085, 0, .03, [[40, 40, 46], [70, 70, 78], [110, 110, 120]]); cap(.09, -.02, .09, .02, .008, [[150, 146, 120], [200, 196, 160], [240, 236, 200]], false); },
@@ -706,7 +729,7 @@
     const tex = (f, cx, cy, r, col, line = true) => { const X = ca * cx - sa * cy, Y = sa * cx + ca * cy; for (let j = Math.max(0, Math.floor((Y - r) / M + N / 2) - 2); j <= Math.min(N - 1, Math.ceil((Y + r) / M + N / 2) + 2); j++) for (let i = Math.max(0, Math.floor((X - r) / M + N / 2) - 2); i <= Math.min(N - 1, Math.ceil((X + r) / M + N / 2) + 2); i++) { const wx = (i + .5 - N / 2) * M, wy = (j + .5 - N / 2) * M, x = ca * wx + sa * wy, y = -sa * wx + ca * wy, d = f(x, y); if (d > M * .5) continue; const c = col(x, y, d); if (c) dot((j * N + i) * 4, line && d > -M * .4 && d <= M * .5 ? OUT : c); } };
     if (root.CatacombsThings) Object.assign(ART, root.CatacombsThings.THINGS({ fill, cap, oval, box, rbox, ring, tex, M }));
     function prop(o, light, t) { const f = ART[o.what]; if (!f) return null; px.fill(0); dim = light; warm = .5; turn(o.a || 0); f(o, t); return stamp(); }
-    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless, singer, voisin, lady, operator, phone, board };
+    return { person, thing, well, item, prop, buried, waxman, seven, bonewalker, reader, beggar, mare, other, acolyte, ankou, ankoucart, washer, hooded, priest, demon, redone, faceless, singer, voisin, lady, operator, phone, board };
   }
   root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M, DRESS, dressed };
 })(self);

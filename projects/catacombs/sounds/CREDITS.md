@@ -372,6 +372,28 @@ rough and cracked like a throat full of grit and dust, slow and breathy, speakin
 hushed, menacing, almost-whisper. Sinister and quietly pleased with itself, a man who has been following someone in the
 dark for a long time. Dry, intimate, no reverb, no theatrical villain growl, no accent.
 
+### HORROR-2: the third man and the Court of Miracles (2026-12-06)
+
+docs/AI-SOUND-BRIEF.md's batch I, for docs/HORROR-2.md (Ric: "good sound which will need to be generated"). The same
+Sound Effects model and plan; each take converted to mono 22.05 kHz WAV, levelled to -18 LUFS with a short fade at the
+end, and the hits (the scrape, the crutch, the blow) trimmed to start on their first sound (N14). Three takes of every
+quiet sign, two of the rest, played without repeating. The begging was checked back with speech-to-text: no words
+(Rule 8). The source MP3s are kept, uncommitted, in `sound-sources/files/elevenlabs/horror2/`.
+
+| Files | Length | Prompt |
+|---|---|---|
+| `tm-shovel-far-1` to `-3.wav` | 5 s | A lone man digging with an old iron spade in loose gravel and limestone rubble, heard far away through solid rock deep underground: four or five uneven strokes, the blade biting grit, gravel sliding off the spade, a long pause, two more strokes. Heavily muffled and dull, as if through metres of stone. No voice, no breathing, no music, no wind, no room echo. Irregular rhythm, never even. |
+| `tm-dig-wall-1` to `-3.wav` | 5 s | Someone digging inside the stone wall right beside the listener, as if tunnelling through the rock a hand's width away: short scraping spade strokes into packed earth and grit, small stones trickling down inside the wall, muffled by limestone but close and intimate. Uneven strokes that stop and start. No voice, no breathing, no music, no room echo. |
+| `tm-scrape-1` to `-3.wav` | 1.5 s | One slow scrape of a rusted iron shovel blade dragged across a limestone floor right behind the listener: harsh grating metal on stone, piercing in the upper mids around 2 to 5 kilohertz, with a dry gritty edge. Starts instantly with no fade in and stops dead. Very close and dry, no room echo, no voice, no music. |
+| `tm-steps-extra-1` to `-2.wav` | 4 s | Heavy old leather work boots walking slowly on gritty stone, five steps, each a fraction of a second late as if following someone, and now and then the faint drag of an iron spade held low touching the floor. Quiet and close, slightly muffled. No voice, no breathing, no music, no room echo. |
+| `tm-earth-pack-1` to `-2.wav` | 1 s | A handful of wet earth and grit dropped into a canvas backpack: a soft heavy pat, then a trickle of fine gravel sliding down inside the fabric. Close, quiet and dry. No voice, no music. |
+| `court-beg-far-1` to `-3.wav` | 5 s | Several old beggars murmuring under their breath somewhere far off along a stone ossuary gallery: low pleading mumbles too faint to make out a single word, cracked old voices overlapping, a dry cough, a wet sniff, a sigh, all dulled by distance and stone. No clear speech, no music, no wind. |
+| `court-cup-1` to `-3.wav` | 2 s | A few old copper coins rattled in a dented tin cup held out by a shaking hand: three short uneven shakes, a thin metallic jingle and the cup's hollow clank, in a dry stone passage some distance behind the listener. No voice, no music, no room echo. |
+| `court-crutch-1` to `-3.wav` | 1.5 s | A heavy old wooden crutch dropped and falling flat onto a stone floor in an empty underground gallery: one sudden hard crack of wood on stone with no fade in, a small bounce and a short clattering roll, then silence. Dry and sharp. No voice, no music. |
+| `court-beg-ear-1` to `-2.wav` | 3 s | Many cracked old voices begging in harsh rasping whispers right at the listener's ear from every side at once: rough and grating, like screams held in the throat, overlapping, desperate and greedy, breath hitting the microphone, no words that can be made out. Very close and dry, ending abruptly. No music, no room echo. |
+| `court-blow-1` to `-2.wav` | 1 s | One dull heavy blow of a wooden crutch striking a man's shoulder in the dark: a thick padded thud with a crack of wood, and the short breath knocked out of him, no words. Sudden, close and dry. No music, no room echo. |
+| `court-coin-pack-1` to `-2.wav` | 1 s | A single small old copper coin dropping into a canvas backpack and clinking once against something metal inside, with a tiny rustle of the fabric. Close and quiet. No voice, no music. |
+
 ### Candidates, not in the game (in `sounds/generated/candidates/`, for the listening room)
 
 | File | Length | Prompt |

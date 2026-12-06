@@ -72,7 +72,7 @@
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
        takes four (the kit, chalk, batteries, matches). A kit, a headlamp and a lantern each keep a place of their
        own: they are each different (papers take none: `tucked`). Matches are one box: more found are put in it. Nothing slows him (Ric: "No"). */
-    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece"],
+    stack: ["cells", "candle", "matches", "oil", "bone", "skull", "can", "bottle", "chalk", "rounds", "piece", "sou", "earth"],   // a sou and wet earth: what the Court and the third man leave (HORROR-2)
     // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
     papers: ["letter", "confession", "note", "scrap", "gmap", "slip"],
     /* Every paper is tucked into the notebook and takes none of the pack's places (Ric, 2026-12-04: "Any papers go in the

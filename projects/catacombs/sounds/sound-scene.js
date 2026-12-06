@@ -239,6 +239,10 @@
       for (const shot of state.shots || []) if (!previous.has(shot)) { const by = shot.who != null && world.players && world.players.find(q => q.id === shot.who), arm = by ? by.arm : "rifle"; point(["pistol", "rifle", "revolver"].includes(arm) ? arm + "-shot" : "gunshot", shot); previous.set(shot, {}); }
       for (const m of state.mares || []) if (m.run === p.id && !m.kill) { const n = Math.floor((time - m.t) / .23), old = previous.get(m); if (!old || n !== old.note) point("mare-step", m); previous.set(m, { note: n }); }
       for (const m of state.wisps || []) if (m.who === p.id && m.phase === "light") { const n = Math.floor(time / .7), old = previous.get(m); if (old && old.note !== n && p.speed > .3) point("wisp-step", m, .45); previous.set(m, { note: n }); }
+      /* The third man digging in the wall beside you (HORROR-2): keeping pace while you move and stopping a beat after
+         you stop, so stopping is how you hear that it was him; silent under the red candle and at his ending. */
+      for (const m of state.third || []) if (m.who === p.id && m.level === p.level) { const old = previous.get(m) || { moved: -1e9 }; if (p.speed > .3) old.moved = time; previous.set(m, old);
+        if (!m.red && !m.end && time - old.moved < .5) loop("tm-dig-wall", { x: m.wx, y: m.wy, level: m.level }, "third:dig", .9); }
       // `mobs.seat()` initializes districts on first call. Never call it from
       // playback: the ritual already leaves this timed cross in public state.
       const ritual = (state.crosses || []).find(c => c.big && c.level === p.level && c.t > time);

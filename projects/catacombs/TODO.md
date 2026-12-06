@@ -53,6 +53,11 @@ and running about does not stop the game"), **a server made on a computer coming
 together"), and **mobs drawn as you**, which was already fixed on 2026-12-03 by the painter's ring of canvases
 (`person2d.js`) and had stayed on this list.
 
+- **`test/walk.test.mjs` is red on main** (CI, 2026-12-06, before HORROR-2 went in): floor 4 has 18 of the Seven's
+  nests, not 26 (floors 2 and 3 have their 26, `MOBS.seven.many`); the Seven by its nest is found already unfolding
+  (`rise`), not asleep, so the four checks after it fail with it (touch him, one cut, La Voisin's poison); and the White
+  Lady's scream does not bring the thing. Not looked into yet: either the ground or the nests changed under the test.
+
 
 - [ ] **The acolyte screams wrong** (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
       super weird … the sound is all fucked up"). That is the acolyte (candles, never attacks). Find which cue played

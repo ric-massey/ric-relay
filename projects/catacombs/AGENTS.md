@@ -22,7 +22,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   (2026-12-06, Ric: "build out the director plan please for both. Call it horror two"). Research N1 to N15 (directors,
   fear, the eerie, sound) after HORROR.md's F1 to F12. Decided by Ric: those monsters belong to ground, not a prize
   ("if I click on some another adventure and I stumble into the areas for these mobs I can get them too"), each has
-  sound, and each player has their own director. Nothing in it is built; ask before each step. The director goes in
+  sound, and each player has their own director. The director goes in
   the rules with `save`/`load`, decides only whether a haunting may start and when one must go, never moves or aims a
   monster, and never runs on a clock a player could learn. Ric's answers to it (same day): the Court can land one
   small blow that never kills, each new monster can end on a player twice a game, the third man's prints are
@@ -35,7 +35,16 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   papers themselves, a table of how strong the evidence is for each change, **the signs are shared, the haunting is
   yours alone, what it does is shared again**, two group-only events ("One set too many", "The lookout"), the director's
   starting numbers (each marked as from a study or chosen, to be set by measuring, never by feel), and the sounds as
-  AI-SOUND-BRIEF.md's batch I. Still nothing built; ask before each step.
+  AI-SOUND-BRIEF.md's batch I. **All of it was built on 2026-12-06** (Ric: "horror 2 in catacombs needs to be started
+  and completed please"; README, "HORROR-2"; HORROR-2.md, "As built"). Rules it leaves: **the director's dice are
+  hashes** (`die`: the time, the player, a key), never `rnd()`, so a director never moves the world's dice; `p.director`
+  is on the player, so it saves with him; **every start on a monster's ground comes after that ground's sign**; a sign
+  is everybody's (`sign`, with `by`), what haunts you is yours alone (`who`, or `all` for the lookout), and the effects
+  (the earth, the sou, the blow) are real and shared; **the Borrowed is never sent away** (`sendAway` skips him: he is
+  waited out); the Court's slumped figures are placed a cell at a time near players from `h32`, **never by digging the
+  floor for them**; the silent twins and the `?director` record are the page's alone, never in the rules or a save.
+  The chosen numbers were set by `node test/director.mjs` (base one in 300 a second, x0.45 for each friend, the wisp
+  and the red one at most 3 minutes, never two starts within 8): change them only by measuring again.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular

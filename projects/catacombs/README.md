@@ -24,7 +24,8 @@ except the ones i said".
   game scarier for Ric to choose from. Design only.
 - **The director, the third man and the Court of Miracles: [docs/HORROR-2.md](docs/HORROR-2.md)**
   (2026-12-06): research on directors, fear, the eerie and sound, and the plan for a director per player and the
-  Crown's two new monsters (the third man on floor 2, the Court on floor 3), with when each sound plays. A plan only.
+  Crown's two new monsters (the third man on floor 2, the Court on floor 3), with when each sound plays. Built on
+  2026-12-06: "HORROR-2" below.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
 terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is
@@ -101,7 +102,7 @@ test/               the suites .github/checks.mjs runs
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
 | `docs/AI-SOUND-BRIEF.md` | the prompts and lengths for generating sounds with ElevenLabs (Ric, 2026-12-04: AI-generated, "not synth"), and how a generated take reaches the listening page as a candidate. Nothing generated is in gameplay |
 | `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt; built 2026-12-04 |
-| `docs/HORROR-2.md` | the second round of horror research (Left 4 Dead's and Alien: Isolation's directors, the NPU-threat test, the dark and startle, the eerie, the statue rule, sound studies) and the plan for a director per player, the third man and the Court of Miracles; a second pass (haunted-house and film studies, reviews) gives eleven changes, P1 to P11, which Ric took, and a third pass backs them with the papers, splits shared from solo, sets the director's numbers and lists the sounds (AI-SOUND-BRIEF.md batch I). Plan only, 2026-12-06 |
+| `docs/HORROR-2.md` | the second round of horror research (Left 4 Dead's and Alien: Isolation's directors, the NPU-threat test, the dark and startle, the eerie, the statue rule, sound studies) and the plan for a director per player, the third man and the Court of Miracles; a second pass (haunted-house and film studies, reviews) gives eleven changes, P1 to P11, which Ric took, and a third pass backs them with the papers, splits shared from solo, sets the director's numbers and lists the sounds (AI-SOUND-BRIEF.md batch I). Built 2026-12-06; its "As built" has the measurements |
 | `docs/MUSIC.md` | research on horror music and when to play it (Alien: Isolation, Dead Space, Resident Evil, Silent Hill, Lethal Company, the fear studies), measured against the game, with seven proposals, all built 2026-12-04 (its "As built") |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its
@@ -121,6 +122,8 @@ Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer |
+| `test/director.test.mjs` | HORROR-2: the third man and the Court to their endings (earth, a sou, one blow that never kills), a save in the middle of each, a sign before every start, a hold, a death, two players. About a minute |
+| `test/director.mjs` | a measurement, run by hand and not in the checks: the director against HORROR-2's targets, alone and five together (minutes between starts, time in each state, signs that led somewhere). A few minutes |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
 | `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
@@ -755,8 +758,8 @@ clock, the first 18 to 22 minutes after going down. Ric's answers, built the sam
   nothing in the world: a piece made there is the piece the game would make, and two copies of a world can have dug
   different pieces and still agree.
 - **What is left of the clock is a rest**: none of the four in the first 45 to 90 s after going down, nor 1.5 to 4
-  minutes after a real scare. The wisp, the Borrowed and the red one keep their own looser clock; it used to stay five
-  minutes clear of the next scare too, which there is no knowing now.
+  minutes after a real scare. The wisp, the Borrowed and the red one are brought by each player's director since 2026-12-06
+  (below, "HORROR-2").
 
 Measured after (`node test/meet.mjs 40`; the walker goes side on through tight ways, as a player can, and the figures
 before were taken again with that same walker): the median wait to the first meeting went from 9.2 to 2.8 minutes on
@@ -1048,8 +1051,8 @@ The ones who come to you alone, each seen by nobody else:
   it waits while you do, and is gone. Any light saves you, and so does somebody near. Otherwise its close-up, and it
   has you. Its three recorded warning notes now sound a second apart: change batteries early and it never comes. It is outside the scare clock; being taken starts it
   again.
-- **The looser clock**: the wisp, the Borrowed and the red one come one at a time, every 20 to 40 minutes, never the same
-  one twice running and never within five minutes of a real scare (`tickUneasy`).
+- **The looser clock** (until 2026-12-06): the wisp, the Borrowed and the red one came one at a time, every 20 to 40
+  minutes, never the same one twice running (`tickUneasy`). Each player's director brings them now (below, "HORROR-2").
 - **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. He keeps just
   behind you, out of the beam, leaving tiny bare footprints beside yours. When you are not looking he takes something
   from the pack (never the light in your hand) and hides it within 30 m in something you can search (`hide` in
@@ -2001,6 +2004,52 @@ going kinda crazy", so his prints stay yours alone):
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
   of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
+
+## HORROR-2: a director for each player, the third man and the Court (2026-12-06)
+
+Ric: "horror 2 in catacombs needs to be started and completed please". Everything in docs/HORROR-2.md, the third pass
+winning where the passes differ. Its "As built" says what was measured and what is still open. The rules are in
+`rules/mobs.js` (`tickDirector`, `tickThird`, `tickSlumps`, `tickCourt`, `tickGroups`), the numbers in `MOBS.director`,
+`MOBS.third` and `MOBS.court`, each marked as Ric's, from a study, or chosen.
+
+- **Each player has a director** (`p.director`, saved with the player). It goes quiet for 2 to 4 minutes after anything
+  happens to you (Ric's numbers), then builds, and while it builds something may start: a chance every second, never a
+  countdown, more likely in the dark, hurt, or after a long wait, and much less likely with friends near (x0.45 for
+  each within 15 m). It never starts one within 8 minutes of the last, sends away whatever keeps you at the top for 24
+  s, and lets the wisp and the red one stay at most 3 minutes. The Borrowed is never sent away: he is waited out. It
+  replaced the slow clock for the wisp, the red one and the Borrowed. Its dice are hashes of the time and the player,
+  so it never spends the world's. A test hold (`p.uneasy = { due: Infinity }`) still switches it off.
+- **Signs, then a start.** On the third man's ground (the plaque on floor 2) a shovel is heard far off through the rock;
+  on the Court's (the galleries round the bone door on floor 3) begging, far down a gallery behind you. Signs are
+  everybody's: anybody near hears them. About half lead to nothing. On a monster's ground every start comes a few
+  seconds after a sign, and sometimes it is the wrong one: a shovel, and the Borrowed comes.
+- **The third man** (`third`): the third gravedigger, never seen. While you move, digging in the wall beside you that
+  stops a beat after you stop. Under the red candle the digging stops, and fresh green prints come beside yours a beat
+  late; now and then they go on ahead a few metres and wait, mostly toward the way down, not always (Ric: "sometimes
+  wrong"). Once a visit a shovel scrapes the floor right behind you in the dark. His ending, the candle still lit: two
+  prints toes to your toes, then one behind you, facing your back, and a handful of wet earth in your pack. He never
+  hurts anybody. Only you see his prints.
+- **The Court of Miracles** (`court`): slumped figures among the bones round the crypt, everybody's, placed a 6 m
+  square at a time as somebody comes near (never by digging the floor for them). When they come for you, one stands and
+  a crutch falls; they come on only while your light is off them, and a tin cup rattles nearer while it is. Close all
+  round you, your light dies, the begging is at your ear, one small blow lands (12, never the last of you: Ric, "One
+  small blow"), and when the light is back they are slumped where they were and a sou is in your pack. Only you see
+  them stand. Not after the crown is taken.
+- **Each visit is different**: one or two changes from that monster's list, never the same set twice in a game, and the
+  digging moves to the side you turned to last time; the Court's first to stand is where you held your light last time.
+- **Twice a game each**, counting only endings reached.
+- **Two things happen only to a group** of two or more together in Build, once a game per server: *One set too many*
+  (under the red candle, one more set of green prints than there are of you, a beat behind, then on ahead alone), and
+  *the lookout* (the Court obeys anybody's light, so one of you has to hold it on them).
+- **With the sound at zero** a sign is seen instead (P4): grit trickling from the wall for the shovel, coins on the floor
+  for the begging or the cup. The page draws these; the world never knows.
+- **`?director`** keeps a record of your own director in the page (`catacombsDirector` in the console), for reading
+  after a game. Never in the rules, never saved.
+- **The sounds** are AI-SOUND-BRIEF.md's batch I, generated (credits in `sounds/CREDITS.md`). The signs are placed by
+  distance like any sound; what haunts you plays only for you.
+
+`node test/director.test.mjs` plays both through to their endings and through a save (in the checks);
+`node test/director.mjs [minutes] [games]` measures the director against the third pass's table, by hand.
 
 ## Stamina, dying, and the eraser (2026-12-03)
 

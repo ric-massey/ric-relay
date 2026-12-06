@@ -489,6 +489,7 @@ const windEl = document.getElementById("wind"), windFill = windEl.firstChild; le
 function windBar(p) { const w = p && !p.dead && !p.out && !p.climb && p.wind != null ? p.wind : 1, r = Math.round(w * 200) / 200;
   if (r !== windShown) { windShown = r; windEl.classList.toggle("on", r < 1); windFill.style.transform = `scaleX(${r})`; }
   if (r < 1 && view.toScreen) { const [x, y] = view.toScreen(p.x, p.y - .62); windEl.style.transform = `translate(${Math.round(x - 15)}px,${Math.round(y - 3)}px)`; } }
+const directorLog = /[?&]director\b/.test(location.search) ? (window.catacombsDirector = []) : null;
 const oopsEl = /[?&]debug\b/.test(location.search) ? document.body.appendChild(Object.assign(document.createElement("pre"), { style: "position:fixed;left:8px;right:8px;top:80px;z-index:99;margin:0;font:12px/1.3 monospace;color:#f88;white-space:pre-wrap;pointer-events:none" })) : null;
 let oopsErr = "", oopsNow = "";
 function oops(e, now) { if (!oopsEl) return; if (now != null) oopsNow = now; else oopsErr = (oopsErr + "\n" + (e && (e.stack || e.message) || e)).slice(-1500); oopsEl.textContent = oopsNow + oopsErr; }
@@ -732,7 +733,7 @@ $("res").onclick = () => go(state === "menu" ? "title" : "play"); $("quit").oncl
 /* What the death screen says did it (2026-12-05, Ric: "make it say something else like relatable to catacombs and say
    something that will let you know what you died by"). The heading is the ossuary's: about six million people lie in
    it. `by` comes on the rules' `killed` event (core.js `hurt`), one word per thing that can kill. */
-const KILLED = { thing: "The thing in the dark found you.", buried: "The buried man caught you.", swallower: "The swallower took you.", wax: "The wax man sealed you in.", seven: "One of the Seven caught you.", king: "The King of Thunes wanted his crown back.", walls: "The dead in the walls reached you.", mare: "The Mare rode you in the dark.", cataphile: "A cataphile beat you to death.", ankou: "The Ankou cut you down.", washer: "The washerwoman held you under.", hooded: "A hooded man shot you.", demon: "The priest's demon caught you.", hums: "You let the humming finish.", choir: "The Choir had you in the dark.", poison: "La Voisin's poison reached your heart.", voisin: "La Voisin took you.", lady: "The White Lady threw you.", operator: "The operator touched you." };
+const KILLED = { thing: "The thing in the dark found you.", buried: "The buried man caught you.", court: "The Court of Miracles.", swallower: "The swallower took you.", wax: "The wax man sealed you in.", seven: "One of the Seven caught you.", king: "The King of Thunes wanted his crown back.", walls: "The dead in the walls reached you.", mare: "The Mare rode you in the dark.", cataphile: "A cataphile beat you to death.", ankou: "The Ankou cut you down.", washer: "The washerwoman held you under.", hooded: "A hooded man shot you.", demon: "The priest's demon caught you.", hums: "You let the humming finish.", choir: "The Choir had you in the dark.", poison: "La Voisin's poison reached your heart.", voisin: "La Voisin took you.", lady: "The White Lady threw you.", operator: "The operator touched you." };
 function killedBy(by) { if (by && by.startsWith("player:")) { const q = world.players.find(o => String(o.id) === by.slice(7)); return `${(q && q.name) || "Another cataphile"} killed you.`; } return KILLED[by] || "Something down here had you."; }
 const lamp = () => act("toggle", [], r => { if (r === "dead") say("The batteries are dead.", 2.5); else if (r === "nomatch") say("You have no matches.", 2.5); else if (r === "dry") say("The lantern is out of oil.", 2.5); else if (r === "lit") say("You strike a match.", 2); });
 /* M opens the map straight away and puts it away again (Ric, 2026-12-04: "when your in game. And you press M. It opens
@@ -791,7 +792,7 @@ let rungTime = 0;
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
 const layOne = () => { if (state !== "play" || papers.showing) return; act("mark", [], w => { if (!w) say("You have nothing to lay down.", 2.5); buttons(); }); };   // the "put" event says where it lies
 const swing = () => { if (state === "play" && !papers.showing) act("swing"); };
-const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds", token: "token", flashlight: "flashlight" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
+const NAMES = { kit: "first aid kit", chalk: "chalk", page: "torn-out page", bone: "bone", skull: "skull", can: "tin can", bottle: "bottle", cup: "gold cup", sou: "sou", earth: "handful of wet earth", cells: "batteries", matches: "matches", cross: "cross", totem: "totem", candle: "candle", oil: "lamp oil", lantern: "oil lantern", headlamp: "headlamp", rounds: "rounds", token: "token", flashlight: "flashlight" }, named = w => world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w, an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s, one = w => ({ cells: "some batteries", matches: "a box of matches", oil: "some lamp oil", chalk: "a stick of chalk", rounds: "some rounds" })[w] || an(named(w));
 const MARK = { arrow: "an arrow", cross: "a cross", circle: "a circle", tally: "a tally" };
 const chalk = () => { if (state !== "play" || papers.showing) return; act("chalk", [], r => { if (r === "none") say("You have no chalk.", 2.5); else if (r === "water") say("The floor's under water. Chalk won't mark it.", 2.5); }); };
 $("tp").onclick = () => go("pause"); $("tl").onclick = lamp; $("tu").onclick = use; $("tm").onclick = pull; $("th").onclick = swing; $("tq").onclick = () => chalk();
@@ -854,10 +855,19 @@ function frame(now) {
   if ((btnAt += dt) > .25) { btnAt = 0; try { buttons(); if (oopsEl) oops(null, `touch ${touch} · ${state} · pack ${papers.showing || "shut"} · out ${!!world.me.out} · Menu ${$("tp").hidden ? "hidden" : "shown at " + ["left", "top", "width"].map(k => Math.round($("tp").getBoundingClientRect()[k])).join(",") + " of " + innerWidth + "x" + innerHeight}`); } catch (e) { oops(e); } }
   const mine = input(); mine.busy = !!papers.showing && papers.showing !== "choose" && papers.showing !== "search"; advance(dt, mine);
   Sounds.active(["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state)); Sounds.scene(world, dt);
+  /* HORROR-2 P11b: ?director keeps a record of your own director over the game, for Ric to read afterwards in the
+     console (`catacombsDirector`): kept by the page only, never in the rules, never saved, never in the fingerprint. */
+  if (directorLog && world.me.director) { const d = world.me.director, last = directorLog[directorLog.length - 1];
+    if (!last || last.s !== d.s || last.what !== d.last) directorLog.push({ at: Math.round(world.time), s: d.s, what: d.last, i: +d.i.toFixed(2), level: world.me.level }); }
   for (const e of world.take()) {
     Sounds.active(["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state)); Sounds.event(e, world);
     if (e.type === "sound") continue;
     if (e.type === "prize" && screens.showing === "prizes") screens.paint();   // somebody else chose
+    /* HORROR-2 P4: with the sound at zero, a sign is seen instead (grit, coins), by whoever would have heard it; the
+       cup and the crutch only by whoever the Court came to. The page's alone: the world never knows. */
+    if (set.volume === 0) { const me = world.me, mine = e.who === me.id || (e.all && e.all.includes(me.id));
+      if (e.type === "sign" && e.level === me.level && Math.hypot(e.x - me.x, e.y - me.y) < (e.what === "shovel" ? 40 : 30)) view.twin(e);
+      else if ((e.type === "cup" || e.type === "crutch") && mine) view.twin({ ...e, what: "beg" }); }
     if (e.who !== world.me.id) continue;
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
     else if (e.type === "killed") { if (state === "pause") go("play"); $("overby").textContent = killedBy(e.by); $("over").classList.add("on"); buttons(); }

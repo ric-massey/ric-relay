@@ -92,6 +92,9 @@
   for (const cue of ["seven-ball", "seven-music"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   GENERATED["seven-screech"] = [1, 2, 3].map(n => `generated/seven-screech-${n}.wav`);
   for (const [cue, n] of Object.entries(REMADE)) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  // HORROR-2 (AI-SOUND-BRIEF.md batch I, 2026-12-06): the third man and the Court of Miracles. Three takes of every
+  // quiet sign, played without repeating, because quiet signs wear off fastest (N26).
+  for (const [cue, n] of Object.entries({ "tm-shovel-far": 3, "tm-dig-wall": 3, "tm-scrape": 3, "tm-steps-extra": 2, "tm-earth-pack": 2, "court-beg-far": 3, "court-cup": 3, "court-crutch": 3, "court-beg-ear": 2, "court-blow": 2, "court-coin-pack": 2 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -137,6 +140,17 @@
   configure("demon-attack", { gain: .65 });
   configure("hall-bell", { own: true, gain: .55, critical: true });
   configure("hurt body-fall choir-scream", { own: true, gain: .65, tail: true, critical: true });
+  // HORROR-2: the signs are shared, heard by whoever is near (a shovel far off carries further than begging); what
+  // haunts you is yours alone (`own`, sent only to you); the scrape sits at 2 to 5 kHz (N13) and is kept there.
+  configure("tm-shovel-far", { far: 40, gain: .5, about: "The third man's sign: a shovel in earth, far off through rock. Shared." });
+  configure("court-beg-far", { far: 30, gain: .45, about: "The Court's sign: begging, wordless, far down a gallery. Shared." });
+  configure("tm-dig-wall", { own: true, far: 6, gain: .5, about: "The third man digging in the wall beside you, keeping pace while you move." });
+  configure("tm-scrape", { own: true, critical: true, far: 4, gain: .8, filter: 5000, about: "One shovel scrape on stone right behind you, once a visit." });
+  configure("tm-steps-extra", { far: 8, gain: .4, about: "One set too many: a fourth set of steps among a group's." });
+  configure("tm-earth-pack court-coin-pack", { own: true, gain: .6, about: "Something put in your pack: wet earth, or a sou." });
+  configure("court-cup court-crutch", { own: true, far: 22, gain: .55 });
+  configure("court-beg-ear", { own: true, critical: true, far: 3, gain: .85, hrtf: true, tail: true, about: "The Court close all round you in the dark, begging at your ear." });
+  configure("court-blow", { own: true, critical: true, gain: .8, tail: true, about: "The Court's one small blow." });
   configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
   configure("acolyte-scream", { far: 40, gain: .65, tail: true });
   // a shot is heard 100 m off (Ric, 2026-12-02, TODO.md 1: stone tunnels carry a pistol's 160 dB further than open air)
@@ -301,6 +315,18 @@
       // "I got you", then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
       if (e.type === "igotyou") { if (e.who !== p.id) return; play("borrowed-got", p.x, p.y, p.level);
         const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms); at(1500, "pack-open", .8); at(2100, "paper-fold", .9); at(2900, "pack-close", .8); return; }
+      // HORROR-2: a sign is heard by all near it; the haunting's own sounds only by whoever it is on (`all` for a
+      // lookout's court, which is on the whole group)
+      if (e.type === "sign") { play(e.what === "shovel" ? "tm-shovel-far" : "court-beg-far", e.x, e.y, e.level); return; }
+      if (e.type === "oneset") { [0, 520, 1040, 1560].forEach(t => later(t, () => play("tm-steps-extra", e.x, e.y, e.level))); return; }
+      { const mine = e.who === p.id || (e.all && e.all.includes(p.id));
+        if (e.type === "cup") { if (mine) play("court-cup", e.x, e.y, e.level); return; }
+        if (e.type === "crutch") { if (mine) play("court-crutch", e.x, e.y, e.level); return; }
+        if (e.type === "courtclose") { if (mine) play("court-beg-ear", p.x + .4, p.y, p.level); return; }
+        if (e.type === "courtblow") { if (mine) play("court-blow", p.x, p.y, p.level); return; }
+        if (e.type === "courtend") { if (e.who === p.id) later(1800, () => play("court-coin-pack", p.x, p.y, p.level)); return; }
+        if (e.type === "thirdscrape") { if (mine) play("tm-scrape", e.x, e.y, e.level); return; }
+        if (e.type === "thirdend") { if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level)); return; } }
       if (e.type === "sound") { if (e.who == null ? !cue.own : e.who === p.id) play(e.name, e.x, e.y, e.level); return; }
       if (e.type === "step") {
         const actor = world.players.find(p => p.id === e.who);
