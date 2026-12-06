@@ -198,9 +198,9 @@ All ten suites run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are se
   pack, the search, the notebook and the sketchbook take the height that frees (the block at the end of the page's
   style). Either way up: the papers' tabs are one row that scrolls sideways instead of rows climbing off the top, the
   Controls list puts each line under its name, the sketchbook's tools beside a letter are one scrolling row, and the
-  notebook no longer brings the keyboard up by itself on a phone (tap the page to write). **There is no "← Ric's Terminal"
-  button in the game at all** (Ric, the same day: "should only be on the home page not in the game"): it had sat on the
-  title's words on its side, on the in-game menu and on the entrance map. The page does not load `relay-return.js`. The touch Controls list said to drag things off the
+  notebook no longer brings the keyboard up by itself on a phone (tap the page to write). **The "← Ric's Terminal"
+  button shows on the title screen only** (Ric: "I wanted it on just the title screen"): it had sat on the title's words on its side, on the in-game menu and on the
+  entrance map, and every screen past the title has its own Back. The touch Controls list said to drag things off the
   pack, which stopped being true when nothing was dragged; it says Use, Drop or Inspect now, and the chalk hint says
   "tap Chalk" on a phone instead of "press  facing a wall".
 - The sketchbook's page is fitted inside its box, so a mark is placed against the page itself, not the box;

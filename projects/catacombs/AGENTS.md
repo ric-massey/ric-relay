@@ -11,9 +11,6 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   `latest.js`. Typing `catacombs` in the terminal opens it, undocumented, like `hermiscus`. One sheet
   of the real Paris catacombs, life size, in a quarry of four floors and about 100 km of tunnel.
 - **Ric is particular about it: ask before making.**
-- **No "← Ric's Terminal" control anywhere in the game**, title screen included (2026-12-06, Ric: "should only be on
-  the home page not in the game"). `index.html` does not load `relay-return.js`; the site-wide rule that every project
-  carries one does not apply here.
 - **`TODO.md` is his to-do list, with a Bugs section**: add found bugs there.
 - Folders by job: `rules/` (Node and browser, draw nothing), `map/` (generated), `draw/`, `sounds/`,
   `tools/` (offline builders), `docs/`; the README's "Files" maps every one. **The rules (`core.js`)
