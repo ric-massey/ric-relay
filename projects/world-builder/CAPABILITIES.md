@@ -1072,6 +1072,11 @@ faked."*)
   nothing).
 - **Faction and village views:** government, land holdings and how unequal they are, know-how known,
   findable and lost.
+- **The story (the page, not the engine; 2026-11-28):** the keeper keeps its own copy of every event
+  worth telling (weight 1.5 and up, plus famines, riots, revolutions, new leaders, places founded or
+  abandoned, peoples gone), up to 6,000, beyond the engine's 400; the Story tab tells it by season with
+  each moment's reason and chain of causes, and copies it as text. The keeper can also pause the clock,
+  or slow it to 1×, the moment something big begins (weight 3.5 and up, a famine, a revolution).
 
 ### 34. Speed: short cuts that change nothing
 - **No upper limit** on people. The engine runs in a Web Worker and sends the page only what it

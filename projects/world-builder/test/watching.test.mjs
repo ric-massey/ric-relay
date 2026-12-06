@@ -112,6 +112,20 @@ r = runTo();
 assert.equal(r.why, "pin"); assert.ok([0, 1, 2].includes(r.event.f), "stopped for news of a pinned people");
 k.host.receive({ t: "pins", list: [], pause: false });
 
+// 8. The Story (2026-11-28): the keeper's long copy of what is worth telling, sent only once.
+{
+  const st = k.ask({ t: "pane", tab: "story", seq: 9, q: { since: -1 } });
+  assert.ok(Array.isArray(st.story) && st.story.length > 0, "the story has something in it after a year and more");
+  for (let i = 1; i < st.story.length; i++) assert.ok(st.story[i].id > st.story[i - 1].id, "the story is in the order it happened");
+  const told = new Set(st.story.map(e => e.id));
+  for (const e of w.events) if (e.weight >= 1.5) assert.ok(told.has(e.id), "everything worth telling that the engine still holds is in the story: " + e.text);
+  assert.ok(Array.isArray(st.wars) && Array.isArray(st.factions) && st.days === w.days, "where things stand now comes with it");
+  const again = k.ask({ t: "pane", tab: "story", seq: 10, q: { since: st.story[st.story.length - 1].id } });
+  assert.equal(again.story.length, 0, "what the page already has is not sent again");
+  const gone = k.ask({ t: "pane", tab: "look", seq: 11, picked: { event: st.story[0].id } });
+  assert.notEqual(gone.thing && gone.thing.gone, true, "the oldest moment of the story can still be opened");
+}
+
 // 1. The same world, unwatched, at the same moment.
 // The keeper's orders happened at a moment; replay them at that moment.
 const at = rules.actions[0].day;
@@ -120,6 +134,30 @@ fresh.advance(at * DAY, true);
 fresh.set("winter", 0.8); fresh.rule(1, true); fresh.order(1, { tax: fresh.factions[1].yours.tax + 0.02 });
 fresh.advance(w.days * DAY - at * DAY, true);
 assert.equal(fingerprint(fresh), fingerprint(w), "a world watched every way is the world unwatched");
+
+// 9. When something big begins (2026-11-28): the keeper pauses on it, or slows to 1×, and the
+//    world it stopped is the world that never stopped.
+{
+  const WAR = { people: 120, seed: 3, map: 9, factions: 3, war: true, aggression: 1 };
+  const t3 = keeper(); t3.ask({ t: "start", values: WAR }); const w3 = t3.host.world;
+  const big = e => e.weight >= 3.5 || e.kind === "famine" || e.kind === "revolution";
+  t3.host.receive({ t: "clock", rate: 1000, stopOn: "pause" });
+  let hit = null;
+  for (let n = 0; n < 6000 && !hit; n++) { t3.out.length = 0; t3.host.run(0.1, 40); hit = t3.out.find(m => m.t === "reached"); }
+  assert.ok(hit, "something big began within the run");
+  assert.equal(hit.why, "big"); assert.ok(big(hit.event), "it stopped for a big event: " + hit.event.text);
+  assert.ok(w3.events.some(e => e.id === hit.event.id), "the event is the world's own");
+  assert.equal(t3.host.run(0.1, 40), false, "and stays stopped");
+  const stoppedAt = w3.days;
+  t3.host.receive({ t: "clock", paused: false, rate: 1000, stopOn: "slow" });
+  let slowed = null;
+  for (let n = 0; n < 6000 && !slowed; n++) { t3.out.length = 0; t3.host.run(0.1, 40); slowed = t3.out.find(m => m.t === "slowed"); }
+  if (slowed) { assert.equal(slowed.rate, 1); assert.ok(big(slowed.event), "slowed for a big event"); }
+  else console.log("  (no second big event within the run; the slowing was not seen)");
+  const alone = People.create(WAR); alone.advance(w3.days * DAY, true);
+  assert.ok(w3.days >= stoppedAt);
+  assert.equal(fingerprint(alone), fingerprint(w3), "a world stopped for its big events is the world that ran on");
+}
 
 // 5. Taps: a house, a field, the land.
 {

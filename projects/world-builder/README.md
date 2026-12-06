@@ -5517,6 +5517,45 @@ from square middle to square middle, rivers and lakes with right angles), and th
 calm — after two and a half years no war, nobody hungry, 267 days of food a head. Catastrophes are
 TODO 17 and 18.
 
+### The Story tab, and stopping when something big begins (2026-11-28)
+
+Ric, asked whether he watches as a gamer or an analyst: "When I watch I get bored. Speed it up. Try to
+pause it in a war. Miss it. Then speed it up. Save the file send it to an llm and ask it what
+happened", then "I want the ui to be able to show the story anyway that works". Two things he was doing
+by hand are now the page's. Page and keeper only; the engine is untouched, and
+`test/watching.test.mjs` (sections 8 and 9) holds a world read and stopped this way equal to the world
+unwatched.
+
+- **When something big begins, the world stops there** (⋯ → "When something big begins": *Pause and
+  show me*, the default; *Slow to 1× and show me*; *Keep going*; remembered in this browser as
+  `wb:stopOn`). Big is what the engine weighs 3.5 and up — a war declared or joined, a peace, a village
+  taken, a leader thrown out, a breakaway, a people submitting or gone — plus a famine and a
+  revolution. The keeper checks after each slice of time it hands the engine, so Max cannot run past
+  one; the map goes to the place and the headline says what began. On seed 11's default world that is
+  three stops in three years (all wars, in year 3), so it does not nag.
+- **The Story tab** (between Overview and People): where things stand now in a few sentences — the
+  season, how many people, every war with how long and how many dead, every famine, siege and spreading
+  sickness — then the world's history as **chapters, one a season, newest first**. A chapter opens with
+  a line of what happened in it ("War · an alliance · a dry year"), then what began or ended in it in
+  bold, each with "because …" where the engine's reason reads as words and **"How it came to this"**,
+  the engine's chain of causes (`after`); then the rest weighed 2.5 and up; the everyday folded under
+  "N smaller things". A row of peoples filters it to one people's story (by faction, or by being named).
+- **The keeper keeps the story longer than the engine does.** The engine holds 400 events and drops
+  the least important first, so a long run at Max forgot its own beginning — which is why an LLM given
+  an export saw so little. `people-host.js` copies everything weighed 1.5 and up (and every famine,
+  riot, revolution, new leader, place founded or abandoned, people gone) as it is written, to 6,000;
+  past that the least important of the older ones goes first. It is sent to the page only by what is
+  new since the newest id the page holds, so a long story crosses once. An event dropped by the engine
+  can still be opened from the story.
+- **Copy the story as text** puts the whole of it on the clipboard: the seed, where things stand, then
+  every chapter, every moment with its reason and its chain. That is the thing he was pasting into an
+  LLM, without the dropped beginning. It is not a save (TODO 19 and 21h): it cannot bring a world back.
+
+Not done: the story is told from what the engine writes down, and the engine still does not record
+which people an event is about (TODO 21f), so a person's story is the news that names them. There is no
+summary in prose of a whole war from start to end; a war's chapters are where its parts are. The
+default world is calm for its first two years, and that is the world, not the page (TODO 17 and 18).
+
 ## Not done
 
 - The front door and `latest.js`, as above.
