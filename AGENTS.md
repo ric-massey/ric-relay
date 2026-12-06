@@ -971,7 +971,11 @@ nobody had linked was a page nobody could find.
   **The wisp and the red one are remade in HORROR-2 too** (Ric: they "need modified to actually be scary … if they are
   going to be used"; plan only, build step 2b): the wisp is a friend's light that is not a friend, with your own steps
   in step with you, no reward at the end, and an ending in white, not dark; the red one opens your pack behind you while
-  you read or search, takes nothing you need, and leaves a milk tooth. Their sounds are AI-SOUND-BRIEF.md's batch J.
+  you read or search, takes nothing you need, and leaves a milk tooth; open the pack while he is in it and his small red
+  hand whips out (Ric chose the hand), and on his second visit his smiling face slides past behind the pack. Their
+  sounds are AI-SOUND-BRIEF.md's batch J. **HORROR-2's "Made well" is the bar** (Ric: "very good polish … very
+  creepy"): drawn in the pack's own pixels and lit by its light, animated frame by frame and baked like the close-ups,
+  and mocked up for Ric (`docs/mockups/catacombs/red-one.html`) before anything is built.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular

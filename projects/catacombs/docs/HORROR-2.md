@@ -398,6 +398,8 @@ And for every sound of both:
    ground), his visit in `mobs.js`, the fresh prints beside the red candle's old ones, the sounds read by
    `sound-scene.js`. Tests as the Borrowed's.
 2b. **The wisp and the red one remade** ("The wisp and the red one, made frightening", at the end of this file).
+    The hand, the face, the wisp's turn and its white are mocked up first and shown to Ric, and nothing of them is
+    built until he says the mockup is right ("Made well").
 3. **The Court of Miracles.** Their ground on floor 3, the slumped figures among the bone heaps (placed from the fixed
    ground and the seed, never by digging the floor), the statue rule read from your own beam only, the coin.
 4. **The sounds**, generated and put in the listening room for Ric.
@@ -914,23 +916,24 @@ comes when your attention is somewhere else.
    you read. They go off into the dark. At most a red smear at the very edge of your beam, gone as you look.
    **Or open your pack** (Ric, 2026-12-06: "what if when you open your pack for the red one you see his hand ot rail or
    something move really fast out of your pack"). Hearing your own pack unzipped, the first thing a player does is
-   open it to look. If he is still in it, then as the pack opens on the screen, **his thin red tail whips out over the
-   lip of the pack and is gone**, in about a fifth of a second, with a quick rasp of canvas. So fast you are not sure
-   what you saw: a tail, a hand, something red. Why it works:
+   open it to look. If he is still in it, then as the pack opens on the screen, **his small red hand whips out of the
+   pack, over its far lip, and is gone**, in about a fifth of a second, with a quick rasp of canvas. So fast you are
+   not sure what you saw. **The hand, not the tail** (Ric, 2026-12-06: "make sure the hand needs to have very good
+   polish and look like it belings there"). Why it works:
    - **The player brought it on themselves** ("show it when the player chose to look", above): the zip asks a question
      and opening the pack answers it, a moment too late.
    - **It breaks a safe place.** The pack screen is where a player stops watching the world, the one place nothing has
      ever happened to them; HORROR.md's lesson is to let a place be trusted and then break it. After this, opening the
      pack is never quite safe again for the rest of the game, without anything more having to happen.
-   - **A part, not the whole** (N22, F4: keep it vague): a tail is enough for the mind to fill in the rest. His design
-     already has one (knee-high, red all over, big ears, horn stubs, yellow eyes, "a thin tail").
+   - **A part, not the whole** (N22, F4: keep it vague): a hand is enough for the mind to fill in the rest, and it is
+     the part that was touching your things. A hand is also the most human part of him, which is what makes it worse:
+     it is a child's size and nearly a child's shape, and it is red (N36: what is wrong is what makes it eerie).
    - **The one sudden hit** of this step (N14), and it lands on the body's guarded space: your own pack, on your back
      (N33).
    - **It works with the sound off** (P4): a muted player sees what a listening player heard.
-   Which part shows is open: the tail (*recommended*, his own, and less human) or his small red hand (more intimate,
-   more like a person). It is drawn only by the page, from what the rules already know (that he is at your pack, and
-   until when), so it changes nothing in the world and nothing in the multiplayer sync. It shows once a visit at most,
-   and only if you open the pack while he is there.
+   It is drawn only by the page, from what the rules already know (that he is at your pack, and until when), so it
+   changes nothing in the world and nothing in the multiplayer sync. It shows once a visit at most, and only if you
+   open the pack while he is there. How it must look is in "Made well", below.
 4. **What it took, and what it left.** It takes one small thing you are not using, never a light, a battery, a match,
    a weapon, a crown piece or a paper, and it does not hide it in a box: it sets it down in the middle of the way
    ahead of you, neatly, where your light will find it, with its tiny prints facing it. And something has been put
@@ -938,14 +941,83 @@ comes when your attention is somewhere else.
    it take, or give? (N32.) Nothing to search for, so nothing to be annoyed by.
 5. **The second time, the end (N11).** You are busy again, and the zip goes again, and this time it does not stop:
    small hands **inside** your pack, rummaging, right behind you, and quick shallow breathing at the height of your
-   waist. Turn, and your light catches it, the first and only time: something small and red, crouched at your feet,
-   its face turned up to you. It bolts at four times your speed (kept) with a patter of bare feet, and is gone. The
-   tooth is in your pack. Then Quiet.
+   waist. Then one of two things, whichever the player does:
+   - **Turn**, and your light catches him, the first and only time in the world: something small and red, crouched at
+     your feet, its face turned up to you, smiling. It bolts at four times your speed (kept) with a patter of bare feet,
+     and is gone.
+   - **Or open your pack** (Ric, 2026-12-06: "even maybe at somepoint seeing his face move quickly behind your
+     backpack. his face should be creepy and smiling"). This time it is not a hand. As the pack opens, **his face slides
+     past behind it**, from one side to the other in about a third of a second, low, only the top of the head, the
+     yellow eyes and the smile showing over the pack's far edge, the eyes on you the whole way across. Then the patter
+     of bare feet running off. Visit one showed a part; visit two shows the face. That is the order on purpose: hold
+     back what he is, and show it once, at the end, on the peak (N11, N22).
+   The tooth is in your pack. Then Quiet.
+
+   **The smile.** Wide, closed at first and then open, too many small teeth, and **one gap where a milk tooth is
+   missing**, the one in your pack (so a player who looks closely learns whose tooth it was, and nobody is told). The
+   eyes do not smile with the mouth: wide open, round, unblinking, the yellow catching your light. A friendly face with
+   the eyes wrong is the uncanny at its plainest (N36: what is wrong in a face, the eyes above all), and a smile leaves
+   you not knowing what he wants (N32). It is a design choice built on those two, not a tested one.
 
 **Its rules.** It never hurts you and cannot be caught or hit (kept). It is real for everybody (kept), so a friend
 watching you read may see a small red thing at your back, if they are quick (P8). The holding-out and putting-down,
 and the hiding in boxes, go. Ends twice a game, like the others. It comes only from the director, on its ground of
 floors 2 to 4, as today.
+
+### Made well: the bar for how they look and sound
+
+Ric (2026-12-06): "make sure the hand needs to have very good polish and look like it belings there … his face should
+be creepy and smiling all polished and looks very good and very creepy", and the same for the rest of the wisp and the
+red one. A scare that looks cheap is not a scare: a player who sees a clumsy drawing laughs, and the laugh is the end of
+it. That is a judgement, not a finding, and no study is claimed for it. So every part of these two that is seen or heard has to meet this bar before it goes into a game.
+
+**It belongs to the game's own pictures.**
+- **The hand and the face are drawn in the pack's pixels**, on the pack's own grid (`pics.bag` in `draw/papers.js` is
+  190 by 150 pixels, shown with `image-rendering: pixelated`), never smooth vector art and never a different pixel size
+  laid over it. Same rule the crown follows ("keep it in the game's pixels").
+- **His colours are the mockup's**, the reds of `characters.html` (n 37: red all over, big ears, horn stubs, yellow
+  eyes), shaded with the pack's dark-to-light steps, so he looks made by the same hand as the pack he is in.
+- **He is lit like the pack is lit.** The pack's dark falls on him: in a dim light he is mostly shadow, and what shows
+  is what light would catch first, the yellow of the eyes, the wet of the teeth, the knuckles on the lip. With your
+  light off (the pack's `unlit` look) only the eyes show. Nothing about him glows.
+- **The pack is drawn over him where he is behind it** and under him where he is in it: his fingers go over the lip,
+  the face goes behind the far edge, so he is in the pack's space, not pasted on top of it.
+
+**It moves like a living thing.**
+- **Animated frame by frame, at the game's pixel size, drawn once ahead of time** like the close-ups (`draw/closeup.js`
+  plays sheets made by `make-closeups.mjs`), so a slow phone shows it as smoothly as a fast computer and it never
+  waits for a frame to be drawn.
+- **The hand**: about six frames over a fifth of a second. Fingers splayed on something in the pack, a snatch that
+  closes them, the wrist pulling up and over the far lip with the canvas dragged a pixel by it, the last fingertips
+  catching on the lip for one frame and slipping off. Fast out, never fast in: it is leaving, you did not see it come.
+  Fingers a little too long for a child's, thin, with dark nails.
+- **The face**: about ten frames over a third of a second, the head moving on a curve (lower at the ends, as if he is
+  crouching and running), the eyes fixed on the player while the head moves, so they turn in their sockets. The mouth
+  opens in the middle of the pass. The last frame is the empty edge of the pack.
+- **The flap and the things in the pack answer him**: they shift a pixel as the hand leaves and are still afterwards.
+  What he touched is what moved.
+
+**It is timed with its sound.** The hand's rasp and the face's patter start on the first frame of the picture, not
+after it (N14: an instant onset), and are cut with the picture, not left ringing.
+
+**It obeys the close-up setting.** Full plays it; Still picture holds the one frame that shows the most (the hand on
+the lip; the face in the middle with the mouth open); Off shows nothing but the sound still plays. A device that asks
+for less motion starts on Still, as with the close-ups.
+
+**Everything else in these two, to the same bar:**
+- The wisp's beam is **drawn by the same code as a player's beam**, or it gives itself away. Its walk sways the beam
+  the way a real player's does.
+- The double is **`paint.faceless` in your own clothes, pack and cap**, already the game's; where its face should be is
+  dark, and its own light is what turns the screen white.
+- The footprints, the wisp's and the red one's, are **the game's own footprint marks**, the size of the feet that made
+  them, fading as other prints fade.
+- **Every sound is chosen by Ric in the listening room**, from batch J's takes, levelled with the game's own sounds,
+  before it is wired.
+
+**How it gets made, and checked.** First a mockup page, `docs/mockups/catacombs/red-one.html`, that plays the hand and
+the face over the real pack picture, at the three screen shapes, lit and dim and unlit, at full speed and slowed down,
+with Still and Off. Ric looks at it and says yes or what is wrong, as the close-ups were made. Only then is it baked
+into sheets and built. The wisp's turn and white get the same mockup treatment.
 
 ### How well this is backed
 
@@ -959,7 +1031,9 @@ floors 2 to 4, as today.
 | The red one in your pack, behind you | N33, N15 | Moderate |
 | Coming when you are busy | N25 (dread is attention to what is coming), N32 | Reasoned |
 | Taking nothing you need | Ric ("annoying"), N32 | Ric's own report |
-| The tail out of your pack (Ric's idea) | the player chose to look, HORROR.md's broken trusted place, N22, N14, N33, P4 | Moderate: each part is backed, the whole is untested |
+| The hand out of your pack (Ric's idea) | the player chose to look, HORROR.md's broken trusted place, N22, N14, N33, N36, P4 | Moderate: each part is backed, the whole is untested |
+| His face passing behind the pack, smiling (Ric's idea) | N11 (end on the peak), N22 (show it once, late), N32, N36 | Moderate for the timing; the smile is a design choice |
+| The polish bar | no study; a clumsy picture invites a laugh | Ric's call |
 | The giggle | N38 | Weak: practice, not a study |
 
 ### Sounds

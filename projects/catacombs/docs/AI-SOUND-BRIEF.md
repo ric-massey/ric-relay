@@ -277,7 +277,8 @@ begging is murmured, never words that can be made out.
 For [HORROR-2.md](HORROR-2.md), "The wisp and the red one, made frightening" (2026-12-06; Ric: "sounds built for
 them"). Same rules as batch I. The wisp's footsteps are **not** generated: they are the player's own footstep sounds
 played in step with them, which is the point. `wisp-turns` replaces today's take. The giggle is a child's laugh, no
-words (rule 8).
+words (rule 8). The hand and the face are pictures first: their sounds start on the picture's first frame (HORROR-2,
+"Made well").
 
 | Cue | Length | Prompt | Hangs on |
 |---|---|---|---|
@@ -290,7 +291,8 @@ words (rule 8).
 | `red-rummage` | 4 s, 2 takes | Small hands rummaging inside an open canvas backpack right behind the listener: things inside shifted and knocking softly, a tin, a candle stub, cloth, paper rustling, quick and nervous, stopping and starting. Very close and dry, at waist height. No voice, no music, no room echo. | the second visit, the end |
 | `red-breath` | 3 s, 2 takes | Quick shallow breathing of a small child very close behind the listener at waist height, through the mouth, excited and secretive, a faint wet catch in the throat, uneven. Intimate and dry. No words, no giggle, no music, no room echo. | the second visit, with the rummaging |
 | `red-bolt` | 2 s, 3 takes | Small bare feet sprinting away impossibly fast over gritty stone from right beside the listener into a long tunnel: a burst of rapid slapping steps that starts instantly at full speed and races off into the distance, fading within two seconds. Dry, no voice, no music. | the one look, as it runs |
-| `red-tail-out` | 1 s, 3 takes | Something small and quick whipping out of the mouth of an open canvas backpack right in front of the listener: one fast dry rasp of skin against coarse canvas and a flick of the flap, starting instantly and over in a fraction of a second, then nothing. Very close and dry. No voice, no squeak, no music, no room echo. | the tail whipping out as you open your pack (Ric's idea) |
+| `red-hand-out` | 1 s, 3 takes | A small hand snatching something and whipping up out of the mouth of an open canvas backpack right in front of the listener: the tiny knock of an object in the pack, then one fast dry rasp of skin and fingernails dragged over coarse canvas and the flick of the flap, starting instantly and over in a fraction of a second, then nothing. Very close and dry. No voice, no squeak, no music, no room echo. | his hand whipping out as you open your pack (Ric's idea; the picture and the sound start on the same frame) |
+| `red-face-pass` | 1.5 s, 3 takes | Something small crouched behind an open canvas backpack darting past it from one side to the other: a quick scuff of bare feet and knees on gritty stone, a brush of skin against the canvas, and one held breath let out through the nose through a smile, like a giggle kept in, then small bare feet running off fast. Very close, dry and intimate. No words, no music, no room echo. | his face sliding past behind your pack, the second visit (Ric's idea) |
 | `red-tooth` | 1 s, 2 takes | A single small milk tooth dropped into a canvas backpack and clicking once against a tin inside, a tiny hard bony tick, with the faintest rustle of fabric. Very close and quiet. No voice, no music. | the tooth found in your pack |
 
 ## Batch H (only if Ric asks): music for leaving
