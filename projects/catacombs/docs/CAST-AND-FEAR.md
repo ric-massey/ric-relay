@@ -207,8 +207,17 @@ Why wisp may be scary. But very weak."
 
 So the bar for the Crown's cast is **as frightening as the Borrowed**, and taking someone from the existing
 cast does not clear it on its own. What is left is new monsters built for the Crown, or the wisp made
-stronger; the conversation goes on from there. Whether "on the 2nd floor" means he only *starts* there or
-never leaves it is still open.
+stronger; the conversation goes on from there.
+
+**Decided the same day:** "on the 2nd floor" means the Borrowed **starts** on floor 2 and still follows you
+down to floors 3 and 4, as he does now, so the only way to lose him is still to wait him out or go up to
+floor 1 (Ric chose (a) of the two).
+
+Two new monsters were offered for the rest of the Crown's cast, neither chosen yet: **the third man** (the
+gravedigger who died below; once his map piece is taken, the red candle shows a second set of fresh green
+prints walking beside yours, so you choose when to look; he could be what the wisp was trying to be) and
+**the Court of Miracles** (the King of Thunes's beggars, who were "cured" at night: slumped figures against
+the walls that pass for bones, and move only while no light is on them).
 
 ## Still to decide
 
