@@ -168,6 +168,8 @@ splits the group.
 - Persistence across games is decided (above); how long it lasts, and whether he ever forgets a
   player, is not.
 - How he chooses a target or reacts when several players approach and retreat differently.
+- Whether he replaces the wisp, which already leads players off and is beaten by not following
+  (`docs/CAST-AND-FEAR.md`, point 4), or how the two are kept clearly different.
 - Whether other mobs eventually adapt too. Ric requested learning from their encounters;
   changing those mobs' own behavior is a separate decision.
 

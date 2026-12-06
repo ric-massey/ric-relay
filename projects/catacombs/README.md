@@ -19,6 +19,9 @@ except the ones i said".
   design brief for a boy who tests voices and learns from encounters with him and other mobs,
   using pursuit or retreat to lead a player toward a room of children. His memory lasts across
   games and ignoring him is the escape (decided the same day). Design only.
+- **The cast, measured against the Borrowed: [docs/CAST-AND-FEAR.md](docs/CAST-AND-FEAR.md)** (2026-12-06):
+  every monster scored on what makes the Borrowed frightening, what that shows, and ideas to make the
+  game scarier for Ric to choose from. Design only.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
 terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is
@@ -88,6 +91,7 @@ test/               the suites .github/checks.mjs runs
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
+| `docs/CAST-AND-FEAR.md` | every monster scored against what makes the Borrowed frightening, a way to use the floors, and ideas to make it scarier. Design only, 2026-12-06 |
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |

@@ -937,6 +937,9 @@ nobody had linked was a page nobody could find.
   them toward a room of children. Design only. Decided the same day: his memory lasts across games
   (follow him once, and running from him next time still ends in the room), the steering should
   go unnoticed, and ignoring him is the one real escape. The room's outcome is undecided. Keep the requested behavior distinct from the brief's implementation suggestions.
+- **`projects/catacombs/docs/CAST-AND-FEAR.md` measures the whole cast against the Borrowed** (2026-12-06,
+  Ric: "I kinda want it the most scary and idk what the best way to do that is … I really like" the
+  Borrowed). A note to choose from, not a plan: no monster changes until Ric picks from it.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
