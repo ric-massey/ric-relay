@@ -6,9 +6,10 @@ up eeriness and fear and look at studies make sure to find the best things to sh
 director works please. And dig deep research and make sure the plan is very good."
 
 This follows [HORROR.md](HORROR.md), whose findings F1 to F12 still stand; the new ones here are N1 to N15, and a
-second pass the same day adds N16 to N23 and eleven changes (P1 to P11), which Ric took. A third pass, not yet written,
-is to back each with studies, split what is shared from what is yours alone, set the director's numbers and list the
-sounds to generate.
+second pass the same day adds N16 to N23 and eleven changes (P1 to P11), which Ric took. A third pass backs each with
+studies, splits what is shared from what is yours alone, sets the director's numbers and lists the sounds to generate.
+The last part of the file remakes **the wisp and the red one** so they frighten; what is settled about them is in
+*Decided*, just below.
 **Nothing here is built.** The parts marked *Decided* are Ric's; everything else is a plan for him to change, and Ric
 is particular about this game, so ask before building any of it. Where it fits in the whole cast is
 [CAST-AND-FEAR.md](CAST-AND-FEAR.md), "The Crown's cast".
@@ -37,8 +38,38 @@ is particular about this game, so ask before building any of it. Where it fits i
 
 **And to the second pass (P1 to P11), the same day:** "i like all of them. but i think they need to be surley backed up
 by good studdies and good sound which will need to be generated i think some stuff being a group thing is important
-and some being solo is important and the director needs to be highly tuned for fear." So all eleven are in, and a
-third pass (not yet written) is to work out those four conditions.
+and some being solo is important and the director needs to be highly tuned for fear." So all eleven are in, and the
+third pass works out those four conditions.
+
+**The wisp and the red one, the same day** (Ric: "the wisp and the red one need modified to actually be scary"; the
+full plan, the research and the sounds are in "The wisp and the red one, made frightening", at the end):
+
+- **The wisp is a friend's light that is not a friend.** In a five-player game a flashlight far off is normally a
+  friend, and you walk towards it.
+  1. Everyone nearby hears a flashlight click on somewhere ahead: the shared sign.
+  2. Only you see the light. Its footsteps are your own, in step with you, stopping exactly when you stop.
+  3. It leads you away from your friends, to nothing. It never pays.
+  4. Once, its beam swings round onto you and goes out, and its steps start coming towards you.
+  5. It ends with your double in your own clothes, with no face. It shines its light in your eyes and the screen goes
+     white, not dark.
+  6. Your own footprints are left on the floor going away, where you never walked, and friends can see them.
+- **The red one is something in your pack.** The fear is not the loss; it is that something was close enough to open
+  the bag on your back.
+  1. Everyone nearby hears small bare feet pattering behind them, sometimes a giggle cut short: the shared sign (the
+     giggle is a film technique, not a finding).
+  2. It comes only while you are reading a paper, looking at the map or searching. You hear your own pack unzip slowly
+     behind you.
+  3. Turn your light round: nothing, only tiny red prints in a ring round where you stood. **Open your pack instead and
+     his small red hand whips out of it and is gone** in a fifth of a second (Ric's idea, and his choice of the hand
+     over the tail: "make sure the hand needs to have very good polish and look like it belings there").
+  4. It takes nothing you need, sets what it took down in plain sight ahead of you, and leaves a milk tooth in your
+     pack.
+  5. The second time, the end: small hands rummaging inside your pack and quick breathing at waist height. Turn and you
+     see him once, crouched at your feet, smiling, before he bolts. **Open the pack instead and his face slides past
+     behind it**, smiling, eyes on you, one milk tooth missing from the smile (Ric: "his face should be creepy and
+     smiling all polished and looks very good and very creepy").
+- **Both are made to a bar** ("Made well", at the end): drawn in the game's own pixels, lit by its light, animated frame
+  by frame, their sounds chosen by Ric, and mocked up for him before anything is built.
 
 ## Sources
 
