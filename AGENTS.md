@@ -107,6 +107,9 @@ the work it is doing. **Before changing anything in an area below, read its file
 they hold the "don't undo this" rules that used to live here, word for word. A folder's
 `AGENTS.md` loads on its own when you work in that folder (each has a `CLAUDE.md` that
 imports it); the `docs/agents/` files cover top-level pages and must be opened by hand.
+Where an area also has a `RULES-HISTORY.md` (universe, People Sandbox), that is the
+frozen 2026-12-06 text with the dates and reasoning; its `AGENTS.md` holds the rules and wins.
+Add new rules to `AGENTS.md`, short, with the why in a clause.
 
 | You are touching | Read first |
 |---|---|
