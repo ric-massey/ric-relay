@@ -585,7 +585,7 @@
        Open the pack while he is in it (the rules' `redhand`, first visit, or `redface`, second) and he is already
        there: his hand curled over the rim at one of the four edges, its knuckles pulling the seam, or his face peeking
        round the left or right edge, eyes glowing, brightest with your light off. He stays until your light finds him:
-       the beam's average over the visible face reaching 50%, or 53% just inside the rim for the hand (aim, falloff and
+       the beam's average over the visible face reaching 65% (50% in the first pass; Ric, 2026-12-06: "it needs a bit more light"), or 53% just inside the rim for the hand (aim, falloff and
        the light's power all count). Then the face slips away in 278 ms with a giggle, or the hand lets go and tucks
        under the rim over a steady 1.77 s with a scrape of canvas. The sound comes when he goes, not when the pack
        opens. Close-up setting: Full plays it; Still (and a device asking for less motion) holds him still until he is
@@ -598,7 +598,7 @@
       const spots = { left: { x: 72, inward: [1, 0] }, right: { x: 288, inward: [-1, 0] }, top: { inward: [0, 1] }, bottom: { inward: [0, -1] } };
       const handSpots = { top: { x: 146, y: 44, angle: 0 }, left: { x: 73, y: 158, angle: -Math.PI / 2 }, right: { x: 287, y: 158, angle: Math.PI / 2 }, bottom: { x: 182, y: 294, angle: Math.PI } };
       const edges = { face: ["left", "right"], hand: ["top", "left", "right", "bottom"] };
-      const lightCore = 10, lightReach = 140, faceNotice = .50, handNotice = .53, fullReach = 50, tuckAt = .74;
+      const lightCore = 10, lightReach = 140, faceNotice = .65, handNotice = .53, fullReach = 50, tuckAt = .74;
       const smooth = t => t * t * (3 - 2 * t);
       let ready = null;
       function setup() {
@@ -647,11 +647,12 @@
         return ready;
       }
       let cur = null;
-      function play(kind) {
+      // which edge: the face left or right, the hand any of the four, at random each visit (`side` only for the mockup)
+      function play(kind, pick) {
         const how = hooks.cups ? hooks.cups() : "full", cue = kind === "face" ? "red-face-gone" : "red-hand-gone";
         if (cur) cur.end();
         if (how === "off" || open !== "pack") { if (hooks.sound) hooks.sound(cue); return; }
-        const S = setup(), holder = $(".pp-bag"), side = edges[kind][Math.floor(Math.random() * edges[kind].length)];
+        const S = setup(), holder = $(".pp-bag"), side = edges[kind].includes(pick) ? pick : edges[kind][Math.floor(Math.random() * edges[kind].length)];
         const mk = (cls, z) => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.className = cls; c.setAttribute("aria-hidden", "true"); c.style.cssText = `position:absolute;left:${-bagX / 260 * 100}%;top:${-bagY / 260 * 100}%;width:${W / 260 * 100}%;image-rendering:pixelated;pointer-events:none${z}`; return c; };
         const backC = mk("pp-red", ";z-index:-1"), frontC = mk("pp-red", ""), glowC = mk("pp-red", ""), bx = backC.getContext("2d"), fx = frontC.getContext("2d"), gx = glowC.getContext("2d");
         glowC.style.position = "fixed"; glowC.style.mixBlendMode = "screen"; glowC.style.zIndex = "2";

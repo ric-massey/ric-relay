@@ -2055,7 +2055,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
   the pack, or search; then your pack is unzipped behind you (rummaged, on his second visit). Open the pack while he is
   there and he is already in it, as in Ric's preview (`papers.redOne`, `docs/RED-ONE-HANDOFF.md`): his hand curled over
   the rim at one of four edges, knuckles pulling the seam, or on the second visit his face peeking round the left or
-  right edge, eyes glowing brighter the dimmer your light. He stays until your light finds him (50% over the face, 53%
+  right edge, eyes glowing brighter the dimmer your light. He stays until your light finds him (65% over the face, 53%
   inside the rim for the hand), then the face slips away in 278 ms with a giggle, or the hand lets go and tucks under
   the rim over 1.77 s with a scrape. Still holds him until noticed, then cuts; Off plays only the sound.
   He takes one small thing you are not using (`MOBS.red.takes`), sets it down in the way ahead with his prints facing

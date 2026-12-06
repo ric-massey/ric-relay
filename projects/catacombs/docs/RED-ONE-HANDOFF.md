@@ -20,7 +20,7 @@ edits are the cues `red-face-gone` and `red-hand-gone`. The game's pack with him
   the painted irises. It is strongest with the flashlight off and becomes a little dimmer as the
   flashlight gets brighter.
 - **Face reaction.** The beam's average intensity across the visible part of the face must reach
-  50% of full light. Aim, falloff and flashlight power all count. He then slips away in 278 ms,
+  65% of full light (50% at first; Ric, December 6: "it needs a bit more light"). Aim, falloff and flashlight power all count. He then slips away in 278 ms,
   about 10% slower than the earlier 250 ms pass, with the mischievous giggle on his side.
 - **Hand, first visit.** It is already curled over the rim when the pack opens. Any of the four
   edges can be used. The wrist stays behind the fabric and the knuckles pull the padded seam
