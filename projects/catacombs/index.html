@@ -234,9 +234,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 .pp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;padding:6px 10px;background:rgba(60,45,25,.10)}
 .pp-tools button{background:none;border:0;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;color:#4b4034}.pp-tools button[aria-pressed=true]{color:#1c1815;text-decoration:underline;text-underline-offset:5px}.pp-gap{flex:1}
 .pp-close{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));background:rgba(16,13,9,.75);border:1px solid var(--line);min-height:46px;padding:0 22px;cursor:pointer}
-/* the way back to the terminal shows on the title screen only (phone sweep, 2026-12-06): everywhere else it sat on
-   the in-game menu, the entrance map and the title's own words, and every screen past the title has its own Back */
-body.in .relay-return{display:none!important}
 @media (max-width:760px){#pause .cols{grid-template-columns:1fr}#title .veil{background:linear-gradient(0deg,rgba(0,0,0,.94) 18%,transparent 82%)}.row{grid-template-columns:1fr 1.1fr}#title .in{bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px))}.src{font-size:12px}.pp-notes textarea{padding-left:40px;font-size:19px}}
 @media (max-height:560px){h1{font-size:44px}.menu button{min-height:40px;font-size:19px}.lead{margin-bottom:.6em}.src{display:none}#title .in{bottom:20px;left:max(6vw,190px,calc(env(safe-area-inset-left) + 180px))}}
 @media (prefers-reduced-motion:reduce){.unfold .pp-rise,.unfold .pp-folds i,.pp-crease,.pp-ways,.pp-mark,.out *,.lift *{animation:none!important}.pp-it{transition:none}#fade,#over,#say{transition:none}}
@@ -413,7 +410,6 @@ body.reading #papers:has(.pp-pack:not([hidden]))>.pp-close{display:none}
 body.reading .pp-pack.finding{display:flex;flex-direction:column;align-items:center;overflow:auto;gap:16px}body.reading .pp-find{flex:none;max-width:100%;min-width:0}
 @media (orientation:portrait){.cr-reader{max-height:calc(48dvh - 106px)}body.comparing .cr-readers{height:calc(100dvh - 110px);grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:16px}body.comparing .cr-reader{min-height:0;max-height:none}}
 .cr-go .cr-btn:disabled{opacity:.7;cursor:default;filter:none}.cr-go .first{font-size:21px;padding:0 34px}.cr-go .cr-note{flex-basis:100%;text-align:center;margin:0}
-body:has(.cr:not([hidden])) .relay-return{display:none!important}
 @media (max-width:560px){.cr.prizes{padding-top:max(26px,env(safe-area-inset-top))}.cr.prizes h2{font-size:34px}.cr.prizes .cr-note{margin-bottom:1.1em}
   .cr-cards{gap:14px}.cr-card{padding:16px 18px 14px;transform:none}.cr-card:nth-child(even){transform:none}.cr-card h3{font-size:22px}.cr-card .cr-line{font-size:16px}
   .cr-card.shut{padding:12px 18px}.cr-card.shut .cr-line{display:none}.cr-card.shut .cr-foot{padding-top:6px}
@@ -487,7 +483,6 @@ body.reading .pp-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}bod
 <div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
 <div id="fade"></div><div id="white" aria-hidden="true"></div>
 <noscript>This needs JavaScript.</noscript>
-<script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
 <script src="map/map-data.js"></script>
 <script src="rules/dmath.js"></script>
 <script src="rules/ground.js"></script>
@@ -679,7 +674,7 @@ function buttons() { const on = touch && state === "play" && !papers.showing && 
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
   hush(); state = s; try { if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(s)); } catch (e) { oops(e); }   /* the music never stops a screen changing */ if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
-  $("title").hidden = s !== "title"; $("multi").hidden = s !== "multi"; $("pause").hidden = s !== "pause" && s !== "menu"; document.body.classList.toggle("in", s !== "title"); keys.clear(); L.id = Rr.id = null; L.dx = L.dy = 0; Rr.a = null; if (s !== "play" && s !== "choose" && papers.showing) papers.open(null); if (s !== "prize" && s !== "play" && s !== "choose" && screens.showing) { afterCrown = null; screens.away(); }
+  $("title").hidden = s !== "title"; $("multi").hidden = s !== "multi"; $("pause").hidden = s !== "pause" && s !== "menu"; keys.clear(); L.id = Rr.id = null; L.dx = L.dy = 0; Rr.a = null; if (s !== "play" && s !== "choose" && papers.showing) papers.open(null); if (s !== "prize" && s !== "play" && s !== "choose" && screens.showing) { afterCrown = null; screens.away(); }
   $("ptitle").textContent = s === "menu" ? "Before you go in" : "Menu"; $("pnote").hidden = s === "menu"; $("res").textContent = s === "menu" ? "Back" : "Go on"; $("quit").hidden = s === "menu"; if (s === "pause" || s === "menu") $("res").focus(); else if (s === "play") document.activeElement && document.activeElement.blur(); t0 = 0; buttons();
 }
 const tab = c => { $("sset").hidden = c; $("sctl").hidden = !c; };
@@ -1049,6 +1044,5 @@ requestAnimationFrame(frame);
 self.CATACOMBS ={ get world() { return world; }, get net() { return net; }, view, papers, screens, prizeMenu, choose, sounds: Sounds, set, go, get state() { return state; } };   // for tests and the console
 })();
 </script>
-<script src="../relay-return.js" data-home="../../index.html"></script>
 </body>
 </html>

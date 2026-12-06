@@ -238,7 +238,8 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   fires. `projects/offramp/index.html` declared `data-egg="offramp"` for months with no
   `offramp` entry; it has one now (`exit`). A typed egg on a game page must avoid the
   letters that drive it — no W, A, S or D on OFFRAMP. Every egg also belongs in
-  `EASTER_EGGS.md`.
+  `EASTER_EGGS.md`. **The one exception is Catacombs**, which has no “← Ric's Terminal” control at all
+  (Ric, 2026-12-06: "should only be on the home page not in the game"); don't add `relay-return.js` back to it.
 - **Photos** go in `photos/`, web-optimized (resize to ~1600px, convert HEIC→JPG). Do
   **not** commit full-res originals — they belong in `_photo-originals/`, which is
   gitignored. `captures.html` reads a `FRAMES` array; `climbing.html` rotates a few as
