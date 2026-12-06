@@ -28,6 +28,13 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
     puzzle is dangerous; the Choir is the Holy Grail's. The Crown's cast is the King, the wall dead,
     the buried man, the Borrowed, the third man (floor 2) and the Court of Miracles (floor 3).
   - `docs/HORROR.md` and `docs/HORROR-2.md`: built. HORROR-2's third pass is newest where they differ.
+    **Except its last section, the wisp and the red one remade (step 2b): a plan, nothing built.** The
+    wisp is a friend's light, your own steps in step with you, no reward, ending in white; the red one
+    opens your pack while you read or search, takes nothing you need, leaves a milk tooth, and opening
+    the pack shows his hand whipping out (Ric chose the hand over the tail), then on his second visit
+    his smiling face sliding past behind it. Sounds are AI-SOUND-BRIEF's batch J. **"Made well" is the
+    bar:** in the pack's own pixels and light, baked frame by frame like the close-ups, and mocked up in
+    `docs/mockups/catacombs/red-one.html` for Ric before anything is built.
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.

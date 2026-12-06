@@ -209,6 +209,10 @@ So the bar for the Crown's cast is **as frightening as the Borrowed**, and takin
 cast does not clear it on its own. What is left is new monsters built for the Crown, or the wisp made
 stronger; the conversation goes on from there.
 
+**Later the same day** Ric asked for the wisp and the red one to be made frightening "if they are going to be used",
+with studies behind it and sounds of their own: that plan is in [HORROR-2.md](HORROR-2.md), "The wisp and the red one,
+made frightening". Not built.
+
 **Decided the same day:** "on the 2nd floor" means the Borrowed **starts** on floor 2 and still follows you
 down to floors 3 and 4, as he does now, so the only way to lose him is still to wait him out or go up to
 floor 1 (Ric chose (a) of the two).

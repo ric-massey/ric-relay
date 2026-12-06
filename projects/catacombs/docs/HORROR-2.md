@@ -6,9 +6,10 @@ up eeriness and fear and look at studies make sure to find the best things to sh
 director works please. And dig deep research and make sure the plan is very good."
 
 This follows [HORROR.md](HORROR.md), whose findings F1 to F12 still stand; the new ones here are N1 to N15, and a
-second pass the same day adds N16 to N23 and eleven changes (P1 to P11), which Ric took. A third pass, not yet written,
-is to back each with studies, split what is shared from what is yours alone, set the director's numbers and list the
-sounds to generate.
+second pass the same day adds N16 to N23 and eleven changes (P1 to P11), which Ric took. A third pass backs each with
+studies, splits what is shared from what is yours alone, sets the director's numbers and lists the sounds to generate.
+The last part of the file remakes **the wisp and the red one** so they frighten; what is settled about them is in
+*Decided*, just below.
 **Nothing here is built.** The parts marked *Decided* are Ric's; everything else is a plan for him to change, and Ric
 is particular about this game, so ask before building any of it. Where it fits in the whole cast is
 [CAST-AND-FEAR.md](CAST-AND-FEAR.md), "The Crown's cast".
@@ -37,8 +38,60 @@ is particular about this game, so ask before building any of it. Where it fits i
 
 **And to the second pass (P1 to P11), the same day:** "i like all of them. but i think they need to be surley backed up
 by good studdies and good sound which will need to be generated i think some stuff being a group thing is important
-and some being solo is important and the director needs to be highly tuned for fear." So all eleven are in, and a
-third pass (not yet written) is to work out those four conditions.
+and some being solo is important and the director needs to be highly tuned for fear." So all eleven are in, and the
+third pass works out those four conditions.
+
+**The wisp and the red one, the same day** (Ric: "the wisp and the red one need modified to actually be scary"; the
+full plan, the research and the sounds are in "The wisp and the red one, made frightening", at the end):
+
+- **The wisp is a friend's light that is not a friend.** In a five-player game a flashlight far off is normally a
+  friend, and you walk towards it.
+  1. Everyone nearby hears a flashlight click on somewhere ahead: the shared sign.
+  2. Only you see the light. Its footsteps are your own, in step with you, stopping exactly when you stop.
+  3. It leads you away from your friends, to nothing. It never pays.
+  4. Once, its beam swings round onto you and goes out, and its steps start coming towards you.
+  5. It ends with your double in your own clothes, with no face. It shines its light in your eyes and the screen goes
+     white, not dark.
+  6. Your own footprints are left on the floor going away, where you never walked, and friends can see them.
+- **The red one is something in your pack.** The fear is not the loss; it is that something was close enough to open
+  the bag on your back.
+  1. Everyone nearby hears small bare feet pattering behind them, sometimes a giggle cut short: the shared sign (the
+     giggle is a film technique, not a finding).
+  2. It comes only while you are reading a paper, looking at the map or searching. You hear your own pack unzip slowly
+     behind you.
+  3. Turn your light round: nothing, only tiny red prints in a ring round where you stood. **Open your pack instead and
+     his small red hand whips out of it and is gone** in a fifth of a second (Ric's idea, and his choice of the hand
+     over the tail: "make sure the hand needs to have very good polish and look like it belings there").
+  4. It takes nothing you need, sets what it took down in plain sight ahead of you, and leaves a milk tooth in your
+     pack.
+  5. The second time, the end: small hands rummaging inside your pack and quick breathing at waist height. Turn and you
+     see him once, crouched at your feet, smiling, before he bolts. **Open the pack instead and his face slides past
+     behind it**, smiling, eyes on you, one milk tooth missing from the smile (Ric: "his face should be creepy and
+     smiling all polished and looks very good and very creepy").
+- **Both are made to a bar** ("Made well", at the end): drawn in the game's own pixels, lit by its light, animated frame
+  by frame, their sounds chosen by Ric, and mocked up for him before anything is built.
+- **And their sounds** (Ric: "with sounds dont forget the sounds"). Every moment above has its own, written as prompts in
+  [AI-SOUND-BRIEF.md](AI-SOUND-BRIEF.md), batch J, to be generated, played to Ric in the listening room and only wired
+  once he picks a take:
+
+  | Moment | Sound | Who hears it |
+  |---|---|---|
+  | The wisp's sign | `wisp-click-far`: a flashlight switched on, far ahead | everybody near |
+  | Its steps | **your own footsteps**, on your own ground, in step with you: not generated, and today's `wisp-step` goes | you |
+  | Its steps coming towards you | your own footsteps again, getting nearer | you |
+  | The double turning | `wisp-turns` (replaces today's take): boots pivoting, a coat, a soft wet click where a mouth should be | you |
+  | The light in your eyes | `wisp-white`: a sudden ringing, thinning over two seconds | you |
+  | The red one's sign | `red-patter-far`: small bare feet, then nothing; sometimes `red-giggle-far`, cut short | everybody near |
+  | Your pack opened behind you | `red-unzip-slow`: your own pack's zip, pulled slowly by small fingers | you, and anybody beside you |
+  | His hand out of your pack | `red-hand-out`: a snatch and a rasp of fingernails on canvas, starting on the picture's first frame | you |
+  | What he leaves | `red-tooth`: one small bony tick in your pack | you |
+  | The second time | `red-rummage` and `red-breath`: hands in your pack, quick breathing at your waist | you, and anybody beside you |
+  | His face behind the pack | `red-face-pass`: a scuff, a brush on canvas, a giggle held in through the nose, feet running off | you |
+  | Seen once, and gone | `red-bolt`: bare feet sprinting off, gone in two seconds | everybody near |
+
+  The rules for them are the third pass's: rough and irregular where something should frighten, instant onsets for the
+  sudden hits, three takes of every quiet sign so none is learned, dry and close. Today's `red-step` stays for his feet
+  when he is seen running.
 
 ## Sources
 
@@ -370,15 +423,36 @@ And for every sound of both:
 
 ## How it would be built (each step asked for first)
 
-1. **The director, taking over the slow clock.** `p.director` (state, how long in it, the figures it reads), in the
-   rules with `save`/`load`; the slow clock's `due` comes out and the wisp, the Borrowed and the red one start when the
-   director says (Ric: "Director right away"); the scare clock feeds it; the sound's "how hunted" figure is read from
-   it instead of being worked out twice. Tests: save and load in every state, two players
-   apart and together give different curves, the multiplayer fingerprint, the dice rules (`Dm`, no `**`), and a bot
-   walk that measures how long each player spends in each state.
+1. **The director, in four steps, each proved before the next.** Ric (2026-12-06), asked what worried him about the
+   director: that it **won't feel scary** and that it **breaks the game**. Those two pull against each other (tuning
+   for fear means changing things; not breaking the game means changing as little as possible), so they are taken one
+   at a time:
+   - **1a. It only watches.** `p.director` (state, how long in it, intensity, the figures it reads) is worked out every
+     step, saved and loaded, and changes nothing: it spends no dice and starts nothing. A dev-only overlay (behind a
+     test link, never shown to an ordinary player) shows each player's state, intensity and chance live, and the page
+     keeps a dev-only record of each game's curves (never in the rules, never saved). *Test:* a long bot walk with the
+     director watching gives exactly the same world as without it, apart from `p.director` itself; save and load in
+     every state; the multiplayer fingerprint; the dice rules (`Dm`, no `**`). Then Ric plays a few games and looks at
+     the curves: does it read the game the way it felt?
+   - **1b. It takes over the slow clock, at today's timing.** From here the director is what starts the wisp, the
+     Borrowed and the red one (Ric: "Director right away"), but by the slow clock's own rule: 20 to 40 minutes,
+     5 minutes clear of a scare, never the same one twice running. *Test:* on the same seeds and the same inputs, they
+     start at the same moments as before, over long bot walks. Nothing feels different yet; that is the point.
+   - **1c. Tuned for fear, one change at a time.** In this order: Quiet and Build; a chance each second instead of a
+     due time; dark, hurt and company; the cap, the intensity gate and each monster's spacing (third pass, "The
+     director, tuned for fear"). Each change has before-and-after numbers from the bot walk against the targets in the
+     third pass, and while tuning goes on the old timing stays one test link away, so a playtest can compare the two
+     on the same floor. Ric plays each change and keeps it or throws it out. Signs come with the third man and the
+     Court, who make them.
+   - **1d. The scare clock comes under it**, last and on its own, because it touches the thing, the buried man, the
+     swallower and the wax man: then the director answers for all of the fear on a floor, not only the private part.
+     Same rule: first at today's timing, proved equal, then tuned.
 2. **The third man.** His ground in `ground.js` (no `l.dist` across the floor; his places are the Crown's fixed
    ground), his visit in `mobs.js`, the fresh prints beside the red candle's old ones, the sounds read by
    `sound-scene.js`. Tests as the Borrowed's.
+2b. **The wisp and the red one remade** ("The wisp and the red one, made frightening", at the end of this file).
+    The hand, the face, the wisp's turn and its white are mocked up first and shown to Ric, and nothing of them is
+    built until he says the mockup is right ("Made well").
 3. **The Court of Miracles.** Their ground on floor 3, the slumped figures among the bone heaps (placed from the fixed
    ground and the seed, never by digging the floor), the statue rule read from your own beam only, the coin.
 4. **The sounds**, generated and put in the listening room for Ric.
@@ -832,3 +906,251 @@ start rate, so Build is left a few points short and said so here.
 rather than the director's intensity; it is a mix, not a decision, and changing it changes every floor's music, so it
 waits for a playtest. The two questions after a real game (P11c) are Ric's to ask. The taken sounds are in the game and
 any can be swapped from the listening room.
+
+**Two sessions, one file** (merged 2026-12-06). This build and the plan for the wisp and the red one were written the
+same day in parallel, so "How it would be built" carries a step the build did not take. **The director went in whole,
+tuned for fear, not in the four proved steps 1a to 1d**: there was no watch-only stage and no proof that it matched the
+old slow clock at the old timing; its numbers were measured as in the table above instead. **1d is not done**: the
+scare clock (`p.scare`, the thing, the buried man, the swallower and the wax man) still keeps its own time, and only
+tells the director (`scared()` raises its intensity). **2b, the wisp and the red one remade, is a plan and none of it
+is built**: today's red one still hides what he takes in boxes and today's wisp still leads somewhere, and the hand,
+the face and batch J's sounds wait for the mockup and Ric's yes ("Made well", below).
+
+## The wisp and the red one, made frightening (2026-12-06)
+
+Ric: "the wisp and the red one need modified to actually be scary so add that into horror 2 if they are going to be
+used. they need actuall stuff backing why they are scary adn how. and sounds built for them". Earlier the same day he
+called the red one "annoying" and the wisp "may be scary. But very weak" (CAST-AND-FEAR.md). Both come from the
+director (from build step 1b), so if they stay in the game they have to clear the same bar as the Borrowed. **This is a
+plan, nothing is built, and whether they stay at all is Ric's call.** Every choice below says what backs it.
+
+### Why they do not frighten now
+
+- **The wisp is a treasure hunt.** Two times in five it leads to something good. That is the Finnish will-o'-the-wisp,
+  which points to treasure; the frightening one, in most of Europe, leads travellers off the safe way at night (N37).
+  A lure that pays turns dread into curiosity. And all its fear is in one moment, the turn, after two minutes of
+  following a dot of light that does not look like anything.
+- **The red one is a nuisance.** Its whole threat is known: it takes your things, and you have to search 30 m to get
+  them back. A known threat is not creepy (N32); losing a battery is a cost, not a fear; and a thing you can see often,
+  as "a red something", and can chase but never catch, is a chore. It also holds things out and puts them down, which
+  reads as sweet or funny.
+
+### What the research says (N32 to N38)
+
+Read through abstracts and summaries this time, not in full, except where it says so.
+
+- **N32. Creepiness is not knowing whether there is a threat** (McAndrew and Koehnke 2016, 1,341 people online,
+  exploratory): "anxiety aroused by the ambiguity of whether there is something to fear or not and/or by the ambiguity
+  of the precise nature of the threat"; unpredictable and unusual behaviour were what people named. A creature whose
+  purpose you know, even a bad one, is less creepy than one whose purpose you cannot read. https://scottbarrykaufman.com/wp-content/uploads/2016/04/McAndrew-Koehnke-2016.pdf
+- **N33. The space round your body is guarded** (Sambo and Iannetti, Journal of Neuroscience 2013, and the same
+  group's later work on the hand-blink reflex, from summaries): the defensive space round the face has a sharp edge 20
+  to 40 cm out (15 people), is larger in more anxious people, is turned up when people expect a threat, and the defence
+  grows as a threat comes *towards* you, not as it goes away. Something that reaches into the pack on your back is
+  inside that space. https://openaccess.city.ac.uk/id/eprint/4567/
+- **N34. A presence copies you** (Arzy, Seeck, Ortigue, Spinelli and Blanke, Nature 2006; one patient): stimulating one
+  spot of the brain made a "shadow person" behind her that took up her own posture, sitting when she sat. Copying is
+  the core of a presence, the same way the Borrowed's beat-late steps are. https://pubmed.ncbi.nlm.nih.gov/16988702/
+- **N35. The double** (Brugger 2006, a review of fourteen cases of heautoscopy; Freud 1919, after Rank 1914): meeting
+  your double, which may copy you or act on its own, is among the most distressing things the brain can produce (in
+  epilepsy it has been tied to suicide risk); Freud, after Rank, calls the double "the uncanny harbinger of death", and
+  the uncanny "that form of terror that leads back to something long known to us, once very familiar".
+  https://infoscience.epfl.ch/record/154879 · https://www.gutenberg.org/ebooks/34222
+- **N36. What is wrong in a face is what makes it eerie** (Seyama and Nagayama 2007, and MacDorman's follow-ups; the
+  replications are mixed): realism alone did not make faces unpleasant; realism with something wrong, the eyes above
+  all, did. The wisp's double already has a hole where its face should be (close-up 27), which is that finding at its
+  strongest. https://pmc.ncbi.nlm.nih.gov/articles/PMC4264966
+- **N37. The will-o'-the-wisp leads people off the safe way** (folklore, across Europe, as ghosts, fairies or the
+  souls of the unbaptised; only in Finland does it lead to treasure). https://en.wikipedia.org/wiki/Will-o%27-the-wisp
+- **N38. A child's sound where no child should be is film practice, not a finding.** Children singing in a frightening
+  scene is an old technique (PBS on The Exorcist and after), and Lethal Company's Ghost Girl giggles; no experiment
+  testing it was found. So the red one's giggle is marked a design choice. https://www.pbs.org/video/how-the-exorcist-changed-the-sound-of-horror-vyetzk
+
+And two from before: company means safety (N29), and the dark must not mean it is over (P3, N28).
+
+### The wisp, remade: a friend's light
+
+**The idea.** In a game of five, a flashlight at the far end of a gallery is a friend: that is what everybody walks
+towards, because company is safety (N29). The wisp is a friend's light that is not a friend. It is drawn exactly as a
+player's beam is, at a distance where the game shows no name (names show only on a player your own light reaches), and
+it moves like a person walking, the beam swinging a little with each step. Alone in a server, it is still a person's
+light where there is no person. It never pays: there is nothing at the end of it (N37).
+
+**What happens, in order**
+
+1. **Sign, shared: a flashlight clicks on** somewhere ahead in the dark, heard by everybody near (third pass: the signs
+   are shared). Somebody's light just came on. Whose? (N32: is there anything to fear?)
+2. **The light.** Only you see it: a beam at the edge of what you can see, pointing away from you, walking. Its
+   footsteps are **your own**, on your own ground's sound, **in step with you, at the same instant**: when you stop, it
+   stops; when you walk, it walks (N34, a presence that copies you; deliberately not the Borrowed's beat-late steps, so
+   the two are never mistaken for each other). Ask the others and nobody else sees a light; the old tell stays.
+3. **It leads away.** Round bends, always further from your friends (kept from today), into long quiet ways and dead
+   ends. It is never a way to anything good. Following it is the cost: alone and far off, you are also the likeliest
+   player for whatever the director sends next (P2), which is true, not a trick.
+4. **It turns its light on you.** Once, while you follow, the far beam swings round onto you and holds: you have been
+   seen. Then it goes out. Its footsteps, your footsteps, start **coming towards you**, still in step with yours, even
+   when you walk away (N33: the defence grows as a threat comes *towards* you). Stop following now and it gives up in a
+   minute, its steps walking off, as today.
+5. **The turn, the end (N11).** Round one more corner it stands with its back to you, in your own clothes, your pack,
+   your cap (the double: N35; the game already draws it in your clothes). It turns: no face (N36). It raises its light
+   into your eyes, and the screen goes **white**, not dark (P3), for a moment. When the white goes, it has gone, and so
+   have its steps. You are a long way from anybody.
+6. **What stays:** on the floor in front of you, your own footprints, going away from you, where you have not walked
+   (N8, the eerie: a presence where there was none). Footprints are real for everybody, so a friend who comes can see
+   them, and follow them, and find nothing at the end (P8, shared effects).
+
+**Its rules.** It never hurts you. Only you see the light and hear its steps; the click is shared. The white is the one
+sudden hit (N14). Ends on you twice a game at most, like the two new ones; after that only the click. The cross keeps
+it off, as today.
+
+### The red one, remade: something in your pack
+
+**The idea.** The fear is not losing things; it is that something was close enough to open the pack on your back
+(N33), and that you cannot tell what it wants (N32). So it takes nothing you need, it is almost never seen, and it
+comes when your attention is somewhere else.
+
+**What happens, in order**
+
+1. **Sign, shared: small bare feet**, a quick patter somewhere behind, in the gaps between your own steps, heard by
+   everybody near; sometimes a child's giggle far off, cut short (N38, a design choice).
+2. **It comes when you are busy.** Only while you are reading a paper, looking at the map, searching something or
+   working a puzzle: the moments when a player's eyes are off the world, which go on in the world all the same.
+   Behind you, **your own pack is unzipped, slowly**: the game's own zip, the sound you know best, made strange
+   (N35, Freud: the familiar made strange), centred and dull, which is how "behind you" sounds (N15).
+3. **Turn your light round: nothing.** Tiny bare red prints in a ring round where you stood: it walked round you while
+   you read. They go off into the dark. At most a red smear at the very edge of your beam, gone as you look.
+   **Or open your pack** (Ric, 2026-12-06: "what if when you open your pack for the red one you see his hand ot rail or
+   something move really fast out of your pack"). Hearing your own pack unzipped, the first thing a player does is
+   open it to look. If he is still in it, then as the pack opens on the screen, **his small red hand whips out of the
+   pack, over its far lip, and is gone**, in about a fifth of a second, with a quick rasp of canvas. So fast you are
+   not sure what you saw. **The hand, not the tail** (Ric, 2026-12-06: "make sure the hand needs to have very good
+   polish and look like it belings there"). Why it works:
+   - **The player brought it on themselves** ("show it when the player chose to look", above): the zip asks a question
+     and opening the pack answers it, a moment too late.
+   - **It breaks a safe place.** The pack screen is where a player stops watching the world, the one place nothing has
+     ever happened to them; HORROR.md's lesson is to let a place be trusted and then break it. After this, opening the
+     pack is never quite safe again for the rest of the game, without anything more having to happen.
+   - **A part, not the whole** (N22, F4: keep it vague): a hand is enough for the mind to fill in the rest, and it is
+     the part that was touching your things. A hand is also the most human part of him, which is what makes it worse:
+     it is a child's size and nearly a child's shape, and it is red (N36: what is wrong is what makes it eerie).
+   - **The one sudden hit** of this step (N14), and it lands on the body's guarded space: your own pack, on your back
+     (N33).
+   - **It works with the sound off** (P4): a muted player sees what a listening player heard.
+   It is drawn only by the page, from what the rules already know (that he is at your pack, and until when), so it
+   changes nothing in the world and nothing in the multiplayer sync. It shows once a visit at most, and only if you
+   open the pack while he is there. How it must look is in "Made well", below.
+4. **What it took, and what it left.** It takes one small thing you are not using, never a light, a battery, a match,
+   a weapon, a crown piece or a paper, and it does not hide it in a box: it sets it down in the middle of the way
+   ahead of you, neatly, where your light will find it, with its tiny prints facing it. And something has been put
+   *into* your pack: a child's milk tooth, an ordinary thing that does nothing (the coin's and the earth's kind). Did
+   it take, or give? (N32.) Nothing to search for, so nothing to be annoyed by.
+5. **The second time, the end (N11).** You are busy again, and the zip goes again, and this time it does not stop:
+   small hands **inside** your pack, rummaging, right behind you, and quick shallow breathing at the height of your
+   waist. Then one of two things, whichever the player does:
+   - **Turn**, and your light catches him, the first and only time in the world: something small and red, crouched at
+     your feet, its face turned up to you, smiling. It bolts at four times your speed (kept) with a patter of bare feet,
+     and is gone.
+   - **Or open your pack** (Ric, 2026-12-06: "even maybe at somepoint seeing his face move quickly behind your
+     backpack. his face should be creepy and smiling"). This time it is not a hand. As the pack opens, **his face slides
+     past behind it**, from one side to the other in about a third of a second, low, only the top of the head, the
+     yellow eyes and the smile showing over the pack's far edge, the eyes on you the whole way across. Then the patter
+     of bare feet running off. Visit one showed a part; visit two shows the face. That is the order on purpose: hold
+     back what he is, and show it once, at the end, on the peak (N11, N22).
+   The tooth is in your pack. Then Quiet.
+
+   **The smile.** Wide, closed at first and then open, too many small teeth, and **one gap where a milk tooth is
+   missing**, the one in your pack (so a player who looks closely learns whose tooth it was, and nobody is told). The
+   eyes do not smile with the mouth: wide open, round, unblinking, the yellow catching your light. A friendly face with
+   the eyes wrong is the uncanny at its plainest (N36: what is wrong in a face, the eyes above all), and a smile leaves
+   you not knowing what he wants (N32). It is a design choice built on those two, not a tested one.
+
+**Its rules.** It never hurts you and cannot be caught or hit (kept). It is real for everybody (kept), so a friend
+watching you read may see a small red thing at your back, if they are quick (P8). The holding-out and putting-down,
+and the hiding in boxes, go. Ends twice a game, like the others. It comes only from the director, on its ground of
+floors 2 to 4, as today.
+
+### Made well: the bar for how they look and sound
+
+Ric (2026-12-06): "make sure the hand needs to have very good polish and look like it belings there … his face should
+be creepy and smiling all polished and looks very good and very creepy", and the same for the rest of the wisp and the
+red one. A scare that looks cheap is not a scare: a player who sees a clumsy drawing laughs, and the laugh is the end of
+it. That is a judgement, not a finding, and no study is claimed for it. So every part of these two that is seen or heard has to meet this bar before it goes into a game.
+
+**It belongs to the game's own pictures.**
+- **The hand and the face are drawn in the pack's pixels**, on the pack's own grid (`pics.bag` in `draw/papers.js` is
+  190 by 150 pixels, shown with `image-rendering: pixelated`), never smooth vector art and never a different pixel size
+  laid over it. Same rule the crown follows ("keep it in the game's pixels").
+- **His colours are the mockup's**, the reds of `characters.html` (n 37: red all over, big ears, horn stubs, yellow
+  eyes), shaded with the pack's dark-to-light steps, so he looks made by the same hand as the pack he is in.
+- **He is lit like the pack is lit.** The pack's dark falls on him: in a dim light he is mostly shadow, and what shows
+  is what light would catch first, the yellow of the eyes, the wet of the teeth, the knuckles on the lip. With your
+  light off (the pack's `unlit` look) only the eyes show. Nothing about him glows.
+- **The pack is drawn over him where he is behind it** and under him where he is in it: his fingers go over the lip,
+  the face goes behind the far edge, so he is in the pack's space, not pasted on top of it.
+
+**It moves like a living thing.**
+- **Animated frame by frame, at the game's pixel size, drawn once ahead of time** like the close-ups (`draw/closeup.js`
+  plays sheets made by `make-closeups.mjs`), so a slow phone shows it as smoothly as a fast computer and it never
+  waits for a frame to be drawn.
+- **The hand**: about six frames over a fifth of a second. Fingers splayed on something in the pack, a snatch that
+  closes them, the wrist pulling up and over the far lip with the canvas dragged a pixel by it, the last fingertips
+  catching on the lip for one frame and slipping off. Fast out, never fast in: it is leaving, you did not see it come.
+  Fingers a little too long for a child's, thin, with dark nails.
+- **The face**: about ten frames over a third of a second, the head moving on a curve (lower at the ends, as if he is
+  crouching and running), the eyes fixed on the player while the head moves, so they turn in their sockets. The mouth
+  opens in the middle of the pass. The last frame is the empty edge of the pack.
+- **The flap and the things in the pack answer him**: they shift a pixel as the hand leaves and are still afterwards.
+  What he touched is what moved.
+
+**It is timed with its sound.** The hand's rasp and the face's patter start on the first frame of the picture, not
+after it (N14: an instant onset), and are cut with the picture, not left ringing.
+
+**It obeys the close-up setting.** Full plays it; Still picture holds the one frame that shows the most (the hand on
+the lip; the face in the middle with the mouth open); Off shows nothing but the sound still plays. A device that asks
+for less motion starts on Still, as with the close-ups.
+
+**Everything else in these two, to the same bar:**
+- The wisp's beam is **drawn by the same code as a player's beam**, or it gives itself away. Its walk sways the beam
+  the way a real player's does.
+- The double is **`paint.faceless` in your own clothes, pack and cap**, already the game's; where its face should be is
+  dark, and its own light is what turns the screen white.
+- The footprints, the wisp's and the red one's, are **the game's own footprint marks**, the size of the feet that made
+  them, fading as other prints fade.
+- **Every sound is chosen by Ric in the listening room**, from batch J's takes, levelled with the game's own sounds,
+  before it is wired.
+
+**How it gets made, and checked.** First a mockup page, `docs/mockups/catacombs/red-one.html`, that plays the hand and
+the face over the real pack picture, at the three screen shapes, lit and dim and unlit, at full speed and slowed down,
+with Still and Off. Ric looks at it and says yes or what is wrong, as the close-ups were made. Only then is it baked
+into sheets and built. The wisp's turn and white get the same mockup treatment.
+
+### How well this is backed
+
+| Choice | Backed by | How strong |
+|---|---|---|
+| The wisp as a friend's light | N29 (company is safety), N32 (is it a threat?) | Moderate: reasoned from two findings, not tested as such |
+| Steps in step with yours | N34 (one patient), the sensed-presence work in HORROR.md | Moderate |
+| Steps coming towards you | N33 | Moderate to strong for the defence; its use here is reasoned |
+| The double with no face | N35, N36 | Moderate: strong idea, mixed replications for faces |
+| No reward at the end | N37 (folklore), N26 (a lure that pays is a different feeling) | Reasoned |
+| The red one in your pack, behind you | N33, N15 | Moderate |
+| Coming when you are busy | N25 (dread is attention to what is coming), N32 | Reasoned |
+| Taking nothing you need | Ric ("annoying"), N32 | Ric's own report |
+| The hand out of your pack (Ric's idea) | the player chose to look, HORROR.md's broken trusted place, N22, N14, N33, N36, P4 | Moderate: each part is backed, the whole is untested |
+| His face passing behind the pack, smiling (Ric's idea) | N11 (end on the peak), N22 (show it once, late), N32, N36 | Moderate for the timing; the smile is a design choice |
+| The polish bar | no study; a clumsy picture invites a laugh | Ric's call |
+| The giggle | N38 | Weak: practice, not a study |
+
+### Sounds
+
+In [AI-SOUND-BRIEF.md](AI-SOUND-BRIEF.md), **batch J**, written to the same rules as batch I: rough and irregular for
+what should frighten (N30), instant onsets for the hits (N14), three takes of every quiet sign (N26), dry and close.
+The wisp's footsteps are not generated: they are the player's own footstep sounds on their own ground, played in step,
+which is the point. The pack's zip is generated as its own slow take, so it is recognisably *your* pack and not
+quite the sound of you opening it.
+
+### Where it goes in the build
+
+After the third man (step 2) and before the Court (step 3): **2b, the wisp and the red one remade**, each behind the
+director, each tested as the Borrowed is, each played by Ric before it stays. If Ric decides either should go instead,
+the director simply never picks it.
