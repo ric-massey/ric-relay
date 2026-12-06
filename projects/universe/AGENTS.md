@@ -358,3 +358,60 @@ Lab's assertion can, and caught two seams by failing (18,541 and 34,864 units).
   runs whenever the engine changes.
 - **Fail fast and cheap.** The Lab is small so a dead law shows up in minutes. Resist making it
   bigger.
+
+---
+
+## From the site's root AGENTS.md
+
+Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make claude run more efficient"), so these rules load only when work is here instead of in every session. The root `AGENTS.md` still applies in full. Keep this project's rules in this file, not in the root.
+
+(`projects/universe/` is **in `PROJECTS` as of 2026-11-05**, under `universe`, with
+`relay-return.js` — this paragraph said to add it "in the same change that ships its first page,
+not before", and that is the change. The page is **`projects/universe/viewer.html`**, a lattice
+inspector, and it is an **instrument rather than a world**: it reads frozen runs of the Lab (or seeds
+a lattice of its own) and lets you open any hexagon field by field, and **nothing on it steps
+forward in time.** Do not describe it as a running simulation — the project's own rule 11 is "don't
+trust a pretty picture", and the page says this on its face. **It has no room card yet** (Ric,
+2026-11-05: "don't have to make a place on the main page yet"), so the terminal is the only way
+in. That is deliberate, and it is not the how-big-everything-is bug repeating — there the project
+was unreachable because nobody had listed it; here it is reachable by name and the room card is
+pending on purpose. **There is an engine now** (2026-11-05): `lab.mjs` is the Lab — four of the
+five laws, no gravity, on a 258 × 258 hexagonal torus in event-driven time, asserting every
+conservation total — with `constants.mjs` (every physics constant; it refuses to run on an unchosen
+one) and `lab-check.mjs` (`node lab-check.mjs`, thirteen checks, about 30 seconds). `snapshot.mjs`
+freezes a Lab run into `runs/` for the viewer, `wave.mjs` is a measurement harness over copies of
+the engine, and `rejected/` keeps the mechanisms that came out, with the numbers that removed them (one, the momentum wave, has since come back). Law 1 steps by a tracked position inside each hexagon since 2026-11-06, so matter travels at its real heading.
+**There is a second engine now, the World** (2026-11-07): `world.mjs`, with `world-check.mjs`
+(`node world-check.mjs`, seventeen checks, about 12 seconds) and `world-run.mjs`, which runs it and
+reads chemistry, cooling and a skin-to-core temperature gradient off the run. It is the same four
+laws in **ticked** time on a **bounded sheet** — not a torus — and a quantum of radiation that steps
+off an edge is gone and counted, which is the World's only energy sink. **Gravity is in neither
+engine as of 2026-11-08**, and that is a decision rather than a gap: Ric settled that one hexagon is
+one atom ("think about how much DNA gets affected by gravity. And how many atoms are in DNA"), and at
+that scale a whole sheet's self-gravity is about 10⁻²⁴ of one of its own bonds. `world-stream.mjs`
+serves a run that is still happening to the viewer's Live World tab, on the wifi or through the
+Worker's `/universe` route (`projects/universe/STREAMING.md`); the relay needs the **Deploy Worker**
+workflow run once, because that route is newer than the deployed Worker. `census.mjs` and
+`collide.mjs` measure the Lab's clusters and what they do when two of them meet.
+**A World can be left running since 2026-11-09** (Ric: "i wanted to start a world and let it run and
+check in on it every once in a while with the chance of something crazy happening"):
+`projects/universe/run-world.cmd` starts one that lives in `projects/universe/runs/eternal/` — a
+folder that is **gitignored, is the only copy of a run that may be days old, and must not be deleted
+or committed** — saves it every five minutes, picks it up at the same tick, keeps a journal of what
+happened (`journal.mjs`) and shows it on the viewer's Live World tab. `autostart.ps1` starts it with
+Windows. That work also found the World had never had law 1's collisions, so every World number
+before that date is superseded; `projects/universe/HOW-WE-DECIDED.md`, *A world that is left
+running*, has all of it. Editing `world.mjs` or `constants.mjs` changes the physics under a standing
+world from its next start, so say so to Ric first.
+Around that: docs — a spec and work list (`README.md`), agent rules, a per-law statement
+(`THE-LAWS.md`), the record of how each law was decided (`HOW-WE-DECIDED.md`), a design note on
+the two runs, a sources file — and **five screening tools**, each run by hand: `screen.mjs`
+(`node screen.mjs`) scores candidate forms for the bonding law over all 65,025 pairs of kinds,
+`radiate.mjs` checks that radiation across vacuum obeys the second law and that energy accounting
+closes exactly, `momentum.mjs` enumerates collision outcomes to settle how momentum is stored,
+`budget.mjs` enumerates every field allocation that fits in the hexagon's word, and `orbit.mjs`
+answers whether anything orbits, how strong gravity may be, where a pull smaller than one unit
+is kept and how a step on the lattice should be chosen. `lab-check.mjs` runs in the slow lane of `.github/checks.mjs` (`--only universe --slow`) and in
+`simulations.yml` whenever `projects/universe/` changes. Read `projects/universe/AGENTS.md` before touching anything in there; it has rules
+of its own that are the whole point of the project, and Ric set the first one himself:
+everything borrowed gets credited in `projects/universe/SOURCES.md`.)

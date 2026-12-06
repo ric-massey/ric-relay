@@ -53,6 +53,9 @@ const SUITES = [
      a whole room down and that no other suite here would ever see. */
   ['every inline script parses', ['.github/test/inline-scripts.mjs']],
   ['the front door lists every room, and only real ones', ['.github/test/frontdoor.mjs']],
+  /* The root AGENTS.md loads into every session: it stays under 45 KB and its
+     index of per-area rules files points at files that exist. */
+  ['the root AGENTS.md stays small, and its rules files exist', ['.github/test/agents-size.mjs']],
   /* The terminal's search: ranking on the real data, every result's link,
      and pages.js current with the pages it lists. */
   ['the terminal search', ['.github/test/terminal-search.mjs']],
