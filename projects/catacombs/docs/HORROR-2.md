@@ -370,12 +370,30 @@ And for every sound of both:
 
 ## How it would be built (each step asked for first)
 
-1. **The director, taking over the slow clock.** `p.director` (state, how long in it, the figures it reads), in the
-   rules with `save`/`load`; the slow clock's `due` comes out and the wisp, the Borrowed and the red one start when the
-   director says (Ric: "Director right away"); the scare clock feeds it; the sound's "how hunted" figure is read from
-   it instead of being worked out twice. Tests: save and load in every state, two players
-   apart and together give different curves, the multiplayer fingerprint, the dice rules (`Dm`, no `**`), and a bot
-   walk that measures how long each player spends in each state.
+1. **The director, in four steps, each proved before the next.** Ric (2026-12-06), asked what worried him about the
+   director: that it **won't feel scary** and that it **breaks the game**. Those two pull against each other (tuning
+   for fear means changing things; not breaking the game means changing as little as possible), so they are taken one
+   at a time:
+   - **1a. It only watches.** `p.director` (state, how long in it, intensity, the figures it reads) is worked out every
+     step, saved and loaded, and changes nothing: it spends no dice and starts nothing. A dev-only overlay (behind a
+     test link, never shown to an ordinary player) shows each player's state, intensity and chance live, and the page
+     keeps a dev-only record of each game's curves (never in the rules, never saved). *Test:* a long bot walk with the
+     director watching gives exactly the same world as without it, apart from `p.director` itself; save and load in
+     every state; the multiplayer fingerprint; the dice rules (`Dm`, no `**`). Then Ric plays a few games and looks at
+     the curves: does it read the game the way it felt?
+   - **1b. It takes over the slow clock, at today's timing.** From here the director is what starts the wisp, the
+     Borrowed and the red one (Ric: "Director right away"), but by the slow clock's own rule: 20 to 40 minutes,
+     5 minutes clear of a scare, never the same one twice running. *Test:* on the same seeds and the same inputs, they
+     start at the same moments as before, over long bot walks. Nothing feels different yet; that is the point.
+   - **1c. Tuned for fear, one change at a time.** In this order: Quiet and Build; a chance each second instead of a
+     due time; dark, hurt and company; the cap, the intensity gate and each monster's spacing (third pass, "The
+     director, tuned for fear"). Each change has before-and-after numbers from the bot walk against the targets in the
+     third pass, and while tuning goes on the old timing stays one test link away, so a playtest can compare the two
+     on the same floor. Ric plays each change and keeps it or throws it out. Signs come with the third man and the
+     Court, who make them.
+   - **1d. The scare clock comes under it**, last and on its own, because it touches the thing, the buried man, the
+     swallower and the wax man: then the director answers for all of the fear on a floor, not only the private part.
+     Same rule: first at today's timing, proved equal, then tuned.
 2. **The third man.** His ground in `ground.js` (no `l.dist` across the floor; his places are the Crown's fixed
    ground), his visit in `mobs.js`, the fresh prints beside the red candle's old ones, the sounds read by
    `sound-scene.js`. Tests as the Borrowed's.

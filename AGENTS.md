@@ -964,7 +964,10 @@ nobody had linked was a page nobody could find.
   papers themselves, a table of how strong the evidence is for each change, **the signs are shared, the haunting is
   yours alone, what it does is shared again**, two group-only events ("One set too many", "The lookout"), the director's
   starting numbers (each marked as from a study or chosen, to be set by measuring, never by feel), and the sounds as
-  AI-SOUND-BRIEF.md's batch I. Still nothing built; ask before each step.
+  AI-SOUND-BRIEF.md's batch I. Still nothing built; ask before each step. **The director is built in four steps** (Ric's worries: that it
+  "won't feel scary" and that it breaks the game; HORROR-2, "How it would be built"): 1a watches only, changes nothing,
+  proved equal to the world without it; 1b takes over the slow clock at today's timing, proved equal; 1c tunes for fear
+  one change at a time, measured and played; 1d brings the scare clock under it the same way. Don't skip to tuning.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
