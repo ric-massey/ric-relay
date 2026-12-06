@@ -5,7 +5,8 @@ for both. Call it horror two make sure to stud the best way to impliment it to b
 up eeriness and fear and look at studies make sure to find the best things to show when to show them and how the
 director works please. And dig deep research and make sure the plan is very good."
 
-This follows [HORROR.md](HORROR.md), whose findings F1 to F12 still stand; the new ones here are N1 to N15.
+This follows [HORROR.md](HORROR.md), whose findings F1 to F12 still stand; the new ones here are N1 to N15, and a
+second pass the same day adds N16 to N23 and eleven proposals (P1 to P11, none decided) at the end.
 **Nothing here is built.** The parts marked *Decided* are Ric's; everything else is a plan for him to change, and Ric
 is particular about this game, so ask before building any of it. Where it fits in the whole cast is
 [CAST-AND-FEAR.md](CAST-AND-FEAR.md), "The Crown's cast".
@@ -385,4 +386,151 @@ Asked at the end of the first draft, and answered the same day; each is written 
 5. The red one, the wisp and the Borrowed: slow clock or director? **The director, straight away.**
 6. The quiet after a haunting? **2 to 4 minutes.**
 
-Still open: none of this plan is built, and each build step is asked for first.
+Still open: none of this plan is built, and each build step is asked for first. The second pass below (P1 to P11) is
+proposals for Ric to pick from.
+
+## Second pass: what could be better (2026-12-06)
+
+Ric, the same day: "do a deep study of horror games and movies and how people respond and look deep into horror2 and
+see if there is anything that needs to be inproved". **Everything in this section is a proposal, none of it decided.**
+The plan above stands as written until Ric picks from here. The new findings are N16 to N23.
+
+### Sources (second pass)
+
+Read through search summaries, not in full.
+
+- Andersen, Schjoedt, Price, Rosas, Scrivner and Clasen, *Playing With Fear: A Field Study in Recreational Horror*,
+  Psychological Science 2020 (110 visitors to a haunted house, heart rate and video). https://pmc.ncbi.nlm.nih.gov/articles/PMC7734554 ·
+  https://www.bps.org.uk/research-digest/not-too-scary-not-too-tame
+- Hudson, Nummenmaa and colleagues (Turku), *Dissociable neural systems for unconditioned acute and sustained fear*,
+  NeuroImage 2020 (37 people watching whole horror films in fMRI, and a
+  replication). https://pubmed.ncbi.nlm.nih.gov/31926280/
+- Lynch and Martins, *Nothing to Fear? An Analysis of College Students' Fear Experiences With Video Games*, Journal of
+  Broadcasting & Electronic Media 2015 (269 students). https://www.sciencedaily.com/releases/2015/06/150629124506.htm
+- Jih-Hsuan Tammy Lin, 2017: 145 students playing a survival horror zombie game in VR, and how they coped, as reviewed in
+  *Decoding Fear*. https://arxiv.org/html/2312.15582v1
+- Reviews of Alien: Isolation: "Loses the fear. Badly overstays its welcome"; "the death of horror is repetition";
+  games that "never changed nor escalated enough for the fear factor to remain fresh". Critics' opinions, not
+  measurements. https://www.pcgamesn.com/alien-isolation/runtime · https://gamrconnect.vgchartz.com/thread/191167/alien-isolation-review-ign-59-10/ ·
+  https://www.pcgamer.com/addressing-criticisms-of-alien-isolation
+- Hitchcock to Truffaut, the bomb under the table: surprise is fifteen seconds, suspense is fifteen minutes.
+  https://nofilmschool.com/alfred-hitchcock-and-francois-truffaut-explain-surprise-vs-suspense ·
+  https://www.davidbordwell.net/blog/2013/11/29/hitchcock-lessing-and-the-bomb-under-the-table/
+- Carleton, *Fear of the unknown: One fear to rule them all?*, Journal of Anxiety Disorders 2016, and a later study of
+  373 people. https://pubmed.ncbi.nlm.nih.gov/27067453/ · https://research.rug.nl/en/publications/a-preliminary-comparison-of-fundamental-fears-related-to-anxiety/
+- Co-op horror and laughter: reviews of Lethal Company, and Marak and Markocki on social presence in cooperative horror.
+  https://dreadcentral.com/editorials/472467/the-chaos-and-complexity-of-cooperative-horror ·
+  https://sg.news.yahoo.com/lethal-companys-co-op-horror-182857583.html
+- Thomas Grip (Frictional) on Amnesia's monsters, which come to your hiding place and back off rather than hunt you
+  out. https://www.usgamer.net/articles/monster-of-the-week-water-lurker-kaernk-amnesia-the-dark-descent-frictional-games-interview
+- Extinction and the partial-reinforcement extinction effect are textbook learning theory, not from a search this
+  session.
+
+### What the research adds (N16 to N23)
+
+- **N16. Fear and enjoyment are an inverted U.** At the haunted house, enjoyment rose with fear up to about 6 on a 0 to
+  9 scale and fell after it; enjoyment went with small, quick rises and falls of the heart rate, fear with large,
+  lasting ones (Andersen 2020). The aim is not as much fear as possible, but many rises and falls near the top.
+- **N17. Dread is not filler.** Long, sustained fear raised activity in the senses, and the sudden scare runs on a
+  different system in the brain; the dread before a scare made people's responses to it more alike (Hudson 2020). The
+  long Build is what makes the hit land.
+- **N18. What players say scared them is being hunted and helpless, and that they were the ones doing it.**
+  Interactivity was the cause named most; then feeling vulnerable, helpless, hunted, overwhelmed (Lynch and Martins
+  2015).
+- **N19. Frightened players cut the sound.** Taking headphones off, looking away and closing your eyes are ordinary
+  ways of coping (Lin 2017). A player with the sound down is not rare, and a phone's own speaker has no bass and no
+  front and back at all (that last is how speakers work, not a study).
+- **N20. Repetition is what kills horror games.** Alien: Isolation is the most praised horror AI there is, and the
+  complaint about it is that it stops being frightening: the same thing, too often, without changing. Its own fix,
+  where it had one, was to unlock new behaviours as the game went on (N2). Blink and the Angels say the same (N10).
+- **N21. Suspense needs a warning; without one you only get surprise.** Hitchcock's bomb: the audience who knows the
+  bomb is under the table has fifteen minutes of suspense; the one who does not has fifteen seconds of surprise. The
+  Build signs are the bomb under the table.
+- **N22. The unknown may be the fear under all the others** (Carleton 2016; in the later study it predicted anxiety more
+  than the fear of death or pain). Every explanation the game gives costs fear.
+- **N23. A warning that never leads to anything stops working; one that leads to something only sometimes keeps
+  working far longer.** That is extinction, and the partial-reinforcement extinction effect. A sign that always means
+  the same thing is a clock in disguise, and once the thing behind it is used up, the sign is empty.
+- **And in a group, the laugh is part of it.** Co-op horror's players laugh and scream at once, "depending on whether
+  you're the punchline" (Lethal Company's reviews), and they fear for each other (Marak, N7). The laugh afterwards is
+  not a failure of the fear; it comes from it.
+
+### What could be better (P1 to P11, proposals)
+
+**P1. There is no number for how often.** The plan says when a haunting *may* start, but not how often one *should*.
+Today one of the red one, the wisp and the Borrowed comes every 20 to 40 minutes. With the director, a player alone on
+haunted ground could be in Quiet for 2 to 4 minutes, in Build for one, and then start: a haunting every five minutes,
+now shared among five haunts instead of three. That would be the Alien: Isolation problem (N20), and it would push
+players off the top of the U (N16). *Proposal:* choose a target, say one private haunting every 12 to 18 minutes for a
+player who is alone on haunted ground, and set the chance per second so the bot walk measures that, rather than
+setting it by feel. Ric's 2 to 4 minute Quiet stays as it is; it is the floor, not the average.
+
+**P2. A group would lose what it has today.** The slow clock does not ask whether you are alone (`tickUneasy` in
+`rules/mobs.js` never looks); the plan's "no one within about 15 m" rule would mean five friends who keep together
+never get the red one, the wisp or the Borrowed again. *Proposal:* company makes a start rarer, not impossible: the
+chance shrinks with each friend near, as Lethal Company's insanity rises more slowly in a group, so somebody who
+wanders off is still the likeliest. Or keep the 15 m rule only for the two new ones, and let the three old ones keep
+coming as they do today.
+
+**P3. Three of the endings put your light out.** The Borrowed's "I got you" blinds you for 1.3 s (built), the Court's
+end kills your light, and the third man's end blows the candle out. Players would learn that the dark means it is
+over, and the dark would turn into relief, against N6. *Proposal:* keep it for the Court, whose whole mechanic is your
+beam, and change the third man's: the candle stays lit, the prints stand toes to your toes, then the next print is
+*behind* you, facing your back, and there is nothing else. The light never helps you and never ends it.
+
+**P4. A silent twin for every sign.** Build is all sound, and a player with the sound down (N19), or on a phone's
+speaker, hears none of it, so every haunting starts on them as a surprise with no suspense (N21). *Proposal:* a sign
+becomes a rules event ("a shovel, about there"), and the page shows it as a sound when the sound is on and as a small
+picture when it is off: grit trickling out of the wall where the digging is (the plaque's `dust` already draws this),
+a few coins on the floor where the cup was, one slumped head lifted a little. The rules decide that a sign happens and
+where; only the page decides how, so the world and the multiplayer fingerprint do not change.
+
+**P5. Not every sign leads somewhere, from the start** (N23). If the far shovel always means the third man is coming,
+players will learn it, and after his two endings it means nothing. The plan says the sign alone is "worse" after that;
+learning theory says it is worse once or twice and then empty. *Proposal:* about half of all Build signs come to
+nothing, from the first one; a sign may also lead to a different haunt (a shovel heard, and it is the Borrowed who
+comes); and once both endings are used, the signs come more rarely, not as often.
+
+**P6. The second visit is not the first** (N20). Twice a game through the same six steps gets learned the first time.
+*Proposal:* each visit draws its changes from a short list, never the same twice. The third man: the digging starts in
+front of you, not beside you; the prints are already there when you light the candle; the scrape behind you comes
+early instead of last. The Court: one is already standing when you come in; the cup says nothing at all; the crutch
+falls before you have turned round.
+
+**P7. The third man leaves nothing.** The Borrowed leaves his note and the Court a coin, but the third man's "something
+stays" is prints that are gone, which is an absence you cannot show to anyone. *Proposal:* a handful of wet earth in
+your pack, an ordinary thing that does nothing, like the coin. He digs; it is his.
+
+**P8. Friends see what it did, never what did it.** In a group the frightening moment is being alone (N7), but the
+moment after is shared: your friends see your light die and your health go with nothing there, and fear for you, and
+laugh afterwards (the laugh, above). Most of this is already true, because the light and the blow are in the rules.
+*Proposal:* write it down as a rule so nobody hides it later: **the cause of a private haunting is private; what it
+does to you is public.** The coin and the earth are real things a friend can see in your pack.
+
+**P9. Looking back.** The plan makes a player who keeps looking back get a haunting a little sooner, because they are
+ready for it. But a player who keeps looking back is already high up the U (N16), and more pushes them over the top.
+Ric's "no mercy" is about a bad *run* (hurt, low light), and stays; this is about an already frightened *person*.
+*Proposal:* looking back brings more Build signs (cheap, and they feed the fear the player already has), and no longer
+brings the start sooner.
+
+**P10. "Twice a game" needs a meaning.** If the director sends a visit away before its ending (the "Sent away" state),
+does that use one of the two? *Proposal:* only an ending counts; a visit that was sent away does not, so a player who
+keeps moving off his ground can still meet his ending later.
+
+**P11. Measure it before tuning it.** The haunted-house study measured fear (N16); this game cannot, but it can count.
+*Proposal:* (a) the bot walk in build step 1 reports, for one player alone and for five together: the average minutes
+between hauntings, the share of time in each state, and how many signs led to nothing; (b) for real games, a dev-only
+record kept by the page (never in the rules, never saved, never in the fingerprint) of each player's director over the
+game, so Ric can see afterwards where it went quiet too long or piled up; (c) after a test game, two questions for
+whoever played: what was the most frightening moment, and did anything happen so often it stopped being frightening?
+
+### Checked and left as they are
+
+- **The long Build** is right (N17, N21): it is what makes the hit land, and it is where the game should spend most of
+  its time.
+- **No close-ups and nothing explained** (N22): neither monster says who it is in the game; their history stays in
+  this file.
+- **No mercy** (Ric) fits N18: being hunted while hurt and in the dark is what players name as fear. P9 is the only
+  place it touches, and it leaves Ric's rule alone.
+- **The statue rule on your own light only** (N10) stays: it is the one thing in the plan that is most frightening
+  alone, which is the point of a private haunting.

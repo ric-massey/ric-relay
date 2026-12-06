@@ -957,6 +957,8 @@ nobody had linked was a page nobody could find.
   small blow that never kills, each new monster can end on a player twice a game, the third man's prints are
   sometimes wrong, no mercy (hurt or low light makes a haunting more likely), the director replaces the slow clock
   for the wisp, the Borrowed and the red one straight away, and the quiet after a haunting is 2 to 4 minutes.
+  A second pass the same day (Ric: "look deep into horror2 and see if there is anything that needs to be inproved")
+  adds N16 to N23 and eleven proposals at the end, P1 to P11, **none decided**: don't build from them until Ric picks.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
