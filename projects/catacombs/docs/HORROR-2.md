@@ -912,6 +912,25 @@ comes when your attention is somewhere else.
    (N35, Freud: the familiar made strange), centred and dull, which is how "behind you" sounds (N15).
 3. **Turn your light round: nothing.** Tiny bare red prints in a ring round where you stood: it walked round you while
    you read. They go off into the dark. At most a red smear at the very edge of your beam, gone as you look.
+   **Or open your pack** (Ric, 2026-12-06: "what if when you open your pack for the red one you see his hand ot rail or
+   something move really fast out of your pack"). Hearing your own pack unzipped, the first thing a player does is
+   open it to look. If he is still in it, then as the pack opens on the screen, **his thin red tail whips out over the
+   lip of the pack and is gone**, in about a fifth of a second, with a quick rasp of canvas. So fast you are not sure
+   what you saw: a tail, a hand, something red. Why it works:
+   - **The player brought it on themselves** ("show it when the player chose to look", above): the zip asks a question
+     and opening the pack answers it, a moment too late.
+   - **It breaks a safe place.** The pack screen is where a player stops watching the world, the one place nothing has
+     ever happened to them; HORROR.md's lesson is to let a place be trusted and then break it. After this, opening the
+     pack is never quite safe again for the rest of the game, without anything more having to happen.
+   - **A part, not the whole** (N22, F4: keep it vague): a tail is enough for the mind to fill in the rest. His design
+     already has one (knee-high, red all over, big ears, horn stubs, yellow eyes, "a thin tail").
+   - **The one sudden hit** of this step (N14), and it lands on the body's guarded space: your own pack, on your back
+     (N33).
+   - **It works with the sound off** (P4): a muted player sees what a listening player heard.
+   Which part shows is open: the tail (*recommended*, his own, and less human) or his small red hand (more intimate,
+   more like a person). It is drawn only by the page, from what the rules already know (that he is at your pack, and
+   until when), so it changes nothing in the world and nothing in the multiplayer sync. It shows once a visit at most,
+   and only if you open the pack while he is there.
 4. **What it took, and what it left.** It takes one small thing you are not using, never a light, a battery, a match,
    a weapon, a crown piece or a paper, and it does not hide it in a box: it sets it down in the middle of the way
    ahead of you, neatly, where your light will find it, with its tiny prints facing it. And something has been put
@@ -940,6 +959,7 @@ floors 2 to 4, as today.
 | The red one in your pack, behind you | N33, N15 | Moderate |
 | Coming when you are busy | N25 (dread is attention to what is coming), N32 | Reasoned |
 | Taking nothing you need | Ric ("annoying"), N32 | Ric's own report |
+| The tail out of your pack (Ric's idea) | the player chose to look, HORROR.md's broken trusted place, N22, N14, N33, P4 | Moderate: each part is backed, the whole is untested |
 | The giggle | N38 | Weak: practice, not a study |
 
 ### Sounds
