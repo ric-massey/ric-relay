@@ -11,6 +11,9 @@
      the sky            real time-lapse footage, by the weather and the hour
                         (skies/, make-skies.py) — the drawn sky below is for a
                         clear night and for when footage cannot play
+     Cerro Torre        its photo's own two clouds, lifted out of it and moving
+                        again — banks forming at the cols, banners off the
+                        summits (torre-clouds.py, buildTorreClouds)
      cloud              fills the photo's own sky (its <id>-sky.png mask):
                         drifting cloud, then from 60% a grey ceiling until the
                         blue is gone; thick, wet cloud comes down over the tops
@@ -208,7 +211,10 @@
     }
     /* stars come out as the sky darkens, under clear sky only */
     const stars = clamp((phase.dark - 0.55) / 0.4, 0, 1) * clamp(1 - cloud * 1.15, 0, 1) * (rain || snow ? 0 : 1) * (1 - fog);
-    return { kind: k, phase, rain, snow, fog, vis, cloud, wind, windDir: s.windDir, blow, gusty, dirX, storm: k === "storm", stars };
+    /* how far the air is from saturating, °C: cloud forms about 125 m up for
+       each degree between the temperature and the dew point */
+    const spread = Number.isFinite(s.temp) && Number.isFinite(s.dew) ? Math.max(0, s.temp - s.dew) : null;
+    return { kind: k, phase, rain, snow, fog, vis, cloud, wind, windDir: s.windDir, blow, gusty, dirX, storm: k === "storm", stars, spread };
   }
 
   /* how much the light is overcast light: grey cloud, rain, snow, fog, a storm,
@@ -555,7 +561,7 @@
     if (sp) sunX = clamp((sp.x - W / 2) / (W / 2), -1, 1);
     /* the wind carries them: across the screen, and towards or away from you */
     const view = (P.lat ?? 1) >= 0 ? Math.PI : 0, to = ((f.windDir ?? 270) + 180) * DEG;
-    const speed = 0.5 + clamp(f.wind, 0, 110) * 0.12;                 // texture px a second
+    const speed = 0.15 + clamp(f.wind, 0, 110) * 0.09;                // texture px a second (2026-10-27: slower near a calm, Ric: "too fast for 3mph")
     const vu = -speed * f.dirX, vv = -speed * Math.cos(to - view);
     const wet = f.rain || f.snow || f.storm;
     /* a photo looks at the far sky, near its horizon, where cloud is small — the
@@ -632,7 +638,10 @@
     cliff: { kind: "leaves", col: [170, 128, 60] },
     smokies: { kind: "leaves", col: [184, 118, 48] },
     rockies: { kind: "dust", col: [206, 180, 128] },
-    torre: { kind: "snow", col: [246, 249, 255], peaks: [[0.375, 0.07], [0.47, 0.235], [0.6, 0.35]] }
+    /* Cerro Torre's summits no longer throw drawn spindrift (`peaks`, white
+       puffs stretched long): it read as three painted streaks. Its summits
+       fly banners of the photo's own cloud instead (BANNERS, 2026-10-27). */
+    torre: { kind: "snow", col: [246, 249, 255] }
   };
   /* how far off each picture's back and front look, km, for fog: Ric — "fog
      shouldnt be full whiteout unless thats what its like". Fog takes the far
@@ -716,18 +725,22 @@
     /* a real sky when there is one for this weather and hour (the drawn
        clouds above stay ready in case the footage cannot play) */
     layers.sky = sky ? chooseSky(f) : null;
+    /* Cerro Torre's own clouds, out of its photo, moving (torre-clouds.py) */
+    layers.tc = scene.id === "torre" && sky ? buildTorreClouds(f) : null;
+    /* and the cloud at its height, wrapped round the rock */
+    layers.band = scene.id === "torre" && sky ? buildBand(f, L0(f)) : null;
     /* low cloud: thick, wet cloud comes down over the tops — Cerro Torre's
        spire goes into it first. Only on photos: the plain Sky has no tops. */
     if (scene.photo) {
       const low = clamp(clamp((f.cloud - 0.72) / 0.28, 0, 1) * 0.5 + (f.rain ? 0.22 + f.rain * 0.1 : 0) + (f.snow ? 0.3 : 0) + (f.storm ? 0.2 : 0) + f.fog * 0.3, 0, 1);
-      if (low > 0.05) layers.deck = { img: tex(0.84, L.lo, L.hi, 0.95, { fade: [0, 0.6], soft: 0.5, shift: 211 }), low, off: rnd(0, W), v: (3 + clamp(f.wind, 0, 100) * 0.7) * DPR * dir };
+      if (low > 0.05 && !layers.band) layers.deck = { img: tex(0.84, L.lo, L.hi, 0.95, { fade: [0, 0.6], soft: 0.5, shift: 211 }), low, off: rnd(0, W), v: drift(f, 100) * dir };
     }
     /* fog: a veil, and banks moving through it */
     if (f.fog > 0.02) {
       const [far, near] = DEPTH[scene.id] || DEPTH.sky;
       const lost = (km) => 1 - Math.exp(-3.912 * km * 1000 / f.vis);
       layers.fog = { img: tex(0.78, shade(L.fog, 0.9), L.fog, 1, { fade: [0.3, 0.2], soft: 0.9, shift: 41 }), col: L.fog,
-        far: lost(far), near: lost(near), off: rnd(0, W), v: (3 + clamp(f.wind, 0, 40) * 0.6) * DPR * dir };
+        far: lost(far), near: lost(near), off: rnd(0, W), v: drift(f, 40) * dir };
     }
     /* wind: what it picks up blows across the ground */
     const g = blowing(f);
@@ -744,7 +757,9 @@
       /* and a brown-out: the low air goes the colour of what it carries */
       if (g.kind === "dust" || g.kind === "sand" || g.kind === "grit") layers.haze = { col: air, a: b * 0.24 };
       const n = Math.round(b * clamp(area / 4000, 40, small ? 160 : 280) * (g.kind === "leaves" ? 0.45 : 1));
-      for (let i = 0; i < n; i++) dust.push(newMote(g, b, dir, true));
+      /* Cerro Torre is kilometres off: what the wind lifts there is a haze, not
+         streaks — drawn motes read as white dashes on its faces (2026-10-27) */
+      if (scene.id !== "torre") for (let i = 0; i < n; i++) dust.push(newMote(g, b, dir, true));
       layers.blow = g;
       /* spindrift off the summits, made a few seconds ahead so a still frame has it */
       if (scene.photo && (GROUND[scene.id] || {}).peaks && (g.kind === "snow" || g.kind === "spindrift")) {
@@ -1024,40 +1039,126 @@
     if ((id === "fair" || id === "clear") && scene.photo) return { mul: skyMatch(clip), a: 1 };
     return { mul: null, a: 1 };
   }
-  /* how fast the sky's footage plays. The clips are time-lapses — a hundred
-     times real speed or more — so even played at half speed a 5 mph breeze
-     sent the clouds racing (Ric: "the weather is 5 mph and the clouds are
-     moving a million miles per hour"). Now: the slowest a browser allows
-     (1/16) up to a light breeze, rising with the wind to about a third in a
-     gale. At these speeds the frames step, so drawFootage blends each frame
-     into the last and the clouds drift instead. */
-  function playRate(f) { return clamp(0.03 + f.wind / 230, 0.0625, 0.35); }
+  /* how fast the sky's footage runs, in seconds of footage a second. The
+     clips are time-lapses — a hundred times real speed or more — and played as
+     video they could go no slower than a browser's floor (1/16), still several
+     times too fast: Ric, 2026-10-25, "the weather is 5 mph and the clouds are
+     moving a million miles per hour", and again 2026-10-27, "still moves too
+     fast for 3mph". So the video is never played (see footage below): this rate
+     is free to be as slow as the air. Near a calm a clip takes about forty
+     minutes to go round — the clouds all but hold still, as they do on a still
+     day; it rises with the wind's speed to about forty times that in a gale. */
+  /* how fast low cloud and fog banks cross the screen, in canvas pixels a
+     second: a crawl near a calm, quicker as the wind
+     rises — it was 3 px a second at a dead calm and 6 at 3 mph, which Ric
+     read as far too fast (2026-10-27); now about 2 at 3 mph */
+  function drift(f, cap) { return (0.6 + clamp(f.wind, 0, cap) * 0.3) * DPR; }
+  function footRate(f) { const w = clamp(f.wind, 0, 110) / 100; return 0.006 + w * Math.sqrt(w) * 0.2; }
+  /* ── the footage, slowed by hand (2026-10-27) ──
+     Played as video, every screen frame decoded a 2560-pixel frame and the
+     slowed steps were smeared into each other — Ric: "the clouds and stuff
+     isn't smooth it's laggy". Now the video stays paused and is only a store
+     of pictures: it is asked for the frame a little ahead (a seek), that frame
+     is copied once to a canvas at the size it is shown, and the screen
+     cross-fades from the frame it holds to the next as the footage's clock
+     runs on. Three are held, so the next is ready before it is needed; if a
+     seek is late the clock waits on the frame it has rather than jumping. */
+  const SLOT = 1 / 15;                                                  // seconds of footage between held frames
+  function footage(o, wantW, wantH) {
+    if (o.slow) return o.slow;
+    const v = o.v, st = o.slow = { frames: [], T: null, busy: null, at: 0, spare: [], w: wantW, h: wantH, last: 0, drawnM: -1, drawnA: null };
+    v.addEventListener("seeked", () => {
+      if (st.busy == null || !v.videoWidth) return;
+      const c = st.spare.pop() || document.createElement("canvas");
+      if (c.width !== st.w || c.height !== st.h) { c.width = st.w; c.height = st.h; }
+      const x = c.getContext("2d");
+      x.imageSmoothingQuality = "high";                                  // the default "low" is a bilinear that blurs an enlarged sky
+      x.drawImage(v, 0, 0, st.w, st.h);
+      st.frames.push({ t: st.busy, cv: c });
+      st.busy = null;
+    });
+    return st;
+  }
+  /* iOS loads a video only once it has been played: play it, and pause it as
+     soon as it does. If the phone will not play it (Low Power Mode), the
+     clip's still stands in, as it always has. */
+  function prime(o) {
+    if (o.primed) return;
+    o.primed = true;
+    const v = o.v;
+    const stop = () => { v.pause(); v.removeEventListener("playing", stop); };
+    v.addEventListener("playing", stop);
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { o.primed = false; });
+  }
+  /* the footage's clock run on by `dt`, the frames it needs asked for, and the
+     two either side of now with how far between them it is */
+  function pump(o, dt, rate, w, h) {
+    const v = o.v, dur = v.duration;
+    if (!(dur > 0) || v.readyState < 1 || !v.videoWidth) return null;
+    const st = footage(o, w, h);
+    if (st.w !== w || st.h !== h) { st.w = w; st.h = h; st.spare.length = 0; st.frames.length = 0; st.busy = null; st.drawnA = null; }
+    if (st.T == null) st.T = Math.floor((v.currentTime || 0) / SLOT) * SLOT;
+    const last = st.frames[st.frames.length - 1];
+    st.T += rate * dt;
+    st.T = last ? Math.min(st.T, last.t) : st.T;                         // never past the frame it holds
+    while (st.frames.length > 1 && st.frames[1].t <= st.T) st.spare.push(st.frames.shift().cv);
+    if (st.busy != null && performance.now() - st.at > 2500) st.busy = null;   // a seek that never answered
+    if (st.busy == null && st.frames.length < 3) {
+      const want = last ? last.t + SLOT : Math.floor(st.T / SLOT) * SLOT;
+      if (!last) st.T = want;
+      st.busy = want; st.at = performance.now();
+      /* the clips are cut to loop seamlessly, so the clock runs on and the
+         footage wraps; never quite the end, where some browsers show black */
+      try { v.currentTime = Math.min(((want % dur) + dur) % dur, dur - 0.05); } catch (e) { st.busy = null; }
+    }
+    const A = st.frames[0], B = st.frames[1];
+    if (!A) return null;
+    return { st, A, B, m: B ? clamp((st.T - A.t) / (B.t - A.t), 0, 1) : 0 };
+  }
   /* draw the sky's footage into the sky canvas, covering the sky with the
      clip's own horizon at the land line; the outgoing sky fades over 2 s */
   function drawFootage(s, band, now, live) {
     const sk = layers.sky;
     if (!sk) return false;
+    const rate = footRate(fx);
+    /* what each clip shows now: two of its frames mid cross-fade while it is
+       moving, else its still (Moving weather off, or before it has loaded) */
     const vis = (o) => {
-      const v = o.v, ready = v.readyState >= 2 && v.videoWidth;
-      const img = live && ready ? v : o.still.complete && o.still.naturalWidth ? o.still : ready ? v : null;
-      if (!img) return null;
-      return [img, img.videoWidth || img.naturalWidth, img.videoHeight || img.naturalHeight];
+      const v = o.v, iw = v.videoWidth || o.still.naturalWidth, ih = v.videoHeight || o.still.naturalHeight;
+      if (!iw || !ih) return null;
+      const k = Math.max(W / iw, band / ih), w = Math.ceil(iw * k), h = Math.ceil(ih * k);
+      const box = [(W - w) / 2, band - h, w, h];
+      if (live) {
+        const dt = o.lastNow ? Math.min(0.25, (now - o.lastNow) / 1000) : 0;
+        o.lastNow = now;
+        const f = pump(o, dt, rate, w, h);
+        if (f) return { f, box };
+      }
+      return o.still.complete && o.still.naturalWidth ? { img: o.still, box } : null;
     };
     const draw = (o, alpha) => {
       const d = vis(o);
       if (!d || alpha <= 0) return false;
-      const [img, iw, ih] = d, k = Math.max(W / iw, band / ih);
-      /* each new frame laid a fifth of the way over what was there: a slowed
-         time-lapse steps from frame to frame, and this turns the steps into a
-         drift (a still frame or a fresh start is laid on whole) */
       if (!o.acc) o.acc = document.createElement("canvas");
       const a = o.acc, fresh = a.width !== W || a.height !== Math.ceil(band);
       if (fresh) { a.width = W; a.height = Math.ceil(band); }
-      const ax = a.getContext("2d");
-      ax.imageSmoothingQuality = "high";                                // the default "low" is a bilinear that blurs an enlarged sky
-      ax.globalAlpha = fresh || !live || img === o.still ? 1 : 0.2;
-      ax.drawImage(img, (W - iw * k) / 2, band - ih * k, iw * k, ih * k);
-      ax.globalAlpha = 1;
+      const ax = a.getContext("2d"), [x, y, w, h] = d.box;
+      if (d.f) {
+        /* the cross-fade moves a thousandth at a time near a calm: the two
+           frames are laid again only when it has moved enough to see */
+        const { st, A, B, m } = d.f;
+        if (fresh || st.drawnA !== A || Math.abs(m - st.drawnM) > 0.004 || (m === 0) !== (st.drawnM === 0)) {
+          ax.globalAlpha = 1;
+          ax.drawImage(A.cv, x, y, w, h);
+          if (B && m > 0) { ax.globalAlpha = m; ax.drawImage(B.cv, x, y, w, h); ax.globalAlpha = 1; }
+          st.drawnA = A; st.drawnM = m;
+        }
+      } else {
+        ax.imageSmoothingQuality = "high";
+        ax.drawImage(d.img, x, y, w, h);
+        if (o.slow) o.slow.drawnA = null;
+      }
       s.globalAlpha = alpha;
       s.drawImage(a, 0, 0);
       s.globalAlpha = 1;
@@ -1070,7 +1171,7 @@
     const t = clamp((now - sk.since) / (sk.from ? 2000 : 1200), 0, 1);
     if (sk.from && t < 1) draw(sk.from, 1);
     const ok = draw(sk.cur, t);
-    if (sk.from && t >= 1) { sk.from.v.pause(); sk.from = null; }
+    if (sk.from && t >= 1) sk.from = null;
     if (!ok) return false;
     sk.cover = sk.from ? 1 : t;
     /* a real sky is brightest at its horizon — the light comes through the
@@ -1107,13 +1208,297 @@
     const cur = skyVideo(id), sk = { cur, from: null, since: performance.now(), grade: skyGrade(id, f), id };
     if (prev && prev.id !== id) { sk.from = prev.cur; }
     else if (prev) { sk.from = prev.from; sk.since = prev.since; }
-    const v = cur.v;
-    try { v.playbackRate = playRate(f); } catch (e) { v.playbackRate = 0.25; }   // a browser that will not go that slow goes as slow as it will
-    if (animated()) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+    /* never played, only primed to load (drawFootage runs it by hand) */
+    if (animated()) prime(cur);
     lastSky = sk;
     return sk;
   }
   let lastSky = null;
+
+  /* ── Cerro Torre's clouds (2026-10-27) ──
+     Ric: "There are some clouds on the cerro Torre that never move? It's from
+     the picture but the original picture should show you what the clouds
+     really look like … making it as realistic as possible". The photo's two
+     clouds — one pouring over the col left of the Torre, a bank rising behind
+     the near ridge on the right — are lifted out of it by torre-clouds.py and
+     kept as cut-outs (torre-cloud-a/-b.png, where they were in the photo in
+     torre-clouds.json). Here they are the mountain's weather again, and they
+     move:
+       banks    the photo's clouds at its two cols, behind the ridges: each
+                forms, swells a little, leans with the wind and thins away over
+                a minute or two, and another forms as it goes — cloud is made
+                at a col, not carried in. Anchored there, so the edges where
+                they were cut from the photo stay behind the rock (one let
+                float free read as a cut-out). None on a clear, still day, one
+                or two at half cover, five or six overcast
+       banners  in a strong wind the summits stream cloud off their lee side,
+                as Cerro Torre is known for: the scene's own cirrus texture in
+                a plume that starts narrow at the summit and widens and thins
+                downwind, made new every half minute or so
+     All of it is drawn into the sky, so the mountains stand in front of it
+     exactly as they did in the photo; it is lit by the hour's light (warm at
+     sunset, dim at night, grey under rain) and moves at the same crawl as the
+     rest of the scene's cloud (drift). */
+  let tcMeta = null;
+  const tcImg = {}, tcTint = {};
+  function torreMeta() {
+    if (tcMeta === null) {
+      tcMeta = false;
+      fetch("assets/weather/scenes/torre-clouds.json").then((r) => r.ok ? r.json() : null).then((j) => {
+        if (!j) return;
+        tcMeta = j;
+        for (const sp of j.sprites) {
+          const im = new Image();
+          im.onload = () => { if (scene.id === "torre" && fx) { lastKey = ""; update(st); } };
+          im.src = `assets/weather/scenes/${sp.file}`;
+          tcImg[sp.file] = im;
+        }
+      }).catch(() => {});
+    }
+    return tcMeta || null;
+  }
+  /* the summits that fly banners: Cerro Torre, Torre Egger, Punta Herron (the photo's shares) */
+  const BANNERS = [[0.375, 0.07], [0.47, 0.235], [0.6, 0.35]];
+  function buildTorreClouds(f) {
+    const meta = torreMeta();
+    if (!meta) return null;
+    const sp = meta.sprites.map((x) => ({ ...x, img: tcImg[x.file] }));
+    if (sp.some((x) => !x.img || !x.img.complete || !x.img.naturalWidth)) return null;
+    const wet = f.rain || f.snow || f.storm;
+    const n = f.cloud < 0.08 ? (f.wind > 30 ? 1 : 0) : Math.round(1 + f.cloud * 4 + (wet ? 1 : 0));
+    /* which summits fly one: the Torre itself from a fresh wind, Egger
+       sometimes as it rises, Punta Herron only in a gale */
+    const banner = f.wind >= 22 && (f.cloud >= 0.05 || f.wind >= 30)
+      ? BANNERS.filter((pk, i) => i === 0 || (i === 1 && f.wind >= 30 && Math.random() < 0.6) || (i === 2 && f.wind >= 50)) : null;
+    if (!n && !banner) return null;
+    const L = light(f);
+    const tc = { sp, n, banner, items: [], lit: L.hi, lo: L.lo, dir: f.dirX >= 0 ? 1 : -1, v: drift(f, 100), wind: f.wind,
+      peak: clamp(0.5 + f.cloud * 0.45 + (wet ? 0.1 : 0), 0.5, 0.95) };
+    /* already under way when the page opens: each at a different point of its life */
+    for (let i = 0; i < n; i++) tc.items.push(bank(tc, true));
+    if (banner) for (const pk of banner) tc.items.push(bannerAt(tc, pk, true));
+    return tc;
+  }
+  /* a bank: the photo's cloud, near where it was, a little bigger or smaller,
+     sometimes the other way round, never quite the same shape twice */
+  function bank(tc, midway) {
+    const sp = tc.sp[Math.random() < 0.5 ? 0 : 1], [bx, by, bw, bh] = sp.box;
+    const life = rnd(70, 170) / (1 + tc.wind / 30);
+    /* it leans with the wind as it lives, at most a twentieth of the picture
+       — at the wind's own crawl when that is less (vx is in shares a second) */
+    const lean = Math.min(tc.v / 1500, 0.05 / life);
+    return { sp, x: bx + bw / 2 + rnd(-0.02, 0.02), y: by + bh / 2 + rnd(0, 0.025), fw: bw, fh: bh,
+      sx: rnd(0.88, 1.12), sy: rnd(0.85, 1.1), flip: false, grow: rnd(0.05, 0.14),
+      vx: lean * tc.dir * rnd(0.7, 1.3), vy: -lean * rnd(0, 0.3), share: true,
+      age: midway ? rnd(0, life) : 0, life, peak: tc.peak * rnd(0.75, 1) };
+  }
+  /* a banner: the col's cloud drawn long and low from a summit, downwind */
+  function bannerAt(tc, pk, midway) {
+    const life = rnd(18, 40), fw = (0.11 + Math.min(tc.wind, 80) / 80 * 0.1) * (pk === BANNERS[0] ? 1 : 0.7);
+    return { img: bannerTex(tc), banner: pk, x: pk[0] + tc.dir * fw * 0.48, y: pk[1] + 0.03, fw, fh: fw * 0.5,
+      sx: rnd(0.85, 1.15), sy: rnd(0.8, 1.15), flip: tc.dir < 0, grow: rnd(0.15, 0.35),
+      vx: tc.v * tc.dir * rnd(0.4, 0.8), vy: 0,
+      age: midway ? rnd(0, life) : 0, life, peak: clamp(0.35 + (tc.wind - 22) / 50, 0.35, 0.8) };
+  }
+  /* a banner's picture: the photo's own cloud (the right bank's billowing
+     top, lit for the hour), drawn long and cut to a plume — narrow at the
+     summit (left), wider and thinner downwind, its edge uneven along its
+     length and sagging a little in the lee. A smooth lens of cirrus, the first
+     try, read as three painted streaks. */
+  function bannerTex(tc) {
+    const src = tinted(tc.sp[1], tc.lit, tc.lo), w = 512, h = 170;
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    const sw = src.width, sh = src.height;
+    /* from inside the cloud — its corners are the sky it was cut from */
+    x.drawImage(src, sw * rnd(0.18, 0.3), sh * rnd(0.22, 0.38), sw * rnd(0.45, 0.55), sh * rnd(0.26, 0.34), 0, 0, w, h);
+    const ph = [rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)], sag = rnd(0.05, 0.2);
+    const m = x.createImageData(w, h), d = m.data;
+    for (let i = 0; i < w; i++) {
+      const u = i / w;
+      const wob = 0.75 + 0.18 * Math.sin(u * 9 + ph[0]) + 0.1 * Math.sin(u * 23 + ph[1]) + 0.06 * Math.sin(u * 51 + ph[2]);
+      const half = (0.12 + 0.62 * Math.pow(u, 0.6)) * h / 2 * wob, yc = h * (0.4 + sag * u * u);
+      const env = Math.min(1, u / 0.05) * Math.pow(1 - u, 1.1);
+      for (let j = 0; j < h; j++) {
+        const q = 1 - Math.abs(j - yc) / half;
+        d[(j * w + i) * 4 + 3] = q > 0 ? 255 * env * Math.min(1, q * 2.2) : 0;
+      }
+    }
+    const mc = document.createElement("canvas");
+    mc.width = w; mc.height = h; mc.getContext("2d").putImageData(m, 0, 0);
+    x.globalCompositeOperation = "destination-in"; x.drawImage(mc, 0, 0);
+    return c;
+  }
+  /* the cut-out in this light: its own light and shade mapped onto the
+     hour's — the underside's colour where the photo's cloud was in shadow,
+     the lit side's where the sun caught it — its shape kept. One flat tint
+     (the first try) turned a sunset bank into a tan patch: at dusk a cloud
+     is grey-violet in its shadows and warm only where the light reaches. */
+  function tinted(sp, lit, lo) {
+    lo = lo || lit;
+    const key = `${sp.file}|${lit.join(",")}|${lo.join(",")}`;
+    if (tcTint[key]) return tcTint[key];
+    const c = document.createElement("canvas");
+    c.width = sp.img.naturalWidth; c.height = sp.img.naturalHeight;
+    const x = c.getContext("2d");
+    x.drawImage(sp.img, 0, 0);
+    const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+    let mn = 255, mx = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; if (l < mn) mn = l; if (l > mx) mx = l; }
+    const span = Math.max(1, mx - mn);
+    for (let i = 0; i < d.length; i += 4) {
+      const t = Math.pow(clamp(((d[i] + d[i + 1] + d[i + 2]) / 3 - mn) / span, 0, 1), 1.2);
+      d[i] = lo[0] + (lit[0] - lo[0]) * t; d[i + 1] = lo[1] + (lit[1] - lo[1]) * t; d[i + 2] = lo[2] + (lit[2] - lo[2]) * t;
+    }
+    x.putImageData(im, 0, 0);
+    for (const k of Object.keys(tcTint)) if (k.startsWith(sp.file + "|")) delete tcTint[k];   // one light at a time
+    return (tcTint[key] = c);
+  }
+  function drawTorreClouds(s, dt, live) {
+    const tc = layers.tc, r = photoRect();
+    if (live && dt > 0) {
+      for (const it of tc.items) {
+        it.age += dt;
+        if (it.share) { it.x += it.vx * dt; it.y += it.vy * dt; }        // a bank's lean is in shares of the picture
+        else { it.x += it.vx * dt / r.w; it.y += it.vy * dt / r.h; }   // a banner's stream in canvas pixels
+      }
+      tc.items = tc.items.filter((it) => it.age < it.life);
+      /* a new bank forms as an old one goes; a summit's next banner starts
+         while the last is still streaming, so it never blinks off */
+      for (let k = tc.items.filter((it) => !it.banner).length; k < tc.n; k++) tc.items.push(bank(tc, false));
+      if (tc.banner) for (const pk of tc.banner) if (!tc.items.some((it) => it.banner === pk && it.age < it.life * 0.55)) tc.items.push(bannerAt(tc, pk, false));
+    }
+    for (const it of tc.items) {
+      const k = it.age / it.life;
+      const a = it.peak * Math.min(1, k / 0.2) * Math.min(1, (1 - k) / 0.35);
+      if (a <= 0.004) continue;
+      const img = it.img || tinted(it.sp, tc.lit, tc.lo), g = 1 + it.grow * k;
+      const w = it.fw * r.w * it.sx * g, h = it.fh * r.h * it.sy * g;
+      const x = r.x + it.x * r.w, y = r.y + it.y * r.h;
+      s.globalAlpha = a;
+      if (it.flip) { s.save(); s.translate(x, y); s.scale(-1, 1); s.drawImage(img, -w / 2, -h / 2, w, h); s.restore(); }
+      else s.drawImage(img, x - w / 2, y - h / 2, w, h);
+    }
+    s.globalAlpha = 1;
+  }
+
+  /* ── cloud at its height (2026-10-27) ──
+     Ric: "Clouds move around the rock. They are at a certain elevation so
+     they look a certain way too." A deck of cloud is a layer of air at a
+     height: where it meets the mountain it hides the rock at that height and
+     nothing else — the summit stands out above it, the walls show below it —
+     and it carries on into the sky beside the spire at the same height, so it
+     wraps round the rock rather than sitting behind it. A nearer, lower ridge
+     stands in front of it.
+     So every pixel of Cerro Torre's photo is given a height, in metres: the
+     depth map says how far off it is, and the mountain's own heights set the
+     scale (TORRE_GEO — the summit 3128 m, the glacier at the foot of the face
+     about 1100 m, the view from about 700 m by Laguna Torre; heights of a
+     famous peak, not a place of anyone's). The deck's base is where the
+     visitor's air would make cloud — about 125 m up for each °C between the
+     temperature and the dew point — and its depth comes with the cover: thin
+     at half cover, thousands of metres when it is overcast and raining. Dry
+     air puts the base above the summits and leaves the rock clear. The deck
+     itself is the scene's cloud texture, moving with the wind inside the band,
+     so its edges come and go as it moves. */
+  const TORRE_GEO = { viewer: 700, top: 3128, topY: 0.07, foot: 1100, footY: 0.95 };
+  const L0 = (f) => light(f);
+  let altCache = null;
+  function altitudes() {
+    const dm = depthField();
+    if (!dm) return null;
+    if (altCache && altCache.dm === dm && altCache.scene === scene.id) return altCache;
+    const G = TORRE_GEO, { km, land } = dm.km, w = dm.w, h = dm.h;
+    /* metres a photo-height spans at the massif's distance, and the eye's level (in photo heights) */
+    const span = (G.top - G.foot) / (G.footY - G.topY), eye = G.topY + (G.top - G.viewer) / span;
+    /* the massif's distance: the depth along the Torre's face */
+    const face = [];
+    for (let y = Math.round(h * 0.2); y < h * 0.6; y += 4) for (let x = Math.round(w * 0.3); x < w * 0.6; x += 4) if (land[y * w + x]) face.push(km[y * w + x]);
+    face.sort((a, b) => a - b);
+    const D = face.length ? face[face.length >> 1] : 1;
+    const alt = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      /* the massif's spires stand at about one distance: read as one, or the
+         depth map's small differences step the deck at every skyline (it did,
+         along Egger and Herron). Only what is clearly nearer — the ridge on
+         the right — keeps its own, and stands in front. The sky: cloud there
+         is at the massif's distance. */
+      const i = y * w + x, r = km[i] / D;
+      const k = land[i] ? (r >= 0.8 ? 1 : r <= 0.6 ? r : r + (1 - r) * (r - 0.6) / 0.2) : 1;
+      alt[i] = G.viewer + (eye - (y + 0.5) / h) * span * k;
+    }
+    return (altCache = { dm, scene: scene.id, alt, w, h });
+  }
+  function buildBand(f, L) {
+    const A = altitudes();
+    if (!A) return null;
+    const wet = f.rain || f.snow || f.storm;
+    if (f.cloud < 0.2 && !wet && f.fog < 0.2) return null;
+    /* the base: from the air's spread when there is one, else from how grey it is */
+    let base = f.spread != null ? TORRE_GEO.viewer + 125 * f.spread : TORRE_GEO.viewer + (wet ? 500 : 1500 - f.cloud * 600);
+    if (wet) base -= 150;
+    if (f.fog > 0.3) base = Math.min(base, TORRE_GEO.viewer + 200);
+    const depth = 250 + 1800 * f.cloud + (wet ? 900 : 0);
+    if (base > TORRE_GEO.top + 150) return null;                         // above the summits: the rock stands clear
+    const top = base + depth;
+    /* the band's edges rise and fall along the range, never a ruled line */
+    const ph = [rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)];
+    const wob = (u) => 110 * Math.sin(u * 7 + ph[0]) + 60 * Math.sin(u * 17 + ph[1]) + 35 * Math.sin(u * 41 + ph[2]);
+    const c = document.createElement("canvas");
+    c.width = A.w; c.height = A.h;
+    const x = c.getContext("2d"), im = x.createImageData(A.w, A.h), d = im.data;
+    const soft = 160, ss = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+    let any = 0;
+    for (let yy = 0; yy < A.h; yy++) for (let xx = 0; xx < A.w; xx++) {
+      const i = yy * A.w + xx, z = A.alt[i], wv = wob(xx / A.w);
+      const b = ss(base + wv - soft, base + wv + soft, z) * (1 - ss(top + wv * 1.5 - soft * 2, top + wv * 1.5 + soft * 2, z));
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = b * 255;
+      if (b > any) any = b;
+    }
+    if (any < 0.05) return null;
+    x.putImageData(im, 0, 0);
+    const cover = clamp(0.35 + f.cloud * 0.55 + (wet ? 0.15 : 0), 0.35, 0.97);
+    const dir = f.dirX >= 0 ? 1 : -1;
+    /* where the base and the top fall on the picture, at the massif's distance (shares of its height) */
+    const G = TORRE_GEO, span = (G.top - G.foot) / (G.footY - G.topY), eye = G.topY + (G.top - G.viewer) / span;
+    const yAt = (z) => eye - (z - G.viewer) / span;
+    return { mask: c, base, top, yBase: yAt(base), yTop: yAt(top), under: shade(L.lo, f.storm ? 0.6 : 0.78),
+      /* firm edges, the way a deck looks against rock; a thinner, softer one behind */
+      near: tex(cover, L.lo, L.hi, 0.97, { soft: 0.22, shift: 97 }),
+      far: tex(Math.min(0.98, cover + 0.05), L.lo, L.hi, 0.5, { soft: 0.4, shift: 301, flip: true }),
+      off: rnd(0, W), off2: rnd(0, W), v: drift(f, 100) * dir };
+  }
+  let bandCv = null;
+  function drawBand(dt) {
+    const b = layers.band;
+    if (!b) return;
+    if (!bandCv) bandCv = document.createElement("canvas");
+    if (bandCv.width !== W || bandCv.height !== H) { bandCv.width = W; bandCv.height = H; }
+    const x = bandCv.getContext("2d");
+    x.globalCompositeOperation = "source-over";
+    x.clearRect(0, 0, W, H);
+    /* two layers of the deck at their own speeds, the nearer quicker: it
+       folds and parts as it goes instead of sliding as one sheet */
+    b.off += b.v * dt; b.off2 += b.v * 0.6 * dt;
+    const r = photoRect();
+    tiled(x, b.far, b.off2, r.y, W * 2.2, r.h);
+    tiled(x, b.near, b.off, r.y + r.h * 0.05, W * 1.6, r.h * 0.9);
+    /* a deck is lit from above: bright on top, its underside grey */
+    const yb = r.y + b.yBase * r.h, yt = r.y + Math.max(-0.2, b.yTop) * r.h;
+    if (yb > yt + 4) {
+      const g = x.createLinearGradient(0, yt, 0, yb);
+      g.addColorStop(0, "rgba(255,255,255,0)");
+      g.addColorStop(0.55, rgba(b.under, 0.15));
+      g.addColorStop(1, rgba(b.under, 0.6));
+      x.globalCompositeOperation = "source-atop";
+      x.fillStyle = g; x.fillRect(0, Math.min(yt, yb), W, H);
+    }
+    x.globalCompositeOperation = "destination-in";
+    x.drawImage(b.mask, r.x, r.y, r.w, r.h);
+    x.globalCompositeOperation = "source-over";
+    ctx.drawImage(bandCv, 0, 0);
+  }
 
   /* ── the sky itself: its colour, the sun, the moon, the stars ──
      Where a thing in the sky lands on the picture: the view faces the equator
@@ -1333,6 +1718,7 @@
       const c = layers.clouds;
       for (const L of c.layers) drawPlane(s, L, c.hy, dt);
     }
+    if (layers.tc) drawTorreClouds(s, dt, live);
     if (m) {
       const r = coverRect(m.w, m.h);
       s.globalCompositeOperation = "destination-in";
@@ -1423,7 +1809,7 @@
     cloudField();
     const t = cloudQ[clamp(Math.floor((1 - f.cloud) * cloudQ.length), 0, cloudQ.length - 1)];
     const to = ((f.windDir ?? 270) + 180) * DEG, view = (P.lat ?? 1) >= 0 ? Math.PI : 0;
-    const sp = 3 * Math.max(4, f.wind) / 3600 / 0.03;                  // texels a second
+    const sp = 1.5 * Math.max(2, f.wind) / 3600 / 0.03;                // texels a second (was 3× and a floor of 4 km/h: too quick near a calm, 2026-10-27)
     const c = document.createElement("canvas"), lc = document.createElement("canvas");
     c.width = lc.width = w; c.height = lc.height = h;
     return { cv: c, ctx: c.getContext("2d"), lit: lc, lctx: lc.getContext("2d"), w, h, gx, gy, lw, t, soft: cloudSpread * 0.35,
@@ -1436,14 +1822,19 @@
     if (!s) return;
     if (!s.drawn || (live && now >= s.next)) {
       const dt = s.last ? (now - s.last) / 1000 : 0;
-      s.last = now; s.next = now + 110; s.drawn = true;
+      s.last = now; s.next = now + 66; s.drawn = true;                  // 15 a second: with the reads between texels, that is a glide
       s.u += s.vu * dt; s.v += s.vv * dt;
       const im = s.ctx.createImageData(s.w, s.h), d = im.data, F = cloudF, lo = s.t - s.soft, span = 2 * s.soft;
       const lm = s.lctx.createImageData(s.w, s.h), e = lm.data, [wr, wg, wb] = s.warm;
       for (let i = 0; i < s.gx.length; i++) {
         if (!s.lw[i]) continue;
-        const x = ((Math.floor(s.gx[i] + s.u) % CN) + CN) % CN, y = ((Math.floor(s.gy[i] + s.v) % CN) + CN) % CN;
-        let a = (F[y * CN + x] - lo) / span;
+        /* read between texels, not the nearest one: a nearest read moved the
+           shadows in 30 m jumps, which near the camera are many pixels — the
+           land's light hopped instead of gliding (2026-10-27, "laggy") */
+        const gu = s.gx[i] + s.u, gv = s.gy[i] + s.v, fu = Math.floor(gu), fv = Math.floor(gv), tu = gu - fu, tv = gv - fv;
+        const x0 = ((fu % CN) + CN) % CN, y0 = ((fv % CN) + CN) % CN, x1 = (x0 + 1) % CN, y1 = (y0 + 1) % CN;
+        const top = F[y0 * CN + x0] + (F[y0 * CN + x1] - F[y0 * CN + x0]) * tu, bot = F[y1 * CN + x0] + (F[y1 * CN + x1] - F[y1 * CN + x0]) * tu;
+        let a = (top + (bot - top) * tv - lo) / span;
         a = a < 0 ? 0 : a > 1 ? 1 : a * a * (3 - 2 * a);
         d[i * 4] = 10; d[i * 4 + 1] = 14; d[i * 4 + 2] = 24; d[i * 4 + 3] = a * s.k * 255;   // shade, barely blue: a blue overlay read as a tint
         /* and where the sun gets through, it lands: the gaps between the
@@ -1949,6 +2340,7 @@ void main(){
     drawWater(t);
     drawSky(dt, t, live, now);
     drawShadows(now, live);
+    drawBand(live ? dt : 0);
     drawMirror(t);
     waterLife(t, dt, live);
     cityLights(t, dt, live, now);
@@ -2161,7 +2553,7 @@ void main(){
     lastT = 0;
     if (!fx) return;
     frame(performance.now());
-    if (animated() && (parts.length || drops.length || stars.length || dust.length || plume.length || layers.clouds || layers.sky || layers.shadows || glActive() || layers.deck || layers.fog || layers.sheet || layers.water || (layers.city && fx.phase.dark > 0.18) || fx.storm)) raf = requestAnimationFrame(loop);
+    if (animated() && (parts.length || drops.length || stars.length || dust.length || plume.length || layers.clouds || layers.sky || layers.shadows || glActive() || layers.deck || layers.tc || layers.band || layers.fog || layers.sheet || layers.water || (layers.city && fx.phase.dark > 0.18) || fx.storm)) raf = requestAnimationFrame(loop);
     if (!animated()) flashEl.style.opacity = "0";
   }
   function size() {
@@ -2175,9 +2567,11 @@ void main(){
   let resizeT = 0;
   addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (size() && fx) { build(); kick(); } }, 150); });
   document.addEventListener("visibilitychange", () => {
-    /* a hidden tab plays no sky */
-    const v = layers && layers.sky && layers.sky.cur.v;
-    if (v) { if (document.hidden) v.pause(); else if (animated()) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+    /* the sky's footage is never playing (it is run by hand, drawFootage), so
+       a hidden tab costs nothing; coming back, its clock picks up where it
+       stopped rather than jumping by the time away */
+    const sk = layers && layers.sky;
+    if (sk) for (const o of [sk.cur, sk.from]) if (o) o.lastNow = 0;
     if (!document.hidden) kick();
   });
   reduced.addEventListener && reduced.addEventListener("change", () => { if (fx) { build(); kick(); } });

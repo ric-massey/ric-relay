@@ -1360,11 +1360,24 @@ scenes, then climbing.
     and warms it for a low sun; it cross-fades over two seconds when the
     choice changes. **The clip plays at the wind's speed, not its own**
     (2026-10-26, Ric: "the weather is 5 mph and the clouds are moving a million
-    miles per hour"): a time-lapse runs a hundred times real speed or more, so
-    `playRate` gives 1/16 (the slowest a browser allows) up to a breeze, rising
-    to about a third in a gale, and `drawFootage` lays each new frame a fifth
-    of the way over the last so the slowed frames drift instead of stepping.
-    Don't speed it back up to make the motion show. Just above the land the
+    miles per hour"): a time-lapse runs a hundred times real speed or more.
+    **The video is never played** (2026-10-27, Ric: "the clouds and stuff isn't
+    smooth it's laggy … still moves too fast for 3mph"). Played, even at a
+    browser's slowest (1/16), it was still several times too fast, and every
+    screen frame decoded a 2560-pixel frame and smeared the slowed steps
+    together. Now the video stays paused as a store of pictures: `pump` seeks
+    a little ahead, copies each frame once to a canvas at the size it is shown,
+    and `drawFootage` cross-fades from one to the next as the footage's own
+    clock runs at `footRate` — about 0.008 s of footage a second at 3 mph (a
+    clip takes about half an hour to go round), rising with the wind to about
+    0.2 in a gale. Three frames are held so the next is ready; a late seek
+    holds the frame rather than jumping. On iOS a clip is played for a moment
+    and paused (`prime`) so the phone loads it; with Low Power Mode it stays on
+    its still. Seeking needs a server that answers byte ranges — GitHub Pages
+    does, `python3 -m http.server` does not, so locally the sky sits on its
+    first frame. Low cloud and fog banks cross at `drift` (about 2 px a second
+    at 3 mph) and cloud shadows at one and a half times the wind, read between
+    texels so they glide. Don't speed any of it back up to make the motion show. Just above the land the
     footage fades into the photo's own horizon colour (`horizonTint`): a real
     sky is brightest there, and without it the Smokies' pale far ridges stood
     against a dark sky. A clear night keeps the drawn sky
@@ -1376,13 +1389,59 @@ scenes, then climbing.
     stars and moon — is drawn upside down about the shore and rippled with the
     water, over the photo's reflection of a sky that is not there now.
     Rerun the script when a photo changes; `--sheet <dir>` writes a check image.
+  - **Cerro Torre's own clouds** (2026-10-27, Ric: "There are some clouds on
+    the cerro Torre that never move? It's from the picture but the original
+    picture should show you what the clouds really look like … making it as
+    realistic as possible"). The photo had two clouds in it; the one over the
+    col left of the Torre sat below the sky mask, over rock, so it stayed put
+    while the sky moved behind it. `scenes/torre-clouds.py` (run after
+    `scene-maps.py torre`) takes both out of the photo — the sky behind fitted
+    to the clear blue around them with the photo's grain, the rock behind
+    rebuilt from the rock beside it (OpenCV shift-map inpainting) with the real
+    edges that showed through the mist laid back on, along a ridgeline drawn by
+    hand from a contrast-boosted copy (`RIDGE`) because the segmentation had
+    followed the cloud's edge — moves the sky mask down to that ridge, remakes
+    the overcast copy and the depth map's sky, and keeps the clouds themselves
+    as cut-outs (`torre-cloud-a/-b.png`, unmixed from the sky behind them; their
+    cut edges made ragged with fractal noise, since a smooth fade reads as a
+    cut-out; where each was in `torre-clouds.json`). `scene.js` makes them the
+    mountain's weather again: **banks** at the two cols, behind the ridges,
+    each forming, swelling, leaning with the wind and thinning over a minute or
+    two while another forms — anchored there, because one let float free showed
+    its cut edges — none on a clear still day, five or six overcast; and
+    **banners** off the summits in a fresh wind (the Torre from 22 km/h, Egger
+    sometimes from 30, Punta Herron only from 50), the photo's own cloud in a
+    plume narrow at the summit and wider and thinner downwind. Lit by mapping
+    each cloud's own light and shade onto the hour's underside and lit-side
+    colours — one flat tint made a sunset bank a tan patch. Dehazing the cloud
+    out (dark-channel prior) was tried first and failed: it took the distance
+    haze out of the clear parts and left the cloud.
+    **Cloud at its height** (2026-10-27, Ric: "Clouds move around the rock.
+    They are at a certain elevation so they look a certain way too"). Every
+    pixel of the photo gets a height in metres — the depth map for how far off
+    it is, the mountain's own heights for the scale (`TORRE_GEO`: the summit
+    3128 m, the glacier under the face about 1100 m, the view from about 700 m;
+    the massif's spires read as one distance, or the depth map's small
+    differences stepped the deck at every skyline). A deck's base is where the
+    visitor's air would make cloud — 125 m up for each °C between temperature
+    and dew point (app.js now passes both) — and its depth comes with the cover
+    and the rain. It hides the rock only at its own height and carries on into
+    the sky beside the spire at that height, so it wraps round the rock: the
+    summit stands out above a mid-height deck, the near ridge (clearly nearer,
+    so lower) stands in front of it, dry air lifts it over the summits and the
+    rock stands clear, and in rain the mountain goes. Two layers of the scene's
+    cloud texture move with the wind inside it, lit on top and grey underneath.
+    The drawn low-cloud deck that other scenes use stays off Cerro Torre while
+    this is up.
   - **Thick, wet cloud comes down over the tops** — Cerro Torre's spire goes
     into it first. **Rain and snow** put a veil in the air as well as streaks
     and flakes. **Fog** whites the picture out: pale, flat, banks moving through.
   - **Wind picks up what the ground gives** from 18 km/h (full by 60, gusts
     counted at 85%): red dust at the crag, sand on the beach, grit in the city,
-    spray off the lake, leaves in the forest, and spindrift streaming off Cerro
-    Torre's summits (`GROUND` in scene.js). Dust in the air is drawn paler than
+    spray off the lake and leaves in the forest (`GROUND` in scene.js); on
+    Cerro Torre, kilometres off, only a haze — its drawn spindrift and motes
+    read as painted streaks and dashes and came out on 2026-10-27, for the
+    banners below. Dust in the air is drawn paler than
     the ground or it vanishes against it. Rain lays dust, sand, grit and lying
     snow; while it snows, everything blowing is snow.
   - **One texture does all of it** — tileable noise made once, cut to a cover
@@ -1502,7 +1561,11 @@ scenes, then climbing.
   office's words.
 - **Rain**: the last 24 hours (the model's) and the next 24.
 - **Saved places** show their temperature, sky, high and low, in one request.
-- **Home screen**: `weather.webmanifest`, icons in `assets/weather/`, and
+- **Home screen**: both pages draw under an iPhone's status bar
+  (`black-translucent`, `viewport-fit=cover`), so the top bar is padded by
+  `env(safe-area-inset-top)` (and the sides by theirs) — without it the ★ Pro
+  button and the place sat up under the clock in the Home Screen app (Ric,
+  2026-10-27). `weather.webmanifest`, icons in `assets/weather/`, and
   `weather-sw.js` — the only service worker on the site, scoped to `./weather`
   so it controls this page and nothing else. Network first for same-origin
   files, last good copy when offline; it never touches another host. iPhones
