@@ -119,6 +119,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 #tu{left:50%;margin-left:-30px;bottom:max(14px,env(safe-area-inset-bottom))}
 #tq{right:max(14px,env(safe-area-inset-right));bottom:max(236px,calc(env(safe-area-inset-bottom) + 236px))}
 #th{right:max(14px,env(safe-area-inset-right));bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px));width:72px;height:72px}
+/* voices (sounds/voice.js): hold Talk on a phone; a small mark, top middle (bottom left is the way back to the terminal), while you can be heard */
+#tv{left:max(84px,calc(env(safe-area-inset-left) + 84px));top:max(14px,env(safe-area-inset-top))}#tv.on{background:rgba(140,40,30,.75)}
+#talk{position:fixed;z-index:40;left:50%;transform:translateX(-50%);top:max(22px,env(safe-area-inset-top));font-size:14px;color:#e6dccb;text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none;opacity:0;transition:opacity .15s}#talk.on{opacity:1}#talk::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#d0463a;vertical-align:1px}
 #pad{position:fixed;width:110px;height:110px;margin:-55px;border-radius:50%;border:1px solid var(--line);pointer-events:none}
 /* the pack and what is in it, by the light of the flashlight */
 #papers{position:fixed;inset:0;background:rgba(0,0,0,.72);--light:1;--mx:50%;--my:50%;overflow:hidden}
@@ -421,7 +424,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="over"><h2>You join the six million.</h2><p id="overby"></p></div>
 <div id="end" hidden><h2>His flashlight is still on.</h2><p>This is as far down as it goes.</p><button id="endb">Climb back up</button></div>
 <div id="say" role="status"></div><div id="pad" hidden></div><div id="wind" aria-hidden="true"><i></i></div>
-<button class="t" id="tp" hidden>Menu</button><button class="t" id="tm" hidden>Pack</button><button class="t" id="tl" hidden>Light</button><button class="t" id="tu" hidden>Use</button><button class="t" id="th" hidden>Swing</button><button class="t" id="tq" hidden>Chalk</button>
+<button class="t" id="tp" hidden>Menu</button><button class="t" id="tm" hidden>Pack</button><button class="t" id="tl" hidden>Light</button><button class="t" id="tu" hidden>Use</button><button class="t" id="th" hidden>Swing</button><button class="t" id="tq" hidden>Chalk</button><button class="t" id="tv" hidden>Talk</button><div id="talk" aria-hidden="true">Talking</div>
 <div id="papers" hidden></div><div id="crown" hidden></div>
 <main id="title"><div class="map"></div><div class="veil"></div><div class="in"><h1>Catacombs</h1><p class="lead"></p>
   <div class="menu"><button class="first" id="tmp">Become a Cataphile</button><button id="tset">Settings</button><button id="tctl">Controls</button></div>
@@ -431,6 +434,8 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
   <div><div id="sset"><h3>Settings</h3>
     <label class="row"><span>Sound<small>silent at zero</small></span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Sound volume"></label>
     <p class="note"><a href="sounds/listen.html" target="_blank" rel="noopener">Listen to every sound &amp; leave notes ↗</a></p>
+    <label class="row"><span>Voice chat<small>in a server, people near you hear you</small></span><select id="vmode"><option value="push">Hold V to talk</option><option value="open">Always on</option><option value="off">Off</option></select></label>
+    <label class="row"><span>Voices<small>how loud other people are</small></span><input id="vvol" type="range" min="0" max="1.5" step="0.05" aria-label="Voice volume"></label>
     <label class="row"><span>Brightness</span><input id="gain" type="range" min="0.7" max="1.8" step="0.05"></label>
     <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="5" max="17" step="0.5"></label>
     <label class="row"><span>Steady light<small>no flicker</small></span><input id="steady" type="checkbox"></label>
@@ -470,6 +475,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <script src="sounds/catalogue.js"></script>
 <script src="sounds/sounds.js"></script>
 <script src="sounds/sound-scene.js"></script>
+<script src="sounds/voice.js"></script>
 <script src="draw/things2d.js"></script>
 <script src="draw/person2d.js"></script>
 <script src="draw/view2d.js"></script>
@@ -498,9 +504,9 @@ function oops(e, now) { if (!oopsEl) return; if (now != null) oopsNow = now; els
 addEventListener("error", e => oops(e.error || e.message)); addEventListener("unhandledrejection", e => oops(e.reason));
 
 let touch = matchMedia("(pointer:coarse)").matches || new URLSearchParams(location.search).has("touch");
-function controls() { document.body.classList.toggle("touch", touch); $("keys").innerHTML = (touch
-  ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"]]
-  : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying, or your fists; with a gun, raise it and fire down the line in front of you (an empty one is loaded from your pack)"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use, drop or inspect it)"], ["M", "open your map, or put it away"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+function controls() { document.body.classList.toggle("touch", touch); $("vmode").options[0].textContent = touch ? "Hold Talk to talk" : "Hold V to talk"; $("keys").innerHTML = (touch
+  ? [["Left thumb", "walk; push far to run"], ["Right thumb", "look; let go to face where you walk"], ["Light", "your light off or on, or a candle or lantern lit again"], ["Pack", "your map, notebook, sketchbook, batteries, matches, first aid kit and chalk, and any light you find; tap one to use it; drag something off the pack to put it down"], ["Chalk", "chalk the mark you picked in the pack"], ["Pack: tap a bone, skull, tin or bottle", "throw it where you are looking"], ["Use", "climb a shaft, back out, pick something up, or search"], ["Swing", "whatever you are carrying"], ["Talk (hold)", "in a server, talk: people near you hear you, quieter through stone, and nobody on another floor"]]
+  : [["W", "walk toward the mouse"], ["S", "back away from it"], ["A D", "left and right on the screen"], ["Left Shift", "run"], ["C", "go carefully, and quietly"], ["Click", "your light off or on, or a candle or lantern lit again"], ["E", "climb a shaft, back out, pick something up, or search"], ["Space or right click", "swing whatever you are carrying, or your fists; with a gun, raise it and fire down the line in front of you (an empty one is loaded from your pack)"], ["B", "open your backpack: map, notebook, sketchbook, batteries, matches, first aid kit, chalk, and any light you find (click one to use, drop or inspect it)"], ["M", "open your map, or put it away"], ["Q", "chalk the mark you picked in the pack, on the wall ahead or the floor"], ["T", "throw a bottle, tin, skull or bone where you are looking, to make a noise there"], ["G", "lay a bone, skull, tin or bottle at your feet, pointing the way you face"], ["V (hold)", "in a server, talk: people near you hear you, quieter through stone, and nobody on another floor"], ["Esc", "menu"]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
 }
 controls();
 let fingerAt = -1e9;   // a finger: some phones send its tap as a "mouse" pointer as well, so a mouse only counts when no finger came first
@@ -508,8 +514,8 @@ const toTouch = on => { if (on !== touch) { touch = on; controls(); buttons(); }
 addEventListener("touchstart", () => { fingerAt = performance.now(); toTouch(true); }, { capture: true, passive: true });
 addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.pointerType === "pen") { fingerAt = performance.now(); toTouch(true); } else if (e.pointerType === "mouse" && performance.now() - fingerAt > 1500) toTouch(false); }, true);   // a laptop with a touch screen goes back to the keys on a mouse click
 /* settings, kept in this browser */
-const set = { volume: .7, gain: 1, across: 10, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
-try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 5 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; } } catch (e) {}
+const set = { volume: .7, voice: "push", voices: 1, gain: 1, across: 10, steady: matchMedia("(prefers-reduced-motion:reduce)").matches, cups: matchMedia("(prefers-reduced-motion:reduce)").matches ? "still" : "full" };
+try { const s = JSON.parse(localStorage.getItem("catacombs:settings")); if (s) { if (typeof s.volume === "number" && s.volume >= 0 && s.volume <= 1) set.volume = s.volume; if (s.gain >= .7 && s.gain <= 1.8) set.gain = s.gain; if (s.across >= 5 && s.across <= 17) set.across = s.across; if (typeof s.steady === "boolean") set.steady = s.steady; if (["full", "still", "off"].includes(s.cups)) set.cups = s.cups; if (["push", "open", "off"].includes(s.voice)) set.voice = s.voice; if (s.voices >= 0 && s.voices <= 1.5) set.voices = s.voices; } } catch (e) {}
 const saveSet = () => { try { localStorage.setItem("catacombs:settings", JSON.stringify(set)); } catch (e) {} };
 $("gain").value = set.gain; $("across").value = set.across; $("steady").checked = set.steady; $("cups").value = set.cups; $("cups").onchange = e => { set.cups = e.target.value; saveSet(); };
 /* The close-ups (closeup.js): the mockup's pictures, Full, Still picture or Off. */
@@ -520,7 +526,7 @@ $("full").onclick = () => { (document.fullscreenElement ? document.exitFullscree
 
 let world, view = null, papers; const M = CATACOMBS_MAP;
 function fresh() { world = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.scale = M.scale; }
-fresh(); const DO = self.CatacombsMulti.actions(world); let net = null;
+fresh(); const DO = self.CatacombsMulti.actions(world); let net = null, voice = null;
 /* Everything a person does to the world goes through here, by name (multi.js `actions`): alone it happens at once, as it
    always did; in a server it is sent and happens at the same step for everybody, and `done` hears what it came to. */
 function act(name, args = [], done) { if (net && net.role) return net.act(name, args, done); const r = DO[name](world.me, ...args); if (done) done(r); return r; }
@@ -644,7 +650,7 @@ $("endb").onclick = () => { const e = $("end"); if (state !== "end" || !e.classL
 let state = "title", at = null, t0 = 0, clock = 0, sayT = 0, acc = 0, wasOff = false, busy = false;
 const keys = new Set(), mouse = { x: innerWidth * .68, y: innerHeight * .44, used: false, a: world.me.look }, L = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, Rr = { id: null, x: 0, y: 0, a: null };
 const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on"); sayT = n; };
-function buttons() { const on = touch && state === "play" && !papers.showing && !world.me.out; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
+function buttons() { const on = touch && state === "play" && !papers.showing && !world.me.out; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); $("tv").hidden = !(on && voice && net && net.role && set.voice === "push"); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
   hush(); state = s; try { if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(s)); } catch (e) { oops(e); }   /* the music never stops a screen changing */ if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
@@ -663,6 +669,7 @@ function choose(ask) { go("choose"); papers.open("choose", ask); }
 /* ---- playing together (multi.js): a server is this page, KONDRITE's way. Without KONDRITE's connection code, or a
    browser that can make one, the button is never shown and the game is as it was. ---- */
 net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, DO, changed: () => paintMulti(), drawn: () => drawnAt,
+  voice: (from, d) => { if (voice) voice.message(from, d); },   // the voice links' setting-up (sounds/voice.js)
   /* a second world, never drawn or sent, that a guest plays its own movement on ahead of the host (multi.js `predict`) */
   shadow: () => { const w = Catacombs.create(M, { above: true, game: 0, levels: world.levels }); w.scale = M.scale; return w; },   // the same ground as the real world, so nothing is dug twice
   /* A background tab: the server's steps go on (a guest's too, or it would fall behind), with nobody's hands on the
@@ -789,6 +796,23 @@ const enableSound = () => { Sounds.unlock(); Sounds.title(["title", "menu", "mul
 addEventListener("pointerdown", enableSound); addEventListener("keydown", enableSound);
 document.addEventListener("visibilitychange", () => { Sounds.active(!document.hidden && ["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state)); });
 addEventListener("pagehide", () => Sounds.stop());
+/* Voices (sounds/voice.js, 2026-12-06, Ric: "Proximity chat on Catacombs.... do it plz"): in a server, the people near
+   you hear you, quieter with distance and through stone, and nobody on another floor; up top, everybody up top. The
+   page's own, like the sounds: it reads the world, never writes it and never goes through `act`. Hold V (Talk on a
+   phone), or Always on in Settings; the microphone is asked for the first time you talk. */
+if (net && self.CatacombsVoice) voice = CatacombsVoice.create({ send: (to, d) => net.voice(to, d), me: () => net.me(), live: () => !!net.role,
+  peers: () => world.players.map(q => q.id), ice: () => net.ice(), world: () => world, mode: () => set.voice, volume: () => set.voices,
+  told: what => { if (what === "asking") say("Your browser asks to use your microphone.", 4); else if (what === "denied") say("No microphone, so nobody can hear you. You can still hear them.", 5); } });
+const talkMark = () => { $("talk").textContent = set.voice === "open" ? "Mic open" : "Talking"; };
+$("vmode").value = set.voice; $("vvol").value = set.voices; talkMark();
+$("vmode").onchange = e => { set.voice = e.target.value; saveSet(); talkMark(); if (voice) voice.wake(); buttons(); };
+$("vvol").oninput = e => { set.voices = +e.target.value; saveSet(); };
+const talkKey = on => { if (voice) voice.talk(on); $("tv").classList.toggle("on", !!on && !!voice); };
+addEventListener("keydown", e => { if (e.code !== "KeyV" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || !(net && net.role)) return; talkKey(true); });
+addEventListener("keyup", e => { if (e.code === "KeyV") talkKey(false); });
+addEventListener("blur", () => talkKey(false));
+$("tv").addEventListener("pointerdown", e => { e.preventDefault(); try { $("tv").setPointerCapture(e.pointerId); } catch (_) {} talkKey(true); });
+for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) $("tv").addEventListener(ev, () => talkKey(false));
 let rungTime = 0;
 /* Throwing, and laying a trail (step 4, 2026-12-01). */
 const throwOne = id => { if (state !== "play") return; act("hurl", [id], w => { if (!w) say(world.me.squeeze || world.me.crawl ? "There's no room to throw." : "You have nothing to throw.", 2.5); }); };
@@ -974,6 +998,7 @@ function frame(now) {
   Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(state));
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
+  if (voice) { voice.tick(); $("talk").classList.toggle("on", voice.sending); }
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) { view.hideTags(); windBar(null); } if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */

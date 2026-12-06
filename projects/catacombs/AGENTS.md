@@ -57,6 +57,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   a guest's real world from the prediction.**
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
+- **Voices** (`sounds/voice.js`, README "Voices"): proximity voice chat, the page's own like the sounds. Its setting-up
+  rides the game's connection (`t: "v"`, passed on by the host), but it is never acted, saved or fingerprinted, and
+  **nothing in the rules hears a voice** (every copy of the world must come out the same). Of each pair only the lower
+  player number offers; the microphone is asked for only when you first talk or choose Always on (`test/voice.test.mjs`).
 - **The page's own memory is never acted or saved:** map pencil marks, unread red dots, the silent
   twins and the `?director` record, per `world.game`.
 - **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from

@@ -53,6 +53,12 @@ and running about does not stop the game"), **a server made on a computer coming
 together"), and **mobs drawn as you**, which was already fixed on 2026-12-03 by the painter's ring of canvases
 (`person2d.js`) and had stayed on this list.
 
+- **Sounds are never muffled by stone** (found 2026-12-06 while building voices): `sounds.js` `tick` drops a sound's
+  lowpass to 800 Hz when `observedWorld.open(...)` says there is no straight way to it, but the world never hands out
+  `open` (it is inside `create` in `rules/core.js` and not in what `create` returns), so the check is skipped and
+  every sound comes through stone clear. Voices do their own (`clearWay` in `sounds/voice.js`). Fixing it is one word
+  in core.js's return, but it changes how the whole game sounds, so it waits on Ric.
+
 - **`test/walk.test.mjs` is red on main** (CI, 2026-12-06, before HORROR-2 went in): floor 4 has 18 of the Seven's
   nests, not 26 (floors 2 and 3 have their 26, `MOBS.seven.many`); the Seven by its nest is found already unfolding
   (`rise`), not asleep, so the four checks after it fail with it (touch him, one cut, La Voisin's poison); and the White

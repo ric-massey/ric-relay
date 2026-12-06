@@ -88,6 +88,7 @@ test/               the suites .github/checks.mjs runs
 | `closeups/` | the close-ups' pictures and `meta.js`. **Generated** by `tools/make-closeups.mjs` from the mockup's `closeups.json`, never edited |
 | `sounds/sounds.js` | playback: Web Audio, with native Audio on `file://` |
 | `sounds/sound-scene.js` | the audible scene, read off the world without changing it |
+| `sounds/voice.js` | proximity voice chat in a server: a WebRTC audio link per pair, placed by distance, floor and stone ("Voices", under "Playing together") |
 | `sounds/*.wav`, `*.mp3`, `catalogue.js`, `edits.json`, `CREDITS.md` | the recording cuts, and what was cut from what. **Generated** by `tools/build-sounds.py` |
 | `sounds/listen.html` | the listening room: every cue and clip, raw or as the game plays it, candidates and notes |
 | `sounds/library.js`, `sounds/candidates/` | the listening room's list and its audition-only candidates. **Generated**; candidates are not game cues |
@@ -121,6 +122,7 @@ of the hand and face at the pack; the game plays the same thing (`papers.redOne`
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, the pack's lists and no dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
+| `test/voice.test.mjs` | proximity voice between three people on a pretend wire: who hears whom how loud, who offers, voice off, the microphone, leaving, and never a write to the world. Seconds |
 | `test/weapons.test.mjs` | every weapon: the same damage a second, fists, the sledgehammer, guns, rounds before a gun. About a minute |
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
@@ -1586,6 +1588,35 @@ the repo on port 8000 (the service only answers the site and localhost:8000), th
 **A cataphile's headlamp is a beam** (Ric, 2026-12-03: "cata guys in there, their headlamps surround them, it needs to be more like the flashlight"). It was a round light all round him; now it is drawn like a flashlight, a beam the way he faces (`dir`), with only a little spill round him. The rules still count it as the light it was (`lights()` in mobs.js gives it a `head` for drawing and nothing else), so nothing he does or that happens near him changed. The floor shader takes four beams now, players' and cataphiles' together, nearest first.
 
 **Everybody sees everybody's flashlight** (Ric, 2026-12-03: "lights need to be seen by everyone in multiplayer. like my light needs to be seen by the other player"). Candles and lanterns were already shared (`lights()` in core.js lists every player's); the flashlight and headlamp beam was drawn only for your own. Now the floor shader (`draw/view2d.js`, `beam2`) draws the two nearest other players' beams as well, from where they stand and the way they look, at their own power and reach, stopped by the walls between them and the spot, and seen only where you can see. What is in their beam is lit for you too (`bright`), and somebody holding a light on is lit round them. It is drawing only: the rules, saves and lockstep are unchanged.
+
+### Voices (2026-12-06)
+
+Ric: "Proximity chat on Catacombs.... do it plz". In a server you talk, and the people near you hear you where you
+stand. docs/MUSIC.md had already said why it belongs here: in multiplayer horror the players are the soundtrack, and a
+friend's scream from the next tunnel does more than any track.
+
+- **Who hears whom** (`hear` in `sounds/voice.js`): all of a voice within 2 m, falling off as the square to nothing at
+  30 m; nobody on another floor; never the dead. Through stone (no straight line between you, asked of the ground's own
+  `ray` the way the rules' `open` asks it, four times a second and only for somebody within 30 m on your floor) a voice
+  is about half as loud and loses everything above 700 Hz. Left and right by where they stand on the screen, as the
+  sounds are panned. Up top, everybody up top hears everybody else who is, at full: it is the one place with no stone,
+  so it is where people talk before going in.
+- **Talking**: hold **V** (on a phone, hold **Talk**, top left beside Menu), or set **Voice chat** in Settings to
+  **Always on**, or **Off** to neither talk nor hear. **Voices** in Settings is how loud other people are (0 to 1.5).
+  A small red mark at the top says **Talking** (or **Mic open**) while you can be heard. The microphone is asked for
+  only the first time you talk, or when you choose Always on, and let go when you leave the server or turn voice off.
+- **How it travels**: every pair of people has its own WebRTC audio link, straight between their browsers (five
+  people, ten links), with the same STUN and relay as the game's connection. The game's connection only reaches the
+  host, so it carries the links' setting-up messages (`t: "v"`): a guest's go to the host, who passes them on by player
+  number (`voiceIn` in `rules/multi.js`), and one for a player nobody is behind comes back `gone`. Of each pair, only
+  the lower player number offers. A player with voice off answers `no` and is left alone until they say `hi` again.
+- **What it never does**: it is the page's own, like the sounds. It reads the world and never writes it, never goes
+  through `act`, is never saved and is never in the fingerprint, and **no monster hears a voice**: the rules cannot know
+  what anybody said, because every copy of the world has to come out the same.
+- Checked 2026-12-06 in two Chromium windows with fake microphones on the local room service: both links connected,
+  the listener's track carried the talker's microphone while V was held and fell silent after it was let go, and
+  leaving closed it. Not checked yet: Safari, a phone, or two different networks. Headphones stop your speakers being
+  heard back through your own microphone better than the browser's echo cancelling does.
 
 ## Sound
 

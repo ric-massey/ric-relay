@@ -215,7 +215,8 @@
     const get = (p, opts) => fetch(SERVICE + p, Object.assign({ signal: AbortSignal.timeout(6000), cache: "no-store" }, opts));
     const post = (p, body) => get(p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const hostKey = (() => { const make = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); try { let k = localStorage.getItem("catacombs.hostkey.v1"); if (!k) { k = make(); localStorage.setItem("catacombs.hostkey.v1", k); } return k; } catch (e) { return make(); } })();
-    let ice = null; const iceReady = () => ice || (ice = get("/ice").then(r => r.ok ? r.json() : null).then(d => d && N.setIce(d.iceServers)).catch(() => false));
+    /* the relay's list is kept as well as given to the game's connection: the voice links (sounds/voice.js) use it too */
+    let ice = null, iceList = null; const iceReady = () => ice || (ice = get("/ice").then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.iceServers) && d.iceServers.length) iceList = d.iceServers; return d && N.setIce(d.iceServers); }).catch(() => false));
     const M = { role: null, H: null, G: null, title: "", you: "" };   // `you`: the name the page has you going by, for the list
     const say = (s, bad) => { const e = $("mnote"); e.textContent = s; e.classList.toggle("bad", !!bad); };
 
@@ -229,7 +230,7 @@
 
     /* ---- hosting ---- */
     let room = "", pass = "";   // the password is sent with every beat, as KONDRITE does; the service keeps only a hash
-    const handlers = { onOpen: l => { if (M.H) { M.H.add(l); o.changed(); } }, onMessage: (m, l) => { if (M.H) M.H.receive(l, m); }, onClose: l => { if (M.H) { M.H.drop(l); o.changed(); } } };
+    const handlers = { onOpen: l => { if (M.H) { M.H.add(l); o.changed(); } }, onMessage: (m, l) => { if (m && m.t === "v") return voiceIn(l, m); if (M.H) M.H.receive(l, m); }, onClose: l => { if (M.H) { M.H.drop(l); o.changed(); } } };
     async function hostBeat() {
       if (M.role !== "host" || !room) return; let d;
       try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
@@ -284,7 +285,7 @@
       try {
         await iceReady(); const w = o.world();
         M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => o.joined(pid), drift: () => {} }); M.role = "guest";
-        const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
+        const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (m && m.t === "v") { if (o.voice && Number.isInteger(m.f)) o.voice(m.f, m.d); return; } if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
         const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw new Error(d.error === "wrong password" ? "That isn't its password." : r.status === 429 ? "Too many wrong passwords. Wait a minute and try again." : d.error || "That server didn't answer.");
         for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw new Error(g.error || "That server went away."); }
         throw new Error("That server isn't answering. They may have closed it.");
@@ -302,6 +303,24 @@
     /* how a guest stands a moment ahead of the host, for drawing only (`G.predict`); `o.shadow` makes the copy */
     M.predict = () => M.role === "guest" && M.G ? M.G.predict(performance.now(), o.shadow) : null;
     M.people = () => M.H ? M.H.people() : 0;
+
+    /* ---- voices (sounds/voice.js, 2026-12-06): the setting-up of every pair's own audio link rides here, never the
+       voices themselves, and never anything the world hears. A guest's goes to the host, who passes it on by player
+       number; one for nobody here comes back as "gone". It never touches the steps, the queue or the fingerprint. ---- */
+    const linkOf = pid => [...(M.H ? M.H.links : [])].find(l => l.pid === pid && !l.dead);
+    function voiceIn(l, m) {
+      if (!M.H || !M.H.links.has(l) || l.pid == null || !m.d || typeof m.d !== "object" || !Number.isInteger(m.to)) return;
+      if (JSON.stringify(m.d).length > 24000) return;
+      if (m.to === o.world().me.id) return o.voice && o.voice(l.pid, m.d);
+      const t = linkOf(m.to); if (t) t.send({ t: "v", f: l.pid, d: m.d }, true); else l.send({ t: "v", f: m.to, d: { k: "gone" } }, true);
+    }
+    M.voice = (to, d) => {
+      if (M.role === "host") { const me = o.world().me.id, t = to === me ? null : linkOf(to); if (t) t.send({ t: "v", f: me, d }, true); else if (o.voice && to !== me) setTimeout(() => o.voice(to, { k: "gone" }), 0); }
+      else if (M.role === "guest") N.guest.send({ t: "v", to, d }, true);
+    };
+    /* your player number in this server, once you have one; and everybody else's */
+    M.me = () => M.role === "host" ? o.world().me.id : M.role === "guest" && M.G && M.G.ready && M.G.pid != null && !M.G.pending ? M.G.pid : null;
+    M.ice = () => iceList || [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
     return M;   // a page closed without Close server leaves its room in the list for the 25 s the service keeps one
   }
 
