@@ -1924,6 +1924,15 @@ going kinda crazy", so his prints stay yours alone):
   operator, the red ones, wisps, the Borrowed, the buried man, the swallower and the wax man all let him go; poison and
   unease end; the scare clock starts over. What a friend has going is left alone. Going in again calls it too.
   `test/monsters.test.mjs` holds it.
+- **The death screen says what did it** (2026-12-05, Ric: "make it say something else like relatable to catacombs and
+  say something that will let you know what you died by"). It was *It had you.* for everything. Now the heading is
+  *You join the six million.*, the ossuary's own number, and under it one plain line naming what killed you: *The
+  washerwoman held you under.*, *The Ankou cut you down.*, *A hooded man shot you.*, a player by his name. `hurt` in
+  `core.js` takes a fourth argument, `by`, one word per thing that can kill, and puts it on the `killed` event only:
+  it is never saved and nothing in the rules reads it, so saves and lockstep are untouched. The words are `KILLED` in
+  `index.html`; with nothing named it says *Something down here had you.* **Anything new that can kill passes its own
+  `by` and gets a line in `KILLED`**: `test/page.test.mjs` reads every `hurt` and `blow` in the rules and fails on one
+  that names nothing or a name with no words.
 - **The dead leave what they carried where they fell** (Ric, 2026-12-05: "make it so the flashlight is an item so when
   someone diees they can go loot their stuff and take the flashlight from them"). `leaveAll` in `rules/core.js` lays
   everything in his pack on the floor where he dies, his flashlight with it, switched off with what its batteries had

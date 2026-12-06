@@ -66,8 +66,22 @@ function page(realScreens = false) {
 for (const wait of [.5, 2.9, 3.2, 3.5, 3.9]) {
   const g = page(); g.enter(); g.G.world.hurt(g.G.world.me, 2, 0); g.run(wait); g.esc(); g.$('quit').onclick(); g.run(6);
   ok(g.G.state === 'title' && !g.$('over').cls.has('on'), `giving up ${wait} s into dying goes to the title and stays there (${g.G.state})`);
-  g.enter(); ok(g.G.state === 'play' && !g.$('over').cls.has('on'), 'and the next game does not open on "It had you."');
+  g.enter(); ok(g.G.state === 'play' && !g.$('over').cls.has('on'), 'and the next game does not open on the death screen');
 }
+/* ---- the death screen says what did it (2026-12-05, Ric: "say something that will let you know what you died by") ---- */
+{ const g = page(); g.enter(); g.G.world.hurt(g.G.world.me, 2, 0, 'washer'); g.run(.5);
+  ok(g.$('overby').textContent === 'The washerwoman held you under.', `killed, it names what did it (${g.$('overby').textContent})`);
+  const h = page(); h.enter(); h.G.world.hurt(h.G.world.me, 2, 0); h.run(.5);
+  ok(h.$('overby').textContent === 'Something down here had you.', 'and with nothing named, it says something did');
+  // every blow that can kill names what dealt it, and the page has words for every name
+  const html = readFileSync(at('index.html'), 'utf8'), named = new Set([...html.match(/const KILLED = \{([^}]*)\}/)[1].matchAll(/(\w+): "/g)].map(m => m[1])), bare = [];
+  for (const f of ['rules/core.js', 'rules/mobs.js']) { const src = readFileSync(at(f), 'utf8');
+    for (const m of src.matchAll(/(?<![\w.])(?:w\.hurt|hurt|blow)\(/g)) {
+      let i = m.index + m[0].length, d = 1; while (d && i < src.length) { const c = src[i++]; if (c === '(') d++; else if (c === ')') d--; }
+      const call = src.slice(m.index, i), by = call.match(/, "(\w+)"\)$/);
+      if (/, by\)$/.test(call) || /"player:"/.test(call)) continue;   // the definitions, and blow() passing its own on
+      if (!by || !named.has(by[1])) bare.push(`${f}: ${call.slice(0, 70)}`); } }
+  ok(!bare.length, `every killing blow is named and has its words on the death screen${bare.length ? ': ' + bare.join(' | ') : ''}`); }
 
 /* ---- the end, and what the page says ---- */
 { const g = page(); g.enter(); const w = g.G.world, p = w.me; Object.assign(p, { level: w.END.level, x: w.END.x, y: w.END.y, climb: 0 }); g.run(.1); ok(g.$('end').cls.has('on'), 'the end comes up');
