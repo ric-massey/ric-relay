@@ -103,11 +103,14 @@ test/               the suites .github/checks.mjs runs
 | `docs/AI-SOUND-BRIEF.md` | the prompts and lengths for generating sounds with ElevenLabs (Ric, 2026-12-04: AI-generated, "not synth"), and how a generated take reaches the listening page as a candidate. Nothing generated is in gameplay |
 | `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt; built 2026-12-04 |
 | `docs/HORROR-2.md` | the second round of horror research (Left 4 Dead's and Alien: Isolation's directors, the NPU-threat test, the dark and startle, the eerie, the statue rule, sound studies) and the plan for a director per player, the third man and the Court of Miracles; a second pass (haunted-house and film studies, reviews) gives eleven changes, P1 to P11, which Ric took, and a third pass backs them with the papers, splits shared from solo, sets the director's numbers and lists the sounds (AI-SOUND-BRIEF.md batch I). Built 2026-12-06; its "As built" has the measurements |
+| [`docs/RED-ONE-HANDOFF.md`](docs/RED-ONE-HANDOFF.md) | the illustrated red one preview, its reviewed art and animation direction, sound references, and the starting points for a later gameplay pass |
 | `docs/MUSIC.md` | research on horror music and when to play it (Alien: Isolation, Dead Space, Resident Evil, Silent Hill, Lethal Company, the fear studies), measured against the game, with seven proposals, all built 2026-12-04 (its "As built") |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its
 cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their new look, waiting on
 Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-table.py`, `table-play.js`).
+The [illustrated red one](../../docs/mockups/catacombs/red-one-preview.html) is an unlisted, offline-capable preview
+of the hand and face at the pack.
 
 ### Running the tests
 

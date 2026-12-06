@@ -1166,6 +1166,10 @@ through a save. What differs from the plan, and why:
   stays on the pack's grid and under its light by construction. Ric is having the two pictures made
   (`docs/mockups/catacombs/red-one-art.md`); when they are in `draw/`, `RED_PICS` uses them in place of the drawn ones.
   The mockup is `docs/mockups/catacombs/red-one.html` (lit, dim, unlit, slowed, Full, Still, Off).
+- **The illustrated preview** (2026-12-06) tries the hand already on the rim and the face already watching when the
+  pack opens, with flashlight-triggered retreats. Ric asked for this in Ric Relay so Claude could find the work.
+  The [playable mockup](../../../docs/mockups/catacombs/red-one-preview.html) and [handoff](RED-ONE-HANDOFF.md)
+  contain the art, sound references and timing for a later gameplay pass.
 - **The wisp's beam** is a light with a heading, drawn by the same code as a fallen or a cataphile's flashlight (`head`
   in `core.js`'s lights), shown only to its player (`only`).
 - **The red one's second visit has no breathing**: ElevenLabs refused the prompt (a child breathing) on moderation.

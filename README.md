@@ -481,6 +481,9 @@ The Catacombs crown check (`projects/catacombs/test/crown.test.mjs`) plays the m
 
 Catacombs' carried maps use compact baked PNGs and stop redrawing the cave while open; the world keeps running. Floors 1 and 2 carry readable passage names; all four sheets have fold creases and a red-up, blue-down key with plain rings. The page check verifies image freshness, map switching and drawing resuming after damage (2026-12-04; its README has the offline image-building command).
 
+The [Catacombs red one handoff](projects/catacombs/docs/RED-ONE-HANDOFF.md) links to the unlisted backpack mockup,
+its art and the flashlight settings Ric reviewed (2026-12-06).
+
 The Catacombs sound check also holds its [listening room](projects/catacombs/sounds/listen.html)
 to the shipped recordings and credited handling candidates. The page plays each
 clip, previews the game mix (including all seven urgent prayers together), offers

@@ -34,6 +34,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
     on his second visit his smiling face. **"Made well" is the bar:** the hand and face are drawn on the
     pack's own 260 grid under its own light (`papers.redOne`), checked in
     `docs/mockups/catacombs/red-one.html`; Ric's own pictures go in `draw/red-*.png` and `RED_PICS`.
+  - [`docs/RED-ONE-HANDOFF.md`](docs/RED-ONE-HANDOFF.md): the illustrated red one, seven hand poses,
+    and flashlight reactions. Ric asked for the [unlisted preview](../../docs/mockups/catacombs/red-one-preview.html)
+    in Ric Relay on 2026-12-06 so Claude could find the work. The handoff describes the current game and the preview.
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.

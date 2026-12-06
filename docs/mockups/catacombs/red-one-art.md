@@ -1,9 +1,9 @@
 # The red one's hand and face: prompts for the pictures
 
 For HORROR-2's "Made well" (Ric, 2026-12-06: "if writing out a prompt so i can have something else generate the face
-and hand i can do that"). The game already draws both in code (`redArt` in `projects/catacombs/draw/papers.js`) so it
-plays today; these pictures replace the drawn ones when they arrive. Open `red-one.html` beside this to see where each
-sits in the pack.
+and hand i can do that"). These are the original prompts. The game draws both in code (`redArt` in
+`projects/catacombs/draw/papers.js`), shown in `red-one.html` beside this file. The later [illustrated preview](red-one-preview.html)
+and [handoff](../../../projects/catacombs/docs/RED-ONE-HANDOFF.md) have the finished mockup and its source art.
 
 **What to send back:** two PNGs with a **transparent background**, nothing else in the picture.
 
