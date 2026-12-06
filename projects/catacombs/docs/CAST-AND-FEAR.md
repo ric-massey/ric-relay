@@ -213,11 +213,55 @@ stronger; the conversation goes on from there.
 down to floors 3 and 4, as he does now, so the only way to lose him is still to wait him out or go up to
 floor 1 (Ric chose (a) of the two).
 
-Two new monsters were offered for the rest of the Crown's cast, neither chosen yet: **the third man** (the
-gravedigger who died below; once his map piece is taken, the red candle shows a second set of fresh green
-prints walking beside yours, so you choose when to look; he could be what the wisp was trying to be) and
-**the Court of Miracles** (the King of Thunes's beggars, who were "cured" at night: slumped figures against
-the walls that pass for bones, and move only while no light is on them).
+### The third man and the Court of Miracles (in, 2026-12-06; the details are a draft)
+
+Ric, on the two offered for the rest of the cast: "They need sound involved I like the ideas. But the move
+need to be fit into the other ones too like if I click on some another adventure and I stumble into the
+areas for these mobs I can get them too. Obviously need a director per person. But the idea stays the same."
+
+**Decided:** both are in the Crown. Each has sound of its own. Each belongs to a part of the Crown's ground,
+not to whoever is leading the Crown: anybody who walks into that ground can get them, whatever prize they
+chose (the same rule as "every story's places are in the world at once"). By that rule the Borrowed's ground
+is floor 2, so anybody on floor 2 can get him, as today. **A director per person** decides when one of them
+may start on you. Everything below that is a proposal for Ric to change.
+
+**The third man.** The gravedigger who died below, whose green prints lead to his body in the cellar.
+- *His ground:* the Rue d'Enfer passage, the plaque's room, the cellar and its side ways (floor 2). Taking
+  his map piece is the sure way to get him; walking his ways can get him too.
+- *What you see:* nothing, unless you hold the red candle. Under it, a second set of fresh green prints
+  walks beside yours, in step. Sometimes they go on ahead, towards the crypt, the way he was going.
+- *What you hear:* a shovel. The blade biting into gravel and the scrape of it on stone, on the other side
+  of the wall beside you, keeping pace with you. When you light the red candle, the digging stops, and the
+  quiet is how you know he is next to you. Someone without the red candle only ever hears him.
+- *The end (open):* the last time you look, the prints are in front of you, toes to your toes, and the
+  candle goes out.
+- He never hurts you. There is no rule that makes you safe: wait him out, or leave his ground.
+
+**The Court of Miracles.** The King of Thunes's subjects: beggars who were blind or lame by day and
+"miraculously" cured at night.
+- *Their ground:* the way from the cellar down to the crypt, and the bone galleries round it (floors 2 and 3).
+- *What you see:* figures slumped against the walls, heads down, that pass for more bones. They move only
+  while no light is on them. Each time you turn round, one more is standing, and nearer.
+- *What you hear:* begging in a murmur ("la charité…", "pour l'amour de Dieu"), the rattle of a tin cup
+  behind you that comes closer while your light is away, crutches tapping, and, when one of them stands,
+  **the clatter of a dropped crutch**: one more has been cured.
+- *The end (open):* when they are all round you, your light dies for a moment; when it comes back they are
+  slumped where they were, and there is a coin in your pack. Alms, the wrong way round.
+- Only you see and hear them. Whether they can hurt you is Ric's call; the draft says no.
+
+**The director (one per person).** Today each private haunt keeps its own clock (`p.uneasy`, `p.scare`)
+and nothing sees the whole; the sound already works out a "how hunted" figure, but sound can only read
+the world, never change it. The director would be that figure in the rules, one per player, saved and
+played in step like everything else:
+- a gauge from 0 to 1 of how pressed you are: what is on you, how near, how long since the last scare;
+- a ground monster (the third man, the Court) starts on you only when you are on its ground **and** the
+  director lets it;
+- one private haunt at a time, building, then a real quiet afterwards (F8: pressure rises and falls);
+- five players get five curves, so one player's haunting never sets another's;
+- in time it takes over the uneasy clock and the scare clock, and the boy would read the same record.
+
+Sounds for both are generated (`docs/AI-SOUND-BRIEF.md`) with long, detailed prompts, as candidates for Ric
+to pick in the listening room. Nothing here is built.
 
 ## Still to decide
 

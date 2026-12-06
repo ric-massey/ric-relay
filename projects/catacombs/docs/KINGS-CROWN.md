@@ -594,7 +594,9 @@ the Rue d'Enfer passage, and the cellar to the crypt. `ways` in `rules/mobs.js` 
 **The cast** (2026-12-06, `docs/CAST-AND-FEAR.md`, "The Crown's cast"): the King, the wall dead and the buried
 man, and **the Borrowed**, who starts on floor 2 and follows you down from there as he does now. The bar for
 anyone else is how frightening the Borrowed is (Ric: "The borrowed is scary. The red one is annoying … The Anjou
-isn't scary at all"); the rest is open. None of this is built: the Borrowed still comes on his clock anywhere on
+isn't scary at all"). Two new ones are in, each with sound of its own and each on a part of this chain's ground that
+anybody can stray into: **the third man** (floor 2) and **the Court of Miracles** (floors 2 and 3), started by a
+director per person (CAST-AND-FEAR.md has the draft). None of this is built: the Borrowed still comes on his clock anywhere on
 floors 2 to 4.
 
 ## Part 9. What has to be built
