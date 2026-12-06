@@ -943,6 +943,17 @@ nobody had linked was a page nobody could find.
   is decided (2026-12-06): **monsters belong to a prize's story, not to a floor** — each prize is its own
   experience with its own cast, every story's places are in the world at once so a player can stray into
   another's, almost every puzzle is dangerous, and the Choir is the Holy Grail's, not floor 4's general scare.
+  Also decided there (2026-12-06): the King's Crown's cast is the King, the wall dead, the buried man, **the
+  Borrowed** (starts on floor 2, still follows you down), and two new ones, **the third man** (floor 2) and **the
+  Court of Miracles** (floor 3). The bar for the Crown's cast is how frightening the Borrowed is (the red one, the
+  Ankou, the wisp and the man reading were turned down; the reader and the Mare belong to a place, not a story).
+- **`projects/catacombs/docs/HORROR-2.md` is the plan for a director per player and the Crown's two new monsters**
+  (2026-12-06, Ric: "build out the director plan please for both. Call it horror two"). Research N1 to N15 (directors,
+  fear, the eerie, sound) after HORROR.md's F1 to F12. Decided by Ric: those monsters belong to ground, not a prize
+  ("if I click on some another adventure and I stumble into the areas for these mobs I can get them too"), each has
+  sound, and each player has their own director. Nothing in it is built; ask before each step. The director goes in
+  the rules with `save`/`load`, decides only whether a haunting may start and when one must go, never moves or aims a
+  monster, and never runs on a clock a player could learn.
 - **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
   `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
   walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular

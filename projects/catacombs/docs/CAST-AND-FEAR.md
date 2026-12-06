@@ -239,7 +239,8 @@ may start on you. Everything below that is a proposal for Ric to change.
 
 **The Court of Miracles.** The King of Thunes's subjects: beggars who were blind or lame by day and
 "miraculously" cured at night.
-- *Their ground:* the way from the cellar down to the crypt, and the bone galleries round it (floors 2 and 3).
+- *Their ground:* floor 3 (decided, Ric 2026-12-06: "Court of mericals on the third floor"): the way to the crypt
+  and the bone galleries round it.
 - *What you see:* figures slumped against the walls, heads down, that pass for more bones. They move only
   while no light is on them. Each time you turn round, one more is standing, and nearer.
 - *What you hear:* begging in a murmur ("la charité…", "pour l'amour de Dieu"), the rattle of a tin cup
@@ -262,6 +263,10 @@ played in step like everything else:
 
 Sounds for both are generated (`docs/AI-SOUND-BRIEF.md`) with long, detailed prompts, as candidates for Ric
 to pick in the listening room. Nothing here is built.
+
+**Worked out in [HORROR-2.md](HORROR-2.md)** (same day, Ric: "build out the director plan please for both. Call it
+horror two"): the research, the director, both monsters step by step, and when each sound plays. Where the two
+differ, HORROR-2.md is the newer.
 
 ## Still to decide
 

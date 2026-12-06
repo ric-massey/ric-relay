@@ -595,8 +595,8 @@ the Rue d'Enfer passage, and the cellar to the crypt. `ways` in `rules/mobs.js` 
 man, and **the Borrowed**, who starts on floor 2 and follows you down from there as he does now. The bar for
 anyone else is how frightening the Borrowed is (Ric: "The borrowed is scary. The red one is annoying … The Anjou
 isn't scary at all"). Two new ones are in, each with sound of its own and each on a part of this chain's ground that
-anybody can stray into: **the third man** (floor 2) and **the Court of Miracles** (floors 2 and 3), started by a
-director per person (CAST-AND-FEAR.md has the draft). None of this is built: the Borrowed still comes on his clock anywhere on
+anybody can stray into: **the third man** (floor 2) and **the Court of Miracles** (floor 3), started by a
+director per person. The plan for all three is [HORROR-2.md](HORROR-2.md). None of this is built: the Borrowed still comes on his clock anywhere on
 floors 2 to 4.
 
 ## Part 9. What has to be built
