@@ -1,186 +1,171 @@
 # Rules for AI assistants: Catacombs (projects/catacombs/)
 
-Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make claude run more efficient"), so these rules load only when work is here instead of in every session. The root `AGENTS.md` still applies in full. Keep this project's rules in this file, not in the root.
+The site's root `AGENTS.md` still applies in full. These are the rules for this project only.
+The dates, Ric's words and the reasoning behind each are in [`RULES-HISTORY.md`](RULES-HISTORY.md)
+(frozen 2026-12-06); the README section named beside a rule has the design. Read the matching
+paragraph there before arguing with a rule. Add new rules here, in the group they belong to.
 
-- **`projects/catacombs/docs/ADAPTIVE-BOY.md` records Ric's adaptive boy design** (2026-12-05,
-  "Make a file of what I want it to do"): a laughing boy calling for his mom learns from each
-  player's reactions to him, his voices and other mobs, then uses pursuit or retreat to lead
-  them toward a room of children. Design only. Decided the same day: his memory lasts across games
-  (follow him once, and running from him next time still ends in the room), the steering should
-  go unnoticed, and ignoring him is the one real escape. The room's outcome is undecided. Keep the requested behavior distinct from the brief's implementation suggestions.
-- **`projects/catacombs/docs/CAST-AND-FEAR.md` measures the whole cast against the Borrowed** (2026-12-06,
-  Ric: "I kinda want it the most scary and idk what the best way to do that is … I really like" the
-  Borrowed). A note to choose from, not a plan: no monster changes until Ric picks from it. One thing in it
-  is decided (2026-12-06): **monsters belong to a prize's story, not to a floor** — each prize is its own
-  experience with its own cast, every story's places are in the world at once so a player can stray into
-  another's, almost every puzzle is dangerous, and the Choir is the Holy Grail's, not floor 4's general scare.
-  Also decided there (2026-12-06): the King's Crown's cast is the King, the wall dead, the buried man, **the
-  Borrowed** (starts on floor 2, still follows you down), and two new ones, **the third man** (floor 2) and **the
-  Court of Miracles** (floor 3). The bar for the Crown's cast is how frightening the Borrowed is (the red one, the
-  Ankou, the wisp and the man reading were turned down; the reader and the Mare belong to a place, not a story).
-- **`projects/catacombs/docs/HORROR-2.md` is the plan for a director per player and the Crown's two new monsters**
-  (2026-12-06, Ric: "build out the director plan please for both. Call it horror two"). Research N1 to N15 (directors,
-  fear, the eerie, sound) after HORROR.md's F1 to F12. Decided by Ric: those monsters belong to ground, not a prize
-  ("if I click on some another adventure and I stumble into the areas for these mobs I can get them too"), each has
-  sound, and each player has their own director. The director goes in
-  the rules with `save`/`load`, decides only whether a haunting may start and when one must go, never moves or aims a
-  monster, and never runs on a clock a player could learn. Ric's answers to it (same day): the Court can land one
-  small blow that never kills, each new monster can end on a player twice a game, the third man's prints are
-  sometimes wrong, no mercy (hurt or low light makes a haunting more likely), the director replaces the slow clock
-  for the wisp, the Borrowed and the red one straight away, and the quiet after a haunting is 2 to 4 minutes.
-  A second pass the same day (Ric: "look deep into horror2 and see if there is anything that needs to be inproved")
-  adds N16 to N23 and eleven changes, P1 to P11, and **Ric took all of them**, asking that they be "surley backed up by
-  good studdies and good sound", that some things be shared and some solo, and that the director be "highly tuned for
-  fear". The third pass at the end of HORROR-2 does that and is the newest where they differ: N24 to N31 read from the
-  papers themselves, a table of how strong the evidence is for each change, **the signs are shared, the haunting is
-  yours alone, what it does is shared again**, two group-only events ("One set too many", "The lookout"), the director's
-  starting numbers (each marked as from a study or chosen, to be set by measuring, never by feel), and the sounds as
-  AI-SOUND-BRIEF.md's batch I. **All of it was built on 2026-12-06** (Ric: "horror 2 in catacombs needs to be started
-  and completed please"; README, "HORROR-2"; HORROR-2.md, "As built"). Rules it leaves: **the director's dice are
-  hashes** (`die`: the time, the player, a key), never `rnd()`, so a director never moves the world's dice; `p.director`
-  is on the player, so it saves with him; **every start on a monster's ground comes after that ground's sign**; a sign
-  is everybody's (`sign`, with `by`), what haunts you is yours alone (`who`, or `all` for the lookout), and the effects
-  (the earth, the sou, the blow) are real and shared; **the Borrowed is never sent away** (`sendAway` skips him: he is
-  waited out); the Court's slumped figures are placed a cell at a time near players from `h32`, **never by digging the
-  floor for them**; the silent twins and the `?director` record are the page's alone, never in the rules or a save.
-  The chosen numbers were set by `node test/director.mjs` (base one in 300 a second, x0.45 for each friend, the wisp
-  and the red one at most 3 minutes, never two starts within 8): change them only by measuring again.
-- **`projects/catacombs/` is a game being built, and it is unlisted** (2026-11-30): no room card, not in
-  `PROJECTS`, the search, the sitemap or `latest.js`; typing `catacombs` in the terminal opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"), an undocumented command like `hermiscus`. One sheet of the real Paris catacombs, life size,
-  walkable, inside a quarry of four floors and about 100 km of tunnel (Ric, 2026-12-01: "there should be 4 floors"). Ric is particular
-  about it: **ask before making**. **Its files are in folders by job since 2026-12-02** (Ric: "organize the files"): `rules/` (ground, core, mobs, multi: Node and browser, draw nothing), `map/` (the generated sheet), `draw/` (the views, papers, close-ups), `sounds/` (playback and the recordings), `tools/` (the offline builders), `docs/` (DIRECTION and the sound checklist), with `index.html`, `README.md` and `TODO.md` at the top; the README's "Files" maps every one. **`projects/catacombs/TODO.md` is his to-do list for the game, with a Bugs section** (2026-12-02); add found bugs there. **`projects/catacombs/docs/DIRECTION.md` is a direction change under discussion**
-  (2026-12-01): single player becomes finding your brother and leading him out, multiplayer becomes a vault run,
-  and one fixed map with distinct kinds of place replaces the seeded quarry on floors 2 and 3. Floors 2 and 4 have been built from it; the brother mode was parked when Ric made the game multiplayer only (2026-12-04).
-  Read it before changing the ground or the game's goals; further changes wait on Ric. **`projects/catacombs/docs/KINGS-CROWN.md` is the first prize written from the first click to the award** (2026-12-03), **and it is built** (same day, Ric: "Do. All 4 stages please"; README, "The King's Crown"): `rules/crown.js` holds its rules and draws nothing, `draw/crown.js` its screens; it is multiplayer only, and nothing of it answers until somebody leads it, so single player is unchanged; its places are fixed ground from `crownPlaces` in `ground.js`, the hidden way a level `gate` that is rock until opened; **since 2026-12-04 the tomb is on floor 3** behind a wall of skulls (another `gate`, "crypt") that only the third man's named skull (`gskull`, never one of the ordinary skulls) opens, each map piece carries one hand-drawn red line so no piece alone shows the crossing, and `index.html?test=pieces` is a test link that starts in the cellar holding all three pieces (README, "The King's Crown"); every screen's action goes through `act` and its state is in `save`/`load`; going in on it brings one more set of batteries, once (`ready`; Ric, 2026-12-05: "do just 1 not 3 more"), and the plaque's chest holds an ordinary candle beside the red one (Ric, same day: "an extra candle in the chest with the red candle"); **The opening letters changed on 2026-12-04** (Ric supplied the text): Garnier addresses the Explorer, keeps the first 1786 paragraph, says the coffin was sacred and his dying friend told him of a note three months ago, marks the Innocents wall and promises riches. The second page starts with the seeded skull clue, then "Three of us, three pieces", the marked names and **the letter-to-symbol cipher key from the beginning** (Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please"). This replaces the priest's faded-page story and the carved key in the skull niche; that niche now holds the map piece and encoded note in two timed searchable slots, clicked into the backpack through the ordinary container UI, with no automatic sketchbook. Its remaining contents and search progress are shared and saved outside ordinary boxes' refill cycle; old opened-wall saves do not duplicate their already-awarded items. The carried page still uses the `confession` item and grows its log; the pencil on the pack's maps (2026-12-03, Ric: "Mobile and pc need an option to mark your map") is the player's own and the one thing that is not: it is kept by the page for that `world.game` only, never acted or saved; `map/floors.js` (floors 2 to 4 for the pack's maps, and floor 1 last: since 2026-12-03 the map in play draws floor 1 in the same ink, Ric: "make it so the first map matches the other maps in the game not when spawning"; the spawn picker keeps the 1859 survey) is generated by `tools/build-floors.mjs` and must be rerun when the ground changes, followed by `python projects/catacombs/tools/build-map-images.py` (Pillow in a throwaway environment; `--check` verifies output). **Since 2026-12-04, all four carried maps are compact baked PNGs** (`map/floor-1.png` through `floor-4.png`, from that builder), at 2580 × 1860 in the same paper coordinates. Ric reported map lag, suggested small drawings and asked to "do both" images and rendering optimisation: the eight folding faces only draw while unfolding, then one image replaces them; the flashlight moves a fixed gradient with a compositor transform; `index.html` skips `view.draw` while the map is open, but **world time, networking, sound and damage continue**, and damage closes the map as before. Keep the survey for choosing an entrance, the first-floor position, shafts, pencil marks and crown-piece overlays. **Names are on floors 1 and 2 only for now** (Ric, 2026-12-04: "2 needs to be a bit more readable and 1 needs to have the names on it. 3 and 4 dont need names for now"): `FIRST_NAMES` in the image builder reads the main names from the shipped survey, positioned in its image pixels, while floor 2 keeps its inspector-passage names. Both use larger 22 px dark lettering with a paper halo and positions chosen to avoid other labels and shafts. **Every floor has the same fold creases** (Ric: "2,3,4 also need the creases from folding"): `.pp-crease` is above the floor images, outside the first-floor-only `.pp-rise`. `test/page.test.mjs` checks this, name assignments and PNG source hashes; the King of Thunes's crown is pixel art in `papers.js` (`pics.crown`), and its prize card, inspection and award show that one drawing scaled up (Ric, 2026-12-03: "Make the kings crown fit the rest of the game") (then "Remodel it. Make it yours") — keep it in the game's pixels, not smooth vector art. The skull puzzle is a continuous front-facing ossuary wall (`draw/skull-wall.webp`: built-in imagegen artwork, coarse pixel art matching the skeleton scare at Ric's request, six skulls across and five down repeated four times, prompt in the README), with 24 transparent, large skull targets per row, five labelled rows and the carried confession above it; scroll the wall sideways on a phone. Ric clarified on 2026-12-03: "I want it to actually look like a wall of skulls", so never turn it back into separate skull icons. **The wall no longer locks for a minute** (Ric, 2026-12-03: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out"): `wall.wrong` is shared and saved, the third mistake resets it and calls `mobs.rise(p, "crown-wall", 3)` with the existing skeleton close-up; those three wall dead can cross surveyed ground within 12 m of the wall. The right answer clears the count. The floor 2 plaque has no lock either (Ric, 2026-12-04: "Take the lock out"): its first wrong letter rings a bell and nothing else, the second brings the buried man out of the wall with his jump scare (`mobs.burst`), shared and saved in `plaque.wrong`. **The plaque was made again the same day** (README, "The plaque, made again"): each letter a stone you push in, set in a rubble wall drawn in the game's pixels, in the walls' own tan, the letters cut in pixels too, with the words under it cut a word to a stone and never a letter on a joint (`rubble`; Ric: "I want it to look like the wall", "Don't put letters on any cracks", "Make the letter pixel art too"), *THE FIRST LETTER OF THE 2ND* cut under it, and Jacques's note says only *Rue d'Enfer, one floor down.* (Ric: "The clue should be leading you to the plaque"); all three gravediggers' first names are drawn each game from R U E D N F and one carries **II**, whose initial is the answer (Ric: "Any of the three, by game"), and never D (Ric: "That's a cop out lol"), so every line naming them goes through `said`; the right stone says nothing (Ric: "it shouldn't say that it does") and runs sand and dust down the screen of everybody near (`dust`); behind the slab is a room with a chest holding map piece 2, the scrap and the candle (`plaque.box`, never refilled), and the way on to the cellar is choked with bones you crawl under (`heaps` on the place, added only while the gate is open). Don't put text back on the right stone or the press-which-letter words back in the note. **The cellar has no words in its wall since 2026-12-04** (Ric: "Remove this - The words in the wall"): the chest's candle is a red candle (`red: true`, a little dimmer), and only while somebody holds it lit do the third man's footprints show in fluorescent green, leading to his skeleton at the end of one of three side ways, green under it; without it he is almost invisible and has no E. Searching him gives a skull, a bone and map piece 3, with no line on the confession. Don't make him glow in the dark or show him to any other light (README, "The red candle"). **The crypt on floor 3 says nothing and moves** (2026-12-04, Ric: "i want there to not be words explaining everything"): E: inspect wall opens the bone wall's close-up and the gap is clicked; E: push the top off, E: take the crown and E: inspect the skeleton are animations (`p.act`, held in `core.js`, drawn from the world's clock in `view2d.js`, never written on the saved player), and **only the King** gets up, and since 2026-12-04 (docs/HORROR.md, built: Ric, "All of HORROR.md") he does it unseen, in the dark, once taking the crown has put the four torches out one by one: no E on the skeleton and no jump scare on rising; his first reach is the jump scare, once. He hunts the crown along its carrier's trail (`tickKing`), follows up shafts, lands one blow at most and backs off, then comes back (Ric: "i dont want sydney to die too much"; a blow is 36%, so a visit never kills), rushes at a flat 2 m/s rather than the 85% rule (Ric: "make his a stagnant 2"), slowed by water exactly as the living are, and takes a dropped crown home. Every lock solved is answered from below (`kingstir`), and the one-time scares are saved in the crown's `once`. No wall dead hits one man twice in a second or outruns 85% of him, and a blow into a wall must never put him in a squeeze (`p.hit`). The crypt has a torch in every corner, and the coffin is ground kind 12, low: solid underfoot but it throws no shadow (Ric: "pretend its on the cground"), README, "The King's Crown". **Keep the original Innocents E interaction** (Ric, 2026-12-04: "i just want the e prompt back to what it was"): the original target, range and skull close-up, with **E: look at the wall** before and after solving. Only the solved wall's contents become searchable. Do not relabel E as "look in the slot" or change its reach. `test/crown.test.mjs` plays it through, checks the trap, save/chase parity and the rendered row/count, and walks into every place, with the rules for every prize's puzzles at its top (difficulty is how many puzzles and how hard each is; every answer is where to go next; the first clue is an address); the other four prizes are to be written in its shape, one file each (`docs/HOLY-GRAIL.md` is the second, a draft written as a story mode from Ric's own story of Marcel; its rig at the spiritists' table would change the README's "never weight the gun" rule, and waits on Ric's yes). **Stamina and dying (2026-12-03; README, "Stamina, dying, and the eraser")**: only sprinting spends `p.wind` (5 s, 2 s pause, 12 s back, usable while it fills, no lockout — Ric's numbers), shown only as a small grey bar over your own head (no breathing: Ric took it out); `topSpeed` follows it so the cataphiles' 85% still holds. **The dead leave what they carried where they fell, flashlight included** (2026-12-05, Ric: "when someone diees they can go loot their stuff and take the flashlight from them"; `leaveAll` in `core.js`, keeping only `RULES.kept`), and **every beam has its own switch**: `p.lamp` is his flashlight's wherever it is, a headlamp's or another flashlight's is `on` on the thing, and a beam left on runs down in the pack (Ric: "dont drain when clicked off. and they should drain when in the backpack"), so lighting a candle no longer clicks the flashlight off; don't put that back. His own flashlight shows in the pack in a place of its own outside the twelve (`torch` in `papers.js`, id `"torch"` to `light` and `putDown`). A death calls `mobs.forget(p)` at the end of the step (a `fallen` queue in `core.js`, never mid-loop): everything chasing him lets go and his timers start over; anything new that follows a player must be let go there too. **Made scarier on 2026-12-05** (Ric: "i just want it to be more scary", then "do it... do all of it please"; README, "Scarier"): the thing follows you before it hunts (`follow`/`shadowing` in `core.js`, `tickFollow` in `mobs.js`), its steps a beat after yours; each close-up shows once per player (`p.faces`) except the King's first reach and a Seven woken; three more small things, on every floor; nothing in the cast kills on floor 1 (`blow` in `mobs.js`), though cataphiles and players still can; and **the Seven is a ball until a foot, a hand (E: pick it up) or a blow wakes it**, with its jump scare every time, 3 to 4 s of grace, then it hunts by light alone and goes on the way it last saw you go (Ric: "i alsmost think it shouldnt be able to hear at all just see light"). Don't give it hearing back. **The Borrowed comes for you** (2026-12-05, Ric: "creeper him up a lot"; README, "The Borrowed comes for you"; docs/HORROR.md, "The Borrowed"): closer only while your light is not on him, still and looking at you in it, backing away facing you as you come so you never get close, hidden a moment when a friend walks through him, his whisper rising steeply as he comes, and on reaching you a generated voice says "I got you", he puts a note saying "I got you." in your pack (`slip`), and you hear him do it, and he never comes for that player again that game (`p.uneasy.got`); as he says it the player's light goes out for 1.3 s, never a face. He follows you up and down between floors 2 to 4; only floor 1 or his time running out ends a visit (Ric: "Only way to get rid of him is wait him out"). Also: his steps are yours a beat late, the whisper stops in your light, your light stutters if switched on with him within 2 m, and one time in four he is not there when you turn. Halfway through his time on you his steps sprint at you, and when they arrive nobody is there (`ghost`); "I got you" can only come after that. A friend walking through him hides him for 4 s and he goes on haunting you. Only you see him, prints included (Ric: "Your going kinda crazy"). He still never hurts anybody. **Almost every recording is a generated take now** (`REMADE` in `sounds/sounds.js`; the music and the spoken "Stop" kept; the recordings still in `RECORDED`), and new generated sounds get long, detailed prompts (Ric: "make sure all the sounds you generate have a pretty deep prompt please"). **Floors 2 and 4 were built from DIRECTION.md on 2026-12-02** (Ric: "redesign 2 and 4 please like in my plan", "4 should take insperation from the 1st"): every game digs the same ground (`GROUND` in `ground.js`, whatever the seed); floor 2 is kinds of place, different in shape first (`PLACES`, `shapeAt`), the old bent tunnels kept to about a quarter and five more read off real workings and caves (Ric: "fine for like 25%. But then you gotta change it up"), with the wrong part kept to about 1%; floor 4 is new, laid out like the sheet (`LEVELS[3].streets`), sharing nothing with floor 1; the residents live in places made for them (`RES` in `mobs.js`), the same districts in every game (`SEAT`; Ric: "the same spots each multiplayer game"), and on floor 2 about three districts in four hold a copy of one of them (`copies`; Ric: "maybe 20% nothing", "Copies of everyone"), so the scare clock now comes in residents' districts too. Not frozen to a data file yet. README, "Floors 2 and 4 made again"; `docs/mockups/catacombs/ground.html` draws it. **Bug fixes of 2026-12-02** (README has each, with Ric's words): walking into a wall or a pillar no longer turns him side on (`feel` in `core.js` decides whether a gap leads anywhere; don't go back to "too narrow for shoulders" alone, which said squeeze at nine bumps in ten); cataphiles walk (`route`'s `free` lets the living cross surveyed ground), come in groups, and trade, ignore you, carry nothing or, on the second floor only, attack (the bat is only had from them) — never faster than 85% of the fastest you can run right now, so you can always get away, screaming as they come (README, "You can always outrun one"; their new look waits on Ric in `docs/mockups/catacombs/cataphiles.html`); and the hooded men fire single rounds that can miss, notice you closer, carry lanterns you see first, and show their face at most once in five minutes. **Every weapon was settled and built on 2026-12-02** (TODO "In order" 1; README, "Every weapon"): every swung weapon does the same damage a second (Ric: "all of them except for the gun need to have the same dps"), so a harder hit means a longer wind-up — change a weapon's harm and its wind and rest go with it, or `test/weapons.test.mjs` goes red; fists (10) and the sledgehammer (98, knocks you down 1.5 s) are in; guns fire down the line drawn in front of you, which is `aim`, the same function `fire` uses, so never add spread or dice to a shot; the pistol is only in floor 4's chests, the rifle only off a hooded man (once each), the revolver only from the roulette table; and loose rounds are tuned so about half of runs see rounds before a gun. **Every monster was settled and built the same day** (TODO "In order" 2; README, "Every monster", which wins over the batch sections where they differ): health is a share of 1 (the living 100, the buried man 300, the thing 500 kept between fights and gone for good for whoever kills it, `thingDead`); **every hit goes through `mobs.struck(p, inArc, A)`, and `aim`'s dry run calls it with an `inArc` that is always false, so nothing in `struck` may change the world or spend a die unless `inArc` says yes** (`test/monsters.test.mjs` holds it); the Seven are many on floors 2 to 4 (`nests`), no longer a district resident or a copy; the White Lady asks nothing and dances; the Mare only hurts in the dark; nothing keeps the Borrowed away yet (`MOBS.borrowed.ward` is the place for it); the token does nothing yet; `GUIDE` in `mobs.js` is the Cata Guide. **Where they are was settled on 2026-12-03** (TODO "In order" 3; README, "Where they are"): the thing, the buried man, the swallower and the wax man have ground of their own (`haunts`), not a scare clock (Ric: "these need to have an area... not a clock"), each its own way (roaming, in the walls, on the floor, in a room); residents and most of the Seven stand on the ways people walk (`ways`, routes between the ways onto each floor, read off `Ground.plan`). **Never ask the ground (`l.dist`) across a whole floor to place anything**: it digs every floor at once (it took 92 s); `test/meet.mjs` measures how long a walker goes before meeting something. Its `README.md` has what he settled; the rules (`core.js`) never draw,
-  because a first-person view will share them. `projects/catacombs/docs/MUSIC.md` is research on horror music and when it should play (2026-12-04, Ric: "do research on horror music"), and its seven proposals, all built the same day (Ric: "i mean really do 1-7"; "what about all of floor 2. and floor 3?"): a threat drone and a chase riser that answer to every hunting thing on every floor, false quiets, the crypt's swell, an exit track over the award, three takes of every scare, and the King's breath placed behind you on headphones. All in `sounds/`, reading the world and never writing it; its "As built" says how. `projects/catacombs/docs/AI-SOUND-BRIEF.md` is the work list for generating sounds with ElevenLabs (2026-12-04, Ric: AI-generated sounds are allowed here, "not synth"; its MCP server reads the key from the Keychain, and generated takes are listening-room candidates, credited as generated, until Ric picks one). `projects/catacombs/docs/SOUND-CHECKLIST.md` is the audio backlog (2026-12-01): core actions and the full designed cast, including individual footsteps, attacks, screams, the Choir's praying, doors and lights. It began as a checklist only (Ric: "Don't make the sounds yet"); his later implementation authorization and the first pass are recorded below. `test/walk.test.mjs` measures the length, the halls and the searching (something to search every 2–3 minutes' walk on every floor, refilling once left 20 minutes), the lights (batteries found, not endless; candle, headlamp, oil lantern, matches), the pack (12 places, things of a kind sharing one) and throwing things to draw the thing off, the cast (`mobs.js`: the scare clock, the thing, the buried man, the swallower, the wax man and the small things in batch 1; whose district is whose, the Seven, the wall dead, the man reading and the Mare in batch 2; cataphiles, the acolytes and the Ankou in batch 3; the washerwoman, the hooded men, the priest and his demon in batch 4; the one who hums, the red one, the wisp and the Borrowed in batch 5; the Choir, La Voisin, the White Lady, the cross and the totem in batch 6; then the operator, his ten phones round what his 70 m wire reaches, a typed number at a silent phone (the wire round your leg came out on 2026-12-02: a blade cuts his wire, one touch of him kills); from the mockup `docs/mockups/catacombs/characters.html`, which is their spec; Ric: "In batches, play each", "Leave sound parts out"), and walks the
-  top to the end through shafts: a change to `LEVELS` in `ground.js` that breaks either goes red.
-  **It has multiplayer, KONDRITE's way** (2026-12-01, Ric: "do what kondrite does", no accounts); **since 2026-12-03 the title offers only multiplayer, and since 2026-12-04 single player's button is gone, not hidden** (Ric: "Remove single player in its entirety. I planned it at a multiplayer only game. For now"; don't bring Go in after him back as a fallback), **behind a button called Become a Cataphile, shown from the first paint** (2026-12-04; Ric: it "takes longer than the rest of the page to load", and change it "To 'Become a Cataphile'") **and a server holds five, host included** (`MAX` in `rules/multi.js`; Ric: "to prevent lag"): Multiplayer asks
-  Join one or Make one (2026-12-02); making one takes a server name, your name and colours and an optional password,
-  joining lists the servers with your name and colours above, and a locked one asks its password. Names show over
-  other players' heads (`rename`, `p.name`). It reuses `projects/kondrite/net.js`
-  and KONDRITE's room service as they are, with `mode: "catacombs"` (KONDRITE's lobby lists only its own modes), and
-  nothing was deployed. Everybody runs the same world from the same steps (`multi.js`, lockstep with a fingerprint
-  every two seconds; since 2026-12-03 the steps also go on the fast channel and a guest draws itself ahead on a copy of the world, `predict`, because guests lagged — never move a guest's real world from the prediction), so **every action the page takes goes through `act` in `index.html`** (choosing your shirt, pack and cap before going in is one: `dress`, 2026-12-02) and **everything the
-  rules change must be in `core.js`/`mobs.js` `save`/`load`**: `test/save.test.mjs` and `test/multi.test.mjs` hold
-  both. The README's "Playing together" has the rest.
-  **The rules use the same maths on every device** (2026-12-04, Ric: "is there anyway to make it so servers made by a pc
-  work on mobile too?"): Chrome and an iPhone round `Math.sin`, `cos`, `atan2`, `exp`, `pow`, `hypot` and `**` differently,
-  so a computer's server came apart on a phone. Every file in `rules/` starts `const Math = Dm.math` (`rules/dmath.js`,
-  fdlibm in + − × ÷ and √ only): **never write `**` or sort by dice (`sort(() => rnd() - .5)`) in `rules/`**; use
-  `Math.pow` and `Dm.shuffle`. `test/dmath.test.mjs` reads the rules for both.
-  **The ground is dug in a worker** (`rules/digger.js`, same day, TODO Bugs "The game freezes while running around"): a
-  12 m piece of floor 2 is 160 ms to dig, and digging it in the middle of a step froze the game. So: a resident looks
-  beside its seat before its whole district (`spotIn`, `narrowIn`), the Seven's nests dig nothing until somebody is near
-  (`nestAt`), and **nobody comes further than 70 m off** (`COME`, `comes` in `mobs.js`; nobody is stepped past 60 m
-  anyway). **Never ask the ground (`l.dist`) far from every player in a step**, and never let the world depend on which
-  pieces happen to be dug: `put` only takes a piece identical to the one `piece` makes. README, "Where they are".
-  **The carried map is four sheets folded together, with no floor buttons** (2026-12-03, Ric: "get rid of the floor 1-2-3-4 buttons"; "just a sideways V right angle"): a tap on the right half turns to the next floor, the left half back, and two bare chevrons at the sides do the same, never in a circle or a box (README, "Four sheets folded together"). Don't put floor tabs back.
-  **A letter opens beside the open pack, and the map, notebook and sketchbook go back into the pack they were taken from** (2026-12-03, Ric: "letters should open next to the backpack", "when exiting map or scratchpaper it should go to the backpack first"): `body.reading` in index.html and `backTo` in papers.js; README, "Your own pencil on the map". Don't close the pack to show a letter again, and putting papers away opens the pack again, from the notebook too (2026-12-05: "Closing papers should go to the backpack first"). **The pack and searching were polished on 2026-12-05** (README, "The pack and searching, polished"; Ric: "keeping it clean and minimal is important to me"): slots say how much, a full pack is said in the search, right-click or hold looks before taking, Drop all for a stack, an unread paper's tab and the notebook carry a red dot (the page's own memory per `world.game`, never acted or saved). **Since the same day the pack is drawn as a pack** (README, "A backpack, not an inventory"; Ric: "make it feel more like a backpack and less of an inventory"): the books stand in a sleeve at the back, the twelve places are six elastic loops for small things (batteries included) and six on the floor for big ones, piles carry a small number, the flashlight is in a side pocket and the weapon on a strap; the hover names and the click list are the game's as before (Ric: "I like the click and use buttons from before"), so don't replace them with buttons under the pack. **Since 2026-12-04 every paper is tucked in the notebook** (Ric: "Any papers go in the notebook. They shouldn't take up space in your backpack anyway"): `RULES.tucked` (letters, notes, the gravediggers' map, map pieces, torn-out pages) takes none of the pack's twelve places and is not drawn in the pack; the notebook opens with one click and shows them as tabs, each dropping down Read · Drop · Inspect, and any paper can be dropped. This supersedes the plain-text Papers choices above the backpack. **Everything in the pack drops down Use · Drop · Inspect on a click** (Ric: "Just use, drop, inspect", "No throwing tho"; Use only where it has one); Inspect shows it up close over the pack with a plain sentence that never gives a puzzle away. Don't put the papers back into the pack's places or bring back a Throw option there. **Since 2026-12-05 every paper is old paper, and dirtier the longer you have been down** (README, "Old paper, dirtier the longer you are down"; Ric: "Fully dirty at 3hrs"): `draw/aged.js` draws each paper for its size, `dirtOf` is the time since `inAt` over three hours, and where every mark is comes from the paper and the game alone (`plan`), so dirt only shows more marks and never moves one — keep it that way (`test/aged.test.mjs`); a new paper gets a `data-paper` kind, and the page dresses it. **Nothing is dragged into or out of the pack** (Ric, same day: "This mechanic has been finicky"): a click takes from a search, Drop on the list puts a thing down, and the weapon loop has the same list; don't bring dragging back. Keep the game's Jacques Francois type and paper styling. A map or book also uses the second place; maximum two open items. Paired cipher inputs address their own item ID. **The Innocents wall is lit by two wall torches either side of its E prompt and has no rubbish on it** (Ric, 2026-12-04), and its searchable slot is searched in front of the skull wall's own art with no title, never a chest (README, "The slot in the Innocents wall").
-  **Floor 1 marks its ways into floor 2 on the map too** (2026-12-03, Ric: "Give me the level 1 map with the entrances to level two marked. As blue circles with a dot in the middle"). `papers.js` reads all nine shafts from `world.levels[0].downs`, plus the long descent's top from `world.ramp.top`, into `.pp-downs`, an SVG overlay in the survey's own coordinates. The previously unmarked ninth shaft is included. **Updated 2026-12-04** (Ric: "say red is up and blue is down" and "remove the center dot on the blue rings"): every floor and the entrance picker now say **Red: up · Blue: down**, and every blue ring is plain, with no centre dot. This supersedes the dot in the earlier request. It shows on the carried and entrance-selection maps and hides on lower floors; never bake these marks into the surveyed picture or maintain a second list of positions. `test/page.test.mjs` checks the positions and floor switching.
-  The first 18-source shortlist for footsteps, water, clothing and movement (Ric requested online source research,
-  2026-12-01) was folded into the checklist and its file removed on 2026-12-02.
-  Ric then asked for links beside the matching items throughout `SOUND-CHECKLIST.md`, so that
-  checklist is now the maintained source list. A second pass at unfinished items brings it to
-  179 checked download sources/packs (174 CC0, one performer-dedicated public-domain
-  chant, three CC-BY 3.0 and one CC-BY-SA 3.0), including a hall-entry bell, with candidates, partial references and retired assignments
-  distinguished. Ric resolved the former 13-entry gap list on 2026-12-01: no cataphile dialogue
-  (they mostly ignore you), silent text for La Voisin and text for the White Lady, a text number
-  prompt with typed input for the operator, and named caller dialogue deferred and possibly
-  omitted. The man reading whispers unintelligible words (Ric, 2026-12-01), replacing the old
-  nine-word passage; the checklist links a CC0 candidate. Only exit music remains undecided
-  from that gap list. The ending is a bell on entering
-  the final hall, no discovery cue, silence during the ending, then music on leaving. These later
-  decisions override older audio suggestions on the character cards; the checklist and nearest
-  README record them. The separate first-batch file is background. That source research initially
-  authorized documentation and links only; Ric later authorized implementation, below.
-  Ric then authorized downloading the current candidates (2026-12-01: "Download all of them
-  please"). `projects/catacombs/sound-sources/README.md` is the local file index;
-  `manifest.json` beside it records sources, licenses, cue mappings, versions and checksums,
-  and `download.py` resumes the downloads using Python's standard library. Its `files/` folder
-  is gitignored source/audition material, not shipped game audio. Freesound uses public HQ MP3
-  previews, BigSoundBank public player MP3s, and Commons/OpenGameArt original recordings/packs;
-  do not describe previews as original WAV/AIFF/FLAC downloads. Nine retired sources are excluded.
-  All 184 current sources/packs are downloaded locally (229.4 MiB), including 90 voice clips
-  in the pack; checksums, audio structure and archive CRCs passed.
-  Download authorization initially assigned no sounds. Ric then said **"Start implementing the sound please in catacombs"**
-  (2026-12-01), superseding the earlier "Don't make the sounds yet" restriction for this work.
-  The first pass in `sounds/sounds.js` played 48 short recording cuts in `sounds/`: surface/pace footsteps, rung contacts,
-  pack/cloth handling, light/battery actions and thrown-object impacts at their landing positions.
-  Its `sounds/CREDITS.md` and `sounds/edits.json` credited 15 CC0 sources, their preview versions and exact cuts;
-  `tools/build-sounds.py --ffmpeg <path>` rebuilds them offline from the gitignored downloads. No runtime dependencies.
-  The first pass used gravel for dust; the player-footstep cleanup below replaces it. Concrete uses stone and careful steps use quieter walking takes;
-  crawling has no ordinary boot sounds. Ric then said **"go for it"** (2026-12-01) to the remaining playable
-  sound categories: the current pass has **221 clips from 100 sources** (CC0/public domain, CC-BY 3.0, CC-BY-SA 3.0/4.0,
-  and the noncommercial Stop warning under CC-BY-NC 4.0), with updated credits and exact edits. The unpicked clips were re-cut onto their sounds on 2026-12-02 (Ric: "the ones i didnt feel off"):
-  never cut at a round-number time again; start on a detected onset and set a `FADE_OUT` (README, "Making and checking sounds"). `sounds/catalogue.js` is generated by `tools/build-sounds.py`, never
-  hand edited. `sounds/sound-scene.js` reads positions, gait and phases without writing to the world or calling the lazy
-  `mobs.seat()` initializer; the sound tests hold the entire save/fingerprint byte-identical with and without it.
-  Cast footsteps/contacts/attacks, private Borrowed/wax/three-note warnings, operator phones and wire, reader whispers,
-  priest's forward/reversed chant, Choir song/prayers/laugh/blackout silence, Ankou creak/fiddle stop-before-turn,
-  ambient room/water/shaft layers, Choir doors and playable handling/combat are wired. The final hall gets one entry
-  bell and then silence; exit music remains undecided. Static scenery and future interactions remain silent.
-  Recordings are provisional arrangements: the Choir is mixed voices, seven prayer layers use three performances,
-  the closed-mouth hum is rate-shifted from a recording, and detailed material/casting/music choices remain open.
-  The saved Sound slider mutes at zero. Playback uses one gesture-unlocked Web Audio context, bounded voices,
-  distance/floor checks and stereo position, with native Audio on `file://`; it keeps playing behind menus,
-  but stops the ongoing scene on the surface, death, ending and hidden tabs (the fatal impact tail may finish).
-  The rules emit events and never play audio or
-  spend their seeded dice on variants. `test/sounds.test.mjs` runs in `.github/checks.mjs`.
-  **Player sprint feet are quieter** (2026-12-01, Ric: "ok but too loud", and "proximity sounds if ti isnt already"):
-  human `step` events use half the previous sprint gain, locally and for other players, without changing walking,
-  creature mix or enemy hearing. Proximity already fades each source to zero at its cue range and excludes other
-  floors. Moving loops use their current coordinates even when a pending decode finishes; do not restore the
-  captured loading position. The sound test holds local/remote sprint balance and near/middle/far attenuation.
-  **Player contacts were recut** (2026-12-01, Ric: a "squeak", gravel "breaking a box", and extra "air"):
-  dust now uses S045's finer dirt, water uses selected S133 shoe splashes, and all 32 player clips have shorter
-  lead-ins/tails at their recorded pitch. Walk-recorded contacts can supply sprint cadence through movement.
-  The half-gain sprint mix and proximity remain. `tools/build-sounds.py --ffmpeg <path> --only stone-walk stone-run`
-  rebuilds selected cues while retaining other clips; it still regenerates the complete catalogue, edits and credits.
-  Ric then asked **"quieter footsteps please"** (2026-12-01): all human footfalls (walking, sprinting, careful
-  and squeezing) now use half that mix again, for local and remote players. This multiplier belongs on player
-  events: creature cues reuse the recordings. Distance/floor rules and enemy hearing stay unchanged.
-  **Water drops are isolated and sparse** (2026-12-02): Ric heard a "weird gummy sound" near water/mud,
-  then clarified "im okay witha water drop the drips are just too fast ... it plays every 2 sec". The initial S050
-  single contact was superseded by his selected last Ambient Water Drips file, S180 `amb_waterdrip_4.flac` (1.34 s).
-  `water-drips` no longer loops: `sounds/sound-scene.js` spaces drops 25–35 simulation seconds apart on water/floor-2
-  mud and 60–90 seconds on dry ground, without spending world dice. Silence resets the gap; time jumps never
-  catch up with a burst. Quiet room tone, footfalls and creature water cues remain.
-  **Dry footsteps use Ric's selected [Footsteps](https://opengameart.org/content/footsteps) by spookymodem**
-  (2026-12-02, "i like these footsteps more then the thick loud thud rn"). S170 is the original WAV, CC-BY 3.0:
-  credit the creator, license and mono/trim/fade/level changes in `sounds/CREDITS.md`. Stone/dust walk/run have
-  audio-local weighted random contacts, superseding the initial ordered twelve-step cycle at Ric's later request.
-  Dust running uses one consistent contact. **Stone left S170 the same day** (Ric: "doesnt sound like footsteps at all"): six single boot steps on concrete (S036 walking, S037 sprinting, both CC0), random, no rare crunch. The quieter gait mix and proximity remain; wet feet keep their sources.
-  **`projects/catacombs/sounds/listen.html` is the listening room** (Ric, 2026-12-02: "i want the same sort of
-  page for this game" as KONDRITE's). Every game cue/clip, actual `sounds/sounds.js` game-mix playback, raw clips,
-  footstep patterns, search/groups, volume/stop, creator/license links and browser-local copyable notes. Settings
-  links to it in a new tab; it stays unlisted and noindex, with file playback supported. `sounds/library.js` and
-  `sounds/candidates/edits.json` are generated by `tools/build-sounds.py`, never hand edited. Candidate WAVs are
-  51 numbered door/key and seven cloth files from OwlishMedia's CC0 pack (S172), plus six inventory files (S185) and three whimpers for a fleeing cataphile (S191–S193, CC0, for Ric to pick); keep them distinct from
-  gameplay cues. Ric also chose AntumDeluge's CC0 Zipper (S171) for opening/closing the backpack. Cloth uses
-  S172 members 04/05 and S185 cloth/leather; its variants and door variants choose randomly. Door/key filenames do not identify chest actions: await Ric's choice on the listening page
-  before changing the chest cue. `sound-sources/download.py` supports original OGA WAVs/ZIPs and CC-BY 3.0
-  provenance; its generated index describes current integration rather than resetting to the old download-only text.
-  **Floor music is intermittent, never tied to an area** (Ric, 2026-12-02: "no song is okay silence can be good",
-  "a bit at random", "floors not to specific areas"). S173–S179 are seven full tracks from his six music pages,
-  including both Dark Cavern versions. `TRACKS` in `tools/build-sounds.py` assigns floors and generates durations/pools
-  in `sounds/catalogue.js`. Audio-local random selection waits 30–90 simulation seconds initially, then 60–180
-  seconds between songs, with eight-second fades and gain .15 (.055 until 2026-12-04, Ric: "music and abience is too quiet"; room tone/drips/shaft air .035 → .1, running water .12 → .2) (each song levelled to about -18 LUFS, 2026-12-02). No immediate repeats; changing floors or prescribed
-  silence cancels the song and starts a new quiet gap. Full MP3s stream via native Audio, never the Web Audio decode
-  cache, and keep mute/duck/floor cleanup. The listening room has a Floor music filter and full-clip seek bar.
-  Braindead by Kim Lightyear (KLY) and its conversion remain CC-BY-SA 3.0; preserve that license and all credits,
-  including Alexandr Zhelanov's artist link. This does not select the still-undecided exit music.
-  **Listening revisions, 2026-12-02:** Ric asked for random mud/stone, consistent dust running, shared
-  crawl/squeeze drag, reversed closing zipper and paper sounds timed to visuals. Variant choice avoids immediate
-  repeats for 3+ takes; two takes allow up to two repeats to avoid forced A/B. No ordinary boots while squeezing.
-  `papers.js` emits zip/book cues on lift/down and page turns on visible selection; map unfolding emits four
-  sounds on its visual clock (.20/.50/.80/1.18 s), canceled on close, or one sound with reduced motion.
-  S181/182 supply chalk; S183 Messy Feast supplies swallower mouth closing; S184 Page Flips edits retain
-  CC-BY-SA 4.0 and Wandering Door Games' requested attribution/link. S187 is the isolated hall bell, without
-  the old voices. Human yells replace the cataphile moan, the Choir scream is lowered/echoed, demon attack
-  longer/lower, and all seven faster active-speech prayers overlap (All seven preview in the listening room).
-  Phone connections use audible switch clicks. Gunshot is one isolated round; no future gun rules added.
-  S190 is Robinhood76's recorded male Stop, unpitched, **CC-BY-NC 4.0** for this noncommercial game;
-  preserve the restriction and credit. Exact whisper-yell delivery remains provisional; Ric could not find a take.
-  **Title music:** Ric chose S186 Spelunker's Anthem by Insydnis (CC-BY 3.0). Starts after interaction,
-  loops across title/menu/entry selection, stops for play/mute/hidden tab. Streams native Audio, gain .16,
-  outside all floor pools. Offline conversion gain .65 leaves headroom. Ending music is still undecided.
+## The project
+
+- **A game being built, and unlisted:** no room card, not in `PROJECTS`, the search, the sitemap or
+  `latest.js`. Typing `catacombs` in the terminal opens it, undocumented, like `hermiscus`. One sheet
+  of the real Paris catacombs, life size, in a quarry of four floors and about 100 km of tunnel.
+- **Ric is particular about it: ask before making.**
+- **`TODO.md` is his to-do list, with a Bugs section**: add found bugs there.
+- Folders by job: `rules/` (Node and browser, draw nothing), `map/` (generated), `draw/`, `sounds/`,
+  `tools/` (offline builders), `docs/`; the README's "Files" maps every one. **The rules (`core.js`)
+  never draw**, because a first-person view will share them.
+- **Design docs and their status:**
+  - `docs/DIRECTION.md`: a direction under discussion. Floors 2 and 4 are built from it; the brother
+    mode is parked. Read it before changing the ground or the goals; further changes wait on Ric.
+  - `docs/KINGS-CROWN.md`: the first prize, built. `test/crown.test.mjs` holds the rules for every
+    prize's puzzles at its top (difficulty is how many and how hard; every answer is where to go
+    next; the first clue is an address). The other four prizes are written in its shape, one file each.
+  - `docs/HOLY-GRAIL.md`: a draft story mode. Its rig would change the README's "never weight the
+    gun" rule, and **waits on Ric's yes.**
+  - `docs/CAST-AND-FEAR.md`: a note to choose from. **No monster changes until Ric picks.** Decided:
+    monsters belong to a prize's story, not a floor; every story's places exist at once; almost every
+    puzzle is dangerous; the Choir is the Holy Grail's. The Crown's cast is the King, the wall dead,
+    the buried man, the Borrowed, the third man (floor 2) and the Court of Miracles (floor 3).
+  - `docs/HORROR.md` and `docs/HORROR-2.md`: built. HORROR-2's third pass is newest where they differ.
+  - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
+    ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
+    from the brief's implementation suggestions.
+  - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
+    `docs/SOUND-CHECKLIST.md` (the audio backlog and the maintained source list).
+
+## Multiplayer and determinism
+
+- **Multiplayer only.** Single player's button is gone, not hidden; don't bring "Go in after him"
+  back as a fallback. The button is **Become a Cataphile**, shown from the first paint. A server holds
+  five, host included (`MAX` in `rules/multi.js`). It reuses `projects/kondrite/net.js` and KONDRITE's
+  room service as they are, with `mode: "catacombs"`; no accounts.
+- **Lockstep:** everybody runs the same world from the same steps, with a fingerprint every two
+  seconds. **Every action the page takes goes through `act` in `index.html`** (dressing included),
+  and **everything the rules change must be in `core.js`/`mobs.js` `save`/`load`**
+  (`test/save.test.mjs`, `test/multi.test.mjs`). A guest's `predict` copy is drawn ahead; **never move
+  a guest's real world from the prediction.**
+- **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
+  `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
+- **The page's own memory is never acted or saved:** map pencil marks, unread red dots, the silent
+  twins and the `?director` record, per `world.game`.
+- **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from
+  every player in a step, or across a whole floor to place anything.** Never let the world depend on
+  which pieces happen to be dug: `put` only takes a piece identical to what `piece` makes. Nobody
+  comes further than 70 m off (`COME`, `comes`). `test/meet.mjs` measures time to an encounter.
+- **Sound reads the world and never writes it**: `sounds/sound-scene.js` never calls the lazy
+  `mobs.seat()`, and the rules emit events but never play audio or spend seeded dice on variants
+  (the sound tests hold saves byte-identical with and without sound).
+
+## The ground
+
+- Every game digs the same ground (`GROUND` in `ground.js`, whatever the seed). Floor 2 is kinds of
+  place (`PLACES`, `shapeAt`), the old bent tunnels about a quarter, the wrong part about 1%. Floor 4
+  is laid out like the sheet (`LEVELS[3].streets`). Residents sit in the same districts every game
+  (`RES`, `SEAT`, `copies`). README, "Floors 2 and 4 made again".
+- `test/walk.test.mjs` measures length, halls, searching (something every 2–3 minutes' walk,
+  refilling after 20), lights, the pack and the cast, and walks top to end through shafts: a `LEVELS`
+  change that breaks either goes red.
+- `map/floors.js` is generated by `tools/build-floors.mjs`; rerun it when the ground changes, then
+  `tools/build-map-images.py` (`--check` verifies). The four carried maps are baked PNGs.
+
+## Monsters and the cast (README, "Every monster", which wins over the batch sections)
+
+- **Every hit goes through `mobs.struck(p, inArc, A)`; nothing in `struck` may change the world or
+  spend a die unless `inArc` is true** (`aim`'s dry run). `test/monsters.test.mjs` holds it.
+- Health is a share of 1 (living 100, buried man 300, the thing 500, `thingDead` per killer).
+- The thing, buried man, swallower and wax man have ground (`haunts`), not a clock. Residents and
+  most of the Seven stand on the ways people walk (`ways`). The Seven are many (`nests`).
+- **Nothing in the cast kills on floor 1** (`blow`). No wall dead hits one man twice a second or
+  outruns 85% of him; a blow into a wall never puts him in a squeeze (`p.hit`).
+- **Cataphiles are never faster than 85% of your fastest run right now**: you can always get away.
+  Their new look waits on Ric (`docs/mockups/catacombs/cataphiles.html`); the cast's spec is `docs/mockups/catacombs/characters.html`. Hooded men fire single rounds that can miss.
+- **The Seven is a ball until woken** (foot, hand, blow), jump scare every time, then hunts by light
+  alone. **Don't give it hearing.**
+- **The Borrowed:** closer only while your light is off him; only you see him; he never hurts
+  anybody; "I got you" only after his sprinting steps arrive to nobody (`ghost`), then a note
+  (`slip`) and never again for that player that game (`p.uneasy.got`); the light goes out 1.3 s,
+  **never a face**. He follows between floors 2–4; only floor 1 or time ends a visit. **He is never
+  sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.
+- The thing follows before it hunts (`tickFollow`). Each close-up shows once per player (`p.faces`)
+  except the King's first reach and a Seven woken.
+- A death drops everything where they fell (`leaveAll`, keeping `RULES.kept`) and calls
+  `mobs.forget(p)` from the `fallen` queue at the end of the step, never mid-loop. **Anything new
+  that follows a player is let go there too.**
+- **The director (HORROR-2):** its dice are hashes (`die`), never `rnd()`; `p.director` saves with the
+  player; it only decides whether a haunting may start and when one must go, never moves or aims a
+  monster, never on a learnable clock. **Every start on a monster's ground comes after that ground's
+  sign.** Signs are shared (`sign`, `by`), the haunting is yours (`who`, or `all` for the lookout),
+  the effects are shared. The Court's figures are placed a cell at a time near players from `h32`,
+  **never by digging the floor.** Its numbers were set by `node test/director.mjs`: **change them only
+  by measuring again.**
+
+## Weapons (`test/weapons.test.mjs`)
+
+Every swung weapon does the same damage a second: change harm and its wind-up and rest go with it.
+Guns fire down `aim`, the same line `fire` uses: **never add spread or dice to a shot.** Pistol only in
+floor 4's chests, rifle only off a hooded man, revolver only from the roulette table.
+
+## The King's Crown (README, "The King's Crown")
+
+- `rules/crown.js` holds its rules and draws nothing; `draw/crown.js` its screens. Every screen's
+  action goes through `act`, state in `save`/`load`. Places are fixed (`crownPlaces`); hidden ways are
+  `gate`s. `index.html?test=pieces` starts in the cellar with all three pieces.
+- The opening letters (Ric's text) give the cipher key at the start. The Innocents niche holds the
+  map piece and encoded note in two timed searchable slots, through the ordinary container UI.
+- **Keep the original Innocents E interaction** (target, range, close-up, **E: look at the wall**);
+  don't relabel it or change its reach. The wall has two torches and no rubbish; its slot is searched
+  in front of the wall's art, never a chest.
+- **The skull wall is one continuous wall of skulls** (`draw/skull-wall.webp`); never separate icons.
+  Three wrong in a row raises three wall dead (`wall.wrong`); no lockout.
+- **The plaque:** no lock; first wrong letter a bell, second the buried man (`plaque.wrong`). Stones
+  drawn in pixels, never a letter on a joint (`rubble`). The answer's initial is never D, and every
+  line naming the gravediggers goes through `said`. **No text on the right stone, no
+  press-which-letter words in the note.** `plaque.box` is never refilled.
+- **The cellar:** no words in the wall. The third man's prints show only under a lit red candle;
+  **don't make him glow or show to any other light.**
+- **The crypt says nothing and moves:** actions are animations (`p.act`), never saved on the player.
+  Only the King gets up, unseen; he hunts the crown (`tickKing`), lands one blow at most per visit,
+  rushes at a flat 2 m/s, slowed by water like the living. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
+- The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
+
+## The pack, papers and map
+
+- **Nothing is dragged.** A click takes from a search; everything drops down **Use · Drop · Inspect**
+  (no Throw there); Inspect never gives a puzzle away. Don't replace the click list with buttons.
+- **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. A letter opens
+  beside the open pack; closing papers goes back to the pack (`body.reading`, `backTo`). Two open
+  items at most.
+- The pack is drawn as a pack (loops, floor, sleeve, side pocket for the flashlight, strap for the
+  weapon). The flashlight's place is outside the twelve (`torch`).
+- **Every beam has its own switch** (`p.lamp`, `on`); beams drain on in the pack, not off. Don't make
+  lighting a candle click the flashlight off.
+- **Old paper:** `draw/aged.js`; marks come from the paper and game alone (`plan`), so dirt only adds
+  marks and never moves one (`test/aged.test.mjs`). A new paper gets a `data-paper` kind.
+- Keep the Jacques Francois type and paper styling.
+- **The map:** four sheets folded, **no floor buttons**: halves and two bare chevrons turn pages.
+  Same fold creases on every floor. Names on floors 1 and 2 only. Shafts are read live from
+  `world.levels[0].downs` and `world.ramp.top`; **Red: up · Blue: down**, plain blue rings; **never
+  bake them into the picture or keep a second list.** `test/page.test.mjs` checks marks, creases, names and PNG hashes. Opening the map skips drawing, but **world time,
+  networking, sound and damage go on.**
+- Stamina: only sprinting spends `p.wind`, and `topSpeed` follows it so the 85% rule holds; a small grey bar over your own head; no breathing.
+
+## Sound (README, "Making and checking sounds")
+
+- AI-generated sounds are allowed here, "not synth", with **long, detailed prompts.** Generated takes
+  are listening-room candidates, credited as generated, until Ric picks. `REMADE` lists the generated
+  takes; `RECORDED` the recordings kept.
+- `sounds/catalogue.js`, `sounds/library.js` and `sounds/candidates/edits.json` are generated by
+  `tools/build-sounds.py`; **never hand edit them.** Never cut at a round-number time: start on a
+  detected onset and set a `FADE_OUT`.
+- **Preserve every licence and credit** in `sounds/CREDITS.md`, including CC-BY-SA tracks and the
+  **CC-BY-NC** "Stop" (S190). `sound-sources/files/` is gitignored audition material; never describe
+  previews as original WAV/FLAC downloads.
+- Player footfalls are quiet (a multiplier on player events only; creature cues and enemy hearing
+  unchanged). Moving loops use current coordinates. Drips are sparse (25–35 s on water, 60–90 dry),
+  never catching up in a burst.
+- **Floor music is intermittent, never tied to an area**; streamed via native Audio, never the Web
+  Audio decode cache. Title music is S186. **Exit music is undecided.** The final hall: one bell, then
+  silence, music on leaving.
+- Door/key filenames don't identify chest actions: wait for Ric's pick before changing the chest cue.
+- `sounds/listen.html` is the listening room: unlisted, noindex, opened from Settings.
