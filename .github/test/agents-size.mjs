@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LIMIT = 45 * 1024;
+const LIMIT = 32 * 1024;   // 45 until 2026-12-06, when the navs and Orrin moved out and it fell to 29
 const root = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
 
 assert.ok(Buffer.byteLength(root) <= LIMIT,

@@ -36,7 +36,7 @@ const ROOM_OF = [
   ['projects/climbing/', 'climbing'], ['climbing.html', 'climbing'],
   ['projects/training/', 'training'], ['training.html', 'training'],
   ['projects/spacetime/', 'exploration'], ['projects/how-', 'exploration'], ['exploration.html', 'exploration'],
-  // The room is `psyche` since 2026-11-12 (AGENTS.md, "The menu system"). This
+  // The room is `psyche` since 2026-11-12 (docs/agents/navs.md, "The menu system"). This
   // has to be the room's real name, not an alias of it: `in:<room>` resolves
   // the word someone typed through PAGE_ALIASES and then compares it with what
   // is written here, so tagging these 'mind' made both `in:mind` and

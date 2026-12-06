@@ -454,11 +454,13 @@ belong here.
 ## Checking your work
 
 There is no build. There is a test runner: `node .github/checks.mjs` runs every quick
-suite in the repo in parallel (several minutes; the simulations dominate), `--slow` adds the longer simulations, and
-`.github/workflows/checks.yml` runs it on every push. So: run that, serve the folder,
-and open the pages you touched.
+suite in the repo in parallel (about 23 minutes; the simulations dominate), `--slow` adds the longer simulations, and
+`.github/workflows/checks.yml` runs it on every push. `--changed` runs only the suites
+for the areas that differ from `origin/main`, usually in about a minute, and `--list`
+shows what would run. So: run `--changed`, serve the folder, and open the pages you touched.
 
 ```bash
+node .github/checks.mjs --changed
 node .github/checks.mjs
 python3 -m http.server 8912 --bind 127.0.0.1
 ```

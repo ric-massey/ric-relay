@@ -27,7 +27,7 @@
    .github/workflows/checks.yml runs this on every push. If you add a test,
    add it here, or it joins the pile that used to pass. */
 
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,7 +53,7 @@ const SUITES = [
      a whole room down and that no other suite here would ever see. */
   ['every inline script parses', ['.github/test/inline-scripts.mjs']],
   ['the front door lists every room, and only real ones', ['.github/test/frontdoor.mjs']],
-  /* The root AGENTS.md loads into every session: it stays under 45 KB and its
+  /* The root AGENTS.md loads into every session: it stays under 32 KB and its
      index of per-area rules files points at files that exist. */
   ['the root AGENTS.md stays small, and its rules files exist', ['.github/test/agents-size.mjs']],
   /* The terminal's search: ranking on the real data, every result's link,
@@ -80,6 +80,7 @@ const SUITES = [
   ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],
   ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['projects/catacombs/test/weapons.test.mjs']],
   ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['projects/catacombs/test/monsters.test.mjs']],
+  ['catacombs HORROR-2: a director for each player, the third man and the Court of Miracles, to their endings and through a save', ['projects/catacombs/test/director.test.mjs']],
   ["catacombs: the King's Crown: manual slot loot, two open items, cipher key, the plaque's stones, II and chest room, the crawl to the cellar, puzzles and shared saves", ['projects/catacombs/test/crown.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['projects/physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['projects/physics-sandbox/test/shape.test.mjs']],
@@ -290,12 +291,13 @@ const SUITES = [
 const args = process.argv.slice(2);
 /* An unknown flag stops here rather than running everything: `--help` once
    started a full 45-minute run by accident (2026-11-23). */
-const KNOWN = new Set(['--slow', '--all', '--only', '--jobs']);
+const KNOWN = new Set(['--slow', '--all', '--only', '--jobs', '--changed', '--list']);
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--only' || args[i] === '--jobs') { i++; continue; }
   if (!KNOWN.has(args[i])) {
-    console.log('node .github/checks.mjs [--slow] [--only <name>] [--jobs <n>]\n' +
-      '  --slow       add the simulations\n  --only <s>   suites whose name contains s\n' +
+    console.log('node .github/checks.mjs [--slow] [--changed] [--only <name>] [--jobs <n>]\n' +
+      '  --slow       add the simulations\n  --changed    only the suites for areas changed since origin/main\n' +
+      '  --only <s>   suites whose name contains s\n  --list       print which suites would run, and run none\n' +
       '  --jobs <n>   how many at once (default: one per core, ' + availableParallelism() + ' here)');
     process.exit(args[i] === '--help' || args[i] === '-h' ? 0 : 2);
   }
@@ -306,6 +308,81 @@ const jobs = args.includes('--jobs') ? Math.max(1, Number(args[args.indexOf('--j
 
 let ran = 0, failed = [], skipped = [];
 const started = Date.now();
+
+/* --changed: the suites for what you touched, not all of them (2026-12-06,
+   Ric: improving the agents' workflow). The full quick lane had grown to
+   about 23 minutes, nearly all of it the People Sandbox's simulations, and
+   every session ran all of it to verify a one-line change to a room page.
+
+   "What you touched" is everything that differs from origin/main: commits
+   not pushed yet, staged and unstaged edits, and new files. Each suite has an
+   area, the folder its first file lives in (projects/<name>/, worker/,
+   atlas/, admin/); a suite runs when a changed file is in its area, or is a
+   top-level page or asset folder of the same name (weather.html and
+   assets/weather/ wake projects/weather/). EXTRA names the suites that test
+   something outside their own folder. The sitewide suites in .github/test/
+   always run, bar the coffee pour: they are quick and they see every page.
+   A change to the runner, a workflow or package files runs everything.
+
+   This is for an agent's verification before a push. CI still runs the
+   whole lane on every push, so a suite this misses is caught there. */
+const EXTRA = {
+  'worker/arcade.test.mjs': ['projects/arcade'],
+  'worker/visitors.test.mjs': ['visitors', 'assets/visit.js'],
+  'worker/test.mjs': ['projects/entertainment', 'projects/climbing', 'projects/training', 'training.html', 'entertainment'],
+  'projects/weather/test/wx.test.mjs': ['worker'],
+  'projects/entertainment/test/write-path.mjs': ['worker', 'room.js'],
+  'projects/training/garmin/test.mjs': ['worker'],
+  'projects/orrin/server/test.mjs': ['orrin.html'],
+  'projects/physics-sandbox/test/physics.test.mjs': ['projects/world-builder'],
+  'admin/test/admin.test.mjs': ['projects/kondrite/supabase', 'atlas/supabase'],
+  /* Sitewide, but nearly three minutes of pouring in real time, so it waits
+     for something it pours through to change. */
+  '.github/test/coffee.mjs': ['assets/coffee', 'terminal.html', 'index.html', 'effects.js'],
+};
+const git = cmd => { try { return execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean); } catch { return null; } };
+let changed = null;
+if (args.includes('--changed') && process.env.CHECKS_CHANGED) {
+  // For testing the selection itself: CHECKS_CHANGED="a.html,projects/x/y.js"
+  changed = process.env.CHECKS_CHANGED.split(',').filter(Boolean);
+} else if (args.includes('--changed')) {
+  const base = git('git merge-base HEAD origin/main')?.[0];
+  const lists = [base ? git(`git diff --name-only ${base}`) : null, git('git ls-files --others --exclude-standard')];
+  if (lists.some(l => l === null) || !base) {
+    console.log('--changed: could not read git state against origin/main, so running everything.');
+  } else {
+    changed = [...new Set(lists.flat())];
+    console.log(`--changed: ${changed.length} file(s) differ from origin/main.`);
+    if (changed.some(f => /^(\.github\/(checks\.mjs|workflows\/)|package(-lock)?\.json$)/.test(f))) {
+      console.log('--changed: the runner or a workflow changed, so running everything.');
+      changed = null;
+    }
+  }
+}
+const areaOf = file => {
+  const parts = file.split('/');
+  if (parts[0] === '.github') return null;            // sitewide
+  return parts[0] === 'projects' ? parts.slice(0, 2).join('/') : parts[0];
+};
+const touches = (files) => {
+  if (!changed) return true;
+  for (const file of files) {
+    const area = areaOf(file);
+    if (area === null && !EXTRA[file]) return true;
+    if (area === null) {
+      if (changed.some(c => EXTRA[file].some(w => c === w || c.startsWith(w)))) return true;
+      continue;
+    }
+    const name = area.split('/').pop();
+    const watched = [area, ...(EXTRA[file] || [])];
+    for (const c of changed) {
+      if (watched.some(w => c === w || c.startsWith(w + '/') || c.startsWith(w + '.') )) return true;
+      // a top-level page or asset folder of the same name: weather.html, weather-pro.html, assets/weather/
+      if (c.startsWith(name + '.') || c.startsWith(name + '-') || c.startsWith(`assets/${name}/`)) return true;
+    }
+  }
+  return false;
+};
 
 /* A node:test file that skipped everything exits 0, and "ok" is the wrong
    word for it. atlas/test/site-accounts.test.mjs is the one suite that runs
@@ -332,6 +409,7 @@ const provedNothing = out => {
    fills in when its run ends. */
 const plan = [];
 for (const [name, files, speed] of SUITES) {
+  if (!touches(files)) continue;
   if (speed === 'slow' && !slow) {
     plan.push({ text: `\n── ${name} — skipped (--slow runs it)` });
     continue;
@@ -339,6 +417,11 @@ for (const [name, files, speed] of SUITES) {
   if (only && !name.includes(only)) continue;
   plan.push({ text: `\n── ${name}` });
   for (const file of files) plan.push({ file, lines: null });
+}
+
+if (args.includes('--list')) {
+  for (const p of plan) if (p.text) console.log(p.text.trim());
+  process.exit(0);
 }
 
 /* One file's run, with its output kept rather than streamed. */
