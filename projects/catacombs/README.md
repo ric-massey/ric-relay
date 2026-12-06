@@ -189,6 +189,20 @@ All ten suites run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are se
   On his iPhone the buttons still did not show while "Tap Pack" did, in Safari, Chrome and the home-screen app
   alike, and Chrome on a computer could not make it happen; so the buttons are looked at again four times a second,
   and `?debug` writes on the screen any error and why they are on or off (open, cause not yet known).
+- **A phone held either way** (2026-12-06, Ric: "look for mobile bugs on catacombs ... make it work good on mobile.
+  Horizontal and vertical"). Every screen was gone through at iPhone 13 and iPhone SE sizes, upright and on its side.
+  On its side (a screen about 320–340 px tall): Chalk had sat on top of Light, so Swing and Chalk come down to the
+  bottom right corner; a search lost the pack entirely (its width came to `100vh - 400px`, below nothing); Settings and
+  Controls opened below the fold, so the menu goes into two columns; the sketchbook's tools sat under Put away. So on a
+  short screen on its side **Put away goes to the bottom right corner**, the map's pencil bar to the bottom left, and the
+  pack, the search, the notebook and the sketchbook take the height that frees (the block at the end of the page's
+  style). Either way up: the papers' tabs are one row that scrolls sideways instead of rows climbing off the top, the
+  Controls list puts each line under its name, the sketchbook's tools beside a letter are one scrolling row, and the
+  notebook no longer brings the keyboard up by itself on a phone (tap the page to write). **The "← Ric's Terminal"
+  button shows on the title screen only**: it had sat on the title's words on its side, on the in-game menu and on the
+  entrance map, and every screen past the title has its own Back. The touch Controls list said to drag things off the
+  pack, which stopped being true when nothing was dragged; it says Use, Drop or Inspect now, and the chalk hint says
+  "tap Chalk" on a phone instead of "press  facing a wall".
 - The sketchbook's page is fitted inside its box, so a mark is placed against the page itself, not the box;
   measured against the box, a mark at the edge landed an inch toward the middle.
 - **The map pulls out of the pack and is lit by the mouse.** It marks your place while you are on the

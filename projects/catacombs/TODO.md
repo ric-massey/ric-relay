@@ -576,6 +576,9 @@ they effect the stories and what they can do how they attack everything. most ar
 - [ ] **Built for both** (Ric: "the game needs to be built for mobile and for pc"). Go through every screen and every
       action on a phone: moving, running, the pack, searching, chalk, the maps and their pencil, typing a number at
       a phone, multiplayer menus. Write down what cannot be done with a finger, then fix it.
+      **Layout pass done 2026-12-06** (README, "A phone held either way"): every screen at two phone sizes, upright and
+      on its side. Still to try on a real phone: typing a number at a telephone, the multiplayer menus against a real
+      server, the keyboard over the notebook, and a long walk's speed.
 
 ### 8. Still from DIRECTION.md
 
