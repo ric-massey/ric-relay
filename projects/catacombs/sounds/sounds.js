@@ -97,7 +97,7 @@
   for (const [cue, n] of Object.entries({ "tm-shovel-far": 3, "tm-dig-wall": 3, "tm-scrape": 3, "tm-steps-extra": 2, "tm-earth-pack": 2, "court-beg-far": 3, "court-cup": 3, "court-crutch": 3, "court-beg-ear": 2, "court-blow": 2, "court-coin-pack": 2 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // HORROR-2 2b (AI-SOUND-BRIEF.md batch J, 2026-12-06): the wisp and the red one remade. `red-breath` was refused by
   // ElevenLabs' moderation (a child breathing) and is not made; the rummaging plays alone.
-  for (const [cue, n] of Object.entries({ "wisp-click-far": 3, "wisp-turns": 3, "wisp-white": 2, "red-patter-far": 3, "red-giggle-far": 3, "red-unzip-slow": 2, "red-rummage": 2, "red-bolt": 3, "red-hand-out": 3, "red-face-pass": 3, "red-tooth": 2 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  for (const [cue, n] of Object.entries({ "wisp-click-far": 3, "wisp-turns": 3, "wisp-white": 2, "red-patter-far": 3, "red-giggle-far": 3, "red-unzip-slow": 2, "red-rummage": 2, "red-bolt": 3, "red-hand-out": 3, "red-face-pass": 3, "red-tooth": 2, "red-face-gone": 1, "red-hand-gone": 1 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -158,7 +158,12 @@
   configure("red-patter-far red-giggle-far", { far: 26, gain: .45, about: "The red one's sign: small bare feet behind, or a giggle cut short. Shared." });
   configure("red-unzip-slow red-rummage", { own: true, critical: true, gain: .75, about: "Your own pack, opened behind you while you are busy." });
   configure("red-hand-out red-face-pass wisp-white", { own: true, critical: true, gain: .8, tail: true });
-  configure("red-tooth", { own: true, gain: .55, about: "A milk tooth in your pack." }); configure("red-bolt", { far: 18, gain: .6 });
+  configure("red-tooth", { own: true, gain: .55, about: "A milk tooth in your pack." });
+  // the preview's two audition edits (RED-ONE-HANDOFF.md), played by the pack when your light finds him: the giggle as
+  // the face slips away (red-giggle-far-2 with a short tail fade), the scrape as the hand lets go (red-hand-out-2,
+  // slowed and low-passed). Its gains: .70 and .45.
+  configure("red-face-gone", { own: true, critical: true, gain: .7, about: "His face slipping away from your light, with a giggle." });
+  configure("red-hand-gone", { own: true, critical: true, gain: .45, about: "His hand letting go of the rim: a soft scrape of canvas." }); configure("red-bolt", { far: 18, gain: .6 });
   configure("court-beg-ear", { own: true, critical: true, far: 3, gain: .85, hrtf: true, tail: true, about: "The Court close all round you in the dark, begging at your ear." });
   configure("court-blow", { own: true, critical: true, gain: .8, tail: true, about: "The Court's one small blow." });
   configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
@@ -340,7 +345,7 @@
         // the red one at your pack: centred on you, which is how "behind you" sounds (N15); the hand and the face on
         // their first frame
         if (e.type === "redunzip" || e.type === "redrummage") { if (mine) play(e.type === "redunzip" ? "red-unzip-slow" : "red-rummage", p.x, p.y, p.level); return; }
-        if (e.type === "redhand" || e.type === "redface") { if (mine) play(e.type === "redhand" ? "red-hand-out" : "red-face-pass", p.x, p.y, p.level); return; }
+        // the hand and the face are the pack's to play, when your light finds him (papers.js `redOne`)
         if (e.type === "redtooth") { if (mine) later(700, () => play("red-tooth", p.x, p.y, p.level)); return; }
         if (e.type === "redbolt") { play("red-bolt", e.x, e.y, e.level); return; }
         if (e.type === "wispdark") { if (mine) play("light-switch", e.x, e.y, e.level, .6); return; }

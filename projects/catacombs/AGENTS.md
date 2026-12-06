@@ -31,12 +31,13 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
     third pass is newest where they differ. The wisp is a friend's light, your own steps in step with
     you, no reward, ending in white; the red one opens your pack while you are busy, takes nothing you
     need, leaves a milk tooth; opening the pack shows his hand (Ric chose the hand over the tail), then
-    on his second visit his smiling face. **"Made well" is the bar:** the hand and face are drawn on the
-    pack's own 260 grid under its own light (`papers.redOne`), checked in
-    `docs/mockups/catacombs/red-one.html`; Ric's own pictures go in `draw/red-*.png` and `RED_PICS`.
+    on his second visit his smiling face. **"Made well" is the bar.** The hand and face in the pack are
+    Ric's approved preview, ported whole into `papers.redOne` (2026-12-06, Ric: "i want the prievew ...
+    put in how they move how they react"): his sprites, edges, timings, beam thresholds and layering.
+    Change them in the preview first, and keep the two the same.
   - [`docs/RED-ONE-HANDOFF.md`](docs/RED-ONE-HANDOFF.md): the illustrated red one, seven hand poses,
     and flashlight reactions. Ric asked for the [unlisted preview](../../docs/mockups/catacombs/red-one-preview.html)
-    in Ric Relay on 2026-12-06 so Claude could find the work. The handoff describes the current game and the preview.
+    in Ric Relay on 2026-12-06 so Claude could find the work. Since the same day the game plays it (`papers.redOne`).
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.

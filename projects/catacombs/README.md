@@ -110,7 +110,7 @@ The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`
 cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their new look, waiting on
 Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-table.py`, `table-play.js`).
 The [illustrated red one](../../docs/mockups/catacombs/red-one-preview.html) is an unlisted, offline-capable preview
-of the hand and face at the pack.
+of the hand and face at the pack; the game plays the same thing (`papers.redOne`).
 
 ### Running the tests
 
@@ -2053,13 +2053,17 @@ winning where the passes differ. Its "As built" says what was measured and what 
   corner with its back to you, turns (no face, close-up 27), and the screen goes white (`#white`). Your own footprints go
   away from you where you never walked. No reward. *The red one* waits behind you until you read, look at the map or
   the pack, or search; then your pack is unzipped behind you (rummaged, on his second visit). Open the pack while he is
-  there and his hand whips out of it (`papers.redOne`), or on the second visit his smiling face slides past behind it.
+  there and he is already in it, as in Ric's preview (`papers.redOne`, `docs/RED-ONE-HANDOFF.md`): his hand curled over
+  the rim at one of four edges, knuckles pulling the seam, or on the second visit his face peeking round the left or
+  right edge, eyes glowing brighter the dimmer your light. He stays until your light finds him (50% over the face, 53%
+  inside the rim for the hand), then the face slips away in 278 ms with a giggle, or the hand lets go and tucks under
+  the rim over 1.77 s with a scrape. Still holds him until noticed, then cuts; Off plays only the sound.
   He takes one small thing you are not using (`MOBS.red.takes`), sets it down in the way ahead with his prints facing
   it, leaves a ring of prints round you and a milk tooth in your pack; the second time he is crouched at your feet, and
   your light on him is the only time he is seen before he bolts. Both: twice a game, never hurt you; the red one can't
-  be hit. The hand and face are drawn on the pack's own grid; Ric's own pictures replace them when they are in draw/
-  (`RED_PICS` in `papers.js`; prompts in `docs/mockups/catacombs/red-one-art.md`). Mockup:
-  `docs/mockups/catacombs/red-one.html`. Sounds: batch J (`red-breath` was refused by ElevenLabs and is not made).
+  be hit. The sprites are `draw/red-face.png` and `draw/red-hand-poses.png` (the preview's); the game's pack with them
+  in it can be tried in `docs/mockups/catacombs/red-one.html`. Sounds: batch J (`red-breath` was refused by
+  ElevenLabs and is not made), and the preview's two edits, `red-face-gone` and `red-hand-gone`.
 - **The scare clock under the director** (1d): nothing of the four comes while a private haunting is on you, and when a
   visitor goes the director goes quiet. The threat drone also reads the director's intensity (at most the low layer).
 

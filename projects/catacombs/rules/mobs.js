@@ -1667,7 +1667,7 @@
         if (m.phase === "pack") {
           // at your back, at the pack
           const a = p.look + Math.PI, q = w.settle(l, p.x + Math.cos(a) * .35, p.y + Math.sin(a) * .35, .08); if (q) [m.x, m.y] = q; m.dir = p.look;
-          if (pack) { redDone(m, p); events.push({ type: m.n ? "redface" : "redhand", who: p.id, level: m.level, x: m.x, y: m.y }); m.n ? redBolt(m, p) : redOff(m); continue; }
+          if (pack) { redDone(m, p); events.push({ type: m.n ? "redface" : "redhand", who: p.id, level: m.level, x: m.x, y: m.y }); redOff(m); continue; }   // the rest is the pack's: he waits there for your light (papers.js `redOne`)
           if (!busy) { redDone(m, p); if (m.n) { const c = w.settle(l, p.x + Math.cos(a) * .6, p.y + Math.sin(a) * .6, .1); if (c) [m.x, m.y] = c; m.phase = "crouch"; m.t = t; m.dir = Math.atan2(p.y - m.y, p.x - m.x); } else redOff(m); continue; }
           if (t > m.until) { redDone(m, p); events.push({ type: "redoff", who: p.id, level: m.level, x: m.x, y: m.y }); redOff(m); }
           continue; }

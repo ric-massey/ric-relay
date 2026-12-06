@@ -6,6 +6,8 @@
 (function (root) {
   "use strict";
   const KEY = "catacombs:notebook", PAGES = 8;
+  // where the game's files are, read from this script's own address, so a page elsewhere (a mockup) finds the red one's pictures
+  const HOME = (typeof document !== "undefined" && document.currentScript && document.currentScript.src || "").replace(/draw\/papers\.js.*$/, "");
 
   /* ---- the pictures ----  drawn on the same coarse grid as everything below ground */
   function art(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); const hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -543,7 +545,7 @@
         inking = false; pen1 = null; penBar();
         inkFace(what === "map"); showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
         place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
-      } else if (what === "pack") { redLoad(); fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
+      } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
       else { anim(book, "lift"); show(); tuck(); tucks.hidden = tucks.hidden || what !== "notes"; if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
       tick(.5);
@@ -576,77 +578,161 @@
     /* A clean page to copy something onto: this one if it is empty, else the next empty one (or this one, if all have
        something on them). */
     function blank() { for (let k = 0; k < PAGES; k++) { const i = (page + k) % PAGES; if (!data.pages[i].length) { page = i; break; } } if (open === "draw") show(); }
-    /* ---- the red one at your pack (HORROR-2, "Made well", built 2026-12-06). Opened while he is in it, the pack shows
-       his hand whipping out over its far lip (first visit, `redhand`), or his face sliding past behind it (second,
-       `redface`). In the pack's own pixels: a canvas on the pack's 260 grid, drawn a frame at a time at whole pack
-       pixels, scaled up pixelated like the pack. Lit as the pack is lit (the same `.pp-dark` lies over it); with no light
-       only his eyes show. The hand is in the pack (under the sleeve's front, cut off at the far lip, where it goes behind
-       the back wall); the face is behind it (under the pack, above the flap). Ric's own pictures replace the drawn ones
-       when they are in draw/ (`red-hand.png`, `red-face.png`, see docs/HORROR-2.md), taken down to the same size. The
-       close-up setting rules it: Full plays it, Still holds the frame that shows most, Off shows nothing (the sound
-       still plays). Drawn only by the page, from the rules' events; it changes nothing in the world. ---- */
-    const REDS = ["#3d0f0c", "#6e1e17", "#a2382a"], RED_LINE = "#160504";
-    const redArt = {
-      // a hand reaching down into the pack, the arm coming from over the far lip: a child's hand, the fingers too long
-      // and thin, dark nails. `open` splayed (on something), else closed on it.
-      hand: open => art(40, 74, ({ r, solid, box }) => {
-        solid((i, j) => box(13, 0, 13, 40, 5)(i, j) || box(9, 34, 21, 18, 6)(i, j), REDS, RED_LINE, .12);   // the arm and the palm
-        const F = open ? [[6, 46, -3], [13, 49, -1], [20, 50, 1], [27, 48, 3]] : [[11, 48, 0], [16, 50, 0], [21, 50, 0], [26, 48, 0]];
-        for (const [x, y, lean] of F) { solid((i, j) => { const k = j - y; return k >= 0 && k < 20 && Math.abs(i - (x + lean * k / 19)) <= 1.2; }, REDS, RED_LINE, .1); const tip = Math.round(x + lean), ty = y + 18; r(tip - 1, ty, 3, 2, "#140806"); }
-        solid((i, j) => { const k = j - 40; return k >= 0 && k < 14 && Math.abs(i - ((open ? 32 : 28) + k * (open ? .45 : .1))) <= 1.2; }, REDS, RED_LINE, .1);   // the thumb
-        for (let j = 6; j < 34; j += 5) r(15, j, 1, 2, "#8a2a20");   // the knuckly ridge of the arm, lit from the left
-      }),
-      // his face, coming up over the far edge: red all over, big ears, horn stubs, round yellow eyes that do not smile
-      // with the mouth; the mouth `m` 0 closed to 1 open, too many small teeth and one gap where a milk tooth is missing
-      face: (m, look) => art(84, 64, ({ r, solid, box }) => {
-        for (const e of [-1, 1]) solid((i, j) => { const u = (i - 42) * e - 26, v = j - 24; return u > 0 && u < 16 && v > -8 + u * .5 && v < 6 - u * .1; }, REDS, RED_LINE, .12);   // the ears
-        for (const e of [-1, 1]) solid(box(42 + e * 11 - 3, 2, 6, 8, 2), ["#4a1a12", "#5e2418", "#7a3422"], "#120403");   // the horn stubs
-        solid(box(16, 6, 52, 56, 20), REDS, RED_LINE, .12);   // the head
-        for (const e of [-1, 1]) { const ex = 42 + e * 11; solid(box(ex - 6, 22, 12, 12, 6), ["#a8860e", "#e2c21c", "#fff27a"], "#1c1204", .02); r(ex - 1 + look, 26, 3, 4, "#0a0603"); r(ex - 3, 24, 2, 1, "#fffbe0"); }   // the eyes, never blinking
-        if (m < .3) { for (let i = 22; i < 63; i++) r(i, 44 + Math.round(Math.pow((i - 42) / 20, 2) * -5), 1, 2, "#140404"); }   // the smile, shut, too wide
-        else { const hgt = Math.round(3 + m * 7); solid((i, j) => { const u = (i - 42) / 21, top = 41 - Math.round(u * u * 5); return Math.abs(u) < 1 && j >= top && j < top + hgt * (1 - u * u * .6); }, ["#1a0404", "#240707", "#2e0a08"], "#0c0202", 0);
-          for (let i = 24; i < 61; i += 2) { if (i === 46) continue; const u = (i - 42) / 21, top = 41 - Math.round(u * u * 5); r(i, top, 1, 2, "#e6dcc0"); r(i, top + hgt - 2, 1, 2, "#cfc4a6"); } }   // small teeth, and the gap
-      }),
-    };
-    // Ric's own pictures, if he has put them in draw/: used instead, at the drawn one's size
-    // which of Ric's pictures are in draw/ (add "hand", "face" when they are), opened the first time the pack is
-    // opened, so a missing one is never asked for
-    const RED_PICS = [], redOwn = {}; let redAsked = false;
-    const redLoad = () => { if (redAsked) return; redAsked = true; for (const k of RED_PICS) { const im = new Image(); im.onload = () => { redOwn[k] = im; }; im.src = `draw/red-${k}.png`; } };
-    const redFit = (k, c) => { const im = redOwn[k]; if (!im) return c; const o = document.createElement("canvas"); o.width = c.width; o.height = c.height; const x = o.getContext("2d"); x.imageSmoothingEnabled = true; x.drawImage(im, 0, 0, o.width, o.height); return o; };
-    let redPlaying = null;
-    function redOne(kind) {
-      const how = hooks.cups ? hooks.cups() : "full"; if (how === "off" || open !== "pack" || redPlaying) return;
-      const holder = $(".pp-bag"), up = kind === "face" ? 90 : 0, cv = document.createElement("canvas"), x = cv.getContext("2d");
-      cv.width = 260; cv.height = 260 + up; cv.className = "pp-red"; cv.setAttribute("aria-hidden", "true");
-      cv.style.cssText = `position:absolute;left:0;width:100%;top:${-up / 260 * 100}%;image-rendering:pixelated;pointer-events:none`;
-      if (kind === "face") holder.prepend(cv); else holder.insertBefore(cv, $(".pp-front"));
-      // with no light, only the eyes: a second canvas over the dark, holding nothing but them
-      const eyes = el.classList.contains("unlit") && kind === "face" ? cv.cloneNode() : null, ex = eyes && eyes.getContext("2d");
-      if (eyes) { const b = holder.getBoundingClientRect(), s = b.width / 260; eyes.style.cssText = `position:fixed;left:${b.left}px;top:${b.top - up * s}px;width:${b.width}px;image-rendering:pixelated;pointer-events:none;z-index:3`; el.append(eyes); }
-      const own = $(".pp-own"), mine = redPlaying = { kind };
-      /* The frames, at the times they show (s). The hand: splayed on something, a snatch, then out over the far lip, the
-         last fingertips catching on it one frame; about a fifth of a second. The face: ten frames over a third of a
-         second, low at the ends as if crouching and running, the mouth opening in the middle, the eyes on you. */
-      const HAND = [[0, true, 148], [.03, false, 144], [.06, false, 118], [.095, false, 80], [.13, false, 34], [.165, false, 26], [.2, null, 0]];
-      const FACE = Array.from({ length: 11 }, (_, k) => { const f = k / 9; return [k * .033, f, k === 10]; });
-      const frame = t => {
-        x.clearRect(0, 0, cv.width, cv.height); if (ex) ex.clearRect(0, 0, eyes.width, eyes.height);
-        if (kind === "hand") { let f = HAND[0]; for (const h of HAND) if (h[0] <= t) f = h; if (f[1] === null) return false;
-          const c = redFit("hand", redArt.hand(f[1])), tipY = f[2]; x.drawImage(c, 112, tipY - 70); x.clearRect(0, 0, 260, 29);   // behind the back wall past the far lip
-          if (tipY <= 34 && tipY > 28) for (const dx of [6, 13, 20, 27]) { x.fillStyle = "#6e1e17"; x.fillRect(112 + dx, 29, 2, 3); x.fillStyle = "#140806"; x.fillRect(112 + dx, 31, 2, 1); }   // fingertips on the lip
-          if (Math.abs(t - .095) < .02) own.style.transform = `translateY(${-100 / 260}%)`; else own.style.transform = "";
-          return true; }
-        let f = FACE[0]; for (const h of FACE) if (h[0] <= t) f = h; if (f[2]) return false;
-        const u = f[1], cx = Math.round(-50 + u * 360), cy = Math.round(up + 10 - 52 + Math.pow(2 * u - 1, 2) * 30), mouth = Math.max(0, 1 - Math.abs(u - .5) * 3.2), look = Math.max(-2, Math.min(2, Math.round((130 - cx) / 60)));
-        const c = redFit("face", redArt.face(mouth, look)); x.drawImage(c, cx - 42, cy);
-        if (ex) { ex.fillStyle = "#e2c21c"; for (const e of [-1, 1]) ex.fillRect(cx + e * 11 - 4, cy + 24, 8, 8); ex.fillStyle = "#0a0603"; for (const e of [-1, 1]) ex.fillRect(cx + e * 11 - 1 + look, cy + 26, 3, 4); }
-        return true; };
-      const end = () => { if (redPlaying !== mine) return; cv.remove(); if (eyes) eyes.remove(); own.style.transform = ""; redPlaying = null; };
-      if (how === "still") { frame(kind === "hand" ? .095 : .16); setTimeout(end, 700); return; }
-      const t0 = performance.now(), step = now => { if (redPlaying !== mine) return; if (!frame((now - t0) / 1000) || open !== "pack") return end(); requestAnimationFrame(step); };
-      frame(0); requestAnimationFrame(step);
-    }
+    /* ---- the red one at your pack (HORROR-2, "Made well"). Ported 2026-12-06 from Ric's approved preview,
+       docs/mockups/catacombs/red-one-preview.html (projects/catacombs/docs/RED-ONE-HANDOFF.md says what he settled on):
+       the same sprites (draw/red-face.png, draw/red-hand-poses.png), the same placing, timing, beam tests, mask and
+       draw order, with the game's own paper light in place of the preview's slider and pointer.
+       Open the pack while he is in it (the rules' `redhand`, first visit, or `redface`, second) and he is already
+       there: his hand curled over the rim at one of the four edges, its knuckles pulling the seam, or his face peeking
+       round the left or right edge, eyes glowing, brightest with your light off. He stays until your light finds him:
+       the beam's average over the visible face reaching 50%, or 53% just inside the rim for the hand (aim, falloff and
+       the light's power all count). Then the face slips away in 278 ms with a giggle, or the hand lets go and tucks
+       under the rim over a steady 1.77 s with a scrape of canvas. The sound comes when he goes, not when the pack
+       opens. Close-up setting: Full plays it; Still (and a device asking for less motion) holds him still until he is
+       noticed, then cuts him away; Off shows nothing and only plays the sound. Drawn only by the page, from the rules'
+       events; nothing here changes the world. Three canvases on the preview's 360 × 340 stage (the pack at 50, 40):
+       behind the pack, in front of it, and his eyes' glow over the dark. ---- */
+    const redOne = (() => {
+      const W = 360, H = 340, bagX = 50, bagY = 40;
+      const timing = { face: { exit: 278 }, hand: { travel: 1770 } };
+      const spots = { left: { x: 72, inward: [1, 0] }, right: { x: 288, inward: [-1, 0] }, top: { inward: [0, 1] }, bottom: { inward: [0, -1] } };
+      const handSpots = { top: { x: 146, y: 44, angle: 0 }, left: { x: 73, y: 158, angle: -Math.PI / 2 }, right: { x: 287, y: 158, angle: Math.PI / 2 }, bottom: { x: 182, y: 294, angle: Math.PI } };
+      const edges = { face: ["left", "right"], hand: ["top", "left", "right", "bottom"] };
+      const lightCore = 10, lightReach = 140, faceNotice = .50, handNotice = .53, fullReach = 50, tuckAt = .74;
+      const smooth = t => t * t * (3 - 2 * t);
+      let ready = null;
+      function setup() {
+        if (ready) return ready;
+        const bagArt = pics.bag(), front = pics.bagfront(), face = new Image(), hand = new Image();
+        const faceLayer = art(84, 64, () => {}), eyesLayer = art(84, 64, () => {});
+        const packMask = art(260, 260, ({ x }) => { x.drawImage(bagArt, 0, 0); x.drawImage(front, 0, 0); });
+        const packAlpha = packMask.getContext("2d").getImageData(0, 0, 260, 260).data, visibleFace = {};
+        const behindPack = (x, y) => { x = Math.round(x - bagX); y = Math.round(y - bagY); return x >= 0 && y >= 0 && x < 260 && y < 260 && packAlpha[(y * 260 + x) * 4 + 3] >= 128; };
+        const restingFace = s => { const d = spots[s].inward[0]; return { x: spots[s].x - 16 * d, y: 125, angle: -4 * d * Math.PI / 180 }; };
+        face.addEventListener("load", () => {
+          const layer = faceLayer.getContext("2d"); layer.drawImage(face, 0, 0);
+          // some of the face stays buried even with the beam straight on it
+          const shadow = layer.createLinearGradient(2, 0, 80, 58); shadow.addColorStop(0, "rgba(8,2,4,.65)"); shadow.addColorStop(.37, "rgba(8,2,4,.21)"); shadow.addColorStop(.62, "rgba(8,2,4,.12)"); shadow.addColorStop(1, "rgba(8,2,4,.68)");
+          layer.globalCompositeOperation = "source-atop"; layer.fillStyle = shadow; layer.fillRect(0, 0, 84, 64); layer.globalCompositeOperation = "source-over";
+          // the glow follows the painted irises, leaving the pupils and lids alone
+          const irises = [{ x: 30.5, y: 19.4, halo: .29, pixels: [[30, 18, 74], [31, 18, 61], [29, 19, 45], [30, 19, 158], [31, 19, 118], [32, 19, 54]] }, { x: 53.5, y: 20.1, halo: .25, pixels: [[53, 19, 116], [54, 19, 52], [53, 20, 79]] }];
+          const em = eyesLayer.getContext("2d");
+          for (const iris of irises) { const halo = em.createRadialGradient(iris.x, iris.y, 0, iris.x, iris.y, 3.8); halo.addColorStop(0, `rgba(195,136,20,${iris.halo})`); halo.addColorStop(1, "rgba(195,136,20,0)"); em.fillStyle = halo; em.fillRect(iris.x - 4, iris.y - 4, 8, 8);
+            for (const [x, y, red] of iris.pixels) { layer.fillStyle = `rgb(${red},${Math.round(red * .78)},${Math.round(red * .20)})`; layer.fillRect(x, y, 1, 1); const g = Math.round(red * .80); em.fillStyle = `rgb(${g},${Math.round(g * .82)},${Math.round(g * .20)})`; em.fillRect(x, y, 1, 1); } }
+          // the points of the face showing beside the pack, for the beam's average
+          const alpha = layer.getImageData(0, 0, 84, 64).data;
+          for (const s of edges.face) { const pose = restingFace(s), cos = Math.cos(pose.angle), sin = Math.sin(pose.angle), pts = [];
+            for (let y = 0; y < 64; y += 3) for (let x = 0; x < 84; x += 3) { if (alpha[(y * 84 + x) * 4 + 3] < 128) continue; const dx = x - 42, dy = y - 32, sx = pose.x + dx * cos - dy * sin, sy = pose.y + dx * sin + dy * cos; if (!behindPack(sx, sy)) pts.push([sx, sy]); }
+            visibleFace[s] = pts; }
+        });
+        face.src = HOME + "draw/red-face.png"; hand.src = HOME + "draw/red-hand-poses.png";
+        // the hand: seven poses from most curled to spread, played in reverse as it lets go, the leading fingertip kept in place
+        const gripFrames = [{ cell: 0, until: 9, tip: 49, x: 0 }, { cell: 1, until: 15, tip: 58, x: -1 }, { cell: 2, until: 22, tip: 59, x: 1 }, { cell: 3, until: 29, tip: 66, x: 0 }, { cell: 4, until: 36, tip: 68, x: 2 }, { cell: 5, until: 43, tip: 71, x: 1 }, { cell: 6, until: Infinity, tip: 73, x: 0 }];
+        const gfw = 40, gfh = 74, gripOrigin = 28, gripWidth = 44, gripHeight = 82;
+        const gripPose = art(gripWidth, gripHeight, () => {}), gripBehind = art(gripWidth, gripHeight, () => {}), gripFront = art(gripWidth, gripHeight, () => {});
+        const pose = gripPose.getContext("2d"), back = gripBehind.getContext("2d"), frontContext = gripFront.getContext("2d");
+        const cuff = back.createLinearGradient(0, gripOrigin - 21, 0, gripOrigin + 2); cuff.addColorStop(0, "rgba(0,0,0,0)"); cuff.addColorStop(.43, "rgba(0,0,0,.13)"); cuff.addColorStop(1, "rgba(0,0,0,.91)");
+        const gripShade = frontContext.createLinearGradient(0, gripOrigin - 12, 0, gripOrigin + 38); gripShade.addColorStop(0, "rgba(20,5,6,.5)"); gripShade.addColorStop(.25, "rgba(33,8,8,.06)"); gripShade.addColorStop(.47, "rgba(20,5,6,.12)"); gripShade.addColorStop(.72, "rgba(12,3,4,.32)"); gripShade.addColorStop(1, "rgba(10,3,4,.29)");
+        const gripCrest = art(gripWidth, gripHeight, ({ x }) => { const mask = x.createImageData(gripWidth, gripHeight);
+          for (let col = 0; col < gripWidth; col++) { const edge = Math.abs(col - gripWidth / 2) / (gripWidth / 2), crest = -13 + 11 * edge * edge + (col / gripWidth - .5) * 3;   // the middle of the palm crests the roll before its outside fingers
+            for (let row = 0; row < gripHeight; row++) { const t = Math.max(0, Math.min(1, (row - gripOrigin - crest) / 11)); mask.data[(row * gripWidth + col) * 4 + 3] = Math.round(255 * smooth(t)); } }
+          x.putImageData(mask, 0, 0); });
+        // the rim pulled by his knuckles: pack pixels shifted along the seam where he holds it
+        const packedBag = packMask, stretchedBag = art(260, 260, () => {}), sc = stretchedBag.getContext("2d"), packedPixels = packedBag.getContext("2d").getImageData(0, 0, 260, 260).data;
+        const rimHalf = 31, rimBack = 8, rimFront = 20;
+        const rimPatches = Object.fromEntries(edges.hand.map(e => { const [dx, dy] = spots[e].inward, { x, y } = handSpots[e], baseX = x - bagX, baseY = y - bagY;
+          const left = baseX - Math.abs(dy) * rimHalf + Math.min(-dx * rimBack, dx * rimFront), top = baseY - Math.abs(dx) * rimHalf + Math.min(-dy * rimBack, dy * rimFront), span = 2 * rimHalf + 1, depth = rimBack + rimFront + 1;
+          return [e, { dx, dy, baseX, baseY, left, top, pixels: sc.createImageData(dx ? depth : span, dy ? depth : span) }]; }));
+        ready = { face, hand, faceLayer, eyesLayer, packMask, visibleFace, restingFace, gripFrames, gfw, gfh, gripOrigin, gripWidth, gripHeight, gripPose, gripBehind, gripFront, pose, back, frontContext, cuff, gripShade, gripCrest, packedBag, stretchedBag, sc, packedPixels, rimHalf, rimBack, rimFront, rimPatches };
+        return ready;
+      }
+      let cur = null;
+      function play(kind) {
+        const how = hooks.cups ? hooks.cups() : "full", cue = kind === "face" ? "red-face-gone" : "red-hand-gone";
+        if (cur) cur.end();
+        if (how === "off" || open !== "pack") { if (hooks.sound) hooks.sound(cue); return; }
+        const S = setup(), holder = $(".pp-bag"), side = edges[kind][Math.floor(Math.random() * edges[kind].length)];
+        const mk = (cls, z) => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.className = cls; c.setAttribute("aria-hidden", "true"); c.style.cssText = `position:absolute;left:${-bagX / 260 * 100}%;top:${-bagY / 260 * 100}%;width:${W / 260 * 100}%;image-rendering:pixelated;pointer-events:none${z}`; return c; };
+        const backC = mk("pp-red", ";z-index:-1"), frontC = mk("pp-red", ""), glowC = mk("pp-red", ""), bx = backC.getContext("2d"), fx = frontC.getContext("2d"), gx = glowC.getContext("2d");
+        glowC.style.position = "fixed"; glowC.style.mixBlendMode = "screen"; glowC.style.zIndex = "2";
+        holder.prepend(backC); holder.append(frontC); if (kind === "face") el.append(glowC);
+        let phase = "watching", started = 0, lastGrip = null, lastRimSide = null, lastTug = null, raf = 0;
+        const still = how === "still";
+        // the light: the game's own (world.lightOf, the smoothed beam the papers already draw), on the preview's stage
+        const power = () => Math.max(0, Math.min(1, world.lightOf(world.me)));
+        const beam = () => { const r = backC.getBoundingClientRect(), R = el.getBoundingClientRect(); return [(R.left + lx - r.left) / r.width * W, (R.top + ly - r.top) / r.height * H]; };
+        const beamAt = (x, y, B, P) => { const d = Math.hypot(x - B[0], y - B[1]); return P * Math.max(0, 1 - Math.max(0, d - lightCore) / (lightReach - lightCore)); };
+        function checkLight(now) {
+          if (phase !== "watching") return; const P = power(), B = beam();
+          if (kind === "hand") { if (P < handNotice) return; const { x, y } = handSpots[side], [dx, dy] = spots[side].inward; if (beamAt(x + dx * fullReach * .64, y + dy * fullReach * .64, B, P) >= handNotice) notice(now); return; }
+          if (P < faceNotice) return; const pts = S.visibleFace[side]; if (!pts || !pts.length) return;
+          let e = 0; for (const [x, y] of pts) e += beamAt(x, y, B, P); if (e / pts.length >= faceNotice) notice(now);   // the beam's average over the face showing beside the pack
+        }
+        function notice(now) { phase = still ? "gone" : "retreat"; started = now; if (hooks.sound) hooks.sound(cue); }
+        const handReach = now => { if (phase !== "retreat") return fullReach; const t = Math.min(1, (now - started) / (timing.hand.travel * tuckAt)), m = .8 * smooth(t) + .2 * t * (2 - t); return fullReach * (1 - m); };
+        function packWithGrip(now) {
+          const reach = handReach(now), pressure = smooth(Math.max(0, Math.min(1, (reach - 17) / 24))), release = phase === "retreat" ? Math.min(1, (now - started) / (timing.hand.travel * .60)) : 0;
+          const tug = Math.round(11.2 * pressure * (1 - .75 * smooth(release))) / 4; if (tug < .5) return null;
+          if (lastRimSide === side && lastTug === tug) return S.stretchedBag; lastRimSide = side; lastTug = tug;
+          const { dx, dy, baseX, baseY, left, top, pixels } = S.rimPatches[side];
+          for (let across = -S.rimHalf; across <= S.rimHalf; across++) { const load = Math.pow(1 - Math.pow(across / S.rimHalf, 2), 2);
+            for (let depth = -S.rimBack; depth <= S.rimFront; depth++) { const taper = depth < 1 ? (depth + S.rimBack) / (S.rimBack + 1) : (S.rimFront - depth) / (S.rimFront - 1), shift = Math.round(tug * load * taper);
+              const x = baseX + across * dy + depth * dx, y = baseY - across * dx + depth * dy, sx = x - dx * shift, sy = y - dy * shift, target = ((y - top) * pixels.width + x - left) * 4, source = (sy * 260 + sx) * 4, inside = sx >= 0 && sy >= 0 && sx < 260 && sy < 260;
+              for (let ch = 0; ch < 4; ch++) pixels.data[target + ch] = inside ? S.packedPixels[source + ch] : 0; } }
+          S.sc.clearRect(0, 0, 260, 260); S.sc.putImageData(pixels, left, top); return S.stretchedBag;   // only the patch: the real pack is underneath
+        }
+        function prepareGrip(now) {
+          if (!S.hand.complete || !S.hand.naturalWidth) return null;
+          const reach = handReach(now), retreat = phase === "retreat" ? Math.min(1, (now - started) / timing.hand.travel) : 0;
+          // the fingertips clear the rim before the whole pose slides in under the pack, whose fabric hides it
+          const lift = phase === "retreat" ? smooth(Math.max(0, 1 - 2 * reach / fullReach)) : 0, tipDepth = reach - 7 * lift, behind = phase === "retreat" && tipDepth <= -5;
+          const tuck = 36 * smooth(Math.max(0, (retreat - tuckAt) / (1 - tuckAt))), curl = phase === "retreat" ? 4 * Math.sin(Math.PI * reach / fullReach) : 0, poseReach = reach - curl;
+          const reachCrest = 16 * (1 - smooth(Math.max(0, Math.min(1, (reach - 10) / 27)))), rel = phase === "retreat" ? smooth(Math.min(1, (fullReach - reach) / 10)) : 0, crestShift = Math.round(reachCrest * (1 - rel) - 8 * lift);
+          const grip = { behind, tuck, lift };
+          if (lastGrip && lastGrip.tipDepth === tipDepth && lastGrip.poseReach === poseReach && lastGrip.crestShift === crestShift) return grip;
+          lastGrip = { tipDepth, poseReach, crestShift };
+          const bw = 2.5, fi = S.gripFrames.findIndex(f => poseReach < f.until + bw), frame = S.gripFrames[fi], next = S.gripFrames[fi + 1], blend = next ? smooth(Math.max(0, (poseReach - frame.until + bw) / (2 * bw))) : 0, pad = (S.gripWidth - S.gfw) / 2;
+          const p = S.pose; p.clearRect(0, 0, S.gripWidth, S.gripHeight); p.save(); p.imageSmoothingEnabled = false;
+          const draw = (f, wgt) => { p.globalAlpha = wgt; p.drawImage(S.hand, f.cell * S.gfw, 0, S.gfw, S.gfh, pad + f.x, S.gripOrigin + tipDepth - f.tip, S.gfw, S.gfh); };
+          draw(frame, 1 - blend); if (blend > 0) { p.globalCompositeOperation = "lighter"; draw(next, blend); } p.restore();
+          S.back.clearRect(0, 0, S.gripWidth, S.gripHeight); S.back.drawImage(S.gripPose, 0, 0); S.back.globalCompositeOperation = "destination-in"; S.back.fillStyle = S.cuff; S.back.fillRect(0, 0, S.gripWidth, S.gripHeight); S.back.globalCompositeOperation = "source-over";
+          const F = S.frontContext; F.clearRect(0, 0, S.gripWidth, S.gripHeight); F.drawImage(S.gripPose, 0, 0); F.globalCompositeOperation = "destination-in"; F.drawImage(S.gripCrest, 0, crestShift);
+          if (crestShift > 0) F.clearRect(0, 0, S.gripWidth, crestShift); if (crestShift < 0) F.clearRect(0, S.gripHeight + crestShift, S.gripWidth, -crestShift);
+          F.globalCompositeOperation = "source-atop"; F.fillStyle = S.gripShade; F.fillRect(0, 0, S.gripWidth, S.gripHeight); F.globalCompositeOperation = "source-over";
+          return grip;
+        }
+        function drawGrip(c, layer, opacity, tuck, lift = null) {
+          const { x, y, angle } = handSpots[side], [dx, dy] = spots[side].inward; c.save(); c.translate(x + dx * tuck, y + dy * tuck); c.rotate(angle); c.globalAlpha = opacity;
+          if (lift !== null) { const so = 2 + 2 * lift; c.shadowColor = `rgba(12,3,4,${.95 * (1 - lift)})`; c.shadowBlur = 2.5; c.shadowOffsetX = dx * so; c.shadowOffsetY = dy * so; }
+          c.drawImage(layer, -S.gripWidth / 2, -S.gripOrigin); c.restore();
+        }
+        function drawFace(c, image, now, opacity) {
+          const d = spots[side].inward[0], rp = S.restingFace(side); let off = 0, tilt = 0, y = rp.y;
+          if (phase === "retreat") { const t = Math.min(1, (now - started) / timing.face.exit); off = 72 * t * t - 4 * Math.sin(t * Math.PI); tilt -= 5 * t; y += 17 * t; }
+          c.save(); c.translate(rp.x + d * Math.round(off), Math.round(y)); c.rotate(rp.angle + tilt * d * Math.PI / 180); c.globalAlpha = opacity; c.drawImage(image, -42, -32); c.restore();
+        }
+        function paint(now) {
+          for (const c of [bx, fx, gx]) { c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; }
+          if (phase === "gone") return;
+          if (kind === "face") {
+            drawFace(bx, S.faceLayer, now, .79);
+            // the eyes' glow, over the dark, strongest with your light off; the pack cuts it where he is behind it
+            const r = backC.getBoundingClientRect(); Object.assign(glowC.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px" });
+            drawFace(gx, S.eyesLayer, now, 1 - power() * .23); gx.globalCompositeOperation = "destination-out"; gx.drawImage(S.packMask, bagX, bagY); gx.globalCompositeOperation = "source-over";
+            return; }
+          const grip = prepareGrip(now); if (!grip) return;
+          drawGrip(bx, S.gripBehind, .69, grip.tuck); if (grip.behind) drawGrip(bx, S.gripFront, .98, grip.tuck);
+          const patch = packWithGrip(now); if (patch) fx.drawImage(patch, bagX, bagY);
+          if (!grip.behind) drawGrip(fx, S.gripFront, .98, 0, grip.lift);
+        }
+        const me = cur = { end() { cancelAnimationFrame(raf); backC.remove(); frontC.remove(); glowC.remove(); if (cur === me) cur = null; } };
+        const step = now => { if (cur !== me) return; if (open !== "pack") return me.end();
+          checkLight(now); if (phase === "retreat" && now - started >= (kind === "hand" ? timing.hand.travel : timing.face.exit)) phase = "gone";
+          paint(now); if (phase === "gone") return me.end(); raf = requestAnimationFrame(step); };
+        raf = requestAnimationFrame(step);
+      }
+      return play;
+    })();
     return { redOne, open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
   }
   Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)

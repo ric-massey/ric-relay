@@ -5,9 +5,12 @@ December 6, 2026. Ric asked to put the browser work on Ric Relay so Claude could
 pass. Open it directly or serve the repository. Both sprites and both sound cues are embedded in
 the editable HTML, so a saved copy works offline. The unlisted mockup has no visitor counter.
 
-The live Catacombs encounter still uses [the shipped renderer](../draw/papers.js) and its
-[original mockup](../../../docs/mockups/catacombs/red-one.html). The preview is the design and
-art handoff for a future gameplay pass.
+**In the game since December 6, 2026** (Ric: "i want the prievew and the preview edits put in how
+they move how they react how they are in there. all of that"). `papers.redOne()` in
+[papers.js](../draw/papers.js) is this preview ported whole, on the game's own pack and light. The
+sprites are `draw/red-face.png` and `draw/red-hand-poses.png`, cut from the preview. The two audition
+edits are the cues `red-face-gone` and `red-hand-gone`. The game's pack with him in it can be tried in
+[red-one.html](../../../docs/mockups/catacombs/red-one.html). Keep the preview and the game the same.
 
 ## What Ric settled on
 
@@ -51,7 +54,7 @@ draws the wrist underneath and the fingers over the seam. It transfers the finge
 behind the pack once they clear the seam, then translates the full sprite under the pack.
 The packed art and resting grip are cached and pointer movement schedules one draw per frame.
 
-For a later gameplay pass, follow the existing `redhand` and `redface` events in
+How the port is wired (kept for whoever changes it next): follow the existing `redhand` and `redface` events in
 [Catacombs' page](../index.html) into `papers.redOne()` in [papers.js](../draw/papers.js).
 Use the game's actual paper light and flashlight aim, starting with `world.lightOf(p)` and the
 smoothed beam position in `papers.tick()`, in place of the preview's slider. Keep the encounter

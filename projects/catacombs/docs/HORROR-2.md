@@ -1161,15 +1161,14 @@ Ric: "the red one, wisp, and horror 2 all need to be finished ... all of it 100%
 built, and so is 1d. README, "HORROR-2", says how they play; `test/director.test.mjs` plays both to their endings and
 through a save. What differs from the plan, and why:
 
-- **The hand and the face are drawn in code** on the pack's own 260 grid (`papers.redOne`, `redArt`), frame by frame
-  at whole pack pixels, not baked into sheets: a 260-pixel canvas is as cheap to draw as a sheet is to show, and it
-  stays on the pack's grid and under its light by construction. Ric is having the two pictures made
-  (`docs/mockups/catacombs/red-one-art.md`); when they are in `draw/`, `RED_PICS` uses them in place of the drawn ones.
-  The mockup is `docs/mockups/catacombs/red-one.html` (lit, dim, unlit, slowed, Full, Still, Off).
-- **The illustrated preview** (2026-12-06) tries the hand already on the rim and the face already watching when the
-  pack opens, with flashlight-triggered retreats. Ric asked for this in Ric Relay so Claude could find the work.
-  The [playable mockup](../../../docs/mockups/catacombs/red-one-preview.html) and [handoff](RED-ONE-HANDOFF.md)
-  contain the art, sound references and timing for a later gameplay pass.
+- **The hand and the face are Ric's illustrated preview** ([mockup](../../../docs/mockups/catacombs/red-one-preview.html),
+  [handoff](RED-ONE-HANDOFF.md)), which replaced the first drawn-in-code pass the same day. Ric: "i want the prievew
+  and the preview edits put in how they move how they react how they are in there. all of that". So the hand is
+  already curled over the rim and the face already peeking when the pack opens, and he goes when your light finds
+  him, not on a timer. This changes the plan's "whips out ... in about a fifth of a second" and "slides past in a third
+  of a second": Ric's preview wins. The port (`papers.redOne`) keeps the preview's numbers and draw order and takes
+  the game's own light (`world.lightOf`, the papers' smoothed beam) in place of its slider and pointer. The rules no
+  longer make the face bolt: everything after the pack opens is the page's. Its sounds play when he goes.
 - **The wisp's beam** is a light with a heading, drawn by the same code as a fallen or a cataphile's flashlight (`head`
   in `core.js`'s lights), shown only to its player (`only`).
 - **The red one's second visit has no breathing**: ElevenLabs refused the prompt (a child breathing) on moderation.
