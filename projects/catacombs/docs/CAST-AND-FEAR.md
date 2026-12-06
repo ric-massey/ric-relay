@@ -171,13 +171,13 @@ Who fits which prize, by what the prize is about. The prize lines are the drafts
 
 | Story | Its feel | Who fits it |
 |---|---|---|
-| **The King's Crown** (medium, built) | National Treasure: 1786, gravediggers, ciphers, a king's tomb | the King, the wall dead at the skull wall, the buried man at the plaque; the man reading and the Mare would fit its spirits |
+| **The King's Crown** (medium, built) | National Treasure: 1786, gravediggers, ciphers, a king's tomb | the King, the wall dead at the skull wall, the buried man at the plaque; **decided:** the Borrowed, on floor 2. The rest is open: see "The Crown's cast" below |
 | **The Holy Grail** (hard, drafted) | the occult and the church: Marcel, the spiritists' table, a rigged roulette table, a cross | the Choir (decided), the priest and his demon, La Voisin (a real 17th-century poisoner and sorceress), the White Lady |
 | **The Drug** (hard) | **decided:** made for the hooded men. You start with a gun and will most likely end up in a firefight | the hooded men and their bunkers; the rest of its cast is open |
 | **The Hardware Wallet** (medium) | now: a man chased into the dark by a cartel | rough cataphiles, armed men |
 | **No story yet** | | the operator (TODO item 2 has his phone puzzle as the prize that needs no monster; which prize is open) |
 | **The Smuggler's Ledger** (easy) | the 1700s: smugglers used the quarries to get round the customs wall | the washerwoman and the flooded part, the Ankou and his cart, the red one (a thief) |
-| **The catacombs themselves** (every story) | being lost underground | the Borrowed, the thing, the small things, cataphiles, the Seven, the swallower, the one who hums |
+| **The catacombs themselves** (every story) | being lost underground | the thing, the small things, cataphiles, the Seven, the swallower, the one who hums; **decided:** the man reading and the Mare, because they belong to a place, not a story |
 
 Two history notes behind the sort, worth checking before writing either story: in August 1944 the Resistance
 ran the Paris uprising from a command post in the quarries under Denfert-Rochereau, and the German army had
@@ -196,6 +196,19 @@ Questions this leaves for Ric:
 - The boy waits until the King's Crown is completely finished (Ric, 2026-12-06: "I'm not saying the boy is
   what I want to do rn. … I'm just trying to completely finish the kings crown first"). Then: which story is his? A boy calling for his mother and a room of children is a story by itself, so
   he may be the brother's notes, a sixth card, or part of one of the five.
+
+## The Crown's cast (2026-12-06)
+
+Ric: "Definitely the borrower. … Borrower can be in the 2nd floor." I offered the red one, the man reading
+and the Mare, the Ankou and the wisp as well, and he turned them down because they are not frightening enough:
+"The problem is how scary those ones are. The borrowed is scary. The red one is annoying the man reading the
+mare needs to not be specific to any of them because he is location oriented. The Anjou isn't scary at all.
+Why wisp may be scary. But very weak."
+
+So the bar for the Crown's cast is **as frightening as the Borrowed**, and taking someone from the existing
+cast does not clear it on its own. What is left is new monsters built for the Crown, or the wisp made
+stronger; the conversation goes on from there. Whether "on the 2nd floor" means he only *starts* there or
+never leaves it is still open.
 
 ## Still to decide
 
