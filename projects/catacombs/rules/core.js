@@ -411,12 +411,12 @@
     /* The fastest he can run right now, by tick's own rules: hurt, wading and La Voisin's poison slow him. Read by a
        chasing cataphile, who always stays a little slower (Ric, 2026-12-02: "make it so your a bit faster then them"). */
     function topSpeed(p) { const w = p.wind == null ? 1 : p.wind; let s = (w < RULES.windFade ? RULES.walk + (RULES.hurry - RULES.walk) * w / RULES.windFade : RULES.hurry) * (.62 + .38 * Math.min(1, p.hp * 1.35)) * (zone(levels[p.level], p.x, p.y).wet ? RULES.wade : 1); if (p.poison && time > p.poison.green) s *= .6; return s; }
-    function hurt(p, share, from) {
+    function hurt(p, share, from, by) {   // `by`: what did it, for the death screen to name (2026-12-05); events only, never saved
       if (p.dead || p.out || p.found) return; p.hp -= share; p.bleed = Math.min(1, p.bleed + share * 1.7); p.hit = 1; p.vx += Math.cos(from) * 2.4; p.vy += Math.sin(from) * 2.4; for (let n = 0; n < 5; n++) bleedAt(p, .05 + rnd() * .09);
       events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null; p.act = null;
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
-      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); leaveAll(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id }); }
+      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); leaveAll(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id, by: by || null }); }
     }
 
     /* Past the middle of the sloping descent you are on the other level. Both
@@ -722,7 +722,7 @@
       // somebody still and dark it can pass within a hand of, unless it was right behind them
       if (d < .62 && (knows || thing.lost < 2.5) && thing.mode !== "flee" && p.off > 0 && (on < .05 || thing.brave) && !p.climb && !thing.rest && !thing.first) {
         // one blow, and it is gone again into the dark before it comes for the next
-        hurt(p, RULES.blow, Math.atan2(p.y - thing.y, p.x - thing.x)); thing.rest = RULES.fist; if (mobs) mobs.scared(p);
+        hurt(p, RULES.blow, Math.atan2(p.y - thing.y, p.x - thing.x), "thing"); thing.rest = RULES.fist; if (mobs) mobs.scared(p);
         // its face, if it kills you or you never saw it coming (in your light in the last 30 s)
         if (p.dead || time - (thing.lastLit || -1e9) > 30) face(p, 54);
         if (p.dead) leave(30 + rnd() * 20); else { thing.mode = "flee"; thing.fled = 2.4; thing.held = 0; thing.think = 0; }
@@ -925,7 +925,7 @@
     }
     function fire(p) {
       const A = RULES.arms[p.arm], at = aim(p), hits = []; p.loaded = Math.max(0, p.loaded - 1); p.shot = time;
-      if (at.who && at.who !== "thing" && at.who !== "mob") { hurt(at.who, A.harm, p.look); hits.push(at.who.id); }
+      if (at.who && at.who !== "thing" && at.who !== "mob") { hurt(at.who, A.harm, p.look, "player:" + p.id); hits.push(at.who.id); }
       else if (at.who === "thing") { thing.mode = "flee"; thing.brave = false; thing.fled = 0; thing.think = 0; thing.held = 1.2; thing.rest = RULES.fist; hits.push("thing"); wound(p, A.harm); }
       else if (at.who === "mob" && mobs) hits.push(...mobs.struck(p, (x, y) => x === at.mx && y === at.my, A));
       // the tracer and the bang are the hooded men's own (mobs.js `shots`), so both sound and look the same
@@ -938,7 +938,7 @@
       if (A.gun) return fire(p);
       const inArc = (x, y, r) => { const d = Math.hypot(x - p.x, y - p.y); if (d > A.reach + r) return false; const off = Math.abs(wrap(Math.atan2(y - p.y, x - p.x) - p.look)); return off < A.arc / 2 + Math.atan2(r, Math.max(d, .01)) && open(p.level, p.x, p.y, x, y); };
       for (const q of players) if (q !== p && !q.out && !q.dead && q.level === p.level && inArc(q.x, q.y, RULES.body)) {
-        hurt(q, A.harm, Math.atan2(q.y - p.y, q.x - p.x)); hits.push(q.id);
+        hurt(q, A.harm, Math.atan2(q.y - p.y, q.x - p.x), "player:" + p.id); hits.push(q.id);
         // the sledgehammer puts you on the floor (Ric, 2026-12-02: "it should take 1.5 sec to get up")
         if (A.fell && !q.dead) { q.down = A.fell; q.swing = 0; q.load = 0; q.search = 0; q.into = null; q.vx = q.vy = 0; events.push({ type: "felled", who: q.id, by: p.id }); }
       }

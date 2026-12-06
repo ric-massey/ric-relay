@@ -1,18 +1,23 @@
 # Catacombs
 
-A game being built. Your brother went into the Paris catacombs and you go in after him. What is
-here: one sheet of the real tunnels, life size, inside a quarry of four floors and about 100 km of
+A player-hosted multiplayer game being built in the Paris catacombs. What is here:
+one sheet of the real tunnels, life size, inside a quarry of four floors and about 100 km of
 tunnel, with things standing in its rooms, writing on its walls, weapons lying in it, something in the
-part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions, the King's Crown treasure run in multiplayer, and the brother's story still to come:
-single-player and player-hosted multiplayer use the same rules (see Playing together). Ric is particular about this
+part that is not mapped, and an end at the bottom. Recorded sound for the playable cast and actions,
+and the King's Crown treasure run. The earlier brother-rescue proposal is parked: the current game is
+multiplayer only (Ric, 2026-12-04; see Playing together). Ric is particular about this
 one: **ask before making**, and his word on 2026-11-30 was "focus on polish not on adding new features
 except the ones i said".
 
 - **What is left to do, and the bugs not fixed yet: [TODO.md](TODO.md)** (2026-12-02).
-- **A change of direction is being talked through: [docs/DIRECTION.md](docs/DIRECTION.md)** (2026-12-01): two games
+- **The earlier direction proposal: [docs/DIRECTION.md](docs/DIRECTION.md)** (2026-12-01): two proposed games
   (lead your brother out; a vault run), one fixed map that can be learned, distinct kinds of place on floor 2, maps
-  that are found, and keeping what you bring out. Floors 2 and 4 have been built from it; the rest waits on Ric.
+  that are found, and keeping what you bring out. Floors 2 and 4 have been built from it; the brother mode was
+  subsequently parked when Ric made the game multiplayer only (2026-12-04).
 - **The sound backlog and every source link: [docs/SOUND-CHECKLIST.md](docs/SOUND-CHECKLIST.md).**
+- **The boy who learns the player: [docs/ADAPTIVE-BOY.md](docs/ADAPTIVE-BOY.md)** (2026-12-05): Ric's
+  design brief for a boy who tests voices and learns from encounters with him and other mobs,
+  using pursuit or retreat to lead a player toward a room of children. Design only.
 
 Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
 terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is
@@ -82,6 +87,7 @@ test/               the suites .github/checks.mjs runs
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `docs/DIRECTION.md` | the direction change under discussion |
+| `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
@@ -1941,15 +1947,22 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
 - **He starts 14 m back** (`start`) and **closes in only while your light is not on him**: 0.1 m a second with your
   back to him (`creep`), 0.3 with no light at all (`dark`). Through the rest he keeps pace with you.
 - **Your light on him and he stops and looks at you** (`m.lit`; the light has to reach him: a flashlight reaches 5 m, so
-  far off he is only a shape coming to the edge of your beam).
+  far off he is only a shape coming to the edge of your beam). Since the bug hunt the same day, any player's light on
+  him stops him, at the brightness the picture starts to draw him at, so he is never seen moving, even in a friend's beam.
 - **Walk at him and he backs away, still facing you**, 1.2× as fast as you come (`flee`, `backAway`). You never get
   closer. With nowhere to back into, he is simply not there and is behind you again (`cornered`).
-- **A friend walking through him and he is gone** (`friend`, the event `borrowedgone`).
+- **A friend walking through him and he is gone from your sight for 4 s**, then goes on haunting you (`friend`, the
+  event `borrowedgone`; Ric: "he still haunts you just disappears from your screen for a moment").
 - **His whisper grows as he comes**: the cue reaches 30 m and is cubed on top of the usual fall-off
   (`sound-scene.js`), so far off it is barely there and the last few metres do most of the rising.
 - **If he reaches you** (within 0.8 m, unlit) a deep, gravelly man's voice says **"I got you"** in your ear
-  (`borrowed-got`, generated, `sounds/CREDITS.md`), and he is gone. **He never comes for you again that game**
+  (`borrowed-got`, generated, `sounds/CREDITS.md`), your light goes out for 1.3 s as he says it (`blind`, no face:
+  docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. **He never comes for you again that game**
   (`p.uneasy.got`, saved with the player), though he can for your friends. He still never hurts you.
+- **He follows you between floors** (Ric: "Going up he should follow you unless you get to the first floor. Only way to
+  get rid of him is wait him out for the timeline and shine light on him when you hear him"): change floor and he is
+  behind you there, as far as he was (at least 3 m). Only reaching floor 1, dying, getting out, or his time running out
+  ends a visit, and none of those but "I got you" stops a later one.
 - His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
   now also how he gets closer faster.
 
@@ -1964,6 +1977,12 @@ going kinda crazy", so his prints stay yours alone):
   (`FLICK` and `p.flick` in `core.js`'s `power`; the event `flicker`). While it stutters it does not hold him.
 - **Sometimes he is not there**: one time in four (`vanish`) that your light comes onto him, he is gone, and is behind
   you again, as close as he was; the whisper goes on.
+- **Halfway through his time on you, his steps sprint at you, and nobody is there** (`ghost`; Ric: "the chance of his
+  footsteps sprinting at you too", then "Isn't even there lol", then "halfway into him haunting you should be the run
+  sound"). Once a visit, at the half of his 15 to 30 minutes: running steps come at you from 6 to 12 m off, past where
+  he is (`further`), loud, at 4.5 m/s. When they reach you there is nothing. He is not there from the moment they start
+  until six seconds after, then he is back where he was. Until the run he can come no nearer than a line falling from
+  14 m to 7 m at the half (`rush.from` + 1), so "I got you" can only come after it.
 - **He leaves a note**: when he gets you, a note saying "I got you." (`slip`) is tucked in your notebook with your
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
@@ -1984,6 +2003,15 @@ going kinda crazy", so his prints stay yours alone):
   operator, the red ones, wisps, the Borrowed, the buried man, the swallower and the wax man all let him go; poison and
   unease end; the scare clock starts over. What a friend has going is left alone. Going in again calls it too.
   `test/monsters.test.mjs` holds it.
+- **The death screen says what did it** (2026-12-05, Ric: "make it say something else like relatable to catacombs and
+  say something that will let you know what you died by"). It was *It had you.* for everything. Now the heading is
+  *You join the six million.*, the ossuary's own number, and under it one plain line naming what killed you: *The
+  washerwoman held you under.*, *The Ankou cut you down.*, *A hooded man shot you.*, a player by his name. `hurt` in
+  `core.js` takes a fourth argument, `by`, one word per thing that can kill, and puts it on the `killed` event only:
+  it is never saved and nothing in the rules reads it, so saves and lockstep are untouched. The words are `KILLED` in
+  `index.html`; with nothing named it says *Something down here had you.* **Anything new that can kill passes its own
+  `by` and gets a line in `KILLED`**: `test/page.test.mjs` reads every `hurt` and `blow` in the rules and fails on one
+  that names nothing or a name with no words.
 - **The dead leave what they carried where they fell** (Ric, 2026-12-05: "make it so the flashlight is an item so when
   someone diees they can go loot their stuff and take the flashlight from them"). `leaveAll` in `rules/core.js` lays
   everything in his pack on the floor where he dies, his flashlight with it, switched off with what its batteries had

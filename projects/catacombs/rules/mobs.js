@@ -110,7 +110,7 @@
     /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
        item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
        pranks while the pack, the map or the notebook is open. */
-    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, ward: null },
+    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, speed: 4.5, after: 6 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, blind: 1.3, ward: null },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: .34, quiet: 60 },
@@ -178,7 +178,7 @@
     const inside = p => !p.out && !p.dead && !p.climb && (p.off > 10 || (p.level === 0 && now() - (p.inAt == null ? -1e9 : p.inAt) > 60));
     /* No monster kills on the first floor (Ric, 2026-12-05: "floor 1 i dont want people dieing … you can die to
        catacphiles and other people"): the wall dead and the King still hit you there, and leave you a sliver. */
-    const blow = (q, harm, a) => w.hurt(q, q.level === 0 ? Math.min(harm, Math.max(0, q.hp - .04)) : harm, a);
+    const blow = (q, harm, a, by) => w.hurt(q, q.level === 0 ? Math.min(harm, Math.max(0, q.hp - .04)) : harm, a, by);
     const clock = p => p.scare || (p.scare = { due: now() + span(MOBS.first), last: null, at: -1e9 });
     /* A real scare: one of them noticed you, came at you or touched you, your light found it inside 5 m, or you got
        away from it. The clock starts again from here. */
@@ -206,7 +206,7 @@
       if (!best) return buried(p);
       const wx = p.x + Math.cos(best.a) * best.d, wy = p.y + Math.sin(best.a) * best.d, nx = -Math.cos(best.a), ny = -Math.sin(best.a);
       state.buried.push({ who: p.id, key: null, level: p.level, phase: "hand", felt: 0, need: B.feel, born: now(), x: wx + nx * .3, y: wy + ny * .3, t: 0, rest: B.fist, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: Math.atan2(ny, nx), hp: B.life, wx, wy, nx, ny });
-      scared(p); events.push({ type: "grit", who: p.id }); w.hurt(p, R.blow, Math.atan2(p.y - wy, p.x - wx)); closeup(p, 50); return true;
+      scared(p); events.push({ type: "grit", who: p.id }); w.hurt(p, R.blow, Math.atan2(p.y - wy, p.x - wx), "buried"); closeup(p, 50); return true;
     }
     /* A wall just ahead of where he is going: the point on its face, and the way out of it. */
     function wallAhead(p) {
@@ -236,7 +236,7 @@
         // he comes out of the wall: right beside him, it hurts (Ric, 2026-12-02: "when he does his jumpscare it should
         // damage you"), and then he is out, after him, either way
         Object.assign(m, { phase: "hand", t: 0, x: m.wx + m.nx * .3, y: m.wy + m.ny * .3, dir: Math.atan2(m.ny, m.nx) });
-        if (Math.hypot(p.x - m.wx, p.y - m.wy) < B.grab + R.body) { w.hurt(p, R.blow, Math.atan2(p.y - m.wy, p.x - m.wx)); closeup(p, 50); m.rest = B.fist; }
+        if (Math.hypot(p.x - m.wx, p.y - m.wy) < B.grab + R.body) { w.hurt(p, R.blow, Math.atan2(p.y - m.wy, p.x - m.wx), "buried"); closeup(p, 50); m.rest = B.fist; }
         return;
       }
       if (m.phase === "hand") { if (m.t >= B.hand) Object.assign(m, { phase: "chase", t: 0, unseen: 0, far: 0 }); return; }
@@ -248,7 +248,7 @@
       if (m.unseen > B.lost || m.far > .5) { Object.assign(m, { phase: "sink", t: 0 }); events.push({ type: "sinks", who: p.id }); return; }
       m.think -= dt; if (m.think <= 0) { m.think = .35; m.path = w.route(l, m.x, m.y, p.x, p.y, false); }
       walk(m, l, dt, R.walk * B.slow, p);
-      if (d < .62 && !m.rest && !p.climb) { w.hurt(p, R.blow, Math.atan2(p.y - m.y, p.x - m.x)); m.rest = B.fist; scared(p); }
+      if (d < .62 && !m.rest && !p.climb) { w.hurt(p, R.blow, Math.atan2(p.y - m.y, p.x - m.x), "buried"); m.rest = B.fist; scared(p); }
     }
     /* Step along a path at v m/s. */
     function walk(m, l, dt, v, p) {
@@ -308,7 +308,7 @@
       const cx = Math.max(b[0] + 6, Math.min(b[2] - 6, p.x)), cy = Math.max(b[1] + 6, Math.min(b[3] - 6, p.y));
       for (let r = 0; r < 90 && !at; r += 1.5) for (let k = 0; k < 16 && !at; k++) { const a = k / 16 * 6.283 + r, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (l.dist(x, y) > .45 && !l.known(x, y) && w.floorAt(l, x, y) !== "water") at = w.settle(l, x, y); }
       if (!at) return; p.level = L; [p.x, p.y] = at; p.look = p.body = rnd() * 6.283; p.wetFeet = R.wetSteps;
-      events.push({ type: "swallowed", who: p.id }); events.push({ type: "level", who: p.id, level: L }); w.hurt(p, S.fall, p.look);
+      events.push({ type: "swallowed", who: p.id }); events.push({ type: "level", who: p.id, level: L }); w.hurt(p, S.fall, p.look, "swallower");
     }
     /* Something thrown lands on it: it shuts on that and is busy for a minute. */
     function landed(level, x, y) { for (const m of state.swallower) if (m.level === level && m.phase !== "busy" && Math.hypot(x - m.x, y - m.y) < m.r + .1) { Object.assign(m, { phase: "busy", t: 0 }); events.push({ type: "shut", level, x: m.x, y: m.y }); return true; } return false; }
@@ -324,7 +324,7 @@
         if (what === "flashlight") { p.torchless = true; lie({ id: "f" + p.id + ":" + Math.floor(now()), what: "flashlight", charge: p.charge }); continue; }
         for (const t of p.bag.filter(t => t.what === what)) { if (t.id === p.use) p.use = null; if (t.lit) t.lit = false; p.bag.splice(p.bag.indexOf(t), 1); lie(t); } }
       p.held = { by: "swallower", until: now() + S.inside, struggle: 0 }; events.push({ type: "inside", who: p.id, took });
-      w.hurt(p, S.harm, p.look);
+      w.hurt(p, S.harm, p.look, "swallower");
     }
 
     /* ---- the wax man (52) ---- */
@@ -367,7 +367,7 @@
     function drip(m) { state.drops.push({ level: m.level, x: m.x + (rnd() - .5) * .2, y: m.y + (rnd() - .5) * .2, t: now() }); if (state.drops.length > 400) state.drops.shift(); }
     /* One blow, and his light is sealed with wax: at half for five minutes. The close-up only if he never knew. */
     function strike(m, p) {
-      w.hurt(p, R.blow, Math.atan2(p.y - m.y, p.x - m.x)); p.sealed = now() + MOBS.wax.seal; if (now() - m.seen > 30 || p.dead) closeup(p, 52);
+      w.hurt(p, R.blow, Math.atan2(p.y - m.y, p.x - m.x), "wax"); p.sealed = now() + MOBS.wax.seal; if (now() - m.seen > 30 || p.dead) closeup(p, 52);
       scared(p); events.push({ type: "sealed", who: p.id }); done("wax", m, false);
     }
 
@@ -665,7 +665,7 @@
         m.dir = Math.atan2(g[1] - m.y, g[0] - m.x); m.v = Math.min(S.top, m.v + S.top * S.top / (2 * S.ramp) * dt); const L = Math.hypot(g[0] - m.x, g[1] - m.y), s = Math.min(L, m.v * dt), q = w.settle(l, m.x + Math.cos(m.dir) * s, m.y + Math.sin(m.dir) * s, .12); if (q) { m.gait += Math.hypot(q[0] - m.x, q[1] - m.y); [m.x, m.y] = q; }
       } else m.v = 0;
       for (const q of w.players) if (q.level === m.level && !q.out && !q.dead && !q.climb && Math.hypot(q.x - m.x, q.y - m.y) < .6) {
-        w.hurt(q, R.blow, Math.atan2(q.y - m.y, q.x - m.x)); scared(q); Object.assign(m, { phase: "relax", t: 0, v: 0 }); m.seen = { x: q.x, y: q.y, dir: m.seen ? m.seen.dir : q.look, at: now() }; break; }
+        w.hurt(q, R.blow, Math.atan2(q.y - m.y, q.x - m.x), "seven"); scared(q); Object.assign(m, { phase: "relax", t: 0, v: 0 }); m.seen = { x: q.x, y: q.y, dir: m.seen ? m.seen.dir : q.look, at: now() }; break; }
     }
     /* What a Seven sees: a light, and only a light (`light` m, a clear line), the nearest. It keeps where it last saw one
        and which way that one was going (`seen.dir`, from where it saw it before), which is where it goes when it loses it. */
@@ -764,7 +764,7 @@
       const fast = now() - b.hot < 4 ? KING.rush : KING.stalk;
       if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
       if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
-        blow(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x)); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
+        blow(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x), "king"); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
         if (!b.reached) { b.reached = true; events.push({ type: "closeup", who: h.id, n: 45 }); }   // his one jump scare is his own, even if a Seven has shown this face before
         /* one blow and he goes, Alien's way: a visit from him can never kill (a blow is 36%), and he is back 35 to 70 s
            later. Ric, 2026-12-04: "i dont want sydney to die too much" */
@@ -824,7 +824,7 @@
       if (b.halt > 0) { b.halt -= dt; g = null; }
       const fast = tgt ? Math.min(W.speed, MOBS.cataphile.slower * w.topSpeed(tgt)) : W.speed;
       if (g) { const L = Math.hypot(g[0] - b.x, g[1] - b.y), s = Math.min(L, fast * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2); if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; } }
-      if (tgt && bd < .6 && !b.rest && !tgt.climb && !(w.now() - (tgt.boned == null ? -1e9 : tgt.boned) < W.gap)) { blow(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x)); tgt.boned = w.now(); b.rest = W.rest; b.halt = W.halt; scared(tgt); }
+      if (tgt && bd < .6 && !b.rest && !tgt.climb && !(w.now() - (tgt.boned == null ? -1e9 : tgt.boned) < W.gap)) { blow(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x), "walls"); tgt.boned = w.now(); b.rest = W.rest; b.halt = W.halt; scared(tgt); }
     }
     /* A swing, a round, or (from core.js `aim`) a dry run that only asks, with `inArc` saying no to everything and no
        weapon, so nothing here may change unless `inArc` said yes. `A` is the weapon: its harm takes health from those who
@@ -924,7 +924,7 @@
         const dark = w.lightOf(q) <= 0 && !w.lightsNear(q, 2.5);
         if (q.held && q.held.by === "mare") { const r = q.held;
           if (!dark) { unride(q); continue; }
-          r.hurt = (r.hurt || 0) + dt; if (r.hurt >= 1) { r.hurt -= 1; w.hurt(q, M.ride, q.look + Math.PI); if (q.dead) { closeup(q, 47); unride(q); continue; } q.held = r; }
+          r.hurt = (r.hurt || 0) + dt; if (r.hurt >= 1) { r.hurt -= 1; w.hurt(q, M.ride, q.look + Math.PI, "mare"); if (q.dead) { closeup(q, 47); unride(q); continue; } q.held = r; }
           r.struggle = Math.max(0, (r.struggle || 0) - dt * .15);
           if (r.struggle >= 1) { if (w.cellOf(q) > 0 && !(q.dark > w.now())) w.beamOn(q); events.push({ type: "foundswitch", who: q.id, lit: w.cellOf(q) > 0 }); unride(q); }
           continue; }
@@ -948,7 +948,7 @@
           // turned and lit in time: it shatters, and it is over
           // (not once it is on you: within half a metre which way it lies means nothing, and its last frame read as lit)
           if (u > .1 && Math.hypot(q.x - o.x, q.y - o.y) > .5 && w.players.some(r => r.level === o.level && !r.out && !r.dead && litUp(r, o.x, o.y))) { q.mare = null; scared(q); events.push({ type: "mareshatters", who: q.id, level: o.level, x: o.x, y: o.y }); state.mares.splice(i, 1); continue; }
-          if (u >= 1) { closeup(q, 47); w.hurt(q, M.miss, o.dir); scared(q); events.push({ type: "mareran", who: q.id }); state.mares.splice(i, 1); if (!q.dead) haunt(q); else q.mare = null; } }
+          if (u >= 1) { closeup(q, 47); w.hurt(q, M.miss, o.dir, "mare"); scared(q); events.push({ type: "mareran", who: q.id }); state.mares.splice(i, 1); if (!q.dead) haunt(q); else q.mare = null; } }
         else if (w.now() - o.t > MOBS.reader.mare + .2) state.mares.splice(i, 1); }
     }
 
@@ -1028,7 +1028,7 @@
       const K = MOBS.cataphile, now = w.now(), q = w.players.find(o => o.id === m.at), d = q ? Math.hypot(q.x - m.x, q.y - m.y) : Infinity;
       if (!q || q.level !== m.level || q.out || q.dead || m.t > K.chase || d > K.lose) { for (const o of group(m)) if (o.phase === "chase") Object.assign(o, { phase: "walk", t: 0, path: [], at: null, calm: now + K.calm }); return; }
       m.dir = Math.atan2(q.y - m.y, q.x - m.x);
-      if (d < .85) { if (!m.rest && !q.climb) { const A = m.arm && w.RULES.arms[m.arm]; w.hurt(q, A ? A.harm * .6 : K.blow, Math.atan2(q.y - m.y, q.x - m.x)); m.rest = K.rest; m.swing = A ? A.wind + A.rest : 0; events.push({ type: "catahit", who: q.id }); } return; }
+      if (d < .85) { if (!m.rest && !q.climb) { const A = m.arm && w.RULES.arms[m.arm]; w.hurt(q, A ? A.harm * .6 : K.blow, Math.atan2(q.y - m.y, q.x - m.x), "cataphile"); m.rest = K.rest; m.swing = A ? A.wind + A.rest : 0; events.push({ type: "catahit", who: q.id }); } return; }
       if (!m.path.length || now > m.go) { m.go = now + .7; m.path = w.route(l, m.x, m.y, q.x, q.y, false, .24, true); }
       step(m, l, dt, Math.min(K.run, K.slower * w.topSpeed(q)));
     }
@@ -1101,7 +1101,7 @@
       if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; const l = w.levels[m.level]; m.t += dt;
       const front = q => { const d = Math.hypot(q.x - m.x, q.y - m.y), off = Math.abs(Math.atan2(Math.sin(Math.atan2(q.y - m.y, q.x - m.x) - m.dir), Math.cos(Math.atan2(q.y - m.y, q.x - m.x) - m.dir))); return d < K.sees && off < 1.2 && w.open(m.level, m.x, m.y, q.x, q.y); };
       // caught, you have a moment while he brings the scythe round: "You can get away, he isn't faster than you"
-      const cut = q => { if (w.now() < (m.grace || 0)) return; w.hurt(q, 1, Math.atan2(q.y - m.y, q.x - m.x)); events.push({ type: "cut", who: q.id }); };
+      const cut = q => { if (w.now() < (m.grace || 0)) return; w.hurt(q, 1, Math.atan2(q.y - m.y, q.x - m.x), "ankou"); events.push({ type: "cut", who: q.id }); };
       for (const q of w.players) { if (q.level !== m.level || q.out || q.dead) continue;
         if (front(q)) { if (m.knows[q.id]) { if (Math.hypot(q.x - m.x, q.y - m.y) < 1.6) cut(q); else { m.phase = "hunt"; m.prey = q.id; } }
           else if (q.into && q.into.id === (m.id || "ankou")) { m.knows[q.id] = true; closeup(q, 22); scared(q); w.leaveOff(q); Object.assign(m, { phase: "hunt", prey: q.id, t: 0, grace: w.now() + 1.6 }); events.push({ type: "caught", who: q.id }); } } }
@@ -1146,7 +1146,7 @@
           // toward deep water: away from the nearest dry ground she can find
           let best = null; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, x = q.x + Math.cos(a) * .8, y = q.y + Math.sin(a) * .8; if (l.dist(x, y) > .3 && wet(q.level, x, y)) { let dry = 9; for (let j = 1; j < 6; j++) if (!wet(q.level, x + Math.cos(a) * j, y + Math.sin(a) * j)) { dry = j; break; } if (!best || dry > best.dry) best = { a, dry }; } }
           if (best) { const s2 = W.drag * dt, xy = w.settle(l, q.x + Math.cos(best.a) * s2, q.y + Math.sin(best.a) * s2); if (xy) [q.x, q.y] = xy; m.x = q.x; m.y = q.y; }
-          if (m.t > W.hold) { q.held = null; w.hurt(q, 1, 0); events.push({ type: "under", who: q.id }); Object.assign(m, { phase: "swim", t: 0, prey: null }); }
+          if (m.t > W.hold) { q.held = null; w.hurt(q, 1, 0, "washer"); events.push({ type: "under", who: q.id }); Object.assign(m, { phase: "swim", t: 0, prey: null }); }
           continue; }
         if (m.phase === "watch") { if (m.t > 8) Object.assign(m, { phase: "swim", t: 0 }); continue; }
         // who she can feel: somebody in the water, by their ripples; she takes the one furthest from the rest
@@ -1189,7 +1189,7 @@
           m.dir = Math.atan2(q.y - m.y, q.x - m.x); m.aim -= dt; if (m.aim > 0) continue; m.aim = H.again;
           const d = Math.hypot(q.x - m.x, q.y - m.y);
           if (w.open(m.level, m.x, m.y, q.x, q.y) && d < 25) { const chance = Math.max(H.miss, H.hit - (H.hit - H.miss) * d / H.far) * (q.speed > 2 ? .75 : 1);
-            if (w.rnd() < chance) { w.hurt(q, H.harm, m.dir); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: q.x, ty: q.y, t: w.now() });
+            if (w.rnd() < chance) { w.hurt(q, H.harm, m.dir, "hooded"); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: q.x, ty: q.y, t: w.now() });
               if (q.dead || (d < H.close && w.now() - (q.hoodedFace || -1e9) > H.face)) { q.hoodedFace = w.now(); closeup(q, 8); } }
             else { const a = m.dir + (w.rnd() < .5 ? -1 : 1) * (.06 + .1 * w.rnd()); state.shots.push({ level: m.level, x: m.x, y: m.y, tx: m.x + Math.cos(a) * (d + 3), ty: m.y + Math.sin(a) * (d + 3), t: w.now(), miss: true }); events.push({ type: "missed", who: q.id }); } }
           continue; }
@@ -1229,7 +1229,7 @@
         // it goes for whoever crossed first, and changes to anybody who hits it
         const q = w.players[d.prey]; if (!q || q.dead || q.out || q.level !== d.level) { Object.assign(d, { phase: "down", t: 0 }); continue; }
         d.think -= dt; if (d.think <= 0) { d.think = .3; d.path = w.route(l, d.x, d.y, q.x, q.y, false, .3); } step(d, l, dt, P.speed); d.dir = Math.atan2(q.y - d.y, q.x - d.x);
-        if (Math.hypot(q.x - d.x, q.y - d.y) < .8 && !d.rest && !q.climb) { w.hurt(q, R.blow, d.dir); d.rest = P.rest; if (q.dead) closeup(q, 46); }
+        if (Math.hypot(q.x - d.x, q.y - d.y) < .8 && !d.rest && !q.climb) { w.hurt(q, R.blow, d.dir, "demon"); d.rest = P.rest; if (q.dead) closeup(q, 46); }
       }
     }
 
@@ -1246,7 +1246,7 @@
         if (!p.hum) { if (flat && !p.flatWas && humsAt(p.level, p.x, p.y) && !friend && !lit) { p.hum = { t: 0 }; events.push({ type: "hum", who: p.id }); } p.flatWas = flat; continue; }
         p.flatWas = flat; if (friend || lit) { p.hum = null; continue; }   // saved, and it is gone
         if (p.swap > 0) { p.hum.t = 0; continue; }                            // it has to wait while you change them
-        p.hum.t += dt; if (p.hum.t >= MOBS.hums.notes) { p.hum = null; closeup(p, 53); w.hurt(p, 1, p.look + Math.PI); scared(p); events.push({ type: "hummed", who: p.id }); }
+        p.hum.t += dt; if (p.hum.t >= MOBS.hums.notes) { p.hum = null; closeup(p, 53); w.hurt(p, 1, p.look + Math.PI, "hums"); scared(p); events.push({ type: "hummed", who: p.id }); }
       }
     }
 
@@ -1315,7 +1315,7 @@
        `start` m back and closes in only while your light is not on him, faster with no light at all (`creep`, `dark`).
        Your light on him and he stops and looks at you. Walk at him and he backs away from you, still facing you, a little
        faster than you come: you never get close; with nowhere to back into he is simply not there (`cornered`). A friend
-       walking through him and he is gone. If he reaches you (`got`) he says "I got you" in your ear (`igotyou`, his voice
+       walking through him and he is gone from your sight a moment. If he reaches you (`got`) he says "I got you" in your ear (`igotyou`, his voice
        is a sound) and is gone, and he never comes for you again that game (`p.uneasy.got`), though he can for your
        friends. His whisper grows as he comes (sound-scene.js). ---- */
     const SCRAWL = ["you are not alone", "turn around", "it's me", "I was here first", "why are you still down here", "left. no. right.", "count your batteries", "you wrote this", "he can hear you", "don't look behind you", "ha ha ha ha ha", "I like your light", "you missed a turn", "we've been here before"];
@@ -1331,14 +1331,27 @@
     function behind(m, p, l, r) { const a = p.look + Math.PI, d = Math.max(2, Math.min(r, l.ray(p.x, p.y, a, r + 1) - .4)); m.x = p.x + Math.cos(a) * d; m.y = p.y + Math.sin(a) * d; m.path = []; m.keep = Math.max(m.keep, d); }
     function tickBorrowed(dt) {
       const K = MOBS.borrowed;
-      for (const m of state.borrowed.slice()) { const p = w.players[m.who], l = w.levels[m.level]; if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until || warded(p)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
+      for (const m of state.borrowed.slice()) { const p = w.players[m.who]; if (!p || p.dead || p.out || p.level < 1 || w.now() > m.until || warded(p)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); continue; }
+        /* You change floors: he comes with you, as far behind as he was (at least 3 m), unless you are up on the first
+           floor, which ends him (Ric, 2026-12-05: "Going up he should follow you unless you get to the first floor. Only way
+           to get rid of him is wait him out for the timeline and shine light on him when you hear him"). Steps that were
+           running at you on the floor you left stop there; the run counts as had. */
+        if (p.level !== m.level) { m.level = p.level; if (m.ghost) { m.ghost = null; m.gone = w.now() + K.rush.after; } behind(m, p, w.levels[m.level], Math.max(3, m.keep)); events.push({ type: "borrowedfollows", who: p.id, level: m.level }); }
+        const l = w.levels[m.level];
         // a friend walks through him: he is gone (Ric, 2026-12-05)
-        if (w.players.some(q => q !== p && !q.out && !q.dead && q.level === m.level && Math.hypot(q.x - m.x, q.y - m.y) < K.friend)) { state.borrowed.splice(state.borrowed.indexOf(m), 1); events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
+        // a friend walks through him: he is gone from your sight a moment, and goes on haunting you (Ric, 2026-12-05: "he still
+        // haunts you just disappears from your screen for a moment")
+        if (!(m.gone > w.now()) && w.players.some(q => q !== p && !q.out && !q.dead && q.level === m.level && Math.hypot(q.x - m.x, q.y - m.y) < K.friend)) { m.gone = w.now() + K.through; events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level }); }
         const d = Math.hypot(p.x - m.x, p.y - m.y); m.speed = 0; m.lit = false; m.backing = false;
         if (d < .45 && !(m.gone > w.now())) { m.gone = w.now() + K.through; events.push({ type: "through", who: p.id }); }
+        if (m.ghost) { const g = m.ghost, gd = Math.hypot(p.x - g.x, p.y - g.y), s = Math.min(gd, K.rush.speed * dt);
+          if (gd > .5) { g.x += (p.x - g.x) / gd * s; g.y += (p.y - g.y) / gd * s; g.gait += s; } else { m.ghost = null; m.gone = w.now() + K.rush.after; } }
         if (d > 25) behind(m, p, l, K.start);
         else if (!(m.gone > w.now())) {
-          const lit = w.litBy(p, m.x, m.y) > .05, dark = w.lightOf(p) <= .05, toward = p.speed > .3 && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5;
+          // lit: by any light on him that you could see him in (a friend's too), at the brightness the picture starts to
+          // draw him at (view2d.js), so he is never seen moving
+          let shine = 0; for (const q of w.players) if (q.level === m.level && !q.out && !q.dead) shine = Math.max(shine, w.litBy(q, m.x, m.y));
+          const lit = shine > .03, dark = w.lightOf(p) <= .05, toward = p.speed > .3 && Math.cos(Math.atan2(m.y - p.y, m.x - p.x) - Math.atan2(p.vy, p.vx)) > .5;
           if (lit && !m.wasLit && w.rnd() < K.vanish) { // sometimes, when you turn, he is not there (and the whisper goes on)
             m.wasLit = true; m.gone = w.now() + K.through; const a = p.look + Math.PI, r = Math.max(1.5, Math.min(m.keep, l.ray(p.x, p.y, a, m.keep + 1) - .4)); m.x = p.x + Math.cos(a) * r; m.y = p.y + Math.sin(a) * r; m.path = []; continue; }
           m.wasLit = lit;
@@ -1348,11 +1361,24 @@
             else if (d < K.cornered) { m.gone = w.now() + K.through; behind(m, p, l, K.start); events.push({ type: "borrowedgone", who: p.id }); }
             m.keep = Math.max(m.keep, Math.hypot(p.x - m.x, p.y - m.y)); }
           else if (lit) m.keep = Math.max(m.keep, d);   // in your light he stops and looks at you
-          else { m.keep -= (dark ? K.dark : K.creep) * dt;   // in the dark he comes
+          else { m.keep = Math.max(0, m.keep - (dark ? K.dark : K.creep) * dt);   // in the dark he comes
+            /* Halfway through his time on you, his footsteps sprint at you, once, and when they get to you nobody is there
+               (2026-12-05, Ric: "the chance of his footsteps sprinting at you too", "Isn't even there lol", then "halfway into
+               him haunting you should be the run sound"). Only the steps come (`m.ghost`, which sound-scene.js plays); he
+               himself is gone from then until `after` s after they arrive, and is back where he was. Until then he can come
+               no nearer than a line falling from `start` m to `from` + 1 m at the half, so "I got you" can only come after the
+               run. */
+            const half = (m.until - m.born) / 2, early = Math.max(0, 1 - (w.now() - m.born) / half);
+            if (!m.rushed) m.keep = Math.max(m.keep, K.rush.from + 1 + (K.start - K.rush.from - 1) * early);
+            // the steps start out past him, `from` to twice that off, wherever the passage lets them be heard coming from
+            if (!m.rushed && !early) { const at = further(p, Math.atan2(m.y - p.y, m.x - p.x), [K.rush.from, K.rush.from * 2]) || [m.x, m.y]; m.rushed = true; m.ghost = { x: at[0], y: at[1], gait: 0 }; m.gone = w.now() + 1e6; }   // (not Infinity: a save is JSON, where it would come back null)
             if (m.keep <= K.got && d < K.got + .3) { state.borrowed.splice(state.borrowed.indexOf(m), 1); p.uneasy = p.uneasy || { due: w.now() + span(MOBS.uneasy), last: null }; p.uneasy.got = true;
+              // your light goes out as he speaks, and is back a moment later with him gone (Ric, 2026-12-05: "I like your
+              // additions"; docs/HORROR.md, "Jump scare, or the voice?"): no face, the dark is the scare
+              p.dark = w.now() + K.blind;
               // and in your pack, tucked in the notebook with your papers, his note
               p.bag.push(w.fresh("slip", { text: "I got you." })); events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level }); continue; }
-            if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(K.fast, p.speed + K.catch)); m.speed = went / dt; } }
+            if (d > m.keep) { m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .5; m.path = w.route(l, m.x, m.y, p.x, p.y, false, .24, true); } const went = step(m, l, dt, Math.min(K.fast, (p.speed || 0) + K.catch)); m.speed = went / dt; } }
           m.lit = lit; if (!m.speed || m.backing || lit) m.dir = Math.atan2(p.y - m.y, p.x - m.x); m.vx = Math.cos(m.dir); m.vy = Math.sin(m.dir); }
         // in the papers, or going through something: he is in there with you
         const paper = p.into ? "search" : p.busy ? p.paper : null;
@@ -1419,7 +1445,7 @@
           // his pack, flashlight and all, goes in the middle of the floor before he dies, or the dead would leave it where they fell (core.js leaveAll, 2026-12-05); a totem keeps him, and his pack
           const L0 = m.level, mid = () => [m.x + (w.rnd() - .5) * .6, m.y + (w.rnd() - .5) * .6];
           if (!q.bag.some(t => t.what === "totem")) { for (const t of q.bag.splice(0)) w.drop1(L0, ...mid(), t.what, t); if (!q.torchless) { w.drop1(L0, ...mid(), "flashlight", { charge: q.charge, on: false }); q.torchless = true; q.lamp = false; } }
-          w.hurt(q, 1, 0); if (q.ko > 0) { const xy = w.settle(l, m.x + Math.cos(m.door) * (m.R + 1.2), m.y + Math.sin(m.door) * (m.R + 1.2)); if (xy) [q.x, q.y] = xy; } q.dark = 0; } }
+          w.hurt(q, 1, 0, "choir"); if (q.ko > 0) { const xy = w.settle(l, m.x + Math.cos(m.door) * (m.R + 1.2), m.y + Math.sin(m.door) * (m.R + 1.2)); if (xy) [q.x, q.y] = xy; } q.dark = 0; } }
     }
 
     /* Where the seven stand: two rows facing the door (view2d.js draws them from this too). */
@@ -1454,7 +1480,7 @@
       for (const q of w.players) { const P = q.poison; if (!P || q.dead || q.out) continue;
         if (!P.saidGreen && w.now() > P.green) { P.saidGreen = true; events.push({ type: "sick", who: q.id }); }
         if (!P.saidBlood && w.now() > P.blood) { P.saidBlood = true; q.bleed = 1; events.push({ type: "sickblood", who: q.id }); }
-        if (w.now() > P.dies) { q.poison = null; q.noTotem = false; w.hurt(q, 1, 0); } }
+        if (w.now() > P.dies) { q.poison = null; q.noTotem = false; w.hurt(q, 1, 0, "poison"); } }
     }
     /* The bottle he chose: 0 or 1. Which one is poison is new each time, so nobody can copy anybody. */
     function choose(p, k) {
@@ -1464,7 +1490,7 @@
       const poison = w.rnd() < .5;
       p.voisin = p.voisin && w.now() - p.voisin.at < K.forget ? p.voisin : { right: 0, at: 0 }; p.voisin.at = w.now();
       if (poison) { p.voisin.right = 0; const g = w.now() + span(K.green); p.poison = { green: g, blood: g + K.blood, dies: g + K.blood + K.dies }; }
-      else if (++p.voisin.right >= K.streak) { p.voisin.right = 0; closeup(p, 11); w.hurt(p, 1, 0); events.push({ type: "taken", who: p.id, by: "voisin" }); return "taken"; }
+      else if (++p.voisin.right >= K.streak) { p.voisin.right = 0; closeup(p, 11); w.hurt(p, 1, 0, "voisin"); events.push({ type: "taken", who: p.id, by: "voisin" }); return "taken"; }
       m.let[p.id] = w.now() + K.pass; events.push({ type: "drank", who: p.id }); return "drank";
     }
 
@@ -1491,7 +1517,7 @@
     }
     function misstep(m, q) {
       const K = MOBS.lady, l = w.levels[m.level], a = Math.atan2(q.y - m.y, q.x - m.x), r = Math.max(0, Math.min(K.throw, l.ray(m.x, m.y, a, K.throw + .3) - .3)), xy = w.settle(l, m.x + Math.cos(a) * r, m.y + Math.sin(a) * r);
-      m.dance[q.id] = null; m.danced[q.id] = w.now() + K.again; if (xy) [q.x, q.y] = xy; w.hurt(q, K.harm, a); if (q.dead) closeup(q, 20); events.push({ type: "thrown", who: q.id });
+      m.dance[q.id] = null; m.danced[q.id] = w.now() + K.again; if (xy) [q.x, q.y] = xy; w.hurt(q, K.harm, a, "lady"); if (q.dead) closeup(q, 20); events.push({ type: "thrown", who: q.id });
     }
     const nearest = (list, p) => { let b = null, bd = 1e9; for (const m of list) { if (m.level !== p.level) continue; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bd) { bd = d; b = m; } } return b; };
     /* E by La Voisin or the White Lady: speak to her, or agree. */
@@ -1550,7 +1576,7 @@
       if (m.phase === "hunt") { const q = w.players[m.prey]; if (!q || q.dead || q.out || q.level !== m.level || q.opHeard !== m.level || m.t > 60) { Object.assign(m, { phase: "walk", t: 0, path: [] }); return; }
         m.think = (m.think || 0) - dt; if (m.think <= 0) { m.think = .4; m.path = w.route(l, m.x, m.y, q.x, q.y, false); } walkWire(m, l, dt, K.chase);
         // he reaches you: one touch, and you are dead (Ric, 2026-12-02: "he will kill you in one hit so you just need to stay away")
-        if (Math.hypot(q.x - m.x, q.y - m.y) < .7 && !m.rest && !q.climb) { w.hurt(q, 1, m.dir); closeup(q, 48); m.rest = 3; events.push({ type: "optouch", who: q.id }); Object.assign(m, { phase: "home", path: [] }); } return; }
+        if (Math.hypot(q.x - m.x, q.y - m.y) < .7 && !m.rest && !q.climb) { w.hurt(q, 1, m.dir, "operator"); closeup(q, 48); m.rest = 3; events.push({ type: "optouch", who: q.id }); Object.assign(m, { phase: "home", path: [] }); } return; }
       // back at his board every few minutes; otherwise walking his corridors
       if (m.phase === "sit") { m.dir = m.ba + Math.PI; if (m.t > K.sit) Object.assign(m, { phase: "walk", t: 0, path: [], home: w.now() + span(K.home) }); return; }
       if (m.phase === "home") { if (Math.hypot(m.x - m.bx, m.y - m.by) < 1) { Object.assign(m, { phase: "sit", t: 0 }); return; } if (!m.path.length) m.path = w.route(l, m.x, m.y, m.bx - Math.cos(m.ba) * .6, m.by - Math.sin(m.ba) * .6, false); walkWire(m, l, dt, K.walk); return; }

@@ -152,14 +152,17 @@
            movement and its echo is what made people in Blanke's lab feel somebody behind them). Each of your steps comes
            again a sixth of a second later from where he stands, on the ground he stands on, and one more after you stop;
            none while your light is on him or he is not there. */
-        const echoes = kind === "borrowed" && m.who === p.id;
+        // ...except when his steps sprint at you, and nobody is there (`ghost` in mobs.js): running, loud, coming closer
+        if (kind === "borrowed" && m.who === p.id && m.ghost) { const g = m.ghost; if (g.gait - (bor.run || 0) >= .9 || g.gait < (bor.run || 0)) { bor.run = g.gait; const fl = world.floorAt ? world.floorAt(world.levels[m.level], g.x, g.y) : "stone"; point(`${fl}-run`, { x: g.x, y: g.y, level: m.level }, 1.4); } }
+        else if (kind === "borrowed") bor.run = 0;
+        const echoes = kind === "borrowed" && m.who === p.id && !m.ghost;
         if (echoes) {
           const n = p.steps || 0, quiet = m.lit || m.gone > time; if (bor.n == null) bor.n = n;
           if (n !== bor.n) { bor.n = n; bor.after = false; if (!quiet && !p.crawl && !p.squeeze) bor.due = time + .17; }
           else if (p.speed < .2 && !bor.after && time - bor.at < 1.2 && time - bor.at > .3) { bor.after = true; if (!quiet) bor.due = time + .25; }
           if (bor.due != null && time >= bor.due) { const fl = world.floorAt ? world.floorAt(world.levels[m.level], m.x, m.y) : "stone"; point(`${fl}-walk`, m, .5); bor.due = null; bor.at = time; }
         }
-        if (!follows && !echoes && foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
+        if (!follows && kind !== "borrowed" && foot && movedNow && carry >= stride && !["gone", "dot", "sleep", "hide", "down", "off", "relax", "seek", "bulge", "hand", "melt", "lying"].includes(phase)) {
           if (kind !== "wax" || !m.watched) point(foot, m, kind === "borrowed" ? .35 : 1);
           carry %= stride;
         }
