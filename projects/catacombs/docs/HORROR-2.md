@@ -6,7 +6,9 @@ up eeriness and fear and look at studies make sure to find the best things to sh
 director works please. And dig deep research and make sure the plan is very good."
 
 This follows [HORROR.md](HORROR.md), whose findings F1 to F12 still stand; the new ones here are N1 to N15, and a
-second pass the same day adds N16 to N23 and eleven proposals (P1 to P11, none decided) at the end.
+second pass the same day adds N16 to N23 and eleven changes (P1 to P11), which Ric took. A third pass, not yet written,
+is to back each with studies, split what is shared from what is yours alone, set the director's numbers and list the
+sounds to generate.
 **Nothing here is built.** The parts marked *Decided* are Ric's; everything else is a plan for him to change, and Ric
 is particular about this game, so ask before building any of it. Where it fits in the whole cast is
 [CAST-AND-FEAR.md](CAST-AND-FEAR.md), "The Crown's cast".
@@ -32,6 +34,11 @@ is particular about this game, so ask before building any of it. Where it fits i
 - **The director takes over the slow clock straight away**: the wisp, the Borrowed and the red one come when it says,
   from the day it is built.
 - **The quiet after a haunting is 2 to 4 minutes.**
+
+**And to the second pass (P1 to P11), the same day:** "i like all of them. but i think they need to be surley backed up
+by good studdies and good sound which will need to be generated i think some stuff being a group thing is important
+and some being solo is important and the director needs to be highly tuned for fear." So all eleven are in, and a
+third pass (not yet written) is to work out those four conditions.
 
 ## Sources
 
@@ -387,13 +394,14 @@ Asked at the end of the first draft, and answered the same day; each is written 
 6. The quiet after a haunting? **2 to 4 minutes.**
 
 Still open: none of this plan is built, and each build step is asked for first. The second pass below (P1 to P11) is
-proposals for Ric to pick from.
+taken; the third pass that works it out is not yet written.
 
 ## Second pass: what could be better (2026-12-06)
 
 Ric, the same day: "do a deep study of horror games and movies and how people respond and look deep into horror2 and
-see if there is anything that needs to be inproved". **Everything in this section is a proposal, none of it decided.**
-The plan above stands as written until Ric picks from here. The new findings are N16 to N23.
+see if there is anything that needs to be inproved". The new findings are N16 to N23. These were proposals; **Ric took
+all eleven** ("i like all of them"). When the third pass gives them numbers or changes them, the third pass will be the
+newer.
 
 ### Sources (second pass)
 
