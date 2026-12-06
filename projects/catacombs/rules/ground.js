@@ -173,6 +173,7 @@
   const EDGE = 1.0;    // m of dry-stone wall where a tunnel on the top level's map runs off it (see `make`)
   const SLACK = .16;   // m added to each side of a lattice tunnel (see `dig`)
   const SEARCH = { skeleton: .2, body: .05, bag: .12 };
+  const SHEET_CHESTS = 6;   // chests on the top level, which is the surveyed sheet (see `chests0` in `create`)
   // what lies along a tunnel, so fits in a narrow one: anything else too big for it is swapped for something small
   const ALONG = { skeleton: 1, body: 1, bag: 1 };
   const DISTRICTS = {
@@ -870,6 +871,25 @@
       out.push([1515 / scale, 2370 / scale]);
       return out.map(([x, y], k) => ({ x, y, n: 0, id: `d0:${k}`, sheet: true }));
     })();
+    /* Chests on the top level (Ric, 2026-12-02: "No first floor needs chests too"). The sheet is the real map and
+       nothing is dug in it, so they are chosen the way the shafts above are: open ground on the sheet with room all
+       round (1.5 m, so a chest never closes a tunnel), spread as far from each other as they can be, kept off the
+       ways up into the street and off the shafts. SHEET_CHESTS is how many, chosen: about one a kilometre, against
+       about one every two to four below. They stand on the sheet's own floor (stamped into it in `make`). */
+    const chests0 = (() => {
+      const s0 = srcs[0]; if (!s0 || !s0.w) return []; const k0 = unpack(s0), R = Math.ceil(1.5 / cell);
+      const open0 = (i, j) => { const a = i - s0.i, b = j - s0.j; return a >= 0 && b >= 0 && a < s0.w && b < s0.h && k0[b * s0.w + a] === 0; };
+      const ups = (map.entrances || []).map(e => [e.x / scale, e.y / scale]), cand = [];
+      for (let b = R; b < s0.h - R; b += 4) for (let a = R; a < s0.w - R; a += 4) {
+        const i = a + s0.i, j = b + s0.j, x = (i + .5) * cell, y = (j + .5) * cell; if (!open0(i, j) || ups.some(u => Math.hypot(u[0] - x, u[1] - y) < 25) || downs.some(d => Math.hypot(d.x - x, d.y - y) < 8)) continue;
+        // the two shut pockets by the east edge (see `downs`)
+        if (x > 279 && x < 293 && y > 96 && y < 127) continue;
+        let room = true; for (let v = -R; v <= R && room; v += 2) for (let u = -R; u <= R && room; u += 2) if (u * u + v * v <= R * R && !open0(i + u, j + v)) room = false; if (room) cand.push([x, y]);
+      }
+      if (!cand.length) return []; const out = [cand[Math.floor(h32(cand.length, 11, seed * 7 + 70) * cand.length)]];
+      while (out.length < SHEET_CHESTS) { let best = null, bd = -1; for (const c of cand) { const d = Math.min(...out.map(o => Math.hypot(o[0] - c[0], o[1] - c[1]))); if (d > bd) { bd = d; best = c; } } if (!best) break; out.push(best); }
+      return out.map(([x, y], k) => ({ what: "chest", x, y, a: h32(k, 12, seed * 7 + 71) * 6.2832, k: PROPS.chest.k, R: PROPS.chest.R, search: "chest", id: `0:c${k}`, level: 0, s: h32(k, 13, seed * 7 + 72) }));
+    })();
     const levels = srcs.map((src, li) => {
       const kind0 = unpack(src), Q = quarry(seed, li), G = Q.G, st = LEVELS[li], pieces = new Map(); let lastK = null, last = null, version = 0;
       /* The gates on this floor that are shut (the crown's hidden way: `crownPlaces`). Every one starts shut, in every
@@ -918,6 +938,10 @@
       function make(ci, cj) {
         const kind = new Uint8Array(N * N).fill(255), i0 = ci * C - PAD, j0 = cj * C - PAD, x0 = i0 * cell, y0 = j0 * cell, size = N * cell; let blank = 0;
         for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = sheet(i0 + i, j0 + j); kind[j * N + i] = k === UNKNOWN ? 255 : k; if (k === UNKNOWN) blank++; }
+        // the top level's chests stand on the sheet's floor
+        if (li === 0) for (const o of chests0) { const P = PROPS.chest, c = Math.cos(o.a), s = Math.sin(o.a), m = o.R + .1;
+          const a = Math.max(0, Math.floor((o.x - m - x0) / cell)), b = Math.min(N - 1, Math.ceil((o.x + m - x0) / cell)), e = Math.max(0, Math.floor((o.y - m - y0) / cell)), f = Math.min(N - 1, Math.ceil((o.y + m - y0) / cell));
+          for (let j = e; j <= f; j++) for (let i = a; i <= b; i++) { const k = j * N + i; if (kind[k] !== 0) continue; const X = (i + .5) * cell + x0 - o.x, Y = (j + .5) * cell + y0 - o.y; if (P.f(X * c + Y * s, -X * s + Y * c) < 0) kind[k] = o.k; } }
         // nothing was ever dug this far out
         const near = inBox(li, x0, y0, 24) || inBox(li, x0 + size, y0, 24) || inBox(li, x0, y0 + size, 24) || inBox(li, x0 + size, y0 + size, 24) || (x0 < st.box[2] + 24 && x0 + size > st.box[0] - 24 && y0 < st.box[3] + 24 && y0 + size > st.box[1] - 24);
         const carried = carry.some(l => Math.min(l.a.x, l.b.x) - 6 < x0 + size && Math.max(l.a.x, l.b.x) + 6 > x0 && Math.min(l.a.y, l.b.y) - 6 < y0 + size && Math.max(l.a.y, l.b.y) + 6 > y0);
@@ -1125,6 +1149,7 @@
           if (Q.features(px - .5, py - .5, px + .5, py + .5).some(f => f.kind === "crown")) continue;
           o.push({ kind: "prop", ...Q.make1(pick(SETS.sheet, h32(i, j, Q.S + 203)), px, py, h32(i, j, Q.S + 204) * 6.2832, `${li}:s${i},${j}`, h32(i, j, Q.S + 205)) }); } }
         for (const f of Q.features(x - r - 2, y - r - 2, x + r + 2, y + r + 2)) { if (f.gate && shut.has(f.gate)) continue; for (const t of f.things) if (len(t.x - x, t.y - y) < r + t.R && (!known(t.x, t.y) || t.sheet)) o.push({ kind: "prop", ...t }); }
+        if (li === 0) for (const t of chests0) if (len(t.x - x, t.y - y) < r + t.R) o.push({ kind: "prop", ...t });
         if (li === END.level && Math.hypot(END.x - x, END.y - y) < r + 2) o.push({ kind: "prop", what: "end", x: END.x, y: END.y, a: .6, k: 0, R: 1, light: PROPS.end.light, id: "end", level: li, s: .5 });
         return o;
       }
