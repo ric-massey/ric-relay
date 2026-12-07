@@ -193,7 +193,7 @@
     downsMap.innerHTML = `<title>Red: up · Blue: down</title>${downs.map(s => {
       const [x, y] = onSheet(s.x * world.scale, s.y * world.scale);
       return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="13"/><circle class="pp-down-ring" r="11"/></g>`;
-    }).join("")}<g class="pp-down-key"><rect x="12" y="10" width="250" height="32" rx="2"/><text x="18" y="32"><tspan fill="#5f1812">Red: up · </tspan><tspan fill="#1e3a5a">Blue: down</tspan></text></g>`;
+    }).join("")}<g class="pp-down-key"><rect x="${PW / 2 - 220}" y="10" width="440" height="52" rx="3"/><text x="${PW / 2}" y="46" text-anchor="middle"><tspan fill="#5f1812">Red: up · </tspan><tspan fill="#1e3a5a">Blue: down</tspan></text></g>`;
     /* ---- unfolding it ----
        Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make
        the animation smooth and realistic". The sheet is a packet in the middle of the screen, a quarter wide and half
