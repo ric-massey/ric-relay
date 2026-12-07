@@ -45,6 +45,9 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 ## Bugs
 
+- [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.
+- [ ] **`test/walk.test.mjs` stops at the Seven** (line ~268, `m is not defined`), red since the Seven-wakes-only-to-a-foot change.
+
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did
 just before. Fixed ones move to the README with the fix, and come off this list.
 

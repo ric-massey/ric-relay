@@ -810,7 +810,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The hooded men**: 100 each, the rifle once each, as before.
 - **The priest**: 100, and **a second one on the third floor**, in the bunkers (`priest2`). Killed, his demon goes down and
   the Mare is on you; he is back in two hours. **The demon cannot be hurt.**
-- **The Ankou, the wax man, the washerwoman, La Voisin**: cannot be hurt. Wax is light only, the washerwoman mash E only.
+- **The Ankou (switched off for now), the wax man, the washerwoman, La Voisin**: cannot be hurt. Wax is light only, the washerwoman mash E only.
 - **The buried man**: 300, **half your walking pace**, and more than 2.5 m off for half a second (or out of sight) he
   sinks back into the wall and comes out beside you again (Ric: "if we move 1 while walking he moves .5"). **His
   jumpscare hurts.** Friends can hit him while he has one of them; in the wall nothing reaches him.
@@ -1007,7 +1007,7 @@ The rest of the second floor that needs no words:
   behind. He hears at two thirds of the usual distances and his eyes are bandaged, so a light means nothing. Heard,
   he pinches out the candle and listens half a minute; heard again, he screams audibly, and what it does is
   kept: the thing comes. Kill one and there is one candle on him; another walks the district an hour later.
-- **The Ankou** (22): a district of the old workings. Very tall, black rags, a hat so wide it is most of him, a scythe
+- **The Ankou** (22), **switched off since 2026-12-06** (`MOBS.ankou.off`; Ric: "remove his spawns from the game for now he is broken"): a district of the old workings. Very tall, black rags, a hat so wide it is most of him, a scythe
   with the blade the wrong way, and a two-wheeled cart with the dead on it in their own coats. He walks and kneels, and
   turns round 8 to 40 seconds apart, stopping half a second before (the creak and fiddle now stop too; the stopping is
   drawn). Rob the cart from behind: E, and it is searched like anything else (`RULES.stuff.ankou`: what the dead had,

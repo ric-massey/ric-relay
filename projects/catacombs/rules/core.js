@@ -304,7 +304,13 @@
     function pack(p, t) {
       // rounds are counted, as matches are, and no more than `rounds.most` carried: what does not fit is left in t
       if (t.what === "rounds") { const b = p.bag.find(q => q.what === "rounds"), most = RULES.rounds.most, k = Math.min(t.n, most - (b ? b.n : 0)); t.n -= k; if (b) { b.n += k; return b; } const n = fresh("rounds", { n: k }); if (k) p.bag.push(n); return n; }
-      if (t.what === "matches") { const b = p.bag.find(q => q.what === "matches"); if (b) { b.n += t.n; return b; } } p.bag.push(t); return t; }
+      if (t.what === "matches") { const b = p.bag.find(q => q.what === "matches"); if (b) { b.n += t.n; return b; } } p.bag.push(t); share(p, t); return t; }
+    /* A paper one of the group finds, everybody in the group has (Ric, 2026-12-06: "everyone in the group gets all those
+       documents"). A copy each, the same id, so nobody gets it twice. Not the slip: "I got you" is only for the one he got. */
+    function share(p, t) {
+      if (!RULES.tucked.includes(t.what) || t.what === "slip") return;
+      for (const q of players) if (q !== p && !q.bag.some(o => o.id === t.id)) q.bag.push(JSON.parse(JSON.stringify(t)));
+    }
     /* What a thing found down there has left in it, by a number 0 to 1 from the dice: a kit partly used, a few matches, a
        candle burnt down some way, a flask partly full, a lantern with a little oil, a headlamp on part of a set. */
     const more = (what, u) => ({ cross: { left: 1 }, kit: { left: RULES.kit * (.3 + .7 * u) }, matches: { n: 3 + Math.floor(u * 13) }, candle: { left: .35 + .65 * u, lit: false },

@@ -379,7 +379,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       g.take(); M.struck(p, only, { harm: 1 }); const left = g.items(1, m.x, m.y, 2), nc = left.filter(o => o.what === 'candle').length, mt = left.find(o => o.what === 'matches');
       ok(!M.state.acolytes.includes(m) && nc >= MB.acolyte.candles[0] && nc <= MB.acolyte.candles[1] && mt && mt.thing.n >= MB.acolyte.matches[0] && mt.thing.n <= MB.acolyte.matches[1] && g.take().some(e => e.type === 'acolytedies'), `kill one and there are ${nc} candles and ${mt && mt.thing.n} matches on him`); } }
   // the Ankou: rob his cart from behind; seen stealing, he comes after you, and knows you after
-  { stand(seat.ankou.x, seat.ankou.y); run(1); const m = M.state.ankou.find(o => o.id === 'ankou'); ok(m, 'the Ankou walks his galleries with his cart');
+  // he is switched off for now (Ric, 2026-12-06: "he is broken"): nobody meets him; the rest is kept for when he is back
+  { stand(seat.ankou.x, seat.ankou.y); run(1); ok(MB.ankou.off && M.state.ankou.length === 0, 'the Ankou is switched off: standing in his galleries, nobody comes'); }
+  if (!MB.ankou.off) { stand(seat.ankou.x, seat.ankou.y); run(1); const m = M.state.ankou.find(o => o.id === 'ankou'); ok(m, 'the Ankou walks his galleries with his cart');
     if (m) { Object.assign(m, { phase: 'kneel', t: -60 }); stand(m.cx - Math.cos(m.dir) * .8, m.cy - Math.sin(m.dir) * .8); p.look = p.body = Math.atan2(m.cy - p.y, m.cx - p.x); const o = g.nearby(p);
       ok(o && o.search === 'ankou' && g.use(p) === 'search', 'behind the cart, E goes through what the dead had'); run(3.2); ok(g.box(o).shown === 3 && m.phase === 'kneel', 'a place a second, and he does not know');
       Object.assign(m, { phase: 'turned', face: m.dir, t: 0 }); m.dir += Math.PI; g.take(); run(.1); const ev = g.take(); ok(m.knows[p.id] && ev.some(e => e.type === 'closeup' && e.n === 22) && !p.into, 'he turns round and sees you stealing: his face, and you are off the cart');

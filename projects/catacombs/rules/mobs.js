@@ -87,7 +87,9 @@
     /* 100 health (Ric, 2026-12-02); hit before he has heard you he screams and runs, slowly (`flee` m/s for `fled` s);
        his scream brings the thing, which goes to him first (`doomed` s at most); killed, 1 to 3 candles, 2 to 10 matches */
     acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30, life: 1, flee: .7, fled: 8, doomed: 25, candles: [1, 3], matches: [2, 10] },
-    ankou: { walk: .8, cart: 1.3, turn: [8, 40], look: 3, sees: 10, wait: 10, chase: 2.2, kneel: [30, 60] },
+    /* `off` (Ric, 2026-12-06: "remove his spawns from the game for now he is broken"): he never comes, and one
+       carried in from an old save is taken away. His seat stays, so every other resident keeps its district. */
+    ankou: { off: true, walk: .8, cart: 1.3, turn: [8, 40], look: 3, sees: 10, wait: 10, chase: 2.2, kneel: [30, 60] },
     /* Batch 4: the deeper floors. The washerwoman (21), the hooded men (8), the priest (10) and his demon (46). */
     washer: { hear: { run: 25, walk: 15, careful: 5 }, swim: 1.6, look: 2, under: 3, hold: 5, drag: .45, mash: .25, free: 1 },
     /* Ric, 2026-12-02: "they needs single fire weapons they need to only popup when they get close and you should see them
@@ -1121,7 +1123,10 @@
        behind (E: it is searched like anything else). Seen stealing: his face, and he comes after you, no faster than
        you and never out of his galleries, and he knows you now: if he ever sees you again he kills you, one cut. Stand
        in his way and he waits ten seconds for you to move. ---- */
-    function tickAnkou(dt) { for (const id of seatsOf("ankou")) ankouOne(dt, id); }
+    function tickAnkou(dt) {
+      if (MOBS.ankou.off) { if (state.ankou.length) { for (const q of w.players) if (q.into && state.ankou.some(m => q.into.id === (m.id || "ankou"))) w.leaveOff(q); state.ankou.length = 0; } return; }
+      for (const id of seatsOf("ankou")) ankouOne(dt, id);
+    }
     function ankouOne(dt, id) {
       const K = MOBS.ankou, own = seat[id]; if (!own) return; let m = state.ankou.find(o => (o.id || "ankou") === id);
       if (!m) { if (!comes(own, 160)) return; const at = spotIn(own.level, own.key, own.c, 1, 9, 22, own); if (!at) { seat[id] = null; return; }
