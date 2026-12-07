@@ -245,7 +245,7 @@
       /* the King's Crown: the archivist pencilled the Innocents' wall on his map (Ric, 2026-12-03: "it's impossible to
          figure out where the ossuary is"; the whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere) */
       const wall = hooks.crownWall && hooks.crownWall(); inn.hidden = !wall; if (wall) { const [a, b] = spot({ x: wall[0], y: wall[1] }); inn.style.left = a + "px"; inn.style.top = b + "px"; }
-      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = p.level ? "You are on a lower floor." : on ? "" : "You're off the map."; off.classList.toggle("gone", !on);
+      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = p.level ? "Your location is not on the map anymore." : on ? "" : "You're off the map."; off.classList.toggle("gone", !on);
       if (on) { const [a, b] = spot(p); mark.style.left = a + "px"; mark.style.top = b + "px"; mark.querySelector(".dir").style.transform = `rotate(${p.look}rad)`; }
     }
 
