@@ -71,7 +71,7 @@ const SUITES = [
      settings, presets and conservation checks are seconds, so they run here. */
   ['physics-sandbox settings, presets and conservation', ['projects/physics-sandbox/test/physics.test.mjs']],
   ['catacombs: nobody walks through stone, four floors, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
-  ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list, the pack and searching polish, the pack drawn as a pack and cached named maps', ['projects/catacombs/test/page.test.mjs']],
+  ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list, the pack and searching polish, the pack drawn as a pack, cached named maps, and changed controls', ['projects/catacombs/test/page.test.mjs']],
   ['catacombs recorded sound, listening room and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
   ['catacombs voices: who hears whom how loud, who offers, voice off, the microphone, and never a write to the world', ['projects/catacombs/test/voice.test.mjs']],
   ['catacombs: old paper, clean going in and fully dirty at three hours down, marks only ever added', ['projects/catacombs/test/aged.test.mjs']],
