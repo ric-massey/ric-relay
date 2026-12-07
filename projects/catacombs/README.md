@@ -738,7 +738,7 @@ clock, the first 18 to 22 minutes after going down. Ric's answers, built the sam
   there is one big enough to live in (twelve 9 m points or more: the hooded men's ritual found no room in a scrap), a copy keeps the district it has; either keeps to the part within 12 m
   of them (`onTheWay`), looking over the whole district only when that part has no room for what it needs, and is
   seated nearest them.
-  Two Seven in three lie within 8 m of them; the rest anywhere, hiding.
+  On floors 3 and 4, two Seven in three lie within 8 m of them; the rest anywhere, hiding. None on floor 2 since 2026-12-07.
 - **The four have ground, not a clock** (Ric: "these need to have an area... not a clock"), and each its own way (Ric:
   "some are roaming some are in a specific room others are hiding"): about a district in three the ways run through,
   and one in eight of the rest, belongs to one of them (`haunts`), by the kind of place: **the thing** roams its ground
@@ -798,10 +798,11 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   off; at 500 it is dead, and gone for good for whoever killed it and anybody within 30 m of it (`p.thingDead`): their
   scare clocks never bring it again. It drops nothing. `wound()` in `core.js` is where a blow, a round or a burn lands.
 - **The Seven**: cannot be killed. **Three hits of anything and it runs, and hides as a ball** somewhere else; touch or
-  hit the ball and it unfolds. **Many, not one**: `MOBS.seven.many` (26) a floor on floors 2 to 4, laid out the same in
+  hit the ball and it unfolds. **Many, not one**: up to `MOBS.seven.many` (26) a floor on floors 3 and 4, laid out the same in
   every game by `nests` (Ric: "they shouldnt have a soper general area"). It is no longer a district resident, has no
   `seat.seven` and is not copied. Its phases are sleep, rise, chase, relax (2 s), miss, run and hide. **Since 2026-12-05
-  it is a ball until touched, and hunts by light alone**: see "Scarier", below.
+  it is a ball until touched, and hunts by light alone**: see "Scarier", below. **Removed from floor 2 on 2026-12-07**
+  (Ric: "Remove seven from floor 2"); existing saves discard its floor 2 actors and nests on load, while floors 3 and 4 keep theirs.
 - **The wall dead**: knocked down only; now and then a hit leaves a bone, or a skull.
 - **Cataphiles**: 100. Hurt, they run, unless rough and above half. Killed, they drop what they carried, the ones with
   them run or come at you, and **that floor's cataphiles come at you when hit for ten minutes** (`grudge`, saved).
@@ -925,7 +926,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   and all 112 of them (the seven firsts and their copies) are there when somebody comes. Before, it was 69%, with
   places 236 m from anybody's ground. Each copy is a whole one: a Lady's leave and an Ankou who knows you are that
   copy's alone. Floors 3 and 4 are as they were.
-- **The Seven** (45), as first built (since 2026-12-05 it wakes only to a foot, a hand or a blow, gives you three to four
+- **The Seven** (45), as first built on floor 2 (**floors 3 and 4 only since 2026-12-07**; since 2026-12-05 it wakes only to a foot, a hand or a blow, gives you three to four
   seconds, and hunts by light alone: "Scarier", below): a black dot the size of a football in a tight tunnel of his district. Touch him and he unfolds,
   seven legs, and comes through anything at up to 5.4 m/s (twice your run), going at a light he can see from 17 m, else
   by sound (running 20 m, walking 11, careful 5, still never). He needs 4 m to get up to speed, and at speed he cannot
@@ -2025,6 +2026,7 @@ recordings to be generated again too, then for the Seven to be made again. What 
   interacts with it then thats when it does the jumpscare. and then give them like 3-4 sec to run then it goes after
   you. in the last dierection it saw you go. i alsmost think it shouldnt be able to hear at all just see light. and you
   should be able to hear its footsteps and it needs music and sounds too"):
+  - On floors 3 and 4 only since 2026-12-07 (Ric: "Remove seven from floor 2").
   - A ball until a foot is on it, a hand (**E: pick it up**: `nearby`/`use` in core.js, `balls`/`poke` in mobs.js) or a
     blow. Nothing else wakes it: not light, not running past.
   - Woken, its jump scare (close-up 45) every time, and its screech; then it gets up where it lay (`rise`) and gives

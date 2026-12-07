@@ -129,7 +129,7 @@ Ric: "redesign 2 and 4 please like in my plan", and "4 should take insperation f
   and a crack maze, read off real workings and caves, with the old tunnels cut to about a quarter. Not yet: wells and the
   footbath, sewer and aqueduct, cataphile rooms, collapses.
 - **Floor 4 made new in floor 1's style**: streets, workings on ragged pillars, rooms, two chapels, bone walls.
-- **The residents in their places**: the reader in a cellar, the Ankou in galleries, the Seven, La Voisin and the White Lady in raw rock, the Choir and the priest each in a chapel. The operator keeps the bunkers on floor 3.
+- **The residents in their places**: the reader in a cellar, the Ankou in galleries, the Seven, La Voisin and the White Lady in raw rock, the Choir and the priest each in a chapel. The operator keeps the bunkers on floor 3. The Seven no longer lives on floor 2: since 2026-12-07 it has nests only on floors 3 and 4 (Ric: "Remove seven from floor 2").
 - The project README, "Floors 2 and 4 made again", has the detail; `docs/mockups/catacombs/ground.html` shows it.
 
 ## Maps you find

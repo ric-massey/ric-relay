@@ -53,10 +53,10 @@
        of thing gone, all of each, left lying at its edge; never the papers (`keep`). Was two things, no harm. */
     swallower: { shut: 3, busy: 60, life: 180, lose: 2, harm: .25, inside: 5, fall: .1, kinds: [1, 3], keep: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap", "slip"] },
     wax: { step: 6, walk: 1.2, melt: 12, meltAt: 5, strike: 1.4, seal: 300, life: 240, drops: .7 },
-    /* Batch 2: the second floor's residents. The Seven (45), the wall dead (15), the man reading (13) and the Mare (47). */
+    /* Batch 2, originally the second floor: the Seven (45; now floors 3 and 4), wall dead (15), reader (13) and Mare (47). */
     /* Ric, 2026-12-02: it cannot be killed; three hits of anything (`hits`) and it runs (`run` s) and hides as a ball, and
        touched, hit or shot, a ball comes at you. Asleep, chasing, hiding; many of them (`many` a floor) anywhere on floors
-       2 to 4, no districts. `fold` s of finding nobody and it sleeps where it is.
+       3 and 4, no districts (Ric, 2026-12-07: "Remove seven from floor 2"). `fold` s of finding nobody and it sleeps where it is.
        Ric, 2026-12-05: "the seven needs to allways be in a ball", and only a player stepping on it or walking up to it and
        interacting with it wakes it, with its jump scare; then "like 3-4 sec to run" (`grace`), and it goes "in the last
        dierection it saw you go". It hears nothing: "just see light". `ahead` m is how far on it goes along that way.
@@ -640,10 +640,10 @@
        full speed it cannot take a corner, which is where you sometimes get lucky (Ric, 2026-12-02: "swift fast but big
        and soemtimes you get lucky", like the Grievers). It goes at a light it can see from 17 m, else by sound. It cannot
        be killed: three hits of anything and it runs and hides as a ball again, somewhere else. Two minutes without
-       finding anybody and it folds up where it is. Since 2026-12-02 it is many, anywhere on floors 2 to 4 ("they
-       shouldnt have a soper general area"), not in districts: `nests` lays them out the same in every game. ---- */
+       finding anybody and it folds up where it is. Since 2026-12-02 it is many, not in districts ("they shouldnt have a
+       soper general area"); since 2026-12-07, floors 3 and 4 only: `nests` lays them out the same in every game. ---- */
     function nests(L) {
-      if (L < 1 || L > 3 || !w.levels[L]) return; const S = MOBS.seven, W = ways(L), pl = w.plan(L), nodes = pl && pl.nodes ? [...pl.nodes.values()] : [];
+      if (L < 2 || L > 3 || !w.levels[L]) return; const S = MOBS.seven, W = ways(L), pl = w.plan(L), nodes = pl && pl.nodes ? [...pl.nodes.values()] : [];
       // two in three within 8 m of the ways people walk (Ric, 2026-12-03: "in the way of the directions your going"), the
       // rest anywhere: the Seven hide, and it is easily avoided only if you know what it is.
       // Only where each one is to be looked for is decided here, from the ways and the quarry's own plan, digging nothing;
@@ -2148,6 +2148,10 @@
       for (const k of Object.keys(state)) state[k].splice(0, state[k].length, ...(s.state[k] || []));
       if (MOBS.acolyte.off) state.acolytes.length = 0;
       put(small, s.small); put(seat, s.seat); put(claimed, s.claimed); put(grudge, s.grudge || {});
+      // Ric, 2026-12-07: "Remove seven from floor 2". Old saves must lose its actors and nests there too.
+      for (let i = state.seven.length; i--;) if (state.seven[i].level === 1) state.seven.splice(i, 1);
+      for (const id of Object.keys(seat)) if (id.startsWith("seven~1~") || (kindOf(id) === "seven" && seat[id] && seat[id].level === 1)) delete seat[id];
+      seatsKept = {};
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */

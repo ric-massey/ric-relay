@@ -89,7 +89,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   spend a die unless `inArc` is true** (`aim`'s dry run). `test/monsters.test.mjs` holds it.
 - Health is a share of 1 (living 100, buried man 300, the thing 500, `thingDead` per killer).
 - The thing, buried man, swallower and wax man have ground (`haunts`), not a clock. Residents and
-  most of the Seven stand on the ways people walk (`ways`). The Seven are many (`nests`).
+  most of the Seven stand on the ways people walk (`ways`). The Seven are many (`nests`), on floors 3 and 4 only (Ric, 2026-12-07: "Remove seven from floor 2").
+  Existing saves discard its floor 2 actors and nests on load.
 - **Nothing in the cast kills on floor 1** (`blow`). No wall dead hits one man twice a second or
   outruns 85% of him; a blow into a wall never puts him in a squeeze (`p.hit`).
 - **Cataphiles are never faster than 85% of your fastest run right now**: you can always get away.

@@ -203,7 +203,8 @@ player run playable early, even with placeholder notes, and play it, so the rest
      at you again**. **Three modes, no wandering** (Ric: "they dont roam they have three modes sleep and chase/kill and
      hide"): asleep as a ball, chasing to kill, hiding as a ball. When it chases it moves like the Grievers in *The
      Maze Runner* ("swift fast but big and soemtimes you get lucky"). **Not tied to a district any more**: **many**
-     of them, anywhere on **floors 2 to 4** (the first stays safe). It drops nothing. The Cata Guide's entry is **"Don't
+     of them, anywhere on **floors 3 and 4**. Removed from floor 2 on 2026-12-07 (Ric: "Remove seven from floor 2"),
+     including its actors and nests in existing saves. It drops nothing. The Cata Guide's entry is **"Don't
      touch"** with a picture of the ball. (Replaces three-hits-kill, the districts and `SUITS` copies for the Seven.)
    - **The wall dead (15)**: **cannot be killed; knock-down only**, as today. A hit breaks one apart, and it **may
      leave a bone behind by accident**, then the bones rattle and it rebuilds (Ric: "you can wrap around later to find

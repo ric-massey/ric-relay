@@ -52,7 +52,7 @@ puzzles. But they stop being fear.
 | **The one who hums** | yes | alone only | no | no | no | place | change batteries early (it warns you) |
 | **The thing** | no (500, dies for good) | no | follows first | yes | some | roams | light drives it; it can be killed |
 | **The wax man** | yes | no | yes | no | no | place | hold your light on him 12 s |
-| **The Seven** | can't kill, 3 hits drive it | no | no | no | no | many, everywhere | don't touch balls; dark hides you |
+| **The Seven** | can't kill, 3 hits drive it | no | no | no | no | many, floors 3 and 4 since 2026-12-07 | don't touch balls; dark hides you |
 | **The buried man** | no (300) | no | ambush | no | no | place | don't rub walls; he is half your pace |
 | **The swallower** | trap | no | no | no | no | place | step round clean round patches |
 | **The wall dead** | knocked down | no | no | no | no | place | don't run along bone walls |
@@ -83,7 +83,8 @@ more presence (small things, sounds, signs) and more of the private group.
 **2. Most of the cast are "place" monsters with a one-line rule.** That is a good game: a map you learn,
 places you dread going back to. But each one is scary once. HORROR.md's "use each thing once" applies
 to whole monsters, not only to close-ups. The Seven's jump scare plays every time, on purpose, and 26
-of them lie on each floor below the first, so it is the one most likely to stop working.
+of them lay on each floor below the first when this was written, so it was the one most likely to stop working.
+Since 2026-12-07 it is on floors 3 and 4 only (Ric: "Remove seven from floor 2").
 
 **3. Ric's two favourites are different kinds.** The Borrowed *comes to you*; the man reading is a
 *place* you walk into, and then it comes to you. The second shape may be the best of both: the

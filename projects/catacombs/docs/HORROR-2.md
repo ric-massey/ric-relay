@@ -331,7 +331,7 @@ Anybody on it can get him; a Crown player who has taken his map piece off his bo
 4. **Sometimes they go on ahead, and sometimes they are wrong** (Ric: "Sometimes wrong"). Now and then the green
    prints leave yours and go on a few metres and wait. Mostly they go towards the way down to the crypt, the way he was
    going when he died. Sometimes they go into a dead end, or towards something that is already there and should not
-   be walked into (a nest of the Seven, the swallower's floor). He chooses from what the ground already has; nothing is
+   be walked into (the swallower's floor; the Seven's nests ceased to be an option on 2026-12-07 when Ric removed it from floor 2). He chooses from what the ground already has; nothing is
    put there for him. You never know whether he is showing you the way or taking you somewhere.
 5. **Close.** Without the candle, at his nearest: one scrape of a shovel blade on stone, right behind you, centred,
    dull in the treble (N13, N15). Only once a visit.

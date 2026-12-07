@@ -364,7 +364,7 @@ tell:"The pieces: five to ten of them, never twice in the same direction, and fu
 online:"Only people who saw the man die can see it. Each of them is haunted on their own time. Nobody else sees anything or hears the footsteps, and they can't tell you are being run at.",
 music:"One low string note, bowed once, when a piece of it shows. Nothing under the footsteps.",
 pop:"When it reaches you at the end. It doesn't hurt you."});
-add({n:45,k:2,name:"The Seven",where:"Tight tunnels on the second floor. A district of his own.",st:["A small black dot","Touched","Coming at you","Missing the turn","Relaxed, after a hit","Through a squeeze"],spd:[0,0,5.4,0,0,5.4],draw(s,t,sl=1.3*4.6){
+add({n:45,k:2,name:"The Seven",where:"Tight tunnels on floors 3 and 4, many nests. None on floor 2 (Ric, 7 December 2026).",st:["A small black dot","Touched","Coming at you","Missing the turn","Relaxed, after a hit","Through a squeeze"],spd:[0,0,5.4,0,0,5.4],draw(s,t,sl=1.3*4.6){
  const OUT2=ramp(20,16,15),INK=[[7,7,9],[13,13,16],[34,35,42]],ROCK=ramp(86,78,66);at(0,0);for(const e of[-1,1]){box(0,e*(s===5?1.2:1.42),2.4,s===5?1.02:.5,.01,ROCK);for(let n=-4;n<5;n++){const x=n*.62-(sl%.62);cap(x,e*(s===5?.28:1.0),x+.06,e*1.6,.012,ramp(58,52,44),false)}}
  const pull=s===2,by=pull?Math.sin(sl*2.1)*.07:0;
  const leg=(k,hx,hy,flat)=>{const a=(k/7)*6.283+.3,x0=Math.cos(a)*.1,y0=Math.sin(a)*.1+by,dx=hx-x0,dy=hy-y0,L=Math.hypot(dx,dy)||1,b=(k%2?1:-1)*(flat||.16),kx=x0+dx*.5-dy/L*b,ky=y0+dy*.5+dx/L*b;cap(x0,y0,kx,ky,.03,INK,false);cap(kx,ky,hx,hy,.02,INK,false);oval(kx,ky,.03,.03,INK,false);const e=Math.sign(hy)||1;for(const f of[-.07,0,.07])cap(hx,hy,hx+f,hy+e*.05,.012,INK,false)};
