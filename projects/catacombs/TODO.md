@@ -64,6 +64,12 @@ together"), and **mobs drawn as you**, which was already fixed on 2026-12-03 by 
   (`rise`), not asleep, so the four checks after it fail with it (touch him, one cut, La Voisin's poison); and the White
   Lady's scream does not bring the thing. Not looked into yet: either the ground or the nests changed under the test.
 
+- **The Seven is unfurled and kills you without being touched** (Ric, 2026-12-06): left alone, he is found already
+  open (`rise`) and kills anyone near him. Likely the same thing `walk.test.mjs` sees above.
+- **The Seven's nests: 18 is right** (Ric, 2026-12-06: "fine with only 18 spawns"). Change the test's 26, not the
+  ground.
+- **A dead body stands** (Ric, 2026-12-06): dying, you pause in the standing pose; the body should end up lying on the
+  floor.
 
 - [ ] **The acolyte screams wrong** (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
       super weird … the sound is all fucked up"). That is the acolyte (candles, never attacks). Find which cue played

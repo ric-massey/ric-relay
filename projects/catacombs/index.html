@@ -510,7 +510,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <main id="title"><div class="map"></div><div class="veil"></div><div class="in"><h1>Catacombs</h1><p class="lead"></p>
   <div class="menu"><button class="first" id="tmp">Become a Cataphile</button><button id="tset">Settings</button><button id="tctl">Controls</button></div>
   <p class="hp">Best with headphones, in the dark.</p>
-  <p class="src">The map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
+  <p class="src">The top floor map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu" id="pmenu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
   <div class="panel"><button class="pback" id="pback">← Menu</button><div id="sset"><h3>Settings</h3>
     <label class="row"><span>Sound<small>silent at zero</small></span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Sound volume"></label>
@@ -1160,9 +1160,8 @@ function input() {
   const k = a => held(a) ? 1 : 0, fwd = k("fwd") - k("back"), side = k("right") - k("left");
   let mx = 0, my = 0, pace = k("run") ? "hurry" : k("careful") ? "careful" : "walk", look = null;
   if (ctl.steer === "keys") {   // turning with the keys: Left and Right turn him (frame, `kA`), Forward walks the way he faces
-    /* and the mouse is still followed (Ric, 2026-12-06: "Make sure to keep following the mouse"): moved after the last
-       turn of a key, it turns him to face it, and the keys turn on from there */
-    if (mouse.used && !touch && at && (mouse.at || 0) > kAt) { const x = mouse.x - at.sx, y = mouse.y - at.sy; if (Math.hypot(x, y) > 16) kA = Math.atan2(y, x); }
+    /* and the mouse does not turn him: it used to (2026-12-06, "keep following the mouse"), and later the same day Ric
+       found it a bug ("when switching controls to keyboard the mouse keeps working") */
     look = kA; if (fwd) { mx = Math.cos(kA) * fwd; my = Math.sin(kA) * fwd; } }
   else {
   // the way to the mouse, whichever way he is able to face

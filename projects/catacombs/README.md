@@ -2189,7 +2189,9 @@ winning where the passes differ. Its "As built" says what was measured and what 
   everything in his pack on the floor where he dies, his flashlight with it, switched off with what its batteries had
   left; he keeps only his own papers (`RULES.kept`), the crown's things having gone down already in `crown.died`, the
   weapon in `drop`. Anybody may pick them up, himself included once he has gone in again. Going in, he is given a new
-  flashlight, a kit, chalk, three sets of batteries and 25 matches, as always (`restock`). Things on the floor that had
+  flashlight, a kit, chalk, three sets of batteries and 25 matches (`restock`). Since 2026-12-06 that is the only
+  time anything is topped up besides joining: going up to the surface and back keeps the pack as it was and refills
+  nothing, and a death on the first floor drops nothing and keeps the pack, so neither can duplicate gear. Things on the floor that had
   no drawing now have one (`DROPS` in `draw/person2d.js`: the flashlight, headlamp, batteries, candle, matches,
   lantern, oil and rounds), so a body's things can be seen.
 - **A flashlight is a thing you carry** (same day). His own is still kept on him (`charge`, `lamp`, `torchless`), and

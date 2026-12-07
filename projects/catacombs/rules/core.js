@@ -220,7 +220,7 @@
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
       Object.assign(p, { out: false, way: id, inAt: time, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
-      restock(p); if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
+      if (p.lost) { p.lost = false; restock(p); } if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
     /* Back up into the air, or given up on. */
     function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); events.push({ type: "out", who: p.id, how }); if (crown) crown.out(p, how); }
@@ -309,6 +309,8 @@
        candle burnt down some way, a flask partly full, a lantern with a little oil, a headlamp on part of a set. */
     const more = (what, u) => ({ cross: { left: 1 }, kit: { left: RULES.kit * (.3 + .7 * u) }, matches: { n: 3 + Math.floor(u * 13) }, candle: { left: .35 + .65 * u, lit: false },
       oil: { left: .4 + .6 * u }, lantern: { oil: .4 * u, lit: false }, headlamp: { charge: .2 + .6 * u } })[what] || {};
+    /* Going up and down again tops nothing up (Ric, 2026-12-06: going to the surface was a way to duplicate batteries and
+       gear): restock runs once on joining, and again only after a death below the first floor left his pack down there. */
     /* Going in again: a full kit if he has none with anything left in it (a used-up one is swapped for it, in its own
        place), and chalk if he has none. The pack still holds eight, so what does not fit is
        left at the foot of the shaft where it can be picked up. Nothing is thrown away. */
@@ -416,7 +418,9 @@
       events.push({ type: "hurt", who: p.id, share, from }); p.search = 0; p.into = null; p.act = null;
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) { const k = p.bag.findIndex(t => t.what === "totem"); if (k >= 0) { p.bag.splice(k, 1); p.hp = .01; p.ko = 8; p.vx = p.vy = 0; p.into = null; p.poison = null; events.push({ type: "totem", who: p.id }); return; } }
-      if (p.hp <= 0) { p.hp = 0; drop(p); if (crown) crown.died(p); leaveAll(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id, by: by || null }); }
+      /* Dead on the first floor, he drops nothing and keeps his pack (Ric, 2026-12-06: so a death by the shafts can't be
+         used to duplicate). Deeper, he leaves it all (leaveAll) and is given the car's restock on his next way down (`lost`). */
+      if (p.hp <= 0) { p.hp = 0; if (p.level > 0) { drop(p); leaveAll(p); p.lost = true; } if (crown) crown.died(p); fallen.push(p); p.swing = 0; p.dead = RULES.dead; p.deaths++; p.vx = p.vy = 0; p.busy = false; for (let n = 0; n < 12; n++) bleedAt(p, .08 + rnd() * .16); events.push({ type: "killed", who: p.id, by: by || null }); }
     }
 
     /* Past the middle of the sloping descent you are on the other level. Both
