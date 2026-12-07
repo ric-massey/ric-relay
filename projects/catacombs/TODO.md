@@ -53,23 +53,16 @@ and running about does not stop the game"), **a server made on a computer coming
 together"), and **mobs drawn as you**, which was already fixed on 2026-12-03 by the painter's ring of canvases
 (`person2d.js`) and had stayed on this list.
 
-- **Sounds are never muffled by stone** (found 2026-12-06 while building voices): `sounds.js` `tick` drops a sound's
-  lowpass to 800 Hz when `observedWorld.open(...)` says there is no straight way to it, but the world never hands out
-  `open` (it is inside `create` in `rules/core.js` and not in what `create` returns), so the check is skipped and
-  every sound comes through stone clear. Voices do their own (`clearWay` in `sounds/voice.js`). Fixing it is one word
-  in core.js's return, but it changes how the whole game sounds, so it waits on Ric.
+Fixed 2026-12-06 (Ric: "the seven bugs fix them"): **sounds muffled by stone** (`open` is now in what `create`
+returns, so `sounds.js` lowpasses a sound with no straight way to it); **the Seven unfurled without being touched**
+(a ball woke when a body came within 0.38 m of it, which in a tight way is just walking past; now only a foot on the
+ball itself, 0.26 m); **the nests: 18 on floor 4 is right**, the test now takes it; **a dead body stands** (a dead
+player is drawn lying flat, `person2d.js`).
 
-- **`test/walk.test.mjs` is red on main** (CI, 2026-12-06, before HORROR-2 went in): floor 4 has 18 of the Seven's
-  nests, not 26 (floors 2 and 3 have their 26, `MOBS.seven.many`); the Seven by its nest is found already unfolding
-  (`rise`), not asleep, so the four checks after it fail with it (touch him, one cut, La Voisin's poison); and the White
-  Lady's scream does not bring the thing. Not looked into yet: either the ground or the nests changed under the test.
-
-- **The Seven is unfurled and kills you without being touched** (Ric, 2026-12-06): left alone, he is found already
-  open (`rise`) and kills anyone near him. Likely the same thing `walk.test.mjs` sees above.
-- **The Seven's nests: 18 is right** (Ric, 2026-12-06: "fine with only 18 spawns"). Change the test's 26, not the
-  ground.
-- **A dead body stands** (Ric, 2026-12-06): dying, you pause in the standing pose; the body should end up lying on the
-  floor.
+- **`test/walk.test.mjs` is still red further down** (2026-12-06): the "going in again" pack checks (a used-up kit
+  refilled, what did not fit left at the foot of the shaft, tops up to 3 sets and 25 matches) and "dead, he leaves his
+  pack where he fell" fail, then the test crashes in `pickUp` (core.js 845, `o` undefined). Likely the 2026-12-06
+  "no gear duping by the surface or a first-floor death" change moved under them. Not looked into yet.
 
 - [ ] **The acolyte screams wrong** (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
       super weird … the sound is all fucked up"). That is the acolyte (candles, never attacks). Find which cue played

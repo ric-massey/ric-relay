@@ -1069,7 +1069,7 @@
       if (mobs && s.mobs) mobs.load(s.mobs);
       if (crown) crown.load(s.crown ? JSON.parse(JSON.stringify(s.crown)) : null);
     }
-    return { get game() { return game; }, save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, switched, beamOff, beamOn, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, follow, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { get game() { return game; }, open, save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, switched, beamOff, beamOn, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, follow, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

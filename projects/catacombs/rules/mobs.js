@@ -672,7 +672,7 @@
         m = { id, level: own.level, x: own.x, y: own.y, phase: "sleep", v: 0, dir: 0, t: 0, lost: 0, path: [], think: 0, gait: 0, left: 0, lit: {}, hits: 0 }; state.seven.push(m); }
       if (!nearAny(m.level, m.x, m.y, MOBS.near)) return; m.t += dt; const l = w.levels[m.level];
       if (ball(m)) {   // a ball wakes to nothing but a foot on it, a hand (`poke`) or a blow (`struck`)
-        for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.climb) continue; if (Math.hypot(q.x - m.x, q.y - m.y) < R.body + .13) { wake7(m, q); break; } }
+        for (const q of w.players) { if (q.level !== m.level || q.out || q.dead || q.climb) continue; if (Math.hypot(q.x - m.x, q.y - m.y) < R.body + .01) { wake7(m, q); break; } }   // a foot on the ball itself, not a body brushing past it (Ric, 2026-12-06: "unfurled and kills you without being touched")
         return; }
       // unfolding where it lay: it watches which way you go, and comes when the grace is up
       if (m.phase === "rise") { sight7(m); if (m.t > m.wait) Object.assign(m, { phase: "chase", t: 0, v: 0, think: 0, path: [], went: false }); return; }

@@ -75,7 +75,8 @@
     /* Somebody in the colours they chose: the same drawing with his coat, pack and cap swapped for theirs, and put back
        after, as the cataphiles are (other). The wisp and the Borrowed copy a player whole, so they wear the same. */
     function person(m, R, t, light = 1) {
-      if (m.down > 0) m = { ...m, prone: 1, speed: 0, swing: 0 };   // knocked down by the sledgehammer: flat on the floor
+      if (m.down > 0) m = { ...m, prone: 1, speed: 0, swing: 0 };
+      if (m.dead > 0) m = { ...m, prone: 1, speed: 0, swing: 0, gait: 0, climb: 0, pack: 0, read: 0 };   // dead: lying on the floor, not standing paused (Ric, 2026-12-06: "A dead body stands")   // knocked down by the sledgehammer: flat on the floor
       if (m.read > 0) m = { ...m, up: Math.max(m.up, Math.min(1, m.read * 20)) };       // reading the map he stands square to it, not side on
       /* Going through the pack he stands over it too (2026-12-05). The rules put him side on while the pack is open
          (`busy` sends `up` to 0 in core.js, which is how the light comes down round him), and the dig below only plays
