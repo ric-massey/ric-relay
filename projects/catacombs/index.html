@@ -1029,6 +1029,9 @@ Sounds.setVolume(set.volume); $("volume").value = set.volume;
 $("volume").oninput = e => { set.volume = +e.target.value; Sounds.setVolume(set.volume); saveSet(); };
 const enableSound = () => { Sounds.unlock(); Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(state)); };
 addEventListener("pointerdown", enableSound); addEventListener("keydown", enableSound);
+/* The music plays as the game opens (Ric, 2026-12-06). Where the browser blocks sound until a click or key, the context
+   starts suspended and the first pointerdown/keydown above resumes it. */
+try { enableSound(); } catch (_) {}
 document.addEventListener("visibilitychange", () => { Sounds.active(!document.hidden && ["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state)); });
 addEventListener("pagehide", () => Sounds.stop());
 /* Voices (sounds/voice.js, 2026-12-06, Ric: "Proximity chat on Catacombs.... do it plz"): in a server, the people near
