@@ -805,7 +805,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The wall dead**: knocked down only; now and then a hit leaves a bone, or a skull.
 - **Cataphiles**: 100. Hurt, they run, unless rough and above half. Killed, they drop what they carried, the ones with
   them run or come at you, and **that floor's cataphiles come at you when hit for ten minutes** (`grudge`, saved).
-- **Acolytes**: 100. Hit, one screams and runs. Heard while he listens, he screams and brings the thing **to him
+- **Acolytes (switched off for now)**: 100. Hit, one screams and runs. Heard while he listens, he screams and brings the thing **to him
   first** (`thing.first`), and that once **light burns it instead of driving it off** (`thing.brave`: 25 a second for
   `RULES.braveFor` s, then it is itself again). Killed, 1 to 3 candles and 2 to 10 matches, and his seat is empty an hour.
 - **The hooded men**: 100 each, the rifle once each, as before.
@@ -1002,7 +1002,10 @@ The rest of the second floor that needs no words:
   All numbers chosen. The earlier plan for spoken encounter gossip/directions is retired:
   Ric's later decision (2026-12-01) is that cataphiles mostly ignore you. The pointing gesture above
   describes the current implementation, not a new requirement for spoken directions.
-- **The acolyte** (14): one walks a district in each part of the second floor (`acolyte1` in the lower quarry,
+- **The acolyte** (14), **switched off since 2026-12-07** (`MOBS.acolyte.off`; Ric: "remove the acolytes spawns for now")
+  after a playtester ran into about four of them. Their districts stay reserved so other residents stay in place.
+  Old saves drop their acolytes and let candles they already lit burn out. When enabled, one walks a district in
+  each part of the second floor (`acolyte1` in the lower quarry,
   `acolyte2` in the old workings), in a brown habit with the hood a hole and a tray of candles, lighting a candle in a
   niche every 6 m. Each burns twenty minutes and shrinks, so the trail says how long ago he passed; it goes out
   behind. He hears at two thirds of the usual distances and his eyes are bandaged, so a light means nothing. Heard,

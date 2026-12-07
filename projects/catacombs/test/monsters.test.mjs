@@ -22,6 +22,24 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   ok(/light/i.test(G.thing) && /sound|hear|quiet|noise/i.test(G.thing), `its line on the thing is about light and sound ("${G.thing}")`);
   ok(MB.swallower.keep.includes('map') && MB.swallower.keep.includes('sketchbook') && MB.swallower.keep.includes('notebook') && MB.swallower.keep.includes('guide'), 'the swallower never takes the map, the sketchbook, the notebook or the Cata Guide'); }
 
+/* ---- acolytes are parked while the Crown's encounter mix is tested ---- */
+{ const { g, p, M, MB } = fresh(), seat = M.seat();
+  const districts = Object.entries(seat).filter(([name, own]) => name.startsWith('acolyte') && own);
+  ok(districts.some(([name]) => name.includes('~')), 'acolyte copies keep their districts');
+  for (const [, own] of districts) { Object.assign(p, { x: own.x, y: own.y, level: own.level }); g.tick(1 / 60, {}); }
+  if (MB.acolyte.off) {
+    ok(M.state.acolytes.length === 0 && M.state.niches.length === 0, 'no acolyte spawns in any of its original or copied districts');
+    const [name, own] = districts[0];
+    M.state.acolytes.push({ name, level: own.level, x: own.x, y: own.y });
+    M.state.niches.push({ level: own.level, x: own.x, y: own.y, t: g.time, out: 0 });
+    g.load(g.save());
+    ok(M.state.acolytes.length === 0 && M.state.niches.length === 1, 'loading an old save removes its acolytes and keeps their lit candles');
+    M.state.niches[0].t = g.time - MB.acolyte.burn - 601;
+    g.tick(1 / 60, {});
+    ok(M.state.acolytes.length === 0 && M.state.niches.length === 0, 'old candles expire and acolytes stay gone');
+  }
+}
+
 /* ---- the thing: 500 kept between fights; 100 in one fight drives it off; killed, it is gone for whoever killed it ---- */
 { const { g, p } = fresh(), T = g.thing, q = g.join(), far = g.join(); Object.assign(q, { level: p.level, x: p.x + 1, y: p.y, out: false }); Object.assign(far, { level: 0, x: 0, y: 0, out: false });
   const meet = () => { T.mode = 'gone'; return g.place(p); };

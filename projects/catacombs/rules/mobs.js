@@ -86,7 +86,7 @@
       wants: { bone: 3, skull: 1.2, can: 1, bottle: 1, cells: 1, candle: 1, matches: 1, chalk: .6, kit: .5 } },
     /* 100 health (Ric, 2026-12-02); hit before he has heard you he screams and runs, slowly (`flee` m/s for `fled` s);
        his scream brings the thing, which goes to him first (`doomed` s at most); killed, 1 to 3 candles, 2 to 10 matches */
-    acolyte: { walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30, life: 1, flee: .7, fled: 8, doomed: 25, candles: [1, 3], matches: [2, 10] },
+    acolyte: { off: true, walk: .9, every: 6, burn: 20 * 60, hear: 2 / 3, listen: 30, life: 1, flee: .7, fled: 8, doomed: 25, candles: [1, 3], matches: [2, 10] },
     /* `off` (Ric, 2026-12-06: "remove his spawns from the game for now he is broken"): he never comes, and one
        carried in from an old save is taken away. His seat stays, so every other resident keeps its district. */
     ankou: { off: true, walk: .8, cart: 1.3, turn: [8, 40], look: 3, sees: 10, wait: 10, chase: 2.2, kneel: [30, 60] },
@@ -1086,7 +1086,8 @@
        sound, left out; what it does is not: the thing comes). Kill one and there is one candle on him. ---- */
     function tickAcolytes(dt) {
       const A = MOBS.acolyte, H = MOBS.seven.hear;
-      for (const name of [...seatsOf("acolyte1"), ...seatsOf("acolyte2")]) { const own = seat[name]; if (!own) continue; let m = state.acolytes.find(o => o.name === name);
+      // Keep their districts reserved and let any candles already placed in a saved run burn out.
+      if (!A.off) for (const name of [...seatsOf("acolyte1"), ...seatsOf("acolyte2")]) { const own = seat[name]; if (!own) continue; let m = state.acolytes.find(o => o.name === name);
         if (!m) { if (!comes(own, 160) || (own.dead && w.now() < own.dead)) continue; const at = spotIn(own.level, own.key, own.c, .6, 9, 14 + name.length, own); if (!at) { seat[name] = null; continue; }
           m = { name, level: own.level, key: own.key, x: at.x, y: at.y, dir: 0, phase: "round", t: 0, path: [], gait: 0, lit: 0, hp: A.life }; state.acolytes.push(m); }
         if (!nearAny(m.level, m.x, m.y, MOBS.near)) continue; const l = w.levels[m.level]; m.t += dt;
@@ -2145,6 +2146,7 @@
     const save = () => ({ state, small, seat, claimed, grudge, owned: [...owned], touch: [...touch] });
     function load(s) {
       for (const k of Object.keys(state)) state[k].splice(0, state[k].length, ...(s.state[k] || []));
+      if (MOBS.acolyte.off) state.acolytes.length = 0;
       put(small, s.small); put(seat, s.seat); put(claimed, s.claimed); put(grudge, s.grudge || {});
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
     }

@@ -147,6 +147,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 
 - **Papers are the group's** (`share` in `core.js`, Ric 2026-12-06): one found by anybody is copied into everybody's notebook, same id; never the Borrowed's slip. The dead keep their papers (`RULES.kept`).
 - **The Ankou is switched off** (`MOBS.ankou.off`, 2026-12-06: "he is broken"); his seat stays so other districts don't move.
+- **Acolyte spawns are switched off** (`MOBS.acolyte.off`, 2026-12-07: "remove the acolytes spawns for now"); keep all their district seats so other residents stay where they are.
 - **Nothing is dragged.** A click takes from a search; everything drops down **Use · Drop · Inspect**
   (no Throw there); Inspect never gives a puzzle away. Don't replace the click list with buttons.
 - **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. A letter opens

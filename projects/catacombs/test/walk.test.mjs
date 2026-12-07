@@ -367,8 +367,8 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       for (let k = 0; k < 60; k++) { const x0 = m.x, y0 = m.y; g.tick(1 / 60, {}); p.hp = .15; fast = Math.max(fast, Math.hypot(m.x - x0, m.y - y0) * 60); }
       ok(m.phase === 'chase' && fast > .5 && fast <= top * .86, `badly hurt, you can still outrun him (he ${fast.toFixed(2)} m/s, you ${top.toFixed(2)})`); }
     p.hp = 1; p.x = m.x + 40; run(1); ok(m.phase !== 'chase' && m.calm > g.time, 'and gives up once you are away from him'); }
-  // the acolyte: candles round his round, burning twenty minutes; he hears at two thirds, a light means nothing to him; heard twice, he screams
-  { stand(seat.acolyte1.x, seat.acolyte1.y); run(1); const m = M.state.acolytes.find(o => o.name === 'acolyte1'); ok(m, 'an acolyte walks his district');
+  // the acolyte is switched off for now; keep his patrol and hearing checks for when he comes back
+  if (!MB.acolyte.off) { stand(seat.acolyte1.x, seat.acolyte1.y); run(1); const m = M.state.acolytes.find(o => o.name === 'acolyte1'); ok(m, 'an acolyte walks his district');
     if (m) { stand(m.x + 40, m.y); const n0 = M.state.niches.length;
       // nobody else about: a cataphile left walking his district by the tests above has him stopping to listen; and you
       // keep within sight of him, since past 60 m nobody is stepped (MOBS.near) and he wandered out of it standing still
