@@ -39,6 +39,7 @@ in `COMMANDS` and `EASTER_EGGS.md`, not `help`. `catacombsdebug` opens it with `
   and 4 made again, the build order and the edges
 - [Who is down there](#who-is-down-there): where they are and how often you meet them, every monster as Ric settled it, batches 1 to 6, the operator, the spiritists' table
 - [Playing together](#playing-together-2026-12-01)
+- [Settings and Controls](#settings-and-controls-2026-12-06): keys, mouse, touch and a controller, every one changeable
 - [Sound](#sound)
 - [The map](#the-map) and [why it is like this](#why-it-is-like-this)
 
@@ -182,7 +183,8 @@ All ten suites run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are se
   left. It stops the bleeding too. It says roughly how much is left in words, never a number (`patch`).
 - **Until the pack has been opened once, the game says how** (B, or Pack on a phone), a few seconds in and
   twice more 45 s apart. Remembered in this browser (`catacombs:packed`).
-- **A phone gets Menu, Pack and Light on the screen** (Menu holds Settings), and **the first finger to touch the
+- **A phone gets Menu, Pack and Light on the screen** (Menu holds Settings and Controls; where they sit, how big
+  they are and which hand walks are the player's since 2026-12-06, "Settings and Controls" below), and **the first finger to touch the
   screen decides it is a phone**, whatever the browser said at load (2026-12-03). Ric's phone said it had no touch
   screen, so his thumbs walked him and none of the buttons ever showed (Ric: "Mobile doesn't have a way to open
   maps or backpack or anything"). A mouse click goes back to the keys, for a laptop with a touch screen.
@@ -1586,6 +1588,58 @@ the repo on port 8000 (the service only answers the site and localhost:8000), th
 **A cataphile's headlamp is a beam** (Ric, 2026-12-03: "cata guys in there, their headlamps surround them, it needs to be more like the flashlight"). It was a round light all round him; now it is drawn like a flashlight, a beam the way he faces (`dir`), with only a little spill round him. The rules still count it as the light it was (`lights()` in mobs.js gives it a `head` for drawing and nothing else), so nothing he does or that happens near him changed. The floor shader takes four beams now, players' and cataphiles' together, nearest first.
 
 **Everybody sees everybody's flashlight** (Ric, 2026-12-03: "lights need to be seen by everyone in multiplayer. like my light needs to be seen by the other player"). Candles and lanterns were already shared (`lights()` in core.js lists every player's); the flashlight and headlamp beam was drawn only for your own. Now the floor shader (`draw/view2d.js`, `beam2`) draws the two nearest other players' beams as well, from where they stand and the way they look, at their own power and reach, stopped by the walls between them and the spot, and seen only where you can see. What is in their beam is lit for you too (`bright`), and somebody holding a light on is lit round them. It is drawing only: the rules, saves and lockstep are unchanged.
+
+## Settings and Controls (2026-12-06)
+
+TODO.md "In order" 8, built when Ric asked for it (2026-12-06: "Settings for controls and controls need to be updated
+from catacombs. Most is built in Kondrite. So grab what you need from there. Make it look good for mobile and pc
+please", then "Make sure to keep following the mouse and make it so the controls are editable"). All of it is in
+`index.html`, the page's own, kept in this browser (`catacombs:controls`; the old `catacombs:settings` is unchanged),
+and none of it is the world, an action or saved: every key, click, thumb or button still calls the same functions,
+which go through `act`.
+
+**The menu screen.** On a computer the menu sits beside the page it opens, and the one showing is marked. On a phone,
+or any screen under 760 px wide or 560 px tall (a phone on its side), the page replaces the menu, with **← Menu** (or
+**← Back** from the title) above it, and Esc goes back the same way (`#pause.open`, `narrow()`, `tab`, `shut`). Before,
+a phone showed the menu list and the settings far below it, and on its side barely any of them. The new choices are
+the pills Ric picked on 2026-12-03 ("I don't really like the square boxes"): a dark track with the chosen one lit; a
+key is a keycap; the checkbox and the dropdown match them.
+
+**Controls has four tabs**, the ones KONDRITE's settings page has (`projects/kondrite/game/controls.js`, `input.js`),
+built in this page's type and dark rather than on a canvas. It opens on Touch on a touch screen and Keys elsewhere.
+
+- **Keys.** Every action has two boxes. Click one (or press it with Enter or A), press the key you want: Esc leaves it,
+  Backspace takes it off, and a key another action had is taken from that one and the page says so ("E was Use's. Use
+  has no key now."). Keys are bound by where they are on the keyboard (`e.code`), so W A S D stay put on a French one.
+  Ctrl, Alt and Cmd stay the browser's; Esc (menu) and 1 2 3 (La Voisin's bottles) cannot be moved. Pack keeps Tab as
+  its second key, and inside the pack Tab still goes from thing to thing. The E prompts, "Press B" and "Press Q" name
+  whatever key is bound now (`kn`, `withKey`), so "E: look at the wall" reads the same until somebody moves Use.
+- **Turn with the mouse, or the keys.** The mouse is the default and stays it. **Turn with the keys** is for a laptop
+  with no mouse (Ric, 2026-12-02: "space or the up arrow to go forward and the arrows to turn"): Left and Right turn
+  him at 2.6 rad/s, under the rules' own 3.5, and Forward walks the way he faces (`kA` in `frame` and `input`). **The
+  mouse is still followed** in that mode: moved after the last key turn, it turns him to face it and the keys turn on
+  from there (Ric: "Make sure to keep following the mouse").
+- **Mouse.** Left, right and middle click each do what you pick: light, swing, use, pack, map, chalk, throw, lay down
+  or nothing (`ctl.mouse`). Light and Swing are where they always were.
+- **Touch.** Buttons on the screen: Automatic (the first finger, as before) or Always. Walking: **Anywhere** (the stick
+  is wherever the thumb lands on its half, as before) or **In one place** (a stick that stays on the screen; put the
+  thumb on it). Four sizes (`--u`, which every button's place grows with, so a bigger one never lands on its
+  neighbour). Left-handed walks with the right thumb, looks with the left, and mirrors the buttons. **Move the
+  buttons** puts the real buttons up over the dark at their real size, to be dragged anywhere (`arrange`); a dragged
+  one keeps its place as a share of the screen, separately for the phone held upright and on its side, and an
+  undragged one sits where the stylesheet puts it. Nothing is ever placed half off the screen. The walking stick now
+  has a knob that follows the thumb. On a short screen Chalk sits beside Swing: on its side it used to cover Light.
+- **Controller.** A gamepad on the standard layout, read once a frame (`readPad`). The left stick walks (all the way
+  runs) and the right looks, or the other way round (**Sticks**); every button can be changed as the keys can: press
+  A on a box, then the button you want. Defaults: A use, RT swing, LT light, Y pack, X chalk, RB throw, D-pad down lay,
+  D-pad up or View map, Start menu, LB carefully, L3 (the left stick pressed in) run. In every menu, the pack, a paper or the bottles,
+  the D-pad or stick moves the keyboard's focus to the nearest thing that way, A presses it and B is Esc; those three
+  stay put whatever is bound, so nobody binds their way out of a menu, and with nothing bound to the menu Start still
+  opens it. The tab names the controller and what is being pressed; the browser shows none until a button has been
+  pressed. Moving the mouse takes the facing back from a controller.
+
+`test/page.test.mjs` holds a moved key working where it went and not where it was, turning with the keys without
+walking, wrongly saved controls being ignored, and a moved controller button.
 
 ## Sound
 

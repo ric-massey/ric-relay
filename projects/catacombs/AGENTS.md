@@ -160,6 +160,16 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   networking, sound and damage go on.**
 - Stamina: only sprinting spends `p.wind`, and `topSpeed` follows it so the 85% rule holds; a small grey bar over your own head; no breathing.
 
+## Settings and Controls (README, "Settings and Controls")
+
+- **Every key, click, thumb and controller button goes through the bindings** (`ctl` in `index.html`, saved as
+  `catacombs:controls`) **and then the same functions** (`lamp`, `use`, `swing`, `pull`…), so through `act`. Never test
+  a raw `e.code` or button number for a game action again; the page's prompts name the bound key (`kn`, `withKey`).
+- **Facing the mouse is the default, and the mouse is followed even when turning with the keys** (Ric, 2026-12-06:
+  "Make sure to keep following the mouse"): don't make a mode that stops it.
+- Esc, the bottles' 1 2 3, and a controller's D-pad, A and B in menus are fixed, so nobody binds their way out of a menu.
+- On a screen under 760 px wide or 560 px tall, Settings and Controls replace the menu (`#pause.open`); keep that.
+
 ## Sound (README, "Making and checking sounds")
 
 - AI-generated sounds are allowed here, "not synth", with **long, detailed prompts.** Generated takes

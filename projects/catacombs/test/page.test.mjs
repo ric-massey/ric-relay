@@ -18,7 +18,7 @@ function El() {
     getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) };
   return e;
 }
-function page(realScreens = false) {
+function page(realScreens = false, opt = {}) {
   const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks, draws = 0;
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
   const root = El(); root.requestFullscreen = () => Promise.resolve();
@@ -26,7 +26,7 @@ function page(realScreens = false) {
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {} };
   let crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
   const screenRoot = {}; if (realScreens) new Function('self', 'document', readFileSync(at('draw/crown.js'), 'utf8'))(screenRoot, document);
-  const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} }, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
+  const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: k => (opt.store || {})[k] ?? null, setItem: (k, v) => { if (opt.store) opt.store[k] = v; } }, navigator: opt.navigator, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
     CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
     CatacombsCrownScreens: (el, h) => { if (realScreens) crownScreens = screenRoot.CatacombsCrownScreens(el, h); return crownScreens; } };
@@ -35,10 +35,10 @@ function page(realScreens = false) {
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
   const G = env.self.CATACOMBS, enter = () => { G.choose('Choose where to go in.'); run(1.2);   // a world of its own, as the title runs behind it: there is no single player button (2026-12-04)
     hooks.enter(G.world.entrances[0].id); run(2.8); };
-  const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; };
+  const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; }, keyUp = code => (on.keyup || []).forEach(f => f({ code }));
   const lands = type => { if (type === 'touch') (on.touchstart || []).forEach(f => f({ target: {} })); (on.pointerdown || []).forEach(f => f({ pointerType: type === 'tap' ? 'mouse' : type, target: {}, preventDefault() {} })); };
   const finger = () => (on.touchstart || []).forEach(f => f({ target: {} }));
-  return { draws: () => draws, screens: crownScreens, body: document.body, finger, lands, key, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
+  return { draws: () => draws, screens: crownScreens, body: document.body, finger, lands, key, keyUp, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
 }
 
 // A carried map stops drawing the cave, without pausing time, multiplayer actions or damage (Ric, 2026-12-04).
@@ -335,4 +335,19 @@ function pack(reduced = true, model = null, extra = {}) {
 { const ix = readFileSync(at('index.html'), 'utf8'), b = ix.match(/<button[^>]*id="tmp"[^>]*>([^<]*)</);
   ok(!/id="go"/.test(ix) && !ix.includes('>Go in after him<'), 'there is no single player button');
   ok(b && b[1] === 'Become a Cataphile' && !/id="tmp"[^>]*hidden/.test(b[0]), 'Become a Cataphile is on the title from the first paint'); }
+
+/* ---- the controls are this browser's to change (Controls, 2026-12-06; Ric: "make it so the controls are editable"):
+   a key moved to another action works there and not where it was; turning with the keys turns without walking; a saved
+   setting that is not one is ignored; and a controller's bound button calls what the key would */
+{ const store = { 'catacombs:controls': JSON.stringify({ keys: { pack: ['KeyP', null] } }) }, g = page(false, { store }); g.enter(); g.G.world.me.climb = 0;
+  g.key('KeyB'); ok(!g.papers.showing, 'with the pack moved to P, B no longer opens it'); g.key('KeyP'); ok(g.papers.showing === 'pack', 'and P does'); g.key('KeyP'); ok(!g.papers.showing, 'and P puts it away'); }
+{ const store = { 'catacombs:controls': JSON.stringify({ steer: 'keys' }) }, g = page(false, { store }); g.enter(); const p = g.G.world.me; p.climb = 0; g.run(.3);
+  const x = p.x, y = p.y, l = p.look; g.key('ArrowLeft'); g.run(.5); g.keyUp('ArrowLeft'); g.run(.3);
+  ok(Math.abs(Math.atan2(Math.sin(p.look - l), Math.cos(p.look - l))) > .6 && Math.hypot(p.x - x, p.y - y) < .05, 'turning with the keys, the left arrow turns him and does not walk him'); }
+{ const store = { 'catacombs:controls': JSON.stringify({ keys: { pack: ['Escape', 7], fwd: 'KeyW' }, pad: { pack: [99, null] }, size: 9, pos: { tall: { tp: [4, 0] } } }) }, g = page(false, { store }); g.enter(); g.G.world.me.climb = 0;
+  g.key('KeyB'); ok(g.papers.showing === 'pack', 'controls saved wrong are ignored, and the keys are where they started'); }
+{ const pad = { id: 'Pad (STANDARD GAMEPAD)', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  const store = { 'catacombs:controls': JSON.stringify({ pad: { pack: [2, null] } }) }, g = page(false, { store, navigator: { getGamepads: () => [pad] } }); g.enter(); g.G.world.me.climb = 0; g.$('bottles').hidden = true; g.run(.1);
+  pad.buttons[3] = { pressed: true, value: 1 }; g.run(.1); pad.buttons[3] = { pressed: false, value: 0 }; g.run(.1); ok(!g.papers.showing, 'a controller with the pack moved off Y: Y does nothing');
+  pad.buttons[2] = { pressed: true, value: 1 }; g.run(.1); pad.buttons[2] = { pressed: false, value: 0 }; g.run(.1); ok(g.papers.showing === 'pack', 'and X opens it'); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');

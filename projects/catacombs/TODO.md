@@ -392,7 +392,13 @@ player run playable early, even with placeholder notes, and play it, so the rest
    player, read, write in, light or put out, reload), and which items have which.
 7. ~~**Stamina.**~~ Done 2026-12-03: 5 s of sprint, 2 s before it starts coming back, 12 s to fill, usable while it
    fills; a small grey bar over your head, no breathing (README, "Stamina, dying, and the eraser").
-8. **Phone, computer, and the settings to change them.** Once moving, holding and stamina are settled: what each
+8. **Phone, computer, and the settings to change them.** **The controls page is built** (2026-12-06, Ric: "Settings
+   for controls and controls need to be updated ... grab what you need from [KONDRITE]", "make it so the controls are
+   editable"): Keys, Mouse, Touch and Controller tabs, every key, mouse button and controller button changeable,
+   turning with the keys while the mouse is still followed, the touch buttons dragged where you want them, a stick in
+   one place, sizes and left-handed, and Settings and Controls as a page of their own on a phone. README, "Settings and
+   Controls". Still open below: going through every other screen on a phone, first person, and speed on a phone.
+   The rest of the item as it was: Once moving, holding and stamina are settled: what each
    must do the same and what may differ, then going through every screen and action on a phone. Is first person a
    computer-only later step? **And a controls page** (Ric, 2026-12-02: "we need to be able to change settings too"):
    on a computer, keys you can change, and other ways to move for people on a laptop without a mouse (Ric's examples:
