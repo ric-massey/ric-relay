@@ -14,10 +14,14 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   (or PIL). Starfield's real visual is in `fly.html`, not its text `index.html`; its FTL
   gears throw a milestone banner, so shoot it in the default thruster gear. Don't replace
   this art with CSS gradients or menu screenshots.
-- **Game clips.** Each cover also has a looping `assets/games/<game>.webm` — the featured
-  game autoplays it (muted, looping), the others play on hover; both fall back to the `.jpg`
-  poster and neither autoplays under `prefers-reduced-motion` (small inline script at the
-  foot of `gaming.html`). These clips were recorded **in the browser**
+  **Catacombs is the exception** (Ric, 2026-12-07). Its cover and clip use the title
+  screen's flashlight searching across the map, with the title controls out of frame.
+  Guide the light along an uneven, looping path with a few slow turns and reversals
+  so it looks like someone searching with a flashlight (Ric, 2026-12-07).
+- **Game clips.** Each original game has a looping `assets/games/<game>.webm`. KONDRITE
+  autoplays when in view, muted, and the other originals play on hover or focus. All fall
+  back to the `.jpg` poster under `prefers-reduced-motion` (small inline script at the foot
+  of `gaming.html`). These clips were recorded **in the browser**
   by driving the game over CDP (as above), then `canvas.captureStream(30)` →
   `MediaRecorder('video/webm')`, collecting the blob and pulling it out as base64 (chunk it
   — a multi-MB `returnByValue` comes back `undefined`). The `.jpg` poster for each is a

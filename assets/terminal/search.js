@@ -472,7 +472,8 @@
         sub: [r.year, r.director, r.status === "watchlist" ? "on the watchlist" : "watched"].filter(Boolean).join(" · "),
         tags: "film movie", keys: [(r.genres || []).join(" "), r.status === "watchlist" ? "queue watchlist" : "watched", (r.cast || []).slice(0, 8).join(" · ")],
         text: r.overview || "",
-        href: `entertainment-library.html#q=${encodeURIComponent(r.title)}`, keep: true,
+        href: r.id ? `entertainment-library.html#film=${encodeURIComponent(r.id)}`
+          : `entertainment-library.html#q=${encodeURIComponent(r.title)}`, keep: true,
       }));
     },
     cs(D) {

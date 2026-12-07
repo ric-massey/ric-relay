@@ -37,18 +37,12 @@ nobody had linked was a page nobody could find.
   typographic: a screenshot of a page that is mostly prose is just small grey text. The
   scrim starts a third of the way down rather than at the top edge, because a flat
   darkening turned the game covers into black rectangles.
-- **A first visit does not get the family's ranking.** `/popular` is the order *this
-  browser* last saw, and a stranger has none — so the front door used to fall back to the
-  order measured off Ric's family, which opens a stranger on a forecast for a place the
-  site does not know. With no saved order the feed now opens on a **Start here** shelf of
-  three: an explainer, a game and Weather (`FIRST_VISIT` in `index.html`). It lasts one
-  page load, because the `/popular` fetch saves its answer as soon as it lands. The three
-  still appear in their own shelves below, and the shelf is **excluded from `RANKED`** —
-  including it put Weather in the phone bar twice and asked `ICON` for a `start` icon
-  that does not exist.
+- **Start here** always offers Climbing, The Arcade and Exploration on the front door
+  (Ric, 2026-12-07). The recent additions above them come from the public features in
+  `latest.js`, and the room directory below lists the main rooms in fixed groups.
 - **`about` is a command and a line in the front door's foot.** Every page assumed you
   already knew whose site this was. `CONTACT` in `terminal.html` is the one value to fill
   in; **while it is empty the contact line is left off entirely** rather than printing a
   placeholder. An address goes in that constant *and* in the front door's foot — keep the
-  two the same. `about` is in `HELP`, `visibleCommands` and `COMMANDS`, as
-  `terminal-shell.mjs` requires.
+  two the same. Ric asked to leave the build details out of the footer (2026-12-07).
+  `about` is in `HELP`, `visibleCommands` and `COMMANDS`, as `terminal-shell.mjs` requires.

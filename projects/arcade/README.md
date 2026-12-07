@@ -1,7 +1,7 @@
 # Arcade browser games
 
-Nine separate pages, each directly linked from `gaming.html`, the front door and
-the terminal. No collection name or intermediate launcher. The runtime stays here
+Nine separate pages, each directly linked from `gaming.html` and the terminal.
+The runtime stays here
 so fixes to shared rules and score submission apply to every game without copies.
 
 Originally added 2026-11-13 for Ric’s request for Solitaire, Tic-tac-toe, Chess,
@@ -67,10 +67,9 @@ The improvement list this pass came from, with what is left, is `TODO.md`.
 ## Where they sit
 
 Ric, 2026-11-14: "I want those games but I want it in arcade. Next to the games that
-I have made." On `gaming.html` the nine come **after** Ric's own games — KONDRITE's
-hero, then the three betas — as a shelf in that page's own design (its eyebrow, rule,
-lead and numbered cards, 04–12), not a separate catalogue above everything.
-`test/pages.test.cjs` holds the order.
+I have made." In `gaming.html`, KONDRITE leads. Catacombs, Starfield, FARLIGHT
+and Interstate 40 follow, then the nine classics. `test/pages.test.cjs` holds the order.
+On 2026-12-07 Ric made the Arcade the home-page door to all fourteen games.
 
 From the terminal, typing a game's name opens it — `chess`, `tic tac toe`,
 `mine sweeper`, `noughts and crosses`, `worlde`. `arcade`, `games` and `classics`
@@ -125,10 +124,9 @@ node --test projects/arcade/test/engine.test.cjs projects/arcade/test/pages.test
 node .github/checks.mjs
 ```
 
-Every game has `assets/games/<game>.jpg`, captured from its real page after
-trusted clicks/keys, and `assets/frontdoor/thumbs/<game>.jpg`. Capture actual gameplay,
-not the Start overlay or a style menu. The front door draws from the real rule engines
-through `ArcadePreview.draw`; it does not iframe the pages or load the word dictionary.
+Every classic has `assets/games/<game>.jpg`, captured from active gameplay after trusted
+clicks or keystrokes. The standalone `ArcadePreview.draw` renderer draws from the same
+rule engines.
 
 ## Visual styles
 

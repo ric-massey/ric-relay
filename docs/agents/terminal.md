@@ -21,6 +21,8 @@ touched (at once in the front door's hidden frame). Rules that keep it honest:
   turns one red, find out what took its place before touching the case.
 - **Nothing private goes in.** It indexes only files the site already serves publicly;
   don't feed it the Worker's signed-in data, the Garmin export or anything behind a gate.
+- Film results open the library's detail dialog using the saved film ID in `#film=`.
+  Keep the old `#q=` links as library filters for links already shared.
 - Typing something that isn't a command searches for it, after a one-edit near miss of a
   real command (`lss` → `ls`) has been offered instead. Numbers open results.
 

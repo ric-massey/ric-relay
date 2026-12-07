@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Arcade — playable games</title>
-  <meta name="description" content="A small arcade of playable games — vector combat, a relativistic rocket, a momentum prototype and Interstate 40 as an arcade cabinet — and nine classics with scoreboards: Solitaire, Chess, Wordle, Sudoku, Minesweeper, Tetris, Checkers, Snake and Tic-tac-toe.">
+  <meta name="description" content="Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#141414">
   <meta property="og:type" content="website">
@@ -396,6 +396,7 @@
       padding: clamp(2.5rem, 5vw, 4.5rem) 0;
     }
     .row + .row { border-top: 1px solid var(--line); }
+    #catacombs { scroll-margin-top: 7rem; }
     .row .art {
       position: relative;
       aspect-ratio: 16 / 10;
@@ -521,7 +522,7 @@
   <script src="assets/visit.js" defer></script>
 </head>
 <body>
-  <div class="strip">Thirteen games · No installs, no accounts · <b>Everything plays in the browser</b></div>
+  <div class="strip">Fourteen games · No installs, no accounts · <b>Everything plays in the browser</b></div>
 
   <div class="barwrap" id="barwrap">
     <header class="bar">
@@ -536,7 +537,6 @@
         <a href="weather.html">weather</a>
         <a href="exploration.html">exploration</a>
         <span class="here" aria-current="page">gaming</span>
-        <a href="captures.html">captures</a>
         <a href="entertainment.html">entertainment</a>
       </nav>
     </header>
@@ -564,12 +564,28 @@
       <div class="lead centered up">
         <span class="eyebrow">Also in the arcade</span>
         <span class="rule"></span>
-        <h2>Three more of mine, in beta</h2>
+        <h2>Four more of mine, in beta</h2>
         <p>Built to be played rather than finished. Open one and it runs — no launcher,
           nothing to install. Same as the one above.</p>
       </div>
 
-      <article class="row up wipe">
+      <article class="row up wipe" id="catacombs">
+        <div class="art">
+          <span class="status">Beta</span>
+          <video class="clip" muted loop playsinline preload="none" poster="assets/games/catacombs.jpg" aria-hidden="true">
+            <source src="assets/games/catacombs.webm" type="video/webm">
+          </video>
+        </div>
+        <div class="say">
+          <span class="eyebrow">01 — Catacombs</span>
+          <span class="rule"></span>
+          <h2>Under Paris by flashlight</h2>
+          <p>Follow the clues to the King’s Crown. Host or join an online game for up to five players.</p>
+          <a class="btn" href="projects/catacombs/index.html">Play Catacombs</a>
+        </div>
+      </article>
+
+      <article class="row flip up wipe">
         <div class="art">
           <span class="status">Beta</span>
           <video class="clip" muted loop playsinline preload="none" poster="assets/games/starfield.jpg" aria-hidden="true">
@@ -577,7 +593,7 @@
           </video>
         </div>
         <div class="say">
-          <span class="eyebrow">01 — Starfield</span>
+          <span class="eyebrow">02 — Starfield</span>
           <span class="rule"></span>
           <h2>A rocket at lightspeed</h2>
           <p>A relativistic rocket through the real star catalogue. Fly near lightspeed and
@@ -586,7 +602,7 @@
         </div>
       </article>
 
-      <article class="row flip up wipe">
+      <article class="row up wipe">
         <div class="art">
           <span class="status">Beta</span>
           <video class="clip" muted loop playsinline preload="none" poster="assets/games/farlight.jpg" aria-hidden="true">
@@ -594,7 +610,7 @@
           </video>
         </div>
         <div class="say">
-          <span class="eyebrow">02 — Farlight</span>
+          <span class="eyebrow">03 — Farlight</span>
           <span class="rule"></span>
           <h2>All momentum, all feel</h2>
           <p>Dive the slope, launch, tilt to land flat and keep your speed. There is no score
@@ -603,7 +619,7 @@
         </div>
       </article>
 
-      <article class="row up wipe">
+      <article class="row flip up wipe">
         <div class="art">
           <span class="status">Beta</span>
           <video class="clip" muted loop playsinline preload="none" poster="assets/games/offramp.jpg" aria-hidden="true">
@@ -611,7 +627,7 @@
           </video>
         </div>
         <div class="say">
-          <span class="eyebrow">03 — Offramp</span>
+          <span class="eyebrow">04 — Offramp</span>
           <span class="rule"></span>
           <h2>Interstate 40, exit to exit</h2>
           <p>The real Interstate 40 as an arcade cabinet — 2,551 miles, with the exits where
@@ -633,55 +649,55 @@
       <div class="cabs">
         <a class="cab up" href="projects/solitaire/index.html">
           <span class="cab-art"><img src="assets/games/solitaire.jpg" alt="Solitaire in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">04 — Solitaire</span>
+          <span class="eyebrow">05 — Solitaire</span>
           <h3>Solitaire</h3>
           <p>Draw one. Find your rhythm.</p>
         </a>
         <a class="cab up" href="projects/tictactoe/index.html">
           <span class="cab-art"><img src="assets/games/tictactoe.jpg" alt="Tic-tac-toe in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">05 — Tic-tac-toe</span>
+          <span class="eyebrow">06 — Tic-tac-toe</span>
           <h3>Tic-tac-toe</h3>
           <p>Three in a row, friend or computer.</p>
         </a>
         <a class="cab up" href="projects/chess/index.html">
           <span class="cab-art"><img src="assets/games/chess.jpg" alt="Chess in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">06 — Chess</span>
+          <span class="eyebrow">07 — Chess</span>
           <h3>Chess</h3>
           <p>A quiet match, alone or together.</p>
         </a>
         <a class="cab up" href="projects/wordle/index.html">
           <span class="cab-art"><img src="assets/games/wordle.jpg" alt="Wordle in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">07 — Wordle</span>
+          <span class="eyebrow">08 — Wordle</span>
           <h3>Wordle</h3>
           <p>A daily word and unlimited practice.</p>
         </a>
         <a class="cab up" href="projects/sudoku/index.html">
           <span class="cab-art"><img src="assets/games/sudoku.jpg" alt="Sudoku in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">08 — Sudoku</span>
+          <span class="eyebrow">09 — Sudoku</span>
           <h3>Sudoku</h3>
           <p>One solution. Three difficulties.</p>
         </a>
         <a class="cab up" href="projects/minesweeper/index.html">
           <span class="cab-art"><img src="assets/games/minesweeper.jpg" alt="Minesweeper in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">09 — Minesweeper</span>
+          <span class="eyebrow">10 — Minesweeper</span>
           <h3>Minesweeper</h3>
           <p>Clear the field. Beat your best time.</p>
         </a>
         <a class="cab up" href="projects/tetris/index.html">
           <span class="cab-art"><img src="assets/games/tetris.jpg" alt="Tetris in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">10 — Tetris</span>
+          <span class="eyebrow">11 — Tetris</span>
           <h3>Tetris</h3>
           <p>Seven shapes. One more line.</p>
         </a>
         <a class="cab up" href="projects/checkers/index.html">
           <span class="cab-art"><img src="assets/games/checkers.jpg" alt="Checkers in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">11 — Checkers</span>
+          <span class="eyebrow">12 — Checkers</span>
           <h3>Checkers</h3>
           <p>Forced jumps and hard choices.</p>
         </a>
         <a class="cab up" href="projects/snake/index.html">
           <span class="cab-art"><img src="assets/games/snake.jpg" alt="Snake in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">12 — Snake</span>
+          <span class="eyebrow">13 — Snake</span>
           <h3>Snake</h3>
           <p>Eat. Grow. Chase the high score.</p>
         </a>

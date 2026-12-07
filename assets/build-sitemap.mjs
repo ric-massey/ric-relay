@@ -44,7 +44,7 @@ const EXCLUDE = [
   [/^projects\/crossfire\//, 'a redirect to KONDRITE'],
   [/^projects\/climbing\/add(-route)?\.html$/, "Ric's logging forms"],
   [/^projects\/kondrite\/sounds\//, "Ric's listening booth"],
-  [/^projects\/catacombs\//, 'a game being built, unlisted (its README)'],
+  [/^projects\/catacombs\//, 'the game is still in development and keeps noindex (its README)'],
   /* The rooms that are unlisted because they are thin (AGENTS.md, "The menu
      system"). Keeping them out of the navs and then handing them to a search
      engine would be advertising the unfinished work the rule exists to not

@@ -478,10 +478,10 @@ type Sydney's cat's name for a surprise!</div>
   <script src="projects/climbing/climb-vocab.js?v=2"></script>
   <script src="projects/climbing/climb-parse.js?v=2"></script>
   <script src="projects/climbing/web-trips.js?v=4"></script>
-  <script src="latest.js?v=2"></script>
+  <script src="latest.js?v=3"></script>
   <!-- the search engine and its list of every public page -->
-  <script src="assets/terminal/search.js?v=1"></script>
-  <script src="assets/terminal/pages.js?v=1"></script>
+  <script src="assets/terminal/search.js?v=2"></script>
+  <script src="assets/terminal/pages.js?v=2"></script>
   <script>
     // ─── boot sequence ───────────────────────────────────
     const BOOT_LINES = [
@@ -578,7 +578,7 @@ type Sydney's cat's name for a surprise!</div>
       { name: "exploration",   href: "exploration.html",   hue: "--flash-exploration",   desc: "space · physics · science",               listed: true },
       { name: "gaming",        href: "gaming.html",        hue: "--flash-gaming",        desc: "games · launches · playable builds",      listed: true },
       { name: "workbench",     href: "workbench.html",     hue: "--flash-workbench",     desc: "random projects · ideas · hobbies",       listed: false },
-      { name: "captures",      href: "captures.html",      hue: "--flash-captures",      desc: "photographs",                             listed: true },
+      { name: "captures",      href: "captures.html",      hue: "--flash-captures",      desc: "photographs",                             listed: false },
       { name: "entertainment", href: "entertainment.html", hue: "--flash-entertainment", desc: "films · shows · what is queued up",       listed: true },
       { name: "log",           href: "log.html",           hue: "--flash-log",           desc: "notes · theories · written",              listed: false },
       { name: "map",           href: "map.html",           hue: "--flash-map",           desc: "crew access only · ATLAS, the private map", listed: false },
@@ -606,7 +606,7 @@ type Sydney's cat's name for a surprise!</div>
     const PAGES = Object.fromEntries(ROOMS.map((room) => [room.name, room.href]));
     // What someone types when they aren't thinking in room names: the page is
     // called /training, but the thing they came for is the run.
-    const PAGE_ALIASES = { mind: "psyche", run: "training", cs2: "cs", "counter-strike": "cs", valorant: "val", wx: "weather", forecast: "weather", radar: "weather", rain: "weather", arcade: "gaming", games: "gaming", classics: "gaming" };
+    const PAGE_ALIASES = { photos: "captures", mind: "psyche", run: "training", cs2: "cs", "counter-strike": "cs", valorant: "val", wx: "weather", forecast: "weather", radar: "weather", rain: "weather", arcade: "gaming", games: "gaming", classics: "gaming" };
 
     // render the front-door directory from the same list
     (() => {
@@ -701,6 +701,11 @@ type Sydney's cat's name for a surprise!</div>
         href: "projects/kondrite/index.html",
       },
       {
+        command: "catacombs", aliases: ["catacomb"], room: "gaming",
+        title: "Catacombs", description: "multiplayer horror in the tunnels under Paris",
+        href: "projects/catacombs/index.html",
+      },
+      {
         command: "speed", aliases: ["time", "dilation", "twins", "how-speed-affects-time"],
         room: "exploration",
         title: "How Speed Affects Time", description: "one slider, two clocks, the real sky",
@@ -710,7 +715,7 @@ type Sydney's cat's name for a surprise!</div>
         /* World Builder held both sandboxes until 2026-11-25, when Ric split
            them into two projects. The People one kept the folder, so it keeps
            `worlds` and the old names; "physics" is the universe's, below. */
-        command: "people", aliases: ["people-sandbox", "peoplesandbox", "worlds", "world-builder", "worldbuilder", "builder", "civilization"],
+        command: "people", aliases: ["people sim", "people-sim", "people-sandbox", "peoplesandbox", "worlds", "world-builder", "worldbuilder", "builder", "civilization"],
         room: "exploration",
         title: "People Sandbox", description: "hundreds of people who farm, trade, talk and grow old, under rules you set",
         href: "projects/world-builder/index.html",
@@ -1160,13 +1165,6 @@ type Sydney's cat's name for a surprise!</div>
         setTimeout(() => goTo("projects/kondrite/sounds/listen.html"), 450);
         return "patching audio feed ...\nKONDRITE listening booth: every sound, what it is for, and a button to hear it.";
       },
-      // The catacombs game being built (projects/catacombs/). Still unlisted: no room card, not in PROJECTS or the
-      // search. Typing its name is the way in (Ric, 2026-12-01: "Make it so you type catacombs and it pops up").
-      catacombs: () => {
-        setTimeout(() => goTo("projects/catacombs/index.html"), 650);
-        return "lifting the cover ...\nit's a long way down.";
-      },
-      catacomb: () => COMMANDS.catacombs(),
       // The same game with ?debug on, which numbers everyone the world holds near you (Ric, 2026-12-02: "make it so
       // its the page when i type catacombsdebug in the terminal").
       catacombsdebug: () => {

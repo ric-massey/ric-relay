@@ -14,8 +14,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   before anything runs, and `lab.html` is a redirect. Terminal: `people` (or `worlds`) opens People;
   `physics-sandbox` (or `chemistry`, `lab`) opens Physics, since `physics` belongs to the universe.
 - **It is its own code and shares nothing with KONDRITE.**
-- **Not on the front door or in `latest.js` yet.** It waits on Ric having looked at it; when it goes
-  it needs a `POSTS` entry, a shelf and a picture.
+- **Linked from Exploration** (Ric, 2026-12-07). Keep the front-door
+  feature preview on a running world: start with a wide map, then zoom into a village.
 - **`TODO.md` is the order of work.** "Work on N" means item N done the whole way through its "How to
   do an item": research written into the file, Ric's questions asked, measured before and after, a
   bug hunt in the new code, docs, item ticked. **One item a session; never half-finish one.** Items

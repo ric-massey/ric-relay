@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>RIC//NET — Ric Massey's own internet</title>
   <!-- the front door: home since 2026-10-17, a portal since 2026-10-30 — the
-       quick stats, the room people use most, today's game, tonight's film,
-       and every room by subject, most used first (AGENTS.md, "The front
-       door"). The terminal is terminal.html. -->
-  <meta name="description" content="Ric Massey's own internet — games you can play, space you can explore, climbing, training, photos, and Orrin.">
+       quick stats, three recent public additions,
+       and the main rooms by subject (docs/agents/frontdoor.md). The terminal is terminal.html. -->
+  <meta name="description" content="Ric Massey's own internet — games you can play, space you can explore, climbing, training, and Orrin.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="RIC//NET — Ric Massey's own internet">
-  <meta property="og:description" content="Games you can play, space you can explore, climbing, training, photos, and Orrin.">
+  <meta property="og:description" content="Games you can play, space you can explore, climbing, training, and Orrin.">
   <meta property="og:url" content="https://ricmassey.com/">
   <meta property="og:image" content="https://ricmassey.com/assets/og-terminal.png">
   <meta property="og:image:width" content="1200">
@@ -21,6 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://ricmassey.com/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0c0e'/><polygon points='50,12 90,86 10,86' fill='none' stroke='%23eceef2' stroke-width='7'/><polygon points='50,50 63,76 37,76' fill='%237b3cff'/></svg>">
+  <link rel="stylesheet" href="assets/climbing/fonts.css">
   <script>
     /* Night or day, chosen before first paint so the page never flashes the
        wrong one. A visitor's own pick wins; otherwise their OS decides. */
@@ -28,6 +28,14 @@
     try { const t = localStorage.getItem("frontdoor-theme"); if (t === "day" || t === "night") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
   <style>
+    /* Load the same local faces used in the featured rooms. */
+    @font-face { font-family: "UnifrakturMaguntia"; src: url(projects/catacombs/fonts/UnifrakturMaguntia-Book.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Jacques Francois"; src: url(projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Alegreya"; src: url(assets/people/fonts/alegreya.woff2) format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; size-adjust: 106%; }
+    @font-face { font-family: "Alegreya Sans"; src: url(assets/people/fonts/alegreya-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; size-adjust: 108%; }
+    @font-face { font-family: "Poppins"; src: url(assets/gaming/fonts/poppins-400-latin.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Poppins"; src: url(assets/gaming/fonts/poppins-600-latin.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
     /* The front door is a feed of rooms, and every room is torn from its own
        paper: Counter-Strike's steel, the cinema's black and gold, the climbing
        log's cream, the darkroom's red, the terminal's amber. Each post tears
@@ -171,7 +179,7 @@
     .gl { display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; min-height: 48px; padding: 0 clamp(16px, 2vw, 28px); border-left: 1px solid var(--line); color: var(--ink); text-decoration: none; min-width: 0; }
     .gl:first-child { padding-left: 0; border-left: 0; }
     .gl-k { font: 400 13px var(--sans); color: var(--muted); }
-    .gl-k b { font-weight: 600; color: var(--magenta); margin-left: 6px; }
+    .gl-k b { font-weight: 600; color: light-dark(#a20d50, #ff65a4); margin-left: 6px; }
     /* A long name takes a second line and the age follows it; nothing here is
        cut to an ellipsis unless it runs past three lines. On one line, "Find
        something to watch" read "Find somethin…" on a desktop and a phone
@@ -184,76 +192,44 @@
     .res { display: inline-block; padding: 0 5px; border-radius: 3px; font: 700 11px/17px var(--mono); vertical-align: 2px; color: #fff; }
     .res.W { background: #1f8f4e; } .res.L { background: #b42d2d; } .res.T { background: #6b6f78; }
 
-    /* right now: modules, each a piece of its own room */
-    .portal { max-width: 1400px; margin: 0 auto; padding: 0 var(--gutter); display: grid; gap: 10px; }
-    .mod { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 4px; padding: 16px 18px 14px;
-      background: var(--paper, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
-    .mod::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--pattern, none); }
-    .mod > * { position: relative; }
-    .mod-h { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font: 600 14px var(--sans); }
-    .mod-h a { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; color: var(--muted); text-decoration: none; font-weight: 500; }
-    .mod-h a:hover { color: var(--ink); text-decoration: underline; }
-    .mod-b { flex: 1; min-width: 0; }
-    .src { margin-top: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); font-size: 12px; color: var(--muted); }
-    .k { font: 500 12px var(--sans); color: var(--muted); margin-bottom: 4px; }
-    .mid { font: 600 19px/1.2 var(--display); letter-spacing: -.02em; }
-    .row { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 14px; color: var(--muted); }
-    .row b { color: var(--ink); font-weight: 600; }
-    .said { margin-top: 2px; font: italic 15px/1.45 var(--serif); }
-    .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2fdc86; margin-right: 8px; vertical-align: middle; }
-
-    /* a room running: Weather, Play, Explore */
-    .m-run-room { padding: 0; min-height: 280px; color: #fff; }
-    .m-run-room canvas, .m-run-room video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .over { position: absolute !important; inset: auto 0 0 0; padding: 56px 18px 12px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.78)); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 18px; }
-    .nm2 { font-family: var(--hf); font-weight: var(--hw); font-style: var(--hstyle); text-transform: var(--htt); letter-spacing: var(--hls); font-size: clamp(28px, 3vw, 40px); line-height: 1; color: var(--ink); }
-    .what2 { margin-top: 6px; font-size: 14px; color: rgba(255,255,255,.88); }
-    .what2 b { font-weight: 600; color: #fff; }
-    .go2s { display: flex; gap: 22px; }
-    .go2 { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font: 600 15px var(--sans); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-    .go2:hover { text-decoration-thickness: 2px; }
-
-    /* tonight: the cinema's black and gold, its bulbs along the top */
-    .mod.m-tv { --pattern: radial-gradient(circle, rgba(245,197,24,.75) 1.6px, transparent 2.6px) 6px 4px / 18px 12px repeat-x; padding-top: 24px; }
-    .m-tv .mod-h { font: 800 15px var(--narrow); letter-spacing: .12em; text-transform: uppercase; color: #f5c518; }
-    .m-tv .mod-h a { font: 600 13px var(--sans); letter-spacing: 0; text-transform: none; color: #c9b98a; }
-    .tv { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: start; color: inherit; text-decoration: none; }
-    .tv img { width: 88px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px; display: block; }
-    .m-tv .mid { font: 800 22px/1 var(--narrow); text-transform: uppercase; color: #f5c518; }
-    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-    .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 3px; border: 1px solid rgba(245,197,24,.35); font-size: 12px; color: #fff8e6; }
-
-    /* the crag day, when fresh: the climbing log's cream and serif */
-    .m-crag .mod-h { font: italic 400 17px var(--serif); }
-    .m-crag .mid { font: 400 21px/1.2 var(--serif); }
-    .m-crag .k { color: #3c7a3b; }
-    /* Orrin, while running: black, mono, a live green */
-    .m-orrin .mod-h { font: 500 13px var(--mono); letter-spacing: .06em; color: #38ff9c; }
-    .m-orrin .mid { font: 500 16px var(--mono); color: #38ff9c; }
+    /* The newest clickable addition leads, with the two after it alongside. */
+    .portal, #start-here { max-width: 1400px; margin: 0 auto; padding: 0 var(--gutter); }
+    .portal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .portal:empty { display: none; }
+    .portal .card { min-height: 160px; color: #fff; }
+    .portal .card.big { grid-column: 1 / -1; grid-row: auto; min-height: 330px; }
+    .portal .card .media { position: absolute; inset: 0; aspect-ratio: auto; min-height: 0; }
+    .portal .card .txt { margin-top: auto; padding: 48px 18px 12px;
+      font-family: var(--preview-text, var(--sans));
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.78) 48%, rgba(0,0,0,.9)); }
+    .portal .card .nm { color: var(--preview-ink, #fff); font-size: clamp(21px, 2vw, 28px); line-height: 1.1; }
+    .portal .card.big .nm { font-size: clamp(28px, 3vw, 40px); }
+    .portal .card[data-skin="catacombs"] .nm { font-size: clamp(36px, 4vw, 52px); line-height: 1; }
+    .portal .card .what { color: #e0e0e0; font-size: 14px; }
+    .card-date { color: #e0e0e0; font-size: 11px; margin-bottom: 4px; }
+    .rail { display: contents; }
 
     /* every room */
     .dir-h { max-width: 1400px; margin: clamp(46px, 7vh, 80px) auto 0; padding: 0 var(--gutter); }
     .dir-h h2 { font: 600 clamp(28px, 3vw, 42px)/1 var(--display); letter-spacing: -.04em; }
     .dir-h h2 .dot { font-style: normal; color: var(--magenta); }
+    #feed, #start-here { --page-ink: var(--ink); --page-muted: var(--muted); }
     #feed { max-width: 1400px; margin: 0 auto; padding: 0 var(--gutter) 30px; --page-ink: var(--ink); --page-muted: var(--muted); }
     .shelf { padding-top: clamp(36px, 5vh, 56px); scroll-margin-top: 70px; }
-    .shelf-head h3 { font: 650 clamp(20px, 1.9vw, 26px)/1.1 var(--display); letter-spacing: -.025em; margin-bottom: 14px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-auto-flow: dense; gap: 12px; }
+    .shelf-head :is(h2, h3) { font: 650 clamp(20px, 1.9vw, 26px)/1.1 var(--display); letter-spacing: -.025em; margin-bottom: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none;
       border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
     .card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--pattern, none); }
     .card .media, .card .txt { position: relative; z-index: 1; }
     .card .media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper); }
+    .card[data-skin="arcade"] .media { background: var(--paper) url(assets/frontdoor/thumbs/arcade.jpg) center / cover; }
     .card .media video, .card .media canvas, .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .card .txt { display: flex; flex-direction: column; gap: 2px; padding: 12px 15px 14px; }
     .card .nm { font-family: var(--hf); font-weight: var(--hw); font-style: var(--hstyle); text-transform: var(--htt); letter-spacing: var(--hls); font-size: 17px; line-height: 1.15; }
     .card .what { font-size: 13px; color: var(--muted); }
     .card:hover, .card:focus-visible { border-color: color-mix(in srgb, var(--ink) 40%, transparent); outline: 0; }
     .card:hover .nm, .card:focus-visible .nm { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-    .card.big { grid-column: span 2; grid-row: span 2; }
-    .card.big .media { aspect-ratio: auto; flex: 1; min-height: 220px; }
-    .card.big .nm { font-size: 22px; }
-
     /* the end */
     .fin { max-width: 1400px; margin: clamp(40px, 6vh, 70px) auto 0; padding: 0 var(--gutter) clamp(50px, 8vh, 80px); text-align: center; }
     .fin h2 { font: 600 clamp(24px, 2.6vw, 36px)/1 var(--display); letter-spacing: -.04em; }
@@ -284,73 +260,52 @@
       .side li a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
       .side .home { display: block; margin-bottom: 4px; font: 600 15px var(--sans); color: var(--ink); text-decoration: none; }
 
-      .hero, .portal, .dir-h, #feed, .fin { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
-      /* the stats' last line sits on the name's last line; the name's tight
-         leading lets its letters hang below its box, so the script measures
-         that and drops the stats to match (--drop) */
+      .hero, .portal, #start-here, .dir-h, #feed, .fin { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
       .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; column-gap: clamp(28px, 3vw, 56px); }
       .hero > .hero-in, .hero > .glance { max-width: none; margin: 0; }
-      .glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; transform: translateY(var(--drop, 0px)); }
+      .glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; }
       .glance > .gl:nth-child(2n+1) { padding-left: 0; border-left: 0; }
-      .portal { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; }
-      .portal > .m-wxf { grid-column: span 4; min-height: 330px; }
-      .rail { display: contents; }
-      .rail > .m-tv { grid-column: span 2; }
-      .rail > .m-play, .rail > .m-explore { grid-column: span 3; min-height: 300px; }
-      .rail > .m-crag, .rail > .m-orrin { grid-column: span 3; }
+      .portal { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+      .portal .card.big { grid-column: 1; grid-row: span 2; }
       .dir-h { margin-top: clamp(46px, 7vh, 80px); }
     }
     /* a big monitor gets the width: about 1,700px of page and another card a row */
     @media (min-width: 1700px) {
       main { max-width: 1720px; }
     }
-    /* ── between ── */
-    @media (min-width: 761px) and (max-width: 999px) {
-      .portal { grid-template-columns: 1fr 1fr; }
-      .portal > .m-wxf { grid-column: 1 / -1; }
-      .rail { display: contents; }
-      .rail > .mod:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    }
-
-    /* ── phone ── thumbs: a bar of the most used rooms at the bottom, the
-       terminal behind its tab, a swipe row for right-now, the rooms as a list */
+    /* Phone shortcuts and compact lists. */
     @media (max-width: 760px) {
       .bar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--bg) !important; height: 52px; justify-content: space-between; }
       .brand { font-size: 13px !important; letter-spacing: .14em !important; gap: 8px !important; min-height: 44px; display: inline-flex; align-items: center; }
-      .bar .term { display: none !important; position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 100001; height: 50px;
-        box-shadow: 0 12px 34px rgba(0,0,0,.55), 0 0 0 1px #6b4d00; }
-      body.term-up .bar .term { display: flex !important; }
-      .bar .term input { font-size: 16px; }
-      .term-out { position: fixed !important; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: auto !important; bottom: calc(126px + env(safe-area-inset-bottom)); max-height: 55vh; overflow: auto; z-index: 100001; }
+      .bar .term { display: none !important; }
       body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
       .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 100002;
         padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); background: var(--bg); border-top: 1px solid var(--line); }
-      .tabbar a, .tabbar button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      .tabbar a { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
         min-height: 50px; font: 500 11px var(--sans); color: var(--muted); text-align: center; -webkit-tap-highlight-color: transparent; }
       .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-      .tabbar [aria-expanded="true"] { color: var(--ink); }
       .tabbar .tt svg { stroke: #ffb000; }
 
-      .glance { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+      .glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
       .gl { padding: 0; border-left: 0; }
       .gl-big { font-size: 17px; max-width: 100%; }
       .portal { display: block; }
-      .portal > .m-wxf { min-height: 210px; margin-bottom: 10px; }
+      .portal .card.big { min-height: 210px; margin-bottom: 10px; }
       .rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
         margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 4px; scroll-padding: 0 var(--gutter); }
       .rail::-webkit-scrollbar { display: none; }
-      .rail > .mod { flex: 0 0 84%; scroll-snap-align: start; min-height: 230px; }
+      .portal .rail > .card { flex: 0 0 84%; scroll-snap-align: start; min-height: 230px; }
 
       .dir-h { margin-top: 40px; }
       .shelf { padding-top: 26px; }
-      .shelf-head h3 { font: 600 15px var(--sans); letter-spacing: 0; color: var(--muted); margin-bottom: 4px; }
+      .shelf-head :is(h2, h3) { font: 600 15px var(--sans); letter-spacing: 0; color: var(--muted); margin-bottom: 4px; }
       .cards { display: block; }
-      .cards > .card, .cards > .card.big { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; min-height: 66px;
+      .cards > .card { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; min-height: 66px;
         border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; --ink: var(--page-ink); --muted: var(--page-muted); color: var(--page-ink); }
       .cards > .card::before { display: none; }
-      .cards > .card .media, .cards > .card.big .media { width: 88px; height: 56px; aspect-ratio: auto; flex: none; min-height: 0; margin: 5px 0; border-radius: 3px; }
+      .cards > .card .media { width: 88px; height: 56px; aspect-ratio: auto; flex: none; min-height: 0; margin: 5px 0; border-radius: 3px; }
       .cards > .card .txt { padding: 8px 0 8px 14px; gap: 1px; }
-      .cards > .card .nm, .cards > .card.big .nm { font-size: 16px; }
+      .cards > .card .nm { font-size: 16px; }
     }
 
     /* things fade up the first time they come on screen — copy only, never a cut */
@@ -358,11 +313,15 @@
     .js .rv.in { opacity: 1; transform: none; }
 
     /* ─── the rooms' papers ─── */
-    [data-skin="cs"]        { --paper: #101317; --ink: #eef1f4; --muted: #a3acb6; --accent: #e8b85a; --hf: var(--sans); --hw: 800; --htt: uppercase; --hls: -.01em;
+    [data-skin="cs"]        { --paper: #101317; --ink: #eef1f4; --muted: #a3acb6; --accent: #e8b85a; --hw: 700; --htt: uppercase; --hls: .05em;
+      --hf: "Stratum2", "Arial Narrow", "Roboto Condensed", "Helvetica Neue Condensed Bold", "Liberation Sans Narrow", Impact, system-ui, sans-serif;
       --pattern: linear-gradient(180deg, rgba(232,184,90,.06), transparent 40%), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 80px); }
-    [data-skin="table-games"] { --paper:#174b3b; --ink:#fff9e9; --muted:#d2dec9; --accent:#f1c667; --hf:Georgia,serif; }
     [data-skin="kondrite"]  { --paper: #05070c; --ink: #f3d67a; --muted: #bcae7c; --accent: #8a7bff; --hf: var(--mono); --hw: 500; --htt: uppercase; --hls: .14em;
       --pattern: radial-gradient(1px 1px at 20% 30%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 70% 60%, #fff6 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff5 50%, transparent 51%); }
+    [data-skin="catacombs"] { --paper: #000; --ink: #e9dfc8; --hf: "UnifrakturMaguntia", "Jacques Francois", var(--serif); --hw: 400;
+      --preview-ink: var(--ink); --preview-text: "Jacques Francois", var(--serif); }
+    [data-skin="people"]    { --paper: #12191c; --ink: #e3e9e6; --muted: #98a8a5; --accent: #e0a340; --hf: "Alegreya", var(--serif); --hw: 600;
+      --preview-ink: var(--ink); --preview-text: "Alegreya Sans", var(--sans); }
     [data-skin="boards"]    { --paper: #17191d; --ink: #f4f4f2; --muted: #a9abb0; --accent: #ff3ea5; --hf: var(--sans); --hw: 800; --hls: -.04em;
       --pattern: radial-gradient(circle at 12px 12px, rgba(255,255,255,.06) 2px, transparent 2.5px) 0 0 / 24px 24px; }
     [data-skin="cinema"]    { --paper: #0b0a08; --ink: #fff8e6; --muted: #c9b98a; --accent: #f5c518; --hf: var(--narrow); --hw: 800; --htt: uppercase; --hls: .01em;
@@ -371,27 +330,24 @@
     [data-skin="scale"]     { --paper: #0b0a14; --ink: #ece8ff; --muted: #a9a3c9; --accent: #a78bfa; --hf: var(--serif); --hw: 400; --hls: -.02em; }
     [data-skin="strava"]    { --paper: #ffffff; --ink: #242428; --muted: #5f5f66; --accent: #fc4c02; --hf: var(--sans); --hw: 800; --hls: -.035em;
       --pattern: linear-gradient(180deg, #fc4c02 0 4px, transparent 4px); }
-    [data-skin="logbook"]   { --paper: #f4f0e6; --ink: #1f2a22; --muted: #57605a; --accent: #3c7a3b; --hf: var(--serif); --hw: 400; --hls: -.025em; }
+    [data-skin="logbook"]   { --paper: #f4f0e6; --ink: #1f2a22; --muted: #57605a; --accent: #3c7a3b; --hf: "Newsreader", var(--serif); --hw: 400; --hls: -.02em; }
     [data-skin="atlas"]     { --paper: #e8e2d0; --ink: #2b2a26; --muted: #5d5a50; --accent: #c73e26; --hf: var(--mono); --hw: 600; --htt: uppercase; --hls: .06em;
       --pattern: repeating-linear-gradient(0deg, rgba(43,42,38,.07) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, rgba(43,42,38,.07) 0 1px, transparent 1px 32px); }
     [data-skin="registry"]  { --paper: #f6f1e8; --ink: #1c1b1a; --muted: #5a554c; --accent: #7d1e24; --hf: var(--serif); --hw: 700; --htt: uppercase; --hls: -.01em;
       --pattern: repeating-linear-gradient(0deg, rgba(125,30,36,.06) 0 1px, transparent 1px 28px); }
-    [data-skin="highway"]   { --paper: #0d4a2d; --ink: #ffffff; --muted: #cfe6d8; --accent: #ffd23f; --hf: var(--narrow); --hw: 700; --hls: .005em; }
     [data-skin="orrin"]     { --paper: #04070d; --ink: #d8ecff; --muted: #8fa7bd; --accent: #38ff9c; --hf: var(--mono); --hw: 500; --htt: uppercase; --hls: .12em;
       --pattern: radial-gradient(60% 70% at 70% 40%, rgba(56,255,156,.06), transparent); }
     [data-skin="darkroom"]  { --paper: #160b09; --ink: #f6e2d8; --muted: #c79d8c; --accent: #ff4b2b; --hf: var(--mono); --hw: 300; --htt: uppercase; --hls: .24em;
       --pattern: radial-gradient(70% 60% at 50% 0%, rgba(255,60,30,.16), transparent); }
-    [data-skin="starfield"] { --paper: #020309; --ink: #e6ecff; --muted: #9aa6c7; --accent: #6fd8ff; --hf: var(--sans); --hw: 300; --htt: uppercase; --hls: .2em;
-      --pattern: radial-gradient(1px 1px at 15% 25%, #fff9 50%, transparent 51%), radial-gradient(1px 1px at 85% 15%, #fff7 50%, transparent 51%), radial-gradient(1px 1px at 55% 75%, #fff6 50%, transparent 51%); }
     [data-skin="speed"]     { --paper: #00040d; --ink: #ffffff; --muted: #9fb2c8; --accent: #7fd1ff; --hf: var(--sans); --hw: 600; --hls: -.03em; }
     [data-skin="manila"]    { --paper: #ece3cf; --ink: #2a2130; --muted: #5e5463; --accent: #8a4fa3; --hf: var(--serif); --hw: 400; --hstyle: italic; --hls: -.02em; }
-    [data-skin="farlight"]  { --paper: #0b1424; --ink: #e8f2ff; --muted: #94a8c4; --accent: #5ec8ff; --hf: var(--sans); --hw: 800; --hstyle: italic; --hls: -.02em; }
     [data-skin="minkowski"] { --paper: #101012; --ink: #f2f2f2; --muted: #a1a1a6; --accent: #ffd166; --hf: var(--serif); --hw: 400; --hls: -.02em;
       --pattern: repeating-linear-gradient(45deg, rgba(255,209,102,.05) 0 1px, transparent 1px 40px), repeating-linear-gradient(-45deg, rgba(255,209,102,.05) 0 1px, transparent 1px 40px); }
     [data-skin="saber"]     { --paper: #120c07; --ink: #f3e6cc; --muted: #b6a487; --accent: #4cc3ff; --hf: var(--narrow); --hw: 700; --htt: uppercase; --hls: .08em; }
     [data-skin="crt"]       { --paper: #0a0a0a; --ink: #ffb000; --muted: #c08a10; --accent: #ffb000; --hf: var(--mono); --hw: 700; --hls: .02em;
       --pattern: repeating-linear-gradient(0deg, rgba(255,176,0,.035) 0 1px, transparent 1px 3px); }
-    [data-skin="arcade"]    { --paper: #000000; --ink: #ffffff; --muted: #a8a8a8; --accent: #ffffff; --hf: var(--sans); --hw: 300; --htt: uppercase; --hls: .16em; }
+    [data-skin="arcade"]    { --paper: #000000; --ink: #ffffff; --muted: #a8a8a8; --accent: #ffffff; --hf: "Poppins", var(--sans); --hw: 600;
+      --preview-text: "Poppins", var(--sans); }
     [data-skin="criteria"]  { --paper: #f4efe6; --ink: #1c1a17; --muted: #5a554c; --accent: #b0302a; --hf: var(--serif); --hw: 700; --hstyle: italic; --hls: -.025em; }
     [data-skin="casefile"]  { --paper: #e9dcc0; --ink: #2b2316; --muted: #5c5039; --accent: #9b2d20; --hf: var(--mono); --hw: 700; --htt: uppercase; --hls: .04em;
       --pattern: repeating-linear-gradient(0deg, rgba(43,35,22,.05) 0 1px, transparent 1px 30px); }
@@ -431,26 +387,21 @@
     <button class="mode" id="mode" type="button" aria-label="Switch between night and day"></button>
   </header>
 
-  <!-- phone only: the five most used rooms (visitor counter, 90 days to
-       2026-10-29) under the thumb; the terminal behind the last tab -->
-  <nav class="tabbar" aria-label="Most used">
-    <a href="weather.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.2 3.5 3.5 0 0 0 7 18z"/></svg>Weather</a>
-    <a href="cs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>CS</a>
-    <a href="training.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 4-7 5 9"/></svg>Training</a>
+  <nav class="tabbar" aria-label="Quick links">
+    <a href="weather.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 7 18z"/></svg>Weather</a>
+    <a href="gaming.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Arcade</a>
     <a href="climbing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>Climbing</a>
-    <button class="tt" type="button" id="tt" aria-expanded="false" aria-controls="term"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l4 4-4 4M12 16h7"/></svg>Terminal</button>
+    <a href="training.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 4-7 5 9"/></svg>Training</a>
+    <a class="tt" href="terminal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l4 4-4 4M12 16h7"/></svg>Terminal</a>
   </nav>
 
   <main>
-    <!-- desktop: every room, by subject, in the order people use them; built from SHELVES -->
+    <!-- desktop: main rooms, grouped as in the directory -->
     <nav class="side" id="side" aria-label="Every room"></nav>
     <section class="hero post-like" id="new" aria-labelledby="hero-h">
       <div class="hero-in">
         <div>
-          <!-- Filled by latest.js from latest-climb.js + RELAY_LATEST. Don't hardcode
-               an entry here — it goes stale the moment anything newer lands. -->
-          <div id="latest" class="rv" aria-label="Newest addition" hidden>
-            <a class="latest-relay" data-latest-banner data-latest-prefix="new"></a>
+          <div id="latest" class="rv" aria-label="Trial alerts" hidden>
             <!-- Trial alerts: only for a site account approved for Studies. -->
             <a class="latest-relay trial-alert" id="trial-alert" href="projects/psyche/studies.html#watch" hidden></a>
           </div>
@@ -464,19 +415,27 @@
       <div class="glance" id="glance" aria-label="At a glance"></div>
     </section>
 
-    <!-- the portal: modules for whoever is visiting, each a piece of its own
-         room. Ric's own activity joins only while it is fresh. Filled by the
-         script at the foot. -->
-    <section class="portal" id="portal" aria-label="Right now"></section>
+    <section class="portal" id="portal" aria-label="Newest additions"></section>
+    <div id="start-here"></div>
 
     <div class="dir-h"><h2>Every room<i class="dot">.</i></h2></div>
-
-    <!-- Every room, by subject, most used first: laid down by the script
-         below from SHELVES and POSTS. -->
     <div id="feed"></div>
     <noscript>
       <ul style="padding:40px var(--gutter);list-style:none;line-height:2">
-        <li><a href="weather.html">Weather</a></li><li><a href="weather-pro.html">Weather Pro</a></li><li><a href="cs.html">Counter-Strike Stats</a></li><li><a href="projects/kondrite/index.html">KONDRITE</a></li><li><a href="projects/climbing/board.html">The Boards</a></li><li><a href="entertainment.html">Entertainment</a></li><li><a href="projects/how-big-everything-is/index.html">How Big Everything Is</a></li><li><a href="training.html">Training</a></li><li><a href="map.html">ATLAS</a></li><li><a href="projects/psyche/studies.html">Studies</a></li><li><a href="projects/offramp/index.html">Interstate 40</a></li><li><a href="orrin.html">Orrin</a></li><li><a href="captures.html">Captures</a></li><li><a href="projects/starfield/fly.html">Starfield</a></li><li><a href="climbing.html">Climbing</a></li><li><a href="projects/how-speed-affects-time/index.html">How Speed Affects Time</a></li><li><a href="projects/state-of-mind-line/index.html">State of Mind</a></li><li><a href="projects/farlight/index.html">FARLIGHT</a></li><li><a href="projects/spacetime/index.html">The Geometry of Spacetime</a></li><li><a href="projects/siege-conductor/index.html">Siege Conductor</a></li><li><a href="projects/kondrite/leviathan.html">The Leviathan</a></li><li><a href="gaming.html">The Arcade</a></li><li><a href="projects/solitaire/index.html">Solitaire</a></li><li><a href="projects/tictactoe/index.html">Tic-tac-toe</a></li><li><a href="projects/chess/index.html">Chess</a></li><li><a href="projects/wordle/index.html">Wordle</a></li><li><a href="projects/sudoku/index.html">Sudoku</a></li><li><a href="projects/minesweeper/index.html">Minesweeper</a></li><li><a href="projects/tetris/index.html">Tetris</a></li><li><a href="projects/checkers/index.html">Checkers</a></li><li><a href="projects/snake/index.html">Snake</a></li><li><a href="projects/spacetime/02-time-dilation.html">Time Dilation</a></li><li><a href="projects/spacetime/03-simultaneity.html">The Loss of Now</a></li><li><a href="projects/spacetime/04-expansion.html">Space Expanding</a></li><li><a href="projects/climbing/gallery.html">Climbing Media</a></li><li><a href="projects/climbing/stats.html">Climbing Stats</a></li><li><a href="projects/training/calendar.html">Training Calendar</a></li><li><a href="projects/training/trips.html">Trips &amp; Races</a></li><li><a href="entertainment-library.html">The Library</a></li><li><a href="projects/autism-reflection.html">The Shape of the Criteria</a></li><li><a href="psyche.html">Psyche</a></li><li><a href="exploration.html">Exploration</a></li><li><a href="terminal.html">The Terminal</a></li>
+        <li><a href="climbing.html">Climbing</a></li>
+        <li><a href="gaming.html">The Arcade</a></li>
+        <li><a href="exploration.html">Exploration</a></li>
+        <li><a href="weather.html">Weather</a></li>
+        <li><a href="weather-pro.html">Weather Pro</a></li>
+        <li><a href="cs.html">Counter-Strike Stats</a></li>
+        <li><a href="training.html">Training</a></li>
+        <li><a href="projects/climbing/board.html">The Boards</a></li>
+        <li><a href="entertainment.html">Entertainment</a></li>
+        <li><a href="projects/siege-conductor/index.html">Siege Conductor</a></li>
+        <li><a href="psyche.html">Psyche</a></li>
+        <li><a href="terminal.html">The Terminal</a></li>
+        <li><a href="orrin.html">Orrin</a></li>
+        <li><a href="map.html">ATLAS</a></li>
       </ul>
     </noscript>
     <section class="fin" id="end" aria-labelledby="fin-h">
@@ -488,8 +447,8 @@
            unanswered on the page most people actually land on.
            A contact address goes here AND in `CONTACT` in terminal.html — keep
            the two the same, or the site offers two different ways to write. -->
-      <p class="lede about">Made by Ric Massey — a personal site for friends and family, built by hand in plain
-        HTML, CSS and JavaScript. Type <a href="terminal.html?run=about">about</a> for the longer answer, or
+      <p class="lede about">Made by Ric Massey — a personal site for friends and family.
+        Type <a href="terminal.html?run=about">about</a> for the longer answer, or
         write to <a href="mailto:ricmassey.work@gmail.com">ricmassey.work@gmail.com</a>.</p>
       <div class="fin-b">
         <a class="tbtn" href="terminal.html">Terminal<i class="cur" aria-hidden="true"></i></a>
@@ -501,19 +460,8 @@
   <script src="notes.js"></script>
   <script src="effects.js"></script>
   <script src="projects/climbing/latest-climb.js?v=2"></script>
-  <!-- Lets the banner see days logged from a phone, not just the ones
-       committed into climbs.md. latest.js uses it if it is there. The two
-       parser files come first: a web day is stored as the markdown it would
-       have been, and these are what read it. web-trips.js asks the log
-       service through climb-host.js, so that comes first of all — without it
-       fetchDays() threw, caught it and said "no days" (bug sweep D1-1). -->
   <script src="projects/climbing/climb-host.js?v=1"></script>
-  <script src="projects/climbing/climb-vocab.js?v=2"></script>
-  <script src="projects/climbing/climb-parse.js?v=2"></script>
-  <script src="projects/climbing/web-trips.js?v=5"></script>
-  <script src="latest.js?v=2"></script>
-  <script src="projects/arcade/engine.js"></script>
-  <script src="projects/arcade/preview.js"></script>
+  <script src="latest.js?v=4"></script>
   <script src="projects/psyche/trials.js?v=2"></script>
   <script>
     /* ─── trial alerts ─────────────────────────────────────
@@ -595,12 +543,8 @@
       { id: "cs", shelf: "games", what: "match replays & stats", tier: 0, skin: "cs", isNew: true, tag: "Gaming", name: "Counter-Strike Stats", href: "cs.html",
         lede: "My Counter-Strike matches, rebuilt from the game's own recordings. Replay any round from above, freeze any kill, see where everyone stood.",
         facts: ["2D replays", "Kill snapshots", "Win chance"], btn: "Watch the replays", peek: "Open",
-        media: { video: "assets/frontdoor/cs" }, alt: "A round of Counter-Strike playing out on the Mirage radar" },
-      { id: "kondrite", shelf: "games", what: "space game", tier: 0, skin: "kondrite", tag: "Space game · in the browser", name: "KONDRITE", href: "projects/kondrite/index.html",
-        lede: "A space game that runs right here. Chart an endless sector on your own, or open a lobby and fight with up to four friends.",
-        facts: ["Endless survey", "1–5 players", "No install"], btn: "Play KONDRITE", peek: "Play",
-        media: { video: "assets/frontdoor/kondrite" }, alt: "A KONDRITE ship flying through an asteroid field, shooting rocks" },
-      { id: "boards", shelf: "climbing", what: "climbing board problems", tier: 0, skin: "boards", tag: "Climbing · Kilter & Tension", name: "The Boards", href: "projects/climbing/board.html",
+        autoplay: true, media: { video: "assets/frontdoor/cs" }, alt: "A round of Counter-Strike playing out on the Mirage radar" },
+      { id: "boards", shelf: "training", what: "climbing board problems", tier: 0, skin: "boards", tag: "Climbing · Kilter & Tension", name: "The Boards", href: "projects/climbing/board.html",
         lede: "Every problem I've tried on the Kilter and Tension boards — tap one and the holds light up just like the wall in the gym.",
         facts: ["Kilter & Tension", "Holds lit up", "Grade pyramid"], btn: "See the boards", peek: "Open",
         media: { art: "boards" }, alt: "A climbing board with one of Ric's problems lit up hold by hold" },
@@ -608,10 +552,6 @@
         lede: "Every film and show we've watched and the ones still waiting. Can't pick? It picks one and tells you where it's streaming.",
         facts: ["363 titles", "Watch together", "Where to stream"], btn: "Find something to watch", peek: "Open",
         media: { art: "posters" }, alt: "Columns of film posters from the list, drifting past" },
-      { id: "scale", shelf: "space", what: "the universe to scale", tier: 1, skin: "scale", tag: "Exploration", name: "How Big Everything Is", href: "projects/how-big-everything-is/index.html",
-        lede: "One rail from a quark to the edge of the observable universe, every rung to scale. Press Tour and let it walk you out.",
-        facts: ["Quark to cosmos", "24 rungs", "Guided tour"], btn: "Start at a quark", peek: "Zoom",
-        media: { video: "assets/frontdoor/scale" }, alt: "How Big Everything Is on its tour, zooming outward" },
       { id: "training", shelf: "training", what: "runs & training plan", tier: 1, skin: "strava", tag: "Training", name: "Training", href: "training.html",
         lede: "Every run lands here the moment my watch syncs, and ticks off its day in a 52-week plan.",
         facts: ["Every run", "52-week plan", "Route maps"], btn: "See the training log", peek: "Open",
@@ -620,128 +560,29 @@
         lede: "A private map for the crew — every place worth going back to, pinned. Sign in to see it.",
         facts: ["Sign-in only", "Pins & photos", "Notes on each"], btn: "Open ATLAS", peek: "Sign in",
         media: { art: "atlas" }, alt: "A hand-drawn style map with pins dropping onto it — an illustration, not real places" },
-      { id: "studies", shelf: "mind", what: "clinical trial search", tier: 1, skin: "registry", tag: "Mind", name: "Studies", href: "projects/psyche/studies.html",
-        lede: "Search every trial on ClinicalTrials.gov — type a drug, even a brand or street name, and see what's recruiting, what finished and what they found.",
-        facts: ["ClinicalTrials.gov", "Recruiting now", "Results"], btn: "Search the registry", peek: "Search",
-        media: { art: "studies" }, alt: "A search for clinical trials being typed, the results filling in" },
-      { id: "interstate", shelf: "games", what: "driving game", tier: 2, skin: "highway", tag: "Gaming · plays in the browser", name: "Interstate 40", href: "projects/offramp/index.html",
-        lede: "Drive the real I-40 from above, 2,551 miles exit to exit, through traffic built from real counts for this hour.",
-        facts: ["The real road", "2,551 miles", "Real traffic counts"], btn: "Take the wheel", peek: "Drive",
-        media: { video: "assets/games/offramp" }, alt: "Interstate 40 from above, cars weaving across the lanes" },
       { id: "orrin", shelf: "built", what: "an AI that runs on its own", tier: 2, skin: "orrin", tag: "The project", name: "Orrin", href: "orrin.html",
         lede: "A program I built that keeps running on its own — noticing, remembering, choosing and acting, whether or not anyone is talking to it.",
         facts: ["Runs on its own", "Remembers", "Live status"], btn: "Meet Orrin", peek: "Open",
         media: { art: "orrin" }, alt: "A web of nodes passing signals between them" },
-      { id: "captures", shelf: "photos", what: "my photos", tier: 2, skin: "darkroom", tag: "Photographs", name: "Captures", href: "captures.html",
-        lede: "Over 1,300 photographs — mountains, crags, motorcycles and sunrises, newest first. Tap any one to see it big.",
-        facts: ["1,300+ frames", "Newest first", "Full-screen viewer"], btn: "Look through them", peek: "Open",
-        media: { art: "darkroom" }, alt: "Photographs developing one after another under a red safelight" },
-      { id: "starfield", shelf: "games", what: "spaceflight game", tier: 2, skin: "starfield", tag: "Gaming · plays in the browser", name: "Starfield", href: "projects/starfield/fly.html",
-        lede: "Fly a rocket through real stars and watch the sky bend as you near the speed of light.",
-        facts: ["Real stars", "Relativity", "Six gears"], btn: "Launch", peek: "Fly",
-        media: { video: "assets/games/starfield" }, alt: "Flying through a field of real stars" },
-      { id: "climbing", shelf: "climbing", what: "climbing log", tier: 2, skin: "logbook", tag: "Climbing", name: "Climbing", href: "climbing.html",
+      { id: "climbing", shelf: "training", what: "climbing log", tier: 2, skin: "logbook", tag: "Climbing", name: "Climbing", href: "climbing.html",
         lede: "Every day out at the crag — what I sent, what I'm still working on, clips from the day, and when I'm next out.",
         facts: ["Days out", "Sends & clips", "The to-do list"], btn: "Open the logbook", peek: "Open",
         media: { art: "climbs" }, alt: "Photographs of climbing, one after another" },
-      { id: "speed", shelf: "space", what: "what speed does to time", tier: 2, skin: "speed", tag: "Exploration", name: "How Speed Affects Time", href: "projects/how-speed-affects-time/index.html",
-        lede: "One slider, two clocks, the real sky. Push toward light speed, watch the stars crowd ahead and turn blue, then fly home and see what it cost.",
-        facts: ["One slider", "Two clocks", "The real sky"], btn: "Speed up", peek: "Open",
-        media: { art: "speed" }, alt: "Stars crowding forward and turning blue as a ship nears the speed of light" },
-      { id: "mind", shelf: "mind", what: "mood over time", tier: 2, skin: "manila", tag: "Mind", name: "State of Mind", href: "projects/state-of-mind-line/index.html",
-        lede: "My mood as a moving line, set beside a typical person's — the highs, the long lows, and how little time I spend in the middle.",
-        facts: ["Me vs typical", "Highs & lows", "Animated"], btn: "Watch the line", peek: "Open",
-        media: { art: "mood" }, alt: "Two mood lines, red and blue, moving across a chart" },
-      { id: "farlight", shelf: "games", what: "landing game", tier: 2, skin: "farlight", tag: "Gaming · plays in the browser", name: "FARLIGHT", href: "projects/farlight/index.html",
-        lede: "A little ship, a lot of hills, and the feel of getting a landing exactly right.",
-        facts: ["Momentum", "Clean landings", "Plays on phones"], btn: "Play FARLIGHT", peek: "Play",
-        media: { video: "assets/games/farlight" }, alt: "A glowing ship skimming over rolling blue hills" },
-      { id: "spacetime", shelf: "space", what: "relativity, explained", tier: 2, skin: "minkowski", tag: "Exploration", name: "The Geometry of Spacetime", href: "projects/spacetime/index.html",
-        lede: "Special relativity and the expanding universe in four short chapters — light cones, slow clocks, the loss of “now”, and stretching space. Each one you can play with.",
-        facts: ["Four chapters", "Light cones", "Interactive"], btn: "Start at chapter 1", peek: "Open",
-        media: { art: "spacetime" }, alt: "A spacetime diagram, its grid shearing as a worldline tilts" },
       { id: "siege", shelf: "films", what: "Star Wars watch-along", tier: 2, skin: "saber", tag: "Workbench", name: "Siege Conductor", href: "projects/siege-conductor/index.html",
         lede: "Watch The Clone Wars' Siege of Mandalore and Revenge of the Sith as one story. It tells you when to switch screens, scene by scene.",
         facts: ["Star Wars", "13 cues", "Two screens"], btn: "Start the watch", peek: "Open",
         media: { art: "siege" }, alt: "Two timelines, blue and red, weaving into one" },
-      { id: "leviathan", shelf: "space", what: "a derelict ship, drawn out", tier: 1, skin: "kondrite", tag: "KONDRITE · plan view", name: "The Leviathan", href: "projects/kondrite/leviathan.html",
-        lede: "KONDRITE's giant derelict, laid out flat from the game's own geometry. Hit Another and it builds a new one, or see her as found, breached.",
-        facts: ["Plan view", "From the game", "New every time"], btn: "See the plans", peek: "Open",
-        media: { art: "leviathan" }, alt: "A derelict ship's hull drawn as a plan along a moving scan line" },
       { id: "arcade", shelf: "games", what: "every game, one shelf", tier: 1, skin: "arcade", tag: "Gaming · the storefront", name: "The Arcade", href: "gaming.html",
         lede: "Every game on the site on one shelf. Click a cover and you're playing — no install, no sign-in.",
-        facts: ["Thirteen games", "Click to play", "Phone or laptop"], btn: "Open the Arcade", peek: "Open",
-        media: { art: "arcade" }, alt: "The covers of the site's games turning past on a carousel" },
-      { id: "solitaire", shelf: "games", what: "cards, a little patience", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Solitaire", href: "projects/solitaire/index.html",
-        lede: "Draw one. Find your rhythm. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Solitaire", peek: "Play",
-        media: { art: "solitaire" }, alt: "Solitaire playing on its own board" },
-      { id: "tictactoe", shelf: "games", what: "three in a row", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Tic-tac-toe", href: "projects/tictactoe/index.html",
-        lede: "Three in a row, friend or computer. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Tic-tac-toe", peek: "Play",
-        media: { art: "tictactoe" }, alt: "Tic-tac-toe playing on its own board" },
-      { id: "chess", shelf: "games", what: "a match across the board", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Chess", href: "projects/chess/index.html",
-        lede: "A quiet match, alone or together. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Chess", peek: "Play",
-        media: { art: "chess" }, alt: "Chess playing on its own board" },
-      { id: "wordle", shelf: "games", what: "five letters, six guesses", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Wordle", href: "projects/wordle/index.html",
-        lede: "A daily word and unlimited practice. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Wordle", peek: "Play",
-        media: { art: "wordle" }, alt: "Wordle playing on its own board" },
-      { id: "sudoku", shelf: "games", what: "a number puzzle", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Sudoku", href: "projects/sudoku/index.html",
-        lede: "One solution. Three difficulties. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Sudoku", peek: "Play",
-        media: { art: "sudoku" }, alt: "Sudoku playing on its own board" },
-      { id: "minesweeper", shelf: "games", what: "clear a field of mines", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Minesweeper", href: "projects/minesweeper/index.html",
-        lede: "Clear the field. Beat your best time. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Minesweeper", peek: "Play",
-        media: { art: "minesweeper" }, alt: "Minesweeper playing on its own board" },
-      { id: "tetris", shelf: "games", what: "falling blocks", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Tetris", href: "projects/tetris/index.html",
-        lede: "Seven shapes. One more line. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Tetris", peek: "Play",
-        media: { art: "tetris" }, alt: "Tetris playing on its own board" },
-      { id: "checkers", shelf: "games", what: "a game of jumps and kings", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Checkers", href: "projects/checkers/index.html",
-        lede: "Forced jumps and hard choices. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Checkers", peek: "Play",
-        media: { art: "checkers" }, alt: "Checkers playing on its own board" },
-      { id: "snake", shelf: "games", what: "eat, grow, beat your best", tier: 2, skin: "table-games", tag: "Play in the Arcade", name: "Snake", href: "projects/snake/index.html",
-        lede: "Eat. Grow. Chase the high score. Three visual styles, with touch and keyboard controls.", facts: ["Three styles", "In your browser"], btn: "Play Snake", peek: "Play",
-        media: { art: "snake" }, alt: "Snake playing on its own board" },
-      { id: "dilation", shelf: "space", what: "spacetime · chapter 2", tier: 2, skin: "minkowski", tag: "Spacetime · chapter 2", name: "Time Dilation", href: "projects/spacetime/02-time-dilation.html",
-        lede: "Two clocks: mine stays put, theirs moves. Drag their speed toward light and watch their clock fall behind.",
-        facts: ["Two clocks", "Drag the speed", "Chapter 2 of 4"], btn: "Drag the speed", peek: "Open",
-        media: { art: "clocks" }, alt: "Two clock faces, the moving one ticking slower" },
-      { id: "simultaneity", shelf: "space", what: "spacetime · chapter 3", tier: 2, skin: "minkowski", tag: "Spacetime · chapter 3", name: "The Loss of Now", href: "projects/spacetime/03-simultaneity.html",
-        lede: "A flash in the middle of a moving train. Does the light reach both ends at once? Switch sides and you get a different answer.",
-        facts: ["One flash", "Two views", "Chapter 3 of 4"], btn: "Fire the flash", peek: "Open",
-        media: { art: "simul" }, alt: "Light spreading from the middle of a moving train toward both ends" },
-      { id: "expansion", shelf: "space", what: "spacetime · chapter 4", tier: 2, skin: "minkowski", tag: "Spacetime · chapter 4", name: "Space Expanding", href: "projects/spacetime/04-expansion.html",
-        lede: "Every galaxy running from every other, and none of them moving. Stand on any one and it looks like the centre — space is what grows.",
-        facts: ["Hubble's law", "Stretch it", "Chapter 4 of 4"], btn: "Let it grow", peek: "Open",
-        media: { art: "expand" }, alt: "Galaxies drifting apart as the grid beneath them stretches" },
-      { id: "gallery", shelf: "climbing", what: "climbing photos", tier: 2, skin: "logbook", tag: "Climbing · media", name: "Climbing Media", href: "projects/climbing/gallery.html",
-        lede: "Photos from days out climbing, each one tied to the day it was taken, newest first.",
-        facts: ["Photos", "By the day", "Newest first"], btn: "Open the media", peek: "Open",
-        media: { art: "mosaic" }, alt: "A grid of climbing photographs, one tile at a time turning over" },
-      { id: "stats", shelf: "climbing", what: "climbing numbers", tier: 2, skin: "logbook", tag: "Climbing · stats", name: "Climbing Stats", href: "projects/climbing/stats.html",
-        lede: "The hardest climb each year, the crags, who I climb with and the routes I keep going back to — counted from the logbook.",
-        facts: ["Hardest each year", "Crags", "Partners"], btn: "See the numbers", peek: "Open",
-        media: { art: "grades" }, alt: "Bars growing for the hardest climb sent in each year" },
-      { id: "calendar", shelf: "training", what: "training calendar", tier: 2, skin: "strava", tag: "Training · calendar", name: "Training Calendar", href: "projects/training/calendar.html",
-        lede: "The whole year's plan, month by month — climbing, running, strength and rest. Runs tick themselves off when my watch syncs.",
-        facts: ["Month by month", "Runs auto-tick", "Tap a day"], btn: "Open the calendar", peek: "Open",
-        media: { art: "calendar" }, alt: "A month of training days, each one ticking off in turn" },
-      { id: "races", shelf: "training", what: "races & trips", tier: 2, skin: "strava", tag: "Training · trips & races", name: "Trips & Races", href: "projects/training/trips.html",
-        lede: "What's coming up — the races on the calendar and the trips the training is building toward.",
-        facts: ["Races", "Trips", "Countdowns"], btn: "See what's next", peek: "Open",
-        media: { art: "race" }, alt: "A made-up race course profile drawn out to the finish line" },
-      { id: "library", shelf: "films", what: "every film & show", tier: 2, skin: "cinema", tag: "Films & shows · the catalogue", name: "The Library", href: "entertainment-library.html",
-        lede: "Every film and show on the list in one place — filter by service, genre or decade, as posters or a list.",
-        facts: ["Every title", "Filters", "Posters or list"], btn: "Browse the library", peek: "Open",
-        media: { art: "shelf" }, alt: "A wall of film posters rearranging itself" },
-      { id: "criteria", shelf: "mind", what: "the autism criteria", tier: 2, skin: "criteria", tag: "Mind · a reflection", name: "The Shape of the Criteria", href: "projects/autism-reflection.html",
-        lede: "A walk through how the DSM-5 describes autism — two domains, three levels of support. Sixteen short statements. Not a diagnosis.",
-        facts: ["DSM-5", "Two domains", "16 statements"], btn: "Begin the reflection", peek: "Begin",
-        media: { art: "criteria" }, alt: "Rows of four-point scales with markers settling on answers" },
-      { id: "psyche", shelf: "mind", what: "notes on minds", tier: 2, skin: "casefile", tag: "Mind · the room", name: "Psyche", href: "psyche.html",
+        facts: ["Fourteen games", "Click to play", "Phone or laptop"], btn: "Open the Arcade", peek: "Open",
+        media: { art: "arcade" }, alt: "A KONDRITE ship among asteroids beside a flashlight sweeping the Catacombs map" },
+      { id: "psyche", shelf: "space", what: "notes on minds", tier: 2, skin: "casefile", tag: "Mind · the room", name: "Psyche", href: "psyche.html",
         lede: "My field notebook on minds — a mood line, the autism criteria, and a search through every clinical trial.",
         facts: ["Mood", "Criteria", "Trials"], btn: "Open the notebook", peek: "Open",
         media: { art: "inkblot" }, alt: "A mirrored ink blot slowly changing shape" },
       { id: "exploration", shelf: "space", what: "the space deck", tier: 2, skin: "deepspace", tag: "The deck", name: "Exploration", href: "exploration.html",
-        lede: "The space deck — three walk-throughs: the universe to scale, what speed does to time, and spacetime drawn out.",
-        facts: ["3 modules", "Space", "Interactive"], btn: "Board the deck", peek: "Open",
+        lede: "A deck of science exhibits, Spacetime lessons and two simulations.",
+        facts: ["5 modules", "Space", "Interactive"], btn: "Board the deck", peek: "Open",
         media: { art: "orbits" }, alt: "Bodies going round a small sun on tilted orbits" },
       { id: "terminal", shelf: "built", what: "type to explore", tier: 2, skin: "crt", tag: "The original", name: "The Terminal", href: "terminal.html",
         lede: "Where it all started. Type a room's name and you're in — and there are commands nobody has found yet.",
@@ -814,15 +655,6 @@
     const font = (px, kind = "sans", weight = 600) => `${weight} ${px}px ${kind === "mono" ? 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' : kind === "serif" ? 'Georgia, "Times New Roman", serif' : '-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'}`;
 
     const ART = {
-      solitaire(x,w,h,t,st) { window.ArcadePreview.draw("solitaire",x,w,h,t,st); },
-      tictactoe(x,w,h,t,st) { window.ArcadePreview.draw("tictactoe",x,w,h,t,st); },
-      chess(x,w,h,t,st) { window.ArcadePreview.draw("chess",x,w,h,t,st); },
-      wordle(x,w,h,t,st) { window.ArcadePreview.draw("wordle",x,w,h,t,st); },
-      sudoku(x,w,h,t,st) { window.ArcadePreview.draw("sudoku",x,w,h,t,st); },
-      minesweeper(x,w,h,t,st) { window.ArcadePreview.draw("minesweeper",x,w,h,t,st); },
-      tetris(x,w,h,t,st) { window.ArcadePreview.draw("tetris",x,w,h,t,st); },
-      checkers(x,w,h,t,st) { window.ArcadePreview.draw("checkers",x,w,h,t,st); },
-      snake(x,w,h,t,st) { window.ArcadePreview.draw("snake",x,w,h,t,st); },
       // The weather room's radar, over ground that does not exist — no real
       // place is drawn on this page (hard rule 1): contours from noise,
       // darkened the way the room darkens its map, and rain grown from moving
@@ -1418,25 +1250,26 @@
         });
       },
 
-      // The Arcade: all four games playing at once, each in its own window —
-      // the Arcade's own clips, paused again when the post goes to sleep.
+      // The Arcade pairs the gameplay and flashlight clips from its catalogue.
       arcade(x, w, h, t, st) {
         if (!st.vids) {
-          st.vids = ["offramp", "kondrite", "starfield", "farlight"].sort(() => st.r() - 0.5).map((g) => {
-            const v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
-            v.poster = `assets/games/${g}.jpg`; v.src = `assets/games/${g}.mp4`; return v;
+          st.vids = ["assets/frontdoor/kondrite", "assets/games/catacombs"].map((src) => {
+            const v = document.createElement("video");
+            v.muted = true; v.loop = true; v.playsInline = true; v.poster = `${src}.jpg`;
+            if (!STILL) { v.preload = "auto"; v.src = `${src}.mp4`; }
+            return v;
           });
-          st.stop = () => { for (const v of st.vids) { v.pause(); v.removeAttribute("src"); v.load(); } st.vids = null; };
         }
         x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
-        const wide = w / h > 2.2, cols = wide ? 4 : 2, rows = wide ? 1 : 2, g = 6;
-        const tw = (w - g * (cols + 1)) / cols, th = (h - g * (rows + 1)) / rows;
+        const gap = 4, tw = (w - gap) / 2;
         st.vids.forEach((v, i) => {
           if (v.paused && !STILL && v.src) v.play().catch(() => {});
-          const px = g + (i % cols) * (tw + g), py = g + Math.floor(i / cols) * (th + g);
           const src = v.readyState >= 2 ? v : img(v.poster);
-          x.save(); x.beginPath(); x.rect(px, py, tw, th); x.clip(); x.translate(px, py);
-          if (src) { const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, k = Math.max(tw / sw, th / sh); x.drawImage(src, (tw - sw * k) / 2, (th - sh * k) / 2, sw * k, sh * k); }
+          if (!src) return;
+          const px = i * (tw + gap), sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+          const k = Math.max(tw / sw, h / sh);
+          x.save(); x.beginPath(); x.rect(px, 0, tw, h); x.clip();
+          x.drawImage(src, px + (tw - sw * k) / 2, (h - sh * k) / 2, sw * k, sh * k);
           x.restore();
         });
       },
@@ -1516,154 +1349,74 @@
     frame(last);
     window.FD = { ART, live, rng, seedFor, POSTS };
 
-    // ── the shelves ──
-    // Nine subjects in a fixed order, the rooms on each in a fixed order, so
-    // a thing is always where it was last time.
-    // In the order people use them — measured from the visitor counter over
-    // the 90 days to 2026-10-29, Ric's own devices left out: Weather Pro 21
-    // people, Weather 17, Counter-Strike 13, the terminal 11, Training 8 (with
-    // its calendar 7), Climbing, the boards, KONDRITE and Entertainment 7
-    // each, everything else 4 or fewer. Re-measure before reordering by feel.
-    // What people open next from the front door is the test of this page.
-    // Baseline, the old feed, 90 days to 2026-10-29: left without opening
-    // anything 29, reloaded 23, Weather 14, the terminal 9, CS 5, Training 3.
-    // Rerun from worker/ to compare:
-    //   npx wrangler d1 execute visitors --remote --command "WITH v AS (SELECT session, path, ts,
-    //   LEAD(path) OVER (PARTITION BY session ORDER BY ts) AS nxt FROM views WHERE visitor NOT IN
-    //   (SELECT visitor FROM ignored) AND ts > (strftime('%s','now') - 90*86400) * 1000)
-    //   SELECT COALESCE(nxt,'(left)') AS next, COUNT(*) n FROM v WHERE path IN ('/','/index.html')
-    //   GROUP BY next ORDER BY n DESC"
+    // The front door lists the main rooms. Each room keeps its own sub-pages.
     const SHELVES = [
       ["weather", "Weather", ["weather", "weather-pro"]],
-      ["games", "Games", ["cs", "kondrite", "arcade", "interstate", "starfield", "farlight", "solitaire", "tictactoe", "chess", "wordle", "sudoku", "minesweeper", "tetris", "checkers", "snake"]],
-      ["training", "Training", ["training", "calendar", "races"]],
-      ["climbing", "Climbing", ["climbing", "boards", "stats", "gallery"]],
-      ["films", "Films & TV", ["entertainment", "siege", "library"]],
+      ["games", "Games", ["arcade", "cs"]],
+      ["training", "Training", ["training", "climbing", "boards"]],
+      ["films", "Films", ["entertainment", "siege"]],
+      ["space", "Exploration & Psyche", ["exploration", "psyche"]],
       ["built", "Things I built", ["terminal", "orrin", "atlas"]],
-      ["space", "Space", ["exploration", "scale", "speed", "spacetime", "dilation", "simultaneity", "expansion", "leviathan"]],
-      ["mind", "Mind", ["psyche", "mind", "criteria", "studies"]],
-      ["photos", "Photos", ["captures"]],
     ];
+    const START_HERE = ["climbing", "arcade", "exploration"];
     const feed = document.getElementById("feed");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const byId = Object.fromEntries(POSTS.map((p) => [p.id, p]));
     byId["weather-pro"] = { id: "weather-pro", skin: "wx", name: "Weather Pro", what: "radar, satellite, models", href: "weather-pro.html",
       media: { art: "radar" }, alt: "Made-up rain cells in radar colours over an invented map" };
-    // ── most used first, always (Ric, 2026-10-30) ──
-    // The Worker's /popular is the order pages were used in over the last 30
-    // days (people, not views; Ric's own devices left out). The page sorts by
-    // the order it saved on the last visit, so nothing moves while you look,
-    // and fetches a fresh one for next time. Never fetched yet (a first visit)
-    // or the service down: the order in SHELVES, as measured on 2026-10-29.
-    const POPULAR_URL = "https://training-log.rmbuster82.workers.dev/popular";
-    let POP = null;
-    try { const c = JSON.parse(localStorage.getItem("fd:popular") || "null"); if (c && Array.isArray(c.order)) POP = c.order; } catch (e) {}
-    fetch(POPULAR_URL, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (d && Array.isArray(d.order)) try { localStorage.setItem("fd:popular", JSON.stringify({ order: d.order, at: Date.now() })); } catch (e) {}
-    }).catch(() => {});
-    const pageOf = (href) => ("/" + href).replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
-    const rankOf = (p) => { const i = POP ? POP.indexOf(pageOf(p.href)) : -1; return i < 0 ? Infinity : i; };
-    if (POP) {
-      // rooms within a shelf, then shelves by their best room; ties keep the measured order
-      SHELVES.forEach((sh) => { const o = sh[2].slice(); sh[2].sort((a, b) => (rankOf(byId[a]) - rankOf(byId[b])) || (o.indexOf(a) - o.indexOf(b))); });
-      const o = SHELVES.slice();
-      SHELVES.sort((a, b) => (rankOf(byId[a[2][0]]) - rankOf(byId[b[2][0]])) || (o.indexOf(a) - o.indexOf(b)));
-    }
-    /* ── a first visit ──
-       `POP` is the order *this browser* last saw, and a stranger has none — so
-       until the first `/popular` lands they were shown the fallback order in
-       SHELVES, which is the order Ric's family uses the site in. That is the
-       right answer for the fifth visit and the wrong one for the first: it
-       opens a stranger on the weather forecast for a place the site does not
-       know, ranked by people they have never met.
-
-       Nobody arrives at a home page anyway — they arrive at one explainer or
-       one game somebody sent them, and the front door is what they see *after*
-       that. So a first visit opens on three things chosen to be worth a
-       stranger's first click, and the rooms follow underneath exactly as they
-       always do. These three still appear in their own shelves below; this is
-       a way in, not a different site.
-
-       It lasts one page load. The `/popular` fetch above saves its answer the
-       moment it lands, so the second visit has an order of its own and this
-       shelf is gone. If the service is down it stays, which is the better
-       failure of the two. */
-    const FIRST_VISIT = [
-      "scale",     // How Big Everything Is — the one that travels furthest
-      "kondrite",  // a game that starts on click, no sign-in (gaming.html says so)
-      "weather",   // the one thing here anybody has a use for today
-    ].filter((id) => byId[id]);
-    if (!POP && FIRST_VISIT.length === 3) SHELVES.unshift(["start", "Start here", FIRST_VISIT]);
-
-    /* Every room, most used first — the feature and the phone's bar read this.
-       The "start" shelf is left out on purpose: its three are repeats of rooms
-       that are already in a subject shelf, and this list is read by position.
-       Including it put Weather in the phone bar twice and asked ICON for a
-       `start` icon that does not exist. */
-    const RANKED = SHELVES.filter(([sid]) => sid !== "start")
-      .flatMap(([sid, , ids]) => ids.map((id) => ({ id, sid }))).sort((a, b) => POP ? (rankOf(byId[a.id]) - rankOf(byId[b.id])) : 0);
-    window.FD.TOP = RANKED[0]?.id; window.FD.byId = byId;
     const PHONE = matchMedia("(max-width: 760px)").matches, HOVER = matchMedia("(hover: hover) and (min-width: 1000px)").matches;
-    // small stills for the drawings that otherwise pull full-size photographs or several clips
-    const THUMB = { captures: "assets/frontdoor/thumbs/captures.jpg", climbing: "assets/frontdoor/thumbs/climbing.jpg", gallery: "assets/frontdoor/thumbs/gallery.jpg", arcade: "assets/games/kondrite.jpg",
-      entertainment: "assets/frontdoor/thumbs/films.jpg", library: "assets/frontdoor/thumbs/films.jpg", solitaire: "assets/frontdoor/thumbs/solitaire.jpg", tictactoe: "assets/frontdoor/thumbs/tictactoe.jpg", chess: "assets/frontdoor/thumbs/chess.jpg", wordle: "assets/frontdoor/thumbs/wordle.jpg", sudoku: "assets/frontdoor/thumbs/sudoku.jpg", minesweeper: "assets/frontdoor/thumbs/minesweeper.jpg", tetris: "assets/frontdoor/thumbs/tetris.jpg", checkers: "assets/frontdoor/thumbs/checkers.jpg", snake: "assets/frontdoor/thumbs/snake.jpg" };
+    const THUMB = {
+      climbing: "assets/frontdoor/thumbs/climbing.jpg",
+      arcade: "assets/frontdoor/thumbs/arcade.jpg",
+      entertainment: "assets/frontdoor/thumbs/films.jpg",
+    };
     let n = 0;
-    feed.innerHTML = SHELVES.map(([id, title, ids], si) => `<section class="shelf" data-band="${id}" id="g-${id}" aria-labelledby="h-${id}"><div class="shelf-head"><h3 id="h-${id}">${esc(title)}</h3></div><div class="cards">${
-      ids.map((k) => byId[k]).map((p, i) => {
-        // On a phone the list's thumbnails are 88px: a still, never a clip or
-        // a drawing that pulls 1600px photographs (web.dev: nothing off the
-        // first screen may weigh it down)
-        if (PHONE && (p.media.video || THUMB[p.id])) return `<a class="card" data-skin="${p.skin}" href="${p.href}"><div class="media"><img src="${p.media.video ? p.media.video + ".jpg" : THUMB[p.id]}" alt="" loading="lazy" decoding="async"></div><div class="txt"><span class="nm">${esc(p.name)}</span><span class="what">${esc(p.what)}</span></div></a>`;
-        const media = p.media.video
-          ? `<video muted loop playsinline preload="none" poster="${p.media.video}.jpg" data-src="${p.media.video}.mp4" aria-hidden="true"></video>`
+    function card(p, big = false) {
+      const thumb = p.thumb || THUMB[p.id] || (p.media.video && p.media.video + ".jpg");
+      const still = thumb && (STILL || (PHONE && !p.autoplay));
+      const media = still
+        ? `<img src="${thumb}" alt="" loading="${big ? "eager" : "lazy"}" decoding="async">`
+        : p.media.video
+          ? `<video muted loop playsinline preload="none" poster="${thumb}" data-src="${p.media.video}.mp4" aria-hidden="true"></video>`
           : `<canvas data-art="${p.media.art}" data-n="${n++}" aria-hidden="true"></canvas>`;
-        return `<a class="card${i ? "" : " big"}" data-skin="${p.skin}" href="${p.href}"><div class="media" role="img" aria-label="${esc(p.alt)}">${media}</div><div class="txt"><span class="nm">${esc(p.name)}</span><span class="what">${esc(p.what)}</span></div></a>`;
-      }).join("")}</div></section>`).join("");
-    // the phone's bar is the four most used rooms, then the terminal; the
-    // markup's five are what a page without scripts shows
-    {
-      const ICON = { weather: '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.2 3.5 3.5 0 0 0 7 18z"/>',
-        games: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', training: '<path d="M3 17l5-6 4 4 4-7 5 9"/>',
-        climbing: '<path d="M3 20l6-11 4 6 3-4 5 9z"/>', films: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9h18M8 5v4M16 5v4"/>',
-        space: '<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.5"/>', mind: '<path d="M12 4a6 6 0 0 0-6 6c0 3 2 4 2 7h8c0-3 2-4 2-7a6 6 0 0 0-6-6zM9 20h6"/>',
-        built: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>', photos: '<rect x="3" y="6" width="18" height="13" rx="1"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>' };
-      const SHORT = { cs: "CS", entertainment: "Films", "weather-pro": "Pro", "how-big": "Scale" };
-      ICON.pro = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/>';
-      const top = RANKED.filter((r) => r.id !== "terminal").slice(0, 4);
-      const bar = document.querySelector(".tabbar"), tt = bar.querySelector(".tt");
-      bar.querySelectorAll("a").forEach((a) => a.remove());
-      top.forEach(({ id, sid }) => { const p = byId[id]; tt.insertAdjacentHTML("beforebegin", `<a href="${p.href}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id === "weather-pro" ? "pro" : sid]}</svg>${esc(SHORT[id] || p.name)}</a>`); });
+      const date = p.date ? `<time class="card-date" datetime="${esc(p.date)}">${new Date(p.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</time>` : "";
+      return `<a class="card${big ? " big" : ""}" data-skin="${p.skin}"${p.autoplay ? " data-autoplay" : ""} href="${esc(p.href)}"><div class="media"${p.alt ? ` role="img" aria-label="${esc(p.alt)}"` : ""}>${media}</div><div class="txt">${date}<span class="nm">${esc(p.name)}</span><span class="what">${esc(p.what)}</span></div></a>`;
     }
-    // the terminal's tab: up above the bar, ready to type; again to put it away
-    {
-      const tt = document.getElementById("tt"), run = document.getElementById("run");
-      tt.addEventListener("click", () => {
-        const up = document.body.classList.toggle("term-up");
-        tt.setAttribute("aria-expanded", String(up));
-        if (up) run.focus(); else { run.blur(); document.getElementById("term-out").hidden = true; }
-      });
+    function shelf([id, title, ids]) {
+      const heading = id === "start" ? "h2" : "h3";
+      return `<section class="shelf" data-band="${id}" id="g-${id}" aria-labelledby="h-${id}"><div class="shelf-head"><${heading} id="h-${id}">${esc(title)}</${heading}></div><div class="cards">${ids.map((id) => card(byId[id])).join("")}</div></section>`;
+    }
+    document.getElementById("start-here").innerHTML = shelf(["start", "Start here", START_HERE]);
+    feed.innerHTML = SHELVES.map(shelf).join("");
+
+    // A front-door feature has to land at a visibly listed room or one of its
+    // sections. The terminal has its own latest command and climbing has its own stat.
+    const featureRooms = Object.fromEntries(Object.values(byId).filter((p) => p.id !== "terminal" && p.id !== "climbing").map((p) => [p.href, p]));
+    const featured = (window.RELAY_LATEST || [])
+      .filter((entry) => entry.frontDoor && !entry.hidden && featureRooms[entry.href.split("#")[0]])
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 3);
+    const featureCards = featured.map((entry, i) => {
+      const room = featureRooms[entry.href.split("#")[0]];
+      return card({
+        ...room,
+        ...entry.preview,
+        name: entry.title,
+        what: entry.preview?.what ?? entry.description,
+        date: entry.date,
+        href: entry.href,
+        autoplay: true,
+      }, i === 0);
+    });
+    if (featureCards.length) {
+      document.getElementById("portal").innerHTML = featureCards[0]
+        + (featureCards.length > 1 ? `<div class="rail">${featureCards.slice(1).join("")}</div>` : "");
     }
     // desktop's room index, down the left from the top
     {
       const side = document.getElementById("side");
       side.innerHTML = `<a class="home" href="terminal.html">Terminal</a>` + SHELVES.map(([id, title, ids]) =>
         `<p class="sh" data-to="g-${id}"><a href="#g-${id}">${esc(title)}</a></p><ul>${ids.map((k) => byId[k]).map((p) => `<li><a href="${p.href}">${esc(p.name)}</a></li>`).join("")}</ul>`).join("");
-      // line the stats' last line up with the name's last line: measure both
-      // with no correction, then drop the stats by the difference
-      const lift = () => {
-        const g = document.getElementById("glance"), h = document.querySelector("h1");
-        g.style.setProperty("--drop", "0px");
-        if (!matchMedia("(min-width: 1000px)").matches || !g.querySelector(".gl-big")) return;
-        const textBottom = (el) => { const r = document.createRange(); r.selectNodeContents(el); const a = [...r.getClientRects()]; return a[a.length - 1].bottom; };
-        // the name may still be sliding up into place (.rv): measure where it will rest
-        const still = new DOMMatrixReadOnly(getComputedStyle(h).transform).m42;
-        g.style.setProperty("--drop", `${Math.round(textBottom(h) - still - textBottom([...g.querySelectorAll(".gl-big")].pop()))}px`);
-      };
-      // the stats are laid down by the portal's script further down the page
-      addEventListener("DOMContentLoaded", lift); addEventListener("resize", lift); document.fonts?.ready.then(lift);
-      // and again whenever a stat arrives and changes the block's height (a
-      // name that takes a second line); --drop is a transform, so this cannot loop
-      if (window.ResizeObserver) new ResizeObserver(lift).observe(document.getElementById("glance"));
       side.addEventListener("click", (e) => { const h = e.target.closest(".sh"); if (!h) return; e.preventDefault(); document.getElementById(h.dataset.to).scrollIntoView({ behavior: STILL ? "auto" : "smooth" }); });
       const on = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) side.querySelectorAll(".sh").forEach((h) => h.classList.toggle("on", h.dataset.to === x.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
       feed.querySelectorAll(".shelf").forEach((sh) => on.observe(sh));
@@ -1674,17 +1427,25 @@
     // A card's clip loads as it comes near and plays only while it's in view;
     // a drawing runs only while it's in view.
     const near = new IntersectionObserver((list) => list.forEach(({ target: c, isIntersecting: on }) => {
-      if (c.tagName === "VIDEO") { if (on && !c.getAttribute("src") && !held(c)) { c.preload = "auto"; c.src = c.dataset.src; } return; }
+      if (c.tagName === "VIDEO") {
+        if (on && !STILL && !c.getAttribute("src") && !held(c)) {
+          c.preload = "auto";
+          c.src = c.dataset.src;
+          if (c.inview) c.play().catch(() => {});
+        }
+        return;
+      }
       if (on) { c.st ||= { r: rng(seedFor(+c.dataset.n)) }; live.add(c); } else { live.delete(c); c.st?.vids?.forEach((v) => v.pause()); }
     }), { rootMargin: "100% 0px" });
-    // On a desktop, five clips decoding at once was the old feed's lag; there
-    // a small card's clip, and the Arcade's four, play only under the pointer.
-    const held = (c) => HOVER && !c.closest(".card.big") && (c.tagName === "VIDEO" || c.dataset.art === "arcade");
-    const seen = new IntersectionObserver((list) => list.forEach(({ target: c, isIntersecting: on }) => {
+    // Featured cards and the CS replay play as they come into view. Other clips wait for hover on desktop.
+    const held = (c) => HOVER && !c.closest("[data-autoplay]") && (c.tagName === "VIDEO" || c.dataset.art === "arcade");
+    const seen = new IntersectionObserver((list) => list.forEach(({ target: c, isIntersecting, intersectionRatio }) => {
+      const on = c.closest("[data-autoplay]") ? intersectionRatio >= .35 : isIntersecting;
       c.inview = on;
       if (held(c)) { if (!on) c.tagName === "VIDEO" ? c.pause() : (c.seen = false); return; }
-      if (c.tagName === "VIDEO") { on && !STILL ? c.play().catch(() => {}) : c.pause(); } else c.seen = on;
-    }));
+      if (c.tagName === "VIDEO") { on && !STILL && c.getAttribute("src") ? c.play().catch(() => {}) : c.pause(); }
+      else { c.seen = on; if (!on) c.st?.vids?.forEach((v) => v.pause()); }
+    }), { threshold: [0, .35] });
     // the pointer has to settle on a card for 0.3s before its clip starts
     // (NN/g: 0.3–0.5s), so sweeping across the grid starts nothing
     let wait = 0;
@@ -1694,12 +1455,12 @@
       if (e.detail.active) { cancelAnimationFrame(mediaFrame); mediaFrame = 0; for (const c of live) c.st?.vids?.forEach(v => v.pause()); }
       else if (!mediaFrame) { last = performance.now(); mediaFrame = requestAnimationFrame(frame); }
     });
-    feed.addEventListener("pointerover", (e) => { const card = e.target.closest(".card"), c = card?.querySelector(".media > video, .media > canvas"); if (!c || !held(c) || STILL || card.contains(e.relatedTarget)) return;
+    document.querySelector("main").addEventListener("pointerover", (e) => { const card = e.target.closest(".card"), c = card?.querySelector(".media > video, .media > canvas"); if (!c || !held(c) || STILL || card.contains(e.relatedTarget)) return;
       clearTimeout(wait); wait = setTimeout(() => {
         if (c.tagName === "VIDEO") { if (!c.getAttribute("src")) c.src = c.dataset.src; c.play().catch(() => {}); } else { c.st ||= { r: rng(seedFor(+c.dataset.n)) }; live.add(c); c.seen = true; } }, 300); });
-    feed.addEventListener("pointerout", (e) => { const card = e.target.closest(".card"); if (!card || card.contains(e.relatedTarget)) return; clearTimeout(wait); const c = card.querySelector(".media > video, .media > canvas"); if (!c || !held(c)) return;
+    document.querySelector("main").addEventListener("pointerout", (e) => { const card = e.target.closest(".card"); if (!card || card.contains(e.relatedTarget)) return; clearTimeout(wait); const c = card.querySelector(".media > video, .media > canvas"); if (!c || !held(c)) return;
       if (c.tagName === "VIDEO") c.pause(); else c.seen = false; });
-    feed.querySelectorAll(".media > video, .media > canvas").forEach((c) => { near.observe(c); seen.observe(c); });
+    document.querySelectorAll("main .media > video, main .media > canvas").forEach((c) => { near.observe(c); seen.observe(c); });
 
     // ─── the terminal ───────────────────────────────────
     // The prompt in the bar runs terminal commands right here: the terminal
@@ -1830,32 +1591,19 @@
         if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
         if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
         e.preventDefault();
-        // at phone width the prompt waits behind the bar's Terminal tab
-        const tt = document.getElementById("tt");
-        if (getComputedStyle(form).display === "none" && tt) tt.click(); else input.focus();
+        if (getComputedStyle(form).display === "none") location.href = "terminal.html";
+        else input.focus();
       });
     }
   </script>
 
   <script src="projects/cs/cs-data.js"></script>
   <script>
-    // ─── the portal's modules ───
-    // For whoever is visiting first: their sky, something to play, something
-    // to watch, something to explore, what's new. Ric's own activity joins
-    // only while it is fresh — a page that says "right now" can't lead with
-    // July. Every module is dressed as its room, and says where its numbers
-    // came from and how old they are.
+
+    // The last run, climb and CS match, and the newest front-door feature.
     (() => {
       const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-      const age = (t) => (Date.now() - new Date(t).getTime()) / 864e5;
-      const ago = (t) => {
-        const s = (Date.now() - new Date(t).getTime()) / 1000;
-        if (!isFinite(s)) return "";
-        if (s < 90) return "just now";
-        const m = s / 60, h = m / 60, d = h / 24;
-        return m < 60 ? `${Math.round(m)} min ago` : h < 36 ? `${Math.round(h)} h ago` : d < 45 ? `${Math.round(d)} days ago` : `${Math.round(d / 30)} months ago`;
-      };
       // How long ago, in a word. Under a day it is hours; from then on it is
       // counted by the calendar, so yesterday's run is "1d" at 37 hours as it
       // is at 25 (rounding the hours called it "2d"). `dated` is for a thing
@@ -1867,47 +1615,7 @@
         if (!dated && d < 1) return d < 1 / 24 ? "now" : `${Math.round(d * 24)}h`;
         const mid = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), days = Math.round((mid(new Date()) - mid(then)) / 864e5);
         return days <= 0 ? "today" : days < 45 ? `${days}d` : days < 548 ? `${Math.round(days / 30)}mo` : `${Math.round(days / 365)}y`; };
-      const day = (iso) => new Date(iso + (iso.length === 10 ? "T12:00:00" : "")).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-      const n = (v) => Number(v).toLocaleString();
-      const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const today = new Date(), DAY = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 864e5);
-      const FD = window.FD, byId = Object.fromEntries(FD.POSTS.map((p) => [p.id, p]));
-      const portal = $("portal");
-      let into = portal;
-
-      // A module: its room's paper, a heading in the room's way, a body, a source line.
-      function mod(cls, skin, head, link, body = "", src = "") {
-        const a = document.createElement("article");
-        a.className = `mod ${cls}`; if (skin) a.dataset.skin = skin;
-        a.innerHTML = `${head != null ? `<div class="mod-h"><h2 style="font:inherit">${head}</h2>${link ? `<a href="${link[0]}">${esc(link[1])} ↗</a>` : ""}</div>` : ""}<div class="mod-b">${body}</div>${src != null ? `<p class="src">${src}</p>` : ""}`;
-        into.appendChild(a); return a;
-      }
-      const feeds = new Map();
-      function feed(name, up) { feeds.set(name, up); if (!$("feeds")) return; $("feeds").innerHTML = [...feeds].map(([k, v]) => `<span class="${v ? "up" : "down"}">${esc(k)}</span>`).join(""); }
-      const clock = () => { const d = new Date();
-        $("clock").innerHTML = `${esc(d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))} · <b>${esc(d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</b> your time`; };
-      if ($("clock")) { clock(); setInterval(clock, 15000); }
-
-      // a room running, with one button: the clip if it has one, else its live drawing
-      function running(cls, p, kicker, verb) {
-        const a = mod(`${cls} m-run-room`, p.skin, null, null, "", null);
-        // nothing loads or runs until it is on screen: on a phone the rail's
-        // second and third modules sit off to the side until swiped to
-        const media = p.media.video
-          ? `<video muted loop playsinline preload="none" poster="${p.media.video}.jpg" data-src="${p.media.video}.mp4" aria-hidden="true"></video>`
-          : `<canvas data-art="${p.media.art}" aria-hidden="true"></canvas>`;
-        a.innerHTML = `${media}<div class="over"><div><h2 class="nm2">${esc(p.name)}</h2><p class="what2">${esc(p.what)}</p></div><a class="go2" href="${p.href}">${esc(verb)} →</a></div>`;
-        const c = a.querySelector("canvas"), v = a.querySelector("video");
-        if (c) { c.st = { r: FD.rng(FD.seedFor(900 + DAY)) }; FD.live.add(c); }
-        inView.observe(a);
-      }
-      const inView = new IntersectionObserver((list) => list.forEach(({ target: a, isIntersecting: on }) => {
-        const c = a.querySelector("canvas"), v = a.querySelector("video");
-        if (c) c.seen = on;
-        if (v) { if (on && !v.getAttribute("src")) { v.src = v.dataset.src; } on && !STILL ? v.play().catch(() => {}) : v.pause(); }
-      }), { threshold: 0.35 });
-
-      // ── at a glance: four tiles, each one big number and one line ──
+      // ── at a glance ──
       const G = $("glance");
       function gl(cls, skin, href, label) {
         const a = document.createElement("a");
@@ -1919,32 +1627,23 @@
       const setRun = gl("gl-run", null, "training.html", "Last run");
       const setClimb = gl("gl-climb", null, "climbing.html", "Last climb");
       const setCs = gl("gl-cs", null, "cs.html", "Last CS game");
-      const setNew = gl("gl-new", null, "terminal.html", "Newest");
-      // A run or a day at the crag counts as an update (Ric, 2026-10-29: "if
-      // strava or climbing get updated that counts as an update"). Whichever of
-      // them and the site's newest addition happened last says "new" by its
-      // label, so a run is never listed twice; the Newest slot itself is the
-      // newest thing added to the site.
-      const news = [];
-      function offer(at, cls) {
-        news.push({ at: new Date(at).getTime(), cls });
-        G.querySelectorAll(".gl-k b").forEach((b) => b.remove());
-        const x = news.sort((a, b) => b.at - a.at)[0];
-        G.querySelector(`.${x.cls} .gl-k`).insertAdjacentHTML("beforeend", "<b>new</b>");
+      const newest = featured[0];
+      if (newest) {
+        const setNew = gl("gl-new", null, newest.href, "Newest");
+        setNew(esc(newest.title), short(newest.date + "T12:00:00", true), "");
+        G.querySelector(".gl-new .gl-k").insertAdjacentHTML("beforeend", '<b aria-hidden="true">new</b>');
       }
 
       // the last run: numbers only — the route stays on the training page
       fetch("https://training-log.rmbuster82.workers.dev/strava", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
         const r = Object.values(d.days || {}).flat().filter((a) => /Run/.test(a.sport_type || a.type)).sort((a, b) => b.start_date_local.localeCompare(a.start_date_local))[0];
         if (!r) { setRun("—", "No runs yet", "Strava"); return; }
-        const mi = r.distance / 1609.344, pace = r.moving_time / 60 / mi;
+        const mi = r.distance / 1609.344;
         // `at` is when the Worker took it in; without it, start_date_local is a
         // local time wearing a Z, so the Z comes off before it is read
         const when = r.at || r.start_date_local.replace(/Z$/, "");
         setRun(`${mi.toFixed(1)} mi`, short(when), "");
-        offer(when, "gl-run");
-        feed("Strava", true);
-      }).catch(() => { setRun("—", "no answer", ""); feed("Strava", false); });
+      }).catch(() => setRun("—", "no answer", ""));
 
       // the last CS game: Valve's own record of it
       {
@@ -1992,97 +1691,7 @@
         if (!x) { setClimb("—", "", ""); return; }
         setClimb(esc(x.name), short(x.date + "T12:00:00", true), "");
         G.querySelector(".gl-climb").href = x.href;
-        offer(x.date + "T12:00:00", "gl-climb");
       })();
-      // the newest thing added to the site
-      {
-        const x = (window.RELAY_LATEST || [])[0];
-        if (x) { setNew(esc(x.title), short(x.date + "T12:00:00", true), ""); G.querySelector(".gl-new").href = x.href; offer(x.date + "T12:00:00", "gl-new"); }
-        else setNew("—", "", "");
-      }
-
-      // ── the most used room first ── whatever /popular puts on top. Weather
-      // (on top today) gets its own version: the sky where you are, and Pro.
-      const TOP = FD.TOP || "weather";
-      if (!/^weather/.test(TOP)) {
-        const p = FD.byId[TOP];
-        running("m-wxf", p, "", "Open");
-      } else {
-        const a = mod("m-run-room m-wxf", "wx", null, null, "", null);
-        a.innerHTML = `<canvas data-art="radar" aria-hidden="true"></canvas><div class="over"><div><h2 class="nm2">Weather</h2><p class="what2" id="wx-now">the sky where you are · radar · ten days</p></div>
-          <div class="go2s"><a class="go2" href="weather.html">Open →</a><a class="go2" href="weather-pro.html">Pro →</a></div></div>`;
-        const c = a.querySelector("canvas"); c.st = { r: FD.rng(FD.seedFor(7 + DAY)) }; c.seen = true; FD.live.add(c); inView.observe(a);
-        // the sky right now, for the place chosen on the Weather page — never a default
-        (async () => {
-          let place = null, units = "us";
-          try { place = JSON.parse(localStorage.getItem("wx:place")); units = JSON.parse(localStorage.getItem("wx:units")) === "metric" ? "metric" : "us"; } catch (e) {}
-          if (!(place && isFinite(+place.lat) && isFinite(+place.lon))) return;
-          const r2 = (v) => Math.round(+v * 100) / 100;
-          const toUnit = (c) => Math.round(units === "metric" ? c : c * 9 / 5 + 32);
-          const W = { 0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "fog", 51: "drizzle", 53: "drizzle", 55: "drizzle", 61: "rain", 63: "rain", 65: "heavy rain", 71: "snow", 73: "snow", 75: "heavy snow", 80: "showers", 81: "showers", 82: "heavy showers", 95: "thunderstorms", 96: "thunderstorms", 99: "thunderstorms" };
-          try {
-            // the Weather room's own request, so the two share the Worker's cache;
-            // °C from the source, converted here. Asked of Open-Meteo directly if the Worker fails.
-            const q = `lat=${r2(place.lat)}&lon=${r2(place.lon)}`;
-            let res = await fetch(`https://training-log.rmbuster82.workers.dev/wx/om?${q}`).catch(() => null);
-            if (!res || !res.ok) res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${r2(place.lat)}&longitude=${r2(place.lon)}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&past_days=3&timezone=auto&timeformat=unixtime`);
-            if (!res.ok) throw 0;
-            const d = await res.json(), cur = d.current;
-            // today in the daily arrays (the Worker's answer starts three days back):
-            // each day is its local midnight in unix seconds, so find the one we're in
-            const off = d.utc_offset_seconds || 0, midnight = Math.floor((Date.now() / 1000 + off) / 86400) * 86400 - off;
-            const today = Math.max(0, (d.daily.time || []).indexOf(midnight));
-            $("wx-now").innerHTML = `<b>${toUnit(cur.temperature_2m)}°</b> ${esc(W[cur.weather_code] || "")} in ${esc(place.name)} · high ${toUnit(d.daily.temperature_2m_max[today])}° low ${toUnit(d.daily.temperature_2m_min[today])}°`;
-          } catch (e) { /* the line keeps saying what the room is */ }
-        })();
-      }
-
-      // everything after Weather sits in the rail
-      const rail = document.createElement("div"); rail.className = "rail"; rail.setAttribute("aria-label", "More right now"); portal.appendChild(rail); into = rail;
-
-      // ── play now: one of the games, a different one each day ──
-      // never the room that already has the big feature
-      const GAMES = ["kondrite", "interstate", "starfield", "farlight"].filter((g) => g !== TOP);
-      running("m-play", byId[GAMES[DAY % GAMES.length]], "Play", "Play");
-
-      // ── tonight's pick: one title from the watchlist, the same one all day ──
-      // The list is the Entertainment room's whole file (95 KB compressed), so
-      // it is fetched once the page is up; the module holds its place till then.
-      {
-        const slot = mod("m-tv", "cinema", "Tonight", ["entertainment.html", "More"], "", null);
-        const fill = () => {
-        const L = (window.ENTERTAINMENT_DATA || []).filter((t) => t.status === "watchlist" && t.poster);
-        if (!L.length) { slot.remove(); return; }
-        {
-          const t = L[DAY % L.length];
-          slot.querySelector(".mod-b").innerHTML = (
-            `<a class="tv" href="entertainment.html" style="color:inherit;text-decoration:none"><img src="assets/posters/${esc(t.id)}.jpg" alt="${esc(t.title)} poster" loading="lazy">
-            <div><div class="mid">${esc(t.title)}</div><div class="row" style="margin-top:4px"><span>${t.year || ""}</span>${t.runtime ? `<span>${Math.floor(t.runtime / 60)}h ${t.runtime % 60}m</span>` : ""}${t.rating ? `<span>★ <b>${t.rating}</b></span>` : ""}</div>
-            <div class="tags">${(t.streams || []).slice(0, 3).map((x) => `<span class="tag">${esc(x)}</span>`).join("") || `<span class="tag">Not streaming</span>`}</div></div></a>`);
-        }
-        };
-        const s = document.createElement("script"); s.src = "projects/entertainment/entertainment-data.js"; s.async = true;
-        s.onload = fill; s.onerror = () => slot.remove(); document.head.appendChild(s);
-      }
-
-      // ── explore: something to wander through, a different one each day ──
-      const EXPLORE = ["scale", "speed", "spacetime", "dilation", "simultaneity", "expansion"].filter((g) => g !== TOP);
-      running("m-explore", byId[EXPLORE[(DAY + 2) % EXPLORE.length]], "Explore", "Go");
-
-      // ── Ric, lately: each only while it's fresh ──
-      {
-        const c = window.RELAY_LATEST_CLIMB;
-        if (c && age(c.date + "T12:00:00") <= 21)
-          mod("m-crag", "logbook", "At the crag", ["climbing.html", "the log"],
-            `<p class="k">${esc(day(c.date))} · ${esc(c.kind)}</p><div class="mid">${esc(c.title)}</div><div class="row"><span>${esc(c.description)}</span></div>`, "from the climbing log");
-        fetch("https://orrin-status.rmbuster82.workers.dev/status", { headers: { accept: "application/json" } }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
-          feed("Orrin", true);
-          const run = d.run; if (!d.live || !run) return;
-          mod("m-orrin", "orrin", "Orrin", ["orrin.html", "Watch"],
-            `<div class="mid"><span class="live-dot on"></span>Running</div><div class="row"><span>${run.startedAt ? `up since ${esc(ago(run.startedAt))}` : ""}</span>${run.cyclesTotal ? `<span><b>${n(run.cyclesTotal)}</b> cycles</span>` : ""}</div>
-            ${run.goal ? `<p class="k" style="margin-top:14px">Working on</p><p class="said">${esc(run.goal.replace(/^Answer:\s*/, ""))}</p>` : ""}`, "the status service · live");
-        }).catch(() => feed("Orrin", false));
-      }
     })();
   </script>
 </body>

@@ -1,5 +1,8 @@
 # Rules for AI assistants: the photo album in R2 and the Captures room
 
+The Captures album is unlisted in the room menus since 2026-12-07. Type `photos`
+or `captures` in the terminal to open it.
+
 Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make claude run more efficient"), so these rules load only when work is here instead of in every session. The root `AGENTS.md` still applies in full. Keep this project's rules in this file, not in the root.
 
 - **The album is served from R2, not from Pages** (2026-11-12). The 1,287

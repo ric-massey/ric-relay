@@ -20,7 +20,7 @@ is historical — every room that writes anything writes here:
 | `/trials` | Psyche → Studies | `/trials/search` and `/trials/study/<NCT>` pass ClinicalTrials.gov API v2 through, cached five minutes. The watchlist is on the site account, not here (`projects/psyche/README.md`) |
 | `/hit` | every page | page-view beacons from `assets/visit.js`, into D1 (`visitors.mjs`) |
 | `/stats` | `visitors/`, `admin/` | the visitor numbers, owner only; `?full=1` adds everything the admin Analytics tab draws (with `path=`, `ref=`, `country=`… filters, the previous period, and `seen=` for "since you last looked"), `/stats/live` is only who is online, `/stats/visitor?id=` is one browser's history, `/stats/exclude` is "ignore this device" |
-| `/popular` | the front door | the ORDER pages were used in over the last 30 days — people, not views, Ric's ignored devices left out, the front door and private tools never listed. Public, so order only: no counts, no visitors. Cached an hour (`visitors.mjs`, "Most used first" below) |
+| `/popular` | Public ranking | the ORDER pages were used in over the last 30 days — people, not views, Ric's ignored devices left out, the front door and private tools never listed. Public, so order only: no counts, no visitors. Cached an hour (`visitors.mjs`, "Most used first" below) |
 | `/wx` | Weather | the weather room's providers passed through and cached (`projects/weather/README.md`, "How a request travels") |
 | `/cs` | Counter-Strike | `/cs/replay/<id>`: the match replays, in R2 (`projects/cs/README.md`) |
 | `/photo` | Captures | `/photo/<name>`: the photographs, in R2 under `captures/` — public, immutable, `PUT` needs the site password (`projects/photos/README.md`). Named `/photo` and not `/photos` so it cannot shadow the repo's own `photos/` folder in `dev.mjs` |
@@ -127,9 +127,8 @@ own invocation log of every request, `/hit` included, for its retention period
 
 ### Most used first: `/popular`
 
-Ric, 2026-10-30: "the most used page always is on top… if a new page gets
-more popular it automatically goes to the top". `/popular` is how the front
-door knows. It answers `{ order: ["/weather-pro", "/weather", "/cs", …], days:
+The front door used this ranking until Ric switched it to recent features and
+fixed groups on 2026-12-07. `/popular` answers `{ order: ["/weather-pro", "/weather", "/cs", …], days:
 30, at }`: every page path ranked by how many **different people** opened it
 in the last 30 days (`POPULAR_DAYS`), so one visitor refreshing all afternoon
 is still one and a page nobody has found yet can climb quickly. `/weather` and

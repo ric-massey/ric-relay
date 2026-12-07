@@ -1,5 +1,8 @@
 # The photographs
 
+The Captures album is unlisted in the room menus since 2026-12-07. Type `photos`
+or `captures` in the terminal to open it.
+
 `photos/` is 1,325 web-optimised JPEGs — climbing, trips, machines, dogs. The
 Captures room draws them and Climbing rotates a few as a hero banner.
 

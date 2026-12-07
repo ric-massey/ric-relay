@@ -28,7 +28,7 @@ const EXCLUDE = [
   [/^projects\/world-builder\/lab\.html$/, 'a redirect: the Lab moved to the Physics Sandbox on 2026-11-25'],
   [/^projects\/climbing\/add(-route)?\.html$/, "Ric's logging forms"],
   [/^projects\/kondrite\/sounds\//, "Ric's listening booth"],
-  [/^projects\/catacombs\//, 'a game being built, unlisted (its README)'],
+  [/^projects\/catacombs\//, 'the terminal lists the game via PROJECTS; leave its internal screens out of the page index'],
 ];
 
 // Which room a page belongs to, for in:<room>. Longest prefix wins.

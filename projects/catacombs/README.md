@@ -27,9 +27,10 @@ except the ones i said".
   Crown's two new monsters (the third man on floor 2, the Court on floor 3), with when each sound plays. Built on
   2026-12-06: "HORROR-2" below.
 
-Unlisted: no room card, not in `PROJECTS`, not in the search, the sitemap or `latest.js`. Typing `catacombs` in the
-terminal (or the front door's prompt) opens it (Ric, 2026-12-01: "Make it so you type catacombs and it pops up"); it is
-in `COMMANDS` and `EASTER_EGGS.md`, not `help`. `catacombsdebug` opens it with `?debug`.
+The Arcade links to Catacombs below KONDRITE. The 2026-12-07 feature on the front door goes to that entry.
+The preview is the title screen's flashlight sweeping over the map, as Ric requested. `catacombs` and `catacomb` still
+open the game, now through the terminal's project list. `catacombsdebug` opens it with `?debug`. The game keeps
+`noindex` and stays out of the sitemap while in development.
 
 ## Contents
 
@@ -2212,4 +2213,4 @@ winning where the passes differ. Its "As built" says what was measured and what 
   line that had been lost, so every stroke drew in pencil.
 - **Your own name is never over your head** (Ric: "you dont neerd ur name on your head"); the check is by id as well.
 
-The page leaves out `assets/visit.js` on purpose while it is unlisted.
+The game page loads `assets/visit.js` for the site’s visitor counter.

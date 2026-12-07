@@ -1,10 +1,10 @@
-// Curated additions shown by the terminal's "latest" banner.
-// Newest first. Keep these meaningful: projects and posts, not implementation commits.
+// Curated additions for the front door and the terminal's "latest" command.
+// Newest first. Use frontDoor only for a public addition visitors can reach by clicking.
+// A featured link goes to a listed room or a named section inside it.
+// Climbing log updates stay in Last climb on the front door.
 //
-// The banner used to sit in every room; it now lives only on the terminal
-// (index.html), so an addition is announced in one place. The per-room support
-// below (data-latest-room, data-latest-prefix-own, data-latest-skip-linked) is
-// kept for whenever a room wants one back.
+// Per-room banners can still opt in via data-latest-room, data-latest-prefix-own,
+// and data-latest-skip-linked.
 //
 // `room` is which room the item belongs to. Set it — it is what lets a room use
 // its own flavoured wording for its own items rather than the plain prefix.
@@ -22,12 +22,42 @@
 //   },
 window.RELAY_LATEST = [
   {
+    date: "2026-12-07",
+    kind: "game",
+    room: "gaming",
+    title: "Catacombs",
+    description: "Follow the clues to the King’s Crown under Paris with up to four friends.",
+    href: "gaming.html#catacombs",
+    frontDoor: true,
+    preview: { skin: "catacombs", media: { video: "assets/games/catacombs" }, thumb: "assets/games/catacombs.jpg", alt: "A flashlight sweeps the Catacombs title screen’s map" },
+  },
+  {
+    date: "2026-12-07",
+    kind: "update",
+    room: "climbing",
+    title: "Climbing clips in the log",
+    description: "Scroll through the days out and watch the sends right where they happened in the log.",
+    href: "climbing.html",
+  },
+  {
+    date: "2026-11-25",
+    kind: "interactive",
+    room: "exploration",
+    title: "People Sandbox",
+    description: "Set the rules for a civilization, then zoom in and watch a village go about its day.",
+    href: "exploration.html#people-sandbox",
+    frontDoor: true,
+    preview: { skin: "people", media: { video: "assets/frontdoor/people" }, thumb: "assets/frontdoor/thumbs/people.jpg", alt: "A wide generated map zooms into a running village" },
+  },
+  {
     date: "2026-11-13",
     kind: "new games",
     room: "gaming",
     title: "Nine games in the Arcade",
     description: "Solitaire, Tic-tac-toe, Chess, Wordle, Sudoku, Minesweeper, Tetris, Checkers and Snake each have their own page, with three saved visual styles and shared scoreboards for your initials.",
     href: "gaming.html",
+    frontDoor: true,
+    preview: { what: "Play nine classics in your browser, with shared scoreboards." },
   },
   {
     date: "2026-11-02",
@@ -36,6 +66,7 @@ window.RELAY_LATEST = [
     title: "Find something to watch",
     description: "The movie room is every film and show now, not just Ric's list: what's trending, films like the ones he scored highest, and a picker for tonight — by mood, genre, length, score, decade or the streaming service you have — with a Surprise me button when you can't decide.",
     href: "entertainment.html",
+    frontDoor: true,
   },
   {
     date: "2026-10-31",

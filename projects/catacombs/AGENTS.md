@@ -7,9 +7,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 
 ## The project
 
-- **A game being built, and unlisted:** no room card, not in `PROJECTS`, the search, the sitemap or
-  `latest.js`. Typing `catacombs` in the terminal opens it, undocumented, like `hermiscus`. One sheet
-  of the real Paris catacombs, life size, in a quarry of four floors and about 100 km of tunnel.
+- **A game being built:** linked from the Arcade, with `catacombs`
+  and `catacomb` in the terminal's `PROJECTS` (Ric, 2026-12-07). Its title keeps `noindex` while in
+  development. One sheet of the real Paris catacombs, life size, in a quarry of four floors and about 100 km of tunnel.
 - **Ric is particular about it: ask before making.**
 - **`TODO.md` is his to-do list, with a Bugs section**: add found bugs there.
 - Folders by job: `rules/` (Node and browser, draw nothing), `map/` (generated), `draw/`, `sounds/`,

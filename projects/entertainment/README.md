@@ -201,6 +201,9 @@ day after one of them. Read them before changing the page, the data file, the pu
 
 ## The page
 
+- **Terminal film results open the library detail sheet** (2026-12-07). `#film=<id>`
+  selects the saved title by ID after the list loads. `#q=<title>` remains a text filter.
+
 - **The page asks Ric which film it is, at the moment he adds it.** Adding a title from
   the owner panel opens a chooser: it searches Wikipedia, shows the candidates with
   their thumbnails, years and first lines, and he picks. "Keep it as I typed" is always

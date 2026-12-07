@@ -13,13 +13,14 @@ There is intentionally **no shared nav component**. Each page has its own `<nav>
 labels** so navigation stays predictable:
 
 ```
-terminal · orrin · psyche · climbing · training · cs · weather · exploration · gaming · captures · entertainment
+terminal · orrin · psyche · climbing · training · cs · weather · exploration · gaming · entertainment
 ```
 
-**This set matches the home page's `#dir` listing on purpose.** The room navs used to
+**This set matches the terminal's `#dir` listing.** The front door has its own grouped
+directory. The room navs used to
 carry different sets in different places, so the site said two different things about
 what it contains — a visitor landed on the terminal, saw one list, clicked into a room
-and was offered another. `cs`, `val`, `log` and `map` are out of the nav for the same reason
+and was offered another. `val`, `log`, `map`, `workbench` and `captures` are out of the nav for the same reason
 they're out of `#dir`. Those pages still *carry* the nav (with no `.here` marked, since
 they aren't in it) rather than dropping it like `map.html` does — losing the way out of
 a room is worse than an unhighlighted bar.
@@ -39,10 +40,8 @@ With JS off nothing is injected and the nav renders exactly as it always did.
   front door and `ls` said `/mind` (its `name` in `ROOMS`) while the navs, the file and
   the page's own `<title>` said Psyche. `psyche` won because everything except that one
   array already said it; the `ROOMS` name changed and nothing else had to.
-  `PAGE_ALIASES` now maps `mind` → `psyche`, so both words still work. **`Mind` is still
-  a shelf on the front door** — a category holding Psyche, Studies, State of Mind and
-  the criteria reflection — and that is a different thing from the room; don't
-  "fix" it to match.
+  `PAGE_ALIASES` maps `mind` to `psyche`, so both words still work. The front door
+  groups Psyche with Exploration, and each room links to its own projects.
 - A link that says **terminal** goes to `terminal.html` — every room nav's `terminal`
   entry, the "RIC'S TERMINAL" brands, the "← Ric's Terminal" controls, the 404's way
   back. A plain home link (the climbing and training bars' `↑ all rooms`) goes to
@@ -62,6 +61,9 @@ the room navs (the front door, `index.html`, is the one exception, by Ric's word
 that isn't done. They are *not* removed: `ls`, `tree`, `find`, `open <room>`, typing
 the room name and the plain URL all still reach them, and Tab completion offers all
 of them. Don't "fix" this by putting them back.
+
+**Captures is also unlisted** (Ric, 2026-12-07: "You can hide it for now"). The album
+still opens by URL or from the terminal with `photos` or `captures`.
 
 **The rule cuts both ways, and on 2026-11-12 it was applied in both directions.**
 `cs` had been unlisted since it was thin, and had quietly become one of the deepest

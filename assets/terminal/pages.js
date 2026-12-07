@@ -46,15 +46,15 @@ window.TERMINAL_PAGES = [
   "title": "/exploration",
   "keys": "event horizon",
   "body": "Ric Massey",
-  "text": "Exploration · How Speed Affects Time · How Big Everything Is · The Geometry of Spacetime · Physics Sandbox · People Sandbox · Experiments",
+  "text": "Exploration · People Sandbox · Physics Sandbox · The Geometry of Spacetime · The Leviathan · How Big Everything Is · How Speed Affects Time · Experiments",
   "room": "exploration"
  },
  {
   "href": "gaming.html",
   "title": "Arcade",
   "keys": "playable games",
-  "body": "A small arcade of playable games — vector combat, a relativistic rocket, a momentum prototype and Interstate 40 as an arcade cabinet — and nine classics with scoreboards: Solitaire, Chess, Wordle, Sudoku, Minesweeper, Tetris, Checkers, Snake and Tic-tac-toe.",
-  "text": "Kondrite · Three more of mine, in beta · A rocket at lightspeed · All momentum, all feel · Interstate 40, exit to exit · Nine you already know how to play · Solitaire · Tic-tac-toe · Chess · Wordle · Sudoku · Minesweeper · Tetris · Checkers",
+  "body": "Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.",
+  "text": "Kondrite · Four more of mine, in beta · Under Paris by flashlight · A rocket at lightspeed · All momentum, all feel · Interstate 40, exit to exit · Nine you already know how to play · Solitaire · Tic-tac-toe · Chess · Wordle · Sudoku · Minesweeper · Tetris",
   "room": "gaming"
  },
  {

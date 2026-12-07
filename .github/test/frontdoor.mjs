@@ -26,6 +26,13 @@ const extra = { 'weather-pro': 'weather-pro.html' };      // added to byId besid
 const href = Object.fromEntries([...posts.map(p => [p.id, p.href]), ...Object.entries(extra)]);
 
 const onShelf = shelves.flatMap(s => s[2]);
+const games = shelves.find(([id]) => id === 'games')?.[2] || [];
+check(games.join(',') === 'arcade,cs', 'Games lists the Arcade first and keeps the Counter-Strike Stats room');
+const groups = Object.fromEntries(shelves.map(([id, , ids]) => [id, ids.join(',')]));
+check(groups.weather === 'weather,weather-pro' && groups.training === 'training,climbing,boards'
+  && groups.films === 'entertainment,siege' && groups.space === 'exploration,psyche', 'the directory keeps the main rooms in their assigned groups');
+check(!groups.photos && !onShelf.includes('captures'), 'Captures stays out of the front-door directory');
+check(/const START_HERE = \["climbing", "arcade", "exploration"\]/.test(html), 'Start here lists Climbing, the Arcade and Exploration');
 check(onShelf.every(id => href[id]), 'every room on a shelf is a known room' + (onShelf.filter(id => !href[id]).join(', ') ? ': ' + onShelf.filter(id => !href[id]).join(', ') : ''));
 const lost = Object.keys(href).filter(id => !onShelf.includes(id) && id !== 'log');
 check(!lost.length, 'every known room is on a shelf' + (lost.length ? ' — lost: ' + lost.join(', ') : ''));
@@ -46,7 +53,8 @@ const notPlain = onShelf.filter(id => !plain.includes(href[id]));
 check(!notPlain.length, 'the plain no-script list names every room' + (notPlain.length ? ' — missing: ' + notPlain.join(', ') : ''));
 
 const bar = [...grab('<nav class="tabbar"', '</nav>').matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-check(bar.length && bar.every(h => existsSync(join(ROOT, h))), "the phone bar's links exist");
+check(bar.join(',') === 'weather.html,gaming.html,climbing.html,training.html,terminal.html'
+  && bar.every(h => existsSync(join(ROOT, h))), 'the phone bar opens Weather, Arcade, Climbing, Training and the full Terminal');
 check(!/docs\/mockups|<base /.test(html), 'nothing on the page points into the mockups');
 
 console.log(fails ? `\n${fails} FAILED` : '\nfront door checks passed');

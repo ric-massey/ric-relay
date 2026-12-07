@@ -22,8 +22,8 @@ written into a small page. Maybe multiple examples and exhibits per thing. I wan
 it to be a tool used to teach and understand these things." So each chapter is
 now one long page, built up in parts from the intuition to the formula, with a
 figure in every part, a "Try this" where a figure hides a surprise, and a
-contents rail. The URLs stayed the same, because the front door, the terminal and
-the search index all link straight to the chapters.
+contents rail. The chapter URLs remain available to the terminal and search. Exploration links to the
+course contents, where all four lessons are together in teaching order.
 
 Rules the lessons keep:
 

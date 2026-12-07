@@ -19,8 +19,9 @@ It grew out of KONDRITE's living world but it is not it. Ric again: *"this is no
 Kondrite. Those were just the already written code that you could look at to get an idea of what I
 wanted."* So it is its own code, in this folder, and it imports nothing from KONDRITE.
 
-Linked from Exploration (MODULE 005) and the terminal (`people`, or `worlds` as before). Not on the
-front door or in `latest.js` yet; that waits on Ric having looked at it.
+Linked from Exploration (MODULE 001) and the terminal (`people`, `people sim`, or `worlds`).
+On 2026-12-07 Ric chose
+a preview that starts on a wide map and zooms to a village in a running world.
 
 ## Files
 

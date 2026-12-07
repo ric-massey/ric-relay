@@ -7,7 +7,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   `projects/solitaire/`, `tictactoe/`, `chess/`, `wordle/`, `sudoku/`, `minesweeper/`,
   `tetris/`, `checkers/` and `snake/` are separate, directly playable pages, each with
   its own themed inline CSS and **three saved visual styles**. They are nine entries
-  in Gaming, the front door and `PROJECTS`, not a branded collection or another room.
+  in Gaming and `PROJECTS`. The front door links to the Arcade for the full catalogue.
   The shared mechanics, layout primitives, preview drawing and offline word list live
   in `projects/arcade/`; read its README. Sharing rules inside the Gaming section is
   fine; styling every game as the same table is not what Ric asked for. Changing a
@@ -30,16 +30,14 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   Minesweeper always shows its clock, Solitaire and Sudoku only on Show timer (Ric:
   "solitare and sudoku dont need one"). The running list of game improvements is
   `projects/arcade/TODO.md`; read it before changing a game.
-  Front-door previews use the same rule engine through `projects/arcade/preview.js`.
+  The standalone preview renderer in `projects/arcade/preview.js` uses the same rule engine.
   The quick checks include `projects/arcade/test/engine.test.cjs`,
   `projects/arcade/test/pages.test.cjs` and `worker/arcade.test.mjs`.
   **On the Arcade they come after Ric's own games** (2026-11-14, Ric: "I want those
   games but I want it in arcade. Next to the games that I have made."). They had
   gone in as a plain grid above everything, which pushed KONDRITE's hero down the
-  page and made the storefront look like two sites. The order is KONDRITE's hero
-  (still the page's `<h1>`), the three betas, then the nine as a shelf in
-  `gaming.html`'s own language — eyebrow, rule, lead, numbered cards (04–12, after
-  the betas' 01–03) — with no collection name. `pages.test.cjs` holds that order.
+  page and made the storefront look like two sites. KONDRITE leads, then Catacombs and
+  the other originals, then the nine classics. `pages.test.cjs` holds that order.
   **Typing a game's name in the terminal opens it**, one word or two: `run()` tries
   the whole line as a project name as well as its first word, so `tic tac toe`
   and `mine sweeper` work, and `arcade`, `games` and `classics` (the old link's

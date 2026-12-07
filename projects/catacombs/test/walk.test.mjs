@@ -264,7 +264,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     if (xy) { stand(1, ...near({ x: xy[0], y: xy[1] })); const c = M.clock(p); c.due = g.time; c.quiet = {}; g.take(); run(.5); }
     ok(xy && (!M.hauntAt(1, p.x, p.y) || !M.can(h.kind, p) || g.take().some(e => e.type === 'visit')), 'the four come in somebody\'s district too'); }
   // the Seven
-  { const id = nest.find(k => seat[k].level === 1); { const o = seat[id]; let xy = null; for (let r = 1.2; r < 8 && !xy; r += .3) for (let a = 0; a < 6.28 && !xy; a += .2) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (l.dist(x, y) > .3) { const q = g.settle(l, x, y); if (q && Math.hypot(q[0] - o.x, q[1] - o.y) > 1) xy = q; } } stand(1, ...(xy || near({ x: o.x + 1.5, y: o.y }))); } run(.5);   // never stood on the ball itself: that wakes him const m = M.state.seven.find(o => o.id === id); ok(m && m.phase === 'sleep' && l.dist(m.x, m.y) < .95, 'the Seven lies asleep as a ball in a tight way');
+  { const id = nest.find(k => seat[k].level === 1); { const o = seat[id]; let xy = null; for (let r = 1.2; r < 8 && !xy; r += .3) for (let a = 0; a < 6.28 && !xy; a += .2) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (l.dist(x, y) > .3) { const q = g.settle(l, x, y); if (q && Math.hypot(q[0] - o.x, q[1] - o.y) > 1) xy = q; } } stand(1, ...(xy || near({ x: o.x + 1.5, y: o.y }))); } run(.5);   // never stood on the ball itself: that wakes him
+    const m = M.state.seven.find(o => o.id === id);
+    ok(m && m.phase === 'sleep' && l.dist(m.x, m.y) < .95, 'the Seven lies asleep as a ball in a tight way');
     if (m) { // a light he can see from 17 m brings him; at full speed he cannot take a corner
       stand(1, m.x + .15, m.y); g.take(); run(.05); ok(m.phase !== 'sleep' && g.take().some(e => e.type === 'unfolds'), 'touch him and he comes');
       Object.assign(m, { phase: 'chase', v: 0 }); p.x = m.x + .3; p.y = m.y; run(.1); ok(p.hp < 1 && m.phase === 'relax', 'a hit, and he lies relaxed'); // step back along the way out of his reach (the tunnel he lies in need not run east), and run that way after

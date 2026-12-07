@@ -111,6 +111,17 @@ test('a kind word narrows to that kind', () => {
   assert.ok(find('obed routes').results.every((r) => r.doc.kind === 'route'));
 });
 
+test('movie results link to individual IDs even when titles are identical', () => {
+  const results = S.from.films([
+    { id: 'tmdb:movie:1', title: 'Same Title' },
+    { id: 'tmdb:movie:2', title: 'Same Title' },
+  ]);
+  assert.deepEqual(results.map((film) => film.href), [
+    'entertainment-library.html#film=tmdb%3Amovie%3A1',
+    'entertainment-library.html#film=tmdb%3Amovie%3A2',
+  ]);
+});
+
 test('in:, type: and minus filter', () => {
   assert.ok(find('red river in:climbing').results.every((r) => r.doc.room === 'climbing'));
   assert.ok(find('kilter type:board').results.every((r) => r.doc.kind === 'board'));

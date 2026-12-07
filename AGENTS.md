@@ -8,7 +8,7 @@ without breaking the concept or Ric's rules.**
 
 Ric Massey's personal website for friends and family. The concept: **"it's literally
 my own internet."** The home page (`index.html`) is **the front door** — a portal: quick stats, the
-room people use most, and every room by subject, most used first (see "The front
+three newest clickable additions, Start here, and the main rooms by subject (see "The front
 door" below); the terminal hub that used to be home is
 `terminal.html` (moved 2026-10-17, Ric: "make the front door the main page"). Every other page is a **room** dressed up to look like the real app for that world (climbing → Mountain
 Project, training → Strava, Orrin → a brain, etc.). Plain HTML/CSS/JS, **no build
@@ -69,7 +69,7 @@ index.html                  the front door — home
 terminal.html, <room>.html  the terminal and the rooms — one self-contained page each
 frontdoor.html              a redirect to index.html, where the front door was previewed
 effects.js                  sitewide: visual modes, the mobile room menu, Mochi
-latest.js, notes.js         the newest additions (the front door's "Newest", the terminal's `latest`) and the terminal's transmissions (hand-edited)
+latest.js, notes.js         the newest additions (the front door's three recent features, the terminal's `latest`) and the terminal's transmissions (hand-edited)
 orrin-updates.js            the Orrin page's progress notes (written by orrin_v3's scripts/site_update.py, or by hand)
 captures-data.js            the photo dates captures.html draws (made off-repo from the originals)
 projects/photos/            upload-photos.py — the photographs' way into R2, and its README
@@ -179,10 +179,10 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
 
 - There is **no shared nav component**. Each room styles its own `<nav aria-label="Terminal rooms">`,
   but every room nav carries the **same links with the same labels**, matching the
-  front door's `#dir`:
-  `terminal · orrin · psyche · climbing · training · cs · weather · exploration · gaming · captures · entertainment`.
+  terminal's `#dir`:
+  `terminal · orrin · psyche · climbing · training · cs · weather · exploration · gaming · entertainment`.
   The current room is a `<span class="here" aria-current="page">` in the same spot.
-- `val`, `log`, `map` and `workbench` are **deliberately unlisted** (still reachable by
+- `val`, `log`, `map`, `workbench` and `captures` are **deliberately unlisted** (still reachable by
   `ls`, `open`, URL). Listing or unlisting a room changes `ROOMS` and every room nav together.
 - `terminal.html`'s **`ROOMS`** array is the one room list (`#dir`, `ls`, `tree`, `find`,
   `random`, completion); **`PROJECTS`** is the one project list. A shipped project
@@ -191,7 +191,7 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
   it shows a bare grey button.
 - **Climbing and training carry their own section bars** (`assets/climbing/nav.js`,
   `assets/training/nav.js`) with `↑ all rooms` instead of the room nav, on purpose.
-- The room is **`psyche`** (`mind` is an alias). **`Mind` is a front-door shelf**, a different thing.
+- The room is **`psyche`** (`mind` is an alias), grouped with Exploration on the front door.
 
 ## Being found, and being shared
 
@@ -200,9 +200,10 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
 
 - **Sub-projects** live in `projects/<name>/` (or a single `.html`) and are **linked
   from the room that fits them — from exactly one room.** Current: `spacetime`,
-  `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox` and `world-builder` → Exploration;
+  `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `world-builder`
+  and `kondrite/leviathan.html` → Exploration;
   `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` →
-  Workbench; the nine browser games (listed below), `farlight`, `offramp`, `kondrite`, and `starfield` → Gaming; `climbing`
+  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, and `starfield` → Gaming; `climbing`
   → Climbing (including the unlisted `climbing/board.html`); `training` is
   room data rather than a page (`apex` was too, until it was parked). Each is self-contained and may carry its own assets/fonts;
   the "no dependencies" rule is for the terminal's own room pages, not embedded projects.
@@ -218,11 +219,10 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   projects were advertised from two rooms each — and the Workbench copy for Interstate
   40 described a version of OFFRAMP that had not existed for months. Those cards came
   out on 2026-09-24; the Workbench is Siege Conductor and an empty slot, and Exploration
-  is five modules and a berth (World Builder took the fourth on 2026-11-12; when it
-  split on 2026-11-25 the Physics Sandbox became the fourth and the People Sandbox the fifth).
+  is six modules and a berth, newest first since 2026-12-07. The Leviathan moved from the front door into Exploration.
 - **World Builder split into two projects on 2026-11-25**: the Physics Sandbox (`projects/physics-sandbox/`) and the People Sandbox (`projects/world-builder/`). Each has its own `AGENTS.md`; read it before touching either.
-- **Catacombs** (`projects/catacombs/`) is a game being built and is unlisted. Its rules are in `projects/catacombs/AGENTS.md`; read it first, and ask Ric before making anything there.
-- **`projects/dads-race/` (HERMISCUS) is the other project with no room.** It is the
+- **Catacombs** (`projects/catacombs/`) is a game being built. Its rules are in `projects/catacombs/AGENTS.md`; read it first, and ask Ric before making anything there.
+- **`projects/dads-race/` (HERMISCUS) has no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The
   website only ever runs its demo**: the real Supabase key lives in the git-ignored
@@ -257,8 +257,8 @@ edit it.
 **Data-driven rooms carry their own rules.** Read the file for the room you touch:
 `projects/climbing/AGENTS.md` (climbs, the phone log, the boards), `worker/AGENTS.md` (Strava runs, the training page, the login throttle, Garmin), `projects/entertainment/AGENTS.md`, `projects/apex/AGENTS.md` (Apex is parked, off the site — don't bring it back until Ric says), `projects/cs/AGENTS.md`, `projects/val/AGENTS.md`, `docs/agents/frontdoor.md` (the front door, `index.html`).
 Homepage "transmissions" live in `notes.js`. Curated newest additions live
-in `latest.js` and are announced in exactly one place: "Newest" in the front door's quick
-stats (`index.html`), and the terminal's `latest` command opens the newest. The terminal
+in `latest.js`. The front door shows the three most recent entries eligible for its public
+features, and the terminal's `latest` command opens the newest entry. The terminal
 itself carries no banner and no welcome copy any more (Ric, 2026-10-17: "remove the
 notifications") — it boots straight to the shell; don't put either back. Every room used to carry one in its own native style; they don't any
 more, so an addition is not repeated eight times. The per-room support is still in

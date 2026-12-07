@@ -30,7 +30,7 @@
 - [Climbing](https://ricmassey.com/climbing.html): routes and climbing days
 - [Training](https://ricmassey.com/training.html): runs and the training plan
 - [Exploration](https://ricmassey.com/exploration.html): space, physics, science explainers
-- [Gaming](https://ricmassey.com/gaming.html): thirteen individual browser games, playable in the browser
+- [Gaming](https://ricmassey.com/gaming.html): fourteen browser games, including Catacombs
 - [Solitaire](https://ricmassey.com/projects/solitaire/): Draw one. Find your rhythm.
 - [Tic-tac-toe](https://ricmassey.com/projects/tictactoe/): Three in a row, friend or computer.
 - [Chess](https://ricmassey.com/projects/chess/): A quiet match, alone or together.
@@ -41,7 +41,6 @@
 - [Checkers](https://ricmassey.com/projects/checkers/): Forced jumps and hard choices.
 - [Snake](https://ricmassey.com/projects/snake/): Eat. Grow. Chase the high score.
 - [Workbench](https://ricmassey.com/workbench.html): side projects
-- [Captures](https://ricmassey.com/captures.html): photographs
 - [Entertainment](https://ricmassey.com/entertainment.html): films and shows, and what is queued up
 - [CS](https://ricmassey.com/cs.html): Counter-Strike 2, every match
 - [VAL](https://ricmassey.com/val.html): VALORANT, every match and every fight on the minimap

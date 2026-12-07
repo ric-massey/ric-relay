@@ -180,7 +180,6 @@
     }
     .status { letter-spacing: 0.14em; padding: 0.1rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; }
     .status.open { color: var(--faint); }
-    .flag { letter-spacing: 0.14em; padding: 0.1rem 0.5rem; border-radius: 999px; color: var(--void); background: var(--nebula-text); }
 
     .module h2 { font-weight: 400; font-size: 1.25rem; letter-spacing: 0.04em; margin-bottom: 0.45rem; }
     .module p { color: var(--faint); font-size: 0.9rem; font-weight: 300; }
@@ -236,7 +235,6 @@
         <a href="weather.html">weather</a>
         <span class="here" aria-current="page">exploration</span>
         <a href="gaming.html">gaming</a>
-        <a href="captures.html">captures</a>
         <a href="entertainment.html">entertainment</a>
       </nav>
     </header>
@@ -247,7 +245,7 @@
     </header>
 
     <p class="manifest">
-      <span class="plotted">Route plotted · shortest first</span>
+      <span class="plotted">Modules · newest first</span>
       <span id="manifest-count"></span>
     </p>
 
@@ -255,10 +253,8 @@
          TO ADD A MODULE: copy a <li class="waypoint"> block.
          Experiments live as HTML files in projects/.
 
-         ORDER IS THE RECOMMENDATION. The rail runs shortest-first, so
-         a new module goes where its size puts it, not on the end — and
-         whatever ends up first carries the <b class="flag">.
-         Renumber the designations to match; nothing else reads them.
+         Put the newest public release first (Ric, 2026-12-07) and link the
+         whole Spacetime course on one card. Renumber designations to match.
 
          The <span class="spec"> is the honest label: what kind of thing
          it is, then roughly how long. Three of these are the same
@@ -268,25 +264,25 @@
          ═══════════════════════════════════════════════════ -->
 
     <ol class="route">
-      <li class="waypoint">
-        <a class="module" href="projects/how-speed-affects-time/index.html">
-          <span class="designation">MODULE 001 <b class="status">ONLINE</b> <b class="flag">START HERE</b></span>
-          <h2>How Speed Affects Time</h2>
-          <p>One slider, two clocks, and the real night sky. Push toward light speed,
-            watch the Milky Way fold into the view ahead, then turn around and bring
-            the two clocks back together.</p>
-          <span class="spec">Exhibit · one slider · ~5 min</span>
+      <li class="waypoint" id="people-sandbox">
+        <a class="module" href="projects/world-builder/index.html">
+          <span class="designation">MODULE 001 <b class="status">ONLINE</b></span>
+          <h2>People Sandbox</h2>
+          <p>Hundreds of people who farm, trade, talk, pair up and grow old. Set how
+            long they live, how money works and who leads, and watch what they make
+            of it — villages, wars, breakaways.</p>
+          <span class="spec">Sandbox · 157 settings · as long as you like</span>
         </a>
       </li>
 
       <li class="waypoint">
-        <a class="module" href="projects/how-big-everything-is/index.html">
+        <a class="module" href="projects/physics-sandbox/index.html">
           <span class="designation">MODULE 002 <b class="status">ONLINE</b></span>
-          <h2>How Big Everything Is</h2>
-          <p>One rail from a quark to the observable universe, everything on it
-            drawn to the same scale. Zoom out and watch each thing you were just
-            looking at collapse into a speck next to the next one.</p>
-          <span class="spec">Exhibit · one rail · 22 rungs · ~6 min</span>
+          <h2>Physics Sandbox</h2>
+          <p>A world of hexagons. Set how strong gravity is, whether anything bonds,
+            how heat moves and what happens when two things hit, then run it and
+            reach in — place, throw, heat, pin.</p>
+          <span class="spec">Sandbox · 50 settings · and a Lab</span>
         </a>
       </li>
 
@@ -302,30 +298,39 @@
       </li>
 
       <li class="waypoint">
-        <a class="module" href="projects/physics-sandbox/index.html">
+        <a class="module" href="projects/kondrite/leviathan.html">
           <span class="designation">MODULE 004 <b class="status">ONLINE</b></span>
-          <h2>Physics Sandbox</h2>
-          <p>A world of hexagons. Set how strong gravity is, whether anything bonds,
-            how heat moves and what happens when two things hit, then run it and
-            reach in — place, throw, heat, pin.</p>
-          <span class="spec">Sandbox · 50 settings · and a Lab</span>
+          <h2>The Leviathan</h2>
+          <p>KONDRITE’s giant derelict, laid out from the game’s own geometry. See it as found or build another.</p>
+          <span class="spec">Exhibit · ship plan</span>
         </a>
       </li>
 
       <li class="waypoint">
-        <a class="module" href="projects/world-builder/index.html">
+        <a class="module" href="projects/how-big-everything-is/index.html">
           <span class="designation">MODULE 005 <b class="status">ONLINE</b></span>
-          <h2>People Sandbox</h2>
-          <p>Hundreds of people who farm, trade, talk, pair up and grow old. Set how
-            long they live, how money works and who leads, and watch what they make
-            of it — villages, wars, breakaways.</p>
-          <span class="spec">Sandbox · 157 settings · as long as you like</span>
+          <h2>How Big Everything Is</h2>
+          <p>One rail from a quark to the observable universe, everything on it
+            drawn to the same scale. Zoom out and watch each thing you were just
+            looking at collapse into a speck next to the next one.</p>
+          <span class="spec">Exhibit · one rail · 22 rungs · ~6 min</span>
+        </a>
+      </li>
+
+      <li class="waypoint">
+        <a class="module" href="projects/how-speed-affects-time/index.html">
+          <span class="designation">MODULE 006 <b class="status">ONLINE</b></span>
+          <h2>How Speed Affects Time</h2>
+          <p>One slider, two clocks, and the real night sky. Push toward light speed,
+            watch the Milky Way fold into the view ahead, then turn around and bring
+            the two clocks back together.</p>
+          <span class="spec">Exhibit · one slider · ~5 min</span>
         </a>
       </li>
 
       <li class="waypoint berth">
         <div class="module offline">
-          <span class="designation">BERTH 006 <b class="status open">OPEN</b></span>
+          <span class="designation">BERTH 007 <b class="status open">OPEN</b></span>
           <h2>Experiments</h2>
           <p>Weird HTML toys and one-night builds dock here.</p>
         </div>
