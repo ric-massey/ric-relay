@@ -362,24 +362,38 @@ async function checkDisciplineStats() {
     { date: dated, people: [], routes: [{ name: 'Rope Roof', grade: '5.12b', outcome: 'sent' }] },
     { date: null, people: [], routes: [{ name: 'Old Boulder', grade: 'V6', outcome: 'sent' }] },
   ];
-  const view = {}, totals = {};
+  const panels = ['rope', 'bouldering', 'boards'].map(id => ({ id, hidden: true, closest() { return this; } }));
+  const view = { querySelectorAll: () => panels }, totals = {};
+  const links = panels.map(({ id }) => ({ hash: `#${id}`, setAttribute() { this.active = true; }, removeAttribute() { this.active = false; } }));
+  const controls = { querySelectorAll: () => links, scrollIntoView() {} };
+  const location = { hash: '#bouldering' };
+  let switchView;
   const html = fs.readFileSync(path.join(HERE, 'stats.html'), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const api = { merge: async () => {} };
   await runInNewContext(script, {
     window: {
       CLIMBING_DATA: { trips, stats: { trips: 3, sends: 5 } },
-      BOARD_DATA: { boards: { kilter: { label: 'Kilter', stats: {
-        sessions: 9, sends: 30, totalTries: 64, hardest: { name: 'Board Dyno', grade: 'V11', angle: 40 },
-      } } } },
+      BOARD_DATA: { boards: { kilter: { label: 'Kilter',
+        stats: { sessions: 9, sends: 30, totalTries: 64, hardest: { name: 'Board Dyno', grade: 'V11', angle: 40 } },
+        entries: [
+          { date: dated, uuid: 'dyno', name: 'Board Dyno', grade: 'V11', difficulty: 31, ascent: true, angle: 40 },
+          { date: dated, uuid: 'dyno', name: 'Board Dyno', grade: 'V11', difficulty: 31, ascent: false, angle: 40 },
+          { date: dated, uuid: 'project', name: 'Board Project', grade: 'V13', difficulty: 37, ascent: false, angle: 40 },
+        ],
+      } } },
+      addEventListener: (type, fn) => { if (type === 'hashchange') switchView = fn; },
+      scrollTo() {},
     },
     ClimbUI: window.ClimbUI, ClimbParse: P, WebTrips: api, WebTodo: api,
-    document: { getElementById: id => ({ view, totals })[id] }, location: { hash: '' },
+    document: { getElementById: id => ({ view, totals, 'stats-links': controls })[id] || panels.find(p => p.id === id) },
+    location,
   });
   const sections = view.innerHTML.split('<section ').slice(1);
   const [rope, boulder, board] = sections;
   assert.match(rope, /<b>2<\/b><span>dated outings/);
   assert.match(rope, /trip-2026-08-01-2/);
+  assert.match(rope, /Busiest days[\s\S]*?trip-2026-08-01"[\s\S]*?2 routes/);
   assert.doesNotMatch(rope, /Boulder Mantle|Board Dyno|Ungraded Problem/);
   assert.match(boulder, /<b>1<\/b><span>dated outings/);
   assert.match(boulder, /<b>2<\/b><span>sends/);
@@ -388,6 +402,15 @@ async function checkDisciplineStats() {
   assert.doesNotMatch(boulder, /Rope Roof|Board Dyno|Ungraded Problem/);
   assert.match(board, /<b>30<\/b><span>sends logged/);
   assert.match(board, /Board Dyno · 40°/);
+  assert.match(board, /Hardest each year[\s\S]*?board.html#kilter\/2026-08-01[\s\S]*?V11/);
+  assert.match(board, /Busiest sessions[\s\S]*?2 problems/);
+  assert.match(board, /Most climbed[\s\S]*?Board Dyno[\s\S]*?1 session/);
+  assert.deepEqual(panels.filter(p => !p.hidden).map(p => p.id), ['bouldering']);
+  assert.equal(links[1].active, true);
+  location.hash = '#boards';
+  switchView();
+  assert.deepEqual(panels.filter(p => !p.hidden).map(p => p.id), ['boards']);
+  assert.equal(totals.hidden, true);
   assert.match(totals.innerHTML, /3 outdoor outings · 5 sends \(1 unclassified\)/);
   pass();
 }

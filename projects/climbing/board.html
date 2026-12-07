@@ -207,6 +207,10 @@
     .strip .m span { color: var(--dim); font-size: 0.69rem; writing-mode: vertical-rl; }
 
     /* ── logbook ─────────────────────────────────────────────── */
+    #logbook { scroll-margin-top: 4.5rem; }
+    .session-link { margin: 0 0 .7rem; color: var(--soft); font-size: .85rem; }
+    .session-link button { margin-left: .45rem; background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 6px; color: var(--soft); padding: .28rem .6rem; font: inherit; cursor: pointer; }
     .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
     .filters input, .filters select {
       background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
@@ -325,7 +329,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="logbook">
         <div class="panel-head">
           <div>
             <h2 id="log-title">Logbook</h2>
@@ -336,6 +340,8 @@
             <button type="button" data-mode="all" aria-pressed="false">All climbs</button>
           </div>
         </div>
+        <div class="session-link" id="session-link" hidden><span id="session-date"></span>
+          <button type="button" id="all-dates">Show all dates</button></div>
         <div class="filters">
           <input type="search" id="q" placeholder="Search a climb…" aria-label="Search by climb name">
           <select id="angle-filter" aria-label="Filter by angle"></select>
@@ -384,9 +390,11 @@
       // the hash when it names a board that actually has data.
       // A malformed hash (a stray "%") falls back to the first board rather
       // than throwing with the page already half shown (bug sweep B1-7).
-      let hashBoard = "";
-      try { hashBoard = decodeURIComponent(location.hash.replace(/^#/, "")).toLowerCase(); } catch (e) {}
+      let hash = "";
+      try { hash = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (e) {}
+      const [hashBoard, hashDate] = hash.split("/");
       let current = names.includes(hashBoard) ? hashBoard : names[0];
+      let sessionDate = current === hashBoard && boards[current].entries.some(e => e.date === hashDate) ? hashDate : "";
       let selected = null;
       let shown = 25;
       let mode = "mine";          // "mine" = Ric's logbook, "all" = the board's library
@@ -699,6 +707,7 @@
           .slice()
           .reverse()
           .filter((e) =>
+            (!sessionDate || e.date === sessionDate) &&
             (!q || e.name.toLowerCase().includes(q)) &&
             (!angle || String(e.angle) === angle) &&
             (!sendsOnly || e.ascent));
@@ -741,6 +750,8 @@
       }
 
       function renderRows(reset) {
+        $("session-link").hidden = mode !== "mine" || !sessionDate;
+        if (sessionDate) $("session-date").textContent = fmtDate(sessionDate);
         if (mode === "all") {
           if (!catalogue()) return loadCatalogue();
           return renderCatalogueRows(reset);
@@ -846,7 +857,7 @@
         setMode(mode);
 
         // Open on the most recent thing that went well, else the most recent thing.
-        const recent = board.entries.slice().reverse();
+        const recent = board.entries.filter(e => !sessionDate || e.date === sessionDate).reverse();
         select(recent.find((e) => e.ascent) || recent[0]);
       }
 
@@ -855,7 +866,11 @@
         .join("");
       $("boardpick").addEventListener("click", (event) => {
         const button = event.target.closest("button");
-        if (button && button.dataset.board !== current) loadBoard(button.dataset.board);
+        if (button && button.dataset.board !== current) {
+          if (sessionDate) history.replaceState(null, "", `#${button.dataset.board}`);
+          sessionDate = "";
+          loadBoard(button.dataset.board);
+        }
       });
 
       $("logmode").addEventListener("click", (event) => {
@@ -867,9 +882,16 @@
       $("angle-filter").addEventListener("change", () => renderRows(true));
       $("grade-filter").addEventListener("change", () => renderRows(true));
       $("sends-only").addEventListener("change", () => renderRows(true));
+      $("all-dates").addEventListener("click", () => {
+        sessionDate = "";
+        history.replaceState(null, "", `#${current}`);
+        renderRows(true);
+        $("q").focus({ preventScroll: true });
+      });
       $("more").addEventListener("click", () => { shown += 25; renderRows(false); });
 
       loadBoard(current);
+      if (sessionDate) $("logbook").scrollIntoView({ block: "start" });
 
       // The "beta" typing code is handled by relay-return.js, like every other project page.
     })();

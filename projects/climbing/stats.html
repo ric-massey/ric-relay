@@ -11,29 +11,65 @@
   <link rel="stylesheet" href="../../assets/climbing/climbing.css?v=4">
   <style>
     .stats-totals{margin:.6rem 0;color:var(--soft);font-size:.86rem}
-    .stats-links{display:flex;flex-wrap:wrap;gap:.25rem 1.15rem;margin:.45rem 0 0}
-    .stats-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--bar);font-weight:700}
-    .discipline{margin:1.45rem 0 2.65rem}
-    .discipline>h2{font:400 2rem/1.1 var(--serif);margin-bottom:.75rem}
-    .stat-block{margin-top:1.35rem;scroll-margin-top:4.5rem}
-    .stat-block .head h3{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
-    .stat-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}
-    .year-chart{display:grid;grid-template-columns:repeat(var(--years),minmax(0,1fr));gap:.5rem}
-    .year-chart .yr{color:var(--ink);min-width:0}
-    .year-chart a:hover .route{color:var(--clay);text-decoration:underline}
-    .year-chart .route{overflow-wrap:anywhere}
-    .year-chart .bar{width:100%;background:#3a5a40}
-    .year-chart .yrlabel{width:100%}
+    .stats-links{display:flex;gap:.4rem;max-width:31rem;border-bottom:1px solid var(--line);scroll-margin-top:4rem}
+    .stats-links a{display:grid;place-items:center;flex:1;min-height:44px;padding:.4rem .45rem;
+      color:var(--soft);font-weight:700;border-bottom:2px solid transparent}
+    .stats-links a[aria-current="page"]{color:var(--bar);border-color:var(--clay)}
+    .stats-links a:hover{color:var(--bar);text-decoration:none;background:#faf7ef}
+    .discipline{--chart-accent:var(--bar);margin:1.4rem 0 2.65rem}
+    #bouldering,.board-report[data-board="tension"]{--chart-accent:#9f492c}
+    .discipline>h2{font:400 2.2rem/1.1 var(--serif);margin-bottom:.75rem}
+    .stat-block{margin-top:1.25rem;scroll-margin-top:4.5rem;min-width:0}
+    .chart-panel{background:#fffcf5;border:1px solid var(--line);border-radius:4px;padding:1rem clamp(.75rem,2vw,1.35rem)}
+    .stat-block .head{border-color:var(--line);margin-bottom:.75rem;align-items:center}
+    .stat-block .head :is(h3,h4),.board-report>h3{font:400 1.5rem/1.12 var(--serif)}
+    .chart-note{color:var(--soft);font-size:.8rem;margin-bottom:.7rem}
+    .stat-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.15rem}
+    .year-chart{display:grid;grid-template-columns:repeat(var(--years),minmax(0,1fr));gap:.55rem}
+    .year-point{display:grid;grid-template-rows:auto minmax(2.25rem,1fr) 6.8rem auto;gap:.3rem;
+      min-width:0;text-align:center;color:var(--ink);border-radius:3px}
+    .year-point:hover,.chart-entry:hover{background:#f4efe3;text-decoration:none}
+    .year-grade{color:var(--chart-accent);font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
+    .year-route{font-size:.8rem;overflow-wrap:anywhere}
+    .year-track{display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--line)}
+    .year-track i{display:block;background:var(--chart-accent);height:var(--bar-fill);width:min(58%,3rem);border-radius:2px 2px 0 0}
+    .year-date{color:var(--soft);font-size:.78rem;font-variant-numeric:tabular-nums}
+    .year-date small{display:block;font-size:.7rem}
+    .rank-chart{display:grid;gap:.55rem}
+    .chart-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.18rem .6rem;
+      color:var(--ink);padding:.28rem .2rem;border-radius:3px}
+    .chart-name{font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+    .chart-meta{display:block;color:var(--soft);font-size:.75rem;font-weight:400}
+    .chart-value{align-self:start;text-align:right;color:var(--chart-accent);font-size:.9rem;
+      font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .chart-track{grid-column:1/-1;display:block;background:#eee8da;height:6px;border-radius:1px;overflow:hidden}
+    .chart-track i{display:block;height:100%;width:var(--bar-fill);background:var(--chart-accent)}
+    .board-report+.board-report{margin-top:2.2rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+    .board-report>h3{margin-bottom:.65rem}
+    .board-report .grid b{overflow-wrap:anywhere}
+    .year-chart.rows{grid-template-columns:minmax(0,1fr)}
+    .year-chart.rows .year-point{grid-template-columns:3rem minmax(0,1fr) auto;grid-template-rows:auto auto;
+      text-align:left;align-items:center;gap:.28rem .55rem;padding:.38rem .2rem}
+    .year-chart.rows .year-date{grid-area:1/1/3/2}
+    .year-chart.rows .year-route{grid-area:1/2/2/3}
+    .year-chart.rows .year-grade{grid-area:1/3/2/4}
+    .year-chart.rows .year-track{grid-area:2/2/3/4;height:6px;justify-content:start;
+      background:#eee8da;border:0;border-radius:1px;overflow:hidden}
+    .year-chart.rows .year-track i{width:var(--bar-fill);height:100%;border-radius:0}
     @media(max-width:620px){
-      .stat-columns{grid-template-columns:minmax(0,1fr)}
-      .year-chart{grid-template-columns:minmax(0,1fr);gap:0}
-      .year-chart .yr{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:.05rem .6rem;
-        padding:.45rem 0;border-bottom:1px solid var(--line);text-align:left;align-items:center}
-      .year-chart .yrlabel{grid-area:1/1/3/2;border:0;padding:0;text-align:left;letter-spacing:.07em}
-      .year-chart .route{grid-area:1/2/2/3}
-      .year-chart .days{grid-area:2/2/3/3}
-      .year-chart .peak{grid-area:1/3/3/4}
-      .year-chart .bar{display:none}
+      .stat-columns,.year-chart{grid-template-columns:minmax(0,1fr)}
+      .discipline:not(.board-stats)>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .discipline:not(.board-stats)>.grid .c{padding:.7rem .55rem}
+      .discipline:not(.board-stats)>.grid b{font-size:1.65rem}
+      .discipline:not(.board-stats)>.grid span{font-size:.78rem}
+      .year-point{grid-template-columns:2.7rem minmax(0,1fr) auto;grid-template-rows:auto auto;
+        text-align:left;align-items:center;gap:.28rem .5rem;padding:.38rem .2rem}
+      .year-date{grid-area:1/1/3/2}
+      .year-route{grid-area:1/2/2/3}
+      .year-grade{grid-area:1/3/2/4;font-size:.93rem}
+      .year-track{grid-area:2/2/3/4;height:6px;justify-content:start;
+        background:#eee8da;border:0;border-radius:1px;overflow:hidden}
+      .year-track i{width:var(--bar-fill);height:100%;border-radius:0}
     }
   </style>
   <script src="../../assets/visit.js" defer></script>
@@ -45,7 +81,7 @@
 <div class="wrap">
   <h1 class="ph">Stats</h1>
   <p class="stats-totals" id="totals"></p>
-  <div class="stats-links"><a href="#rope">Rope</a><a href="#bouldering">Bouldering</a><a href="#boards">Boards</a></div>
+  <div class="stats-links" id="stats-links"><a href="#rope">Rope</a><a href="#bouldering">Bouldering</a><a href="#boards">Boards</a></div>
   <div id="view"></div>
   <footer>From the outdoor log and the Kilter and Tension logbooks.</footer>
 </div>
@@ -69,8 +105,9 @@
     `<div class="c"><b>${esc(n)}</b><span>${esc(label)}</span>` +
     (detail ? `<small>${esc(detail)}</small>` : "") + `</div>`).join("") + `</div>`;
 
-  const block = (title, content, id = "", link = "") =>
-    `<div class="stat-block"${id ? ` id="${id}"` : ""}><div class="head"><h3>${esc(title)}</h3>${link}</div>${content}</div>`;
+  const block = (title, content, { id = "", link = "", level = 3 } = {}) =>
+    `<div class="stat-block chart-panel"${id ? ` id="${id}"` : ""}><div class="head">` +
+    `<h${level}>${esc(title)}</h${level}>${link}</div>${content}</div>`;
 
   const topBars = counts => {
     const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -82,9 +119,27 @@
   };
 
   const bump = (counts, key) => counts.set(key, (counts.get(key) || 0) + 1);
+  const dayLabel = n => `${n} day${n === 1 ? "" : "s"}`;
+
+  function topEntries(items, noun) {
+    if (!items.length) return '<p class="empty">Nothing recorded yet.</p>';
+    return `<div class="rank-chart">` + items.map(({ name, meta, n, href }) => {
+      const tag = href ? "a" : "div";
+      return `<${tag} class="chart-entry"${href ? ` href="${esc(href)}"` : ""}>` +
+        `<span class="chart-name">${esc(name)}${meta ? `<small class="chart-meta">${esc(meta)}</small>` : ""}</span>` +
+        `<span class="chart-value">${n} ${esc(noun(n))}</span>` +
+        `<span class="chart-track" aria-hidden="true" style="--bar-fill:${Math.round(n / items[0].n * 100)}%"><i></i></span>` +
+        `</${tag}>`;
+    }).join("") + `</div>`;
+  }
+
+  function bestOfYear(years, year) {
+    if (!years.has(year)) years.set(year, { days: 0, hardest: null });
+    return years.get(year);
+  }
 
   function summarize(kind, trips, keys) {
-    const years = new Map(), places = new Map(), partners = new Map(), routes = new Map();
+    const years = new Map(), places = new Map(), partners = new Map(), routes = new Map(), activity = new Map();
     let days = 0, climbs = 0, sends = 0, hardest = null;
 
     trips.forEach((trip, i) => {
@@ -93,37 +148,44 @@
       // a climb or a send without inventing a day for the charts.
       if (!entries.length && !(kind === "rope" ? trip.pitches : trip.boulders)) return;
       const year = trip.date && trip.date.slice(0, 4);
+      const area = trip.area ? crag(trip.area) : "";
+      const href = `index.html#trip-${keys[i]}`;
       let annual;
       if (year) {
         days++;
-        if (!years.has(year)) years.set(year, { days: 0, hardest: null });
-        annual = years.get(year);
+        annual = bestOfYear(years, year);
         annual.days++;
-        if (trip.area) bump(places, crag(trip.area));
+        if (area) bump(places, area);
         new Set(trip.people).forEach(p => bump(partners, p));
+        if (entries.length) {
+          if (!activity.has(trip.date)) activity.set(trip.date, { date: trip.date, n: 0, href, areas: new Set() });
+          const day = activity.get(trip.date);
+          day.n += entries.length;
+          if (area) day.areas.add(area);
+        }
       }
 
       climbs += entries.length;
       for (const r of entries) {
         const name = ClimbParse.canonicalRoute(r.name);
         const key = name.toLowerCase();
-        if (!routes.has(key)) routes.set(key, { name, grade: r.grade, n: 0, days: new Set(), sent: false });
+        if (!routes.has(key)) routes.set(key, { name, grade: r.grade, n: 0, days: new Set(), href });
         const route = routes.get(key);
         route.n += r.repeats || 1;
         if (trip.date) route.days.add(trip.date);
 
         if (r.outcome !== "sent") continue;
         sends++;
-        route.sent = true;
         if (!r.grade) continue;
         const best = { name: r.name, grade: r.grade, rank: r.gradeRank || rank(r.grade),
-          date: trip.date, href: `index.html#trip-${keys[i]}` };
+          date: trip.date, href };
         if (!hardest || best.rank > hardest.rank) hardest = best;
         if (annual && (!annual.hardest || best.rank > annual.hardest.rank)) annual.hardest = best;
       }
     });
 
     return { days, climbs, sends, hardest, years, places, partners,
+      busiest: [...activity.values()].sort((a, b) => b.n - a.n || b.date.localeCompare(a.date)).slice(0, 3),
       most: [...routes.values()].sort((a, b) => b.n - a.n || b.days.size - a.days.size).slice(0, 8) };
   }
 
@@ -132,16 +194,16 @@
     const ranks = [...years.values()].flatMap(y => y.hardest ? [y.hardest.rank] : []);
     const low = ranks.length ? Math.min(...ranks) : 0;
     const high = ranks.length ? Math.max(...ranks) : 0;
-    return `<div class="year-chart" style="--years:${years.size}">` +
+    return `<div class="year-chart${years.size > 7 ? " rows" : ""}" style="--years:${years.size}">` +
       [...years].sort(([a], [b]) => a.localeCompare(b)).map(([year, { days, hardest }]) => {
         const tag = hardest ? "a" : "div";
         const href = hardest ? ` href="${esc(hardest.href)}"` : "";
-        const height = hardest ? 30 + Math.round(80 * (hardest.rank - low) / Math.max(1, high - low)) : 5;
-        return `<${tag} class="yr"${href}><span class="peak">${esc(hardest?.grade || "—")}</span>` +
-          `<span class="route">${esc(hardest?.name || "No send logged")}</span>` +
-          `<span class="days">${days} day${days === 1 ? "" : "s"}</span>` +
-          `<span class="bar" style="height:${height}px" aria-hidden="true"></span>` +
-          `<span class="yrlabel">${esc(year)}</span></${tag}>`;
+        const fill = hardest ? (high === low ? 100 : 20 + Math.round(80 * (hardest.rank - low) / (high - low))) : 0;
+        return `<${tag} class="year-point"${href}><span class="year-grade">${esc(hardest?.grade || "—")}</span>` +
+          `<span class="year-route">${esc(hardest?.name || "No send logged")}` +
+          (hardest?.meta ? `<small class="chart-meta">${esc(hardest.meta)}</small>` : "") + `</span>` +
+          `<span class="year-track" style="--bar-fill:${fill}%" aria-hidden="true"><i></i></span>` +
+          `<span class="year-date">${esc(year)}<small>${dayLabel(days)}</small></span></${tag}>`;
       }).join("") + `</div>`;
   }
 
@@ -151,31 +213,73 @@
       name: esc(hardest.name), grade: hardest.grade, href: hardest.href,
       meta: hardest.date ? fmt(hardest.date, true) : "Undated",
     })}</div>` : '<p class="empty">No graded sends yet.</p>';
-    const mostHTML = stats.most.length ? `<div class="routes">${stats.most.map(r => row({
-      name: esc(r.name), grade: r.grade, sent: r.sent,
-      meta: `${r.n}×${r.days.size ? ` · ${r.days.size} day${r.days.size === 1 ? "" : "s"}` : ""}`,
-    })).join("")}</div>` : '<p class="empty">No climbs recorded yet.</p>';
+    const busiestHTML = topEntries(stats.busiest.map(d => ({ ...d, name: fmt(d.date, true),
+      meta: [...d.areas].join(" · ") })), n => id === "rope" ? (n === 1 ? "route" : "routes") : (n === 1 ? "problem" : "problems"));
+    const mostHTML = topEntries(stats.most.map(r => ({ ...r,
+      meta: [r.grade, r.days.size ? dayLabel(r.days.size) : ""].filter(Boolean).join(" · "),
+    })), n => n === 1 ? "go" : "goes");
 
-    return `<section class="discipline" id="${id}"><h2>${title}</h2>` +
+    return `<section class="discipline" id="${id}" hidden><h2>${title}</h2>` +
       grid([[stats.days, "dated outings"], [stats.climbs, id === "rope" ? "routes logged" : "problems logged"], [stats.sends, "sends"]]) +
-      block("Hardest ever", hardestHTML, id === "rope" ? "hardest" : "") +
-      block("Hardest each year", yearlyHTML(stats.years), id === "rope" ? "peryear" : "") +
+      block("Hardest each year", yearlyHTML(stats.years), { id: id === "rope" ? "peryear" : "" }) +
+      block("Hardest ever", hardestHTML, { id: id === "rope" ? "hardest" : "" }) +
+      `<div class="stat-columns">${block("Busiest days", busiestHTML)}` +
+      `${block("Most climbed", '<p class="chart-note">Logged goes, including attempts and repeats.</p>' + mostHTML)}</div>` +
       `<div class="stat-columns">${block("Where", topBars(stats.places))}${block("Who", topBars(stats.partners))}</div>` +
-      block("Most climbed", mostHTML) + `</section>`;
+      `</section>`;
   }
 
-  const boards = Object.entries(window.BOARD_DATA?.boards || {})
+  const boardHref = (id, date = "") => `board.html#${encodeURIComponent(id)}${date ? `/${date}` : ""}`;
+
+  function boardCharts(id, entries) {
+    const years = new Map(), dates = new Map(), climbs = new Map();
+    for (const entry of entries) {
+      if (!entry.date) continue;
+      const annual = bestOfYear(years, entry.date.slice(0, 4));
+      const href = boardHref(id, entry.date);
+      if (!dates.has(entry.date)) {
+        dates.set(entry.date, { date: entry.date, href, problems: new Set() });
+        annual.days++;
+      }
+      const key = entry.uuid || entry.name;
+      dates.get(entry.date).problems.add(key);
+
+      const grade = entry.communityGrade || entry.grade;
+      if (!climbs.has(key)) climbs.set(key, { name: entry.name, grade, days: new Set(), href, last: entry.date });
+      const climb = climbs.get(key);
+      climb.days.add(entry.date);
+      if (entry.date >= climb.last) Object.assign(climb, { grade, href, last: entry.date });
+
+      const difficulty = Number(entry.difficulty);
+      if (entry.ascent && grade && difficulty > 0 && (!annual.hardest || difficulty > annual.hardest.rank)) {
+        annual.hardest = { name: entry.name, grade, rank: difficulty, href,
+          meta: entry.angle == null ? "" : `${entry.angle}°` };
+      }
+    }
+    const busiest = [...dates.values()].map(d => ({ ...d, name: fmt(d.date, true), n: d.problems.size }))
+      .sort((a, b) => b.n - a.n || b.date.localeCompare(a.date)).slice(0, 3);
+    const most = [...climbs.values()].map(c => ({ ...c, n: c.days.size, meta: c.grade }))
+      .sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 8);
+    return { years, busiest, most };
+  }
+
+  const boards = Object.entries(window.BOARD_DATA?.boards || {}).filter(([, board]) => board.stats)
     .sort(([, a], [, b]) => a.label.localeCompare(b.label));
-  const boardsHTML = `<section class="discipline board-stats" id="boards"><h2>Boards</h2>` +
+  const boardsHTML = `<section class="discipline board-stats" id="boards" hidden><h2>Boards</h2>` +
     (boards.length ? boards.map(([id, board]) => {
       const s = board.stats;
-      if (!s) return "";
       const hardest = s.hardest;
       const detail = hardest ? [hardest.name, hardest.angle == null ? "" : `${hardest.angle}°`].filter(Boolean).join(" · ") : "";
-      return block(board.label, grid([
+      const { years, busiest, most } = boardCharts(id, board.entries || []);
+      const level = 4;
+      return `<article class="board-report" data-board="${esc(id)}"><div class="head"><h3>${esc(board.label)}</h3>` +
+        `<a class="more" href="${esc(boardHref(id))}">Board log →</a></div>` + grid([
         [s.sessions, "sessions"], [s.sends, "sends logged"], [s.totalTries, "attempts"],
         [hardest?.grade || "—", "hardest send", detail],
-      ]), "", `<a class="more" href="board.html#${esc(id)}">Board log →</a>`);
+      ]) + block("Hardest each year", yearlyHTML(years), { level }) +
+      `<div class="stat-columns">${block("Busiest sessions", topEntries(busiest, n => n === 1 ? "problem" : "problems"), { level })}` +
+      `${block("Most climbed", '<p class="chart-note">Ranked by sessions on each problem.</p>' + topEntries(most, n => n === 1 ? "session" : "sessions"), { level })}</div>` +
+      `</article>`;
     }).join("") : '<p class="empty">No board sessions logged yet.</p>') + `</section>`;
 
   if (DATA) {
@@ -195,12 +299,29 @@
       outdoorSection("bouldering", "Bouldering", bouldering) +
       boardsHTML;
   } else {
-    view.innerHTML = '<p class="empty">No outdoor data.</p>' + boardsHTML;
+    const empty = (id, title) => `<section class="discipline" id="${id}" hidden><h2>${title}</h2><p class="empty">No outdoor data.</p></section>`;
+    view.innerHTML = empty("rope", "Rope") + empty("bouldering", "Bouldering") + boardsHTML;
   }
 
-  // The outdoor sections are rendered after the live log has merged.
-  const target = document.getElementById(location.hash.slice(1));
-  if (target) target.scrollIntoView({ block: "start" });
+  const panels = [...view.querySelectorAll(".discipline")];
+  const controls = document.getElementById("stats-links");
+  const links = controls.querySelectorAll("a");
+
+  function showView(scroll) {
+    const target = document.getElementById(location.hash.slice(1));
+    const current = target?.closest(".discipline")?.id || "rope";
+    panels.forEach(panel => { panel.hidden = panel.id !== current; });
+    document.getElementById("totals").hidden = current === "boards";
+    links.forEach(link => {
+      if (link.hash === `#${current}`) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    if (target && target.id !== current) target.scrollIntoView({ block: "start" });
+    else if (scroll) window.scrollTo({ top: 0 });
+  }
+
+  window.addEventListener("hashchange", () => showView(true));
+  showView(false);
 })();
 </script>
 

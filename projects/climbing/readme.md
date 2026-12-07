@@ -68,6 +68,13 @@ and prepares its controls with metadata. Playback starts on a tap or keypress.
 When the metadata arrives, the player takes the clip's own shape so the full
 picture fills the frame.
 
+Rope, Bouldering, and Boards each open their own Stats view (Ric, 2026-12-07).
+The yearly bars show the strongest graded send and link to the log. The
+busiest-day bars count logged routes or problems on each date. Most climbed
+counts logged goes outdoors and distinct sessions on a problem indoors.
+Board date links such as `board.html#kilter/2026-11-30` open that day's entries
+in the board log, with a control to show all dates.
+
 Stats counts a mixed outdoor outing once in each discipline it contains.
 Undated entries can count toward climbs and sends. The annual charts and dated
 outing counts use only outings with dates. Sends without a rope or boulder

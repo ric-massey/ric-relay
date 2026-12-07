@@ -47,6 +47,8 @@ and Tension apps. Rules for it:
   pyramid or ledger — a board V6 and a Red River V6 are unrelated numbers. The
   training page shows board nights under the climbing session they answered, and
   keeps them on their own scale there too.
+- The Stats page's Boards view charts Kilter and Tension separately. A session
+  link uses `#board-name/YYYY-MM-DD` to open that day's board log (Ric, 2026-12-07).
 - **A board night ticks its climbing session, but nothing pushes.** Kilter and
   Tension have no webhooks and their credentials are an account password, which
   does not go near Cloudflare — so a clock polls them. That clock is
