@@ -112,5 +112,16 @@
     return t;
   }
 
-  global.ClimbUI = { esc, band, grade, row, fmt, crag, rank, kindOf };
+  // Keep the first anchor for each date and suffix duplicate and undated entries.
+  function tripKeys(trips) {
+    const seen = new Map();
+    return trips.map(trip => {
+      const base = trip.date || trip.dateRaw || "undated";
+      const count = (seen.get(base) || 0) + 1;
+      seen.set(base, count);
+      return count === 1 ? base : `${base}-${count}`;
+    });
+  }
+
+  global.ClimbUI = { esc, band, grade, row, fmt, crag, rank, kindOf, tripKeys };
 })(window);

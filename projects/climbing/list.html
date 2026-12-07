@@ -9,13 +9,27 @@
   <link href="../../assets/climbing/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/climbing/nav.css?v=2">
   <link rel="stylesheet" href="../../assets/climbing/climbing.css">
+  <style>
+    .todo h1.ph{margin-bottom:.4rem}
+    .todo .filters{gap:.35rem;margin:.75rem 0 .85rem}
+    .todo .filters button{padding:.28rem .62rem}
+    .todo .n{margin-left:.3rem;font-size:.75rem;font-variant-numeric:tabular-nums}
+    .todo .result-count{margin-bottom:1rem}
+    .todo .grp+.grp{margin-top:1.45rem}
+    .todo .crag{padding:0 0 .32rem;border-bottom:1px solid var(--line);font-size:1rem;color:var(--ink)}
+    .todo .crag i{margin-left:.2rem;font-size:.78rem;font-weight:400}
+    .todo .rt{padding:.4rem 0}
+    .todo .nm{white-space:normal;overflow-wrap:anywhere}
+    .todo .rt .meta{max-width:42%;overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:820px){.todo .col+.col:has(.grp){margin-top:1.45rem}}
+  </style>
   <script src="../../assets/visit.js" defer></script>
 </head>
 <body>
 
 <script src="../../assets/climbing/nav.js?v=2" data-nav="list"></script>
 
-<div class="wrap">
+<div class="wrap todo">
   <h1 class="ph">To-do</h1>
 
   <input type="search" class="search" id="search" autocomplete="off"
@@ -34,7 +48,7 @@
 <script src="climbs-data.js"></script>
 <script src="climb-vocab.js?v=2"></script>
 <script src="climb-parse.js?v=2"></script>
-<script src="climb-ui.js?v=2"></script>
+<script src="climb-ui.js?v=3"></script>
 <script src="climb-host.js?v=1"></script>
 <script src="web-todo.js?v=3"></script>
 <script>
@@ -66,8 +80,9 @@
   function renderFilters() {
     document.getElementById("filters").innerHTML = FILTERS.map(([id, label, fn]) => {
       const n = ALL.filter(t => (id === "done" ? true : !t.done) && fn(t)).length;
-      return `<button data-f="${id}"${state.filter === id ? ' class="on"' : ""}>` +
-             `${esc(label)} ${n}</button>`;
+      const active = state.filter === id;
+      return `<button type="button" data-f="${id}" aria-pressed="${active}"${active ? ' class="on"' : ""}>` +
+             `${esc(label)} <span class="n">${n}</span></button>`;
     }).join("");
   }
 
@@ -127,7 +142,7 @@
         const rb = b.t.gradeRank || ClimbUI.rank(b.t.grade);
         return rb - ra;
       });
-      return `<div class="grp"><div class="crag">${esc(c)} <i>· ${items.length}</i></div>` +
+      return `<div class="grp"><h2 class="crag">${esc(c)} <i>· ${items.length}</i></h2>` +
         items.map(({ t, wall }) => {
           const d = t.tried && t.tried.days;
           const meta = d
@@ -142,7 +157,7 @@
         }).join("") + `</div>`;
     };
 
-    view.innerHTML = `<p class="count">${rows.length} route${rows.length === 1 ? "" : "s"}</p>` +
+    view.innerHTML = `<p class="count result-count">${rows.length} route${rows.length === 1 ? "" : "s"}</p>` +
       `<div class="twocol">` +
       cols.map(c => `<div class="col">${c.map(groupHTML).join("")}</div>`).join("") +
       `</div>`;
@@ -155,6 +170,7 @@
     const b = e.target.closest("[data-f]");
     if (!b) return;
     state.filter = b.dataset.f; render();
+    document.querySelector(`[data-f="${state.filter}"]`).focus({ preventScroll: true });
   });
 
   render();

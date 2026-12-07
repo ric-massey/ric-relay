@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233a5a40'/><text y='.85em' font-size='68' x='16'>🧗</text></svg>">
   <link href="assets/climbing/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/climbing/nav.css?v=2">
-  <link rel="stylesheet" href="assets/climbing/climbing.css">
+  <link rel="stylesheet" href="assets/climbing/climbing.css?v=2">
   <script src="assets/visit.js" defer></script>
 </head>
 <body>
@@ -39,12 +39,16 @@
   <!-- Hidden until it has an answer. An empty "next out" is worse than none. -->
   <div id="nextout"></div>
 
-  <section>
+  <section class="outings">
     <div class="head">
-      <h2>Last days out</h2>
-      <a class="more" href="projects/climbing/index.html" id="alldays">All days &rarr;</a>
+      <h2>Days out</h2>
+      <a class="footlink" href="#climbing-footer" id="feedstamp" aria-label="Skip to the climbing footer">Footer</a>
+      <a class="more" href="projects/climbing/index.html">Full log &rarr;</a>
     </div>
     <div id="lastday"></div>
+    <div class="pastdays" id="olderdays"></div>
+    <button class="older-days" type="button" id="load-days" aria-controls="olderdays" hidden>Older days</button>
+    <p class="feed-end" id="feed-end" hidden>End of log</p>
   </section>
 </div>
 
@@ -52,7 +56,7 @@
   <div class="cap"><strong id="bandcap"></strong></div>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="climbing-footer" tabindex="-1">
   <footer>
     Built from <code>climbs.md</code> — grades are opinions, memory is worse.
     <span id="stamp"></span>
@@ -75,7 +79,7 @@
 <script src="projects/climbing/climb-host.js?v=1"></script>
 <script src="projects/climbing/web-trips.js?v=5"></script>
 <script src="projects/climbing/climb-media.js?v=4"></script>
-<script src="projects/climbing/climb-ui.js?v=2"></script>
+<script src="projects/climbing/climb-ui.js?v=3"></script>
 <script src="projects/climbing/web-todo.js?v=3"></script>
 <script>
 (async () => {
@@ -95,7 +99,7 @@
   /* band, fmt and esc were written out again here before this page loaded
      climb-ui.js. Two copies of a grade band is how the room page and the log
      page end up disagreeing about what colour a 5.12 is. */
-  const { band, fmt } = ClimbUI;
+  const { fmt, row, tripKeys } = ClimbUI;
 
   /* ── the hero ─────────────────────────────────────────
      Four numbers, one of them the lead. The old ledger put seven equal cells in
@@ -192,17 +196,14 @@
     }
   } catch (e) { /* No plan file, no card. The page is correct either way. */ }
 
-  /* ── the last three days out ──────────────────────────
-     One day was too thin a slice of a log this size: come back a fortnight
-     later and the page looked identical. Three reads as a run of days.
-
-     The newest gets the full treatment with its own media beside it — his
-     clip, off that day, from the log service. The two behind it are compact,
-     because their job is to say what the last couple of weeks looked like, not
-     to be read in full; the log is one click away for that. */
-  const recent = DATA.trips.filter(t => t.date).slice(0, 3);
-  if (recent.length) {
-    $("alldays").textContent = `All ${s.trips} →`;
+  /* Keep the featured day, then add the rest in log order. The full log supplies
+     the notes and media for any single entry, including duplicate dates. */
+  const trips = DATA.trips;
+  if (trips.length) {
+    const keys = tripKeys(trips);
+    const href = i => `projects/climbing/index.html#trip-${esc(keys[i])}`;
+    const date = t => t.date
+      ? `<time datetime="${esc(t.date)}">${esc(fmt(t.date, true))}</time>` : "Undated";
 
     /* Guidebook lines: name left, leader dots, grade hard right. The outcome
        rides on the grade itself — filled sent, outline been on it — rather
@@ -213,12 +214,8 @@
         const head = [r.region, r.wall].filter(Boolean).join(" · ");
         const bar = withWalls && head && head !== wall
           ? (wall = head, `<div class="crag">${esc(head)}</div>`) : "";
-        const cls = band(r.grade) + (r.outcome === "sent" ? "" : " try");
-        return bar +
-          `<div class="rt"><span class="nm">${r.star ? '<span class="fav">★</span> ' : ""}` +
-          `${esc(r.name)}</span><span class="dot"></span>` +
-          (r.repeats > 1 ? `<span class="meta">×${r.repeats}</span>` : "") +
-          (r.grade ? `<span class="g ${cls}">${esc(r.grade)}</span>` : "") + `</div>`;
+        return bar + row({ name: esc(r.name), grade: r.grade, star: r.star,
+          sent: r.outcome === "sent", meta: r.repeats > 1 ? `×${r.repeats}` : "" });
       }).join("");
     };
 
@@ -229,8 +226,8 @@
       return Array.isArray(raw) ? raw.filter(Boolean).join(" ") : (raw || "");
     };
 
-    const head = recent[0];
-    const media = ClimbMedia.feature(head.date);
+    const head = trips[0];
+    const media = head.date && ClimbMedia.feature(head.date);
     /* Phone clips are portrait. Cropped into a wide frame you got rock and sky
        and no climber, so the frame follows the media, not the reverse. */
     const figure = media
@@ -242,30 +239,63 @@
       : "";
     const note = noteOf(head);
 
-    const rest = recent.slice(1).map(t => {
+    const pastDay = (t, i) => {
       const n = noteOf(t);
-      const shots = ClimbMedia.of(t.date).length;
-      return `<article class="pastday">` +
-        `<div class="when">${esc(fmt(t.date, true))}` +
-          (shots ? ` · ${shots} clip${shots === 1 ? "" : "s"}` : "") + `</div>` +
-        `<h4><a href="projects/climbing/index.html#trip-${esc(t.date)}">${esc(where(t) || "Out")}</a></h4>` +
+      const shots = t.date ? ClimbMedia.of(t.date) : [];
+      const clips = shots.filter(m => m.kind === "video").length;
+      const photos = shots.length - clips;
+      const mediaCount = [clips && `${clips} clip${clips === 1 ? "" : "s"}`,
+        photos && `${photos} photo${photos === 1 ? "" : "s"}`].filter(Boolean);
+      return `<article class="pastday"><div>` +
+        `<div class="when">${[date(t), ...mediaCount].join(" · ")}</div>` +
+        `<h3><a href="${href(i)}">${esc(where(t) || "Out")}</a></h3>` +
         (t.people.length ? `<div class="with">${esc(t.people.join(", "))}</div>` : "") +
-        `<div class="routes">${routesHTML(t, false)}</div>` +
-        (n ? `<p class="pastnote">${esc(n)}</p>` : "") +
-      `</article>`;
-    }).join("");
+        (n ? `<p class="pastnote">${esc(n)}</p>` : "") + `</div>` +
+        (t.routes.length ? `<div class="routes">${routesHTML(t, false)}</div>` : "") +
+        `</article>`;
+    };
 
     $("lastday").innerHTML =
-      `<div class="day"><div>` +
-        `<div class="when">${esc(fmt(head.date, true))}</div>` +
+      `<article class="day${figure ? "" : " no-media"}"><div>` +
+        `<div class="when">${date(head)}</div>` +
         `<h3>${esc(where(head) || "Out")}</h3>` +
         (head.people.length ? `<div class="with">${esc(head.people.join(", "))}</div>` : "") +
         `<div class="routes">${routesHTML(head, true)}</div>` +
         (note ? `<p style="margin-top:1.2rem">${esc(note)}</p>` : "") +
-        `<p style="margin-top:1rem"><a href="projects/climbing/index.html#trip-${esc(head.date)}">` +
+        `<p style="margin-top:1rem"><a href="${href(0)}">` +
         `See this day in the log →</a></p>` +
-      `</div>${figure}</div>` +
-      (rest ? `<div class="pastdays">${rest}</div>` : "");
+      `</div>${figure}</article>`;
+
+    const older = $("olderdays");
+    const more = $("load-days");
+    const batchSize = 5;
+    let shown = 1;
+    let observer;
+    let skippingToFooter = location.hash === "#climbing-footer";
+    function appendDays(moveFocus = false) {
+      if (shown === trips.length) return;
+      const start = shown;
+      const batch = trips.slice(start, start + batchSize);
+      older.insertAdjacentHTML("beforeend", batch.map((trip, offset) => pastDay(trip, start + offset)).join(""));
+      shown += batch.length;
+      if (moveFocus) older.children[start - 1].querySelector("h3 a").focus();
+      more.hidden = shown === trips.length;
+      $("feed-end").hidden = !more.hidden;
+      if (more.hidden) observer?.disconnect();
+    }
+    appendDays();
+    more.addEventListener("click", () => appendDays(true));
+    if (!more.hidden && "IntersectionObserver" in window) {
+      window.addEventListener("hashchange", () => { skippingToFooter = location.hash === "#climbing-footer"; });
+      observer = new IntersectionObserver(([entry]) => {
+        // Once the reader leaves the footer and scrolls above the button, resume loading.
+        if (entry.rootBounds && entry.boundingClientRect.top > entry.rootBounds.bottom) skippingToFooter = false;
+        if (entry.isIntersecting && !skippingToFooter && document.activeElement !== more) appendDays();
+      }, { rootMargin: "0px 0px 240px 0px" });
+      observer.observe(more);
+    }
+  } else {
+    $("lastday").innerHTML = '<p class="empty">No days logged yet.</p>';
   }
 
   /* ── the photo band ───────────────────────────────────
@@ -278,7 +308,12 @@
   }
 
   const updated = WebTrips.formatLastClimbAdded(DATA);
-  if (updated) $("stamp").textContent = ` Updated ${updated}.`;
+  if (updated) {
+    $("stamp").textContent = ` Updated ${updated}.`;
+    $("feedstamp").textContent = `Updated ${updated}`;
+    $("feedstamp").setAttribute("aria-label", `Updated ${updated}. Skip to the climbing footer`);
+  }
+  if (location.hash === "#climbing-footer") $("climbing-footer").scrollIntoView();
 })();
 </script>
 

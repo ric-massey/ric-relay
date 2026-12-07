@@ -304,6 +304,16 @@ rule('a route typed on a phone joins the row it belongs to');
   if (!bad) pass(`three spellings, one row: ${before.attempts} -> ${rows[0].attempts} attempts`);
 }
 
+rule('the home scroll and full log use the same anchors for every outing');
+{
+  require(path.join(HERE, 'climb-ui.js'));
+  const keys = window.ClimbUI.tripKeys(DATA.trips);
+  if (new Set(keys).size !== DATA.trips.length) fail('two outings had the same anchor');
+  else if (!['2023-07-07', '2023-07-07-2', 'undated', 'undated-2'].every(key => keys.includes(key))) {
+    fail('an existing duplicate-date or undated anchor changed');
+  } else pass();
+}
+
 async function checkClimbStamp() {
   rule('the footer uses when a climb was added, including backdated phone entries');
   global.ClimbParse = P;

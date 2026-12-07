@@ -63,40 +63,30 @@
     /* ── stat strip ──────────────────────────────────────── */
 
     /* ── controls ────────────────────────────────────────── */
-    .controls { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: .7rem 0; border-bottom: 1px solid var(--line); }
-    .search {
+    .controls { position: sticky; top: 3.5rem; z-index: 19; background: var(--bg); padding: .7rem 0; border-bottom: 1px solid var(--line); }
+    .controls .search {
       width: 100%; padding: .65rem .85rem; font-size: 1rem; font-family: inherit; color: var(--ink);
-      background: var(--card); border: 1px solid var(--line); border-radius: 7px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 4px;
     }
     .search:focus { outline: 2px solid var(--bar); outline-offset: 1px; border-color: var(--bar); }
 
 
-    .chips { display: flex; gap: .3rem; flex-wrap: wrap; margin-top: .45rem; }
+    .chips { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .55rem; }
     .chip {
-      font: inherit; font-size: .74rem; cursor: pointer; padding: .22rem .65rem;
+      font: inherit; font-size: .78rem; cursor: pointer; min-height: 30px; padding: .15rem .58rem;
       border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--soft);
     }
     .chip:hover { border-color: var(--clay); color: var(--clay); }
-    .chip[aria-pressed="true"] { background: var(--clay); border-color: var(--clay); color: #fff; }
+    .chip[aria-pressed="true"] { background: var(--bar); border-color: var(--bar); color: #fff; }
     .chip.clear { border-style: dashed; }
 
     .count { color: var(--soft); font-size: .78rem; margin: .9rem 0 .5rem; }
 
     /* ── trips ───────────────────────────────────────────── */
-    .trip {
-      background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-      padding: .95rem 1.1rem; margin-bottom: .8rem;
-    }
-    .trip > header { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
-    .trip .date { font-weight: 700; font-size: 1rem; color: var(--ink); }
-    .trip .date:hover { color: var(--clay); }
-    .trip.opened { border-color: var(--bar); box-shadow: 0 0 0 3px rgba(58,90,64,.12); }
     .hidden-note {
       margin-top: .5rem; padding: .35rem .6rem; border-radius: 5px;
       background: var(--bg); color: var(--soft); font-size: .78rem; font-style: italic;
     }
-    .trip .area { color: var(--clay); font-size: .9rem; }
-    .trip .tally { margin-left: auto; color: var(--soft); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
     .trip .note { margin-top: .7rem; color: var(--soft); font-size: .86rem; white-space: pre-wrap; }
     .trip .people { margin-top: .55rem; display: flex; gap: .3rem; flex-wrap: wrap; }
 
@@ -141,31 +131,6 @@
 
     .empty { padding: 1.4rem 1rem; color: var(--soft); font-style: italic; text-align: center; }
     footer { margin-top: 2.5rem; color: var(--soft); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 1rem; }
-
-    /* ── a day, shut ─────────────────────────────────────
-       The whole header is the button. Not a caret at the end of it: this gets
-       opened on a phone by somebody scrolling with one thumb, and a 12px arrow
-       is a target you miss. */
-    .trip > header.tophead {
-      display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap;
-      width: 100%; text-align: left; font: inherit; color: inherit;
-      background: none; border: 0; padding: 0; cursor: pointer;
-    }
-    .trip > header.tophead:hover .date { color: var(--clay); }
-    .trip .caret {
-      margin-left: auto; color: var(--soft); font-size: .8rem;
-      transition: transform .15s ease; flex: 0 0 auto;
-    }
-    .trip.opened .caret { transform: rotate(90deg); }
-    .trip .tally + .caret { margin-left: .5rem; }
-    /* One line of the note, and only one — the point of a shut day is that a
-       year of them can be read by scrolling. */
-    .trip .peek {
-      flex-basis: 100%; color: var(--soft); font-size: .85rem;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .trip .peek .cnt { color: var(--bar); font-weight: 700; }
-    .trip .body[hidden] { display: none; }
 
     /* ── media ───────────────────────────────────────────
        Thumbnails, not players. The <video> only comes into being when a clip is
@@ -301,52 +266,46 @@
     }
 
     @media (max-width: 620px) {
-      .trip .tally { margin-left: 0; width: 100%; }
-      .trip .tally + .caret { margin-left: auto; }
       .rank .row { grid-template-columns: 1.8rem 1fr auto; }
       .topbar .up { margin-left: 0; }
       .media .m { width: 96px; height: 72px; }
     }
   
-    /* ── the day rows, tightened ──
-       Every day was a white card with a border, a radius and 1.1rem of padding,
-       so 74 of them ran to about 9,500px — the archive was mostly whitespace
-       between days. A day is a row now: a rule under it, the date and the crag
-       on one line, and the peek kept to one line so the rows stay the same
-       height and the eye can run down them. The card only comes back when a
-       day is open, which is the one time it is a card. */
-    .trip {
-      background: transparent; border: 0; border-radius: 0; box-shadow: none;
-      border-bottom: 1px solid var(--line); padding: .1rem 0; margin: 0;
+    /* Leave the whole row clickable. On phones the preview gets its own line
+       so a pitch count or a long crag can't hide the caret or clip the note. */
+    .trip { border-bottom: 1px solid var(--line); }
+    .trip .tophead {
+      width: 100%; min-height: 3.15rem; padding: .55rem .25rem;
+      display: grid; align-items: center; gap: .18rem .65rem;
+      grid-template-columns: 7.2rem minmax(7rem,1fr) minmax(0,2fr) auto .75rem;
+      grid-template-areas: "date area peek tally caret";
+      text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
     }
-    /* Centred, not baseline-aligned: the pitch tally is a smaller face, and on
-       a baseline the rows carrying one stood taller than the rows without, so
-       the run of days had a stutter in it. */
-    .trip > header.tophead {
-      padding: .62rem .25rem; gap: .55rem; flex-wrap: nowrap;
-      align-items: center; min-height: 2.9rem;
-    }
-    /* One fixed height for every shut day, so the run of them has no stutter
-       whatever a row happens to carry. */
-    .trip:not(.opened) > header.tophead { height: 3.1rem; overflow: hidden; }
-    .trip > header.tophead:hover { background: #faf8f2; }
-    .trip .date { font-size: .95rem; white-space: nowrap; }
-    .trip .area { white-space: nowrap; }
-    .trip .peek {
-      flex: 1 1 0; min-width: 0; margin: 0 .4rem 0 .5rem; color: var(--soft);
-      font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .trip .tally { margin-left: 0; white-space: nowrap; }
-    .trip .caret { margin-left: 0; }
+    .trip .tophead:hover { background: #faf8f2; }
+    .trip .tophead:focus-visible { outline: 2px solid var(--bar); outline-offset: -2px; }
+    .trip .date { grid-area: date; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+    .trip .area { grid-area: area; font-size: .93rem; font-weight: 600; color: var(--bar); }
+    .trip .area, .trip .peek { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trip .peek { grid-area: peek; color: var(--soft); font-size: .82rem; }
+    .trip .peek .cnt { color: var(--bar); font-weight: 700; }
+    .trip .trip-tally { grid-area: tally; color: var(--soft); font-size: .74rem; text-align: right; white-space: nowrap; }
+    .trip .caret { grid-area: caret; justify-self: center; color: var(--soft); font-size: 1.12rem; line-height: 1; }
     .trip.opened {
-      background: var(--card); border: 1px solid var(--line); border-radius: 4px;
-      box-shadow: 0 0 0 3px rgba(58,90,64,.10); margin: .5rem 0; padding: .2rem .9rem .9rem;
+      background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--bar);
+      border-radius: 3px; margin: .35rem 0; padding: 0 .85rem .85rem;
     }
-    .trip.opened > header.tophead { padding-left: 0; padding-right: 0; }
+    .trip.opened .tophead { padding-inline: 0; }
+    .trip.opened .area { white-space: normal; overflow-wrap: anywhere; }
+    .trip.opened .caret { transform: rotate(90deg); }
+    @media (max-width: 820px) { .controls { top: 2.95rem; } }
     @media (max-width: 620px) {
-      .trip > header.tophead { flex-wrap: wrap; }
-      .trip .peek { flex-basis: 100%; margin: .15rem 0 0; }
+      .trip .tophead {
+        grid-template-columns: max-content minmax(0,1fr) auto .75rem;
+        grid-template-areas: "date area area caret" "peek peek tally tally";
+      }
     }
+    @media (max-width: 520px) { .controls { top: 2.75rem; } }
+    @media (max-width: 319px) { .controls { top: 5.5rem; } }
 </style>
   <link rel="stylesheet" href="../../assets/climbing/nav.css?v=2">
   <link rel="stylesheet" href="../../assets/climbing/climbing.css">
@@ -364,7 +323,7 @@
     <div class="controls">
       <input type="search" class="search" id="search" autocomplete="off"
              aria-label="Search the logbook"
-             placeholder="Search a route, crag, partner, date or grade — try “Cavers”, “Lane”, “V5”, “2023”">
+             placeholder="Route, crag, partner, date or grade…">
       <div class="chips" id="chips"></div>
     </div>
 
@@ -416,6 +375,7 @@
   <script src="climb-host.js?v=1"></script>
   <script src="web-trips.js?v=5"></script>
   <script src="climb-media.js?v=4"></script>
+  <script src="climb-ui.js?v=3"></script>
   <script src="../relay-return.js" data-home="../../index.html"></script>
   <script>
   (async () => {
@@ -456,23 +416,11 @@
       { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]
     ));
 
-    /* A trip's key is its id, its toggle handle and its deep-link anchor. The
-       date alone is not unique — two days at the Red River share 2023-07-07,
-       and every undated day is "undated" — so identical keys meant duplicate
-       DOM ids, and, because the open-set is keyed on this, tapping one of the
-       pair silently opened both. The first day on a date keeps the bare key so
-       the #trip-YYYY-MM-DD links already out on the site still land; a second
-       one is suffixed. */
-    const keySeen = new Map();
-    DATA.trips.forEach((trip) => {
-      const base = trip.date || trip.dateRaw || "undated";
-      const n = (keySeen.get(base) || 0) + 1;
-      keySeen.set(base, n);
-      trip._key = n === 1 ? base : `${base}-${n}`;
-    });
+    const keys = ClimbUI.tripKeys(DATA.trips);
 
     // Precompute one lowercase haystack per trip so search stays instant.
-    DATA.trips.forEach((trip) => {
+    DATA.trips.forEach((trip, i) => {
+      trip._key = keys[i];
       trip._hay = [
         trip.date, trip.dateRaw, trip.area, trip.notes, trip.people.join(" "),
         trip.routes.map((r) => [r.name, r.grade, r.region, r.wall, r.styles.join(" ")].join(" ")).join(" "),
@@ -486,9 +434,9 @@
 
     /* ── filter chips ─────────────────────────────────── */
     const FILTERS = [
-      { id: "fav",     label: "★ Favourites & projects", test: (r) => r.star },
+      { id: "fav",     label: "Starred",                test: (r) => r.star },
       { id: "sent",    label: "Sends",                   test: (r) => r.outcome === "sent" },
-      { id: "attempt", label: "Projects / attempts",     test: (r) => r.outcome === "attempt" },
+      { id: "attempt", label: "Attempts",                test: (r) => r.outcome === "attempt" },
       { id: "rope",    label: "Ropes",                   test: (r) => r.gradeKind === "rope" },
       { id: "boulder", label: "Boulders",                test: (r) => r.gradeKind === "boulder" },
     ];
@@ -602,15 +550,15 @@
 
       return `
         <article class="trip${opened ? " opened" : ""}" id="trip-${esc(key)}">
-          <header class="tophead" role="button" tabindex="0"
-                  aria-expanded="${opened}" data-toggle="${esc(key)}">
+          <button type="button" class="tophead" aria-expanded="${opened}"
+                  aria-controls="body-${esc(key)}" data-toggle="${esc(key)}">
             <span class="date">${esc(fmtDate(trip.date))}</span>
-            <span class="area">${esc(trip.area || "")}</span>
-            ${tally.length ? `<span class="tally">${esc(tally.join(" · "))}</span>` : ""}
-            <span class="caret" aria-hidden="true">&rsaquo;</span>
+            <span class="area">${esc(trip.area || "Out")}</span>
             ${!opened && (peek || badge) ? `<span class="peek">${badge}${peek}</span>` : ""}
-          </header>
-          <div class="body"${opened ? "" : " hidden"}>
+            ${tally.length ? `<span class="trip-tally">${esc(tally.join(" · "))}</span>` : ""}
+            <span class="caret" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <div class="body" id="body-${esc(key)}"${opened ? "" : " hidden"}>
             ${hidden ? `<div class="hidden-note">${hidden} climb${
               hidden === 1 ? "" : "s"} I couldn't name.</div>` : ""}
             <div class="walls">${wallsHTML(trip.routes, q)}</div>
@@ -738,15 +686,10 @@
       const head = e.target.closest("[data-toggle]");
       if (!head) return;
       const key = head.dataset.toggle;
+      const hadFocus = document.activeElement === head;
       if (state.open.has(key)) state.open.delete(key); else state.open.add(key);
       render();
-    });
-    view.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const head = e.target.closest("[data-toggle]");
-      if (!head) return;
-      e.preventDefault();
-      head.click();
+      if (hadFocus) document.getElementById(`trip-${key}`).querySelector(".tophead").focus({ preventScroll: true });
     });
 
     /* ── the player ───────────────────────────────────
