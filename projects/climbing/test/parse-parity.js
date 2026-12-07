@@ -400,7 +400,8 @@ async function checkDisciplineStats() {
   assert.match(boulder, /<b>1<\/b><span>dated outings/);
   assert.match(boulder, /<b>2<\/b><span>sends/);
   assert.match(boulder, /Old Boulder/);
-  assert.match(boulder, /class="year-chart single"[\s\S]*?Boulder Mantle/);
+  assert.match(rope, /class="year-chart"[\s\S]*?class="arc"[\s\S]*?Rope Roof[\s\S]*?height:34px;background:var\(--g12\)[\s\S]*?class="arclabels"/);
+  assert.match(boulder, /class="year-chart"[\s\S]*?class="arc"[\s\S]*?Boulder Mantle/);
   assert.doesNotMatch(boulder, /Rope Roof|Board Dyno|Ungraded Problem/);
   assert.match(board, /<b>30<\/b><span>sends logged/);
   assert.match(board, /Board Dyno · 40°/);

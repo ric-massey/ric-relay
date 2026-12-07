@@ -22,39 +22,25 @@
     .board-report[data-board="tension"]{--board-neon:#ff7665}
     .discipline>h2{font:400 2.2rem/1.1 var(--serif);margin-bottom:.75rem}
     .stat-block{margin-top:1.25rem;scroll-margin-top:4.5rem;min-width:0}
-    .chart-panel{background:#fffcf5;border:1px solid var(--line);border-radius:4px;padding:1rem clamp(.75rem,2vw,1.35rem)}
-    .stat-block .head{border-color:var(--line);margin-bottom:.75rem;align-items:center}
-    .stat-block .head :is(h3,h4),.board-report>h3{font:400 1.5rem/1.12 var(--serif)}
+    .discipline:not(.board-stats) .stat-block{margin-top:2rem}
+    .board-report .chart-panel{background:#fffcf5;border:1px solid var(--line);border-radius:4px;padding:1rem clamp(.75rem,2vw,1.35rem)}
+    .board-report .stat-block .head{border-color:var(--line);margin-bottom:.75rem;align-items:center}
+    .stat-block .head :is(h3,h4){font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
     .chart-note{color:var(--soft);font-size:.8rem;margin-bottom:.7rem}
     .stat-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.15rem;align-items:start}
-    /* The labels sit on the columns, like the original grade chart. Keep the
-       plot vertical on a phone and let a long history wrap to a second row. */
-    .year-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--year-min)),1fr));
-      --year-min:clamp(3rem,12vw,7.25rem);gap:.8rem clamp(.25rem,1.3vw,1rem)}
-    .year-point{--year-color:#aab4a2;display:grid;grid-template-rows:auto auto 1fr;gap:.22rem;
-      min-width:0;text-align:center;color:var(--ink);border-radius:3px}
-    .year-point.g10{--year-color:var(--g10)}
-    .year-point.g11{--year-color:var(--g11)}
-    .year-point.g12{--year-color:var(--g12)}
-    .year-point.g13{--year-color:var(--g13)}
-    .year-point.g14{--year-color:var(--g14)}
-    a.year-point:hover,a.chart-entry:hover{background:#f4efe3;text-decoration:none}
-    .year-grade .g{min-width:0;padding:.09rem .25rem;font-size:clamp(.72rem,1.8vw,1rem)}
-    .year-route{font-family:var(--serif);font-size:clamp(.83rem,1.5vw,1.08rem);line-height:1.12;overflow-wrap:anywhere}
-    .year-track{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.28rem;
-      height:clamp(8.5rem,22vw,12rem);border-bottom:1px solid #cfc6b5;
-      background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#eee7d7 calc(25% - 1px),#eee7d7 25%)}
-    .year-track i{display:block;flex:0 0 var(--bar-fill);width:min(72%,4rem);
-      background:linear-gradient(to bottom,#ffffff21,transparent 55%),var(--year-color);border-radius:3px 3px 0 0}
-    .year-date{color:var(--ink);font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}
-    .year-date small{display:block;color:var(--soft);font-size:.7rem;font-weight:400}
-    .year-chart.single .year-point{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;
-      align-items:center;gap:.65rem;text-align:left;padding:.5rem 0}
-    .year-chart.single .year-track{display:contents}
-    .year-chart.single .year-track i{display:none}
-    .year-chart.single .year-date{grid-area:1/1}
-    .year-chart.single .year-route{grid-area:1/2}
-    .year-chart.single .year-grade{grid-area:1/3}
+    /* Use the guidebook chart from the committed Stats page. Keep each bar
+       as wide as its column and let the labels follow its top. */
+    .year-chart+.year-chart{margin-top:1.2rem}
+    .year-chart :is(.arc,.arclabels){grid-template-columns:repeat(var(--years),minmax(0,1fr))}
+    .year-chart .yr{min-width:0;color:var(--ink)}
+    .year-chart .yr:hover{text-decoration:none}
+    .year-chart .yr:hover .route{color:var(--clay)}
+    .year-chart .yr:hover .bar{filter:brightness(.93)}
+    .year-chart .yr .peak,.year-chart .yr .route{overflow-wrap:anywhere}
+    .year-chart .yr .bar{flex:none;width:100%}
+    .board-year{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.65rem;color:var(--ink)}
+    .board-year .yrlabel{border:0;padding-top:0}
+    a.chart-entry:hover{background:#f4efe3;text-decoration:none}
     .rank-chart{display:grid;gap:.65rem}
     .chart-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.18rem .6rem;
       color:var(--ink);padding:.28rem .2rem;border-radius:3px}
@@ -88,6 +74,7 @@
     .month-track i{flex:0 0 var(--bar-fill);width:min(58%,1.5rem);border-radius:2px 2px 0 0;background:var(--chart-accent)}
     @media(max-width:620px){
       .stat-columns{grid-template-columns:minmax(0,1fr)}
+      .year-chart .yr .peak .g{min-width:0;font-size:.75rem;padding-inline:.2rem}
       .discipline:not(.board-stats)>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .discipline:not(.board-stats)>.grid .c{padding:.7rem .55rem}
       .discipline:not(.board-stats)>.grid b{font-size:1.65rem}
@@ -216,24 +203,48 @@
       most: [...routes.values()].sort((a, b) => b.n - a.n || b.days.size - a.days.size).slice(0, 8) };
   }
 
-  function yearlyHTML(years) {
+  function yearlyHTML(years, { boulder = false, compact = false } = {}) {
     if (!years.size) return '<p class="empty">No dated outings yet.</p>';
-    const ranks = [...years.values()].flatMap(y => y.hardest ? [y.hardest.rank] : []);
+    const sorted = [...years].sort(([a], [b]) => a.localeCompare(b));
+    if (compact && sorted.length === 1) {
+      const [[year, { days, hardest }]] = sorted;
+      const tag = hardest ? "a" : "div";
+      const href = hardest ? ` href="${esc(hardest.href)}"` : "";
+      return `<${tag} class="board-year"${href}><span><span class="yrlabel">${esc(year)}</span>` +
+        `<small class="chart-meta">${dayLabel(days)}</small></span>` +
+        `<span>${esc(hardest?.name || "No send logged")}` +
+        (hardest?.meta ? `<small class="chart-meta">${esc(hardest.meta)}</small>` : "") +
+        `</span><span>${gradeChip(hardest?.grade) || "—"}</span></${tag}>`;
+    }
+
+    const ranks = sorted.flatMap(([, y]) => y.hardest ? [y.hardest.rank] : []);
     const low = ranks.length ? Math.min(...ranks) : 0;
     const high = ranks.length ? Math.max(...ranks) : 0;
-    return `<div class="year-chart${years.size === 1 ? " single" : ""}">` +
-      [...years].sort(([a], [b]) => a.localeCompare(b)).map(([year, { days, hardest }]) => {
-        const tag = hardest ? "a" : "div";
-        const href = hardest ? ` href="${esc(hardest.href)}"` : "";
-        const fill = hardest ? (high === low ? 64 : 18 + Math.round(52 * (hardest.rank - low) / (high - low))) : 0;
-        return `<${tag} class="year-point ${gradeBand(hardest?.grade)}"${href}>` +
-          `<span class="year-track" style="--bar-fill:${fill}%"><span class="year-grade">` +
-          `${gradeChip(hardest?.grade) || "—"}</span><i aria-hidden="true"></i></span>` +
-          `<span class="year-date">${esc(year)}<small>${dayLabel(days)}</small></span>` +
-          `<span class="year-route">${esc(hardest?.name || "No send logged")}` +
-          (hardest?.meta ? `<small class="chart-meta">${esc(hardest.meta)}</small>` : "") + `</span>` +
-          `</${tag}>`;
-      }).join("") + `</div>`;
+    const barHeight = difficulty => 34 + Math.round((difficulty - low) / Math.max(1, high - low) * 112);
+
+    const column = ([year, { days, hardest }]) => {
+      const tag = hardest ? "a" : "div";
+      const href = hardest ? ` href="${esc(hardest.href)}" aria-label="${esc([year, hardest.grade, hardest.name].join(" · "))}"` : "";
+      const colour = gradeBand(hardest?.grade);
+      const hot = ["g12", "g13", "g14"].includes(colour);
+      const grade = boulder ? gradeChip(hardest?.grade) : esc(hardest?.grade);
+      return `<${tag} class="yr"${href}>` +
+        `<span class="peak"${hot && !boulder ? ` style="color:var(--${colour})"` : ""}>${grade || "—"}</span>` +
+        `<span class="route">${esc(hardest?.name || "No send logged")}` +
+        (hardest?.meta ? `<small class="chart-meta">${esc(hardest.meta)}</small>` : "") + `</span>` +
+        `<span class="days">${dayLabel(days)}</span>` +
+        `<span class="bar" style="height:${hardest ? barHeight(hardest.rank) : 6}px${hot ? `;background:var(--${colour})` : ""}" aria-hidden="true"></span>` +
+        `</${tag}>`;
+    };
+
+    // Five columns were the original layout. Keep long histories readable on phones.
+    let html = "";
+    for (let i = 0; i < sorted.length; i += 5) {
+      const group = sorted.slice(i, i + 5);
+      html += `<div class="year-chart" style="--years:${group.length}"><div class="arc">${group.map(column).join("")}</div>` +
+        `<div class="arclabels">${group.map(([year]) => `<span class="yrlabel">${esc(year)}</span>`).join("")}</div></div>`;
+    }
+    return html;
   }
 
   function outdoorSection(id, title, stats) {
@@ -249,7 +260,7 @@
 
     return `<section class="discipline" id="${id}" hidden><h2>${title}</h2>` +
       grid([[stats.days, "dated outings"], [stats.climbs, id === "rope" ? "routes logged" : "problems logged"], [stats.sends, "sends"]]) +
-      block("Hardest each year", yearlyHTML(stats.years), { id: id === "rope" ? "peryear" : "" }) +
+      block("Hardest each year", yearlyHTML(stats.years, { boulder: id === "bouldering" }), { id: id === "rope" ? "peryear" : "" }) +
       block("Hardest ever", hardestHTML, { id: id === "rope" ? "hardest" : "" }) +
       `<div class="stat-columns">${block("Busiest days", busiestHTML)}` +
       `${block("Most climbed", '<p class="chart-note">Logged goes, including attempts and repeats.</p>' + mostHTML)}</div>` +
@@ -327,7 +338,7 @@
         `<a class="more" href="${esc(boardHref(id))}">Board log →</a></div>` + grid([
         [s.sessions, "sessions"], [s.sends, "sends logged"], [s.totalTries, "attempts"],
         [hardest?.grade || "—", "hardest send", detail],
-      ]) + `<div class="stat-columns"><div>${block("Hardest each year", yearlyHTML(years), { level })}` +
+      ]) + `<div class="stat-columns"><div>${block("Hardest each year", yearlyHTML(years, { boulder: true, compact: true }), { level })}` +
       `${block("Sessions by month", boardMonths(s.months || []), { level })}</div>` +
       `${block("Grade pyramid", boardPyramid(s.pyramid || []), { level })}</div>` +
       `<div class="stat-columns">${block("Busiest sessions", topEntries(busiest, n => n === 1 ? "problem" : "problems"), { level })}` +
