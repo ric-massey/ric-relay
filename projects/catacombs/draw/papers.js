@@ -185,14 +185,14 @@
     /* ---- the map ---- */
     const PW = 1290, PH = 930;                               // the sheet's size on screen at 1:1
     const onSheet = (a, b) => [(a - sheet.x) / sheet.w * PW, (b - sheet.y) / sheet.h * PH];
-    /* Ric, 2026-12-04: red means up, blue means down, with no centre dot. Read the actual
+    /* Ric, 2026-12-04: red means up, blue means down, with no centre dot. Blue rings are as big as the red (26 px, 4 px edge; Ric 2026-12-06). Read the actual
        shafts and the top of the sloping descent, never a second list of positions. The ninth shaft is included now.
        This sits over the survey, so the generated map and its original drawing stay untouched. */
     const downsMap = $(".pp-downs"), downs = [...(world.levels && world.levels[0].downs || [])];
     if (world.ramp && world.ramp.top) downs.push({ id: "ramp", x: world.ramp.top[0], y: world.ramp.top[1] });
     downsMap.innerHTML = `<title>Red: up · Blue: down</title>${downs.map(s => {
       const [x, y] = onSheet(s.x * world.scale, s.y * world.scale);
-      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="6.5"/><circle class="pp-down-ring" r="5"/></g>`;
+      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="13"/><circle class="pp-down-ring" r="11"/></g>`;
     }).join("")}<g class="pp-down-key"><rect x="12" y="10" width="250" height="32" rx="2"/><text x="18" y="32"><tspan fill="#5f1812">Red: up · </tspan><tspan fill="#1e3a5a">Blue: down</tspan></text></g>`;
     /* ---- unfolding it ----
        Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make

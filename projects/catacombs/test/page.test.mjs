@@ -211,7 +211,7 @@ function pack(reduced = true, model = null, extra = {}) {
     const m = markers.find(m => m[1] === s.id), x = (s.x * map.scale - map.sheet.x) / map.sheet.w * 1290, y = (s.y * map.scale - map.sheet.y) / map.sheet.h * 930;
     return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001;
   }), 'all nine first-floor shafts and the sloping descent are marked at their real positions');
-  ok((svg.innerHTML.match(/class="pp-down-ring" r="5"/g) || []).length === 10 && !svg.innerHTML.includes('pp-down-dot') && svg.innerHTML.includes('Red: up') && svg.innerHTML.includes('Blue: down'), 'all ten connections are plain blue rings and the key says red up, blue down');
+  ok((svg.innerHTML.match(/class="pp-down-ring" r="11"/g) || []).length === 10 && !svg.innerHTML.includes('pp-down-dot') && svg.innerHTML.includes('Red: up') && svg.innerHTML.includes('Blue: down'), 'all ten connections are plain blue rings and the key says red up, blue down');
   ok(markers.some(m => m[1] === 'd0:8') && markers.some(m => +m[2] < 0), 'the old unmarked ninth shaft and the shaft just beyond the sheet edge are both kept');
   ok(!svg.hidden, 'the connections show on the carried floor 1 map');
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
