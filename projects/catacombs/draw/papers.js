@@ -245,7 +245,7 @@
       /* the King's Crown: the archivist pencilled the Innocents' wall on his map (Ric, 2026-12-03: "it's impossible to
          figure out where the ossuary is"; the whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere) */
       const wall = hooks.crownWall && hooks.crownWall(); inn.hidden = !wall; if (wall) { const [a, b] = spot({ x: wall[0], y: wall[1] }); inn.style.left = a + "px"; inn.style.top = b + "px"; }
-      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = on ? (p.level ? "You are on a lower floor." : "") : "You're off the map."; off.classList.toggle("gone", !on);
+      const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = p.level ? "You are on a lower floor." : on ? "" : "You're off the map."; off.classList.toggle("gone", !on);
       if (on) { const [a, b] = spot(p); mark.style.left = a + "px"; mark.style.top = b + "px"; mark.querySelector(".dir").style.transform = `rotate(${p.look}rad)`; }
     }
 
@@ -544,7 +544,7 @@
         if (VW < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = VW / 2 - a * z; y = VH / 2 - b * z; }
         inking = false; pen1 = null; penBar();
         inkFace(what === "map"); showFloor(what === "choose" ? 0 : (FLOORS.length ? Math.min(3, world.me.level || 0) : 0), true);
-        place(); if (!floor) unfold(); for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
+        place(); if (!floor) unfold(); else flat();   /* opened on a lower floor: floor 1 lies flat underneath, not half-folded when you turn back to it */ for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
       else { anim(book, "lift"); show(); tuck(); tucks.hidden = tucks.hidden || what !== "notes"; if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
