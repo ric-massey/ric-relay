@@ -281,7 +281,7 @@ them in"). Cut in the wall under it: **THE FIRST LETTER OF THE 2ND**.
   and dust particles"), about six seconds, on everybody within 12 m. **Nothing says what opened** (Ric: "It needs to
   open something next to you it shouldn't say that it does"): beside the plaque a slab of the wall has gone, and you
   see it when you step back.
-- **Wrong** (Ric, 2026-12-04: "If you get it wrong it plays a bell and nothing happens. Get it wrong twice the burried man does a jump scare"; "Take the lock out"): the first wrong letter rings a bell once, *Somewhere in the stone, a bell rings once.*, and nothing else; the stone pressed goes in and comes back out. A second wrong letter in a row grinds the stone (heard 30 m) and the buried man comes straight out of the nearest wall: his close-up, his blow, then after you as he always is. The count is shared and saved, and the right letter or the scare clears it. No lock either way.
+- **Wrong** (Ric, 2026-12-04: "If you get it wrong it plays a bell and nothing happens. Get it wrong twice the burried man does a jump scare"; "Take the lock out"): changed 2026-12-06 (Ric: make it "say incorrect nothing happens", and "3 picks before the sand guy comes out"): the first and second wrong letters say *Incorrect.* and nothing else; the stone pressed goes in and comes back out. A third wrong letter in a row grinds the stone (heard 30 m) and the buried man comes straight out of the nearest wall: his close-up, his blow, then after you as he always is. The count is shared and saved, and the right letter or the scare clears it. No lock either way.
 - **Behind the slab** (Ric: "it leads to a room with a chest that has the next clue and the next map. Then you have to
   crawl out"): two metres of way in, then a small room, about 4 by 3.4 m, with **a chest** against its far wall. In
   it, searched like any chest: **Map piece 2**, **the scrap** and **a candle stub**, once, kept in the crown's save
@@ -549,7 +549,7 @@ For whoever builds it, every piece of text in one place, in order:
 6. Pack: *Map piece 1*, *Jacques's note*, and their lines.
 7. Confession line: *Jacques's wall: opened. A note in his marks. The cipher key is on this page.*
 8. The note decoded: *Rue d'Enfer, one floor down.* and its confession line.
-9. Floor 2's Rue d'Enfer plaque, each letter a stone, and under it *THE FIRST LETTER OF THE 2ND*. Prompts: *Look at the plaque* · *Somewhere in the stone, a bell rings once.* Nothing at all for the right one.
+9. Floor 2's Rue d'Enfer plaque, each letter a stone, and under it *THE FIRST LETTER OF THE 2ND*. Prompts: *Look at the plaque* · *Incorrect.* Nothing at all for the right one.
 10. The chest behind the slab: *Map piece 2*, *The scrap*, *Candle stub*.
 11. The scrap: *Clothe a flame in what the fallen spilled. / Seek the forest’s colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.*
 12. Confession lines: *Denis's plaque: opened.* · *Denis's chest: "Clothe a flame in what the fallen spilled. …"*

@@ -233,7 +233,7 @@
     }
     function pressSaid(r, b) { const n = el.querySelector(".cr-note"); if (!n) return;
       if (r === "right") { n.textContent = ""; if (b) b.classList.add("in"); setTimeout(() => open === "plaque" && away(), 2600); }
-      else if (r === "wrong") { if (b) { b.classList.remove("push"); void b.offsetWidth; b.classList.add("push"); } n.textContent = "Somewhere in the stone, a bell rings once."; }
+      else if (r === "wrong") { if (b) { b.classList.remove("push"); void b.offsetWidth; b.classList.add("push"); } n.textContent = "Incorrect."; }
       else if (r === "scare" && b) b.classList.add("push"); }
     /* Puzzle 2: the note's shapes, a box under each; the same shape is the same letter, so one fills the others. */
     function note(t) {

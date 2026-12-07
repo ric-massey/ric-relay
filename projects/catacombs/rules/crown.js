@@ -197,9 +197,10 @@
       const c = STREET[i]; if (!c || !/[A-Z]/.test(c)) return null;
       /* Ric, 2026-12-04: "It should be a danger if you get it wrong. Not just a minute wait", then "If you get it wrong it
          plays a bell and nothing happens. Get it wrong twice the burried man does a jump scare", and "Take the lock out".
-         Two wrong in a row, like the wall's three: shared and saved, cleared by the scare and by the right letter. */
+         Then (Ric, 2026-12-06): a wrong letter just says "Incorrect" and nothing happens, and "3 picks before the sand guy
+         comes out" — the third wrong in a row is the scare. Shared and saved, cleared by the scare and by the right letter. */
       if (c !== st.a.man) {
-        if (++st.plaque.wrong < 2) { w.events.push({ type: "plaquebell", who: p.id, level: p.level, x: t.x, y: t.y }); return "wrong"; }
+        if (++st.plaque.wrong < 3) return "wrong";
         st.plaque.wrong = 0; w.noise(p.level, p.x, p.y, T.grind); w.events.push({ type: "catches", who: p.id, level: p.level, x: p.x, y: p.y, r: T.grind });
         for (const q of w.players) if (near(q, 1, t.x, t.y, T.near)) w.events.push({ type: "plaquetrap", who: q.id });
         if (w.mobs) w.mobs.burst(p); return "scare";

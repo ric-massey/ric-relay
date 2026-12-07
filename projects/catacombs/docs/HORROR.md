@@ -86,7 +86,7 @@ Nothing needs explaining (Ric's "no words explaining everything" holds); the pap
 
 ### Floor 2: the plaque, the room behind it, the crawl, the cellar
 
-- **The buried man at the plaque** is the same kind: wrong twice, he comes. Same note.
+- **The buried man at the plaque** is the same kind: wrong three times, he comes. Same note.
 - **The crawl under the bones** is the best place in the adventure for dread and today nothing happens there. A
   player crawling cannot run and cannot see far (Smith: vulnerability; finding 6). It needs no monster: a sound in the
   heap above, bones settling, the light catching something that is gone next time. **The threat of an attack where

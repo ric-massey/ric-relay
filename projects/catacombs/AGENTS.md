@@ -132,7 +132,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   in front of the wall's art, never a chest.
 - **The skull wall is one continuous wall of skulls** (`draw/skull-wall.webp`); never separate icons.
   Three wrong in a row raises three wall dead (`wall.wrong`); no lockout.
-- **The plaque:** no lock; first wrong letter a bell, second the buried man (`plaque.wrong`). Stones
+- **The plaque:** no lock; first two wrong letters say "Incorrect." and nothing happens, the third brings the buried man (2026-12-06) (`plaque.wrong`). Stones
   drawn in pixels, never a letter on a joint (`rubble`). The answer's initial is never D, and every
   line naming the gravediggers goes through `said`. **No text on the right stone, no
   press-which-letter words in the note.** `plaque.box` is never refilled.

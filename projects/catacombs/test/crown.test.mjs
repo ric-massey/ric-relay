@@ -133,10 +133,11 @@ ok(w.nearby(p) && w.nearby(p).what === 'plaque', 'the Rue d\'Enfer plaque is the
 { const bad1 = [...cr.STREET].findIndex(c => /[A-Z]/.test(c) && c !== a.man), hp0 = p.hp; w.take();
   ok(cr.press(p, bad1) === 'wrong' && cr.state.plaque.wrong === 1 && l1.shut.has('enfer'), 'a wrong letter: the way stays shut');
   const ev1 = w.take();
-  ok(ev1.some(e => e.type === 'plaquebell') && !ev1.some(e => e.type === 'catches' || e.type === 'closeup') && p.hp === hp0 && !w.mobs.state.buried.some(m => m.who === p.id), 'the first wrong letter rings a bell and nothing else happens');
+  ok(!ev1.some(e => e.type === 'plaquebell') && !ev1.some(e => e.type === 'catches' || e.type === 'closeup') && p.hp === hp0 && !w.mobs.state.buried.some(m => m.who === p.id), 'the first wrong letter rings a bell and nothing else happens');
   const copy = C.create(map, { above: true, game: 5 }); copy.join(); copy.load(w.save());
   ok(copy.save() === w.save() && copy.crown.state.plaque.wrong === 1, 'the wrong letter is saved and shared');
-  ok(cr.press(p, bad1) === 'scare' && cr.state.plaque.wrong === 0 && !('lock' in cr.state.plaque), 'the second wrong letter, straight away: no lock, the trap');
+  ok(cr.press(p, bad1) === 'wrong' && cr.state.plaque.wrong === 2, 'the second wrong letter: still only "Incorrect"');
+  ok(cr.press(p, bad1) === 'scare' && cr.state.plaque.wrong === 0 && !('lock' in cr.state.plaque), 'the third wrong letter, straight away: no lock, the trap');
   const ev2 = w.take(), him = w.mobs.state.buried.find(m => m.who === p.id);
   ok(him && him.phase === 'hand' && him.level === 1 && Math.hypot(him.x - p.x, him.y - p.y) < 3.5, 'the buried man comes out of the wall beside him');
   ok(ev2.some(e => e.type === 'closeup' && e.n === 50 && e.who === p.id) && ev2.some(e => e.type === 'plaquetrap' && e.who === p.id) && p.hp < hp0, 'his jump scare plays, it hurts, and the plaque lets go of the player');

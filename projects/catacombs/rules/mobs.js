@@ -227,7 +227,7 @@
       if (state.buried.some(m => m.who === p.id)) return false;
       state.buried.push({ who: p.id, key: key || null, level: p.level, phase: "seek", felt: 0, need: MOBS.buried.feel, born: now(), x: p.x, y: p.y, t: 0, rest: 0, unseen: 0, far: 0, path: [], think: 0, gait: 0, dir: 0, hp: MOBS.buried.life }); return true;
     }
-    /* The Rue d'Enfer plaque's trap (crown.js; Ric, 2026-12-04: "Get it wrong twice the burried man does a jump scare"):
+    /* The Rue d'Enfer plaque's trap (crown.js; Ric, 2026-12-04: "Get it wrong twice the burried man does a jump scare"; three times since 2026-12-06):
        he does not wait to feel your steps. He comes out of the nearest wall at once, with his close-up and his blow, the
        same as when he catches you by a wall (the bulge to hand step above), and then he is after you as always. If he is
        already after this player, that one stays; nothing doubles. */
