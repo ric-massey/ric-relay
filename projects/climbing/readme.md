@@ -51,6 +51,7 @@ EXIF date so a photo can find its own trip.
 | `../../climbing.html` | The room. The featured day followed by a scroll through the outdoor log, newest first. |
 | `index.html` | The full log, with expandable days and search by route, crag, partner, date or grade. |
 | `list.html` | The outdoor to-do, grouped by crag with search and filters for climbing style and progress. |
+| `stats.html` | Rope and outdoor bouldering stats, plus separate Kilter and Tension summaries under Boards. |
 | `gallery.html` | Photos and video **that are attached to a climb** — a route named in `photos.md`, or a date that lands on a day in the log. Anything else is behind the *Not tied to a climb* chip, which is the worklist for `photos.md`. |
 | `add.html` | Logging a day from a phone, and putting a route on the to-do. Password-gated and `noindex`. Its tab appears in the climbing bar, beside Boards, once you are signed in — signing in is the box at the foot of `../../climbing.html`. |
 | `board.html` | Boards — Kilter and Tension logbooks, dressed as the app. In the climbing nav; still answers to `woodshed` in the terminal. |
@@ -64,6 +65,14 @@ share a date.
 Uploaded clips play inline under their outing, including on older days
 (Ric, 2026-12-07). The video gets its source only when it nears the viewport
 and prepares its controls with metadata. Playback starts on a tap or keypress.
+When the metadata arrives, the player takes the clip's own shape so the full
+picture fills the frame.
+
+Stats counts a mixed outdoor outing once in each discipline it contains.
+Undated entries can count toward climbs and sends. The annual charts and dated
+outing counts use only outings with dates. Sends without a rope or boulder
+classification stay in the outdoor total. Board counts and grades come from each
+board's own log and stay separate from the outdoor stats (Ric, 2026-12-07).
 
 ## Logging a day without opening the file
 

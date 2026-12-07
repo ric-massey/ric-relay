@@ -20,6 +20,8 @@
 */
 const fs = require('fs');
 const path = require('path');
+const assert = require('node:assert/strict');
+const { runInNewContext } = require('node:vm');
 
 const HERE = path.join(__dirname, '..');
 global.window = global.window || {};
@@ -348,7 +350,49 @@ async function checkClimbStamp() {
   if (legacy.lastClimbAdded !== days['2026-08-11'].updated) fail('an older phone entry lost its save timestamp');
 }
 
-checkClimbStamp().then(() => {
+async function checkDisciplineStats() {
+  rule('mixed outings count in both outdoor disciplines while board sends stay separate');
+  const dated = '2026-08-01';
+  const trips = [
+    { date: dated, people: [], routes: [
+      { name: 'Rope Anchor', grade: '5.10a', gradeKind: 'rope', outcome: 'sent' },
+      { name: 'Boulder Mantle', grade: 'V4', gradeKind: 'boulder', outcome: 'sent' },
+      { name: 'Ungraded Problem', grade: null, outcome: 'sent' },
+    ] },
+    { date: dated, people: [], routes: [{ name: 'Rope Roof', grade: '5.12b', outcome: 'sent' }] },
+    { date: null, people: [], routes: [{ name: 'Old Boulder', grade: 'V6', outcome: 'sent' }] },
+  ];
+  const view = {}, totals = {};
+  const html = fs.readFileSync(path.join(HERE, 'stats.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const api = { merge: async () => {} };
+  await runInNewContext(script, {
+    window: {
+      CLIMBING_DATA: { trips, stats: { trips: 3, sends: 5 } },
+      BOARD_DATA: { boards: { kilter: { label: 'Kilter', stats: {
+        sessions: 9, sends: 30, totalTries: 64, hardest: { name: 'Board Dyno', grade: 'V11', angle: 40 },
+      } } } },
+    },
+    ClimbUI: window.ClimbUI, ClimbParse: P, WebTrips: api, WebTodo: api,
+    document: { getElementById: id => ({ view, totals })[id] }, location: { hash: '' },
+  });
+  const sections = view.innerHTML.split('<section ').slice(1);
+  const [rope, boulder, board] = sections;
+  assert.match(rope, /<b>2<\/b><span>dated outings/);
+  assert.match(rope, /trip-2026-08-01-2/);
+  assert.doesNotMatch(rope, /Boulder Mantle|Board Dyno|Ungraded Problem/);
+  assert.match(boulder, /<b>1<\/b><span>dated outings/);
+  assert.match(boulder, /<b>2<\/b><span>sends/);
+  assert.match(boulder, /Old Boulder/);
+  assert.match(boulder, /class="year-chart"[\s\S]*?Boulder Mantle/);
+  assert.doesNotMatch(boulder, /Rope Roof|Board Dyno|Ungraded Problem/);
+  assert.match(board, /<b>30<\/b><span>sends logged/);
+  assert.match(board, /Board Dyno · 40°/);
+  assert.match(totals.innerHTML, /3 outdoor outings · 5 sends \(1 unclassified\)/);
+  pass();
+}
+
+checkClimbStamp().then(checkDisciplineStats).then(() => {
   console.log('\n' + (failures ? `${failures} DISAGREEMENT${failures > 1 ? 'S' : ''}` : 'THE CLIMBING CHECKS PASS'));
   process.exitCode = failures ? 1 : 0;
 }).catch(err => { console.error(err); process.exitCode = 1; });

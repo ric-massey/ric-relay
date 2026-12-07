@@ -107,7 +107,7 @@ Standalone builds live in `projects/` and are surfaced from the room that fits t
 | `projects/autism-reflection.html` | Psyche | Long-form personal reflection on the DSM-5 autism criteria |
 | `projects/state-of-mind-line/` | Psyche | Animated bipolar mood-pattern visualization |
 | `projects/psyche/` | Psyche | "Studies" — a search engine over ClinicalTrials.gov (API v2): status, phase and country filters, a detail sheet, and Ric's private trial alerts. See [`projects/psyche/README.md`](projects/psyche/README.md) |
-| `projects/climbing/` | Climbing | The climbing data pipeline and the deep log: `climbs.md` → `build-data.py` → `climbs-data.js`, the full ledger at `index.html`, the photo-and-video `gallery.html`, and `add.html` for logging a day from a phone at the crag. See [`projects/climbing/readme.md`](projects/climbing/readme.md) |
+| `projects/climbing/` | Climbing | The climbing data pipeline and full log, the photo-and-video gallery, phone logging, and separate Rope, Bouldering, and Boards stats. See [`projects/climbing/readme.md`](projects/climbing/readme.md) |
 | `projects/climbing/board.html` | Climbing | "Boards" — Kilter and Tension board logbook, pulled from the apps and drawn on the board itself |
 | `projects/training/` | Training (room data) | Not a page — the plan exporter, the Cloudflare Worker that holds ticks, notes, runs and board ticks, and the Strava wiring. The planning app itself (`projects/training/index.html`) is **gitignored and never published**. See [`projects/training/README.md`](projects/training/README.md) |
 

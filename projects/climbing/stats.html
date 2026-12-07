@@ -4,11 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stats — Climbing</title>
-  <meta name="description" content="Grades over time, crags, partners and most-climbed routes.">
+  <meta name="description" content="Separate climbing stats for outdoor rope, outdoor bouldering, Kilter and Tension.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233a5a40'/><text y='.85em' font-size='68' x='16'>🧗</text></svg>">
   <link href="../../assets/climbing/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/climbing/nav.css?v=2">
-  <link rel="stylesheet" href="../../assets/climbing/climbing.css">
+  <link rel="stylesheet" href="../../assets/climbing/climbing.css?v=4">
+  <style>
+    .stats-totals{margin:.6rem 0;color:var(--soft);font-size:.86rem}
+    .stats-links{display:flex;flex-wrap:wrap;gap:.25rem 1.15rem;margin:.45rem 0 0}
+    .stats-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--bar);font-weight:700}
+    .discipline{margin:1.45rem 0 2.65rem}
+    .discipline>h2{font:400 2rem/1.1 var(--serif);margin-bottom:.75rem}
+    .stat-block{margin-top:1.35rem;scroll-margin-top:4.5rem}
+    .stat-block .head h3{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+    .stat-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}
+    .year-chart{display:grid;grid-template-columns:repeat(var(--years),minmax(0,1fr));gap:.5rem}
+    .year-chart .yr{color:var(--ink);min-width:0}
+    .year-chart a:hover .route{color:var(--clay);text-decoration:underline}
+    .year-chart .route{overflow-wrap:anywhere}
+    .year-chart .bar{width:100%;background:#3a5a40}
+    .year-chart .yrlabel{width:100%}
+    @media(max-width:620px){
+      .stat-columns{grid-template-columns:minmax(0,1fr)}
+      .year-chart{grid-template-columns:minmax(0,1fr);gap:0}
+      .year-chart .yr{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:.05rem .6rem;
+        padding:.45rem 0;border-bottom:1px solid var(--line);text-align:left;align-items:center}
+      .year-chart .yrlabel{grid-area:1/1/3/2;border:0;padding:0;text-align:left;letter-spacing:.07em}
+      .year-chart .route{grid-area:1/2/2/3}
+      .year-chart .days{grid-area:2/2/3/3}
+      .year-chart .peak{grid-area:1/3/3/4}
+      .year-chart .bar{display:none}
+    }
+  </style>
   <script src="../../assets/visit.js" defer></script>
 </head>
 <body>
@@ -17,8 +44,10 @@
 
 <div class="wrap">
   <h1 class="ph">Stats</h1>
+  <p class="stats-totals" id="totals"></p>
+  <div class="stats-links"><a href="#rope">Rope</a><a href="#bouldering">Bouldering</a><a href="#boards">Boards</a></div>
   <div id="view"></div>
-  <footer>Built from <code>climbs.md</code> and the days logged from a phone.</footer>
+  <footer>From the outdoor log and the Kilter and Tension logbooks.</footer>
 </div>
 
 <script src="climbs-data.js"></script>
@@ -28,186 +57,149 @@
 <script src="web-trips.js?v=5"></script>
 <script src="climb-ui.js?v=3"></script>
 <script src="web-todo.js?v=3"></script>
+<script src="board-data.js"></script>
 <script>
 (async () => {
   await Promise.all([WebTrips.merge(window.CLIMBING_DATA), WebTodo.merge(window.CLIMBING_DATA)]);
   const DATA = window.CLIMBING_DATA;
-  const { esc, row, fmt, crag, band } = ClimbUI;
+  const { esc, row, fmt, crag, rank, kindOf, tripKeys } = ClimbUI;
   const view = document.getElementById("view");
-  if (!DATA) { view.innerHTML = '<p class="empty">No data.</p>'; return; }
 
-  const s = DATA.stats;
+  const grid = cells => `<div class="grid">` + cells.map(([n, label, detail]) =>
+    `<div class="c"><b>${esc(n)}</b><span>${esc(label)}</span>` +
+    (detail ? `<small>${esc(detail)}</small>` : "") + `</div>`).join("") + `</div>`;
 
-  /* Everything below is counted off the merged trips rather than read out of
-     the prebuilt index, because the index is the archive only — and the home
-     page counts the merged set. Two numbers on one site disagreeing is the
-     failure this whole section keeps tripping over. */
-  const trips = DATA.trips.filter(t => t.date);
-  const people = new Set(), areas = new Set();
-  let routes = 0, sends = 0;
-  const byYear = {}, byArea = {}, byPerson = {};
-  const tally = {};
+  const block = (title, content, id = "", link = "") =>
+    `<div class="stat-block"${id ? ` id="${id}"` : ""}><div class="head"><h3>${esc(title)}</h3>${link}</div>${content}</div>`;
 
-  trips.forEach(t => {
-    routes += t.routes.length;
-    const y = t.date.slice(0, 4);
-    byYear[y] = byYear[y] || { days: 0, rope: null, boulder: null };
-    byYear[y].days++;
-    /* The crag name arrives spelled differently from the phone than from
-       climbs.md — "Obed" against "The Obed" — so both sides fold first. */
-    const a = t.area ? crag(t.area) : null;
-    if (a) { areas.add(a); byArea[a] = (byArea[a] || 0) + 1; }
-    t.people.forEach(p => { people.add(p); byPerson[p] = (byPerson[p] || 0) + 1; });
-
-    t.routes.forEach(r => {
-      if (r.outcome === "sent") sends++;
-      /* Folded the way the ledger folds them — aliases, smart quotes — and
-         "not sure what I got on" is not a route (bug sweep B1-3). */
-      const key = r.name && !r.unknown ? ClimbParse.canonicalRoute(r.name).toLowerCase() : "";
-      if (key) {
-        const e = tally[key] || (tally[key] = { name: ClimbParse.canonicalRoute(r.name), grade: r.grade, n: 0, days: new Set(), sends: 0 });
-        e.n += r.repeats || 1;
-        e.days.add(t.date);
-        if (r.outcome === "sent") e.sends++;
-      }
-      if (r.outcome !== "sent" || !r.grade) return;
-      /* Days logged from the phone arrive without gradeRank, so rank by the
-         grade text when the number is missing rather than reading it as 0 —
-         otherwise a V6 send sorts below a 5.2. */
-      const rank = r.gradeRank || ClimbUI.rank(r.grade);
-      const kind = r.gradeKind || ClimbUI.kindOf(r.grade);
-      const slot = kind === "boulder" ? "boulder" : "rope";
-      const cur = byYear[y][slot];
-      /* The date rides along with the grade. Without it the chart knows a V6
-         was the year's best boulder and cannot say which day it went down,
-         which is the one thing you want next after seeing it. */
-      if (!cur || rank > cur.rank) byYear[y][slot] = { g: r.grade, rank, name: r.name, date: t.date };
-    });
-  });
-
-  const hardestRope = Object.values(byYear).map(v => v.rope).filter(Boolean)
-    .sort((a, b) => b.rank - a.rank)[0];
-  const hardestBoulder = Object.values(byYear).map(v => v.boulder).filter(Boolean)
-    .sort((a, b) => b.rank - a.rank)[0];
-
-  /* The headline numbers come from DATA.stats and nowhere else. Counting them
-     again here got 72 days and 183 sends against the home page's 74 and 207 —
-     build-data.py and WebTrips already agree on what counts as a day and what
-     counts as a send, and a second opinion is just two numbers that disagree.
-     The tallies below are the only things computed here, because nothing
-     precomputes them. */
-  const cells = [
-    [s.trips, "days out"],
-    [s.routes, "routes"],
-    [s.sends, "sends"],
-    [s.people, "partners"],
-    [Object.keys(byArea).length, "crags"],
-    [(DATA.todo || []).filter(t => !t.done).length, "on the to-do"],
-  ];
-
-  const years = Object.keys(byYear).sort();
-  /* Ropes only: the bars measure the rope grade, and mixing a V-number into
-     the scale squashed every bar toward the top of the range. */
-  const ropes = years.map(y => (byYear[y].rope || {}).rank).filter(r => r > 0);
-  const peak = ropes.length ? Math.max(...ropes) : 1;
-  const floor = ropes.length ? Math.min(...ropes) : 0;
-  /* Bar height encodes the grade, because the heading says grade. The first
-     version scaled it by days out, which made the chart tell a different story
-     from its own title. */
-  const barH = r => 34 + Math.round(((r - floor) / Math.max(1, peak - floor)) * 112);
-
-  const bars = (obj, n) => {
-    const top = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n);
-    const max = top.length ? top[0][1] : 1;
-    return `<div class="bars">` + top.map(([k, v]) =>
-      `<div class="bl"><span class="t">${esc(k)}</span>` +
-      `<span class="b"><i style="width:${Math.round((v / max) * 100)}%"></i></span>` +
-      `<span class="v">${v}</span></div>`).join("") + `</div>`;
+  const topBars = counts => {
+    const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    if (!top.length) return '<p class="empty">Nothing recorded yet.</p>';
+    return `<div class="bars">` + top.map(([name, n]) =>
+      `<div class="bl"><span class="t">${esc(name)}</span>` +
+      `<span class="b"><i style="width:${Math.round(n / top[0][1] * 100)}%"></i></span>` +
+      `<span class="v">${n}</span></div>`).join("") + `</div>`;
   };
 
-  const most = Object.values(tally).sort((a, b) => b.n - a.n || b.days.size - a.days.size).slice(0, 8);
+  const bump = (counts, key) => counts.set(key, (counts.get(key) || 0) + 1);
 
-  /* The room page's tally links straight in here — "sends" wants the numbers,
-     "hardest" wants the hardest section — so the sections it aims at are named.
-     Nothing else depends on these ids. */
-  view.innerHTML =
-    `<section id="totals"><div class="grid">` +
-      cells.map(([n, l]) => `<div class="c"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("") +
-    `</div></section>` +
+  function summarize(kind, trips, keys) {
+    const years = new Map(), places = new Map(), partners = new Map(), routes = new Map();
+    let days = 0, climbs = 0, sends = 0, hardest = null;
 
-    `<section id="peryear"><div class="head"><h2>Hardest each year</h2></div>` +
-      `<div class="arc" style="grid-template-columns:repeat(${years.length},1fr)">` +
-      years.map(y => {
-        /* The rope, not "the best of the two". Rope ranks and boulder ranks are
-           different scales — a V9 ranks 9 and a 5.3 ranks 12 — so sorting them
-           together handed the year to the rope every time, and a year whose
-           real story was a V6 showed a warm-up. The boulder gets its own line
-           underneath rather than an argument about which is harder. */
-        const best = byYear[y].rope;
-        const boulder = byYear[y].boulder;
-        if (!best && !boulder) return `<div class="yr"><div class="days">${byYear[y].days} days</div>` +
-                          `<div class="bar" style="height:6px"></div></div>`;
-        const c = best ? band(best.g) : "easy";
-        const hot = c === "g12" || c === "g13" || c === "g14";
-        /* Every piece of a column is a way into the day it came from — the
-           grade, the name and the bar itself, since the bar is the big target
-           and the obvious thing to hit. Three anchors rather than one wrapper:
-           .yr is a flex column that lays these out, and putting a box round
-           three of the five children rearranges the chart. */
-        const to = (climb, cls, inner, style) => {
-          const open = climb && climb.date
-            ? `<a class="${cls} go" href="index.html#trip-${esc(climb.date)}"` +
-              ` title="${esc(climb.name || climb.g)} — ${esc(fmt(climb.date, true))}"`
-            : `<div class="${cls}"`;
-          return `${open}${style ? ` style="${style}"` : ""}>${inner}</${climb && climb.date ? "a" : "div"}>`;
-        };
-        return `<div class="yr">` +
-          to(best, "peak", esc(best ? best.g : "—"), hot ? `color:var(--${c})` : "") +
-          to(best, "route", esc(best ? best.name || "" : "")) +
-          /* The V-grade badge stood on its own for a year and a half: the chart
-             said a V6 was the best boulder of 2026 and would not say which
-             boulder. The name goes with it, and it goes to the day. */
-          (boulder ? to(boulder, "bould",
-            `<b class="g ${band(boulder.g)}">${esc(boulder.g)}</b>` +
-            (boulder.name ? `<span class="bn">${esc(boulder.name)}</span>` : "")) : "") +
-          `<div class="days">${byYear[y].days} day${byYear[y].days === 1 ? "" : "s"}</div>` +
-          to(best, "bar", "", `height:${best ? barH(best.rank) : 6}px${hot ? `;background:var(--${c})` : ""}`) +
-        `</div>`;
-      }).join("") + `</div>` +
-      `<div class="arclabels" style="grid-template-columns:repeat(${years.length},1fr)">` +
-      years.map(y => `<div class="yrlabel">${y}</div>`).join("") + `</div>` +
-    `</section>` +
+    trips.forEach((trip, i) => {
+      const entries = trip.routes.filter(r => !r.unknown && (r.gradeKind || kindOf(r.grade)) === kind);
+      // A mixed outing goes into both day counts. An undated entry can count as
+      // a climb or a send without inventing a day for the charts.
+      if (!entries.length && !(kind === "rope" ? trip.pitches : trip.boulders)) return;
+      const year = trip.date && trip.date.slice(0, 4);
+      let annual;
+      if (year) {
+        days++;
+        if (!years.has(year)) years.set(year, { days: 0, hardest: null });
+        annual = years.get(year);
+        annual.days++;
+        if (trip.area) bump(places, crag(trip.area));
+        new Set(trip.people).forEach(p => bump(partners, p));
+      }
 
-    `<section id="hardest"><div class="head"><h2>Hardest ever</h2></div><div class="routes">` +
-      [[hardestRope, "on a rope"], [hardestBoulder, "on a boulder"]]
-        .filter(([b]) => b)
-        .map(([b, what]) => row({
-          name: esc(b.name || ""), grade: b.g,
-          meta: b.date ? `${what} · ${fmt(b.date, true)}` : what,
-          href: b.date ? `index.html#trip-${b.date}` : null,
-        })).join("") +
-    `</div></section>` +
+      climbs += entries.length;
+      for (const r of entries) {
+        const name = ClimbParse.canonicalRoute(r.name);
+        const key = name.toLowerCase();
+        if (!routes.has(key)) routes.set(key, { name, grade: r.grade, n: 0, days: new Set(), sent: false });
+        const route = routes.get(key);
+        route.n += r.repeats || 1;
+        if (trip.date) route.days.add(trip.date);
 
-    `<section><div class="head"><h2>Where</h2></div>${bars(byArea, 8)}</section>` +
-    `<section><div class="head"><h2>Who</h2></div>${bars(byPerson, 8)}</section>` +
+        if (r.outcome !== "sent") continue;
+        sends++;
+        route.sent = true;
+        if (!r.grade) continue;
+        const best = { name: r.name, grade: r.grade, rank: r.gradeRank || rank(r.grade),
+          date: trip.date, href: `index.html#trip-${keys[i]}` };
+        if (!hardest || best.rank > hardest.rank) hardest = best;
+        if (annual && (!annual.hardest || best.rank > annual.hardest.rank)) annual.hardest = best;
+      }
+    });
 
-    `<section><div class="head"><h2>Most climbed</h2>` +
-      `<a class="more" href="index.html">The log →</a></div><div class="routes">` +
-      most.map(r => row({
-        name: esc(r.name), grade: r.grade,
-        meta: `${r.n}× · ${r.days.size} day${r.days.size === 1 ? "" : "s"}`,
-        /* Outline when he has been on it plenty and never sent it. */
-        sent: r.sends > 0 ? undefined : false,
-      })).join("") +
-    `</div></section>`;
+    return { days, climbs, sends, hardest, years, places, partners,
+      most: [...routes.values()].sort((a, b) => b.n - a.n || b.days.size - a.days.size).slice(0, 8) };
+  }
 
-  /* A hash in the address bar does nothing on its own here: the browser looks
-     for the target while the page is still an empty <div id="view">, gives up,
-     and you land at the top of a page you arrived at to see one section of. So
-     the jump happens after the render. No smooth scroll — this is the answer to
-     a click that already happened, and sliding it in makes it feel further
-     away, not closer. */
-  const target = location.hash && document.querySelector(location.hash);
+  function yearlyHTML(years) {
+    if (!years.size) return '<p class="empty">No dated outings yet.</p>';
+    const ranks = [...years.values()].flatMap(y => y.hardest ? [y.hardest.rank] : []);
+    const low = ranks.length ? Math.min(...ranks) : 0;
+    const high = ranks.length ? Math.max(...ranks) : 0;
+    return `<div class="year-chart" style="--years:${years.size}">` +
+      [...years].sort(([a], [b]) => a.localeCompare(b)).map(([year, { days, hardest }]) => {
+        const tag = hardest ? "a" : "div";
+        const href = hardest ? ` href="${esc(hardest.href)}"` : "";
+        const height = hardest ? 30 + Math.round(80 * (hardest.rank - low) / Math.max(1, high - low)) : 5;
+        return `<${tag} class="yr"${href}><span class="peak">${esc(hardest?.grade || "—")}</span>` +
+          `<span class="route">${esc(hardest?.name || "No send logged")}</span>` +
+          `<span class="days">${days} day${days === 1 ? "" : "s"}</span>` +
+          `<span class="bar" style="height:${height}px" aria-hidden="true"></span>` +
+          `<span class="yrlabel">${esc(year)}</span></${tag}>`;
+      }).join("") + `</div>`;
+  }
+
+  function outdoorSection(id, title, stats) {
+    const hardest = stats.hardest;
+    const hardestHTML = hardest ? `<div class="routes">${row({
+      name: esc(hardest.name), grade: hardest.grade, href: hardest.href,
+      meta: hardest.date ? fmt(hardest.date, true) : "Undated",
+    })}</div>` : '<p class="empty">No graded sends yet.</p>';
+    const mostHTML = stats.most.length ? `<div class="routes">${stats.most.map(r => row({
+      name: esc(r.name), grade: r.grade, sent: r.sent,
+      meta: `${r.n}×${r.days.size ? ` · ${r.days.size} day${r.days.size === 1 ? "" : "s"}` : ""}`,
+    })).join("")}</div>` : '<p class="empty">No climbs recorded yet.</p>';
+
+    return `<section class="discipline" id="${id}"><h2>${title}</h2>` +
+      grid([[stats.days, "dated outings"], [stats.climbs, id === "rope" ? "routes logged" : "problems logged"], [stats.sends, "sends"]]) +
+      block("Hardest ever", hardestHTML, id === "rope" ? "hardest" : "") +
+      block("Hardest each year", yearlyHTML(stats.years), id === "rope" ? "peryear" : "") +
+      `<div class="stat-columns">${block("Where", topBars(stats.places))}${block("Who", topBars(stats.partners))}</div>` +
+      block("Most climbed", mostHTML) + `</section>`;
+  }
+
+  const boards = Object.entries(window.BOARD_DATA?.boards || {})
+    .sort(([, a], [, b]) => a.label.localeCompare(b.label));
+  const boardsHTML = `<section class="discipline board-stats" id="boards"><h2>Boards</h2>` +
+    (boards.length ? boards.map(([id, board]) => {
+      const s = board.stats;
+      if (!s) return "";
+      const hardest = s.hardest;
+      const detail = hardest ? [hardest.name, hardest.angle == null ? "" : `${hardest.angle}°`].filter(Boolean).join(" · ") : "";
+      return block(board.label, grid([
+        [s.sessions, "sessions"], [s.sends, "sends logged"], [s.totalTries, "attempts"],
+        [hardest?.grade || "—", "hardest send", detail],
+      ]), "", `<a class="more" href="board.html#${esc(id)}">Board log →</a>`);
+    }).join("") : '<p class="empty">No board sessions logged yet.</p>') + `</section>`;
+
+  if (DATA) {
+    const trips = DATA.trips;
+    const keys = tripKeys(trips);
+    const s = DATA.stats;
+    const rope = summarize("rope", trips, keys);
+    const bouldering = summarize("boulder", trips, keys);
+    const unclassified = s.sends - rope.sends - bouldering.sends;
+    const todo = (DATA.todo || []).filter(t => !t.done).length;
+    document.getElementById("totals").innerHTML =
+      `${esc(s.trips)} outdoor outings · ${esc(s.sends)} sends` +
+      (unclassified > 0 ? ` (${unclassified} unclassified)` : "") +
+      ` · <a href="list.html">${todo} on the to-do</a>`;
+    view.innerHTML =
+      outdoorSection("rope", "Rope", rope) +
+      outdoorSection("bouldering", "Bouldering", bouldering) +
+      boardsHTML;
+  } else {
+    view.innerHTML = '<p class="empty">No outdoor data.</p>' + boardsHTML;
+  }
+
+  // The outdoor sections are rendered after the live log has merged.
+  const target = document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView({ block: "start" });
 })();
 </script>

@@ -91,6 +91,8 @@ section{margin:3.2rem 0}
 .outings .featured-media{width:100%;max-width:300px;margin-left:auto;display:grid;gap:1rem}
 .outings .featured-media img,.outings video{width:100%;aspect-ratio:9/16;object-fit:contain;
   border-radius:3px;display:block;background:#1a1815}
+/* Reserve space for the lazy player until the video's own dimensions arrive. */
+.outings video{aspect-ratio:auto 9/16}
 .outings figcaption{font-size:.78rem;color:var(--soft);margin-top:.35rem}
 
 /* ── the log: one dense row per day ── */
@@ -237,7 +239,7 @@ section[id]{scroll-margin-top:4.5rem}
 .day-clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
   gap:.85rem;margin-top:.9rem;max-width:28rem}
 .day-clips figure{min-width:0;max-width:16rem}
-.day-clips video{aspect-ratio:3/4}
+.day-clips video{aspect-ratio:auto 3/4}
 .pastday .routes{border-top:0}
 .pastday .rt:last-child{border-bottom:0}
 .older-days{display:block;margin:1rem auto 0;padding:.5rem 1rem;min-height:44px;
