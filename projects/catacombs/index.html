@@ -632,7 +632,7 @@ const PADNAME = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Start", "L
 const BIND = { key: { map: () => ctl.keys, name: keyName, first: "key", wait: "press a key" }, pad: { map: () => ctl.pad, name: c => PADNAME[c], first: "button", wait: "press a button" } };
 const held = a => ctl.keys[a].some(c => c && keys.has(c));
 /* what each key does, worded for the way you turn */
-function doing(a) { const m = ctl.steer === "mouse"; return ({ fwd: ["Forward", m ? "toward the mouse" : "the way you face"], back: ["Back", m ? "away from the mouse" : "backing away"], left: m ? ["Left", "on the screen"] : ["Turn left", ""], right: m ? ["Right", "on the screen"] : ["Turn right", ""],
+function doing(a) { const m = ctl.steer === "mouse"; return ({ fwd: ["Forward", m ? "toward the mouse" : "the way you face"], back: ["Back", m ? "away from the mouse" : "backing away"], left: m ? ["Left", "his own left"] : ["Turn left", ""], right: m ? ["Right", "his own right"] : ["Turn right", ""],
   run: ["Run", "hold it"], careful: ["Carefully", "hold it: slower, and quiet"], light: ["Light", "off or on, or a candle or lantern lit again"], use: ["Use", "climb a shaft, back out, pick something up, search, or talk"],
   swing: ["Swing", "whatever you carry, or your fists; a gun is raised and fires down the line ahead"], pack: ["Pack", "your map, notebook, sketchbook, matches, kit, chalk and lights"], map: ["Map", "open it, or put it away"],
   chalk: ["Chalk", "the mark you picked in the pack, on the wall ahead or the floor"], throw: ["Throw", "a bottle, tin, skull or bone where you look, to make a noise there"], lay: ["Lay down", "a bone, skull, tin or bottle at your feet, pointing the way you face"],
@@ -1169,7 +1169,9 @@ function input() {
   else {
   // the way to the mouse, whichever way he is able to face
   if (mouse.used && !touch && at) { const x = mouse.x - at.sx, y = mouse.y - at.sy; if (Math.hypot(x, y) > 16) mouse.a = Math.atan2(y, x); look = mouse.a; }
-  if (fwd || side) { mx = Math.cos(mouse.a) * fwd + side; my = Math.sin(mouse.a) * fwd; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } } }
+  /* Left and Right are his own, square to the way he faces (Ric, 2026-12-06: "left is left to the character ... and not to
+     the screen"), replacing the screen's left and right; the screen's y points down, so his right is facing + 90° */
+  if (fwd || side) { const a = mouse.a; mx = Math.cos(a) * fwd - Math.sin(a) * side; my = Math.sin(a) * fwd + Math.cos(a) * side; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } } }
   // a controller: the left stick as the walking thumb, the right as the looking one, and the mouse put aside while it is in use
   if (gp.on && gp.at > (mouse.at || 0)) { if (gp.n) { mx = gp.mx / gp.n; my = gp.my / gp.n; pace = gp.n > .93 ? "hurry" : gp.n < .45 ? "careful" : "walk"; } if (gp.run) pace = "hurry"; if (gp.careful) pace = "careful"; look = gp.look != null ? gp.look : ctl.steer === "keys" ? look : null; }
   if (L.id !== null) { const n = Math.hypot(L.dx, L.dy); if (n > .15) { mx = L.dx / n; my = L.dy / n; pace = n > 1.35 ? "hurry" : n < .5 ? "careful" : "walk"; } }

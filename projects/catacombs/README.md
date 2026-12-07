@@ -147,8 +147,9 @@ All ten suites run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are se
 - **Pitch black without a light**: "you can still see your guy thats it", and "pitch black even on the
   tunnels youve gone through to make it more likely you get lost". So no map memory and no feeling
   your way. Both were built first and taken out; don't put either back. Clicking is the flashlight.
-- **W walks toward the mouse** and S away from it. **A and D are left and right on the screen**, "not to
-  the character". Left Shift runs.
+- **W walks toward the mouse** and S away from it. **A and D are his own left and right**, square to the
+  way he faces (Ric, 2026-12-06: "make it so left is left to the character when in mouse mode ... and not to the
+  screen", reversing his earlier "not to the character"). Left Shift runs.
 - **A wall shows the moment the beam is on it**: "i dont like the walls slowly becoming available". The
   beam has a narrow edge, and a wall is never dimmed for being at a shallow angle.
 - **The flashlight stops at 5 m**, always short of the edge of the screen. "you cant see as far as your
