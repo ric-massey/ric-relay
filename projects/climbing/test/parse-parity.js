@@ -375,7 +375,9 @@ async function checkDisciplineStats() {
     window: {
       CLIMBING_DATA: { trips, stats: { trips: 3, sends: 5 } },
       BOARD_DATA: { boards: { kilter: { label: 'Kilter',
-        stats: { sessions: 9, sends: 30, totalTries: 64, hardest: { name: 'Board Dyno', grade: 'V11', angle: 40 } },
+        stats: { sessions: 9, sends: 30, totalTries: 64, hardest: { name: 'Board Dyno', grade: 'V11', angle: 40 },
+          pyramid: [{ grade: 'V6', count: 8 }, { grade: 'V11', count: 2 }],
+          months: [{ month: '2026-08', sessions: 1 }, { month: '2026-11', sessions: 2 }] },
         entries: [
           { date: dated, uuid: 'dyno', name: 'Board Dyno', grade: 'V11', difficulty: 31, ascent: true, angle: 40 },
           { date: dated, uuid: 'dyno', name: 'Board Dyno', grade: 'V11', difficulty: 31, ascent: false, angle: 40 },
@@ -398,13 +400,16 @@ async function checkDisciplineStats() {
   assert.match(boulder, /<b>1<\/b><span>dated outings/);
   assert.match(boulder, /<b>2<\/b><span>sends/);
   assert.match(boulder, /Old Boulder/);
-  assert.match(boulder, /class="year-chart"[\s\S]*?Boulder Mantle/);
+  assert.match(boulder, /class="year-chart single"[\s\S]*?Boulder Mantle/);
   assert.doesNotMatch(boulder, /Rope Roof|Board Dyno|Ungraded Problem/);
   assert.match(board, /<b>30<\/b><span>sends logged/);
   assert.match(board, /Board Dyno · 40°/);
   assert.match(board, /Hardest each year[\s\S]*?board.html#kilter\/2026-08-01[\s\S]*?V11/);
   assert.match(board, /Busiest sessions[\s\S]*?2 problems/);
+  assert.match(board, /Sessions by month[\s\S]*?--bar-fill:34%[\s\S]*?Aug ’26[\s\S]*?--bar-fill:68%[\s\S]*?Nov ’26/);
+  assert.match(board, /Grade pyramid[\s\S]*?V11[\s\S]*?--bar-fill:25%[\s\S]*?V6[\s\S]*?--bar-fill:100%/);
   assert.match(board, /Most climbed[\s\S]*?Board Dyno[\s\S]*?1 session/);
+  assert.match(board, /1 session<\/span><span class="chart-ticks" aria-hidden="true"><i><\/i><\/span>/);
   assert.deepEqual(panels.filter(p => !p.hidden).map(p => p.id), ['bouldering']);
   assert.equal(links[1].active, true);
   location.hash = '#boards';

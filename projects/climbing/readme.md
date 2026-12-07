@@ -72,6 +72,10 @@ Rope, Bouldering, and Boards each open their own Stats view (Ric, 2026-12-07).
 The yearly bars show the strongest graded send and link to the log. The
 busiest-day bars count logged routes or problems on each date. Most climbed
 counts logged goes outdoors and distinct sessions on a problem indoors.
+The yearly charts use upright columns with the climbing grade colours at phone
+and desktop widths. Each board shows its own pyramid of sends by grade and a
+monthly session chart.
+Short board histories show one tick per session in Most climbed.
 Board date links such as `board.html#kilter/2026-11-30` open that day's entries
 in the board log, with a control to show all dates.
 

@@ -18,58 +18,80 @@
     .stats-links a:hover{color:var(--bar);text-decoration:none;background:#faf7ef}
     .discipline{--chart-accent:var(--bar);margin:1.4rem 0 2.65rem}
     #bouldering,.board-report[data-board="tension"]{--chart-accent:#9f492c}
+    .board-report[data-board="kilter"]{--chart-accent:#267266;--board-neon:#00e0c6}
+    .board-report[data-board="tension"]{--board-neon:#ff7665}
     .discipline>h2{font:400 2.2rem/1.1 var(--serif);margin-bottom:.75rem}
     .stat-block{margin-top:1.25rem;scroll-margin-top:4.5rem;min-width:0}
     .chart-panel{background:#fffcf5;border:1px solid var(--line);border-radius:4px;padding:1rem clamp(.75rem,2vw,1.35rem)}
     .stat-block .head{border-color:var(--line);margin-bottom:.75rem;align-items:center}
     .stat-block .head :is(h3,h4),.board-report>h3{font:400 1.5rem/1.12 var(--serif)}
     .chart-note{color:var(--soft);font-size:.8rem;margin-bottom:.7rem}
-    .stat-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.15rem}
-    .year-chart{display:grid;grid-template-columns:repeat(var(--years),minmax(0,1fr));gap:.55rem}
-    .year-point{display:grid;grid-template-rows:auto minmax(2.25rem,1fr) 6.8rem auto;gap:.3rem;
+    .stat-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.15rem;align-items:start}
+    /* The labels sit on the columns, like the original grade chart. Keep the
+       plot vertical on a phone and let a long history wrap to a second row. */
+    .year-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--year-min)),1fr));
+      --year-min:clamp(3rem,12vw,7.25rem);gap:.8rem clamp(.25rem,1.3vw,1rem)}
+    .year-point{--year-color:#aab4a2;display:grid;grid-template-rows:auto auto 1fr;gap:.22rem;
       min-width:0;text-align:center;color:var(--ink);border-radius:3px}
-    .year-point:hover,.chart-entry:hover{background:#f4efe3;text-decoration:none}
-    .year-grade{color:var(--chart-accent);font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
-    .year-route{font-size:.8rem;overflow-wrap:anywhere}
-    .year-track{display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--line)}
-    .year-track i{display:block;background:var(--chart-accent);height:var(--bar-fill);width:min(58%,3rem);border-radius:2px 2px 0 0}
-    .year-date{color:var(--soft);font-size:.78rem;font-variant-numeric:tabular-nums}
-    .year-date small{display:block;font-size:.7rem}
-    .rank-chart{display:grid;gap:.55rem}
+    .year-point.g10{--year-color:var(--g10)}
+    .year-point.g11{--year-color:var(--g11)}
+    .year-point.g12{--year-color:var(--g12)}
+    .year-point.g13{--year-color:var(--g13)}
+    .year-point.g14{--year-color:var(--g14)}
+    a.year-point:hover,a.chart-entry:hover{background:#f4efe3;text-decoration:none}
+    .year-grade .g{min-width:0;padding:.09rem .25rem;font-size:clamp(.72rem,1.8vw,1rem)}
+    .year-route{font-family:var(--serif);font-size:clamp(.83rem,1.5vw,1.08rem);line-height:1.12;overflow-wrap:anywhere}
+    .year-track{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.28rem;
+      height:clamp(8.5rem,22vw,12rem);border-bottom:1px solid #cfc6b5;
+      background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#eee7d7 calc(25% - 1px),#eee7d7 25%)}
+    .year-track i{display:block;flex:0 0 var(--bar-fill);width:min(72%,4rem);
+      background:linear-gradient(to bottom,#ffffff21,transparent 55%),var(--year-color);border-radius:3px 3px 0 0}
+    .year-date{color:var(--ink);font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}
+    .year-date small{display:block;color:var(--soft);font-size:.7rem;font-weight:400}
+    .year-chart.single .year-point{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;
+      align-items:center;gap:.65rem;text-align:left;padding:.5rem 0}
+    .year-chart.single .year-track{display:contents}
+    .year-chart.single .year-track i{display:none}
+    .year-chart.single .year-date{grid-area:1/1}
+    .year-chart.single .year-route{grid-area:1/2}
+    .year-chart.single .year-grade{grid-area:1/3}
+    .rank-chart{display:grid;gap:.65rem}
     .chart-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.18rem .6rem;
       color:var(--ink);padding:.28rem .2rem;border-radius:3px}
     .chart-name{font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
     .chart-meta{display:block;color:var(--soft);font-size:.75rem;font-weight:400}
     .chart-value{align-self:start;text-align:right;color:var(--chart-accent);font-size:.9rem;
       font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .chart-track{grid-column:1/-1;display:block;background:#eee8da;height:6px;border-radius:1px;overflow:hidden}
-    .chart-track i{display:block;height:100%;width:var(--bar-fill);background:var(--chart-accent)}
+    .chart-grade{margin-right:.3rem;font-size:.75rem;vertical-align:baseline}
+    .chart-track{grid-column:1/-1;display:block;background:#eee8da;height:10px;border-radius:2px;overflow:hidden}
+    .chart-track i{display:block;height:100%;width:var(--bar-fill);border-radius:2px;
+      background:linear-gradient(to bottom,#ffffff26 0 35%,transparent 35%),var(--chart-accent)}
+    .chart-entry:not(:first-child) .chart-track i{opacity:.74}
+    .chart-entry:hover .chart-track i{opacity:1}
+    .chart-ticks{grid-column:1/-1;display:flex;gap:.2rem;margin-top:.12rem}
+    .chart-ticks i{display:block;flex:0 1 .8rem;height:9px;border-radius:1px;background:var(--chart-accent)}
+    .chart-panel .bl .b i{background:var(--chart-accent)}
     .board-report+.board-report{margin-top:2.2rem;padding-top:1.3rem;border-top:1px solid var(--line)}
     .board-report>h3{margin-bottom:.65rem}
     .board-report .grid b{overflow-wrap:anywhere}
-    .year-chart.rows{grid-template-columns:minmax(0,1fr)}
-    .year-chart.rows .year-point{grid-template-columns:3rem minmax(0,1fr) auto;grid-template-rows:auto auto;
-      text-align:left;align-items:center;gap:.28rem .55rem;padding:.38rem .2rem}
-    .year-chart.rows .year-date{grid-area:1/1/3/2}
-    .year-chart.rows .year-route{grid-area:1/2/2/3}
-    .year-chart.rows .year-grade{grid-area:1/3/2/4}
-    .year-chart.rows .year-track{grid-area:2/2/3/4;height:6px;justify-content:start;
-      background:#eee8da;border:0;border-radius:1px;overflow:hidden}
-    .year-chart.rows .year-track i{width:var(--bar-fill);height:100%;border-radius:0}
+    .pyramid-chart{display:grid;gap:.25rem;padding:.6rem .7rem;border-radius:3px;
+      background:#232327;color:#f3f1ed;font-variant-numeric:tabular-nums}
+    .pyramid-row{display:grid;grid-template-columns:4rem minmax(0,1fr) 1.6rem;align-items:center;gap:.5rem;font-size:.79rem}
+    .pyramid-row>span:last-child{text-align:right}
+    .pyramid-bar{display:grid;justify-items:center;border-block:1px solid #393941}
+    .pyramid-bar i{background:var(--board-neon,#00e0c6);display:block;width:var(--bar-fill);height:12px;border-radius:2px}
+    .month-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,3.75rem),1fr));gap:.55rem}
+    .month-point{text-align:center;color:var(--soft);font-size:.75rem}
+    .month-track{height:4.3rem;display:flex;align-items:center;justify-content:flex-end;
+      flex-direction:column;gap:.15rem;border-bottom:1px solid var(--line);margin-bottom:.25rem}
+    .month-track b{color:var(--chart-accent);font-size:.8rem}
+    .month-track i{flex:0 0 var(--bar-fill);width:min(58%,1.5rem);border-radius:2px 2px 0 0;background:var(--chart-accent)}
     @media(max-width:620px){
-      .stat-columns,.year-chart{grid-template-columns:minmax(0,1fr)}
+      .stat-columns{grid-template-columns:minmax(0,1fr)}
       .discipline:not(.board-stats)>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .discipline:not(.board-stats)>.grid .c{padding:.7rem .55rem}
       .discipline:not(.board-stats)>.grid b{font-size:1.65rem}
       .discipline:not(.board-stats)>.grid span{font-size:.78rem}
-      .year-point{grid-template-columns:2.7rem minmax(0,1fr) auto;grid-template-rows:auto auto;
-        text-align:left;align-items:center;gap:.28rem .5rem;padding:.38rem .2rem}
-      .year-date{grid-area:1/1/3/2}
-      .year-route{grid-area:1/2/2/3}
-      .year-grade{grid-area:1/3/2/4;font-size:.93rem}
-      .year-track{grid-area:2/2/3/4;height:6px;justify-content:start;
-        background:#eee8da;border:0;border-radius:1px;overflow:hidden}
-      .year-track i{width:var(--bar-fill);height:100%;border-radius:0}
     }
   </style>
   <script src="../../assets/visit.js" defer></script>
@@ -98,7 +120,7 @@
 (async () => {
   await Promise.all([WebTrips.merge(window.CLIMBING_DATA), WebTodo.merge(window.CLIMBING_DATA)]);
   const DATA = window.CLIMBING_DATA;
-  const { esc, row, fmt, crag, rank, kindOf, tripKeys } = ClimbUI;
+  const { esc, row, fmt, crag, rank, kindOf, band, tripKeys } = ClimbUI;
   const view = document.getElementById("view");
 
   const grid = cells => `<div class="grid">` + cells.map(([n, label, detail]) =>
@@ -120,16 +142,21 @@
 
   const bump = (counts, key) => counts.set(key, (counts.get(key) || 0) + 1);
   const dayLabel = n => `${n} day${n === 1 ? "" : "s"}`;
+  // Board labels retain both scales. The V grade supplies the display colour only.
+  const gradeBand = grade => band(grade?.match(/\/(V\d+)/i)?.[1] || grade);
+  const gradeChip = grade => grade ? `<span class="g ${gradeBand(grade)}">${esc(grade)}</span>` : "";
 
-  function topEntries(items, noun) {
+  function topEntries(items, noun, { showTicks = false } = {}) {
     if (!items.length) return '<p class="empty">Nothing recorded yet.</p>';
-    return `<div class="rank-chart">` + items.map(({ name, meta, n, href }) => {
+    const useTicks = showTicks && items[0].n <= 12;
+    return `<div class="rank-chart">` + items.map(({ name, meta, grade, n, href }) => {
       const tag = href ? "a" : "div";
+      const details = [grade ? `<span class="chart-grade">${gradeChip(grade)}</span>` : "", esc(meta)].filter(Boolean).join(" ");
+      const plot = useTicks ? `<span class="chart-ticks" aria-hidden="true">${"<i></i>".repeat(n)}</span>` :
+        `<span class="chart-track" aria-hidden="true" style="--bar-fill:${Math.round(n / items[0].n * 100)}%"><i></i></span>`;
       return `<${tag} class="chart-entry"${href ? ` href="${esc(href)}"` : ""}>` +
-        `<span class="chart-name">${esc(name)}${meta ? `<small class="chart-meta">${esc(meta)}</small>` : ""}</span>` +
-        `<span class="chart-value">${n} ${esc(noun(n))}</span>` +
-        `<span class="chart-track" aria-hidden="true" style="--bar-fill:${Math.round(n / items[0].n * 100)}%"><i></i></span>` +
-        `</${tag}>`;
+        `<span class="chart-name">${esc(name)}${details ? `<small class="chart-meta">${details}</small>` : ""}</span>` +
+        `<span class="chart-value">${n} ${esc(noun(n))}</span>${plot}</${tag}>`;
     }).join("") + `</div>`;
   }
 
@@ -194,16 +221,18 @@
     const ranks = [...years.values()].flatMap(y => y.hardest ? [y.hardest.rank] : []);
     const low = ranks.length ? Math.min(...ranks) : 0;
     const high = ranks.length ? Math.max(...ranks) : 0;
-    return `<div class="year-chart${years.size > 7 ? " rows" : ""}" style="--years:${years.size}">` +
+    return `<div class="year-chart${years.size === 1 ? " single" : ""}">` +
       [...years].sort(([a], [b]) => a.localeCompare(b)).map(([year, { days, hardest }]) => {
         const tag = hardest ? "a" : "div";
         const href = hardest ? ` href="${esc(hardest.href)}"` : "";
-        const fill = hardest ? (high === low ? 100 : 20 + Math.round(80 * (hardest.rank - low) / (high - low))) : 0;
-        return `<${tag} class="year-point"${href}><span class="year-grade">${esc(hardest?.grade || "—")}</span>` +
+        const fill = hardest ? (high === low ? 64 : 18 + Math.round(52 * (hardest.rank - low) / (high - low))) : 0;
+        return `<${tag} class="year-point ${gradeBand(hardest?.grade)}"${href}>` +
+          `<span class="year-track" style="--bar-fill:${fill}%"><span class="year-grade">` +
+          `${gradeChip(hardest?.grade) || "—"}</span><i aria-hidden="true"></i></span>` +
+          `<span class="year-date">${esc(year)}<small>${dayLabel(days)}</small></span>` +
           `<span class="year-route">${esc(hardest?.name || "No send logged")}` +
           (hardest?.meta ? `<small class="chart-meta">${esc(hardest.meta)}</small>` : "") + `</span>` +
-          `<span class="year-track" style="--bar-fill:${fill}%" aria-hidden="true"><i></i></span>` +
-          `<span class="year-date">${esc(year)}<small>${dayLabel(days)}</small></span></${tag}>`;
+          `</${tag}>`;
       }).join("") + `</div>`;
   }
 
@@ -215,9 +244,8 @@
     })}</div>` : '<p class="empty">No graded sends yet.</p>';
     const busiestHTML = topEntries(stats.busiest.map(d => ({ ...d, name: fmt(d.date, true),
       meta: [...d.areas].join(" · ") })), n => id === "rope" ? (n === 1 ? "route" : "routes") : (n === 1 ? "problem" : "problems"));
-    const mostHTML = topEntries(stats.most.map(r => ({ ...r,
-      meta: [r.grade, r.days.size ? dayLabel(r.days.size) : ""].filter(Boolean).join(" · "),
-    })), n => n === 1 ? "go" : "goes");
+    const mostHTML = topEntries(stats.most.map(r => ({ ...r, meta: r.days.size ? dayLabel(r.days.size) : "" })),
+      n => n === 1 ? "go" : "goes");
 
     return `<section class="discipline" id="${id}" hidden><h2>${title}</h2>` +
       grid([[stats.days, "dated outings"], [stats.climbs, id === "rope" ? "routes logged" : "problems logged"], [stats.sends, "sends"]]) +
@@ -258,9 +286,32 @@
     }
     const busiest = [...dates.values()].map(d => ({ ...d, name: fmt(d.date, true), n: d.problems.size }))
       .sort((a, b) => b.n - a.n || b.date.localeCompare(a.date)).slice(0, 3);
-    const most = [...climbs.values()].map(c => ({ ...c, n: c.days.size, meta: c.grade }))
+    const most = [...climbs.values()].map(c => ({ ...c, n: c.days.size }))
       .sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 8);
     return { years, busiest, most };
+  }
+
+  function boardPyramid(grades) {
+    if (!grades.length) return '<p class="empty">No graded sends yet.</p>';
+    const peak = Math.max(1, ...grades.map(g => g.count));
+    return `<div class="pyramid-chart" role="group" aria-label="Sends by board grade">` +
+      grades.slice().reverse().map(({ grade, count }) =>
+        `<div class="pyramid-row"><span>${esc(grade)}</span>` +
+        `<span class="pyramid-bar" style="--bar-fill:${Math.round(100 * count / peak)}%" aria-hidden="true"><i></i></span>` +
+        `<span aria-label="${count} ${count === 1 ? "send" : "sends"}">${count}</span></div>`).join("") + `</div>`;
+  }
+
+  function boardMonths(months) {
+    if (!months.length) return '<p class="empty">No sessions logged yet.</p>';
+    const peak = Math.max(1, ...months.map(m => m.sessions));
+    return `<div class="month-chart">` + months.map(({ month, sessions }) => {
+      const [year, number] = month.split("-");
+      const label = new Date(Date.UTC(Number(year), Number(number) - 1)).toLocaleDateString("en", {
+        month: "short", timeZone: "UTC",
+      });
+      return `<div class="month-point"><span class="month-track" style="--bar-fill:${Math.round(68 * sessions / peak)}%">` +
+        `<b>${sessions}</b><i aria-hidden="true"></i></span>${esc(label)} ’${esc(year.slice(-2))}</div>`;
+    }).join("") + `</div>`;
   }
 
   const boards = Object.entries(window.BOARD_DATA?.boards || {}).filter(([, board]) => board.stats)
@@ -276,9 +327,12 @@
         `<a class="more" href="${esc(boardHref(id))}">Board log →</a></div>` + grid([
         [s.sessions, "sessions"], [s.sends, "sends logged"], [s.totalTries, "attempts"],
         [hardest?.grade || "—", "hardest send", detail],
-      ]) + block("Hardest each year", yearlyHTML(years), { level }) +
+      ]) + `<div class="stat-columns"><div>${block("Hardest each year", yearlyHTML(years), { level })}` +
+      `${block("Sessions by month", boardMonths(s.months || []), { level })}</div>` +
+      `${block("Grade pyramid", boardPyramid(s.pyramid || []), { level })}</div>` +
       `<div class="stat-columns">${block("Busiest sessions", topEntries(busiest, n => n === 1 ? "problem" : "problems"), { level })}` +
-      `${block("Most climbed", '<p class="chart-note">Ranked by sessions on each problem.</p>' + topEntries(most, n => n === 1 ? "session" : "sessions"), { level })}</div>` +
+      `${block("Most climbed", '<p class="chart-note">Ranked by sessions on each problem.</p>' +
+        topEntries(most, n => n === 1 ? "session" : "sessions", { showTicks: true }), { level })}</div>` +
       `</article>`;
     }).join("") : '<p class="empty">No board sessions logged yet.</p>') + `</section>`;
 
