@@ -40,9 +40,11 @@ and Tension apps. Rules for it:
   `--catalogue`, deliberately — don't wire them into the weekly sync.
 - Boards is a tab in the Climbing section and still answers to `board` in the
   terminal. It has no sitewide room menu entry or sitewide "latest" items.
-- Climbing home shows the latest session from each board in Board nights
-  (Ric, 2026-12-07). The session and climb names open the corresponding board
-  entries. A session's clips use the same near-viewport loading as outdoor clips.
+- Climbing home groups Kilter and Tension sessions by date in the climbing feed,
+  including dates with an outdoor outing (Ric, 2026-12-07). It picks one clip
+  from the hardest filmed problem across the two boards and lists the rest as
+  links to their board entries. The clip uses the same near-viewport loading as
+  outdoor clips.
 - Signed-in owners can upload a video from a selected climb on Boards
   (Ric, 2026-12-07). The public video is keyed to the board, problem UUID,
   angle and mirror setting. The Worker stores it under `climb-board/` in R2,

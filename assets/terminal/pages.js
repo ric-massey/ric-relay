@@ -14,7 +14,7 @@ window.TERMINAL_PAGES = [
   "title": "Climbing",
   "keys": "RIC//NET",
   "body": "Ric",
-  "text": "Climbing · Days out · Board nights",
+  "text": "Climbing · Climbing days",
   "room": "climbing"
  },
  {

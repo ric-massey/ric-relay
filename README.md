@@ -29,7 +29,7 @@ Strava, and so on. Each room is its own self-contained `.html` file.
 | `frontdoor.html` | — | Redirect to `index.html`, where the front door was previewed |
 | `orrin.html` | Orrin | Plain-language tour of Orrin, progress notes after each run (`orrin-updates.js`), plus live public project activity from GitHub |
 | `psyche.html` | Psyche | Human-systems field notebook — mood, criteria, and evidence |
-| `climbing.html` | Climbing | Mountain-Project-style route ledger with a newest-first outdoor log, recent Kilter and Tension sessions, and inline clips |
+| `climbing.html` | Climbing | Mountain-Project-style route ledger with outdoor outings, Kilter and Tension sessions by date, and inline clips |
 | `training.html` | Training | Strava-style feed — the generated plan, ticks and notes from a Worker, and runs pushed in by Strava as they finish |
 | `gaming.html` | Gaming | The Arcade — fourteen browser games. KONDRITE leads, followed by Catacombs, three other originals and the nine classics |
 | `cs.html` | CS | Counter-Strike 2 — every match, round by round, scoreboards and a 2D replay per round (data from Valve's demos and live feed, Leetify for the gaps; see `projects/cs/README.md`) |

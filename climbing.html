@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233a5a40'/><text y='.85em' font-size='68' x='16'>🧗</text></svg>">
   <link href="assets/climbing/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/climbing/nav.css?v=2">
-  <link rel="stylesheet" href="assets/climbing/climbing.css?v=5">
+  <link rel="stylesheet" href="assets/climbing/climbing.css?v=6">
   <script src="assets/visit.js" defer></script>
 </head>
 <body>
@@ -41,18 +41,11 @@
 
   <section class="outings">
     <div class="head">
-      <h2>Days out</h2>
+      <h2>Climbing days</h2>
       <a class="footlink" href="#climbing-footer" id="feedstamp" aria-label="Skip to the climbing footer">Footer</a>
       <a class="more" href="projects/climbing/index.html">Full log &rarr;</a>
     </div>
     <div id="lastday"></div>
-    <section class="board-nights" id="board-nights" aria-labelledby="board-nights-heading" hidden>
-      <div class="head">
-        <h2 id="board-nights-heading">Board nights</h2>
-        <a class="more" href="projects/climbing/board.html">Board log &rarr;</a>
-      </div>
-      <div class="board-nights-grid" id="board-nights-grid"></div>
-    </section>
     <div class="pastdays" id="olderdays"></div>
     <button class="older-days" type="button" id="load-days" aria-controls="olderdays" hidden>Older days</button>
     <p class="feed-end" id="feed-end" hidden>End of log</p>
@@ -91,23 +84,26 @@
 <script src="projects/climbing/web-todo.js?v=3"></script>
 <script>
 (async () => {
-  const outdoorReady = Promise.all([
+  await Promise.all([
     WebTrips.merge(window.CLIMBING_DATA),
     WebTodo.merge(window.CLIMBING_DATA),
-    ClimbMedia.load()
+    ClimbMedia.load(),
+    ClimbMedia.loadBoards()
   ]);
 
   const DATA = window.CLIMBING_DATA;
+  if (!DATA) return;
   const $ = id => document.getElementById(id);
   const esc = ClimbUI.esc;
   const { fmt, row, tripKeys } = ClimbUI;
 
-  function clipHTML(clip, area, date, i, href) {
+  function clipHTML(clip, area, date, i, href, meta = "") {
     const label = clip.route || `Clip ${i + 1}`;
     const dayLabel = [label, area, fmt(date, true)].filter(Boolean).join(" · ");
     const caption = href ? `<a href="${esc(href)}">${esc(label)}</a>` : esc(label);
     return `<figure><video controls playsinline preload="metadata" data-clip-src="${esc(clip.src)}"` +
       ` aria-label="${esc(dayLabel)}"></video><figcaption>${caption}` +
+      (meta ? `<span class="board-clip-meta">${esc(meta)}</span>` : "") +
       (clip.caption && clip.caption !== label ? `<br>${esc(clip.caption)}` : "") + `</figcaption></figure>`;
   }
 
@@ -137,42 +133,53 @@
   const boardPath = "projects/climbing/board.html";
   const boardLink = (board, date, target) => `${boardPath}#${board}/${date}` +
     (target ? `/${target.climb}/${target.angle}/${target.mirror ? 1 : 0}` : "");
-  const boardSessions = Object.entries(window.BOARD_DATA?.boards || {}).flatMap(([key, board]) => {
-    const date = board.entries.reduce((latest, entry) => entry.date > latest ? entry.date : latest, "");
-    return date ? [{ key, label: board.label, date, entries: board.entries.filter(e => e.date === date) }] : [];
-  }).sort((a, b) => b.date.localeCompare(a.date) || a.label.localeCompare(b.label));
+  const problemLink = (key, date, entry) => boardLink(key, date,
+    ClimbMedia.boardRef(key, entry.uuid, entry.angle, entry.mirror));
+  const boardGrade = entry => (entry.communityGrade || entry.grade || "").split("/").at(-1);
+  const boardAngle = entry => `${entry.angle}°${entry.mirror ? " mirrored" : ""}`;
+  const hardestFirst = (a, b) => (Number(b.difficulty) || 0) - (Number(a.difficulty) || 0) ||
+    Number(b.ascent) - Number(a.ascent);
 
-  if (boardSessions.length) {
-    $("board-nights-grid").innerHTML = boardSessions.map(({ key, label, date, entries }, index) => {
-      const sends = entries.filter(entry => entry.ascent).length;
-      const highlights = [...entries].sort((a, b) => Number(b.ascent) - Number(a.ascent) ||
-        (b.difficulty || 0) - (a.difficulty || 0)).slice(0, 3);
-      return `<article class="board-night"><div class="when"><time datetime="${esc(date)}">` +
-        `${esc(fmt(date, true))}</time> · ${sends} ${sends === 1 ? "send" : "sends"}</div>` +
-        `<h3><a href="${esc(boardLink(key, date))}">${esc(label)}</a></h3>` +
-        `<div class="routes">${highlights.map(entry => {
-          const href = boardLink(key, date, ClimbMedia.boardRef(key, entry.uuid, entry.angle, entry.mirror));
-          const grade = (entry.communityGrade || entry.grade || "").split("/").at(-1);
-          return row({ href, name: esc(entry.name), grade, sent: entry.ascent,
-            meta: `${entry.angle}°${entry.mirror ? " mirrored" : ""}` });
-        }).join("")}</div><div class="day-clips" id="board-clips-${index}" hidden></div></article>`;
-    }).join("");
-    $("board-nights").hidden = false;
-    ClimbMedia.loadBoards().then(() => boardSessions.forEach(({ key, label, date, entries }, index) => {
-      const variants = new Set(entries.map(entry => boardLink(key, date,
-        ClimbMedia.boardRef(key, entry.uuid, entry.angle, entry.mirror))));
-      const clips = ClimbMedia.boardDay(key, date).filter(clip => variants.has(boardLink(key, date, clip.target)));
-      if (!clips.length) return;
-      const container = $(`board-clips-${index}`);
-      container.innerHTML = clips.map((clip, i) => clipHTML(clip, label, date, i,
-        boardLink(key, date, clip.target))).join("");
-      container.hidden = false;
-      watchClips(container);
-    }));
+  function featureBoardClimb(date, sessions) {
+    let featured = null;
+    for (const { key, label, entries } of sessions) {
+      const clips = new Map();
+      for (const clip of ClimbMedia.boardDay(key, date)) {
+        const href = boardLink(key, date, clip.target);
+        if (!clips.has(href)) clips.set(href, clip);
+      }
+      for (const entry of entries) {
+        const href = problemLink(key, date, entry);
+        const clip = clips.get(href);
+        if (clip && (!featured || hardestFirst(entry, featured.entry) < 0)) {
+          featured = { entry, clip, href, label };
+        }
+      }
+    }
+    return featured;
   }
 
-  await outdoorReady;
-  if (!DATA) return;
+  function boardDayHTML({ date, trips, boards }, firstBoardDate) {
+    const sessions = Array.from(boards.values());
+    const feature = featureBoardClimb(date, sessions);
+    const media = feature ? `<div class="board-feature">${clipHTML({ ...feature.clip, route: feature.entry.name },
+      feature.label, date, 0, feature.href, [feature.label, boardGrade(feature.entry), boardAngle(feature.entry)]
+        .filter(Boolean).join(" · "))}</div>` : "";
+    return `<section class="board-day"${date === firstBoardDate ? ' id="board-nights"' : ""} aria-labelledby="board-heading-${date}">` +
+      (trips.length ? "" : `<div class="when"><time datetime="${date}">${esc(fmt(date, true))}</time></div>`) +
+      `<h3 id="board-heading-${date}">Board night</h3>${media}<div class="board-sessions">` +
+      sessions.map(({ key, label, entries }) => {
+        const sends = entries.filter(entry => entry.ascent).length;
+        const rows = entries.filter(entry => entry !== feature?.entry).sort(hardestFirst).map(entry => row({
+          href: problemLink(key, date, entry), name: esc(entry.name), grade: boardGrade(entry),
+          meta: boardAngle(entry), sent: entry.ascent,
+        })).join("");
+        return `<div class="board-session"><div class="board-session-head">` +
+          `<h4><a href="${esc(boardLink(key, date))}">${esc(label)}</a></h4>` +
+          `<span>${sends} ${sends === 1 ? "send" : "sends"}</span></div>` +
+          (rows ? `<div class="routes">${rows}</div>` : "") + `</div>`;
+      }).join("") + `</div></section>`;
+  }
 
   /* ── the hero ─────────────────────────────────────────
      Four numbers, one of them the lead. The old ledger put seven equal cells in
@@ -269,9 +276,32 @@
     }
   } catch (e) { /* No plan file, no card. The page is correct either way. */ }
 
-  /* Keep the featured day, then add the rest in log order with their clips. */
+  /* A board session shares its date with any outdoor outings that day. Keep
+     each outdoor entry and its original log anchor, including duplicate dates. */
   const trips = DATA.trips;
-  if (trips.length) {
+  const dated = new Map();
+  const undated = [];
+  function dayFor(date) {
+    if (!dated.has(date)) dated.set(date, { date, trips: [], boards: new Map() });
+    return dated.get(date);
+  }
+  trips.forEach((trip, index) => {
+    if (trip.date) dayFor(trip.date).trips.push(index);
+    else undated.push({ date: "", trips: [index], boards: new Map() });
+  });
+  const boards = window.BOARD_DATA?.boards || {};
+  for (const key of Object.keys(boards).sort()) {
+    const { label, entries } = boards[key];
+    for (const entry of entries) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) continue;
+      const sessions = dayFor(entry.date).boards;
+      if (!sessions.has(key)) sessions.set(key, { key, label, entries: [] });
+      sessions.get(key).entries.push(entry);
+    }
+  }
+  const days = [...Array.from(dated.values()).sort((a, b) => b.date.localeCompare(a.date)), ...undated];
+  const firstBoardDate = days.find(day => day.boards.size)?.date;
+  if (days.length) {
     const keys = tripKeys(trips);
     const href = i => `projects/climbing/index.html#trip-${esc(keys[i])}`;
     const date = t => t.date
@@ -300,14 +330,24 @@
       return Array.isArray(raw) ? raw.filter(Boolean).join(" ") : (raw || "");
     };
 
-    const head = trips[0];
-    const headMedia = mediaFor(head, 0);
-    const headClips = headMedia.filter(m => m.kind === "video");
-    const headPhoto = headMedia.find(m => m.kind === "photo");
-    const featured = headClips.length ? headClips.map((m, i) => clipHTML(m, where(head), head.date, i)).join("") : headPhoto
-      ? `<figure><img src="${esc(headPhoto.src)}" alt="" loading="lazy">` +
-        `<figcaption>${esc(fmt(head.date))} &middot; ${esc(where(head) || "")}</figcaption></figure>` : "";
-    const note = noteOf(head);
+    const featuredOuting = (trip, i) => {
+      const shots = mediaFor(trip, i);
+      const clips = shots.filter(m => m.kind === "video");
+      const photo = shots.find(m => m.kind === "photo");
+      const area = where(trip);
+      const media = clips.length ? clips.map((m, j) => clipHTML(m, area, trip.date, j)).join("") : photo
+        ? `<figure><img src="${esc(photo.src)}" alt="" loading="lazy">` +
+          `<figcaption>${esc(fmt(trip.date))} &middot; ${esc(area || "")}</figcaption></figure>` : "";
+      const note = noteOf(trip);
+      return `<article class="day${media ? "" : " no-media"}"><div>` +
+        `<div class="when">${date(trip)}</div>` +
+        `<h3>${esc(area || "Out")}</h3>` +
+        (trip.people.length ? `<div class="with">${esc(trip.people.join(", "))}</div>` : "") +
+        `<div class="routes">${routesHTML(trip, true)}</div>` +
+        (note ? `<p style="margin-top:1.2rem">${esc(note)}</p>` : "") +
+        `<p style="margin-top:1rem"><a href="${href(i)}">See this day in the log →</a></p>` +
+        `</div>${media ? `<div class="featured-media">${media}</div>` : ""}</article>`;
+    };
 
     const pastDay = (t, i) => {
       const n = noteOf(t);
@@ -324,16 +364,10 @@
         `</article>`;
     };
 
-    $("lastday").innerHTML =
-      `<article class="day${featured ? "" : " no-media"}"><div>` +
-        `<div class="when">${date(head)}</div>` +
-        `<h3>${esc(where(head) || "Out")}</h3>` +
-        (head.people.length ? `<div class="with">${esc(head.people.join(", "))}</div>` : "") +
-        `<div class="routes">${routesHTML(head, true)}</div>` +
-        (note ? `<p style="margin-top:1.2rem">${esc(note)}</p>` : "") +
-        `<p style="margin-top:1rem"><a href="${href(0)}">` +
-        `See this day in the log →</a></p>` +
-      `</div>${featured ? `<div class="featured-media">${featured}</div>` : ""}</article>`;
+    const renderDay = day => `<div class="feed-day" tabindex="-1">` + day.trips.map(i =>
+      i === 0 ? featuredOuting(trips[i], i) : pastDay(trips[i], i)).join("") +
+      (day.boards.size ? boardDayHTML(day, firstBoardDate) : "") + `</div>`;
+    $("lastday").innerHTML = renderDay(days[0]);
     watchClips($("lastday"));
 
     const older = $("olderdays");
@@ -343,18 +377,23 @@
     let observer;
     let skippingToFooter = location.hash === "#climbing-footer";
     function appendDays(moveFocus = false) {
-      if (shown === trips.length) return;
       const start = shown;
-      const batch = trips.slice(start, start + batchSize);
-      older.insertAdjacentHTML("beforeend", batch.map((trip, offset) => pastDay(trip, start + offset)).join(""));
+      const batch = days.slice(start, start + batchSize);
+      older.insertAdjacentHTML("beforeend", batch.map(renderDay).join(""));
       watchClips(older);
       shown += batch.length;
-      if (moveFocus) older.children[start - 1].querySelector("h3 a").focus();
-      more.hidden = shown === trips.length;
+      if (moveFocus) {
+        const firstDay = older.children[start - 1];
+        (firstDay.querySelector("h3 a, h4 a") || firstDay).focus();
+      }
+      more.hidden = shown === days.length;
       $("feed-end").hidden = !more.hidden;
       if (more.hidden) observer?.disconnect();
     }
     appendDays();
+    if (location.hash === "#board-nights" && firstBoardDate) {
+      while (!$("board-nights") && shown < days.length) appendDays();
+    }
     more.addEventListener("click", () => appendDays(true));
     if (!more.hidden && "IntersectionObserver" in window) {
       window.addEventListener("hashchange", () => { skippingToFooter = location.hash === "#climbing-footer"; });
@@ -385,6 +424,7 @@
     $("feedstamp").setAttribute("aria-label", `Updated ${updated}. Skip to the climbing footer`);
   }
   if (location.hash === "#climbing-footer") $("climbing-footer").scrollIntoView();
+  if (location.hash === "#board-nights") $("board-nights")?.scrollIntoView();
 })();
 </script>
 

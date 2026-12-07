@@ -62,10 +62,10 @@ works from the keyboard, and the update date jumps straight to the footer and
 sign-in. Each day links to the matching full-log entry, even when two outings
 share a date.
 
-Board nights on Climbing home shows the latest Kilter and Tension sessions
-with send counts, highlights and inline clips for those sessions (Ric,
-2026-12-07). Each highlighted problem opens with its angle and mirror setting
-selected on Boards.
+Climbing home groups Kilter and Tension by date in the same feed as outdoor
+outings (Ric, 2026-12-07). Each board night shows one clip of the hardest
+problem with a video filmed that day. The other problems appear below as text
+links that select the problem, angle and mirror setting on Boards.
 
 Uploaded clips play inline under their outing, including on older days
 (Ric, 2026-12-07). The video gets its source only when it nears the viewport
