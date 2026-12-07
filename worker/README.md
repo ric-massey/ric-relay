@@ -11,7 +11,7 @@ is historical — every room that writes anything writes here:
 | `/log` | Training | ticks and notes against the plan |
 | `/strava` | Training | runs pushed by Strava's webhook |
 | `/board` | Training / Climbing | board-night dates from `projects/climbing/board-tick.mjs` |
-| `/climb` | Climbing | days logged from `projects/climbing/add.html` |
+| `/climb` | Climbing | days logged from `projects/climbing/add.html`, with `lastClimbAdded` for new climbs and repeats and `updated` for each save |
 | `/media` | Climbing | photos and clips for the media tab |
 | `/todo` | Climbing | the route to-do list |
 | `/movies` | Entertainment | edits on top of `projects/entertainment/entertainment-data.js` — `mine` (Ric's 1–100) is clamped here |

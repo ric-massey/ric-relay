@@ -133,6 +133,22 @@ console.log('\nRULE  climbing days are public to read and token-gated to write')
   const r = await call('GET', '/climb/2026-08-16');
   ok(r.body && r.body.routes.length === 1, 'and anyone can read it back');
   ok(r.body.source === 'web', 'tagged as web-added so it can be told from climbs.md');
+  ok(!!r.body.lastClimbAdded && r.body.lastClimbAdded === r.body.updated,
+    'new climbs are stamped when saved, even for a backdated outing');
+
+  const legacyStamp = '2026-08-19T22:30:00.000Z';
+  const { lastClimbAdded, ...legacyDay } = r.body;
+  await log.state.storage.put('c:2026-08-16', { ...legacyDay, updated: legacyStamp });
+  const edit = await call('POST', '/climb/2026-08-16', { ...day, notes: 'Rain stopped' }, TOKEN);
+  ok(edit.body.lastClimbAdded === legacyStamp && edit.body.updated !== legacyStamp,
+    'an edit advances the save time while retaining the previous climb stamp');
+  const repeat = await call('POST', '/climb/2026-08-16', {
+    ...day, routes: [{ ...day.routes[0], repeats: 2 }]
+  }, TOKEN);
+  ok(repeat.body.lastClimbAdded === repeat.body.updated && repeat.body.lastClimbAdded !== legacyStamp,
+    'adding a repeat to the same day advances the climb stamp');
+  const emptyDay = await call('POST', '/climb/2026-08-19', { area: 'Some Crag' }, TOKEN);
+  ok(emptyDay.body.lastClimbAdded === null, 'an outing with no climbs has no climb stamp');
 
   /* A day off a phone has to survive the trip with everything a day in
      climbs.md has: the style it went in, how many goes, the sector, the star.

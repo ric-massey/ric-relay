@@ -32,6 +32,15 @@
 
    Needs climb-vocab.js and climb-parse.js loaded first. */
 (function (global) {
+  const addedDate = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/New_York'
+  });
+
+  function formatLastClimbAdded(DATA) {
+    const lastAdded = Date.parse(DATA.lastClimbAdded);
+    return Number.isFinite(lastAdded) ? addedDate.format(lastAdded) : '';
+  }
+
   /* Days written before the page kept its markdown. They carry a name, a grade
      and an outcome and nothing else — so rather than reading them a second,
      poorer way, they are written out as the markdown they would have been and
@@ -59,9 +68,11 @@
     if (!trip) return null;
     if (!trip.area) trip.area = 'Climbing';
     trip.routes.forEach(r => { if (!r.area) r.area = trip.area; });
-    /* The one thing the markdown can't say about itself. Pages use it to mark
-       a day as logged from the crag rather than filed. */
+    /* Older phone entries only have a save timestamp. The new field can be
+       explicitly null for a day logged without any climbs. */
     trip.fromWeb = true;
+    trip.lastClimbAdded = d.lastClimbAdded === undefined && trip.routes.some(r => !r.unknown)
+      ? d.updated : d.lastClimbAdded;
     return trip;
   }
 
@@ -85,6 +96,15 @@
     const known = new Set(DATA.trips.map(t => t.date));
     const fresh = extra.filter(t => !known.has(t.date));
     if (!fresh.length) return 0;
+
+    let lastAdded = Date.parse(DATA.lastClimbAdded) || -Infinity;
+    for (const trip of fresh) {
+      const added = Date.parse(trip.lastClimbAdded);
+      if (added > lastAdded) {
+        DATA.lastClimbAdded = trip.lastClimbAdded;
+        lastAdded = added;
+      }
+    }
 
     DATA.trips = [...fresh, ...DATA.trips]
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
@@ -148,5 +168,5 @@
     return fresh.length;
   }
 
-  global.WebTrips = { merge, fetchDays, shape };
+  global.WebTrips = { merge, fetchDays, shape, formatLastClimbAdded };
 })(window);

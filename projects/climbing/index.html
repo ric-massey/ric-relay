@@ -348,12 +348,12 @@
       .trip .peek { flex-basis: 100%; margin: .15rem 0 0; }
     }
 </style>
-  <link rel="stylesheet" href="../../assets/climbing/nav.css">
+  <link rel="stylesheet" href="../../assets/climbing/nav.css?v=2">
   <link rel="stylesheet" href="../../assets/climbing/climbing.css">
   <script src="../../assets/visit.js" defer></script>
 </head>
 <body>
-  <script src="../../assets/climbing/nav.js" data-nav="log"></script>
+  <script src="../../assets/climbing/nav.js?v=2" data-nav="log"></script>
 
   <div class="wrap">
     <h1 class="ph">The log</h1>
@@ -414,7 +414,7 @@
   <script src="climb-vocab.js?v=2"></script>
   <script src="climb-parse.js?v=2"></script>
   <script src="climb-host.js?v=1"></script>
-  <script src="web-trips.js?v=4"></script>
+  <script src="web-trips.js?v=5"></script>
   <script src="climb-media.js?v=4"></script>
   <script src="../relay-return.js" data-home="../../index.html"></script>
   <script>
@@ -964,14 +964,8 @@
     }
     window.addEventListener("hashchange", openFromHash);
 
-    /* The footer span has sat here empty since this page was split off. Same
-       sentence as the room page now, and the same rule: check the value LOOKS
-       like a date rather than merely existing. Trusting truthiness is exactly
-       how the room page came to print " Updated ." for months — the field held
-       the string "build-data.py" and every guard was happy with it. */
-    const built = String(DATA.generated || DATA.builtAt || "").slice(0, 10);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(built))
-      document.getElementById("stamp").textContent = ` Updated ${fmtDate(built)}.`;
+    const updated = WebTrips.formatLastClimbAdded(DATA);
+    if (updated) document.getElementById("stamp").textContent = ` Updated ${updated}.`;
 
     paintOwner();                 // draws the header and list
     openFromHash();

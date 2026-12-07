@@ -148,8 +148,10 @@ hard rule 3 forbids doing **across** rooms — the two bars look different from 
 on purpose, and neither resembles any other room.
 
 `effects.js` injects its mobile room menu wherever it finds `nav[aria-label="Terminal rooms"]`,
-and those eleven pages carry none, so it quietly does nothing there. That is correct: both section bars scroll
-sideways under 820px instead.
+and those eleven pages carry none. Training's section bar scrolls sideways under 820px.
+Climbing's section bar gives the tabs the full width on phones, with Home serving as the
+section's home link. Keep Boards and the signed-in Add tab visible without swiping
+(Ric, 2026-12-07, after Boards was clipped at 375px).
 
 **If you add, remove, or rename a room:** edit `ROOMS` in `terminal.html` (that covers the
 directory, `ls`, `tree`, `find` and completion in one place), then update the `<nav>` on

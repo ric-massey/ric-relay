@@ -67,28 +67,12 @@
       `<a class="brand" href="${root}terminal.html">RIC'S TERMINAL</a>` +
       `<a class="up" href="${root}index.html">&uarr; all rooms</a>` +
     `</div></div>` +
-    `<div class="climbnav"><div class="inner" id="climbnavinner">${bar()}</div></div>`);
-
-  /* Under 820px the bar scrolls sideways, and with the Add tab on the end that
-     means arriving on Boards or Add put you on a page whose own tab was off the
-     right edge — the bar said "Home" while you were looking at the woodshed.
-     Nudge the current tab into view. Instant, not smooth: a bar that slides on
-     load looks like something failed to settle. */
-  function showCurrent() {
-    const el = document.getElementById('climbnavinner');
-    const on = el && el.querySelector('a.on');
-    if (!on || el.scrollWidth <= el.clientWidth) return;
-    el.scrollLeft = Math.max(0, on.offsetLeft + on.offsetWidth - el.clientWidth + 16);
-  }
+    `<nav class="climbnav" aria-label="Climbing section"><div class="inner" id="climbnavinner">${bar()}</div></nav>`);
 
   global.ClimbNav = {
     refresh() {
       const el = document.getElementById('climbnavinner');
-      if (el) { el.innerHTML = bar(); showCurrent(); }
+      if (el) el.innerHTML = bar();
     }
   };
-
-  /* document.write has only just run, so the bar exists but nothing has been
-     laid out yet — measure after the first frame. */
-  requestAnimationFrame(showCurrent);
 })(window);

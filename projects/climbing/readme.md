@@ -32,6 +32,14 @@ python3 projects/climbing/import-photos.py
 missing its grade, or a typo'd crag name. Fixing those in `climbs.md` is the only
 maintenance this needs.
 
+The Climbing home and full log show **Updated** using the most recent addition
+to the archive or phone log, in Eastern time (Ric, 2026-12-07). It is the day the
+climb was added, so logging an older outing can advance it. The builder keeps
+`lastClimbAdded` in the generated file across rebuilds and advances it when a
+climb or repeat is added. Leave the existing `climbs-data.js` in place when
+rebuilding so the builder can compare it. The initial archive stamp comes from
+the commit that added `climbs.md`.
+
 `import-photos.py` converts HEIC to JPG, shrinks anything over 1600px, keeps the
 untouched original in `_photo-originals/climbing/` (gitignored), and reads the
 EXIF date so a photo can find its own trip.
@@ -72,6 +80,8 @@ parsers in here:
   Fix a crag's spelling in `AREA_ALIASES` and both readers get it at once.
 - What's stored is the markdown **and** the parsed routes. The markdown is the
   record; the routes are a convenience for readers that only want a count.
+  The Worker preserves `lastClimbAdded` when a day is edited without adding a
+  climb. Older phone records use their existing save timestamp as an estimate.
 - `web-trips.js` merges those days into `window.CLIMBING_DATA` — trips, most
   climbed, the people and area lists, the headline counters. A day already in
   `climbs.md` wins, because the markdown is the record of intent and the web
@@ -87,8 +97,8 @@ bottom. A normal day needs none of them and shouldn't have to look at them.
 The script tags carry `?v=N`. Pages serves these with `max-age=600`, and a
 stale `climb-parse.js` doesn't look stale — it looks like the tally is wrong,
 which is ten minutes of trusting a number that has already been fixed. **Bump
-the `v` on `climb-vocab.js`, `climb-parse.js` and `web-trips.js` when you change
-them**; they move together, so one number does for all three.
+the `v` of any changed script across its callers.** Update the vocabulary and
+parser together when you change the parsing rules.
 
 The two parsers agreeing is a test, not a hope:
 

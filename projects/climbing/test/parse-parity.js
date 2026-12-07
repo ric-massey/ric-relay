@@ -304,5 +304,41 @@ rule('a route typed on a phone joins the row it belongs to');
   if (!bad) pass(`three spellings, one row: ${before.attempts} -> ${rows[0].attempts} attempts`);
 }
 
-console.log('\n' + (failures ? `${failures} DISAGREEMENT${failures > 1 ? 'S' : ''}` : 'THE TWO PARSERS AGREE'));
-process.exit(failures ? 1 : 0);
+async function checkClimbStamp() {
+  rule('the footer uses when a climb was added, including backdated phone entries');
+  global.ClimbParse = P;
+  require(path.join(HERE, 'web-trips.js'));
+  const { merge, formatLastClimbAdded } = window.WebTrips;
+  const archiveStamp = '2026-08-13T20:00:00Z';
+  const phoneStamp = '2026-08-17T01:00:00Z';
+  const route = { name: 'A route', grade: '5.9' };
+  const merged = { trips: [{ date: '2026-08-10', routes: [], people: [] }], lastClimbAdded: archiveStamp };
+  global.ClimbHost = { fetch: async () => ({ ok: false }) };
+  await merge(merged);
+  if (merged.lastClimbAdded !== archiveStamp) fail('an unavailable service changed the archive stamp');
+
+  const days = {
+    '2026-08-08': { date: '2026-08-08', area: 'A crag', routes: [route], lastClimbAdded: phoneStamp, updated: '2026-08-19T23:30:00Z' },
+    '2026-08-10': { date: '2026-08-10', area: 'A crag', routes: [route], updated: '2026-08-25T18:00:00Z' },
+    '2026-08-11': { date: '2026-08-11', area: 'A crag', routes: [route], updated: '2026-08-15T18:00:00Z' },
+    '2026-08-12': { date: '2026-08-12', area: 'A crag', lastClimbAdded: null, updated: '2026-08-24T19:00:00Z' }
+  };
+  global.ClimbHost = { fetch: async () => ({ ok: true, json: async () => ({ days }) }) };
+  await merge(merged);
+  if (merged.lastClimbAdded !== phoneStamp || formatLastClimbAdded(merged) !== '16 Aug 2026') {
+    fail('the front page did not keep the latest visible climb addition in Eastern time');
+  } else {
+    pass('a backdated climb wins over later outings, edits and duplicate records');
+  }
+
+  const legacy = { trips: [], lastClimbAdded: archiveStamp };
+  delete days['2026-08-08'];
+  delete days['2026-08-10'];
+  await merge(legacy);
+  if (legacy.lastClimbAdded !== days['2026-08-11'].updated) fail('an older phone entry lost its save timestamp');
+}
+
+checkClimbStamp().then(() => {
+  console.log('\n' + (failures ? `${failures} DISAGREEMENT${failures > 1 ? 'S' : ''}` : 'THE CLIMBING CHECKS PASS'));
+  process.exitCode = failures ? 1 : 0;
+}).catch(err => { console.error(err); process.exitCode = 1; });

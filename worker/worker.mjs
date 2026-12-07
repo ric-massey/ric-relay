@@ -1150,7 +1150,27 @@ export class TrainingLog {
         if (!entry.area && !entry.routes.length) {
           return json({ error: 'a day needs at least an area or one route' }, 400, origin);
         }
-        await this.state.storage.put('c:' + date, entry);
+        const key = 'c:' + date;
+        const previous = await this.state.storage.get(key);
+        const priorClimbs = new Map();
+        const climbKey = route => JSON.stringify([route.name.trim().toLowerCase(), route.outcome]);
+        for (const route of previous?.routes || []) {
+          const name = climbKey(route);
+          priorClimbs.set(name, (priorClimbs.get(name) || 0) + (route.repeats || 1));
+        }
+        let addedClimb = false;
+        for (const route of entry.routes) {
+          const name = climbKey(route);
+          const remaining = (priorClimbs.get(name) || 0) - route.repeats;
+          if (remaining < 0) addedClimb = true;
+          priorClimbs.set(name, remaining);
+        }
+        // Preserve the climb stamp on notes-only edits and older records on their first edit.
+        entry.lastClimbAdded = addedClimb ? entry.updated : previous?.lastClimbAdded;
+        if (entry.lastClimbAdded === undefined) {
+          entry.lastClimbAdded = previous?.routes?.length ? previous.updated || null : null;
+        }
+        await this.state.storage.put(key, entry);
         return json({ ok: true, ...entry }, 200, origin);
       }
 
