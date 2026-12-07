@@ -10,8 +10,9 @@ second pass the same day adds N16 to N23 and eleven changes (P1 to P11), which R
 studies, splits what is shared from what is yours alone, sets the director's numbers and lists the sounds to generate.
 The last part of the file remakes **the wisp and the red one** so they frighten; what is settled about them is in
 *Decided*, just below.
-**Nothing here is built.** The parts marked *Decided* are Ric's; everything else is a plan for him to change, and Ric
-is particular about this game, so ask before building any of it. Where it fits in the whole cast is
+**Built 2026-12-06**, including the third pass and 2b (see the README and the "As built" notes below). The research and earlier proposals remain as written.
+**Updated 2026-12-07:** Ric requested the Borrowed five minutes into floor 2 and the red one five minutes into floor 3. These per-player, once-per-game introductions override the random timing and eight-minute gap below; later visits still use the director. Leaving early resets the floor's timer. The first red one waits for floor 3's introduction rather than appearing randomly on floor 2. The README's "Five-minute first arrivals" records the saved timing and placement rules.
+Ric is particular about this game, so ask before building further proposals. Where it fits in the whole cast is
 [CAST-AND-FEAR.md](CAST-AND-FEAR.md), "The Crown's cast".
 
 ## Decided (Ric, 2026-12-06)

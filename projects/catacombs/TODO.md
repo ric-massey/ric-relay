@@ -10,6 +10,10 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## Encounter arrivals completed (2026-12-07)
+
+- [x] **Five minutes into floor 2: the Borrowed; five into floor 3: the red one** (Ric). Personal, continuous floor timers; once per game, kept in saves, reset on leaving before the arrival. Later visits keep the ordinary director. README, "Five-minute first arrivals".
+
 ## Crown polish completed (2026-12-03)
 
 - [x] **The pack and searching, polished** (2026-12-05, Ric: "The idea of keeping it clean and minimal is important to me"): a search's slots say how much (Matches (7)); a full pack is said under the slots and the slot shakes; right-click or hold a thing in a search to look at it first; Drop all for a stack; unread papers carry a red dot on their tab and the notebook; picking up a paper says it went in the notebook; putting papers away opens the pack again, from the notebook too. README, "The pack and searching, polished".
@@ -44,6 +48,8 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 - [x] **Mark floor 1's entrances into floor 2**, blue rings like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching. Updated 2026-12-04: the key says "Red: up · Blue: down" and all blue centre dots are removed, as Ric requested.
 
 ## Bugs
+
+- [ ] **Area-entry notices repeat after loading a save** (found 2026-12-07 while checking arrival saves): `p.been` is an array but area names such as `old` are stored as named properties; JSON drops those properties. The cosmetic `first` event can repeat after rejoining. The new arrival timers use a plain object and are saved correctly.
 
 - [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.
 - [ ] **`test/walk.test.mjs` stops at the Seven** (line ~268, `m is not defined`), red since the Seven-wakes-only-to-a-foot change.

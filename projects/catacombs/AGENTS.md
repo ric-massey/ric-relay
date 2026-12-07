@@ -109,11 +109,16 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   that follows a player is let go there too.**
 - **The director (HORROR-2):** its dice are hashes (`die`), never `rnd()`; `p.director` saves with the
   player; it only decides whether a haunting may start and when one must go, never moves or aims a
-  monster, never on a learnable clock. **Every start on a monster's ground comes after that ground's
+  monster; its ordinary choices are never on a learnable clock. **Every start on a monster's ground comes after that ground's
   sign.** Signs are shared (`sign`, `by`), the haunting is yours (`who`, or `all` for the lookout),
   the effects are shared. The Court's figures are placed a cell at a time near players from `h32`,
   **never by digging the floor.** Its numbers were set by `node test/director.mjs`: **change them only
   by measuring again.**
+- **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
+  the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
+  resets that floor's timer; completed arrivals survive death. These first visits override quiet,
+  company and the eight-minute gap; the director cannot choose either before its introduction.
+  They do not dismiss an existing Borrowed. Tight ground may delay placement until there is room.
 
 ## Weapons (`test/weapons.test.mjs`)
 

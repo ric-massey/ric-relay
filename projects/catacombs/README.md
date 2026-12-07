@@ -129,13 +129,14 @@ of the hand and face at the pack; the game plays the same thing (`papers.redOne`
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer |
+| `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red one on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
 | `test/director.test.mjs` | HORROR-2: the third man and the Court to their endings (earth, a sou, one blow that never kills), a save in the middle of each, a sign before every start, a hold, a death, two players. About a minute |
 | `test/director.mjs` | a measurement, run by hand and not in the checks: the director against HORROR-2's targets, alone and five together (minutes between starts, time in each state, signs that led somewhere). A few minutes |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
 | `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
 
-All ten suites run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are separate manual measurements). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
+All automated suites above run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are separate manual measurements). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
 `/projects/catacombs/` to play; Web Audio needs a server, `file://` falls back to native Audio.
 
 ## How it plays: what Ric has settled (2026-11-30)
@@ -2108,11 +2109,13 @@ winning where the passes differ. Its "As built" says what was measured and what 
 
 - **Each player has a director** (`p.director`, saved with the player). It goes quiet for 2 to 4 minutes after anything
   happens to you (Ric's numbers), then builds, and while it builds something may start: a chance every second, never a
-  countdown, more likely in the dark, hurt, or after a long wait, and much less likely with friends near (x0.45 for
-  each within 15 m). It never starts one within 8 minutes of the last, sends away whatever keeps you at the top for 24
+  countdown (apart from the first arrivals below), more likely in the dark, hurt, or after a long wait, and much less likely with friends near (x0.45 for
+  each within 15 m). Ordinary random starts are at least 8 minutes apart. It sends away whatever keeps you at the top for 24
   s, and lets the wisp and the red one stay at most 3 minutes. The Borrowed is never sent away: he is waited out. It
   replaced the slow clock for the wisp, the red one and the Borrowed. Its dice are hashes of the time and the player,
   so it never spends the world's. A test hold (`p.uneasy = { due: Infinity }`) still switches it off.
+- **Five-minute first arrivals** (2026-12-07, Ric: "5 minutes into floor 2 you get the borrowed", "floor 3 5 min in you get the red one"). Each player's first five continuous minutes on floor 2 bring the Borrowed; their first five on floor 3 bring the red one. Their first visit cannot be picked randomly beforehand. Leaving a floor before five minutes resets its clock; once its arrival has happened, returning or dying never repeats that introduction in the same game. Later visits use the ordinary director and the monsters' existing limits.
+  `p.floorIntro` holds the current floor, arrival time and completed introductions, saved with the player, so joining late and loading a save preserve your own countdown. Old saves without it start the clock when first stepped by this version. The ordinary sign comes during the last six seconds where one is needed; if the passage has no room for placement, it retries instead of putting anybody in rock. These harmless first arrivals bypass the director's quiet, company and eight-minute spacing, and the red one arriving on floor 3 never sends away a Borrowed who followed you there. `test/arrivals.test.mjs` checks the boundary and saved-world parity.
 - **Signs, then a start.** On the third man's ground (the plaque on floor 2) a shovel is heard far off through the rock;
   on the Court's (the galleries round the bone door on floor 3) begging, far down a gallery behind you. Signs are
   everybody's: anybody near hears them. About half lead to nothing. On a monster's ground every start comes a few

@@ -116,6 +116,7 @@
        start; `ends` endings a game for each of the two (Ric: "Twice a game"); `most` s the wisp or the red one may stay on you; `gap` s at least between two starts (the third pass: never two within 8 minutes); `oneset` and `lookout` the group events'
        chance a second. */
     director: { quiet: [120, 240], build: 60, base: 1 / 300, cap: 3, calm: .3, half: 20, hot: .8, hotFor: 24, company: .45, near: 15, wait: [180, 900], spacing: 20 * 60, sign: [60, 180], extra: .25, ready: [3, 12], after: [2, 6], ends: 2, most: 180, gap: 8 * 60, oneset: 1 / 120, lookout: 1 / 300 },
+    introAfter: 5 * 60,   // Ric, 2026-12-07: the Borrowed five minutes into floor 2; the red one five minutes into floor 3.
     /* The third man (floor 2): his ground `ground` m round the Rue d'Enfer plaque and the cellar's own; a visit `life` s;
        the digging `beside` m off in the wall; prints on ahead every `ahead` s, `toward` of them towards the way down,
        `go` m of them; the ending once the visit is `endAt` of its time and `endMin` s old, the candle lit; the scrape not
@@ -1361,6 +1362,7 @@
       used.push(pick); return pick;
     }
     function startOn(p, k, d) {
+      if (!introReady(p, k)) return false;
       const ok = k === "third" ? third(p) : k === "court" ? court(p) : k === "red" ? red(p) : k === "wisp" ? wisp(p) : borrowed(p);
       if (!ok) return false;
       d.s = "on"; d.at = now(); d.started = now(); d.last = k; d.seen[k] = now(); d.hot = 0; events.push({ type: "uneasy", who: p.id, what: k }); return true;
@@ -1368,9 +1370,36 @@
     // the one chosen, or if it cannot come just now (the wisp needs somewhere to stand, the red one an edge of light) the
     // next that can: a chosen start is never quietly lost
     function startAny(p, k, can, d) { if (startOn(p, k, d)) return true; for (const o of can || []) if (o !== k && startOn(p, o, d)) return true; return false; }
+    /* A first encounter per player, once a game, not a roll of the director (Ric, 2026-12-07).
+       The floor's clock resets on leaving; completed introductions survive a death, as the player does in saves.
+       These harmless arrivals may overlap another haunting, including the Borrowed following you to floor 3. */
+    function introReady(p, k) {
+      if (k !== "borrowed" && k !== "red") return true;
+      const a = p.floorIntro;
+      return !!a && (!!a.done[k] || (p.level === (k === "borrowed" ? 1 : 2) && now() - a.at >= MOBS.introAfter - 1e-7));
+    }
+    function tickIntro(p) {
+      const t = now(), a = p.floorIntro || (p.floorIntro = { L: -1, at: t, done: {}, signed: null });
+      if (p.out || p.dead) { a.L = -1; return; }
+      if (a.L !== p.level) { a.L = p.level; a.at = t; a.signed = null; }
+      const k = p.level === 1 ? "borrowed" : p.level === 2 ? "red" : null;
+      if (!k || a.done[k] || holding(p) || p.climb) return;
+      if ((k === "borrowed" && ((p.uneasy && p.uneasy.got) || state.borrowed.some(m => m.who === p.id))) ||
+          (k === "red" && state.reds.some(m => m.who === p.id))) { a.done[k] = true; return; }
+      // Keep the ordinary warning before an arrival, without letting quiet time or company delay its five minutes.
+      const g = onThird(p) ? "third" : onCourt(p) ? "court" : k === "red" ? "red" : null;
+      if (g && a.signed !== g && t - a.at >= MOBS.introAfter - MOBS.director.after[1]) {
+        if (sign(p, g, 70)) { a.signed = g; directorOf(p).made++; }
+      }
+      if (t - a.at < MOBS.introAfter - 1e-7 || (g && a.signed !== g)) return;
+      const d = directorOf(p);
+      if (startOn(p, k, d)) { a.done[k] = true; d.pend = null; if (a.signed) d.led++; }
+      // A wall immediately behind you can prevent the Borrowed's placement; retry until there is room, never in rock.
+    }
     function tickDirector(dt) {
       const K = MOBS.director, t = now();
       for (const p of w.players) {
+        tickIntro(p);
         if (p.out || p.dead) continue;
         const d = directorOf(p), busy = mine(p), hunted = hunting(p);
         /* intensity (Valve's model, N1): up to what is after you, up by the share of you a blow took, up by half at a
@@ -1424,8 +1453,8 @@
         const can = [];
         if (g === "third" && d.ends.third < K.ends && ok("third")) can.push("third", "third", "third");
         if (g === "court" && d.ends.court < K.ends && !crownTaken() && ok("court")) can.push("court", "court", "court");
-        if (p.level === 1 && !(p.uneasy && p.uneasy.got) && ok("borrowed")) can.push("borrowed");
-        for (const k of ["red", "wisp"]) if (ok(k) && (d.ends[k] || 0) < K.ends) can.push(k);
+        if (p.level === 1 && introReady(p, "borrowed") && !(p.uneasy && p.uneasy.got) && ok("borrowed")) can.push("borrowed");
+        for (const k of ["red", "wisp"]) if (introReady(p, k) && ok(k) && (d.ends[k] || 0) < K.ends) can.push(k);
         if (!can.length) continue;
         const k = can[Math.floor(die(p, 6) * can.length)];
         // on a monster's ground every start comes after that ground's sign (the third pass: "always"); for one of the

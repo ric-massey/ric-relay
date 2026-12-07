@@ -121,7 +121,8 @@ const has = (p, what) => p.bag.some(t => t.what === what);
   ok(p.hp === 1 && p.director.ends.wisp === 1 && !g.items(p.level, p.x, p.y, 20).some(o => /^d\d+:m$/.test(o.id)), 'unhurt, nothing left for you, one ending counted'); }
 
 /* ---- 2b: the wisp and the red one come after a sign of their own; 1d: nothing of the four comes on top of a haunting ---- */
-{ const { g, p, M } = at(1, 2, 1, 6); const d = M.directorOf(p); d.s = 'build'; d.at = -1e3; d.pend = { k: 'red', can: ['red'], sign: 'red', signAt: g.time }; let ev = [];
+{ const { g, p, M } = at(1, 2, 1, 6); const d = M.directorOf(p); p.floorIntro = { L: 1, at: g.time, done: { red: true }, signed: null }; // the scheduled floor 3 introduction has already happened
+  d.s = 'build'; d.at = -1e3; d.pend = { k: 'red', can: ['red'], sign: 'red', signAt: g.time }; let ev = [];
   for (let k = 0; k < 120 * 15 && M.state.reds.length === 0; k++) { g.tick(1 / 120, {}); ev.push(...g.take().filter(e => e.type === 'sign').map(e => e.what)); }
   ok((ev.includes('patter') || ev.includes('giggle')) && M.state.reds.length === 1, 'small bare feet before the red one');
   M.state.reds.length = 0; d.s = 'build'; d.started = -1e9; d.pend = { k: 'wisp', can: ['wisp'], sign: 'wisp', signAt: g.time }; ev = [];
