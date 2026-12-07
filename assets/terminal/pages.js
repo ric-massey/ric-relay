@@ -14,7 +14,7 @@ window.TERMINAL_PAGES = [
   "title": "Climbing",
   "keys": "RIC//NET",
   "body": "Ric",
-  "text": "Climbing · Last days out",
+  "text": "Climbing · Days out · Board nights",
   "room": "climbing"
  },
  {
@@ -118,7 +118,7 @@ window.TERMINAL_PAGES = [
   "title": "Boards",
   "keys": "Climbing",
   "body": "Ric",
-  "text": "Boards · By angle · Grade pyramid · Sessions by month · Logbook",
+  "text": "Boards · By angle · Grade pyramid · Sessions by month · Videos · Logbook",
   "room": "climbing"
  },
  {
@@ -149,7 +149,7 @@ window.TERMINAL_PAGES = [
   "href": "projects/climbing/stats.html",
   "title": "Stats",
   "keys": "Climbing",
-  "body": "Grades over time, crags, partners and most-climbed routes.",
+  "body": "Separate climbing stats for outdoor rope, outdoor bouldering, Kilter and Tension.",
   "text": "Stats",
   "room": "climbing"
  },
