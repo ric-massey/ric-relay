@@ -61,6 +61,10 @@ works from the keyboard, and the update date jumps straight to the footer and
 sign-in. Each day links to the matching full-log entry, even when two outings
 share a date.
 
+Uploaded clips play inline under their outing, including on older days
+(Ric, 2026-12-07). The video gets its source only when it nears the viewport
+and prepares its controls with metadata. Playback starts on a tap or keypress.
+
 ## Logging a day without opening the file
 
 `add.html` is for the car park: type the day on a phone and it is live before

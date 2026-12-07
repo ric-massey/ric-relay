@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233a5a40'/><text y='.85em' font-size='68' x='16'>🧗</text></svg>">
   <link href="assets/climbing/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/climbing/nav.css?v=2">
-  <link rel="stylesheet" href="assets/climbing/climbing.css?v=2">
+  <link rel="stylesheet" href="assets/climbing/climbing.css?v=3">
   <script src="assets/visit.js" defer></script>
 </head>
 <body>
@@ -196,14 +196,47 @@
     }
   } catch (e) { /* No plan file, no card. The page is correct either way. */ }
 
-  /* Keep the featured day, then add the rest in log order. The full log supplies
-     the notes and media for any single entry, including duplicate dates. */
+  /* Keep the featured day, then add the rest in log order with their clips. */
   const trips = DATA.trips;
   if (trips.length) {
     const keys = tripKeys(trips);
     const href = i => `projects/climbing/index.html#trip-${esc(keys[i])}`;
     const date = t => t.date
       ? `<time datetime="${esc(t.date)}">${esc(fmt(t.date, true))}</time>` : "Undated";
+    // Uploads have one date key. Use the same entry as a bare date link in the log.
+    const mediaFor = (trip, i) => trip.date === keys[i] ? ClimbMedia.of(trip.date) : [];
+
+    function clipHTML(clip, trip, i) {
+      const label = clip.route || `Clip ${i + 1}`;
+      const dayLabel = [label, where(trip), fmt(trip.date, true)].filter(Boolean).join(" · ");
+      return `<figure><video controls playsinline preload="metadata" data-clip-src="${esc(clip.src)}"` +
+        ` aria-label="${esc(dayLabel)}"></video><figcaption>${esc(label)}` +
+        (clip.caption && clip.caption !== label ? `<br>${esc(clip.caption)}` : "") + `</figcaption></figure>`;
+    }
+
+    // Withhold src entirely until the clip itself is close, even when its day was
+    // already rendered in a batch. Metadata prepares the player without autoplay.
+    function attachClip(video) {
+      video.src = video.dataset.clipSrc;
+      delete video.dataset.clipSrc;
+    }
+    const clipObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        clipObserver.unobserve(entry.target);
+        attachClip(entry.target);
+      }
+    }, { rootMargin: "160px 0px" }) : null;
+
+    function watchClips(container) {
+      for (const video of container.querySelectorAll("video[data-clip-src]")) {
+        if (clipObserver) clipObserver.observe(video);
+        else {
+          video.preload = "none";
+          attachClip(video);
+        }
+      }
+    }
 
     /* Guidebook lines: name left, leader dots, grade hard right. The outcome
        rides on the grade itself — filled sent, outline been on it — rather
@@ -227,36 +260,31 @@
     };
 
     const head = trips[0];
-    const media = head.date && ClimbMedia.feature(head.date);
-    /* Phone clips are portrait. Cropped into a wide frame you got rock and sky
-       and no climber, so the frame follows the media, not the reverse. */
-    const figure = media
-      ? `<figure>${media.kind === "video"
-          ? `<video src="${esc(media.src)}" autoplay muted loop playsinline
-                    aria-label="Clip from ${esc(fmt(head.date, true))}"></video>`
-          : `<img src="${esc(media.src)}" alt="From ${esc(fmt(head.date, true))}">`}
-         <figcaption>${esc(fmt(head.date))} &middot; ${esc(where(head) || "")}</figcaption></figure>`
-      : "";
+    const headMedia = mediaFor(head, 0);
+    const headClips = headMedia.filter(m => m.kind === "video");
+    const headPhoto = headMedia.find(m => m.kind === "photo");
+    const featured = headClips.length ? headClips.map((m, i) => clipHTML(m, head, i)).join("") : headPhoto
+      ? `<figure><img src="${esc(headPhoto.src)}" alt="" loading="lazy">` +
+        `<figcaption>${esc(fmt(head.date))} &middot; ${esc(where(head) || "")}</figcaption></figure>` : "";
     const note = noteOf(head);
 
     const pastDay = (t, i) => {
       const n = noteOf(t);
-      const shots = t.date ? ClimbMedia.of(t.date) : [];
-      const clips = shots.filter(m => m.kind === "video").length;
-      const photos = shots.length - clips;
-      const mediaCount = [clips && `${clips} clip${clips === 1 ? "" : "s"}`,
-        photos && `${photos} photo${photos === 1 ? "" : "s"}`].filter(Boolean);
+      const shots = mediaFor(t, i);
+      const clips = shots.filter(m => m.kind === "video");
+      const photos = shots.length - clips.length;
       return `<article class="pastday"><div>` +
-        `<div class="when">${[date(t), ...mediaCount].join(" · ")}</div>` +
+        `<div class="when">${date(t)}${photos ? ` · ${photos} photo${photos === 1 ? "" : "s"}` : ""}</div>` +
         `<h3><a href="${href(i)}">${esc(where(t) || "Out")}</a></h3>` +
         (t.people.length ? `<div class="with">${esc(t.people.join(", "))}</div>` : "") +
-        (n ? `<p class="pastnote">${esc(n)}</p>` : "") + `</div>` +
+        (n ? `<p class="pastnote">${esc(n)}</p>` : "") +
+        (clips.length ? `<div class="day-clips">${clips.map((m, j) => clipHTML(m, t, j)).join("")}</div>` : "") + `</div>` +
         (t.routes.length ? `<div class="routes">${routesHTML(t, false)}</div>` : "") +
         `</article>`;
     };
 
     $("lastday").innerHTML =
-      `<article class="day${figure ? "" : " no-media"}"><div>` +
+      `<article class="day${featured ? "" : " no-media"}"><div>` +
         `<div class="when">${date(head)}</div>` +
         `<h3>${esc(where(head) || "Out")}</h3>` +
         (head.people.length ? `<div class="with">${esc(head.people.join(", "))}</div>` : "") +
@@ -264,7 +292,8 @@
         (note ? `<p style="margin-top:1.2rem">${esc(note)}</p>` : "") +
         `<p style="margin-top:1rem"><a href="${href(0)}">` +
         `See this day in the log →</a></p>` +
-      `</div>${figure}</article>`;
+      `</div>${featured ? `<div class="featured-media">${featured}</div>` : ""}</article>`;
+    watchClips($("lastday"));
 
     const older = $("olderdays");
     const more = $("load-days");
@@ -277,6 +306,7 @@
       const start = shown;
       const batch = trips.slice(start, start + batchSize);
       older.insertAdjacentHTML("beforeend", batch.map((trip, offset) => pastDay(trip, start + offset)).join(""));
+      watchClips(older);
       shown += batch.length;
       if (moveFocus) older.children[start - 1].querySelector("h3 a").focus();
       more.hidden = shown === trips.length;

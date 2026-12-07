@@ -29,7 +29,7 @@ Strava, and so on. Each room is its own self-contained `.html` file.
 | `frontdoor.html` | — | Redirect to `index.html`, where the front door was previewed |
 | `orrin.html` | Orrin | Plain-language tour of Orrin, progress notes after each run (`orrin-updates.js`), plus live public project activity from GitHub |
 | `psyche.html` | Psyche | Human-systems field notebook — mood, criteria, and evidence |
-| `climbing.html` | Climbing | Mountain-Project-style route ledger with a newest-first scroll through the outdoor log, plus stats and the to-do |
+| `climbing.html` | Climbing | Mountain-Project-style route ledger with a newest-first scroll through the outdoor log and inline clips on the days they were filmed |
 | `training.html` | Training | Strava-style feed — the generated plan, ticks and notes from a Worker, and runs pushed in by Strava as they finish |
 | `gaming.html` | Gaming | Modern game launcher — thirteen games, each linked directly: nine familiar browser games with three styles apiece, plus four original builds, with quick, readable entry points |
 | `cs.html` | CS | Counter-Strike 2 — every match, round by round, scoreboards and a 2D replay per round (data from Valve's demos and live feed, Leetify for the gaps; see `projects/cs/README.md`) |
