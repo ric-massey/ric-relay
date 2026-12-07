@@ -58,36 +58,38 @@
   /* The Worker hands back a PATH, not a URL — it has no reliable idea of its own
      public name, and under the dev server its origin is one no browser can
      reach. The page knows the host; the page builds the URL. */
-  /* The Worker hands back a PATH; the page builds the URL, off whichever
-     origin climb-host.js found was answering. */
   const url = rec => ClimbHost.origin() + rec.path;
 
-  let days = {};
-  let loaded = null;
+  const outdoor = { path: '/media', days: {}, loaded: null };
+  const boards = { path: '/media/board', days: {}, loaded: null, configured: false };
 
-  async function load(force) {
-    if (loaded && !force) return days;
-    loaded = (async () => {
+  function loadIndex(index, force) {
+    if (index.loaded && !force) return index.loaded;
+    index.loaded = (async () => {
       try {
-        const r = await ClimbHost.fetch('/media', { cache: 'no-store' });
-        if (!r.ok) return {};
-        const body = await r.json();
-        return body.days || {};
-      } catch (e) {
-        /* No signal, or no bucket yet. A climbing log with no thumbnails is the
-           right page; an error is not. */
-        return {};
-      }
+        const r = await ClimbHost.fetch(index.path, { cache: 'no-store' });
+        if (r.ok) {
+          const body = await r.json();
+          index.configured = body.configured === true;
+          index.days = body.days || {};
+        }
+      } catch (e) { /* A missing media service leaves the logbook readable. */ }
+      return index.days;
     })();
-    days = await loaded;
-    /* Cached as a value rather than the promise, so a later force-refresh after
-       an upload replaces it instead of resolving to the stale one. */
-    loaded = Promise.resolve(days);
-    return days;
+    return index.loaded;
   }
 
-  const of = date => (days[date] || []).map(m => ({ ...m, src: url(m) }));
-  const has = date => !!(days[date] && days[date].length);
+  const load = force => loadIndex(outdoor, force);
+  const loadBoards = async force => { await loadIndex(boards, force); return boards.configured; };
+  const withSource = m => ({ ...m, src: url(m) });
+  const of = date => (outdoor.days[date] || []).map(withSource);
+  const boardRef = (board, climb, angle, mirror) => ({ board, climb: String(climb).toLowerCase(), angle, mirror: !!mirror });
+  const boardClips = target => Object.values(boards.days).flat()
+    .filter(m => m.target && m.target.board === target.board && m.target.climb === target.climb &&
+      m.target.angle === target.angle && m.target.mirror === target.mirror)
+    .sort((a, b) => b.date.localeCompare(a.date) || String(a.at).localeCompare(String(b.at))).map(withSource);
+  const boardDay = (board, date) => (boards.days[date] || []).filter(m => m.target?.board === board).map(withSource);
+  const has = date => !!outdoor.days[date]?.length;
   /* The one clip a day gets to lead with: first video, else first photo. */
   const feature = date => of(date).find(m => m.kind === 'video') || of(date)[0] || null;
 
@@ -95,23 +97,36 @@
      up on a phone with two bars is a thirty-second silence otherwise, and a
      silent thirty seconds is indistinguishable from a hang — which is exactly
      when somebody taps the button again. */
-  async function upload(date, file, opts = {}) {
+  async function uploadTo(index, date, file, opts) {
     const token = global.Owner && Owner.token();
     if (!token) return { error: 'not signed in' };
-    const cleaned = await clean(file, file.type || byExtension(file.name));
+    const type = file.type || byExtension(file.name);
+    if (index === boards && !/^video\//.test(type)) return { error: 'Choose a video for this climb.' };
+    const cleaned = await clean(file, type);
     if (cleaned.error) return { error: cleaned.error };
     /* Anything that fits in one request goes in one; a bigger video goes in
        pieces, because Cloudflare refuses any single request over 100MB. */
-    if (cleaned.blob.size > PIECE_OVER && /^video\//.test(cleaned.type)) {
-      return sendInPieces(date, file.name, cleaned.blob, cleaned.type, token, opts);
-    }
-    return send(date, file.name, cleaned.blob, cleaned.type, token, opts);
+    const path = index.path + '/' + date;
+    const sendFile = cleaned.blob.size > PIECE_OVER && /^video\//.test(cleaned.type) ? sendInPieces : send;
+    const result = await sendFile(path, file.name, cleaned.blob, cleaned.type, token, opts);
+    if (result.ok) (index.days[date] || (index.days[date] = [])).push(result);
+    return result;
   }
+
+  const upload = (date, file, opts = {}) => uploadTo(outdoor, date, file, opts);
+  const uploadBoard = (target, date, file, opts = {}) => uploadTo(boards, date, file, { ...opts, target });
 
   const describe = (name, opts) => {
     const q = new URLSearchParams({ name: name || '' });
     if (opts.route) q.set('route', opts.route);
     if (opts.caption) q.set('caption', opts.caption);
+    if (opts.target) {
+      const { board, climb, angle, mirror } = opts.target;
+      q.set('board', board);
+      q.set('climb', climb);
+      q.set('angle', angle);
+      q.set('mirror', mirror ? '1' : '0');
+    }
     return q;
   };
 
@@ -137,16 +152,16 @@
      fails is tried again a couple of times before giving up — on two bars at
      a crag, one dropped request should not cost the 200MB already sent. If it
      does give up, the pieces are thrown away rather than left half-made. */
-  async function sendInPieces(date, name, blob, type, token, opts) {
+  async function sendInPieces(path, name, blob, type, token, opts) {
     const q = describe(name, opts);
     q.set('up', 'start');
     q.set('size', String(blob.size));
-    const start = await request(`/media/${date}?${q}`, { type, token });
+    const start = await request(`${path}?${q}`, { type, token });
     if (start.status !== 200) {
       return { error: start.body.error || (start.status ? `upload failed (${start.status})` : 'no signal — the upload did not go') };
     }
     const { key, uploadId, partSize } = start.body;
-    const at = `/media/${date}?` + new URLSearchParams({ key, id: uploadId });
+    const at = `${path}?` + new URLSearchParams({ key, id: uploadId });
     const parts = [];
     let sent = 0;
     for (let n = 1, from = 0; from < blob.size; n += 1, from += partSize) {
@@ -174,35 +189,15 @@
       await request(`${at}&up=abort`, { token });
       return { error: done.body.error || `upload failed (${done.status})` };
     }
-    (days[date] || (days[date] = [])).push(done.body);
     return done.body;
   }
 
-  function send(date, name, body, type, token, opts) {
-    return new Promise(resolve => {
-      const q = describe(name, opts);
-
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', `${ClimbHost.origin()}/media/${date}?${q}`);
-      xhr.setRequestHeader('authorization', 'Bearer ' + token);
-      /* The type decides the extension and whether it is a photo or a video, so
-         it has to be the real one. Phones sometimes hand over a blank type for
-         a file picked out of the camera roll; fall back to the extension rather
-         than sending nothing and being refused. */
-      xhr.setRequestHeader('content-type', type);
-      if (opts.onProgress) {
-        xhr.upload.onprogress = e => e.lengthComputable && opts.onProgress(e.loaded / e.total);
-      }
-      xhr.onload = () => {
-        let body = {};
-        try { body = JSON.parse(xhr.responseText); } catch (e) {}
-        if (xhr.status !== 200) return resolve({ error: body.error || `upload failed (${xhr.status})` });
-        (days[date] || (days[date] = [])).push(body);
-        resolve(body);
-      };
-      xhr.onerror = () => resolve({ error: 'no signal — the upload did not go' });
-      xhr.send(body);
+  async function send(path, name, body, type, token, opts) {
+    const result = await request(`${path}?${describe(name, opts)}`, {
+      body, type, token, onProgress: opts.onProgress && (bytes => opts.onProgress(bytes / body.size))
     });
+    if (result.status === 200 && result.body.ok) return result.body;
+    return { error: result.body.error || (result.status ? `upload failed (${result.status})` : 'no signal — the upload did not go') };
   }
 
   const EXT = {
@@ -217,7 +212,7 @@
     if (!global.Owner || !Owner.on()) return false;
     const out = await Owner.post(`/media/${date}/${id}`, { remove: true });
     if (!out) return false;
-    days[date] = (days[date] || []).filter(m => m.id !== id);
+    outdoor.days[date] = (outdoor.days[date] || []).filter(m => m.id !== id);
     return true;
   }
 
@@ -236,7 +231,7 @@
       caption: String(fields.caption || '')
     });
     if (!out) return false;
-    (days[date] || []).forEach(m => {
+    (outdoor.days[date] || []).forEach(m => {
       if (m.id !== id) return;
       m.route = String(fields.route || '');
       m.caption = String(fields.caption || '');
@@ -265,5 +260,8 @@
       limitFor(file) === MAX_BYTES ? 'video' : 'photo'} is ${mb(limitFor(file))}.`;
   };
 
-  global.ClimbMedia = { host: ClimbHost.origin, load, of, has, feature, upload, remove, label, url, ACCEPT, MAX_BYTES, limitFor, tooBig, byExtension };
+  const VIDEO_ACCEPT = 'video/mp4,video/quicktime,video/webm,video/x-m4v,.mov,.mp4,.m4v,.webm';
+  global.ClimbMedia = { host: ClimbHost.origin, load, of, has, feature, upload, remove, label, url,
+    loadBoards, boardRef, boardClips, boardDay, uploadBoard,
+    ACCEPT, VIDEO_ACCEPT, MAX_BYTES, limitFor, tooBig, byExtension };
 })(window);

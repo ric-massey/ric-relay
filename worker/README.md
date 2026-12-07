@@ -12,7 +12,7 @@ is historical — every room that writes anything writes here:
 | `/strava` | Training | runs pushed by Strava's webhook |
 | `/board` | Training / Climbing | board-night dates from `projects/climbing/board-tick.mjs` |
 | `/climb` | Climbing | days logged from `projects/climbing/add.html`, with `lastClimbAdded` for new climbs and repeats and `updated` for each save |
-| `/media` | Climbing | photos and clips for the media tab |
+| `/media`, `/media/board` | Climbing | outdoor media and board videos in separate R2 prefixes |
 | `/todo` | Climbing | the route to-do list |
 | `/movies` | Entertainment | edits on top of `projects/entertainment/entertainment-data.js` — `mine` (Ric's 1–100) is clamped here |
 | `/tmdb` | Entertainment | any film or show looked up through TMDB, where it streams today, franchises, posters and the finder's filters (`tmdb.mjs`, `/tmdb/discover` checks every value against its own lists): seven fixed read-only shapes, cut down, cached at the edge. Needs the `TMDB_KEY` secret, which **Deploy Worker** copies from the repo's Actions secret; without it every path answers 503 (`projects/entertainment/README.md`, "Lookup …") |
@@ -45,6 +45,14 @@ Secrets, the Strava wiring and the security rules are in
 [`projects/training/README.md`](../projects/training/README.md) and at the top
 of `worker.mjs` and `wrangler.jsonc`. **If you add a route, add it to the regex
 in `dev.mjs` too**, or local testing quietly falls through to production.
+
+## Board video
+
+`GET /media/board` lists public videos by date. Owner uploads use
+`POST /media/board/YYYY-MM-DD` and include `board`, the problem UUID as
+`climb`, `angle`, and `mirror` (`0` or `1`). Board videos reuse the climbing
+multipart upload and Range playback handlers. The `climb-board/` R2 prefix
+keeps them out of `/media` and the outdoor gallery (Ric, 2026-12-07).
 
 ## Arcade scoreboards
 

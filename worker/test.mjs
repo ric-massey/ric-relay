@@ -907,8 +907,8 @@ function mediaRig() {
   const env = { LOG: { idFromName: () => 'training', get: () => obj }, MEDIA: bucket };
   return {
     bucket,
-    async hit(method, path, { token, type, body, json: asJson } = {}) {
-      const headers = {};
+    async hit(method, path, { token, type, body, range, json: asJson } = {}) {
+      const headers = range ? { range } : {};
       if (token) headers.authorization = 'Bearer ' + token;
       if (type) headers['content-type'] = type;
       if (asJson) headers['content-type'] = 'application/json';
@@ -949,6 +949,48 @@ console.log('\nRULE  only the owner can add media, and everyone can watch it');
   ok(file.status === 200, 'a visitor can fetch the bytes');
   ok((await file.arrayBuffer()).byteLength === CLIP.length, 'and gets all of them');
   ok(file.headers.get('content-type') === 'video/mp4', 'served as the type it was uploaded as');
+}
+
+console.log('\nRULE  board videos stay with their problem variant and out of the outdoor index');
+{
+  const r = mediaRig();
+  const date = '2026-08-18';
+  const outdoor = `/media/${date}`;
+  const board = `/media/board/${date}`;
+  const climb = 'ABCD0123ABCD0123ABCD0123ABCD0123';
+  const target = `board=tension&climb=${climb}&angle=45&mirror=1`;
+  const video = { token: TOKEN, type: 'video/mp4', body: CLIP };
+  ok((await r.hit('POST', `${board}?${target}`, { type: video.type, body: CLIP })).status === 401,
+    'a visitor cannot add a board video');
+  ok((await r.hit('POST', board, video)).status === 400, 'the target is required');
+  ok((await r.hit('POST', `${board}?${target.replace('angle=45', 'angle=auto')}`, video)).status === 400,
+    'an invalid angle is refused');
+  ok((await r.hit('POST', `${board}?${target}`, { ...video, type: 'image/jpeg' })).status === 415,
+    'the board route accepts videos');
+  await r.hit('POST', outdoor, video);
+  const rec = await (await r.hit('POST', `${board}?${target}&route=Test%20problem`, video)).json();
+  const expected = { board: 'tension', climb: climb.toLowerCase(), angle: 45, mirror: true };
+  ok(rec.ok && rec.route === 'Test problem' && rec.date === date && rec.path.startsWith('/media/board/file/'),
+    'a signed-in upload returns the board playback path');
+  ok(JSON.stringify(rec.target) === JSON.stringify(expected), 'the exact variant survives');
+  const indoor = (await (await r.hit('GET', '/media/board')).json()).days[date];
+  const outside = (await (await r.hit('GET', '/media')).json()).days[date];
+  ok(indoor.length === 1 && indoor[0].id === rec.id && indoor[0].target.mirror === true,
+    'the public board index includes its upload and variant');
+  ok(outside.length === 1 && outside[0].id !== rec.id && !outside[0].target, 'the outdoor index stays separate');
+  const part = await r.hit('GET', rec.path, { range: 'bytes=0-15' });
+  ok(part.status === 206 && (await part.arrayBuffer()).byteLength === 16, 'visitors can seek in a board video');
+
+  const start = await (await r.hit('POST', `${board}?up=start&size=${CLIP.length}&${target}`,
+    { token: TOKEN, type: 'video/mp4' })).json();
+  const upload = new URLSearchParams({ key: start.key, id: start.uploadId });
+  const chunk = await (await r.hit('POST', `${board}?${upload}&up=part&n=1`, { token: TOKEN, body: CLIP })).json();
+  ok((await r.hit('POST', `${outdoor}?${upload}&up=part&n=1`, { token: TOKEN, body: CLIP })).status === 400,
+    'the board upload stays in its own endpoint');
+  const done = await (await r.hit('POST', `${board}?${upload}&up=done`, {
+    token: TOKEN, json: true, body: { parts: [chunk] }
+  })).json();
+  ok(done.ok && JSON.stringify(done.target) === JSON.stringify(expected), 'multipart preserves the selected variant');
 }
 
 console.log('\nRULE  a phone can scrub a video, which means Range has to work');

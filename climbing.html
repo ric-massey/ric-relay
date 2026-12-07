@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233a5a40'/><text y='.85em' font-size='68' x='16'>🧗</text></svg>">
   <link href="assets/climbing/fonts.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/climbing/nav.css?v=2">
-  <link rel="stylesheet" href="assets/climbing/climbing.css?v=4">
+  <link rel="stylesheet" href="assets/climbing/climbing.css?v=5">
   <script src="assets/visit.js" defer></script>
 </head>
 <body>
@@ -46,6 +46,13 @@
       <a class="more" href="projects/climbing/index.html">Full log &rarr;</a>
     </div>
     <div id="lastday"></div>
+    <section class="board-nights" id="board-nights" aria-labelledby="board-nights-heading" hidden>
+      <div class="head">
+        <h2 id="board-nights-heading">Board nights</h2>
+        <a class="more" href="projects/climbing/board.html">Board log &rarr;</a>
+      </div>
+      <div class="board-nights-grid" id="board-nights-grid"></div>
+    </section>
     <div class="pastdays" id="olderdays"></div>
     <button class="older-days" type="button" id="load-days" aria-controls="olderdays" hidden>Older days</button>
     <p class="feed-end" id="feed-end" hidden>End of log</p>
@@ -74,18 +81,17 @@
 
 <script src="assets/owner.js?v=1"></script>
 <script src="projects/climbing/climbs-data.js"></script>
+<script src="projects/climbing/board-data.js"></script>
 <script src="projects/climbing/climb-vocab.js?v=2"></script>
 <script src="projects/climbing/climb-parse.js?v=2"></script>
 <script src="projects/climbing/climb-host.js?v=1"></script>
 <script src="projects/climbing/web-trips.js?v=5"></script>
-<script src="projects/climbing/climb-media.js?v=4"></script>
+<script src="projects/climbing/climb-media.js?v=5"></script>
 <script src="projects/climbing/climb-ui.js?v=3"></script>
 <script src="projects/climbing/web-todo.js?v=3"></script>
 <script>
 (async () => {
-  /* Both at once: one asks the log service what was climbed, the other what was
-     filmed. In sequence the page waited for the sum of two round trips. */
-  await Promise.all([
+  const outdoorReady = Promise.all([
     WebTrips.merge(window.CLIMBING_DATA),
     WebTodo.merge(window.CLIMBING_DATA),
     ClimbMedia.load()
@@ -94,12 +100,79 @@
   const DATA = window.CLIMBING_DATA;
   const $ = id => document.getElementById(id);
   const esc = ClimbUI.esc;
-  if (!DATA) return;
-
-  /* band, fmt and esc were written out again here before this page loaded
-     climb-ui.js. Two copies of a grade band is how the room page and the log
-     page end up disagreeing about what colour a 5.12 is. */
   const { fmt, row, tripKeys } = ClimbUI;
+
+  function clipHTML(clip, area, date, i, href) {
+    const label = clip.route || `Clip ${i + 1}`;
+    const dayLabel = [label, area, fmt(date, true)].filter(Boolean).join(" · ");
+    const caption = href ? `<a href="${esc(href)}">${esc(label)}</a>` : esc(label);
+    return `<figure><video controls playsinline preload="metadata" data-clip-src="${esc(clip.src)}"` +
+      ` aria-label="${esc(dayLabel)}"></video><figcaption>${caption}` +
+      (clip.caption && clip.caption !== label ? `<br>${esc(clip.caption)}` : "") + `</figcaption></figure>`;
+  }
+
+  // Leave src unset until the individual player is close to the viewport.
+  function attachClip(video) {
+    video.src = video.dataset.clipSrc;
+    delete video.dataset.clipSrc;
+  }
+  const clipObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      clipObserver.unobserve(entry.target);
+      attachClip(entry.target);
+    }
+  }, { rootMargin: "160px 0px" }) : null;
+
+  function watchClips(container) {
+    for (const video of container.querySelectorAll("video[data-clip-src]")) {
+      if (clipObserver) clipObserver.observe(video);
+      else {
+        video.preload = "none";
+        attachClip(video);
+      }
+    }
+  }
+
+  const boardPath = "projects/climbing/board.html";
+  const boardLink = (board, date, target) => `${boardPath}#${board}/${date}` +
+    (target ? `/${target.climb}/${target.angle}/${target.mirror ? 1 : 0}` : "");
+  const boardSessions = Object.entries(window.BOARD_DATA?.boards || {}).flatMap(([key, board]) => {
+    const date = board.entries.reduce((latest, entry) => entry.date > latest ? entry.date : latest, "");
+    return date ? [{ key, label: board.label, date, entries: board.entries.filter(e => e.date === date) }] : [];
+  }).sort((a, b) => b.date.localeCompare(a.date) || a.label.localeCompare(b.label));
+
+  if (boardSessions.length) {
+    $("board-nights-grid").innerHTML = boardSessions.map(({ key, label, date, entries }, index) => {
+      const sends = entries.filter(entry => entry.ascent).length;
+      const highlights = [...entries].sort((a, b) => Number(b.ascent) - Number(a.ascent) ||
+        (b.difficulty || 0) - (a.difficulty || 0)).slice(0, 3);
+      return `<article class="board-night"><div class="when"><time datetime="${esc(date)}">` +
+        `${esc(fmt(date, true))}</time> · ${sends} ${sends === 1 ? "send" : "sends"}</div>` +
+        `<h3><a href="${esc(boardLink(key, date))}">${esc(label)}</a></h3>` +
+        `<div class="routes">${highlights.map(entry => {
+          const href = boardLink(key, date, ClimbMedia.boardRef(key, entry.uuid, entry.angle, entry.mirror));
+          const grade = (entry.communityGrade || entry.grade || "").split("/").at(-1);
+          return row({ href, name: esc(entry.name), grade, sent: entry.ascent,
+            meta: `${entry.angle}°${entry.mirror ? " mirrored" : ""}` });
+        }).join("")}</div><div class="day-clips" id="board-clips-${index}" hidden></div></article>`;
+    }).join("");
+    $("board-nights").hidden = false;
+    ClimbMedia.loadBoards().then(() => boardSessions.forEach(({ key, label, date, entries }, index) => {
+      const variants = new Set(entries.map(entry => boardLink(key, date,
+        ClimbMedia.boardRef(key, entry.uuid, entry.angle, entry.mirror))));
+      const clips = ClimbMedia.boardDay(key, date).filter(clip => variants.has(boardLink(key, date, clip.target)));
+      if (!clips.length) return;
+      const container = $(`board-clips-${index}`);
+      container.innerHTML = clips.map((clip, i) => clipHTML(clip, label, date, i,
+        boardLink(key, date, clip.target))).join("");
+      container.hidden = false;
+      watchClips(container);
+    }));
+  }
+
+  await outdoorReady;
+  if (!DATA) return;
 
   /* ── the hero ─────────────────────────────────────────
      Four numbers, one of them the lead. The old ledger put seven equal cells in
@@ -206,38 +279,6 @@
     // Uploads have one date key. Use the same entry as a bare date link in the log.
     const mediaFor = (trip, i) => trip.date === keys[i] ? ClimbMedia.of(trip.date) : [];
 
-    function clipHTML(clip, trip, i) {
-      const label = clip.route || `Clip ${i + 1}`;
-      const dayLabel = [label, where(trip), fmt(trip.date, true)].filter(Boolean).join(" · ");
-      return `<figure><video controls playsinline preload="metadata" data-clip-src="${esc(clip.src)}"` +
-        ` aria-label="${esc(dayLabel)}"></video><figcaption>${esc(label)}` +
-        (clip.caption && clip.caption !== label ? `<br>${esc(clip.caption)}` : "") + `</figcaption></figure>`;
-    }
-
-    // Withhold src entirely until the clip itself is close, even when its day was
-    // already rendered in a batch. Metadata prepares the player without autoplay.
-    function attachClip(video) {
-      video.src = video.dataset.clipSrc;
-      delete video.dataset.clipSrc;
-    }
-    const clipObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        clipObserver.unobserve(entry.target);
-        attachClip(entry.target);
-      }
-    }, { rootMargin: "160px 0px" }) : null;
-
-    function watchClips(container) {
-      for (const video of container.querySelectorAll("video[data-clip-src]")) {
-        if (clipObserver) clipObserver.observe(video);
-        else {
-          video.preload = "none";
-          attachClip(video);
-        }
-      }
-    }
-
     /* Guidebook lines: name left, leader dots, grade hard right. The outcome
        rides on the grade itself — filled sent, outline been on it — rather
        than a third word racing the other two to the right edge. */
@@ -263,7 +304,7 @@
     const headMedia = mediaFor(head, 0);
     const headClips = headMedia.filter(m => m.kind === "video");
     const headPhoto = headMedia.find(m => m.kind === "photo");
-    const featured = headClips.length ? headClips.map((m, i) => clipHTML(m, head, i)).join("") : headPhoto
+    const featured = headClips.length ? headClips.map((m, i) => clipHTML(m, where(head), head.date, i)).join("") : headPhoto
       ? `<figure><img src="${esc(headPhoto.src)}" alt="" loading="lazy">` +
         `<figcaption>${esc(fmt(head.date))} &middot; ${esc(where(head) || "")}</figcaption></figure>` : "";
     const note = noteOf(head);
@@ -278,7 +319,7 @@
         `<h3><a href="${href(i)}">${esc(where(t) || "Out")}</a></h3>` +
         (t.people.length ? `<div class="with">${esc(t.people.join(", "))}</div>` : "") +
         (n ? `<p class="pastnote">${esc(n)}</p>` : "") +
-        (clips.length ? `<div class="day-clips">${clips.map((m, j) => clipHTML(m, t, j)).join("")}</div>` : "") + `</div>` +
+        (clips.length ? `<div class="day-clips">${clips.map((m, j) => clipHTML(m, where(t), t.date, j)).join("")}</div>` : "") + `</div>` +
         (t.routes.length ? `<div class="routes">${routesHTML(t, false)}</div>` : "") +
         `</article>`;
     };

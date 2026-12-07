@@ -62,6 +62,11 @@ works from the keyboard, and the update date jumps straight to the footer and
 sign-in. Each day links to the matching full-log entry, even when two outings
 share a date.
 
+Board nights on Climbing home shows the latest Kilter and Tension sessions
+with send counts, highlights and inline clips for those sessions (Ric,
+2026-12-07). Each highlighted problem opens with its angle and mirror setting
+selected on Boards.
+
 Uploaded clips play inline under their outing, including on older days
 (Ric, 2026-12-07). The video gets its source only when it nears the viewport
 and prepares its controls with metadata. Playback starts on a tap or keypress.
@@ -150,9 +155,14 @@ vocabulary. `node worker/test.mjs` covers that.
 
 ## The boards
 
-`board.html` is the one climbing page nobody writes by hand and nobody edits.
 The Kilter and Tension apps already know every session; `pull-boards.py` asks
 them and writes `board-data.js`.
+
+To add a video, sign in at the foot of Climbing home, open Boards and select a
+climb. The upload uses the logged session date, or a date you can choose for an
+unlogged catalogue climb. Visitors can play the video under that problem at
+the recorded angle and mirror setting. The clips live in R2 and the next board
+sync leaves them in place.
 
 ```bash
 projects/climbing/.board-venv/bin/python projects/climbing/pull-boards.py

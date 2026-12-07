@@ -240,6 +240,16 @@ section[id]{scroll-margin-top:4.5rem}
   gap:.85rem;margin-top:.9rem;max-width:28rem}
 .day-clips figure{min-width:0;max-width:16rem}
 .day-clips video{aspect-ratio:auto 3/4}
+.board-nights{margin:2.4rem 0 0}
+.board-nights .more{margin-left:auto}
+.board-nights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}
+.board-night{min-width:0;padding:1rem;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.board-night .when{color:var(--soft);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+.board-night h3{font:400 1.55rem/1.12 var(--serif);margin:.22rem 0 .65rem}
+.board-night h3 a,.board-night a.rt{color:var(--ink)}
+.board-night a:hover{color:var(--clay)}
+.board-night .rt:last-child{border-bottom:0}
+.board-night .rt .dot{min-width:.15rem}
 .pastday .routes{border-top:0}
 .pastday .rt:last-child{border-bottom:0}
 .older-days{display:block;margin:1rem auto 0;padding:.5rem 1rem;min-height:44px;

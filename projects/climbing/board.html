@@ -161,6 +161,19 @@
       margin: .7rem 0 0; padding-top: .7rem; border-top: 1px solid var(--line);
       color: var(--soft); font-size: .82rem; font-style: italic;
     }
+    .board-videos,.board-upload{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--line)}
+    .board-videos h2{font-size:.86rem;margin-bottom:.55rem}
+    .board-videos figure{margin:.55rem 0;max-width:24rem}
+    .board-videos video{display:block;width:100%;aspect-ratio:auto 16/9;background:var(--bg);border-radius:6px}
+    .board-videos figcaption,.board-upload p,.board-upload-status{color:var(--soft);font-size:.78rem;margin:.25rem 0}
+    .board-upload label{display:block;margin:.4rem 0;font-size:.82rem;font-weight:700}
+    .board-upload input{display:block;max-width:100%;color:var(--ink);font:inherit;font-size:.82rem}
+    .board-upload input[type="date"]{background:var(--panel-2);border:1px solid var(--line);color-scheme:dark;padding:.3rem}
+    .board-upload button{min-height:44px;margin-top:.45rem;padding:.4rem .75rem;border:0;border-radius:6px;
+      background:var(--accent);color:var(--bg);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+    .board-upload button:disabled{opacity:.65;cursor:wait}
+    .board-upload-status{margin-top:.5rem;overflow-wrap:anywhere}
+    #board-stage{scroll-margin-top:4.5rem}
 
     /* ── tiles ───────────────────────────────────────────────── */
     /* A dense stat strip — small enough that the whole readout is a glance,
@@ -315,7 +328,7 @@
 
       <!-- The board sits directly above the logbook: tapping a row lights it up
            here, so the two belong next to each other. -->
-      <div class="stage">
+      <div class="stage" id="board-stage">
         <div class="boardframe">
           <div id="boardsvg"></div>
           <span class="frame-label" id="frame-label"></span>
@@ -326,6 +339,21 @@
           <div class="chips" id="c-chips"></div>
           <div class="readout" id="c-readout"></div>
           <p class="note" id="c-note" hidden></p>
+          <section class="board-videos" id="board-videos" hidden aria-labelledby="board-video-heading">
+            <h2 id="board-video-heading">Videos</h2>
+            <div id="board-players"></div>
+          </section>
+          <form class="board-upload" id="board-upload" hidden>
+            <label for="board-video-file">Video for this climb</label>
+            <input type="file" id="board-video-file" required>
+            <div id="board-video-date-field" hidden>
+              <label for="board-video-date">Clip date</label>
+              <input type="date" id="board-video-date">
+            </div>
+            <p>Uploaded clips are visible to visitors.</p>
+            <button type="submit" id="board-upload-button">Upload video</button>
+          </form>
+          <p class="board-upload-status" id="board-upload-status" role="status" hidden></p>
         </div>
       </div>
 
@@ -363,6 +391,9 @@
     <footer>Pulled from the boards themselves · board grades are their own species · <span id="foot-count"></span></footer>
   </div>
 
+  <script src="../../assets/owner.js"></script>
+  <script src="climb-host.js?v=1"></script>
+  <script src="climb-media.js?v=5"></script>
   <script src="board-data.js"></script>
   <script>
     (() => {
@@ -392,13 +423,88 @@
       // than throwing with the page already half shown (bug sweep B1-7).
       let hash = "";
       try { hash = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (e) {}
-      const [hashBoard, hashDate] = hash.split("/");
+      const [hashBoard, hashDate, hashClimb, hashAngle, hashMirror] = hash.split("/");
       let current = names.includes(hashBoard) ? hashBoard : names[0];
       let sessionDate = current === hashBoard && boards[current].entries.some(e => e.date === hashDate) ? hashDate : "";
       let selected = null;
       let shown = 25;
       let mode = "mine";          // "mine" = Ric's logbook, "all" = the board's library
       let loading = false;
+      let clipSelection = null;
+      let videosReady = false;
+      let uploading = false;
+
+      function paintUpload() {
+        $("board-upload").hidden = !(videosReady && clipSelection && Owner.on());
+        $("board-upload-button").disabled = uploading;
+        $("board-video-file").disabled = uploading;
+        $("board-video-date").disabled = uploading;
+      }
+
+      function renderVideos() {
+        const clips = clipSelection ? ClimbMedia.boardClips(clipSelection.target) : [];
+        $("board-videos").hidden = !clips.length;
+        $("board-players").innerHTML = clips.map(clip =>
+          `<figure><video src="${esc(clip.src)}" controls playsinline preload="none"` +
+          ` aria-label="${esc(clipSelection.name)} · ${esc(fmtDate(clip.date))}"></video>` +
+          `<figcaption>${esc(fmtDate(clip.date))}${clip.caption ? ` · ${esc(clip.caption)}` : ""}</figcaption></figure>`
+        ).join("");
+      }
+
+      function selectVideos(entry) {
+        clipSelection = { target: ClimbMedia.boardRef(current, entry.uuid, entry.angle, entry.mirror),
+          name: entry.name, date: entry.date };
+        $("board-video-file").value = "";
+        $("board-video-date-field").hidden = !!entry.date;
+        $("board-video-date").required = !entry.date;
+        if (!entry.date) {
+          $("board-video-date").value = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/New_York" }).format(new Date());
+        }
+        if (!uploading) $("board-upload-status").hidden = true;
+        renderVideos();
+        paintUpload();
+      }
+
+      $("board-video-file").accept = ClimbMedia.VIDEO_ACCEPT;
+      $("board-upload").addEventListener("submit", async event => {
+        event.preventDefault();
+        const file = $("board-video-file").files[0];
+        if (!clipSelection || !file || !Owner.on() || uploading) return;
+
+        const selection = clipSelection;
+        const date = selection.date || $("board-video-date").value;
+        if (!date) return;
+        const status = $("board-upload-status");
+        status.hidden = false;
+        if (file.size > ClimbMedia.limitFor(file)) {
+          status.textContent = ClimbMedia.tooBig(file);
+          return;
+        }
+
+        uploading = true;
+        paintUpload();
+        status.textContent = `Preparing video for ${selection.name}…`;
+        try {
+          const result = await ClimbMedia.uploadBoard(selection.target, date, file, {
+            route: selection.name,
+            onProgress: p => { status.textContent = `Uploading ${selection.name} · ${Math.round(p * 100)}%`; },
+          });
+          if (result.error) {
+            status.textContent = result.error === "nope" ? "Sign in from Climbing home and try again." : result.error;
+          } else {
+            status.textContent = `Video added to ${selection.name}.`;
+            if (clipSelection === selection) {
+              $("board-video-file").value = "";
+              renderVideos();
+            }
+          }
+        } catch (error) {
+          status.textContent = "The video could not be uploaded. Try again.";
+        } finally {
+          uploading = false;
+          paintUpload();
+        }
+      });
 
       // ── the board render ────────────────────────────────────
       // Board coordinates run y-up; SVG runs y-down, so the whole plot is
@@ -483,6 +589,7 @@
         const note = entry.comment || "";
         $("c-note").hidden = !note;
         $("c-note").textContent = note ? `“${note}”` : "";
+        selectVideos(entry);
 
         document.querySelectorAll(".row").forEach((row) => {
           row.setAttribute("aria-current", String(row.dataset.key === entry._key));
@@ -693,6 +800,8 @@
           .map(([l, n]) => `<div><div class="n">${n}</div><div class="l">${l}</div></div>`)
           .join("");
         $("c-note").hidden = true;
+        const day = board.entries.filter(e => e.uuid === item.uuid && e.angle === angle && !e.mirror).at(-1)?.date;
+        selectVideos({ uuid: item.uuid, name: item.name, angle, date: day, mirror: false });
 
         document.querySelectorAll(".row").forEach((row) => {
           row.setAttribute("aria-current", String(row.dataset.key === selected._key));
@@ -858,7 +967,9 @@
 
         // Open on the most recent thing that went well, else the most recent thing.
         const recent = board.entries.filter(e => !sessionDate || e.date === sessionDate).reverse();
-        select(recent.find((e) => e.ascent) || recent[0]);
+        const linked = hashClimb && sessionDate === hashDate && name === hashBoard && recent.find(e =>
+          e.uuid.toLowerCase() === hashClimb && String(e.angle) === hashAngle && String(Number(!!e.mirror)) === hashMirror);
+        select(linked || recent.find((e) => e.ascent) || recent[0]);
       }
 
       $("boardpick").innerHTML = names
@@ -891,7 +1002,9 @@
       $("more").addEventListener("click", () => { shown += 25; renderRows(false); });
 
       loadBoard(current);
-      if (sessionDate) $("logbook").scrollIntoView({ block: "start" });
+      if (sessionDate) $(hashClimb ? "board-stage" : "logbook").scrollIntoView({ block: "start" });
+      ClimbHost.resolved().then(host => { Owner.init({ host, onChange: paintUpload }); paintUpload(); });
+      ClimbMedia.loadBoards().then(configured => { videosReady = configured; renderVideos(); paintUpload(); });
 
       // The "beta" typing code is handled by relay-return.js, like every other project page.
     })();

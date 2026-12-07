@@ -1371,6 +1371,17 @@ export class TrainingLog {
    with a curly apostrophe in it (and the board logbook is full of them) would
    be rejected raw. Hence one `meta` field, percent-encoded JSON. */
 const MEDIA_PREFIX = 'climb/';
+const BOARD_MEDIA_PREFIX = 'climb-board/';
+
+function boardMediaTarget(q) {
+  const board = q.get('board');
+  const climb = (q.get('climb') || '').toLowerCase();
+  const rawAngle = q.get('angle');
+  const mirror = q.get('mirror');
+  if (!['kilter', 'tension'].includes(board) || !/^[0-9a-f]{32}$/.test(climb) ||
+      !/^-?\d{1,2}$/.test(rawAngle || '') || !['0', '1'].includes(mirror)) return null;
+  return { board, climb, angle: Number(rawAngle), mirror: mirror === '1' };
+}
 /* The Workers free plan refuses a request body over 100MB, so that is the cap
    for anything sent in one go — every photo, and every clip small enough to go
    in one piece. */
@@ -1421,15 +1432,17 @@ const mediaId = () => [...crypto.getRandomValues(new Uint8Array(8))]
    address. Under dev.mjs that address is `https://local`, which no browser can
    fetch: an absolute src would have looked fine in every test and been broken
    in the only place it mattered. */
-function mediaRecord(obj) {
+function mediaRecord(obj, prefix = MEDIA_PREFIX) {
   let meta = {};
   try { meta = JSON.parse(decodeURIComponent((obj.customMetadata || {}).meta || '%7B%7D')); } catch {}
   const key = obj.key;
+  const boardMedia = prefix === BOARD_MEDIA_PREFIX;
   return {
     id: meta.id || key.split('/').pop().split('.')[0],
-    date: key.slice(MEDIA_PREFIX.length).split('/')[0],
+    date: key.slice(prefix.length).split('/')[0],
     key,
-    path: '/media/file/' + key.slice(MEDIA_PREFIX.length),
+    path: (boardMedia ? '/media/board/file/' : '/media/file/') + key.slice(prefix.length),
+    ...(boardMedia ? { target: meta.target } : {}),
     kind: meta.kind === 'video' ? 'video' : 'photo',
     name: meta.name || '',
     route: meta.route || '',
@@ -1451,7 +1464,7 @@ function mediaRecord(obj) {
    listing cannot tell the two apart. A start that is never finished leaves no
    object at all — R2 lists only completed uploads, and drops abandoned pieces
    by itself after a week. */
-async function mediaInPieces(request, env, url, date, origin) {
+async function mediaInPieces(request, env, url, date, origin, prefix) {
   const q = url.searchParams;
   const step = q.get('up');
 
@@ -1467,15 +1480,18 @@ async function mediaInPieces(request, env, url, date, origin) {
       return json({ error: `too big — ${Math.round(size / 1048576)}MB, and the limit is ${MAX_VIDEO_BYTES / 1048576}MB` }, 413, origin);
     }
     const [ext, kind] = known;
+    const target = prefix === BOARD_MEDIA_PREFIX ? boardMediaTarget(q) : null;
+    if (prefix === BOARD_MEDIA_PREFIX && !target) return json({ error: 'choose a board climb and angle' }, 400, origin);
     const id = mediaId();
     const meta = {
       id, kind, type,
       name: (q.get('name') || '').slice(0, 160),
       route: (q.get('route') || '').slice(0, 160),
       caption: (q.get('caption') || '').slice(0, 400),
+      ...(target ? { target } : {}),
       at: new Date().toISOString()
     };
-    const key = `${MEDIA_PREFIX}${date}/${id}.${ext}`;
+    const key = `${prefix}${date}/${id}.${ext}`;
     const mpu = await env.MEDIA.createMultipartUpload(key, {
       httpMetadata: { contentType: type },
       customMetadata: { meta: encodeURIComponent(JSON.stringify(meta)) }
@@ -1489,7 +1505,7 @@ async function mediaInPieces(request, env, url, date, origin) {
      the bucket — the CS replays live in it too. */
   const key = q.get('key') || '';
   const uploadId = q.get('id') || '';
-  const shape = new RegExp(`^${MEDIA_PREFIX}${date}/[0-9a-f]{16}\\.(mp4|mov|webm|m4v)$`);
+  const shape = new RegExp(`^${prefix}${date}/[0-9a-f]{16}\\.(mp4|mov|webm|m4v)$`);
   if (!shape.test(key) || !uploadId) return json({ error: 'which upload? ?key=…&id=…' }, 400, origin);
   const mpu = env.MEDIA.resumeMultipartUpload(key, uploadId);
 
@@ -1532,7 +1548,7 @@ async function mediaInPieces(request, env, url, date, origin) {
     return json({ ok: true, ...mediaRecord({
       key, size: obj.size, uploaded: obj.uploaded,
       httpMetadata: head.httpMetadata, customMetadata: head.customMetadata
-    }) }, 200, origin);
+    }, prefix) }, 200, origin);
   }
 
   if (step === 'abort') {
@@ -2597,6 +2613,9 @@ export default {
     if (parts[0] === 'media') {
       const origin = request.headers.get('origin');
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+      const boardMedia = parts[1] === 'board';
+      const prefix = boardMedia ? BOARD_MEDIA_PREFIX : MEDIA_PREFIX;
+      const mediaParts = parts.slice(boardMedia ? 2 : 1);
 
       /* Ship-before-the-bucket-exists: reads answer "nothing here" rather than
          failing, so every page renders exactly as it did before R2 was turned
@@ -2625,11 +2644,15 @@ export default {
          Public, and the only path that serves them. Range requests are passed
          through to R2 untouched: without that, a phone will not scrub a video
          and Safari will not play one at all. */
-      if (parts[1] === 'file') {
+      if (mediaParts[0] === 'file') {
         if (request.method !== 'GET' && request.method !== 'HEAD') {
           return json({ error: 'method not allowed' }, 405, origin);
         }
-        const key = MEDIA_PREFIX + parts.slice(2).map(decodeURIComponent).join('/');
+        const [, fileDate, fileName] = mediaParts;
+        if (boardMedia && (mediaParts.length !== 3 || !DAY.test(fileDate) || !/^[0-9a-f]{16}\.(mp4|mov|webm|m4v)$/.test(fileName))) {
+          return json({ error: 'not found' }, 404, origin);
+        }
+        const key = prefix + mediaParts.slice(1).map(decodeURIComponent).join('/');
         const range = request.headers.get('range');
         const obj = await env.MEDIA.get(key, {
           range: range ? request.headers : undefined,
@@ -2654,18 +2677,18 @@ export default {
         return new Response(obj.body, { status: 200, headers });
       }
 
-      const date = parts[1];
+      const date = mediaParts[0];
       if (date && !DAY.test(date)) return json({ error: 'date must be YYYY-MM-DD' }, 400, origin);
 
       /* ---------- GET /media, GET /media/<date> — what exists ---------- */
       if (request.method === 'GET') {
-        const prefix = MEDIA_PREFIX + (date ? date + '/' : '');
+        const listPrefix = prefix + (date ? date + '/' : '');
         const days = {};
         let cursor;
         do {
-          const page = await env.MEDIA.list({ prefix, cursor, include: ['customMetadata', 'httpMetadata'] });
+          const page = await env.MEDIA.list({ prefix: listPrefix, cursor, include: ['customMetadata', 'httpMetadata'] });
           for (const obj of page.objects) {
-            const rec = mediaRecord(obj);
+            const rec = mediaRecord(obj, prefix);
             (days[rec.date] || (days[rec.date] = [])).push(rec);
           }
           cursor = page.truncated ? page.cursor : null;
@@ -2674,20 +2697,22 @@ export default {
            that is already cached for thirty seconds — and it can only ever add
            a route or a caption, so if the object is unreachable the listing is
            still every file that exists. */
-        try {
-          const r = await stub.fetch(new Request('https://internal/medialabel'));
-          if (r.ok) {
-            const { labels } = await r.json();
-            for (const list of Object.values(days)) {
-              for (const rec of list) {
-                const label = labels[rec.date + '/' + rec.id];
-                if (!label) continue;
-                if (label.route) rec.route = label.route;
-                if (label.caption) rec.caption = label.caption;
+        if (!boardMedia) {
+          try {
+            const r = await stub.fetch(new Request('https://internal/medialabel'));
+            if (r.ok) {
+              const { labels } = await r.json();
+              for (const list of Object.values(days)) {
+                for (const rec of list) {
+                  const label = labels[rec.date + '/' + rec.id];
+                  if (!label) continue;
+                  if (label.route) rec.route = label.route;
+                  if (label.caption) rec.caption = label.caption;
+                }
               }
             }
-          }
-        } catch (e) { /* the files are the point; the labels are a bonus */ }
+          } catch (e) { /* the files are the point; the labels are a bonus */ }
+        }
 
         /* Oldest first within a day, so the order on the page is the order it
            was shot in rather than whatever the bucket felt like. */
@@ -2697,7 +2722,7 @@ export default {
       }
 
       if (request.method === 'POST') {
-        if (!date) return json({ error: 'POST needs a date: /media/YYYY-MM-DD' }, 400, origin);
+        if (!date) return json({ error: `POST needs a date: ${boardMedia ? '/media/board' : '/media'}/YYYY-MM-DD` }, 400, origin);
         const who = await owner();
         if (who === 'locked') return json({ error: 'too many tries — wait five minutes' }, 429, origin, { 'retry-after': '300' });
         if (!who) return json({ error: 'nope' }, 401, origin);
@@ -2705,7 +2730,9 @@ export default {
         /* ---------- POST /media/<date>/<id> {remove:true} — take it down ----------
            A POST rather than a DELETE for the same reason /climb deletes that
            way: one verb is one less thing to get wrong on a phone. */
-        if (parts[2]) {
+        const existingId = mediaParts[1];
+        if (existingId) {
+          if (boardMedia) return json({ error: 'not found' }, 404, origin);
           let body = {};
           try { body = await request.json(); } catch {}
 
@@ -2720,23 +2747,23 @@ export default {
               return json({ error: 'send {"remove":true}, or a route or caption to set' }, 400, origin);
             }
             const r = await stub.fetch(new Request(
-              `https://internal/medialabel/${date}/${encodeURIComponent(parts[2])}`, {
+              `https://internal/medialabel/${date}/${encodeURIComponent(existingId)}`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ route: body.route, caption: body.caption })
               }));
             return json(await r.json(), r.status, origin);
           }
-          const prefix = MEDIA_PREFIX + date + '/' + parts[2];
+          const objectPrefix = MEDIA_PREFIX + date + '/' + existingId;
           /* Keyed by id without the extension, because the page holds the id and
              should not have to know what the phone shot it as. */
-          const page = await env.MEDIA.list({ prefix });
+          const page = await env.MEDIA.list({ prefix: objectPrefix });
           if (!page.objects.length) return json({ error: 'not found' }, 404, origin);
           await env.MEDIA.delete(page.objects.map(o => o.key));
           /* And its label, or a re-upload that happened to draw the same id
              would inherit the name of a photo that no longer exists. */
           await stub.fetch(new Request(
-            `https://internal/medialabel/${date}/${encodeURIComponent(parts[2])}`, {
+            `https://internal/medialabel/${date}/${encodeURIComponent(existingId)}`, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ route: '', caption: '' })
@@ -2744,7 +2771,7 @@ export default {
           return json({ ok: true, removed: page.objects.map(o => o.key) }, 200, origin);
         }
 
-        if (url.searchParams.has('up')) return mediaInPieces(request, env, url, date, origin);
+        if (url.searchParams.has('up')) return mediaInPieces(request, env, url, date, origin, prefix);
 
         /* ---------- POST /media/<date> — the upload ----------
            Raw bytes, with the describing fields in the query string. Not
@@ -2755,6 +2782,7 @@ export default {
         if (!known) {
           return json({ error: 'that file type is not accepted', type, accepted: Object.keys(MEDIA_TYPES) }, 415, origin);
         }
+        if (boardMedia && known[1] !== 'video') return json({ error: 'choose a video for the board climb' }, 415, origin);
         const declared = Number(request.headers.get('content-length') || 0);
         if (declared > MAX_MEDIA_BYTES) {
           return json({ error: `too big — ${Math.round(declared / 1048576)}MB, and the limit is ${MAX_MEDIA_BYTES / 1048576}MB` }, 413, origin);
@@ -2762,6 +2790,8 @@ export default {
         if (!request.body) return json({ error: 'no file in the body' }, 400, origin);
 
         const q = url.searchParams;
+        const target = boardMedia ? boardMediaTarget(q) : null;
+        if (boardMedia && !target) return json({ error: 'choose a board climb and angle' }, 400, origin);
         const [ext, kind] = known;
         const id = mediaId();
         const meta = {
@@ -2769,9 +2799,10 @@ export default {
           name: (q.get('name') || '').slice(0, 160),
           route: (q.get('route') || '').slice(0, 160),
           caption: (q.get('caption') || '').slice(0, 400),
+          ...(target ? { target } : {}),
           at: new Date().toISOString()
         };
-        const key = `${MEDIA_PREFIX}${date}/${id}.${ext}`;
+        const key = `${prefix}${date}/${id}.${ext}`;
         /* Photos are read whole and scrubbed of their camera notes — GPS lives
            there, and /media/file is public for a year (hard rule 1). The page
            scrubs first; this is the second lock, for anything that did not
@@ -2795,7 +2826,7 @@ export default {
           await env.MEDIA.delete(key);
           return json({ error: 'too big' }, 413, origin);
         }
-        return json({ ok: true, ...mediaRecord({ ...put, key, customMetadata: { meta: encodeURIComponent(JSON.stringify(meta)) } }) }, 200, origin);
+        return json({ ok: true, ...mediaRecord({ ...put, key, customMetadata: { meta: encodeURIComponent(JSON.stringify(meta)) } }, prefix) }, 200, origin);
       }
 
       return json({ error: 'method not allowed' }, 405, origin);

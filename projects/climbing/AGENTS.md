@@ -38,11 +38,15 @@ and Tension apps. Rules for it:
 - `board-data.js` and `board-catalogue-*.js` are committed; `.board-venv/` and
   `.board-cache/` are not. The catalogues are megabytes and rebuild only on
   `--catalogue`, deliberately — don't wire them into the weekly sync.
-- It is **deliberately hidden** from the room menus: no room menu entry, no `.jump` link
-  (the front door lists it under Climbing, by Ric's word on 2026-10-16). The way in
-  is the "the woodshed" button under the Climbing footer, or typing `board` on
-  `climbing.html`. Don't "fix" this by promoting it into the nav.
-- Board sessions stay out of the sitewide "latest" banner for the same reason.
+- Boards is a tab in the Climbing section and still answers to `board` in the
+  terminal. It has no sitewide room menu entry or sitewide "latest" items.
+- Climbing home shows the latest session from each board in Board nights
+  (Ric, 2026-12-07). The session and climb names open the corresponding board
+  entries. A session's clips use the same near-viewport loading as outdoor clips.
+- Signed-in owners can upload a video from a selected climb on Boards
+  (Ric, 2026-12-07). The public video is keyed to the board, problem UUID,
+  angle and mirror setting. The Worker stores it under `climb-board/` in R2,
+  separate from the board log sync and the outdoor media index.
 - Board grades are their own scale. Never merge them into the outdoor stats,
   pyramid or ledger — a board V6 and a Red River V6 are unrelated numbers. The
   training page shows board nights under the climbing session they answered, and
