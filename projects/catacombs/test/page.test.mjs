@@ -238,6 +238,16 @@ function pack(reduced = true, model = null, extra = {}) {
   k.P.open('choose'); ok(!svg.hidden && k.el.querySelector('.pp-face').src === 'map/sheet.jpg', 'choosing an entrance keeps the original survey and its connections');
   ok(w.save() === before, 'showing and switching the map changes no game or multiplayer state');
 }
+{
+  const w = C.create(map, { above: true, calm: true, game: 1 }), k = pack(false, w), sheet = k.el.querySelector('.pp-map');
+  k.P.open('map'); k.P.unfoldAt(2); k.P.away();
+  ok(sheet.cls.has('out'), 'putting away the map starts the closing animation');
+  k.P.open(null); // Finish the scheduled close in the pack harness.
+  w.me.level = 1;
+  k.P.open('map');
+  ok(!sheet.cls.has('out') && k.el.querySelector('.pp-low').src === 'map/floor-2.png', 'reopening on floor 2 clears the closing animation');
+  ok(k.P.turn(-1) && sheet.cls.has('flat') && !sheet.cls.has('out') && k.el.querySelector('.pp-rise').style.visibility === '', 'turning back from floor 2 shows the flat floor 1 sheet without the drop');
+}
 // Paper sounds follow the same unfolding clock as the visual hinge angles.
 {
   const k = pack(false); k.P.open('map'); const times = [];

@@ -215,7 +215,7 @@
       rise.style.transform = `translate(${PW / 2 - (lo + hi) / 2}px,${PH / 2 - h / 2}px) scale(${.9 + .1 * k0})`; rise.style.opacity = k0.toFixed(3);
     }
     function flat() { uf = -1; for (const c of cols) c.style.transform = ""; for (const p of lows) p.style.transform = ""; for (const s of el.querySelectorAll(".pp-pan .sh,.pp-pan .shb")) s.style.opacity = 0; rise.style.transform = rise.style.opacity = ""; map.classList.add("flat"); }
-    function unfold() { map.classList.remove("flat", "out"); foldBeat = 0; if (matchMedia("(prefers-reduced-motion:reduce)").matches) { if (hooks.sound) hooks.sound("paper-fold"); return flat(); } uf = 0; fold(0); }
+    function unfold() { map.classList.remove("flat"); foldBeat = 0; if (matchMedia("(prefers-reduced-motion:reduce)").matches) { if (hooks.sound) hooks.sound("paper-fold"); return flat(); } uf = 0; fold(0); }
     for (const e of world.entrances) { const b = document.createElement("button"), [a, d] = onSheet(e.px, e.py); b.className = "pp-way"; b.style.left = a + "px"; b.style.top = d + "px"; b.innerHTML = "<i></i><span></span>"; b.lastChild.textContent = e.name; if (a > PW * .8 || e.id === "catacombes") b.classList.add("left"); b.onclick = () => { if (open === "choose") hooks.enter(e.id); }; $(".pp-ways").append(b); }
     const place = () => { paper.style.transform = `translate(${x}px,${y}px) scale(${z})`; paper.style.setProperty("--k", 1 / Math.pow(z, .8)); };
     function keepIn() { const m = 120; x = Math.min(el.clientWidth - m, Math.max(m - PW * z, x)); y = Math.min(el.clientHeight - m, Math.max(m - PH * z, y)); }
@@ -540,6 +540,8 @@
       bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
       if (what === "map" || what === "choose") {
+        // Reopening on a lower floor skips unfolding, so reset the closing animation here.
+        map.classList.remove("out");
         const VW = el.clientWidth, VH = el.clientHeight; z = Math.min(1.15, Math.max(.34, Math.min(VW * .94 / PW, VH * (what === "choose" ? .74 : .86) / PH))); if (VW < 700) z = .37; x = (VW - PW * z) / 2; if (VW < 700) x = VW / 2 - PW * z * .554; y = (VH - PH * z) / 2 + (what === "choose" ? 14 : 0);
         if (VW < 700 && what === "map" && !world.offMap(world.me)) { z = .75; const [a, b] = spot(world.me); x = VW / 2 - a * z; y = VH / 2 - b * z; }
         inking = false; pen1 = null; penBar();
