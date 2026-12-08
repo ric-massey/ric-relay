@@ -162,6 +162,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 #end{position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;padding:24px}#end.on{opacity:1;pointer-events:auto}#end h2{font-weight:400;font-size:clamp(34px,5vw,56px);margin:0 0 .4em}#end p{color:var(--dim);margin:0 0 1.6em}#end button{background:none;border:1px solid var(--line);min-height:46px;padding:0 22px;cursor:pointer;justify-self:center}
 #say{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 70px));transform:translateX(-50%);max-width:min(90vw,32em);text-align:center;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .35s;white-space:pre-line}
 #say.on{opacity:1}
+#padguide{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:35;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;max-width:min(620px,calc(100vw - 24px));padding:6px 9px;background:#14110e;border:1px solid var(--line);font-size:13px;pointer-events:none}
+#padguide kbd{color:var(--ink);font:inherit;border:1px solid var(--line);padding:0 3px}#padguide span{color:var(--dim);white-space:nowrap}
+#padguide.paper-guide{bottom:auto;top:max(8px,env(safe-area-inset-top))}
+#padguide.entrance-guide{bottom:max(76px,calc(env(safe-area-inset-bottom) + 76px))}
+body.pad-active :focus{outline:2px solid var(--ink);outline-offset:3px}
 /* the wisp holds its light in your eyes (HORROR-2 2b): white, at once, for a moment, not dark */
 #white{position:fixed;inset:0;background:#fffdf4;pointer-events:none;opacity:0;z-index:61}#white.on{animation:white 1.5s ease-out both}@keyframes white{0%,30%{opacity:1}100%{opacity:0}}
 #fade{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity .9s}#fade.on{opacity:1}
@@ -542,6 +547,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="dance" hidden aria-live="polite"><b></b><i><span></span></i><div class="pads"><button data-k="3" aria-label="Left">&#8592;</button><button data-k="0" aria-label="Up">&#8593;</button><button data-k="2" aria-label="Down">&#8595;</button><button data-k="1" aria-label="Right">&#8594;</button></div></div>
 <div id="inside"></div><div id="ride"></div>
 <div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
+<div id="padguide" role="group" aria-label="Controller shortcuts" hidden></div>
 <div id="fade"></div><div id="white" aria-hidden="true"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
@@ -606,14 +612,25 @@ const KEYS0 = { fwd: ["KeyW", "ArrowUp"], back: ["KeyS", "ArrowDown"], left: ["K
   light: ["KeyF", null], use: ["KeyE", null], swing: ["Space", null], pack: ["KeyB", "Tab"], map: ["KeyM", null], chalk: ["KeyQ", null], throw: ["KeyT", null], lay: ["KeyG", null], talk: ["KeyV", null] };
 /* the controller's buttons by their number on the standard layout: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 View,
    9 Start, 10 left stick pressed in (L3), 11 right (R3), 12-15 the D-pad up, down, left, right */
-const PAD0 = { careful: [4, null], run: [10, null], light: [6, null], use: [0, null], swing: [7, null], pack: [3, null], map: [12, 8], chalk: [2, null], throw: [5, null], lay: [13, null], menu: [9, null], talk: [11, null] };
+const PAD0 = { careful: [14, null], run: [10, null], light: [4, null], use: [0, null], swing: [5, null], pack: [3, null], map: [12, 8], chalk: [2, null], throw: [15, null], lay: [13, null], menu: [9, null], talk: [11, null], zoomOut: [6, null], zoomIn: [7, null] };
 const MOUSE0 = { 0: "light", 1: "none", 2: "swing" }, MOUSEDO = ["light", "swing", "use", "pack", "map", "chalk", "throw", "lay", "talk", "none"];
 const SIZES = [[.85, "Small"], [1, "Medium"], [1.2, "Large"], [1.45, "Huge"]];
 const ctl = { keys: JSON.parse(JSON.stringify(KEYS0)), pad: JSON.parse(JSON.stringify(PAD0)), mouse: { ...MOUSE0 }, sticks: "left", steer: "mouse", screen: "auto", walk: "free", size: 1, lefty: false, pos: { tall: {}, wide: {} } };
 const PADS = ["tp", "tm", "tl", "tu", "th", "tq", "tv", "pad"], okCode = c => typeof c === "string" && /^[A-Za-z0-9]{1,24}$/.test(c) && c !== "Escape";
 try { const s = JSON.parse(localStorage.getItem("catacombs:controls")); if (s && typeof s === "object") {
   if (s.keys && typeof s.keys === "object") for (const a in KEYS0) { const k = s.keys[a]; if (Array.isArray(k) && k.length === 2 && k.every(c => c === null || okCode(c))) ctl.keys[a] = k.slice(); }
-  if (s.pad && typeof s.pad === "object") for (const a in PAD0) { const k = s.pad[a]; if (Array.isArray(k) && k.length === 2 && k.every(c => c === null || (Number.isInteger(c) && c >= 0 && c < 16))) ctl.pad[a] = k.slice(); }
+  if (s.pad && typeof s.pad === "object") {
+    // Make room for trigger zoom when loading the old layout, keeping explicitly changed bindings.
+    const old = { careful: 4, light: 6, swing: 7, throw: 5 }, changed = new Set(), taken = new Set();
+    const legacy = !Object.hasOwn(s.pad, "zoomIn") && !Object.hasOwn(s.pad, "zoomOut");
+    for (const a in PAD0) {
+      const k = s.pad[a];
+      if (!Array.isArray(k) || k.length !== 2 || !k.every(c => c === null || (Number.isInteger(c) && c >= 0 && c < 16))) continue;
+      if (legacy && k[0] === old[a] && k[1] === null) continue;
+      ctl.pad[a] = k.slice(); changed.add(a); for (const b of k) if (b !== null) taken.add(b);
+    }
+    for (const a in PAD0) if (!changed.has(a)) ctl.pad[a] = ctl.pad[a].map(b => taken.has(b) ? null : b);
+  }
   if (s.mouse && typeof s.mouse === "object") for (const b in MOUSE0) if (MOUSEDO.includes(s.mouse[b])) ctl.mouse[b] = s.mouse[b];
   if (s.sticks === "right") ctl.sticks = "right";
   if (["mouse", "keys"].includes(s.steer)) ctl.steer = s.steer; if (["auto", "on"].includes(s.screen)) ctl.screen = s.screen;
@@ -626,9 +643,11 @@ const KEYNAME = { Space: "Space", Enter: "Enter", NumpadEnter: "Num Enter", Tab:
   Minus: "−", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Semicolon: ";", Quote: "'", Backquote: "`", Comma: ",", Period: ".", Slash: "/", IntlBackslash: "\\", Delete: "Delete", Insert: "Insert", Home: "Home", End: "End", PageUp: "Page Up", PageDown: "Page Down" };
 const keyName = c => KEYNAME[c] || (/^Key([A-Z])$/.exec(c) || [])[1] || (/^Digit(\d)$/.exec(c) || [])[1] || (/^Numpad(\d)$/.exec(c) ? "Num " + c.slice(6) : c);
 const kn = a => { const k = ctl.keys[a].find(Boolean); return k ? keyName(k) : "—"; };   // an action's first key, for what the page says
-const withKey = s => s && s.replace(/(^|\n)E: /g, "$1" + kn("use") + ": ");   // the prompts were written with E in them
+const withKey = s => s && s.replace(/(^|\n)E: /g, "$1" + (padActive() ? padName("use") || "—" : kn("use")) + ": ");   // the prompts were written with E in them
 const actOf = c => { for (const a in ctl.keys) if (ctl.keys[a].includes(c)) return a; return null; };
 const PADNAME = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192"];
+const padName = a => ctl.pad[a].filter(b => b !== null).map(b => PADNAME[b]).join(" / ");
+const padActive = () => gp.on && gp.at > (mouse.at || 0);
 /* the two kinds of binding, read and shown the same way: two to an action, a box each */
 const BIND = { key: { map: () => ctl.keys, name: keyName, first: "key", wait: "press a key" }, pad: { map: () => ctl.pad, name: c => PADNAME[c], first: "button", wait: "press a button" } };
 const held = a => ctl.keys[a].some(c => c && keys.has(c));
@@ -637,12 +656,13 @@ function doing(a) { const m = ctl.steer === "mouse"; return ({ fwd: ["Forward", 
   run: ["Run", "hold it"], careful: ["Carefully", "hold it: slower, and quiet"], light: ["Light", "off or on, or a candle or lantern lit again"], use: ["Use", "climb a shaft, back out, pick something up, search, or talk"],
   swing: ["Swing", "whatever you carry, or your fists; a gun is raised and fires down the line ahead"], pack: ["Pack", "your map, notebook, sketchbook, matches, kit, chalk and lights"], map: ["Map", "open it, or put it away"],
   chalk: ["Chalk", "the mark you picked in the pack, on the wall ahead or the floor"], throw: ["Throw", "a bottle, tin, skull or bone where you look, to make a noise there"], lay: ["Lay down", "a bone, skull, tin or bottle at your feet, pointing the way you face"],
-  talk: ["Talk", "hold it, in a server: the people near you hear you (Settings: Voice chat)"], menu: ["Menu", "and back out of it"], none: ["Nothing", ""] })[a]; }
+  talk: ["Talk", "hold it, in a server: the people near you hear you (Settings: Voice chat)"], menu: ["Menu", "and back out of it"],
+  zoomIn: ["Zoom in", "hold it to bring the cave or map closer"], zoomOut: ["Zoom out", "hold it to see more of the cave or map"], none: ["Nothing", ""] })[a]; }
 const KGROUPS = [["Moving", ["fwd", "back", "left", "right", "run", "careful"]], ["Doing", ["light", "use", "swing", "pack", "map", "chalk", "throw", "lay"]], ["Voice", ["talk"]]];
-const PGROUPS = [["Moving", ["run", "careful"]], ["Doing", ["light", "use", "swing", "pack", "map", "chalk", "throw", "lay", "menu"]], ["Voice", ["talk"]]];
+const PGROUPS = [["Moving", ["run", "careful"]], ["Doing", ["light", "use", "swing", "pack", "map", "chalk", "throw", "lay", "menu"]], ["Zoom", ["zoomIn", "zoomOut"]], ["Voice", ["talk"]]];
 /* a binding page's rows: an action, and its two boxes */
-const binds = (dev, groups) => groups.map(([g, L]) => `<h4 class="kgroup">${g}</h4>` + L.map(a => { const [n, d] = doing(a), note = dev === "pad" && a === "run" ? `or push the ${ctl.sticks} stick all the way` : d;
-  return `<div class="krow"><span>${n}${note ? `<small>${note}</small>` : ""}</span>${box(dev, a, 0, n)}${box(dev, a, 1, n)}</div>`; }).join("")).join("");
+const binds = (dev, groups) => groups.map(([g, L]) => `<h4 class="kgroup">${g}</h4>` + L.map(a => { const [n, d] = doing(a);
+  return `<div class="krow"><span>${n}${d ? `<small>${d}</small>` : ""}</span>${box(dev, a, 0, n)}${box(dev, a, 1, n)}</div>`; }).join("")).join("");
 function box(dev, a, i, n) { const B = BIND[dev], c = B.map()[a][i], w = listen && listen.dev === dev && listen.a === a && listen.i === i, has = c !== null && c !== undefined;
   return `<button class="kbox${w ? " wait" : has ? "" : " none"}" data-dev="${dev}" data-key="${a}" data-i="${i}" data-f="${dev}-${a}-${i}" aria-label="${n}, ${i ? "second" : "first"} ${B.first}: ${w ? B.wait : has ? esc(B.name(c)) : "none"}">${w ? B.wait : has ? esc(B.name(c)) : "\u2014"}</button>`; }
 /* a binding taken: from whichever action had it, which is said; null takes it off */
@@ -680,7 +700,7 @@ function paintCtl() {
     : `<div class="gpstat" id="gpstat"></div>` + rowOf("Sticks", ctl.sticks === "left" ? "walk with the left, look with the right" : "walk with the right, look with the left", seg("sticks", [["left", "Walk left"], ["right", "Walk right"]], ctl.sticks))
       + `<p class="khint${kmsg ? " said" : ""}" role="status">${esc(kmsg || "Choose a box, then press the button you want on the controller. Esc leaves it as it was; Backspace takes it off.")}</p>`
       + binds("pad", PGROUPS)
-      + `<h4 class="kgroup">Always</h4><div class="krow"><span>In a menu or the pack<small>move, choose, go back</small></span><span class="kfix">D-pad \u00b7 A \u00b7 B</span></div><div class="krow"><span>Walking<small>push it all the way to run</small></span><span class="kfix">${ctl.sticks === "left" ? "Left" : "Right"} stick</span></div><div class="krow"><span>Looking<small>let go and you face where you walk</small></span><span class="kfix">${ctl.sticks === "left" ? "Right" : "Left"} stick</span></div>`
+      + `<h4 class="kgroup">Always</h4><div class="krow"><span>In a menu or the pack<small>move, choose, go back</small></span><span class="kfix">D-pad \u00b7 A \u00b7 B</span></div><div class="krow"><span>Walking</span><span class="kfix">${ctl.sticks === "left" ? "Left" : "Right"} stick</span></div><div class="krow"><span>Looking<small>or move the open map</small></span><span class="kfix">${ctl.sticks === "left" ? "Right" : "Left"} stick</span></div>`
       + `<div class="kfoot"><button id="preset" data-f="preset">Put every button back</button></div>`;
   padStatus(true);
   if (f) { const b = el.querySelector(`[data-f="${f}"]`) || $("sctl").querySelector(`[data-f="${f}"]`); if (b && b.focus) b.focus(); }
@@ -878,12 +898,13 @@ let state = "title", at = null, t0 = 0, clock = 0, sayT = 0, acc = 0, wasOff = f
 const keys = new Set(), mouse = { x: innerWidth * .68, y: innerHeight * .44, used: false, a: world.me.look }, L = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, Rr = { id: null, x: 0, y: 0, a: null };
 let kA = world.me.look || 0, kAt = 0;   // where he faces when turning with the keys (Controls → Keys → Turn with); the page's, never the world's
 const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on"); sayT = n; };
-function buttons() { if (arranging) return; const on = touch && state === "play" && !papers.showing && !world.me.out; if (ctl.walk === "fixed") { const p = $("pad"); if (p.hidden === on) { p.hidden = !on; if (on) place(); } } else if (L.id === null) $("pad").hidden = true; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); $("tv").hidden = !(on && voice && net && net.role && set.voice === "push"); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
+function buttons() { if (arranging) return; const on = touch && state === "play" && !papers.showing && !world.me.out && !world.me.dead; if (ctl.walk === "fixed") { const p = $("pad"); if (p.hidden === on) { p.hidden = !on; if (on) place(); } } else if (L.id === null) $("pad").hidden = true; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); $("tv").hidden = !(on && voice && net && net.role && set.voice === "push"); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 /* a phone, or a screen turned on its side too short for both: the menu, or the page it opens, one at a time */
 const narrow = () => innerWidth <= 760 || innerHeight <= 560;
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
   hush(); state = s; try { if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(s)); } catch (e) { oops(e); }   /* the music never stops a screen changing */ if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
+  if (s === "title" || s === "multi") view.clearBlood();
   $("title").hidden = s !== "title"; $("multi").hidden = s !== "multi"; $("pause").hidden = s !== "pause" && s !== "menu"; document.body.classList.toggle("in", s === "play"); keys.clear(); L.id = Rr.id = null; L.dx = L.dy = 0; Rr.a = null; if (s !== "play" && s !== "choose" && papers.showing) papers.open(null); if (s !== "prize" && s !== "play" && s !== "choose" && screens.showing) { afterCrown = null; screens.away(); }
   if (arranging) arrange(false); if (s !== "pause" && s !== "menu") shut(); else if (!$("pause").classList.contains("open")) shut(); if (s === "play") kA = world.me.look || 0;
   $("ptitle").textContent = s === "menu" ? "Before you go in" : "Menu"; $("pnote").hidden = s === "menu"; $("res").textContent = s === "menu" ? "Back" : "Go on"; $("quit").hidden = s === "menu"; if (s === "pause" || s === "menu") $("res").focus(); else if (s === "play") document.activeElement && document.activeElement.blur(); t0 = 0; buttons();
@@ -949,7 +970,8 @@ function paintDress() {
     if (sw.querySelectorAll("button").length !== W[parts[i]].length) W[parts[i]].forEach(([name, c], k) => { const b = document.createElement("button"); b.type = "button"; b.style.setProperty("--c", `rgb(${c[1].join(",")})`); b.setAttribute("aria-label", `${what}: ${name}`); b.title = name; b.onclick = () => { dress[i] = k; try { localStorage.setItem("catacombs:dress", JSON.stringify(dress)); } catch (e) {} paintDress(); }; sw.append(b); });
     sw.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === dress[i] ? "true" : "false")); f.querySelector("legend span").textContent = "· " + W[parts[i]][dress[i]][0];
   });
-  const a = mlook, pic = manPaint.person({ ...world.me, dress, look: a, body: a, face: a, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, climb: 0, prone: 0, swing: 0, swap: 0, hp: 1, lit: true, hold: "torch", arm: null, crawl: false, squeeze: false, search: 0, into: null }, world.RULES, 0, 1);
+  // The outfit preview stands on its own. The last player may have died while holding the map or pack.
+  const a = mlook, pic = manPaint.person({ dress, look: a, body: a, face: a, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, hp: 1, lit: true, hold: "torch" }, world.RULES, 0, 1);
   const c = $("mman").getContext("2d"); c.clearRect(0, 0, 30, 30); c.drawImage(pic, 13, 13, 30, 30, 0, 0, 30, 30);   // the middle of the painter, where he is
 }
 function paintMulti() {
@@ -1082,9 +1104,36 @@ addEventListener("click", e => { if (arranging && e.target && e.target.closest &
    the pack, a paper, the bottles) it moves the keyboard's focus to the nearest thing that way, A presses it and B is
    Esc, so a controller presses the same buttons a mouse would and there is no second copy of any screen. */
 const GPNAMES = { 0: "A", 1: "B", 2: "X", 3: "Y", 4: "LB", 5: "RB", 6: "LT", 7: "RT", 8: "View", 9: "Start", 10: "L stick", 11: "R stick", 12: "Up", 13: "Down", 14: "Left", 15: "Right" };
+const padGuide = $("padguide"); let lastGuide = "";
+function paintPadGuide() {
+  const active = padActive(), paper = papers.showing, map = paper === "map" || paper === "choose";
+  const binding = (a, label) => [padName(a), label];
+  const zoom = [binding("zoomIn", "Zoom in"), binding("zoomOut", "Zoom out")];
+  const menu = [["D-pad", "Move"], ["A", "Select"], ["B", "Back"]];
+  const playing = state === "play" && !world.me.dead && !world.me.out;
+  let guide = [];
+  if (active && !arranging && !listen) {
+    if (map && !screens.showing) {
+      guide = [[ctl.sticks === "left" ? "Right stick" : "Left stick", "Pan"], ...zoom];
+      if (paper === "map") guide.push(["← / →", "Floors"], ["B", "Put away"]);
+      else guide.push(...menu);
+    } else if (layer()) {
+      guide = (state === "title" || state === "end") && !screens.showing ? menu.slice(0, 2) : menu;
+    } else if (playing) {
+      guide = [binding("use", "Use"), binding("light", "Light"), binding("swing", world.RULES.arms[world.me.arm]?.gun ? "Fire" : "Swing"),
+        binding("pack", "Pack"), binding("map", "Map"), binding("run", "Sprint"), ...zoom, [padName("menu") || "Start", "Menu"]];
+    }
+  }
+  const html = guide.filter(([button]) => button).map(([button, label]) => `<span><kbd>${button}</kbd> ${label}</span>`).join("");
+  if (html !== lastGuide) { lastGuide = html; padGuide.innerHTML = html; }
+  padGuide.hidden = !html;
+  padGuide.classList.toggle("paper-guide", !!paper && paper !== "choose" && !screens.showing);
+  padGuide.classList.toggle("entrance-guide", paper === "choose" && !screens.showing);
+  document.body.classList.toggle("pad-active", active);
+}
 function readPad(dt) {
   let g = null; try { if (typeof navigator !== "undefined" && navigator.getGamepads) for (const q of navigator.getGamepads() || []) if (q && q.connected !== false && q.buttons && q.axes) { g = q; break; } } catch (e) {}
-  if (!g) { if (gp.on) { gp.on = false; gp.n = 0; gp.look = null; gp.was = new Set(); gp.held = []; } return; }
+  if (!g) { if (gp.on) { gp.on = false; gp.n = 0; gp.look = null; gp.at = -1e9; gp.was = new Set(); gp.held = []; if (gp.talk) { gp.talk = false; talkKey(false); } } return; }
   gp.on = true; gp.name = String(g.id || "").replace(/\s*\(.*$/, "").trim() || "A controller";
   const btn = i => { const b = g.buttons[i]; return !!b && (b.pressed || b.value > .5); }, ax = i => { const v = g.axes[i]; return typeof v === "number" && isFinite(v) ? v : 0; };
   const W = ctl.sticks === "left" ? 0 : 2, Lk = 2 - W, on = a => ctl.pad[a].some(b => b !== null && btn(b));
@@ -1099,22 +1148,34 @@ function readPad(dt) {
   if (listen || arranging) return;
   const hit = a => ctl.pad[a].some(b => b !== null && edge(b));
   const moved = edge(12) || edge("u") ? 0 : edge(15) || edge("r") ? 1 : edge(13) || edge("d") ? 2 : edge(14) || edge("l") ? 3 : -1;
-  if (state === "play" && !screens.showing && pick.hidden && (!papers.showing || papers.showing === "map")) {
-    const dancing = myDance() && !papers.showing;   // dancing, the D-pad and the stick are her steps
+  const zoom = Number(on("zoomIn")) - Number(on("zoomOut"));
+  if (!screens.showing && (papers.showing === "map" || papers.showing === "choose")) {
+    const pan = gp.look === null ? 0 : dt * 420;
+    if (pan || zoom) papers.moveMap(rx * pan, ry * pan, Math.exp(zoom * dt * 1.6));
+    if (papers.showing === "map") {
+      if (edge(1) || hit("menu") || hit("pack") || hit("map")) return papers.away();
+      if (moved === 1 || moved === 3) { papers.turn(moved === 1 ? 1 : -1); return; }
+      if (moved >= 0) nav(moved); if (edge(0)) press();
+      return;
+    }
+  }
+  if (state === "play" && !world.me.dead && !world.me.out && !screens.showing && pick.hidden && dialer.hidden && !papers.showing) {
+    if (zoom) { set.across = Math.max(5, Math.min(17, set.across - zoom * dt * 8)); $("across").value = set.across; }
+    const dancing = myDance();   // dancing, the D-pad and the stick are her steps
     if (dancing && moved >= 0) act("step", [moved]);
     const now = a => ctl.pad[a].some(b => b !== null && !(dancing && b >= 12) && edge(b));
-    if (!papers.showing) { if (now("use")) use(); if (now("swing")) swing(); if (now("light")) lamp(); if (now("chalk")) chalk(); if (now("throw")) throwOne(); if (now("lay")) layOne(); }
+    if (now("use")) use(); if (now("swing")) swing(); if (now("light")) lamp(); if (now("chalk")) chalk(); if (now("throw")) throwOne(); if (now("lay")) layOne();
     if (now("pack")) pull(); if (now("map")) mapKey();
-    if (now("menu") || (papers.showing && edge(1)) || (!ctl.pad.menu.some(b => b !== null) && edge(9))) back();   // with nothing bound to it, Start still opens the menu
+    if (now("menu") || (!padName("menu") && edge(9))) back();   // with nothing bound to it, Start still opens the menu
     return; }
   if (edge(9) || edge(1) || hit("menu")) return back();
   if (state === "play" && papers.showing && (hit("pack") || hit("map"))) return hit("pack") ? pull() : mapKey();
   if (moved >= 0) nav(moved); if (edge(0)) press();
 }
 /* the screen on top, where the controller's focus moves */
-function layer() { if (screens.showing) return $("crown"); if (papers.showing) return $("papers"); if (!pick.hidden) return pick; if (!$("end").hidden) return $("end");
+function layer() { if (screens.showing) return $("crown"); if (papers.showing) return $("papers"); if (!pick.hidden) return pick; if (!dialer.hidden) return dialer; if (!$("end").hidden) return $("end");
   for (const id of ["pause", "multi", "title"]) if (!$(id).hidden) return $(id); return null; }
-const reachable = root => [...root.querySelectorAll("button,a[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter(el => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+const reachable = root => [...root.querySelectorAll("button,a[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter(el => !el.disabled && !(el.classList.contains("pp-way") && el.tabIndex < 0) && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
 function nav(dir) { const root = layer(); if (!root) return; const L = reachable(root); if (!L.length) return; const cur = document.activeElement;
   if (!L.includes(cur)) return L[0].focus();
   if ((dir === 1 || dir === 3) && cur.type === "range") { const s = +cur.step || 1; cur.value = Math.min(+cur.max, Math.max(+cur.min, +cur.value + (dir === 1 ? s : -s))); cur.dispatchEvent(new Event("input", { bubbles: true })); return; }
@@ -1127,7 +1188,7 @@ function press() { const root = layer(), cur = document.activeElement; if (!root
   if (cur.tagName === "INPUT" && (cur.type === "text" || cur.type === "password" || cur.type === "number")) return cur.focus(); cur.click(); }
 place();
 /* Esc, or B or Start on a controller: put away what is open, or go one screen back */
-function back() { if (arranging) return arrange(false); if (screens.showing) screens.away(); else if (papers.showing) papers.away(); else if (state === "play") go("pause"); else if (state === "pause" || state === "menu") { if ($("pause").classList.contains("open") && narrow()) return shut(); if (state === "pause") go("play"); else go("title"); } else if (state === "multi") { net.look(false); go("title"); } }
+function back() { if (arranging) return arrange(false); if (screens.showing) screens.away(); else if (papers.showing) papers.away(); else if (!pick.hidden) drink(2); else if (!dialer.hidden) asked(false); else if (state === "play") go("pause"); else if (state === "pause" || state === "menu") { if ($("pause").classList.contains("open") && narrow()) return shut(); if (state === "pause") go("play"); else go("title"); } else if (state === "multi") $("mback").click(); }
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT";
   if (e.code === "Escape") { if (e.repeat) return; back(); e.preventDefault(); return; }
@@ -1174,7 +1235,10 @@ function input() {
      the screen"), replacing the screen's left and right; the screen's y points down, so his right is facing + 90° */
   if (fwd || side) { const a = mouse.a; mx = Math.cos(a) * fwd - Math.sin(a) * side; my = Math.sin(a) * fwd + Math.cos(a) * side; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } } }
   // a controller: the left stick as the walking thumb, the right as the looking one, and the mouse put aside while it is in use
-  if (gp.on && gp.at > (mouse.at || 0)) { if (gp.n) { mx = gp.mx / gp.n; my = gp.my / gp.n; pace = gp.n > .93 ? "hurry" : gp.n < .45 ? "careful" : "walk"; } if (gp.run) pace = "hurry"; if (gp.careful) pace = "careful"; look = gp.look != null ? gp.look : ctl.steer === "keys" ? look : null; }
+  if (padActive()) {
+    if (gp.n) { mx = gp.mx / gp.n; my = gp.my / gp.n; pace = gp.careful ? "careful" : gp.run ? "hurry" : gp.n < .45 ? "careful" : "walk"; }
+    look = gp.look != null ? gp.look : ctl.steer === "keys" ? look : null;
+  }
   if (L.id !== null) { const n = Math.hypot(L.dx, L.dy); if (n > .15) { mx = L.dx / n; my = L.dy / n; pace = n > 1.35 ? "hurry" : n < .5 ? "careful" : "walk"; } }
   if (Rr.a !== null) look = Rr.a;
   return { mx, my, look, pace };
@@ -1218,13 +1282,19 @@ function frame(now) {
       else if ((e.type === "cup" || e.type === "crutch") && mine) view.twin({ ...e, what: "beg" }); }
     if (e.who !== world.me.id) continue;
     if (e.type === "hurt") { view.splash(e.share); if (papers.showing && papers.showing !== "choose") papers.open(null); }
-    else if (e.type === "killed") { if (state === "pause") go("play"); $("overby").textContent = killedBy(e.by); $("over").classList.add("on"); buttons(); }
+    else if (e.type === "killed") {
+      if (papers.showing && papers.showing !== "choose") papers.open(null);
+      if (screens.showing && (state === "play" || state === "pause")) { afterCrown = null; screens.away(); }
+      bottles(false); asked(false);
+      if (state === "pause") go("play");
+      $("overby").textContent = killedBy(e.by); $("over").classList.add("on"); buttons();
+    }
     else if (e.type === "flat") say("The light goes out. The batteries are dead.", 4);
     else if (e.type === "dust") { screens.dust(); if (e.shake) { document.body.classList.remove("rumble"); void document.body.offsetWidth; document.body.classList.add("rumble"); setTimeout(() => document.body.classList.remove("rumble"), 1600); } }
     else if (e.type === "plaquetrap") { if (screens.showing === "plaque") screens.away(); papers.open(null); }
     else if (e.type === "skulltrap") { if (screens.showing === "wall") screens.away(); papers.open(null); say("Three skeletons tear out of the wall!", 4); }
     else if (e.type === "closeup") closeups.play(e.n);
-    else if (e.type === "in") { closeups.load(); view.snap(); }
+    else if (e.type === "in") { view.clearBlood(); closeups.load(); view.snap(); }
     else if (e.type === "voisin") bottles(true);
     else if (e.type === "voisinback") bottles(false);
     else if (e.type === "dial") { say(`No. ${e.num}. ${e.name}. You wind the crank.`, 4); asked(true); }
@@ -1301,14 +1371,14 @@ function frame(now) {
     else if (e.type === "end") theEnd();
     else if (e.type === "searching") { hush(); papers.open("search"); buttons(); }
     else if (e.type === "got") { if (papers.showing === "search" || papers.showing === "pack") papers.fill(); if (world.RULES.tucked.includes(e.what)) papers.tell("Tucked in your notebook."); buttons(); }
-    else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); const ask = died ? "Choose where to go in again." : "You're out. Choose where to go back in."; if (state !== "title") { if (net && net.role) prizeMenu(ask); else choose(ask); } $("fade").classList.remove("on"); }, died ? 300 : 700); }
+    else if (e.type === "out" && e.how !== "quit") { const died = e.how === "died"; view.clearBlood(); $("fade").classList.add("on"); hush(); setTimeout(() => { $("over").classList.remove("on"); const ask = died ? "Choose where to go in again." : "You're out. Choose where to go back in."; if (state !== "title") { if (net && net.role) prizeMenu(ask); else choose(ask); } $("fade").classList.remove("on"); }, died ? 300 : 700); }
     // the King's Crown (crown.js)
     else if (e.type === "decoded") say("Every shape read. The note's line goes on the confession.", 4);
     else if (e.type === "confession" && !screens.showing) say("A line comes up on the confession.", 3);
     else if (e.type === "lined") say("It settles into place. The red lines cross at one spot on floor 2.", 5);
     else if (e.type === "fitted") buttons();
   }
-  papers.tick(dt); monsters(dt);
+  papers.tick(dt); monsters(dt); paintPadGuide();
   // the crown is out: everybody on it gets the archivist's last letter and the award (Settled 2026-12-02)
   { const won = world.crown && world.crown.state.won; if (!won) awarded = false; else if (!awarded && won.all.includes(world.me.id) && !screens.showing && ["play", "choose", "prize"].includes(state)) { awarded = true; const was = state === "prize" ? afterCrown : null; afterCrown = was; if (papers.showing && state !== "choose") papers.open(null); screens.show("award", won); } }
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
@@ -1330,7 +1400,11 @@ function frame(now) {
     try { at = view.draw(clock, dt); windBar(world.me); } finally { if (ahead) for (const f in was) world.me[f] = was[f]; } }
   if (state !== "play") return; const p = world.me, o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null;   // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
   const off = world.offMap(p); if (off && !wasOff && !papers.showing) say("These tunnels aren't on the map.", 4); wasOff = off;
-  played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) { packAsk++; say(touch ? "Tap Pack to open your backpack: your map, notebook and first aid kit are in it." : `Press ${kn("pack")} to open your backpack: your map, notebook and first aid kit are in it.`, 6); }
+  played += dt; if (!packed && packAsk < 3 && sayT <= 0 && !papers.showing && !p.dead && played > 6 + packAsk * 45) {
+    const controller = padActive(), packButton = controller ? padName("pack") : ctl.keys.pack.some(Boolean) && kn("pack");
+    const hint = controller && packButton ? "Press " + packButton : touch ? "Tap Pack" : packButton && "Press " + packButton;
+    if (hint) { packAsk++; say(`${hint} to open your backpack. Your map, notebook and first aid kit are in it.`, 6); }
+  }
   const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);
   $("tu").hidden = !(touch && (o || cata));
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $("say").classList.remove("on"); }

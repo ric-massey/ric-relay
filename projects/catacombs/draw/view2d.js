@@ -435,6 +435,8 @@ void main(){
     }
     /* Nobody is told how hurt they are. It runs down over their eyes, on the same grid as everything else. */
     const runs = []; let due = 0;
+    // The cave is no longer drawn while choosing a way back in. Clear the last frame as well as its streaks.
+    function clearBlood() { runs.length = 0; due = 0; ctx.clearRect(0, 0, over.width, over.height); }
     function splash(share) { const n = 5 + Math.round(share * 30); for (let i = 0; i < n; i++) { const e = Math.random(), side = e < .36 ? Math.random() * .22 : e > .64 ? 1 - Math.random() * .22 : Math.random(); runs.push({ u: side, y: 0, v: 16 + Math.random() * 60, w: 1 + Math.floor(Math.random() * Math.random() * 4), len: (.12 + Math.random() * Math.random() * .75) * (.45 + share), age: -Math.random() * .5, hold: 5 + Math.random() * 7, s: Math.random() * 1e6 | 0 }); } }
     /* ?debug (2026-12-02, Ric: "when I spawn in I get a guy which follows what I do but doesn't move"): every figure
        drawn in your shape this frame, numbered on screen and listed in the corner with where the rules have it. A copy of
@@ -458,7 +460,7 @@ void main(){
       dbgEl.textContent = `debug: ${world.players.length} player(s) in the world, floor ${p.level + 1}\n` + rows.join("\n");
     }
     function running(p, dt, W, H, t) {
-      if (p.out) { runs.length = 0; return; }
+      if (p.out) return;
       due -= dt * p.bleed * (1 + (1 - p.hp) * 2); if (p.bleed > .04 && due <= 0) { due = .8 + Math.random() * 1.2; const side = Math.random(); runs.push({ u: side < .5 ? side * .5 : 1 - (side - .5) * .5, y: 0, v: 10 + Math.random() * 26, w: 1 + (Math.random() < .3), len: .06 + Math.random() * .4 * (1.2 - p.hp), age: 0, hold: 4 + Math.random() * 5, s: Math.random() * 1e6 | 0 }); }
       const base = Math.max(0, 1 - p.hp - .1);                                  // a rim that closes in while he is badly hurt
       if (base > 0) { const d = Math.ceil(Math.min(W, H) * .10 * base * (1 + .06 * Math.sin(t * 2.6))); ctx.fillStyle = "rgb(52,6,6)"; for (let x = 0; x < W; x += 1) { const n = d * (.35 + .75 * h1(x >> 1, 3)) | 0; if (n) { ctx.globalAlpha = .62; ctx.fillRect(x, 0, 1, n); ctx.fillRect(x, H - (n * .6 | 0), 1, n); } } for (let y = 0; y < H; y++) { const n = d * (.35 + .75 * h1(y >> 1, 9)) | 0; if (n) { ctx.fillRect(0, y, n, 1); ctx.fillRect(W - n, y, n, 1); } } ctx.globalAlpha = 1; }
@@ -643,7 +645,7 @@ void main(){
       if (root.catacombsDig) root.catacombsDig(world, p, sh2 ? [[sh2.to, sh2.x, sh2.y]] : []); else { l.ahead(p.x, p.y); if (sh2) world.levels[sh2.to].ahead(sh2.x, sh2.y, 1); }
       return { px, sx: innerWidth / 2 + (p.x - cam.x) * px, sy: innerHeight / 2 + (p.y - cam.y) * px };
     }
-    return { draw, cam, splash, twin, toScreen: (x, y) => [innerWidth / 2 + (x - cam.x) * lastPx, innerHeight / 2 + (y - cam.y) * lastPx], hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
+    return { draw, cam, splash, clearBlood, twin, toScreen: (x, y) => [innerWidth / 2 + (x - cam.x) * lastPx, innerHeight / 2 + (y - cam.y) * lastPx], hideTags() { for (const e of tags.values()) e.remove(); tags.clear(); }, error: () => gl.getError(), snap(p = world.me) { cam.x = p.x; cam.y = p.y; } };
   }
   root.CatacombsView2D = View;
 })(self);

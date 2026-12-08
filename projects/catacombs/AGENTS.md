@@ -181,6 +181,10 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Facing the mouse is the default, and the mouse is followed even when turning with the keys** (Ric, 2026-12-06:
   "Make sure to keep following the mouse"): don't make a mode that stops it.
 - Esc, the bottles' 1 2 3, and a controller's D-pad, A and B in menus are fixed, so nobody binds their way out of a menu.
+- **Controller sprint requires holding the sprint binding** (L3 by default, 2026-12-07). The stick at full tilt walks.
+  RT zooms in and LT zooms out by default, both in the cave and on the paper map. The controller guide shows the active bindings.
+- **Blood streaks end with the descent, and the appearance preview uses a standing pose of its own** (2026-12-07).
+  The cave stops drawing at the surface, so clear the streaks when leaving and entering. Keep the preview independent of the last player's pose.
 - On a screen under 760 px wide or 560 px tall, Settings and Controls replace the menu (`#pause.open`); keep that.
 
 ## Sound (README, "Making and checking sounds")

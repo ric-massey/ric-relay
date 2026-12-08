@@ -1672,17 +1672,18 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
   one keeps its place as a share of the screen, separately for the phone held upright and on its side, and an
   undragged one sits where the stylesheet puts it. Nothing is ever placed half off the screen. The walking stick now
   has a knob that follows the thumb. On a short screen Chalk sits beside Swing: on its side it used to cover Light.
-- **Controller.** A gamepad on the standard layout, read once a frame (`readPad`). The left stick walks (all the way
-  runs) and the right looks, or the other way round (**Sticks**); every button can be changed as the keys can: press
-  A on a box, then the button you want. Defaults: A use, RT swing, LT light, Y pack, X chalk, RB throw, D-pad down lay,
-  D-pad up or View map, Start menu, LB carefully, L3 (the left stick pressed in) run. In every menu, the pack, a paper or the bottles,
-  the D-pad or stick moves the keyboard's focus to the nearest thing that way, A presses it and B is Esc; those three
-  stay put whatever is bound, so nobody binds their way out of a menu, and with nothing bound to the menu Start still
-  opens it. The tab names the controller and what is being pressed; the browser shows none until a button has been
-  pressed. Moving the mouse takes the facing back from a controller.
+- **Controller.** The left stick walks and the right stick looks by default, with a **Sticks** option to swap them.
+  Hold **L3** (press the left stick in) to sprint (Ric, 2026-12-07). Full tilt walks, and small movements are careful.
+  **RT** zooms in and **LT** zooms out in the cave and on the carried and entrance maps. On a map the look stick pans,
+  and the carried map turns a floor with D-pad left or right. The on-screen button guide changes with the screen and
+  shows the current bindings. In menus and the pack, D-pad or the movement stick moves focus, A selects, and B goes back.
+  Other gameplay defaults are A use, RB swing, LB light, Y pack, X chalk, D-pad right throw, down lay, left carefully,
+  up or View map, Start menu, and R3 talk. To change a button, press A on its Controls box, then press the button you want.
+  Old defaults move to make room for zoom, and custom bindings take priority when they use the same buttons.
+  The browser detects a controller after its first button press. Moving the mouse takes facing back from the controller.
 
-`test/page.test.mjs` holds a moved key working where it went and not where it was, turning with the keys without
-walking, wrongly saved controls being ignored, and a moved controller button.
+`test/page.test.mjs` checks changed bindings, turning with the keys, L3 sprint, the trigger zoom ranges, and controller
+navigation on the carried map.
 
 ## Sound
 
@@ -2196,6 +2197,10 @@ winning where the passes differ. Its "As built" says what was measured and what 
   `index.html`; with nothing named it says *Something down here had you.* **Anything new that can kill passes its own
   `by` and gets a line in `KILLED`**: `test/page.test.mjs` reads every `hurt` and `blow` in the rules and fails on one
   that names nothing or a name with no words.
+- **The next descent starts with a clear screen** (2026-12-07, Ric reported blood staying through respawn).
+  The renderer clears its blood and the last overlay frame at the surface and on entry. A fatal hit closes the map
+  and pack, and the outfit preview always draws its own standing figure, so going back to change clothes cannot
+  inherit the map or rummaging pose from the last life.
 - **The dead leave what they carried where they fell** (Ric, 2026-12-05: "make it so the flashlight is an item so when
   someone diees they can go loot their stuff and take the flashlight from them"). `leaveAll` in `rules/core.js` lays
   everything in his pack on the floor where he dies, his flashlight with it, switched off with what its batteries had

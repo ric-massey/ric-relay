@@ -226,6 +226,14 @@
     hold.onpointerup = hold.onpointercancel = e => { if (pen1 && pen1.id === e.pointerId) penStop(); P.delete(e.pointerId); };
     hold.addEventListener("contextmenu", e => { if (inking) e.preventDefault(); });
     function zoom(px, py, k) { const R = el.getBoundingClientRect(); px -= R.left; py -= R.top; const o = z;   /* the papers may share the screen with a letter (body.reading), so the map is placed in their own box */ z = Math.max(.22, Math.min(3.2, z * k)); x = px - (px - x) * z / o; y = py - (py - y) * z / o; keepIn(); place(); }
+    function moveMap(dx, dy, factor) {
+      if (open !== "map" && open !== "choose") return;
+      x += dx; y += dy;
+      if (factor !== 1) {
+        const r = el.getBoundingClientRect();
+        zoom(r.left + r.width / 2, r.top + r.height / 2, factor);
+      } else { keepIn(); place(); }
+    }
     hold.addEventListener("wheel", e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
@@ -736,7 +744,7 @@
       }
       return play;
     })();
-    return { redOne, open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
+    return { redOne, open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, moveMap, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
   }
   Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)
   root.CatacombsPapers = Papers;

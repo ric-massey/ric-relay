@@ -19,16 +19,18 @@ function El() {
   return e;
 }
 function page(realScreens = false, opt = {}) {
-  const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks, draws = 0;
+  const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks, draws = 0, blood = 0;
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
+  for (const id of ['bottles', 'dialer', 'end']) $(id).hidden = true;
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
-  const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {} };
+  const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {},
+    moveMap: (...args) => calls.push(['moveMap', ...args]), turn: dir => calls.push(['turn', dir]) };
   let crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
   const screenRoot = {}; if (realScreens) new Function('self', 'document', readFileSync(at('draw/crown.js'), 'utf8'))(screenRoot, document);
   const env = { performance: { now: () => now }, document, location: { search: '' }, matchMedia: () => ({ matches: false }), localStorage: { getItem: k => (opt.store || {})[k] ?? null, setItem: (k, v) => { if (opt.store) opt.store[k] = v; } }, navigator: opt.navigator, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
-    CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() {}, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
+    CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() { blood++; }, clearBlood() { blood = 0; }, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
     CatacombsCrownScreens: (el, h) => { if (realScreens) crownScreens = screenRoot.CatacombsCrownScreens(el, h); return crownScreens; } };
   const src = [...readFileSync(at('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('CatacombsPapers'));
   new Function(...Object.keys(env), src)(...Object.values(env));
@@ -38,7 +40,7 @@ function page(realScreens = false, opt = {}) {
   const key = code => { let kept = true; on.keydown.forEach(f => f({ code, target: {}, preventDefault() { kept = false; } })); return kept; }, keyUp = code => (on.keyup || []).forEach(f => f({ code }));
   const lands = type => { if (type === 'touch') (on.touchstart || []).forEach(f => f({ target: {} })); (on.pointerdown || []).forEach(f => f({ pointerType: type === 'tap' ? 'mouse' : type, target: {}, preventDefault() {} })); };
   const finger = () => (on.touchstart || []).forEach(f => f({ target: {} }));
-  return { draws: () => draws, screens: crownScreens, body: document.body, finger, lands, key, keyUp, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
+  return { draws: () => draws, blood: () => blood, screens: crownScreens, body: document.body, finger, lands, key, keyUp, useKit: t => hooks.use(t), $, run, enter, calls, papers, G, esc: () => on.keydown.forEach(f => f({ code: 'Escape', target: {}, preventDefault() {} })) };
 }
 
 // A carried map stops drawing the cave, without pausing time, multiplayer actions or damage (Ric, 2026-12-04).
@@ -63,6 +65,15 @@ function page(realScreens = false, opt = {}) {
 
 /* ---- dying, and giving up part way through it ---- */
 { const g = page(); g.enter(); g.G.world.hurt(g.G.world.me, 2, 0); g.run(.5); ok(g.$('over').cls.has('on'), 'killed, it says so'); g.run(5); ok(g.G.state === 'choose' && !g.$('over').cls.has('on'), 'then it is gone and you choose again'); }
+for (const paper of ['map', 'pack']) {
+  const g = page(); g.enter(); const w = g.G.world; g.papers.open(paper); g.run(.5);
+  w.hurt(w.me, 2, 0); g.run(.1);
+  ok(g.blood() && !g.papers.showing, `the fatal hit shows blood and closes the ${paper}`);
+  g.run(4.5);
+  ok(g.G.state === 'choose' && !g.blood(), 'the blood is gone before picking a new entrance');
+  g.enter();
+  ok(!g.blood() && !w.me.pack && !w.me.read, 'the next descent starts clear of blood and paper poses');
+}
 for (const wait of [.5, 2.9, 3.2, 3.5, 3.9]) {
   const g = page(); g.enter(); g.G.world.hurt(g.G.world.me, 2, 0); g.run(wait); g.esc(); g.$('quit').onclick(); g.run(6);
   ok(g.G.state === 'title' && !g.$('over').cls.has('on'), `giving up ${wait} s into dying goes to the title and stays there (${g.G.state})`);
@@ -360,4 +371,28 @@ function pack(reduced = true, model = null, extra = {}) {
   const store = { 'catacombs:controls': JSON.stringify({ pad: { pack: [2, null] } }) }, g = page(false, { store, navigator: { getGamepads: () => [pad] } }); g.enter(); g.G.world.me.climb = 0; g.$('bottles').hidden = true; g.run(.1);
   pad.buttons[3] = { pressed: true, value: 1 }; g.run(.1); pad.buttons[3] = { pressed: false, value: 0 }; g.run(.1); ok(!g.papers.showing, 'a controller with the pack moved off Y: Y does nothing');
   pad.buttons[2] = { pressed: true, value: 1 }; g.run(.1); pad.buttons[2] = { pressed: false, value: 0 }; g.run(.1); ok(g.papers.showing === 'pack', 'and X opens it'); }
+{
+  const pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })) };
+  const store = { 'catacombs:controls': JSON.stringify({ pad: { light: [6, null], swing: [7, null], throw: [5, null], careful: [4, null] } }) };
+  const g = page(false, { store, navigator: { getGamepads: () => [pad] } }); g.enter();
+  const w = g.G.world, tick = w.tick, paces = [];
+  w.tick = (dt, input) => { paces.push(input.pace); tick(dt, { mx: 0, my: 0, look: null }); };
+  const button = (id, pressed, duration = .05) => { pad.buttons[id] = { pressed, value: Number(pressed) }; g.run(duration); };
+  pad.axes[0] = 1; g.run(.1); ok(paces.at(-1) === 'walk', 'a fully tilted left stick walks');
+  button(10, true); ok(paces.at(-1) === 'hurry', 'hold L3 to sprint');
+  button(10, false); ok(paces.at(-1) === 'walk', 'release L3 to walk again');
+  pad.axes[0] = 0;
+  button(7, true, .75); ok(g.G.set.across === 5 && !w.me.swing, 'old RT swing default migrates to zoom in, with a close limit');
+  button(7, false); button(6, true, 2); ok(g.G.set.across === 17 && w.me.lamp, 'old LT light default migrates to zoom out, with a far limit');
+  button(6, false);
+  ok(/<kbd>L3<\/kbd> Sprint/.test(g.$('padguide').innerHTML), 'the gameplay guide shows the sprint binding');
+  button(12, true); button(12, false);
+  ok(g.papers.showing === 'map' && /<kbd>Right stick<\/kbd> Pan/.test(g.$('padguide').innerHTML), 'the guide changes on the carried map');
+  pad.axes[2] = 1; button(7, true);
+  ok(g.calls.some(([type, x, , zoom]) => type === 'moveMap' && x > 0 && zoom > 1) && g.G.set.across === 17, 'the stick and triggers pan and zoom the map separately from the cave');
+  button(7, false); pad.axes[2] = 0; button(15, true);
+  ok(g.calls.some(([type, dir]) => type === 'turn' && dir === 1), 'D-pad right turns the map to the next floor');
+  button(15, false); button(1, true);
+  ok(!g.papers.showing, 'B puts away the map');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');
