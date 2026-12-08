@@ -482,7 +482,7 @@ The Catacombs crown check (`projects/catacombs/test/crown.test.mjs`) plays the m
 
 Catacombs' carried maps use compact baked PNGs and stop redrawing the cave while open; the world keeps running. Floors 1 and 2 carry readable passage names; all four sheets have fold creases and a red-up, blue-down key with plain rings. The page check verifies image freshness, map switching and drawing resuming after damage (2026-12-04; its README has the offline image-building command). It also checks that turning back to Floor 1 after reopening the map below keeps the sheet in place (2026-12-07).
 
-Catacombs clears screen blood between descents and draws the outfit preview in a standing pose. On a controller, hold L3 to sprint, hold RT or LT to zoom, and follow the on-screen button guide for the current screen (2026-12-07).
+Catacombs clears screen blood between descents and draws the outfit preview in a standing pose. On a controller, hold L3 to sprint and use RT or LT to zoom. In menus, the pack and maps, move the cursor with the walking stick and press A to select (2026-12-07).
 
 Catacombs' wandering acolytes are switched off for now after the Crown playtest turned up repeated encounters with them (2026-12-07).
 

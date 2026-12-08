@@ -166,7 +166,16 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 26px;margin:0}dt{color:va
 #padguide kbd{color:var(--ink);font:inherit;border:1px solid var(--line);padding:0 3px}#padguide span{color:var(--dim);white-space:nowrap}
 #padguide.paper-guide{bottom:auto;top:max(8px,env(safe-area-inset-top))}
 #padguide.entrance-guide{bottom:max(76px,calc(env(safe-area-inset-bottom) + 76px))}
+@media (max-width:620px){body:not(.in) #padguide:not(.paper-guide,.entrance-guide){bottom:max(54px,calc(env(safe-area-inset-bottom) + 54px))}}
 body.pad-active :focus{outline:2px solid var(--ink);outline-offset:3px}
+#padcursor{position:fixed;left:0;top:0;width:20px;height:24px;z-index:54;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+#padcursor i{display:block;width:100%;height:100%;background:#090806;clip-path:polygon(0 0,100% 56%,58% 60%,82% 90%,62% 100%,40% 68%,0 91%)}
+#padcursor i::after{content:"";position:absolute;inset:2px 3px 4px 2px;background:var(--ink);clip-path:inherit}
+#padcursor.on i::after{background:#f0cf8e}
+.pad-hover{outline:2px solid #f0cf8e;outline-offset:2px}
+#padoptions{position:fixed;z-index:53;display:grid;max-height:45vh;overflow:auto;background:#14110e;border:1px solid var(--line);padding:4px}
+#padoptions button{min-height:36px;border:0;background:none;text-align:left;padding:4px 8px}
+#padoptions button[aria-current=true],#padoptions button.pad-hover{background:#3e3021}
 /* the wisp holds its light in your eyes (HORROR-2 2b): white, at once, for a moment, not dark */
 #white{position:fixed;inset:0;background:#fffdf4;pointer-events:none;opacity:0;z-index:61}#white.on{animation:white 1.5s ease-out both}@keyframes white{0%,30%{opacity:1}100%{opacity:0}}
 #fade{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity .9s}#fade.on{opacity:1}
@@ -272,7 +281,7 @@ body.lefty #tv{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 70px 
 .pp-way i{position:absolute;inset:13px;border:4px solid #5f1812;border-radius:50%;background:rgba(246,232,200,.55)}
 .pp-way span{position:absolute;left:46px;top:50%;transform:translateY(-50%);white-space:nowrap;font:italic 21px/1 "Jacques Francois","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#4a120d;background:rgba(240,228,200,.82);padding:4px 8px}
 .pp-way.left span{left:auto;right:46px}
-.choosing .pp-way{pointer-events:auto;cursor:pointer}.choosing .pp-way:hover i,.choosing .pp-way:focus-visible i{background:#5f1812}.choosing .pp-way:hover span,.choosing .pp-way:focus-visible span{background:#5f1812;color:#f3e6c8}
+.choosing .pp-way{pointer-events:auto;cursor:pointer}.choosing .pp-way:is(:hover,:focus-visible,.pad-hover) i{background:#5f1812}.choosing .pp-way:is(:hover,:focus-visible,.pad-hover) span{background:#5f1812;color:#f3e6c8}
 .pp-map:not(.unfold) .pp-way span{}#papers:not(.choosing) .pp-way span{display:none}#papers:not(.choosing) .pp-way i{inset:17px;border-width:3px}
 .pp-ask{position:absolute;left:16px;right:16px;top:max(18px,env(safe-area-inset-top));margin:0;text-align:center;font-weight:400;font-size:clamp(24px,3.6vw,42px);line-height:1.1;pointer-events:none;text-shadow:0 0 14px #000,0 0 4px #000}
 .pp-off{position:absolute;left:16px;right:16px;top:max(26px,env(safe-area-inset-top));margin:0;text-align:center;pointer-events:none;color:var(--ink);text-shadow:0 0 8px #000,0 0 2px #000}
@@ -283,7 +292,7 @@ body.lefty #tv{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 70px 
 .pp-it{position:absolute;padding:0;background:none;border:0;cursor:pointer;transition:transform .16s}
 .pp-it:hover,.pp-it:focus-visible{transform:translateY(-5%);z-index:2}
 .pp-it span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:2px 10px;background:rgba(0,0,0,.75);white-space:nowrap;opacity:0;transition:opacity .16s;pointer-events:none}
-.pp-it:hover span,.pp-it:focus-visible span,.pp-it.on span{opacity:1}
+.pp-it:hover span,.pp-it:focus-visible span,.pp-it.on span,.pp-it.pad-hover span{opacity:1}
 .pp-own .pp-it{position:absolute}
 .pp-marks{position:absolute;left:8%;right:8%;bottom:-2%;text-align:center;background:rgba(10,8,6,.86);padding:8px 10px;border:1px solid var(--line)}.pp-marks p{margin:0 0 6px}.pp-marks div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.pp-marks button{min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);cursor:pointer}.pp-marks button[aria-pressed=true]{background:rgba(112,152,150,.35)}body.touch .pp-key{display:none}
 /* the pack as a pack (2026-12-05): pictures under its front, buttons over it, see fill() in papers.js */
@@ -548,6 +557,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="inside"></div><div id="ride"></div>
 <div id="dialer" hidden><label>Number? <input id="dialnum" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="dialgo">Ask</button></div>
 <div id="padguide" role="group" aria-label="Controller shortcuts" hidden></div>
+<div id="padoptions" role="group" hidden></div><div id="padcursor" aria-hidden="true" hidden><i></i></div>
 <div id="fade"></div><div id="white" aria-hidden="true"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
@@ -700,7 +710,7 @@ function paintCtl() {
     : `<div class="gpstat" id="gpstat"></div>` + rowOf("Sticks", ctl.sticks === "left" ? "walk with the left, look with the right" : "walk with the right, look with the left", seg("sticks", [["left", "Walk left"], ["right", "Walk right"]], ctl.sticks))
       + `<p class="khint${kmsg ? " said" : ""}" role="status">${esc(kmsg || "Choose a box, then press the button you want on the controller. Esc leaves it as it was; Backspace takes it off.")}</p>`
       + binds("pad", PGROUPS)
-      + `<h4 class="kgroup">Always</h4><div class="krow"><span>In a menu or the pack<small>move, choose, go back</small></span><span class="kfix">D-pad \u00b7 A \u00b7 B</span></div><div class="krow"><span>Walking</span><span class="kfix">${ctl.sticks === "left" ? "Left" : "Right"} stick</span></div><div class="krow"><span>Looking<small>or move the open map</small></span><span class="kfix">${ctl.sticks === "left" ? "Right" : "Left"} stick</span></div>`
+      + `<h4 class="kgroup">Always</h4><div class="krow"><span>In a menu or the pack<small>D-pad moves focus, A selects, B goes back</small></span><span class="kfix">D-pad \u00b7 A \u00b7 B</span></div><div class="krow"><span>Walk<small>or move the cursor in menus and on maps</small></span><span class="kfix">${ctl.sticks === "left" ? "Left" : "Right"} stick</span></div><div class="krow"><span>Look<small>or pan a map or scroll a menu</small></span><span class="kfix">${ctl.sticks === "left" ? "Right" : "Left"} stick</span></div>`
       + `<div class="kfoot"><button id="preset" data-f="preset">Put every button back</button></div>`;
   padStatus(true);
   if (f) { const b = el.querySelector(`[data-f="${f}"]`) || $("sctl").querySelector(`[data-f="${f}"]`); if (b && b.focus) b.focus(); }
@@ -1098,27 +1108,26 @@ const dropIt = e => { if (dragging && e.pointerId === dragging.pid) { dragging =
 addEventListener("pointerup", dropIt); addEventListener("pointercancel", dropIt);
 addEventListener("click", e => { if (arranging && e.target && e.target.closest && e.target.closest(".t")) { e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); } }, true);
 
-/* ---- a controller (KONDRITE's input.js `gpad`): polled once a frame, as the Gamepad API only hands out snapshots. In
-   the game its sticks walk and look as the thumbs do and its buttons call what the keys call, as Controls → Controller
-   binds them; anywhere else (a menu,
-   the pack, a paper, the bottles) it moves the keyboard's focus to the nearest thing that way, A presses it and B is
-   Esc, so a controller presses the same buttons a mouse would and there is no second copy of any screen. */
+/* ---- a controller (KONDRITE's input.js `gpad`): polled once a frame. In play the sticks walk and look. On a screen
+   the movement stick points at the same controls a mouse uses, while the D-pad moves keyboard focus. ---- */
 const GPNAMES = { 0: "A", 1: "B", 2: "X", 3: "Y", 4: "LB", 5: "RB", 6: "LT", 7: "RT", 8: "View", 9: "Start", 10: "L stick", 11: "R stick", 12: "Up", 13: "Down", 14: "Left", 15: "Right" };
 const padGuide = $("padguide"); let lastGuide = "";
 function paintPadGuide() {
   const active = padActive(), paper = papers.showing, map = paper === "map" || paper === "choose";
   const binding = (a, label) => [padName(a), label];
   const zoom = [binding("zoomIn", "Zoom in"), binding("zoomOut", "Zoom out")];
-  const menu = [["D-pad", "Move"], ["A", "Select"], ["B", "Back"]];
+  const [walkStick, lookStick] = ctl.sticks === "left" ? ["Left stick", "Right stick"] : ["Right stick", "Left stick"];
+  const select = [[walkStick, "Cursor"], ["D-pad", "Focus"], ["A", "Select"]];
+  const menu = [...select, [lookStick, "Scroll"], ["B", "Back"]];
   const playing = state === "play" && !world.me.dead && !world.me.out;
   let guide = [];
   if (active && !arranging && !listen) {
     if (map && !screens.showing) {
-      guide = [[ctl.sticks === "left" ? "Right stick" : "Left stick", "Pan"], ...zoom];
+      guide = [[lookStick, "Pan"], ...zoom, ...select];
       if (paper === "map") guide.push(["← / →", "Floors"], ["B", "Put away"]);
-      else guide.push(...menu);
+      else guide.push(["B", "Back"]);
     } else if (layer()) {
-      guide = (state === "title" || state === "end") && !screens.showing ? menu.slice(0, 2) : menu;
+      guide = (state === "title" || state === "end") && !screens.showing ? select : menu;
     } else if (playing) {
       guide = [binding("use", "Use"), binding("light", "Light"), binding("swing", world.RULES.arms[world.me.arm]?.gun ? "Fire" : "Swing"),
         binding("pack", "Pack"), binding("map", "Map"), binding("run", "Sprint"), ...zoom, [padName("menu") || "Start", "Menu"]];
@@ -1141,28 +1150,30 @@ function readPad(dt) {
   gp.mx = x; gp.my = y; gp.n = Math.min(1, n); const rx = ax(Lk), ry = ax(Lk + 1); gp.look = Math.hypot(rx, ry) > .4 ? Math.atan2(ry, rx) : null; gp.careful = on("careful"); gp.run = on("run");
   { const t = !listen && !arranging && on("talk"); if (t !== !!gp.talk) { gp.talk = t; talkKey(t); } }   // Talk is held, wherever you are
   const down = new Set(); for (let i = 0; i < 16; i++) if (btn(i)) down.add(i);
-  if (x < -.6) down.add("l"); if (x > .6) down.add("r"); if (y < -.6) down.add("u"); if (y > .6) down.add("d");
+  const d = y < -.6 ? 0 : x > .6 ? 1 : y > .6 ? 2 : x < -.6 ? 3 : -1;
+  if (d >= 0) down.add("stick" + d);
   if (down.size || gp.n || gp.look != null) gp.at = performance.now();
   const was = gp.was, edge = k => down.has(k) && !was.has(k); gp.was = down; gp.held = [...down].filter(k => typeof k === "number").map(k => GPNAMES[k]);
   if (listen && listen.dev === "pad") { for (let i = 0; i < 16; i++) if (edge(i)) return bind("pad", listen.a, listen.i, i); return; }   // the box waiting takes the next button
   if (listen || arranging) return;
   const hit = a => ctl.pad[a].some(b => b !== null && edge(b));
-  const moved = edge(12) || edge("u") ? 0 : edge(15) || edge("r") ? 1 : edge(13) || edge("d") ? 2 : edge(14) || edge("l") ? 3 : -1;
+  const moved = edge(12) ? 0 : edge(15) ? 1 : edge(13) ? 2 : edge(14) ? 3 : -1;
   const zoom = Number(on("zoomIn")) - Number(on("zoomOut"));
   if (!screens.showing && (papers.showing === "map" || papers.showing === "choose")) {
     const pan = gp.look === null ? 0 : dt * 420;
     if (pan || zoom) papers.moveMap(rx * pan, ry * pan, Math.exp(zoom * dt * 1.6));
     if (papers.showing === "map") {
       if (edge(1) || hit("menu") || hit("pack") || hit("map")) return papers.away();
-      if (moved === 1 || moved === 3) { papers.turn(moved === 1 ? 1 : -1); return; }
-      if (moved >= 0) nav(moved); if (edge(0)) press();
+      if (moved === 1 || moved === 3) { hidePadCursor(); papers.turn(moved === 1 ? 1 : -1); return; }
+      padUI(moved, edge(0), x, y, 0, dt);
       return;
     }
   }
   if (state === "play" && !world.me.dead && !world.me.out && !screens.showing && pick.hidden && dialer.hidden && !papers.showing) {
     if (zoom) { set.across = Math.max(5, Math.min(17, set.across - zoom * dt * 8)); $("across").value = set.across; }
     const dancing = myDance();   // dancing, the D-pad and the stick are her steps
-    if (dancing && moved >= 0) act("step", [moved]);
+    const step = moved >= 0 ? moved : d >= 0 && edge("stick" + d) ? d : -1;
+    if (dancing && step >= 0) act("step", [step]);
     const now = a => ctl.pad[a].some(b => b !== null && !(dancing && b >= 12) && edge(b));
     if (now("use")) use(); if (now("swing")) swing(); if (now("light")) lamp(); if (now("chalk")) chalk(); if (now("throw")) throwOne(); if (now("lay")) layOne();
     if (now("pack")) pull(); if (now("map")) mapKey();
@@ -1170,11 +1181,12 @@ function readPad(dt) {
     return; }
   if (edge(9) || edge(1) || hit("menu")) return back();
   if (state === "play" && papers.showing && (hit("pack") || hit("map"))) return hit("pack") ? pull() : mapKey();
-  if (moved >= 0) nav(moved); if (edge(0)) press();
+  padUI(moved, edge(0), x, y, papers.showing === "choose" ? 0 : ry, dt);
 }
 /* the screen on top, where the controller's focus moves */
-function layer() { if (screens.showing) return $("crown"); if (papers.showing) return $("papers"); if (!pick.hidden) return pick; if (!dialer.hidden) return dialer; if (!$("end").hidden) return $("end");
+function interfaceLayer() { if (screens.showing) return $("crown"); if (papers.showing) return $("papers"); if (!pick.hidden) return pick; if (!dialer.hidden) return dialer; if (!$("end").hidden) return $("end");
   for (const id of ["pause", "multi", "title"]) if (!$(id).hidden) return $(id); return null; }
+function layer() { return padSelect ? padOptions : interfaceLayer(); }
 const reachable = root => [...root.querySelectorAll("button,a[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter(el => !el.disabled && !(el.classList.contains("pp-way") && el.tabIndex < 0) && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
 function nav(dir) { const root = layer(); if (!root) return; const L = reachable(root); if (!L.length) return; const cur = document.activeElement;
   if (!L.includes(cur)) return L[0].focus();
@@ -1185,10 +1197,117 @@ function nav(dir) { const root = layer(); if (!root) return; const L = reachable
     const s = along + Math.abs(dx * uy - dy * ux) * 2.5; if (s < bs) { bs = s; best = el; } }
   if (best) { best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: "nearest" }); } }
 function press() { const root = layer(), cur = document.activeElement; if (!root) return; if (!root.contains(cur) || cur === root) return nav(0);
+  if (cur.tagName === "SELECT") return openPadOptions(cur);
   if (cur.tagName === "INPUT" && (cur.type === "text" || cur.type === "password" || cur.type === "number")) return cur.focus(); cur.click(); }
+
+const padCursor = $("padcursor"), padOptions = $("padoptions");
+const cursor = { x: 0, y: 0, on: false, hover: null };
+let padSelect = null;
+function hidePadCursor() {
+  cursor.on = false; padCursor.hidden = true;
+  if (cursor.hover) cursor.hover.classList.remove("pad-hover");
+  cursor.hover = null;
+}
+function pointed() {
+  const root = layer(), hit = document.elementFromPoint(cursor.x, cursor.y);
+  if (!root || !hit) return null;
+  const besideLetter = root === $("crown") && papers.showing && document.body.classList.contains("reading") && $("papers").contains(hit);
+  return root.contains(hit) || besideLetter ? hit : null;
+}
+function cursorControl(hit) {
+  const el = hit?.closest("button,a[href],input,select,textarea") || hit?.closest("label")?.control;
+  return el && !el.disabled ? el : null;
+}
+function paintPadCursor() {
+  if (padSelect && (!padActive() || !interfaceLayer()?.contains(padSelect) || !padSelect.getClientRects().length)) closePadOptions(false);
+  if (!cursor.on || !padActive() || !layer() || listen || arranging) return hidePadCursor();
+  const hit = cursorControl(pointed());
+  if (hit !== cursor.hover) {
+    if (cursor.hover) cursor.hover.classList.remove("pad-hover");
+    if (hit) hit.classList.add("pad-hover");
+    cursor.hover = hit;
+  }
+  padCursor.classList.toggle("on", !!hit);
+  padCursor.style.transform = `translate(${Math.round(cursor.x)}px,${Math.round(cursor.y)}px)`;
+  padCursor.hidden = false;
+}
+function padUI(dir, select, x, y, scroll, dt) {
+  const root = layer(); if (!root) return;
+  if (dir >= 0) { hidePadCursor(); nav(dir); }
+  else if (x || y) {
+    if (!cursor.on) {
+      const focused = document.activeElement, r = focused && root.contains(focused) ? focused.getBoundingClientRect() : null;
+      cursor.x = r && r.width ? r.left + r.width / 2 : innerWidth / 2;
+      cursor.y = r && r.height ? r.top + r.height / 2 : innerHeight / 2;
+      cursor.on = true;
+    }
+    const speed = 780 * Math.min(1, Math.hypot(x, y)) * dt;
+    cursor.x = Math.max(0, Math.min(innerWidth - 1, cursor.x + x * speed));
+    cursor.y = Math.max(0, Math.min(innerHeight - 1, cursor.y + y * speed));
+    if (root === $("multi")) aimAt(cursor.x, cursor.y);
+  }
+  if (Math.abs(scroll) > .24) {
+    // Scroll the pane under the pointer first, so long settings lists and open notes stay reachable.
+    const from = cursor.on ? pointed() : document.activeElement;
+    for (let el = from && root.contains(from) ? from : root; el && root.contains(el); el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+      const before = el.scrollTop; el.scrollTop += scroll * dt * 630;
+      if (el.scrollTop !== before) break;
+    }
+  }
+  if (select) { if (cursor.on) clickCursor(); else press(); }
+}
+function clickCursor() {
+  const hit = pointed(), el = cursorControl(hit);
+  if (!el) { hit?.click?.(); return; }
+  el.focus({ preventScroll: true });
+  if (el.tagName === "SELECT") return openPadOptions(el);
+  if (el.type === "range") {
+    const r = el.getBoundingClientRect();
+    if (cursor.x < r.left || cursor.x > r.right || cursor.y < r.top || cursor.y > r.bottom) return;
+    const lo = +el.min, hi = +el.max, step = +el.step || 1, t = Math.max(0, Math.min(1, (cursor.x - r.left - 8) / Math.max(1, r.width - 16)));
+    const before = el.value;
+    el.value = Math.min(hi, lo + Math.round(t * (hi - lo) / step) * step);
+    if (el.value !== before) { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
+    return;
+  }
+  el.click();
+}
+// Native select popups need a real pointer event. Give the controller the same options in a DOM list it can click.
+function openPadOptions(el) {
+  padSelect = el; padOptions.textContent = "";
+  padOptions.setAttribute("aria-label", el.getAttribute("aria-label") || el.labels?.[0]?.querySelector("span")?.textContent || "Choices");
+  let selected = null;
+  for (const option of el.options) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = option.text; b.disabled = option.disabled || option.parentElement?.disabled === true;
+    b.setAttribute("aria-current", option.selected);
+    if (option.selected && !b.disabled) selected = b;
+    b.onclick = () => {
+      const before = el.selectedIndex;
+      el.selectedIndex = option.index;
+      closePadOptions();
+      if (el.selectedIndex !== before) el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    padOptions.append(b);
+  }
+  const r = el.getBoundingClientRect(), width = Math.min(innerWidth - 16, Math.max(160, r.width));
+  padOptions.style.width = width + "px"; padOptions.style.left = Math.max(8, Math.min(innerWidth - width - 8, r.left)) + "px";
+  padOptions.hidden = false;
+  const h = padOptions.offsetHeight, below = r.bottom + 4;
+  padOptions.style.top = (below + h <= innerHeight - 8 ? below : Math.max(8, r.top - h - 4)) + "px";
+  (selected || padOptions.querySelector("button:not([disabled])"))?.focus({ preventScroll: true });
+}
+function closePadOptions(restore = true) {
+  const el = padSelect; padSelect = null; padOptions.hidden = true;
+  if (restore) el?.focus({ preventScroll: true });
+}
+addEventListener("pointermove", hidePadCursor);
+addEventListener("pointerdown", e => { hidePadCursor(); if (padSelect && !padOptions.contains(e.target)) closePadOptions(false); });
+addEventListener("resize", () => { hidePadCursor(); if (padSelect) closePadOptions(); });
 place();
 /* Esc, or B or Start on a controller: put away what is open, or go one screen back */
-function back() { if (arranging) return arrange(false); if (screens.showing) screens.away(); else if (papers.showing) papers.away(); else if (!pick.hidden) drink(2); else if (!dialer.hidden) asked(false); else if (state === "play") go("pause"); else if (state === "pause" || state === "menu") { if ($("pause").classList.contains("open") && narrow()) return shut(); if (state === "pause") go("play"); else go("title"); } else if (state === "multi") $("mback").click(); }
+function back() { if (padSelect) return closePadOptions(); if (arranging) return arrange(false); if (screens.showing) screens.away(); else if (papers.showing) papers.away(); else if (!pick.hidden) drink(2); else if (!dialer.hidden) asked(false); else if (state === "play") go("pause"); else if (state === "pause" || state === "menu") { if ($("pause").classList.contains("open") && narrow()) return shut(); if (state === "pause") go("play"); else go("title"); } else if (state === "multi") $("mback").click(); }
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT";
   if (e.code === "Escape") { if (e.repeat) return; back(); e.preventDefault(); return; }
@@ -1245,7 +1364,8 @@ function input() {
 }
 let gx = innerWidth * .68, gy = innerHeight * .44;
 function titleLight(dt, t) { // on the title page the flashlight follows the mouse, and wanders by itself until there is one
-  const tx = mouse.used ? mouse.x : innerWidth * (.66 + .14 * Math.sin(t * .31)), ty = mouse.used ? mouse.y : innerHeight * (.42 + .20 * Math.sin(t * .23 + 1)), k = 1 - Math.exp(-dt * 5); gx += (tx - gx) * k; gy += (ty - gy) * k;
+  const pointer = cursor.on ? cursor : mouse.used ? mouse : null;
+  const tx = pointer ? pointer.x : innerWidth * (.66 + .14 * Math.sin(t * .31)), ty = pointer ? pointer.y : innerHeight * (.42 + .20 * Math.sin(t * .23 + 1)), k = 1 - Math.exp(-dt * 5); gx += (tx - gx) * k; gy += (ty - gy) * k;
   const b = innerWidth * .07, d = innerHeight * .07; $("title").style.setProperty("--x", gx + b + "px"); $("title").style.setProperty("--y", gy + d + "px");
 }
 /* The world's steps, 120 a second: alone, or keeping a server's clock (multi.js host); a guest plays the host's instead. */
@@ -1378,7 +1498,7 @@ function frame(now) {
     else if (e.type === "lined") say("It settles into place. The red lines cross at one spot on floor 2.", 5);
     else if (e.type === "fitted") buttons();
   }
-  papers.tick(dt); monsters(dt); paintPadGuide();
+  paintPadCursor(); papers.tick(dt, world.me, cursor.on ? cursor : null); monsters(dt); paintPadGuide();
   // the crown is out: everybody on it gets the archivist's last letter and the award (Settled 2026-12-02)
   { const won = world.crown && world.crown.state.won; if (!won) awarded = false; else if (!awarded && won.all.includes(world.me.id) && !screens.showing && ["play", "choose", "prize"].includes(state)) { awarded = true; const was = state === "prize" ? afterCrown : null; afterCrown = was; if (papers.showing && state !== "choose") papers.open(null); screens.show("award", won); } }
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.

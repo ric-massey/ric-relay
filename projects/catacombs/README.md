@@ -1676,14 +1676,17 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
   Hold **L3** (press the left stick in) to sprint (Ric, 2026-12-07). Full tilt walks, and small movements are careful.
   **RT** zooms in and **LT** zooms out in the cave and on the carried and entrance maps. On a map the look stick pans,
   and the carried map turns a floor with D-pad left or right. The on-screen button guide changes with the screen and
-  shows the current bindings. In menus and the pack, D-pad or the movement stick moves focus, A selects, and B goes back.
+  shows the current bindings. In menus, on maps and in the pack, the movement stick moves a cursor (Ric, 2026-12-07).
+  Point at an item, entrance, or setting and press **A**. You can also use the D-pad to move focus and **B** to go back.
+  The look stick scrolls lists and papers when it isn't panning a map. A opens controller-selectable choices on
+  dropdowns and sets sliders at the point you select.
   Other gameplay defaults are A use, RB swing, LB light, Y pack, X chalk, D-pad right throw, down lay, left carefully,
   up or View map, Start menu, and R3 talk. To change a button, press A on its Controls box, then press the button you want.
   Old defaults move to make room for zoom, and custom bindings take priority when they use the same buttons.
   The browser detects a controller after its first button press. Moving the mouse takes facing back from the controller.
 
-`test/page.test.mjs` checks changed bindings, turning with the keys, L3 sprint, the trigger zoom ranges, and controller
-navigation on the carried map.
+`test/page.test.mjs` checks changed bindings, turning with the keys, L3 sprint, the trigger zoom ranges, controller
+navigation on the carried map, and cursor clicks on the active interface.
 
 ## Sound
 

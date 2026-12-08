@@ -238,11 +238,14 @@
 
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
     let shown = null, lastMX = null, lastMY = null, lastLight = null;
-    function tick(dt = .016, p = world.me) {
+    function tick(dt = .016, p = world.me, pointer = null) {
       if (!open) return; if (open === "search") { look(p); if (!open) return; }
       if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
       if (shown !== p.arm) { shown = p.arm; fill(); }   // the weapon on its strap is drawn with the rest /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
-      const R = el.getBoundingClientRect(), mobile = !!(document.body && document.body.classList.contains("touch")), wide = mobile || mx < R.left || mx > R.right || my < R.top || my > R.bottom, tx = (wide ? R.left + R.width / 2 : mx) - R.left, ty = (wide ? R.top + R.height / 2 : my) - R.top;   // on a phone the light stays in the middle (Ric, 2026-12-03), so a finger can drag the map without pulling it away
+      // Touch keeps the light in the middle. A mouse or controller can move it within the paper's own pane.
+      const R = el.getBoundingClientRect(), px = pointer?.x ?? mx, py = pointer?.y ?? my;
+      const mobile = !pointer && document.body?.classList.contains("touch"), wide = mobile || px < R.left || px > R.right || py < R.top || py > R.bottom;
+      const tx = (wide ? R.left + R.width / 2 : px) - R.left, ty = (wide ? R.top + R.height / 2 : py) - R.top;
       const k = 1 - Math.exp(-dt * 9); lx = Math.abs(tx - lx) < .25 ? tx : lx + (tx - lx) * k; ly = Math.abs(ty - ly) < .25 ? ty : ly + (ty - ly) * k;
       const sx = Math.round(lx * 2) / 2 + "px", sy = Math.round(ly * 2) / 2 + "px";
       if (sx !== lastMX) { el.style.setProperty("--mx", sx); lastMX = sx; } if (sy !== lastMY) { el.style.setProperty("--my", sy); lastMY = sy; }

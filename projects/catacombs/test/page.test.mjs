@@ -23,7 +23,7 @@ function page(realScreens = false, opt = {}) {
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
   for (const id of ['bottles', 'dialer', 'end']) $(id).hidden = true;
   const root = El(); root.requestFullscreen = () => Promise.resolve();
-  const document = { getElementById: $, body: El(), documentElement: root, querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
+  const document = { getElementById: $, body: El(), documentElement: root, elementFromPoint: (...xy) => opt.hit?.(...xy), querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {},
     moveMap: (...args) => calls.push(['moveMap', ...args]), turn: dir => calls.push(['turn', dir]) };
   let crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
@@ -394,5 +394,20 @@ function pack(reduced = true, model = null, extra = {}) {
   ok(g.calls.some(([type, dir]) => type === 'turn' && dir === 1), 'D-pad right turns the map to the next floor');
   button(15, false); button(1, true);
   ok(!g.papers.showing, 'B puts away the map');
+}
+{
+  const pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })) };
+  const item = El(), elsewhere = El(); let x = 0, hit = item, clicks = 0;
+  item.closest = () => item; item.click = () => { clicks++; }; elsewhere.closest = () => elsewhere; elsewhere.click = () => { clicks += 100; };
+  const g = page(false, { navigator: { getGamepads: () => [pad] }, hit: px => { x = px; return hit; } }); g.enter();
+  g.$('papers').contains = el => el === item;
+  g.papers.open('pack'); pad.axes[0] = 1; g.run(.2); pad.axes[0] = 0;
+  ok(x > 640 && !g.$('padcursor').hidden && item.cls.has('pad-hover'), 'the movement stick points at a pack item');
+  pad.buttons[0].pressed = true; g.run(.1);
+  ok(clicks === 1, 'A clicks the item under the controller cursor');
+  pad.buttons[0].pressed = false; g.run(.1); hit = elsewhere;
+  pad.buttons[0].pressed = true; g.run(.1);
+  ok(clicks === 1 && !item.cls.has('pad-hover'), 'the controller cannot click through the active pane');
+  pad.connected = false; g.run(.1); ok(g.$('padcursor').hidden, 'disconnecting clears the controller cursor');
 }
 if (bad) { console.error(bad + ' failed'); process.exit(1); } else console.log('catacombs page: all ok');
