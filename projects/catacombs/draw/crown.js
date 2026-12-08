@@ -73,7 +73,7 @@
     /* The papers, on paper. */
     const A = () => S().a, men = () => A().men || [], first = k => (men()[k] || { name: ["Jacques", "Denis", "Louis"][k] }).name;
     /* the three, each with his mark; the second of his name says so (Ric, 2026-12-04: "one of the names has II next to it") */
-    const names = () => men().map(m => `<span class="cr-man">${mark(m.mark)} ${esc(m.name)} ${esc(m.sur)}${m.ii ? " II" : ""}</span>`).join(" · ");
+    const names = () => men().map(m => `<span class="cr-man">${mark(m.mark)} ${esc(m.name)} ${esc(m.sur)}${m.ii ? " Jr." : ""}</span>`).join(" · ");
     function letter() { return `<div class="cr-paper" data-paper="letter"><p class="cr-from">Archives nationales, Paris</p><p>To the Explorer,</p>
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
       <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>

@@ -28,7 +28,7 @@
   const SUR = [["Morel", "cross"], ["Lenoir", "key"], ["Fayet", "spade"]];
   /* Ric, 2026-12-04: the note leads you to the plaque, and the plaque says what to press ("Under the plaque. It should
      say 'the first letter of the 2nd'. Not the clue. The clue should be leading you to the plaque"). */
-  const STREET = "RUE D'ENFER", NOTE = "RUE D'ENFER, ONE FLOOR DOWN.", UNDER = "THE FIRST LETTER OF THE 2ND";
+  const STREET = "RUE D'ENFER", NOTE = "RUE D'ENFER, ONE FLOOR DOWN.", UNDER = "THE FIRST LETTER OF JR";
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   /* the papers share one place in the pack, and the pieces stack (core.js `placeOf`) */
   const PAPERS = ["letter", "confession", "note", "scrap", "gmap"], CARRIED = ["confession", "note", "scrap", "piece", "gmap", "gskull", "crown"];

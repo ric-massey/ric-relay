@@ -36,12 +36,12 @@ ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.include
   ok(el.innerHTML.indexOf('Count as we counted the dead:') < el.innerHTML.indexOf('Three of us, three pieces.') && el.innerHTML.indexOf('Three of us, three pieces.') < el.innerHTML.indexOf(`${a.men[0].name} Morel`) && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid) && el.innerHTML.includes(a.name), 'the second page keeps the seeded skull clue, then three pieces, then the names');
   // Ric, 2026-12-04: one of the three is the second of his name, and his first letter is the plaque's answer
   ok(a.men.length === 3 && new Set(a.men.map(m => m.l)).size === 3 && a.men.every(m => 'RUEDNF'.includes(m.l)) && a.men.filter(m => m.ii).length === 1 && a.men.find(m => m.ii).l === a.man, 'three different first names off the plaque, one of them the second of his name, and his letter is the answer');
-  ok(a.men.every(m => el.innerHTML.includes(`${m.name} ${m.sur}${m.ii ? ' II' : ''}`)) && (el.innerHTML.match(/ II</g) || []).length === 1, 'the names are printed, with II after the one');
+  ok(a.men.every(m => el.innerHTML.includes(`${m.name} ${m.sur}${m.ii ? ' Jr.' : ''}`)) && (el.innerHTML.match(/ Jr\.</g) || []).length === 1, 'the names are printed, with Jr. after the one');
   { const seen = new Set(), ans = new Set(); let dMen = 0, dAns = 0; for (let g = 1; g <= 200; g++) { const x = C.create(map, { above: true, game: g }), y = x.crown.state.a; seen.add(y.two); ans.add(y.man); if (y.men.some(m => m.l === 'D')) dMen++; if (y.man === 'D') dAns++; }
     ok(seen.size === 3, 'each of the three is the second of his name in some game');
     // Ric, 2026-12-04: "Make it so the 2nd can never be the letter D. That's a cop out lol"
     ok(dAns === 0 && dMen > 0 && ['R', 'U', 'E', 'N', 'F'].every(l => ans.has(l)), 'the second of his name is never D, though a D can be one of the others, and every other letter answers in some game'); }
-  ok(!cr.NOTE.includes('PRESS') && cr.UNDER === 'THE FIRST LETTER OF THE 2ND', 'the note only leads to the plaque; the plaque says what to press');
+  ok(!cr.NOTE.includes('PRESS') && cr.UNDER === 'THE FIRST LETTER OF JR', 'the note only leads to the plaque; the plaque says what to press');
   // Ric, 2026-12-04: the plaque is the wall, a stone for each letter you can press, and no letter on a joint
   screens.show('plaque');
   const letters = [...cr.STREET].filter(c => /[A-Z]/.test(c)), R = screens.rubble();
