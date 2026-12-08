@@ -55,6 +55,7 @@
        `near` while you move (out of the beam's 5 m), and once you have stood `creep` s with your back to it, it comes in to
        `close`, slowly. After `long` s it either comes for you (it knows where you are for `charge` s) or goes. All chosen. */
     stalk: { gap: 6.5, near: 5.6, close: 4.2, creep: 1.6, long: [25, 45], charge: 4, crumbs: 50 },
+    thingHunt: 60, thingRetreat: 5,
     blow: 0.36, fist: 25,             // share of him one blow takes, and s before the thing can land another (the mockup, 54: "It can come back after 25 seconds, not sooner")
     clot: 34, mend: 0.005,
     /* One first aid kit each, from the start (Ric, 2026-11-30): it gives back what is missing, up to all of
@@ -640,7 +641,7 @@
       const l = levels[p.level];
       for (let n = 0; n < 24; n++) {
         const a = p.look + Math.PI + (rnd() - .5) * 3.6, d = 8 + rnd() * 6, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
-        if (free(l, x, y) && !open(p.level, p.x, p.y, x, y)) { Object.assign(thing, { level: p.level, x, y, mode: "stalk", after: p.id, path: [], think: 0, held: 0, vx: 0, vy: 0, lost: 0, sx: p.x, sy: p.y, home: null, noticed: false, lastLit: -1e9, rest: 0, bout: 0, brave: false, burnt: 0, first: null });
+        if (free(l, x, y) && !open(p.level, p.x, p.y, x, y)) { Object.assign(thing, { level: p.level, x, y, mode: "stalk", after: p.id, path: [], think: 0, held: 0, vx: 0, vy: 0, lost: 0, sx: p.x, sy: p.y, home: null, huntUntil: null, fleeLight: false, noticed: false, lastLit: -1e9, rest: 0, bout: 0, brave: false, burnt: 0, first: null });
           // it knows somebody is about. Where, it has to hear for itself
           if (p.speed < .25) { const b = rnd() * 6.283, m = 4 + rnd() * 5; thing.sx += Math.cos(b) * m; thing.sy += Math.sin(b) * m; }
           return true; }
@@ -686,8 +687,8 @@
     }
     /* The thing (the mockup's 54, changed 2026-12-01): it comes only when you walk into its ground (mobs.js `haunts`; until 2026-12-03 a clock), hunts by
        sound and nothing else, and keeps to 40 m round where it first heard you. Running from 20 m, walking from 11,
-       sneaking only within 1 m, standing still never. A light on it and it runs, and is gone. After a blow it runs off
-       and cannot strike again for 25 s. */
+       sneaking only within 1 m, standing still never. Once it finds a player it can only hunt for `thingHunt` s.
+       A light on it ends the encounter. After a blow it runs off and cannot strike again for 25 s. */
     function haunt(dt) {
       if (thing.mode === "gone") return;
       const p = players[thing.after], l = levels[thing.level], d = Math.hypot(p.x - thing.x, p.y - thing.y);
@@ -702,6 +703,11 @@
       const heard = Math.max(arm, (p.speed > 2 ? 20 : p.speed > .9 ? 11 : p.speed > .25 ? 1 : 0) * wet);
       const knows = d < heard || time < (thing.charge || 0);
       if (knows && !thing.home) thing.home = [p.x, p.y];
+      if (thing.home) {
+        // The first acquisition starts the hunt's deadline. Heard footsteps and decoys can never extend it.
+        thing.huntUntil ??= time + RULES.thingHunt;
+        if (time >= thing.huntUntil) { leave(20 + rnd() * 30, true); return; }
+      }
       if (knows && !thing.noticed) { thing.noticed = true; if (mobs) mobs.scared(p); }
       // a noise it went to keeps it from listening for him a while, unless he is right by it
       thing.decoy = Math.max(0, (thing.decoy || 0) - dt); const lured = thing.decoy > 0 && d > RULES.throw.close;
@@ -711,10 +717,25 @@
       let on = 0; for (const q of players) if (q.level === thing.level) on = Math.max(on, litBy(q, thing.x, thing.y));
       // brought by an acolyte's scream, it does not run from the light the first time: it is burnt by it, and then it
       // goes back to its usual ways (Ric, 2026-12-02)
+      // A retreat already in an old save can recover its cause from the last time it was lit.
+      if (thing.mode === "flee" && thing.fleeLight == null) thing.fleeLight = thing.lastLit >= time - thing.fled - dt;
       if (on > .05 && thing.brave) { thing.lastLit = time; thing.burnt = (thing.burnt || 0) + dt; if (thing.burnt > RULES.braveFor) { thing.brave = false; thing.held = .3; } if (wound(p, dt * RULES.burns)) return; }
-      else if (on > .05) { thing.lastLit = time; if (d < 5 && mobs && !thing.found) { thing.found = true; mobs.scared(p); } thing.held += dt; thing.shown += dt; if (thing.mode !== "flee") { if (thing.held > .22) { thing.mode = "flee"; thing.fled = 0; thing.think = 0; events.push({ type: "glimpse", who: p.id }); } } } else thing.held = Math.max(0, thing.held - dt * .5);
-      // lit, it runs and does not come back: a blow only sends it off for 25 s
-      if (thing.mode === "flee") { thing.fled += dt; if (thing.fled > 5 + thing.held * 4 && on < .01) { if (thing.held > .22) { leave(14 + rnd() * 30, true); return; } thing.mode = "stalk"; thing.think = 0; thing.held = 0; } }
+      else if (on > .05) {
+        thing.lastLit = time; if (d < 5 && mobs && !thing.found) { thing.found = true; mobs.scared(p); }
+        thing.held += dt; thing.shown += dt;
+        if (thing.held > .22) {
+          // A light retreat stays committed when the beam moves and ends even in a corner it cannot flee.
+          thing.fleeLight = true;
+          if (thing.mode !== "flee") { thing.mode = "flee"; thing.fled = 0; thing.think = 0; events.push({ type: "glimpse", who: p.id }); }
+        }
+      } else thing.held = Math.max(0, thing.held - dt * .5);
+      if (thing.mode === "flee") {
+        thing.fled += dt;
+        if (thing.fled >= RULES.thingRetreat) {
+          if (thing.fleeLight) { leave(14 + rnd() * 30, true); return; }
+          if (on < .01) { thing.mode = "stalk"; thing.think = 0; thing.held = 0; }
+        }
+      }
       else if (thing.lost > 14) { leave(20 + rnd() * 30, thing.noticed); return; }
       thing.think -= dt; if (thing.think <= 0) { thing.think = thing.mode === "flee" ? .7 : .35;
       // come to where it last knew of somebody and found nobody: it casts about
@@ -735,7 +756,7 @@
         hurt(p, RULES.blow, Math.atan2(p.y - thing.y, p.x - thing.x), "thing"); thing.rest = RULES.fist; if (mobs) mobs.scared(p);
         // its face, if it kills you or you never saw it coming (in your light in the last 30 s)
         if (p.dead || time - (thing.lastLit || -1e9) > 30) face(p, 54);
-        if (p.dead) leave(30 + rnd() * 20); else { thing.mode = "flee"; thing.fled = 2.4; thing.held = 0; thing.think = 0; }
+        if (p.dead) leave(30 + rnd() * 20); else { thing.mode = "flee"; thing.fleeLight = false; thing.fled = 2.4; thing.held = 0; thing.think = 0; }
       }
     }
     /* A close-up is the first time only (2026-12-05, Ric: "do it", to "each close-up once per player"): after that it just
@@ -753,7 +774,7 @@
       return false;
     }
     function leave(wait, got) {
-      const p = thing.after == null ? null : players[thing.after]; thing.mode = "gone"; thing.brave = false; thing.first = null; thing.shadow = null; thing.charge = 0; thing.wait = wait; thing.after = null; thing.path = []; thing.home = null; thing.found = false;
+      const p = thing.after == null ? null : players[thing.after]; thing.mode = "gone"; thing.brave = false; thing.first = null; thing.shadow = null; thing.charge = 0; thing.wait = wait; thing.after = null; thing.path = []; thing.home = null; thing.huntUntil = null; thing.fleeLight = false; thing.found = false;
       if (p && mobs) { if (got && !p.dead) { mobs.scared(p); events.push({ type: "away", who: p.id, from: "thing" }); } mobs.free(p); }
     }
 

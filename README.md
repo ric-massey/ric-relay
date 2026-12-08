@@ -486,6 +486,8 @@ Catacombs clears screen blood between descents and draws the outfit preview in a
 
 Catacombs' wandering acolytes are switched off for now after the Crown playtest turned up repeated encounters with them (2026-12-07).
 
+The Thing gives up within one minute of finding a player. A flashlight retreat ends even in a passage it cannot get out of (2026-12-07).
+
 The [Catacombs red one handoff](projects/catacombs/docs/RED-ONE-HANDOFF.md) links to the unlisted backpack mockup,
 its art and the flashlight settings Ric reviewed (2026-12-06).
 

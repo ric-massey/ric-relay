@@ -53,6 +53,38 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   T.mode = 'gone'; ok(!g.place(p) && !g.place(q), 'the scare clock never brings it to them again');
   Object.assign(far, { level: p.level, x: p.x, y: p.y }); let met = false; for (let k = 0; k < 20 && !met; k++) { far.look = k; met = g.place(far); } ok(met, 'but the friend who was not there can still meet it'); }
 
+/* ---- on floor 3, it can be driven off even if it cannot get out of the beam, and it can give up while it still hears you ---- */
+function thirdFloorThing() {
+  const { g, p, o } = fresh(2), T = g.thing, x = p.x + Math.cos(o.a) * 2, y = p.y + Math.sin(o.a) * 2;
+  Object.assign(T, { mode: 'stalk', level: p.level, after: p.id, x, y, sx: p.x, sy: p.y, noticed: false, lost: 0 });
+  const run = (seconds, noise = false) => {
+    for (let k = 0; k < seconds * 20 && T.mode !== 'gone'; k++) {
+      // Reproduce a corner where it has no clear route out of the beam, and a player it can keep hearing.
+      T.x = x; T.y = y; if (noise) p.shot = g.time;
+      g.tick(1 / 20, { look: o.a });
+    }
+  };
+  return { g, p, T, run };
+}
+for (const keepLight of [false, true]) {
+  const { g, p, T, run } = thirdFloorThing(); run(.5);
+  ok(T.mode === 'flee', 'the flashlight makes the Thing retreat on floor 3');
+  if (!keepLight) {
+    const old = JSON.parse(g.save()); delete old.thing.fleeLight; g.load(JSON.stringify(old));
+  }
+  p.lamp = keepLight; run(6, true);
+  ok(T.mode === 'gone' && g.take().some(e => e.type === 'away' && e.from === 'thing'),
+    keepLight ? 'a retreat ends even when it stays in the beam' : 'a light retreat from an old save ends after the beam moves away');
+}
+{
+  const { g, p, T, run } = thirdFloorThing(); p.lamp = false;
+  run(30, true); ok(T.mode === 'stalk' && T.noticed, 'it stays dangerous while it can still hear you');
+  const save = g.save(); run(31, true); const after = g.save();
+  ok(T.mode === 'gone' && g.take().some(e => e.type === 'away' && e.from === 'thing'), 'a continuous hunt ends even if it still hears you');
+  g.load(save); run(31, true);
+  ok(g.save() === after, 'loading midway through the hunt preserves when it gives up');
+}
+
 /* ---- brought by an acolyte's scream, light burns it instead of driving it off, the first time ---- */
 { const { g, p, o } = fresh(), T = g.thing; T.mode = 'gone'; g.place(p);
   Object.assign(T, { x: p.x + Math.cos(o.a) * 2, y: p.y + Math.sin(o.a) * 2, sx: p.x, sy: p.y, brave: true, burnt: 0, first: null, mode: 'stalk', held: 0, wounds: 0, bout: 0 });

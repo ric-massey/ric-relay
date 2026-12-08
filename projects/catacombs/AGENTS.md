@@ -88,7 +88,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **Every hit goes through `mobs.struck(p, inArc, A)`; nothing in `struck` may change the world or
   spend a die unless `inArc` is true** (`aim`'s dry run). `test/monsters.test.mjs` holds it.
 - Health is a share of 1 (living 100, buried man 300, the thing 500, `thingDead` per killer).
-- The thing, buried man, swallower and wax man have ground (`haunts`), not a clock. Residents and
+- The thing, buried man, swallower and wax man appear on their own ground (`haunts`). Residents and
   most of the Seven stand on the ways people walk (`ways`). The Seven are many (`nests`), on floors 3 and 4 only (Ric, 2026-12-07: "Remove seven from floor 2").
   Existing saves discard its floor 2 actors and nests on load.
 - **Nothing in the cast kills on floor 1** (`blow`). No wall dead hits one man twice a second or
@@ -102,7 +102,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   (`slip`) and never again for that player that game (`p.uneasy.got`); the light goes out 1.3 s,
   **never a face**. He follows between floors 2–4; only floor 1 or time ends a visit. **He is never
   sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.
-- The thing follows before it hunts (`tickFollow`). Each close-up shows once per player (`p.faces`)
+- The thing follows before it hunts (`tickFollow`). A hunt ends within one minute of finding the player, and a retreat
+  caused by light ends even when the beam moves or the Thing cannot get out of it (2026-12-07, Ric reported a hunt that kept going on floor 3).
+  Each close-up shows once per player (`p.faces`)
   except the King's first reach and a Seven woken.
 - A death drops everything where they fell (`leaveAll`, keeping `RULES.kept`) and calls
   `mobs.forget(p)` from the `fallen` queue at the end of the step, never mid-loop. **Anything new

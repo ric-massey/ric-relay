@@ -1977,7 +1977,10 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
   pixel each side, so such things used to come out nearly all outline: skeletons, bones, ladders and
   rope read as black scribbles on the floor until 2026-11-30. The man and the thing keep their outlines.
 - Only 28 m of ground is ever on the graphics card, so the size of the map costs nothing.
-- **The thing** cannot abide a light on it: it runs, and is gone. Since 2026-12-01 (the mockup's card 54, "Who is down
+- **The thing** cannot abide a light on it: it runs, and is gone. A beam that makes it retreat ends the encounter
+  after five seconds, whether you turn away or it gets stuck in the light. It gives up after one minute of hunting
+  from the moment it finds you, even if it still hears you (2026-12-07, Ric reported a hunt that kept going on floor 3).
+  Since 2026-12-01 (the mockup's card 54, "Who is down
   there" above) it comes only in its own ground (since 2026-12-03; it was the scare clock), hunts by sound alone (running from 20 m, walking from 11,
   careful steps only within 1 m, standing still never; a light no longer brings it), keeps to 40 m round where it first
   heard you, and after a blow cannot strike again for 25 s. Somebody still and dark it loses, and can pass within a hand
