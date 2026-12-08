@@ -95,6 +95,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   outruns 85% of him; a blow into a wall never puts him in a squeeze (`p.hit`).
 - **Cataphiles are never faster than 85% of your fastest run right now**: you can always get away.
   Their new look waits on Ric (`docs/mockups/catacombs/cataphiles.html`); the cast's spec is `docs/mockups/catacombs/characters.html`. Hooded men fire single rounds that can miss.
+- **The cast is drawn with the mockup's own code** (`MK` in `draw/person2d.js`, Ric 2026-12-08: "I do not want
+  simplified interpretations"): its shapes, ramps and figures copied as written, the game adding only the pose (phase,
+  gait, the rules' timers). Don't simplify a figure or redraw one by hand; change the mockup first, then `MK` to match.
 - **The Seven is a ball until woken** (foot, hand, blow), jump scare every time, then hunts by light
   alone. **Don't give it hearing.**
 - **The Borrowed:** closer only while your light is off him; only you see him; he never hurts

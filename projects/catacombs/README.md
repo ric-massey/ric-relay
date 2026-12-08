@@ -721,6 +721,28 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
 
 The spec is `docs/mockups/catacombs/characters.html`, a card each. The numbers in brackets are its cards.
 
+### Drawn the way the mockup draws them (2026-12-08)
+
+Ric: "The mockup is the visual source of truth. I do not want simplified interpretations of the characters." An audit
+found the game had drawn its own shorter versions of nearly everybody: the wall dead with four straight ribs, no feet
+and a small skull; the Mare without its head; the Seven's legs as spokes; most of the rest a coat and a head. Now `MK`
+in `draw/person2d.js` carries the mockup's own drawing: its shapes (`at`, `cap`, `oval`, `box`, `cloth`) with its
+outline and three-tone rules, its ramps, and its figures (`bones`, `mare`, `demon`, `hood`, `opr`, `wax`...), copied as
+they are written there. Checked by drawing the same pose with the mockup page's code and with the game's: the same
+pixels, at any angle. What the game adds is only the pose: each phase picks the card's state, the gait (metres walked)
+stands in for the mockup's clock so feet keep to the ground, and the rules' own times run the animations (the wall
+dead's second out of the wall, its heap pulling together in the last second of `down`, the lunge after a blow; the
+Seven unfolding over `rise`, gripping the walls while it hunts; the wax man melting over his twelve seconds of light).
+Two things are the game's own and stay so: the light (the mockup's `light` is the page's; what glows there, flame and
+lamp, glows here, and the demon's cracks and eyes and the red one's smile keep glowing as they did), and the scenery
+round each card. The ball keeps its sheen, so a light finds it on any floor. view2d.js draws the cast with a painter
+of its own (`crew`, 96 pixels, 2.8 m), as the demon lying and the Seven's reach are wider than the man's 1.6 m, and
+passes what the drawing needs: how far the Seven's walls are (`side`, from `dist`), how long since a skeleton struck
+(`since`). The Mare's pieces at the edge of the light move as before, but each is a piece of the mockup's Mare.
+Not part of this: the cataphiles and the Borrowed (drawn as the man, their new look waits on Ric), the wisp turned
+round, the Court of Miracles (no card), and the operator's phones and board (props). A change to anybody's look goes in
+the mockup first, then into `MK`, the same.
+
 ### Where they are, and how often you meet them (2026-12-03, TODO.md "In order" 3)
 
 Ric played and found it took "forever" to meet anything, and then at random. Measured (`node test/meet.mjs 40`, a

@@ -163,7 +163,7 @@ void main(){
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return null;
     let lastPx = 0; const tagLayer = document.createElement("div"), tags = new Map(); tagLayer.className = "tags"; tagLayer.setAttribute("aria-hidden", "true"); over.after(tagLayer);
-    const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), way = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
+    const G = root.CatacombsGround, A = root.CatacombsPerson, MM = A.metre, ctx = over.getContext("2d"), alb = document.createElement("canvas"), actx = alb.getContext("2d"), paint = A.Painter(), crew = A.Painter(96), way = A.Painter(), props = A.Painter(150), cell = world.levels[0].cell;
     const GR = root.CatacombsGraffiti, atlas = GR.atlas();
     let U, tf, tk, ta, tt, lost = false, win = null; const fb = new Uint8Array(W0 * W0), kb = new Uint8Array(W0 * W0);
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -571,8 +571,8 @@ void main(){
       const g = world.thing; if (g.mode !== "gone" && g.level === p.level) { const b = Math.min(1, bright(p, g.x, g.y, li) * 1.15) * shut * s.gain; if (b > .012) put(paint.thing(g, b, t), g.x, g.y); }
       // batch 1 of the cast (mobs.js): the buried man out of the wall, and the wax man, lit by his own five candles
       if (MS) {
-        for (const m of MS.buried) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase")) { const b = Math.min(1, bright(p, m.x, m.y, li)) * shut * s.gain; if (b > .012) put(paint.buried(m, b, t), m.x, m.y); }
-        for (const m of MS.wax) if (m.level === p.level && m.phase !== "melt" && (sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(paint.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
+        for (const m of MS.buried) if (m.level === p.level && (m.phase === "hand" || m.phase === "chase")) { const b = Math.min(1, bright(p, m.x, m.y, li)) * shut * s.gain; if (b > .012) put(crew.buried(m, b, t), m.x, m.y); }
+        for (const m of MS.wax) if (m.level === p.level && (m.phase === "melt" || sees(m.x, m.y, p) || bright(p, m.x, m.y, li) > .05)) put(crew.waxman(m, Math.max(.5, Math.min(1, bright(p, m.x, m.y, li))) * shut * s.gain, t), m.x, m.y);
         // batch 2: the Seven, the wall dead, the man reading (lit by his own candles), and the Mare for those it haunts
         const lit = (x, y, floor) => Math.max(floor, Math.min(1, bright(p, x, y, li))) * shut * s.gain;
         /* The Seven. A ball is drawn over the floor, not into it (Ric, 2026-12-05: "make sure you can see it in the
@@ -582,38 +582,38 @@ void main(){
           if (wet) { const X = m.x / MM - gx, Y = m.y / MM - gy; for (let k = 0; k < 2; k++) { const age = (t * .45 + k * .5 + (m.x * 3 % 1)) % 1, rad = (.13 + age * .32) / MM, n = Math.max(10, Math.ceil(rad * 6.3));
               ctx.globalAlpha = (1 - age) * .8 * Math.min(1, b * 2.5); ctx.fillStyle = `rgb(${Math.min(255, 220 * b + 40) | 0},${Math.min(255, 200 * b + 36) | 0},${Math.min(255, 160 * b + 30) | 0})`;
               for (let i = 0; i < n; i++) { const a = i / n * 6.2832; ctx.fillRect(Math.round(X + Math.cos(a) * rad), Math.round(Y + Math.sin(a) * rad * .92), 1, 1); } } ctx.globalAlpha = 1; }
-          put(paint.seven({ ...m, wet }, b, t), m.x, m.y); }
-        for (const o of MS.bones) if (o.level === p.level && o.phase !== "off") { const b = lit(o.x, o.y, 0); if (b > .012) put(paint.bonewalker(o, b, t), o.x, o.y); }
-        for (const m of MS.reader) if (m.level === p.level && (sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(paint.reader(m, b, t), m.x, m.y); }
+          put(crew.seven({ ...m, wet, side: round ? .9 : world.levels[p.level].dist(m.x, m.y) + .03 }, b, t), m.x, m.y); }
+        const WALLS = world.mobs.MOBS.walls; for (const o of MS.bones) if (o.level === p.level && o.phase !== "off") { const b = lit(o.x, o.y, 0); if (b > .012) put(crew.bonewalker({ ...o, since: o.rest > 0 ? WALLS.rest - o.rest : 9, down: WALLS.down }, b, t), o.x, o.y); }
+        for (const m of MS.reader) if (m.level === p.level && (sees(m.x, m.y, p) || m.phase === "dead")) { const b = lit(m.x, m.y, m.phase === "dead" ? 0 : .55); if (b > .012) put(crew.reader(m, b, t), m.x, m.y); }
         // the Mare's pieces and the whole of it, for friends too (Ric, 2026-12-02: "i want your friends to see it too")
-        for (const o of MS.pieces) if (o.level === p.level) put(paint.mare({ ...o, age: world.time - o.t }, lit(o.x, o.y, .3), t), o.x, o.y);
-        for (const o of MS.mares) if (o.level === p.level) put(paint.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
+        for (const o of MS.pieces) if (o.level === p.level) put(crew.mare({ ...o, age: world.time - o.t }, lit(o.x, o.y, .3), t), o.x, o.y);
+        for (const o of MS.mares) if (o.level === p.level) put(crew.mare(o, lit(o.x, o.y, .3), t), o.x, o.y);
         // batch 3: cataphiles (their headlamps light them), acolytes, the Ankou and his cart
         for (const m of MS.cataphiles) if (m.level === p.level && sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, .5)), m.x, m.y);
-        for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && sees(m.x, m.y, p)) put(paint.acolyte(m, b, t), m.x, m.y); }
-        for (const m of MS.ankou) if (m.level === p.level) { const bc = lit(m.cx, m.cy, 0); if (bc > .012) put(paint.ankoucart({ dir: Math.atan2(m.y - m.cy, m.x - m.cx) }, bc, t), m.cx, m.cy); const b = lit(m.x, m.y, 0); if (b > .012) put(paint.ankou(m, b, t), m.x, m.y); }
+        for (const m of MS.acolytes) if (m.level === p.level) { const b = lit(m.x, m.y, m.phase === "listen" ? 0 : .45); if (b > .012 && sees(m.x, m.y, p)) put(crew.acolyte(m, b, t), m.x, m.y); }
+        for (const m of MS.ankou) if (m.level === p.level) { const bc = lit(m.cx, m.cy, 0); if (bc > .012) put(crew.ankoucart({ dir: Math.atan2(m.y - m.cy, m.x - m.cx) }, bc, t), m.cx, m.cy); const b = lit(m.x, m.y, 0); if (b > .012) put(crew.ankou(m, b, t), m.x, m.y); }
         // batch 4: the washerwoman (under the water only a paler patch), the hooded men and their shots, the priest, his demon
-        for (const m of MS.washer) if (m.level === p.level) { const b = lit(m.x, m.y, 0) * (m.phase === "swim" || m.phase === "under" ? .6 : 1); if (b > .012) put(paint.washer(m, b, t), m.x, m.y, m.phase === "swim" || m.phase === "under" ? actx : ctx); }
-        for (const m of MS.hooded) if (m.level === p.level && !m.dead) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.hooded(m, b, t), m.x, m.y); }
+        for (const m of MS.washer) if (m.level === p.level) { const b = lit(m.x, m.y, 0) * (m.phase === "swim" || m.phase === "under" ? .6 : 1); if (b > .012) put(crew.washer(m, b, t), m.x, m.y, m.phase === "swim" || m.phase === "under" ? actx : ctx); }
+        for (const m of MS.hooded) if (m.level === p.level && !m.dead) { const b = lit(m.x, m.y, 0); if (b > .012) put(crew.hooded(m, b, t), m.x, m.y); }
         for (const o of MS.shots) if (o.level === p.level) { ctx.strokeStyle = "rgba(255,226,150,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(o.x / MM - gx, o.y / MM - gy); ctx.lineTo(o.tx / MM - gx, o.ty / MM - gy); ctx.stroke(); }
-        for (const m of MS.priest) if (m.level === p.level) { const b = lit(m.x, m.y, .5); put(paint.priest(m, b, t), m.x, m.y); }
-        for (const d of MS.demon) if (d.level === p.level) { const b = lit(d.x, d.y, .25); put(paint.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx); }
+        for (const m of MS.priest) if (m.level === p.level) { const b = lit(m.x, m.y, .5); put(crew.priest(m, b, t), m.x, m.y); }
+        for (const d of MS.demon) if (d.level === p.level) { const b = lit(d.x, d.y, .25); put(crew.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx); }
         // batch 5, only for the one they came to: the red one at the edge of the light, the wisp turned round, the Borrowed
         for (const m of MS.reds) if (m.level === p.level) {   // real for everybody: a friend may see him at your back (2b)
-          const b = lit(m.x, m.y, 0); if (b > .03) put(paint.redone(m, b, t), m.x, m.y); }
+          const b = lit(m.x, m.y, 0); if (b > .03) put(crew.redone(m, b, t), m.x, m.y); }
         for (const m of MS.wisps) if (m.who === p.id && m.level === p.level && (m.phase === "back" || m.phase === "turned") && sees(m.x, m.y, p)) put(paint.faceless({ ...p, x: m.x, y: m.y, look: m.phase === "turned" ? m.dir + Math.PI : m.dir, body: m.phase === "turned" ? m.dir + Math.PI : m.dir, face: m.phase === "turned" ? m.dir + Math.PI : m.dir, speed: 0, vx: 0, vy: 0 }, R, t, lit(m.x, m.y, .35)), m.x, m.y);
         // the Borrowed, an ordinary wanderer by the look of him (Ric, 2026-12-02), and only for his own; walked through, not there
         for (const m of MS.borrowed) if (m.who === p.id && m.level === p.level && m.seen && !(m.gone > world.time)) { const b = lit(m.x, m.y, 0); if (b > .03 && sees(m.x, m.y, p)) put(paint.other({ ...m, phase: (m.speed || 0) > .2 ? "walk" : "wait" }, R, t, b), m.x, m.y); }
         // batch 6: La Voisin and the White Lady in their narrow ways; the Choir, in rows facing the door, and what follows
-        for (const m of MS.voisin) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .02) put(paint.voisin(m, b, t), m.x, m.y); }
-        for (const m of MS.lady) if (m.level === p.level && sees(m.x, m.y, p)) put(paint.lady(m, lit(m.x, m.y, .45), t), m.x, m.y);
+        for (const m of MS.voisin) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .02) put(crew.voisin(m, b, t), m.x, m.y); }
+        for (const m of MS.lady) if (m.level === p.level && sees(m.x, m.y, p)) put(crew.lady(m, lit(m.x, m.y, .45), t), m.x, m.y);
         for (const m of MS.choir) if (m.level === p.level) { const red = m.phase === "red", dark = m.phase === "black" || m.phase === "black2";
           if (!dark) for (let n = 0; n < 7; n++) { const [x, y] = world.mobs.singers(m)[n];
-            if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(paint.singer({ dir: m.door, dead: red, open: m.phase === "pray" }, b, t), x, y); }
-          if (red) put(paint.singer({ dir: m.door + Math.PI, open: true }, .45, t), m.x, m.y); }
+            if (red && n === 3) continue; const b = red ? .35 : lit(x, y, 0); if (b > .02) put(crew.singer({ dir: m.door, dead: red, open: m.phase === "pray", eyes: m.phase !== "sing", seed: n * .7 }, b, t), x, y); }
+          if (red) put(crew.singer({ dir: m.door + Math.PI, laugh: true }, .45, t), m.x, m.y); }
         courtOf(p, lit, put);
         // the operator, walking his corridors or over you
-        for (const m of MS.operator) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(paint.operator(m, b, t), m.x, m.y); }
+        for (const m of MS.operator) if (m.level === p.level) { const b = lit(m.x, m.y, 0); if (b > .012) put(crew.operator(m, b, t), m.x, m.y); }
         air(ctx, p, gx, gy, t, li);
       }
       const putS = (c, x, y, s) => { if (s === 1) return put(c, x, y); const w = c.width * s, h = c.height * s; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x / MM - gx - w / 2), Math.round(y / MM - gy - h / 2), Math.round(w), Math.round(h)); };
