@@ -725,7 +725,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   for (let x = -100; x < 400 && !spot; x += 3) for (let y = -100; y < 300 && !spot; y += 3) if (!room.known(x, y) && room.ray(x, y, 0, 3) > 2.5 && room.ray(x, y, Math.PI, 3) > 2.5 && room.dist(x, y) > .4) spot = [x, y];
   p.x = spot[0]; p.y = spot[1]; b.level = 1; b.out = false; b.x = p.x + .8; b.y = p.y; b.hp = 1; b.dead = 0;
   ok(g.swing(p), 'a swing starts'); for (let k = 0; k < 60; k++) g.tick(1 / 60, [{ look: 0 }, {}]);
-  ok(b.hp < 1 && b.bleed > 0, `it hurts somebody in front (${(1 - b.hp).toFixed(2)} of them)`);
+  ok(b.hp === 1 && !b.bleed, 'no friendly fire: it does not hurt somebody in front');
   b.hp = 1; b.bleed = 0; b.x = p.x - .8; for (let k = 0; k < 60; k++) g.tick(1 / 60, [{ look: 0 }, {}]); g.swing(p); for (let k = 0; k < 60; k++) g.tick(1 / 60, [{ look: 0 }, {}]);
   ok(b.hp === 1, 'and not somebody behind');
   // the thing: hit, it runs; hit enough, it goes away for a long while
