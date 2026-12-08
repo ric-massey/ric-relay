@@ -282,7 +282,8 @@ body.lefty #tv{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 70px 
 .pp-way span{position:absolute;left:46px;top:50%;transform:translateY(-50%);white-space:nowrap;font:italic 21px/1 "Jacques Francois","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#4a120d;background:rgba(240,228,200,.82);padding:4px 8px}
 .pp-way.left span{left:auto;right:46px}
 .choosing .pp-way{pointer-events:auto;cursor:pointer}.choosing .pp-way:is(:hover,:focus-visible,.pad-hover) i{background:#5f1812}.choosing .pp-way:is(:hover,:focus-visible,.pad-hover) span{background:#5f1812;color:#f3e6c8}
-.pp-map:not(.unfold) .pp-way span{}#papers:not(.choosing) .pp-way span{display:none}#papers:not(.choosing) .pp-way i{inset:17px;border-width:3px}
+#papers:not(.choosing) .pp-way span{display:none}
+#papers:not(.choosing) .pp-way i{inset:17px;border-width:3px}
 .pp-ask{position:absolute;left:16px;right:16px;top:max(18px,env(safe-area-inset-top));margin:0;text-align:center;font-weight:400;font-size:clamp(24px,3.6vw,42px);line-height:1.1;pointer-events:none;text-shadow:0 0 14px #000,0 0 4px #000}
 .pp-off{position:absolute;left:16px;right:16px;top:max(26px,env(safe-area-inset-top));margin:0;text-align:center;pointer-events:none;color:var(--ink);text-shadow:0 0 8px #000,0 0 2px #000}
 .pp-off.gone{font-size:clamp(24px,3.4vw,38px);font-style:italic}
@@ -1135,52 +1136,187 @@ function paintPadGuide() {
   }
   const html = guide.filter(([button]) => button).map(([button, label]) => `<span><kbd>${button}</kbd> ${label}</span>`).join("");
   if (html !== lastGuide) { lastGuide = html; padGuide.innerHTML = html; }
-  padGuide.hidden = !html;
+  padGuide.hidden = !html || (playing && !layer() && !paper);
   padGuide.classList.toggle("paper-guide", !!paper && paper !== "choose" && !screens.showing);
   padGuide.classList.toggle("entrance-guide", paper === "choose" && !screens.showing);
   document.body.classList.toggle("pad-active", active);
 }
 function readPad(dt) {
-  let g = null; try { if (typeof navigator !== "undefined" && navigator.getGamepads) for (const q of navigator.getGamepads() || []) if (q && q.connected !== false && q.buttons && q.axes) { g = q; break; } } catch (e) {}
-  if (!g) { if (gp.on) { gp.on = false; gp.n = 0; gp.look = null; gp.at = -1e9; gp.was = new Set(); gp.held = []; if (gp.talk) { gp.talk = false; talkKey(false); } } return; }
-  gp.on = true; gp.name = String(g.id || "").replace(/\s*\(.*$/, "").trim() || "A controller";
-  const btn = i => { const b = g.buttons[i]; return !!b && (b.pressed || b.value > .5); }, ax = i => { const v = g.axes[i]; return typeof v === "number" && isFinite(v) ? v : 0; };
-  const W = ctl.sticks === "left" ? 0 : 2, Lk = 2 - W, on = a => ctl.pad[a].some(b => b !== null && btn(b));
-  let x = ax(W), y = ax(W + 1), n = Math.hypot(x, y); if (n < .24) x = y = n = 0;   // a stick at rest is not quite at nought
-  gp.mx = x; gp.my = y; gp.n = Math.min(1, n); const rx = ax(Lk), ry = ax(Lk + 1); gp.look = Math.hypot(rx, ry) > .4 ? Math.atan2(ry, rx) : null; gp.careful = on("careful"); gp.run = on("run");
-  { const t = !listen && !arranging && on("talk"); if (t !== !!gp.talk) { gp.talk = t; talkKey(t); } }   // Talk is held, wherever you are
-  const down = new Set(); for (let i = 0; i < 16; i++) if (btn(i)) down.add(i);
+  let g = null;
+  try {
+    if (typeof navigator !== "undefined" && navigator.getGamepads)
+      for (const q of navigator.getGamepads() || [])
+        if (q && q.connected !== false && q.buttons && q.axes) {
+          g = q;
+          break;
+        }
+  } catch (e) {}
+
+  if (!g) {
+    if (gp.on) {
+      gp.on = false;
+      gp.run = false;
+      gp.n = 0;
+      gp.look = null;
+      gp.at = -1e9;
+      gp.was = new Set();
+      gp.held = [];
+      if (gp.talk) {
+        gp.talk = false;
+        talkKey(false);
+      }
+    }
+    return;
+  }
+
+  gp.on = true;
+  gp.name = String(g.id || "").replace(/\s*\(.*$/, "").trim() || "A controller";
+
+  const btn = i => {
+    const b = g.buttons[i];
+    return !!b && (b.pressed || b.value > .5);
+  };
+
+  const ax = i => {
+    const v = g.axes[i];
+    return typeof v === "number" && isFinite(v) ? v : 0;
+  };
+
+  const W = ctl.sticks === "left" ? 0 : 2;
+  const Lk = 2 - W;
+  const on = a => ctl.pad[a].some(b => b !== null && btn(b));
+
+  let x = ax(W), y = ax(W + 1), n = Math.hypot(x, y);
+  if (n < .24) x = y = n = 0;
+
+  gp.mx = x;
+  gp.my = y;
+  gp.n = Math.min(1, n);
+
+  const rx = ax(Lk), ry = ax(Lk + 1);
+  gp.look = Math.hypot(rx, ry) > .4 ? Math.atan2(ry, rx) : null;
+  gp.careful = on("careful");
+
+  // Cancel sprint when stamina runs out.
+  if (world.me.wind <= 0) gp.run = false;
+
+  {
+    const t = !listen && !arranging && on("talk");
+    if (t !== !!gp.talk) {
+      gp.talk = t;
+      talkKey(t);
+    }
+  }
+
+  const down = new Set();
+  for (let i = 0; i < 16; i++)
+    if (btn(i)) down.add(i);
+
   const d = y < -.6 ? 0 : x > .6 ? 1 : y > .6 ? 2 : x < -.6 ? 3 : -1;
+
   if (d >= 0) down.add("stick" + d);
-  if (down.size || gp.n || gp.look != null) gp.at = performance.now();
-  const was = gp.was, edge = k => down.has(k) && !was.has(k); gp.was = down; gp.held = [...down].filter(k => typeof k === "number").map(k => GPNAMES[k]);
-  if (listen && listen.dev === "pad") { for (let i = 0; i < 16; i++) if (edge(i)) return bind("pad", listen.a, listen.i, i); return; }   // the box waiting takes the next button
-  if (listen || arranging) return;
+  if (down.size || gp.n || gp.look != null)
+    gp.at = performance.now();
+
+  const was = gp.was;
+  const edge = k => down.has(k) && !was.has(k);
+
+  gp.was = down;
+  gp.held = [...down]
+    .filter(k => typeof k === "number")
+    .map(k => GPNAMES[k]);
+
+  if (listen && listen.dev === "pad") {
+    for (let i = 0; i < 16; i++)
+      if (edge(i)) return bind("pad", listen.a, listen.i, i);
+    return;
+  }
+
+  if (listen || arranging) {
+    gp.run = false;
+    return;
+  }
+
   const hit = a => ctl.pad[a].some(b => b !== null && edge(b));
+
   const moved = edge(12) ? 0 : edge(15) ? 1 : edge(13) ? 2 : edge(14) ? 3 : -1;
   const zoom = Number(on("zoomIn")) - Number(on("zoomOut"));
+
+  const inGameplay =
+    state === "play" &&
+    !world.me.dead &&
+    !world.me.out &&
+    !screens.showing &&
+    pick.hidden &&
+    dialer.hidden &&
+    !papers.showing &&
+    !layer();
+
+  // Cancel sprint outside normal gameplay.
+  if (!inGameplay) gp.run = false;
+
   if (!screens.showing && (papers.showing === "map" || papers.showing === "choose")) {
     const pan = gp.look === null ? 0 : dt * 420;
-    if (pan || zoom) papers.moveMap(rx * pan, ry * pan, Math.exp(zoom * dt * 1.6));
+
+    if (pan || zoom)
+      papers.moveMap(rx * pan, ry * pan, Math.exp(zoom * dt * 1.6));
+
     if (papers.showing === "map") {
-      if (edge(1) || hit("menu") || hit("pack") || hit("map")) return papers.away();
-      if (moved === 1 || moved === 3) { hidePadCursor(); papers.turn(moved === 1 ? 1 : -1); return; }
+      if (edge(1) || hit("menu") || hit("pack") || hit("map"))
+        return papers.away();
+
+      if (moved === 1 || moved === 3) {
+        hidePadCursor();
+        papers.turn(moved === 1 ? 1 : -1);
+        return;
+      }
+
       padUI(moved, edge(0), x, y, 0, dt);
       return;
     }
   }
+
   if (state === "play" && !world.me.dead && !world.me.out && !screens.showing && pick.hidden && dialer.hidden && !papers.showing) {
-    if (zoom) { set.across = Math.max(5, Math.min(17, set.across - zoom * dt * 8)); $("across").value = set.across; }
-    const dancing = myDance();   // dancing, the D-pad and the stick are her steps
+
+    // Click sprint once to enable it, again to disable it.
+    if (inGameplay && hit("run")) {
+      gp.run = !gp.run && world.me.wind > 0;
+    }
+
+    if (zoom) {
+      set.across = Math.max(5, Math.min(17, set.across - zoom * dt * 8));
+      $("across").value = set.across;
+    }
+
+    const dancing = myDance();
     const step = moved >= 0 ? moved : d >= 0 && edge("stick" + d) ? d : -1;
-    if (dancing && step >= 0) act("step", [step]);
+
+    if (dancing && step >= 0)
+      act("step", [step]);
+
     const now = a => ctl.pad[a].some(b => b !== null && !(dancing && b >= 12) && edge(b));
-    if (now("use")) use(); if (now("swing")) swing(); if (now("light")) lamp(); if (now("chalk")) chalk(); if (now("throw")) throwOne(); if (now("lay")) layOne();
-    if (now("pack")) pull(); if (now("map")) mapKey();
-    if (now("menu") || (!padName("menu") && edge(9))) back();   // with nothing bound to it, Start still opens the menu
-    return; }
-  if (edge(9) || edge(1) || hit("menu")) return back();
-  if (state === "play" && papers.showing && (hit("pack") || hit("map"))) return hit("pack") ? pull() : mapKey();
+
+    if (now("use")) use();
+    if (now("swing")) swing();
+    if (now("light")) lamp();
+    if (now("chalk")) chalk();
+    if (now("throw")) throwOne();
+    if (now("lay")) layOne();
+    if (now("pack")) pull();
+    if (now("map")) mapKey();
+
+    if (now("menu") || (!padName("menu") && edge(9)))
+      back();
+
+    return;
+  }
+
+  if (edge(9) || edge(1) || hit("menu"))
+    return back();
+
+  if (state === "play" && papers.showing && (hit("pack") || hit("map")))
+    return hit("pack") ? pull() : mapKey();
+
   padUI(moved, edge(0), x, y, papers.showing === "choose" ? 0 : ry, dt);
 }
 /* the screen on top, where the controller's focus moves */
