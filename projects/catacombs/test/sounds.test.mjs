@@ -241,7 +241,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   for (let i = 0; i < 330; i++) w.tick(1 / 120, {});
   assert(w.take().some(e => e.type === 'fresh'), 'battery completion is distinct from opening');
   const q = w.join(); Object.assign(q, { out: false, climb: 0, x: p.x + .05, y: p.y }); p.arm = 'bar'; p.look = 0; w.take();
-  w.strike(p); assert(w.take().some(e => e.type === 'impact' && e.targets.includes(q.id)), 'a real combat contact emits its material impact');
+  w.strike(p); assert(!w.take().some(e => e.type === 'impact' && e.targets.includes(q.id)), 'no friendly fire: a swing through another player is no contact and no impact');
   console.log('ok successful actions emit their cues; failed actions do not');
 }
 {
