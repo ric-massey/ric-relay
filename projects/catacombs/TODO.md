@@ -49,6 +49,8 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 ## Bugs
 
+- [ ] **`test/walk.test.mjs` crashes on `main`** (found 2026-12-08 while checking the stick and A/D change, and red without that change too): `TypeError: Cannot read properties of undefined (reading 'what')` in `take` (`pickUp`, `rules/core.js:872`), called from `walk.test.mjs:858`. The pick-up is handed something that is not there; whether the test or the rules is wrong is not yet known.
+
 - [ ] **Area-entry notices repeat after loading a save** (found 2026-12-07 while checking arrival saves): `p.been` is an array but area names such as `old` are stored as named properties; JSON drops those properties. The cosmetic `first` event can repeat after rejoining. The new arrival timers use a plain object and are saved correctly.
 
 - [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.

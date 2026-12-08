@@ -1663,7 +1663,10 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
   mouse is still followed** in that mode: moved after the last key turn, it turns him to face it and the keys turn on
   from there (Ric: "Make sure to keep following the mouse").
 - **Mouse.** Left, right and middle click each do what you pick: light, swing, use, pack, map, chalk, throw, lay down
-  or nothing (`ctl.mouse`). Light and Swing are where they always were.
+  or nothing (`ctl.mouse`). Light and Swing are where they always were. Facing the mouse, A and D step to his own left
+  and right, square to the way he faces, not the screen's (Ric, 2026-12-06). A key pressed after the controller puts the
+  controller aside, as moving the mouse does (`keyAt` in `padActive`, 2026-12-08): before, A and D pressed after using a
+  controller left it in charge, the mouse's aim was dropped, and he turned to face each step.
 - **Touch.** Buttons on the screen: Automatic (the first finger, as before) or Always. Walking: **Anywhere** (the stick
   is wherever the thumb lands on its half, as before) or **In one place** (a stick that stays on the screen; put the
   thumb on it). Four sizes (`--u`, which every button's place grows with, so a bigger one never lands on its
@@ -1674,6 +1677,9 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
   has a knob that follows the thumb. On a short screen Chalk sits beside Swing: on its side it used to cover Light.
 - **Controller.** The left stick walks and the right stick looks by default, with a **Sticks** option to swap them.
   Hold **L3** (press the left stick in) to sprint (Ric, 2026-12-07). Full tilt walks, and small movements are careful.
+  **The walking stick never turns him** (Ric, 2026-12-08: "left stick doesnt turn you just moves you left and right"):
+  only the look stick does, and when it is let go he keeps the way he last faced (`padA` in `input`) and steps sideways
+  or backwards.
   **RT** zooms in and **LT** zooms out in the cave and on the carried and entrance maps. On a map the look stick pans,
   and the carried map turns a floor with D-pad left or right. The on-screen button guide changes with the screen and
   shows the current bindings. In menus, on maps and in the pack, the movement stick moves a cursor (Ric, 2026-12-07).

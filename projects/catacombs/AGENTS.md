@@ -187,6 +187,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   D-pad moves focus, and B goes back. The look stick scrolls menus or pans maps. Use the existing interface actions.
 - **Controller sprint requires holding the sprint binding** (L3 by default, 2026-12-07). The stick at full tilt walks.
   RT zooms in and LT zooms out by default, both in the cave and on the paper map. The controller guide shows the active bindings.
+- **The walking stick never turns him; only the look stick does** (Ric, 2026-12-08). With the look stick let go he keeps his
+  last facing (`padA`). **Facing the mouse, A and D are his own left and right**, and a key press puts the controller aside
+  as a mouse move does (`keyAt`), or the mouse's aim is dropped and he turns to face each step.
 - **Blood streaks end with the descent, and the appearance preview uses a standing pose of its own** (2026-12-07).
   The cave stops drawing at the surface, so clear the streaks when leaving and entering. Keep the preview independent of the last player's pose.
 - On a screen under 760 px wide or 560 px tall, Settings and Controls replace the menu (`#pause.open`); keep that.

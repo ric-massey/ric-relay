@@ -658,7 +658,10 @@ const withKey = s => s && s.replace(/(^|\n)E: /g, "$1" + (padActive() ? padName(
 const actOf = c => { for (const a in ctl.keys) if (ctl.keys[a].includes(c)) return a; return null; };
 const PADNAME = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Start", "L3", "R3", "D-pad \u2191", "D-pad \u2193", "D-pad \u2190", "D-pad \u2192"];
 const padName = a => ctl.pad[a].filter(b => b !== null).map(b => PADNAME[b]).join(" / ");
-const padActive = () => gp.on && gp.at > (mouse.at || 0);
+/* the controller is in charge until the mouse moves or a key is pressed (`keyAt`, 2026-12-08: A and D pressed after the
+   controller used to leave it in charge, so the mouse's aim was dropped and he turned to face every step) */
+let keyAt = 0;
+const padActive = () => gp.on && gp.at > Math.max(mouse.at || 0, keyAt);
 /* the two kinds of binding, read and shown the same way: two to an action, a box each */
 const BIND = { key: { map: () => ctl.keys, name: keyName, first: "key", wait: "press a key" }, pad: { map: () => ctl.pad, name: c => PADNAME[c], first: "button", wait: "press a button" } };
 const held = a => ctl.keys[a].some(c => c && keys.has(c));
@@ -907,7 +910,7 @@ function theEnd() { const e = $("end"); go("end"); e.hidden = false; requestAnim
 $("endb").onclick = () => { const e = $("end"); if (state !== "end" || !e.classList.contains("on")) return; e.classList.remove("on"); $("endb").blur(); setTimeout(() => { e.hidden = true; }, 600); act("up", ["end"]); };
 let state = "title", at = null, t0 = 0, clock = 0, sayT = 0, acc = 0, wasOff = false, busy = false;
 const keys = new Set(), mouse = { x: innerWidth * .68, y: innerHeight * .44, used: false, a: world.me.look }, L = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, Rr = { id: null, x: 0, y: 0, a: null };
-let kA = world.me.look || 0, kAt = 0;   // where he faces when turning with the keys (Controls → Keys → Turn with); the page's, never the world's
+let kA = world.me.look || 0, kAt = 0, padA = null;   // padA: where he faces with a controller while the look stick is let go   // where he faces when turning with the keys (Controls → Keys → Turn with); the page's, never the world's
 const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on"); sayT = n; };
 function buttons() { if (arranging) return; const on = touch && state === "play" && !papers.showing && !world.me.out && !world.me.dead; if (ctl.walk === "fixed") { const p = $("pad"); if (p.hidden === on) { p.hidden = !on; if (on) place(); } } else if (L.id === null) $("pad").hidden = true; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); $("tv").hidden = !(on && voice && net && net.role && set.voice === "push"); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 /* a phone, or a screen turned on its side too short for both: the menu, or the page it opens, one at a time */
@@ -1448,6 +1451,7 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT";
   if (e.code === "Escape") { if (e.repeat) return; back(); e.preventDefault(); return; }
   if (state !== "play" || typing || screens.showing) return;
+  keyAt = performance.now();
   // dancing with the White Lady: the arrows (and W A S D) are her steps, not walking
   const a = actOf(e.code);   // what the key is bound to (Controls → Keys)
   if (myDance() && !papers.showing) { const k = { fwd: 0, right: 1, back: 2, left: 3 }[a]; if (k != null) { e.preventDefault(); if (!e.repeat) act("step", [k]); return; } }
@@ -1489,11 +1493,14 @@ function input() {
   /* Left and Right are his own, square to the way he faces (Ric, 2026-12-06: "left is left to the character ... and not to
      the screen"), replacing the screen's left and right; the screen's y points down, so his right is facing + 90° */
   if (fwd || side) { const a = mouse.a; mx = Math.cos(a) * fwd - Math.sin(a) * side; my = Math.sin(a) * fwd + Math.cos(a) * side; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } } }
-  // a controller: the left stick as the walking thumb, the right as the looking one, and the mouse put aside while it is in use
+  /* a controller: the left stick as the walking thumb, the right as the looking one, and the mouse put aside while it is in use.
+     The walking stick only walks (Ric, 2026-12-08: "left stick doesnt turn you just moves you left and right"): with the look
+     stick let go he keeps the way he last faced (`padA`) and steps sideways or back, instead of turning to face his walk. */
   if (padActive()) {
     if (gp.n) { mx = gp.mx / gp.n; my = gp.my / gp.n; pace = gp.careful ? "careful" : gp.run ? "hurry" : gp.n < .45 ? "careful" : "walk"; }
-    look = gp.look != null ? gp.look : ctl.steer === "keys" ? look : null;
-  }
+    if (gp.look != null) padA = gp.look; else if (padA == null) padA = world.me.look || 0;
+    look = ctl.steer === "keys" && gp.look == null ? look : padA;
+  } else padA = null;
   if (L.id !== null) { const n = Math.hypot(L.dx, L.dy); if (n > .15) { mx = L.dx / n; my = L.dy / n; pace = n > 1.35 ? "hurry" : n < .5 ? "careful" : "walk"; } }
   if (Rr.a !== null) look = Rr.a;
   return { mx, my, look, pace };
