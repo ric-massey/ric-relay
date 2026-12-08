@@ -125,7 +125,7 @@ of the hand and face at the pack; the game plays the same thing (`papers.redOne`
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, the pack's lists and no dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
 | `test/voice.test.mjs` | proximity voice between three people on a pretend wire: who hears whom how loud, who offers, voice off, the microphone, leaving, and never a write to the world. Seconds |
-| `test/weapons.test.mjs` | every weapon: the same damage a second, fists, the sledgehammer, guns, rounds before a gun. About a minute |
+| `test/weapons.test.mjs` | every weapon: the same damage a second, no friendly fire, fists, the sledgehammer, guns, rounds before a gun. About a minute |
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer |
@@ -273,6 +273,8 @@ Ric's answers, built the same day ("build all of 1 please"); `test/weapons.test.
 
 - **Fists** do 10 (Ric) and are slower than the rest, 20 a second, so bare hands never match a weapon. A punch is the
   fist drawn back and thrown straight out.
+- **No friendly fire** (Ric, 2026-12-08: "players can't damage other players"): swings pass through the other
+  players and rounds go past them (`aim` skips players), so weapons only hurt the Thing and the mobs.
 - **The sledgehammer knocks you down for 1.5 s** (Ric): flat on the floor, no moving or swinging, then up. Its
   recovery is longer than that, so one sledge cannot land twice before you are up. It goes further back before it
   comes over than the lighter ones.

@@ -949,15 +949,14 @@
       const l = levels[p.level], c = Math.cos(p.look), s = Math.sin(p.look), wall = l.ray(p.x, p.y, p.look, RULES.gunRange);
       let best = { d: wall, who: null };
       const on = (x, y, r) => { const u = x - p.x, v = y - p.y, d = u * c + v * s; if (d <= .05 || d >= best.d) return -1; return Math.abs(u * s - v * c) < r && open(p.level, p.x, p.y, x, y) ? d : -1; };
-      for (const q of players) if (q !== p && !q.out && !q.dead && q.level === p.level) { const d = on(q.x, q.y, RULES.body); if (d > 0) best = { d, who: q }; }
+      // no friendly fire (Ric, 2026-12-08: "players can't damage other players"): a round passes the others by
       if (thing.mode !== "gone" && thing.level === p.level) { const d = on(thing.x, thing.y, .3); if (d > 0) best = { d, who: "thing" }; }
       if (mobs) mobs.struck(p, (x, y, r) => { const d = on(x, y, r); if (d > 0) best = { d, who: "mob", x, y }; return false; });
       return { x: p.x + c * best.d, y: p.y + s * best.d, d: best.d, who: best.who, mx: best.x, my: best.y };
     }
     function fire(p) {
       const A = RULES.arms[p.arm], at = aim(p), hits = []; p.loaded = Math.max(0, p.loaded - 1); p.shot = time;
-      if (at.who && at.who !== "thing" && at.who !== "mob") { hurt(at.who, A.harm, p.look, "player:" + p.id); hits.push(at.who.id); }
-      else if (at.who === "thing") { thing.mode = "flee"; thing.brave = false; thing.fled = 0; thing.think = 0; thing.held = 1.2; thing.rest = RULES.fist; hits.push("thing"); wound(p, A.harm); }
+      if (at.who === "thing") { thing.mode = "flee"; thing.brave = false; thing.fled = 0; thing.think = 0; thing.held = 1.2; thing.rest = RULES.fist; hits.push("thing"); wound(p, A.harm); }
       else if (at.who === "mob" && mobs) hits.push(...mobs.struck(p, (x, y) => x === at.mx && y === at.my, A));
       // the tracer and the bang are the hooded men's own (mobs.js `shots`), so both sound and look the same
       if (mobs) mobs.state.shots.push({ level: p.level, x: p.x, y: p.y, tx: at.x, ty: at.y, t: time, who: p.id });
@@ -968,11 +967,7 @@
       const A = armOf(p), hits = [];
       if (A.gun) return fire(p);
       const inArc = (x, y, r) => { const d = Math.hypot(x - p.x, y - p.y); if (d > A.reach + r) return false; const off = Math.abs(wrap(Math.atan2(y - p.y, x - p.x) - p.look)); return off < A.arc / 2 + Math.atan2(r, Math.max(d, .01)) && open(p.level, p.x, p.y, x, y); };
-      for (const q of players) if (q !== p && !q.out && !q.dead && q.level === p.level && inArc(q.x, q.y, RULES.body)) {
-        hurt(q, A.harm, Math.atan2(q.y - p.y, q.x - p.x), "player:" + p.id); hits.push(q.id);
-        // the sledgehammer puts you on the floor (Ric, 2026-12-02: "it should take 1.5 sec to get up")
-        if (A.fell && !q.dead) { q.down = A.fell; q.swing = 0; q.load = 0; q.search = 0; q.into = null; q.vx = q.vy = 0; events.push({ type: "felled", who: q.id, by: p.id }); }
-      }
+      // no friendly fire (Ric, 2026-12-08): a swing passes through the other players
       if (thing.mode !== "gone" && thing.level === p.level && inArc(thing.x, thing.y, .3)) {
         // a hit sends it running; hurt enough in one fight it goes, and a whole 500 kills it (`wound`)
         thing.mode = "flee"; thing.brave = false; thing.fled = 0; thing.think = 0; thing.held = 1.2; thing.rest = RULES.fist;

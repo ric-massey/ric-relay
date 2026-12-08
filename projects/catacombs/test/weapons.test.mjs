@@ -28,18 +28,14 @@ function pair(game = 5) {
 const run = (w, s, n = 2) => { for (let k = 0; k < s * 120; k++) w.tick(1 / 120, Array(n).fill({ look: w.players[0].look })); };
 
 { const { w, p, q } = pair(); p.arm = null;
-  ok(w.swing(p), 'with nothing on the loop, he swings his fists'); run(w, .2); ok(Math.abs(q.hp - .9) < .02, `and a punch takes 10 (${((1 - q.hp) * 100).toFixed(0)})`); }
-{ const { w, p, q } = pair(); p.arm = 'sledge'; w.swing(p); run(w, .5); ok(q.hp === 1, 'the sledgehammer has not landed at half a second');
-  run(w, .15); ok(Math.abs(q.hp - .02) < .02 && q.down > 0, `then it lands, for 98, and he is on the floor (${((1 - q.hp) * 100).toFixed(0)})`);
-  const x = q.x; for (let k = 0; k < 120; k++) w.tick(1 / 120, [{}, { mx: -1, my: 0 }]); ok(q.x === x && !w.swing(q), 'down, he cannot move or swing');
-  run(w, 1.4); ok(q.down === 0, 'and in 1.5 s he is up'); }
+  ok(w.swing(p), 'with nothing on the loop, he swings his fists'); run(w, .2); ok(q.hp === 1, 'and a punch does nothing to another player: no friendly fire'); }
+{ const { w, p, q } = pair(); p.arm = 'sledge'; w.swing(p); run(w, .7); ok(q.hp === 1 && !q.down, 'nor does the sledgehammer: no damage, no knockdown'); }
 { const { w, p, q } = pair(); p.arm = 'pistol'; p.loaded = 0; p.bag = p.bag.filter(t => t.what !== 'rounds');
   w.take(); ok(!w.swing(p) && w.take().some(e => e.type === 'click'), 'an empty gun with no rounds clicks');
   p.bag.push({ id: 'r1', what: 'rounds', n: 12 }); ok(w.swing(p) && p.load > 0, 'with rounds in the pack, he loads it first'); run(w, R.rounds.load + .1);
   ok(p.loaded === R.arms.pistol.holds && p.bag.find(t => t.what === 'rounds').n === 4, `it takes what it holds (${p.loaded}), the rest stay in the pack`);
-  const a = w.aim(p); ok(a.who === q && Math.abs(a.d - .8) < .4, `the line in front of him ends on the man in front (${a.d.toFixed(2)} m)`);
-  w.swing(p); run(w, .9); ok(q.hp === 1, 'nothing for most of a second while the gun comes up'); run(w, .2);
-  ok(Math.abs(q.hp - .25) < .02 && p.loaded === R.arms.pistol.holds - 1, 'then the round goes where the line was: 75'); ok(w.mobs.state.shots.some(s => s.who === p.id), 'with the tracer and the bang the hooded men have');
+  const a = w.aim(p); ok(a.who !== q && a.d > 5, `the line passes the player in front, to the wall (${a.d.toFixed(2)} m)`);
+  w.swing(p); run(w, 1.1); ok(q.hp === 1 && p.loaded === R.arms.pistol.holds - 1, 'the round is fired and the other player is unhurt: no friendly fire'); ok(w.mobs.state.shots.some(s => s.who === p.id), 'with the tracer and the bang the hooded men have');
   q.y += 3; const b = w.aim(p); ok(!b.who && b.d > 5, `with nobody in it, the line runs to the wall (${b.d.toFixed(1)} m)`); }
 { const w = C.create(map, { calm: true }), p = w.me; p.bag = p.bag.filter(t => t.what !== 'rounds');
   w.stow(p, 'rounds', { n: 7 }); const t = { what: 'rounds', n: 6 }; const o = { kind: 'item', id: 'zz', what: 'rounds', thing: t, level: 0, x: p.x, y: p.y };
