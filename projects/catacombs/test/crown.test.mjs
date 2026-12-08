@@ -239,19 +239,48 @@ const wait = s => { for (let n = 0; n < s * 60; n++) w.tick(1 / 60, { mx: 1, my:
 { ok(w.nearby(p).what === 'lid' && w.use(p) === 'lid' && p.act && p.act.k === 'push', 'he pushes the lid off with both hands');
   const at = [p.x, p.y]; wait(.5); ok(p.x === at[0] && p.y === at[1] && p.act, 'and stands to it while he pushes'); wait(1.5); ok(!p.act, 'then he is free'); }
 ok(w.nearby(p).what === 'crown' && w.use(p) === 'crown' && p.act.k === 'grab' && p.bag.some(t => t.what === 'crown'), 'the crown is taken, grabbed and put in the pack');
-ok(!w.mobs.state.bones.some(o => o.king), 'taking it wakes nobody at once');
-// docs/HORROR.md (2026-12-04): the torches go one at a time, then in the dark he is gone from the coffin, unseen
-{ const ts = f3.things.filter(t => t.what === 'torch'); wait(2); ok(ts.some(t => t.doused) && ts.some(t => !t.doused), 'the torches go out one at a time');
-  ok(!w.nearby(p) || w.nearby(p).what !== 'king', 'there is no skeleton to inspect: nothing written, nothing pressed');
-  w.take(); wait(5.5); ok(ts.every(t => t.doused) && !w.lights(p).some(l => ts.some(t => t.x === l.x && t.y === l.y)), 'then all four are out, and give no light');
-  const k = w.mobs.state.bones.filter(o => o.king), ev = w.take(); ok(k.length === 1 && cr.state.king && !ev.some(e => e.type === 'closeup') && ev.some(e => e.type === 'kingout'), 'and he is out, unseen, with no jump scare on rising'); }
-// "when you get damaged you need to be able to run away from the skelitons. like 1 sec between hits"
-{ const k = w.mobs.state.bones.find(o => o.king), hits = []; let scare = 0;
-  for (let n = 0; n < 60 * 40; n++) { const hp = p.hp; w.tick(1 / 60, {}); scare += w.take().filter(e => e.type === 'closeup' && e.n === 45).length; if (p.hp < hp) hits.push(w.time); if (p.dead) break; p.hp = Math.max(p.hp, .5); }
-  ok(hits.length === 1, `he finds the one standing still with the crown, hits once and goes: a visit never kills (${hits.length} in 40 s)`);
-  ok(scare === 1, 'his first reach is the jump scare, once');
-  ok(k.halt > 0 || hits.length, 'after a blow the King stands a moment');
-  p.hp = 1; p.wind = 1; ok(w.RULES.hurry > 2, 'his rush is a flat 2 m/s, and a fresh sprint on dry ground outruns it (Ric: "make his a stagnant 2")'); }
+/* Ric, 2026-12-08: taking the crown is not a boss fight. The torches still die, the King stays lying in his coffin, and
+   nothing is sent after the crown: "the final challenge to be finding your way out". Looking at him is a choice, once a
+   crown, and he answers it as a wall dead: the skeleton's jump scare, its sprite and blows, inside the crypt only. */
+const coffin = f3.things.find(t => t.what === 'coffin'), king = () => w.mobs.state.bones.filter(o => o.key === 'crypt' || o.key === 'king' || o.king);
+ok(!king().length && !coffin.king, 'taking it wakes nobody, and he still lies in the coffin');
+ok(w.nearby(p) && w.nearby(p).what === 'king', 'with the crown gone, E: inspect the skeleton is offered');
+{ const ts = f3.things.filter(t => t.what === 'torch'); const was = w.mobs.state.bones.length; let out = 0, bonesEver = 0, hurt = 0;
+  wait(2); ok(ts.some(t => t.doused) && ts.some(t => !t.doused), 'the torches go out one at a time');
+  wait(5.5); ok(ts.every(t => t.doused) && !w.lights(p).some(l => ts.some(t => t.x === l.x && t.y === l.y)), 'then all four are out, and give no light');
+  for (let n = 0; n < 60 * 90; n++) { const hp = p.hp; w.tick(1 / 60, {}); const ev = w.take(); out += ev.filter(e => /^king(out|sees|near|climbs|rungs|takes)$/.test(e.type) || e.type === 'closeup').length; bonesEver = Math.max(bonesEver, w.mobs.state.bones.length - was); if (p.hp < hp) hurt++; }
+  ok(!king().length && !bonesEver && !out && !hurt && !coffin.king && cr.state.king === false, 'a minute and a half in the dark with the crown: nothing gets up, nothing comes, nothing is spawned'); }
+{ const copy = C.create(map, { above: true, game: 777 }); copy.join(); copy.load(w.save()); const cp = copy.players[0];
+  ok(copy.nearby(cp) && copy.nearby(cp).what === 'king', 'a save keeps the choice to look open'); }
+// he answers whoever looks: the woken skull's close-up every time (even for somebody the wall dead showed it to), then out of the coffin
+p.faces = [15]; p.hp = 1;
+{ ok(w.use(p) === 'king', 'E on the skeleton'); const ev = w.take(), k = king();
+  ok(ev.some(e => e.type === 'closeup' && e.n === 15 && e.who === p.id) && ev.some(e => e.type === 'walls' && e.who === p.id), "the skeleton's own jump scare plays, even seen before");
+  ok(k.length === 1 && k[0].key === 'crypt' && !k[0].king && k[0].phase === 'out' && k[0].level === 2, 'one skeleton, the ordinary wall dead, climbing out of the coffin');
+  ok(Math.hypot(k[0].x - coffin.x, k[0].y - coffin.y) < 1.4, 'over the coffin\'s far side');
+  ok(coffin.king && cr.state.king, 'and the coffin is empty while he is up');
+  ok(!w.nearby(p) || w.nearby(p).what !== 'king', 'once a crown: there is nothing left to inspect');
+  ok(w.use(p) !== 'king' && king().length === 1, 'and pressing E again wakes nobody else'); }
+// multiplayer: a copy loaded mid-encounter steps to exactly the same place
+{ const copy = C.create(map, { above: true, game: 777 }); copy.join(); copy.load(w.save()); const k1 = king()[0], k2 = copy.mobs.state.bones.find(o => o.key === 'crypt');
+  for (let n = 0; n < 60 * 3; n++) { w.tick(1 / 60, {}); copy.tick(1 / 60, {}); } w.take(); copy.take();
+  ok(k2 && k1.x === k2.x && k1.y === k2.y && k1.phase === k2.phase && p.hp === copy.players[0].hp, 'the woken King is the same on every copy of the world'); p.hp = 1; }
+// "when you get damaged you need to be able to run away from the skelitons. like 1 sec between hits": the wall dead's rules
+{ const k = king()[0], hits = []; let fast = 0;
+  for (let n = 0; n < 60 * 6; n++) { const hp = p.hp, x = k.x, y = k.y, top = w.topSpeed(p); w.tick(1 / 60, {}); w.take(); if (p.hp < hp) hits.push(w.time); if (k.phase === 'walk') fast = Math.max(fast, Math.hypot(k.x - x, k.y - y) * 60 / top); if (p.dead) break; p.hp = Math.max(p.hp, .5); }
+  ok(hits.length >= 2, `he pursues and strikes like any skeleton (${hits.length} blows in 6 s)`);
+  ok(hits.every((t, i) => !i || t - hits[i - 1] >= w.mobs.MOBS.walls.gap - 1e-9), 'never twice inside the wall dead\'s gap');
+  ok(fast <= w.mobs.MOBS.cataphile.slower + 1e-6, `and never faster than 85% of what the man can run (${(fast * 100).toFixed(0)}%)`);
+  const hit = w.mobs.struck(p, (x, y) => Math.hypot(x - k.x, y - k.y) < .01, { harm: .25 });
+  ok(hit.includes('bones') && k.phase === 'down' && king().length === 1, 'a swing knocks him down, and he is not killed'); }
+// run: he stops at the crypt's edge, loses you, walks back and lies down again; he never leaves the crypt or the floor
+{ const door = l2.Q.crown().find(f => f.n === 4).things[0], k = king()[0]; p.hp = 1;
+  Object.assign(p, { x: door.x + Math.cos(door.a) * .7, y: door.y + Math.sin(door.a) * .7 }); ok(!cr.inCrypt(2, p.x, p.y), 'outside the crypt, by the bone door');
+  let left = false, hurt = 0, gone = null;
+  for (let n = 0; n < 60 * 40 && gone == null; n++) { const hp = p.hp; w.tick(1 / 60, {}); w.take(); if (p.hp < hp) hurt++; if (!king().length) gone = w.time; else if (k.level !== 2 || !cr.inCrypt(2, k.x, k.y)) left = true; }
+  ok(gone != null && !left && !hurt, 'he never follows out of the crypt, and with nobody in it he goes back');
+  ok(!coffin.king, 'and lies in his coffin again');
+  for (let n = 0; n < 60 * 20; n++) w.tick(1 / 60, {}); w.take(); ok(!king().length && !w.nearby(p), 'he does not come back for the crown'); }
 w.goUp(p, 'left');
 ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
 

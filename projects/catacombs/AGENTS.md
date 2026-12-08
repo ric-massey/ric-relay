@@ -105,7 +105,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - The thing follows before it hunts (`tickFollow`). A hunt ends within one minute of finding the player, and a retreat
   caused by light ends even when the beam moves or the Thing cannot get out of it (2026-12-07, Ric reported a hunt that kept going on floor 3).
   Each close-up shows once per player (`p.faces`)
-  except the King's first reach and a Seven woken.
+  except the King woken by inspecting him and a Seven woken.
 - A death drops everything where they fell (`leaveAll`, keeping `RULES.kept`) and calls
   `mobs.forget(p)` from the `fallen` queue at the end of the step, never mid-loop. **Anything new
   that follows a player is let go there too.**
@@ -147,8 +147,12 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **The cellar:** no words in the wall. The third man's prints show only under a lit red candle;
   **don't make him glow or show to any other light.**
 - **The crypt says nothing and moves:** actions are animations (`p.act`), never saved on the player.
-  Only the King gets up, unseen; he hunts the crown (`tickKing`), lands one blow at most per visit,
-  rushes at a flat 2 m/s, slowed by water like the living. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
+  **Taking the crown wakes nobody** (Ric, 2026-12-08: "the final challenge to be finding your way out of the catacombs, not
+  surviving a persistent boss encounter"): the torches still die one by one and the King stays lying in the coffin; no
+  hunt, no spawn. After it, **E: inspect the skeleton** is offered once a crown: the woken skull's close-up (15, every time),
+  then he climbs out as an ordinary wall dead (`mobs.king`, key `crypt`: its sprite, blows and 85% rule), chases only
+  inside the crypt, never knows the carrier or follows a floor, and lies back down once nobody is in it. Don't bring
+  back `kingHunt`/`tickKing`. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
 - The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
 
 ## The pack, papers and map

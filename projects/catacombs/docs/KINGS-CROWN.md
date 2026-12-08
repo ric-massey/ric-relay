@@ -403,6 +403,8 @@ confession that's stupid"). The first design had *Louis's piece: found. Three of
 > *(Superseded 2026-12-04: HORROR.md is built. No E on the skeleton; the torches die and he rises unseen. README, "The scarier King's Crown".)*
 > 5. **E: inspect the skeleton**: the skull jump scare, and **only the King** climbs out over the far side of his coffin
 >    and comes after you (Ric: "Only the King"). Taking the crown wakes nobody now.
+> *(Back again 2026-12-08, Ric: "an optional, frightening encounter that punishes curiosity". The torches still die, he
+> stays lying there, and step 5 is offered once a crown; he is a wall dead that keeps to the crypt. README, "The King left lying".)*
 >
 > The crypt has a torch burning in every corner and the whole of it is lit; the coffin throws no shadow, as if it lay
 > flat on the floor (Ric: "the room should have torches in every coorner", "pretend its on the cground").

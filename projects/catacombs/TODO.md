@@ -10,6 +10,13 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## The King left lying (2026-12-08)
+
+- [x] **No King hunt after the crown; inspecting the skeleton is the optional scare** (Ric, 2026-12-08: "I want the final
+  challenge to be finding your way out of the catacombs, not surviving a persistent boss encounter", "His sprite is also
+  incorrect"): the torches still die and nothing rises; E: inspect the skeleton, once a crown, plays the skeleton's jump
+  scare and stands him up as an ordinary wall dead that keeps to the crypt. `kingHunt` removed. README, "The King left lying".
+
 ## Encounter arrivals completed (2026-12-07)
 
 - [x] **Five minutes into floor 2: the Borrowed; five into floor 3: the red one** (Ric). Personal, continuous floor timers; once per game, kept in saves, reset on leaving before the arrival. Later visits keep the ordinary director. README, "Five-minute first arrivals".

@@ -1248,7 +1248,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   (`actU`, the share done, worked out by `view2d.js` from the world's clock, never written on the player, who is
   saved). The bone wall opening and the lid sliding are drawn from the same stamps (`anim` in `view2d.js`). Then
   `king` (**E: inspect the skeleton**): `st.king`, the jump scare, and `mobs.king` stands the King up alone beyond
-  the coffin; taking the crown raises nobody now (Ric: "Only the King"). **Superseded 2026-12-04 by [HORROR.md](docs/HORROR.md), built** (Ric: "All of HORROR.md"): there is no E on the skeleton. Taking the crown puts the crypt's four torches out one at a time, farthest first (`doused`), and in the dark he is gone from the coffin, unseen and silent, with no jump scare; his first reach is the jump scare (close-up 45), once. He hunts the crown, not a player (`kingHunt`/`tickKing` in `mobs.js`). `?test=crypt` starts in front of the bone
+  the coffin; taking the crown raises nobody now (Ric: "Only the King"). **Superseded 2026-12-04 by [HORROR.md](docs/HORROR.md), built** (Ric: "All of HORROR.md"): there is no E on the skeleton. Taking the crown puts the crypt's four torches out one at a time, farthest first (`doused`), and in the dark he is gone from the coffin, unseen and silent, with no jump scare; his first reach is the jump scare (close-up 45), once. He hunts the crown, not a player (`kingHunt`/`tickKing` in `mobs.js`). **Superseded again 2026-12-08** (below, "The King left lying"): the torches still die, but nothing rises; E on the skeleton is back as the only way he gets up. `?test=crypt` starts in front of the bone
   wall with the skull in the pack.
 - **The crypt is lit, and the coffin lies flat** (same day, Ric: "the room should have torches in every coorner
   eluminating the entire thing"; "you need to see the other side of the coffin"; "flashlight should jkust make thigs
@@ -1329,6 +1329,26 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   "Innocents, 1786" (`crownWall` in index.html, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
   map I looked all over it". The whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere.
 - Taking the crown raises nobody since 2026-12-04 (Ric: "Only the King"); looking at the King stands him up alone (`mobs.king`).
+- **The King left lying (2026-12-08).** Ric played it through and didn't like the King hunting the carrier after the
+  crown, nor his look: "the final challenge to be finding your way out of the catacombs, not surviving a persistent boss
+  encounter", "an optional, frightening encounter that punishes curiosity". So:
+  - Taking the crown keeps its animation and the torches dying one by one; the King stays lying in the coffin and
+    nothing is spawned or sent after the crown. Every other monster goes on as before.
+  - Then, once a crown, **E: inspect the skeleton** (`spots` offers `king` while `st.taken && !st.king`). Whoever looks
+    gets the woken skull's close-up (15), every time, even if the wall dead showed it before (`p.faces` is passed over
+    here only), then `mobs.king` stands him up as an ordinary wall dead (key `crypt`, no `king` flag): the wall dead's
+    sprite (`bonewalker`), `out` climbing over the coffin's far side, its blows a second apart, its 85% speed, knocked
+    down by a swing and never killed, and its sounds.
+  - He chases whoever is nearest inside the crypt only (`sameDistrict` for `crypt` is `inCrypt`): run out past the bone
+    door and he loses you at its edge. With nobody in the crypt for fifteen seconds he walks back and lies down; the
+    coffin is drawn empty only while he is up (`up()` in `crown.js`, recomputed each step, never saved). He never knows
+    who carries the crown, never follows a shaft, never comes back.
+  - `kingHunt`, `tickKing`, `kingWalk`, `mobs.state.trail` and the crown's `carried`/`homeAgain` are gone: a crown
+    dropped by a dead carrier now stays where it fell for anybody to pick up. A save from before loses a hunting King
+    (`key` "king") on load. `sounds.js` still answers the old `king…` events and `sound-scene.js` the `king` flag; nothing
+    raises them now.
+  - `test/crown.test.mjs` holds it: ninety seconds in the dark with the crown and nothing comes; the inspection once;
+    the scare; the wall dead's gap and 85%; a copy loaded mid-encounter steps the same; out of the crypt he goes home.
 - **The scarier King's Crown, built 2026-12-04** (docs/HORROR.md, all of it; Ric: "lets do it", "All of HORROR.md").
   - *Each lock is answered from below* (`stir` in `crown.js`, event `kingstir`): the niche, a thud far down after four
     seconds of nothing, with grit; the plaque, three knocks in the rock; the third piece, **nothing** (the pattern broken).
@@ -1338,7 +1358,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     go the other way beside Fayet's (`footprints` in `view2d.js`; nobody says whose).
   - *The crypt*: the torches crackle, the lid grinds, the crown clicks, the torches go one by one (`torchOut`, drawn dark
     and giving no light), and he is gone with no sound (`kingout`); seconds later the walls rattle away toward the door.
-  - *The hunt* (`tickKing`): he comes up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
+  - *The hunt* (`tickKing`, **removed 2026-12-08**, above): he came up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
     is also how he follows up a shaft, `kingclimbs`, rungs below yours), stalks at .95 m/s, rushes only what he hears
     running within 18 m or sees within 9 m, at a flat 2 m/s (Ric, 2026-12-04: "make his a stagnant 2", only when
     rushing; a fresh sprint, 2.7, gets away, a winded one does not; water slows him by `RULES.wade` as it slows you, Ric: "however much water slows us is how much water should slow the king"), backs off after 24 s near
@@ -2025,13 +2045,13 @@ recordings to be generated again too, then for the Seven to be made again. What 
   anybody goes below, never within a minute of a real scare. Ric's question was "how do you know these things are
   stalking you": this is the answer.
 - **Each close-up once per player** (`face` in core.js, `closeup` in mobs.js, `p.faces`, saved). A face shown a second
-  time is not a scare. Two exceptions: the King's first reach, and a Seven woken (Ric wants that one every time).
+  time is not a scare. Two exceptions: the King woken by inspecting him (since 2026-12-08; until then his first reach), and a Seven woken (Ric wants that one every time).
 - **Signs on the way**: three more small things (`SMALL`): somebody screaming far off down a side way (`farscream`), a
   flashlight lying on the floor ahead still switched on, and fresh muddy boot prints crossing the way, wall to wall. One
   every 80 to 200 s below (`smallNow`), to whoever has gone longest without one, never the same twice in half an hour.
 - **Floor 1 scares but does not kill**: the small things come on every floor now, on floor 1 from a minute after going
   in and on the surveyed ground too (`inside` in mobs.js; about seven in twenty minutes there). Nothing the cast does takes you below
-  4 there (`blow` in mobs.js: the King's blow and the wall dead's); cataphiles and other players still can (Ric: "you
+  4 there (`blow` in mobs.js: the wall dead's, the woken King's among them); cataphiles and other players still can (Ric: "you
   can die to catacphiles and other people. its not like ur imortal").
 - **The crown brings the thing back once**: taking it moves the next follow forward to 60 to 150 s, and that one always
   closes, so the way out is the peak. (The Seven stirring to footsteps after the crown was in this for an hour and came

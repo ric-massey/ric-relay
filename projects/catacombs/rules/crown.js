@@ -111,6 +111,8 @@
       if (p.level === 2) {
         const d = thing(place(4), "bonedoor"); if (d && !st.door) o.push({ kind: "crown", what: "door", level: 2, x: d.x + Math.cos(d.a) * .5, y: d.y + Math.sin(d.a) * .5 });
         const c = place(3), k = thing(c, "coffin"); if (k && st.door && !st.taken) o.push({ kind: "crown", what: !st.lid ? "lid" : "crown", level: 2, x: k.x, y: k.y, r: 1.15 });
+        // with the crown gone, the King still lies there, and looking at him is a choice (2026-12-08): once a crown
+        else if (k && st.taken && !st.king) o.push({ kind: "crown", what: "king", level: 2, x: k.x, y: k.y, r: 1.15 });
       }
       return o;
     }
@@ -137,9 +139,10 @@
         mirror(); w.pack(p, w.fresh("crown"));
         w.events.push({ type: "crowntaken", who: p.id, level: 2, x: o.x, y: o.y }); return "crown"; }
       /* and only then, looking at him, the King himself gets up out of it, alone (Ric, 2026-12-04: "you press e to inspect
-         the skeliton. it does the jumpscare and the skeliton spawns", and "Only the King") */
-      if (o.what === "king") { if (!st.taken || st.king) return null; st.king = true; st.risen = true; mirror();
-        if (w.mobs && w.mobs.king) w.mobs.king(p, o.x, o.y); return "king"; }
+         the skeliton. it does the jumpscare and the skeliton spawns", and "Only the King"). Since 2026-12-08 this is the
+         only way he gets up: taking the crown leaves him lying there, and whoever looks pays for it (mobs.js `king`). */
+      if (o.what === "king") { if (!st.taken || st.king) return null; st.king = true; st.risen = true;
+        if (w.mobs && w.mobs.king) w.mobs.king(p, o.x, o.y); mirror(); return "king"; }
       return null;
     }
     /* Set the third man's skull in the gap in the bone wall, from its close-up. */
@@ -286,9 +289,8 @@
        and at the third lock nothing at all (the pattern broken on purpose). `kingstir` is the event; the sound reports it. */
     function stir(p) { st.stirs = (st.stirs || 0) + 1; w.events.push({ type: "kingstir", n: st.stirs, who: p.id, level: p.level, x: p.x, y: p.y }); }
     const torches = () => { const f = place(3); return f ? f.things.filter(t => t.what === "torch") : []; };
-    const OUT = { first: 1.6, each: .9, rise: 2.6 };   // s after the crown is lifted: the first torch, between torches, then he is gone
+    const OUT = { first: 1.6, each: .9 };   // s after the crown is lifted: the first torch, then between torches
     const torchOut = i => { if (!st.taken || st.takenAt == null || !st.order) return false; const k = st.order.indexOf(i); return k >= 0 && w.now() > st.takenAt + OUT.first + k * OUT.each; };
-    const riseAt = () => st.takenAt + OUT.first + 3 * OUT.each + OUT.rise;
     /* one-time scares, once a crown each, saved in `once` (HORROR.md "Use each thing once"); private ones go to one player */
     function once(k, e) { if (st.once[k]) return false; st.once[k] = w.now(); if (e) w.events.push(e); return true; }
     function scares() {
@@ -309,24 +311,19 @@
     }
     /* the crown on the floor, if it is: its carrier died (`died`) */
     function lying() { const D = w.dropped ? w.dropped() : []; return D.find(d => d.what === "crown"); }
-    /* He found it, and took it home: the lid shuts on it, wherever you are on floor 3 you hear it, and the torches are lit
-       again. Somebody has to go back down for it. */
-    function carried(d) { const D = w.dropped(); const k = D.indexOf(d); if (k >= 0) D.splice(k, 1); st.home = w.now() + 12; }
-    function homeAgain() { st.home = null; st.lid = false; st.taken = false; st.king = false; st.risen = false; st.order = null; mirror();
-      const k = thing(place(3), "coffin"); if (k) w.events.push({ type: "lidshut", level: 2, x: k.x, y: k.y }); }
+    /* Until 2026-12-08 the hunting King took a dropped crown home (`carried`, `homeAgain`). Nobody does now: a crown on
+       the floor stays there for anybody to pick up, like anything else a dead man drops. `st.home` is kept in saves. */
 
     /* ---- as the world goes ---- */
     const inCrypt = (L, x, y) => { if (L !== 2) return false; const f = place(3); return !!f && f.zone(x, y) < .3; };
     function tick() {
       if (!mirrored) mirror();
       if (live()) scares();
-      // the torches dying one by one (drawn and lit from `out` on each), then, in the dark, he is gone from the coffin
+      // the torches dying one by one (drawn and lit from `out` on each). He stays lying there in the dark: nothing gets
+      // up and nothing comes after the crown (Ric, 2026-12-08: "the final challenge to be finding your way out")
       if (st.taken && st.order) for (const [i, t] of torches().entries()) { const o = torchOut(i); if (t.doused !== o) { t.doused = o; if (o) w.events.push({ type: "torchout", level: 2, x: t.x, y: t.y }); } }
-      if (st.taken && !st.king && st.takenAt != null && w.now() > riseAt()) { st.king = true; st.risen = true; mirror();
-        const d = thing(place(4), "bonedoor"), k = thing(place(3), "coffin");
-        if (k) w.events.push({ type: "kingout", level: 2, x: k.x, y: k.y, tx: d ? d.x : k.x, ty: d ? d.y : k.y });
-        if (w.mobs && w.mobs.kingHunt) w.mobs.kingHunt(d ? d.x : k.x, d ? d.y : k.y, k ? [k.x, k.y] : null); }
-      if (st.home != null && w.now() > st.home) homeAgain();
+      // the coffin is drawn empty only while he is up out of it; walked back, he lies in it again (drawn, never saved)
+      { const k = thing(place(3), "coffin"); if (k) k.king = up(); }
       if (!w.mobs || !w.mobs.stir) return;
       if (st.risen && w.players.some(q => !q.out && !q.dead && inCrypt(q.level, q.x, q.y))) w.mobs.stir("crypt");
       if (w.players.some(q => near(q, 0, 234, 179.3, T.near))) w.mobs.stir("crown-wall");
@@ -343,8 +340,9 @@
     /* the coffin is drawn as it stands, and which dead end the third man lies in (both read off the thing by the
        drawing, which never sees the crown's state); `tick` puts them right once for a game that was never loaded */
     let mirrored = false;
+    const up = () => !!st.king && !!w.mobs && !!w.mobs.state && w.mobs.state.bones.some(b => b.key === "crypt");
     function mirror() { mirrored = true; const k = thing(place(3), "coffin"); if (k) { k.lid = st.lid; k.taken = st.taken; }
-      if (k) { k.lidAt = st.lidAt; k.takenAt = st.takenAt; k.king = st.king; }
+      if (k) { k.lidAt = st.lidAt; k.takenAt = st.takenAt; k.king = up(); }
       for (const [i, t] of torches().entries()) t.doused = torchOut(i);
       const d = thing(place(4), "bonedoor"); if (d) { d.gone = st.door; d.at = st.doorAt; }   // not `open`: the drawing uses that for "searched"
       // which of the three dead ends he lies in: the other two are empty (the drawing and `sees` read `him`)
@@ -359,7 +357,7 @@
       // a save from before the tomb went to floor 3 behind its bone door (2026-12-04): shut, and the sheet's new numbers
       st.stirs = st.stirs || 0; st.once = st.once || {}; if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;
       st.door = !!st.door; st.king = st.king != null ? !!st.king : !!st.risen; if (!st.a.spot) { const d = draw(w.game); st.a.spot = d.spot; st.a.ink = d.ink; } const l2 = L2(); if (l2 && l2.gate) l2.gate("crypt", st.door); mirror(); }
-    return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, save, load, lying, carried, torchOut, torches,
+    return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, save, load, lying, torchOut, torches,
       redraw: game => { st.a = draw(game); } };
   }
   return { create, PRIZES, PAPERS, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE };

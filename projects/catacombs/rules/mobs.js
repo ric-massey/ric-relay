@@ -191,7 +191,7 @@
     // Where everybody lives and where in it they stand is the same in every game, as the ground is (Ric, 2026-12-02:
     // "Residents should claim the same spots each multiplayer game"): those draws take this in place of the game.
     const SEAT = 1859;
-    const state = { trail: [], operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [], third: [], court: [], slumps: [], oneset: [] };
+    const state = { operator: [], phones: [], choir: [], voisin: [], lady: [], reds: [], wisps: [], borrowed: [], washer: [], hooded: [], crosses: [], shots: [], priest: [], demon: [], buried: [], swallower: [], wax: [], drops: [], candles: [], breath: [], chalk: [], seven: [], bones: [], holes: [], dust: [], reader: [], pieces: [], mares: [], cataphiles: [], acolytes: [], niches: [], ankou: [], third: [], court: [], slumps: [], oneset: [] };
     const span = ([a, b]) => a + rnd() * (b - a);
     /* What a floor is made of here: the war's concrete, the flooded part, the old stone. `setAt` is ground.js's. */
     const kind = (level, x, y) => level === 0 ? "top" : level === 3 ? "under" : w.setAt(level, x, y);
@@ -732,87 +732,22 @@
     /* The King's Crown's crypt (crown.js): taking the crown stands every skeleton in its walls up, and they follow only
        inside the crypt; with nobody left in it they climb back in after fifteen seconds. */
     function rise(p, key, n) { touch.set(key, { amount: 0, last: w.now(), fast: w.now(), home: 15 }); wake(p, key, n); }
-    /* The King of Thunes, out of his own coffin and after whoever looked at him, alone (crown.js; Ric, 2026-12-04:
-       "Only the King"): a wall dead like the others, climbing out over the far side of his coffin rather than out of a
-       wall, so the coffin is between them and the way out is open (on the near side he stood up in it), and back there
-       when he gives up. */
+    /* The King of Thunes, out of his own coffin, and only for whoever chose to look at him (crown.js `use`, "king"). Since
+       2026-12-08 (Ric: "an optional, frightening encounter that punishes curiosity, rather than a mandatory boss fight")
+       he is a wall dead and nothing more: the same sprite (`bonewalker`), the same blows, rests and 85% speed, knocked
+       down by a swing, never killed. He climbs out over the far side of the coffin (the `out` phase), so the coffin is
+       between you and the way out is open, goes for whoever is nearest inside the crypt (`sameDistrict`, key "crypt"),
+       and stops at its edge: he never knows who has the crown, never follows a shaft, never comes back. With nobody in
+       the crypt for fifteen seconds he walks back and lies down in it again (crown.js draws him there once he is gone
+       from `state.bones`). The woken skull's close-up (15) is his every time, even for somebody the wall dead showed it
+       to already: it is the price of looking. Until 2026-12-08 taking the crown raised him unseen to hunt its carrier
+       across the floors (`kingHunt`, `tickKing`); that hunt is gone. */
     function king(p, x, y) { touch.set("crypt", { amount: 0, last: w.now(), fast: w.now(), home: 15 }); const l = w.levels[p.level], a = Math.atan2(y - p.y, x - p.x);
       let q = null; for (const r of [.95, 1.2, .75]) if ((q = w.settle(l, x + Math.cos(a) * r, y + Math.sin(a) * r, .28))) break;
       if (!q) q = [x + Math.cos(a) * .95, y + Math.sin(a) * .95];
-      state.bones.push({ level: p.level, key: "crypt", king: true, x: q[0], y: q[1], hx: q[0], hy: q[1], dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() });
-      scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
+      state.bones.push({ level: p.level, key: "crypt", x: q[0], y: q[1], hx: q[0], hy: q[1], dir: a + Math.PI, phase: "out", t: 0, rest: 0, path: [], think: 0, gait: 0, s: w.rnd() });
+      scared(p); const f = p.faces || (p.faces = []); if (!f.includes(15)) f.push(15); events.push({ type: "closeup", who: p.id, n: 15 }); events.push({ type: "walls", who: p.id }); }
     function stir(key) { const a = touch.get(key); if (a) a.fast = w.now(); }
-    /* ---- the King of Thunes, out (docs/HORROR.md, built 2026-12-04, Ric: "All of HORROR.md") ----
-       Not a wall dead: he gets up unseen in the dark once the crown is lifted (crown.js) and hunts the CROWN, not a
-       player. Alien: Isolation's way: something always knows where the crown is and brings him up behind its carrier,
-       along the way they came (`state.trail`, which is also how he follows up a shaft); close to, he finds them by his
-       own senses (running is loud, the light shows him). He stalks slower than a walk and only rushes what he hears or
-       sees, at a flat 2 m/s (Ric's call): a fresh sprint gets away, a winded one does not, and one blow sends him off. When he has been
-       near too long he goes (`menace`), and comes back. He cannot be killed: a blow puts him down a few seconds. The
-       first time he reaches somebody is his jump scare, once. If the carrier dies he goes to the crown and takes it home
-       (crown.js `carried`). */
-    const KING = { glint: 14, stalk: .95, rush: 2, hear: 18, see: 9, menace: 24, away: [35, 70], back: [18, 40], lose: 55, follow: 16, reach: .6, rest: 1.5, halt: 1, every: 1.5 };
-    const holder = () => w.players.find(q => !q.out && !q.dead && q.bag.some(t => t.what === "crown"));
-    function kingHunt(x, y, home) {
-      for (let i = state.bones.length; i--;) if (state.bones[i].king) state.bones.splice(i, 1);
-      state.trail.length = 0;
-      state.bones.push({ level: 2, key: "king", king: true, x, y, hx: home ? home[0] : x, hy: home ? home[1] : y, dir: 0, phase: "stalk", t: 0, rest: 0, halt: 0, path: [], think: 0, gait: 0, menace: 0, next: 0, hot: -1e9, reached: false, s: w.rnd() });
-    }
-    function tickKing(b, dt) {
-      const h = holder(), C = w.crown && w.crown(), lie = !h && C ? C.lying() : null; b.t += dt; b.rest = Math.max(0, b.rest - dt);
-      if (h && now() - (b.trailAt || -1e9) > KING.every) { b.trailAt = now(); state.trail.push([h.level, h.x, h.y, now()]); if (state.trail.length > 160) state.trail.shift(); }
-      if (b.phase === "down") { if (b.t > MOBS.walls.down) Object.assign(b, { phase: "stalk", t: 0 }); return; }
-      const gone = (wait) => Object.assign(b, { phase: "off", t: 0, next: now() + wait, path: [], menace: 0 });
-      // the crown on the floor: he walks to it if he is on its floor, else he is simply gone with it (unseen)
-      if (lie) {
-        if (b.phase !== "off" && b.level === lie.level) { const d = Math.hypot(lie.x - b.x, lie.y - b.y);
-          if (d < .8) { C.carried(lie); events.push({ type: "kingtakes", level: lie.level, x: lie.x, y: lie.y }); state.bones.splice(state.bones.indexOf(b), 1); return; }
-          kingWalk(b, lie.x, lie.y, KING.stalk * 1.4, dt); return; }
-        if (b.phase !== "off") gone(20);
-        if (now() > b.next) { C.carried(lie); events.push({ type: "kingtakes", level: lie.level, x: lie.x, y: lie.y }); state.bones.splice(state.bones.indexOf(b), 1); }
-        return;
-      }
-      if (!h) { if (b.phase !== "off") gone(30); return; }
-      if (b.phase === "off") {
-        if (now() < b.next) return;
-        // back, behind the carrier, where they were a little while ago: ground they walked, so it is open and dug
-        let at = null; for (let i = state.trail.length; i--;) { const t = state.trail[i]; if (t[0] !== h.level || now() - t[3] < 5) continue; const d = Math.hypot(t[1] - h.x, t[2] - h.y); if (d > KING.back[0] && d < KING.back[1]) { at = t; break; } }
-        if (!at) { b.next = now() + 4; return; }
-        const came = b.level !== h.level; Object.assign(b, { level: h.level, x: at[1], y: at[2], phase: "stalk", t: 0, menace: 0, path: [], think: 0, hot: -1e9 });
-        events.push({ type: came ? "kingclimbs" : "kingnear", level: b.level, x: b.x, y: b.y, who: h.id }); return;
-      }
-      if (h.climb && !b.rung && b.phase !== "off" && Math.hypot(h.x - b.x, h.y - b.y) < 30) { b.rung = true; events.push({ type: "kingrungs", who: h.id, level: h.level, x: h.x, y: h.y }); }
-      if (h.level !== b.level) { gone(KING.follow); return; }
-      const d = Math.hypot(h.x - b.x, h.y - b.y);
-      if (d > KING.lose) { gone(8); return; }
-      if (b.phase === "leave") { if (b.t > 5) { gone(span(KING.away)); return; } const a = Math.atan2(b.y - h.y, b.x - h.x); kingWalk(b, b.x + Math.cos(a) * 6, b.y + Math.sin(a) * 6, KING.stalk, dt); return; }
-      if (d < 15) b.menace += dt;
-      if (b.menace > KING.menace) { Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); return; }
-      const n = h.hit > 0 ? null : noise(h);
-      const lit = w.power(h) > 0 || (h.use && h.bag.some(t => t.id === h.use && t.lit));   // the crown glints in your own light, and he sees it farther
-      if ((n === "run" && d < KING.hear) || (d < (lit ? KING.glint : KING.see) && w.open(b.level, b.x, b.y, h.x, h.y))) { if (now() - b.hot > 3) events.push({ type: "kingsees", level: b.level, x: b.x, y: b.y }); b.hot = now(); }
-      // a flat rush, not 85% of what the carrier can run (Ric, 2026-12-04: "make his a stagnant 2", asked and chosen "Flat 2
-      // only when rushing"): a fresh sprint (2.7) still gets away; winded, she can be caught. One blow and he goes (below).
-      const fast = now() - b.hot < 4 ? KING.rush : KING.stalk;
-      if (b.halt > 0) b.halt -= dt; else kingWalk(b, h.x, h.y, fast, dt, d < 1.2);
-      if (d < KING.reach && !b.rest && !h.climb && !(now() - (h.boned == null ? -1e9 : h.boned) < MOBS.walls.gap)) {
-        blow(h, R.blow, Math.atan2(h.y - b.y, h.x - b.x), "king"); h.boned = now(); b.rest = KING.rest; b.halt = KING.halt; scared(h);
-        if (!b.reached) { b.reached = true; events.push({ type: "closeup", who: h.id, n: 45 }); }   // his one jump scare is his own, even if a Seven has shown this face before
-        /* one blow and he goes, Alien's way: a visit from him can never kill (a blow is 36%), and he is back 35 to 70 s
-           later. Ric, 2026-12-04: "i dont want sydney to die too much" */
-        Object.assign(b, { phase: "leave", t: 0, path: [] }); events.push({ type: "kingleaves", level: b.level, x: b.x, y: b.y }); }
-    }
-    // not `walk`: that name is the buried man's and the wax man's (above), and a second declaration replaced theirs
-    function kingWalk(b, gx, gy, v, dt, straight) {
-      const l = w.levels[b.level]; b.think -= dt; if (b.think <= 0) { b.think = .5; b.path = w.route(l, b.x, b.y, gx, gy, false, .24, false) || []; }
-      let g = b.path[0]; while (g && Math.hypot(g[0] - b.x, g[1] - b.y) < .3) { b.path.shift(); g = b.path[0]; }
-      if (!g && straight) g = [gx, gy]; if (!g) return;
-      // water slows him exactly as it slows the living (Ric, 2026-12-04: "however much water slows us is how much water should slow
-      // the king"): RULES.wade on the same wet ground topSpeed reads, standing water and the mud islands both
-      const f = w.floorAt(l, b.x, b.y); if (f === "water" || f === "mud") v *= w.RULES.wade;
-      const L = Math.hypot(g[0] - b.x, g[1] - b.y); if (L < 1e-6) return; const s = Math.min(L, v * dt), q = w.settle(l, b.x + (g[0] - b.x) / L * s, b.y + (g[1] - b.y) / L * s, .2);
-      if (q) { b.gait += Math.hypot(q[0] - b.x, q[1] - b.y); b.dir = Math.atan2(g[1] - b.y, g[0] - b.x); [b.x, b.y] = q; }
-    }
     function tickWalls(dt) {
       const W = MOBS.walls;
       for (const p of w.players) {
@@ -838,7 +773,6 @@
       if (made) { scared(p); closeup(p, 15); events.push({ type: "walls", who: p.id }); }
     }
     function tickBone(b, dt) {
-      if (b.king && b.key === "king") return tickKing(b, dt);
       const W = MOBS.walls, l = w.levels[b.level], a = touch.get(b.key); b.t += dt; b.rest = Math.max(0, b.rest - dt);
       if (b.phase === "out") { if (b.t > 1) Object.assign(b, { phase: "walk", t: 0 }); return; }
       if (b.phase === "down") { if (b.t > W.down) Object.assign(b, { phase: "walk", t: 0 }); return; }
@@ -2179,6 +2113,8 @@
       put(small, s.small); put(seat, s.seat); put(claimed, s.claimed); put(grudge, s.grudge || {});
       // Ric, 2026-12-07: "Remove seven from floor 2". Old saves must lose its actors and nests there too.
       for (let i = state.seven.length; i--;) if (state.seven[i].level === 1) state.seven.splice(i, 1);
+      // 2026-12-08: the King no longer hunts the crown. A save from before it loses him (`key` "king"); one woken by looking stays.
+      for (let i = state.bones.length; i--;) if (state.bones[i].key === "king") state.bones.splice(i, 1);
       for (const id of Object.keys(seat)) if (id.startsWith("seven~1~") || (kindOf(id) === "seven" && seat[id] && seat[id].level === 1)) delete seat[id];
       seatsKept = {};
       owned.clear(); for (const [k, v] of s.owned) owned.set(k, v); touch.clear(); for (const [k, v] of s.touch) touch.set(k, v);
@@ -2186,7 +2122,7 @@
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
     // the Borrowed within r of p and unlit: what makes p's light falter as it goes on (core.js `toggle`)
     const lurking = (p, r) => state.borrowed.some(m => m.who === p.id && !(m.gone > w.now()) && Math.hypot(m.x - p.x, m.y - p.y) < r);
-    return { lurking, soon, forget, rise, king, kingHunt, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : k === "third" ? third(p) : k === "court" ? court(p) : borrowed(p), directorOf, onThird, onCourt, sendAway, slumps: tickSlumps, struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { lurking, soon, forget, rise, king, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : k === "third" ? third(p) : k === "court" ? court(p) : borrowed(p), directorOf, onThird, onCourt, sendAway, slumps: tickSlumps, struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });
