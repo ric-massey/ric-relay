@@ -292,9 +292,15 @@ ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
   let crawled = false; for (const [gx, gy] of [V(1.5, 0), V(4.5, .6), V(7, .9), V(12, .9), V(18, 2.4), V(24.2, 4)]) for (let n = 0; n < 4800; n++) { const dx = gx - r.x, dy = gy - r.y, d = Math.hypot(dx, dy); if (d < .3) break; w4.tick(1 / 120, { mx: dx / d, my: dy / d, look: Math.atan2(dy, dx), pace: 'walk' }); crawled = crawled || r.crawl; }
   const e = V(24.2, 4); ok(crawled && !r.crawl && Math.hypot(r.x - e[0], r.y - e[1]) < .5, 'walked from the plaque through the room, crawled under the bones and stood up again on the way to the cellar'); }
 
-// Dying keeps the confession: the dead keep their papers (RULES.kept, 2026-12-09); the piece he carried still drops
+// Dying keeps the papers: the dead keep everything the team shares (RULES.kept; Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them")
 const w3 = C.create(map, { above: true, game: 9 }), r = w3.me; w3.crown.prize(r, 'crown', 'lead'); w3.crown.ready(r); w3.goDown(r, w3.entrances[0].id); w3.hurt(r, 2, 0);
 ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player keeps his confession, and none is left on the floor');
+{ const g = C.create(map, { above: true, game: 9 }), d = g.me; g.crown.prize(d, 'crown', 'lead'); g.crown.ready(d); g.goDown(d, g.entrances[0].id);
+  const xy = g.settle(g.levels[1], ...g.levels[1].Q.crown().find(f => f.n === 2).chest) || [0, 0]; Object.assign(d, { level: 1, x: xy[0], y: xy[1], climb: 0 });
+  const note = g.stow(d, 'note', { typed: { 3: 'R' } }), map2 = g.stow(d, 'gmap', { lined: true }); g.stow(d, 'piece', { n: 1 }); g.stow(d, 'scrap'); g.stow(d, 'gskull'); g.stow(d, 'crown'); g.hurt(d, 2, 0);
+  const lying = g.items(1, d.x, d.y, 3).map(o => o.what);
+  ok(['letter', 'confession', 'note', 'gmap', 'piece', 'scrap'].every(k => d.bag.some(t => t.what === k)) && d.bag.includes(note) && note.typed[3] === 'R' && map2.lined && !lying.some(k => ['note', 'gmap', 'piece', 'scrap', 'confession', 'letter'].includes(k)), 'dead on floor 2, he keeps every paper: the note with its cipher progress, the lined-up map, the pieces and the poem (Ric, 2026-12-09: "notes and papers shouldnt drop")');
+  ok(lying.includes('gskull') && lying.includes('crown') && !d.bag.some(t => ['gskull', 'crown'].includes(t.what)), 'the third man\'s skull and the crown still drop where he fell'); }
 
 /* The starting papers, once each, and the poem from Rue d'Enfer's chest for the whole crown team (2026-12-09). In a
    playtest an aid going in handed the lead a second letter and confession with fresh ids (`ready` packed them, and
@@ -330,9 +336,9 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   // the lead dies on floor 2 after taking it
   onFloor2(L); g.hurt(L, 2, 0);
   ok(n(L, 'scrap') === 1 && n(L, 'confession') === 1 && conf(L).lines.includes('chest'), 'dead after taking the poem, he keeps it and its line');
-  ok(!g.items(1, L.x, L.y, 3).some(o => o.what === 'scrap') && g.items(1, L.x, L.y, 3).some(o => o.what === 'piece' && o.thing.n === 2), 'no poem is left on the floor; the map piece he carried still is');
+  ok(!g.items(1, L.x, L.y, 3).some(o => ['scrap', 'piece'].includes(o.what)) && L.bag.some(t => t.what === 'piece' && t.n === 2), 'no poem or map piece is left on the floor: he keeps the piece too');
   ok(cb.slots.every(t => !t) && candles() === c0, `the chest stays empty and no candle is made (${candles()} of ${c0})`);
-  ok(back(L) && n(L, 'scrap') === 1 && conf(L).lines.includes('chest') && once(L) && !L.bag.some(t => t.what === 'piece') && candles() === c0, 'going in again he has the poem and its line, and no piece or candle he did not pick up');
+  ok(back(L) && n(L, 'scrap') === 1 && conf(L).lines.includes('chest') && once(L) && L.bag.filter(t => t.what === 'piece' && t.n === 2).length === 1 && candles() === c0, 'going in again he has the poem and its line, one copy of the piece, and no candle he did not pick up');
   // somebody comes to the prize after the chest was emptied
   const T = g.join(); ok(c.prize(T, 'crown', 'aid') && c.ready(T), 'a late teammate takes the crown as an aid');
   ok(once(T) && n(T, 'scrap') === 1 && T.bag.find(t => t.what === 'scrap').id === poemId && conf(T).lines.includes('chest'), 'he is handed the poem with his own letter and confession, its line on it');

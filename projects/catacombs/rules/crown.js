@@ -351,10 +351,10 @@
       if (st.risen && w.players.some(q => !q.out && !q.dead && inCrypt(q.level, q.x, q.y))) w.mobs.stir("crypt");
       if (w.players.some(q => near(q, 0, 234, 179.3, T.near))) w.mobs.stir("crown-wall");
     }
-    /* Killed: the crown's things drop where he falls (Part 7); the letter, the confession and the poem he keeps, as the
-       dead keep their papers (`RULES.kept`, 2026-12-09): a confession left on the floor could take no more lines, and a
-       poem left there was gone from him with the chest already empty. */
-    const KEEPS = ["confession", "scrap"];
+    /* Killed: the third man's skull and the crown drop where he falls (Part 7). Every paper he keeps, as the dead keep
+       their papers (`RULES.kept`): the letter, the confession, the note and its cipher, the poem, the map pieces and the
+       gravediggers' map are the team's, everybody gets them, so none is left on the floor (2026-12-09). */
+    const KEEPS = ["confession", "note", "scrap", "piece", "gmap"];   // every paper the team shares; the skull and the crown still drop (Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them")
     function died(p) { const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what) && !KEEPS.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
     /* Out at the top: with the crown, the prize is won, for everybody on it (Settled 2026-12-02). */
     function out(p, how) {

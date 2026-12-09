@@ -582,13 +582,13 @@ For whoever builds it, every piece of text in one place, in order:
 
 ## Part 7. If you die
 
-- **What you carried drops where you fall:** the pieces, the third man's skull, the crown.
-- **The papers stay with you** (changed 2026-12-09, when the dead already kept their papers everywhere else): the
-  letter, the confession and the poem. A confession left on the floor could take no more lines, and a poem left there
-  was lost for good, the chest being empty. Once found, the poem is given to everybody on the crown, late arrivals too.
+- **What you carried drops where you fall:** the third man's skull and the crown.
+- **The papers stay with you** (changed 2026-12-09; Ric: "notes and papers shouldnt drop because everyone gets them
+  like its turning more into a team game"): the letter, the confession, the note and its cipher, the poem, the map
+  pieces and the gravediggers' map. Once found, the poem is given to everybody on the crown, late arrivals too.
 - **The places you opened stay open.**
-- **Back in**, you choose a shaft again with what you start with, and your papers. **The pieces are on your body**, so
-  you go back for them, unless a friend already has them.
+- **Back in**, you choose a shaft again with what you start with, and your papers. **The skull and the crown are on
+  your body**, so you go back for them, unless a friend already has them.
 
 ## Part 8. Monsters on the way
 

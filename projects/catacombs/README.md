@@ -1473,8 +1473,9 @@ and the candle. So:
   went back in and had no poem): `st.poem` holds its id, and `poemTo` gives a copy and the confession's chest line to
   everybody on the crown who has gone in, whether they died before it was found, died carrying it, or came to the prize
   after the chest was emptied. Only the paper is handed on: the chest is not refilled, and its piece and candles are not
-  copied. The dead keep the confession and the poem (`KEEPS` in `crown.died`); the pieces, the skull and the crown still
-  drop where they fall. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
+  copied. The dead keep every paper (`KEEPS` in `crown.died`: the confession, the note, the poem, the pieces and the
+  gravediggers' map; Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them like its turning more
+  into a team game"); only the third man's skull and the crown drop where they fall. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.
