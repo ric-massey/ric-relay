@@ -143,7 +143,13 @@
         let carry = (old ? old.carry : 0) + (travelled < 4 ? travelled : 0);
         const movedNow = travelled > .0001 && travelled < 4;
         const foot = { thing: "thing-step", buried: "buried-step", wax: "wax-step", bones: m.king ? "king-step" : "bone-step", seven: "seven-legs", cataphiles: phase === "flee" || phase === "chase" ? "stone-run" : "stone-walk", acolytes: "acolyte-step", hooded: "hooded-step", demon: "demon-step", ankou: "ankou-step", operator: phase === "hunt" ? "operator-run" : "operator-steps", reds: "red-step", borrowed: "stone-walk", voisin: "cloth" }[kind];
-        const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : m.king ? 1.1 : .72;   // the King: a step and a drag
+        /* the King: a step and a drag. The thing bounds on all fours, so one sound a 1.1 m bound: at a man's .72 its
+           flight from the light (4.2 m/s) was nearly six steps a second, far faster than your own sprint (Ric, 2026-12-09:
+           "its suppose to be running but its just way too fast"). Now 3.8 fleeing, about 1.9 hunting close.
+           A running cataphile's step is longer too, as a real runner's is: 1.05 m, so fleeing at 3 m/s is 2.9 steps a
+           second, a jog, where .72 made it 4.2 (same day, Ric: "Yes, change both"). */
+        const running = kind === "cataphiles" && (phase === "flee" || phase === "chase");
+        const stride = kind === "seven" ? .15 : kind === "reds" ? .3 : m.king || kind === "thing" ? 1.1 : running ? 1.05 : .72;
         const follows = kind === "thing" && phase === "follow";
         if (follows) {
           const n = p.steps || 0; if (fol.n == null) fol.n = n;
@@ -155,8 +161,9 @@
            movement and its echo is what made people in Blanke's lab feel somebody behind them). Each of your steps comes
            again a sixth of a second later from where he stands, on the ground he stands on, and one more after you stop;
            none while your light is on him or he is not there. */
-        // ...except when his steps sprint at you, and nobody is there (`ghost` in mobs.js): running, loud, coming closer
-        if (kind === "borrowed" && m.who === p.id && m.ghost) { const g = m.ghost; if (g.gait - (bor.run || 0) >= .9 || g.gait < (bor.run || 0)) { bor.run = g.gait; const fl = world.floorAt ? world.floorAt(world.levels[m.level], g.x, g.y) : "stone"; point(`${fl}-run`, { x: g.x, y: g.y, level: m.level }, 1.4); } }
+        // ...except when his steps sprint at you, and nobody is there (`ghost` in mobs.js): running, loud, coming closer.
+        // One every 1.3 m: at 4.5 m/s that is 3.5 a second, a hard sprint; .9 made it 5, a drumroll (2026-12-09).
+        if (kind === "borrowed" && m.who === p.id && m.ghost) { const g = m.ghost; if (g.gait - (bor.run || 0) >= 1.3 || g.gait < (bor.run || 0)) { bor.run = g.gait; const fl = world.floorAt ? world.floorAt(world.levels[m.level], g.x, g.y) : "stone"; point(`${fl}-run`, { x: g.x, y: g.y, level: m.level }, 1.4); } }
         else if (kind === "borrowed") bor.run = 0;
         const echoes = kind === "borrowed" && m.who === p.id && !m.ghost;
         if (echoes) {
