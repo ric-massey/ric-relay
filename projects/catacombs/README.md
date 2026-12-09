@@ -1475,7 +1475,11 @@ and the candle. So:
   after the chest was emptied. Only the paper is handed on: the chest is not refilled, and its piece and candles are not
   copied. The dead keep every paper (`KEEPS` in `crown.died`: the confession, the note, the poem, the pieces and the
   gravediggers' map; Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them like its turning more
-  into a team game"); only the third man's skull and the crown drop where they fall. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
+  into a team game"); only the third man's skull and the crown drop where they fall. **Somebody who takes the crown late is given every
+  paper already found** (Ric, 2026-12-09: "give late joiners all the papers too"): `got` records the note, the pieces
+  and the poem in `st.found` as they are first taken from a search, and `handOn` in `ready` gives the newcomer one of
+  each, the note blank for his own cipher work and the pieces left out if he already holds the gravediggers' map.
+  Everybody already in the game had them shared at the time (`share`). No search is refilled. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.

@@ -63,7 +63,7 @@
     }
     function blank(game) {
       return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0, loot: true }, plaque: { open: false, wrong: 0, loot: true },
-        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, stirs: 0, once: {}, order: null, home: null };
+        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, stirs: 0, once: {}, order: null, home: null, found: [] };
     }
     st = blank(w.game);
     /* place 0 is the Innocents wall (floor 1), 1 and 2 the plaque and the cellar (floor 2), 3 the crypt and 4 the way up to
@@ -100,7 +100,17 @@
       if (on(p) !== "crown" || st.given.includes(p.id)) return false; st.given.push(p.id); tidy(p);
       for (const what of ["letter", "confession"]) if (!p.bag.some(t => t.what === what)) p.bag.push(w.fresh(what, what === "confession" ? { lines: [], man: st.a.man } : {}));
       for (let i = 0; i < EXTRA_CELLS; i++) { const t = w.fresh("cells"); if (w.room(p, "cells")) w.pack(p, t); else w.lay(p, t); }
-      poemTo(p); return true;
+      handOn(p); poemTo(p); return true;
+    }
+    /* Everything the team has found, for whoever comes to the crown after it was found (Ric, 2026-12-09: "give late
+       joiners all the papers too"). Those already in the game got their copies when it was taken (`share` in core.js);
+       somebody joining later gets one of each here, once, from `ready`: the note blank, for his own cipher work, and the
+       pieces unless he already has the gravediggers' map they make. Only copies of papers: no search is refilled. */
+    const FOUND = ["note", "piece", "scrap"];
+    function handOn(p) {
+      const hasMap = p.bag.some(t => t.what === "gmap");
+      for (const f of st.found || []) { if (p.bag.some(t => t.id === f.id) || (f.what === "piece" && (hasMap || p.bag.some(t => t.what === "piece" && t.n === f.n)))) continue;
+        p.bag.push(f.what === "note" ? { ...f, typed: {}, done: false } : { ...f }); }
     }
     /* One letter and one confession in a pack: a second confession's lines are written into the first, in order, and it
        goes (saves from before 2026-12-09 hold the duplicates `ready` made). A paper carried twice under one id goes too. */
@@ -300,6 +310,7 @@
     // taking the third piece writes nothing on the confession (Ric, 2026-12-04: "Erase the three of three thing and the
     // new line in confession that's stupid")
     function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; stir(p); st.dens = { x: p.x, y: p.y }; }
+      if (t && FOUND.includes(t.what) && !(st.found = st.found || []).some(f => f.id === t.id)) { const f = { id: t.id, what: t.what }; if (t.n != null) f.n = t.n; if (t.skull) f.skull = true; st.found.push(f); }
       if (t && t.what === "scrap") { if (!st.poem) st.poem = t.id; told(p.level, p.x, p.y, "chest", p); for (const q of w.players) poemTo(q); } }
     /* a line of the confession in this game's names */
     /* the third man, whose skull it is (his first name drawn each game) */
@@ -385,6 +396,8 @@
       // a save from before 2026-12-09: duplicate starting papers tidied, and a poem already taken out of the chest recorded,
       // under the id of a copy somebody holds or one that lies on the floor, so `poemTo` can hand it on
       for (const q of w.players) tidy(q);
+      // and the papers already found, from what the team carries (a piece already fitted into a map is not seen here)
+      if (!st.found) { st.found = []; for (const q of w.players) for (const t of q.bag) if (FOUND.includes(t.what) && !st.found.some(f => f.id === t.id)) { const f = { id: t.id, what: t.what }; if (t.n != null) f.n = t.n; if (t.skull) f.skull = true; st.found.push(f); } }
       if (!st.poem && st.plaque.box && !st.plaque.box.slots.some(t => t && t.what === "scrap")) { const D = w.dropped ? w.dropped() : [], had = w.players.map(q => q.bag.find(t => t.what === "scrap")).find(Boolean) || D.find(d => d.what === "scrap");
         st.poem = had ? (had.thing || had).id : "poem"; } if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;
       st.door = !!st.door; st.king = st.king != null ? !!st.king : !!st.risen; if (!st.a.spot) { const d = draw(w.game); st.a.spot = d.spot; st.a.ink = d.ink; } const l2 = L2(); if (l2 && l2.gate) l2.gate("crypt", st.door); mirror(); }

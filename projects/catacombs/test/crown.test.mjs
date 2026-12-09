@@ -284,6 +284,16 @@ p.faces = [15]; p.hp = 1;
   for (let n = 0; n < 60 * 20; n++) w.tick(1 / 60, {}); w.take(); ok(!king().length && !w.nearby(p), 'he does not come back for the crown'); }
 w.goUp(p, 'left');
 ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
+// somebody who takes the crown after all of it was found is given every paper the team found (Ric, 2026-12-09: "give late joiners all the papers too")
+{ const late = w.join(), had = cr.state.found.map(f => f.what + (f.n || '')).sort().join();
+  ok(had === 'note,piece1,piece2,piece3,scrap', `the team's found papers are recorded (${had})`);
+  ok(cr.prize(late, 'crown', 'aid') && cr.ready(late), 'a late teammate takes the crown as an aid');
+  const of = k => late.bag.filter(t => t.what === k), lateNote = of('note')[0];
+  ok(of('letter').length === 1 && of('confession').length === 1 && of('scrap').length === 1 && lateNote && [1, 2, 3].every(n => of('piece').filter(t => t.n === n).length === 1), 'he has his own letter and confession, the note, the poem and all three pieces, one of each');
+  ok(lateNote && !Object.keys(lateNote.typed).length && !lateNote.done && p.bag.find(t => t.what === 'note').done, 'his note is blank for his own cipher work, and nobody else\'s progress is touched');
+  ok(of('piece').find(t => t.n === 3).skull && !late.bag.some(t => ['gskull', 'candle', 'crown'].includes(t.what)), 'only papers come: no skull, candle or crown');
+  ok(!cr.ready(late) && of('note').length === 1 && of('piece').length === 3, 'and readying again gives nothing more');
+  const w5 = C.create(map, { above: true, game: 5 }); w5.join(); w5.join(); w5.load(w.save()); ok(w.save() === w5.save(), 'a save taken here loads into the same world'); }
 
 // Walked, not flooded: in through the slab, across the room, down on his belly under the bones, and on to the cellar
 { const w4 = C.create(map, { above: true, game: 12 }), r = w4.me, c4 = w4.crown; c4.prize(r, 'crown', 'lead'); c4.ready(r); w4.goDown(r, w4.entrances[0].id);
@@ -343,7 +353,7 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   const T = g.join(); ok(c.prize(T, 'crown', 'aid') && c.ready(T), 'a late teammate takes the crown as an aid');
   ok(once(T) && n(T, 'scrap') === 1 && T.bag.find(t => t.what === 'scrap').id === poemId && conf(T).lines.includes('chest'), 'he is handed the poem with his own letter and confession, its line on it');
   ok(once(L) && once(B), 'and nobody else is given a second letter or confession');
-  ok(!T.bag.some(t => ['piece', 'candle'].includes(t.what)) && cb.slots.every(t => !t) && candles() === c0, 'the chest is not refilled, and no piece or candle comes with the poem');
+  ok(!T.bag.some(t => t.what === 'candle') && T.bag.filter(t => t.what === 'piece' && t.n === 2).length === 1 && cb.slots.every(t => !t) && candles() === c0, 'the chest is not refilled: he gets a copy of its map piece, as a paper, and no candle');
   { const g2 = C.create(map, { above: true, game: 31 }); g2.join(); g2.join(); g2.load(g.save()); ok(g2.save() === g.save(), 'a save taken here loads into the same world'); }
   // a save from before the fix: the duplicates `ready` made, and a poem dropped where its carrier fell, the chest empty
   { const s = JSON.parse(g.save()); delete s.crown.poem;
