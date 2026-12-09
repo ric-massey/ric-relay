@@ -103,7 +103,8 @@
       handOn(p); poemTo(p); return true;
     }
     /* Everything the team has found, for whoever comes to the crown after it was found (Ric, 2026-12-09: "give late
-       joiners all the papers too"). Those already in the game got their copies when it was taken (`share` in core.js);
+       joiners all the papers too"). Every prize's papers are to work this way (Ric, same day: "how the crowns papers
+       works is how all the other missions would work"; KINGS-CROWN.md Part 1). Those already in the game got their copies when it was taken (`share` in core.js);
        somebody joining later gets one of each here, once, from `ready`: the note blank, for his own cipher work, and the
        pieces unless he already has the gravediggers' map they make. Only copies of papers: no search is refilled. */
     const FOUND = ["note", "piece", "scrap"];

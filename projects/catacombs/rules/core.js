@@ -81,7 +81,7 @@
        torn out of the sketchbook. */
     tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page", "slip"],
     kept: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap", "slip"],   // what the dead keep (leaveAll): his own papers
-    fixed: ["letter", "confession", "note", "scrap", "piece", "gmap"],   // the King's Crown's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes")
+    fixed: ["letter", "confession", "note", "scrap", "piece", "gmap"],   // a prize's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); every prize's go here (KINGS-CROWN.md Part 1)
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s

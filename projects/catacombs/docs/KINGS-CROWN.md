@@ -25,6 +25,16 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 - **Every puzzle's answer is where to go next** (Ric: "the point of this is you need to figure out where you have to
   go next"). The catacombs are mostly nothing; the prize is hidden; a player needs direction (Ric: "people wouldnt
   think oh im looking for this object i need to go in every area").
+- **A prize's papers are the team's** (Ric, 2026-12-09: "how the crowns papers works is how all the other missions
+  would work", "its turning more into a team game"). Every prize works the way the Crown does:
+  - The opening letter and its enclosed page are **each player's own**, one of each a game, however often they die or
+    go in again; going in on the prize never hands a teammate a second copy.
+  - A paper **found** by anybody (a note, a poem, a map piece, a drawn map) is copied to everybody, same id.
+  - **Somebody who joins the prize late** is given every paper already found, and every line the team has written on the
+    enclosed page, once. A cipher or other paper you work on comes blank, for their own work. Only papers are handed on:
+    no search is refilled, and no candle, key, skull or prize comes with them.
+  - **The dead keep their papers**; only the prize's things (the crown, the third man's skull) drop where they fall.
+  - **A prize's papers cannot be dropped**: no Drop in the pack, and nothing in the rules puts them down.
 - **The first clue sends you to the first place** (Ric: "the first clue should send you to the first location"). An
   address, not a puzzle.
 - **National Treasure is the feel** (Ric): a place, a puzzle in the wall that opens something, a paper inside that sends
@@ -589,7 +599,7 @@ For whoever builds it, every piece of text in one place, in order:
   late is given every paper already found: the note (blank, to work for himself), the pieces and the poem, and the
   confession lines the team has earned. None of the crown's papers can be dropped.
 - **The places you opened stay open.**
-- **Back in**, you choose a shaft again with what you start with, and your papers. **The skull and the crown are on
+- **Back in**, you choose a shaft again with what you start with, and your papers (Part 1, "A prize's papers are the team's"). **The skull and the crown are on
   your body**, so you go back for them, unless a friend already has them.
 
 ## Part 8. Monsters on the way

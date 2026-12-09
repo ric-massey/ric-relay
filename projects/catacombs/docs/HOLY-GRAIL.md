@@ -11,7 +11,8 @@ word of the papers. Ric changes any of it by saying so. Ask before building.
 **No spoken lines** (Settled, Ric 2026-12-03: "There shouldn't be any spoken words by anyone that are
 understandable", because "Speaking words are hard because I can't find recordings for those very easily"; screams and
 music are fine). Screams, murmurs, singing, whispers and gestures only. Everything with words in it is written: papers,
-walls, the terminal, the pack. KINGS-CROWN.md Part 1 has the rule for every prize.
+walls, the terminal, the pack. KINGS-CROWN.md Part 1 has the rule for every prize, including how papers work (each
+player's own letter, found papers copied to the team and to late joiners, kept on death, never dropped).
 
 **Hard**: nine hard puzzles. Every answer is the next place. **It is the deepest and most intricate prize: a story
 mode** (Ric, 2026-12-03: "This needs to be a full on story mode. This is the deepest and most intricate").
