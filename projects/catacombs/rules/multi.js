@@ -67,7 +67,8 @@
       skull: (p, r, c) => world.crown && world.crown.skull(p, +r, +c), setskull: p => world.crown && world.crown.setSkull(p), press: (p, i) => world.crown && world.crown.press(p, +i),
       cipher: (p, id, c, l) => world.crown && world.crown.cipher(p, id, +c, l), fit: p => world.crown && world.crown.fit(p), unfit: (p, id) => world.crown && world.crown.unfit(p, id),
       line: (p, id, x, y, q) => world.crown && world.crown.line(p, id, +x, +y, +q),
-      join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "left"); }
+      // a connection lost is not a climb out: "gone" leaves the crown where he stood (crown.js `out`, 2026-12-09)
+      join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "gone"); }
     };
     DO.join.host = DO.leave.host = true; return DO;
   }

@@ -1793,7 +1793,7 @@
           const mine = w.marks.filter(o => o.by === p.id && o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < 40 && o.kind === "arrow");
           if (mine.length && r < .4) { const o = mine[Math.floor(w.rnd() * mine.length)]; o.a += Math.PI; events.push({ type: "prank", who: p.id, what: "chalk" }); }
           else if (r < .65) { // an arrow in your own chalk, on a wall near by, that you never drew
-            const a = w.rnd() * 6.283, wd = l.ray(p.x, p.y, a, 4); if (wd < 3.9 && wd > .8) { const last = w.marks.filter(o => o.by === p.id).slice(-1)[0]; w.marks.push({ level: p.level, x: p.x + Math.cos(a) * (wd - .05), y: p.y + Math.sin(a) * (wd - .05), a: w.rnd() * 6.283, kind: "arrow", wall: true, by: p.id, colour: last ? last.colour : null, t: w.now() }); events.push({ type: "prank", who: p.id, what: "mark" }); } }
+            const a = w.rnd() * 6.283, wd = l.ray(p.x, p.y, a, 4); if (wd < 3.9 && wd > .8) { w.marks.push({ level: p.level, x: p.x + Math.cos(a) * (wd - .05), y: p.y + Math.sin(a) * (wd - .05), a: w.rnd() * 6.283, kind: "arrow", wall: true, by: p.id, colour: p.colour || null, t: w.now() }); /* in your coat's colour, as `chalk` draws yours (2026-12-09: it took your last mark's, so white before you had chalked) */ events.push({ type: "prank", who: p.id, what: "mark" }); } }
           else if (w.power(p) > 0 && !p.swap) { w.beamOff(p); events.push({ type: "prank", who: p.id, what: "light" }); } }
       }
     }

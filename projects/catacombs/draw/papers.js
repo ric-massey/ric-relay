@@ -283,7 +283,7 @@
       /* the four floors are four sheets folded together: the ones still to come stick out on the right, the ones gone through on the left */
       Array.from(stack.children || []).forEach((s, k) => { const before = k < floor, d = before ? floor - k : k - floor + 1; s.className = before ? "l" : "r"; s.style.setProperty("--d", d); });
       low.hidden = !floor; downsMap.hidden = !!floor; rise.style.visibility = floor ? "hidden" : ""; $(".pp-ways").style.visibility = floor ? "hidden" : ""; if (floor) { map.classList.add("flat"); low.src = `map/floor-${floor + 1}.png`; low.alt = `Floor ${floor + 1} map`; }
-      layBuild(); inkPaint(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
+      layBuild(); inkPaint(); scribShow(); if (!quiet && hooks.sound) hooks.sound("paper-fold");
     }
     /* No floor buttons (Ric, 2026-12-03: "when you click the right side of the page it goes to the next one, the left side
        goes back, and get rid of the floor 1-2-3-4 buttons"): a tap on the right half of the sheet turns to the next floor,
@@ -576,11 +576,20 @@
     const typing = [];
     function scrawl(line) { const add = (data.text && !data.text.endsWith("\n") ? "\n" : "") + line + "\n"; for (const ch of add) typing.push(ch); if (typing.length === add.length) typeOn(); }
     function typeOn() { if (!typing.length) return; data.text += typing.shift(); text.value = data.text; keep(); setTimeout(typeOn, 70 + Math.random() * 120); }
-    let scribbles = null;
+    /* His pencil is on the sheet you were looking at, in this game only (2026-12-09): one canvas a floor, kept for
+       `world.game` as your own pencil is (`inkGame`), and shown only with its own floor, never on the survey you choose
+       a way in from. It used to be one canvas over every sheet, which kept his marks on all four floors and into the next
+       game. Where you are is marked only on floor 1 (Ric, 2026-12-03), so his mark falls near you only there. */
+    var scrib = { game: null, c: [] };   // var: showFloor may ask before this line has run
+    function scribOn(n) {
+      if (scrib.game !== world.game) { for (const c of scrib.c) if (c) c.remove(); scrib = { game: world.game, c: [] }; }
+      let c = scrib.c[n]; if (!c) { c = scrib.c[n] = document.createElement("canvas"); c.width = PW; c.height = PH; c.className = "pp-scrib"; c.dataset.floor = n; c.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"; paper.append(c); }
+      scribShow(); return c;
+    }
+    function scribShow() { if (scrib) scrib.c.forEach((c, n) => { if (c) c.style.display = scrib.game === world.game && open !== "choose" && n === floor ? "" : "none"; }); }
     function scribble(seed) {
-      if (!scribbles) { scribbles = document.createElement("canvas"); scribbles.width = PW; scribbles.height = PH; scribbles.className = "pp-scrib"; scribbles.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"; paper.append(scribbles); }
       let r = seed >>> 0; const rnd = () => ((r = Math.imul(r ^ (r >>> 15), 2246822507) + 0x9e3779b9 >>> 0) / 4294967296);
-      const g = scribbles.getContext("2d"), [cx, cy] = world.offMap(world.me) ? [PW * (.2 + .6 * rnd()), PH * (.2 + .6 * rnd())] : spot(world.me), x0 = cx + (rnd() - .5) * 260, y0 = cy + (rnd() - .5) * 200, kind = Math.floor(rnd() * 4);
+      const g = scribOn(floor).getContext("2d"), [cx, cy] = floor || world.me.level || world.offMap(world.me) ? [PW * (.2 + .6 * rnd()), PH * (.2 + .6 * rnd())] : spot(world.me), x0 = cx + (rnd() - .5) * 260, y0 = cy + (rnd() - .5) * 200, kind = Math.floor(rnd() * 4);
       g.strokeStyle = "rgba(45,42,40,.8)"; g.lineWidth = 2; g.lineCap = g.lineJoin = "round"; const pts = [];
       if (kind === 0) for (let k = 0; k <= 40; k++) { const a = k / 40 * 6.283 * 1.15, rr = 26 + 6 * Math.sin(k * 1.7); pts.push([x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr * .8]); }        // a ring round somewhere
       else if (kind === 1) { pts.push([x0 - 22, y0 - 22], [x0 + 22, y0 + 22], null, [x0 + 22, y0 - 22], [x0 - 22, y0 + 22]); }                                                  // an X

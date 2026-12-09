@@ -144,6 +144,10 @@ for (const keepLight of [false, true]) {
   const n0 = p.bag.length; g.stow(p, 'cells'); let ev = prank('pack'); ok(ev.some(e => e.what === 'batteries') || ev.length, `your pack open, he takes your batteries out and lays them at your feet (${ev.map(e => e.what).join(', ')})`);
   ev = prank('map'); ok(ev.some(e => e.what === 'draw' && Number.isFinite(e.seed)), 'your map open, he draws on it');
   ev = prank('notes'); ok(ev.some(e => e.what === 'notes' && typeof e.text === 'string'), `your notebook open, he writes in it ("${ev[0] && ev[0].text}")`);
+  // the arrow he chalks is in your coat's colour, though you have never chalked (2026-12-09: it was white till you had)
+  { p.busy = false; p.paper = null; p.colour = '#7a3b2e'; const by = () => g.marks.filter(o => o.by === p.id); ok(!by().length, 'no mark of yours yet');
+    for (let n = 0; n < 400 && !by().length; n++) { m.prank = -1; M.tick(1 / 60); } g.take();
+    ok(by().length && by().every(o => o.colour === '#7a3b2e'), `the arrow he chalks near you is in your colour (${by().map(o => o.colour).join()})`); g.marks.length = 0; }
   p.busy = false; p.paper = null; Object.assign(m, { x: p.x, y: p.y, gone: 0 }); g.take(); M.tick(1 / 60); ok(m.gone > g.time && g.take().some(e => e.type === 'through'), `walk through him and he is not there for ${MB.borrowed.through} s`);
   ok(MB.borrowed.ward === null, 'and nothing keeps him away yet (Ric: "leave it open for when i get one")'); }
 

@@ -875,7 +875,7 @@
       if (!RULES.arms[o.what] && !room(p, o.what)) { events.push({ type: "full", who: p.id }); return; }
       if (o.what === "rounds") { const t = o.thing || fresh("rounds", { n: 1 }); o.thing = t; pack(p, t); if (t.n <= 0) { const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id); } events.push({ type: "took", who: p.id, what: "rounds" }); return; }
       const k = dropped.indexOf(o); if (k >= 0) dropped.splice(k, 1); else taken.add(o.id);
-      if (!RULES.arms[o.what]) { const t = pack(p, o.thing || fresh(o.what, more(o.what, .5))); if (t.lit) { if (!p.use) p.use = t.id; else t.lit = false; } events.push({ type: "took", who: p.id, what: o.what }); return; }
+      if (!RULES.arms[o.what]) { const t = pack(p, o.thing || fresh(o.what, more(o.what, .5))); if (t.lit) { if (!p.use) p.use = t.id; else t.lit = false; } if (crown) crown.got(p, t); events.push({ type: "took", who: p.id, what: o.what }); return; }
       if (p.arm) drop(p); p.arm = o.what; p.loaded = o.thing && o.thing.loaded || 0; p.swing = 0; p.load = 0; events.push({ type: "took", who: p.id, what: o.what });
     }
     /* ---- going through something ----

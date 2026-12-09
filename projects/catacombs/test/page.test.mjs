@@ -213,6 +213,20 @@ function pack(reduced = true, model = null, extra = {}) {
   }
 }
 // Floor 1's plain blue rings use the actual nine shafts plus the long descent, in survey pixels.
+// The Borrowed's pencil (mobs.js "draw" prank) is on the sheet you were looking at, in this game only (2026-12-09): it
+// used to be one canvas over every floor's sheet, the survey you choose a way in from too, and it outlived the game.
+{
+  const real = C.create(map, { above: true, calm: true, game: 1 }); real.scale = map.scale;
+  const w = Object.create(real); Object.defineProperty(w, 'game', { value: 1, writable: true }); w.me.level = 2;
+  const k = pack(true, w), his = () => k.made.filter(e => e.className === 'pp-scrib'), shown = () => his().filter(e => !e.removed && e.style.display !== 'none').map(e => +e.dataset.floor);
+  k.P.open('map'); k.P.floor(2); k.P.scribble(7);
+  ok(his().length === 1 && shown().join() === '2', 'he draws on the sheet you are looking at');
+  k.P.floor(0); ok(!shown().length, 'and it is not on floor 1');
+  k.P.scribble(9); ok(shown().join() === '0', 'what he draws on floor 1 is on floor 1 alone'); k.P.floor(2); ok(shown().join() === '2', 'and turning back finds his floor 3 mark where it was');
+  k.P.open('choose'); ok(!shown().length, 'none of it is on the survey you choose a way in from');
+  k.P.open('map'); w.game = 2; k.P.floor(2); ok(!shown().length, 'a new game starts with a clean map');
+  k.P.scribble(11); ok(his().filter(e => e.removed).length === 2 && shown().join() === '2', "the last game's marks are gone, and he can draw again");
+}
 {
   const w = C.create(map, { above: true, calm: true, game: 1 }); w.scale = map.scale;
   const before = w.save(), k = pack(true, w), svg = k.el.querySelector('.pp-downs'); k.P.open('map');

@@ -418,4 +418,28 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   const root = {}; new Function('self', readFileSync(new URL('../draw/person2d.js', import.meta.url), 'utf8'))(root);
   ok(/read/.test(readFileSync(new URL('../draw/person2d.js', import.meta.url), 'utf8')) && typeof root.CatacombsPerson.Painter === 'function', 'the drawing knows the pose'); }
 
+// Found 2026-12-09: the map put together and taken apart used to hand everybody else a new map or three new pieces each
+// time; a lost connection won the crown from floor 3; a quit carried it out and back down to floor 1; and the third
+// man's skull, left behind, was gone when his search refilled, so the bone door could never open.
+{ const w6 = C.create(map, { above: true, game: 777 }), r = w6.me, s = w6.join(), c6 = w6.crown, Multi6 = Multi.actions(w6);
+  c6.prize(r, 'crown', 'lead'); c6.prize(s, 'crown', 'aid'); c6.ready(r); c6.ready(s);
+  for (const n of [1, 2, 3]) r.bag.push({ id: 'pc' + n, what: 'piece', n });
+  const count = (x, k) => x.bag.filter(t => t.what === k).length;
+  for (let i = 0; i < 3; i++) { ok(c6.fit(r), 'fitted'); ok(c6.unfit(r, r.bag.find(t => t.what === 'gmap').id), 'and taken apart'); }
+  ok(count(r, 'piece') === 3 && count(r, 'gmap') === 0 && count(s, 'piece') === 0 && count(s, 'gmap') === 1, `three rounds of fitting and taking apart give the others one map and nothing more (${count(s, 'gmap')} maps, ${count(s, 'piece')} pieces)`);
+  c6.fit(r); ok(r.bag.find(t => t.what === 'gmap').id === s.bag.find(t => t.what === 'gmap').id, 'the map is one paper, under one id');
+  // quitting and a lost connection leave the crown and the skull where he stood
+  w6.goDown(s, w6.entrances[0].id); s.climb = 0; Object.assign(s, { level: 2 }); s.bag.push({ id: 'cr6', what: 'crown' }, { id: 'gs6', what: 'gskull' });
+  Multi6.leave(s);
+  ok(s.out && !c6.state.won && !c6.state.alive.includes(s.id) && !s.bag.some(t => t.what === 'crown' || t.what === 'gskull'), 'a lost connection does not win the crown or carry it out');
+  ok(['crown', 'gskull'].every(k => JSON.parse(w6.save()).dropped.some(d => d.what === k && d.level === 2)), 'the crown and the skull lie on floor 3 where he was');
+  w6.goDown(r, w6.entrances[0].id); r.climb = 0; Object.assign(r, { level: 2 }); r.bag.push({ id: 'cr7', what: 'crown' });
+  Multi6.up(r, 'quit'); ok(r.out && !c6.state.won && !r.bag.some(t => t.what === 'crown'), 'a quit from the menu leaves the crown down there too');
+  // his piece taken and his skull left: a refill still holds the skull, and never a second piece
+  const his6 = his, b6 = w6.box(his6);
+  ok(b6.slots.map(t => t && t.what).join() === 'gskull,bone,piece', 'searched, he is his skull, a bone and the piece');
+  Object.assign(r, { out: false, level: 1, x: his6.x + .4, y: his6.y, into: his6 }); b6.shown = 3; ok(w6.grab(r, 2) && c6.state.piece3, 'the piece taken, the skull left');
+  Object.assign(r, { level: 0, into: null }); b6.quiet = -1e9; for (let n = 0; n < 600; n++) w6.tick(1 / 60, w6.players.map(() => ({ mx: 0, my: 0, look: 0 }))); w6.take();
+  const b7 = w6.box(his6); ok(b7 !== b6 && b7.slots.map(t => t && t.what).join() === 'gskull,bone,bone', `refilled, his skull is still there and the piece is not (${b7.slots.map(t => t && t.what).join()})`); }
+
 if (bad) { console.error(bad, 'failed'); process.exit(1); }

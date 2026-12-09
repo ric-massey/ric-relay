@@ -1099,6 +1099,11 @@ The ones who come to you alone, each seen by nobody else:
 - **The Borrowed** (34): you (alone, the one you know is you), but his arm swings with the leg on the same side, which is
   how to tell (`same` in `person2d.js` flips the arms' swing). He follows behind and comes closer in the dark (since
   2026-12-05; "The Borrowed comes for you" has how). Now and then he turns one of your chalk arrows round or puts your light out.
+  The arrow he chalks himself is in your coat's colour (`p.colour`), as yours are. Until 2026-12-09 it took the colour
+  of your last mark, so it was white before you had chalked. What he pencils on your open map is on the floor's sheet you
+  were looking at, in this game only (`scribOn` in `papers.js`, one canvas a floor, kept for `world.game` like your own
+  pencil). Until 2026-12-09 it was one canvas over all four sheets and the survey you choose a way in from, and it
+  outlived the game. `test/page.test.mjs` and `test/monsters.test.mjs` hold both.
   Swing at him and he is not there. After twenty to thirty minutes he is gone. His whispering now plays only to his target.
 - Their close-ups (53, 27) are copied in with the rest.
 
@@ -1484,7 +1489,17 @@ and the candle. So:
   **The Crown's papers cannot be dropped** (Ric, same day: "you shouldnt be able to drop those type of notes"):
   `RULES.fixed` in core.js (the letter, confession, note, poem, pieces and gravediggers' map) makes `putDown` refuse
   them and takes Drop off their list in the pack. A torn sketchbook page and the Borrowed's slip can still be put down.
-  The Choir's ending, which empties a pack onto its floor, now leaves the papers an ordinary death keeps (`RULES.kept`). The way on out of the room is choked with bones (`heaps` on the crown place, added to the
+  The Choir's ending, which empties a pack onto its floor, now leaves the papers an ordinary death keeps (`RULES.kept`).
+  **Four fixes from a bug search on 2026-12-09** (Ric: "fix them"), each held by `test/crown.test.mjs`:
+  the gravediggers' map is one paper for the whole game (`st.gmap`), and taken apart it gives back the pieces under the
+  ids they were found with, to its holder only. Each fit and apart used to hand everybody else a new map or three new
+  pieces, which they couldn't drop. **Only climbing out of the top carries the crown out**: a lost connection
+  (`leave` in multi.js, now `"gone"`) used to count as climbing out and won the prize from floor 3, and a quit from the
+  menu carried the crown to the surface and back down to floor 1. Both now leave the crown and the third man's skull
+  where the player stood (`crown.out`, `STAY`). **His skull can't be lost to a refill**: his search, refilled after 20
+  minutes alone, still holds whichever of his skull and piece nobody has taken (`filled`, `st.gskull`, the bone door
+  counting as the skull taken). Before, a piece taken with the skull left behind refilled as plain bones, and the bone
+  door could never open. Things picked up off the floor now tell the crown too (`take` calls `crown.got`). The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.

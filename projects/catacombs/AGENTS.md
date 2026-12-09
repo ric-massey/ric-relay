@@ -156,6 +156,12 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   then he climbs out as an ordinary wall dead (`mobs.king`, key `crypt`: its sprite, blows and 85% rule), chases only
   inside the crypt, never knows the carrier or follows a floor, and lies back down once nobody is in it. Don't bring
   back `kingHunt`/`tickKing`. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
+- **Only climbing out of the top (`"left"`) carries the crown out** (2026-12-09): a quit or a lost connection
+  (`"gone"`) leaves the crown and the third man's skull where the player stood (`crown.out`). Otherwise disconnecting
+  won the prize and a quit skipped the way out.
+- **A paper made by the rules keeps one id a game** (`st.gmap`, pieces from `st.found`): `w.pack` shares papers with
+  everybody, so a fresh id each time multiplies everybody's copies. His search refills with whatever of his skull and
+  piece is still untaken (`filled`), never plain bones while the bone door needs the skull.
 - The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
 
 ## The pack, papers and map

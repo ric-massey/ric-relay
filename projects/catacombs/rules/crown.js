@@ -263,13 +263,20 @@
     }
     /* Puzzle 5: the three pieces put together (their torn edges fit only one way: the page lets them snap), and taken
        apart again. */
+    /* The map and the pieces keep one id each for the whole game (2026-12-09). `w.pack` shares a paper with everybody,
+       and fit and apart used to make a fresh map and three fresh pieces each time, so every round of them added a map
+       or three more pieces to everybody else's pack. Now the map is shared once, under `st.gmap`, and the pieces
+       come back under the ids they were found with (`st.found`), into his pack only: everybody else already has them,
+       or the map. */
     function fit(p) {
       const k = [1, 2, 3].map(n => p.bag.find(t => t.what === "piece" && t.n === n)); if (k.some(t => !t)) return false;
-      p.bag = p.bag.filter(t => !k.includes(t)); w.pack(p, w.fresh("gmap", { lined: false })); w.events.push({ type: "fitted", who: p.id }); return true;
+      p.bag = p.bag.filter(t => !k.includes(t)); if (!st.gmap) st.gmap = w.fresh("gmap").id;
+      w.pack(p, { id: st.gmap, what: "gmap", lined: false }); w.events.push({ type: "fitted", who: p.id }); return true;
     }
     function unfit(p, id) {
       const k = p.bag.findIndex(t => t.id === id && t.what === "gmap"); if (k < 0) return false; p.bag.splice(k, 1);
-      for (const n of [1, 2, 3]) w.pack(p, w.fresh("piece", { n })); return true;
+      for (const n of [1, 2, 3]) { const f = (st.found || []).find(f => f.what === "piece" && f.n === n); p.bag.push(f ? { ...f } : w.fresh("piece", { n })); }
+      return true;
     }
     /* Lining the gravediggers' map up with floor 2's: where its middle is put, in metres, and how many quarter turns.
        It settles when it is within a few metres and turned the right way (they didn't draw north). */
@@ -295,9 +302,12 @@
     /* The third man lies whole at the dead end of one of the cellar's three ways on (`den`, ground.js `DENS`; Ric,
        2026-12-04: "Put his skeleton farther away"), and searched he is a skull, a bone and the third piece, rolled up in
        the skull ("When you search it the skull bone and map piece"). Once the piece is taken he is bones like any. */
+    /* Until both are taken, a refilled search of him (core.js `refill`, 20 minutes alone) still holds what is left of
+       them (2026-12-09): his piece taken and his skull left behind, in a full pack, used to refill as ordinary bones, and
+       with no skull the bone door could never open. What was taken is a bone in its place, so neither comes twice. */
     function filled(o, b) {
-      if (!o || o.den == null || o.den !== st.a.den || st.piece3) return;
-      b.slots = [w.fresh("gskull"), w.fresh("bone"), w.fresh("piece", { n: 3, skull: true })];
+      if (!o || o.den == null || o.den !== st.a.den || (st.piece3 && (st.gskull || st.door))) return;
+      b.slots = [st.gskull || st.door ? w.fresh("bone") : w.fresh("gskull"), w.fresh("bone"), st.piece3 ? w.fresh("bone") : w.fresh("piece", { n: 3, skull: true })];
     }
     /* The red candle from the chest (Ric, 2026-12-04): held and lit, its light shows what nothing else does, his
        footprints from long ago, fluorescent green, from the cellar to where he lies, and him, green under it. In any
@@ -314,6 +324,7 @@
     // taking the third piece writes nothing on the confession (Ric, 2026-12-04: "Erase the three of three thing and the
     // new line in confession that's stupid")
     function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; stir(p); st.dens = { x: p.x, y: p.y }; }
+      if (t && t.what === "gskull") st.gskull = true;
       if (t && FOUND.includes(t.what) && !(st.found = st.found || []).some(f => f.id === t.id)) { const f = { id: t.id, what: t.what }; if (t.n != null) f.n = t.n; if (t.skull) f.skull = true; st.found.push(f); }
       if (t && t.what === "scrap") { if (!st.poem) st.poem = t.id; told(p.level, p.x, p.y, "chest", p); for (const q of w.players) poemTo(q); } }
     /* a line of the confession in this game's names */
@@ -372,7 +383,13 @@
     const KEEPS = ["confession", "note", "scrap", "piece", "gmap"];   // every paper the team shares; the skull and the crown still drop (Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them")
     function died(p) { const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what) && !KEEPS.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
     /* Out at the top: with the crown, the prize is won, for everybody on it (Settled 2026-12-02). */
+    /* Only climbing out of the top ("left") carries the crown out (2026-12-09). Quitting from the menu ("quit") and a
+       connection lost ("gone", multi.js `leave`) lift a player out from wherever he stood: the crown and the third man's
+       skull stay down there, where he was, for the rest of the team. A lost connection used to count as climbing out, and
+       won the prize from floor 3; a quit carried the crown to the surface and back down to an entrance on floor 1. */
+    const STAY = ["gskull", "crown"];
     function out(p, how) {
+      if (how !== "left" && how !== "end") { const keep = []; for (const t of p.bag) if (STAY.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; return; }
       if (on(p) === "crown" && how === "left" && !st.alive.includes(p.id)) st.alive.push(p.id);
       const k = p.bag.findIndex(t => t.what === "crown"); if (k < 0 || how !== "left" || st.won) return;
       p.bag.splice(k, 1); const q = st.prizes.crown, all = [q.lead, ...q.aid].filter(i => i != null); if (!all.includes(p.id)) all.unshift(p.id);
