@@ -638,8 +638,9 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
     it open, keeps it as it is. Both numbers are chosen.
 - **Step 3 of the build order: lights (2026-12-01).** Ric's words, which `RULES` in `core.js` quotes beside the numbers:
   - **Batteries are found**: "Start with 3, find more". Each set is a thing in the pack (tap it, or the old key, to put it
-    in); going in again from the street tops them back up to three. With none left, there is nothing to change them with.
-  - **Matches**: "you should start with matches have like 25 of them". Going in again tops them up to 25. A candle or the
+    in); since 2026-12-06 only joining and going in again after a death below the first floor (`restock`) bring them back
+    up to three, never an ordinary trip up and down. With none left, there is nothing to change them with.
+  - **Matches**: "you should start with matches have like 25 of them". The same restock brings them back to 25. A candle or the
     lantern takes one each time it is lit.
   - **A candle** "last 15 min but is the most dim. you can set them down too": all round, 2.4 m, the dimmest light, and it
     flickers. Running puts it out (this part was my suggestion and Ric did not change it). Burnt down, it is gone.
@@ -1324,7 +1325,11 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   extra batteries", then 2026-12-05: "actually..... do just 1 not 3 more"). `ready` in `rules/crown.js` hands it over
   with the letter and the confession, to whoever leads or aids, once each: four sets in all instead of three, still one
   place in the pack. It runs on the surface after joining
-  has filled the pack to three, and going down only tops up to three, so nothing is lost or doubled. `test/crown.test.mjs`.
+  has filled the pack to three, and going down tops nothing up, so nothing is lost or doubled. `test/crown.test.mjs`.
+  **The letter and the confession are each player's own, one of each a game** (fixed 2026-12-09): `ready` used to pack
+  them through `pack`, which shares papers, so an aid going in handed the lead a second letter and confession with fresh
+  ids. They go straight into the bag now, never shared, and only to somebody without one; `tidy` merges an old save's
+  duplicate confessions into the first, keeping every line.
 - **The opening letters use Ric's revision** (2026-12-04): "To the Explorer", the unchanged 1786 paragraph, the sacred coffin hidden by the gravediggers, Garnier's dying friend three months ago, the marked Innocents wall, and payment worth more than the crown. The second page begins with the seeded skull-count clue, then "Three of us, three pieces", the three marked names, and **the full letter-to-symbol cipher key from the start** (Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please"). It replaces the priest's faded confession story. The skull niche holds map piece 1 and Jacques's encoded note in two searchable slots; each loads through the ordinary timed search and is clicked into the pack, rather than automatically awarded. Search progress and remaining items are shared and saved, and never refill. Older saves whose walls were already open keep their previously awarded items without creating duplicates. It no longer reveals a carved key or opens the sketchbook. The page can still be read beside the pack and copied by hand if wanted. The key uses the same seeded alphabet as the encoded note; no puzzle answer changes.
 - **Keep the original Innocents E interaction** (Ric, 2026-12-04: "i just want the e prompt back to what it was"). The prompt is **E: look at the wall**, before and after solving the skulls; the original interaction point, range and skull close-up stay intact. Only the solved wall's contents use the requested searchable slot. Do not replace the prompt with "look in the slot" or change the interaction range. The page test checks the prompt and E action in both states.
 - **The prize page is slips of paper** (Ric, 2026-12-03: "needs prettied up. Like way nicer to see and use on
@@ -1394,8 +1399,8 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     goes the drips come back first; from the bone door into the crypt, total silence until the crown is lifted; no floor
     music while anybody carries the crown; the crown clinks only when its carrier is hurt. Each cue plays a generated
     take from AI-SOUND-BRIEF.md when one exists and the nearest recording until then.
-  - *The letter* gains Garnier's line about what his friend said at the end ("Mind the locks … He hears every one."),
-    drafted by Claude at Ric's word, his to change.
+  - *The letter* gained Garnier's line about what his friend said at the end ("Mind the locks … He hears every one."),
+    drafted by Claude at Ric's word, his to change. **Taken out again on 2026-12-09**; the rest of the letter is as it was.
   - *Generated takes* (AI-SOUND-BRIEF.md, Ric: "Straight in" for the playtest): 69 ElevenLabs takes, one each, in
     `sounds/generated/`, listed in `GENERATED` in `sounds.js` apart from the recordings' `edits.json` (`RECORDED` is
     the build's list, which `sounds.test.mjs` holds to `edits.json`; each generated file is checked to be there).
@@ -1464,7 +1469,12 @@ and the candle. So:
   pixels a cell like the blood; six seconds, over the close-up and the game. Reduced motion shows only the dust, still.
 - **Behind the slab**: two metres of way, a room about 4 × 3.4 m and a chest against its far wall (`1:crown:chest`).
   Its three things are fixed and saved in `plaque.box`, the way the wall's slot is, and never refill. Taking the scrap
-  writes the chest's line. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
+  writes the chest's line. **Once found, the poem is the whole crown team's** (2026-12-09, after a playtester died,
+  went back in and had no poem): `st.poem` holds its id, and `poemTo` gives a copy and the confession's chest line to
+  everybody on the crown who has gone in, whether they died before it was found, died carrying it, or came to the prize
+  after the chest was emptied. Only the paper is handed on: the chest is not refilled, and its piece and candles are not
+  copied. The dead keep the confession and the poem (`KEEPS` in `crown.died`); the pieces, the skull and the crown still
+  drop where they fall. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.
@@ -1490,7 +1500,8 @@ and the candle. So:
   three of three thing and the new line in confession that's stupid"); a saved confession with that line hides it.
   The scrap is Ric's riddle (2026-12-04, his words): *Clothe a flame in what the fallen spilled. / Seek the forest’s
   colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.* It is
-  `RIDDLE` in `rules/crown.js`; the scrap shows its four lines and the confession's chest line quotes them. Two prompt bugs were fixed on the same walk: the heaps and the
+  `RIDDLE` in `rules/crown.js`. **Players see it as "The Poem"** (2026-12-09) in the chest, the Notebook and the reading
+  view; its kind and ids stay `scrap`, so saves keep working. The scrap shows its four lines and the confession's chest line quotes them. Two prompt bugs were fixed on the same walk: the heaps and the
   Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `index.html`), and a box or a thing on the
   floor took the prompt line from words that could be read there; the words now show with its E on the line under
   them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.

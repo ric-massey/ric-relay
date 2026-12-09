@@ -93,11 +93,33 @@
        fit. This runs on the surface, after the pack was filled to three on joining, so going down tops nothing up past
        four and takes nothing away. */
     const EXTRA_CELLS = 1;
+    /* The letter and the confession are each player's own, one of each per game (2026-12-09): `w.pack` shares a paper with
+       everybody, so an aid going in used to hand the lead a second letter and confession with fresh ids. They are tucked
+       in the notebook (always room) and put straight in the bag, never shared, and never given to somebody who has one. */
     function ready(p) {
-      if (on(p) !== "crown" || st.given.includes(p.id)) return false; st.given.push(p.id);
-      for (const what of ["letter", "confession"]) { const t = w.fresh(what, what === "confession" ? { lines: [], man: st.a.man } : {}); if (w.room(p, what)) w.pack(p, t); else w.lay(p, t); }
+      if (on(p) !== "crown" || st.given.includes(p.id)) return false; st.given.push(p.id); tidy(p);
+      for (const what of ["letter", "confession"]) if (!p.bag.some(t => t.what === what)) p.bag.push(w.fresh(what, what === "confession" ? { lines: [], man: st.a.man } : {}));
       for (let i = 0; i < EXTRA_CELLS; i++) { const t = w.fresh("cells"); if (w.room(p, "cells")) w.pack(p, t); else w.lay(p, t); }
-      return true;
+      poemTo(p); return true;
+    }
+    /* One letter and one confession in a pack: a second confession's lines are written into the first, in order, and it
+       goes (saves from before 2026-12-09 hold the duplicates `ready` made). A paper carried twice under one id goes too. */
+    function tidy(p) {
+      const seen = new Set(), keep = {}; p.bag = p.bag.filter(t => {
+        if (PAPERS.includes(t.what) || t.what === "letter") { if (seen.has(t.id)) return false; seen.add(t.id); }
+        if (t.what !== "letter" && t.what !== "confession") return true;
+        const k = keep[t.what]; if (!k) { keep[t.what] = t; return true; }
+        if (t.what === "confession") for (const l of t.lines || []) if (!k.lines.includes(l)) k.lines.push(l);
+        if (p.use === t.id) p.use = null; return false; });
+    }
+    /* The poem from the plaque's chest, once found, is the whole crown team's (2026-12-09): everybody on the crown who has
+       gone in holds it and has its line on their confession, whoever took it, whether they died before or after, or came
+       to the prize after the chest was emptied. Only the paper is given: the chest is never refilled, and its piece and
+       candles stay where they are. */
+    function poemTo(q) {
+      if (!st.poem || !q || on(q) !== "crown" || !st.given.includes(q.id)) return;
+      if (!q.bag.some(t => t.what === "scrap")) q.bag.push({ id: st.poem, what: "scrap" });
+      for (const t of q.bag) if (t.what === "confession" && !t.lines.includes("chest")) { t.lines.push("chest"); w.events.push({ type: "confession", who: q.id, key: "chest" }); }
     }
 
     /* ---- where there is something to do (core.js `nearby`) ---- */
@@ -278,7 +300,7 @@
     // taking the third piece writes nothing on the confession (Ric, 2026-12-04: "Erase the three of three thing and the
     // new line in confession that's stupid")
     function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; stir(p); st.dens = { x: p.x, y: p.y }; }
-      if (t && t.what === "scrap") told(p.level, p.x, p.y, "chest", p); }
+      if (t && t.what === "scrap") { if (!st.poem) st.poem = t.id; told(p.level, p.x, p.y, "chest", p); for (const q of w.players) poemTo(q); } }
     /* a line of the confession in this game's names */
     /* the third man, whose skull it is (his first name drawn each game) */
     function dead() { const m = (st.a.men || [])[2]; return m ? `${m.name} ${m.sur}` : "The third man"; }
@@ -324,12 +346,16 @@
       if (st.taken && st.order) for (const [i, t] of torches().entries()) { const o = torchOut(i); if (t.doused !== o) { t.doused = o; if (o) w.events.push({ type: "torchout", level: 2, x: t.x, y: t.y }); } }
       // the coffin is drawn empty only while he is up out of it; walked back, he lies in it again (drawn, never saved)
       { const k = thing(place(3), "coffin"); if (k) k.king = up(); }
+      if (st.poem) for (const q of w.players) poemTo(q);
       if (!w.mobs || !w.mobs.stir) return;
       if (st.risen && w.players.some(q => !q.out && !q.dead && inCrypt(q.level, q.x, q.y))) w.mobs.stir("crypt");
       if (w.players.some(q => near(q, 0, 234, 179.3, T.near))) w.mobs.stir("crown-wall");
     }
-    /* Killed: the crown's things drop where he falls (Part 7); the letter he keeps. */
-    function died(p) { const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
+    /* Killed: the crown's things drop where he falls (Part 7); the letter, the confession and the poem he keeps, as the
+       dead keep their papers (`RULES.kept`, 2026-12-09): a confession left on the floor could take no more lines, and a
+       poem left there was gone from him with the chest already empty. */
+    const KEEPS = ["confession", "scrap"];
+    function died(p) { const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what) && !KEEPS.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
     /* Out at the top: with the crown, the prize is won, for everybody on it (Settled 2026-12-02). */
     function out(p, how) {
       if (on(p) === "crown" && how === "left" && !st.alive.includes(p.id)) st.alive.push(p.id);
@@ -355,7 +381,12 @@
       // stays open
       if (st.plaque.loot == null) st.plaque.loot = !st.plaque.open; if (!st.a.men) st.a = draw(w.game); if (st.a.den == null) st.a.den = draw(w.game).den; const l = L1(); if (l && l.gate) l.gate("enfer", st.plaque.open);
       // a save from before the tomb went to floor 3 behind its bone door (2026-12-04): shut, and the sheet's new numbers
-      st.stirs = st.stirs || 0; st.once = st.once || {}; if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;
+      st.stirs = st.stirs || 0; st.once = st.once || {};
+      // a save from before 2026-12-09: duplicate starting papers tidied, and a poem already taken out of the chest recorded,
+      // under the id of a copy somebody holds or one that lies on the floor, so `poemTo` can hand it on
+      for (const q of w.players) tidy(q);
+      if (!st.poem && st.plaque.box && !st.plaque.box.slots.some(t => t && t.what === "scrap")) { const D = w.dropped ? w.dropped() : [], had = w.players.map(q => q.bag.find(t => t.what === "scrap")).find(Boolean) || D.find(d => d.what === "scrap");
+        st.poem = had ? (had.thing || had).id : "poem"; } if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;
       st.door = !!st.door; st.king = st.king != null ? !!st.king : !!st.risen; if (!st.a.spot) { const d = draw(w.game); st.a.spot = d.spot; st.a.ink = d.ink; } const l2 = L2(); if (l2 && l2.gate) l2.gate("crypt", st.door); mirror(); }
     return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, save, load, lying, torchOut, torches,
       redraw: game => { st.a = draw(game); } };

@@ -26,7 +26,7 @@
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
     let open = null, item = null, onGo = null, drag = null, closeAs = null, readers = [];
-    const paperNames = { letter: "The archivist's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The scrap", slip: "A note in your pack" };
+    const paperNames = { letter: "The archivist's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The Poem", slip: "A note in your pack" };
     const W = () => H.world(), C = () => W().crown, S = () => C().state, me = () => W().me;
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !open) return; const d = b.dataset;
       if (d.x === "close") return away();
@@ -78,7 +78,6 @@
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
       <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>
       <p>Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.</p>
-      <p>He said one more thing, near the end, that I could make nothing of: that the three of them were never hiding it from thieves. "Mind the locks," he said. "He hears every one." I pass it on as he said it.</p>
       <p>On your map, I marked the place he always mentioned: the wall of the Innocents, 1786.</p>
       <p>I am far too old for ladders.</p><p>Bring me the crown, if it exists, and I will give you more riches than the crown is worth.</p><p class="cr-sig">É. Garnier</p></div>`; }
     function lastLetter() { return `<div class="cr-paper" data-paper="letter" data-fresh="1" data-id="last"><p class="cr-from">Archives nationales, Paris</p><p>You found him.</p>
@@ -320,7 +319,7 @@
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "bonewall") bonewall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; frame("paper", note(cur)); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);
-      else if (open === "sheaf") { const L = { letter: "The archivist's letter", confession: "The confession", note: `${first(0)}'s note`, scrap: "The scrap", gmap: "The gravediggers' map" };
+      else if (open === "sheaf") { const L = { letter: "The archivist's letter", confession: "The confession", note: `${first(0)}'s note`, scrap: "The Poem", gmap: "The gravediggers' map" };
         frame("sheaf", `<h2>Papers</h2><div class="cr-sheaf">${me().bag.filter(q => L[q.what]).map(q => `<button data-paper="${q.id}">${L[q.what]}</button>`).join("")}</div>`); }
     }
     /* The right stone goes in, and the vault above sheds what a hundred years left on it (Ric, 2026-12-04: "there needs to

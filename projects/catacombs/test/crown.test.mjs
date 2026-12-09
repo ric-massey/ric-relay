@@ -31,6 +31,7 @@ ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.include
   screens.show('letter');
   ok(el.innerHTML.includes('To the Explorer,') && el.innerHTML.includes('They believed it was sacred.') && el.innerHTML.includes('Three months ago,') && el.innerHTML.includes('more riches than the crown is worth.'), 'the first letter uses Ric\'s revised invitation');
   ok(el.innerHTML.includes('In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans.'), 'the original opening paragraph stays');
+  ok(!el.innerHTML.includes('He said one more thing') && !el.innerHTML.includes('Mind the locks') && el.innerHTML.includes('in your backpack, along with all the gear you should need.</p>\n      <p>On your map, I marked the place'), 'Garnier\'s "Mind the locks" paragraph is gone, and the paragraphs either side of it are as they were');
   screens.show('confession', p.bag.find(t => t.what === 'confession'));
   ok(!cr.state.wall.open && [...a.key].every((c, i) => el.innerHTML.includes(`aria-label="${c}: cipher symbol ${i + 1}"`)) && (el.innerHTML.match(/class="cr-k"/g) || []).length === 26, 'all 26 letter-to-symbol mappings are carried before the skull wall is solved');
   ok(el.innerHTML.indexOf('Count as we counted the dead:') < el.innerHTML.indexOf('Three of us, three pieces.') && el.innerHTML.indexOf('Three of us, three pieces.') < el.innerHTML.indexOf(`${a.men[0].name} Morel`) && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid) && el.innerHTML.includes(a.name), 'the second page keeps the seeded skull clue, then three pieces, then the names');
@@ -291,9 +292,63 @@ ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
   let crawled = false; for (const [gx, gy] of [V(1.5, 0), V(4.5, .6), V(7, .9), V(12, .9), V(18, 2.4), V(24.2, 4)]) for (let n = 0; n < 4800; n++) { const dx = gx - r.x, dy = gy - r.y, d = Math.hypot(dx, dy); if (d < .3) break; w4.tick(1 / 120, { mx: dx / d, my: dy / d, look: Math.atan2(dy, dx), pace: 'walk' }); crawled = crawled || r.crawl; }
   const e = V(24.2, 4); ok(crawled && !r.crawl && Math.hypot(r.x - e[0], r.y - e[1]) < .5, 'walked from the plaque through the room, crawled under the bones and stood up again on the way to the cellar'); }
 
-// Dying with the papers leaves them where you fell
+// Dying keeps the confession: the dead keep their papers (RULES.kept, 2026-12-09); the piece he carried still drops
 const w3 = C.create(map, { above: true, game: 9 }), r = w3.me; w3.crown.prize(r, 'crown', 'lead'); w3.crown.ready(r); w3.goDown(r, w3.entrances[0].id); w3.hurt(r, 2, 0);
-ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'s confession is left on the floor');
+ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player keeps his confession, and none is left on the floor');
+
+/* The starting papers, once each, and the poem from Rue d'Enfer's chest for the whole crown team (2026-12-09). In a
+   playtest an aid going in handed the lead a second letter and confession with fresh ids (`ready` packed them, and
+   `pack` shares papers), and a player who died before the chest was opened, after taking the poem, or who came to the
+   prize after it was emptied, could not get the poem's clue: the confession and the poem were dropped where he fell,
+   and the chest is never refilled. */
+{ const g = C.create(map, { above: true, game: 31 }), c = g.crown, L = g.me, B = g.join(), id = g.entrances[0].id, a3 = c.state.a;
+  const n = (q, what) => q.bag.filter(t => t.what === what).length, conf = q => q.bag.find(t => t.what === 'confession');
+  const once = q => n(q, 'letter') === 1 && n(q, 'confession') === 1;
+  const run = s => { for (let k = 0; k < s * 30; k++) g.tick(1 / 30, {}); };
+  const back = q => { for (let k = 0; k < 600 && !q.out; k++) g.tick(1 / 30, {}); return g.goDown(q, id); };
+  const l1 = g.levels[1], f2 = l1.Q.crown().find(f => f.n === 2); let plaque = null;
+  const onFloor2 = q => { const xy = g.settle(l1, plaque.x, plaque.y) || [plaque.x, plaque.y]; Object.assign(q, { level: 1, x: xy[0], y: xy[1], climb: 0, squeeze: false, vx: 0, vy: 0 }); };
+  const candles = () => g.players.reduce((k, q) => k + n(q, 'candle'), 0) + g.items(1, f2.chest[0], f2.chest[1], 400).filter(o => o.what === 'candle').length;
+  c.prize(L, 'crown', 'lead'); c.prize(B, 'crown', 'aid'); const cells0 = n(B, 'cells'); plaque = c.spots({ level: 1, out: false }).find(o => o.what === 'plaque');
+  c.ready(L); c.ready(B);
+  ok(once(L) && once(B), `the lead and the aid each hold one letter and one confession after the aid goes in (lead ${n(L, 'letter')}/${n(L, 'confession')}, aid ${n(B, 'letter')}/${n(B, 'confession')})`);
+  ok(!c.ready(B) && once(B) && n(B, 'cells') === cells0 + 1, 'readying again gives nothing: one set of extra batteries a player');
+  g.goDown(L, id); g.goDown(B, id); run(4);
+  // the aid dies on floor 2 before the chest is opened
+  onFloor2(B); g.hurt(B, 2, 0);
+  ok(B.dead > 0 && n(B, 'confession') === 1 && n(B, 'letter') === 1, 'dead on floor 2 before the poem is found, he keeps his confession and letter');
+  ok(!g.items(1, B.x, B.y, 3).some(o => ['confession', 'letter'].includes(o.what)), 'and neither is left on the floor');
+  // the lead opens the plaque and empties the chest
+  Object.assign(L, { level: 1, x: plaque.x, y: plaque.y, climb: 0 }); ok(c.press(L, c.STREET.indexOf(a3.man)) === 'right', 'the lead opens Rue d\'Enfer');
+  const chest = l1.around(...f2.chest, 1).find(o => o.id === '1:crown:chest'), cb = g.box(chest);
+  Object.assign(L, { x: chest.x - f2.A.nx * .8, y: chest.y - f2.A.ny * .8 }); L.into = chest; cb.shown = cb.slots.length;
+  for (let k = 0; k < cb.slots.length; k++) if (cb.slots[k]) g.grab(L, k); L.into = null; const c0 = candles();
+  const poemId = L.bag.find(t => t.what === 'scrap').id;
+  ok(cb.slots.every(t => !t) && conf(L).lines.includes('chest'), 'the lead has the poem, and its line on his confession');
+  ok(n(B, 'scrap') === 1 && B.bag.find(t => t.what === 'scrap').id === poemId && conf(B).lines.includes('chest'), 'the dead aid has it too, and its line is copied into his kept confession');
+  ok(back(B) && n(B, 'scrap') === 1 && conf(B).lines.includes('chest') && once(B), 'and going in again he still has one poem, one letter and one confession');
+  // the lead dies on floor 2 after taking it
+  onFloor2(L); g.hurt(L, 2, 0);
+  ok(n(L, 'scrap') === 1 && n(L, 'confession') === 1 && conf(L).lines.includes('chest'), 'dead after taking the poem, he keeps it and its line');
+  ok(!g.items(1, L.x, L.y, 3).some(o => o.what === 'scrap') && g.items(1, L.x, L.y, 3).some(o => o.what === 'piece' && o.thing.n === 2), 'no poem is left on the floor; the map piece he carried still is');
+  ok(cb.slots.every(t => !t) && candles() === c0, `the chest stays empty and no candle is made (${candles()} of ${c0})`);
+  ok(back(L) && n(L, 'scrap') === 1 && conf(L).lines.includes('chest') && once(L) && !L.bag.some(t => t.what === 'piece') && candles() === c0, 'going in again he has the poem and its line, and no piece or candle he did not pick up');
+  // somebody comes to the prize after the chest was emptied
+  const T = g.join(); ok(c.prize(T, 'crown', 'aid') && c.ready(T), 'a late teammate takes the crown as an aid');
+  ok(once(T) && n(T, 'scrap') === 1 && T.bag.find(t => t.what === 'scrap').id === poemId && conf(T).lines.includes('chest'), 'he is handed the poem with his own letter and confession, its line on it');
+  ok(once(L) && once(B), 'and nobody else is given a second letter or confession');
+  ok(!T.bag.some(t => ['piece', 'candle'].includes(t.what)) && cb.slots.every(t => !t) && candles() === c0, 'the chest is not refilled, and no piece or candle comes with the poem');
+  { const g2 = C.create(map, { above: true, game: 31 }); g2.join(); g2.join(); g2.load(g.save()); ok(g2.save() === g.save(), 'a save taken here loads into the same world'); }
+  // a save from before the fix: the duplicates `ready` made, and a poem dropped where its carrier fell, the chest empty
+  { const s = JSON.parse(g.save()); delete s.crown.poem;
+    const lc = s.players[0].bag.find(t => t.what === 'confession'); lc.lines = ['wall'];
+    s.players[0].bag.push({ id: 'tdup1', what: 'letter' }, { id: 'tdup2', what: 'confession', lines: ['note', 'wall', 'plaque'], man: a3.man }, { id: 'tnote', what: 'note', typed: { 3: 'R', 7: 'E' } });
+    s.players[0].bag = s.players[0].bag.filter(t => t.what !== 'scrap');
+    const g3 = C.create(map, { above: true, game: 31 }); g3.join(); g3.join(); g3.load(JSON.stringify(s)); const P = g3.players[0], pc = P.bag.find(t => t.what === 'confession');
+    ok(once(P) && pc.id === lc.id && ['wall', 'note', 'plaque'].every(k => pc.lines.includes(k)) && P.bag.find(t => t.what === 'note').typed[3] === 'R' && P.bag.find(t => t.what === 'note').typed[7] === 'E', `an old save's duplicate confession is merged into the first, keeping every line (${pc.lines.join(', ')}), and cipher progress is untouched`);
+    ok(g3.crown.state.poem === poemId, 'an old save with the chest emptied records the poem under the id a teammate holds');
+    g3.tick(1 / 30, {}); ok(P.bag.filter(t => t.what === 'scrap').length === 1 && pc.lines.includes('chest'), 'and the next step hands it back, with its line'); }
+}
 
 // Render the actual screens: a lost row/count or a missing skull image made this puzzle unusable in play.
 {
@@ -326,6 +381,10 @@ ok(w3.items(0, r.x, r.y, 2).some(o => o.what === 'confession'), 'a dead player\'
     screens.show(mode, mode === 'award' ? { all: [0], alive: [0] } : null);
     ok(el.innerHTML.includes('class="cr-pic') && el.innerHTML.includes('data-pic="crown"'), `the ${mode} screen displays the designed crown`);
   }
+  // the scrap from Rue d'Enfer's chest is called the Poem wherever it is read (2026-12-09); its id and kind stay `scrap`
+  screens.read({ id: 'poem', what: 'scrap' });
+  ok(el.innerHTML.includes('aria-label="The Poem"') && el.innerHTML.includes('<h2>The Poem</h2>') && !el.innerHTML.includes('The scrap') && cr.RIDDLE.every(l => el.innerHTML.includes(l)), 'the poem reads as "The Poem", with all four lines');
+  { const src = readFileSync(new URL('../draw/papers.js', import.meta.url), 'utf8') + readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8'); ok((src.match(/scrap: "The Poem"/g) || []).length === 3 && !src.includes('"The scrap"'), 'the Notebook, the chest\'s slots, the reading view and the sheaf all name it "The Poem"'); }
 }
 
 // Ric, 2026-12-04: "Make an animation for them to stand with the map". With the map open he stands holding it (`read`),

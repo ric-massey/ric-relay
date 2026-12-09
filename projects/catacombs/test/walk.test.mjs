@@ -735,11 +735,24 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   // dying drops it
   p.arm = 'knife'; g.hurt(p, 1, 0); ok(!p.arm && g.items(1, p.x, p.y, 2).some(o => o.what === 'knife'), 'whoever dies drops what they carried');
 }
-/* ---- going in again ---- */
+/* ---- going in again ----
+   Going up and down again tops nothing up (Ric, 2026-12-06: the surface was a way to duplicate batteries and gear):
+   the car restocks him once on joining, and again only after a death below the first floor left his pack down there
+   (`p.lost`, core.js `restock`). */
 { const g = C.create(map, { calm: true }), p = g.me, id = g.entrances[0].id, kit = () => p.bag.filter(t => t.what === 'kit'), again = () => { g.goUp(p, 'left'); g.goDown(p, id); };
-  kit()[0].left = 0; again(); ok(kit().length === 1 && kit()[0].left === R.kit, 'going in again, a used-up first aid kit is a full one');
+  const n = w => p.bag.filter(t => t.what === w), matches = () => n('matches').reduce((a, t) => a + t.n, 0);
+  kit()[0].left = 0; again(); ok(kit().length === 1 && kit()[0].left === 0, 'going up and in again, a used-up first aid kit stays used up');
   kit()[0].left = .4; again(); ok(kit().length === 1 && kit()[0].left === .4, 'and one with something left in it is as he left it');
-  p.bag = []; for (let k = 0; k < R.bagSize; k++) g.stow(p, 'cross', { tag: [k] }); g.take(); again();
+  p.bag = p.bag.filter(t => !['cells', 'chalk'].includes(t.what)); n('matches')[0].n = 3; again();
+  ok(!n('cells').length && !n('chalk').length && matches() === 3, `and nothing else is topped up either (${n('cells').length} sets, ${matches()} matches)`);
+  // a death on floor 2 leaves the pack down there, and the next way in restocks him from the car
+  { const l1 = g.levels[1]; let o = null; for (let x = -100; x < 400 && !o; x += 50) for (let y = -100; y < 350 && !o; y += 50) o = l1.around(x, y, 25).find(v => v.kind === 'well' && v.to === 0) || null;
+    const xy = o && g.settle(l1, o.x + 1.2, o.y); ok(xy, 'there is open ground on floor 2 to die on');
+    if (xy) { Object.assign(p, { level: 1, x: xy[0], y: xy[1], climb: 0, squeeze: false }); g.hurt(p, 2, 0); ok(p.dead > 0 && p.lost && !kit().length, 'dead on floor 2, his pack is left down there');
+      for (let k = 0; k < 10; k++) g.tick(1, {}); g.goDown(p, id);
+      ok(!p.lost && !p.torchless && p.charge === 1 && kit().length === 1 && kit()[0].left === R.kit && n('chalk').length === 1 && n('cells').length === R.cells && matches() === R.matches, `going in again after it, he is restocked: flashlight, a full kit, chalk, ${R.cells} sets and ${R.matches} matches`); } }
+  // the restock never throws anything away: what will not fit is left at the foot of the shaft (set up as a deeper death leaves him, `lost`)
+  p.bag = []; for (let k = 0; k < R.bagSize; k++) g.stow(p, 'cross', { tag: [k] }); g.take(); p.lost = true; again();
   const lying = g.items(0, p.x, p.y, 2).filter(o => o.what === 'cross'), pics = [...p.bag, ...lying.map(o => o.thing)].filter(t => t.what === 'cross').map(t => t.tag[0]).sort((a, b) => a - b);
   ok(g.placesIn(p) === R.bagSize && kit().length === 1 && p.bag.some(t => t.what === 'chalk'), `with a full pack he has kit and chalk and still ${R.bagSize} places (${g.placesIn(p)})`);
   const over = 4;   // twelve crosses, then four places: the kit, chalk, the batteries and the matches
@@ -835,7 +848,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   p.lamp = false; p.charge = 1; const was = p.charge; for (let k = 0; k < 430; k++) g.tick(1, {}); ok(h.charge === 0 && p.charge === was, 'a set lasts it seven minutes, the flashlight\'s set untouched while it is switched off');
   ok(g.light(p, h.id) === 'headoff' && g.kindOf(p) === 'torch', 'off his head again, the flashlight is in his hand');
   // going in again
-  for (const t of p.bag.filter(t => ['lantern', 'headlamp', 'candle'].includes(t.what))) g.putDown(p, t.id); g.goUp(p, 'left'); g.goDown(p, g.entrances[0].id); ok(cells() === 3 && matches() === 25, `going in again tops the pack up to 3 sets and 25 matches (${cells()}, ${matches()})`);
+  for (const t of p.bag.filter(t => ['lantern', 'headlamp', 'candle'].includes(t.what))) g.putDown(p, t.id); const m0 = matches(), c0 = cells(); g.goUp(p, 'left'); g.goDown(p, g.entrances[0].id); ok(cells() === c0 && matches() === m0, `going up and in again tops nothing up (${cells()} sets, ${matches()} matches; Ric, 2026-12-06)`);
 }
 /* ---- every beam its own switch, and what the dead carried left where they fell (2026-12-05, Ric: "make it so the
    flashlights dont drain when clicked off. and they should drain when in the backpack", "make it so the flashlight is an
@@ -850,17 +863,23 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   const h = g.stow(p, 'headlamp', { charge: 1 }); ok(g.light(p, h.id) === 'headon' && h.on && !p.lamp, 'the headlamp goes on on its own switch, the flashlight left as it was');
   ok(g.toggle(p) === 'off' && !h.on && !p.lamp, 'the switch puts the headlamp off'); was = h.charge; tick(30); ok(h.charge === was, 'off, the headlamp keeps its batteries');
   g.toggle(p); ok(g.light(p, h.id) === 'headoff' && h.on, 'taken off, it is still switched on'); was = h.charge; tick(30); ok(h.charge < was, 'and runs down in the pack');
-  // dead, he leaves it all where he fell
+  // dead on the first floor, he keeps it all (core.js `hurt`; Ric, 2026-12-06: a death by the shafts must not duplicate gear)
+  { const f = C.create(map, { calm: true, game: 5 }), r = f.me; f.goDown(r, f.entrances[0].id); r.climb = 0; const n1 = r.bag.length, ids = r.bag.map(t => t.id).join();
+    f.hurt(r, 2, 0); ok(r.level === 0 && r.dead > 0 && !r.torchless && r.bag.length === n1 && r.bag.map(t => t.id).join() === ids && !f.items(0, r.x, r.y, 3).length, 'dead on the first floor, he keeps his pack and flashlight, and nothing is left on the floor'); }
+  // dead on the second floor, he leaves it all where he fell: moved to standing room at the foot of a shaft down from floor 1
+  { const l1 = g.levels[1]; let o = null; for (let x = -100; x < 400 && !o; x += 50) for (let y = -100; y < 350 && !o; y += 50) o = l1.around(x, y, 25).find(v => v.kind === 'well' && v.to === 0) || null;
+    const xy = o && g.settle(l1, o.x + 1.2, o.y); ok(xy, 'there is open ground on floor 2 to die on'); if (xy) Object.assign(p, { level: 1, x: xy[0], y: xy[1], climb: 0, squeeze: false, vx: 0, vy: 0 }); }
   p.lamp = true; const ch = p.charge, had = p.bag.length, kit = p.bag.find(t => t.what === 'kit'); g.hurt(p, 2, 0);
   const lying = g.items(p.level, p.x, p.y, 2), light = lying.find(o => o.what === 'flashlight');
-  ok(p.dead > 0 && p.torchless && !p.bag.length && had > 3 && lying.some(o => o.thing === kit) && lying.some(o => o.what === 'cells') && lying.some(o => o.what === 'headlamp'), `dead, he leaves his pack where he fell (${lying.length} things on the floor)`);
+  ok(p.level === 1 && p.dead > 0 && p.torchless && !p.bag.length && had > 3 && lying.some(o => o.thing === kit) && lying.some(o => o.what === 'cells') && lying.some(o => o.what === 'headlamp'), `dead on floor 2, he leaves his pack where he fell (${lying.length} things on the floor)`);
   ok(light && light.thing.charge === ch && !light.thing.on, 'and his flashlight with it, switched off, with what its batteries had left');
-  const q = g.join(); Object.assign(q, { level: p.level, x: p.x + .3, y: p.y, out: false, climb: 0 }); const n0 = q.bag.length; g.pickUp(q, light);
+  if (!light) ok(false, 'no flashlight lay where he fell, so nobody can pick it up: the rest of this block is skipped');
+  else { const q = g.join(); Object.assign(q, { level: p.level, x: p.x + .3, y: p.y, out: false, climb: 0 }); const n0 = q.bag.length; g.pickUp(q, light);
   const spare = q.bag.find(t => t.what === 'flashlight'); ok(spare && q.bag.length === n0 + 1 && !q.torchless, 'somebody with a flashlight of his own puts it in his pack');
   const mine = q.charge; q.charge = .5; ok(g.light(q, spare.id) === 'torchswap' && q.charge === ch && q.lamp && q.bag.some(t => t.what === 'flashlight' && t.charge === .5 && !t.on), 'and can swap it for his own, which goes in the pack switched off');
   g.pickUp(q, lying.find(o => o.thing === kit)); ok(q.bag.includes(kit), 'and take the rest of what he carried');
   tick(5); g.goDown(p, g.entrances[0].id); ok(!p.torchless && p.charge === 1 && p.bag.some(t => t.what === 'kit'), 'going in again he is given a new flashlight and a kit');
-  void mine; }
+  void mine; } }
 /* ---- stamina (2026-12-03, Ric: "add in stamina please"; then "stamana do 7 sec please with a 12 sec cooldown but you can
    use it as its refilling it should be a small grey bar") ----
    Only sprinting spends it; what has come back can be run on at once; and the cataphiles' 85% follows it. */
