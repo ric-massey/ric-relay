@@ -163,11 +163,11 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Papers are the group's** (`share` in `core.js`, Ric 2026-12-06): one found by anybody is copied into everybody's notebook, same id; never the Borrowed's slip. The dead keep their papers (`RULES.kept`).
 - **The Crown's starting letter and confession are each player's own**, one of each a game, put in the bag by `ready` and never shared (2026-12-09: sharing them handed the lead duplicates). **The dead keep every paper** (`KEEPS` in `crown.died`: confession, note, poem, pieces, gravediggers' map; Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them"); only the skull and the crown drop.
 - **The poem (kind `scrap`, shown as "The Poem") is the crown team's once found** (`st.poem`, `poemTo`): every crown player who has gone in gets a copy and the chest line, late or dead or not. Never refill the chest or copy its candles for it.
-- **Late joiners get every paper the team found** (`st.found`, `handOn` in `ready`; Ric, 2026-12-09: "give late joiners all the papers too"): the note (blank, for their own cipher), the map pieces (not if they hold the gravediggers' map) and the poem, once. Only papers: no search is refilled, no skull, candle or crown.
+- **Late joiners get every paper the team found** (`st.found`, `handOn` in `ready`; Ric, 2026-12-09: "give late joiners all the papers too"): the note (blank, for their own cipher), the map pieces (not if they hold the gravediggers' map) and the poem, once, and every confession line the team has earned (`st.lines`). Only papers: no search is refilled, no skull, candle or crown.
 - **The Ankou is switched off** (`MOBS.ankou.off`, 2026-12-06: "he is broken"); his seat stays so other districts don't move.
 - **Acolyte spawns are switched off** (`MOBS.acolyte.off`, 2026-12-07: "remove the acolytes spawns for now"); keep all their district seats so other residents stay where they are.
 - **Nothing is dragged.** A click takes from a search; everything drops down **Use · Drop · Inspect**
-  (no Throw there); Inspect never gives a puzzle away. Don't replace the click list with buttons.
+  (no Throw there), **except the Crown's papers, which have no Drop and cannot be put down** (`RULES.fixed`, `putDown`; Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); Inspect never gives a puzzle away. Don't replace the click list with buttons.
 - **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. A letter opens
   beside the open pack; closing papers goes back to the pack (`body.reading`, `backTo`). Two open
   items at most.

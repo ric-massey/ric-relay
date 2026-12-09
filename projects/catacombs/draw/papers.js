@@ -392,7 +392,8 @@
     function openMenu(t, b) {
       const paper = tucked().includes(t.what), opts = [];
       if (paper || USE[t.what]) opts.push(["use", paper ? "Read" : "Use"]);
-      opts.push(["drop", "Drop"]); if (kin(t).length > 1) opts.push(["all", "Drop all"]); opts.push(["look", "Inspect"]);
+      // the Crown's papers are the team's and stay in the notebook: no Drop (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes")
+      if (!((world.RULES && world.RULES.fixed) || []).includes(t.what)) { opts.push(["drop", "Drop"]); if (kin(t).length > 1) opts.push(["all", "Drop all"]); } opts.push(["look", "Inspect"]);
       menu.innerHTML = opts.map(([a, l]) => `<button data-mn="${a}" role="menuitem">${l}</button>`).join("");
       name(b); menuFor = t.id; const r = b.getBoundingClientRect(), R = el.getBoundingClientRect(), up = r.bottom + opts.length * 46 + 16 > R.bottom;
       menu.style.left = `${r.left + r.width / 2 - R.left}px`; menu.style.top = `${(up ? r.top : r.bottom) - R.top}px`; menu.classList.toggle("up", up); menu.hidden = false;

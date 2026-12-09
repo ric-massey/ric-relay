@@ -150,7 +150,7 @@ function pack(reduced = true, model = null, extra = {}) {
   ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.includes(t.what)) }), 'the papers the niche gave are tucked in the notebook, using no place in the pack');
   k.P.open('notes'); const tucks = k.el.querySelector('.pp-tucks');
   ok(!tucks.hidden, 'the notebook shows its tucked papers');
-  click({ tt: conf.id }); ok(!menu.hidden && /Read/.test(menu.innerHTML) && /Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML), "a paper's tab drops down Read, Drop and Inspect");
+  click({ tt: conf.id }); ok(!menu.hidden && /Read/.test(menu.innerHTML) && !/Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML), "a Crown paper's tab drops down Read and Inspect, and no Drop (Ric, 2026-12-09: \"you shouldnt be able to drop those type of notes\")");
   click({ mn: 'use' }); ok(used.join() === conf.id && menu.hidden && k.P.showing === 'notes', 'Read opens it beside the notebook, which stays open');
   click({ tt: note.id }); click({ mn: 'look' }); ok(!look.hidden && look.querySelector('h2').textContent === `${w.crown.state.a.men[0].name}'s note`, "Inspect shows it up close with its name, this game's first man's");
   k.P.away(); ok(look.hidden && k.P.showing === 'notes', 'putting away the close-up leaves the notebook open');

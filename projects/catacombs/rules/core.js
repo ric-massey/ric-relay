@@ -81,6 +81,7 @@
        torn out of the sketchbook. */
     tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page", "slip"],
     kept: ["map", "sketchbook", "notebook", "guide", "page", "letter", "confession", "note", "scrap", "piece", "gmap", "slip"],   // what the dead keep (leaveAll): his own papers
+    fixed: ["letter", "confession", "note", "scrap", "piece", "gmap"],   // the King's Crown's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes")
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -363,7 +364,7 @@
     function putDown(p, id) {
       if (p.out || p.dead || p.climb) return false; if (id === "arm") { if (!p.arm) return false; drop(p, true); return true; }
             if (id === "torch") { if (p.torchless || (p.swap && !p.swapFor)) return false; lay(p, fresh("flashlight", { charge: p.charge, on: false }), true); p.torchless = true; p.lamp = false; return true; }   // his own flashlight, down
-      const k = p.bag.findIndex(t => t.id === id); if (k < 0) return false; if (p.use === id) p.use = null; if (p.swapFor === id) return false; lay(p, p.bag.splice(k, 1)[0], true); return true;
+      const k = p.bag.findIndex(t => t.id === id); if (k < 0 || RULES.fixed.includes(p.bag[k].what)) return false; if (p.use === id) p.use = null; if (p.swapFor === id) return false; lay(p, p.bag.splice(k, 1)[0], true); return true;
     }
     /* ---- throwing, and laying a trail (step 4) ---- */
     const flying = [], THROWN = ["bottle", "can", "skull", "bone"];

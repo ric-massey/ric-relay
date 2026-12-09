@@ -63,7 +63,7 @@
     }
     function blank(game) {
       return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0, loot: true }, plaque: { open: false, wrong: 0, loot: true },
-        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, stirs: 0, once: {}, order: null, home: null, found: [] };
+        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, stirs: 0, once: {}, order: null, home: null, found: [], lines: [] };
     }
     st = blank(w.game);
     /* place 0 is the Innocents wall (floor 1), 1 and 2 the plaque and the cellar (floor 2), 3 the crypt and 4 the way up to
@@ -109,6 +109,8 @@
     const FOUND = ["note", "piece", "scrap"];
     function handOn(p) {
       const hasMap = p.bag.some(t => t.what === "gmap");
+      // the lines the team has earned, in the order they were earned (Ric, 2026-12-09: "give them the confession lines too")
+      for (const t of p.bag) if (t.what === "confession") for (const k of st.lines || []) if (!t.lines.includes(k)) t.lines.push(k);
       for (const f of st.found || []) { if (p.bag.some(t => t.id === f.id) || (f.what === "piece" && (hasMap || p.bag.some(t => t.what === "piece" && t.n === f.n)))) continue;
         p.bag.push(f.what === "note" ? { ...f, typed: {}, done: false } : { ...f }); }
     }
@@ -191,6 +193,7 @@
     function told(L, x, y, key, only) {
       for (const q of w.players) { if (only ? q !== only : !near(q, L, x, y, T.near)) continue;
         for (const t of q.bag) if (t.what === "confession" && !t.lines.includes(key)) { t.lines.push(key); w.events.push({ type: "confession", who: q.id, key }); } }
+      if (!(st.lines = st.lines || []).includes(key)) st.lines.push(key);   // earned by the team, for whoever comes later (`handOn`)
     }
 
     /* Puzzle 1: a skull, by its row (0 at the top) and its place in the row (0 at the left). */
@@ -397,6 +400,7 @@
       // under the id of a copy somebody holds or one that lies on the floor, so `poemTo` can hand it on
       for (const q of w.players) tidy(q);
       // and the papers already found, from what the team carries (a piece already fitted into a map is not seen here)
+      if (!st.lines) { st.lines = []; for (const q of w.players) for (const t of q.bag) if (t.what === "confession") for (const k of t.lines || []) if (!st.lines.includes(k)) st.lines.push(k); }
       if (!st.found) { st.found = []; for (const q of w.players) for (const t of q.bag) if (FOUND.includes(t.what) && !st.found.some(f => f.id === t.id)) { const f = { id: t.id, what: t.what }; if (t.n != null) f.n = t.n; if (t.skull) f.skull = true; st.found.push(f); } }
       if (!st.poem && st.plaque.box && !st.plaque.box.slots.some(t => t && t.what === "scrap")) { const D = w.dropped ? w.dropped() : [], had = w.players.map(q => q.bag.find(t => t.what === "scrap")).find(Boolean) || D.find(d => d.what === "scrap");
         st.poem = had ? (had.thing || had).id : "poem"; } if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;

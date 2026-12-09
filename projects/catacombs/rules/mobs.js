@@ -1844,8 +1844,9 @@
       if (m.t >= at[4] && m.phase !== "after") { m.phase = "after"; m.t = 0;
         for (const q of inside) { if (q.dead) continue; closeup(q, 16);
           // his pack, flashlight and all, goes in the middle of the floor before he dies, or the dead would leave it where they fell (core.js leaveAll, 2026-12-05); a totem keeps him, and his pack
+          // his papers (RULES.kept) stay with him, as with any death (2026-12-09)
           const L0 = m.level, mid = () => [m.x + (w.rnd() - .5) * .6, m.y + (w.rnd() - .5) * .6];
-          if (!q.bag.some(t => t.what === "totem")) { for (const t of q.bag.splice(0)) w.drop1(L0, ...mid(), t.what, t); if (!q.torchless) { w.drop1(L0, ...mid(), "flashlight", { charge: q.charge, on: false }); q.torchless = true; q.lamp = false; } }
+          if (!q.bag.some(t => t.what === "totem")) { const keep = q.bag.filter(t => R.kept.includes(t.what)); for (const t of q.bag.splice(0)) if (!keep.includes(t)) w.drop1(L0, ...mid(), t.what, t); q.bag.push(...keep); if (!q.torchless) { w.drop1(L0, ...mid(), "flashlight", { charge: q.charge, on: false }); q.torchless = true; q.lamp = false; } }
           w.hurt(q, 1, 0, "choir"); if (q.ko > 0) { const xy = w.settle(l, m.x + Math.cos(m.door) * (m.R + 1.2), m.y + Math.sin(m.door) * (m.R + 1.2)); if (xy) [q.x, q.y] = xy; } q.dark = 0; } }
     }
 

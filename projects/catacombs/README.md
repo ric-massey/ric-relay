@@ -1479,7 +1479,12 @@ and the candle. So:
   paper already found** (Ric, 2026-12-09: "give late joiners all the papers too"): `got` records the note, the pieces
   and the poem in `st.found` as they are first taken from a search, and `handOn` in `ready` gives the newcomer one of
   each, the note blank for his own cipher work and the pieces left out if he already holds the gravediggers' map.
-  Everybody already in the game had them shared at the time (`share`). No search is refilled. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
+  Everybody already in the game had them shared at the time (`share`). No search is refilled. Their confession gets
+  every line the team has earned too (`st.lines`, filled by `told`; Ric: "give them the confession lines too").
+  **The Crown's papers cannot be dropped** (Ric, same day: "you shouldnt be able to drop those type of notes"):
+  `RULES.fixed` in core.js (the letter, confession, note, poem, pieces and gravediggers' map) makes `putDown` refuse
+  them and takes Drop off their list in the pack. A torn sketchbook page and the Borrowed's slip can still be put down.
+  The Choir's ending, which empties a pack onto its floor, now leaves the papers an ordinary death keeps (`RULES.kept`). The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.

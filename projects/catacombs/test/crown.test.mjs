@@ -293,6 +293,11 @@ ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
   ok(lateNote && !Object.keys(lateNote.typed).length && !lateNote.done && p.bag.find(t => t.what === 'note').done, 'his note is blank for his own cipher work, and nobody else\'s progress is touched');
   ok(of('piece').find(t => t.n === 3).skull && !late.bag.some(t => ['gskull', 'candle', 'crown'].includes(t.what)), 'only papers come: no skull, candle or crown');
   ok(!cr.ready(late) && of('note').length === 1 && of('piece').length === 3, 'and readying again gives nothing more');
+  { const lead = p.bag.find(t => t.what === 'confession').lines, mine = of('confession')[0].lines, team = cr.state.lines;
+    ok(['wall', 'note', 'plaque', 'chest', 'map'].every(k => team.includes(k)) && team.every(k => mine.includes(k)) && lead.every(k => mine.includes(k)), `his confession carries every line the team earned (${mine.join(', ')}; Ric, 2026-12-09: "give them the confession lines too")`); }
+  { late.out = false; late.level = p.level; const n0 = late.bag.length;
+    ok(['letter', 'confession', 'note', 'scrap', 'piece'].every(k => !w.putDown(late, of(k)[0].id)) && late.bag.length === n0, 'none of the Crown\'s papers can be put down'); late.out = true;
+    const pg = w.stow(late, 'page'); late.out = false; ok(w.putDown(late, pg.id), 'a torn sketchbook page still can'); late.out = true; }
   const w5 = C.create(map, { above: true, game: 5 }); w5.join(); w5.join(); w5.load(w.save()); ok(w.save() === w5.save(), 'a save taken here loads into the same world'); }
 
 // Walked, not flooded: in through the slab, across the room, down on his belly under the bones, and on to the cellar

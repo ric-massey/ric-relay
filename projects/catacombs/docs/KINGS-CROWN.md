@@ -586,7 +586,8 @@ For whoever builds it, every piece of text in one place, in order:
 - **The papers stay with you** (changed 2026-12-09; Ric: "notes and papers shouldnt drop because everyone gets them
   like its turning more into a team game"): the letter, the confession, the note and its cipher, the poem, the map
   pieces and the gravediggers' map. Once found, the poem is given to everybody on the crown, late arrivals too, and somebody who comes to the crown
-  late is given every paper already found: the note (blank, to work for himself), the pieces and the poem.
+  late is given every paper already found: the note (blank, to work for himself), the pieces and the poem, and the
+  confession lines the team has earned. None of the crown's papers can be dropped.
 - **The places you opened stay open.**
 - **Back in**, you choose a shaft again with what you start with, and your papers. **The skull and the crown are on
   your body**, so you go back for them, unless a friend already has them.
