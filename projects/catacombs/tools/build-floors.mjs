@@ -20,11 +20,25 @@ function floor(L, res, box) {
     if (open) run.push(n); rows.push(run.join(",")); }
   const r1 = v => Math.round(v * 10) / 10;
   if (L === 0) return { L, box: b, res, w, h, rows: rows.join(";"), ups: [], downs: [], ways: [] };   // its ways up and down are marked by the page from the world itself
-  const downs = L < 3 ? G.plan(1, L).shafts.filter(s => !l.known(s.x, s.y) && !(levels[L + 1] && levels[L + 1].known(s.x, s.y))).map(s => [r1(s.x), r1(s.y)]) : [];
-  const ups = (L === 1 ? levels[0].downs : G.plan(1, L - 1).shafts).map(s => [r1(s.x), r1(s.y)]);
+  /* Each ring carries its shaft's number, the same on the sheet above and the sheet below (no(), below) */
+  const downs = L < 3 ? downsOf(L).map(s => [r1(s.x), r1(s.y), no(L, s)]) : [];
+  const ups = L === 1 ? [...levels[0].downs.map(s => [r1(s.x), r1(s.y), no(0, s)]), [r1(W.ramp.at[0]), r1(W.ramp.at[1]), no(0, RAMP)]]
+    : G.plan(1, L - 1).shafts.map(s => [r1(s.x), r1(s.y), no(L - 1, s)]);
   const names = G.LEVELS[L].ways && G.LEVELS[L].ways.names, ways = names ? l.Q.features().filter(f => f.kind === "way").map((f, n) => ({ name: names[n], a: [r1(f.x0), r1(f.y0)], b: [r1(f.x1), r1(f.y1)] })) : [];
   return { L, box: b, res, w, h, rows: rows.join(";"), ups, downs, ways };
 }
+/* Every way down is numbered, so the ring you went down on one sheet has the same number on the sheet below (Ric,
+   2026-12-09: "The tunnels need numbered. So it's easier to find the tunnel your at when going to the 2nd floor";
+   "number the ways down and when you go to map 2 they are numbered the same. Every shaft all floors", "Inside the
+   rings", one run through the quarry, west to east). Floors 1-2 are 1 to 10 (the nine shafts and the sloping
+   descent), 2-3 run on from there, then 3-4. West to east by where the way leaves the upper floor; draw/papers.js
+   numbers floor 1's live rings by the same rule (shaftNumbers), and test/page.test.mjs holds the two to each other. */
+function downsOf(L) { const l = levels[L]; return G.plan(1, L).shafts.filter(s => !l.known(s.x, s.y) && !(levels[L + 1] && levels[L + 1].known(s.x, s.y))); }
+const RAMP = { x: W.ramp.top[0], y: W.ramp.top[1], ramp: true }, key = s => s.ramp ? "ramp" : s.x + "," + s.y;
+let counted = 0;
+const NO = [[...levels[0].downs, RAMP], downsOf(1), downsOf(2)].map(list => { const m = new Map(); [...list].sort((a, b) => a.x - b.x || a.y - b.y).forEach(s => m.set(key(s), ++counted)); return m; });
+function no(pair, s) { const n = NO[pair].get(key(s)); if (!n) throw new Error(`no number for the way at ${s.x}, ${s.y} (floors ${pair + 1}-${pair + 2})`); return n; }
+
 /* Floor 1 goes last, so floors 2 to 4 keep their places (crown.js reads [0] as floor 2). Its box is the survey sheet's
    own, in metres, so it lies exactly where the sheet does: the mark of where you are, the ways in and down, the
    Innocents and your pencil all line up on it (Ric, 2026-12-03: "make it so the first map matches the other maps in

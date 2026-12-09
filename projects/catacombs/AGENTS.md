@@ -192,7 +192,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **The map:** four sheets folded, **no floor buttons**: halves and two bare chevrons turn pages.
   Same fold creases on every floor. Names on floors 1 and 2 only. Shafts are read live from
   `world.levels[0].downs` and `world.ramp.top`; **Red: up · Blue: down**, plain blue rings; **never
-  bake them into the picture or keep a second list.** `test/page.test.mjs` checks marks, creases, names and PNG hashes. Opening the map skips drawing, but **world time,
+  bake them into the picture or keep a second list.** **Every ring holds its way's number** (Ric, 2026-12-09): one run
+  through the quarry, west to east, 1–10 floors 1–2 (the descent included), 11–32 floors 2–3, 33–35 floors 3–4, the same
+  number on the sheet above and below (`no` in `build-floors.mjs`, `shaftNo` in papers.js, held together by the page test). `test/page.test.mjs` checks marks, creases, names and PNG hashes. Opening the map skips drawing, but **world time,
   networking, sound and damage go on.**
 - Stamina: only sprinting spends `p.wind`, and `topSpeed` follows it so the 85% rule holds; a small grey bar over your own head; no breathing.
 

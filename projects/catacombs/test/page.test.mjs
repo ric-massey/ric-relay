@@ -237,6 +237,19 @@ function pack(reduced = true, model = null, extra = {}) {
     return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001;
   }), 'all nine first-floor shafts and the sloping descent are marked at their real positions');
   ok((svg.innerHTML.match(/class="pp-down-ring" r="11"/g) || []).length === 10 && !svg.innerHTML.includes('pp-down-dot') && svg.innerHTML.includes('Red: up') && svg.innerHTML.includes('Blue: down'), 'all ten connections are plain blue rings and the key says red up, blue down');
+  /* every way down is numbered, the same on the sheet above and below, one run west to east (Ric, 2026-12-09) */
+  { const F = require('../map/floors.js'), at2 = id => id === 'ramp' ? w.ramp.at : (s => [s.x, s.y])(w.levels[0].downs.find(s => s.id === id)), r1 = v => Math.round(v * 10) / 10;
+    const nums = [...svg.innerHTML.matchAll(/<g data-down="([^"]+)" [^>]*data-no="(\d+)"[^>]*>.*?<text class="pp-down-no"[^>]*>(\d+)<\/text>/g)];
+    ok(nums.length === 10 && nums.every(m => m[2] === m[3]) && nums.map(m => +m[2]).sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8,9,10', "floor 1's ten rings hold the numbers 1 to 10 inside them");
+    const byX = [...expected].sort((a, b) => a.x - b.x || a.y - b.y).map(s => s.id), no = id => +nums.find(m => m[1] === id)[2];
+    ok(byX.every((id, n) => no(id) === n + 1), 'floor 1 numbers its ways west to east');
+    const up2 = F.find(q => q.L === 1).ups;
+    ok(up2.length === 10 && expected.every(s => { const [x, y] = at2(s.id), u = up2.find(u => u[0] === r1(x) && u[1] === r1(y)); return u && u[2] === no(s.id); }), "floor 2's red rings carry the same numbers as floor 1's blue rings, the sloping descent included");
+    let next = 11;
+    for (const L of [1, 2]) { const D = F.find(q => q.L === L).downs, U = F.find(q => q.L === L + 1).ups, want = D.map((_, n) => next + n);
+      ok(D.length && [...D].sort((a, b) => a[0] - b[0] || a[1] - b[1]).every((d, n) => d[2] === want[n]) && U.length === D.length && D.every(d => U.some(u => u[0] === d[0] && u[1] === d[1] && u[2] === d[2])), `floors ${L + 1} and ${L + 2} share their shafts' numbers, ${want[0]} to ${want[want.length - 1]} west to east`);
+      next += D.length; }
+    ok(next === 36, 'thirty-five ways down in all, each with a number of its own'); }
   ok(markers.some(m => m[1] === 'd0:8') && markers.some(m => +m[2] < 0), 'the old unmarked ninth shaft and the shaft just beyond the sheet edge are both kept');
   ok(!svg.hidden, 'the connections show on the carried floor 1 map');
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
@@ -250,7 +263,7 @@ function pack(reduced = true, model = null, extra = {}) {
     ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
     const names = n => { const png = readFileSync(at(`map/floor-${n}.png`)); for (let i = 8; i < png.length;) { const size = png.readUInt32BE(i), type = png.toString('ascii', i + 4, i + 8), text = png.toString('latin1', i + 8, i + 8 + size); if (type === 'tEXt' && text.startsWith('map-names\0')) return JSON.parse(text.slice(10)); i += size + 12; } return null; };
     ok(names(1).includes('Rue des Catacombes') && names(1).includes("Avenue d'Enfer") && names(2).includes("RUE D'ENFER") && names(2).length === F[0].ways.length && names(3).length === 0 && names(4).length === 0, 'floors 1 and 2 have their passage names, while floors 3 and 4 stay unnamed');
-    ok([1, 2, 3, 4].every(n => readFileSync(at(`map/floor-${n}.png`)).includes(Buffer.from('map-key\0Red: up | Blue: down; plain rings'))), 'every baked floor uses the red-up, blue-down key and plain rings');
+    ok([1, 2, 3, 4].every(n => readFileSync(at(`map/floor-${n}.png`)).includes(Buffer.from('map-key\0Red: up | Blue: down; numbered rings'))), 'every baked floor uses the red-up, blue-down key and numbered rings');
     ok(pj.includes('alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div>'), 'one crease layer sits above every floor image, outside the first-floor-only unfolding layer');
     ok(!pj.includes('function drawLow(') && !pj.includes('toDataURL(') && ix.includes('.pp-map.flat .pp-folds{display:none}'), 'opening or switching maps does not rasterise tunnels or retain the eight folding faces on screen'); }
   /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */

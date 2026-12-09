@@ -190,9 +190,13 @@
        This sits over the survey, so the generated map and its original drawing stay untouched. */
     const downsMap = $(".pp-downs"), downs = [...(world.levels && world.levels[0].downs || [])];
     if (world.ramp && world.ramp.top) downs.push({ id: "ramp", x: world.ramp.top[0], y: world.ramp.top[1] });
+    /* Each ring holds its number, 1 to 10 west to east, and floor 2's red ring for the same way has the same number
+       (Ric, 2026-12-09: "number the ways down and when you go to map 2 they are numbered the same", "Inside the rings").
+       The lower sheets are numbered by tools/build-floors.mjs by this same rule; test/page.test.mjs holds the two together. */
+    const shaftNo = new Map([...downs].sort((a, b) => a.x - b.x || a.y - b.y).map((s, n) => [s, n + 1]));
     downsMap.innerHTML = `<title>Red: up · Blue: down</title>${downs.map(s => {
-      const [x, y] = onSheet(s.x * world.scale, s.y * world.scale);
-      return `<g data-down="${s.id}" transform="translate(${x} ${y})"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} to Floor 2</title><circle class="pp-down-halo" r="13"/><circle class="pp-down-ring" r="11"/></g>`;
+      const [x, y] = onSheet(s.x * world.scale, s.y * world.scale), n = shaftNo.get(s);
+      return `<g data-down="${s.id}" transform="translate(${x} ${y})" data-no="${n}"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} ${n} to Floor 2</title><circle class="pp-down-halo" r="13"/><circle class="pp-down-ring" r="11"/><text class="pp-down-no" text-anchor="middle" dy=".36em">${n}</text></g>`;
     }).join("")}<g class="pp-down-key"><rect x="${PW / 2 - 220}" y="10" width="440" height="52" rx="3"/><text x="${PW / 2}" y="46" text-anchor="middle"><tspan fill="#5f1812">Red: up · </tspan><tspan fill="#1e3a5a">Blue: down</tspan></text></g>`;
     /* ---- unfolding it ----
        Ric, 2026-12-01: "make the unfolding of the map like its actually unfolding start with it in the middle and make

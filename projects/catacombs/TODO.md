@@ -583,6 +583,7 @@ to line up with the real one"). This replaces finding each floor's map on the fl
 - [ ] **The lower maps (2 to 4) do not show where you are** (Ric, 2026-12-02). But a map can already carry marks:
       in multiplayer, from other players who used it; in single player, marks left by your brother.
 - [ ] Some clues carry a piece of a map.
+- [x] **Every way down is numbered inside its ring**, the same number on the sheet above and below, 1 to 35 west to east (Ric, 2026-12-09: "The tunnels need numbered"). README, "Every way down is numbered".
 - [ ] **Pencil marks on maps**, and they stay on the map: "if you die or give your map to someone else they need to
       see it". So a map can be handed over and dropped, marks and all, and marks are the same for every player
       (through `act`).
