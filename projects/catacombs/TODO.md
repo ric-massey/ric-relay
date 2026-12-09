@@ -66,6 +66,15 @@ README, "Every monster"). Still open from it:
   loading runs that, never the host. If the poem ever leaves the chest by something other than a take, the
   Borrowed's snatch for one, the two copies differ and keep re-syncing. (Pick-ups off the floor now tell the crown, so
   this is the one path left.)
+
+Found by a second bug search on 2026-12-09. Two were fixed the same day and moved to the README ("The King's Crown":
+a teammate fitting his shared pieces into a second map, and a dropped crown or skull pushed off the floor's 400).
+Still open from it:
+
+- [ ] *(Minor.)* **A lead who leaves the server leads the prize forever.** A lost connection never calls
+  `crown.off`, so the menu keeps saying "Led by" a player who is gone, nobody else can take the lead, and the
+  award lists them.
+
 - The item below, "`test/walk.test.mjs` stops at the Seven", no longer happens: on 2026-12-09 the walk test ran
   through the Seven's checks. Its only failure is the poison check.
 

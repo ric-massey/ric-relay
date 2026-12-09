@@ -271,7 +271,9 @@
     function fit(p) {
       const k = [1, 2, 3].map(n => p.bag.find(t => t.what === "piece" && t.n === n)); if (k.some(t => !t)) return false;
       p.bag = p.bag.filter(t => !k.includes(t)); if (!st.gmap) st.gmap = w.fresh("gmap").id;
-      w.pack(p, { id: st.gmap, what: "gmap", lined: false }); w.events.push({ type: "fitted", who: p.id }); return true;
+      // the pieces are shared, so a teammate handed the map still holds his own three: fitting them only puts them away,
+      // never a second map under the same id (2026-12-09)
+      if (!p.bag.some(t => t.what === "gmap")) w.pack(p, { id: st.gmap, what: "gmap", lined: false }); w.events.push({ type: "fitted", who: p.id }); return true;
     }
     function unfit(p, id) {
       const k = p.bag.findIndex(t => t.id === id && t.what === "gmap"); if (k < 0) return false; p.bag.splice(k, 1);

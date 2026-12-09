@@ -380,7 +380,7 @@
     const aloft = f => { const u = Math.min(1, (time - f.t0) / f.dur); return { x: f.x0 + (f.x1 - f.x0) * u, y: f.y0 + (f.y1 - f.y0) * u, h: 4 * u * (1 - u), a: f.spin + u * 9 }; };
     function land(f) {
       const T = RULES.throw, q = settle(levels[f.level], f.x1, f.y1, .08) || [f.x1, f.y1];
-      if (f.what !== "bottle") { dropped.push({ kind: "item", id: "d" + f.thing.id + ":" + f.who + ":" + (time | 0), what: f.what, thing: f.thing, level: f.level, x: q[0], y: q[1], a: f.spin }); if (dropped.length > 400) dropped.shift(); }
+      if (f.what !== "bottle") { dropped.push({ kind: "item", id: "d" + f.thing.id + ":" + f.who + ":" + (time | 0), what: f.what, thing: f.thing, level: f.level, x: q[0], y: q[1], a: f.spin }); trim(); }
       events.push({ type: f.what === "bottle" ? "smash" : "landed", who: f.who, what: f.what, x: q[0], y: q[1], level: f.level }); noise(f.level, q[0], q[1], T.loud[f.what]); if (mobs) mobs.landed(f.level, q[0], q[1]);
     }
     /* A noise at x, y heard `r` m off: the thing goes to it, and for a while is not listening for anybody else. */
@@ -395,7 +395,7 @@
     }
     function lay(p, t, put) {
       const a = p.look + (rnd() - .5) * 1.2, r = .35 + rnd() * .15, q = settle(levels[p.level], p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, .08) || [p.x, p.y];
-      dropped.push({ kind: "item", id: "d" + t.id + ":" + p.id + ":" + (time | 0), what: t.what, thing: t, level: p.level, x: q[0], y: q[1], a: put ? p.look : rnd() * 6.283 }); if (dropped.length > 400) dropped.shift();
+      dropped.push({ kind: "item", id: "d" + t.id + ":" + p.id + ":" + (time | 0), what: t.what, thing: t, level: p.level, x: q[0], y: q[1], a: put ? p.look : rnd() * 6.283 }); trim();
       if (put) events.push({ type: "put", who: p.id, what: t.what });
     }
     /* Chalk a mark, in the colour of his coat, on the wall ahead or the floor in front of him. */
@@ -815,6 +815,11 @@
        everybody in it. Once picked up it is gone from there; what is dropped
        lies where it fell. */
     // what can be found by searching: the swung weapons, not the bat (only ever traded) and never a gun (TODO.md, 1)
+    /* What lies on the floor is kept to `FLOOR` things, the oldest going first, but never the crown or the third man's
+       skull (2026-12-09): the wall dead drop bones as they are struck and every death lays a pack, so a long game pushed a
+       dropped crown or skull off the end, and with the skull gone the bone door could never open. */
+    const FLOOR = 400, KEEP = ["crown", "gskull"];
+    function trim() { while (dropped.length > FLOOR) { const k = dropped.findIndex(d => !KEEP.includes(d.what)); if (k < 0) break; dropped.splice(k, 1); } }
     const taken = new Set(), dropped = [], kinds = Object.keys(RULES.arms).filter(k => !RULES.arms[k].gun && !RULES.arms[k].trade), searched = new Set();
     /* What kind of district a spot is in (ground.js, DISTRICTS): how much of its walls are painted, whether there is
        water underfoot, and how much of the writing is old. The surveyed sheet is the way people come: some paint,
@@ -866,7 +871,7 @@
     function drop(p, placed) {
       if (!p.arm) return; const l = levels[p.level], a = p.look + (placed ? .4 : 2.2); let at;
       if (stands(l, p.x, p.y)) { at = [p.x + Math.cos(a) * .3, p.y + Math.sin(a) * .3]; if (l.dist(...at) < .08 || l.ray(p.x, p.y, a, .3) < .3) at = [p.x, p.y]; } else at = outOf(p);
-      if (placed) events.push({ type: "put", who: p.id, what: p.arm }); dropped.push({ kind: "item", id: "d" + dropped.length + ":" + p.id + ":" + (time | 0), what: p.arm, thing: fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {}), level: p.level, x: at[0], y: at[1], a: p.look }); if (dropped.length > 400) dropped.shift(); p.arm = null; p.loaded = 0; p.load = 0;
+      if (placed) events.push({ type: "put", who: p.id, what: p.arm }); dropped.push({ kind: "item", id: "d" + dropped.length + ":" + p.id + ":" + (time | 0), what: p.arm, thing: fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {}), level: p.level, x: at[0], y: at[1], a: p.look }); trim(); p.arm = null; p.loaded = 0; p.load = 0;
     }
     function take(p, o) {
       // his own flashlight back, from where the swallower left it: in his hand, not the pack
@@ -1058,13 +1063,13 @@
          what the ways people walk are worked out from (mobs.js, `ways`) */
       plan: L => Ground.plan(seed, L), rampAt: ramp.at,
       /* an item that was somebody's, put down where something left it (the swallower's edge, the Borrowed's pranks) */
-      layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":l" + (made++), what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); if (dropped.length > 400) dropped.shift(); },
+      layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":l" + (made++), what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); trim(); },
       /* into the pack if there is room, else at his feet (the White Lady's token) */
       give: (p, what, more) => { if (room(p, what)) return pack(p, fresh(what, more || {})); lay(p, fresh(what, more || {})); return null; },
       /* the Borrowed takes the first thing turned over in what he is going through, before he can (null if nothing) */
       snatch: p => { const b = p.into ? box(p.into) : null; if (!b) return null; const k = b.slots.findIndex((t, i) => t && i < b.shown); if (k < 0) return null; const t = b.slots[k]; b.slots[k] = null; return t; },
       wound, armOf, cellOf,
-      drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); },
+      drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); trim(); },
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
       wayUp: (L, x, y) => { let best = null, bd = 1e9; const c = L === 0 ? entrances : levels[L].around(x, y, 45).filter(o => o.kind === "well" && o.to < L); for (const o of c) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; best = [o.x, o.y]; } } return best; } }) : null;
     /* The prizes, and the King's Crown all the way through (crown.js). */

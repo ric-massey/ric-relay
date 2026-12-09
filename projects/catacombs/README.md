@@ -1499,7 +1499,14 @@ and the candle. So:
   where the player stood (`crown.out`, `STAY`). **His skull can't be lost to a refill**: his search, refilled after 20
   minutes alone, still holds whichever of his skull and piece nobody has taken (`filled`, `st.gskull`, the bone door
   counting as the skull taken). Before, a piece taken with the skull left behind refilled as plain bones, and the bone
-  door could never open. Things picked up off the floor now tell the crown too (`take` calls `crown.got`). The way on out of the room is choked with bones (`heaps` on the crown place, added to the
+  door could never open. Things picked up off the floor now tell the crown too (`take` calls `crown.got`).
+  **Two more from a second search the same day** (Ric: "Fix"), also held by `test/crown.test.mjs`: **a teammate never
+  holds two maps.** The pieces are shared, so a teammate handed the map still held all three, and fitting them packed
+  the map a second time under its one id; now `fit` only puts the pieces away when he already holds the map. **The
+  floor never loses the crown or his skull**: what lies on the floor is kept to 400 things (`FLOOR`, `trim` in
+  core.js), the oldest going first, but never a crown or a `gskull` (`KEEP`). The wall dead drop bones as they are
+  struck and every death lays a pack, so a long game used to push a dropped crown or skull off the end, and with the
+  skull gone the bone door could never open. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
   old way runs on to the cellar. `test/crown.test.mjs` walks it: in through the slab, across the room, down under the
   bones and up again on the way to the cellar.

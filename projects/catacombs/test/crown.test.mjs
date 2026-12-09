@@ -440,6 +440,22 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   ok(b6.slots.map(t => t && t.what).join() === 'gskull,bone,piece', 'searched, he is his skull, a bone and the piece');
   Object.assign(r, { out: false, level: 1, x: his6.x + .4, y: his6.y, into: his6 }); b6.shown = 3; ok(w6.grab(r, 2) && c6.state.piece3, 'the piece taken, the skull left');
   Object.assign(r, { level: 0, into: null }); b6.quiet = -1e9; for (let n = 0; n < 600; n++) w6.tick(1 / 60, w6.players.map(() => ({ mx: 0, my: 0, look: 0 }))); w6.take();
-  const b7 = w6.box(his6); ok(b7 !== b6 && b7.slots.map(t => t && t.what).join() === 'gskull,bone,bone', `refilled, his skull is still there and the piece is not (${b7.slots.map(t => t && t.what).join()})`); }
+  const b7 = w6.box(his6); ok(b7 !== b6 && b7.slots.map(t => t && t.what).join() === 'gskull,bone,bone', `refilled, his skull is still there and the piece is not (${b7.slots.map(t => t && t.what).join()})`);
+  // Found by a second search the same day: the floor keeps 400 things, and a long game pushed a dropped crown or skull
+  // off the end of it, so the bone door could never open
+  Object.assign(r, { out: false, dead: 0, level: 2, into: null, climb: 0 });
+  for (let n = 0; n < 450; n++) { r.bag.push({ id: 'bn' + n, what: 'bone' }); w6.putDown(r, 'bn' + n); }
+  const floor6 = JSON.parse(w6.save()).dropped;
+  ok(floor6.length <= 400 && ['crown', 'gskull'].every(k => floor6.some(d => d.what === k)), `450 bones later the crown and the skull still lie there (${floor6.length} things on the floor)`); }
+
+// Found by the second search: the pieces are shared, so a teammate handed the map still held all three, and fitting them
+// gave him a second map under the same id
+{ const w8 = C.create(map, { above: true, game: 777 }), r = w8.me, s = w8.join(), c8 = w8.crown;
+  c8.prize(r, 'crown', 'lead'); c8.prize(s, 'crown', 'aid'); c8.ready(r); c8.ready(s);
+  for (const n of [1, 2, 3]) c8.got(r, w8.stow(r, 'piece', { n }));
+  const count = (x, k) => x.bag.filter(t => t.what === k).length;
+  ok(count(s, 'piece') === 3, 'the pieces one finds, everybody has');
+  c8.fit(r); ok(count(s, 'gmap') === 1 && count(s, 'piece') === 3, 'one fits them: the others get the map and keep their pieces');
+  ok(c8.fit(s) && count(s, 'gmap') === 1 && count(s, 'piece') === 0, `a teammate fitting his own puts the pieces away and still has one map (${count(s, 'gmap')})`); }
 
 if (bad) { console.error(bad, 'failed'); process.exit(1); }

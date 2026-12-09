@@ -160,8 +160,12 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   (`"gone"`) leaves the crown and the third man's skull where the player stood (`crown.out`). Otherwise disconnecting
   won the prize and a quit skipped the way out.
 - **A paper made by the rules keeps one id a game** (`st.gmap`, pieces from `st.found`): `w.pack` shares papers with
-  everybody, so a fresh id each time multiplies everybody's copies. His search refills with whatever of his skull and
+  everybody, so a fresh id each time multiplies everybody's copies. Teammates keep their shared pieces once the map is
+  shared, so `fit` never packs a second map for somebody already holding it. His search refills with whatever of his skull and
   piece is still untaken (`filled`), never plain bones while the bone door needs the skull.
+- **The floor never loses a crown or the third man's skull** (2026-12-09): what lies on the floor is kept to 400 things,
+  oldest first, through `trim` in core.js (`FLOOR`, `KEEP`). Every new way of putting something on the floor calls `trim`,
+  never its own `shift`.
 - The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
 
 ## The pack, papers and map
