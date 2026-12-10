@@ -45,7 +45,8 @@ const EXCLUDE = [
   [/^crossfire\//, 'a redirect to KONDRITE'],
   [/^projects\/climbing\/add(-route)?\.html$/, "Ric's logging forms"],
   [/^kondrite\/sounds\//, "Ric's listening booth"],
-  [/^catacombs\//, 'the game is still in development and keeps noindex (its README)'],
+  // Catacombs itself is listed since 2026-12-10 (Ric: "I want it findable"); its listening room stays out.
+  [/^catacombs\/sounds\//, "Catacombs' listening room"],
   /* The rooms that are unlisted because they are thin (AGENTS.md, "The menu
      system"). Keeping them out of the navs and then handing them to a search
      engine would be advertising the unfinished work the rule exists to not
@@ -102,7 +103,9 @@ export function build() {
 }
 
 const xml = build();
-if (process.argv.includes('--check')) {
+if (process.env.SITEMAP_PRINT) {
+  process.stdout.write(xml);  // for .github/test/addresses.mjs, which compares the addresses only
+} else if (process.argv.includes('--check')) {
   let have = '';
   try { have = readFileSync(OUT, 'utf8'); } catch {}
   if (have !== xml) {

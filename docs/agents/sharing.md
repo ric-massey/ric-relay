@@ -46,3 +46,12 @@ nobody had linked was a page nobody could find.
   placeholder. An address goes in that constant *and* in the front door's foot — keep the
   two the same. Ric asked to leave the build details out of the footer (2026-12-07).
   `about` is in `HELP`, `visibleCommands` and `COMMANDS`, as `terminal-shell.mjs` requires.
+- **Clean addresses and search tags** (2026-12-10, Ric: "optimize what my projects are for search
+  engines"). The sitemap lists every page by its clean address (`/gaming`, `/catacombs/`) and leaves
+  out any page marked `noindex`. `node assets/build-seo.mjs` then writes each listed page's
+  `<link rel="canonical">`, its `og:url`, and one `<script type="application/ld+json" data-seo>` block
+  saying what the page is (VideoGame, LearningResource, WebApplication, CollectionPage, WebSite),
+  taking the name and description from the page's own tags, so fix the words on the page, then rerun it.
+  `.github/test/addresses.mjs` checks that the sitemap lists the right pages, **comparing addresses
+  only, never `lastmod`** (see the first point above), and that every page's search tags are current.
+  Tests that forbid inline scripts or outside addresses on a page (KONDRITE, both sandboxes) skip those two tags.

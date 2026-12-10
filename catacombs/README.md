@@ -29,8 +29,8 @@ except the ones i said".
 
 The Arcade links to Catacombs below KONDRITE. The 2026-12-07 feature on the front door goes to that entry.
 The preview is the title screen's flashlight sweeping over the map, as Ric requested. `catacombs` and `catacomb` still
-open the game, now through the terminal's project list. `catacombsdebug` opens it with `?debug`. The game keeps
-`noindex` and stays out of the sitemap while in development.
+open the game, now through the terminal's project list. `catacombsdebug` opens it with `?debug`. Since 2026-12-10 the
+game is findable (Ric: "I want it findable"): no `noindex`, listed in the sitemap, with a share card in `assets/og/`.
 
 ## Contents
 

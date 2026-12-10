@@ -50,6 +50,10 @@ F_MONO = FONTS / "consolab.ttf"
 
 # slug, page, art (or None), accent, kicker, title, line
 CARDS = [
+    # Findable since 2026-12-10 (Ric: "I want it findable"); the cover is the title screen's flashlight sweep.
+    ("catacombs", "catacombs/index.html", "assets/games/catacombs.jpg", "#e9dfc8",
+     "GAME \u00b7 UP TO FIVE PLAYERS", "Catacombs",
+     "Explore the Paris catacombs by flashlight and follow the clues to the King\u2019s Crown."),
     ("kondrite", "kondrite/index.html", "assets/games/kondrite.jpg", "#a08cff",
      "GAME \u00b7 NO SIGN-IN", "KONDRITE",
      "Survey an endless vector sector. Up to five ships, co-op or battle royale."),

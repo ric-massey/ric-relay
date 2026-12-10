@@ -11,7 +11,7 @@
       preload, video poster) or links to on this site exists;
    3. every forwarding page left at an old /projects/<name>/ address points at
       a page that exists, and tells search engines the new address;
-   4. sitemap.xml and every page's search tags are current. */
+   4. sitemap.xml lists the right pages (dates aside) and every page's search tags are current. */
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -70,9 +70,14 @@ for (const f of stubs) {
 }
 if (stubs.length < 30) bad.push(`only ${stubs.length} forwarding pages under projects/ — the old addresses lost theirs`);
 
-// 4: generated files current.
-for (const cmd of [['assets/build-sitemap.mjs', '--check'], ['assets/build-seo.mjs', '--check']]) {
-  try { execFileSync(process.execPath, cmd, { cwd: ROOT, stdio: 'pipe' }); }
+// 4: the sitemap lists the right pages, and every page's search tags are current. Only the
+// addresses are compared, never the dates: lastmod is each file's last commit, so committing the
+// sitemap changes it and a full --check would go red on its own commit (docs/agents/sharing.md).
+{
+  const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).join('\n');
+  const fresh = execFileSync(process.execPath, ['-e', "import('./assets/build-sitemap.mjs')"], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, SITEMAP_PRINT: '1' } }).toString();
+  if (locs(fresh) !== locs(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8'))) bad.push('sitemap.xml lists different pages from the site — run `node assets/build-sitemap.mjs`');
+  try { execFileSync(process.execPath, ['assets/build-seo.mjs', '--check'], { cwd: ROOT, stdio: 'pipe' }); }
   catch (e) { bad.push(String(e.stderr || e.message).trim()); }
 }
 
