@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: the Cata Guide</title>
+<!--
+  A mockup, not the game yet (Ric, 2026-12-09: "i want to make the book for the mobs now. only the ones that are active
+  there are a few i turned off. and i want the book to look phenominallyy good can be kinda relatable to the notebook").
+
+  Unlike the notebook's mockup this one holds no copy: it runs the game's own projects/catacombs/draw/guide.js, with the
+  game's rules (rules/mobs.js, for GUIDE's lines and which of the cast are switched off), its figures
+  (draw/person2d.js) and its paper (draw/aged.js). What you write is kept in this browser only.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 Georgia,serif}
+main{max-width:1320px;margin:0 auto;padding:10px 16px 12px;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:0 0 10px}
+h1{font-weight:normal;font-size:18px;margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px 22px}
+.opts span{color:#9a907f;margin-right:6px}
+.opts button{font:inherit;color:#c9bfae;background:#1e1b17;border:1px solid #3a352f;padding:4px 10px;cursor:pointer}.opts button[aria-pressed=true]{color:#fff;border-color:#c9a46a}
+.desk{flex:1;min-height:0;align-content:center;background:radial-gradient(ellipse at 50% 46%,#1c1712 0,#060504 62%,#000 100%);padding:clamp(10px,2.5vh,30px) clamp(10px,3vw,40px) 14px;border:1px solid #2a2622;display:grid;justify-items:center}
+.desk.phone{max-width:390px;width:100%;margin:0 auto}
+#host{width:100%;display:grid;justify-items:center}
+.hint{color:#b9ad93;font:italic 16px/1.4 "Jacques Francois",Georgia,serif;text-align:center;max-width:640px;margin:14px auto 0}
+</style></head><body><main>
+<div class="bar"><h1>The Cata Guide</h1>
+  <div class="opts"><div><span>Time down</span><button data-d="0" aria-pressed="true">Just went in</button> <button data-d=".4">An hour or so</button> <button data-d="1">Three hours</button></div>
+  <div><span>Screen</span><button data-s="pc" aria-pressed="true">Computer</button> <button data-s="phone">Phone</button></div></div></div>
+<div class="desk" id="desk"><div id="host"></div><p class="hint">Click the book to open it. Click a page (or use the arrow keys) to turn that way; going back past the first page shuts it.</p></div>
+</main>
+<script src="../../../projects/catacombs/rules/dmath.js"></script>
+<script src="../../../projects/catacombs/rules/mobs.js"></script>
+<script src="../../../projects/catacombs/draw/aged.js"></script>
+<script src="../../../projects/catacombs/draw/person2d.js"></script>
+<script src="../../../projects/catacombs/draw/guide.js"></script>
+<script>
+(function () {
+  "use strict";
+  const KEY = "catacombs:guide-mockup", notes = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  let dirt = 0, g = null;
+  const host = document.getElementById("host"), desk = document.getElementById("desk");
+  function make() {
+    if (g) g.destroy();
+    g = CatacombsGuide(host, { guide: CatacombsMobs.GUIDE, mobs: CatacombsMobs.MOBS, dirt: () => dirt,
+      text: k => notes[k] || "", write: (k, v) => { notes[k] = v; try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} } });
+  }
+  for (const b of document.querySelectorAll("[data-d]")) b.onclick = () => { dirt = +b.dataset.d; document.querySelectorAll("[data-d]").forEach(x => x.setAttribute("aria-pressed", x === b)); g.show(); };
+  for (const b of document.querySelectorAll("[data-s]")) b.onclick = () => { desk.classList.toggle("phone", b.dataset.s === "phone"); document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+  addEventListener("keydown", e => { if (g && g.key(e)) e.preventDefault(); });
+  make();
+})();
+</script>
+</body></html>

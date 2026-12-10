@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: three ways to draw Settings</title>
+<!--
+  A mockup, not the game (Ric, 2026-12-09: "i like the paper for the notebook but i dont like it for te settings. i just
+  dont want the seetings to look ai. idk how i want them to look."). Three ways to draw the same Settings, side by side,
+  each one working, so he can choose by looking:
+
+    A. Like the menu: words on black, the way the pause menu already is. Nothing pretends to be an object.
+    B. Chalk on the wall, the way cataphiles mark the tunnels: tallies for amounts, a loop round the choice, an arrow.
+    C. In the game's own pixels, like the cave and the crown: a 5 by 7 type drawn here, blocks for amounts.
+
+  Every row is the game's own (index.html's #sset): Sound, the listening room, Voice chat, Voices, Brightness, Camera,
+  Steady light, Close-ups, Screen. Nothing here is saved. Words clear 4.5:1 on what is behind them, and nothing is
+  under 11px. Arrow keys move a focused amount; every control is a real button.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#e9dfc8;font-family:"Jacques Francois",Georgia,serif}
+main{min-height:100dvh;display:flex;flex-direction:column;padding:18px 22px 22px;gap:14px}
+header h1{margin:0;font-weight:400;font-size:26px}header p{margin:4px 0 0;color:#a39783;font-size:15px}
+.three{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+@media (max-width:1100px){.three{grid-template-columns:minmax(0,1fr);max-width:520px;width:100%;margin:0 auto}}
+figure{margin:0}figcaption{font-size:15px;color:#a39783;margin:0 0 10px;line-height:1.35}figcaption b{color:#e9dfc8;font-weight:400;font-size:18px;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+.r{display:flex;align-items:center;gap:12px;min-height:44px}
+.r .l{flex:1;min-width:0}.r .l small{display:block}
+.picks{display:flex;flex-wrap:wrap;justify-content:flex-end}
+/* a row of choices: the words under the label, so neither is squeezed */
+.r.pk{flex-wrap:wrap;row-gap:0}.r.pk .l{flex:1 1 100%;max-width:none}.r.pk .picks{flex:1 1 100%;justify-content:flex-start}
+[role=slider]{cursor:pointer;touch-action:none}
+
+/* ---- A: like the menu ---- */
+.A{padding:6px 4px}
+.A h2{font-weight:400;font-size:30px;margin:0 0 8px}
+.A .r{font-size:18px}.A .r .l small{font-size:13px;color:#a39783;margin-top:1px}
+.A .lead{flex:1;align-self:center;height:1px;margin-top:10px;border-bottom:1px dotted #4d4538;min-width:14px}
+.A .r .l{flex:none;max-width:52%}
+.A [role=slider]{display:flex;gap:3px;padding:12px 0}
+.A [role=slider] i{width:3px;height:15px;background:#3d362c}.A [role=slider] i.on{background:#e9dfc8}
+.A .picks{gap:4px 14px}.A .picks button{color:#8c8170;min-height:44px}
+.A .picks button[aria-pressed=true]{color:#e9dfc8}.A .picks button[aria-pressed=true]::before{content:"— "}
+.A .tog{color:#e9dfc8;min-height:44px}
+.A .act{min-height:44px}.A .act::after{content:" →"}
+.A .link{color:#a39783;font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.A .link:hover{color:#e9dfc8}
+.A :focus-visible{outline:1px dotted #e9dfc8;outline-offset:3px}
+.A .back{color:#a39783;margin-top:6px;min-height:44px}
+
+/* ---- B: chalk on the wall ---- */
+.B{position:relative;padding:18px 20px 14px;border-radius:3px;color:#ece6d8;overflow:hidden;
+  background:radial-gradient(ellipse at 40% 30%,transparent 30%,rgba(0,0,0,.55) 100%),var(--stone) 0 0/260px 260px,#3e3933}
+.B .ink{-webkit-mask-image:var(--speck);mask-image:var(--speck);-webkit-mask-size:96px 96px;mask-size:96px 96px}
+.B .smudge{position:absolute;border-radius:50%;background:rgba(236,230,216,.05);filter:blur(12px);pointer-events:none}
+.B h2{font-weight:400;font-size:32px;margin:0 0 6px;rotate:-2deg;width:max-content}
+.B .r{font-size:18px}.B .r:nth-child(odd) .l{rotate:-.6deg}.B .r:nth-child(even) .l{rotate:.5deg}
+.B .r .l small{font-size:13px;color:#cfc7b6;margin-top:1px}
+.B [role=slider] svg{display:block;width:96px;height:30px}
+.B .picks{gap:2px 10px}.B .picks button{position:relative;padding:8px 8px;min-height:44px;color:#cfc7b6}.B .picks button[aria-pressed=true]{color:#ece6d8}
+.B .picks svg,.B .tog svg{position:absolute;inset:-2px -6px;width:calc(100% + 12px);height:calc(100% + 4px);pointer-events:none;overflow:visible}
+.B .tog{position:relative;width:44px;height:44px}
+.B .act{display:inline-flex;align-items:center;gap:6px;min-height:44px}.B .act svg{width:48px;height:20px}
+.B .link{color:#cfc7b6;font-size:15px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;border-bottom:1px solid rgba(207,199,182,.5);line-height:1.2;min-height:0;padding:12px 0 2px}
+.B :focus-visible{outline:2px dashed rgba(236,230,216,.8);outline-offset:3px}
+.B .back{color:#cfc7b6;min-height:44px;margin-top:4px}
+
+/* ---- C: the game's pixels ---- */
+.C{padding:16px 18px 12px;background:#17120d;image-rendering:pixelated;
+  box-shadow:0 0 0 3px #4a3b2a,0 0 0 6px #17120d,0 0 0 9px #2c2318;margin:9px}
+.C canvas{image-rendering:pixelated;display:inline-block;vertical-align:middle}
+.C .w{display:inline-flex;flex-wrap:wrap;gap:4px 8px}
+.C h2{margin:0 0 12px}.C .r{gap:10px;padding:3px 0}.C .r .l small{margin-top:5px}
+.C [role=slider]{display:flex;gap:2px;padding:6px 2px;box-shadow:0 0 0 2px #4a3b2a}
+.C [role=slider] i{width:8px;height:14px;background:#2e2519}.C [role=slider] i.on{background:#e8c46a}
+.C .picks{gap:6px 4px}.C .picks button,.C .tog,.C .act,.C .back{min-height:44px;padding:0 6px;display:inline-flex;align-items:center}
+.C .act{box-shadow:inset 0 0 0 2px #6b5638;padding:0 12px}.C .act:hover{box-shadow:inset 0 0 0 2px #e8c46a}
+.C .link{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.C :focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
+</style></head><body>
+<main>
+  <header><h1>Settings, three ways</h1><p>The same rows as the game's Settings, each one working. Nothing is saved. Arrow keys move an amount.</p></header>
+  <div class="three">
+    <figure><figcaption><b>A. Like the menu</b>Words on black, the way the pause menu already is. Nothing pretends to be a thing.</figcaption><section class="A" aria-label="Settings, like the menu"></section></figure>
+    <figure><figcaption><b>B. Chalk on the wall</b>The way cataphiles mark the tunnels: tallies for amounts, a loop round the choice, an arrow.</figcaption><section class="B" aria-label="Settings, chalk on the wall"></section></figure>
+    <figure><figcaption><b>C. In the game's pixels</b>The same pixels as the cave and the crown: a type of its own, blocks for amounts.</figcaption><section class="C" aria-label="Settings, in the game's pixels"></section></figure>
+  </div>
+</main>
+<script>
+"use strict";
+/* the game's Settings, row by row (index.html #sset) */
+const ROWS = [
+  { k: "sound", t: "slide", label: "Sound", small: "silent at zero", v: 7 },
+  { t: "link", label: "Listen to every sound & leave notes" },
+  { k: "vmode", t: "pick", label: "Voice chat", small: "in a server, people near you hear you", opts: ["Hold V to talk", "Always on", "Off"], v: 0 },
+  { k: "vvol", t: "slide", label: "Voices", small: "how loud other people are", v: 6 },
+  { k: "gain", t: "slide", label: "Brightness", v: 3 },
+  { k: "cam", t: "slide", label: "Camera", small: "closer, or farther back", v: 5 },
+  { k: "steady", t: "tog", label: "Steady light", small: "no flicker", v: false },
+  { k: "cups", t: "pick", label: "Close-ups", small: "when one of them gets you", opts: ["Full", "Still picture", "Off"], v: 0 },
+  { t: "act", label: "Screen", act: "Full screen" }];
+
+/* seeded dice, so a hand-drawn mark is the same every time it is drawn */
+const dice = s => { let a = s * 9301 + 49297; return () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; };
+
+/* ---- C's type: 5 by 7, drawn here (rows as bits, high bit on the left) ---- */
+const G = {
+  A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],
+  F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],
+  K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,17,25,21,19,17,17],O:[14,17,17,17,17,17,14],
+  P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],
+  U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],
+  Z:[31,1,2,4,8,16,31],"&":[12,18,20,8,21,18,13],",":[0,0,0,0,12,4,8],".":[0,0,0,0,0,12,12],"-":[0,0,0,31,0,0,0],
+  ">":[8,4,2,1,2,4,8],"<":[2,4,8,16,8,4,2],"[":[14,8,8,8,8,8,14],"]":[14,2,2,2,2,2,14]," ":[0,0,0,0,0,0,0]};
+function pix(s, col, k = 2) {
+  s = s.toUpperCase(); const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = s.length * 6 * k - k; c.height = 7 * k; g.fillStyle = col;
+  [...s].forEach((ch, i) => (G[ch] || G[" "]).forEach((row, y) => { for (let x = 0; x < 5; x++) if (row & (16 >> x)) g.fillRect((i * 6 + x) * k, y * k, k, k); }));
+  c.setAttribute("aria-hidden", "true"); return c;
+}
+const PAL = { lamp: "#e8c46a", bone: "#d9ccb0", dim: "#9c8c70" };   // on #17120d: 11.3, 11.0 and 5.6 to 1
+/* words for C: a canvas a word, so a line wraps where words do; the words themselves for a screen reader */
+function pw(s, col, k = 2) { const w = document.createElement("span"); w.className = "w"; s.split(" ").forEach(x => w.append(pix(x, col, k))); const r = document.createElement("span"); r.className = "sr"; r.textContent = s; w.append(r); return w; }
+
+/* ---- B's chalk: the speckle where chalk misses the stone, the stone, and strokes drawn by hand ---- */
+(function () {
+  const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"), R = dice(7), d = g.createImageData(96, 96);
+  for (let i = 0; i < d.data.length; i += 4) { const a = R(); d.data[i + 3] = a < .1 ? 40 : a < .3 ? 150 : 255; }
+  g.putImageData(d, 0, 0); document.documentElement.style.setProperty("--speck", `url(${c.toDataURL()})`);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' seed='4'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .18  0 0 0 0 .15  0 0 0 1.4 -.35'/></filter><rect width='260' height='260' filter='url(#n)'/><filter id='m'><feTurbulence baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 -.1'/></filter><rect width='260' height='260' filter='url(#m)'/></svg>`;
+  document.documentElement.style.setProperty("--stone", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
+const line = (R, x1, y1, x2, y2) => { const mx = (x1 + x2) / 2 + (R() - .5) * 2, my = (y1 + y2) / 2 + (R() - .5) * 2; return `M${(x1 + (R() - .5)).toFixed(1)} ${(y1 + (R() - .5)).toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${(x2 + (R() - .5)).toFixed(1)} ${(y2 + (R() - .5)).toFixed(1)}`; };
+/* tallies, in fives; the ones not made yet are rubbed-out ghosts */
+function tally(v, seed) {
+  let p = "", q = ""; const R = dice(seed);
+  for (let n = 0; n < 10; n++) { const grp = Math.floor(n / 5), j = n % 5, x0 = 4 + grp * 48, d = j < 4 ? line(R, x0 + j * 8, 5, x0 + j * 8 + (R() - .5) * 2, 25) : line(R, x0 - 4, 21, x0 + 30, 9); if (n < v) p += d; else q += d; }
+  return `<svg viewBox="0 0 96 30" aria-hidden="true"><path d="${q}" stroke="rgba(236,230,216,.12)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="ink" d="${p}" stroke="#ece6d8" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+}
+/* a loop round a word, started and finished a little past each other, as a hand draws one */
+function loop(seed) {
+  const R = dice(seed), pts = []; for (let a = 0; a <= 7.0; a += .35) { const r = 1 + (R() - .5) * .07; pts.push([50 + Math.cos(a - .4) * 48 * r, 50 + Math.sin(a - .4) * 44 * r]); }
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ink" vector-effect="non-scaling-stroke" d="M${pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}" stroke="#ece6d8" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`;
+}
+const cross = seed => { const R = dice(seed); return `<svg viewBox="0 0 44 44" aria-hidden="true"><path class="ink" d="${line(R, 10, 9, 34, 33)}${line(R, 33, 10, 11, 34)}" stroke="#ece6d8" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`; };
+const box = seed => { const R = dice(seed); return `<svg viewBox="0 0 44 44" aria-hidden="true"><path class="ink" d="${line(R, 6, 7, 38, 6)}${line(R, 38, 6, 37, 38)}${line(R, 37, 38, 7, 37)}${line(R, 7, 37, 6, 7)}" stroke="#ece6d8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`; };
+const arrow = `<svg viewBox="0 0 48 20" aria-hidden="true"><path class="ink" d="M2 11Q20 9 44 10M34 3L45 10L35 17" stroke="#ece6d8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---- one Settings, in a style ---- */
+function mount(el, S) {
+  const st = ROWS.map(r => ({ ...r }));
+  const text = (s, cls, small) => { if (S === "C") return pw(s, small ? PAL.dim : cls === "on" ? PAL.lamp : PAL.bone); const e = document.createElement("span"); e.textContent = s; if (S === "B") e.className = "ink"; return e; };
+  const h = document.createElement("h2"); if (S === "C") h.append(pw("Settings", PAL.lamp, 3)); else { h.textContent = "Settings"; if (S === "B") h.classList.add("ink"); } el.append(h);
+  if (S === "B") for (const [x, y, w] of [[12, 30, 140], [58, 62, 180], [70, 8, 120]]) { const s = document.createElement("i"); s.className = "smudge"; Object.assign(s.style, { left: x + "%", top: y + "%", width: w + "px", height: w * .5 + "px" }); el.append(s); }
+  st.forEach((r, i) => {
+    const row = document.createElement("div"); row.className = r.t === "pick" ? "r pk" : "r";
+    if (r.t === "link") { const a = document.createElement("a"); a.className = "link"; a.href = "../../../projects/catacombs/sounds/listen.html"; a.target = "_blank"; a.rel = "noopener"; a.append(text(r.label, "", S !== "C")); if (S === "B") a.classList.add("ink"); row.append(a); el.append(row); return; }
+    const l = document.createElement("span"); l.className = "l"; l.append(text(r.label)); if (r.small) { const sm = document.createElement("small"); sm.append(text(r.small, "", true)); l.append(sm); } row.append(l);
+    if (S === "A" && r.t !== "pick") { const d = document.createElement("i"); d.className = "lead"; d.setAttribute("aria-hidden", "true"); row.append(d); }
+    if (r.t === "slide") {
+      const s = document.createElement("div"); s.setAttribute("role", "slider"); s.tabIndex = 0; s.setAttribute("aria-label", r.label); s.setAttribute("aria-valuemin", 0); s.setAttribute("aria-valuemax", 10);
+      const draw = () => { s.setAttribute("aria-valuenow", r.v); if (S === "B") s.innerHTML = tally(r.v, 11 + i); else { s.textContent = ""; for (let n = 0; n < 10; n++) { const b = document.createElement("i"); if (n < r.v) b.className = "on"; s.append(b); } } };
+      const at = e => { const b = s.getBoundingClientRect(); r.v = Math.max(0, Math.min(10, Math.ceil((e.clientX - b.left) / b.width * 10))); draw(); };
+      s.addEventListener("pointerdown", e => { at(e); s.setPointerCapture(e.pointerId); }); s.addEventListener("pointermove", e => { if (s.hasPointerCapture(e.pointerId)) at(e); });
+      s.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); r.v = Math.max(0, Math.min(10, r.v + d)); draw(); });
+      draw(); row.append(s);
+    } else if (r.t === "pick") {
+      const p = document.createElement("div"); p.className = "picks"; p.setAttribute("role", "group"); p.setAttribute("aria-label", r.label);
+      const draw = () => { p.textContent = ""; r.opts.forEach((o, j) => { const b = document.createElement("button"); b.setAttribute("aria-pressed", j === r.v); b.append(S === "C" ? pw((j === r.v ? "> " : "") + o, j === r.v ? PAL.lamp : PAL.dim) : text(o)); if (S === "B" && j === r.v) b.insertAdjacentHTML("beforeend", loop(31 + i * 3 + j)); b.onclick = () => { r.v = j; draw(); p.querySelectorAll("button")[j].focus(); }; p.append(b); }); };
+      draw(); row.append(p);
+    } else if (r.t === "tog") {
+      const b = document.createElement("button"); b.className = "tog"; b.setAttribute("aria-label", r.label);
+      const draw = () => { b.setAttribute("aria-pressed", r.v); b.textContent = ""; if (S === "A") b.textContent = r.v ? "On" : "Off"; else if (S === "B") b.innerHTML = box(5) + (r.v ? cross(6) : ""); else b.append(pw(r.v ? "[X] On" : "[ ] Off", r.v ? PAL.lamp : PAL.dim)); };
+      b.onclick = () => { r.v = !r.v; draw(); }; draw(); row.append(b);
+    } else if (r.t === "act") {
+      const b = document.createElement("button"); b.className = "act"; b.append(text(r.act, "on")); if (S === "B") b.insertAdjacentHTML("beforeend", arrow);
+      b.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {})); row.append(b);
+    }
+    el.append(row);
+  });
+  const back = document.createElement("button"); back.className = "back"; back.append(text(S === "C" ? "< Menu" : "← Menu", "", true)); el.append(back);
+}
+for (const S of ["A", "B", "C"]) mount(document.querySelector("." + S), S);
+</script>
+</body></html>

@@ -42,6 +42,13 @@
     }),
     map: () => art(62, 74, ({ r, solid, box, hash }) => { solid(box(4, 2, 54, 70, 1), PAPER, "#4a3c26", .06); for (let n = 0; n < 26; n++) { let a = 8 + hash(n, 1) * 46 | 0, b = 6 + hash(n, 2) * 60 | 0; const c = n % 4 === 0 ? "#9b3a32" : n % 4 === 1 ? "#cf9f3c" : "#7d705a"; for (let k = 0; k < 9; k++) { if (a > 6 && a < 55 && b > 4 && b < 68) r(a, b, n % 4 === 1 ? 2 : 1, n % 4 === 1 ? 2 : 1, c); hash(n, k + 9) < .5 ? a++ : b += hash(n, k + 30) < .5 ? 1 : -1; } } r(31, 3, 1, 68, "#a8966e"); r(32, 3, 1, 68, "#f6efd8"); r(5, 36, 52, 1, "#a8966e"); r(5, 37, 52, 1, "#f6efd8"); r(18, 52, 2, 2, "#6a1712"); r(22, 56, 2, 2, "#6a1712"); r(20, 54, 2, 2, "#6a1712"); r(22, 52, 2, 2, "#6a1712"); r(18, 56, 2, 2, "#6a1712"); }),
     notes: () => art(50, 66, ({ r, solid, box }) => { solid(box(8, 4, 38, 60, 1), PAPER, "#4a3c26"); solid(box(4, 2, 40, 60, 3), RED, "#1d0907"); r(9, 3, 2, 58, "#3b110e"); r(17, 14, 20, 12, "#dccfae"); r(17, 14, 20, 1, "#efe6cb"); r(19, 18, 14, 1, "#6b5c44"); r(19, 21, 10, 1, "#6b5c44"); r(36, 2, 2, 60, "#2a0d0a"); }),
+    // the Cata Guide (draw/guide.js), standing beside the sketchbook with only its spine to us: green cloth rounded
+    // to the light, worn gilt bands at the head and tail, its title running down in flecks of gilt (Ric, 2026-12-10:
+    // "to the right of the sketchbook and your seeing the spine of the book")
+    guide: () => art(14, 78, ({ r, solid, box, hash }) => { solid(box(1, 2, 12, 75, 2), ["#18211c", "#26332b", "#334339"], "#0b100d"); r(1, 3, 1, 73, "#121915"); r(12, 3, 1, 73, "#101612"); r(6, 3, 2, 73, "#3a4b40");
+      const gilt = (x, y) => r(x, y, 1, 1, hash(x, y + 3) > .5 ? "#a8884d" : "#8c7140");
+      for (const y of [6, 9, 69, 72]) for (let x = 2; x < 12; x++) if (hash(x, y) > .25) gilt(x, y);
+      for (let y = 15; y < 63; y++) if ((y % 7) < 5) for (let x = 5; x < 9; x++) if (hash(x * 3, y) > .45) gilt(x, y); }),
     draw: () => art(64, 58, ({ r, solid, box }) => { solid(box(6, 6, 54, 48, 1), PAPER, "#4a3c26"); solid(box(2, 4, 54, 48, 2), GREEN, "#12150f"); for (let j = 7; j < 50; j += 5) { r(2, j, 6, 2, "#1a1a18"); r(2, j, 6, 1, "#9c988c"); } for (const [a, b, u, v] of [[18, 18, 24, 1], [18, 18, 1, 16], [41, 18, 1, 9], [30, 27, 12, 1], [30, 27, 1, 12], [18, 34, 12, 1]]) r(a, b, u, v, "#c8cfb8"); for (let k = 0; k < 30; k++) { r(28 + k, 50 - k, 3, 2, k < 3 ? "#2a2724" : k < 6 ? "#d8b98a" : "#c08a2c"); r(28 + k, 49 - k, 2, 1, k < 6 ? "#e8d2ae" : "#e0ad4c"); } }),
     // a stick of chalk, the colour of his coat
     chalk: () => art(40, 16, ({ r, solid, box }) => { solid(box(2, 4, 36, 9, 3), ["#4f7a7e", "#70a0a2", "#98c4c2"], "#1d2c2e"); r(5, 6, 28, 1, "#b8dcd8"); r(30, 5, 6, 7, "#5d8c8e"); }),
@@ -157,7 +164,7 @@
   function Papers(el, world, sheet, hooks) {
     el.innerHTML = `
       <div class="pp-pack" hidden><div class="pp-find" hidden><div class="pp-in"></div><h2></h2><div class="pp-slots"></div><p role="status"></p></div><div class="pp-bag"><div class="pp-pic" data-p="bag"></div><div class="pp-own"></div><div class="pp-pic pp-front" data-p="bagfront"></div>
-        <div class="pp-hits"><button class="pp-it" data-o="map"><span>Map</span></button><button class="pp-it" data-o="notes"><span>Notebook</span></button><button class="pp-it" data-o="draw"><span>Sketchbook</span></button>
+        <div class="pp-hits"><button class="pp-it" data-o="map"><span>Map</span></button><button class="pp-it" data-o="notes"><span>Notebook</span></button><button class="pp-it" data-o="guide"><span>The Cata Guide</span></button><button class="pp-it" data-o="draw"><span>Sketchbook</span></button>
         <button class="pp-it pp-loop" data-arm="1" aria-label="The weapon on its strap"><span></span></button><div class="pp-ones"></div></div>
         <div class="pp-marks" hidden><p>Chalk: which mark? Then press <b class="pp-key">Q</b> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         </div></div>
@@ -165,21 +172,21 @@
         <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><img class="pp-low" width="2580" height="1860" alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
         <button class="pp-turn back" aria-label="The floor before"></button><button class="pp-turn next" aria-label="The next floor"></button>
         <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
-      <div class="pp-book" hidden><div class="pp-cover"><div class="pp-tucks" aria-label="Papers tucked in the notebook"></div>
-        <div class="pp-page pp-notes"><textarea aria-label="Your notes" spellcheck="false" maxlength="20000"></textarea></div>
+      <div class="pp-nb" hidden></div><div class="pp-gd" hidden></div>
+      <div class="pp-book" hidden><div class="pp-cover">
         <div class="pp-page pp-draw" hidden><canvas width="1000" height="700" aria-label="A page to draw on"></canvas><div class="pp-tools"><button data-a="pencil">Pencil</button><button data-a="red">Red</button><button data-a="rub">Eraser</button><button data-a="undo">Undo</button><button data-a="tear">Tear out</button><span class="pp-gap"></span><button data-a="prev" aria-label="Page before">‹</button><span class="pp-no"></span><button data-a="next" aria-label="Next page">›</button></div></div></div></div>
       <div class="pp-dark"></div><p class="pp-off" role="status"></p><h2 class="pp-ask" hidden></h2>
       <div class="pp-menu" role="menu" hidden></div>
       <div class="pp-look" hidden><div class="pp-look-in"><div class="pp-pic"></div><h2></h2><p></p><button data-lookclose="1">Put it back</button></div></div>
       <button class="pp-close">Put away</button>`;
-    const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), inn = $(".pp-inn"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), text = $("textarea"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), shut = $(".pp-close");
+    const $ = s => el.querySelector(s), bag = $(".pp-pack"), map = $(".pp-map"), hold = $(".pp-hold"), paper = $(".pp-sheet"), mark = $(".pp-mark"), inn = $(".pp-inn"), off = $(".pp-off"), ask = $(".pp-ask"), book = $(".pp-book"), nbEl = $(".pp-nb"), gdEl = $(".pp-gd"), cv = $(".pp-draw canvas"), c = cv.getContext("2d"), cx0 = c, shut = $(".pp-close");
     el.querySelectorAll("[data-p]").forEach(d => d.append(pics[d.dataset.p]()));
     let open = null, z = 1, x = 0, y = 0, tool = "pencil", page = 0, line = null, closing = 0, mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my;
-    let data = { text: "", pages: Array.from({ length: PAGES }, () => []) };
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.text === "string" && Array.isArray(d.pages)) { data.text = d.text; d.pages.slice(0, PAGES).forEach((p, i) => { if (Array.isArray(p)) data.pages[i] = p.filter(s => s && Array.isArray(s.p)); }); } } catch (e) {}
-    text.value = data.text; let later = 0; const save = () => { clearTimeout(later); later = 0; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }, keep = () => { clearTimeout(later); later = setTimeout(save, 300); };
+    // `text` is the notes' first page and `more` their second (the notebook opened flat, 2026-12-09); `pages` the sketchbook's
+    let data = { text: "", more: "", pages: Array.from({ length: PAGES }, () => []) };
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.text === "string" && Array.isArray(d.pages)) { data.text = d.text; if (typeof d.more === "string") data.more = d.more; if (d.guide && typeof d.guide === "object") data.guide = d.guide; d.pages.slice(0, PAGES).forEach((p, i) => { if (Array.isArray(p)) data.pages[i] = p.filter(s => s && Array.isArray(s.p)); }); } } catch (e) {}
+    let later = 0; const save = () => { clearTimeout(later); later = 0; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }, keep = () => { clearTimeout(later); later = setTimeout(save, 300); };
     addEventListener("pagehide", () => { if (later) save(); });
-    text.oninput = () => { data.text = text.value; keep(); };
     addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }); addEventListener("pointerdown", e => { mx = e.clientX; my = e.clientY; });
 
     /* ---- the map ---- */
@@ -243,7 +250,7 @@
     /* Every frame it is open: the light goes to the mouse, and the mark to where he is. */
     let shown = null, lastMX = null, lastMY = null, lastLight = null;
     function tick(dt = .016, p = world.me, pointer = null) {
-      if (!open) return; if (open === "search") { look(p); if (!open) return; }
+      if (!open) return; if (open === "search") { look(p); if (!open) return; } if (open === "notes" && nb) nb.check();
       if (uf >= 0 && (open === "map" || open === "choose")) { uf += Math.min(dt, 1 / 30); if (!map.classList.contains("out")) while (foldBeat < foldBeats.length && uf >= foldBeats[foldBeat]) { foldBeat++; if (hooks.sound) hooks.sound("paper-fold"); } if (uf >= UNF) flat(); else fold(uf); }
       if (shown !== p.arm) { shown = p.arm; fill(); }   // the weapon on its strap is drawn with the rest /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
       // Touch keeps the light in the middle. A mouse or controller can move it within the paper's own pane.
@@ -308,7 +315,11 @@
       if (G.lined) { const [a, b] = toSheet(F, ...G.cut.tomb); lay2.innerHTML = `<svg class="pp-x" viewBox="-12 -12 24 24" style="left:${a}px;top:${b}px"><path d="M-8 -8L8 8M8 -8L-8 8"/></svg>`; return; }
       const size = G.cut.size * f.k, c = hooks.crownSheet(400); c.className = "pp-g"; c.style.width = c.style.height = size + "px"; const turn = document.createElement("button"); turn.className = "pp-rot"; turn.textContent = "Turn"; lay2.append(c, turn);
       gl = { c, turn, size, F, x: PW / 2, y: PH / 2, q: 0, id: G.id }; place2();
-      c.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} gl.drag = [e.clientX, e.clientY]; };
+      /* brought close and flashing, more solid then nearly gone, so it is plain that it lies there to be moved (Ric,
+         2026-12-10: "see that you can move it to find out where it is", then "Make it lightly flash. Like become more solid.
+         Then go more invisible. Untill the grab it"); once picked up it stays half see-through */
+      if (open === "map") { const VW = el.clientWidth, VH = el.clientHeight; z = Math.max(z, Math.min(2.2, 260 / size)); x = VW / 2 - gl.x * z; y = VH / 2 - gl.y * z; keepIn(); place(); }
+      c.onpointerdown = e => { c.classList.add("held"); e.stopPropagation(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} gl.drag = [e.clientX, e.clientY]; };
       c.onpointermove = e => { if (!gl.drag) return; gl.x += (e.clientX - gl.drag[0]) / z; gl.y += (e.clientY - gl.drag[1]) / z; gl.drag = [e.clientX, e.clientY]; place2(); };
       c.onpointerup = c.onpointercancel = () => { if (!gl || !gl.drag) return; gl.drag = null; settle(); };
       turn.onpointerdown = e => e.stopPropagation(); turn.onclick = e => { e.stopPropagation(); gl.q = (gl.q + 1) % 4; place2(); settle(); };
@@ -342,8 +353,8 @@
       penBar(); });
 
     /* ---- the books ---- */
-    function show() { const d = open === "draw"; $(".pp-notes").hidden = d; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
-    function stroke(s) {
+    function show() { const d = open === "draw"; $(".pp-draw").hidden = !d; $(".pp-tools").hidden = !!viewing; for (const b of el.querySelectorAll("[data-a]")) if (["pencil", "red", "rub"].includes(b.dataset.a)) b.setAttribute("aria-pressed", b.dataset.a === tool); $(".pp-no").textContent = `${page + 1} of ${PAGES}`; paint(); }
+    function stroke(s, c = cx0) {
       const p = s.p;
       /* each tool's own ink: the eraser rubs out what is under it (Ric, 2026-12-03: "eraser doesnt work on scratch pad"; this
          line had gone out with the copied key's words in c7e5f088, so every stroke was drawn alike) */
@@ -379,7 +390,7 @@
     /* What can be done with a thing, dropped down under it (Ric, 2026-12-04: "Just use, drop, inspect"; no throwing from
        here, T still throws). A paper's Use is Read. Every paper is tucked in the notebook (RULES.tucked) rather than
        in the pack, and its tab drops down the same list. Inspect shows it up close over the pack, with a line about it. */
-    const menu = $(".pp-menu"), lookEl = $(".pp-look"), tucks = $(".pp-tucks"); let menuFor = null;
+    const menu = $(".pp-menu"), lookEl = $(".pp-look"); let menuFor = null;
     const tucked = () => (world.RULES && world.RULES.tucked) || [];
     const USE = { cells: 1, matches: 1, candle: 1, oil: 1, lantern: 1, headlamp: 1, flashlight: 1, cross: 1, kit: 1, chalk: 1, crown: 1 };
     /* His own flashlight is a thing in the pack too (Ric, 2026-12-05: "make it so the flashlight is an item"): the rules keep
@@ -408,9 +419,14 @@
     let seenOf = { game: null, ids: new Set() };
     const seen = () => { if (seenOf.game !== world.game) seenOf = { game: world.game, ids: new Set() }; return seenOf.ids; };
     const unread = t => tucked().includes(t.what) && !seen().has(t.id);
-    function saw(id) { if (!id || seen().has(id)) return; seen().add(id); tuck(); markBook(); }
+    function saw(id) { if (!id || seen().has(id)) return; seen().add(id); markBook(); }
     function useOne(t) {
       if (tucked().includes(t.what)) saw(t.id);
+      /* a paper is read in the notebook, at its own page (2026-12-09, the notebook opened flat): taped in there, with
+         Take it out for reading it beside the pack as before */
+      // Read on a paper already showing in the open notebook takes it out, to read it large beside the pack, as before (a
+      // torn-out page goes back into the sketchbook, as before)
+      if (tucked().includes(t.what) && nb && !(t.what === "page" && open === "notes" && nb.showing(t.id))) { if (open === "notes") return nb.showing(t.id) ? hooks.use(t) : nb.open(t.id); const was = open; goto = t.id; openUp("notes"); if (was === "pack") { backTo = "pack"; shut.textContent = "Back to the pack"; } return; }
       if (t.what === "page") { const was = open; viewing = t; openUp("draw"); backTo = was === "notes" ? "notes" : "pack"; shut.textContent = "Put it back"; return; }
       if (t.what === "chalk") { marksRow.hidden = false; for (const m of marksRow.querySelectorAll("[data-m]")) m.setAttribute("aria-pressed", m.dataset.m === world.me.mark); return; }
       return hooks.use(t);
@@ -421,11 +437,27 @@
       lookEl.querySelector("h2").textContent = NAME[kind(t)] + stateOf(t); lookEl.querySelector("p").textContent = DESC[kind(t)] || ""; lookEl.hidden = false;
       const f = lookEl.querySelector("button"); if (f) f.focus({ preventScroll: true });
     }
-    /* the papers' tabs, sticking up out of the notebook */
-    function tuck() {
-      tucks.innerHTML = ""; const L = world.me.bag.filter(q => tucked().includes(q.what)); tucks.hidden = !L.length;
-      for (const t of L) { const b = document.createElement("button"); b.className = "pp-tuck" + (unread(t) ? " new" : ""); b.dataset.tt = t.id; b.textContent = NAME[kind(t)]; if (unread(t)) b.setAttribute("aria-label", NAME[kind(t)] + ", not read yet"); tucks.append(b); }
+    /* The notebook opened flat (draw/notebook.js): your notes, then every paper taped in, tabs down its edge. It reads
+       the papers from the rules and the page (crown.js draws each), and sends the cipher through the hooks to `act`. */
+    let goto = null;
+    const pageArt = t => { const k = document.createElement("canvas"); k.width = 1000; k.height = 700; const g = k.getContext && k.getContext("2d"); if (g) { for (const s of t.pic || []) stroke(s, g); g.globalCompositeOperation = "source-over"; } return k; };
+    const nb = root.CatacombsNotebook ? root.CatacombsNotebook(nbEl, {
+      items: () => world.me.bag.filter(q => tucked().includes(q.what)), name: t => NAME[kind(t)], unread, saw,
+      body: t => (hooks.paper ? hooks.paper(t) : ""), piece: n => (hooks.piece ? hooks.piece(n) : null), gmap: () => (hooks.crownSheet ? hooks.crownSheet(420) : null), pageArt,
+      text: i => (i ? data.more : data.text), write: (i, v) => { if (i) data.more = v; else data.text = v; keep(); },
+      cipher: (id, cell, v, done) => (hooks.cipher ? hooks.cipher(id, cell, v, done) : done()), fit: () => hooks.fit && hooks.fit(), toMap: () => hooks.toMap && hooks.toMap(), takeOut: t => hooks.use(t),
+      sound: n => hooks.sound && hooks.sound(n), dirt: () => (root.CatacombsAged ? root.CatacombsAged.dirtOf(world, world.me) : 0), seed: () => `${world.game}:${world.me.id}` }) : null;
+    /* The Cata Guide (draw/guide.js; Ric, 2026-12-10: "you can add it to the game"): made afresh each time it is taken out,
+       so it is shut and its front shows first, as in the mockup. What you write in it is this browser's own, with the
+       notebook's (`data.guide`), never acted or saved. */
+    let gd = null;
+    const guideNotes = () => (data.guide && typeof data.guide === "object" ? data.guide : (data.guide = {}));
+    function guide() {
+      if (gd) gd.destroy(); gd = null; const G = root.CatacombsGuide, Mb = root.CatacombsMobs; if (!G || !Mb) return;
+      gd = G(gdEl, { guide: Mb.GUIDE, mobs: Mb.MOBS, rules: world.RULES, text: k => guideNotes()[k] || "", write: (k, v) => { guideNotes()[k] = v; keep(); },
+        dirt: () => (root.CatacombsAged ? root.CatacombsAged.dirtOf(world, world.me) : 0), sound: n => hooks.sound && hooks.sound(n === "page" ? "page-turn" : n === "open" ? "book-open" : "book-close") });
     }
+    addEventListener("keydown", e => { if (open === "guide" && gd && !e.ctrlKey && !e.metaKey && !e.altKey && gd.key(e)) e.preventDefault(); });
     function take(o) { if (open !== "pack") return; if (o === "cells") { hooks.cells(); return; } openUp(o); backTo = "pack"; shut.textContent = "Back to the pack"; }
     /* The map, notebook or sketchbook taken out of the pack goes back into it when put away, so the pack is open again
        (Ric, 2026-12-03: "when exiting map or scratchpaper it should go to the backpack first"). Opened any other way
@@ -451,7 +483,7 @@
     const DESC = { kit: "A first aid kit: dressings, tape and iodine, enough for a few wounds.", chalk: "A stick of white chalk, for marking the walls so you can find your way back.", page: "A page torn out of your sketchbook and folded twice.", slip: "A scrap of paper, folded small. It was not in your pack before.",
       bone: "A long bone out of the walls, dry and light.", skull: "A skull, brown with age.", can: "An empty tin can.", bottle: "An empty glass bottle.", crowbar: "A crowbar, rusted at the bend.", pick: "A quarryman's pick, the handle worn smooth.", knife: "A knife.", bar: "A length of iron bar.", bat: "A baseball bat.", sledge: "A sledgehammer. Heavy.",
       pistol: "A pistol.", rifle: "A bolt-action rifle.", revolver: "A revolver.", rounds: "Loose rounds.", cup: "A gold cup, heavier than it looks.", tooth: "A small milk tooth. It was not in your pack before.", sou: "An old copper sou, worn smooth. It was not in your pack before.", earth: "A handful of wet earth and grit. It was not in your pack before.", cross: "A wooden cross.", totem: "A small carved totem.", cells: "Batteries for the flashlight.", matches: "A box of matches.", candle: "A candle.", redcandle: "A stub of dark red wax, wrapped in the scrap.", oil: "A flask of lamp oil.", lantern: "An oil lantern.", headlamp: "A headlamp, to wear on your head. Left on in the pack, it runs its batteries down.", flashlight: "A flashlight. Left on in the pack, it runs its batteries down.",
-      letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds.", gmap: "The gravediggers' map, put together from its pieces.", get gskull() { return `${deadMan()}'s skull, brown with age. `; }, crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
+      letter: "A letter, folded small. The ink has gone brown.", confession: "The page that came with the letter.", get note() { return `${firstMan()}'s note, written in symbols.`; }, scrap: "A scrap of paper.", piece: "A piece of an old map, torn along its folds. Fit all three on the pack's table.", gmap: "The gravediggers' map, put together from its pieces. Use it to lay it over your map.", get gskull() { return `${deadMan()}'s skull, brown with age. `; }, crown: "The King's Crown: patched gold, five fleurs-de-lis and mismatched stolen jewels." };
     /* Twelve places (step 4, Ric, 2026-12-01: "Stack + 12 places"). Things of a kind share one (RULES.stack), drawn as a
        little pile with how many on it (2026-12-05, Ric: "Pile can show number on it").
        Where they go (2026-12-05, Ric: "make it feel more like a backpack and less of an inventory", from the mockup
@@ -481,11 +513,13 @@
     const picOf = t => (pics[kind(t)] ? pics[kind(t)]() : pics.page());
     function fill() {
       own.textContent = ""; ones.textContent = ""; marksRow.hidden = true; const stack = (world.RULES && world.RULES.stack) || [], at = new Map(), groups = [];
-      const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; tuck(); markBook();
+      const papers = tucked(), n = world.me.bag.filter(t => papers.includes(t.what)).length, nb = $('[data-o="notes"] span'); if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook"; markBook();
       for (const t of world.me.bag) { if (papers.includes(t.what)) continue; const k = stack.includes(t.what) && !t.red ? t.what : t.id; if (at.has(k)) at.get(k).push(t); else { const g = [t]; at.set(k, g); groups.push(g); } }
       // the books, standing in the sleeve with their tops showing
-      { const ws = ["map", "notes", "draw"], cs = ws.map(w => pics[w]()), gap = 10; let x = 130 - (cs.reduce((a, c) => a + c.width * K, 0) + gap * 2) / 2;
-        cs.forEach((c, i) => { const w = ws[i], u = c.width * K, y = 110 - c.height * K - (w === "notes" ? 4 : 0); stand(c, x, y, w, "book"); bagAt($(`[data-o="${w}"]`), x - 2, y - 2, u + 4, 100 - y); x += u + gap; }); }
+      { const ws = ["map", "notes", "draw", "guide"], cs = ws.map(w => pics[w]()), gap = 7; let x = 130 - (cs.reduce((a, c) => a + c.width * K, 0) + gap * (ws.length - 2) + 2) / 2;   // the Guide is shoved in 2 from the sketchbook
+        cs.forEach((c, i) => { const w = ws[i], u = c.width * K, y = 110 - c.height * K - (w === "notes" ? 4 : 0), sp = w === "guide";
+          // the Guide's spine is narrow, so its button is wider than the picture and it slides further out on a hover
+          stand(c, x, y, w, sp ? "book spine" : "book"); bagAt($(`[data-o="${w}"]`), x - (sp ? 5 : 2), y - 2, u + (sp ? 10 : 4), 100 - y); x += u + (ws[i + 1] === "guide" ? 2 : gap); }); }
       const loops = [], floor = [];
       for (const g of groups.slice(0, 12)) (SMALL.includes(kind(g[0])) ? (loops.length < 6 ? loops : floor) : (floor.length < 6 ? floor : loops)).push(g);
       // in a loop: upright, side by side as many as fit, the number says the rest
@@ -552,8 +586,8 @@
     function anim(n, cls) { n.classList.remove("out", "unfold", "lift"); void n.offsetWidth; n.classList.add(cls); }
     function openUp(what, say) {
       if (hooks.opened) hooks.opened(what);
-      clearTimeout(closing); closeMenu(); lookEl.hidden = true; const was = open; open = what; backTo = null; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { text.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
-      bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "notes" && what !== "draw"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
+      clearTimeout(closing); closeMenu(); lookEl.hidden = true; const was = open; open = what; backTo = null; el.hidden = !what; if (what !== "draw") viewing = null; if (!what) { if (nb) nb.blur(); if (line) { delete line.id; line = null; keep(); } P.clear(); viewing = null; if (was) hooks.closed(); return; }
+      bag.hidden = what !== "pack" && what !== "search"; find.hidden = what !== "search"; bag.classList.toggle("finding", what === "search"); now = null; map.hidden = what !== "map" && what !== "choose"; book.hidden = what !== "draw"; nbEl.hidden = what !== "notes"; gdEl.hidden = what !== "guide"; el.classList.toggle("choosing", what === "choose"); ask.hidden = what !== "choose"; ask.textContent = say || ""; shut.textContent = what === "choose" ? "Back" : what === "pack" ? "Close the pack" : what === "search" ? "Leave it" : viewing ? "Put it back" : "Put away";
       if (!was) { lx = mx; ly = my; }
       if (what === "map" || what === "choose") {
         // Reopening on a lower floor skips unfolding, so reset the closing animation here.
@@ -565,21 +599,23 @@
         place(); if (!floor) unfold(); else flat();   /* opened on a lower floor: floor 1 lies flat underneath, not half-folded when you turn back to it */ for (const b of el.querySelectorAll(".pp-way")) b.tabIndex = what === "choose" ? 0 : -1;
       } else if (what === "pack") { fill(); anim(bag, "lift"); if (hooks.sound && was !== "pack") hooks.sound("pack-open"); setTimeout(() => open === "pack" && $(".pp-it").focus({ preventScroll: true, focusVisible: false }), 60); }
       else if (what === "search") { fill(); anim(bag, "lift"); }
-      else { anim(book, "lift"); show(); tuck(); tucks.hidden = tucks.hidden || what !== "notes"; if (hooks.sound && what !== was) hooks.sound("book-open"); if (what === "notes") setTimeout(() => open === "notes" && text.focus({ preventScroll: true }), 60); }
+      else if (what === "notes") { anim(nbEl, "lift"); const at = goto; goto = null; if (nb) nb.open(at); if (hooks.sound && what !== was) hooks.sound("book-open"); if (!at) setTimeout(() => open === "notes" && nb && nb.focus(), 60); }
+      else if (what === "guide") { anim(gdEl, "lift"); guide(); if (hooks.sound && what !== was) hooks.sound("book-open"); }
+      else { anim(book, "lift"); show(); if (hooks.sound && what !== was) hooks.sound("book-open"); }
       tick(.5);
     }
     /* Down out of sight before it is gone. */
-    function away() { if (!open) return; if (!lookEl.hidden) { lookEl.hidden = true; return; } if (!menu.hidden) { closeMenu(); return; } if (open === "choose") return hooks.back(); if (hooks.sound && ["notes", "draw"].includes(open)) hooks.sound("book-close");
+    function away() { if (!open) return; if (!lookEl.hidden) { lookEl.hidden = true; return; } if (!menu.hidden) { closeMenu(); return; } if (open === "choose") return hooks.back(); if (hooks.sound && ["notes", "draw", "guide"].includes(open)) hooks.sound("book-close");
       if (hooks.sound && open === "map") hooks.sound("paper-fold");
       if (hooks.sound && open === "pack") hooks.sound("pack-close");
-      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : book, gen = open, back = ["map", "notes", "draw"].includes(open) ? backTo : null; anim(n, "out"); text.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(back), 260); }
+      const n = open === "map" ? map : open === "pack" || open === "search" ? bag : open === "notes" ? nbEl : open === "guide" ? gdEl : book, gen = open, back = ["map", "notes", "draw", "guide"].includes(open) ? backTo : null; anim(n, "out"); if (nb) nb.blur(); clearTimeout(closing); closing = setTimeout(() => open === gen && openUp(back), 260); }
     shut.onclick = away;
     /* The Borrowed (mobs.js, Ric 2026-12-02): while the notebook is open he writes in it, a line at a time as if typed;
        while the map is open he draws on it, in pencil, where you are looking. Both are this browser's own, as the
        notebook always was; the map's marks last until the page is closed. */
     const typing = [];
     function scrawl(line) { const add = (data.text && !data.text.endsWith("\n") ? "\n" : "") + line + "\n"; for (const ch of add) typing.push(ch); if (typing.length === add.length) typeOn(); }
-    function typeOn() { if (!typing.length) return; data.text += typing.shift(); text.value = data.text; keep(); setTimeout(typeOn, 70 + Math.random() * 120); }
+    function typeOn() { if (!typing.length) return; data.text += typing.shift(); if (nb && open === "notes") nb.sync(); keep(); setTimeout(typeOn, 70 + Math.random() * 120); }
     /* His pencil is on the sheet you were looking at, in this game only (2026-12-09): one canvas a floor, kept for
        `world.game` as your own pencil is (`inkGame`), and shown only with its own floor, never on the survey you choose
        a way in from. It used to be one canvas over every sheet, which kept his marks on all four floors and into the next
@@ -761,7 +797,7 @@
       }
       return play;
     })();
-    return { redOne, open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, moveMap, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw };
+    return { redOne, open: openUp, blank, away, take, tick, fill, scrawl, scribble, floor: n => showFloor(n), turn, moveMap, unfoldAt: t => { if (t >= UNF) return flat(); map.classList.remove("flat"); uf = -1; fold(t); }, get showing() { return open; }, data, spot, full, tell, saw, notebook: nb, age: () => nb && open === "notes" && nb.age(), resized: () => nb && open === "notes" && nb.resize() };
   }
   Papers.picture = name => pics[name] ? pics[name]() : null;   // one drawing for anything else that shows it (the crown's screens)
   root.CatacombsPapers = Papers;

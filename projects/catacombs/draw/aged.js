@@ -19,18 +19,25 @@
   const HOURS = 3, STEPS = 36;   // fully dirty after three hours down (Ric); drawn again every five minutes of it
 
   /* each kind of paper as it came to you: its colour, how old it already is, its folds, its foxing, a ring from a
-     glass, damp, which sides are torn (top, right, bottom, left), how worn its corners are, how unevenly its ink has
+     glass (none now: it read as a filter's), damp, which sides are torn (top, right, bottom, left), how worn its corners are, how unevenly its ink has
      faded, and the odd things (ruled lines, a dog-ear, a book's binding) */
+  /* Each its own stock, not one parchment for all (2026-12-09, Ric: "fix all of it", after a look at what read as
+     AI-made: every paper the same orange "treasure map" brown). `brown` is the colour that paper goes with age: a modern
+     letter yellows a little, a 1786 rag sheet goes umber, damp paper goes grey-green. */
   const KINDS = {
-    letter: { ink: [58, 38, 24], base: [233, 222, 196], age: .55, folds: [[0, 1 / 3], [0, 2 / 3]], fox: .5, ring: 1, damp: 0, torn: null, wear: .6, fade: 0 },
-    conf:   { ink: [44, 42, 58], base: [228, 214, 180], age: .75, folds: [[0, .5], [1, .5]], fox: .7, ring: 0, damp: 0, torn: null, wear: 1, fade: 0, dirtyFolds: 1 },
-    note:   { base: [214, 192, 146], age: 1.1, folds: [[0, .5], [1, .5]], fox: 1.2, ring: 0, damp: 1, torn: null, wear: 1.6, fade: .6 },
-    scrap:  { base: [220, 200, 156], age: 1, folds: [], fox: .9, ring: 0, damp: 0, torn: [1, 1, 0, 0], wear: 1.2, fade: .3 },
-    slip:   { ink: [74, 74, 80], base: [236, 232, 218], age: .3, folds: [[1, .55]], fox: .15, ring: 0, damp: 0, torn: [1, 0, 0, 0], wear: .5, fade: 0, ruled: 1 },
-    gmap:   { base: [215, 196, 150], age: 1.1, folds: [[0, .5], [1, .5]], fox: 1, ring: 0, damp: .7, torn: null, wear: 1.4, fade: 0 },
-    card:   { base: [232, 221, 194], age: .5, folds: [], fox: .4, ring: 0, damp: 0, torn: null, wear: .8, fade: 0, ear: 1 },
-    book:   { base: [232, 224, 202], age: .18, folds: [], fox: .05, ring: 0, damp: 0, torn: null, wear: .1, fade: 0, spine: 1 },
+    letter: { ink: [58, 38, 24], base: [240, 235, 219], brown: [168, 148, 112], age: .3, folds: [[0, 1 / 3], [0, 2 / 3]], fox: .3, ring: 0, damp: 0, torn: null, wear: .6, fade: 0 },
+    conf:   { ink: [44, 42, 58], base: [231, 221, 192], brown: [172, 140, 92], age: .7, folds: [[0, .5], [1, .5]], fox: .7, ring: 0, damp: 0, torn: null, wear: 1, fade: 0, dirtyFolds: 1 },
+    note:   { base: [212, 202, 170], brown: [128, 122, 92], age: 1, folds: [[0, .5], [1, .5]], fox: 1.1, ring: 0, damp: 1, torn: null, wear: 1.6, fade: .6 },
+    scrap:  { base: [224, 220, 206], brown: [146, 136, 116], age: .8, folds: [], fox: .8, ring: 0, damp: 0, torn: [1, 1, 0, 0], wear: 1.2, fade: .3 },
+    slip:   { ink: [74, 74, 80], base: [236, 232, 218], brown: [160, 150, 128], age: .3, folds: [[1, .55]], fox: .15, ring: 0, damp: 0, torn: [1, 0, 0, 0], wear: .5, fade: 0, ruled: 1 },
+    gmap:   { base: [216, 204, 172], brown: [146, 118, 80], age: 1.05, folds: [[0, .5], [1, .5]], fox: 1, ring: 0, damp: .7, torn: null, wear: 1.4, fade: 0 },
+    card:   { base: [232, 221, 194], brown: [160, 130, 88], age: .5, folds: [], fox: .4, ring: 0, damp: 0, torn: null, wear: .8, fade: 0, ear: 1 },
+    book:   { base: [234, 227, 207], brown: [164, 140, 102], age: .25, folds: [], fox: .15, ring: 0, damp: 0, torn: null, wear: .1, fade: 0, spine: 1 },
   };
+  /* the archivist's letter torn between two paragraphs and taped across a spread in the notebook (draw/notebook.js):
+     its top half torn along its foot, its foot along its top, each keeping its own share of the folds */
+  KINDS.letterTop = { ...KINDS.letter, torn: [0, 0, 1, 0], folds: [[0, .58]] };
+  KINDS.letterFoot = { ...KINDS.letter, torn: [1, 0, 0, 0], folds: [[0, .36]] };
 
   /* how dirty a player's papers are: 0 going in, 1 after HOURS down, 0 on the surface (nothing has been down yet) */
   function dirtOf(world, p) {
@@ -48,10 +55,12 @@
     let R = S(1);
     // the outline: each side a run of points, nudged a little (worn) or a lot (torn), its corners rounded by use
     const pts = [], T = K.torn || [0, 0, 0, 0], side = (x0, y0, x1, y1, torn, nx, ny) => {
-      const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / (torn ? 3 : 14))), ph = R() * 9, ph2 = R() * 9; let d = 0;
+      const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / (torn ? 3 : 14))); let d = 0;
       for (let i = 0; i < n; i++) { const t = i / n;
-        d = torn ? (Math.sin(t * 7 + ph) * 3 + Math.sin(t * 19 + ph2) * 1.6 + 4) * m + (d * .5 + (R() - .5) * 1.4) : (R() - .5) * 1.2 * K.wear * m;
-        const inset = torn ? 2 * m + Math.abs(d) : Math.max(0, d) + .6;
+        // a tear wanders, runs quiet for a while, then jags where the fibres held (no wave: a wave reads as drawn)
+        if (torn) { d = d * .9 + (R() - .5) * 1.3 * m; if (R() < .07) d += (R() - .35) * 9 * m; d = Math.max(-3 * m, Math.min(8 * m, d)); }
+        else d = (R() - .5) * 1.2 * K.wear * m;
+        const inset = torn ? 4 * m + d : Math.max(0, d) + .6;
         pts.push([x0 + (x1 - x0) * t + nx * inset, y0 + (y1 - y0) * t + ny * inset, torn && i > 0 ? 1 : 0, nx, ny]); } };
     side(0, 0, W, 0, T[0], 0, 1); side(W, 0, W, H, T[1], -1, 0); side(W, H, 0, H, T[2], 0, -1); side(0, H, 0, 0, T[3], 1, 0);
     // where a torn side meets another, the corner is torn off too (else the next side starts at the box's corner, a spike)
@@ -113,8 +122,11 @@
     // 1. the paper, lightly uneven, browning with age; lighter in the middle, where it was least handled
     const b = K.base.map((v, i) => Math.round(v - A * [6, 10, 20][i]));
     g.fillStyle = `rgb(${b})`; g.fillRect(0, 0, W, H);
-    blotch(g, W, H, S(11), 5, [196, 160, 105], .5 * A); blotch(g, W, H, S(12), 14, [190, 150, 95], .3 * A); blotch(g, W, H, S(13), 44, [170, 130, 80], .14 * A);
-    blotch(g, W, H, S(14), 9, [255, 250, 235], .3, "soft-light");
+    // the body is nearly even: paper ages from its edges in (step 9), not in clouds across the middle. Only a faint
+    // large unevenness, and a fine mottle you see close to
+    const br = K.brown || [170, 135, 90];
+    blotch(g, W, H, S(11), 5, br, .1 * A); blotch(g, W, H, S(12), 14, br, .07 * A); blotch(g, W, H, S(13), 44, br, .12 * A);
+    blotch(g, W, H, S(14), 9, [255, 250, 235], .08, "soft-light");
     const cg = g.createRadialGradient(W * .5, H * .45, 0, W * .5, H * .45, Math.max(W, H) * .7); cg.addColorStop(0, `rgba(255,250,236,${.22 * (1 - .6 * dirt)})`); cg.addColorStop(1, "rgba(255,250,236,0)"); g.fillStyle = cg; g.fillRect(0, 0, W, H);
     // 2. ruled lines, if it came out of a notebook
     if (K.ruled) { g.strokeStyle = "rgba(90,120,170,.28)"; g.lineWidth = 1; for (let y = 30 * m; y < H; y += 22 * m) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
@@ -156,13 +168,20 @@
       for (const [x, y, r] of md.drops) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
     // 9. the edge: browned inward, unevenly, and greyer with grime (an inner shadow, broken up by blotches)
     const e = make(c.width, c.height), q = e.getContext("2d"); q.scale(s, s);
-    q.save(); path(q, pts); q.clip(); q.translate(-5000, 0); q.beginPath(); q.rect(-50, -50, W + 100 + 10000, H + 100); pts.forEach(([x, y], i) => i ? q.lineTo(x + 5000, y) : q.moveTo(x + 5000, y)); q.closePath();
-    for (const [bl, al] of [[46 * m, .55], [14 * m, .55], [4 * m, .5]]) { q.shadowOffsetX = 5000; q.shadowBlur = Math.min(bl, Math.min(W, H) * .22) * Math.sqrt(A); q.shadowColor = `rgba(${Math.round(120 - 40 * dirt)},${Math.round(78 - 12 * dirt)},${Math.round(32 + 10 * dirt)},${Math.min(.9, al * (A + .2 + .4 * dirt))})`; q.fillStyle = "#000"; q.fill("evenodd"); }
-    q.restore(); q.setTransform(1, 0, 0, 1, 0, 0); blotch(q, e.width, e.height, S(18), 7, [0, 0, 0], .9 * (1 - .5 * dirt), "destination-out");
+    q.save(); path(q, pts); q.clip(); q.translate(-5000, 0); q.beginPath(); q.rect(-50, -50, W + 100, H + 100); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath();
+    // A frame round the paper, drawn 5000 off to the left, its hole the paper's outline: only its shadow lands, on the
+    // paper's edges. A shadow's offset and blur are in the canvas's own pixels, which the scale doesn't touch, so both are
+    // scaled by hand. (Until 2026-12-09 the hole was drawn on the paper itself, so the shadow covered the whole sheet and
+    // the break-up below turned it into the clouds every paper had.)
+    for (const [bl, al] of [[46 * m, .55], [14 * m, .55], [4 * m, .5]]) { q.shadowOffsetX = 5000 * s; q.shadowBlur = Math.min(bl, Math.min(W, H) * .22) * Math.sqrt(A) * s; q.shadowColor = `rgba(${Math.round(br[0] * .78 - 40 * dirt)},${Math.round(br[1] * .78 - 12 * dirt)},${Math.round(br[2] * .78 + 10 * dirt)},${Math.min(.9, al * (A + .25 + .4 * dirt))})`; q.fillStyle = "#000"; q.fill("evenodd"); }
+    q.restore(); q.setTransform(1, 0, 0, 1, 0, 0); blotch(q, e.width, e.height, S(18), 9, [0, 0, 0], .85 * (1 - .5 * dirt), "destination-out");
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "multiply"; g.drawImage(e, 0, 0); g.restore();
     // a torn side shows its fibres: a pale, fuzzy rim just inside the tear
     if (K.torn) { g.save(); const rim = () => { g.beginPath(); pts.forEach((p, i) => { if (p[2]) { const o = pts[i - 1]; g.moveTo(o[0], o[1]); g.lineTo(p[0], p[1]); } }); };
-      rim(); g.strokeStyle = `rgba(250,244,226,${.6 - .25 * dirt})`; g.lineWidth = 2.6 * m; if (g.setLineDash) g.setLineDash([2, 1.5, 1, 2.5]); g.stroke(); rim(); g.strokeStyle = `rgba(250,244,226,${.28 - .12 * dirt})`; g.lineWidth = 6 * m; if (g.setLineDash) g.setLineDash([]); g.stroke(); g.restore(); }
+      rim(); g.strokeStyle = `rgba(250,244,226,${.6 - .25 * dirt})`; g.lineWidth = 2.6 * m; if (g.setLineDash) g.setLineDash([2, 1.5, 1, 2.5]); g.stroke(); rim(); g.strokeStyle = `rgba(250,244,226,${.28 - .12 * dirt})`; g.lineWidth = 6 * m; if (g.setLineDash) g.setLineDash([]); g.stroke();
+      { const R = S(20); g.lineWidth = .6; pts.forEach((p, i) => { if (!p[2] || R() < .45) return; const l = (1.5 + R() * 4.5) * m, a = Math.atan2(p[4], p[3]) + (R() - .5) * 1.2; g.strokeStyle = `rgba(252,247,232,${.35 + R() * .35 - .2 * dirt})`;
+        g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l); g.stroke(); }); }
+      g.restore(); }
     // a book's pages darken toward the binding
     if (K.spine) { const sg = g.createLinearGradient(0, 0, 40, 0); sg.addColorStop(0, `rgba(70,45,20,${.4 + .2 * dirt})`); sg.addColorStop(1, "rgba(70,45,20,0)"); g.fillStyle = sg; g.fillRect(0, 0, 40, H); }
     g.restore();

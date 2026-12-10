@@ -67,8 +67,11 @@ website that is accessible from clicking", followed by the next two additions.
   the rooms' own data. Training's route and ATLAS's map are invented (hard rule 1).
   On 2026-12-07 Ric picked the Catacombs title screen's flashlight sweep over its existing
   historical map and People Sandbox's zoom from a large generated world to a running village.
-  The Arcade card shows KONDRITE and Catacombs together, and the Catacombs feature links to its
-  entry in the Arcade.
+  The Arcade card shows KONDRITE and Catacombs together.
+- **A feature opens the thing itself** (Ric, 2026-12-10: "clicking the new catacombs brings you
+  to the arcade first" — he wanted it to go straight in). An entry's `href` still names its room
+  (that is what qualifies it), and its `play` is where the card and the Newest stat go:
+  Catacombs opens the game, People Sandbox opens the sandbox. Without `play` the card uses `href`.
 - **Directory checks.** `.github/test/frontdoor.mjs` verifies the group contents,
   that each directory item exists and has a plain link with scripts off, and that
   hidden rooms stay out. Make changes in `POSTS`, `SHELVES` and the fallback list

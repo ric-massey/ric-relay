@@ -37,6 +37,7 @@
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res, b));
       if (d.gap != null) return H.act("setskull", [], res => gapSaid(res, b));
       if (d.x === "turn") return;
+      if (d.x === "tomap") { away(); if (H.map) H.map(); return; }   // the fitted pieces, taken to floor 3's map to be lined up (Ric, 2026-12-10)
       if (d.x === "apart") return H.act("unfit", [item && item.id], () => away());
     });
     el.addEventListener("input", e => { const i = e.target; if (!i.dataset || i.dataset.cell == null || !["note", "reading"].includes(open)) return; const v = i.value.slice(-1).toUpperCase(); i.value = v;
@@ -244,26 +245,38 @@
     /* Puzzle 5: the pieces you have on the pack's table; dragged, they snap where their torn edges fit. The sheet is
        SQ across: piece 1 its upper left, piece 2 its upper right, piece 3 its lower half, torn along edges they share. */
     const SQ = 420, RECT = { 1: [0, 0, 210, 210], 2: [210, 0, 210, 210], 3: [0, 210, 420, 210] }, PAD = 10;
-    const jv = y => 210 + Math.sin(y * .11) * 5 + Math.sin(y * .37 + 1) * 2.5, jh = x => 210 + Math.sin(x * .09 + 2) * 5 + Math.sin(x * .41) * 2.5;
+    /* the tears: a walk, quiet runs and sudden jags, the same every game (2026-12-09: a sine wave read as drawn). Between
+       its steps of 6 it runs straight, as the outline `tear` draws does, so `inPiece` agrees with it. */
+    const walk = seed => { let a = seed, d = 0; const R = () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }, v = [];
+      for (let i = 0; i <= 70; i++) { d = d * .88 + (R() - .5) * 2.6; if (R() < .1) d += (R() - .5) * 11; d = Math.max(-9, Math.min(9, d)); v.push(d); } return t => { const u = Math.max(0, Math.min(70, t / 6)), i = Math.min(69, Math.floor(u)); return v[i] + (v[i + 1] - v[i]) * (u - i); }; };
+    const WV = walk(1786), WH = walk(1787), jv = y => 210 + WV(y), jh = x => 210 + WH(x);
     function tear(g, n) { g.beginPath(); const L = [];
       if (n === 1) { L.push([0, 0], [jv(0), 0]); for (let y = 0; y <= 210; y += 6) L.push([jv(y), y]); for (let x = 210; x >= 0; x -= 6) L.push([x, jh(x)]); }
       else if (n === 2) { L.push([jv(0), 0], [SQ, 0]); for (let x = SQ; x >= 210; x -= 6) L.push([x, jh(x)]); for (let y = 210; y >= 0; y -= 6) L.push([jv(y), y]); }
       else { for (let x = 0; x <= SQ; x += 6) L.push([x, jh(x)]); L.push([SQ, SQ], [0, SQ]); }
       L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }
+    /* one piece, torn from the sheet, on its own canvas: here, and taped in the notebook (draw/notebook.js) */
+    function drawPiece(cv, n, sheet) { const [rx, ry, rw, rh] = RECT[n]; cv.width = rw + PAD * 2; cv.height = rh + PAD * 2;
+      const g = cv.getContext("2d"); g.translate(PAD - rx, PAD - ry); g.save(); tear(g, n); g.clip(); g.drawImage(sheet, 0, 0); g.restore(); g.strokeStyle = "rgba(248,240,218,.75)"; g.lineWidth = 2.2; if (g.setLineDash) g.setLineDash([2, 1.5, 1, 2.5]); tear(g, n); g.stroke(); if (g.setLineDash) g.setLineDash([]);   // the tear's pale fibres, not an inked edge
+      return cv; }
+    const pieceArt = n => (RECT[n] && typeof document !== "undefined" ? drawPiece(document.createElement("canvas"), n, gSheet(SQ)) : null);
     function pieces() {
       const have = [1, 2, 3].filter(n => me().bag.some(t => t.what === "piece" && t.n === n));
-      frame("pieces", `<p class="cr-note">${have.length === 3 ? "Their torn edges fit only one way." : have.length === 1 ? "One piece of three." : "Two pieces of three."}</p><div class="cr-table"><div class="cr-target"></div>${have.map(n => `<canvas class="cr-piece" data-n="${n}"></canvas>`).join("")}</div>`);
+      frame("pieces", `<p class="cr-note">${have.length === 3 ? "Their torn edges fit only one way. Fit them, then take the map to your own." : have.length === 1 ? "One piece of three. Once all three fit, take them to your map." : "Two pieces of three. Once all three fit, take them to your map."}</p><div class="cr-table"><div class="cr-target"></div>${have.map(n => `<canvas class="cr-piece" data-n="${n}"></canvas>`).join("")}</div>`);
       const tb = el.querySelector(".cr-table"), tg = el.querySelector(".cr-target"), sheet = gSheet(SQ), f = Math.min(1, (tb.clientWidth || 900) / 900);
       tg.style.width = tg.style.height = SQ * f + "px";
-      tb.querySelectorAll(".cr-piece").forEach((cv, k) => { const n = +cv.dataset.n, [rx, ry, rw, rh] = RECT[n]; cv.width = rw + PAD * 2; cv.height = rh + PAD * 2; cv.style.width = cv.width * f + "px";
-        const g = cv.getContext("2d"); g.translate(PAD - rx, PAD - ry); g.save(); tear(g, n); g.clip(); g.drawImage(sheet, 0, 0); g.restore(); g.strokeStyle = "rgba(60,40,20,.55)"; g.lineWidth = 1.4; tear(g, n); g.stroke();
+      tb.querySelectorAll(".cr-piece").forEach((cv, k) => { const n = +cv.dataset.n; drawPiece(cv, n, sheet); cv.style.width = cv.width * f + "px";
         cv.style.left = (4 + k * 22) + "%"; cv.style.top = (6 + (k % 2) * 40) + "%"; cv.style.transform = `rotate(${(k - 1) * 8}deg)`; cv.onpointerdown = e => grabPiece(e, cv, n, tb, tg, f); });
     }
     function grabPiece(e, cv, n, tb, tg, f) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} const r = cv.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; cv.classList.remove("set"); cv.style.transform = "";
       cv.onpointermove = m => { if (!drag) return; const t = tb.getBoundingClientRect(); cv.style.left = (m.clientX - drag.dx - t.left) + "px"; cv.style.top = (m.clientY - drag.dy - t.top) + "px"; };
       cv.onpointerup = () => { cv.onpointermove = cv.onpointerup = null; drag = null; const t = tg.getBoundingClientRect(), c = cv.getBoundingClientRect(), tr = tb.getBoundingClientRect(), [rx, ry] = RECT[n], x = t.left + (rx - PAD) * f, y = t.top + (ry - PAD) * f;
         if (Math.hypot(c.left - x, c.top - y) < 36) { cv.style.left = (x - tr.left) + "px"; cv.style.top = (y - tr.top) + "px"; cv.classList.add("set"); if (H.sound) H.sound("paper-fold"); }
-        const all = tb.querySelectorAll(".cr-piece"); if (all.length === 3 && tb.querySelectorAll(".cr-piece.set").length === 3) H.act("fit", [], ok => { if (ok) { H.say("Three scraps, one map. The red lines cross in one place. But where?", 5); setTimeout(away, 900); } }); };
+        const all = tb.querySelectorAll(".cr-piece"); if (all.length === 3 && tb.querySelectorAll(".cr-piece.set").length === 3) H.act("fit", [], ok => { if (!ok) return; H.say("Three scraps, one map. The red lines cross in one place. But where?", 5);
+          /* not put away by itself any more: the next step is the map, so it says so (Ric, 2026-12-10: "there needs to be a way
+             to click it and take it to your map and see that you can move it") */
+          const n = el.querySelector(".cr-note"); if (n) n.textContent = "Three scraps, one map. Lay it over your map and move it until its tunnels sit on the real ones.";
+          if (!el.querySelector('[data-x="tomap"]')) tb.insertAdjacentHTML("afterend", `<div class="cr-go"><button class="cr-btn first" data-x="tomap">Take it to your map</button></div>`); }); };
     }
     /* The gravediggers' sheet: floor 3 round the crypt as they drew it, wobbling, turned the way they held it, no names,
        and three red lines that cross at the tomb, one on each piece: each man drew his own line on his own third, so no
@@ -305,13 +318,14 @@
       const p = me(), alive = won.alive.includes(p.id), on = won.all.includes(p.id), names = won.all.map(i => esc(W().players[i] && W().players[i].name || "Somebody")).join(", ");
       frame("award", `${lastLetter()}${on ? `<div class="cr-award${alive ? " shim" : ""}"><span class="cr-pic cr-medal" data-pic="crown" role="img" aria-label="The King of Thunes’s battered gold crown, set with stolen jewels."></span><h2>The King's Crown</h2><p>${names}</p><p class="cr-note">${alive ? "You got out with it." : "You were on it. Somebody else got it out."}</p></div>` : ""}`, "Close");
     }
+    // a paper as it is read, by kind: here, and taped in the notebook (draw/notebook.js)
+    const body = q => q.what === "letter" ? letter() : q.what === "confession" ? confession(q) : q.what === "note" ? note(q) : q.what === "slip" ? slip(q) : scrap();
     function paint() {
       if (!open) return; const t = item;
       if (open === "reading") {
         const active = document.activeElement, cell = active && active.dataset && active.dataset.cell, id = active && active.dataset && active.dataset.note;
         readers = readers.map(q => me().bag.find(b => b.id === q.id) || q);
-        const body = q => q.what === "letter" ? letter() : q.what === "confession" ? confession(q) : q.what === "note" ? note(q) : q.what === "slip" ? slip(q) : scrap();
-        frame("reading", `<div class="cr-readers">${readers.map(q => `<section class="cr-reader" aria-label="${esc(paperNames[q.what])}"><h2>${esc(paperNames[q.what])}</h2>${body(q)}</section>`).join("")}</div>`, readers.length > 1 ? "Put both away" : "Back to the backpack");
+        frame("reading", `<div class="cr-readers">${readers.map(q => `<section class="cr-reader" aria-label="${esc(paperNames[q.what])}"><h2>${esc(paperNames[q.what])}</h2>${body(q)}</section>`).join("")}</div>`, readers.length > 1 ? "Put both away" : "Put it away");
         if (cell != null) { const input = [...el.querySelectorAll(`input[data-cell="${cell}"]`)].find(i => i.dataset.note === id); if (input) input.focus(); }
       }
       else if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
@@ -358,7 +372,7 @@
       const start = performance.now(); function stop() { cancelAnimationFrame(id); c.remove(); if (dusting && dusting.c === c) dusting = null; }
       dusting = { c, stop }; id = requestAnimationFrame(step);
     }
-    return { show, read, limit, away, paint, dust, get ids() { return readers.map(t => t.id); }, get count() { return readers.length; }, get showing() { return open; }, sheet: gSheet, shape, rubble };
+    return { show, read, limit, away, paint, dust, paper: t => (paperNames[t.what] ? body(t) : ""), piece: pieceArt, get ids() { return readers.map(t => t.id); }, get count() { return readers.length; }, get showing() { return open; }, sheet: gSheet, shape, rubble };
   }
   /* The floor maps are rows of runs (tools/build-floors.mjs): is a spot open ground? */
   const ROWS = new WeakMap();

@@ -61,7 +61,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   rides the game's connection (`t: "v"`, passed on by the host), but it is never acted, saved or fingerprinted, and
   **nothing in the rules hears a voice** (every copy of the world must come out the same). Of each pair only the lower
   player number offers; the microphone is asked for only when you first talk or choose Always on (`test/voice.test.mjs`).
-- **The page's own memory is never acted or saved:** map pencil marks, unread red dots, the silent
+- **The page's own memory is never acted or saved:** map pencil marks, which papers are unread (their tabs sticking out), the silent
   twins and the `?director` record, per `world.game`.
 - **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from
   every player in a step, or across a whole floor to place anything.** Never let the world depend on
@@ -179,9 +179,16 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Acolyte spawns are switched off** (`MOBS.acolyte.off`, 2026-12-07: "remove the acolytes spawns for now"); keep all their district seats so other residents stay where they are.
 - **Nothing is dragged.** A click takes from a search; everything drops down **Use · Drop · Inspect**
   (no Throw there), **except the Crown's papers, which have no Drop and cannot be put down** (`RULES.fixed`, `putDown`; Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); Inspect never gives a puzzle away. Don't replace the click list with buttons.
-- **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. A letter opens
-  beside the open pack; closing papers goes back to the pack (`body.reading`, `backTo`). Two open
-  items at most.
+- **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. **The notebook opens flat**
+  (`draw/notebook.js`, Ric, 2026-12-09; mockup `docs/mockups/catacombs/notebook.html`, change it first): your notes, then
+  each paper taped in as crown.js draws it, index tabs down the edge, the ribbon to compare two. Its tabs and pages are
+  the page's own; the cipher typed on its page still goes through `act`. Read on a paper showing (or Take it out) reads
+  it beside the open pack; closing papers goes back to the pack (`body.reading`, `backTo`). Two open items at most.
+- **The Cata Guide's monsters** (`draw/guide.js`, mockup `docs/mockups/catacombs/guide.html` runs the same file; Ric,
+  2026-12-09: "only the ones that are active"): a page for every line of `GUIDE` whose monster is not `off: true`; never a
+  second list of who is switched off. Its photographs are `Painter`'s figures, never redrawn. In the pack since 2026-12-10, a
+  fourth book in the sleeve, spine out, right of the sketchbook, sliding out on a hover (`papers.js`, `open === "guide"`); its notes are the page's own, never acted. Every date in its
+  accounts is real, and the red one's page never says he can be hurt (Ric, 2026-12-10).
 - The pack is drawn as a pack (loops, floor, sleeve, side pocket for the flashlight, strap for the
   weapon). The flashlight's place is outside the twelve (`torch`).
 - **Every beam has its own switch** (`p.lamp`, `on`); beams drain on in the pack, not off. Don't make
@@ -216,6 +223,11 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Blood streaks end with the descent, and the appearance preview uses a standing pose of its own** (2026-12-07).
   The cave stops drawing at the surface, so clear the streaks when leaving and entering. Keep the preview independent of the last player's pose.
 - On a screen under 760 px wide or 560 px tall, Settings and Controls replace the menu (`#pause.open`); keep that.
+- **Settings and Controls are words on black, like the menu** (Ric, 2026-12-09, "A" of three in
+  `docs/mockups/catacombs/settings-styles.html`, after paper: "i like the paper for the notebook but i dont like it for te
+  settings. i just dont want the seetings to look ai"): a dotted line from label to value, amounts as ten bars (`barred`),
+  choices as words with the menu's dash on the chosen one (`worded`), On/Off in words, a key as its name. No paper, pills,
+  keycaps, boxes, gradients or glows. The dimmest words (#9c917e) clear 4.5:1 over the lit cave: measure before dimming.
 
 ## Sound (README, "Making and checking sounds")
 

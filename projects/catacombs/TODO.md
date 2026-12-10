@@ -10,6 +10,13 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## The Cata Guide's monsters (2026-12-09)
+
+- [x] **The book for the mobs, only the active ones, looking good and like the notebook** (Ric, 2026-12-09): a mockup
+  running the game's own `draw/guide.js`, `docs/mockups/catacombs/guide.html`. README, "The Cata Guide, the monsters' half".
+- [x] **In the game** (Ric, 2026-12-10: "you can add it to the game"): a fourth book in the pack's sleeve, spine out right of the sketchbook, sliding out on a hover.
+- [ ] **Ask**: a key of its own to open it, the accounts and margin notes in Ric's words, and the items' half.
+
 ## The King left lying (2026-12-08)
 
 - [x] **No King hunt after the crown; inspecting the skeleton is the optional scare** (Ric, 2026-12-08: "I want the final

@@ -377,6 +377,10 @@ confession that's stupid"). The first design had *Louis's piece: found. Three of
   The drawing's tunnels have the gravediggers' own wobble, so matching is by the shape of the junctions, not by
   pixel. A hint that narrows it: the sheet's tunnels run off its top edge in one long straight line, which can only
   be an inspectors' passage.
+- **Taking it to the map** (2026-12-10, Ric: "there needs to be a way to click it and take it to your map and see that
+  you can move it"): once the three fit, the table says so and offers **Take it to your map**, which opens floor 3's map
+  brought close round the sheet, the sheet flashing (more solid, then nearly invisible) until it is first picked up. Using the gravediggers' map from the pack
+  does the same. The pieces' and the map's pack text say where they go.
 - **Then you still have to walk there**, on a floor whose map never shows where you are.
 - **Pack text:** **The gravediggers' map** · *Three scraps, one map. The red lines cross in one place. But where?*
   (The three pieces become one thing; it can be taken apart again.) Once lined up, the crossing stays marked on your

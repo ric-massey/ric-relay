@@ -1,6 +1,9 @@
 // Curated additions for the front door and the terminal's "latest" command.
 // Newest first. Use frontDoor only for a public addition visitors can reach by clicking.
-// A featured link goes to a listed room or a named section inside it.
+// A featured entry belongs to a listed room or a named section inside it (`href`).
+// `play`, when set, is where the front door's card actually goes — straight into
+// the thing itself rather than its room (Ric, 2026-12-10: clicking Catacombs on
+// the front door should start the game, not open the Arcade first).
 // Climbing log updates stay in Last climb on the front door.
 //
 // Per-room banners can still opt in via data-latest-room, data-latest-prefix-own,
@@ -28,6 +31,7 @@ window.RELAY_LATEST = [
     title: "Catacombs",
     description: "Follow the clues to the King’s Crown under Paris with up to four friends.",
     href: "gaming.html#catacombs",
+    play: "projects/catacombs/index.html",
     frontDoor: true,
     preview: { skin: "catacombs", media: { video: "assets/games/catacombs" }, thumb: "assets/games/catacombs.jpg", alt: "A flashlight sweeps the Catacombs title screen’s map" },
   },
@@ -46,6 +50,7 @@ window.RELAY_LATEST = [
     title: "People Sandbox",
     description: "Set the rules for a civilization, then zoom in and watch a village go about its day.",
     href: "exploration.html#people-sandbox",
+    play: "projects/world-builder/index.html",
     frontDoor: true,
     preview: { skin: "people", media: { video: "assets/frontdoor/people" }, thumb: "assets/frontdoor/thumbs/people.jpg", alt: "A wide generated map zooms into a running village" },
   },

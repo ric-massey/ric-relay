@@ -115,12 +115,13 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
 function pack(reduced = true, model = null, extra = {}) {
   const on = {}, saved = [], sounds = [], el = El(), dropped = [], made = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
   const env = { self, document: { createElement: () => { const e = El(); made.push(e); return e; } }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
+  self.document = env.document; self.matchMedia = env.matchMedia; new Function('self', readFileSync(at('draw/notebook.js'), 'utf8'))(self);
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
   const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name), ...extra }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
   const fire = (t, x, y, pointerId = 1) => (on[t] || []).forEach(f => f({ clientX: x, clientY: y, pointerId, pointerType: 'mouse' }));
   P.open('pack'); box.rect = { left: 100, top: 100, right: 500, bottom: 400, width: 400, height: 300 };
   const grab = () => { el.querySelector('.pp-pack').on.pointerdown.forEach(f => f({ button: 0, pointerId: 1, clientX: 200, clientY: 200, target: { closest: s => s === '[data-t]' ? it : null } })); fire('pointermove', 230, 230); };
-  return { saved, sounds, el, P, box, it, fire, grab, dropped, made, ghost: () => it.querySelector('canvas').clone };
+  return { self, saved, sounds, el, P, box, it, fire, grab, dropped, made, ghost: () => it.querySelector('canvas').clone };
 }
 // The niche uses real slots; what it gives is tucked in the notebook, whose tabs drop down Read, Drop and Inspect.
 // Keep the original wall prompt and E action; solving the skull only adds the requested searchable contents.
@@ -148,10 +149,17 @@ function pack(reduced = true, model = null, extra = {}) {
   ok(used.length === 0 && k.P.showing === 'search', 'tapping ordinary inventory while searching leaves it packed');
   const conf = p.bag.find(t => t.what === 'confession'), note = p.bag.find(t => t.what === 'note'), menu = k.el.querySelector('.pp-menu'), look = k.el.querySelector('.pp-look');
   ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.includes(t.what)) }), 'the papers the niche gave are tucked in the notebook, using no place in the pack');
-  k.P.open('notes'); const tucks = k.el.querySelector('.pp-tucks');
-  ok(!tucks.hidden, 'the notebook shows its tucked papers');
+  // the notebook opened flat (draw/notebook.js, 2026-12-09): your notes, then every paper taped in, tabs down its edge
+  k.P.open('notes'); const nb = k.P.notebook, nbEl = k.el.querySelector('.pp-nb'), tabOf = g => k.made.filter(e => e.dataset.g == g).pop(), G = n => String(k.self.CatacombsNotebook.GROUPS.findIndex(x => x.k === n));
+  const nbClick = b => [...nbEl.on.click, ...k.el.on.click].forEach(f => f({ detail: 1, target: { closest: () => b } }));
+  ok(!nbEl.hidden && k.el.querySelector('.pp-book').hidden && nb.state.pages.join() === 'notes,notes,letter0,letter1,confession,note,map', 'the notebook opens flat on your notes, the letter torn across the next spread, and the other papers taped in after, in order: ' + nb.state.pages.join());
+  ok(tabOf(G('confession')) && tabOf(G('note')) && tabOf(G('map')) && tabOf(G('notes')), 'each paper has an index tab');
+  nbClick(tabOf(G('confession'))); ok(nb.state.L === 4 && nb.showing(conf.id), 'a tab turns to its paper');
   click({ tt: conf.id }); ok(!menu.hidden && /Read/.test(menu.innerHTML) && !/Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML), "a Crown paper's tab drops down Read and Inspect, and no Drop (Ric, 2026-12-09: \"you shouldnt be able to drop those type of notes\")");
-  click({ mn: 'use' }); ok(used.join() === conf.id && menu.hidden && k.P.showing === 'notes', 'Read opens it beside the notebook, which stays open');
+  click({ mn: 'use' }); ok(used.join() === conf.id && menu.hidden && k.P.showing === 'notes', 'Read on the paper showing takes it out, to read large beside the notebook, which stays open');
+  nb.hold('L'); nbClick(tabOf(G('map'))); ok(nb.state.hold === 'L' && nb.showing(conf.id) && nb.state.R === 6, 'the ribbon holds a page while another paper comes to the facing page, to compare them');
+  nb.hold('L'); ok(!nb.state.hold, 'and untied, the book is as it was');
+  used.length = 0; k.P.open('pack'); k.P.open('notes'); ok(k.P.notebook.state.L === 6, 'untied, it stays on the paper last brought; and opens again where it was left');
   click({ tt: note.id }); click({ mn: 'look' }); ok(!look.hidden && look.querySelector('h2').textContent === `${w.crown.state.a.men[0].name}'s note`, "Inspect shows it up close with its name, this game's first man's");
   k.P.away(); ok(look.hidden && k.P.showing === 'notes', 'putting away the close-up leaves the notebook open');
   click({ tt: note.id }); click({ mn: 'drop' }); ok(k.dropped.includes(note.id), 'Drop puts a paper down');
@@ -178,10 +186,11 @@ function pack(reduced = true, model = null, extra = {}) {
   k.P.tick(.016, p); ok(k.el.querySelector('.pp-find').querySelector('p').textContent === 'The pack is full.', 'and the search itself says the pack is full');
   room = true; click({ k: '3' }); k.P.tell('Tucked in your notebook.'); k.P.tick(.016, p);
   ok(k.el.querySelector('.pp-find').querySelector('p').textContent === 'Tucked in your notebook.' && p.bag.some(t => t.what === 'scrap'), 'a paper taken from a search says where it went');
-  k.P.open('pack'); const tab = id => k.made.filter(e => e.dataset.tt === id).pop(), scrap = p.bag.find(t => t.what === 'scrap');
-  ok(tab(scrap.id) && tab(scrap.id).className.includes('new') && k.el.querySelector('[data-o="notes"]').cls.has('new'), 'an unread paper is marked on its tab and on the notebook');
-  click({ tt: scrap.id }); click({ mn: 'use' });
-  ok(!tab(scrap.id).className.includes('new'), 'reading it once takes its mark off');
+  k.P.open('pack'); const scrap = p.bag.find(t => t.what === 'scrap'), sg = String(k.self.CatacombsNotebook.GROUPS.findIndex(x => x.k === 'scrap')), tab = () => k.made.filter(e => e.dataset.g == sg).pop();
+  ok(k.el.querySelector('[data-o="notes"]').cls.has('new'), 'an unread paper is marked on the notebook in the pack');
+  k.P.open('notes'); ok(tab() && tab().cls.has('new'), 'and its tab sticks out of the notebook');
+  k.el.querySelector('.pp-nb').on.click.forEach(f => f({ target: { closest: () => tab() } }));
+  ok(!tab().cls.has('new') && !k.el.querySelector('[data-o="notes"]').cls.has('new'), 'turning to it once takes its mark off');
   for (const id of ['b1', 'b2', 'b3']) p.bag.push({ id, what: 'bone' }); k.P.open('pack'); const menu = k.el.querySelector('.pp-menu');
   click({ t: 'b1' }); ok(/Drop all/.test(menu.innerHTML), 'a stack drops down Drop all');
   click({ mn: 'all' }); ok(['b1', 'b2', 'b3'].every(id => k.dropped.includes(id)), 'Drop all puts every one down');
@@ -270,7 +279,7 @@ function pack(reduced = true, model = null, extra = {}) {
   // the pack's words only show on a hover, or on the one thing whose list is open; the map sits at the others' scale (Ric, 2026-12-04)
   // since 2026-12-05 the books stand in the pack's sleeve, drawn like everything else at the one scale (`stand`)
   { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
-    ok(!/body\.touch \.pp-it span\{[^}]*opacity:1/.test(ix) && ix.includes('.pp-it.on span') && pj.includes('bagAt(c, x, y, c.width * K)') && pj.includes('stand(c, x, y, w, "book")'), 'the names in the pack wait for a hover, and the map is drawn at the scale of everything else'); }
+    ok(!/body\.touch \.pp-it span\{[^}]*opacity:1/.test(ix) && ix.includes('.pp-it.on span') && pj.includes('bagAt(c, x, y, c.width * K)') && pj.includes('stand(c, x, y, w, sp ? "book spine" : "book")'), 'the names in the pack wait for a hover, and the map is drawn at the scale of everything else'); }
   { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
   ok(typeof k.P.turn === 'function' && k.P.turn(-1) === false, 'there is no floor before the first');
   k.P.open('choose'); ok(!svg.hidden && k.el.querySelector('.pp-face').src === 'map/sheet.jpg', 'choosing an entrance keeps the original survey and its connections');
@@ -298,8 +307,8 @@ function pack(reduced = true, model = null, extra = {}) {
 {
   const k = pack(true); k.P.open('map'); k.P.tick(2);
   ok(k.sounds.filter(n => n === 'paper-fold').length === 1, 'reduced motion has one immediate rustle instead of delayed phantom folds');
-  k.P.open('notes'); ok(k.sounds.at(-1) === 'book-open' && k.el.querySelector('.pp-book').cls.has('lift'), 'book opening sound and visual lift start together');
-  k.P.away(); ok(k.sounds.at(-1) === 'book-close' && k.el.querySelector('.pp-book').cls.has('out'), 'book closing sound begins with the downward movement');
+  k.P.open('notes'); ok(k.sounds.at(-1) === 'book-open' && k.el.querySelector('.pp-nb').cls.has('lift'), 'book opening sound and visual lift start together');
+  k.P.away(); ok(k.sounds.at(-1) === 'book-close' && k.el.querySelector('.pp-nb').cls.has('out'), 'book closing sound begins with the downward movement');
 }
 // Nothing is dragged into or out of the pack (Ric, 2026-12-04: "This mechanic has been finicky"): no pointer listener on
 // the pack, Drop on the list puts a thing down, and the weapon on its loop drops down the same list.
@@ -357,7 +366,7 @@ function pack(reduced = true, model = null, extra = {}) {
 /* a letter read beside the open pack, and the map, notebook and sketchbook put back into the pack they came out of
    (Ric, 2026-12-03: "letters should open next to the backpack", "when exiting map or scratchpaper it should go to the backpack first") */
 { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
-  ok(pj.includes('openUp(o); backTo = "pack";') && pj.includes('openUp(back)') && pj.includes('["map", "notes", "draw"].includes(open)'), 'the map, notebook and sketchbook taken out of the pack go back into it');
+  ok(pj.includes('openUp(o); backTo = "pack";') && pj.includes('openUp(back)') && pj.includes('["map", "notes", "draw", "guide"].includes(open)'), 'the map, notebook, sketchbook and Cata Guide taken out of the pack go back into it');
   ok(ix.includes('document.body.classList.add("reading")') && ix.includes('body.reading #papers{left:46vw}') && !ix.includes('papers.open(null); if (t.what === "piece")'), 'a letter opens beside the pack, which stays open'); }
 /* the rules' `me` is players[0], the host: a call from a page that leaves the player out asks about the host, which in a
    server showed everybody the host's prompt (Ric, 2026-12-03). Every page-side call names its player. */

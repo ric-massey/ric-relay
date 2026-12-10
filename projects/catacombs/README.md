@@ -84,6 +84,8 @@ test/               the suites .github/checks.mjs runs
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/crown.js` | the crown's screens: the prize menu, the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
+| `draw/notebook.js` | the notebook opened flat: your notes, every paper taped in, index tabs, the ribbon, the page turn |
+| `draw/guide.js` | the Cata Guide's monsters, opened flat like the notebook: a flash photograph of each (the game's own figures) and its printed entry, only those not switched off ("The Cata Guide, the monsters' half") |
 | `draw/aged.js` | old paper: every paper drawn for its size, its own wear, and dirtier the longer you have been down ("Old paper, dirtier the longer you are down") |
 | `draw/graffiti.js` | the writing on walls and the pictures on floors, drawn once into one texture |
 | `draw/closeup.js` | plays a close-up full screen (Full, Still picture or Off) |
@@ -111,7 +113,11 @@ test/               the suites .github/checks.mjs runs
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its
 cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their new look, waiting on
-Ric), `tracing-check.html` and the parked first-person table (`table.js`, `bake-table.py`, `table-play.js`).
+Ric), `tracing-check.html`, the parked first-person table (`table.js`, `bake-table.py`, `table-play.js`) and `notebook.html`
+(the notebook opened flat with index tabs down its edge and the papers taped in, the letter torn across a spread;
+Ric's idea of 2026-12-09, in the game the same day as `draw/notebook.js`; change it there first, then the game)) and `settings-styles.html`
+(three ways to draw Settings side by side; Ric chose A, words on black, on 2026-12-09), and `guide.html` (the Cata
+Guide's monsters; it holds no copy, it runs `draw/guide.js` with the game's rules, figures and paper).
 The [illustrated red one](../../docs/mockups/catacombs/red-one-preview.html) is an unlisted, offline-capable preview
 of the hand and face at the pack; the game plays the same thing (`papers.redOne`).
 
@@ -133,6 +139,7 @@ of the hand and face at the pack; the game plays the same thing (`papers.redOne`
 | `test/director.test.mjs` | HORROR-2: the third man and the Court to their endings (earth, a sou, one blow that never kills), a save in the middle of each, a sign before every start, a hold, a death, two players. About a minute |
 | `test/director.mjs` | a measurement, run by hand and not in the checks: the director against HORROR-2's targets, alone and five together (minutes between starts, time in each state, signs that led somewhere). A few minutes |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
+| `test/guide.test.mjs` | the Cata Guide: a page for every line of GUIDE, none for a monster switched off (`off: true`), a photograph for every page with a line |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
 | `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
 
@@ -875,6 +882,70 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   for it (Ric: "leave it open for when i get one").
 - **The wisp and the one who hums**: as they were.
 - **The Cata Guide**: `GUIDE` in `mobs.js`, a line for each of the cast; the Mare and the Borrowed have none yet.
+
+### The Cata Guide, the monsters' half (2026-12-09, a mockup; not in the pack yet)
+
+Ric: "i want to make the book for the mobs now. only the ones that are active there are a few i turned off. and i want
+the book to look phenominallyy good can be kinda relatable to the notebook". `draw/guide.js`, seen in
+`docs/mockups/catacombs/guide.html`, which runs the same file.
+
+- **It starts shut** (Ric, same day: "remove the tags", "the front of the book should be seen too"): the front board
+  alone, dark green cloth with THE CATA GUIDE stamped in worn gilt in a gilt frame. Clicked, the board swings over on its
+  hinge and lands as the inside of the cover while the book slides across to lie open; the first page's corner (or the
+  left arrow) shuts it again. No tabs: you turn, or use the contents. **A click anywhere on a page turns that way** (Ric,
+  same day): the left page back, the right page on, a phone's page by the half you click; never on the notes, the name
+  line, a contents link, or while choosing text.
+- **The notebook's cousin**: opened flat with the fold and its thread, the same paper (`aged.js`, its own kind
+  `guide`), the same five-strip leaf as it turns, the corners and arrow keys. But printed, not
+  written in: a dark green cloth binding rubbed at the corners, a headband and ribbon, a marbled endpaper worked out a
+  pixel at a time (no picture file), a title page with "This book belongs to", contents across a spread, and a spread
+  for each of the cast in three parts: those who come to you, those who live there, those who come for one.
+- **Each spread**: on the left a flash photograph from above, held in by four photo corners and set a little crooked,
+  captioned with the cast's number as a plate (Pl. LIV); on most, half a metre chalked on the floor for scale, never in
+  the same place twice. On the right the entry: the name, where it is met, its warning (GUIDE's line) in red, a printed
+  account of any length or none, what earlier owners wrote, and ruled lines for your own notes (at least four).
+- **No "Hurt" line, nothing that reads like a game** (Ric, same day: "i dont like the hurt tag", "backstorry for the
+  ones we know", "dont make it seem lika game"): no numbers, rules or symbols.
+- **Made to feel used, not generated** (Ric, 2026-12-10, asked what read as AI-made: "do them"). The accounts are
+  uneven: the swallower's is one line, the Seven's four words, the Choir and the hooded men have none. **Every date in
+  them is real** (the bones from 1786, La Voisin burned in 1680, Guibourg, the Resistance's telephone shelter under
+  Denfert-Rochereau in August 1944, the Breton night washers); the book never invents one to look like history. **Three
+  earlier owners** (`OWNERS`), each in a handwriting, never the book's type: pencil, who writes a lot on a few pages and
+  names friends (Marc, Léa, Tom); blue-black ink, dates, tallies and "cf."; red ballpoint, who argues with the print.
+  Three pages are crowded (the thing, the washerwoman, the operator), most have one note or none. Underlines, rings and
+  arrows are drawn by hand (`rough`), not typed. The book's own history: a bookseller's pencilled "40 F", two earlier
+  names crossed out above yours, "Third printing, with corrections", and an errata slip taped into the contents that the
+  red owner also applied on the wax man's page. The plates vary: one taken out ("lent to Léa"), the White Lady's corner
+  torn off, a second photo of the thing tucked in loose, close-up prints on three only. The cover's gilt is flat and
+  worn off in patches (`wear`), worst where a thumb holds it.
+- **Handwriting faces** (2026-12-10, Ric's yes to downloading them): Reenie Beanie for the pencil, Cedarville Cursive
+  for the ink, Nothing You Could Do for the red, in `fonts/` from Google Fonts' GitHub with their SIL Open Font
+  Licences (`fonts/OFL-ReenieBeanie.txt`, `OFL-CedarvilleCursive.txt`, `OFL-NothingYouCouldDo.txt`). `guide.js` loads
+  them itself, from beside its own script (`HERE`, `FACES`), so the game and the mockup need no `@font-face` of their own.
+- The Mare and the Borrowed stay Unknown, with only handwriting ("I had a photograph here.", "he looks like" crossed out).
+- **Who is in it**: every line of `GUIDE` whose monster is not `off: true` (`listed`; the acolyte and the Ankou today).
+  Turn one back on and its page comes back. Only `true` switches: the buried man's `off` is a distance (2.5 m) and
+  once left him out. `test/guide.test.mjs` holds it.
+- **The photographs are the game's figures** (`Painter`, the mockup's code): posed, laid on the floor they live on
+  (stone, grit, the bone rooms, the bunkers' concrete, water) and lit by a flash from above, then printed with a white
+  border, grain and the sheen of an old print. Nothing is redrawn. The swallower is its clean floor, the wisp a light
+  down a tunnel, the Seven a ball ("Don't touch."); the one who hums has no photograph ("Heard, never seen."), and the
+  Mare and the Borrowed, with no line, print **Unknown.** over an empty pair of photo corners.
+- **Writing**: the accounts, localities and margin notes are Claude's drafts, waiting on Ric's words, as GUIDE's
+  lines were. What you write (and your name on the title page) is the page's own, never acted or saved.
+- **In the game** (Ric, 2026-12-10: "I like it you can add it to the game"): a fourth book in the pack's sleeve, to
+  the right of the sketchbook with only its green cloth spine showing (`pics.guide` in `papers.js`; Ric, 2026-12-10: "to
+  the right of the sketchbook and your seeing the spine of the book. And when you hover it it slides out a bit"). Pointed
+  at, it slides a fifth of its height out of the sleeve (`.pp-thing.spine.up`), and its button is wider than the spine. It is shoved in 2 px from the sketchbook rather than spaced like the others
+  (a bookmark slip out of its top was tried and taken out, 2026-12-10, Ric: "I don't like that little paper"). Clicked, it comes out shut,
+  front first (`papers.js` makes it afresh each time); click the cover, then a page or the arrow keys to turn, Esc or
+  "Back to the pack" to put it away. Like the notebook it counts as reading (`p.paper` is `"guide"`, through `act`, so
+  the red one may go through your pack while you read). What you write in it is this browser's own, kept with the
+  notebook's (`catacombs:notebook`, `guide`), never acted or saved. The dead keep it and the swallower never takes it
+  (`RULES.kept`, `keep`), as the other books.
+- **The red one's page says nothing about hurting him** (Ric, 2026-12-10: "don't say anything about hurting the red
+  one"), though a blow does send him off. Keep it so.
+- **Not yet**: the items' half.
 
 The new sounds (an acolyte crying, the wire cut, the Lady's scream and steps, the Mare riding and shattering, the
 Choir louder, inside the swallower) are cues with no recording yet: their places are in `sounds/sounds.js`.
@@ -1735,6 +1806,19 @@ a phone showed the menu list and the settings far below it, and on its side bare
 the pills Ric picked on 2026-12-03 ("I don't really like the square boxes"): a dark track with the chosen one lit; a
 key is a keycap; the checkbox and the dropdown match them.
 
+**Words on black since 2026-12-09.** Asked how much of the game looked AI-made, the dark web form (smooth sliders, the
+browser's own dropdowns, glossy pills) was one answer. Ric first chose "Paper, like the notebook", and the same day, with
+the notebook opened flat, changed his mind: "i like the paper for the notebook but i dont like it for te settings. i just
+dont want the seetings to look ai". Of three ways mocked up in `docs/mockups/catacombs/settings-styles.html` (words on
+black like the menu, chalk on the wall, the game's own pixels) he chose the first. Settings and Controls are now the
+menu carried on: each label runs to its value along a dotted line; an amount is ten thin bars lit as far as it is set
+(`barred` keeps the count, the slider itself still there and not drawn); a choice of a few is its words, the chosen one
+in full ink with the menu's dash before it (`worded` turns the two dropdowns into words, the `<select>` kept hidden as
+the one place the value lives; the Controls' pills and tabs the same); a switch says On or Off; a button is its word
+with an arrow; a key is its name, dotted underneath. Under 620 px wide the words sit on their own line under the label.
+The dimmest words (#9c917e) clear 4.5:1 even over the brightest lit cave behind the menu (4.89, measured). A letter read beside the notebook closes with **Put it away** (before,
+it said "Back to the backpack" beside the notebook's own "Back to the pack").
+
 **Controls has four tabs**, the ones KONDRITE's settings page has (`projects/kondrite/game/controls.js`, `input.js`),
 built in this page's type and dark rather than on a canvas. It opens on Touch on a touch screen and Keys elsewhere.
 
@@ -1918,7 +2002,9 @@ On a phone the light over the papers stays in their middle and does not move (Ri
 
 When the ground changes, run `node projects/catacombs/tools/build-floors.mjs`, then `python projects/catacombs/tools/build-map-images.py` from an environment with Pillow installed. `python projects/catacombs/tools/build-map-images.py --check` checks the baked output without replacing it. Pillow is only for this offline command (as with the site's share-card builder); it is not needed to play or to run the Node tests.
 
-A letter (the archivist's, the confession, Jacques's note, the scrap) opens **beside the open pack** (Ric, 2026-12-03: "letters should open next to the backpack"). **Papers are tucked in the notebook since 2026-12-04** (Ric: "Any papers go in the notebook. They shouldn't take up space in your backpack anyway"), which supersedes the plain-text Papers choices above the backpack from earlier that day. The letters, the confession, Jacques's note, the scrap, the gravediggers' map, the map pieces and the pages torn out of the sketchbook (`RULES.tucked` in core.js) take none of the pack's twelve places and are not drawn in the pack; the Notebook says how many it holds ("Notebook (3 papers)"). Opening the notebook (one click, no list) shows them as paper tabs sticking up from its top edge. A tab drops down **Read · Drop · Inspect** under it: Read opens it beside the notebook, which stays open (two papers at once still hide the rest, and one close puts both away); **putting a paper away, or both, opens the pack again** (2026-12-05: "Closing papers should go to the backpack first. Not close the backpack"), from the notebook as from the pack; Drop lays it at your feet for anybody to pick up, crown papers included (Ric: "Yes, any paper"); Inspect is below. **Visible browser scrollbars are hidden** on the reading panes (Ric, same day: "what is this scroll wheel"); mouse-wheel and touch scrolling still reach the full text. Opening a map, notebook, sketchbook or torn-out page also uses the second place, keeping the first note. **The map, notebook and sketchbook taken out of the pack go back into it** when put away; opened by a shortcut they close as before (`backTo` in papers.js). A torn-out page read from the notebook goes back to the notebook. The crown and torn map pieces open on their own. The map in a half-screen is placed and zoomed in the papers' own box, not the window. Jacques's cipher opens directly on its symbols and writing spaces; the descriptive sentence above it has been removed.
+A letter (the archivist's, the confession, Jacques's note, the scrap) opens **beside the open pack** (Ric, 2026-12-03: "letters should open next to the backpack"). **Papers are tucked in the notebook since 2026-12-04** (Ric: "Any papers go in the notebook. They shouldn't take up space in your backpack anyway"), which supersedes the plain-text Papers choices above the backpack from earlier that day. The letters, the confession, Jacques's note, the scrap, the gravediggers' map, the map pieces and the pages torn out of the sketchbook (`RULES.tucked` in core.js) take none of the pack's twelve places and are not drawn in the pack; the Notebook says how many it holds ("Notebook (3 papers)"). **The notebook opens flat** (`draw/notebook.js`, Ric, 2026-12-09: "tabs on the side like index labels", "when you click one of the tabs it flips to the page that your note is on", "if its larger than a page then its ripped and put on both pages"; then "put it in the game"). Two pages of your own notes come first (both kept in this browser, `catacombs:notebook`'s `text` and `more`; the Borrowed still types on the first), then every paper taped in, one to a page, in a fixed order: the archivist's letter torn between two paragraphs across pages 3 and 4 (aged.js's `letterTop`/`letterFoot`), the confession, Jacques's note (its cipher typed straight onto the page, through `act` as before), the poem, the map (the pieces as they tear, with **Fit them together**, or the gravediggers' map with **Lay it over your map**), the Borrowed's note and the pages torn from the sketchbook. Each paper is drawn by crown.js's own `body` (`screens.paper`), so it reads the same as anywhere else. An index tab down the fore-edge for each turns the leaf to it (five hinged strips, so it bends; reduced motion and phones swap pages instead); the corners and the arrow keys turn one at a time. **Comparing**: tie the ribbon on a page, then pick another tab, and that paper comes to the facing page; untie it and the book stays on the last one brought. A narrow screen shows one page at a time and stacks the two held. The tab of a paper already showing drops down **Read · Drop · Inspect** as the old tabs did (no Drop for `RULES.fixed`); there, and with **Take it out** under each paper, Read takes the paper out to read it large beside the notebook, which stays open, as every paper was read before. The notebook opens where it was left, or at a paper read from the pack's list.
+
+Before 2026-12-09: Opening the notebook (one click, no list) shows them as paper tabs sticking up from its top edge. A tab drops down **Read · Drop · Inspect** under it: Read opens it beside the notebook, which stays open (two papers at once still hide the rest, and one close puts both away); **putting a paper away, or both, opens the pack again** (2026-12-05: "Closing papers should go to the backpack first. Not close the backpack"), from the notebook as from the pack; Drop lays it at your feet for anybody to pick up, crown papers included (Ric: "Yes, any paper"); Inspect is below. **Visible browser scrollbars are hidden** on the reading panes (Ric, same day: "what is this scroll wheel"); mouse-wheel and touch scrolling still reach the full text. Opening a map, notebook, sketchbook or torn-out page also uses the second place, keeping the first note. **The map, notebook and sketchbook taken out of the pack go back into it** when put away; opened by a shortcut they close as before (`backTo` in papers.js). A torn-out page read from the notebook goes back to the notebook. The crown and torn map pieces open on their own. The map in a half-screen is placed and zoomed in the papers' own box, not the window. Jacques's cipher opens directly on its symbols and writing spaces; the descriptive sentence above it has been removed.
 
 **What you can do with a thing drops down under it** (Ric, 2026-12-04: "almost like a dropdown", "Just use, drop, inspect", "No throwing tho"). One click on anything in the pack opens a short list in the game's plain lettering on the dark: **Use** (only where it has a use from the pack: the lights, batteries, matches, the kit, chalk, the cross, the crown), **Drop** (puts it down at your feet) and **Inspect**; a click elsewhere or Escape closes it. Bones, skulls, tins and bottles have no Use there: T still throws them. **Inspect** shows the thing up close over the backpack, in its own pixels scaled up, with its name, how much is left and a plain sentence about what it is (`DESC` in papers.js), which never says what it is for in a puzzle (Ric: "Your backpack is your inventory. If your inspecting something then it tells you a bit about it and shows it up close over ur backpack"). The pack's hover labels no longer catch the pointer, so a label over the row above cannot take its click. **No words show in the pack until you hover** (2026-12-04, Ric: "I hate the words make it so you have to hover to see what the words are in the backpack"): a touch screen no longer shows every name all the time; there a thing says its name only while its list is open (`.pp-it.on`), and the pack opening with B does not light the first name either. **The map is no bigger than the rest** (same day, Ric: "Make the map in the backpack smaller please. And give it a slot too"): it was drawn across a third of the pack's top; now it is at the scale of the things in its places, in a place of its own beside the notebook and sketchbook. It still takes none of the twelve places, as before. `test/page.test.mjs` holds both. **Nothing is dragged into or out of the pack** (Ric, 2026-12-04: "remove dragging to put items in backpack and make it so you can't drag them to drop them. This mechanic has been finicky"): a click takes what a search turned up, Drop on the list puts a thing down, and the weapon on its loop is a button with Drop and Inspect.
 
@@ -1933,7 +2019,7 @@ it feel more like a backpack and less of an inventory". Drawn first in `docs/moc
 when he said "Push it". Everything has the place a real pack would give it (`fill` in papers.js):
 
 - **The sleeve at the back.** The map, notebook and sketchbook stand in it, their tops showing above its front; the
-  notebook's red dot sits on its top. A click opens them, as before.
+  notebook shows a corner of paper sticking out of its top while a paper in it is unread. A click opens them, as before.
 - **Six elastic loops** hold small things upright, turned head up if they are long: chalk, batteries (Ric: "Batteries can
   go on a loop they are pretty important"), matches, candles, bones, a cross, tins, bottles, a cup, a totem, rounds, a
   knife, a spare flashlight (`SMALL`).
@@ -1958,11 +2044,19 @@ my people. I want to age them up make them look more like real paper", and on th
 (`docs/mockups/catacombs/papers.html`): "It would be cool if it aged the longer your in the catacombs. Fully dirty at
 3hrs". So every paper is drawn, not filled with a flat colour (`draw/aged.js`):
 
-- **Each paper is old in its own way** (`KINDS`): Garnier's letter is good paper folded in three for the envelope, a ring
-  where a glass stood; the confession is cheaper paper folded in four for the notebook, copied in blue-black; Jacques's
+- **Each paper is old in its own way** (`KINDS`): Garnier's letter is good paper folded in three for the envelope; the confession is cheaper paper folded in four for the notebook, copied in blue-black; Jacques's
   note and the gravediggers' map are the oldest things you carry, brown, damp at a corner, chipped; the scrap is torn
   on two sides with a pale rim of fibres along the tears; the Borrowed's note is pencil on a ruled page torn from a
   notebook; the prize cards are slips with a dog-ear; your notebook and sketchbook are new.
+- **Each is its own stock, and ages from its edges in** (2026-12-09, Ric: "Fix all of it", after a look at what read as
+  AI-made). Every paper had been one orange "treasure map" brown, cloudy across the middle, and the letter carried a
+  coffee ring: the look an image generator gives "old paper". So each kind has the colour that paper goes with age
+  (`brown`): Garnier's letter stays nearly white, the confession yellows, Jacques's damp note goes grey-green, the scrap
+  grey, the 1786 map umber. The body is nearly even, and the browning sits at the edges. The clouds were a bug: the
+  shadow that browns the edges was drawn with its frame's hole on the paper itself, so it covered the whole sheet, and
+  the break-up meant for the edge made clouds of it (fixed the same day, with its offset and blur scaled for screens
+  that draw more than one pixel to a point). No glass ring any more. A torn side wanders and jags rather than waving,
+  with single fibres standing out of its pale rim, and the map pieces tear the same way (`walk` in `draw/crown.js`).
 - **The catacombs make them dirtier** with the time you have been down (`dirtOf`: from `inAt`, 0 going in, 1 at
   three hours, 0 on the surface): more browning, grime smeared on, thumbprints where a paper is held, limestone dust
   and grit, a damp tide line, mud late on, nicks in the edge, the folds grubbier, the ink fading in patches. Garnier's
@@ -1973,8 +2067,8 @@ my people. I want to age them up make them look more like real paper", and on th
 - **Drawn only when something changes**: as a paper is shown, and again when the dirt has moved a step (five minutes,
   `STEPS`); a check every 15 seconds catches a paper left open. A letter is about 25 ms to draw on this desktop.
 - **The words are in the paper**: the ink multiplies into it and has browned, as iron-gall ink does. The light's dark is
-  masked to the paper's own outline (`--shape`), so a chipped corner is not a dark box. The notebook's tabs get half
-  the dirt, because a tab has to be read to be found.
+  masked to the paper's own outline (`--shape`), so a chipped corner is not a dark box. The notebook's pages are
+  its "book" paper and the papers taped in carry the dirt as they would anywhere (`papers.age()`, from `ageAll`).
 - Canvas 2D only, no `filter` on a canvas (iPhone Safari ignores it). It reads the world and never writes it, and its
   randomness is its own, so multiplayer is untouched.
 - Not aged: the carried floor maps (baked pictures, and Ric found the map laggy before) and the close-up pictures in the
@@ -1994,8 +2088,9 @@ minimal is important to me"). Nothing new is on screen until it has something to
   as Inspect does in the pack. A held finger does not also take it.
 - **A stack drops all at once**: a place holding more than one (bones ×3, batteries) drops down **Drop all** under Drop.
   A thing on its own, matches and rounds (one box, one count) do not.
-- **Papers not read yet carry a mark**: a small dot of the red ink on the paper's tab, and on the notebook in the pack
-  while any paper in it is unread, until the paper is read once. Like the pencil on the map it is the page's own memory
+- **Papers not read yet stand out**: the paper's index tab sticks out further from the notebook's edge, and goes back
+  in line once its page has been open (before 2026-12-09, the tab stood taller out of the top); the notebook in the pack shows a corner of paper sticking out of it while any paper in it is unread
+  (Ric, 2026-12-09, in place of a red dot, which read as a phone's notification). Like the pencil on the map it is the page's own memory
   for this game (`world.game`) and goes through no `act`. The letter and the confession read before going in carry none.
 - **A paper picked up says where it went**: "Tucked in your notebook." under a search's slots, or "You pick it up and
   tuck it in your notebook." off the floor, since papers are never drawn in the pack.

@@ -64,8 +64,13 @@ assert.ok(html.indexOf('<script src="draw/aged.js">') > 0 && html.indexOf('<scri
 for (const k of ['letter', 'conf', 'note', 'scrap', 'slip', 'card']) assert.ok(crown.includes(`data-paper="${k}"`), 'the ' + k + ' is marked as its kind of paper');
 assert.ok(crown.includes('data-fresh="1"'), "Garnier's last letter is fresh: it came after you came up");
 assert.ok(/Ag\.sheet\("gmap"/.test(crown), "the gravediggers' map and its pieces are on old paper");
-for (const s of ['Aged.dress(el, el.dataset.paper', 'Aged.dress(nb, "book"', 'Aged.backdrop(cv, "book"', 'Aged.dress(b, k,', 'ageSoon(); every();']) assert.ok(html.includes(s), 'the page dresses: ' + s);
+for (const s of ['Aged.dress(el, el.dataset.paper', 'Aged.backdrop(cv, "book"', 'papers.age()', 'ageSoon(); every();']) assert.ok(html.includes(s), 'the page dresses: ' + s);
+// the notebook opened flat (draw/notebook.js, 2026-12-09) dresses its own pages and every paper taped in them
+const nbjs = readFileSync(new URL('../draw/notebook.js', import.meta.url), 'utf8');
+for (const s of ['Aged.dress(el, "book"', 'Aged.dress(t, t.dataset.paper']) assert.ok(nbjs.includes(s), 'the notebook dresses: ' + s);
+for (const k of ['letterTop', 'letterFoot']) assert.ok(A.KINDS[k] && A.KINDS[k].torn, 'the letter torn in two is a kind of its own: ' + k);
 assert.ok(html.includes('.cr-paper.aged::after{-webkit-mask:var(--shape)'), "the light's dark is masked to the paper's own outline");
-for (const k of ['letter', 'confession', 'note', 'scrap', 'slip', 'gmap', 'piece', 'page']) assert.ok(new RegExp(`\\b${k}: "`).test(html.slice(html.indexOf('const TUCKED'))), 'a tab for every tucked paper: ' + k);
+{ const groups = nbjs.slice(nbjs.indexOf('const GROUPS'), nbjs.indexOf('const N ='));
+  for (const k of ['letter', 'confession', 'note', 'scrap', 'slip', 'gmap', 'piece', 'page']) assert.ok(groups.includes(`"${k}"`), 'a tab for every tucked paper: ' + k); }
 assert.ok(!/\bfilter\s*=/.test(read('draw/aged.js')), 'no canvas filter (iPhone Safari ignores it)');
 console.log('aged paper: clean going in, fully dirty at three hours, marks only added, every paper dressed');
