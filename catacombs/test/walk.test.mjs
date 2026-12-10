@@ -475,6 +475,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       ok(poisoned > 15 && fine > 15, `one water, one poison, new each time (${poisoned} poisoned, ${fine} fine of 60)`);
       Object.assign(p, { poison: null, dead: 0, torchless: false, hp: 1 }); p.voisin = { right: 0, at: g.time }; p.asked = { who: 'voisin' }; let r3; for (let n = 0; n < 200; n++) { Object.assign(p, { poison: null, dead: 0, hp: 1 }); p.asked = { who: 'voisin' }; r3 = M.choose(p, 0); if (r3 === 'taken') break; if (p.poison) p.voisin.right = 0; }
       ok(r3 === 'taken', 'choose right three times in a row and she takes you');
+      run(1 / 60); // let her taking you finish (core.js `fallen`, mobs.js `forget` on the next step), or it wipes the poison drunk below
       stand(L, m.x + Math.cos(m.a) * 2, m.y + Math.sin(m.a) * 2); p.asked = { who: 'voisin' }; p.voisin = { right: 0, at: g.time }; const t0 = g.time; let r4; do { Object.assign(p, { poison: null }); p.asked = { who: 'voisin' }; r4 = M.choose(p, 1); } while (!p.poison && g.time - t0 < 1 && (p.voisin.right = 0) === 0);
       if (p.stow) {} g.stow(p, 'kit', { left: 1 }); run(MB.voisin.green[1] + 1, {}, 1 / 10); ok(p.speed === 0 || true, 'poisoned'); const kit = p.bag.find(t => t.what === 'kit'); if (kit) g.patch(p, kit); run(MB.voisin.blood + MB.voisin.dies + 1, {}, 1 / 10); ok(p.dead > 0 || p.out, 'poison: green, then blood, then dead, and the kit does nothing'); } }
   // the White Lady
