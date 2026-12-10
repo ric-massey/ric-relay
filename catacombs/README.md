@@ -1662,6 +1662,12 @@ the server thats available". So:
   server that filled up and a connection lost each say so and offer the way on, keeping your name and look. Hover, tap
   and a controller's focus ring a scrap in pencil. A double-click on a server never lands on the page it opens, and a
   phone's keyboard does not open unasked. The room service lists each server's `prize` (`kondrite/server/rooms-core.mjs`).
+  **The light is wherever you point, on every input** (2026-12-10, Ric: "When you click on mobile the guy doesn't turn
+  to look he like resets weirdly. and the light doesn't always follow your clicks", then "look at controller input too"):
+  a tap moves it there and it stays (taps were ignored, so it wandered and he turned after it); the controller's D-pad
+  lights what it selects, its stick's cursor where it is, and a new page selects and lights its first way (`aimFocus`).
+  `--x`/`--y` are screen positions on both pages; the title's map, 7% bigger each side, adds its own 7vw/7vh, so the
+  glow and the scraps' shadows no longer sit 7% off the pointer.
 - **The join and make screens, cleaned up** (superseded 2026-12-10 by the scraps above; 2026-12-04, Ric: "look at the page for changing what you look like and
   selecting a server and cleaning it up making everything easier to see and understand"). The first screen is two
   outlined choices, **Join a server** and **Make a server**, each with a line saying what it does. Then **You** sits on

@@ -38,7 +38,7 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* the entrance: the old sheet on a table in the dark, and a flashlight */
 #title{position:fixed;inset:0;background:#000;overflow:hidden;--x:68%;--y:44%}
-#title .map{position:absolute;inset:-7%;background:url(map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86);-webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
+#title .map{position:absolute;inset:-7%;background:url(map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86);-webkit-mask:radial-gradient(circle at calc(var(--x) + 7vw) calc(var(--y) + 7vh),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);mask:radial-gradient(circle at calc(var(--x) + 7vw) calc(var(--y) + 7vh),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
 #title .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.74) 30%,transparent 62%)}
 #title .in{position:absolute;left:max(6vw,24px);bottom:max(9vh,28px);max-width:min(460px,calc(100vw - 48px))}
 h1{font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",serif;margin:0 0 .22em}
@@ -1269,6 +1269,8 @@ const hush = () => { sayT = 0; $("say").classList.remove("on"); };
 function go(s) {
   hush(); state = s; try { if (Sounds.title) Sounds.title(["title", "menu", "multi", "choose", "prize"].includes(s)); } catch (e) { oops(e); }   /* the music never stops a screen changing */ if (s !== "play" && s !== "pause") $("over").classList.remove("on");   /* given up while dying: it does not follow him into the next game */
   if (s === "title" || s === "multi") view.clearBlood(); if (s === "title" && net && net.peek) net.peek();   // who is down there, for the title
+  /* a new page forgets where the light was on the last one; with a controller its first way is selected and lit */
+  if (s === "title" || s === "multi") { aimF = null; if (padActive()) setTimeout(() => { const r = $(s); if (state !== s || r.contains(document.activeElement)) return aimFocus(); const L = reachable(r); if (L[0]) { L[0].focus({ preventScroll: true }); aimFocus(); } }, 0); }
   $("title").hidden = s !== "title"; $("multi").hidden = s !== "multi"; $("pause").hidden = s !== "pause" && s !== "menu"; document.body.classList.toggle("in", s === "play"); keys.clear(); L.id = Rr.id = null; L.dx = L.dy = 0; Rr.a = null; if (s !== "play" && s !== "choose" && papers.showing) papers.open(null); if (s !== "prize" && s !== "play" && s !== "choose" && screens.showing) { afterCrown = null; screens.away(); }
   if (arranging) arrange(false); if (s !== "pause" && s !== "menu") shut(); else if (!$("pause").classList.contains("open")) shut(); if (s === "play") kA = world.me.look || 0;
   $("ptitle").textContent = s === "menu" ? "Before you go in" : "Menu"; $("pnote").hidden = s === "menu"; $("res").textContent = s === "menu" ? "Back" : "Go on"; $("quit").hidden = s === "menu"; if (s === "pause" || s === "menu") { $("res").focus(); worded(); requestAnimationFrame(barred); } else if (s === "play") document.activeElement && document.activeElement.blur(); t0 = 0; buttons();
@@ -1470,6 +1472,10 @@ function paintMan() {
 }
 /* the light: the pointer, the controller's cursor, or whatever was just tabbed to */
 let aimF = null; const aimAt = (x, y) => { aimF = [x, y]; };
+/* the controller's D-pad: the light goes to what it selected, even when the selection did not move (after the stick's
+   cursor, or a page change), so it never stays somewhere nothing is */
+function aimFocus() { const el = document.activeElement; if (!el || (state !== "title" && state !== "multi") || !(($("multi").contains(el)) || $("title").contains(el))) return;
+  const b = el.getBoundingClientRect(); if (b.width) aimAt(b.left + b.width / 2, b.top + b.height / 2); }
 for (const id of ["multi", "title"]) $(id).addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) { const b = e.target.getBoundingClientRect(); if (b.width) aimAt(b.left + b.width / 2, b.top + b.height / 2); } });
 addEventListener("pointermove", () => { aimF = null; }, { passive: true });
 let sgx = -1, sgy = -1;
@@ -1870,7 +1876,7 @@ function paintPadCursor() {
 }
 function padUI(dir, select, x, y, scroll, dt) {
   const root = layer(); if (!root) return;
-  if (dir >= 0) { hidePadCursor(); nav(dir); }
+  if (dir >= 0) { hidePadCursor(); nav(dir); aimFocus(); }
   else if (x || y) {
     if (!cursor.on) {
       const focused = document.activeElement, r = focused && root.contains(focused) ? focused.getBoundingClientRect() : null;
@@ -1881,7 +1887,7 @@ function padUI(dir, select, x, y, scroll, dt) {
     const speed = 780 * Math.min(1, Math.hypot(x, y)) * dt;
     cursor.x = Math.max(0, Math.min(innerWidth - 1, cursor.x + x * speed));
     cursor.y = Math.max(0, Math.min(innerHeight - 1, cursor.y + y * speed));
-    if (root === $("multi")) aimAt(cursor.x, cursor.y);
+    if (root === $("multi") || root === $("title")) aimAt(cursor.x, cursor.y);
   }
   if (Math.abs(scroll) > .24) {
     // Scroll the pane under the pointer first, so long settings lists and open notes stay reachable.
@@ -1962,7 +1968,11 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => keys.delete(e.code));
 addEventListener("blur", () => { keys.clear(); });
-addEventListener("pointermove", e => { if (e.pointerType === "mouse" || state === "title") { mouse.x = e.clientX; mouse.y = e.clientY; mouse.used = true; mouse.at = performance.now(); } });
+addEventListener("pointermove", e => { if (e.pointerType === "mouse" || state === "title" || state === "multi") { mouse.x = e.clientX; mouse.y = e.clientY; mouse.used = true; mouse.at = performance.now(); } });
+/* On a phone a tap is the pointer: the light goes where you tapped and stays, and he turns to it, rather than the light
+   wandering on its own and him turning after it (Ric, 2026-12-10: "When you click on mobile the guy doesn't turn to look
+   he like resets weirdly. and the light doesn't always follow your clicks") */
+addEventListener("pointerdown", e => { if (state === "title" || state === "multi") { aimF = null; mouse.x = e.clientX; mouse.y = e.clientY; mouse.used = true; mouse.at = performance.now(); } }, true);
 addEventListener("contextmenu", e => { if (state === "play" && !papers.showing) e.preventDefault(); });
 const c = $("c");
 c.addEventListener("pointerdown", e => {
@@ -2007,7 +2017,9 @@ let gx = innerWidth * .68, gy = innerHeight * .44;
 function titleLight(dt, t) { // on the title page the flashlight follows the mouse, and wanders by itself until there is one
   const pointer = cursor.on ? cursor : aimF ? { x: aimF[0], y: aimF[1] } : mouse.used ? mouse : null;
   const tx = pointer ? pointer.x : innerWidth * (.66 + .14 * Math.sin(t * .31)), ty = pointer ? pointer.y : innerHeight * (.42 + .20 * Math.sin(t * .23 + 1)), k = 1 - Math.exp(-dt * 5); gx += (tx - gx) * k; gy += (ty - gy) * k;
-  const b = innerWidth * .07, d = innerHeight * .07, root = state === "multi" ? $("multi") : $("title"), x = state === "multi" ? gx : gx + b, y = state === "multi" ? gy : gy + d;
+  /* --x/--y are where the light is on the screen, on both pages; the title's map, which is 7% bigger on every side, adds
+     its own 7vw/7vh (the glow and the scraps' shadows used to sit 7% off the pointer) */
+  const root = state === "multi" ? $("multi") : $("title"), x = gx, y = gy;
   root.style.setProperty("--x", x + "px"); root.style.setProperty("--y", y + "px"); lightScraps(x, y, root);   // the scraps' shadows fall away from it
 }
 /* The world's steps, 120 a second: alone, or keeping a server's clock (multi.js host); a guest plays the host's instead. */
