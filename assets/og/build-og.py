@@ -48,6 +48,16 @@ F_TITLE = FONTS / "arialbd.ttf"
 F_BODY = FONTS / "arial.ttf"
 F_MONO = FONTS / "consolab.ttf"
 
+# A game with lettering of its own keeps it on its card (frontdoor.md: match the lettering to the
+# app shown, with its local fonts). Catacombs' title is UnifrakturMaguntia and its words Jacques
+# Francois (Ric, 2026-12-10, of the first card in Arial: "Font isn't right").
+# slug: (title font, title size, line font, line size, kicker font, title colour)
+LETTERING = {
+    "catacombs": (REPO / "catacombs/fonts/UnifrakturMaguntia-Book.ttf", 92,
+                  REPO / "catacombs/fonts/JacquesFrancois-Regular.ttf", 27,
+                  REPO / "catacombs/fonts/JacquesFrancois-Regular.ttf", (233, 223, 200)),
+}
+
 # slug, page, art (or None), accent, kicker, title, line
 CARDS = [
     # Findable since 2026-12-10 (Ric: "I want it findable"); the cover is the title screen's flashlight sweep.
@@ -170,23 +180,27 @@ def card(slug, page, art, accent, kicker, title, line):
         d.line([(0, y), (W, y)], fill=(0, 0, 0, int((10 if art else 30) + 205 * k)))
 
     c = hexcol(accent)
-    f_kick = ImageFont.truetype(str(F_MONO), 21)
-    f_title = ImageFont.truetype(str(F_TITLE), 68)
-    f_line = ImageFont.truetype(str(F_BODY), 29)
+    own = LETTERING.get(slug)
+    f_kick = ImageFont.truetype(str(own[4] if own else F_MONO), 21)
+    f_title = ImageFont.truetype(str(own[0] if own else F_TITLE), own[1] if own else 68)
+    f_line = ImageFont.truetype(str(own[2] if own else F_BODY), own[3] if own else 29)
     f_foot = ImageFont.truetype(str(F_MONO), 20)
+    t_fill = own[5] if own else (255, 255, 255)
+    t_step = int((own[1] if own else 68) * 1.12)
 
     x, pad = 72, 72
     # the accent rule, which is the only thing every card shares in colour
-    d.rectangle([x, H - pad - 232, x + 64, H - pad - 228], fill=c)
+    lift = t_step - 76  # a taller title pushes the whole block up, so nothing reaches the footer
+    d.rectangle([x, H - pad - 232 - lift, x + 64, H - pad - 228 - lift], fill=c)
 
-    y = H - pad - 206
+    y = H - pad - 206 - lift
     d.text((x, y), kicker, font=f_kick, fill=c)
     y += 38
 
     tl = wrap(d, title, f_title, W - x - pad)
     for t in tl[:2]:
-        d.text((x, y), t, font=f_title, fill=(255, 255, 255))
-        y += 76
+        d.text((x, y), t, font=f_title, fill=t_fill)
+        y += t_step
     y += 4
 
     for t in wrap(d, line, f_line, W - x - pad)[:2]:
