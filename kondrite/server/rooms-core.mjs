@@ -221,7 +221,8 @@ async function readBody(request) {
 export function createRooms(config = {}) {
   /* id → { host: the owner's key, seen: last heartbeat, joins: Map(id → join),
             name: the host player's name, title: what the room is called,
-            pass: null or { salt, hash }, players, max,
+            pass: null or { salt, hash }, players, max, prize: a label the game
+            gives what the room is after (Catacombs: which prize), or "",
             listed: whether it belongs in the public list,
             fails: wrong-password counter }                                  */
   const rooms = new Map();
@@ -339,7 +340,10 @@ export function createRooms(config = {}) {
           mode: room.mode || "survival",
           players: room.players || 1,
           max: room.max || 5,
-          locked: !!room.pass
+          locked: !!room.pass,
+          // what the room is after, a label like the mode (Catacombs' prize: Ric, 2026-12-10, "They should choose
+          // which item they are chasing. And it should show on the server list which item"); "" when it has none
+          prize: room.prize || ""
         });
       }
       return send(200, { ok: true, rooms: open }, allowedOrigin);
@@ -383,6 +387,7 @@ export function createRooms(config = {}) {
       if (typeof body.mode === "string" && /^[a-z]{1,16}$/.test(body.mode)) {
         room.mode = body.mode;
       }
+      if (typeof body.prize === "string" && /^[a-z]{0,16}$/.test(body.prize)) room.prize = body.prize;
       room.players = Math.max(1, Math.min(16, Number(body.players) || 1));
       room.max = Math.max(1, Math.min(16, Number(body.max) || 5));
       room.listed = body.listed !== false;

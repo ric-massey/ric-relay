@@ -49,7 +49,17 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **Multiplayer only.** Single player's button is gone, not hidden; don't bring "Go in after him"
   back as a fallback. The button is **Become a Cataphile**, shown from the first paint. A server holds
   five, host included (`MAX` in `rules/multi.js`). It reuses `kondrite/net.js` and KONDRITE's
-  room service as they are, with `mode: "catacombs"`; no accounts.
+  room service as they are, with `mode: "catacombs"` (and, since 2026-12-10, a `prize` label the service only
+  carries); no accounts.
+- **The way in is on scraps, and a server is after one prize** (Ric, 2026-12-10: "Impliment this stuff as the main stuff",
+  from `docs/mockups/catacombs/front-scraps.html` and `servers-scraps.html`: change them first, then the game). The
+  title's three ways and the whole lobby are torn notebook scraps (`draw/scraps.js`, drawing only) over the title's own
+  sheet; the lobby is two pages, the list and the page about you. **Whoever makes a server picks its prize** (only built
+  prizes offered, the rest in one "Not ready yet" line; while only one is built it is a fixed line, not a button, Ric:
+  "when they click the button to choose it does nothing since there is only one prize"); the room service lists it (`prize`, a label like `mode`); in the
+  world the host leads it and everybody else aids (`prizeMenu`, `serverPrize`). **There is no prize screen**
+  (`draw/crown.js` `prizes` is unused). A guest waits for its own world to show the prize before the letter (`settled`),
+  or the letter is skipped. Handwriting only for what a player wrote (a server's name, your name); print for the rest.
 - **Lockstep:** everybody runs the same world from the same steps, with a fingerprint every two
   seconds. **Every action the page takes goes through `act` in `index.html`** (dressing included),
   and **everything the rules change must be in `core.js`/`mobs.js` `save`/`load`**
@@ -228,6 +238,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   settings. i just dont want the seetings to look ai"): a dotted line from label to value, amounts as ten bars (`barred`),
   choices as words with the menu's dash on the chosen one (`worded`), On/Off in words, a key as its name. No paper, pills,
   keycaps, boxes, gradients or glows. The dimmest words (#9c917e) clear 4.5:1 over the lit cave: measure before dimming.
+  **The title's ways to them are scraps**, like Become a Cataphile (Ric, 2026-12-10: "I like the mockup look best"); only the
+  way to them, never the pages.
 
 ## Sound (README, "Making and checking sounds")
 

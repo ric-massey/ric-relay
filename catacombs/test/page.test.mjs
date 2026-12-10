@@ -389,7 +389,7 @@ function pack(reduced = true, model = null, extra = {}) {
   ok(opened === 'map' && !g.papers.showing, 'M opens the map in the game, and M again puts it away'); }
 // One way in, and it is there from the first paint (Ric, 2026-12-04: "Remove single player in its entirety", and the
 // button "takes longer than the rest of the page to load"): no Go in after him, and Become a Cataphile is not hidden in the markup.
-{ const ix = readFileSync(at('index.html'), 'utf8'), b = ix.match(/<button[^>]*id="tmp"[^>]*>([^<]*)</);
+{ const ix = readFileSync(at('index.html'), 'utf8'), b = ix.match(/<button[^>]*id="tmp"[^>]*>[\s\S]*?<span class="lbl">([^<]*)</);   // a scrap since 2026-12-10: its words are in its label
   ok(!/id="go"/.test(ix) && !ix.includes('>Go in after him<'), 'there is no single player button');
   ok(b && b[1] === 'Become a Cataphile' && !/id="tmp"[^>]*hidden/.test(b[0]), 'Become a Cataphile is on the title from the first paint'); }
 

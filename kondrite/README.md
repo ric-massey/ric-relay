@@ -1506,7 +1506,8 @@ runners hold plumbing only — no limits, no origins, no password rules — so
 there is no second copy to fall out of step with the first.
 
 `GET /rooms` returns what the list shows: id, title, mode, host name, player
-count and whether a room is locked. The mode is an opaque label here — the game
+count, whether a room is locked, and its `prize` (a label like the mode, "" when
+none: the catacombs' servers say which prize they are after, 2026-12-10). The mode is an opaque label here — the game
 decides what it means. A room's password never leaves the service — only a
 salted hash is kept, comparison is constant-time, and a room stops answering
 guesses after eight wrong ones in a minute. A correct password clears that

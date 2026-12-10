@@ -613,7 +613,7 @@ async function checkRoomList() {
 
     await post("/room/glocked/host",
                { key: "k1", name: "Ric", title: "Ric's game", pass: "otter",
-                 mode: "royale" });
+                 mode: "royale", prize: "crown" });
     await post("/room/gopen/host", { key: "k2", name: "Guest", title: "Open one" });
 
     const listed = await (await fetch(`${base}/rooms`, { headers: head })).json();
@@ -622,6 +622,9 @@ async function checkRoomList() {
     assert.equal(locked.locked, true, "a room with a password must say so");
     assert.equal(locked.title, "Ric's game", "the room title was not carried");
     assert.equal(locked.mode, "royale", "the room's mode was not carried");
+    assert.equal(locked.prize, "crown", "the room's prize was not carried");
+    assert.equal(listed.rooms.find(r => r.id === "gopen").prize, "",
+      "a room that named no prize should read as none");
     assert.equal(listed.rooms.find(r => r.id === "gopen").mode, "survival",
       "a room that named no mode should read as survival");
     assert.equal(listed.rooms.find(r => r.id === "gopen").locked, false,

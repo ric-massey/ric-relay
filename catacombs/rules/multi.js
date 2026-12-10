@@ -218,8 +218,11 @@
     const hostKey = (() => { const make = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); try { let k = localStorage.getItem("catacombs.hostkey.v1"); if (!k) { k = make(); localStorage.setItem("catacombs.hostkey.v1", k); } return k; } catch (e) { return make(); } })();
     /* the relay's list is kept as well as given to the game's connection: the voice links (sounds/voice.js) use it too */
     let ice = null, iceList = null; const iceReady = () => ice || (ice = get("/ice").then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.iceServers) && d.iceServers.length) iceList = d.iceServers; return d && N.setIce(d.iceServers); }).catch(() => false));
-    const M = { role: null, H: null, G: null, title: "", you: "" };   // `you`: the name the page has you going by, for the list
-    const say = (s, bad) => { const e = $("mnote"); e.textContent = s; e.classList.toggle("bad", !!bad); };
+    /* `you`: the name the page has you going by, for the list; `prize`: what the server is after, chosen by whoever makes
+       it and shown in everybody's list (Ric, 2026-12-10: "When making the server. They should choose which item they are
+       chasing. And it should show on the server list which item"). The world itself knows it as the prize the host leads. */
+    const M = { role: null, H: null, G: null, title: "", you: "", prize: "crown" };
+    const say = (s, bad) => o.say(s, !!bad);   // the page puts it where the player is looking
 
     /* A clock that keeps going in a background tab (a page's own timers slow to once a second or worse there), so the
        server's world does not stop for everybody when its host looks at another tab. KONDRITE does the same. */
@@ -234,19 +237,19 @@
     const handlers = { onOpen: l => { if (M.H) { M.H.add(l); o.changed(); } }, onMessage: (m, l) => { if (m && m.t === "v") return voiceIn(l, m); if (M.H) M.H.receive(l, m); }, onClose: l => { if (M.H) { M.H.drop(l); o.changed(); } } };
     async function hostBeat() {
       if (M.role !== "host" || !room) return; let d;
-      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
+      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", prize: M.prize, players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
       catch (e) { return say("Can't reach the list, so nobody can see your server just now.", true); }
       for (const j of d.joins || []) {
         if (N.host.links.filter(l => !l.dead).length >= MAX - 1) continue;   // the list keeps links that have gone, so count only the live ones
         try { await iceReady(); const made = await N.host.answer(j.offer, handlers); await post("/room/" + room + "/answer", { key: hostKey, id: j.id, answer: made.code }); } catch (e) {}
       }
     }
-    M.create = async (name, password) => {
-      if (M.role) return; await iceReady(); pass = String(password || "").slice(0, 24);
+    M.create = async (name, password, prize) => {
+      if (M.role) return; await iceReady(); pass = String(password || "").slice(0, 24); M.prize = /^[a-z]{1,16}$/.test(prize || "") ? prize : "crown";
       M.title = String(name || "").replace(/[^\p{L}\p{N} '\-!?.]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24) || "The way down";
       room = "c" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
       M.H = host(o.world(), o.DO, (l, m, rel) => l.send(m, rel)); M.role = "host"; roomAt = performance.now();
-      await hostBeat(); if (M.role !== "host") return; say(`"${M.title}" is open${pass ? ", locked" : ""}. It's in everybody's list while this page is.`); o.changed();
+      await hostBeat(); if (M.role !== "host") return; o.changed();
     };
     M.close = () => {
       if (M.role !== "host") return; if (room) post("/room/" + room + "/close", { key: hostKey }).catch(() => {}); room = ""; pass = "";
@@ -257,42 +260,31 @@
     /* ---- the list, and going into somebody else's ---- */
     let looking = 0;
     async function list() {
-      try { const r = await get("/rooms"), d = await r.json(); draw((d.rooms || []).filter(x => x.mode === "catacombs")); }
-      catch (e) { draw(null); }
+      try { const r = await get("/rooms"), d = await r.json(); o.rooms((d.rooms || []).filter(x => x.mode === "catacombs")); }
+      catch (e) { o.rooms(null); }
     }
-    let asking = null;   // the locked server whose password is being typed: the list holds still meanwhile
-    function draw(rooms) {
-      if (asking) return; const box = $("servers"); box.textContent = "";
-      if (!rooms) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Can't reach the list of servers just now. It keeps trying every few seconds."; box.append(p); return; }
-      if (!rooms.length) { const p = document.createElement("p"); p.className = "none"; p.textContent = "Nobody has a server open right now. Go back and make one, and it shows here for everybody."; box.append(p); return; }
-      /* each server: its name, who made it and how full it is, and on the right what clicking it does (2026-12-04) */
-      for (const s of rooms) { const b = document.createElement("button"), t = document.createElement("span"), n = document.createElement("small"), g = document.createElement("span"), full = s.players >= s.max; t.className = "sname"; g.className = "go"; t.textContent = s.title || "A server";
-        n.textContent = [s.host ? "made by " + s.host : "", `${s.players} of ${s.max} in`].filter(Boolean).join(" · ");
-        g.textContent = full ? "Full" : s.locked ? "Password →" : "Join →";
-        b.append(t, g, n); b.disabled = s.players >= s.max || !!M.role; b.onclick = () => s.locked ? ask(s, b) : join(s, ""); box.append(b); }
-    }
-    /* A locked server asks for its password right under it, the way KONDRITE's list does, and the list waits. */
-    function ask(s, b) {
-      asking = s; M.look(false); const f = document.createElement("form"), i = document.createElement("input"), go = document.createElement("button"), no = document.createElement("button");
-      f.className = "pw"; i.type = "password"; i.maxLength = 24; i.placeholder = "Its password"; i.setAttribute("aria-label", `Password for ${s.title || "the server"}`); i.autocomplete = "off";
-      go.textContent = "Go in"; no.type = "button"; no.textContent = "Not this one";
-      f.onsubmit = e => { e.preventDefault(); if (!i.value) return i.focus(); asking = null; join(s, i.value); };
-      no.onclick = () => { asking = null; f.remove(); M.look(true); };
-      f.append(i, go, no); b.after(f); i.focus();
-    }
-    M.look = on => { clearInterval(looking); looking = 0; if (!on) asking = null; if (on) { list(); looking = setInterval(list, 3000); } };
+    /* The page shows the list on scraps, and while it is open the list keeps itself up to date (`o.rooms`: the rooms, or
+       null when the list can't be reached). */
+    M.peek = () => { if (!looking) list(); };   // once, for the title's line about who is down there
+    M.look = on => { clearInterval(looking); looking = 0; if (on) { list(); looking = setInterval(list, 3000); } };
+    /* Why a try went wrong, for the page to say and offer the way on: `pass` a wrong password, `full` the server filled,
+       `lost` anything else on the way in. */
+    const fail = (msg, code) => Object.assign(new Error(msg), { code });
     async function join(s, password) {
-      if (M.role) return; M.look(false); say(`Going into "${s.title}"…`);
+      if (M.role) return; M.look(false);
       try {
         await iceReady(); const w = o.world();
         M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => o.joined(pid), drift: () => {} }); M.role = "guest";
         const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (m && m.t === "v") { if (o.voice && Number.isInteger(m.f)) o.voice(m.f, m.d); return; } if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
-        const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw new Error(d.error === "wrong password" ? "That isn't its password." : r.status === 429 ? "Too many wrong passwords. Wait a minute and try again." : d.error || "That server didn't answer.");
-        for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw new Error(g.error || "That server went away."); }
-        throw new Error("That server isn't answering. They may have closed it.");
-      } catch (e) { gone(e.message || "That didn't work."); }
+        const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw d.error === "wrong password" ? fail("That isn't their password. Check with whoever made it.", "pass") : r.status === 429 ? fail("Too many wrong passwords. Wait a minute and try again.", "pass") : fail(d.error === "no such room" ? "That server has closed." : d.error || "That server didn't answer.", "lost");
+        for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw fail(g.error || "That server went away.", "lost"); }
+        /* nobody answered: a host turns away anybody past five, so look again at whether it filled up meanwhile */
+        let now = null; try { now = ((await (await get("/rooms")).json()).rooms || []).find(x => x.id === s.id); } catch (e) {}
+        throw now && now.players >= now.max ? fail(`“${s.title}” filled up while you were getting ready.`, "full") : fail("That server isn't answering. They may have closed it.", "lost");
+      } catch (e) { gone(e.message || "That didn't work.", e.code || "lost"); }
     }
-    function gone(why) { if (M.role !== "guest") return; M.role = null; M.G = null; N.guest.close(); o.left(why); }
+    M.join = join;
+    function gone(why, code) { if (M.role !== "guest") return; const was = !!(M.G && M.G.pid != null); M.role = null; M.G = null; N.guest.close(); o.left(why, was ? "out" : code); }
     M.leave = () => gone("You left the server.");
 
     /* ---- every frame (or every beat in a background tab) ---- */

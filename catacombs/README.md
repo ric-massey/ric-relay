@@ -82,7 +82,8 @@ test/               the suites .github/checks.mjs runs
 | `draw/person2d.js` | the man, the cast, shafts, weapons and everything standing in rooms, on the pixel grid |
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
-| `draw/crown.js` | the crown's screens: the prize menu, the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
+| `draw/scraps.js` | the title's and the lobby's torn notebook scraps: the paper, its pencil ring and marks, and the shadows away from the light (2026-12-10) |
+| `draw/crown.js` | the crown's screens: the prize menu (unused since 2026-12-10: a server's maker picks its prize), the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
 | `draw/notebook.js` | the notebook opened flat: your notes, every paper taped in, index tabs, the ribbon, the page turn |
 | `draw/guide.js` | the Cata Guide's monsters, opened flat like the notebook: a flash photograph of each (the game's own figures) and its printed entry, only those not switched off ("The Cata Guide, the monsters' half") |
@@ -1390,9 +1391,11 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   the right and when i click it it flips the page"). It is `.pp-rot` now, and a tap on the sheet or its button never turns
   the page.
 
-- **Multiplayer only, for now.** The prize menu comes before going in on a server, and none of the crown's places
-  answer until somebody leads it, so single player is exactly as it was. One leads and any others may aid; the other
-  four prizes are on the menu, greyed, not built.
+- **Multiplayer only, for now.** None of the crown's places answer until somebody leads it, so a world on its own is
+  exactly as it was. **Since 2026-12-10 a server is after one prize, chosen by whoever makes it** (Ric: "When making the
+  server. They should choose which item they are chasing. And it should show on the server list which item"): the host
+  leads it, everybody who joins aids it, and the prize menu below is no longer shown (`prizeMenu` in index.html acts
+  `prize` itself). This replaces "five lead the five prizes" on one server; see "The way in, on scraps" below.
 - **The letter leads to the page it encloses** (Ric, 2026-12-03: "When you read the letter. It should take you to the
   next page the one he said he leaves with you. Otherwise you don't know where you should spawn"). Going in on the
   crown, the letter's button is "Read the page he enclosed", the confession's is "Choose where to go in", then the way
@@ -1408,7 +1411,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   duplicate confessions into the first, keeping every line.
 - **The opening letters use Ric's revision** (2026-12-04): "To the Explorer", the unchanged 1786 paragraph, the sacred coffin hidden by the gravediggers, Garnier's dying friend three months ago, the marked Innocents wall, and payment worth more than the crown. The second page begins with the seeded skull-count clue, then "Three of us, three pieces", the three marked names, and **the full letter-to-symbol cipher key from the start** (Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please"). It replaces the priest's faded confession story. The skull niche holds map piece 1 and Jacques's encoded note in two searchable slots; each loads through the ordinary timed search and is clicked into the pack, rather than automatically awarded. Search progress and remaining items are shared and saved, and never refill. Older saves whose walls were already open keep their previously awarded items without creating duplicates. It no longer reveals a carved key or opens the sketchbook. The page can still be read beside the pack and copied by hand if wanted. The key uses the same seeded alphabet as the encoded note; no puzzle answer changes.
 - **Keep the original Innocents E interaction** (Ric, 2026-12-04: "i just want the e prompt back to what it was"). The prompt is **E: look at the wall**, before and after solving the skulls; the original interaction point, range and skull close-up stay intact. Only the solved wall's contents use the requested searchable slot. Do not replace the prompt with "look in the slot" or change the interaction range. The page test checks the prompt and E action in both states.
-- **The prize page is slips of paper** (Ric, 2026-12-03: "needs prettied up. Like way nicer to see and use on
+- **The prize page is slips of paper** (no longer shown since 2026-12-10, when the server's maker picks the prize; Ric, 2026-12-03: "needs prettied up. Like way nicer to see and use on
   mobile"): each prize a card of the letter's paper, its difficulty as one to three dots, a red seal on the one you
   lead or aid, the unbuilt ones greyed and shorter on a phone; Back and Go in sit in a bar that stays at the foot of
   the screen, so going in never needs a scroll.
@@ -1647,7 +1650,19 @@ the server thats available". So:
   only game. For now"). **Go in after him** is gone from the title, with nothing to bring it back. The rules still run a
   world on its own, because that is the world behind the title and the one a host's server starts from; only the way in
   is gone. `test/page.test.mjs` goes red if the button comes back, and enters a world through `CATACOMBS.choose`.
-- **The join and make screens, cleaned up** (2026-12-04, Ric: "look at the page for changing what you look like and
+- **The way in, on scraps** (2026-12-10, Ric: "Impliment this stuff as the main stuff", after the mockups
+  `docs/mockups/catacombs/front-scraps.html` and `servers-scraps.html`; it replaces the two bullets below). The title's
+  three ways are torn notebook scraps (`draw/scraps.js`), Become a Cataphile the biggest, saying who is down there now.
+  The lobby is the title's sheet in the dark, lit where the light is, with two pages. **The list**: the count and "Make a
+  server" and "Go down with anyone →" (into the busiest open one without a password) in one bar; each server a scrap
+  with its name in pencil, whose it is, its prize, "locked", tallies for how many are in, and a full one struck through.
+  Past eight they line up in columns that scroll, with a find box, and the full ones fold into one scrap. **The page
+  about you**: a locked server's password, your name, him with his torch, the three colours, and Go down; making a
+  server adds its name, a password and the prize. Go down says "Joining…" or "Opening…" at once; a wrong password, a
+  server that filled up and a connection lost each say so and offer the way on, keeping your name and look. Hover, tap
+  and a controller's focus ring a scrap in pencil. A double-click on a server never lands on the page it opens, and a
+  phone's keyboard does not open unasked. The room service lists each server's `prize` (`kondrite/server/rooms-core.mjs`).
+- **The join and make screens, cleaned up** (superseded 2026-12-10 by the scraps above; 2026-12-04, Ric: "look at the page for changing what you look like and
   selecting a server and cleaning it up making everything easier to see and understand"). The first screen is two
   outlined choices, **Join a server** and **Make a server**, each with a line saying what it does. Then **You** sits on
   one side (him drawn big, your name with what it is for under it, and the shirt, backpack and head, each saying which
