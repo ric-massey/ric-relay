@@ -2,8 +2,8 @@
 
 For HORROR-2's "Made well" (Ric, 2026-12-06: "if writing out a prompt so i can have something else generate the face
 and hand i can do that"). These are the original prompts. The game now plays the preview's art and motion (`redOne` in
-`projects/catacombs/draw/papers.js`), which can be tried in `red-one.html` beside this file. The later [illustrated preview](red-one-preview.html)
-and [handoff](../../../projects/catacombs/docs/RED-ONE-HANDOFF.md) have the finished mockup and its source art.
+`catacombs/draw/papers.js`), which can be tried in `red-one.html` beside this file. The later [illustrated preview](red-one-preview.html)
+and [handoff](../../../catacombs/docs/RED-ONE-HANDOFF.md) have the finished mockup and its source art.
 
 **What to send back:** two PNGs with a **transparent background**, nothing else in the picture.
 

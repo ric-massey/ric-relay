@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<!-- data-mochi-world="space" puts Mochi in his bubble helmet, floating, the
+     same as Starfield; data-mochi-only tells effects.js to bring the cat and
+     nothing else. See the note on effects.js below. -->
+<html lang="en" data-mochi-world="space" data-mochi-only>
+<head>
+<meta charset="UTF-8">
+<!-- `viewport-fit=cover` lets the canvas reach under a notch, and the scale
+     locks stop a double-tap in the middle of a dogfight zooming the page.
+     iOS ignores the scale locks by policy; `touch-action` below is what
+     actually holds the line there. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- share card: written by assets/og/build-og.py -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RIC//NET">
+  <meta property="og:title" content="KONDRITE">
+  <meta property="og:description" content="Survey an endless vector sector. Up to five ships, co-op or battle royale.">
+  <meta property="og:url" content="https://ricmassey.com/kondrite/">
+  <meta property="og:image" content="https://ricmassey.com/assets/og/kondrite.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="KONDRITE — Survey an endless vector sector. Up to five ships, co-op or battle royale.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share card -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>KONDRITE — a survey of endless space</title>
+<meta name="description" content="KONDRITE is bright vector-space flying: survey an endless sector alone — chart it, salvage it, refit and go further — or fight it out for 1–5 ships.">
+<meta property="og:title" content="KONDRITE">
+<meta property="og:description" content="Survey an endless sector: chart it, salvage it, refit and go further. Or bring four friends to one keyboard and fight.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><path d='M76 50 L34 72 L44 50 L34 28 Z' fill='none' stroke='%23ffc233' stroke-width='6' stroke-linejoin='round'/></svg>">
+<!-- No `relay-return.js`. Every other project on the site gets the floating
+     "Ric's Terminal" pill and the site's ambient effects from it; a game does
+     not want either. The pill sits at a z-index nothing can win, bottom-left,
+     which on a phone is exactly where a thumb lives — and the effects layer is
+     a second thing painting over a full-screen canvas.
+
+     The way back to the site is EXIT GAME, in the settings, where you go
+     looking for it rather than where it can be hit by accident. `HOME_URL`
+     below is the same address the pill used.
+
+     Mochi is the exception. He comes straight from effects.js — no pill — and
+     only if the visitor woke him somewhere on the site, the same rule as
+     every other room. `data-mochi-only` above keeps the trip modes off the
+     canvas. In flight he goes on drifting but cannot be touched (see
+     body.flying .relay-cat-layer below): a cat that eats a tap meant for the
+     stick is the thumb problem the pill was removed for. -->
+<script src="../effects.js" defer></script>
+<!-- The rename. This has to run before anything reads storage: cloud.js reads
+     the session at load, and survey-save.js is handed its key names when it is
+     constructed. See migrate.js. -->
+<script src="migrate.js"></script>
+<script src="net.js"></script>
+<script src="survey-world.js"></script>
+<script src="survey-save.js"></script>
+<!-- Survey's interface, one file per page. It shares one scope with game/;
+     see the top of survey-hud/core.js. -->
+<script src="survey-hud/core.js"></script>
+<script src="survey-hud/panel.js"></script>
+<script src="survey-hud/panel-strip.js"></script>
+<script src="survey-hud/chart.js"></script>
+<script src="survey-hud/almanac.js"></script>
+<script src="survey-hud/station.js"></script>
+<script src="survey-hud/workbench.js"></script>
+<script src="survey-hud/ship.js"></script>
+<script src="survey-hud/record.js"></script>
+<script src="survey-hud/jobs.js"></script>
+<script src="survey-hud/comms.js"></script>
+<script src="survey-hud/death-and-lore.js"></script>
+<script src="survey-hud/hangar.js"></script>
+<script src="survey-hud/machines.js"></script>
+<!-- The account service, and the module that talks to it. Both optional: with
+     no config.js, or one still holding the blanks it ships with, the game never
+     makes a request and Survey saves to this browser exactly as it always has.
+     config.js must come first — cloud.js reads it at load. -->
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="menu.js"></script>
+<!-- The front page's art. Its own file rather than a sixth scene in menu.js,
+     because it is not a diorama: menu.js's whole contract is that a card scene
+     is a closed-form function of one clock with no state to get wrong, and the
+     title screen is a run being flown — a ship, a field that can be destroyed,
+     rounds in the air and a gravity well pulling on all three. Two different
+     promises, two files. -->
+<script src="attract.js"></script>
+<style>
+  :root {
+    /* Same phosphor as the terminal front door. The player hues are all lifted
+       from the site's own --flash-* set, so five ships can be on screen without
+       anything looking imported from another palette. */
+    --bg: #0a0a0a;
+    --phosphor: #ffe56d;
+    --phosphor-dim: #ffcb42;
+    --phosphor-faint: #9a7a1f;
+    --p2: #6dffbf;
+    --alarm: #ff8f77;
+    /* Survey's violet, the same one its card and its diorama are drawn in. */
+    --survey: #a08cff;
+    --survey-dim: #cfc4ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  /* A phone's address bar grows and shrinks under you, and `100%` measures the
+     layout viewport rather than the part you can actually see — so the bottom
+     of the game sits behind the toolbar. `dvh` is the one unit that tracks it.
+     `overscroll-behavior` stops a dragged thumb rubber-banding the page or
+     triggering pull-to-refresh mid-flight. */
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+  @supports (height: 100dvh) {
+    html, body { height: 100dvh; }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--phosphor);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 176, 0, 0.05), transparent 60%);
+  }
+
+  /* Dragging a thumb across the game must steer, not select page text or open
+     the iOS copy/share callout.
+
+     This used to hang off `body.touch`, which is a class added when a touch is
+     first seen — so on any device the game did not recognise as a phone up
+     front, the *first* press was still a press on a selectable document, and a
+     held thumb highlighted the page or raised the copy callout before the class
+     ever landed. A game is not a document at any point in its life, so the rule
+     is unconditional now and the lobby opts its editable fields back in.
+
+     `touch-action: manipulation` is the other half: it kills the double-tap
+     zoom that survives the viewport scale locks on iOS. The canvas and the
+     thumb controls take `none` instead, further down — they handle every
+     gesture themselves. */
+  html {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  #lobby input, #account input {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* scanlines + vignette, same trick as the terminal — never eats a click */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%);
+  }
+
+  #stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Never less than the margin it always had, and never under a notch. */
+    padding: max(0.6rem, env(safe-area-inset-top))
+             max(0.6rem, env(safe-area-inset-right))
+             max(0.6rem, env(safe-area-inset-bottom))
+             max(0.6rem, env(safe-area-inset-left));
+  }
+
+  /* Flying on a phone, the margin and the frame are the only things between the
+     game and the edge of the glass, and neither is worth the pixels — the
+     canvas letterboxes itself anyway, so what this buys is a bigger picture
+     rather than a stretched one. The frame comes back the moment you are back
+     in a menu. */
+  body.touch.flying #stage {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  body.touch.flying canvas {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  canvas {
+    display: block;
+    border: 1px solid var(--phosphor-faint);
+    background: #000;
+    box-shadow: 0 0 60px rgba(255, 176, 0, 0.07) inset;
+    touch-action: none;
+  }
+
+  /* The one dialogue this game has: a prompt, a field and two buttons, laid over
+     the page. Styled like everything else on the site rather than like a browser
+     prompt, and sized for a thumb. */
+  .ask {
+    position: fixed;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: min(90vw, 22rem);
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--phosphor);
+    background: rgba(5, 5, 10, 0.97);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+  .ask label {
+    color: var(--phosphor);
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+  }
+  .ask input {
+    background: #000;
+    border: 1px solid var(--phosphor-faint);
+    color: var(--phosphor);
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.6rem 0.7rem;
+  }
+  .ask input:focus { outline: none; border-color: var(--phosphor); }
+  .ask div { display: flex; gap: 0.6rem; }
+  /* The colour row inside the pin prompt. Big enough for a thumb, and the one
+     you picked is the one with a ring around it — a swatch that only differs by
+     being slightly brighter is not a selection anybody can see. */
+  .ask .swatches { gap: 0.5rem; }
+  .ask .swatch {
+    flex: 1 1 auto;
+    height: 2.6rem;
+    border: 2px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    opacity: 0.55;
+    padding: 0;
+  }
+  .ask .swatch.on {
+    opacity: 1;
+    border-color: #fff;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6) inset;
+  }
+  .ask button {
+    flex: 1 1 auto;
+    background: rgba(255, 194, 51, 0.14);
+    border: 1px solid var(--phosphor);
+    color: var(--phosphor);
+    font: inherit;
+    letter-spacing: 0.08em;
+    padding: 0.7rem 0.5rem;
+    cursor: pointer;
+  }
+  .ask button.quiet {
+    background: none;
+    border-color: var(--phosphor-faint);
+    color: var(--phosphor-dim);
+  }
+
+  /* ── turn it sideways ──────────────────────────────────────────────────
+     A 1000x700 screen in a portrait phone is a postage stamp, and no amount of
+     scaling fixes that — the picture is the wrong shape for the glass. Rather
+     than shrink it and hope, the game says so and waits. Landscape gets the
+     whole screen; portrait gets one sentence and an arrow.
+
+     It is a DOM overlay rather than a canvas screen because it has to work
+     before the game is running and while it is paused, and because turning the
+     phone must dismiss it with no frame in between. */
+  #rotate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--bg);
+    color: var(--phosphor);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4rem;
+    padding: 2rem;
+    text-align: center;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+  }
+  #rotate .glyph {
+    width: 92px; height: 92px;
+    border: 2px solid var(--phosphor);
+    border-radius: 12px;
+    animation: turnit 2.6s ease-in-out infinite;
+  }
+  #rotate small {
+    color: var(--phosphor-dim);
+    letter-spacing: 0.06em;
+    font-size: 0.85rem;
+    max-width: 22rem;
+    line-height: 1.7;
+  }
+  @keyframes turnit {
+    0%, 34% { transform: rotate(0deg) scale(1); }
+    62%, 100% { transform: rotate(-90deg) scale(1.18); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rotate .glyph { animation: none; transform: rotate(-90deg); }
+  }
+  body.turnme #rotate { display: flex; }
+  /* Nothing else is worth drawing while it is the wrong way up, and the pad in
+     particular must not sit on top of the message eating taps. */
+  body.turnme #pad, body.turnme #stage { visibility: hidden; }
+
+  /* The whole game is people at one keyboard. Say so rather than shipping
+     thumb controls that can't work for a second player on a 375px screen. */
+  .keyboard-note {
+    display: none;
+    padding: 0.9rem 1.1rem 1.2rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--phosphor-dim);
+  }
+
+  /* ── on-screen controls ────────────────────────────────────────────────
+     A stick and up to three buttons, each one wherever its owner put it.
+     Thumbs are not all in the same place: a phone gripped two-handed wants
+     the stick low and inboard, one-handed wants everything within one arc,
+     and a left-handed player wants the mirror of whatever a right-handed one
+     does. So nothing here is nailed down — every piece carries a position,
+     kept as a fraction of the screen so it survives turning the phone over.
+
+     The whole rig is hidden until a touch actually happens, so a laptop with
+     a touchscreen doesn't get a phone's controls, and it only appears while
+     you are actually flying — a joystick sitting over a menu is a joystick
+     eating the taps meant for it. */
+  #pad {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    --u: 1;
+  }
+  body.touch.flying #pad,
+  body.arranging #pad { display: block; }
+
+  #pad .ctl {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font: inherit;
+    letter-spacing: 0.06em;
+    color: var(--phosphor);
+    background: rgba(10, 10, 10, 0.55);
+    border: 1px solid var(--phosphor-dim);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+  #pad .ctl[hidden] { display: none; }
+  /* Faint while you fly. These sit on top of the arena, and a rock behind a
+     button is a rock you still have to see coming; a thumb on one brings it
+     back to full so there is no doubt what is being held. */
+  body.flying #pad .ctl { opacity: 0.62; }
+  body.flying #pad .ctl.down { opacity: 1; }
+  #pad .ctl.down {
+    background: rgba(255, 194, 51, 0.26);
+    border-color: var(--phosphor);
+  }
+  #pad .ctl .g { font-size: calc(1.5rem * var(--u)); display: block; }
+
+  #padStick {
+    width: calc(8.8rem * var(--u));
+    height: calc(8.8rem * var(--u));
+    border-color: var(--phosphor-faint);
+    background:
+      radial-gradient(circle at center,
+                      rgba(255, 194, 51, 0.07), rgba(10, 10, 10, 0.5) 72%);
+  }
+  /* A thumb aiming for the stick misses it, and a miss should still fly the
+     ship. The grab area is a good deal wider than the ring you can see. */
+  #padStick::before {
+    content: "";
+    position: absolute;
+    inset: -18%;
+    border-radius: 50%;
+  }
+  #padStick .knob {
+    width: 38%;
+    height: 38%;
+    border-radius: 50%;
+    border: 1px solid var(--phosphor);
+    background: rgba(255, 194, 51, 0.2);
+  }
+  #padStick.down { border-color: var(--phosphor-dim); }
+  #padStick.down .knob { background: rgba(255, 194, 51, 0.4); }
+
+  #padFire, #padGas, #padAccel, #padLeft, #padRight, #padRev {
+    width: calc(5rem * var(--u));
+    height: calc(5rem * var(--u));
+    font-size: calc(0.9rem * var(--u));
+  }
+  #padAccel {
+    width: calc(5.8rem * var(--u));
+    height: calc(5.8rem * var(--u));
+    font-size: calc(0.75rem * var(--u));
+  }
+  /* The one button on the pad that throws something away, so it is not
+     dressed like the ones that fly the ship: the colour a wreck is drawn in,
+     and smaller than the gun. It is only on the screen while there is a hull
+     on the line. */
+  #pad .ctl.cut {
+    width: calc(4.3rem * var(--u));
+    height: calc(4.3rem * var(--u));
+    font-size: calc(0.56rem * var(--u));
+    border-color: #ff8f77;
+    color: #ffc9bd;
+  }
+  #pad .ctl.cut .g { font-size: calc(1.05rem * var(--u)); opacity: 0.8; }
+  /* A device button carries its own cooldown: the sweep is the button's
+     background, so "not yet" is the thing you are pressing rather than a number
+     somewhere else on the screen. `--cd` is how much of the wait is left. */
+  #pad .ctl.dev {
+    width: calc(4.3rem * var(--u));
+    height: calc(4.3rem * var(--u));
+    font-size: calc(0.52rem * var(--u));
+    --cd: 0;
+    background:
+      conic-gradient(rgba(10, 10, 10, 0.8) calc(var(--cd) * 360deg),
+                     rgba(160, 140, 255, 0.22) 0);
+    border-color: #a08cff;
+    color: #d8c9ff;
+  }
+  #pad .ctl.dev .g {
+    font-size: calc(1rem * var(--u));
+    opacity: 0.75;
+  }
+  #pad .ctl.dev .dt { letter-spacing: 0.04em; }
+  #pad .ctl.dev.cooling { color: rgba(216, 201, 255, 0.55); }
+
+  #padPause {
+    width: calc(3rem * var(--u));
+    height: calc(3rem * var(--u));
+    color: var(--phosphor-dim);
+  }
+  #padPause .g { font-size: calc(1.15rem * var(--u)); }
+
+  /* Laying them out. Dashed, so it is obvious nothing is live in the way it
+     is live in a match, and a caption on each one saying what it is. */
+  body.arranging #pad .ctl {
+    border-style: dashed;
+    border-color: var(--phosphor);
+  }
+  body.arranging #pad .ctl.held { background: rgba(255, 194, 51, 0.22); }
+  body.arranging #pad .ctl::after {
+    content: attr(data-tag);
+    position: absolute;
+    top: 100%;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--phosphor-dim);
+    white-space: nowrap;
+  }
+  /* Except the four device buttons, which say SLOT 1 on the face while you are
+     arranging them — nothing is fitted, because no match is running. A caption
+     reading SURVEY SLOT 1 under a circle that already says SLOT 1 was three
+     times the width of the circle, so the four of them ran into each other. */
+  body.arranging #pad .ctl.dev::after { content: none; }
+
+  /* The way home has no business under a thumb mid-match. */
+  body.flying .relay-return, body.arranging .relay-return { display: none; }
+  /* Mochi floats through a match but is not part of it: every tap and click
+     goes straight through him to the game. Laying out the thumb controls is
+     the one screen where the whole window is the controls, so he waits
+     that out. */
+  body.flying .relay-cat-layer, body.flying .relay-cat-layer * { pointer-events: none !important; }
+  body.arranging .relay-cat-layer { display: none; }
+
+  @media (hover: none) and (pointer: coarse) {
+    .keyboard-note { display: block; padding-bottom: 3.4rem; }
+    body.touch .keyboard-note { display: none; }
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; border: 0;
+  }
+
+  /* ── the online panel ──────────────────────────────────────────────────
+     Real HTML rather than canvas, because this screen is a list, some text
+     fields and a password, and the browser already does all of that
+     properly — including on a phone keyboard. */
+  #lobby, #account {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.86);
+    overflow-y: auto;
+  }
+  #lobby[hidden], #account[hidden] { display: none; }
+
+  #lobby .panel, #account .panel {
+    /* A column, because the panel is a short sequence you work down: who you
+       are, then the lobbies, then who is here. `order` puts the pieces in it. */
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 680px);
+    border: 1px solid var(--phosphor-faint);
+    background: #000;
+    /* No return-to-terminal button on this page (see the head), so nothing
+       to keep clear: the 4.5rem pushed "play as a guest" and "back" below the
+       fold on a sideways phone (bug sweep C1e-8). */
+    padding: 1.2rem 1.3rem 1.4rem;
+    /* The panel does its own scrolling. Capping the height without this let the
+       content spill straight past the box, which put the bottom padding — and
+       so the clearance above — somewhere it could never do its job. */
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  #lobby h2, #account h2 {
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--phosphor);
+    margin-bottom: 0.3rem;
+  }
+
+  #lobby p, #account p { color: var(--phosphor-dim); font-size: 0.95rem; margin-bottom: 0.9rem; }
+  #lobby .host-rule {
+    color: var(--alarm);
+    font-size: 0.95rem;
+    margin: 0.25rem 0 0.6rem;
+  }
+  #lobby .step, #account .step { color: var(--phosphor); font-size: 0.9rem; letter-spacing: 0.08em;
+                 display: block; margin: 1rem 0 0.35rem; }
+
+  #lobby button, #account button {
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--phosphor);
+    background: transparent;
+    border: 1px solid var(--phosphor-dim);
+    padding: 0.5rem 0.9rem;
+    margin: 0.5rem 0.4rem 0 0;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  #lobby button:hover, #lobby button:focus-visible,
+  #account button:hover, #account button:focus-visible {
+    background: rgba(255, 176, 0, 0.12);
+    outline: none;
+  }
+  #lobby button[disabled], #account button[disabled] { opacity: 0.4; cursor: default; }
+
+  #lobby .you { border-bottom: 1px solid var(--phosphor-faint); padding-bottom: 0.9rem; }
+  #lobby .note, #account .note { color: var(--phosphor-dim); font-size: 0.9rem; margin: 0.5rem 0 0; }
+  #lobby button.quiet, #account button.quiet {
+    border-color: var(--phosphor-faint);
+    color: var(--phosphor-dim);
+    font-size: 0.9rem;
+    min-height: 0;
+    padding: 0.4rem 0.7rem;
+  }
+  #lobby input[type="text"], #account input[type="text"] {
+    width: min(100%, 15rem);
+    background: #060606;
+    color: var(--phosphor);
+    border: 1px solid var(--phosphor-dim);
+    font: inherit;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  /* The password is the one box that must show exactly what it sends — the
+     room compares it byte for byte, so "MOON" on the host's screen over a
+     sent "moon" locked every friend out. */
+  #lobby input#gamePass { text-transform: none; }
+  #lobby input[type="text"]:focus, #account input[type="text"]:focus { outline: 2px solid var(--phosphor-dim); outline-offset: 1px; }
+  #lobby input::placeholder, #account input::placeholder { color: var(--phosphor-faint); letter-spacing: 0.06em; }
+
+  #lobby .seats { font-size: 0.9rem; }
+  #lobby .seats .row {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.28rem 0; color: var(--phosphor-dim);
+  }
+  #lobby .seats .dot {
+    width: 0.6rem; height: 0.6rem; border-radius: 50%;
+    background: currentColor; flex: 0 0 auto;
+  }
+  #lobby .seats .who { color: inherit; letter-spacing: 0.08em; }
+  #lobby .seats .what { color: var(--phosphor-dim); font-size: 0.9rem; opacity: 0.8; }
+  #lobby .seats .empty { color: var(--phosphor-faint); font-size: 0.9rem; padding: 0.3rem 0; }
+
+  /* The ship you'll fly. Each button carries its own colour, so the choice is
+     the thing you're choosing rather than a word describing it. */
+  #lobby .swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  #lobby .swatches button {
+    margin: 0;
+    border-color: currentColor;
+    opacity: 0.55;
+    letter-spacing: 0.06em;
+    min-width: 5.5rem;
+  }
+  #lobby .swatches button:hover:not([disabled]) { opacity: 0.85; }
+  #lobby .swatches button.mine {
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px currentColor;
+    background: rgba(255, 176, 0, 0.1);
+  }
+  #lobby .swatches button[disabled] { opacity: 0.22; }
+  /* The list of open lobbies. Each row is a button, because clicking a lobby is
+     the whole interaction — there is nothing else on a row to aim at. */
+  #lobby .roomlist { display: flex; flex-direction: column; gap: 0.3rem;
+                     max-height: 15rem; overflow-y: auto; margin-bottom: 0.6rem; }
+  #lobby .roomlist button.game {
+    margin: 0; width: 100%; text-align: left;
+    display: flex; align-items: baseline; gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+  }
+  #lobby .roomlist .title { flex: 1 1 auto; letter-spacing: 0.06em;
+                            overflow: hidden; text-overflow: ellipsis;
+                            white-space: nowrap; }
+  #lobby .roomlist .who { color: var(--phosphor-dim); font-size: 0.85rem;
+                          flex: 0 0 auto; }
+  #lobby .roomlist .count { color: var(--phosphor-dim); font-size: 0.85rem;
+                            flex: 0 0 auto; }
+  #lobby .roomlist .lock { color: var(--phosphor-dim); font-size: 0.8rem;
+                           letter-spacing: 0.1em; flex: 0 0 auto; }
+  #lobby .roomlist button.game.full { opacity: 0.45; }
+  #lobby .roomlist .empty { color: var(--phosphor-faint); font-size: 0.9rem;
+                            padding: 0.6rem 0; }
+  #lobby .modepick { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  #lobby .modepick button { margin: 0; opacity: 0.55; min-width: 8rem; }
+  #lobby .modepick button:hover { opacity: 0.85; }
+  #lobby .modepick button.mine {
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px currentColor;
+    background: rgba(255, 176, 0, 0.1);
+  }
+  #lobby label.lock, #account label.lock { display: flex; align-items: center; gap: 0.45rem;
+                      color: var(--phosphor-dim); font-size: 0.9rem;
+                      margin: 0.5rem 0; cursor: pointer; }
+  #lobby .seats .tick { color: var(--phosphor); font-size: 0.85rem;
+                        letter-spacing: 0.08em; }
+
+  #lobby .status, #account .status { color: var(--phosphor); font-size: 0.9rem; min-height: 1.3em; }
+  #lobby .status.bad, #account .status.bad { color: var(--alarm); }
+
+  /* ── the account panel ────────────────────────────────────────────────────
+     Shares the lobby's panel styling above; these are the parts it does not
+     have. An email and a password are not `type="text"` — which is the whole
+     point of them, since the browser will not offer to fill a text box and a
+     phone will not raise the right keyboard for one — so they need the same
+     look applied to their own types. And never uppercased: an address is
+     case-sensitive after the @ and a password is case-sensitive throughout, so
+     the lobby's `text-transform` would be actively wrong here. */
+  #account input[type="email"], #account input[type="password"] {
+    width: min(100%, 20rem);
+    display: block;
+    background: #060606;
+    color: var(--phosphor);
+    border: 1px solid var(--phosphor-dim);
+    font: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    padding: 0.55rem 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  #account input[type="email"]:focus, #account input[type="password"]:focus {
+    outline: 2px solid var(--phosphor-dim);
+    outline-offset: 1px;
+  }
+  #account .status.good { color: var(--phosphor); }
+  /* The signed-in line, and what it says about the save. Separated from the
+     form by a rule, because they answer different questions. */
+  /* ── Survey's door ────────────────────────────────────────────────────
+     The account panel is two screens wearing one set of controls. Opened from
+     SETTINGS it is a settings page and stays amber. Standing in Survey's
+     doorway it is the first screen of that mode, and a mode's first screen
+     should look like the mode — so `.door` gives it Survey's violet, centres it
+     the way every canvas page in this game is centred, and puts a star field
+     behind it instead of a black veil over the cards it came from.
+
+     Only the paint changes. The markup, the controls and the order they come in
+     are the same either way, because they are the same job. */
+  #account .stars {
+    position: fixed;
+    inset: 0;
+    /* A canvas is a replaced element: `inset: 0` alone leaves it at its
+       intrinsic 300×150 in the corner rather than stretching it. */
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+  }
+  #account.door .stars { display: block; }
+  #account.door { background: #000; }
+
+  #account.door .panel {
+    position: relative;
+    z-index: 1;
+    /* One column width for every control in the door. The boxes, the button
+       rows and the guest button are all exactly this wide, which is the whole
+       trick: a stack of things that share an edge reads as built, and a stack
+       of things that each size to their own content reads as a form that
+       happened. */
+    --door-w: min(100%, 20.5rem);
+    width: min(100%, 430px);
+    align-items: center;
+    text-align: center;
+    border-color: rgba(160, 140, 255, 0.4);
+    /* Well short of opaque: the field carries on behind the panel rather than
+       stopping at its edge, which is what makes it a window and not a sticker.
+       The stars are dim and sparse enough at this alpha that nothing has to be
+       read through one. */
+    background: rgba(6, 4, 16, 0.55);
+  }
+  #account.door h2 {
+    font-size: 2.6rem;
+    letter-spacing: 0.18em;
+    color: var(--survey);
+    margin: 0.4rem 0 0.1rem;
+  }
+  /* The labels above the boxes and the "or don't" above the guest button are
+     all `.step`s, and all three say what the thing under them already says. */
+  #account.door .step, #account.door #acctPitch { display: none; }
+
+  #account.door input[type="email"],
+  #account.door input[type="password"] {
+    width: var(--door-w);
+    text-align: center;
+    letter-spacing: 0.12em;
+    padding: 0.8rem;
+    margin: 0 0 0.5rem;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(160, 140, 255, 0.38);
+    color: var(--survey-dim);
+  }
+  #account.door input::placeholder {
+    color: rgba(207, 196, 255, 0.45);
+    letter-spacing: 0.16em;
+  }
+  #account.door input[type="email"]:focus,
+  #account.door input[type="password"]:focus {
+    outline: none;
+    border-color: var(--survey);
+    box-shadow: 0 0 0 1px rgba(160, 140, 255, 0.4);
+  }
+  /* The door is a centred column, so each section inside it is one too, and the
+     button rows inside those are centred rows.
+
+     `:not([hidden])` on every one of them, because these selectors carry two ids
+     and beat a bare `[hidden]` — without it `display: flex` shows the signed-in
+     block and the clash block at the same time as the form. That is exactly what
+     it did: one panel with every state on it at once. */
+  #account.door .panel > div:not([hidden]),
+  #account.door #acctGuestRow:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  #account.door .row:not([hidden]) {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: var(--door-w);
+    gap: 0.5rem;
+  }
+  /* Two buttons sharing one column width rather than each taking what its own
+     label happens to need. `nowrap` because a label that folds onto a second
+     line makes its button taller than the one beside it, and two buttons in a
+     row that are not the same height look like a mistake. */
+  #account.door .row button {
+    flex: 1 1 0;
+    margin: 0;
+    white-space: nowrap;
+    padding: 0.65rem 0.4rem;
+  }
+  #account.door button {
+    border-color: rgba(160, 140, 255, 0.45);
+    color: var(--survey-dim);
+  }
+  #account.door button:hover, #account.door button:focus-visible {
+    background: rgba(160, 140, 255, 0.14);
+    border-color: var(--survey);
+    color: #fff;
+  }
+  #account.door button.quiet { border-color: rgba(160, 140, 255, 0.22); }
+  #account.door h2 { margin: 0.2rem 0 1.6rem; }
+  #account.door #btnAcctForgot,
+  #account.door #btnAcctGuest {
+    width: var(--door-w);
+    margin: 0.45rem 0 0;
+  }
+  /* A gap above the guest button, so it reads as the other answer and not as
+     the third button of the sign-in form. */
+  #account.door #btnAcctGuest { margin-top: 1.5rem; }
+  #account.door .note {
+    margin-top: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--survey-dim);
+    opacity: 0.55;
+  }
+  #account.door .modes { margin-top: 1.2rem; }
+  #account.door .modes button { margin: 0; padding: 0.5rem 1.6rem; }
+
+  #account .who {
+    border-bottom: 1px solid var(--phosphor-faint);
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+  #account .who .addr { color: var(--phosphor); letter-spacing: 0.06em; }
+  #account .warn { color: var(--alarm); font-size: 0.9rem; margin: 0.6rem 0 0; }
+  #lobby .modes { margin-top: 1rem; border-top: 1px solid var(--phosphor-faint);
+                  padding-top: 0.7rem; }
+</style>
+  <script src="../assets/visit.js" defer></script>
+  <link rel="canonical" href="https://ricmassey.com/kondrite/">
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"KONDRITE","url":"https://ricmassey.com/kondrite/","description":"KONDRITE is bright vector-space flying: survey an endless sector alone — chart it, salvage it, refit and go further — or fight it out for 1–5 ships.","image":"https://ricmassey.com/assets/og/kondrite.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
+</head>
+<body>
+
+<h1 class="sr-only">KONDRITE — a survey of endless space</h1>
+<!-- Rewritten 2026-10-29 (bug sweep C1e-9): it described the old five-ship
+     arena game and never mentioned Survey, which is the game now. -->
+<p class="sr-only">
+  KONDRITE is one game, Survey. You fly a ship out into an endless sector: chart it,
+  find the things its almanac lists, trade at its stations, and salvage parts to fit to
+  your ship. The front page offers to begin the survey, or continue it, and Settings.
+  The older arena modes, Survival and Battle Royale, are arcade machines inside the
+  stations, and can be played online. On a keyboard, A and D turn, W thrusts and the
+  space bar fires; press C for Settings, where every key can be reassigned. Press P or
+  Escape to pause. A phone plays held sideways, with an on-screen stick or buttons, and
+  a gamepad works too.
+</p>
+
+<div id="stage">
+  <canvas id="game" aria-label="KONDRITE game screen"></canvas>
+</div>
+
+<div id="rotate" role="status" aria-live="polite">
+  <div class="glyph" aria-hidden="true"></div>
+  <div>TURN YOUR PHONE SIDEWAYS</div>
+  <small>Kondrite is a wide game. Landscape gives you the whole sector
+    instead of a slot of it.</small>
+</div>
+
+<div id="pad" aria-hidden="true">
+  <div id="padStick" class="ctl" data-tag="STICK"><div class="knob"></div></div>
+  <button id="padLeft" class="ctl" type="button" data-hold="l" data-tag="LEFT"
+          hidden><span class="g">◀</span>left</button>
+  <button id="padRight" class="ctl" type="button" data-hold="r" data-tag="RIGHT"
+          hidden><span class="g">▶</span>right</button>
+  <button id="padGas" class="ctl" type="button" data-hold="th" data-tag="GAS"
+          hidden><span class="g">▲</span>gas</button>
+  <button id="padAccel" class="ctl" type="button" data-hold="th" data-tag="ACCELERATE"
+          hidden><span class="g">▲</span>accelerate</button>
+  <!-- Reverse thrusters are a part rather than a control the ship comes with,
+       so this is the one pad button that is not always there: it appears when
+       the part is fitted and finished fitting, and goes away with it. A phone
+       that could buy the part and not use it was the whole complaint. -->
+  <button id="padRev" class="ctl" type="button" data-hold="rev" data-tag="REVERSE"
+          hidden><span class="g">▼</span>reverse</button>
+  <!-- Letting go of a towed hull. Like the reverse button it is not a control
+       the ship comes with: it is there while something is on the line and
+       nowhere else. It asks twice — one tap puts the question up, the next
+       one cuts the line — because a thumb lands on a phone's screen by
+       accident and a hull is forty flights of work. -->
+  <button id="padCut" class="ctl cut" type="button" data-tag="LET GO"
+          hidden><span class="g">✕</span>let go</button>
+  <button id="padFire" class="ctl" type="button" data-hold="f" data-tag="FIRE">
+    <span class="g">◉</span>fire</button>
+  <!-- One per slot, and each one appears only when that slot is holding a
+       device that has finished fitting. They are pressed rather than held: a
+       decoy is one act, not a thing you lean on. Laid out beside the gun by
+       default because that is the thumb that is free, and draggable anywhere
+       from the phone-controls screen like everything else on the pad. -->
+  <button id="padDev0" class="ctl dev" type="button" data-dev="0" data-tag="SURVEY SLOT 1"
+          hidden><span class="g">1</span><span class="dt">DEVICE</span></button>
+  <button id="padDev1" class="ctl dev" type="button" data-dev="1" data-tag="SURVEY SLOT 2"
+          hidden><span class="g">2</span><span class="dt">DEVICE</span></button>
+  <button id="padDev2" class="ctl dev" type="button" data-dev="2" data-tag="SURVEY SLOT 3"
+          hidden><span class="g">3</span><span class="dt">DEVICE</span></button>
+  <button id="padDev3" class="ctl dev" type="button" data-dev="3" data-tag="SURVEY SLOT 4"
+          hidden><span class="g">4</span><span class="dt">DEVICE</span></button>
+  <button id="padPause" class="ctl" type="button" data-tag="PAUSE"
+          aria-label="pause"><span class="g">‖</span></button>
+</div>
+
+<div id="lobby" hidden role="dialog" aria-modal="true" aria-labelledby="lobbyTitle">
+  <div class="panel">
+    <h2 id="lobbyTitle">PLAY ONLINE</h2>
+    <p id="lobbyHint"></p>
+    <div class="host-rule" id="hostNote" hidden>
+      Keep this tab open. You can switch tabs, but you cannot control your ship while away.
+    </div>
+
+    <div class="you" id="youBlock">
+      <span class="step" id="youLabel">you</span>
+      <input id="playerName" type="text" maxlength="16" spellcheck="false"
+             autocomplete="off" placeholder="your name" aria-label="your name">
+      <div id="colourPick" hidden>
+        <div class="swatches" id="swatches"></div>
+      </div>
+    </div>
+
+    <div id="makeRoute" hidden>
+      <span class="step" id="makeRoomLabel">what your lobby is called</span>
+      <input id="gameName" type="text" maxlength="24" spellcheck="false"
+             autocomplete="off" placeholder="Ric's lobby"
+             aria-label="what your lobby is called">
+      <span class="step">what you're playing</span>
+      <div class="modepick" id="modePick">
+        <button type="button" data-pick="survival">survival</button>
+        <button type="button" data-pick="royale">battle royale</button>
+      </div>
+      <p class="note" id="modeNote"></p>
+
+      <label class="lock" for="gameLock">
+        <input id="gameLock" type="checkbox"> lock it with a password
+      </label>
+      <input id="gamePass" type="text" maxlength="24" spellcheck="false" autocapitalize="off" autocorrect="off"
+             autocomplete="off" placeholder="password" aria-label="password"
+             hidden>
+      <div>
+        <button id="btnOpenRoom" type="button">open the lobby</button>
+        <button id="btnBackToList" type="button" class="quiet">back to the list</button>
+      </div>
+      <p class="note" id="roomNote"></p>
+    </div>
+
+    <div id="browseRoute" hidden>
+      <span class="step">Lobbies open right now</span>
+      <div class="roomlist" id="roomList"></div>
+      <div>
+        <button id="btnHostGame" type="button">host your own lobby</button>
+        <button id="btnRefresh" type="button" class="quiet">refresh</button>
+      </div>
+
+      <div id="joinPassRow" hidden>
+        <span class="step" id="joinPassLabel">password</span>
+        <input id="joinPass" type="password" maxlength="24" spellcheck="false" autocapitalize="off" autocorrect="off"
+               autocomplete="off" aria-label="password for this lobby">
+        <div>
+          <button id="btnJoinPass" type="button">join</button>
+          <button id="btnJoinCancel" type="button" class="quiet">cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="status" id="lobbyStatus" role="status"></p>
+
+    <div id="seatWrap" hidden>
+      <span class="step" id="seatTitle">Players</span>
+      <div class="seats" id="seatList"></div>
+    </div>
+
+    <div class="modes" id="rowReady" hidden>
+      <button id="btnReady" type="button">ready up</button>
+      <p class="note" id="readyNote">The host starts the game when everyone is ready.</p>
+    </div>
+
+    <div class="modes" id="rowStart" hidden>
+      <span class="step" id="startWhat">Ready when you are.</span>
+      <button id="btnStart" type="button">start the game</button>
+      <button id="onlineFriendlyFire" type="button">friendly fire: on</button>
+    </div>
+
+    <div class="modes" id="rowClose"><button id="btnLobbyClose" type="button">back to the menu</button></div>
+  </div>
+</div>
+
+<div id="account" hidden role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <canvas class="stars" id="acctStars" aria-hidden="true"></canvas>
+  <div class="panel">
+    <h2 id="accountTitle">YOUR ACCOUNT</h2>
+
+    <!-- Signed out. The point of the panel is made before the form, because
+         "why would I type my email into a game" is the question a player
+         actually has and a heading does not answer it. -->
+    <div id="acctOut" hidden>
+      <p id="acctPitch">Keeps the same sector on every device you play on.</p>
+
+      <span class="step">your email</span>
+      <input id="acctEmail" type="email" autocomplete="email" spellcheck="false"
+             maxlength="120" placeholder="you@example.com" aria-label="your email">
+      <span class="step">a password</span>
+      <input id="acctPass" type="password" autocomplete="current-password"
+             maxlength="72" placeholder="at least 8 characters" aria-label="a password">
+
+      <div class="row">
+        <button id="btnAcctIn" type="button">sign in</button>
+        <button id="btnAcctUp" type="button">create account</button>
+      </div>
+      <button id="btnAcctForgot" type="button" class="quiet">forgot password</button>
+
+      <!-- Only at the door, and deliberately last: an account is the better
+           answer and the page should say so first. But it is a full-width,
+           ordinary button and not a line of small print, because refusing to
+           sign up must not feel like the awkward option. The note is the whole
+           trade in one line: a guest keeps everything on this device and
+           nothing a guest does reaches a board. -->
+      <div id="acctGuestRow" hidden>
+        <span class="step">or don't</span>
+        <button id="btnAcctGuest" type="button">play as a guest</button>
+        <p class="note">Saves on this device only. Nothing goes on a board.</p>
+      </div>
+    </div>
+
+    <!-- Signed in, and nobody knows what to call you. Asked here rather than
+         on the signup form because it is also the only way an account made
+         before names existed can get one — driven off *not having a name*, not
+         off having just been created. The boards are the whole reward for a
+         simulator, and a board needs something to print that is not somebody's
+         email address. -->
+    <div id="acctName" hidden>
+      <p id="acctNamePitch">One more thing: what should the boards call you?</p>
+      <span class="step">pilot name</span>
+      <input id="acctPilot" type="text" autocomplete="nickname" spellcheck="false"
+             maxlength="16" placeholder="3 to 16 characters" aria-label="pilot name">
+      <p class="note">This is the only part of your account anyone else sees.
+        Your email never appears on a board.</p>
+      <div class="row">
+        <button id="btnAcctName" type="button">that's me</button>
+      </div>
+    </div>
+
+    <!-- Signed in. -->
+    <div id="acctIn" hidden>
+      <div class="who">
+        <p>Signed in as <span class="addr" id="acctWho"></span></p>
+        <p class="note" id="acctSync"></p>
+      </div>
+      <div class="row">
+        <button id="btnAcctPlay" type="button" hidden>fly</button>
+        <button id="btnAcctSave" type="button">save to my account now</button>
+        <button id="btnAcctOut" type="button" class="quiet">sign out</button>
+      </div>
+    </div>
+
+    <!-- Two saves that disagree. Never resolved silently: both sides are
+         somebody's hours, and the only honest thing is to say what each one is
+         and let them pick. -->
+    <div id="acctClash" hidden>
+      <p class="warn">This account already has a survey on it.</p>
+      <p class="note" id="acctClashWhat"></p>
+      <div class="row">
+        <button id="btnAcctTakeCloud" type="button">use the saved one</button>
+        <button id="btnAcctTakeLocal" type="button">use the one on this device</button>
+      </div>
+    </div>
+
+    <p class="status" id="acctStatus" role="status"></p>
+
+    <div class="modes"><button id="btnAcctClose" type="button">back</button></div>
+  </div>
+</div>
+
+<p class="keyboard-note">
+  One ship per phone — choose a stick or left/right/accelerate buttons in SETTINGS,
+  then drag the controls to wherever your thumbs actually are.
+  For two on one screen, open it on a laptop and bring someone with you.
+</p>
+
+<!-- The sound files dropped into sounds/sfx/ and sounds/music/, as listed by
+     sounds/scan.mjs. -->
+<script src="sounds/sounds.js"></script>
+
+<!-- The game itself, in chapters. They share the page's global scope, so the
+     order here IS the program: a chapter may use anything a chapter above it
+     declared, and every module above them is already on window when the
+     chapters capture it. test/smoke.js holds this list to the folder and the
+     README. -->
+<script src="game/setup.js"></script>
+<script src="game/controls.js"></script>
+<script src="game/sound.js"></script>
+<script src="game/music.js"></script>
+<script src="game/field-sounds.js"></script>
+<script src="game/input.js"></script>
+<script src="game/world.js"></script>
+<script src="game/physics.js"></script>
+<script src="game/campaign.js"></script>
+<script src="game/survey.js"></script>
+<script src="game/ships.js"></script>
+<script src="game/survey-outfit.js"></script>
+<script src="game/survey-sector.js"></script>
+<script src="game/survey-chart.js"></script>
+<script src="game/survey-leviathan.js"></script>
+<script src="game/survey-streaming.js"></script>
+<script src="game/survey-setup.js"></script>
+<script src="game/pilots.js"></script>
+<script src="game/traffic.js"></script>
+<script src="game/survival.js"></script>
+<script src="game/sector.js"></script>
+<script src="game/sector-places.js"></script>
+<script src="game/bosses.js"></script>
+<script src="game/factions.js"></script>
+<script src="game/war.js"></script>
+<script src="game/survey-bearings.js"></script>
+<script src="game/survey-tick.js"></script>
+<script src="game/living.js"></script>
+<script src="game/jobs.js"></script>
+<script src="game/comms.js"></script>
+<script src="game/leads.js"></script>
+<script src="game/survey-draw.js"></script>
+<script src="game/survey-warrens.js"></script>
+<script src="game/survey-state.js"></script>
+<script src="game/multiplayer.js"></script>
+<script src="game/pointer.js"></script>
+<script src="game/update.js"></script>
+<script src="game/draw.js"></script>
+<script src="game/menus-and-hud.js"></script>
+<script src="game/front-page.js"></script>
+<script src="game/machines.js"></script>
+<script src="game/settings.js"></script>
+<script src="game/loop.js"></script>
+<script src="game/lobby.js"></script>
+<script src="game/account.js"></script>
+<script src="game/boot.js"></script>
+</body>
+</html>

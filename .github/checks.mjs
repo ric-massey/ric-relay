@@ -53,6 +53,7 @@ const SUITES = [
      a whole room down and that no other suite here would ever see. */
   ['every inline script parses', ['.github/test/inline-scripts.mjs']],
   ['the front door lists every room, and only real ones', ['.github/test/frontdoor.mjs']],
+  ['every address answers, every page finds its files, old /projects/ links forward, search tags current', ['.github/test/addresses.mjs']],
   /* The root AGENTS.md loads into every session: it stays under 32 KB and its
      index of per-area rules files points at files that exist. */
   ['the root AGENTS.md stays small, and its rules files exist', ['.github/test/agents-size.mjs']],
@@ -69,26 +70,26 @@ const SUITES = [
   ['coffee3 physical units and command wiring', ['.github/test/coffee3.mjs']],
   /* The Physics Sandbox was World Builder's physics half until 2026-11-25. Its
      settings, presets and conservation checks are seconds, so they run here. */
-  ['physics-sandbox settings, presets and conservation', ['projects/physics-sandbox/test/physics.test.mjs']],
-  ['catacombs: nobody walks through stone, four floors, the end can be reached', ['projects/catacombs/test/walk.test.mjs']],
-  ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list, the pack and searching polish, the pack drawn as a pack, cached named maps, and changed controls', ['projects/catacombs/test/page.test.mjs']],
-  ['catacombs recorded sound, listening room and playback lifecycle', ['projects/catacombs/test/sounds.test.mjs']],
-  ['catacombs voices: who hears whom how loud, who offers, voice off, the microphone, and never a write to the world', ['projects/catacombs/test/voice.test.mjs']],
-  ['catacombs: old paper, clean going in and fully dirty at three hours down, marks only ever added', ['projects/catacombs/test/aged.test.mjs']],
-  ['catacombs: the Cata Guide has a page for every line of GUIDE but the monsters switched off', ['projects/catacombs/test/guide.test.mjs']],
-  ['catacombs multiplayer: a saved world goes on exactly as the original', ['projects/catacombs/test/save.test.mjs']],
-  ['catacombs multiplayer: the same maths on a computer and a phone (no engine trig, no **, no sorting by dice)', ['projects/catacombs/test/dmath.test.mjs']],
-  ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['projects/catacombs/test/digger.test.mjs']],
-  ['catacombs multiplayer: a host and two guests keep one world', ['projects/catacombs/test/multi.test.mjs']],
-  ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['projects/catacombs/test/weapons.test.mjs']],
-  ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['projects/catacombs/test/monsters.test.mjs']],
-  ['catacombs HORROR-2: a director for each player, the third man and the Court of Miracles, to their endings and through a save', ['projects/catacombs/test/director.test.mjs']],
-  ['catacombs floor arrivals: five-minute Borrowed and red one, personal timers and saved games', ['projects/catacombs/test/arrivals.test.mjs']],
-  ["catacombs: the King's Crown: manual slot loot, two open items, cipher key, the plaque's stones, II and chest room, the crawl to the cellar, puzzles and shared saves", ['projects/catacombs/test/crown.test.mjs']],
-  ['physics-sandbox breakup keeps its books', ['projects/physics-sandbox/test/breakup.test.mjs']],
-  ['physics-sandbox shape and sequence', ['projects/physics-sandbox/test/shape.test.mjs']],
-  ['physics-sandbox chemistry', ['projects/physics-sandbox/test/chemistry.test.mjs']],
-  ['physics-sandbox lab', ['projects/physics-sandbox/test/lab.test.mjs']],
+  ['physics-sandbox settings, presets and conservation', ['physics-sandbox/test/physics.test.mjs']],
+  ['catacombs: nobody walks through stone, four floors, the end can be reached', ['catacombs/test/walk.test.mjs']],
+  ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list, the pack and searching polish, the pack drawn as a pack, cached named maps, and changed controls', ['catacombs/test/page.test.mjs']],
+  ['catacombs recorded sound, listening room and playback lifecycle', ['catacombs/test/sounds.test.mjs']],
+  ['catacombs voices: who hears whom how loud, who offers, voice off, the microphone, and never a write to the world', ['catacombs/test/voice.test.mjs']],
+  ['catacombs: old paper, clean going in and fully dirty at three hours down, marks only ever added', ['catacombs/test/aged.test.mjs']],
+  ['catacombs: the Cata Guide has a page for every line of GUIDE but the monsters switched off', ['catacombs/test/guide.test.mjs']],
+  ['catacombs multiplayer: a saved world goes on exactly as the original', ['catacombs/test/save.test.mjs']],
+  ['catacombs multiplayer: the same maths on a computer and a phone (no engine trig, no **, no sorting by dice)', ['catacombs/test/dmath.test.mjs']],
+  ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['catacombs/test/digger.test.mjs']],
+  ['catacombs multiplayer: a host and two guests keep one world', ['catacombs/test/multi.test.mjs']],
+  ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['catacombs/test/weapons.test.mjs']],
+  ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['catacombs/test/monsters.test.mjs']],
+  ['catacombs HORROR-2: a director for each player, the third man and the Court of Miracles, to their endings and through a save', ['catacombs/test/director.test.mjs']],
+  ['catacombs floor arrivals: five-minute Borrowed and red one, personal timers and saved games', ['catacombs/test/arrivals.test.mjs']],
+  ["catacombs: the King's Crown: manual slot loot, two open items, cipher key, the plaque's stones, II and chest room, the crawl to the cellar, puzzles and shared saves", ['catacombs/test/crown.test.mjs']],
+  ['physics-sandbox breakup keeps its books', ['physics-sandbox/test/breakup.test.mjs']],
+  ['physics-sandbox shape and sequence', ['physics-sandbox/test/shape.test.mjs']],
+  ['physics-sandbox chemistry', ['physics-sandbox/test/chemistry.test.mjs']],
+  ['physics-sandbox lab', ['physics-sandbox/test/lab.test.mjs']],
   ['the entertainment write path', ['projects/entertainment/test/write-path.mjs']],
   /* The finder's filters against the Worker's /tmdb/discover whitelist. */
   ['the entertainment finder', ['projects/entertainment/test/finder.mjs']],
@@ -112,10 +113,10 @@ const SUITES = [
      parses game.js: the game moved out of index.html on 2026-09-24, so the
      inline-scripts suite above no longer sees it, and a game that does not
      parse should not wait for the nightly simulations to be found. */
-  ['kondrite parses and is wired up', ['projects/kondrite/test/smoke.js']],
+  ['kondrite parses and is wired up', ['kondrite/test/smoke.js']],
   /* Sounds and music are files dropped into a folder and listed by a script;
      a file dropped in without running it would never play. */
-  ['kondrite sound files are listed', ['projects/kondrite/test/sound-files.js']],
+  ['kondrite sound files are listed', ['kondrite/test/sound-files.js']],
   ['the two climbing parsers agree', ['projects/climbing/test/parse-parity.js']],
   /* The bomb timer and the packed replay tracks are each written twice, in
      cs.html and in Python; this replays every committed match through both. */
@@ -129,7 +130,7 @@ const SUITES = [
   ['the admin site', ['admin/test/admin.test.mjs']],
   /* auth-security is also what keeps the real database key off the website. */
   ['hermiscus (dads-race)', glob('projects/dads-race/tests', '.test.cjs')],
-  ['kondrite', glob('projects/kondrite/test', '.js')
+  ['kondrite', glob('kondrite/test', '.js')
     /* browser.js is the Playwright one; smoke.js ran above; page.js is the
        harnesses' shared loader, not a test. */
     /* traffic-trace.js is a tool, not a suite: it prints hashes to compare
@@ -139,7 +140,7 @@ const SUITES = [
   /* corridor.js is the only check of the whole I-40 corridor and set a failing
      exit code that nothing read (bug sweep A6-3). harness.js, i40.js and map.js
      in the same folder are helpers, not suites. */
-  ['offramp', [...glob('projects/offramp/test', '.test.js'), 'projects/offramp/test/corridor.js'], 'slow'],
+  ['offramp', [...glob('offramp/test', '.test.js'), 'offramp/test/corridor.js'], 'slow'],
   /* The universe Lab's pre-flight: the torus seam, the books asserted through
      a run, five seeds and five constant changes. About 30 seconds, so slow
      lane (Ric, 2026-11-06: "Sure").
@@ -156,125 +157,125 @@ const SUITES = [
      the same class of bug one level out. */
   ['universe', ['projects/universe/lab-check.mjs', 'projects/universe/world-check.mjs'], 'slow'],
   /* One clock through frames/hours/batches, plus daily food and lifecycle boundaries. */
-  ['world-builder time and food', ['projects/world-builder/test/time-food.test.mjs']],
-  ['world-builder equipment', ['projects/world-builder/test/equipment.test.mjs']],
-  ['world-builder travel', ['projects/world-builder/test/travel.test.mjs']],
+  ['world-builder time and food', ['people-sandbox/test/time-food.test.mjs']],
+  ['world-builder equipment', ['people-sandbox/test/equipment.test.mjs']],
+  ['world-builder travel', ['people-sandbox/test/travel.test.mjs']],
   /* Actual effects and a held transcript that survives rolling history. */
-  ['world-builder conversations', ['projects/world-builder/test/conversations.test.mjs']],
+  ['world-builder conversations', ['people-sandbox/test/conversations.test.mjs']],
   /* A setting has to be something you can feel. The hash check in the slow lane
      only proves a setting changed *something*; this one measures how much of an
      adult's day it moves, and pins the shape of a day that made it possible. */
-  ['world-builder decisions', ['projects/world-builder/test/decisions.test.mjs']],
+  ['world-builder decisions', ['people-sandbox/test/decisions.test.mjs']],
   // Ruling a faction, live settings and grain trade: decisions do what they say, are felt, conserve coins.
-  ['world-builder rule and grain', ['projects/world-builder/test/rule.test.mjs']],
-  ['world-builder risings', ['projects/world-builder/test/risings.test.mjs']],   // 2026-11-28, about a minute
+  ['world-builder rule and grain', ['people-sandbox/test/rule.test.mjs']],
+  ['world-builder risings', ['people-sandbox/test/risings.test.mjs']],   // 2026-11-28, about a minute
   // War has to be fed: rations, resupply at home, slow raising, the wounded go home.
-  ['world-builder war', ['projects/world-builder/test/war.test.mjs']],
+  ['world-builder war', ['people-sandbox/test/war.test.mjs']],
   // Settings mean what they say: coins, inherited natures, land-fed villages, leaders' armies, revolutions.
-  ['world-builder settings sense', ['projects/world-builder/test/settings-sense.test.mjs']],
+  ['world-builder settings sense', ['people-sandbox/test/settings-sense.test.mjs']],
   /* The walking short cuts (a blocked step remembered, a failed way round
      remembered, a crowd placed with a finer map) may only be faster: the same
      engine with them switched off has to give the identical world. Run both
      ways on this machine rather than against a stored answer, because a
      simulation's numbers are one machine's. */
-  ['world-builder walking is the same world', ['projects/world-builder/test/walking.test.mjs']],
+  ['world-builder walking is the same world', ['people-sandbox/test/walking.test.mjs']],
   /* Land from the seed (TODO 4a): the seed's alone, water downhill to the sea,
      a lake or the edge, settings that mean what they say, nobody in the water. */
-  ['world-builder land from the seed', ['projects/world-builder/test/land.test.mjs']],
+  ['world-builder land from the seed', ['people-sandbox/test/land.test.mjs']],
   /* Houses as buildings and people at their real size (TODO 7a). */
-  ['world-builder houses', ['projects/world-builder/test/houses.test.mjs']],
-  ['world-builder village layouts', ['projects/world-builder/test/layout.test.mjs']],   // TODO 23
-  ['world-builder how land is held', ['projects/world-builder/test/landheld.test.mjs']],   // TODO 24
+  ['world-builder houses', ['people-sandbox/test/houses.test.mjs']],
+  ['world-builder village layouts', ['people-sandbox/test/layout.test.mjs']],   // TODO 23
+  ['world-builder how land is held', ['people-sandbox/test/landheld.test.mjs']],   // TODO 24
   /* Water to drink (TODO 6a): off is off, fetching, wells, three days without. */
-  ['world-builder water', ['projects/world-builder/test/water.test.mjs']],
-  ['world-builder rain and fishing', ['projects/world-builder/test/rain.test.mjs']],
-  ['world-builder crossing', ['projects/world-builder/test/crossing.test.mjs']],
-  ['world-builder fields', ['projects/world-builder/test/fields.test.mjs']],
-  ['world-builder roads', ['projects/world-builder/test/roads.test.mjs']],
-  ['world-builder towns', ['projects/world-builder/test/towns.test.mjs']],
-  ['world-builder materials', ['projects/world-builder/test/materials.test.mjs']],
-  ['world-builder traits', ['projects/world-builder/test/traits.test.mjs']],
-  ['world-builder mind', ['projects/world-builder/test/mind.test.mjs']],
-  ['world-builder talk', ['projects/world-builder/test/talk.test.mjs']],
+  ['world-builder water', ['people-sandbox/test/water.test.mjs']],
+  ['world-builder rain and fishing', ['people-sandbox/test/rain.test.mjs']],
+  ['world-builder crossing', ['people-sandbox/test/crossing.test.mjs']],
+  ['world-builder fields', ['people-sandbox/test/fields.test.mjs']],
+  ['world-builder roads', ['people-sandbox/test/roads.test.mjs']],
+  ['world-builder towns', ['people-sandbox/test/towns.test.mjs']],
+  ['world-builder materials', ['people-sandbox/test/materials.test.mjs']],
+  ['world-builder traits', ['people-sandbox/test/traits.test.mjs']],
+  ['world-builder mind', ['people-sandbox/test/mind.test.mjs']],
+  ['world-builder talk', ['people-sandbox/test/talk.test.mjs']],
   // About a minute: three worlds of 80 to 210 days, acting on news of sickness and famine (TODO 12b).
-  ['world-builder heard', ['projects/world-builder/test/heard.test.mjs'], 'slow'],
-  ['world-builder treaties', ['projects/world-builder/test/treaties.test.mjs']],   // TODO 14d
-  ['world-builder ways', ['projects/world-builder/test/ways.test.mjs']],   // TODO 15a
-  ['world-builder land updates', ['projects/world-builder/test/land-updates.test.mjs']],   // TODO 15.25
-  ['world-builder made to order', ['projects/world-builder/test/orders.test.mjs']],   // TODO 15.5a
-  ['world-builder wartime gear and the marriage button', ['projects/world-builder/test/wartime.test.mjs']],   // TODO 15.5h
-  ['world-builder rivers and boats', ['projects/world-builder/test/rivers.test.mjs']],   // TODO 15.5b1
-  ['world-builder grain', ['projects/world-builder/test/grain.test.mjs']],   // TODO 15.5b2, about a minute
-  ['world-builder treasury', ['projects/world-builder/test/treasury.test.mjs']],   // TODO 15.5t, about a minute
-  ['world-builder food riots', ['projects/world-builder/test/riots.test.mjs']],   // TODO 15.5b3, under a minute
-  ['world-builder bandits', ['projects/world-builder/test/bandits.test.mjs']],   // TODO 15.5b4, under a minute
-  ['world-builder dirt in towns', ['projects/world-builder/test/dirt.test.mjs']],   // TODO 15.5r, under a minute and a half
-  ['world-builder wounds and old age', ['projects/world-builder/test/health.test.mjs']],   // TODO 15.5e, about two minutes
-  ['world-builder men and women', ['projects/world-builder/test/sexes.test.mjs']],   // TODO 15.5l, about two minutes
-  ['world-builder babies and mothers', ['projects/world-builder/test/infancy.test.mjs']],   // TODO 15.5k, about two minutes
-  ['world-builder children working', ['projects/world-builder/test/childwork.test.mjs']],   // TODO 15.5m, about a minute
-  ['world-builder work in the house', ['projects/world-builder/test/housework.test.mjs']],   // TODO 15.5n, about two minutes
-  ['world-builder land that changes', ['projects/world-builder/test/landchange.test.mjs']],   // TODO 15.5d, about two minutes
-  ['world-builder animals that work', ['projects/world-builder/test/beasts.test.mjs']],   // TODO 15.5o, under a minute
-  ['world-builder irrigation', ['projects/world-builder/test/irrigation.test.mjs']],   // TODO 15.5p, about two minutes
-  ['world-builder climate', ['projects/world-builder/test/climate.test.mjs']],   // TODO 15.5q, seconds
-  ['world-builder sleep', ['projects/world-builder/test/sleep.test.mjs']],   // TODO 15.5s, seconds
-  ['world-builder household firewood', ['projects/world-builder/test/hearth.test.mjs']],   // TODO 15.5f, under a minute
-  ['world-builder news of plenty', ['projects/world-builder/test/plenty.test.mjs']],   // TODO 15.5g, under a minute
-  ['world-builder small land and its edge', ['projects/world-builder/test/smallland.test.mjs']],   // TODO 15.5c, under a minute
-  ['world-builder government', ['projects/world-builder/test/government.test.mjs']],   // TODO 15c, under a minute
-  ['world-builder faith', ['projects/world-builder/test/faith.test.mjs']],   // TODO 15g, under a minute
-  ['world-builder marriage', ['projects/world-builder/test/marriage.test.mjs']],   // TODO 15b, under a minute
-  ['world-builder know-how', ['projects/world-builder/test/knowhow.test.mjs']],   // TODO 15e, under a minute
-  ['world-builder work and workplaces', ['projects/world-builder/test/works.test.mjs']],   // TODO 15f, under a minute
-  ['world-builder armies', ['projects/world-builder/test/armies.test.mjs']],   // TODO 15h, about a minute
-  ['world-builder people on the road and in camps', ['projects/world-builder/test/roaming.test.mjs']],   // TODO 15i, under a minute
-  ['world-builder eras', ['projects/world-builder/test/eras.test.mjs']],   // TODO 15d, under a minute
-  ['world-builder soldiers on campaign', ['projects/world-builder/test/campaign.test.mjs']],   // TODO 15j, under a minute
-  ['world-builder caravans', ['projects/world-builder/test/caravans.test.mjs']],   // TODO 15l
-  ['world-builder sickness in armies', ['projects/world-builder/test/armysick.test.mjs']],   // TODO 15m
-  ['world-builder bows, armour and chariots', ['projects/world-builder/test/oldarms.test.mjs']],   // TODO 15n
-  ['world-builder generals', ['projects/world-builder/test/generals.test.mjs']],   // TODO 15o
-  ['world-builder siegecraft and service', ['projects/world-builder/test/siege.test.mjs']],   // TODO 15p
-  ['world-builder prisoners, mutiny and war loans', ['projects/world-builder/test/spoils.test.mjs']],   // TODO 15q
-  ['world-builder wounds, small wars and the sea', ['projects/world-builder/test/smallwar.test.mjs']],   // TODO 15r
-  ['world-builder working harder at war', ['projects/world-builder/test/homefront.test.mjs']],   // TODO 15.5i1
-  ['world-builder quarrels between villages', ['projects/world-builder/test/feuds.test.mjs']],   // TODO 15.5i2
-  ['world-builder roads built on purpose', ['projects/world-builder/test/roadwork.test.mjs']],   // TODO 15.5i3
-  ['world-builder fishing boats and road bridges', ['projects/world-builder/test/waterwork.test.mjs']],   // TODO 15.5i4
-  ['world-builder armies that meet', ['projects/world-builder/test/meeting.test.mjs']],   // 2026-11-22
-  ['world-builder armies spread out', ['projects/world-builder/test/dispersion.test.mjs']],   // 2026-11-22
-  ['world-builder parole, deserters and the books', ['projects/world-builder/test/warbooks.test.mjs']],   // TODO 15.5u
-  ['world-builder war by what a people knows', ['projects/world-builder/test/warknow.test.mjs']],   // TODO 15.6
-  ['world-builder where soldiers stand', ['projects/world-builder/test/formations.test.mjs']],   // TODO 15.6b, about a minute
-  ['world-builder tanks and aircraft', ['projects/world-builder/test/machines.test.mjs']],   // TODO 15.6c
-  ['world-builder raids', ['projects/world-builder/test/raids.test.mjs']],   // TODO 15.6d
-  ['world-builder battle by choice', ['projects/world-builder/test/battle.test.mjs']],   // TODO 15.6e, about a minute
-  ['world-builder land as property', ['projects/world-builder/test/property.test.mjs']],   // TODO 15.7, under a minute
-  ['world-builder leave to cross', ['projects/world-builder/test/passage.test.mjs']],   // TODO 15.6f, under a minute
-  ['world-builder taking a place', ['projects/world-builder/test/taking.test.mjs']],   // TODO 15.6g, under a minute
-  ['world-builder where money comes from', ['projects/world-builder/test/mint.test.mjs']],   // TODO 15.8, under a minute
-  ['world-builder how technology moves', ['projects/world-builder/test/tech.test.mjs']],   // TODO 15.9, under a minute
-  ['world-builder chasing an enemy home', ['projects/world-builder/test/pursuit.test.mjs']],   // TODO 15.6h, under a minute
-  ['world-builder coming to a place', ['projects/world-builder/test/column.test.mjs']],   // TODO 15.6i, under a minute
-  ['world-builder where coins go', ['projects/world-builder/test/coins.test.mjs']],   // TODO 15.10, about two minutes
-  ['world-builder why things happen', ['projects/world-builder/test/why.test.mjs']],   // the log's reasons, about a minute
-  ['world-builder what faith does', ['projects/world-builder/test/faithdoes.test.mjs']],   // TODO 15.11i to m, under a minute
-  ['world-builder own dice', ['projects/world-builder/test/dice.test.mjs']],   // TODO 15.12a, seconds
-  ['world-builder faith, deeper', ['projects/world-builder/test/faithdeep.test.mjs']],   // TODO 15.11b to z, a few minutes
-  ['world-builder lives with a history', ['projects/world-builder/test/lives.test.mjs']],   // TODO 15.12b to e, a few minutes
-  ['world-builder ruins and scavenging', ['projects/world-builder/test/ruins.test.mjs']],   // TODO 16, under a minute
-  ['world-builder births', ['projects/world-builder/test/births.test.mjs'], 'slow'],   // TODO 15.25
+  ['world-builder heard', ['people-sandbox/test/heard.test.mjs'], 'slow'],
+  ['world-builder treaties', ['people-sandbox/test/treaties.test.mjs']],   // TODO 14d
+  ['world-builder ways', ['people-sandbox/test/ways.test.mjs']],   // TODO 15a
+  ['world-builder land updates', ['people-sandbox/test/land-updates.test.mjs']],   // TODO 15.25
+  ['world-builder made to order', ['people-sandbox/test/orders.test.mjs']],   // TODO 15.5a
+  ['world-builder wartime gear and the marriage button', ['people-sandbox/test/wartime.test.mjs']],   // TODO 15.5h
+  ['world-builder rivers and boats', ['people-sandbox/test/rivers.test.mjs']],   // TODO 15.5b1
+  ['world-builder grain', ['people-sandbox/test/grain.test.mjs']],   // TODO 15.5b2, about a minute
+  ['world-builder treasury', ['people-sandbox/test/treasury.test.mjs']],   // TODO 15.5t, about a minute
+  ['world-builder food riots', ['people-sandbox/test/riots.test.mjs']],   // TODO 15.5b3, under a minute
+  ['world-builder bandits', ['people-sandbox/test/bandits.test.mjs']],   // TODO 15.5b4, under a minute
+  ['world-builder dirt in towns', ['people-sandbox/test/dirt.test.mjs']],   // TODO 15.5r, under a minute and a half
+  ['world-builder wounds and old age', ['people-sandbox/test/health.test.mjs']],   // TODO 15.5e, about two minutes
+  ['world-builder men and women', ['people-sandbox/test/sexes.test.mjs']],   // TODO 15.5l, about two minutes
+  ['world-builder babies and mothers', ['people-sandbox/test/infancy.test.mjs']],   // TODO 15.5k, about two minutes
+  ['world-builder children working', ['people-sandbox/test/childwork.test.mjs']],   // TODO 15.5m, about a minute
+  ['world-builder work in the house', ['people-sandbox/test/housework.test.mjs']],   // TODO 15.5n, about two minutes
+  ['world-builder land that changes', ['people-sandbox/test/landchange.test.mjs']],   // TODO 15.5d, about two minutes
+  ['world-builder animals that work', ['people-sandbox/test/beasts.test.mjs']],   // TODO 15.5o, under a minute
+  ['world-builder irrigation', ['people-sandbox/test/irrigation.test.mjs']],   // TODO 15.5p, about two minutes
+  ['world-builder climate', ['people-sandbox/test/climate.test.mjs']],   // TODO 15.5q, seconds
+  ['world-builder sleep', ['people-sandbox/test/sleep.test.mjs']],   // TODO 15.5s, seconds
+  ['world-builder household firewood', ['people-sandbox/test/hearth.test.mjs']],   // TODO 15.5f, under a minute
+  ['world-builder news of plenty', ['people-sandbox/test/plenty.test.mjs']],   // TODO 15.5g, under a minute
+  ['world-builder small land and its edge', ['people-sandbox/test/smallland.test.mjs']],   // TODO 15.5c, under a minute
+  ['world-builder government', ['people-sandbox/test/government.test.mjs']],   // TODO 15c, under a minute
+  ['world-builder faith', ['people-sandbox/test/faith.test.mjs']],   // TODO 15g, under a minute
+  ['world-builder marriage', ['people-sandbox/test/marriage.test.mjs']],   // TODO 15b, under a minute
+  ['world-builder know-how', ['people-sandbox/test/knowhow.test.mjs']],   // TODO 15e, under a minute
+  ['world-builder work and workplaces', ['people-sandbox/test/works.test.mjs']],   // TODO 15f, under a minute
+  ['world-builder armies', ['people-sandbox/test/armies.test.mjs']],   // TODO 15h, about a minute
+  ['world-builder people on the road and in camps', ['people-sandbox/test/roaming.test.mjs']],   // TODO 15i, under a minute
+  ['world-builder eras', ['people-sandbox/test/eras.test.mjs']],   // TODO 15d, under a minute
+  ['world-builder soldiers on campaign', ['people-sandbox/test/campaign.test.mjs']],   // TODO 15j, under a minute
+  ['world-builder caravans', ['people-sandbox/test/caravans.test.mjs']],   // TODO 15l
+  ['world-builder sickness in armies', ['people-sandbox/test/armysick.test.mjs']],   // TODO 15m
+  ['world-builder bows, armour and chariots', ['people-sandbox/test/oldarms.test.mjs']],   // TODO 15n
+  ['world-builder generals', ['people-sandbox/test/generals.test.mjs']],   // TODO 15o
+  ['world-builder siegecraft and service', ['people-sandbox/test/siege.test.mjs']],   // TODO 15p
+  ['world-builder prisoners, mutiny and war loans', ['people-sandbox/test/spoils.test.mjs']],   // TODO 15q
+  ['world-builder wounds, small wars and the sea', ['people-sandbox/test/smallwar.test.mjs']],   // TODO 15r
+  ['world-builder working harder at war', ['people-sandbox/test/homefront.test.mjs']],   // TODO 15.5i1
+  ['world-builder quarrels between villages', ['people-sandbox/test/feuds.test.mjs']],   // TODO 15.5i2
+  ['world-builder roads built on purpose', ['people-sandbox/test/roadwork.test.mjs']],   // TODO 15.5i3
+  ['world-builder fishing boats and road bridges', ['people-sandbox/test/waterwork.test.mjs']],   // TODO 15.5i4
+  ['world-builder armies that meet', ['people-sandbox/test/meeting.test.mjs']],   // 2026-11-22
+  ['world-builder armies spread out', ['people-sandbox/test/dispersion.test.mjs']],   // 2026-11-22
+  ['world-builder parole, deserters and the books', ['people-sandbox/test/warbooks.test.mjs']],   // TODO 15.5u
+  ['world-builder war by what a people knows', ['people-sandbox/test/warknow.test.mjs']],   // TODO 15.6
+  ['world-builder where soldiers stand', ['people-sandbox/test/formations.test.mjs']],   // TODO 15.6b, about a minute
+  ['world-builder tanks and aircraft', ['people-sandbox/test/machines.test.mjs']],   // TODO 15.6c
+  ['world-builder raids', ['people-sandbox/test/raids.test.mjs']],   // TODO 15.6d
+  ['world-builder battle by choice', ['people-sandbox/test/battle.test.mjs']],   // TODO 15.6e, about a minute
+  ['world-builder land as property', ['people-sandbox/test/property.test.mjs']],   // TODO 15.7, under a minute
+  ['world-builder leave to cross', ['people-sandbox/test/passage.test.mjs']],   // TODO 15.6f, under a minute
+  ['world-builder taking a place', ['people-sandbox/test/taking.test.mjs']],   // TODO 15.6g, under a minute
+  ['world-builder where money comes from', ['people-sandbox/test/mint.test.mjs']],   // TODO 15.8, under a minute
+  ['world-builder how technology moves', ['people-sandbox/test/tech.test.mjs']],   // TODO 15.9, under a minute
+  ['world-builder chasing an enemy home', ['people-sandbox/test/pursuit.test.mjs']],   // TODO 15.6h, under a minute
+  ['world-builder coming to a place', ['people-sandbox/test/column.test.mjs']],   // TODO 15.6i, under a minute
+  ['world-builder where coins go', ['people-sandbox/test/coins.test.mjs']],   // TODO 15.10, about two minutes
+  ['world-builder why things happen', ['people-sandbox/test/why.test.mjs']],   // the log's reasons, about a minute
+  ['world-builder what faith does', ['people-sandbox/test/faithdoes.test.mjs']],   // TODO 15.11i to m, under a minute
+  ['world-builder own dice', ['people-sandbox/test/dice.test.mjs']],   // TODO 15.12a, seconds
+  ['world-builder faith, deeper', ['people-sandbox/test/faithdeep.test.mjs']],   // TODO 15.11b to z, a few minutes
+  ['world-builder lives with a history', ['people-sandbox/test/lives.test.mjs']],   // TODO 15.12b to e, a few minutes
+  ['world-builder ruins and scavenging', ['people-sandbox/test/ruins.test.mjs']],   // TODO 16, under a minute
+  ['world-builder births', ['people-sandbox/test/births.test.mjs'], 'slow'],   // TODO 15.25
   // About eight minutes: forced wars through a harvest, a siege with and without a wall (TODO 14e).
-  ['world-builder walls', ['projects/world-builder/test/walls.test.mjs'], 'slow'],
+  ['world-builder walls', ['people-sandbox/test/walls.test.mjs'], 'slow'],
   // About seven minutes: twelve worlds, a year and a half each, to tell hot leaders from patient ones.
-  ['world-builder dealings', ['projects/world-builder/test/dealings.test.mjs'], 'slow'],
+  ['world-builder dealings', ['people-sandbox/test/dealings.test.mjs'], 'slow'],
   /* TODO.md item 2 (2026-11-15): people with nothing to do are passed over
      until their wait is up or somebody makes room beside them, and the lists
      of who stands where and who lives where are kept up, not made again. The
      engine run the long way round has to give the identical world, hour by
      hour, and the short cuts check themselves on every step (`audit`). */
-  ['world-builder passing people over is the same world', ['projects/world-builder/test/dozing.test.mjs']],
+  ['world-builder passing people over is the same world', ['people-sandbox/test/dozing.test.mjs']],
   /* TODO.md item 3 (2026-11-15): the People engine runs in a worker, kept by
      people-host.js, and the page is sent only what it draws. A world run
      through the keeper — any speed, time in any pieces, frames and panels
@@ -282,13 +283,13 @@ const SUITES = [
      say what the world says; the two files have to come out whole when
      written out again as a worker's text (how the page starts one, and why
      it still works opened as a file); and people has no top. */
-  ['world-builder keeper, worker text and no top on people', ['projects/world-builder/test/keeper.test.mjs']],
-  ['world-builder watching a world: layers, run until, pins, taps, setup layers', ['projects/world-builder/test/watching.test.mjs']],   // TODO 21, about a minute
+  ['world-builder keeper, worker text and no top on people', ['people-sandbox/test/keeper.test.mjs']],
+  ['world-builder watching a world: layers, run until, pins, taps, setup layers', ['people-sandbox/test/watching.test.mjs']],   // TODO 21, about a minute
   /* Seven actual days per People preset (the physics half is
      physics-sandbox's own suite above, since 2026-11-25). The shared daily clock superseded the compressed headless century in
      2026-11-12. Generation-scale experiments remain explicit --generations
      work, not routine CI; time/food parity and lifecycle boundaries run above. */
-  ['world-builder', ['projects/world-builder/test/world-builder.test.mjs'], 'slow']
+  ['world-builder', ['people-sandbox/test/world-builder.test.mjs'], 'slow']
 ];
 
 const args = process.argv.slice(2);
@@ -337,8 +338,8 @@ const EXTRA = {
   'projects/entertainment/test/write-path.mjs': ['worker', 'room.js'],
   'projects/training/garmin/test.mjs': ['worker'],
   'projects/orrin/server/test.mjs': ['orrin.html'],
-  'projects/physics-sandbox/test/physics.test.mjs': ['projects/world-builder'],
-  'admin/test/admin.test.mjs': ['projects/kondrite/supabase', 'atlas/supabase'],
+  'physics-sandbox/test/physics.test.mjs': ['people-sandbox'],
+  'admin/test/admin.test.mjs': ['kondrite/supabase', 'atlas/supabase'],
   /* Sitewide, but nearly three minutes of pouring in real time, so it waits
      for something it pours through to change. */
   '.github/test/coffee.mjs': ['assets/coffee', 'terminal.html', 'index.html', 'effects.js'],

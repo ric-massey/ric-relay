@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import zlib from 'node:zlib';
 const require = createRequire(import.meta.url), here = new URL('.', import.meta.url);
-const G = require('../../../projects/catacombs/rules/ground.js'), map = require('../../../projects/catacombs/map/map-data.js'), C = require('../../../projects/catacombs/rules/core.js');
+const G = require('../../../catacombs/rules/ground.js'), map = require('../../../catacombs/map/map-data.js'), C = require('../../../catacombs/rules/core.js');
 const W = C.create(map, { calm: true }), levels = W.levels;
 const KIND = {
   lattice: ['#d8cdb4', 'Old tunnels', 'the bent net of tunnels and rooms, as before'],

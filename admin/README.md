@@ -13,7 +13,7 @@ KONDRITE's pilots. Type `admin` or `accounts` on the terminal, or go to
 | `analytics.js` | The **Analytics** tab: every number the visitor counter keeps (`worker/visitors.mjs`). |
 | `test/admin.test.mjs` | All of the above, plus the server function. In `node .github/checks.mjs`. |
 | `../atlas/supabase/functions/site-admin/index.ts` | The server half: invite, edit, reset, ban, delete, email. Holds the service key, so it lives in Supabase, never the page. |
-| `../projects/kondrite/supabase/admin.sql` | KONDRITE's admin functions. |
+| `../kondrite/supabase/admin.sql` | KONDRITE's admin functions. |
 
 **What works with no setup:** the list, approve / deny, and which pages a person
 can open. Everything else needs the server function (step 1). Emails need step 2.

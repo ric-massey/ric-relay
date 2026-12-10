@@ -21,7 +21,7 @@
    or refuses. WebM is passed through — browsers write no location into it.
 
    One file for the page and the Worker: a classic script sets
-   globalThis.ScrubMedia, and `import '../assets/scrub-media.js'` does the
+   globalThis.ScrubMedia, and `import 'scrub-media.js'` does the
    same in a module. */
 (function (root) {
   'use strict';

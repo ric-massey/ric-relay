@@ -1,0 +1,80 @@
+/* EVERY ADDRESS ANSWERS, AND EVERY PAGE FINDS ITS FILES
+   ────────────────────────────────────────────────────────────────────────────
+   On 2026-12-10 the games and explainers moved out of projects/ to the top
+   level (Ric: "I kinda want it to be like ricmassey.com/catacombs"), which
+   rewrote hundreds of relative paths. This serves the repo the way GitHub
+   Pages does — a folder answers with its index.html, /gaming answers with
+   gaming.html — and checks:
+
+   1. every address in sitemap.xml answers 200;
+   2. every file a listed page loads (script src, stylesheet, image, icon,
+      preload, video poster) or links to on this site exists;
+   3. every forwarding page left at an old /projects/<name>/ address points at
+      a page that exists, and tells search engines the new address;
+   4. sitemap.xml and every page's search tags are current. */
+
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SITE = 'https://' + readFileSync(join(ROOT, 'CNAME'), 'utf8').trim();
+const bad = [];
+let checked = 0;
+
+// What GitHub Pages serves for a path, or null.
+function serve(p) {
+  p = decodeURIComponent(p.split(/[?#]/)[0]).replace(/^\/+/, '');
+  const at = join(ROOT, p);
+  if (p === '' || p.endsWith('/')) return existsSync(join(at, 'index.html')) ? posix.join(p, 'index.html') : null;
+  if (existsSync(at) && statSync(at).isFile()) return p;
+  if (existsSync(at + '.html')) return p + '.html';
+  if (existsSync(join(at, 'index.html'))) return posix.join(p, 'index.html');  // Pages redirects /x to /x/
+  return null;
+}
+
+// 1 + 2: the sitemap's pages, and what each loads.
+const pages = [...readFileSync(join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+// …and every page in the folders that moved, listed or not (Catacombs keeps noindex while in development).
+const MOVED = /^(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|people-sandbox|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle)\//;
+const moved = execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\n')
+  .filter((f) => MOVED.test(f) && !/\/(test|tests|fixtures|docs)\//.test(f)).map((f) => SITE + '/' + f);
+for (const url of new Set([...pages, ...moved])) {
+  const file = serve(url.slice(SITE.length));
+  checked++;
+  if (!file) { bad.push(`${url} does not answer`); continue; }
+  const html = readFileSync(join(ROOT, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const head = html.replace(/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi, '');  // inline code builds its own URLs
+  for (const [, ref] of head.matchAll(/\b(?:src|href|poster)="([^"]+)"/g)) {
+    if (/^(https?:|data:|mailto:|tel:|javascript:|#|\/\/|blob:)/.test(ref) || ref.includes('${') || ref.includes('{{')) continue;
+    const target = ref.startsWith('/') ? ref : posix.join(posix.dirname(file), ref);
+    if (target.startsWith('..')) { bad.push(`${file}: ${ref} leaves the site`); continue; }
+    checked++;
+    if (!serve(target + (ref.endsWith('/') ? '/' : ''))) bad.push(`${file}: ${ref} is missing`);
+  }
+}
+
+// 3: the forwarding pages at the old addresses.
+const stubs = execFileSync('git', ['ls-files', 'projects/*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
+  .filter((f) => /<title>Moved<\/title>/.test(readFileSync(join(ROOT, f), 'utf8')));
+for (const f of stubs) {
+  const html = readFileSync(join(ROOT, f), 'utf8');
+  const to = (html.match(/location\.replace\("([^"]+)"/) || [])[1];
+  const canon = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  checked++;
+  const target = to && posix.normalize(posix.join(posix.dirname(f), to));
+  if (!to || !serve(target + (to.endsWith('/') ? '/' : ''))) bad.push(`${f} forwards to ${to}, which is missing`);
+  else if (canon !== SITE + '/' + target) bad.push(`${f}: canonical ${canon} is not ${SITE}/${target}`);
+  if (!/noindex/.test(html)) bad.push(`${f} is a forwarding page without noindex`);
+}
+if (stubs.length < 30) bad.push(`only ${stubs.length} forwarding pages under projects/ — the old addresses lost theirs`);
+
+// 4: generated files current.
+for (const cmd of [['assets/build-sitemap.mjs', '--check'], ['assets/build-seo.mjs', '--check']]) {
+  try { execFileSync(process.execPath, cmd, { cwd: ROOT, stdio: 'pipe' }); }
+  catch (e) { bad.push(String(e.stderr || e.message).trim()); }
+}
+
+if (bad.length) { console.error(bad.map((b) => '  FAIL  ' + b).join('\n')); process.exit(1); }
+console.log(`addresses: ${pages.length} pages, ${stubs.length} forwarding pages, ${checked} addresses and files — all answer`);

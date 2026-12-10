@@ -12,7 +12,7 @@
 // `room` is which room the item belongs to. Set it — it is what lets a room use
 // its own flavoured wording for its own items rather than the plain prefix.
 // Held back on purpose, not forgotten — "How Big Everything Is" is live at
-// projects/how-big-everything-is/ and linked from Exploration, but it is not
+// how-big-everything-is/ and linked from Exploration, but it is not
 // being announced yet. The banner shows the newest entry in this list, so
 // putting it back at the top is the whole of "announce it".
 //   {
@@ -21,7 +21,7 @@
 //     room: "exploration",
 //     title: "How Big Everything Is",
 //     description: "One rail from an electron to the observable universe, everything on it drawn to the same scale. Zoom out and watch each thing you were just looking at collapse into a speck next to the next one.",
-//     href: "projects/how-big-everything-is/index.html",
+//     href: "how-big-everything-is/index.html",
 //   },
 window.RELAY_LATEST = [
   {
@@ -31,7 +31,7 @@ window.RELAY_LATEST = [
     title: "Catacombs",
     description: "Follow the clues to the King’s Crown under Paris with up to four friends.",
     href: "gaming.html#catacombs",
-    play: "projects/catacombs/index.html",
+    play: "catacombs/index.html",
     frontDoor: true,
     preview: { skin: "catacombs", media: { video: "assets/games/catacombs" }, thumb: "assets/games/catacombs.jpg", alt: "A flashlight sweeps the Catacombs title screen’s map" },
   },
@@ -50,7 +50,7 @@ window.RELAY_LATEST = [
     title: "People Sandbox",
     description: "Set the rules for a civilization, then zoom in and watch a village go about its day.",
     href: "exploration.html#people-sandbox",
-    play: "projects/world-builder/index.html",
+    play: "people-sandbox/index.html",
     frontDoor: true,
     preview: { skin: "people", media: { video: "assets/frontdoor/people" }, thumb: "assets/frontdoor/thumbs/people.jpg", alt: "A wide generated map zooms into a running village" },
   },
@@ -79,7 +79,7 @@ window.RELAY_LATEST = [
     room: "exploration",
     title: "Spacetime, rebuilt as lessons",
     description: "The Geometry of Spacetime is now four full lessons — light cones, time dilation, the loss of \"now\", and the expanding universe — with 25 figures you can drag and play: muons falling through the sky, the twin paradox drawn out, a GPS satellite with relativity switched off, and the whole history of the universe on one slider.",
-    href: "projects/spacetime/index.html",
+    href: "spacetime/index.html",
   },
   {
     date: "2026-10-31",
@@ -145,7 +145,7 @@ window.RELAY_LATEST = [
     room: "gaming",
     title: "KONDRITE",
     description: "Asteroids, with walls. Share one pile of lives against the rocks, or fight it out on a map sixteen screens wide while the wall closes in around you.",
-    href: "projects/kondrite/index.html",
+    href: "kondrite/index.html",
   },
   {
     date: "2026-07-31",
@@ -153,7 +153,7 @@ window.RELAY_LATEST = [
     room: "exploration",
     title: "How Speed Affects Time",
     description: "One slider, two clocks, and the real night sky. Fly out at any speed, watch the sky fold into the view ahead, then come home and read what the trip cost you.",
-    href: "projects/how-speed-affects-time/index.html",
+    href: "how-speed-affects-time/index.html",
   },
   {
     date: "2026-07-24",
@@ -161,7 +161,7 @@ window.RELAY_LATEST = [
     room: "gaming",
     title: "Starfield: A Relativistic Rocket",
     description: "Rebuilt on real physics. Burn at one gravity through the actual solar neighborhood and watch twelve years of your life cross the galaxy.",
-    href: "projects/starfield/index.html",
+    href: "starfield/index.html",
   },
   {
     date: "2026-07-24",
@@ -169,7 +169,7 @@ window.RELAY_LATEST = [
     room: "gaming",
     title: "FARLIGHT",
     description: "A playable experiment in momentum, contact, and clean landings.",
-    href: "projects/farlight/index.html",
+    href: "farlight/index.html",
   },
   {
     date: "2026-07-23",
@@ -185,7 +185,7 @@ window.RELAY_LATEST = [
     room: "psyche",
     title: "State-of-Mind Line",
     description: "An animated model of bipolar mood patterns moving through time.",
-    href: "projects/state-of-mind-line/index.html",
+    href: "state-of-mind-line/index.html",
   },
 ];
 

@@ -1,6 +1,6 @@
 # Starfield — from tech demo to a real flight through real space
 
-Working doc that became `projects/starfield/`. **Implemented.** Kept as the
+Working doc that became `starfield/`. **Implemented.** Kept as the
 rationale for what is in there and why — the code comments assume you have
 read this. Two things landed differently from the plan below; both are noted
 where they come up (§8 on which way the starbow actually goes, §10 on which
@@ -20,7 +20,7 @@ really can cross the galaxy in twelve years of your own life. We just have to
 stop faking it.
 
 This also makes the game the playable companion to
-[The Geometry of Spacetime](../projects/spacetime/index.html) already on the
+[The Geometry of Spacetime](../spacetime/index.html) already on the
 site — that project *explains* light cones, time dilation and expansion;
 Starfield lets you fly them.
 
@@ -39,7 +39,7 @@ site never flattens into one shared template. Projects are exempt and already
 multi-file in practice: `siege-conductor/` ships `index.html` + `sw.js` +
 `manifest.json` + four icons; `spacetime/` is five pages.
 
-### Proposed move: `playground/starfield.html` → `projects/starfield/`
+### Proposed move: `playground/starfield.html` → `starfield/`
 
 It's outgrown the playground, and `projects/` is where the comparable work
 lives (farlight and spacetime are both Exploration-linked projects). Five
@@ -93,7 +93,7 @@ Same pattern here, hanging off one namespace:
 ### Suggested layout
 
 ```
-projects/starfield/
+starfield/
   index.html        shell — canvas, HUD markup, <style>, ordered <script> tags
   starfield.css     optional; the CSS is small enough to keep inline
   data/
@@ -366,7 +366,7 @@ Same engine, real formula (`t = (c/a)·sinh(aτ/c)`), and the gap widens
 hyperbolically as you burn. Fly to Andromeda and it reads **15 years / 2.5
 million years**. Nothing else in the game will land as hard as watching those
 two numbers come apart. It also ties directly to the site's existing
-[time dilation chapter](../projects/spacetime/02-time-dilation.html).
+[time dilation chapter](../spacetime/02-time-dilation.html).
 
 Length contraction is the mirror image and worth showing too: the road ahead
 physically shortens by `1/γ` in your frame, so at γ = 87 the 4.24 ly to
@@ -668,7 +668,7 @@ accelerating expansion (`H₀ ≈ 70 km/s/Mpc`, Hubble length `c/H₀ = 14.0 Gly
 there is a comoving distance of ~16 Gly beyond which **you can never arrive,
 at any speed, ever** — the space in between grows faster than you can cross
 it. A wall that no engine can pass, made of geometry. It connects straight to
-the site's [expansion chapter](../projects/spacetime/04-expansion.html), and
+the site's [expansion chapter](../spacetime/04-expansion.html), and
 it is a real, true, quietly devastating place to end a flight.
 
 ## 14. The honesty ledger
@@ -716,8 +716,8 @@ the relativistic rocket (§6).
 
 ## 16. Sound
 
-No audio at all today. [farlight](../projects/farlight/index.html) already
-solves this pattern in-repo (`projects/farlight/index.html:240`): a lazily
+No audio at all today. [farlight](../farlight/index.html) already
+solves this pattern in-repo (`farlight/index.html:240`): a lazily
 created `AudioContext` on first gesture, a hum oscillator tracking speed, and
 an `m`-key mute toggle. Reuse it rather than inventing a second approach.
 
@@ -778,7 +778,7 @@ much more visible:
 
 Each stage is playable and visibly better than the last.
 
-0. **Restructure first.** Move to `projects/starfield/`, split the existing
+0. **Restructure first.** Move to `starfield/`, split the existing
    591 lines into the layout above, update the five references, verify it
    still opens from `file://`. Pure refactor — no behaviour change, nothing
    to debug — but doing it *before* the physics lands means every stage below

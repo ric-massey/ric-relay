@@ -27,10 +27,10 @@ name: Simulations
 on:
   push:
     paths:
-      - 'projects/kondrite/**'
-      - 'projects/offramp/**'
+      - 'kondrite/**'
+      - 'offramp/**'
       - 'projects/universe/**'
-      - 'projects/world-builder/**'
+      - 'people-sandbox/**'
       - '.github/workflows/simulations.yml'
       - '.github/checks.mjs'
   schedule:

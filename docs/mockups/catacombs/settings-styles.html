@@ -14,7 +14,7 @@
   under 11px. Arrow keys move a focused amount; every control is a real button.
 -->
 <style>
-@font-face{font-family:"Jacques Francois";src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:#e9dfc8;font-family:"Jacques Francois",Georgia,serif}
 main{min-height:100dvh;display:flex;flex-direction:column;padding:18px 22px 22px;gap:14px}
@@ -154,7 +154,7 @@ function mount(el, S) {
   if (S === "B") for (const [x, y, w] of [[12, 30, 140], [58, 62, 180], [70, 8, 120]]) { const s = document.createElement("i"); s.className = "smudge"; Object.assign(s.style, { left: x + "%", top: y + "%", width: w + "px", height: w * .5 + "px" }); el.append(s); }
   st.forEach((r, i) => {
     const row = document.createElement("div"); row.className = r.t === "pick" ? "r pk" : "r";
-    if (r.t === "link") { const a = document.createElement("a"); a.className = "link"; a.href = "../../../projects/catacombs/sounds/listen.html"; a.target = "_blank"; a.rel = "noopener"; a.append(text(r.label, "", S !== "C")); if (S === "B") a.classList.add("ink"); row.append(a); el.append(row); return; }
+    if (r.t === "link") { const a = document.createElement("a"); a.className = "link"; a.href = "../../../catacombs/sounds/listen.html"; a.target = "_blank"; a.rel = "noopener"; a.append(text(r.label, "", S !== "C")); if (S === "B") a.classList.add("ink"); row.append(a); el.append(row); return; }
     const l = document.createElement("span"); l.className = "l"; l.append(text(r.label)); if (r.small) { const sm = document.createElement("small"); sm.append(text(r.small, "", true)); l.append(sm); } row.append(l);
     if (S === "A" && r.t !== "pick") { const d = document.createElement("i"); d.className = "lead"; d.setAttribute("aria-hidden", "true"); row.append(d); }
     if (r.t === "slide") {

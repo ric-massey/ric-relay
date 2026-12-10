@@ -48,8 +48,9 @@ Strava, and so on. Each room is its own self-contained `.html` file.
 | `atlas/` | — | ATLAS, the private crew map — a whole app in this repo, served from `ricmassey.com/atlas/`, with a home button back to the main site. Code only: every pin, coordinate and photo lives in Supabase behind a login. See [`atlas/README.md`](atlas/README.md) |
 | `worker/` | — | The one Cloudflare Worker behind every room that writes anything — training, climbing and entertainment. See [`worker/README.md`](worker/README.md) |
 | `docs/` | — | Notes, audits, design mockups and plans that are about the site rather than part of it |
-| `projects/` | — | Self-contained sub-projects, each linked from a room (see below) |
-| `robots.txt`, `sitemap.xml` | — | What crawlers may read, and the map of every public page. `sitemap.xml` is generated — `node assets/build-sitemap.mjs`. `robots.txt` deliberately does **not** disallow the CS player pages: they carry `noindex`, and a link preview is a crawler fetch |
+| `<game>/` | — | Each game, explainer and sandbox at the top level, so its address is short: `ricmassey.com/catacombs/` (see below) |
+| `projects/` | — | Room data, tools, and forwarding pages from the old `/projects/<name>/` addresses |
+| `robots.txt`, `sitemap.xml` | — | What crawlers may read, and the map of every public page. `sitemap.xml` is generated — `node assets/build-sitemap.mjs`, then `node assets/build-seo.mjs` writes each listed page's canonical address and structured data (what kind of thing it is: a game, an explainer, a tool). `robots.txt` deliberately does **not** disallow the CS player pages: they carry `noindex`, and a link preview is a crawler fetch |
 | `assets/og/` | — | A share card per game and explainer, 1200×630, written by `build-og.py` from one manifest that also writes each page's `og:` tags |
 | `photos/` | — | Web-optimized images (originals stay out of git in `_photo-originals/`). The album — 1,287 `website-*.jpg`, 417 MB — is **served from Cloudflare R2** via the Worker's `/photo/<name>` rather than from Pages; the 38 `climbing-*.jpg` stay in git because four other pages read them by path. See [`projects/photos/README.md`](projects/photos/README.md) |
 | `captures-data.js` | — | Generated `[filename, date]` pairs for the 1,300+ photos `captures.html` draws |
@@ -73,41 +74,41 @@ for the approximation, credits, validation and remaining phone verification.
 
 ## Projects
 
-Standalone builds live in `projects/` and are surfaced from the room that fits them:
+Standalone builds live in their own top-level folder and are surfaced from the room that fits them:
 
 | Project | Linked from | What it is |
 |---|---|---|
-| `projects/solitaire/` | Gaming | Solitaire — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/tictactoe/` | Gaming | Tic-tac-toe — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/chess/` | Gaming | Chess — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/wordle/` | Gaming | Wordle — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/sudoku/` | Gaming | Sudoku — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/minesweeper/` | Gaming | Minesweeper — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/tetris/` | Gaming | Tetris — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/checkers/` | Gaming | Checkers — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/snake/` | Gaming | Snake — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
-| `projects/catacombs/` | Gaming | Multiplayer horror in the Paris catacombs. Host or join a server for up to five players and follow the clues to the King's Crown. |
+| `solitaire/` | Gaming | Solitaire — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `tictactoe/` | Gaming | Tic-tac-toe — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `chess/` | Gaming | Chess — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `wordle/` | Gaming | Wordle — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `sudoku/` | Gaming | Sudoku — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `minesweeper/` | Gaming | Minesweeper — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `tetris/` | Gaming | Tetris — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `checkers/` | Gaming | Checkers — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `snake/` | Gaming | Snake — its own page and three saved visual styles; shared scoreboards where scored. Rules and shared mechanics: `projects/arcade/README.md`. |
+| `catacombs/` | Gaming | Multiplayer horror in the Paris catacombs. Host or join a server for up to five players and follow the clues to the King's Crown. |
 | `projects/arcade/` | — (shared code, not another game) | Dependency-free rules, layout primitives, standalone preview renderer and offline word list for the nine browser games |
-| `projects/classics/index.html` | — | Compatibility redirect: old game fragments go to their individual pages; the old collection link goes to the Arcade |
-| `projects/spacetime/` | Exploration | "The Geometry of Spacetime" — four interactive lessons (light cones, time dilation, simultaneity, expansion), six or seven figures each |
-| `projects/farlight/` | Gaming | "FARLIGHT" — playable momentum and landing-feel prototype |
-| `projects/starfield/` | Gaming | "Starfield" — relativistic rocket flight through the real solar neighbourhood |
-| `projects/kondrite/leviathan.html` | Exploration | The Leviathan — KONDRITE’s derelict ship as an interactive plan |
-| `projects/how-speed-affects-time/` | Exploration | "How Speed Affects Time" — two clocks and a real-sky special-relativity exhibit |
-| `projects/physics-sandbox/` | Exploration | "Physics Sandbox" — a world of hexagons: set gravity, chemistry, heat and collisions (50 settings) and run it, placing, throwing, heating and pinning hexagons by hand; and the Lab (`lab.html`), which builds one setup exactly and runs it against a control. It was the physics half of World Builder until 2026-11-25. See [`projects/physics-sandbox/README.md`](projects/physics-sandbox/README.md) |
-| `projects/world-builder/` | Exploration | "People Sandbox" (the folder kept World Builder's name when the physics moved out on 2026-11-25) — set how a few hundred people live (157 settings) and run it. People are boxes, with five-minute days at 1×, visible activities and conversation partners, routes around crowds and traders who can seek other markets, and a searchable People list with living-family links, conversations you can inspect with recorded effects, and visible equipment that affects work, trade and combat, and daily food needs/reserve estimates on one shared clock; land that is held, inherited and pledged, coins mined and lost, and know-how found by need. The [People master vision](projects/world-builder/PEOPLE-VISION.md) records the future direction being refined. |
-| `projects/how-big-everything-is/` | Exploration | "How Big Everything Is" — a 45-decade scale ladder you zoom out through, from an electron to the observable universe |
+| `classics/index.html` | — | Compatibility redirect: old game fragments go to their individual pages; the old collection link goes to the Arcade |
+| `spacetime/` | Exploration | "The Geometry of Spacetime" — four interactive lessons (light cones, time dilation, simultaneity, expansion), six or seven figures each |
+| `farlight/` | Gaming | "FARLIGHT" — playable momentum and landing-feel prototype |
+| `starfield/` | Gaming | "Starfield" — relativistic rocket flight through the real solar neighbourhood |
+| `kondrite/leviathan.html` | Exploration | The Leviathan — KONDRITE’s derelict ship as an interactive plan |
+| `how-speed-affects-time/` | Exploration | "How Speed Affects Time" — two clocks and a real-sky special-relativity exhibit |
+| `physics-sandbox/` | Exploration | "Physics Sandbox" — a world of hexagons: set gravity, chemistry, heat and collisions (50 settings) and run it, placing, throwing, heating and pinning hexagons by hand; and the Lab (`lab.html`), which builds one setup exactly and runs it against a control. It was the physics half of World Builder until 2026-11-25. See [`physics-sandbox/README.md`](physics-sandbox/README.md) |
+| `people-sandbox/` | Exploration | "People Sandbox" (the folder kept World Builder's name when the physics moved out on 2026-11-25) — set how a few hundred people live (157 settings) and run it. People are boxes, with five-minute days at 1×, visible activities and conversation partners, routes around crowds and traders who can seek other markets, and a searchable People list with living-family links, conversations you can inspect with recorded effects, and visible equipment that affects work, trade and combat, and daily food needs/reserve estimates on one shared clock; land that is held, inherited and pledged, coins mined and lost, and know-how found by need. The [People master vision](people-sandbox/PEOPLE-VISION.md) records the future direction being refined. |
+| `how-big-everything-is/` | Exploration | "How Big Everything Is" — a 45-decade scale ladder you zoom out through, from an electron to the observable universe |
 | `projects/universe/` | — (no room card yet; `universe` in the terminal) | **Universe**, a from-scratch physics: five local laws on a hex lattice, run twice — the Lab, small and deep, which measures what matter *is* in it, then the World, large, to live in. Its one page is [`projects/universe/viewer.html`](projects/universe/viewer.html), a lattice inspector that reads frozen Lab runs: state, not dynamics. The engine so far is the Lab — `lab.mjs` (four of the five laws, no gravity, on a 258 × 258 hexagonal torus, every conservation total asserted), `constants.mjs` (every physics constant, refusing to run on an unchosen one) and `lab-check.mjs` (`node lab-check.mjs`, its thirteen-check pre-flight). `snapshot.mjs` freezes a run into `runs/` for the viewer, `wave.mjs` measures variants of the engine, `rejected/` keeps mechanisms that came out with the numbers that removed them, and five screening tools (`screen.mjs`, `radiate.mjs`, `momentum.mjs`, `budget.mjs`, `orbit.mjs`) settle questions without running a world. The spec and work list is [`projects/universe/README.md`](projects/universe/README.md); each law is stated and justified in `THE-LAWS.md`, the record of how each was decided (fourteen corrections, five retractions) is `HOW-WE-DECIDED.md`, the two-run structure is `TWO-RUNS.md`, agents' rules are `AGENTS.md`, and every borrowed idea is credited in `SOURCES.md` |
 | `projects/apex/` | Apex (parked) | Not a page — the sync tooling and `apex-data.js` for an Apex room that is off the site; see its README |
 | `projects/entertainment/` | Entertainment (room data) | Not a page — the room's committed list, `entertainment-data.js`, and `pull-entertainment.py`, which fills it with years, runtimes, genres, directors and synopses from Wikidata (no key needed), then downloads the poster art from TMDB into `assets/posters/` |
 | `projects/cs/` | CS (room data) | Not a page — the session watcher, demo parser and generated `cs-data.js` / `matches/` that `cs.html` reads |
 | `projects/val/` | VAL (room data) | Not a page — the session watcher, Riot client reader and generated `val-data.js` / `matches/` / `llm/` / `maps/` that `val.html` reads |
 | `projects/weather/` | Weather (room code) | Not a page — `wx.js`, the client every forecast, observation, alert and radar frame comes through; Pro's decoders for NOAA's and ECMWF's raw files (`nexrad.js`, `level2.js`, `glm.js`, `abi.js`, `grib2.js`, `modelmaps.js`, `mrms.js`, `mesogrid.js`) and `meso/`, the hourly mesoanalysis builder; their tests; and `DESIGN.md`, the plan for the whole room |
-| `projects/siege-conductor/` | Workbench | Star Wars viewing-companion PWA (add-to-home-screen app) |
-| `projects/offramp/` | Gaming | "OFFRAMP" — Interstate 40 as an arcade cabinet. The real corridor, all 2,551 miles Barstow→Wilmington, extracted from OpenStreetMap: true geometry and curves, 1,201 real exits at their real mile markers, real lane counts (85% of I-40 is two lanes each way), and mile posts that reset at each state line the way the real ones do. Only a 20-mile window of road is built at a time and slides as you drive, because the whole thing is 2.9M stations. Built into that window: the 350 surveyed interchanges as they were walked, 234 real rest areas and truck stops, a generated diamond for every other signed exit, a cross road bridged over each one with the ramp meeting it at a signalised junction, and the I-40/I-75 wye west of Knoxville as a two-lane left exit — signed, open, and closed for construction two thirds of the way down. The generated exits are not invented: their depth and their whole lateral profile are drawn from the 349 ramps the survey walked, so an interchange reaches a median 512 px off the freeway rather than the same 268 px every time, and the travel centres that a diamond crowds out are signed on the blue panel under its guide sign, which is where a real one is advertised. Every ramp puts you back on I-40; that rule is the whole design and it is asserted, not assumed. Crashes go through one SI impulse-momentum solver (`src/impact.js`, `test/impact.test.js`, checked against published crash figures); `test/corridor.js` sweeps every window of the route for two roads sharing tarmac. `data/osm/` holds the extractor and the raw OSM; `data/i40.js` is the generated corridor. See `projects/offramp/PLAN.md` and `projects/offramp/CRASH-MODEL.md` |
-| `projects/kondrite/` | Gaming | "KONDRITE" — bright vector-space combat for 1–5 ships in three modes: cooperative Survival with optional friendly fire, a no-time-limit Battle Royale with three lives, two-hit hulls, a following camera, minimap, closing wall, stationary suns and black holes and randomized moving asteroids, and a three-mission **Campaign** — escort a convoy, raid a fleeing enemy, break a mothership — fought in sides rather than a free-for-all, with an allied fleet, squad orders, salvage, named aces, three difficulties, and veterans and fleet strength carried between missions. Local keyboard play, bots, synthesized sound, fullscreen, configurable phone controls and peer-to-peer online play. Online needs the room service in `projects/kondrite/server/` — a Cloudflare Worker. See [`projects/kondrite/README.md`](projects/kondrite/README.md) |
+| `siege-conductor/` | Workbench | Star Wars viewing-companion PWA (add-to-home-screen app) |
+| `offramp/` | Gaming | "OFFRAMP" — Interstate 40 as an arcade cabinet. The real corridor, all 2,551 miles Barstow→Wilmington, extracted from OpenStreetMap: true geometry and curves, 1,201 real exits at their real mile markers, real lane counts (85% of I-40 is two lanes each way), and mile posts that reset at each state line the way the real ones do. Only a 20-mile window of road is built at a time and slides as you drive, because the whole thing is 2.9M stations. Built into that window: the 350 surveyed interchanges as they were walked, 234 real rest areas and truck stops, a generated diamond for every other signed exit, a cross road bridged over each one with the ramp meeting it at a signalised junction, and the I-40/I-75 wye west of Knoxville as a two-lane left exit — signed, open, and closed for construction two thirds of the way down. The generated exits are not invented: their depth and their whole lateral profile are drawn from the 349 ramps the survey walked, so an interchange reaches a median 512 px off the freeway rather than the same 268 px every time, and the travel centres that a diamond crowds out are signed on the blue panel under its guide sign, which is where a real one is advertised. Every ramp puts you back on I-40; that rule is the whole design and it is asserted, not assumed. Crashes go through one SI impulse-momentum solver (`src/impact.js`, `test/impact.test.js`, checked against published crash figures); `test/corridor.js` sweeps every window of the route for two roads sharing tarmac. `data/osm/` holds the extractor and the raw OSM; `data/i40.js` is the generated corridor. See `offramp/PLAN.md` and `offramp/CRASH-MODEL.md` |
+| `kondrite/` | Gaming | "KONDRITE" — bright vector-space combat for 1–5 ships in three modes: cooperative Survival with optional friendly fire, a no-time-limit Battle Royale with three lives, two-hit hulls, a following camera, minimap, closing wall, stationary suns and black holes and randomized moving asteroids, and a three-mission **Campaign** — escort a convoy, raid a fleeing enemy, break a mothership — fought in sides rather than a free-for-all, with an allied fleet, squad orders, salvage, named aces, three difficulties, and veterans and fleet strength carried between missions. Local keyboard play, bots, synthesized sound, fullscreen, configurable phone controls and peer-to-peer online play. Online needs the room service in `kondrite/server/` — a Cloudflare Worker. See [`kondrite/README.md`](kondrite/README.md) |
 | `projects/autism-reflection.html` | Psyche | Long-form personal reflection on the DSM-5 autism criteria |
-| `projects/state-of-mind-line/` | Psyche | Animated bipolar mood-pattern visualization |
+| `state-of-mind-line/` | Psyche | Animated bipolar mood-pattern visualization |
 | `projects/psyche/` | Psyche | "Studies" — a search engine over ClinicalTrials.gov (API v2): status, phase and country filters, a detail sheet, and Ric's private trial alerts. See [`projects/psyche/README.md`](projects/psyche/README.md) |
 | `projects/climbing/` | Climbing | The climbing data pipeline and full log, the photo-and-video gallery, phone logging, and separate Rope, Bouldering, and Boards stats with yearly grades and busiest-day charts. See [`projects/climbing/readme.md`](projects/climbing/readme.md) |
 | `projects/climbing/board.html` | Climbing | "Boards" — Kilter and Tension board logbook, pulled from the apps and drawn on the board itself |
@@ -123,7 +124,7 @@ These are self-contained and may carry their own assets/fonts — that's fine; t
 
 ### KONDRITE
 
-`projects/kondrite/` is a finished, dependency-free canvas game with three modes. Co-op
+`kondrite/` is a finished, dependency-free canvas game with three modes. Co-op
 **Survival** has optional friendly fire and a shared pile of lives. **Battle Royale** runs
 until one ship is left, with three-life two-hit-hull elimination, a following camera,
 minimap, closing wall, randomized colliding asteroids, stationary gravity hazards,
@@ -147,7 +148,7 @@ for the next mission. Survival and Battle Royale never build that ledger.
 
 Online play is host-authoritative WebRTC, and joining is a list of open lobbies rather
 than a code anybody copies. That list needs a room service, so online is the one part of
-the site that is not just static files: `projects/kondrite/server/` holds it, deployed
+the site that is not just static files: `kondrite/server/` holds it, deployed
 as a Cloudflare Worker with a single Durable Object, and the same code runs on a laptop
 with `node server/rooms.js` for local work. With no service configured the panel says so
 instead of offering a list. The host page can run in the background, transient
@@ -156,11 +157,11 @@ changing kill or environmental death statistics.
 
 Gameplay rules, controls, architecture, local setup, room-service configuration and the
 dependency-free verification commands are maintained in
-[`projects/kondrite/README.md`](projects/kondrite/README.md).
+[`kondrite/README.md`](kondrite/README.md).
 
 ## Starfield
 
-`projects/starfield/` is a flight game built on real physics rather than space-looking
+`starfield/` is a flight game built on real physics rather than space-looking
 effects. The throttle is **proper acceleration in gravities**, and the relativistic
 rocket equations (β = tanh aτ/c, γ = cosh aτ/c) drive everything else. Two clocks run
 side by side — ship time and home time — and the gap between them is the point of the
@@ -469,16 +470,16 @@ python3 -m http.server 8912 --bind 127.0.0.1
 Or one suite at a time:
 
 ```bash
-node projects/kondrite/test/smoke.js
-node projects/kondrite/test/campaign.js
-node projects/catacombs/test/sounds.test.mjs
+node kondrite/test/smoke.js
+node kondrite/test/campaign.js
+node catacombs/test/sounds.test.mjs
 node worker/test.mjs
 node projects/climbing/test/parse-parity.js
-for t in projects/offramp/test/*.test.js; do node "$t" || break; done
+for t in offramp/test/*.test.js; do node "$t" || break; done
 for t in atlas/test/*.test.mjs; do node "$t" || break; done
 ```
 
-The Catacombs crown check (`projects/catacombs/test/crown.test.mjs`) plays the multiplayer prize through, checks its skull wall's five rows of 24 and the shared three-mistake skeleton trap, and verifies saved worlds chase identically. The designed crown appears on its prize card, in the pack and as the award (2026-12-03). The opening letters use Ric's revised wording, and the second page carries the cipher key before the skull puzzle (2026-12-04). The skull slot uses timed searching and manual pickup, preserving shared contents without refill or duplicate rewards. The page checks cover plain text paper choices, the first paper beside the pack, the second replacing it, and closing both back to the pack; Crown checks cover the two-item limit and cipher input targeting. The page also verifies the original Innocents E prompt before and after solving the skulls.
+The Catacombs crown check (`catacombs/test/crown.test.mjs`) plays the multiplayer prize through, checks its skull wall's five rows of 24 and the shared three-mistake skeleton trap, and verifies saved worlds chase identically. The designed crown appears on its prize card, in the pack and as the award (2026-12-03). The opening letters use Ric's revised wording, and the second page carries the cipher key before the skull puzzle (2026-12-04). The skull slot uses timed searching and manual pickup, preserving shared contents without refill or duplicate rewards. The page checks cover plain text paper choices, the first paper beside the pack, the second replacing it, and closing both back to the pack; Crown checks cover the two-item limit and cipher input targeting. The page also verifies the original Innocents E prompt before and after solving the skulls.
 
 Catacombs' carried maps use compact baked PNGs and stop redrawing the cave while open; the world keeps running. Floors 1 and 2 carry readable passage names; all four sheets have fold creases and a red-up, blue-down key with plain rings. The page check verifies image freshness, map switching and drawing resuming after damage (2026-12-04; its README has the offline image-building command). It also checks that turning back to Floor 1 after reopening the map below keeps the sheet in place (2026-12-07).
 
@@ -488,10 +489,10 @@ Catacombs' wandering acolytes are switched off for now after the Crown playtest 
 
 The Thing gives up within one minute of finding a player. A flashlight retreat ends even in a passage it cannot get out of (2026-12-07).
 
-The [Catacombs red one handoff](projects/catacombs/docs/RED-ONE-HANDOFF.md) links to the unlisted backpack mockup,
+The [Catacombs red one handoff](catacombs/docs/RED-ONE-HANDOFF.md) links to the unlisted backpack mockup,
 its art and the flashlight settings Ric reviewed (2026-12-06).
 
-The Catacombs sound check also holds its [listening room](projects/catacombs/sounds/listen.html)
+The Catacombs sound check also holds its [listening room](catacombs/sounds/listen.html)
 to the shipped recordings and credited handling candidates. The page plays each
 clip, previews the game mix (including all seven urgent prayers together), offers
 the selected title/floor songs, and keeps copyable review notes in the browser.

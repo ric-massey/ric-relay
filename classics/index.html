@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Games — RIC//NET</title><script>
+const games = ["solitaire", "tictactoe", "chess", "wordle", "sudoku", "minesweeper", "tetris", "checkers", "snake"];
+const game = location.hash.slice(1).toLowerCase();
+location.replace(games.includes(game) ? '../' + game + '/index.html' : '../gaming.html');
+</script></head><body><p>The games each have their own page in <a href="../gaming.html">the Arcade</a>.</p></body></html>

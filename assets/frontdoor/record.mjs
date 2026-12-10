@@ -35,7 +35,7 @@ const JOBS = {
   cs: { url: "cs.html", vp: [1440, 900], wait: 3500, width: 680,
     setup: async (p) => { await p.click('[data-lmode="loop"]'); await p.waitForTimeout(800); },
     canvas: ".lprev canvas" },
-  kondrite: { url: "projects/kondrite/index.html", vp: [1280, 800], wait: 6000, width: 1176,
+  kondrite: { url: "kondrite/index.html", vp: [1280, 800], wait: 6000, width: 1176,
     // The front page's run — a real ship flown by the game's own model —
     // copied out the moment it is drawn, before the menu goes over it, and
     // cropped to a window that follows the ship (from the run's own camera),
@@ -58,7 +58,7 @@ const JOBS = {
       };
     }),
     canvas: "#__rec" },
-  scale: { url: "projects/how-big-everything-is/index.html", vp: [1440, 900], wait: 2500, width: 1536,
+  scale: { url: "how-big-everything-is/index.html", vp: [1440, 900], wait: 2500, width: 1536,
     setup: async (p) => { await p.getByText("START AT A QUARK", { exact: false }).click(); await p.waitForTimeout(1200);
       await p.getByText("Tour", { exact: true }).first().click(); await p.waitForTimeout(500); },
     canvas: "#view" },

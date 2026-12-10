@@ -52,7 +52,7 @@ const test = async (name, fn) => { await fn(); n++; console.log('ok', name); };
 await test('paths, referrers and agents are reduced before storing', () => {
   assert.equal(cleanPath('/cs.html?seed=12#x'), '/cs.html');
   assert.equal(cleanPath('/projects/orrin/index.html'), '/projects/orrin');
-  assert.equal(cleanPath('/projects/kondrite/'), '/projects/kondrite');
+  assert.equal(cleanPath('/kondrite/'), '/kondrite');
   assert.equal(cleanPath('/index.html'), '/');
   assert.equal(cleanPath('nope'), null);
   assert.equal(cleanRef('https://www.google.com/search?q=ric+massey'), 'google.com');

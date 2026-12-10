@@ -49,17 +49,17 @@ projects/apex/watcher/shots/
 # OFFRAMP: the raw OpenStreetMap extracts are build input and re-fetchable
 # (data/osm/fetch2.sh, fetch_ramps.sh). 33 MB of them does not belong in a
 # Pages repo. The extractor scripts ARE committed, and so is the generated
-# corridor the site actually reads: projects/offramp/data/i40.js
-projects/offramp/data/osm/*.json
-projects/offramp/data/osm/v2/
-projects/offramp/data/osm/ramps/
-projects/offramp/data/osm/cross/
-projects/offramp/data/osm/__pycache__/
+# corridor the site actually reads: offramp/data/i40.js
+offramp/data/osm/*.json
+offramp/data/osm/v2/
+offramp/data/osm/ramps/
+offramp/data/osm/cross/
+offramp/data/osm/__pycache__/
 
 # KONDRITE room service: wrangler's local state, including a cached copy of
 # the Cloudflare account id. The Worker itself IS committed — server/worker.mjs,
 # server/rooms-core.mjs and server/wrangler.jsonc are what get deployed.
-projects/kondrite/server/.wrangler/
+kondrite/server/.wrangler/
 
 # TRAINING: the public/private split is now built, so this is no longer the
 # whole directory — git cannot re-include anything under an excluded directory,
@@ -142,5 +142,5 @@ projects/photos/.uploaded.json
 
 # Catacombs: downloaded audition sources stay local until selected for the game.
 # The manifest, license details and downloader are committed beside them.
-projects/catacombs/sound-sources/files/
-projects/catacombs/sound-sources/__pycache__/
+catacombs/sound-sources/files/
+catacombs/sound-sources/__pycache__/

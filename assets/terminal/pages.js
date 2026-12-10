@@ -10,6 +10,22 @@ window.TERMINAL_PAGES = [
   "room": "captures"
  },
  {
+  "href": "checkers/index.html",
+  "title": "Checkers",
+  "keys": "RIC//NET",
+  "body": "Play Checkers in the Arcade. American checkers · 8 × 8. Six sets, from a tournament board to a park table to a terminal, with touch, drag and keyboard controls.",
+  "text": "Checkers · Scoreboard · How to play",
+  "room": "gaming"
+ },
+ {
+  "href": "chess/index.html",
+  "title": "Chess",
+  "keys": "RIC//NET",
+  "body": "Play Chess in the Arcade: against the computer, a friend on the same device, or a friend online. Six sets, from a club tournament board to a chess book diagram to a terminal.",
+  "text": "Chess · Scoreboard · How to play",
+  "room": "gaming"
+ },
+ {
   "href": "climbing.html",
   "title": "Climbing",
   "keys": "RIC//NET",
@@ -50,6 +66,14 @@ window.TERMINAL_PAGES = [
   "room": "exploration"
  },
  {
+  "href": "farlight/index.html",
+  "title": "FARLIGHT",
+  "keys": "feel prototype",
+  "body": "FARLIGHT is Ric",
+  "text": "",
+  "room": "gaming"
+ },
+ {
   "href": "gaming.html",
   "title": "Arcade",
   "keys": "playable games",
@@ -58,12 +82,44 @@ window.TERMINAL_PAGES = [
   "room": "gaming"
  },
  {
+  "href": "how-big-everything-is/index.html",
+  "title": "How Big Everything Is",
+  "keys": "",
+  "body": "A scale ladder you zoom out through, drawn to scale end to end — from a quark to the observable universe, with a measurement next to everything.",
+  "text": "The ladder · Everything, to scale · How big everything is · How to read it · Why the order looks wrong · Where the edges are · Sources",
+  "room": "exploration"
+ },
+ {
+  "href": "how-speed-affects-time/index.html",
+  "title": "How Speed Affects Time",
+  "keys": "",
+  "body": "An interactive special-relativity exhibit. Your own clock stays perfectly normal while Earth",
+  "text": "A trip at the speed of light · How speed affects time · What this is · The equations · Motion and time · Direction — where the light appears to come from · Earth, from out here · Colour and brightness · Constants · Wait — doesn't Earth see my clock as slow? · What just happened at home · Scope, and where the edges are · Sources",
+  "room": "exploration"
+ },
+ {
   "href": "index.html",
   "title": "RIC//NET",
   "keys": "Ric Massey's own internet",
   "body": "Ric Massey",
   "text": "Ric Massey's own internet . · Every room . · That's every room .",
   "room": null
+ },
+ {
+  "href": "kondrite/index.html",
+  "title": "KONDRITE",
+  "keys": "a survey of endless space",
+  "body": "KONDRITE is bright vector-space flying: survey an endless sector alone — chart it, salvage it, refit and go further — or fight it out for 1–5 ships.",
+  "text": "KONDRITE — a survey of endless space · PLAY ONLINE · YOUR ACCOUNT",
+  "room": "gaming"
+ },
+ {
+  "href": "kondrite/leviathan.html",
+  "title": "THE LEVIATHAN",
+  "keys": "plan view",
+  "body": "",
+  "text": "THE LEVIATHAN — PLAN VIEW",
+  "room": "gaming"
  },
  {
   "href": "log.html",
@@ -82,6 +138,22 @@ window.TERMINAL_PAGES = [
   "room": "map"
  },
  {
+  "href": "minesweeper/index.html",
+  "title": "Minesweeper",
+  "keys": "RIC//NET",
+  "body": "Play Minesweeper in the Arcade: four fields plus a custom size, flags and question marks, best times. Six styles, from a retro desktop to a sonar screen to a blueprint.",
+  "text": "Minesweeper · Scoreboard · How to play",
+  "room": "gaming"
+ },
+ {
+  "href": "offramp/index.html",
+  "title": "Interstate 40",
+  "keys": "",
+  "body": "Drive Interstate 40 from above, east or west, in pixel-accurate lane and shoulder proportions — 2,551 miles from Barstow to Wilmington, pulled off the real survey.",
+  "text": "HELD · WRECKED",
+  "room": "gaming"
+ },
+ {
   "href": "orrin.html",
   "title": "Orrin",
   "keys": "Ric's long-running computer experiment",
@@ -90,28 +162,36 @@ window.TERMINAL_PAGES = [
   "room": "orrin"
  },
  {
+  "href": "people-sandbox/index.html",
+  "title": "People Sandbox",
+  "keys": "set how people live, run a world",
+  "body": "Hundreds of people who farm, trade, talk, pair up and grow old. Set how long they live, how money works and who leads, then run the world and watch what they make of it.",
+  "text": "Starting points · The essentials · Every setting",
+  "room": null
+ },
+ {
+  "href": "physics-sandbox/index.html",
+  "title": "Physics Sandbox",
+  "keys": "set the physics, run a world of hexagons",
+  "body": "A world of hexagons: choose how strong gravity is, whether anything bonds, how heat moves and what happens when two things hit, then run it and reach in.",
+  "text": "Starting points · Every setting",
+  "room": null
+ },
+ {
+  "href": "physics-sandbox/lab.html",
+  "title": "The Lab",
+  "keys": "Physics Sandbox",
+  "body": "Place hexagons on a grid, type in what each kind is and the rules they follow, and run it against a control to see whether anything copies itself.",
+  "text": "The Lab · This setup · Tools · A soup to work with · Start again · Kinds · Who bonds with whom · Run an experiment · Saved in this browser · Share and keep",
+  "room": null
+ },
+ {
   "href": "projects/autism-reflection.html",
   "title": "A Reflection on the DSM-5 Autism Criteria",
   "keys": "",
   "body": "",
   "text": "The shape of the criteria · How it lines up",
   "room": "psyche"
- },
- {
-  "href": "projects/checkers/index.html",
-  "title": "Checkers",
-  "keys": "RIC//NET",
-  "body": "Play Checkers in the Arcade. American checkers · 8 × 8. Six sets, from a tournament board to a park table to a terminal, with touch, drag and keyboard controls.",
-  "text": "Checkers · Scoreboard · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/chess/index.html",
-  "title": "Chess",
-  "keys": "RIC//NET",
-  "body": "Play Chess in the Arcade: against the computer, a friend on the same device, or a friend online. Six sets, from a club tournament board to a chess book diagram to a terminal.",
-  "text": "Chess · Scoreboard · How to play",
-  "room": "gaming"
  },
  {
   "href": "projects/climbing/board.html",
@@ -154,196 +234,12 @@ window.TERMINAL_PAGES = [
   "room": "climbing"
  },
  {
-  "href": "projects/farlight/index.html",
-  "title": "FARLIGHT",
-  "keys": "feel prototype",
-  "body": "FARLIGHT is Ric",
-  "text": "",
-  "room": "gaming"
- },
- {
-  "href": "projects/how-big-everything-is/index.html",
-  "title": "How Big Everything Is",
-  "keys": "",
-  "body": "A scale ladder you zoom out through, drawn to scale end to end — from a quark to the observable universe, with a measurement next to everything.",
-  "text": "The ladder · Everything, to scale · How big everything is · How to read it · Why the order looks wrong · Where the edges are · Sources",
-  "room": "exploration"
- },
- {
-  "href": "projects/how-speed-affects-time/index.html",
-  "title": "How Speed Affects Time",
-  "keys": "",
-  "body": "An interactive special-relativity exhibit. Your own clock stays perfectly normal while Earth",
-  "text": "A trip at the speed of light · How speed affects time · What this is · The equations · Motion and time · Direction — where the light appears to come from · Earth, from out here · Colour and brightness · Constants · Wait — doesn't Earth see my clock as slow? · What just happened at home · Scope, and where the edges are · Sources",
-  "room": "exploration"
- },
- {
-  "href": "projects/kondrite/index.html",
-  "title": "KONDRITE",
-  "keys": "a survey of endless space",
-  "body": "KONDRITE is bright vector-space flying: survey an endless sector alone — chart it, salvage it, refit and go further — or fight it out for 1–5 ships.",
-  "text": "KONDRITE — a survey of endless space · PLAY ONLINE · YOUR ACCOUNT",
-  "room": "gaming"
- },
- {
-  "href": "projects/kondrite/leviathan.html",
-  "title": "THE LEVIATHAN",
-  "keys": "plan view",
-  "body": "",
-  "text": "THE LEVIATHAN — PLAN VIEW",
-  "room": "gaming"
- },
- {
-  "href": "projects/minesweeper/index.html",
-  "title": "Minesweeper",
-  "keys": "RIC//NET",
-  "body": "Play Minesweeper in the Arcade: four fields plus a custom size, flags and question marks, best times. Six styles, from a retro desktop to a sonar screen to a blueprint.",
-  "text": "Minesweeper · Scoreboard · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/offramp/index.html",
-  "title": "Interstate 40",
-  "keys": "",
-  "body": "Drive Interstate 40 from above, east or west, in pixel-accurate lane and shoulder proportions — 2,551 miles from Barstow to Wilmington, pulled off the real survey.",
-  "text": "HELD · WRECKED",
-  "room": "gaming"
- },
- {
-  "href": "projects/physics-sandbox/index.html",
-  "title": "Physics Sandbox",
-  "keys": "set the physics, run a world of hexagons",
-  "body": "A world of hexagons: choose how strong gravity is, whether anything bonds, how heat moves and what happens when two things hit, then run it and reach in.",
-  "text": "Starting points · Every setting",
-  "room": null
- },
- {
-  "href": "projects/physics-sandbox/lab.html",
-  "title": "The Lab",
-  "keys": "Physics Sandbox",
-  "body": "Place hexagons on a grid, type in what each kind is and the rules they follow, and run it against a control to see whether anything copies itself.",
-  "text": "The Lab · This setup · Tools · A soup to work with · Start again · Kinds · Who bonds with whom · Run an experiment · Saved in this browser · Share and keep",
-  "room": null
- },
- {
   "href": "projects/psyche/studies.html",
   "title": "Studies",
   "keys": "Psyche",
   "body": "Search every registered clinical trial on ClinicalTrials.gov — by drug, condition, phase, status and country — from the Psyche room of Ric",
   "text": "Studies · Trial alerts",
   "room": "psyche"
- },
- {
-  "href": "projects/siege-conductor/index.html",
-  "title": "Siege Conductor",
-  "keys": "",
-  "body": "Watch the Siege of Mandalore interwoven with Revenge of the Sith as one continuous story.",
-  "text": "",
-  "room": "workbench"
- },
- {
-  "href": "projects/snake/index.html",
-  "title": "Snake",
-  "keys": "RIC//NET",
-  "body": "Play Snake in the Arcade on six handhelds: a pocket console, a brick phone, an LED tabletop, a candy handheld, a calculator and a terminal. Swipe, d-pad, keypad or keyboard.",
-  "text": "Snake · High scores · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/solitaire/index.html",
-  "title": "Solitaire",
-  "keys": "RIC//NET",
-  "body": "Play Klondike Solitaire in the Arcade: draw one or three, a daily deal, standard points and winnable deals only. Six decks, from a card room to a parlour to a terminal.",
-  "text": "Solitaire · Your games · Scoreboard · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/spacetime/01-light-cones.html",
-  "title": "01 / Light Cones",
-  "keys": "",
-  "body": "Lesson one of The Geometry of Spacetime: how to read a spacetime diagram, why nothing tilts past 45°, and the light cone that splits the universe into your past, your future and the elsewhere you can never touch.",
-  "text": "Light Cones · A map with time going up · Nothing leans past 45° · The light cone · Every view of the sky is old news · Everyone has their own cone · Why it's called a cone · Four questions · Where the numbers come from",
-  "room": "exploration"
- },
- {
-  "href": "projects/spacetime/02-time-dilation.html",
-  "title": "02 / Time Dilation",
-  "keys": "",
-  "body": "Lesson two of The Geometry of Spacetime: the light clock that shows why moving clocks run slow, the muons that prove it, the twin paradox drawn out, and the GPS satellites that would drift 11 km a day without it.",
-  "text": "Time Dilation · The light clock · How much slower? · Moving through space, or through time · Proof from the sky: muons · What the muon says · Each sees the other's clock run slow · The twin paradox · Your phone needs this: GPS · Four questions · Where the numbers come from",
-  "room": "exploration"
- },
- {
-  "href": "projects/spacetime/03-simultaneity.html",
-  "title": "03 / The Loss of Now",
-  "keys": "",
-  "body": "Lesson three of The Geometry of Spacetime: what",
-  "text": "The Loss of Now · Seeing isn't happening · Einstein's train · The line of \"now\" tilts · Can first and second swap? · Walking changes \"now\" in Andromeda · The ladder in the barn · Four questions · Where the ideas come from",
-  "room": "exploration"
- },
- {
-  "href": "projects/spacetime/04-expansion.html",
-  "title": "04 / Space Expanding",
-  "keys": "",
-  "body": "Lesson four of The Geometry of Spacetime: why every galaxy sees itself at the centre, Hubble",
-  "text": "Space Expanding · Everyone is the centre · Hubble's law, with real galaxies · Light gets stretched on the way · Why atoms and solar systems don't stretch · A horizon we can never see past · The whole history on one line · Four questions · Where the numbers come from",
-  "room": "exploration"
- },
- {
-  "href": "projects/spacetime/index.html",
-  "title": "The Geometry of Spacetime",
-  "keys": "",
-  "body": "Four interactive lessons on relativity and the expanding universe: light cones, time dilation, the relativity of simultaneity and cosmic expansion, each with figures you can drag and play.",
-  "text": "The Geometry of Spacetime · Light Cones · Time Dilation · The Loss of Now · Space Expanding",
-  "room": "exploration"
- },
- {
-  "href": "projects/starfield/fly.html",
-  "title": "Starfield",
-  "keys": "a relativistic rocket",
-  "body": "Fly a real relativistic rocket through the real solar neighbourhood. Watch the sky crush into a cone ahead of you, the microwave background catch fire, and your clock come apart from everybody else",
-  "text": "PAUSED · WHERE WE CHEAT · FLIGHT CONTROLS · WHERE TO? · SIGNAL LOST",
-  "room": "gaming"
- },
- {
-  "href": "projects/starfield/index.html",
-  "title": "Starfield",
-  "keys": "how to fly",
-  "body": "How to fly Starfield: a faster-than-light explorer built on honest relativity. Gears, controls, and what every readout means, before you launch.",
-  "text": "You are flying a real relativistic rocket — then cheating past lightspeed on purpose. · The ship has momentum · A gear is an acceleration, not a speed · Thrusters · Relativistic · Interstellar · Fast transit · Galactic · Intergalactic · Controls · What the panel is telling you",
-  "room": "gaming"
- },
- {
-  "href": "projects/state-of-mind-line/index.html",
-  "title": "State-of-Mind Line",
-  "keys": "Mania↑ / Depression↓",
-  "body": "An animated comparison of bipolar mood episodes and a typical baseline over time.",
-  "text": "State-of-Mind Line — Mania↑ / Depression↓",
-  "room": "psyche"
- },
- {
-  "href": "projects/sudoku/index.html",
-  "title": "Sudoku",
-  "keys": "RIC//NET",
-  "body": "Play Sudoku in the Arcade: easy to expert, a daily puzzle, notes, and numbers in either order. Six styles, from a puzzle book to a chalkboard to a terminal.",
-  "text": "Sudoku · Scoreboard · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/tetris/index.html",
-  "title": "Tetris",
-  "keys": "RIC//NET",
-  "body": "Play falling blocks in the Arcade: Marathon, a 40-line Sprint and a two-minute Timed game, a ghost piece, and controls you can set. Six styles, from an arcade cabinet to toy blocks to a vector screen.",
-  "text": "High scores · Controls · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/tictactoe/index.html",
-  "title": "Tic-tac-toe",
-  "keys": "RIC//NET",
-  "body": "Play Tic-tac-toe in the Arcade: classic or Ultimate, against the computer, a friend here or a friend online, single games or matches. Six styles, from a notebook to a steamed-up window to a beach.",
-  "text": "Tally · Tic-tac-toe · Scoreboard · How to play",
-  "room": "gaming"
  },
  {
   "href": "projects/training/calendar.html",
@@ -378,28 +274,124 @@ window.TERMINAL_PAGES = [
   "room": null
  },
  {
-  "href": "projects/wordle/index.html",
-  "title": "Wordle",
-  "keys": "RIC//NET",
-  "body": "Play Wordle in the Arcade: a daily word, practice, past days, hard mode and a colour-blind mode. Six styles, from a split-flap board to neon to a terminal.",
-  "text": "Wordle · Your games · Scoreboard · How to play",
-  "room": "gaming"
- },
- {
-  "href": "projects/world-builder/index.html",
-  "title": "People Sandbox",
-  "keys": "set how people live, run a world",
-  "body": "Hundreds of people who farm, trade, talk, pair up and grow old. Set how long they live, how money works and who leads, then run the world and watch what they make of it.",
-  "text": "Starting points · The essentials · Every setting",
-  "room": null
- },
- {
   "href": "psyche.html",
   "title": "Psyche",
   "keys": "Human Systems",
   "body": "Ric",
   "text": "Psyche Human systems, observed from inside · State-of-Mind Line · The Shape of the Criteria · Studies",
   "room": "psyche"
+ },
+ {
+  "href": "siege-conductor/index.html",
+  "title": "Siege Conductor",
+  "keys": "",
+  "body": "Watch the Siege of Mandalore interwoven with Revenge of the Sith as one continuous story.",
+  "text": "",
+  "room": "workbench"
+ },
+ {
+  "href": "snake/index.html",
+  "title": "Snake",
+  "keys": "RIC//NET",
+  "body": "Play Snake in the Arcade on six handhelds: a pocket console, a brick phone, an LED tabletop, a candy handheld, a calculator and a terminal. Swipe, d-pad, keypad or keyboard.",
+  "text": "Snake · High scores · How to play",
+  "room": "gaming"
+ },
+ {
+  "href": "solitaire/index.html",
+  "title": "Solitaire",
+  "keys": "RIC//NET",
+  "body": "Play Klondike Solitaire in the Arcade: draw one or three, a daily deal, standard points and winnable deals only. Six decks, from a card room to a parlour to a terminal.",
+  "text": "Solitaire · Your games · Scoreboard · How to play",
+  "room": "gaming"
+ },
+ {
+  "href": "spacetime/01-light-cones.html",
+  "title": "01 / Light Cones",
+  "keys": "",
+  "body": "Lesson one of The Geometry of Spacetime: how to read a spacetime diagram, why nothing tilts past 45°, and the light cone that splits the universe into your past, your future and the elsewhere you can never touch.",
+  "text": "Light Cones · A map with time going up · Nothing leans past 45° · The light cone · Every view of the sky is old news · Everyone has their own cone · Why it's called a cone · Four questions · Where the numbers come from",
+  "room": "exploration"
+ },
+ {
+  "href": "spacetime/02-time-dilation.html",
+  "title": "02 / Time Dilation",
+  "keys": "",
+  "body": "Lesson two of The Geometry of Spacetime: the light clock that shows why moving clocks run slow, the muons that prove it, the twin paradox drawn out, and the GPS satellites that would drift 11 km a day without it.",
+  "text": "Time Dilation · The light clock · How much slower? · Moving through space, or through time · Proof from the sky: muons · What the muon says · Each sees the other's clock run slow · The twin paradox · Your phone needs this: GPS · Four questions · Where the numbers come from",
+  "room": "exploration"
+ },
+ {
+  "href": "spacetime/03-simultaneity.html",
+  "title": "03 / The Loss of Now",
+  "keys": "",
+  "body": "Lesson three of The Geometry of Spacetime: what",
+  "text": "The Loss of Now · Seeing isn't happening · Einstein's train · The line of \"now\" tilts · Can first and second swap? · Walking changes \"now\" in Andromeda · The ladder in the barn · Four questions · Where the ideas come from",
+  "room": "exploration"
+ },
+ {
+  "href": "spacetime/04-expansion.html",
+  "title": "04 / Space Expanding",
+  "keys": "",
+  "body": "Lesson four of The Geometry of Spacetime: why every galaxy sees itself at the centre, Hubble",
+  "text": "Space Expanding · Everyone is the centre · Hubble's law, with real galaxies · Light gets stretched on the way · Why atoms and solar systems don't stretch · A horizon we can never see past · The whole history on one line · Four questions · Where the numbers come from",
+  "room": "exploration"
+ },
+ {
+  "href": "spacetime/index.html",
+  "title": "The Geometry of Spacetime",
+  "keys": "",
+  "body": "Four interactive lessons on relativity and the expanding universe: light cones, time dilation, the relativity of simultaneity and cosmic expansion, each with figures you can drag and play.",
+  "text": "The Geometry of Spacetime · Light Cones · Time Dilation · The Loss of Now · Space Expanding",
+  "room": "exploration"
+ },
+ {
+  "href": "starfield/fly.html",
+  "title": "Starfield",
+  "keys": "a relativistic rocket",
+  "body": "Fly a real relativistic rocket through the real solar neighbourhood. Watch the sky crush into a cone ahead of you, the microwave background catch fire, and your clock come apart from everybody else",
+  "text": "PAUSED · WHERE WE CHEAT · FLIGHT CONTROLS · WHERE TO? · SIGNAL LOST",
+  "room": "gaming"
+ },
+ {
+  "href": "starfield/index.html",
+  "title": "Starfield",
+  "keys": "how to fly",
+  "body": "How to fly Starfield: a faster-than-light explorer built on honest relativity. Gears, controls, and what every readout means, before you launch.",
+  "text": "You are flying a real relativistic rocket — then cheating past lightspeed on purpose. · The ship has momentum · A gear is an acceleration, not a speed · Thrusters · Relativistic · Interstellar · Fast transit · Galactic · Intergalactic · Controls · What the panel is telling you",
+  "room": "gaming"
+ },
+ {
+  "href": "state-of-mind-line/index.html",
+  "title": "State-of-Mind Line",
+  "keys": "Mania↑ / Depression↓",
+  "body": "An animated comparison of bipolar mood episodes and a typical baseline over time.",
+  "text": "State-of-Mind Line — Mania↑ / Depression↓",
+  "room": "psyche"
+ },
+ {
+  "href": "sudoku/index.html",
+  "title": "Sudoku",
+  "keys": "RIC//NET",
+  "body": "Play Sudoku in the Arcade: easy to expert, a daily puzzle, notes, and numbers in either order. Six styles, from a puzzle book to a chalkboard to a terminal.",
+  "text": "Sudoku · Scoreboard · How to play",
+  "room": "gaming"
+ },
+ {
+  "href": "tetris/index.html",
+  "title": "Tetris",
+  "keys": "RIC//NET",
+  "body": "Play falling blocks in the Arcade: Marathon, a 40-line Sprint and a two-minute Timed game, a ghost piece, and controls you can set. Six styles, from an arcade cabinet to toy blocks to a vector screen.",
+  "text": "High scores · Controls · How to play",
+  "room": "gaming"
+ },
+ {
+  "href": "tictactoe/index.html",
+  "title": "Tic-tac-toe",
+  "keys": "RIC//NET",
+  "body": "Play Tic-tac-toe in the Arcade: classic or Ultimate, against the computer, a friend here or a friend online, single games or matches. Six styles, from a notebook to a steamed-up window to a beach.",
+  "text": "Tally · Tic-tac-toe · Scoreboard · How to play",
+  "room": "gaming"
  },
  {
   "href": "training.html",
@@ -432,6 +424,14 @@ window.TERMINAL_PAGES = [
   "body": "Ric",
   "text": "Radar · Details · Where? × · Saved · Settings × · Show · Background",
   "room": "weather"
+ },
+ {
+  "href": "wordle/index.html",
+  "title": "Wordle",
+  "keys": "RIC//NET",
+  "body": "Play Wordle in the Arcade: a daily word, practice, past days, hard mode and a colour-blind mode. Six styles, from a split-flap board to neon to a terminal.",
+  "text": "Wordle · Your games · Scoreboard · How to play",
+  "room": "gaming"
  },
  {
   "href": "workbench.html",

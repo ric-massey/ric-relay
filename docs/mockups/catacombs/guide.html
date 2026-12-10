@@ -4,12 +4,12 @@
   A mockup, not the game yet (Ric, 2026-12-09: "i want to make the book for the mobs now. only the ones that are active
   there are a few i turned off. and i want the book to look phenominallyy good can be kinda relatable to the notebook").
 
-  Unlike the notebook's mockup this one holds no copy: it runs the game's own projects/catacombs/draw/guide.js, with the
+  Unlike the notebook's mockup this one holds no copy: it runs the game's own catacombs/draw/guide.js, with the
   game's rules (rules/mobs.js, for GUIDE's lines and which of the cast are switched off), its figures
   (draw/person2d.js) and its paper (draw/aged.js). What you write is kept in this browser only.
 -->
 <style>
-@font-face{font-family:"Jacques Francois";src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 Georgia,serif}
 main{max-width:1320px;margin:0 auto;padding:10px 16px 12px;height:100vh;height:100dvh;display:flex;flex-direction:column}
@@ -28,11 +28,11 @@ h1{font-weight:normal;font-size:18px;margin:0}
   <div><span>Screen</span><button data-s="pc" aria-pressed="true">Computer</button> <button data-s="phone">Phone</button></div></div></div>
 <div class="desk" id="desk"><div id="host"></div><p class="hint">Click the book to open it. Click a page (or use the arrow keys) to turn that way; going back past the first page shuts it.</p></div>
 </main>
-<script src="../../../projects/catacombs/rules/dmath.js"></script>
-<script src="../../../projects/catacombs/rules/mobs.js"></script>
-<script src="../../../projects/catacombs/draw/aged.js"></script>
-<script src="../../../projects/catacombs/draw/person2d.js"></script>
-<script src="../../../projects/catacombs/draw/guide.js"></script>
+<script src="../../../catacombs/rules/dmath.js"></script>
+<script src="../../../catacombs/rules/mobs.js"></script>
+<script src="../../../catacombs/draw/aged.js"></script>
+<script src="../../../catacombs/draw/person2d.js"></script>
+<script src="../../../catacombs/draw/guide.js"></script>
 <script>
 (function () {
   "use strict";

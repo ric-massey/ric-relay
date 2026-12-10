@@ -17,33 +17,34 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'assets', 'terminal', 'pages.js');
 
 const EXCLUDE = [
-  [/^projects\/(classics|arcade)\/index\.html$/, "old collection URL and shared-code door — redirects to the Arcade"],
+  [/^(classics|projects\/arcade)\/index\.html$/, "old collection URL and shared-code door — redirects to the Arcade"],
   [/^(docs|\.github)\//, 'notes and tests about the site, not the site'],
   [/\/tests?\/|fixtures/, 'test pages'],
   [/^(admin|visitors|account|atlas)\//, "Ric's tools, behind their own sign-in"],
+  [/^projects\/(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle|world-builder)\//, 'forwarding pages left at the old addresses when the games and explainers moved to the top level (2026-12-10)'],
   [/^projects\/dads-race\//, 'HERMISCUS stays unpromoted (AGENTS.md)'],
   [/^projects\/cs\/p\//, "one page per CS player — the players aren't the site"],
   [/^(404|frontdoor|systems|updates|terminal)\.html$/, 'redirects, the 404 and the terminal itself'],
-  [/^projects\/crossfire\//, 'a redirect to KONDRITE'],
-  [/^projects\/world-builder\/lab\.html$/, 'a redirect: the Lab moved to the Physics Sandbox on 2026-11-25'],
+  [/^crossfire\//, 'a redirect to KONDRITE'],
+  [/^people-sandbox\/lab\.html$/, 'a redirect: the Lab moved to the Physics Sandbox on 2026-11-25'],
   [/^projects\/climbing\/add(-route)?\.html$/, "Ric's logging forms"],
-  [/^projects\/kondrite\/sounds\//, "Ric's listening booth"],
-  [/^projects\/catacombs\//, 'the terminal lists the game via PROJECTS; leave its internal screens out of the page index'],
+  [/^kondrite\/sounds\//, "Ric's listening booth"],
+  [/^catacombs\//, 'the terminal lists the game via PROJECTS; leave its internal screens out of the page index'],
 ];
 
 // Which room a page belongs to, for in:<room>. Longest prefix wins.
 const ROOM_OF = [
   ['projects/climbing/', 'climbing'], ['climbing.html', 'climbing'],
   ['projects/training/', 'training'], ['training.html', 'training'],
-  ['projects/spacetime/', 'exploration'], ['projects/how-', 'exploration'], ['exploration.html', 'exploration'],
+  ['spacetime/', 'exploration'], ['how-', 'exploration'], ['exploration.html', 'exploration'],
   // The room is `psyche` since 2026-11-12 (docs/agents/navs.md, "The menu system"). This
   // has to be the room's real name, not an alias of it: `in:<room>` resolves
   // the word someone typed through PAGE_ALIASES and then compares it with what
   // is written here, so tagging these 'mind' made both `in:mind` and
   // `in:psyche` match nothing at all.
-  ['projects/psyche/', 'psyche'], ['projects/state-of-mind-line/', 'psyche'], ['projects/autism-reflection.html', 'psyche'], ['psyche.html', 'psyche'],
-  ['projects/solitaire/', 'gaming'], ['projects/tictactoe/', 'gaming'], ['projects/chess/', 'gaming'], ['projects/wordle/', 'gaming'], ['projects/sudoku/', 'gaming'], ['projects/minesweeper/', 'gaming'], ['projects/tetris/', 'gaming'], ['projects/checkers/', 'gaming'], ['projects/snake/', 'gaming'], ['projects/kondrite/', 'gaming'], ['projects/farlight/', 'gaming'], ['projects/offramp/', 'gaming'], ['projects/starfield/', 'gaming'], ['gaming.html', 'gaming'],
-  ['projects/siege-conductor/', 'workbench'], ['workbench.html', 'workbench'],
+  ['projects/psyche/', 'psyche'], ['state-of-mind-line/', 'psyche'], ['projects/autism-reflection.html', 'psyche'], ['psyche.html', 'psyche'],
+  ['solitaire/', 'gaming'], ['tictactoe/', 'gaming'], ['chess/', 'gaming'], ['wordle/', 'gaming'], ['sudoku/', 'gaming'], ['minesweeper/', 'gaming'], ['tetris/', 'gaming'], ['checkers/', 'gaming'], ['snake/', 'gaming'], ['kondrite/', 'gaming'], ['farlight/', 'gaming'], ['offramp/', 'gaming'], ['starfield/', 'gaming'], ['gaming.html', 'gaming'],
+  ['siege-conductor/', 'workbench'], ['workbench.html', 'workbench'],
   ['entertainment', 'entertainment'], ['weather', 'weather'],
   ['captures.html', 'captures'], ['orrin.html', 'orrin'], ['cs.html', 'cs'], ['val.html', 'val'],
   ['log.html', 'log'], ['map.html', 'map'],

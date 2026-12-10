@@ -31,15 +31,15 @@
 - [Training](https://ricmassey.com/training.html): runs and the training plan
 - [Exploration](https://ricmassey.com/exploration.html): space, physics, science explainers
 - [Gaming](https://ricmassey.com/gaming.html): fourteen browser games, including Catacombs
-- [Solitaire](https://ricmassey.com/projects/solitaire/): Draw one. Find your rhythm.
-- [Tic-tac-toe](https://ricmassey.com/projects/tictactoe/): Three in a row, friend or computer.
-- [Chess](https://ricmassey.com/projects/chess/): A quiet match, alone or together.
-- [Wordle](https://ricmassey.com/projects/wordle/): A daily word and unlimited practice.
-- [Sudoku](https://ricmassey.com/projects/sudoku/): One solution. Three difficulties.
-- [Minesweeper](https://ricmassey.com/projects/minesweeper/): Clear the field. Beat your best time.
-- [Tetris](https://ricmassey.com/projects/tetris/): Seven shapes. One more line.
-- [Checkers](https://ricmassey.com/projects/checkers/): Forced jumps and hard choices.
-- [Snake](https://ricmassey.com/projects/snake/): Eat. Grow. Chase the high score.
+- [Solitaire](https://ricmassey.com/solitaire/): Draw one. Find your rhythm.
+- [Tic-tac-toe](https://ricmassey.com/tictactoe/): Three in a row, friend or computer.
+- [Chess](https://ricmassey.com/chess/): A quiet match, alone or together.
+- [Wordle](https://ricmassey.com/wordle/): A daily word and unlimited practice.
+- [Sudoku](https://ricmassey.com/sudoku/): One solution. Three difficulties.
+- [Minesweeper](https://ricmassey.com/minesweeper/): Clear the field. Beat your best time.
+- [Tetris](https://ricmassey.com/tetris/): Seven shapes. One more line.
+- [Checkers](https://ricmassey.com/checkers/): Forced jumps and hard choices.
+- [Snake](https://ricmassey.com/snake/): Eat. Grow. Chase the high score.
 - [Workbench](https://ricmassey.com/workbench.html): side projects
 - [Entertainment](https://ricmassey.com/entertainment.html): films and shows, and what is queued up
 - [CS](https://ricmassey.com/cs.html): Counter-Strike 2, every match

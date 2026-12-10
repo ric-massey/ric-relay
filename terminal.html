@@ -9,13 +9,13 @@
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="Terminal — Ric Massey's corner of the internet">
   <meta property="og:description" content="A personal terminal for family & friends — Orrin, climbing, training, gaming, photos, and write-ups.">
-  <meta property="og:url" content="https://ricmassey.com/terminal.html">
+  <meta property="og:url" content="https://ricmassey.com/terminal">
   <meta property="og:image" content="https://ricmassey.com/assets/og-terminal.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ric's Terminal — amber text on a black CRT screen">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://ricmassey.com/terminal.html">
+  <link rel="canonical" href="https://ricmassey.com/terminal">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><text y='.9em' font-size='70' x='15' fill='%23ffb000'>▮</text></svg>">
   <style>
     :root {
@@ -344,6 +344,7 @@
     }
   </style>
   <script src="assets/visit.js" defer></script>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Terminal — Ric Massey's corner of the internet","url":"https://ricmassey.com/terminal","description":"Ric Massey's personal terminal — Orrin, psyche, climbing, training, exploration, and gaming.","image":"https://ricmassey.com/assets/og-terminal.png","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
 </head>
 <body>
   <div class="wrap">
@@ -648,12 +649,12 @@ type Sydney's cat's name for a surprise!</div>
         ["checkers", ["draughts", "checker"], "Checkers", "American checkers with forced jumps and kings"],
         ["snake", [], "Snake", "eat, grow and leave your initials on the board"],
       ].map(([command, aliases, title, description]) => ({
-        command, aliases, title, description, room: "gaming", href: "projects/" + command + "/index.html",
+        command, aliases, title, description, room: "gaming", href: command + "/index.html",
       })),
       {
         command: "state", aliases: ["state-of-mind", "bipolar"], room: "psyche",
         title: "State-of-Mind Line", description: "animated bipolar mood-pattern model",
-        href: "projects/state-of-mind-line/index.html",
+        href: "state-of-mind-line/index.html",
       },
       {
         command: "dsm5", aliases: ["dsm-5", "autism", "criteria"], room: "psyche",
@@ -668,28 +669,28 @@ type Sydney's cat's name for a surprise!</div>
       {
         command: "spacetime", aliases: ["relativity"], room: "exploration",
         title: "The Geometry of Spacetime", description: "four interactive lessons on relativity and expansion",
-        href: "projects/spacetime/index.html",
+        href: "spacetime/index.html",
       },
       {
         command: "farlight", aliases: ["feel", "momentum", "hill", "hills"], room: "gaming",
         title: "FARLIGHT", description: "playable momentum and landing-feel prototype",
-        href: "projects/farlight/index.html",
+        href: "farlight/index.html",
       },
       {
         command: "siege", aliases: ["conductor", "siege-conductor"], room: "workbench",
         title: "Siege Conductor", description: "Clone Wars / Revenge of the Sith companion",
-        href: "projects/siege-conductor/index.html",
+        href: "siege-conductor/index.html",
       },
       {
         command: "highway", aliases: ["offramp", "i40", "i-40", "interstate", "interstate-40", "drive"],
         room: "gaming",
         title: "Interstate 40", description: "drive the real I-40 from above, exit to exit",
-        href: "projects/offramp/index.html",
+        href: "offramp/index.html",
       },
       {
         command: "starfield", aliases: ["stars"], room: "gaming",
         title: "Starfield", description: "relativistic rocket through real space",
-        href: "projects/starfield/index.html",
+        href: "starfield/index.html",
       },
       {
         /* Renamed. The old word is an alias rather than a leftover — that is
@@ -698,18 +699,18 @@ type Sydney's cat's name for a surprise!</div>
         command: "kondrite", aliases: ["crossfire", "vector", "asteroids", "wall"],
         room: "gaming",
         title: "KONDRITE", description: "a survey of endless space, and four ways to fight",
-        href: "projects/kondrite/index.html",
+        href: "kondrite/index.html",
       },
       {
         command: "catacombs", aliases: ["catacomb"], room: "gaming",
         title: "Catacombs", description: "multiplayer horror in the tunnels under Paris",
-        href: "projects/catacombs/index.html",
+        href: "catacombs/index.html",
       },
       {
         command: "speed", aliases: ["time", "dilation", "twins", "how-speed-affects-time"],
         room: "exploration",
         title: "How Speed Affects Time", description: "one slider, two clocks, the real sky",
-        href: "projects/how-speed-affects-time/index.html",
+        href: "how-speed-affects-time/index.html",
       },
       {
         /* World Builder held both sandboxes until 2026-11-25, when Ric split
@@ -718,19 +719,19 @@ type Sydney's cat's name for a surprise!</div>
         command: "people", aliases: ["people sim", "people-sim", "people-sandbox", "peoplesandbox", "worlds", "world-builder", "worldbuilder", "builder", "civilization"],
         room: "exploration",
         title: "People Sandbox", description: "hundreds of people who farm, trade, talk and grow old, under rules you set",
-        href: "projects/world-builder/index.html",
+        href: "people-sandbox/index.html",
       },
       {
         command: "physics-sandbox", aliases: ["physicssandbox", "chemistry", "lab"],
         room: "exploration",
         title: "Physics Sandbox", description: "a world of hexagons: set gravity, chemistry and heat, then reach in",
-        href: "projects/physics-sandbox/index.html",
+        href: "physics-sandbox/index.html",
       },
       {
         command: "scale", aliases: ["how-big", "how-big-everything-is", "ladder", "size", "big"],
         room: "exploration",
         title: "How Big Everything Is", description: "one rail from a quark to the observable universe, to scale",
-        href: "projects/how-big-everything-is/index.html",
+        href: "how-big-everything-is/index.html",
       },
       {
         /* The universe project's first page, 2026-11-05, which is what moved it
@@ -1162,13 +1163,13 @@ type Sydney's cat's name for a surprise!</div>
       // KONDRITE's listening booth: every game sound, rated in plain words.
       // Unlisted like hermiscus — it is a tool for Ric, not a room.
       listen: () => {
-        setTimeout(() => goTo("projects/kondrite/sounds/listen.html"), 450);
+        setTimeout(() => goTo("kondrite/sounds/listen.html"), 450);
         return "patching audio feed ...\nKONDRITE listening booth: every sound, what it is for, and a button to hear it.";
       },
       // The same game with ?debug on, which numbers everyone the world holds near you (Ric, 2026-12-02: "make it so
       // its the page when i type catacombsdebug in the terminal").
       catacombsdebug: () => {
-        setTimeout(() => goTo("projects/catacombs/index.html?debug"), 650);
+        setTimeout(() => goTo("catacombs/index.html?debug"), 650);
         return "lifting the cover ...\ndebug on: everyone near you gets a number.";
       },
       // The private visitor counter. Unlisted like listen — the numbers are

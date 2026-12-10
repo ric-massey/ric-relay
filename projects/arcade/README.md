@@ -108,7 +108,7 @@ route and board keys and needs no Worker redeploy, new database, secret or migra
 - `../<game>/index.html`: each game’s complete page shell and its own inline theme CSS.
 - `preview.js`: small front-door views using the actual rule engines; no game page or dictionary is loaded there.
 - `index.html`: redirect to the Arcade, not a second launcher.
-- `../classics/index.html`: compatibility door for old collection and fragment links.
+- `../../classics/index.html`: compatibility door for old collection and fragment links.
 - `words.js`: committed offline dictionary; **generated**, not hand-edited.
 - `build-words.py`: run manually with Python's standard library and network access.
 - `test/engine.test.cjs`: real rule boundaries and chess perft counts, every legal
@@ -156,7 +156,7 @@ Pages are also no longer one template (Ric, 2026-11-21: "the page for each [game
 needs to be catered to the game"). A game page may use any markup as long as it keeps
 the ids app.js uses; `#stats-slot` and `#sheet-slot` place the record and the move list,
 and `#rules` may live in the help dialog. Checkers is the first: a table with player
-plates and a scoresheet (`projects/checkers/index.html`). Snake is a handheld: the
+plates and a scoresheet (`checkers/index.html`). Snake is a handheld: the
 screen in a bezel with the score on its LCD (`#lcd-score`, `#lcd-hi`), the pad in
 `#pad-slot` (a d-pad and a phone keypad; each device shows one), A/B buttons
 (`#btn-a` starts and pauses, `#btn-b` deals a new game), and the high scores on a

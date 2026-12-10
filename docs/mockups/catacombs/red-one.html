@@ -23,10 +23,10 @@
   <span>Speed:</span><button data-s="1" aria-pressed="true">Full</button><button data-s="8">8× slower</button>
   <span>Setting:</span><button data-c="full" aria-pressed="true">Full</button><button data-c="still">Still</button><button data-c="off">Off</button>
 </div>
-<script src="../../../projects/catacombs/draw/papers.js"></script>
+<script src="../../../catacombs/draw/papers.js"></script>
 <script>
 (async () => {
-  const html = await (await fetch("../../../projects/catacombs/index.html")).text();
+  const html = await (await fetch("../../../catacombs/index.html")).text();
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]; const st = document.createElement("style"); st.textContent = css; document.head.prepend(st);
   let light = 1, cups = "full", slow = 1, edge = "";   // the face only takes left or right
   const me = { id: 0, bag: [{ id: "a", what: "can" }, { id: "b", what: "cells", n: 2 }, { id: "c", what: "chalk" }, { id: "d", what: "candle", left: 1 }], level: 1, x: 0, y: 0, look: 0, use: null, lamp: true, charge: 1 };

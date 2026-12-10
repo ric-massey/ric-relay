@@ -28,10 +28,11 @@ const OUT = join(ROOT, 'sitemap.xml');
 const SITE = 'https://' + readFileSync(join(ROOT, 'CNAME'), 'utf8').trim();
 
 const EXCLUDE = [
-  [/^projects\/(classics|arcade)\/index\.html$/, "old collection URL and shared-code door — redirects to the Arcade"],
+  [/^(classics|projects\/arcade)\/index\.html$/, "old collection URL and shared-code door — redirects to the Arcade"],
   [/^(docs|\.github)\//, 'notes and tests about the site, not the site'],
   [/\/tests?\/|fixtures/, 'test pages'],
   [/^(admin|visitors|account|atlas)\//, "Ric's tools, behind their own sign-in"],
+  [/^projects\/(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle|world-builder)\//, 'forwarding pages left at the old addresses when the games and explainers moved to the top level (2026-12-10)'],
   [/^projects\/dads-race\//, 'HERMISCUS stays unpromoted (AGENTS.md)'],
   // The player pages carry <meta name="robots" content="noindex"> from
   // cards.py: they exist to be shared by the person in them, not to be found
@@ -40,11 +41,11 @@ const EXCLUDE = [
   [/^projects\/cs\/p\//, 'one page per CS player — noindex by design'],
   // A redirect has nothing of its own to index, and 404.html is an error page.
   [/^(404|frontdoor|systems|updates)\.html$/, 'redirects and the 404'],
-  [/^projects\/world-builder\/lab\.html$/, 'a redirect: the Lab moved to the Physics Sandbox on 2026-11-25'],
-  [/^projects\/crossfire\//, 'a redirect to KONDRITE'],
+  [/^people-sandbox\/lab\.html$/, 'a redirect: the Lab moved to the Physics Sandbox on 2026-11-25'],
+  [/^crossfire\//, 'a redirect to KONDRITE'],
   [/^projects\/climbing\/add(-route)?\.html$/, "Ric's logging forms"],
-  [/^projects\/kondrite\/sounds\//, "Ric's listening booth"],
-  [/^projects\/catacombs\//, 'the game is still in development and keeps noindex (its README)'],
+  [/^kondrite\/sounds\//, "Ric's listening booth"],
+  [/^catacombs\//, 'the game is still in development and keeps noindex (its README)'],
   /* The rooms that are unlisted because they are thin (AGENTS.md, "The menu
      system"). Keeping them out of the navs and then handing them to a search
      engine would be advertising the unfinished work the rule exists to not
@@ -61,18 +62,23 @@ const EXCLUDE = [
 const WEIGHT = [
   [/^index\.html$/, 1.0, 'daily'],
   [/^(weather|weather-pro)\.html$/, 0.9, 'daily'],
-  [/^projects\/(how-|spacetime\/|kondrite\/|offramp\/|farlight\/|starfield\/|siege-conductor\/)/, 0.9, 'monthly'],
+  [/^(how-|spacetime\/|kondrite\/|offramp\/|farlight\/|starfield\/|siege-conductor\/)/, 0.9, 'monthly'],
   [/^(cs|gaming|captures|climbing|training|orrin|exploration|psyche|entertainment)\.html$/, 0.8, 'weekly'],
   [/^projects\//, 0.7, 'monthly'],
 ];
 
-const href = (f) => '/' + f.replace(/(^|\/)index\.html$/, '$1');
+/* Clean addresses (Ric, 2026-12-10: "I kinda want it to be like ricmassey.com/catacombs"):
+   a folder's index.html is the folder, and GitHub Pages serves gaming.html at /gaming, so
+   the sitemap names every page without its .html. Each page's canonical says the same. */
+export const href = (f) => '/' + f.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function build() {
   const files = execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT, encoding: 'utf8' })
     .split('\n').filter(Boolean).map((f) => f.replace(/\\/g, '/'))
-    .filter((f) => !EXCLUDE.some(([re]) => re.test(f))).sort();
+    .filter((f) => !EXCLUDE.some(([re]) => re.test(f)))
+    // A page that asks not to be indexed (noindex) has no place in a list that asks for indexing.
+    .filter((f) => !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(join(ROOT, f), 'utf8'))).sort();
 
   const urls = files.map((f) => {
     /* The last commit that touched it. A working tree with uncommitted edits

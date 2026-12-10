@@ -275,9 +275,9 @@ test('mail: composeMail leaves out reply_to when there is none', () => {
 
 // ═══ KONDRITE's admin.sql ══════════════════════════════════════════════════
 
-const SQL = read('projects/kondrite/supabase/admin.sql');
-const SCHEMA = read('projects/kondrite/supabase/schema.sql');
-const CLOUD = read('projects/kondrite/cloud.js');
+const SQL = read('kondrite/supabase/admin.sql');
+const SCHEMA = read('kondrite/supabase/schema.sql');
+const CLOUD = read('kondrite/cloud.js');
 const KJS = read('admin/kondrite.js');
 const code = SQL.replace(/--[^\n]*/g, '');
 const functions = [...code.matchAll(
@@ -512,7 +512,7 @@ test('kondrite: not an admin, and not set up, are told apart', async () => {
 test('kondrite: a password reset goes to KONDRITE\'s own recover endpoint, back to the game', async () => {
   const { K, calls } = kHarness({ session: LIVE, routes: { '/auth/v1/recover': [200, {}] } });
   await K.reset('p@x', 'https://ricmassey.com/');
-  assert.equal(calls[0].path, '/auth/v1/recover?redirect_to=' + encodeURIComponent('https://ricmassey.com/projects/kondrite/'));
+  assert.equal(calls[0].path, '/auth/v1/recover?redirect_to=' + encodeURIComponent('https://ricmassey.com/kondrite/'));
   assert.deepEqual(calls[0].body, { email: 'p@x' });
   assert.equal(calls[0].auth, undefined, 'a reset is not sent as Ric');
 });
@@ -528,7 +528,7 @@ test('wiring: `admin` and `accounts` open /admin/', () => {
 
 test('wiring: the admin page loads its scripts in order and is kept out of search', () => {
   const page = read('admin/index.html');
-  const order = ['../atlas/config.js', '../assets/site-gate.js', '../projects/kondrite/config.js', 'view.js', 'kondrite.js', 'analytics.js', 'admin.js']
+  const order = ['../atlas/config.js', '../assets/site-gate.js', '../kondrite/config.js', 'view.js', 'kondrite.js', 'analytics.js', 'admin.js']
     .map((s) => page.indexOf(`src="${s}"`));
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]), String(order));
   assert.match(page, /<meta name="robots" content="noindex,nofollow,noarchive">/);
@@ -597,7 +597,7 @@ test('wiring: account/ no longer carries the admin panels, and links admins to /
 });
 
 test('wiring: no email address is written into the admin files', () => {
-  for (const f of ['admin/admin.js', 'admin/view.js', 'admin/kondrite.js', 'admin/analytics.js', 'admin/index.html', 'projects/kondrite/supabase/admin.sql']) {
+  for (const f of ['admin/admin.js', 'admin/view.js', 'admin/kondrite.js', 'admin/analytics.js', 'admin/index.html', 'kondrite/supabase/admin.sql']) {
     assert.ok(!/[\w.+-]+@[\w-]+\.(com|net|org|io|me)\b/.test(read(f)), f);
   }
 });

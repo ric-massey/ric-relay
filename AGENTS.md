@@ -81,7 +81,8 @@ assets/                     sitewide files at the top: owner.js, site-gate.js, t
   games/ posters/ backdrops/           art
   og/                        the share cards, one per game and explainer, and build-og.py
 photos/                     web-optimised photos, EXIF stripped (hard rule 1) — served from R2 (projects/photos/AGENTS.md)
-projects/<name>/            sub-projects, and room data that has a generator next to it
+<game or explainer>/        each public game, explainer and sandbox at the top level: ricmassey.com/catacombs/ (moved out of projects/ 2026-12-10)
+projects/<name>/            room data with a generator next to it, tools, and forwarding pages at the old game addresses
 worker/                     the one Cloudflare Worker (deployed as training-log) — see its README
 atlas/, account/            ATLAS and the site account — an app, not a page: see atlas/README.md
 visitors/                   the private visitor counter; every page loads assets/visit.js (worker/README.md)
@@ -113,11 +114,11 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
 
 | You are touching | Read first |
 |---|---|
-| `projects/catacombs/` | `projects/catacombs/AGENTS.md` |
-| `projects/world-builder/` (People Sandbox) | `projects/world-builder/AGENTS.md` |
-| `projects/physics-sandbox/` | `projects/physics-sandbox/AGENTS.md` |
+| `catacombs/` | `catacombs/AGENTS.md` |
+| `people-sandbox/` (People Sandbox) | `people-sandbox/AGENTS.md` |
+| `physics-sandbox/` | `physics-sandbox/AGENTS.md` |
 | `projects/universe/` | `projects/universe/AGENTS.md` |
-| `projects/kondrite/`, or OFFRAMP's simulations | `projects/kondrite/AGENTS.md` |
+| `kondrite/`, or OFFRAMP's simulations | `kondrite/AGENTS.md` |
 | the nine Arcade games, `projects/arcade/` | `projects/arcade/AGENTS.md` |
 | `climbing.html`, `projects/climbing/`, the boards | `projects/climbing/AGENTS.md` |
 | `training.html`, Strava, Garmin, `worker/` | `worker/AGENTS.md` |
@@ -198,9 +199,14 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
 Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `docs/agents/sharing.md` before touching any of them or adding `og:` tags.
 ## Projects and photos
 
-- **Sub-projects** live in `projects/<name>/` (or a single `.html`) and are **linked
+- **Clean addresses** (Ric, 2026-12-10: "I kinda want it to be like ricmassey.com/catacombs"): a public
+  game, explainer or sandbox lives in its own top-level folder, never under `projects/`, which keeps
+  room data, tools and the forwarding pages at the old addresses (don't delete those: shared links use
+  them). Room pages are addressed without `.html` (`/gaming`). After adding or moving a page run
+  `node assets/build-sitemap.mjs && node assets/build-seo.mjs`; `.github/test/addresses.mjs` checks it.
+- **Sub-projects** live in their own folder (or a single `.html`) and are **linked
   from the room that fits them — from exactly one room.** Current: `spacetime`,
-  `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `world-builder`
+  `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `people-sandbox`
   and `kondrite/leviathan.html` → Exploration;
   `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` →
   Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, and `starfield` → Gaming; `climbing`
@@ -210,9 +216,9 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   Keep their internal links relative.
 - **Spacetime is four lessons, not four exhibits** (Ric, 2026-10-31: "I want it to be
   a tool used to teach and understand these things"). Each chapter is a long page of
-  parts, a figure in each, ending in questions; they share `projects/spacetime/lesson.css`
+  parts, a figure in each, ending in questions; they share `spacetime/lesson.css`
   and `lesson.js` within the project. Every number on them is computed on the page or
-  sourced at its foot. Read `projects/spacetime/README.md` before changing one.
+  sourced at its foot. Read `spacetime/README.md` before changing one.
 - **Moving a project means removing the old card, not just adding the new one.** When
   the games moved to Gaming, `workbench.html` kept FARLIGHT, KONDRITE and Interstate 40
   as bench items and `exploration.html` kept Starfield as MODULE 004 for weeks, so four
@@ -220,8 +226,8 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   40 described a version of OFFRAMP that had not existed for months. Those cards came
   out on 2026-09-24; the Workbench is Siege Conductor and an empty slot, and Exploration
   is six modules and a berth, newest first since 2026-12-07. The Leviathan moved from the front door into Exploration.
-- **World Builder split into two projects on 2026-11-25**: the Physics Sandbox (`projects/physics-sandbox/`) and the People Sandbox (`projects/world-builder/`). Each has its own `AGENTS.md`; read it before touching either.
-- **Catacombs** (`projects/catacombs/`) is a game being built. Its rules are in `projects/catacombs/AGENTS.md`; read it first, and ask Ric before making anything there.
+- **World Builder split into two projects on 2026-11-25**: the Physics Sandbox (`physics-sandbox/`) and the People Sandbox (`people-sandbox/`). Each has its own `AGENTS.md`; read it before touching either.
+- **Catacombs** (`catacombs/`) is a game being built. Its rules are in `catacombs/AGENTS.md`; read it first, and ask Ric before making anything there.
 - **`projects/dads-race/` (HERMISCUS) has no room.** It is the
   crew app for Dad's race, mostly built by Ric's sister, and the only way in is the
   undocumented `hermiscus` terminal command — like the boards, don't promote it. **The
@@ -235,7 +241,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   fixed “← Ric's Terminal” control works from desktop and mobile. The optional `data-egg`
   value may add a project-themed typed easter egg — but **the value has to exist in the
   `eggs` map inside `relay-return.js`**, or the page declares an egg that silently never
-  fires. `projects/offramp/index.html` declared `data-egg="offramp"` for months with no
+  fires. `offramp/index.html` declared `data-egg="offramp"` for months with no
   `offramp` entry; it has one now (`exit`). A typed egg on a game page must avoid the
   letters that drive it — no W, A, S or D on OFFRAMP. Every egg also belongs in
   `EASTER_EGGS.md`.
@@ -244,7 +250,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   gitignored. `captures.html` reads a `FRAMES` array; `climbing.html` rotates a few as
   a hero banner. If you add photos, optimize first (`sips -Z 1600 -s format jpeg …`).
 - **The album is served from R2, and Captures opens on thirty chosen frames.** The rules are in `projects/photos/AGENTS.md`.
-- **KONDRITE**: the games play without signing in; `projects/kondrite/game/` is the game in chapters whose `<script>` order is the program. Rules in `projects/kondrite/AGENTS.md`, including the simulation-numbers rule that OFFRAMP shares.
+- **KONDRITE**: the games play without signing in; `kondrite/game/` is the game in chapters whose `<script>` order is the program. Rules in `kondrite/AGENTS.md`, including the simulation-numbers rule that OFFRAMP shares.
 - **The nine Arcade games**: rules in `projects/arcade/AGENTS.md`.
 - **Climbing Media is NOT a thin room** — see `projects/climbing/AGENTS.md`. Measure before hiding something.
 - **Game cover art and clips are real gameplay**, recorded on the page's own clock: read `docs/agents/gaming-art.md` before touching `assets/games/` or recording a clip.
@@ -358,20 +364,20 @@ python3 -m http.server 8912 --bind 127.0.0.1
 Or one suite at a time:
 
 ```sh
-node projects/kondrite/test/smoke.js      # syntax, transport, room service
-node projects/kondrite/test/campaign.js   # headless play-through of all three missions
+node kondrite/test/smoke.js      # syntax, transport, room service
+node kondrite/test/campaign.js   # headless play-through of all three missions
 node worker/test.mjs     # worker rules: auth, strava, media, todo, movies
 node projects/climbing/test/parse-parity.js  # build-data.py and climb-parse.js agree
 node projects/universe/lab-check.mjs      # the universe Lab: seam, books, seeds (~30s)
-node projects/world-builder/test/world-builder.test.mjs   # seven actual days per People preset
-node projects/world-builder/test/time-food.test.mjs       # daily rations and identical frame/hour/batch timelines
-node projects/physics-sandbox/test/physics.test.mjs       # physics settings, presets and conservation (seconds)
-node projects/physics-sandbox/test/breakup.test.mjs       # fracture/shedding: mass, momentum, energy and capacity (quick)
-for t in projects/offramp/test/*.test.js; do node "$t" || break; done
+node people-sandbox/test/world-builder.test.mjs   # seven actual days per People preset
+node people-sandbox/test/time-food.test.mjs       # daily rations and identical frame/hour/batch timelines
+node physics-sandbox/test/physics.test.mjs       # physics settings, presets and conservation (seconds)
+node physics-sandbox/test/breakup.test.mjs       # fracture/shedding: mass, momentum, energy and capacity (quick)
+for t in offramp/test/*.test.js; do node "$t" || break; done
 for t in atlas/test/*.test.mjs; do node "$t" || break; done
 ```
 
-`projects/offramp/test/motive.test.js` and `sim.test.js` take a couple of minutes each —
+`offramp/test/motive.test.js` and `sim.test.js` take a couple of minutes each —
 they are simulations, not unit tests. Let them finish.
 
 Served from a plain static server, `/climb`, `/media`, `/log` and `/strava` all 404:

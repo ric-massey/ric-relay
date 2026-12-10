@@ -39,8 +39,8 @@ README — and its title screen is *one pilot, one chart / BEGIN THE SURVEY*. Bu
 | `gaming.html` cover clip `assets/games/kondrite.webm` | asteroid **WAVE 1** footage from the old co-op mode |
 | `gaming.html` `og:image:alt` | "a vector ship among drifting asteroids" |
 | `latest.js` (the front-door banner) | "KONDRITE, now with a three-mission campaign" |
-| `projects/kondrite/index.html` hidden description | Survival vs Battle Royale, A/D/W keys, five colours |
-| `projects/kondrite/README.md` first paragraph | co-op, BR, Campaign, *or* Survey |
+| `kondrite/index.html` hidden description | Survival vs Battle Royale, A/D/W keys, five colours |
+| `kondrite/README.md` first paragraph | co-op, BR, Campaign, *or* Survey |
 | `README.md` project table | 1–5 ships, three modes, Campaign |
 | the page itself | Survey, alone |
 
@@ -114,7 +114,7 @@ say so in AGENTS.md. VAL should stay hidden until it has data (see B1).
   odd on a storefront that sells it as a game.
 - **Workbench** greets you with "Nothing here is finished" and holds one item and an
   empty slot. Accurate, but it's a listed room that reads as a placeholder.
-- `projects/crossfire/index.html` (the old-name redirect) has no viewport or
+- `crossfire/index.html` (the old-name redirect) has no viewport or
   description — invisible to visitors, but a phone hitting an old link gets a
   desktop-zoomed flash.
 
@@ -182,7 +182,7 @@ climbing section already has `assets/climbing/`).
   Collapse past weeks.
 - **`/psyche` vs `/mind`** — the known drift from AGENTS.md is still there: the front
   door says `/mind`, every nav says `psyche`.
-- `projects/offramp/data/i40.js` is 900 KB and loads before the first frame —
+- `offramp/data/i40.js` is 900 KB and loads before the first frame —
   expected for a real corridor, but it's the one game with a blank wait; a "loading
   the interstate…" line would cover it.
 

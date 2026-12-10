@@ -13,12 +13,12 @@
   page. Comparing: tie the ribbon on a page to hold it, then pick another tab and that paper comes to the facing page.
   A tab not read yet sticks out further. On a phone the book shows one page at a time.
 
-  The paper is the game's own (projects/catacombs/draw/aged.js), so "Time down" ages it as the game does. The texts are
+  The paper is the game's own (catacombs/draw/aged.js), so "Time down" ages it as the game does. The texts are
   the game's (draw/crown.js, rules/crown.js) with one game's names; the cipher is printed in plain A to Z order here so
   Nicolas's note can be decoded on this page.
 -->
 <style>
-@font-face{font-family:"Jacques Francois";src:url(../../../projects/catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 Georgia,serif}
 /* the whole mockup fits the window, as the notebook would fill the game's screen: a bar along the top, the desk under it,
@@ -207,7 +207,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
   <p class="hint" id="hint">A tab, a page's corner or the arrow keys turn. Tie the ribbon on a page to keep it, then pick a tab to lay another beside it.</p>
 </div>
 </main>
-<script src="../../../projects/catacombs/draw/aged.js"></script>
+<script src="../../../catacombs/draw/aged.js"></script>
 <script>
 (() => {
   "use strict";
@@ -334,7 +334,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
   }
   function corner(dir) { const b = document.createElement("button"); b.className = "corner " + (dir < 0 ? "prev" : "next"); b.dataset.dir = dir; b.setAttribute("aria-label", dir < 0 ? "Turn back a page" : "Turn the page"); b.onclick = () => turnBy(dir); return b; }
   /* the game's own page sounds (sounds/generated), quiet; Sound: Off in the bar above turns them off */
-  let snd = true; const SOUNDS = [1, 2].map(n => "../../../projects/catacombs/sounds/generated/page-turn-" + n + ".wav");
+  let snd = true; const SOUNDS = [1, 2].map(n => "../../../catacombs/sounds/generated/page-turn-" + n + ".wav");
   function rustle() { if (!snd) return; try { const a = new Audio(SOUNDS[Math.random() * 2 | 0]); a.volume = .35; a.play().catch(() => {}); } catch (e) {} }
   function turnBy(dir) {
     if (S.busy || S.hold) return;

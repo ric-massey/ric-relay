@@ -240,7 +240,7 @@
   function drawKondriteDoor() {
     const msg = {
       'not-admin': `${V.esc(K.email())} is not a KONDRITE admin.`,
-      'not-set-up': 'Run projects/kondrite/supabase/admin.sql in the KONDRITE project first.',
+      'not-set-up': 'Run kondrite/supabase/admin.sql in the KONDRITE project first.',
       error: V.esc(S.kError),
     }[S.kState];
     if (!K.enabled()) { $('body').innerHTML = '<div class="list empty">KONDRITE has no account service configured.</div>'; return; }

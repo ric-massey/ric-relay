@@ -1,7 +1,7 @@
 /* A FUTURE MOCKUP, not loaded by anything. The spiritists' table (card 9) played from your own chair, as it was when
    it was taken off the card on 2026-12-01 (Ric: "card 9 for now make it so its the top down view for now. with the 3d
    being a future mockup"). It is the OLD one-view game (look round, buttons); the new models are in table.js and baked
-   by bake-table.py. What it should become is in projects/catacombs/README.md, "Later: the spiritists' table in first
+   by bake-table.py. What it should become is in catacombs/README.md, "Later: the spiritists' table in first
    person". To try it, it needs a #full canvas, a #tbar div, a #c9>div to sit in, and TD from bake-table.py. */
 /* ---- the table, first person: card 9. Pictures baked from table.js ---- */
 /* const TD = (table.json, one view) */

@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en" data-mochi-world="space">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- share card: written by assets/og/build-og.py -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RIC//NET">
+  <meta property="og:title" content="How Speed Affects Time">
+  <meta property="og:description" content="Your clock stays normal. Earth's does not. Move the slider, then come home.">
+  <meta property="og:url" content="https://ricmassey.com/how-speed-affects-time/">
+  <meta property="og:image" content="https://ricmassey.com/assets/og/speed.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How Speed Affects Time — Your clock stays normal. Earth's does not. Move the slider, then come home.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /share card -->
+<title>How Speed Affects Time</title>
+<meta name="description" content="An interactive special-relativity exhibit. Your own clock stays perfectly normal while Earth's runs away from you.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RIC//NET">
+<meta property="og:title" content="How Speed Affects Time">
+<meta property="og:description" content="Watch your own clock stay perfectly normal while Earth's runs away from you. Real star catalogue, real physics, no fudge.">
+<link rel="preload" as="image" href="assets/milky-way-rest.jpg">
+<link rel="preload" as="image" href="assets/milky-way-eso.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><circle cx='50' cy='50' r='7' fill='%23fff'/><circle cx='50' cy='50' r='30' fill='none' stroke='%23555' stroke-width='2'/></svg>">
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   The sky is the page. Everything else is an instrument floating on it.
+
+   The interface is achromatic on purpose. Greys, white, black, no accent
+   colour anywhere.
+
+   That is a design rule in service of an accuracy rule: the only saturated
+   colour on this page should be coming out of the physics. Give a blue
+   button to the UI and the visitor can no longer tell that the blue in the
+   star field means something.
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #08080a;
+  --ink: #f2f2f4;
+  --dim: #9a9aa2;
+  /* Was #6a6a72, which measured 3.5:1 on the panel — under the 4.5:1 the
+     house style requires of anything carrying words. */
+  --dimmer: #85858e;
+
+  /* Three voices, all of them already on the machine: a serif for sentences,
+     a grotesque for controls, a monospace for anything that is a number.
+     No web fonts — this project loads no third-party anything. */
+  --serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino, "Hoefler Text", Georgia, serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --pad: clamp(.6rem, 1.6vw, 1rem);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body {
+  height: 100%; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); overflow: hidden; overscroll-behavior: none;
+}
+body { line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── glass ────────────────────────────────────────────────────────────
+   The instruments are frosted, not transparent. That is not only a look:
+   at the top of the ladder the forward cone goes white, and every one of
+   these panels has words on it that have to survive that. The blur and the
+   rim light do the glass; the alpha stays high enough that the type keeps
+   its contrast when the sky behind it catches fire. */
+.glass {
+  background: linear-gradient(180deg, rgba(30,32,42,.70), rgba(8,8,12,.80));
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    inset 0 -1px 0 rgba(0,0,0,.5),
+    0 14px 40px rgba(0,0,0,.5);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(10,10,14,.95); }
+}
+
+/* ── the view, which is the whole page ────────────────────────────── */
+/* Grab to look around. The cursor is the only thing telling you the sky is
+   draggable at all, so it is not optional decoration — and once you leave the
+   ground and the drag is gone, it has to stop saying otherwise, which is what
+   look-locked is for. touch-action: none stops a phone treating the same
+   gesture as a page scroll and swallowing it before the pointer handlers ever
+   see it; it stays on in flight, since there is still nothing to scroll. */
+.stage { position: fixed; inset: 0; background: #000; overflow: hidden;
+  cursor: grab; touch-action: none; }
+.stage.dragging { cursor: grabbing; }
+.stage.look-locked { cursor: default; }
+/* No text selection on the instruments. A drag across the sky is a drag
+   across everything sitting over it, and without this the first turn of the
+   head highlights every clock and chip on the page in selection blue. The
+   Info sheet is not in here and stays selectable, which is where the prose
+   anyone might want to copy actually lives. */
+.stage, .hud { -webkit-user-select: none; user-select: none; }
+/* The rumble's two custom properties are declared here, at the top of the
+   stage, and inherit down to the one layer that consumes them. Nothing on
+   .stage-inner itself moves.
+
+   It used to: the transform was on this element, which meant the buffet
+   shook the star field, the instrument cluster, the dock and the rail your
+   finger was on. Two things were wrong with that. A control that moves
+   while you are dragging it is simply broken. And a star is one or two
+   pixels of light — jitter the whole field a pixel or two every frame and
+   the eye integrates the smear as a brighter, softer sky, so the exhibit's
+   one calibrated quantity changed depending on whether you were in the air.
+   The stars are outside the atmosphere. They do not care about the hull. */
+.stage-inner { position: absolute; inset: 0;
+  --shake-x: 0px; --shake-y: 0px; }
+#view {
+  position: relative; z-index: 2; display: block; width: 100%; height: 100%;
+  mix-blend-mode: screen;
+}
+.photo-sky, .rest-sky {
+  position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}
+.rest-sky { object-fit: cover; object-position: center; }
+.earth-target {
+  /* Dead centre, because that is where it physically is: Earth sits on the
+     direction of travel, and aberration is a purely radial squeeze about that
+     axis — a point on the axis stays on the axis at any speed. */
+  position: absolute; z-index: 5; left: 50%; top: 50%; width: 6px; height: 6px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  pointer-events: none; overflow: hidden;
+  /* Until the photograph loads this is the point of light it replaces. */
+  background: radial-gradient(circle at 38% 34%, #cfe4ff, #4d7fb8 46%, #16334f 78%, #000 100%);
+  box-shadow: 0 0 14px rgba(120,170,230,.42);
+}
+.earth-target img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.earth-target img[data-failed] { display: none; }
+/* The range caption, under the dot in the rear view. Offset from the centre
+   by a fixed amount rather than by the disc's own height: astern the disc is
+   usually two pixels across, so anchoring to it would put the text on top of
+   the planet. */
+.earth-mark {
+  position: absolute; z-index: 5; left: 50%; top: 50%;
+  width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; border: 1px solid rgba(196,216,248,.34);
+  pointer-events: none;
+}
+.earth-mark::after {
+  content: ""; position: absolute; inset: -5px;
+  border-radius: 50%; border: 1px solid rgba(196,216,248,.13);
+}
+.earth-range {
+  position: absolute; z-index: 5; left: 50%; top: 50%;
+  transform: translate(-50%, 26px); white-space: nowrap; pointer-events: none;
+  font: .68rem/1.5 var(--mono); color: rgba(226,214,208,.82);
+  text-shadow: 0 1px 6px rgba(0,0,0,.9);
+}
+
+/* ── the air, and the ground you leave ────────────────────────────────
+   Layered veils over the star field, each fading on its own schedule
+   because each physically stops at a different height. None of it touches
+   the star field's own physics — it is only ever what is in the way. */
+/* The only thing the rumble is allowed to move. This layer *is* the
+   atmosphere — airglow, haze, the canopy overhead — so it is the only thing
+   air on the hull has any business shaking, and it is the layer that fades
+   out as you climb, which is exactly when the shake stops anyway. */
+.sky-ground { position: absolute; z-index: 3; inset: 0; pointer-events: none; overflow: hidden;
+  transform: translate3d(var(--shake-x), var(--shake-y), 0); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .sky-ground { transform: none; } }
+.sky-ground > * { position: absolute; inset: 0; }
+/* Airglow: a faint band hugging the horizon, the last thing to go. */
+.sky-glow { background: linear-gradient(to top,
+    rgba(120,190,170,.20) 0%, rgba(90,150,150,.07) 9%, transparent 22%); }
+/* Haze, and the glow of a town somewhere off to one side. */
+.sky-haze { background:
+    radial-gradient(120% 42% at 22% 104%, rgba(255,190,120,.30), transparent 62%),
+    linear-gradient(to top, rgba(28,32,44,.92) 0%, rgba(20,24,34,.55) 14%, rgba(14,16,24,.22) 34%, transparent 62%); }
+/* Re-entry. Only ever visible on the way down. */
+.sky-heat { opacity: 0; background:
+    radial-gradient(72% 58% at 50% 118%, rgba(255,150,50,.85), rgba(255,80,20,.34) 42%, transparent 74%),
+    linear-gradient(to top, rgba(255,110,30,.5), transparent 52%); mix-blend-mode: screen; }
+/* The canopy fills the whole frame, not a strip along the bottom: you are on
+   your back looking at the zenith, and the trees are all around you.
+   Scaled about the middle of the view, so climbing pushes the trees outward
+   past the edges rather than sliding them off the bottom. */
+.sky-trees { position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; object-fit: cover; object-position: 50% 100%;
+  transform-origin: 50% 58%; will-change: transform, opacity; }
+
+/* ── the HUD frame ────────────────────────────────────────────────────
+   One flex column over the sky: a row of instruments along the top, a row
+   with the control dock along the bottom, and the whole middle of the frame
+   left alone because the middle of the frame is where the physics happens.
+   Nothing is hand-positioned, so nothing collides when a panel grows.
+
+   The bottom-left corner is not ours. The sitewide "Ric's Terminal" pill
+   lives there on every other page; on this one it is moved up to the top of
+   the left rail, where it reads as the first instrument rather than as
+   something dropped on top of the cockpit. */
+.hud {
+  position: absolute; z-index: 6; inset: 0; display: flex; flex-direction: column;
+  gap: var(--pad); pointer-events: none; overflow: hidden;
+  padding:
+    calc(var(--pad) + env(safe-area-inset-top))
+    calc(var(--pad) + env(safe-area-inset-right))
+    calc(var(--pad) + env(safe-area-inset-bottom))
+    calc(var(--pad) + env(safe-area-inset-left));
+}
+.hud > * { min-height: 0; }
+/* The frame itself is a hole you look through; only the instruments in it
+   catch the pointer.
+
+   The two rail panels are listed whole rather than by their rows. It used to
+   be `.mark` alone, which meant the checkpoint rows took a click but the
+   header that folds them away did not — the fold has never worked by pointer.
+   Both panels are solid glass blocks now, so anything drawn as part of one
+   should behave like part of one. */
+.hud .cluster, .hud .altimeter, .hud .dock, .hud .lookback,
+.hud .marks, .hud .bands,
+.hud .iconbtn, .hud .act, .hud .inset, .hud .landing-warn { pointer-events: auto; }
+
+/* The top row takes everything the dock does not, so the checkpoint feed in
+   the right rail has a real height to be bounded by rather than a guess at
+   one in vh. The dock keeps its natural height and stays at the bottom. */
+.hud-top { display: flex; align-items: flex-start; gap: var(--pad); flex: 1 1 auto; min-height: 0; }
+/* The centre slot of the top row. Empty except during a landing. */
+.hud-mid { flex: 1 1 auto; display: flex; justify-content: center; align-items: flex-start; }
+.rail { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.rail-left { align-items: flex-start; }
+/* Stretched, so the feed inside it can flex into the space that is left. */
+.rail-right { align-items: flex-end; align-self: stretch; min-height: 0; }
+/* The left rail starts below the return pill, which is fixed at the very
+   top-left of the viewport (see the .relay-return override at the end). */
+.rail-left { padding-top: 2.55rem; }
+
+/* ── the instrument cluster ───────────────────────────────────────────
+   Both clocks and the number they exist to produce, in one object. They
+   used to be three panels scattered across three corners of a letterboxed
+   frame; the comparison is the whole exhibit, and a comparison reads best
+   when the two things being compared are touching. */
+.cluster { padding: .7rem .9rem .8rem; width: 15.5rem; max-width: 100%; overflow: hidden; }
+.cluster .clock + .clock { margin-top: .55rem; }
+.who { display: block; font: 600 .58rem/1.3 var(--mono); letter-spacing: .17em;
+  text-transform: uppercase; color: var(--dim); }
+.clock .time { font: 300 1.45rem/1.2 var(--mono); letter-spacing: -.01em; }
+.clock .sub { font: .7rem/1.4 var(--mono); color: var(--dim); }
+.cluster .gap { margin-top: .7rem; padding-top: .7rem;
+  border-top: 1px solid rgba(255,255,255,.12); }
+/* Both of these are sized to fit on one line by setFitted() in exhibit.js —
+   they must never wrap, or the cluster changes height every time a unit
+   rolls over. */
+.gap .big { font-family: var(--mono); font-weight: 300; letter-spacing: -.02em;
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  line-height: clamp(1.73rem, 2.76vw, 2.25rem);   /* 1.15×, but absolute */
+  margin-top: .1rem; white-space: nowrap; }
+.gap .distance { font: .7rem/1.02rem var(--mono); color: var(--dim); white-space: nowrap; }
+.gap .hint { font: .74rem/1.4 var(--serif); color: var(--dimmer); }
+
+.altimeter { padding: .5rem .8rem .58rem; width: 15.5rem; max-width: 100%; }
+.altimeter .k { display: block; color: var(--dim); font: 600 .56rem/1.4 var(--mono);
+  letter-spacing: .17em; text-transform: uppercase; }
+.altimeter b { display: block; margin: .06rem 0 .12rem; color: var(--ink);
+  font: 400 .88rem/1.25 var(--mono); }
+.altimeter .n { display: block; color: var(--dimmer); font: .76rem/1.45 var(--serif); }
+
+/* ── the corner: the trip's button, Info, and the inset under them ── */
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.iconbtn {
+  display: inline-flex; align-items: center; gap: .4rem; cursor: pointer;
+  padding: .48rem .8rem; border-radius: 999px; color: var(--ink);
+  font: 600 .66rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.iconbtn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.3); }
+.iconbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* The magnified inset. Mandatory rather than decorative: at the top of the
+   ladder the entire visible sky is 0.16° across — about two pixels — and
+   the payoff would otherwise be literally invisible. The zoom factor is
+   printed on it, because the moment a visitor suspects the view has been
+   exaggerated for effect, the exhibit is dead.
+
+   The circular mask goes on the lens, not on the whole widget: clipping the
+   widget cut both ends off the caption, so "×2,400" arrived reading "2,400". */
+.inset { width: min(30vw, 230px); }
+.inset-lens { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.inset canvas { display: block; width: 100%; aspect-ratio: 1; }
+#inset-canvas { position: relative; z-index: 2; mix-blend-mode: screen; }
+.photo-inset { position: absolute; z-index: 1; inset: 0; height: 100%; }
+.inset .tag { margin-top: .35rem; padding: .16rem .45rem; border-radius: 999px;
+  font: 600 .6rem/1.6 var(--mono); letter-spacing: .08em; text-align: center;
+  color: var(--dim); white-space: nowrap; }
+.reticle { position: absolute; z-index: 4; border: 1px solid rgba(255,255,255,.5);
+  border-radius: 50%; pointer-events: none; }
+.reticle::after { content: ""; position: absolute; inset: -5px; border: 1px solid rgba(255,255,255,.16); }
+
+/* The landing warning. Amber, centred at the top, and the only element on
+   the page that is allowed to be loud — everything else here whispers. */
+.landing-warn { text-align: center; padding: .42rem .9rem .48rem; border-radius: 12px;
+  background: rgba(30,15,4,.82); border: 1px solid rgba(255,150,50,.5);
+  box-shadow: 0 0 26px rgba(255,120,30,.16), inset 0 1px 0 rgba(255,200,150,.18);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  max-width: min(22rem, 100%); }
+.landing-warn b { display: block; color: #ffb057;
+  font: 600 .66rem/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.landing-warn .dot { display: inline-block; width: .42rem; height: .42rem; margin-right: .45rem;
+  border-radius: 50%; background: #ff8c2b; vertical-align: middle;
+  animation: warnpulse 1s steps(1, end) infinite; }
+.landing-warn .n { display: block; margin-top: .12rem;
+  color: rgba(255,212,178,.9); font: .76rem/1.4 var(--serif); }
+@keyframes warnpulse { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .18; } }
+@media (prefers-reduced-motion: reduce) { .landing-warn .dot { animation: none; } }
+
+/* ── checkpoints ──────────────────────────────────────────────────────
+   The distance readout counts up in millions of miles, which stops meaning
+   anything after the first million. These are the places where it starts
+   meaning something again: the Moon, the Sun, the outer planets' orbits,
+   where Voyager 1 actually is.
+
+   A small feed down the right-hand side, newest at the top, under its own
+   collapsible header. They stay — passing Neptune is a thing that happened,
+   and something you have to catch inside eleven seconds or lose is not a log,
+   it is a distraction. The sentence explaining each one is behind a tap,
+   because at the top of the rail you cross five of these in ten seconds, and
+   five paragraphs arriving over the view in ten seconds is not a
+   notification, it is a strobe.
+
+   It is one panel rather than a stack of cards. Nine separate glass tiles,
+   each with its own border, its own drop shadow and a gap between them, is
+   nine times the chrome for the same nine words — the checkpoints were
+   competing with the sky for the right-hand third of the screen while saying
+   almost nothing. Collapsed, a checkpoint is now a single line of type on a
+   hairline rule: the title, and nothing else. The sentence is behind the
+   chevron.
+
+   It is capped at a sixth of the screen and it shrinks below that if the
+   window is short: the list is a flex child with min-height 0 inside a rail
+   stretched to the row, so the cap is a ceiling rather than a reservation.
+   Anything past it scrolls, and the whole thing folds into its header.
+   Wide windows have room to spare, so past 1000px the panel and its type
+   step up a size and the cap loosens. */
+.marks {
+  display: flex; flex-direction: column; align-items: stretch;
+  width: 10.5rem; max-width: 100%; flex: 0 1 auto; min-height: 0;
+  border-radius: 12px; overflow: hidden;
+  background: rgba(16,17,24,.72); border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 28px rgba(0,0,0,.42);
+  backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+.marks-head {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  flex: none; cursor: pointer; padding: .34rem .52rem .36rem .55rem;
+  font: 600 .52rem/1.6 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--dim); text-align: left; background: none; border: none;
+  transition: color .15s;
+}
+.marks-head:hover { color: var(--ink); }
+.marks-head:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.marks-head .c { color: var(--dimmer); font-variant-numeric: tabular-nums; }
+/* The fold. A chevron on the header, pointing down when the list is open. */
+.marks-head .v { flex: none; width: 6px; height: 6px; margin-right: .15rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px); transition: transform .18s; }
+.marks[data-open="false"] .marks-head .v { transform: rotate(-135deg) translate(-1px, -1px); }
+.marks[data-open="false"] .marks-list { display: none; }
+
+.marks-list {
+  display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0; max-height: min(16vh, 8rem);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.marks-list::-webkit-scrollbar { display: none; }
+
+.mark {
+  display: flex; flex-direction: column; justify-content: center;
+  width: 100%; text-align: left; cursor: pointer; flex: none;
+  position: relative; padding: .3rem 1.25rem .32rem .55rem;
+  background: none; border: none; border-top: 1px solid rgba(255,255,255,.09);
+  animation: markin .3s ease-out both;
+  transition: background .15s;
+}
+.mark:hover { background: rgba(255,255,255,.06); }
+.mark:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* A thumb is 40px across whatever the type is doing. A mouse is not, and on a
+   pointer that can hit a hairline the rows close up to the height of their
+   own text. */
+@media (pointer: coarse) { .mark { min-height: 40px; } }
+/* Only the one that is not a plain checkpoint carries a kicker. Repeating the
+   word "checkpoint" down a column of checkpoints is just noise with a
+   line-height. */
+.mark .k { display: block; color: var(--dimmer); font: 600 .46rem/1.5 var(--mono);
+  letter-spacing: .18em; text-transform: uppercase; }
+/* Two lines at most while it is shut — long enough for "A thousand
+   astronomical units", short enough that a run of five checkpoints cannot
+   push the panel down the screen. Opening it lets the title have as many
+   lines as it wants. */
+.mark .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; color: var(--ink); font: 400 .66rem/1.35 var(--mono); }
+.mark[aria-expanded=true] .t { display: block; }
+.mark .n { display: none; margin-top: .28rem; color: #c8c8d0;
+  font: .72rem/1.45 var(--serif); text-wrap: pretty; }
+.mark[aria-expanded=true] .n { display: block; }
+/* The affordance. A chevron that turns over, so the row reads as a thing with
+   more inside it rather than as a label. */
+.mark::after { content: ""; position: absolute; right: .55rem; top: .62rem;
+  width: 5px; height: 5px; border-right: 1.5px solid var(--dim);
+  border-bottom: 1.5px solid var(--dim); transform: rotate(45deg);
+  transition: transform .18s; }
+.mark[aria-expanded=true]::after { transform: rotate(-135deg); }
+@keyframes markin { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── wavelength ───────────────────────────────────────────────────────
+   Same panel as the checkpoints, so the right rail reads as one column of
+   things that fold rather than two competing widgets. It reuses .marks-head
+   outright — the header is identical in job and in look, and a second copy of
+   those rules would only be a second place to forget to change something. */
+.bands {
+  display: flex; flex-direction: column; align-items: stretch;
+  width: 10.5rem; max-width: 100%; flex: none;
+  border-radius: 12px; overflow: hidden;
+  background: rgba(16,17,24,.72); border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 28px rgba(0,0,0,.42);
+  backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+/* The header is uppercased, and the checkpoints' readout is a count so it
+   never minded. A wavelength does: uppercasing "1.25 µm" gives "1.25 MM",
+   which is not a shouted version of the same thing, it is a different unit
+   and a factor of a thousand. */
+.bands .marks-head .c { text-transform: none; letter-spacing: .06em; }
+.bands[data-open="false"] .marks-head .v { transform: rotate(-135deg) translate(-1px, -1px); }
+.bands[data-open="false"] .bands-body { display: none; }
+.bands-list {
+  display: flex; flex-direction: column;
+  max-height: min(30vh, 15rem); overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: none;
+}
+.bands-list::-webkit-scrollbar { display: none; }
+/* The presets. A row of chips rather than a list, because they are shortcuts
+   into the list below rather than a parallel set of choices. */
+.bands-presets {
+  display: flex; flex-wrap: wrap; gap: .25rem;
+  padding: .4rem .5rem .45rem;
+}
+.preset {
+  cursor: pointer; padding: .2rem .45rem .24rem; border-radius: 999px;
+  font: 400 .56rem/1.5 var(--mono); color: var(--dim);
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.preset:hover { color: var(--ink); border-color: rgba(255,255,255,.3); }
+.preset:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.preset[aria-pressed="true"] { color: #0b0b10; background: var(--ink); border-color: var(--ink); }
+
+/* The group heading. The list used to repeat "Near infrared" four times with
+   nothing saying those four were one thing; now the name is said once and the
+   rows under it carry only what tells them apart. */
+.band-group {
+  padding: .42rem .55rem .18rem;
+  font: 600 .5rem/1.5 var(--mono); letter-spacing: .17em; text-transform: uppercase;
+  color: var(--dimmer); border-top: 1px solid rgba(255,255,255,.09);
+}
+.band-group:first-child { border-top: none; }
+
+.band-row { display: flex; flex-direction: column; transition: background .15s; }
+.band-row[data-on="true"] { background: rgba(255,255,255,.07); box-shadow: inset 2px 0 0 var(--ink); }
+.band-row:hover { background: rgba(255,255,255,.05); }
+.band {
+  width: 100%; text-align: left; cursor: pointer;
+  padding: .26rem .5rem .28rem .55rem;
+  background: none; border: none;
+  color: var(--dim); font: 400 .62rem/1.4 var(--mono);
+}
+.band:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.band-row[data-on="true"] .band { color: #fff; }
+
+/* The colour and the amount. Only while the band is in the mix — controls
+   sitting under an unselected band read as settings that are doing something.
+   Six fixed hues rather than a wheel: a picker offers sixteen million colours
+   of which about fifteen look like anything, and gives you no clue which. */
+/* Stacked, not side by side. Sharing a line, the slider was squeezed to about
+   its own thumb — a white circle sitting at the end of a row of coloured
+   circles, which reads as a seventh colour rather than as a control. On its
+   own row it has the width to look like the slider it is. */
+.band-ctl { display: flex; flex-direction: column; gap: .22rem; padding: .1rem .55rem .36rem; }
+.band-swatches { display: flex; gap: .2rem; flex: none; }
+.swatch {
+  width: 13px; height: 13px; padding: 0; cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(0,0,0,.5);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18);
+  transition: transform .12s, box-shadow .12s;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); transform: scale(1.15); }
+.band-gain {
+  width: 100%; height: 14px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background: none;
+}
+.band-gain::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 999px; background: rgba(255,255,255,.22);
+}
+.band-gain::-moz-range-track { height: 3px; border-radius: 999px; background: rgba(255,255,255,.22); }
+.band-gain::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 10px; height: 10px; margin-top: -3.5px;
+  border-radius: 50%; border: none; background: var(--ink);
+}
+.band-gain::-moz-range-thumb { width: 10px; height: 10px; border: none; border-radius: 50%; background: var(--ink); }
+.band-gain:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bands-note {
+  padding: .4rem .6rem .1rem; color: #c2c2ca;
+  font: .68rem/1.45 var(--serif); text-wrap: pretty;
+  border-top: 1px solid rgba(255,255,255,.09);
+}
+.bands-false {
+  padding: .3rem .6rem .5rem; color: var(--dimmer);
+  font: .58rem/1.4 var(--mono);
+}
+@media (min-width: 1000px) {
+  .bands { width: 13rem; }
+  .bands-list { max-height: min(34vh, 17rem); }
+  .band { padding: .38rem 1.4rem .4rem .62rem; }
+  .band .t { font-size: .74rem; }
+  .band .s { font-size: .58rem; }
+  .bands-note { font-size: .74rem; }
+}
+@media (min-width: 1400px) {
+  .bands { width: 16.5rem; }
+  .band { padding: .46rem 1.6rem .48rem .78rem; }
+  .band .t { font-size: .8rem; }
+  .bands-note { font-size: .78rem; padding: .5rem .75rem .15rem; }
+}
+
+/* Two steps up, because a laptop and a 27-inch monitor are not the same
+   room. The width the panel is fighting for is the sky's, and on a wide
+   screen the sky has plenty — the cone of starlight that is the whole point
+   of the view sits in the middle third and never reaches the corner the
+   checkpoints are in. So the panel takes the space it is worth: more rows
+   visible without scrolling, and titles that mostly fit on one line. */
+@media (min-width: 1000px) {
+  .marks { width: 13rem; }
+  .marks-list { max-height: min(26vh, 13rem); }
+  .marks-head { font-size: .54rem; padding: .4rem .6rem .42rem .62rem; }
+  .mark { padding: .38rem 1.4rem .4rem .62rem; }
+  .mark .t { font-size: .74rem; }
+  .mark .n { font-size: .76rem; }
+  .mark::after { right: .66rem; top: .72rem; }
+}
+@media (min-width: 1400px) {
+  .marks { width: 16.5rem; border-radius: 14px; }
+  .marks-list { max-height: min(34vh, 18rem); }
+  .marks-head { font-size: .58rem; padding: .48rem .75rem .5rem .78rem; }
+  .mark { padding: .48rem 1.7rem .5rem .78rem; }
+  /* At this width nearly every title is one line anyway, and the two that
+     are not have the room to be two. */
+  .mark .t { font-size: .82rem; }
+  .mark .n { font-size: .84rem; margin-top: .34rem; }
+  .mark::after { right: .8rem; top: .88rem; width: 6px; height: 6px; }
+}
+
+/* ── the bottom row: the dock, and the mirror ─────────────────────── */
+/* flex: none, because the top row now grows. Without it the dock is a
+   shrinkable flex item competing with a growing sibling, and it gets squashed
+   below its own content — the controls spilling out of the bottom of it. */
+.hud-bottom { display: flex; align-items: flex-end; justify-content: center;
+  gap: var(--pad); flex: none; }
+.dock { flex: 0 1 62rem; min-width: 0; padding: .85rem 1rem 1rem; }
+
+.railrow { display: flex; align-items: center; gap: 1.2rem; }
+
+/* The rail.
+   No detent snapping happens while you drag. It used to: any position within
+   0.4% of a labelled speed was rewritten to that speed, which turned each of
+   the sixteen rungs into a dead patch about seven pixels wide that the thumb
+   sat in without the number changing. Sixteen of those is a rail that catches.
+   The labelled speeds are still exactly reachable — that is what the chips
+   under the rail are for, and they set the exact value rather than a value
+   read back off the rail. */
+input[type=range] {
+  -webkit-appearance: none; appearance: none; flex: 1; min-width: 0;
+  height: 34px; background: transparent; cursor: pointer;
+  --fill: calc(10px + var(--p, 0) * (100% - 20px));
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg,
+    rgba(242,242,244,.9) var(--fill), rgba(255,255,255,.14) var(--fill));
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06);
+}
+input[type=range]::-moz-range-track {
+  height: 6px; border-radius: 999px; background: rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06);
+}
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: rgba(242,242,244,.9); }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  margin-top: -7px; border: none;
+  background: radial-gradient(circle at 34% 30%, #ffffff, #e2e2e8 52%, #a8a8b2 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.7), 0 0 0 6px rgba(242,242,244,.10);
+}
+input[type=range]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; border: none;
+  background: radial-gradient(circle at 34% 30%, #ffffff, #e2e2e8 52%, #a8a8b2 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.7);
+}
+input[type=range]:disabled { opacity: .4; cursor: default; }
+/* The keyboard focus ring. A range input is one of the few controls browsers
+   count as focus-visible after a plain mouse click, so this used to fire the
+   moment anyone touched the rail: a solid white ring the full width of the
+   dock, lighting up on grab and going out on release. On a page whose one
+   design rule is that the only bright thing should be the physics, that made
+   the loudest object on screen a focus indicator.
+   .by-pointer is set by wireRail() only when the focus came from a pointer,
+   and is dropped again the instant a key is pressed — so a keyboard visitor
+   never loses the ring, and a mouse visitor never sees it. */
+input[type=range]:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 999px; }
+input[type=range].by-pointer:focus-visible { outline: none; }
+
+/* Fixed width, not a minimum, and flex: none so it can never negotiate.
+
+   This box used to be `min-width` only. The speed it prints changes length
+   as you drag — "0.9058 c" is eight characters and "0.99004255 c" is twelve
+   — so past about half the rail, where formatBeta starts changing its digit
+   count on every step, the box grew and shrank several times a second. It is
+   a flex sibling of the rail, and the rail is flex: 1, so every one of those
+   changes came straight out of the rail's width: measured, a 31.5 px swing,
+   357.89 px to 389.42 px. The thumb sits at a *fraction* of the track, so a
+   track that keeps changing length slides the thumb sideways under a mouse
+   that is holding perfectly still. That was the bouncing.
+
+   7.45 × the type size holds the longest string formatBeta can produce
+   ("0.99004255 c", measured at 7.23 em) with headroom. Sizing it against the
+   type rather than in rem is what keeps it correct while the font itself is
+   still a clamp() tracking the viewport. */
+.speedout { --sz: clamp(1.15rem, 2.2vw, 1.5rem);
+  flex: none; width: calc(var(--sz) * 7.45); text-align: right; }
+.speedout .b { font: 300 var(--sz)/1.1 var(--mono); letter-spacing: -.01em; }
+/* Always occupies its line, empty or not, so the dock does not twitch a row
+   taller and shorter as you drag past a rung. */
+.speedout .near { font: .72rem/1.3 var(--mono); color: var(--dimmer); min-height: 1.3em; }
+
+.detents { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .7rem; }
+.detents button {
+  font: 500 .68rem/1 var(--mono); letter-spacing: .02em; white-space: nowrap;
+  color: var(--dim); background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.07); border-radius: 999px; padding: .4rem .66rem;
+  cursor: pointer; transition: color .15s, background .15s, border-color .15s;
+}
+.detents button:hover { color: var(--ink); background: rgba(255,255,255,.11); }
+.detents button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.detents button[aria-pressed=true] { color: #08080a; background: var(--ink); border-color: var(--ink); }
+/* One line, always — it is rewritten on every step of a drag, and a sentence
+   that rewraps as it changes length grows and shrinks the whole dock while
+   you are using it. setFitted() in exhibit.js shrinks the type instead. */
+/* Absolute line-height, not a multiplier, and min-height equal to it. When
+   setFitted() shrinks the type to keep a long sentence on one line, a relative
+   line-height would shrink the line box with it and step the dock anyway —
+   which is the whole thing this is here to prevent. Same reason the empty line
+   at rest reserves exactly one filled line's worth. */
+.detent-note { font: .82rem/1.23rem var(--serif); color: var(--dim); margin-top: .55rem;
+  min-height: 1.23rem; white-space: nowrap; overflow: hidden; }
+
+/* Sized to sit shoulder to shoulder with the Info pill. */
+button.act {
+  font: 600 .64rem/1 var(--mono); letter-spacing: .13em; text-transform: uppercase;
+  background: var(--ink); color: #08080a; border: 1px solid var(--ink);
+  padding: .5rem .82rem; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  transition: opacity .15s, background .15s, transform .15s;
+}
+button.act.ghost { background: rgba(255,255,255,.07); color: var(--ink); border-color: rgba(255,255,255,.2); }
+button.act:hover:not(:disabled) { opacity: .84; transform: translateY(-1px); }
+button.act.ghost:hover:not(:disabled) { background: rgba(255,255,255,.15); opacity: 1; }
+button.act:disabled { opacity: .38; cursor: default; }
+button.act:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.dock .status { font: .88rem/1.45 var(--serif); color: var(--dim); margin-top: .5rem; }
+.dock .status:empty { display: none; }
+.preview { margin-top: .55rem; font: .78rem/1.6 var(--mono); color: var(--dim);
+  padding: .55rem .7rem; border-radius: 9px; background: rgba(255,255,255,.05); }
+.preview b { color: var(--ink); font-weight: 400; }
+
+/* Hold to look astern. Opposite the info button, out on the view rather than
+   down among the controls — it is a thing you do to the view, and the view is
+   where your eye already is. */
+.lookback { padding: .5rem .85rem .55rem; border-radius: 12px; cursor: pointer;
+  color: var(--ink); text-align: center; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  transition: border-color .12s, background .12s; }
+.lookback .a { display: block; font: 500 .72rem/1.2 var(--mono); letter-spacing: .03em; }
+.lookback .h { display: block; margin-top: .08rem; color: var(--dimmer);
+  font: 600 .54rem/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.lookback:hover { border-color: rgba(255,255,255,.3); }
+.lookback:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lookback.on { background: rgba(70,22,18,.86); border-color: rgba(255,120,90,.55); }
+.lookback.on .a { color: #ffb9a3; }
+
+/* ── the welcome card ─────────────────────────────────────────────────
+   The one screen on this page that is not written for someone leaning into
+   a monitor. It may be read from the back of a room, out loud, by a
+   presenter, to people who have never met any of this — so every value
+   here departs from the house style in the same direction: larger type,
+   full-strength ink, one wide target instead of a small one.
+
+   The greys elsewhere (--dim, --dimmer) are tuned for a dark-adapted eye in
+   a dark room, and they are correct there. This card has to survive a lounge
+   with the lights on, so nothing on it is dimmer than --ink except the line
+   of instructions, which is one step down and no further.
+
+   Centred with grid + margin:auto rather than flex + align-items:center:
+   a tall card in a short window has to be able to scroll off the top, and
+   centred flex items clip instead of scrolling. */
+.welcome {
+  position: fixed; inset: 0; z-index: 45; display: grid; overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(4,4,6,.72);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  padding: clamp(1rem, 4vh, 3rem)
+           calc(1rem + env(safe-area-inset-right))
+           calc(1rem + env(safe-area-inset-bottom))
+           calc(1rem + env(safe-area-inset-left));
+  animation: sheetin .18s ease-out;
+}
+.welcome-card { position: relative; margin: auto; width: min(38rem, 100%);
+  padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 18px; }
+/* The title clears the close button rather than running under it. */
+.welcome-title { padding-right: 2.8rem; margin-bottom: 1.15rem; color: var(--ink);
+  font: 400 clamp(1.55rem, 4.4vw, 2.25rem)/1.15 var(--serif); letter-spacing: -.015em; }
+.welcome p { margin-bottom: .85rem; color: var(--ink); text-wrap: pretty;
+  font: 400 clamp(1.12rem, 2.2vw, 1.35rem)/1.55 var(--serif); }
+.welcome p:last-of-type { margin-bottom: 0; }
+/* What to do, ruled off from why you would want to. */
+.welcome .how { margin-top: 1.3rem; padding-top: 1.15rem;
+  border-top: 1px solid rgba(255,255,255,.16); color: #dcdce2;
+  font-size: clamp(1rem, 1.9vw, 1.15rem); }
+.welcome .how b { color: var(--ink); font-weight: 600; }
+
+/* The way in. Full width and 3.4rem tall on purpose: this is the control
+   that has to be usable by someone who is not going to aim, and the ✕ in
+   the corner is a second way out, never the only one. */
+.welcome-go {
+  display: block; width: 100%; margin-top: 1.5rem; padding: 1.05rem 1rem;
+  border-radius: 14px; cursor: pointer;
+  background: var(--ink); color: #08080a; border: 1px solid var(--ink);
+  font: 600 clamp(.88rem, 2vw, 1.02rem)/1.2 var(--mono);
+  letter-spacing: .17em; text-transform: uppercase;
+  transition: opacity .15s, transform .15s;
+}
+.welcome-go:hover { opacity: .86; transform: translateY(-1px); }
+.welcome-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.welcome-x {
+  position: absolute; top: .7rem; right: .7rem; width: 2.6rem; height: 2.6rem;
+  border-radius: 50%; cursor: pointer; color: var(--ink);
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16);
+  font: 300 1.3rem/1 var(--sans);
+}
+.welcome-x:hover { background: rgba(255,255,255,.15); }
+.welcome-x:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* A landscape phone, or a projector running 1024×768 with the browser
+   chrome on. The card still has to fit without scrolling. */
+@media (max-height: 560px) {
+  .welcome-card { padding: 1.15rem 1.3rem 1.3rem; }
+  .welcome-title { font-size: 1.4rem; margin-bottom: .7rem; }
+  .welcome p { font-size: 1.02rem; line-height: 1.45; margin-bottom: .5rem; }
+  .welcome .how { margin-top: .8rem; padding-top: .7rem; }
+  .welcome-go { margin-top: .9rem; padding: .8rem 1rem; }
+}
+
+/* ── the info sheet ───────────────────────────────────────────────────
+   Everything that is prose lives behind one button. The first screen is the
+   sky, two clocks, one growing number and one rail, and it has to work for
+   someone who never opens this. */
+.sheet {
+  position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(4,4,6,.55);
+  backdrop-filter: blur(8px) saturate(120%); -webkit-backdrop-filter: blur(8px) saturate(120%);
+  padding: clamp(.75rem, 4vh, 3rem) 1rem calc(4rem + env(safe-area-inset-bottom));
+  animation: sheetin .18s ease-out;
+}
+@keyframes sheetin { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.sheet-inner { width: min(70ch, 100%); margin: 0 auto; padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: 18px; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.4rem; }
+.sheet-head h1 { font: 400 clamp(1.4rem, 3.4vw, 1.9rem)/1.2 var(--serif); letter-spacing: -.01em; }
+.sheet-head .lede { margin-top: .3rem; font: italic 400 .92rem/1.5 var(--serif); color: var(--dim); }
+.sheet-close { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; cursor: pointer;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: var(--ink);
+  font: 300 1.2rem/1 var(--sans); }
+.sheet-close:hover { background: rgba(255,255,255,.14); }
+.sheet-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.sheet section { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.1); }
+.sheet section:first-of-type { padding-top: 0; margin-top: 0; border-top: 0; }
+.sheet h2 { font: 600 .62rem/1.3 var(--mono); letter-spacing: .2em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: .7rem; }
+.sheet h2 em { font-style: italic; text-transform: none; letter-spacing: .06em; }
+.sheet p { font: 400 1rem/1.7 var(--serif); color: #dcdce2; margin-bottom: .8rem;
+  text-wrap: pretty; }
+.sheet p.tight { font-size: .94rem; color: #c2c2ca; }
+.sheet #p-scope p { font-size: .9rem; color: var(--dim); margin-bottom: .6rem; }
+.sheet #p-scope strong { color: #dcdce2; font-weight: 600; }
+.sheet .sources { font-size: .84rem; color: var(--dimmer); }
+.callout { border-left: 2px solid rgba(255,255,255,.18); padding: .3rem 0 .3rem .9rem;
+  font: 400 1rem/1.7 var(--serif); color: #dcdce2; min-height: 3.2rem; }
+.callout .when { display: block; font: 600 .6rem/1.5 var(--mono); letter-spacing: .16em;
+  text-transform: uppercase; color: var(--dimmer); }
+.sheet .foot { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,.1);
+  font: .86rem/1.6 var(--serif); color: var(--dim); }
+
+/* ── the equation reference ───────────────────────────────────────────
+   The depth half of the sheet. Someone reading this has asked to see the
+   working, so the working gets the room: the formula is the loudest thing
+   in each block, the plain-English gloss sits under it, and the live value
+   sits under that.
+
+   Every formula is set in the monospace and allowed to scroll sideways on
+   its own rather than wrap. A wrapped equation is a misread equation —
+   `tan(θ′/2) = k · tan(θ/2)` broken across two lines stops being one
+   statement — and the alternative, shrinking the type until it fits a
+   phone, makes the one thing this section exists for unreadable. */
+.sheet-nav { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1.6rem; }
+.sheet-nav a {
+  padding: .42rem .72rem; border-radius: 999px; text-decoration: none;
+  color: var(--dim); background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  font: 600 .58rem/1 var(--mono); letter-spacing: .13em; text-transform: uppercase;
+  transition: color .15s, background .15s;
+}
+.sheet-nav a:hover { color: var(--ink); background: rgba(255,255,255,.13); }
+.sheet-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The sheet is the scroll container, so an anchor jump has to leave its own
+   headroom here rather than at the document level. */
+.sheet section { scroll-margin-top: 1rem; }
+
+.eqgroup { margin-top: 1.6rem; }
+.eqgroup > h3 {
+  margin-bottom: .2rem; padding-bottom: .5rem;
+  border-bottom: 1px solid rgba(255,255,255,.14); color: var(--ink);
+  font: 500 .95rem/1.4 var(--serif); letter-spacing: .01em;
+}
+.eq { padding: .95rem 0 .85rem; border-bottom: 1px solid rgba(255,255,255,.07); }
+.eq:last-child { border-bottom: 0; padding-bottom: .2rem; }
+.eq .n { display: block; color: var(--ink); font: 500 .95rem/1.4 var(--serif); }
+.eq .f {
+  display: block; margin: .45rem 0 .5rem; padding: .6rem .75rem;
+  border-radius: 9px; background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.08);
+  color: #eaeaf0; font: 400 .92rem/1.65 var(--mono);
+  white-space: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+}
+.eq .d { display: block; color: var(--dim); font: .88rem/1.6 var(--serif); text-wrap: pretty; }
+.eq .d em { color: #cfcfd8; font-style: italic; }
+/* The live column. Empty until the sheet is open and painted, and it must
+   not leave a stray label behind when it is. */
+.eq .v { display: block; margin-top: .5rem; color: var(--ink); font: .8rem/1.5 var(--mono); }
+.eq .v:empty { display: none; }
+.eq .v::before { content: "now  "; color: var(--dimmer); letter-spacing: .12em; }
+
+.consts { width: 100%; margin-top: .8rem; border-collapse: collapse; }
+.consts th, .consts td { padding: .42rem .5rem .42rem 0; text-align: left; vertical-align: baseline;
+  border-bottom: 1px solid rgba(255,255,255,.07); }
+.consts th { width: 3.5rem; color: var(--ink); font: 400 .88rem/1.4 var(--mono); }
+.consts td { color: #d0d0d8; font: .84rem/1.45 var(--mono); }
+.consts td:last-child { color: var(--dimmer); font-family: var(--serif); font-size: .82rem; }
+@media (max-width: 620px) {
+  /* The third column is commentary, and it is the first thing to go when the
+     table has to share a phone with a 30-character constant. */
+  .consts td:last-child { display: none; }
+  .eq .f { font-size: .82rem; }
+}
+
+/* ── the definition system ────────────────────────────────────────── */
+button.term {
+  font: inherit; color: inherit; background: none; border: none; padding: 0;
+  border-bottom: 1px dotted var(--dim); cursor: pointer; line-height: inherit;
+}
+button.term:hover { border-bottom-color: var(--ink); color: var(--ink); }
+button.term:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.term-popover {
+  position: fixed; z-index: 50; width: 340px;
+  background: linear-gradient(180deg, rgba(32,34,44,.86), rgba(10,10,14,.92));
+  border: 1px solid rgba(255,255,255,.16); border-radius: 14px;
+  padding: .95rem 1.05rem 1.05rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 22px 60px rgba(0,0,0,.72);
+  backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+.term-popover h3 { font: 500 1.02rem/1.3 var(--serif); margin-bottom: .3rem; }
+.term-popover p { font: .92rem/1.6 var(--serif); color: #d4d4dc; }
+.term-popover .term-live { margin-top: .55rem; font: .78rem/1.4 var(--mono); color: var(--ink); }
+.term-popover .term-formula { margin-top: .4rem; font: .76rem/1.4 var(--mono); color: var(--dim); }
+.term-close { position: absolute; top: .35rem; right: .5rem; background: none; border: none;
+  color: var(--dim); font-size: 1.1rem; cursor: pointer; line-height: 1; }
+
+/* ── the sitewide return pill, relocated ──────────────────────────────
+   It is fixed bottom-left on every other page. Here the bottom belongs to
+   the dock and the sky runs to all four edges, so it moves to the head of
+   the left rail. Same control, same look, one corner up. */
+body .relay-return { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+body .relay-egg { bottom: max(96px, calc(env(safe-area-inset-bottom) + 96px)); }
+/* It outranks every z-index on the page by design, which means it also
+   outranks the info sheet. Out of the way while the sheet is open. */
+body.sheet-open .relay-return,
+body.welcome-open .relay-return { opacity: 0; pointer-events: none; }
+
+/* ── narrow ───────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  /* The chips go entirely. Sixteen of them wrapped into four rows and ate
+     the sky, and a sideways-scrolling strip of them was a row of tiny targets
+     nobody was going to use with a thumb. What they were for — knowing that
+     the number in front of you is roughly the ISS — is carried by the "≈ ISS"
+     line under the readout instead, which needs no tapping at all. */
+  .detents { display: none; }
+  .hud-bottom { flex-direction: column-reverse; align-items: stretch; gap: .5rem; }
+  .lookback { align-self: flex-end; }
+  .dock { flex: none; }
+}
+@media (max-width: 620px) {
+  /* stretch, not flex-start: in a column rail the children's width comes from
+     align-items, and a cluster sized to its own text wraps the clocks long
+     before it runs out of rail. */
+  .rail-left { align-items: stretch; }
+  .cluster { width: auto; padding: .55rem .7rem .6rem; }
+  /* Stacked, not side by side. The trip's button moved up into the opposite
+     corner and took about eighty pixels of the top row with it; two clocks
+     across a phone had nowhere left to go but onto two lines each. */
+  .cluster .clock + .clock { margin-top: .45rem; }
+  .clock .time { font-size: 1.05rem; }
+  .clock .sub { display: none; }
+  .cluster .gap { margin-top: .5rem; padding-top: .5rem; }
+  .gap .big { font-size: clamp(1.15rem, 5.2vw, 1.6rem);
+    line-height: clamp(1.38rem, 6.24vw, 1.92rem); }
+  .gap .hint { display: none; }
+  /* The action pills shrink and stack. Stacked rather than wrapped so the
+     corner's width is exactly its widest button and nothing more — a wrapping
+     row negotiates for a share of the leftover space it is not going to use,
+     and every pixel of that leftover is the cluster's. */
+  button.act { font-size: .6rem; letter-spacing: .1em; padding: .46rem .7rem; }
+  .actions { flex-direction: column; align-items: flex-end; }
+  /* The magnification caption is wider than the lens it sits under; let it
+     take two lines rather than run off the side of the screen. */
+  .inset .tag { white-space: normal; font-size: .56rem; }
+  .rail-left { flex: 1 1 auto; }
+  /* The centre slot of the top row stops taking a share of the width — on a
+     phone every pixel of it belongs to the cluster. The landing warning goes
+     over the middle of the sky instead, which is where you are looking. */
+  .hud-mid { flex: 0 0 0; }
+  .landing-warn { position: absolute; z-index: 7; left: 50%; top: 30%;
+    transform: translateX(-50%); width: max-content; max-width: min(20rem, 88vw); }
+  /* A phone's right rail is already carrying the lens and two action pills;
+     the checkpoints take the narrowest width their longest word will sit in. */
+  .marks { width: 9.25rem; }
+  .altimeter { width: auto; }
+  .altimeter .n { display: none; }
+  .inset { width: 28vw; }
+  /* No narrower override here any more. It used to drop the minimum to
+     6.2rem, which is less than the widest speed the readout can print — so on
+     a phone the box was guaranteed to grow past its own minimum and take the
+     difference out of the rail. The width is set by the type size above, and
+     at this breakpoint the type is already at the bottom of its clamp. */
+  .railrow { gap: .7rem; }
+  .dock .status { font-size: .82rem; }
+}
+/* A popover anchored to an inline word is unusable at phone width — it becomes
+   a bottom sheet instead. 720px because that is the width glossary.js stops
+   positioning it at; the two have to agree or it lands in the wrong place. */
+@media (max-width: 720px) {
+  .term-popover { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important;
+    border-radius: 16px 16px 0 0; padding: 1.1rem 1.1rem 2rem; }
+}
+/* A short landscape phone has no room for a four-row dock at all. */
+@media (max-height: 520px) {
+  .detent-note { display: none; }
+  .clock .sub { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+  <script src="../assets/visit.js" defer></script>
+  <link rel="canonical" href="https://ricmassey.com/how-speed-affects-time/">
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"How Speed Affects Time","url":"https://ricmassey.com/how-speed-affects-time/","description":"An interactive special-relativity exhibit. Your own clock stays perfectly normal while Earth's runs away from you.","image":"https://ricmassey.com/assets/og/speed.jpg","inLanguage":"en","@type":"LearningResource","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isAccessibleForFree":true,"learningResourceType":"Interactive explainer"}</script>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-inner">
+    <canvas id="view" aria-label="The view from the ship, looking along the direction of travel"></canvas>
+    <canvas class="photo-sky" id="photo-view" aria-hidden="true"></canvas>
+    <img class="rest-sky" id="rest-sky" src="assets/milky-way-rest.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+
+    <!-- Earth on the way home. A photograph, sized to its real angular
+         diameter at whatever range you are at, so it starts as a point you
+         could miss and ends up filling the frame. -->
+    <div class="earth-target" id="earth-target" hidden aria-label="Earth ahead">
+      <img id="earth-photo" src="assets/earth.jpg" alt="" aria-hidden="true" decoding="async">
+    </div>
+    <!-- Only in the rear view. Ahead, Earth is the thing you are steering at
+         and the range is already the headline in the left cluster. Behind, it
+         is a dot in an empty wake, and a dot with no number on it is not
+         telling you anything — the caption is what makes it the planet you
+         left rather than another faint star. -->
+    <div class="earth-range num" id="earth-range" hidden aria-hidden="true"></div>
+    <!-- A reticle, not a bigger planet. Astern, Earth is genuinely smaller than
+         a pixel almost immediately, and the forward view's trick of flooring
+         the disc at seven pixels would be drawing a world four times the size
+         it is. So the disc stays true and a ring says where to look. The ring
+         is obviously an instrument; a fattened globe would be a lie. -->
+    <div class="earth-mark" id="earth-mark" hidden aria-hidden="true"></div>
+
+    <!-- The air, and the hillside you are standing on. Everything in here
+         is scenery: the star field behind it never changes its physics,
+         only how much atmosphere is sitting in front of it. -->
+    <div class="sky-ground" aria-hidden="true">
+      <div class="sky-glow"></div>
+      <div class="sky-haze"></div>
+      <div class="sky-heat" id="sky-heat"></div>
+      <!-- The canopy is a photograph with a transparent sky, laid over the
+           star field. Drawing trees procedurally was a bad idea executed
+           badly; a silhouette is one file and it looks like a forest. -->
+      <img class="sky-trees" id="sky-trees" src="assets/forest-silhouette.png" alt="" aria-hidden="true" decoding="async">
+    </div>
+
+    <div class="reticle" id="reticle" hidden></div>
+
+    <div class="hud">
+      <div class="hud-top">
+        <div class="rail rail-left">
+          <div class="cluster glass">
+            <div class="clocks-row">
+              <div class="clock">
+                <span class="who">Traveler — you</span>
+                <div class="time num" id="tau-clock">--:--:--</div>
+                <div class="sub num" id="tau-elapsed">elapsed 0 sec</div>
+              </div>
+              <div class="clock">
+                <span class="who">Earth</span>
+                <div class="time num" id="earth-clock">--:--:--</div>
+                <div class="sub num" id="earth-elapsed">elapsed 0 sec</div>
+              </div>
+            </div>
+            <div class="gap">
+              <span class="who">Earth is ahead by</span>
+              <div class="big num" id="gap">0 sec</div>
+              <div class="distance num" id="distance-out">0.00 miles from Earth</div>
+              <div class="hint" id="gap-hint"></div>
+            </div>
+          </div>
+
+          <div class="altimeter glass num" id="altimeter" hidden aria-live="off"></div>
+
+        </div>
+
+        <div class="hud-mid">
+          <!-- The landing warning. It starts the moment a descent does, whether
+               that is a re-entry from the top of the climb or a short drop back
+               down out of the air you never left. -->
+          <div class="landing-warn num" id="landing-warn" hidden role="status">
+            <b><span class="dot"></span>Landing</b>
+            <span class="n" id="landing-warn-note"></span>
+          </div>
+        </div>
+
+        <div class="rail rail-right">
+          <!-- The trip's one control, up in the corner with Info rather than
+               down in the dock. It is the button you press twice in a visit,
+               and the dock is for the thing you do continuously. -->
+          <div class="actions">
+            <button class="act" id="act-primary">Return to Earth</button>
+            <button class="act ghost glass" id="act-secondary" hidden>Skip to arrival</button>
+            <button type="button" class="iconbtn glass" id="info-open"
+                    aria-expanded="false" aria-controls="info-sheet">Info</button>
+          </div>
+
+          <div class="inset" id="inset" hidden>
+            <div class="inset-lens">
+              <canvas id="inset-canvas"></canvas>
+              <canvas class="photo-inset" id="photo-inset-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div class="tag glass num" id="inset-tag">×1</div>
+          </div>
+
+          <!-- Checkpoints. The distance readout is a number that goes up; these
+               are the moments where the number means something. A small feed
+               down the side, newest first, each one tappable for the sentence
+               that explains it. They stay for the trip, and the header folds
+               the whole thing away. -->
+          <!-- Wavelength. Every other control on this page changes what you
+               are doing; this one changes what you are looking with. It sits
+               with the checkpoints because both are things you open, read and
+               fold away again — and it starts folded, because the exhibit's
+               first frame should be the sky you actually have. -->
+          <div class="bands" id="bands" data-open="false">
+            <button type="button" class="marks-head" id="bands-toggle"
+                    aria-expanded="false" aria-controls="bands-body">
+              <span><span class="v" aria-hidden="true"></span> Wavelength</span>
+              <span class="c num" id="bands-now">360–830 nm · ESO</span>
+            </button>
+            <div class="bands-body" id="bands-body">
+              <div class="bands-presets" id="bands-presets"></div>
+              <div class="bands-list" id="bands-list"></div>
+              <p class="bands-note" id="bands-note"></p>
+              <p class="bands-false" id="bands-false" hidden>False colour — a
+                one-channel measurement drawn as brightness.</p>
+            </div>
+          </div>
+
+          <!-- Checkpoints. Top right under the wavelength panel, and closed to
+               begin with: the first frame of the exhibit should be the sky, not
+               two open drawers over it. The header carries the count, so a
+               folded feed still tells you something has happened. -->
+          <div class="marks" id="marks" data-open="false" hidden>
+            <button type="button" class="marks-head" id="marks-toggle"
+                    aria-expanded="false" aria-controls="marks-list">
+              <span><span class="v" aria-hidden="true"></span> Checkpoints</span>
+              <span class="c num" id="marks-count">0</span>
+            </button>
+            <div class="marks-list" id="marks-list" role="log" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="dock glass">
+          <div class="railrow">
+            <input type="range" id="speed" min="0" max="10000" value="0" step="1"
+                   aria-label="Speed" aria-describedby="speed-readout">
+            <div class="speedout" id="speed-readout">
+              <div class="b num" id="beta-out">at rest</div>
+              <!-- γ used to be printed here. It is the number the whole exhibit
+                   runs on, but as notation it means nothing to a visitor who
+                   has not been told what a Greek letter is doing on a dashboard
+                   — and the sentence under the rail already says the same thing
+                   in words ("Earth gains 19 days 22 hours per year of yours").
+                   It is defined, derived and shown live in the Info sheet, which
+                   is where the vocabulary belongs. -->
+              <!-- Which rung of the ladder you are near. On a phone the chips
+                   are gone and this is the only thing telling you that the
+                   number you are looking at is roughly the ISS. -->
+              <div class="near num" id="speed-near"></div>
+            </div>
+          </div>
+          <div class="detents" id="detents"></div>
+          <p class="detent-note" id="detent-note"></p>
+          <p class="status" id="journey-status"></p>
+          <p class="preview num" id="journey-preview" hidden></p>
+        </div>
+
+        <!-- Hold to look astern. The ship keeps going the way it was going;
+             only the camera turns, which is the entire point — what is behind
+             you is red, dim and emptying out at exactly the speed that makes
+             the view ahead spectacular. -->
+        <button type="button" class="lookback glass num" id="look-back" aria-pressed="false">
+          <span class="a">Look behind</span>
+          <span class="h">hold</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- The front door. Shown once a session, before anything else, and the only
+     thing on this page written for someone who has never heard of any of it.
+     It says one thing and names the two controls, because a visitor who
+     reads nothing else still has to know why the sky is worth watching. -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+  <div class="welcome-card glass">
+    <button type="button" class="welcome-x" id="welcome-x" aria-label="Close">✕</button>
+    <h1 class="welcome-title" id="welcome-title">A trip at the speed of light</h1>
+    <p>The speed of light is 186,000 miles a second — seven times around the
+       Earth, in one second. Nothing can go faster.</p>
+    <p>Your watch always ticks the same. One second, then the next.</p>
+    <p>But travel fast enough, and come home, and less time will have passed
+       for you than for everyone you left behind.</p>
+    <p>That is not science fiction. It really happens.</p>
+    <p class="how">Move the slider to go faster. Press <b>Return to Earth</b>
+       to come home.</p>
+    <button type="button" class="welcome-go" id="welcome-go">Begin</button>
+  </div>
+</div>
+
+<!-- Everything past this point is opt-in, and behind the Info button. -->
+<div class="sheet" id="info-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-inner glass">
+    <div class="sheet-head">
+      <div>
+        <h1 id="sheet-title">How speed affects time</h1>
+        <p class="lede">Your clock is fine. It is everyone else's that runs away.</p>
+      </div>
+      <button type="button" class="sheet-close" id="info-close" aria-label="Close">✕</button>
+    </div>
+
+    <!-- The sheet is long on purpose — it is the depth half of the exhibit,
+         and someone who opens it has asked for depth. What length costs is
+         orientation, which is what this buys back. -->
+    <nav class="sheet-nav" aria-label="Sections of this page">
+      <a href="#p-view">What this is</a>
+      <a href="#p-math">The equations</a>
+      <a href="#p-why">Reciprocity</a>
+      <a href="#p-home">At home</a>
+      <a href="#p-scope">Scope</a>
+      <a href="#p-sources">Sources</a>
+    </nav>
+
+    <section id="p-view">
+      <h2>What this is</h2>
+      <p>A one-slider exhibit in special relativity, built on the real sky. You start on a hillside
+        at night, climb out of the air, pick a speed, and — when you have seen enough — turn around
+        and come home. Everything on the dashboard follows from the single number that slider sets.</p>
+
+      <p class="tight"><strong>The two clocks are the point.</strong> Yours is not simulated: it is
+        your own device's clock, ticking at its ordinary rate, because going fast has never felt
+        like anything from the inside. Earth's is the calculated one, and the growing gap between
+        them is what the trip costs you. That gap only hardens into a single fact when the two
+        clocks are back in the same place, which is what <em>Return to Earth</em> is for.</p>
+
+      <p class="tight"><strong>The sky is three real things, stacked.</strong> Underneath is a
+        photograph — ESO's 360-degree panorama of the actual Milky Way, 120 hours of shutter time from
+        the Chilean desert, sampled by galactic longitude and latitude so it sits exactly where the
+        real sky does. Over that sit 9,096 catalogue stars at their real positions and real
+        brightnesses. Filling everything, and invisible until you are going very fast indeed, is the
+        microwave background. All three go through the same transform; nothing is swapped out for a
+        different picture as you speed up.</p>
+
+      <p class="tight"><strong>Your motion does three things to all of it at once.</strong>
+        <dfn data-term="aberration">Aberration</dfn> changes the direction light seems to come from,
+        so the sky crowds into the view ahead. <dfn data-term="doppler-factor">Doppler shift</dfn>
+        changes its colour. <dfn data-term="beaming">Beaming</dfn> changes its brightness. The last
+        two are the same number — which is why colour and brightness can never drift apart here.</p>
+
+      <p class="tight">Star colour is not a free choice either. The catalogue gives a
+        <dfn data-term="colour-index">colour index</dfn>, that gives a temperature, and a
+        <dfn data-term="blackbody">blackbody</dfn> at that temperature has exactly one colour.
+        A real star is not quite a blackbody — absorption lines and molecular bands pull its
+        spectrum off the ideal curve, and interstellar dust reddens what reaches us before the
+        catalogue ever measures it — so take this as a good approximation of a star's colour
+        rather than a measurement of it.</p>
+      <p class="tight">Most movies get this wrong. There is no blue tunnel and there are no streaks:
+        <dfn data-term="aberration">aberration</dfn> moves stars, it does not smear them. And
+        nothing twinkles — <dfn data-term="scintillation">scintillation</dfn> is something the
+        atmosphere does, not something stars do.</p>
+      <p class="tight">The band across the sky is the Milky Way — not a picture behind the stars,
+        but the combined light of the hundred billion or more of them you cannot pick out, going
+        through the same transform. The dark shapes torn out of it are dust: the Great Rift, the
+        Coalsack, the Pipe. It is nearly colourless to the eye, and the photographs of it you have
+        seen in purple and gold almost always got that from a long exposure, not from anyone's
+        eyes.</p>
+
+      <!-- The live readout. This used to be the top of the section and the section
+           was named after it, which put a running commentary on "what you're
+           seeing" inside a dialog that covers the view. It works far better as a
+           footnote to the explanation than as its premise. -->
+      <div class="callout">
+        <span class="when">Where you are right now</span>
+        <span id="view-prose">Still on the ground, under the trees.</span>
+        <span class="tight" id="view-detail"></span>
+      </div>
+    </section>
+
+    <!-- ══ the equations ══════════════════════════════════════════════
+         Every formula here is one the code actually evaluates, and each
+         carries the value it is producing right now, at whatever speed the
+         rail is set to. Move the rail with this open and the whole column
+         moves with it.
+
+         Ordered the way the pipeline runs, not the way a textbook is
+         organised: how fast you are going, where that puts the light, what
+         colour and brightness it arrives with. ═══════════════════════ -->
+    <section id="p-math">
+      <h2>The equations</h2>
+      <p class="tight">Everything below is live. The right-hand value under each
+        formula is what that expression evaluates to at your current speed — leave
+        this open, drag the rail, and watch them move. Nothing in the physics is
+        fitted or tuned — no free parameters anywhere between β and the light
+        arriving at your eye. The free choices all sit at the display end, where
+        they have to: an overall exposure, a separate scale for the Milky Way's
+        brightness, the tone curve that lands the result inside what a monitor
+        can actually show, and — for the photographic layer only — a compressed
+        stand-in for beaming, because no screen can carry the real thing over
+        this range. That last one is a genuine departure rather than a scaling,
+        and it is the reason the modelled star field and the photograph behind
+        it are described separately under Scope, where all four are listed.</p>
+
+      <div class="eqgroup">
+        <h3>Motion and time</h3>
+
+        <div class="eq">
+          <span class="n">Speed, as a fraction of light speed</span>
+          <code class="f">β = v / c</code>
+          <span class="d">The one input. Everything else on this page is a
+            function of it.</span>
+          <span class="v num" data-eq="beta"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="lorentz-factor">Lorentz factor</dfn></span>
+          <code class="f">γ = 1 / √(1 − β²)</code>
+          <span class="d">The stretch factor, and the number the whole exhibit
+            runs on. γ = 2 means two seconds pass at home for every one of yours.
+            It is 1 at rest and climbs without limit as β approaches 1.</span>
+          <span class="v num" data-eq="gamma"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">Your clock — <dfn data-term="proper-time">proper time</dfn></span>
+          <code class="f">τ — measured, not computed</code>
+          <span class="d">This one is not simulated. It is your own device's
+            clock, ticking normally, because that is the entire point: travelling
+            fast does not feel like anything.</span>
+          <span class="v num" data-eq="tau"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">Earth's clock — <dfn data-term="coordinate-time">coordinate time</dfn></span>
+          <code class="f">t = ∫ γ dτ</code>
+          <span class="d">Accumulated every frame along your path. The integral
+            is exact for <em>any</em> speed history, including the ramps where the
+            ship speeds up and slows down — so the numbers stay honest even while
+            you are dragging the rail around.</span>
+          <span class="v num" data-eq="t_earth"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="length-contraction">Length contraction</dfn></span>
+          <code class="f">L = L₀ / γ</code>
+          <span class="d">The other half of the same coin. From where you are
+            sitting the journey is genuinely shorter, which is how you cross four
+            light-years in under a year of your own time without ever passing c.</span>
+          <span class="v num" data-eq="length"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="kinetic-energy">Kinetic energy</dfn></span>
+          <code class="f">KE = (γ − 1) m c²</code>
+          <span class="d">Why the speed limit is a limit. Reaching c would cost
+            infinite energy, so a thing with mass never gets there — it only ever
+            adds nines.</span>
+          <span class="v num" data-eq="ke"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="momentum">Momentum</dfn></span>
+          <code class="f">p = γ m v</code>
+          <span class="d">The modern formulation. The phrase "relativistic mass"
+            appears nowhere in this exhibit, for the reasons Okun sets out —
+            mass is invariant, and γ belongs to the motion.</span>
+          <span class="v num" data-eq="p"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">Rest energy</span>
+          <code class="f">E₀ = m c²</code>
+          <span class="d">Included for scale: the energy you would have to
+            find is measured against this.</span>
+          <span class="v num" data-eq="e0"></span>
+        </div>
+      </div>
+
+      <div class="eqgroup">
+        <h3>Direction — where the light appears to come from</h3>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="aberration">Aberration</dfn>, half-angle form</span>
+          <code class="f">tan(θ′/2) = k · tan(θ/2),   k = √((1−β)/(1+β))</code>
+          <span class="d">Light that reaches you from angle θ appears to arrive
+            from the smaller angle θ′, so the sky crowds forward. Same reason you
+            tilt an umbrella into vertical rain when you run.</span>
+          <span class="v num" data-eq="k"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">Aberration, cosine form</span>
+          <code class="f">cos θ′ = (cos θ + β) / (1 + β cos θ)</code>
+          <span class="d">Algebraically identical, and close to the form you will
+            find in most textbooks. This build does not use it: it loses precision
+            near θ = 0, which at high γ is exactly where every star in the sky has
+            ended up. The half-angle form is stable across the whole range.
+            <em>On the sign:</em> textbooks usually print a minus, because they
+            measure θ along the direction the photon is travelling. Here θ is
+            measured toward the source — the angle light reaches you
+            <em>from</em> — and the two conventions are supplements. Under the
+            minus, θ = 90° at β = 0.7771 would come out at 141° rather than 39°:
+            the right answer pointed down the wrong half of the sky.</span>
+        </div>
+
+        <div class="eq">
+          <span class="n">The forward cone</span>
+          <code class="f">θ′ = 2 arctan k     (≈ 1/γ radians at high speed)</code>
+          <span class="d">The angle the entire forward hemisphere collapses into.
+            This is the exact figure, not the small-angle approximation.</span>
+          <span class="v num" data-eq="cone"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">How much sky is in the frame</span>
+          <code class="f">Ω / 4π = (1/4π) ∫∫<sub>frame</sub> D² dΩ′</code>
+          <span class="d">Aberration run backwards, to find where the light in
+            front of you started out. Aberration compresses solid angle by
+            exactly D², so this integral over the frame is the patch of sky it
+            came from. It is integrated rather than solved because the frame is
+            a <em>rectangle</em> — 49° tall and as wide as your window is — and
+            a rectangle has no closed form. It is also why this figure moves
+            when you resize: a phone held upright sees a good deal less sky than
+            a laptop does, and says so. On a 16:9 window half the sky arrives at
+            0.8428 c. Nearly all of it started out behind you.</span>
+          <span class="v num" data-eq="frame"></span>
+        </div>
+      </div>
+
+      <div class="eqgroup">
+        <h3>Earth, from out here</h3>
+
+        <div class="eq">
+          <span class="n">How big it really is</span>
+          <code class="f">α = arcsin(R<sub>⊕</sub> / d),   R<sub>⊕</sub> = 6,371 km</code>
+          <span class="d">A plain triangle, no relativity in it at all. This is
+            the angle Earth subtends at your present range — and it is the
+            number that collapses fastest on the whole trip, because d is
+            climbing at nearly light speed.</span>
+          <span class="v num" data-eq="earth_true"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">How big it looks, astern</span>
+          <code class="f">α′ = 2 arctan[ tan(α/2) / k ]</code>
+          <span class="d">The same half-angle map as every star, run the other
+            way round. Put Earth at θ = π − ε and the cotangents cancel, leaving
+            tan(ε′/2) = tan(ε/2) / k — so the planet behind you is
+            <em>magnified</em> by exactly the factor that shrinks the sky ahead.
+            The forward cone's light has to come from somewhere, and where it
+            comes from is the rear of the sky being stretched thin. Hold
+            <strong>Look behind</strong> and this is the disc you are looking
+            at.</span>
+          <span class="v num" data-eq="earth_astern"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">How big it looks, ahead</span>
+          <code class="f">α′ = 2 arctan[ k · tan(α/2) ]</code>
+          <span class="d">And on the way home, the same map the usual way round:
+            the planet you are flying at is squeezed toward the middle of the
+            frame along with everything else. At 0.999 c it is forty-five times
+            smaller than the triangle says.</span>
+          <span class="v num" data-eq="earth_ahead"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">What it arrives with</span>
+          <code class="f">D<sub>astern</sub> = k,   surface brightness ∝ D⁴</code>
+          <span class="d">Earth is a surface, not a point, so its light follows
+            the D⁴ the Milky Way gets rather than the D² the stars do. Astern
+            that is k⁴, which at 0.9 c is 0.003 — the planet is not dim, it is
+            <em>gone</em>. What the exhibit draws is a compressed stand-in, and
+            it is listed with the other display choices under Scope.</span>
+          <span class="v num" data-eq="earth_beam"></span>
+        </div>
+      </div>
+
+      <div class="eqgroup">
+        <h3>Colour and brightness</h3>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="doppler-factor">Doppler factor</dfn></span>
+          <code class="f">D = 1 / [ γ (1 − β cos θ′) ]</code>
+          <span class="d">How much your motion squeezes or stretches the light
+            arriving from angle θ′ — the angle you actually see it at, in your
+            own frame, after aberration has already moved it. One number governs
+            colour <em>and</em> brightness, which is why the two can never
+            disagree here.</span>
+          <span class="v num" data-eq="d_general"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">Dead ahead, and dead astern</span>
+          <code class="f">D = √((1+β)/(1−β))    ·    D = √((1−β)/(1+β))</code>
+          <span class="d">The two extremes, where cos θ′ is +1 and −1. Note that
+            the astern factor is exactly the aberration constant k — the same
+            square root doing two jobs.</span>
+          <span class="v num" data-eq="d_axis"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">A <dfn data-term="blackbody">blackbody</dfn> stays a blackbody</span>
+          <code class="f">T′ = D · T</code>
+          <span class="d">The fact that makes the whole relativistic transform a
+            one-line change to a temperature. A Doppler-shifted thermal spectrum
+            is still a thermal spectrum, just hotter — so a star's new colour is
+            found by looking up the same curve at a new temperature.</span>
+          <span class="v num" data-eq="blackbody"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="beaming">Relativistic beaming</dfn></span>
+          <code class="f">star ∝ D²        surface ∝ D⁴</code>
+          <span class="d">The light ahead is not only bluer, it is enormously
+            brighter — and the light behind has been robbed to pay for it. But
+            there are two exponents here, and which one applies depends on
+            whether you can resolve the thing. I<sub>ν</sub>/ν³ is a Lorentz
+            invariant, so <em>brightness per unit of sky</em> always goes as
+            D⁴ — that is the Milky Way, and every pixel of it. A star is a
+            point: you get that D⁴ multiplied by the solid angle its disc
+            subtends, and aberration has shrunk that disc by D², leaving D².
+            The photon accounting says the same thing more plainly — each
+            photon carries D times the energy and they arrive D times as
+            often, so the power is D × D and there is nowhere for two more
+            powers to come from. The band's total light goes as D² too; it
+            only looks like D⁴ because it is being crushed into 1/D² of the
+            sky at the same time.</span>
+          <span class="v num" data-eq="beaming"></span>
+        </div>
+
+        <div class="eq">
+          <span class="n">Planck's law</span>
+          <code class="f">B(λ,T) = (2hc² / λ⁵) · 1 / (e^(hc / λk<sub>B</sub>T) − 1)</code>
+          <span class="d">Integrated from 360 to 830 nm against the CIE 1931
+            colour-matching functions — specifically the multi-lobe Gaussian fits
+            of Wyman, Sloan &amp; Shirley (2013), which track the published tables
+            closely enough for this and save shipping a data file, rather than the
+            tables themselves. Converted to sRGB and built once at load into a
+            table indexed by log T. There is no RGB anywhere in the star data — a
+            star is a direction, a flux and a temperature.</span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="colour-index">Colour index</dfn> → temperature (Ballesteros 2012)</span>
+          <code class="f">T = 4600 K × [ 1/(0.92(B−V) + 1.7) + 1/(0.92(B−V) + 0.62) ]</code>
+          <span class="d">How the catalogue's measured colour index becomes a
+            temperature, and from there a colour. Checks out at B−V = 0.65 →
+            5778 K, to four figures. Ballesteros derives it by treating a star
+            as a blackbody seen through the B and V filters, so it inherits that
+            assumption — it is a good relation for ordinary stars, not a law.</span>
+        </div>
+
+        <div class="eq">
+          <span class="n"><dfn data-term="apparent-magnitude">Magnitude</dfn> → illuminance</span>
+          <code class="f">E = 2.54 × 10⁻⁶ × 10^(−0.4 V)   lux</code>
+          <span class="d">Real physical units, so the tone map at the end has
+            something to be anchored to rather than a number that only means
+            something internally.</span>
+        </div>
+
+        <div class="eq">
+          <span class="n">The <dfn data-term="cmb">microwave background</dfn>, ahead</span>
+          <code class="f">T = D × 2.7255 K</code>
+          <span class="d">The leftover glow of the Big Bang, normally invisible.
+            Squeeze it hard enough and the sky ahead begins to glow on its own —
+            which is what happens at the 0.99998 c rung, and why that rung exists.</span>
+          <span class="v num" data-eq="cmb"></span>
+        </div>
+      </div>
+
+      <div class="eqgroup">
+        <h3>Constants</h3>
+        <table class="consts num">
+          <tbody>
+            <tr><th scope="row">c</th><td>299,792,458 m/s</td><td>exact, by definition of the metre</td></tr>
+            <tr><th scope="row">h</th><td>6.62607015 × 10⁻³⁴ J·s</td><td>exact, SI 2019</td></tr>
+            <tr><th scope="row">k<sub>B</sub></th><td>1.380649 × 10⁻²³ J/K</td><td>exact, SI 2019</td></tr>
+            <tr><th scope="row">σ</th><td>5.670374419 × 10⁻⁸ W·m⁻²·K⁻⁴</td><td>Stefan–Boltzmann</td></tr>
+            <tr><th scope="row">T<sub>☉</sub></th><td>5,778 K</td><td>the Sun's effective temperature — the traditional L/R figure. IAU 2015 Resolution B3 sets the nominal value at 5,772 K; the difference is far below anything you can see here</td></tr>
+            <tr><th scope="row">T<sub>CMB</sub></th><td>2.7255 K</td><td>Fixsen (2009)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="p-why">
+      <h2>Wait — doesn't Earth see <em>my</em> clock as slow?</h2>
+      <p class="tight">Yes. And Earth is not wrong. One word needs pinning down first, though:
+        <em>see</em>. What you would literally see through a telescope is mostly about how long
+        the light took to get to you — on the way out you would watch Earth's clock crawl, and on
+        the way back you would watch it race, and neither of those is time dilation.
+        <dfn data-term="time-dilation">Time dilation</dfn> is what is left once you subtract the
+        travel time of the light: not what a frame watches, but what it
+        <em>measures</em>, after correcting for where the light started and how far it came.</p>
+      <p class="tight">Measured that way, while you are coasting, time dilation is completely
+        symmetric — each of you measures the other's clock to be running slow, and both of you
+        are right. That is <dfn data-term="reciprocity">reciprocity</dfn>, and it is real physics,
+        not an illusion.</p>
+      <p class="tight">The cluster on the left is showing Earth's clock <em>in Earth's frame of
+        reference</em>, which is unambiguous. The comparison only becomes a single physical fact
+        when the two clocks are back in the same place — which is what happens when you press
+        <em>Return to Earth</em>.</p>
+      <p class="tight">What breaks the tie is that you changed
+        <dfn data-term="reference-frame">reference frames</dfn> and Earth never did, so there is
+        no matching argument to run from your side. But the acceleration is only the tiebreaker;
+        it is not what does the ageing. The size of the gap comes from the shape of your path:
+        between the same two meetings, the straight, unaccelerated worldline is the one that
+        accumulates the most <dfn data-term="proper-time">proper time</dfn>, and any detour
+        accumulates less. Make the turnaround as brief and as violent as you like and the answer
+        barely moves; make the trip longer or faster and it moves a great deal.</p>
+    </section>
+
+    <section id="p-home">
+      <h2>What just happened at home</h2>
+      <div class="callout" id="callout">
+        <span class="when" id="callout-when">Nothing yet</span>
+        <span id="callout-text">Get moving and Earth will start pulling ahead.</span>
+      </div>
+    </section>
+
+    <section id="p-scope">
+      <h2>Scope, and where the edges are</h2>
+      <p><strong>Your clock is not simulated.</strong> The traveler's elapsed time is your own device's
+        clock, ticking normally, because that is the entire point: nothing about travelling fast feels
+        like anything. Earth's clock is the calculated one.</p>
+      <p><strong>Earth's elapsed time is ∫γ dτ</strong> along your path, accumulated every frame. That
+        integral is exact for any speed history, including the ramps where the ship speeds up and slows
+        down — so the numbers stay honest even while you are dragging the rail around.</p>
+      <p><strong>This is special relativity only.</strong> Flat spacetime, no gravity, no gravitational
+        time dilation. Accelerations are drawn as short ramps and their g-forces are ignored; the
+        turnaround brings the ship to a full stop before it reverses, which is what makes each leg a
+        plain constant-velocity problem.</p>
+      <p><strong>What moves, and what does not.</strong> The simulation models the effects of velocity on
+        the sky and clocks, while holding the underlying celestial sky fixed. Positional changes from
+        travelling through the galaxy are omitted because they occur too slowly to matter during normal
+        use.</p>
+      <p><strong>The photographic sky stays, and it is one photograph.</strong> Every displayed ray is
+        traced backward through the aberration equation, converted to galactic longitude and latitude,
+        and used to sample ESO's all-sky panorama — so motion distorts the photograph itself rather
+        than replacing it. It never twinkles. There is no rotation, crop or blend applied to it
+        anywhere: the sky is pinned to the galactic frame and to nothing else, which means the
+        photographed Milky Way and the catalogue stars drawn over it agree about where the band is.</p>
+      <p><strong>What this replaced, since it matters.</strong> Until this revision the background was
+        three images composited together — a front plate, a back plate and a soft filler panorama —
+        joined by fitted per-channel gains and a speed-dependent feather, with the whole panorama
+        rotated by a hand-picked angle so its band would line up with the front plate's diagonal. That
+        rotation was a composition decision and it left the photographed Milky Way 38.6° from where the
+        star catalogue put it. The filler panorama was also not a photograph: measured against a real
+        all-sky plate its fine structure correlated at r = 0.06, below the floor set by comparing a real
+        plate with a <em>misaligned copy of itself</em>, and it contained no Magellanic Clouds and no
+        star bright enough to show a diffraction spike. It was almost certainly generated. The page
+        claimed it was a photograph of the actual Milky Way. It was not, and that is why it is gone.</p>
+      <p><strong>The transformed stars.</strong> 9,096 of them, from the Yale Bright Star Catalogue
+        (Hoffleit &amp; Warren 1991), J2000 — every star in it. The catalogue holds 9,110 entries, of
+        which 9,096 are stars; the other 14 are novae and extragalactic objects kept only to preserve
+        the numbering. It is drawn up to be complete to about magnitude 6.5 and its faintest entry here
+        is 7.96, so the handful past 6.5 are a bonus rather than a survey. Real positions and real
+        magnitudes throughout. Colour indices are real for all but 310 of them, which carry no measured
+        B−V in the catalogue and are given its median (0.51, an early-G star) rather than an invented
+        one. Positions are frozen at J2000: proper motion and precession are not modelled.</p>
+      <p><strong>The Milky Way texture is photographic, not a catalogue.</strong> It supplies the visual
+        depth of unresolved stars and dust. Its relativistic direction change is exact; its displayed
+        Doppler colour and beaming are compressed into the range a monitor can show.</p>
+      <p><strong>The four display parameters, named.</strong> Everything between β and the light arriving
+        at your eye is computed. Four numbers past that point are chosen, and this is all of them: one
+        overall exposure, set once so a first-magnitude star saturates its core and left alone at every
+        speed; one separate scale for surface brightness, because a star's light lands in a sub-pixel
+        point spread function and the Milky Way's is spread across degrees; one tone curve, 1 − e<sup>−x</sup>,
+        which rolls off highlights without ever clipping a channel. The fourth is the odd one out and the
+        least defensible: the photographic layer raises brightness as D<sup>1.28</sup> rather than D⁴,
+        capped at 60×, with a fitted colour balance. That is not an exposure — it changes the
+        <em>rate</em> at which brightness grows with speed, so the photograph's response to beaming is
+        qualitatively softened rather than merely rescaled. The modelled star field over it is not
+        treated this way and carries the true exponent.</p>
+      <p><strong>The microwave background is drawn.</strong> It fills the sky at 2.7255 K, which is far
+        too cold to see, and for nearly the whole rail it contributes exactly zero — not a negligible
+        amount, zero, because no visible photons survive the Wien tail at that temperature. Beaming
+        raises it as D⁴ like any other surface brightness, and once the forward temperature passes about
+        700 K it appears as a dull red wash ahead and then climbs almost vertically: invisible at
+        0.9999 c, and roughly 200 times the Milky Way's peak surface brightness at 0.99998 c. That cliff
+        is why the rung is there. Its brightness and colour come from the same Planck integral as
+        everything else; the shader samples that result rather than recomputing it, so the two skies
+        cannot disagree. At the top of the rail it saturates the view ahead to white, which is the
+        honest answer — at that speed the blueshifted background is a genuine hazard, not a backdrop.</p>
+      <p><strong>The opening view is fully dark-adapted.</strong> You begin with the sensitivity an
+        observer would have after sitting in darkness, rather than waiting through that adaptation on
+        the page. At this luminance the Milky Way is nearly colourless because rod vision dominates;
+        Doppler colour appears as beaming makes the light bright enough for cone vision.</p>
+      <p><strong>Colour.</strong> Planck's law integrated against analytic fits to the CIE 1931
+        colour-matching functions (Wyman, Sloan &amp; Shirley 2013, not the published tables),
+        converted to sRGB, gamut-mapped by desaturating toward white rather than clipping a channel.
+        Tone-mapped once at the end. A monitor cannot reproduce a retina's absolute response, so the
+        transformations and relative brightness are physical while the final display exposure is a
+        calibrated representation. Assumes a reasonably dark room and an sRGB display.</p>
+      <p><strong>The way home.</strong> Earth is held straight ahead — a colour photograph
+        of it, brightened and given a halo as your speed beams its light toward you —
+        against the star field. Its apparent size grows as the range closes — it starts as a point you could miss
+        and swells as you arrive — and it goes through the same aberration as everything else, so at
+        high speed it is squeezed toward the middle of the frame along with the stars. Two deliberate
+        departures: the disc is floored at a few pixels, because a light-minute out Earth really is
+        smaller than one and a target you cannot see is not a target, and it is capped well short of
+        the frame instead of swelling to fill the sky in the last moments. The Sun is intentionally
+        kept out of this view so you can watch Earth approach.</p>
+    </section>
+
+    <section id="p-sources">
+      <h2>Sources</h2>
+      <p class="sources"><strong>The sky itself is a photograph by someone, and here is who.</strong>
+        The all-sky panorama is <em>The Milky Way panorama</em>, credit
+        <strong>ESO/S. Brunier</strong> — <a href="https://www.eso.org/public/images/eso0932a/"
+        rel="noopener">eso0932a</a>, released by the European Southern Observatory under
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Serge
+        Brunier shot it from La Silla and Paranal between August 2008 and February 2009: about 300
+        fields, four exposures each, six minutes apiece, roughly 1,200 photographs and 120 hours of
+        shutter time, assembled by Frédéric Tapissier. It is used here at 4096 × 2048 in galactic
+        coordinates, and it is the only picture the exhibit shows you by default — everything else
+        on screen at rest is computed. The thirteen plates behind the wavelength control are
+        photographs too, and they are credited below.</p>
+      <p class="sources">Einstein (1905), <em>Zur Elektrodynamik bewegter Körper</em>, for all of
+        the above. Ballesteros (2012) for B−V → temperature. Wyman, Sloan &amp; Shirley (2013) for the
+        colour-matching function fits. Hoffleit &amp; Warren (1991) for the Yale Bright Star Catalogue.
+        Fixsen (2009) for the microwave background temperature. Okun (2009) on why the words
+        "relativistic mass" appear nowhere here. Bland-Hawthorn &amp; Gerhard (2016) and Dwek et al.
+        (1995) for the shape of the Galaxy, and the GRAVITY Collaboration (2019) for the Sun's
+        8.178 kpc distance from its centre. The magnitude-to-lux zero point (2.54 × 10⁻⁶ lux at
+        V = 0) is the standard photometric conversion rather than a result from any of these.</p>
+
+      <p class="sources"><strong>The other thirteen skies.</strong> The plates behind the wavelength
+        control are all-sky surveys served by NASA's SkyView
+        (McGlynn, Scollick &amp; White 1998), reprojected to galactic plate carrée: COBE/DIRBE
+        zodi-subtracted mission average at 1.25, 2.2, 3.5, 4.9 and 240 µm (COBE Team); IRAS/IRIS at
+        12, 25 and 60 µm (Miville-Deschênes &amp; Lagache 2005); the 100 µm dust map of Schlegel,
+        Finkbeiner &amp; Davis (1998); Planck 857 and 353 GHz (ESA/Planck Collaboration); the 408 MHz
+        all-sky map of Haslam et al. (1982); and the ROSAT all-sky survey diffuse background
+        (Snowden et al. 1997). All are public-domain or openly licensed.</p>
+
+      <p class="sources"><strong>What has been done to those plates, and why.</strong> Three things,
+        none of them physics. <em>The catalogue's stars are notched out of them.</em> The exhibit
+        draws the Bright Star Catalogue as a separate layer over the plate, and the star canvas is
+        composited additively — so any star present in both was being drawn twice. Each catalogue
+        star is found in the plate and its disc replaced with the local background, which removes
+        about three quarters of the doubled light from the brightest stars; the photographic
+        diffraction spikes of the very brightest survive, because taking those out would mean
+        scrubbing a wide patch of real sky around each one. <em>The IRAS plates have their gaps
+        filled.</em> IRAS surveyed about 96% of the sky, and the missing 3% is filled with the
+        gap-free 100 µm dust map scaled to match — real structure, but from the wrong wavelength,
+        and not a measurement at that wavelength. <em>They are display-stretched, not linear.</em>
+        Each plate is an arcsinh stretch of the survey's intensity, chosen to keep faint structure
+        visible without blowing out the Galactic plane, so these are pictures of the sky rather than
+        calibrated intensity — the same standing as the visible photograph. Every band but the
+        visible one is false colour: a single-channel measurement drawn as brightness.</p>
+
+      <p class="sources"><strong>The bands are not what you would see.</strong> They are what an
+        instrument sees. Aberration and the Doppler factor are applied to them exactly as they are to
+        the visible sky — that part is the same physics on the same code — but no speed on this rail
+        turns an X-ray sky into something a human eye could receive. The wavelength control is the
+        one place this exhibit shows you a sky you could not have.</p>
+    </section>
+
+    <p class="foot"><button class="term" id="reset">Reset the trip</button> ·
+      <span id="persist-note">This session is remembered while the tab is open.</span></p>
+  </div>
+</div>
+
+<p class="sr" id="live-region" aria-live="polite" aria-atomic="true"></p>
+
+<script src="data/stars.js?v=2"></script>
+<script src="src/colour.js?v=3"></script>
+<script src="src/physics.js?v=5"></script>
+<script src="src/galaxy.js?v=3"></script>
+<script src="src/sky.js?v=12"></script>
+<script src="src/ground.js?v=10"></script>
+<script src="src/photo-sky.js?v=19"></script>
+<script src="src/glossary.js?v=4"></script>
+<script src="src/exhibit.js?v=72"></script>
+<script src="../projects/relay-return.js" data-home="../index.html" data-egg="spacetime" defer></script>
+</body>
+</html>

@@ -406,7 +406,7 @@
      worker can't start (file:// pages) it falls back to a shorter search here. */
   let chessWorker=null,workerJob=0;
   function hardMove(state,done){
-    if(chessWorker===null){try{chessWorker=new Worker('../arcade/chess-worker.js');chessWorker.onerror=()=>{chessWorker=false;};}catch{chessWorker=false;}}
+    if(chessWorker===null){try{chessWorker=new Worker('chess-worker.js');chessWorker.onerror=()=>{chessWorker=false;};}catch{chessWorker=false;}}
     const local=()=>setTimeout(()=>done(E.Chess.think(state,700,3)),30);
     if(!chessWorker){local();return;}
     const id=++workerJob;let settled=false;const give=m=>{if(settled)return;settled=true;clearTimeout(guard);done(m);};
@@ -1060,7 +1060,7 @@
   function winnableDeal(){
     const token=++dealing,draw=s.draw;s.dealing=true;
     const take=deal=>{if(token!==dealing||game?.id!=='solitaire')return;dealing=0;if(deal){s=deal;s.draw=draw;}delete s.dealing;history=[];renderSolitaire();hint(s.winnable?'A winnable deal: the solver won it before you saw it.':'No winnable deal found in time; this one may not come out.');};
-    if(chessWorker===null){try{chessWorker=new Worker('../arcade/chess-worker.js');chessWorker.onerror=()=>{chessWorker=false;};}catch{chessWorker=false;}}
+    if(chessWorker===null){try{chessWorker=new Worker('chess-worker.js');chessWorker.onerror=()=>{chessWorker=false;};}catch{chessWorker=false;}}
     if(!chessWorker){setTimeout(()=>take(E.Solitaire.winnable(draw,2500)),40);return;}
     const id=++workerJob,guard=setTimeout(()=>take(E.Solitaire.winnable(draw,1500)),9000);
     const prev=chessWorker.onmessage;chessWorker.onmessage=e=>{if(e.data.id===id){clearTimeout(guard);chessWorker.onmessage=prev;take(e.data.deal);}else prev?.(e);};

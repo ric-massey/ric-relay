@@ -9,11 +9,11 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
 
 test('nine games have independent, directly playable Arcade entries with three page-owned styles',()=>{
   const arcade=read('gaming.html');
-  assert(!arcade.includes('projects/classics/'));
+  assert(!arcade.includes('classics/'));
   assert(!/The Classics/i.test(arcade));
   for(const id of ids){
-    assert(arcade.includes(`href="projects/${id}/index.html"`),`${id} links directly from the Arcade`);
-    const page=read(`projects/${id}/index.html`);
+    assert(arcade.includes(`href="${id}/index.html"`),`${id} links directly from the Arcade`);
+    const page=read(`${id}/index.html`);
     assert(page.includes(`data-game="${id}"`));
     assert(page.includes('<style>'),`${id} owns its look`);
     // Pages either theme by number (body[data-skin="N"], Checkers and Snake) or,
@@ -32,19 +32,19 @@ test('nine games have independent, directly playable Arcade entries with three p
     if(count===6){const looks=[...styles.matchAll(/data-look="([a-z-]+)"/g)].map(m=>m[1]);assert.equal(new Set(looks).size,6,`${id}: six distinct looks`);assert(looks.includes('terminal'),`${id}: a Terminal style`);}
     for(const [,src] of page.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"/g)){
       if(/^(https?:|data:)/.test(src))continue;
-      assert(fs.existsSync(path.resolve(ROOT,'projects',id,src)),`${id}: ${src} exists`);
+      assert(fs.existsSync(path.resolve(ROOT,id,src)),`${id}: ${src} exists`);
     }
     assert(fs.existsSync(path.join(ROOT,`assets/games/${id}.jpg`)));
     assert(fs.existsSync(path.join(ROOT,`assets/frontdoor/thumbs/${id}.jpg`)));
-    assert.equal(page.includes('../arcade/words.js'),id==='wordle','only Wordle downloads the word dictionary');
+    assert.equal(page.includes('../projects/arcade/words.js'),id==='wordle','only Wordle downloads the word dictionary');
   }
 });
 
 test('old shared links resolve only to known game pages or the Arcade',()=>{
-  const page=read('projects/classics/index.html');
+  const page=read('classics/index.html');
   const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
   for(const id of ids){let result;vm.runInNewContext(script,{location:{hash:'#'+id,replace:url=>result=url}});assert.equal(result,`../${id}/index.html`);}
-  for(const hash of ['','#unknown','#https://other.invalid','#../../admin/']){let result;vm.runInNewContext(script,{location:{hash,replace:url=>result=url}});assert.equal(result,'../../gaming.html');}
+  for(const hash of ['','#unknown','#https://other.invalid','#../../admin/']){let result;vm.runInNewContext(script,{location:{hash,replace:url=>result=url}});assert.equal(result,'../gaming.html');}
 });
 
 test('every page palette keeps body and panel text above 4.5:1',()=>{
@@ -52,7 +52,7 @@ test('every page palette keeps body and panel text above 4.5:1',()=>{
   const light=h=>{if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');return h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0);};
   const contrast=(a,b)=>{a=light(a);b=light(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
   for(const id of ids){
-    const page=read(`projects/${id}/index.html`),baseRule=page.match(/body\{--paper:[^}]+\}/);
+    const page=read(`${id}/index.html`),baseRule=page.match(/body\{--paper:[^}]+\}/);
     if(!baseRule){
       // Named styles (round three): each look sets its own palette, under the
       // page's own names. Where a look declares a flat panel or paper colour,
@@ -106,13 +106,13 @@ test('the nine sit after Ric’s own games, in the Arcade’s own design',()=>{
   const arcade=read('gaming.html');
   const at=s=>{const i=arcade.indexOf(s);assert(i>0,`${s} is on the Arcade`);return i;};
   const featured=at('<section class="hero">'), originals=at('<div class="rows">'), shelf=at('<section class="rows classics"');
-  const gamesIn=html=>Array.from(html.matchAll(/href="projects\/([\w-]+)\/index\.html"/g), match=>match[1]);
+  const gamesIn=html=>Array.from(html.matchAll(/href="([\w-]+)\/index\.html"/g), match=>match[1]);
   assert.deepEqual(gamesIn(arcade.slice(featured,originals)),['kondrite']);
   assert.deepEqual(gamesIn(arcade.slice(originals,shelf)),['catacombs','starfield','farlight','offramp']);
   assert(/<h1\b[^>]*>Kondrite<\/h1>/.test(arcade),'KONDRITE is still the page’s headline');
-  const cards=arcade.slice(shelf).match(/<a class="cab up" href="projects\/(\w+)\/index.html">/g)||[];
+  const cards=arcade.slice(shelf).match(/<a class="cab up" href="(\w+)\/index.html">/g)||[];
   assert.equal(cards.length,9);
-  for(const id of ids)assert(arcade.slice(shelf).includes(`href="projects/${id}/index.html"`),`${id} is on the shelf`);
+  for(const id of ids)assert(arcade.slice(shelf).includes(`href="${id}/index.html"`),`${id} is on the shelf`);
   assert(!arcade.includes('class="game-grid"'),'the old grid on top of the page is gone');
 });
 

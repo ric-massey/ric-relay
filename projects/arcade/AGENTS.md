@@ -4,7 +4,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
 
 - **The nine browser games each have their own page in the Arcade** (2026-11-13,
   Ric: “I don’t like it being the classics put each having its own page on the arcade”).
-  `projects/solitaire/`, `tictactoe/`, `chess/`, `wordle/`, `sudoku/`, `minesweeper/`,
+  `solitaire/`, `tictactoe/`, `chess/`, `wordle/`, `sudoku/`, `minesweeper/`,
   `tetris/`, `checkers/` and `snake/` are separate, directly playable pages, each with
   its own themed inline CSS and **three saved visual styles**. They are nine entries
   in Gaming and `PROJECTS`. The front door links to the Arcade for the full catalogue.
@@ -12,7 +12,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   in `projects/arcade/`; read its README. Sharing rules inside the Gaming section is
   fine; styling every game as the same table is not what Ric asked for. Changing a
   style must preserve the board, clock, score, notes and mode; canvas colors change too.
-  The old `projects/classics/index.html` and its game fragments remain redirects so
+  The old `classics/index.html` and its game fragments remain redirects so
   published links keep working. Keep the old `classics:` localStorage prefix solely
   for saved daily words, initials and local scores; it is not a visitor-facing name.
   Scored wins/runs ask for 1–3 letter initials: Snake/Tetris rank by points,

@@ -1,5 +1,5 @@
 """A FUTURE MOCKUP: bakes table.js (the spiritists' table on card 9, from your own chair) into table.json, two views,
-each in small separate jobs. Nothing loads the result yet; see projects/catacombs/README.md, "Later: the spiritists'
+each in small separate jobs. Nothing loads the result yet; see catacombs/README.md, "Later: the spiritists'
 table in first person". Split off characters.html on 2026-12-01 when card 9 went back to the view from above.
 
     python docs/mockups/catacombs/bake-table.py"""

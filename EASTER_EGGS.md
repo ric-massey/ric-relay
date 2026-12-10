@@ -20,7 +20,7 @@ completion.
 | `unlock` | Asks for crew authentication without revealing the private map. |
 | `hermiscus` | Opens the crew sign-in for Dad's race (`projects/dads-race/login.html`). The lock is the login and the database rules behind it, not the command being secret. |
 | `login` / `account` | Opens the site account page (`account/`): one sign-in for ATLAS and HERMISCUS, and a form to ask Ric for access. Admins get a link to `admin/`. |
-| `listen` | Opens KONDRITE's listening booth (`projects/kondrite/sounds/listen.html`): everything the game has a sound for, what it is for and a play button (effects, stars and holes, music, real-timing scenes), with notes you can copy out. |
+| `listen` | Opens KONDRITE's listening booth (`kondrite/sounds/listen.html`): everything the game has a sound for, what it is for and a play button (effects, stars and holes, music, real-timing scenes), with notes you can copy out. |
 | `catacombsdebug` | Opens the catacombs game with `?debug` on, which numbers everyone the world holds near you, to tell a drawing glitch from something really there (Ric, 2026-12-02). |
 | `visitors` | Opens the private visitor counter (`visitors/`). Anybody can type it; the numbers stay behind the site password. |
 | `admin` / `accounts` | Opens Ric's admin site (`admin/`): every site account and KONDRITE pilot — access, invites, emails, password resets, bans, deletes. Anybody can type it; anyone but an admin gets "No access". |

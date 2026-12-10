@@ -5,7 +5,7 @@
  * origin, same storage key, same shape cloud.js writes — so a browser signed
  * into the game is signed in here.
  *
- * Every read and change is a function in projects/kondrite/supabase/admin.sql
+ * Every read and change is a function in kondrite/supabase/admin.sql
  * that asks is_admin() first; nothing here is trusted. */
 (() => {
   'use strict';
@@ -97,7 +97,7 @@
     ban: (id, hours) => rpc('admin_ban_pilot', { target: id, hours }),
     remove: (id) => rpc('admin_delete_pilot', { target: id }),
     // Supabase's own reset email, from the KONDRITE project, back to the game.
-    reset: (email, siteRoot) => call('/auth/v1/recover?redirect_to=' + encodeURIComponent(siteRoot + 'projects/kondrite/'),
+    reset: (email, siteRoot) => call('/auth/v1/recover?redirect_to=' + encodeURIComponent(siteRoot + 'kondrite/'),
       { method: 'POST', auth: false, body: { email } }),
   });
 })();

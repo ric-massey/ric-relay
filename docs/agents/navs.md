@@ -90,7 +90,7 @@ back only on a room that really answers nothing.
 **There is a second list too: `PROJECTS`.** `ROOMS` covers the rooms; `PROJECTS`, right
 below it, is what `projects`, `open <shortcut>`, `find` and the project branches of
 `tree` read. Linking a project from its room is only half of shipping it — if it is not
-in `PROJECTS`, the terminal cannot see it at all. (`projects/how-big-everything-is/` was
+in `PROJECTS`, the terminal cannot see it at all. (`how-big-everything-is/` was
 live and linked from Exploration for weeks with no entry here, so `open scale`, `find`
 and `projects` did not know it existed; that was a bug, fixed 2026-09-24.)
 (The boards page is the one deliberate exception: it stays out of `PROJECTS`
