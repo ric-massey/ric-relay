@@ -157,5 +157,7 @@ the King's Crown so far, `REWARDS` in `index.html`), kept with your other settin
 Rewards you have not got are faded, and the row says to sign in or to win one. Settings counts them ("1 cosmetic item"). Right after carrying one out, it is on your head on the award, but not in
 the next game until the checker has kept it (a few minutes, as the game says). A crown Ric gives by hand (a row in
 `catacombs_prizes` written in the SQL editor, game `given-by-ric`) is worn the same way.
+- **On the terminal too** (Ric, 2026-12-11): signed in with a crown on the account, `terminal.html` hangs Ric's ornate front-view crown off the
+  left arm of its wordmark's T, tilted, the arm's end inside it (click it and it falls off until the page is reloaded) (`assets/terminal/crown.js`, `docs/agents/terminal.md`). Read from the account, like the worn one.
 - A proof made in a browser has not yet been replayed on the Action's Linux machine. `Dm.math` is meant to make them
   agree; the first real crown will tell.

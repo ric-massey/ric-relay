@@ -106,6 +106,28 @@
       text-shadow: 0 0 18px rgba(255, 176, 0, 0.55), 0 0 50px rgba(255, 176, 0, 0.2);
       margin-bottom: 1.2rem;
     }
+    /* A Catacombs crown resting on the left arm of the T, the bar inside it, when the signed-in account has won one
+       (assets/terminal/crown.js; Ric 2026-12-11: "Have it look like it's actually sitting on the T", "It doesn't look
+       natural", then "the bottom edge is the backside which should be covered by the t. Then the t should be covered by
+       the front edge"). Ric's ornate front-view crown (assets/terminal/crown-front.png), twice: all of it behind the
+       letter (.crown-back, z-index -1 in the heading's own stacking context, which `isolation` makes) and all but its
+       hollow underside in front (.trophy, the last 8.85% of the picture cut off). Size and place are set by crown.js
+       `place`, measured from the letter, and it hangs at 50 degrees: bottom-right corner on the bar's top, slid right until
+       the arm's end just peeks out over its top, the bottom left in the air. Still: a crown set down does not rock. Clicking it knocks it off the page
+       (crown.js `knock`). The heading takes a little more room above while it has one, so the crown clears the label. */
+    .wordmark.crowned { padding-top: 0.25em; position: relative; isolation: isolate; }
+    .wordmark .hook { position: relative; display: inline-block; }
+    .wordmark .trophy, .wordmark .crown-back {
+      position: absolute; left: 0; top: 0; width: 0.75em; display: block;
+      font: inherit; letter-spacing: 0; line-height: 0; color: inherit;
+      background: none; border: 0; padding: 0; margin: 0;
+    }
+    .wordmark .crown-back { z-index: -1; pointer-events: none; }
+    .wordmark .trophy { z-index: 1; cursor: pointer; clip-path: inset(0 0 8.85% 0); }
+    .wordmark .trophy .swing { display: block; transform-origin: 50% 100%; }
+    .wordmark .trophy img, .wordmark .crown-back img { display: block; width: 100%; height: auto; }
+    .wordmark .crown-back img { filter: drop-shadow(0 0 4px rgba(255, 176, 0, 0.35)); }
+    .wordmark .trophy:focus-visible { outline: 1px dashed var(--phosphor); outline-offset: 4px; }
 
     #boot { white-space: pre-wrap; min-height: 6.8em; }
     #boot .ok { color: var(--flash-orrin); }
@@ -471,6 +493,9 @@ type Sydney's cat's name for a surprise!</div>
     };
   </script>
   <script src="effects.js"></script>
+  <!-- a Catacombs crown on the wordmark when the signed-in account has won one -->
+  <script src="atlas/config.js"></script>
+  <script src="assets/terminal/crown.js?v=1"></script>
   <script src="projects/climbing/latest-climb.js?v=2"></script>
   <!-- Lets the banner see days logged from a phone, not just the ones
        committed into climbs.md. latest.js uses it if it is there. The two

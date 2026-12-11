@@ -42,6 +42,11 @@ button or keyboard escape hatch. Visitors who prefer reduced motion get the colo
 static distortion treatment without the movement (the SVG ripples are taken out
 for them, since 2026-10-29 — before that they kept moving).
 
+**The crown on the T.** Signed in with a King's Crown won in Catacombs, the terminal's wordmark has Ric's ornate crown
+hung at an angle off the left arm of the T. Click it and it hops off, spins away and falls off the bottom of the screen. It
+stays gone until the page is reloaded (Ric, 2026-12-11). Only an account that has won the crown sees it
+(`assets/terminal/crown.js`, `docs/agents/terminal.md`).
+
 ## Psyche (`psyche.html`)
 
 - Click the inkblot repeatedly. It cycles through four increasingly unreliable
