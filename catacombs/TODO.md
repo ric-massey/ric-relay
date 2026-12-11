@@ -10,6 +10,44 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## Out with the crown: the complete screen (2026-12-10)
+
+- [x] **Built into the game, all four (Ric, 2026-12-10/11)**: the three pages (`draw/crown.js` `award`), who earns it
+  (`rules/crown.js` `saw`, `test/earn.test.mjs`), finished servers (`rules/multi.js` `over`, the room service's `done`,
+  the lobby's `noRoom`), and wearing it (`draw/person2d.js` `worn`, the fourth number of `dress`), drawn as
+  `docs/mockups/catacombs/crown.html`'s `drawnCrown` (Ric, 2026-12-11: "the one that claude just edited thats the crown i
+  want to use for equiping it"). **Still open:** the room service's `done` needs `npx wrangler@latest deploy` before a live
+  list shows "finished" (until then the host still turns joins away); the crown is kept in this browser only
+  (`catacombs:crown`), since the accounts work is on the `catacombs-accounts` branch, not `main`;.
+
+- [x] **The complete screen** (Ric, 2026-12-10: "lets work on the rewards a complete screen when you get out with the
+  crown"): three pages (Ric, same day: "the letter. then the crown almost all by itself. and then the list of all the
+  stuff"): Garnier's last letter; the crown on the dark with its name (in the title's blackletter, Ric: "Use
+  blackletter") and one line, holy light turning behind it for those who never died (Ric: "crasy holy light rotating from
+  behind it"); then the register of who brought it
+  out, the run, and wearing it, set like the Cata Guide's pages and read by the flashlight as every paper is (Ric: "the
+  page also should look more like the other page assets in the game"). Closing it ends the game for everybody. Every way on and choice is a paper scrap
+  (`draw/scraps.js`), not a button (Ric: "the button style is phasing out"). Mockup: `docs/mockups/catacombs/complete.html` (change it first, then the game).
+- [x] **Who earns the crown** (Ric: "when the crown leaves everyone gets rewarded ... we need to talk about ways to
+  make it so someone cant jump in and do nothing to get it"; then "if they were in a certain decently large vecinity
+  of a puzzle when it was accomplished just one they get the crown"): near any one lock when it opens (the skull wall,
+  the plaque, the bone wall, the crown lifted), **40 m on the same floor**, past the voice chat's 30 m (Ric: "is 40m above
+  the speaking range? if so i think 40 m is good"). **And still on the server when it comes out** (Ric: "they have to be
+  in the lobby when the crown is leaving"): near a lock and then gone, nothing. Nobody near any: the letter and a
+  "Present" stamp, no crown. Needs `rules/crown.js` to record who was near each, saved.
+- [ ] **Nobody joins once the crown is lifted** (Ric, 2026-12-10: "you cant join once the [crown] is lifted it should just
+  say that it was already finished"): the server list shows it crossed out, "finished", like a full one
+  (`docs/mockups/catacombs/servers-scraps.html`, `done`); the room service would need to carry it.
+- [ ] **Wear it** (Ric, 2026-12-10: "if they get the crown in th reward screen then they get to wear it on them. it will
+  be a new item they can wear in futire stuff"): on his head, the crown's own picture made small as the King wears it.
+  **The shimmer**: "if they survived the entire time then the crown should always have a shimmer effect on even in
+  game": never died that game, it shimmers everywhere; died once, still.
+- [ ] **Keeping it** (Ric, same day: "if they are not logged in it will say loggin or make an account to not loose your
+  reward. (it should mention it saves ur data in browser and you doint need to make an account to enjoy the game.)") (then, the same day: "remove the dont need an account thing"):
+  kept in the browser; signed in, on the site account, and then the screen says nothing about accounts (Ric: "if they
+  are signed it it shouldnt say the whole login thing"). No wear-or-keep choice on the screen: it says "You received the
+  crown as a cosmetic item!" Ties to "The award" further down (only kept signed in).
+
 ## The Cata Guide's monsters (2026-12-09)
 
 - [x] **The book for the mobs, only the active ones, looking good and like the notebook** (Ric, 2026-12-09): a mockup

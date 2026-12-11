@@ -398,10 +398,13 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   ok(page.includes('url("draw/skull-wall.webp") 0 0/432px 540px repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 120 transparent skull targets, without separate icon images');
   p.bag = p.bag.filter(t => t.what !== 'confession'); screens.show('wall');
   ok(!el.innerHTML.includes('Your confession:'), 'a player without the confession is not given its clue');
-  for (const mode of ['crown', 'prizes', 'award']) {
-    screens.show(mode, mode === 'award' ? { all: [0], alive: [0] } : null);
+  for (const mode of ['crown', 'prizes']) {
+    screens.show(mode, null);
     ok(el.innerHTML.includes('class="cr-pic') && el.innerHTML.includes('data-pic="crown"'), `the ${mode} screen displays the designed crown`);
   }
+  // out with the crown, the award opens on Garnier's last letter, Ric's three lines, and a scrap to turn the page (2026-12-10)
+  screens.show('award', { all: [0], alive: [0], by: 0, at: 60 });
+  ok(el.innerHTML.includes('Your money has been sent to you.') && el.innerHTML.includes('<p>Keep it.</p>') && el.innerHTML.includes('data-x="awnext"') && !el.innerHTML.includes('class="cr-close"'), 'the award opens on the last letter, turned by a scrap, not a button');
   // the scrap from Rue d'Enfer's chest is called the Poem wherever it is read (2026-12-09); its id and kind stay `scrap`
   screens.read({ id: 'poem', what: 'scrap' });
   ok(el.innerHTML.includes('aria-label="The Poem"') && el.innerHTML.includes('<h2>The Poem</h2>') && !el.innerHTML.includes('The scrap') && cr.RIDDLE.every(l => el.innerHTML.includes(l)), 'the poem reads as "The Poem", with all four lines');

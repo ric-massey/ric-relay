@@ -8,7 +8,7 @@
   be available").
 
   The notebook open flat: two pages with the fold between them, and index tabs down its edge, one for each thing in it.
-  Your own writing comes first; every paper you were given is taped in after it, one to a page. The archivist's letter
+  Your own writing comes first; every paper you were given is taped in after it, one to a page. Garnier's letter
   is too long for a page, so it is torn between two paragraphs and taped across the spread. A tab turns the leaf to its
   page. Comparing: tie the ribbon on a page to hold it, then pick another tab and that paper comes to the facing page.
   A tab not read yet sticks out further. On a phone the book shows one page at a time.
@@ -80,8 +80,9 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .page.mine textarea{flex:1;width:100%;border:0;outline:0;resize:none;background:none;color:#2d2a28;padding:0 2cqi;font:italic max(14px,3.6cqi)/var(--rule) "Jacques Francois",Georgia,serif;margin-top:calc(var(--rule) * .1)}
 
 /* a paper you were given, taped in */
-/* taped in by hand: pushed off the middle, each its own way (--dx, --dy) */
-.taped{position:relative;isolation:isolate;transform:rotate(var(--r,0deg));translate:var(--dx,0) var(--dy,0);color:#3a2618;font-size:max(11px,2.75cqi);line-height:1.42;filter:drop-shadow(0 2px 3px rgba(40,25,10,.35))}
+/* taped in by hand: pushed off the middle, each its own way (--dx, --dy). The vertical push is a margin, not a translate,
+   so the page makes room for it: a tall paper pushed up never loses its top line off the page. */
+.taped{position:relative;isolation:isolate;transform:rotate(var(--r,0deg));translate:var(--dx,0) 0;margin-top:max(0%,var(--dy,0%));margin-bottom:max(0%,calc(-1 * var(--dy,0%)));color:#3a2618;font-size:max(11px,2.75cqi);line-height:1.42;filter:drop-shadow(0 2px 3px rgba(40,25,10,.35))}
 .taped>canvas.aged-sheet{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .taped p{margin:0 0 .65em}.taped i{font-style:italic}
 .taped .from{font-style:italic;color:#6a5038}.taped .sig{text-align:right;font-style:italic}
@@ -102,8 +103,10 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .letter.top-half{padding-bottom:9cqi}.letter.bottom-half{padding-top:9cqi}
 
 /* the confession and its cipher key */
-.conf{width:100%;padding:6cqi 6.5cqi}
-.conf .names{display:flex;flex-wrap:wrap;gap:.1em .9em;margin:0 0 .8em}
+/* the three names on one line (Ric, 2026-12-10: "It should be on one line"): the line shrinks to the paper, but not below
+   10px; only a paper too narrow for that (a phone) breaks it, and then between whole names */
+.conf{width:100%;padding:6cqi 6.5cqi;container-type:inline-size}
+.conf .names{display:flex;flex-wrap:wrap;white-space:nowrap;gap:0 .7em;margin:0 0 .8em;font-size:max(10px,min(1em,3.3cqi))}
 .conf .kt{text-align:center;font-style:italic;color:#6a5038;margin:.2em 0 .35em}
 .key{display:grid;gap:1.4cqi;justify-items:center}
 .key .row{display:flex;gap:1.1cqi}
@@ -185,7 +188,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .tab:hover,.tab:focus-visible{transform:translateX(5px);outline:none;filter:brightness(1.06) saturate(.78) sepia(.1)}
 .tab.new:hover,.tab.new:focus-visible{transform:translateX(18px)}
 .tab[aria-current=true]{filter:brightness(1.12) saturate(.78) sepia(.1);box-shadow:inset 10px 0 9px -6px rgba(40,25,10,.25)}
-.tab[aria-current=true]::before{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(45,42,40,.55)}
+/* no dot on the open page's tab (Ric, 2026-12-10: it read as "not read yet" and never went away); it is only brighter */
 .tab:focus-visible{box-shadow:inset 0 0 0 2px #24304e}
 .tab.held::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:5px;background:#8c1d1a}
 @media (prefers-reduced-motion:reduce){.seg,.cast,.page.in,.tab,.ribbon,.face::after,.edge,.corner::after{animation:none;transition:none}}
@@ -198,7 +201,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .book.one .page{overflow:auto;justify-content:flex-start;scrollbar-width:thin}.book.one .page>.taped,.book.one .page>.pieces{flex:none}.book.one .pieces{min-height:150%}
 </style></head><body><main>
 <div class="bar"><h1>The notebook, opened flat</h1>
-<details class="about"><summary>What is this?</summary><p class="lead">A mockup, not the game. Your own pages come first; every paper you were given is taped in after them, one to a page, and the archivist's letter is torn between two paragraphs to fit across a spread. A tab turns to its page. To compare two papers, tie the ribbon on one page and pick another tab: that paper comes to the facing page. A tab you haven't read sticks out further.</p></details>
+<details class="about"><summary>What is this?</summary><p class="lead">A mockup, not the game. Your own pages come first; every paper you were given is taped in after them, one to a page, and Garnier's letter is torn between two paragraphs to fit across a spread. A tab turns to its page. To compare two papers, tie the ribbon on one page and pick another tab: that paper comes to the facing page. A tab you haven't read sticks out further.</p></details>
 <div class="opts"><div><span>Time down</span><button data-dirt="0" aria-pressed="true">Just went in</button> <button data-dirt=".45">An hour or so</button> <button data-dirt="1">Three hours</button></div>
   <div><span>Screen</span><button data-w="pc" aria-pressed="true">Computer</button> <button data-w="phone">Phone</button></div>
   <div><span>Sound</span><button data-snd="1" aria-pressed="true">On</button> <button data-snd="0">Off</button></div></div></div>
@@ -229,7 +232,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
   Aged.KINDS.letterFoot = { ...Aged.KINDS.letter, torn: [1, 0, 0, 0], folds: [[0, .36]] };
 
   /* one game's papers (draw/crown.js, rules/crown.js) */
-  const LETTER = [`<p class="from">Archives nationales, Paris</p><p>To the Explorer,</p>`,
+  const LETTER = [`<p class="from">Avenue Foch, Paris</p><p>To the Explorer,</p>`,
     `<p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>`,
     `<p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>`,
     `<p>Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.</p>`,
@@ -301,7 +304,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
     { tab: 4, html: () => `<div class="taped scrap" data-k="scrap" style="--r:2.6deg;--dx:-8%;--dy:-15%"><p><i>${RIDDLE.map(esc).join("<br>")}</i></p><span class="tape top"></span></div>` },
     { tab: 5, html: () => `<div class="pieces" role="img" aria-label="Three torn pieces of one hand-drawn map, each with a red line">${[1, 2, 3].map(n => `<div class="piece p${n}"><div class="taped" data-k="gmap" data-n="${n}" data-clip="${edge(n)}">${pieceSVG(n)}</div><span class="tape ${["tl", "tr", "bot"][n - 1]}"></span></div>`).join("")}</div>` }];
   /* each tab's name, and the shorter one a phone's narrow tab has room for */
-  const TABS = [{ name: "Notes", c: "#e6dcc4", read: true }, { name: "The archivist's letter", short: "Letter", c: "#d2b27a" }, { name: "The confession", short: "Confession", c: "#bcc4a2" }, { name: "Nicolas's note", short: "Note", c: "#cfa595" }, { name: "The Poem", short: "Poem", c: "#b2bccb" }, { name: "Map pieces", short: "Map", c: "#d6c193" }];
+  const TABS = [{ name: "Notes", c: "#e6dcc4", read: true }, { name: "Garnier's letter", short: "Letter", c: "#d2b27a" }, { name: "The confession", short: "Confession", c: "#bcc4a2" }, { name: "Nicolas's note", short: "Note", c: "#cfa595" }, { name: "The Poem", short: "Poem", c: "#b2bccb" }, { name: "Map pieces", short: "Map", c: "#d6c193" }];
   const first = t => PAGES.findIndex(p => p.tab === t);
 
   /* build a page; the paper is drawn once it has its size */

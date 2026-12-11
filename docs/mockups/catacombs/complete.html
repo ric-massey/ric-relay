@@ -1,0 +1,328 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: out with the crown</title>
+<!--
+  A mockup, built into the game on 2026-12-11 (catacombs/draw/crown.js `award`; change this first, then the game).
+  (Ric, 2026-12-10: "lets work on the rewards a complete screen when you get out with the
+  crown"; then, of the choices: the letter first and the award after, closing it ends the game, mockup first; and
+  "when the crown leaves everyone gets rewarded ... we need to talk about ways to make it so someone cant jump in and
+  do nothing to get it").
+
+  Who gets the crown (Ric, 2026-12-10, second pass): "if they were in a certain decently large vecinity of a puzzle
+  when it was accomplished just one they get the crown." Within 40 m, on the same floor, of any one of: the skull wall,
+  the plaque, the bone wall, the crown lifted from the coffin. 40 m is past the voice chat's reach (30 m, `FAR` in
+  sounds/voice.js), which is what Ric asked it to be ("is 40m above the speaking range? if so i think 40 m is good").
+  And still on the server when the crown comes out ("they have to be in the lobby when the crown is leaving"): somebody
+  who was near a lock and then left gets nothing, and is named crossed out at the foot of the register. Nobody near
+  any of them: the letter and Garnier's "Present" stamp. Nobody can join once the crown is lifted (Ric, same day:
+  "you cant join once the [crown] is lifted it should just say that it was already finished"): the server list says
+  finished, in docs/mockups/catacombs/servers-scraps.html, so nobody arrives too late to be near one.
+
+  Wearing it (same message): "if they get the crown in th reward screen then they get to wear it on them. it will be a
+  new item they can wear in futire stuff". No choice on the screen: "you recieved the crown as a cosmetic item!". Not signed in: "it will say loggin or make an account to not loose your
+  reward. (it should mention it saves ur data in browser and you doint need to make an account to enjoy the game.)"
+
+  The shimmer: "if they survived the entire time then the crown should always have a shimmer effect on even in game."
+  Never died that game: it shimmers, on the award and on his head ever after. Died once: still, everywhere.
+
+  It runs the game's own paper (catacombs/draw/aged.js), crown (catacombs/draw/papers.js, `pics.crown`) and Cataphile
+  (catacombs/draw/person2d.js); the letter is draw/crown.js's `lastLetter` word for word. The crown on his head is the
+  game's worn crown (person2d.js `worn`). The people and what they did are made up.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+/* the title's blackletter (catacombs/index.html), for the crown's name on its own page (Ric, 2026-12-10: "Use blackletter") */
+@font-face{font-family:"UnifrakturMaguntia";src:url(../../../catacombs/fonts/UnifrakturMaguntia-Book.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Reenie Beanie";src:url(../../../catacombs/fonts/ReenieBeanie.ttf) format("truetype");font-display:swap}
+:root{--ha:"Reenie Beanie","Ink Free","Segoe Print",cursive}
+*{box-sizing:border-box}
+body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 "Jacques Francois",Georgia,serif}
+main{max-width:1320px;margin:0 auto;padding:10px 16px 12px;min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:0 0 10px}
+h1{font-weight:normal;font-size:18px;margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px 22px}
+.opts span{color:#9a907f;margin-right:6px}
+.opts button{font:inherit;color:#c9bfae;background:#1e1b17;border:1px solid #3a352f;padding:4px 10px;cursor:pointer;margin:2px 0}.opts button[aria-pressed=true]{color:#fff;border-color:#c9a46a}
+.desk{overflow-x:hidden;flex:1;background:#000;border:1px solid #2a2622;padding:clamp(14px,3vh,34px) clamp(10px,3vw,40px) 20px;display:flex;flex-direction:column;align-items:center;overflow-y:auto;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px)}
+.desk.phone{max-width:390px;width:100%;margin:0 auto}
+.desk{container-type:inline-size}
+@media (max-width:600px){.desk{max-height:none;overflow-y:visible}}   /* the mockup's controls are tall on a phone: the page scrolls, not a box in it */
+
+/* the game's paper (index.html .cr-paper) */
+.sheet{position:relative;isolation:isolate;width:100%;max-width:640px;color:#3a2618;font:18px/1.55 "Jacques Francois",Georgia,serif;padding:clamp(22px,4vw,46px) clamp(20px,5vw,56px)}
+.sheet>canvas.aged-sheet{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.sheet>*:not(canvas):not(.wear){mix-blend-mode:multiply;text-shadow:0 0 .7px rgba(70,40,20,.45)}
+.wear p,.wear figcaption{mix-blend-mode:multiply;text-shadow:0 0 .7px rgba(70,40,20,.45)}
+/* read by the flashlight, as every paper in the game is (index.html `.cr-paper::after` and `shine`): dark paper with a
+   soft hole in it where you point, masked to the paper's own torn outline */
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at var(--px,40%) var(--py,90px),rgba(10,6,2,0) 0,rgba(10,6,2,.06) 70px,rgba(10,6,2,.55) 150px,rgba(8,5,2,.9) 240px,rgba(6,4,2,.95) 340px)}
+.sheet.aged::after{-webkit-mask:var(--shape) 0 0/100% 100%;mask:var(--shape) 0 0/100% 100%}
+.sheet p{margin:0 0 .8em}.from{font-style:italic;color:#6a5038}.sig{text-align:right;font-style:italic}
+
+/* The list, set like the game's other printed pages, the Cata Guide's (draw/guide.js; Ric, 2026-12-10: "the page also
+   should look more like the other page assets in the game"): a running head in spaced capitals over a rule, the title
+   with an italic line and the red diamond rule, a section head, dotted leaders, a photograph held by black corners with
+   its plate number, and a folio. */
+.reg{text-align:center}
+.rh{display:flex;justify-content:space-between;margin:0 0 22px!important;padding-bottom:6px;border-bottom:1px solid rgba(80,60,40,.3);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#6b5c4b}
+.reg h2{font-weight:400;font-size:clamp(30px,5.4vw,44px);margin:0;line-height:1;letter-spacing:.02em;color:#2b2622}
+.reg .sub{margin:6px 0 0;font-style:italic;font-size:15px;color:#3d3128}
+.rule{display:block;width:44%;height:1px;margin:16px auto 22px;background:linear-gradient(90deg,transparent,#5a4838 20%,#5a4838 80%,transparent);position:relative}
+.rule::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:#8a2c20}
+.sec{margin:0 0 8px!important;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#5a4838;text-align:left}
+.sec b{font-weight:400;color:#8a2c20;margin-right:1.2em}
+.folio{position:absolute;bottom:14px;font-size:13px;color:#5a4838;font-variant-numeric:oldstyle-nums}.folio.l{left:22px}.folio.r{right:22px}
+.mini canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+.shim canvas,canvas.shim{animation:shim 2.4s infinite}
+/* Holy light behind the crown (Ric, 2026-12-10: "crasy holy light rotating from behind it making it look magnificent not
+   just lighting up the edges"), for those who never died: two fans of rays turning opposite ways at different speeds,
+   a hot core behind the gold that breathes, and a burst as the page opens. The crown itself only brightens a little. */
+.halo{position:relative;display:block;width:min(520px,88%);margin:0 auto 26px;isolation:isolate}
+.halo .alone{width:100%;margin:0;position:relative;z-index:3}
+.halo .alone canvas{animation:glowgold 3.2s ease-in-out infinite}
+@keyframes glowgold{50%{filter:brightness(1.16) saturate(1.08) drop-shadow(0 18px 26px #000)}}
+.ray,.core{position:absolute;left:50%;top:46%;pointer-events:none;border-radius:50%;translate:-50% -50%}
+.ray{width:230%;aspect-ratio:1;mix-blend-mode:screen;
+  -webkit-mask:radial-gradient(closest-side,#000 8%,rgba(0,0,0,.7) 28%,rgba(0,0,0,.22) 58%,transparent 92%);mask:radial-gradient(closest-side,#000 8%,rgba(0,0,0,.7) 28%,rgba(0,0,0,.22) 58%,transparent 92%)}
+.ray.a{z-index:1;background:repeating-conic-gradient(from 0deg,rgba(255,186,60,.85) 0deg 3.5deg,rgba(255,170,40,0) 7deg 16deg,rgba(255,214,110,.6) 18deg 20deg,rgba(255,170,40,0) 22deg 30deg);animation:burst 1.8s cubic-bezier(.2,.8,.2,1) both,turn 46s linear infinite}
+.ray.b{z-index:1;width:190%;background:repeating-conic-gradient(from 9deg,rgba(255,232,160,.7) 0deg 1.6deg,rgba(255,200,90,0) 4deg 23deg);animation:burst 2.4s .15s cubic-bezier(.2,.8,.2,1) both,turnback 29s linear infinite}
+.ray.c{z-index:2;width:140%;background:repeating-conic-gradient(from 4deg,rgba(255,248,215,.75) 0deg .9deg,rgba(255,248,215,0) 2.5deg 12deg);animation:burst 1.4s .3s both,turn 17s linear infinite,flick 2.6s ease-in-out infinite}
+.core{z-index:2;width:150%;aspect-ratio:1.5;background:radial-gradient(closest-side,rgba(255,252,230,1),rgba(255,210,100,.8) 34%,rgba(230,140,30,.3) 64%,transparent);mix-blend-mode:screen;animation:burst 1.2s both,breathe 3.2s ease-in-out infinite}
+@keyframes turn{to{rotate:360deg}}
+@keyframes turnback{to{rotate:-360deg}}
+@keyframes burst{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+@keyframes breathe{50%{scale:1.12;opacity:.8}}
+@keyframes flick{50%{opacity:.55}}
+@keyframes shim{50%{filter:brightness(1.25) drop-shadow(0 0 6px #e0b25a88)}}
+/* the crown almost by itself: on the dark, big, its name and one line under it */
+.solo{text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden;margin:calc(-1 * clamp(14px,3vh,34px)) calc(-1 * clamp(10px,3vw,40px)) -20px;width:calc(100% + 2 * clamp(10px,3vw,40px));padding:20px 10px;color:#e6dccb;font-family:"Jacques Francois",Georgia,serif;width:100%}
+.alone{display:block;width:min(520px,88%);margin:0 auto 26px}
+.alone canvas{width:100%;height:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 18px 26px #000)}
+.solo h2,.solo p,.solo .way{position:relative;z-index:4;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000}
+.solo .way{margin-top:30px;align-self:center;--pad:16px 30px 14px 34px}.solo .way .lbl{font-size:27px}
+.solo h2{font:400 clamp(40px,6vw,72px)/1 "UnifrakturMaguntia","Jacques Francois",serif;margin:0 0 10px;color:#efe3c8}
+.solo p{margin:0;font-size:18px;color:#c9bca2}
+.alone-empty{width:min(420px,80%)}.alone-empty canvas{opacity:.22;filter:grayscale(1) sepia(.4) brightness(.6)}
+.empty{display:block;width:min(260px,70%);aspect-ratio:96/53;margin:22px auto 10px;position:relative;mix-blend-mode:normal!important}
+.empty canvas{width:100%;height:auto;image-rendering:pixelated;opacity:.16;filter:grayscale(1) sepia(.6) brightness(.55)}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);border:3px double #8e1a12;color:#8e1a12;font:22px/1 "Jacques Francois",Georgia,serif;letter-spacing:.22em;padding:8px 14px 6px 18px;text-transform:uppercase;opacity:.82;white-space:nowrap}
+.list{list-style:none;margin:0 auto;padding:0;text-align:left;max-width:540px}
+.list li{display:grid;grid-template-columns:66px auto 1fr auto;gap:0 8px;align-items:baseline;padding:7px 0 6px}
+.list li .ld{border-bottom:1.5px dotted rgba(60,45,30,.55);transform:translateY(-.25em)}
+.mini{width:46px;grid-row:span 2;align-self:center;justify-self:center;mix-blend-mode:normal!important}
+.mini.still canvas{filter:saturate(.75) brightness(.92)}
+/* the stamp is as wide as its word, never a fixed box the word spills out of (Ric, 2026-12-10: "present still doesnt fit in the box") */
+.mini.none{width:max-content;height:auto;padding:2px 4px 1px 5px;border:2px double rgba(142,26,18,.7);color:#8e1a12;font-size:11px;line-height:1.2;letter-spacing:.06em;display:block;transform:rotate(-6deg);text-transform:uppercase}
+.name{font:30px/1 var(--ha);color:#24325a}
+.fate{font-size:14px;font-style:italic;color:#5a4330;text-align:right;white-space:nowrap}
+.fate.dead{color:#8a2c20}
+.did{grid-column:2/5;font-size:14.5px;line-height:1.35;color:#4a3422}
+.list li.me .name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.gone{font-size:14px;color:#5a4330;font-style:italic;margin:12px 0 0}.gone .name{font-size:24px;font-style:normal;text-decoration-thickness:1.5px}
+.time span{white-space:nowrap}
+.reg .sub,.got,.got-why,.gone,.keep,.did{text-wrap:pretty}.reg .sub,.got{text-wrap:balance}
+.time{margin:18px 0 0!important;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#5a4838}
+
+/* Wearing it: a flash photograph of your Cataphile from above with the crown on his head, held in by four black corners
+   and set a little crooked, its plate number under it (the Guide's `.cg-fig`, `.cg-print`, `.cg-pc`); beside it, what
+   you received, in the red the Guide prints its warnings in. */
+.wear{display:grid;grid-template-columns:minmax(150px,40%) 1fr;gap:18px 26px;align-items:center;text-align:left;max-width:540px;margin:26px auto 0}
+.fig{margin:0;transform:rotate(-2.2deg);display:flex;flex-direction:column;align-items:center}
+.print{position:relative;width:100%;aspect-ratio:1;background:#ece4d0;padding:7%;box-shadow:0 1px 1px rgba(40,25,10,.4),0 4px 10px rgba(40,25,10,.28)}
+.shot{position:relative;width:100%;height:100%;overflow:hidden;background:#140f0a}
+.shot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.shot canvas.film{filter:sepia(.55) saturate(.8) contrast(1.06)}
+.shot::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,transparent 30%,rgba(10,6,2,.55) 78%);pointer-events:none}
+.pc{position:absolute;width:13%;aspect-ratio:1;background:linear-gradient(135deg,#1d1a17 0 50%,transparent 50%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.pc::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 40%);clip-path:polygon(0 0,100% 0,0 100%)}
+.pc.tl{left:-3%;top:-3%}.pc.tr{right:-3%;top:-3%;transform:rotate(90deg)}.pc.br{right:-3%;bottom:-3%;transform:rotate(180deg)}.pc.bl{left:-3%;bottom:-3%;transform:rotate(270deg)}
+.fig figcaption{margin-top:12px;font-style:italic;font-size:13px;color:#3d3128;text-align:center}
+.got{margin:0 0 10px!important;font-style:italic;font-size:21px;line-height:1.3;color:#8a2c20}
+.got-why{margin:0!important;font-size:15.5px;line-height:1.5;color:#3a2618}
+.keep{grid-column:1/-1;margin:4px 0 0!important;padding-top:12px;border-top:1px solid rgba(80,60,40,.3);font-size:14.5px;line-height:1.5;color:#3a2618}
+.keep b{font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;color:#8a2c20;margin-right:.4em}
+.keep a{color:#24325a}
+
+/* The ways on are scraps, like the title's and the lobby's (Ric, 2026-12-10: "the go on should have the paper not the
+   button style the button style is phasing out"): the game's own draw/scraps.js and its CSS (catacombs/index.html,
+   `:is(#title,#multi) .scrap`), copied as written. */
+:root{--pencil:#2b2724;--blue:#24325a}
+.scrap{position:relative;display:block;rotate:var(--r,0deg);--sx:0px;--sy:4px;--up:1;background:none;border:0;padding:0;margin:0;text-align:left;color:var(--pencil);text-decoration:none;cursor:pointer;min-height:0;font-size:inherit;
+  filter:drop-shadow(calc(var(--sx) * .35 * var(--up)) calc(var(--sy) * .35 * var(--up)) 2px rgba(0,0,0,.6)) drop-shadow(calc(var(--sx) * var(--up)) calc(var(--sy) * var(--up)) calc(9px * var(--up)) rgba(0,0,0,.5));
+  transition:rotate .25s,translate .25s,scale .25s}
+.scrap:focus-visible{outline:none}
+.scrap.drop{animation:sdrop .55s cubic-bezier(.2,.7,.25,1) both;animation-delay:var(--d,0s)}
+@keyframes sdrop{from{opacity:0;translate:0 -18px;scale:1.06;rotate:calc(var(--r,0deg) + 5deg)}}
+.scrap > .p{position:relative;display:block;padding:var(--pad,12px 24px 11px 26px);isolation:isolate}
+.scrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
+.scrap .p > :not(canvas){mix-blend-mode:multiply}
+button.scrap:hover,button.scrap:focus-visible{rotate:calc(var(--r,0deg) * .3);translate:4px -3px;scale:1.015;--up:1.7}
+.pen{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);pointer-events:none;overflow:visible;z-index:1}
+.pen path{fill:none;stroke:#2b2724;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .32s ease-out}
+button.scrap:hover .pen path,button.scrap:focus-visible .pen path,button.scrap:active .pen path{stroke-dashoffset:0!important}
+button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06s}
+@media (hover:none){button.scrap:hover:not(:focus-visible):not(:active){rotate:var(--r,0deg);translate:none;scale:none;--up:1}
+  button.scrap:hover:not(:focus-visible):not(:active) .pen path{stroke-dashoffset:var(--L)!important}
+  button.scrap{-webkit-tap-highlight-color:transparent;touch-action:manipulation}}
+.scrap .lbl{font:21px/1.15 "Jacques Francois",Georgia,serif;color:var(--blue)}
+.way{margin:22px auto 4px}
+.sheet .way,.solo .way{text-shadow:none}
+.after{color:#9c917e;font-size:13px;margin:2px 0 0;text-align:center}
+/* On a phone (Ric, 2026-12-10: "on phone on the list can we clean it up a bit pay special attention to it"): by the
+   page's own width, so a real phone and the Phone button get the same. Narrower paper margins; the heads in smaller
+   capitals on one line; the crowns smaller, the deeds under the name in a smaller italic; the one who left set in
+   with the rows; the run broken between its three parts, never inside one; the photograph above what you received,
+   centred, never beside it. */
+@container (max-width:520px){
+  .sheet{font-size:16px;padding:26px 18px 34px}
+  .rh,.sec{font-size:11px;letter-spacing:.1em}.sec b{margin-right:.7em}.rh{margin-bottom:18px!important}
+  .reg h2{font-size:30px;white-space:nowrap}.reg .sub{font-size:14px;line-height:1.4}.rule{margin:12px auto 18px}
+  .list li{grid-template-columns:62px auto 1fr auto;gap:0 7px;padding:9px 0 8px;border-bottom:1px solid rgba(80,60,40,.16)}
+  .list li:last-child{border-bottom:0}
+  .mini{width:40px}.mini.none{width:max-content;letter-spacing:.02em;padding:1px 3px 0 4px}
+  .name{font-size:25px}.fate{font-size:12.5px}
+  .did{font-size:13px;font-style:italic;color:#5a4330;margin-top:1px}
+  .gone{text-align:left;font-size:13px;line-height:1.4;padding-left:69px;margin-top:8px!important}.gone .name{font-size:21px}
+  .time{font-size:11px;letter-spacing:.1em;line-height:1.8}
+  .wear{grid-template-columns:1fr;justify-items:center;text-align:center;gap:16px;margin-top:24px}
+  .fig{width:min(66%,220px)}.fig figcaption{white-space:nowrap}
+  .got{font-size:19px;margin-bottom:8px!important}.got-why{font-size:14.5px;max-width:30ch;margin:0 auto!important}
+  .keep{text-align:left;font-size:13.5px;line-height:1.5}
+  .folio{bottom:10px}.folio.r{right:16px}
+}
+@media (prefers-reduced-motion:reduce){.scrap{transition:none}.scrap.drop{animation:none}.pen path{transition:none}.shim canvas,canvas.shim,.halo .alone canvas,.ray,.core{animation:none}}
+</style></head><body><main>
+<div class="bar"><h1>Out with the crown</h1>
+  <div class="opts">
+    <div><span>You are</span><button data-v="carrier" aria-pressed="true">Carried it out</button> <button data-v="dead">Was near one, died once</button> <button data-v="present">Near no puzzle</button></div>
+    <div><span>Account</span><button data-a="no" aria-pressed="true">Not signed in</button> <button data-a="yes">Signed in</button></div>
+    <div><span>Page</span><button data-p="letter">Letter</button> <button data-p="crown" aria-pressed="true">Crown</button> <button data-p="list">The list</button></div>
+    <div><span>Screen</span><button data-s="pc" aria-pressed="true">Computer</button> <button data-s="phone">Phone</button></div>
+  </div></div>
+<div class="desk" id="desk"></div>
+</main>
+<script src="../../../catacombs/draw/aged.js"></script>
+<script src="../../../catacombs/draw/papers.js"></script>
+<script src="../../../catacombs/draw/person2d.js"></script>
+<script src="../../../catacombs/draw/scraps.js"></script>
+<script>
+(function () {
+  "use strict";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const desk = document.getElementById("desk");
+  let view = "carrier", page = "crown", signed = false, spin = null;
+
+  /* Made-up team. `near`: the puzzles each was within 40 m of, on that floor, when it was solved (what the rules would
+     record). `died`: died at least once this game, so no shimmer. */
+  const TEAM = [
+    { id: "carrier", name: "Ric", near: ["the plaque", "the crown lifted"], carried: true, died: null },
+    { id: "dead", name: "Sam", near: ["the skull wall"], died: "Died on floor 3" },
+    { id: "lifter", name: "Ollie", near: ["the plaque", "the bone wall", "the crown lifted"], died: null },
+    { id: "present", name: "Tom", near: [], died: null },
+  ];
+  const GONE = [{ name: "Jules", near: ["the skull wall"] }];   // near a lock, then left the server before it came out
+
+  function letter() {
+    return `<div class="sheet" data-k="letter"><p class="from">Avenue Foch, Paris</p><p>Your money has been sent to you.</p>
+      <p>Keep it.</p>
+      <p>I didn't even believe it was real.</p>
+      <p class="sig">My many thanks,<br>É. Garnier</p></div>
+      ${way("Turn the page", "crown", 201, "tb")}`;
+  }
+
+  /* a way on, torn from the notebook: seed and torn sides as the title's (draw/scraps.js reads data-paper) */
+  const way = (text, go, seed, torn, d = "0s") => `<button class="scrap drop way" data-go="${go}" style="--r:${(seed % 5 - 2) * .6}deg;--d:${d}" data-paper='{"seed":${seed},"torn":"${torn}"}'><span class="p"><span class="lbl">${text}</span></span></button>`;
+
+  const nearLine = t => t.near.length ? "Near " + t.near.join(" · ") + (t.carried ? " · carried it out" : "") : "Near no lock when it opened.";
+
+  /* Received, not chosen (Ric, 2026-12-10: no wear-or-keep choice; "it should say 'you recieved the crown as a cosmetic
+     item!'", and "if they are signed it it shouldnt say the whole login thing"). */
+  function wear(me) {
+    const shim = !me.died;
+    const keep = signed ? ""
+      : `<p class="keep"><b>Don't lose your crown.</b> It's saved in this browser for now, so clearing it or playing somewhere else loses it. <a href="#">Log in</a> or <a href="#">make an account</a> to keep it for good.</p>`;   // no "you don't need an account" line (Ric, 2026-12-10: "remove the dont need an account thing")
+    return `<div class="wear"><figure class="fig"><div class="print"><div class="shot" aria-hidden="true"><canvas class="film" id="man" width="40" height="40"></canvas><canvas id="crownon" width="40" height="40"></canvas></div><i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i></div>
+        <figcaption>Pl. I. &nbsp;${esc(me.name)}, crowned, from above.</figcaption></figure>
+      <div><p class="got">You received the crown as a cosmetic item!</p>
+        <p class="got-why">${shim ? "You never died down there, so it catches the light: it shimmers on your head in every game from now on." : "You died once getting it, so it stays dull: no shimmer, in every game from now on."}</p></div>
+      ${keep}</div>`;
+  }
+
+  /* Three beats (Ric, 2026-12-10: "the letter. then the crown almost all by itself. and then the list of all the stuff"):
+     the letter on paper; the crown on the dark with its name and one line; then the register, the run and wearing it. */
+  function crown() {
+    const me = TEAM.find(t => t.id === view), earned = me.near.length > 0;
+    const one = `<span class="alone" data-pic="crown" role="img" aria-label="The King's battered gold crown, set with stolen jewels."></span>`;
+    const pic = earned ? (me.died ? one : `<span class="halo"><span class="ray a"></span><span class="ray b"></span><span class="ray c"></span><span class="core"></span>${one}</span>`)
+      : `<span class="empty alone-empty"><span data-pic="crown"></span><span class="stamp">Present</span></span>`;
+    const line = !earned ? "You were there. The crown goes to those who were near a lock when it opened."
+      : me.carried ? "You carried it out." : me.died ? "You died for it. They got it out." : "You got out with it.";
+    return `<div class="solo">${pic}<h2>The King's Crown</h2><p>${line}</p>
+      ${way("Go on", "list", 113, "trb", ".9s")}</div>`;
+  }
+
+  function list() {
+    const me = TEAM.find(t => t.id === view), earned = me.near.length > 0;
+    const rows = TEAM.map(t => { const has = t.near.length > 0, mine = t.id === view;
+      const mark = has ? `<span class="mini ${t.died ? "still" : "shim"}" data-pic="crown" aria-hidden="true"></span>` : `<span class="mini none" aria-hidden="true">Present</span>`;
+      return `<li${mine ? ' class="me"' : ""}>${mark}<span class="name">${esc(t.name)}</span><i class="ld"></i><span class="fate${t.died ? " dead" : ""}">${t.died ? esc(t.died) : "Never died"}</span>
+        <span class="did">${esc(nearLine(t))}</span></li>`; }).join("");
+    return `<div class="sheet reg" data-k="letter"><p class="rh"><span>É. Garnier</span><span>Received</span></p>
+      <h2>The King's Crown</h2><p class="sub">from the coffin marked <i>le Roi</i></p><i class="rule" aria-hidden="true"></i>
+      <p class="sec"><b>I</b>Those who brought it out</p>
+      <ul class="list">${rows}</ul>
+      ${GONE.map(g => `<p class="gone"><s class="name">${esc(g.name)}</s> was near ${esc(g.near.join(" · "))}, but left before it came out.</p>`).join("")}
+      <p class="time"><span>2 h 41 min under Paris</span> · <span>3 floors down</span> · <span>1 of 4 died</span></p>
+      ${earned ? wear(me) : ""}<span class="folio r">1</span></div>
+      ${way("End the game", "end", 127, "tbl")}<p class="after">Back to the title, for everybody.</p>`;
+  }
+
+  /* him from above, facing your pointer as on the page about you (index.html `lightScraps`, Ric, 2026-12-10: "make it so the
+     character follows the mouse to like the edit character screen"); until a pointer comes, turning slowly on his own, the crown on his head, upright on the screen
+     (as the King's is: person2d.js `crownAt`). The crown is its own canvas so only it shimmers. */
+  const R = { walk: 1.4, hurry: 2.6, step: .7, squeeze: 1, arms: {}, fists: null };
+  let painter = null, small = null, facing = null;
+  let floor = null;
+  function man(t) {
+    const m = document.getElementById("man"), cr = document.getElementById("crownon"); if (!m) return;
+    if (!floor) { floor = document.createElement("canvas"); floor.width = floor.height = 40; const f = floor.getContext("2d"), r = CatacombsScraps.rnd(77);
+      for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { const d = Math.hypot(x - 20, y - 20) / 26, k = Math.max(0, 1 - d * d) * (.75 + r() * .4), v = Math.round(22 + 70 * k);
+        f.fillStyle = `rgb(${v + 8},${v},${Math.round(v * .82)})`; f.fillRect(x, y, 1, 1); } }
+    const P = self.CatacombsPerson; painter = painter || P.Painter();
+    let want = -Math.PI / 2 + Math.sin(t / 1400) * .9;
+    if (shineAt) { const b = m.getBoundingClientRect(); if (b.width) want = Math.atan2(shineAt[1] - (b.top + b.height / 2), shineAt[0] - (b.left + b.width / 2)); }
+    if (facing === null) facing = want; else facing += Math.atan2(Math.sin(want - facing), Math.cos(want - facing)) * .25;   // turns to you quickly, never snaps the long way round
+    const a = facing;
+    const pic = painter.person({ dress: [2, 1, 0], look: a, body: a, face: a, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, hp: 1, lit: true, hold: "torch" }, R, 0, 1);
+    const g = m.getContext("2d"); g.clearRect(0, 0, 40, 40); g.drawImage(floor, 0, 0); g.drawImage(pic, 8, 8, 40, 40, 0, 0, 40, 40);   // the middle of his picture on the floor, as a flash from above
+    const c = cr.getContext("2d"); c.clearRect(0, 0, 40, 40);
+    { // the crown worn, as the game draws it (person2d.js `worn`, crown.html's `drawnCrown`), on his head, turned with it
+      const me = TEAM.find(x => x.id === view), step = Math.round(a / (Math.PI / 24)) * (Math.PI / 24), hd = .02 / P.metre;
+      c.drawImage(P.wornCanvas(14, step + Math.PI / 2, me && !me.died ? P.glintAt(t / 1000) : null), Math.round(20 + Math.cos(step) * hd - 7), Math.round(20 + Math.sin(step) * hd - 7)); }
+  }
+  function loop(t) { man(t); spin = requestAnimationFrame(loop); }
+
+  function paint() {
+    desk.innerHTML = page === "letter" ? letter() : page === "crown" ? crown() : list();
+    for (const s of desk.querySelectorAll("[data-pic]")) { const c = CatacombsPapers.picture(s.dataset.pic); if (c) s.prepend(c); }
+    requestAnimationFrame(() => { for (const s of desk.querySelectorAll(".sheet")) CatacombsAged.dress(s, s.dataset.k, CatacombsAged.hash("mock:" + page), .5); });
+    for (const b of desk.querySelectorAll(".scrap")) CatacombsScraps.lay(b);
+    for (const b of desk.querySelectorAll("[data-go]")) b.onclick = () => set("p", b.dataset.go === "end" ? "letter" : b.dataset.go);
+    if (!spin) spin = requestAnimationFrame(loop);
+    if (typeof shine === "function") shine();
+  }
+  function set(k, v) { if (k === "v") view = v; if (k === "p") page = v; if (k === "a") signed = v === "yes";
+    document.querySelectorAll(`[data-${k}]`).forEach(x => x.setAttribute("aria-pressed", x.dataset[k] === v)); const top = desk.scrollTop; paint(); desk.scrollTop = k === "p" ? 0 : top; }
+  for (const k of ["v", "p", "a"]) for (const b of document.querySelectorAll(`[data-${k}]`)) b.onclick = () => set(k, b.dataset[k]);
+  for (const b of document.querySelectorAll("[data-s]")) b.onclick = () => { desk.classList.toggle("phone", b.dataset.s === "phone"); document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); paint(); };
+  let shineAt = null;
+  const shine = () => { for (const el of desk.querySelectorAll(".sheet")) { if (!shineAt) { el.style.removeProperty("--px"); el.style.removeProperty("--py"); continue; } const b = el.getBoundingClientRect(); el.style.setProperty("--px", (shineAt[0] - b.left).toFixed(0) + "px"); el.style.setProperty("--py", (shineAt[1] - b.top).toFixed(0) + "px"); } };
+  addEventListener("pointermove", e => { shineAt = [e.clientX, e.clientY]; shine(); });
+  addEventListener("pointerdown", e => { shineAt = [e.clientX, e.clientY]; shine(); });
+  desk.addEventListener("scroll", shine);
+  addEventListener("scroll", shine, { passive: true });   // on a narrow window the page scrolls, not the desk: the light stays under the pointer either way
+  addEventListener("resize", shine);
+  addEventListener("resize", () => { for (const s of desk.querySelectorAll(".sheet")) CatacombsAged.dress(s, s.dataset.k, CatacombsAged.hash("mock:" + page), .5); });
+  paint();
+})();
+</script>
+</body></html>

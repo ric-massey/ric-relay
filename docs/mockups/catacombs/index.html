@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catacombs: the mockups</title>
+<meta name="description" content="Every Catacombs mockup in one place. Unlisted: the way in is typing catmockups in the terminal.">
+<!--
+  The drawing table for Catacombs (Ric, 2026-12-10: "a page that i can go to thats hidden in my website unless you type
+  catmockups in the terminal and it should be all my mockups for the catacoms game").
+
+  Hidden, not locked: nothing links here but the terminal's unlisted `catmockups` command, docs/ is left out of the
+  sitemap and the terminal's page index, and this page says noindex. Anyone with the address can still open it.
+
+  ADD A MOCKUP: copy a <li> to the top of the list (newest first). .github/test/catmockups.mjs fails if a page in this folder is missing from the list.
+  Not listed on purpose: characters.src.html (the source bake-characters.py makes characters.html from).
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+:root{--bg:#141210;--ink:#e6dccb;--dim:#b3a891;--line:#3a352f;--gold:#d8b57a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#211b15 0,var(--bg) 55%,#080706 100%);color:var(--ink);font:16px/1.5 Georgia,serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+.back{color:var(--dim);font:14px ui-monospace,Consolas,monospace;text-decoration:none}
+.back:hover,.back:focus-visible{color:var(--gold)}
+h1{font:normal clamp(30px,6vw,46px)/1.1 "Jacques Francois",Georgia,serif;margin:22px 0 6px;letter-spacing:.02em}
+.lede{color:var(--dim);margin:0 0 30px;max-width:620px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);counter-reset:n}
+li{counter-increment:n}
+li a{display:grid;grid-template-columns:2.4em 1fr auto;gap:2px 14px;align-items:baseline;padding:12px 6px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+li a::before{content:counter(n,decimal-leading-zero);grid-row:1 / span 2;color:var(--dim);font:13px ui-monospace,Consolas,monospace}
+li a:hover,li a:focus-visible{background:#1e1a15}
+li a:hover b,li a:focus-visible b{color:var(--gold)}
+li b{font:normal 19px "Jacques Francois",Georgia,serif}
+li span{grid-column:2 / span 2;color:var(--dim);font-size:14px}
+li small{grid-column:3;grid-row:1;color:var(--dim);font:12px ui-monospace,Consolas,monospace;white-space:nowrap}
+</style></head><body><main>
+<a class="back" href="../../../terminal.html">← Ric's Terminal</a>
+<h1>The mockups</h1>
+<p class="lede">Every drawing for Catacombs before it went in the game — or while it waits to. Not linked from anywhere; you got here by typing <code>catmockups</code>.</p>
+
+<ol>
+  <li><a href="front-scraps.html"><b>The front page</b><span>The title screen on torn scraps over the map.</span><small>2026-12-10</small></a></li>
+  <li><a href="servers-scraps.html"><b>Into a server, on scraps</b><span>The server list as ripped paper, the catacombs map moving behind.</span><small>2026-12-10</small></a></li>
+  <li><a href="servers-notebook.html"><b>Into a server, in the notebook</b><span>The same screen in the game's pixel-and-handwriting style.</span><small>2026-12-10</small></a></li>
+  <li><a href="servers.html"><b>Into a server</b><span>Words on black, like the menu: servers, your name, your look.</span><small>2026-12-10</small></a></li>
+  <li><a href="complete.html"><b>Out with the crown</b><span>The complete screen: the letter first, then the award.</span><small>2026-12-10</small></a></li>
+  <li><a href="settings-styles.html"><b>Three ways to draw Settings</b><span>Side by side, each one working.</span><small>2026-12-10</small></a></li>
+  <li><a href="crown.html"><b>The crown</b><span>Pixel art close up, at inventory size, from above, and worn.</span><small>2026-12-10</small></a></li>
+  <li><a href="notebook.html"><b>The notebook</b><span>Tabs down the side, a fold in the middle, received notes taped in.</span><small>2026-12-10</small></a></li>
+  <li><a href="guide.html"><b>The Cata Guide</b><span>The book of monsters, running the game's own code.</span><small>2026-12-10</small></a></li>
+  <li><a href="red-one.html"><b>The red one at your pack</b><span>Hand and face over the game's own pack, lit, dim and unlit.</span><small>2026-12-06</small></a></li>
+  <li><a href="red-one-preview.html"><b>The red one, preview</b><span>The standalone review copy of the backpack encounter.</span><small>2026-12-06</small></a></li>
+  <li><a href="backpack.html"><b>The backpack</b><span>A backpack, not an inventory.</span><small>2026-12-05</small></a></li>
+  <li><a href="papers.html"><b>Old paper</b><span>Every paper in the game, dirtier the longer you are down.</span><small>2026-12-05</small></a></li>
+  <li><a href="cataphiles.html"><b>The cataphiles</b><span>What they look like.</span><small>2026-12-02</small></a></li>
+  <li><a href="ground.html"><b>Floors 2 and 4</b><span>The ground of floors 2 and 4.</span><small>2026-12-02</small></a></li>
+  <li><a href="characters.html"><b>The cast</b><span>Everyone down there, drawn the way the game draws a person.</span><small>2026-12-01</small></a></li>
+  <li><a href="tracing-check.html"><b>Tracing check</b><span>Checking the traced map against the original.</span><small>2026-12-01</small></a></li>
+</ol>
+</main></body></html>

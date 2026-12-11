@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Catacombs: the way into a server</title>
+<!--
+  A mockup, not the game (Ric, 2026-12-10: "when you click to play it should show all the servers. And when loading
+  into a server you put your name and choose what you look like with the option to make a server somewhere as well.
+  I want it to not look ai generated ... It should match main menus and be minimalist.").
+
+  The flow:
+    1. Become a Cataphile opens the list of servers straight away. No "Join or Make" choice first.
+       Make a server is one quiet word under the list.
+    2. Picking a server asks who you are: your name, and how you look (him, big, beside it). Then Go in.
+    3. Make a server is the same page with two more lines on top: its name and a password.
+
+  The style is the one Ric already chose for Settings ("A", 2026-12-09): words on black, the menu's dash on the chosen
+  one, a dotted line from a label to its value. No cards, boxes, pills, gradients or glows; no helper line under every
+  field. The type is the game's own (Jacques Francois); the blackletter stays the title's alone. Behind it, the title's
+  sheet under the flashlight, so it reads as the next page of the main menu.
+
+  The servers are made up; nothing is sent or saved. The man is drawn by the game's own painter (draw/person2d.js).
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+:root{--ink:#e9dfc8;--dim:#a39783;--faint:#9c917e;--rule:#4d4538}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:18px/1.45 "Jacques Francois",Georgia,serif}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
+button{cursor:pointer;text-align:left}
+[hidden]{display:none!important}
+:focus-visible{outline:1px dotted var(--ink);outline-offset:4px}
+
+/* the title's sheet on the table, under the flashlight that follows you */
+.bg{position:fixed;inset:0;overflow:hidden;--x:72%;--y:46%}
+.bg .map{position:absolute;inset:-7%;background:url(../../../catacombs/map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.7);
+  -webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.8) 9vmax,rgba(0,0,0,.35) 17vmax,rgba(0,0,0,.1) 25vmax,transparent 33vmax);
+  mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.8) 9vmax,rgba(0,0,0,.35) 17vmax,rgba(0,0,0,.1) 25vmax,transparent 33vmax)}
+.bg .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.95) 0,rgba(0,0,0,.86) 42%,rgba(0,0,0,.25) 78%)}
+
+main{position:relative;min-height:100dvh;padding:max(9vh,28px) max(6vw,24px) 60px;max-width:760px}
+h2{font-weight:400;font-size:clamp(36px,5vw,56px);line-height:1;margin:0 0 .3em}
+.note{color:var(--dim);margin:0 0 1.8em;max-width:30em}
+.note q{color:var(--ink)}
+
+/* a line: label, dots, value */
+.r{display:flex;align-items:baseline;gap:12px;min-height:48px;padding:6px 0}
+.r .l{flex:none}
+.r .dots{flex:1;min-width:16px;border-bottom:1px dotted var(--rule);transform:translateY(-5px)}
+.r .v{flex:none;color:var(--dim)}
+
+/* the servers */
+.list{margin:0 0 2em;max-width:600px}
+.list .r{width:100%;font-size:22px;color:var(--ink)}
+.list .r .l small{display:block;font-size:14px;color:var(--faint);line-height:1.2}
+.list .r .v{font-size:17px}
+.list .r{position:relative}
+.list .r::before{content:"—";position:absolute;left:-1.25em;top:6px;opacity:0;transition:opacity .15s}
+.list .r:hover::before,.list .r:focus-visible::before{opacity:1}
+.list .r:focus-visible{outline:0}
+.list .r.full{color:var(--faint);cursor:default}.list .r.full::before{display:none}
+.list .none{color:var(--dim);padding:10px 0}
+.lock{font-size:.8em;color:var(--faint);margin-left:.4em}
+
+/* the list's heading, with Make a server at its top right (Ric, 2026-12-10) */
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;max-width:600px}
+.head h2{margin-bottom:.3em}
+#toMake{font-size:22px;color:var(--ink);min-height:46px}
+#toMake:hover,#toMake:focus-visible{color:#fff}
+/* the menu, as on the title */
+.menu{display:grid;justify-items:start;gap:2px}
+.menu button{padding:6px 0;min-height:46px;font-size:22px;color:var(--dim)}
+.menu button:hover,.menu button:focus-visible{color:#fff}
+.menu button.first{color:var(--ink);font-size:27px}
+
+/* who you are: him on the left, the lines on the right */
+.you{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(24px,4vw,48px);align-items:start;max-width:640px;margin:0 0 1.6em}
+.man{width:168px;height:168px;image-rendering:pixelated;display:block;margin-top:6px}
+.man + p{margin:6px 0 0;text-align:center;color:var(--faint);font-size:14px}
+@media (max-width:560px){.you{grid-template-columns:minmax(0,1fr)}.you .fig{justify-self:start;display:flex;align-items:end;gap:14px}.man{width:112px;height:112px}}
+.lines .r{font-size:19px}
+.lines input{flex:none;width:8.5em;text-align:right;color:var(--ink);padding:2px 0;border-bottom:1px solid transparent}
+.lines input:focus{outline:0;border-bottom-color:var(--rule)}
+.lines input::placeholder{color:var(--faint)}
+.lines .gap{height:14px}
+.sw{display:flex;gap:7px;padding:0 0 10px;flex-wrap:wrap}
+.sw button{width:22px;height:22px;background:var(--c);position:relative}
+.sw button::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;background:var(--ink);opacity:0}
+.sw button[aria-pressed=true]::after{opacity:1}
+.sw button:focus-visible{outline-offset:3px}
+@media (pointer:coarse){.sw button{width:30px;height:30px}}
+.bad{color:#e2b29c}
+
+.tag{position:fixed;right:14px;bottom:10px;font-size:13px;color:#6f6656}
+</style></head><body>
+<div class="bg" id="bg"><div class="map"></div><div class="veil"></div></div>
+<main>
+  <!-- 1. the list -->
+  <section id="s-list">
+    <div class="head"><h2>Servers</h2><button id="toMake">Make a server</button></div>
+    <p class="note">Pick one to go down with them.</p>
+    <div class="list" id="list"></div>
+    <div class="menu"><button id="back1">Back</button></div>
+  </section>
+
+  <!-- 2 and 3. who you are (and, making one, the server) -->
+  <section id="s-you" hidden>
+    <h2 id="ytitle">Before you go down</h2>
+    <p class="note" id="ynote"></p>
+    <div class="you">
+      <div class="fig"><canvas class="man" id="man" width="30" height="30" aria-hidden="true"></canvas></div>
+      <div class="lines">
+        <div id="mk" hidden>
+          <label class="r"><span class="l">Its name</span><span class="dots"></span><input id="sname" maxlength="24" placeholder="The way down" autocomplete="off"></label>
+          <label class="r"><span class="l">Password</span><span class="dots"></span><input id="spass" type="password" maxlength="24" placeholder="none" autocomplete="new-password"></label>
+          <div class="gap"></div>
+        </div>
+        <label class="r" id="pwrow" hidden><span class="l">Password</span><span class="dots"></span><input id="jpass" type="password" maxlength="24" placeholder="theirs" autocomplete="off"></label>
+        <label class="r"><span class="l">Your name</span><span class="dots"></span><input id="you" maxlength="12" placeholder="Nobody" autocomplete="off"></label>
+        <div class="r"><span class="l">Shirt</span><span class="dots"></span><span class="v" id="v0"></span></div><div class="sw" data-d="0"></div>
+        <div class="r"><span class="l">Backpack</span><span class="dots"></span><span class="v" id="v1"></span></div><div class="sw" data-d="1"></div>
+        <div class="r"><span class="l">Head</span><span class="dots"></span><span class="v" id="v2"></span></div><div class="sw" data-d="2"></div>
+      </div>
+    </div>
+    <div class="menu"><button class="first" id="go">Go in</button><button id="back2">Back</button></div>
+  </section>
+
+  <!-- after opening one -->
+  <section id="s-open" hidden>
+    <h2 id="otitle"></h2>
+    <p class="note">Nobody else has come in yet. It stays in everybody's list while this page is open.</p>
+    <div class="menu"><button class="first" id="go2">Go in</button><button id="closeS">Close server</button></div>
+  </section>
+</main>
+<p class="tag">mockup · nothing here is sent</p>
+
+<script src="../../../catacombs/draw/person2d.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const SERVERS = [
+  { name: "The way down", host: "Ric", n: 2, lock: false },
+  { name: "Denfert at night", host: "Mara", n: 4, lock: true },
+  { name: "Ossuary run", host: "Theo", n: 5, lock: false },
+  { name: "nobody comes back", host: "Nobody", n: 1, lock: false }
+];
+let dress = [0, 0, 0], picked = null, making = false;
+
+function paintList() {
+  const L = $("list"); L.textContent = "";
+  if (!SERVERS.length) { L.innerHTML = '<p class="none">Nobody is down there right now.</p>'; return; }
+  for (const s of SERVERS) {
+    const b = document.createElement("button"), full = s.n >= 5; b.className = "r" + (full ? " full" : "");
+    b.innerHTML = `<span class="l"></span><span class="dots"></span><span class="v">${full ? "full" : s.n + " of 5"}</span>`;
+    b.querySelector(".l").textContent = s.name; if (s.lock) b.querySelector(".l").insertAdjacentHTML("beforeend", '<span class="lock">locked</span>');
+    const sm = document.createElement("small"); sm.textContent = s.host + "'s"; b.querySelector(".l").append(sm);
+    if (full) b.setAttribute("aria-disabled", "true"); else b.onclick = () => youPage(s);
+    L.append(b);
+  }
+}
+function show(id) { for (const s of ["s-list", "s-you", "s-open"]) $(s).hidden = s !== id; const f = $(id).querySelector("input:not([hidden]),button"); }
+function youPage(s) {
+  picked = s; making = !s; show("s-you");
+  $("ytitle").textContent = making ? "Make a server" : "Before you go down";
+  $("ynote").innerHTML = ""; if (making) $("ynote").textContent = "Up to four people can come in with you.";
+  else { $("ynote").append("Into "); const q = document.createElement("q"); q.textContent = s.name; $("ynote").append(q, ", with " + (s.n === 1 ? "one other." : s.n + " others.")); }
+  $("mk").hidden = !making; $("pwrow").hidden = making || !s.lock; $("go").textContent = making ? "Open it" : "Go in";
+  (making ? $("sname") : s.lock ? $("jpass") : $("you")).focus(); paintDress();
+}
+$("toMake").onclick = () => youPage(null);
+$("back1").onclick = () => alert("Back to the title.");
+$("back2").onclick = () => { show("s-list"); };
+$("go").onclick = () => {
+  if (making) { $("otitle").textContent = "“" + ($("sname").value.trim() || "The way down") + "” is open"; return show("s-open"); }
+  if (picked.lock && !$("jpass").value) { $("ynote").className = "note bad"; $("ynote").textContent = "That one wants a password."; $("jpass").focus(); return; }
+  alert("Going in.");
+};
+$("go2").onclick = () => alert("Going in.");
+$("closeS").onclick = () => show("s-list");
+
+/* him, by the game's own painter, standing, torch on */
+const P = self.CatacombsPerson, R = { walk: 1.4, hurry: 2.6, step: .7, squeeze: 1, arms: {}, fists: null };
+let paint;
+function paintDress() {
+  const W = P.DRESS, parts = ["shirt", "pack", "head"];
+  document.querySelectorAll(".sw").forEach(sw => {
+    const i = +sw.dataset.d;
+    if (!sw.children.length) W[parts[i]].forEach(([name, c], k) => {
+      const b = document.createElement("button"); b.type = "button"; b.style.setProperty("--c", `rgb(${c[1].join(",")})`);
+      b.setAttribute("aria-label", `${parts[i]}: ${name}`); b.title = name; b.onclick = () => { dress[i] = k; paintDress(); };
+      b.onkeydown = e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { dress[i] = (dress[i] + d + 8) % 8; paintDress(); sw.children[dress[i]].focus(); e.preventDefault(); } };
+      sw.append(b); });
+    [...sw.children].forEach((b, k) => b.setAttribute("aria-pressed", k === dress[i] ? "true" : "false"));
+    $("v" + i).textContent = W[parts[i]][dress[i]][0];
+  });
+  try {
+    paint = paint || P.Painter(); const a = -Math.PI / 2;
+    const pic = paint.person({ dress, look: a, body: a, face: a, axis: a, going: 1, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, hp: 1, lit: true, hold: "torch", swing: 0, climb: 0, prone: 0 }, R, 0, 1);
+    const c = $("man").getContext("2d"); c.clearRect(0, 0, 30, 30); c.drawImage(pic, 13, 13, 30, 30, 0, 0, 30, 30);
+  } catch (e) { console.error(e); }
+}
+
+/* the flashlight follows the pointer, as on the title */
+addEventListener("pointermove", e => { const b = $("bg"); b.style.setProperty("--x", e.clientX / innerWidth * 100 + "%"); b.style.setProperty("--y", e.clientY / innerHeight * 100 + "%"); });
+paintList();
+</script>
+</body></html>

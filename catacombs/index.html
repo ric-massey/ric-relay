@@ -73,32 +73,32 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
 @font-face{font-family:"Nothing You Could Do";src:url(fonts/NothingYouCouldDo.ttf) format("truetype");font-display:swap}
 :root{--ha:"Reenie Beanie","Ink Free","Segoe Print",cursive;--hb:"Cedarville Cursive","Segoe Script",cursive;--hc:"Nothing You Could Do","Segoe Print",cursive;--pencil:#2b2724;--blue:#24325a;--red:#9e271d;
   --graphite:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E")}
-:is(#title,#multi) .scrap{position:relative;display:block;rotate:var(--r,0deg);--sx:0px;--sy:4px;--up:1;background:none;border:0;padding:0;margin:0;text-align:left;color:var(--pencil);text-decoration:none;cursor:pointer;min-height:0;font-size:inherit;
+:is(#title,#multi,#crown) .scrap{position:relative;display:block;rotate:var(--r,0deg);--sx:0px;--sy:4px;--up:1;background:none;border:0;padding:0;margin:0;text-align:left;color:var(--pencil);text-decoration:none;cursor:pointer;min-height:0;font-size:inherit;
   filter:drop-shadow(calc(var(--sx) * .35 * var(--up)) calc(var(--sy) * .35 * var(--up)) 2px rgba(0,0,0,.6)) drop-shadow(calc(var(--sx) * var(--up)) calc(var(--sy) * var(--up)) calc(9px * var(--up)) rgba(0,0,0,.5));
   transition:rotate .25s,translate .25s,scale .25s}
-:is(#title,#multi) .scrap:focus-visible{outline:none}
-:is(#title,#multi) .scrap.drop{animation:sdrop .55s cubic-bezier(.2,.7,.25,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+:is(#title,#multi,#crown) .scrap:focus-visible{outline:none}
+:is(#title,#multi,#crown) .scrap.drop{animation:sdrop .55s cubic-bezier(.2,.7,.25,1) both;animation-delay:calc(var(--i,0) * 70ms)}
 @keyframes sdrop{from{opacity:0;translate:0 -18px;scale:1.06;rotate:calc(var(--r,0deg) + 5deg)}}
-:is(#title,#multi) .scrap > .p{position:relative;display:block;padding:var(--pad,14px 22px);isolation:isolate}
-:is(#title,#multi) .scrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
-:is(#title,#multi) .scrap .p > :not(canvas){mix-blend-mode:multiply}
-:is(#title,#multi) button.scrap:hover:not(.full),:is(#title,#multi) button.scrap:focus-visible{rotate:calc(var(--r,0deg) * .3);translate:4px -3px;scale:1.015;--up:1.7}
+:is(#title,#multi,#crown) .scrap > .p{position:relative;display:block;padding:var(--pad,14px 22px);isolation:isolate}
+:is(#title,#multi,#crown) .scrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
+:is(#title,#multi,#crown) .scrap .p > :not(canvas){mix-blend-mode:multiply}
+:is(#title,#multi,#crown) button.scrap:hover:not(.full),:is(#title,#multi,#crown) button.scrap:focus-visible{rotate:calc(var(--r,0deg) * .3);translate:4px -3px;scale:1.015;--up:1.7}
 /* hover, tap and focus (keyboard or a controller moving the focus) all ring the scrap in pencil, drawn on as you
    arrive; a press pushes it into the table */
-:is(#title,#multi) .pen{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);pointer-events:none;overflow:visible;z-index:1}
-:is(#title,#multi) .pen path{fill:none;stroke:#2b2724;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .32s ease-out}
-:is(#title,#multi) button.scrap:hover:not(.full):not([aria-busy=true]) .pen path,:is(#title,#multi) button.scrap:focus-visible .pen path,:is(#title,#multi) button.scrap:active:not(.full) .pen path,#multi .srv[aria-pressed=true] .pen path{stroke-dashoffset:0!important}
-:is(#title,#multi) button.scrap:active:not(.full):not([aria-busy=true]){translate:1px 2px;scale:.99;--up:.55;transition-duration:.06s}
+:is(#title,#multi,#crown) .pen{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);pointer-events:none;overflow:visible;z-index:1}
+:is(#title,#multi,#crown) .pen path{fill:none;stroke:#2b2724;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .32s ease-out}
+:is(#title,#multi,#crown) button.scrap:hover:not(.full):not([aria-busy=true]) .pen path,:is(#title,#multi,#crown) button.scrap:focus-visible .pen path,:is(#title,#multi,#crown) button.scrap:active:not(.full) .pen path,#multi .srv[aria-pressed=true] .pen path{stroke-dashoffset:0!important}
+:is(#title,#multi,#crown) button.scrap:active:not(.full):not([aria-busy=true]){translate:1px 2px;scale:.99;--up:.55;transition-duration:.06s}
 /* a finger leaves :hover behind on whatever it tapped: on a touch screen only focus and a press ring a scrap */
 @media (hover:none){
-  :is(#title,#multi) button.scrap:hover:not(:focus-visible):not(:active):not([aria-pressed=true]){rotate:var(--r,0deg);translate:none;scale:none;--up:1}
-  :is(#title,#multi) button.scrap:hover:not(:focus-visible):not(:active):not([aria-pressed=true]) .pen path{stroke-dashoffset:var(--L)!important}
-  :is(#title,#multi) button.scrap{-webkit-tap-highlight-color:transparent;touch-action:manipulation}}
-@media (prefers-reduced-motion:reduce){:is(#title,#multi) .scrap{transition:none}:is(#title,#multi) .scrap.drop{animation:none}:is(#title,#multi) .pen path{transition:none}}
+  :is(#title,#multi,#crown) button.scrap:hover:not(:focus-visible):not(:active):not([aria-pressed=true]){rotate:var(--r,0deg);translate:none;scale:none;--up:1}
+  :is(#title,#multi,#crown) button.scrap:hover:not(:focus-visible):not(:active):not([aria-pressed=true]) .pen path{stroke-dashoffset:var(--L)!important}
+  :is(#title,#multi,#crown) button.scrap{-webkit-tap-highlight-color:transparent;touch-action:manipulation}}
+@media (prefers-reduced-motion:reduce){:is(#title,#multi,#crown) .scrap{transition:none}:is(#title,#multi,#crown) .scrap.drop{animation:none}:is(#title,#multi,#crown) .pen path{transition:none}}
 :is(#title,#multi) .tape{position:absolute;z-index:2;width:62px;height:19px;top:-9px;left:var(--tx,40%);rotate:var(--tr,-6deg);pointer-events:none;
   background:linear-gradient(180deg,rgba(255,250,232,.28),transparent 45%,rgba(110,90,50,.1)),rgba(222,210,172,.66);
   clip-path:polygon(0 8%,4% 0,96% 4%,100% 14%,97% 30%,100% 47%,96% 63%,99% 81%,95% 100%,3% 94%,0 78%,4% 61%,1% 42%,5% 25%)}
-:is(#title,#multi) .lbl{font-family:"Jacques Francois",Georgia,serif;line-height:1.15;color:var(--pencil)}
+:is(#title,#multi,#crown) .lbl{font-family:"Jacques Francois",Georgia,serif;line-height:1.15;color:var(--pencil)}
 /* pencil, not print: everything written by hand is grainy where the lead skipped over the paper's tooth */
 #multi :is(.find input,.srv .n,.srv .tl svg,.srv .x,.line input,.wear .sw span svg,.pzs svg,.figure small),:is(#title,#multi) .pen{-webkit-mask-image:var(--graphite);mask-image:var(--graphite);-webkit-mask-size:140px 140px;mask-size:140px 140px}
 /* the papers are in the same dark as the map: a shade over everything, lifted where the flashlight is; away from it
@@ -168,7 +168,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
 #multi .srv .tl svg{width:46px;height:28px;overflow:visible}
 #multi .srv .lk{font-style:italic;font-size:14px;color:#6d5d4c}
 #multi .srv .pz{font-style:italic;font-size:17px;line-height:1;color:#7a2a20;white-space:nowrap;margin-right:4px}
-#multi .srv.full{cursor:default}#multi .srv.full canvas.paper{filter:brightness(.84) saturate(.75)}#multi .srv.full .p > :not(canvas){opacity:.8}
+#multi .srv.done .n{text-decoration:line-through;text-decoration-thickness:2px}#multi .srv.full{cursor:default}#multi .srv.full canvas.paper{filter:brightness(.84) saturate(.75)}#multi .srv.full .p > :not(canvas){opacity:.8}
 #multi .srv .x{position:absolute;left:16px;right:64px;width:calc(100% - 80px);top:18px;height:16px;pointer-events:none;overflow:visible}
 #multi .srv[aria-pressed=true]{translate:14px 0}
 #multi .srv[aria-pressed=true] .n{text-decoration:underline wavy rgba(158,39,29,.6) 1.5px;text-underline-offset:2px}
@@ -559,7 +559,9 @@ body.in .relay-return{display:none!important}
 .cr-paper::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at var(--px,40%) var(--py,90px),rgba(10,6,2,0) 0,rgba(10,6,2,.06) 70px,rgba(10,6,2,.55) 150px,rgba(8,5,2,.9) 240px,rgba(6,4,2,.95) 340px)}
 .cr-paper{background:var(--paper);color:#2d2a28;max-width:640px;margin:0 auto;padding:clamp(20px,4vw,46px) clamp(20px,5vw,56px);box-shadow:0 26px 60px #000,inset 0 0 60px rgba(120,90,40,.25);font-size:18px;line-height:1.55}
 .cr-paper p{margin:0 0 .8em}.cr-from{font-style:italic;color:#5a4a36}.cr-sig{text-align:right;font-style:italic}.cr-conf .cr-clear{font-size:20px}.cr-faded{height:46px;margin:6px 0 14px;background:repeating-linear-gradient(transparent 0 20px,rgba(90,70,40,.12) 20px 22px)}
-.cr-names{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.cr-mk{vertical-align:-3px}.cr-mk path{fill:none;stroke:#3a2c1e;stroke-width:2;stroke-linecap:round}
+/* the three names on one line (Ric, 2026-12-10: "It should be on one line"): the line shrinks to the paper, but not below
+   10px; only a paper too narrow for that (a phone) breaks it, and then between whole names */
+.cr-conf{container-type:inline-size}.cr-names{display:flex;flex-wrap:wrap;white-space:nowrap;gap:0 .4em;align-items:center;font-size:max(10px,min(1em,3.3cqi))}.cr-names .cr-mk{width:1em;height:1em;flex:none}.cr-mk{vertical-align:-3px}.cr-mk path{fill:none;stroke:#3a2c1e;stroke-width:2;stroke-linecap:round}
 /* Old paper (draw/aged.js; Ric, 2026-12-05: "age them up make them look more like real paper", "aged the longer your in
    the catacombs. Fully dirty at 3hrs"). The paper is a picture drawn for its size (canvas.aged-sheet, behind the words),
    torn and worn at its edge, so the box is clear and the shadow follows the paper's own outline. The ink soaks in
@@ -618,13 +620,88 @@ body.in .relay-return{display:none!important}
 .cr-p{font-size:22px;padding-bottom:6px}.cr-said{margin-top:1.2em!important;font-style:italic}.cr-cipher{max-width:900px}
 .cr-table{position:relative;height:min(70vh,560px);background:#3a2a1c radial-gradient(ellipse at 50% 40%,#5a432c,#2a1d12 75%);box-shadow:inset 0 0 50px #000;touch-action:none;overflow:hidden}.cr-target{position:absolute;right:6%;top:50%;transform:translateY(-50%);border:1px dashed rgba(233,223,200,.18)}
 .cr-piece{position:absolute;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}.cr-piece.set{filter:none}
-.cr-award{text-align:center;margin:30px auto 0}.cr-medal{width:min(320px,80%);margin:0 auto 14px;filter:drop-shadow(0 8px 0 #0008)}.cr-award.shim .cr-medal{animation:shim 2.4s infinite}@keyframes shim{50%{filter:brightness(1.2) drop-shadow(0 0 14px #c8974366)}}
+/* Out with the crown (draw/crown.js `award`; docs/mockups/catacombs/complete.html, Ric 2026-12-10): three pages, the
+   ways on are scraps. The middle page is the crown on the dark: its name in the title's blackletter ("Use blackletter"),
+   and for whoever earned it and never died, holy light turning behind it ("crasy holy light rotating from behind it"): two
+   fans of rays turning opposite ways, a hot core that breathes, a burst as the page opens. The last is the register, set
+   like the Cata Guide's printed pages (draw/guide.js: running head, rule with the red diamond, section head, dotted
+   leaders, the photograph held by black corners, its plate number, a folio), read by your light as every paper is. */
+.cr.award{display:flex;flex-direction:column;background:#000}.cr.award .cr-in{width:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center}
+.cr.award .cr-paper{width:100%;max-width:640px}
+.cr-way{margin:22px auto 4px}.cr-way .lbl{font-size:21px;color:var(--blue)}.cr-after{color:#9c917e;font-size:13px;margin:2px 0 0;text-align:center}
+.cr.cr-aw1{overflow:hidden}.cr.cr-aw1 .cr-in{flex:1;justify-content:center}
+.cr-solo{text-align:center;display:flex;flex-direction:column;justify-content:center;width:100%;color:#e6dccb}
+.cr-solo h2,.cr-solo p,.cr-solo .cr-way{position:relative;z-index:4;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000}
+.cr-solo .cr-way{margin-top:30px;align-self:center;--pad:16px 30px 14px 34px;text-shadow:none}.cr-solo .cr-way .lbl{font-size:27px}
+.cr-solo h2{font:400 clamp(40px,6vw,72px)/1 "UnifrakturMaguntia","Jacques Francois",serif;margin:0 0 10px;color:#efe3c8}
+.cr-solo p{margin:0;font-size:18px;color:#c9bca2}
+.cr-alone{display:block;width:min(520px,88%);margin:0 auto 26px}.cr-alone canvas{filter:drop-shadow(0 18px 26px #000)}
+.cr-halo{position:relative;display:block;width:min(520px,88%);margin:0 auto 26px;isolation:isolate}
+.cr-halo .cr-alone{width:100%;margin:0;position:relative;z-index:3}.cr-halo .cr-alone canvas{animation:glowgold 3.2s ease-in-out infinite}
+@keyframes glowgold{50%{filter:brightness(1.16) saturate(1.08) drop-shadow(0 18px 26px #000)}}
+.cr-ray,.cr-core{position:absolute;left:50%;top:46%;pointer-events:none;border-radius:50%;translate:-50% -50%}
+.cr-ray{width:230%;aspect-ratio:1;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 8%,rgba(0,0,0,.7) 28%,rgba(0,0,0,.22) 58%,transparent 92%);mask:radial-gradient(closest-side,#000 8%,rgba(0,0,0,.7) 28%,rgba(0,0,0,.22) 58%,transparent 92%)}
+.cr-ray.a{z-index:1;background:repeating-conic-gradient(from 0deg,rgba(255,186,60,.85) 0deg 3.5deg,rgba(255,170,40,0) 7deg 16deg,rgba(255,214,110,.6) 18deg 20deg,rgba(255,170,40,0) 22deg 30deg);animation:burst 1.8s cubic-bezier(.2,.8,.2,1) both,turn 46s linear infinite}
+.cr-ray.b{z-index:1;width:190%;background:repeating-conic-gradient(from 9deg,rgba(255,232,160,.7) 0deg 1.6deg,rgba(255,200,90,0) 4deg 23deg);animation:burst 2.4s .15s cubic-bezier(.2,.8,.2,1) both,turnback 29s linear infinite}
+.cr-ray.c{z-index:2;width:140%;background:repeating-conic-gradient(from 4deg,rgba(255,248,215,.75) 0deg .9deg,rgba(255,248,215,0) 2.5deg 12deg);animation:burst 1.4s .3s both,turn 17s linear infinite,flick 2.6s ease-in-out infinite}
+.cr-core{z-index:2;width:150%;aspect-ratio:1.5;background:radial-gradient(closest-side,rgba(255,252,230,1),rgba(255,210,100,.8) 34%,rgba(230,140,30,.3) 64%,transparent);mix-blend-mode:screen;animation:burst 1.2s both,breathe 3.2s ease-in-out infinite}
+@keyframes turn{to{rotate:360deg}}@keyframes turnback{to{rotate:-360deg}}@keyframes burst{from{opacity:0;scale:.2}to{opacity:1;scale:1}}@keyframes breathe{50%{scale:1.12;opacity:.8}}@keyframes flick{50%{opacity:.55}}
+@keyframes shim{50%{filter:brightness(1.25) drop-shadow(0 0 6px #e0b25a88)}}
+.cr-empty{display:block;width:min(420px,80%);margin:0 auto 26px;position:relative}.cr-empty canvas{opacity:.22;filter:grayscale(1) sepia(.4) brightness(.6)}
+.cr-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);border:3px double #c0392b;color:#e0584a;font-size:22px;line-height:1;letter-spacing:.22em;padding:8px 14px 6px 18px;text-transform:uppercase;white-space:nowrap}
+.cr-reg{text-align:center;position:relative}
+.cr-rh{display:flex;justify-content:space-between;margin:0 0 22px!important;padding-bottom:6px;border-bottom:1px solid rgba(80,60,40,.3);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#6b5c4b}
+.cr-reg h2{font-weight:400;font-size:clamp(30px,5.4vw,44px);margin:0;line-height:1;letter-spacing:.02em;color:#2b2622}
+.cr-sub{margin:6px 0 0!important;font-style:italic;font-size:15px;color:#3d3128}
+.cr-rule{display:block;width:44%;height:1px;margin:16px auto 22px;background:linear-gradient(90deg,transparent,#5a4838 20%,#5a4838 80%,transparent);position:relative}
+.cr-rule::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:#8a2c20}
+.cr-sec{margin:0 0 8px!important;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#5a4838;text-align:left}.cr-sec b{font-weight:400;color:#8a2c20;margin-right:1.2em}
+.cr-folio{position:absolute;bottom:14px;right:22px;font-size:13px;color:#5a4838}
+.cr-list{list-style:none;margin:0 auto;padding:0;text-align:left;max-width:540px}
+.cr-list li{display:grid;grid-template-columns:66px auto 1fr auto;gap:0 8px;align-items:baseline;padding:7px 0 6px}
+.cr-ld{border-bottom:1.5px dotted rgba(60,45,30,.55);transform:translateY(-.25em)}
+.cr-mini{width:46px;grid-row:span 2;align-self:center;justify-self:center;mix-blend-mode:normal!important}.cr-mini.still canvas{filter:saturate(.75) brightness(.92)}.cr-mini.shim canvas{animation:shim 2.4s infinite}
+/* the stamp is as wide as its word (Ric, 2026-12-10: "present still doesnt fit in the box") */
+.cr-mini.none{width:max-content;padding:2px 4px 1px 5px;border:2px double rgba(142,26,18,.7);color:#8e1a12;font-size:11px;line-height:1.2;letter-spacing:.06em;transform:rotate(-6deg);text-transform:uppercase}
+.cr-who{font:30px/1 var(--ha);color:#24325a}.cr-list li.me .cr-who{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.cr-fate{font-size:14px;font-style:italic;color:#5a4330;text-align:right;white-space:nowrap}.cr-fate.dead{color:#8a2c20}
+.cr-did{grid-column:2/5;font-size:14.5px;line-height:1.35;color:#4a3422}
+.cr-gone{font-size:14px;color:#5a4330;font-style:italic;margin:12px 0 0!important}.cr-gone .cr-who{font-size:24px;font-style:normal;text-decoration-thickness:1.5px}
+.cr-time{margin:18px 0 0!important;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#5a4838}.cr-time span{white-space:nowrap}
+.cr-sub,.cr-got,.cr-gotwhy,.cr-gone,.cr-keep,.cr-did{text-wrap:pretty}
+.cr-wear{display:grid;grid-template-columns:minmax(150px,40%) 1fr;gap:18px 26px;align-items:center;text-align:left;max-width:540px;margin:26px auto 0}
+.cr-fig{margin:0;transform:rotate(-2.2deg);display:flex;flex-direction:column;align-items:center}
+.cr-print{position:relative;width:100%;aspect-ratio:1;background:#ece4d0;padding:7%;box-shadow:0 1px 1px rgba(40,25,10,.4),0 4px 10px rgba(40,25,10,.28)}
+.cr-shot{position:relative;width:100%;height:100%;overflow:hidden;background:#140f0a}
+.cr-shot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.cr-shot canvas.film{filter:sepia(.55) saturate(.8) contrast(1.06)}
+.cr-shot::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,transparent 30%,rgba(10,6,2,.55) 78%);pointer-events:none}
+.cr-pc{position:absolute;width:13%;aspect-ratio:1;background:linear-gradient(135deg,#1d1a17 0 50%,transparent 50%)}
+.cr-pc.tl{left:-3%;top:-3%}.cr-pc.tr{right:-3%;top:-3%;transform:rotate(90deg)}.cr-pc.br{right:-3%;bottom:-3%;transform:rotate(180deg)}.cr-pc.bl{left:-3%;bottom:-3%;transform:rotate(270deg)}
+.cr-fig figcaption{margin-top:12px;font-style:italic;font-size:13px;color:#3d3128;text-align:center}
+.cr-got{margin:0 0 10px!important;font-style:italic;font-size:21px;line-height:1.3;color:#8a2c20}.cr-gotwhy{margin:0!important;font-size:15.5px;line-height:1.5}
+.cr-keep{grid-column:1/-1;margin:4px 0 0!important;padding-top:12px;border-top:1px solid rgba(80,60,40,.3);font-size:14.5px;line-height:1.5}
+.cr-keep b{font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;color:#8a2c20;margin-right:.4em}.cr-keep a{color:#24325a}
+/* on a phone (Ric, 2026-12-10: "on phone on the list can we clean it up a bit pay special attention to it") */
+@container (max-width:560px){
+  .cr.award .cr-paper{font-size:16px;padding:26px 18px 34px}
+  .cr-rh,.cr-sec{font-size:11px;letter-spacing:.1em}.cr-sec b{margin-right:.7em}.cr-rh{margin-bottom:18px!important}
+  .cr-reg h2{font-size:30px;white-space:nowrap}.cr-sub{font-size:14px;line-height:1.4}.cr-rule{margin:12px auto 18px}
+  .cr-list li{grid-template-columns:62px auto 1fr auto;gap:0 7px;padding:9px 0 8px;border-bottom:1px solid rgba(80,60,40,.16)}.cr-list li:last-child{border-bottom:0}
+  .cr-mini{width:40px}.cr-mini.none{letter-spacing:.02em;padding:1px 3px 0 4px}
+  .cr-who{font-size:25px}.cr-fate{font-size:12.5px}.cr-did{font-size:13px;font-style:italic;color:#5a4330;margin-top:1px}
+  .cr-gone{text-align:left;font-size:13px;line-height:1.4;padding-left:69px;margin-top:8px!important}.cr-gone .cr-who{font-size:21px}
+  .cr-time{font-size:11px;letter-spacing:.1em;line-height:1.8}
+  .cr-wear{grid-template-columns:1fr;justify-items:center;text-align:center;gap:16px;margin-top:24px}
+  .cr-fig{width:min(66%,220px)}.cr-fig figcaption{white-space:nowrap}
+  .cr-got{font-size:19px;margin-bottom:8px!important}.cr-gotwhy{font-size:14.5px;max-width:30ch;margin:0 auto!important}
+  .cr-keep{text-align:left;font-size:13.5px}.cr-folio{bottom:10px;right:16px}
+}
 .cr-pic{display:block}.cr-pic canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.cr-prize-art{width:160px;max-width:70%;margin:2px auto 8px;filter:drop-shadow(0 4px 0 #3920064d)}.cr.treasure .cr-in{text-align:center;max-width:700px}.cr-treasure{width:min(480px,88%);margin:0 auto 20px;filter:drop-shadow(0 10px 0 #000a)}.pp-pic img{width:100%;height:auto;image-rendering:auto;display:block}
 /* the ground shaking as the bone wall grinds open (crown.js setSkull): `translate` rides over the view's own transform */
 body.rumble #c,body.rumble #o{animation:rumble 1.5s linear}@keyframes rumble{0%,100%{translate:0 0}10%{translate:-5px 2px}20%{translate:4px -3px}30%{translate:-4px -2px}40%{translate:5px 3px}50%{translate:-3px 1px}60%{translate:3px -2px}70%{translate:-2px 2px}80%{translate:2px -1px}90%{translate:-1px 1px}}
 /* the bone wall: the skull wall's own art, seven across, sized to the screen, the gap a hole you press */
 .cr.bonewall{display:grid;place-items:center}.bonewall .cr-bones{--c:min(72px,12vw);background-size:calc(var(--c)*6) calc(var(--c)*7.5)}.bonewall .cr-row{grid-template-columns:repeat(7,var(--c));height:calc(var(--c)*1.5)}.bonewall .cr-skull{width:var(--c);height:calc(var(--c)*1.5);min-height:0;cursor:default}.bonewall .cr-gap{cursor:pointer}.bonewall .cr-gap.in::before{background:#000;box-shadow:inset 0 0 18px #000,0 0 10px #000}.bonewall .cr-gap:hover::before{box-shadow:inset 0 0 18px #000,0 0 14px #f4d79022}
-@media (prefers-reduced-motion:reduce){.cr-award.shim .cr-medal,.cr-bones.shake,body.rumble #c,body.rumble #o{animation:none}}
+@media (prefers-reduced-motion:reduce){.cr-mini.shim canvas,.cr-halo .cr-alone canvas,.cr-ray,.cr-core,.cr-bones.shake,body.rumble #c,body.rumble #o{animation:none}}
 .pp-low{position:absolute;left:0;top:0;width:1290px;height:930px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.pp-lay{position:absolute;inset:0;pointer-events:none}.pp-g{position:absolute;opacity:.62;pointer-events:auto;cursor:grab;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.5);outline:2px solid rgba(232,196,120,.9);animation:pp-g-flash 1.8s ease-in-out infinite}.pp-g.held{animation:none}@keyframes pp-g-flash{0%,100%{opacity:.92}50%{opacity:.22}}
 .pp-rot{position:absolute;pointer-events:auto;background:rgba(16,13,9,.85);border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer;transform:scale(var(--k,1));transform-origin:0 0}.pp-x{position:absolute;width:34px;height:34px;margin:-17px;transform:scale(var(--k,1))}.pp-x path{stroke:#9a1f16;stroke-width:3.4;fill:none;stroke-linecap:round}.pp-inn{position:absolute;pointer-events:none;transform:scale(var(--k,1));transform-origin:0 0}.pp-inn svg{position:absolute;width:26px;height:26px;left:-13px;top:-13px;overflow:visible}.pp-inn path{stroke:#221d19;stroke-width:3.2;fill:none;stroke-linecap:round}.pp-inn span{position:absolute;left:15px;top:-26px;white-space:nowrap;font:italic 18px "Jacques Francois",Georgia,serif;color:#221d19;text-shadow:0 0 3px #e8dcc0,0 0 3px #e8dcc0,0 0 6px #e8dcc0}
 #sset .note a{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
@@ -724,7 +801,7 @@ body.reading #papers{left:46vw}body.reading .pp-bag{width:min(600px,50vw,calc(10
 .nb-page.mine h3{font-weight:400;font-style:italic;font-size:max(13px,3.4cqi);margin:0 0 .2em;color:#4a3f36}
 .nb-page.mine textarea{flex:1;width:100%;min-height:0;border:0;outline:0;resize:none;background:none;color:#2d2a28;padding:0 2cqi;font:italic max(14px,3.6cqi)/var(--rule) "Jacques Francois",Georgia,serif;margin-top:calc(var(--rule) * .1);box-shadow:none}
 /* a paper taped in: the game's own (crown.js draws it), small, with no light of its own (the pack's dark is over it) */
-.pp-nb .cr-paper{max-width:none;width:100%;margin:0;padding:6cqi 6.5cqi;font-size:max(11px,2.75cqi);line-height:1.42;box-shadow:none;transform:rotate(var(--r,0deg));translate:var(--dx,0) var(--dy,0);filter:drop-shadow(0 2px 3px rgba(40,25,10,.35));flex:none}
+.pp-nb .cr-paper{max-width:none;width:100%;margin:0;padding:6cqi 6.5cqi;font-size:max(11px,2.75cqi);line-height:1.42;box-shadow:none;transform:rotate(var(--r,0deg));translate:var(--dx,0) 0;margin-top:max(0%,var(--dy,0%));margin-bottom:max(0%,calc(-1 * var(--dy,0%)));filter:drop-shadow(0 2px 3px rgba(40,25,10,.35));flex:none}
 .pp-nb .cr-paper::after{content:none}
 .pp-nb .cr-paper.aged>canvas.aged-sheet{filter:none}
 .pp-nb .cr-paper p{margin:0 0 .65em}
@@ -782,7 +859,7 @@ body.reading #papers{left:46vw}body.reading .pp-bag{width:min(600px,50vw,calc(10
   background:var(--wear,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"),var(--c,#ddd1b4);background-blend-mode:multiply;box-shadow:inset 10px 0 9px -6px rgba(40,25,10,.5),inset -1px 0 0 rgba(255,255,255,.25);transform:translateX(0);transition:transform .25s,filter .2s;filter:saturate(.78) sepia(.1)}
 .nb-tab.new{transform:translateX(14px)}.nb-tab:hover,.nb-tab:focus-visible{transform:translateX(5px);outline:none;filter:brightness(1.06) saturate(.78) sepia(.1)}.nb-tab.new:hover,.nb-tab.new:focus-visible{transform:translateX(18px)}
 .nb-tab[aria-current=true]{filter:brightness(1.12) saturate(.78) sepia(.1);box-shadow:inset 10px 0 9px -6px rgba(40,25,10,.25)}
-.nb-tab[aria-current=true]::before{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(45,42,40,.55)}
+/* no dot on the open page's tab (Ric, 2026-12-10: it read as "not read yet" and never went away); it is only brighter */
 .nb-tab:focus-visible{box-shadow:inset 0 0 0 2px #24304e}.nb-tab.held::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:5px;background:#8c1d1a}
 /* a narrow screen: one page at a time; held, the two are stacked */
 .nb-book.one{--tabw:98px;width:min(calc(100% - var(--tabw) + 14px),calc((100dvh - 210px) * .72))}.nb-book.one .nb-tab{font-size:12px;padding:0 4px 0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1173,7 +1250,15 @@ papers = CatacombsPapers($("papers"), world, M.sheet, { cups: () => set.cups,
   crownLine: (id, x, y, q, done) => act("line", [id, x, y, q], done),
   enter: id => { if (busy) return; cut(() => { papers.open(null); act("down", [id]); go("play"); view.snap(); wasOff = false; say("You climb down. It's a long way.", 3.5); }); } });
 /* The King's Crown's screens (draw/crown.js). `afterCrown` is what happens when the one showing is put away. */
-let afterCrown = null, awarded = false;
+let afterCrown = null, awarded = false, ending = false;
+/* Out with the crown, the award's last page ends the game (Ric, 2026-12-10: "End the game"; "Back to the title, for
+   everybody"): out of the server (a host closes it), a world of your own again, and the title. A server that went while
+   you were reading the award (`left`) waited for this. */
+function endGame() {
+  ending = true; try { if (net && net.role === "host") net.close(); else if (net && net.role === "guest") net.leave(); } finally { ending = false; }
+  const f = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.load(f.save()); world.me = world.players[0]; awarded = false;
+  papers.open(null); $("over").classList.remove("on"); $("end").hidden = true; go("title");
+}
 /* where your light is on the crown's papers: the pointer, or the last place a finger touched, put on every paper there
    is each time it moves, the screen scrolls or a paper is drawn again (the screens redraw by innerHTML) */
 let shineAt = null, shineRaf = 0;
@@ -1221,7 +1306,7 @@ function crownThing(t) {
 }
 /* In a server, before going in. The server is after one prize, chosen by whoever made it (Ric, 2026-12-10: "When making
    the server. They should choose which item they are chasing"): its host leads it and everybody else aids, so there is no
-   prize screen (draw/crown.js `prizes` stays for nobody to open). On the crown for the first time, the archivist's letter,
+   prize screen (draw/crown.js `prizes` stays for nobody to open). On the crown for the first time, Garnier's letter,
    then the way in (Screen 3); Back is the server's page again. */
 function prizeMenu(ask) {
   go("prize"); afterCrown = () => { go("multi"); paintMulti(); };
@@ -1310,13 +1395,18 @@ net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, 
   /* A background tab: the server's steps go on (a guest's too, or it would fall behind), with nobody's hands on the
      keys, and only what happened to you is kept for when you look again. */
   pump: dt => { advance(dt, { mx: 0, my: 0, look: null, busy: false }); const me = world.me.id, keep = world.events.filter(e => e.who === me && e.type !== "step" && e.type !== "sound"); world.events.length = 0; world.events.push(...keep); },
-  joined: () => { act("dress", [dress]); act("rename", [you]); trying = false; if (state === "multi") { setGo("In ✓", true); note(`In “${joining ? joining.title : "their server"}” as ${you || "Nobody"}. Lighting your torch…`, [], true); } paintMulti(); if (state === "multi") cut(() => prizeMenu()); },
+  joined: () => { act("dress", [looks()]); act("rename", [you]); trying = false; if (state === "multi") { setGo("In ✓", true); note(`In “${joining ? joining.title : "their server"}” as ${you || "Nobody"}. Lighting your torch…`, [], true); } paintMulti(); if (state === "multi") cut(() => prizeMenu()); },
   rooms: r => { rooms = r; if (state === "multi" && mview === "list") paintList(); if (state === "title") paintNow(); },   // the list, or null when it can't be reached
   say: (t, bad) => { if (!$("mform").hidden) note(t, [], !bad); else { listNote = t; paintList(); } },
   /* Out of somebody's server, by choice or not: back to a world of your own, at the list, saying why. */
-  left: (why, code) => { const f = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.load(f.save()); world.me = world.players[0]; papers.open(null); $("over").classList.remove("on"); $("end").hidden = true; if (state !== "multi") { go("multi"); code = "out"; } mleft(why, code); } }) : null;
+  left: (why, code) => { if (ending || screens.showing === "award") return;   // out with the crown: the award stays up, and its last page takes you to the title (`endGame`)
+    const f = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.load(f.save()); world.me = world.players[0]; papers.open(null); $("over").classList.remove("on"); $("end").hidden = true; if (state !== "multi") { go("multi"); code = "out"; } mleft(why, code); } }) : null;
 /* What you wear in a server: chosen here before going in, kept in this browser, and put on (the `dress` action) the moment
    you are in one, so everybody sees it. Alone, he wears what he always did. */
+/* The King's Crown, worn (Ric, 2026-12-10): earned on the award, kept in this browser as `catacombs:crown`, 1 still or 2
+   shimmering, the best one kept. Sent with your colours as their fourth number (core.js `dress`), so everybody sees it. */
+const wornCrown = () => { try { const v = +localStorage.getItem("catacombs:crown"); return v === 1 || v === 2 ? v : 0; } catch (e) { return 0; } };
+const looks = () => wornCrown() ? [...dress, wornCrown()] : dress;
 let dress = [0, 0, 0]; try { const d = JSON.parse(localStorage.getItem("catacombs:dress")); if (Array.isArray(d) && d.length === 3 && d.every(n => Number.isInteger(n) && n >= 0 && n < world.RULES.looks)) dress = d; } catch (e) {}
 /* The name you go by in a server, kept in this browser beside what you wear (Ric, 2026-12-02). */
 let you = ""; try { you = (localStorage.getItem("catacombs:name") || "").slice(0, 12); } catch (e) {}
@@ -1333,17 +1423,19 @@ const PRIZE = () => (world.crown && world.crown.PRIZES) || (self.CatacombsCrown 
 const prizeOf = id => PRIZE().find(z => z.id === id) || null;
 const shortOf = z => z ? "the " + z.name.split(" ").pop() : "";   // "The King's Crown" → "the Crown"
 const full = s => s.players >= (s.max || MAXP);
+/* finished: the crown was lifted, and nobody can join (Ric, 2026-12-10; servers-scraps.html). Shown like a full one, struck. */
+const noRoom = s => full(s) || !!s.done, says = s => s.done ? "finished" : full(s) ? "full" : s.players + " of " + (s.max || MAXP);
 const hash = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 /* most people first (you came to play with somebody), locked ones after, full ones last */
-const order = (x, y) => full(x) - full(y) || !!x.locked - !!y.locked || y.players - x.players || String(x.title).localeCompare(String(y.title));
+const order = (x, y) => noRoom(x) - noRoom(y) || !!x.locked - !!y.locked || y.players - x.players || String(x.title).localeCompare(String(y.title));
 /* go down with anyone: into the busiest open server without a password */
-const anyone = () => (rooms || []).filter(s => !full(s) && !s.locked).sort(order)[0];
+const anyone = () => (rooms || []).filter(s => !noRoom(s) && !s.locked).sort(order)[0];
 function scrapFor(s, i) {
-  const k = [s.title, s.host, s.players, s.max, s.locked, s.prize].join("|"), had = made.get(s.id); if (had && had._k === k) { had._s = s; return had; }
-  const h = hash(s.id), f = full(s), z = prizeOf(s.prize), b = document.createElement("button"), many = (rooms || []).length > MANY;
-  b.className = `scrap srv${f ? " full" : ""}`; b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg`;
-  b.setAttribute("aria-label", `${s.title || "A server"}, ${s.host || "somebody"}'s${z ? ", after " + z.name : ""}, ${f ? "full" : s.players + " of " + (s.max || MAXP)}${s.locked ? ", locked" : ""}`);
-  b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}${s.locked ? '<span class="lk">locked</span>' : ""}${Scr.tally(s.players, 7 + h % 97)}<span class="cnt">${f ? "full" : s.players + " of " + (s.max || MAXP)}</span></span><span class="by"><span></span><span class="of"> · ${f ? "full" : s.players + " of " + (s.max || MAXP)}</span></span>${f ? `<svg class="x" viewBox="0 0 300 16" preserveAspectRatio="none" style="color:#2b2724">${Scr.stroke(0, 11, 300, 5, 99 + h % 50, 2)}</svg>` : ""}</span>`;
+  const k = [s.title, s.host, s.players, s.max, s.locked, s.prize, s.done].join("|"), had = made.get(s.id); if (had && had._k === k) { had._s = s; return had; }
+  const h = hash(s.id), f = noRoom(s), z = prizeOf(s.prize), b = document.createElement("button"), many = (rooms || []).length > MANY;
+  b.className = `scrap srv${f ? " full" : ""}${s.done ? " done" : ""}`; b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg`;
+  b.setAttribute("aria-label", `${s.title || "A server"}, ${s.host || "somebody"}'s${z ? ", after " + z.name : ""}, ${s.done ? "already finished, the crown was lifted" : says(s)}${s.locked ? ", locked" : ""}`);
+  b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}${s.locked ? '<span class="lk">locked</span>' : ""}${Scr.tally(s.players, 7 + h % 97)}<span class="cnt">${says(s)}</span></span><span class="by"><span></span><span class="of"> · ${says(s)}</span></span>${f ? `<svg class="x" viewBox="0 0 300 16" preserveAspectRatio="none" style="color:#2b2724">${Scr.stroke(0, 11, 300, 5, 99 + h % 50, 2)}</svg>` : ""}</span>`;
   b.querySelector(".n").textContent = s.title || "A server"; b.querySelector(".by span").textContent = (s.host || "Somebody") + "'s";
   if (f) b.setAttribute("aria-disabled", "true"); else b.onclick = () => pickServer(b._s);
   b.classList.add("drop"); b.style.setProperty("--i", Math.min(i, 10) + 1); b._k = k; b._s = s;
@@ -1360,14 +1452,14 @@ function paintList() {
   const L = $("servers"), all = rooms || [], many = all.length > MANY, q = query.trim().toLowerCase();
   $("mtools").hidden = !many; L.classList.toggle("many", many);
   const shown = all.filter(s => !q || [s.title, s.host, (prizeOf(s.prize) || {}).name].some(t => String(t || "").toLowerCase().includes(q))).sort(order);
-  const open = shown.filter(s => !full(s)), fulls = shown.filter(full), fold = fulls.length > 2 && !showFull;
+  const open = shown.filter(s => !noRoom(s)), fulls = shown.filter(noRoom), fold = fulls.length > 2 && !showFull;
   const kids = []; if (listNote) kids.push(sayScrap(listNote, 3));
   kids.push(...open.map(scrapFor));
-  if (fold) kids.push(sayScrap(`+ ${fulls.length} full`, 90 + fulls.length, () => { showFull = true; paintList(); const b = made.get(fulls[0].id); if (b) b.focus(); }));
+  if (fold) kids.push(sayScrap(`+ ${fulls.length} ${fulls.some(x => x.done) ? "full or finished" : "full"}`, 90 + fulls.length, () => { showFull = true; paintList(); const b = made.get(fulls[0].id); if (b) b.focus(); }));
   else kids.push(...fulls.map((s, i) => scrapFor(s, open.length + i)));
   if (all.length && !shown.length) kids.push(sayScrap(`Nobody called “${query.trim()}”.`, 8));
-  const room = all.filter(s => !full(s)).length;
-  $("mstatus").innerHTML = !rooms ? "Can't reach the list just now.<small>It keeps trying every few seconds.</small>" : !all.length ? "Nobody's down there yet." : `${all.length} server${all.length > 1 ? "s" : ""}<small>${room ? `${room} with room` : "all full"}</small>`;
+  const room = all.filter(s => !noRoom(s)).length;
+  $("mstatus").innerHTML = !rooms ? "Can't reach the list just now.<small>It keeps trying every few seconds.</small>" : !all.length ? "Nobody's down there yet." : `${all.length} server${all.length > 1 ? "s" : ""}<small>${room ? `${room} with room` : "none with room"}</small>`;
   const had = document.activeElement; L.replaceChildren(...kids); for (const k of kids) Scr.lay(k);
   if (had && kids.includes(had) && document.activeElement !== had) had.focus({ preventScroll: true });   // the list keeps itself up to date: never under your finger
   listEls = kids.filter(k => k.tagName === "BUTTON");
@@ -1410,7 +1502,7 @@ function mgo() {
   if (trying || $("mgo").getAttribute("aria-busy") === "true") return;
   if (net.role) return goIn();
   if (mview === "new") {
-    trying = true; setGo("Opening…", true); note(""); act("dress", [dress]); act("rename", [you]); net.look(false);
+    trying = true; setGo("Opening…", true); note(""); act("dress", [looks()]); act("rename", [you]); net.look(false);
     net.create($("mname").value, $("mpass").value, chase).then(() => { trying = false; $("mpass").value = "";
       if (net.role !== "host") { setGo("Open it →", false); return; }
       const c = world.crown; if (c && c.on(world.me) !== chase) act("prize", [chase, "lead"]);   // the server's prize is the one its host leads
@@ -1444,7 +1536,7 @@ function mleft(why, code) {
   if (code === "out" || state !== "multi" || mview !== "join") { mview = "list"; picked = null; listNote = why; if (state === "multi") showPage("list"); net.look(true); paintList(); return; }
   setGo("Go down →", false); $("mgo").hidden = false;
   if (code === "pass") { note(why); $("mjpass").select(); $("mjpass").focus(); return; }
-  if (code === "full") { if (s) made.delete(s.id); $("mgo").hidden = true; note(why, [["Go down with anyone →", otherServer], ["← Other servers", toList]]); return; }
+  if (code === "full" || code === "done") { if (s) made.delete(s.id); $("mgo").hidden = true; note(why, [["Go down with anyone →", otherServer], ["← Other servers", toList]]); return; }
   note(`${why} Your name and look are kept.`, [["← Servers", toList]]); setGo("Try again →", false);
 }
 /* what the server chases: the prizes that can be played, the one chosen ringed; the rest in one quiet line */
@@ -1470,7 +1562,7 @@ function paintDress() {
     const i = +sw.dataset.d, f = document.activeElement && sw.contains(document.activeElement); sw.textContent = "";
     W[parts[i]].forEach(([name, c], k) => { const w = document.createElement("span"), b = document.createElement("button"); b.type = "button";
       b.style.setProperty("--c", `rgb(${c[1].join(",")})`); b.setAttribute("aria-label", `${names[i]}: ${name}`); b.title = name; b.setAttribute("aria-pressed", k === dress[i] ? "true" : "false");
-      b.onclick = () => { dress[i] = k; try { localStorage.setItem("catacombs:dress", JSON.stringify(dress)); } catch (e) {} if (net && net.role) act("dress", [dress]); paintDress(); sw.children[k].firstChild.focus(); };
+      b.onclick = () => { dress[i] = k; try { localStorage.setItem("catacombs:dress", JSON.stringify(dress)); } catch (e) {} if (net && net.role) act("dress", [looks()]); paintDress(); sw.children[k].firstChild.focus(); };
       w.append(b); if (k === dress[i]) w.insertAdjacentHTML("beforeend", Scr.ring(3 + i * 17 + k)); sw.append(w); });
     if (f) sw.children[dress[i]].firstChild.focus(); $("mv" + i).textContent = W[parts[i]][dress[i]][0];
   });
@@ -1481,7 +1573,7 @@ function paintDress() {
    way. Drawn only; the preview stands on its own, whatever the last player was doing. */
 function paintMan() {
   if (!self.CatacombsPerson) return; manPaint = manPaint || self.CatacombsPerson.Painter(); const a = mlook;
-  const pic = manPaint.person({ dress, look: a, body: a, face: a, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, hp: 1, lit: true, hold: "torch" }, world.RULES, 0, 1);
+  const pic = manPaint.person({ dress: looks(), look: a, body: a, face: a, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, hp: 1, lit: true, hold: "torch" }, world.RULES, 0, 1);
   const c = $("mman").getContext("2d"); c.clearRect(0, 0, 30, 30); c.drawImage(pic, 13, 13, 30, 30, 0, 0, 30, 30);
 }
 /* the light: the pointer, the controller's cursor, or whatever was just tabbed to */
@@ -2178,8 +2270,12 @@ function frame(now) {
     else if (e.type === "fitted") buttons();
   }
   paintPadCursor(); papers.tick(dt, world.me, cursor.on ? cursor : null); monsters(dt); paintPadGuide();
-  // the crown is out: everybody on it gets the archivist's last letter and the award (Settled 2026-12-02)
-  { const won = world.crown && world.crown.state.won; if (!won) awarded = false; else if (!awarded && won.all.includes(world.me.id) && !screens.showing && ["play", "choose", "prize"].includes(state)) { awarded = true; const was = state === "prize" ? afterCrown : null; afterCrown = was; if (papers.showing && state !== "choose") papers.open(null); screens.show("award", won); } }
+  // the crown is out: everybody on it gets Garnier's last letter and the award (Settled 2026-12-02)
+  { const won = world.crown && world.crown.state.won; if (!won) awarded = false; else if (!awarded && (won.team || won.all).includes(world.me.id) && !screens.showing && ["play", "choose", "prize"].includes(state)) { awarded = true; afterCrown = endGame; if (papers.showing) papers.open(null);
+    /* everybody still on the server reads it; whoever earned it (crown.js `saw`: near a lock, still here) keeps it, and it
+       shimmers if they never died that game. The best one is kept. */
+    const cr = world.crown.state; if ((won.earned || won.all).includes(world.me.id)) { const v = cr.fell && cr.fell[world.me.id] != null ? 1 : 2; if (v > wornCrown()) { try { localStorage.setItem("catacombs:crown", String(v)); } catch (e) {} if (net && net.role) act("dress", [looks()]); } }
+    screens.show("award", won); } }
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
   const audible = ["play", "pause"].includes(state) && !world.me.out;
   // out with the crown, the award screen has its own music (docs/MUSIC.md 4), even though the surface is silent

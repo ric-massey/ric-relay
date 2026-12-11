@@ -105,7 +105,8 @@
         if (dripAt == null) dripAt = time;
         const gap = (wet ? 25 : 60) + (Math.floor(dripAt) * 7 % (wet ? 11 : 31));
         if (time - dripAt >= gap) { audio.play("water-drips", null, null, p.level, wet ? .7 : .25); dripAt = time; }
-        if (p.climb) local("shaft-air", .6);
+        // the shaft's air only on the way up: going down, the rungs are enough (Ric, 2026-12-10: "Remove the sliding sound of going down")
+        if (p.climb && !p.climbDown) local("shaft-air", .6);
         if ((p.crawl || p.squeeze) && p.speed > .03) local("crawl-drag", .6);
         // the pack on your back while you walk or run, very quiet; running water where the floor is water
         else if (p.speed > .9 && !p.climb) local(p.speed > 2 ? "pack-run" : "pack-walk", .8);

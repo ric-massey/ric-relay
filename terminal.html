@@ -1172,6 +1172,12 @@ type Sydney's cat's name for a surprise!</div>
         setTimeout(() => goTo("catacombs/index.html?debug"), 650);
         return "lifting the cover ...\ndebug on: everyone near you gets a number.";
       },
+      // Every Catacombs mockup on one page (docs/mockups/catacombs/index.html). Unlisted like
+      // catacombsdebug (Ric, 2026-12-10: "hidden in my website unless you type catmockups").
+      catmockups: () => {
+        setTimeout(() => goTo("docs/mockups/catacombs/index.html"), 650);
+        return "unrolling the drawings ...\nCatacombs mockups: every sketch before it went down.";
+      },
       // The private visitor counter. Unlisted like listen — the numbers are
       // behind the site password; anybody typing this just gets a sign-in box.
       visitors: () => {

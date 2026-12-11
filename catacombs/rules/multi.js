@@ -235,11 +235,15 @@
     /* ---- hosting ---- */
     let room = "", pass = "";   // the password is sent with every beat, as KONDRITE does; the service keeps only a hash
     const handlers = { onOpen: l => { if (M.H) { M.H.add(l); o.changed(); } }, onMessage: (m, l) => { if (m && m.t === "v") return voiceIn(l, m); if (M.H) M.H.receive(l, m); }, onClose: l => { if (M.H) { M.H.drop(l); o.changed(); } } };
+    /* Once the crown is lifted nobody can join (Ric, 2026-12-10: "you cant join once the [crown] is lifted it should just
+       say that it was already finished"): the list shows it finished and the service turns joins away. */
+    const over = () => { const c = o.world().crown; return !!(c && c.state && c.state.taken); };
     async function hostBeat() {
       if (M.role !== "host" || !room) return; let d;
-      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", prize: M.prize, players: M.H.people(), max: MAX, listed: true }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
+      try { const r = await post("/room/" + room + "/host", { key: hostKey, name: M.you, title: M.title, pass, mode: "catacombs", prize: M.prize, players: M.H.people(), max: MAX, listed: true, done: over() }); d = await r.json(); if (!r.ok) { if (r.status === 429 || r.status >= 500) return; return say(d.error || "The list turned the server down.", true); } }
       catch (e) { return say("Can't reach the list, so nobody can see your server just now.", true); }
       for (const j of d.joins || []) {
+        if (over()) continue;   // nobody comes into a game whose crown is out (the list says "finished")
         if (N.host.links.filter(l => !l.dead).length >= MAX - 1) continue;   // the list keeps links that have gone, so count only the live ones
         try { await iceReady(); const made = await N.host.answer(j.offer, handlers); await post("/room/" + room + "/answer", { key: hostKey, id: j.id, answer: made.code }); } catch (e) {}
       }
@@ -276,11 +280,11 @@
         await iceReady(); const w = o.world();
         M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => o.joined(pid), drift: () => {} }); M.role = "guest";
         const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (m && m.t === "v") { if (o.voice && Number.isInteger(m.f)) o.voice(m.f, m.d); return; } if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
-        const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw d.error === "wrong password" ? fail("That isn't their password. Check with whoever made it.", "pass") : r.status === 429 ? fail("Too many wrong passwords. Wait a minute and try again.", "pass") : fail(d.error === "no such room" ? "That server has closed." : d.error || "That server didn't answer.", "lost");
+        const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw d.error === "finished" ? fail(`“${s.title}” is already finished: the crown was lifted.`, "done") : d.error === "wrong password" ? fail("That isn't their password. Check with whoever made it.", "pass") : r.status === 429 ? fail("Too many wrong passwords. Wait a minute and try again.", "pass") : fail(d.error === "no such room" ? "That server has closed." : d.error || "That server didn't answer.", "lost");
         for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw fail(g.error || "That server went away.", "lost"); }
         /* nobody answered: a host turns away anybody past five, so look again at whether it filled up meanwhile */
         let now = null; try { now = ((await (await get("/rooms")).json()).rooms || []).find(x => x.id === s.id); } catch (e) {}
-        throw now && now.players >= now.max ? fail(`“${s.title}” filled up while you were getting ready.`, "full") : fail("That server isn't answering. They may have closed it.", "lost");
+        throw now && now.done ? fail(`“${s.title}” is already finished: the crown was lifted while you were getting ready.`, "done") : now && now.players >= now.max ? fail(`“${s.title}” filled up while you were getting ready.`, "full") : fail("That server isn't answering. They may have closed it.", "lost");
       } catch (e) { gone(e.message || "That didn't work.", e.code || "lost"); }
     }
     M.join = join;

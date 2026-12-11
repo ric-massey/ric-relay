@@ -132,7 +132,7 @@ listening, and checks each of the seven). The new sounds are ElevenLabs takes, c
 3. **The chase riser** (`chase-riser`, three takes). It plays when something within 30 m *starts* hunting, which
    means going into chase, hunt, run, hand, aim, rush, a lunge, the wall dead's stalk, or the King's rush. It never
    plays for a hunt that was already on when you arrived, and never twice within 25 s. A blow that lands on you cuts it.
-4. **The exit track** (`music-exit`, 75 s, ElevenLabs Music). It plays once over the archivist's last letter and the
+4. **The exit track** (`music-exit`, 75 s, ElevenLabs Music). It plays once over Garnier's last letter and the
    award, on an otherwise silent surface, and stops when the award closes (`Sounds.award` in `index.html`).
 5. **The crypt's swell** (`crypt-swell`). It starts as the crown is lifted, rises while the torches die, and stops
    dead with the last one. The dark he gets up in is silent.

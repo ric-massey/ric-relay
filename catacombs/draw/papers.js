@@ -264,7 +264,7 @@
       if (open !== "map" || floor) inn.hidden = true;
       if (open !== "map") { off.textContent = open === "pack" && light < .05 ? (world.held(p) || p.charge > 0 ? "You can't see a thing with the light off." : "You can't see a thing. The batteries are in there somewhere.") : ""; off.classList.remove("gone"); mark.style.display = "none"; return; }
       if (floor) { mark.style.display = "none"; off.textContent = ""; off.classList.remove("gone"); layTick(); return; }
-      /* the King's Crown: the archivist pencilled the Innocents' wall on his map (Ric, 2026-12-03: "it's impossible to
+      /* the King's Crown: Garnier pencilled the Innocents' wall on his map (Ric, 2026-12-03: "it's impossible to
          figure out where the ossuary is"; the whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere) */
       const wall = hooks.crownWall && hooks.crownWall(); inn.hidden = !wall; if (wall) { const [a, b] = spot({ x: wall[0], y: wall[1] }); inn.style.left = a + "px"; inn.style.top = b + "px"; }
       const on = !world.offMap(p); mark.style.display = on ? "" : "none"; off.textContent = p.level ? "Your location is not on the map anymore." : on ? "" : "You're off the map."; off.classList.toggle("gone", !on);
@@ -472,7 +472,7 @@
     const kind = t => t && t.red ? "redcandle" : t && t.what;
     const deadMan = () => { const c = world.crown; return c && c.dead ? c.dead() : "The third man"; };
     const own = $(".pp-own"), marksRow = $(".pp-marks"), NAME = { kit: "First aid kit", chalk: "Chalk", page: "A torn-out page", bone: "A bone", skull: "A skull", can: "A tin can", bottle: "A bottle", crowbar: "Crowbar", pick: "Quarryman's pick", knife: "Knife", bar: "Iron bar", bat: "Baseball bat", sledge: "Sledgehammer", pistol: "Pistol", rifle: "Bolt-action rifle", revolver: "Revolver", rounds: "Rounds", cup: "A gold cup", tooth: "A milk tooth", sou: "A sou", earth: "Wet earth", cross: "A cross", totem: "A totem", cells: "Batteries", matches: "Matches", candle: "A candle", oil: "Lamp oil", lantern: "Oil lantern", headlamp: "Headlamp",
-      letter: "The archivist's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The Poem", slip: "A note", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", get gskull() { return `${deadMan()}'s skull`; }, crown: "The King's Crown", flashlight: "Flashlight" };
+      letter: "Garnier's letter", confession: "The confession", get note() { return `${firstMan()}'s note`; }, scrap: "The Poem", slip: "A note", redcandle: "Red candle", piece: "Map piece", gmap: "The gravediggers' map", get gskull() { return `${deadMan()}'s skull`; }, crown: "The King's Crown", flashlight: "Flashlight" };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = { matches: t => ` (${t.n})`, rounds: t => ` (${t.n})`, candle: t => (t.lit ? " (lit)" : t.left < .3 ? " (burnt low)" : t.left < .75 ? " (half burnt)" : ""), get redcandle() { return this.candle; }, oil: t => (t.left < .5 ? " (half full)" : ""),
       lantern: t => (t.lit ? " (lit)" : t.oil > .9 ? " (full)" : t.oil > .3 ? "" : t.oil > .005 ? " (low)" : " (no oil)"), cross: t => (t.left == null || t.left > .9 ? "" : t.left > .5 ? " (cracked)" : " (badly cracked)"), headlamp: t => (world.me.use === t.id ? (t.on ? " (on)" : " (off)") : left(t)), flashlight: t => (t.mine && !world.me.use ? " (in your hand)" : left(t)) };

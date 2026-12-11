@@ -1,4 +1,4 @@
-/* The King's Crown's screens (docs/KINGS-CROWN.md, built 2026-12-03): the prize menu, the papers (the archivist's two
+/* The King's Crown's screens (docs/KINGS-CROWN.md, built 2026-12-03): the prize menu, the papers (Garnier's two
    letters, the confession that gains a line at each place and carries the cipher key, the scrap), the skull wall and
    its niche, the Rue d'Enfer plaque close up, Jacques's note in pigpen with a box under each shape, the three torn pieces on
    the pack's table, and the award. Everything they change goes through `act` (index.html), so a server does it at the
@@ -26,10 +26,12 @@
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
     let open = null, item = null, onGo = null, drag = null, closeAs = null, readers = [];
-    const paperNames = { letter: "The archivist's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The Poem", slip: "A note in your pack" };
+    const paperNames = { letter: "Garnier's letter", confession: "The confession", get note() { return `${first(0)}'s note`; }, scrap: "The Poem", slip: "A note in your pack" };
     const W = () => H.world(), C = () => W().crown, S = () => C().state, me = () => W().me;
     el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !open) return; const d = b.dataset;
       if (d.x === "close") return away();
+      if (d.x === "awnext") { awPage++; el.scrollTop = 0; paint(); if (H.sound) H.sound("paper-fold"); return; }
+      if (d.x === "awend") return away();
       if (d.prize) return H.act("prize", [d.prize, d.how], () => paint());
       if (d.x === "go") { const f = onGo; open = null; el.hidden = true; el.innerHTML = ""; if (f) f(); return; }   // not `away`: going in is not backing out
       if (d.paper) { const t = me().bag.find(q => q.id === d.paper); if (t && t.what === "gmap") { away(); if (H.map) H.map(); return; } if (t) show(t.what === "note" ? "note" : t.what, t); return; }
@@ -44,11 +46,12 @@
       H.act("cipher", [i.dataset.note || item.id, +i.dataset.cell, v], () => paint()); });
     el.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); away(); } }, true);
 
-    function frame(cls, inner, close = "Put it away") { el.hidden = false; el.className = "cr " + cls; el.innerHTML = `<div class="cr-in">${inner}</div><button class="cr-close" data-x="close">${close}</button>`;
+    function frame(cls, inner, close = "Put it away") { el.hidden = false; el.className = "cr " + cls; el.innerHTML = `<div class="cr-in">${inner}</div>${close === false ? "" : `<button class="cr-close" data-x="close">${close}</button>`}`;
+      if (root.CatacombsScraps) for (const b of el.querySelectorAll(".scrap")) root.CatacombsScraps.lay(b);   // the ways on, torn paper (the award's)
       // pictures the pack also shows are its own drawings (papers.js), scaled up pixel for pixel
       if (el.querySelectorAll && root.CatacombsPapers && root.CatacombsPapers.picture) for (const s of el.querySelectorAll(".cr-pic[data-pic]")) { const c = root.CatacombsPapers.picture(s.dataset.pic); if (c) s.append(c); } }
     function away() { if (!open) return; const back = open === "reading"; open = null; item = null; readers = []; closeAs = null; el.hidden = true; el.innerHTML = ""; drag = null; if (H.reading) H.reading(0); if (H.closed) H.closed(back); }
-    function show(what, it, go, label) { readers = []; if (H.reading) H.reading(0); open = what; item = it || null; onGo = go || onGo; closeAs = label || null; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
+    function show(what, it, go, label) { if (what === "award" && open !== "award") { awPage = 0; awFace = null; } readers = []; if (H.reading) H.reading(0); open = what; item = it || null; onGo = go || onGo; closeAs = label || null; paint(); if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold"); }
     /* Reading from the pack preserves the first paper when a second is chosen. A third replaces the second,
        so the key can stay on the table while other clues are compared (Ric, 2026-12-04: "2 things open"). */
     function read(t) {
@@ -75,17 +78,18 @@
     const A = () => S().a, men = () => A().men || [], first = k => (men()[k] || { name: ["Jacques", "Denis", "Louis"][k] }).name;
     /* the three, each with his mark; the second of his name says so (Ric, 2026-12-04: "one of the names has II next to it") */
     const names = () => men().map(m => `<span class="cr-man">${mark(m.mark)} ${esc(m.name)} ${esc(m.sur)}${m.ii ? " Jr." : ""}</span>`).join(" · ");
-    function letter() { return `<div class="cr-paper" data-paper="letter"><p class="cr-from">Archives nationales, Paris</p><p>To the Explorer,</p>
+    function letter() { return `<div class="cr-paper" data-paper="letter"><p class="cr-from">Avenue Foch, Paris</p><p>To the Explorer,</p>
       <p>In the spring of 1786 the city emptied the cemetery of the Innocents into the old quarries under the road to Orléans. Six hundred years of the dead, moved by cart at night. Among them, three gravediggers found a lead coffin with no name on it, only two words scratched in the lid: <i>le Roi</i>. The King. In it was a crown.</p>
       <p>They believed it was sacred. The gravediggers decided to hide the coffin deep in the catacombs. It is said each created puzzles to hide the way to the coffin.</p>
       <p>Three months ago, one of them, a close friend of mine, told me as he lay dying where he had written a note to help find it. I have copied it for you, along with a cipher that might be needed. Both are in your backpack, along with all the gear you should need.</p>
       <p>On your map, I marked the place he always mentioned: the wall of the Innocents, 1786.</p>
       <p>I am far too old for ladders.</p><p>Bring me the crown, if it exists, and I will give you more riches than the crown is worth.</p><p class="cr-sig">É. Garnier</p></div>`; }
-    function lastLetter() { return `<div class="cr-paper" data-paper="letter" data-fresh="1" data-id="last"><p class="cr-from">Archives nationales, Paris</p><p>You found him.</p>
-      <p>I owe you the truth now. I always believed the gravediggers were wrong, and that <i>le Roi</i> was only a joke cut into a pauper's coffin. Look at the stones in that crown. No goldsmith to any king set them. They are rings, earrings, a bishop's ring, a dozen other people's treasures, all prised out and set in gold together.</p>
-      <p>He was the King of Thunes: the king of the beggars and thieves of Paris, crowned by his own people in the Court of Miracles, and buried with everything they ever stole for him. No church would take him, so they put him with the poor at the Innocents, and three gravediggers, long after, did what his subjects would have done. They stole it.</p>
-      <p>One thing more, and do not answer it if you would rather not. When you left him, was the coffin empty?</p>
-      <p>Your payment is waiting. So is my thanks.</p><p class="cr-sig">É. Garnier</p></div>`; }
+    /* Garnier's last letter is Ric's, all of it (2026-12-10: "Your money is sent to you, Keep it. I didn't even believe it
+       was real -my many thanks", then "this thats it"): no history of the king, no twist. "Keep it" is the crown you keep. */
+    function lastLetter() { return `<div class="cr-paper" data-paper="letter" data-fresh="1" data-id="last"><p class="cr-from">Avenue Foch, Paris</p><p>Your money has been sent to you.</p>
+      <p>Keep it.</p>
+      <p>I didn't even believe it was real.</p>
+      <p class="cr-sig">My many thanks,<br>É. Garnier</p></div>`; }
     function confession(t) { const a = A(), lines = (t && t.lines) || [];
       return `<div class="cr-paper cr-conf" data-paper="conf" data-id="${esc(t && t.id || "")}"><p><i>Count as we counted the dead: ${esc(a.countSaid)}, ${esc(a.rowSaid)} row down, from the left.</i></p>
         <p><i>Three of us, three pieces.</i></p><p class="cr-names">${names()}</p>
@@ -314,10 +318,74 @@
           g.strokeStyle = "#8e1a12"; g.lineWidth = 3.4; g.lineCap = "round"; g.beginPath(); ln.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); }); }
       sheetCache = { key, c }; return c;
     }
-    function award(won) {
-      const p = me(), alive = won.alive.includes(p.id), on = won.all.includes(p.id), names = won.all.map(i => esc(W().players[i] && W().players[i].name || "Somebody")).join(", ");
-      frame("award", `${lastLetter()}${on ? `<div class="cr-award${alive ? " shim" : ""}"><span class="cr-pic cr-medal" data-pic="crown" role="img" aria-label="The King of Thunes’s battered gold crown, set with stolen jewels."></span><h2>The King's Crown</h2><p>${names}</p><p class="cr-note">${alive ? "You got out with it." : "You were on it. Somebody else got it out."}</p></div>` : ""}`, "Close");
+    /* Out with the crown: three pages (Ric, 2026-12-10, docs/mockups/catacombs/complete.html: "the letter. then the
+       crown almost all by itself. and then the list of all the stuff"). Garnier's last letter; the crown on the dark, in
+       the title's blackletter, with holy light turning behind it for anybody who earned it and never died; then the
+       register, set like the Cata Guide's pages and read by your light: who was near which lock, who died, who left,
+       the run, and for whoever earned it the crown on his own head, from above, facing your pointer. The ways on are
+       scraps (draw/scraps.js), not buttons ("the button style is phasing out"). The last ends the game (index.html
+       `endGame`). Who earned it is crown.js `saw` and `out`; this only reads it. */
+    let awPage = 0, awAt = null, awSpin = 0, awFace = null;
+    const LOCKS = { wall: "the skull wall", plaque: "the plaque", bone: "the bone wall", crown: "the crown lifted" };
+    const way = (text, x, seed, torn, delay = "0s") => `<button class="scrap drop cr-way" data-x="${x}" style="--r:${(seed % 5 - 2) * .6}deg;--d:${delay}" data-paper='{"seed":${seed},"torn":"${torn}"}'><span class="p"><span class="lbl">${text}</span></span></button>`;
+    function awardOf(won) {
+      const st = S(), P = W().players, team = (won.team || won.all).filter(i => P[i]), earned = won.earned || won.all, near = st.near || {}, fell = st.fell || {};
+      const name = i => P[i] && P[i].name || (near[i] && near[i].n) || "Somebody";
+      const deeds = i => { const k = (near[i] && near[i].k || []).map(x => LOCKS[x]).filter(Boolean); if (i === won.by) k.push("carried it out"); return k; };
+      const gone = Object.keys(near).map(Number).filter(i => !team.includes(i) && near[i].k.length);
+      return { team, earned, fell, name, deeds, gone, near };
     }
+    function award(won) {
+      const A = awardOf(won), m = me(), mine = A.earned.includes(m.id), died = A.fell[m.id] != null;
+      if (awPage === 0) return frame("award cr-aw0", `${lastLetter()}${way("Turn the page", "awnext", 201, "tb")}`, false);
+      if (awPage === 1) {
+        const one = `<span class="cr-alone cr-pic" data-pic="crown" role="img" aria-label="The King's gold crown, set with stolen jewels."></span>`;
+        const pic = !mine ? `<span class="cr-empty"><span class="cr-pic" data-pic="crown"></span><span class="cr-stamp">Present</span></span>`
+          : died ? one : `<span class="cr-halo"><span class="cr-ray a"></span><span class="cr-ray b"></span><span class="cr-ray c"></span><span class="cr-core"></span>${one}</span>`;
+        const line = !mine ? "You were there. The crown goes to those who were near a lock when it opened."
+          : won.by === m.id ? "You carried it out." : died ? "You died for it. They got it out." : "You got out with it.";
+        return frame("award cr-aw1", `<div class="cr-solo">${pic}<h2>The King's Crown</h2><p>${line}</p>${way("Go on", "awnext", 113, "trb", ".9s")}</div>`, false);
+      }
+      const rows = A.team.map(i => { const has = A.earned.includes(i), dead = A.fell[i] != null, d = A.deeds(i);
+        const mark = has ? `<span class="cr-mini cr-pic${dead ? " still" : " shim"}" data-pic="crown" aria-hidden="true"></span>` : `<span class="cr-mini none" aria-hidden="true">Present</span>`;
+        return `<li${i === m.id ? ' class="me"' : ""}>${mark}<span class="cr-who">${esc(A.name(i))}</span><i class="cr-ld"></i><span class="cr-fate${dead ? " dead" : ""}">${dead ? `Died on floor ${A.fell[i] + 1}` : "Never died"}</span>
+          <span class="cr-did">${esc(d.length ? "Near " + d.join(" · ") : "Near no lock when it opened.")}</span></li>`; }).join("");
+      const left = A.gone.map(i => `<p class="cr-gone"><s class="cr-who">${esc(A.name(i))}</s> was near ${esc(A.deeds(i).join(" · "))}, but left before it came out.</p>`).join("");
+      const mins = Math.max(1, Math.round((won.at || 0) / 60)), h = Math.floor(mins / 60), dead = A.team.filter(i => A.fell[i] != null).length;
+      const run = `<p class="cr-time"><span>${h ? h + " h " : ""}${mins % 60} min under Paris</span> · <span>3 floors down</span> · <span>${dead} of ${A.team.length} died</span></p>`;
+      const signed = !!(H.signedIn && H.signedIn());
+      const keep = signed ? "" : `<p class="cr-keep"><b>Don't lose your crown.</b> It's saved in this browser for now, so clearing it or playing somewhere else loses it. <a href="../account/?for=catacombs">Log in</a> or <a href="../account/?for=catacombs#request">make an account</a> to keep it for good.</p>`;
+      const wear = !mine ? "" : `<div class="cr-wear"><figure class="cr-fig"><div class="cr-print"><div class="cr-shot" aria-hidden="true"><canvas class="film" data-aw="man" width="40" height="40"></canvas><canvas data-aw="crown" width="40" height="40"></canvas></div><i class="cr-pc tl"></i><i class="cr-pc tr"></i><i class="cr-pc bl"></i><i class="cr-pc br"></i></div>
+          <figcaption>Pl. I. &nbsp;${esc(A.name(m.id))}, crowned, from above.</figcaption></figure>
+        <div><p class="cr-got">You received the crown as a cosmetic item!</p><p class="cr-gotwhy">${died ? "You died once getting it, so it stays dull: no shimmer, in every game from now on." : "You never died down there, so it catches the light: it shimmers on your head in every game from now on."}</p></div>${keep}</div>`;
+      frame("award cr-aw2", `<div class="cr-paper cr-reg" data-paper="letter" data-fresh="1" data-id="register"><p class="cr-rh"><span>É. Garnier</span><span>Received</span></p>
+        <h2>The King's Crown</h2><p class="cr-sub">from the coffin marked <i>le Roi</i></p><i class="cr-rule" aria-hidden="true"></i>
+        <p class="cr-sec"><b>I</b>Those who brought it out</p><ul class="cr-list">${rows}</ul>${left}${run}${wear}<span class="cr-folio">1</span></div>
+        ${way("End the game", "awend", 127, "tbl")}<p class="cr-after">Back to the title, for everybody.</p>`, false);
+      if (mine && !awSpin) awSpin = requestAnimationFrame(awLoop);
+    }
+    /* him from above in the photograph, facing your pointer as on the page about you (Ric, 2026-12-10: "make it so the
+       character follows the mouse to like the edit character screen"), his own colours and the crown on his head as
+       everybody sees it (person2d.js `worn`); until a pointer comes, turning slowly on his own */
+    let awPaint = null, awFloor = null;
+    function awLoop(t) {
+      awSpin = 0; const m = el.querySelector('[data-aw="man"]'), c = el.querySelector('[data-aw="crown"]'), P = root.CatacombsPerson; if (open !== "award" || !m || !P) return;
+      if (!awFloor) { awFloor = document.createElement("canvas"); awFloor.width = awFloor.height = 40; const f = awFloor.getContext("2d"); let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { const d = Math.hypot(x - 20, y - 20) / 26, k = Math.max(0, 1 - d * d) * (.75 + r() * .4), v = Math.round(22 + 70 * k); f.fillStyle = `rgb(${v + 8},${v},${Math.round(v * .82)})`; f.fillRect(x, y, 1, 1); } }
+      let want = -Math.PI / 2 + Math.sin(t / 1400) * .9; if (awAt) { const b = m.getBoundingClientRect(); if (b.width) want = Math.atan2(awAt[1] - (b.top + b.height / 2), awAt[0] - (b.left + b.width / 2)); }
+      awFace = awFace == null ? want : awFace + Math.atan2(Math.sin(want - awFace), Math.cos(want - awFace)) * .25;
+      awPaint = awPaint || P.Painter(); const d = (me().dress || [0, 0, 0]).slice(0, 3), worn = A0();
+      const pic = awPaint.person({ dress: d, look: awFace, body: awFace, face: awFace, speed: 0, vx: 0, vy: 0, gait: 0, steps: 0, up: 1, hp: 1, lit: true, hold: "torch" }, W().RULES, t / 1000, 1);
+      const g = m.getContext("2d"); g.clearRect(0, 0, 40, 40); g.drawImage(awFloor, 0, 0); g.drawImage(pic, 8, 8, 40, 40, 0, 0, 40, 40);
+      /* the crown on its own canvas, over the film's sepia: on his head as person2d.js sets it (14 of his 56 pixels,
+         its centre .02 m and a little ahead of his own), shimmering if he never died */
+      const k = c.getContext("2d"); k.clearRect(0, 0, 40, 40); const step = Math.round(awFace / (Math.PI / 24)) * (Math.PI / 24), hd = .02 / P.metre, cr = P.wornCanvas(14, step + Math.PI / 2, worn === 2 ? P.glintAt(t / 1000) : null);
+      k.drawImage(cr, Math.round(20 + Math.cos(step) * hd - 7), Math.round(20 + Math.sin(step) * hd - 7));
+      awSpin = requestAnimationFrame(awLoop);
+    }
+    const A0 = () => { const w = S().won, f = S().fell || {}; return w && (w.earned || w.all).includes(me().id) ? (f[me().id] != null ? 1 : 2) : 0; };
+    el.addEventListener("pointermove", e => { awAt = [e.clientX, e.clientY]; });
+    el.addEventListener("pointerdown", e => { awAt = [e.clientX, e.clientY]; });
     // a paper as it is read, by kind: here, and taped in the notebook (draw/notebook.js)
     const body = q => q.what === "letter" ? letter() : q.what === "confession" ? confession(q) : q.what === "note" ? note(q) : q.what === "slip" ? slip(q) : scrap();
     function paint() {
@@ -333,7 +401,7 @@
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "bonewall") bonewall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; frame("paper", note(cur)); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);
-      else if (open === "sheaf") { const L = { letter: "The archivist's letter", confession: "The confession", note: `${first(0)}'s note`, scrap: "The Poem", gmap: "The gravediggers' map" };
+      else if (open === "sheaf") { const L = { letter: "Garnier's letter", confession: "The confession", note: `${first(0)}'s note`, scrap: "The Poem", gmap: "The gravediggers' map" };
         frame("sheaf", `<h2>Papers</h2><div class="cr-sheaf">${me().bag.filter(q => L[q.what]).map(q => `<button data-paper="${q.id}">${L[q.what]}</button>`).join("")}</div>`); }
     }
     /* The right stone goes in, and the vault above sheds what a hundred years left on it (Ric, 2026-12-04: "there needs to

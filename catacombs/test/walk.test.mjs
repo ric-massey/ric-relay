@@ -231,6 +231,8 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   // the small things: every one can happen somewhere, one every 2 to 5 minutes, never the same twice in half an hour
   { const can = {}; for (const k of ['farlight', 'candles', 'wetprints', 'chalk', 'breath', 'myprints', 'dip']) can[k] = until(n => { run(3, { mx: .9, my: 0, look: 0 }); for (let a = 0; a < 6.28; a += .5) { p.look = p.body = a; if (M.doSmall(k, p)) return true; } return false; });
     ok(Object.values(can).every(Boolean), `each of the small things you can see can happen (${Object.entries(can).filter(([k, v]) => !v).map(([k]) => k).join(', ') || 'all'})`);
+    // the faint breath across the beam never on the first floor (Ric, 2026-12-10), and an hour apart, not half an hour
+    { const was = p.level; p.level = 0; ok(!M.doSmall('breath', p), 'no faint breath on the first floor'); p.level = was; }
     put(9); g.take(); const seen = [];
     // back and forth along the longest open line from there (it used to walk east into whatever was east: on 2026-12-02,
     // once a wall no longer turned him side on, that was two hours with his face to the stone)

@@ -6,7 +6,7 @@
    mockup docs/mockups/catacombs/notebook.html, which he approved.
 
    Two pages of your own notes first, then every paper you carry taped in, one to a page, in a fixed order; the
-   archivist's letter is torn between two paragraphs and taped across a spread. Index tabs down the fore-edge, one for
+   letter from Garnier is torn between two paragraphs and taped across a spread. Index tabs down the fore-edge, one for
    each paper (a paper not read yet sticks out further); a tab turns the leaf to its page. Tie the ribbon on a page to
    hold it, then pick another tab: that paper comes to the facing page, so two can be compared. On a narrow screen it is
    one page at a time, and the two held are stacked.

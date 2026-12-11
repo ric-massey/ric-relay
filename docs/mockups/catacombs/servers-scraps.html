@@ -370,7 +370,7 @@ let chase = "crown";
 const FOUR = [
   { name: "The way down", host: "Ric", prize: "crown", n: 2, lock: false, hand: "a", r: -1.6, w: 380, ox: 0, torn: "tb" },
   { name: "Denfert at night", host: "Mara", prize: "grail", n: 4, lock: true, hand: "b", r: 1.2, w: 410, ox: 18, torn: "trb", margin: true },
-  { name: "Ossuary run", host: "Theo", prize: "crown", n: 5, lock: false, hand: "c", r: -.8, w: 360, ox: 6, torn: "lbr" },
+  { name: "Ossuary run", host: "Theo", prize: "crown", n: 3, done: true, lock: false, hand: "c", r: -.8, w: 360, ox: 6, torn: "lbr" },
   { name: "nobody comes back", host: "Nobody", prize: "ledger", n: 1, lock: false, hand: "a", r: 2, w: 400, ox: 24, torn: "tl", margin: true }
 ];
 /* ?n=0, 4 or 40: how the page copes with none, a few and a lot (Ric, 2026-12-10: "What about if there was 40 servers?") */
@@ -378,7 +378,7 @@ const HOW_MANY = Math.max(0, Math.min(60, +(new URLSearchParams(location.search)
 const SERVERS = HOW_MANY <= 4 ? FOUR.slice(0, HOW_MANY) : (() => {
   const r = rnd(4242), N = ["The way down", "Denfert at night", "Ossuary run", "nobody comes back", "bones and beer", "Room of the Skulls", "Plage", "La Rotonde", "lost again", "Port-Mahon", "under Montparnasse", "Saturday crew", "the Crown or bust", "wet socks", "Cabinet minéralogique", "slow and quiet", "Rue d'Enfer", "first time down", "the long way", "Sergent's lot", "no lights", "Fontaine des Carriers", "chalk & candles", "Val-de-Grâce", "Tombe-Issoire", "the drowned stairs", "follow the arrows", "Bunker", "midnight", "Ric's other one", "who stole the map", "Atelier", "quiet ones only", "Pas de Mule", "Cité Universitaire", "dead end club", "La Plage again", "Montsouris", "deep end", "nobody knows"];
   const H = ["Ric", "Mara", "Theo", "Nobody", "Jules", "Sam", "Léa", "Kofi", "Ines", "Dad", "Ana", "Ben", "Yuki", "Pierre", "Zoe", "Max"];
-  return N.slice(0, HOW_MANY).map((name, i) => ({ name, host: H[(i * 7) % H.length], prize: ["crown", "crown", "grail", "crown", "ledger", "wallet", "crown", "drug"][i % 8], n: 1 + (r() * 5 | 0), lock: r() < .2, hand: "abc"[i % 3],
+  return N.slice(0, HOW_MANY).map((name, i) => ({ name, host: H[(i * 7) % H.length], prize: ["crown", "crown", "grail", "crown", "ledger", "wallet", "crown", "drug"][i % 8], n: 1 + (r() * 5 | 0), done: i % 8 === 6, lock: r() < .2, hand: "abc"[i % 3],
     r: (r() - .5) * 3.6, w: 340 + (r() * 80 | 0), ox: r() * 24 | 0, torn: ["tb", "trb", "lbr", "tl", "rb", "t"][i % 6], margin: r() < .4 }));
 })();
 let dress = [0, 0, 0], picked = null, making = false;
@@ -394,14 +394,17 @@ function tally(n, seed) { let s = ""; for (let i = 0; i < Math.min(n, 4); i++) s
    which takes you into the busiest open one. Every scrap is made once and kept, so finding doesn't tear new paper. */
 let listEls = [], query = "", showFull = false;
 const made = new Map(), MANY = 8;
-const order = (x, y) => (x.n >= 5) - (y.n >= 5) || x.lock - y.lock || y.n - x.n || x.name.localeCompare(y.name);
+/* A server whose crown has been lifted takes nobody new (Ric, 2026-12-10: "you cant join once the [crown] is lifted it
+   should just say that it was already finished"): shut like a full one, crossed out, and it says finished. */
+const shut = s => s.n >= 5 || !!s.done, says = s => s.done ? "finished" : s.n >= 5 ? "full" : s.n + " of 5";
+const order = (x, y) => shut(x) - shut(y) || x.lock - y.lock || y.n - x.n || x.name.localeCompare(y.name);
 function scrapFor(s, i) {
   if (made.has(s)) return made.get(s);
-  const full = s.n >= 5, b = document.createElement("button");
+  const full = shut(s), b = document.createElement("button");
   b.className = `scrap srv${full ? " full" : ""}`; b.style.cssText = `--r:${s.r}deg;--w:${s.w}px;--ox:${s.ox}px;--i:${Math.min(i, 10) + 1}`;
-  b.setAttribute("aria-label", `${s.name}, ${s.host}'s, after ${prizeOf(s.prize).name}, ${full ? "full" : s.n + " of 5"}${s.lock ? ", locked" : ""}`);
-  b.innerHTML = `<span class="p"><span class="n ${s.hand}"></span><span class="t"><span class="pz">${prizeOf(s.prize).short}</span>${s.lock ? '<span class="lk">locked</span>' : ""}${tally(s.n, 7 + i * 31)}<span class="cnt">${full ? "full" : s.n + " of 5"}</span></span><span class="by"></span>${full ? `<svg class="x" viewBox="0 0 300 16" preserveAspectRatio="none" style="color:#2b2724">${stroke(0, 11, 300, 5, 99 + i, 2)}</svg>` : ""}</span>`;
-  b.querySelector(".n").textContent = s.name; b.querySelector(".by").innerHTML = `<span></span><span class="of"> · ${full ? "full" : s.n + " of 5"}</span>`; b.querySelector(".by span").textContent = s.host + "'s";
+  b.setAttribute("aria-label", `${s.name}, ${s.host}'s, after ${prizeOf(s.prize).name}, ${s.done ? "already finished, the crown was lifted" : says(s)}${s.lock ? ", locked" : ""}`);
+  b.innerHTML = `<span class="p"><span class="n ${s.hand}"></span><span class="t"><span class="pz">${prizeOf(s.prize).short}</span>${s.lock ? '<span class="lk">locked</span>' : ""}${tally(s.n, 7 + i * 31)}<span class="cnt">${says(s)}</span></span><span class="by"></span>${full ? `<svg class="x" viewBox="0 0 300 16" preserveAspectRatio="none" style="color:#2b2724">${stroke(0, 11, 300, 5, 99 + i, 2)}</svg>` : ""}</span>`;
+  b.querySelector(".n").textContent = s.name; b.querySelector(".by").innerHTML = `<span></span><span class="of"> · ${says(s)}</span>`; b.querySelector(".by span").textContent = s.host + "'s";
   if (full) b.setAttribute("aria-disabled", "true"); else { b.onclick = () => pick(s); }
   b.classList.add("drop"); made.set(s, b); b._s = s; b._o = { seed: 40 + i * 13, torn: SERVERS.length > MANY ? (i % 3 ? "r" : "rb") : s.torn, margin: s.margin };   // in a long list one ragged side, so rows don't bristle against each other
   return b;
@@ -415,12 +418,12 @@ function paintList() {
   const L = $("list"), many = SERVERS.length > MANY, q = query.trim().toLowerCase();
   $("tools").hidden = !many; L.classList.toggle("many", many);
   const shown = SERVERS.map((s, i) => [s, i]).filter(([s]) => !q || s.name.toLowerCase().includes(q) || s.host.toLowerCase().includes(q) || prizeOf(s.prize).name.toLowerCase().includes(q)).sort(([x], [y]) => order(x, y));
-  const open = shown.filter(([s]) => s.n < 5), full = shown.filter(([s]) => s.n >= 5), fold = full.length > 2 && !showFull;
+  const open = shown.filter(([s]) => !shut(s)), full = shown.filter(([s]) => shut(s)), fold = full.length > 2 && !showFull;
   const kids = open.map(([s, i]) => scrapFor(s, i));
-  if (fold) kids.push(note(`+ ${full.length} full`, 90 + full.length, () => { showFull = true; paintList(); made.get(full[0][0]).focus(); }));
+  if (fold) kids.push(note(`+ ${full.length} full or finished`, 90 + full.length, () => { showFull = true; paintList(); made.get(full[0][0]).focus(); }));
   else kids.push(...full.map(([s, i]) => scrapFor(s, i)));
-  const room = SERVERS.filter(s => s.n < 5).length;
-  $("status").innerHTML = !SERVERS.length ? "Nobody's down there yet." : `${SERVERS.length} server${SERVERS.length > 1 ? "s" : ""}<small>${room ? `${room} with room` : "all full"}</small>`;
+  const room = SERVERS.filter(s => !shut(s)).length;
+  $("status").innerHTML = !SERVERS.length ? "Nobody's down there yet." : `${SERVERS.length} server${SERVERS.length > 1 ? "s" : ""}<small>${room ? `${room} with room` : "none with room"}</small>`;
   if (SERVERS.length && !shown.length) kids.push(note(`Nobody called “${query.trim()}”.`, 8));
   L.replaceChildren(...kids); for (const k of kids) lay(k, k._o);
   listEls = kids.filter(k => k.tagName === "BUTTON");
@@ -436,7 +439,7 @@ $("find").addEventListener("input", () => { query = $("find").value; paintList()
 $("find").addEventListener("keydown", e => { if (e.key === "ArrowDown" && listEls[0]) { e.preventDefault(); listEls[0].focus(); } if (e.key === "Enter") { const b = listEls.find(x => x._s); if (b) { e.preventDefault(); b.click(); } } });
 /* Less on the page (Ric, 2026-12-10: "Seems a little crowded no?"): no scrap of its own for going down with anyone.
    With nothing picked, "go down" does it: into the busiest open server without a password, or, with none, to making one. */
-const anyone = () => SERVERS.filter(s => s.n < 5 && !s.lock).sort(order)[0];
+const anyone = () => SERVERS.filter(s => !shut(s) && !s.lock).sort(order)[0];
 /* go down with anyone: into the busiest open server without a password */
 $("list").addEventListener("scroll", () => { sgx = -1; }, { passive: true });
 
@@ -492,18 +495,23 @@ function goIn() {
     busy = false; setGo("Go down →", false);
     if (s.lock && $("jpass").value.trim().toLowerCase() !== "bones") { say("That isn't their password. Check with whoever made it."); $("jpass").select(); $("jpass").focus(); return; }
     const f = fate(s); s._tries = (s._tries || 0) + 1;
-    if (f === "full" && s.n < 5) {
+    if (f === "full" && !shut(s)) {
       s.n = 5; made.delete(s); $("go").hidden = true;
       say(`“${s.name}” filled up while you were getting ready.`, [["Go down with anyone →", otherServer], ["← Other servers", toList]]); return;
+    }
+    if (f === "finished" && !s.done) {
+      s.done = true; made.delete(s); $("go").hidden = true;
+      say(`“${s.name}” is already finished: the crown was lifted while you were getting ready.`, [["Go down with anyone →", otherServer], ["← Other servers", toList]]); return;
     }
     if (f === "lost" && s._tries === 1) { say("Lost the connection on the way in. Your name and look are kept.", [["← Servers", toList]]); setGo("Try again →", false); return; }
     setGo("In ✓", true); say(`In “${s.name}” as ${me}. Lighting your torch…`, [], true);
   }, 900);
 }
 /* What can happen once you press it, made up: a locked server's password is "bones"; "Denfert at night" fills up
-   while you get ready; "nobody comes back" drops the connection the first time. Nothing you entered is lost. */
+   while you get ready; "nobody comes back" drops the connection the first time; in a long list every ninth from the eighth
+   finishes (its crown lifted) while you get ready. Nothing you entered is lost. */
 const FATE = { "Denfert at night": "full", "nobody comes back": "lost" };
-const fate = s => FATE[s.name] || (SERVERS.length > 4 ? ({ 3: "lost", 5: "full" })[SERVERS.indexOf(s) % 9] : null);
+const fate = s => FATE[s.name] || (SERVERS.length > 4 ? ({ 3: "lost", 5: "full", 7: "finished" })[SERVERS.indexOf(s) % 9] : null);
 let busy = false, opened = null;
 function setGo(text, wait) { const g = $("go"); g.querySelector(".lbl").textContent = text; g.setAttribute("aria-busy", wait ? "true" : "false"); }
 function say(msg, acts = [], ok = false) {

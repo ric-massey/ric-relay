@@ -74,7 +74,7 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 
 | Who | What | Notes |
 |---|---|---|
-| **Émile Garnier** | the archivist who hires you, at the Archives nationales | writes the first and last letters |
+| **Émile Garnier** | a rich old man who hires you, writing from his house on the Avenue Foch (Ric, 2026-12-10: "it shouldnt be coming from there this is a rich guy"; it was the Archives nationales) | writes the first and last letters |
 | **Jacques Morel** | the first gravedigger | his mark: **a cross** · his lock: the skull wall · *his first name changes each game* |
 | **Denis Lenoir** | the second gravedigger | his mark: **a key** · his lock: the street plaque · *his first name changes each game* |
 | **Louis Fayet** | the third gravedigger | his mark: **a spade** · his lock: the cellar · *his first name changes each game* |
@@ -87,11 +87,11 @@ document's example names; the surnames and marks never change. The second page p
 surname, e.g. *⚿ Nicolas Lenoir II*. Every line that names them (the note's name, the confession's lines, the scrap,
 the cellar wall's initial) uses that game's names.
 | **Garnier's dying friend** | one of the gravediggers, who told Garnier where he wrote a note three months ago | Ric's revised opening, 2026-12-04; replaces the priest's confession story |
-| **The King** | *le Roi*, buried at the Innocents | **who he was** is the last letter's reveal (Part 5) |
+| **The King** | *le Roi*, buried at the Innocents | **who he was** is never told the player (Ric, 2026-12-10: the last letter is three lines) |
 
-**The king (draft, Ric to decide).** He was the **King of Thunes**: the king of the beggars and thieves of Paris, the
+**The king (settled 2026-12-10: no paper names him).** The design calls him the **King of Thunes**, and the cast is built on it (the Court of Miracles are his beggars), but nothing the player reads says so: the last letter is Ric's three lines. What follows is background for whoever builds his cast. He was the **King of Thunes**: the king of the beggars and thieves of Paris, the
 title held by the head of the old Court of Miracles. The crown is real gold set with what he stole, and he was buried
-with it in the common cemetery because no church would have him. Nobody in the game knows until the archivist's last
+with it in the common cemetery because no church would have him. Nobody in the game knows until Garnier's last
 letter. Other choices: leave him *le Roi* forever, or make him a real king.
 
 ---
@@ -144,7 +144,7 @@ and putting that away opens the way in. Ric: "Otherwise you don't know where you
 It fills the screen, on paper, before you choose a way in. Everybody on the crown gets their own copy. It goes into
 the pack and can be read again there.
 
-> Archives nationales, Paris
+> Avenue Foch, Paris
 >
 > To the Explorer,
 >
@@ -178,7 +178,7 @@ Below the names is **the full letter-to-symbol cipher key**, in this game's orde
 
 (The three marks, a cross, a key and a spade, are drawn by each name. They matter at the cellar.)
 
-**Into the pack:** *The archivist's letter* and *The confession*.
+**Into the pack:** *Garnier's letter* and *The confession*.
 
 Pack title for the second page: **The confession**. Its clue, names and cipher key can be read again there.
 
@@ -480,27 +480,32 @@ Pack text: **The King's Crown** · *Gold, heavy, set with stones of every colour
 died included; those who got out alive get it **shimmering**, the others a still picture; it is only kept with an
 account. Ric's example: five go in, three die, two get it out, all five get the award.
 
-**Draft:** climbing out with the crown, the screen goes to paper again:
+**Settled** (Ric, 2026-12-10, his words with the punctuation tidied: "Your money is sent to you, Keep it. I didn't even
+believe it was real -my many thanks", then "this thats it"): climbing out with the crown, the screen goes to paper again,
+and this is all of it. No history of the king and no twist: the story is the first letter and the confession, and the
+rest is what happens to you getting the crown. "Keep it" is the crown you keep. The earlier draft (the King of Thunes,
+the stolen stones, "was the coffin empty?") came out; the screens after it are `docs/mockups/catacombs/complete.html`.
 
-> Archives nationales, Paris
+> Avenue Foch, Paris
 >
-> You found him.
+> Your money has been sent to you.
 >
-> I owe you the truth now. I always believed the gravediggers were wrong, and that *le Roi* was only a joke cut into
-> a pauper's coffin. Look at the stones in that crown. No goldsmith to any king set them. They are rings, earrings,
-> a bishop's ring, a dozen other people's treasures, all prised out and set in gold together.
+> Keep it.
 >
-> He was the King of Thunes: the king of the beggars and thieves of Paris, crowned by his own people in the Court of
-> Miracles, and buried with everything they ever stole for him. No church would take him, so they put him with the
-> poor at the Innocents, and three gravediggers, long after, did what his subjects would have done.
-> They stole it.
+> I didn't even believe it was real.
 >
-> Your payment is waiting. So is my thanks.
->
+> My many thanks,
 > É. Garnier
 
-Then the award: **The King's Crown**, gold, shimmering for those who got out alive and still for the others, with the
-names of everybody who was on it.
+Then the award, **built 2026-12-11** from `docs/mockups/catacombs/complete.html` (`draw/crown.js` `award`), which
+replaces the 2026-12-02 rule above: three pages, the letter, the crown on the dark (holy light behind it for whoever
+earned it and never died), and the register. **Who earns it** (Ric, 2026-12-10): within 40 m, on the same floor, of any
+one lock when it opened (the skull wall, the plaque, the bone wall, the crown lifted), past the voices' 30 m, and still
+on the server when it comes out (`saw`, `st.near`, `st.left`, `won.earned`). Everybody still on the server reads it;
+anybody near no lock gets the letter and a "Present" stamp. Never died that game: it shimmers, on the award and on his
+head ever after; died once: still. The crown is worn (person2d.js `worn`, the fourth number of `dress`) and kept in the
+browser until accounts are on `main`. Nobody can join once it is lifted (`multi.js` `over`). The last page ends the
+game: out of the server, back to the title (`endGame` in index.html).
 
 ---
 
@@ -531,6 +536,45 @@ Controls review facing, lighting and the
 optional survivor shimmer; each proposed sprite can be saved as a transparent PNG. This is a drawing table
 for Ric to revise, not an approved replacement or implemented equipment feature. The paragraph above still
 describes the shipped crown.
+
+**Smoother wearable preview, same day:** Ric: "what if the small one was smoother in rotation then the resto of
+the game? like used up the full pixels? ... make it look the exact same in all directions." The local mockup's
+**Smooth crown** option draws the same full overhead bitmap as one rotating piece over a nearest-neighbour
+enlargement of the character. It does not sample the crown onto 14 pixels before scaling it. A side-by-side
+comparison keeps the coarse-grid version visible; the overhead sizes, eight directions and wearable export
+follow the option. The underlying pixel-art character and the lying King's front crown remain as before.
+This is still a local mockup, not an implemented renderer change.
+**Mouse-facing preview, same day:** Ric reported stutter and asked "make it so they fallow my mouse". Follow
+mouse now starts on, timed turning starts off, and each live character faces the pointer from its own centre.
+Facing selects a fixed angle; the eight-direction shelf stays fixed. Static drawings are cached and offscreen
+moving views are skipped during cursor updates. This changes the local drawing table only.
+**Tiny artwork only, same day:** Ric clarified "just the tiny top view needs to change ... like maybe 28
+pixels". The local mockup now offers a dedicated 28 × 28 overhead wearable: broad purple cap panels, two gold
+arches, a compact red centre jewel and restrained side stones. `Tiny crown` compares it with the original
+overhead artwork; it stays the same physical head size and uses the established mouse aim and smooth rotation.
+The large still references and the lying King's front crown keep their original artwork. A separate PNG
+button exports the unrotated 28-pixel sprite. No game artwork has been replaced.
+Ric then asked for sharp, box-like edges and said the "fourteen pixels across" version "looks good as a still
+picture". The default is now that 14-pixel still, with 28 pixels retained as an alternate source. Smooth mode
+enlarges its fixed square pixel clusters with nearest-neighbour sampling before rotating the image; it does
+not blur the tiny source during enlargement or redraw the design for each angle. The native PNG export follows
+the selected resolution. This remains a wearable-only local preview.
+**Ric's exact tiny image, same day:** "use this", with a 512 × 512 gold-and-purple overhead image. It is now
+the default (`tiny-supplied.png`), copied byte-for-byte instead of redrawn. Its pure black backdrop is keyed
+transparent only at render time; the source file and every non-black colour remain unchanged. Ric also asked
+for it to be "locked ont his head" because the frames did not look lined up. The crown retains its original
+square frame and centre as one fixed rotation pivot; its position comes from the same snapped standing head
+pose as `person2d.js`, not an independent mouse-angle position. Large references and the lying King still use
+their previous art. Earlier tiny drafts remain selectable locally. Ric reiterated "this exact image ... the
+same exact pixel art": its native source now uses nearest-neighbour sampling during rotation and attachment,
+without texture reduction or pixel blending. Continuous mouse-facing angles and the head anchor are retained.
+Ric then supplied a new 1024-square image with "try this". That exact file replaces the tiny source locally;
+the same sharp sampling, black backdrop key and fixed head attachment apply.
+Ric then asked for "the tiny one on the small guy ... pixel for pixel", clarified "from the mockup page".
+`tiny-from-mockup.png` freezes that renderer's existing north-facing 20 × 20 crown at the small shelf character's
+81-pixel canvas size. This is the new default, rotating its fixed pixels sharply on the head. It was captured
+from the mockup renderer, not cropped from the screenshot or redrawn. The supplied full-size source remains
+an option. This is still localhost-only review work.
 
 ## Part 4. The answers, and what changes each game
 
@@ -585,7 +629,7 @@ The second starting page shows **the letter-to-symbol key** in four groups, in t
 For whoever builds it, every piece of text in one place, in order:
 
 1. The prize card (Screen 2).
-2. **The archivist's letter** (Screen 3).
+2. **Garnier's letter** (Screen 3).
 3. **The confession**: the skull line, *Three of us, three pieces*, the names with their marks, then the cipher key (Ric's order, 2026-12-04).
 4. The plaque at the Innocents' wall.
 5. Prompts: *Look at the wall* · *The bones settle.* · *It won't move.*
@@ -667,8 +711,8 @@ floors 2 to 4.
 
 ## Part 10. Still Ric's to decide
 
-- **The king:** the King of Thunes, as drafted, or something else.
+- ~~**The king**~~: settled 2026-12-10. The design's King of Thunes, never named to the player.
 - ~~All the names~~: Émile Garnier, Jacques Morel, Denis Lenoir, Louis Fayet, Père Anselme. **Ric likes them** (2026-12-03).
-- **The remaining papers and last letter.** Ric supplied the first two pages' wording on 2026-12-04; it is now used, with spelling and punctuation corrected.
+- **The remaining papers.** Ric supplied the first two pages' wording on 2026-12-04 and the last letter's on 2026-12-10; both are used, with spelling and punctuation corrected.
 - **Wrong guesses on floor 2**: maybe noises, getting scarier and more dangerous the deeper toward the end (Ric, 2026-12-03: "i can figure that out later").
 - **The crown when carried:** the glint, one pack place, the swallower taking it.

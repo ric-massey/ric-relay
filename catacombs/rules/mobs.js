@@ -40,6 +40,10 @@
        player in turn, on the first floor too ("floor 1 i dont want people dieing. sure we can scare them"). Three more
        signs: a scream far off down a side way, a flashlight lying on the floor still on, and boot prints across the way. */
     smallNow: [80, 200],
+    /* The faint breath across the beam (`breath`): never on the first floor, and at most once an hour below, not every
+       half hour like the rest (Ric, 2026-12-10: "not the faint puff that was the one that was pissing me off so remove the
+       faint puff on floor one ... and the faint puff should happen less on the other floors too"). */
+    breathRepeat: 60 * 60,
     /* The thing follows somebody (2026-12-05): the first `first` s after anybody goes below, then again `again` s on, at
        most `most` times a game, and once more `crown` s after the crown is taken, on the way out. The first always ends
        with it coming for you (core.js `follow`, the lesson); later ones come or go, even odds; the one with the crown
@@ -408,7 +412,7 @@
     function smallThing(p) {
       const l = w.levels[p.level], order = Dm.shuffle(SMALL.slice(), rnd);
       for (const k of order) {
-        if (now() - (small.used[k] || -1e9) < MOBS.smallRepeat) continue;
+        if (now() - (small.used[k] || -1e9) < (k === "breath" ? MOBS.breathRepeat : MOBS.smallRepeat)) continue;
         // where he is looking, or near it: a tunnel that turns is not a reason for nothing to happen
         for (const h of [p.look, p.look + .5, p.look - .5, p.look + 1, p.look - 1])
           if (doSmall(k, p, l, h)) { small.used[k] = now(); events.push({ type: "small", who: p.id, what: k }); return k; }
@@ -418,7 +422,7 @@
     function doSmall(k, p, l, h) {
       if (k === "farlight") return w.farLight(p);
       if (k === "dip") { if (w.power(p) <= 0) return false; p.dip = now() + 1.1; return true; }
-      if (k === "breath") { if (w.power(p) <= 0) return false; const r = Math.min(2.2, l.ray(p.x, p.y, h, 3) - .3); if (r < 1) return false; state.breath.push({ level: p.level, x: p.x + Math.cos(h) * r, y: p.y + Math.sin(h) * r, a: h + Math.PI / 2 * (rnd() < .5 ? 1 : -1), t: now() }); return true; }
+      if (k === "breath") { if (p.level === 0 || w.power(p) <= 0) return false; const r = Math.min(2.2, l.ray(p.x, p.y, h, 3) - .3); if (r < 1) return false; state.breath.push({ level: p.level, x: p.x + Math.cos(h) * r, y: p.y + Math.sin(h) * r, a: h + Math.PI / 2 * (rnd() < .5 ? 1 : -1), t: now() }); return true; }
       if (k === "chalk") {
         const r = l.ray(p.x, p.y, h, 7); if (r < 2.5 || r > 6.5) return false; const x = p.x + Math.cos(h) * (r - .05), y = p.y + Math.sin(h) * (r - .05);
         w.marks.push({ level: p.level, x, y, a: rnd() * 6.283, kind: "arrow", wall: true, by: -1, colour: null, t: now() }); state.chalk.push({ level: p.level, x, y, t: now() }); return true;

@@ -623,10 +623,19 @@ async function checkRoomList() {
     assert.equal(locked.title, "Ric's game", "the room title was not carried");
     assert.equal(locked.mode, "royale", "the room's mode was not carried");
     assert.equal(locked.prize, "crown", "the room's prize was not carried");
+    assert.equal(locked.done, false, "a room that said nothing about being over should read as open");
     assert.equal(listed.rooms.find(r => r.id === "gopen").prize, "",
       "a room that named no prize should read as none");
     assert.equal(listed.rooms.find(r => r.id === "gopen").mode, "survival",
       "a room that named no mode should read as survival");
+    // a game that is over stays listed as finished and takes nobody (Catacombs, the crown lifted)
+    await post("/room/gdone/host", { key: "k3", name: "Ric", title: "Over", mode: "catacombs", prize: "crown", done: true });
+    const over = (await (await fetch(`${base}/rooms`, { headers: head })).json()).rooms.find(r => r.id === "gdone");
+    assert.equal(over && over.done, true, "a finished room should say so");
+    const turned = await post("/room/gdone/join", { offer, name: "Late" });
+    assert.equal(turned.status, 409, "a finished room should take nobody");
+    assert.equal((await turned.json()).error, "finished", "and say why");
+    await post("/room/gdone/close", { key: "k3" });
     assert.equal(listed.rooms.find(r => r.id === "gopen").locked, false,
       "a room without a password must not read as locked");
     assert.equal(JSON.stringify(listed).includes("otter"), false,

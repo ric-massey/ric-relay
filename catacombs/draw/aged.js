@@ -34,7 +34,7 @@
     card:   { base: [232, 221, 194], brown: [160, 130, 88], age: .5, folds: [], fox: .4, ring: 0, damp: 0, torn: null, wear: .8, fade: 0, ear: 1 },
     book:   { base: [234, 227, 207], brown: [164, 140, 102], age: .25, folds: [], fox: .15, ring: 0, damp: 0, torn: null, wear: .1, fade: 0, spine: 1 },
   };
-  /* the archivist's letter torn between two paragraphs and taped across a spread in the notebook (draw/notebook.js):
+  /* Garnier's letter torn between two paragraphs and taped across a spread in the notebook (draw/notebook.js):
      its top half torn along its foot, its foot along its top, each keeping its own share of the folds */
   KINDS.letterTop = { ...KINDS.letter, torn: [0, 0, 1, 0], folds: [[0, .58]] };
   KINDS.letterFoot = { ...KINDS.letter, torn: [1, 0, 0, 0], folds: [[0, .36]] };

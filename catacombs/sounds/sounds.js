@@ -482,7 +482,7 @@
       if (!titleOn && titleVoice) remove(titleVoice);
       if (titleOn && !titleVoice) titleVoice = play("music-title", null, null, null, 1, true);
     }
-    /* Out with the crown, over the archivist's last letter and the award: the exit track, once (docs/MUSIC.md 4). */
+    /* Out with the crown, over Garnier's last letter and the award: the exit track, once (docs/MUSIC.md 4). */
     let awardVoice = null, awardPlayed = false;
     function award(on) {
       if (!on) { if (awardVoice) remove(awardVoice); awardVoice = null; awardPlayed = false; return; }

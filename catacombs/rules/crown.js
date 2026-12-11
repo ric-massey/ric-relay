@@ -63,7 +63,7 @@
     }
     function blank(game) {
       return { a: draw(game), prizes: Object.fromEntries(PRIZES.map(p => [p.id, { lead: null, aid: [] }])), given: [], wall: { open: false, wrong: 0, loot: true }, plaque: { open: false, wrong: 0, loot: true },
-        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, stirs: 0, once: {}, order: null, home: null, found: [], lines: [] };
+        piece3: false, door: false, lid: false, taken: false, king: false, risen: false, alive: [], won: null, near: {}, fell: {}, left: [], stirs: 0, once: {}, order: null, home: null, found: [], lines: [] };
     }
     st = blank(w.game);
     /* place 0 is the Innocents wall (floor 1), 1 and 2 the plaque and the cellar (floor 2), 3 the crypt and 4 the way up to
@@ -172,7 +172,7 @@
         // HORROR.md: the torches go one at a time, farthest first, the last nearest you; then, in the dark, he is gone
         st.order = torches().map((t, i) => [i, Math.hypot(t.x - p.x, t.y - p.y)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
         mirror(); w.pack(p, w.fresh("crown"));
-        w.events.push({ type: "crowntaken", who: p.id, level: 2, x: o.x, y: o.y }); return "crown"; }
+        saw("crown", 2, o.x, o.y); w.events.push({ type: "crowntaken", who: p.id, level: 2, x: o.x, y: o.y }); return "crown"; }
       /* and only then, looking at him, the King himself gets up out of it, alone (Ric, 2026-12-04: "you press e to inspect
          the skeliton. it does the jumpscare and the skeliton spawns", and "Only the King"). Since 2026-12-08 this is the
          only way he gets up: taking the crown leaves him lying there, and whoever looks pays for it (mobs.js `king`). */
@@ -185,7 +185,7 @@
       if (!live() || !ok(p) || st.door) return null; const d = thing(place(4), "bonedoor"); if (!d || p.level !== 2 || Math.hypot(p.x - d.x, p.y - d.y) > T.reach + 1) return null;
       const k = p.bag.findIndex(t => t.what === "gskull"); if (k < 0) return "none";
       p.bag.splice(k, 1); st.door = true; st.doorAt = w.now(); L2().gate("crypt", true); mirror(); w.noise(p.level, p.x, p.y, T.grind);
-      w.events.push({ type: "bonedoor", who: p.id, level: 2, x: d.x, y: d.y });
+      saw("bone", 2, d.x, d.y); w.events.push({ type: "bonedoor", who: p.id, level: 2, x: d.x, y: d.y });
       // the vault shakes down its sand on everybody near, as at the plaque (draw/crown.js `dust`)
       for (const q of w.players) if (near(q, 2, d.x, d.y, T.near)) w.events.push({ type: "dust", who: q.id, shake: true });
       return "set";
@@ -213,7 +213,7 @@
         return "scare";
       }
       st.wall.open = true; st.wall.wrong = 0; told(0, 234, 179.3, "wall"); stir(p);
-      w.events.push({ type: "niche", who: p.id, level: 0, x: 234, y: 178.6 }); return "right";
+      saw("wall", 0, 234, 178.6); w.events.push({ type: "niche", who: p.id, level: 0, x: 234, y: 178.6 }); return "right";
     }
     /* Ric, 2026-12-04: the opened slot is searched like a bag or body. Keep its contents in the crown save, outside
        ordinary boxes' refill cycle: closing it, another player or twenty minutes away must never duplicate a prize. */
@@ -249,7 +249,7 @@
     function opened(p) {
       // the second piece, the scrap and the candle are in the chest in the room behind it (`container`)
       st.plaque.open = true; L1().gate("enfer", true); const f = place(2); stir(p);
-      told(1, p.x, p.y, "plaque"); w.events.push({ type: "slab", who: p.id, level: 1, x: f.mouth[0], y: f.mouth[1] });
+      told(1, p.x, p.y, "plaque"); saw("plaque", 1, f.mouth[0], f.mouth[1]); w.events.push({ type: "slab", who: p.id, level: 1, x: f.mouth[0], y: f.mouth[1] });
       // the dust shaken down off the vault onto everybody near enough to see it (draw/crown.js `dust`)
       for (const q of w.players) if (near(q, 1, f.mouth[0], f.mouth[1], T.near)) w.events.push({ type: "dust", who: q.id });
     }
@@ -382,20 +382,32 @@
     /* Killed: the third man's skull and the crown drop where he falls (Part 7). Every paper he keeps, as the dead keep
        their papers (`RULES.kept`): the letter, the confession, the note and its cipher, the poem, the map pieces and the
        gravediggers' map are the team's, everybody gets them, so none is left on the floor (2026-12-09). */
+    /* Who earns the crown (Ric, 2026-12-10, docs/mockups/catacombs/complete.html): anybody within EARN m, on the same
+       floor, of any one lock when it opened (the skull wall, the plaque, the bone wall, the crown lifted), and still on the
+       server when it comes out. 40 m is past the voices' reach (sounds/voice.js FAR, 30), so standing near enough to talk
+       is not enough. `near` keeps the name too, for the list's line about anybody who was near and then left. */
+    const EARN = 40;
+    function saw(key, L, x, y) { for (const q of w.players) { if (!q || q.out || q.level !== L || Math.hypot(q.x - x, q.y - y) > EARN) continue;
+      const n = st.near[q.id] || (st.near[q.id] = { n: String(q.name || ""), k: [] }); if (!n.k.includes(key)) n.k.push(key); } }
     const KEEPS = ["confession", "note", "scrap", "piece", "gmap"];   // every paper the team shares; the skull and the crown still drop (Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them")
-    function died(p) { const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what) && !KEEPS.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
+    function died(p) { if (st.fell[p.id] == null) st.fell[p.id] = p.level; const keep = []; for (const t of p.bag) if (CARRIED.includes(t.what) && !KEEPS.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; st.alive = st.alive.filter(i => i !== p.id); }
     /* Out at the top: with the crown, the prize is won, for everybody on it (Settled 2026-12-02). */
     /* Only climbing out of the top ("left") carries the crown out (2026-12-09). Quitting from the menu ("quit") and a
        connection lost ("gone", multi.js `leave`) lift a player out from wherever he stood: the crown and the third man's
        skull stay down there, where he was, for the rest of the team. A lost connection used to count as climbing out, and
        won the prize from floor 3; a quit carried the crown to the surface and back down to an entrance on floor 1. */
     const STAY = ["gskull", "crown"];
+    function rejoined(p) { if (st.left.includes(p.id)) st.left = st.left.filter(i => i !== p.id); }   // going in again: on the server after all
     function out(p, how) {
+      if ((how === "gone" || how === "quit") && !st.won && !st.left.includes(p.id)) st.left.push(p.id);   // off the server before the crown came out
       if (how !== "left" && how !== "end") { const keep = []; for (const t of p.bag) if (STAY.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; return; }
       if (on(p) === "crown" && how === "left" && !st.alive.includes(p.id)) st.alive.push(p.id);
       const k = p.bag.findIndex(t => t.what === "crown"); if (k < 0 || how !== "left" || st.won) return;
       p.bag.splice(k, 1); const q = st.prizes.crown, all = [q.lead, ...q.aid].filter(i => i != null); if (!all.includes(p.id)) all.unshift(p.id);
-      st.won = { by: p.id, all, alive: all.filter(i => i === p.id || st.alive.includes(i)), at: w.now() }; w.events.push({ type: "crownout", who: p.id });
+      /* `earned`: near a lock and still here; `fell`: the floor each of them first died on (no shimmer for them) */
+      const here = q => q && !st.left.includes(q.id), earned = w.players.filter(q => here(q) && st.near[q.id]).map(q => q.id);
+      st.won = { by: p.id, all, alive: all.filter(i => i === p.id || st.alive.includes(i)), at: w.now(), earned, team: w.players.filter(here).map(q => q.id) };
+      w.events.push({ type: "crownout", who: p.id });
     }
     /* the coffin is drawn as it stands, and which dead end the third man lies in (both read off the thing by the
        drawing, which never sees the crown's state); `tick` puts them right once for a game that was never loaded */
@@ -409,7 +421,7 @@
       const f = place(2); if (f) for (const t of f.things) if (t.den != null) t.him = t.den === st.a.den; }
     function save() { return st; }
     // Older opened-wall saves already awarded both items; migrating them must leave the new slot empty.
-    function load(s) { st = s || blank(w.game); st.wall.wrong = st.wall.wrong || 0; if (st.wall.loot == null) st.wall.loot = !st.wall.open; delete st.wall.lock; st.plaque.wrong = st.plaque.wrong || 0; delete st.plaque.lock;
+    function load(s) { st = s || blank(w.game); st.near = st.near || {}; st.fell = st.fell || {}; st.left = st.left || []; st.wall.wrong = st.wall.wrong || 0; if (st.wall.loot == null) st.wall.loot = !st.wall.open; delete st.wall.lock; st.plaque.wrong = st.plaque.wrong || 0; delete st.plaque.lock;
       // a save from before the chest (2026-12-04) laid its three things on the floor: the chest is empty for it. A save
       // from before the names were drawn has its answers drawn again, which changes the second man; an opened plaque
       // stays open
@@ -425,7 +437,7 @@
       if (!st.poem && st.plaque.box && !st.plaque.box.slots.some(t => t && t.what === "scrap")) { const D = w.dropped ? w.dropped() : [], had = w.players.map(q => q.bag.find(t => t.what === "scrap")).find(Boolean) || D.find(d => d.what === "scrap");
         st.poem = had ? (had.thing || had).id : "poem"; } if (st.home === undefined) st.home = null; if (st.order === undefined) st.order = null;
       st.door = !!st.door; st.king = st.king != null ? !!st.king : !!st.risen; if (!st.a.spot) { const d = draw(w.game); st.a.spot = d.spot; st.a.ink = d.ink; } const l2 = L2(); if (l2 && l2.gate) l2.gate("crypt", st.door); mirror(); }
-    return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, save, load, lying, torchOut, torches,
+    return { dead, PRIZES, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE, PAPERS, said, get state() { return st; }, on, live, prize, ready, spots, use, setSkull, container, skull, press, cipher, fit, unfit, line, cut, readable, filled, reds, sees, prints, got, inCrypt, tick, died, out, rejoined, saw, save, load, lying, torchOut, torches,
       redraw: game => { st.a = draw(game); } };
   }
   return { create, PRIZES, PAPERS, STREET, NOTE, UNDER, ABC, MEN, LINES, RIDDLE };

@@ -224,6 +224,7 @@ export function createRooms(config = {}) {
             pass: null or { salt, hash }, players, max, prize: a label the game
             gives what the room is after (Catacombs: which prize), or "",
             listed: whether it belongs in the public list,
+            done: the game in it is over and takes nobody else (Catacombs, the crown lifted),
             fails: wrong-password counter }                                  */
   const rooms = new Map();
   const relayServers = makeRelay(config);
@@ -343,7 +344,10 @@ export function createRooms(config = {}) {
           locked: !!room.pass,
           // what the room is after, a label like the mode (Catacombs' prize: Ric, 2026-12-10, "They should choose
           // which item they are chasing. And it should show on the server list which item"); "" when it has none
-          prize: room.prize || ""
+          prize: room.prize || "",
+          // over: still listed, and nobody can join (Catacombs, Ric, 2026-12-10: "you cant join once the [crown] is
+          // lifted it should just say that it was already finished")
+          done: !!room.done
         });
       }
       return send(200, { ok: true, rooms: open }, allowedOrigin);
@@ -391,6 +395,7 @@ export function createRooms(config = {}) {
       room.players = Math.max(1, Math.min(16, Number(body.players) || 1));
       room.max = Math.max(1, Math.min(16, Number(body.max) || 5));
       room.listed = body.listed !== false;
+      room.done = body.done === true;
 
       /* The password travels with the heartbeat rather than only at creation, so
          the host can lock or unlock a room without tearing it down. Only the key
@@ -440,6 +445,8 @@ export function createRooms(config = {}) {
       if (!looksLikeCode(body.offer)) {
         return send(400, { error: "bad offer" }, allowedOrigin);
       }
+      // a game that is over takes nobody, password or not (the host would not answer anyway)
+      if (room.done) return send(409, { error: "finished" }, allowedOrigin);
       /* Locked rooms. The attempt limiter is checked before the password so that
          a room under attack stops answering rather than getting slower, and the
          message is the same either way — a guesser learns nothing from it. */

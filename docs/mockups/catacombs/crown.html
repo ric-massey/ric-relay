@@ -15,7 +15,10 @@
      blade crown changes silhouette, metalwork and stone layout; the earlier fleur proposal remains selectable.
      Ric then supplied front and overhead references: gold, purple velvet, arches and coloured jewels.
      Ornate is now the default, using transparent cutouts prepared from those images. Provenance and prompts:
-     crown/README.md. It is a closed cap over the head, not an open ring. -->
+     crown/README.md. It is a closed cap over the head, not an open ring.
+     Ric: let the small crown use the full screen pixels and rotate more smoothly than the game. The smooth
+     preview composites the full overhead image AFTER enlarging the coarse character; it never shrinks the
+     crown to 14 pixels first. The King still wears the front view. Local mockup only. -->
 <style>
 @font-face{font-family:Jacques;src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
 :root{color-scheme:dark;--bg:#141210;--ink:#e6dccb;--dim:#b8ad9b;--rule:#40392e;--gold:#d9b873;--stage:#0c0b09}
@@ -32,11 +35,13 @@ section{margin-top:32px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:
 .stage{display:grid;place-items:center;position:relative;min-height:300px;background:var(--stage);overflow:hidden;padding:22px}
 .stage.grid{background-color:var(--stage);background-image:linear-gradient(#c0a87812 1px,transparent 1px),linear-gradient(90deg,#c0a87812 1px,transparent 1px);background-size:16px 16px}
 canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}.front{width:432px}.overhead{width:240px}.tiny{width:96px}.coffin{width:450px}.wearer{width:224px}
+.tiny-source{width:168px}
 figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{font:11px/1.5 monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
 .subhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px}.subhead p{margin:0;font-size:14px}
 .samples{display:flex;align-items:center;justify-content:space-evenly;gap:20px;flex-wrap:wrap;min-height:160px;padding:25px;background:var(--stage)}
 .sample{display:grid;justify-items:center;gap:14px}.sample span{font:12px monospace;color:var(--dim)}.samples canvas{max-width:none}
 .onheads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}.onheads .stage{min-height:300px;padding:8px}
+.rotation-pair{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:24px}.rotation-pair .detail{width:112px}.rotation-pair .wearer{max-width:224px}
 .directions{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:18px;background:var(--stage)}.directions canvas{width:100%}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid var(--rule);padding-top:22px}.notes h3{color:var(--gold)}.notes p{font-size:14px}
 .downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}footer{margin-top:35px;color:var(--dim);font-size:13px}#status{color:var(--gold);min-height:24px;font-size:14px}
@@ -53,11 +58,15 @@ figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{fon
 <div class="controls" aria-label="Preview controls">
 <label>Crown <select id="style"><option value="ornate">Ornate crown · your reference</option><option value="blade">Earlier blade crown</option><option value="fleur">Earlier fleur-de-lis proposal</option></select></label>
 <label>Light <select id="light"><option value="1">Lamplight</option><option value=".55">Low light</option><option value="1.15">Bright light</option></select></label>
-<label>Facing <input id="angle" type="range" min="0" max="360" step="15" value="0"><output id="degrees" for="angle">0°</output></label>
+<label>Facing <input id="angle" type="range" min="0" max="360" step="1" value="0"><output id="degrees" for="angle">0°</output></label>
+<label><input id="smooth" type="checkbox" checked> Smooth crown</label>
+<label>Tiny crown <select id="tiny"><option value="drawn">Drawn at every angle · 14 px</option><option value="mockup">Tiny crown from the mockup · 20 px</option><option value="supplied">Your supplied image</option><option value="14">Earlier 14 px still</option><option value="28">Earlier 28 px draft</option><option value="reference">Original overhead art</option></select></label>
+<label><input id="follow" type="checkbox" checked> Follow mouse</label>
 <label><input id="rotate" type="checkbox"> Turn slowly</label>
 <label><input id="grid" type="checkbox"> Grid</label>
 <label><input id="shimmer" type="checkbox"> Survivor's shimmer</label>
 </div>
+<p>Move your mouse around the previews: each character looks toward it. Use Facing to hold a fixed angle.</p>
 <section aria-labelledby="close-title">
 <div class="subhead"><h2 id="close-title">In the hand</h2><p>Close-up / pack / award</p></div>
 <div class="compare">
@@ -75,8 +84,15 @@ figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{fon
 <section aria-labelledby="top-title">
 <div class="subhead"><h2 id="top-title">From straight above</h2><p>A wearable crown needs a different drawing</p></div>
 <div class="compare">
-<figure class="card"><div class="stage"><canvas id="top" class="overhead" width="48" height="48" role="img" aria-label="The ornate crown seen directly from above, with gold arches crossing its purple velvet cap."></canvas></div><figcaption><span class="tag">Overhead study · 48 × 48 pixels</span><h3 id="top-title-name">Gold over purple velvet</h3><p id="overhead-note">Your overhead reference: eight jeweled gold arches cross the purple cap and meet at the central red stone. The outer goldwork follows the rim.</p></figcaption></figure>
-<figure class="card"><div class="samples" id="top-sizes"></div><figcaption><span class="tag">Wearable sprite · 14 × 14 pixels</span><h3 id="wearable-title">The cap covers the head</h3><p id="wearable-note">Shown at 1×, 4× and 8×. At game size the purple cap, gold rim and crossing arches carry the design.</p></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="top" class="overhead" width="48" height="48" role="img" aria-label="The ornate crown seen directly from above, with gold arches crossing its purple velvet cap."></canvas></div><figcaption><span id="top-size-label" class="tag">Full-detail overhead</span><h3 id="top-title-name">Gold over purple velvet</h3><p id="overhead-note">Your overhead reference: eight jeweled gold arches cross the purple cap and meet at the central red stone. The outer goldwork follows the rim.</p></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="tiny-source" class="tiny-source" width="512" height="512" role="img" aria-label="The exact crown image supplied by Ric, with its original square frame preserved."></canvas></div><div class="samples" id="top-sizes"></div><figcaption><span id="wearable-size-label" class="tag">Your supplied image · fixed head anchor</span><h3 id="wearable-title">Your crown, locked to his head</h3><p id="wearable-note">Your supplied artwork, drawn as one piece around a fixed pivot on the actual head position.</p></figcaption></figure>
+</div>
+</section>
+<section aria-labelledby="rotation-title">
+<div class="subhead"><h2 id="rotation-title">The same crown, turning two ways</h2><p>The character stays on the game's grid</p></div>
+<div class="compare">
+<figure class="card"><div class="stage rotation-pair"><canvas id="rotation-coarse" class="wearer" width="56" height="56" role="img" aria-label="Pixel-grid crown and character rotating together."></canvas><canvas id="crown-coarse" class="detail" width="14" height="14" role="img" aria-label="Enlarged detail of the crown sampled onto the game's pixel grid."></canvas></div><figcaption><span class="tag">Game pixel grid</span><h3>Fourteen pixels across</h3><p>The crown is drawn again on the small grid at each angle. Its little details change as they move between pixels.</p></figcaption></figure>
+<figure class="card"><div class="stage rotation-pair"><canvas id="rotation-smooth" class="wearer" width="224" height="224" role="img" aria-label="Full-detail crown rotating smoothly over the same pixel-art character."></canvas><canvas id="crown-smooth" class="detail" width="112" height="112" role="img" aria-label="Enlarged detail of the full crown artwork rotating as one image."></canvas></div><figcaption><span class="tag">Full-detail rotation</span><h3>One image, all directions</h3><p>The original crown rotates as one piece over the blocky character. Its shape and jewel layout stay together as it turns.</p></figcaption></figure>
 </div>
 </section>
 <section aria-labelledby="king-title">
@@ -87,12 +103,12 @@ figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{fon
 <figure class="card"><div class="stage"><canvas id="wearer" class="wearer" width="56" height="56" role="img" aria-label="A Cataphile wearing the proposed crown, viewed from above."></canvas></div><figcaption><span class="tag">Future wearer · preview only</span><h3>Your crown</h3><p id="wearer-note">The ornate crown replaces the knitted cap. Use Facing to turn.</p></figcaption></figure>
 </div>
 </section>
-<section aria-labelledby="turn-title"><div class="subhead"><h2 id="turn-title">Eight directions</h2><p>The wearable at the game's own pixel density</p></div><div id="directions" class="directions"></div></section>
+<section aria-labelledby="turn-title"><div class="subhead"><h2 id="turn-title">Eight directions</h2><p>The same crown artwork in every direction</p></div><div id="directions" class="directions"></div></section>
 <section class="notes">
 <div><h3>The metalwork</h3><p id="gold-note">A deep engraved band, curved gold arches and raised ornamental points. The central jeweled cross gives the front view its height; the purple velvet gives it a full silhouette.</p></div>
 <div><h3 id="stone-heading">The jewels</h3><p id="stone-note">Red, green and blue stones in gold settings, with pale highlights on their cut faces. The two views follow the front and overhead images you supplied.</p></div>
 </section>
-<div class="downloads"><button data-save="front">Save close-up PNG</button><button data-save="small">Save small crown PNG</button><button data-save="top">Save overhead PNG</button><button data-save="wear">Save wearable PNG</button></div>
+<div class="downloads"><button data-save="front">Save close-up PNG</button><button data-save="small">Save small crown PNG</button><button data-save="top">Save overhead PNG</button><button data-save="wear">Save wearable PNG</button><button data-save="tiny">Save still sprite PNG</button></div>
 <p id="status" role="status">Loading the ornate crown artwork…</p>
 <footer><a href="../../../catacombs/">Back to Catacombs</a> · An unlisted drawing table. No game progress or equipment is changed here.</footer>
 </main>
@@ -226,37 +242,136 @@ function ornateOverhead(size,angle){const c=canvas(size,size);if(!ornateTopPixel
 const styles={ornate:{front:canvas(144,128),small:canvas(48,44),top:ornateOverhead,closed:true},blade:{front:bladeFront(),small:bladeSmall(),top:bladeOverhead},fleur:{front:fleurFront(),small:fleurSmall(),top:fleurOverhead}};
 const originals={front:CatacombsPapers.picture("crown")};let art=styles.ornate;
 function overhead(size,angle){return art.top(size,angle);}
+// Ric's refinement is ONLY the tiny overhead sprite, about 28 pixels. Keep both large reference views intact.
+// These are chosen pixel clusters, not a miniature of the densely jewelled reference.
+function tinyCrown28(){const c=canvas(28,28),{r}=tools(c),cx=13.5,cy=13.5;
+  const edge="#34201b",shadow="#795022",gold="#c5933d",light="#e9c46c",shine="#ffe6a0";
+  for(let y=2;y<26;y++)for(let x=2;x<26;x++){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy);if(d>11.4)continue;
+    let col=d>10.6?edge:d>8.8?(dx+dy<-4?light:dx+dy>9?shadow:gold):dx+dy<-3?"#813e8f":dx+dy>6?"#462354":"#642c75";
+    if(d>9.6&&d<10.5&&dx+dy<-7)col=shine;r(x,y,1,1,col);
+  }
+  // Two raised arches leave four large purple velvet panels instead of eight crowded spokes.
+  r(12,4,4,20,edge);r(13,4,2,20,gold);r(13,5,1,17,light);r(15,8,1,12,shadow);
+  r(4,12,20,4,edge);r(4,13,20,2,gold);r(5,13,17,1,light);r(8,15,12,1,shadow);
+  // Four short mounts sit close to the rim; no starburst of tall decorative tips.
+  r(12,2,4,3,shadow);r(13,1,2,4,gold);r(13,1,1,3,shine);
+  r(12,23,4,3,shadow);r(13,23,2,4,gold);r(13,24,1,2,light);
+  r(2,12,3,4,shadow);r(1,13,4,2,gold);r(1,13,3,1,light);
+  r(23,12,3,4,shadow);r(23,13,4,2,gold);r(24,13,2,1,light);
+  // A compact raised ruby, and only two side stones. Each has a deliberate shadow and light pixel.
+  r(11,12,6,4,shadow);r(12,11,4,6,shadow);r(12,12,4,4,light);r(13,11,2,6,gold);
+  r(12,13,4,2,"#6b2038");r(13,12,2,4,"#a92e4b");r(13,12,1,2,"#ed7b85");r(14,14,1,2,"#771d37");
+  r(3,12,2,4,edge);r(3,13,2,2,"#315f8d");r(3,13,1,1,"#91bed5");
+  r(23,12,2,4,edge);r(23,13,2,2,"#24604b");r(23,13,1,1,"#84bc8c");
+  r(8,7,2,1,"#a15ba6");r(7,8,1,2,"#a15ba6");r(18,19,2,1,"#381b47");
+  return c;
+}
+const tiny28=tinyCrown28();
+const tiny14=canvas(14,14);tiny14.getContext("2d").imageSmoothingEnabled=false;tiny14.getContext("2d").drawImage(tiny28,0,0,14,14);
+// Ric, 2026-12-11: the large top view reads, every shrunk copy of it turned to mush. Shrinking blends away the
+// dark outlines, and turning a 20-pixel picture breaks its straight lines. So this one is never a picture: it is
+// drawn again on the grid at every angle from the top view's plan (outline, gold rim, four arches, purple velvet,
+// red stone; the diagonal arches, rim stones and points only where there is room). The rim stays round and only
+// the arches turn. The light is in screen space, top left, so it stays put while he turns.
+// Deeper than the first pass (Ric, 2026-12-11): near-white gold looked pasted on beside the lamplit body.
+const drawnInk={line:"#24110a",goldD:"#7a4410",gold:"#c08418",goldL:"#e8b840",goldH:"#f0c860",purD:"#300c40",pur:"#561868",purL:"#7e2e94",red:"#c81c34",redL:"#f06070",blu:"#2a5ad0"};
+function drawnCrown(size,angle){const roomy=size>=18,c=canvas(size,size),g=c.getContext("2d"),C=drawnInk,R=roomy?size/2-3:size/2-2.2,cx=size/2,cy=size/2,co=Math.cos(angle),si=Math.sin(angle);
+  const along=(x,y,a)=>Math.abs(x*Math.sin(a)-y*Math.cos(a)),wMain=Math.max(.55,R*.13),wDiag=Math.max(.5,R*.07);
+  const kind=(x,y)=>{const r=Math.hypot(x,y)/R,th=Math.atan2(y,x),k=Math.round(th/(Math.PI/4)),dev=Math.abs(th-k*Math.PI/4)*r*R;
+    // From above, the points are what say crown rather than shield: one at each arch's end, standing past the
+    // rim and narrowing to its tip (Ric, 2026-12-11). The small diagonal points only where there is room.
+    if(r>1){const card=k%2===0,tip=card?(roomy?1.22:1.38):1.1,w=card?(roomy?1.1:.75):.7;return(card||roomy)&&r<tip&&dev<w*(1.4-(r-1)/(tip-1))?"point":null;}if(r>.8)return"rim";if(r<(roomy?.15:.16))return"jewel";if(r<.27)return"boss";
+    if(along(x,y,0)<wMain||along(x,y,Math.PI/2)<wMain)return"arch";if(roomy&&(along(x,y,Math.PI/4)<wDiag||along(x,y,3*Math.PI/4)<wDiag))return"arch2";return"velvet";};
+  const grid=[];for(let j=0;j<size;j++){grid[j]=[];for(let i=0;i<size;i++){const wx=i+.5-cx,wy=j+.5-cy;grid[j][i]={k:kind(wx*co+wy*si,-wx*si+wy*co),lit:(-wx-wy)/(size*.7)};}}
+  const at=(i,j)=>grid[j]&&grid[j][i]?grid[j][i].k:null,round=(i,j,test)=>[at(i-1,j),at(i+1,j),at(i,j-1),at(i,j+1)].some(test);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const{k,lit}=grid[j][i];let col=null;
+    if(k===null)col=round(i,j,n=>n)?C.line:null;
+    else if(k==="point")col=lit>.1?C.goldL:C.gold;
+    else if(k==="rim")col=round(i,j,n=>n==="velvet"||n==="arch"||n==="arch2")&&lit<.2?C.goldD:lit>.35?C.goldH:lit>-.1?C.goldL:lit>-.5?C.gold:C.goldD;
+    else if(k==="arch")col=lit>0?C.goldL:C.gold;else if(k==="arch2")col=lit>0?C.gold:C.goldD;else if(k==="boss")col=C.gold;else if(k==="jewel")col=lit>.04?C.redL:C.red;
+    else col=roomy&&round(i,j,n=>n==="arch"||n==="boss")?C.purD:lit>.15?C.purL:lit>-.25?C.pur:C.purD;
+    if(col){g.fillStyle=col;g.fillRect(i,j,1,1);}}
+  // Rim stones: red at the arches' ends from 18 px, blue between them only from 24 px.
+  if(roomy)for(let k=0;k<8;k++){if(k%2&&size<24)continue;const a=k*Math.PI/4,wx=R*.9*Math.cos(a),wy=R*.9*Math.sin(a);g.fillStyle=k%2?C.blu:C.red;g.fillRect(Math.floor(cx+wx*co-wy*si),Math.floor(cy+wx*si+wy*co),1,1);}
+  return c;}
+// The smooth view draws it at 28 px, twice the game grid, then enlarges those pixels square.
+const DRAWN_FINE=28,drawnStill=drawnCrown(14,0);
+function drawnTiny(){return $("tiny").value==="drawn";}
+const suppliedTiny=canvas(512,512),mockupTiny=canvas(20,20);
+function useTinySprite(){return art.closed&&$("tiny").value!=="reference";}
+function selectedTiny(){return drawnTiny()?drawnStill:$("tiny").value==="mockup"?mockupTiny:$("tiny").value==="supplied"?suppliedTiny:$("tiny").value==="28"?tiny28:tiny14;}
+function exactTiny(){return useTinySprite()&&(drawnTiny()||selectedTiny()===suppliedTiny||selectedTiny()===mockupTiny);}
+function wearableOverhead(size,angle){if(!useTinySprite())return overhead(size,angle);if(drawnTiny())return drawnCrown(size,angle+Math.PI/2);const c=canvas(size,size),g=c.getContext("2d");g.translate(size/2,size/2);g.rotate(angle+Math.PI/2);g.imageSmoothingEnabled=false;g.drawImage(selectedTiny(),-size/2,-size/2,size,size);return c;}
+function fullOverhead(wear=false){if(wear&&useTinySprite())return selectedTiny();if(art.topFull)return art.topFull;if(art.closed)return null;return(art.topFull=art.top(256,-Math.PI/2));}
+function smoothOverhead(size,angle,shine=1,wear=false){const c=canvas(size,size),g=c.getContext("2d");
+  if(wear&&useTinySprite()&&drawnTiny()){const d=drawnCrown(DRAWN_FINE,angle+Math.PI/2),lit=canvas(DRAWN_FINE,DRAWN_FINE);stamp(lit,d,shine);g.imageSmoothingEnabled=false;g.drawImage(lit,0,0,size,size);return c;}let source=fullOverhead(wear);if(!source)return c;
+  const chosen=wear&&useTinySprite(),exact=wear&&exactTiny(),pixels=chosen&&!exact&&selectedTiny().width<=28,cache=chosen?selectedTiny():art;
+  // Preserve the still's square pixel clusters. Enlarge them with nearest-neighbour FIRST, then rotate that
+  // enlarged image at screen resolution. Directly interpolating a 14/28-pixel source made the edges soft.
+  if(pixels){const n=source.width*Math.max(2,Math.ceil(size*2/source.width));cache.sharpTextures=cache.sharpTextures||new Map();if(!cache.sharpTextures.has(n)){const sharp=canvas(n,n),sx=sharp.getContext("2d");sx.imageSmoothingEnabled=false;sx.drawImage(source,0,0,n,n);cache.sharpTextures.set(n,sharp);}source=cache.sharpTextures.get(n);}
+  // Cache a texture at twice the actual display resolution, so turning a tiny head does not rescale a megapixel
+  // image every frame. This still has more source pixels than the display; it never returns to the game grid.
+  const textureSize=pixels||exact?source.width:Math.min(source.width,Math.max(64,Math.pow(2,Math.ceil(Math.log2(size*2)))));cache.detailTextures=cache.detailTextures||new Map();
+  if(textureSize<source.width){if(!cache.detailTextures.has(textureSize)){const texture=canvas(textureSize,textureSize),tx=texture.getContext("2d");tx.imageSmoothingEnabled=!chosen;tx.imageSmoothingQuality="high";tx.drawImage(source,0,0,textureSize,textureSize);cache.detailTextures.set(textureSize,texture);}source=cache.detailTextures.get(textureSize);}
+  if(shine!==1){cache.litFull=cache.litFull||new Map();let lit=cache.litFull.get(textureSize);if(!lit){lit={canvas:canvas(source.width,source.height)};cache.litFull.set(textureSize,lit);}if(lit.shine!==shine){stamp(lit.canvas,source,shine);lit.shine=shine;}source=lit.canvas;}
+  // Ric: "this exact image ... the same exact pixel art". Use its native source without mipmaps or blended
+  // colours. Continuous mouse rotation is independent of pixel filtering, so it still follows every angle.
+  g.translate(size/2,size/2);g.rotate(angle+Math.PI/2);g.imageSmoothingEnabled=!exact;g.imageSmoothingQuality="high";g.drawImage(source,-size/2,-size/2,size,size);return c;
+}
+function screenPixels(target){return Math.max(14,Math.round((target.getBoundingClientRect().width||224)*Math.min(2,window.devicePixelRatio||1)));}
+function paintTop(target,a,light,shine,full,coarseSize=14,wear=false){const size=full?screenPixels(target):coarseSize;if(target.width!==size)target.width=target.height=size;stamp(target,full?smoothOverhead(size,a,shine,wear):wear?wearableOverhead(size,a):overhead(size,a),full?light:light*shine);}
 const actor=P.Painter(),R={walk:1.39,hurry:2.7,step:.72,squeeze:.34,careful:.6,arms:{}};
 function king(withOld){const saved=CatacombsPapers.picture;if(!withOld)CatacombsPapers.picture=name=>name==="crown"?null:saved(name);
   // New Painter avoids the game's per-size cache keeping a crown in the no-crown comparison.
   try{return P.Painter(150).prop({what:"coffin",lid:true,kl:1,taken:!withOld,king:false,a:Math.PI/2},1,0);}finally{CatacombsPapers.picture=saved;}}
 const oldKing=king(true),bareKing=king(false);
 function stamp(target,source,light=1){const g=target.getContext("2d");g.clearRect(0,0,target.width,target.height);g.imageSmoothingEnabled=false;const fit=Math.min(target.width/source.width,target.height/source.height),w=source.width*fit,h=source.height*fit;g.drawImage(source,(target.width-w)/2,(target.height-h)/2,w,h);if(light!==1){g.globalCompositeOperation="source-atop";g.fillStyle=light<1?`rgba(0,0,0,${1-light})`:`rgba(255,228,170,${(light-1)*.8})`;g.fillRect(0,0,target.width,target.height);g.globalCompositeOperation="source-over";}}
-function crownOn(target,x,y,a,shine=1){const c=canvas(14,14),g=target.getContext("2d");stamp(c,overhead(14,a),shine);g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x-7),Math.round(y-7));}
+function crownOn(target,x,y,a,shine=1){const c=canvas(14,14),g=target.getContext("2d");stamp(c,wearableOverhead(14,a),shine);g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x-7),Math.round(y-7));}
 function crownOnKing(target,shine=1){const w=10,h=Math.max(1,Math.round(w*art.front.height/art.front.width)),c=canvas(w,h),g=target.getContext("2d");stamp(c,art.front,shine);g.imageSmoothingEnabled=false;
   // Ric: "the skeliton wouldnt have the overhead crown". He lies face up, so its FRONT rises above his brow.
   g.drawImage(c,Math.round(75-w/2),Math.round(75-.85/P.metre-h/2));}
-function wearer(a,shine=1){const m={x:0,y:0,up:1,hp:1,lit:false,swap:0,steps:0,climb:0,prone:0,pack:0,axis:0,going:0,search:0,swing:0,body:a,look:a,face:a,speed:0,gait:0,vx:0,vy:0,hold:"torch",dress:[0,0,0]};
-  const c=canvas(56,56),g=c.getContext("2d");g.drawImage(actor.person(m,R,0,1),0,0);
+function standingHead(a){const pose=Math.round(a/(Math.PI/24))*(Math.PI/24);return{x:28+.02/P.metre*Math.cos(pose),y:28+.02/P.metre*Math.sin(pose)};}
+function wearer(a,shine=1,full=false,pixels=224){const m={x:0,y:0,up:1,hp:1,lit:false,swap:0,steps:0,climb:0,prone:0,pack:0,axis:0,going:0,search:0,swing:0,body:a,look:a,face:a,speed:0,gait:0,vx:0,vy:0,hold:"torch",dress:[0,0,0]};
+  const n=full?pixels:56,c=canvas(n,n),g=c.getContext("2d"),scale=n/56;g.imageSmoothingEnabled=false;g.drawImage(actor.person(m,R,0,1),0,0,n,n);
   // Preview only: replace the cap's visible interior with a bare head under the hollow crown.
-  const hx=28+.02/P.metre*Math.cos(a),hy=28+.02/P.metre*Math.sin(a);if(!art.closed)for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(x*x+y*y<=16){g.fillStyle=x+y<-2?"#998474":"#645749";g.fillRect(Math.round(hx)+x,Math.round(hy)+y,1,1);}crownOn(c,hx,hy,a,shine);return c;}
+  // Use the SAME snapped standing head pose as person2d.js, not an independently moving mouse-angle centre.
+  // The crown always rotates about the centre of its original square image; no per-angle crop or recentering.
+  const head=standingHead(a),hx=head.x,hy=head.y;if(!art.closed){g.save();g.scale(scale,scale);for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(x*x+y*y<=16){g.fillStyle=x+y<-2?"#998474":"#645749";g.fillRect(Math.round(hx)+x,Math.round(hy)+y,1,1);}g.restore();}
+  // Compose AFTER enlarging the body. Drawing this into the 56-pixel sprite first would lose the extra detail.
+  if(full){const crown=smoothOverhead(Math.round(14*scale),a,shine,true);g.imageSmoothingEnabled=!exactTiny();g.imageSmoothingQuality="high";g.drawImage(crown,hx*scale-crown.width/2,hy*scale-crown.height/2);}else crownOn(c,hx,hy,a,shine);return c;}
+function paintWearer(target,a,light,shine,full){const source=wearer(a,shine,full,full?Math.max(56,screenPixels(target)):56);if(target.width!==source.width)target.width=target.height=source.width;stamp(target,source,light);}
 const samples=[];
 function sample(where,source,scale,label){const box=document.createElement("div");box.className="sample";const c=canvas(source.width,source.height);c.style.width=source.width*scale+"px";stamp(c,source);const text=document.createElement("span");text.textContent=label;box.append(c,text);$(where).append(box);samples.push({c,source});return c;}
 sample("current-sizes",originals.front,1,"96 px · original");const oldSmall=canvas(48,27);oldSmall.getContext("2d").drawImage(originals.front,0,0,48,27);sample("current-sizes",oldSmall,1,"48 px · reduced");
 const newPreviews=[sample("new-sizes",art.front,1,"144 px · close-up"),sample("new-sizes",art.small,1,"48 px · pack"),sample("new-sizes",art.small,2,"48 px · 2×")];
 const topSamples=[1,4,8].map(s=>sample("top-sizes",overhead(14,-Math.PI/2),s,s+"×"));
 const directions=Array.from({length:8},(_,i)=>{const c=canvas(56,56);c.setAttribute("role","img");c.setAttribute("aria-label","Crowned Cataphile facing "+i*45+" degrees");$("directions").append(c);return c;});
-let turning=0,last=0,angle=0,dirty=true;const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-function draw(t){const a=angle-Math.PI/2,light=Number($("light").value),shimmer=$("shimmer").checked&&!reduced.matches?1+.1*Math.pow(Math.max(0,Math.sin(t*.0014)),12):1;
-  stamp($("current"),originals.front,light);stamp($("proposed"),art.front,light*shimmer);stamp($("top"),overhead(48,a),light*shimmer);
-  for(const s of samples)stamp(s.c,s.source,light);for(const c of topSamples)stamp(c,overhead(14,a),light*shimmer);
-  // The King keeps the front projection above the brow; only the upright Cataphile gets the overhead cap.
-  stamp($("king-old"),oldKing,light);const k=canvas(150,150);k.getContext("2d").drawImage(bareKing,0,0);crownOnKing(k,shimmer);stamp($("king-new"),k,light);stamp($("wearer"),wearer(a,shimmer),light);
-  directions.forEach((c,i)=>stamp(c,wearer(i*Math.PI/4-Math.PI/2,shimmer),light));$("degrees").value=Math.round(angle*180/Math.PI)%360+"°";
+let turning=false,last=0,angle=0,dirty=true,allDirty=true,aimPointer=null,directionSignature="",stillSignature="";const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function aimAt(target,fallback){if(!$("follow").checked||!aimPointer)return fallback;const r=target.getBoundingClientRect(),dx=aimPointer.x-r.left-r.width/2,dy=aimPointer.y-r.top-r.height/2;return dx*dx+dy*dy<16?fallback:Math.atan2(dy,dx);}
+function inView(target){const r=target.getBoundingClientRect();return r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth;}
+function draw(t){const reference=aimAt($("rotation-smooth"),angle-Math.PI/2),a=reference,light=Number($("light").value),full=$("smooth").checked,shimmer=$("shimmer").checked&&!reduced.matches?1+.1*Math.pow(Math.max(0,Math.sin(t*.0014)),12):1,every=allDirty;
+  if($("follow").checked&&aimPointer){angle=(a+Math.PI/2+Math.PI*2)%(Math.PI*2);$("angle").value=Math.round(angle*180/Math.PI);}
+  // Cursor movement changes the live heads, not the entire drawing table. Keeping the large static views and
+  // offscreen animations out of that frame prevents the mockup doing much more work than the game would.
+  const ss=[$("style").value,$("tiny").value,light,shimmer,!!ornateTopPixels].join(":");if(ss!==stillSignature){stamp($("current"),originals.front,light);stamp($("proposed"),art.front,light*shimmer);for(const s of samples)if(!topSamples.includes(s.c))stamp(s.c,s.source,light);const tiny=useTinySprite()?selectedTiny():fullOverhead(true)||tiny14;$("tiny-source").width=$("tiny-source").height=useTinySprite()?tiny.width:28;stamp($("tiny-source"),tiny,light);
+    stamp($("king-old"),oldKing,light);const k=canvas(150,150);k.getContext("2d").drawImage(bareKing,0,0);crownOnKing(k,shimmer);stamp($("king-new"),k,light);stillSignature=ss;}
+  const top=(target,heading,mode,size=14,wear=false)=>{if(every||inView(target))paintTop(target,heading,light,shimmer,mode,size,wear);},person=(target,heading,mode)=>{if(every||inView(target))paintWearer(target,heading,light,shimmer,mode);};
+  top($("top"),a,full,48);for(const c of topSamples)top(c,a,full,14,true);
+  const coarseA=aimAt($("rotation-coarse"),a),smoothA=aimAt($("rotation-smooth"),a);person($("rotation-coarse"),coarseA,false);person($("rotation-smooth"),smoothA,true);top($("crown-coarse"),coarseA,false,14,true);top($("crown-smooth"),smoothA,true,14,true);
+  person($("wearer"),aimAt($("wearer"),a),full);
+  const ds=[$("style").value,$("tiny").value,full,light,shimmer,screenPixels(directions[0]),!!ornateTopPixels].join(":");if(ds!==directionSignature){directions.forEach((c,i)=>paintWearer(c,i*Math.PI/4-Math.PI/2,light,shimmer,full));directionSignature=ds;}$("degrees").value=Math.round(angle*180/Math.PI)%360+"°";
+  const tl=full?"Full-detail overhead":"Overhead study · 48 × 48 pixels",wl=useTinySprite()?drawnTiny()?(full?"Drawn at 28 px · every angle":"Drawn at 14 px · every angle"):$("tiny").value==="supplied"?"Your supplied image · fixed head anchor":selectedTiny().width+"-pixel still · sharp square pixels":full?"Same size · more screen pixels":"Wearable sprite · 14 × 14 pixels";if($("top-size-label").textContent!==tl)$("top-size-label").textContent=tl;if($("wearable-size-label").textContent!==wl)$("wearable-size-label").textContent=wl;allDirty=false;
 }
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(turning&&!reduced.matches){angle=(angle+dt*.35)%(Math.PI*2);$("angle").value=Math.round(angle*180/Math.PI);dirty=true;}if(dirty||($("shimmer").checked&&!reduced.matches)){draw(t);dirty=false;}requestAnimationFrame(frame);}
-$("angle").oninput=()=>{angle=Number($("angle").value)*Math.PI/180;dirty=true;};$("rotate").onchange=()=>{turning=$("rotate").checked;dirty=true;};$("light").onchange=$("shimmer").onchange=()=>{dirty=true;};
+$("angle").oninput=()=>{angle=Number($("angle").value)*Math.PI/180;$("follow").checked=false;$("rotate").checked=false;turning=false;dirty=allDirty=true;};
+$("follow").onchange=()=>{if($("follow").checked){$("rotate").checked=false;turning=false;}dirty=allDirty=true;};
+$("rotate").onchange=()=>{turning=$("rotate").checked;if(turning)$("follow").checked=false;dirty=allDirty=true;};
+$("light").onchange=$("shimmer").onchange=$("smooth").onchange=()=>{dirty=allDirty=true;};window.addEventListener("resize",()=>{dirty=allDirty=true;});window.addEventListener("scroll",()=>{dirty=true;},{passive:true});
+function followPointer(e){if(e.type==="pointerdown"&&e.target.closest("input,select,button,a"))return;aimPointer={x:e.clientX,y:e.clientY};if($("follow").checked)dirty=true;}
+window.addEventListener("pointermove",followPointer,{passive:true});window.addEventListener("pointerdown",followPointer,{passive:true});
 $("grid").onchange=()=>{document.querySelectorAll(".stage").forEach(e=>e.classList.toggle("grid",$("grid").checked));};reduced.addEventListener("change",()=>{dirty=true;});
+function tinyLabels(){const fresh=useTinySprite(),drawn=fresh&&drawnTiny(),supplied=fresh&&$("tiny").value==="supplied",captured=fresh&&$("tiny").value==="mockup";$("wearable-title").textContent=drawn?"Drawn again at every angle":captured?"The tiny crown from the mockup":supplied?"Your crown, locked to his head":fresh?"Keep the still, turn the image":art.closed?"The cap covers the head":"A ring around the head";$("wearable-note").textContent=drawn?"Not a shrunk picture: the crown is drawn fresh on the grid at each angle, with a dark outline, a round gold rim, four arches over purple velvet and the red stone. Only the arches turn; the light stays top left.":captured?"The actual 20 × 20 crown rendered on the small character, saved directly from this mockup. These fixed pixels now turn together on his head.":supplied?"Your supplied artwork, drawn as one piece around a fixed pivot on the actual head position. The large reference views keep their artwork.":fresh?"The same "+selectedTiny().width+"-pixel drawing turns as one piece. Its square pixels are enlarged sharply before rotation; the character's head size stays the same.":art.closed?"The original overhead reference, shown at 1×, 4× and 8× with the selected rotation mode.":"The centre stays open for the skull or hair.";$("tiny-source").setAttribute("aria-label",drawn?"The drawn crown, 14 pixels, facing up.":captured?"The exact 20-pixel tiny crown captured directly from the mockup renderer.":supplied?"The exact crown image supplied by Ric, with its original square frame preserved.":fresh?"The crisp "+selectedTiny().width+"-pixel crown still, enlarged without smoothing.":"Original overhead crown reduced to 28 pixels for comparison.");}
+$("tiny").onchange=()=>{tinyLabels();dirty=allDirty=true;stillSignature=directionSignature="";};
 const descriptions={
   ornate:{title:"The ornate crown",description:"Rich gold around a purple velvet cap. Curved arches meet at a jeweled cross; red, blue and green stones run through the band and goldwork.",overhead:"Your overhead reference: eight jeweled gold arches cross the purple cap and meet at the central red stone. The outer goldwork follows the rim.",metal:"A deep engraved band, curved gold arches and raised ornamental points. The central jeweled cross gives the front view its height; the purple velvet gives it a full silhouette.",stones:"Red, green and blue stones in gold settings, with pale highlights on their cut faces. The two views follow the front and overhead images you supplied."},
   blade:{title:"The blade crown",description:"Seven uneven points cut from heavy gold plates. A tall red stone sits in a blackened mount. Rivets fasten the overlapping metal.",overhead:"An angular band with the seven blade tips visible at its edge. The red stone marks the front; the highlights stay towards the light.",metal:"Folded, overlapping gold plates, long blade ridges and a deep angular band. The outer points lean out; the middle blade rises highest. Pale edges catch the light over dark, dull gold.",stones:"One long, blood-red stone, held low in a blackened iron mount. Its cut face has a narrow red reflection. Small rivets fasten the surrounding plates."},
@@ -266,11 +381,11 @@ function selectStyle(){const key=$("style").value,d=descriptions[key];art=styles
   $("proposed").width=art.front.width;$("proposed").height=art.front.height;$("design-title").textContent=d.title;$("design-description").textContent=d.description;$("design-size").textContent=(key==="ornate"?"Your reference":"Proposed")+" · "+art.front.width+" × "+art.front.height+" pixels";
   $("proposed").setAttribute("aria-label",d.description);$("overhead-note").textContent=d.overhead;$("top").setAttribute("aria-label",d.overhead);$("gold-note").textContent=d.metal;$("stone-note").textContent=d.stones;$("stone-heading").textContent=key==="blade"?"The stone":"The jewels";
   $("top-title-name").textContent=art.closed?"Gold over purple velvet":"An open circlet";$("wearable-title").textContent=art.closed?"The cap covers the head":"A ring around the head";
-  $("wearable-note").textContent=art.closed?"Shown at 1×, 4× and 8×. At game size the purple cap, gold rim and crossing arches carry the design.":"Shown at 1×, 4× and 8×. The centre stays open for the skull or hair.";
+  $("wearable-note").textContent=art.closed?"Shown at 1×, 4× and 8×. Smooth crown keeps the original artwork as one rotating image, using the pixels available at each size.":"Shown at 1×, 4× and 8×. The centre stays open for the skull or hair. Smooth crown uses the available screen pixels.";
   $("small-title-name").textContent=art.closed?"At inventory size":"Drawn again for the small sprite";$("small-note").textContent=art.closed?"The same reference on a 48-pixel grid. Gold, purple and the main jewels still need to read when the small details disappear.":"The 48-pixel version has its own points and stone clusters, drawn directly at that size.";
-  $("wearer-note").textContent=art.closed?"The ornate crown replaces the knitted cap. Use Facing to turn.":"The knitted cap is replaced with a bare head beneath the circlet. Use Facing to turn.";$("status").textContent="";dirty=true;}
+  $("wearer-note").textContent=art.closed?"The ornate crown replaces the knitted cap. Move your mouse to turn.":"The knitted cap is replaced with a bare head beneath the circlet. Move your mouse to turn.";$("tiny").disabled=!art.closed;document.querySelector('[data-save="tiny"]').disabled=!art.closed;tinyLabels();$("status").textContent="";dirty=allDirty=true;stillSignature=directionSignature="";}
 $("style").onchange=selectStyle;
-document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const key=b.dataset.save,c=key==="top"?overhead(48,angle-Math.PI/2):key==="wear"?overhead(14,angle-Math.PI/2):art[key],a=document.createElement("a");a.download="catacombs-crown-"+$("style").value+"-"+key+".png";a.href=c.toDataURL("image/png");a.click();$("status").textContent="Saved "+key+" crown at "+c.width+" × "+c.height+" pixels, with a transparent background.";});
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const key=b.dataset.save,full=$("smooth").checked,c=key==="tiny"?useTinySprite()?selectedTiny():fullOverhead(true):key==="top"||key==="wear"?(full?smoothOverhead(512,angle-Math.PI/2,1,key==="wear"):key==="wear"?wearableOverhead(14,angle-Math.PI/2):overhead(48,angle-Math.PI/2)):art[key],a=document.createElement("a");a.download="catacombs-crown-"+$("style").value+"-"+key+(full&&(key==="top"||key==="wear")?"-smooth":"")+".png";a.href=c.toDataURL("image/png");a.click();$("status").textContent="Saved "+key+" crown at "+c.width+" × "+c.height+" pixels, with a transparent background.";});
 // Keep the full transparent source PNGs on disk; these are display renditions on the game's coarse grid.
 const sourceAlpha={};
 function loadArt(path){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Could not load "+path));img.src=path;});}
@@ -280,9 +395,15 @@ function fitAsset(img,w,h,name){const src=canvas(img.width,img.height),g=src.get
   const c=canvas(w,h),cx=c.getContext("2d"),fit=Math.min((w-4)/(x1-x0),(h-4)/(y1-y0)),dw=(x1-x0)*fit,dh=(y1-y0)*fit;cx.imageSmoothingEnabled=false;cx.drawImage(img,x0,y0,x1-x0,y1-y0,Math.round((w-dw)/2),Math.round((h-dh)/2),Math.round(dw),Math.round(dh));return c;
 }
 document.querySelectorAll("[data-save]").forEach(b=>b.disabled=true);
-Promise.all([loadArt(self.CatacombsCrownReferences.front),loadArt(self.CatacombsCrownReferences.top)]).then(([front,top])=>{
-  styles.ornate.front=fitAsset(front,144,128,"front");styles.ornate.small=fitAsset(front,48,44,"small");const topArt=fitAsset(top,48,48,"top");ornateTopPixels=topArt.getContext("2d").getImageData(0,0,48,48).data;
-  selectStyle();draw(0);document.querySelectorAll("[data-save]").forEach(b=>b.disabled=false);document.documentElement.dataset.artReady="true";
+Promise.all([loadArt(self.CatacombsCrownReferences.front),loadArt(self.CatacombsCrownReferences.top),loadArt(self.CatacombsCrownReferences.tiny),loadArt(self.CatacombsCrownReferences.mockup)]).then(([front,top,tiny,mockup])=>{
+  // Keep the supplied PNG untouched on disk. Its pure black backdrop is a transparent colour key ONLY when
+  // compositing it over the character; every other RGB pixel and the original square frame are preserved.
+  suppliedTiny.width=tiny.width;suppliedTiny.height=tiny.height;const tg=suppliedTiny.getContext("2d");tg.drawImage(tiny,0,0);const image=tg.getImageData(0,0,tiny.width,tiny.height);for(let i=0;i<image.data.length;i+=4)if(image.data[i]===0&&image.data[i+1]===0&&image.data[i+2]===0)image.data[i+3]=0;tg.putImageData(image,0,0);
+  // Captured from this mockup's north-facing crown renderer at its actual small-character display size.
+  // This is the existing 20-pixel rendition frozen as an asset, not a drawing copied from a screenshot.
+  mockupTiny.getContext("2d").drawImage(mockup,0,0);
+  styles.ornate.front=fitAsset(front,144,128,"front");styles.ornate.small=fitAsset(front,48,44,"small");const topArt=fitAsset(top,48,48,"top");ornateTopPixels=topArt.getContext("2d").getImageData(0,0,48,48).data;styles.ornate.topFull=fitAsset(top,1024,1024,"top-full");
+  selectStyle();draw(0);document.querySelectorAll("[data-save]").forEach(b=>b.disabled=b.dataset.save==="tiny"&&!art.closed);document.documentElement.dataset.artReady="true";
 }).catch(error=>{$("status").textContent="The ornate crown artwork could not load. The earlier styles are still available.";console.error(error);});
 draw(0);requestAnimationFrame(frame);
 </script>

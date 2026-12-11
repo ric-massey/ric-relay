@@ -199,7 +199,10 @@
        it is saved and sent with the world like anything else, and set only through the `dress` action. The colours
        themselves are person2d.js's; the rules only hold the choice. */
     function dress(p, d) {
-      if (!p || !Array.isArray(d) || d.length !== 3 || !d.every(n => Number.isInteger(n) && n >= 0 && n < RULES.looks)) return false;
+      /* A fourth number is the King's Crown worn on his head (Ric, 2026-12-10, out with the crown): 1 still, 2 shimmering
+         (never died the game he earned it). Drawing only, like the colours; nothing in the rules reads it. */
+      if (!p || !Array.isArray(d) || (d.length !== 3 && d.length !== 4) || !d.slice(0, 3).every(n => Number.isInteger(n) && n >= 0 && n < RULES.looks)) return false;
+      if (d.length === 4 && ![0, 1, 2].includes(d[3])) return false;
       p.dress = d.slice(); return true;
     }
     /* The name somebody goes by in a server (Ric, 2026-12-02: "the name of the server and your character edit and name"),
@@ -222,7 +225,7 @@
       const e = entrances.find(w => w.id === id); if (!e || !p.out) return false;
       Object.assign(p, { out: false, way: id, inAt: time, level: 0, x: e.x, y: e.y, vx: 0, vy: 0, speed: 0, squeeze: false, up: 1, lamp: true, off: 0, dread: 0, dead: 0, hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, crawl: false, prone: 0, climbDown: true, climb: RULES.climb / 2, climbTo: 0, swing: 0, load: 0, down: 0, search: 0, into: null, found: false, wetFeet: 0, mudFeet: 0 });
       let best = -1; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = levels[0].ray(p.x, p.y, a, 6); if (r > best) { best = r; p.look = p.body = wrap(a); } }
-      if (p.lost) { p.lost = false; restock(p); } if (mobs) mobs.enter(p); events.push({ type: "in", who: p.id, at: id }); return true;
+      if (p.lost) { p.lost = false; restock(p); } if (mobs) mobs.enter(p); if (crown) crown.rejoined(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
     /* Back up into the air, or given up on. */
     function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); events.push({ type: "out", who: p.id, how }); if (crown) crown.out(p, how); }

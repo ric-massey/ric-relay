@@ -38,6 +38,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - [`docs/RED-ONE-HANDOFF.md`](docs/RED-ONE-HANDOFF.md): the illustrated red one, seven hand poses,
     and flashlight reactions. Ric asked for the [unlisted preview](../docs/mockups/catacombs/red-one-preview.html)
     in Ric Relay on 2026-12-06 so Claude could find the work. Since the same day the game plays it (`papers.redOne`).
+  - **The mockups** live in `../docs/mockups/catacombs/`, and its `index.html` lists every one (the terminal's
+    unlisted `catmockups` opens it; Ric, 2026-12-10). Add a new mockup to that list or
+    `.github/test/catmockups.mjs` goes red.
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.
@@ -181,13 +184,41 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   oldest first, through `trim` in core.js (`FLOOR`, `KEEP`). Every new way of putting something on the floor calls `trim`,
   never its own `shift`.
 - The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
+- **Garnier's last letter is Ric's, all of it** (`lastLetter`, 2026-12-10: "this thats it"): three lines and his thanks. The
+  story is the first letter and the confession; don't add the king's history or a twist back, and no player-facing text names him.
+- **Out with the crown is three pages** (`award` in `draw/crown.js`, mockup `docs/mockups/catacombs/complete.html`:
+  change it first): the letter, the crown on the dark, the register. Their ways on are scraps; the last ends the game
+  (`endGame`), and a server lost while it is up waits for it (`left`). **The crown is earned within 40 m, on the same
+  floor, of any one lock when it opened, by whoever is still on the server when it comes out** (`saw` at each lock,
+  `st.near`, `st.left`, `won.earned`; `test/earn.test.mjs`). 40 m is past the voices' 30 on purpose (Ric).
+- **Nobody joins once the crown is lifted**: the host stops answering and says `done` to the room service, which turns
+  joins away and lists it finished (`over` in multi.js; the lobby's `noRoom`). Needs the service deployed to show.
+- **The crown is worn** (Ric, 2026-12-10), the fourth number of `dress` (1 still, 2 shimmering: never died that game),
+  drawing only. It is `drawnCrown` from crown.html (Ric, 2026-12-11), ported to `worn` in person2d.js: drawn on the grid
+  at every angle, never a picture shrunk and turned. Kept in the browser (`catacombs:crown`, the best kept) until the
+  accounts branch is on `main`.
+- **Garnier is a rich old man, not an archivist** (Ric, 2026-12-10: "this is a rich guy"): his letters come from the
+  Avenue Foch, never the Archives nationales, and his paper is "Garnier's letter".
 - **Crown redesign is a mockup first** (Ric, 2026-12-10: "higher quality while keeping it pixel art").
+  **Crown mockup iterations stay on localhost; publish only when Ric asks** (same day: "no reason to publish
+  to the main page everytime. just do a local host"). This overrides the root's default push rule for this work.
   `../docs/mockups/catacombs/crown.html` compares current art with proposed close-up, small and true overhead
   sprites, on the King and a future wearer. Its default ornate crown follows Ric's supplied front and overhead
   references: gold, purple velvet and jeweled arches over a closed cap; earlier blade and fleur proposals remain
-  selectable. The mockup's `crown/README.md` records its source PNGs and offline data refresh. None is yet the
-  game's crown or wearable equipment. The lying King wears the front view above his brow; overhead is only
+  selectable. The mockup's `crown/README.md` records its source PNGs and offline data refresh. Only its tiny
+  **Drawn at every angle** crown (`drawnCrown`) is in the game, as the crown worn (below); the rest is review art. The lying King wears the front view above his brow; overhead is only
   for upright wearers (Ric: "the skeliton wouldnt have the overhead crown").
+  **Smooth crown is a local comparison** (Ric: "the small one was smoother in rotation ... used up the full pixels"):
+  composite the full overhead art after enlarging the coarse character, not into its 14-pixel crown grid first.
+  **Only the tiny overhead crown is being refined**, preserving both large references and the lying King's
+  front crown. The default is `tiny-from-mockup.png`, the actual 20-square crown rendered on the small shelf
+  character, captured directly from the mockup (Ric: "pixel for pixel ... from the mockup page"). Keep its pixels
+  fixed as it turns. Ric's supplied `tiny-supplied.png` ("try this", 1024 square) remains selectable, unchanged with
+  its square image frame as the rotation pivot. Black is a transparent colour key only when compositing it.
+  Draw that supplied image with nearest-neighbour sampling from its native source, without a reduced texture
+  or blended pixel colours (Ric: "this exact image ... the same exact pixel art").
+  Position it from the painter's actual standing head pose, not a separate mouse-angle centre (Ric: "locked
+  ont his head ... frames ... lined up"). Earlier 14/28-pixel drafts stay selectable. This is local review art.
 
 ## The pack, papers and map
 

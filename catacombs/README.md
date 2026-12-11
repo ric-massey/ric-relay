@@ -121,8 +121,10 @@ Ric's idea of 2026-12-09, in the game the same day as `draw/notebook.js`; change
 Guide's monsters; it holds no copy, it runs `draw/guide.js` with the game's rules, figures and paper).
 The [illustrated red one](../docs/mockups/catacombs/red-one-preview.html) is an unlisted, offline-capable preview
 of the hand and face at the pack; the game plays the same thing (`papers.redOne`).
-The [crown drawing table](../docs/mockups/catacombs/crown.html) (2026-12-10) compares the game's current crown
-with a proposed pixel-art redesign: close-up, a separately drawn small inventory sprite, true overhead art,
+The [crown drawing table](../docs/mockups/catacombs/crown.html) (2026-12-10) is reviewed locally: **serve on localhost
+and publish only when Ric asks** (Ric: "no reason to publish to the main page everytime. just do a local host").
+Open `/docs/mockups/catacombs/crown.html` on the local server. It compares the current crown with proposed
+pixel-art redesigns: close-up, small inventory sprites, true overhead art,
 the King in his real coffin and a rotating future wearer. The lying King wears the front projection above his
 brow; the overhead projection is for upright wearers (Ric: "the skeliton wouldnt have the overhead crown").
 Facing, lighting, a grid, optional survivor shimmer
@@ -134,6 +136,27 @@ styles remain selectable across all views and exports. The two transparent PNGs 
 are documented in [the mockup's asset notes](../docs/mockups/catacombs/crown/README.md). Its optional
 `node docs/mockups/catacombs/crown/build-data.mjs` refresh embeds the source PNGs for canvas use from `file://`;
 no app build is needed.
+**Smooth crown** is a further local preview (Ric: "the small one was smoother in rotation ... used up the full
+pixels"): a side-by-side comparison of the 14-pixel game-grid crown and the full overhead image rotating over
+the same coarse character. Smooth mode uses the displayed size and device pixel density, with one-degree
+Facing control, the eight directions and PNG exports following the selection. The lying King still wears the
+front view. No game renderer or equipment rule is changed.
+Follow mouse is on by default after Ric reported stutter: each live preview faces the cursor from its own
+centre. Timed turning is optional and starts off; Facing selects a fixed angle. Static art is cached and
+offscreen moving previews are skipped during mouse updates, while the eight-direction shelf remains fixed.
+Ric then narrowed the design work to "just the tiny top view ... like maybe 28 pixels": `Tiny crown` now
+compares a dedicated 28 × 28 wearable sprite with the original overhead art, at the same head size. The new
+sprite has broad purple panels, two gold arches and a clear centre ruby. Both large references and the lying
+King's front crown retain their art. Ric then supplied the exact tiny image to use: `tiny-supplied.png` is now
+an option (the latest 1024-square "try this" image), copied unchanged, with its square frame and centre preserved through rotation. Its black backdrop
+is keyed transparent when drawn over a character. The crown uses the same standing head pose as the character
+painter so it stays attached as facing changes; the earlier 14/28-pixel drafts remain optional. `Save still
+sprite PNG` exports the selected source as rendered with transparency. The supplied image is sampled directly
+with nearest-neighbour filtering during rotation and attachment, preserving its sharp pixel art; no reduced
+texture or blended colours are used for it (Ric: "this exact image ... the same exact pixel art").
+The default is now `tiny-from-mockup.png`: the 20-square crown captured directly from the small character's
+renderer (Ric: "pixel for pixel", clarified "from the mockup page"). Its existing pixels rotate as one image;
+the screenshot is not used as an asset. The original supplied image remains selectable.
 Ric: "make it higher quality while keeping it pixel art"
 and "we need the crown from the top down view since characters will be able to wear it in the future."
 
@@ -1002,12 +1025,15 @@ Batch 1 is everything that comes to you, in `mobs.js`:
   and your light is sealed at half for five minutes. Wax drops lie a step apart where he walked. He will not go through
   a squeeze.
 - **The small things you can see** (57 and 59), one every few minutes, never the same twice in half an hour, never in
-  the 90 s after a real scare or while anything has noticed you, never on the first floor: a light far off that goes
+  the 90 s after a real scare or while anything has noticed you, on the first floor too since 2026-12-05 (`smallNow`): a light far off that goes
   out when you lift yours (the far light that was already in the game), a row of candles going out toward you, wet bare
   footprints that come off the wall and stop in the middle of the floor, a chalk arrow with the dust still falling, a
   breath across your beam, your own prints coming back beside you, your light dipping for a second. With the sounds
   left out there are seven of them, so the mockup's "one every 2 to 5 minutes" cannot be met yet (at most one about
   every four, and about one every nine measured); the chair, the skull and the wheel that moved are still to come.
+  **The breath across your beam** (and the gasp that comes with it) **is never on the first floor, and at most once an
+  hour below** (`breathRepeat`; Ric, 2026-12-10: "not the faint puff that was the one that was pissing me off so remove
+  the faint puff on floor one ... and the faint puff should happen less on the other floors too").
 - **The close-ups**: the mockup's own pictures, copied in by `tools/make-closeups.mjs` (only the ones the game uses; 1.5 MB for
   these four) and played by `closeup.js`: no fade, at once, shaking for about a second, then black. Settings has
   **Close-ups: Full, Still picture or Off**; a device that asks for less motion starts on Still picture. Each plays only
@@ -1335,6 +1361,16 @@ friend's model the same frames. Then put it back on card 9 (load `table.json` in
 
 ## The King's Crown (built 2026-12-03)
 
+**Out with the crown (built 2026-12-11).** Three pages (`draw/crown.js` `award`, from
+`docs/mockups/catacombs/complete.html`): Garnier's last letter; the crown on the dark in the title's blackletter, holy
+light turning behind it for whoever earned it and never died; then the register, set like the Cata Guide's pages and
+read by your light: who was near which lock, who died where, who left, the run, and for whoever earned it, a photograph
+of his Cataphile from above with the crown on, facing your pointer. "End the game" leaves the server and goes to the
+title. The crown goes to whoever was within 40 m, on the same floor, of any one lock when it opened and is still on the
+server when it comes out (`rules/crown.js` `saw`, `test/earn.test.mjs`). It is worn from then on, the fourth number of
+`dress` (`draw/person2d.js` `worn`, the crown mockup's `drawnCrown`), shimmering if he never died that game, and kept in
+the browser as `catacombs:crown`. Once it is lifted nobody can join: the room service lists the server finished.
+
 Ric: "Do. All 4 stages please", for [docs/KINGS-CROWN.md](docs/KINGS-CROWN.md), which is the spec. What was built, and
 the calls Claude made where the spec left them open (each one Ric's to change):
 
@@ -1440,7 +1476,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **The skull wall has three attempts, shared by everybody**, instead of a minute's rest (Ric, 2026-12-03: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out"). The first two mistakes rattle immediately; the third plays the existing skeleton close-up and releases exactly three wall dead on floor 1. Nearby players are taken out of the puzzle so they can react. The count then resets; a correct answer clears it and opens the niche. Closing the screen, changing players or saving does not clear mistakes. The skeletons can cross surveyed ground in the 12 m round the wall, then return after 15 s with nobody there. Old saves lose the obsolete wall timer. **The floor 2 plaque no longer jams either: a wrong letter rings a bell, and a second in a row brings the buried man out of the nearest wall with his jump scare and his blow, then after you as always (Ric, 2026-12-04: "It should be a danger if you get it wrong. Not just a minute wait", "If you get it wrong it plays a bell and nothing happens. Get it wrong twice the burried man does a jump scare", "Take the lock out"). The bell is the priest's one bell (`priest-bell`) until the game has one of its own.**
 - **The puzzle is an actual wall of skulls and stacked long bones**, seen from in front (Ric, 2026-12-03: "I don’t like that image lol I’m saying that same quality I want it to actually look like a wall of skulls"). This replaces the separate skull-icon buttons. `draw/skull-wall.webp` is continuous, detailed ossuary art made with the built-in imagegen tool and redrawn as coarse pixel art in the existing skeleton scare's bone palette at Ric's next request ("Fit it to the game style. More pixelated"): six skulls across and five down, repeated four times sideways, for five rows of exactly 24. Transparent 72 × 108 px hit areas sit over those skulls. The count, row labels and carried confession stay readable; individual skull numbers appear on hover or keyboard focus. The whole wall scrolls sideways inside its frame on a phone. The original bug was Ric's "it doesn’t tell you how many in the row. It draws a plank".
 - **The crown is designed** (Ric, 2026-12-03: "The crown needs to be designed", then "Make the kings crown fit the rest of the game", then "Remodel it. Make it yours"): the king of the beggars' crown, so nobody made it for a king. It is pixel art drawn with the rest of the pack (`pics.crown` in `papers.js`, 96 × 53): an open gold circlet seen a little from above, with the inside of its back and the back points showing; five uneven fleurs-de-lis, the fourth bent and the last with a petal snapped off; and what was stolen, each in a setting of its own — a bishop's ruby still in its silver ring setting, a square sapphire set crooked, an emerald earring with its pearl drop hanging below the band, a row of pearls with one gone, a small garnet — and a split mended with lead solder, with coffin grime along the lower edge. The prize card, the crown held up and the award show that one drawing scaled up pixel for pixel (`CatacombsPapers.picture`). ChatGPT's smooth vector crown (`crown.svg`) and the first pixel crown both came out the same day. The coffin has the same circlet and unequal jewels from above. Survivors' awards shimmer; the others keep the still crown, respecting reduced motion.
-- **The king is the King of Thunes.** The crown is carried like anything else and dropped where you die.
+- **The king is the King of Thunes**, to the design only: no paper names him, and Garnier's last letter is Ric's three lines (2026-12-10). The crown is carried like anything else and dropped where you die.
 - **The crown's places are fixed ground**, made in `crownPlaces` (ground.js): two wall torches and the plaque at the real
   ossuary wall on floor 1 (the fire bowl stood in the middle of the floor until 2026-12-04, so the wall did not look lit by
   it; Ric chose "Two torches either side" of the E prompt), with none of the surveyed ground's scattered rubbish inside the
@@ -2060,7 +2096,7 @@ On a phone the light over the papers stays in their middle and does not move (Ri
 
 When the ground changes, run `node catacombs/tools/build-floors.mjs`, then `python catacombs/tools/build-map-images.py` from an environment with Pillow installed. `python catacombs/tools/build-map-images.py --check` checks the baked output without replacing it. Pillow is only for this offline command (as with the site's share-card builder); it is not needed to play or to run the Node tests.
 
-A letter (the archivist's, the confession, Jacques's note, the scrap) opens **beside the open pack** (Ric, 2026-12-03: "letters should open next to the backpack"). **Papers are tucked in the notebook since 2026-12-04** (Ric: "Any papers go in the notebook. They shouldn't take up space in your backpack anyway"), which supersedes the plain-text Papers choices above the backpack from earlier that day. The letters, the confession, Jacques's note, the scrap, the gravediggers' map, the map pieces and the pages torn out of the sketchbook (`RULES.tucked` in core.js) take none of the pack's twelve places and are not drawn in the pack; the Notebook says how many it holds ("Notebook (3 papers)"). **The notebook opens flat** (`draw/notebook.js`, Ric, 2026-12-09: "tabs on the side like index labels", "when you click one of the tabs it flips to the page that your note is on", "if its larger than a page then its ripped and put on both pages"; then "put it in the game"). Two pages of your own notes come first (both kept in this browser, `catacombs:notebook`'s `text` and `more`; the Borrowed still types on the first), then every paper taped in, one to a page, in a fixed order: the archivist's letter torn between two paragraphs across pages 3 and 4 (aged.js's `letterTop`/`letterFoot`), the confession, Jacques's note (its cipher typed straight onto the page, through `act` as before), the poem, the map (the pieces as they tear, with **Fit them together**, or the gravediggers' map with **Lay it over your map**), the Borrowed's note and the pages torn from the sketchbook. Each paper is drawn by crown.js's own `body` (`screens.paper`), so it reads the same as anywhere else. An index tab down the fore-edge for each turns the leaf to it (five hinged strips, so it bends; reduced motion and phones swap pages instead); the corners and the arrow keys turn one at a time. **Comparing**: tie the ribbon on a page, then pick another tab, and that paper comes to the facing page; untie it and the book stays on the last one brought. A narrow screen shows one page at a time and stacks the two held. The tab of a paper already showing drops down **Read · Drop · Inspect** as the old tabs did (no Drop for `RULES.fixed`); there, and with **Take it out** under each paper, Read takes the paper out to read it large beside the notebook, which stays open, as every paper was read before. The notebook opens where it was left, or at a paper read from the pack's list.
+A letter (Garnier's, the confession, Jacques's note, the scrap) opens **beside the open pack** (Ric, 2026-12-03: "letters should open next to the backpack"). **Papers are tucked in the notebook since 2026-12-04** (Ric: "Any papers go in the notebook. They shouldn't take up space in your backpack anyway"), which supersedes the plain-text Papers choices above the backpack from earlier that day. The letters, the confession, Jacques's note, the scrap, the gravediggers' map, the map pieces and the pages torn out of the sketchbook (`RULES.tucked` in core.js) take none of the pack's twelve places and are not drawn in the pack; the Notebook says how many it holds ("Notebook (3 papers)"). **The notebook opens flat** (`draw/notebook.js`, Ric, 2026-12-09: "tabs on the side like index labels", "when you click one of the tabs it flips to the page that your note is on", "if its larger than a page then its ripped and put on both pages"; then "put it in the game"). Two pages of your own notes come first (both kept in this browser, `catacombs:notebook`'s `text` and `more`; the Borrowed still types on the first), then every paper taped in, one to a page, in a fixed order: Garnier's letter torn between two paragraphs across pages 3 and 4 (aged.js's `letterTop`/`letterFoot`), the confession, Jacques's note (its cipher typed straight onto the page, through `act` as before), the poem, the map (the pieces as they tear, with **Fit them together**, or the gravediggers' map with **Lay it over your map**), the Borrowed's note and the pages torn from the sketchbook. Each paper is drawn by crown.js's own `body` (`screens.paper`), so it reads the same as anywhere else. An index tab down the fore-edge for each turns the leaf to it (five hinged strips, so it bends; reduced motion and phones swap pages instead); the corners and the arrow keys turn one at a time. **Comparing**: tie the ribbon on a page, then pick another tab, and that paper comes to the facing page; untie it and the book stays on the last one brought. A narrow screen shows one page at a time and stacks the two held. The tab of a paper already showing drops down **Read · Drop · Inspect** as the old tabs did (no Drop for `RULES.fixed`); there, and with **Take it out** under each paper, Read takes the paper out to read it large beside the notebook, which stays open, as every paper was read before. The notebook opens where it was left, or at a paper read from the pack's list.
 
 Before 2026-12-09: Opening the notebook (one click, no list) shows them as paper tabs sticking up from its top edge. A tab drops down **Read · Drop · Inspect** under it: Read opens it beside the notebook, which stays open (two papers at once still hide the rest, and one close puts both away); **putting a paper away, or both, opens the pack again** (2026-12-05: "Closing papers should go to the backpack first. Not close the backpack"), from the notebook as from the pack; Drop lays it at your feet for anybody to pick up, crown papers included (Ric: "Yes, any paper"); Inspect is below. **Visible browser scrollbars are hidden** on the reading panes (Ric, same day: "what is this scroll wheel"); mouse-wheel and touch scrolling still reach the full text. Opening a map, notebook, sketchbook or torn-out page also uses the second place, keeping the first note. **The map, notebook and sketchbook taken out of the pack go back into it** when put away; opened by a shortcut they close as before (`backTo` in papers.js). A torn-out page read from the notebook goes back to the notebook. The crown and torn map pieces open on their own. The map in a half-screen is placed and zoomed in the papers' own box, not the window. Jacques's cipher opens directly on its symbols and writing spaces; the descriptive sentence above it has been removed.
 

@@ -7,6 +7,46 @@
   "use strict";
   const N0 = 56, M = .029, OUT = [20, 16, 15];
   const SMALL = {};
+  /* The crown worn from above (Ric, 2026-12-11: "the one that claude just edited thats the crown i want to use for
+     equiping it"; docs/mockups/catacombs/crown.html `drawnCrown`, ported as written). Never a picture shrunk and turned:
+     it is drawn again on the grid at every angle from the top view's plan (a one-pixel dark outline, a round gold rim,
+     four gold arches over purple velvet, the red stone, and a point at each arch's end standing past the rim; the
+     diagonal arches, rim stones and small points only from 18 px). The rim stays round and only the arches turn. The
+     light is in screen space, top left, so it stays put while he turns. Pixels, not a canvas, so the painter can set it
+     on a head; `wornCanvas` makes a canvas of it for the pages. */
+  const INK = { line: [36, 17, 10], goldD: [122, 68, 16], gold: [192, 132, 24], goldL: [232, 184, 64], goldH: [240, 200, 96], purD: [48, 12, 64], pur: [86, 24, 104], purL: [126, 46, 148], red: [200, 28, 52], redL: [240, 96, 112], blu: [42, 90, 208] };
+  const WORN = {};
+  function worn(size, angle) {
+    const step = Math.round(angle / (Math.PI / 24)), key = size + ":" + (((step % 48) + 48) % 48); if (WORN[key]) return WORN[key]; angle = step * Math.PI / 24;
+    const roomy = size >= 18, C = INK, R = roomy ? size / 2 - 3 : size / 2 - 2.2, cx = size / 2, cy = size / 2, co = Math.cos(angle), si = Math.sin(angle);
+    const along = (x, y, a) => Math.abs(x * Math.sin(a) - y * Math.cos(a)), wMain = Math.max(.55, R * .13), wDiag = Math.max(.5, R * .07);
+    const kind = (x, y) => { const r = Math.hypot(x, y) / R, th = Math.atan2(y, x), k = Math.round(th / (Math.PI / 4)), dev = Math.abs(th - k * Math.PI / 4) * r * R;
+      if (r > 1) { const card = k % 2 === 0, tip = card ? (roomy ? 1.22 : 1.38) : 1.1, w = card ? (roomy ? 1.1 : .75) : .7; return (card || roomy) && r < tip && dev < w * (1.4 - (r - 1) / (tip - 1)) ? "point" : null; }
+      if (r > .8) return "rim"; if (r < (roomy ? .15 : .16)) return "jewel"; if (r < .27) return "boss";
+      if (along(x, y, 0) < wMain || along(x, y, Math.PI / 2) < wMain) return "arch"; if (roomy && (along(x, y, Math.PI / 4) < wDiag || along(x, y, 3 * Math.PI / 4) < wDiag)) return "arch2"; return "velvet"; };
+    const grid = []; for (let j = 0; j < size; j++) { grid[j] = []; for (let i = 0; i < size; i++) { const wx = i + .5 - cx, wy = j + .5 - cy; grid[j][i] = { k: kind(wx * co + wy * si, -wx * si + wy * co), lit: (-wx - wy) / (size * .7) }; } }
+    const at = (i, j) => grid[j] && grid[j][i] ? grid[j][i].k : null, round = (i, j, test) => [at(i - 1, j), at(i + 1, j), at(i, j - 1), at(i, j + 1)].some(test);
+    const d = new Uint8ClampedArray(size * size * 4), put = (i, j, c, gold) => { const n = (j * size + i) * 4; d[n] = c[0]; d[n + 1] = c[1]; d[n + 2] = c[2]; d[n + 3] = gold ? 254 : 255; };   // 254: gold, which shimmers
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const { k, lit } = grid[j][i]; let col = null, gold = false;
+      if (k === null) col = round(i, j, n => n) ? C.line : null;
+      else if (k === "point") { col = lit > .1 ? C.goldL : C.gold; gold = true; }
+      else if (k === "rim") { col = round(i, j, n => n === "velvet" || n === "arch" || n === "arch2") && lit < .2 ? C.goldD : lit > .35 ? C.goldH : lit > -.1 ? C.goldL : lit > -.5 ? C.gold : C.goldD; gold = true; }
+      else if (k === "arch") { col = lit > 0 ? C.goldL : C.gold; gold = true; } else if (k === "arch2") { col = lit > 0 ? C.gold : C.goldD; gold = true; } else if (k === "boss") { col = C.gold; gold = true; }
+      else if (k === "jewel") col = lit > .04 ? C.redL : C.red;
+      else col = roomy && round(i, j, n => n === "arch" || n === "boss") ? C.purD : lit > .15 ? C.purL : lit > -.25 ? C.pur : C.purD;
+      if (col) put(i, j, col, gold); }
+    if (roomy) for (let k = 0; k < 8; k++) { if (k % 2 && size < 24) continue; const a = k * Math.PI / 4, wx = R * .9 * Math.cos(a), wy = R * .9 * Math.sin(a); put(Math.floor(cx + wx * co - wy * si), Math.floor(cy + wx * si + wy * co), k % 2 ? C.blu : C.red); }
+    return (WORN[key] = { w: size, h: size, d });
+  }
+  /* the worn crown as a canvas, for the pages (the award's photograph); `glint` 0..1 runs the shimmer across its gold */
+  function wornCanvas(size, angle, glint) { const q = worn(size, angle), c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d"), im = g.createImageData(size, size);
+    for (let n = 0; n < q.d.length; n += 4) { const i = (n / 4) % size, j = Math.floor(n / 4 / size), b = shine(q.d[n + 3] === 254, i, j, size, glint);
+      im.data[n] = Math.min(255, q.d[n] + b); im.data[n + 1] = Math.min(255, q.d[n + 1] + b); im.data[n + 2] = Math.min(255, q.d[n + 2] + b * .6); im.data[n + 3] = q.d[n + 3] ? 255 : 0; }
+    g.putImageData(im, 0, 0); return c; }
+  /* The shimmer (Ric, 2026-12-10: "if they survived the entire time then the crown should always have a shimmer effect
+     on even in game"): a glint running across the gold, top left to bottom right, every 2.4 s. Gold pixels only. */
+  const shine = (gold, i, j, size, glint) => { if (!gold || glint == null) return 0; const x = (i + j) / (2 * size) * 1.6 - .3, d = Math.abs(x - glint); return d < .12 ? 90 * (1 - d / .12) : 0; };
+  const glintAt = t => { const u = ((t || 0) / 2.4) % 1; return u * 1.6 - .3; };
   function crownSmall(w) { if (SMALL[w] !== undefined) return SMALL[w]; const P = self.CatacombsPapers, big = P && P.picture && P.picture("crown"); if (!big) return null;
     const h = Math.max(1, Math.round(w * big.height / big.width)), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(big, 0, 0, w, h);
     return (SMALL[w] = { w, h, d: g.getImageData(0, 0, w, h).data }); }
@@ -218,6 +258,12 @@
         box(hd + .135, 0, .03, .055, .012, C.lamp); box(hd + .162, 0, .01, .04, .005, on ? C.lit : C.glass, false); return stamp(); }
       oval(hd + .105, 0, .04, .045, C.skin); oval(hd, 0, .128, .122, C.rim); oval(hd - .01, 0, .098, .098, C.cap, false); oval(hd - .015, 0, .03, .03, C.rim, false);
       if (m.hold === "head") { for (const e of [-1, 1]) cap(hd + .1, e * .085, hd - .06, e * .13, .016, C.band, false); box(hd + .12, 0, .04, .06, .015, C.lamp); box(hd + .158, 0, .014, .045, .006, on ? C.lit : C.glass, false); }
+      /* the crown, if he has earned it (the fourth of his `dress`: 1 still, 2 shimmering), on his cap, 14 of his 56 pixels
+         across as crown.html draws it, turned with his head; under his own light like everything else on him */
+      const wc = m.dress && m.dress[3]; if (wc && !(m.hold === "head")) { const sz = Math.round(14 * N / N0), q = worn(sz, a + Math.PI / 2), g0 = wc === 2 ? glintAt(t) : null;
+        const X = ca * hd, Y = sa * hd, i0 = Math.round(X / M + N / 2 - sz / 2), j0 = Math.round(Y / M + N / 2 - sz / 2);
+        for (let j = 0; j < sz; j++) for (let i = 0; i < sz; i++) { const k = (j * sz + i) * 4, I = i0 + i, J = j0 + j; if (!q.d[k + 3] || I < 0 || J < 0 || I >= N || J >= N) continue;
+          const b = shine(q.d[k + 3] === 254, i, j, sz, g0); dot((J * N + I) * 4, [Math.min(255, q.d[k] + b), Math.min(255, q.d[k + 1] + b), Math.min(255, q.d[k + 2] + b * .6)]); } }
       return stamp();
     }
     const PALE = [[84, 74, 70], [132, 118, 110], [176, 162, 150]], JOINT = [[62, 48, 48], [98, 82, 78], [128, 110, 104]], PIT = [[6, 5, 6], [10, 8, 9], [16, 13, 13]], IRON = [[30, 28, 27], [58, 54, 50], [92, 86, 78]], HOLE = [[3, 3, 4], [5, 5, 6], [9, 9, 10]], FELT = [[58, 50, 44], [92, 80, 66], [126, 112, 92]], TIN = [[70, 66, 60], [112, 106, 96], [160, 152, 138]];
@@ -843,5 +889,5 @@
     })();
     return { person, thing, well, item, prop, beggar, other, faceless, phone, board, ...MK };
   }
-  root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M, DRESS, dressed };
+  root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M, DRESS, dressed, worn, wornCanvas, glintAt };
 })(self);

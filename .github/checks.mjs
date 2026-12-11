@@ -64,6 +64,8 @@ const SUITES = [
      three hand-kept lists, held to each other here; and the phone and
      front-door fixes of 2026-11-10 stay in. */
   ['the terminal shell', ['.github/test/terminal-shell.mjs']],
+  /* `catmockups`: the hidden page of Catacombs mockups lists every mockup in its folder. */
+  ['the catacombs mockups page lists every mockup', ['.github/test/catmockups.mjs']],
   /* The `coffee` egg: fills to three quarters in the time its stream pours,
      drains five seconds later; the terminal and the front door both pour it. */
   ['the coffee egg', ['.github/test/coffee.mjs']],
@@ -86,6 +88,7 @@ const SUITES = [
   ['catacombs HORROR-2: a director for each player, the third man and the Court of Miracles, to their endings and through a save', ['catacombs/test/director.test.mjs']],
   ['catacombs floor arrivals: five-minute Borrowed and red one, personal timers and saved games', ['catacombs/test/arrivals.test.mjs']],
   ["catacombs: the King's Crown: manual slot loot, two open items, cipher key, the plaque's stones, II and chest room, the crawl to the cellar, puzzles and shared saves", ['catacombs/test/crown.test.mjs']],
+  ["catacombs: who earns the King's Crown: within 40 m of a lock, and still on the server when it comes out", ['catacombs/test/earn.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['physics-sandbox/test/shape.test.mjs']],
   ['physics-sandbox chemistry', ['physics-sandbox/test/chemistry.test.mjs']],
