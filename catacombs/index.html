@@ -1407,12 +1407,13 @@ net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, 
     const f = Catacombs.create(M, { above: true, game: Math.floor(Math.random() * 1e9) }); world.load(f.save()); world.me = world.players[0]; papers.open(null); $("over").classList.remove("on"); $("end").hidden = true; if (state !== "multi") { go("multi"); code = "out"; } mleft(why, code); } }) : null;
 /* What you wear in a server: chosen here before going in, kept in this browser, and put on (the `dress` action) the moment
    you are in one, so everybody sees it. Alone, he wears what he always did. */
-/* The King's Crown, worn (Ric, 2026-12-10): earned on the award, kept in this browser as `catacombs:crown`, 1 still or 2
-   shimmering, the best one kept. Sent with your colours as their fourth number (core.js `dress`), so everybody sees it.
-   Signed in, the account decides (Ric, 2026-12-11, account.js `crown`): a crown it has kept is worn in every game, on
-   any device, shimmering if this browser saw you earn one without dying; without one on the account, none is worn. */
+/* The King's Crown, worn (Ric, 2026-12-10). Sent with your colours as their fourth number (core.js `dress`), so
+   everybody sees it: 1 still, 2 shimmering. **Only an account's crown is worn** (Ric, 2026-12-11: "Yes only an
+   account"; account.js `crown`): signed in with a crown kept on the account, in every game on any device; signed out,
+   or without one, none. This browser still keeps `catacombs:crown` from the award, but only for the shimmer (2: seen
+   earned without dying), which a claim does not record. */
 const keptCrown = () => { try { const v = +localStorage.getItem("catacombs:crown"); return v === 1 || v === 2 ? v : 0; } catch (e) { return 0; } };
-const wornCrown = () => { const A = self.CatacombsAccount; return A && A.signedIn ? (A.crown ? Math.max(1, keptCrown()) : 0) : keptCrown(); };
+const wornCrown = () => { const A = self.CatacombsAccount; return A && A.signedIn && A.crown ? Math.max(1, keptCrown()) : 0; };
 addEventListener("catacombs:prizes", () => { if (net && net.role) act("dress", [looks()]); if (typeof paintDress === "function") paintDress(); });
 const looks = () => wornCrown() ? [...dress, wornCrown()] : dress;
 let dress = [0, 0, 0]; try { const d = JSON.parse(localStorage.getItem("catacombs:dress")); if (Array.isArray(d) && d.length === 3 && d.every(n => Number.isInteger(n) && n >= 0 && n < world.RULES.looks)) dress = d; } catch (e) {}

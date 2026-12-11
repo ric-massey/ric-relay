@@ -117,16 +117,16 @@ Until both are done, the Account row still signs people in, but nothing is kept:
   migration (every table locked, every function revoked from anon), and the checker was run against a stand-in for
   the database. Run the migration on a local stack (`atlas/test/site-accounts.test.mjs`'s setup) before trusting it.
 - **Only the crown is worn** (2026-12-11, below). Other prizes have nothing to wear yet.
-- **Signed out, a crown is still the browser's word** (`catacombs:crown`, as before accounts), which anybody can edit;
-  and the shimmer (never died) is the browser's even signed in, since a claim does not record deaths. Ric's call
-  whether a signed-out crown should stop being worn.
+- **The shimmer (never died) is the browser's word**, since a claim does not record deaths: it only shows on a crown
+  the account really has.
 - **Others take your crown on trust.** What you wear is sent with your colours (`dress`); a modified page can send a
   crown it has not got. The other players cannot ask the account service about yours (every account reads only its
   own row).
 
 ## Worn (2026-12-11)
 
-Ric: "build it". Signed in, the page reads the account's prizes (`loadPrizes` in `account.js`) when it opens, when you
+Ric: "build it", and "Yes only an account": **only an account's crown is worn.** Signed out, none, whatever the
+browser kept (before accounts it was the browser's word, which anybody could edit). Signed in, the page reads the account's prizes (`loadPrizes` in `account.js`) when it opens, when you
 sign in or out in another tab, and when the man who hired you keeps a crown, and wears one if the account has any:
 in every game, on any device, sent with your colours so everybody sees it (`wornCrown` in `index.html`). The
 Settings line says "the King's Crown, worn". Right after carrying one out, it is on your head on the award, but not in

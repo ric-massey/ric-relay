@@ -170,7 +170,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/walk.test.mjs` | the rules: `node catacombs/test/walk.test.mjs`, about 23 minutes in the full parallel check run on Ric's desktop, measured 2026-12-03 (the older three-and-a-half-minute figure is superseded) |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
-| `test/wear.test.mjs` | the account's crown is worn signed in on any browser, the browser's signed out, and none signed in without one. Seconds |
+| `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |
 | `test/proof.test.mjs` | a crown carried out replays from its proof, and every made-up claim is refused (another account, an edited world or step, a missing fingerprint). Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, the pack's lists and no dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |

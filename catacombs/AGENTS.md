@@ -204,10 +204,10 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   joins away and lists it finished (`over` in multi.js; the lobby's `noRoom`). Needs the service deployed to show.
 - **The crown is worn** (Ric, 2026-12-10), the fourth number of `dress` (1 still, 2 shimmering: never died that game),
   drawing only. It is `drawnCrown` from crown.html (Ric, 2026-12-11), ported to `worn` in person2d.js: drawn on the grid
-  at every angle, never a picture shrunk and turned. **Signed in, the account decides** (Ric, 2026-12-11, "build it";
-  `wornCrown` in index.html, `CatacombsAccount.crown`): a crown on the account is worn in every game on any device,
-  shimmering if this browser kept a 2; none on the account, none worn. Signed out, the browser's `catacombs:crown` as
-  before (`test/wear.test.mjs`).
+  at every angle, never a picture shrunk and turned. **Only an account's crown is worn** (Ric, 2026-12-11: "Yes only an
+  account"; `wornCrown` in index.html, `CatacombsAccount.crown`): a crown on the account is worn in every game on any
+  device, shimmering if this browser kept a 2 (`catacombs:crown`, now only for the shimmer); signed out or without one,
+  none. Never wear a crown on the browser's word again (`test/wear.test.mjs`).
 - **Garnier is a rich old man, not an archivist** (Ric, 2026-12-10: "this is a rich guy"): his letters come from the
   Avenue Foch, never the Archives nationales, and his paper is "Garnier's letter".
 - **Crown redesign is a mockup first** (Ric, 2026-12-10: "higher quality while keeping it pixel art").

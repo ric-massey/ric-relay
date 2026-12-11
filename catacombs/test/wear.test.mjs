@@ -1,9 +1,10 @@
 /* The King's Crown on the account, worn (Ric, 2026-12-11: "build it"; docs/ACCOUNTS.md, "Worn").
  *
  * Runs account.js against a stand-in for the account service, and index.html's own `keptCrown`/`wornCrown` lines
- * (read out of the page, not copied), and checks: signed out, the crown this browser kept is worn as before; signed
- * in, the account decides: a crown it has kept is worn (shimmering if this browser saw it earned without dying), and
- * without one none is, whatever this browser says; and the page hears when the account's crowns change.
+ * (read out of the page, not copied), and checks that only an account's crown is worn (Ric, 2026-12-11: "Yes only an
+ * account"): signed out, none, whatever this browser says; signed in, a crown the account has kept is worn
+ * (shimmering if this browser saw it earned without dying), and without one none is; and the page hears when the
+ * account's crowns change.
  *
  *     node catacombs/test/wear.test.mjs                                                                              */
 import { readFileSync } from 'node:fs';
@@ -42,7 +43,7 @@ const crown = [{ prize: 'crown', game: 'given-by-ric', won_at: '2026-12-11T15:20
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); };
 
 { const w = world({ signedIn: false, kept: 2 }); await w.settle();
-  ok(w.worn() === 2, 'signed out, the crown this browser kept is worn, as before accounts');
+  ok(w.worn() === 0, "signed out, a crown this browser kept is not worn: only an account's is");
   ok(!w.calls.some(u => u.includes('catacombs_prizes')), 'signed out, nothing asks the account service for prizes'); }
 { const w = world({ signedIn: false }); await w.settle(); ok(w.worn() === 0, 'signed out with nothing kept, no crown'); }
 { const w = world({ signedIn: true, rows: crown }); ok(w.worn() === 0, 'signed in, nothing is worn before the account has answered'); await w.settle();
@@ -52,6 +53,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); 
 { const w = world({ signedIn: true, rows: crown, kept: 2 }); await w.settle(); ok(w.worn() === 2, 'a crown on the account shimmers where this browser saw it earned without dying'); }
 { const w = world({ signedIn: true, rows: [], kept: 2 }); await w.settle();
   ok(w.worn() === 0, "signed in, a crown only this browser says it has is not worn: the account decides");
+  const bare = new Function('self', 'localStorage', RULE)({}, { getItem: () => '2' });
+  ok(bare() === 0, 'with no account service on the page at all, no crown');
   ok(w.heard.length === 0, 'and nothing is heard when the account has none'); }
 { const w = world({ signedIn: true, rows: [{ prize: 'grail', game: 'x', won_at: '2026-12-11T00:00:00Z' }] }); await w.settle();
   ok(w.worn() === 0, 'another prize is not a crown'); }
