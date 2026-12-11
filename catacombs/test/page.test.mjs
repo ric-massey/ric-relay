@@ -221,7 +221,7 @@ function pack(reduced = true, model = null, extra = {}) {
     ok(!g.screens.showing && !g.papers.showing && !g.body.cls.has('reading') && !g.body.cls.has('comparing'), `damage puts away the pack and all ${count} open paper(s)`);
   }
 }
-// Floor 1's plain blue rings use the actual nine shafts plus the long descent, in survey pixels.
+// Floor 1's plain blue rings use its four shafts plus the long descent, in survey pixels (five ways down since 2026-12-10).
 // The Borrowed's pencil (mobs.js "draw" prank) is on the sheet you were looking at, in this game only (2026-12-09): it
 // used to be one canvas over every floor's sheet, the survey you choose a way in from too, and it outlived the game.
 {
@@ -241,25 +241,26 @@ function pack(reduced = true, model = null, extra = {}) {
   const before = w.save(), k = pack(true, w), svg = k.el.querySelector('.pp-downs'); k.P.open('map');
   const markers = [...svg.innerHTML.matchAll(/<g data-down="([^"]+)" transform="translate\(([-.\d]+) ([-.\d]+)\)"/g)];
   const expected = [...w.levels[0].downs, { id: 'ramp', x: w.ramp.top[0], y: w.ramp.top[1] }];
-  ok(markers.length === 10 && expected.every(s => {
+  ok(markers.length === 5 && expected.every(s => {
     const m = markers.find(m => m[1] === s.id), x = (s.x * map.scale - map.sheet.x) / map.sheet.w * 1290, y = (s.y * map.scale - map.sheet.y) / map.sheet.h * 930;
     return m && Math.abs(+m[2] - x) < .001 && Math.abs(+m[3] - y) < .001;
-  }), 'all nine first-floor shafts and the sloping descent are marked at their real positions');
-  ok((svg.innerHTML.match(/class="pp-down-ring" r="11"/g) || []).length === 10 && !svg.innerHTML.includes('pp-down-dot') && svg.innerHTML.includes('Red: up') && svg.innerHTML.includes('Blue: down'), 'all ten connections are plain blue rings and the key says red up, blue down');
+  }), 'all four first-floor shafts and the sloping descent are marked at their real positions');
+  ok((svg.innerHTML.match(/class="pp-down-ring" r="11"/g) || []).length === 5 && !svg.innerHTML.includes('pp-down-dot') && svg.innerHTML.includes('Red: up') && svg.innerHTML.includes('Blue: down'), 'all five connections are plain blue rings and the key says red up, blue down');
   /* every way down is numbered, the same on the sheet above and below, one run west to east (Ric, 2026-12-09) */
   { const F = require('../map/floors.js'), at2 = id => id === 'ramp' ? w.ramp.at : (s => [s.x, s.y])(w.levels[0].downs.find(s => s.id === id)), r1 = v => Math.round(v * 10) / 10;
     const nums = [...svg.innerHTML.matchAll(/<g data-down="([^"]+)" [^>]*data-no="(\d+)"[^>]*>.*?<text class="pp-down-no"[^>]*>(\d+)<\/text>/g)];
-    ok(nums.length === 10 && nums.every(m => m[2] === m[3]) && nums.map(m => +m[2]).sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8,9,10', "floor 1's ten rings hold the numbers 1 to 10 inside them");
+    ok(nums.length === 5 && nums.every(m => m[2] === m[3]) && nums.map(m => +m[2]).sort((a, b) => a - b).join() === '1,2,3,4,5', "floor 1's five rings hold the numbers 1 to 5 inside them");
     const byX = [...expected].sort((a, b) => a.x - b.x || a.y - b.y).map(s => s.id), no = id => +nums.find(m => m[1] === id)[2];
     ok(byX.every((id, n) => no(id) === n + 1), 'floor 1 numbers its ways west to east');
     const up2 = F.find(q => q.L === 1).ups;
-    ok(up2.length === 10 && expected.every(s => { const [x, y] = at2(s.id), u = up2.find(u => u[0] === r1(x) && u[1] === r1(y)); return u && u[2] === no(s.id); }), "floor 2's red rings carry the same numbers as floor 1's blue rings, the sloping descent included");
-    let next = 11;
+    ok(up2.length === 5 && expected.every(s => { const [x, y] = at2(s.id), u = up2.find(u => u[0] === r1(x) && u[1] === r1(y)); return u && u[2] === no(s.id); }), "floor 2's red rings carry the same numbers as floor 1's blue rings, the sloping descent included");
+    let next = 6;
     for (const L of [1, 2]) { const D = F.find(q => q.L === L).downs, U = F.find(q => q.L === L + 1).ups, want = D.map((_, n) => next + n);
       ok(D.length && [...D].sort((a, b) => a[0] - b[0] || a[1] - b[1]).every((d, n) => d[2] === want[n]) && U.length === D.length && D.every(d => U.some(u => u[0] === d[0] && u[1] === d[1] && u[2] === d[2])), `floors ${L + 1} and ${L + 2} share their shafts' numbers, ${want[0]} to ${want[want.length - 1]} west to east`);
       next += D.length; }
-    ok(next === 36, 'thirty-five ways down in all, each with a number of its own'); }
-  ok(markers.some(m => m[1] === 'd0:8') && markers.some(m => +m[2] < 0), 'the old unmarked ninth shaft and the shaft just beyond the sheet edge are both kept');
+    ok(next === 16, 'fifteen ways down in all, each with a number of its own: five to floor 2, seven to floor 3, three to floor 4');
+    ok(F.find(q => q.L === 1).downs.length === 7 && F.find(q => q.L === 2).downs.length === 3, 'seven ways down from floor 2 and three from floor 3'); }
+  ok(!markers.some(m => m[1] === 'd0:5') && markers.every(m => +m[2] >= 0), 'way number 1, the shaft just beyond the sheet edge, is gone (Ric, 2026-12-10)');
   ok(!svg.hidden, 'the connections show on the carried floor 1 map');
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
   k.P.floor(0); ok(!svg.hidden, 'switching back restores them');

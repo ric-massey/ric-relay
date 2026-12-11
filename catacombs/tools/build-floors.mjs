@@ -30,7 +30,7 @@ function floor(L, res, box) {
 /* Every way down is numbered, so the ring you went down on one sheet has the same number on the sheet below (Ric,
    2026-12-09: "The tunnels need numbered. So it's easier to find the tunnel your at when going to the 2nd floor";
    "number the ways down and when you go to map 2 they are numbered the same. Every shaft all floors", "Inside the
-   rings", one run through the quarry, west to east). Floors 1-2 are 1 to 10 (the nine shafts and the sloping
+   rings", one run through the quarry, west to east). Floors 1-2 are 1 to 5 since 2026-12-10 (four shafts and the sloping
    descent), 2-3 run on from there, then 3-4. West to east by where the way leaves the upper floor; draw/papers.js
    numbers floor 1's live rings by the same rule (shaftNumbers), and test/page.test.mjs holds the two to each other. */
 function downsOf(L) { const l = levels[L]; return G.plan(1, L).shafts.filter(s => !l.known(s.x, s.y) && !(levels[L + 1] && levels[L + 1].known(s.x, s.y))); }

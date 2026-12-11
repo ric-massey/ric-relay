@@ -87,6 +87,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   place (`PLACES`, `shapeAt`), the old bent tunnels about a quarter, the wrong part about 1%. Floor 4
   is laid out like the sheet (`LEVELS[3].streets`). Residents sit in the same districts every game
   (`RES`, `SEAT`, `copies`). README, "Floors 2 and 4 made again".
+- **Five ways down to floor 2, seven to floor 3, three to floor 4** (Ric, 2026-12-10; `KEEP_DOWNS`, `MID_WAYS`, `LAST` in
+  `ground.js`). Way number 1 by the sheet's west edge is gone and stays gone; the rest are spread as wide as they go.
 - `test/walk.test.mjs` measures length, halls, searching (something every 2–3 minutes' walk,
   refilling after 20), lights, the pack and the cast, and walks top to end through shafts: a `LEVELS`
   change that breaks either goes red.

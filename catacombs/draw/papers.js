@@ -197,7 +197,7 @@
        This sits over the survey, so the generated map and its original drawing stay untouched. */
     const downsMap = $(".pp-downs"), downs = [...(world.levels && world.levels[0].downs || [])];
     if (world.ramp && world.ramp.top) downs.push({ id: "ramp", x: world.ramp.top[0], y: world.ramp.top[1] });
-    /* Each ring holds its number, 1 to 10 west to east, and floor 2's red ring for the same way has the same number
+    /* Each ring holds its number, 1 to 5 west to east (1 to 10 before 2026-12-10), and floor 2's red ring for the same way has the same number
        (Ric, 2026-12-09: "number the ways down and when you go to map 2 they are numbered the same", "Inside the rings").
        The lower sheets are numbered by tools/build-floors.mjs by this same rule; test/page.test.mjs holds the two together. */
     const shaftNo = new Map([...downs].sort((a, b) => a.x - b.x || a.y - b.y).map((s, n) => [s, n + 1]));

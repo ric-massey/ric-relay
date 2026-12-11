@@ -117,7 +117,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   // the first floor is the map and nothing else: no ground past it, and no way up into any (Ric, 2026-12-01)
   const l = w.levels[1], c0 = w.levels[0].cell, l0 = w.levels[0]; let past = 0; for (let x = -20; x < 330; x += c0 * 3) for (let y = -20; y < 255; y += c0 * 3) if (!l0.known(x, y) && l0.dist(x, y) > R.thin) past++;
   ok(past === 0, `there is nothing past the edge of the first floor's map (${past})`);
-  { const b = l.style.box, ups = new Set(); for (let x = b[0]; x < b[2]; x += 40) for (let y = b[1]; y < b[3]; y += 40) for (const o of l.around(x, y, 30)) if (o.kind === 'well' && o.to === 0) ups.add(o.id); ok(ups.size === 9, `and the nine shafts are the only ones up to it (${ups.size})`); }
+  { const b = l.style.box, ups = new Set(); for (let x = b[0]; x < b[2]; x += 40) for (let y = b[1]; y < b[3]; y += 40) for (const o of l.around(x, y, 30)) if (o.kind === 'well' && o.to === 0) ups.add(o.id); ok(ups.size === 4, `and its four shafts are the only ones up to it (${ups.size})`); }
   const w2 = C.create(map, { calm: true }), w3 = C.create(map, { calm: true, seed: 4 }); let same = 0, diff = 0;
    for (let k = 0; k < 400; k++) { const x = -40 + k * .31, y = 250 + (k % 17); if (w2.levels[1].dist(x, y) === l.dist(x, y)) same++; if (w3.levels[1].dist(x, y) !== l.dist(x, y)) diff++; }
   // one map, always the same (Ric, 2026-12-01: "i want the maps to be the same always so someone can learn areas to go")
@@ -617,18 +617,19 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   let t = 0, crawled = false, walkedIn = false; for (; t < 60; t += 1 / 30) { const vx = to[0] - p.x, vy = to[1] - p.y, D = Math.hypot(vx, vy); if (D < .4) break; w.tick(1 / 30, { mx: vx / D, my: vy / D, look: null }); if (p.crawl) crawled = true; if (!p.crawl && p.prone === 0 && l.low(p.x, p.y)) walkedIn = true; }
   ok(!w.prints.some(f => l.low(f.x, f.y)), 'and leaves no boot prints under the bones');
   ok(crawled && !walkedIn && Math.hypot(to[0] - p.x, to[1] - p.y) < .5 && !p.crawl, `walking at one, he gets down, crawls through on his belly and gets up the far side (${t.toFixed(0)} s)`); }
-// eight ways down from the top level's map (Ric, 2026-11-30: "maybe like 8 and they need to look different then the exit ones")
+// ways down from the top level's map (Ric, 2026-11-30: "maybe like 8 and they need to look different then the exit ones"); since
+// 2026-12-10 four shafts and the sloping descent, five in all (Ric: "Make it so there is 5 ways to get down to the 2nd floor")
 { const w = C.create(map, { calm: true }), p = w.me, l0 = w.levels[0], l1 = w.levels[1], D = l0.downs;
   const apart = Math.min(...D.flatMap((a, i) => D.slice(i + 1).map(b => Math.hypot(a.x - b.x, a.y - b.y))));
-  ok(D.length === 9 && D.every((d, k) => l0.known(d.x, d.y) && l0.dist(d.x, d.y) > (k < 8 ? .8 : C.RULES.body)), `nine shafts down stand on the top level's map, at least ${apart | 0} m apart`);
+  ok(D.length === 4 && D.every(d => l0.known(d.x, d.y) && l0.dist(d.x, d.y) > .8) && apart > 70, `four shafts down stand on the top level's map, at least ${apart | 0} m apart`);
   let went = 0, onward = 0;
   for (const d of D) { p.out = false; p.level = 0; p.climb = 0; [p.x, p.y] = w.settle(l0, d.x + .7, d.y) || [d.x, d.y]; const o = w.nearby(p); if (!o || o.kind !== "well" || !o.down) continue; w.use(p); for (let k = 0; k < 60 * 4; k++) w.tick(1 / 60, {}); if (p.level !== 1) continue; went++;
     // from where it comes out, a shaft further down can be walked to
     const c = .35, k2 = (i, j) => i * 100003 + j, sn = new Set(), q = [[Math.round(p.x / c), Math.round(p.y / c)]]; sn.add(k2(...q[0]));
     for (let n = 0; n < q.length && n < 200000; n++) { const [i, j] = q[n]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = k2(i + a, j + b); if (sn.has(k)) continue; const x = (i + a) * c, y = (j + b) * c; if (Math.hypot(x - d.x, y - d.y) > 150) continue; if (l1.dist(x, y) > C.RULES.thin) { sn.add(k); q.push([i + a, j + b]); } } }
     if (l1.around(d.x, d.y, 150).some(o => o.kind === "well" && o.to === 2 && [-1, 0, 1].some(a => [-1, 0, 1].some(b => sn.has(k2(Math.round(o.x / c) + a, Math.round(o.y / c) + b)))))) onward++; }
-  ok(went === 9, `each says go down and takes him to the lower level (${went} of 9)`);
-  ok(onward >= 8, `and from ${onward} of them a shaft further down can be walked to`); }
+  ok(went === 4, `each says go down and takes him to the lower level (${went} of 4)`);
+  ok(onward === 4, `and from ${onward} of them a shaft further down can be walked to`); }
 // the invented tunnels can be walked, the narrowest side on (Ric, 2026-11-30: "the character needs to be able to move through smaller areas still")
 { const l0 = C.create(map, { calm: true }).levels[1], Q = l0.Q, b = G.LEVELS[1].box, res = { narrow: [0, 0], other: [0, 0] };
   for (let j = Math.floor(b[1] / Q.G) + 2; j < b[3] / Q.G - 2; j += 3) for (let i = Math.floor(b[0] / Q.G) + 2; i < b[2] / Q.G - 2; i += 2) {

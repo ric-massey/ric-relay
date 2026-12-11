@@ -53,6 +53,12 @@
   LEVELS[1].ways.names = ["RUE ST JACQUES", "RUE ST JACQUES", "BD ST MICHEL", "RUE DE LA SANTÉ", "AV. DU MAINE", "R. DE LA TOMBE ISSOIRE", "RUE DAREAU", "RUE HALLÉ", "RUE D'ENFER", "RUE CASSINI", "BD ARAGO", "RUE DE VAUGIRARD", "RUE D'ALÉSIA"];
   /* The end of it: the far side of the bottom level. Three ways down to it and no more, all on the near side. */
   const END = { level: 3, x: 484, y: 366, r: 9.5 }, LAST = 3;
+  /* How many ways down each floor has (Ric, 2026-12-10): five to floor 2, seven to floor 3, three to floor 4 (LAST).
+     Floor 1's are its sheet shafts by id (`downs` in create); floor 2's are seven of the twenty-two its lattice put
+     down, by lattice cell, chosen as far from each other as they go (none nearer than 150 m), keeping the one up
+     from the crown's tomb at 151, 342. The ground is the same every game, so they are written down. */
+  const KEEP_DOWNS = ["d0:0", "d0:2", "d0:3", "d0:6"];
+  const MID_WAYS = ["11,26", "9,-1", "0,7", "11,12", "26,13", "40,17", "25,25"];
   LEVELS[3].streets.start = [END.x, END.y];
   /* Where the King's Crown's places hang off the second floor's inspectors' passages: which passage (its number in the
      order they are laid out), how far along it in metres. Picked 2026-12-03 where the rock beside them is near enough
@@ -411,7 +417,7 @@
      place on both. Level 0's are where they always were. */
   function shaftAt(seed, n, i, j) {
     if (n < 0 || n >= LEVELS.length - 1) return null; if (n === END.level - 1) return lastWays(seed).find(s => s.i === i && s.j === j) || null; const s = seed * 7 + 50 + (n ? 1000 + n * 10 : 0);
-    if (h32(i, j, s) >= LEVELS[n].down) return null;
+    if (h32(i, j, s) >= LEVELS[n].down) return null; if (n === 1 && !MID_WAYS.includes(i + "," + j)) return null;
     const x = (i + .3 + .4 * h32(i, j, s + 1)) * SG, y = (j + .3 + .4 * h32(i, j, s + 2)) * SG;
     return inBox(n, x, y, -8) && inBox(n + 1, x, y, -25) ? { x, y, n, id: `w${n}:${i},${j}` } : null;
   }
@@ -849,7 +855,7 @@
        on the sheet with a metre and more round it, spread over the sheet as far from each other as they can be,
        and well away from the ways up into the street. Each comes down on the lower level in ground nobody
        surveyed. The sheet's walls are the real ones, so nothing is dug on the top level to make room. */
-    const downs = (() => {
+    const downs0 = (() => {
       const s0 = srcs[0], s1 = srcs[1]; if (!s0 || !s0.w) return []; const k0 = unpack(s0), k1 = s1 && s1.w ? unpack(s1) : null, R = Math.ceil(1.15 / cell);
       const open0 = (i, j) => { const a = i - s0.i, b = j - s0.j; return a >= 0 && b >= 0 && a < s0.w && b < s0.h && k0[b * s0.w + a] === 0; };
       const known1 = (i, j) => { if (!k1) return false; const a = i - s1.i, b = j - s1.j; return a >= 0 && b >= 0 && a < s1.w && b < s1.h && k1[b * s1.w + a] !== UNKNOWN; };
@@ -871,6 +877,13 @@
       out.push([1515 / scale, 2370 / scale]);
       return out.map(([x, y], k) => ({ x, y, n: 0, id: `d0:${k}`, sheet: true }));
     })();
+    /* Five ways down to floor 2, not ten (Ric, 2026-12-10: "Make it so there is 5 ways to get down to the 2nd floor ...
+       make it so the 1st tunnel is one that is removed please. Other then that try to spread them out well"). The
+       sloping descent and four of the nine shafts above: of every five that leave out number 1 (d0:5, by the sheet's
+       west edge), these are spread the widest, no two nearer than 75 m. The ninth, Ric's X under Rue Neuve (d0:8), is
+       one that went. Ids are kept, so the map's numbers stay west to east. The chests above still keep clear of
+       all nine (`sunk`), so they stand where they did. */
+    const sunk = downs0, downs = downs0.filter(s => KEEP_DOWNS.includes(s.id));
     /* Chests on the top level (Ric, 2026-12-02: "No first floor needs chests too"). The sheet is the real map and
        nothing is dug in it, so they are chosen the way the shafts above are: open ground on the sheet with room all
        round (1.5 m, so a chest never closes a tunnel), spread as far from each other as they can be, kept off the
@@ -881,7 +894,7 @@
       const open0 = (i, j) => { const a = i - s0.i, b = j - s0.j; return a >= 0 && b >= 0 && a < s0.w && b < s0.h && k0[b * s0.w + a] === 0; };
       const ups = (map.entrances || []).map(e => [e.x / scale, e.y / scale]), cand = [];
       for (let b = R; b < s0.h - R; b += 4) for (let a = R; a < s0.w - R; a += 4) {
-        const i = a + s0.i, j = b + s0.j, x = (i + .5) * cell, y = (j + .5) * cell; if (!open0(i, j) || ups.some(u => Math.hypot(u[0] - x, u[1] - y) < 25) || downs.some(d => Math.hypot(d.x - x, d.y - y) < 8)) continue;
+        const i = a + s0.i, j = b + s0.j, x = (i + .5) * cell, y = (j + .5) * cell; if (!open0(i, j) || ups.some(u => Math.hypot(u[0] - x, u[1] - y) < 25) || sunk.some(d => Math.hypot(d.x - x, d.y - y) < 8)) continue;
         // the two shut pockets by the east edge (see `downs`)
         if (x > 279 && x < 293 && y > 96 && y < 127) continue;
         let room = true; for (let v = -R; v <= R && room; v += 2) for (let u = -R; u <= R && room; u += 2) if (u * u + v * v <= R * R && !open0(i + u, j + v)) room = false; if (room) cand.push([x, y]);
