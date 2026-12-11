@@ -2,7 +2,8 @@
    ────────────────────────────────────────────────────────────────────────────
    Ric: "people can make accounts if they want. which will save their settings and prizes. but you shouldnt need to sign
    in", and "this should be the same account to my website". So this is the site account (ATLAS's Supabase project,
-   atlas/config.js), signed into at /account/?for=catacombs, the session the rest of the site keeps in this browser.
+   atlas/config.js), signed into on the game's own sign-in page (or the site's /account/), the session the rest of the
+   site keeps in this browser.
    Signed out, it does nothing at all and the game is exactly what it was.
 
    Signed in, it does three things:
@@ -161,6 +162,64 @@
   }
   const crowns = () => prizes.filter(r => r.prize === "crown").length;
 
+  /* ---- signing in, in the game (Ric, 2026-12-11: "There also should be a login button on the main screen ... and there
+     needs to be a login page", then "make sure they know it makes an account for Ricmassey.com"). The same Supabase
+     auth the site's /account/ page uses, over plain HTTP: the session goes in supabase-js's own key, so signing in here
+     is signing in on the whole site. An email's link (finishing an account, or choosing a new password) comes back to
+     this page: Supabase lets a link return to any page on the site's own domain. ---- */
+  const back = () => location.origin + location.pathname;
+  const auth = async (path, body, token) => {
+    const r = await fetch(URL_ + "/auth/v1/" + path, { method: token && !body.email ? "PUT" : "POST", headers: Object.assign({ apikey: KEY, "content-type": "application/json" }, token ? { authorization: "Bearer " + token } : {}), body: JSON.stringify(body) });
+    let d = null; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) { const code = (d && (d.error_code || d.code || d.error)) || "", msg = (d && (d.msg || d.error_description || d.message)) || ""; throw Object.assign(new Error(said(code, msg, r.status)), { code, status: r.status }); }
+    return d || {};
+  };
+  /* what the page says when the account service says no: plain, and never whether an email has an account */
+  function said(code, msg, status) {
+    const t = code + " " + msg;
+    if (/invalid_credentials|invalid_grant|invalid login/i.test(t)) return "That email and password don't match an account.";
+    if (/email_not_confirmed|not confirmed/i.test(t)) return "That account isn't finished yet: open the link in the email we sent, then sign in.";
+    if (/user_already_exists|already registered|exists/i.test(t)) return "That email already has a ricmassey.com account: sign in instead.";
+    if (/weak_password|password/i.test(t) && status === 422) return "That password is too easy to guess: try a longer one.";
+    if (/rate|limit/i.test(t) || status === 429) return "Too many tries just now. Wait a minute, then try again.";
+    if (/signup_disabled|signups? not allowed|disabled/i.test(t)) return "New accounts are switched off on ricmassey.com right now.";
+    if (/email_address_invalid|invalid.*email|email.*invalid/i.test(t)) return "That email doesn't look right.";
+    return "The account service didn't answer as it should" + (status ? " (" + status + ")" : "") + ". Try again in a minute.";
+  }
+  const keep = d => { if (!d.expires_at && d.expires_in) d.expires_at = Math.floor(Date.now() / 1000) + d.expires_in; ls.set(STORE, JSON.stringify(d)); };
+  function arrived() { try { sessionStorage.removeItem("catacombs:account-reloaded"); } catch (e) {} ls.set(SYNCED, null); pull().catch(() => {}); sendWaiting().then(watch).catch(() => {}); loadPrizes(); paint(); dispatchEvent(new Event("catacombs:account")); }
+  async function signIn(email, password) {
+    const d = await auth("token?grant_type=password", { email: String(email).trim().toLowerCase(), password });
+    if (!d.access_token || !d.user) throw new Error(said("", "", 0)); keep(d); arrived();
+  }
+  /* "in" when the account is made and signed in at once, "check" when the email's link has to finish it first */
+  async function signUp(name, email, password) {
+    const d = await auth("signup?redirect_to=" + encodeURIComponent(back()), { email: String(email).trim().toLowerCase(), password, data: { display_name: String(name).trim().slice(0, 40) } });
+    if (d.access_token && d.user) { keep(d); arrived(); return "in"; }
+    return "check";
+  }
+  /* says nothing either way about whether the email has an account */
+  async function recover(email) {
+    try { await auth("recover?redirect_to=" + encodeURIComponent(back()), { email: String(email).trim().toLowerCase() }); }
+    catch (e) { if (e.status === 429) throw e; }
+  }
+  async function newPassword(password) { const s = await session(); if (!s) throw new Error("The link has run out: ask for another."); await auth("user", { password }, s.access_token); }
+  async function signOut() {
+    try { const s = await session(); if (s) await fetch(URL_ + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, authorization: "Bearer " + s.access_token } }); } catch (e) {}
+    ls.set(STORE, null); ls.set(SYNCED, null); loadPrizes(); paint(); dispatchEvent(new Event("catacombs:account"));
+  }
+  /* coming back from an email's link: the session is in the address (#access_token=…&type=signup or recovery), or why
+     it is not (#error_description=…). It is kept, the address is cleaned, and the page hears what happened. */
+  const landing = (async () => {
+    const h = new URLSearchParams(location.hash.slice(1)); if (!h.has("access_token") && !h.has("error_description") && !h.has("error")) return null;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (!h.has("access_token")) return { type: "error", why: /expired|invalid/i.test(h.get("error_description") || h.get("error_code") || "") ? "That link has run out or was used already. Ask for a new one." : "That link didn't work. Ask for a new one." };
+    const d = { access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), token_type: h.get("token_type") || "bearer", expires_in: +h.get("expires_in") || 3600, expires_at: +h.get("expires_at") || 0 };
+    try { const r = await fetch(URL_ + "/auth/v1/user", { headers: { apikey: KEY, authorization: "Bearer " + d.access_token } }); if (!r.ok) throw 0; d.user = await r.json(); }
+    catch (e) { return { type: "error", why: "That link didn't work. Ask for a new one." }; }
+    keep(d); arrived(); return { type: h.get("type") === "recovery" ? "recovery" : "signup" };
+  })().catch(() => null);
+
   /* ---- Settings: one row, Account ---- */
   const $ = i => document.getElementById(i);
   function paint() {
@@ -171,9 +230,8 @@
   function wire() {
     const b = $("acct"); if (!b) return;
     b.addEventListener("click", async () => {
-      if (!read()) { location.href = new URL("../account/?for=catacombs", location.href).href; return; }
-      try { const s = await session(); if (s) await fetch(URL_ + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, authorization: "Bearer " + s.access_token } }); } catch (e) {}
-      ls.set(STORE, null); ls.set(SYNCED, null); loadPrizes();
+      if (!read()) { dispatchEvent(new Event("catacombs:signin")); return; }   // the page's own sign-in page (index.html)
+      signOut();
     });
     paint();
   }
@@ -185,6 +243,9 @@
   addEventListener("storage", e => { if (e.key === STORE) loadPrizes(); });
 
   self.CatacombsAccount = Object.freeze({ playing, get signedIn() { return !!read(); },
+    signIn, signUp, recover, newPassword, signOut, landed: () => landing,
+    /* the name the account was made with, or nothing (never the email: other people see this) */
+    get name() { const s = read(); return s ? String((s.user.user_metadata || {}).display_name || "").trim().slice(0, 24) : ""; },
     /* whether the signed-in account has kept a King's Crown, as last read (false signed out or not read yet) */
     get crown() { return !!read() && crowns() > 0; },
     /* every kind of prize the signed-in account has kept, as last read: ["crown", …] (the Reward row's choices) */
@@ -193,5 +254,5 @@
     prizes: () => rest("/rest/v1/catacombs_prizes?select=prize,game,won_at&order=won_at.desc").catch(() => []) });
 
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", wire); else wire();
-  if (read()) { pull().catch(() => {}); sendWaiting().then(watch).catch(() => {}); loadPrizes(); }
+  landing.then(l => { if (!l && read()) { pull().catch(() => {}); sendWaiting().then(watch).catch(() => {}); loadPrizes(); } });
 })();

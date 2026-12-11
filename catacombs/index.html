@@ -232,6 +232,25 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
   #multi .me{grid-template-columns:minmax(0,1fr)}#multi .figure{grid-column:1;grid-row:auto;justify-self:start;order:-1;margin-bottom:8px}
   #multi .wr{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px;margin-bottom:6px}#multi .wear .k{width:auto}#multi .wear .name{grid-row:1;grid-column:2}#multi .wear .sw{grid-column:1/-1;flex-wrap:wrap;padding-left:2px}
   #mman{width:112px;height:112px}}
+/* signing in (Ric, 2026-12-11; mockup signin-scraps.html): the title's fourth scrap, under Settings and Controls, and the
+   lobby's account page. An email and a password are typed in print, not pencil: not something a player writes by hand */
+#tacct{--r:.5deg;--pad:11px 20px;width:100%}
+#tacct .lbl{font-size:21px;color:#4f463e}
+#tacct .who{display:block;font-family:var(--ha);font-size:40px;line-height:1;color:var(--pencil)}
+#tacct .sm{display:block;font-style:italic;font-size:13px;color:#6d5d4c;margin-top:3px}
+#macct .you{width:min(100%,560px)}
+#macct .sub{line-height:1.4}
+#macct .line{min-height:44px}
+#macct .line input{font-family:"Jacques Francois",Georgia,serif;font-size:20px;line-height:1.3;padding:0 2px 2px}
+#macct .line input::placeholder{font-style:italic}
+#manote{flex:1;font-size:15px;line-height:1.35;color:var(--red);margin:0}#manote.ok{color:#3c4a2a}
+#mago{--r:-.6deg;--pad:13px 26px 13px;flex:none}#mago .lbl{font-size:23px;color:var(--red);white-space:nowrap}
+#mago[aria-busy=true]{cursor:progress}#mago[aria-busy=true] .lbl{color:#6d5d4c}
+#macct .also{justify-content:flex-start;gap:4px 22px;margin-top:14px;padding-top:10px;border-top:1px dashed rgba(109,93,76,.35)}
+#macct .also:empty{display:none}
+#macct .also button{min-height:36px;color:var(--blue);text-decoration-color:rgba(36,50,90,.45)}
+#maback{--r:-.8deg;--pad:12px 22px 12px;margin-top:22px;justify-self:start}#maback .lbl{font-size:19px;color:#4f463e}
+@media (max-width:820px){#macct .line{flex-direction:column;gap:0;align-items:stretch}#macct .line .k{width:auto}}
 .row button{justify-self:end;background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;cursor:pointer}
 /* Settings and Controls (2026-12-06). A computer sees the menu beside the page it opens; a phone, or a short screen
    turned on its side, sees one or the other: the menu, then the page alone with a way back (#pause.open). */
@@ -908,7 +927,8 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="papers" hidden></div><div id="crown" hidden></div>
 <main id="title"><div class="map"></div><div class="veil"></div><div class="shade" aria-hidden="true"></div><div class="in"><h1>Catacombs</h1><p class="lead"></p>
   <nav class="menu" aria-label="Catacombs"><button class="scrap drop" style="--i:0" id="tmp" data-paper='{"seed":101,"torn":"trb","margin":true}'><span class="tape" style="--tx:70%;--tr:7deg"></span><span class="p"><span class="lbl">Become a Cataphile</span><span class="now" id="tnow"></span></span></button>
-    <div class="small"><button class="scrap drop" style="--i:1" id="tset" data-paper='{"seed":113,"torn":"tb"}'><span class="p"><span class="lbl">Settings</span></span></button><button class="scrap drop" style="--i:2" id="tctl" data-paper='{"seed":127,"torn":"tbl"}'><span class="p"><span class="lbl">Controls</span></span></button></div></nav>
+    <div class="small"><button class="scrap drop" style="--i:1" id="tset" data-paper='{"seed":113,"torn":"tb"}'><span class="p"><span class="lbl">Settings</span></span></button><button class="scrap drop" style="--i:2" id="tctl" data-paper='{"seed":127,"torn":"tbl"}'><span class="p"><span class="lbl">Controls</span></span></button></div>
+    <button class="scrap drop" style="--i:3" id="tacct" data-paper='{"seed":139,"torn":"trb"}' aria-label="Sign in"><span class="p"><span id="tacctw"><span class="lbl">Sign in</span></span></span></button></nav>
   <p class="hp">Best with headphones, in the dark.</p>
   <p class="src">The top floor map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu" id="pmenu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
@@ -936,6 +956,21 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
     <div class="tools" id="mtools" hidden><label class="scrap find" data-paper='{"seed":61,"torn":"tb"}'><span class="p"><span class="k">find</span><input id="mfind" autocomplete="off" placeholder="name, host or prize" aria-label="Find a server by its name, its host's or its prize"></span></label></div>
     <div class="list" id="servers"></div>
     <button class="scrap drop" style="--i:6" id="mback" data-paper='{"seed":77,"torn":"trl"}'><span class="p"><span class="lbl">← Back</span></span></button>
+  </div>
+  <!-- your account (Ric, 2026-12-11; mockup docs/mockups/catacombs/signin-scraps.html, change it first): sign in, make a
+       ricmassey.com account, a forgotten password, a new one from an email's link; signed in, sign out -->
+  <div class="screen" id="macct" hidden aria-label="Your account">
+    <div class="head"><div><h1>Catacombs</h1><p>Your ricmassey.com account, if you want one. You never need it to play.</p></div></div>
+    <form class="scrap you drop" style="--i:0" id="macard" data-paper='{"seed":151,"torn":"lb","margin":true,"crease":true}' novalidate>
+      <span class="tape" style="--tx:10%;--tr:-9deg"></span><span class="tape" style="--tx:80%;--tr:7deg"></span>
+      <div class="p">
+        <h2 id="mah"></h2><p class="sub" id="mas"></p>
+        <div id="malines"></div>
+        <div class="go"><p id="manote" role="status" aria-live="polite"></p><button class="scrap" id="mago" type="submit" data-paper='{"seed":13,"torn":"tlb","tint":1}'><span class="p"><span class="lbl" id="magol"></span></span></button></div>
+        <div class="also" id="maalso"></div>
+      </div>
+    </form>
+    <button class="scrap drop" style="--i:2" id="maback" type="button" data-paper='{"seed":77,"torn":"trl"}'><span class="p"><span class="lbl">← Back</span></span></button>
   </div>
   <!-- you: your name, how you look, and the way down; making a server asks its name, password and prize too -->
   <div class="screen" id="mform" hidden aria-label="You">
@@ -1491,8 +1526,8 @@ function fitList() { const L = $("servers"); if (!L.classList.contains("many") |
 function paintNow() { const t = $("tnow"); if (!rooms) return void (t.textContent = ""); const n = rooms.reduce((a, s) => a + s.players, 0);
   t.innerHTML = !rooms.length ? "Nobody's down there yet. You could be first." : `<b>${n} ${n === 1 ? "person" : "people"}</b> down there now, in ${rooms.length} server${rooms.length > 1 ? "s" : ""}`; }
 function showPage(which) {
-  const you = which === "you"; shownAt = performance.now(); $("mlist").hidden = you; $("mform").hidden = !you;
-  Scr.drop($(you ? "mform" : "mlist")); $("multi").scrollTop = 0; if (!you) fitList();
+  const you = which === "you", acct = which === "acct"; shownAt = performance.now(); $("mlist").hidden = you || acct; $("mform").hidden = !you; $("macct").hidden = !acct;
+  Scr.drop($(acct ? "macct" : you ? "mform" : "mlist")); $("multi").scrollTop = 0; if (!you && !acct) fitList();
 }
 /* the page about you, for a server picked (s) or for making one (null) */
 function pickServer(s) {
@@ -1650,7 +1685,77 @@ if (net) {
   addEventListener("resize", fitList);
 }
 /* Esc: empties the search first, then leaves a box, then turns back a page */
-function multiBack() { const a = document.activeElement; if (a === $("mfind") && a.value) { a.value = ""; query = ""; return paintList(); } if (a && a.matches("#mlist input")) return a.blur(); if (!$("mform").hidden) return $("mtolist").click(); $("mback").click(); }
+function multiBack() { if (!$("macct").hidden) return $("maback").click(); const a = document.activeElement; if (a === $("mfind") && a.value) { a.value = ""; query = ""; return paintList(); } if (a && a.matches("#mlist input")) return a.blur(); if (!$("mform").hidden) return $("mtolist").click(); $("mback").click(); }
+/* ---- your account (Ric, 2026-12-11: "There also should be a login button on the main screen it should match the other
+   buttons and there needs to be a login page", his choices from the mockup docs/mockups/catacombs/signin-scraps.html:
+   the title's fourth scrap says Sign in, or your name once you are, and opens the same page; the page signs in, makes an
+   account, sends a forgotten password's link; then "make sure they know it makes an account for Ricmassey.com").
+   account.js does the talking; this is only the page. Settings' Account row opens it too. ---- */
+const ACCT = {
+  in: { h: "Sign in", s: "With your ricmassey.com account: the same one for the whole site. It keeps your settings, and any crown you carry out.",
+    lines: [["Email", "email", "email", "you@example.com"], ["Password", "password", "current-password", ""]], go: "Sign in →", also: [["make", "Make an account"], ["forgot", "Forgot your password?"]] },
+  make: { h: "Make an account", s: "This makes an account on ricmassey.com, the site Catacombs is part of, so it works across the whole site. It is free, and here it keeps your settings and prizes. We send one email, to check it is yours.",
+    lines: [["Your name", "text", "nickname", "what to call you"], ["Email", "email", "email", "you@example.com"], ["Password", "password", "new-password", "eight letters or more"]], go: "Make it →", also: [["in", "I have one: sign in"]] },
+  forgot: { h: "Forgot your password", s: "We'll email you a link to choose a new password for your ricmassey.com account.",
+    lines: [["Email", "email", "email", "you@example.com"]], go: "Send the link →", also: [["in", "Back to signing in"]] },
+  newpw: { h: "Choose a new password", s: "For your ricmassey.com account. You're signed in once it's kept.",
+    lines: [["Password", "password", "new-password", "eight letters or more"]], go: "Keep it →", also: [] },
+  out: { h: "", s: "Your settings and prizes are kept on your ricmassey.com account, on any computer or phone you sign in on.", lines: [], go: "Sign out", also: [] },
+};
+let acctAt = "in", acctFrom = "title";
+const acctName = () => { const A = self.CatacombsAccount; return (A && A.name) || you || "you"; };
+function acctSay(t, good) { $("manote").textContent = t || ""; $("manote").classList.toggle("ok", !!good); }
+function acctOpen(k, from) {
+  const A = self.CatacombsAccount; if (!A) return; if (from) acctFrom = from; acctAt = k; const P = ACCT[k];
+  $("mah").textContent = k === "out" ? `Signed in as ${acctName()}` : P.h; $("mas").textContent = P.s; acctSay("");
+  $("malines").replaceChildren(...P.lines.map(([label, type, ac, ph], i) => {
+    const d = document.createElement("div"), l = document.createElement("label"), f = document.createElement("input");
+    d.className = "line"; l.className = "k"; l.htmlFor = f.id = "maf" + i; l.textContent = label;
+    Object.assign(f, { type, autocomplete: ac, placeholder: ph, maxLength: type === "text" ? 40 : 200 });
+    if (type === "email") { f.inputMode = "email"; f.autocapitalize = "off"; f.spellcheck = false; }
+    d.append(l, f); return d; }));
+  $("magol").textContent = P.go; $("mago").removeAttribute("aria-busy");
+  $("maalso").replaceChildren(...P.also.map(([to, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => acctOpen(to); return b; }));
+  if (state !== "multi") go("multi"); mview = "acct"; if (net && net.look) net.look(false); showPage("acct");
+  const f = $("malines").querySelector("input"); (f && matchMedia("(pointer:fine)").matches ? f : $("mago")).focus({ preventScroll: true });
+}
+function acctBack() { if (acctFrom === "menu") { tab(false); go("menu"); focusPage(); } else { go("title"); $("tacct").focus({ preventScroll: true }); } }
+/* the title's fourth scrap: "Sign in", or your name once you are */
+function paintTAcct() {
+  const A = self.CatacombsAccount, w = $("tacctw"); if (!A) { $("tacct").hidden = true; return; }
+  w.replaceChildren(); const n = acctName();
+  if (A.signedIn) { const a = document.createElement("span"), b = document.createElement("span"); a.className = "who"; a.textContent = n; b.className = "sm"; b.textContent = "signed in · your settings and prizes are kept"; w.append(a, b); $("tacct").setAttribute("aria-label", `Signed in as ${n}. Your account`); }
+  else { const a = document.createElement("span"); a.className = "lbl"; a.textContent = "Sign in"; w.append(a); $("tacct").setAttribute("aria-label", "Sign in"); }
+}
+$("tacct").onclick = () => acctOpen(self.CatacombsAccount && self.CatacombsAccount.signedIn ? "out" : "in", "title");
+$("maback").onclick = acctBack;
+addEventListener("catacombs:signin", () => acctOpen("in", "menu"));
+addEventListener("catacombs:account", paintTAcct);
+/* the big scrap: everything filled in, or it says which line wants something; then the account service */
+$("macard").addEventListener("submit", async e => {
+  e.preventDefault(); const A = self.CatacombsAccount; if (!A || $("mago").getAttribute("aria-busy") === "true") return;
+  const fs = [...$("malines").querySelectorAll("input")], v = i => fs[i] ? fs[i].value : "";
+  const empty = fs.find(i => !i.value.trim()); if (empty) { acctSay(`${$("malines").querySelector(`label[for=${empty.id}]`).textContent} is empty.`); empty.focus(); return; }
+  const mail = fs.find(i => i.type === "email"); if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())) { acctSay("That email doesn't look right."); mail.focus(); return; }
+  const pw = fs.find(i => i.autocomplete === "new-password"); if (pw && pw.value.length < 8) { acctSay("The password needs eight letters or more."); pw.focus(); return; }
+  const k = acctAt; $("mago").setAttribute("aria-busy", "true"); acctSay("");
+  try {
+    if (k === "in") { await A.signIn(v(0), v(1)); acctBack(); }
+    else if (k === "make") { if ((await A.signUp(v(0), v(1), v(2))) === "in") { acctOpen("out"); acctSay("Your ricmassey.com account is made, and you're signed in.", true); } else { fs.forEach(f => { if (f.type === "password") f.value = ""; }); acctSay("Check your email: there is a link in it to finish your ricmassey.com account. It brings you back here, signed in.", true); } }
+    else if (k === "forgot") { await A.recover(v(0)); acctSay("If that email has a ricmassey.com account, the link is on its way. It brings you back here to choose a new password.", true); }
+    else if (k === "newpw") { await A.newPassword(v(0)); acctOpen("out"); acctSay("Your new password is kept. You're signed in.", true); }
+    else if (k === "out") { await A.signOut(); acctBack(); }
+  } catch (err) { acctSay(err && err.message || "That didn't work. Try again in a minute."); }
+  finally { $("mago").removeAttribute("aria-busy"); }
+});
+/* coming back from an email's link (account.js `landed`): finishing an account, a new password, or a link run out */
+if (self.CatacombsAccount) self.CatacombsAccount.landed().then(l => {
+  if (!l) return;
+  if (l.type === "recovery") acctOpen("newpw", "title");
+  else if (l.type === "signup") { acctOpen("out", "title"); acctSay("Your ricmassey.com account is ready, and you're signed in.", true); }
+  else { acctOpen("in", "title"); acctSay(l.why); }
+}).catch(() => {});
+paintTAcct();
 if (self.CatacombsScraps) for (const el of document.querySelectorAll("#title .scrap,#multi .scrap")) Scr.lay(el);
 if (net && net.peek) net.peek();   // the title says who is down there from its first paint
 $("tset").onclick = () => { tab(false); go("menu"); focusPage(); }; $("tctl").onclick = () => { tab(true); go("menu"); focusPage(); }; $("pset").onclick = () => { tab(false); focusPage(); }; $("pctl").onclick = () => { tab(true); focusPage(); };

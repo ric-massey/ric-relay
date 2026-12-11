@@ -17,8 +17,8 @@ done the two steps under "Switching it on".**
 
 ## The account
 
-- **The same account as the rest of the site**, signed into from the title's scraps through `account/`
-  (`?for=catacombs`). A guest plays exactly as now, everything kept in the browser.
+- **The same account as the rest of the site**, signed into on the game's own page (below, "Signing in"; the site's
+  `account/?for=catacombs` still works too). A guest plays exactly as now, everything kept in the browser.
 - **No approval for Catacombs.** A confirmed email is enough. It opens nothing private: every account reads and
   writes only its own row, and ATLAS stays locked by its own `has_page_access('atlas')`, which this does not touch.
 - **Settings follow the account**: settings, controls, name, colours (today's `catacombs:*` local storage). The
@@ -124,6 +124,26 @@ Until both are done, the Account row still signs people in, but nothing is kept:
   own row). Left on purpose (Ric, 2026-12-11, "Yes": leave it until somebody does it); it is only for show,
   and can never put a crown on an account. The fix, if it is ever needed: a function that answers whether a player's
   tag (`p.acct`) has a crown, asked by the other players' pages.
+
+## Signing in (2026-12-11)
+
+Ric: "There also should be a login button on the main screen it should match the other buttons and there needs to be a
+login page", then, from the mockup (`docs/mockups/catacombs/signin-scraps.html`, change it first), "make sure they know
+it makes an account for Ricmassey.com", and "Build it".
+
+- **The title's fourth scrap**, under Settings and Controls: "Sign in", or your name in pencil once you are ("signed in ·
+  your settings and prizes are kept"). It opens the account page, a third page of the lobby (`#macct`); Settings'
+  Account row opens the same page (`catacombs:signin`). Back goes where you came from.
+- **The page**: Sign in, Make an account (your name, email, password of eight or more), Forgot your password, and once
+  signed in, Sign out. Every page names the ricmassey.com account; making one says it works across the whole site.
+- **account.js does the talking** (`signIn`, `signUp`, `recover`, `newPassword`, `signOut`), over plain HTTP to the same
+  Supabase auth the site's `account/` page uses, with your name as `display_name` the way that page sends it. The
+  session goes in supabase-js's own key, so it is the whole site's.
+- **An email's link comes back to the game**: Supabase lets a link return to any page on the site's own domain (the
+  Site URL is `ricmassey.com/atlas/`). Coming back, the page keeps the session from the address, cleans the address,
+  and says the account is ready, or opens "Choose a new password", or says the link ran out (`landed`). On localhost
+  the link goes to the Site URL instead.
+- A forgotten password says the same whether or not the email has an account. `test/signin.test.mjs` holds all of it.
 
 ## Worn (2026-12-11)
 

@@ -71,7 +71,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   (`test/save.test.mjs`, `test/multi.test.mjs`). A guest's `predict` copy is drawn ahead; **never move
   a guest's real world from the prediction.**
 - **Accounts are optional, and no browser writes a prize** (Ric, 2026-12-10; `docs/ACCOUNTS.md`). The site account,
-  signed into at `account/?for=catacombs` (an open page: no approval) from Settings' Account row. `account.js` keeps the
+  signed into on the game's own page (the title's fourth scrap "Sign in", or your name; Settings' Account row opens it too;
+  `docs/ACCOUNTS.md` "Signing in", Ric 2026-12-11), no approval. **Every page of it says it is a ricmassey.com account**
+  (Ric: "make sure they know it makes an account for Ricmassey.com"; `test/signin.test.mjs`). `account.js` keeps the
   `catacombs:*` settings on it and, in a server, records steps (`rules/proof.js`), sends the fingerprints as they are
   made, and sends a proof at each of a prize's moments; `tools/check-claims.mjs` (the `catacombs-claims` Action, every
   15 minutes) replays them and alone writes `catacombs_prizes`. **Never give a browser a way to write a prize**, and
