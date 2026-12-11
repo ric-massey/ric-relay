@@ -207,7 +207,11 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   at every angle, never a picture shrunk and turned. **Only an account's crown is worn** (Ric, 2026-12-11: "Yes only an
   account"; `wornCrown` in index.html, `CatacombsAccount.crown`): a crown on the account is worn in every game on any
   device, shimmering if this browser kept a 2 (`catacombs:crown`, now only for the shimmer); signed out or without one,
-  none. Never wear a crown on the browser's word again (`test/wear.test.mjs`).
+  none. Never wear a crown on the browser's word again (`test/wear.test.mjs`). **Wearing it is your choice**: the page
+  about you has a **Reward** row under Head (Ric, 2026-12-11: "option to add it. To put the kings crown on", then "It
+  should say any reward not just crown"): none, or any reward in `REWARDS` the account has kept, kept as
+  `catacombs:reward` and synced with the account; rewards you lack are faded and the row says how to get one. A new
+  wearable prize adds its line to `REWARDS` and its drawing; never a row of its own.
 - **Garnier is a rich old man, not an archivist** (Ric, 2026-12-10: "this is a rich guy"): his letters come from the
   Avenue Foch, never the Archives nationales, and his paper is "Garnier's letter".
 - **Crown redesign is a mockup first** (Ric, 2026-12-10: "higher quality while keeping it pixel art").

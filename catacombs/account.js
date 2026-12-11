@@ -20,7 +20,7 @@
   const cfg = self.CONFIG || {}, URL_ = cfg.SUPABASE_URL, KEY = cfg.SUPABASE_ANON_KEY, Proof = self.CatacombsProof;
   if (!URL_ || !KEY || typeof fetch !== "function") return;
   const STORE = "sb-" + new URL(URL_).hostname.split(".")[0] + "-auth-token";
-  const KEEP = ["catacombs:settings", "catacombs:controls", "catacombs:dress", "catacombs:name"];
+  const KEEP = ["catacombs:settings", "catacombs:controls", "catacombs:dress", "catacombs:name", "catacombs:reward"];
   const SYNCED = "catacombs:account-synced", WAITING = "catacombs:account-claims";
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 
@@ -166,7 +166,7 @@
   function paint() {
     const b = $("acct"), n = $("acctnote"); if (!b) return; const s = read();
     b.textContent = s ? "Sign out" : "Sign in";
-    if (n) n.textContent = s ? "signed in as " + (s.user.email || "you") + " · settings and prizes kept" + (crowns() ? " · the King's Crown, worn" : "") : "not needed to play · keeps your settings and prizes";
+    if (n) n.textContent = s ? "signed in as " + (s.user.email || "you") + " · settings and prizes kept" + (prizes.length ? " · " + prizes.length + (prizes.length === 1 ? " reward" : " rewards") : "") : "not needed to play · keeps your settings and prizes";
   }
   function wire() {
     const b = $("acct"); if (!b) return;
@@ -187,6 +187,8 @@
   self.CatacombsAccount = Object.freeze({ playing, get signedIn() { return !!read(); },
     /* whether the signed-in account has kept a King's Crown, as last read (false signed out or not read yet) */
     get crown() { return !!read() && crowns() > 0; },
+    /* every kind of prize the signed-in account has kept, as last read: ["crown", …] (the Reward row's choices) */
+    get kept() { return read() ? [...new Set(prizes.map(r => r.prize))] : []; },
     /* the prizes this account has kept, for the page to show or wear: [{ prize, game, won_at }] */
     prizes: () => rest("/rest/v1/catacombs_prizes?select=prize,game,won_at&order=won_at.desc").catch(() => []) });
 

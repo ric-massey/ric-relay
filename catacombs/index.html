@@ -203,6 +203,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
 #multi .wear .sw span{position:relative;display:inline-grid}
 #multi .wear .sw button{width:22px;height:22px;padding:0;border:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 #multi .wear .sw button:focus-visible{outline:1.5px dashed var(--blue);outline-offset:3px}
+#multi .wear .sw button.wnone{background:linear-gradient(135deg,transparent calc(50% - .7px),rgba(43,39,36,.55) calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px));box-shadow:inset 0 0 0 1px rgba(43,39,36,.45)}
+#multi .wear .sw button.wreward{background:#16110c;display:grid;place-items:center;overflow:hidden}#multi .wear .sw button.wreward canvas{width:100%;height:100%;image-rendering:pixelated}
+#multi .wear .sw button[disabled]{cursor:default;opacity:.35}
 #multi .wear .sw span svg{position:absolute;inset:-9px;width:40px;height:40px;pointer-events:none;overflow:visible}
 #multi .wear .name{font-style:italic;font-size:14px;color:#4f463e}
 @media (pointer:coarse){#multi .wear .sw button{width:28px;height:28px}}
@@ -954,6 +957,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
             <div class="wr"><span class="k">Shirt</span><div class="sw" data-d="0"></div><span class="name" id="mv0"></span></div>
             <div class="wr"><span class="k">Backpack</span><div class="sw" data-d="1"></div><span class="name" id="mv1"></span></div>
             <div class="wr"><span class="k">Head</span><div class="sw" data-d="2"></div><span class="name" id="mv2"></span></div>
+            <div class="wr"><span class="k">Reward</span><div class="sw" id="mreward"></div><span class="name" id="mvr"></span></div>
           </div>
         </div>
         <div class="go"><div id="mnote" role="status" aria-live="polite"></div><button class="scrap" id="mgo" data-paper='{"seed":13,"torn":"tlb","tint":1}'><span class="p"><span class="lbl">Go down →</span></span></button></div>
@@ -1413,7 +1417,13 @@ net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, 
    or without one, none. This browser still keeps `catacombs:crown` from the award, but only for the shimmer (2: seen
    earned without dying), which a claim does not record. */
 const keptCrown = () => { try { const v = +localStorage.getItem("catacombs:crown"); return v === 1 || v === 2 ? v : 0; } catch (e) { return 0; } };
-const wornCrown = () => { const A = self.CatacombsAccount; return A && A.signedIn && A.crown ? Math.max(1, keptCrown()) : 0; };
+/* and only the reward you choose to wear (Ric, 2026-12-11: "option to add it. To put the kings crown on", and "It should
+   say any reward not just crown"): the Reward row on the page about you, kept as `catacombs:reward` (a prize, or
+   "none") and on the account with your other settings. Not chosen yet, the first one you have is worn. */
+const REWARDS = [["crown", "The King's Crown"]];
+const owns = id => { const A = self.CatacombsAccount; return !!(A && A.signedIn && (A.kept || []).includes(id)); };
+const wearing = () => { let v = null; try { v = localStorage.getItem("catacombs:reward"); } catch (e) {} if (v === "none") return "none"; if (v && owns(v)) return v; const r = REWARDS.find(([id]) => owns(id)); return r ? r[0] : "none"; };
+const wornCrown = () => wearing() === "crown" ? Math.max(1, keptCrown()) : 0;
 addEventListener("catacombs:prizes", () => { if (net && net.role) act("dress", [looks()]); if (typeof paintDress === "function") paintDress(); });
 const looks = () => wornCrown() ? [...dress, wornCrown()] : dress;
 let dress = [0, 0, 0]; try { const d = JSON.parse(localStorage.getItem("catacombs:dress")); if (Array.isArray(d) && d.length === 3 && d.every(n => Number.isInteger(n) && n >= 0 && n < world.RULES.looks)) dress = d; } catch (e) {}
@@ -1567,7 +1577,7 @@ function paintChase() {
    you are in one, so everybody sees it. Alone, he wears what he always did. */
 function paintDress() {
   if (!self.CatacombsPerson) return; const W = self.CatacombsPerson.DRESS, parts = ["shirt", "pack", "head"], names = ["Shirt", "Backpack", "Head"];
-  document.querySelectorAll("#mdress .sw").forEach(sw => {
+  document.querySelectorAll("#mdress .sw[data-d]").forEach(sw => {
     const i = +sw.dataset.d, f = document.activeElement && sw.contains(document.activeElement); sw.textContent = "";
     W[parts[i]].forEach(([name, c], k) => { const w = document.createElement("span"), b = document.createElement("button"); b.type = "button";
       b.style.setProperty("--c", `rgb(${c[1].join(",")})`); b.setAttribute("aria-label", `${names[i]}: ${name}`); b.title = name; b.setAttribute("aria-pressed", k === dress[i] ? "true" : "false");
@@ -1575,7 +1585,24 @@ function paintDress() {
       w.append(b); if (k === dress[i]) w.insertAdjacentHTML("beforeend", Scr.ring(3 + i * 17 + k)); sw.append(w); });
     if (f) sw.children[dress[i]].firstChild.focus(); $("mv" + i).textContent = W[parts[i]][dress[i]][0];
   });
-  paintMan();
+  paintReward(); paintMan();
+}
+/* The Reward row (Ric, 2026-12-11: "It should say any reward not just crown"): none, or one of the rewards that can be
+   worn, each drawn as it sits on him. Only a reward the account has kept can be chosen (`owns`); the rest are there,
+   faded, and the row says how to get one. A new prize that can be worn adds its line to `REWARDS` and its drawing. */
+function paintReward() {
+  const sw = $("mreward"); if (!sw || !self.CatacombsPerson) return; const A = self.CatacombsAccount, on = wearing(), f = document.activeElement && sw.contains(document.activeElement); sw.textContent = "";
+  [["none", "none"], ...REWARDS].forEach(([id, name], k) => {
+    const w = document.createElement("span"), b = document.createElement("button"); b.type = "button"; b.title = name;
+    b.setAttribute("aria-label", `Reward: ${name}`); b.setAttribute("aria-pressed", id === on ? "true" : "false");
+    if (id === "none") b.className = "wnone";
+    else { b.className = "wreward"; if (id === "crown") b.append(self.CatacombsPerson.wornCanvas(22, -Math.PI / 2, null)); if (!owns(id)) { b.disabled = true; b.setAttribute("aria-label", `Reward: ${name}, not yours yet`); } }
+    b.onclick = () => { try { localStorage.setItem("catacombs:reward", id); } catch (e) {} if (net && net.role) act("dress", [looks()]); paintDress(); sw.children[k].firstChild.focus(); };
+    w.append(b); if (id === on) w.insertAdjacentHTML("beforeend", Scr.ring(90 + k)); sw.append(w);
+  });
+  if (f) { const i = ["none", ...REWARDS.map(r => r[0])].indexOf(on); sw.children[Math.max(0, i)].firstChild.focus(); }
+  const any = REWARDS.some(([id]) => owns(id));
+  $("mvr").textContent = on !== "none" ? REWARDS.find(r => r[0] === on)[1] : any ? "none" : A && A.signedIn ? "none · win a reward to wear it" : "none · sign in to wear yours";
 }
 /* He looks where you do (Ric, 2026-12-04: "when your moving your mouse around and selecting things your character turns
    and has a light that is shining behind the ui a bit"): he turns to the light, and his torch throws a faint beam that

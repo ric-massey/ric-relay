@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 const at = f => new URL('../' + f, import.meta.url);
 const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = readFileSync(at('index.html'), 'utf8');
 const line = name => { const m = PAGE.match(new RegExp('^const ' + name + ' = .*$', 'm')); assert.ok(m, 'index.html still has ' + name); return m[0]; };
-const RULE = line('keptCrown') + '\n' + line('wornCrown') + '\nreturn wornCrown;';
+const RULE = ['keptCrown', 'REWARDS', 'owns', 'wearing', 'wornCrown'].map(line).join('\n') + '\nreturn wornCrown;';
 
 function world({ signedIn, rows = [], kept = null }) {
   const store = new Map(), events = new Map(), calls = [];
@@ -36,7 +36,7 @@ function world({ signedIn, rows = [], kept = null }) {
   new Function(...Object.keys(g), ACCOUNT)(...Object.values(g));
   const worn = new Function('self', 'localStorage', RULE)(g, localStorage);
   const heard = []; g.addEventListener('catacombs:prizes', () => heard.push(worn()));
-  return { A: g.CatacombsAccount, worn, heard, calls, settle: () => new Promise(f => setImmediate(f)).then(() => new Promise(f => setImmediate(f))) };
+  return { A: g.CatacombsAccount, ls: localStorage, worn, heard, calls, settle: () => new Promise(f => setImmediate(f)).then(() => new Promise(f => setImmediate(f))) };
 }
 
 const crown = [{ prize: 'crown', game: 'given-by-ric', won_at: '2026-12-11T15:20:00Z' }];
@@ -58,5 +58,10 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); 
   ok(w.heard.length === 0, 'and nothing is heard when the account has none'); }
 { const w = world({ signedIn: true, rows: [{ prize: 'grail', game: 'x', won_at: '2026-12-11T00:00:00Z' }] }); await w.settle();
   ok(w.worn() === 0, 'another prize is not a crown'); }
+{ const w = world({ signedIn: true, rows: crown, kept: 2 }); await w.settle();
+  w.ls.setItem('catacombs:reward', 'none'); ok(w.worn() === 0, 'a crown on the account is not worn once you choose none (the Reward row, `catacombs:reward`)');
+  w.ls.setItem('catacombs:reward', 'crown'); ok(w.worn() === 2, 'and is worn again when you choose it');
+  w.ls.setItem('catacombs:reward', 'grail'); ok(w.worn() === 2, 'choosing a reward the account has not got wears the one it has'); }
+ok(/"catacombs:reward"/.test(ACCOUNT.match(/const KEEP = \[[^\]]*\]/)[0]), 'whether you wear it follows the account, with your other settings');
 ok(!/catacombs_prizes[^\n]*method:\s*"(POST|PATCH|PUT|DELETE)"/.test(ACCOUNT), 'the page still only ever reads catacombs_prizes (no browser writes a prize)');
 console.log(n + ' passed');
