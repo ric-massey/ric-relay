@@ -208,7 +208,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   account"; `wornCrown` in index.html, `CatacombsAccount.crown`): a crown on the account is worn in every game on any
   device, shimmering if this browser kept a 2 (`catacombs:crown`, now only for the shimmer); signed out or without one,
   none. Never wear a crown on the browser's word again (`test/wear.test.mjs`). **Wearing it is your choice**: the page
-  about you has a **Reward** row under Head (Ric, 2026-12-11: "option to add it. To put the kings crown on", then "It
+  about you has a **Cosmetic items** row under Head (labelled so at Ric's ask, "It should say \"cosmetic items\"") (Ric, 2026-12-11: "option to add it. To put the kings crown on", then "It
   should say any reward not just crown"): none, or any reward in `REWARDS` the account has kept, kept as
   `catacombs:reward` and synced with the account; rewards you lack are faded and the row says how to get one. A new
   wearable prize adds its line to `REWARDS` and its drawing; never a row of its own.

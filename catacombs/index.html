@@ -179,7 +179,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);justify-self
 #multi .you .sub{font-style:italic;font-size:14px;color:#6d5d4c;margin:2px 0 16px}
 #multi .me{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:start}
 #multi .line{display:flex;align-items:baseline;gap:10px;min-height:40px}
-#multi .line .k,#multi .chase .k,#multi .wear .k{font-style:italic;font-size:15px;color:#6d5d4c;flex:none;width:5.6em}
+#multi .line .k,#multi .chase .k,#multi .wear .k{font-style:italic;font-size:15px;color:#6d5d4c;flex:none;width:5.6em}#multi .wear .k{white-space:nowrap;min-width:5.6em;width:auto}
 #multi .line input{flex:1;min-width:0;font-family:var(--ha);font-size:34px;line-height:1;background:none;border:0;border-bottom:1px solid rgba(43,39,36,.22);padding:0 2px 1px;color:var(--pencil)}
 #multi .line input::placeholder{color:rgba(43,39,36,.34)}#multi .line input:focus{outline:0;border-bottom-color:var(--blue)}
 /* what the server is after: the prizes that can be played, the chosen one ringed in pencil; the rest in one quiet line */
@@ -957,7 +957,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
             <div class="wr"><span class="k">Shirt</span><div class="sw" data-d="0"></div><span class="name" id="mv0"></span></div>
             <div class="wr"><span class="k">Backpack</span><div class="sw" data-d="1"></div><span class="name" id="mv1"></span></div>
             <div class="wr"><span class="k">Head</span><div class="sw" data-d="2"></div><span class="name" id="mv2"></span></div>
-            <div class="wr"><span class="k">Reward</span><div class="sw" id="mreward"></div><span class="name" id="mvr"></span></div>
+            <div class="wr"><span class="k">Cosmetic items</span><div class="sw" id="mreward"></div><span class="name" id="mvr"></span></div>
           </div>
         </div>
         <div class="go"><div id="mnote" role="status" aria-live="polite"></div><button class="scrap" id="mgo" data-paper='{"seed":13,"torn":"tlb","tint":1}'><span class="p"><span class="lbl">Go down →</span></span></button></div>
@@ -1587,22 +1587,22 @@ function paintDress() {
   });
   paintReward(); paintMan();
 }
-/* The Reward row (Ric, 2026-12-11: "It should say any reward not just crown"): none, or one of the rewards that can be
+/* The Reward row (Ric, 2026-12-11: "It should say any reward not just crown", then "It should say \"cosmetic items\""): none, or one of the rewards that can be
    worn, each drawn as it sits on him. Only a reward the account has kept can be chosen (`owns`); the rest are there,
    faded, and the row says how to get one. A new prize that can be worn adds its line to `REWARDS` and its drawing. */
 function paintReward() {
   const sw = $("mreward"); if (!sw || !self.CatacombsPerson) return; const A = self.CatacombsAccount, on = wearing(), f = document.activeElement && sw.contains(document.activeElement); sw.textContent = "";
   [["none", "none"], ...REWARDS].forEach(([id, name], k) => {
     const w = document.createElement("span"), b = document.createElement("button"); b.type = "button"; b.title = name;
-    b.setAttribute("aria-label", `Reward: ${name}`); b.setAttribute("aria-pressed", id === on ? "true" : "false");
+    b.setAttribute("aria-label", `Cosmetic item: ${name}`); b.setAttribute("aria-pressed", id === on ? "true" : "false");
     if (id === "none") b.className = "wnone";
-    else { b.className = "wreward"; if (id === "crown") b.append(self.CatacombsPerson.wornCanvas(22, -Math.PI / 2, null)); if (!owns(id)) { b.disabled = true; b.setAttribute("aria-label", `Reward: ${name}, not yours yet`); } }
+    else { b.className = "wreward"; if (id === "crown") b.append(self.CatacombsPerson.wornCanvas(22, -Math.PI / 2, null)); if (!owns(id)) { b.disabled = true; b.setAttribute("aria-label", `Cosmetic item: ${name}, not yours yet`); } }
     b.onclick = () => { try { localStorage.setItem("catacombs:reward", id); } catch (e) {} if (net && net.role) act("dress", [looks()]); paintDress(); sw.children[k].firstChild.focus(); };
     w.append(b); if (id === on) w.insertAdjacentHTML("beforeend", Scr.ring(90 + k)); sw.append(w);
   });
   if (f) { const i = ["none", ...REWARDS.map(r => r[0])].indexOf(on); sw.children[Math.max(0, i)].firstChild.focus(); }
   const any = REWARDS.some(([id]) => owns(id));
-  $("mvr").textContent = on !== "none" ? REWARDS.find(r => r[0] === on)[1] : any ? "none" : A && A.signedIn ? "none · win a reward to wear it" : "none · sign in to wear yours";
+  $("mvr").textContent = on !== "none" ? REWARDS.find(r => r[0] === on)[1] : any ? "none" : A && A.signedIn ? "none · win a cosmetic item to wear it" : "none · sign in to wear yours";
 }
 /* He looks where you do (Ric, 2026-12-04: "when your moving your mouse around and selecting things your character turns
    and has a light that is shining behind the ui a bit"): he turns to the light, and his torch throws a faint beam that

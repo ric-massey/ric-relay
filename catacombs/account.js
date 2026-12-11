@@ -166,7 +166,7 @@
   function paint() {
     const b = $("acct"), n = $("acctnote"); if (!b) return; const s = read();
     b.textContent = s ? "Sign out" : "Sign in";
-    if (n) n.textContent = s ? "signed in as " + (s.user.email || "you") + " · settings and prizes kept" + (prizes.length ? " · " + prizes.length + (prizes.length === 1 ? " reward" : " rewards") : "") : "not needed to play · keeps your settings and prizes";
+    if (n) n.textContent = s ? "signed in as " + (s.user.email || "you") + " · settings and prizes kept" + (prizes.length ? " · " + prizes.length + (prizes.length === 1 ? " cosmetic item" : " cosmetic items") : "") : "not needed to play · keeps your settings and prizes";
   }
   function wire() {
     const b = $("acct"); if (!b) return;

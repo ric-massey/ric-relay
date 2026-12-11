@@ -131,10 +131,10 @@ Ric: "build it", and "Yes only an account": **only an account's crown is worn.**
 browser kept (before accounts it was the browser's word, which anybody could edit). Signed in, the page reads the account's prizes (`loadPrizes` in `account.js`) when it opens, when you
 sign in or out in another tab, and when the man who hired you keeps a crown, and wears one if the account has any:
 in every game, on any device, sent with your colours so everybody sees it (`wornCrown` in `index.html`). The
-Settings line says "the King's Crown, worn". **You choose what to wear**: the page about you has a Reward row
+Settings line says "the King's Crown, worn". **You choose what to wear**: the page about you has a "Cosmetic items" row
 under Head (Ric, 2026-12-11: "It should say any reward not just crown"), none or any reward the account has kept (only
 the King's Crown so far, `REWARDS` in `index.html`), kept with your other settings on the account (`catacombs:reward`).
-Rewards you have not got are faded, and the row says to sign in or to win one. Settings counts your rewards. Right after carrying one out, it is on your head on the award, but not in
+Rewards you have not got are faded, and the row says to sign in or to win one. Settings counts them ("1 cosmetic item"). Right after carrying one out, it is on your head on the award, but not in
 the next game until the checker has kept it (a few minutes, as the game says). A crown Ric gives by hand (a row in
 `catacombs_prizes` written in the SQL editor, game `given-by-ric`) is worn the same way.
 - A proof made in a browser has not yet been replayed on the Action's Linux machine. `Dm.math` is meant to make them
