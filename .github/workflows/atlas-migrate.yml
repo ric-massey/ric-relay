@@ -1,0 +1,80 @@
+# Run ATLAS's database migrations (atlas/supabase/migrations) from GitHub instead of from the computer.
+#
+# Ric, 2026-12-11, about the Catacombs accounts migration: "I don't have access to my terminal put it in a GitHub".
+# Before this the only way was `supabase link` + `supabase db push` in atlas/ (atlas/README.md, "Run the migrations").
+#
+# Manual only: Actions tab → "ATLAS migrations" → Run workflow, which works from a phone. Two choices:
+#   check  (the default) lists the migrations the live database has not had yet, and changes nothing.
+#   apply  runs them. It also needs the word "apply" typed in the confirm box, so a slip of the thumb does nothing.
+# Run check first and read its list: it should name only the migrations you expect.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  a personal access token, supabase.com → Account → Access Tokens
+#   SUPABASE_DB_PASSWORD   the database password of ATLAS's project (Project Settings → Database)
+# Never in the repo (hard rule 1). Without them the job says so and does nothing.
+#
+# --skip-vault: the Vault's secrets are put in by hand in the SQL editor (atlas/README.md), never from config.toml.
+
+name: ATLAS migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check lists what would run; apply runs it"
+        type: choice
+        options: [check, apply]
+        default: check
+      confirm:
+        description: "For apply, type the word apply"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT_REF: ljnwclgjfctotkmqdlqh
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # An exact version, not latest, as in worker-deploy.yml: this job holds the database password. Move it up by
+      # hand to a release a couple of weeks old. 3.x targets the local database unless told --remote.
+      CLI: supabase@3.4.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: atlas/supabase
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Secrets present
+        run: |
+          missing=0
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Set the SUPABASE_ACCESS_TOKEN secret first (Settings → Secrets and variables → Actions)."; missing=1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Set the SUPABASE_DB_PASSWORD secret first (Settings → Secrets and variables → Actions)."; missing=1; }
+          exit $missing
+
+      - name: What the live database has not had yet (changes nothing)
+        working-directory: atlas
+        run: npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --dry-run
+
+      - name: Apply
+        if: inputs.mode == 'apply'
+        working-directory: atlas
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "apply" ]; then
+            echo "::error::Nothing applied: type the word apply in the confirm box to run the migrations."
+            exit 1
+          fi
+          npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --yes

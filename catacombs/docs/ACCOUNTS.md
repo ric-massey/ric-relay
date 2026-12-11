@@ -97,8 +97,10 @@ rows a minute per signed-in player, proofs deleted after checking, and free Acti
 
 ## Switching it on (Ric)
 
-1. Run `atlas/supabase/migrations/20261210120000_catacombs_accounts.sql` on ATLAS's project (SQL editor, or
-   `supabase db push`). It adds `site_pages.open`, the Catacombs row, the five tables and two functions.
+1. Run `atlas/supabase/migrations/20261210120000_catacombs_accounts.sql` on ATLAS's project. From a phone: the
+   **ATLAS migrations** Action (`.github/workflows/atlas-migrate.yml`), `check` first, then `apply`; from the
+   computer, `supabase db push` in `atlas/`. Not the SQL editor: it leaves the migration history behind
+   (`atlas/README.md`). It adds `site_pages.open`, the Catacombs row, the five tables and two functions.
 2. Add the repository secret `CATACOMBS_SERVICE_KEY` (GitHub → Settings → Secrets → Actions): the project's
    service_role key. Never in the repo. Without it the Action says so and does nothing.
 
