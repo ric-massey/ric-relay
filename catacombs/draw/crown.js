@@ -70,7 +70,7 @@
         const btn = here ? `<button data-prize="${z.id}" data-how="off">Step off</button>` : !z.built ? `<span class="cr-soon">Not ready yet</span>` : q.lead == null ? `<button data-prize="${z.id}" data-how="lead">Lead</button>` : `<button data-prize="${z.id}" data-how="aid">Aid</button>`;
         const pips = { Easy: 1, Medium: 2, Hard: 3 }[z.level] || 2, lv = `<span class="cr-lv">${[1, 2, 3].map(k => `<i class="${k <= pips ? "on" : ""}"></i>`).join("")} ${z.level}</span>`;
         const who = !z.built ? "" : `<p class="cr-who">${q.lead != null ? `Led by <b>${lead}</b>` : "Nobody leads it yet"}${q.aid.length ? `<br>Aiding: <b>${q.aid.map(name).join(", ")}</b>` : ""}</p>`;
-        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}" data-paper="card" data-id="${z.id}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<span class="cr-pic cr-prize-art" data-pic="crown" role="img" aria-label="A battered gold crown set with mismatched stolen jewels."></span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
+        return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}" data-paper="card" data-id="${z.id}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<span class="cr-pic cr-prize-art" data-pic="crown" role="img" aria-label="A gold crown over purple velvet, with jewelled arches and a cross on top."></span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`; }).join("");
       frame("prizes", `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="cr-btn" data-x="close">Back</button><button class="cr-btn first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc(W().players[st.won.by] && W().players[st.won.by].name || "Somebody")} brought it up.</p>` : ""}</div>`, "Back");
       el.querySelector(".cr-close").dataset.x = "close";
     }
@@ -339,7 +339,7 @@
       const A = awardOf(won), m = me(), mine = A.earned.includes(m.id), died = A.fell[m.id] != null;
       if (awPage === 0) return frame("award cr-aw0", `${lastLetter()}${way("Turn the page", "awnext", 201, "tb")}`, false);
       if (awPage === 1) {
-        const one = `<span class="cr-alone cr-pic" data-pic="crown" role="img" aria-label="The King's gold crown, set with stolen jewels."></span>`;
+        const one = `<span class="cr-alone cr-pic" data-pic="crown" role="img" aria-label="The King's Crown: gold over purple velvet, jewelled arches and a cross on top."></span>`;
         const pic = !mine ? `<span class="cr-empty"><span class="cr-pic" data-pic="crown"></span><span class="cr-stamp">Present</span></span>`
           : died ? one : `<span class="cr-halo"><span class="cr-ray a"></span><span class="cr-ray b"></span><span class="cr-ray c"></span><span class="cr-core"></span>${one}</span>`;
         const line = !mine ? "You were there. The crown goes to those who were near a lock when it opened."
@@ -397,7 +397,7 @@
         if (cell != null) { const input = [...el.querySelectorAll(`input[data-cell="${cell}"]`)].find(i => i.dataset.note === id); if (input) input.focus(); }
       }
       else if (open === "prizes") prizes(); else if (open === "letter") frame("paper", letter(), closeAs || undefined); else if (open === "letter2") frame("paper", lastLetter()); else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
-      else if (open === "crown") frame("treasure", `<span class="cr-pic cr-treasure" data-pic="crown" role="img" aria-label="A dented gold crown with five fleurs-de-lis, patched metal and mismatched stolen jewels."></span><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
+      else if (open === "crown") frame("treasure", `<span class="cr-pic cr-treasure" data-pic="crown" role="img" aria-label="A gold crown over purple velvet: engraved gold, curved jewelled arches, red, green and blue stones, and a jewelled cross on top."></span><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`);
       else if (open === "scrap") frame("paper", scrap()); else if (open === "wall") wall(); else if (open === "bonewall") bonewall(); else if (open === "niche") niche(); else if (open === "plaque") plaque();
       else if (open === "note") { const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cell; const cur = me().bag.find(q => q.id === t.id) || t; item = cur; frame("paper", note(cur)); if (keep != null) { const i = [...el.querySelectorAll(`input[data-cell="${keep}"]`)][0]; if (i) i.focus(); } }
       else if (open === "pieces") pieces(); else if (open === "award") award(t);

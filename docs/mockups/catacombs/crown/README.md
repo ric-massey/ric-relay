@@ -3,7 +3,10 @@
 2026-12-10. Ric supplied a front-view pixel-art crown ("why not something like this?") and then its matching
 overhead view ("from the top"). The design is bright engraved gold, purple velvet, curved jeweled arches,
 red, green and blue stones, and a central cross finial. These references replace the blade crown as the mockup's
-default; the earlier proposals remain selectable. This is review art, not implemented game equipment.
+default; the earlier proposals remain selectable. **Since 2026-12-11 the front is the game's crown everywhere but on a
+head** (Ric: "The higher quality one is the one that should be used everywhere else"): `catacombs/tools/bake-crown.py`
+bakes `ornate-front.png` onto this mockup's 144 x 128 and 48 x 44 grids into `catacombs/draw/papers.js`. Replace the
+PNG, then bake again. The overhead and smooth renditions are still review art.
 
 **Preview on localhost; publish only when Ric asks.** Ric, same day: "no reason to publish to the main page
 everytime. just do a local host." This overrides the repository's usual push-on-completion rule for crown

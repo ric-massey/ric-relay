@@ -194,7 +194,11 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **The floor never loses a crown or the third man's skull** (2026-12-09): what lies on the floor is kept to 400 things,
   oldest first, through `trim` in core.js (`FLOOR`, `KEEP`). Every new way of putting something on the floor calls `trim`,
   never its own `shift`.
-- The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
+- The crown is pixel art everywhere; keep it in the game's pixels. **Since 2026-12-11 it is Ric's ornate crown everywhere**
+  (Ric: "The higher quality one is the one that should be used everywhere else"): `docs/mockups/catacombs/crown/ornate-front.png`
+  baked by `tools/bake-crown.py` onto the mockup's grids, 48 px in the pack (`pics.crown`) and 144 px for every close-up
+  (`CLOSE`: Inspect, the crown's screens, the King, a crown in a hand or on the floor). Never redraw it in code; change the
+  PNG and bake again (`test/crown-art.test.mjs`). Worn on a head it is still `worn` (below).
 - **Garnier's last letter is Ric's, all of it** (`lastLetter`, 2026-12-10: "this thats it"): three lines and his thanks. The
   story is the first letter and the confession; don't add the king's history or a twist back, and no player-facing text names him.
 - **Out with the crown is three pages** (`award` in `draw/crown.js`, mockup `docs/mockups/catacombs/complete.html`:
@@ -222,8 +226,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   `../docs/mockups/catacombs/crown.html` compares current art with proposed close-up, small and true overhead
   sprites, on the King and a future wearer. Its default ornate crown follows Ric's supplied front and overhead
   references: gold, purple velvet and jeweled arches over a closed cap; earlier blade and fleur proposals remain
-  selectable. The mockup's `crown/README.md` records its source PNGs and offline data refresh. Only its tiny
-  **Drawn at every angle** crown (`drawnCrown`) is in the game, as the crown worn (below); the rest is review art. The lying King wears the front view above his brow; overhead is only
+  selectable. The mockup's `crown/README.md` records its source PNGs and offline data refresh. In the game: its tiny
+  **Drawn at every angle** crown (`drawnCrown`), as the crown worn, and since 2026-12-11 its ornate front (`ornate-front.png`)
+  everywhere else (above); the overhead and smooth renditions are review art. The lying King wears the front view above his brow; overhead is only
   for upright wearers (Ric: "the skeliton wouldnt have the overhead crown").
   **Smooth crown is a local comparison** (Ric: "the small one was smoother in rotation ... used up the full pixels"):
   composite the full overhead art after enlarging the coarse character, not into its 14-pixel crown grid first.

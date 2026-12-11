@@ -96,7 +96,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
 /* the crown almost by itself: on the dark, big, its name and one line under it */
 .solo{text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden;margin:calc(-1 * clamp(14px,3vh,34px)) calc(-1 * clamp(10px,3vw,40px)) -20px;width:calc(100% + 2 * clamp(10px,3vw,40px));padding:20px 10px;color:#e6dccb;font-family:"Jacques Francois",Georgia,serif;width:100%}
 .alone{display:block;width:min(520px,88%);margin:0 auto 26px}
-.alone canvas{width:100%;height:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 18px 26px #000)}
+.alone canvas{width:100%;height:auto;max-height:50vh;object-fit:contain;image-rendering:pixelated;display:block;filter:drop-shadow(0 18px 26px #000)}   /* the ornate crown (2026-12-11) stands taller: never pushing the way on off a short screen */
 .solo h2,.solo p,.solo .way{position:relative;z-index:4;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000}
 .solo .way{margin-top:30px;align-self:center;--pad:16px 30px 14px 34px}.solo .way .lbl{font-size:27px}
 .solo h2{font:400 clamp(40px,6vw,72px)/1 "UnifrakturMaguntia","Jacques Francois",serif;margin:0 0 10px;color:#efe3c8}
@@ -251,7 +251,7 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
      the letter on paper; the crown on the dark with its name and one line; then the register, the run and wearing it. */
   function crown() {
     const me = TEAM.find(t => t.id === view), earned = me.near.length > 0;
-    const one = `<span class="alone" data-pic="crown" role="img" aria-label="The King's battered gold crown, set with stolen jewels."></span>`;
+    const one = `<span class="alone" data-pic="crown" role="img" aria-label="The King's Crown: gold over purple velvet, jewelled arches and a cross on top."></span>`;
     const pic = earned ? (me.died ? one : `<span class="halo"><span class="ray a"></span><span class="ray b"></span><span class="ray c"></span><span class="core"></span>${one}</span>`)
       : `<span class="empty alone-empty"><span data-pic="crown"></span><span class="stamp">Present</span></span>`;
     const line = !earned ? "You were there. The crown goes to those who were near a lock when it opened."

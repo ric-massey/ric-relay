@@ -170,6 +170,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/walk.test.mjs` | the rules: `node catacombs/test/walk.test.mjs`, about 23 minutes in the full parallel check run on Ric's desktop, measured 2026-12-03 (the older three-and-a-half-minute figure is superseded) |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
+| `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |
 | `test/proof.test.mjs` | a crown carried out replays from its proof, and every made-up claim is refused (another account, an edited world or step, a missing fingerprint). Seconds |

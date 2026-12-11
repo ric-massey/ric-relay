@@ -84,6 +84,7 @@ const SUITES = [
   ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['catacombs/test/digger.test.mjs']],
   ['catacombs multiplayer: a host and two guests keep one world', ['catacombs/test/multi.test.mjs']],
   ['catacombs prizes on an account: a real win replays, every made-up one is refused', ['catacombs/test/proof.test.mjs']],
+  ["catacombs: the King's Crown is Ric's ornate crown everywhere, baked from the mockup's", ['catacombs/test/crown-art.test.mjs']],
   ["catacombs: signing in, making a ricmassey.com account, a forgotten password, an email's link back", ['catacombs/test/signin.test.mjs']],
   ["catacombs: only an account's crown is worn, on any browser, never one a browser says it has", ['catacombs/test/wear.test.mjs']],
   ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['catacombs/test/weapons.test.mjs']],
