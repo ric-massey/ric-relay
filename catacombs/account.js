@@ -119,7 +119,7 @@
     try {
       const rows = await rest("/rest/v1/catacombs_claims?select=game,prize,moment,status&status=neq.waiting&order=made_at.desc&limit=50") || [];
       const left = [];
-      for (const c of waiting()) { const r = c.sent && c.last && rows.find(x => x.game === c.game && x.prize === c.prize && x.moment === c.moment); if (!r) { left.push(c); continue; } const g = GARNIER[c.prize]; if (g && say) say(r.status === "ok" ? g.kept : g.refused, 8); }
+      for (const c of waiting()) { const r = c.sent && c.last && rows.find(x => x.game === c.game && x.prize === c.prize && x.moment === c.moment); if (!r) { left.push(c); continue; } const g = GARNIER[c.prize]; if (g && say) say(r.status === "ok" ? g.kept : g.refused, 8); if (r.status === "ok") loadPrizes(); }
       keepWaiting(left);
     } catch (e) {}
     if (waiting().some(c => c.sent && c.last)) watchT = setTimeout(watch, 60000);
@@ -149,19 +149,31 @@
     return { played: R.played, loaded: R.loaded, you: sign };
   }
 
+  /* ---- the prizes it has kept, worn (Ric, 2026-12-11: "build it") ----
+     Read once signed in, and again when the man who hired you keeps one. Any crown on the account is worn: the page's
+     `wornCrown` asks `crown` and hears `catacombs:prizes` when it changes. Only the checker (or Ric, by hand) writes
+     these rows, so a crown here is one nobody wrote in from a browser. */
+  let prizes = [];
+  async function loadPrizes() {
+    let rows = []; if (read()) { try { rows = await rest("/rest/v1/catacombs_prizes?select=prize,game,won_at&order=won_at.desc") || []; } catch (e) { return; } }
+    const was = prizes.length + ":" + prizes.map(r => r.prize).join(); prizes = rows; paint();
+    if (was !== prizes.length + ":" + prizes.map(r => r.prize).join()) dispatchEvent(new Event("catacombs:prizes"));
+  }
+  const crowns = () => prizes.filter(r => r.prize === "crown").length;
+
   /* ---- Settings: one row, Account ---- */
   const $ = i => document.getElementById(i);
   function paint() {
     const b = $("acct"), n = $("acctnote"); if (!b) return; const s = read();
     b.textContent = s ? "Sign out" : "Sign in";
-    if (n) n.textContent = s ? "signed in as " + (s.user.email || "you") + " · settings and prizes kept" : "not needed to play · keeps your settings and prizes";
+    if (n) n.textContent = s ? "signed in as " + (s.user.email || "you") + " · settings and prizes kept" + (crowns() ? " · the King's Crown, worn" : "") : "not needed to play · keeps your settings and prizes";
   }
   function wire() {
     const b = $("acct"); if (!b) return;
     b.addEventListener("click", async () => {
       if (!read()) { location.href = new URL("../account/?for=catacombs", location.href).href; return; }
       try { const s = await session(); if (s) await fetch(URL_ + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, authorization: "Bearer " + s.access_token } }); } catch (e) {}
-      ls.set(STORE, null); ls.set(SYNCED, null); paint();
+      ls.set(STORE, null); ls.set(SYNCED, null); loadPrizes();
     });
     paint();
   }
@@ -170,12 +182,14 @@
   addEventListener("pagehide", () => { sendMarks(true); });
   setInterval(() => { if (read()) { sendMarks(); push().catch(() => {}); } }, 120000);
   setInterval(() => { if (read()) push().catch(() => {}); }, 5000);
-  addEventListener("storage", e => { if (e.key === STORE) paint(); });
+  addEventListener("storage", e => { if (e.key === STORE) loadPrizes(); });
 
   self.CatacombsAccount = Object.freeze({ playing, get signedIn() { return !!read(); },
+    /* whether the signed-in account has kept a King's Crown, as last read (false signed out or not read yet) */
+    get crown() { return !!read() && crowns() > 0; },
     /* the prizes this account has kept, for the page to show or wear: [{ prize, game, won_at }] */
     prizes: () => rest("/rest/v1/catacombs_prizes?select=prize,game,won_at&order=won_at.desc").catch(() => []) });
 
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", wire); else wire();
-  if (read()) { pull().catch(() => {}); sendWaiting().then(watch).catch(() => {}); }
+  if (read()) { pull().catch(() => {}); sendWaiting().then(watch).catch(() => {}); loadPrizes(); }
 })();

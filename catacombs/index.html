@@ -1408,8 +1408,12 @@ net = self.CatacombsMulti.page ? self.CatacombsMulti.page({ world: () => world, 
 /* What you wear in a server: chosen here before going in, kept in this browser, and put on (the `dress` action) the moment
    you are in one, so everybody sees it. Alone, he wears what he always did. */
 /* The King's Crown, worn (Ric, 2026-12-10): earned on the award, kept in this browser as `catacombs:crown`, 1 still or 2
-   shimmering, the best one kept. Sent with your colours as their fourth number (core.js `dress`), so everybody sees it. */
-const wornCrown = () => { try { const v = +localStorage.getItem("catacombs:crown"); return v === 1 || v === 2 ? v : 0; } catch (e) { return 0; } };
+   shimmering, the best one kept. Sent with your colours as their fourth number (core.js `dress`), so everybody sees it.
+   Signed in, the account decides (Ric, 2026-12-11, account.js `crown`): a crown it has kept is worn in every game, on
+   any device, shimmering if this browser saw you earn one without dying; without one on the account, none is worn. */
+const keptCrown = () => { try { const v = +localStorage.getItem("catacombs:crown"); return v === 1 || v === 2 ? v : 0; } catch (e) { return 0; } };
+const wornCrown = () => { const A = self.CatacombsAccount; return A && A.signedIn ? (A.crown ? Math.max(1, keptCrown()) : 0) : keptCrown(); };
+addEventListener("catacombs:prizes", () => { if (net && net.role) act("dress", [looks()]); if (typeof paintDress === "function") paintDress(); });
 const looks = () => wornCrown() ? [...dress, wornCrown()] : dress;
 let dress = [0, 0, 0]; try { const d = JSON.parse(localStorage.getItem("catacombs:dress")); if (Array.isArray(d) && d.length === 3 && d.every(n => Number.isInteger(n) && n >= 0 && n < world.RULES.looks)) dress = d; } catch (e) {}
 /* The name you go by in a server, kept in this browser beside what you wear (Ric, 2026-12-02). */
@@ -2278,7 +2282,7 @@ function frame(now) {
   { const won = world.crown && world.crown.state.won; if (!won) awarded = false; else if (!awarded && (won.team || won.all).includes(world.me.id) && !screens.showing && ["play", "choose", "prize"].includes(state)) { awarded = true; afterCrown = endGame; if (papers.showing) papers.open(null);
     /* everybody still on the server reads it; whoever earned it (crown.js `saw`: near a lock, still here) keeps it, and it
        shimmers if they never died that game. The best one is kept. */
-    const cr = world.crown.state; if ((won.earned || won.all).includes(world.me.id)) { const v = cr.fell && cr.fell[world.me.id] != null ? 1 : 2; if (v > wornCrown()) { try { localStorage.setItem("catacombs:crown", String(v)); } catch (e) {} if (net && net.role) act("dress", [looks()]); } }
+    const cr = world.crown.state; if ((won.earned || won.all).includes(world.me.id)) { const v = cr.fell && cr.fell[world.me.id] != null ? 1 : 2; if (v > keptCrown()) { try { localStorage.setItem("catacombs:crown", String(v)); } catch (e) {} if (net && net.role) act("dress", [looks()]); } }
     screens.show("award", won); } }
   // Menus do not stop a live world. The ending, the surface and a hidden tab are silent.
   const audible = ["play", "pause"].includes(state) && !world.me.out;

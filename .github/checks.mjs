@@ -84,6 +84,7 @@ const SUITES = [
   ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['catacombs/test/digger.test.mjs']],
   ['catacombs multiplayer: a host and two guests keep one world', ['catacombs/test/multi.test.mjs']],
   ['catacombs prizes on an account: a real win replays, every made-up one is refused', ['catacombs/test/proof.test.mjs']],
+  ["catacombs: the account's crown is worn signed in, the browser's signed out", ['catacombs/test/wear.test.mjs']],
   ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['catacombs/test/weapons.test.mjs']],
   ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['catacombs/test/monsters.test.mjs']],
   ['catacombs HORROR-2: a director for each player, the third man and the Court of Miracles, to their endings and through a save', ['catacombs/test/director.test.mjs']],

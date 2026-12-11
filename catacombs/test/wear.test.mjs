@@ -1,0 +1,59 @@
+/* The King's Crown on the account, worn (Ric, 2026-12-11: "build it"; docs/ACCOUNTS.md, "Worn").
+ *
+ * Runs account.js against a stand-in for the account service, and index.html's own `keptCrown`/`wornCrown` lines
+ * (read out of the page, not copied), and checks: signed out, the crown this browser kept is worn as before; signed
+ * in, the account decides: a crown it has kept is worn (shimmering if this browser saw it earned without dying), and
+ * without one none is, whatever this browser says; and the page hears when the account's crowns change.
+ *
+ *     node catacombs/test/wear.test.mjs                                                                              */
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const at = f => new URL('../' + f, import.meta.url);
+const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = readFileSync(at('index.html'), 'utf8');
+const line = name => { const m = PAGE.match(new RegExp('^const ' + name + ' = .*$', 'm')); assert.ok(m, 'index.html still has ' + name); return m[0]; };
+const RULE = line('keptCrown') + '\n' + line('wornCrown') + '\nreturn wornCrown;';
+
+function world({ signedIn, rows = [], kept = null }) {
+  const store = new Map(), events = new Map(), calls = [];
+  if (kept != null) store.set('catacombs:crown', String(kept));
+  if (signedIn) store.set('sb-stand-auth-token', JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_at: Date.now() / 1000 + 3600, user: { id: 'u1', email: 'ric@example.test' } }));
+  const localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+  const fetch = async (url, o = {}) => {
+    calls.push(url);
+    const body = url.includes('/catacombs_prizes') ? JSON.stringify(rows) : url.includes('/catacombs_claims') ? '[]' : url.includes('/catacombs_players') ? '[]' : '';
+    return { ok: true, status: 200, text: async () => body, json: async () => JSON.parse(body || 'null') };
+  };
+  const g = {
+    CONFIG: { SUPABASE_URL: 'https://stand.supabase.co', SUPABASE_ANON_KEY: 'k' }, CatacombsProof: {}, fetch, localStorage,
+    document: { readyState: 'complete', getElementById: () => null },
+    addEventListener: (n, f) => { if (!events.has(n)) events.set(n, []); events.get(n).push(f); },
+    dispatchEvent: e => { for (const f of events.get(e.type) || []) f(e); },
+    Event: class { constructor(t) { this.type = t; } }, setInterval: () => 0, setTimeout: (f) => 0, clearTimeout: () => {}, crypto: globalThis.crypto, TextEncoder,
+  };
+  g.self = g;
+  new Function(...Object.keys(g), ACCOUNT)(...Object.values(g));
+  const worn = new Function('self', 'localStorage', RULE)(g, localStorage);
+  const heard = []; g.addEventListener('catacombs:prizes', () => heard.push(worn()));
+  return { A: g.CatacombsAccount, worn, heard, calls, settle: () => new Promise(f => setImmediate(f)).then(() => new Promise(f => setImmediate(f))) };
+}
+
+const crown = [{ prize: 'crown', game: 'given-by-ric', won_at: '2026-12-11T15:20:00Z' }];
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); };
+
+{ const w = world({ signedIn: false, kept: 2 }); await w.settle();
+  ok(w.worn() === 2, 'signed out, the crown this browser kept is worn, as before accounts');
+  ok(!w.calls.some(u => u.includes('catacombs_prizes')), 'signed out, nothing asks the account service for prizes'); }
+{ const w = world({ signedIn: false }); await w.settle(); ok(w.worn() === 0, 'signed out with nothing kept, no crown'); }
+{ const w = world({ signedIn: true, rows: crown }); ok(w.worn() === 0, 'signed in, nothing is worn before the account has answered'); await w.settle();
+  ok(w.A.crown === true, "the account's crown is read once signed in");
+  ok(w.worn() === 1, 'signed in with a crown on the account, it is worn, on a browser that never earned one');
+  ok(w.heard.length === 1 && w.heard[0] === 1, 'the page hears the crown arrive, to put it on in the server (`catacombs:prizes`)'); }
+{ const w = world({ signedIn: true, rows: crown, kept: 2 }); await w.settle(); ok(w.worn() === 2, 'a crown on the account shimmers where this browser saw it earned without dying'); }
+{ const w = world({ signedIn: true, rows: [], kept: 2 }); await w.settle();
+  ok(w.worn() === 0, "signed in, a crown only this browser says it has is not worn: the account decides");
+  ok(w.heard.length === 0, 'and nothing is heard when the account has none'); }
+{ const w = world({ signedIn: true, rows: [{ prize: 'grail', game: 'x', won_at: '2026-12-11T00:00:00Z' }] }); await w.settle();
+  ok(w.worn() === 0, 'another prize is not a crown'); }
+ok(!/catacombs_prizes[^\n]*method:\s*"(POST|PATCH|PUT|DELETE)"/.test(ACCOUNT), 'the page still only ever reads catacombs_prizes (no browser writes a prize)');
+console.log(n + ' passed');

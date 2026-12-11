@@ -116,7 +116,21 @@ Until both are done, the Account row still signs people in, but nothing is kept:
 - **Not tested against a real database**: there is no local Supabase here. `atlas/test/security.test.mjs` reads the
   migration (every table locked, every function revoked from anon), and the checker was run against a stand-in for
   the database. Run the migration on a local stack (`atlas/test/site-accounts.test.mjs`'s setup) before trusting it.
-- **The prizes are not shown or worn yet.** `CatacombsAccount.prizes()` lists what an account has kept, for Ric's
-  wearables to use.
+- **Only the crown is worn** (2026-12-11, below). Other prizes have nothing to wear yet.
+- **Signed out, a crown is still the browser's word** (`catacombs:crown`, as before accounts), which anybody can edit;
+  and the shimmer (never died) is the browser's even signed in, since a claim does not record deaths. Ric's call
+  whether a signed-out crown should stop being worn.
+- **Others take your crown on trust.** What you wear is sent with your colours (`dress`); a modified page can send a
+  crown it has not got. The other players cannot ask the account service about yours (every account reads only its
+  own row).
+
+## Worn (2026-12-11)
+
+Ric: "build it". Signed in, the page reads the account's prizes (`loadPrizes` in `account.js`) when it opens, when you
+sign in or out in another tab, and when the man who hired you keeps a crown, and wears one if the account has any:
+in every game, on any device, sent with your colours so everybody sees it (`wornCrown` in `index.html`). The
+Settings line says "the King's Crown, worn". Right after carrying one out, it is on your head on the award, but not in
+the next game until the checker has kept it (a few minutes, as the game says). A crown Ric gives by hand (a row in
+`catacombs_prizes` written in the SQL editor, game `given-by-ric`) is worn the same way.
 - A proof made in a browser has not yet been replayed on the Action's Linux machine. `Dm.math` is meant to make them
   agree; the first real crown will tell.
