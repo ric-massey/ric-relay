@@ -76,7 +76,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   made, and sends a proof at each of a prize's moments; `tools/check-claims.mjs` (the `catacombs-claims` Action, every
   15 minutes) replays them and alone writes `catacombs_prizes`. **Never give a browser a way to write a prize**, and
   keep a new prize's moments in `Proof.PRIZES` (`test/proof.test.mjs`). A player's account is `p.acct`, set only by
-  the `sign` action. "The man who hired you" says the crown is being checked (never by name); the words are Claude's draft.
+  the `sign` action. While the crown is checked the game says Ric's line, "The crown may take a few minutes to appear on your account"; the kept and refused lines are word from "the man who hired you" (never by name), Claude's draft.
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
 - **Voices** (`sounds/voice.js`, README "Voices"): proximity voice chat, the page's own like the sounds. Its setting-up

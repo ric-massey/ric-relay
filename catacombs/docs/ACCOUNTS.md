@@ -55,12 +55,14 @@ server functions were ruled out for the replay: they allow about two seconds of 
 
 ## In the game
 
-The prize is yours in the world at once. Your account shows it as being checked until the Action has run. The
-words are about Garnier, since he is who you are bringing it to (the opening letter, `draw/crown.js`), but never
-name him: no player-facing text does (`catacombs/AGENTS.md`, 2026-12-10). Claude's draft, waiting on Ric's words
-(`GARNIER` in `account.js`):
+The prize is yours in the world at once. Your account shows it as being checked until the Action has run. While
+it waits the game says Ric's line (2026-12-11), plainly, not in anybody's voice (`GARNIER` in `account.js`):
 
-> The man who hired you has the crown. He will send word within a few minutes, once he is sure it is the real one.
+> The crown may take a few minutes to appear on your account.
+
+When it is kept or refused, the word comes from Garnier, since he is who you are bringing it to (the opening letter,
+`draw/crown.js`), but never by name: no player-facing text names him (`catacombs/AGENTS.md`, 2026-12-10). Those two
+lines are still Claude's draft.
 
 ## Measured (2026-12-10)
 

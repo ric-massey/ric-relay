@@ -106,11 +106,10 @@
   }
 
   /* Garnier, who hired you (draw/crown.js's letter), keeps the crown once he has looked at it. No player-facing text
-     names him (catacombs/AGENTS.md, 2026-12-10), so the lines say "the man who hired you". Claude's words, waiting on
-     Ric's (Ric: "it can even say something like 'the crown will be available in a few minutes when [he] recieves the
-     crown and makes sure its the real one'"). */
+     names him (catacombs/AGENTS.md, 2026-12-10), so kept and refused say "the man who hired you" (Claude's words). The
+     wait line is Ric's, plain (2026-12-11): "the crown may take a few minutes to appear on your account". */
   const GARNIER = {
-    crown: { wait: "The man who hired you has the crown. He will send word within a few minutes, once he is sure it is the real one.",
+    crown: { wait: "The crown may take a few minutes to appear on your account.",
       kept: "Word from the man who hired you: the crown is real, and it is yours to keep.",
       refused: "Word from the man who hired you: this is not the crown you were sent for." }
   };
