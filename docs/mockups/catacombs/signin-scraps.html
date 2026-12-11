@@ -1,0 +1,384 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Catacombs: signing in</title>
+<!--
+  A mockup, not the game: signing in from the front page (Ric, 2026-12-11: "There also should be a login button on the
+  main screen it should match the other buttons and there needs to be a login page"). Built on front-scraps.html, its
+  page in servers-scraps.html's style. Ric chose: the button says "Sign in", then your name once you are, and opens the
+  same page (signed in, it signs you out); the page signs in, makes an account and sends a forgotten password's link.
+  The account is the site's (catacombs/docs/ACCOUNTS.md); nothing here is sent anywhere.
+
+  ?s=front (the title), in, make, forgot, sent, made or out (signed in, from the button with your name).
+  ?me=Ric shows the title signed in as Ric. The title's own notes below are front-scraps.html's.
+
+
+  The title screen as it is (index.html #title: the sheet, the flashlight, the title bottom left), with its three
+  choices torn from the same notebook. The paper carries real information, as in the lobby: the scrap you go in by
+  says who is down there right now. Print for what you read at a glance; the paper's edges are crooked, the scraps
+  line up. Hover, tap or focus rings a scrap in pencil.
+
+  ?n=0, 4 or 40 changes how many servers are said to be open (made up; nothing is sent).
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"UnifrakturMaguntia";src:url(../../../catacombs/fonts/UnifrakturMaguntia-Book.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Reenie Beanie";src:url(../../../catacombs/fonts/ReenieBeanie.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Cedarville Cursive";src:url(../../../catacombs/fonts/Cedarville-Cursive.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Nothing You Could Do";src:url(../../../catacombs/fonts/NothingYouCouldDo.ttf) format("truetype");font-display:swap}
+:root{--ha:"Reenie Beanie","Ink Free","Segoe Print",cursive;--hb:"Cedarville Cursive","Segoe Script",cursive;--hc:"Nothing You Could Do","Segoe Print",cursive;
+  --pencil:#2b2724;--blue:#24325a;--red:#9e271d;--ink:#e9dfc8;--dim:#b9ad93}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:var(--pencil);font-family:"Jacques Francois",Georgia,serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:none}
+
+/* the title's own background: the same sheet, filter, mask and veil as #title in index.html, standing still (Ric,
+   2026-12-10: "revert the change for the background on this page. Make it like the main page again") */
+.bg{position:fixed;inset:0;overflow:hidden;background:#000;--x:68%;--y:44%}
+.bg .lit{position:absolute;inset:0;
+  -webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);
+  mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
+.bg .map{position:absolute;inset:-7%;background:url(../../../catacombs/map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86)}
+.bg .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.74) 30%,transparent 62%)}
+@media (max-width:760px){.bg .veil{background:linear-gradient(0deg,rgba(0,0,0,.9) 10%,rgba(0,0,0,.5) 60%,rgba(0,0,0,.3))}}
+
+main{position:relative;min-height:100dvh}
+/* the title's own background, the same as index.html #title */
+.bg{position:fixed;inset:0;overflow:hidden;background:#000;--x:68%;--y:44%}
+.bg .lit{position:absolute;inset:0;
+  -webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);
+  mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
+.bg .map{position:absolute;inset:-7%;background:url(../../../catacombs/map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86)}
+.bg .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.74) 30%,transparent 62%)}
+@media (max-width:760px){.bg .veil{background:linear-gradient(0deg,rgba(0,0,0,.94) 18%,transparent 82%)}}
+
+/* a scrap: the paper is a canvas behind the words, drawn to the scrap's size; the scrap carries the shadow */
+/* its shadow falls away from the flashlight (--sx, --sy, set each frame), longer and softer when it is lifted */
+.scrap{position:relative;display:block;rotate:var(--r,0deg);--sx:0px;--sy:4px;--up:1;
+  filter:drop-shadow(calc(var(--sx) * .35 * var(--up)) calc(var(--sy) * .35 * var(--up)) 2px rgba(0,0,0,.6)) drop-shadow(calc(var(--sx) * var(--up)) calc(var(--sy) * var(--up)) calc(9px * var(--up)) rgba(0,0,0,.5));
+  transition:rotate .25s,translate .25s,scale .25s}
+/* laid down on the table one after another as the page opens, and the big page when it is wanted */
+.scrap.drop{animation:drop .55s cubic-bezier(.2,.7,.25,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes drop{from{opacity:0;translate:0 -18px;scale:1.06;rotate:calc(var(--r,0deg) + 5deg)}}
+@media (prefers-reduced-motion:reduce){.scrap.drop{animation:none}}
+.scrap > .p{position:relative;display:block;padding:var(--pad,14px 22px);isolation:isolate}
+.scrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
+.scrap .p > :not(canvas){mix-blend-mode:multiply}
+:is(button,a).scrap:hover:not(.full),:is(button,a).scrap:focus-visible{rotate:calc(var(--r,0deg) * .3);translate:4px -3px;scale:1.015;--up:1.7}
+/* Hover, tap and focus (keyboard or a controller moving the focus) all ring the scrap in pencil, drawn on as you
+   arrive; a press pushes it into the table. */
+.pen{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);pointer-events:none;overflow:visible;z-index:1}
+.pen path{fill:none;stroke:#2b2724;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .32s ease-out}
+:is(button,a).scrap:hover:not(.full):not([aria-busy=true]) .pen path,:is(button,a).scrap:focus-visible .pen path,:is(button,a).scrap:active:not(.full) .pen path,.srv[aria-pressed=true] .pen path{stroke-dashoffset:0!important}
+:is(button,a).scrap:active:not(.full):not([aria-busy=true]){translate:1px 2px;scale:.99;--up:.55;transition-duration:.06s}
+@media (prefers-reduced-motion:reduce){.pen path{transition:none}}
+/* A finger leaves :hover behind on whatever it tapped: on a touch screen only focus and a press ring a scrap */
+@media (hover:none){
+  :is(button,a).scrap:hover:not(:focus-visible):not(:active):not([aria-pressed=true]){rotate:var(--r,0deg);translate:none;scale:none;--up:1}
+  :is(button,a).scrap:hover:not(:focus-visible):not(:active):not([aria-pressed=true]) .pen path{stroke-dashoffset:var(--L)!important}
+  :is(button,a).scrap{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+}
+/* tape: translucent, its ends torn */
+.tape{position:absolute;z-index:2;width:62px;height:19px;top:-9px;left:var(--tx,40%);rotate:var(--tr,-6deg);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,232,.28),transparent 45%,rgba(110,90,50,.1)),rgba(222,210,172,.66);
+  clip-path:polygon(0 8%,4% 0,96% 4%,100% 14%,97% 30%,100% 47%,96% 63%,99% 81%,95% 100%,3% 94%,0 78%,4% 61%,1% 42%,5% 25%)}
+
+.hand{font-family:var(--ha);line-height:1}
+/* pencil, not print: everything written by hand is grainy where the lead skipped over the paper's tooth */
+.hand,.find input,.srv .n,.srv .t svg,.srv .x,.pen,.line input,.wear .sw span svg,.pzs svg,.figure small{
+  -webkit-mask-image:var(--graphite);mask-image:var(--graphite);-webkit-mask-size:140px 140px;mask-size:140px 140px}
+:root{--graphite:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E")}
+
+
+/* the front page: where index.html puts it, bottom left */
+.in{position:absolute;left:max(6vw,24px);bottom:max(9vh,28px);width:min(400px,calc(100vw - 48px))}
+h1{position:relative;z-index:3;font:400 clamp(50px,9.4vw,114px)/1 "UnifrakturMaguntia","Jacques Francois",serif;margin:0 0 .3em;color:var(--ink)}
+.lead{position:relative;z-index:3;margin:0 0 1.2em;color:var(--dim);font-size:clamp(17px,1.8vw,21px)}.lead:empty{display:none}
+.menu{display:grid;gap:12px}
+a.scrap{text-decoration:none;color:inherit}
+.menu .scrap{width:100%}
+/* the way in: the biggest scrap, and on it who is down there now */
+#play{--r:-.7deg;--pad:18px 26px 16px 34px}
+#play .lbl{display:block;font-size:30px;color:var(--blue)}
+#play .now{display:block;margin-top:5px;font-style:italic;font-size:15px;color:#6d5d4c}
+#play .now b{font-weight:400;color:#7a2a20}
+#play .tal{position:absolute;right:22px;top:50%;translate:0 -50%;width:46px;height:28px;overflow:visible;color:#2b2724}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#set{--r:.6deg;--pad:12px 20px}#ctl{--r:-.4deg;--pad:12px 20px}
+.small .lbl{font-size:21px;color:#4f463e}
+.hp{position:relative;z-index:3;margin:20px 0 0;color:var(--dim);font-size:15px}
+.src{position:relative;z-index:3;margin:8px 0 0;color:#8c8170;font-size:12px;line-height:1.45;max-width:34em}
+@media (max-height:560px){h1{font-size:44px}.src{display:none}.in{bottom:20px}#play .lbl{font-size:24px}}
+@media (max-width:440px){#play .lbl{font-size:25px}#play{--pad:16px 20px 14px 28px}}
+@media (max-width:760px){.in{bottom:max(28px,calc(env(safe-area-inset-bottom) + 28px))}}
+.pic *,.pic *::before,.pic *::after{animation:none!important;transition:none!important}
+.shade{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at var(--x) var(--y),rgba(255,226,170,.05) 0,transparent 8vmax,rgba(0,0,0,.18) 13vmax,rgba(0,0,0,.42) 21vmax,rgba(0,0,0,.56) 30vmax)}
+
+/* ---- signing in (2026-12-11) ---- */
+/* the fourth scrap, under Settings and Controls: as wide as the two, a smaller hand than the way in */
+#acct{--r:.5deg;--pad:11px 20px}
+#acct .lbl{font-size:21px;color:#4f463e}
+#acct .who{display:block;font-family:var(--ha);font-size:40px;line-height:1;color:var(--pencil)}
+#acct .sm{display:block;font-style:italic;font-size:13px;color:#6d5d4c;margin-top:3px}
+/* the page: the lobby's form page, alone on the table */
+.page{position:relative;min-height:100dvh;padding:max(6vh,22px) max(5vw,18px) 70px}
+.page .screen{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0}
+.page .head{position:relative;z-index:3;margin:0 0 30px}
+.page .head h1{font-size:clamp(44px,7vw,84px);margin:0}
+.page .head p{margin:4px 0 0;color:var(--dim);font-style:italic}
+.you{--r:.4deg;--pad:34px 40px 32px 58px;width:min(100%,560px);justify-self:center;margin-top:-10px}
+.you h2{font-weight:400;font-style:italic;font-size:25px;margin:0;color:#4a3f36}
+.you .sub{font-style:italic;font-size:14px;color:#6d5d4c;margin:2px 0 16px;line-height:1.4}
+.line{display:flex;align-items:baseline;gap:10px;min-height:44px}
+.line .k{font-style:italic;font-size:15px;color:#6d5d4c;flex:none;width:5.6em}
+/* typed words are print here, not pencil: an email and a password are not something a player writes by hand */
+.line input{flex:1;min-width:0;font-family:"Jacques Francois",Georgia,serif;font-size:20px;line-height:1.3;border-bottom:1px solid rgba(43,39,36,.22);padding:0 2px 2px}
+.line input::placeholder{color:rgba(43,39,36,.34);font-style:italic}.line input:focus{outline:0;border-bottom-color:var(--blue)}
+.go{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:20px}
+.note{flex:1;font-size:15px;line-height:1.35;color:var(--red);margin:0}.note.ok{color:#3c4a2a}
+#go{--r:-.6deg;--pad:13px 26px 13px;flex:none}#go .lbl{font-size:23px;color:var(--red);white-space:nowrap}
+.also{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px;padding-top:10px;border-top:1px dashed rgba(109,93,76,.35)}
+.also button{min-height:36px;font-size:15px;font-style:italic;color:var(--blue);text-decoration:underline 1px rgba(36,50,90,.45);text-underline-offset:3px}
+.also button:hover,.also button:focus-visible{text-decoration-color:var(--blue)}
+#back{--r:-.8deg;--pad:12px 22px 12px;margin-top:22px;justify-self:start}#back .lbl{font-size:19px;color:#4f463e}
+.crowns{margin:4px 0 0;font-style:italic;font-size:15px;color:#4f463e}
+@media (max-width:820px){.you{--pad:28px 22px 26px 42px}.line{flex-direction:column;gap:0;align-items:stretch}.line .k{width:auto}}
+.shade.on{z-index:1}
+</style></head><body>
+<div class="bg" id="bg"><div class="lit"><div class="map"></div></div><div class="veil"></div></div>
+<div class="shade" id="shade"></div>
+<main id="main">
+  <div class="in">
+    <h1>Catacombs</h1><p class="lead"></p>
+    <nav class="menu" aria-label="Catacombs">
+      <a class="scrap drop" style="--i:0" id="play" href="servers-scraps.html" data-paper='{"seed":101,"torn":"trb","margin":true}'><span class="tape" style="--tx:70%;--tr:7deg"></span><span class="p"><span class="lbl">Become a Cataphile</span><span class="now" id="now"></span></span></a>
+      <div class="small">
+        <a class="scrap drop" style="--i:1" id="set" href="../../../catacombs/" data-paper='{"seed":113,"torn":"tb"}'><span class="p"><span class="lbl">Settings</span></span></a>
+        <a class="scrap drop" style="--i:2" id="ctl" href="../../../catacombs/" data-paper='{"seed":127,"torn":"tbl"}'><span class="p"><span class="lbl">Controls</span></span></a>
+      </div>
+      <button class="scrap drop" style="--i:3" id="acct" data-paper='{"seed":139,"torn":"trb"}'><span class="p"><span class="lbl">Sign in</span></span></button>
+    </nav>
+    <p class="hp">Best with headphones, in the dark.</p>
+    <p class="src">The top floor map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p>
+  </div>
+</main>
+<!-- the page the fourth scrap opens: sign in, make an account, or a forgotten password; signed in, sign out -->
+<section class="page" id="page" hidden aria-label="Your account">
+  <div class="screen">
+    <div class="head"><h1>Catacombs</h1><p>Your account, if you want one. You never need it to play.</p></div>
+    <form class="scrap you drop" style="--i:0" id="card" data-paper='{"seed":151,"torn":"lb","margin":true,"crease":true}' novalidate>
+      <span class="tape" style="--tx:10%;--tr:-9deg"></span><span class="tape" style="--tx:80%;--tr:7deg"></span>
+      <div class="p">
+        <h2 id="ph"></h2><p class="sub" id="ps"></p>
+        <div id="lines"></div>
+        <div class="go"><p class="note" id="note" role="status" aria-live="polite"></p><button class="scrap" id="go" type="submit" data-paper='{"seed":13,"torn":"tlb","tint":1}'><span class="p"><span class="lbl" id="gol"></span></span></button></div>
+        <div class="also" id="also"></div>
+      </div>
+    </form>
+    <button class="scrap drop" style="--i:2" id="back" data-paper='{"seed":77,"torn":"trl"}'><span class="p"><span class="lbl">← Back</span></span></button>
+  </div>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const rnd = s => { s = (s * 9301 + 49297) % 233280 || 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+
+/* ---- the paper ---------------------------------------------------------------------------------------------- */
+/* 1-D value noise, three octaves: how far a rip wanders in from the edge along its length */
+function wander(r, len) {
+  const oct = [[90, .45], [28, .27], [9, .16], [3.5, .12]].map(([sc, a]) => ({ sc, a, v: Array.from({ length: Math.ceil(len / sc) + 2 }, r) }));
+  return s => oct.reduce((t, o) => { const x = s / o.sc, i = Math.floor(x), f = x - i, k = (1 - Math.cos(f * Math.PI)) / 2; return t + o.a * (o.v[i] * (1 - k) + o.v[i + 1] * k); }, 0);
+}
+const M = 8;   // the canvas reaches this far past the scrap all round, for the fibres
+function paper(el, o) {
+  if (el.matches(":is(button,a).scrap")) pen(el, o.seed + 500);
+  const p = el.querySelector(":scope > .p"), w = p.offsetWidth, h = p.offsetHeight; if (!w || !h) return;
+  const key = w + "x" + h; if (el._key === key) return; el._key = key;
+  let c = p.querySelector(":scope > canvas.paper"); if (!c) { c = document.createElement("canvas"); c.className = "paper"; c.setAttribute("aria-hidden", "true"); p.prepend(c); }
+  const dpr = Math.min(2, devicePixelRatio || 1), W = w + 2 * M, H = h + 2 * M; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const r = rnd(o.seed * 131 + 17), big = w * h > 120000, A = big ? 18 : Math.min(13, 6 + h * .12), torn = o.torn || "";
+
+  /* The shape is the page's own cut rectangle, cut again by each rip: every rip is a ragged line run past both
+     corners, and the paper is what lies inside all of them (canvas clips intersect). Twice over: the outer edge of
+     the rip, and the inner one where the printed face ends and the whiter core shows. */
+  const sides = [["t", [0, 0], [1, 0], [0, 1], w], ["r", [w, 0], [0, 1], [-1, 0], h], ["b", [w, h], [-1, 0], [0, -1], w], ["l", [0, h], [0, -1], [1, 0], h]];
+  const rect = new Path2D(), outerSet = [], innerSet = [], innerLines = [], hairs = [], far = (w + h) * 2;
+  { const j = () => (r() - .5) * .8; rect.moveTo(M + j(), M + j()); rect.lineTo(M + w + j(), M + j()); rect.lineTo(M + w + j(), M + h + j()); rect.lineTo(M + j(), M + h + j()); rect.closePath(); }
+  for (const [k, s0, d, n, L] of sides) {
+    if (!torn.includes(k)) continue;
+    const f = wander(r, L + 40), f2 = wander(r, L + 40), tilt = (r() - .5) * A * 1.2, O = [], I = [];
+    for (let s = -18; s <= L + 18; s += 2) {
+      const off = Math.max(1, A * .15 + f(s + 18) * A * .85 + tilt * (s / L - .5) + (r() - .5) * 1.6 + 1);
+      const rim = 1.2 + Math.pow(f2(s + 18), 1.3) * (big ? 8 : 5.5);
+      const x = M + s0[0] + d[0] * s, y = M + s0[1] + d[1] * s;
+      O.push([x + n[0] * off, y + n[1] * off]); I.push([x + n[0] * (off + rim), y + n[1] * (off + rim)]);
+      if (s > 0 && s < L && r() < .06) { const l = .6 + r() * 1.4, jj = (r() - .5) * .8; hairs.push([x + n[0] * off, y + n[1] * off, x + n[0] * (off - l) + d[0] * jj, y + n[1] * (off - l) + d[1] * jj]); }
+    }
+    const band = pts => { const q = new Path2D(); q.moveTo(...pts[0]); for (const pt of pts) q.lineTo(...pt); const a = pts[pts.length - 1], b = pts[0]; q.lineTo(a[0] + n[0] * far, a[1] + n[1] * far); q.lineTo(b[0] + n[0] * far, b[1] + n[1] * far); q.closePath(); return q; };
+    outerSet.push(band(O)); innerSet.push(band(I));
+    const line = new Path2D(); line.moveTo(...I[0]); for (const pt of I) line.lineTo(...pt); innerLines.push(line);
+  }
+  const clipTo = set => { g.clip(rect); for (const q of set) g.clip(q); };
+  const base = o.tint ? [236, 227, 205] : [[230, 220, 196], [226, 216, 190], [233, 224, 202]][o.seed % 3];
+
+  /* the core showing along the rip: whiter, with fibres standing out of it */
+  g.save(); clipTo(outerSet); g.fillStyle = "rgb(247,244,236)"; g.fillRect(0, 0, W, H);
+  g.shadowColor = "rgba(90,70,40,.35)"; g.shadowBlur = 2.5; g.strokeStyle = "rgba(200,190,170,.9)"; g.lineWidth = .8; for (const q of innerLines) g.stroke(q); g.restore();
+  g.save(); g.clip(rect); g.strokeStyle = "rgba(246,242,232,.45)"; g.lineWidth = .5; g.beginPath(); for (const [a, b, c2, d2] of hairs) { g.moveTo(a, b); g.lineTo(c2, d2); } g.stroke(); g.restore();
+
+  /* the printed face */
+  g.save(); clipTo(innerSet);
+  g.fillStyle = `rgb(${base})`; g.fillRect(0, 0, W, H);
+  for (let i = 0, n = 4 + (w * h / 18000 | 0); i < n; i++) {   // uneven ageing
+    const x = r() * W, y = r() * H, rr = 20 + r() * (big ? 180 : 70), gr = g.createRadialGradient(x, y, 0, x, y, rr), a = .03 + r() * .06;
+    gr.addColorStop(0, `rgba(150,108,55,${a})`); gr.addColorStop(1, "rgba(150,108,55,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+  for (let i = 0, n = (r() < .5 ? 1 : 0) + (big ? 2 : 0); i < n; i++) {   // foxing
+    const x = M + r() * w, y = M + r() * h, rr = 2 + r() * 6; g.fillStyle = `rgba(140,90,40,${.08 + r() * .1})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+  }
+  /* the rules, printed and worn away in places, and the margin */
+  const rule = 25 + (o.seed % 3), y0 = M + (big ? 64 : 8 + (o.seed * 7) % rule);
+  for (let y = y0; y < H - 2; y += rule)
+    for (let x = 0; x < W; x += 6) { const a = .2 + .14 * Math.sin(x * .013 + y * .7 + o.seed) + (r() - .5) * .08; g.fillStyle = `rgba(78,104,152,${Math.max(0, a)})`; g.fillRect(x, y, 6, .9); }
+  if (o.margin) { const mx = M + (big ? 36 : 14); g.fillStyle = "rgba(182,64,52,.42)"; g.fillRect(mx, 0, 1, H); g.fillStyle = "rgba(182,64,52,.18)"; g.fillRect(mx + 3, 0, .8, H); }
+  if (o.crease) {   // a fold: a dark side and a lit side
+    const x1 = M + w * (.25 + r() * .2), x2 = M + w * (.55 + r() * .25);
+    g.strokeStyle = "rgba(90,60,30,.13)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x1, 0); g.lineTo(x2, H); g.stroke();
+    g.strokeStyle = "rgba(255,252,240,.22)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x1 + 1.5, 0); g.lineTo(x2 + 1.5, H); g.stroke();
+  }
+  /* browning that creeps in from every edge */
+  g.save(); g.shadowColor = "rgba(120,74,26,.42)"; g.shadowBlur = big ? 26 : 14; g.lineWidth = 6; g.strokeStyle = "rgba(120,74,26,.25)"; g.stroke(rect); for (const q of innerLines) g.stroke(q); g.restore();
+  /* a touch of light across it */
+  const lg = g.createLinearGradient(0, 0, W, H); lg.addColorStop(0, "rgba(255,248,230,.10)"); lg.addColorStop(1, "rgba(60,40,20,.10)"); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  g.restore();
+
+  /* grain and fibres over all of it */
+  const img = g.getImageData(0, 0, c.width, c.height), D = img.data, gr = rnd(o.seed + 999);
+  for (let i = 0; i < D.length; i += 4) if (D[i + 3]) { const v = (gr() - .5) * 14; D[i] += v; D[i + 1] += v; D[i + 2] += v * .9; }
+  g.putImageData(img, 0, 0);
+  g.save(); clipTo(outerSet); g.lineWidth = .5;
+  for (let i = 0, n = w * h / 220 | 0; i < n; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, l = 1.5 + r() * 4, dark = r() < .5;
+    g.strokeStyle = dark ? "rgba(110,80,40,.09)" : "rgba(255,252,240,.14)"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + (r() - .5), y + Math.sin(a) * l * .5 + (r() - .5), x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  g.restore();
+}
+const scraps = new Map();
+const ro = new ResizeObserver(es => { for (const e of es) { const el = e.target.parentElement; if (scraps.has(el)) paper(el, scraps.get(el)); } });
+/* the pencil ring, drawn to the scrap's own size so the line keeps its weight and can be drawn on by its length */
+function pen(el, seed) {
+  const p = el.querySelector(":scope > .p"), w = p.offsetWidth - 12, h = p.offsetHeight - 10; if (w < 10 || h < 10) return;
+  let svg = p.querySelector(":scope > .pen"); if (svg && svg._k === w + "x" + h) return;
+  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "pen"); svg.setAttribute("aria-hidden", "true"); svg.innerHTML = "<path/>"; p.append(svg); }
+  svg._k = w + "x" + h; svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const r = rnd(seed), j = () => (r() - .5) * 4, path = svg.firstChild;
+  path.setAttribute("d", `M${5 + j()} ${6 + j()} L${w - 3 + j()} ${3 + j()} L${w - 2 + j()} ${h - 4 + j()} L${2 + j()} ${h - 3 + j()} L${3 + j()} ${2 + j()}`);
+  const L = Math.ceil(path.getTotalLength()) + 2; path.style.strokeDasharray = L; path.style.strokeDashoffset = L; path.style.setProperty("--L", L);
+}
+function lay(el, o) { if (!scraps.has(el)) { scraps.set(el, o); ro.observe(el.querySelector(":scope > .p")); } paper(el, o); }
+
+
+/* who is down there now, on the scrap you go in by (made up here; the game would ask its server list) */
+const N = Math.max(0, Math.min(60, +(new URLSearchParams(location.search).get("n") ?? 4) || 0));
+const ROOM = Math.round(N * .78), PEOPLE = N ? Math.round(N * 2.6) : 0;
+$("play").href = "servers-scraps.html?n=" + N;
+$("now").innerHTML = !N ? "Nobody's down there yet. You could be first." : `<b>${PEOPLE} people</b> down there now, in ${N} server${N > 1 ? "s" : ""}`;
+$("play").setAttribute("aria-label", "Become a Cataphile. " + $("now").textContent);
+function stroke(x1, y1, x2, y2, seed, w = 1.7) {
+  const r = rnd(seed), mx = (x1 + x2) / 2 + (r() - .5) * 3, my = (y1 + y2) / 2 + (r() - .5) * 3;
+  return `<path d="M${x1 + (r() - .5) * 2} ${y1 + (r() - .5) * 2} Q ${mx} ${my} ${x2 + (r() - .5) * 2} ${y2 + (r() - .5) * 2}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" opacity=".88"/>`;
+}
+/* the arrow keys walk the four scraps */
+const order = ["play", "set", "ctl", "acct"];
+addEventListener("keydown", e => {
+  if (!$("page").hidden) return;
+  const i = order.indexOf(document.activeElement.id), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!d) return; e.preventDefault(); $(order[i < 0 ? 0 : (i + d + 4) % 4]).focus();
+});
+
+/* ---- signing in ---------------------------------------------------------------------------------------------- */
+const Q0 = new URLSearchParams(location.search);
+let me = (Q0.get("me") || "").slice(0, 12);
+/* the fourth scrap: "Sign in", or your name once you are (Ric's choice) */
+function paintAcct() {
+  $("acct").querySelector(".p").innerHTML = me ? `<span class="who hand">${me.replace(/[<&]/g, "")}</span><span class="sm">signed in · your settings and prizes are kept</span>` : `<span class="lbl">Sign in</span>`;
+  $("acct").setAttribute("aria-label", me ? `Signed in as ${me}. Your account` : "Sign in");
+  $("acct")._key = null; if (scraps.has($("acct"))) paper($("acct"), scraps.get($("acct")));
+}
+/* each of the page's ways: its heading, the words under it, the lines to fill, the big scrap, and the ways across */
+const PAGES = {
+  in: { h: "Sign in", s: "The same account as the rest of ricmassey.com. It keeps your settings, and any crown you carry out.",
+    lines: [["Email", "email", "email", "you@example.com"], ["Password", "password", "current-password", ""]], go: "Sign in →", also: [["make", "Make an account"], ["forgot", "Forgot your password?"]] },
+  make: { h: "Make an account", s: "Free, and only for keeping your settings and prizes. We send one email, to check it is yours.",
+    lines: [["Your name", "text", "nickname", "what to call you"], ["Email", "email", "email", "you@example.com"], ["Password", "password", "new-password", "eight letters or more"]], go: "Make it →", also: [["in", "I have one: sign in"]] },
+  forgot: { h: "Forgot your password", s: "We'll email you a link to choose a new one.",
+    lines: [["Email", "email", "email", "you@example.com"]], go: "Send the link →", also: [["in", "Back to signing in"]] },
+  out: { h: "", s: "Your settings and prizes are kept on your account, on any computer or phone you sign in on.", lines: [], go: "Sign out", also: [] },
+};
+/* what the page says after a press (made up here; the game would ask the account service) */
+const AFTER = {
+  in: () => { me = "Ric"; paintAcct(); front(); },
+  make: () => say("Check your email: there is a link in it to finish. Then sign in here.", true),
+  forgot: () => say("If that email has an account, the link is on its way.", true),
+  out: () => { me = ""; paintAcct(); front(); },
+};
+let at = "in";
+function say(t, good) { $("note").textContent = t; $("note").classList.toggle("ok", !!good); }
+function open(k) {
+  at = k; const P = PAGES[k];
+  $("ph").textContent = k === "out" ? `Signed in as ${me}` : P.h; $("ps").textContent = P.s; say("");
+  $("lines").innerHTML = P.lines.map(([k2, t, ac, ph], i) => `<div class="line"><label class="k" for="f${i}">${k2}</label><input id="f${i}" type="${t}" autocomplete="${ac}" placeholder="${ph}"${t === "email" ? ' inputmode="email" autocapitalize="off" spellcheck="false"' : ""}></div>`).join("");
+  $("gol").textContent = P.go;
+  $("also").innerHTML = P.also.map(([to, t]) => `<button type="button" data-to="${to}">${t}</button>`).join(""); $("also").hidden = !P.also.length;
+  $("main").hidden = true; $("page").hidden = false; document.querySelector("main").hidden = true;
+  for (const id of ["card", "go", "back"]) { $(id)._key = null; lay($(id), JSON.parse($(id).dataset.paper)); }
+  const f = $("lines").querySelector("input"); if (f && matchMedia("(pointer:fine)").matches) f.focus({ preventScroll: true });
+}
+function front() { $("page").hidden = true; document.querySelector("main").hidden = false; $("acct").focus({ preventScroll: true }); }
+$("acct").addEventListener("click", () => open(me ? "out" : "in"));
+$("also").addEventListener("click", e => { const b = e.target.closest("[data-to]"); if (b) open(b.dataset.to); });
+$("back").addEventListener("click", front);
+/* the big scrap: everything filled in, or it says which line wants something; then what would happen */
+$("card").addEventListener("submit", e => {
+  e.preventDefault(); const empty = [...$("lines").querySelectorAll("input")].find(i => !i.value.trim());
+  if (empty) { say(`${$("lines").querySelector(`label[for=${empty.id}]`).textContent} is empty.`); empty.focus(); return; }
+  const pw = $("lines").querySelector("input[autocomplete=new-password]"); if (pw && pw.value.length < 8) { say("The password needs eight letters or more."); pw.focus(); return; }
+  AFTER[at]();
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("page").hidden) front(); });
+/* a press answers at once */
+$("play").addEventListener("click", () => { $("play").querySelector(".lbl").textContent = "Going down…"; });
+/* coming back with the browser's back button shows the page as it was left: put the words back */
+addEventListener("pageshow", () => { $("play").querySelector(".lbl").textContent = "Become a Cataphile"; });
+/* ---- the flashlight, as on the title ---------------------------------------------------------------------- */
+let mouse = null, gx = innerWidth * .68, gy = innerHeight * .44, last = performance.now();
+/* each scrap's shadow points away from the light, and stretches the further off the light is */
+let sgx = -1, sgy = -1;
+function shadows() {
+  for (const el of document.querySelectorAll(".scrap")) {
+    const b = el.getBoundingClientRect(); if (!b.width) continue;
+    const dx = b.left + b.width / 2 - gx, dy = b.top + b.height / 2 - gy, d = Math.hypot(dx, dy) || 1, len = 3 + Math.min(9, d / 90);
+    el.style.setProperty("--sx", (dx / d * len).toFixed(1) + "px"); el.style.setProperty("--sy", (dy / d * len + 2).toFixed(1) + "px");
+  }
+}
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
+  const tx = mouse ? mouse[0] : innerWidth * (.66 + .14 * Math.sin(t * .31)), ty = mouse ? mouse[1] : innerHeight * (.42 + .20 * Math.sin(t * .23 + 1)), k = 1 - Math.exp(-dt * 16);
+  gx += (tx - gx) * k; gy += (ty - gy) * k; if (Math.hypot(gx - sgx, gy - sgy) > 1.5) { sgx = gx; sgy = gy; shadows(); } for (const el of [$("bg"), $("shade")]) { el.style.setProperty("--x", gx + "px"); el.style.setProperty("--y", gy + "px"); }
+  requestAnimationFrame(frame);
+}
+/* the light goes where the mouse is, from its first move; a finger moves it too */
+const aim = e => { mouse = [e.clientX, e.clientY]; };
+addEventListener("pointermove", aim); addEventListener("pointerdown", aim);
+addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) { const b = e.target.getBoundingClientRect(); if (b.width) mouse = [b.left + b.width / 2, b.top + b.height / 2]; } });
+requestAnimationFrame(frame);
+
+document.fonts.ready.then(() => {
+  for (const id of order) lay($(id), JSON.parse($(id).dataset.paper));
+  paintAcct();
+  const S = Q0.get("s"); if (S && PAGES[S === "sent" ? "forgot" : S === "made" ? "make" : S]) { if (S === "out" && !me) me = "Ric", paintAcct(); open(S === "sent" ? "forgot" : S === "made" ? "make" : S); if (S === "sent") AFTER.forgot(); if (S === "made") AFTER.make(); }
+  const Q = new URLSearchParams(location.search), LI = Q.get("light");
+  if (LI) { document.documentElement.classList.add("pic"); const [x, y] = LI.split(",").map(Number); mouse = [x * innerWidth, y * innerHeight]; gx = mouse[0]; gy = mouse[1]; }
+});
+</script>
+</body></html>
