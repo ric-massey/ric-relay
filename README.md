@@ -489,6 +489,10 @@ Catacombs' wandering acolytes are switched off for now after the Crown playtest 
 
 The Thing gives up within one minute of finding a player. A flashlight retreat ends even in a passage it cannot get out of (2026-12-07).
 
+The [Catacombs crown drawing table](docs/mockups/catacombs/crown.html) compares the current crown with a proposed
+pixel-art redesign, from close-up and inventory size to true overhead views on the King and a future wearer
+(2026-12-10). It has facing and lighting controls and PNG exports; the proposal is not yet in the game.
+
 The [Catacombs red one handoff](catacombs/docs/RED-ONE-HANDOFF.md) links to the unlisted backpack mockup,
 its art and the flashlight settings Ric reviewed (2026-12-06).
 

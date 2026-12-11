@@ -508,6 +508,17 @@ names of everybody who was on it.
 
 Ric: "The crown needs to be designed." The King of Thunes's crown is an open, dented gold circlet: five uneven fleurs-de-lis, old scratches, a riveted patch and stolen jewellery soldered into it. A bishop's oval ruby ring, a crooked square sapphire, an emerald earring and unmatched pearls tell the final letter's story. It is drawn in the game's own pixels with the rest of the pack (`pics.crown` in `papers.js`): seen a little from above, the ruby still in the silver setting of the ring it was cut from, the emerald an earring with its pearl hanging below the band, a split mended with lead solder. That one drawing, scaled up pixel for pixel, appears in the prize menu, pack, large inspection and award (Ric, 2026-12-03: "Make the kings crown fit the rest of the game", then "Remodel it. Make it yours"); the coffin shows its matching silhouette and stones from above. The award shimmers only for those who survived, and remains still with reduced motion.
 
+**Redesign under review, 2026-12-10:** Ric: "it looks very ai generated", "make it higher quality while keeping
+it pixel art", and "we need the crown from the top down view since characters will be able to wear it in the
+future." The [crown mockup](../../docs/mockups/catacombs/crown.html) holds a proposed 144 × 88 close-up, a separately
+drawn 48 × 30 inventory sprite, a 48 × 48 overhead study and a 14 × 14 wearable sprite. It compares these with
+the current drawing and shows the game's own coffin, skeleton and Cataphile. The proposed crown has a taller
+central fleur, deliberate areas of gold shading and recessed stolen jewels; its overhead projection is an open
+circlet with a front ruby, not the front drawing shrunk onto a head. Controls review facing, lighting and the
+optional survivor shimmer; each proposed sprite can be saved as a transparent PNG. This is a drawing table
+for Ric to revise, not an approved replacement or implemented equipment feature. The paragraph above still
+describes the shipped crown.
+
 ## Part 4. The answers, and what changes each game
 
 The places, the story and the kinds of puzzle never change. These are drawn from the game's seed (everybody on a

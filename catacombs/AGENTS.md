@@ -181,6 +181,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   oldest first, through `trim` in core.js (`FLOOR`, `KEEP`). Every new way of putting something on the floor calls `trim`,
   never its own `shift`.
 - The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
+- **Crown redesign is a mockup first** (Ric, 2026-12-10: "higher quality while keeping it pixel art").
+  `../docs/mockups/catacombs/crown.html` compares current art with proposed close-up, small and true overhead
+  sprites, on the King and a future wearer. The proposal is not yet the game's crown or wearable equipment.
 
 ## The pack, papers and map
 

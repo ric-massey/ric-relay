@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="A workbench for the King's Crown: pixel art close up, at inventory size, from above, on the King and worn by a Cataphile.">
+<title>Catacombs: the crown</title>
+<!-- Ric, 2026-12-10: higher quality while keeping pixel art, a better crown, and a true top-down view for
+     future wearers. This is a proposal, not an equipment feature or a change to the game's artwork.
+     Front artwork uses deliberate pixel clusters, not noise. Overhead artwork is a separate projection;
+     its small sprite is rendered at its own resolution, never a blurred reduction of the front view.
+     The current column reads papers.js; the bodies and coffin use the real person2d.js painter. -->
+<style>
+@font-face{font-family:Jacques;src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+:root{color-scheme:dark;--bg:#141210;--ink:#e6dccb;--dim:#b8ad9b;--rule:#40392e;--gold:#d9b873;--stage:#0c0b09}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Georgia,serif}
+main{max-width:1240px;margin:auto;padding:32px 26px 50px}header{border-bottom:1px solid var(--rule);padding-bottom:22px}
+.eyebrow{font:12px/1.5 monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+h1,h2,h3{font-family:Jacques,Georgia,serif;font-weight:400;line-height:1.25}h1{font-size:38px;margin:0 0 10px}h2{font-size:25px;margin:0 0 6px}h3{font-size:19px;margin:0}
+p{color:var(--dim);margin:6px 0 14px;max-width:780px}.intro{font-size:16px}a{color:var(--gold);text-underline-offset:4px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px 25px;padding:15px 0}.controls label{display:flex;gap:9px;align-items:center;min-height:36px}
+input[type=range]{accent-color:var(--gold);width:150px}input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}
+select,button{font:14px/1.4 Georgia,serif;color:var(--ink);background:#211c15;border:1px solid #77664c;border-radius:0;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:4px}output{min-width:34px;font:13px monospace;color:var(--gold)}
+section{margin-top:32px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{margin:0;min-width:0;border:1px solid var(--rule);background:#171410}
+.stage{display:grid;place-items:center;position:relative;min-height:300px;background:var(--stage);overflow:hidden;padding:22px}
+.stage.grid{background-color:var(--stage);background-image:linear-gradient(#c0a87812 1px,transparent 1px),linear-gradient(90deg,#c0a87812 1px,transparent 1px);background-size:16px 16px}
+canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}.front{width:432px}.overhead{width:240px}.tiny{width:96px}.coffin{width:450px}.wearer{width:224px}
+figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{font:11px/1.5 monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.subhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px}.subhead p{margin:0;font-size:14px}
+.samples{display:flex;align-items:center;justify-content:space-evenly;gap:20px;flex-wrap:wrap;min-height:160px;padding:25px;background:var(--stage)}
+.sample{display:grid;justify-items:center;gap:14px}.sample span{font:12px monospace;color:var(--dim)}.samples canvas{max-width:none}
+.onheads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}.onheads .stage{min-height:300px;padding:8px}
+.directions{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:18px;background:var(--stage)}.directions canvas{width:100%}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid var(--rule);padding-top:22px}.notes h3{color:var(--gold)}.notes p{font-size:14px}
+.downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}footer{margin-top:35px;color:var(--dim);font-size:13px}#status{color:var(--gold);min-height:24px;font-size:14px}
+@media(max-width:760px){main{padding:23px 16px 35px}h1{font-size:30px}.compare,.onheads,.notes{grid-template-columns:1fr}.stage{min-height:235px}.onheads .stage{min-height:260px}.controls{gap:8px 18px}.directions{grid-template-columns:repeat(4,1fr)}.subhead{align-items:start}.front{width:432px}}
+</style>
+</head>
+<body><main>
+<header>
+<p class="eyebrow">Catacombs / art study / 10 December 2026</p>
+<h1>The King's Crown</h1>
+<p class="intro">A crown worth bringing out of the dark. Taller, cut gold; deep-set stolen stones; the wear of a long burial. One object, drawn for the hand and for the head.</p>
+<p>Working proposal. The current game artwork is here for comparison.</p>
+</header>
+<div class="controls" aria-label="Preview controls">
+<label>Light <select id="light"><option value="1">Lamplight</option><option value=".55">Low light</option><option value="1.15">Bright light</option></select></label>
+<label>Facing <input id="angle" type="range" min="0" max="360" step="15" value="0"><output id="degrees" for="angle">0°</output></label>
+<label><input id="rotate" type="checkbox"> Turn slowly</label>
+<label><input id="grid" type="checkbox"> Grid</label>
+<label><input id="shimmer" type="checkbox"> Survivor's shimmer</label>
+</div>
+<section aria-labelledby="close-title">
+<div class="subhead"><h2 id="close-title">In the hand</h2><p>Close-up / pack / award</p></div>
+<div class="compare">
+<figure class="card"><div class="stage"><canvas id="current" class="front" width="144" height="88" role="img" aria-label="The crown currently in the game, enlarged."></canvas></div><figcaption><span class="tag">Current · game's own drawing</span><h3>The crown now</h3><p>The same front view is also shrunk onto the King's skull.</p></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="proposed" class="front" width="144" height="88" role="img" aria-label="Proposed gold crown with slender fleur-de-lis, a deep red central stone and mismatched stolen jewellery."></canvas></div><figcaption><span class="tag">Proposed · 144 × 88 pixels</span><h3>The King of Thunes</h3><p>A taller central lily, open metalwork and a lower, heavier band. A ruby in an old silver ring setting, a blue stone, an emerald and two surviving pearls.</p></figcaption></figure>
+</div>
+</section>
+<section aria-labelledby="small-title">
+<div class="subhead"><h2 id="small-title">Small enough to play</h2><p>Check the silhouette before the details</p></div>
+<div class="compare">
+<figure class="card"><div class="samples" id="current-sizes"></div><figcaption><span class="tag">Current</span><h3>At smaller sizes</h3></figcaption></figure>
+<figure class="card"><div class="samples" id="new-sizes"></div><figcaption><span class="tag">Proposed</span><h3>Drawn again for the small sprite</h3><p>The 48-pixel version has its own points and stone clusters. It is not a softened shrink of the close-up.</p></figcaption></figure>
+</div>
+</section>
+<section aria-labelledby="top-title">
+<div class="subhead"><h2 id="top-title">From straight above</h2><p>A wearable crown needs a different drawing</p></div>
+<div class="compare">
+<figure class="card"><div class="stage"><canvas id="top" class="overhead" width="48" height="48" role="img" aria-label="The proposed crown seen directly from above, with an open centre and ruby at its front."></canvas></div><figcaption><span class="tag">Overhead study · 48 × 48 pixels</span><h3>An open circlet</h3><p>You see the inside of the gold band. The front ruby and side stones turn with the wearer; the highlights stay towards the light.</p></figcaption></figure>
+<figure class="card"><div class="samples" id="top-sizes"></div><figcaption><span class="tag">Wearable sprite · 14 × 14 pixels</span><h3>A ring around the head</h3><p>Shown at 1×, 4× and 8×. The centre stays open for the skull or hair, rather than pasting the front of a crown over a face.</p></figcaption></figure>
+</div>
+</section>
+<section aria-labelledby="king-title">
+<div class="subhead"><h2 id="king-title">On the King. On you.</h2><p>The game's actual skeleton, coffin and Cataphile</p></div>
+<div class="onheads">
+<figure class="card"><div class="stage"><canvas id="king-old" class="coffin" width="150" height="150" role="img" aria-label="The King in his coffin wearing the game's current crown."></canvas></div><figcaption><span class="tag">Current King</span><h3>The front view on his skull</h3></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="king-new" class="coffin" width="150" height="150" role="img" aria-label="The same King and coffin with the proposed top-down crown around his skull."></canvas></div><figcaption><span class="tag">Proposed King</span><h3>The overhead crown</h3><p>Same coffin and bones. Only the crown changes in this preview.</p></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="wearer" class="wearer" width="56" height="56" role="img" aria-label="A Cataphile wearing the proposed crown, viewed from above."></canvas></div><figcaption><span class="tag">Future wearer · preview only</span><h3>Your crown</h3><p>The knitted cap is replaced with a bare head beneath the circlet. Use Facing to turn.</p></figcaption></figure>
+</div>
+</section>
+<section aria-labelledby="turn-title"><div class="subhead"><h2 id="turn-title">Eight directions</h2><p>The wearable at the game's own pixel density</p></div><div id="directions" class="directions"></div></section>
+<section class="notes">
+<div><h3>The gold has a shape</h3><p>Broad areas of shadow, warm midtones and a few cut highlights. Narrow lilies rise from a rolled band. The repair is a short soldered seam; the missing pearl leaves a small dark seat. Wear follows the metal, rather than a layer of scattered speckles.</p></div>
+<div><h3>The jewels have a past</h3><p>The red stone still has a silver ring setting. The sapphire leans in its mount. The emerald retains an earring's little hanging pearl. The stones share the crown's lighting, with no glow.</p></div>
+</section>
+<div class="downloads"><button data-save="front">Save close-up PNG</button><button data-save="small">Save small crown PNG</button><button data-save="top">Save overhead PNG</button><button data-save="wear">Save wearable PNG</button></div>
+<p id="status" role="status"></p>
+<footer><a href="../../../catacombs/">Back to Catacombs</a> · An unlisted drawing table. No game progress or equipment is changed here.</footer>
+</main>
+<script src="../../../catacombs/draw/papers.js"></script>
+<script src="../../../catacombs/draw/person2d.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), P = self.CatacombsPerson;
+const ink = { edge:"#25180f", dark:"#4c3017", shade:"#765024", gold:"#a97c36", mid:"#c49a50", light:"#e2bd71", glint:"#f5dda0", silver:"#b5b6ac", silverDark:"#5b6363", ruby:"#701e2a", red:"#ac3943", redLight:"#d26b68", blue:"#2e5267", blueLight:"#70949d", green:"#325b49", greenLight:"#6b9471" };
+function canvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+// Rasterise at pixel centres. No antialiasing, automatic outlines, random grain or gradients in the art.
+function tools(c){const g=c.getContext("2d");const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  const poly=(pts,col)=>{let x0=Math.floor(Math.min(...pts.map(p=>p[0]))),x1=Math.ceil(Math.max(...pts.map(p=>p[0]))),y0=Math.floor(Math.min(...pts.map(p=>p[1]))),y1=Math.ceil(Math.max(...pts.map(p=>p[1])));
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let hit=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y+.5)!==(b[1]>y+.5)&&x+.5<(b[0]-a[0])*(y+.5-a[1])/(b[1]-a[1])+a[0])hit=!hit;}if(hit)r(x,y,1,1,col);}};
+  return {g,r,poly};}
+function front(){const c=canvas(144,88),{r,poly}=tools(c),I=ink;
+  // The far rim and its points sit behind the opening; they are not extra front-facing teeth.
+  poly([[14,44],[25,35],[45,30],[75,28],[104,31],[123,37],[132,46],[125,55],[23,55]],I.edge);
+  poly([[18,43],[32,36],[55,32],[83,31],[107,35],[127,43],[127,51],[20,51]],I.dark);
+  for(const [x,y] of [[32,29],[57,24],[87,25],[112,31]]){poly([[x-5,y+9],[x-4,y],[x,y-6],[x+4,y],[x+5,y+9]],I.edge);poly([[x-2,y+6],[x-2,y],[x,y-3],[x+2,y+1],[x+2,y+6]],I.shade);r(x-2,y,1,5,I.gold);}
+  poly([[21,44],[38,37],[62,35],[86,35],[111,39],[126,45],[115,51],[34,52]],"#21190f");
+  // A hand-shaped fleur, built once as a deliberate contour; the five instances vary in height and lean.
+  const lily=[[-3,0],[-4,-6],[-9,-8],[-13,-14],[-13,-19],[-10,-22],[-6,-20],[-5,-15],[-3,-12],[-3,-21],[-6,-26],[-5,-31],[0,-39],[5,-31],[6,-26],[3,-21],[3,-12],[5,-15],[6,-20],[10,-22],[13,-19],[13,-14],[9,-8],[4,-6],[3,0]];
+  const lilies=[[23,51,.66,-3],[45,54,.85,-1],[72,55,1,0],[101,53,.85,2],[123,49,.62,1]];
+  for(const [cx,base,s,lean] of lilies){const shape=pts=>pts.map(([x,y])=>[Math.round(cx+x*s+lean*(-y/39)),Math.round(base+y*s)]);
+    poly(shape(lily),I.edge);poly(shape(lily.map(([x,y])=>[x*.83,y*.92-1])),I.gold);
+    poly(shape([[-2,-4],[-3,-12],[-2,-23],[-4,-28],[0,-35],[0,-24],[1,-16],[0,-5]]),I.light);
+    poly(shape([[1,-33],[4,-28],[2,-22],[2,-13],[4,-8],[3,-3],[1,-3]]),I.shade);
+    poly(shape([[-11,-18],[-9,-19],[-7,-17],[-7,-13],[-4,-9],[-7,-10],[-10,-14]]),I.light);
+    poly(shape([[6,-18],[9,-20],[11,-17],[10,-14],[7,-11],[4,-10],[7,-14]]),I.mid);
+    r(Math.round(cx-5*s),Math.round(base-6*s),Math.round(10*s),2,I.dark);r(Math.round(cx-4*s),Math.round(base-6*s),Math.round(7*s),1,I.light);
+  }
+  // The band is curved across the opening. Long facets give gold weight without noisy texture.
+  const upper=x=>Math.round(45+10*Math.sqrt(Math.max(0,1-Math.pow((x-72)/61,2)))),lower=x=>Math.round(64+11*Math.sqrt(Math.max(0,1-Math.pow((x-72)/61,2))));
+  for(let x=12;x<=132;x++){let u=upper(x),b=lower(x);r(x,u,1,b-u+1,I.edge);r(x,u+2,1,b-u-3,x<28?I.shade:x<65?I.mid:x<105?I.gold:I.shade);r(x,u+1,1,1,I.light);r(x,u+3,1,1,I.gold);r(x,b-3,1,2,I.dark);r(x,b-1,1,1,I.gold);if(x>22&&x<78)r(x,u+5,1,2,I.light);}
+  // A chased groove and two restrained engraved leaves, cut into the band rather than scattered dots.
+  for(let x=21;x<124;x++)r(x,lower(x)-6,1,1,I.shade);
+  for(const cx of [35,108]){poly([[cx-5,62],[cx,59],[cx+4,62],[cx,65]],I.dark);poly([[cx-4,62],[cx,60],[cx+2,62],[cx,63]],I.mid);}
+  const gem=(pts,inner,col,hi)=>{poly(pts,I.edge);poly(inner,I.silverDark);const xs=inner.map(p=>p[0]),ys=inner.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;poly(inner.map(([x,y])=>[cx+(x-cx)*.72,cy+(y-cy)*.72]),col);r(Math.round(cx-2),Math.round(cy-2),3,1,hi);};
+  gem([[62,58],[67,54],[77,54],[83,59],[83,68],[78,73],[66,73],[61,68]],[[64,59],[68,56],[76,56],[80,60],[80,67],[76,70],[67,70],[64,67]],I.ruby,I.redLight);
+  poly([[66,59],[70,57],[77,58],[74,62],[66,63]],I.red);poly([[66,64],[70,65],[77,63],[76,68],[68,68]],"#531923");r(65,58,2,3,I.silver);r(68,55,7,1,"#ded5ba");r(79,60,2,5,I.silver);r(66,70,3,1,I.silver);
+  gem([[43,57],[51,55],[55,62],[47,65]],[[44,58],[50,57],[53,61],[47,63]],I.blue,I.blueLight);
+  gem([[93,57],[103,58],[105,65],[94,67]],[[95,59],[102,60],[103,64],[95,65]],I.green,I.greenLight);
+  r(99,66,1,6,I.gold);r(98,71,3,1,I.edge);r(97,73,4,4,"#6f6956");r(98,72,3,4,"#c5baa0");r(98,72,2,2,"#ece0bd");
+  for(const [x,y] of [[27,57],[115,57]]){r(x-2,y-2,5,5,I.edge);r(x-1,y-1,3,3,"#bab08e");r(x-1,y-1,2,1,"#e7d8b4");}
+  r(34,60,3,2,I.dark);r(34,59,3,1,I.gold); // an empty pearl seat
+  poly([[118,56],[120,57],[119,61],[121,64],[120,69],[118,70],[119,65],[117,62]],I.silverDark);r(118,58,1,3,"#929287");r(120,65,1,3,"#929287");
+  r(55,68,5,1,I.shade);r(55,67,3,1,I.light);r(85,59,3,1,I.shade);r(20,63,1,3,I.dark);return c;
+}
+function smallFront(){const c=canvas(48,30),{r,poly}=tools(c),I=ink;
+  poly([[3,15],[9,11],[23,9],[38,11],[45,15],[43,23],[5,23]],I.edge);poly([[5,15],[13,12],[34,12],[43,15],[40,20],[8,20]],I.dark);
+  for(const [x,y] of [[7,17],[15,18],[24,18],[34,18],[41,16]]){const h=x===24?14:x===15||x===34?11:8;poly([[x-2,y],[x-2,y-3],[x-4,y-5],[x-4,y-8],[x-2,y-7],[x-1,y-5],[x-1,y-h+2],[x,y-h],[x+2,y-h+3],[x+1,y-5],[x+3,y-8],[x+4,y-7],[x+3,y-4],[x+1,y-3],[x+1,y]],I.edge);r(x,y-h+2,1,h-3,I.light);r(x+1,y-h+4,1,h-5,I.gold);r(x-3,y-7,1,3,I.mid);r(x+2,y-6,1,2,I.gold);r(x-2,y-3,5,1,I.mid);}
+  poly([[3,16],[14,19],[32,19],[45,15],[44,23],[34,26],[15,27],[4,23]],I.edge);poly([[4,17],[14,20],[32,20],[44,17],[43,22],[33,24],[15,25],[5,22]],I.gold);poly([[5,18],[15,21],[33,21],[41,18],[40,20],[33,22],[15,22],[5,20]],I.light);r(21,20,7,5,I.silverDark);r(22,20,5,1,I.silver);r(22,21,5,3,I.ruby);r(22,21,3,1,I.redLight);r(13,21,3,3,I.blue);r(13,21,2,1,I.blueLight);r(33,21,4,3,I.green);r(33,21,3,1,I.greenLight);r(35,24,1,3,I.gold);r(35,27,2,2,"#ddcfad");r(7,20,2,2,"#ddcfad");return c;
+}
+// Top-down: camera above a hollow metal ring. The ornament projects a little OUT from its rim,
+// never upright across the head. Sampling in object space turns geometry without rotating the lighting.
+function overhead(size,angle){const c=canvas(size,size),{r}=tools(c),tiny=size<20,scale=size/48,co=Math.cos(angle),si=Math.sin(angle),I=ink;
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const wx=(i+.5-size/2)/scale,wy=(j+.5-size/2)/scale,x=wx*co+wy*si,y=-wx*si+wy*co,d=Math.hypot(x/1.02,y),theta=Math.atan2(y,x),point=Math.pow(Math.max(0,Math.cos(theta*9)),12),outer=19+point*(tiny?1.5:2.5),inner=13;
+    if(d<inner||d>outer)continue;let col=d>outer-1.3||d<inner+1.1?I.edge:d<inner+2.5?I.dark:wx+wy<-8?I.light:wx+wy>12?I.shade:I.gold;
+    if(d>inner+3&&d<inner+4&&wx+wy<-4)col=I.glint;
+    // A forward ruby, left blue stone and right emerald keep the same identity in both projections.
+    if(x>15&&Math.abs(y)<(tiny?4.3:3.4))col=x>18?I.silverDark:y<0?I.red:I.ruby;
+    if(y<-15&&Math.abs(x)<3)col=x<0?I.blueLight:I.blue;
+    if(y>15&&Math.abs(x)<3)col=x<0?I.greenLight:I.green;
+    if(x<-14&&Math.abs(y)<2)col=I.silverDark;r(i,j,1,1,col);
+  }return c;
+}
+const originals={front:CatacombsPapers.picture("crown")},art={front:front(),small:smallFront()};
+const actor=P.Painter(),R={walk:1.39,hurry:2.7,step:.72,squeeze:.34,careful:.6,arms:{}};
+function king(withOld){const saved=CatacombsPapers.picture;if(!withOld)CatacombsPapers.picture=name=>name==="crown"?null:saved(name);
+  // New Painter avoids the game's per-size cache keeping a crown in the no-crown comparison.
+  try{return P.Painter(150).prop({what:"coffin",lid:true,kl:1,taken:!withOld,king:false,a:Math.PI/2},1,0);}finally{CatacombsPapers.picture=saved;}}
+const oldKing=king(true),bareKing=king(false);
+function stamp(target,source,light=1){const g=target.getContext("2d");g.clearRect(0,0,target.width,target.height);g.imageSmoothingEnabled=false;g.drawImage(source,0,0,target.width,target.height);if(light!==1){g.globalCompositeOperation="source-atop";g.fillStyle=light<1?`rgba(0,0,0,${1-light})`:`rgba(255,228,170,${(light-1)*.8})`;g.fillRect(0,0,target.width,target.height);g.globalCompositeOperation="source-over";}}
+function crownOn(target,x,y,a,shine=1){const c=canvas(14,14),g=target.getContext("2d");stamp(c,overhead(14,a),shine);g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x-7),Math.round(y-7));}
+function wearer(a,shine=1){const m={x:0,y:0,up:1,hp:1,lit:false,swap:0,steps:0,climb:0,prone:0,pack:0,axis:0,going:0,search:0,swing:0,body:a,look:a,face:a,speed:0,gait:0,vx:0,vy:0,hold:"torch",dress:[0,0,0]};
+  const c=canvas(56,56),g=c.getContext("2d");g.drawImage(actor.person(m,R,0,1),0,0);
+  // Preview only: replace the cap's visible interior with a bare head under the hollow crown.
+  const hx=28+.02/P.metre*Math.cos(a),hy=28+.02/P.metre*Math.sin(a);for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(x*x+y*y<=16){g.fillStyle=x+y<-2?"#998474":"#645749";g.fillRect(Math.round(hx)+x,Math.round(hy)+y,1,1);}crownOn(c,hx,hy,a,shine);return c;}
+const samples=[];
+function sample(where,source,scale,label){const box=document.createElement("div");box.className="sample";const c=canvas(source.width,source.height);c.style.width=source.width*scale+"px";stamp(c,source);const text=document.createElement("span");text.textContent=label;box.append(c,text);$(where).append(box);samples.push({c,source});return c;}
+sample("current-sizes",originals.front,1,"96 px · original");const oldSmall=canvas(48,27);oldSmall.getContext("2d").drawImage(originals.front,0,0,48,27);sample("current-sizes",oldSmall,1,"48 px · reduced");
+sample("new-sizes",art.front,1,"144 px · close-up");sample("new-sizes",art.small,1,"48 px · pack");sample("new-sizes",art.small,2,"48 px · 2×");
+const topSamples=[1,4,8].map(s=>sample("top-sizes",overhead(14,-Math.PI/2),s,s+"×"));
+const directions=Array.from({length:8},(_,i)=>{const c=canvas(56,56);c.setAttribute("role","img");c.setAttribute("aria-label","Crowned Cataphile facing "+i*45+" degrees");$("directions").append(c);return c;});
+let turning=0,last=0,angle=0,dirty=true;const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function draw(t){const a=angle-Math.PI/2,light=Number($("light").value),shimmer=$("shimmer").checked&&!reduced.matches?1+.1*Math.pow(Math.max(0,Math.sin(t*.0014)),12):1;
+  stamp($("current"),originals.front,light);stamp($("proposed"),art.front,light*shimmer);stamp($("top"),overhead(48,a),light*shimmer);
+  for(const s of samples)stamp(s.c,s.source,light);for(const c of topSamples)stamp(c,overhead(14,a),light*shimmer);
+  // The prop's skeleton puts his skull at -.68 m, not the old front-view crown's -.85 m.
+  stamp($("king-old"),oldKing,light);const k=canvas(150,150);k.getContext("2d").drawImage(bareKing,0,0);crownOn(k,75,75-.68/P.metre,-Math.PI/2,shimmer);stamp($("king-new"),k,light);stamp($("wearer"),wearer(a,shimmer),light);
+  directions.forEach((c,i)=>stamp(c,wearer(i*Math.PI/4-Math.PI/2,shimmer),light));$("degrees").value=Math.round(angle*180/Math.PI)%360+"°";
+}
+function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(turning&&!reduced.matches){angle=(angle+dt*.35)%(Math.PI*2);$("angle").value=Math.round(angle*180/Math.PI);dirty=true;}if(dirty||($("shimmer").checked&&!reduced.matches)){draw(t);dirty=false;}requestAnimationFrame(frame);}
+$("angle").oninput=()=>{angle=Number($("angle").value)*Math.PI/180;dirty=true;};$("rotate").onchange=()=>{turning=$("rotate").checked;dirty=true;};$("light").onchange=$("shimmer").onchange=()=>{dirty=true;};
+$("grid").onchange=()=>{document.querySelectorAll(".stage").forEach(e=>e.classList.toggle("grid",$("grid").checked));};reduced.addEventListener("change",()=>{dirty=true;});
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const key=b.dataset.save,c=key==="top"?overhead(48,angle-Math.PI/2):key==="wear"?overhead(14,angle-Math.PI/2):art[key],a=document.createElement("a");a.download="catacombs-crown-"+key+".png";a.href=c.toDataURL("image/png");a.click();$("status").textContent="Saved "+key+" crown at "+c.width+" × "+c.height+" pixels, with a transparent background.";});
+draw(0);requestAnimationFrame(frame);
+</script>
+</body></html>

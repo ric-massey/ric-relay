@@ -121,6 +121,12 @@ Ric's idea of 2026-12-09, in the game the same day as `draw/notebook.js`; change
 Guide's monsters; it holds no copy, it runs `draw/guide.js` with the game's rules, figures and paper).
 The [illustrated red one](../docs/mockups/catacombs/red-one-preview.html) is an unlisted, offline-capable preview
 of the hand and face at the pack; the game plays the same thing (`papers.redOne`).
+The [crown drawing table](../docs/mockups/catacombs/crown.html) (2026-12-10) compares the game's current crown
+with a proposed pixel-art redesign: close-up, a separately drawn small inventory sprite, true overhead art,
+the King in his real coffin and a rotating future wearer. Facing, lighting, a grid, optional survivor shimmer
+and transparent PNG exports help review it at different sizes. It is unlisted and works offline; the proposed
+art and wearing it are not implemented in the game. Ric: "make it higher quality while keeping it pixel art"
+and "we need the crown from the top down view since characters will be able to wear it in the future."
 
 ### Running the tests
 
