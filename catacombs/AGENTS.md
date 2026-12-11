@@ -44,6 +44,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.
+  - `docs/ACCOUNTS.md`: built 2026-12-10, live once Ric runs the migration and sets the Action's secret. Optional site
+    accounts keeping settings and prizes; see "Accounts" below.
   - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
     `docs/SOUND-CHECKLIST.md` (the audio backlog and the maintained source list).
 
@@ -53,7 +55,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   back as a fallback. The button is **Become a Cataphile**, shown from the first paint. A server holds
   five, host included (`MAX` in `rules/multi.js`). It reuses `kondrite/net.js` and KONDRITE's
   room service as they are, with `mode: "catacombs"` (and, since 2026-12-10, a `prize` label the service only
-  carries); no accounts.
+  carries). Accounts are optional and never needed to play (below).
 - **The way in is on scraps, and a server is after one prize** (Ric, 2026-12-10: "Impliment this stuff as the main stuff",
   from `docs/mockups/catacombs/front-scraps.html` and `servers-scraps.html`: change them first, then the game). The
   title's three ways and the whole lobby are torn notebook scraps (`draw/scraps.js`, drawing only) over the title's own
@@ -68,6 +70,13 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   and **everything the rules change must be in `core.js`/`mobs.js` `save`/`load`**
   (`test/save.test.mjs`, `test/multi.test.mjs`). A guest's `predict` copy is drawn ahead; **never move
   a guest's real world from the prediction.**
+- **Accounts are optional, and no browser writes a prize** (Ric, 2026-12-10; `docs/ACCOUNTS.md`). The site account,
+  signed into at `account/?for=catacombs` (an open page: no approval) from Settings' Account row. `account.js` keeps the
+  `catacombs:*` settings on it and, in a server, records steps (`rules/proof.js`), sends the fingerprints as they are
+  made, and sends a proof at each of a prize's moments; `tools/check-claims.mjs` (the `catacombs-claims` Action, every
+  15 minutes) replays them and alone writes `catacombs_prizes`. **Never give a browser a way to write a prize**, and
+  keep a new prize's moments in `Proof.PRIZES` (`test/proof.test.mjs`). A player's account is `p.acct`, set only by
+  the `sign` action. "The man who hired you" says the crown is being checked (never by name); the words are Claude's draft.
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
 - **Voices** (`sounds/voice.js`, README "Voices"): proximity voice chat, the page's own like the sounds. Its setting-up

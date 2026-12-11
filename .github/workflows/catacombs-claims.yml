@@ -1,0 +1,44 @@
+# Catacombs: Garnier looks at the crown (2026-12-10, catacombs/docs/ACCOUNTS.md).
+#
+# No browser can write a prize to a site account. A player's page sends a proof of each of a prize's moments instead,
+# and this replays them (catacombs/tools/check-claims.mjs) and writes the prize only if the replay shows it. Here
+# rather than a Supabase function because a replay takes seconds and those allow about two; Actions are free on a
+# public repo. Ric: "i just want cost to be as low as possible while making it difficult to cheat", and a few minutes'
+# wait is fine as long as the game says so.
+#
+# Needs one repository secret, CATACOMBS_SERVICE_KEY: the service_role key of ATLAS's Supabase project (Project
+# Settings → API). Never in the repo (hard rule 1). Without it the job says so and does nothing.
+
+name: Catacombs claims
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catacombs-claims
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            catacombs/rules
+            catacombs/map
+            catacombs/tools
+            atlas/config.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node catacombs/tools/check-claims.mjs
+        env:
+          CATACOMBS_SERVICE_KEY: ${{ secrets.CATACOMBS_SERVICE_KEY }}

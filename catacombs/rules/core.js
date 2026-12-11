@@ -212,6 +212,13 @@
       if (!p || typeof n !== "string") return false;
       p.name = n.replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 12); return true;
     }
+    /* Which site account somebody plays as, if any (2026-12-10, docs/ACCOUNTS.md): a short tag the page makes from the
+       account, never the account itself. Only a prize's checker reads it, to know whose win a replay shows; set only
+       through the `sign` action, by the player himself, so nobody can put their tag on somebody else. */
+    function sign(p, t) {
+      if (!p || typeof t !== "string" || !/^[0-9a-f]{16}$/.test(t)) return false;
+      p.acct = t; return true;
+    }
     function join() {
       const p = { id: players.length, level: 0, x: entrances[0].x, y: entrances[0].y, look: 2.6, body: 2.6, vx: 0, vy: 0, wx: 1, wy: 0, speed: 0, lamp: true, walked: 0, gait: 0, steps: 0,
         squeeze: false, axis: 0, face: 0, up: 1, going: 0, went: false, ex: 0, ey: 0, idle: 0,
@@ -1100,7 +1107,7 @@
       if (mobs && s.mobs) mobs.load(s.mobs);
       if (crown) crown.load(s.crown ? JSON.parse(JSON.stringify(s.crown)) : null);
     }
-    return { get game() { return game; }, open, save, load, RULES, levels, places, players, me, join, dress, rename, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, switched, beamOff, beamOn, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, follow, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
+    return { get game() { return game; }, open, save, load, RULES, levels, places, players, me, join, dress, rename, sign, get mobs() { return mobs; }, get crown() { return crown; }, ramp, tick, use, facing, sees, shone, nearby, settle, offMap, lights, entrances, goDown, goUp, power, shining, change, light, toggle, held, switched, beamOff, beamOn, kindOf, hurl, mark, flying, aloft, noise, placesIn, glow, lifted, lightOf, litBy, topSpeed, hurt, blood, thing, wisp, place, follow, events, items, pickUp: take, swing, strike, aim, armOf, wound, drop, END, searched, box, grab, leaveOff, zone, block, floorAt, reachOf, patch, stow, putDown, chalk, marks, MARKS, prints, ripples, get time() { return time; }, take: () => events.splice(0) };
   }
   return { create, RULES, wrap, fade, beam, smooth, FAR: Ground.FAR };
 });

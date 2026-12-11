@@ -27,13 +27,17 @@
   const say = (id, text, good = false) => { const el = $(id); el.textContent = text; el.classList.toggle('good', good); };
 
   async function loadPages() {
-    const { data } = await db.from('site_pages').select('key,label,blurb,path,sort').order('sort');
+    // `*` rather than naming `open`, so this page keeps working on a database the 2026-12-10 migration has not reached
+    const { data } = await db.from('site_pages').select('*').order('sort');
     PAGES = data || [];
     const page = PAGES.find((p) => p.key === forKey);
-    $('rq-for').innerHTML = page
+    // An open page (Catacombs, 2026-12-10) needs an account and nothing else: nobody waits for Ric for it.
+    $('rq-for').innerHTML = page && page.open
+      ? `makes your account — <b>${esc(page.label)}</b> needs nothing more`
+      : page
       ? `asking for <b>${esc(page.label)}</b>`
       : 'makes your account — open the page you are after and ask for it there';
-    $('rq-go').textContent = page ? 'send request' : 'make account';
+    $('rq-go').textContent = page && !page.open ? 'send request' : 'make account';
   }
   const requestedPages = () => (PAGES.some((p) => p.key === forKey) ? [forKey] : []);
 
@@ -71,13 +75,14 @@
       db.rpc('is_site_admin'),
     ]);
     const mine = new Set((access || []).map((a) => a.page_key));
+    for (const p of PAGES) if (p.open) mine.add(p.key);   // an open page is everybody's with an account
     const status = isAdmin ? 'admin' : (request && request.status) || 'pending';
     const asked = (request && request.status === 'pending' ? request.pages || [] : []).filter((k) => !mine.has(k));
 
     $('me-email').textContent = `signed in as ${session.user.email || ''}`;
     const waitingOn = asked.length ? `<b>waiting for Ric</b> on ${esc(asked.map(labelOf).join(', '))}.` : '';
     $('me-status').innerHTML = status === 'admin' ? '<b>you run the place.</b> every page is open to you.'
-      : status === 'denied' ? 'this account has not been given access.'
+      : status === 'denied' && !PAGES.some((p) => p.open) ? 'this account has not been given access.'
       : mine.size ? `${waitingOn ? waitingOn + ' meanwhile, ' : ''}here is what you can open:`
       : waitingOn || '<b>waiting for Ric.</b> your request is with him; this page will show what you can open once he decides.';
     const open = PAGES.filter((p) => isAdmin || mine.has(p.key));

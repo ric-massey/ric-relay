@@ -116,6 +116,13 @@ Site URL and Redirect URLs must include both `https://ricmassey.com/atlas/` and
   approving, per-page access and denying are all walked through, and removing
   one lock makes it fail.
 
+**An open page needs no approval** (2026-12-10, migration `20261210120000_catacombs_accounts.sql`). A
+`site_pages` row with `open = true` is any account's: `has_page_access` answers yes to anybody signed in and not
+banned, asking for it (`account/?for=catacombs`) files no request and sends you no email, and the account page lists
+it as already theirs. Catacombs is the only one, for its settings and prizes (`catacombs/docs/ACCOUNTS.md`); its
+prizes are written only by the `catacombs-claims` Action with the service role, as the repository secret
+`CATACOMBS_SERVICE_KEY`. ATLAS, HERMISCUS and Studies stay closed.
+
 **Adding a page later** is one row: `insert into site_pages (key, label, blurb,
 path, sort) values (...)`, then the page asks `SiteGate.check('<key>')`
 (`assets/site-gate.js`). Remember what that can and cannot do: it decides what a

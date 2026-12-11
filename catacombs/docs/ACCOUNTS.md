@@ -1,0 +1,118 @@
+# Accounts, and prizes nobody can write in
+
+Agreed with Ric and built on 2026-12-10 ("okay lets do it"). It replaces "no accounts" (2026-12-01) with
+**optional** accounts. Nothing here changes the game for somebody who never signs in. **It is live only once Ric has
+done the two steps under "Switching it on".**
+
+## What Ric asked for
+
+- "people can make accounts if they want. which will save their settings and prizes. but you shouldnt need to
+  sign in." Signing in is never needed to play.
+- "this should be the same account to my website": the site account (`account/`, ATLAS's Supabase project).
+- The prizes are becoming things you wear and show off, "and i dont want people to loose them".
+- "is there a way to make it so they cant write the crowns into it?", and then: "i just want cost to be as low as
+  possible while making it difficult to cheat".
+- A prize may take a few minutes to reach the account, as long as the game says so, in its own world: "the crown
+  will be available in a few minutes when [the man who hired you] recieves the crown and makes sure its the real one".
+
+## The account
+
+- **The same account as the rest of the site**, signed into from the title's scraps through `account/`
+  (`?for=catacombs`). A guest plays exactly as now, everything kept in the browser.
+- **No approval for Catacombs.** A confirmed email is enough. It opens nothing private: every account reads and
+  writes only its own row, and ATLAS stays locked by its own `has_page_access('atlas')`, which this does not touch.
+- **Settings follow the account**: settings, controls, name, colours (today's `catacombs:*` local storage). The
+  browser can write these itself.
+- **Prizes the browser can never write.** The table refuses them from any browser, the owner's included. Only the
+  checker below adds one.
+
+## The check: fingerprints while you play, replays of the moments
+
+1. **A trail while you play.** A signed-in player's page sends the world's fingerprints (the lockstep's own, every
+   two seconds, `hash` in `rules/multi.js`) to the server in batches: a step number and a number each, nothing else
+   (`catacombs_mark`). The server refuses a fingerprint for a step further on than the game could have played since
+   that account's trail for the game began, and never lets one be rewritten. A game is the server's room and the
+   world's number (`room-game`).
+2. **A proof at each prize moment.** The crown's are the skull wall, the plaque, the third piece, the crypt's door,
+   the lid, the crown taken and the crown carried out (`Proof.PRIZES`). Each sends the world as saved at a fingerprinted
+   step 30 seconds to two minutes before it (a save is kept once a minute) and every step after
+   (`catacombs_claim`). The proof is kept in the browser until the server has it, so closing the page loses nothing.
+   Only somebody on the winning team claims the last moment, and the player is known by `p.acct` (the `sign` action,
+   a hash of the account, set by the player himself).
+3. **A replay where it costs nothing.** `.github/workflows/catacombs-claims.yml` runs `tools/check-claims.mjs` every
+   15 minutes (free on a public repo, no time limit). It checks the saved world is the one fingerprinted, replays the
+   stretch, checks every fingerprint on the way against the trail, and looks for the moment with the account's
+   player on the right side of it. The last moment is kept only when every earlier one was proven in the same world,
+   by this account or any other signed-in player whose trail shares a fingerprint with it; it waits for those, and
+   after a day without them it is refused. Proofs are emptied once checked; trails go after two days.
+
+What it proves: every puzzle was really solved, in order, and no moment was made up afterwards. What it does not:
+a modified page cheating *between* moments (say, keeping monsters off), which the spot checks make risky and which
+needs a believable live trail faked the whole game.
+
+The Supabase admin key the Action needs is a GitHub secret, never in the repo (root hard rule 1). Supabase's own
+server functions were ruled out for the replay: they allow about two seconds of work a call (see below).
+
+## In the game
+
+The prize is yours in the world at once. Your account shows it as being checked until the Action has run. The
+words are about Garnier, since he is who you are bringing it to (the opening letter, `draw/crown.js`), but never
+name him: no player-facing text does (`catacombs/AGENTS.md`, 2026-12-10). Claude's draft, waiting on Ric's words
+(`GARNIER` in `account.js`):
+
+> The man who hired you has the crown. He will send word within a few minutes, once he is sure it is the real one.
+
+## Measured (2026-12-10)
+
+Ten minutes into a game, five players on the lower floors with the cast about, driven as `test/save.test.mjs` does:
+
+| | |
+|---|---|
+| A saved world | 252 KB, 65 KB gzipped (one player near the surface: 4 KB) |
+| Loading it | about 0.1 s |
+| Replaying two minutes of it | about 5.6 s on Ric's PC, the same world to the byte |
+
+So a proof is small, and a replay is about twenty times faster than playing, but too slow for a two-second
+function: hence the Action. Not yet measured: a proof saved **in a browser** replaying identically in Node on the
+Action's Linux machine (`Dm.math` is meant to guarantee it; the fingerprint exists because browsers once drifted).
+
+## Cost
+
+Nothing at family-and-friends scale: one Supabase project already paid for by nobody (the free plan), a few small
+rows a minute per signed-in player, proofs deleted after checking, and free Action minutes.
+
+**At 500 players** (Ric asked, 2026-12-10; free-plan limits as Claude knew them, check the dashboards):
+
+- **The trail must be thrown away.** About 1 KB a player every two minutes is ~15 MB a day at 500 players playing an
+  hour each, so it would fill the free plan's 500 MB in a month. Keep a game's trail a day or two, longer only while it
+  has a claim waiting. This project is ATLAS's too: a full database is ATLAS's problem as well.
+- **Proof downloads are the first ceiling.** The Action downloading ~400 KB a crown is fine for hundreds of crowns a
+  month and reaches the free 5 GB a month around 400 crowns a day. Past that, Supabase Pro is about $25 a month.
+- **Accounts, settings and the Action** stay free (50,000 monthly users; Actions are free on a public repo).
+- **The room service is hit before any of this, and has nothing to do with accounts.** KONDRITE's Cloudflare Worker
+  takes a host's heartbeat every two seconds for the whole game, and a lobby's list every three. 100 servers for an
+  hour is ~180,000 calls, past the free 100,000 a day. Workers Paid (about $5 a month) covers it many times over.
+
+## Switching it on (Ric)
+
+1. Run `atlas/supabase/migrations/20261210120000_catacombs_accounts.sql` on ATLAS's project (SQL editor, or
+   `supabase db push`). It adds `site_pages.open`, the Catacombs row, the five tables and two functions.
+2. Add the repository secret `CATACOMBS_SERVICE_KEY` (GitHub → Settings → Secrets → Actions): the project's
+   service_role key. Never in the repo. Without it the Action says so and does nothing.
+
+Until both are done, the Account row still signs people in, but nothing is kept: the calls fail quietly.
+
+## What it does not do yet
+
+- **A late joiner can lose a crown.** Every lock has to be proven by somebody signed in who was there. Join a server
+  after its host, signed out, opened the skull wall, and your crown is refused a day later. The lenient rule (trust
+  the locks opened before you joined) is easy to cheat with two tabs, so this is Ric's call.
+- **A guest's win is not kept.** Only somebody signed in when the server was made or joined records anything.
+- **No random spot checks** between moments yet.
+- **Not tested against a real database**: there is no local Supabase here. `atlas/test/security.test.mjs` reads the
+  migration (every table locked, every function revoked from anon), and the checker was run against a stand-in for
+  the database. Run the migration on a local stack (`atlas/test/site-accounts.test.mjs`'s setup) before trusting it.
+- **The prizes are not shown or worn yet.** `CatacombsAccount.prizes()` lists what an account has kept, for Ric's
+  wearables to use.
+- A proof made in a browser has not yet been replayed on the Action's Linux machine. `Dm.math` is meant to make them
+  agree; the first real crown will tell.

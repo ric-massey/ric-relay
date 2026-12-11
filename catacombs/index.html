@@ -918,7 +918,8 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
     <label class="row"><span>Camera<small>closer, or farther back</small></span><input id="across" type="range" min="5" max="17" step="0.5"></label>
     <label class="row"><span>Steady light<small>no flicker</small></span><input id="steady" type="checkbox"></label>
     <div class="row"><span>Close-ups<small>when one of them gets you</small></span><select id="cups" class="worded" aria-label="Close-ups"><option value="full">Full</option><option value="still">Still picture</option><option value="off">Off</option></select></div>
-    <div class="row"><span>Screen</span><button id="full">Full screen</button></div></div>
+    <div class="row"><span>Screen</span><button id="full">Full screen</button></div>
+    <div class="row"><span>Account<small id="acctnote">not needed to play · keeps your settings and prizes</small></span><button id="acct">Sign in</button></div></div>
     <div id="sctl" hidden><h3>Controls</h3><div class="ctabs" role="tablist" aria-label="Controls for"><button role="tab" data-tab="keys">Keys</button><button role="tab" data-tab="mouse">Mouse</button><button role="tab" data-tab="touch">Touch</button><button role="tab" data-tab="pad">Controller</button></div><div id="cpane" role="tabpanel"></div></div></div></div></section>
 <div id="arrange" hidden><div class="abar"><p>Drag each button to where your thumb wants it.</p><div><button id="areset">Put them back</button><button id="adone" class="go">Done</button></div></div><div class="zone walk">Walk<small>a thumb down anywhere here</small></div><div class="zone look">Look<small>anywhere here</small></div></div>
 <section id="multi" hidden aria-label="Become a Cataphile"><div class="bg" aria-hidden="true"><div class="lit"><div class="map"></div></div><div class="veil"></div></div><div class="shade" aria-hidden="true"></div><div class="beam" aria-hidden="true"></div>
@@ -997,6 +998,9 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <script src="draw/crown.js"></script>
 <script src="../kondrite/net.js"></script>
 <script src="rules/multi.js"></script>
+<script src="rules/proof.js"></script>
+<script src="../atlas/config.js"></script>
+<script src="account.js"></script>
 <script>
 "use strict";
 (() => {

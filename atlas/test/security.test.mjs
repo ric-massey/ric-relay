@@ -98,8 +98,10 @@ test('the DEFINER functions that take an argument justify it', () => {
   //   pin_audience_people(p_id) — authorizes first, with the visibility rule
   //     written out (not can_see_pin, which sees everything under DEFINER),
   //     and returns people, never groups.
+  //   catacombs_mark(game, marks), catacombs_claim(game, ...) — a game is a
+  //     name the caller picks; both write only the caller's own rows.
   assert.deepEqual(argued.map(([n]) => n).sort(),
-    ['accept_connection', 'admin_set_access', 'has_page_access', 'lookup_username',
+    ['accept_connection', 'admin_set_access', 'catacombs_claim', 'catacombs_mark', 'has_page_access', 'lookup_username',
      'pin_audience_people', 'request_access', 'request_connection', 'set_username'],
     'a SECURITY DEFINER function now takes an argument that nobody has argued for — see docs/audiences.md');
 });
@@ -169,6 +171,9 @@ const rlsTables = [...new Set([...sql.matchAll(/alter table (public\.\w+)\s+enab
  * being left off a list. */
 const OTHER_PAGE = new Map([
   ['public.trial_watch', 'studies'],      // Psyche → Studies, the trial watchlist
+  // Catacombs (2026-12-10): an open page, so any account passes the lock, but a banned one does not
+  ['public.catacombs_players', 'catacombs'], ['public.catacombs_prizes', 'catacombs'],
+  ['public.catacombs_games', 'catacombs'], ['public.catacombs_trail', 'catacombs'], ['public.catacombs_claims', 'catacombs'],
 ]);
 
 const locked = (body, page) => /\bas restrictive\b/.test(body)

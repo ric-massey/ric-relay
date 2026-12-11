@@ -72,6 +72,9 @@ test/               the suites .github/checks.mjs runs
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/crown.js` | the King's Crown: the prize menu's choices, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
+| `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`) |
+| `account.js` | the site account, if you want one: settings kept on it, the fingerprint trail and the proofs, Garnier's word |
+| `tools/check-claims.mjs` | the prize checker, run by the `catacombs-claims` Action: replays proofs, writes prizes, clears old trails |
 | `rules/dmath.js` | sin, cos, atan2, exp, log, pow and hypot in + − × ÷ and √ only, so every device works a world out to the same bit; and `shuffle`. Every rules file starts `const Math = Dm.math` |
 | `rules/digger.js` | browser only: digs the ground in a worker, round you and round whoever is about to appear, so the game never stops to dig |
 | `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack, and floor 1 last (in the survey sheet's own box). **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
@@ -167,6 +170,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/walk.test.mjs` | the rules: `node catacombs/test/walk.test.mjs`, about 23 minutes in the full parallel check run on Ric's desktop, measured 2026-12-03 (the older three-and-a-half-minute figure is superseded) |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
+| `test/proof.test.mjs` | a crown carried out replays from its proof, and every made-up claim is refused (another account, an edited world or step, a missing fingerprint). Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, the pack's lists and no dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
 | `test/voice.test.mjs` | proximity voice between three people on a pretend wire: who hears whom how loud, who offers, voice off, the microphone, leaving, and never a write to the world. Seconds |

@@ -61,7 +61,7 @@
       setMark: (p, m) => { if (world.MARKS.includes(m)) p.mark = m; },
       // the White Lady's dance, an arrow at a time; and which of the papers is open, for the Borrowed (mobs.js)
       step: (p, k) => world.mobs && world.mobs.dance(p, +k), paper: (p, v) => { p.paper = ["pack", "map", "notes", "draw", "guide"].includes(v) ? v : null; },
-      dress: (p, d) => world.dress(p, d), rename: (p, n) => world.rename(p, n),
+      dress: (p, d) => world.dress(p, d), rename: (p, n) => world.rename(p, n), sign: (p, t) => world.sign && world.sign(p, t),
       // the prizes, and the King's Crown's puzzles (crown.js); each checks where he is and what he has itself
       prize: (p, id, how) => world.crown && world.crown.prize(p, String(id), String(how)), ready: p => world.crown && world.crown.ready(p),
       skull: (p, r, c) => world.crown && world.crown.skull(p, +r, +c), setskull: p => world.crown && world.crown.setSkull(p), press: (p, i) => world.crown && world.crown.press(p, +i),
@@ -81,7 +81,10 @@
   }
 
   /* ---- the host: keeps the clock and the order ---- */
-  function host(world, DO, send) {
+  /* `hooks.played(k, cmds, ins, h, save)`, after every step played on the real world, host or guest: what the step was
+     and, every CHECK steps, the fingerprint and the save it was made from. The page's prize recorder (rules/proof.js)
+     keeps these to prove a moment later. It must not change anything. */
+  function host(world, DO, send, hooks = {}) {
     const H = { k: 0, links: new Set(), queue: [], inputs: [], recs: [], recent: [] };
     /* `link` is whatever the wire calls one person; `send(link, msg, reliable)` gets it there. */
     H.add = link => { link.pid = null; link.from = null; link.seq = new Map(); link.q = -1; link.used = -1; H.links.add(link); H.queue.push([-1, "join", [], link]); };
@@ -105,7 +108,8 @@
         if (c[1] === "join" && c[3] && r) { c[3].pid = r.id; c[3].you = r.id; }
         if (c[4]) done.push([c[4], r]); else if (c[3] && c[5] != null) (c[3].res = c[3].res || []).push([c[5], plain(r)]);
       });
-      H.k++; const rec = [cmds.map(c => [c[0], c[1], c[2]]), ins]; if (H.k % CHECK === 0) rec.push(hash(world.save())); H.recs.push(rec);
+      H.k++; const rec = [cmds.map(c => [c[0], c[1], c[2]]), ins]; let s = null; if (H.k % CHECK === 0) rec.push(hash(s = world.save())); H.recs.push(rec);
+      if (hooks.played) hooks.played(H.k, rec[0], ins, rec.length > 2 ? rec[2] : null, s);
       H.recent.push(rec); if (H.recent.length > SPARE) H.recent.shift();
       // which of each guest's movements this step was played with, so the guest knows what is still only its own
       for (const l of H.links) l.used = l.q;
@@ -143,7 +147,7 @@
       ahead: new Map(), gapAt: 0, ins: null, acked: -1, q: 0, hist: [], acks: new Map(), shadow: null, cost: 0, slowUntil: 0 };
     G.receive = m => {
       if (!m) return;
-      if (m.t === "w") { if (m.i === 0) G.parts = []; G.parts[m.i] = m.d; if (G.parts.filter(x => x != null).length === m.n) { world.load(G.parts.join("")); G.parts = []; G.k = m.k; G.ready = true; G.ahead.clear(); G.ins = null; G.gapAt = 0; if (G.pid != null) world.me = world.players[G.pid]; } }
+      if (m.t === "w") { if (m.i === 0) G.parts = []; G.parts[m.i] = m.d; if (G.parts.filter(x => x != null).length === m.n) { world.load(G.parts.join("")); G.parts = []; G.k = m.k; G.ready = true; G.ahead.clear(); G.ins = null; G.gapAt = 0; if (G.pid != null) world.me = world.players[G.pid]; if (hooks.loaded) hooks.loaded(m.k); } }
       else if (m.t === "you") { G.pid = m.pid; G.pending = true; }
       else if (m.t === "f" && Array.isArray(m.r) && Number.isInteger(m.k)) G.inbox.push(m);
       else if (m.t === "r") { const f = G.waiting.get(m.s); G.waiting.delete(m.s); if (f) f(m.v); }
@@ -160,7 +164,8 @@
       while (G.ready && G.ahead.has(G.k + 1)) {
         const k = G.k + 1, [c, ins, h] = G.ahead.get(k); G.ahead.delete(k);
         step(world, DO, c, ins); G.k = k; G.ins = ins; n++;
-        if (h != null && hash(world.save()) !== h) { resync(); if (hooks.drift) hooks.drift(k); return n; }
+        let s = null; if (h != null && hash(s = world.save()) !== h) { resync(); if (hooks.drift) hooks.drift(k); return n; }
+        if (hooks.played) hooks.played(k, c, ins, h == null ? null : h, s);
       }
       // which of our movements the host has played, as of the steps played here
       for (const [k, a] of G.acks) if (k <= G.k) { if (a > G.acked) G.acked = a; G.acks.delete(k); }
@@ -223,6 +228,10 @@
        chasing. And it should show on the server list which item"). The world itself knows it as the prize the host leads. */
     const M = { role: null, H: null, G: null, title: "", you: "", prize: "crown" };
     const say = (s, bad) => o.say(s, !!bad);   // the page puts it where the player is looking
+    /* The site account, when the page has one and somebody is signed in (catacombs/account.js, docs/ACCOUNTS.md): it
+       records the steps to prove a prize's moments, and tags this player with the account (`sign`). Without it, or
+       signed out, a server is exactly what it was. */
+    const account = (room, prize, act) => { const A = (typeof self !== "undefined" ? self : globalThis).CatacombsAccount; return A && A.playing ? A.playing({ world: o.world(), room, prize, act, say: o.say }) : {}; };
 
     /* A clock that keeps going in a background tab (a page's own timers slow to once a second or worse there), so the
        server's world does not stop for everybody when its host looks at another tab. KONDRITE does the same. */
@@ -252,7 +261,7 @@
       if (M.role) return; await iceReady(); pass = String(password || "").slice(0, 24); M.prize = /^[a-z]{1,16}$/.test(prize || "") ? prize : "crown";
       M.title = String(name || "").replace(/[^\p{L}\p{N} '\-!?.]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24) || "The way down";
       room = "c" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-      M.H = host(o.world(), o.DO, (l, m, rel) => l.send(m, rel)); M.role = "host"; roomAt = performance.now();
+      M.H = host(o.world(), o.DO, (l, m, rel) => l.send(m, rel), account(room, M.prize, (n, a) => M.H && M.H.act(n, a))); M.role = "host"; roomAt = performance.now();
       await hostBeat(); if (M.role !== "host") return; o.changed();
     };
     M.close = () => {
@@ -278,7 +287,8 @@
       if (M.role) return; M.look(false);
       try {
         await iceReady(); const w = o.world();
-        M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => o.joined(pid), drift: () => {} }); M.role = "guest";
+        const acct = account(s.id, s.prize || "crown", (n, a) => M.G && M.G.act(n, a));
+        M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => { o.joined(pid); if (acct.you) acct.you(); }, drift: () => {}, played: acct.played, loaded: acct.loaded }); M.role = "guest";
         const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (m && m.t === "v") { if (o.voice && Number.isInteger(m.f)) o.voice(m.f, m.d); return; } if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
         const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw d.error === "finished" ? fail(`“${s.title}” is already finished: the crown was lifted.`, "done") : d.error === "wrong password" ? fail("That isn't their password. Check with whoever made it.", "pass") : r.status === 429 ? fail("Too many wrong passwords. Wait a minute and try again.", "pass") : fail(d.error === "no such room" ? "That server has closed." : d.error || "That server didn't answer.", "lost");
         for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw fail(g.error || "That server went away.", "lost"); }
@@ -321,5 +331,5 @@
     return M;   // a page closed without Close server leaves its room in the list for the 25 s the service keeps one
   }
 
-  return { host, guest, page, actions, pack, unpack, hash, DT, CHECK, POSE };
+  return { host, guest, page, actions, pack, unpack, hash, step, DT, CHECK, POSE };
 });
