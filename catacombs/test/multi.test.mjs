@@ -110,4 +110,38 @@ ok(g2.w.save() === hw.save(), 'and the one still there is still exactly the host
   ok(w3.save() === hw.save(), 'and the guest is still exactly the host');
 }
 
+
+/* The host goes, and somebody else hosts it (2026-12-11, Ric: "It's suppose to offer for someone else to host the
+   game"). A host, A and B and C as guests; the host leads the crown, A aids. The host's connection goes: A hosts its own
+   copy from the step it had reached (`host(..., start)`, `resume`), B comes back as the player he was (`hi`), C never
+   comes back, and a stranger who says nothing comes in new. */
+{ const post = [], send = (to, m) => post.push([to, JSON.parse(JSON.stringify(m))]), go = () => { for (const [to, m] of post.splice(0)) to(m); };
+  const ow = C.create(map, { above: true, game: 41 }); ow.goDown(ow.me, ow.entrances[1].id);
+  let OH = Multi.host(ow, Multi.actions(ow), (l, m) => send(l.to, m));
+  const mk = n => { const w = C.create(map, { above: true, game: 500 + n }), g = { w, n }; g.link = { to: m => g.G && g.G.receive(m) };
+    g.G = Multi.guest(w, Multi.actions(w), m => send(msg => OH && OH.receive(g.link, msg), m), {}); OH.add(g.link); return g; };
+  const A = mk(1), B = mk(2), Cg = mk(3), all = [A, B, Cg];
+  const run = (Hh, gs, n) => { for (let i = 0; i < n; i++) { go(); for (const g of gs) if (g.G) g.G.pump(); Hh.tick({ mx: 0, my: 0, look: null }); Hh.flush(); } go(); for (const g of gs) if (g.G) g.G.pump(); };
+  run(OH, all, 120); OH.act('prize', ['crown', 'lead']); run(OH, all, 60); A.G.act('prize', ['crown', 'aid']); run(OH, all, 600);
+  const old = ow.me.id, pids = all.map(g => g.G.pid);
+  ok(all.every(g => g.G.ready && g.w.save() === ow.save() && g.G.host === old), `three guests in, every copy the host's, and each knows whose world it is (players ${pids}, host ${old})`);
+  ok(ow.crown.state.prizes.crown.lead === old && ow.crown.state.prizes.crown.aid.includes(A.G.pid), 'the host leads the crown and A aids');
+  // the host's connection goes: nothing more from him
+  OH = null; const k0 = A.G.k, n0 = A.w.players.length;
+  A.w.me = A.w.players[A.G.pid]; const NH = Multi.host(A.w, Multi.actions(A.w), (l, m) => send(l.to, m), {}, k0);
+  NH.resume(A.w.players.filter(p => !p.gone && p.id !== A.G.pid && p.id !== old).map(p => p.id), old);
+  ok(NH.k === k0 && NH.expect.size === 2, `A hosts his own copy from step ${k0}, waiting for the other two`);
+  const back = (g, said) => { const w = g.w; g.link = { to: m => g.G && g.G.receive(m) }; g.G = Multi.guest(w, Multi.actions(w), m => send(msg => NH.receive(g.link, msg), m), {}); NH.add(g.link); if (said !== undefined) g.G.receive && send(msg => NH.receive(g.link, msg), { t: 'hi', pid: said }); };
+  const bPid = B.G.pid; back(B, bPid); Cg.G = null;
+  const stranger = { w: C.create(map, { above: true, game: 999 }), n: 9 }; back(stranger);   // says nothing
+  run(NH, [B, stranger], 4 * 120);
+  ok(B.G.ready && B.G.pid === bPid && B.w.me === B.w.players[bPid] && B.w.save() === A.w.save(), `B comes back as player ${bPid}, his world exactly the new host's`);
+  ok(stranger.G.ready && stranger.G.pid === n0 && A.w.players.length === n0 + 1, `somebody who says nothing comes in new, as player ${stranger.G.pid}`);
+  ok(A.w.players[old].gone && A.w.players[old].out, 'the old host has left the world, as a lost connection does');
+  ok(A.w.crown.state.prizes.crown.lead === A.G.pid, `and the crown he led passed to A, who aided (lead ${A.w.crown.state.prizes.crown.lead})`);
+  ok(!A.w.players[Cg.G === null ? pids[2] : -1].gone, 'C, not back yet, is still waited for');
+  run(NH, [B, stranger], Multi.WAIT);
+  ok(A.w.players[pids[2]].gone && NH.expect === null && B.w.save() === A.w.save(), `C, not back within ${Multi.WAIT / 120} s, is counted gone, for everybody`);
+  ok(Multi.next('cab12') === 'cab12-1' && Multi.next('cab12-1') === 'cab12-2', 'the server goes on as the same name with the next number'); }
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

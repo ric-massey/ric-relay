@@ -118,9 +118,9 @@ Still open from it:
 
 - [x] **A lead who leaves the server leads the prize forever**: fixed 2026-12-11, a lost connection now hands the lead
   to the first who aids (`crown.out` calls `off`; `test/crown.test.mjs`).
-- [ ] **When the host leaves, somebody else should be offered the server** (Ric, 2026-12-11: "It's suppose to offer for
-  someone else to host the game"; and 2026-12-02: "pause it immediately for everyone and then ask who wants to be
-  host"). Today a host who goes takes the server with him: every guest is told it's gone. Nothing hands it over.
+- [x] **When the host leaves, somebody else is offered the server** (built 2026-12-11; Ric: "It's suppose to offer for
+  someone else to host the game"): the world stops, a scrap offers Host it for 30 s, the first takes it over and the
+  rest come back as who they were. README, "When the host goes, somebody else hosts it".
 
 - [x] **`test/walk.test.mjs`**: the crash, the stale pack checks and the Seven are fixed, and Ric fixed the poison check (2026-12-11: "Poison bug I fixed already").
 
@@ -504,7 +504,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
     the sign-in page, and what a save holds. **Awards are only really received with an account**; someone could make
     their page look as if they had one, so look for a way to protect them a bit — not super important (Ric,
     2026-12-02).
-11. **Servers for many players.** *(Settled 2026-12-03: five to a server, host included, `MAX` in multi.js. Still open: the host leaving, under Bugs.)* About 25 to a server (research the number: how many the host's page and the room
+11. **Servers for many players.** *(Settled 2026-12-03: five to a server, host included, `MAX` in multi.js. The host leaving: built 2026-12-11, README "When the host goes".)* About 25 to a server (research the number: how many the host's page and the room
     service can carry in lockstep). **When the host leaves, the server moves** (Ric, 2026-12-02: "pause it immediately
     for everyone and then ask who wants to be host"): in lockstep every player's page already holds the whole world,
     so a guest can take it over; the world stops for everybody, somebody says they will host, and the rest join them.

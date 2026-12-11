@@ -65,6 +65,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   world the host leads it and everybody else aids (`prizeMenu`, `serverPrize`). **There is no prize screen**
   (`draw/crown.js` `prizes` is unused). A guest waits for its own world to show the prize before the letter (`settled`),
   or the letter is skipped. Handwriting only for what a player wrote (a server's name, your name); print for the rest.
+- **When the host goes, somebody else hosts it** (Ric, 2026-12-11; README, "When the host goes"): guests stop
+  (`"orphan"`), a scrap offers **Host it**, the first claims `next(id)` and hosts from the step reached (`host(..., start)`,
+  `H.resume`), the rest rejoin as the players they were (`hi`, `expect`). Keep the step count running on and the account
+  under `line(id)`, or a crown proven after a change of host stops verifying. Leaving from up top marks a player gone.
 - **Lockstep:** everybody runs the same world from the same steps, with a fingerprint every two
   seconds. **Every action the page takes goes through `act` in `index.html`** (dressing included),
   and **everything the rules change must be in `core.js`/`mobs.js` `save`/`load`**

@@ -2401,6 +2401,33 @@ going kinda crazy", so his prints stay yours alone):
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
   of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
 
+## When the host goes, somebody else hosts it (2026-12-11)
+
+Ric: "It's suppose to offer for someone else to host the game" (and 2026-12-02: "pause it immediately for everyone and
+then ask who wants to be host"). In `rules/multi.js` ("taking over") and `index.html` (`handover`). Nothing changed in
+the room service, so nothing needs deploying.
+
+- **The world stops.** When a guest's connection to the host goes (and the crown is not already out), the guest's page
+  stops playing (`M.role` is `"orphan"`; `advance` does nothing and actions are dropped) and a scrap says "The host is
+  gone." with **Host it** and **Leave**, and how long is left: 30 s (`ORPHAN`).
+- **The first to choose Host it hosts it.** He claims the next server's name (`next`: `c1x2y3` goes on as `c1x2y3-1`,
+  then `-2`), which the room service gives to whoever claims it first, and hosts his own copy of the world from the
+  step it had reached (`host(..., start)`), with the same title, prize and password. The old host leaves the world as a
+  lost connection does, so the crown he led passes to the first who aids (`H.resume`).
+- **Everybody else comes back as who they were.** Each page still waiting watches the list for that name and joins it,
+  saying which player it was (`hi`); the new host gives that player back, standing where he was (`expect`). A link that
+  says nothing for 3 s (`HELLO`) comes in as a new player. Anybody not back within 60 s (`WAIT`) is counted gone.
+- **Nobody in 30 s** and it is over, as it always was: back to the list, saying so.
+- **Steps run on unbroken**, and an account keeps its proof under the first server's name (`line`), so a crown carried
+  out after a change of host is still proven (rules/proof.js, `tools/check-claims.mjs`).
+- **A guest knows whose world it is**: the host's player number comes with `you` (`G.host`).
+- Also fixed with it: **leaving from up top** (`leave` on a player who is `out`) used to do nothing, so somebody who
+  went before going down still looked present, still led the prize and still counted towards the Borrowed's half; he
+  is now marked gone and the crown is told.
+
+`test/multi.test.mjs` takes a host and three guests through it (one hosts, one comes back, one never does, a stranger
+comes in new); it was also played through in three browser tabs against `kondrite/server/rooms.js`.
+
 ## The Borrowed takes nothing, and comes for half of you (2026-12-11)
 
 Ric: "Make it so the borrowed can't take anything and has a max of 5 things writing in the notebook and a max of 8

@@ -35,6 +35,9 @@
   const SPARE = 10, ROOM = 1100, GAP = 3000;
   /* A guest sees itself walk and look at once, not a round trip later: `AHEAD` is the most steps (a quarter of a
      second) it plays its own movement ahead of the host, on a copy of the world that is drawn from and never sent. */
+  /* Taking over a server whose host went: how long (steps) a new link may take to say who it was, and how long (steps)
+     the old server's players are waited for before they are counted gone. */
+  const HELLO = 3 * 120, WAIT = 60 * 120;
   const AHEAD = 30, POSE = ["x", "y", "look", "body", "vx", "vy", "wx", "wy", "speed", "walked", "gait", "steps", "up", "prone", "axis", "face", "idle"];
 
   /* What travels for one player's step, and what the rules are given from it. Rounded, because the host has to give
@@ -68,7 +71,9 @@
       cipher: (p, id, c, l) => world.crown && world.crown.cipher(p, id, +c, l), fit: p => world.crown && world.crown.fit(p), unfit: (p, id) => world.crown && world.crown.unfit(p, id),
       line: (p, id, x, y, q) => world.crown && world.crown.line(p, id, +x, +y, +q),
       // a connection lost is not a climb out: "gone" leaves the crown where he stood (crown.js `out`, 2026-12-09)
-      join: () => world.join(), leave: p => { if (p && !p.out) world.goUp(p, "gone"); }
+      // Up top already, he is only marked gone (2026-12-11: he was left looking present, leading the prize and counted
+      // by the Borrowed's half, mobs.js `latches`); the crown is told as for anybody gone.
+      join: () => world.join(), leave: p => { if (!p || p.gone) return; if (!p.out) world.goUp(p, "gone"); else { p.gone = true; if (world.crown) world.crown.out(p, "gone"); } }
     };
     DO.join.host = DO.leave.host = true; return DO;
   }
@@ -80,14 +85,27 @@
     world.tick(DT, all);
   }
 
+  /* The server a taken-over one goes on as (2026-12-11): the same name with the next number on (`c1x2y3-1`, `-2`…), so
+     everybody left behind knows where to look, and the room service gives it to whoever claims it first. `line`: the
+     first server's name, which an account keeps its proof under for the whole game (account.js `playing`). */
+  const line = id => String(id).replace(/-\d+$/, "");
+  const next = id => { const m = /^(.*)-(\d+)$/.exec(id); return m ? m[1] + "-" + (+m[2] + 1) : id + "-1"; };
+
   /* ---- the host: keeps the clock and the order ---- */
   /* `hooks.played(k, cmds, ins, h, save)`, after every step played on the real world, host or guest: what the step was
      and, every CHECK steps, the fingerprint and the save it was made from. The page's prize recorder (rules/proof.js)
      keeps these to prove a moment later. It must not change anything. */
-  function host(world, DO, send, hooks = {}) {
-    const H = { k: 0, links: new Set(), queue: [], inputs: [], recs: [], recent: [] };
-    /* `link` is whatever the wire calls one person; `send(link, msg, reliable)` gets it there. */
-    H.add = link => { link.pid = null; link.from = null; link.seq = new Map(); link.q = -1; link.used = -1; H.links.add(link); H.queue.push([-1, "join", [], link]); };
+  /* `start`: the step the world is at. A new server starts at 0; one taken over from a host who went (`page`, "taking
+     over") goes on from the step its world had reached, so the steps, the fingerprints and an account's proof of a prize
+     (rules/proof.js) run on unbroken across the change of host. */
+  function host(world, DO, send, hooks = {}, start = 0) {
+    const H = { k: start, links: new Set(), queue: [], inputs: [], recs: [], recent: [], expect: null, expectUntil: 0 };
+    /* `link` is whatever the wire calls one person; `send(link, msg, reliable)` gets it there.
+       Taking over (2026-12-11), the players of the old server are waited for (`expect`, their player numbers): each new
+       link waits a moment (`HELLO` steps) for its "hi", which says which of them it was, and is given that player back,
+       standing where he was. A link that says nothing, or names nobody expected, comes in as a new player. */
+    H.add = link => { link.pid = null; link.from = null; link.seq = new Map(); link.q = -1; link.used = -1; H.links.add(link);
+      if (H.expect && H.expect.size) { link.waiting = H.k; return; } H.queue.push([-1, "join", [], link]); };
     H.drop = link => { if (!H.links.delete(link)) return; if (link.pid != null) H.queue.push([link.pid, "leave", []]); };
     /* The host's own actions go in the same queue as everybody else's, so they happen at the same step everywhere. */
     H.act = (name, args, done) => H.queue.push([world.me.id, name, args || [], null, done]);
@@ -97,9 +115,15 @@
       if (m.t === "in" && link.pid != null && okIn(m.i)) { const q = Number.isInteger(m.q) ? m.q : null; if (q == null || q > link.q) { H.inputs[link.pid] = m.i; if (q != null) link.q = q; } }
       else if (m.t === "do" && link.pid != null && typeof m.n === "string" && DO[m.n] && !DO[m.n].host && Array.isArray(m.a) && m.a.length <= 3) H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
       else if (m.t === "sync") link.want = true;
+      else if (m.t === "hi" && link.waiting != null) { link.waiting = null;
+        if (Number.isInteger(m.pid) && H.expect && H.expect.has(m.pid) && world.players[m.pid] && !world.players[m.pid].gone) { H.expect.delete(m.pid); link.pid = m.pid; link.want = true; link.you = m.pid; }
+        else H.queue.push([-1, "join", [], link]); }
     };
     /* One step, with the host's own movement. */
     H.tick = mine => {
+      for (const l of H.links) if (l.waiting != null && H.k - l.waiting > HELLO) { l.waiting = null; H.queue.push([-1, "join", [], l]); }
+      // whoever of the old server has not come back by then has gone, as a lost connection (`leave`)
+      if (H.expect && H.k >= H.expectUntil) { for (const pid of H.expect) H.queue.push([pid, "leave", []]); H.expect = null; }
       const cmds = H.queue.splice(0), done = [];
       // somebody coming in, or asking for the world again, is given it as it stands before this step
       let snap = null; for (const l of H.links) if (l.want || cmds.some(c => c[3] === l && c[1] === "join")) { snap = snap || world.save(); l.want = false; l.snap = { k: H.k, save: snap }; l.from = H.k; }
@@ -131,11 +155,14 @@
         if (mine.length) { const f0 = H.k - H.recent.length + 1; let spare = records(H.recent, f0, l.from), k = H.k - spare.length + 1, text;
           while (spare.length > 1 && (text = JSON.stringify(spare)).length > ROOM) { spare = records(H.recent.slice(H.recent.length - spare.length + 1), H.k - spare.length + 2, l.from); k = H.k - spare.length + 1; }
           if (spare.length) send(l, { t: "f", k, r: spare, a }, false); }
-        if (l.you != null) { send(l, { t: "you", pid: l.you }, true); l.you = null; }
+        if (l.you != null) { send(l, { t: "you", pid: l.you, host: world.me.id }, true); l.you = null; }   // `host`: whose world it is, for taking over if he goes
         if (l.res) { for (const [s, v] of l.res) send(l, { t: "r", s, v }, true); l.res = null; }
       }
     };
     H.people = () => 1 + [...H.links].filter(l => l.pid != null).length;
+    /* Taking over: `pids` are the old server's other players, waited for (`expect`); `old` the host who went, who leaves
+       at once, as a lost connection does (the crown he led passes on: crown.js `out`). */
+    H.resume = (pids, old) => { H.expect = new Set(pids); H.expectUntil = H.k + WAIT; if (old != null && world.players[old] && !world.players[old].gone) H.queue.push([old, "leave", []]); };
     return H;
   }
 
@@ -148,7 +175,7 @@
     G.receive = m => {
       if (!m) return;
       if (m.t === "w") { if (m.i === 0) G.parts = []; G.parts[m.i] = m.d; if (G.parts.filter(x => x != null).length === m.n) { world.load(G.parts.join("")); G.parts = []; G.k = m.k; G.ready = true; G.ahead.clear(); G.ins = null; G.gapAt = 0; if (G.pid != null) world.me = world.players[G.pid]; if (hooks.loaded) hooks.loaded(m.k); } }
-      else if (m.t === "you") { G.pid = m.pid; G.pending = true; }
+      else if (m.t === "you") { G.pid = m.pid; G.pending = true; if (Number.isInteger(m.host)) G.host = m.host; }
       else if (m.t === "f" && Array.isArray(m.r) && Number.isInteger(m.k)) G.inbox.push(m);
       else if (m.t === "r") { const f = G.waiting.get(m.s); G.waiting.delete(m.s); if (f) f(m.v); }
     };
@@ -231,7 +258,7 @@
     /* The site account, when the page has one and somebody is signed in (catacombs/account.js, docs/ACCOUNTS.md): it
        records the steps to prove a prize's moments, and tags this player with the account (`sign`). Without it, or
        signed out, a server is exactly what it was. */
-    const account = (room, prize, act) => { const A = (typeof self !== "undefined" ? self : globalThis).CatacombsAccount; return A && A.playing ? A.playing({ world: o.world(), room, prize, act, say: o.say }) : {}; };
+    const account = (room, prize, act) => { const A = (typeof self !== "undefined" ? self : globalThis).CatacombsAccount; return A && A.playing ? A.playing({ world: o.world(), room: line(room), prize, act, say: o.say }) : {}; };   // `line`: one game across a change of host
 
     /* A clock that keeps going in a background tab (a page's own timers slow to once a second or worse there), so the
        server's world does not stop for everybody when its host looks at another tab. KONDRITE does the same. */
@@ -283,13 +310,15 @@
     /* Why a try went wrong, for the page to say and offer the way on: `pass` a wrong password, `full` the server filled,
        `lost` anything else on the way in. */
     const fail = (msg, code) => Object.assign(new Error(msg), { code });
-    async function join(s, password) {
+    /* `claim`: coming back into a server taken over from a host who went, as the player you were (`hi`, `H.resume`). */
+    async function join(s, password, claim) {
       if (M.role) return; M.look(false);
+      M.from = { id: s.id, title: s.title, prize: s.prize, pass: password || "" };   // where to look if this host goes
       try {
         await iceReady(); const w = o.world();
         const acct = account(s.id, s.prize || "crown", (n, a) => M.G && M.G.act(n, a));
         M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), { you: pid => { o.joined(pid); if (acct.you) acct.you(); }, drift: () => {}, played: acct.played, loaded: acct.loaded }); M.role = "guest";
-        const offer = await N.guest.offer({ onOpen: () => say("Connected. Waiting for the world…"), onMessage: m => { if (m && m.t === "v") { if (o.voice && Number.isInteger(m.f)) o.voice(m.f, m.d); return; } if (M.G) M.G.receive(m); }, onClose: () => gone("The server has gone.") });
+        const offer = await N.guest.offer({ onOpen: () => { say(claim == null ? "Connected. Waiting for the world…" : "Back in. Waiting for the world…"); N.guest.send({ t: "hi", pid: claim == null ? null : claim }, true); }, onMessage: m => { if (m && m.t === "v") { if (o.voice && Number.isInteger(m.f)) o.voice(m.f, m.d); return; } if (M.G) M.G.receive(m); }, onClose: () => { if (M.role !== "guest") return; if (M.G && M.G.ready && M.G.pid != null && !M.G.pending) orphan(); else gone("The server has gone."); } });
         const r = await post("/room/" + s.id + "/join", { offer, name: M.you, pass: password || "" }), d = await r.json(); if (!r.ok) throw d.error === "finished" ? fail(`“${s.title}” is already finished: the crown was lifted.`, "done") : d.error === "wrong password" ? fail("That isn't their password. Check with whoever made it.", "pass") : r.status === 429 ? fail("Too many wrong passwords. Wait a minute and try again.", "pass") : fail(d.error === "no such room" ? "That server has closed." : d.error || "That server didn't answer.", "lost");
         for (let i = 0; i < 20; i++) { await new Promise(f => setTimeout(f, 500)); if (M.role !== "guest") return; const p = await get("/room/" + s.id + "/join/" + d.id), g = await p.json(); if (g.answer) { await N.guest.take(g.answer); setTimeout(() => { if (M.role === "guest" && !(N.guest.link && N.guest.link.open)) gone("Found the server, but the two of you couldn't connect. A school, office or phone network usually blocks this: try another wifi."); }, N.grace || 15000); return; } if (!p.ok) throw fail(g.error || "That server went away.", "lost"); }
         /* nobody answered: a host turns away anybody past five, so look again at whether it filled up meanwhile */
@@ -299,12 +328,53 @@
     }
     M.join = join;
     function gone(why, code) { if (M.role !== "guest") return; const was = !!(M.G && M.G.pid != null); M.role = null; M.G = null; N.guest.close(); o.left(why, was ? "out" : code); }
-    M.leave = () => gone("You left the server.");
+    M.leave = () => { if (M.role === "orphan") { lost = null; M.role = null; if (o.orphan) o.orphan(null); return o.left("You left the server.", "out"); } gone("You left the server."); };
+
+    /* ---- taking over a server whose host went (Ric, 2026-12-11: "It's suppose to offer for someone else to host the
+       game"; and 2026-12-02: "pause it immediately for everyone and then ask who wants to be host"). Every guest already
+       holds the whole world, so when the host's connection goes, the world stops where it was for everybody (`orphan`:
+       nothing is played) and each is asked (`o.orphan`, the page's scrap) whether they will host it. The first to say yes
+       claims the next server's name (`next`: the room service gives a name to whoever claims it first), hosts his own
+       copy of the world from the step it had reached, and everybody else finds that name in the list and comes back into
+       it as the player they were (`join` with `claim`). Nobody within `ORPHAN` ms, and it is over, as it always was. A
+       crown already out needs no new host: its award is up, and the game ends with it. ---- */
+    const ORPHAN = 30000; let lost = null;
+    function orphan() {
+      const G = M.G, s = M.from, c = o.world().crown;
+      if (!s || (c && c.state && c.state.won)) return gone("The server has gone.");
+      M.role = "orphan"; M.G = null; N.guest.close();
+      lost = { s, to: next(s.id), pid: G.pid, host: G.host, k: G.k, until: Date.now() + ORPHAN, claiming: false };
+      if (o.orphan) o.orphan({ title: s.title, until: lost.until }); look4();
+    }
+    async function look4() {
+      while (M.role === "orphan" && lost) {
+        const L = lost;
+        if (Date.now() > L.until) { lost = null; M.role = null; if (o.orphan) o.orphan(null); return o.left(`The host of “${L.s.title}” went, and nobody took the server over.`, "out"); }
+        if (!L.claiming) { let r = null; try { r = ((await (await get("/rooms")).json()).rooms || []).find(x => x.id === L.to); } catch (e) {}
+          if (r && M.role === "orphan" && lost === L && !L.claiming) { lost = null; M.role = null; if (o.orphan) o.orphan(null); return join({ id: L.to, title: r.title || L.s.title, prize: L.s.prize }, L.s.pass, L.pid); } }
+        await new Promise(f => setTimeout(f, 1500));
+      }
+    }
+    /* Yes, I'll host it: true once this page is the server, false when somebody else got there first (the list finds
+       theirs in a moment) or it couldn't be claimed. */
+    M.takeOver = async () => {
+      if (M.role !== "orphan" || !lost || lost.claiming) return false; const L = lost; L.claiming = true;
+      try { await iceReady(); } catch (e) {}
+      const title = L.s.title, prize = L.s.prize || "crown"; let r = null;
+      try { r = await post("/room/" + L.to + "/host", { key: hostKey, name: M.you, title, pass: L.s.pass, mode: "catacombs", prize, players: 1, max: MAX, listed: true, done: over() }); } catch (e) {}
+      if (M.role !== "orphan" || lost !== L) return false;
+      if (!r || !r.ok) { L.claiming = false; return false; }
+      lost = null; room = L.to; pass = L.s.pass; M.title = title; M.prize = prize;
+      const w = o.world(); if (w.players[L.pid]) w.me = w.players[L.pid];
+      M.H = host(w, o.DO, (l, m, rel) => l.send(m, rel), account(room, prize, (n, a) => M.H && M.H.act(n, a)), L.k);
+      M.H.resume(w.players.filter(p => p && !p.gone && p.id !== L.pid && p.id !== L.host).map(p => p.id), L.host);
+      M.role = "host"; roomAt = performance.now(); if (o.orphan) o.orphan(null); o.changed(); hostBeat(); return true;
+    };
 
     /* ---- every frame (or every beat in a background tab) ---- */
-    M.tick = mine => M.H.tick(mine);
+    M.tick = mine => { if (M.H) M.H.tick(mine); };
     let counted = 0; M.flush = () => { if (!M.H) return; M.H.flush(); const n = M.H.people(); if (n !== counted) { counted = n; o.changed(); } };
-    M.act = (name, args, done) => (M.role === "host" ? M.H : M.G).act(name, args, done);
+    M.act = (name, args, done) => { if (M.role === "orphan") { if (done) done(null); return null; } return (M.role === "host" ? M.H : M.G).act(name, args, done); };   // nothing is done in a world that has stopped
     M.input = i => { if (M.G && M.G.pid != null) M.G.input(i, performance.now()); };
     M.pump = () => M.G ? M.G.pump(performance.now()) : 0;
     /* how a guest stands a moment ahead of the host, for drawing only (`G.predict`); `o.shadow` makes the copy */
@@ -331,5 +401,5 @@
     return M;   // a page closed without Close server leaves its room in the list for the 25 s the service keeps one
   }
 
-  return { host, guest, page, actions, pack, unpack, hash, step, DT, CHECK, POSE };
+  return { host, guest, page, actions, pack, unpack, hash, step, DT, CHECK, POSE, HELLO, WAIT, next };
 });
