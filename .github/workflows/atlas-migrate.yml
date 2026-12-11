@@ -70,7 +70,7 @@ jobs:
         run: |
           set -o pipefail
           npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --dry-run 2>&1 | tee out.txt
-          names=$(grep -oE '[0-9]{14}_[a-z0-9_]+' out.txt | sort -u | tr '\n' ' ')
+          names=$(grep -oE '[0-9]{14}_[a-z0-9_]+' out.txt | sort -u | tr '\n' ' ' || true)
           if [ -z "$names" ]; then names="none: the live database has every migration"; fi
           echo "::notice title=Migrations not yet run::$names"
           { echo "### Migrations the live database has not had yet"; echo; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
