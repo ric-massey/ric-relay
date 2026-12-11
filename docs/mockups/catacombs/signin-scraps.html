@@ -167,7 +167,7 @@ a.scrap{text-decoration:none;color:inherit}
 <!-- the page the fourth scrap opens: sign in, make an account, or a forgotten password; signed in, sign out -->
 <section class="page" id="page" hidden aria-label="Your account">
   <div class="screen">
-    <div class="head"><h1>Catacombs</h1><p>Your account, if you want one. You never need it to play.</p></div>
+    <div class="head"><h1>Catacombs</h1><p>Your ricmassey.com account, if you want one. You never need it to play.</p></div>
     <form class="scrap you drop" style="--i:0" id="card" data-paper='{"seed":151,"torn":"lb","margin":true,"crease":true}' novalidate>
       <span class="tape" style="--tx:10%;--tr:-9deg"></span><span class="tape" style="--tx:80%;--tr:7deg"></span>
       <div class="p">
@@ -307,18 +307,18 @@ function paintAcct() {
 }
 /* each of the page's ways: its heading, the words under it, the lines to fill, the big scrap, and the ways across */
 const PAGES = {
-  in: { h: "Sign in", s: "The same account as the rest of ricmassey.com. It keeps your settings, and any crown you carry out.",
+  in: { h: "Sign in", s: "With your ricmassey.com account: the same one for the whole site. It keeps your settings, and any crown you carry out.",
     lines: [["Email", "email", "email", "you@example.com"], ["Password", "password", "current-password", ""]], go: "Sign in →", also: [["make", "Make an account"], ["forgot", "Forgot your password?"]] },
-  make: { h: "Make an account", s: "Free, and only for keeping your settings and prizes. We send one email, to check it is yours.",
+  make: { h: "Make an account", s: "This makes an account on ricmassey.com, the site Catacombs is part of, so it works across the whole site. It is free, and here it keeps your settings and prizes. We send one email, to check it is yours.",
     lines: [["Your name", "text", "nickname", "what to call you"], ["Email", "email", "email", "you@example.com"], ["Password", "password", "new-password", "eight letters or more"]], go: "Make it →", also: [["in", "I have one: sign in"]] },
-  forgot: { h: "Forgot your password", s: "We'll email you a link to choose a new one.",
+  forgot: { h: "Forgot your password", s: "We'll email you a link to choose a new password for your ricmassey.com account.",
     lines: [["Email", "email", "email", "you@example.com"]], go: "Send the link →", also: [["in", "Back to signing in"]] },
-  out: { h: "", s: "Your settings and prizes are kept on your account, on any computer or phone you sign in on.", lines: [], go: "Sign out", also: [] },
+  out: { h: "", s: "Your settings and prizes are kept on your ricmassey.com account, on any computer or phone you sign in on.", lines: [], go: "Sign out", also: [] },
 };
 /* what the page says after a press (made up here; the game would ask the account service) */
 const AFTER = {
   in: () => { me = "Ric"; paintAcct(); front(); },
-  make: () => say("Check your email: there is a link in it to finish. Then sign in here.", true),
+  make: () => say("Check your email: there is a link in it to finish your ricmassey.com account. Then sign in here.", true),
   forgot: () => say("If that email has an account, the link is on its way.", true),
   out: () => { me = ""; paintAcct(); front(); },
 };
