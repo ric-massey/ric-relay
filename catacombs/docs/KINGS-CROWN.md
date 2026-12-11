@@ -108,6 +108,9 @@ my name."
 
 **Not shown since 2026-12-10**: whoever makes a server picks its prize, the host leads it and everybody who joins aids
 it (Ric: "When making the server. They should choose which item they are chasing"). The screen stays in `draw/crown.js`.
+Since 2026-12-11 leading *is* hosting (Ric: "In reality leading is a thing of the past it's just hosting and not
+hosting"): whoever takes a server over leads, and every accomplishment reaches everybody's notes, wherever they are
+("When someone accomplishes something everyone's notes get updated"). The menu below is the record of what was.
 
 **Settled** (2026-12-02): five players lead the five prizes and anybody else aids. Each prize shows who chose it; click
 the same prize to aid and your name goes under theirs. No two players lead the same prize. Ric (2026-12-03): "i click

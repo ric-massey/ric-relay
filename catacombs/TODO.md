@@ -118,6 +118,9 @@ Still open from it:
 
 - [x] **A lead who leaves the server leads the prize forever**: fixed 2026-12-11, a lost connection now hands the lead
   to the first who aids (`crown.out` calls `off`; `test/crown.test.mjs`).
+- [x] **Hosting is leading, and everybody's notes are updated** (Ric, 2026-12-11: "it's just hosting and not hosting.
+  When someone accomplishes something everyone's notes get updated"): the new host leads after a takeover; confession
+  lines, the decoded note and the lined map go to the whole team wherever they are. README, "Hosting is leading".
 - [x] **When the host leaves, somebody else is offered the server** (built 2026-12-11; Ric: "It's suppose to offer for
   someone else to host the game"): the world stops, a scrap offers Host it for 30 s, the first takes it over and the
   rest come back as who they were. README, "When the host goes, somebody else hosts it".

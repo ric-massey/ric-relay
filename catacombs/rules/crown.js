@@ -82,6 +82,9 @@
       if (was) off(p);
       if (how === "lead") { if (q.lead != null || !PRIZES.find(x => x.id === id).built) { if (was) back(p, was); return false; } q.lead = p.id; }
       else if (how === "aid") { if (q.lead == null) { if (was) back(p, was); return false; } q.aid.push(p.id); }
+      // whoever hosts leads (Ric, 2026-12-11: "Whoever is host is leading. In reality leading is a thing of the past it's
+      // just hosting and not hosting"): the one who takes a server over takes the lead, and whoever had it aids
+      else if (how === "host") { if (!PRIZES.find(x => x.id === id).built) { if (was) back(p, was); return false; } if (q.lead != null && q.lead !== p.id) q.aid.unshift(q.lead); q.lead = p.id; }
       else return false;
       w.events.push({ type: "prize", who: p.id, id, how }); return true;
     }
@@ -113,7 +116,7 @@
       // the lines the team has earned, in the order they were earned (Ric, 2026-12-09: "give them the confession lines too")
       for (const t of p.bag) if (t.what === "confession") for (const k of st.lines || []) if (!t.lines.includes(k)) t.lines.push(k);
       for (const f of st.found || []) { if (p.bag.some(t => t.id === f.id) || (f.what === "piece" && (hasMap || p.bag.some(t => t.what === "piece" && t.n === f.n)))) continue;
-        p.bag.push(f.what === "note" ? { ...f, typed: {}, done: false } : { ...f }); }
+        const t = f.what === "note" ? { ...f, typed: {}, done: false } : { ...f }; if (f.what === "note" && st.solved) solve(t); p.bag.push(t); }
     }
     /* One letter and one confession in a pack: a second confession's lines are written into the first, in order, and it
        goes (saves from before 2026-12-09 hold the duplicates `ready` made). A paper carried twice under one id goes too. */
@@ -190,9 +193,11 @@
       for (const q of w.players) if (near(q, 2, d.x, d.y, T.near)) w.events.push({ type: "dust", who: q.id, shake: true });
       return "set";
     }
-    /* a line on every confession carried by somebody near the place when it is solved (Part 6) */
-    function told(L, x, y, key, only) {
-      for (const q of w.players) { if (only ? q !== only : !near(q, L, x, y, T.near)) continue;
+    /* A line on every confession on the prize, wherever its owner is, when anybody solves a place (Part 6). Until
+       2026-12-11 only those near the place (or, for the note, the map and the chest, only the one who did it) got it;
+       Ric: "When someone accomplishes something everyone's notes get updated". */
+    function told(L, x, y, key) {
+      for (const q of w.players) { if (!q || on(q) !== "crown") continue;
         for (const t of q.bag) if (t.what === "confession" && !t.lines.includes(key)) { t.lines.push(key); w.events.push({ type: "confession", who: q.id, key }); } }
       if (!(st.lines = st.lines || []).includes(key)) st.lines.push(key);   // earned by the team, for whoever comes later (`handOn`)
     }
@@ -253,12 +258,15 @@
       // the dust shaken down off the vault onto everybody near enough to see it (draw/crown.js `dust`)
       for (const q of w.players) if (near(q, 1, f.mouth[0], f.mouth[1], T.near)) w.events.push({ type: "dust", who: q.id });
     }
+    /* a note filled in as decoded: what one decodes is decoded in everybody's (2026-12-11) */
+    function solve(t) { t.done = true; for (const c of NOTE.split("")) if (ABC.includes(c)) t.typed[st.a.key.indexOf(c)] = c; }
     /* Puzzle 2: a letter typed under one of the note's shapes. A shape is its cell in the grids (0 to 25). */
     function cipher(p, id, cell, letter) {
       const t = p && p.bag.find(q => q.id === id && q.what === "note"); if (!t || !(cell >= 0 && cell < 26)) return null; letter = String(letter || "").toUpperCase().slice(0, 1);
       if (letter && !ABC.includes(letter)) return null; if (letter) t.typed[cell] = letter; else delete t.typed[cell];
       const done = NOTE.split("").filter(c => ABC.includes(c)).every(c => t.typed[st.a.key.indexOf(c)] === c);
-      if (done && !t.done) { t.done = true; told(p.level, p.x, p.y, "note", p); w.events.push({ type: "decoded", who: p.id }); }
+      if (done && !t.done) { st.solved = true; for (const q of w.players) if (q && on(q) === "crown") for (const o of q.bag) if (o.what === "note") solve(o);
+        told(p.level, p.x, p.y, "note"); w.events.push({ type: "decoded", who: p.id }); }
       return st.a.key[cell] === letter;
     }
     /* Puzzle 5: the three pieces put together (their torn edges fit only one way: the page lets them snap), and taken
@@ -273,7 +281,7 @@
       p.bag = p.bag.filter(t => !k.includes(t)); if (!st.gmap) st.gmap = w.fresh("gmap").id;
       // the pieces are shared, so a teammate handed the map still holds his own three: fitting them only puts them away,
       // never a second map under the same id (2026-12-09)
-      if (!p.bag.some(t => t.what === "gmap")) w.pack(p, { id: st.gmap, what: "gmap", lined: false }); w.events.push({ type: "fitted", who: p.id }); return true;
+      if (!p.bag.some(t => t.what === "gmap")) w.pack(p, { id: st.gmap, what: "gmap", lined: !!st.lined }); w.events.push({ type: "fitted", who: p.id }); return true;
     }
     function unfit(p, id) {
       const k = p.bag.findIndex(t => t.id === id && t.what === "gmap"); if (k < 0) return false; p.bag.splice(k, 1);
@@ -285,7 +293,8 @@
     function line(p, id, x, y, q) {
       const t = p && p.bag.find(o => o.id === id && o.what === "gmap"), c = cut(); if (!t || !c) return false; if (t.lined) return true;
       if ((((q | 0) % 4) + 4) % 4 !== st.a.turn || Math.hypot(x - c.x, y - c.y) > T.fit) return false;
-      t.lined = true; told(p.level, p.x, p.y, "map", p); w.events.push({ type: "lined", who: p.id }); return true;
+      st.lined = true; for (const q of w.players) if (q) for (const o of q.bag) if (o.what === "gmap") o.lined = true;   // lined for everybody (2026-12-11)
+      told(p.level, p.x, p.y, "map"); w.events.push({ type: "lined", who: p.id }); return true;
     }
     /* The gravediggers' sheet: a square of floor 3 round the crypt, its crossing, and the turn it was drawn at. The tomb
        falls 6 to 12 m from the sheet's middle, the way the game's number says, so it is never on the corner where the
@@ -328,7 +337,7 @@
     function got(p, t) { if (t && t.what === "piece" && t.n === 3 && !st.piece3) { st.piece3 = true; stir(p); st.dens = { x: p.x, y: p.y }; }
       if (t && t.what === "gskull") st.gskull = true;
       if (t && FOUND.includes(t.what) && !(st.found = st.found || []).some(f => f.id === t.id)) { const f = { id: t.id, what: t.what }; if (t.n != null) f.n = t.n; if (t.skull) f.skull = true; st.found.push(f); }
-      if (t && t.what === "scrap") { if (!st.poem) st.poem = t.id; told(p.level, p.x, p.y, "chest", p); for (const q of w.players) poemTo(q); } }
+      if (t && t.what === "scrap") { if (!st.poem) st.poem = t.id; told(p.level, p.x, p.y, "chest"); for (const q of w.players) poemTo(q); } }
     /* a line of the confession in this game's names */
     /* the third man, whose skull it is (his first name drawn each game) */
     function dead() { const m = (st.a.men || [])[2]; return m ? `${m.name} ${m.sur}` : "The third man"; }
@@ -434,6 +443,9 @@
       // a save from before 2026-12-09: duplicate starting papers tidied, and a poem already taken out of the chest recorded,
       // under the id of a copy somebody holds or one that lies on the floor, so `poemTo` can hand it on
       for (const q of w.players) tidy(q);
+      // a save from before 2026-12-11: a note somebody decoded, or a map somebody lined, counts as the team's
+      if (!st.solved && w.players.some(q => q && q.bag.some(t => t.what === "note" && t.done))) st.solved = true;
+      if (!st.lined && w.players.some(q => q && q.bag.some(t => t.what === "gmap" && t.lined))) st.lined = true;
       // and the papers already found, from what the team carries (a piece already fitted into a map is not seen here)
       if (!st.lines) { st.lines = []; for (const q of w.players) for (const t of q.bag) if (t.what === "confession") for (const k of t.lines || []) if (!st.lines.includes(k)) st.lines.push(k); }
       if (!st.found) { st.found = []; for (const q of w.players) for (const t of q.bag) if (FOUND.includes(t.what) && !st.found.some(f => f.id === t.id)) { const f = { id: t.id, what: t.what }; if (t.n != null) f.n = t.n; if (t.skull) f.skull = true; st.found.push(f); } }

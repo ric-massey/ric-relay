@@ -105,6 +105,9 @@ ok(lines().join() === 'wall' && q.bag.find(t => t.what === 'confession').lines.j
 const note = p.bag.find(t => t.what === 'note');
 for (const c of cr.NOTE) if (cr.ABC.includes(c)) cr.cipher(p, note.id, a.key.indexOf(c), c);
 ok(note.done, 'the note decodes');
+{ const qn = q.bag.find(t => t.what === 'note'), qc = q.bag.find(t => t.what === 'confession').lines;
+  ok(qn && qn !== note && qn.done && cr.NOTE.split('').filter(c => cr.ABC.includes(c)).every(c => qn.typed[a.key.indexOf(c)] === c) && qc.includes('note'),
+    'and decodes in the aid\'s notebook too, with its line on his confession (Ric, 2026-12-11: "When someone accomplishes something everyone\'s notes get updated")'); }
 
 // Real loading, interrupted searching, and a full pack: neither quest item may disappear or refill.
 {
@@ -215,6 +218,7 @@ ok(!w.RULES.stack.includes('gskull') && !w.RULES.throw.loud.gskull, 'it is not o
 ok(cr.fit(p) && p.bag.some(t => t.what === 'gmap') && !p.bag.some(t => t.what === 'piece'), 'three pieces fit into the gravediggers\' map');
 const g = p.bag.find(t => t.what === 'gmap'), c = cr.cut();
 ok(!cr.line(p, g.id, c.x, c.y, c.turn + 1) && cr.line(p, g.id, c.x + 2, c.y, c.turn), 'the map lines up only the right way round');
+ok(w.players.every(o => o.bag.filter(t => t.what === 'gmap').every(t => t.lined)) && w.players.filter(o => cr.on(o) === 'crown').every(o => o.bag.find(t => t.what === 'confession').lines.includes('map')), 'lined for everybody, and the line on every confession, wherever they are');
 { const t = c.tomb, d = Math.hypot(t[0] - c.x, t[1] - c.y); ok(d >= 6 && d <= 12.01, `the tomb falls ${d.toFixed(1)} m from the sheet's middle, never on the corner where the pieces meet`); }
 // Ric, 2026-12-04: "i want the kings crown to be on level three"; the crypt is shut by a wall of skulls with one gone
 const l2 = w.levels[2];
@@ -290,7 +294,7 @@ ok(cr.state.won && cr.state.won.by === 0, 'carried out, it is won');
   ok(cr.prize(late, 'crown', 'aid') && cr.ready(late), 'a late teammate takes the crown as an aid');
   const of = k => late.bag.filter(t => t.what === k), lateNote = of('note')[0];
   ok(of('letter').length === 1 && of('confession').length === 1 && of('scrap').length === 1 && lateNote && [1, 2, 3].every(n => of('piece').filter(t => t.n === n).length === 1), 'he has his own letter and confession, the note, the poem and all three pieces, one of each');
-  ok(lateNote && !Object.keys(lateNote.typed).length && !lateNote.done && p.bag.find(t => t.what === 'note').done, 'his note is blank for his own cipher work, and nobody else\'s progress is touched');
+  ok(lateNote && lateNote.done && Object.keys(lateNote.typed).length === Object.keys(p.bag.find(t => t.what === 'note').typed).length && lateNote !== p.bag.find(t => t.what === 'note'), 'the note already decoded comes to him decoded, his own copy (2026-12-11: until then blank, for his own cipher work)');
   ok(of('piece').find(t => t.n === 3).skull && !late.bag.some(t => ['gskull', 'candle', 'crown'].includes(t.what)), 'only papers come: no skull, candle or crown');
   ok(!cr.ready(late) && of('note').length === 1 && of('piece').length === 3, 'and readying again gives nothing more');
   { const lead = p.bag.find(t => t.what === 'confession').lines, mine = of('confession')[0].lines, team = cr.state.lines;
@@ -467,5 +471,8 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   w.goUp(b, 'gone'); ok(P.lead === c.id && !P.aid.includes(b.id) && P.aid.includes(a.id) && b.gone === true, `a lead who loses his connection hands it on (now ${P.lead})`); }
 { const w = C.create(map, { above: true, game: 7 }), a = w.me, b = w.join(), P = w.crown.state.prizes.crown; P.lead = a.id; P.aid = [b.id];
   Multi.actions(w).leave(a); ok(a.gone === true && P.lead === b.id, 'and so does one who goes while still up top'); }
+{ const w = C.create(map, { above: true, game: 8 }), a = w.me, b = w.join(), c = w.join(), cr = w.crown, P = cr.state.prizes.crown;
+  cr.prize(a, 'crown', 'lead'); cr.prize(b, 'crown', 'aid'); cr.prize(c, 'crown', 'aid');
+  ok(cr.prize(c, 'crown', 'host') && P.lead === c.id && P.aid.join() === [a.id, b.id].join(), 'whoever hosts leads, and the one who led aids (Ric, 2026-12-11: "Whoever is host is leading")'); }
 
 if (bad) { console.error(bad, 'failed'); process.exit(1); }

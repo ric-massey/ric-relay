@@ -1617,7 +1617,7 @@ and the candle. So:
   into a team game"); only the third man's skull and the crown drop where they fall. **Somebody who takes the crown late is given every
   paper already found** (Ric, 2026-12-09: "give late joiners all the papers too"): `got` records the note, the pieces
   and the poem in `st.found` as they are first taken from a search, and `handOn` in `ready` gives the newcomer one of
-  each, the note blank for his own cipher work and the pieces left out if he already holds the gravediggers' map.
+  each, the note decoded if anybody has decoded it (blank until 2026-12-11, for his own cipher work) and the pieces left out if he already holds the gravediggers' map.
   Everybody already in the game had them shared at the time (`share`). No search is refilled. Their confession gets
   every line the team has earned too (`st.lines`, filled by `told`; Ric: "give them the confession lines too").
   **The Crown's papers cannot be dropped** (Ric, same day: "you shouldnt be able to drop those type of notes"):
@@ -2401,6 +2401,21 @@ going kinda crazy", so his prints stay yours alone):
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
   of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
 
+## Hosting is leading, and what one does, everybody has (2026-12-11)
+
+Ric: "Everyone who isn't host is aiding now since the host chooses the item. Whoever is host is leading. In reality
+leading is a thing of the past it's just hosting and not hosting. When someone accomplishes something everyone's notes
+get updated".
+
+- **Whoever hosts leads.** The host already led the prize he chose and everybody else aided; the rules still keep `lead`
+  and `aid` (saves and proofs read them), but `lead` is only ever the host now. A new `prize` move, `host`, makes a
+  player the lead and the one who led an aid: the new host does it when he takes a server over (`H.resume`). A guest
+  cannot ask for it (`H.receive` drops it).
+- **An accomplishment is everybody's.** Every line on the confession goes to everybody on the prize, wherever they are
+  (`told`); until now only those near the place got it, and only the one who did it for the note, the map and the
+  chest. The note decoded by one is decoded in everybody's notebook (`solve`, `st.solved`), and late joiners get it
+  decoded; the map lined by one is lined for everybody (`st.lined`). Old saves work it out from what the team carries.
+
 ## When the host goes, somebody else hosts it (2026-12-11)
 
 Ric: "It's suppose to offer for someone else to host the game" (and 2026-12-02: "pause it immediately for everyone and
@@ -2413,7 +2428,8 @@ the room service, so nothing needs deploying.
 - **The first to choose Host it hosts it.** He claims the next server's name (`next`: `c1x2y3` goes on as `c1x2y3-1`,
   then `-2`), which the room service gives to whoever claims it first, and hosts his own copy of the world from the
   step it had reached (`host(..., start)`), with the same title, prize and password. The old host leaves the world as a
-  lost connection does, so the crown he led passes to the first who aids (`H.resume`).
+  lost connection does, and the new host takes the lead of the prize he led (`H.resume` queues `prize` `host`): whoever
+  hosts leads.
 - **Everybody else comes back as who they were.** Each page still waiting watches the list for that name and joins it,
   saying which player it was (`hi`); the new host gives that player back, standing where he was (`expect`). A link that
   says nothing for 3 s (`HELLO`) comes in as a new player. Anybody not back within 60 s (`WAIT`) is counted gone.
@@ -2445,7 +2461,8 @@ things drawn on the map", and "make it so borrowed only latches onto 50% of the 
   down; a player whose connection went (`p.gone`, set by `goUp(p, "gone")`) does not, so a late joiner or somebody
   leaving can change who is which for visits still to come. It governs his five-minute arrival and the director's
   visits alike. `MOBS.borrowed.half` off brings him to everybody, for tests.
-- **A lead whose connection goes hands the lead on** (`crown.out` calls `off`): the first who aids takes it.
+- **A lead whose connection goes hands the lead on** (`crown.out` calls `off`): the first who aids takes it, until
+  somebody takes the server over and leads it as its host ("Hosting is leading", below).
 - **The areas you have been keep their names through a save**: `p.been` is a record, not an array, so the first-time
   notices no longer repeat after rejoining. An old save's array loads as an empty record.
 

@@ -113,7 +113,7 @@
       if (!m || !H.links.has(link)) return;
       // the fast channel does not keep order: an older movement arriving after a newer one is not taken
       if (m.t === "in" && link.pid != null && okIn(m.i)) { const q = Number.isInteger(m.q) ? m.q : null; if (q == null || q > link.q) { H.inputs[link.pid] = m.i; if (q != null) link.q = q; } }
-      else if (m.t === "do" && link.pid != null && typeof m.n === "string" && DO[m.n] && !DO[m.n].host && Array.isArray(m.a) && m.a.length <= 3) H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
+      else if (m.t === "do" && link.pid != null && typeof m.n === "string" && DO[m.n] && !DO[m.n].host && Array.isArray(m.a) && m.a.length <= 3 && !(m.n === "prize" && m.a[1] === "host")) H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
       else if (m.t === "sync") link.want = true;
       else if (m.t === "hi" && link.waiting != null) { link.waiting = null;
         if (Number.isInteger(m.pid) && H.expect && H.expect.has(m.pid) && world.players[m.pid] && !world.players[m.pid].gone) { H.expect.delete(m.pid); link.pid = m.pid; link.want = true; link.you = m.pid; }
@@ -162,7 +162,11 @@
     H.people = () => 1 + [...H.links].filter(l => l.pid != null).length;
     /* Taking over: `pids` are the old server's other players, waited for (`expect`); `old` the host who went, who leaves
        at once, as a lost connection does (the crown he led passes on: crown.js `out`). */
-    H.resume = (pids, old) => { H.expect = new Set(pids); H.expectUntil = H.k + WAIT; if (old != null && world.players[old] && !world.players[old].gone) H.queue.push([old, "leave", []]); };
+    // and the new host takes the prize the old one led: whoever hosts leads (Ric, 2026-12-11), not the first who aided
+    H.resume = (pids, old) => { H.expect = new Set(pids); H.expectUntil = H.k + WAIT; const c = world.crown;
+      const led = c && Object.keys(c.state.prizes).find(k => c.state.prizes[k].lead === old) || null;
+      if (old != null && world.players[old] && !world.players[old].gone) H.queue.push([old, "leave", []]);
+      if (led) H.queue.push([world.me.id, "prize", [led, "host"]]); };
     return H;
   }
 

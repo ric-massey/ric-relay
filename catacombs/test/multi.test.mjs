@@ -138,7 +138,9 @@ ok(g2.w.save() === hw.save(), 'and the one still there is still exactly the host
   ok(B.G.ready && B.G.pid === bPid && B.w.me === B.w.players[bPid] && B.w.save() === A.w.save(), `B comes back as player ${bPid}, his world exactly the new host's`);
   ok(stranger.G.ready && stranger.G.pid === n0 && A.w.players.length === n0 + 1, `somebody who says nothing comes in new, as player ${stranger.G.pid}`);
   ok(A.w.players[old].gone && A.w.players[old].out, 'the old host has left the world, as a lost connection does');
-  ok(A.w.crown.state.prizes.crown.lead === A.G.pid, `and the crown he led passed to A, who aided (lead ${A.w.crown.state.prizes.crown.lead})`);
+  ok(A.w.crown.state.prizes.crown.lead === A.G.pid && !A.w.crown.state.prizes.crown.aid.includes(A.G.pid), `and the crown he led is led by A, who hosts now (lead ${A.w.crown.state.prizes.crown.lead})`);
+  const before = A.w.crown.state.prizes.crown.lead; send(msg => NH.receive(B.link, msg), { t: 'do', n: 'prize', a: ['crown', 'host'], s: 1 }); run(NH, [B, stranger], 30);
+  ok(A.w.crown.state.prizes.crown.lead === before, 'a guest who asks to lead as the host is not listened to');
   ok(!A.w.players[Cg.G === null ? pids[2] : -1].gone, 'C, not back yet, is still waited for');
   run(NH, [B, stranger], Multi.WAIT);
   ok(A.w.players[pids[2]].gone && NH.expect === null && B.w.save() === A.w.save(), `C, not back within ${Multi.WAIT / 120} s, is counted gone, for everybody`);
