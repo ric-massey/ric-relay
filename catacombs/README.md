@@ -923,9 +923,10 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
   sins." The key and its prize wait on TODO 15.
 - **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. How he comes for you, and "I got you", since 2026-12-05: "The Borrowed comes for you". While your pack,
-  map or notebook is open (`paper`, sent by the page) or you are searching, he is in there with you: he snatches from
-  what you are searching, lays your batteries at your feet, draws on your map (`papers.scribble`) or writes in your
-  notebook (`papers.scrawl`). He lasts 15 to 30 minutes. Nothing keeps him away yet; `MOBS.borrowed.ward` is the place
+  map or notebook is open (`paper`, sent by the page), he draws on your map (`papers.scribble`) or writes in your
+  notebook (`papers.scrawl`), at most eight drawings and five lines a game (`draws`, `writes`, counted in `p.uneasy`).
+  **He takes nothing** (2026-12-11): he no longer snatches from a search or lays your batteries at your feet. **He latches
+  onto half the server** (`latches`): see "The Borrowed takes nothing, and comes for half of you". He lasts 15 to 30 minutes. Nothing keeps him away yet; `MOBS.borrowed.ward` is the place
   for it (Ric: "leave it open for when i get one").
 - **The wisp and the one who hums**: as they were.
 - **The Cata Guide**: `GUIDE` in `mobs.js`, a line for each of the cast; the Mare and the Borrowed have none yet.
@@ -2399,6 +2400,27 @@ going kinda crazy", so his prints stay yours alone):
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
   of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
+
+## The Borrowed takes nothing, and comes for half of you (2026-12-11)
+
+Ric: "Make it so the borrowed can't take anything and has a max of 5 things writing in the notebook and a max of 8
+things drawn on the map", and "make it so borrowed only latches onto 50% of the people logged in". All in `rules/mobs.js`.
+
+- **He takes nothing.** The search snatch and the batteries lifted out of the pack are gone (and core.js's `snatch` with
+  them). With the pack open or going through something he does nothing to you; his other pranks wait while you are busy,
+  as before.
+- **Five lines and eight drawings a game**, per player (`MOBS.borrowed.writes`, `draws`; `p.uneasy.wrote`, `drew`, saved
+  with the player). Past them, the notebook and the map are left alone.
+- **Half the server** (`latches`): one player alone always has him. Otherwise half, rounded down, are certain to, half,
+  rounded down, never will, and with an odd number the one left over is an even chance. Two: one and one. Three: one
+  certain, one never, one even. Four: two and two. Five: two certain, two never, one even. Who is which is a hash of the
+  game and the player's number, ranked by counting (no dice spent, no sort). Everybody on the server counts, up top or
+  down; a player whose connection went (`p.gone`, set by `goUp(p, "gone")`) does not, so a late joiner or somebody
+  leaving can change who is which for visits still to come. It governs his five-minute arrival and the director's
+  visits alike. `MOBS.borrowed.half` off brings him to everybody, for tests.
+- **A lead whose connection goes hands the lead on** (`crown.out` calls `off`): the first who aids takes it.
+- **The areas you have been keep their names through a save**: `p.been` is a record, not an array, so the first-time
+  notices no longer repeat after rejoining. An old save's array loads as an empty record.
 
 ## HORROR-2: a director for each player, the third man and the Court (2026-12-06)
 

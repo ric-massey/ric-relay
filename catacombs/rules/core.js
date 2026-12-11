@@ -223,7 +223,7 @@
       const p = { id: players.length, level: 0, x: entrances[0].x, y: entrances[0].y, look: 2.6, body: 2.6, vx: 0, vy: 0, wx: 1, wy: 0, speed: 0, lamp: true, walked: 0, gait: 0, steps: 0,
         squeeze: false, axis: 0, face: 0, up: 1, going: 0, went: false, ex: 0, ey: 0, idle: 0,
         out: !!opts.above, way: entrances[0].id, climb: 0, climbTo: 0, dead: 0, off: 0, dread: 0, deaths: 0,
-        hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: [true], search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
+        hp: 1, wind: 1, blown: false, breath: 0, bleed: 0, drip: 0, hit: 0, charge: 1, swap: 0, busy: false, pack: 0, read: 0, bag: [], mark: "arrow", crawl: false, prone: 0, climbDown: false, arm: null, loaded: 0, load: 0, down: 0, swing: 0, struck: false, found: false, been: {}, search: 0, into: null, use: null, hold: "torch", lit: true, dress: [0, 0, 0], name: "" };
       restock(p); players.push(p); return p;
     }
     const me = join();
@@ -235,7 +235,7 @@
       if (p.lost) { p.lost = false; restock(p); } if (mobs) mobs.enter(p); if (crown) crown.rejoined(p); events.push({ type: "in", who: p.id, at: id }); return true;
     }
     /* Back up into the air, or given up on. */
-    function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); events.push({ type: "out", who: p.id, how }); if (crown) crown.out(p, how); }
+    function goUp(p, how) { const t = held(p); if (t && t.lit) t.lit = false; Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 }); if (how === "gone") p.gone = true; events.push({ type: "out", who: p.id, how }); if (crown) crown.out(p, how); }   // `gone`: off the server for good (a rejoin is a new player); the Borrowed counts who is left (mobs.js `latches`)
     /* How strong his light is: steady, then failing over the last of the batteries. */
     /* A flashlight going flat does not flicker (Ric, 2026-11-30: "it should not go as far slowly and get
        dimmer"): over the last quarter of the batteries it fades smoothly, and its reach comes in with it,
@@ -1076,8 +1076,6 @@
       layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":l" + (made++), what: t.what, thing: t, level: L, x, y, a: rnd() * 6.283 }); trim(); },
       /* into the pack if there is room, else at his feet (the White Lady's token) */
       give: (p, what, more) => { if (room(p, what)) return pack(p, fresh(what, more || {})); lay(p, fresh(what, more || {})); return null; },
-      /* the Borrowed takes the first thing turned over in what he is going through, before he can (null if nothing) */
-      snatch: p => { const b = p.into ? box(p.into) : null; if (!b) return null; const k = b.slots.findIndex((t, i) => t && i < b.shown); if (k < 0) return null; const t = b.slots[k]; b.slots[k] = null; return t; },
       wound, armOf, cellOf,
       drop1: (L, x, y, what, more) => { dropped.push({ kind: "item", id: "d" + (made++) + ":m", what, thing: fresh(what, more), level: L, x, y, a: rnd() * 6.283 }); trim(); },
       /* the nearest way up from here, for a cataphile to point at: a way out on the top level, else a shaft going up */
@@ -1100,6 +1098,10 @@
       const s = JSON.parse(text); if (s.v !== 1) throw new Error("not a world this game can read");
       game = s.game; time = s.time; rs = s.rs; made = s.made; refillAt = s.refillAt; events.length = 0;
       s.players.forEach((q, i) => { if (players[i]) put(players[i], q); else players.push(q); }); players.length = s.players.length;
+      /* `been` is the areas a player has walked into, by name. It was an array once, and JSON keeps no names on an array, so
+         every load forgot them and each area's first notice came again after rejoining (bug found 2026-12-07; fixed
+         2026-12-11). An old save's array held nothing worth keeping. */
+      for (const q of players) if (q && (!q.been || Array.isArray(q.been))) q.been = {};
       fill(blood, s.blood); fill(prints, s.prints); fill(ripples, s.ripples); fill(marks, s.marks); fill(flying, s.flying); fill(dropped, s.dropped);
       put(thing, s.thing); put(wisp, s.wisp);
       taken.clear(); for (const k of s.taken) taken.add(k); searched.clear(); for (const k of s.searched) searched.add(k);

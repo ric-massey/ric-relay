@@ -40,4 +40,12 @@ for (let n = 0; n < 120 * 90; n++, k++) { drive(A, k); drive(B, k); if (n % 1200
 ok(same && A.save() === B.save(), same ? 'the loaded world goes on exactly as the original for a minute and a half' : `they drifted apart by ${at} s`);
 { const S = JSON.parse(A.save()), busy = Object.values(S.mobs.state).reduce((n, a) => n + a.length, 0);
   console.log(`  (by the end: ${S.blood.length} blood, ${S.prints.length} prints, ${S.marks.length} chalk marks, ${S.boxes.length} boxes opened, ${busy} of the cast about, the thing ${S.thing.mode})`); }
+/* The areas you have walked into keep their names through a save (bug found 2026-12-07, fixed 2026-12-11): `been`
+   was an array, JSON drops names on one, and each area's first notice came again after rejoining. An old save's
+   array loads as an empty record rather than breaking. */
+{ const w = C.create(map, { game: 5 }), p = w.me; p.been.old = true; p.been.bunker = true;
+  const t = C.create(map, { game: 5 }); t.load(w.save());
+  ok(!Array.isArray(t.me.been) && t.me.been.old === true && t.me.been.bunker === true, 'the areas you have been to keep their names through a save');
+  const S = JSON.parse(w.save()); S.players[0].been = [true]; const u = C.create(map, { game: 5 }); u.load(JSON.stringify(S));
+  ok(u.me.been && !Array.isArray(u.me.been), 'and an old save, with the array, loads as a record'); }
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

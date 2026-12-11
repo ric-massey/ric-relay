@@ -2358,8 +2358,6 @@ function frame(now) {
     else if (e.type === "mareshatters") say("It comes apart in the light.", 3);
     else if (e.type === "prank" && e.what === "draw") papers.scribble(e.seed);
     else if (e.type === "prank" && e.what === "notes") papers.scrawl(e.text);
-    else if (e.type === "prank" && e.what === "cells") { say("A set of batteries lifts out of your pack and drops at your feet.", 3.5); if (papers.showing === "pack") papers.fill(); buttons(); }
-    else if (e.type === "prank" && e.what === "snatch") { say("It's gone before you can take it.", 2.5); if (papers.showing === "search") papers.fill(); }
     // HORROR-2 2b: the red one's hand or face in your open pack, and the wisp's white
     else if (e.type === "redhand" || e.type === "redface") papers.redOne(e.type === "redhand" ? "hand" : "face");
     else if (e.type === "redtooth" && papers.showing === "pack") papers.fill();

@@ -79,12 +79,12 @@ first place cannot be missed, and the real ossuary gives it history to stand on.
 | **Denis Lenoir** | the second gravedigger | his mark: **a key** · his lock: the street plaque · *his first name changes each game* |
 | **Louis Fayet** | the third gravedigger | his mark: **a spade** · his lock: the cellar · *his first name changes each game* |
 
-**All three first names are drawn each game, and one of the three is the second of his name** (2026-12-04, Ric: "Make
+**All three first names are drawn each game, and one of the three is the second of his name, printed Jr.** (Ric changed II to Jr. on 2026-12-08, and the plaque to THE FIRST LETTER OF JR) (2026-12-04, Ric: "Make
 it so one of the names has II next to it. They are the 2nd in their lineage. And that's the letter you press"; asked
 which one, "Any of the three, by game"). The first names come from the plaque's letters, three different ones (**R**
 René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François), so Jacques and Louis are only this
-document's example names; the surnames and marks never change. The second page prints the one with **II** after his
-surname, e.g. *⚿ Nicolas Lenoir II*. Every line that names them (the note's name, the confession's lines, the scrap,
+document's example names; the surnames and marks never change. The second page prints the one with **Jr.** after his
+surname (it was **II** until 2026-12-08), e.g. *⚿ Nicolas Lenoir Jr.*. Every line that names them (the note's name, the confession's lines, the scrap,
 the cellar wall's initial) uses that game's names.
 | **Garnier's dying friend** | one of the gravediggers, who told Garnier where he wrote a note three months ago | Ric's revised opening, 2026-12-04; replaces the priest's confession story |
 | **The King** | *le Roi*, buried at the Innocents | **who he was** is never told the player (Ric, 2026-12-10: the last letter is three lines) |
@@ -172,7 +172,7 @@ the pack and can be read again there.
 
 > *Three of us, three pieces.*
 
-> ✝ Jacques Morel · ⚿ Denis Lenoir II · ⚒ Louis Fayet  *(this game's names; one of them has II)*
+> ✝ Jacques Morel · ⚿ Denis Lenoir Jr. · ⚒ Louis Fayet  *(this game's names; one of them has Jr.)*
 
 Below the names is **the full letter-to-symbol cipher key**, in this game's order (Part 4), printed in ink on the same page. It is available before choosing an entrance. Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please". The count, row and second man's name still change with the seed; the parenthesised blank in Ric's draft stands for that game's complete skull clue. The old faded address and priest attribution are gone; Garnier's first letter and pencilled map mark give the address.
 
@@ -281,14 +281,14 @@ It is the only plaque on that passage, so once you are on the right passage you 
 
 **The prompt:** **E · Look at the plaque**.
 
-#### Puzzle 3: the first letter of the 2nd (medium)
+#### Puzzle 3: the first letter of Jr (medium)
 
 The close-up: the plaque fills the screen. **Each letter is cut in a stone of its own, set in the wall, and pressing
 one pushes it in** (Ric, 2026-12-04: "The plaque needs designed a stone for each letter. So it looks like you push
-them in"). Cut in the wall under it: **THE FIRST LETTER OF THE 2ND**.
+them in"). Cut in the wall under it: **THE FIRST LETTER OF JR**.
 
-- **What it needs:** the words under the plaque, and the confession's names. The one with **II** is the 2nd of his
-  name; in this example **Denis** Lenoir II, so his letter is **D**. (Any of the three can be the one, by game.)
+- **What it needs:** the words under the plaque, and the confession's names. The one with **Jr.** is the second of his
+  name; in this example **Denis** Lenoir Jr., so his letter is **D** (only an example: the real answer is never D). (Any of the three can be the one, by game.)
 - **Right:** the D's stone goes in and stays in, stone grinds, and **sand and dust come down the screen** the way blood
   runs down it when you are hurt (Ric: "visible sand falling down the screen like the blood does. But have it be sand
   and dust particles"), about six seconds, on everybody within 12 m. **Nothing says what opened** (Ric: "It needs to
@@ -584,7 +584,7 @@ server gets the same, through the world's dice).
 | | This game (the example above) | What it is drawn from |
 |---|---|---|
 | **Which skull** | the 12th of the 3rd row | the confession says it: *by the dozen* (12), *a baker's dozen* (13), *by the score* (20) or *by the half-dozen* (6); *the first* to *the fifth row down*. Always *from the left* |
-| **The three first names, and which is II** | Jacques, Denis II, Louis (D) | three different letters of RUE D'ENFER: **R** René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François; and which of the three is the second of his name. Surnames and marks stay. Every line that names them changes with them |
+| **The three first names, and which is Jr.** | Jacques, Denis Jr., Louis (D) | three different letters of RUE D'ENFER: **R** René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François; and which of the three is the second of his name. Surnames and marks stay. Every line that names them changes with them |
 | **The cipher's key** | the standard grid (below) | the 26 letters laid into the grids in a different order. What the note says stays the same |
 | **The heap** | the end wall | one of the five |
 
@@ -630,13 +630,13 @@ For whoever builds it, every piece of text in one place, in order:
 
 1. The prize card (Screen 2).
 2. **Garnier's letter** (Screen 3).
-3. **The confession**: the skull line, *Three of us, three pieces*, the names with their marks, then the cipher key (Ric's order, 2026-12-04).
+3. **The confession**: the skull line, *Three of us, three pieces*, the names with their marks (one with Jr.), then the cipher key (Ric's order, 2026-12-04).
 4. The plaque at the Innocents' wall.
 5. Prompts: *Look at the wall* · *The bones settle.* · *It won't move.*
 6. Pack: *Map piece 1*, *Jacques's note*, and their lines.
 7. Confession line: *Jacques's wall: opened. A note in his marks. The cipher key is on this page.*
 8. The note decoded: *Rue d'Enfer, one floor down.* and its confession line.
-9. Floor 2's Rue d'Enfer plaque, each letter a stone, and under it *THE FIRST LETTER OF THE 2ND*. Prompts: *Look at the plaque* · *Incorrect.* Nothing at all for the right one.
+9. Floor 2's Rue d'Enfer plaque, each letter a stone, and under it *THE FIRST LETTER OF JR*. Prompts: *Look at the plaque* · *Incorrect.* Nothing at all for the right one.
 10. The chest behind the slab: *Map piece 2*, *The scrap*, *Candle stub*.
 11. The scrap: *Clothe a flame in what the fallen spilled. / Seek the forest’s colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.*
 12. Confession lines: *Denis's plaque: opened.* · *Denis's chest: "Clothe a flame in what the fallen spilled. …"*
@@ -688,8 +688,9 @@ man, and **the Borrowed**, who starts on floor 2 and follows you down from there
 anyone else is how frightening the Borrowed is (Ric: "The borrowed is scary. The red one is annoying … The Anjou
 isn't scary at all"). Two new ones are in, each with sound of its own and each on a part of this chain's ground that
 anybody can stray into: **the third man** (floor 2) and **the Court of Miracles** (floor 3), started by a
-director per person. The plan for all three is [HORROR-2.md](HORROR-2.md). None of this is built: the Borrowed still comes on his clock anywhere on
-floors 2 to 4.
+director per person. The plan for all three is [HORROR-2.md](HORROR-2.md), **built 2026-12-06** (README, "HORROR-2"). The Borrowed
+arrives five minutes into floor 2 and follows you down; since 2026-12-11 he latches onto only half the server and takes
+nothing (README, "The Borrowed takes nothing, and comes for half of you").
 
 ## Part 9. What has to be built
 

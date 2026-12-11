@@ -141,9 +141,15 @@ for (const keepLight of [false, true]) {
 /* ---- the Borrowed: walked through he is gone a while; in your papers he is in there with you ---- */
 { const { g, p, M, MB } = fresh(); ok(M.visitUneasy(p, 'borrowed'), 'the Borrowed follows you'); const m = M.state.borrowed[0];
   const prank = (paper, fix) => { Object.assign(p, { busy: !!paper && paper !== 'search', paper: paper === 'search' ? null : paper }); if (fix) fix(); m.busy = -1; m.prank = 1e9; g.take(); M.tick(1 / 60); return g.take().filter(e => e.type === 'prank'); };
-  const n0 = p.bag.length; g.stow(p, 'cells'); let ev = prank('pack'); ok(ev.some(e => e.what === 'batteries') || ev.length, `your pack open, he takes your batteries out and lays them at your feet (${ev.map(e => e.what).join(', ')})`);
+  // he takes nothing (Ric, 2026-12-11: "make it so the borrowed can't take anything")
+  g.stow(p, 'cells'); const bag0 = JSON.stringify(p.bag); let ev = prank('pack');
+  ok(!ev.length && JSON.stringify(p.bag) === bag0, 'your pack open, he takes nothing out of it');
+  ev = prank('search'); ok(!ev.length && JSON.stringify(p.bag) === bag0, 'going through something, he snatches nothing');
   ev = prank('map'); ok(ev.some(e => e.what === 'draw' && Number.isFinite(e.seed)), 'your map open, he draws on it');
   ev = prank('notes'); ok(ev.some(e => e.what === 'notes' && typeof e.text === 'string'), `your notebook open, he writes in it ("${ev[0] && ev[0].text}")`);
+  // at most five lines in the notebook and eight scribbles on the map a game (Ric, 2026-12-11)
+  { let draws = 1, writes = 1; for (let k = 0; k < 20; k++) { draws += prank('map').filter(e => e.what === 'draw').length; writes += prank('notes').filter(e => e.what === 'notes').length; }
+    ok(draws === MB.borrowed.draws && writes === MB.borrowed.writes && p.uneasy.drew === 8 && p.uneasy.wrote === 5, `and no more than ${MB.borrowed.draws} drawings and ${MB.borrowed.writes} lines a game (${draws}, ${writes})`); }
   // the arrow he chalks is in your coat's colour, though you have never chalked (2026-12-09: it was white till you had)
   { p.busy = false; p.paper = null; p.colour = '#7a3b2e'; const by = () => g.marks.filter(o => o.by === p.id); ok(!by().length, 'no mark of yours yet');
     for (let n = 0; n < 400 && !by().length; n++) { m.prank = -1; M.tick(1 / 60); } g.take();
@@ -186,7 +192,7 @@ for (const keepLight of [false, true]) {
   const slip = p.bag.find(t => t.what === 'slip'); ok(slip && typeof slip.text === 'string' && R.tucked.includes('slip') && R.kept.includes('slip'), `and in your pack, tucked in the notebook, a note: "${slip && slip.text}"`);
   ok(!M.visitUneasy(p, 'borrowed'), 'and he never comes for you again that game');
   // a friend: he can come for them; walking through him hides him a moment, and he goes on haunting them
-  const q = g.join ? g.join() : null;
+  const q = g.join ? g.join() : null; MB.borrowed.half = false;   // both of them, here: who he latches onto is tested below
   if (q) { Object.assign(q, { level: p.level, x: p.x, y: p.y, out: false, dead: 0, look: p.look, lamp: true, charge: 1, uneasy: { due: Infinity } }); ok(M.visitUneasy(q, 'borrowed'), 'he can still come for your friend');
     const n = M.state.borrowed.find(o => o.who === q.id); Object.assign(p, { x: n.x, y: n.y }); g.take(); M.tick(1 / 30); ok(M.state.borrowed.includes(n) && n.gone > g.time && g.take().some(e => e.type === 'borrowedgone'), `and you walking through him hides him from them for ${K.through} s, and he stays`);
     // paced, on a visit of his own: in the dark from the start, the run comes at halfway and not before, and "I got you" after it
@@ -194,7 +200,19 @@ for (const keepLight of [false, true]) {
       for (let t = 0; t < half + 240 && got == null; t += .5) { g.tick(.5, { look: p.look }); const ev = g.take(); if (n.ghost && ran == null) { ran = g.time - t0; from = Math.hypot(q.x - n.ghost.x, q.y - n.ghost.y); } if (ran == null && !(n.gone > g.time)) least = Math.min(least, Math.hypot(q.x - n.x, q.y - n.y)); if (ev.some(e => e.type === 'igotyou' && e.who === q.id)) got = g.time - t0; }
       ok(ran != null && Math.abs(ran - half) < 2 && from >= K.rush.from - .6 && got != null && got > ran, `placed close: his run comes at ${(ran / 60).toFixed(1)} min, halfway through his ${(2 * half / 60).toFixed(0)}, from ${from.toFixed(1)} m; "I got you" only after, at ${got && (got / 60).toFixed(1)} min`);
       p.out = false; } }
-  else ok(false, 'a second player can join'); K.vanish = vanish; }
+  else ok(false, 'a second player can join'); K.vanish = vanish; MB.borrowed.half = true; }
+
+/* ---- he latches onto half the server (Ric, 2026-12-11): one alone always; two, one; three, one certain, one never, one
+   even chance; four, two; five, two certain, two never, one even chance. Somebody gone does not count. ---- */
+{ const want = { 1: [1, 1], 2: [1, 1], 3: [1, 2], 4: [2, 2], 5: [2, 3] }; let fine = true, coin = 0, games = 0;
+  for (let game = 1; game <= 40; game++) { const g = C.create(map, { game }); const M = g.mobs; while (g.players.length < 5) g.join();
+    for (let n = 1; n <= 5; n++) { const on = g.players.slice(0, n); for (const q of g.players) q.gone = !on.includes(q);
+      const got = on.filter(q => M.latches(q)).length; if (got < want[n][0] || got > want[n][1]) fine = false; if (n === 3 || n === 5) { coin += got - want[n][0]; games++; } } }
+  ok(fine, 'one alone always; otherwise half certain, half never, and the odd one out a coin toss');
+  ok(coin / games > .3 && coin / games < .7, `the odd one out gets him about half the time (${(coin / games * 100).toFixed(0)}% of ${games})`);
+  const g = C.create(map, { game: 4 }), p = g.me, o = open(g, 1); g.join(); Object.assign(p, { level: 1, x: o.x, y: o.y, look: o.a, out: false, off: 60 });
+  const left = g.players.find(q => !g.mobs.latches(q)); ok(left && !g.mobs.visitUneasy(left, 'borrowed'), 'with two, the one he does not latch onto never has him');
+  g.players.find(q => q !== left).gone = true; ok(g.mobs.latches(left), 'and once the other has gone from the server, he does'); }
 
 /* ---- the Borrowed follows you from floor to floor, and only the first floor ends him (Ric, 2026-12-05: "Going up he
    should follow you unless you get to the first floor") ---- */

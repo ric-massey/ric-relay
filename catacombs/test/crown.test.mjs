@@ -461,4 +461,9 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   c8.fit(r); ok(count(s, 'gmap') === 1 && count(s, 'piece') === 3, 'one fits them: the others get the map and keep their pieces');
   ok(c8.fit(s) && count(s, 'gmap') === 1 && count(s, 'piece') === 0, `a teammate fitting his own puts the pieces away and still has one map (${count(s, 'gmap')})`); }
 
+/* A lead whose connection goes passes the lead to the first who aids (2026-12-11): he used to lead it forever. */
+{ const w = C.create(map, { game: 6 }), a = w.me, b = w.join(), c = w.join(); for (const q of [a, b, c]) q.out = false;
+  const P = w.crown.state.prizes.crown; P.lead = b.id; P.aid = [c.id, a.id];
+  w.goUp(b, 'gone'); ok(P.lead === c.id && !P.aid.includes(b.id) && P.aid.includes(a.id) && b.gone === true, `a lead who loses his connection hands it on (now ${P.lead})`); }
+
 if (bad) { console.error(bad, 'failed'); process.exit(1); }

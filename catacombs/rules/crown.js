@@ -400,6 +400,9 @@
     function rejoined(p) { if (st.left.includes(p.id)) st.left = st.left.filter(i => i !== p.id); }   // going in again: on the server after all
     function out(p, how) {
       if ((how === "gone" || how === "quit") && !st.won && !st.left.includes(p.id)) st.left.push(p.id);   // off the server before the crown came out
+      /* A lost connection passes the lead on to the first who aids, as stepping off does (`off`): until 2026-12-11 the
+         menu went on saying "Led by" somebody gone, nobody could take the lead, and the award listed him. */
+      if (how === "gone" && !st.won) off(p);
       if (how !== "left" && how !== "end") { const keep = []; for (const t of p.bag) if (STAY.includes(t.what)) w.lay(p, t); else keep.push(t); p.bag = keep; return; }
       if (on(p) === "crown" && how === "left" && !st.alive.includes(p.id)) st.alive.push(p.id);
       const k = p.bag.findIndex(t => t.what === "crown"); if (k < 0 || how !== "left" || st.won) return;

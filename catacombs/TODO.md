@@ -17,8 +17,8 @@ How to add one: a short line in plain words, then anything Ric said about it in 
   the lobby's `noRoom`), and wearing it (`draw/person2d.js` `worn`, the fourth number of `dress`), drawn as
   `docs/mockups/catacombs/crown.html`'s `drawnCrown` (Ric, 2026-12-11: "the one that claude just edited thats the crown i
   want to use for equiping it"). **Still open:** the room service's `done` needs `npx wrangler@latest deploy` before a live
-  list shows "finished" (until then the host still turns joins away); the crown is kept in this browser only
-  (`catacombs:crown`), since the accounts work is on the `catacombs-accounts` branch, not `main`;.
+  list shows "finished" (until then the host still turns joins away). The accounts work is on `main` (checked
+  2026-12-11), so a crown is kept on the account and only an account's crown is worn.
 
 - [x] **The complete screen** (Ric, 2026-12-10: "lets work on the rewards a complete screen when you get out with the
   crown"): three pages (Ric, same day: "the letter. then the crown almost all by itself. and then the list of all the
@@ -35,14 +35,14 @@ How to add one: a short line in plain words, then anything Ric said about it in 
   the speaking range? if so i think 40 m is good"). **And still on the server when it comes out** (Ric: "they have to be
   in the lobby when the crown is leaving"): near a lock and then gone, nothing. Nobody near any: the letter and a
   "Present" stamp, no crown. Needs `rules/crown.js` to record who was near each, saved.
-- [ ] **Nobody joins once the crown is lifted** (Ric, 2026-12-10: "you cant join once the [crown] is lifted it should just
+- [x] **Nobody joins once the crown is lifted** (built: `over` in multi.js, the room service's `done`, the lobby's `noRoom`; needs the deploy above) (Ric, 2026-12-10: "you cant join once the [crown] is lifted it should just
   say that it was already finished"): the server list shows it crossed out, "finished", like a full one
   (`docs/mockups/catacombs/servers-scraps.html`, `done`); the room service would need to carry it.
-- [ ] **Wear it** (Ric, 2026-12-10: "if they get the crown in th reward screen then they get to wear it on them. it will
+- [x] **Wear it** (built, and different from this line: it is `drawnCrown` from crown.html drawn at every angle, not the crown's picture made small; only an account's crown is worn, chosen under "Cosmetic items" on the page about you) (Ric, 2026-12-10: "if they get the crown in th reward screen then they get to wear it on them. it will
   be a new item they can wear in futire stuff"): on his head, the crown's own picture made small as the King wears it.
   **The shimmer**: "if they survived the entire time then the crown should always have a shimmer effect on even in
   game": never died that game, it shimmers everywhere; died once, still.
-- [ ] **Keeping it** (Ric, same day: "if they are not logged in it will say loggin or make an account to not loose your
+- [x] **Keeping it** (built: the award says "You received the crown as a cosmetic item!" and, signed out, offers Log in or make an account) (Ric, same day: "if they are not logged in it will say loggin or make an account to not loose your
   reward. (it should mention it saves ur data in browser and you doint need to make an account to enjoy the game.)") (then, the same day: "remove the dont need an account thing"):
   kept in the browser; signed in, on the site account, and then the screen says nothing about accounts (Ric: "if they
   are signed it it shouldnt say the whole login thing"). No wear-or-keep choice on the screen: it says "You received the
@@ -53,7 +53,7 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 - [x] **The book for the mobs, only the active ones, looking good and like the notebook** (Ric, 2026-12-09): a mockup
   running the game's own `draw/guide.js`, `docs/mockups/catacombs/guide.html`. README, "The Cata Guide, the monsters' half".
 - [x] **In the game** (Ric, 2026-12-10: "you can add it to the game"): a fourth book in the pack's sleeve, spine out right of the sketchbook, sliding out on a hover.
-- [ ] **Ask**: a key of its own to open it, the accounts and margin notes in Ric's words, and the items' half.
+- [x] **The Cata Guide is done** (Ric, 2026-12-11: "cata guide is done"). Was: a key of its own, the accounts and margin notes in Ric's words, and the items' half.
 
 ## The King left lying (2026-12-08)
 
@@ -74,11 +74,11 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 - [x] **Papers in the notebook, and Use / Drop / Inspect** (Ric, 2026-12-04): every paper is tucked in the notebook as a tab and takes no pack place; tabs drop down Read · Drop · Inspect, pack things drop down Use · Drop · Inspect (no Throw), and Inspect shows the thing up close over the pack. README, "Papers are tucked in the notebook".
 - [x] **No dragging into or out of the pack** (Ric, 2026-12-04: "This mechanic has been finicky"): a click takes from a search; Drop on the list puts things down; the weapon loop has the list too.
 - [x] **The Innocents slot is a gap in the skulls, not a chest; two wall torches; no rubbish at the wall** (Ric, 2026-12-04: "it needs its own design not a chest design", "Two torches either side", "Rubbish and trash is in the way of the innocents wall"). The slot shows no "That's everything" line (Ric: "I don't [want] the that's everything text"), and the torches stand just off the wall face with the flame where the light is: inside the rock they lit nothing.
-- [x] **The plaque made again** (Ric, 2026-12-04): a stone for each letter, pushed in; *THE FIRST LETTER OF THE 2ND* under it; the note only leads to the plaque; one of the three names (any, by game) has II and his initial is the answer; the right stone says nothing, and sand and dust run down the screen; behind the slab a room with a chest (map piece 2, the scrap, the candle) and bones to crawl under on to the cellar. Not yet: a sound of its own for the sand.
+- [x] **The plaque made again** (Ric, 2026-12-04): a stone for each letter, pushed in; *THE FIRST LETTER OF JR* under it (it said THE 2ND until 2026-12-08); the note only leads to the plaque; one of the three names (any, by game) has **Jr.** (was II) and his initial is the answer; the right stone says nothing, and sand and dust run down the screen; behind the slab a room with a chest (map piece 2, the scrap, the candle) and bones to crawl under on to the cellar. Not yet: a sound of its own for the sand.
 
 - [x] **The plaque is the wall** (2026-12-04, Ric: "I want it to look like the wall ... each stone gets a letter for the name", "Don't put letters on any cracks"): a rubble wall in the game's pixels, a stone per letter to press, the words under it a word to a stone; then the letters cut in pixels and the stones the walls' own tan (Ric: "Make the letter pixel art too and make it the same tan as the rest of the walls"). README, "The plaque is the wall itself".
 
-- [x] **The 2nd is never D** (2026-12-04, Ric: "Make it so the 2nd can never be the letter D. That's a cop out lol"): the man with II is drawn only from those whose letter is not D.
+- [x] **The 2nd is never D** (2026-12-04, Ric: "Make it so the 2nd can never be the letter D. That's a cop out lol"): the man with Jr. (II until 2026-12-08) is drawn only from those whose letter is not D.
 
 - [x] **Restore the original Innocents E prompt** (Ric, 2026-12-04): "E: look at the wall", original target, range and close-up; keep that wording after solving, with the requested searchable contents behind the solved wall.
 - [x] **Crown skull slot and paired papers** (Ric, 2026-12-04): ordinary timed search with clickable map piece and note, shared saved contents without duplication; remove the cipher description. Plain text paper choices appear above the backpack; the first opens left of it, the second hides it and takes its right-hand place. One close puts both away and returns to the backpack. Keep at most two open items, Jacques Francois type and existing paper styling (Ric clarified the sequence the same day).
@@ -93,11 +93,11 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 - [x] **Revise both opening letters and give the cipher key at the start** (2026-12-04): Ric's wording with spelling and punctuation corrected; the count clue, three pieces, names and seeded letter-to-symbol key share the second page. The skull niche gives its map piece and encoded note without opening the sketchbook. Ric: "instead of giving you the letter to symbol code when you solve the skulls give it to on this page in the beggining please".
 
-- [x] **Design the multiplayer King's Crown**: patched gold, five fleurs-de-lis and mismatched stolen jewels, shared by the prize card, pack, inspection and award; a matching coffin drawing. Ric: "The crown needs to be designed."
+- [x] **Design the multiplayer King's Crown** (replaced 2026-12-11 by Ric's ornate crown everywhere, `ornate-front.png` baked by `tools/bake-crown.py`; the fleurs-de-lis crown is gone): patched gold, five fleurs-de-lis and mismatched stolen jewels, shared by the prize card, pack, inspection and award; a matching coffin drawing. Ric: "The crown needs to be designed."
 - [x] **Fix the skull row clue and the plank-like wall**: clearly state 24 per row, number the skulls and rows, and keep the carried confession visible. The continuous front-facing skull-and-long-bone wall replaces separate skull icons, with transparent tap targets over 24 skulls per row; it scrolls on a phone. Later clarification: "I want it to actually look like a wall of skulls", then "Fit it to the game style. More pixelated"; the integrated art uses the skeleton scare's palette and coarse pixel shading. Ric: "it doesn’t tell you how many in the row. It draws a plank", "as if it was first person like the skeleton scare".
 - [x] **Replace the skull wall's minute rest**: three consecutive wrong guesses, shared and saved across players, play the skeleton scare and release three actual skeletons. The puzzle closes so nearby players can react. Correct guesses clear the count. Ric: "if you get it wrong 3 times in a row it does the skeleton jump scared and 3 skeletons jump out". README, "The King's Crown"; `test/crown.test.mjs` covers the trap and multiplayer/save parity.
 
-- [x] **Mark floor 1's entrances into floor 2**, blue rings like floors 2–4 (Ric, 2026-12-03). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching. Updated 2026-12-04: the key says "Red: up · Blue: down" and all blue centre dots are removed, as Ric requested.
+- [x] **Mark floor 1's entrances into floor 2**, blue rings like floors 2–4 (Ric, 2026-12-03; since 2026-12-10 there are five ways down, not nine). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching. Updated 2026-12-04: the key says "Red: up · Blue: down" and all blue centre dots are removed, as Ric requested.
 
 ## Bugs
 
@@ -116,21 +116,17 @@ Found by a second bug search on 2026-12-09. Two were fixed the same day and move
 a teammate fitting his shared pieces into a second map, and a dropped crown or skull pushed off the floor's 400).
 Still open from it:
 
-- [ ] *(Minor.)* **A lead who leaves the server leads the prize forever.** A lost connection never calls
-  `crown.off`, so the menu keeps saying "Led by" a player who is gone, nobody else can take the lead, and the
-  award lists them.
+- [x] **A lead who leaves the server leads the prize forever**: fixed 2026-12-11, a lost connection now hands the lead
+  to the first who aids (`crown.out` calls `off`; `test/crown.test.mjs`).
+- [ ] **When the host leaves, somebody else should be offered the server** (Ric, 2026-12-11: "It's suppose to offer for
+  someone else to host the game"; and 2026-12-02: "pause it immediately for everyone and then ask who wants to be
+  host"). Today a host who goes takes the server with him: every guest is told it's gone. Nothing hands it over.
 
-- The item below, "`test/walk.test.mjs` stops at the Seven", no longer happens: on 2026-12-09 the walk test ran
-  through the Seven's checks. Its only failure is the poison check.
+- [x] **`test/walk.test.mjs`**: the crash, the stale pack checks and the Seven are fixed, and Ric fixed the poison check (2026-12-11: "Poison bug I fixed already").
 
-- [ ] **`test/walk.test.mjs` crashes on `main`** (found 2026-12-08 while checking the stick and A/D change, and red without that change too): `TypeError: Cannot read properties of undefined (reading 'what')` in `take` (`pickUp`, `rules/core.js:872`), called from `walk.test.mjs:858`. The pick-up is handed something that is not there; whether the test or the rules is wrong is not yet known.
-  Seen again later on 2026-12-08 (during the cast redraw, which doesn't touch `rules/` or anything this test loads): it now runs to the end with seven `not ok`, all about the pack and the kit: poison and the kit, a used-up kit refilled, 12 places with a full pack, what didn't fit at the shaft's foot, topping up crosses and matches, the pack and flashlight left where he died.
-  **Mostly fixed 2026-12-09** (the tests were stale, not the rules): the flashlight test killed its player on floor 1, where the pack is kept on purpose, so nothing lay on the floor and the pick-up threw; it now dies on floor 2, a floor-1 retention check sits beside it, and a missing flashlight fails an assertion. The reentry checks expected free top-ups that 2026-12-06 removed; they now check no top-up on an ordinary trip and a full restock after a death on floor 2. Both blocks pass. **Still open:** "poison: green, then blood, then dead, and the kit does nothing" (La Voisin's block) fails, as it did before; not yet looked at. The full file was not run to its end on 2026-12-09.
-
-- [ ] **Area-entry notices repeat after loading a save** (found 2026-12-07 while checking arrival saves): `p.been` is an array but area names such as `old` are stored as named properties; JSON drops those properties. The cosmetic `first` event can repeat after rejoining. The new arrival timers use a plain object and are saved correctly.
+- [x] **Area-entry notices repeat after loading a save**: fixed 2026-12-11, `p.been` is a record now (`test/save.test.mjs`). (Found 2026-12-07 while checking arrival saves): `p.been` is an array but area names such as `old` are stored as named properties; JSON drops those properties. The cosmetic `first` event can repeat after rejoining. The new arrival timers use a plain object and are saved correctly.
 
 - [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.
-- [ ] **`test/walk.test.mjs` stops at the Seven** (line ~268, `m is not defined`), red since the Seven-wakes-only-to-a-foot change.
 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did
 just before. Fixed ones move to the README with the fix, and come off this list.
@@ -146,17 +142,12 @@ returns, so `sounds.js` lowpasses a sound with no straight way to it); **the Sev
 ball itself, 0.26 m); **the nests: 18 on floor 4 is right**, the test now takes it; **a dead body stands** (a dead
 player is drawn lying flat, `person2d.js`).
 
-- **`test/walk.test.mjs` is still red further down** (2026-12-06): the "going in again" pack checks (a used-up kit
-  refilled, what did not fit left at the foot of the shaft, tops up to 3 sets and 25 matches) and "dead, he leaves his
-  pack where he fell" fail, then the test crashes in `pickUp` (core.js 845, `o` undefined). Likely the 2026-12-06
-  "no gear duping by the surface or a first-floor death" change moved under them. Not looked into yet.
-
 - [x] **Crackling on headphones, and music ending abruptly** (2026-12-10, Ric: "it creates weird sounds with teh
       headphones like crackling", "one of the music sounds ends abruptly make it slowly go out"): sounds started and
       stopped dead mid-wave, loud stacks clipped, and the title music, the exit track and any interrupted floor song
       were cut instead of faded. Fixed in `sounds.js`; README, "Music". Still open: Bluetooth headphones go to
       phone-call quality while voice chat holds the microphone; Ric to say whether that is what he hears.
-- [ ] **The acolyte screams wrong** (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
+- [ ] **The acolyte screams wrong** (acolytes are switched off since 2026-12-07, `MOBS.acolyte.off`, so this can't be heard until they're back) (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
       super weird … the sound is all fucked up"). That is the acolyte (candles, never attacks). Find which cue played
       as a scream and why; check it in the listening room.
 - [ ] **The sound in general** (2026-12-02: "the sound needs alot of work", "sound is really pissing me off rn").
@@ -355,7 +346,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
      including the flashlight, **but never the map, the sketchbook, the notebook or the Cata Guide**. **What it took
      lies at the edge of where it is**, so a friend who sees can get your things back. (This replaces "two things" and
      "put on the floor above".)
-   - **The red one (37)**: **a hit makes him drop what he took**, and he runs. He cannot be killed.
+   - **The red one (37)**: **a hit makes him drop what he took**, and he runs. He cannot be killed. **Changed by HORROR-2 (2026-12-06): he cannot be hit at all** (`mobs.js` `struck`), takes one thing you aren't using and leaves a milk tooth.
    - **The wisp (27)**: **as it is.**
    - **The Borrowed (34)**, **reworked**: **he is you going crazy** (Ric: "he is there to mess with you lagh at you
      and make you feel like your not alone"). **He looks like another wanderer, a normal man, except that he follows
@@ -364,7 +355,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
      it open**; **goes through your pack while you are in it**, taking things out of bags before you can, and **lifting
      batteries out and setting them on the ground** so you see them go; **types notes in your notebook**; and still
      turns your chalk arrows and puts your light out. **For now nothing keeps him off you**; leave room for an item that will (Ric: "leave it open for when i get one"). Ric: "if you
-     think of more ways for him to mess with you thats great do them."
+     think of more ways for him to mess with you thats great do them." **Changed 2026-12-11** (Ric: "make it so the borrowed can't take anything"): he takes nothing, writes at most 5 lines and draws at most 8 times a game, and latches onto only half the server (README, "The Borrowed takes nothing, and comes for half of you").
    - **The one who hums (53)**: **as it is.**
    **The Cata Guide's lines** for the ones Ric did not word, drafted and taken with "build the entire thing"
    (2026-12-02): the buried man "He's in the walls. Keep moving, or keep him close."; the wax man "He moves only when
@@ -402,7 +393,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
    meeting: floor 2, 9.2 to 2.8 minutes; floor 3, 13.6 to 1.9; floor 4, 4.7 to 1.9. README, "Where they are".
    **Left, waiting on the map**: the ways to the prizes (multiplayer) and to your brother (single player), each in
    their own places, as ends of the routes (`ways` in `mobs.js` has the place for them).
-   **Next: a build-up before the confrontation (planned 2026-12-03, nothing of it built).** Ric: "It should have like 10
+   **Next: a build-up before the confrontation** (planned 2026-12-03). **There is one now** (Ric, 2026-12-11: "there is kinda a buildup"): HORROR-2's director, quiet then building, with signs before a start. The fuller plan below is not all built (shared area clocks, false signs, learning). Ric: "It should have like 10
    min to 15 min of buildup. You ran into an area. And now it has 15ish minutes till it actually confronts you." This
    replaces "walk in and it comes" for the four (the thing, the buried man, the swallower, the wax man). **The Seven do
    not count** (Ric: "The seven if you don't touch shouldn't count"): you only meet one if you touch it, so they are not
@@ -509,11 +500,11 @@ player run playable early, even with placeholder notes, and play it, so the rest
    so measure a long walk on a phone too, mobs loading in included.
 9. **Sound.** The stone footsteps first; then the listening-room pass, writing down each sound that is wrong, the
    acolyte's scream among them. Exit music is still undecided.
-10. **Signing in and saving.** Single player saves only with an account, so this comes before the stories need it:
+10. **Signing in and saving.** *(Multiplayer accounts built 2026-12-10, `docs/ACCOUNTS.md`: prizes and settings kept on the site account, prizes written only by the checker. Single player's save is still to come.)* Single player saves only with an account, so this comes before the stories need it:
     the sign-in page, and what a save holds. **Awards are only really received with an account**; someone could make
     their page look as if they had one, so look for a way to protect them a bit — not super important (Ric,
     2026-12-02).
-11. **Servers for many players.** About 25 to a server (research the number: how many the host's page and the room
+11. **Servers for many players.** *(Settled 2026-12-03: five to a server, host included, `MAX` in multi.js. Still open: the host leaving, under Bugs.)* About 25 to a server (research the number: how many the host's page and the room
     service can carry in lockstep). **When the host leaves, the server moves** (Ric, 2026-12-02: "pause it immediately
     for everyone and then ask who wants to be host"): in lockstep every player's page already holds the whole world,
     so a guest can take it over; the world stops for everybody, somebody says they will host, and the rest join them.
@@ -587,8 +578,8 @@ brother but the notes bring you to him. just pieces of paper you leave."
 Ric, 2026-12-02: "your going in for a goal … you choose one before you load into the game. and that paper is with you.
 they will always be in the same spots. some you may need keys to get to or have to get through certain bosses."
 
-- [ ] **Choosing a prize** before loading in. You start with its clue: a piece of paper saying where it could be.
-- [ ] **Somebody hired you** to bring it out: that is why you are going after any of them (Ric, 2026-12-02). Getting
+- [x] **Choosing a prize** before loading in (built: whoever makes the server picks it; the letter and confession are the clue). You start with its clue: a piece of paper saying where it could be.
+- [x] **Somebody hired you** to bring it out (Garnier, for the crown): that is why you are going after any of them (Ric, 2026-12-02). Getting
       out with it means taking it back to them.
 - [ ] **The prizes**, always in the same spots:
   - [x] **The King's Crown** (built 2026-12-03) — worth millions; searched for and never found; said to be buried with him.
@@ -607,10 +598,10 @@ they will always be in the same spots. some you may need keys to get to or have 
 - [ ] **A pass through each prize with Ric, one at a time** (Ric: "we will have to go through each individually"):
       where it is, its clue, whether it needs a key or a boss, and what it does when carried (the ledger's exits and
       safe rooms, for one).
-- [ ] Getting out with the prize is the win; dying with it drops it where you fall (DIRECTION.md).
-- [ ] **Each player picks their own prize, and no two the same** (Ric, 2026-12-02): the menu tells you what the others
+- [x] Getting out with the prize is the win; dying with it drops it where you fall (DIRECTION.md).
+- [x] ~~**Each player picks their own prize, and no two the same**~~ Changed 2026-12-10: a server is after one prize; the host leads, everybody else aids. Was: (Ric, 2026-12-02): the menu tells you what the others
       are going for. If somebody is going for the crown you cannot, but you can choose to **aid** him in getting it.
-- [ ] **The award**: whoever gets a prize out, and anybody who aided him, gets the award, **but it is only kept if you
+- [x] **The award** (built 2026-12-10/11: kept on the account, shown on the page about you as a cosmetic; the terminal doesn't show awards yet): whoever gets a prize out, and anybody who aided him, gets the award, **but it is only kept if you
       are signed in** — probably as an award on Ric's website (the site account). Not signed in, the game still looks
       like it gave you the prize, but the browser does not save it. The awards are shown somewhere in the terminal
       (Ric, 2026-12-02). **Future project:** the sign-in page needs working out first (Ric: "i need to figure out the
@@ -626,18 +617,15 @@ DIRECTION.md's "no maps of the bottom floors in single player".
 exits they do not show where you are except for on floor 1 … it make the puzzles worth it so the drawn map you have
 to line up with the real one"). This replaces finding each floor's map on the floor above.
 
-- [ ] Floor 1's map shows where you are (as it does now).
-- [ ] **Every floor's map is in the pack from the start.** Floors 2 to 4 show their tunnels and the ways in and out,
+- [x] Floor 1's map shows where you are (as it does now).
+- [x] **Every floor's map is in the pack from the start.** Floors 2 to 4 show their tunnels and the ways in and out,
       and never where you are. The inspectors' passages carry their street names (Ric, 2026-12-03: "i like the names").
-- [ ] ~~Floor 2's map is found somewhere on floor 1, floor 3's on floor 2, floor 4's on floor 3.~~ Replaced above.
-- [ ] **The lower maps (2 to 4) do not show where you are** (Ric, 2026-12-02). But a map can already carry marks:
-      in multiplayer, from other players who used it; in single player, marks left by your brother.
-- [ ] Some clues carry a piece of a map.
+- [x] ~~Floor 2's map is found somewhere on floor 1, floor 3's on floor 2, floor 4's on floor 3.~~ Replaced above.
+- [x] **The lower maps (2 to 4) do not show where you are** (Ric, 2026-12-02).
+- [x] Some clues carry a piece of a map (the crown's three pieces).
 - [x] **Every way down is numbered inside its ring**, the same number on the sheet above and below, 1 to 35 west to east (Ric, 2026-12-09: "The tunnels need numbered"). README, "Every way down is numbered".
 - [x] **Five ways down to floor 2, seven to floor 3, three to floor 4**, way number 1 removed, the rest spread out (Ric, 2026-12-10). Now numbered 1 to 15. README, "Five ways down to floor 2".
-- [ ] **Pencil marks on maps**, and they stay on the map: "if you die or give your map to someone else they need to
-      see it". So a map can be handed over and dropped, marks and all, and marks are the same for every player
-      (through `act`).
+- ~~**Pencil marks handed over with a map**~~ Removed 2026-12-11 (Ric: "map is yours never anyone else's"). Your pencil marks are your own and never go to anybody else.
 
 ### 4. Items, weapons and what you get
 
@@ -654,7 +642,7 @@ to line up with the real one"). This replaces finding each floor's map on the fl
 - [ ] **Polish holding things, moving them to your hand and using them** (Ric, 2026-12-02).
 - [ ] **The Russian roulette table's winnings: the cross, and the gun with 2 bullets. A bullet does 75 damage.**
       (The table is the parked spiritists' table in README, "Later: the spiritists' table in first person".)
-- [ ] **Chalk: 50 marks per stick** (Ric: "chalk needs to have a draw limit of 50 shapes"; "50 per stick"). A
+- [ ] **Chalk: 50 marks per stick** (not built: a stick never runs out today) (Ric: "chalk needs to have a draw limit of 50 shapes"; "50 per stick"). A
       stick is used up after 50.
 
 ### 5. Every monster, gone through one by one
@@ -672,7 +660,7 @@ they effect the stories and what they can do how they attack everything. most ar
 
 ### 6. Stamina
 
-- [ ] **A stamina meter** (Ric: "there needs to be stamina"). Sprinting spends it; walking or standing gets it back.
+- [x] **A stamina meter** (built 2026-12-03; README, "Stamina, dying, and the eraser") (Ric: "there needs to be stamina"). Sprinting spends it; walking or standing gets it back.
       **Only sprinting spends it** (Ric, 2026-12-02). Keep the rule that you
       can always outrun a cataphile ("never faster than 85% of the fastest you can run right now" already reads
       your current speed, so it will follow stamina).
@@ -685,8 +673,7 @@ they effect the stories and what they can do how they attack everything. most ar
 
 ### 8. Still from DIRECTION.md
 
-- [ ] More kinds of place on floor 2: wells and the footbath, sewer and aqueduct, cataphile rooms, collapses.
-- [ ] Freeze the map: write floor 2 down as data and edit it by hand (today `ground.js` digs it from `GROUND`).
+- [x] ~~More kinds of place on floor 2~~ and ~~freezing the map~~: Ric, 2026-12-11: "Floors are also good."
 - [ ] The collection and achievements, in the browser first, then with an account.
 
 ### Also open

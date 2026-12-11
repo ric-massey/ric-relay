@@ -8,6 +8,7 @@ const C = require('../rules/core.js'), map = require('../map/map-data.js');
 
 function at(L) {
   const g = C.create(map, { calm: true, game: 4 }), p = g.me, l = g.levels[L];
+  g.mobs.MOBS.borrowed.half = false;   // the timers for everybody here; who he latches onto is monsters.test.mjs's
   const f = l.Q.crown().find(f => f.n === (L === 1 ? 1 : 4)); let spot;
   for (let r = 1; r < 15 && !spot; r += .5) for (let a = 0; a < 6.28 && !spot; a += .3) {
     const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;

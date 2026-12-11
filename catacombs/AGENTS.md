@@ -133,6 +133,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   (`slip`) and never again for that player that game (`p.uneasy.got`); the light goes out 1.3 s,
   **never a face**. He follows between floors 2–4; only floor 1 or time ends a visit. **He is never
   sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.
+  **He takes nothing** (Ric, 2026-12-11): no snatching, no batteries out of the pack; he writes in the notebook at most
+  five times and draws on the map at most eight a game (`writes`, `draws`, in `p.uneasy`). **He latches onto half the
+  server** (`latches`): alone, always; otherwise half certain, half never, an odd one out an even chance, by hash of the
+  game and player, never dice. Players gone from the server (`p.gone`) don't count.
 - The thing follows before it hunts (`tickFollow`). A hunt ends within one minute of finding the player, and a retreat
   caused by light ends even when the beam moves or the Thing cannot get out of it (2026-12-07, Ric reported a hunt that kept going on floor 3).
   Each close-up shows once per player (`p.faces`)
@@ -172,7 +176,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **The skull wall is one continuous wall of skulls** (`draw/skull-wall.webp`); never separate icons.
   Three wrong in a row raises three wall dead (`wall.wrong`); no lockout.
 - **The plaque:** no lock; first two wrong letters say "Incorrect." and nothing happens, the third brings the buried man (2026-12-06) (`plaque.wrong`). Stones
-  drawn in pixels, never a letter on a joint (`rubble`). The answer's initial is never D, and every
+  drawn in pixels, never a letter on a joint (`rubble`). The answer is the first initial of the man printed with **Jr.** (Ric, 2026-12-08; the plaque reads THE FIRST LETTER OF JR; it was II and THE 2ND), never D, and every
   line naming the gravediggers goes through `said`. **No text on the right stone, no
   press-which-letter words in the note.** `plaque.box` is never refilled.
 - **The cellar:** no words in the wall. The third man's prints show only under a lit red candle;

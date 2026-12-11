@@ -146,7 +146,7 @@
     /* Reworked with Ric, 2026-12-02: 15 to 30 minutes; walked through, he is not there for `through` s; `ward` is the
        item that will keep him off, when there is one (Ric: "leave it open for when i get one"). `busy` s between his
        pranks while the pack, the map or the notebook is open. */
-    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, speed: 4.5, after: 6 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], through: 4, blind: 1.3, ward: null },
+    borrowed: { life: [15 * 60, 30 * 60], start: 14, vanish: .25, flicker: 2, rush: { from: 6, speed: 4.5, after: 6 }, creep: .1, dark: .3, got: .8, flee: 1.2, cornered: 3, friend: .45, fast: 3, catch: .5, prank: [90, 200], busy: [8, 20], writes: 5, draws: 8, half: true, through: 4, blind: 1.3, ward: null },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: .34, quiet: 60 },
@@ -1322,6 +1322,7 @@
       if (a.L !== p.level) { a.L = p.level; a.at = t; a.signed = null; }
       const k = p.level === 1 ? "borrowed" : p.level === 2 ? "red" : null;
       if (!k || a.done[k] || holding(p) || p.climb) return;
+      if (k === "borrowed" && !latches(p)) return;   // not one he latches onto (above `borrowed`)
       if ((k === "borrowed" && ((p.uneasy && p.uneasy.got) || state.borrowed.some(m => m.who === p.id))) ||
           (k === "red" && state.reds.some(m => m.who === p.id))) { a.done[k] = true; return; }
       // Keep the ordinary warning before an arrival, without letting quiet time or company delay its five minutes.
@@ -1391,7 +1392,7 @@
         const can = [];
         if (g === "third" && d.ends.third < K.ends && ok("third")) can.push("third", "third", "third");
         if (g === "court" && d.ends.court < K.ends && !crownTaken() && ok("court")) can.push("court", "court", "court");
-        if (p.level === 1 && introReady(p, "borrowed") && !(p.uneasy && p.uneasy.got) && ok("borrowed")) can.push("borrowed");
+        if (p.level === 1 && introReady(p, "borrowed") && !(p.uneasy && p.uneasy.got) && latches(p) && ok("borrowed")) can.push("borrowed");
         for (const k of ["red", "wisp"]) if (introReady(p, k) && ok(k) && (d.ends[k] || 0) < K.ends) can.push(k);
         if (!can.length) continue;
         const k = can[Math.floor(die(p, 6) * can.length)];
@@ -1711,9 +1712,9 @@
 
     /* ---- the Borrowed (34), reworked with Ric, 2026-12-02: "he is you going crazy". Another wanderer, a normal man by
        the look of him, except that he follows you, and only you see him. He cannot be hit. He never hurts you. For 15 to
-       30 minutes he messes with you: while the map is open he draws on it; while you are going through something he
-       takes what turns up before you can; while the pack is open he lifts a set of batteries out and puts it on the
-       ground; while the notebook is open he writes in it; and otherwise he turns your chalk arrows round, chalks one of
+       30 minutes he messes with you: while the map is open he draws on it (eight times a game at most); while the notebook is open he writes in it (five
+       times at most). He takes nothing: since 2026-12-11 he no longer snatches from a search or lifts batteries out of the
+       pack; and otherwise he turns your chalk arrows round, chalks one of
        his own in your colour, and puts your light out. Nothing keeps him off yet (`ward`, for when something does). The
        page does what he does to the map and the notebook, from the events; the rest is here.
        How he comes for you (2026-12-05, Ric: "we need to creeper him up a lot"; docs/HORROR.md, "The Borrowed"): he starts
@@ -1726,7 +1727,21 @@
     const SCRAWL = ["you are not alone", "turn around", "it's me", "I was here first", "why are you still down here", "left. no. right.", "count your batteries", "you wrote this", "he can hear you", "don't look behind you", "ha ha ha ha ha", "I like your light", "you missed a turn", "we've been here before"];
     /* The note he leaves in your pack when he has got you (2026-12-05, Ric: "Maybe it's a note that says I got you. With a
        sound of him putting it in your backpack"; the sound is sounds.js's, on `igotyou`). */
-    function borrowed(p) { if (p.uneasy && p.uneasy.got) return false; const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.start, l.ray(p.x, p.y, a, MOBS.borrowed.start + 1) - .4); if (d < 2) return false;
+    /* He latches onto half the people on the server, never all of them (Ric, 2026-12-11: "make it so borrowed only latches
+       onto 50% of the people logged in"). One alone always has him. Otherwise half (rounded down) are certain to, half
+       (rounded down) never will, and with an odd number the one left over is a coin toss: two, one of each; three, one
+       certain, one never, one even chance; four, two and two; five, two certain, two never, one even chance. Who is which
+       comes from the game and the player's number alone (`h32`, no dice spent), ranked by counting rather than sorting
+       (never sort by dice in rules/). Everybody on the server counts, up top or down below; somebody whose connection
+       went (`p.gone`) does not. A late joiner can change who is which, for the visits still to come. */
+    function latches(p) {
+      const on = w.players.filter(q => q && !q.gone), n = on.length; if (!MOBS.borrowed.half || n <= 1) return true;   // `half` off: everybody (tests)
+      const v = q => w.h32(q.id + 1, w.game * 7 + 3, 9343), mine = v(p);
+      const rank = on.filter(q => q !== p && (v(q) < mine || (v(q) === mine && q.id < p.id))).length, half = Math.floor(n / 2);
+      if (rank < half) return true; if (rank >= n - half) return false;
+      return w.h32(p.id + 1, w.game * 11 + 5, 9344) < .5;
+    }
+    function borrowed(p) { if (p.uneasy && p.uneasy.got) return false; if (!latches(p)) return false; const a = p.look + Math.PI, l = w.levels[p.level], d = Math.min(MOBS.borrowed.start, l.ray(p.x, p.y, a, MOBS.borrowed.start + 1) - .4); if (d < 2) return false;
       state.borrowed.push({ who: p.id, level: p.level, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, keep: d, born: w.now(), until: w.now() + span(MOBS.borrowed.life), prank: w.now() + span(MOBS.borrowed.prank), busy: w.now() + span(MOBS.borrowed.busy), path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: Math.floor(w.rnd() * 4) }); return true; }
     const warded = p => !!MOBS.borrowed.ward && p.bag.some(t => t.what === MOBS.borrowed.ward);
     // a step straight back from somebody, or as near straight back as the walls allow; null when there is nowhere to go
@@ -1788,10 +1803,13 @@
         // in the papers, or going through something: he is in there with you
         const paper = p.into ? "search" : p.busy ? p.paper : null;
         if (paper && w.now() > m.busy) { m.busy = w.now() + span(K.busy);
-          if (paper === "search") { const t = w.snatch(p); if (t) { const a = w.rnd() * 6.283, xy = w.settle(l, p.x + Math.cos(a) * 1.2, p.y + Math.sin(a) * 1.2, .06) || [p.x, p.y]; w.layAt(p.level, xy[0], xy[1], t); events.push({ type: "prank", who: p.id, what: "snatch", got: t.what }); } }
-          else if (paper === "pack") { const t = p.bag.find(o => o.what === "cells"); if (t) { p.bag.splice(p.bag.indexOf(t), 1); const a = p.look + (w.rnd() - .5) * 1.4, xy = w.settle(l, p.x + Math.cos(a) * .45, p.y + Math.sin(a) * .45, .06) || [p.x, p.y]; w.layAt(p.level, xy[0], xy[1], t); events.push({ type: "prank", who: p.id, what: "cells" }); } }
-          else if (paper === "map") events.push({ type: "prank", who: p.id, what: "draw", seed: Math.floor(w.rnd() * 1e9) });
-          else if (paper === "notes") events.push({ type: "prank", who: p.id, what: "notes", text: SCRAWL[Math.floor(w.rnd() * SCRAWL.length)] });
+          /* He takes nothing (Ric, 2026-12-11: "make it so the borrowed can't take anything"): no snatching from a search,
+             no batteries lifted out of the pack. What he does is write and draw, and only so much a game, kept with the
+             player (`p.uneasy`, saved): five lines in the notebook (`writes`) and eight scribbles on the map (`draws`), Ric:
+             "a max of 5 things writing in the notebook and a max of 8 things drawn on the map". */
+          const u = p.uneasy || (p.uneasy = {});
+          if (paper === "map" && (u.drew || 0) < K.draws) { u.drew = (u.drew || 0) + 1; events.push({ type: "prank", who: p.id, what: "draw", seed: Math.floor(w.rnd() * 1e9) }); }
+          else if (paper === "notes" && (u.wrote || 0) < K.writes) { u.wrote = (u.wrote || 0) + 1; events.push({ type: "prank", who: p.id, what: "notes", text: SCRAWL[Math.floor(w.rnd() * SCRAWL.length)] }); }
           continue; }
         if (w.now() > m.prank) { m.prank = w.now() + span(K.prank); const r = w.rnd();
           const mine = w.marks.filter(o => o.by === p.id && o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < 40 && o.kind === "arrow");
@@ -2127,7 +2145,7 @@
     /* The visitors that touch the ground for somebody walking: wax a man melted into, and the swallower's patch. */
     // the Borrowed within r of p and unlit: what makes p's light falter as it goes on (core.js `toggle`)
     const lurking = (p, r) => state.borrowed.some(m => m.who === p.id && !(m.gone > w.now()) && Math.hypot(m.x - p.x, m.y - p.y) < r);
-    return { lurking, soon, forget, rise, king, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : k === "third" ? third(p) : k === "court" ? court(p) : borrowed(p), directorOf, onThird, onCourt, sendAway, slumps: tickSlumps, struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
+    return { latches, lurking, soon, forget, rise, king, burst, stir, GUIDE, dance, singers, noteAt, unride, save, load, dial, going, phoneBy, cataBy, speak, choose, humsAt, visitUneasy: (p, k) => k === "red" ? red(p) : k === "wisp" ? wisp(p) : k === "third" ? third(p) : k === "court" ? court(p) : borrowed(p), directorOf, onThird, onCourt, sendAway, slumps: tickSlumps, struggle, MOBS, state, tick, scared, free, enter, landed, lights, after, can, clock, ownerAt, hauntAt, haunts: L => [...haunts(L).values()], ways, searchables, seat: () => { for (let L = 1; L < w.levels.length; L++) claim(L); for (const id of seatsOf("seven")) nestAt(id); return seat; }, struck, haunt, touch, balls, poke, visit: (p, v) => v === "thing" ? w.place(p) : v === "buried" ? buried(p) : v === "swallower" ? swallower(p) : v === "wax" ? wax(p) : false, smallThing, doSmall: (k, p) => doSmall(k, p, w.levels[p.level], p.look) };
   }
   return { create, MOBS, VISITORS, SMALL, GUIDE };
 });
