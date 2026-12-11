@@ -1588,7 +1588,11 @@ The live service is a Cloudflare Worker with one Durable Object. From
 npx wrangler@latest deploy
 ```
 
-That prints a `https://kondrite-rooms.<subdomain>.workers.dev` address. Put it
+Or, away from the computer, from GitHub: **Actions → Deploy room service → Run workflow**
+(`.github/workflows/rooms-deploy.yml`, added 2026-12-11; works from a phone). It runs the smoke test,
+then deploys with the same `CLOUDFLARE_API_TOKEN` secret as the site's Worker. Nothing deploys on push.
+
+The first deploy prints a `https://kondrite-rooms.<subdomain>.workers.dev` address. Put it
 in `ROOM_HOST` in `game/lobby.js`, and make sure the site's origin is in `ALLOWED`
 in `server/rooms-core.mjs`. Until `ROOM_HOST` is set, the online panel reports
 that there is no room service rather than showing a list.

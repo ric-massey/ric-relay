@@ -1,0 +1,55 @@
+# Deploy the room service (kondrite-rooms) from GitHub instead of from the computer.
+#
+# The server list for KONDRITE and the catacombs runs on its own Cloudflare Worker, separate from
+# the site's (worker-deploy.yml deploys that one). Before this, the only way to deploy it was
+# `npx wrangler@latest deploy` in kondrite/server, so a change to it waited for Ric to be at his
+# computer (Ric, 2026-12-11: "If I am at work and don't have access to my computer how do I
+# redeploy it?").
+#
+# Manual only: the Run workflow button in the Actions tab, which works from a phone. Nothing
+# deploys on push; a change to the room service goes live when Ric says so.
+#
+# Uses the same CLOUDFLARE_API_TOKEN secret as worker-deploy.yml (and CLOUDFLARE_ACCOUNT_ID, if
+# the token sees more than one account). A token made from the "Edit Cloudflare Workers" template
+# covers every Worker on the account. The relay's secrets and settings on Cloudflare are left alone
+# by a deploy.
+
+name: Deploy room service
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rooms-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The rules that guard every push, run again against what is about to go live: the smoke
+      # test runs the room service itself (listing, locks, finished rooms, the relay).
+      - run: node kondrite/test/smoke.js
+
+      - name: Deploy
+        working-directory: kondrite/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Set the CLOUDFLARE_API_TOKEN secret first (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          # An exact version, not @latest, as in worker-deploy.yml: this step holds the Cloudflare
+          # token. Move both up together, by hand, to a release a couple of weeks old.
+          npx --yes wrangler@4.150.0 deploy
