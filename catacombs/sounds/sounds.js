@@ -206,13 +206,25 @@
     const loops = new Map(), voices = new Set(), buffers = new Map(), variants = new Map();
     const random = options.random || Math.random;
     let titleOn = false, titleVoice = null;
+    /* No sound starts or stops dead (Ric, 2026-12-10: crackling on headphones, and "one of the music sounds ends
+       abruptly make it slowly go out"). A cut in the middle of a wave is a click, so every Web Audio voice ramps to
+       silence over DECLICK seconds before it stops, and a loop that starts part way through its file ramps in. Music
+       (`stream`, native Audio) taken away while it plays goes out over MUSIC_FADE seconds instead. Mute, a hidden tab,
+       `stop()` and the scripted silences (`mix`) still stop everything at once, on purpose. */
+    /* Two floor songs (Ancient Caverns, Crypt) end at full loudness in the file. The scene fades a song out on the
+       world's clock, which can drift from where the file really is (a slow start, a stall), so music is also faded over
+       its own last TAIL seconds, read off the file's position. */
+    const TAIL = 6, tail = v => { const a = v.audio; if (!CUES[v.name].stream || !Number.isFinite(a.duration) || !a.duration) return 1;
+      return Math.max(0, Math.min(1, (a.duration - a.currentTime) / TAIL)); };
+    const DECLICK = .015, MUSIC_FADE = options.musicFade == null ? 3 : options.musicFade, fading = new Set();
     let context = null, master = null, unlocked = false, enabled = true, generation = 0, volume = .7, quiet = false, duck = 1, observedWorld = null;
     const native = options.native === true || (typeof location !== "undefined" && location.protocol === "file:");
     const gainAt = (name, x, y, level, extra = 1) => {
       const p = listener(), cue = CUES[name] || {};
       if (!p || !enabled || !volume || (titleOn && !cue.title && !cue.ui) || (quiet && !(quiet === "hall" && name === "hall-bell")) || (p.out && !cue.title && !cue.ui) || (p.dead && !cue.tail && !cue.title && !cue.ui) || (level != null && level !== p.level)) return 0;
       const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y), far = cue.far || 10;
-      return Math.max(0, 1 - d / far) * (cue.gain == null ? .6 : cue.gain) * extra * (cue.critical ? 1 : duck);
+      // never above full scale for one voice: a few cues are pushed past 1 (`extra`), which clipped (crackle) when stacked
+      return Math.min(1, Math.max(0, 1 - d / far) * (cue.gain == null ? .6 : cue.gain) * extra * (cue.critical ? 1 : duck));
     };
     function load(file) {
       if (!buffers.has(file)) buffers.set(file, fetch(base + file).then(r => {
@@ -225,7 +237,14 @@
       if (!native && !context) {
         const AC = root.AudioContext || root.webkitAudioContext;
         if (AC) { try { context = new AC(); master = context.createGain(); master.gain.value = volume;
-          if (context.createDynamicsCompressor) { const limiter = context.createDynamicsCompressor(); limiter.threshold.value = -10; limiter.knee.value = 6; limiter.ratio.value = 8; limiter.attack.value = .003; limiter.release.value = .12; master.connect(limiter); limiter.connect(context.destination); } else master.connect(context.destination);
+          /* A compressor alone lets peaks through past full scale, and those clip as crackle when many voices stack. So a
+             hard-kneed limiter, then a soft clipper that is straight below .8 and bends anything louder under 1. */
+          let end = master;
+          if (context.createDynamicsCompressor) { const limiter = context.createDynamicsCompressor(); limiter.threshold.value = -8; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .001; limiter.release.value = .1; end.connect(limiter); end = limiter; }
+          if (context.createWaveShaper) { const clip = context.createWaveShaper(), n = 2048, curve = new Float32Array(n);
+            for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, a = Math.abs(x); curve[i] = a <= .8 ? x : Math.sign(x) * (.8 + .2 * Math.tanh((a - .8) / .2)); }
+            clip.curve = curve; clip.oversample = "2x"; end.connect(clip); end = clip; }
+          end.connect(context.destination);
         } catch (_) {} }
       }
       if (context) {
@@ -238,20 +257,38 @@
       }
       return Promise.resolve();
     }
-    function remove(v) {
+    const unload = a => { a.pause(); a.removeAttribute("src"); a.load(); };
+    const unplug = v => { v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.panner) v.panner.disconnect(); if (v.filter) v.filter.disconnect(); };
+    // `now`: stop at once (mute, hidden tab, stop, the scripted silences); otherwise music fades out and the rest declicks
+    function remove(v, now = false) {
       if (!voices.delete(v)) return;
       if (v === titleVoice) titleVoice = null;
-      if (v.audio) { v.audio.pause(); v.audio.removeAttribute("src"); v.audio.load(); }
-      if (v.source) { try { v.source.stop(); } catch (_) {} v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.panner) v.panner.disconnect(); if (v.filter) v.filter.disconnect(); }
+      if (v.audio) {
+        const a = v.audio, from = a.volume;
+        if (now || a.ended || !CUES[v.name].stream || !MUSIC_FADE || !from) { unload(a); return; }
+        const begun = Date.now(), f = { a, timer: setInterval(() => {
+          const k = 1 - (Date.now() - begun) / (MUSIC_FADE * 1000);
+          if (k <= 0) { clearInterval(f.timer); fading.delete(f); unload(a); } else a.volume = from * k * k;   // eased, so the tail is long
+        }, 50) };
+        fading.add(f); return;
+      }
+      if (v.source) {
+        const P = v.gain.gain, t = context.currentTime;
+        if (v.ended) unplug(v);   // it played to its end: nothing left to cut
+        else if (P.linearRampToValueAtTime && P.cancelScheduledValues) {
+          P.cancelScheduledValues(t); P.setValueAtTime(P.value, t); P.linearRampToValueAtTime(0, t + DECLICK);
+          v.source.onended = () => unplug(v); try { v.source.stop(t + DECLICK + .005); } catch (_) { unplug(v); }
+        } else { try { v.source.stop(); } catch (_) {} unplug(v); }
+      }
     }
-    function stop() { generation++; for (const v of [...voices]) remove(v); loops.clear(); if (scene) scene.reset(); }
+    function stop() { generation++; for (const v of [...voices]) remove(v, true); for (const f of fading) { clearInterval(f.timer); unload(f.a); } fading.clear(); loops.clear(); if (scene) scene.reset(); }
     function cancel(tag) { for (const v of [...voices]) if (v.tag === tag) remove(v); }
-    function mix(silent, amount = 1) { quiet = silent; duck = amount; if (quiet) { for (const v of [...voices]) if (quiet !== "hall" || v.name !== "hall-bell") remove(v); loops.clear(); } }
+    function mix(silent, amount = 1) { quiet = silent; duck = amount; if (quiet) { for (const v of [...voices]) if (quiet !== "hall" || v.name !== "hall-bell") remove(v, true); loops.clear(); } }
     function setVolume(n) {
       volume = Number.isFinite(+n) ? Math.max(0, Math.min(1, +n)) : .7;
       if (master) master.gain.value = volume;
       if (!volume) stop();
-      for (const v of voices) if (v.audio) v.audio.volume = Math.min(1, v.level * volume);
+      for (const v of voices) if (v.audio) v.audio.volume = Math.min(1, v.level * volume * tail(v));
     }
     function active(on) { if (enabled !== on) { enabled = on; if (!on) stop(); } }
     function play(name, x, y, level, extra = 1, loop = false, tag = null, offset = 0) {
@@ -271,13 +308,16 @@
       if (context && !CUES[name].stream) load(file).then(buffer => {
         if (!buffer || !valid() || (!loop && Date.now() - v.born > 350)) { remove(v); return; }
         const source = context.createBufferSource(), gain = context.createGain(); v.source = source; v.gain = gain;
-        source.buffer = buffer; source.loop = loop; gain.gain.value = v.level; source.connect(gain);
+        source.buffer = buffer; source.loop = loop; source.connect(gain);
+        // a loop picks up part way through its file, mid-wave: ramp it in rather than start with a click
+        const G = gain.gain, t0 = context.currentTime;
+        if (loop && G.linearRampToValueAtTime) { G.setValueAtTime(0, t0); G.linearRampToValueAtTime(v.level, t0 + DECLICK); } else G.value = v.level;
         let end = gain;
         if (context.createBiquadFilter && (x != null || CUES[name].filter)) { v.filter = context.createBiquadFilter(); v.filter.type = "lowpass"; v.filter.frequency.value = CUES[name].filter || 14000; end.connect(v.filter); end = v.filter; }
         if (CUES[name].hrtf && context.createPanner && v.x != null) { v.panner = context.createPanner(); Object.assign(v.panner, { panningModel: "HRTF", distanceModel: "linear", refDistance: 1, maxDistance: 1e4, rolloffFactor: 0 }); place(v); end.connect(v.panner); end = v.panner; }
         else if (context.createStereoPanner && v.x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (v.x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
         end.connect(master);
-        source.onended = () => remove(v); source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
+        source.onended = () => { v.ended = true; remove(v); }; source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
       });
       else if (typeof root.Audio !== "undefined") {
         const a = new root.Audio(base + file); v.audio = a; a.loop = loop; a.volume = Math.min(1, g * volume);
@@ -313,7 +353,7 @@
         v.level = gainAt(v.name, v.x, v.y, v.floor, v.extra);
         if (!v.level) { remove(v); continue; }
         if (v.gain) v.gain.gain.setTargetAtTime(v.level, context.currentTime, .025);
-        if (v.audio) v.audio.volume = Math.min(1, v.level * volume);
+        if (v.audio) v.audio.volume = Math.min(1, v.level * volume * tail(v));
         if (v.filter && v.x != null && observedWorld && typeof observedWorld.open === "function" && Date.now() > (v.checkAt || 0)) {
           v.checkAt = Date.now() + 250;
           const open = observedWorld.open(p.level, p.x, p.y, v.x, v.y);

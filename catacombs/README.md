@@ -1789,8 +1789,17 @@ friend's scream from the next tunnel does more than any track.
   `ray` the way the rules' `open` asks it, four times a second and only for somebody within 30 m on your floor) a voice
   is about half as loud and loses everything above 700 Hz. Left and right by where they stand on the screen, as the
   sounds are panned. Up top, everybody up top hears everybody else who is, at full: it is the one place with no stone,
-  so it is where people talk before going in.
-- **Talking**: hold **V** (on a phone, hold **Talk**, top left beside Menu; on a controller, press the right stick in),
+  so it is where people talk before going in. **Since 2026-12-10 somebody up top also hears, and is heard by, everybody
+  below**, at full and from the middle, like a radio (Ric: "make it so you can hear people before you choose a place to
+  spawn in so you can comunicate about a gameplan"): somebody choosing where to go in can plan with a team already down,
+  and a dead player choosing again can still talk to them. Below, two people still only hear each other by distance.
+- **Who is talking, up top** (2026-12-10, Ric: "in the page on the left top their name will pop up with a sound symbol
+  showing that they are talking"): while you are up top (the lobby, the letter, choosing where to go in), the names of
+  whoever is talking stand top left, in handwriting, each beside a speaker whose waves breathe (`#talkers`,
+  `talkers()` in `index.html`). Each incoming voice has a meter (`talkers()` in `voice.js`): loud enough (`SPOKE`) and
+  the name goes up, staying `HOLD` ms between words. Below, no names: where a voice comes from is the voice's to tell.
+  On a phone, the Talk button shows up top as well, bottom right, clear of the heading and the names.
+- **Talking**: hold **V** (on a phone, hold **Talk**, top left beside Menu, bottom right up top; on a controller, press the right stick in),
   or set **Voice chat** in Settings to
   **Always on**, or **Off** to neither talk nor hear. **Voices** in Settings is how loud other people are (0 to 1.5).
   A small red mark at the top says **Talking** (or **Mic open**) while you can be heard. The microphone is asked for
@@ -1962,8 +1971,20 @@ limiter 1.5 dB under full scale, Horror Atmosphere gently compressed first; no p
 Re-measure with `ffmpeg -i <file> -af ebur128=peak=true -f null -`.
 
 **Title music** is Insydnis's [Spelunker's Anthem](https://opengameart.org/content/spelunkers-anthem-cave-theme) (S186,
-CC-BY 3.0, Ric's pick): after a sound-enabled click or key, looping through title, menu and choosing a way in, stopping
-on going in. Cut at 285.45 s so the loop has no gap. **Exit music is undecided**, and the ending is silent until you leave.
+CC-BY 3.0, Ric's pick): after a sound-enabled click or key, looping through title, menu and choosing a way in, fading
+out over three seconds on going in. Cut at 285.45 s so the loop has no gap. **Exit music is undecided**, and the ending is silent until you leave.
+
+**Nothing starts or stops dead** (2026-12-10, Ric: crackling "with the headphones", and "one of the music sounds ends
+abruptly make it slowly go out"). A sound cut mid-wave is a click, so in `sounds.js` every Web Audio voice ramps to
+silence over 15 ms before it stops (`DECLICK`), and a loop, which picks up part way through its file, ramps in. Music
+taken away while it plays (the title on going in, a floor song cut by the Seven, a carried crown or a silence, the exit
+track when the award closes) goes out over three seconds (`MUSIC_FADE`). Ancient Caverns and Crypt end at full
+loudness in the file, and the scene's eight-second fade runs on the world's clock, which can drift from the file, so
+music is also faded over its own last six seconds read off the file's position (`TAIL`). Mute, a hidden tab, `stop()`
+and the scripted silences (the Choir's blackouts, the final hall) still cut at once, on purpose. **Loud stacks no
+longer clip**: no one voice goes past full scale (`gainAt`), and the output runs through a hard limiter and a soft
+clipper. Not fixed in code: Bluetooth headphones drop to phone-call quality while voice chat holds the microphone,
+which is Windows' doing, not the game's.
 
 ### Decided, and not to be invented
 

@@ -30,9 +30,11 @@ class FakePC {
   addIceCandidate() { this.cands = (this.cands || 0) + 1; return Promise.resolve(); }
   close() { this.closed = true; this.connectionState = 'closed'; }
 }
+let loud = 0;   // what every incoming voice's meter reads
 const param = v => ({ value: v, setTargetAtTime(x) { this.value = x; } });
 const node = () => ({ connect() {}, disconnect() {}, gain: param(1), pan: param(0), frequency: param(0), type: '' });
-class FakeAC { constructor() { this.state = 'running'; this.currentTime = 0; this.destination = node(); } createGain() { return node(); } createBiquadFilter() { return node(); } createStereoPanner() { return node(); } createMediaStreamSource() { return node(); } resume() { return Promise.resolve(); } }
+class FakeAC { constructor() { this.state = 'running'; this.currentTime = 0; this.destination = node(); } createGain() { return node(); } createBiquadFilter() { return node(); } createStereoPanner() { return node(); } createMediaStreamSource() { return node(); }
+  createAnalyser() { return { ...node(), fftSize: 0, getFloatTimeDomainData(b) { b.fill(loud); } }; } resume() { return Promise.resolve(); } }
 
 /* ---- three people ---- */
 const pages = new Map(), wire = [];
@@ -73,7 +75,9 @@ const H = A.lib.hear;
   assert.equal(H(p, at(1, 30, 0)).gain, 0, 'nothing from thirty metres');
   assert.equal(H(p, at(1, 1, 0, 2)).gain, 0, 'nobody on another floor');
   assert.equal(H(p, at(1, 1, 0, 1, { dead: 1 })).gain, 0, 'nor the dead');
-  assert.equal(H(p, at(1, 1, 0, 1, { out: true })).gain, 0, 'nor somebody up top, to you below');
+  // 2026-12-10: the surface talks to everybody, so a team can plan before going in
+  assert.equal(H(p, at(1, 1, 0, 1, { out: true })).gain, 1, 'somebody up top, choosing, is heard below, full');
+  assert.equal(H(at(1, 1, 0, 1, { out: true }), at(2, 400, 0, 3)).gain, 1, 'and hears everybody below, on any floor');
   assert.equal(H(at(0, 0, 0, 0, { out: true }), at(1, 500, 0, 3, { out: true })).gain, 1, 'up top, everybody up top');
   const st = H(p, at(1, 1, 0), false);
   assert(st.through && Math.abs(st.gain - A.lib.THROUGH) < 1e-9, 'through stone: muffled, and quieter');
@@ -102,6 +106,18 @@ console.log('ok three people: three links, each offered once by the lower number
   await run(2);
   assert.equal(A.v.level(2), 0, 'C down another floor: silent');
   console.log('ok voices placed: distance, through stone, and nothing from another floor');
+}
+
+/* ---- who is talking (2026-12-10): the page names them, up top ---- */
+{
+  assert.deepEqual([...A.v.talkers()], [], 'nobody talking: no names');
+  loud = .2; await run(1);
+  assert.deepEqual([...A.v.talkers()].sort(), [1, 2], 'a voice coming in names its player, even one too far to hear');
+  loud = 0; await run(2);
+  assert.deepEqual([...A.v.talkers()].sort(), [1, 2], 'a name stays up a moment between words');
+  await run(4);
+  assert.deepEqual([...A.v.talkers()], [], 'and goes once they stop');
+  console.log('ok who is talking, held between words');
 }
 
 /* ---- the microphone ---- */

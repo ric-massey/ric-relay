@@ -19,17 +19,21 @@
 (function (root) {
   "use strict";
   /* Full voice within NEAR metres, nothing past FAR, falling off as the square between. Through stone (no straight line
-     between you) a voice is THROUGH as loud and loses everything above MUFFLE Hz. */
-  const NEAR = 2, FAR = 30, THROUGH = .55, MUFFLE = 700, OPEN = 16000;
+     between you) a voice is THROUGH as loud and loses everything above MUFFLE Hz. A voice is SPOKE loud (RMS) or more
+     to count as talking, and stays shown HOLD ms after the last word, so a name does not flicker between words. */
+  const NEAR = 2, FAR = 30, THROUGH = .55, MUFFLE = 700, OPEN = 16000, SPOKE = .012, HOLD = 450;
   const TRIES = 5, RETRY = 4000, WAIT = 15000, BIG = 20000;
 
   /* How loud `q` is to `p`, and from which side: a pure function of where they are, so the test can hold it. `clear`
      says whether there is a straight way between them (the page asks the ground; null means not asked yet). On the
-     surface, everybody who is up there hears everybody else who is: it is the one place there is no stone. */
+     surface, everybody who is up there hears everybody else who is: it is the one place there is no stone.
+     Somebody on the surface, choosing where to go in, also hears and is heard by everybody below, full and from the
+     middle, like a radio (2026-12-10, Ric: "make it so you can hear people before you choose a place to spawn in so
+     you can comunicate about a gameplan"). Below, two people still only hear each other by distance. */
   function hear(p, q, clear) {
     const none = { gain: 0, pan: 0, through: false };
     if (!p || !q || p === q) return none;
-    if (p.out || q.out) return p.out && q.out ? { gain: 1, pan: 0, through: false } : none;
+    if (p.out || q.out) return { gain: 1, pan: 0, through: false };
     if (p.dead || q.dead || p.level !== q.level) return none;
     const d = Math.hypot(q.x - p.x, q.y - p.y); if (!(d < FAR)) return none;
     const t = d <= NEAR ? 0 : (d - NEAR) / (FAR - NEAR), through = clear === false;
@@ -75,9 +79,9 @@
     function close(e) {
       if (!e) return; e.dead = true;
       if (e.pc) { try { e.pc.close(); } catch (_) {} e.pc = null; }
-      for (const n of [e.src, e.filter, e.gain, e.pan]) if (n) try { n.disconnect(); } catch (_) {}
+      for (const n of [e.src, e.filter, e.gain, e.pan, e.meter]) if (n) try { n.disconnect(); } catch (_) {}
       if (e.audio) { try { e.audio.pause(); e.audio.srcObject = null; } catch (_) {} }
-      e.src = e.filter = e.gain = e.pan = e.audio = e.stream = e.tx = null;
+      e.src = e.filter = e.gain = e.pan = e.meter = e.audio = e.stream = e.tx = null;
     }
     function forget(pid) { close(peers.get(pid)); peers.delete(pid); }
     function peer(pid, offerer, n) {
@@ -129,6 +133,8 @@
         e.gain = ctx.createGain(); e.gain.gain.value = 0; e.src.connect(e.filter); e.filter.connect(e.gain); let end = e.gain;
         if (ctx.createStereoPanner) { e.pan = ctx.createStereoPanner(); end.connect(e.pan); end = e.pan; }
         end.connect(master);
+        // a meter on the voice as it arrives, before distance, so the page can show who is talking (`talkers`)
+        if (ctx.createAnalyser) { e.meter = ctx.createAnalyser(); e.meter.fftSize = 512; e.src.connect(e.meter); e.buf = new Float32Array(e.meter.fftSize); }
       } catch (err) { e.src = null; if (e.audio) e.audio.muted = false; }
     }
 
@@ -182,6 +188,8 @@
         if (!e.stream) continue; const q = w && w.players[e.pid];
         if (check || e.clear == null) e.clear = clearWay(w, p, q);
         const h = hear(p, q, e.clear), g = h.gain * vol;
+        if (e.meter && e.meter.getFloatTimeDomainData) { e.meter.getFloatTimeDomainData(e.buf); let sum = 0; for (const x of e.buf) sum += x * x;
+          if (Math.sqrt(sum / e.buf.length) >= SPOKE) e.spoke = t; }
         if (e.gain && ctx) {
           const at = ctx.currentTime; e.gain.gain.setTargetAtTime(g, at, .05);
           e.filter.frequency.setTargetAtTime(h.through ? MUFFLE : OPEN, at, .08);
@@ -210,9 +218,11 @@
       /* what the page shows: whether you are being heard now, and what became of the microphone */
       get sending() { return !closed && sending(); }, get mic() { return micState; },
       get linked() { return [...peers.values()].filter(e => e.up && !e.dead).map(e => e.pid); },
-      level(pid) { const e = peers.get(pid); return e && e.gain ? e.gain.gain.value : 0; }
+      level(pid) { const e = peers.get(pid); return e && e.gain ? e.gain.gain.value : 0; },
+      /* who is talking now: every player whose voice is coming in, whether or not you can hear them where you stand */
+      talkers() { const t = now(); return [...peers.values()].filter(e => !e.dead && e.spoke != null && t - e.spoke < HOLD).map(e => e.pid); }
     };
   }
 
-  root.CatacombsVoice = { create, hear, NEAR, FAR, THROUGH };
+  root.CatacombsVoice = { create, hear, NEAR, FAR, THROUGH, SPOKE, HOLD };
 })(typeof self !== "undefined" ? self : this);

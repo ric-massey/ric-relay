@@ -71,6 +71,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   rides the game's connection (`t: "v"`, passed on by the host), but it is never acted, saved or fingerprinted, and
   **nothing in the rules hears a voice** (every copy of the world must come out the same). Of each pair only the lower
   player number offers; the microphone is asked for only when you first talk or choose Always on (`test/voice.test.mjs`).
+  **Up top talks to everybody** (Ric, 2026-12-10, to plan before going in), and up top only, the talkers' names show top
+  left (`#talkers`); never show names below.
 - **The page's own memory is never acted or saved:** map pencil marks, which papers are unread (their tabs sticking out), the silent
   twins and the `?director` record, per `world.game`.
 - **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from
@@ -260,5 +262,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Floor music is intermittent, never tied to an area**; streamed via native Audio, never the Web
   Audio decode cache. Title music is S186. **Exit music is undecided.** The final hall: one bell, then
   silence, music on leaving.
+- **No sound starts or stops dead** (2026-12-10, crackling on headphones): stop voices through `remove`, never
+  `source.stop()` or `audio.pause()` directly; `remove(v, true)` only for mute, a hidden tab and the scripted silences.
+  Music goes out over `MUSIC_FADE`. No voice past full scale; keep the limiter and soft clipper on the output.
 - Door/key filenames don't identify chest actions: wait for Ric's pick before changing the chest cue.
 - `sounds/listen.html` is the listening room: unlisted, noindex, opened from Settings.

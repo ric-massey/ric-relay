@@ -113,6 +113,11 @@ player is drawn lying flat, `person2d.js`).
   pack where he fell" fail, then the test crashes in `pickUp` (core.js 845, `o` undefined). Likely the 2026-12-06
   "no gear duping by the surface or a first-floor death" change moved under them. Not looked into yet.
 
+- [x] **Crackling on headphones, and music ending abruptly** (2026-12-10, Ric: "it creates weird sounds with teh
+      headphones like crackling", "one of the music sounds ends abruptly make it slowly go out"): sounds started and
+      stopped dead mid-wave, loud stacks clipped, and the title music, the exit track and any interrupted floor song
+      were cut instead of faded. Fixed in `sounds.js`; README, "Music". Still open: Bluetooth headphones go to
+      phone-call quality while voice chat holds the microphone; Ric to say whether that is what he hears.
 - [ ] **The acolyte screams wrong** (2026-12-02: "a guy … putting candles down he never attacked me and begam screaming
       super weird … the sound is all fucked up"). That is the acolyte (candles, never attacks). Find which cue played
       as a scream and why; check it in the listening room.

@@ -14,16 +14,17 @@ function setup(web = false, random = () => .25, more = { quiets: false }) {   //
     pause() { this.paused = true; }
     removeAttribute() {} load() {}
   }
-  const parameter = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } });
+  const parameter = () => ({ value: 0, calls: [], setTargetAtTime(v) { this.value = v; }, setValueAtTime(v) { this.calls.push(['set', v]); this.value = v; },
+    linearRampToValueAtTime(v) { this.calls.push(['ramp', v]); this.value = v; }, cancelScheduledValues() {} });
   const node = () => ({ connect() {}, disconnect() {}, gain: parameter(), pan: parameter() });
   class AC {
     constructor() { this.destination = node(); this.state = 'running'; this.currentTime = 0; }
     createGain() { return node(); } createStereoPanner() { const p = node(); pans.push(p); return p; }
-    createBufferSource() { return { ...node(), start() { started.push(this); }, stop() { this.stopped = true; } }; }
+    createBufferSource() { return { ...node(), start() { started.push(this); }, stop(at) { this.stopped = true; this.stopAt = at; } }; }
     decodeAudioData() { return new Promise(resolve => pending.push(resolve)); }
   }
   const self = { Audio, ...(web ? { AudioContext: AC } : {}) };
-  const env = { self, fetch: url => { loads.push(url); return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }); }, Date };
+  const env = { self, setTimeout, clearTimeout, setInterval, clearInterval, fetch: url => { loads.push(url); return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }); }, Date };
   vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
   vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
   vm.runInNewContext(src, env);
@@ -272,10 +273,28 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   s.title(true); assert.equal(audios.length, 0, 'title music waits for a gesture');
   s.unlock(); s.title(true); assert(audios.at(-1).url.includes('music-title'));
   const title = audios.at(-1), count = audios.length; s.title(true); assert.equal(audios.length, count, 'title music is not restarted each frame');
-  s.title(false); assert(title.paused, 'entering the game stops title music');
+  // entering the game fades the title music out rather than cutting it (2026-12-10, "make it slowly go out")
+  title.volume = .5; s.title(false); assert(!title.paused, 'the title music is not cut dead');
+  await new Promise(r => setTimeout(r, 1300)); assert(title.volume < .5 && !title.paused, 'it fades');
+  await new Promise(r => setTimeout(r, 1900)); assert(title.paused, 'entering the game stops title music, once faded');
+  s.title(true); const again = audios.at(-1); again.volume = .5; s.title(false); s.title(true);
+  assert(again.paused, 'going back to the title before the fade ends stops the old voice, so two never play');
   s.title(true); s.active(false); assert(audios.every(a => a.paused), 'hidden tab stops title music');
   s.active(true); s.title(true); s.setVolume(0); assert(audios.every(a => a.paused), 'zero volume immediately mutes title music');
   console.log('ok title music gesture, single voice, play transition, hidden tab and mute');
+}
+{
+  // no Web Audio voice starts or stops dead: loops ramp in, and every early stop ramps to silence first
+  const ramps = [];
+  const { s, p, audios, started, pending } = setup(true); s.unlock(); await new Promise(r => setTimeout(r, 0));
+  pending.splice(0).forEach(r => r({ duration: 4 }));
+  const loopV = s.play('torch-crackle', 1, 0, 0, 1, true); await new Promise(r => setTimeout(r, 0)); pending.splice(0).forEach(r => r({ duration: 4 })); await new Promise(r => setTimeout(r, 0));
+  assert(loopV && loopV.source, 'the loop started'); const G = loopV.gain.gain;
+  assert.deepEqual(G.calls.slice(0, 2).map(c => c[0]), ['set', 'ramp'], 'a loop ramps in from silence');
+  s.keep([]); s.stop();
+  assert(G.calls.some(c => c[0] === 'ramp' && c[1] === 0), 'and ramps to silence before it stops');
+  assert(typeof loopV.source.stopAt === 'number' && loopV.source.stopAt > 0, 'it stops after the ramp, not at once');
+  console.log('ok loops ramp in and every stop declicks');
 }
 // The scene observer is exercised with exact phases, then with a real saved
 // world. These are playback promises, independent of movement/AI implementation.
@@ -440,9 +459,10 @@ function sceneWorld() {
     g.world.time = 191; g.s.scene(g.world, 1);
     assert(playing(g.audios, 'room-tone') && g.audios.filter(a => a.url.includes('water-drips')).length === drops + 1, 'and comes back, drips first, ten seconds on'); }
   // 4: the exit track plays over the award even on the silent surface, once, and stops when the award closes
-  { const g = setup(); g.s.unlock(); g.p.out = true; g.s.active(true); g.s.award(true); g.s.award(true);
+  { const g = setup(false, () => .25, { quiets: false, musicFade: .1 }); g.s.unlock(); g.p.out = true; g.s.active(true); g.s.award(true); g.s.award(true);
     assert.equal(g.audios.filter(a => a.url.includes('music-exit')).length, 1, 'the exit track plays once over the award');
-    g.s.award(false); assert(g.audios.filter(a => a.url.includes('music-exit')).every(a => a.paused), 'and stops when it closes'); }
+    g.audios.forEach(a => { a.volume = .5; }); g.s.award(false); await new Promise(r => setTimeout(r, 250));
+    assert(g.audios.filter(a => a.url.includes('music-exit')).every(a => a.paused), 'and goes out when it closes'); }
   // 5: the crypt's swell starts with the crown and stops dead with the last torch
   { const g = setup(); g.s.unlock(); g.p.level = 2; const torches = [{ doused: false }, { doused: false }];
     const world = { crown: { torches: () => torches } };

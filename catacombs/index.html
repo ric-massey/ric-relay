@@ -412,6 +412,19 @@ body.fixedstick #arrange .zone{display:none}
 #tv{left:calc(max(14px,env(safe-area-inset-left)) + 70px * var(--u,1));top:max(14px,env(safe-area-inset-top))}#tv.on{background:rgba(140,40,30,.75)}
 body.lefty #tv{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 70px * var(--u,1))}
 #talk{position:fixed;z-index:40;left:50%;transform:translateX(-50%);top:max(22px,env(safe-area-inset-top));font-size:14px;color:#e6dccb;text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none;opacity:0;transition:opacity .15s}#talk.on{opacity:1}#talk::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#d0463a;vertical-align:1px}
+/* who is talking, top left, while you are up top choosing where to go in (2026-12-10, Ric: "in the page on the left top
+   their name will pop up with a sound symbol showing that they are talking"). A name is what a player wrote, so it is in
+   handwriting; the speaker's two waves breathe while the name is up. */
+#talkers{position:fixed;z-index:41;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;max-width:60vw}
+#talkers[hidden]{display:none}
+@media (max-width:700px){#talkers{top:calc(max(16px,env(safe-area-inset-top)) + 48px)}}
+/* up top the Talk button sits bottom right, clear of the heading and the names */
+body.uptalk #tv{z-index:42;left:auto;top:auto;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+#talkers div{display:flex;align-items:center;gap:9px;font-family:var(--ha);font-size:40px;line-height:1;color:#e6dccb;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:tkin .18s ease-out}
+#talkers svg{width:26px;height:26px;flex:none;overflow:visible;filter:drop-shadow(0 0 3px #000)}
+#talkers .w{animation:tkw .9s ease-in-out infinite}#talkers .w+.w{animation-delay:.22s}
+@keyframes tkin{from{opacity:0;transform:translateX(-6px)}}@keyframes tkw{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#talkers div,#talkers .w{animation:none}}
 /* the pack and what is in it, by the light of the flashlight */
 #papers{position:fixed;inset:0;background:rgba(0,0,0,.72);--light:1;--mx:50%;--my:50%;overflow:hidden}
 #papers.choosing{background:#000}
@@ -811,7 +824,7 @@ body:has(.cr:not([hidden])) .relay-return{display:none!important}
 <div id="over"><h2>You join the six million.</h2><p id="overby"></p></div>
 <div id="end" hidden><h2>His flashlight is still on.</h2><p>This is as far down as it goes.</p><button id="endb">Climb back up</button></div>
 <div id="say" role="status"></div><div id="pad" hidden><i></i></div><div id="wind" aria-hidden="true"><i></i></div>
-<button class="t" id="tp" hidden>Menu</button><button class="t" id="tm" hidden>Pack</button><button class="t" id="tl" hidden>Light</button><button class="t" id="tu" hidden>Use</button><button class="t" id="th" hidden>Swing</button><button class="t" id="tq" hidden>Chalk</button><button class="t" id="tv" hidden>Talk</button><div id="talk" aria-hidden="true">Talking</div>
+<button class="t" id="tp" hidden>Menu</button><button class="t" id="tm" hidden>Pack</button><button class="t" id="tl" hidden>Light</button><button class="t" id="tu" hidden>Use</button><button class="t" id="th" hidden>Swing</button><button class="t" id="tq" hidden>Chalk</button><button class="t" id="tv" hidden>Talk</button><div id="talk" aria-hidden="true">Talking</div><div id="talkers" aria-hidden="true" hidden></div>
 <div id="papers" hidden></div><div id="crown" hidden></div>
 <main id="title"><div class="map"></div><div class="veil"></div><div class="shade" aria-hidden="true"></div><div class="in"><h1>Catacombs</h1><p class="lead"></p>
   <nav class="menu" aria-label="Catacombs"><button class="scrap drop" style="--i:0" id="tmp" data-paper='{"seed":101,"torn":"trb","margin":true}'><span class="tape" style="--tx:70%;--tr:7deg"></span><span class="p"><span class="lbl">Become a Cataphile</span><span class="now" id="tnow"></span></span></button>
@@ -1262,7 +1275,8 @@ let state = "title", at = null, t0 = 0, clock = 0, sayT = 0, acc = 0, wasOff = f
 const keys = new Set(), mouse = { x: innerWidth * .68, y: innerHeight * .44, used: false, a: world.me.look }, L = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, Rr = { id: null, x: 0, y: 0, a: null };
 let kA = world.me.look || 0, kAt = 0, padA = null;   // padA: where he faces with a controller while the look stick is let go   // where he faces when turning with the keys (Controls → Keys → Turn with); the page's, never the world's
 const say = (s, n = 4) => { $("say").textContent = s; $("say").classList.add("on"); sayT = n; };
-function buttons() { if (arranging) return; const on = touch && state === "play" && !papers.showing && !world.me.out && !world.me.dead; if (ctl.walk === "fixed") { const p = $("pad"); if (p.hidden === on) { p.hidden = !on; if (on) place(); } } else if (L.id === null) $("pad").hidden = true; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); $("tv").hidden = !(on && voice && net && net.role && set.voice === "push"); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
+function buttons() { if (arranging) return; const on = touch && state === "play" && !papers.showing && !world.me.out && !world.me.dead; if (ctl.walk === "fixed") { const p = $("pad"); if (p.hidden === on) { p.hidden = !on; if (on) place(); } } else if (L.id === null) $("pad").hidden = true; for (const i of ["tp", "tl", "tm"]) $(i).hidden = !on; $("th").hidden = !on; $("th").textContent = world.me.arm && world.RULES.arms[world.me.arm] && world.RULES.arms[world.me.arm].gun ? "Fire" : "Swing"; $("tq").hidden = !(on && world.me.bag.some(t => t.what === "chalk")); const before = touch && world.me.out && ["choose", "prize", "multi"].includes(state);   // up top, to plan before going in
+  $("tv").hidden = !((on || before) && voice && net && net.role && set.voice === "push"); document.body.classList.toggle("uptalk", before && !on); if (!on) { $("tu").hidden = true; $("pad").hidden = true; } }
 /* a phone, or a screen turned on its side too short for both: the menu, or the page it opens, one at a time */
 const narrow = () => innerWidth <= 760 || innerHeight <= 560;
 const hush = () => { sayT = 0; $("say").classList.remove("on"); };
@@ -1586,6 +1600,17 @@ const talkMark = () => { $("talk").textContent = set.voice === "open" ? "Mic ope
 $("vmode").value = set.voice; $("vvol").value = set.voices; talkMark();
 $("vmode").onchange = e => { set.voice = e.target.value; saveSet(); talkMark(); if (voice) voice.wake(); buttons(); };
 $("vvol").oninput = e => { set.voices = +e.target.value; saveSet(); };
+/* Up top (choosing where to go in, the letter, the lobby), the names of whoever is talking, each with a speaker. Below,
+   no names: where a voice comes from is the voice's to tell. */
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#e6dccb"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="#e6dccb" stroke-width="2" stroke-linecap="round"/><path class="w" d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#e6dccb" stroke-width="2" stroke-linecap="round"/></svg>';
+let talkersWere = "";
+function talkers() {
+  const box = $("talkers"), up = !!(voice && net && net.role && world.me.out && state !== "title");
+  const list = up ? voice.talkers().map(id => world.players.find(q => q.id === id)).filter(Boolean) : [];
+  const key = list.map(q => q.id + ":" + (q.name || "")).join("|"); if (key === talkersWere) return; talkersWere = key;
+  box.textContent = ""; box.hidden = !list.length;
+  for (const q of list) { const d = document.createElement("div"); d.innerHTML = SPEAKER; const n = document.createElement("span"); n.textContent = q.name || "A cataphile"; d.append(n); box.append(d); }
+}
 const talkKey = on => { on = !!on && !!(net && net.role); if (voice) voice.talk(on); $("tv").classList.toggle("on", on && !!voice); };
 /* Talk (Controls → Keys, V unless changed) works on any screen while you are in a server, not only walking about */
 addEventListener("keydown", e => { if (listen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || !(net && net.role) || actOf(e.code) !== "talk") return; talkKey(true); });
@@ -2165,6 +2190,7 @@ function frame(now) {
   if (audible && world.me.climb) { rungTime -= dt; if (rungTime <= 0) { Sounds.play("rung"); rungTime = .55; } } else rungTime = 0;
   Sounds.tick();
   if (voice) { voice.tick(); $("talk").classList.toggle("on", voice.sending); }
+  talkers();
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) { view.hideTags(); windBar(null); } if (state === "title" || state === "menu" || state === "multi") { titleLight(dt, clock); return; } if (world.me.out) return;
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
