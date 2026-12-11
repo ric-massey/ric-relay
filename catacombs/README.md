@@ -123,11 +123,17 @@ The [illustrated red one](../docs/mockups/catacombs/red-one-preview.html) is an 
 of the hand and face at the pack; the game plays the same thing (`papers.redOne`).
 The [crown drawing table](../docs/mockups/catacombs/crown.html) (2026-12-10) compares the game's current crown
 with a proposed pixel-art redesign: close-up, a separately drawn small inventory sprite, true overhead art,
-the King in his real coffin and a rotating future wearer. Facing, lighting, a grid, optional survivor shimmer
+the King in his real coffin and a rotating future wearer. The lying King wears the front projection above his
+brow; the overhead projection is for upright wearers (Ric: "the skeliton wouldnt have the overhead crown").
+Facing, lighting, a grid, optional survivor shimmer
 and transparent PNG exports help review it at different sizes. It is unlisted and works offline; the proposed
-art and wearing it are not implemented in the game. The default blade crown (seven uneven points, dark gold
-plates and a single red stone) is the second direction after Ric said "they look similar ... give completely
-different style of crown"; the earlier fleur-de-lis proposal remains selectable across all views and exports.
+art and wearing it are not implemented in the game. Ric supplied front and overhead pixel-art references after
+the fleur and blade proposals: the default is now their ornate gold crown, with a purple velvet cap, jeweled
+arches and coloured stones. It covers the head rather than leaving an open ring. The earlier blade and fleur
+styles remain selectable across all views and exports. The two transparent PNGs and their imagegen prompts
+are documented in [the mockup's asset notes](../docs/mockups/catacombs/crown/README.md). Its optional
+`node docs/mockups/catacombs/crown/build-data.mjs` refresh embeds the source PNGs for canvas use from `file://`;
+no app build is needed.
 Ric: "make it higher quality while keeping it pixel art"
 and "we need the crown from the top down view since characters will be able to wear it in the future."
 

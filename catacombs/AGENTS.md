@@ -183,9 +183,11 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - The crown is pixel art (`pics.crown`) everywhere; keep it in the game's pixels.
 - **Crown redesign is a mockup first** (Ric, 2026-12-10: "higher quality while keeping it pixel art").
   `../docs/mockups/catacombs/crown.html` compares current art with proposed close-up, small and true overhead
-  sprites, on the King and a future wearer. Its default blade crown is a different direction from the selectable
-  earlier fleur proposal (Ric: "they look similar ... give completely different style"). Neither is yet the game's
-  crown or wearable equipment.
+  sprites, on the King and a future wearer. Its default ornate crown follows Ric's supplied front and overhead
+  references: gold, purple velvet and jeweled arches over a closed cap; earlier blade and fleur proposals remain
+  selectable. The mockup's `crown/README.md` records its source PNGs and offline data refresh. None is yet the
+  game's crown or wearable equipment. The lying King wears the front view above his brow; overhead is only
+  for upright wearers (Ric: "the skeliton wouldnt have the overhead crown").
 
 ## The pack, papers and map
 

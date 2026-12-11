@@ -515,9 +515,19 @@ drawn 48 × 30 inventory sprite, a 48 × 48 overhead study and a 14 × 14 wearab
 the current drawing and shows the game's own coffin, skeleton and Cataphile. **Second direction, same day:** Ric:
 "they look similar ... give completely different style of crown plz." The default is now a blade crown: seven
 uneven points cut from overlapping dark gold plates, a heavy angular band and one long red stone in a blackened
-mount. Its overhead drawing has a faceted rim and seven outward blade tips. The earlier fleur-de-lis proposal
-remains in the style selector for comparison; changing style updates every proposed view and PNG export.
-Each overhead projection stays open around the head. Controls review facing, lighting and the
+mount. Its overhead drawing has a faceted rim and seven outward blade tips.
+
+**Ric's references, same day:** "why not something like this?", then "from the top", with a matching pair of
+ornate pixel-art crowns: bright gold, purple velvet, curved jeweled arches, coloured stones and a cross finial.
+This ornate direction is now the default. Transparent cutouts prepared with built-in imagegen keep those two
+supplied views as the artwork, rather than another geometric interpretation. The source PNGs, prompts and
+optional offline data refresh are in the [asset notes](../../docs/mockups/catacombs/crown/README.md).
+The close-up is shown on a 144 × 128 grid, the inventory view on 48 × 44, the overhead on 48 × 48 and the wearable
+on 14 × 14. **The lying King keeps the front view above his brow**, not the overhead cap (Ric: "the skeliton
+wouldnt have the overhead crown"); overhead is for upright characters. The ornate crown's purple cap covers
+an upright wearer's head; it is not an open ring. The earlier blade and fleur
+directions remain selectable. Changing style updates every proposed view, its description and PNG export.
+Controls review facing, lighting and the
 optional survivor shimmer; each proposed sprite can be saved as a transparent PNG. This is a drawing table
 for Ric to revise, not an approved replacement or implemented equipment feature. The paragraph above still
 describes the shipped crown.
