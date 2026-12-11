@@ -1657,7 +1657,7 @@ for (const id of ["multi", "title"]) $(id).addEventListener("focusin", e => { if
 addEventListener("pointermove", () => { aimF = null; }, { passive: true });
 let sgx = -1, sgy = -1;
 function lightScraps(x, y, root) {
-  if (Math.hypot(x - sgx, y - sgy) > 1.5 || root._shadowed !== true) { sgx = x; sgy = y; root._shadowed = true; Scr.shadows(root, x, y); }
+  if (Math.hypot(x - sgx, y - sgy) > 6 || root._shadowed !== true) { sgx = x; sgy = y; root._shadowed = true; Scr.shadows(root, x, y); }   // a shadow moved is a blur drawn again: only once the light has gone somewhere
   if (root !== $("multi")) return; const r = $("mman").getBoundingClientRect(), seen = !$("mform").hidden && r.width > 0, B = root.querySelector(".beam"); B.classList.toggle("on", seen); if (!seen) return;
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2, a = Math.atan2(y - cy, x - cx);
   B.style.setProperty("--cx", cx + "px"); B.style.setProperty("--cy", cy + "px"); B.style.setProperty("--a", (a * 180 / Math.PI + 90).toFixed(1) + "deg");
@@ -2278,7 +2278,12 @@ function titleLight(dt, t) { // on the title page the flashlight follows the mou
   /* --x/--y are where the light is on the screen, on both pages; the title's map, which is 7% bigger on every side, adds
      its own 7vw/7vh (the glow and the scraps' shadows used to sit 7% off the pointer) */
   const root = state === "multi" ? $("multi") : $("title"), x = gx, y = gy;
-  root.style.setProperty("--x", x + "px"); root.style.setProperty("--y", y + "px"); lightScraps(x, y, root);   // the scraps' shadows fall away from it
+  /* only on the three layers that draw the light (the map's mask, the lobby's, the shade): set on the whole page it had
+     every element's style looked at again every frame, which froze a phone while the light wandered (Ric, 2026-12-11:
+     "I think it has to do with the moving light") */
+  const L = root._lights || (root._lights = root.querySelectorAll(":scope > .map, :scope > .shade, .bg .lit"));
+  const X = Math.round(x) + "px", Y = Math.round(y) + "px"; if (root._lx !== X || root._ly !== Y) { root._lx = X; root._ly = Y; for (const e of L) { e.style.setProperty("--x", X); e.style.setProperty("--y", Y); } }
+  lightScraps(x, y, root);   // the scraps' shadows fall away from it
 }
 /* The world's steps, 120 a second: alone, or keeping a server's clock (multi.js host); a guest plays the host's instead. */
 function advance(dt, mine) {

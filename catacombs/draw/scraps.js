@@ -22,7 +22,9 @@
     const key = w + "x" + h; if (el._key === key) return; el._key = key;
     let c = p.querySelector(":scope > canvas.paper"); if (!c) { c = document.createElement("canvas"); c.className = "paper"; c.setAttribute("aria-hidden", "true"); p.prepend(c); }
     const dpr = Math.min(2, devicePixelRatio || 1), W = w + 2 * M, H = h + 2 * M; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-    const g = c.getContext("2d"); if (!g) return; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = c.getContext("2d"); if (!g) return;
+    const key2 = JSON.stringify(o) + "|" + key + "|" + dpr, had = DRAWN.get(key2); if (had) { DRAWN.delete(key2); DRAWN.set(key2, had); g.drawImage(had, 0, 0); return; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const r = rnd(o.seed * 131 + 17), big = w * h > 120000, A = big ? 18 : Math.min(13, 6 + h * .12), torn = o.torn || "";
 
     /* The shape is the page's own cut rectangle, cut again by each rip: every rip is a ragged line run past both
@@ -80,14 +82,32 @@
     g.restore();
 
     /* grain and fibres over all of it */
-    const img = g.getImageData(0, 0, c.width, c.height), D = img.data, gr = rnd(o.seed + 999);
-    for (let i = 0; i < D.length; i += 4) if (D[i + 3]) { const v = (gr() - .5) * 14; D[i] += v; D[i + 1] += v; D[i + 2] += v * .9; }
-    g.putImageData(img, 0, 0);
-    g.save(); clipTo(outerSet); g.lineWidth = .5;
-    for (let i = 0, n = w * h / 220 | 0; i < n; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, l = 1.5 + r() * 4, dark = r() < .5;
-      g.strokeStyle = dark ? "rgba(110,80,40,.09)" : "rgba(255,252,240,.14)"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + (r() - .5), y + Math.sin(a) * l * .5 + (r() - .5), x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    /* The grain is the same plus-or-minus seven of brightness a pixel it always was, laid on from a tile made once
+       (lighter adds the light half, the dark half is drawn over), not every pixel read back and written again: that
+       took most of a scrap's time and froze a phone for half a second at a time (Ric, 2026-12-11: "it freezes to
+       the point I click back and nothing happens"). The fibres are two strokes, not one each. */
+    { const T = grain(), k = (o.seed * 37) % 256; g.save(); clipTo(outerSet); g.setTransform(1, 0, 0, 1, -k, -k);
+      g.globalCompositeOperation = "lighter"; g.fillStyle = g.createPattern(T.up, "repeat"); g.fillRect(k, k, c.width, c.height);
+      g.globalCompositeOperation = "source-over"; g.fillStyle = g.createPattern(T.dn, "repeat"); g.fillRect(k, k, c.width, c.height); g.restore(); }
+    g.save(); clipTo(outerSet); g.lineWidth = .5; const fd = new Path2D(), fl = new Path2D();
+    for (let i = 0, n = w * h / 220 | 0; i < n; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, l = 1.5 + r() * 4, f = r() < .5 ? fd : fl;
+      f.moveTo(x, y); f.quadraticCurveTo(x + Math.cos(a) * l * .5 + (r() - .5), y + Math.sin(a) * l * .5 + (r() - .5), x + Math.cos(a) * l, y + Math.sin(a) * l); }
+    g.strokeStyle = "rgba(110,80,40,.09)"; g.stroke(fd); g.strokeStyle = "rgba(255,252,240,.14)"; g.stroke(fl);
     g.restore();
+    keep(key2, c);
   }
+  /* the grain, once: a tile of light (added) and a tile of dark (laid over), plus or minus seven out of 255 */
+  let GRAIN = null;
+  function grain() {
+    if (GRAIN) return GRAIN; const n = 256, mk = () => { const c = document.createElement("canvas"); c.width = c.height = n; return c; }, up = mk(), dn = mk();
+    const a = up.getContext("2d").createImageData(n, n), b = dn.getContext("2d").createImageData(n, n), r = rnd(999);
+    for (let i = 0; i < n * n; i++) { const v = (r() - .5) * 14, k = i * 4; if (v > 0) { a.data[k] = a.data[k + 1] = a.data[k + 2] = 255; a.data[k + 3] = Math.round(v); } else b.data[k + 3] = Math.round(-v / 220 * 255); }
+    up.getContext("2d").putImageData(a, 0, 0); dn.getContext("2d").putImageData(b, 0, 0); return (GRAIN = { up, dn });
+  }
+  /* papers already drawn, by seed, kind and size: a scrap made again (the server list every few seconds, a page opened
+     again) is copied, not drawn again. The last few dozen are kept. */
+  const DRAWN = new Map();
+  function keep(k, c) { const o = document.createElement("canvas"); o.width = c.width; o.height = c.height; o.getContext("2d").drawImage(c, 0, 0); DRAWN.delete(k); DRAWN.set(k, o); while (DRAWN.size > 32) DRAWN.delete(DRAWN.keys().next().value); }
   /* the pencil ring, drawn to the scrap's own size so the line keeps its weight and can be drawn on by its length */
   function pen(el, seed) {
     const p = el.querySelector(":scope > .p"), w = p.offsetWidth - 12, h = p.offsetHeight - 10; if (w < 10 || h < 10) return;
@@ -110,11 +130,19 @@
   /* every scrap shown under `root` lays down again, one after another */
   function drop(root) { for (const el of root.querySelectorAll(".scrap.drop")) { el.classList.remove("drop"); void el.offsetWidth; el.classList.add("drop"); } }
   /* each scrap's shadow points away from the light, and stretches the further off the light is */
+  /* Where each scrap is, measured all at once only after a scroll, a resize or every so often, never every frame: asking
+     after the light had moved made the page lay itself out again each frame, which froze a phone (2026-12-11). A shadow
+     is only set again when it changes, half a pixel at a time. */
+  const centres = new WeakMap(); let measured = 0; const remeasure = () => { measured = 0; };
+  if (typeof addEventListener === "function") { addEventListener("scroll", remeasure, true); addEventListener("resize", remeasure); }
   function shadows(root, gx, gy) {
-    for (const el of root.querySelectorAll(".scrap")) {
-      const b = el.getBoundingClientRect(); if (!b.width) continue;
-      const dx = b.left + b.width / 2 - gx, dy = b.top + b.height / 2 - gy, d = Math.hypot(dx, dy) || 1, len = 3 + Math.min(9, d / 90);
-      el.style.setProperty("--sx", (dx / d * len).toFixed(1) + "px"); el.style.setProperty("--sy", (dy / d * len + 2).toFixed(1) + "px");
+    const els = root.querySelectorAll(".scrap"), now = performance.now(), fresh = now - measured > 700;
+    if (fresh) { measured = now; for (const el of els) { const b = el.getBoundingClientRect(); centres.set(el, b.width ? [b.left + b.width / 2, b.top + b.height / 2] : null); } }
+    for (const el of els) {
+      let c = centres.get(el); if (c === undefined) { const b = el.getBoundingClientRect(); c = b.width ? [b.left + b.width / 2, b.top + b.height / 2] : null; centres.set(el, c); } if (!c) continue;
+      const dx = c[0] - gx, dy = c[1] - gy, d = Math.hypot(dx, dy) || 1, len = 3 + Math.min(9, d / 90);
+      const sx = (Math.round(dx / d * len * 2) / 2) + "px", sy = (Math.round((dy / d * len + 2) * 2) / 2) + "px";
+      if (el._sx !== sx) { el._sx = sx; el.style.setProperty("--sx", sx); } if (el._sy !== sy) { el._sy = sy; el.style.setProperty("--sy", sy); }
     }
   }
   /* pencil marks: a stroke, tallies for how many are in, a ring round a swatch, an oval round a prize */
