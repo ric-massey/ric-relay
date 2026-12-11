@@ -121,7 +121,9 @@ Until both are done, the Account row still signs people in, but nothing is kept:
   the account really has.
 - **Others take your crown on trust.** What you wear is sent with your colours (`dress`); a modified page can send a
   crown it has not got. The other players cannot ask the account service about yours (every account reads only its
-  own row).
+  own row). Left on purpose (Ric, 2026-12-11, "Yes": leave it until somebody does it); it is only for show,
+  and can never put a crown on an account. The fix, if it is ever needed: a function that answers whether a player's
+  tag (`p.acct`) has a crown, asked by the other players' pages.
 
 ## Worn (2026-12-11)
 
