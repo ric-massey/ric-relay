@@ -10,7 +10,9 @@
      future wearers. This is a proposal, not an equipment feature or a change to the game's artwork.
      Front artwork uses deliberate pixel clusters, not noise. Overhead artwork is a separate projection;
      its small sprite is rendered at its own resolution, never a blurred reduction of the front view.
-     The current column reads papers.js; the bodies and coffin use the real person2d.js painter. -->
+     The current column reads papers.js; the bodies and coffin use the real person2d.js painter.
+     Second direction, Ric: "they look similar ... give completely different style of crown". The default
+     blade crown changes silhouette, metalwork and stone layout; the earlier fleur proposal remains selectable. -->
 <style>
 @font-face{font-family:Jacques;src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
 :root{color-scheme:dark;--bg:#141210;--ink:#e6dccb;--dim:#b8ad9b;--rule:#40392e;--gold:#d9b873;--stage:#0c0b09}
@@ -42,10 +44,11 @@ figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{fon
 <header>
 <p class="eyebrow">Catacombs / art study / 10 December 2026</p>
 <h1>The King's Crown</h1>
-<p class="intro">A crown worth bringing out of the dark. Taller, cut gold; deep-set stolen stones; the wear of a long burial. One object, drawn for the hand and for the head.</p>
+<p class="intro">Choose a crown to compare with the game. Each direction has its own close-up, small sprite and overhead drawing.</p>
 <p>Working proposal. The current game artwork is here for comparison.</p>
 </header>
 <div class="controls" aria-label="Preview controls">
+<label>Crown <select id="style"><option value="blade">Blade crown · new direction</option><option value="fleur">Earlier fleur-de-lis proposal</option></select></label>
 <label>Light <select id="light"><option value="1">Lamplight</option><option value=".55">Low light</option><option value="1.15">Bright light</option></select></label>
 <label>Facing <input id="angle" type="range" min="0" max="360" step="15" value="0"><output id="degrees" for="angle">0°</output></label>
 <label><input id="rotate" type="checkbox"> Turn slowly</label>
@@ -56,20 +59,20 @@ figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{fon
 <div class="subhead"><h2 id="close-title">In the hand</h2><p>Close-up / pack / award</p></div>
 <div class="compare">
 <figure class="card"><div class="stage"><canvas id="current" class="front" width="144" height="88" role="img" aria-label="The crown currently in the game, enlarged."></canvas></div><figcaption><span class="tag">Current · game's own drawing</span><h3>The crown now</h3><p>The same front view is also shrunk onto the King's skull.</p></figcaption></figure>
-<figure class="card"><div class="stage"><canvas id="proposed" class="front" width="144" height="88" role="img" aria-label="Proposed gold crown with slender fleur-de-lis, a deep red central stone and mismatched stolen jewellery."></canvas></div><figcaption><span class="tag">Proposed · 144 × 88 pixels</span><h3>The King of Thunes</h3><p>A taller central lily, open metalwork and a lower, heavier band. A ruby in an old silver ring setting, a blue stone, an emerald and two surviving pearls.</p></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="proposed" class="front" width="144" height="88" role="img" aria-label="Proposed dark gold crown with seven uneven blade points and a single red stone."></canvas></div><figcaption><span class="tag">Proposed · 144 × 88 pixels</span><h3 id="design-title">The blade crown</h3><p id="design-description">Seven uneven points cut from heavy gold plates. A tall red stone sits in a blackened mount. Rivets and overlapping metal replace the flowers and pearls.</p></figcaption></figure>
 </div>
 </section>
 <section aria-labelledby="small-title">
 <div class="subhead"><h2 id="small-title">Small enough to play</h2><p>Check the silhouette before the details</p></div>
 <div class="compare">
 <figure class="card"><div class="samples" id="current-sizes"></div><figcaption><span class="tag">Current</span><h3>At smaller sizes</h3></figcaption></figure>
-<figure class="card"><div class="samples" id="new-sizes"></div><figcaption><span class="tag">Proposed</span><h3>Drawn again for the small sprite</h3><p>The 48-pixel version has its own points and stone clusters. It is not a softened shrink of the close-up.</p></figcaption></figure>
+<figure class="card"><div class="samples" id="new-sizes"></div><figcaption><span class="tag">Proposed</span><h3>Drawn again for the small sprite</h3><p>The 48-pixel version has its own points and stone clusters, drawn directly at that size.</p></figcaption></figure>
 </div>
 </section>
 <section aria-labelledby="top-title">
 <div class="subhead"><h2 id="top-title">From straight above</h2><p>A wearable crown needs a different drawing</p></div>
 <div class="compare">
-<figure class="card"><div class="stage"><canvas id="top" class="overhead" width="48" height="48" role="img" aria-label="The proposed crown seen directly from above, with an open centre and ruby at its front."></canvas></div><figcaption><span class="tag">Overhead study · 48 × 48 pixels</span><h3>An open circlet</h3><p>You see the inside of the gold band. The front ruby and side stones turn with the wearer; the highlights stay towards the light.</p></figcaption></figure>
+<figure class="card"><div class="stage"><canvas id="top" class="overhead" width="48" height="48" role="img" aria-label="The proposed crown seen directly from above, with an open centre and ruby at its front."></canvas></div><figcaption><span class="tag">Overhead study · 48 × 48 pixels</span><h3>An open circlet</h3><p id="overhead-note">An angular band with the seven blade tips visible at its edge. The red stone marks the front; the highlights stay towards the light.</p></figcaption></figure>
 <figure class="card"><div class="samples" id="top-sizes"></div><figcaption><span class="tag">Wearable sprite · 14 × 14 pixels</span><h3>A ring around the head</h3><p>Shown at 1×, 4× and 8×. The centre stays open for the skull or hair, rather than pasting the front of a crown over a face.</p></figcaption></figure>
 </div>
 </section>
@@ -83,8 +86,8 @@ figcaption{padding:15px 18px}figcaption p{font-size:14px;margin:6px 0 0}.tag{fon
 </section>
 <section aria-labelledby="turn-title"><div class="subhead"><h2 id="turn-title">Eight directions</h2><p>The wearable at the game's own pixel density</p></div><div id="directions" class="directions"></div></section>
 <section class="notes">
-<div><h3>The gold has a shape</h3><p>Broad areas of shadow, warm midtones and a few cut highlights. Narrow lilies rise from a rolled band. The repair is a short soldered seam; the missing pearl leaves a small dark seat. Wear follows the metal, rather than a layer of scattered speckles.</p></div>
-<div><h3>The jewels have a past</h3><p>The red stone still has a silver ring setting. The sapphire leans in its mount. The emerald retains an earring's little hanging pearl. The stones share the crown's lighting, with no glow.</p></div>
+<div><h3>The metalwork</h3><p id="gold-note">Folded, overlapping gold plates, long blade ridges and a deep angular band. The outer points lean out; the middle blade rises highest. Pale edges catch the light over dark, dull gold.</p></div>
+<div><h3>The stone</h3><p id="stone-note">One long, blood-red stone, held low in a blackened iron mount. Its cut face has a narrow red reflection. Small rivets fasten the surrounding plates.</p></div>
 </section>
 <div class="downloads"><button data-save="front">Save close-up PNG</button><button data-save="small">Save small crown PNG</button><button data-save="top">Save overhead PNG</button><button data-save="wear">Save wearable PNG</button></div>
 <p id="status" role="status"></p>
@@ -102,7 +105,7 @@ function tools(c){const g=c.getContext("2d");const r=(x,y,w,h,col)=>{g.fillStyle
   const poly=(pts,col)=>{let x0=Math.floor(Math.min(...pts.map(p=>p[0]))),x1=Math.ceil(Math.max(...pts.map(p=>p[0]))),y0=Math.floor(Math.min(...pts.map(p=>p[1]))),y1=Math.ceil(Math.max(...pts.map(p=>p[1])));
     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let hit=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y+.5)!==(b[1]>y+.5)&&x+.5<(b[0]-a[0])*(y+.5-a[1])/(b[1]-a[1])+a[0])hit=!hit;}if(hit)r(x,y,1,1,col);}};
   return {g,r,poly};}
-function front(){const c=canvas(144,88),{r,poly}=tools(c),I=ink;
+function fleurFront(){const c=canvas(144,88),{r,poly}=tools(c),I=ink;
   // The far rim and its points sit behind the opening; they are not extra front-facing teeth.
   poly([[14,44],[25,35],[45,30],[75,28],[104,31],[123,37],[132,46],[125,55],[23,55]],I.edge);
   poly([[18,43],[32,36],[55,32],[83,31],[107,35],[127,43],[127,51],[20,51]],I.dark);
@@ -136,14 +139,14 @@ function front(){const c=canvas(144,88),{r,poly}=tools(c),I=ink;
   poly([[118,56],[120,57],[119,61],[121,64],[120,69],[118,70],[119,65],[117,62]],I.silverDark);r(118,58,1,3,"#929287");r(120,65,1,3,"#929287");
   r(55,68,5,1,I.shade);r(55,67,3,1,I.light);r(85,59,3,1,I.shade);r(20,63,1,3,I.dark);return c;
 }
-function smallFront(){const c=canvas(48,30),{r,poly}=tools(c),I=ink;
+function fleurSmall(){const c=canvas(48,30),{r,poly}=tools(c),I=ink;
   poly([[3,15],[9,11],[23,9],[38,11],[45,15],[43,23],[5,23]],I.edge);poly([[5,15],[13,12],[34,12],[43,15],[40,20],[8,20]],I.dark);
   for(const [x,y] of [[7,17],[15,18],[24,18],[34,18],[41,16]]){const h=x===24?14:x===15||x===34?11:8;poly([[x-2,y],[x-2,y-3],[x-4,y-5],[x-4,y-8],[x-2,y-7],[x-1,y-5],[x-1,y-h+2],[x,y-h],[x+2,y-h+3],[x+1,y-5],[x+3,y-8],[x+4,y-7],[x+3,y-4],[x+1,y-3],[x+1,y]],I.edge);r(x,y-h+2,1,h-3,I.light);r(x+1,y-h+4,1,h-5,I.gold);r(x-3,y-7,1,3,I.mid);r(x+2,y-6,1,2,I.gold);r(x-2,y-3,5,1,I.mid);}
   poly([[3,16],[14,19],[32,19],[45,15],[44,23],[34,26],[15,27],[4,23]],I.edge);poly([[4,17],[14,20],[32,20],[44,17],[43,22],[33,24],[15,25],[5,22]],I.gold);poly([[5,18],[15,21],[33,21],[41,18],[40,20],[33,22],[15,22],[5,20]],I.light);r(21,20,7,5,I.silverDark);r(22,20,5,1,I.silver);r(22,21,5,3,I.ruby);r(22,21,3,1,I.redLight);r(13,21,3,3,I.blue);r(13,21,2,1,I.blueLight);r(33,21,4,3,I.green);r(33,21,3,1,I.greenLight);r(35,24,1,3,I.gold);r(35,27,2,2,"#ddcfad");r(7,20,2,2,"#ddcfad");return c;
 }
 // Top-down: camera above a hollow metal ring. The ornament projects a little OUT from its rim,
 // never upright across the head. Sampling in object space turns geometry without rotating the lighting.
-function overhead(size,angle){const c=canvas(size,size),{r}=tools(c),tiny=size<20,scale=size/48,co=Math.cos(angle),si=Math.sin(angle),I=ink;
+function fleurOverhead(size,angle){const c=canvas(size,size),{r}=tools(c),tiny=size<20,scale=size/48,co=Math.cos(angle),si=Math.sin(angle),I=ink;
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){const wx=(i+.5-size/2)/scale,wy=(j+.5-size/2)/scale,x=wx*co+wy*si,y=-wx*si+wy*co,d=Math.hypot(x/1.02,y),theta=Math.atan2(y,x),point=Math.pow(Math.max(0,Math.cos(theta*9)),12),outer=19+point*(tiny?1.5:2.5),inner=13;
     if(d<inner||d>outer)continue;let col=d>outer-1.3||d<inner+1.1?I.edge:d<inner+2.5?I.dark:wx+wy<-8?I.light:wx+wy>12?I.shade:I.gold;
     if(d>inner+3&&d<inner+4&&wx+wy<-4)col=I.glint;
@@ -154,7 +157,67 @@ function overhead(size,angle){const c=canvas(size,size),{r}=tools(c),tiny=size<2
     if(x<-14&&Math.abs(y)<2)col=I.silverDark;r(i,j,1,1,col);
   }return c;
 }
-const originals={front:CatacombsPapers.picture("crown")},art={front:front(),small:smallFront()};
+// A different construction: seven cut and folded plates, a faceted band and ONE long red stone.
+// Points are part of the load-bearing metal, not ornaments sitting on the former fleur-de-lis band.
+const bladeInk={edge:"#191719",black:"#282323",dark:"#413625",shade:"#665133",gold:"#927443",mid:"#b09459",light:"#d2b97a",cut:"#ead39a",redDark:"#381b25",red:"#781e31",redMid:"#ad3947",redLight:"#d66a68"};
+function bladeFront(){const c=canvas(144,88),{r,poly}=tools(c),I=bladeInk;
+  // Far plates, then the dark opening. The back blades deliberately have a lower silhouette.
+  poly([[11,49],[20,18],[35,37],[44,12],[58,34],[85,13],[99,37],[115,21],[131,49],[124,60],[22,61]],I.edge);
+  poly([[15,47],[22,24],[35,42],[45,17],[57,39],[85,19],[99,43],[115,26],[127,48],[118,56],[23,55]],I.dark);
+  poly([[21,25],[23,29],[21,43],[18,47]],I.shade);poly([[43,20],[45,18],[48,31],[46,41]],I.gold);poly([[83,20],[86,22],[85,39],[79,40]],I.shade);
+  poly([[17,48],[36,39],[60,35],[87,35],[111,40],[128,49],[112,59],[31,59]],"#161515");
+  const peaks=[[6,33,10,61,23,53],[24,16,23,53,42,56],[45,26,42,56,59,55],[72,4,59,55,87,55],[99,23,87,55,108,54],[122,13,108,54,124,53],[137,32,124,53,132,61]];
+  for(let n=0;n<peaks.length;n++){const [tx,ty,lx,ly,rx,ry]=peaks[n],ridge=tx+(n===0?3:n===6?-3:0);
+    poly([[tx,ty],[rx,ry],[rx-1,70],[lx+1,70],[lx,ly]],I.edge);
+    poly([[tx,ty+3],[ridge,61],[lx+2,ly+1]],n>3?I.gold:I.mid);
+    poly([[tx+1,ty+4],[rx-2,ry+1],[ridge+1,64]],n>3?I.dark:I.shade);
+    poly([[tx,ty+3],[ridge,59],[ridge-2,58],[tx-1,ty+7]],n===0||n===6?I.mid:I.light);
+    if(n===3){poly([[72,9],[69,24],[67,39],[71,33]],I.cut);poly([[74,17],[79,39],[76,37]],I.gold);}
+  }
+  // Two overlapping bands. Corners and breaks in the rim follow the separate plates.
+  poly([[10,56],[27,62],[52,66],[73,68],[98,65],[121,60],[133,55],[130,73],[112,79],[76,85],[39,81],[15,74]],I.edge);
+  poly([[13,59],[29,65],[52,69],[74,71],[99,68],[120,63],[130,59],[127,71],[110,76],[76,81],[40,78],[18,72]],I.gold);
+  poly([[14,60],[30,65],[53,69],[73,71],[72,74],[48,72],[24,67],[16,65]],I.mid);
+  poly([[74,72],[100,69],[127,62],[126,69],[105,75],[76,79]],I.shade);
+  poly([[17,72],[40,77],[76,81],[110,76],[127,71],[126,74],[110,79],[76,84],[39,80],[17,74]],I.dark);
+  poly([[15,59],[29,64],[53,68],[64,69],[63,70],[52,70],[28,66],[15,62]],I.light);
+  poly([[89,68],[111,64],[127,58],[128,60],[112,66],[89,70]],I.mid);
+  // Visible joins run up the metal; neither scratches nor rivets are sprinkled randomly.
+  poly([[31,64],[33,65],[36,76],[34,75]],I.dark);poly([[108,66],[110,65],[107,77],[105,78]],I.black);
+  for(const [x,y] of [[22,68],[42,71],[56,74],[88,74],[101,71],[119,67]]){r(x-1,y-1,3,3,I.dark);r(x-1,y-1,2,1,I.light);r(x,y,1,1,I.mid);}
+  // A long cut stone in a dark claw setting, crossing the plate and band at the front.
+  poly([[66,48],[77,48],[82,54],[80,73],[73,79],[63,74],[62,55]],I.edge);
+  poly([[67,50],[76,50],[79,55],[77,72],[72,76],[65,72],[65,55]],"#615a4d");
+  poly([[68,52],[74,52],[77,56],[75,71],[71,74],[67,70],[67,56]],I.redDark);
+  poly([[68,53],[73,53],[74,57],[71,69],[68,67]],I.red);
+  poly([[68,54],[71,53],[71,59],[68,63]],I.redMid);r(68,55,1,4,I.redLight);
+  poly([[73,57],[75,56],[73,69],[71,72],[71,65]],"#541c2a");
+  r(64,54,3,2,I.black);r(75,53,4,2,I.black);r(64,69,4,2,I.black);r(75,69,4,2,I.black);
+  r(63,53,2,1,I.mid);r(77,53,2,1,I.mid);r(64,70,1,2,I.mid);
+  return c;
+}
+function bladeSmall(){const c=canvas(48,30),{r,poly}=tools(c),I=bladeInk;
+  poly([[3,17],[7,5],[12,13],[15,4],[21,12],[29,5],[34,14],[40,7],[45,18],[40,21],[7,22]],I.edge);
+  poly([[5,16],[8,8],[12,16],[15,7],[20,16],[29,8],[33,17],[40,10],[43,17],[38,20],[10,20]],I.dark);
+  poly([[2,11],[7,19],[8,5],[14,19],[15,9],[20,18],[24,1],[29,18],[33,8],[36,18],[41,4],[42,19],[46,11],[44,23],[34,27],[25,29],[12,27],[4,24]],I.edge);
+  for(const [x,y,l,b,rr]of [[2,12,4,21,7],[8,6,8,23,14],[15,10,14,22,20],[24,3,20,24,29],[33,9,29,23,36],[41,6,36,23,42],[46,13,42,22,44]]){poly([[x,y],[x,b],[l,b]],I.mid);poly([[x+1,y+3],[rr,b],[x,b]],I.shade);r(x,y,1,Math.max(1,b-y-3),I.light);}
+  poly([[4,21],[14,24],[25,26],[36,24],[44,21],[43,24],[34,27],[25,29],[13,27],[5,25]],I.gold);poly([[5,21],[14,24],[24,26],[24,27],[13,25],[5,22]],I.light);poly([[26,26],[42,22],[42,24],[26,28]],I.shade);
+  r(21,17,6,10,I.edge);r(22,18,4,7,"#615a4d");r(23,18,2,7,I.redDark);r(23,19,1,5,I.redMid);r(23,19,1,1,I.redLight);r(10,24,1,1,I.cut);r(17,26,1,1,I.mid);r(34,25,1,1,I.mid);return c;
+}
+function bladeOverhead(size,angle){const c=canvas(size,size),{r}=tools(c),scale=size/48,co=Math.cos(angle),si=Math.sin(angle),I=bladeInk,step=Math.PI*2/7;
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){const wx=(i+.5-size/2)/scale,wy=(j+.5-size/2)/scale,x=wx*co+wy*si,y=-wx*si+wy*co,d=Math.hypot(x,y),theta=Math.atan2(y,x),nearest=Math.round(theta/step)*step,dev=theta-nearest;
+    // Seven flat plate faces with a short radial blade at each join. The opening stays round for a head.
+    const rim=17.5/Math.cos(dev),blade=Math.max(0,1-Math.abs(dev)/.15)*4.5,outer=rim+blade;
+    if(d<12.3||d>outer)continue;let col=d>outer-1||d<13.4?I.edge:d<14.7?I.dark:wx+wy<-6?I.light:wx+wy>10?I.shade:I.gold;
+    if(d>rim&&Math.abs(dev)<.1)col=wx+wy<0?I.cut:I.mid;
+    if(d>15&&d<16&&wx+wy<-8)col=I.mid;
+    if(x>15&&Math.abs(y)<3.6)col=Math.abs(y)>2.5||x>20?I.black:y<0?I.redMid:I.redDark;
+    r(i,j,1,1,col);
+  }return c;
+}
+const styles={blade:{front:bladeFront(),small:bladeSmall(),top:bladeOverhead},fleur:{front:fleurFront(),small:fleurSmall(),top:fleurOverhead}};
+const originals={front:CatacombsPapers.picture("crown")};let art=styles.blade;
+function overhead(size,angle){return art.top(size,angle);}
 const actor=P.Painter(),R={walk:1.39,hurry:2.7,step:.72,squeeze:.34,careful:.6,arms:{}};
 function king(withOld){const saved=CatacombsPapers.picture;if(!withOld)CatacombsPapers.picture=name=>name==="crown"?null:saved(name);
   // New Painter avoids the game's per-size cache keeping a crown in the no-crown comparison.
@@ -169,7 +232,7 @@ function wearer(a,shine=1){const m={x:0,y:0,up:1,hp:1,lit:false,swap:0,steps:0,c
 const samples=[];
 function sample(where,source,scale,label){const box=document.createElement("div");box.className="sample";const c=canvas(source.width,source.height);c.style.width=source.width*scale+"px";stamp(c,source);const text=document.createElement("span");text.textContent=label;box.append(c,text);$(where).append(box);samples.push({c,source});return c;}
 sample("current-sizes",originals.front,1,"96 px · original");const oldSmall=canvas(48,27);oldSmall.getContext("2d").drawImage(originals.front,0,0,48,27);sample("current-sizes",oldSmall,1,"48 px · reduced");
-sample("new-sizes",art.front,1,"144 px · close-up");sample("new-sizes",art.small,1,"48 px · pack");sample("new-sizes",art.small,2,"48 px · 2×");
+const newPreviews=[sample("new-sizes",art.front,1,"144 px · close-up"),sample("new-sizes",art.small,1,"48 px · pack"),sample("new-sizes",art.small,2,"48 px · 2×")];
 const topSamples=[1,4,8].map(s=>sample("top-sizes",overhead(14,-Math.PI/2),s,s+"×"));
 const directions=Array.from({length:8},(_,i)=>{const c=canvas(56,56);c.setAttribute("role","img");c.setAttribute("aria-label","Crowned Cataphile facing "+i*45+" degrees");$("directions").append(c);return c;});
 let turning=0,last=0,angle=0,dirty=true;const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -183,7 +246,14 @@ function draw(t){const a=angle-Math.PI/2,light=Number($("light").value),shimmer=
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(turning&&!reduced.matches){angle=(angle+dt*.35)%(Math.PI*2);$("angle").value=Math.round(angle*180/Math.PI);dirty=true;}if(dirty||($("shimmer").checked&&!reduced.matches)){draw(t);dirty=false;}requestAnimationFrame(frame);}
 $("angle").oninput=()=>{angle=Number($("angle").value)*Math.PI/180;dirty=true;};$("rotate").onchange=()=>{turning=$("rotate").checked;dirty=true;};$("light").onchange=$("shimmer").onchange=()=>{dirty=true;};
 $("grid").onchange=()=>{document.querySelectorAll(".stage").forEach(e=>e.classList.toggle("grid",$("grid").checked));};reduced.addEventListener("change",()=>{dirty=true;});
-document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const key=b.dataset.save,c=key==="top"?overhead(48,angle-Math.PI/2):key==="wear"?overhead(14,angle-Math.PI/2):art[key],a=document.createElement("a");a.download="catacombs-crown-"+key+".png";a.href=c.toDataURL("image/png");a.click();$("status").textContent="Saved "+key+" crown at "+c.width+" × "+c.height+" pixels, with a transparent background.";});
+$("style").onchange=()=>{const blade=$("style").value==="blade";art=styles[$("style").value];for(const s of samples){const i=newPreviews.indexOf(s.c);if(i>=0)s.source=i===0?art.front:art.small;}
+  $("design-title").textContent=blade?"The blade crown":"The earlier fleur-de-lis proposal";
+  $("design-description").textContent=blade?"Seven uneven points cut from heavy gold plates. A tall red stone sits in a blackened mount. Rivets and overlapping metal replace the flowers and pearls.":"Five slender lilies, a rolled gold band, a ruby in an old silver ring setting, a blue stone, an emerald and surviving pearls.";
+  $("proposed").setAttribute("aria-label",blade?"Proposed dark gold crown with seven uneven blade points and a single red stone.":"Earlier gold crown proposal with fleur-de-lis and mismatched stolen jewellery.");
+  $("overhead-note").textContent=blade?"An angular band with the seven blade tips visible at its edge. The red stone marks the front; the highlights stay towards the light.":"An open gold band, a front ruby and side stones. The jewels turn with the wearer; the highlights stay towards the light.";
+  $("gold-note").textContent=blade?"Folded, overlapping gold plates, long blade ridges and a deep angular band. The outer points lean out; the middle blade rises highest. Pale edges catch the light over dark, dull gold.":"A rolled band with narrow lilies, broad areas of shadow, warm midtones and small cut highlights. A short soldered seam repairs one side.";
+  $("stone-note").textContent=blade?"One long, blood-red stone, held low in a blackened iron mount. Its cut face has a narrow red reflection. Small rivets fasten the surrounding plates.":"The ruby retains its silver ring setting, the sapphire leans in its mount, and the emerald retains an earring's hanging pearl.";$("status").textContent="";dirty=true;};
+document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const key=b.dataset.save,c=key==="top"?overhead(48,angle-Math.PI/2):key==="wear"?overhead(14,angle-Math.PI/2):art[key],a=document.createElement("a");a.download="catacombs-crown-"+$("style").value+"-"+key+".png";a.href=c.toDataURL("image/png");a.click();$("status").textContent="Saved "+key+" crown at "+c.width+" × "+c.height+" pixels, with a transparent background.";});
 draw(0);requestAnimationFrame(frame);
 </script>
 </body></html>

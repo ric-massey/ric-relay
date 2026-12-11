@@ -125,7 +125,10 @@ The [crown drawing table](../docs/mockups/catacombs/crown.html) (2026-12-10) com
 with a proposed pixel-art redesign: close-up, a separately drawn small inventory sprite, true overhead art,
 the King in his real coffin and a rotating future wearer. Facing, lighting, a grid, optional survivor shimmer
 and transparent PNG exports help review it at different sizes. It is unlisted and works offline; the proposed
-art and wearing it are not implemented in the game. Ric: "make it higher quality while keeping it pixel art"
+art and wearing it are not implemented in the game. The default blade crown (seven uneven points, dark gold
+plates and a single red stone) is the second direction after Ric said "they look similar ... give completely
+different style of crown"; the earlier fleur-de-lis proposal remains selectable across all views and exports.
+Ric: "make it higher quality while keeping it pixel art"
 and "we need the crown from the top down view since characters will be able to wear it in the future."
 
 ### Running the tests

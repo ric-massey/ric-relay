@@ -512,9 +512,12 @@ Ric: "The crown needs to be designed." The King of Thunes's crown is an open, de
 it pixel art", and "we need the crown from the top down view since characters will be able to wear it in the
 future." The [crown mockup](../../docs/mockups/catacombs/crown.html) holds a proposed 144 × 88 close-up, a separately
 drawn 48 × 30 inventory sprite, a 48 × 48 overhead study and a 14 × 14 wearable sprite. It compares these with
-the current drawing and shows the game's own coffin, skeleton and Cataphile. The proposed crown has a taller
-central fleur, deliberate areas of gold shading and recessed stolen jewels; its overhead projection is an open
-circlet with a front ruby, not the front drawing shrunk onto a head. Controls review facing, lighting and the
+the current drawing and shows the game's own coffin, skeleton and Cataphile. **Second direction, same day:** Ric:
+"they look similar ... give completely different style of crown plz." The default is now a blade crown: seven
+uneven points cut from overlapping dark gold plates, a heavy angular band and one long red stone in a blackened
+mount. Its overhead drawing has a faceted rim and seven outward blade tips. The earlier fleur-de-lis proposal
+remains in the style selector for comparison; changing style updates every proposed view and PNG export.
+Each overhead projection stays open around the head. Controls review facing, lighting and the
 optional survivor shimmer; each proposed sprite can be saved as a transparent PNG. This is a drawing table
 for Ric to revise, not an approved replacement or implemented equipment feature. The paragraph above still
 describes the shipped crown.
