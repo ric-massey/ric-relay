@@ -65,7 +65,15 @@ jobs:
 
       - name: What the live database has not had yet (changes nothing)
         working-directory: atlas
-        run: npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --dry-run
+        # The list also goes to the run's summary and an annotation: GitHub's phone view often will not open a step's
+        # log (Ric, 2026-12-11: "It doesn't open").
+        run: |
+          set -o pipefail
+          npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --dry-run 2>&1 | tee out.txt
+          names=$(grep -oE '[0-9]{14}_[a-z0-9_]+' out.txt | sort -u | tr '\n' ' ')
+          if [ -z "$names" ]; then names="none: the live database has every migration"; fi
+          echo "::notice title=Migrations not yet run::$names"
+          { echo "### Migrations the live database has not had yet"; echo; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apply
         if: inputs.mode == 'apply'
