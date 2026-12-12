@@ -55,7 +55,7 @@ behind the pack once they clear the seam, then translates the full sprite under 
 The packed art and resting grip are cached and pointer movement schedules one draw per frame.
 
 How the port is wired (kept for whoever changes it next): follow the existing `redhand` and `redface` events in
-[Catacombs' page](../index.html) into `papers.redOne()` in [papers.js](../draw/papers.js).
+[the page](../page/loop.js) into `papers.redOne()` in [papers.js](../draw/papers.js).
 Use the game's actual paper light and flashlight aim, starting with `world.lightOf(p)` and the
 smoothed beam position in `papers.tick()`, in place of the preview's slider. Keep the encounter
 visual and cue local to the player. Preserve the pack's inventory interactions, the world clock

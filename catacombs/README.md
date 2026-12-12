@@ -34,7 +34,7 @@ game is findable (Ric: "I want it findable"): no `noindex`, listed in the sitema
 
 ## Contents
 
-- [Files](#files) and [running the tests](#running-the-tests)
+- [Files](#files), [running the tests](#running-the-tests) and [working on the code](#working-on-the-code-2026-12-12): where to start on a change
 - [How it plays: what Ric has settled](#how-it-plays-what-ric-has-settled-2026-11-30)
 - [The world](#the-world): the whole quarry, districts, things to search, paint and prints, four floors, floors 2
   and 4 made again, the build order and the edges
@@ -47,10 +47,13 @@ game is findable (Ric: "I want it findable"): no `noindex`, listed in the sitema
 ## Files
 
 Cleaned up into folders on 2026-12-02 (Ric: "organize the files make it all pretty and organized and delete the things
-that arent needed anymore"). The page stays `index.html` at the top so its address never changes.
+that arent needed anymore"). The page stays `index.html` at the top so its address never changes. Cleaned up again on
+2026-12-12 (Ric: "Organize clean it up make it easier to work on and read"): the page's styles and script moved out
+of `index.html` into `page/`, and every hand-written file was laid out by a formatter ("Working on the code" below).
 
 ```
-index.html          the page: entrance, controls, menu, settings, the Become a Cataphile screen
+index.html          the page's markup: entrance, menu, settings, the lobby, the pack's place; loads everything below
+page/               the page's own script, in nine files by job, and its styles (page/README.md)
 README.md, TODO.md  this file, and Ric's list of what is left and the bugs
 rules/              what happens. Node and browser, draws nothing
 map/                the surveyed sheet. Generated, never edited
@@ -66,7 +69,8 @@ test/               the suites .github/checks.mjs runs
 
 | File | What it is |
 |---|---|
-| `index.html` | entrance, controls, menu, settings, the Become a Cataphile screen; every action goes through its `act` |
+| `index.html` | the page's markup (entrance, menu, settings, the lobby, the screens' places) and the order its scripts load in |
+| `page/*.js`, `page/page.css` | the page's own script and styles: controls, settings, the world and `act` (every action goes through it, `page/world.js`), servers, sign-in, play, the controller, input, and the frame loop. `page/README.md` says which file holds what |
 | `rules/ground.js` | the ground in 12 m pieces, read off the sheet or made from the fixed ground number |
 | `rules/core.js` | the rules: bodies, light, sight, ways in, wounds, batteries, the thing, `save`/`load` |
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
@@ -189,8 +193,45 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
 | `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
 
+`test/page-source.mjs` is not a suite: it hands the tests above the page's files (`pageScript`, `pageText`) and `flat`, for a
+test that looks for a piece of code as text.
+
 All automated suites above run in `.github/checks.mjs` (`meet.mjs` and `playtest.mjs` are separate manual measurements). Serve the repo (`python -m http.server 8000 --bind 127.0.0.1`) and open
 `/catacombs/` to play; Web Audio needs a server, `file://` falls back to native Audio.
+
+### Working on the code (2026-12-12)
+
+How the pieces talk, in one breath: the **rules** (`rules/`) make a world and change it; the **page** (`page/`) turns
+keys, clicks, thumbs and controllers into named actions and hands every one to `act` (`page/world.js`), which runs it
+at once alone or sends it to the server so it happens at the same step for everybody (`rules/multi.js`); each frame
+(`page/loop.js`) steps the world, turns the rules' events into words, sounds and screens, and asks **draw** (`draw/`)
+and **sounds** (`sounds/`) to show and play the world, which they read and never change. Anything the rules change is
+in `save`/`load`; anything only this browser keeps (settings, controls, pencil marks) never goes through `act`.
+
+Where to start on a change:
+
+| To change… | Look in |
+|---|---|
+| what a monster, item, floor or puzzle does | `rules/mobs.js`, `rules/core.js`, `rules/ground.js`, `rules/crown.js` |
+| how something looks in the cave | `draw/person2d.js` (people, props), `draw/things2d.js` (what opens), `draw/view2d.js` (the picture) |
+| the pack, map, notebook, Cata Guide, crown screens | `draw/papers.js`, `draw/notebook.js`, `draw/guide.js`, `draw/crown.js` |
+| a key, button or setting; the menus | `page/controls.js`, `page/world.js`; the markup is in `index.html`, the look in `page/page.css` |
+| the lobby, servers, hosting, your name and looks | `page/servers.js`, with `rules/multi.js` |
+| what the screen says when something happens | `page/loop.js` (the events), `page/world.js` and `page/play.js` (the words) |
+| a sound | `sounds/sounds.js` (what plays), `sounds/sound-scene.js` (what is audible where) |
+
+**The layout is Prettier's** (2026-12-12), so a file reads one statement to a line rather than several crammed
+together. It is run by hand when a file has drifted, never as a build step, and nothing in the game needs it:
+
+```
+npx prettier@3 --print-width 120 --arrow-parens avoid --trailing-comma none --write catacombs/page/*.js catacombs/page/page.css \
+  catacombs/rules/*.js catacombs/draw/*.js catacombs/sounds/sounds.js catacombs/sounds/sound-scene.js catacombs/sounds/voice.js catacombs/account.js
+```
+
+Never run it over the generated files (`map/`, `closeups/meta.js`, `sounds/catalogue.js`, `sounds/library.js`): their
+builders write them. The baked crown in `draw/papers.js` carries a `prettier-ignore`, so `tools/bake-crown.py --check`
+still matches. A test that looks for code as text flattens it first (`flat` in `test/page-source.mjs`), so look for
+the one-line form.
 
 ## How it plays: what Ric has settled (2026-11-30)
 
@@ -1387,7 +1428,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   the plaque opened and emptied and the third man found, and puts you in the gravediggers' cellar on floor 2 with the
   letter, the confession, the note, the scrap, the red candle and all three pieces in the notebook. It is for trying
   Puzzle 5 and the tomb without playing the crown through, served locally
-  (`python3 -m http.server 8912 --bind 127.0.0.1`, then `localhost:8912/projects/catacombs/index.html?test=pieces`; `?test=crypt` starts at the bone wall instead).
+  (`python3 -m http.server 8912 --bind 127.0.0.1`, then `localhost:8912/catacombs/index.html?test=pieces`; `?test=crypt` starts at the bone wall instead).
   It only does what playing up to there would have done; nothing on the title or in the terminal points at it.
 - **The tomb is on floor 3, behind a wall of skulls, and the third man's skull opens it** (2026-12-04, Ric: "i want the
   kings crown to be on level three"; "instead of a normal skull it should be named after the guy whose skull it is. you
@@ -1454,12 +1495,12 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **Multiplayer only, for now.** None of the crown's places answer until somebody leads it, so a world on its own is
   exactly as it was. **Since 2026-12-10 a server is after one prize, chosen by whoever makes it** (Ric: "When making the
   server. They should choose which item they are chasing. And it should show on the server list which item"): the host
-  leads it, everybody who joins aids it, and the prize menu below is no longer shown (`prizeMenu` in index.html acts
+  leads it, everybody who joins aids it, and the prize menu below is no longer shown (`prizeMenu` in page/world.js acts
   `prize` itself). This replaces "five lead the five prizes" on one server; see "The way in, on scraps" below.
 - **The letter leads to the page it encloses** (Ric, 2026-12-03: "When you read the letter. It should take you to the
   next page the one he said he leaves with you. Otherwise you don't know where you should spawn"). Going in on the
   crown, the letter's button is "Read the page he enclosed", the confession's is "Choose where to go in", then the way
-  in (`prizeMenu` in index.html; `show`'s fourth argument is the button's words).
+  in (`prizeMenu` in page/world.js; `show`'s fourth argument is the button's words).
 - **Going in on the crown brings one more set of batteries** (Ric, 2026-12-04: "when you do the kings crown you get 3
   extra batteries", then 2026-12-05: "actually..... do just 1 not 3 more"). `ready` in `rules/crown.js` hands it over
   with the letter and the confession, to whoever leads or aids, once each: four sets in all instead of three, still one
@@ -1494,7 +1535,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **Every action the screens take goes through `act`** (prize, ready, skull, press, cipher, fit, unfit, line), so
   everybody's world agrees; the crown's state is in `save`/`load`.
 - **The wall is pencilled on the floor 1 map** while you hold the letter and the wall is still shut: a cross and
-  "Innocents, 1786" (`crownWall` in index.html, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
+  "Innocents, 1786" (`crownWall` in page/world.js, `.pp-inn` in papers.js). Ric, 2026-12-03: "I can't find that on the
   map I looked all over it". The whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere.
 - Taking the crown raises nobody since 2026-12-04 (Ric: "Only the King"); looking at the King stands him up alone (`mobs.king`).
 - **The King left lying (2026-12-08).** Ric played it through and didn't like the King hunting the carrier after the
@@ -1584,7 +1625,7 @@ and the candle. So:
   cop out lol"): D for "the 2nd" is the guess anybody would make, so `two` is drawn only from the men whose letter is
   not D. A D can still be one of the other two. Every line that names them goes through `said(k)`, which fills `{0}`–`{2}` in `LINES`; the
   note's and papers' names read `men[0]`. A save from before has its answers drawn again on load.
-- **The plaque is a row of stones** (`.cr-block` in index.html): pressing one pushes it in; a wrong one comes back
+- **The plaque is a row of stones** (`.cr-block` in page/page.css): pressing one pushes it in; a wrong one comes back
   out, the right one stays in. Under it, cut in the wall: **THE FIRST LETTER OF THE 2ND** (`UNDER`). The right
   stone says nothing at all; the close-up closes after 2.6 s and the open slab is beside you.
 - **The plaque is the wall itself** (same day, Ric: "I want it to look like the wall.... like the picture I added but
@@ -1668,7 +1709,7 @@ and the candle. So:
   colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.* It is
   `RIDDLE` in `rules/crown.js`. **Players see it as "The Poem"** (2026-12-09) in the chest, the Notebook and the reading
   view; its kind and ids stay `scrap`, so saves keep working. The scrap shows its four lines and the confession's chest line quotes them. Two prompt bugs were fixed on the same walk: the heaps and the
-  Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `index.html`), and a box or a thing on the
+  Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `page/world.js`), and a box or a thing on the
   floor took the prompt line from words that could be read there; the words now show with its E on the line under
   them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.
 
@@ -1742,17 +1783,17 @@ the server thats available". So:
 - **He looks where you do** (2026-12-04, Ric: "when your moving your mouse around and selecting things your character
   turns and has a light that is shining behind the ui a bit"). On the join and make screens he turns to the pointer, or
   to whatever was just tapped or tabbed to, torch lit, and the torch throws a faint beam that way under the words, with
-  a soft spot where it lands (`aimAt`, `lightUp` in `index.html`; `#multi::before` and `::after`). Before anything moves
+  a soft spot where it lands (`aimAt`, `lightScraps` in `page/servers.js`; `#multi::before` and `::after` in `page/page.css`). Before anything moves
   he looks across at the list. It is drawing only: no action, nothing saved, nothing sent. The beam was brightened the
   same day (Ric: "Brighten the beam"), about twice what it first was.
 - **M opens the map** (2026-12-04, Ric: "when your in game. And you press M. It opens your map"). M opens it straight
-  from the game, or from the open pack, and M again puts it away (`mapKey` in `index.html`; in Controls). The same rules
+  from the game, or from the open pack, and M again puts it away (`mapKey` in `page/play.js`; in Controls). The same rules
   as B: not while dead, on a ladder, out or changing what he holds, and not crawling or squeezing ("There's no room to
   open the map."). `test/page.test.mjs` holds it.
 - **The King's Crown's papers are read by your light** (2026-12-04, Ric: "all the letters in the kings crown are bright
   including the two when you first start. Those need to be dark and you shine the light on them"). Every paper the
   prize shows (both opening letters, the confession, the note, the scrap, the last letter) lies in the dark, and a soft
-  pool of light follows the pointer, or the last place a finger touched (`shine` in `index.html`, `.cr-paper::after`).
+  pool of light follows the pointer, or the last place a finger touched (`shine` in `page/world.js`, `.cr-paper::after`).
   The darkness takes no clicks, so the cipher's boxes still work; it is the page's alone, and nothing in
   `draw/crown.js` or the rules changed.
 - **Become a Cataphile** (called Multiplayer until 2026-12-04) on the title page asks one thing: **Join one** or **Make one** (Ric, 2026-12-02: "it says join or
@@ -1777,7 +1818,7 @@ the server thats available". So:
   game that is going is first handed the world as it stands (`world.save()`, about 30 KB). Different browsers can
   disagree in the last bit of a sine, so every two seconds the host sends a fingerprint of its world, and a guest whose
   copy differs asks for the whole of it again. In the browser, a guest knocked 30 cm out of place asked once and matched.
-- **Everything a person does goes through `act` in `index.html`**, by the names in `multi.js`'s `actions`. Alone it
+- **Everything a person does goes through `act` in `page/world.js`**, by the names in `multi.js`'s `actions`. Alone it
   happens at once, exactly as before; in a server it happens at the next step for everybody, and what it came to is sent
   back to whoever did it. **A new action must be added there, not called on the world from the page**, or it will
   happen in one copy only. The chalk mark chosen in the pack is one of them, so `papers.js` no longer sets it.
@@ -1855,7 +1896,7 @@ friend's scream from the next tunnel does more than any track.
 - **Who is talking, up top** (2026-12-10, Ric: "in the page on the left top their name will pop up with a sound symbol
   showing that they are talking"): while you are up top (the lobby, the letter, choosing where to go in), the names of
   whoever is talking stand top left, in handwriting, each beside a speaker whose waves breathe (`#talkers`,
-  `talkers()` in `index.html`). Each incoming voice has a meter (`talkers()` in `voice.js`): loud enough (`SPOKE`) and
+  `talkers()` in `page/play.js`). Each incoming voice has a meter (`talkers()` in `voice.js`): loud enough (`SPOKE`) and
   the name goes up, staying `HOLD` ms between words. Below, no names: where a voice comes from is the voice's to tell.
   On a phone, the Talk button shows up top as well, bottom right, clear of the heading and the names.
 - **Talking**: hold **V** (on a phone, hold **Talk**, top left beside Menu, bottom right up top; on a controller, press the right stick in),
@@ -1885,7 +1926,7 @@ friend's scream from the next tunnel does more than any track.
 TODO.md "In order" 8, built when Ric asked for it (2026-12-06: "Settings for controls and controls need to be updated
 from catacombs. Most is built in Kondrite. So grab what you need from there. Make it look good for mobile and pc
 please", then "Make sure to keep following the mouse and make it so the controls are editable"). All of it is in
-`index.html`, the page's own, kept in this browser (`catacombs:controls`; the old `catacombs:settings` is unchanged),
+`page/controls.js`, the page's own, kept in this browser (`catacombs:controls`; the old `catacombs:settings` is unchanged),
 and none of it is the world, an action or saved: every key, click, thumb or button still calls the same functions,
 which go through `act`.
 
@@ -2096,7 +2137,7 @@ On a phone the light over the papers stays in their middle and does not move (Ri
 
 **Turning back to Floor 1 from below** (2026-12-07): Ric reported the first sheet glitching when viewed from Floor 2. Reopening now clears the closing animation before selecting a sheet. Lower floors open flat and skip unfolding, so clearing the animation during unfolding alone let the first sheet slide down again when you turned back to it. `test/page.test.mjs` checks the close, reopen and turn sequence.
 
-**Compact maps and less rendering work** (2026-12-04): Ric reported "the map super laggy", suggested small files for the drawings, then asked to "do both" compact map images and the rendering optimisation. `tools/build-map-images.py` bakes all four maps as indexed PNGs (under 0.5 MB each, roughly 0.8 MB total after adding the larger names) at the original 2× paper resolution. Opening a map or changing floors no longer rasterises the tunnel runs or encodes a data URL. The hinges still animate, then `.flat` hides all eight folding faces and shows one image; pencil marks, shafts, the current position and crown pieces remain independent overlays in the same paper coordinates. The fixed flashlight gradient moves using a compositor transform, and settled light coordinates stop writing CSS variables. While the map is open, `index.html` reuses the last cave picture instead of calling `view.draw` every frame. World steps, networking, sounds and damage continue normally; damage still closes the map and resumes cave drawing immediately. `test/page.test.mjs` checks this, the source hashes in all four PNGs, floor switching, the survey entrance picker and unchanged world state. Its stand-in elements also now include the stamina bar's child, which the previous page harness was missing.
+**Compact maps and less rendering work** (2026-12-04): Ric reported "the map super laggy", suggested small files for the drawings, then asked to "do both" compact map images and the rendering optimisation. `tools/build-map-images.py` bakes all four maps as indexed PNGs (under 0.5 MB each, roughly 0.8 MB total after adding the larger names) at the original 2× paper resolution. Opening a map or changing floors no longer rasterises the tunnel runs or encodes a data URL. The hinges still animate, then `.flat` hides all eight folding faces and shows one image; pencil marks, shafts, the current position and crown pieces remain independent overlays in the same paper coordinates. The fixed flashlight gradient moves using a compositor transform, and settled light coordinates stop writing CSS variables. While the map is open, the page (`page/loop.js`) reuses the last cave picture instead of calling `view.draw` every frame. World steps, networking, sounds and damage continue normally; damage still closes the map and resumes cave drawing immediately. `test/page.test.mjs` checks this, the source hashes in all four PNGs, floor switching, the survey entrance picker and unchanged world state. Its stand-in elements also now include the stamina bar's child, which the previous page harness was missing.
 
 **Readable names on floors 1 and 2, creases on all four** (Ric, 2026-12-04: "2 needs to be a bit more readable and 1 needs to have the names on it. 3 and 4 dont need names for now", then "2,3,4 also need the creases from folding"). Floor 1's baked map carries the main names read from the shipped 1859 survey: Avenue d'Enfer, Rue de la Santé, Rue Neuve d'Orléans, Rue des Catacombes, Rue de la Tombe-Issoire and Port-Mahon. `FIRST_NAMES` in the image builder places them in survey-image pixels, not geographic coordinates. Floor 2 retains every inspector-passage name from `floors.js`, including Rue d'Enfer. Both use 22 px dark lettering (twice the former 11 px) with a pale paper halo; placement tries alternate positions along each passage to avoid other names, shaft symbols and the title. Floors 3 and 4 stay unnamed. The crease layer is now above all four floor images, outside floor 1's unfolding layer, so every sheet has the same three vertical folds and middle horizontal fold. The names are baked into the compact images, not added as live text that must be redrawn. The page check verifies the names' floor assignments and shared crease placement. Ric also asked to "say red is up and blue is down" and "remove the center dot on the blue rings": every map, including the entrance picker, now says **Red: up · Blue: down**, and the blue rings have no centre dot.
 
@@ -2110,7 +2151,7 @@ Before 2026-12-09: Opening the notebook (one click, no list) shows them as paper
 
 **What you can do with a thing drops down under it** (Ric, 2026-12-04: "almost like a dropdown", "Just use, drop, inspect", "No throwing tho"). One click on anything in the pack opens a short list in the game's plain lettering on the dark: **Use** (only where it has a use from the pack: the lights, batteries, matches, the kit, chalk, the cross, the crown), **Drop** (puts it down at your feet) and **Inspect**; a click elsewhere or Escape closes it. Bones, skulls, tins and bottles have no Use there: T still throws them. **Inspect** shows the thing up close over the backpack, in its own pixels scaled up, with its name, how much is left and a plain sentence about what it is (`DESC` in papers.js), which never says what it is for in a puzzle (Ric: "Your backpack is your inventory. If your inspecting something then it tells you a bit about it and shows it up close over ur backpack"). The pack's hover labels no longer catch the pointer, so a label over the row above cannot take its click. **No words show in the pack until you hover** (2026-12-04, Ric: "I hate the words make it so you have to hover to see what the words are in the backpack"): a touch screen no longer shows every name all the time; there a thing says its name only while its list is open (`.pp-it.on`), and the pack opening with B does not light the first name either. **The map is no bigger than the rest** (same day, Ric: "Make the map in the backpack smaller please. And give it a slot too"): it was drawn across a third of the pack's top; now it is at the scale of the things in its places, in a place of its own beside the notebook and sketchbook. It still takes none of the twelve places, as before. `test/page.test.mjs` holds both. **Nothing is dragged into or out of the pack** (Ric, 2026-12-04: "remove dragging to put items in backpack and make it so you can't drag them to drop them. This mechanic has been finicky"): a click takes what a search turned up, Drop on the list puts a thing down, and the weapon on its loop is a button with Drop and Inspect.
 
-**The slot in the Innocents wall is a gap in the skulls** (2026-12-04; Ric: it "needs its own design not a chest design", "A gap in the skulls", "Don't say it's the slot in the wall lol. They know what it is", "have the background be the same wall that you click on"): its search screen has no title, and behind it is the skull wall's own art (`draw/skull-wall.webp`, at the wall puzzle's scale, from CSS in index.html), with the slots a dark hollow in it. Each place is covered by one skull cut from that art until it is searched (`COVER.niche` in things2d.js; pixel skulls stand in until the art has loaded, and in the tests). The search and its timing are unchanged.
+**The slot in the Innocents wall is a gap in the skulls** (2026-12-04; Ric: it "needs its own design not a chest design", "A gap in the skulls", "Don't say it's the slot in the wall lol. They know what it is", "have the background be the same wall that you click on"): its search screen has no title, and behind it is the skull wall's own art (`draw/skull-wall.webp`, at the wall puzzle's scale, from CSS in page/page.css), with the slots a dark hollow in it. Each place is covered by one skull cut from that art until it is searched (`COVER.niche` in things2d.js; pixel skulls stand in until the art has loaded, and in the tests). The search and its timing are unchanged.
 
 During a search, the Papers bundle can be opened to read a clue. Other gear stays packed when tapped. If damage interrupts reading, the backpack and every open letter close together so movement resumes (2026-12-04).
 
@@ -2206,7 +2247,7 @@ minimal is important to me"). Nothing new is on screen until it has something to
 Ric: "I don't really like the square boxes. It all needs polished. Like way more polished"; asked which, he picked
 the buttons and the prize cards. The buttons are pills: dark glass with a warm rim for the ordinary ones, candle brass
 for the one that moves you on (Go in, Done); the floor tabs were a pill until the same day (see "Four sheets folded together"). All of it
-is one block at the foot of index.html's style, "Polished".
+is one block at the foot of page/page.css, "Polished".
 
 ## The map
 
@@ -2419,7 +2460,7 @@ get updated".
 ## When the host goes, somebody else hosts it (2026-12-11)
 
 Ric: "It's suppose to offer for someone else to host the game" (and 2026-12-02: "pause it immediately for everyone and
-then ask who wants to be host"). In `rules/multi.js` ("taking over") and `index.html` (`handover`). Nothing changed in
+then ask who wants to be host"). In `rules/multi.js` ("taking over") and `page/servers.js` (`handover`). Nothing changed in
 the room service, so nothing needs deploying.
 
 - **The world stops.** When a guest's connection to the host goes (and the crown is not already out), the guest's page
@@ -2557,7 +2598,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
   washerwoman held you under.*, *The Ankou cut you down.*, *A hooded man shot you.*, a player by his name. `hurt` in
   `core.js` takes a fourth argument, `by`, one word per thing that can kill, and puts it on the `killed` event only:
   it is never saved and nothing in the rules reads it, so saves and lockstep are untouched. The words are `KILLED` in
-  `index.html`; with nothing named it says *Something down here had you.* **Anything new that can kill passes its own
+  `page/play.js`; with nothing named it says *Something down here had you.* **Anything new that can kill passes its own
   `by` and gets a line in `KILLED`**: `test/page.test.mjs` reads every `hurt` and `blow` in the rules and fails on one
   that names nothing or a name with no words.
 - **The next descent starts with a clear screen** (2026-12-07, Ric reported blood staying through respawn).

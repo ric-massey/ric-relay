@@ -1302,7 +1302,7 @@ what is happening in the live world.
 - [core.js](../rules/core.js): movement, surfaces, lights, searching, weapons and event timing.
 - [mobs.js](../rules/mobs.js): creature rules and scare scheduling.
 - [papers.js](../draw/papers.js): backpack, map, notebook, drawing, searching and dragging.
-- [index.html](../index.html): controls, settings, menus, transitions and ending.
+- [index.html](../index.html) and [page/](../page/): controls, settings, menus, transitions and ending.
 - [closeup.js](../draw/closeup.js): close-up playback and its settings.
 - [ground.js](../rules/ground.js): floors, districts, passages and props.
 - [Character designs](../../docs/mockups/catacombs/characters.html): cast behaviour,

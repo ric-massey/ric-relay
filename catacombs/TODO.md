@@ -99,6 +99,28 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 - [x] **Mark floor 1's entrances into floor 2**, blue rings like floors 2–4 (Ric, 2026-12-03; since 2026-12-10 there are five ways down, not nine). All nine shafts and the long descent, read from the actual ground into the map overlay; `test/page.test.mjs` checks positions and floor switching. Updated 2026-12-04: the key says "Red: up · Blue: down" and all blue centre dots are removed, as Ric requested.
 
+## Dead code, for Ric to say yes or no to (2026-12-12)
+
+Found by the cleanup (Ric: "Organize clean it up make it easier to work on and read", asked to list unused code rather
+than delete it). Searched by machine across the game, its tests, tools and mockups, then checked by hand. None of it
+runs, so taking it out changes nothing in the game; say which to remove.
+
+- [ ] **The prize screen** (`prizes()` in `draw/crown.js`, and its `.cr-cards`/`.cr-card` styles in `page/page.css`):
+  unused since 2026-12-10, when whoever makes a server started picking its prize. `test/crown.test.mjs` still shows it
+  once to check it draws the crown, and `test/aged.test.mjs` checks its cards are `card` paper (`draw/aged.js`'s `card`
+  kind is only for them); those would go with it.
+- [ ] `trim` in `draw/papers.js`: a helper left from the crown drawn in code, before the baked one (2026-12-11).
+- [ ] `nearTight` in `rules/ground.js`: handed out on every floor, asked by nothing.
+- [ ] `TWO52` in `rules/dmath.js`: a constant never used.
+- [ ] `RUB` in `draw/person2d.js`: a rubbish palette beside `BAGS` and `CANS`, never drawn with; and `c2`, `s2` in
+  its `camp` prop, worked out and never used.
+- [ ] `OWNERS` in `draw/guide.js`: the Cata Guide's three owners described as data that nothing reads. It is the key
+  to the `by` letters in the comment above it, so it could become part of that comment instead.
+- [ ] Three styles no element ever gets: `.cr-clear`, `.cr-faded` and `.cr-stone` in `page/page.css`.
+- Not dead, only wider than needed: a few things each file hands out are used only inside it (`mobs.unride`,
+  `mobs.sendAway`, `multi.unpack`, `core.wrap`, `crown.torchOut`, the notebook's `redraw` and `turnBy`, the view's
+  `cam`). Harmless; listed so nobody goes looking for their callers.
+
 ## Bugs
 
 Found by a bug search on 2026-12-09. Four were fixed the same day and moved to the README ("The King's Crown":

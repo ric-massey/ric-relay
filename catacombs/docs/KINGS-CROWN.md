@@ -508,7 +508,7 @@ on the server when it comes out (`saw`, `st.near`, `st.left`, `won.earned`). Eve
 anybody near no lock gets the letter and a "Present" stamp. Never died that game: it shimmers, on the award and on his
 head ever after; died once: still. The crown is worn (person2d.js `worn`, the fourth number of `dress`) and kept in the
 browser until accounts are on `main`. Nobody can join once it is lifted (`multi.js` `over`). The last page ends the
-game: out of the server, back to the title (`endGame` in index.html).
+game: out of the server, back to the title (`endGame` in page/world.js).
 
 ---
 

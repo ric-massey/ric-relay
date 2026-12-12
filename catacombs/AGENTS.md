@@ -12,9 +12,14 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   since 2026-12-10 (Ric: "I want it findable"): no `noindex`, in the sitemap, with a share card. One sheet of the real Paris catacombs, life size, in a quarry of four floors and about 100 km of tunnel.
 - **Ric is particular about it: ask before making.**
 - **`TODO.md` is his to-do list, with a Bugs section**: add found bugs there.
-- Folders by job: `rules/` (Node and browser, draw nothing), `map/` (generated), `draw/`, `sounds/`,
-  `tools/` (offline builders), `docs/`; the README's "Files" maps every one. **The rules (`core.js`)
-  never draw**, because a first-person view will share them.
+- Folders by job: `rules/` (Node and browser, draw nothing), `map/` (generated), `draw/`, `page/` (the page's own
+  script and styles), `sounds/`, `tools/` (offline builders), `docs/`; the README's "Files" maps every one. **The rules
+  (`core.js`) never draw**, because a first-person view will share them.
+- **`index.html` is markup; its script is `page/*.js`, nine plain scripts sharing one scope** (2026-12-12, Ric: "make it
+  easier to work on and read"; `page/README.md`). Never give two of them the same top-level name, never make set-up code
+  use a name from a later file, and start any file after `world.js` with its `if (!view) throw` line.
+- **The code is laid out by Prettier**, run by hand with the README's command ("Working on the code"), never on the
+  generated files. A test that looks for code as text uses `flat` (`test/page-source.mjs`).
 - **Design docs and their status:**
   - `docs/DIRECTION.md`: a direction under discussion. Floors 2 and 4 are built from it; the brother
     mode is parked. Read it before changing the ground or the goals; further changes wait on Ric.
@@ -73,7 +78,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   `H.resume`), the rest rejoin as the players they were (`hi`, `expect`). Keep the step count running on and the account
   under `line(id)`, or a crown proven after a change of host stops verifying. Leaving from up top marks a player gone.
 - **Lockstep:** everybody runs the same world from the same steps, with a fingerprint every two
-  seconds. **Every action the page takes goes through `act` in `index.html`** (dressing included),
+  seconds. **Every action the page takes goes through `act` in `page/world.js`** (dressing included),
   and **everything the rules change must be in `core.js`/`mobs.js` `save`/`load`**
   (`test/save.test.mjs`, `test/multi.test.mjs`). A guest's `predict` copy is drawn ahead; **never move
   a guest's real world from the prediction.**
@@ -222,7 +227,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **The crown is worn** (Ric, 2026-12-10), the fourth number of `dress` (1 still, 2 shimmering: never died that game),
   drawing only. It is `drawnCrown` from crown.html (Ric, 2026-12-11), ported to `worn` in person2d.js: drawn on the grid
   at every angle, never a picture shrunk and turned. **Only an account's crown is worn** (Ric, 2026-12-11: "Yes only an
-  account"; `wornCrown` in index.html, `CatacombsAccount.crown`): a crown on the account is worn in every game on any
+  account"; `wornCrown` in page/servers.js, `CatacombsAccount.crown`): a crown on the account is worn in every game on any
   device, shimmering if this browser kept a 2 (`catacombs:crown`, now only for the shimmer); signed out or without one,
   none. Never wear a crown on the browser's word again (`test/wear.test.mjs`). **Wearing it is your choice**: the page
   about you has a **Cosmetic items** row under Head (labelled so at Ric's ask, "It should say \"cosmetic items\"") (Ric, 2026-12-11: "option to add it. To put the kings crown on", then "It
@@ -292,7 +297,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 
 ## Settings and Controls (README, "Settings and Controls")
 
-- **Every key, click, thumb and controller button goes through the bindings** (`ctl` in `index.html`, saved as
+- **Every key, click, thumb and controller button goes through the bindings** (`ctl` in `page/controls.js`, saved as
   `catacombs:controls`) **and then the same functions** (`lamp`, `use`, `swing`, `pull`…), so through `act`. Never test
   a raw `e.code` or button number for a game action again; the page's prompts name the bound key (`kn`, `withKey`).
 - **Facing the mouse is the default, and the mouse is followed even when turning with the keys** (Ric, 2026-12-06:
