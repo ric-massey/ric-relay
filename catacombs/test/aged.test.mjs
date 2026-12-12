@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { pageScript, pageText } from './page-source.mjs';
+import { flat, pageScript, pageText } from './page-source.mjs';
 const require = createRequire(import.meta.url);
 require('../draw/aged.js'); const A = globalThis.CatacombsAged;
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -60,17 +60,17 @@ for (const kind of ['scrap', 'slip']) { const pl = A.plan(kind, 420, 200, 7), lo
   assert.ok(pl.pts.every(p => p[1] >= lo - 1e-9), kind + ': nothing sticks up past the torn top'); }
 
 // 4. the page: every paper marked with its kind, the file loaded, every paper dressed, the light masked to its outline
-const html = pageText(), crown = read('draw/crown.js');
+const html = flat(pageText()), crown = flat(read('draw/crown.js'));
 assert.ok(html.indexOf('<script src="draw/aged.js">') > 0 && html.indexOf('<script src="draw/aged.js">') < html.indexOf('<script src="draw/crown.js">'), 'aged.js loads before the screens that use it');
 for (const k of ['letter', 'conf', 'note', 'scrap', 'slip', 'card']) assert.ok(crown.includes(`data-paper="${k}"`), 'the ' + k + ' is marked as its kind of paper');
 assert.ok(crown.includes('data-fresh="1"'), "Garnier's last letter is fresh: it came after you came up");
 assert.ok(/Ag\.sheet\("gmap"/.test(crown), "the gravediggers' map and its pieces are on old paper");
 for (const s of ['Aged.dress(el, el.dataset.paper', 'Aged.backdrop(cv, "book"', 'papers.age()', 'ageSoon(); every();']) assert.ok(html.includes(s), 'the page dresses: ' + s);
 // the notebook opened flat (draw/notebook.js, 2026-12-09) dresses its own pages and every paper taped in them
-const nbjs = readFileSync(new URL('../draw/notebook.js', import.meta.url), 'utf8');
+const nbjs = flat(readFileSync(new URL('../draw/notebook.js', import.meta.url), 'utf8'));
 for (const s of ['Aged.dress(el, "book"', 'Aged.dress(t, t.dataset.paper']) assert.ok(nbjs.includes(s), 'the notebook dresses: ' + s);
 for (const k of ['letterTop', 'letterFoot']) assert.ok(A.KINDS[k] && A.KINDS[k].torn, 'the letter torn in two is a kind of its own: ' + k);
-assert.ok(html.includes('.cr-paper.aged::after{-webkit-mask:var(--shape)'), "the light's dark is masked to the paper's own outline");
+assert.ok(html.includes('.cr-paper.aged::after { -webkit-mask: var(--shape)'), "the light's dark is masked to the paper's own outline");
 { const groups = nbjs.slice(nbjs.indexOf('const GROUPS'), nbjs.indexOf('const N ='));
   for (const k of ['letter', 'confession', 'note', 'scrap', 'slip', 'gmap', 'piece', 'page']) assert.ok(groups.includes(`"${k}"`), 'a tab for every tucked paper: ' + k); }
 assert.ok(!/\bfilter\s*=/.test(read('draw/aged.js')), 'no canvas filter (iPhone Safari ignores it)');

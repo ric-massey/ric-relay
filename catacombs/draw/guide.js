@@ -27,12 +27,18 @@
   /* where this file is, so the owners' handwriting (fonts/, SIL OFL, from Google Fonts' GitHub) loads from the game and
      the mockup alike */
   const HERE = root.document && root.document.currentScript ? root.document.currentScript.src : "";
-  const FACES = [["Reenie Beanie", "ReenieBeanie.ttf"], ["Cedarville Cursive", "Cedarville-Cursive.ttf"], ["Nothing You Could Do", "NothingYouCouldDo.ttf"]];
-  const UP = -Math.PI / 2, DOWN = Math.PI / 2;
+  const FACES = [
+    ["Reenie Beanie", "ReenieBeanie.ttf"],
+    ["Cedarville Cursive", "Cedarville-Cursive.ttf"],
+    ["Nothing You Could Do", "NothingYouCouldDo.ttf"]
+  ];
+  const UP = -Math.PI / 2,
+    DOWN = Math.PI / 2;
   const SECTIONS = [
     { k: "come", n: "I", name: "Those who come to you", tab: "Come to you", c: "#3b4a3c" },
     { k: "live", n: "II", name: "Those who live there", tab: "Live there", c: "#4a3a2e" },
-    { k: "alone", n: "III", name: "Those who come for one", tab: "Come for one", c: "#3a3446" }];
+    { k: "alone", n: "III", name: "Those who come for one", tab: "Come for one", c: "#3a3446" }
+  ];
   /* The cast, in the book's order. `no` is the cast's number (characters.html), printed as the plate's; `mob` the key in
      MOBS that switches one off, where it differs. Then the book's own words, Claude's drafts for Ric to rewrite (Ric,
      2026-12-09: "backstorry for the ones we know ... while keeping some unknown", "dont make it seem lika game"; then,
@@ -50,211 +56,707 @@
   const OWNERS = {
     a: "the first owner, in pencil: writes a lot on a few pages, names friends",
     b: "the second, in blue-black ink: dates, tallies, cross-references, little else",
-    c: "the third, in red ballpoint: argues with the print" };
+    c: "the third, in red ballpoint: argues with the print"
+  };
   const CAST = [
-    { k: "thing", no: 54, s: "come", name: "The thing", at: "Below the first floor, wherever it likes",
+    {
+      k: "thing",
+      no: 54,
+      s: "come",
+      name: "The thing",
+      at: "Below the first floor, wherever it likes",
       acc: "It is on none of the quarry's maps, and it was there before any of them. It follows a long way before it comes close; when you stop, it stops. A strong light turns it. It remembers who held the light, and comes back for them first, usually on the side the light is not.",
-      ul: [["remembers", "a"]], ring: [["strong light", "c"]],
-      notes: [{ by: "a", on: "plate", at: "foot", t: "behind me from the shaft on. didn't see it till the 3rd floor" },
+      ul: [["remembers", "a"]],
+      ring: [["strong light", "c"]],
+      notes: [
+        { by: "a", on: "plate", at: "foot", t: "behind me from the shaft on. didn't see it till the 3rd floor" },
         { by: "b", on: "plate", at: "side", t: "14.ii.97 · 2.x.98 · 9.x.98" },
         { by: "c", on: "entry", at: "after", t: "a torch. a candle does nothing", arrow: 1 },
-        { by: "a", on: "entry", at: "top", t: "Marc saw it twice" }],
-      loose: { k: "thing2", t: "x.98" } },
-    { k: "buried", no: 50, s: "come", name: "The buried man", at: "Old stone walls, second and third floors",
+        { by: "a", on: "entry", at: "top", t: "Marc saw it twice" }
+      ],
+      loose: { k: "thing2", t: "x.98" }
+    },
+    {
+      k: "buried",
+      no: 50,
+      s: "come",
+      name: "The buried man",
+      at: "Old stone walls, second and third floors",
       acc: "When the cemetery of the Innocents was emptied, the carters were paid by the load, and not everything they brought down was bones yet. He comes out of the wall beside you, slowly. Get far enough away and he goes back in.",
-      notes: [{ by: "a", on: "entry", at: "after", t: "don't stop to look at the wall" }] },
-    { k: "swallower", no: 51, s: "come", name: "The swallower", at: "Soft ground, second and third floors",
+      notes: [{ by: "a", on: "entry", at: "after", t: "don't stop to look at the wall" }]
+    },
+    {
+      k: "swallower",
+      no: 51,
+      s: "come",
+      name: "The swallower",
+      at: "Soft ground, second and third floors",
       acc: "A round patch of floor, swept clean. Go round it.",
-      notes: [{ by: "a", on: "plate", at: "foot", t: "Marc's lamp was on the edge. just the lamp" }] },
-    { k: "wax", no: 52, s: "come", name: "The wax man", at: "Below the first floor, never where it is wet",
+      notes: [{ by: "a", on: "plate", at: "foot", t: "Marc's lamp was on the edge. just the lamp" }]
+    },
+    {
+      k: "wax",
+      no: 52,
+      s: "come",
+      name: "The wax man",
+      at: "Below the first floor, never where it is wet",
       acc: "He moves only while nobody is looking at him, and the drops he leaves behind are still warm. Keep a light on him and he runs.",
-      strike: ["runs", "melts", "c"], detail: [0, -.22, .3] },
-    { k: "cataphile", no: 1, s: "live", name: "Cataphiles", at: "Wherever people walk",
+      strike: ["runs", "melts", "c"],
+      detail: [0, -0.22, 0.3]
+    },
+    {
+      k: "cataphile",
+      no: 1,
+      s: "live",
+      name: "Cataphiles",
+      at: "Wherever people walk",
       acc: "People who come down for the quiet, students and engineers mostly, and some who have been down too long. They know the ways better than any map and will usually point you up if you ask. Not always.",
-      notes: [{ by: "b", on: "entry", at: "after", t: "Pépé, 2nd floor, by the well. Ask for him by name." }] },
-    { k: "walldead", mob: "walls", no: 15, s: "live", name: "The wall dead", at: "The bone rooms",
+      notes: [{ by: "b", on: "entry", at: "after", t: "Pépé, 2nd floor, by the well. Ask for him by name." }]
+    },
+    {
+      k: "walldead",
+      mob: "walls",
+      no: 15,
+      s: "live",
+      name: "The wall dead",
+      at: "The bone rooms",
       acc: "From 1786 the cemeteries of Paris were emptied into the quarries, some six million people in the end, and the men who stacked them worked fast. Some were stacked standing, and step out of the wall as you pass. A blow knocks them apart. They put themselves back together.",
-      gone: { by: "b", t: "lent to Léa 3.iv.98" } },
-    { k: "seven", no: 45, s: "live", name: "The Seven", at: "Narrow ways, third and fourth floors",
+      gone: { by: "b", t: "lent to Léa 3.iv.98" }
+    },
+    {
+      k: "seven",
+      no: 45,
+      s: "live",
+      name: "The Seven",
+      at: "Narrow ways, third and fourth floors",
       acc: "Leave it where it lies.",
-      notes: [{ by: "a", on: "entry", at: "after", t: "I counted seven legs and then I ran" }, { by: "b", on: "plate", at: "side", t: "IIII II" }] },
-    { k: "reader", no: 13, s: "live", name: "The man reading", at: "The cellars of the second floor",
-      acc: "An old man in a blue gown, reading, in a different cellar each time. He does not want company. Something comes for him in the end, and after him for whoever was in the room." },
-    { k: "voisin", no: 11, s: "live", name: "La Voisin", at: "The old workings, second floor",
+      notes: [
+        { by: "a", on: "entry", at: "after", t: "I counted seven legs and then I ran" },
+        { by: "b", on: "plate", at: "side", t: "IIII II" }
+      ]
+    },
+    {
+      k: "reader",
+      no: 13,
+      s: "live",
+      name: "The man reading",
+      at: "The cellars of the second floor",
+      acc: "An old man in a blue gown, reading, in a different cellar each time. He does not want company. Something comes for him in the end, and after him for whoever was in the room."
+    },
+    {
+      k: "voisin",
+      no: 11,
+      s: "live",
+      name: "La Voisin",
+      at: "The old workings, second floor",
       acc: "Catherine Monvoisin, burned on the Place de Grève in 1680 for selling poisons to the court. She offers two bottles that look the same.",
-      notes: [{ by: "a", on: "entry", at: "after", t: "left one? I think left" }], detail: [0, .36, .58] },
-    { k: "lady", no: 20, s: "live", name: "The White Lady", at: "The old workings, second floor",
-      acc: "She sings to nobody in the narrow ways of the old workings. She wants to dance, and she leads. Keep up with her and she gives you something.", torn: 1 },
-    { k: "acolyte", no: 14, s: "live", name: "The acolyte", at: "Both parts of the second floor",
-      acc: "Blind men in brown habits who keep the candles in the niches. When they hear you they scream." },
-    { k: "ankou", no: 22, s: "live", name: "The Ankou", at: "The wide galleries, second floor",
-      acc: "In Brittany, Death's servant gathers the dead in a cart. Leave the cart alone." },
-    { k: "washer", no: 21, s: "live", name: "The washerwoman", at: "The flooded part of the third floor",
+      notes: [{ by: "a", on: "entry", at: "after", t: "left one? I think left" }],
+      detail: [0, 0.36, 0.58]
+    },
+    {
+      k: "lady",
+      no: 20,
+      s: "live",
+      name: "The White Lady",
+      at: "The old workings, second floor",
+      acc: "She sings to nobody in the narrow ways of the old workings. She wants to dance, and she leads. Keep up with her and she gives you something.",
+      torn: 1
+    },
+    {
+      k: "acolyte",
+      no: 14,
+      s: "live",
+      name: "The acolyte",
+      at: "Both parts of the second floor",
+      acc: "Blind men in brown habits who keep the candles in the niches. When they hear you they scream."
+    },
+    {
+      k: "ankou",
+      no: 22,
+      s: "live",
+      name: "The Ankou",
+      at: "The wide galleries, second floor",
+      acc: "In Brittany, Death's servant gathers the dead in a cart. Leave the cart alone."
+    },
+    {
+      k: "washer",
+      no: 21,
+      s: "live",
+      name: "The washerwoman",
+      at: "The flooded part of the third floor",
       acc: "In Brittany the night washers wash shrouds in the rivers and ask whoever passes to help wring them out. One of them followed the water down. She waits under still water.",
-      ul: [["still water", "a"]], detail: [0, .08, .26],
-      notes: [{ by: "a", on: "entry", at: "after", t: "she had Léa by the ankle under rue St-Jacques. Léa kicked and kicked and she let go" },
+      ul: [["still water", "a"]],
+      detail: [0, 0.08, 0.26],
+      notes: [
+        {
+          by: "a",
+          on: "entry",
+          at: "after",
+          t: "she had Léa by the ankle under rue St-Jacques. Léa kicked and kicked and she let go"
+        },
         { by: "a", on: "plate", at: "foot", t: "Léa's boot is still down there" },
-        { by: "c", on: "plate", at: "side", t: "KICK" }, { by: "b", on: "entry", at: "top", t: "27.vi.98" }] },
-    { k: "hooded", no: 8, s: "live", name: "The hooded men", at: "The bunkers, third floor",
-      notes: [{ by: "b", on: "entry", at: "after", t: "6 of them, 4 rifles. 11.xi.97" }] },
-    { k: "operator", no: 48, s: "live", name: "The operator", at: "The bunkers, third floor",
+        { by: "c", on: "plate", at: "side", t: "KICK" },
+        { by: "b", on: "entry", at: "top", t: "27.vi.98" }
+      ]
+    },
+    {
+      k: "hooded",
+      no: 8,
+      s: "live",
+      name: "The hooded men",
+      at: "The bunkers, third floor",
+      notes: [{ by: "b", on: "entry", at: "after", t: "6 of them, 4 rifles. 11.xi.97" }]
+    },
+    {
+      k: "operator",
+      no: 48,
+      s: "live",
+      name: "The operator",
+      at: "The bunkers, third floor",
       acc: "In August 1944 the Resistance ran the rising of Paris from a shelter under Denfert-Rochereau, by telephone. One of the operators is still there. If a telephone rings, let it ring; he comes down the line to whoever answers.",
-      ring: [["let it ring", "c"]], detail: [0, .06, .34],
-      notes: [{ by: "a", on: "entry", at: "after", t: "cut the wire? Marc says a knife works" }, { by: "c", on: "plate", at: "side", t: "he doesn't run. he WALKS" }] },
-    { k: "priest", no: 10, s: "live", name: "The priest", at: "A chapel on the fourth floor, and the bunkers",
+      ring: [["let it ring", "c"]],
+      detail: [0, 0.06, 0.34],
+      notes: [
+        { by: "a", on: "entry", at: "after", t: "cut the wire? Marc says a knife works" },
+        { by: "c", on: "plate", at: "side", t: "he doesn't run. he WALKS" }
+      ]
+    },
+    {
+      k: "priest",
+      no: 10,
+      s: "live",
+      name: "The priest",
+      at: "A chapel on the fourth floor, and the bunkers",
       acc: "The abbé Guibourg said black masses for La Voisin's clients, and of all of them he was never burned. He says them still, with his back to the door.",
-      notes: [{ by: "b", on: "entry", at: "after", t: "cf. La Voisin" }] },
-    { k: "choir", no: 16, s: "live", name: "The Choir", at: "A hall with a door, fourth floor",
-      notes: [{ by: "c", on: "entry", at: "after", t: "DO NOT GO IN" }, { by: "a", on: "plate", at: "foot", t: "they all looked up at once" }] },
-    { k: "wisp", no: 27, s: "alone", name: "The wisp", at: "Second and third floors",
+      notes: [{ by: "b", on: "entry", at: "after", t: "cf. La Voisin" }]
+    },
+    {
+      k: "choir",
+      no: 16,
+      s: "live",
+      name: "The Choir",
+      at: "A hall with a door, fourth floor",
+      notes: [
+        { by: "c", on: "entry", at: "after", t: "DO NOT GO IN" },
+        { by: "a", on: "plate", at: "foot", t: "they all looked up at once" }
+      ]
+    },
+    {
+      k: "wisp",
+      no: 27,
+      s: "alone",
+      name: "The wisp",
+      at: "Second and third floors",
       acc: "A light far down the tunnel, like a friend's lamp. However fast you go, it stays as far away.",
-      notes: [{ by: "a", on: "entry", at: "after", t: "wasn't Tom. Tom was behind me" }] },
-    { k: "red", no: 37, s: "alone", name: "The red one", at: "Below the first floor",
+      notes: [{ by: "a", on: "entry", at: "after", t: "wasn't Tom. Tom was behind me" }]
+    },
+    {
+      k: "red",
+      no: 37,
+      s: "alone",
+      name: "The red one",
+      at: "Below the first floor",
       acc: "Small, red, quick. He goes through your bag while you are busy with something else and takes little things. Sometimes he leaves something.",
-      notes: [{ by: "a", on: "entry", at: "after", t: "a milk tooth??" }] },
+      notes: [{ by: "a", on: "entry", at: "after", t: "a milk tooth??" }]
+    },
     { k: "hums", no: 53, s: "alone", name: "The one who hums", at: "Every floor below the first" },
-    { k: "mare", no: 47, s: "alone", name: "The Mare",
-      notes: [{ by: "a", on: "plate", at: "frame", t: "something at the edge of the light" }, { by: "c", on: "entry", at: "after", t: "only in the dark?" }] },
-    { k: "borrowed", no: 34, s: "alone", name: "The Borrowed",
-      notes: [{ by: "b", on: "plate", at: "frame", t: "I had a photograph here." }, { by: "a", on: "entry", at: "after", t: "he looks like", strike: 1 }] }];
-  const ROMAN = n => { let s = ""; for (const [v, r] of [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { s += r; n -= v; } return s; };
+    {
+      k: "mare",
+      no: 47,
+      s: "alone",
+      name: "The Mare",
+      notes: [
+        { by: "a", on: "plate", at: "frame", t: "something at the edge of the light" },
+        { by: "c", on: "entry", at: "after", t: "only in the dark?" }
+      ]
+    },
+    {
+      k: "borrowed",
+      no: 34,
+      s: "alone",
+      name: "The Borrowed",
+      notes: [
+        { by: "b", on: "plate", at: "frame", t: "I had a photograph here." },
+        { by: "a", on: "entry", at: "after", t: "he looks like", strike: 1 }
+      ]
+    }
+  ];
+  const ROMAN = n => {
+    let s = "";
+    for (const [v, r] of [
+      [50, "L"],
+      [40, "XL"],
+      [10, "X"],
+      [9, "IX"],
+      [5, "V"],
+      [4, "IV"],
+      [1, "I"]
+    ])
+      while (n >= v) {
+        s += r;
+        n -= v;
+      }
+    return s;
+  };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const N = 5;   // the strips a turning leaf is made of, as the notebook's
+  const N = 5; // the strips a turning leaf is made of, as the notebook's
 
   /* ---- the photographs ---- */
-  const M = .029, PW = 46, PH = 58, UPS = 8;   // the plate: 46 by 58 of the game's pixels (1.3 by 1.7 m), printed eight to one
-  const hq = (a, b, s = 0) => { let h = (a * 374761393 + b * 668265263 + s * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const M = 0.029,
+    PW = 46,
+    PH = 58,
+    UPS = 8; // the plate: 46 by 58 of the game's pixels (1.3 by 1.7 m), printed eight to one
+  const hq = (a, b, s = 0) => {
+    let h = (a * 374761393 + b * 668265263 + s * 2246822519) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
   /* The ground each lives on, a pixel at a time, as it would lie under a flash: the quarry's stone, grit, the bone
      rooms' scattered bones, the bunkers' concrete, still water. */
   const FLOORS = {
-    stone: (i, j, s) => { const n = hq(i, j, s), m = hq(i >> 2, j >> 2, s + 1); const b = 104 + m * 16 - (n < .06 ? 22 : 0) + (n > .97 ? 16 : 0); return [b + 8, b - 2, b - 18]; },
-    grit: (i, j, s) => { const n = hq(i, j, s), m = hq(i >> 1, j >> 1, s + 3); const b = 100 + m * 18 - (n < .2 ? 30 : n < .32 ? 14 : 0) + (n > .93 ? 22 : 0); return [b + 8, b - 2, b - 18]; },
+    stone: (i, j, s) => {
+      const n = hq(i, j, s),
+        m = hq(i >> 2, j >> 2, s + 1);
+      const b = 104 + m * 16 - (n < 0.06 ? 22 : 0) + (n > 0.97 ? 16 : 0);
+      return [b + 8, b - 2, b - 18];
+    },
+    grit: (i, j, s) => {
+      const n = hq(i, j, s),
+        m = hq(i >> 1, j >> 1, s + 3);
+      const b = 100 + m * 18 - (n < 0.2 ? 30 : n < 0.32 ? 14 : 0) + (n > 0.93 ? 22 : 0);
+      return [b + 8, b - 2, b - 18];
+    },
     bones: (i, j, s) => FLOORS.stone(i, j, s),
-    concrete: (i, j, s) => { const n = hq(i, j, s), m = hq(i >> 3, j >> 3, s + 5); const crack = Math.abs(((i * .7 + j * .25 + m * 6) % 23) - 11.5) < .5 && hq(i >> 2, j >> 2, s + 9) < .7; const b = 108 + m * 10 - (n < .05 ? 16 : 0) - (crack ? 40 : 0); return [b, b, b - 4]; },
-    water: (i, j, s) => { const r = Math.sin(i * .5 + Math.sin(j * .21) * 2) * Math.sin(j * .37 + i * .1); const b = 30 + r * 6 + hq(i, j, s) * 4; return [b * .7, b * 1.18 + 6, b * 1.2 + 8]; },
-    dark: (i, j, s) => FLOORS.stone(i, j, s) };
+    concrete: (i, j, s) => {
+      const n = hq(i, j, s),
+        m = hq(i >> 3, j >> 3, s + 5);
+      const crack = Math.abs(((i * 0.7 + j * 0.25 + m * 6) % 23) - 11.5) < 0.5 && hq(i >> 2, j >> 2, s + 9) < 0.7;
+      const b = 108 + m * 10 - (n < 0.05 ? 16 : 0) - (crack ? 40 : 0);
+      return [b, b, b - 4];
+    },
+    water: (i, j, s) => {
+      const r = Math.sin(i * 0.5 + Math.sin(j * 0.21) * 2) * Math.sin(j * 0.37 + i * 0.1);
+      const b = 30 + r * 6 + hq(i, j, s) * 4;
+      return [b * 0.7, b * 1.18 + 6, b * 1.2 + 8];
+    },
+    dark: (i, j, s) => FLOORS.stone(i, j, s)
+  };
   /* What each photograph shows. `g.put(canvas, x, y)` lays a figure at x, y metres from the middle; `g.floor`, `g.disc`
      and `g.light` the rest. Facing UP is away from the camera's foot. */
   const PLATES = {
-    thing: g => { g.floor("stone"); g.put(g.P.thing({ dir: DOWN + .3, gait: .4, speed: 1.6 }, 1, 2.31), .02, -.05); },
-    thing2: g => { g.floor("grit"); g.put(g.P.thing({ dir: UP - .9, gait: 1.1, speed: 2.4 }, 1, 4.7), -.12, .16); },
-    buried: g => { g.floor("stone"); g.wall(.5); g.disc(.05, -.52, .22, () => [10, 9, 8]); g.put(g.P.buried({ dir: DOWN, phase: "out" }, 1, 1.2), .03, -.12); },
-    swallower: g => { g.floor("grit"); const r = .46; g.disc(-.02, .05, r, (u, v, k) => k > .9 ? [58, 50, 40] : hq(u / M | 0, v / M | 0, 7) < .05 ? [104, 94, 78] : [118, 108, 90]); },
-    wax: g => { g.floor("stone"); for (const [x, y] of [[.02, .26], [-.05, .45], [.03, .64], [-.02, .82]]) g.disc(x, y, .03 + hq(x * 99 | 0, 1) * .02, () => [206, 166, 96]); g.put(g.P.waxman({ dir: UP, lit: 0 }, 1, 1), 0, -.14); },
-    cataphile: g => { g.floor("stone"); g.put(g.P.other({ dir: UP + .25, phase: "walk", coat: 0, gait: 1.3, x: 0, y: 0 }, g.R, 1, 1, "old"), .05, .05); },
-    walldead: g => { g.floor("bones"); g.scatter(); g.put(g.P.bonewalker({ dir: DOWN - .2, phase: "walk", since: 9, gait: .6, s: 1 }, 1, 1.7), 0, -.05); },
-    seven: g => { g.floor("stone"); g.tunnel(.46); g.put(g.P.seven({ dir: UP, phase: "sleep", side: .46 }, 1, 3.1), .02, .1); },
-    reader: g => { g.floor("stone"); g.put(g.P.reader({ dir: UP, phase: "reading" }, 1, 3.9), 0, 0); },
-    voisin: g => { g.floor("stone"); g.put(g.P.voisin({ dir: DOWN, phase: "wait" }, 1, 1), 0, -.12); },
-    lady: g => { g.floor("stone"); g.put(g.P.lady({ dir: DOWN }, 1, 2.2), 0, -.05); },
-    acolyte: g => { g.floor("stone"); g.put(g.P.acolyte({ dir: UP, phase: "walk", gait: .4 }, 1, 1), 0, 0); },
-    ankou: g => { g.floor("stone"); g.put(g.P.ankou({ dir: DOWN, phase: "turned" }, 1, 1), 0, 0); },
-    washer: g => { g.floor("water"); g.put(g.P.washer({ dir: DOWN, phase: "watch" }, 1, 1.4), 0, 0); },
-    hooded: g => { g.floor("concrete"); g.put(g.P.hooded({ dir: UP - .12, phase: "walk", gait: .35 }, 1, 1), -.26, .2); g.put(g.P.hooded({ dir: UP + .08, phase: "walk", gait: .9 }, 1, 1.4), .24, -.22); },
-    operator: g => { g.floor("concrete"); g.put(g.P.operator({ dir: DOWN, phase: "hunt", gait: .5 }, 1, 1.3), 0, -.08); },
-    priest: g => { g.floor("stone"); g.put(g.P.priest({ dir: UP }, 1, 1.1), 0, 0); },
-    choir: g => { g.floor("stone"); for (let n = 0; n < 6; n++) { const a = n / 6 * 6.283 + .3; g.put(g.P.singer({ dir: a + Math.PI, seed: n * 1.7, eyes: 1 }, 1, 1 + n * .37), Math.cos(a) * .4, Math.sin(a) * .5); } },
-    wisp: g => { g.floor("dark"); g.tunnel(.5); g.light(.03, -.7, .4, [255, 236, 196], 1.25); g.dim(.1); },
-    red: g => { g.floor("stone"); g.put(g.P.redone({ dir: UP + .4, phase: "pack", gait: .2 }, 1, 1.6), 0, .05); }
+    thing: g => {
+      g.floor("stone");
+      g.put(g.P.thing({ dir: DOWN + 0.3, gait: 0.4, speed: 1.6 }, 1, 2.31), 0.02, -0.05);
+    },
+    thing2: g => {
+      g.floor("grit");
+      g.put(g.P.thing({ dir: UP - 0.9, gait: 1.1, speed: 2.4 }, 1, 4.7), -0.12, 0.16);
+    },
+    buried: g => {
+      g.floor("stone");
+      g.wall(0.5);
+      g.disc(0.05, -0.52, 0.22, () => [10, 9, 8]);
+      g.put(g.P.buried({ dir: DOWN, phase: "out" }, 1, 1.2), 0.03, -0.12);
+    },
+    swallower: g => {
+      g.floor("grit");
+      const r = 0.46;
+      g.disc(-0.02, 0.05, r, (u, v, k) =>
+        k > 0.9 ? [58, 50, 40] : hq((u / M) | 0, (v / M) | 0, 7) < 0.05 ? [104, 94, 78] : [118, 108, 90]
+      );
+    },
+    wax: g => {
+      g.floor("stone");
+      for (const [x, y] of [
+        [0.02, 0.26],
+        [-0.05, 0.45],
+        [0.03, 0.64],
+        [-0.02, 0.82]
+      ])
+        g.disc(x, y, 0.03 + hq((x * 99) | 0, 1) * 0.02, () => [206, 166, 96]);
+      g.put(g.P.waxman({ dir: UP, lit: 0 }, 1, 1), 0, -0.14);
+    },
+    cataphile: g => {
+      g.floor("stone");
+      g.put(g.P.other({ dir: UP + 0.25, phase: "walk", coat: 0, gait: 1.3, x: 0, y: 0 }, g.R, 1, 1, "old"), 0.05, 0.05);
+    },
+    walldead: g => {
+      g.floor("bones");
+      g.scatter();
+      g.put(g.P.bonewalker({ dir: DOWN - 0.2, phase: "walk", since: 9, gait: 0.6, s: 1 }, 1, 1.7), 0, -0.05);
+    },
+    seven: g => {
+      g.floor("stone");
+      g.tunnel(0.46);
+      g.put(g.P.seven({ dir: UP, phase: "sleep", side: 0.46 }, 1, 3.1), 0.02, 0.1);
+    },
+    reader: g => {
+      g.floor("stone");
+      g.put(g.P.reader({ dir: UP, phase: "reading" }, 1, 3.9), 0, 0);
+    },
+    voisin: g => {
+      g.floor("stone");
+      g.put(g.P.voisin({ dir: DOWN, phase: "wait" }, 1, 1), 0, -0.12);
+    },
+    lady: g => {
+      g.floor("stone");
+      g.put(g.P.lady({ dir: DOWN }, 1, 2.2), 0, -0.05);
+    },
+    acolyte: g => {
+      g.floor("stone");
+      g.put(g.P.acolyte({ dir: UP, phase: "walk", gait: 0.4 }, 1, 1), 0, 0);
+    },
+    ankou: g => {
+      g.floor("stone");
+      g.put(g.P.ankou({ dir: DOWN, phase: "turned" }, 1, 1), 0, 0);
+    },
+    washer: g => {
+      g.floor("water");
+      g.put(g.P.washer({ dir: DOWN, phase: "watch" }, 1, 1.4), 0, 0);
+    },
+    hooded: g => {
+      g.floor("concrete");
+      g.put(g.P.hooded({ dir: UP - 0.12, phase: "walk", gait: 0.35 }, 1, 1), -0.26, 0.2);
+      g.put(g.P.hooded({ dir: UP + 0.08, phase: "walk", gait: 0.9 }, 1, 1.4), 0.24, -0.22);
+    },
+    operator: g => {
+      g.floor("concrete");
+      g.put(g.P.operator({ dir: DOWN, phase: "hunt", gait: 0.5 }, 1, 1.3), 0, -0.08);
+    },
+    priest: g => {
+      g.floor("stone");
+      g.put(g.P.priest({ dir: UP }, 1, 1.1), 0, 0);
+    },
+    choir: g => {
+      g.floor("stone");
+      for (let n = 0; n < 6; n++) {
+        const a = (n / 6) * 6.283 + 0.3;
+        g.put(
+          g.P.singer({ dir: a + Math.PI, seed: n * 1.7, eyes: 1 }, 1, 1 + n * 0.37),
+          Math.cos(a) * 0.4,
+          Math.sin(a) * 0.5
+        );
+      }
+    },
+    wisp: g => {
+      g.floor("dark");
+      g.tunnel(0.5);
+      g.light(0.03, -0.7, 0.4, [255, 236, 196], 1.25);
+      g.dim(0.1);
+    },
+    red: g => {
+      g.floor("stone");
+      g.put(g.P.redone({ dir: UP + 0.4, phase: "pack", gait: 0.2 }, 1, 1.6), 0, 0.05);
+    }
   };
   /* A plate's pixels: the floor, the figures, then the flash (bright at the middle, falling to the dark at the edges)
      and the print's own tone. Made once per page and kept. */
   const made = new Map();
   /* the rules' numbers a walking figure needs (core.js RULES); the game passes its own */
-  const WALKING = { walk: 1.39, hurry: 2.7, step: .72, squeeze: .34, fists: { reach: .6 }, arms: {} };
+  const WALKING = { walk: 1.39, hurry: 2.7, step: 0.72, squeeze: 0.34, fists: { reach: 0.6 }, arms: {} };
   function photo(k, Person, doc, rules) {
     if (made.has(k)) return made.get(k);
-    const f = PLATES[k]; if (!f || !Person) return null;
-    const P = Person.Painter(), buf = new Float32Array(PW * PH * 3), seed = 17 + k.length * 31 + k.charCodeAt(0);
-    let fl = "stone", dimAll = 1; const lights = [];
-    const set = (i, j, c) => { if (i < 0 || j < 0 || i >= PW || j >= PH) return; const o = (j * PW + i) * 3; buf[o] = c[0]; buf[o + 1] = c[1]; buf[o + 2] = c[2]; };
+    const f = PLATES[k];
+    if (!f || !Person) return null;
+    const P = Person.Painter(),
+      buf = new Float32Array(PW * PH * 3),
+      seed = 17 + k.length * 31 + k.charCodeAt(0);
+    let fl = "stone",
+      dimAll = 1;
+    const lights = [];
+    const set = (i, j, c) => {
+      if (i < 0 || j < 0 || i >= PW || j >= PH) return;
+      const o = (j * PW + i) * 3;
+      buf[o] = c[0];
+      buf[o + 1] = c[1];
+      buf[o + 2] = c[2];
+    };
     const px = (x, y) => [Math.round(x / M + PW / 2), Math.round(y / M + PH / 2)];
-    const g = { P, R: rules || WALKING,
-      floor(kind) { fl = kind; const F = FLOORS[kind]; for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) set(i, j, F(i, j, seed)); },
-      disc(x, y, r, col) { const [cx, cy] = px(x, y), R = r / M; for (let j = Math.floor(cy - R); j <= cy + R; j++) for (let i = Math.floor(cx - R); i <= cx + R; i++) { const u = (i - cx) * M, v = (j - cy) * M, k = Math.hypot(u, v) / r; if (k <= 1) set(i, j, col(u, v, k)); } },
+    const g = {
+      P,
+      R: rules || WALKING,
+      floor(kind) {
+        fl = kind;
+        const F = FLOORS[kind];
+        for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) set(i, j, F(i, j, seed));
+      },
+      disc(x, y, r, col) {
+        const [cx, cy] = px(x, y),
+          R = r / M;
+        for (let j = Math.floor(cy - R); j <= cy + R; j++)
+          for (let i = Math.floor(cx - R); i <= cx + R; i++) {
+            const u = (i - cx) * M,
+              v = (j - cy) * M,
+              k = Math.hypot(u, v) / r;
+            if (k <= 1) set(i, j, col(u, v, k));
+          }
+      },
       /* a stone wall across the top, `d` m deep from the plate's top edge into the middle */
-      wall(d) { const J = Math.round(PH / 2 - d / M); for (let j = 0; j < J; j++) for (let i = 0; i < PW; i++) { const row = j / 5 | 0, off = row % 2 ? 4 : 0, joint = j % 5 === 4 || (i + off) % 9 === 8, n = hq(i, j, seed + 2) * 12; set(i, j, joint ? [38, 34, 28] : [92 + n, 84 + n, 68 + n]); } for (let i = 0; i < PW; i++) set(i, J, [30, 27, 22]); },
+      wall(d) {
+        const J = Math.round(PH / 2 - d / M);
+        for (let j = 0; j < J; j++)
+          for (let i = 0; i < PW; i++) {
+            const row = (j / 5) | 0,
+              off = row % 2 ? 4 : 0,
+              joint = j % 5 === 4 || (i + off) % 9 === 8,
+              n = hq(i, j, seed + 2) * 12;
+            set(i, j, joint ? [38, 34, 28] : [92 + n, 84 + n, 68 + n]);
+          }
+        for (let i = 0; i < PW; i++) set(i, J, [30, 27, 22]);
+      },
       /* rock either side of a way `w` m wide */
-      tunnel(w) { const W = w / 2 / M; for (let j = 0; j < PH; j++) { const e = Math.sin(j * .31) * 1.4 + Math.sin(j * .11 + 2) * 2; for (let i = 0; i < PW; i++) { const d = Math.abs(i - PW / 2 + .5) - W - e * (i < PW / 2 ? 1 : -1) * .6; if (d > 0) { const n = hq(i, j, seed + 4) * 14; set(i, j, d < 1.2 ? [34, 30, 25] : [70 + n, 63 + n, 50 + n]); } } } },
+      tunnel(w) {
+        const W = w / 2 / M;
+        for (let j = 0; j < PH; j++) {
+          const e = Math.sin(j * 0.31) * 1.4 + Math.sin(j * 0.11 + 2) * 2;
+          for (let i = 0; i < PW; i++) {
+            const d = Math.abs(i - PW / 2 + 0.5) - W - e * (i < PW / 2 ? 1 : -1) * 0.6;
+            if (d > 0) {
+              const n = hq(i, j, seed + 4) * 14;
+              set(i, j, d < 1.2 ? [34, 30, 25] : [70 + n, 63 + n, 50 + n]);
+            }
+          }
+        }
+      },
       /* the bone rooms: bones and the odd skull on the floor */
-      scatter() { for (let n = 0; n < 14; n++) { const x = (hq(n, 1, seed) - .5) * 1.3, y = (hq(n, 2, seed) - .5) * 1.65, a = hq(n, 3, seed) * 3.14, l = .08 + hq(n, 4, seed) * .1, [cx, cy] = px(x, y); if (Math.hypot(x, y) < .4) continue;
-        if (n % 6 === 0) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 5) set(cx + i, cy + j, i === 0 && j === 0 ? [30, 26, 20] : [196, 184, 152]); set(cx - 1, cy - 1, [26, 22, 18]); set(cx + 1, cy - 1, [26, 22, 18]); continue; }
-        for (let s = -l; s <= l; s += M * .6) set(Math.round(cx + Math.cos(a) * s / M), Math.round(cy + Math.sin(a) * s / M), [188, 176, 146]); } },
-      put(c, x, y) { if (!c) return; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, [cx, cy] = px(x, y), i0 = cx - (c.width >> 1), j0 = cy - (c.height >> 1);
-        for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) { const o = (j * c.width + i) * 4; if (d[o + 3] < 128) continue; set(i0 + i, j0 + j, [d[o], d[o + 1], d[o + 2]]); } },
-      light(x, y, r, c, k) { lights.push({ p: px(x, y), r: r / M, c, k }); },
-      dim(v) { dimAll = v; } };
-    try { f(g); } catch (e) { if (root.console) console.warn("guide plate", k, e); return null; }
+      scatter() {
+        for (let n = 0; n < 14; n++) {
+          const x = (hq(n, 1, seed) - 0.5) * 1.3,
+            y = (hq(n, 2, seed) - 0.5) * 1.65,
+            a = hq(n, 3, seed) * 3.14,
+            l = 0.08 + hq(n, 4, seed) * 0.1,
+            [cx, cy] = px(x, y);
+          if (Math.hypot(x, y) < 0.4) continue;
+          if (n % 6 === 0) {
+            for (let j = -2; j <= 2; j++)
+              for (let i = -2; i <= 2; i++)
+                if (i * i + j * j <= 5) set(cx + i, cy + j, i === 0 && j === 0 ? [30, 26, 20] : [196, 184, 152]);
+            set(cx - 1, cy - 1, [26, 22, 18]);
+            set(cx + 1, cy - 1, [26, 22, 18]);
+            continue;
+          }
+          for (let s = -l; s <= l; s += M * 0.6)
+            set(Math.round(cx + (Math.cos(a) * s) / M), Math.round(cy + (Math.sin(a) * s) / M), [188, 176, 146]);
+        }
+      },
+      put(c, x, y) {
+        if (!c) return;
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data,
+          [cx, cy] = px(x, y),
+          i0 = cx - (c.width >> 1),
+          j0 = cy - (c.height >> 1);
+        for (let j = 0; j < c.height; j++)
+          for (let i = 0; i < c.width; i++) {
+            const o = (j * c.width + i) * 4;
+            if (d[o + 3] < 128) continue;
+            set(i0 + i, j0 + j, [d[o], d[o + 1], d[o + 2]]);
+          }
+      },
+      light(x, y, r, c, k) {
+        lights.push({ p: px(x, y), r: r / M, c, k });
+      },
+      dim(v) {
+        dimAll = v;
+      }
+    };
+    try {
+      f(g);
+    } catch (e) {
+      if (root.console) console.warn("guide plate", k, e);
+      return null;
+    }
     /* half a metre in chalk across the floor under it, with a tick at each end, as whoever took it drew it for scale
        (not on water, nor where the picture is only a light far off) */
-    if (fl !== "water" && fl !== "dark" && hq(seed, 3) > .3) { const L = Math.round(.5 / M), i0 = Math.round(3 + hq(seed, 4) * (PW - L - 6)), j0 = PH - 5 - Math.round(hq(seed, 6) * 4);
-      for (let i = 0; i <= L; i++) if (hq(i, j0, seed + 8) > .14) set(i0 + i, j0 + (hq(i, 2, seed) < .2 ? 1 : 0), [226, 220, 202]);
-      for (const e of [i0, i0 + L]) for (let d = -2; d <= 1; d++) if (hq(e, d, seed + 9) > .1) set(e, j0 + d, [222, 216, 198]); }
+    if (fl !== "water" && fl !== "dark" && hq(seed, 3) > 0.3) {
+      const L = Math.round(0.5 / M),
+        i0 = Math.round(3 + hq(seed, 4) * (PW - L - 6)),
+        j0 = PH - 5 - Math.round(hq(seed, 6) * 4);
+      for (let i = 0; i <= L; i++)
+        if (hq(i, j0, seed + 8) > 0.14) set(i0 + i, j0 + (hq(i, 2, seed) < 0.2 ? 1 : 0), [226, 220, 202]);
+      for (const e of [i0, i0 + L])
+        for (let d = -2; d <= 1; d++) if (hq(e, d, seed + 9) > 0.1) set(e, j0 + d, [222, 216, 198]);
+    }
     /* the flash: from just above the camera's head, a little off the middle, as a hand holds it */
-    const cx = PW * .47, cy = PH * .44, R = Math.hypot(PW, PH) * .52, out = doc.createElement("canvas"), B = Math.round(PW * UPS * .055);
-    out.width = PW * UPS + B * 2; out.height = PH * UPS + B * 2 + Math.round(B * .9);
-    const x = out.getContext("2d"), im = x.createImageData(out.width, out.height), d = im.data;
+    const cx = PW * 0.47,
+      cy = PH * 0.44,
+      R = Math.hypot(PW, PH) * 0.52,
+      out = doc.createElement("canvas"),
+      B = Math.round(PW * UPS * 0.055);
+    out.width = PW * UPS + B * 2;
+    out.height = PH * UPS + B * 2 + Math.round(B * 0.9);
+    const x = out.getContext("2d"),
+      im = x.createImageData(out.width, out.height),
+      d = im.data;
     const lit = new Float32Array(PW * PH * 3);
-    for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) {
-      const q = Math.hypot(i - cx, (j - cy) * .92) / R, fall = Math.max(0, 1 - q * q * 1.25), k = (.05 + .95 * fall * fall) * dimAll, o = (j * PW + i) * 3;
-      let r = buf[o] * k, gg = buf[o + 1] * k, b = buf[o + 2] * k;
-      for (const L of lights) { const e = Math.hypot(i - L.p[0], j - L.p[1]) / L.r, a = e < .22 ? 1 : Math.max(0, 1 - e) * Math.max(0, 1 - e) * .8; if (e < .22) { r = L.c[0]; gg = L.c[1]; b = L.c[2]; } else { r += buf[o] * a * L.k * .9 + L.c[0] * a * .25; gg += buf[o + 1] * a * L.k * .9 + L.c[1] * a * .22; b += buf[o + 2] * a * L.k * .9 + L.c[2] * a * .18; } }
-      /* the print: a little warm, a little faded, the blacks never quite black */
-      const lum = r * .3 + gg * .59 + b * .11; r = r * .82 + lum * .18 + 10; gg = gg * .82 + lum * .18 + 7; b = b * .8 + lum * .2 + 2;
-      lit[o] = r; lit[o + 1] = gg; lit[o + 2] = b;
-    }
-    let s = seed * 9973;
-    const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-    for (let Y = 0; Y < out.height; Y++) for (let X = 0; X < out.width; X++) {
-      const o = (Y * out.width + X) * 4, i = Math.floor((X - B) / UPS), j = Math.floor((Y - B) / UPS); let r, gg, b;
-      if (i < 0 || j < 0 || i >= PW || j >= PH) {   // the print's white border, yellowed toward its edge
-        const e = Math.min(X, Y, out.width - 1 - X, out.height - 1 - Y) / B, y = Math.max(0, 1 - e) * 22; r = 236 - y * .3; gg = 229 - y * .7; b = 210 - y * 1.6;
-        const n = (rnd() - .5) * 6; r += n; gg += n; b += n;
-      } else {
-        const p = (j * PW + i) * 3, e = Math.min(X - B, Y - B, B + PW * UPS - 1 - X, B + PH * UPS - 1 - Y), edge = e < 2 ? .55 : 1, n = (rnd() - .5) * 14;
-        r = lit[p] * edge + n; gg = lit[p + 1] * edge + n; b = lit[p + 2] * edge + n * .9;
+    for (let j = 0; j < PH; j++)
+      for (let i = 0; i < PW; i++) {
+        const q = Math.hypot(i - cx, (j - cy) * 0.92) / R,
+          fall = Math.max(0, 1 - q * q * 1.25),
+          k = (0.05 + 0.95 * fall * fall) * dimAll,
+          o = (j * PW + i) * 3;
+        let r = buf[o] * k,
+          gg = buf[o + 1] * k,
+          b = buf[o + 2] * k;
+        for (const L of lights) {
+          const e = Math.hypot(i - L.p[0], j - L.p[1]) / L.r,
+            a = e < 0.22 ? 1 : Math.max(0, 1 - e) * Math.max(0, 1 - e) * 0.8;
+          if (e < 0.22) {
+            r = L.c[0];
+            gg = L.c[1];
+            b = L.c[2];
+          } else {
+            r += buf[o] * a * L.k * 0.9 + L.c[0] * a * 0.25;
+            gg += buf[o + 1] * a * L.k * 0.9 + L.c[1] * a * 0.22;
+            b += buf[o + 2] * a * L.k * 0.9 + L.c[2] * a * 0.18;
+          }
+        }
+        /* the print: a little warm, a little faded, the blacks never quite black */
+        const lum = r * 0.3 + gg * 0.59 + b * 0.11;
+        r = r * 0.82 + lum * 0.18 + 10;
+        gg = gg * 0.82 + lum * 0.18 + 7;
+        b = b * 0.8 + lum * 0.2 + 2;
+        lit[o] = r;
+        lit[o + 1] = gg;
+        lit[o + 2] = b;
       }
-      d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255;
-    }
+    let s = seed * 9973;
+    const rnd = () => {
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      return s / 0x7fffffff;
+    };
+    for (let Y = 0; Y < out.height; Y++)
+      for (let X = 0; X < out.width; X++) {
+        const o = (Y * out.width + X) * 4,
+          i = Math.floor((X - B) / UPS),
+          j = Math.floor((Y - B) / UPS);
+        let r, gg, b;
+        if (i < 0 || j < 0 || i >= PW || j >= PH) {
+          // the print's white border, yellowed toward its edge
+          const e = Math.min(X, Y, out.width - 1 - X, out.height - 1 - Y) / B,
+            y = Math.max(0, 1 - e) * 22;
+          r = 236 - y * 0.3;
+          gg = 229 - y * 0.7;
+          b = 210 - y * 1.6;
+          const n = (rnd() - 0.5) * 6;
+          r += n;
+          gg += n;
+          b += n;
+        } else {
+          const p = (j * PW + i) * 3,
+            e = Math.min(X - B, Y - B, B + PW * UPS - 1 - X, B + PH * UPS - 1 - Y),
+            edge = e < 2 ? 0.55 : 1,
+            n = (rnd() - 0.5) * 14;
+          r = lit[p] * edge + n;
+          gg = lit[p + 1] * edge + n;
+          b = lit[p + 2] * edge + n * 0.9;
+        }
+        d[o] = r;
+        d[o + 1] = gg;
+        d[o + 2] = b;
+        d[o + 3] = 255;
+      }
     x.putImageData(im, 0, 0);
     /* silvering: the old print's sheen creeping in from the corners of the picture */
-    const sv = x.createRadialGradient(out.width / 2, B + PH * UPS / 2, PH * UPS * .42, out.width / 2, B + PH * UPS / 2, PH * UPS * .78);
-    sv.addColorStop(0, "rgba(160,170,180,0)"); sv.addColorStop(1, "rgba(150,160,172,.16)");
-    x.save(); x.beginPath(); x.rect(B, B, PW * UPS, PH * UPS); x.clip(); x.fillStyle = sv; x.fillRect(0, 0, out.width, out.height); x.restore();
-    made.set(k, out); return out;
+    const sv = x.createRadialGradient(
+      out.width / 2,
+      B + (PH * UPS) / 2,
+      PH * UPS * 0.42,
+      out.width / 2,
+      B + (PH * UPS) / 2,
+      PH * UPS * 0.78
+    );
+    sv.addColorStop(0, "rgba(160,170,180,0)");
+    sv.addColorStop(1, "rgba(150,160,172,.16)");
+    x.save();
+    x.beginPath();
+    x.rect(B, B, PW * UPS, PH * UPS);
+    x.clip();
+    x.fillStyle = sv;
+    x.fillRect(0, 0, out.width, out.height);
+    x.restore();
+    made.set(k, out);
+    return out;
   }
 
   /* A second, smaller print of part of a photograph: [x, y, size] in metres from its middle, enlarged from the same
      negative, as a guide shows a detail beside its plate. */
   function detail(pic, [x, y, r], no, doc) {
-    const B = Math.round(PW * UPS * .055), cx = B + (x / M + PW / 2) * UPS, cy = B + (y / M + PH / 2) * UPS, h = r / M * UPS / 2;
-    const S = 240, b = 14, c = doc.createElement("canvas"); c.width = c.height = S + b * 2; const g = c.getContext("2d");
-    g.fillStyle = "rgb(234,227,207)"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+    const B = Math.round(PW * UPS * 0.055),
+      cx = B + (x / M + PW / 2) * UPS,
+      cy = B + (y / M + PH / 2) * UPS,
+      h = ((r / M) * UPS) / 2;
+    const S = 240,
+      b = 14,
+      c = doc.createElement("canvas");
+    c.width = c.height = S + b * 2;
+    const g = c.getContext("2d");
+    g.fillStyle = "rgb(234,227,207)";
+    g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingEnabled = false;
     g.drawImage(pic, Math.max(B, cx - h), Math.max(B, cy - h), h * 2, h * 2, b, b, S, S);
-    g.strokeStyle = "rgba(60,45,30,.35)"; g.strokeRect(b - .5, b - .5, S + 1, S + 1);
+    g.strokeStyle = "rgba(60,45,30,.35)";
+    g.strokeRect(b - 0.5, b - 0.5, S + 1, S + 1);
     return c;
   }
 
   /* Marks drawn by hand, never typed: an underline gone over twice, a ring that does not quite close, an arrow. */
   function rough(kind, s) {
-    const j = (n, a) => ((hq(s, n, 3) - .5) * a).toFixed(1);
-    const svg = (vb, d, cls) => `<svg class="cg-rough ${kind}" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
-    if (kind === "ul") return svg("0 0 100 10", `M${j(1, 4)} ${5 + +j(2, 3)} Q50 ${5 + +j(3, 6)} ${100 + +j(4, 4)} ${5 + +j(5, 3)}` + (hq(s, 9) > .4 ? ` M${8 + +j(6, 6)} ${8 + +j(7, 2)} Q55 ${7 + +j(8, 4)} ${94 + +j(9, 5)} ${7 + +j(10, 2)}` : ""));
-    if (kind === "ring") { const a0 = hq(s, 11) * 6.28, pts = []; for (let n = 0; n <= 26; n++) { const t = a0 + n / 24 * 6.6, k = 1 + .06 * Math.sin(3 * t + s) + n * .004; pts.push(`${(50 + 49 * k * Math.cos(t)).toFixed(1)} ${(50 + 47 * k * Math.sin(t)).toFixed(1)}`); } return svg("0 0 100 100", "M" + pts.join(" L")); }
-    return svg("0 0 40 24", `M2 ${20 + +j(12, 3)} Q${14 + +j(13, 6)} 4 36 ${6 + +j(14, 3)} M36 ${6 + +j(14, 3)} l-7 -2 M36 ${6 + +j(14, 3)} l-4 6`);
+    const j = (n, a) => ((hq(s, n, 3) - 0.5) * a).toFixed(1);
+    const svg = (vb, d, cls) =>
+      `<svg class="cg-rough ${kind}" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
+    if (kind === "ul")
+      return svg(
+        "0 0 100 10",
+        `M${j(1, 4)} ${5 + +j(2, 3)} Q50 ${5 + +j(3, 6)} ${100 + +j(4, 4)} ${5 + +j(5, 3)}` +
+          (hq(s, 9) > 0.4
+            ? ` M${8 + +j(6, 6)} ${8 + +j(7, 2)} Q55 ${7 + +j(8, 4)} ${94 + +j(9, 5)} ${7 + +j(10, 2)}`
+            : "")
+      );
+    if (kind === "ring") {
+      const a0 = hq(s, 11) * 6.28,
+        pts = [];
+      for (let n = 0; n <= 26; n++) {
+        const t = a0 + (n / 24) * 6.6,
+          k = 1 + 0.06 * Math.sin(3 * t + s) + n * 0.004;
+        pts.push(`${(50 + 49 * k * Math.cos(t)).toFixed(1)} ${(50 + 47 * k * Math.sin(t)).toFixed(1)}`);
+      }
+      return svg("0 0 100 100", "M" + pts.join(" L"));
+    }
+    return svg(
+      "0 0 40 24",
+      `M2 ${20 + +j(12, 3)} Q${14 + +j(13, 6)} 4 36 ${6 + +j(14, 3)} M36 ${6 + +j(14, 3)} l-7 -2 M36 ${6 + +j(14, 3)} l-4 6`
+    );
   }
   /* a photograph's top right corner torn off, the edge ragged */
   function tear(s) {
-    const p = ["0 0", "62% 0"]; for (let n = 1; n < 9; n++) p.push(`${(62 + n * 4.75 + (hq(s, n) - .5) * 3).toFixed(1)}% ${(n * 3 + (hq(s, n + 20) - .5) * 3.5).toFixed(1)}%`);
-    p.push("100% 30%", "100% 100%", "0 100%"); return p.join(",");
+    const p = ["0 0", "62% 0"];
+    for (let n = 1; n < 9; n++)
+      p.push(
+        `${(62 + n * 4.75 + (hq(s, n) - 0.5) * 3).toFixed(1)}% ${(n * 3 + (hq(s, n + 20) - 0.5) * 3.5).toFixed(1)}%`
+      );
+    p.push("100% 30%", "100% 100%", "0 100%");
+    return p.join(",");
   }
   /* where thumbs have worn the gilt off the cover: specks everywhere, worse low on the right where it is held */
   function wear(doc) {
     if (wear.url) return wear.url;
-    const c = doc.createElement("canvas"); c.width = 220; c.height = 300; const g = c.getContext("2d"), d = g.createImageData(220, 300);
-    for (let y = 0; y < 300; y++) for (let x = 0; x < 220; x++) { const thumb = Math.max(0, 1 - Math.hypot(x - 190, y - 250) / 120), m = hq(x >> 3, y >> 3, 51), n = hq(x, y, 52), gone = n < .16 + thumb * .9 * m + (m > .72 ? .45 : 0) + (y < 40 ? .12 : 0);
-      const o = (y * 220 + x) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = 0; d.data[o + 3] = gone ? 0 : 235 - hq(x, y, 53) * 110 - m * 40; }
-    g.putImageData(d, 0, 0); return (wear.url = c.toDataURL());
+    const c = doc.createElement("canvas");
+    c.width = 220;
+    c.height = 300;
+    const g = c.getContext("2d"),
+      d = g.createImageData(220, 300);
+    for (let y = 0; y < 300; y++)
+      for (let x = 0; x < 220; x++) {
+        const thumb = Math.max(0, 1 - Math.hypot(x - 190, y - 250) / 120),
+          m = hq(x >> 3, y >> 3, 51),
+          n = hq(x, y, 52),
+          gone = n < 0.16 + thumb * 0.9 * m + (m > 0.72 ? 0.45 : 0) + (y < 40 ? 0.12 : 0);
+        const o = (y * 220 + x) * 4;
+        d.data[o] = d.data[o + 1] = d.data[o + 2] = 0;
+        d.data[o + 3] = gone ? 0 : 235 - hq(x, y, 53) * 110 - m * 40;
+      }
+    g.putImageData(d, 0, 0);
+    return (wear.url = c.toDataURL());
   }
 
   /* The marbled endpaper inside the cover: colours dropped on size and combed, worked out a pixel at a time from warped
@@ -262,20 +764,58 @@
   let marbled = null;
   function marble(doc) {
     if (marbled) return marbled;
-    const W = 300, H = 424, c = doc.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), im = x.createImageData(W, H), d = im.data;
-    const vn = (X, Y) => { const i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, s = t => t * t * (3 - 2 * t), a = hq(i, j, 3), b = hq(i + 1, j, 3), cc = hq(i, j + 1, 3), e = hq(i + 1, j + 1, 3); return a + (b - a) * s(u) + (cc - a) * s(v) + (a - b - cc + e) * s(u) * s(v); };
-    const fbm = (X, Y) => vn(X, Y) * .55 + vn(X * 2.1, Y * 2.1) * .28 + vn(X * 4.3, Y * 4.3) * .17;
+    const W = 300,
+      H = 424,
+      c = doc.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const x = c.getContext("2d"),
+      im = x.createImageData(W, H),
+      d = im.data;
+    const vn = (X, Y) => {
+      const i = Math.floor(X),
+        j = Math.floor(Y),
+        u = X - i,
+        v = Y - j,
+        s = t => t * t * (3 - 2 * t),
+        a = hq(i, j, 3),
+        b = hq(i + 1, j, 3),
+        cc = hq(i, j + 1, 3),
+        e = hq(i + 1, j + 1, 3);
+      return a + (b - a) * s(u) + (cc - a) * s(v) + (a - b - cc + e) * s(u) * s(v);
+    };
+    const fbm = (X, Y) => vn(X, Y) * 0.55 + vn(X * 2.1, Y * 2.1) * 0.28 + vn(X * 4.3, Y * 4.3) * 0.17;
     /* a stone marble: cream, ochre, slate and an old red, each stone edged in a dark vein, as the endpapers of old
        French books were */
-    const PAL = [[204, 188, 150], [158, 128, 86], [102, 112, 118], [128, 66, 50], [186, 168, 128], [86, 92, 88], [170, 142, 98]];
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const u = i / 40, v = j / 46, w1 = fbm(u + 3.1, v), w2 = fbm(u, v + 7.7);
-      const t = fbm(u + w1 * 1.6, v + w2 * 1.6) * 5.2 + v * .35, k = Math.floor(t), fr = t - k, a = PAL[((k % PAL.length) + PAL.length) % PAL.length];
-      const o = (j * W + i) * 4, edge = Math.min(fr, 1 - fr), vein = edge < .045 ? 1 : edge < .09 ? .5 : 0, sp = hq(i, j, 11) < .025 ? .8 : 1, sh = (.9 + .1 * Math.sin(fr * 3.14)) * sp;
-      for (let n = 0; n < 3; n++) d[o + n] = a[n] * sh * (1 - vein) + [46, 36, 30][n] * vein;
-      d[o + 3] = 255;
-    }
-    x.putImageData(im, 0, 0); return (marbled = c.toDataURL());
+    const PAL = [
+      [204, 188, 150],
+      [158, 128, 86],
+      [102, 112, 118],
+      [128, 66, 50],
+      [186, 168, 128],
+      [86, 92, 88],
+      [170, 142, 98]
+    ];
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const u = i / 40,
+          v = j / 46,
+          w1 = fbm(u + 3.1, v),
+          w2 = fbm(u, v + 7.7);
+        const t = fbm(u + w1 * 1.6, v + w2 * 1.6) * 5.2 + v * 0.35,
+          k = Math.floor(t),
+          fr = t - k,
+          a = PAL[((k % PAL.length) + PAL.length) % PAL.length];
+        const o = (j * W + i) * 4,
+          edge = Math.min(fr, 1 - fr),
+          vein = edge < 0.045 ? 1 : edge < 0.09 ? 0.5 : 0,
+          sp = hq(i, j, 11) < 0.025 ? 0.8 : 1,
+          sh = (0.9 + 0.1 * Math.sin(fr * 3.14)) * sp;
+        for (let n = 0; n < 3; n++) d[o + n] = a[n] * sh * (1 - vein) + [46, 36, 30][n] * vein;
+        d[o + 3] = 255;
+      }
+    x.putImageData(im, 0, 0);
+    return (marbled = c.toDataURL());
   }
 
   /* Who has a page: a line in GUIDE and not switched off. `off: true` is the switch; the buried man's `off` is a
@@ -284,8 +824,20 @@
 
   /* ---- the book ---- */
   function Guide(host, o) {
-    const doc = root.document, Aged = root.CatacombsAged, Person = root.CatacombsPerson, G = o.guide || {}, MOBS = o.mobs || {};
-    if (Aged && !Aged.KINDS.guide) Aged.KINDS.guide = { ...Aged.KINDS.book, base: [236, 230, 212], brown: [170, 146, 108], age: .35, fox: .4, wear: .35 };
+    const doc = root.document,
+      Aged = root.CatacombsAged,
+      Person = root.CatacombsPerson,
+      G = o.guide || {},
+      MOBS = o.mobs || {};
+    if (Aged && !Aged.KINDS.guide)
+      Aged.KINDS.guide = {
+        ...Aged.KINDS.book,
+        base: [236, 230, 212],
+        brown: [170, 146, 108],
+        age: 0.35,
+        fox: 0.4,
+        wear: 0.35
+      };
     style(doc);
     const cast = listed(G, MOBS);
     const live = SECTIONS.filter(S => cast.some(c => c.s === S.k));
@@ -294,164 +846,413 @@
     const P = [{ t: "end" }, { t: "title" }, { t: "contents", side: 0 }, { t: "contents", side: 1 }];
     for (const c of cast) P.push({ t: "plate", c }, { t: "entry", c });
     P.push({ t: "blank" }, { t: "end" });
-    const first = {}; P.forEach((p, i) => { if (p.c && first[p.c.s] == null) first[p.c.s] = i; });
+    const first = {};
+    P.forEach((p, i) => {
+      if (p.c && first[p.c.s] == null) first[p.c.s] = i;
+    });
     const pageOf = k => P.findIndex(p => p.t === "plate" && p.c.k === k);
 
-    host.innerHTML = `<div class="cg-wrap shut"><div class="cg-book"><i class="cg-edge l" aria-hidden="true"></i><i class="cg-edge r" aria-hidden="true"></i><i class="cg-band" aria-hidden="true"></i><div class="cg-spread"><div class="cg-slot L"></div><div class="cg-slot R"></div></div></div>` +
+    host.innerHTML =
+      `<div class="cg-wrap shut"><div class="cg-book"><i class="cg-edge l" aria-hidden="true"></i><i class="cg-edge r" aria-hidden="true"></i><i class="cg-band" aria-hidden="true"></i><div class="cg-spread"><div class="cg-slot L"></div><div class="cg-slot R"></div></div></div>` +
       `<button class="cg-cover" aria-label="The Cata Guide, closed. Open it"><span class="cg-face front"><span class="cg-gilt" style="--wear:url(${wear(doc)})"><span class="cg-c-the">The</span><span class="cg-c-name">Cata<br>Guide</span>${orn()}<span class="cg-c-foot">Paris</span></span></span><span class="cg-face back"><span class="cg-inside" style="background-image:url(${marble(doc)})"></span></span></button></div>`;
-    const $ = s => host.querySelector(s), wrap = $(".cg-wrap"), book = $(".cg-book"), spread = $(".cg-spread"), cover = $(".cg-cover"), slots = { L: $(".cg-slot.L"), R: $(".cg-slot.R") };
-    const mk = (tag, cls) => { const e = doc.createElement(tag); if (cls) e.className = cls; return e; };
-    let at = 0, busy = false, one = false, shut = true;   // `at`: the left page of the spread showing (on one page, the page); `shut`: only the front of the book shows
+    const $ = s => host.querySelector(s),
+      wrap = $(".cg-wrap"),
+      book = $(".cg-book"),
+      spread = $(".cg-spread"),
+      cover = $(".cg-cover"),
+      slots = { L: $(".cg-slot.L"), R: $(".cg-slot.R") };
+    const mk = (tag, cls) => {
+      const e = doc.createElement(tag);
+      if (cls) e.className = cls;
+      return e;
+    };
+    let at = 0,
+      busy = false,
+      one = false,
+      shut = true; // `at`: the left page of the spread showing (on one page, the page); `shut`: only the front of the book shows
 
     /* ---- a page ---- */
     function page(i) {
-      const D = P[i], el = mk("div", "cg-page"); el.dataset.i = i;
-      if (!D) { el.classList.add("blank"); return el; }
+      const D = P[i],
+        el = mk("div", "cg-page");
+      el.dataset.i = i;
+      if (!D) {
+        el.classList.add("blank");
+        return el;
+      }
       el.classList.add(D.t);
       const folio = n => `<span class="cg-folio">${n}</span>`;
-      if (D.t === "end") { el.style.backgroundImage = `url(${marble(doc)})`; return el; }
+      if (D.t === "end") {
+        el.style.backgroundImage = `url(${marble(doc)})`;
+        return el;
+      }
       if (D.t === "blank") return el;
       if (D.t === "title") {
         el.innerHTML = `<div class="cg-title"><p class="cg-the">The</p><h2>Cata Guide</h2><i class="cg-rule" aria-hidden="true"></i><p class="cg-sub">of those who are met below Paris,<br>and what to do about them</p>${orn()}<p class="cg-own">This book belongs to</p><p class="cg-was"><s class="cg-hand b">H. Marchal</s> <s class="cg-hand a">Antoine</s></p><input class="cg-name" aria-label="Whose book this is" maxlength="40" spellcheck="false"><p class="cg-print-ln">Third printing, with corrections</p></div><span class="cg-hand a cg-price">40 F</span>`;
-        const n = el.querySelector(".cg-name"); n.value = o.text("owner") || o.owner || ""; n.oninput = () => o.write("owner", n.value); return el; }
+        const n = el.querySelector(".cg-name");
+        n.value = o.text("owner") || o.owner || "";
+        n.oninput = () => o.write("owner", n.value);
+        return el;
+      }
       if (D.t === "contents") {
-        const list = D.side === 0 ? live.slice(0, Math.max(1, live.length - 1)) : live.slice(Math.max(1, live.length - 1));
-        el.innerHTML = `${D.side === 0 ? "<h3 class=\"cg-ch\">Contents</h3>" : ""}${list.map(S => `<h4 class="cg-sec"><span>${S.n}</span>${esc(S.name)}</h4><ol class="cg-toc">${cast.filter(c => c.s === S.k).map(c => `<li><button data-go="${c.k}"><span class="nm">${esc(c.name)}</span><i></i><span class="pg">${pageOf(c.k) + 1}</span></button></li>`).join("")}</ol>`).join("")}${D.side === 1 ? `<p class="cg-pref">Where a page says <i>Unknown</i>, nobody who met it wrote anything down. Write in the margins what you learn.<br><br>Where there is a chalk line in a photograph, it is half a metre.</p>${errata()}` : ""}${folio(i + 1)}`;
-        return el; }
-      const c = D.c, S = SECTIONS.find(s => s.k === c.s), line = G[c.k];
+        const list =
+          D.side === 0 ? live.slice(0, Math.max(1, live.length - 1)) : live.slice(Math.max(1, live.length - 1));
+        el.innerHTML = `${D.side === 0 ? '<h3 class="cg-ch">Contents</h3>' : ""}${list
+          .map(
+            S =>
+              `<h4 class="cg-sec"><span>${S.n}</span>${esc(S.name)}</h4><ol class="cg-toc">${cast
+                .filter(c => c.s === S.k)
+                .map(
+                  c =>
+                    `<li><button data-go="${c.k}"><span class="nm">${esc(c.name)}</span><i></i><span class="pg">${pageOf(c.k) + 1}</span></button></li>`
+                )
+                .join("")}</ol>`
+          )
+          .join(
+            ""
+          )}${D.side === 1 ? `<p class="cg-pref">Where a page says <i>Unknown</i>, nobody who met it wrote anything down. Write in the margins what you learn.<br><br>Where there is a chalk line in a photograph, it is half a metre.</p>${errata()}` : ""}${folio(i + 1)}`;
+        return el;
+      }
+      const c = D.c,
+        S = SECTIONS.find(s => s.k === c.s),
+        line = G[c.k];
       if (D.t === "plate") {
-        const pic = line == null || c.gone ? null : photo(c.k, Person, doc, o.rules), det = pic && c.detail ? detail(pic, c.detail, c.no, doc) : null, lo = pic && c.loose ? photo(c.loose.k, Person, doc, o.rules) : null;
-        el.innerHTML = `<p class="cg-head">${esc(S.name)}</p><figure class="cg-fig${pic ? "" : " none"}${c.gone ? " taken" : ""}" style="--r:${(hq(c.no, 1) - .5) * 4.4}deg;--y:${((hq(c.no, 2) - .5) * 8).toFixed(1)}%"><div class="cg-print${c.torn ? " torn" : ""}">${pic || c.gone ? "" : `<span class="cg-gone">${c.k === "hums" ? "Heard, never seen." : ""}</span>`}${c.gone ? hand(c.gone.by, c.gone.t, "frame", c.no) : ""}${notes(c, "plate", "frame")}${det ? `<div class="cg-inset" style="--r2:${(hq(c.no, 5) - .3) * 9}deg"><i class="cg-pc tl"></i><i class="cg-pc br"></i></div>` : ""}<i class="cg-pc tl"></i><i class="cg-pc tr"></i><i class="cg-pc bl"></i><i class="cg-pc br"></i></div>${lo ? `<div class="cg-loose">${hand(c.loose.by || "b", c.loose.t, "print", c.no)}</div>` : ""}<figcaption>Pl. ${ROMAN(c.no)}. &nbsp;${esc(c.name)}${pic || c.gone ? ", from above" : ""}.</figcaption>${notes(c, "plate", "foot")}</figure>${notes(c, "plate", "side")}${folio(i + 1)}`;
-        const put = (cv, into, label) => { const x = mk("canvas"); x.width = cv.width; x.height = cv.height; x.getContext("2d").drawImage(cv, 0, 0); x.setAttribute("role", "img"); x.setAttribute("aria-label", label); el.querySelector(into).prepend(x); };
+        const pic = line == null || c.gone ? null : photo(c.k, Person, doc, o.rules),
+          det = pic && c.detail ? detail(pic, c.detail, c.no, doc) : null,
+          lo = pic && c.loose ? photo(c.loose.k, Person, doc, o.rules) : null;
+        el.innerHTML = `<p class="cg-head">${esc(S.name)}</p><figure class="cg-fig${pic ? "" : " none"}${c.gone ? " taken" : ""}" style="--r:${(hq(c.no, 1) - 0.5) * 4.4}deg;--y:${((hq(c.no, 2) - 0.5) * 8).toFixed(1)}%"><div class="cg-print${c.torn ? " torn" : ""}">${pic || c.gone ? "" : `<span class="cg-gone">${c.k === "hums" ? "Heard, never seen." : ""}</span>`}${c.gone ? hand(c.gone.by, c.gone.t, "frame", c.no) : ""}${notes(c, "plate", "frame")}${det ? `<div class="cg-inset" style="--r2:${(hq(c.no, 5) - 0.3) * 9}deg"><i class="cg-pc tl"></i><i class="cg-pc br"></i></div>` : ""}<i class="cg-pc tl"></i><i class="cg-pc tr"></i><i class="cg-pc bl"></i><i class="cg-pc br"></i></div>${lo ? `<div class="cg-loose">${hand(c.loose.by || "b", c.loose.t, "print", c.no)}</div>` : ""}<figcaption>Pl. ${ROMAN(c.no)}. &nbsp;${esc(c.name)}${pic || c.gone ? ", from above" : ""}.</figcaption>${notes(c, "plate", "foot")}</figure>${notes(c, "plate", "side")}${folio(i + 1)}`;
+        const put = (cv, into, label) => {
+          const x = mk("canvas");
+          x.width = cv.width;
+          x.height = cv.height;
+          x.getContext("2d").drawImage(cv, 0, 0);
+          x.setAttribute("role", "img");
+          x.setAttribute("aria-label", label);
+          el.querySelector(into).prepend(x);
+        };
         if (pic) put(pic, ".cg-print", `A flash photograph of ${c.name.toLowerCase()}, taken from above`);
         if (pic && c.torn) el.querySelector(".cg-print canvas").style.clipPath = `polygon(${tear(c.no)})`;
         if (det) put(det, ".cg-inset", `A closer print of part of the same photograph`);
         if (lo) put(lo, ".cg-loose", `A second, smaller photograph of ${c.name.toLowerCase()}, tucked in by an owner`);
-        return el; }
+        return el;
+      }
       /* the entry: the name and where it is met, its warning in red, the account, what earlier owners wrote, then
          ruled lines for yours */
       const unknown = line == null;
       let acc = c.acc && !unknown ? esc(c.acc) : "";
-      const mark = (w, html) => { acc = acc.replace(esc(w), html); };
-      for (const [w, by] of c.ul || []) mark(w, `<span class="cg-mk ul ${by}">${esc(w)}${rough("ul", c.no + w.length)}</span>`);
-      for (const [w, by] of c.ring || []) mark(w, `<span class="cg-mk ring ${by}">${esc(w)}${rough("ring", c.no + w.length)}</span>`);
-      if (c.strike) { const [w, t, by] = c.strike; mark(w, `<s class="cg-x ${by}">${esc(w)}</s><span class="cg-hand ${by} over">${esc(t)}</span>`); }
-      el.innerHTML = `<p class="cg-head r">No. ${c.no}</p>${notes(c, "entry", "top")}<h3 class="cg-name-h">${esc(c.name)}</h3>${c.at && !unknown ? `<p class="cg-at">${esc(c.at)}</p>` : ""}<i class="cg-rule" aria-hidden="true"></i>` +
+      const mark = (w, html) => {
+        acc = acc.replace(esc(w), html);
+      };
+      for (const [w, by] of c.ul || [])
+        mark(w, `<span class="cg-mk ul ${by}">${esc(w)}${rough("ul", c.no + w.length)}</span>`);
+      for (const [w, by] of c.ring || [])
+        mark(w, `<span class="cg-mk ring ${by}">${esc(w)}${rough("ring", c.no + w.length)}</span>`);
+      if (c.strike) {
+        const [w, t, by] = c.strike;
+        mark(w, `<s class="cg-x ${by}">${esc(w)}</s><span class="cg-hand ${by} over">${esc(t)}</span>`);
+      }
+      el.innerHTML =
+        `<p class="cg-head r">No. ${c.no}</p>${notes(c, "entry", "top")}<h3 class="cg-name-h">${esc(c.name)}</h3>${c.at && !unknown ? `<p class="cg-at">${esc(c.at)}</p>` : ""}<i class="cg-rule" aria-hidden="true"></i>` +
         (unknown ? `<p class="cg-warn unknown">Unknown.</p>` : `<p class="cg-warn">${esc(line)}</p>`) +
-        (acc ? `<p class="cg-acc">${acc}</p>` : "") + notes(c, "entry", "after") +
+        (acc ? `<p class="cg-acc">${acc}</p>` : "") +
+        notes(c, "entry", "after") +
         `<div class="cg-notes"><span class="cg-nl">Notes</span><textarea aria-label="Your notes on ${esc(c.name)}" spellcheck="false" maxlength="4000"></textarea></div>${folio(i + 1)}`;
-      const ta = el.querySelector("textarea"); ta.value = o.text(c.k) || ""; ta.oninput = () => o.write(c.k, ta.value);
+      const ta = el.querySelector("textarea");
+      ta.value = o.text(c.k) || "";
+      ta.oninput = () => o.write(c.k, ta.value);
       return el;
     }
     /* what the earlier owners wrote (OWNERS): each its own hand, ink and slant */
-    function notes(c, on, at) { return (c.notes || []).filter(h => h.on === on && h.at === at).map((h, n) => hand(h.by, h.t, at, c.no * 7 + n, h)).join(""); }
+    function notes(c, on, at) {
+      return (c.notes || [])
+        .filter(h => h.on === on && h.at === at)
+        .map((h, n) => hand(h.by, h.t, at, c.no * 7 + n, h))
+        .join("");
+    }
     function hand(by, t, at, s, h = {}) {
-      const r = ((hq(s, at.length) - .5) * (at === "side" ? 3 : 6) + (at === "side" ? 0 : -1)).toFixed(1), dx = ((hq(s, 3) - .5) * 16).toFixed(0);
+      const r = ((hq(s, at.length) - 0.5) * (at === "side" ? 3 : 6) + (at === "side" ? 0 : -1)).toFixed(1),
+        dx = ((hq(s, 3) - 0.5) * 16).toFixed(0);
       return `<p class="cg-hand ${by} at-${at}" style="--r:${r}deg;--dx:${dx}%">${h.arrow ? rough("arrow", s) : ""}${h.strike ? `<s class="cg-x ${by}">${esc(t)}</s>` : esc(t)}</p>`;
     }
     /* the errata slip the printer sent with the third printing, pasted in crooked */
     function errata() {
-      const w = cast.find(c => c.k === "wax"); if (!w) return "";
+      const w = cast.find(c => c.k === "wax");
+      if (!w) return "";
       return `<div class="cg-errata"><b>Errata</b>Page ${pageOf("wax") + 2}, line 3: <i>for</i> runs <i>read</i> melts.<br>The publishers regret the error.</div>`;
     }
-    function orn() { return `<svg class="cg-orn" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 8h44M74 8h44" stroke="currentColor" stroke-width="1"/><path d="M60 2l6 6-6 6-6-6z" fill="currentColor"/><circle cx="50" cy="8" r="1.6" fill="currentColor"/><circle cx="70" cy="8" r="1.6" fill="currentColor"/></svg>`; }
+    function orn() {
+      return `<svg class="cg-orn" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 8h44M74 8h44" stroke="currentColor" stroke-width="1"/><path d="M60 2l6 6-6 6-6-6z" fill="currentColor"/><circle cx="50" cy="8" r="1.6" fill="currentColor"/><circle cx="70" cy="8" r="1.6" fill="currentColor"/></svg>`;
+    }
     /* each page its own sheet of the book's paper, dirtier the longer you have been down, as the notebook's */
-    function dress(el) { if (!Aged || el.classList.contains("end") || el.classList.contains("blank") && !el.dataset.i) return; Aged.dress(el, "guide", Aged.hash("cg:" + el.dataset.i), o.dirt ? o.dirt() : 0); }
-    function fill(side, i) { const s = slots[side]; s.innerHTML = ""; if (i < 0 || i >= P.length) { s.classList.add("empty"); return; } s.classList.remove("empty"); const el = page(i); el.classList.add(side === "L" ? "lp" : "rp"); s.append(el); if (!el.classList.contains("end")) dress(el); wire(el); }
+    function dress(el) {
+      if (!Aged || el.classList.contains("end") || (el.classList.contains("blank") && !el.dataset.i)) return;
+      Aged.dress(el, "guide", Aged.hash("cg:" + el.dataset.i), o.dirt ? o.dirt() : 0);
+    }
+    function fill(side, i) {
+      const s = slots[side];
+      s.innerHTML = "";
+      if (i < 0 || i >= P.length) {
+        s.classList.add("empty");
+        return;
+      }
+      s.classList.remove("empty");
+      const el = page(i);
+      el.classList.add(side === "L" ? "lp" : "rp");
+      s.append(el);
+      if (!el.classList.contains("end")) dress(el);
+      wire(el);
+    }
     function wire(el) {
       for (const b of el.querySelectorAll("[data-go]")) b.onclick = () => go(pageOf(b.dataset.go));
-      const i = +el.dataset.i, prev = mk("button", "cg-corner prev"), next = mk("button", "cg-corner next");
-      prev.setAttribute("aria-label", "The page before"); next.setAttribute("aria-label", "The next page");
-      prev.onclick = () => turn(-1); next.onclick = () => turn(1);
-      if (one || el.classList.contains("lp")) el.append(prev);   // on the first page it closes the book
+      const i = +el.dataset.i,
+        prev = mk("button", "cg-corner prev"),
+        next = mk("button", "cg-corner next");
+      prev.setAttribute("aria-label", "The page before");
+      next.setAttribute("aria-label", "The next page");
+      prev.onclick = () => turn(-1);
+      next.onclick = () => turn(1);
+      if (one || el.classList.contains("lp")) el.append(prev); // on the first page it closes the book
       /* a click anywhere on a page turns that way: the left page back, the right page on (on a phone, the half you
          click). Not on what you write in, a link, or while choosing text. */
       el.addEventListener("click", e => {
-        if (e.target.closest("textarea,input,button,a,.cg-notes") || String(root.getSelection ? root.getSelection() : "").length) return;
-        const r = el.getBoundingClientRect(); turn(one ? (e.clientX < r.left + r.width / 2 ? -1 : 1) : el.classList.contains("lp") ? -1 : 1);
+        if (
+          e.target.closest("textarea,input,button,a,.cg-notes") ||
+          String(root.getSelection ? root.getSelection() : "").length
+        )
+          return;
+        const r = el.getBoundingClientRect();
+        turn(one ? (e.clientX < r.left + r.width / 2 ? -1 : 1) : el.classList.contains("lp") ? -1 : 1);
       });
       if (one ? i < P.length - 1 : el.classList.contains("rp") && i < P.length - 1) el.append(next);
     }
     function show() {
-      one = host.clientWidth < 640 || o.one === true; book.classList.toggle("one", one); wrap.classList.toggle("one", one);
-      if (one) { slots.L.classList.add("show"); fill("L", at); slots.R.innerHTML = ""; }
-      else { at -= at % 2; fill("L", at); fill("R", at + 1); }
+      one = host.clientWidth < 640 || o.one === true;
+      book.classList.toggle("one", one);
+      wrap.classList.toggle("one", one);
+      if (one) {
+        slots.L.classList.add("show");
+        fill("L", at);
+        slots.R.innerHTML = "";
+      } else {
+        at -= at % 2;
+        fill("L", at);
+        fill("R", at + 1);
+      }
       edges();
     }
-    function edges() { const k = at / Math.max(1, P.length - 1); book.style.setProperty("--l", (2 + k * 9).toFixed(1) + "px"); book.style.setProperty("--r", (2 + (1 - k) * 9).toFixed(1) + "px"); }
+    function edges() {
+      const k = at / Math.max(1, P.length - 1);
+      book.style.setProperty("--l", (2 + k * 9).toFixed(1) + "px");
+      book.style.setProperty("--r", (2 + (1 - k) * 9).toFixed(1) + "px");
+    }
     /* ---- the front: opening and closing ---- */
     /* Shut, only the front board shows, alone in the middle. Opening, it swings over on its hinge and lands as the
        inside of the cover, the marbled endpaper, while the book slides across to sit open in the middle; the open
        book underneath is the same book as always, cut to its right half until the board lands. */
     function swing(open) {
-      if (busy || shut !== open) return; busy = true; if (o.sound) o.sound(open ? "open" : "close");
-      if (!open) { at = 0; show(); }
-      const end = () => { if (!busy) return; busy = false; shut = !open; wrap.classList.remove("opening", "closing"); wrap.classList.toggle("shut", shut); if (open) { const f = host.querySelector(".cg-corner.next"); if (f && f.focus) f.focus({ preventScroll: true }); } else cover.focus({ preventScroll: true }); };
-      if (reduce()) { end(); return; }
-      wrap.classList.add(open ? "opening" : "closing"); if (!open) wrap.classList.add("shut");
-      void wrap.offsetWidth; if (open) wrap.classList.remove("shut"); else wrap.classList.add("shutting");
-      setTimeout(() => { wrap.classList.remove("shutting"); end(); }, 1150);
+      if (busy || shut !== open) return;
+      busy = true;
+      if (o.sound) o.sound(open ? "open" : "close");
+      if (!open) {
+        at = 0;
+        show();
+      }
+      const end = () => {
+        if (!busy) return;
+        busy = false;
+        shut = !open;
+        wrap.classList.remove("opening", "closing");
+        wrap.classList.toggle("shut", shut);
+        if (open) {
+          const f = host.querySelector(".cg-corner.next");
+          if (f && f.focus) f.focus({ preventScroll: true });
+        } else cover.focus({ preventScroll: true });
+      };
+      if (reduce()) {
+        end();
+        return;
+      }
+      wrap.classList.add(open ? "opening" : "closing");
+      if (!open) wrap.classList.add("shut");
+      void wrap.offsetWidth;
+      if (open) wrap.classList.remove("shut");
+      else wrap.classList.add("shutting");
+      setTimeout(() => {
+        wrap.classList.remove("shutting");
+        end();
+      }, 1150);
     }
     cover.onclick = () => swing(true);
 
     /* ---- turning ---- */
     /* a copy of a page for the leaf, with what is drawn on its canvases and typed in its boxes */
     function copy(el) {
-      const c = el.cloneNode(true), a = el.querySelectorAll("canvas"), b = c.querySelectorAll("canvas");
-      a.forEach((cv, k) => { if (cv.width && cv.height) b[k].getContext("2d").drawImage(cv, 0, 0); });
-      const ta = el.querySelectorAll("textarea,input"), tb = c.querySelectorAll("textarea,input"); ta.forEach((t, k) => { tb[k].value = t.value; });
+      const c = el.cloneNode(true),
+        a = el.querySelectorAll("canvas"),
+        b = c.querySelectorAll("canvas");
+      a.forEach((cv, k) => {
+        if (cv.width && cv.height) b[k].getContext("2d").drawImage(cv, 0, 0);
+      });
+      const ta = el.querySelectorAll("textarea,input"),
+        tb = c.querySelectorAll("textarea,input");
+      ta.forEach((t, k) => {
+        tb[k].value = t.value;
+      });
       c.querySelectorAll(".cg-corner").forEach(x => x.remove());
       return c;
     }
     const reduce = () => root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function go(i) { if (i == null || i < 0 || shut) return; if (!one) i -= i % 2; if (i === at || busy) return; const d = i > at ? 1 : -1; leaf(i, d); }
-    function turn(d) { if (busy) return; if (shut) { if (d > 0) swing(true); return; } const i = at + d * (one ? 1 : 2); if (i < 0) { swing(false); return; } if (i >= P.length) return; leaf(i, d); }
+    function go(i) {
+      if (i == null || i < 0 || shut) return;
+      if (!one) i -= i % 2;
+      if (i === at || busy) return;
+      const d = i > at ? 1 : -1;
+      leaf(i, d);
+    }
+    function turn(d) {
+      if (busy) return;
+      if (shut) {
+        if (d > 0) swing(true);
+        return;
+      }
+      const i = at + d * (one ? 1 : 2);
+      if (i < 0) {
+        swing(false);
+        return;
+      }
+      if (i >= P.length) return;
+      leaf(i, d);
+    }
     function leaf(i, d) {
       if (o.sound) o.sound("page");
-      if (one || reduce()) { at = i; show(); const s = slots.L.firstChild; if (s && !reduce()) { s.style.setProperty("--from", d > 0 ? "18px" : "-18px"); s.classList.add("in"); } return; }
+      if (one || reduce()) {
+        at = i;
+        show();
+        const s = slots.L.firstChild;
+        if (s && !reduce()) {
+          s.style.setProperty("--from", d > 0 ? "18px" : "-18px");
+          s.classList.add("in");
+        }
+        return;
+      }
       busy = true;
-      const fromSide = d > 0 ? "R" : "L", front = copy(slots[fromSide].firstChild), backPage = page(d > 0 ? i : i + 1);
+      const fromSide = d > 0 ? "R" : "L",
+        front = copy(slots[fromSide].firstChild),
+        backPage = page(d > 0 ? i : i + 1);
       backPage.classList.add(d > 0 ? "lp" : "rp");
       /* the page coming in under the leaf shows at once; the other side changes when the leaf lands */
-      if (d > 0) fill("R", i + 1); else fill("L", i);
-      const L = mk("div", "cg-leaf " + (d > 0 ? "fwd" : "back")), cast = mk("div", "cg-cast " + (d > 0 ? "l" : "r") + (d < 0 ? " back" : ""));
+      if (d > 0) fill("R", i + 1);
+      else fill("L", i);
+      const L = mk("div", "cg-leaf " + (d > 0 ? "fwd" : "back")),
+        cast = mk("div", "cg-cast " + (d > 0 ? "l" : "r") + (d < 0 ? " back" : ""));
       /* the back of the leaf needs its own paper drawn, so it is laid out off screen at the page's size first */
-      const hold = mk("div", "cg-slot cg-measure"); hold.style.width = slots.L.offsetWidth + "px"; hold.style.height = slots.L.offsetHeight + "px"; hold.append(backPage); spread.append(hold); dress(backPage);
-      const back = copy(backPage); hold.remove();
+      const hold = mk("div", "cg-slot cg-measure");
+      hold.style.width = slots.L.offsetWidth + "px";
+      hold.style.height = slots.L.offsetHeight + "px";
+      hold.append(backPage);
+      spread.append(hold);
+      dress(backPage);
+      const back = copy(backPage);
+      hold.remove();
       let parent = L;
       for (let s = 0; s < N; s++) {
-        const seg = mk("div", "cg-seg"); seg.style.setProperty("--c", (s ? 8 + s * 5 : 0)); seg.style.animationDelay = (s * .012) + "s";
-        const ff = mk("div", "cg-face front"), fb = mk("div", "cg-face back");
-        const fo = d > 0 ? s : N - 1 - s, bo = d > 0 ? N - 1 - s : s;
-        const sf = mk("div", "cg-sheet"); sf.style.setProperty("--o", fo); sf.append(s ? copy(front) : front); ff.append(sf);
-        const sb = mk("div", "cg-sheet"); sb.style.setProperty("--o", bo); sb.append(s ? copy(back) : back); fb.append(sb);
-        ff.style.setProperty("--s", (.12 + s * .05).toFixed(2)); fb.style.setProperty("--s", (.3 - s * .04).toFixed(2));
-        seg.append(ff, fb); parent.append(seg); parent = seg;
+        const seg = mk("div", "cg-seg");
+        seg.style.setProperty("--c", s ? 8 + s * 5 : 0);
+        seg.style.animationDelay = s * 0.012 + "s";
+        const ff = mk("div", "cg-face front"),
+          fb = mk("div", "cg-face back");
+        const fo = d > 0 ? s : N - 1 - s,
+          bo = d > 0 ? N - 1 - s : s;
+        const sf = mk("div", "cg-sheet");
+        sf.style.setProperty("--o", fo);
+        sf.append(s ? copy(front) : front);
+        ff.append(sf);
+        const sb = mk("div", "cg-sheet");
+        sb.style.setProperty("--o", bo);
+        sb.append(s ? copy(back) : back);
+        fb.append(sb);
+        ff.style.setProperty("--s", (0.12 + s * 0.05).toFixed(2));
+        fb.style.setProperty("--s", (0.3 - s * 0.04).toFixed(2));
+        seg.append(ff, fb);
+        parent.append(seg);
+        parent = seg;
       }
       spread.append(cast, L);
-      const done = () => { if (!busy) return; busy = false; L.remove(); cast.remove(); at = i; show(); };
-      L.firstChild.addEventListener("animationend", e => { if (e.target === L.firstChild) done(); });
+      const done = () => {
+        if (!busy) return;
+        busy = false;
+        L.remove();
+        cast.remove();
+        at = i;
+        show();
+      };
+      L.firstChild.addEventListener("animationend", e => {
+        if (e.target === L.firstChild) done();
+      });
       setTimeout(done, 1200);
     }
 
     function key(e) {
       if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return false;
-      if (e.key === "ArrowRight" || e.key === "PageDown") { turn(1); return true; }
-      if (e.key === "ArrowLeft" || e.key === "PageUp") { turn(-1); return true; }
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        turn(1);
+        return true;
+      }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        turn(-1);
+        return true;
+      }
       return false;
     }
-    let lastW = 0; const ro = root.ResizeObserver ? new ResizeObserver(() => { const w = host.clientWidth; if (Math.abs(w - lastW) < 2 || busy) return; lastW = w; show(); }) : null; if (ro) ro.observe(host);
+    let lastW = 0;
+    const ro = root.ResizeObserver
+      ? new ResizeObserver(() => {
+          const w = host.clientWidth;
+          if (Math.abs(w - lastW) < 2 || busy) return;
+          lastW = w;
+          show();
+        })
+      : null;
+    if (ro) ro.observe(host);
     show();
-    return { show, open: () => swing(true), close: () => swing(false), get shut() { return shut; }, go: k => go(typeof k === "number" ? k : pageOf(k)), turn, key, pages: () => P.map(p => p.c ? p.c.k : p.t), get busy() { return busy; },
-      destroy() { if (ro) ro.disconnect(); host.innerHTML = ""; } };
+    return {
+      show,
+      open: () => swing(true),
+      close: () => swing(false),
+      get shut() {
+        return shut;
+      },
+      go: k => go(typeof k === "number" ? k : pageOf(k)),
+      turn,
+      key,
+      pages: () => P.map(p => (p.c ? p.c.k : p.t)),
+      get busy() {
+        return busy;
+      },
+      destroy() {
+        if (ro) ro.disconnect();
+        host.innerHTML = "";
+      }
+    };
   }
 
   /* ---- its look: the notebook's book, bound in cloth instead of leather and printed instead of written in ---- */
   function style(doc) {
     if (doc.getElementById("cg-style")) return;
-    const s = doc.createElement("style"); s.id = "cg-style";
-    const font = f => { try { return new URL("../fonts/" + f, HERE || doc.baseURI).href; } catch (e) { return "fonts/" + f; } };
-    s.textContent = FACES.map(([n, f]) => `@font-face{font-family:"${n}";src:url("${font(f)}") format("truetype");font-display:swap}`).join("\n") + `
+    const s = doc.createElement("style");
+    s.id = "cg-style";
+    const font = f => {
+      try {
+        return new URL("../fonts/" + f, HERE || doc.baseURI).href;
+      } catch (e) {
+        return "fonts/" + f;
+      }
+    };
+    s.textContent =
+      FACES.map(
+        ([n, f]) => `@font-face{font-family:"${n}";src:url("${font(f)}") format("truetype");font-display:swap}`
+      ).join("\n") +
+      `
 .cg-wrap{--pad:clamp(12px,1.6vw,18px);position:relative;width:min(1060px,100%,calc((100dvh - 200px) * 1.42));perspective:2600px;transition:transform 1.1s cubic-bezier(.45,.05,.25,1)}
 .cg-wrap.one{width:min(100%,calc((100dvh - 240px) * .72))}
 .cg-book{--pad:clamp(12px,1.6vw,18px);position:relative;width:100%;padding:var(--pad);border-radius:6px 10px 10px 6px;
@@ -517,7 +1318,7 @@
 /* the plate: a print held by four black corners, set a little crooked, the caption printed under it */
 .cg-page.plate{justify-content:flex-start}
 .cg-fig{margin:auto 0;width:74%;position:relative;transform:rotate(var(--r,0deg));display:flex;flex-direction:column;align-items:center}
-.cg-print{position:relative;width:100%;aspect-ratio:${(PW * UPS * 1.11).toFixed(0)}/${(PH * UPS * 1.11 + PW * UPS * .05).toFixed(0)};box-shadow:0 1px 1px rgba(40,25,10,.4),0 4px 10px rgba(40,25,10,.28)}
+.cg-print{position:relative;width:100%;aspect-ratio:${(PW * UPS * 1.11).toFixed(0)}/${(PH * UPS * 1.11 + PW * UPS * 0.05).toFixed(0)};box-shadow:0 1px 1px rgba(40,25,10,.4),0 4px 10px rgba(40,25,10,.28)}
 .cg-print canvas{display:block;width:100%;height:100%}
 .cg-fig.none .cg-print{box-shadow:none;background:rgba(80,60,40,.06);outline:1px dashed rgba(80,60,40,.18);outline-offset:-1px}
 .cg-gone{position:absolute;inset:0;display:grid;place-items:center;font-style:italic;font-size:max(12px,3.2cqi);color:#6b5c4b}

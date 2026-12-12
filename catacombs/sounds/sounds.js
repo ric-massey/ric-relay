@@ -28,21 +28,25 @@
     "wire-drag": { loop: true, far: 10, about: "the cable dragging behind him" },
     "wire-taut": { far: 12, about: "the cable coming taut, or catching" },
     "wire-leg": { far: 8, about: "the wire tightening round a leg" },
-    "dragged": { loop: true, far: 12, about: "being dragged back toward the board" },
-    "switchboard": { loop: true, far: 8, about: "the board at rest: relays, a lamp's tick" },
+    dragged: { loop: true, far: 12, about: "being dragged back toward the board" },
+    switchboard: { loop: true, far: 8, about: "the board at rest: relays, a lamp's tick" },
     // what the cast in batches 1 to 6 already does, for when it is wanted (mobs.js; the names match its events)
     "thing-step": { far: 11, about: "the thing's hands and feet" },
-    "grit": { far: 8, about: "grit running down a wall the buried man is in" },
+    grit: { far: 8, about: "grit running down a wall the buried man is in" },
     "swallower-shut": { far: 12, about: "the floor closing" },
-    "wax-music-box": { own: true, loop: true, about: "a music box with the wax melting in it, while your back is to him" },
+    "wax-music-box": {
+      own: true,
+      loop: true,
+      about: "a music box with the wax melting in it, while your back is to him"
+    },
     "seven-legs": { loop: true, far: 15, about: "seven legs scratching, once he is touched" },
     "bones-rattle": { far: 10, about: "the skulls in the wall rattling" },
     "acolyte-scream": { far: 40, about: "the acolyte's scream" },
-    "scythe": { far: 6, about: "the Ankou's one cut" },
+    scythe: { far: 6, about: "the Ankou's one cut" },
     "cart-creak": { loop: true, far: 60, about: "the Ankou's wheel" },
     "washer-grab": { far: 8, about: "her hands, and the water" },
     "hooded-callout": { far: 20, about: "a pair calling out" },
-    "gunshot": { far: 100, about: "a shot" },
+    gunshot: { far: 100, about: "a shot" },
     "priest-bell": { far: 20, about: "one bell" },
     "demon-rise": { far: 15, about: "it getting up" },
     "hum-notes": { own: true, about: "the three notes, one second apart" },
@@ -61,26 +65,131 @@
     "swallowed-inside": { own: true, about: "inside the swallower: muffled, wet, closing" }
   };
   Object.assign(CUES, {
-    "light-switch": { own: true, gain: .42 }, "match-strike": { own: true, gain: .48 },
-    "flame-out": { own: true, gain: .4 }, "battery-open": { own: true, gain: .4 },
-    "battery-close": { own: true, gain: .4 }, "pack-open": { own: true, gain: .38 },
-    "pack-close": { own: true, gain: .3 }, cloth: { own: true, gain: .24 },
-    rung: { own: true, gain: .48 }
+    "light-switch": { own: true, gain: 0.42 },
+    "match-strike": { own: true, gain: 0.48 },
+    "flame-out": { own: true, gain: 0.4 },
+    "battery-open": { own: true, gain: 0.4 },
+    "battery-close": { own: true, gain: 0.4 },
+    "pack-open": { own: true, gain: 0.38 },
+    "pack-close": { own: true, gain: 0.3 },
+    cloth: { own: true, gain: 0.24 },
+    rung: { own: true, gain: 0.48 }
   });
-  const FILES = {}, GENERATED = {};
-  const files = (cue, count) => { FILES[cue] = Array.from({ length: count }, (_, i) => `${cue}-${i + 1}.wav`); };
-  for (const surface of ["stone", "dust", "mud", "water"]) for (const pace of ["walk", "run"]) {
-    const cue = `${surface}-${pace}`; CUES[cue] = { far: pace === "run" ? 20 : 11, gain: .56 }; files(cue, surface === "stone" || surface === "dust" ? 3 : 4);
-  }
-  for (const cue of ["light-switch", "match-strike", "flame-out", "battery-open", "battery-close", "bottle-smash", "bone-land", "pack-open", "pack-close"]) files(cue, 1);
-  files("rung", 3); files("tin-land", 2); files("cloth", 2);
+  const FILES = {},
+    GENERATED = {};
+  const files = (cue, count) => {
+    FILES[cue] = Array.from({ length: count }, (_, i) => `${cue}-${i + 1}.wav`);
+  };
+  for (const surface of ["stone", "dust", "mud", "water"])
+    for (const pace of ["walk", "run"]) {
+      const cue = `${surface}-${pace}`;
+      CUES[cue] = { far: pace === "run" ? 20 : 11, gain: 0.56 };
+      files(cue, surface === "stone" || surface === "dust" ? 3 : 4);
+    }
+  for (const cue of [
+    "light-switch",
+    "match-strike",
+    "flame-out",
+    "battery-open",
+    "battery-close",
+    "bottle-smash",
+    "bone-land",
+    "pack-open",
+    "pack-close"
+  ])
+    files(cue, 1);
+  files("rung", 3);
+  files("tin-land", 2);
+  files("cloth", 2);
   /* Generated with ElevenLabs Sound Effects (docs/AI-SOUND-BRIEF.md, 2026-12-04, Ric: "Straight in" for the playtest):
      one take each, wired into play before Ric has picked; prompts in sounds/CREDITS.md and the gitignored log.json. */
-  for (const cue of ["lid-push", "crown-take", "torch-crackle", "deep-thud", "rock-knocks", "bones-stacked", "wall-rattle", "king-breath", "crown-clink", "skeleton-scream", "skeleton-walk", "bone-door", "niche-open", "slab-open", "catches-turn", "crawl-bones", "skeleton-rise", "skeleton-attack", "skeleton-collapse", "jaw-clack", "torch-out", "acolyte-cry", "wire-cut", "lady-scream", "lady-step", "mare-ride", "mare-shatter", "choir-louder", "swallowed-inside", "thing-dies", "buried-dies", "cataphile-dies", "acolyte-dies", "priest-dies", "hooded-dies", "cataphile-hit", "reload", "throw", "mare-comes", "mare-off", "wisp-turns", "thing-flees", "operator-touch", "manhole", "king-step", "gun-empty", "knocked-down", "get-up", "lantern-lit", "hooded-sting", "lady-sting", "body-fall", "punch", "swing", "grit", "hurt", "squeeze-exhale", "pack-walk", "pack-run", "plaque-stone", "skull-tap", "pistol-shot", "rifle-shot", "revolver-shot", "hit-blade", "hit-blunt", "hit-sledge", "water-flow", "skeleton-idle", "borrowed-got"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
+  for (const cue of [
+    "lid-push",
+    "crown-take",
+    "torch-crackle",
+    "deep-thud",
+    "rock-knocks",
+    "bones-stacked",
+    "wall-rattle",
+    "king-breath",
+    "crown-clink",
+    "skeleton-scream",
+    "skeleton-walk",
+    "bone-door",
+    "niche-open",
+    "slab-open",
+    "catches-turn",
+    "crawl-bones",
+    "skeleton-rise",
+    "skeleton-attack",
+    "skeleton-collapse",
+    "jaw-clack",
+    "torch-out",
+    "acolyte-cry",
+    "wire-cut",
+    "lady-scream",
+    "lady-step",
+    "mare-ride",
+    "mare-shatter",
+    "choir-louder",
+    "swallowed-inside",
+    "thing-dies",
+    "buried-dies",
+    "cataphile-dies",
+    "acolyte-dies",
+    "priest-dies",
+    "hooded-dies",
+    "cataphile-hit",
+    "reload",
+    "throw",
+    "mare-comes",
+    "mare-off",
+    "wisp-turns",
+    "thing-flees",
+    "operator-touch",
+    "manhole",
+    "king-step",
+    "gun-empty",
+    "knocked-down",
+    "get-up",
+    "lantern-lit",
+    "hooded-sting",
+    "lady-sting",
+    "body-fall",
+    "punch",
+    "swing",
+    "grit",
+    "hurt",
+    "squeeze-exhale",
+    "pack-walk",
+    "pack-run",
+    "plaque-stone",
+    "skull-tap",
+    "pistol-shot",
+    "rifle-shot",
+    "revolver-shot",
+    "hit-blade",
+    "hit-blunt",
+    "hit-sledge",
+    "water-flow",
+    "skeleton-idle",
+    "borrowed-got"
+  ])
+    GENERATED[cue] = [`generated/${cue}-1.wav`];
   /* docs/MUSIC.md (2026-12-04, Ric: "i mean really do 1-7"): two more takes of every scare, so a second game does not
      sound like the first (6); the chase riser in three takes (3); the two layers of the threat drone (2); the crypt's
      swell under the torches (5); and the exit track, made with ElevenLabs Music (4). */
-  for (const cue of ["skeleton-scream", "skeleton-rise", "skeleton-attack", "hooded-sting", "lady-sting", "wall-rattle", "rock-knocks", "deep-thud"]) GENERATED[cue].push(`generated/${cue}-2.wav`, `generated/${cue}-3.wav`);
+  for (const cue of [
+    "skeleton-scream",
+    "skeleton-rise",
+    "skeleton-attack",
+    "hooded-sting",
+    "lady-sting",
+    "wall-rattle",
+    "rock-knocks",
+    "deep-thud"
+  ])
+    GENERATED[cue].push(`generated/${cue}-2.wav`, `generated/${cue}-3.wav`);
   GENERATED["chase-riser"] = [1, 2, 3].map(n => `generated/chase-riser-${n}.wav`);
   for (const cue of ["menace-low", "menace-high", "crypt-swell"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   GENERATED["music-exit"] = ["generated/music-exit-1.mp3"];
@@ -88,124 +197,497 @@
      woukd be awesome"), except the floor and title music and the hooded man's spoken "Stop". The recordings stay in
      FILES' build list and in RECORDED, so the listening room can still play them and any cue can go back. The number is
      how many pieces each take was cut into; a step is one footfall a piece. Prompts in sounds/CREDITS.md. */
-  const REMADE = {"acolyte-scream":1,"acolyte-step":4,"ankou-fiddle":1,"ankou-step":4,"bandage":1,"battery-close":1,"battery-open":1,"bone-land":1,"bone-step":2,"bones-rattle":3,"book-close":1,"book-open":3,"borrowed-whisper":1,"bottle-smash":1,"buried-attack":1,"buried-emerge":1,"buried-step":3,"cart-creak":1,"cataphile-shout":1,"chalk-draw":2,"choir-door":3,"choir-laugh":1,"choir-prayer-1":1,"choir-prayer-2":1,"choir-prayer-3":1,"choir-prayer-4":1,"choir-prayer-5":1,"choir-prayer-6":1,"choir-prayer-7":1,"choir-scream":1,"choir-song":1,"cloth":3,"crawl-drag":1,"cross-turn":1,"demon-attack":1,"demon-rise":1,"demon-step":3,"door-open":1,"dragged":1,"drink":1,"dust-run":1,"dust-walk":3,"far-scream":1,"flame-out":1,"gasp":1,"gunshot":1,"hall-bell":1,"hooded-chant":1,"hooded-step":4,"hum-1":1,"hum-2":1,"hum-3":1,"item-glass":2,"item-metal":2,"lady-hum":1,"lantern-handle":1,"light-switch":1,"mare-step":1,"match-strike":1,"mud-run":4,"mud-walk":4,"oil-pour":1,"operator-breathing":1,"operator-hum":1,"operator-run":4,"operator-steps":4,"pack-close":1,"pack-open":1,"page-turn":3,"paper-fold":4,"paper-tear":1,"pencil":2,"phone-connect":1,"phone-crank":1,"phone-hangup":1,"phone-nobody":1,"phone-pickup":1,"phone-ring":1,"priest-bell":1,"priest-reversed":1,"priest-song":1,"reader-whisper":1,"red-step":4,"room-tone":1,"rung":3,"scythe":1,"search-bones":1,"search-cloth":2,"search-metal":1,"search-trash":1,"search-wood":1,"seven-legs":6,"shaft-air":1,"stone-grind":1,"stone-run":6,"stone-walk":5,"swallower-open":1,"swallower-shut":2,"switchboard":1,"thing-attack":1,"thing-breath":1,"thing-step":3,"tin-land":2,"voisin-music":1,"washer-grab":1,"washer-swim":1,"water-drips":1,"water-run":2,"water-walk":4,"wax-melt":1,"wax-music-box":1,"wax-step":1,"wire-drag":1,"wire-leg":1,"wire-taut":1,"wisp-step":3};
+  const REMADE = {
+    "acolyte-scream": 1,
+    "acolyte-step": 4,
+    "ankou-fiddle": 1,
+    "ankou-step": 4,
+    bandage: 1,
+    "battery-close": 1,
+    "battery-open": 1,
+    "bone-land": 1,
+    "bone-step": 2,
+    "bones-rattle": 3,
+    "book-close": 1,
+    "book-open": 3,
+    "borrowed-whisper": 1,
+    "bottle-smash": 1,
+    "buried-attack": 1,
+    "buried-emerge": 1,
+    "buried-step": 3,
+    "cart-creak": 1,
+    "cataphile-shout": 1,
+    "chalk-draw": 2,
+    "choir-door": 3,
+    "choir-laugh": 1,
+    "choir-prayer-1": 1,
+    "choir-prayer-2": 1,
+    "choir-prayer-3": 1,
+    "choir-prayer-4": 1,
+    "choir-prayer-5": 1,
+    "choir-prayer-6": 1,
+    "choir-prayer-7": 1,
+    "choir-scream": 1,
+    "choir-song": 1,
+    cloth: 3,
+    "crawl-drag": 1,
+    "cross-turn": 1,
+    "demon-attack": 1,
+    "demon-rise": 1,
+    "demon-step": 3,
+    "door-open": 1,
+    dragged: 1,
+    drink: 1,
+    "dust-run": 1,
+    "dust-walk": 3,
+    "far-scream": 1,
+    "flame-out": 1,
+    gasp: 1,
+    gunshot: 1,
+    "hall-bell": 1,
+    "hooded-chant": 1,
+    "hooded-step": 4,
+    "hum-1": 1,
+    "hum-2": 1,
+    "hum-3": 1,
+    "item-glass": 2,
+    "item-metal": 2,
+    "lady-hum": 1,
+    "lantern-handle": 1,
+    "light-switch": 1,
+    "mare-step": 1,
+    "match-strike": 1,
+    "mud-run": 4,
+    "mud-walk": 4,
+    "oil-pour": 1,
+    "operator-breathing": 1,
+    "operator-hum": 1,
+    "operator-run": 4,
+    "operator-steps": 4,
+    "pack-close": 1,
+    "pack-open": 1,
+    "page-turn": 3,
+    "paper-fold": 4,
+    "paper-tear": 1,
+    pencil: 2,
+    "phone-connect": 1,
+    "phone-crank": 1,
+    "phone-hangup": 1,
+    "phone-nobody": 1,
+    "phone-pickup": 1,
+    "phone-ring": 1,
+    "priest-bell": 1,
+    "priest-reversed": 1,
+    "priest-song": 1,
+    "reader-whisper": 1,
+    "red-step": 4,
+    "room-tone": 1,
+    rung: 3,
+    scythe: 1,
+    "search-bones": 1,
+    "search-cloth": 2,
+    "search-metal": 1,
+    "search-trash": 1,
+    "search-wood": 1,
+    "seven-legs": 6,
+    "shaft-air": 1,
+    "stone-grind": 1,
+    "stone-run": 6,
+    "stone-walk": 5,
+    "swallower-open": 1,
+    "swallower-shut": 2,
+    switchboard: 1,
+    "thing-attack": 1,
+    "thing-breath": 1,
+    "thing-step": 3,
+    "tin-land": 2,
+    "voisin-music": 1,
+    "washer-grab": 1,
+    "washer-swim": 1,
+    "water-drips": 1,
+    "water-run": 2,
+    "water-walk": 4,
+    "wax-melt": 1,
+    "wax-music-box": 1,
+    "wax-step": 1,
+    "wire-drag": 1,
+    "wire-leg": 1,
+    "wire-taut": 1,
+    "wisp-step": 3
+  };
   for (const cue of ["seven-ball", "seven-music"]) GENERATED[cue] = [`generated/${cue}-1.wav`];
   GENERATED["seven-screech"] = [1, 2, 3].map(n => `generated/seven-screech-${n}.wav`);
-  for (const [cue, n] of Object.entries(REMADE)) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  for (const [cue, n] of Object.entries(REMADE))
+    GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // HORROR-2 (AI-SOUND-BRIEF.md batch I, 2026-12-06): the third man and the Court of Miracles. Three takes of every
   // quiet sign, played without repeating, because quiet signs wear off fastest (N26).
-  for (const [cue, n] of Object.entries({ "tm-shovel-far": 3, "tm-dig-wall": 3, "tm-scrape": 3, "tm-steps-extra": 2, "tm-earth-pack": 2, "court-beg-far": 3, "court-cup": 3, "court-crutch": 3, "court-beg-ear": 2, "court-blow": 2, "court-coin-pack": 2 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  for (const [cue, n] of Object.entries({
+    "tm-shovel-far": 3,
+    "tm-dig-wall": 3,
+    "tm-scrape": 3,
+    "tm-steps-extra": 2,
+    "tm-earth-pack": 2,
+    "court-beg-far": 3,
+    "court-cup": 3,
+    "court-crutch": 3,
+    "court-beg-ear": 2,
+    "court-blow": 2,
+    "court-coin-pack": 2
+  }))
+    GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // HORROR-2 2b (AI-SOUND-BRIEF.md batch J, 2026-12-06): the wisp and the red one remade. `red-breath` was refused by
   // ElevenLabs' moderation (a child breathing) and is not made; the rummaging plays alone.
-  for (const [cue, n] of Object.entries({ "wisp-click-far": 3, "wisp-turns": 3, "wisp-white": 2, "red-patter-far": 3, "red-giggle-far": 3, "red-unzip-slow": 2, "red-rummage": 2, "red-bolt": 3, "red-hand-out": 3, "red-face-pass": 3, "red-tooth": 2, "red-face-gone": 1, "red-hand-gone": 1 })) GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  for (const [cue, n] of Object.entries({
+    "wisp-click-far": 3,
+    "wisp-turns": 3,
+    "wisp-white": 2,
+    "red-patter-far": 3,
+    "red-giggle-far": 3,
+    "red-unzip-slow": 2,
+    "red-rummage": 2,
+    "red-bolt": 3,
+    "red-hand-out": 3,
+    "red-face-pass": 3,
+    "red-tooth": 2,
+    "red-face-gone": 1,
+    "red-hand-gone": 1
+  }))
+    GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
      skeleton): every footstep made again, because Ric said "alot of them bother me" without saying which. The listening
      room shows them as candidates; one goes into play only when Ric picks it. */
-  const CANDIDATES = ["dust-walk", "dust-run", "dust-careful", "stone-walk", "stone-run", "stone-careful", "concrete-walk", "concrete-run", "concrete-careful", "mud-walk", "mud-run", "mud-careful", "mud-pull", "water-walk", "water-run", "water-careful", "water-in", "water-out", "wet-boots-stone", "run-stop", "thing-step", "buried-step", "wax-step", "acolyte-step", "hooded-step", "demon-step", "ankou-step", "operator-steps", "operator-run", "red-step", "mare-step", "wisp-step", "seven-legs", "skeleton-run"].map(cue => ({ cue, file: `generated/candidates/${cue}-1.wav` }));
+  const CANDIDATES = [
+    "dust-walk",
+    "dust-run",
+    "dust-careful",
+    "stone-walk",
+    "stone-run",
+    "stone-careful",
+    "concrete-walk",
+    "concrete-run",
+    "concrete-careful",
+    "mud-walk",
+    "mud-run",
+    "mud-careful",
+    "mud-pull",
+    "water-walk",
+    "water-run",
+    "water-careful",
+    "water-in",
+    "water-out",
+    "wet-boots-stone",
+    "run-stop",
+    "thing-step",
+    "buried-step",
+    "wax-step",
+    "acolyte-step",
+    "hooded-step",
+    "demon-step",
+    "ankou-step",
+    "operator-steps",
+    "operator-run",
+    "red-step",
+    "mare-step",
+    "wisp-step",
+    "seven-legs",
+    "skeleton-run"
+  ].map(cue => ({ cue, file: `generated/candidates/${cue}-1.wav` }));
   // the recordings as the build made them, before a generated take replaces a weak one (body-fall, punch, swing, grit, hurt)
   const RECORDED = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, v.slice()]));
   Object.assign(FILES, GENERATED);
-  for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: .45 };
-  const configure = (names, config) => names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
+  for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: 0.45 };
+  const configure = (names, config) =>
+    names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
   // Ric (2026-12-02): random stone/mud/doors/cloth; one consistent dust-run contact.
   // Stone (2026-12-02) is six even boot steps a pace, chosen at random without weights.
   // dust-walk weighted its third recorded take as a rare crunch; the remade dust steps are three even footfalls
   // Ric (2026-12-04): "music and abience is too quiet" — ambience .035 → .1, water .12 → .2, floor music .055 → .15.
-  configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: .1 });
+  configure("room-tone water-drips shaft-air", { own: true, loop: true, gain: 0.1 });
   configure("water-drips", { loop: false }); // Isolated drops; the scene supplies sparse timing.
-  configure("chase-riser", { own: true, critical: true, gain: .5, about: "A string swell when something starts to hunt you; never while it only waits (docs/MUSIC.md 3)." });
-  configure("menace-low menace-high", { own: true, gain: .45, about: "The threat drone: two layers that follow how hunted you are, loosely, so they never point at anything (docs/MUSIC.md 2)." });
-  configure("crypt-swell", { far: 30, gain: .7, about: "Rises as the crypt's torches die after the crown is lifted, and stops dead with the last one (docs/MUSIC.md 5)." });
-  configure("music-exit", { own: true, title: true, stream: true, gain: .12, about: "Out with the crown: relief with something wrong under it, over the last letter and the award (docs/MUSIC.md 4)." });
+  configure("chase-riser", {
+    own: true,
+    critical: true,
+    gain: 0.5,
+    about: "A string swell when something starts to hunt you; never while it only waits (docs/MUSIC.md 3)."
+  });
+  configure("menace-low menace-high", {
+    own: true,
+    gain: 0.45,
+    about:
+      "The threat drone: two layers that follow how hunted you are, loosely, so they never point at anything (docs/MUSIC.md 2)."
+  });
+  configure("crypt-swell", {
+    far: 30,
+    gain: 0.7,
+    about:
+      "Rises as the crypt's torches die after the crown is lifted, and stops dead with the last one (docs/MUSIC.md 5)."
+  });
+  configure("music-exit", {
+    own: true,
+    title: true,
+    stream: true,
+    gain: 0.12,
+    about:
+      "Out with the crown: relief with something wrong under it, over the last letter and the award (docs/MUSIC.md 4)."
+  });
   // his breath is placed in front of or behind you on headphones, not only left and right (docs/MUSIC.md 7)
   configure("king-breath", { hrtf: true });
-  configure("music-title", { own: true, title: true, loop: true, stream: true, gain: .16, about: "Spelunker\'s Anthem on the title/menu screens, after a sound-enabled interaction." });
-  configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: .28 });
+  configure("music-title", {
+    own: true,
+    title: true,
+    loop: true,
+    stream: true,
+    gain: 0.16,
+    about: "Spelunker\'s Anthem on the title/menu screens, after a sound-enabled interaction."
+  });
+  configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: 0.28 });
   const floorMusic = root.CatacombsFloorMusic || [];
   // Full songs stream rather than retaining minutes of stereo PCM per track.
-  for (const track of floorMusic) configure(track.cue, { own: true, loop: true, stream: true, gain: .15, about: "Occasional floor music, with silence between full tracks." });
-  configure("priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim", { loop: true, gain: .24, far: 20 });
-  configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: .3 });
+  for (const track of floorMusic)
+    configure(track.cue, {
+      own: true,
+      loop: true,
+      stream: true,
+      gain: 0.15,
+      about: "Occasional floor music, with silence between full tracks."
+    });
+  configure(
+    "priest-song priest-reversed choir-song wax-music-box ankou-fiddle voisin-music lady-hum reader-whisper borrowed-whisper thing-breath choir-laugh washer-swim",
+    { loop: true, gain: 0.24, far: 20 }
+  );
+  configure("phone-ring operator-hum switchboard wire-drag dragged cart-creak", { loop: true, gain: 0.3 });
   configure("cart-creak ankou-fiddle", { far: 60, critical: true });
   configure("choir-song priest-song priest-reversed", { far: 40 });
   configure("borrowed-whisper wax-music-box", { own: true });
-  configure("borrowed-whisper", { far: 30, gain: .55, about: "The Borrowed whispering: barely there far off, at your ear when he reaches you (sound-scene.js)." });
-  configure("borrowed-got", { own: true, critical: true, far: 8, gain: .9, tail: true, about: "The Borrowed reaching you: a deep, gravelly man's voice, close, saying \"I got you\"." });
-  configure("reader-whisper", { far: 12, gain: .20, filter: 1500 });
+  configure("borrowed-whisper", {
+    far: 30,
+    gain: 0.55,
+    about: "The Borrowed whispering: barely there far off, at your ear when he reaches you (sound-scene.js)."
+  });
+  configure("borrowed-got", {
+    own: true,
+    critical: true,
+    far: 8,
+    gain: 0.9,
+    tail: true,
+    about: 'The Borrowed reaching you: a deep, gravelly man\'s voice, close, saying "I got you".'
+  });
+  configure("reader-whisper", { far: 12, gain: 0.2, filter: 1500 });
   configure("operator-breathing phone-nobody", { own: true, filter: 1200 });
-  configure("operator-hum", { gain: .055 }); configure("switchboard", { gain: .10 });
-  configure("hum-1 hum-2 hum-3", { own: true, gain: .8, critical: true });
+  configure("operator-hum", { gain: 0.055 });
+  configure("switchboard", { gain: 0.1 });
+  configure("hum-1 hum-2 hum-3", { own: true, gain: 0.8, critical: true });
   configure("battery-open battery-close", { critical: true });
-  configure("hooded-callout", { gain: .30 });
-  configure("phone-connect", { gain: .7, critical: true });
-  configure("demon-attack", { gain: .65 });
-  configure("hall-bell", { own: true, gain: .55, critical: true });
-  configure("hurt body-fall choir-scream", { own: true, gain: .65, tail: true, critical: true });
+  configure("hooded-callout", { gain: 0.3 });
+  configure("phone-connect", { gain: 0.7, critical: true });
+  configure("demon-attack", { gain: 0.65 });
+  configure("hall-bell", { own: true, gain: 0.55, critical: true });
+  configure("hurt body-fall choir-scream", { own: true, gain: 0.65, tail: true, critical: true });
   // HORROR-2: the signs are shared, heard by whoever is near (a shovel far off carries further than begging); what
   // haunts you is yours alone (`own`, sent only to you); the scrape sits at 2 to 5 kHz (N13) and is kept there.
-  configure("tm-shovel-far", { far: 40, gain: .5, about: "The third man's sign: a shovel in earth, far off through rock. Shared." });
-  configure("court-beg-far", { far: 30, gain: .45, about: "The Court's sign: begging, wordless, far down a gallery. Shared." });
-  configure("tm-dig-wall", { own: true, far: 6, gain: .5, about: "The third man digging in the wall beside you, keeping pace while you move." });
-  configure("tm-scrape", { own: true, critical: true, far: 4, gain: .8, filter: 5000, about: "One shovel scrape on stone right behind you, once a visit." });
-  configure("tm-steps-extra", { far: 8, gain: .4, about: "One set too many: a fourth set of steps among a group's." });
-  configure("tm-earth-pack court-coin-pack", { own: true, gain: .6, about: "Something put in your pack: wet earth, or a sou." });
-  configure("court-cup court-crutch", { own: true, far: 22, gain: .55 });
+  configure("tm-shovel-far", {
+    far: 40,
+    gain: 0.5,
+    about: "The third man's sign: a shovel in earth, far off through rock. Shared."
+  });
+  configure("court-beg-far", {
+    far: 30,
+    gain: 0.45,
+    about: "The Court's sign: begging, wordless, far down a gallery. Shared."
+  });
+  configure("tm-dig-wall", {
+    own: true,
+    far: 6,
+    gain: 0.5,
+    about: "The third man digging in the wall beside you, keeping pace while you move."
+  });
+  configure("tm-scrape", {
+    own: true,
+    critical: true,
+    far: 4,
+    gain: 0.8,
+    filter: 5000,
+    about: "One shovel scrape on stone right behind you, once a visit."
+  });
+  configure("tm-steps-extra", { far: 8, gain: 0.4, about: "One set too many: a fourth set of steps among a group's." });
+  configure("tm-earth-pack court-coin-pack", {
+    own: true,
+    gain: 0.6,
+    about: "Something put in your pack: wet earth, or a sou."
+  });
+  configure("court-cup court-crutch", { own: true, far: 22, gain: 0.55 });
   // the wisp's and the red one's signs are shared; the rest is yours (2b). The hand and the face start on the picture's
   // first frame, so they are critical (never dropped for a busy mix).
-  configure("wisp-click-far", { far: 30, gain: .5, about: "The wisp's sign: a flashlight clicked on somewhere ahead. Shared." });
-  configure("red-patter-far red-giggle-far", { far: 26, gain: .45, about: "The red one's sign: small bare feet behind, or a giggle cut short. Shared." });
-  configure("red-unzip-slow red-rummage", { own: true, critical: true, gain: .75, about: "Your own pack, opened behind you while you are busy." });
-  configure("red-hand-out red-face-pass wisp-white", { own: true, critical: true, gain: .8, tail: true });
-  configure("red-tooth", { own: true, gain: .55, about: "A milk tooth in your pack." });
+  configure("wisp-click-far", {
+    far: 30,
+    gain: 0.5,
+    about: "The wisp's sign: a flashlight clicked on somewhere ahead. Shared."
+  });
+  configure("red-patter-far red-giggle-far", {
+    far: 26,
+    gain: 0.45,
+    about: "The red one's sign: small bare feet behind, or a giggle cut short. Shared."
+  });
+  configure("red-unzip-slow red-rummage", {
+    own: true,
+    critical: true,
+    gain: 0.75,
+    about: "Your own pack, opened behind you while you are busy."
+  });
+  configure("red-hand-out red-face-pass wisp-white", { own: true, critical: true, gain: 0.8, tail: true });
+  configure("red-tooth", { own: true, gain: 0.55, about: "A milk tooth in your pack." });
   // the preview's two audition edits (RED-ONE-HANDOFF.md), played by the pack when your light finds him: the giggle as
   // the face slips away (red-giggle-far-2 with a short tail fade), the scrape as the hand lets go (red-hand-out-2,
   // slowed and low-passed). Its gains: .70 and .45.
-  configure("red-face-gone", { own: true, critical: true, gain: .7, about: "His face slipping away from your light, with a giggle." });
-  configure("red-hand-gone", { own: true, critical: true, gain: .45, about: "His hand letting go of the rim: a soft scrape of canvas." }); configure("red-bolt", { far: 18, gain: .6 });
-  configure("court-beg-ear", { own: true, critical: true, far: 3, gain: .85, hrtf: true, tail: true, about: "The Court close all round you in the dark, begging at your ear." });
-  configure("court-blow", { own: true, critical: true, gain: .8, tail: true, about: "The Court's one small blow." });
-  configure("thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch", { tail: true });
-  configure("acolyte-scream", { far: 40, gain: .65, tail: true });
+  configure("red-face-gone", {
+    own: true,
+    critical: true,
+    gain: 0.7,
+    about: "His face slipping away from your light, with a giggle."
+  });
+  configure("red-hand-gone", {
+    own: true,
+    critical: true,
+    gain: 0.45,
+    about: "His hand letting go of the rim: a soft scrape of canvas."
+  });
+  configure("red-bolt", { far: 18, gain: 0.6 });
+  configure("court-beg-ear", {
+    own: true,
+    critical: true,
+    far: 3,
+    gain: 0.85,
+    hrtf: true,
+    tail: true,
+    about: "The Court close all round you in the dark, begging at your ear."
+  });
+  configure("court-blow", { own: true, critical: true, gain: 0.8, tail: true, about: "The Court's one small blow." });
+  configure(
+    "thing-attack buried-attack swallower-shut wax-melt bones-rattle scythe washer-grab demon-attack gasp punch",
+    { tail: true }
+  );
+  configure("acolyte-scream", { far: 40, gain: 0.65, tail: true });
   // a shot is heard 100 m off (Ric, 2026-12-02, TODO.md 1: stone tunnels carry a pistol's 160 dB further than open air)
-  configure("gunshot", { far: 100, gain: .65, tail: true });
-  configure("seven-legs", { gain: .62, far: 22 }); configure("thing-step demon-step", { gain: .60, far: 18 });   // the Seven's: Ric, 2026-12-05, "you should be able to hear its footsteps"
-  configure("choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7", { loop: true, warm: true, gain: .18, far: 20, critical: true });
-  configure("torch-crackle king-breath crawl-bones", { loop: true, gain: .4, far: 12 });
-  configure("lid-push bone-door slab-open niche-open", { far: 25, gain: .7, critical: true });
-  configure("deep-thud rock-knocks wall-rattle bones-stacked", { far: 40, gain: .6, critical: true });
-  configure("skeleton-scream", { far: 30, gain: .6, tail: true }); configure("skeleton-rise skeleton-collapse torch-out", { far: 20, gain: .6 }); configure("skeleton-attack jaw-clack", { far: 10, gain: .6, tail: true }); configure("crown-clink crown-take", { far: 6, gain: .5 });
+  configure("gunshot", { far: 100, gain: 0.65, tail: true });
+  configure("seven-legs", { gain: 0.62, far: 22 });
+  configure("thing-step demon-step", { gain: 0.6, far: 18 }); // the Seven's: Ric, 2026-12-05, "you should be able to hear its footsteps"
+  configure(
+    "choir-prayer-1 choir-prayer-2 choir-prayer-3 choir-prayer-4 choir-prayer-5 choir-prayer-6 choir-prayer-7",
+    { loop: true, warm: true, gain: 0.18, far: 20, critical: true }
+  );
+  configure("torch-crackle king-breath crawl-bones", { loop: true, gain: 0.4, far: 12 });
+  configure("lid-push bone-door slab-open niche-open", { far: 25, gain: 0.7, critical: true });
+  configure("deep-thud rock-knocks wall-rattle bones-stacked", { far: 40, gain: 0.6, critical: true });
+  configure("skeleton-scream", { far: 30, gain: 0.6, tail: true });
+  configure("skeleton-rise skeleton-collapse torch-out", { far: 20, gain: 0.6 });
+  configure("skeleton-attack jaw-clack", { far: 10, gain: 0.6, tail: true });
+  configure("crown-clink crown-take", { far: 6, gain: 0.5 });
   // AI-SOUND-BRIEF.md batch D: events that had no sound (2026-12-04)
-  configure("mare-comes mare-off operator-touch wisp-turns manhole reload throw", { own: true, gain: .55 });
-  configure("thing-dies buried-dies priest-dies", { far: 30, gain: .65, tail: true }); configure("cataphile-dies acolyte-dies hooded-dies cataphile-hit thing-flees", { far: 20, gain: .6, tail: true });
-  configure("knocked-down get-up squeeze-exhale lantern-lit", { own: true, gain: .5 }); configure("hooded-sting lady-sting", { own: true, gain: .6, critical: true });
-  configure("pack-walk pack-run water-flow", { own: true, loop: true, gain: .12 }); configure("water-flow", { gain: .2 }); configure("skeleton-idle", { loop: true, far: 7, gain: .35 });
-  configure("plaque-stone skull-tap", { far: 8, gain: .6 }); configure("pistol-shot rifle-shot revolver-shot", { far: 100, gain: .65, tail: true });
-  configure("hit-blade hit-blunt hit-sledge", { far: 12, gain: .6, tail: true });
-  configure("king-step", { far: 18, gain: .7 }); configure("gun-empty", { own: true, gain: .6 });
+  configure("mare-comes mare-off operator-touch wisp-turns manhole reload throw", { own: true, gain: 0.55 });
+  configure("thing-dies buried-dies priest-dies", { far: 30, gain: 0.65, tail: true });
+  configure("cataphile-dies acolyte-dies hooded-dies cataphile-hit thing-flees", { far: 20, gain: 0.6, tail: true });
+  configure("knocked-down get-up squeeze-exhale lantern-lit", { own: true, gain: 0.5 });
+  configure("hooded-sting lady-sting", { own: true, gain: 0.6, critical: true });
+  configure("pack-walk pack-run water-flow", { own: true, loop: true, gain: 0.12 });
+  configure("water-flow", { gain: 0.2 });
+  configure("skeleton-idle", { loop: true, far: 7, gain: 0.35 });
+  configure("plaque-stone skull-tap", { far: 8, gain: 0.6 });
+  configure("pistol-shot rifle-shot revolver-shot", { far: 100, gain: 0.65, tail: true });
+  configure("hit-blade hit-blunt hit-sledge", { far: 12, gain: 0.6, tail: true });
+  configure("king-step", { far: 18, gain: 0.7 });
+  configure("gun-empty", { own: true, gain: 0.6 });
   /* Events the rules already send, and the cue each plays. */
-  const EVENTS = { grit: "grit", shut: "swallower-shut", walls: "bones-rattle", scream: "acolyte-scream", cut: "scythe", held: "washer-grab", callout: "hooded-callout", called: "priest-bell", hum: "hum-notes", doorshuts: "choir-door", smash: "bottle-smash", unfolds: "seven-legs",
-    wirecut: "wire-cut", ladyscreams: "lady-scream", danced: "lady-step", mareshatters: "mare-shatter", louder: "choir-louder", inside: "swallowed-inside", rattle: "bones-rattle", cataswallowed: "swallower-shut" };
+  const EVENTS = {
+    grit: "grit",
+    shut: "swallower-shut",
+    walls: "bones-rattle",
+    scream: "acolyte-scream",
+    cut: "scythe",
+    held: "washer-grab",
+    callout: "hooded-callout",
+    called: "priest-bell",
+    hum: "hum-notes",
+    doorshuts: "choir-door",
+    smash: "bottle-smash",
+    unfolds: "seven-legs",
+    wirecut: "wire-cut",
+    ladyscreams: "lady-scream",
+    danced: "lady-step",
+    mareshatters: "mare-shatter",
+    louder: "choir-louder",
+    inside: "swallowed-inside",
+    rattle: "bones-rattle",
+    cataswallowed: "swallower-shut"
+  };
   // only where a generated take exists (GENERATED); a name with no file plays nothing anyway
-  Object.assign(EVENTS, { thingdies: "thing-dies", buriedies: "buried-dies", catadies: "cataphile-dies", acolytedies: "acolyte-dies", priestdies: "priest-dies", hooddies: "hooded-dies", catahit: "cataphile-hit", loading: "reload", threw: "throw", marecomes: "mare-comes", mareoff: "mare-off", mareran: "mare-off", wispturns: "wisp-turns", glimpse: "thing-flees", optouch: "operator-touch", in: "manhole", click: "gun-empty", felled: "knocked-down", up: "get-up" });
+  Object.assign(EVENTS, {
+    thingdies: "thing-dies",
+    buriedies: "buried-dies",
+    catadies: "cataphile-dies",
+    acolytedies: "acolyte-dies",
+    priestdies: "priest-dies",
+    hooddies: "hooded-dies",
+    catahit: "cataphile-hit",
+    loading: "reload",
+    threw: "throw",
+    marecomes: "mare-comes",
+    mareoff: "mare-off",
+    mareran: "mare-off",
+    wispturns: "wisp-turns",
+    glimpse: "thing-flees",
+    optouch: "operator-touch",
+    in: "manhole",
+    click: "gun-empty",
+    felled: "knocked-down",
+    up: "get-up"
+  });
   // the small thing `scream` (mobs.js, 2026-12-05): somebody far off down a side way
   /* The Seven (Ric, 2026-12-05): a noise from the ball, a screech when it is woken, and music of its own while it hunts. */
-  configure("seven-ball", { loop: true, far: 9, gain: .5, about: "a Seven asleep as a ball: a slow wet clicking breath, close to the floor" });
-  configure("seven-screech", { far: 45, gain: .95, tail: true, about: "a Seven unfolding: a screech, scream and insect shriek at once" });
-  configure("seven-music", { loop: true, own: true, gain: .3, about: "the Seven's music while one hunts near you" });
-  EVENTS.farscream = "far-scream"; configure("far-scream", { far: 50, gain: .6, tail: true, about: "Somebody screaming far off down a side way; a small thing, nobody you will find." });
-  Object.assign(EVENTS, { match: "match-strike", fresh: "battery-close", changing: "battery-open", switched: "light-switch", extinguished: "flame-out", blown: "flame-out" });
+  configure("seven-ball", {
+    loop: true,
+    far: 9,
+    gain: 0.5,
+    about: "a Seven asleep as a ball: a slow wet clicking breath, close to the floor"
+  });
+  configure("seven-screech", {
+    far: 45,
+    gain: 0.95,
+    tail: true,
+    about: "a Seven unfolding: a screech, scream and insect shriek at once"
+  });
+  configure("seven-music", { loop: true, own: true, gain: 0.3, about: "the Seven's music while one hunts near you" });
+  EVENTS.farscream = "far-scream";
+  configure("far-scream", {
+    far: 50,
+    gain: 0.6,
+    tail: true,
+    about: "Somebody screaming far off down a side way; a small thing, nobody you will find."
+  });
+  Object.assign(EVENTS, {
+    match: "match-strike",
+    fresh: "battery-close",
+    changing: "battery-open",
+    switched: "light-switch",
+    extinguished: "flame-out",
+    blown: "flame-out"
+  });
 
   /* One AudioContext, unlocked in a real gesture. Decoded files are shared, voices
      are bounded, and late downloads never play a backlog of old footsteps. Native
      Audio is the file:// fallback, where fetch/decode is unavailable. No network
      service, timer in the rules, or audio random draw from the world's dice. */
   function create(options = {}) {
-    const listener = options.listener || (() => null), base = options.base || "sounds/";
-    const loops = new Map(), voices = new Set(), buffers = new Map(), variants = new Map();
+    const listener = options.listener || (() => null),
+      base = options.base || "sounds/";
+    const loops = new Map(),
+      voices = new Set(),
+      buffers = new Map(),
+      variants = new Map();
     const random = options.random || Math.random;
-    let titleOn = false, titleVoice = null;
+    let titleOn = false,
+      titleVoice = null;
     /* No sound starts or stops dead (Ric, 2026-12-10: crackling on headphones, and "one of the music sounds ends
        abruptly make it slowly go out"). A cut in the middle of a wave is a click, so every Web Audio voice ramps to
        silence over DECLICK seconds before it stops, and a loop that starts part way through its file ramps in. Music
@@ -214,183 +696,469 @@
     /* Two floor songs (Ancient Caverns, Crypt) end at full loudness in the file. The scene fades a song out on the
        world's clock, which can drift from where the file really is (a slow start, a stall), so music is also faded over
        its own last TAIL seconds, read off the file's position. */
-    const TAIL = 6, tail = v => { const a = v.audio; if (!CUES[v.name].stream || !Number.isFinite(a.duration) || !a.duration) return 1;
-      return Math.max(0, Math.min(1, (a.duration - a.currentTime) / TAIL)); };
-    const DECLICK = .015, MUSIC_FADE = options.musicFade == null ? 3 : options.musicFade, fading = new Set();
-    let context = null, master = null, unlocked = false, enabled = true, generation = 0, volume = .7, quiet = false, duck = 1, observedWorld = null;
+    const TAIL = 6,
+      tail = v => {
+        const a = v.audio;
+        if (!CUES[v.name].stream || !Number.isFinite(a.duration) || !a.duration) return 1;
+        return Math.max(0, Math.min(1, (a.duration - a.currentTime) / TAIL));
+      };
+    const DECLICK = 0.015,
+      MUSIC_FADE = options.musicFade == null ? 3 : options.musicFade,
+      fading = new Set();
+    let context = null,
+      master = null,
+      unlocked = false,
+      enabled = true,
+      generation = 0,
+      volume = 0.7,
+      quiet = false,
+      duck = 1,
+      observedWorld = null;
     const native = options.native === true || (typeof location !== "undefined" && location.protocol === "file:");
     const gainAt = (name, x, y, level, extra = 1) => {
-      const p = listener(), cue = CUES[name] || {};
-      if (!p || !enabled || !volume || (titleOn && !cue.title && !cue.ui) || (quiet && !(quiet === "hall" && name === "hall-bell")) || (p.out && !cue.title && !cue.ui) || (p.dead && !cue.tail && !cue.title && !cue.ui) || (level != null && level !== p.level)) return 0;
-      const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y), far = cue.far || 10;
+      const p = listener(),
+        cue = CUES[name] || {};
+      if (
+        !p ||
+        !enabled ||
+        !volume ||
+        (titleOn && !cue.title && !cue.ui) ||
+        (quiet && !(quiet === "hall" && name === "hall-bell")) ||
+        (p.out && !cue.title && !cue.ui) ||
+        (p.dead && !cue.tail && !cue.title && !cue.ui) ||
+        (level != null && level !== p.level)
+      )
+        return 0;
+      const d = x == null ? 0 : Math.hypot(x - p.x, y - p.y),
+        far = cue.far || 10;
       // never above full scale for one voice: a few cues are pushed past 1 (`extra`), which clipped (crackle) when stacked
-      return Math.min(1, Math.max(0, 1 - d / far) * (cue.gain == null ? .6 : cue.gain) * extra * (cue.critical ? 1 : duck));
+      return Math.min(
+        1,
+        Math.max(0, 1 - d / far) * (cue.gain == null ? 0.6 : cue.gain) * extra * (cue.critical ? 1 : duck)
+      );
     };
     function load(file) {
-      if (!buffers.has(file)) buffers.set(file, fetch(base + file).then(r => {
-        if (!r.ok) throw new Error("Sound missing: " + file); return r.arrayBuffer();
-      }).then(b => context.decodeAudioData(b)).catch(() => null));
+      if (!buffers.has(file))
+        buffers.set(
+          file,
+          fetch(base + file)
+            .then(r => {
+              if (!r.ok) throw new Error("Sound missing: " + file);
+              return r.arrayBuffer();
+            })
+            .then(b => context.decodeAudioData(b))
+            .catch(() => null)
+        );
       return buffers.get(file);
     }
     function unlock() {
       unlocked = true;
       if (!native && !context) {
         const AC = root.AudioContext || root.webkitAudioContext;
-        if (AC) { try { context = new AC(); master = context.createGain(); master.gain.value = volume;
-          /* A compressor alone lets peaks through past full scale, and those clip as crackle when many voices stack. So a
-             hard-kneed limiter, then a soft clipper that is straight below .8 and bends anything louder under 1. */
-          let end = master;
-          if (context.createDynamicsCompressor) { const limiter = context.createDynamicsCompressor(); limiter.threshold.value = -8; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .001; limiter.release.value = .1; end.connect(limiter); end = limiter; }
-          if (context.createWaveShaper) { const clip = context.createWaveShaper(), n = 2048, curve = new Float32Array(n);
-            for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, a = Math.abs(x); curve[i] = a <= .8 ? x : Math.sign(x) * (.8 + .2 * Math.tanh((a - .8) / .2)); }
-            clip.curve = curve; clip.oversample = "2x"; end.connect(clip); end = clip; }
-          end.connect(context.destination);
-        } catch (_) {} }
+        if (AC) {
+          try {
+            context = new AC();
+            master = context.createGain();
+            master.gain.value = volume;
+            /* A compressor alone lets peaks through past full scale, and those clip as crackle when many voices stack. So a
+               hard-kneed limiter, then a soft clipper that is straight below .8 and bends anything louder under 1. */
+            let end = master;
+            if (context.createDynamicsCompressor) {
+              const limiter = context.createDynamicsCompressor();
+              limiter.threshold.value = -8;
+              limiter.knee.value = 0;
+              limiter.ratio.value = 20;
+              limiter.attack.value = 0.001;
+              limiter.release.value = 0.1;
+              end.connect(limiter);
+              end = limiter;
+            }
+            if (context.createWaveShaper) {
+              const clip = context.createWaveShaper(),
+                n = 2048,
+                curve = new Float32Array(n);
+              for (let i = 0; i < n; i++) {
+                const x = (i / (n - 1)) * 2 - 1,
+                  a = Math.abs(x);
+                curve[i] = a <= 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2));
+              }
+              clip.curve = curve;
+              clip.oversample = "2x";
+              end.connect(clip);
+              end = clip;
+            }
+            end.connect(context.destination);
+          } catch (_) {}
+        }
       }
       if (context) {
         if (context.state === "suspended") context.resume().catch(() => {});
         const warming = [];
         // Paper can move on the first click, before the world starts; warm those small cuts first.
         const warm = Object.entries(FILES).sort(([a], [b]) => Number(!!CUES[b].ui) - Number(!!CUES[a].ui));
-        for (const [name, list] of warm) if (!CUES[name].stream && (!CUES[name].loop || CUES[name].warm)) for (const file of list) warming.push(load(file));
+        for (const [name, list] of warm)
+          if (!CUES[name].stream && (!CUES[name].loop || CUES[name].warm))
+            for (const file of list) warming.push(load(file));
         return Promise.all(warming); // The listening room waits so its first audition is not discarded as stale.
       }
       return Promise.resolve();
     }
-    const unload = a => { a.pause(); a.removeAttribute("src"); a.load(); };
-    const unplug = v => { v.source.disconnect(); v.gain.disconnect(); if (v.pan) v.pan.disconnect(); if (v.panner) v.panner.disconnect(); if (v.filter) v.filter.disconnect(); };
+    const unload = a => {
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+    };
+    const unplug = v => {
+      v.source.disconnect();
+      v.gain.disconnect();
+      if (v.pan) v.pan.disconnect();
+      if (v.panner) v.panner.disconnect();
+      if (v.filter) v.filter.disconnect();
+    };
     // `now`: stop at once (mute, hidden tab, stop, the scripted silences); otherwise music fades out and the rest declicks
     function remove(v, now = false) {
       if (!voices.delete(v)) return;
       if (v === titleVoice) titleVoice = null;
       if (v.audio) {
-        const a = v.audio, from = a.volume;
-        if (now || a.ended || !CUES[v.name].stream || !MUSIC_FADE || !from) { unload(a); return; }
-        const begun = Date.now(), f = { a, timer: setInterval(() => {
-          const k = 1 - (Date.now() - begun) / (MUSIC_FADE * 1000);
-          if (k <= 0) { clearInterval(f.timer); fading.delete(f); unload(a); } else a.volume = from * k * k;   // eased, so the tail is long
-        }, 50) };
-        fading.add(f); return;
+        const a = v.audio,
+          from = a.volume;
+        if (now || a.ended || !CUES[v.name].stream || !MUSIC_FADE || !from) {
+          unload(a);
+          return;
+        }
+        const begun = Date.now(),
+          f = {
+            a,
+            timer: setInterval(() => {
+              const k = 1 - (Date.now() - begun) / (MUSIC_FADE * 1000);
+              if (k <= 0) {
+                clearInterval(f.timer);
+                fading.delete(f);
+                unload(a);
+              } else a.volume = from * k * k; // eased, so the tail is long
+            }, 50)
+          };
+        fading.add(f);
+        return;
       }
       if (v.source) {
-        const P = v.gain.gain, t = context.currentTime;
-        if (v.ended) unplug(v);   // it played to its end: nothing left to cut
+        const P = v.gain.gain,
+          t = context.currentTime;
+        if (v.ended)
+          unplug(v); // it played to its end: nothing left to cut
         else if (P.linearRampToValueAtTime && P.cancelScheduledValues) {
-          P.cancelScheduledValues(t); P.setValueAtTime(P.value, t); P.linearRampToValueAtTime(0, t + DECLICK);
-          v.source.onended = () => unplug(v); try { v.source.stop(t + DECLICK + .005); } catch (_) { unplug(v); }
-        } else { try { v.source.stop(); } catch (_) {} unplug(v); }
+          P.cancelScheduledValues(t);
+          P.setValueAtTime(P.value, t);
+          P.linearRampToValueAtTime(0, t + DECLICK);
+          v.source.onended = () => unplug(v);
+          try {
+            v.source.stop(t + DECLICK + 0.005);
+          } catch (_) {
+            unplug(v);
+          }
+        } else {
+          try {
+            v.source.stop();
+          } catch (_) {}
+          unplug(v);
+        }
       }
     }
-    function stop() { generation++; for (const v of [...voices]) remove(v, true); for (const f of fading) { clearInterval(f.timer); unload(f.a); } fading.clear(); loops.clear(); if (scene) scene.reset(); }
-    function cancel(tag) { for (const v of [...voices]) if (v.tag === tag) remove(v); }
-    function mix(silent, amount = 1) { quiet = silent; duck = amount; if (quiet) { for (const v of [...voices]) if (quiet !== "hall" || v.name !== "hall-bell") remove(v, true); loops.clear(); } }
+    function stop() {
+      generation++;
+      for (const v of [...voices]) remove(v, true);
+      for (const f of fading) {
+        clearInterval(f.timer);
+        unload(f.a);
+      }
+      fading.clear();
+      loops.clear();
+      if (scene) scene.reset();
+    }
+    function cancel(tag) {
+      for (const v of [...voices]) if (v.tag === tag) remove(v);
+    }
+    function mix(silent, amount = 1) {
+      quiet = silent;
+      duck = amount;
+      if (quiet) {
+        for (const v of [...voices]) if (quiet !== "hall" || v.name !== "hall-bell") remove(v, true);
+        loops.clear();
+      }
+    }
     function setVolume(n) {
-      volume = Number.isFinite(+n) ? Math.max(0, Math.min(1, +n)) : .7;
+      volume = Number.isFinite(+n) ? Math.max(0, Math.min(1, +n)) : 0.7;
       if (master) master.gain.value = volume;
       if (!volume) stop();
       for (const v of voices) if (v.audio) v.audio.volume = Math.min(1, v.level * volume * tail(v));
     }
-    function active(on) { if (enabled !== on) { enabled = on; if (!on) stop(); } }
+    function active(on) {
+      if (enabled !== on) {
+        enabled = on;
+        if (!on) stop();
+      }
+    }
     function play(name, x, y, level, extra = 1, loop = false, tag = null, offset = 0) {
-      const g = gainAt(name, x, y, level, extra), list = FILES[name];
+      const g = gainAt(name, x, y, level, extra),
+        list = FILES[name];
       if (!unlocked || !g || !list) return null;
-      const previous = variants.get(name), weights = CUES[name].weights || list.map(() => 1);
+      const previous = variants.get(name),
+        weights = CUES[name].weights || list.map(() => 1);
       // With two takes allow up to two repeats; rejecting every repeat would force A/B order.
-      const choices = list.map((_, i) => i).filter(i => !previous || list.length === 1 ||
-        i !== previous.index || (list.length === 2 && previous.run < 2));
-      let draw = random() * choices.reduce((sum, i) => sum + weights[i], 0), index = choices.at(-1);
-      for (const i of choices) { draw -= weights[i]; if (draw < 0) { index = i; break; } }
+      const choices = list
+        .map((_, i) => i)
+        .filter(i => !previous || list.length === 1 || i !== previous.index || (list.length === 2 && previous.run < 2));
+      let draw = random() * choices.reduce((sum, i) => sum + weights[i], 0),
+        index = choices.at(-1);
+      for (const i of choices) {
+        draw -= weights[i];
+        if (draw < 0) {
+          index = i;
+          break;
+        }
+      }
       variants.set(name, { index, run: previous && previous.index === index ? previous.run + 1 : 1 });
-      const file = list[index], v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
-      if (voices.size >= 32) { const oldest = [...voices].find(v => !v.loop && !CUES[v.name].critical) || (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical)); if (oldest) remove(oldest); else return null; }
+      const file = list[index],
+        v = { name, x, y, floor: level, extra, level: g, loop, generation, born: Date.now(), tag, offset };
+      if (voices.size >= 32) {
+        const oldest =
+          [...voices].find(v => !v.loop && !CUES[v.name].critical) ||
+          (CUES[name].critical && [...voices].find(v => !CUES[v.name].critical));
+        if (oldest) remove(oldest);
+        else return null;
+      }
       voices.add(v);
       const valid = () => voices.has(v) && v.generation === generation && gainAt(name, v.x, v.y, v.floor, v.extra) > 0;
-      if (context && !CUES[name].stream) load(file).then(buffer => {
-        if (!buffer || !valid() || (!loop && Date.now() - v.born > 350)) { remove(v); return; }
-        const source = context.createBufferSource(), gain = context.createGain(); v.source = source; v.gain = gain;
-        source.buffer = buffer; source.loop = loop; source.connect(gain);
-        // a loop picks up part way through its file, mid-wave: ramp it in rather than start with a click
-        const G = gain.gain, t0 = context.currentTime;
-        if (loop && G.linearRampToValueAtTime) { G.setValueAtTime(0, t0); G.linearRampToValueAtTime(v.level, t0 + DECLICK); } else G.value = v.level;
-        let end = gain;
-        if (context.createBiquadFilter && (x != null || CUES[name].filter)) { v.filter = context.createBiquadFilter(); v.filter.type = "lowpass"; v.filter.frequency.value = CUES[name].filter || 14000; end.connect(v.filter); end = v.filter; }
-        if (CUES[name].hrtf && context.createPanner && v.x != null) { v.panner = context.createPanner(); Object.assign(v.panner, { panningModel: "HRTF", distanceModel: "linear", refDistance: 1, maxDistance: 1e4, rolloffFactor: 0 }); place(v); end.connect(v.panner); end = v.panner; }
-        else if (context.createStereoPanner && v.x != null) { v.pan = context.createStereoPanner(); v.pan.pan.value = Math.max(-1, Math.min(1, (v.x - listener().x) / 6)); end.connect(v.pan); end = v.pan; }
-        end.connect(master);
-        source.onended = () => { v.ended = true; remove(v); }; source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
-      });
+      if (context && !CUES[name].stream)
+        load(file).then(buffer => {
+          if (!buffer || !valid() || (!loop && Date.now() - v.born > 350)) {
+            remove(v);
+            return;
+          }
+          const source = context.createBufferSource(),
+            gain = context.createGain();
+          v.source = source;
+          v.gain = gain;
+          source.buffer = buffer;
+          source.loop = loop;
+          source.connect(gain);
+          // a loop picks up part way through its file, mid-wave: ramp it in rather than start with a click
+          const G = gain.gain,
+            t0 = context.currentTime;
+          if (loop && G.linearRampToValueAtTime) {
+            G.setValueAtTime(0, t0);
+            G.linearRampToValueAtTime(v.level, t0 + DECLICK);
+          } else G.value = v.level;
+          let end = gain;
+          if (context.createBiquadFilter && (x != null || CUES[name].filter)) {
+            v.filter = context.createBiquadFilter();
+            v.filter.type = "lowpass";
+            v.filter.frequency.value = CUES[name].filter || 14000;
+            end.connect(v.filter);
+            end = v.filter;
+          }
+          if (CUES[name].hrtf && context.createPanner && v.x != null) {
+            v.panner = context.createPanner();
+            Object.assign(v.panner, {
+              panningModel: "HRTF",
+              distanceModel: "linear",
+              refDistance: 1,
+              maxDistance: 1e4,
+              rolloffFactor: 0
+            });
+            place(v);
+            end.connect(v.panner);
+            end = v.panner;
+          } else if (context.createStereoPanner && v.x != null) {
+            v.pan = context.createStereoPanner();
+            v.pan.pan.value = Math.max(-1, Math.min(1, (v.x - listener().x) / 6));
+            end.connect(v.pan);
+            end = v.pan;
+          }
+          end.connect(master);
+          source.onended = () => {
+            v.ended = true;
+            remove(v);
+          };
+          source.start(0, loop && buffer.duration ? (v.offset || 0) % buffer.duration : 0);
+        });
       else if (typeof root.Audio !== "undefined") {
-        const a = new root.Audio(base + file); v.audio = a; a.loop = loop; a.volume = Math.min(1, g * volume);
-        if (loop && offset) a.onloadedmetadata = () => { if (Number.isFinite(a.duration) && a.duration > 0) a.currentTime = v.offset % a.duration; };
-        a.onended = a.onerror = () => remove(v); const pending = a.play(); if (pending) pending.catch(() => remove(v));
+        const a = new root.Audio(base + file);
+        v.audio = a;
+        a.loop = loop;
+        a.volume = Math.min(1, g * volume);
+        if (loop && offset)
+          a.onloadedmetadata = () => {
+            if (Number.isFinite(a.duration) && a.duration > 0) a.currentTime = v.offset % a.duration;
+          };
+        a.onended = a.onerror = () => remove(v);
+        const pending = a.play();
+        if (pending) pending.catch(() => remove(v));
       } else remove(v);
       return v;
     }
     /* On headphones a stereo pan can only say left or right. For an `hrtf` cue the source is put where it is relative to
        the way you face (`look`), so a breath behind you sounds behind you. The rolloff is off: gainAt keeps the distance. */
     function place(v) {
-      const p = listener(); if (!p || !v.panner) return;
-      const a = p.look == null ? p.body || 0 : p.look, dx = v.x - p.x, dy = v.y - p.y;
-      const ahead = dx * Math.cos(a) + dy * Math.sin(a), right = -dx * Math.sin(a) + dy * Math.cos(a), n = Math.hypot(ahead, right) || 1;
-      const t = context.currentTime, P = v.panner;
-      if (P.positionX) { P.positionX.setTargetAtTime(right / n, t, .03); P.positionY.setTargetAtTime(0, t, .03); P.positionZ.setTargetAtTime(-ahead / n, t, .03); }
-      else P.setPosition(right / n, 0, -ahead / n);
+      const p = listener();
+      if (!p || !v.panner) return;
+      const a = p.look == null ? p.body || 0 : p.look,
+        dx = v.x - p.x,
+        dy = v.y - p.y;
+      const ahead = dx * Math.cos(a) + dy * Math.sin(a),
+        right = -dx * Math.sin(a) + dy * Math.cos(a),
+        n = Math.hypot(ahead, right) || 1;
+      const t = context.currentTime,
+        P = v.panner;
+      if (P.positionX) {
+        P.positionX.setTargetAtTime(right / n, t, 0.03);
+        P.positionY.setTargetAtTime(0, t, 0.03);
+        P.positionZ.setTargetAtTime(-ahead / n, t, 0.03);
+      } else P.setPosition(right / n, 0, -ahead / n);
     }
     function keep(list) {
       const seen = new Set();
       for (const o of list) {
         if (!gainAt(o.name, o.x, o.y, o.level)) continue;
-        seen.add(o.id); let v = loops.get(o.id);
-        if (v && (!voices.has(v) || v.name !== o.name || v.floor !== o.level)) { remove(v); loops.delete(o.id); v = null; }
-        if (!v) { v = play(o.name, o.x, o.y, o.level, o.gain == null ? 1 : o.gain, true, o.id, o.offset || 0); if (v) loops.set(o.id, v); }
-        if (v) { v.x = o.x; v.y = o.y; v.extra = o.gain == null ? 1 : o.gain; v.offset = o.offset || 0; }
+        seen.add(o.id);
+        let v = loops.get(o.id);
+        if (v && (!voices.has(v) || v.name !== o.name || v.floor !== o.level)) {
+          remove(v);
+          loops.delete(o.id);
+          v = null;
+        }
+        if (!v) {
+          v = play(o.name, o.x, o.y, o.level, o.gain == null ? 1 : o.gain, true, o.id, o.offset || 0);
+          if (v) loops.set(o.id, v);
+        }
+        if (v) {
+          v.x = o.x;
+          v.y = o.y;
+          v.extra = o.gain == null ? 1 : o.gain;
+          v.offset = o.offset || 0;
+        }
       }
-      for (const [id, v] of loops) if (!seen.has(id)) { remove(v); loops.delete(id); }
+      for (const [id, v] of loops)
+        if (!seen.has(id)) {
+          remove(v);
+          loops.delete(id);
+        }
     }
     function tick() {
       const p = listener();
       for (const v of [...voices]) {
         v.level = gainAt(v.name, v.x, v.y, v.floor, v.extra);
-        if (!v.level) { remove(v); continue; }
-        if (v.gain) v.gain.gain.setTargetAtTime(v.level, context.currentTime, .025);
+        if (!v.level) {
+          remove(v);
+          continue;
+        }
+        if (v.gain) v.gain.gain.setTargetAtTime(v.level, context.currentTime, 0.025);
         if (v.audio) v.audio.volume = Math.min(1, v.level * volume * tail(v));
-        if (v.filter && v.x != null && observedWorld && typeof observedWorld.open === "function" && Date.now() > (v.checkAt || 0)) {
+        if (
+          v.filter &&
+          v.x != null &&
+          observedWorld &&
+          typeof observedWorld.open === "function" &&
+          Date.now() > (v.checkAt || 0)
+        ) {
           v.checkAt = Date.now() + 250;
           const open = observedWorld.open(p.level, p.x, p.y, v.x, v.y);
-          v.filter.frequency.setTargetAtTime(open ? (CUES[v.name].filter || 14000) : 800, context.currentTime, .08);
+          v.filter.frequency.setTargetAtTime(open ? CUES[v.name].filter || 14000 : 800, context.currentTime, 0.08);
         }
         // World screen axes, matching the fixed top-down camera; private foley is centred.
-        if (v.pan) v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, (v.x - p.x) / 6)), context.currentTime, .025);
+        if (v.pan) v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, (v.x - p.x) / 6)), context.currentTime, 0.025);
         if (v.panner) place(v);
       }
     }
     function event(e, world) {
-      const p = listener(), cue = CUES[e.name] || {};
+      const p = listener(),
+        cue = CUES[e.name] || {};
       if (!p) return;
       // "I got you", then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
-      if (e.type === "igotyou") { if (e.who !== p.id) return; play("borrowed-got", p.x, p.y, p.level);
-        const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms); at(1500, "pack-open", .8); at(2100, "paper-fold", .9); at(2900, "pack-close", .8); return; }
+      if (e.type === "igotyou") {
+        if (e.who !== p.id) return;
+        play("borrowed-got", p.x, p.y, p.level);
+        const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms);
+        at(1500, "pack-open", 0.8);
+        at(2100, "paper-fold", 0.9);
+        at(2900, "pack-close", 0.8);
+        return;
+      }
       // HORROR-2: a sign is heard by all near it; the haunting's own sounds only by whoever it is on (`all` for a
       // lookout's court, which is on the whole group)
-      if (e.type === "sign") { play({ shovel: "tm-shovel-far", click: "wisp-click-far", patter: "red-patter-far", giggle: "red-giggle-far" }[e.what] || "court-beg-far", e.x, e.y, e.level); return; }
-      if (e.type === "oneset") { [0, 520, 1040, 1560].forEach(t => later(t, () => play("tm-steps-extra", e.x, e.y, e.level))); return; }
-      { const mine = e.who === p.id || (e.all && e.all.includes(p.id));
-        if (e.type === "cup") { if (mine) play("court-cup", e.x, e.y, e.level); return; }
-        if (e.type === "crutch") { if (mine) play("court-crutch", e.x, e.y, e.level); return; }
-        if (e.type === "courtclose") { if (mine) play("court-beg-ear", p.x + .4, p.y, p.level); return; }
-        if (e.type === "courtblow") { if (mine) play("court-blow", p.x, p.y, p.level); return; }
-        if (e.type === "courtend") { if (e.who === p.id) later(1800, () => play("court-coin-pack", p.x, p.y, p.level)); return; }
-        if (e.type === "thirdscrape") { if (mine) play("tm-scrape", e.x, e.y, e.level); return; }
-        if (e.type === "thirdend") { if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level)); return; }
+      if (e.type === "sign") {
+        play(
+          { shovel: "tm-shovel-far", click: "wisp-click-far", patter: "red-patter-far", giggle: "red-giggle-far" }[
+            e.what
+          ] || "court-beg-far",
+          e.x,
+          e.y,
+          e.level
+        );
+        return;
+      }
+      if (e.type === "oneset") {
+        [0, 520, 1040, 1560].forEach(t => later(t, () => play("tm-steps-extra", e.x, e.y, e.level)));
+        return;
+      }
+      {
+        const mine = e.who === p.id || (e.all && e.all.includes(p.id));
+        if (e.type === "cup") {
+          if (mine) play("court-cup", e.x, e.y, e.level);
+          return;
+        }
+        if (e.type === "crutch") {
+          if (mine) play("court-crutch", e.x, e.y, e.level);
+          return;
+        }
+        if (e.type === "courtclose") {
+          if (mine) play("court-beg-ear", p.x + 0.4, p.y, p.level);
+          return;
+        }
+        if (e.type === "courtblow") {
+          if (mine) play("court-blow", p.x, p.y, p.level);
+          return;
+        }
+        if (e.type === "courtend") {
+          if (e.who === p.id) later(1800, () => play("court-coin-pack", p.x, p.y, p.level));
+          return;
+        }
+        if (e.type === "thirdscrape") {
+          if (mine) play("tm-scrape", e.x, e.y, e.level);
+          return;
+        }
+        if (e.type === "thirdend") {
+          if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level));
+          return;
+        }
         // the red one at your pack: centred on you, which is how "behind you" sounds (N15); the hand and the face on
         // their first frame
-        if (e.type === "redunzip" || e.type === "redrummage") { if (mine) play(e.type === "redunzip" ? "red-unzip-slow" : "red-rummage", p.x, p.y, p.level); return; }
+        if (e.type === "redunzip" || e.type === "redrummage") {
+          if (mine) play(e.type === "redunzip" ? "red-unzip-slow" : "red-rummage", p.x, p.y, p.level);
+          return;
+        }
         // the hand and the face are the pack's to play, when your light finds him (papers.js `redOne`)
-        if (e.type === "redtooth") { if (mine) later(700, () => play("red-tooth", p.x, p.y, p.level)); return; }
-        if (e.type === "redbolt") { play("red-bolt", e.x, e.y, e.level); return; }
-        if (e.type === "wispdark") { if (mine) play("light-switch", e.x, e.y, e.level, .6); return; }
-        if (e.type === "wispwhite") { if (mine) play("wisp-white", p.x, p.y, p.level); return; } }
-      if (e.type === "sound") { if (e.who == null ? !cue.own : e.who === p.id) play(e.name, e.x, e.y, e.level); return; }
+        if (e.type === "redtooth") {
+          if (mine) later(700, () => play("red-tooth", p.x, p.y, p.level));
+          return;
+        }
+        if (e.type === "redbolt") {
+          play("red-bolt", e.x, e.y, e.level);
+          return;
+        }
+        if (e.type === "wispdark") {
+          if (mine) play("light-switch", e.x, e.y, e.level, 0.6);
+          return;
+        }
+        if (e.type === "wispwhite") {
+          if (mine) play("wisp-white", p.x, p.y, p.level);
+          return;
+        }
+      }
+      if (e.type === "sound") {
+        if (e.who == null ? !cue.own : e.who === p.id) play(e.name, e.x, e.y, e.level);
+        return;
+      }
       if (e.type === "step") {
         const actor = world.players.find(p => p.id === e.who);
         if (!actor || actor.out || actor.dead) return;
@@ -399,97 +1167,299 @@
         const running = e.pace === "hurry" && !e.squeeze;
         // Ric (2026-12-01): "quieter footsteps please" — halve every player gait again.
         // Apply at the event so creature cues that reuse these recordings keep their mix.
-        const gain = .5 * (e.pace === "careful" || e.squeeze ? .28 : running ? .5 : 1);
+        const gain = 0.5 * (e.pace === "careful" || e.squeeze ? 0.28 : running ? 0.5 : 1);
         play(`${floor}-${running ? "run" : "walk"}`, e.x, e.y, e.level, gain);
         /* The wisp's footsteps are your own (HORROR-2 2b): the same step, on your own ground, at the same instant, from
            where it is, while its light walks ahead and while its steps come at you in the dark. */
-        if (actor.id === p.id && world.mobs) for (const m of world.mobs.state.wisps || []) if (m.who === p.id && m.level === e.level && (m.phase === "light" || m.phase === "come")) play(`${floor}-${running ? "run" : "walk"}`, m.x, m.y, m.level, gain * .9);
+        if (actor.id === p.id && world.mobs)
+          for (const m of world.mobs.state.wisps || [])
+            if (m.who === p.id && m.level === e.level && (m.phase === "light" || m.phase === "come"))
+              play(`${floor}-${running ? "run" : "walk"}`, m.x, m.y, m.level, gain * 0.9);
         return;
       }
-      if (e.type === "smash" || e.type === "landed") { play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level); return; }
-      if (e.type === "impact") { const by = world.players.find(q => q.id === e.who), arm = by && by.arm, hit = !arm ? "punch" : ["knife", "hatchet"].includes(arm) ? "hit-blade" : arm === "sledge" ? "hit-sledge" : "hit-blunt";
-        play((e.targets || []).includes("bones") ? "bones-rattle" : FILES[hit] ? hit : "punch", e.x, e.y, e.level); if ((e.targets || []).includes("acolyte")) play("acolyte-scream", e.x, e.y, e.level, .65); return; }
-      if (e.type === "readerdies") { play("punch", e.x, e.y, e.level); return; }
+      if (e.type === "smash" || e.type === "landed") {
+        play(e.type === "smash" ? "bottle-smash" : e.what === "can" ? "tin-land" : "bone-land", e.x, e.y, e.level);
+        return;
+      }
+      if (e.type === "impact") {
+        const by = world.players.find(q => q.id === e.who),
+          arm = by && by.arm,
+          hit = !arm
+            ? "punch"
+            : ["knife", "hatchet"].includes(arm)
+              ? "hit-blade"
+              : arm === "sledge"
+                ? "hit-sledge"
+                : "hit-blunt";
+        play((e.targets || []).includes("bones") ? "bones-rattle" : FILES[hit] ? hit : "punch", e.x, e.y, e.level);
+        if ((e.targets || []).includes("acolyte")) play("acolyte-scream", e.x, e.y, e.level, 0.65);
+        return;
+      }
+      if (e.type === "readerdies") {
+        play("punch", e.x, e.y, e.level);
+        return;
+      }
       // the King's Crown (crown.js): a wrong skull rattles the wall, the plaque's stone grinds, the slab and the lid move
-      if (e.type === "rattle" && e.r) { play("skull-tap", e.x, e.y, e.level); later(250, () => play("bones-rattle", e.x, e.y, e.level)); return; }
+      if (e.type === "rattle" && e.r) {
+        play("skull-tap", e.x, e.y, e.level);
+        later(250, () => play("bones-rattle", e.x, e.y, e.level));
+        return;
+      }
       // a wrong letter on the Rue d'Enfer plaque: one bell and nothing else; the second wrong is the stone grinding as he comes out
-      if (e.type === "plaquebell") { play("plaque-stone", e.x, e.y, e.level); later(500, () => play("priest-bell", e.x, e.y, e.level, .8)); return; }
+      if (e.type === "plaquebell") {
+        play("plaque-stone", e.x, e.y, e.level);
+        later(500, () => play("priest-bell", e.x, e.y, e.level, 0.8));
+        return;
+      }
       /* docs/HORROR.md (built 2026-12-04): the King. A generated take plays where there is one (AI-SOUND-BRIEF.md), the
          nearest recording we had until then where there is not (`or`). Every one-time cue here happens once a crown. */
-      const or = (a, b) => FILES[a] ? a : b, later = (ms, f) => setTimeout(f, ms);
-      if (e.type === "lid") { play(or("lid-push", "stone-grind"), e.x, e.y, e.level, 1.2); return; }
-      if (e.type === "niche") { play("skull-tap", e.x, e.y, e.level); later(300, () => play(or("niche-open", "stone-grind"), e.x, e.y, e.level)); return; }
-      if (e.type === "slab") { play("plaque-stone", null, null, e.level, .6); later(500, () => play(or("slab-open", "stone-grind"), e.x, e.y, e.level)); return; }
-      if (e.type === "catches") { play(or("catches-turn", "stone-grind"), e.x, e.y, e.level, .6); return; }
-      if (e.type === "bonedoor") { play(or("bone-door", "bones-rattle"), e.x, e.y, e.level); return; }
+      const or = (a, b) => (FILES[a] ? a : b),
+        later = (ms, f) => setTimeout(f, ms);
+      if (e.type === "lid") {
+        play(or("lid-push", "stone-grind"), e.x, e.y, e.level, 1.2);
+        return;
+      }
+      if (e.type === "niche") {
+        play("skull-tap", e.x, e.y, e.level);
+        later(300, () => play(or("niche-open", "stone-grind"), e.x, e.y, e.level));
+        return;
+      }
+      if (e.type === "slab") {
+        play("plaque-stone", null, null, e.level, 0.6);
+        later(500, () => play(or("slab-open", "stone-grind"), e.x, e.y, e.level));
+        return;
+      }
+      if (e.type === "catches") {
+        play(or("catches-turn", "stone-grind"), e.x, e.y, e.level, 0.6);
+        return;
+      }
+      if (e.type === "bonedoor") {
+        play(or("bone-door", "bones-rattle"), e.x, e.y, e.level);
+        return;
+      }
       // each lock answered from below, closer and deeper: four seconds of nothing, then a thud far down; then three knocks
       // in the rock behind the slab; at the third, nothing at all (the pattern broken on purpose)
       // the wall dead coming out of the wall at you (Ric: "the skelitons need clacking and they need a scream")
-      if (e.type === "walls") { if (e.who === p.id && FILES["skeleton-rise"]) { play("skeleton-rise", p.x, p.y, p.level, .9); later(900, () => play("skeleton-scream", p.x + .8, p.y, p.level, .8)); } return; }
-      if (e.type === "kingstir") { if (e.n === 1) later(4000, () => { play(or("deep-thud", "stone-grind"), null, null, p.level, FILES["deep-thud"] ? .9 : .25); play("grit", null, null, p.level, .6); });
-        if (e.n === 2) later(5200, () => { if (FILES["rock-knocks"]) play("rock-knocks", e.x, e.y, e.level, 1); else [0, 900, 2300].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, .55))); });
-        return; }
+      if (e.type === "walls") {
+        if (e.who === p.id && FILES["skeleton-rise"]) {
+          play("skeleton-rise", p.x, p.y, p.level, 0.9);
+          later(900, () => play("skeleton-scream", p.x + 0.8, p.y, p.level, 0.8));
+        }
+        return;
+      }
+      if (e.type === "kingstir") {
+        if (e.n === 1)
+          later(4000, () => {
+            play(or("deep-thud", "stone-grind"), null, null, p.level, FILES["deep-thud"] ? 0.9 : 0.25);
+            play("grit", null, null, p.level, 0.6);
+          });
+        if (e.n === 2)
+          later(5200, () => {
+            if (FILES["rock-knocks"]) play("rock-knocks", e.x, e.y, e.level, 1);
+            else [0, 900, 2300].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, 0.55)));
+          });
+        return;
+      }
       // a second crawl the other side of the heap, a beat behind yours, heard only by you
-      if (e.type === "crawlecho") { if (e.who !== p.id) return; for (let i = 0; i < 4; i++) later(400 + i * 1100, () => play(or("crawl-bones", "crawl-drag"), p.x + 1.4, p.y - .6, p.level, .55)); return; }
+      if (e.type === "crawlecho") {
+        if (e.who !== p.id) return;
+        for (let i = 0; i < 4; i++)
+          later(400 + i * 1100, () => play(or("crawl-bones", "crawl-drag"), p.x + 1.4, p.y - 0.6, p.level, 0.55));
+        return;
+      }
       // bones being stacked, slowly, one at a time, from a dark way you have not taken
-      if (e.type === "stacking") { if (e.who !== p.id) return; if (FILES["bones-stacked"]) play("bones-stacked", e.x, e.y, e.level, 1.4); else [0, 2600, 4300, 7900, 9800].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, .7))); return; }
-      if (e.type === "glimpse2") { if (e.who === p.id) play(or("skeleton-walk", "bone-step"), e.x, e.y, e.level, .8); return; }
-      if (e.type === "crowntaken") { play(or("crown-take", "item-metal"), e.x, e.y, e.level, .9); play("crypt-swell", e.x, e.y, e.level, 1, false, "crypt"); return; }
+      if (e.type === "stacking") {
+        if (e.who !== p.id) return;
+        if (FILES["bones-stacked"]) play("bones-stacked", e.x, e.y, e.level, 1.4);
+        else [0, 2600, 4300, 7900, 9800].forEach(t => later(t, () => play("bone-land", e.x, e.y, e.level, 0.7)));
+        return;
+      }
+      if (e.type === "glimpse2") {
+        if (e.who === p.id) play(or("skeleton-walk", "bone-step"), e.x, e.y, e.level, 0.8);
+        return;
+      }
+      if (e.type === "crowntaken") {
+        play(or("crown-take", "item-metal"), e.x, e.y, e.level, 0.9);
+        play("crypt-swell", e.x, e.y, e.level, 1, false, "crypt");
+        return;
+      }
       if (e.type === "torchout") {
         play(or("torch-out", "flame-out"), e.x, e.y, e.level, FILES["torch-out"] ? 1 : 2.2);
         // the swell stops dead with the last torch: the dark he gets up in is silent (docs/MUSIC.md 5)
-        const C = world && world.crown; if (C && C.torches && C.torches().every(t => t.doused)) cancel("crypt");
+        const C = world && world.crown;
+        if (C && C.torches && C.torches().every(t => t.doused)) cancel("crypt");
         return;
       }
       // a blow lands clean: the riser is cut by it (docs/MUSIC.md 3)
       if (["hurt", "felled", "killed"].includes(e.type) && e.who === p.id) cancel("riser");
       // no sound when the coffin is found empty: the silence is the scare. A few seconds later the walls rattle away from you
-      if (e.type === "kingout") { later(3500, () => play(or("wall-rattle", "bones-rattle"), e.tx, e.ty, e.level, .9)); return; }
-      if (e.type === "kingnear") { if (e.level === 0) play(or("wall-rattle", "bones-rattle"), e.x, e.y, e.level, .8); return; }
+      if (e.type === "kingout") {
+        later(3500, () => play(or("wall-rattle", "bones-rattle"), e.tx, e.ty, e.level, 0.9));
+        return;
+      }
+      if (e.type === "kingnear") {
+        if (e.level === 0) play(or("wall-rattle", "bones-rattle"), e.x, e.y, e.level, 0.8);
+        return;
+      }
       // he followed you up a shaft: rungs below yours, out of step
       // once: climbing with the crown, rungs below yours, out of step with you
-      if (e.type === "kingrungs") { if (e.who === p.id) [900, 1700, 2600, 3200, 4300].forEach(t => later(t, () => play("rung", p.x, p.y + .5, p.level, .7))); return; }
-      if (e.type === "kingclimbs") { [0, 700, 1500, 2100].forEach(t => later(t, () => play("rung", e.x, e.y, e.level, .8))); return; }
-      if (e.type === "unfolds") { play(or("seven-screech", "seven-legs"), e.x, e.y, e.level, 1); return; }
-      if (e.type === "kingsees") { play(or("skeleton-scream", "bones-rattle"), e.x, e.y, e.level, .8); return; }
+      if (e.type === "kingrungs") {
+        if (e.who === p.id)
+          [900, 1700, 2600, 3200, 4300].forEach(t => later(t, () => play("rung", p.x, p.y + 0.5, p.level, 0.7)));
+        return;
+      }
+      if (e.type === "kingclimbs") {
+        [0, 700, 1500, 2100].forEach(t => later(t, () => play("rung", e.x, e.y, e.level, 0.8)));
+        return;
+      }
+      if (e.type === "unfolds") {
+        play(or("seven-screech", "seven-legs"), e.x, e.y, e.level, 1);
+        return;
+      }
+      if (e.type === "kingsees") {
+        play(or("skeleton-scream", "bones-rattle"), e.x, e.y, e.level, 0.8);
+        return;
+      }
       // he took the crown home: wherever you are on floor 3, far off, the lid grinding shut
-      if (e.type === "lidshut") { if (p.level === 2) play(or("lid-push", "stone-grind"), null, null, 2, .22); return; }
+      if (e.type === "lidshut") {
+        if (p.level === 2) play(or("lid-push", "stone-grind"), null, null, 2, 0.22);
+        return;
+      }
       const actor = world.players.find(q => q.id === e.who);
       // Broadcast spatial events such as acolyte screams have no `who`.
       if (EVENTS[e.type] && !["hum", "unfolds", "doorshuts", "grit", "walls", "called"].includes(e.type)) {
-        const name = EVENTS[e.type], own = CUES[name].own;
-        if (own ? e.who === p.id : e.who == null || actor) play(name, e.x == null ? (own ? null : actor && actor.x) : e.x, e.y == null ? actor && actor.y : e.y, e.level == null ? actor && actor.level : e.level);
+        const name = EVENTS[e.type],
+          own = CUES[name].own;
+        if (own ? e.who === p.id : e.who == null || actor)
+          play(
+            name,
+            e.x == null ? (own ? null : actor && actor.x) : e.x,
+            e.y == null ? actor && actor.y : e.y,
+            e.level == null ? actor && actor.level : e.level
+          );
       }
       if (e.who !== p.id) return;
       // Crawling and squeezing share the scene-owned movement loop; no overlapping entry hit.
       if (e.type === "squeeze" || e.type === "crawl") return;
-      const actions = { hurt: "hurt", killed: "body-fall", patched: "bandage", chalked: "chalk-draw", swing: "swing", drank: "drink", swallowed: "gasp", sickblood: "gasp", totem: "cross-turn", sealed: "wax-melt" };
+      const actions = {
+        hurt: "hurt",
+        killed: "body-fall",
+        patched: "bandage",
+        chalked: "chalk-draw",
+        swing: "swing",
+        drank: "drink",
+        swallowed: "gasp",
+        sickblood: "gasp",
+        totem: "cross-turn",
+        sealed: "wax-melt"
+      };
       if (actions[e.type]) play(actions[e.type]);
       if (e.type === "lit" && e.what === "lantern") play("lantern-lit");
       if (e.type === "squeeze" && e.on) play("squeeze-exhale");
       // HORROR.md: the crown is silent, and clinks only when it is jolted (a blow, a fall), never on a step
-      if (["hurt", "felled"].includes(e.type) && (p.bag || []).some(t => t.what === "crown")) play(FILES["crown-clink"] ? "crown-clink" : "item-metal", null, null, null, .5);
-      if (e.type === "searching") play(["chest", "crate"].includes(e.what) ? "search-wood" : ["barrel", "bucket", "cart", "ankou"].includes(e.what) ? "search-metal" : e.what === "skeleton" ? "search-bones" : e.what === "trash" ? "search-trash" : "search-cloth");
-      if (["took", "got", "put"].includes(e.type)) play(["can", "cup", "bar", "pick", "knife", "hatchet", "crowbar"].includes(e.what) ? "item-metal" : e.what === "bottle" ? "item-glass" : "cloth");
-      if (e.type === "closeup") { const close = { 8: "hooded-sting", 20: "lady-sting", 54: "thing-attack", 50: "buried-attack", 51: "swallower-shut", 52: "wax-melt", 45: "bones-rattle", 15: "bones-rattle", 22: "scythe", 21: "washer-grab", 46: "demon-attack", 16: "choir-scream", 47: "gasp", 53: "punch" }; if (close[e.n]) play(close[e.n]); }
+      if (["hurt", "felled"].includes(e.type) && (p.bag || []).some(t => t.what === "crown"))
+        play(FILES["crown-clink"] ? "crown-clink" : "item-metal", null, null, null, 0.5);
+      if (e.type === "searching")
+        play(
+          ["chest", "crate"].includes(e.what)
+            ? "search-wood"
+            : ["barrel", "bucket", "cart", "ankou"].includes(e.what)
+              ? "search-metal"
+              : e.what === "skeleton"
+                ? "search-bones"
+                : e.what === "trash"
+                  ? "search-trash"
+                  : "search-cloth"
+        );
+      if (["took", "got", "put"].includes(e.type))
+        play(
+          ["can", "cup", "bar", "pick", "knife", "hatchet", "crowbar"].includes(e.what)
+            ? "item-metal"
+            : e.what === "bottle"
+              ? "item-glass"
+              : "cloth"
+        );
+      if (e.type === "closeup") {
+        const close = {
+          8: "hooded-sting",
+          20: "lady-sting",
+          54: "thing-attack",
+          50: "buried-attack",
+          51: "swallower-shut",
+          52: "wax-melt",
+          45: "bones-rattle",
+          15: "bones-rattle",
+          22: "scythe",
+          21: "washer-grab",
+          46: "demon-attack",
+          16: "choir-scream",
+          47: "gasp",
+          53: "punch"
+        };
+        if (close[e.n]) play(close[e.n]);
+      }
       if (e.type === "small" && e.what === "breath") play("gasp");
       if (e.type === "prank" && e.what === "light") play("light-switch");
     }
-    const scene = root.CatacombsSoundScene ? root.CatacombsSoundScene({ play, keep, mix, cancel, music: floorMusic, random, quiets: options.quiets !== false, mine: options.mine }) : null;
+    const scene = root.CatacombsSoundScene
+      ? root.CatacombsSoundScene({
+          play,
+          keep,
+          mix,
+          cancel,
+          music: floorMusic,
+          random,
+          quiets: options.quiets !== false,
+          mine: options.mine
+        })
+      : null;
     function title(on) {
-      if (on && !titleOn) { stop(); quiet = false; duck = 1; }
+      if (on && !titleOn) {
+        stop();
+        quiet = false;
+        duck = 1;
+      }
       titleOn = !!on;
       if (!titleOn && titleVoice) remove(titleVoice);
       if (titleOn && !titleVoice) titleVoice = play("music-title", null, null, null, 1, true);
     }
     /* Out with the crown, over Garnier's last letter and the award: the exit track, once (docs/MUSIC.md 4). */
-    let awardVoice = null, awardPlayed = false;
+    let awardVoice = null,
+      awardPlayed = false;
     function award(on) {
-      if (!on) { if (awardVoice) remove(awardVoice); awardVoice = null; awardPlayed = false; return; }
-      if (!awardPlayed && FILES["music-exit"]) { awardVoice = play("music-exit"); awardPlayed = !!awardVoice; }
+      if (!on) {
+        if (awardVoice) remove(awardVoice);
+        awardVoice = null;
+        awardPlayed = false;
+        return;
+      }
+      if (!awardPlayed && FILES["music-exit"]) {
+        awardVoice = play("music-exit");
+        awardPlayed = !!awardVoice;
+      }
     }
-    function readScene(world, dt) { observedWorld = world; if (titleOn) { keep([]); return; } if (scene) scene.read(world, dt); }
-    return { play, keep, tick, event, unlock, stop, active, setVolume, title, award, scene: readScene, S: { CUES, FILES, EVENTS } };
+    function readScene(world, dt) {
+      observedWorld = world;
+      if (titleOn) {
+        keep([]);
+        return;
+      }
+      if (scene) scene.read(world, dt);
+    }
+    return {
+      play,
+      keep,
+      tick,
+      event,
+      unlock,
+      stop,
+      active,
+      setVolume,
+      title,
+      award,
+      scene: readScene,
+      S: { CUES, FILES, EVENTS }
+    };
   }
   root.CatacombsSounds = { CUES, FILES, RECORDED, GENERATED, CANDIDATES, EVENTS, create };
 })(typeof self !== "undefined" ? self : this);

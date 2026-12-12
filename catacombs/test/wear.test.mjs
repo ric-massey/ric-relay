@@ -13,7 +13,7 @@ import { pageText } from './page-source.mjs';
 
 const at = f => new URL('../' + f, import.meta.url);
 const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = pageText();
-const line = name => { const m = PAGE.match(new RegExp('^const ' + name + ' = .*$', 'm')); assert.ok(m, 'index.html still has ' + name); return m[0]; };
+const line = name => { const m = PAGE.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$(?=\\n[^\\s})\\]])', 'm'));   /* a whole statement, to the ; the next one follows */ assert.ok(m, 'the page still has ' + name); return m[0]; };
 const RULE = ['keptCrown', 'REWARDS', 'owns', 'wearing', 'wornCrown'].map(line).join('\n') + '\nreturn wornCrown;';
 
 function world({ signedIn, rows = [], kept = null }) {

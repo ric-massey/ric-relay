@@ -10,9 +10,10 @@
  *     node catacombs/test/crown-art.test.mjs                                                                         */
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { flat } from './page-source.mjs';
 
 const at = f => new URL('../' + f, import.meta.url);
-const PAPERS = readFileSync(at('draw/papers.js'), 'utf8'), PERSON = readFileSync(at('draw/person2d.js'), 'utf8'), CROWNJS = readFileSync(at('draw/crown.js'), 'utf8');
+const PAPERS = flat(readFileSync(at('draw/papers.js'), 'utf8')), PERSON = flat(readFileSync(at('draw/person2d.js'), 'utf8')), CROWNJS = flat(readFileSync(at('draw/crown.js'), 'utf8'));
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); };
 
 const block = PAPERS.match(/\/\* crown-art:start[\s\S]*?\/\* crown-art:end \*\//); ok(block, 'papers.js has the baked crown (crown-art markers)');
@@ -24,7 +25,7 @@ for (const [k, w, h, on] of [['close', 144, 128, 10959], ['small', 48, 44, 1091]
 
 ok(/crown: \(\) => unbake\(\.\.\.CROWN\.small\)/.test(PAPERS), 'the pack, its slots and the floor of a search show the 48 px crown');
 ok(/const CLOSE = \{ crown: \(\) => unbake\(\.\.\.CROWN\.close\) \}/.test(PAPERS), 'close-ups show the 144 px crown');
-ok(/Papers\.picture = name => CLOSE\[name\]/.test(PAPERS) && /\(CLOSE\[kind\(t\)\] \|\| pics\[kind\(t\)\]/.test(PAPERS), "the crown's screens and Inspect ask for the close-up");
+ok(/Papers\.picture = name => \(?CLOSE\[name\]/.test(PAPERS) && /\(CLOSE\[kind\(t\)\] \|\| pics\[kind\(t\)\]/.test(PAPERS), "the crown's screens and Inspect ask for the close-up");
 ok(/P\.picture\("crown"\)/.test(PERSON), 'the King in his coffin and the crown in a hand are made small from the close-up');
 ok(/crown: \(\) => crownAt\(0, 0, 10\)/.test(PERSON), 'a crown on the floor is drawn, from the same picture');
 ok(!/fleur/i.test(PAPERS.replace(/\/\*[\s\S]*?\*\//g, '')) && !/trim\(art\(96, 64/.test(PAPERS), 'the old drawn-in-code circlet is gone');

@@ -10,7 +10,7 @@
  *     node catacombs/test/signin.test.mjs                                                                            */
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { pageText } from './page-source.mjs';
+import { flat, pageText } from './page-source.mjs';
 
 const at = f => new URL('../' + f, import.meta.url);
 const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = pageText();
@@ -96,6 +96,6 @@ for (const [code, msg, says] of [['invalid_credentials', 'Invalid login credenti
 ok(/dispatchEvent\(new Event\("catacombs:signin"\)\)/.test(ACCOUNT) && !/location\.href = new URL\("\.\.\/account\//.test(ACCOUNT), "Settings' Account row opens the game's own page, not the site's");
 ok(/addEventListener\("catacombs:signin"/.test(PAGE), 'and the page opens for it');
 const pages = PAGE.match(/const ACCT = \{[\s\S]*?\n\};/); ok(pages, 'index.html has its account pages (ACCT)');
-for (const k of ['in', 'make', 'forgot', 'newpw', 'out']) ok(new RegExp('\\b' + k + ': \\{ h: [^\\n]*ricmassey\\.com').test(pages[0]), `the ${k} page says it is a ricmassey.com account`);
+for (const k of ['in', 'make', 'forgot', 'newpw', 'out']) ok(new RegExp('\\b' + k + ': \\{ h: [^{}]*?ricmassey\\.com').test(flat(pages[0])), `the ${k} page says it is a ricmassey.com account`);
 ok(/id="tacct"/.test(PAGE) && /Your ricmassey\.com account, if you want one\. You never need it to play\./.test(PAGE), 'the title has the fourth scrap, and the page says you never need it to play');
 console.log(n + ' passed');

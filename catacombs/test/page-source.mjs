@@ -10,3 +10,8 @@ const read = f => readFileSync(at(f), 'utf8');
 export const pageFiles = () => [...read('index.html').matchAll(/<script src="(page\/[\w-]+\.js)"><\/script>/g)].map(m => m[1]);
 export const pageScript = () => pageFiles().map(read).join('\n');
 export const pageText = () => [read('index.html'), read('page/page.css'), pageScript()].join('\n');
+
+/* Source flattened for a test that looks for a piece of code as text: every run of spaces and line breaks is one space,
+   and none is left just inside brackets, so a call written on one line and the same call spread over several (as the
+   formatter lays out a long one) read the same. Look for the one-line form. */
+export const flat = s => s.replace(/\s+/g, ' ').replace(/([([]) /g, '$1').replace(/ ([)\]])/g, '$1');
