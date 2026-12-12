@@ -230,7 +230,7 @@
   function wire() {
     const b = $("acct"); if (!b) return;
     b.addEventListener("click", async () => {
-      if (!read()) { dispatchEvent(new Event("catacombs:signin")); return; }   // the page's own sign-in page (index.html)
+      if (!read()) { dispatchEvent(new Event("catacombs:signin")); return; }   // the page's own sign-in page (page/signin.js)
       signOut();
     });
     paint();

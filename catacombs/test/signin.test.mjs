@@ -10,9 +10,10 @@
  *     node catacombs/test/signin.test.mjs                                                                            */
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { pageText } from './page-source.mjs';
 
 const at = f => new URL('../' + f, import.meta.url);
-const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = readFileSync(at('index.html'), 'utf8');
+const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = pageText();
 const KEY = 'sb-stand-auth-token', PAGE_URL = 'https://ricmassey.com/catacombs/index.html';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); };
 

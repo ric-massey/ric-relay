@@ -52,7 +52,7 @@
   const plain = r => r === undefined ? null : r && typeof r === "object" && !Array.isArray(r) ? true : r;
 
   /* Everything a person can do to the world, by name, so it can be sent. The page does them only through here, alone
-     or not (index.html `act`); `join` and `leave` are the host's, and a guest asking for one is ignored. */
+     or not (`act`, page/world.js); `join` and `leave` are the host's, and a guest asking for one is ignored. */
   function actions(world) {
     const DO = {
       toggle: p => world.toggle(p), use: p => world.use(p), swing: p => world.swing(p), chalk: p => world.chalk(p), mark: p => world.mark(p),

@@ -9,9 +9,10 @@
  *     node catacombs/test/wear.test.mjs                                                                              */
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { pageText } from './page-source.mjs';
 
 const at = f => new URL('../' + f, import.meta.url);
-const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = readFileSync(at('index.html'), 'utf8');
+const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = pageText();
 const line = name => { const m = PAGE.match(new RegExp('^const ' + name + ' = .*$', 'm')); assert.ok(m, 'index.html still has ' + name); return m[0]; };
 const RULE = ['keptCrown', 'REWARDS', 'owns', 'wearing', 'wornCrown'].map(line).join('\n') + '\nreturn wornCrown;';
 

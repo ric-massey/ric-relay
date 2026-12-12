@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { pageFiles, pageScript, pageText } from './page-source.mjs';
 const require = createRequire(import.meta.url), map = require('../map/map-data.js'), C = require('../rules/core.js'), at = f => new URL('../' + f, import.meta.url);
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 
@@ -32,7 +33,7 @@ function page(realScreens = false, opt = {}) {
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
     CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() { blood++; }, clearBlood() { blood = 0; }, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
     CatacombsCrownScreens: (el, h) => { if (realScreens) crownScreens = screenRoot.CatacombsCrownScreens(el, h); return crownScreens; } };
-  const src = [...readFileSync(at('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('CatacombsPapers'));
+  const src = pageScript();
   new Function(...Object.keys(env), src)(...Object.values(env));
   const run = s => { for (let t = 0; t < s; t += 1 / 60) { now += 1000 / 60; for (const x of timers.filter(x => x.t <= now)) { timers.splice(timers.indexOf(x), 1); x.f(); } const ff = frame; frame = []; ff.forEach(f => f(now)); } };
   const G = env.self.CATACOMBS, enter = () => { G.choose('Choose where to go in.'); run(1.2);   // a world of its own, as the title runs behind it: there is no single player button (2026-12-04)
@@ -85,7 +86,7 @@ for (const wait of [.5, 2.9, 3.2, 3.5, 3.9]) {
   const h = page(); h.enter(); h.G.world.hurt(h.G.world.me, 2, 0); h.run(.5);
   ok(h.$('overby').textContent === 'Something down here had you.', 'and with nothing named, it says something did');
   // every blow that can kill names what dealt it, and the page has words for every name
-  const html = readFileSync(at('index.html'), 'utf8'), named = new Set([...html.match(/const KILLED = \{([^}]*)\}/)[1].matchAll(/(\w+): "/g)].map(m => m[1])), bare = [];
+  const html = pageText(), named = new Set([...html.match(/const KILLED = \{([^}]*)\}/)[1].matchAll(/(\w+): "/g)].map(m => m[1])), bare = [];
   for (const f of ['rules/core.js', 'rules/mobs.js']) { const src = readFileSync(at(f), 'utf8');
     for (const m of src.matchAll(/(?<![\w.])(?:w\.hurt|hurt|blow)\(/g)) {
       let i = m.index + m[0].length, d = 1; while (d && i < src.length) { const c = src[i++]; if (c === '(') d++; else if (c === ')') d--; }
@@ -265,9 +266,9 @@ function pack(reduced = true, model = null, extra = {}) {
   k.P.floor(1); ok(svg.hidden, 'switching to floor 2 hides the first-floor connections');
   k.P.floor(0); ok(!svg.hidden, 'switching back restores them');
   /* floor 1 in play is drawn like the others, on the survey sheet's own box, so everything on the sheet lines up (Ric, 2026-12-03) */
-  { const F = require('../map/floors.js'), F0 = F.find(q => q.L === 0), s = map.sheet, kk = map.scale, pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
+  { const F = require('../map/floors.js'), F0 = F.find(q => q.L === 0), s = map.sheet, kk = map.scale, pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = pageText();
     ok(F[0].L === 1 && F0 && [s.x / kk, s.y / kk, (s.x + s.w) / kk, (s.y + s.h) / kk].every((v, i) => Math.abs(F0.box[i] - v) < 1e-9) && F0.rows.split(';').length === F0.h, 'floor 1 is in map/floors.js, last, in the survey sheet\'s own box');
-    ok(k.el.querySelector('.pp-face').src === 'map/floor-1.png' && ix.includes('.pp-map.inked .pp-pan .f{background-image:url(map/floor-1.png)}'), 'the carried map in play shows baked floor 1 in ink');
+    ok(k.el.querySelector('.pp-face').src === 'map/floor-1.png' && ix.includes('.pp-map.inked .pp-pan .f{background-image:url(../map/floor-1.png)}'), 'the carried map in play shows baked floor 1 in ink');
     for (let n = 1; n <= 3; n++) { k.P.floor(n); ok(k.el.querySelector('.pp-low').src === `map/floor-${n + 1}.png`, `floor ${n + 1} displays its baked image`); } k.P.floor(0);
     const hash = createHash('sha256').update(readFileSync(at('map/floors.js'))).digest('hex');
     ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
@@ -279,9 +280,9 @@ function pack(reduced = true, model = null, extra = {}) {
   /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */
   // the pack's words only show on a hover, or on the one thing whose list is open; the map sits at the others' scale (Ric, 2026-12-04)
   // since 2026-12-05 the books stand in the pack's sleeve, drawn like everything else at the one scale (`stand`)
-  { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
+  { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = pageText();
     ok(!/body\.touch \.pp-it span\{[^}]*opacity:1/.test(ix) && ix.includes('.pp-it.on span') && pj.includes('bagAt(c, x, y, c.width * K)') && pj.includes('stand(c, x, y, w, sp ? "book spine" : "book")'), 'the names in the pack wait for a hover, and the map is drawn at the scale of everything else'); }
-  { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8'); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
+  { const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = pageText(); ok(!pj.includes('pp-floors') && !ix.includes('pp-floors') && pj.includes('pp-stack') && pj.includes('turn(side(e))'), 'no floor buttons; a tap on either half of the sheet turns it'); }
   ok(typeof k.P.turn === 'function' && k.P.turn(-1) === false, 'there is no floor before the first');
   k.P.open('choose'); ok(!svg.hidden && k.el.querySelector('.pp-face').src === 'map/sheet.jpg', 'choosing an entrance keeps the original survey and its connections');
   ok(w.save() === before, 'showing and switching the map changes no game or multiplayer state');
@@ -362,17 +363,17 @@ function pack(reduced = true, model = null, extra = {}) {
 /* ---- the close-ups and every script parse ----  the pictures are the mockup's (make-closeups.mjs), and a script that
    does not parse leaves the page saying it needs WebGL, which no other test here would notice (it happened, 2026-12-01) */
 { let same = true; try { execFileSync('node', [fileURLToPath(at('tools/make-closeups.mjs')), '--check']); } catch (e) { same = false; } ok(same, "the close-ups in the game are the mockup's");
-  const bad1 = ['rules/dmath.js', 'rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'draw/closeup.js', 'sounds/sounds.js', 'sounds/sound-scene.js', 'sounds/catalogue.js', 'draw/things2d.js', 'draw/person2d.js', 'draw/view2d.js', 'draw/graffiti.js', 'draw/papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
+  const bad1 = [...pageFiles(), 'rules/dmath.js', 'rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'draw/closeup.js', 'sounds/sounds.js', 'sounds/sound-scene.js', 'sounds/catalogue.js', 'draw/things2d.js', 'draw/person2d.js', 'draw/view2d.js', 'draw/graffiti.js', 'draw/papers.js'].filter(f => { try { new Function(readFileSync(at(f), 'utf8')); return false; } catch (e) { return true; } });
   ok(!bad1.length, `every script the page loads parses (${bad1.join(', ') || 'all'})`); }
 /* a letter read beside the open pack, and the map, notebook and sketchbook put back into the pack they came out of
    (Ric, 2026-12-03: "letters should open next to the backpack", "when exiting map or scratchpaper it should go to the backpack first") */
-{ const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = readFileSync(at('index.html'), 'utf8');
+{ const pj = readFileSync(at('draw/papers.js'), 'utf8'), ix = pageText();
   ok(pj.includes('openUp(o); backTo = "pack";') && pj.includes('openUp(back)') && pj.includes('["map", "notes", "draw", "guide"].includes(open)'), 'the map, notebook, sketchbook and Cata Guide taken out of the pack go back into it');
   ok(ix.includes('document.body.classList.add("reading")') && ix.includes('body.reading #papers{left:46vw}') && !ix.includes('papers.open(null); if (t.what === "piece")'), 'a letter opens beside the pack, which stays open'); }
 /* the rules' `me` is players[0], the host: a call from a page that leaves the player out asks about the host, which in a
    server showed everybody the host's prompt (Ric, 2026-12-03). Every page-side call names its player. */
 { const core = readFileSync(at('rules/core.js'), 'utf8'), names = [...core.matchAll(/function (\w+)\([^)]*= me\b/g)].map(m => m[1]);
-  const files = ['index.html', 'draw/view2d.js', 'draw/papers.js', 'draw/crown.js', 'sounds/sound-scene.js'], left = [];
+  const files = [...pageFiles(), 'draw/view2d.js', 'draw/papers.js', 'draw/crown.js', 'sounds/sound-scene.js'], left = [];
   for (const n of files) { const t = readFileSync(at(n), 'utf8'); for (const k of names) if (t.includes('world.' + k + '()')) left.push(n + ': ' + k); }
   ok(names.includes('nearby') && !left.length, "the page asks the rules about its own player, never the host by default (" + (left.join(', ') || 'none') + ')'); }
 { const v = readFileSync(at('draw/view2d.js'), 'utf8'), pj = readFileSync(at('draw/papers.js'), 'utf8');
@@ -380,7 +381,7 @@ function pack(reduced = true, model = null, extra = {}) {
   ok(/b\.what === "niche" \? "" : "That's everything\."/.test(pj), 'the Innocents slot says nothing once both things show'); }
 // every kind of thing that can be gone through has words for its E (the cellar's heaps and the Ankou's cart said
 // "E: undefined" until 2026-12-04); the Innocents slot is the crown's own and keeps "E: look at the wall"
-{ const ix = readFileSync(at('index.html'), 'utf8'), verb = ix.match(/const VERB = \{([\s\S]*?)\};/)[1], have = new Set([...verb.matchAll(/(\w+):\s*"/g)].map(m => m[1]));
+{ const ix = pageText(), verb = ix.match(/const VERB = \{([\s\S]*?)\};/)[1], have = new Set([...verb.matchAll(/(\w+):\s*"/g)].map(m => m[1]));
   const kinds = new Set(); for (const f of ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'rules/crown.js', 'draw/things2d.js']) for (const m of readFileSync(at(f), 'utf8').matchAll(/search: "(\w+)"/g)) kinds.add(m[1]);
   const missing = [...kinds].filter(k => k !== 'niche' && !have.has(k));
   ok(kinds.size > 10 && !missing.length, 'everything that can be searched says what E does (' + (missing.join(', ') || 'none missing') + ')');
@@ -390,7 +391,7 @@ function pack(reduced = true, model = null, extra = {}) {
   ok(opened === 'map' && !g.papers.showing, 'M opens the map in the game, and M again puts it away'); }
 // One way in, and it is there from the first paint (Ric, 2026-12-04: "Remove single player in its entirety", and the
 // button "takes longer than the rest of the page to load"): no Go in after him, and Become a Cataphile is not hidden in the markup.
-{ const ix = readFileSync(at('index.html'), 'utf8'), b = ix.match(/<button[^>]*id="tmp"[^>]*>[\s\S]*?<span class="lbl">([^<]*)</);   // a scrap since 2026-12-10: its words are in its label
+{ const ix = pageText(), b = ix.match(/<button[^>]*id="tmp"[^>]*>[\s\S]*?<span class="lbl">([^<]*)</);   // a scrap since 2026-12-10: its words are in its label
   ok(!/id="go"/.test(ix) && !ix.includes('>Go in after him<'), 'there is no single player button');
   ok(b && b[1] === 'Become a Cataphile' && !/id="tmp"[^>]*hidden/.test(b[0]), 'Become a Cataphile is on the title from the first paint'); }
 

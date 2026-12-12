@@ -5,6 +5,7 @@
 // hidden way stopped 0.4 m short of the cellar and nothing but a walk caught it.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { pageScript, pageText } from './page-source.mjs';
 const require = createRequire(import.meta.url);
 const map = require('../map/map-data.js'), C = require('../rules/core.js'), Multi = require('../rules/multi.js');
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
@@ -397,9 +398,9 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   screens.show('wall');
   ok((el.innerHTML.match(/data-skull=/g) || []).length === 120 && (el.innerHTML.match(/of 24/g) || []).length === 120, 'the skull wall renders all five rows of 24, with a count on every target');
   ok(el.innerHTML.includes('5 rows · 24 skulls in each row') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid), 'the wall states the row length and keeps the carried confession visible');
-  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const page = pageText();
   const wallImage = readFileSync(new URL('../draw/skull-wall.webp', import.meta.url));
-  ok(page.includes('url("draw/skull-wall.webp") 0 0/432px 540px repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 120 transparent skull targets, without separate icon images');
+  ok(page.includes('url("../draw/skull-wall.webp") 0 0/432px 540px repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 120 transparent skull targets, without separate icon images');
   p.bag = p.bag.filter(t => t.what !== 'confession'); screens.show('wall');
   ok(!el.innerHTML.includes('Your confession:'), 'a player without the confession is not given its clue');
   for (const mode of ['crown', 'prizes']) {

@@ -547,7 +547,7 @@
     /* Nothing is dragged into or out of the pack any more (Ric, 2026-12-04: "remove dragging … This mechanic has been
        finicky"): a click takes what turns up in a search, and a thing is put down by Drop on its list. The weapon on its
        loop drops down the same list. */
-    marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; hooks.marked(b.dataset.m);   /* the page sets it (index.html `act`), so it is the same step for everybody in a server */ });
+    marksRow.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; hooks.marked(b.dataset.m);   /* the page sets it (`act`, page/world.js), so it is the same step for everybody in a server */ });
     /* A page taken out of the pack is looked at, not drawn on. */
     let viewing = null;
 

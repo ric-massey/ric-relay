@@ -1,7 +1,7 @@
 /* Recorded sound (Ric, 2026-12-01: "Start implementing the sound please in catacombs", then "go for it").
 
    Every sound the game asks for has a name here. The rules never play anything: they say what happened (an event, or
-   something going on, like a phone ringing), and the page (index.html, `Sounds` below) looks the name up here and plays
+   something going on, like a phone ringing), and the page (page/play.js, `Sounds` below) looks the name up here and plays
    the file if there is one. Unassigned cast cues remain silent. Credits and exact cuts: sounds/CREDITS.md.
 
    To add one: add its licensed source-time cut to build-sounds.py and rebuild.

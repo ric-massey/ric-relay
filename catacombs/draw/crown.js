@@ -1,7 +1,7 @@
 /* The King's Crown's screens (docs/KINGS-CROWN.md, built 2026-12-03): the prize menu, the papers (Garnier's two
    letters, the confession that gains a line at each place and carries the cipher key, the scrap), the skull wall and
    its niche, the Rue d'Enfer plaque close up, Jacques's note in pigpen with a box under each shape, the three torn pieces on
-   the pack's table, and the award. Everything they change goes through `act` (index.html), so a server does it at the
+   the pack's table, and the award. Everything they change goes through `act` (page/world.js), so a server does it at the
    same step for everybody; they only read the world. The rules are rules/crown.js. */
 (function (root) {
   "use strict";
@@ -323,7 +323,7 @@
        the title's blackletter, with holy light turning behind it for anybody who earned it and never died; then the
        register, set like the Cata Guide's pages and read by your light: who was near which lock, who died, who left,
        the run, and for whoever earned it the crown on his own head, from above, facing your pointer. The ways on are
-       scraps (draw/scraps.js), not buttons ("the button style is phasing out"). The last ends the game (index.html
+       scraps (draw/scraps.js), not buttons ("the button style is phasing out"). The last ends the game (page/world.js
        `endGame`). Who earned it is crown.js `saw` and `out`; this only reads it. */
     let awPage = 0, awAt = null, awSpin = 0, awFace = null;
     const LOCKS = { wall: "the skull wall", plaque: "the plaque", bone: "the bone wall", crown: "the crown lifted" };

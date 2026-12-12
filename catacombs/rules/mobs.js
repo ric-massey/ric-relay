@@ -1276,7 +1276,7 @@
       events.push({ type: "sentaway", who: p.id });
     }
     /* A sign (Build): heard, never met. Shared: everybody near enough hears it by the ordinary rules of distance, and a
-       player with the sound off sees its silent twin (index.html, P4). Where: the shovel in the rock somewhere round
+       player with the sound off sees its silent twin (page/loop.js, P4). Where: the shovel in the rock somewhere round
        you, the begging always behind you. */
     function sign(p, g, k) {
       const l = w.levels[p.level];

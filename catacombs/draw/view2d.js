@@ -387,7 +387,7 @@ void main(){
     /* Rings spreading from where somebody stepped in water, seen as the light caught on them. */
     /* HORROR-2 P4, the silent twins: with the sound at zero a sign is shown, not heard, for a few seconds: grit trickling
        out of the wall where the digging is, a few coins on the floor where the begging or the cup was. The page decides
-       this (index.html); the world never knows. */
+       this (page/loop.js); the world never knows. */
     const twins = [];
     function twin(e) { twins.push({ what: e.what || e.type, x: e.x, y: e.y, level: e.level, t: world.time }); if (twins.length > 12) twins.shift(); }
     function twinsOn(c, p, gx, gy, li) {

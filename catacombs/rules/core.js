@@ -1084,7 +1084,7 @@
     var crown = Crown ? Crown.create({ levels, players, events, now: () => time, h32: Ground.h32, game, fresh, room, pack, lay, noise, searched, mobs, open, dropped: () => dropped,
       layAt: (L, x, y, t) => { dropped.push({ kind: "item", id: "d" + t.id + ":c" + (made++), what: t.what, thing: t, level: L, x, y, a: 0 }); } }) : null;
     /* The world as it stands, as plain data, and put back (multiplayer, 2026-12-01). Everybody in a game runs the same
-       world from the same inputs (index.html), so somebody joining one already going is handed this, and so is anybody
+       world from the same inputs (`act`, page/world.js), so somebody joining one already going is handed this, and so is anybody
        whose copy has drifted from the host's. The tunnels are not in it: they come from the seed. Everything that the
        rules change is, and `load` puts it back into the objects the rules already hold, so nothing keeps an old one.
        test/save.test.mjs runs a saved world and the original on side by side and holds them equal. */
