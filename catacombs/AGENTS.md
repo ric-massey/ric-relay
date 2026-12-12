@@ -68,7 +68,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   prizes offered, the rest in one "Not ready yet" line; while only one is built it is a fixed line, not a button, Ric:
   "when they click the button to choose it does nothing since there is only one prize"); the room service lists it (`prize`, a label like `mode`); in the
   world the host leads it and everybody else aids (`prizeMenu`, `serverPrize`). **There is no prize screen**
-  (`draw/crown.js` `prizes` is unused). A guest waits for its own world to show the prize before the letter (`settled`),
+  (its code was deleted 2026-12-12, Ric: "Al the dead code can be deleted"; don't bring it back). A guest waits for its own world to show the prize before the letter (`settled`),
   or the letter is skipped. Handwriting only for what a player wrote (a server's name, your name); print for the rest.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,

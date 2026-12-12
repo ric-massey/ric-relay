@@ -78,7 +78,6 @@ function frame(now) {
     Sounds.active(["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state));
     Sounds.event(e, world);
     if (e.type === "sound") continue;
-    if (e.type === "prize" && screens.showing === "prizes") screens.paint(); // somebody else chose
     /* HORROR-2 P4: with the sound at zero, a sign is seen instead (grit, coins), by whoever would have heard it; the
        cup and the crutch only by whoever the Court came to. The page's alone: the world never knows. */
     if (set.volume === 0) {

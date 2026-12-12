@@ -61,13 +61,6 @@
     GREEN = ["#36402f", "#4e5b42", "#6f7d5d"],
     STEEL = ["#55534e", "#86837b", "#bab6aa"],
     BONE = ["#8f7750", "#bfa676", "#e0cfa4"];
-  const trim = (c, top) => {
-    const o = document.createElement("canvas");
-    o.width = c.width;
-    o.height = c.height - top;
-    o.getContext("2d").drawImage(c, 0, -top);
-    return o;
-  };
   /* a picture baked by a tool: which pixels are lit (a bit each, base64) and their colours (three bytes each, base64) */
   const unbake = (w, h, s) => {
     const [m, c] = s.split("|").map(atob),

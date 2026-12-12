@@ -1,4 +1,4 @@
-/* The King's Crown's screens (docs/KINGS-CROWN.md, built 2026-12-03): the prize menu, the papers (Garnier's two
+/* The King's Crown's screens (docs/KINGS-CROWN.md, built 2026-12-03): the papers (Garnier's two
    letters, the confession that gains a line at each place and carries the cipher key, the scrap), the skull wall and
    its niche, the Rue d'Enfer plaque close up, Jacques's note in pigpen with a box under each shape, the three torn pieces on
    the pack's table, and the award. Everything they change goes through `act` (page/world.js), so a server does it at the
@@ -82,7 +82,6 @@
         return;
       }
       if (d.x === "awend") return away();
-      if (d.prize) return H.act("prize", [d.prize, d.how], () => paint());
       if (d.x === "go") {
         const f = onGo;
         open = null;
@@ -171,7 +170,7 @@
       onGo = go || onGo;
       closeAs = label || null;
       paint();
-      if (H.sound) H.sound(what === "prizes" ? "page-turn" : "paper-fold");
+      if (H.sound) H.sound("paper-fold");
     }
     /* Reading from the pack preserves the first paper when a second is chosen. A third replaces the second,
        so the key can stay on the table while other clues are compared (Ric, 2026-12-04: "2 things open"). */
@@ -198,42 +197,6 @@
       paint();
     }
 
-    /* Screen 2: the prizes, who leads and who aids each, and Go in. */
-    function prizes() {
-      const st = S(),
-        p = me(),
-        name = id => {
-          const q = W().players[id];
-          return esc((q && q.name) || (id === p.id ? "You" : "Somebody"));
-        },
-        mine = C().on(p);
-      const cards = C()
-        .PRIZES.map(z => {
-          const q = st.prizes[z.id],
-            lead = q.lead != null ? name(q.lead) : "— nobody yet",
-            here = q.lead === p.id || q.aid.includes(p.id);
-          const btn = here
-            ? `<button data-prize="${z.id}" data-how="off">Step off</button>`
-            : !z.built
-              ? `<span class="cr-soon">Not ready yet</span>`
-              : q.lead == null
-                ? `<button data-prize="${z.id}" data-how="lead">Lead</button>`
-                : `<button data-prize="${z.id}" data-how="aid">Aid</button>`;
-          const pips = { Easy: 1, Medium: 2, Hard: 3 }[z.level] || 2,
-            lv = `<span class="cr-lv">${[1, 2, 3].map(k => `<i class="${k <= pips ? "on" : ""}"></i>`).join("")} ${z.level}</span>`;
-          const who = !z.built
-            ? ""
-            : `<p class="cr-who">${q.lead != null ? `Led by <b>${lead}</b>` : "Nobody leads it yet"}${q.aid.length ? `<br>Aiding: <b>${q.aid.map(name).join(", ")}</b>` : ""}</p>`;
-          return `<article class="cr-card${here ? " on" : ""}${z.built ? "" : " shut"}" data-paper="card" data-id="${z.id}">${here ? `<span class="cr-seal">${q.lead === p.id ? "You lead it" : "You aid it"}</span>` : ""}${z.id === "crown" ? `<span class="cr-pic cr-prize-art" data-pic="crown" role="img" aria-label="A gold crown over purple velvet, with jewelled arches and a cross on top."></span>` : ""}<div class="cr-top"><h3>${z.name}</h3>${lv}</div><p class="cr-line">${z.line}</p><div class="cr-foot">${who}${btn}</div></article>`;
-        })
-        .join("");
-      frame(
-        "prizes",
-        `<h2>Choose a prize</h2><p class="cr-note">Five lead, one prize each. Anybody else aids.</p><div class="cr-cards">${cards}</div><div class="cr-go"><button class="cr-btn" data-x="close">Back</button><button class="cr-btn first" data-x="go">${mine ? "Go in" : "Go in with no prize"}</button>${st.won ? `<p class="cr-note">The crown is out. ${esc((W().players[st.won.by] && W().players[st.won.by].name) || "Somebody")} brought it up.</p>` : ""}</div>`,
-        "Back"
-      );
-      el.querySelector(".cr-close").dataset.x = "close";
-    }
     /* The papers, on paper. */
     const A = () => S().a,
       men = () => A().men || [],
@@ -1173,8 +1136,7 @@
           const input = [...el.querySelectorAll(`input[data-cell="${cell}"]`)].find(i => i.dataset.note === id);
           if (input) input.focus();
         }
-      } else if (open === "prizes") prizes();
-      else if (open === "letter") frame("paper", letter(), closeAs || undefined);
+      } else if (open === "letter") frame("paper", letter(), closeAs || undefined);
       else if (open === "letter2") frame("paper", lastLetter());
       else if (open === "confession") frame("paper", confession(t), closeAs || undefined);
       else if (open === "crown")

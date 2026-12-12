@@ -74,7 +74,7 @@ test/               the suites .github/checks.mjs runs
 | `rules/ground.js` | the ground in 12 m pieces, read off the sheet or made from the fixed ground number |
 | `rules/core.js` | the rules: bodies, light, sight, ways in, wounds, batteries, the thing, `save`/`load` |
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
-| `rules/crown.js` | the King's Crown: the prize menu's choices, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
+| `rules/crown.js` | the King's Crown: who leads and who aids each prize, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
 | `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`) |
 | `account.js` | the site account, if you want one: settings kept on it, the fingerprint trail and the proofs, Garnier's word |
@@ -90,7 +90,7 @@ test/               the suites .github/checks.mjs runs
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/scraps.js` | the title's and the lobby's torn notebook scraps: the paper, its pencil ring and marks, and the shadows away from the light (2026-12-10) |
-| `draw/crown.js` | the crown's screens: the prize menu (unused since 2026-12-10: a server's maker picks its prize), the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
+| `draw/crown.js` | the crown's screens: the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
 | `draw/notebook.js` | the notebook opened flat: your notes, every paper taped in, index tabs, the ribbon, the page turn |
 | `draw/guide.js` | the Cata Guide's monsters, opened flat like the notebook: a flash photograph of each (the game's own figures) and its printed entry, only those not switched off ("The Cata Guide, the monsters' half") |
@@ -1495,8 +1495,8 @@ the calls Claude made where the spec left them open (each one Ric's to change):
 - **Multiplayer only, for now.** None of the crown's places answer until somebody leads it, so a world on its own is
   exactly as it was. **Since 2026-12-10 a server is after one prize, chosen by whoever makes it** (Ric: "When making the
   server. They should choose which item they are chasing. And it should show on the server list which item"): the host
-  leads it, everybody who joins aids it, and the prize menu below is no longer shown (`prizeMenu` in page/world.js acts
-  `prize` itself). This replaces "five lead the five prizes" on one server; see "The way in, on scraps" below.
+  leads it, everybody who joins aids it, and the prize menu below is no longer shown, its code deleted on 2026-12-12 (`prizeMenu` in
+  page/world.js acts `prize` itself). This replaces "five lead the five prizes" on one server; see "The way in, on scraps" below.
 - **The letter leads to the page it encloses** (Ric, 2026-12-03: "When you read the letter. It should take you to the
   next page the one he said he leaves with you. Otherwise you don't know where you should spawn"). Going in on the
   crown, the letter's button is "Read the page he enclosed", the confession's is "Choose where to go in", then the way

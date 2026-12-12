@@ -3647,17 +3647,6 @@
         return Math.min(t, max);
       }
       const tight = (x, y) => at("neck", Math.floor(x / cell), Math.floor(y / cell)) > 0;
-      /* ...or within a hand of it: he does not stop on the edge of a cell. */
-      const nearTight = (x, y) => {
-        if (tight(x, y)) return true;
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4,
-            c = Math.cos(a),
-            s = Math.sin(a);
-          if (tight(x + 0.22 * c, y + 0.22 * s) || tight(x + 0.42 * c, y + 0.42 * s)) return true;
-        }
-        return false;
-      };
       /* Make the next piece somebody at x, y will need, one at a time. */
       function ahead(x, y, r = 2) {
         const ci = Math.floor(x / cell / C),
@@ -3796,7 +3785,6 @@
         away,
         ray,
         tight,
-        nearTight,
         at,
         piece,
         make,

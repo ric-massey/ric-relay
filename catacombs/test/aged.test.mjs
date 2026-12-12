@@ -62,7 +62,7 @@ for (const kind of ['scrap', 'slip']) { const pl = A.plan(kind, 420, 200, 7), lo
 // 4. the page: every paper marked with its kind, the file loaded, every paper dressed, the light masked to its outline
 const html = flat(pageText()), crown = flat(read('draw/crown.js'));
 assert.ok(html.indexOf('<script src="draw/aged.js">') > 0 && html.indexOf('<script src="draw/aged.js">') < html.indexOf('<script src="draw/crown.js">'), 'aged.js loads before the screens that use it');
-for (const k of ['letter', 'conf', 'note', 'scrap', 'slip', 'card']) assert.ok(crown.includes(`data-paper="${k}"`), 'the ' + k + ' is marked as its kind of paper');
+for (const k of ['letter', 'conf', 'note', 'scrap', 'slip']) assert.ok(crown.includes(`data-paper="${k}"`), 'the ' + k + ' is marked as its kind of paper');
 assert.ok(crown.includes('data-fresh="1"'), "Garnier's last letter is fresh: it came after you came up");
 assert.ok(/Ag\.sheet\("gmap"/.test(crown), "the gravediggers' map and its pieces are on old paper");
 for (const s of ['Aged.dress(el, el.dataset.paper', 'Aged.backdrop(cv, "book"', 'papers.age()', 'ageSoon(); every();']) assert.ok(html.includes(s), 'the page dresses: ' + s);

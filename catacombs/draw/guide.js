@@ -47,17 +47,15 @@
        `acc`    the printed account, any length or none. Every date in it is real (the bones from 1786, La Voisin burned
                 in 1680, Guibourg her priest, the Resistance's telephone shelter under Denfert-Rochereau in August 1944,
                 the Breton night washers); the rest is the book's, and it never invents a date to look like history;
-       `notes`  what three earlier owners wrote (`by`, see OWNERS): `on` the plate or the entry page, `at` where on it.
+       `notes`  what three earlier owners wrote (`by`): `on` the plate or the entry page, `at` where on it. `by` is
+                a, the first owner, in pencil: writes a lot on a few pages, names friends; b, the second, in blue-black
+                ink: dates, tallies, cross-references, little else; or c, the third, in red ballpoint: argues with the
+                print.
                 Uneven on purpose: three pages crowded, most with one note or none, as a used book is;
        `ul`, `ring`, `strike`  words in the account an owner underlined, ringed, or crossed out and corrected;
        `detail` a smaller print of part of the photograph ([x, y, size] in metres from its middle), only on a few;
        `gone`   the photograph taken out, and what was written in its place; `torn` its corner torn off;
        `loose`  a second photograph tucked in by an owner, a plate of its own in PLATES, and what is on its border. */
-  const OWNERS = {
-    a: "the first owner, in pencil: writes a lot on a few pages, names friends",
-    b: "the second, in blue-black ink: dates, tallies, cross-references, little else",
-    c: "the third, in red ballpoint: argues with the print"
-  };
   const CAST = [
     {
       k: "thing",
@@ -962,7 +960,7 @@
       ta.oninput = () => o.write(c.k, ta.value);
       return el;
     }
-    /* what the earlier owners wrote (OWNERS): each its own hand, ink and slant */
+    /* what the earlier owners wrote (`by`, in the note on CAST): each its own hand, ink and slant */
     function notes(c, on, at) {
       return (c.notes || [])
         .filter(h => h.on === on && h.at === at)
@@ -1338,7 +1336,7 @@
 /* the account: printed, justified, the book's voice */
 .cg-acc{margin:0 1cqi 2.4cqi;font-size:max(12px,3cqi);line-height:1.5;text-align:justify;hyphens:auto;color:#2b2622}
 .cg-acc::first-letter{font-size:1.3em;color:#8a2c20}
-/* the three earlier owners (OWNERS), each in a handwriting of their own, never the book's type: the book carries the
+/* the three earlier owners (by, in the note on CAST), each in a handwriting of their own, never the book's type: the book carries the
    three faces (FACES), with the machine's own handwriting behind them in case one fails to load */
 .cg-page{--ha:"Reenie Beanie","Ink Free","Segoe Print","Bradley Hand","Chalkboard",cursive;--hb:"Cedarville Cursive","Segoe Script","Lucida Handwriting","Apple Chancery",cursive;--hc:"Nothing You Could Do","Segoe Print","Noteworthy","Ink Free",cursive}
 .cg-hand{margin:0;font-style:normal;font-weight:400;line-height:1.15;transform:rotate(var(--r,0deg));pointer-events:none}

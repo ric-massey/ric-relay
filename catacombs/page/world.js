@@ -387,7 +387,7 @@ function crownThing(t) {
 }
 /* In a server, before going in. The server is after one prize, chosen by whoever made it (Ric, 2026-12-10: "When making
    the server. They should choose which item they are chasing"): its host leads it and everybody else aids, so there is no
-   prize screen (draw/crown.js `prizes` stays for nobody to open). On the crown for the first time, Garnier's letter,
+   prize screen (its last code went on 2026-12-12). On the crown for the first time, Garnier's letter,
    then the way in (Screen 3); Back is the server's page again. */
 function prizeMenu(ask) {
   go("prize");

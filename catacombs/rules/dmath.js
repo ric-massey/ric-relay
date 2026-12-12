@@ -58,7 +58,6 @@
     pio2_3 = 2.0222662487111664558e-21,
     pio2_3t = 8.47842766036889956997e-32,
     PIO4 = 7.85398163397448278999e-1;
-  const TWO52 = 4503599627370496;
   /* x less a whole number of quarter turns, as a pair (hi, lo), and the number of quarter turns. Cody and Waite with pi/2
      in three parts, each a product that is exact while |n| < 2^20; past that (never, in the rules: the largest angle
      measured was under 300) it first takes whole turns off with the same three parts. */

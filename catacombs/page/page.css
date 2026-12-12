@@ -3799,7 +3799,7 @@ body.in .relay-return {
     transition: none;
   }
 }
-/* the King's Crown (draw/crown.js): the prize menu, the papers, the close-ups, the table */
+/* the King's Crown (draw/crown.js): the papers, the close-ups, the table */
 .cr {
   position: fixed;
   inset: 0;
@@ -3834,40 +3834,6 @@ body.in .relay-return {
   cursor: pointer;
   z-index: 2;
 }
-.cr-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 14px;
-}
-.cr-card {
-  border: 1px solid var(--line);
-  padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cr-card.on {
-  border-color: var(--ink);
-}
-.cr-card h3 {
-  font-weight: 400;
-  font-size: 24px;
-  margin: 0;
-}
-.cr-card p {
-  margin: 0;
-  color: var(--dim);
-}
-.cr-card .cr-lv {
-  font-style: italic;
-  color: var(--ink);
-}
-.cr-card .cr-who {
-  font-size: 15px;
-  margin-top: auto;
-  padding-top: 8px;
-}
-.cr-card button,
 .cr-go button,
 .cr-sheaf button {
   align-self: start;
@@ -3877,15 +3843,9 @@ body.in .relay-return {
   padding: 0 18px;
   cursor: pointer;
 }
-.cr-card button:hover,
 .cr-go button:hover,
 .cr-sheaf button:hover {
   border-color: var(--ink);
-}
-.cr-soon {
-  color: var(--dim);
-  font-size: 15px;
-  font-style: italic;
 }
 .cr-go {
   margin-top: 22px;
@@ -3943,14 +3903,6 @@ body.in .relay-return {
   text-align: right;
   font-style: italic;
 }
-.cr-conf .cr-clear {
-  font-size: 20px;
-}
-.cr-faded {
-  height: 46px;
-  margin: 6px 0 14px;
-  background: repeating-linear-gradient(transparent 0 20px, rgba(90, 70, 40, 0.12) 20px 22px);
-}
 /* the three names on one line (Ric, 2026-12-10: "It should be on one line"): the line shrinks to the paper, but not below
    10px; only a paper too narrow for that (a phone) breaks it, and then between whole names */
 .cr-conf {
@@ -3987,8 +3939,7 @@ body.in .relay-return {
 .aged {
   isolation: isolate;
 }
-.cr-paper.aged,
-.cr-card.aged {
+.cr-paper.aged {
   background: none;
   box-shadow: none;
 }
@@ -4003,16 +3954,6 @@ body.in .relay-return {
 .cr-paper.aged > canvas.aged-sheet {
   filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
 }
-.cr-card.aged > canvas.aged-sheet {
-  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.8)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
-}
-.cr-card.aged.on > canvas.aged-sheet {
-  filter: drop-shadow(0 0 2px #b8873e) drop-shadow(0 0 14px rgba(232, 176, 90, 0.4))
-    drop-shadow(0 16px 22px rgba(0, 0, 0, 0.8));
-}
-.cr-card.aged.on {
-  box-shadow: none;
-}
 .cr-paper.aged::after {
   -webkit-mask: var(--shape) 0 0/100% 100%;
   mask: var(--shape) 0 0/100% 100%;
@@ -4026,9 +3967,7 @@ body.in .relay-return {
 .cr-paper.aged > p,
 .cr-paper.aged .cr-text,
 .cr-paper.aged .cr-key,
-.cr-paper.aged .cr-log,
-.cr-card.aged h3,
-.cr-card.aged p {
+.cr-paper.aged .cr-log {
   mix-blend-mode: multiply;
   text-shadow: 0 0 0.7px rgba(70, 40, 20, 0.45);
 }
@@ -4081,14 +4020,6 @@ body.in .relay-return {
   letter-spacing: 0.02em;
   text-shadow: 0 0 1px rgba(40, 40, 46, 0.5);
   margin: 0;
-}
-.cr-stone {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 30%, #5e5547, #2a251f 80%) #3a342c;
-  padding: 22px clamp(10px, 3vw, 34px) 28px;
-  box-shadow: inset 0 0 40px #000;
-  text-align: center;
 }
 .cr-carved {
   color: #c9bc9c;
@@ -5105,12 +5036,6 @@ body.in .relay-return {
   max-height: 50vh;
   object-fit: contain;
 }
-.cr-prize-art {
-  width: 160px;
-  max-width: 70%;
-  margin: 2px auto 8px;
-  filter: drop-shadow(0 4px 0 #3920064d);
-}
 .cr.treasure .cr-in {
   text-align: center;
   max-width: 700px;
@@ -5362,14 +5287,12 @@ body.rumble #o {
 .row button:active,
 #bottles button:active,
 .pp-marks button:active,
-.pp-pen button:active,
-.cr-card button:active {
+.pp-pen button:active {
   transform: scale(0.97);
 }
 .cr-close:focus-visible,
 .pp-close:focus-visible,
 .cr-go .cr-btn:focus-visible,
-.cr-card button:focus-visible,
 .pp-pen button:focus-visible {
   outline: 2px solid #f0cf8e;
   outline-offset: 3px;
@@ -5507,166 +5430,6 @@ body.rumble #o {
 }
 .pp-ink path.red {
   stroke: rgba(150, 36, 26, 0.86);
-}
-/* the prizes: slips of paper on a dark table, the way in a bar that stays at the foot of the screen */
-.cr.prizes {
-  padding-bottom: 0;
-}
-.cr.prizes > .cr-close {
-  display: none;
-}
-.cr.prizes .cr-in {
-  max-width: 1040px;
-}
-.cr.prizes h2 {
-  text-align: center;
-}
-.cr.prizes .cr-note {
-  text-align: center;
-  margin-bottom: 1.6em;
-}
-.cr-cards {
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 18px;
-}
-.cr-card {
-  position: relative;
-  border: 0;
-  border-radius: 3px 5px 4px 6px;
-  padding: 20px 22px 18px;
-  gap: 8px;
-  color: #2d2620;
-  background:
-    radial-gradient(ellipse at 30% 20%, rgba(255, 250, 232, 0.55), transparent 60%),
-    radial-gradient(ellipse at 80% 90%, rgba(140, 100, 50, 0.22), transparent 55%), var(--paper);
-  box-shadow:
-    0 18px 34px rgba(0, 0, 0, 0.6),
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    inset 0 0 38px rgba(120, 86, 40, 0.3);
-  transform: rotate(-0.5deg);
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
-}
-.cr-card:nth-child(even) {
-  transform: rotate(0.45deg);
-}
-.cr-card:hover {
-  transform: rotate(0) translateY(-2px);
-}
-.cr-card h3 {
-  font-size: 25px;
-  color: #241c15;
-  line-height: 1.1;
-}
-.cr-card p {
-  color: #4e4236;
-}
-.cr-card .cr-line {
-  font-size: 17px;
-  line-height: 1.45;
-}
-.cr-top {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.cr-card .cr-lv {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-style: italic;
-  color: #5e4a32;
-  font-size: 16px;
-}
-.cr-lv i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid #6a5236;
-  display: inline-block;
-}
-.cr-lv i.on {
-  background: #6a5236;
-}
-.cr-foot {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(70, 50, 30, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.cr-card .cr-who {
-  margin: 0;
-  padding: 0;
-  font-size: 15px;
-  color: #5e4a32;
-}
-.cr-who b {
-  font-weight: 400;
-  color: #241c15;
-}
-.cr-card button {
-  align-self: auto;
-  border-radius: 999px;
-  border: 0;
-  min-height: 44px;
-  padding: 0 24px;
-  background: linear-gradient(180deg, #3a2e22, #1f1812);
-  color: #efe5cc;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 235, 200, 0.18),
-    0 4px 10px rgba(40, 25, 10, 0.35);
-  cursor: pointer;
-  transition:
-    filter 0.2s,
-    transform 0.12s;
-}
-.cr-card button:hover {
-  filter: brightness(1.25);
-  border: 0;
-}
-.cr-card button[data-how="off"] {
-  background: none;
-  color: #4e3b26;
-  box-shadow: inset 0 0 0 1.5px rgba(78, 59, 38, 0.55);
-}
-.cr-card.on {
-  box-shadow:
-    0 18px 34px rgba(0, 0, 0, 0.6),
-    0 0 0 2px #b8873e,
-    0 0 26px rgba(232, 176, 90, 0.3),
-    inset 0 0 38px rgba(120, 86, 40, 0.3);
-}
-.cr-seal {
-  position: absolute;
-  right: 14px;
-  top: -12px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, #c0392b, #7d1d14);
-  color: #f7e3d0;
-  font-size: 14px;
-  font-style: italic;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-}
-.cr-card.shut {
-  filter: saturate(0.45) brightness(0.72);
-  opacity: 0.78;
-  transform: none;
-  box-shadow:
-    0 10px 22px rgba(0, 0, 0, 0.5),
-    inset 0 0 38px rgba(120, 86, 40, 0.3);
-}
-.cr-card.shut:hover {
-  transform: none;
-}
-.cr-card.shut .cr-soon {
-  color: #3e3226;
-  font-size: 15px;
 }
 .cr-go {
   position: sticky;
@@ -6901,40 +6664,6 @@ body:has(.cr:not([hidden])) .relay-return {
   display: none !important;
 }
 @media (max-width: 560px) {
-  .cr.prizes {
-    padding-top: max(26px, env(safe-area-inset-top));
-  }
-  .cr.prizes h2 {
-    font-size: 34px;
-  }
-  .cr.prizes .cr-note {
-    margin-bottom: 1.1em;
-  }
-  .cr-cards {
-    gap: 14px;
-  }
-  .cr-card {
-    padding: 16px 18px 14px;
-    transform: none;
-  }
-  .cr-card:nth-child(even) {
-    transform: none;
-  }
-  .cr-card h3 {
-    font-size: 22px;
-  }
-  .cr-card .cr-line {
-    font-size: 16px;
-  }
-  .cr-card.shut {
-    padding: 12px 18px;
-  }
-  .cr-card.shut .cr-line {
-    display: none;
-  }
-  .cr-card.shut .cr-foot {
-    padding-top: 6px;
-  }
   .cr-go {
     gap: 10px;
   }
@@ -6948,11 +6677,5 @@ body:has(.cr:not([hidden])) .relay-return {
     max-width: 260px;
     padding: 0 16px;
     font-size: 19px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cr-card,
-  .cr-card:hover {
-    transition: none;
   }
 }

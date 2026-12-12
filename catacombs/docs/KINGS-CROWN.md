@@ -107,7 +107,8 @@ my name."
 ### Screen 2. The prize menu
 
 **Not shown since 2026-12-10**: whoever makes a server picks its prize, the host leads it and everybody who joins aids
-it (Ric: "When making the server. They should choose which item they are chasing"). The screen stays in `draw/crown.js`.
+it (Ric: "When making the server. They should choose which item they are chasing"). Its code was deleted from `draw/crown.js` on 2026-12-12 (Ric: "Al the dead code can be deleted"); what follows is the
+design as it was.
 Since 2026-12-11 leading *is* hosting (Ric: "In reality leading is a thing of the past it's just hosting and not
 hosting"): whoever takes a server over leads, and every accomplishment reaches everybody's notes, wherever they are
 ("When someone accomplishes something everyone's notes get updated"). The menu below is the record of what was.
