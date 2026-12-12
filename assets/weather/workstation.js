@@ -122,9 +122,10 @@
        to be ForeFlight — so each is a starting layout for a kind of day,
        made only of what the page already draws. ── */
     /* a winter storm: what falls (the HRRR's type), how much snow, where the
-       850 mb freezing line runs, and the Blend's chance of an inch */
+       850 mb freezing line runs (the GFS's since the NAM was retired,
+       2026-12-12: RRFS's 3 km file has no 850 mb), and the Blend's chance of an inch */
     clean({ name: 'Winter Storm', main: 'l=model&o=w&m=hrrr.ptype', layout: 'grid',
-      panels: ['l=model&o=&m=hrrr.snow', 'l=model&o=&m=nam.t850', 'l=model&o=&m=nbm.p_snow1'],
+      panels: ['l=model&o=&m=hrrr.snow', 'l=model&o=&m=gfs.t850', 'l=model&o=&m=nbm.p_snow1'],
       cards: { order: ['alerts', 'nearby', 'hero', 'sky', 'afd', 'models', 'national', 'record', 'sources', 'meso'], hidden: ['meso'] } }),
     /* the tropics: water vapour with the NHC's cones, the radar, the GFS's
        pressure and ECMWF's wind */
@@ -285,7 +286,7 @@
   /* Compare and Trend (2026-10-23, UI-REVIEW B3 — Pivotal's two modes).
      Compare: the main map's field in the other models that have it, at the
      same valid time, three at most — a storm-scale model against the others
-     of its kind first (HRRR, NAM 3 km, RAP), a global one against the
+     of its kind first (HRRR, RRFS, RAP), a global one against the
      globals (ECMWF, GFS, AIFS). Trend: the same model and field from
      the runs before (the Run picker's "the one before" … "three before"),
      so the maps show how the forecast for one moment has moved. Both keep
@@ -293,11 +294,14 @@
      map is not a model these apply to. */
   /* the drawer's tabs: one short word a card (B4) */
   const CARD_TABS = { hero: 'Now', alerts: 'Alerts', nearby: 'Nearby', national: 'Warnings', sky: 'Sounding', afd: 'Discussion', meso: 'Meso', models: 'Models', record: 'Record', sources: 'Sources' };
-  const COMPARE_ORDER = ['hrrr', 'nam', 'rap', 'gfs', 'ecmwf', 'aifs', 'ukmet'], GLOBAL = ['ecmwf', 'gfs', 'aifs', 'ukmet'];
+  /* a model NOAA retired, and what a saved layout naming it compares as (modelmaps.js's RETIRED) */
+  const RETIRED = { nam: 'rrfs' };
+  const COMPARE_ORDER = ['hrrr', 'rrfs', 'rap', 'gfs', 'ecmwf', 'aifs', 'ukmet'], GLOBAL = ['ecmwf', 'gfs', 'aifs', 'ukmet'];
   const modelOf = (mainStr) => {
     const q = new URLSearchParams(cleanLayer(mainStr) || '');
     if (q.get('l') !== 'model') return null;
-    const [src, field, back] = (q.get('m') || '').split('.');
+    let [src, field, back] = (q.get('m') || '').split('.');
+    if (RETIRED[src]) src = RETIRED[src];
     /* `back` is 1–3 runs before the newest; a picked run (YYYYMMDDHH, 2026-10-24) is not a count */
     return COMPARE_ORDER.includes(src) && field ? { q, src, field, back: /^[1-3]$/.test(back || '') ? Number(back) : 0 } : null;
   };
@@ -779,7 +783,7 @@
       const left = [];
       const same = (s, f) => { const F = MM && MM.field(s, f); if (!F) return false; if (!comparable(MM, M.src, M.field, s)) { if (GLOBAL.includes(s) === GLOBAL.includes(M.src)) left.push(`${MM.SOURCES[s].label} (its map is “${F.label}”)`); return false; } return true; };
       const list = kind === 'compare' ? compareLayers(main.layer, same) : trendLayers(main.layer);
-      if (!list) { say('Compare and Trend work on a model map: HRRR, NAM 3 km, RAP, GFS, ECMWF, AIFS or UKMET.'); return; }
+      if (!list) { say('Compare and Trend work on a model map: HRRR, RRFS, RAP, GFS, ECMWF, AIFS or UKMET.'); return; }
       if (!list.length) { say(`No other model shows this the same way${left.length ? ' — ' + left.join(', ') : ''}. Try one the models share, like 2 m temperature or precipitable water.`); return; }
       for (const p of W.panels.slice()) { W.panels = W.panels.filter((x) => x !== p); p.sec.remove(); }
       if (!W.sync.time) { W.sync.time = true; const el = $('#wstime'); if (el) el.checked = true; }
@@ -894,7 +898,7 @@
           MR ? pick('MRMS — many radars together', 'xmrms', Object.entries(MR.PRODUCTS).map(([k, P]) => `<option value="l=mrms&o=w&r=${k}">${esc(P.label)}</option>`).join(''), 'rotation tracks, hail size, rain rates') : '']],
         ['Satellite', [AB ? pick('GOES imagery', 'xabi', Object.entries(AB.PRODUCTS).map(([k, P]) => `<option value="l=abi&o=&g=${k}.conus.auto">${esc(P.label)}</option>`).join(''), 'all 16 bands and the RGB composites') : '',
           act('Satellite under the main map', 'sat', 'infrared, visible or water vapour, beneath the radar')]],
-        ['Models', [MM ? pick('A model field', 'xmodel', Object.entries(MM.SOURCES).map(([k, S]) => `<optgroup label="${esc(S.label)}">${MM.FIELDS[k].map((f) => `<option value="l=model&o=w&m=${k}.${f.id}">${esc(S.label)} · ${esc(f.label)}</option>`).join('')}</optgroup>`).join(''), 'HRRR, NAM, RAP, GFS, ECMWF, ensembles, the Blend') : '',
+        ['Models', [MM ? pick('A model field', 'xmodel', Object.entries(MM.SOURCES).map(([k, S]) => `<optgroup label="${esc(S.label)}">${MM.FIELDS[k].map((f) => `<option value="l=model&o=w&m=${k}.${f.id}">${esc(S.label)} · ${esc(f.label)}</option>`).join('')}</optgroup>`).join(''), 'HRRR, RRFS, RAP, GFS, ECMWF, ensembles, the Blend') : '',
           row('Future radar · HRRR', 'l=hrrr&o=w', 'the next 18 hours, drawn like radar'), act('Compare the models at your place', 'card:models')]],
         ['Soundings', [act('The air above you', 'card:sky', 'Skew-T, hodograph, the storm ingredients'), act('A cross-section on the main map', 'xsec', 'tap two points'), act('Weather balloons', 'card:sky', 'the sounding card has the nearest launch')]],
         ['Observations', [act('Stations on the main map', 'ov:stations', 'airports, road, farm and gauge networks'), act('Storm reports', 'ov:reports'), act('Storm cells', 'ov:cells'), act('Fronts', 'ov:fronts'), act('Watches and discussions', 'ov:watches'), act('SPC mesoanalysis', 'card:meso')]],
