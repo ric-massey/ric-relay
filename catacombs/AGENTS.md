@@ -313,6 +313,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Blood streaks end with the descent, and the appearance preview uses a standing pose of its own** (2026-12-07).
   The cave stops drawing at the surface, so clear the streaks when leaving and entering. Keep the preview independent of the last player's pose.
 - On a screen under 760 px wide or 560 px tall, Settings and Controls replace the menu (`#pause.open`); keep that.
+- **The way back to Ric's Terminal shows on the title screen only** (2026-12-06 phone pass, redone 2026-12-13): every page
+  past the title has its own way back, and the button sat over their last line. A phone on its side keeps Put away in the
+  bottom right corner (README, "A phone held either way").
 - **Settings and Controls are words on black, like the menu** (Ric, 2026-12-09, "A" of three in
   `docs/mockups/catacombs/settings-styles.html`, after paper: "i like the paper for the notebook but i dont like it for te
   settings. i just dont want the seetings to look ai"): a dotted line from label to value, amounts as ten bars (`barred`),

@@ -1937,6 +1937,16 @@ a phone showed the menu list and the settings far below it, and on its side bare
 the pills Ric picked on 2026-12-03 ("I don't really like the square boxes"): a dark track with the chosen one lit; a
 key is a keycap; the checkbox and the dropdown match them.
 
+**A phone held either way** (Ric, 2026-12-06: "make it work good on mobile ... horizontal and vertical"; the pass was
+made on 6 December but never reached the game, and was redone on the current pack on 2026-12-13, measured at iPhone 13
+and SE sizes upright and on their side). The way back to Ric's Terminal shows on the title screen only: on the menu,
+Settings, Controls and the lobby it sat over their last line, and each has its own way back. On a phone the chalk hint
+says "tap **Chalk**"; with keys or a controller it names the key Chalk is bound to (it said Q whatever the binding). On
+its side (`orientation: landscape` and under 560 px tall, the last block of `page/page.css`): Put away goes to the
+bottom right corner and the map's pencil to the bottom left, so neither sits on the sketchbook's tools or the map; the
+notebook and sketchbook take the screen's height; a search puts the pack beside what is searched instead of losing it
+(its width had come to `100vh - 400px`).
+
 **Words on black since 2026-12-09.** Asked how much of the game looked AI-made, the dark web form (smooth sliders, the
 browser's own dropdowns, glossy pills) was one answer. Ric first chose "Paper, like the notebook", and the same day, with
 the notebook opened flat, changed his mind: "i like the paper for the notebook but i dont like it for te settings. i just

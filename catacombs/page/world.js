@@ -105,6 +105,9 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   cups: () => set.cups,
   sound: name => Sounds.play(name),
   opened: what => {
+    /* the chalk hint names the key Chalk is bound to (the bindings rule), or says "tap Chalk" on a phone (page.css .pp-tap) */
+    const ck = document.querySelector(".pp-marks .pp-key b");
+    if (ck) ck.textContent = padActive() ? padName("chalk") || "—" : kn("chalk");
     if (["map", "notes", "draw", "guide"].includes(what)) screens.limit(1);
     if (what && screens.showing === "reading") {
       document.body.classList.add("reading");

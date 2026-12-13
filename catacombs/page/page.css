@@ -3385,6 +3385,12 @@ body.uptalk #tv {
 body.touch .pp-key {
   display: none;
 }
+.pp-tap {
+  display: none;
+}
+body.touch .pp-tap {
+  display: inline;
+}
 /* the pack as a pack (2026-12-05): pictures under its front, buttons over it, see fill() in papers.js */
 .pp-bag .pp-front,
 .pp-own,
@@ -3744,7 +3750,11 @@ body.touch #papers.choosing .pp-way span {
   padding: 0 22px;
   cursor: pointer;
 }
-body.in .relay-return {
+/* the way back to the terminal shows on the title screen only (Ric, 2026-12-06 phone pass, redone 2026-12-13): on the
+   menu, Settings, Controls and the lobby it sat over their last line, and each of those pages has its own way back */
+body.in .relay-return,
+body:has(#pause:not([hidden])) .relay-return,
+body:has(#multi:not([hidden])) .relay-return {
   display: none !important;
 }
 @media (max-width: 760px) {
@@ -3777,7 +3787,7 @@ body.in .relay-return {
   }
   #title .in {
     bottom: 20px;
-    left: max(6vw, 160px);
+    left: max(6vw, 190px, calc(env(safe-area-inset-left) + 180px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6677,5 +6687,52 @@ body:has(.cr:not([hidden])) .relay-return {
     max-width: 260px;
     padding: 0 16px;
     font-size: 19px;
+  }
+}
+
+/* A phone on its side (Ric, 2026-12-06: "make it work good on mobile ... horizontal and vertical"; redone on the
+   current pack 2026-12-13). About 340-390 px tall: Put away sat on the sketchbook's tools and the map, the notebook
+   came out a postage stamp with its tabs under Put away, and a search lost the pack (its width came to 100vh - 400px).
+   So Put away goes to the bottom right corner, the pencil to the bottom left, and the papers take the height. A letter
+   read beside the pack (body.reading) keeps its own layout. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body:not(.reading) .pp-close,
+  body:not(.reading) .pp-close:active {
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    transform: none;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  body:not(.reading) .pp-pen {
+    left: max(14px, env(safe-area-inset-left));
+    transform: none;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    justify-content: flex-start;
+    max-width: calc(100vw - 170px);
+  }
+  body:not(.reading) .pp-book {
+    padding: 10px 140px 10px max(14px, env(safe-area-inset-left));
+  }
+  body:not(.reading) .pp-draw canvas {
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+  }
+  body:not(.reading) .pp-nb {
+    padding: 10px 140px 10px max(14px, env(safe-area-inset-left));
+  }
+  body:not(.reading) .nb-book {
+    width: min(1060px, calc(100% - var(--tabw) + 14px), calc((100vh - 24px) * 1.42));
+    width: min(1060px, calc(100% - var(--tabw) + 14px), calc((100dvh - 24px) * 1.42));
+  }
+  body:not(.reading) .pp-pack.finding {
+    grid-template-columns: minmax(0, 340px) auto;
+    justify-content: center;
+    align-content: center;
+    gap: 16px;
+    padding: 10px 140px 10px max(12px, env(safe-area-inset-left));
+  }
+  body:not(.reading) .pp-pack.finding .pp-bag {
+    width: min(520px, 34vw, calc(100vh - 20px), calc(100dvh - 20px));
+    justify-self: auto;
   }
 }
