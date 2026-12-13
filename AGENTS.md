@@ -50,6 +50,8 @@ until the docs that describe it say what is now true.** In the same commit as th
   started (split 2026-12-06, Ric: "we need to make claude run more efficient").
   `.github/test/agents-size.mjs` fails if this file passes 32 KB.
 - **`README.md`** — the room table and anything a visitor-facing description depends on.
+  It is a short guide since 2026-12-13; detail goes in the project's own README, and
+  `docs/README-HISTORY.md` is the frozen long version — don't add to it.
 - **The nearest README** — most sections carry their own (`projects/<name>/README.md`,
   `worker/README.md`, `atlas/README.md`, `projects/weather/README.md`, …). Setup steps,
   data formats and "why it is this way" belong there.
