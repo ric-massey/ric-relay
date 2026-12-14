@@ -31,9 +31,12 @@ function line(seed, { lose = .15, resend = .03, hold = () => 0, steady = false }
   };
 }
 
-/* One host and the guests given, `secs` long. Each guest: `smooth`, and its own line. */
-function run(secs, specs, setup) {
-  let now = 0;
+/* One host and the guests given, `secs` long. Each guest: `smooth`, and its own line. `phone`: the host is a phone,
+   whose frames now and then run long (`phone()` gives the next frame's length); as page/loop.js does, it steps the world
+   by the time that passed, but never more than a tenth of a second or 14 steps a frame, so its world runs behind the
+   clock. Otherwise the host steps twice every 60 Hz frame. */
+function run(secs, specs, setup, phone) {
+  let now = 0, acc = 0, hostLast = 0, hostNext = 0;
   const hw = C.create(map, { above: true, game: 61 }); hw.goDown(hw.me, hw.entrances[1].id);
   const H = Multi.host(hw, Multi.actions(hw), (l, m, rel) => l.line.send(now, l.to, m, rel));
   const gs = specs.map((s, n) => {
@@ -48,8 +51,13 @@ function run(secs, specs, setup) {
   for (let f = 0; f < frames; f++) {
     now = f * FRAME;
     for (const g of gs) { g.s.line.deliver(now); g.played.push(g.G.pump(now)); if (g.G.pid != null) g.G.input(input(f * 2, g.n + 1), now); if (g.each) g.each(now, f); }
-    for (let t = 0; t < 2; t++) H.tick(input(H.k, 0));
-    H.flush();
+    if (!phone) { for (let t = 0; t < 2; t++) H.tick(input(H.k, 0)); H.flush(); }
+    else if (now >= hostNext) {
+      acc += Math.min(.1, (now - hostLast) / 1000); hostLast = now;
+      let n = 0; while (acc >= 1 / 120 && n++ < 14) { H.tick(input(H.k, 0)); acc -= 1 / 120; }
+      if (n >= 14) acc = 0;
+      H.flush(); hostNext = now + phone();
+    }
   }
   for (let i = 0; i < 400; i++) { now += FRAME; for (const g of gs) { g.s.line.flush(); g.G.pump(now); } }
   return { hw, H, gs };
@@ -83,6 +91,19 @@ const jerk = g => { const p = g.played.slice(600); return { still: p.filter(n =>
   ok(gs.every(g => g.syncs === 0), `nobody asked for the whole world (${gs.map(g => g.syncs)})`);
   ok(gs.every(g => g.misses > 2), `missing steps were asked for again on the fast channel (${gs.map(g => g.misses)} times)`);
   ok(longest * FRAME < 500, `the longest the world stood still was ${(longest * FRAME).toFixed(0)} ms`);
+}
+
+{ /* The host on a phone (2026-12-13, Ric: "when he was playing on his phone and i joined his wasnt bad but mine was"):
+     one frame in twenty runs 40-90 ms, one in a hundred 150-250. Its world runs behind the clock, so a guest playing at
+     120 steps a second ran out of steps every few frames. Measured instead, the guest plays at the host's own pace. */
+  const r = gen(31), phone = () => { const x = r(); return x < .94 ? FRAME : x < .99 ? 40 + r() * 50 : 150 + r() * 100; };
+  let sum = 0, cnt = 0;
+  const { hw, H, gs } = run(60, [{ smooth: true, line: line(15) }, { smooth: false, line: line(15) }],
+    gs => { gs[0].each = (now, f) => { if (f >= 600) { sum += gs[0].G.rate; cnt++; } }; }, phone);
+  const [sm, raw] = gs, a = jerk(sm), b = jerk(raw), pace = sum / cnt * 1000;
+  ok(gs.every(g => g.G.ready && g.w.save() === hw.save()), 'with the host on a phone both guests end exactly as the host');
+  ok(H.k < 60 * 120 * .97 && Math.abs(pace - H.k / 60) < 3, `the host's world ran at ${(H.k / 60).toFixed(1)} steps a second, and the guest measured ${pace.toFixed(1)} on average`);
+  ok(a.still < .1 && a.still < b.still / 5 && a.jump < .01, `played at that pace it stands still on ${(a.still * 100).toFixed(1)}% and jumps on ${(a.jump * 100).toFixed(1)}% (as it comes: ${(b.still * 100).toFixed(0)}%)`);
 }
 
 { /* A slow phone: every step of the copy drawn ahead costs it 0.4 ms (a computer about a tenth of that). The copy is made

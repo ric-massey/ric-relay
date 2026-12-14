@@ -83,7 +83,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   (`test/save.test.mjs`, `test/multi.test.mjs`). A guest's `predict` copy is drawn ahead; **never move
   a guest's real world from the prediction.**
 - **A weak line** (2026-12-13, Ric's brother on 5G; README, "A weak line"): a page's guest plays the host's steps out
-  evenly (`smooth`, held up to `HOLD`), asks for a missing one again on the fast channel (`miss`) before the whole world,
+  evenly (`smooth`, held up to `HOLD`, at the host's measured pace `rate`, since a phone host runs behind the clock), asks for a missing one again on the fast channel (`miss`) before the whole world,
   and makes its drawn-ahead copy afresh only as often as this device can afford (`every`). Tests' guests play steps at
   once unless they ask for `smooth`. The relay needs the TURN key on the `kondrite-rooms` Worker; without it `/ice` is empty.
 - **Accounts are optional, and no browser writes a prize** (Ric, 2026-12-10; `docs/ACCOUNTS.md`). The site account,

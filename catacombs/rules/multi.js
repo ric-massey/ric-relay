@@ -439,8 +439,8 @@
   function guest(world, DO, send, hooks = {}, opts = {}) {
     /* `ahead`: steps that came before the one wanted next (the fast channel's copies are not in order), by step, with
        their movement written out in full; `gapAt` when the next one was first found missing, `missAt` when it was last
-       asked for. The smoothing: `newest` the newest step heard of, `late` when each newest one came, against the step
-       it was, `delay` how long they are held, `play` the step the playing has got to (with a fraction). `mine`: our own
+       asked for. The smoothing: `newest` the newest step heard of, `late` when each newest one came and which step it
+       was, `rate` the host's pace measured from them, `delay` how long they are held, `play` the step the playing has got to (with a fraction). `mine`: our own
        movements, acknowledged or not, by when they began, for the copy drawn ahead. */
     const G = {
       k: -1,
@@ -466,6 +466,7 @@
       newest: -1,
       late: [],
       delay: 0,
+      rate: 0,
       play: null,
       playAt: 0,
       mine: [],
@@ -513,22 +514,49 @@
       send({ t: "sync" }, true);
     };
     /* How far the playing may go by `now` (smoothing): the steps are held back by `delay`, measured from when they have
-       been arriving, and the playing runs at the world's own pace, pulled gently toward that rather than jumping, so a
-       burst is spread out and a late step does not stop the world dead and then rush it. Half a second out, it jumps. */
+       been arriving, and the playing runs at the host's own pace, pulled gently toward that rather than jumping, so a
+       burst is spread out and a late step does not stop the world dead and then rush it. Half a second out, it jumps.
+       The host's pace is measured (`rate`, steps a ms), not taken to be 120 a second: a host on a phone drops the time of
+       any frame past a tenth of a second (page/loop.js), so its world runs at 80-95% of the clock, and played at the full
+       120 the steps ran out every few frames and the world stood still on nearly half of them (2026-12-13, Ric: "when he
+       was playing on his phone and i joined his wasnt bad but mine was"). */
     const due = now => {
       const cut = now - JITTER;
       while (G.late.length && G.late[0][0] < cut) G.late.shift();
       if (!G.late.length) return Infinity;
+      const n = G.late.length,
+        full = 1 / (DT * 1000);
+      let rate = full;
+      // over at least a second of them, the line through when each newest step came: its slope is the host's pace
+      if (n > 8 && now - G.late[0][0] > 1000) {
+        let st = 0,
+          sk = 0;
+        for (const [t, k] of G.late) {
+          st += t;
+          sk += k;
+        }
+        const mt = st / n,
+          mk = sk / n;
+        let tk = 0,
+          tt = 0;
+        for (const [t, k] of G.late) {
+          tk += (t - mt) * (k - mk);
+          tt += (t - mt) * (t - mt);
+        }
+        if (tt > 0) rate = Math.max(full * 0.5, Math.min(full * 1.1, tk / tt));
+      }
+      G.rate = rate;
       let base = Infinity;
-      for (const [, v] of G.late) if (v < base) base = v;
-      const spread = G.late.map(([, v]) => v - base).sort((a, b) => a - b),
+      const off = G.late.map(([t, k]) => t - k / rate);
+      for (const v of off) if (v < base) base = v;
+      const spread = off.map(v => v - base).sort((a, b) => a - b),
         want = Math.min(HOLD, spread[Math.min(spread.length - 1, Math.floor(spread.length * LATE))] + 4);
       // held longer at once when the line gets worse, and let go slowly when it is better
       G.delay = want > G.delay ? want : G.delay + (want - G.delay) * 0.02;
-      const target = (now - base - G.delay) / (DT * 1000);
+      const target = (now - base - G.delay) * rate;
       if (G.play == null || Math.abs(target - G.play) > 60) G.play = target;
       else {
-        G.play += (now - G.playAt) / (DT * 1000);
+        G.play += (now - G.playAt) * rate;
         G.play += (target - G.play) * 0.05;
       }
       G.playAt = now;
@@ -551,7 +579,7 @@
         const last = m.k + m.r.length - 1;
         if (now != null && last > G.newest) {
           G.newest = last;
-          G.late.push([now, now - last * DT * 1000]);
+          G.late.push([now, last]);
         }
         if (Number.isInteger(m.a)) {
           const last = m.k + m.r.length - 1;

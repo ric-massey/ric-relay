@@ -1855,6 +1855,12 @@ the server thats available". So:
     arriving over the last three seconds (`JITTER`, the slowest 5% let go, `LATE`), never past 300 ms (`HOLD`), held
     longer at once when the line gets worse and let go slowly. On an even line that is about a frame or two. Your own
     walking and light are still drawn ahead at once (below), so only everybody else is the hold later.
+    **The host's pace is measured, not assumed** (same day, Ric: "when he was playing on his phone and i joined his
+    wasnt bad but mine was"). A host on a phone drops the time of any frame past a tenth of a second
+    (`page/loop.js`), so its world runs a little behind the clock: 114 steps a second in the test's phone, not 120.
+    Played at a full 120 a second, the guest ran out of steps every few frames and stood still on twice as many of
+    them. Now the slope of when the steps have been arriving over the last three seconds is the pace they are played
+    at (`rate`, between half and 1.1 times the full pace).
   - **A missing step is asked for again on the fast channel** (`miss`, after `MISS` ms and every `MISS` after), from the
     last ten seconds the host keeps (`PAST`), rather than waiting on the reliable channel's resend behind a jam. The
     whole world is asked for only after five seconds of that (`GAP`); on a weak line it was a long freeze.
@@ -1867,7 +1873,8 @@ the server thats available". So:
     plus the hold. It still stops for ten seconds if even the frames' own steps cost over 8 ms.
   `test/weak-line.test.mjs` plays a host and guests over a pretend mobile line (40 ms and up, now and then a quarter of
   a second more, the fast channel losing some, the reliable one resending and, in one run, stuck 1.5 s in every 8) and
-  holds all three, and every guest ending exactly as the host.
+  holds all three, and every guest ending exactly as the host. One run has the host on a phone whose frames now and
+  then run long.
 - **A server made on a computer works on a phone** (2026-12-04, Ric: "is there anyway to make it so servers made by a pc
   work on mobile too?"). Everybody runs the world on their own device, so every device has to work it out to the same
   bit. + − × ÷ and √ come out the same everywhere; `Math.sin`, `cos`, `atan2`, `exp`, `pow`, `hypot` and `**` do not:
