@@ -30,6 +30,37 @@ const oopsEl = /[?&]debug\b/.test(location.search)
       })
     )
   : null;
+/* `?net` on the address (2026-12-13): the line in numbers, top right, four times a second, so a slow game can be read
+   rather than guessed at (multi.js `stats`). Page only: nothing in it is acted or saved. */
+const netEl = /[?&]net\b/.test(location.search)
+  ? document.body.appendChild(
+      Object.assign(document.createElement("pre"), {
+        style:
+          "position:fixed;right:8px;top:8px;z-index:99;margin:0;padding:6px 8px;background:#000c;color:#cfc;font:12px/1.35 monospace;white-space:pre;pointer-events:none"
+      })
+    )
+  : null;
+let netT = 0;
+function netShow(dt) {
+  if (!netEl || (netT += dt) < 0.25) return;
+  netT = 0;
+  const s = net && net.stats ? net.stats() : { role: "none" },
+    r = v => (v == null || isNaN(v) ? "-" : Math.round(v));
+  netEl.textContent =
+    s.role === "host"
+      ? `hosting, ${s.people} in the server\npace       ${r(s.pace)} steps/s of 120`
+      : s.role === "guest"
+        ? [
+            `guest`,
+            `host pace  ${r(s.pace)} steps/s of 120`,
+            `held back  ${r(s.hold)} ms`,
+            `stood still ${(s.still * 100).toFixed(1)}% of frames (last 10 s)`,
+            `round trip ${r(s.rtt)} ms`,
+            `drawn ahead ${s.off ? "off for now" : "fresh every " + r(s.every) + " ms"}`,
+            `asked again ${s.misses}, whole world ${s.syncs}`
+          ].join("\n")
+        : "not in a server";
+}
 let oopsErr = "",
   oopsNow = "";
 function oops(e, now) {

@@ -106,6 +106,33 @@ const jerk = g => { const p = g.played.slice(600); return { still: p.filter(n =>
   ok(a.still < .1 && a.still < b.still / 5 && a.jump < .01, `played at that pace it stands still on ${(a.still * 100).toFixed(1)}% and jumps on ${(a.jump * 100).toFixed(1)}% (as it comes: ${(b.still * 100).toFixed(0)}%)`);
 }
 
+{ /* Everybody else through a stall (`coast`): with the host on that phone, a frame that played no step used to show him
+     frozen; now he is drawn walking on for up to 0.15 s, and let go of slowly, so he never jumps back. */
+  const r = gen(32), phone = () => { const x = r(); return x < .94 ? FRAME : x < .99 ? 40 + r() * 50 : 150 + r() * 100; };
+  let frozen = 0, frozenRaw = 0, moving = 0, back = 0, far = 0, prev = null, prevRaw = null;
+  const { hw, gs } = run(40, [{ smooth: true, line: line(16) }], gs => {
+    gs[0].each = (now, f) => {
+      const G = gs[0].G, w = gs[0].w, d = G.coast(now);
+      if (f < 600 || G.pid == null) return;
+      const h = w.players[0], off = d.find(e => e[0] === 0) || [0, 0, 0], at = { x: h.x + off[1], y: h.y + off[2] }, raw = { x: h.x, y: h.y };
+      if (prev && Math.hypot(h.vx, h.vy) > .3) {
+        moving++;
+        const step = Math.hypot(at.x - prev.x, at.y - prev.y);
+        if (step < 1e-4) frozen++;
+        if (Math.hypot(raw.x - prevRaw.x, raw.y - prevRaw.y) < 1e-4) frozenRaw++;
+        // stepping back: drawn moving against the way the world moved him this frame
+        if ((at.x - prev.x) * (raw.x - prevRaw.x) + (at.y - prev.y) * (raw.y - prevRaw.y) < 0) back++;
+        far = Math.max(far, Math.hypot(off[1], off[2]));
+      }
+      prev = at; prevRaw = raw;
+    };
+  }, phone);
+  ok(gs[0].w.save() === hw.save(), 'drawing him on changes nothing: the guest is still exactly the host');
+  ok(frozenRaw > moving * .03 && frozen < frozenRaw / 3, `while he walked, he was drawn standing still on ${frozen} frames, against ${frozenRaw} from the world alone (of ${moving})`);
+  ok(back === 0, `and never drawn stepping back (${back} frames)`);
+  ok(far <= .3, `never drawn more than 30 cm from where the world has him (${(far * 100).toFixed(0)} cm)`);
+}
+
 { /* A slow phone: every step of the copy drawn ahead costs it 0.4 ms (a computer about a tenth of that). The copy is made
      afresh only a few times a second, and played on between, so it never switches itself off, and what is drawn moves
      on as smoothly as when it was made afresh every frame (the old way, which a phone could not afford). */

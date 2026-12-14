@@ -1871,10 +1871,20 @@ the server thats available". So:
     on by the frame's own steps. The few centimetres a fresh copy can disagree with the last are let go over a tenth
     of a second (`err`) rather than shown as a jump. `AHEAD` is half a second now, for the round trip on mobile data
     plus the hold. It still stops for ten seconds if even the frames' own steps cost over 8 ms.
+  - **Everybody else walks on through a stall** (same day, Ric: "is there anyway to improve it more?"). A frame that
+    played none of the host's steps showed everybody else frozen. Now (`coast`, drawing only, like `predict`) they are
+    drawn walking on the way they were really moving for up to 0.15 s (`COAST`), never more than 30 cm (`DRIFT`) and
+    never into a wall; when the steps come again that is let go over a quarter of a second, by less than they really
+    move each frame, so they slow a moment and never step back. With the test's phone host, a walking man was drawn
+    standing still on 5 frames in 1800, against 94.
+  - **`?net` on the address** shows the line in numbers, top right: the host's pace, how long steps are held back, the
+    share of frames that stood still over the last ten seconds, the round trip (a movement beginning to the host saying
+    it played it), how often the copy drawn ahead is made, and how many steps and whole worlds were asked for again.
+    A host sees its own pace. Page only, never acted or saved.
   `test/weak-line.test.mjs` plays a host and guests over a pretend mobile line (40 ms and up, now and then a quarter of
   a second more, the fast channel losing some, the reliable one resending and, in one run, stuck 1.5 s in every 8) and
   holds all three, and every guest ending exactly as the host. One run has the host on a phone whose frames now and
-  then run long.
+  then run long, and holds that everybody else drawn on through its stalls never steps back.
 - **A server made on a computer works on a phone** (2026-12-04, Ric: "is there anyway to make it so servers made by a pc
   work on mobile too?"). Everybody runs the world on their own device, so every device has to work it out to the same
   bit. + − × ÷ and √ come out the same everywhere; `Math.sin`, `cos`, `atan2`, `exp`, `pow`, `hypot` and `**` do not:

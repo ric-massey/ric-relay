@@ -64,6 +64,9 @@
      the old server's players are waited for before they are counted gone. */
   const HELLO = 3 * 120,
     WAIT = 60 * 120;
+  /* Through a stall everybody else is drawn walking on for at most `COAST` s and `DRIFT` m (`coast`). */
+  const COAST = 0.15,
+    DRIFT = 0.3;
   const AHEAD = 60,
     POSE = [
       "x",
@@ -471,7 +474,14 @@
       playAt: 0,
       mine: [],
       anchor: null,
-      every: 0
+      every: 0,
+      lastN: 1,
+      lastPlayAt: 0,
+      coastAt: 0,
+      drift: new Map(),
+      rtt: 0,
+      rttQ: 0,
+      net: { played: [], misses: 0, syncs: 0 }
     };
     const smooth = !!opts.smooth;
     G.receive = m => {
@@ -504,6 +514,7 @@
       }
     };
     const resync = () => {
+      G.net.syncs++;
       G.ready = false;
       G.inbox.length = 0;
       G.ahead.clear();
@@ -584,6 +595,12 @@
         if (Number.isInteger(m.a)) {
           const last = m.k + m.r.length - 1;
           if (!(G.acks.get(last) >= m.a)) G.acks.set(last, m.a);
+          // the round trip, for `?net`: from a movement beginning to the host saying it has played it
+          if (now != null && m.a > G.rttQ) {
+            G.rttQ = m.a;
+            const h = G.hist.find(e => e.q === m.a);
+            if (h && now - h.t < 5000) G.rtt = G.rtt ? G.rtt * 0.9 + (now - h.t) * 0.1 : now - h.t;
+          }
         }
       }
       const upTo = smooth && now != null && G.ready ? due(now) : Infinity;
@@ -621,6 +638,7 @@
           G.missAt = t;
           let first = Infinity;
           for (const k of G.ahead.keys()) if (k < first) first = k;
+          G.net.misses++;
           send({ t: "miss", k: G.k + 1, n: first - G.k - 1 }, false);
         }
       } else G.gapAt = 0;
@@ -629,6 +647,12 @@
         G.pending = false;
         world.me = world.players[G.pid];
         if (hooks.you) hooks.you(G.pid);
+      }
+      if (now != null) {
+        G.lastN = n;
+        if (n) G.lastPlayAt = now;
+        G.net.played.push(n);
+        if (G.net.played.length > 600) G.net.played.shift();
       }
       return n;
     };
@@ -765,6 +789,78 @@
       pose.x += e.x;
       pose.y += e.y;
       return pose;
+    };
+    /* Everybody else, through a stall: when a frame played no step (the host's next one is late), the other players are
+       drawn walking on the way they were going, for up to `COAST` s, rather than freezing; when the steps come again,
+       what they were drawn ahead by is let go over a quarter of a second, so they slow a moment and never jump back
+       (2026-12-13, Ric: "is there anyway to improve it more?"). Only drawn from, like `predict`: what it returns is how
+       far to draw each one from where the world has him, [player, dx, dy]; never more than `DRIFT` m, never into a wall. */
+    G.coast = now => {
+      const dt = G.coastAt ? Math.min(0.1, (now - G.coastAt) / 1000) : 0,
+        out = [];
+      G.coastAt = now;
+      if (!smooth || !G.ready || G.pid == null) {
+        G.drift.clear();
+        return out;
+      }
+      const on = now - G.lastPlayAt < COAST * 1000,
+        fade = Math.exp(-dt / 0.25);
+      world.players.forEach((q, i) => {
+        if (i === G.pid || !q || q.out || q.dead || q.gone || q.climb || q.squeeze || q.crawl || q.into) {
+          G.drift.delete(i);
+          return;
+        }
+        let d = G.drift.get(i);
+        if (!d || d.level !== q.level || Math.hypot(q.x - d.px, q.y - d.py) > 1)
+          G.drift.set(i, (d = { x: 0, y: 0, level: q.level, px: q.x, py: q.y, vx: 0, vy: 0 }));
+        const mx = q.x - d.px,
+          my = q.y - d.py,
+          moved = Math.hypot(mx, my);
+        d.px = q.x;
+        d.py = q.y;
+        // how he has really been moving (a man pressed into a wall is trying to go faster than he goes)
+        if (G.lastN > 0) {
+          d.vx = mx / (G.lastN * DT);
+          d.vy = my / (G.lastN * DT);
+        }
+        if (G.lastN === 0) {
+          // stalled: walked on while it is short, then held where he was drawn (letting go here would step him back)
+          if (on && (d.vx || d.vy)) {
+            const nx = d.x + d.vx * dt,
+              ny = d.y + d.vy * dt,
+              len = Math.hypot(nx, ny),
+              l = world.levels[q.level];
+            if (len <= DRIFT && (!l || !l.ray || l.ray(q.x, q.y, Math.atan2(ny, nx), len + 0.15) >= len + 0.15)) {
+              d.x = nx;
+              d.y = ny;
+            }
+          }
+        } else {
+          /* the steps came again: let go over a quarter of a second, but by less than he really moved this frame, so the
+             drawn man only slows and never steps back; one who has stopped dead is let go of as it comes */
+          const len = Math.hypot(d.x, d.y),
+            cut = moved > 0 ? Math.min(len * (1 - fade), moved * 0.7) : len * (1 - fade),
+            k = len > 0 ? (len - cut) / len : 0;
+          d.x *= k;
+          d.y *= k;
+        }
+        if (Math.abs(d.x) + Math.abs(d.y) > 1e-4) out.push([i, d.x, d.y]);
+      });
+      return out;
+    };
+    /* For `?net`: how this guest's line is doing. */
+    G.stats = () => {
+      const p = G.net.played;
+      return {
+        hold: G.delay,
+        pace: G.rate * 1000,
+        still: p.length ? p.filter(n => n === 0).length / p.length : 0,
+        rtt: G.rtt,
+        every: G.every,
+        off: G.slowUntil > 0,
+        misses: G.net.misses,
+        syncs: G.net.syncs
+      };
     };
     return G;
   }
@@ -1216,6 +1312,19 @@
     M.pump = () => (M.G ? M.G.pump(performance.now()) : 0);
     /* how a guest stands a moment ahead of the host, for drawing only (`G.predict`); `o.shadow` makes the copy */
     M.predict = () => (M.role === "guest" && M.G ? M.G.predict(performance.now(), o.shadow) : null);
+    /* how far to draw everybody else from where the world has them, through a stall (`G.coast`), for drawing only */
+    M.coast = () => (M.role === "guest" && M.G ? M.G.coast(performance.now()) : null);
+    /* `?net`: the line, as numbers. A host's own pace is measured here, over the last three seconds of steps. */
+    const paced = [];
+    M.stats = () => {
+      const now = performance.now();
+      if (M.role === "guest" && M.G) return { role: "guest", people: null, ...M.G.stats() };
+      if (M.role !== "host" || !M.H) return { role: M.role || "none" };
+      paced.push([now, M.H.k]);
+      while (paced.length > 2 && paced[0][0] < now - 3000) paced.shift();
+      const [t0, k0] = paced[0];
+      return { role: "host", people: M.H.people(), pace: now > t0 ? ((M.H.k - k0) / (now - t0)) * 1000 : 0 };
+    };
     M.people = () => (M.H ? M.H.people() : 0);
 
     /* ---- voices (sounds/voice.js, 2026-12-06): the setting-up of every pair's own audio link rides here, never the

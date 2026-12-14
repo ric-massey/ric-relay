@@ -32,6 +32,7 @@ function frame(now) {
   t0 = now;
   if (document.hidden) return;
   clock += dt;
+  netShow(dt); // `?net` (page/basics.js), up top as well as below
   // there is one world and it does not wait: it goes on behind every menu
   /* the touch buttons are looked at again four times a second, so a step that missed them (Ric's iPhone, 2026-12-03:
      in play, "Tap Pack" said, and no Pack, in Safari, Chrome and the home-screen app alike) cannot leave them hidden */
@@ -367,11 +368,23 @@ function frame(now) {
         was[f] = world.me[f];
         world.me[f] = ahead[f];
       }
+    /* and everybody else walking on through a stall in the host's steps (multi.js `coast`), put back the same way */
+    const drift = net && net.role === "guest" ? net.coast() : null;
+    if (drift)
+      for (const [i, dx, dy] of drift) {
+        world.players[i].x += dx;
+        world.players[i].y += dy;
+      }
     try {
       at = view.draw(clock, dt);
       windBar(world.me);
     } finally {
       if (ahead) for (const f in was) world.me[f] = was[f];
+      if (drift)
+        for (const [i, dx, dy] of drift) {
+          world.players[i].x -= dx;
+          world.players[i].y -= dy;
+        }
     }
   }
   if (state !== "play") return;
