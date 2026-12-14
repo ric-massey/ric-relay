@@ -270,11 +270,18 @@ function pack(reduced = true, model = null, extra = {}) {
     ok(F[0].L === 1 && F0 && [s.x / kk, s.y / kk, (s.x + s.w) / kk, (s.y + s.h) / kk].every((v, i) => Math.abs(F0.box[i] - v) < 1e-9) && F0.rows.split(';').length === F0.h, 'floor 1 is in map/floors.js, last, in the survey sheet\'s own box');
     ok(k.el.querySelector('.pp-face').src === 'map/floor-1.png' && ix.includes('.pp-map.inked .pp-pan .f { background-image: url(../map/floor-1.png); }'), 'the carried map in play shows baked floor 1 in ink');
     for (let n = 1; n <= 3; n++) { k.P.floor(n); ok(k.el.querySelector('.pp-low').src === `map/floor-${n + 1}.png`, `floor ${n + 1} displays its baked image`); } k.P.floor(0);
+    /* the lower floors' rings are the page's, from map/floors.js, and keep their size on the screen as the map zooms (Ric, 2026-12-14) */
+    { const rings = k.el.querySelector('.pp-rings'), got = () => [...rings.innerHTML.matchAll(/<g class="pp-ring (up|down)" [^>]*data-no="(\d+)"[^>]*>.*?<text[^>]*>(\d+)<\/text>/g)];
+      ok(rings.hidden && !rings.innerHTML, 'floor 1 has no lower-floor rings');
+      ok([1, 2, 3].every(n => { k.P.floor(n); const Fn = F.find(q => q.L === n), g = got(), want = [...Fn.ups.map(p => 'up' + p[2]), ...Fn.downs.map(p => 'down' + p[2])];
+        return !rings.hidden && g.length === want.length && g.every(m => m[2] === m[3]) && g.map(m => m[1] + m[2]).join() === want.join(); }), 'floors 2 to 4 draw every way up and down as a numbered ring');
+      k.P.floor(0); ok(rings.hidden, 'and turning back to floor 1 puts them away');
+      ok(pj.includes('<g class="pp-ring-k">') && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings scale against the zoom, up to 1.25 times"); }
     const hash = createHash('sha256').update(readFileSync(at('map/floors.js'))).digest('hex');
     ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
     const names = n => { const png = readFileSync(at(`map/floor-${n}.png`)); for (let i = 8; i < png.length;) { const size = png.readUInt32BE(i), type = png.toString('ascii', i + 4, i + 8), text = png.toString('latin1', i + 8, i + 8 + size); if (type === 'tEXt' && text.startsWith('map-names\0')) return JSON.parse(text.slice(10)); i += size + 12; } return null; };
     ok(names(1).includes('Rue des Catacombes') && names(1).includes("Avenue d'Enfer") && names(2).includes("RUE D'ENFER") && names(2).length === F[0].ways.length && names(3).length === 0 && names(4).length === 0, 'floors 1 and 2 have their passage names, while floors 3 and 4 stay unnamed');
-    ok([1, 2, 3, 4].every(n => readFileSync(at(`map/floor-${n}.png`)).includes(Buffer.from('map-key\0Red: up | Blue: down; numbered rings'))), 'every baked floor uses the red-up, blue-down key and numbered rings');
+    ok([1, 2, 3, 4].every(n => readFileSync(at(`map/floor-${n}.png`)).includes(Buffer.from('map-key\0Red: up | Blue: down; numbered rings drawn by the page'))), 'every baked floor carries the red-up, blue-down key, and its rings are left to the page');
     ok(pj.includes('alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div>'), 'one crease layer sits above every floor image, outside the first-floor-only unfolding layer');
     ok(!pj.includes('function drawLow(') && !pj.includes('toDataURL(') && ix.includes('.pp-map.flat .pp-folds { display: none; }'), 'opening or switching maps does not rasterise tunnels or retain the eight folding faces on screen'); }
   /* no floor buttons: the four floors are sheets folded together, turned by a tap on the right or left half (Ric, 2026-12-03) */

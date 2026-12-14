@@ -566,7 +566,7 @@
         <div class="pp-marks" hidden><p>Chalk: which mark? Then <span class="pp-key">press <b>Q</b></span><span class="pp-tap">tap <b>Chalk</b></span> facing a wall or the floor.</p><div>${["arrow", "cross", "circle", "tally"].map(m => `<button data-m="${m}">${{ arrow: "Arrow", cross: "Cross", circle: "Circle", tally: "Tally" }[m]}</button>`).join("")}</div></div>
         </div></div>
       <div class="pp-map" hidden><div class="pp-hold"><div class="pp-sheet"><div class="pp-stack" aria-hidden="true">${[0, 1, 2].map(() => "<i></i>").join("")}</div><div class="pp-rise"><img class="pp-face" src="map/sheet.jpg" alt="Floor 1 map" draggable="false"><div class="pp-folds">${folds()}</div><div class="pp-ways"></div><svg class="pp-downs" viewBox="0 0 1290 930" role="img" aria-label="Floor 1 connections to Floor 2, marked by plain blue rings"></svg>
-        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><img class="pp-low" width="2580" height="1860" alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
+        <svg class="pp-mark" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-13 -13L13 13M13 -13L-13 13"/><path class="dir" d="M0 0L25 0M25 0L17 -6M25 0L17 6"/></svg><div class="pp-inn" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/></svg><span>Innocents, 1786</span></div></div><img class="pp-low" width="2580" height="1860" alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div><div class="pp-rings" hidden></div><div class="pp-lay"></div><svg class="pp-ink" viewBox="0 0 1290 930" aria-hidden="true"></svg></div></div>
         <button class="pp-turn back" aria-label="The floor before"></button><button class="pp-turn next" aria-label="The next floor"></button>
         <div class="pp-pen" role="toolbar" aria-label="Mark the map"><button class="pp-pen-go" data-pen="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4"/></svg><span>Mark the map</span></button><span class="pp-pen-set"><button data-pen="pencil" aria-pressed="true">Pencil</button><button data-pen="red" aria-pressed="false">Red</button><button data-pen="rub" aria-pressed="false">Rub out</button><button data-pen="undo">Undo</button><button data-pen="off" class="pp-pen-done">Done</button></span></div></div>
       <div class="pp-nb" hidden></div><div class="pp-gd" hidden></div>
@@ -660,7 +660,7 @@
       .map(s => {
         const [x, y] = onSheet(s.x * world.scale, s.y * world.scale),
           n = shaftNo.get(s);
-        return `<g data-down="${s.id}" transform="translate(${x} ${y})" data-no="${n}"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} ${n} to Floor 2</title><circle class="pp-down-halo" r="13"/><circle class="pp-down-ring" r="11"/><text class="pp-down-no" text-anchor="middle" dy=".36em">${n}</text></g>`;
+        return `<g data-down="${s.id}" transform="translate(${x} ${y})" data-no="${n}"><title>${s.id === "ramp" ? "Sloping descent" : "Shaft"} ${n} to Floor 2</title><g class="pp-ring-k"><circle class="pp-down-halo" r="13"/><circle class="pp-down-ring" r="11"/><text class="pp-down-no" text-anchor="middle" dy=".36em">${n}</text></g></g>`;
       })
       .join(
         ""
@@ -750,6 +750,10 @@
     const place = () => {
       paper.style.transform = `translate(${x}px,${y}px) scale(${z})`;
       paper.style.setProperty("--k", 1 / Math.pow(z, 0.8));
+      /* The shafts' rings keep about their size on the screen as the map zooms (Ric, 2026-12-14: they "block a bit of the
+         map ... have it change as you zoom out and in"): zoomed in they cover less and less of the tunnels, zoomed out
+         they grow, but no more than 1.25 times, where floor 2's closest pair (25 px apart) would start to touch. */
+      paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));
     };
     function keepIn() {
       const m = 120;
@@ -931,7 +935,7 @@
     /* ---- the other floors (KINGS-CROWN.md; Ric, 2026-12-03: "everyone will have access to all the maps off rip. but
        they only show entrences and exits they do not show where you are except for on floor 1") ----
        All four are baked PNGs (tools/build-map-images.py, Ric, 2026-12-04), fitted into the same 1290 by 930 the sheet takes, so they are dragged
-       and zoomed as it is: the tunnels in ink, the shafts up as red rings and down as plain blue rings, and on floor 2 the
+       and zoomed as it is: the tunnels in ink (the shafts' rings, up red and down blue, are the page's: `ringsLow`), and on floor 2 the
        inspectors' passages with the streets they run under. Never where you are. On floor 3, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
     const FLOORS = root.CATACOMBS_FLOORS || [],
@@ -961,6 +965,20 @@
       face.src = on && F0 ? "map/floor-1.png" : "map/sheet.jpg";
       map.classList.toggle("inked", !!(on && F0));
     }
+    /* The lower floors' rings are drawn here, not baked into their pictures (2026-12-14), so they can keep their size on
+       the screen as the map zooms (`--kr` in `place`). From map/floors.js: each holds its way's number, the same on the
+       sheet above and below (build-floors.mjs, `no`). */
+    const lowRings = $(".pp-rings");
+    function ringsLow(F) {
+      lowRings.hidden = !F;
+      if (!F) return (lowRings.innerHTML = "");
+      const ring = (p, up) => {
+        const [a, b] = toSheet(F, p[0], p[1]);
+        return `<g class="pp-ring ${up ? "up" : "down"}" transform="translate(${a} ${b})" data-no="${p[2]}"><title>${up ? "Up" : "Down"}: way ${p[2]} to Floor ${F.L + (up ? 0 : 2)}</title><g class="pp-ring-k"><circle r="10"/><text text-anchor="middle" dy=".36em">${p[2]}</text></g></g>`;
+      };
+      /* a div holds the svg because an svg element does not take .hidden (2026-12-14: the rings never showed) */
+      lowRings.innerHTML = `<svg viewBox="0 0 1290 930" role="img" aria-label="Ways up and down: red up, blue down">${(F.ups || []).map(p => ring(p, true)).join("") + (F.downs || []).map(p => ring(p, false)).join("")}</svg>`;
+    }
     function showFloor(n, quiet) {
       floor = n;
       const F = FLOORS.find(q => q.L === n);
@@ -977,6 +995,7 @@
       });
       low.hidden = !floor;
       downsMap.hidden = !!floor;
+      ringsLow(F && floor ? F : null);
       rise.style.visibility = floor ? "hidden" : "";
       $(".pp-ways").style.visibility = floor ? "hidden" : "";
       if (floor) {
@@ -2377,13 +2396,15 @@
           const a = (k / 40) * 6.283 * 1.15,
             rr = 26 + 6 * Math.sin(k * 1.7);
           pts.push([x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr * 0.8]);
-        } // a ring round somewhere
+        }
+      // a ring round somewhere
       else if (kind === 1) {
         pts.push([x0 - 22, y0 - 22], [x0 + 22, y0 + 22], null, [x0 + 22, y0 - 22], [x0 - 22, y0 + 22]);
       } // an X
       else if (kind === 2)
         for (let k = 0; k < 14; k++)
-          pts.push([x0 + k * 14 + (rnd() - 0.5) * 6, y0 + Math.sin(k * 1.3) * 8 + (rnd() - 0.5) * 6]); // a line that goes nowhere
+          pts.push([x0 + k * 14 + (rnd() - 0.5) * 6, y0 + Math.sin(k * 1.3) * 8 + (rnd() - 0.5) * 6]);
+      // a line that goes nowhere
       else for (let k = 0; k < 30; k++) pts.push([x0 + (rnd() - 0.5) * 60, y0 + (rnd() - 0.5) * 40]); // scratched over
       let i = 0;
       const draw = () => {

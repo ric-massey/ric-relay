@@ -3189,6 +3189,42 @@ body.uptalk #tv {
   opacity: 0;
   transition: none;
 }
+/* Every floor's rings keep about their size on the screen as the map zooms (`--kr`, set with the zoom in papers.js). */
+.pp-ring-k {
+  transform: scale(var(--kr, 1));
+}
+.pp-rings,
+.pp-rings svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1290px;
+  height: 930px;
+  overflow: visible;
+  pointer-events: none;
+}
+.pp-ring circle {
+  fill: #efe5c8;
+  stroke-width: 2;
+}
+.pp-ring.up circle {
+  stroke: #5f1812;
+}
+.pp-ring.down circle {
+  stroke: #1e3a5a;
+}
+.pp-ring text {
+  font:
+    12px "Jacques Francois",
+    Georgia,
+    serif;
+}
+.pp-ring.up text {
+  fill: #5f1812;
+}
+.pp-ring.down text {
+  fill: #1e3a5a;
+}
 .pp-down-halo {
   fill: #efe5c8;
   opacity: 0.9;

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "map/floors.js"
 PW, PH, K = 1290, 930, 2
 FONT = ROOT / "fonts/JacquesFrancois-Regular.ttf"
-RING = 10  # a shaft's ring, in paper pixels: room for two figures, and floor 2's closest pair (25 px apart) still apart
+RING = 10  # a shaft's ring as the page draws it, in paper pixels, which names keep clear of: room for two figures, and floor 2's closest pair (25 px apart) still apart
 
 # Names read from the shipped 1859 survey, in that image's 2150 x 1550 pixels.
 # These are drawing positions, not geographic coordinates. Keep floors 3 and 4
@@ -117,14 +117,9 @@ def render(floor, digest):
     shafts = [point(p) for p in floor["ups"] + floor["downs"]]
     reach = (RING + 3) * K
     drawn_names = paint_names(image, names, [(x - reach, y - reach, x + reach, y + reach) for x, y in shafts])
-    # Each ring holds its way's number, the same on the sheet above and below (build-floors.mjs, `no`;
-    # Ric, 2026-12-09: "Inside the rings"). A paper-coloured middle keeps the number off the ink.
-    number = ImageFont.truetype(str(FONT), 12 * K)
-    for name, color in [("ups", "#5f1812"), ("downs", "#1e3a5a")]:
-        for p in floor[name]:
-            x, y = point(p)
-            draw.ellipse((x - RING * K, y - RING * K, x + RING * K, y + RING * K), fill="#efe5c8", outline=color, width=2 * K)
-            draw.text((x, y + .5 * K), str(p[2]), font=number, fill=color, anchor="mm")
+    # The shafts' numbered rings are not baked here since 2026-12-14: the page draws them (ringsLow in
+    # draw/papers.js) so they keep their size on the screen as the map zooms (Ric: they "block a bit of
+    # the map ... have it change as you zoom out and in"). The names above still keep clear of them.
     draw.text((18 * K, 26 * K), f"Floor {floor['L'] + 1}",
               font=ImageFont.truetype(str(FONT), 15 * K), fill="#3a2c1e", anchor="ls")
     legend_font = ImageFont.truetype(str(FONT), 14 * K)
@@ -136,7 +131,7 @@ def render(floor, digest):
     info.add_text("floors-sha256", digest)
     info.add_text("floor", str(floor["L"] + 1))
     info.add_text("map-names", json.dumps(drawn_names, ensure_ascii=True))
-    info.add_text("map-key", "Red: up | Blue: down; numbered rings")
+    info.add_text("map-key", "Red: up | Blue: down; numbered rings drawn by the page")
     out = io.BytesIO()
     image.quantize(colors=128).save(out, format="PNG", optimize=True, pnginfo=info)
     return out.getvalue()
