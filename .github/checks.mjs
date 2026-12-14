@@ -83,6 +83,7 @@ const SUITES = [
   ['catacombs multiplayer: the same maths on a computer and a phone (no engine trig, no **, no sorting by dice)', ['catacombs/test/dmath.test.mjs']],
   ['catacombs: the ground dug in a worker is the ground the game digs, and changes nothing', ['catacombs/test/digger.test.mjs']],
   ['catacombs multiplayer: a host and two guests keep one world', ['catacombs/test/multi.test.mjs']],
+  ['catacombs multiplayer on a weak line (5G): steps played out evenly, missing ones asked for again, a slow phone still draws itself ahead', ['catacombs/test/weak-line.test.mjs']],
   ['catacombs prizes on an account: a real win replays, every made-up one is refused', ['catacombs/test/proof.test.mjs']],
   ["catacombs: the King's Crown is Ric's ornate crown everywhere, baked from the mockup's", ['catacombs/test/crown-art.test.mjs']],
   ["catacombs: signing in, making a ricmassey.com account, a forgotten password, an email's link back", ['catacombs/test/signin.test.mjs']],

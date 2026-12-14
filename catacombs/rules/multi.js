@@ -42,14 +42,29 @@
      on the reliable channel before the guest asks for the world again. */
   const SPARE = 10,
     ROOM = 1100,
-    GAP = 3000;
-  /* A guest sees itself walk and look at once, not a round trip later: `AHEAD` is the most steps (a quarter of a
-     second) it plays its own movement ahead of the host, on a copy of the world that is drawn from and never sent. */
+    GAP = 5000;
+  /* A weak line (2026-12-13, Ric: "my brother lags in catacombs ... he was lagging with 5g"). Three things for it:
+     - Smoothing: a guest on mobile data gets the host's steps in bursts, and played as they came everybody else jerked
+       and skipped. So a page's guest (`smooth`) holds them back a little and plays them out evenly: `HOLD` is the most it
+       ever holds (ms), and how much it does hold is measured from how unevenly the steps have been arriving over the
+       last `JITTER` ms, taking the `LATE` share of them in time (`G.delay`). On an even line it holds nearly nothing.
+     - A missing step is asked for again on the fast channel (`miss`), `MISS` ms after it is first found missing and
+       every `MISS` ms after, rather than waiting on the reliable channel's resend; the host keeps `PAST` steps to answer
+       from. Only after `GAP` ms of that does the guest ask for the whole world, which on a weak line is a long freeze.
+     - Seeing yourself ahead costs a phone less: see `predict`. */
+  const HOLD = 300,
+    JITTER = 3000,
+    LATE = 0.95,
+    MISS = 120,
+    PAST = 1200;
+  /* A guest sees itself walk and look at once, not a round trip later: `AHEAD` is the most steps (half a second: the
+     round trip on mobile data plus the smoothing's hold) it plays its own movement ahead of the host, on a copy of the
+     world that is drawn from and never sent. */
   /* Taking over a server whose host went: how long (steps) a new link may take to say who it was, and how long (steps)
      the old server's players are waited for before they are counted gone. */
   const HELLO = 3 * 120,
     WAIT = 60 * 120;
-  const AHEAD = 30,
+  const AHEAD = 60,
     POSE = [
       "x",
       "y",
@@ -205,7 +220,19 @@
      over") goes on from the step its world had reached, so the steps, the fingerprints and an account's proof of a prize
      (rules/proof.js) run on unbroken across the change of host. */
   function host(world, DO, send, hooks = {}, start = 0) {
-    const H = { k: start, links: new Set(), queue: [], inputs: [], recs: [], recent: [], expect: null, expectUntil: 0 };
+    /* `past`: the last PAST steps' records, the first of them step `pastK`, to send a guest one it is missing (`miss`) */
+    const H = {
+      k: start,
+      links: new Set(),
+      queue: [],
+      inputs: [],
+      recs: [],
+      recent: [],
+      past: [],
+      pastK: start + 1,
+      expect: null,
+      expectUntil: 0
+    };
     /* `link` is whatever the wire calls one person; `send(link, msg, reliable)` gets it there.
        Taking over (2026-12-11), the players of the old server are waited for (`expect`, their player numbers): each new
        link waits a moment (`HELLO` steps) for its "hi", which says which of them it was, and is given that player back,
@@ -250,6 +277,7 @@
       )
         H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
       else if (m.t === "sync") link.want = true;
+      else if (m.t === "miss" && Number.isInteger(m.k) && Number.isInteger(m.n)) H.missing(link, m.k, m.n);
       else if (m.t === "hi" && link.waiting != null) {
         link.waiting = null;
         if (
@@ -306,6 +334,11 @@
       if (hooks.played) hooks.played(H.k, rec[0], ins, rec.length > 2 ? rec[2] : null, s);
       H.recent.push(rec);
       if (H.recent.length > SPARE) H.recent.shift();
+      H.past.push(rec);
+      if (H.past.length > PAST) {
+        H.past.shift();
+        H.pastK++;
+      }
       // which of each guest's movements this step was played with, so the guest knows what is still only its own
       for (const l of H.links) l.used = l.q;
       for (const [f, r] of done) f(r);
@@ -364,6 +397,27 @@
         }
       }
     };
+    /* A guest is missing steps `k` on (`n` of them, at most two seconds' worth a time): they go again on the fast channel,
+       in pieces that each fit in a packet and each carry their movement in full. Without `a`, which would say the guest's
+       movement was played sooner than it was. Asked at most every 60 ms a guest, so a guest cannot make it a firehose. */
+    H.missing = (l, k, n, now = Date.now()) => {
+      if (l.from == null || now - (l.missAt || 0) < 60) return;
+      l.missAt = now;
+      const from = Math.max(k, l.from + 1, H.pastK),
+        to = Math.min(k + Math.min(n, 240), H.k + 1);
+      let i = from;
+      while (i < to) {
+        let m = Math.min(40, to - i),
+          r;
+        while (
+          ((r = records(H.past.slice(i - H.pastK, i - H.pastK + m), i, l.from)),
+          m > 1 && JSON.stringify(r).length > ROOM)
+        )
+          m = Math.ceil(m / 2);
+        if (r.length) send(l, { t: "f", k: i, r }, false);
+        i += m;
+      }
+    };
     H.people = () => 1 + [...H.links].filter(l => l.pid != null).length;
     /* Taking over: `pids` are the old server's other players, waited for (`expect`); `old` the host who went, who leaves
        at once, as a lost connection does (the crown he led passes on: crown.js `out`). */
@@ -380,9 +434,14 @@
   }
 
   /* ---- a guest: plays the host's steps ---- */
-  function guest(world, DO, send, hooks = {}) {
+  /* `opts.smooth`: play the host's steps out evenly rather than as they come (the page's guests; the tests' guests play
+     them at once unless they ask). */
+  function guest(world, DO, send, hooks = {}, opts = {}) {
     /* `ahead`: steps that came before the one wanted next (the fast channel's copies are not in order), by step, with
-       their movement written out in full; `gapAt` when the next one was first found missing. */
+       their movement written out in full; `gapAt` when the next one was first found missing, `missAt` when it was last
+       asked for. The smoothing: `newest` the newest step heard of, `late` when each newest one came, against the step
+       it was, `delay` how long they are held, `play` the step the playing has got to (with a fraction). `mine`: our own
+       movements, acknowledged or not, by when they began, for the copy drawn ahead. */
     const G = {
       k: -1,
       ready: false,
@@ -402,8 +461,18 @@
       acks: new Map(),
       shadow: null,
       cost: 0,
-      slowUntil: 0
+      slowUntil: 0,
+      missAt: 0,
+      newest: -1,
+      late: [],
+      delay: 0,
+      play: null,
+      playAt: 0,
+      mine: [],
+      anchor: null,
+      every: 0
     };
+    const smooth = !!opts.smooth;
     G.receive = m => {
       if (!m) return;
       if (m.t === "w") {
@@ -417,6 +486,8 @@
           G.ahead.clear();
           G.ins = null;
           G.gapAt = 0;
+          G.play = null;
+          G.anchor = null;
           if (G.pid != null) world.me = world.players[G.pid];
           if (hooks.loaded) hooks.loaded(m.k);
         }
@@ -437,7 +508,31 @@
       G.ahead.clear();
       G.ins = null;
       G.gapAt = 0;
+      G.play = null;
+      G.anchor = null;
       send({ t: "sync" }, true);
+    };
+    /* How far the playing may go by `now` (smoothing): the steps are held back by `delay`, measured from when they have
+       been arriving, and the playing runs at the world's own pace, pulled gently toward that rather than jumping, so a
+       burst is spread out and a late step does not stop the world dead and then rush it. Half a second out, it jumps. */
+    const due = now => {
+      const cut = now - JITTER;
+      while (G.late.length && G.late[0][0] < cut) G.late.shift();
+      if (!G.late.length) return Infinity;
+      let base = Infinity;
+      for (const [, v] of G.late) if (v < base) base = v;
+      const spread = G.late.map(([, v]) => v - base).sort((a, b) => a - b),
+        want = Math.min(HOLD, spread[Math.min(spread.length - 1, Math.floor(spread.length * LATE))] + 4);
+      // held longer at once when the line gets worse, and let go slowly when it is better
+      G.delay = want > G.delay ? want : G.delay + (want - G.delay) * 0.02;
+      const target = (now - base - G.delay) / (DT * 1000);
+      if (G.play == null || Math.abs(target - G.play) > 60) G.play = target;
+      else {
+        G.play += (now - G.playAt) / (DT * 1000);
+        G.play += (target - G.play) * 0.05;
+      }
+      G.playAt = now;
+      return G.play;
     };
     /* Play every step that has come in, from either channel, in order. Returns how many. */
     G.pump = now => {
@@ -452,12 +547,19 @@
           if (k <= G.k || G.ahead.has(k) || !ins) continue;
           G.ahead.set(k, [c, ins, h]);
         }
+        // when the newest step was first heard of: how unevenly they come is what the smoothing holds back for
+        const last = m.k + m.r.length - 1;
+        if (now != null && last > G.newest) {
+          G.newest = last;
+          G.late.push([now, now - last * DT * 1000]);
+        }
         if (Number.isInteger(m.a)) {
           const last = m.k + m.r.length - 1;
           if (!(G.acks.get(last) >= m.a)) G.acks.set(last, m.a);
         }
       }
-      while (G.ready && G.ahead.has(G.k + 1)) {
+      const upTo = smooth && now != null && G.ready ? due(now) : Infinity;
+      while (G.ready && G.ahead.has(G.k + 1) && G.k + 1 <= upTo) {
         const k = G.k + 1,
           [c, ins, h] = G.ahead.get(k);
         G.ahead.delete(k);
@@ -473,17 +575,26 @@
         }
         if (hooks.played) hooks.played(k, c, ins, h == null ? null : h, s);
       }
+      // stopped short by a step not here yet: the playing waits for it rather than running on, so it is not then rushed
+      if (upTo !== Infinity && G.play > G.k + 1) G.play = G.k + 1;
       // which of our movements the host has played, as of the steps played here
       for (const [k, a] of G.acks)
         if (k <= G.k) {
           if (a > G.acked) G.acked = a;
           G.acks.delete(k);
         }
-      // a step that never comes, on either channel, is asked for the hard way
-      if (G.ready && G.ahead.size) {
+      /* A step missing with later ones here: asked for again on the fast channel, and only after GAP of that, the whole
+         world. (Later steps held back by the smoothing are not a gap.) */
+      if (G.ready && G.ahead.size && !G.ahead.has(G.k + 1)) {
         const t = now == null ? Date.now() : now;
         if (!G.gapAt) G.gapAt = t;
         else if (t - G.gapAt > GAP) resync();
+        else if (t - G.gapAt >= MISS && t - G.missAt >= MISS) {
+          G.missAt = t;
+          let first = Infinity;
+          for (const k of G.ahead.keys()) if (k < first) first = k;
+          send({ t: "miss", k: G.k + 1, n: first - G.k - 1 }, false);
+        }
       } else G.gapAt = 0;
       // told who we are once the step that made us has been played here
       if (G.pending && G.ready && world.players[G.pid]) {
@@ -508,6 +619,8 @@
         G.q++;
         G.hist.push({ q: G.q, t: now, a });
         if (G.hist.length > 400) G.hist.shift();
+        G.mine.push({ t: now, a });
+        if (G.mine.length > 400) G.mine.shift();
       }
       if (j !== G.sent || now - G.sentAt > 50) {
         G.sent = j;
@@ -518,14 +631,29 @@
     /* Where we are about to be: the world as the host last said, on a copy, played on with our own movements the host
        has not played yet, for as long as each was held, and everybody else's as they last were. Only drawn from: what it
        returns is how we stand (POSE), or null when there is nothing to show ahead of the host, or a copy cannot be had.
-       `make` gives a world to play it on. A copy that costs too much stops for a while, and the old lag comes back. */
+       `make` gives a world to play it on.
+       Cheap enough for a phone (2026-12-13): it used to make the copy afresh from the host's word and play it all the
+       way ahead every frame, up to 30 steps of the whole world each time, and a phone that could not afford that gave
+       up for ten seconds at a time, bringing the round trip back to its own walking. Now the copy is made afresh
+       (`anchor`) only when the host's word has moved on and `every` ms have passed, and in between it is only played
+       on by the frame's own steps. `every` is set by what making it costs here: every frame on a computer, up to five
+       times a second on a slow phone. Only if even the frames' own steps cost too much does it stop for a while. */
+    const mineAt = ts => {
+      for (let i = G.mine.length - 1; i >= 0; i--) if (G.mine[i].t <= ts) return G.mine[i].a;
+      return G.hist[0].a;
+    };
     G.predict = (now, make) => {
       while (G.hist.length && G.hist[0].q <= G.acked) G.hist.shift();
       const me = G.ready && G.pid != null && world.players[G.pid];
-      if (!me || !G.ins || !G.hist.length || now < G.slowUntil || me.out || me.dead) return null;
-      const t0 = G.hist[0].t,
-        steps = Math.min(AHEAD, Math.floor((now - t0) / 1000 / DT));
-      if (steps < 1) return null;
+      if (!me || !G.ins || !G.hist.length || now < G.slowUntil || me.out || me.dead) {
+        G.anchor = null;
+        return null;
+      }
+      const t0 = G.hist[0].t;
+      if (Math.floor((now - t0) / 1000 / DT) < 1) {
+        G.anchor = null;
+        return null;
+      }
       const clock = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
       try {
         if (!G.shadow) {
@@ -538,28 +666,39 @@
         G.slowUntil = now + 10000;
         return null;
       } // making the copy is not counted against it
-      const began = clock();
+      const fresh = !G.anchor || (G.anchor.k !== G.k && now - G.anchor.at >= G.every),
+        began = clock();
       try {
-        G.shadow.load(world.save());
-        let h = 0;
-        for (let s = 0; s < steps; s++) {
-          const ts = t0 + s * DT * 1000;
-          while (h + 1 < G.hist.length && G.hist[h + 1].t <= ts) h++;
+        if (fresh) {
+          G.shadow.load(world.save());
+          G.anchor = { k: G.k, t0, at: now, done: 0 };
+        }
+        const A = G.anchor,
+          // never more than AHEAD steps past the host's word as it stands here now
+          want = Math.min(G.k - A.k + AHEAD, Math.floor((now - A.t0) / 1000 / DT));
+        for (; A.done < want; A.done++) {
           const ins = G.ins.slice();
           while (ins.length < world.players.length) ins.push(IDLE);
-          ins[G.pid] = G.hist[h].a;
+          ins[G.pid] = mineAt(A.t0 + A.done * DT * 1000);
           step(G.shadow, null, [], ins);
         }
       } catch (e) {
         G.shadow = null;
+        G.anchor = null;
         G.slowUntil = now + 10000;
         return null;
       }
       const cost = clock() - began;
-      G.cost = G.cost * 0.9 + cost * 0.1;
-      if (G.cost > 8) {
-        G.slowUntil = now + 10000;
-        G.cost = 0;
+      if (fresh) {
+        G.cost = G.cost * 0.8 + cost * 0.2;
+        G.every = Math.min(200, G.cost * 8);
+      } else {
+        G.inc = (G.inc || 0) * 0.9 + cost * 0.1;
+        if (G.inc > 8) {
+          G.slowUntil = now + 10000;
+          G.inc = 0;
+          G.anchor = null;
+        }
       }
       const q = G.shadow.players[G.pid];
       // through a shaft, a squeeze or a fall: the host's word for it, not a guess
@@ -572,10 +711,31 @@
         !!q.squeeze !== !!me.squeeze ||
         !!q.crawl !== !!me.crawl ||
         !!q.into !== !!me.into
-      )
+      ) {
+        G.anchor = null;
         return null;
+      }
       const pose = {};
       for (const f of POSE) pose[f] = q[f];
+      /* Made afresh, the copy can stand a few centimetres from where the last one had him (the host played his movements
+         a little sooner or later than he made them). That difference is not shown as a jump: it is carried (`err`) and
+         let go over a tenth of a second. Past half a metre it is a real difference, and shown as one. */
+      const L = G.lastPose,
+        e = G.err || (G.err = { x: 0, y: 0 });
+      if (L && fresh && L.level === q.level) {
+        const dx = L.x + e.x - q.x,
+          dy = L.y + e.y - q.y;
+        if (Math.hypot(dx, dy) < 0.5) {
+          e.x = dx;
+          e.y = dy;
+        } else e.x = e.y = 0;
+      }
+      const fade = L ? Math.exp(-Math.max(0, now - L.at) / 100) : 0;
+      e.x *= fade;
+      e.y *= fade;
+      G.lastPose = { x: q.x, y: q.y, level: q.level, at: now };
+      pose.x += e.x;
+      pose.y += e.y;
       return pose;
     };
     return G;
@@ -801,15 +961,21 @@
         await iceReady();
         const w = o.world();
         const acct = account(s.id, s.prize || "crown", (n, a) => M.G && M.G.act(n, a));
-        M.G = guest(w, o.DO, (m, rel) => N.guest.send(m, rel), {
-          you: pid => {
-            o.joined(pid);
-            if (acct.you) acct.you();
+        M.G = guest(
+          w,
+          o.DO,
+          (m, rel) => N.guest.send(m, rel),
+          {
+            you: pid => {
+              o.joined(pid);
+              if (acct.you) acct.you();
+            },
+            drift: () => {},
+            played: acct.played,
+            loaded: acct.loaded
           },
-          drift: () => {},
-          played: acct.played,
-          loaded: acct.loaded
-        });
+          { smooth: true }
+        ); // played out evenly: see HOLD
         M.role = "guest";
         const offer = await N.guest.offer({
           onOpen: () => {

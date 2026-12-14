@@ -82,6 +82,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   and **everything the rules change must be in `core.js`/`mobs.js` `save`/`load`**
   (`test/save.test.mjs`, `test/multi.test.mjs`). A guest's `predict` copy is drawn ahead; **never move
   a guest's real world from the prediction.**
+- **A weak line** (2026-12-13, Ric's brother on 5G; README, "A weak line"): a page's guest plays the host's steps out
+  evenly (`smooth`, held up to `HOLD`), asks for a missing one again on the fast channel (`miss`) before the whole world,
+  and makes its drawn-ahead copy afresh only as often as this device can afford (`every`). Tests' guests play steps at
+  once unless they ask for `smooth`. The relay needs the TURN key on the `kondrite-rooms` Worker; without it `/ice` is empty.
 - **Accounts are optional, and no browser writes a prize** (Ric, 2026-12-10; `docs/ACCOUNTS.md`). The site account,
   signed into on the game's own page (the title's fourth scrap "Sign in", or your name; Settings' Account row opens it too;
   `docs/ACCOUNTS.md` "Signing in", Ric 2026-12-11), no approval. **Every page of it says it is a ricmassey.com account**

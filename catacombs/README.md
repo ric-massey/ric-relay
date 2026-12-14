@@ -174,6 +174,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/walk.test.mjs` | the rules: `node catacombs/test/walk.test.mjs`, about 23 minutes in the full parallel check run on Ric's desktop, measured 2026-12-03 (the older three-and-a-half-minute figure is superseded) |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
+| `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. Seconds |
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |
@@ -1833,7 +1834,7 @@ the server thats available". So:
     not the moment one is out of order.
   - A guest's own walking and light waited for the trip to the host and back. Now its movements are numbered (`q`), the
     host says which one each step was played with (`a`), and the page draws the guest where it is about to be:
-    `predict` plays the movements the host has not played yet, up to a quarter of a second, on a second copy of the
+    `predict` plays the movements the host has not played yet, up to a quarter of a second (half since 2026-12-13), on a second copy of the
     world (`shadow`) that is never sent, and the page puts that pose (`POSE`) on its player only while drawing. The
     shared world is untouched, so lockstep, saves and fingerprints are exactly as before. Through a shaft, a squeeze, a
     crawl or a death the host's word is drawn instead of a guess; a copy that costs over 8 ms a frame stops for ten
@@ -1841,6 +1842,32 @@ the server thats available". So:
   - Still a round trip: swinging, searching and every other action, and everybody else's movement, which the guest
     sees as the host last said. `test/multi.test.mjs` holds a guest on a line whose reliable channel stalls for half a
     second at a time, and the walking ahead.
+- **A weak line: 5G and the like** (2026-12-13, Ric: "my brother lags in catacombs because his internet is ok. he was
+  lagging with 5g ... make it so the connection is easier to keep?", then "Build all four"). Four things, all in
+  `rules/multi.js` but the first:
+  - **The relay.** A phone on mobile data often cannot be reached directly, and changing masts can break a direct link.
+    `kondrite/net.js` falls back to a TURN relay when the room service hands one out (`/ice`), and the service mints
+    one from a Cloudflare TURN key. Until that key is set on the `kondrite-rooms` Worker (`TURN_KEY_ID` and `TURN_TOKEN`,
+    both as secrets; `kondrite/README.md` has how), `/ice` gives an empty list and such a player cannot connect at all.
+  - **Played out evenly.** Mobile data brings the host's steps in bursts; played as they came, everybody else stood
+    still a frame and then jumped, on nearly half the frames on a pretend 5G line. A page's guest (`smooth`) now holds
+    them back a little and plays them at the world's own pace: how long is measured from how unevenly they have been
+    arriving over the last three seconds (`JITTER`, the slowest 5% let go, `LATE`), never past 300 ms (`HOLD`), held
+    longer at once when the line gets worse and let go slowly. On an even line that is about a frame or two. Your own
+    walking and light are still drawn ahead at once (below), so only everybody else is the hold later.
+  - **A missing step is asked for again on the fast channel** (`miss`, after `MISS` ms and every `MISS` after), from the
+    last ten seconds the host keeps (`PAST`), rather than waiting on the reliable channel's resend behind a jam. The
+    whole world is asked for only after five seconds of that (`GAP`); on a weak line it was a long freeze.
+  - **Drawn ahead, for less.** `predict` made its copy afresh and played up to 30 steps of the whole world every frame;
+    a phone that could not afford it gave up for ten seconds, and its own walking waited on the round trip again. Now
+    the copy is made afresh (`anchor`) only when the host's word has moved on and `every` ms have passed, set from what
+    it costs here (each frame on a computer, up to five times a second on a slow phone), and in between it is played
+    on by the frame's own steps. The few centimetres a fresh copy can disagree with the last are let go over a tenth
+    of a second (`err`) rather than shown as a jump. `AHEAD` is half a second now, for the round trip on mobile data
+    plus the hold. It still stops for ten seconds if even the frames' own steps cost over 8 ms.
+  `test/weak-line.test.mjs` plays a host and guests over a pretend mobile line (40 ms and up, now and then a quarter of
+  a second more, the fast channel losing some, the reliable one resending and, in one run, stuck 1.5 s in every 8) and
+  holds all three, and every guest ending exactly as the host.
 - **A server made on a computer works on a phone** (2026-12-04, Ric: "is there anyway to make it so servers made by a pc
   work on mobile too?"). Everybody runs the world on their own device, so every device has to work it out to the same
   bit. + − × ÷ and √ come out the same everywhere; `Math.sin`, `cos`, `atan2`, `exp`, `pow`, `hypot` and `**` do not:
