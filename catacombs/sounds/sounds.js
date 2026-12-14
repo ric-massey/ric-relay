@@ -638,7 +638,8 @@
     wispturns: "wisp-turns",
     glimpse: "thing-flees",
     optouch: "operator-touch",
-    in: "manhole",
+    // going `in` plays nothing: the manhole cover's 3 s scrape was the sliding sound on the way down (Ric, 2026-12-13:
+    // "remove it please"); the rungs are the descent. `manhole` stays in the listening room.
     click: "gun-empty",
     felled: "knocked-down",
     up: "get-up"

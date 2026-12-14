@@ -138,7 +138,7 @@ picked it only needs its file; no wiring.
 | `throw` | 1 s | Throwing a small object hard, quick whoosh of an arm and cloth | `threw` / `thrown` |
 | `knocked-down` | 1.5 s | A man knocked off his feet onto a stone floor, heavy fall, breath knocked out, gear rattling | `struck` |
 | `get-up` | 2 s | A man getting up off a stone floor, grunt, boots scraping, gear settling | `up` |
-| `manhole` | 3 s | A heavy cast-iron manhole cover dragged aside on a street at night, iron grinding on stone | going `in` / coming `out` |
+| `manhole` | 3 s | A heavy cast-iron manhole cover dragged aside on a street at night, iron grinding on stone | not played since 2026-12-13 (Ric: the sliding sound going in; the rungs are the descent); kept for the listening room |
 | `mare-comes` | 3 s | Something unseen settling in the dark, a low creak and a slow exhale very close, no voice | `marecomes` |
 | `mare-off` | 2 s | A weight lifting off, a sharp gasp for air, no words | `mareoff` / `mareran` |
 | `wisp-turns` | 2 s | A faint floating light turning toward you, a soft rising airy whisper and a glassy shimmer, eerie | `wispturns` |

@@ -2058,7 +2058,9 @@ are kept and listed so any one can go back.
   sinny's two takes (S181/182); the map folds on its visual clock (.20/.50/.80/1.18 s) and books on their lift and
   page; also first aid, searching by material, pickups, throwing, combat, oil and lanterns. The chest keeps its cue
   until Ric picks from the 51 numbered door/key candidates.
-- **Ambience**: quiet room tone, creature water movement and shaft air, leaving room for silence. The final hall rings
+- **Ambience**: quiet room tone, creature water movement and shaft air (climbing up only), leaving room for silence.
+  Going down is the rungs and nothing else: no shaft air (2026-12-10) and no manhole cover dragged aside on the way in
+  (2026-12-13, Ric: "remove it please"; the cue stays in the listening room). The final hall rings
   its bell once (RP1312's single strike, S187) and is silent after; nothing sounds for finding the pack.
 
 ### Music
