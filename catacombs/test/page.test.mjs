@@ -114,7 +114,7 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
 
 /* ---- dragging something off the pack ---- */
 function pack(reduced = true, model = null, extra = {}) {
-  const on = {}, saved = [], sounds = [], el = El(), dropped = [], made = [], self = { CATACOMBS_FLOORS: require('../map/floors.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
+  const on = {}, saved = [], sounds = [], el = El(), dropped = [], made = [], self = { CATACOMBS_FLOORS: require('../map/floors.js'), CATACOMBS_NAMES: require('../map/names.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
   const env = { self, document: { createElement: () => { const e = El(); made.push(e); return e; } }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   self.document = env.document; self.matchMedia = env.matchMedia; new Function('self', readFileSync(at('draw/notebook.js'), 'utf8'))(self);
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
@@ -272,14 +272,18 @@ function pack(reduced = true, model = null, extra = {}) {
     for (let n = 1; n <= 3; n++) { k.P.floor(n); ok(k.el.querySelector('.pp-low').src === `map/floor-${n + 1}.png`, `floor ${n + 1} displays its baked image`); } k.P.floor(0);
     /* the lower floors' rings are the page's, from map/floors.js, and keep their size on the screen as the map zooms (Ric, 2026-12-14) */
     { const rings = k.el.querySelector('.pp-rings'), got = () => [...rings.innerHTML.matchAll(/<g class="pp-ring (up|down)" [^>]*data-no="(\d+)"[^>]*>.*?<text[^>]*>(\d+)<\/text>/g)];
-      ok(rings.hidden && !rings.innerHTML, 'floor 1 has no lower-floor rings');
+      const nm = n => (require('../map/names.js')[n - 1] || []).map(t => t.n), words = () => [...rings.innerHTML.matchAll(/<g class="pp-name" [^>]*><g class="pp-ring-k"><text[^>]*>([^<]*)<\/text>/g)].map(m => m[1].replace(/&amp;/g, '&'));
+      ok(!rings.hidden && !got().length && words().join() === nm(1).join(), "floor 1 in play has its names drawn by the page and no rings beside its own");
+      { const NM = require('../map/names.js'); k.P.floor(1); ok(words().join() === nm(2).join() && NM[0].length && words().length === NM[1].length, 'floor 2 draws its passage names over the picture'); k.P.floor(2); ok(!words().length, 'floor 3 has none'); k.P.floor(0); }
       ok([1, 2, 3].every(n => { k.P.floor(n); const Fn = F.find(q => q.L === n), g = got(), want = [...Fn.ups.map(p => 'up' + p[2]), ...Fn.downs.map(p => 'down' + p[2])];
         return !rings.hidden && g.length === want.length && g.every(m => m[2] === m[3]) && g.map(m => m[1] + m[2]).join() === want.join(); }), 'floors 2 to 4 draw every way up and down as a numbered ring');
-      k.P.floor(0); ok(rings.hidden, 'and turning back to floor 1 puts them away');
-      ok(pj.includes('<g class="pp-ring-k">') && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings scale against the zoom, up to 1.25 times"); }
+      k.P.floor(0); ok(!got().length, 'and turning back to floor 1 puts the lower rings away');
+      k.P.open('choose'); ok(rings.hidden, 'choosing a way in keeps the survey with its own engraved names'); k.P.open('map');
+      ok((pj.match(/<g class="pp-ring-k">/g) || []).length === 3 && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings and names scale against the zoom, up to 1.25 times"); }
     const hash = createHash('sha256').update(readFileSync(at('map/floors.js'))).digest('hex');
     ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
-    const names = n => { const png = readFileSync(at(`map/floor-${n}.png`)); for (let i = 8; i < png.length;) { const size = png.readUInt32BE(i), type = png.toString('ascii', i + 4, i + 8), text = png.toString('latin1', i + 8, i + 8 + size); if (type === 'tEXt' && text.startsWith('map-names\0')) return JSON.parse(text.slice(10)); i += size + 12; } return null; };
+    const NM = require('../map/names.js'), names = n => (NM[n - 1] || []).map(t => t.n);
+    ok(NM.sha === hash && Object.values(NM).flat().every(t => typeof t !== 'object' || (t.x > 0 && t.x < 1290 && t.y > 0 && t.y < 930 && Math.abs(t.a) <= 90)), 'map/names.js is made from the same ground maps, every name on its sheet and the right way up');
     ok(names(1).includes('Rue des Catacombes') && names(1).includes("Avenue d'Enfer") && names(2).includes("RUE D'ENFER") && names(2).length === F[0].ways.length && names(3).length === 0 && names(4).length === 0, 'floors 1 and 2 have their passage names, while floors 3 and 4 stay unnamed');
     ok([1, 2, 3, 4].every(n => readFileSync(at(`map/floor-${n}.png`)).includes(Buffer.from('map-key\0Red: up | Blue: down; numbered rings drawn by the page'))), 'every baked floor carries the red-up, blue-down key, and its rings are left to the page');
     ok(pj.includes('alt="Lower-floor map" draggable="false" hidden><div class="pp-crease"></div>'), 'one crease layer sits above every floor image, outside the first-floor-only unfolding layer');

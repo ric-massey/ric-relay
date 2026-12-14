@@ -41,8 +41,14 @@ def names_for(floor):
     return []  # lower-floor street names are converted from metres inside render
 
 
-def paint_names(image, names, avoid=()):
-    """Large dark type with a paper halo, aligned to a passage and kept apart."""
+def place_names(names, avoid=()):
+    """Where each name goes: along its passage, kept apart from the others, the title, key and shafts.
+
+    Since 2026-12-14 the names are not painted into the picture: the page draws them (`marks` in
+    draw/papers.js) from map/names.js, so they keep their size on the screen as the map zooms (Ric: "Do
+    words as well please", after the shafts' rings). This only measures them, in the same font and size
+    the page uses, so they still dodge each other. Returns the name, its centre in paper pixels and its
+    angle in degrees, clockwise."""
     font = ImageFont.truetype(str(FONT), 22 * K)
     occupied = [(0, 0, PW * K, 58 * K), *avoid]  # keep the title, key and shaft markers clear
     drawn = []
@@ -55,10 +61,7 @@ def paint_names(image, names, avoid=()):
         left, top, right, bottom = font.getbbox(name)
         pad = 6 * K
         label = Image.new("RGBA", (right - left + pad * 2, bottom - top + pad * 2))
-        d = ImageDraw.Draw(label)
-        origin = (pad - left, pad - top)
-        d.text(origin, name, font=font, fill="#251409", stroke_width=4 * K, stroke_fill="#efe5c8")
-        d.text(origin, name, font=font, fill="#251409", stroke_width=1, stroke_fill="#251409")
+        # an empty box the size of the haloed name, turned, is all the placing needs
         label = label.rotate(-math.degrees(angle), resample=Image.Resampling.BICUBIC, expand=True)
         # Prefer the middle of the passage; move along it or to its other side
         # when a neighbouring name would overlap. No solid boxes over the map.
@@ -75,9 +78,9 @@ def paint_names(image, names, avoid=()):
                            max(0, rect[3] - PH * K)) * PW * K
                 choices.append((overlap + outside, len(choices), x, y, rect))
         _, _, x, y, rect = min(choices)
-        image.paste(label, (x, y), label)
         occupied.append(rect)
-        drawn.append(name)
+        drawn.append({"n": name, "x": round((x + label.width / 2) / K, 1), "y": round((y + label.height / 2) / K, 1),
+                      "a": round(math.degrees(angle), 2)})
     return drawn
 
 
@@ -116,8 +119,8 @@ def render(floor, digest):
     ] if floor["L"] == 1 else []
     shafts = [point(p) for p in floor["ups"] + floor["downs"]]
     reach = (RING + 3) * K
-    drawn_names = paint_names(image, names, [(x - reach, y - reach, x + reach, y + reach) for x, y in shafts])
-    # The shafts' numbered rings are not baked here since 2026-12-14: the page draws them (ringsLow in
+    drawn_names = place_names(names, [(x - reach, y - reach, x + reach, y + reach) for x, y in shafts])
+    # The shafts' numbered rings are not baked here since 2026-12-14: the page draws them (marks in
     # draw/papers.js) so they keep their size on the screen as the map zooms (Ric: they "block a bit of
     # the map ... have it change as you zoom out and in"). The names above still keep clear of them.
     draw.text((18 * K, 26 * K), f"Floor {floor['L'] + 1}",
@@ -130,11 +133,22 @@ def render(floor, digest):
     info = PngImagePlugin.PngInfo()
     info.add_text("floors-sha256", digest)
     info.add_text("floor", str(floor["L"] + 1))
-    info.add_text("map-names", json.dumps(drawn_names, ensure_ascii=True))
     info.add_text("map-key", "Red: up | Blue: down; numbered rings drawn by the page")
     out = io.BytesIO()
     image.quantize(colors=128).save(out, format="PNG", optimize=True, pnginfo=info)
-    return out.getvalue()
+    return out.getvalue(), drawn_names
+
+
+NAMES = ROOT / "map/names.js"
+
+
+def names_js(placed, digest):
+    """map/names.js: every floor's street names and where they go, for the page to draw (`marks` in papers.js)."""
+    data = json.dumps({"sha": digest, **{str(L): v for L, v in placed.items() if v}}, ensure_ascii=False, separators=(",", ":"))
+    return ("/* The map's street names and where they lie on each sheet, in paper pixels and degrees, made by "
+            "tools/build-map-images.py. Never edit by hand. */\n"
+            f"(function (r) {{ const N = {data}; if (typeof module === \"object\" && module.exports) module.exports = N; "
+            "else r.CATACOMBS_NAMES = N; })(typeof self !== \"undefined\" ? self : this);\n").encode("utf-8")
 
 
 def main():
@@ -144,15 +158,23 @@ def main():
     source = SOURCE.read_bytes()
     floors = json.loads(re.search(r"const F = (\[.*\]); if", source.decode("utf-8")).group(1))
     digest = hashlib.sha256(source).hexdigest()
+    placed = {}
     for floor in floors:
         path = ROOT / f"map/floor-{floor['L'] + 1}.png"
-        png = render(floor, digest)
+        png, placed[floor["L"]] = render(floor, digest)
         if args.check:
             if not path.exists() or path.read_bytes() != png:
                 raise SystemExit(f"Stale map image: {path.name}; rerun this builder")
         else:
             path.write_bytes(png)
         print(f"{path.name}: {len(png) / 1024:.1f} KB" + (" (checked)" if args.check else ""))
+    js = names_js(placed, digest)
+    if args.check:
+        if not NAMES.exists() or NAMES.read_bytes() != js:
+            raise SystemExit("Stale map/names.js; rerun this builder")
+    else:
+        NAMES.write_bytes(js)
+    print(f"names.js: {sum(len(v) for v in placed.values())} names" + (" (checked)" if args.check else ""))
 
 
 if __name__ == "__main__":

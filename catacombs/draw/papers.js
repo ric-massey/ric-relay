@@ -935,7 +935,7 @@
     /* ---- the other floors (KINGS-CROWN.md; Ric, 2026-12-03: "everyone will have access to all the maps off rip. but
        they only show entrences and exits they do not show where you are except for on floor 1") ----
        All four are baked PNGs (tools/build-map-images.py, Ric, 2026-12-04), fitted into the same 1290 by 930 the sheet takes, so they are dragged
-       and zoomed as it is: the tunnels in ink (the shafts' rings, up red and down blue, are the page's: `ringsLow`), and on floor 2 the
+       and zoomed as it is: the tunnels in ink (the shafts' rings, up red and down blue, and the names are the page's: `marks`), and on floor 2 the
        inspectors' passages with the streets they run under. Never where you are. On floor 3, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
     const FLOORS = root.CATACOMBS_FLOORS || [],
@@ -965,19 +965,26 @@
       face.src = on && F0 ? "map/floor-1.png" : "map/sheet.jpg";
       map.classList.toggle("inked", !!(on && F0));
     }
-    /* The lower floors' rings are drawn here, not baked into their pictures (2026-12-14), so they can keep their size on
-       the screen as the map zooms (`--kr` in `place`). From map/floors.js: each holds its way's number, the same on the
-       sheet above and below (build-floors.mjs, `no`). */
-    const lowRings = $(".pp-rings");
-    function ringsLow(F) {
+    /* The lower floors' rings and the street names on floors 1 and 2 are drawn here, not baked into the pictures
+       (2026-12-14, Ric: the rings "block a bit of the map ... have it change as you zoom out and in", then "Do words as
+       well please"), so they keep their size on the screen as the map zooms (`--kr` in `place`). The rings come from
+       map/floors.js, each holding its way's number, the same on the sheet above and below (build-floors.mjs, `no`);
+       the names from map/names.js, placed by tools/build-map-images.py so they keep clear of each other and the shafts.
+       Floor 1's own rings stay in `.pp-downs`. */
+    const NAMES = root.CATACOMBS_NAMES || {},
+      lowRings = $(".pp-rings"),
+      esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    function marks(F) {
       lowRings.hidden = !F;
       if (!F) return (lowRings.innerHTML = "");
       const ring = (p, up) => {
         const [a, b] = toSheet(F, p[0], p[1]);
         return `<g class="pp-ring ${up ? "up" : "down"}" transform="translate(${a} ${b})" data-no="${p[2]}"><title>${up ? "Up" : "Down"}: way ${p[2]} to Floor ${F.L + (up ? 0 : 2)}</title><g class="pp-ring-k"><circle r="10"/><text text-anchor="middle" dy=".36em">${p[2]}</text></g></g>`;
       };
+      const name = t =>
+        `<g class="pp-name" transform="translate(${t.x} ${t.y}) rotate(${t.a})"><g class="pp-ring-k"><text text-anchor="middle" dy=".33em">${esc(t.n)}</text></g></g>`;
       /* a div holds the svg because an svg element does not take .hidden (2026-12-14: the rings never showed) */
-      lowRings.innerHTML = `<svg viewBox="0 0 1290 930" role="img" aria-label="Ways up and down: red up, blue down">${(F.ups || []).map(p => ring(p, true)).join("") + (F.downs || []).map(p => ring(p, false)).join("")}</svg>`;
+      lowRings.innerHTML = `<svg viewBox="0 0 1290 930" role="img" aria-label="Street names, and the ways up and down: red up, blue down">${(NAMES[F.L] || []).map(name).join("") + (F.ups || []).map(p => ring(p, true)).join("") + (F.downs || []).map(p => ring(p, false)).join("")}</svg>`;
     }
     function showFloor(n, quiet) {
       floor = n;
@@ -995,7 +1002,7 @@
       });
       low.hidden = !floor;
       downsMap.hidden = !!floor;
-      ringsLow(F && floor ? F : null);
+      marks(F && (floor || map.classList.contains("inked")) ? F : null);
       rise.style.visibility = floor ? "hidden" : "";
       $(".pp-ways").style.visibility = floor ? "hidden" : "";
       if (floor) {

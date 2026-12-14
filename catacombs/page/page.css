@@ -3203,6 +3203,21 @@ body.uptalk #tv {
   overflow: visible;
   pointer-events: none;
 }
+/* floor 1's names wait for the sheet to lie flat, like its other marks */
+.pp-map:not(.flat) .pp-rings {
+  opacity: 0;
+}
+.pp-name text {
+  font:
+    22px "Jacques Francois",
+    Georgia,
+    serif;
+  fill: #251409;
+  stroke: #efe5c8;
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 .pp-ring circle {
   fill: #efe5c8;
   stroke-width: 2;
