@@ -1512,6 +1512,7 @@
       }
     }
     recipesLoad();
+    if (MM && MM.RETIRED[R.mm.src]) R.mm.src = MM.RETIRED[R.mm.src];   // a saved NAM opens RRFS (2026-12-12)
     if (MM && !MM.SOURCES[R.mm.src]) R.mm.src = "hrrr";
     if (MM && !MM.field(R.mm.src, R.mm.field)) R.mm.field = MM.FIELDS[R.mm.src][0].id;
     /* a label inside a sentence: its first letter lowered, abbreviations (MESH, MSLP, CC) kept */
@@ -5561,7 +5562,8 @@
       const t = Number(q.get("t")), a = q.get("a");
       if (q.get("t") != null && t >= 0 && t <= 3) { R.tilt = Math.round(t); R.l2 = false; }
       if (a != null && Number.isFinite(Number(a)) && Math.abs(Number(a)) < 30) { R.l2 = true; R.l2angle = Number(a); }
-      const [ms, mf, mb] = (q.get("m") || "").split(".");
+      let [ms, mf, mb] = (q.get("m") || "").split(".");
+      if (MM && MM.RETIRED[ms]) ms = MM.RETIRED[ms];
       if (MM && MM.field(ms, mf)) {
         R.mm.src = ms; R.mm.field = mf; R.mm.back = /^[1-3]$/.test(mb || "") ? Number(mb) : 0;
         /* a picked run travels as its own time, YYYYMMDDHH */
@@ -5985,7 +5987,7 @@
       diffOptions();
     }
     /* what this field can be differenced against: its run before, and every forecast model with the same field showing the same quantity */
-    const DIFF_MODELS = ["hrrr", "nam", "rap", "gfs", "ecmwf", "aifs", "ukmet"];
+    const DIFF_MODELS = ["hrrr", "rrfs", "rap", "gfs", "ecmwf", "aifs", "ukmet"];
     function diffOptions() {
       const sel = $("#mmdiff"), M = R.mm, S = MM.SOURCES[M.src], f = MM.field(M.src, M.field);
       if (!sel) return;
