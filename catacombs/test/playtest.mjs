@@ -27,11 +27,17 @@ const at = f => new URL('../' + f, import.meta.url);
 const heard = [];
 const self = { Audio: class { constructor() {} play() { return Promise.resolve(); } pause() {} removeAttribute() {} load() {} } };
 const timers = []; let timerId = 0;
-const env = { self, setTimeout: (f, ms) => { timers.push({ at: (typeof w !== 'undefined' ? w.time : 0) + (ms || 0) / 1000, f, id: ++timerId }); return timerId; }, clearTimeout: id => { const k = timers.findIndex(o => o.id === id); if (k >= 0) timers.splice(k, 1); }, fetch: () => Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }), Date: { now: () => w.time * 1000 } };
+const env = { self, setTimeout: (f, ms) => { timers.push({ at: (typeof w !== 'undefined' ? w.time : 0) + (ms || 0) / 1000, f, id: ++timerId }); return timerId; }, clearTimeout: id => { const k = timers.findIndex(o => o.id === id); if (k >= 0) timers.splice(k, 1); },
+  // a fade-out (sounds.js, 2026-12-10) ticks on an interval: on the game's clock too, run again after each go (`every`)
+  setInterval: (f, ms) => { const e = Math.max(1, ms || 0) / 1000; timers.push({ at: (typeof w !== 'undefined' ? w.time : 0) + e, f, every: e, id: ++timerId }); return timerId; },
+  clearInterval: id => { const k = timers.findIndex(o => o.id === id); if (k >= 0) timers.splice(k, 1); }, fetch: () => Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }), Date: { now: () => w.time * 1000 } };
 vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
 vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
-const src = readFileSync(at('sounds/sounds.js'), 'utf8').replace('const g = gainAt(name, x, y, level, extra), list = FILES[name];',
-  'const g = gainAt(name, x, y, level, extra), list = FILES[name]; if (g > 0 && self.__heard) self.__heard(name, g, x, y, loop);');
+// listen in at the top of play(), whatever the code's layout (Prettier spread this line over two on 2026-12-12 and the
+// old exact-text hook silently heard nothing); fail loudly if it is ever not found
+const raw = readFileSync(at('sounds/sounds.js'), 'utf8'), HOOK = /(const g = gainAt\(name, x, y, level, extra\),\s*list = FILES\[name\];)/;
+if (!HOOK.test(raw)) throw new Error('playtest: the hook into sounds.js play() is no longer found; update HOOK');
+const src = raw.replace(HOOK, '$1 if (g > 0 && self.__heard) self.__heard(name, g, x, y, loop);');
 vm.runInNewContext(src, env);
 let seedS = 9; const rndS = () => (seedS = (seedS * 16807) % 2147483647) / 2147483647;
 const S = self.CatacombsSounds.create({ listener: () => p, native: true, random: rndS }); S.unlock(); S.active(true);
@@ -105,7 +111,7 @@ function step(inP, inQ) {
   for (const r of [p, q]) if (!r.out && !r.dead && !r.use && !r.swap && r.charge < .06 && r.bag.some(t => t.what === 'cells')) w.change(r);
   w.tick(DT, [inP || {}, inQ || {}]);
   for (const e of w.take()) { events.push({ t: w.time, ...e }); S.event(e, w); }
-  S.scene(w, DT); S.tick(); for (let k = 0; k < timers.length; k++) if (timers[k].at <= w.time) { const o = timers.splice(k--, 1)[0]; o.f(); }
+  S.scene(w, DT); S.tick(); for (let k = 0; k < timers.length; k++) if (timers[k].at <= w.time) { const o = timers.splice(k--, 1)[0]; if (o.every) { o.at = w.time + o.every; timers.push(o); } o.f(); }
   if (!p.out && !p.dead && w.power(p) <= 0 && w.glow(p) <= 0) darkSecs += DT;
   if (w.time - lastLook >= .5) { lastLook = w.time; look(); }
   const hd = huntedNow(); if (hd < 14) { hunted += DT; huntMin[Math.floor(w.time / 60)] = 1; } heardLevel[Math.floor(w.time / 60)] = p.level;
@@ -117,7 +123,9 @@ function step(inP, inQ) {
 // a death is written down; then he is stood back up where he fell with his things (as if a friend had carried them
 // back down to him), so the run goes on. Real play would send him to the surface and back.
 const deaths = []; let friendDied = 0;
-function nearestMob(r) { let best = '?', bd = 6; const S2 = w.mobs.state; for (const k in S2) { if (NOT_CAST.has(k) || !Array.isArray(S2[k])) continue; for (const m of S2[k]) if (m && m.level === r.level && m.x != null) { const d = Math.hypot(m.x - r.x, m.y - r.y); if (d < bd) { bd = d; best = k + ' ' + d.toFixed(1) + 'm ' + (m.phase || ''); } } } if (w.thing && w.thing.level === r.level && Math.hypot(w.thing.x - r.x, w.thing.y - r.y) < bd) best = 'thing'; return best; }
+// the rules say who killed him (`killed`, core.js); failing that, whatever of the cast stood nearest
+const killer = r => { const e = events.findLast(e => e.type === 'killed' && e.who === r.id); return e && e.by ? String(e.by) : null; };
+function nearestMob(r) { const k0 = killer(r); if (k0) return k0; let best = '?', bd = 6; const S2 = w.mobs.state; for (const k in S2) { if (NOT_CAST.has(k) || !Array.isArray(S2[k])) continue; for (const m of S2[k]) if (m && m.level === r.level && m.x != null) { const d = Math.hypot(m.x - r.x, m.y - r.y); if (d < bd) { bd = d; best = k + ' ' + d.toFixed(1) + 'm ' + (m.phase || ''); } } } if (w.thing && w.thing.level === r.level && Math.hypot(w.thing.x - r.x, w.thing.y - r.y) < bd) best = 'thing'; return best; }
 function revive() {
   for (const r of [p, q]) if (r.dead && (r === p || !friendDied)) {
     if (r === q) { friendDied = w.time; deaths.push({ t: w.time, who: q.id, level: q.level, by: nearestMob(q) }); note('his friend is dead and goes back to the surface; he goes on alone'); continue; }

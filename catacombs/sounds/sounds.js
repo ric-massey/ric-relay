@@ -738,19 +738,36 @@
         Math.max(0, 1 - d / far) * (cue.gain == null ? 0.6 : cue.gain) * extra * (cue.critical ? 1 : duck)
       );
     };
+    /* A download that fails on the way (a dropped connection, or the browser refusing one of the two hundred it is asked
+       for at once: found 2026-12-15, `mud-run-2` silent for a whole game) is tried again the next time the sound plays,
+       no sooner than RETRY ms after. A file the site does not have (404) stays silent: asking again would not help. */
+    const RETRY = 5000,
+      failed = new Map();
     function load(file) {
-      if (!buffers.has(file))
+      if (!buffers.has(file) && !(failed.get(file) > Date.now() - RETRY)) {
+        failed.delete(file);
         buffers.set(
           file,
           fetch(base + file)
             .then(r => {
-              if (!r.ok) throw new Error("Sound missing: " + file);
+              if (!r.ok) {
+                const e = new Error("Sound missing: " + file);
+                e.missing = r.status === 404;
+                throw e;
+              }
               return r.arrayBuffer();
             })
             .then(b => context.decodeAudioData(b))
-            .catch(() => null)
+            .catch(e => {
+              if (!(e && e.missing)) {
+                buffers.delete(file);
+                failed.set(file, Date.now());
+              }
+              return null;
+            })
         );
-      return buffers.get(file);
+      }
+      return buffers.get(file) || Promise.resolve(null);
     }
     function unlock() {
       unlocked = true;

@@ -506,6 +506,8 @@ if (/[?&]test=(pieces|crypt)\b/.test(location.search) && world.crown) {
   w.take();
   go("play");
   view.snap();
+  // already off the map where it puts you: noticed, so "These tunnels aren't on the map" doesn't cover the line below
+  wasOff = w.offMap(p);
   if (!/[?&]test=crypt\b/.test(location.search)) say("Test: all three map pieces are in the notebook.", 5);
 }
 requestAnimationFrame(frame);

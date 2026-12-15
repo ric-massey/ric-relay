@@ -474,4 +474,40 @@ function sceneWorld() {
     assert(S.CUES['king-breath'].hrtf, '7: his breath is placed in front of or behind you'); }
   console.log('ok MUSIC.md: drone, riser, false quiets, exit track, crypt swell, three takes a scare');
 }
+// A download that fails on the way is tried again (2026-12-15: two hundred files asked for at once, one refused by the
+// browser, and `mud-run-2` was silent for the whole game). Not again at once, but the next time it plays after RETRY;
+// a file the site does not have (404) is never asked for again.
+{
+  let now = 1e6, refuse = 'network';
+  const loads = [], started = [];
+  const node = () => ({ connect() {}, disconnect() {}, gain: { value: 0, setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} }, pan: { value: 0, setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} } });
+  class AC {
+    constructor() { this.destination = node(); this.state = 'running'; this.currentTime = 0; }
+    createGain() { return node(); } createStereoPanner() { return node(); } createDynamicsCompressor() { return { ...node(), threshold: node().gain, knee: node().gain, ratio: node().gain, attack: node().gain, release: node().gain }; } createWaveShaper() { return node(); }
+    createBufferSource() { return { ...node(), start() { started.push(this); }, stop() {} }; }
+    decodeAudioData() { return Promise.resolve({ duration: 1 }); }
+  }
+  const self = { Audio: class { play() { return Promise.resolve(); } pause() {} removeAttribute() {} load() {} }, AudioContext: AC };
+  const env = { self, setTimeout, clearTimeout, setInterval, clearInterval, Date: { now: () => now },
+    fetch: url => { loads.push(url); if (!/skull-tap/.test(url) || !refuse) return Promise.resolve({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) });
+      return refuse === 'network' ? Promise.reject(new TypeError('net::ERR_NO_BUFFER_SPACE')) : Promise.resolve({ ok: false, status: 404 }); } };
+  vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
+  vm.runInNewContext(src, env);
+  const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
+  const s = self.CatacombsSounds.create({ listener: () => p, native: false, random: () => .25 });
+  const flushAll = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+  s.unlock(); s.active(true); await flushAll();
+  const asked = () => loads.filter(u => /skull-tap/.test(u)).length, a0 = asked();
+  assert(a0 >= 1, 'the warm-up asks for it');
+  s.play('skull-tap', 0, 0, 0); await flushAll();
+  assert.equal(asked(), a0, 'played again at once, it is not asked for again straight away');
+  now += 6000; refuse = null; const n0 = started.length;
+  s.play('skull-tap', 0, 0, 0); await flushAll();
+  assert.equal(asked(), a0 + 1, 'played after the wait, it is asked for again');
+  s.play('skull-tap', 0, 0, 0); await flushAll();
+  assert(started.length > n0, 'and once it comes it plays');
+  assert.equal(asked(), a0 + 1, 'and it is kept: no third download');
+  console.log('ok a sound that failed to download is asked for again the next time it plays');
+}
 console.log('catacombs sounds: all ok');

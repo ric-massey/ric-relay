@@ -147,6 +147,17 @@ Still open from it:
 
 - [x] **Area-entry notices repeat after loading a save**: fixed 2026-12-11, `p.been` is a record now (`test/save.test.mjs`). (Found 2026-12-07 while checking arrival saves): `p.been` is an array but area names such as `old` are stored as named properties; JSON drops those properties. The cosmetic `first` event can repeat after rejoining. The new arrival timers use a plain object and are saved correctly.
 
+Found by a run-through on 2026-12-15 (two players on a local server, the bots' playtest on three games, every test).
+Fixed the same day (Ric: "Fix the bugs please"): **a sound that failed to download stayed silent all game** (README,
+"A sound that fails to download is tried again"); **`?test=pieces` lost its line** under "These tunnels aren't on the map";
+and **`test/playtest.mjs` broke after 2.5 minutes and heard nothing** (README's "Files", `playtest.mjs`). Still open from it:
+
+- [ ] **A player on an older copy of the game can join a newer server.** The page's scripts have no version in their
+  names and nothing in joining compares the rules, so after a deploy a browser holding cached old files (GitHub Pages
+  lets them be kept ten minutes) plays a different world from the host's: the fingerprints differ and it re-syncs over
+  and over. Seen on a local server on 2026-12-15, where a browser kept an hour-old `core.js` after the code had moved on.
+  **Ask**: the host could refuse a different build with "Reload the page to play", or the scripts could carry a version.
+
 - [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.
 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did

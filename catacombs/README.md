@@ -186,7 +186,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/weapons.test.mjs` | every weapon: the same damage a second, no friendly fire, fists, the sledgehammer, guns, rounds before a gun. About a minute |
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
-| `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer |
+| `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer. It runs `sounds.js` on the game's clock, `setInterval` included, and hooks its `play`; if the hook's line in `sounds.js` changes it stops with an error rather than hearing nothing (both broke silently until 2026-12-15) |
 | `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red one on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
 | `test/director.test.mjs` | HORROR-2: the third man and the Court to their endings (earth, a sou, one blow that never kills), a save in the middle of each, a sign before every start, a hold, a death, two players. About a minute |
 | `test/director.mjs` | a measurement, run by hand and not in the checks: the director against HORROR-2's targets, alone and five together (minutes between starts, time in each state, signs that led somewhere). A few minutes |
@@ -2057,6 +2057,14 @@ navigation on the carried map, and cursor clicks on the active interface.
 links "next to the item they are covering", then "Download all of them please", then **"Start implementing the sound
 please in catacombs"** (all 2026-12-01), then **"go for it"** to the rest of the playable cast and world. That history
 is the order of these decisions, not a list of passes to keep.
+
+### A sound that fails to download is tried again
+
+The page asks for about two hundred sounds at once when sound comes on. On 2026-12-15 the browser refused one of them
+(`net::ERR_NO_BUFFER_SPACE`), and until then a failed download was remembered as silence for the rest of the game.
+Now one that fails on the way is forgotten and asked for again the next time it plays, no sooner than five seconds
+after (`RETRY` in `sounds.js`); a file the site does not have (404) is never asked for again
+(`test/sounds.test.mjs`, the last check).
 
 ### What plays now
 
