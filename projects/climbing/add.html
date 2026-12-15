@@ -114,8 +114,6 @@
     .bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 0.5rem; }
     .bar i { display: block; height: 100%; width: 0; background: var(--bar); transition: width .15s linear; }
 
-    .match { background: #eef4ef; border: 1px solid #cfe0d4; border-left: 4px solid var(--bar); border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.9rem; }
-    .match strong { color: var(--bar-dark); }
     .recent { font-size: 0.9rem; }
     .recent .r { display: flex; gap: 0.6rem; padding: 0.4rem 0; border-top: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
     .recent .r:first-child { border-top: 0; }
@@ -164,8 +162,6 @@
           <datalist id="areas"></datalist>
         </div>
       </div>
-
-      <div id="matchbox" hidden></div>
 
       <div class="field" style="margin-top:0.8rem">
         <label>Routes and problems</label>
@@ -335,12 +331,10 @@
        what left sign-in posting /auth at a static file server locally and
        getting a 501 back. */
     let HOST = WebTodo.host();
-    const PLAN_URL = '../../assets/training-plan.json';
     const $ = s => document.querySelector(s);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-    let PLAN = null;
 
     /* Probe first, then sign in against whatever answered. */
     WebTodo.resolved().then(h => { HOST = h; Owner.init({ host: HOST, onChange: paint }); paint(); });
@@ -361,7 +355,6 @@
       fill('#walls', trips.flatMap(t => (t.routes || []).map(r => r.wall)));
     })();
 
-    fetch(PLAN_URL).then(r => r.ok ? r.json() : null).then(p => { PLAN = p; matchDay(); }).catch(() => {});
 
     /* ── a route ──
        The five ways a climb goes are the five a climber would say out loud, and
@@ -534,23 +527,10 @@
       pickedRows();
     });
 
-    /* Tell him, before he saves, what the training page will do with this date. */
-    function matchDay() {
-      const iso = $('#date').value;
-      const box = $('#matchbox');
-      if (!PLAN || !iso) { box.hidden = true; return; }
-      const d = (PLAN.days || []).find(x => x.date === iso);
-      if (!d) { box.hidden = true; return; }
-      const climb = d.sessions.find(s => s.kind === 'climb');
-      box.hidden = false;
-      box.className = 'match';
-      box.innerHTML = climb
-        ? `<strong>Training that day:</strong> ${esc(climb.title)}${climb.meta ? ' — ' + esc(climb.meta) : ''}.
-           Saving this will link the two and tick that session off.`
-        : `<strong>Training that day:</strong> ${esc(d.phase)}, week ${d.week} — no climbing session scheduled.
-           The link will still appear on the training page.`;
-    }
-    $('#date').addEventListener('change', matchDay);
+    /* There used to be a box here saying which training session this date
+       would tick off. The plan came off the site on 2026-12-15, and nothing
+       ticks any more: a climbing day shows on the training calendar by being
+       in the log. */
 
     /* ── which of the two things you are adding ──
        Signed out, neither form shows and the tab does nothing worth pressing;
@@ -584,7 +564,6 @@
         $('#out').onclick = () => Owner.signOut();
         if (!$('#date').value) $('#date').value = isoOf(new Date());
         if (!$('#routes').children.length) routeRow();
-        matchDay();
         check();
         listRecent();
         fillCrags();
@@ -714,7 +693,6 @@
         });
       });
       if (!$('#routes').children.length) routeRow();
-      matchDay();
       check();
       $('#msg').className = 'msg';
       $('#msg').textContent = `Editing ${entry.date}. Saving overwrites it.`;
@@ -782,22 +760,6 @@
         return;
       }
 
-      /* The friction this page exists to remove: having logged the climb, the
-         matching training session is already known to be done. Tick it here
-         rather than making him go to the other page and say so again. */
-      let ticked = '';
-      const d = PLAN && (PLAN.days || []).find(x => x.date === iso);
-      if (d) {
-        /* Keyed by the session's id, not its position — the training page
-           stores ticks that way now, and an index here would write a tick the
-           other page cannot read. */
-        const s = d.sessions.find(x => x.kind === 'climb');
-        if (s) {
-          const done = {}; done[s.id] = true;
-          if (await Owner.post(`/log/${iso}`, { done })) ticked = ' Training session ticked off too.';
-        }
-      }
-
       /* ── the media ──
          Only now, with the day already safe on the server. If a clip fails from
          here the day is still logged and the message says which half went — the
@@ -831,7 +793,7 @@
         if (failed) {
           $('#save').disabled = false;
           msg.className = 'msg bad';
-          msg.textContent = `The day is saved${ticked ? ' and the session ticked' : ''}, but the media did not all go: ${
+          msg.textContent = `The day is saved, but the media did not all go: ${
             failed} ${sent ? `${sent} did upload. ` : ''}Add the rest from the log page.`;
           return;
         }
@@ -859,7 +821,7 @@
 
       $('#save').disabled = false;
       msg.className = 'msg good';
-      msg.textContent = `Saved${said ? ' — ' + said : ''}.${ticked}${shots} It is live on both pages now.`;
+      msg.textContent = `Saved${said ? ' — ' + said : ''}.${shots} It is live on both pages now.`;
       $('#routes').innerHTML = '';
       routeRow();
       $('#notes').value = '';

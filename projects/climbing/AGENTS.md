@@ -64,20 +64,19 @@ and Tension apps. Rules for it:
   `pull-boards.py` with the passwords as Actions secrets, commits
   `board-data.js` **and pushes it** when the logbook itself changed (crowd
   counts drifting alone are not a commit), then `board-tick.mjs` posts the
-  DATES to the Worker's `/board`, which matches them to the plan and ticks.
+  DATES to the Worker's `/board`, which matches them to the plan and ticks —
+  or did: since 2026-12-15 no plan is published, so it ticks nothing and a board
+  night shows on the training calendar straight from `board-data.js`.
   Dates only: what was climbed is already in `board-data.js` and the training
   page reads it from there rather than keeping a second copy that could drift.
   boardlib is pinned in that workflow — it is handed the password, so a new
   version is a deliberate bump, never the timer's.
-  **The training page also ticks a board night itself** (`tickBoardNights()` in
-  `assets/training/core.js`, Ric 2026-11-02: no `LOG_TOKEN` setup needed): same
-  rule as the Worker, in memory only, and only where that session's `done` has
-  no entry — an untick is `false` and stays. The Worker's tick, when the token
-  is there, is the saved record of the same thing.
+  The training page's own board tick (`tickBoardNights()`) went with the plan
+  on 2026-12-15.
 - The training day draws the night's **hardest route** — sent or not — lit on
   the board (`hardestRoute()` in `assets/training/core.js`, drawn like
-  `board.html`'s `drawBoard`), and the calendar marks a board night 🧗 like a
-  crag day.
+  `board.html`'s `drawBoard`), and the calendar marks a board night as a climbing
+  day, like a crag day.
 - `auto` in the training log holds WHICH source placed a tick — `strava`,
   `kilter`, `tension` — not just `true`. Ticks written before boards existed
   hold `true` and are read as Strava.

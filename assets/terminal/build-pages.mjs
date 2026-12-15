@@ -27,6 +27,7 @@ const EXCLUDE = [
   [/^(404|frontdoor|systems|updates|terminal)\.html$/, 'redirects, the 404 and the terminal itself'],
   [/^crossfire\//, 'a redirect to KONDRITE'],
   [/^people-sandbox\/lab\.html$/, 'a redirect: the Lab moved to the Physics Sandbox on 2026-11-25'],
+  [/^projects\/training\/workouts\.html$/, 'a redirect: the workout index went with the plan on 2026-12-15'],
   [/^projects\/climbing\/add(-route)?\.html$/, "Ric's logging forms"],
   [/^kondrite\/sounds\//, "Ric's listening booth"],
   [/^catacombs\//, 'the terminal lists the game via PROJECTS; leave its internal screens out of the page index'],

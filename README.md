@@ -34,7 +34,7 @@ Project, training looks like Strava — and each is its own self-contained `.htm
 | `orrin.html` | Orrin | Plain-language tour of Orrin, progress notes (`orrin-updates.js`), live GitHub activity |
 | `psyche.html` | Psyche | Human-systems field notebook — mood, criteria, and evidence |
 | `climbing.html` | Climbing | Mountain-Project-style route ledger, board sessions and clips |
-| `training.html` | Training | Strava-style feed — the plan, ticks and notes from the Worker, runs from Strava |
+| `training.html` | Training | Strava-style feed — a calendar of every run (from Strava) and climb, notes, and the races Ric adds; no plan since 2026-12-15 |
 | `gaming.html` | Gaming | The Arcade — fourteen browser games, KONDRITE first |
 | `cs.html` | CS | Counter-Strike 2 — every match, round by round, with 2D replays |
 | `val.html` | VAL | VALORANT — every match and fight on the real minimap · *unlisted* |

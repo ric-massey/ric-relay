@@ -1,9 +1,18 @@
-/* TRAINING — build the public plan file
+/* TRAINING — build the plan file
    ────────────────────────────────────────────────────────────────────────────
    Reads the engine out of the private index.html and writes the publishable
-   subset to assets/training-plan.json, which training.html serves to anyone.
+   subset to projects/training/plan/training-plan.json.
 
        node projects/training/export.mjs
+
+   ── the plan is off the website (2026-12-15) ──
+   Ric: "no more plan on the website … Keep the plan somewhere and I'll modify
+   it if I wanna do it again." So this writes into projects/training/plan/,
+   which is gitignored and never reaches Pages. It used to write
+   assets/training-plan.json, which the training pages and the Worker's run
+   matcher read. To publish a plan again, see "Bringing a plan back" in
+   projects/training/README.md. Everything below still applies to whatever it
+   writes.
 
    ── the one rule this file exists to enforce ──
    It is an ALLOWLIST. Every field that reaches the public file is named in
@@ -32,11 +41,11 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const SRC = join(HERE, 'index.html');
-const OUT = join(ROOT, 'assets', 'training-plan.json');
+const OUT = join(HERE, 'plan', 'training-plan.json');
 /* The climbing page asks one question of the plan — when is the next day out
    and where — and the plan is 200 kB. Same reasoning as climb-days.json going
    the other way: a small file for the small question. */
-const CRAG_OUT = join(ROOT, 'assets', 'training', 'crag-plan.json');
+const CRAG_OUT = join(HERE, 'plan', 'crag-plan.json');
 
 /* Which protocols mean "actually going somewhere to climb outside". The gym
    sessions are climbing too, so kind alone cannot answer this. */

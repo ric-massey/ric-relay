@@ -2,9 +2,22 @@
 
 Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make claude run more efficient"), so these rules load only when work is here instead of in every session. The root `AGENTS.md` still applies in full. Keep this project's rules in this file, not in the root.
 
+**There is no plan on the site (Ric, 2026-12-15: "no more plan on the website").** The
+training pages are a calendar of what happened — runs, climbing days, board nights, races
+and notes — and nothing ticks. The past ticks are frozen in `assets/training/history.json`.
+The plan is kept privately in `projects/training/plan/` (gitignored); do not publish it,
+and do not add anything that reads it, unless Ric asks — "Bringing a plan back" in
+`projects/training/README.md` is how. The Worker's matcher is left in place but dormant:
+the plan URL it reads is a 404.
+
+**Races are Ric's to add and remove, signed in** (Ric, 2026-12-15: "a way to add in races
+that get put on the calendar and an easy way for me to remove them. When logged in").
+They live in the Worker's `/races`: a name, a date, a distance, a note, a link — no place
+field, ever. The Remove button is drawn only for him; the token is what refuses it.
+
 **Runs are pushed, not written.** `training.html` shows runs that Strava POSTs to the
-Worker the moment a watch syncs, and the run session planned for that date ticks itself
-off. `projects/training/README.md` has the full rules; the three that constrain edits:
+Worker the moment a watch syncs. `projects/training/README.md` has the full rules; the
+ones that constrain edits:
 
 - **The route is published; everything else about "where" is not.** Ric decided this on
   2026-08-17 and it reverses what this file said before, so read it carefully: the
@@ -48,9 +61,10 @@ off. `projects/training/README.md` has the full rules; the three that constrain 
   accepted price. A request with no credential is never throttled, and a lockout is a
   429 that says so, never a 200 with the private notes stripped. `assets/owner.js` tells
   him "wait five minutes" rather than "that is not it".
-- **Only runs tick, and only sessions that match them.** Board sessions are already
-  pulled properly onto the climbing page — a watch ticking climbing too would
-  double-count the site's one real source.
+- **Only runs tick, and only sessions that match them** — while a plan is published,
+  which since 2026-12-15 it is not. Board sessions are already pulled properly onto the
+  climbing page — a watch ticking climbing too would double-count the site's one real
+  source.
 
 **Garmin is pulled from a button, and none of it is public.** "pull Garmin" on the training
 page (signed in) asks the Worker to start `.github/workflows/garmin.yml`, which pulls sleep, HRV,

@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendar — Training</title>
-  <meta name="description" content="The training plan, month by month.">
+  <meta name="description" content="Every run and climb, month by month, and the races coming up.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://ricmassey.com/projects/training/calendar">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fc4c02'/><text y='.85em' font-size='64' x='18'>📅</text></svg>">
   <link rel="stylesheet" href="../../assets/training/nav.css">
-  <link rel="stylesheet" href="../../assets/training/training.css?v=2">
+  <link rel="stylesheet" href="../../assets/training/training.css?v=3">
   <script src="../../assets/visit.js" defer></script>
-  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Calendar — Training","url":"https://ricmassey.com/projects/training/calendar","description":"The training plan, month by month.","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Calendar — Training","url":"https://ricmassey.com/projects/training/calendar","description":"Every run and climb, month by month, and the races coming up.","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
 </head>
 <body>
 <script src="../../assets/training/nav.js" data-nav="calendar"></script>
@@ -19,7 +19,7 @@
   <div class="wrap">
     <div class="pagehead">
       <h1>Calendar</h1>
-      <p>The whole season, month by month. Tap a day for what is on it.</p>
+      <p>Every run and climb, month by month. Tap a day for what happened on it.</p>
     </div>
 
     <div class="calwrap">
@@ -48,11 +48,7 @@
       <div class="calkey">
         <span><i class="k-climb"></i> climbing</span>
         <span><i class="k-run"></i> running</span>
-        <span><i class="k-rest"></i> rest</span>
-        <span><i class="k-key"></i> key session</span>
-        <span><i class="k-done"></i> done</span>
-        <span><i class="k-owed"></i> not ticked</span>
-        <span><i class="k-deload"></i> deload week</span>
+        <span><i class="k-race"></i> race</span>
       </div>
       <div id="calday"></div>
     </div>
@@ -64,25 +60,27 @@
 
     <footer>
       Ric's personal training log · powered by stubbornness<br>
-      <span class="foot-dim">The plan is generated; ticks and notes are live.</span>
+      <span class="foot-dim">Runs come from Strava, climbs from the climbing log.</span>
     </footer>
   </div>
 
   <script src="../../assets/owner.js"></script>
   <script src="../climbing/climb-host.js?v=1"></script>
   <script src="../climbing/climb-media.js?v=5"></script>
-  <script src="../../assets/training/core.js?v=2"></script>
+  <script src="../../assets/training/core.js?v=3"></script>
   <script>
   /* TRAINING — calendar
-     ──────────────────────────────────────────────────────────────────────────
-     The month grid and the panel that opens under a day. Lifted out of the old
-     single-page training.html unchanged in behaviour — it now talks to
-     Training (assets/training/core.js) for the plan and the ticks instead of
-     reaching for module-level variables that used to sit beside it.
+     ─────────────────────────────────────────────────────────────────
+     The month grid and the panel that opens under a day. Since 2026-12-15 it
+     is a calendar of what happened, not of a plan (Ric: "make it just be a
+     calendar of all the days I run and climb"): a day is marked by a run off
+     the watch, a climb in the log, a board night, a session ticked before the
+     plan came off, or a race Ric put on it. Everything comes from Training
+     (assets/training/core.js).
 
      ── deep links ──
      #d-2026-11-08 opens that day and scrolls to it, which is what the home
-     page's "coming up" rows and anything else pointing here rely on. */
+     page's latest card and race rows, and anything else pointing here, rely on. */
   (function () {
     const $ = s => document.querySelector(s);
     const T = Training;
@@ -92,40 +90,23 @@
   let CAL_SEL = null;       // the day whose detail panel is open
   let SLIDE = 0;            // -1 / +1 for the month that was just turned, for the animation
 
-  /* A standing body routine (the wind-down) is on most days in the plan, so
-     it can never be what makes a day interesting. Same test the home page and the workout
-     index use. */
-  const substantive = s => s.kind !== 'rest' && !(s.kind === 'body' && !s.key);
+  /* Which dots to draw on a phone, where there is no room for words. */
+  const dotsFor = iso => T.kindsOn(iso).map(k => `<i class="${k}"></i>`).join('');
 
-  /* What a day is FOR — the sessions worth naming in its cell. A standing
-     body routine would make every cell say the same thing, so it does not
-     count; a rest day keeps its rest so the cell is not blank. */
-  const headline = d => {
-    const real = d.sessions.filter(substantive);
-    return real.length ? real : d.sessions.filter(s => s.kind === 'rest');
-  };
-
-  /* Which dot to draw on a phone, where there is no room for words. A day is
-     climbing if it has a climbing session, and so on; a key session gets the
-     bigger dot. */
-  function dotsFor(d) {
-    const seen = new Map();
-    for (const s of d.sessions) {
-      if (s.kind !== 'climb' && s.kind !== 'run') continue;
-      seen.set(s.kind, seen.get(s.kind) || !!s.key);
+  /* What a cell says on a wide screen: the race by name, the miles run, and
+     where the climbing was. Short, because a cell is eight characters wide. */
+  function chipsFor(iso) {
+    const out = [];
+    T.racesOn(iso).forEach(r => out.push({ k: 'race', t: r.name }));
+    const ran = T.runDays(iso).reduce((m, a) => m + (a.distance || 0), 0);
+    if (ran) out.push({ k: 'run', t: `${T.miles(ran)} mi` });
+    else if (T.didOn(iso).some(s => s.kind === 'run')) out.push({ k: 'run', t: 'Run' });
+    if (T.kindsOn(iso).includes('climb')) {
+      const c = T.climbOn(iso);
+      out.push({ k: 'climb', t: c ? c.area : T.boardOn(iso).length ? 'Board' : 'Climb' });
     }
-    if (!seen.size) seen.set('rest', false);
-    return [...seen].map(([k, key]) => `<i class="${k}${key ? ' key' : ''}"></i>`).join('');
+    return out;
   }
-
-  /* A short name for a cell. "Long run — 10 mi" is the plan's prose; in a
-     cell eight characters wide "Long 10 mi" is the same information. */
-  const shortTitle = (iso, s) => String(T.titleOf(iso, s))
-    .replace(/\s+\/\s+.*$/, '')
-    .replace(/\s+[—–-]\s+(?=[\d.]+\s*mi\b)/g, ' ')
-    .replace(/\s+[—–]\s+/g, ' · ')
-    .replace(/(\w)\s+run\s+(?=\d)/i, '$1 ')
-    .replace(/\s+/g, ' ').trim();
 
   const addDays = (iso, n) => {
     const d = new Date(iso + 'T00:00:00');
@@ -139,111 +120,61 @@
 
   function dayCell(date, inMonth) {
     const iso = T.isoOf(date), n = date.getDate();
-    const d = T.dayOf(iso);
     const today = T.todayISO();
-    if (!d) {
+    if (!T.inRange(iso)) {
       return `<div class="calcell outside${inMonth ? '' : ' adj'}" role="gridcell" aria-disabled="true">
         <span class="cd">${n}</span></div>`;
     }
-    const st = T.stateOf(iso);
-    const doneCount = T.doneCountOf(st, d.sessions);
-    const allDone = doneCount === d.sessions.length && d.sessions.length > 0;
-    /* A past day still carrying real work nobody ticked. This is the whole
-       point of the grid for catching up: glance, find the gaps, tap them.
-
-       "Real work" excludes the standing body routines, because they are on
-       nearly every day of the year — counting it would paint the entire past
-       as owed and the signal would mean nothing. A rest day cannot be owed
-       either. */
-    const owed = iso < today
-      && d.sessions.filter(substantive).some(x => !T.doneOf(st, x));
-    const heads = headline(d);
+    const heads = chipsFor(iso);
     const cls = ['calcell'];
     if (!inMonth) cls.push('adj');
     if (iso === today) cls.push('today');
     else if (iso < today) cls.push('past');
     if (iso === CAL_SEL) cls.push('sel');
-    if (allDone) cls.push('isdone');
-    if (owed) cls.push('owed');
-    if (d.deload) cls.push('deload');
-    const climbed = (T.climbOn(iso) || T.boardOn(iso).length) ? '<span class="cevent" aria-hidden="true">🧗</span>' : '';
-    const chips = heads.slice(0, 2).map(s =>
-      `<span class="chip ${s.kind}${s.key ? ' key' : ''}${T.doneOf(st, s) ? ' did' : ''}">${T.esc(shortTitle(iso, s))}</span>`).join('')
+    if (heads.some(h => h.k !== 'race')) cls.push('active');
+    if (heads.some(h => h.k === 'race')) cls.push('raceday');
+    const chips = heads.slice(0, 2).map(h => `<span class="chip ${h.k}">${T.esc(h.t)}</span>`).join('')
       + (heads.length > 2 ? `<span class="chip more">+${heads.length - 2}</span>` : '');
-    const said = heads.map(s => T.titleOf(iso, s) + (s.key ? ' (key)' : '')).join(', ');
+    const said = heads.map(h => (h.k === 'race' ? 'race: ' : '') + h.t).join(', ') || 'nothing logged';
     return `<button type="button" class="${cls.join(' ')}" data-cal="${iso}" role="gridcell"
         tabindex="${iso === focusDay() ? 0 : -1}"
         aria-selected="${iso === CAL_SEL}"
         ${iso === today ? 'aria-current="date"' : ''}
-        aria-label="${T.esc(T.pretty(iso))}: ${T.esc(said)}${allDone ? ', done' : owed ? ', not ticked' : ''}">
-      <span class="ctop">${climbed}<span class="cd">${n}</span>${allDone ? '<span class="ctick" aria-hidden="true">✓</span>' : ''}</span>
-      <span class="cdots" aria-hidden="true">${dotsFor(d)}</span>
+        aria-label="${T.esc(T.pretty(iso))}: ${T.esc(said)}">
+      <span class="ctop"><span class="cd">${n}</span></span>
+      <span class="cdots" aria-hidden="true">${dotsFor(iso)}</span>
       <span class="chips" aria-hidden="true">${chips}</span>
     </button>`;
   }
 
-  /* The right-hand edge of each row on a wide screen: which week of the plan
-     it is and how the running is going against the week's target. A week
-     row is a plan week — both start on Sunday — so this is one number per
-     row, not an average. Hidden on a phone; the day panel says the same. */
+  /* The right-hand edge of each row on a wide screen: the miles run that week,
+     Sunday to Saturday. Hidden on a phone; the day panel says the same. */
   function weekGutter(rowStart) {
-    let d = null;
-    for (let i = 0; i < 7 && !d; i++) d = T.dayOf(addDays(rowStart, i));
-    if (!d) return '<div class="calwk" aria-hidden="true"></div>';
-    const wk = T.weeks()[d.week] || {};
-    const phase = T.phases().find(p => p.w0 === d.week);
-    const ran = T.weekMetres(d.week) / 1609.344;
-    const target = wk.miles || 0;
-    const started = rowStart <= T.todayISO();
-    const pct = target ? Math.min(100, Math.round(ran / target * 100)) : 0;
-    return `<div class="calwk${wk.deload ? ' deload' : ''}" aria-hidden="true">
-      ${phase ? `<span class="wk-phase">${T.esc(phase.name)}</span>` : ''}
-      <span class="wk-n">Week ${d.week}</span>
-      <span class="wk-mi">${started ? `${T.miles(ran * 1609.344) || 0}<span>/${target}</span>` : `${target}`} mi</span>
-      ${started && target ? `<span class="wk-bar"><i style="width:${pct}%"></i></span>` : ''}
+    if (rowStart > T.todayISO()) return '<div class="calwk" aria-hidden="true"></div>';
+    return `<div class="calwk" aria-hidden="true">
+      <span class="wk-mi">${T.miles(T.weekMetres(rowStart)) || 0} mi</span>
     </div>`;
   }
 
-  /* One line over the grid: what the month holds, and — for the part of it
-     that has happened — how much got done. */
+  /* One line over the grid: what the month held. */
   function monthSummary(y, m) {
-    const today = T.todayISO();
-    const inMonth = T.days().filter(d => {
-      const [yy, mm] = d.date.split('-').map(Number);
-      return yy === y && mm - 1 === m;
-    });
-    if (!inMonth.length) return '';
-    let climbs = 0, runs = 0, keys = 0, owed = 0, due = 0, did = 0;
-    for (const d of inMonth) {
-      const real = d.sessions.filter(substantive);
-      if (real.some(s => s.kind === 'climb')) climbs++;
-      if (real.some(s => s.kind === 'run')) runs++;
-      keys += real.filter(s => s.key).length;
-      if (d.date <= today) {
-        const st = T.stateOf(d.date);
-        due += real.length;
-        did += real.filter(s => T.doneOf(st, s)).length;
-        if (d.date < today && real.some(s => !T.doneOf(st, s))) owed++;
-      }
+    let climbs = 0, runs = 0, metres = 0, races = 0;
+    for (let d = new Date(y, m, 1); d.getMonth() === m; d.setDate(d.getDate() + 1)) {
+      const iso = T.isoOf(d);
+      const k = T.kindsOn(iso);
+      if (k.includes('climb')) climbs++;
+      const rs = T.runDays(iso);
+      runs += rs.length;
+      metres += rs.reduce((n, a) => n + (a.distance || 0), 0);
+      races += T.racesOn(iso).length;
     }
     const bits = [
-      `<span><b>${climbs}</b> climbing day${climbs === 1 ? '' : 's'}</span>`,
       `<span><b>${runs}</b> run${runs === 1 ? '' : 's'}</span>`,
-      `<span><b>${keys}</b> key</span>`
+      `<span><b>${T.miles(metres) || 0}</b> mi</span>`,
+      `<span><b>${climbs}</b> climbing day${climbs === 1 ? '' : 's'}</span>`
     ];
-    if (due) bits.push(`<span class="sum-done${did === due ? ' all' : ''}"><b>${did}</b>/${due} done so far</span>`);
-    if (owed) bits.push(`<span class="sum-owed"><b>${owed}</b> to tick</span>`);
+    if (races) bits.push(`<span><b>${races}</b> race${races === 1 ? '' : 's'}</span>`);
     return bits.join('');
-  }
-
-  /* Which phases this month falls in, for the line under its name. */
-  function monthPhases(y, m) {
-    const names = [];
-    for (const d of T.days()) {
-      const [yy, mm] = d.date.split('-').map(Number);
-      if (yy === y && mm - 1 === m && !names.includes(d.phase)) names.push(d.phase);
-    }
-    return names.join(' → ');
   }
 
   /* The day keyboard focus lives on. Arrow keys move it; Tab lands on it. The
@@ -251,32 +182,32 @@
   let FOCUS = null;
   function focusDay() {
     const y = CAL_MONTH.getFullYear(), m = CAL_MONTH.getMonth();
-    const inView = iso => iso && monthOf(iso).getTime() === new Date(y, m, 1).getTime() && T.dayOf(iso);
+    const inView = iso => iso && monthOf(iso).getTime() === new Date(y, m, 1).getTime() && T.inRange(iso);
     if (inView(FOCUS)) return FOCUS;
     if (inView(CAL_SEL)) return CAL_SEL;
     if (inView(T.todayISO())) return T.todayISO();
-    const first = T.days().find(d => inView(d.date));
-    return first ? first.date : null;
+    for (let d = new Date(y, m, 1); d.getMonth() === m; d.setDate(d.getDate() + 1)) {
+      if (inView(T.isoOf(d))) return T.isoOf(d);
+    }
+    return null;
   }
 
   function renderCal() {
-    if (!T.ready() || !T.days().length) return;
-    const first = T.days()[0].date, last = T.days()[T.days().length - 1].date;
+    if (!T.ready()) return;
+    const [first, last] = T.range();
     if (!CAL_MONTH) {
-      const anchor = T.dayOf(T.todayISO()) ? T.todayISO() : first;
+      const anchor = T.inRange(T.todayISO()) ? T.todayISO() : first;
       CAL_MONTH = monthOf(anchor);
     }
     const y = CAL_MONTH.getFullYear(), m = CAL_MONTH.getMonth();
     $('#calmonth').textContent = `${MONTH_NAMES[m]} ${y}`;
-    $('#calphase').textContent = monthPhases(y, m);
     $('#calsum').innerHTML = monthSummary(y, m);
     $('.caldow').innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
       .map(x => `<span><b>${x[0]}</b><em>${x.slice(1)}</em></span>`).join('') + '<span class="dow-wk">Week</span>';
 
     /* Whole weeks, Sunday to Saturday, with the neighbouring months' days
-       filling the ends of the first and last rows. They are the plan too —
-       tapping one goes there — just quieter, so the month still reads as the
-       month. */
+       filling the ends of the first and last rows — tapping one goes there —
+       just quieter, so the month still reads as the month. */
     const gridStart = new Date(y, m, 1 - new Date(y, m, 1).getDay());
     const monthEnd = new Date(y, m + 1, 0);
     const rows = [];
@@ -293,7 +224,7 @@
     grid.classList.remove('slide-l', 'slide-r');
     if (SLIDE) { void grid.offsetWidth; grid.classList.add(SLIDE > 0 ? 'slide-l' : 'slide-r'); SLIDE = 0; }
 
-    /* Do not offer months the plan does not cover. */
+    /* Do not offer months the calendar does not reach. */
     const prevEnd = new Date(y, m, 0), nextStart = new Date(y, m + 1, 1);
     $('#calprev').disabled = T.isoOf(prevEnd) < first;
     $('#calnext').disabled = T.isoOf(nextStart) > last;
@@ -308,7 +239,7 @@
        button that does nothing. */
     const today = T.todayISO();
     const onToday = CAL_SEL === today && CAL_MONTH.getTime() === monthOf(today).getTime();
-    $('#caltoday').hidden = onToday || !T.dayOf(today);
+    $('#caltoday').hidden = onToday || !T.inRange(today);
     grid.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => {
       FOCUS = b.dataset.cal;
       /* Tapping the open day closes it; tapping any other opens that one. */
@@ -333,40 +264,29 @@
   }
 
   function calDayPanel(iso) {
-    const d = T.dayOf(iso);
-    if (!d) return '';
-    const st = T.stateOf(iso);
-    const wk = T.weeks()[d.week] || {};
+    if (!T.inRange(iso)) return '';
     const today = T.todayISO();
     const rel = iso === today ? 'Today' : iso === addDays(today, 1) ? 'Tomorrow'
               : iso === addDays(today, -1) ? 'Yesterday' : '';
-    const real = d.sessions.filter(substantive);
-    const did = real.filter(s => T.doneOf(st, s)).length;
-    const status = !real.length ? ''
-      : did === real.length ? '<span class="dstat ok">done</span>'
-      : iso < today ? `<span class="dstat owe">${did}/${real.length} ticked</span>` : '';
+    const wk = T.weekStart(iso) <= today
+      ? `${T.miles(T.weekMetres(iso)) || 0} mi run that week` : '';
     return `<div class="calday">
       <div class="calday-head">
-        <button type="button" class="daystep" data-step="-1" aria-label="Previous day"${T.dayOf(addDays(iso, -1)) ? '' : ' disabled'}>‹</button>
+        <button type="button" class="daystep" data-step="-1" aria-label="Previous day"${T.inRange(addDays(iso, -1)) ? '' : ' disabled'}>‹</button>
         <div class="calday-title">
-          <h3>${rel ? `<span class="rel">${rel}</span> ` : ''}${T.esc(T.pretty(iso))} ${status}</h3>
-          <div class="sub">${T.esc(d.phase)} · week ${d.week}${d.deload ? ' · deload' : ''} · ${
-            T.miles(T.weekMetres(d.week)) || 0} of ${wk.miles ?? '—'} mi run that week</div>
+          <h3>${rel ? `<span class="rel">${rel}</span> ` : ''}${T.esc(T.pretty(iso))}</h3>
+          ${wk ? `<div class="sub">${wk}</div>` : ''}
         </div>
-        <button type="button" class="daystep" data-step="1" aria-label="Next day"${T.dayOf(addDays(iso, 1)) ? '' : ' disabled'}>›</button>
+        <button type="button" class="daystep" data-step="1" aria-label="Next day"${T.inRange(addDays(iso, 1)) ? '' : ' disabled'}>›</button>
       </div>
-      ${T.runLink(iso)}
-      ${d.sessions.map((s, i) => T.sessionRow(iso, s, i)).join('')}
-      ${Owner.on() && d.sessions.length > 1 ? `<button type="button" class="allbtn" data-all="${T.esc(iso)}">Did all of it</button>` : ''}
-      ${T.notesBlock(iso)}
-      ${T.climbLink(iso)}
+      ${T.dayBody(iso)}
     </div>`;
   }
 
     /* ── the month picker ──
-       The label opens two selects. They are built from the plan's own first and
-       last day rather than a hard-coded range, so a plan that moves or grows
-       needs no edit here, and a month the plan does not cover cannot be chosen:
+       The label opens two selects. They are built from the calendar's own first
+       and last day rather than a hard-coded range, so a race added far out
+       needs no edit here, and a month the calendar does not reach cannot be chosen:
        the year list holds only years it touches, and months outside it are
        disabled rather than hidden, so the shape of the year stays readable.
 
@@ -374,10 +294,7 @@
        state the arrows leave you in — except where the month contains today, in
        which case today opens, because that is almost certainly why you came
        back to it. */
-    function planRange() {
-      const days = T.days();
-      return [days[0].date, days[days.length - 1].date];
-    }
+    const planRange = () => T.range();
 
     function fillPicker(y, m) {
       const [first, last] = planRange();
@@ -393,7 +310,7 @@
       MONTH_NAMES.forEach((name, i) => {
         const o = document.createElement('option');
         o.value = i; o.textContent = name; o.selected = i === m;
-        /* A month is reachable if any of it falls inside the plan. */
+        /* A month is reachable if any of it falls inside the calendar. */
         const monthEnd = T.isoOf(new Date(y, i + 1, 0));
         const monthStart = T.isoOf(new Date(y, i, 1));
         o.disabled = monthEnd < first || monthStart > last;
@@ -413,7 +330,7 @@
       const today = T.todayISO();
       const inThisMonth = +today.slice(0, 4) === y && +today.slice(5, 7) - 1 === m;
       openPicker(false);
-      if (inThisMonth && T.dayOf(today)) { openDay(today); return; }
+      if (inThisMonth && T.inRange(today)) { openDay(today); return; }
       CAL_MONTH = new Date(y, m, 1);
       CAL_SEL = null;
       renderCal();
@@ -427,8 +344,8 @@
     $('#pickmonth').addEventListener('change', e =>
       jumpTo(+$('#pickyear').value, +e.target.value));
     $('#pickyear').addEventListener('change', e => {
-      /* Changing the year can leave the chosen month outside the plan — 2027
-         only runs to August — so the options are rebuilt and the month is
+      /* Changing the year can leave the chosen month outside the calendar,
+         so the options are rebuilt and the month is
          pulled to the nearest one that exists rather than jumping somewhere
          the calendar cannot show. */
       const y = +e.target.value;
@@ -475,7 +392,7 @@
        they all land the same way: the month containing it, the day open, and
        the panel brought into view. */
     function openDay(iso, opts = {}) {
-      if (!T.dayOf(iso)) return;
+      if (!T.inRange(iso)) return;
       const to = monthOf(iso);
       if (CAL_MONTH && to.getTime() !== CAL_MONTH.getTime()) SLIDE = to > CAL_MONTH ? 1 : -1;
       CAL_SEL = iso;
@@ -495,7 +412,7 @@
 
     /* The day panel's own ‹ › — walking a week day by day without going back
        up to the grid, which on a phone is a scroll away. Delegated, because
-       the panel is redrawn on every tick. */
+       the panel is redrawn on every note. */
     $('#calday').addEventListener('click', e => {
       const b = e.target.closest('[data-step]');
       if (!b || b.disabled || !CAL_SEL) return;
@@ -521,7 +438,7 @@
       }
       if (!to) return;
       e.preventDefault();
-      if (!T.dayOf(to)) return;
+      if (!T.inRange(to)) return;
       FOCUS = to;
       const mo = monthOf(to);
       if (mo.getTime() !== CAL_MONTH.getTime()) {
@@ -566,7 +483,7 @@
     T.onNewDay((was, now) => {
       const onOld = CAL_SEL === was
         || (!CAL_SEL && CAL_MONTH && CAL_MONTH.getTime() === monthOf(was).getTime());
-      if (!onOld || !T.dayOf(now)) return;
+      if (!onOld || !T.inRange(now)) return;
       if (CAL_SEL === was || CAL_SEL === null) CAL_SEL = now;
       FOCUS = now;
       CAL_MONTH = monthOf(now);
@@ -577,12 +494,12 @@
       T.mountOwnerBar();
       /* Arrive with today already open. The page used to land on a grid of
          dots with an empty panel under it, so the commonest thing you could
-         want here — tick what I did today — cost a tap before anything was
-         even on screen. A #d- link still wins, and after the first render this
+         want here — what happened today — cost a tap before anything was even
+         on screen. A #d- link still wins, and after the first render this
          steps back and lets the taps decide. */
       if (firstRender) {
-        const want = (wantDay && T.dayOf(wantDay)) ? wantDay
-                   : T.dayOf(T.todayISO()) ? T.todayISO() : null;
+        const want = (wantDay && T.inRange(wantDay)) ? wantDay
+                   : T.inRange(T.todayISO()) ? T.todayISO() : null;
         if (want) { CAL_SEL = want; FOCUS = want; CAL_MONTH = monthOf(want); }
         firstRender = false;
         dropHash();

@@ -1,7 +1,7 @@
 /* TRAINING — the section's own nav bar
    ────────────────────────────────────────────────────────────────────────────
-   Four pages at two depths: training.html is at the root, the rest live in
-   projects/training/. Hand-copying a <nav> into all four is how three of them
+   Three pages at two depths: training.html is at the root, the rest live in
+   projects/training/. Hand-copying a <nav> into all of them is how three of them
    end up right and one quietly points at a page that moved — so the bar is
    built once, here, and each page says only which tab it is on.
 
@@ -14,7 +14,7 @@
    a bug in one, look at the other.
 
    There is no owner-only tab here. The climbing bar has Add because logging a
-   climb is a page; in training everything Ric writes is a tick or a note on a
+   climb is a page; in training everything Ric writes is a note or a race on a
    day he is already looking at, so signing in changes what the tabs CONTAIN,
    never which tabs exist. That is why this file needs no token check. */
 (function (global) {
@@ -27,8 +27,10 @@
   const TABS = [
     ['home',     'Home',     'training.html'],
     ['calendar', 'Calendar', 'projects/training/calendar.html'],
-    ['workouts', 'Workouts', 'projects/training/workouts.html'],
-    ['trips',    'Trips',    'projects/training/trips.html'],
+    /* Workouts went with the plan on 2026-12-15 (its page is a redirect to
+       the calendar now), and Trips became Races: the trips came from the plan
+       too. The id and the address stay "trips" so links out there still work. */
+    ['trips',    'Races',    'projects/training/trips.html'],
   ];
 
   const esc = s => String(s).replace(/[&<>"]/g, c => (

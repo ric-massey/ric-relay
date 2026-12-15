@@ -8,9 +8,10 @@ is historical — every room that writes anything writes here:
 |---|---|---|
 | `/arcade/scores` | Gaming → browser games | public initials and scoreboards for the nine individual browser games; separate D1 tables, highest points or lowest time/guesses; `arcade.mjs` |
 | `/arcade/rooms` | Gaming → Chess, Checkers | online games with a friend: a 4-letter code, two hashed seat tokens and the list of moves; `arcade.mjs` |
-| `/log` | Training | ticks and notes against the plan |
+| `/log` | Training | notes by day, and the ticks made before the plan came off the site (2026-12-15) |
 | `/strava` | Training | runs pushed by Strava's webhook |
-| `/board` | Training / Climbing | board-night dates from `projects/climbing/board-tick.mjs` |
+| `/board` | Training / Climbing | board-night dates from `projects/climbing/board-tick.mjs`; ticks nothing while no plan is published |
+| `/races` | Training | the races on the calendar: public to read, token to add, `remove: true` on `/races/:id` to delete (added 2026-12-15) |
 | `/climb` | Climbing | days logged from `projects/climbing/add.html`, with `lastClimbAdded` for new climbs and repeats and `updated` for each save |
 | `/media`, `/media/board` | Climbing | outdoor media and board videos in separate R2 prefixes |
 | `/todo` | Climbing | the route to-do list |

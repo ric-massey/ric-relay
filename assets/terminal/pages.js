@@ -245,24 +245,16 @@ window.TERMINAL_PAGES = [
   "href": "projects/training/calendar.html",
   "title": "Calendar",
   "keys": "Training",
-  "body": "The training plan, month by month.",
+  "body": "Every run and climb, month by month, and the races coming up.",
   "text": "Calendar",
   "room": "training"
  },
  {
   "href": "projects/training/trips.html",
-  "title": "Trips & races",
+  "title": "Races",
   "keys": "Training",
-  "body": "Upcoming trips and races on the training plan.",
-  "text": "Trips & races",
-  "room": "training"
- },
- {
-  "href": "projects/training/workouts.html",
-  "title": "Workouts",
-  "keys": "Training",
-  "body": "Every session in the training plan, filterable.",
-  "text": "Workouts",
+  "body": "The races on the training calendar — coming up, and run.",
+  "text": "Races",
   "room": "training"
  },
  {

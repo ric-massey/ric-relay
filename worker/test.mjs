@@ -189,6 +189,40 @@ console.log('\nRULE  climbing days are public to read and token-gated to write')
   ok((await call('GET', '/climb/2026-08-16')).body === null, 'and it is gone');
 }
 
+console.log('\nRULE  races are public to read, and only the owner adds or removes one');
+{
+  const race = { date: '2027-03-14', name: 'Knoxville Half', distance: 'Half marathon',
+                 note: 'Goal under 1:30', url: 'javascript:alert(1)', city: 'Knoxville' };
+  ok((await call('POST', '/races', race)).status === 401, 'a visitor cannot add a race');
+
+  const w = await call('POST', '/races', race, TOKEN);
+  ok(w.status === 200 && w.body.item.id === '2027-03-14-knoxville-half',
+     'the owner can, and the id is the date and a slug of the name');
+  ok(w.body.item.url === '', 'a link that is not http(s) is dropped');
+  ok(w.body.item.city === undefined, 'and a field nobody asked for is not stored');
+
+  const all = await call('GET', '/races');
+  ok(all.status === 200 && all.body.items['2027-03-14-knoxville-half'].distance === 'Half marathon',
+     'anyone can read the races back');
+
+  ok((await call('POST', '/races', { date: '14/03/2027', name: 'X' }, TOKEN)).status === 400,
+     'a date that is not YYYY-MM-DD is refused');
+  ok((await call('POST', '/races', { date: '2027-03-14', name: '  ' }, TOKEN)).status === 400,
+     'so is a race with no name');
+
+  const edit = await call('POST', '/races/2027-03-14-knoxville-half',
+    { date: '2027-03-14', name: 'Knoxville Half Marathon', distance: '13.1 mi' }, TOKEN);
+  ok(edit.body.item.id === '2027-03-14-knoxville-half' && edit.body.item.distance === '13.1 mi',
+     'an edit posted to an id stays on that id');
+  ok(Object.keys((await call('GET', '/races')).body.items).length === 1, 'and does not add a second race');
+
+  ok((await call('POST', '/races/2027-03-14-knoxville-half', { remove: true })).status === 401,
+     'a visitor cannot remove one');
+  ok((await call('POST', '/races/2027-03-14-knoxville-half', { remove: true }, TOKEN)).status === 200,
+     'the owner can');
+  ok(Object.keys((await call('GET', '/races')).body.items).length === 0, 'and it is gone');
+}
+
 console.log('\nRULE  the tick list is public to read and token-gated to write');
 {
   const route = { name: 'Cobra Crack', grade: '5.14b', style: 'Trad',

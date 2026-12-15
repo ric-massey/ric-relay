@@ -1,23 +1,34 @@
 /* TRAINING — the shared core
    ────────────────────────────────────────────────────────────────────────────
-   The training room is four pages — home, calendar, workouts, trips — and they
-   need the same things: the plan, the ticks, the runs off the watch, the board
-   nights, and the session row that ties them together. This is where those
-   live, once.
+   The training room is three pages — home, calendar, races — and they need
+   the same things: the runs off the watch, the climbing days, the board
+   nights, the races, the notes, and the sessions ticked before the plan came
+   off. This is where those live, once.
 
-   The split is by RESPONSIBILITY, not by page. Anything that answers "what is
-   the plan, and what happened" is here. Anything that decides "what does THIS
-   page look like" stays in the page. So a session row, a run panel, the notes
-   block and the tick handler are all here; the month grid is in calendar.html,
-   the week tiles are in training.html, and neither knows about the other.
+   ── there is no plan any more (2026-12-15) ──
+   Ric: "no more plan on the website … make it just be a calendar of all the
+   days I run and climb." Until then every day on these pages was a day OF THE
+   PLAN, and what happened was folded in underneath what was meant to. Now a
+   day is only what happened: a run Strava pushed, a climb in the climbing
+   log, a night on a board, a race he put on the calendar, a note. The plan
+   lives on in projects/training/plan/ (gitignored); nothing here reads it.
+
+   "All past stuff can stay": the ticks made against the plan before then are
+   frozen, with their titles, in assets/training/history.json
+   (projects/training/freeze-history.mjs made it). They are shown as what got
+   done on that day and never change — there is nothing left to tick.
+
+   The split is by RESPONSIBILITY, not by page. Anything that answers "what
+   happened" is here. Anything that decides "what does THIS page look like"
+   stays in the page. So a run panel, the notes block and the race form are
+   all here; the month grid is in calendar.html, the week tiles are in
+   training.html, and neither knows about the other.
 
    ── the one thing to know before editing ──
-   A tick changes state that several views are looking at. This module does not
-   know which, so it does not try: every page registers one callback with
-   onChange(), and everything in here that mutates state calls changed() when
-   it is done. The page decides what to repaint. Before the split this was a
-   direct call to render() and renderCal(), which is exactly the coupling that
-   made a fourth page impossible to add.
+   A note or a race changes state that several views are looking at. This
+   module does not know which, so it does not try: every page registers one
+   callback with onChange(), and everything in here that mutates state calls
+   changed() when it is done. The page decides what to repaint.
 
    Load order on every page:
        assets/owner.js            Owner.*  — the sign-in and the write queue
@@ -54,24 +65,24 @@
      script's own URL is the one thing correct in all three. */
   const ROOT = (document.currentScript ? document.currentScript.src : '')
     .replace(/assets\/training\/core\.js.*$/, '');
-  const PLAN_URL = ROOT + 'assets/training-plan.json';
+  const HISTORY_URL = ROOT + 'assets/training/history.json';
   const CLIMB_URL = ROOT + 'assets/climbing/climb-days.json';
   const BOARD_URL = ROOT + 'projects/climbing/board-data.js';
 
-  const ICON = { climb: '🧗', run: '🏃', body: '🧘', rest: '😴' };
-  const KINDNAME = { climb: 'Climb', run: 'Run', body: 'Body', rest: 'Rest' };
+  const ICON = { climb: '🧗', run: '🏃', body: '🧘', rest: '😴', race: '🏁' };
+  const KINDNAME = { climb: 'Climb', run: 'Run', body: 'Body', rest: 'Rest', race: 'Race' };
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const todayISO = () => isoOf(new Date());
   const pretty = iso => new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
 
-  let PLAN = null, LOG = {}, CLIMB_STATIC = {}, CLIMB_WEB = {}, RUNS = {}, BOARD = {};
+  let READY = false, LOG = {}, CLIMB_STATIC = {}, CLIMB_WEB = {}, RUNS = {}, BOARD = {};
+  let HISTORY = {}, RACES = {};
   let LOG_STALE = false;          // showing cached state because the log was unreachable
-  /* Which session panels are open, keyed "date:index". Held here rather than
-     in the DOM so a re-render — and a tick causes one — does not slam shut
-     the list you were reading mid-session. */
-  const EXPANDED = new Set();
+  /* Which run panels are open. Held here rather than in the DOM so a
+     re-render — and posting a note causes one — does not slam shut the run
+     you were reading. */
   const RUNOPEN = new Set();
 
   /* ── the log cache ──
@@ -124,9 +135,8 @@
      for a page left open on a desk across midnight. If the date moved, every
      page gets onNewDay(was, now) to re-anchor itself, then a normal repaint.
 
-     Repaint only — no refetch. A refetch would replace LOG under any ticks
-     still sitting in the offline queue, and the plan itself does not change
-     at midnight. */
+     Repaint only — no refetch. A refetch would replace LOG under any notes
+     still sitting in the offline queue. */
   let SEEN_DAY = todayISO();
   let ONNEWDAY = () => {};
   function checkDay() {
@@ -134,7 +144,7 @@
     if (now === SEEN_DAY) return;
     const was = SEEN_DAY;
     SEEN_DAY = now;
-    if (!PLAN) return;
+    if (!READY) return;
     ONNEWDAY(was, now);
     changed();
   }
@@ -145,9 +155,8 @@
 
   /* ---------- data ---------- */
   async function load() {
-    const plan = fetch(PLAN_URL, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
-    /* Everything except the plan is optional. A page that shows the schedule
-       with no ticks is useful; an error page is not. */
+    /* Everything is optional. A page that shows the runs with no climbs is
+       useful; an error page is not. */
     const soft = (url, opts, fallback) => fetch(url, opts).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
     /* The log is the one fetch whose failure must be TOLD APART from an empty
        result — `{}` and "could not reach it" look identical downstream and
@@ -179,30 +188,11 @@
        ran it, and without this his own weekly mileage would be short by
        exactly the runs he chose not to publish. */
     const runs = soft(LOG_HOST + '/strava', { cache: 'no-store', headers: Owner.headers() }, { days: {} });
+    /* The races Ric put on the calendar, and the ticks frozen when the plan
+       came off. Both soft: without them the page is runs and climbs. */
+    const races = soft(LOG_HOST + '/races', { cache: 'no-store' }, { items: {} });
+    const history = soft(HISTORY_URL, { cache: 'no-cache' }, { days: {} });
 
-    try { PLAN = await plan; }
-    catch (e) {
-      /* Visitor-facing. "Run node projects/training/export.mjs" is a note for
-         whoever maintains this, not for someone's mum reading the page on a
-         phone — the same reason the placeholder card downstairs never
-         explained how the feed was wired up. The detail goes to the console.
-         And the sign-in box still gets drawn, or a bad deploy would lock the
-         owner out of the one control that might help. */
-      console.error('training-plan.json failed to load — regenerate with: node projects/training/export.mjs', e);
-      /* Every page, not one: #today has been on no page since the split and
-         #w-note is on one, so this path used to throw before reaching the
-         message or the sign-in box (bug sweep B2-6). Callers get false and
-         draw nothing that needs the plan. */
-      const note = $('#w-note');
-      if (note) note.textContent = 'Couldn\'t load the plan just now.';
-      const main = document.querySelector('.wrap') || document.body;
-      if (!main.querySelector('.loadfail')) {
-        main.insertAdjacentHTML('afterbegin', '<div class="loadfail"><strong>The training plan isn\'t loading.</strong> ' +
-          'Nothing\'s broken on your end — try again in a bit.</div>');
-      }
-      if ($('#ownerbar')) mountOwnerBar();
-      return false;
-    }
     const logResult = await log;
     /* The saved password was refused: sign out rather than keep sending it
        on every read — each one counts toward the lockout (bug sweep B2-9).
@@ -231,117 +221,65 @@
         (BOARD[iso] = BOARD[iso] || []).push({ ...e, board: e.board || key, label: b.label || key, climb, layout });
       }
     }
-    tickBoardNights();
     RUNS = (await runs).days || {};
-    const pending = normalizeLegacy();
+    RACES = (await races).items || {};
+    HISTORY = (await history).days || {};
+    READY = true;
     changed();
-    persistLegacy(pending);
+    return true;
   }
 
-  /* ── moving old ticks onto ids ──
-     Anything ticked before ids existed is keyed by index. Each one is
-     resolved against the plan as it stands — index 1 means whatever sits at
-     index 1 today — and copied onto that session's id.
-
-     This runs for EVERYONE, in memory, before the first paint, because it is
-     what makes an old tick render at all now that the index is no longer
-     read. Writing it back needs the token, so a visitor gets the right
-     picture and the owner gets the right picture made permanent.
-
-     The resolution is only as good as the assumption that the day has not
-     been reshaped since it was ticked, which is exactly the assumption ids
-     exist to stop relying on. It is sound here because it happens ONCE, on
-     state that predates ids, and every such day is checked against the
-     current plan before anything is written. Days the plan no longer knows
-     about are left alone rather than guessed at.
-
-     Returns the writes to persist, so the caller can do that after painting.
-     The old numeric keys stay in storage — the Worker merges rather than
-     replaces, so they cannot be deleted from here — and they are now inert,
-     because nothing reads them. */
-  function normalizeLegacy() {
-    const pending = [];
-    for (const [iso, st] of Object.entries(LOG)) {
-      const legacy = Object.keys(st.done || {}).filter(k => /^\d+$/.test(k));
-      if (!legacy.length) continue;
-      const d = dayOf(iso);
-      if (!d) continue;                       // outside the plan; nothing to resolve against
-      const done = {};
-      for (const k of legacy) {
-        const s = d.sessions[+k];
-        /* Never overwrite an id that already has a value: a tick made since
-           the change is the more recent truth. */
-        if (s && st.done[s.id] === undefined) done[s.id] = !!st.done[k];
-      }
-      if (Object.keys(done).length) {
-        Object.assign(st.done, done);
-        pending.push([iso, done]);
-      }
-    }
-    if (pending.length) cacheLog();
-    return pending;
-  }
-
-  async function persistLegacy(pending) {
-    if (!Owner.on()) return;
-    for (const [iso, done] of pending) await save(iso, { done });
-  }
-
-  const dayOf = iso => (PLAN.days || []).find(d => d.date === iso);
-
-  /* ── a board night ticks its climbing session, here ──
-     The Worker's /board does this too, but only when board-tick.mjs is handed
-     the log token, and online that is one more secret to keep (Ric,
-     2026-11-02: "1 and 3" — the tick should need no setup). board-data.js is
-     already on this page, so the page applies the same rule itself: the
-     day's first climbing session, the way the Worker picks it. Only in memory,
-     never saved, and only where nothing was decided — `done` with no entry
-     for that session. A box he unticked holds false and stays unticked; a
-     tick the Worker placed is already there and is left alone. */
-  function tickBoardNights() {
-    if (!PLAN) return;
-    for (const iso of Object.keys(BOARD)) {
-      const day = dayOf(iso);
-      const s = day && (day.sessions || []).find(x => x.kind === 'climb');
-      if (!s) continue;                       // climbed on a day with nothing planned
-      const st = LOG[iso] = LOG[iso] || { done: {}, auto: {}, notes: [] };
-      st.done = st.done || {};
-      st.auto = st.auto || {};
-      if (st.done[s.id] !== undefined) continue;
-      st.done[s.id] = true;
-      st.auto[s.id] = BOARD[iso][0].board;
-    }
-  }
+  /* ── a day ──
+     Every date answers, not only the ones with something on them: the
+     calendar draws a blank day as a blank day, and "is this date one the
+     pages can show" is a question about the range, below, not about the
+     data. What it holds is everything that happened, in the order a reader
+     wants it — the runs, then the climbing, then what was ticked off. */
   const stateOf = iso => LOG[iso] || { done: {}, auto: {}, notes: [] };
+  const didOn = iso => HISTORY[iso] || [];
+  const racesOn = iso => Object.values(RACES).filter(r => r.date === iso)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const allRaces = () => Object.values(RACES).sort((a, b) =>
+    a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 
-  /* ── reading a tick ──
-     Ticks are stored against a session's id, which means the same session
-     whatever the plan does around it. Before ids they were stored against
-     the session's INDEX, and an index only means anything until the week is
-     reshaped — when a Sunday and a Monday swapped, a tick on "climbed" would
-     have become a tick on "ran" with nothing on screen to show it.
-
-     The id is read and nothing else. Falling back to the index when the id
-     says nothing was the obvious thing to write and it is wrong: on exactly
-     the reshaped day the ids exist to protect, the fallback marks whatever
-     moved into that position as done. A session with no id key is not done —
-     legacy state is converted once, up front, by normalizeLegacy. */
-  const doneOf = (st, s) => !!st.done[s.id];
-  const doneCountOf = (st, sessions) => sessions.filter(s => doneOf(st, s)).length;
-
-  /* Ticked, and ticked by a watch rather than a thumb. The Worker clears the
-     flag the moment Ric touches that session himself, so this only ever marks
-     a tick that is still Strava's. */
-  /* What placed this tick, or '' if a person did. The value is a source name
-     — 'strava', 'kilter', 'tension' — except on ticks written before boards
-     existed, which hold `true` and can only have been Strava. */
-  const SOURCE_LABEL = { strava: 'Strava', kilter: 'Kilter', tension: 'Tension' };
-  const autoOf = (st, s) => {
-    if (!doneOf(st, s)) return '';
-    const v = st.auto && st.auto[s.id];
-    if (!v) return '';
-    return SOURCE_LABEL[v] || (v === true ? 'Strava' : '');
+  /* ── how far the calendar goes ──
+     Back to the first thing on record. Forward a year past today, or past the
+     last race if one is further out — a race entered for next autumn has to
+     be somewhere you can turn to, and there is nothing else ahead to show. */
+  const START = '2026-08-16';
+  function range() {
+    const today = todayISO();
+    const known = [...Object.keys(RUNS), ...Object.keys(HISTORY), ...Object.keys(CLIMB_STATIC),
+                   ...Object.keys(CLIMB_WEB), ...Object.keys(BOARD), ...Object.values(RACES).map(r => r.date)]
+      .filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    const first = known[0] && known[0] < START ? known[0] : START;
+    const lastRace = allRaces().length ? allRaces()[allRaces().length - 1].date : today;
+    const far = new Date((lastRace > today ? lastRace : today) + 'T12:00');
+    const last = isoOf(new Date(far.getFullYear() + 1, far.getMonth() + 1, 0));
+    return [first, last];
+  }
+  const inRange = iso => {
+    if (!READY || !/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return false;
+    const [a, b] = range();
+    return iso >= a && iso <= b;
   };
+
+  /* The runs that count as running — what the mileage adds up, and what the
+     calendar paints as a run day. Anything else the watch sent (a ride, a
+     paddle) still gets its card; it just is not running. */
+  const runDays = iso => (RUNS[iso] || []).filter(countsAsRun);
+
+  /* What sort of day it was, for a dot or a chip: any of run, climb, race.
+     Climbing is the climbing log, a board night, or a climbing session
+     ticked before the plan came off — three records of the same kind of
+     day, and a day with any of them climbed. */
+  function kindsOn(iso) {
+    const k = [];
+    if (runDays(iso).length || didOn(iso).some(s => s.kind === 'run')) k.push('run');
+    if (climbOn(iso) || (BOARD[iso] || []).length || didOn(iso).some(s => s.kind === 'climb')) k.push('climb');
+    if (racesOn(iso).length) k.push('race');
+    return k;
+  }
 
   /* A climbing day is either in the committed archive or was logged from a
      phone. Either way the training page links to the climbing page's anchor
@@ -362,166 +300,91 @@
   }
 
   /* ---------- render ---------- */
-  /* The protocols a session points at, minus the ones with nothing to show.
-     A protocol earns its place with an exercise list OR with a dose table:
-     Kilter pyramids has no list of movements because "V2 → V6 → V2, four
-     sets, no rest" IS the session. Requiring `ex` used to hide those
-     entirely, which only went unnoticed while the warm-up was still being
-     published underneath them and the panel never looked empty. */
-  const protosOf = s => (s.k || [])
-    .map(k => [k, (PLAN.protocols || {})[k]])
-    .filter(([, p]) => p && ((p.ex && p.ex.length) || (p.spec && Object.keys(p.spec).length)));
-
-  /* ── one list, each thing once ──
-     A session points at several protocols and they overlap. The morning is
-     the worst of it: "Full morning practice" and "Daily wrist dose" both open
-     with the pre-engagement drill and the quadruped rocks, so 207 mornings of
-     the year listed those two twice, under two headings, as though they were
-     two different jobs. Whatever you are meant to do, you do once — so the
-     panel is one list and each movement appears in it once.
-
-     Where two protocols ask for the same movement at DIFFERENT doses — the
-     rocks are 20 s in the wrist dose and 30 s in the full practice, the
-     Romanian deadlift is 3 × 6 to lift heavy and 3 × 8 for the knees — both
-     are shown. Picking one silently would be the plan quietly deciding
-     something it has not thought about, and there are only two such cases in
-     the year. */
-  function exercisePanel(s) {
-    const list = protosOf(s);
-    if (!list.length) return '<div class="nodetail">No set exercises — the session is the whole of it.</div>';
-
-    const moves = new Map();
-    for (const [, p] of list) {
-      for (const [name, dose, cue] of (p.ex || [])) {
-        if (!moves.has(name)) moves.set(name, { doses: [dose], cue });
-        else {
-          const m = moves.get(name);
-          if (!m.doses.includes(dose)) m.doses.push(dose);
-          if (!m.cue && cue) m.cue = cue;
-        }
-      }
-    }
-
-    const rows = [...moves].map(([name, m]) => `<div class="exrow">
-        <span class="exn">${esc(name)}${m.cue ? `<span class="excue">${esc(m.cue)}</span>` : ''}</span>
-        <span class="exd">${m.doses.map(esc).join(' / ')}</span>
-      </div>`).join('');
-
-    /* A protocol with no movements is one whose dose table IS the session —
-       Kilter pyramids, ARC, the run paces. Those keep their name, because
-       "Angle 30°, V2 → V6 → V2" means nothing without it. */
-    const specOnly = list.filter(([, p]) => !(p.ex && p.ex.length) && p.spec && Object.keys(p.spec).length)
-      .map(([, p]) => `<div class="pblock">
-        <div class="pname">${esc(p.n)}</div>
-        <div class="pspec">${Object.entries(p.spec)
-          .map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>
-      </div>`).join('');
-
-    return (rows ? `<div class="pblock">${rows}</div>` : '') + specOnly;
-  }
-
-  /* The title as the plan wrote it says what was meant to happen: "Long run —
-     7 mi". Once a run has actually landed against that session, the number in
-     it is a forecast standing where a fact should be — 7 miles on the row, 6.1
-     in the run underneath it. So the distance is rewritten to what was run,
-     and the planned figure moves alongside in small type rather than
-     disappearing: the gap between the two is the interesting part, and a page
-     that silently rounded the plan away would be lying in the other
-     direction.
-
-     Only the distance is touched, and only when a number with `mi` after it
-     is actually in the title — "Easy 3 mi + strides" becomes "Easy 6.1 mi +
-     strides" and a title with no distance in it is left alone. */
-  /* ── a day that has happened says where it was ──
-     The plan stopped naming the home crag on 2026-09-18, because a
-     forward-looking file that says "Ijams, 2026-10-12" is a standing list of
-     where this person will be on a given date. Those days publish as "Rope
-     Day" or "Boulder Day" instead.
-
-     That reasoning runs out the moment the day is behind us. A day he actually
-     climbed is already published by name on the climbing page — climbs.md is
-     the record of where he went, and being that record is the point of that
-     room. Withholding it here would be the training page pretending not to
-     know something the site says two tabs over.
-
-     The swap needs both halves to be true: the title has to be one we
-     genericised, and the log has to name a crag for that date. A named
-     destination — the Red, the Obed — keeps its own name and never reaches
-     this. A day with no logged climb keeps the generic label, which is
-     correct: nothing says he went anywhere. */
+  /* ── a ticked day says where it was ──
+     The plan stopped naming the home crag on 2026-09-18 and published those
+     days as "Rope Day" or "Boulder Day", and some of the frozen ticks carry
+     those titles. A day he actually climbed is already published by name on
+     the climbing page, so where the log names a crag for that date, the crag
+     is the title. A named destination keeps its own name; a day with no
+     logged climb keeps the generic label, because nothing says he went
+     anywhere. */
   const GENERIC_TITLE = /^(rope|boulder) day$/i;
   function titleOf(iso, s) {
     if (!GENERIC_TITLE.test(s.title || '')) return s.title;
-    if (iso > todayISO()) return s.title;
     const c = climbOn(iso);
     return (c && c.area) ? c.area : s.title;
   }
 
-  function titleFor(iso, s) {
-    const label = titleOf(iso, s);
-    const ran = runSplit(iso).bySession[s.id] || [];
-    const metres = ran.reduce((n, a) => n + (a.distance || 0), 0);
-    if (!metres) return esc(label);
-    const m = String(label).match(/(\d+(?:\.\d+)?)\s*mi\b/);
-    const actual = miles(metres);
-    if (!m || m[1] === actual) return esc(label);
-    /* Non-breaking space between the number and its unit. On a phone the
-       title column is narrow enough that "6.01 mi" broke across two lines,
-       leaving a bare "mi" under the distance. */
-    return esc(String(label).replace(m[0], actual + ' mi')) +
-      `<span class="planned">${esc(m[1])} mi planned</span>`;
+  /* What got ticked off that day, before there stopped being a plan to tick.
+     Read-only for everybody: it is a record. */
+  const SOURCE_LABEL = { strava: 'Strava', kilter: 'Kilter', tension: 'Tension' };
+  function didBlock(iso) {
+    const list = didOn(iso);
+    if (!list.length) return '';
+    return `<div class="didlist">
+      <div class="did-k">Ticked off</div>
+      ${list.map(s => `<div class="did">
+        <span class="did-ico" aria-hidden="true">${ICON[s.kind] || '✓'}</span>
+        <span class="did-t">${esc(titleOf(iso, s))}</span>
+        ${s.via && SOURCE_LABEL[s.via] ? `<span class="viastrava">via ${esc(SOURCE_LABEL[s.via])}</span>` : ''}
+      </div>`).join('')}
+    </div>`;
   }
 
-  function sessionRow(iso, s, i) {
-    const done = doneOf(stateOf(iso), s);
-    const tag = s.key ? '<span class="keytag">key</span>' : '';
-    /* A tick that filled itself in is a small mystery unless the page owns up
-       to it — and it is also the only thing on screen that says the Strava
-       link is working, on a day Ric never opened the site.
+  /* ── races ──
+     Added by Ric, signed in; seen by everybody. The remove button is only
+     drawn for him, and the Worker is what refuses it for anyone else. */
+  function raceBlock(iso) {
+    return racesOn(iso).map(r => {
+      const href = /^https?:\/\//i.test(r.url || '') ? r.url : '';
+      return `<div class="raceitem">
+        <span class="race-ico" aria-hidden="true">🏁</span>
+        <span class="race-txt">
+          <strong>${esc(r.name)}</strong>
+          ${r.distance || r.note ? `<span class="race-m">${esc([r.distance, r.note].filter(Boolean).join(' · '))}</span>` : ''}
+          ${href ? `<a class="race-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Race page ↗</a>` : ''}
+        </span>
+        ${Owner.on() ? `<button type="button" class="race-rm" data-rmrace="${esc(r.id)}"
+            aria-label="Remove ${esc(r.name)}">Remove</button>` : ''}
+      </div>`;
+    }).join('');
+  }
 
-       Always rendered, hidden when it does not apply, because the tick
-       handler paints in place rather than re-rendering the row: the tag has
-       to be there for the tap to be able to take it away. */
-    const src = autoOf(stateOf(iso), s);
-    const via = `<span class="viastrava"${src ? '' : ' hidden'}>via ${esc(src || 'Strava')}</span>`;
-    const body = `<span class="slot">${esc(s.slot || '')}</span>
-      <span class="txt">
-        <span class="t">${titleFor(iso, s)}${tag}${via}</span>
-        ${s.meta ? `<div class="m">${esc(s.meta)}</div>` : ''}
-      </span>`;
-    /* Two targets. The big one ticks — a 30px checkbox is the wrong size for
-       cold hands. The chevron opens what you are actually meant to be doing,
-       and it has to be its own control because a button cannot be nested
-       inside a button. */
-    const ticker = Owner.on()
-      ? `<button type="button" class="ticker${done ? ' is-done' : ''}" data-tick="${iso}:${esc(s.id)}" aria-pressed="${done}">
-           <span class="tickbox" aria-hidden="true">${done ? '✓' : ''}</span>${body}
-         </button>`
-      : `<div class="ticker static${done ? ' is-done' : ''}">${body}</div>`;
-    /* A flag can carry somewhere to go — the marathon entry closes on a date
-       and the plan says so a fortnight out. It sits OUTSIDE the ticker on
-       purpose: in owner mode the ticker IS a button, and an anchor cannot
-       live inside one — the same reason the chevron is its own control.
+  /* The form for putting a race on the calendar. On a day panel the date is
+     that day's and fixed; on the races page it is a field. Signed in only. */
+  function raceForm(iso) {
+    if (!Owner.on()) return '';
+    const dateField = iso
+      ? `<input type="hidden" name="date" value="${esc(iso)}">`
+      : `<label>Date <input type="date" name="date" required></label>`;
+    return `<details class="raceform-wrap"${iso ? '' : ' open'}>
+      <summary>${iso ? 'Add a race on this day' : 'Add a race'}</summary>
+      <form class="raceform" data-raceform>
+        ${dateField}
+        <label>Race <input type="text" name="name" maxlength="120" required placeholder="Light the Way 5K"></label>
+        <label>Distance <input type="text" name="distance" maxlength="40" placeholder="5K"></label>
+        <label>Note <input type="text" name="note" maxlength="300" placeholder="Goal under 19:00"></label>
+        <label>Link <input type="url" name="url" maxlength="300" placeholder="https://…"></label>
+        <button type="submit">Add race</button>
+        <span class="raceform-msg" role="status"></span>
+      </form>
+    </details>`;
+  }
 
-       http(s) only. The plan is Ric's own file served from this origin, so
-       this is not a trust boundary so much as a typo guard: one line stops a
-       malformed entry becoming a `javascript:` URL on a public page. */
-    const href = /^https?:\/\//i.test(s.url || '') ? s.url : '';
-    const link = href
-      ? `<a class="sesslink" href="${esc(href)}" target="_blank" rel="noopener noreferrer"
-           >${esc(s.urlLabel || 'Open')} ↗</a>`
-      : '';
-    const id = `${iso}:${i}`;
-    const open = EXPANDED.has(id);
-    return `<div class="sess">
-      <div class="sessrow">
-        ${ticker}
-        <button type="button" class="expander" data-ex="${esc(id)}" aria-expanded="${open}"
-                aria-label="Show what to do">${'›'}</button>
-      </div>
-      ${link}
-      <div class="sessex" ${open ? '' : 'hidden'}>${open ? sessionPanel(iso, s) : ''}</div>
-    </div>`;
+  async function addRace(body) {
+    const out = await Owner.post('/races', body);
+    if (!out || !out.item) return null;
+    RACES[out.item.id] = out.item;
+    changed();
+    return out.item;
+  }
+
+  async function removeRace(id) {
+    const out = await Owner.post('/races/' + encodeURIComponent(id), { remove: true });
+    if (!out || !out.ok) return false;
+    delete RACES[id];
+    changed();
+    return true;
   }
 
   /* ── what happened outside, at the foot of the day ──
@@ -752,44 +615,25 @@
   const MIN_RUN_M = 500;
   const countsAsRun = a => isRun(a) && (a.distance || 0) >= MIN_RUN_M;
 
-  /* What was actually run in a plan week, from Strava, in metres.
-     Signed in, this includes runs marked private on Strava: they are withheld
-     from visitors, not from the person who ran them, so the number Ric reads
-     is the number he ran. A visitor's copy of this page never receives those
-     runs and so counts a smaller total — which is the whole point. */
-  function weekMetres(week) {
+  /* What was run in a week, from Strava, in metres — Sunday to Saturday, the
+     same weeks the calendar's rows are. Signed in, this includes runs marked
+     private on Strava: they are withheld from visitors, not from the person
+     who ran them, so the number Ric reads is the number he ran. A visitor's
+     copy of this page never receives those runs and so counts a smaller
+     total — which is the whole point. */
+  const weekStart = iso => {
+    const d = new Date(iso + 'T12:00');
+    d.setDate(d.getDate() - d.getDay());
+    return isoOf(d);
+  };
+  function weekMetres(anyDayIso) {
+    const d = new Date(weekStart(anyDayIso) + 'T12:00');
     let m = 0;
-    (PLAN.days || []).filter(x => x.week === week).forEach(x => {
-      (RUNS[x.date] || []).forEach(a => { if (isRun(a) && a.distance) m += a.distance; });
-    });
+    for (let i = 0; i < 7; i++) {
+      (RUNS[isoOf(d)] || []).forEach(a => { if (isRun(a) && a.distance) m += a.distance; });
+      d.setDate(d.getDate() + 1);
+    }
     return m;
-  }
-
-  /* Which run belongs to which session. A run that matched something on the
-     plan belongs inside that session's panel — the same panel the tick and
-     the workout live in, because they are all one thing: what you were meant
-     to do, whether you did it, and what actually happened.
-
-     What is left over stays a card of its own: an unplanned run the plan has
-     no slot for, and anything that is not a run at all. Those still have to
-     appear somewhere, and there is no session to fold them into.
-
-     The Worker's own matcher takes the first run-kind session of the day, so
-     this pairs in the same order. Extra runs land on the last run session
-     rather than being dropped. */
-  function runSplit(iso) {
-    const d = dayOf(iso);
-    const all = RUNS[iso] || [];
-    const runSessions = d ? (d.sessions || []).filter(x => x.kind === 'run') : [];
-    const bySession = {};
-    const loose = [];
-    let n = 0;
-    all.forEach(a => {
-      if (!countsAsRun(a) || !runSessions.length) { loose.push(a); return; }
-      const target = runSessions[Math.min(n++, runSessions.length - 1)];
-      (bySession[target.id] = bySession[target.id] || []).push(a);
-    });
-    return { bySession, loose };
   }
 
   /* The run as it appears inside a session panel: its name and headline
@@ -898,16 +742,8 @@
     }).join('');
   }
 
-  /* What one chevron opens: the workout, then whatever answered it — a run
-     off the watch, or a night on the board. */
-  function sessionPanel(iso, s) {
-    const runs = runSplit(iso).bySession[s.id] || [];
-    const board = s.kind === 'climb' ? boardBlock(iso) : '';
-    return exercisePanel(s) + runs.map(runBlock).join('') + board;
-  }
-
   function runLink(iso) {
-    const list = runSplit(iso).loose;
+    const list = RUNS[iso] || [];
     if (!list.length) return '';
     return list.map(a => {
       const p = pace(a);
@@ -973,46 +809,43 @@
     </div>`;
   }
 
+  /* Everything on one day, in reading order: a race first (it is the reason
+     the day is marked), then the runs, the climbing, what was ticked off
+     before the plan came off, and the notes. A day with none of it says so,
+     plainly — an empty day is not a missed one any more. Signed in, the day
+     also offers to put a race on it. */
+  function dayBody(iso) {
+    const parts = [raceBlock(iso), runLink(iso), boardBlock(iso), climbLink(iso), didBlock(iso)].join('');
+    const empty = parts.trim() ? '' : '<div class="emptyday">Nothing logged.</div>';
+    return `${parts}${empty}${notesBlock(iso)}${raceForm(iso)}`;
+  }
+
+  /* The day as a card: an icon for what sort of day it was, and the body. */
   function dayCard(iso, isToday) {
-    const d = dayOf(iso);
-    if (!d) return '';
-    const st = stateOf(iso);
-    const main = d.sessions.find(s => s.key) || d.sessions.find(s => s.kind === 'climb' || s.kind === 'run') || d.sessions[0];
-    const kind = main ? main.kind : 'rest';
-    const doneCount = doneCountOf(st, d.sessions);
-    const all = doneCount === d.sessions.length && d.sessions.length > 0;
-    const allBtn = (Owner.on() && !all && d.sessions.length > 1)
-      ? `<button type="button" class="allbtn" data-all="${iso}">Did all of it</button>` : '';
-    return `<div class="activity${all ? ' all-done' : ''}">
+    const k = kindsOn(iso);
+    const kind = k.includes('race') ? 'race' : k[0] || 'rest';
+    const label = k.map(x => KINDNAME[x]).join(' + ') || 'Rest';
+    return `<div class="activity">
       <div class="head">
         <div class="icon">${ICON[kind] || '🏃'}</div>
         <div class="meta">
-          <div class="title">${esc(isToday ? 'Today' : pretty(iso))}${all ? '<span class="donetag">done</span>' : ''}</div>
-          <div class="when">${esc(d.phase)}${d.deload ? ' · deload' : ''} · week ${d.week}${doneCount ? ` · ${doneCount}/${d.sessions.length}` : ''}</div>
+          <div class="title">${esc(isToday ? 'Today' : pretty(iso))}</div>
         </div>
-        <div class="kind">${esc(KINDNAME[kind] || 'Session')}</div>
+        <div class="kind">${esc(label)}</div>
       </div>
-      <div class="body">
-        ${runLink(iso)}
-        ${d.sessions.length ? d.sessions.map((s, i) => sessionRow(iso, s, i)).join('') : '<div class="emptyday">Nothing scheduled.</div>'}
-        ${allBtn}
-        ${notesBlock(iso)}
-        ${climbLink(iso)}
-      </div>
+      <div class="body">${dayBody(iso)}</div>
     </div>`;
   }
 
-  /* ---------- calendar ----------
-     Public and forward-looking. The plan file already holds all 364 days, so
-     this needs no upkeep — it is a view, not a second copy of anything. */
+  /* ---------- the owner bar ---------- */
   function mountOwnerBar() {
     const bar = $('#ownerbar');
     bar.hidden = false;
     if (Owner.on()) {
       const q = Owner.pending();
       bar.innerHTML = `<strong>Signed in.</strong> <span id="ownerstate">${q
-          ? `${q} tick${q === 1 ? '' : 's'} waiting for signal — they'll send themselves.`
-          : 'ticks and notes save as you tap.'}</span>
+          ? `${q} note${q === 1 ? '' : 's'} waiting for signal — they'll send themselves.`
+          : 'notes and races save as you go.'}</span>
         <button type="button" class="ownerbtn" id="garminpull">pull Garmin</button>
         <button type="button" class="ownerbtn" id="signout">sign out</button>`;
       $('#signout').onclick = () => Owner.signOut();
@@ -1082,7 +915,6 @@
       return null;
     }
     LOG[iso] = { done: out.done, ticks: out.ticks, auto: out.auto || {}, notes: out.notes, updated: out.updated };
-    tickBoardNights();                        // the Worker's copy knows nothing of the page's
     cacheLog();
     say(Owner.pending() ? `saved — ${Owner.pending()} still waiting.` : 'saved.');
     return out;
@@ -1112,58 +944,7 @@
       if (open) { NOTES_OPEN.add(iso); const ta = wrap.querySelector('[data-note]'); if (ta) ta.focus(); }
       else NOTES_OPEN.delete(iso);
     }));
-    root.querySelectorAll('[data-tick]').forEach(b => b.addEventListener('click', async () => {
-      const [iso, sid] = b.dataset.tick.split(':');
-      const now = b.getAttribute('aria-pressed') !== 'true';
-      /* Paint first. At a crag on one bar, a checkbox that waits reads as broken. */
-      b.setAttribute('aria-pressed', String(now));
-      b.classList.toggle('is-done', now);
-      b.querySelector('.tickbox').textContent = now ? '✓' : '';
-      /* Whichever way it was tapped, the tick is Ric's now and not the
-         watch's — same rule applyLocal and the Worker apply to the state. */
-      const via = b.querySelector('.viastrava');
-      const wasVia = via && !via.hidden;
-      if (via) via.hidden = true;
-      /* Only the session tapped. The whole map used to go, as this page last
-         saw it — every other session on the day lost its Strava mark (so a
-         deleted run no longer took its tick down), and a page loaded before
-         another device's untick put the tick back. The Worker merges by key. */
-      const out = await save(iso, { done: { [sid]: now } });
-      if (!out) {                                    // roll the optimistic paint back
-        b.setAttribute('aria-pressed', String(!now));
-        b.classList.toggle('is-done', !now);
-        b.querySelector('.tickbox').textContent = !now ? '✓' : '';
-        if (via) via.hidden = !wasVia;
-      }
-      /* Keep the month grid in step — a tick anywhere should turn its cell
-         green, including a tick made from inside the calendar itself. The
-         re-render rewrites the owner bar, so a refusal says so again after
-         it, or "not saved — tap again." vanished the moment it was written
-         (bug sweep B2-7). */
-      changed();
-      if (!out && Owner.on()) say('not saved — tap again.');
-    }));
-
-    /* Toggled in place rather than through a full re-render: the panel is
-       static content, and re-rendering would scroll the page out from under
-       a thumb that just tapped it. */
-    root.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.ex;
-      const panel = b.closest('.sess').querySelector('.sessex');
-      const open = !EXPANDED.has(id);
-      if (open) {
-        const [iso, i] = id.split(':');
-        const d = dayOf(iso);
-        panel.innerHTML = sessionPanel(iso, d.sessions[+i]);
-        EXPANDED.add(id);
-      } else {
-        EXPANDED.delete(id);
-      }
-      panel.hidden = !open;
-      b.setAttribute('aria-expanded', String(open));
-    }));
-
-    /* Same in-place toggle as the session panels, for the same reason: a full
+    /* Toggled in place rather than through a full re-render: a full
        re-render would move the card out from under the thumb that opened it. */
     root.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.run;
@@ -1185,14 +966,30 @@
       b.setAttribute('aria-expanded', String(open));
     }));
 
-    root.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', async () => {
-      const iso = b.dataset.all;
-      const d = dayOf(iso);
-      const done = {};
-      d.sessions.forEach(s => { done[s.id] = true; });
-      b.disabled = true; b.textContent = 'saving…';
-      const out = await save(iso, { done });
-      if (out) changed(); else { b.disabled = false; b.textContent = 'Did all of it'; }
+    /* A race added from a form — on a day panel, or the races page. The page
+       repaints from changed() once the Worker has it, so the new race appears
+       wherever it belongs; until then the button says what is happening. */
+    root.querySelectorAll('[data-raceform]').forEach(f => f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(f));
+      const msg = f.querySelector('.raceform-msg');
+      const btn = f.querySelector('button[type=submit]');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date || '') || !String(data.name || '').trim()) {
+        msg.textContent = 'A race needs a date and a name.';
+        return;
+      }
+      btn.disabled = true; msg.textContent = 'saving…';
+      const item = await addRace(data);
+      if (!item) { btn.disabled = false; msg.textContent = 'Not saved — try again.'; }
+    }));
+
+    /* One tap removes a race, after a confirm: it is one tap from gone, and
+       the button sits right beside the race's own link. */
+    root.querySelectorAll('[data-rmrace]').forEach(b => b.addEventListener('click', async () => {
+      const r = RACES[b.dataset.rmrace];
+      if (!r || !confirm(`Remove ${r.name} (${pretty(r.date)}) from the calendar?`)) return;
+      b.disabled = true; b.textContent = 'removing…';
+      if (!(await removeRace(r.id))) { b.disabled = false; b.textContent = 'Remove'; say('not removed — try again.'); }
     }));
 
     root.querySelectorAll('[data-addnote]').forEach(b => b.addEventListener('click', async () => {
@@ -1229,43 +1026,31 @@
 
 
   /* ── what the pages get ──
-     Grouped the way a page uses them: ask what the plan says, ask what
-     happened, draw a piece of it, then wire up the taps. Everything else in
-     this file is deliberately private — the state objects in particular, so a
-     page cannot write to LOG behind save()'s back and leave the cache and the
-     Worker holding different answers. */
+     Grouped the way a page uses them: ask what happened, draw a piece of it,
+     then wire up the taps. Everything else in this file is deliberately
+     private — the state objects in particular, so a page cannot write to LOG
+     behind save()'s back and leave the cache and the Worker holding different
+     answers. */
   global.Training = {
     /* lifecycle */
     load, onChange(fn) { ONCHANGE = fn || (() => {}); }, changed,
     onNewDay(fn) { ONNEWDAY = fn || (() => {}); },
-    ready: () => !!PLAN,
+    ready: () => READY,
     stale: () => LOG_STALE,
 
-    /* the plan */
-    plan: () => PLAN,
-    days: () => (PLAN && PLAN.days) || [],
-    weeks: () => (PLAN && PLAN.weeks) || {},
-    phases: () => (PLAN && PLAN.phases) || [],
-    dayOf, weekMetres,
-
-    /* what happened */
-    stateOf, doneOf, doneCountOf, autoOf, climbOn, runSplit,
-    runsOn: iso => RUNS[iso] || [], isRun,
+    /* which days exist, and what happened on them */
+    range, inRange, kindsOn, weekStart, weekMetres,
+    stateOf, climbOn, didOn, racesOn, races: allRaces,
+    runsOn: iso => RUNS[iso] || [], runDays, isRun,
     boardOn: iso => BOARD[iso] || [],
-    save,
+    save, addRace, removeRace,
 
-    /* drawing — the whole panel, or the pieces it is made of. The home page's
-       "last workout" card composes its own from the pieces, because it wants
-       what HAPPENED first and the prescription second, where a session row
-       wants the prescription first and the evidence under it. */
-    dayCard, sessionRow, sessionPanel, runLink, notesBlock, climbLink,
-    runBlock, boardBlock, exercisePanel,
+    /* drawing — the whole day, or the pieces it is made of */
+    dayCard, dayBody, runLink, runBlock, notesBlock, climbLink, boardBlock,
+    didBlock, raceBlock, raceForm,
     mountOwnerBar, wire,
 
     /* odds and ends the pages format with */
-    /* titleOf is exported because three pages draw a session title without
-       going through sessionRow, and a label that turns into a crag on one page
-       and not the others would be worse than not doing it at all. */
     titleOf,
     esc, isoOf, todayISO, pretty, miles, ICON, KINDNAME
   };

@@ -1,7 +1,55 @@
 # Training — the public feed
 
-Public read, private write. Everyone sees the sessions; only Ric ticks them off
-and writes notes.
+Public read, private write. Everyone sees the runs, the climbs and the races;
+only Ric writes notes and adds races.
+
+## There is no plan on the site (since 2026-12-15)
+
+Ric: "Is there a way to stop the plan on training and make it just be a
+calendar of all the days I run and climb?" … "All past stuff can stay. But no
+more plan on the website so stop publishing it. Keep the plan somewhere and
+I'll modify it if I wanna do it again. And for races. Make it so there is a way
+to add in races that get put on the calendar and an easy way for me to remove
+them. When logged in."
+
+So, from that date:
+
+- **A day on the calendar is what happened**: a run Strava pushed, a climbing
+  day in the climbing log, a board night, a race, a note. Nothing is planned,
+  nothing is owed, nothing ticks. The home page's week is miles run, runs and
+  climbing days; its "Latest" card is the last day with a run or a climb.
+- **The past stays.** Every session that had been ticked was frozen, with its
+  title, into `assets/training/history.json` by `freeze-history.mjs` (run
+  once; there is nothing left to tick). A past day shows it under "Ticked off".
+  The morning-routine ticks are not in it: those sessions left the plan on
+  2026-10-30 (Ric: "remove all the warmup morning stuff") and the page had not
+  shown them since.
+- **Races** live in the Worker's `/races` — anyone reads, the token writes. Add
+  one signed in from any day on the calendar ("Add a race on this day") or from
+  the Races tab (`trips.html`, which kept its address); each race has a Remove
+  button for him and for nobody else.
+- **The plan is kept, privately**: the planning app (`index.html`) and the
+  exported files in `projects/training/plan/` are gitignored and live only on
+  Ric's PC. `export.mjs` writes there now.
+- **Workouts and Trips went with it.** `workouts.html` is a redirect to the
+  calendar; Trips became Races (the trips were read out of the plan). The
+  climbing room's "next day out" card and the add-a-climb page's "training that
+  day" box read the plan too, and came out.
+- **The Worker still knows how to tick**, dormant: it reads the plan from
+  `ricmassey.com/assets/training-plan.json`, which is a 404 now, so runs and
+  board nights match nothing. Putting a plan back at that address turns it on
+  again with no Worker change.
+
+### Bringing a plan back
+
+1. `node projects/training/export.mjs` and copy `projects/training/plan/training-plan.json`
+   to `assets/training-plan.json` (and `crag-plan.json` to `assets/training/`), or point
+   `OUT` and `CRAG_OUT` in `export.mjs` back there.
+2. Restore the plan-reading pages from git history — the commit that took the plan off
+   names itself in its message; `git show <it>^:assets/training/core.js` and the same for
+   `training.html`, `projects/training/calendar.html`, `workouts.html`, `trips.html`,
+   `assets/training/nav.js`, `climbing.html` and `projects/climbing/add.html`.
+3. Decide what races become: the old trips page read races from the plan's `race` protocol.
 
 ## The pieces
 
@@ -9,11 +57,13 @@ and writes notes.
 |---|---|---|
 | The planning app | `projects/training/index.html` | **no** — gitignored |
 | Its rule harness | `projects/training/test/rules.js` | **no** — gitignored |
-| The exporter | `projects/training/export.mjs` | yes |
-| The generated plan | `assets/training-plan.json` | yes |
+| The exporter | `projects/training/export.mjs` | yes (writes to the ignored `plan/`) |
+| The plan, exported | `projects/training/plan/` | **no** — gitignored since 2026-12-15 |
+| What was ticked, frozen | `assets/training/history.json` (`freeze-history.mjs`) | yes |
+| The races | the Worker's `/races` | yes to read, token to write |
 | The log service | `worker/` | yes (no secrets in it) |
 | The Strava wiring | `worker/strava-setup.mjs` | yes (run once, keys in the Keychain) |
-| The feed page | `training.html` | yes |
+| The pages | `training.html`, `projects/training/calendar.html`, `trips.html` (Races) | yes |
 | The Garmin export | `projects/training/garmin/` → the Worker's `/garmin` | **no** — token to read; see its README |
 
 ## Why it is split this way
@@ -38,24 +88,19 @@ planning app is private until somebody deliberately publishes it, because the
 planning app gets edited far more often than the exporter does. It also runs a
 leak guard over its own output and refuses to write if anything private appears.
 
-## Publishing a change to the plan
+## Changing the plan
 
 ```bash
 node projects/training/export.mjs
 ```
 
-Regenerates `assets/training-plan.json`. Commit it. Pages serves it. Nothing
-about the schedule lives in the Worker, so nothing needs redeploying.
+Regenerates `projects/training/plan/training-plan.json`, which nothing on the
+site reads — see "Bringing a plan back" above to publish one again.
 
 **There is no morning routine any more** (Ric, 2026-10-30: "remove all the
 warmup morning stuff"). The Morning practice and Quick reset sessions came out
 of the planner along with their protocols (`wristdaily`, `micro`, `mobility`,
-`meditate`). The climbing warm-up that opens each climbing session is a
-different thing and stays. That change was made to the committed plan by
-filtering it, not by re-exporting: on that date the planner held weeks of
-unexported changes that move sessions between slots, and a session's tick is
-keyed on its slot (`morning-climb`, `after-work-run`), so a re-export would
-have orphaned ticks on past days. Check the diff before the next export.
+`meditate`).
 
 ## Deploying the log service
 
@@ -96,20 +141,24 @@ The key is stored in `localStorage` and stripped from the address bar
 immediately. It does pass through browser history on the way in, which is why
 there is a sign-out button.
 
-## Marking things done
+## Notes and races
 
-Signed in, the whole session row is the button — not a small checkbox, because
-this gets used one-handed after five hours of climbing. The tick paints
-immediately and the network catches up behind it; if the write fails the tick
-rolls back and says so.
+Signed in, every day on the calendar has a notes box: type and hit Enter to
+post publicly, or the **Private** button to keep one to yourself. Private notes
+are visible to you when signed in and to nobody else, ever — there is a test
+for it. Notes written with no signal wait on the device and send themselves.
 
-`Did all of it` marks the whole day in one tap, which is the common case.
+Races: open the day and use **Add a race on this day**, or the form on the
+Races tab, which takes a date. Name, distance, a note (a goal time), and a link
+to the race page if you like. **Remove** on the race takes it off, after a
+confirm. A race needs no signal-proofing: if the write fails the form says so
+and nothing changes.
 
-Notes: type and hit Enter to post publicly, or the **Private** button to keep
-one to yourself. Private notes are visible to you when signed in and to nobody
-else, ever — there is a test for it.
+Ticking stopped on 2026-12-15 with the plan. The sections below describe how
+runs and board nights used to tick sessions; the plumbing is still there
+(dormant, see the top of this file) and the runs still arrive the same way.
 
-## Board nights tick themselves off too
+## Board nights (they used to tick too)
 
 Same outcome as runs, different plumbing, and the difference is worth knowing
 because it changes what you can expect.
@@ -168,11 +217,11 @@ After changing the cadence, reinstall the agent or launchd keeps the old one:
 launchctl bootout gui/$UID/com.ricmassey.board-sync && cp projects/climbing/board-sync.plist ~/Library/LaunchAgents/com.ricmassey.board-sync.plist && launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.ricmassey.board-sync.plist
 ```
 
-## Runs tick themselves off
+## Runs arrive by themselves
 
 A run finishes, the watch syncs to Strava, Strava POSTs the Worker, and the run
-session on the plan for that date is ticked before you have taken your shoes
-off. Nobody opens the site. The run also shows up on the day as a card —
+is on the calendar before you have taken your shoes off. Nobody opens the site.
+(Until 2026-12-15 it also ticked the run session planned for that date.) The run also shows up on the day as a card —
 distance, time, pace — linking to the activity on Strava.
 
 The webhook body carries only `{aspect_type, object_id, owner_id}`: no date, no
@@ -297,31 +346,23 @@ local page proves they never arrive.
 `projects/climbing/add.html` — date, where, routes, done. No markdown, no build
 step, no help required. It is live on both pages before you have driven home.
 
-Three things it does on its own:
-
-- **Tells you what it will do before you save.** Pick a date and it names the
-  training session scheduled for it.
-- **Ticks that session off.** If you logged the climb, you climbed — making you
-  go and say so again on the other page is exactly the friction worth removing.
-- **Links the two pages.** The training day grows a link to the climbing entry,
-  because the dates match. Nothing to configure.
+The training calendar shows the day as a climbing day, because the dates
+match. Nothing to configure. (Until 2026-12-15 it also named the training
+session planned for that date and ticked it off; the plan is off the site.)
 
 `climbs.md` is still the archive and is still edited by hand. Days added here go
 to the log service and are merged into the climbing page at render time, tagged
 `source: "web"`. If a date exists in both, the markdown wins — it is the
 considered record and the web entry was the note scribbled in a car park.
 
-## Regenerating the two static files
+## Regenerating the static file
 
-```bash
-node projects/training/export.mjs
-```
 ```bash
 node projects/climbing/build-climb-days.mjs
 ```
 
-The first rebuilds the sessions; the second rebuilds the small date index the
-training page uses to spot a climbing day. Run the second after `build-data.py`.
+Rebuilds the small date index the training calendar uses to spot a climbing
+day. Run it after `build-data.py`.
 
 ## Tests
 
@@ -332,6 +373,10 @@ node worker/test.mjs
 Asserts the part that actually matters: writes without the token change nothing,
 private notes never reach a public read, the owner can still re-read his own
 private notes, and two devices ticking the same day do not erase each other.
+
+Races too: a visitor cannot add or remove one, the owner can, a bad date or a
+missing name is refused, an edit stays on its id, and a link that is not http(s)
+is dropped.
 
 The Strava half is asserted there too, with a fake Strava and a fixture plan, so
 none of it needs an account or a network: no coordinate reaches storage, a
@@ -354,7 +399,12 @@ real Worker class with an in-memory Map for storage. Owner mode with
 
 ## What is published, and the consequence
 
-Sessions publish **on their scheduled date, with venue names**, and notes are
+**Since 2026-12-15 no plan is published**, so nothing below about sessions and
+venues is live — it is the record of what was decided while one was. What is
+public now is what happened (runs, climbing days, what was ticked) and the races
+Ric adds, which are a name on a date, never a place.
+
+Sessions published **on their scheduled date, with venue names**, and notes are
 **public by default**. Those were deliberate choices.
 
 The consequence, recorded here rather than discovered later: the published file

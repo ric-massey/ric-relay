@@ -36,8 +36,9 @@ const log = new TrainingLog({
   }
 }, {
   LOG_TOKEN: TOKEN,
-  /* Point the matcher at the plan on disk, so a fake webhook here ticks against
-     the same file the page is rendering rather than the deployed one. */
+  /* Where the matcher would read the plan. Nothing is served here since the
+     plan came off the site (2026-12-15), so a fake webhook stores its run and
+     ticks nothing — the same as production. */
   PLAN_URL: 'http://localhost:' + PORT + '/assets/training-plan.json',
 
   /* ── a Strava that is not Strava ──
@@ -49,8 +50,7 @@ const log = new TrainingLog({
          curl -s -X POST localhost:8799/strava -H 'content-type: application/json' \
            -d '{"aspect_type":"create","object_type":"activity","object_id":1,"owner_id":7}'
 
-     ?date=YYYY-MM-DD on that URL puts the run on a chosen day, which is how you
-     see it land on a day the plan has a run scheduled. */
+     ?date=YYYY-MM-DD on that URL puts the run on a chosen day. */
   STRAVA_CLIENT_ID: 'dev', STRAVA_CLIENT_SECRET: 'dev', STRAVA_REFRESH_TOKEN: 'dev',
   STRAVA_ATHLETE_ID: '7',
   /* A GitHub that is not GitHub, for the same reason. The doorbell on
@@ -155,7 +155,7 @@ createServer(async (req, res) => {
      rehearse the case that actually matters on a phone: the page loads fine and
      the log is unreachable. A total blackout is untestable through a browser —
      the HTML would not arrive either — so this is the realistic half. */
-  if (process.env.DEV_OFFLINE && /^\/(log|climb|auth|strava|board|media|todo|movies|garmin|trials|wx|hit|stats|popular|cs|meso|rap|tmdb|universe|photo|arcade)(?=$|[/?])/.test(u.pathname)) {
+  if (process.env.DEV_OFFLINE && /^\/(log|climb|auth|strava|board|media|todo|races|movies|garmin|trials|wx|hit|stats|popular|cs|meso|rap|tmdb|universe|photo|arcade)(?=$|[/?])/.test(u.pathname)) {
     res.socket.destroy();               // hang up, exactly like no signal
     return;
   }
@@ -170,7 +170,7 @@ createServer(async (req, res) => {
      the dev server. `/climbing.html` escaped only by luck, because `climb` is
      followed by a letter there. The lookahead ends the match at a real path
      separator instead. */
-  if (/^\/(log|climb|auth|strava|board|media|todo|movies|garmin|trials|wx|hit|stats|popular|cs|meso|rap|tmdb|universe|photo|arcade)(?=$|[/?])/.test(u.pathname)) {
+  if (/^\/(log|climb|auth|strava|board|media|todo|races|movies|garmin|trials|wx|hit|stats|popular|cs|meso|rap|tmdb|universe|photo|arcade)(?=$|[/?])/.test(u.pathname)) {
     /* Which day the invented run lands on. Dev scaffolding for the fake Strava
        above; the deployed Worker has no such thing — a real run brings its own
        date and there is nothing to choose. */

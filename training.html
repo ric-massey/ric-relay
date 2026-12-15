@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Training — RIC//NET</title>
-  <meta name="description" content="Ric's training feed — runs, workouts, and health telemetry.">
+  <meta name="description" content="Ric's training feed — every run and climb, and the races coming up.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="Training — RIC//NET">
-  <meta property="og:description" content="Ric's training feed — runs, workouts, and health telemetry.">
+  <meta property="og:description" content="Ric's training feed — every run and climb, and the races coming up.">
   <meta property="og:url" content="https://ricmassey.com/training">
   <meta property="og:image" content="https://ricmassey.com/assets/og-terminal.png">
   <meta property="og:image:width" content="1200">
@@ -18,9 +18,9 @@
   <link rel="canonical" href="https://ricmassey.com/training">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fc4c02'/><text y='.85em' font-size='64' x='18'>🏃</text></svg>">
   <link rel="stylesheet" href="assets/training/nav.css">
-  <link rel="stylesheet" href="assets/training/training.css?v=2">
+  <link rel="stylesheet" href="assets/training/training.css?v=3">
   <script src="assets/visit.js" defer></script>
-  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Training","url":"https://ricmassey.com/training","description":"Ric's training feed — runs, workouts, and health telemetry.","image":"https://ricmassey.com/assets/og-terminal.png","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Training","url":"https://ricmassey.com/training","description":"Ric's training feed — every run and climb, and the races coming up.","image":"https://ricmassey.com/assets/og-terminal.png","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
 </head>
 <body>
 
@@ -39,32 +39,27 @@
       </div>
     </div>
 
-    <!-- The three tiles show what the plan actually knows. Elevation and moving
-         time used to sit here and could only ever render a dash, because
-         nothing upstream produces them — a permanent dash is just a broken
-         promise with better manners. -->
+    <!-- The week so far, Sunday to Saturday, from what happened: the miles
+         Strava has, the runs, and the days on rock or a board. There is no
+         target any more — the plan came off the site on 2026-12-15 — so these
+         are three facts, not a score. -->
     <div class="week">
       <h2>This Week</h2>
       <div class="stats">
-        <div class="stat"><div class="n" id="w-target">— <small>mi</small></div><div class="l">Running target</div></div>
-        <div class="stat"><div class="n" id="w-done">—</div><div class="l">Sessions done</div></div>
-        <div class="stat"><div class="n" id="w-dist">— <small>mi</small></div><div class="l">Current mileage</div></div>
+        <div class="stat"><div class="n" id="w-dist">— <small>mi</small></div><div class="l">Miles run</div></div>
+        <div class="stat"><div class="n" id="w-runs">—</div><div class="l">Runs</div></div>
+        <div class="stat"><div class="n" id="w-climbs">—</div><div class="l">Climbing days</div></div>
       </div>
-      <p class="week-note" id="w-note">Loading the plan…</p>
+      <p class="week-note" id="w-note">Loading…</p>
     </div>
 
-    <!-- What you last actually did, with the workout itself open — the run off
-         the watch, or the climbs you logged, and a way through to the place
-         that holds the detail. Today's card used to sit here, but today is on
-         the calendar with every other day and that is where it gets ticked;
-         the thing the home page can say that no other page does is how the
-         last one went. -->
-    <div class="section-label">Last workout</div>
+    <!-- What you last actually did, with the detail open: the run off the
+         watch, the board night, or the day at the crag. -->
+    <div class="section-label">Latest</div>
     <div id="last"></div>
 
-    <!-- Far enough ahead to pack a bag for, not so far it becomes the calendar
-         again. The calendar tab is one tap away and does that job properly. -->
-    <div class="section-label">Coming up</div>
+    <!-- The races ahead. They are the only thing in the future now. -->
+    <div class="section-label">Next race</div>
     <div id="soon"></div>
 
     <!-- Owner controls. Hidden for everyone, including Ric, until a token is
@@ -78,186 +73,117 @@
 
     <footer>
       Ric's personal training log · powered by stubbornness<br>
-      <span class="foot-dim">The plan is generated; ticks and notes are live.</span>
+      <span class="foot-dim">Runs come from Strava, climbs from the climbing log.</span>
     </footer>
   </div>
 
   <script src="assets/owner.js"></script>
   <script src="projects/climbing/climb-host.js?v=1"></script>
   <script src="projects/climbing/climb-media.js?v=5"></script>
-  <script src="assets/training/core.js?v=2"></script>
+  <script src="assets/training/core.js?v=3"></script>
   <script>
   /* TRAINING — home
-     ──────────────────────────────────────────────────────────────────────────
+     ─────────────────────────────────────────────────────────────────────────
      What this page answers, in the order it answers it: how is the week going,
-     what block am I in and why, what is today, and what is coming. Everything
-     it draws with comes from Training (assets/training/core.js); nothing about
-     loading, ticking or saving lives here. */
+     what did I last do, and what race is next. Everything it draws with comes
+     from Training (assets/training/core.js); nothing about loading or saving
+     lives here.
+
+     There is no plan behind it any more (2026-12-15): the week is what got
+     run and climbed, the latest card is the last day with a run or a climb on
+     it, and the only thing ahead is a race Ric put on the calendar. */
   (function () {
     const $ = s => document.querySelector(s);
     const T = Training;
 
-    /* The next few days with something on them worth knowing about.
+    const addDays = (iso, n) => {
+      const d = new Date(iso + 'T12:00');
+      d.setDate(d.getDate() + n);
+      return T.isoOf(d);
+    };
+    const daysAway = iso => Math.round((new Date(iso + 'T12:00') - new Date(T.todayISO() + 'T12:00')) / 864e5);
+    const countdown = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow'
+      : n < 7 ? `In ${n} days` : n < 14 ? 'Next week' : `${Math.round(n / 7)} weeks away`;
 
-       "Something" is doing work here. Most days in the plan carry a standing
-       body routine (the wind-down; the morning practice did too until it was
-       taken out on 2026-10-30), and a rest day carries one too — so a plain
-       "has a session that is not a rest" test let Saturday through reading
-       "Coming up: Morning practice", which is both true and useless. A day
-       earns a row by having a session that is neither a rest nor a standing
-       body routine; the same test the workout index uses, for the same reason. */
-    const substantive = s => s.kind !== 'rest' && !(s.kind === 'body' && !s.key);
-
-    function renderSoon(todayISO) {
-      const rows = T.days()
-        .filter(d => d.date > todayISO)
-        .filter(d => d.sessions.some(substantive))
-        .slice(0, 4)
-        .map(d => {
-          const real = d.sessions.filter(substantive);
-          const main = real.find(s => s.key)
-                    || real.find(s => s.kind === 'climb' || s.kind === 'run')
-                    || real[0];
-          const rest = real.length - 1;
-          return `<a class="soonrow" href="projects/training/calendar.html#d-${T.esc(d.date)}">
-            <span class="so-ico">${T.ICON[main.kind] || ''}</span>
-            <span class="so-txt">
-              <span class="so-t">${T.esc(T.titleOf(d.date, main))}${main.key ? '<span class="keytag">key</span>' : ''}</span>
-              <span class="so-m">${T.esc(T.pretty(d.date))}${main.meta ? ' · ' + T.esc(main.meta) : ''}${
-                rest ? ` · +${rest} more` : ''}</span>
-            </span>
-            <span class="so-go">›</span></a>`;
-        }).join('');
-      $('#soon').innerHTML = rows || '<div class="loadfail">Nothing further in the plan.</div>';
-    }
-
-    /* ── the last workout ──
-       Scanning back from today for the most recent day that carries evidence of
-       real work, and then for the session on it that the evidence belongs to.
-
-       The standing body routines are excluded on purpose — they happen every
-       day, and a home page reporting "your last workout was: stretching" would
-       be true and worthless. Rest days are out for the same reason.
-
-       Weighting rather than first-match, because a day can hold more than one
-       candidate: a run that landed off the watch, or climbs logged at a crag,
-       outrank a box someone ticked by hand, because they carry detail to show.
-       A tick alone still counts — it is the only evidence a gym session or a
-       lift ever produces. */
-    function lastWorkout() {
+    /* The next few races. Signed in, the page also offers to add one, so the
+       home page is never a dead end for the one thing it is waiting on. */
+    function renderSoon() {
       const today = T.todayISO();
-      const past = T.days().filter(d => d.date <= today).reverse();
-      for (const d of past) {
-        const st = T.stateOf(d.date);
-        const split = T.runSplit(d.date);
-        const climbed = T.climbOn(d.date);
-        const boards = T.boardOn(d.date);
-        const found = d.sessions
-          .filter(substantive)
-          .map(sn => {
-            const runs = split.bySession[sn.id] || [];
-            const onRock = sn.kind === 'climb' && (climbed || boards.length);
-            const weight = (runs.length ? 3 : 0) + (onRock ? 3 : 0) + (T.doneOf(st, sn) ? 1 : 0);
-            return { d, s: sn, runs, climbed: onRock, weight };
-          })
-          .filter(x => x.weight > 0)
-          .sort((a, b) => b.weight - a.weight);
-        if (found.length) return found[0];
-      }
-      return null;
+      const rows = T.races().filter(r => r.date >= today).slice(0, 3).map(r =>
+        `<a class="soonrow" href="projects/training/calendar.html#d-${T.esc(r.date)}">
+          <span class="so-ico">🏁</span>
+          <span class="so-txt">
+            <span class="so-t">${T.esc(r.name)}</span>
+            <span class="so-m">${T.esc(T.pretty(r.date))} · ${T.esc(countdown(daysAway(r.date)))}${
+              r.distance ? ' · ' + T.esc(r.distance) : ''}</span>
+          </span>
+          <span class="so-go">›</span></a>`).join('');
+      $('#soon').innerHTML = (rows || '<div class="loadfail">No races on the calendar.</div>') + T.raceForm(null);
+      T.wire($('#soon'));
     }
 
+    /* ── the latest ──
+       The most recent day, today included, with a run or a climb on it, drawn
+       open: the run's map and numbers, the board night, the crag. Back as far
+       as the calendar goes. */
     function renderLast() {
-      const w = lastWorkout();
-      if (!w) {
-        $('#last').innerHTML =
-          '<div class="loadfail">Nothing logged yet. Tick a session on the calendar, ' +
-          'or go for a run and let the watch do it.</div>';
+      const [first] = T.range();
+      let iso = T.todayISO();
+      while (iso >= first && !T.kindsOn(iso).some(k => k === 'run' || k === 'climb')) iso = addDays(iso, -1);
+      if (iso < first) {
+        $('#last').innerHTML = '<div class="loadfail">Nothing logged yet.</div>';
         return;
       }
-      const { d, s, runs } = w;
-      const when = d.date === T.todayISO() ? 'Today' : T.pretty(d.date);
-
-      /* ── what happened, before what was asked for ──
-         A session row puts the prescription first and folds the evidence in
-         underneath, which is right when you are about to go and do it. This
-         card is the other way round: it is here because the thing is DONE, so
-         the run off the watch and the problems off the board lead, and the
-         exercise list only appears when there is no evidence to lead with —
-         a lift or a gym session leaves nothing behind but a tick, and for
-         those the prescription is the only honest answer to "what did I do". */
-      const board = T.boardOn(d.date).length ? T.boardBlock(d.date) : '';
-      const crag = T.climbLink(d.date);
-      const evidence = runs.map(T.runBlock).join('') + board + crag;
-
-      /* Each kind of evidence has somewhere it came from, and the card is not
-         much use if it dead-ends. The run carries its own Strava link inside
-         its detail panel and a crag day carries its own link to the climbing
-         log, so the only one missing a way out is the board night. */
-      const out = board && !crag
-        ? `<a class="lw-out" href="projects/climbing/board.html">See the boards →</a>` : '';
-
-      /* Open, not a chevron you have to find. This is one card and the whole
-         reason it is here is the detail inside it — the splits, the map, the
-         problems — so hiding that behind a tap would leave the page saying
-         only that a run happened. */
+      const when = iso === T.todayISO() ? 'Today' : T.pretty(iso);
+      const kinds = T.kindsOn(iso).filter(k => k !== 'race');
+      const runs = T.runDays(iso);
+      const ran = runs.reduce((m, a) => m + (a.distance || 0), 0);
+      const c = T.climbOn(iso);
+      const what = [
+        ran ? `${T.miles(ran)} mi run` : '',
+        c ? c.area : T.boardOn(iso).length ? 'Board night' : kinds.includes('climb') ? 'Climbing' : ''
+      ].filter(Boolean).join(' · ');
+      /* The run opens with its detail showing, because the detail is why the
+         card is here; everything else is what the calendar's day shows. */
+      const body = runs.map(T.runBlock).join('') + T.boardBlock(iso) + T.climbLink(iso) + T.didBlock(iso);
       $('#last').innerHTML = `<div class="lastw">
         <div class="lw-head">
-          <span class="lw-ico">${T.ICON[s.kind] || ''}</span>
+          <span class="lw-ico">${T.ICON[kinds[0]] || ''}</span>
           <span class="lw-txt">
-            <span class="lw-t">${T.esc(T.titleOf(d.date, s))}</span>
-            <span class="lw-m">${T.esc(when)} · ${T.esc(d.phase)}${
-              s.meta ? ' · ' + T.esc(s.meta) : ''}</span>
+            <span class="lw-t">${T.esc(what || 'Training')}</span>
+            <span class="lw-m">${T.esc(when)}</span>
           </span>
-          <a class="lw-go" href="projects/training/calendar.html#d-${T.esc(d.date)}"
+          <a class="lw-go" href="projects/training/calendar.html#d-${T.esc(iso)}"
              aria-label="Open this day on the calendar">›</a>
         </div>
-        <div class="lw-body">${evidence || T.exercisePanel(s)}${out}</div>
+        <div class="lw-body">${body}${T.boardOn(iso).length && !c
+          ? '<a class="lw-out" href="projects/climbing/board.html">See the boards →</a>' : ''}</div>
       </div>`;
-      /* The run panel inside carries its own expanders. */
       T.wire($('#last'));
     }
 
     function render() {
       if (!T.ready()) return;
-      const iso = T.todayISO();
-      const d = T.dayOf(iso);
       T.mountOwnerBar();
-
-      if (!d) {
-        $('#w-note').textContent = "Outside the plan's 52 weeks.";
-        renderLast();
-        renderSoon(iso);
-        return;
+      const today = T.todayISO();
+      const start = T.weekStart(today);
+      let runs = 0, climbs = 0;
+      for (let i = 0; i < 7; i++) {
+        const iso = addDays(start, i);
+        if (iso > today) break;
+        runs += T.runDays(iso).length;
+        if (T.kindsOn(iso).includes('climb')) climbs++;
       }
-
-      const wk = T.weeks()[d.week] || {};
-      /* Target and actual as two separate tiles rather than one "6 of 10"
-         reading: they are two different facts, and the one you want on a
-         Thursday is the gap between them, which two numbers side by side show
-         as well as a sentence does. */
-      $('#w-target').innerHTML = `${wk.miles ?? '—'} <small>mi</small>`;
-      $('#w-dist').innerHTML = `${T.miles(T.weekMetres(d.week))} <small>mi</small>`;
-      /* Out of how many, because a bare "2" means nothing on its own — two of
-         three is a good week and two of fourteen is not, and the tile was
-         showing the same number for both. */
-      let done = 0, total = 0;
-      T.days().filter(x => x.week === d.week).forEach(x => {
-        done += T.doneCountOf(T.stateOf(x.date), x.sessions);
-        total += (x.sessions || []).length;
-      });
-      $('#w-done').innerHTML = total ? `${done} <small>of ${total}</small>` : (done || '—');
-      /* Say it out loud when the ticks on screen came from the cache rather
-         than from the log. Otherwise a signal drop is indistinguishable from
-         somebody's work disappearing. */
+      $('#w-dist').innerHTML = `${T.miles(T.weekMetres(today)) || 0} <small>mi</small>`;
+      $('#w-runs').textContent = runs;
+      $('#w-climbs').textContent = climbs;
+      /* Say it out loud when the notes on screen came from the cache rather
+         than from the log, or a signal drop looks like lost work. */
       $('#w-note').textContent = T.stale()
-        ? 'Offline — showing the last ticks this device saw. Nothing is lost.'
-        : d.deload
-          ? `${wk.phase || d.phase} · deload week, volume down by design.`
-          : `${wk.phase || d.phase} · week ${d.week} of 52.`;
-
+        ? 'Offline — showing what this device last saw. Nothing is lost.'
+        : `Sunday ${T.pretty(start).replace(/^\w+,\s*/, '')} to today.`;
       renderLast();
-      renderSoon(iso);
+      renderSoon();
     }
 
     T.onChange(render);

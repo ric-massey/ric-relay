@@ -37,9 +37,6 @@
 </header>
 
 <div class="wrap">
-  <!-- Hidden until it has an answer. An empty "next out" is worse than none. -->
-  <div id="nextout"></div>
-
   <section class="outings">
     <div class="head">
       <h2>Climbing days</h2>
@@ -227,55 +224,10 @@
      chosen, with the focal point on him. */
   $("hero").style.backgroundImage = "url('photos/climbing-05.jpg')";
 
-  /* ── next day out ─────────────────────────────────────
-     From the crag plan, and only when there is one. */
-  try {
-    const plan = await (await fetch("assets/training/crag-plan.json", { cache: "no-store" })).json();
-    /* Today where he is, not in UTC. toISOString() is UTC, and Knoxville runs
-       four or five hours behind it — so from about 8pm the filter below was
-       already on tomorrow's date and dropped the day out he had not had yet.
-       The card skipped straight past it, every evening. */
-    /* The page already folds every spelling of a crag to one name — ClimbUI.crag
-       is why "PMRP", "PMPR" and "PMRP - Bears Den" are one row in the trip list
-       above. The plan is a second source for the same places and was not going
-       through it, so this card said "Ijams" on a day the rest of the page calls
-       "Ijams Crag", depending only on whether the plan named the venue outright
-       or left it to be read out of the prose.
-
-       A venue naming a CHOICE of two places — "Obed or Lilly", a day out where
-       the crag is not settled — is not a misspelling of either one, and folding
-       it would pick a crag the plan deliberately did not. Those stay as written. */
-    const venueName = v => !v ? "Out" : /\bor\b/i.test(v) ? v : ClimbUI.crag(v);
-
-    const now = new Date();
-    const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}` +
-                     `-${String(now.getDate()).padStart(2, "0")}`;
-    const next = (plan.days || []).map(d => d)
-      .filter(d => d.date >= todayISO)
-      .sort((a, b) => a.date.localeCompare(b.date))[0];
-    if (next) {
-      /* Noon on BOTH sides. Noon is the usual guard against a DST change
-         stretching or shrinking the day into a different answer, but it only
-         works if both ends carry it: measuring noon from midnight left half a
-         day on every result, and rounding turned that half into a whole one.
-         Today read "Tomorrow", tomorrow read "In 2 days", and a day six out
-         crossed the seven-day cutoff and lost its wording entirely. */
-      const days = Math.round(
-        (new Date(next.date + "T12:00") - new Date(todayISO + "T12:00")) / 864e5);
-      const when = days <= 0 ? "Today" : days === 1 ? "Tomorrow"
-                 : days < 7 ? `In ${days} days` : fmt(next.date, true);
-      $("nextout").innerHTML =
-        `<div class="next"><span class="in">${esc(when)}</span>` +
-        `<span class="where">${esc(venueName(next.venue))}</span>` +
-        /* A day at the home crag publishes as "Rope Day" in both fields now —
-           the plan stopped naming Ijams on 2026-09-18 — so printing both would
-           say it twice. The line is for what is planned when that is something
-           other than the label above it. */
-        (next.title && next.title !== venueName(next.venue)
-          ? `<span class="what">${esc(next.title)}</span>` : "") +
-        `<span class="when">${esc(fmt(next.date, true))}</span></div>`;
-    }
-  } catch (e) { /* No plan file, no card. The page is correct either way. */ }
+  /* ── next day out ──
+     There was a card here naming the next day out, read from the plan's crag
+     index (assets/training/crag-plan.json). The plan came off the site on
+     2026-12-15 (Ric: "no more plan on the website"), and the card with it. */
 
   /* A board session shares its date with any outdoor outings that day. Keep
      each outdoor entry and its original log anchor, including duplicate dates. */

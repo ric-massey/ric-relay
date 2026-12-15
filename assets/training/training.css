@@ -922,3 +922,64 @@ button.runlink { width: 100%; font: inherit; text-align: left; cursor: pointer; 
   .tripcard{align-items:flex-start}
   .tc-when{flex-basis:5.6rem}
 }
+
+/* ── after the plan (2026-12-15) ──
+   The calendar is what happened: runs, climbs, races. Races are green — a
+   finish line — and their text uses --good-ink / #1f6b3c, which clear 4.5:1
+   on the tints below, the same way the brand orange keeps a text variable. */
+.k-race { background: var(--good); }
+.calcell .cdots i.race { color: var(--good); }
+.calcell.active:not(.today):not(.sel) { background: #fffdfb; }
+.calcell.raceday { box-shadow: inset 0 -3px 0 var(--good); }
+@media (min-width: 700px) {
+  .chip.race { background: #e6f6ec; color: #1f6b3c; border-left-color: var(--good); font-weight: 800; }
+}
+.nextbig.race { border-left-color: var(--good); }
+.nextbig.race .nb-when { color: var(--good-ink); }
+
+/* What was ticked off before the plan came off: a record, read-only. */
+.didlist { margin: 0.5rem 0 0.2rem; padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: #fafafc; }
+.did-k { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); margin-bottom: 0.25rem; }
+.did { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.9rem; flex-wrap: wrap; }
+.did-t { flex: 1 1 auto; min-width: 0; }
+
+/* A race on a day panel. */
+.raceitem {
+  display: flex; align-items: center; gap: 0.7rem; margin: 0.5rem 0 0.2rem; flex-wrap: wrap;
+  padding: 0.6rem 0.75rem; min-height: 52px; background: #f1faf4;
+  border: 1px solid #c9e8d4; border-left: 4px solid var(--good); border-radius: 10px;
+}
+.race-ico { font-size: 1.15rem; }
+.race-txt { flex: 1 1 12rem; min-width: 0; }
+.race-txt strong { display: block; color: #1f6b3c; }
+.race-m { display: block; color: var(--soft); font-size: 0.8rem; overflow-wrap: anywhere; }
+.race-link { display: inline-block; font-size: 0.8rem; font-weight: 600; color: var(--good-ink); margin-top: 0.15rem; }
+.race-rm {
+  font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; min-height: 36px;
+  padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #d9b3a8; background: #fff; color: #a3321b;
+}
+.race-rm:hover { background: #fff3ef; }
+.race-rm:disabled { opacity: 0.6; cursor: default; }
+
+/* The races page's cards carry their link and remove button under the date. */
+.racecard { flex-wrap: wrap; }
+.racecard .tc-main { display: flex; align-items: center; gap: 0.8rem; flex: 1 1 100%; min-width: 0; text-decoration: none; color: inherit; }
+.racecard .race-link { margin-left: 7.4rem; }
+.racecard .race-rm { margin-left: auto; }
+@media (max-width: 560px) { .racecard .race-link { margin-left: 0; } }
+
+/* Adding a race, signed in. */
+.raceform-wrap { margin: 0.6rem 0 0.2rem; }
+.raceform-wrap > summary { cursor: pointer; font-weight: 700; font-size: 0.86rem; color: var(--good-ink); padding: 0.35rem 0; min-height: 32px; }
+.raceform { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; align-items: end; margin-top: 0.4rem; }
+.raceform label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; font-weight: 700; color: var(--soft); }
+.raceform input {
+  font: inherit; font-size: 0.9rem; font-weight: 400; color: var(--ink); min-height: 36px;
+  padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; min-width: 0;
+}
+.raceform button {
+  font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; min-height: 38px;
+  padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--good-ink); background: var(--good-ink); color: #fff;
+}
+.raceform button:disabled { opacity: 0.6; cursor: default; }
+.raceform-msg { font-size: 0.8rem; color: var(--soft); align-self: center; }

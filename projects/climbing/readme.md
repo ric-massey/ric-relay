@@ -171,11 +171,12 @@ projects/climbing/.board-venv/bin/python projects/climbing/pull-boards.py
 Or just ask Claude to sync the boards — there's a `board-sync` skill for it.
 **Online, every hour:** `.github/workflows/boards.yml` runs it on GitHub
 Actions, commits `board-data.js` and pushes it when the logbook changed, then
-ticks the training day (`board-tick.mjs`). No computer has to be on (Ric,
+posts the dates to the Worker (`board-tick.mjs`), which ticks nothing since the
+plan came off the site on 2026-12-15. No computer has to be on (Ric,
 2026-11-02). Its Actions secrets: `BOARD_ACCOUNTS` (the contents of
 `board-accounts.json`), `TENSION_PASSWORD`, `KILTER_PASSWORD`; a board with no
-password is skipped. `LOG_TOKEN` is optional — the training page ticks a board
-night by itself. When a pull fails, the reason is in the run's annotations.
+password is skipped. `LOG_TOKEN` is optional — the training calendar shows a
+board night straight from `board-data.js`. When a pull fails, the reason is in the run's annotations.
 If Tension rejects the login online, run `board-login-check.py` on the PC: it
 tries the same login with the password typed in (never stored) and prints a
 fingerprint of each value that the workflow's run summary prints too, so a

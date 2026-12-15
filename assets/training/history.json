@@ -1,0 +1,505 @@
+{
+ "frozen": "2026-12-15",
+ "days": {
+  "2026-08-16": [
+   {
+    "kind": "climb",
+    "title": "Hard outdoor bouldering"
+   }
+  ],
+  "2026-08-17": [
+   {
+    "kind": "run",
+    "title": "Long run — 7 mi",
+    "via": "strava"
+   }
+  ],
+  "2026-08-18": [
+   {
+    "kind": "climb",
+    "title": "Kilter pyramids + hangboard"
+   }
+  ],
+  "2026-08-20": [
+   {
+    "kind": "run",
+    "title": "Easy 3 mi + strides"
+   }
+  ],
+  "2026-08-21": [
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-08-22": [
+   {
+    "kind": "rest",
+    "title": "Rest day"
+   }
+  ],
+  "2026-08-23": [
+   {
+    "kind": "run",
+    "title": "Long run — 7.5 mi"
+   }
+  ],
+  "2026-08-24": [
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-08-25": [
+   {
+    "kind": "climb",
+    "title": "Recovery climbing + density hangs"
+   }
+  ],
+  "2026-08-27": [
+   {
+    "kind": "run",
+    "title": "Easy 3.5 mi + strides"
+   },
+   {
+    "kind": "climb",
+    "title": "Legs + tendon + power block"
+   }
+  ],
+  "2026-08-28": [
+   {
+    "kind": "climb",
+    "title": "Hangboard — max hangs"
+   }
+  ],
+  "2026-08-29": [
+   {
+    "kind": "rest",
+    "title": "Rest day"
+   }
+  ],
+  "2026-08-30": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "run",
+    "title": "Long run — 7 mi",
+    "via": "strava"
+   }
+  ],
+  "2026-08-31": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-09-01": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "climb",
+    "title": "Recovery climbing + density hangs"
+   }
+  ],
+  "2026-09-02": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "run",
+    "title": "Easy 2 mi + calves"
+   }
+  ],
+  "2026-09-03": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "run",
+    "title": "Easy 2.5 mi + strides"
+   },
+   {
+    "kind": "climb",
+    "title": "Legs + tendon + rehab block"
+   }
+  ],
+  "2026-09-04": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-09-05": [
+   {
+    "kind": "body",
+    "title": "New: third run day this week"
+   },
+   {
+    "kind": "rest",
+    "title": "Rest day"
+   }
+  ],
+  "2026-09-06": [
+   {
+    "kind": "run",
+    "title": "Long run — 6 mi"
+   }
+  ],
+  "2026-09-07": [
+   {
+    "kind": "climb",
+    "title": "Easy climbing — half volume"
+   }
+  ],
+  "2026-09-10": [
+   {
+    "kind": "run",
+    "title": "Easy 2 mi + strides"
+   }
+  ],
+  "2026-09-11": [
+   {
+    "kind": "rest",
+    "title": "Rest — no climbing"
+   }
+  ],
+  "2026-09-12": [
+   {
+    "kind": "rest",
+    "title": "Rest day"
+   }
+  ],
+  "2026-09-13": [
+   {
+    "kind": "run",
+    "title": "Long run — 10 mi"
+   }
+  ],
+  "2026-09-14": [
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-09-15": [
+   {
+    "kind": "climb",
+    "title": "Recovery climbing + density hangs"
+   }
+  ],
+  "2026-09-17": [
+   {
+    "kind": "run",
+    "title": "Easy 2.5 mi + strides"
+   },
+   {
+    "kind": "climb",
+    "title": "Legs + tendon + rehab block"
+   }
+  ],
+  "2026-09-18": [
+   {
+    "kind": "rest",
+    "title": "Rest day"
+   }
+  ],
+  "2026-09-19": [
+   {
+    "kind": "rest",
+    "title": "Rest day"
+   }
+  ],
+  "2026-09-20": [
+   {
+    "kind": "run",
+    "title": "Long run — 10.5 mi"
+   }
+  ],
+  "2026-09-21": [
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-09-22": [
+   {
+    "kind": "run",
+    "title": "Easy run — 4 mi"
+   }
+  ],
+  "2026-09-23": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-09-24": [
+   {
+    "kind": "run",
+    "title": "Progression run — 5 mi"
+   }
+  ],
+  "2026-09-26": [
+   {
+    "kind": "rest",
+    "title": "REI shift + rest"
+   }
+  ],
+  "2026-09-27": [
+   {
+    "kind": "run",
+    "title": "Long run — 11 mi"
+   }
+  ],
+  "2026-09-30": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-10-01": [
+   {
+    "kind": "run",
+    "title": "Tempo — 5 mi"
+   }
+  ],
+  "2026-10-02": [
+   {
+    "kind": "climb",
+    "title": "Hard sport / endurance"
+   }
+  ],
+  "2026-10-03": [
+   {
+    "kind": "rest",
+    "title": "REI shift + rest"
+   }
+  ],
+  "2026-10-04": [
+   {
+    "kind": "run",
+    "title": "Long run — 10 mi"
+   }
+  ],
+  "2026-10-05": [
+   {
+    "kind": "climb",
+    "title": "Hard bouldering"
+   }
+  ],
+  "2026-10-06": [
+   {
+    "kind": "run",
+    "title": "Easy run — 4 mi"
+   }
+  ],
+  "2026-10-07": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-10-08": [
+   {
+    "kind": "run",
+    "title": "Easy run — 4 mi"
+   }
+  ],
+  "2026-10-09": [
+   {
+    "kind": "rest",
+    "title": "Rest"
+   }
+  ],
+  "2026-10-10": [
+   {
+    "kind": "run",
+    "title": "Pacing Dad — 12 mi"
+   }
+  ],
+  "2026-10-11": [
+   {
+    "kind": "rest",
+    "title": "Rest"
+   }
+  ],
+  "2026-10-14": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-10-15": [
+   {
+    "kind": "run",
+    "title": "Tempo — 5 mi"
+   }
+  ],
+  "2026-10-16": [
+   {
+    "kind": "rest",
+    "title": "Rest"
+   }
+  ],
+  "2026-10-17": [
+   {
+    "kind": "rest",
+    "title": "REI shift + rest"
+   }
+  ],
+  "2026-10-18": [
+   {
+    "kind": "climb",
+    "title": "Hard sport / endurance"
+   }
+  ],
+  "2026-10-19": [
+   {
+    "kind": "climb",
+    "title": "Hard sport / endurance"
+   }
+  ],
+  "2026-10-21": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-10-24": [
+   {
+    "kind": "rest",
+    "title": "REI shift + rest"
+   }
+  ],
+  "2026-10-25": [
+   {
+    "kind": "run",
+    "title": "Long run — 12 mi",
+    "via": "strava"
+   }
+  ],
+  "2026-10-26": [
+   {
+    "kind": "climb",
+    "title": "Rope Day"
+   }
+  ],
+  "2026-10-27": [
+   {
+    "kind": "run",
+    "title": "Easy run — 5 mi",
+    "via": "strava"
+   }
+  ],
+  "2026-10-28": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-11-01": [
+   {
+    "kind": "run",
+    "title": "Long run — 12 mi",
+    "via": "strava"
+   }
+  ],
+  "2026-11-02": [
+   {
+    "kind": "climb",
+    "title": "Boulder Day",
+    "via": "tension"
+   }
+  ],
+  "2026-11-04": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-11-07": [
+   {
+    "kind": "rest",
+    "title": "REI shift + rest"
+   }
+  ],
+  "2026-11-08": [
+   {
+    "kind": "run",
+    "title": "Long run — 8 mi"
+   }
+  ],
+  "2026-11-09": [
+   {
+    "kind": "climb",
+    "title": "Multipitch — Looking Glass"
+   }
+  ],
+  "2026-11-10": [
+   {
+    "kind": "run",
+    "title": "Sharpener — 4 mi"
+   }
+  ],
+  "2026-11-11": [
+   {
+    "kind": "climb",
+    "title": "Setting",
+    "via": "tension"
+   }
+  ],
+  "2026-11-16": [
+   {
+    "kind": "climb",
+    "title": "Easy climbing"
+   }
+  ],
+  "2026-11-25": [
+   {
+    "kind": "climb",
+    "title": "Setting"
+   }
+  ],
+  "2026-11-26": [
+   {
+    "kind": "run",
+    "title": "Run — 5 mi"
+   }
+  ],
+  "2026-11-29": [
+   {
+    "kind": "run",
+    "title": "Long run — 11.5 mi",
+    "via": "strava"
+   }
+  ],
+  "2026-11-30": [
+   {
+    "kind": "climb",
+    "title": "Boulder Day",
+    "via": "tension"
+   }
+  ],
+  "2026-12-06": [
+   {
+    "kind": "run",
+    "title": "Long run — 12 mi",
+    "via": "strava"
+   }
+  ]
+ }
+}

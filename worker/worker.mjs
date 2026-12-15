@@ -129,7 +129,13 @@ const BOARDS = new Set(['kilter', 'tension']);
 /* Where the schedule is read from when a run needs matching to a session. The
    Worker still holds no plan — it reads the published one, the same file every
    visitor gets, and keeps it in memory for a few minutes. Overridable so the
-   tests and dev.mjs can point it at a fixture. */
+   tests and dev.mjs can point it at a fixture.
+
+   Since 2026-12-15 nothing is published there (Ric: "no more plan on the
+   website"), so this answers 404, plan() returns no days, and no run or board
+   night ticks anything: runs are still stored and drawn, just not matched.
+   The ticking is left in place, dormant, on purpose — if the plan is ever put
+   back at this address, matching resumes with no Worker change. */
 const PLAN_URL = 'https://ricmassey.com/assets/training-plan.json';
 const PLAN_TTL = 10 * 60 * 1000;
 
@@ -894,6 +900,69 @@ export class TrainingLog {
           updated: new Date().toISOString()
         };
         await this.state.storage.put('t:' + slug, entry);
+        return json({ ok: true, item: entry }, 200, origin);
+      }
+
+      return json({ error: 'method not allowed' }, 405, origin);
+    }
+
+    /* ── /races ──
+       The races on the training calendar. Added 2026-12-15, when the plan came
+       off the site (Ric: "no more plan on the website … Make it so there is a
+       way to add in races that get put on the calendar and an easy way for me
+       to remove them. When logged in"). The plan used to be the only place a
+       race could live; now this is.
+
+       Same shape as /todo: GET for everyone, POST behind the token, `remove:
+       true` on /races/:id to delete. A race is a name on a date and nothing
+       about where — the same rule as everything else here: no address, no
+       place field. The key is the date and a slug of the name, so saving the
+       same race twice edits it rather than adding a second. */
+    if (parts[0] === 'races') {
+      const id = parts[1];
+
+      if (request.method === 'GET') {
+        const all = await this.state.storage.list({ prefix: 'r:' });
+        const out = {};
+        for (const [k, v] of all) out[k.slice(2)] = v;
+        return json({ items: out }, 200, origin, { 'cache-control': 'public, max-age=30' });
+      }
+
+      if (request.method === 'POST') {
+        if (!authed()) return json({ error: 'nope' }, 401, origin);
+
+        let body;
+        try { body = await request.json(); } catch { return json({ error: 'body must be JSON' }, 400, origin); }
+
+        if (body.remove === true) {
+          if (!id) return json({ error: 'POST needs an id to remove' }, 400, origin);
+          await this.state.storage.delete('r:' + id);
+          return json({ ok: true, removed: id }, 200, origin);
+        }
+
+        const raceDate = String(body.date || '').slice(0, 10);
+        if (!DAY.test(raceDate)) return json({ error: 'date must be YYYY-MM-DD' }, 400, origin);
+        const name = String(body.name || '').trim().slice(0, 120);
+        if (!name) return json({ error: 'a race needs a name' }, 400, origin);
+        const slug = (id || (raceDate + '-' + name))
+          .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 140);
+        if (!slug) return json({ error: 'a race needs a name' }, 400, origin);
+
+        /* http(s) only, so a typo cannot become a javascript: link on a
+           public page — the same guard the plan's session links had. */
+        const link = String(body.url || '').trim().slice(0, 300);
+        const existing = await this.state.storage.get('r:' + slug);
+        const entry = {
+          id: slug,
+          date: raceDate,
+          name,
+          distance: String(body.distance || '').trim().slice(0, 40),
+          note: String(body.note || '').trim().slice(0, 300),
+          url: /^https?:\/\//i.test(link) ? link : '',
+          added: (existing && existing.added) || new Date().toISOString(),
+          updated: new Date().toISOString()
+        };
+        await this.state.storage.put('r:' + slug, entry);
         return json({ ok: true, item: entry }, 200, origin);
       }
 
@@ -1989,7 +2058,7 @@ async function wxProxy(request, env, ctx, parts, url) {
 /* Paths the outside world may reach. A whitelist rather than a blacklist,
    because the only thing standing between the internet and /strava-ingest is
    this line — and a blacklist is one forgotten entry away from being wrong. */
-const PUBLIC_PATHS = new Set(['log', 'climb', 'auth', 'strava', 'board', 'media', 'todo', 'movies', 'garmin', 'trials', 'wx', 'hit', 'stats', 'popular', 'cs', 'meso', 'rap', 'tmdb', 'universe', 'photo', 'arcade']);
+const PUBLIC_PATHS = new Set(['log', 'climb', 'auth', 'strava', 'board', 'media', 'todo', 'races', 'movies', 'garmin', 'trials', 'wx', 'hit', 'stats', 'popular', 'cs', 'meso', 'rap', 'tmdb', 'universe', 'photo', 'arcade']);
 
 /* ── /cs/replay/<match id> — the CS room's replays, kept in R2 ──
    One file per match (projects/cs/matches/<id>.js, written by parse-demos.py),
