@@ -78,6 +78,30 @@ So a proof is small, and a replay is about twenty times faster than playing, but
 function: hence the Action. Not yet measured: a proof saved **in a browser** replaying identically in Node on the
 Action's Linux machine (`Dm.math` is meant to guarantee it; the fingerprint exists because browsers once drifted).
 
+## Saved games (2026-12-16)
+
+The host's own, on their account: README, "Saving a game", for what Ric asked. A browser never writes a save straight
+into the table, and never a prize:
+
+- **Saving** (`catacombs_save`, `account.js` `save`): the page waits for the next step it fingerprints, sends that
+  fingerprint, then the save (`rules/keep.js`) and the world it was made from, gzipped. The function needs that
+  fingerprint to be on the account's trail already, keeps at most three saves (a fourth needs `replace`, one of your
+  own), and the save waits for the checker.
+- **The checker** (`Proof.verifySave`): the world sent must be the one fingerprinted, and making the save from it again
+  must give the save that was kept. Then it writes `proven`, the prize's moments proven in that world by then (by the
+  same rule as a crown's: anybody signed in whose trail shares a fingerprint), and empties the world. A save stays
+  waiting while a claim in its game does, up to a day.
+- **Carrying on** (`catacombs_resume`): the owner opens their own checked save under a new game. The host's page sends
+  the opened world's fingerprint as the new game's first; the checker works it out from the save (`Proof.start`) and
+  confirms the game, or refuses it.
+- **The crown** carried out of a confirmed game counts the save's `proven` moments, for anybody whose trail in that
+  game shares a fingerprint with the host's. It is kept under the line's first game (`root`), so the same save opened
+  again gives nobody a second; a save of a carried-on game keeps the line.
+- **Thrown away**: a save nobody carried on from for 90 days, and a refused one after a week. Saves' worlds are emptied
+  once checked; the trail of a game whose save or carrying-on is still waiting is kept until it is checked.
+
+A save is about 60 KB (gzip makes it a fraction), three an account.
+
 ## Cost
 
 Nothing at family-and-friends scale: one Supabase project already paid for by nobody (the free plan), a few small
@@ -100,7 +124,8 @@ rows a minute per signed-in player, proofs deleted after checking, and free Acti
 1. Run `atlas/supabase/migrations/20261210120000_catacombs_accounts.sql` on ATLAS's project. From a phone: the
    **ATLAS migrations** Action (`.github/workflows/atlas-migrate.yml`), `check` first, then `apply`; from the
    computer, `supabase db push` in `atlas/`. Not the SQL editor: it leaves the migration history behind
-   (`atlas/README.md`). It adds `site_pages.open`, the Catacombs row, the five tables and two functions.
+   (`atlas/README.md`). It adds `site_pages.open`, the Catacombs row, the five tables and two functions. Then
+   `20261216120000_catacombs_saves.sql` the same way, for saved games: two tables and two functions.
 2. Add the repository secret `CATACOMBS_SERVICE_KEY` (GitHub → Settings → Secrets → Actions): the project's
    service_role key. Never in the repo. Without it the Action says so and does nothing.
 
@@ -113,6 +138,8 @@ Until both are done, the Account row still signs people in, but nothing is kept:
   the locks opened before you joined) is easy to cheat with two tabs, so this is Ric's call.
 - **A guest's win is not kept.** Only somebody signed in when the server was made or joined records anything.
 - **No random spot checks** between moments yet.
+- **Saved games are not tested against a real database either**; `test/claims-saves.test.mjs` runs the checker against a
+  stand-in. A player who leaves a carried-on game and comes back the same day is a new player, as in any game.
 - **Not tested against a real database**: there is no local Supabase here. `atlas/test/security.test.mjs` reads the
   migration (every table locked, every function revoked from anon), and the checker was run against a stand-in for
   the database. Run the migration on a local stack (`atlas/test/site-accounts.test.mjs`'s setup) before trusting it.

@@ -264,18 +264,19 @@
     say = o.say || say;
     const world = o.world,
       game = () => String(o.room) + "-" + world.game;
+    const mark = (k, h) => {
+      const g = game();
+      if (!marks.has(g)) marks.set(g, []);
+      marks.get(g).push([k, h]);
+      if (marks.get(g).length === 1 && !markT)
+        markT = setTimeout(() => {
+          markT = 0;
+          sendMarks();
+        }, 2000);
+    };
     const R = Proof.recorder(world, {
       prize: o.prize,
-      mark: (k, h) => {
-        const g = game();
-        if (!marks.has(g)) marks.set(g, []);
-        marks.get(g).push([k, h]);
-        if (marks.get(g).length === 1 && !markT)
-          markT = setTimeout(() => {
-            markT = 0;
-            sendMarks();
-          }, 2000);
-      },
+      mark,
       moment: async x => {
         if (!x.proof) return; // joined too late in the game to have kept a save from before it
         const P = Proof.PRIZES[x.prize],
@@ -306,8 +307,56 @@
         })
         .catch(() => {});
     setTimeout(sign, 0);
-    return { played: R.played, loaded: R.loaded, you: sign };
+    /* `mark(k, h)`: a game carried on from a save begins with the fingerprint of the world it opened as (saves, below) */
+    return { played: R.played, loaded: R.loaded, you: sign, mark, game };
   }
+
+  /* ---- saved games (2026-12-16, Ric: "it should be a save button", "lets just do host only", "you can save 3";
+     docs/ACCOUNTS.md "Saved games") ----
+     The host's own, on the account, three at most. A save is sent with the world it was made from, at a step whose
+     fingerprint this page has already sent, so the checker can see it is the world that was played; it is usable once
+     the checker has looked (`status` ok, within the quarter hour). Signed out, none of this exists. */
+  async function gunz(b64) {
+    const bin = atob(b64),
+      b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    const s = new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return await new Response(s).text();
+  }
+  const saves = () =>
+    rest(
+      "/rest/v1/catacombs_saves?select=id,name,prize,game,k,summary,status,why,saved_at,played_at&order=saved_at.desc"
+    ).then(r => r || []);
+  /* `s`: { name, prize, game, k, keep, world, summary }; `replace`: one of yours to throw away for it, or nothing.
+     Says the new save's id. Throws "full" with three already, "late" when the fingerprint never reached the account. */
+  async function save(s, replace) {
+    await sendMarks();
+    try {
+      return await rpc("catacombs_save", {
+        name: s.name,
+        prize: s.prize,
+        game: s.game,
+        k: s.k,
+        keep: await gz(JSON.stringify(s.keep)),
+        world: await gz(s.world),
+        summary: s.summary || {},
+        replace: replace == null ? null : replace
+      });
+    } catch (e) {
+      throw Object.assign(e, {
+        code: /three saves/.test(e.message) ? "full" : /fingerprint/.test(e.message) ? "late" : e.code || "lost"
+      });
+    }
+  }
+  /* a save, read back to open it */
+  async function openSave(id) {
+    const r = await rest("/rest/v1/catacombs_saves?select=id,keep,status,game,k&id=eq." + encodeURIComponent(id));
+    if (!r || !r[0]) throw Object.assign(new Error("That save has gone."), { code: "gone" });
+    return Object.assign({}, r[0], { keep: JSON.parse(await gunz(r[0].keep)) });
+  }
+  const resumed = (id, game) => rpc("catacombs_resume", { save: id, game });
+  const throwAway = id =>
+    rest("/rest/v1/catacombs_saves?id=eq." + encodeURIComponent(id), { method: "DELETE" }).then(() => true);
 
   /* ---- the prizes it has kept, worn (Ric, 2026-12-11: "build it") ----
      Read once signed in, and again when the man who hired you keeps one. Any crown on the account is worn: the page's
@@ -526,6 +575,12 @@
 
   self.CatacombsAccount = Object.freeze({
     playing,
+    saves,
+    save,
+    openSave,
+    resumed,
+    throwAway,
+    tag,
     get signedIn() {
       return !!read();
     },

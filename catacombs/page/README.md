@@ -12,7 +12,7 @@ already had. Nothing about the game changed: the same code, in the same order.
 | `basics.js` | `$` (an element by id), `?debug`'s errors on the screen, `?director`'s record, the stamina bar over your head |
 | `controls.js` | the bindings (`ctl`, kept as `catacombs:controls`), key and button names, the Controls pages, whether this is a touch screen, where the touch buttons sit |
 | `world.js` | Settings (`set`, kept as `catacombs:settings`), the world and **`act`**, which every action goes through; the crown's screens, old paper, the pack's taps, the words for first places and empty searches, moving between screens (`go`) |
-| `servers.js` | playing together: the connection (`net`, declared in `world.js`, made here), a host leaving (`handover`), what you wear and your name (`dress`, `you`, `REWARDS`, `wornCrown`), the lobby on scraps |
+| `servers.js` | playing together: the connection (`net`, declared in `world.js`, made here), a host leaving (`handover`), what you wear and your name (`dress`, `you`, `REWARDS`, `wornCrown`), the lobby on scraps, saving a game (`saveGame`, `askLeave`, your saves, `carryOn`, `whoWere`) |
 | `signin.js` | the site account on the game's own page (`ACCT`); `account.js` does the work |
 | `play.js` | what play needs from the page: the death words (`KILLED`), the light, Use, the map key, La Voisin's bottles, the cast on the screen, the operator's phones, sound (`Sounds`), voices, throwing and chalk, moving the touch buttons |
 | `controller.js` | a controller: read once a frame (`readPad`), its guide, and the cursor and focus it moves through menus and the pack |

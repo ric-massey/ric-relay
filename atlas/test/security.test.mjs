@@ -100,8 +100,11 @@ test('the DEFINER functions that take an argument justify it', () => {
   //     and returns people, never groups.
   //   catacombs_mark(game, marks), catacombs_claim(game, ...) — a game is a
   //     name the caller picks; both write only the caller's own rows.
+  //   catacombs_save(..., replace), catacombs_resume(save, game) (2026-12-16) —
+  //     write only the caller's own rows; `replace` and `save` are looked up
+  //     with user_id = auth.uid(), so somebody else's id finds nothing.
   assert.deepEqual(argued.map(([n]) => n).sort(),
-    ['accept_connection', 'admin_set_access', 'catacombs_claim', 'catacombs_mark', 'has_page_access', 'lookup_username',
+    ['accept_connection', 'admin_set_access', 'catacombs_claim', 'catacombs_mark', 'catacombs_resume', 'catacombs_save', 'has_page_access', 'lookup_username',
      'pin_audience_people', 'request_access', 'request_connection', 'set_username'],
     'a SECURITY DEFINER function now takes an argument that nobody has argued for — see docs/audiences.md');
 });
@@ -174,6 +177,7 @@ const OTHER_PAGE = new Map([
   // Catacombs (2026-12-10): an open page, so any account passes the lock, but a banned one does not
   ['public.catacombs_players', 'catacombs'], ['public.catacombs_prizes', 'catacombs'],
   ['public.catacombs_games', 'catacombs'], ['public.catacombs_trail', 'catacombs'], ['public.catacombs_claims', 'catacombs'],
+  ['public.catacombs_saves', 'catacombs'], ['public.catacombs_resumes', 'catacombs'], // saved games (2026-12-16)
 ]);
 
 const locked = (body, page) => /\bas restrictive\b/.test(body)

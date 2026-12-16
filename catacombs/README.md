@@ -39,7 +39,7 @@ game is findable (Ric: "I want it findable"): no `noindex`, listed in the sitema
 - [The world](#the-world): the whole quarry, districts, things to search, paint and prints, four floors, floors 2
   and 4 made again, the build order and the edges
 - [Who is down there](#who-is-down-there): where they are and how often you meet them, every monster as Ric settled it, batches 1 to 6, the operator, the spiritists' table
-- [Playing together](#playing-together-2026-12-01)
+- [Playing together](#playing-together-2026-12-01), and [saving a game](#saving-a-game-2026-12-16)
 - [Settings and Controls](#settings-and-controls-2026-12-06): keys, mouse, touch and a controller, every one changeable
 - [Sound](#sound)
 - [The map](#the-map) and [why it is like this](#why-it-is-like-this)
@@ -76,7 +76,8 @@ test/               the suites .github/checks.mjs runs
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/crown.js` | the King's Crown: who leads and who aids each prize, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
-| `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`) |
+| `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`), and a save's check |
+| `rules/keep.js` | a saved game: made from the world, opened into a fresh one on the rules of today, everybody but the host away until they come back |
 | `account.js` | the site account, if you want one: settings kept on it, the fingerprint trail and the proofs, Garnier's word |
 | `tools/check-claims.mjs` | the prize checker, run by the `catacombs-claims` Action: replays proofs, writes prizes, clears old trails |
 | `rules/dmath.js` | sin, cos, atan2, exp, log, pow and hypot in + − × ÷ and √ only, so every device works a world out to the same bit; and `shuffle`. Every rules file starts `const Math = Dm.math` |
@@ -179,6 +180,8 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |
+| `test/keep.test.mjs` | a saved game opens into a fresh world where everybody stood, with what they had; an older save opens, a newer one is refused; coming back as who you were over a pretend wire; the checker's save checks. A minute |
+| `test/claims-saves.test.mjs` | the checker against a stand-in for the account service: a forged save refused, a carried-on game confirmed, a crown carried out after a save kept once, under the first game. Seconds |
 | `test/proof.test.mjs` | a crown carried out replays from its proof, and every made-up claim is refused (another account, an edited world or step, a missing fingerprint). Seconds |
 | `test/page.test.mjs` | the page and the pack on stand-in elements, no browser: dying, giving up, the far light, the pack's lists and no dragging, every script parses, the close-ups match. Seconds |
 | `test/sounds.test.mjs` | shipped clip integrity, cue routing and the playback lifecycle |
@@ -1935,6 +1938,42 @@ the game from your page. Reload the page to get the newest, then join again." wi
 (`stale` in `multi.js`, `mleft` in `page/servers.js`). The host sees him come and go, as anybody who leaves. A host or
 page too old to say its build is not checked. If the host is the older one, the guest's reload does not help: the line
 says only what a player can do. `test/multi.test.mjs` holds it.
+
+### Saving a game (2026-12-16)
+
+Ric: "saving needs to somehow be implimented", then "it should be a save button", "lets just do host only", "you
+should only be able to see the worlds you saved.. it shoulod only be if you have an account", "doesnt save by itself
+you can save 3 you come back where u stood with everything you had ... 90 dats seems more than enough", "have it ask",
+"crown counts if you get it after a save. still had to go through it all", and of updates: "it just really needs to
+know where you are what stuff you had and the mobs ... the saves should be able to load into an updated one too".
+Mockup: `docs/mockups/catacombs/saving.html`.
+
+- **Only the host saves, only when they press it, only signed in.** The host's menu has **Save the game** under Go on
+  (signed out it says **Sign in to save** and opens the sign-in page), with "to your account · 12 minutes ago" under
+  it. A guest's menu says who can save. Leaving as the host asks **Save before you go?** (Save and leave · Just leave ·
+  Stay). Nothing saves by itself.
+- **Three saves an account.** A fourth asks which to replace. They are listed above the servers, signed in only, only
+  your own ("Your saved games"); **Throw away** asks once more. One nobody has carried on from for 90 days goes.
+- **A save is what matters, by name, not the lockstep's world** (`rules/keep.js`): every player (where they stood,
+  their health, their pack and papers), the floor and what was searched, the prize's progress and the cast, without
+  what only lasts a moment (blood, prints, shots in the air, the director's timers). Opening one makes a fresh world on
+  the rules of today and puts it all back over it: a player gets every field a new player has, then theirs, so an
+  update that adds something starts it as for anybody; a monster an update takes out is left out; one it adds starts
+  empty. A save from a newer version than the page is refused ("Reload the page, then open it"); an update that changes
+  what a save means adds a step to `UP` in keep.js, which brings older saves up to date. **Ric won't publish a new
+  prize until it can be saved.**
+- **Carrying on** is picking a save in the list: the page about you says **Carry on**, with its name and no choice of
+  prize, and **Open it →** hosts it from the step it was saved at (`create` with `from`). Everybody in it but the host
+  is **away** (core.js `away`: gone, up top, the crown or the third man's skull left where they stood). Each person who
+  comes in is asked **Who were you?** (`who`, `was` in multi.js): the account answers if they were signed in, else this
+  browser remembers (`catacombs:was:<game>`), else they pick their name or **Somebody new**. Picked, they are given back
+  where they stood with everything they had (`back`, a host-only action); somebody new comes in as a late joiner does
+  today, with the team's papers. A name once taken is not offered again. The host waits two minutes for the answer.
+- **The crown after a save still counts**, and only for somebody who went through it all: the checker
+  (`tools/check-claims.mjs`) checks a save against the fingerprints the host sent while playing, writes on it which of
+  the prize's moments were proven by then, confirms a game carried on from it began from it, and then counts those
+  moments for the crown carried out of it. It is kept under the first game's name, so one save opened again and again
+  gives nobody a second crown. `docs/ACCOUNTS.md`, "Saved games".
 
 ### Voices (2026-12-06)
 

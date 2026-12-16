@@ -70,6 +70,9 @@ net = self.CatacombsMulti.page
         world.events.push(...keep);
       },
       joined: () => {
+        try {
+          localStorage.setItem("catacombs:was:" + world.game, String(world.me.id)); // who you were, for a saved game
+        } catch (e) {}
         act("dress", [looks()]);
         act("rename", [you]);
         trying = false;
@@ -99,6 +102,8 @@ net = self.CatacombsMulti.page
       /* The host went (multi.js `orphan`): the world stops, and a scrap asks whether you will host it. `info` is null once
          it is over either way: somebody (perhaps you) hosts it, or nobody did in time (then `left` follows). */
       orphan: info => handover(info),
+      /* A saved game asks who you were (2026-12-16): your account or this browser answers, else the page asks */
+      who: (list, answer, game) => whoWere(list, answer, game),
       /* Out of somebody's server, by choice or not: back to a world of your own, at the list, saying why. */
       left: (why, code) => {
         if (ending || screens.showing === "award") return; // out with the crown: the award stays up, and its last page takes you to the title (`endGame`)
@@ -180,6 +185,17 @@ const Scr = self.CatacombsScraps || {
   ring: () => "",
   oval: () => ""
 }; // without it (the page tests), plain words
+/* saving a server's game (below, "saving a server's game"): the host's last save, your saves in the lobby, the save being
+   carried on, the one about to be thrown away, and the page asking who you were */
+const Keep = self.CatacombsKeep,
+  Acc = () => self.CatacombsAccount || null,
+  KEPT_DAYS = 90;
+let savedAt = 0,
+  saving = false,
+  mySaves = null,
+  carrying = null,
+  binning = null,
+  whoPick = null;
 let mview = "list"; // list · join (a server picked) · new (making one) · in (in your own server or somebody else's)
 let rooms = [],
   picked = null,
@@ -314,6 +330,7 @@ function paintList() {
   listEls = kids.filter(k => k.tagName === "BUTTON");
   for (const k of kids) if (k._s) k.setAttribute("aria-pressed", picked && picked.id === k._s.id ? "true" : "false");
   $("manyone").hidden = !anyone();
+  paintSaves();
   fitList();
 }
 /* the list takes what is left of the window under it, leaving room for back */
@@ -333,14 +350,19 @@ function paintNow() {
 }
 function showPage(which) {
   const you = which === "you",
-    acct = which === "acct";
+    acct = which === "acct",
+    who = which === "who";
   shownAt = performance.now();
-  $("mlist").hidden = you || acct;
+  $("mlist").hidden = you || acct || who;
   $("mform").hidden = !you;
   $("macct").hidden = !acct;
-  Scr.drop($(acct ? "macct" : you ? "mform" : "mlist"));
+  $("mwho").hidden = !who;
+  Scr.drop($(who ? "mwho" : acct ? "macct" : you ? "mform" : "mlist"));
   $("multi").scrollTop = 0;
-  if (!you && !acct) fitList();
+  if (!you && !acct && !who) {
+    fitList();
+    loadSaves();
+  }
 }
 /* the page about you, for a server picked (s) or for making one (null) */
 function pickServer(s) {
@@ -348,6 +370,7 @@ function pickServer(s) {
   const was = picked;
   mview = s ? "join" : "new";
   picked = s;
+  carrying = null;
   trying = false;
   const z = s && prizeOf(s.prize),
     with_ = s && s.players > 1 ? ` and ${s.players - 1} other${s.players > 2 ? "s" : ""}` : "";
@@ -361,6 +384,7 @@ function pickServer(s) {
     paintChase();
   }
   $("mserver").hidden = !!s;
+  $("mserver").querySelector(".chase").hidden = false;
   $("mpwl").hidden = !s || !s.locked;
   $("malso").hidden = true;
   $("mgo").hidden = false;
@@ -384,6 +408,7 @@ function toList() {
   showPage("list");
   net.look(true);
   paintList();
+  carrying = null;
   ((was && made.get(was.id)) || listEls[0] || $("mmake")).focus({ preventScroll: true });
 }
 function setGo(text, wait) {
@@ -421,11 +446,14 @@ function mgo() {
     trying = true;
     setGo("Opening…", true);
     note("");
-    act("dress", [looks()]);
-    act("rename", [you]);
-    net.look(false);
-    net
-      .create($("mname").value, $("mpass").value, chase)
+    const from = carrying;
+    (from ? openSaved(from) : Promise.resolve(null))
+      .then(at => {
+        act("dress", [looks()]);
+        act("rename", [you]);
+        net.look(false);
+        return net.create($("mname").value, $("mpass").value, chase, at);
+      })
       .then(() => {
         trying = false;
         $("mpass").value = "";
@@ -871,6 +899,7 @@ if (net) {
 /* Esc: empties the search first, then leaves a box, then turns back a page */
 function multiBack() {
   if (!$("macct").hidden) return $("maback").click();
+  if (!$("mwho").hidden) return $("mwhoback").click();
   const a = document.activeElement;
   if (a === $("mfind") && a.value) {
     a.value = "";
@@ -881,3 +910,322 @@ function multiBack() {
   if (!$("mform").hidden) return $("mtolist").click();
   $("mback").click();
 }
+
+/* ---- saving a server's game (2026-12-16, Ric: "it should be a save button", "lets just do host only", "you can save 3
+   you come back where u stood with everything you had", "have it ask"; README "Saving a game", mockup
+   docs/mockups/catacombs/saving.html). The host's menu has Save the game (Sign in to save, signed out); a save is made
+   at the next fingerprinted step (multi.js `snapshot`), kept by rules/keep.js and sent to the account. Three already, it
+   asks which to replace. Leaving as the host asks whether to save first. The lobby lists your saves, signed in only;
+   picking one carries it on as a server of your own, and everybody who comes in is asked who they were. ---- */
+const ago = t => {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} minute${m > 1 ? "s" : ""} ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} hour${h > 1 ? "s" : ""} ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "yesterday" : `${d} days ago`;
+};
+const canSave = () => !!(Keep && net && net.role === "host" && net.snapshot);
+/* the menu's line for saving: the host's button and when it last saved; a guest's word on who saves */
+function paintSave() {
+  const A = Acc(),
+    host = canSave(),
+    guest = !!(net && net.role === "guest" && net.G && net.G.pid != null),
+    h = guest && world.players[net.G.host];
+  $("psave").hidden = !host || !A;
+  if (!saving) $("psave").textContent = A && A.signedIn ? "Save the game" : "Sign in to save";
+  $("psaved").hidden = !((host && A && A.signedIn) || (guest && h));
+  $("psaved").textContent = host
+    ? "to your account" + (savedAt ? " · " + ago(savedAt) : "")
+    : h
+      ? `${(h.name || "The host").slice(0, 12)} can save this game.`
+      : "";
+  if (!host && !$("pask").hidden) askMenu(null);
+}
+/* a question under the menu: `acts` [label, f], the first the one to press */
+function askMenu(q, acts) {
+  $("pask").hidden = !q;
+  if (!q) return;
+  $("paskq").textContent = q;
+  $("pacts").replaceChildren(
+    ...acts.map(([t, f], i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = t;
+      if (!i) b.className = "first";
+      b.onclick = f;
+      return b;
+    })
+  );
+  $("pacts").firstChild.focus({ preventScroll: true });
+}
+/* Save: true once it is on the account. `replace`: the id of a save to throw away for it. */
+async function saveGame(replace) {
+  const A = Acc();
+  if (!canSave() || !A) return false;
+  if (!A.signedIn) {
+    dispatchEvent(new Event("catacombs:signin"));
+    return false;
+  }
+  if (saving) return false;
+  saving = true;
+  askMenu(null);
+  $("psave").textContent = "Saving…";
+  let done = false;
+  try {
+    const snap = await net.snapshot();
+    if (!snap || !snap.game) throw Object.assign(new Error(""), { code: "lost" });
+    const keep = Keep.make(snap.text, snap.k, { host: snap.host, name: net.title, prize: net.prize });
+    await A.save(
+      {
+        name: net.title,
+        prize: net.prize,
+        game: snap.game,
+        k: snap.k,
+        keep,
+        world: snap.text,
+        summary: Keep.summary(keep)
+      },
+      replace
+    );
+    savedAt = Date.now();
+    mySaves = null;
+    done = true;
+    $("psaved").classList.add("flash");
+    setTimeout(() => $("psaved").classList.remove("flash"), 1200);
+  } catch (e) {
+    saving = false;
+    paintSave();
+    if (e && e.code === "full") return pickReplace();
+    askMenu(
+      e && e.code === "late"
+        ? "It didn't save: the account hasn't caught up yet. Try again in a few seconds."
+        : "It didn't save. Try again in a moment.",
+      [["All right", () => askMenu(null)]]
+    );
+    return false;
+  }
+  saving = false;
+  paintSave();
+  return done;
+}
+/* three saves already: which goes (Ric: "have it ask") */
+async function pickReplace() {
+  const A = Acc();
+  let list = [];
+  try {
+    list = await A.saves();
+  } catch (e) {}
+  return new Promise(f =>
+    askMenu("You have three saves. Replace which?", [
+      ...list
+        .slice(0, 3)
+        .map(sv => [
+          `“${sv.name}”, ${(sv.summary || {}).floor ? "floor " + sv.summary.floor : "up top"}, ${ago(Date.parse(sv.saved_at))}`,
+          () => f(saveGame(sv.id))
+        ]),
+      [
+        "Don't save",
+        () => {
+          askMenu(null);
+          f(false);
+        }
+      ]
+    ])
+  );
+}
+$("psave").onclick = () => saveGame();
+/* Leaving as the host: save first? (signin.js's Give up and leave asks this first.) True when it asked. */
+function askLeave(leave) {
+  const A = Acc();
+  if (!canSave() || !A || !A.signedIn || !$("pask").hidden) return false;
+  askMenu(`Save before you go?${savedAt ? ` Last saved ${ago(savedAt)}.` : ""}`, [
+    ["Save and leave", () => saveGame().then(ok => ok && leave())],
+    [
+      "Just leave",
+      () => {
+        askMenu(null);
+        leave();
+      }
+    ],
+    ["Stay", () => askMenu(null)]
+  ]);
+  return true;
+}
+
+/* ---- your saves in the lobby, signed in only ---- */
+async function loadSaves() {
+  const A = Acc();
+  if (!Keep || !A || !A.signedIn) {
+    mySaves = null;
+    return paintSaves();
+  }
+  try {
+    mySaves = await A.saves();
+  } catch (e) {
+    mySaves = null;
+  }
+  paintSaves();
+}
+function paintSaves() {
+  const A = Acc(),
+    on = !!(Keep && A && A.signedIn && mySaves && mySaves.length);
+  $("msaves").hidden = !on;
+  if (!on) return;
+  $("msavesn").textContent = `(${mySaves.length} of 3 · only yours)`;
+  const kids = mySaves.map((sv, i) => {
+    const b = document.createElement("button"),
+      h = hash("save" + sv.id),
+      z = prizeOf(sv.prize),
+      sm = sv.summary || {},
+      left = KEPT_DAYS - Math.floor((Date.now() - Date.parse(sv.played_at)) / 864e5),
+      ready = sv.status === "ok";
+    b.className = "scrap srv drop" + (ready ? "" : " full");
+    b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg;--i:${i + 1}`;
+    b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}<span class="lk at"></span></span><span class="by"><span></span><span class="bin" role="button" tabindex="0"></span></span></span>`;
+    b.querySelector(".n").textContent = sv.name;
+    b.querySelector(".at").textContent =
+      sv.status === "waiting"
+        ? "being checked"
+        : sv.status === "refused"
+          ? "couldn't be kept"
+          : sm.floor
+            ? "floor " + sm.floor
+            : "up top";
+    b.querySelector(".by span").textContent = [
+      ago(Date.parse(sv.saved_at)),
+      (sm.who || []).join(", "),
+      left <= 14 ? `kept ${Math.max(0, left)} more days` : ""
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const bin = b.querySelector(".bin");
+    bin.textContent = binning === sv.id ? "Sure? Throw it away" : "Throw away";
+    bin.onclick = e => {
+      e.stopPropagation();
+      if (binning !== sv.id) {
+        binning = sv.id;
+        return paintSaves();
+      }
+      binning = null;
+      A.throwAway(sv.id)
+        .catch(() => {})
+        .then(loadSaves);
+    };
+    bin.onkeydown = e => {
+      if (e.key === "Enter" || e.key === " ") bin.onclick(e);
+    };
+    if (ready) b.onclick = () => carryOn(sv);
+    else b.setAttribute("aria-disabled", "true");
+    b.setAttribute(
+      "aria-label",
+      `Your saved game “${sv.name}”, ${b.querySelector(".at").textContent}, ${b.querySelector(".by span").textContent}`
+    );
+    b._paper = { seed: 40 + (h % 997), torn: ["tb", "rb", "lbr"][i % 3], margin: !i };
+    return b;
+  });
+  $("saves").replaceChildren(...kids);
+  for (const k of kids) Scr.lay(k);
+}
+/* Carry on: the page about you, making a server from the save */
+function carryOn(sv) {
+  if (net.role) return;
+  pickServer(null);
+  carrying = sv;
+  chase = sv.prize || "crown";
+  paintChase();
+  $("mtitle").textContent = "Carry on";
+  $("msub").textContent = "Everybody can come back as who they were.";
+  $("mwhere").textContent = `“${sv.name}”`;
+  $("mname").value = sv.name;
+  $("mserver").querySelector(".chase").hidden = true; // a saved game's prize is the one it was after
+}
+/* Open the save into this page's world, ready to host: { id, k } for multi.js `create` */
+async function openSaved(sv) {
+  const A = Acc();
+  let got;
+  try {
+    got = await A.openSave(sv.id);
+  } catch (e) {
+    throw new Error("That save couldn't be read just now. Try again.");
+  }
+  try {
+    Keep.into(Catacombs, M, world, got.keep);
+  } catch (e) {
+    throw new Error(
+      e.message === "too new"
+        ? "This save is from a newer version of the game. Reload the page, then open it."
+        : "This save is too old for this version of the game."
+    );
+  }
+  papers.open(null);
+  return { id: sv.id, k: got.keep.k };
+}
+
+/* ---- who were you? A saved game asks everybody coming in (multi.js `who`). Your account says, or else this browser
+   remembers; otherwise you pick (Ric, 2026-12-16: "you come back where u stood with everything you had"). ---- */
+async function whoWere(list, answer, game) {
+  const A = Acc();
+  let t = null;
+  try {
+    t = A && A.signedIn ? await A.tag() : null;
+  } catch (e) {}
+  const mine = t && list.find(x => x.acct === t);
+  if (mine) return answer(mine.pid);
+  let was = null;
+  try {
+    was = localStorage.getItem("catacombs:was:" + game);
+  } catch (e) {}
+  const here = was != null && list.find(x => String(x.pid) === was && !x.acct);
+  if (here) return answer(here.pid);
+  whoPick = { list, answer, at: null };
+  $("mwhowhere").textContent = joining ? `Into “${joining.title}”` : "A saved game";
+  paintWho();
+  showPage("who");
+  $("mwholist").firstChild.focus({ preventScroll: true });
+}
+function paintWho() {
+  const W = whoPick,
+    L = $("mwholist");
+  if (!W) return;
+  const all = [...W.list, { pid: null, name: "Somebody new" }];
+  L.replaceChildren(
+    ...all.map((w, i) => {
+      const b = document.createElement("button"),
+        on = W.at === w.pid;
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      if (w.pid == null) b.className = "new";
+      b.innerHTML = `<span class="nm"></span><span class="lv"></span>${on ? Scr.oval(70 + i) : ""}`;
+      b.querySelector(".nm").textContent = w.name;
+      b.querySelector(".lv").textContent = w.where || "";
+      b.onclick = () => {
+        W.at = w.pid;
+        paintWho();
+        L.children[i].focus({ preventScroll: true });
+      };
+      return b;
+    })
+  );
+  const w = W.list.find(x => x.pid === W.at);
+  $("mwhat").textContent = w
+    ? `You come back as ${w.name}, where ${w.name} stood, with everything ${w.name} had.`
+    : "You start up top with the team's papers.";
+}
+$("mwhogo").onclick = () => {
+  const W = whoPick;
+  if (!W) return;
+  whoPick = null;
+  W.answer(W.at);
+  showPage("you");
+};
+$("mwhoback").onclick = () => {
+  whoPick = null;
+  net.leave();
+};
+addEventListener("catacombs:account", () => {
+  mySaves = null;
+  if (state === "multi" && mview === "list") loadSaves();
+});

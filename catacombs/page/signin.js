@@ -262,9 +262,10 @@ const focusPage = () => {
   }
 };
 $("res").onclick = () => go(state === "menu" ? "title" : "play");
-$("quit").onclick = () =>
+const giveUp = () =>
   cut(() => {
     if (!world.me.out) act("up", ["quit"]);
     if (!(net && net.role)) world.take();
     go("title");
   });
+$("quit").onclick = () => askLeave(giveUp) || giveUp(); // the host is asked whether to save first (servers.js)

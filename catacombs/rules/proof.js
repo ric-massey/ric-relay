@@ -15,9 +15,9 @@
    `verify`, which the checker runs in Node. Neither changes the world: the recorder only reads it, and the checker
    plays its own copy. Rules only; nothing here draws.                                                               */
 (function (root, make) {
-  if (typeof module === "object" && module.exports) module.exports = make(require("./multi.js"));
-  else root.CatacombsProof = make(root.CatacombsMulti);
-})(typeof self !== "undefined" ? self : this, function (Multi) {
+  if (typeof module === "object" && module.exports) module.exports = make(require("./multi.js"), require("./keep.js"));
+  else root.CatacombsProof = make(root.CatacombsMulti, root.CatacombsKeep);
+})(typeof self !== "undefined" ? self : this, function (Multi, Keep) {
   const { CHECK, hash } = Multi;
   /* Each prize's moments, in the order they come, read off the prize's state. The last one is the prize itself: only it
      is checked for who has won (`by`). The rest prove that every lock on the way was really opened, in this world. */
@@ -152,5 +152,35 @@
     return { ok: true, why: "" };
   }
 
-  return { PRIZES, seen, recorder, verify, EVERY, SHORTEST };
+  /* A saved game, and the crown (2026-12-16, Ric: "crown counts if you get it after a save"). A save is a world the
+     checker can trust only as far as the trail: `verifySave` takes the world's text at the step it was saved (`save.world`),
+     checks its fingerprint against what the saver's page sent while playing, and makes the save from it again, which
+     must be the save that was kept. `start` is the fingerprint of the world a saved game opens as (rules/keep.js `into`):
+     a game carried on from a save begins there, and its host's page sends it as the trail's first mark, so the checker
+     can tell that game really began from that save. */
+  function verifySave(C, map, save, trail) {
+    const no = why => ({ ok: false, why });
+    if (!Keep) return no("no saves here");
+    if (!save || typeof save.world !== "string" || !save.keep) return no("no save");
+    if (!trail.has(save.k)) return no("no fingerprint was sent for the step it was saved at");
+    if (trail.get(save.k) !== hash(save.world)) return no("the world saved is not the world that was played");
+    let again;
+    try {
+      const k = save.keep;
+      again = Keep.make(save.world, save.k, { host: k.host, name: k.name, prize: k.prize });
+    } catch (e) {
+      return no("the world saved does not read");
+    }
+    return JSON.stringify(again) === JSON.stringify(save.keep)
+      ? { ok: true, why: "" }
+      : no("the save is not the world's");
+  }
+  function opened(C, map, keep) {
+    const w = C.create(map, { above: true, game: 1 });
+    Keep.into(C, map, w, keep);
+    return w;
+  }
+  const start = (C, map, keep) => hash(opened(C, map, keep).save());
+
+  return { PRIZES, seen, recorder, verify, verifySave, start, EVERY, SHORTEST };
 });

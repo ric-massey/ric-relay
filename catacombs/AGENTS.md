@@ -99,6 +99,15 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **A page on other rules is told to reload, never let in** (Ric, 2026-12-15: "Make them refresh the page"): `build` in
   `multi.js` is every rules file's own text (`.source`); the host stamps it on the world it sends and a guest of another
   build loads nothing (`stale`). A new file in `rules/` that the world steps through keeps its `.source` and joins `build`.
+- **Saving is the host's, by hand, on their account** (Ric, 2026-12-16: "lets just do host only", "you can save 3";
+  README, "Saving a game"; mockup `docs/mockups/catacombs/saving.html`). No autosave; three saves, a fourth asks which to
+  replace; 90 days unplayed and it goes. A save is `rules/keep.js`'s, kept by name, never the lockstep's world: **a save
+  must open into an updated game** (Ric: "the saves should be able to load into an updated one too"; he won't publish
+  a new prize until it can be saved). A player's new fields and a new monster's list carry over by themselves; a new
+  part of the world's own save (core.js `save`) that matters across a save joins `WORLD` in `keep.js`, and a change to
+  what a save means adds a step to `UP`. Coming back is as who you were (`away`,
+  `back`, `who`/`was`). The checker alone says a save and a game carried on from it are real; the crown after a save
+  counts, kept under the line's first game.
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
 - **Voices** (`sounds/voice.js`, README "Voices"): proximity voice chat, the page's own like the sounds. Its setting-up

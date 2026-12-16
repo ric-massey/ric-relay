@@ -658,6 +658,7 @@ function go(s) {
   $("pnote").hidden = s === "menu";
   $("res").textContent = s === "menu" ? "Back" : "Go on";
   $("quit").hidden = s === "menu";
+  if (typeof paintSave === "function" && (s === "pause" || s === "menu")) paintSave(); // servers.js, loaded after
   if (s === "pause" || s === "menu") {
     $("res").focus();
     worded();

@@ -10,6 +10,56 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## Saving a server's game (2026-12-16)
+
+Ric: "saving needs to somehow be implimented", then "it should be a save button. i like the idea of continuing on a
+save", and on who: "lets just do host only". **Built 2026-12-16** ("build all of them plz"; README, "Saving a game";
+docs/ACCOUNTS.md, "Saved games"). Live once Ric runs `atlas/supabase/migrations/20261216120000_catacombs_saves.sql`
+(below); until then Save says it didn't save.
+
+- [x] **A Save button, the host's only.** Whoever is hosting right now can save, including somebody who took the server
+  over when the host left; guests cannot. The save is the whole world (`world.save()`, about 65 KB gzipped ten minutes in).
+- [x] **Carrying on from a save.** The host reopens it as a server, and its players come back as who they were, with their
+  own packs and papers (each player's papers are in the world, so nothing extra is needed). Somebody new joins as a late
+  joiner does today and is handed the team's papers (`handOn`), but cannot save, since only the host saves.
+- [x] **Ask: how a page knows it is you.** Claude's suggestion: by account if you were signed in, else a ticket kept in
+  the browser when the save was made, else picking your name from the save's players (only ones not already taken).
+- [x] **A save is the host's own, on their account** (Ric, 2026-12-16: "you should only be able to see the worlds you
+  saved.. it shoulod only be if you have an account"). Saving needs the host signed in; your saved games list shows only
+  the ones you saved, and nobody else's. Someone who takes the server over and saves makes a save of their own (so a game can split in two). Kept with
+  the site account (Supabase, a few hundred KB a game: free into the thousands, so an unplayed save is thrown away after a
+  while, and a finished one goes). This replaces the same day's plan of one save per game on the room service.
+- [x] **Settled** (Ric, 2026-12-16: "doesnt save by itself you can save 3 you come back where u stood with everything
+  you had. im not sure 90 dats seems more than enough"): no saving by itself, only the button; three saves a host; you
+  come back where you stood with everything you had; a save unplayed for 90 days is thrown away.
+- [x] **Also settled** (Ric, 2026-12-16): with three saves already, Save asks which to replace. **The crown counts if
+  it is got after carrying on** ("still had to go through it all").
+- [x] **Saves must load into an updated game** (Ric: "it just really needs to know where you are what stuff you had and
+  the mobs ... the saves should be able to load into an updated one too. i wont publish a new prize till its at the
+  point it can be saved"; then "yes do it that way"). Save only what matters (each player's place, health and
+  pack, what lies on the floor, the prize's progress, and each monster's kind, place and health), never the whole
+  world, then make a fresh world on the new rules and put it all back. A monster the update removed is left out; a
+  save the game can no longer read says so, and an update that changes what a save means brings a small converter.
+- [x] **To build before it goes online** (Claude's list, 2026-12-16):
+  1. The rules: write a save (players, floor, prize progress, monsters, with a version number) and load one into a fresh
+     world; a test that a save comes back the same and that one missing a monster still loads.
+  2. Hosting from a save: the host opens it as a server, its players come back as who they were (account, then this
+     browser's note, then picking a name), late joiners as today.
+  3. Keeping them: a table on the site account, each account seeing only its own, three at most, a size cap, and the
+     90-day clean-up (the claims Action can do it). Ric runs the migration.
+  4. The page: Save in the menu (signed out: Sign in to save), which to replace at three, leaving asks to save, your
+     saved games in the list, "Who were you?", and what it says when a save fails or is too old.
+  5. The crown check across a save: the checker has to trust the locks opened before it, so a save is checked like a
+     prize moment (the world at the save is fingerprinted and replayed), or a page could make up a save.
+  6. Docs and tests (README, AGENTS.md, ACCOUNTS.md).
+- [x] **Mockup**: `docs/mockups/catacombs/saving.html` (2026-12-16), four pictures: the host's menu with Save the game
+  (leaving asks to save first), a guest's menu, your own saved games above the server list, and "Who were you?". Built
+  from it.
+- [ ] **Ric: run the saves migration** (`20261216120000_catacombs_saves.sql`, the ATLAS migrations Action, `check`
+  then `apply`), after the accounts one.
+- [ ] **Ask: a player who leaves a carried-on game and comes back the same session** is a new player (as in any game);
+  only somebody not yet back is offered. Keep it, or let a leaver be offered again?
+
 ## Out with the crown: the complete screen (2026-12-10)
 
 - [x] **Built into the game, all four (Ric, 2026-12-10/11)**: the three pages (`draw/crown.js` `award`), who earns it

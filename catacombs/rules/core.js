@@ -561,6 +561,27 @@
       events.push({ type: "out", who: p.id, how });
       if (crown) crown.out(p, how);
     } // `gone`: off the server for good (a rejoin is a new player); the Borrowed counts who is left (mobs.js `latches`)
+    /* A saved game opened again (2026-12-16, rules/keep.js): everybody in it but the host is away until they come back.
+       Away is gone (the Borrowed and the prize count without them, crown.js `out`), up top so nothing below meets them,
+       with the crown or the third man's skull left where they stood, as a lost connection leaves them. `back` puts them
+       where they were, with everything else they had; a fresh start for the cast's timers on them (mobs.js `enter`). */
+    function away(p) {
+      if (!p || p.gone) return false;
+      p.away = { out: !!p.out };
+      if (crown) crown.out(p, "quit");
+      Object.assign(p, { out: true, gone: true, climb: 0, vx: 0, vy: 0, speed: 0, busy: false, swap: 0 });
+      return true;
+    }
+    function back(p) {
+      if (!p || !p.away) return false;
+      p.out = p.away.out;
+      delete p.away;
+      p.gone = false;
+      if (!p.out && mobs) mobs.enter(p);
+      if (crown) crown.rejoined(p);
+      events.push({ type: "back", who: p.id });
+      return true;
+    }
     /* How strong his light is: steady, then failing over the last of the batteries. */
     /* A flashlight going flat does not flicker (Ric, 2026-11-30: "it should not go as far slowly and get
        dimmer"): over the last quarter of the batteries it fades smoothly, and its reach comes in with it,
@@ -3239,6 +3260,8 @@
       players,
       me,
       join,
+      away,
+      back,
       dress,
       rename,
       sign,

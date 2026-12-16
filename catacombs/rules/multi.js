@@ -63,6 +63,7 @@
   /* Taking over a server whose host went: how long (steps) a new link may take to say who it was, and how long (steps)
      the old server's players are waited for before they are counted gone. */
   const HELLO = 3 * 120,
+    ASK = 120 * 120, // how long a saved game waits for somebody to say who they were (`who`, `was`): a person is choosing
     WAIT = 60 * 120;
   /* Through a stall everybody else is drawn walking on for at most `COAST` s and `DRIFT` m (`coast`). */
   const COAST = 0.15,
@@ -184,6 +185,8 @@
       // Up top already, he is only marked gone (2026-12-11: he was left looking present, leading the prize and counted
       // by the Borrowed's half, mobs.js `latches`); the crown is told as for anybody gone.
       join: () => world.join(),
+      // somebody in a saved game coming back as who they were (rules/keep.js, `was`)
+      back: p => world.back(p),
       leave: p => {
         if (!p || p.gone) return;
         if (!p.out) world.goUp(p, "gone");
@@ -193,7 +196,7 @@
         }
       }
     };
-    DO.join.host = DO.leave.host = true;
+    DO.join.host = DO.leave.host = DO.back.host = true;
     return DO;
   }
 
@@ -254,6 +257,19 @@
        Taking over (2026-12-11), the players of the old server are waited for (`expect`, their player numbers): each new
        link waits a moment (`HELLO` steps) for its "hi", which says which of them it was, and is given that player back,
        standing where he was. A link that says nothing, or names nobody expected, comes in as a new player. */
+    /* A saved game opened again (2026-12-16, rules/keep.js): its players who are not back yet are `away`. Each new link
+       is told who they are (`who`) and given a while to say which of them it was (`was`, a pid, or null for somebody
+       new), and is given that player back, where they stood (core.js `back`). */
+    const away = () =>
+      world.players
+        .filter(p => p && p.away && p.gone && !H.claimed.has(p.id))
+        .map(p => ({
+          pid: p.id,
+          name: String(p.name || "Nobody").slice(0, 12),
+          acct: p.acct || null,
+          where: p.away.out ? "up top" : "floor " + ((p.level || 0) + 1)
+        }));
+    H.claimed = new Set();
     H.add = link => {
       link.pid = null;
       link.from = null;
@@ -261,6 +277,13 @@
       link.q = -1;
       link.used = -1;
       H.links.add(link);
+      const list = away();
+      if (list.length) {
+        link.waiting = H.k;
+        link.asked = true;
+        send(link, { t: "who", game: world.game, list }, true);
+        return;
+      }
       if (H.expect && H.expect.size) {
         link.waiting = H.k;
         return;
@@ -295,8 +318,22 @@
         H.queue.push([link.pid, m.n, m.a, link, null, m.s]);
       else if (m.t === "sync") link.want = true;
       else if (m.t === "miss" && Number.isInteger(m.k) && Number.isInteger(m.n)) H.missing(link, m.k, m.n);
-      else if (m.t === "hi" && link.waiting != null) {
+      else if (m.t === "was" && link.asked && link.waiting != null) {
         link.waiting = null;
+        link.asked = false;
+        const p = Number.isInteger(m.pid) ? world.players[m.pid] : null;
+        if (p && p.away && p.gone && !H.claimed.has(p.id)) {
+          H.claimed.add(p.id);
+          H.queue.push([p.id, "back", []]);
+          link.pid = p.id;
+          link.want = true;
+          link.you = p.id;
+        } else H.queue.push([-1, "join", [], link]);
+      } else if (m.t === "hi" && link.waiting != null) {
+        // asked who they were in a saved game: only a rejoin after a change of host answers here; the rest wait for `was`
+        if (link.asked && !(Number.isInteger(m.pid) && H.expect && H.expect.has(m.pid))) return;
+        link.waiting = null;
+        link.asked = false;
         if (
           Number.isInteger(m.pid) &&
           H.expect &&
@@ -314,8 +351,9 @@
     /* One step, with the host's own movement. */
     H.tick = mine => {
       for (const l of H.links)
-        if (l.waiting != null && H.k - l.waiting > HELLO) {
+        if (l.waiting != null && H.k - l.waiting > (l.asked ? ASK : HELLO)) {
           l.waiting = null;
+          l.asked = false;
           H.queue.push([-1, "join", [], l]);
         }
       // whoever of the old server has not come back by then has gone, as a lost connection (`leave`)
@@ -532,6 +570,11 @@
           if (G.pid != null) world.me = world.players[G.pid];
           if (hooks.loaded) hooks.loaded(m.k);
         }
+      } else if (m.t === "who" && Array.isArray(m.list)) {
+        /* a saved game asks who you were (2026-12-16): the page answers, at once or once you have picked (`hooks.who`) */
+        const answer = pid => send({ t: "was", pid: Number.isInteger(pid) ? pid : null }, true);
+        if (hooks.who) hooks.who(m.list, answer, m.game);
+        else answer(null);
       } else if (m.t === "you") {
         G.pid = m.pid;
         G.pending = true;
@@ -953,6 +996,20 @@
       const A = (typeof self !== "undefined" ? self : globalThis).CatacombsAccount;
       return A && A.playing ? A.playing({ world: o.world(), room: line(room), prize, act, say: o.say }) : {};
     }; // `line`: one game across a change of host
+    /* A host's hooks: the account's, and a save waiting for the next fingerprinted step (`M.snapshot`). */
+    let snap = null;
+    const hosting = acct =>
+      Object.assign({}, acct, {
+        played: (k, c, ins, h, s) => {
+          if (acct.played) acct.played(k, c, ins, h, s);
+          if (snap && h != null && s != null) {
+            const f = snap;
+            snap = null;
+            f({ k, text: s, game: acct.game ? acct.game() : null, host: o.world().me.id });
+          }
+        }
+      });
+    M.acct = null;
 
     /* A clock that keeps going in a background tab (a page's own timers slow to once a second or worse there), so the
        server's world does not stop for everybody when its host looks at another tab. KONDRITE does the same. */
@@ -1042,7 +1099,9 @@
         } catch (e) {}
       }
     }
-    M.create = async (name, password, prize) => {
+    /* `from`: carrying on from a save (2026-12-16, rules/keep.js), already opened into the page's world: { id, k }. The
+       server starts at the step it was saved at, and the account hears that this game carries on from it. */
+    M.create = async (name, password, prize, from) => {
       if (M.role) return;
       await iceReady();
       pass = String(password || "").slice(0, 24);
@@ -1054,13 +1113,17 @@
           .trim()
           .slice(0, 24) || "The way down";
       room = "c" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-      M.H = host(
-        o.world(),
-        o.DO,
-        (l, m, rel) => l.send(m, rel),
-        account(room, M.prize, (n, a) => M.H && M.H.act(n, a))
-      );
+      const acct = account(room, M.prize, (n, a) => M.H && M.H.act(n, a));
+      M.acct = acct;
+      M.H = host(o.world(), o.DO, (l, m, rel) => l.send(m, rel), hosting(acct), from ? from.k : 0);
       M.H.build = BUILD;
+      M.from = null;
+      M.saved = from ? { id: from.id, at: Date.now() } : null;
+      if (from && acct.mark && acct.game) {
+        acct.mark(from.k, hash(o.world().save()));
+        const A = (typeof self !== "undefined" ? self : globalThis).CatacombsAccount;
+        if (A && A.resumed) A.resumed(from.id, acct.game()).catch(() => {});
+      }
       M.role = "host";
       roomAt = performance.now();
       await hostBeat();
@@ -1075,11 +1138,32 @@
       const H = M.H;
       M.role = null;
       M.H = null;
+      M.acct = null;
+      snap = null;
       N.host.close();
       for (const l of H.links) if (l.pid != null) o.DO.leave(o.world().players[l.pid]);
       say("The server is closed. The world goes on, just you in it.");
       o.changed();
     };
+
+    /* The world at the next fingerprinted step, for a save (2026-12-16): { k, text, game, host }. Host only: a guest
+       never saves (Ric: "lets just do host only"). Null if the server closes first. */
+    M.snapshot = () =>
+      M.role !== "host"
+        ? Promise.resolve(null)
+        : new Promise(f => {
+            const was = snap;
+            snap = v => {
+              if (was) was(v);
+              f(v);
+            };
+            setTimeout(() => {
+              if (snap && M.role !== "host") {
+                snap = null;
+                f(null);
+              }
+            }, 5000);
+          });
 
     /* ---- the list, and going into somebody else's ---- */
     let looking = 0;
@@ -1129,6 +1213,13 @@
             drift: () => {},
             played: acct.played,
             loaded: acct.loaded,
+            /* a saved game asks who you were: the page answers (`o.who`); coming back after a change of host, the
+               server already knows (`hi` with `claim`) */
+            who: (list, answer, game) => {
+              if (claim != null) return;
+              if (o.who) o.who(list, answer, game);
+              else answer(null);
+            },
             stale: () =>
               gone(
                 "This server is on a different version of the game from your page. Reload the page to get the newest, then join again.",
@@ -1304,13 +1395,9 @@
       M.prize = prize;
       const w = o.world();
       if (w.players[L.pid]) w.me = w.players[L.pid];
-      M.H = host(
-        w,
-        o.DO,
-        (l, m, rel) => l.send(m, rel),
-        account(room, prize, (n, a) => M.H && M.H.act(n, a)),
-        L.k
-      );
+      M.acct = account(room, prize, (n, a) => M.H && M.H.act(n, a));
+      M.H = host(w, o.DO, (l, m, rel) => l.send(m, rel), hosting(M.acct), L.k);
+      M.saved = null; // the new host's saves are their own (Ric, 2026-12-16)
       M.H.build = BUILD;
       M.H.resume(
         w.players.filter(p => p && !p.gone && p.id !== L.pid && p.id !== L.host).map(p => p.id),

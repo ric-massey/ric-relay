@@ -1393,13 +1393,15 @@ input[type="checkbox"] {
   color: var(--blue);
   text-decoration-color: rgba(36, 50, 90, 0.45);
 }
-#maback {
+#maback,
+#mwhoback {
   --r: -0.8deg;
   --pad: 12px 22px 12px;
   margin-top: 22px;
   justify-self: start;
 }
-#maback .lbl {
+#maback .lbl,
+#mwhoback .lbl {
   font-size: 19px;
   color: #4f463e;
 }
@@ -6786,4 +6788,108 @@ body:has(.cr:not([hidden])) .relay-return {
     width: min(520px, 34vw, calc(100vh - 20px), calc(100dvh - 20px));
     justify-self: auto;
   }
+}
+
+/* ---- saving a server's game (2026-12-16; docs/mockups/catacombs/saving.html) ---- */
+.menu .saved {
+  font-size: 14px;
+  color: #94896f;
+  margin: -6px 0 6px;
+}
+.menu .saved.flash {
+  color: var(--ink);
+}
+.pask {
+  border-top: 1px solid rgba(156, 145, 126, 0.35);
+  margin-top: 10px;
+  padding-top: 12px;
+  max-width: 30em;
+}
+.pask p {
+  margin: 0 0 6px;
+  color: var(--dim);
+  line-height: 1.4;
+}
+.pask .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.pask .acts button {
+  font-size: 19px;
+}
+.pask .acts button.first {
+  color: var(--ink);
+}
+#multi .sec {
+  position: relative;
+  z-index: 3;
+  color: var(--dim);
+  font-style: italic;
+  font-size: 15px;
+  margin: 8px 0 10px;
+}
+#multi .sec small {
+  font-size: 13px;
+  color: #94896f;
+}
+#multi .srv .mine {
+  display: inline-block;
+  font-family: var(--ha);
+  font-size: 21px;
+  color: var(--blue);
+  rotate: -3deg;
+  margin-left: 6px;
+}
+#multi .srv .bin {
+  font-size: 13px;
+  color: #5f5244;
+  text-decoration: underline;
+  margin-left: 8px;
+}
+#multi .who {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 10px;
+}
+#multi .who button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 40px;
+  padding: 2px 10px;
+  justify-self: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink2, #2b2724);
+}
+#multi .who .nm {
+  font-family: var(--ha);
+  font-size: 30px;
+  line-height: 1;
+}
+#multi .who .lv {
+  font-style: italic;
+  font-size: 13px;
+  color: #5f5244;
+}
+#multi .who svg {
+  position: absolute;
+  left: -8px;
+  top: -4px;
+  width: calc(100% + 18px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+  overflow: visible;
+}
+#multi .who .new .nm {
+  font-family: "Jacques Francois", Georgia, serif;
+  font-size: 18px;
+}
+#multi .what {
+  font-size: 15px;
+  color: #5f5244;
+  min-height: 1.4em;
 }

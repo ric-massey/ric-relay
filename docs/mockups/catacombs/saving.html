@@ -1,0 +1,289 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Catacombs: saving a game</title>
+<!--
+  A mockup, not the game (Ric, 2026-12-16: "saving needs to somehow be implimented", then "it should be a save button. i
+  like the idea of continuing on a save", "lets just do host only", and "alright. lets do it" to the plan: then "you
+  should only be able to see the worlds you saved.. it shoulod only be if you have an account": a save is the host's
+  own, on their account, and nobody else sees it).
+
+  Four pictures, the strip along the top choosing between them:
+    1. The host's menu, with Save the game in it; leaving asks whether to save first.
+    2. A guest's menu: no Save, only who can and when it was last saved.
+    3. The server list, with your saved games above the servers.
+    4. Coming back to a saved game: who you were (or somebody new).
+
+  The same scraps, sheet and flashlight as the lobby (`draw/scraps.js` is the game's own file); the menu is words on
+  black, as the game's. Everything here is made up: nothing is sent or saved.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"UnifrakturMaguntia";src:url(../../../catacombs/fonts/UnifrakturMaguntia-Book.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Reenie Beanie";src:url(../../../catacombs/fonts/ReenieBeanie.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Cedarville Cursive";src:url(../../../catacombs/fonts/Cedarville-Cursive.ttf) format("truetype");font-display:swap}
+:root{--ha:"Reenie Beanie","Ink Free","Segoe Print",cursive;--hb:"Cedarville Cursive","Segoe Script",cursive;
+  --pencil:#2b2724;--blue:#24325a;--red:#9e271d;--ink:#e9dfc8;--dim:#b9ad93;--line:rgba(233,223,200,.26)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:var(--pencil);font-family:"Jacques Francois",Georgia,serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:none}
+
+/* the strip that picks a picture: the mockup's, not the game's */
+.pick{position:fixed;z-index:9;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px max(5vw,18px);background:rgba(0,0,0,.82);border-bottom:1px solid var(--line);font-size:14px}
+.pick b{font-weight:400;color:#94896f}
+.pick button{color:var(--dim);min-height:30px}
+.pick button[aria-pressed=true]{color:#fff;text-decoration:underline 1px;text-underline-offset:4px}
+.pick button:hover,.pick button:focus-visible{color:#fff}
+
+.bg{position:fixed;inset:0;overflow:hidden;background:#000;--x:68%;--y:44%}
+.bg .lit{position:absolute;inset:0;
+  -webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax);
+  mask:radial-gradient(circle at var(--x) var(--y),#000 0,rgba(0,0,0,.92) 9vmax,rgba(0,0,0,.48) 17vmax,rgba(0,0,0,.14) 25vmax,transparent 33vmax)}
+.bg .map{position:absolute;inset:-7%;background:url(../../../catacombs/map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86)}
+.bg .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.74) 30%,transparent 62%)}
+.shade{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at var(--x) var(--y),rgba(255,226,170,.05) 0,transparent 8vmax,rgba(0,0,0,.18) 13vmax,rgba(0,0,0,.42) 21vmax,rgba(0,0,0,.56) 30vmax)}
+@media (max-width:760px){.bg .veil{background:linear-gradient(0deg,rgba(0,0,0,.9) 10%,rgba(0,0,0,.5) 60%,rgba(0,0,0,.3))}}
+
+main{position:relative;min-height:100dvh;padding:calc(max(6vh,22px) + 40px) max(5vw,18px) 70px}
+.screen{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0}
+.head{margin:0 0 26px;position:relative;z-index:3}
+h1{font:400 clamp(40px,6vw,72px)/1 "UnifrakturMaguntia","Jacques Francois",serif;color:var(--ink);margin:0}
+h1 + p{margin:6px 0 0;color:var(--dim);font-size:16px}
+.lbl{line-height:1.15;color:var(--pencil)}
+.hand{font-family:var(--ha);line-height:1}
+
+/* a scrap, as the lobby's (page.css) */
+.scrap{position:relative;display:block;rotate:var(--r,0deg);--sx:0px;--sy:4px;--up:1;
+  filter:drop-shadow(calc(var(--sx) * .35 * var(--up)) calc(var(--sy) * .35 * var(--up)) 2px rgba(0,0,0,.6)) drop-shadow(calc(var(--sx) * var(--up)) calc(var(--sy) * var(--up)) calc(9px * var(--up)) rgba(0,0,0,.5));
+  transition:rotate .25s,translate .25s,scale .25s}
+.scrap.drop{animation:drop .55s cubic-bezier(.2,.7,.25,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes drop{from{opacity:0;translate:0 -18px;scale:1.06;rotate:calc(var(--r,0deg) + 5deg)}}
+.scrap > .p{position:relative;display:block;padding:var(--pad,14px 22px);isolation:isolate}
+.scrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
+.scrap .p > :not(canvas){mix-blend-mode:multiply}
+button.scrap:hover:not(.full),button.scrap:focus-visible{rotate:calc(var(--r,0deg) * .3);translate:4px -3px;scale:1.015;--up:1.7}
+.pen{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);pointer-events:none;overflow:visible;z-index:1}
+.pen path{fill:none;stroke:#2b2724;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .32s ease-out}
+button.scrap:hover .pen path,button.scrap:focus-visible .pen path,button.scrap:active .pen path,[aria-pressed=true] > .p > .pen path{stroke-dashoffset:0!important}
+button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06s}
+.tape{position:absolute;z-index:2;width:62px;height:19px;top:-9px;left:var(--tx,40%);rotate:var(--tr,-6deg);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,232,.28),transparent 45%,rgba(110,90,50,.1)),rgba(222,210,172,.66);
+  clip-path:polygon(0 8%,4% 0,96% 4%,100% 14%,97% 30%,100% 47%,96% 63%,99% 81%,95% 100%,3% 94%,0 78%,4% 61%,1% 42%,5% 25%)}
+@media (prefers-reduced-motion:reduce){.scrap.drop{animation:none}.scrap{transition:none}}
+
+/* 1 and 2: the menu, words on black over the place, as the game's #pause */
+.menuview{position:relative;z-index:3;color:var(--ink);max-width:980px}
+.menuview::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:-1}
+.menuview h2{font-weight:400;font-size:clamp(34px,5vw,56px);margin:0 0 .5em;line-height:1}
+.menuview .pnote{margin:-.6em 0 1.6em;color:var(--dim)}
+.cols{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.menu{display:grid;justify-items:start;gap:2px}
+.menu button{padding:6px 0;min-height:46px;font-size:22px;color:var(--dim)}
+.menu button:hover,.menu button:focus-visible{color:#fff}
+.menu button.first{color:var(--ink);font-size:27px}
+.menu .saved{font-size:14px;color:#94896f;margin:-6px 0 6px}
+.menu .gone{font-size:15px;color:#94896f;max-width:17em;margin:4px 0 8px;line-height:1.35}
+.side{border-top:1px solid var(--line);padding-top:16px;max-width:34em}
+.side h3{font-weight:400;font-size:24px;margin:0 0 10px}
+.side p{margin:0 0 12px;color:var(--dim);line-height:1.4}
+.side .acts{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:8px}
+.side .acts button{font-size:20px;color:var(--dim);min-height:42px}
+.side .acts button.first{color:var(--ink)}
+.side .acts button:hover,.side .acts button:focus-visible{color:#fff}
+.flash{color:#cfe0b0!important}
+
+/* 3 and 5: the lists */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 16px;margin:0 0 18px;max-width:580px;position:relative;z-index:3}
+.bar .status{margin:0;color:var(--ink);font-size:20px;line-height:1.2}
+.bar .status small{display:block;color:var(--dim);font-size:14px}
+.sec small{font-size:13px;color:#94896f}
+.sec{position:relative;z-index:3;color:var(--dim);font-style:italic;font-size:15px;margin:8px 0 10px}
+.list{display:grid;gap:12px;max-width:580px;margin-bottom:18px}
+.srv{width:100%;rotate:calc(var(--r,0deg) * .35)}
+.srv > .p{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;--pad:17px 28px 15px 32px}
+.srv .n{font-family:var(--ha);font-size:34px;line-height:1;overflow-wrap:anywhere}
+.srv .by{grid-column:1;font-style:italic;font-size:14px;color:#5f5244}
+.srv .t{grid-column:2;grid-row:1/span 2;text-align:right;font-size:14px;color:#5f5244;line-height:1.35}
+.srv .pz{font-style:italic;font-size:17px;color:#7a2a20;display:block}
+.srv .mine{display:inline-block;font-family:var(--ha);font-size:21px;color:var(--blue);rotate:-3deg;margin-left:6px}
+.srv .newer{grid-column:1/-1;font-size:14px;color:var(--blue);margin-top:4px}
+#mk{--r:-.8deg;--pad:13px 22px 13px 26px}#mk .lbl{font-size:21px;color:var(--blue)}
+
+/* 4: the page about you, coming back */
+.you{--r:.4deg;--pad:30px 38px 28px 56px;width:min(100%,640px);justify-self:center;position:relative;z-index:3}
+.you h2{font-weight:400;font-style:italic;font-size:25px;margin:0;color:#4a3f36}
+.you .sub{font-style:italic;font-size:14px;color:#5f5244;margin:2px 0 16px}
+.who{display:grid;gap:2px;margin:4px 0 10px}
+.who button{position:relative;display:flex;align-items:baseline;gap:10px;min-height:40px;padding:2px 10px;justify-self:start}
+.who .nm{font-family:var(--ha);font-size:30px;line-height:1}
+.who .lv{font-style:italic;font-size:13px;color:#5f5244}
+.who button[disabled]{cursor:default}.who button[disabled] .nm{color:rgba(43,39,36,.38)}.who button[disabled] .lv{color:rgba(95,82,68,.75)}
+.who svg{position:absolute;left:-8px;top:-4px;width:calc(100% + 18px);height:calc(100% + 8px);pointer-events:none;overflow:visible}
+.who .new .nm{font-family:"Jacques Francois",Georgia,serif;font-size:18px}
+.what{font-size:15px;line-height:1.4;color:#3c4a2a;margin:8px 0 0;min-height:3em}
+.go{display:flex;justify-content:flex-end;margin-top:14px}
+#go{--r:-.6deg;--pad:13px 26px 13px}#go .lbl{font-size:23px;color:var(--red);white-space:nowrap}
+.back{--r:-.8deg;--pad:12px 22px 12px;margin-top:20px;justify-self:start;position:relative;z-index:3}.back .lbl{font-size:19px;color:#4f463e}
+
+.explain{position:relative;z-index:3;max-width:580px;margin:0;color:var(--dim);line-height:1.45}
+/* what is still Ric's to choose, under each picture */
+.ask{position:relative;z-index:3;margin:26px 0 0;max-width:40em;color:#94896f;font-size:14px;line-height:1.45;border-left:2px solid #5d5444;padding-left:12px}
+.ask b{color:var(--dim);font-weight:400}
+</style></head><body>
+<nav class="pick" aria-label="Pictures in this mockup"><b>Saving a game:</b>
+  <button data-s="host">1 · The host's menu</button><button data-s="guest">2 · A guest's menu</button><button data-s="list">3 · The server list</button><button data-s="back">4 · Coming back</button></nav>
+<div class="bg" id="bg"><div class="lit"><div class="map"></div></div><div class="veil"></div></div>
+<div class="shade" id="shade"></div>
+<main>
+
+  <!-- 1. the host's menu -->
+  <section class="screen" id="s-host" hidden>
+    <div class="menuview">
+      <h2>Menu</h2><p class="pnote">Nothing stops down there while you are in here.</p>
+      <div class="cols">
+        <div class="menu">
+          <button class="first">Go on</button>
+          <button id="saveBtn">Save the game</button><p class="saved" id="savedAt">to your account · 12 minutes ago</p>
+          <button>Settings</button><button>Controls</button>
+          <button id="leaveH">Give up and leave</button>
+        </div>
+        <div class="side" id="hostSide">
+          <h3>Saving “The way down”</h3>
+          <p>Saves everything. Everybody can come back as who they were.</p>
+          <p>Needs an account. Signed out, this says <i>Sign in to save</i>.</p>
+        </div>
+      </div>
+    </div>
+    <p class="ask"><b>Decided:</b> only when the host presses it. With three saves already, Save asks which to replace.</p>
+  </section>
+
+  <!-- 2. a guest's menu -->
+  <section class="screen" id="s-guest" hidden>
+    <div class="menuview">
+      <h2>Menu</h2><p class="pnote">Nothing stops down there while you are in here.</p>
+      <div class="cols">
+        <div class="menu">
+          <button class="first">Go on</button>
+          <p class="gone">Ric saves this game. Last saved 12 minutes ago.</p>
+          <button>Settings</button><button>Controls</button><button>Give up and leave</button>
+        </div>
+        <div class="side">
+          <h3>If you leave</h3>
+          <p>You come back as yourself when Ric opens it again.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. the server list, with your saved games above -->
+  <section class="screen" id="s-list" hidden>
+    <div class="head"><h1>Catacombs</h1><p>Who's down there tonight</p></div>
+    <div class="bar"><p class="status">2 servers<small>2 with room</small></p>
+      <button class="scrap drop" style="--i:0" id="mk" data-paper='{"seed":5,"torn":"tb","margin":true}'><span class="tape" style="--tx:64%;--tr:8deg"></span><span class="p"><span class="lbl">Make a server</span></span></button></div>
+    <p class="sec">Your saved games <small>(2 of 3 · only yours, only signed in)</small></p>
+    <div class="list" id="saves"></div>
+    <p class="sec">Down there now</p>
+    <div class="list" id="servers"></div>
+    <p class="ask"><b>Decided:</b> up to three saves; one unplayed for 90 days is thrown away.</p>
+  </section>
+
+  <!-- 4. coming back to a saved game -->
+  <section class="screen" id="s-back" hidden>
+    <div class="head"><h1>Catacombs</h1><p>Into “The way down”</p></div>
+    <section class="scrap you drop" style="--i:1" data-paper='{"seed":31,"torn":"lb","margin":true,"crease":true}'>
+      <span class="tape" style="--tx:10%;--tr:-9deg"></span><span class="tape" style="--tx:80%;--tr:7deg"></span>
+      <div class="p">
+        <h2>Who were you?</h2>
+        <p class="sub">A saved game. Pick your name.</p>
+        <div class="who" id="who" role="radiogroup" aria-label="Who you were"></div>
+        <p class="what" id="what" role="status"></p>
+        <div class="go"><button class="scrap" id="go" data-paper='{"seed":13,"torn":"tlb","tint":1}'><span class="p"><span class="lbl">Go down →</span></span></button></div>
+      </div>
+    </section>
+    <button class="scrap back drop" style="--i:2" data-paper='{"seed":83,"torn":"tlb"}'><span class="p"><span class="lbl">← Servers</span></span></button>
+    <p class="ask"><b>Decided:</b> you come back where you stood, with everything you had.<br><b>Suggested:</b> signed in or same browser, you skip this page.</p>
+  </section>
+
+</main>
+
+<script src="../../../catacombs/draw/scraps.js"></script>
+<script>
+const $ = id => document.getElementById(id), S = self.CatacombsScraps;
+
+/* the menu: Save the game, and leaving asks first */
+$("saveBtn").onclick = () => { $("savedAt").textContent = "to your account · just now"; $("savedAt").classList.add("flash"); setTimeout(() => $("savedAt").classList.remove("flash"), 1200); };
+const side = $("hostSide"), sideWas = side.innerHTML;
+$("leaveH").onclick = () => {
+  side.innerHTML = `<h3>Save before you go?</h3><p>Last saved 12 minutes ago.</p>
+    <div class="acts"><button class="first" id="sl">Save and leave</button><button id="nl">Just leave</button><button id="st">Stay</button></div>`;
+  $("sl").onclick = $("nl").onclick = $("st").onclick = () => { side.innerHTML = sideWas; };
+  $("sl").focus();
+};
+
+/* the lists */
+function srv(s, i) {
+  const b = document.createElement("button");
+  b.className = "scrap srv drop"; b.style.cssText = `--r:${s.r}deg;--i:${i + 1}`;
+  b.innerHTML = `<span class="p"><span class="n"></span><span class="t"><span class="pz">${s.prize}</span>${s.right}</span><span class="by">${s.by}</span>${s.newer ? `<span class="newer">${s.newer}</span>` : ""}</span>`;
+  b.querySelector(".n").textContent = s.name; if (s.mine) b.querySelector(".n").insertAdjacentHTML("beforeend", `<span class="mine">${s.mine}</span>`);
+  b.onclick = s.go || (() => {}); b._o = { seed: 40 + i * 13, torn: s.torn, margin: s.margin }; return b;
+}
+const SAVES = [
+  { name: "The way down", prize: "the Crown", right: "floor 2 · 2 of 3 locks", by: "last night · Ric, Mara, Theo, Jules", r: -1.4, torn: "tb", margin: true, go: () => show("back") },
+  { name: "slow and quiet", prize: "the Crown", right: "up top", by: "3 days ago · Ric, Sam · kept 87 more days", r: 1, torn: "rb" }];
+const NOW = [
+  { name: "Denfert at night", prize: "the Crown", right: "3 of 5", by: "Mara's", r: 1.2, torn: "trb" },
+  { name: "Ossuary run", prize: "the Crown", right: "2 of 5", by: "Theo's · saved game", mine: "you were in it", r: -.8, torn: "lbr", margin: true, go: () => show("back") }];
+const fill = (id, a) => { const L = $(id), kids = a.map(srv); L.replaceChildren(...kids); for (const k of kids) S.lay(k, k._o); };
+
+/* coming back: who you were */
+const WHO = [
+  { nm: "Ric", lv: "back", taken: true },
+  { nm: "Mara", lv: "floor 2" },
+  { nm: "Theo", lv: "floor 3" },
+  { nm: "Jules", lv: "up top" }];
+let me = 1;
+function paintWho() {
+  const L = $("who"); L.textContent = "";
+  [...WHO, { nm: "Somebody new", lv: "", fresh: true }].forEach((w, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.className = w.fresh ? "new" : "";
+    b.setAttribute("aria-checked", i === me ? "true" : "false"); if (w.taken) b.disabled = true;
+    b.innerHTML = `<span class="nm"></span><span class="lv"></span>${i === me ? S.oval(70 + i) : ""}${w.taken ? `<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="color:#2b2724">${S.stroke(4, 24, 96, 18, 9 + i, 1.6)}</svg>` : ""}`;
+    b.querySelector(".nm").textContent = w.nm; b.querySelector(".lv").textContent = w.lv;
+    b.onclick = () => { me = i; paintWho(); L.children[i].focus(); };
+    L.append(b);
+  });
+  const w = [...WHO, { fresh: true }][me];
+  $("what").textContent = w.fresh
+    ? "You start up top with the team's papers."
+    : `You come back as ${w.nm}, where ${w.nm} stood, with everything ${w.nm} had.`;
+}
+
+/* the pictures */
+function show(which) {
+  for (const b of document.querySelectorAll(".pick button")) b.setAttribute("aria-pressed", b.dataset.s === which ? "true" : "false");
+  for (const s of document.querySelectorAll("main > .screen")) s.hidden = s.id !== "s-" + which;
+  if (which === "list") { fill("saves", SAVES); fill("servers", NOW); S.lay($("mk")); }
+  if (which === "back") { paintWho(); for (const el of $("s-back").querySelectorAll(".scrap")) S.lay(el); }
+  S.drop($("s-" + which)); scrollTo(0, 0); history.replaceState(null, "", "#" + which);
+}
+for (const b of document.querySelectorAll(".pick button")) b.onclick = () => show(b.dataset.s);
+for (const b of document.querySelectorAll(".back")) b.onclick = () => show("list");
+
+/* the flashlight, as on the title */
+let mouse = null, gx = innerWidth * .68, gy = innerHeight * .44, last = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now;
+  const tx = mouse ? mouse[0] : innerWidth * (.66 + .14 * Math.sin(t * .31)), ty = mouse ? mouse[1] : innerHeight * (.42 + .2 * Math.sin(t * .23 + 1)), k = 1 - Math.exp(-dt * 16);
+  gx += (tx - gx) * k; gy += (ty - gy) * k;
+  for (const el of [$("bg"), $("shade")]) { el.style.setProperty("--x", gx + "px"); el.style.setProperty("--y", gy + "px"); }
+  S.shadows(document, gx, gy); requestAnimationFrame(frame);
+}
+addEventListener("pointermove", e => { mouse = [e.clientX, e.clientY]; });
+requestAnimationFrame(frame);
+document.fonts.ready.then(() => show(["host", "guest", "list", "back"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "host"));
+</script>
+</body></html>

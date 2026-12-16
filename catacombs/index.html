@@ -37,7 +37,9 @@
     <button class="scrap drop" style="--i:3" id="tacct" data-paper='{"seed":139,"torn":"trb"}' aria-label="Sign in"><span class="p"><span id="tacctw"><span class="lbl">Sign in</span></span></span></button></nav>
   <p class="hp">Best with headphones, in the dark.</p>
   <p class="src">The top floor map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
-<section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu" id="pmenu"><button class="first" id="res">Go on</button><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button></div>
+<section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu" id="pmenu"><button class="first" id="res">Go on</button><button id="psave" hidden>Save the game</button><p class="saved" id="psaved" hidden></p><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button>
+    <!-- saving a server's game (2026-12-16; mockup docs/mockups/catacombs/saving.html): Save before you go, and which save to replace -->
+    <div class="pask" id="pask" hidden><p id="paskq"></p><div class="acts" id="pacts"></div></div></div>
   <div class="panel"><button class="pback" id="pback">← Menu</button><div id="sset"><h3>Settings</h3>
     <label class="row"><span>Sound<small>silent at zero</small></span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Sound volume"></label>
     <p class="note"><a href="sounds/listen.html" target="_blank" rel="noopener">Listen to every sound &amp; leave notes ↗</a></p>
@@ -60,6 +62,8 @@
       <button class="scrap drop" style="--i:0" id="mmake" data-paper='{"seed":5,"torn":"tb","margin":true}'><span class="tape" style="--tx:64%;--tr:8deg"></span><span class="p"><span class="lbl">Make a server</span></span></button>
       <button class="scrap drop" style="--i:1" id="manyone" data-paper='{"seed":19,"torn":"rb","tint":1}' hidden><span class="p"><span class="lbl">Go down with anyone →</span></span></button></div>
     <div class="tools" id="mtools" hidden><label class="scrap find" data-paper='{"seed":61,"torn":"tb"}'><span class="p"><span class="k">find</span><input id="mfind" autocomplete="off" placeholder="name, host or prize" aria-label="Find a server by its name, its host's or its prize"></span></label></div>
+    <!-- your saved games, signed in only (2026-12-16; saving.html): carry one on as a server of your own -->
+    <div id="msaves" hidden><p class="sec">Your saved games <small id="msavesn"></small></p><div class="list" id="saves"></div><p class="sec">Down there now</p></div>
     <div class="list" id="servers"></div>
     <button class="scrap drop" style="--i:6" id="mback" data-paper='{"seed":77,"torn":"trl"}'><span class="p"><span class="lbl">← Back</span></span></button>
   </div>
@@ -107,6 +111,20 @@
     </section>
     <button class="scrap drop" style="--i:2" id="mtolist" data-paper='{"seed":83,"torn":"tlb"}'><span class="p"><span class="lbl">← Servers</span></span></button>
   </div>
+  <!-- a saved game asks who you were (2026-12-16; saving.html "Coming back"): skipped when your account or this browser says -->
+  <div class="screen" id="mwho" hidden aria-label="Who were you?">
+    <div class="head"><div><h1>Catacombs</h1><p id="mwhowhere">&nbsp;</p></div></div>
+    <section class="scrap you drop" style="--i:1" data-paper='{"seed":31,"torn":"lb","margin":true,"crease":true}' aria-labelledby="mwhoh">
+      <span class="tape" style="--tx:10%;--tr:-9deg"></span><span class="tape" style="--tx:80%;--tr:7deg"></span>
+      <div class="p">
+        <h2 id="mwhoh">Who were you?</h2><p class="sub">A saved game. Pick your name.</p>
+        <div class="who" id="mwholist" role="radiogroup" aria-label="Who you were"></div>
+        <p class="what" id="mwhat" role="status"></p>
+        <div class="go"><button class="scrap" id="mwhogo" data-paper='{"seed":13,"torn":"tlb","tint":1}'><span class="p"><span class="lbl">Go down →</span></span></button></div>
+      </div>
+    </section>
+    <button class="scrap drop" style="--i:2" id="mwhoback" data-paper='{"seed":83,"torn":"tlb"}'><span class="p"><span class="lbl">← Servers</span></span></button>
+  </div>
 </section>
 <div id="bottles" hidden><canvas width="160" height="100" aria-label="La Voisin, close, holding out two green bottles"></canvas><div class="row"><button data-b="0">The left bottle</button><button data-b="1">The right bottle</button><button data-b="2">Turn back</button></div></div>
 <div id="dance" hidden aria-live="polite"><b></b><i><span></span></i><div class="pads"><button data-k="3" aria-label="Left">&#8592;</button><button data-k="0" aria-label="Up">&#8593;</button><button data-k="2" aria-label="Down">&#8595;</button><button data-k="1" aria-label="Right">&#8594;</button></div></div>
@@ -144,6 +162,7 @@
 <script src="draw/crown.js"></script>
 <script src="../kondrite/net.js"></script>
 <script src="rules/multi.js"></script>
+<script src="rules/keep.js"></script>
 <script src="rules/proof.js"></script>
 <script src="../atlas/config.js"></script>
 <script src="account.js"></script>
