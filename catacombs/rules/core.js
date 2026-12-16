@@ -11,7 +11,13 @@
       require("./crown.js"),
       require("./dmath.js")
     );
-  else root.Catacombs = factory(root.CatacombsGround, root.CatacombsMobs, root.CatacombsCrown, root.CatacombsMath);
+  else
+    (root.Catacombs = factory(
+      root.CatacombsGround,
+      root.CatacombsMobs,
+      root.CatacombsCrown,
+      root.CatacombsMath
+    )).source = String(factory); // its own text, for multi.js `build`
 })(typeof self !== "undefined" ? self : this, function (Ground, Mobs, Crown, Dm) {
   "use strict";
   const Math = Dm.math; // the same maths on every device: rules/dmath.js

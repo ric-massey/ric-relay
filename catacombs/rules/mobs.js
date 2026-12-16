@@ -19,7 +19,7 @@
        network yet. The rules already take every player in `players`, so they work for two on one machine. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./dmath.js"));
-  else root.CatacombsMobs = factory(root.CatacombsMath);
+  else (root.CatacombsMobs = factory(root.CatacombsMath)).source = String(factory); // its own text, for multi.js `build`
 })(typeof self !== "undefined" ? self : this, function (Dm) {
   "use strict";
   const Math = Dm.math; // the same maths on every device: rules/dmath.js

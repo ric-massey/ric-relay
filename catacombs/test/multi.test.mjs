@@ -146,4 +146,24 @@ ok(g2.w.save() === hw.save(), 'and the one still there is still exactly the host
   ok(A.w.players[pids[2]].gone && NH.expect === null && B.w.save() === A.w.save(), `C, not back within ${Multi.WAIT / 120} s, is counted gone, for everybody`);
   ok(Multi.next('cab12') === 'cab12-1' && Multi.next('cab12-1') === 'cab12-2', 'the server goes on as the same name with the next number'); }
 
+// A page from other rules is told to reload, not let in (2026-12-15, Ric: "Make them refresh the page"): a browser kept
+// from before a deploy would play a different world from the host's and re-sync over and over. The host stamps its
+// build on the world it sends; a guest of another build loads nothing and says `stale`. One too old to say is let in.
+{ const pair = (hb, gb) => {
+    const q = [], hw2 = C.create(map, { above: true, game: 77 }), H2 = Multi.host(hw2, Multi.actions(hw2), (l, m) => q.push([l.to, JSON.parse(JSON.stringify(m))]));
+    H2.build = hb;
+    const w2 = C.create(map, { above: true, game: 78 }), out = { stale: 0, joined: false, w: w2 }, link = {};
+    const G2 = Multi.guest(w2, Multi.actions(w2), m => H2.receive(link, JSON.parse(JSON.stringify(m))), { you: () => (out.joined = true), stale: () => out.stale++ }, { build: gb });
+    link.to = m => G2.receive(m); H2.add(link);
+    for (let i = 0; i < 400; i++) { for (const [to, m] of q.splice(0)) to(m); G2.pump(); H2.tick(); H2.flush(); }
+    for (const [to, m] of q.splice(0)) to(m); G2.pump();
+    out.same = w2.save() === hw2.save(); return out; };
+  const a = pair('abc', 'abc'), b = pair('abc', 'xyz'), c = pair(null, 'xyz'), d = pair('abc', null);
+  ok(a.joined && a.same && !a.stale, 'the same build is let in and plays the same world');
+  ok(b.stale === 1 && !b.same, 'another build loads nothing and is told, once, to reload');
+  ok(c.same && !c.stale && d.same && !d.stale, 'a host or page that does not say its build is not checked');
+  const fake = { Catacombs: { source: 'a' }, CatacombsMobs: { source: 'b' }, CatacombsCrown: { source: 'c' }, CatacombsGround: { source: 'd' }, CatacombsMath: { source: 'e' }, CatacombsMulti: { source: 'f' } };
+  const b1 = Multi.build(fake); fake.CatacombsMobs.source = 'b2';
+  ok(typeof b1 === 'string' && Multi.build(fake) !== b1 && Multi.build({}) === null, 'the build is every rules file\'s text, and any change to one changes it'); }
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

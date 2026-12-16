@@ -23,7 +23,7 @@
    wire) and `page`, the lobby and the wire, which only a browser has.                                            */
 (function (root, make) {
   if (typeof module === "object" && module.exports) module.exports = make(require("./dmath.js"));
-  else root.CatacombsMulti = make(root.CatacombsMath);
+  else (root.CatacombsMulti = make(root.CatacombsMath)).source = String(make); // its own text, for `build`
 })(typeof self !== "undefined" ? self : this, function (Dm) {
   "use strict";
   const Math = Dm.math; // the same maths on every device: rules/dmath.js
@@ -115,6 +115,20 @@
       h = Math.imul(h, 16777619);
     }
     return h >>> 0;
+  }
+  /* Which rules this page runs, as one number (2026-12-15, Ric: "Make them refresh the page"): every copy of the world
+     must run the same code, and a page kept from before a deploy does not. The text of every file in rules/ that the
+     world steps through; null where one does not keep its text (Node, which is never a page). */
+  function build(root) {
+    const all = [
+      "Catacombs",
+      "CatacombsMobs",
+      "CatacombsCrown",
+      "CatacombsGround",
+      "CatacombsMath",
+      "CatacombsMulti"
+    ].map(k => root && root[k] && root[k].source);
+    return all.every(s => typeof s === "string") ? hash(all.join("\n")).toString(36) : null;
   }
   /* What a guest is told an action came to. The rules sometimes answer with one of their own objects; only whether
      there was one goes back. */
@@ -371,7 +385,14 @@
           const s = l.snap.save,
             n = Math.ceil(s.length / CHUNK);
           for (let i = 0; i < n; i++)
-            send(l, { t: "w", k: l.snap.k, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) }, true);
+            send(
+              l,
+              Object.assign(
+                { t: "w", k: l.snap.k, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) },
+                i === 0 && H.build ? { b: H.build } : {}
+              ),
+              true
+            );
           l.snap = null;
         }
         if (l.from == null) continue;
@@ -486,7 +507,16 @@
     const smooth = !!opts.smooth;
     G.receive = m => {
       if (!m) return;
+      if (G.stale) return;
       if (m.t === "w") {
+        /* A world from other rules than this page's (a page kept from before a deploy, or a host's that is): it would
+           never stay the same as the host's, so it is not loaded, and the page says to reload (`stale`, 2026-12-15). A
+           host or page too old to say its build is not checked. */
+        if (m.i === 0 && opts.build && m.b && m.b !== opts.build) {
+          G.stale = true;
+          if (hooks.stale) hooks.stale();
+          return;
+        }
         if (m.i === 0) G.parts = [];
         G.parts[m.i] = m.d;
         if (G.parts.filter(x => x != null).length === m.n) {
@@ -870,7 +900,8 @@
   function page(o) {
     const N = (typeof self !== "undefined" ? self : globalThis).KondriteNet;
     if (!N || !N.supported || typeof fetch !== "function") return null;
-    const $ = i => document.getElementById(i);
+    const $ = i => document.getElementById(i),
+      BUILD = build(typeof self !== "undefined" ? self : globalThis); // this page's rules, stamped on the world a host sends
     /* `?rooms=` points at a local room runner for testing, loopback only, as in KONDRITE's lobby. */
     const SERVICE = (() => {
       const a = (new URLSearchParams(location.search).get("rooms") || "").trim();
@@ -1029,6 +1060,7 @@
         (l, m, rel) => l.send(m, rel),
         account(room, M.prize, (n, a) => M.H && M.H.act(n, a))
       );
+      M.H.build = BUILD;
       M.role = "host";
       roomAt = performance.now();
       await hostBeat();
@@ -1096,9 +1128,15 @@
             },
             drift: () => {},
             played: acct.played,
-            loaded: acct.loaded
+            loaded: acct.loaded,
+            stale: () =>
+              gone(
+                "This server is on a different version of the game from your page. Reload the page to get the newest, then join again.",
+                "stale",
+                true
+              )
           },
-          { smooth: true }
+          { smooth: true, build: BUILD }
         ); // played out evenly: see HOLD
         M.role = "guest";
         const offer = await N.guest.offer({
@@ -1164,9 +1202,9 @@
       }
     }
     M.join = join;
-    function gone(why, code) {
+    function gone(why, code, always) {
       if (M.role !== "guest") return;
-      const was = !!(M.G && M.G.pid != null);
+      const was = !always && !!(M.G && M.G.pid != null);
       M.role = null;
       M.G = null;
       N.guest.close();
@@ -1273,6 +1311,7 @@
         account(room, prize, (n, a) => M.H && M.H.act(n, a)),
         L.k
       );
+      M.H.build = BUILD;
       M.H.resume(
         w.players.filter(p => p && !p.gone && p.id !== L.pid && p.id !== L.host).map(p => p.id),
         L.host
@@ -1359,5 +1398,5 @@
     return M; // a page closed without Close server leaves its room in the list for the 25 s the service keeps one
   }
 
-  return { host, guest, page, actions, pack, unpack, hash, step, DT, CHECK, POSE, HELLO, WAIT, next };
+  return { host, guest, page, actions, pack, unpack, hash, build, step, DT, CHECK, POSE, HELLO, WAIT, next };
 });

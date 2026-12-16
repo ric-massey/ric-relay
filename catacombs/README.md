@@ -1923,6 +1923,19 @@ the repo on port 8000 (the service only answers the site and localhost:8000), th
 
 **Everybody sees everybody's flashlight** (Ric, 2026-12-03: "lights need to be seen by everyone in multiplayer. like my light needs to be seen by the other player"). Candles and lanterns were already shared (`lights()` in core.js lists every player's); the flashlight and headlamp beam was drawn only for your own. Now the floor shader (`draw/view2d.js`, `beam2`) draws the two nearest other players' beams as well, from where they stand and the way they look, at their own power and reach, stopped by the walls between them and the spot, and seen only where you can see. What is in their beam is lit for you too (`bright`), and somebody holding a light on is lit round them. It is drawing only: the rules, saves and lockstep are unchanged.
 
+### A page from before a deploy is told to reload (2026-12-15)
+
+Ric: "Make them refresh the page". Everybody on a server must run the same rules, and a browser can keep the old
+scripts for a while after a deploy (they have no version in their names), so before this a stale page joined a newer
+server, played a different world and re-synced over and over. Every file in `rules/` that the world steps through
+keeps its own text (`.source`, as `ground.js` and `dmath.js` already did for the digger), and `build` in `multi.js`
+makes one number of them. The host stamps it on the world it sends (`b` on the first piece of `w`); a guest whose own
+differs loads nothing, closes the link and is shown, on the page about you, "This server is on a different version of
+the game from your page. Reload the page to get the newest, then join again." with **Reload the page** and **← Servers**
+(`stale` in `multi.js`, `mleft` in `page/servers.js`). The host sees him come and go, as anybody who leaves. A host or
+page too old to say its build is not checked. If the host is the older one, the guest's reload does not help: the line
+says only what a player can do. `test/multi.test.mjs` holds it.
+
 ### Voices (2026-12-06)
 
 Ric: "Proximity chat on Catacombs.... do it plz". In a server you talk, and the people near you hear you where you

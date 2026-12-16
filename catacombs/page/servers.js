@@ -530,6 +530,15 @@ function mleft(why, code) {
     $("mjpass").focus();
     return;
   }
+  /* this page's rules are not the server's (multi.js `stale`): only a reload helps, so it is the one way on */
+  if (code === "stale") {
+    $("mgo").hidden = true;
+    note(why, [
+      ["Reload the page", () => location.reload()],
+      ["← Servers", toList]
+    ]);
+    return;
+  }
   if (code === "full" || code === "done") {
     if (s) made.delete(s.id);
     $("mgo").hidden = true;

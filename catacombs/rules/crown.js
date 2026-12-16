@@ -11,7 +11,7 @@
    of the crown's places answer until somebody leads it. */
 (function (root, make) {
   if (typeof module === "object" && module.exports) module.exports = make(require("./dmath.js"));
-  else root.CatacombsCrown = make(root.CatacombsMath);
+  else (root.CatacombsCrown = make(root.CatacombsMath)).source = String(make); // its own text, for multi.js `build`
 })(typeof self !== "undefined" ? self : this, function (Dm) {
   "use strict";
   const Math = Dm.math; // the same maths on every device: rules/dmath.js

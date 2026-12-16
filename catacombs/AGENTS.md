@@ -96,6 +96,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   15 minutes) replays them and alone writes `catacombs_prizes`. **Never give a browser a way to write a prize**, and
   keep a new prize's moments in `Proof.PRIZES` (`test/proof.test.mjs`). A player's account is `p.acct`, set only by
   the `sign` action. While the crown is checked the game says Ric's line, "The crown may take a few minutes to appear on your account"; the kept and refused lines are word from "the man who hired you" (never by name), Claude's draft.
+- **A page on other rules is told to reload, never let in** (Ric, 2026-12-15: "Make them refresh the page"): `build` in
+  `multi.js` is every rules file's own text (`.source`); the host stamps it on the world it sends and a guest of another
+  build loads nothing (`stale`). A new file in `rules/` that the world steps through keeps its `.source` and joins `build`.
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
 - **Voices** (`sounds/voice.js`, README "Voices"): proximity voice chat, the page's own like the sounds. Its setting-up
