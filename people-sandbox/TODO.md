@@ -133,6 +133,35 @@ No. Long runs are for proving something they can prove; check against what the i
 - **Measure, don't tune by feel.** If a number is changed to make something happen, that is
   scripting the answer.
 
+## 2026-12-15 — approved presentation pass
+
+Ric: **"Do all 3"** after the implementation/presentation review. This explicitly
+approves the three changes as one piece of work, independent of the numbered engine
+backlog: causal inspectors, purposeful observation and a clearer interface hierarchy.
+No tuning, new event generation or rewrite is approved or needed.
+
+**Research notes.** Shneiderman's [overview, zoom/filter, details on demand](https://www.cs.umd.edu/users/ben/about.html)
+fits the existing map and inspectors: show outcomes first, keep original evidence at
+the object. Record a choice where its actual scores are compared; reconstructing it
+later would use different needs/dice and could invent a reason. Costs stay bounded:
+only one inspected person's choices allocate receipts, seasonal accounts retain forty
+first/last daily samples, and current food/hunger/sickness use the keeper's existing
+population pass. Observation timescales describe watching, never trigger events.
+
+**[x] Delivered, completed 2026-12-16.** Dated actual choice receipts (including constrained duty), current water
+needs, visible event causes and conversation outcomes; starting-point questions and
+household/layer/season shortcuts; thirty-day and forty-season sample accounts including
+peaceful periods; Time / Map / World, distance ruler and an outcome-led Overview.
+README, CAPABILITIES, the vision and area rules describe their limits. The existing
+watching test includes parity of people/counters and truthful immutable receipts; no
+new standalone test is outside the central runner. Validation and measurements are
+recorded in the speed log below. The observer suite passed through the central runner
+with `--changed --jobs 1 --only "watching a world"` (64 s), as did keeper/worker-text,
+inline script, front-door and address checks. The all-core changed-area run was
+interrupted to stop Apex lag and is not counted as green; CI retains the broader
+model checks. Desktop and 375 px phone previews passed, including paused controls
+and menus. No further all-core local run is authorized by this presentation pass.
+
 ## The list
 
 ### [x] 1. A speed test in the repo, and cheap walking
@@ -7252,6 +7281,7 @@ One row per finished item. Same machine where possible; say which machine.
 
 | Date | After item | Machine | 5,000 people, 40 km | 20,000 people, 80 km | Memory per person | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-15 | Observation and presentation (Ric: "Do all 3") | AMD Ryzen 5 3600, 24 GB, Node 24.19 | Initial quick bench 3.48 → 3.69 s/day (browser active; noisy) | Not needed for report-only change | 1.55 → 1.59 KB in initial quick run | After removing an extra per-choice closure, five alternating 2,000-person runs: median 1.243 → 1.162 s/day (ranges 1.108–1.495 and 1.122–1.622; no demonstrated regression, not a speed-up claim). Seven days against the pre-change engine in coins/shared worlds: all people, places, history, events, counters, crop stocks and roads identical. `behaviour.mjs --days=1 --seeds=2 --only=rich,talk`: unchanged 25.3% asleep, 23.3% talking, 15.9% hunting; richness moves 20.6%, talk 10.2% of hours. |
 | 2026-11-14 | (start) | Apple M1, 8 GB | 24 s a day, 13× | 129 s a day, 2× | about 1.5 KB | measured by hand before this list existed |
 | 2026-11-15 | 1 | Apple M1, 8 GB | 4.4 s a day, 68× | 21 s a day, 14× | 0.8 KB at the start (0.6 before) | `test/bench.mjs`; same world; a 20,000 start 25.7 → 2.6 s |
 | 2026-11-15 | 1 | Intel Xeon 2.1 GHz (cloud), 16 GB | 9.1 s a day, 33× | 46.4 s a day, 6× | 0.7 and 1.1 KB at the start | the same engine as the row above, on the machine item 2 was built on: about 2.2 times slower than the M1 |

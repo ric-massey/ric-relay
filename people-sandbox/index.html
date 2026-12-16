@@ -290,8 +290,8 @@
     #bar { gap: 4px; padding: 5px 6px; }
     #bar .btn { min-height: 34px; padding: .22rem .45rem; font-size: .88rem; }
     #bar .seg .btn { min-width: 32px; padding: .22rem .3rem; }
-    /* People on a phone (TODO 21d): two rows, every control 44 px. Pause, speed and ⋯ on the first;
-       the date and what is going wrong on the second; the layer and the rules inside ⋯. */
+    /* People on a phone (TODO 21d): two rows, every control 44 px. Pause, speed and Time on the first;
+       the date on the second; layers, problems, Map and World float below. */
     body.people #bar .btn, body.people #bar .seg .btn { min-height: 44px; min-width: 44px; }
     body.people #bar .cap, body.people #rules-btn, body.people #bar .spacer { display: none; }   /* Layer is a pill on the map (2026-11-29) */
     body.people #to-setup .long { display: none; }
@@ -643,18 +643,19 @@
   /* ═══ The land fills the screen, a bar that never squashes, and a phone of its own (2026-11-29) ═══
      Ric: "make a ui for phone specifically", the map "doesn't fill screen", the bar is "cramped".
      The land now covers what the glass leaves clear (`fit`), not sits inside it with sea round it;
-     "Whole world" in ⋯ still shows all of it. The bar never cuts the date to "S…": Layer and Rules
-     go into ⋯ where they do not fit beside it, and a narrow bar puts the date on a second row. On a
+     "Whole world" in Map still shows all of it. The bar never cuts the date to "S…": Map controls stay grouped and Rules
+     goes into World where it does not fit beside it, and a narrow bar puts the date on a second row. On a
      phone the map is the whole screen, the bar floats over its top and the panel is a sheet pulled
      up from the bottom: tabs showing, half the screen, or all of it (`sheet`). */
   /* Layer stays in the bar at every width, its own button (2026-11-29): twelve layers in ⋯ made a menu
-     of thirty. Under 1,500 px it says only the layer's name; Rules goes into ⋯. */
+     of thirty. Under 1,500 px it says only the layer's name; Rules goes into World. */
   @media (max-width: 1500px) { body.people #rules-btn, body.people #layer-btn .lw { display: none; } }
-  @media (min-width: 761px) and (max-width: 1180px) {
+  @media (min-width: 761px) and (max-width: 1500px) {
     body.people #bar { flex-wrap: wrap; }
     body.people #bar::after { content: ""; order: 9; flex: 0 0 100%; height: 0; }   /* the second row starts here */
     body.people #bar .date { order: 10; flex: 1 1 auto; white-space: normal; margin: 0 0 2px 8px; }
     body.people #bar .menu-wrap:has(#layer-btn) { order: 11; }
+    body.people #bar .menu-wrap:has(#map-btn) { order: 12; }
     body.people #layer-menu { left: auto; right: 0; }
     body.people #bar .menu-wrap:has(#more-btn) { margin-left: auto; }
   }
@@ -706,6 +707,58 @@
   @media (prefers-reduced-motion: no-preference) and (max-width: 760px), (prefers-reduced-motion: no-preference) and (max-width: 1000px) and (max-height: 500px) {
     body.people #side, body.people #legend, body.people #hint, body.people #slow, body.people #headline { transition: height .22s ease, bottom .22s ease; }
   }
+  /* 2026-12-15: keep the night-table atlas, give observation a clear hierarchy.
+     Explanations share a rhythm; the map key describes the current scale only. */
+  .watch-plan { display: grid; grid-template-columns: 1fr 1.7fr; gap: 4px 28px; margin: 0 0 28px; padding: 12px 0 12px 16px; border-left: 2px solid var(--acc); }
+  .watch-plan h3 { font-size: var(--t4); }
+  .watch-plan p { margin: 0; }
+  .watch-plan .small { grid-column: 2; }
+  .eyebrow { display: block; color: var(--dim); font: 500 var(--t1)/1.5 var(--sans); margin-bottom: 4px; }
+  .watching { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  #panes .watching h3 { margin: 0 0 8px; font-size: var(--t4); }
+  .watching p { margin: 6px 0; }
+  .watch-actions { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .watch-actions .linkish { text-align: left; font-size: var(--t2); }
+  .world-health { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 0 0 12px; }
+  .world-health dt { color: var(--dim); font-size: var(--t2); }
+  .world-health dd { margin: 0; font-size: var(--t4); font-variant-numeric: tabular-nums; }
+  .evidence { margin: 18px 0; padding-left: 12px; border-left: 2px solid var(--edge); overflow-wrap: anywhere; }
+  #panes .evidence h4 { margin: 0 0 6px; font: 600 var(--t3)/1.3 var(--serif); }
+  .evidence p { margin: 6px 0; }
+  .choice-scores { list-style: none; padding: 0; }
+  .choice-scores li { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0; }
+  .choice-scores b { font-variant-numeric: tabular-nums; }
+  .cause-chain { padding-left: 20px; }
+  .cause-chain li { padding: 0 0 10px 3px; }
+  .season-account { color: var(--ink); margin-bottom: 14px; }
+  #bar .seg { align-items: center; }
+  body.people #bar:has(.menu:not([hidden])) { z-index: 9; }
+  #map-context { position: absolute; left: 12px; bottom: 12px; z-index: 2; max-width: 230px; padding: 6px 9px; background: rgba(12,17,19,.92); color: var(--ink); font: var(--t1)/1.4 var(--sans); pointer-events: none; }
+  #map-context > div { display: flex; align-items: center; gap: 10px; }
+  #map-scale { display: inline-block; height: 6px; border: solid var(--ink); border-width: 0 1px 1px; }
+  #map-reading { display: block; color: var(--dim); margin-top: 3px; }
+  body.people #hint { bottom: 78px; }
+  @media (max-width: 620px) {
+    .watch-plan { grid-template-columns: 1fr; gap: 6px; }
+    .watch-plan .small { grid-column: 1; }
+  }
+  @media (max-width: 760px), (max-width: 1000px) and (max-height: 500px) {
+    body.people #bar .ratenow { display: none; }
+    body.people #bar .menu-wrap:has(#map-btn) { position: absolute; right: 76px; top: calc(100% + 8px); }
+    body.people #bar .menu-wrap:has(#more-btn) { position: absolute; right: 0; top: calc(100% + 8px); }
+    body.people #bar .prob { position: absolute; left: 96px; top: calc(100% + 8px); max-width: 72px; min-height: 44px; padding: 0 6px; font-size: var(--t1); line-height: 1.15; white-space: normal; }
+    body.people #map-btn { background: rgba(12,17,19,.92); border: 1px solid var(--edge); border-radius: 20px; min-height: 40px; }
+    body.people #bar .seg .btn { min-width: 44px; padding: .3rem .35rem; }
+    body.people #bar #speed-btn { min-width: 58px; }
+    body.people #bar #more-btn { padding: .3rem .4rem; }
+    body.people #map-context { left: 8px; bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 8px); max-width: 200px; }
+    body.people #hint { bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 76px); }
+    body.people #legend { bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 76px); }
+    body.people #headline { bottom: calc(var(--sheet) + env(safe-area-inset-bottom) + 76px); }
+    body.people #slow { max-width: 125px; }
+    body.people #map-menu { max-width: calc(100vw - 24px); }
+    body.people #speed-menu { left: auto; right: 0; width: min(320px, calc(100vw - 32px)); min-width: 0; }
+  }
 </style>
   <link rel="canonical" href="https://ricmassey.com/people-sandbox/">
   <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"People Sandbox — set how people live, run a world","url":"https://ricmassey.com/people-sandbox/","description":"Hundreds of people who farm, trade, talk, pair up and grow old. Set how long they live, how money works and who leads, then run the world and watch what they make of it.","inLanguage":"en","@type":"WebApplication","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"applicationCategory":"Simulation","operatingSystem":"Any","isAccessibleForFree":true}</script>
@@ -730,6 +783,7 @@
     <section id="layer-start">
       <h2 class="shelf" id="presets-head">Starting points</h2>
       <div class="presets" id="presets" role="group" aria-labelledby="presets-head"></div>
+      <section class="watch-plan" id="watch-plan" aria-label="What to watch"></section>
       <h2 class="shelf" id="ess-head" hidden>The essentials</h2>
       <div class="ess" id="ess" hidden></div>
     </section>
@@ -765,20 +819,22 @@
     <span class="cap" id="views-cap" aria-hidden="true">Colour</span>
     <span class="seg" id="views" role="group" aria-label="Colour by"></span>
     <!-- The People bar (TODO 21d): the date and season, people and their change, what is going wrong,
-         then the layer, the rules and everything else behind ⋯. -->
+         then separate layer, Map and World controls. -->
     <span class="date" id="date" hidden></span>
     <button class="btn prob" id="probs" type="button" hidden></button>
     <span class="spacer"></span>
     <span class="menu-wrap"><button class="btn" id="layer-btn" type="button" aria-expanded="false" aria-controls="layer-menu" hidden>Layer ▾</button><span class="menu" id="layer-menu" role="menu" hidden></span></span>
+    <span class="menu-wrap"><button class="btn" id="map-btn" type="button" aria-expanded="false" aria-controls="map-menu">Map ▾</button><span class="menu right" id="map-menu" role="menu" hidden></span></span>
     <button class="btn" id="rules-btn" type="button" aria-pressed="false" hidden>Rules</button>
     <button class="btn" id="units" aria-pressed="false" title="Draw each army's units, their facing and their officers, when zoomed in" hidden>Units</button>
     <button class="btn" id="fit">Whole world</button>
     <button class="btn" id="again">Start again</button>
     <button class="btn" id="share">Copy link</button>
-    <span class="menu-wrap"><button class="btn" id="more-btn" type="button" aria-expanded="false" aria-controls="more-menu" aria-label="More: run until, headlines, the whole world, the key, start again, copy link" hidden>⋯</button><span class="menu right" id="more-menu" role="menu" hidden></span></span>
+    <span class="menu-wrap"><button class="btn" id="more-btn" type="button" aria-expanded="false" aria-controls="more-menu" aria-label="World: rules, headlines, copy link, start again" hidden>World ▾</button><span class="menu right" id="more-menu" role="menu" hidden></span></span>
   </div>
   <div id="stage">
     <canvas id="view"></canvas>
+    <div id="map-context"><div><span id="map-distance"></span><i id="map-scale"></i></div><span id="map-reading"></span></div>
     <!-- What the layer showing means (TODO 21d): a corner, never the middle; it folds to its name. -->
     <div id="legend" hidden><button type="button" class="shut" id="legend-shut" aria-expanded="true" aria-label="Fold the legend">×</button><div id="legend-body"></div></div>
     <button type="button" id="headline" hidden></button>
@@ -802,8 +858,9 @@
   </aside>
 </div>
 
-<script src="people.js"></script>
-<script src="people-host.js"></script>
+<!-- Keep the reporter and engine together when a returning browser has cached either file. -->
+<script src="people.js?v=20261215-3"></script>
+<script src="people-host.js?v=20261215-3"></script>
 <script>
 (function () {
   "use strict";
@@ -821,6 +878,21 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let mode = "people", values = {}, preset = null;
+  /* Questions, not promised outcomes: each starting point names something the
+     existing model can show. Timescales are observation advice, never event timers. */
+  const WATCH_PLANS = {
+    plain: ["How do households prepare for winter?", "Follow a household's food and work, then compare its reserves across a season.", "Days to seasons", "hunger"],
+    crowded: ["Who can reach enough food?", "Compare household food with village stores. A full store does not mean every household can buy from it.", "Days to seasons", "hunger"],
+    commune: ["How does a shared store shape a working day?", "Follow a household, the village's food, and what people believe about sharing.", "Days to seasons", "views"],
+    kings: ["What holds a chief's people together?", "Watch loyalty, grain taxes and soldiers away from home. Open a rising to follow the ruler's answer.", "Seasons to years", "loyal"],
+    mayfly: ["What survives a generation?", "Pin a household and follow its children, relationships and know-how as the years turn.", "Years to generations", "faction"],
+    one: ["Does one people stay together?", "Compare loyalty between villages and follow any rising through its ruler's response.", "Seasons to years", "loyal"],
+    feud: ["How does hostility change ordinary life?", "Watch soldiers, supply and work at home; use Story to follow any war and its recorded causes.", "Seasons to years", "war"],
+    quiet: ["What changes in a peaceful country?", "Follow households, new settlements, buildings and the food put by. Story keeps everyday changes too.", "Days to years", "roads"],
+    custom: ["What changes in this world?", "Start with a household's work and food. Compare villages over a season, and use Story to follow longer changes.", "Days, seasons, then years", "faction"]
+  };
+  let runPlan = WATCH_PLANS.plain;
+  const planHtml = p => "<h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p><span class='small'>Watch over " + esc(p[2].toLowerCase()) + ". These are timescales to explore, not a promise of an event.</span>";
   const screens = { setup: $("setup"), run: $("run") };
   function show(name) {
     for (const k in screens) screens[k].hidden = k !== name;
@@ -1139,6 +1211,7 @@
     for (const [el, list] of sums) el.textContent = list.slice(0, 2).join(" · ") + (list.length > 2 ? " · +" + (list.length - 2) : "");
     $("changed").textContent = changed ? changed + (changed === 1 ? " setting" : " settings") + " changed from the usual" : "Everything as usual";
     for (const b of $("presets").children) b.setAttribute("aria-pressed", String(b.dataset.id === preset));
+    $("watch-plan").innerHTML = planHtml(WATCH_PLANS[preset] || WATCH_PLANS.custom);
     setHash(toHash(false));
     if (!screens.setup.hidden) tryOut();
   }
@@ -1243,7 +1316,10 @@
     }
   }
   function openSetup(m, set) {
-    mode = m; values = ENGINES[m].api.clean(set || {}); preset = set ? null : ENGINES[m].api.PRESETS[0].id;
+    mode = m; values = ENGINES[m].api.clean(set || {}); preset = ENGINES[m].api.PRESETS.find(p => {
+      const candidate = ENGINES[m].api.clean(p.set);
+      return Object.keys(candidate).every(k => k === "seed" || k === "rate" || candidate[k] === values[k]);
+    })?.id || null;
     if (!set) values = ENGINES[m].api.clean(ENGINES[m].api.PRESETS[0].set);
     buildSetup(); show("setup");
   }
@@ -1520,6 +1596,7 @@
   let hintTimer = 0;
   function startRun() {
     stopRun();
+    runPlan = WATCH_PLANS[preset] || WATCH_PLANS.custom;
     /* The world is made by its keeper, and is not here until the keeper says so (`hear`). */
     world = null;
     populationPage = 0; populationScroll = 0; selectedExchange = null; talkScroll = 0;
@@ -1614,7 +1691,7 @@
   const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
   /* A phone either way up: the same query as the CSS's phone run screen. */
   const narrow = () => window.matchMedia && window.matchMedia("(max-width: 760px), (max-width: 1000px) and (max-height: 500px)").matches;
-  /* Where Rules is not in the bar (the CSS hides it at the same width) it is in ⋯. */
+  /* Where Rules is not in the bar (the CSS hides it at the same width) it is in World. */
   const tightBar = () => window.matchMedia && window.matchMedia("(max-width: 1500px)").matches;
   const head = text => { const h = document.createElement("span"); h.className = "hd"; h.textContent = text; return h; };
   function setRate(r) { rate = r; reached = 0; tellClock(); buildSpeeds(); }
@@ -1647,11 +1724,15 @@
     const now = document.createElement("span"); now.className = "ratenow"; now.setAttribute("aria-hidden", "true"); now.textContent = speedName(rate);
     sp.appendChild(now);
     const wrap = document.createElement("span"); wrap.className = "menu-wrap";
-    const more = document.createElement("button"); more.className = "btn"; more.type = "button"; more.id = "speed-btn"; more.textContent = "▾";
-    more.setAttribute("aria-label", "Every speed"); more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "speed-menu");
+    const more = document.createElement("button"); more.className = "btn"; more.type = "button"; more.id = "speed-btn"; more.textContent = "Time ▾";
+    more.setAttribute("aria-label", "Time: speeds, run then pause, automatic pauses"); more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "speed-menu");
     const menu = document.createElement("span"); menu.className = "menu"; menu.id = "speed-menu"; menu.setAttribute("role", "menu"); menu.hidden = true;
     wrap.append(more, menu); sp.appendChild(wrap);
-    menuButton(more, m => { m.textContent = ""; m.appendChild(head("At 1× a day takes five minutes")); for (const r of PEOPLE_SPEEDS) m.appendChild(item(speedName(r) + (r === 16 ? " — the fastest that keeps to the clock" : r === 1000 ? " — as fast as this computer goes" : ""), () => setRate(r), r === rate)); });
+    menuButton(more, m => {
+      m.textContent = ""; fillTimeMenu(m);
+      m.appendChild(document.createElement("hr")); m.appendChild(head("Speed · at 1× a day takes five minutes"));
+      for (const r of PEOPLE_SPEEDS) m.appendChild(item(speedName(r) + (r === 16 ? " — steady clock" : r === 1000 ? " — this computer's fastest" : ""), () => setRate(r), r === rate));
+    });
   }
   function setLayer(k) {
     if ((k === "land") !== (viewMode === "land") && landNow) landStale = true;   // its wash is painted only for it
@@ -1680,8 +1761,7 @@
     /* On a phone they are a row: bring the one showing into view. */
     requestAnimationFrame(() => { const on = m.querySelector("[aria-checked='true']"); if (on && narrow()) { on.scrollIntoView({ block: "nearest", inline: "center" }); on.focus({ preventScroll: true }); } });
   });
-  menuButton($("more-btn"), m => {
-    m.textContent = "";
+  function fillTimeMenu(m) {
     m.appendChild(head("Run, then pause"));
     m.appendChild(item("Run a day", () => runUntil("day")));
     m.appendChild(item("Run until the next season", () => runUntil("season")));
@@ -1695,6 +1775,10 @@
     m.appendChild(document.createElement("hr"));
     m.appendChild(head("When something big begins"));
     for (const [k, t] of [["pause", "Pause and show me"], ["slow", "Slow to 1× and show me"], ["none", "Keep going"]]) m.appendChild(item(t, () => setStopOn(k), stopOn === k));
+  }
+  menuButton($("more-btn"), m => {
+    m.textContent = "";
+    m.appendChild(head("This world"));
     if (tightBar()) {
       m.appendChild(document.createElement("hr"));
       m.appendChild(item(tab === "rules" ? "Close the rules" : "Rules of this world", () => $("rules-btn").click()));
@@ -1704,12 +1788,15 @@
     m.appendChild(head("Headlines over the map"));
     for (const [k, t] of [["big", "Big events, and anything pinned"], ["pins", "Only what I pinned"], ["none", "None — News keeps them all"]]) m.appendChild(item(t, () => { headlinesMode = k; if (k === "none") $("headline").hidden = true; }, headlinesMode === k));
     m.appendChild(document.createElement("hr"));
-    m.appendChild(item("Whole world", () => fit(true)));
-    m.appendChild(item((showUnits ? "Hide" : "Show") + " armies' units", () => { showUnits = !showUnits; }));
-    m.appendChild(item((showBorders ? "Hide" : "Show") + " borders", () => { showBorders = !showBorders; }, showBorders, "Lines where one people's land ends: solid where settled, dotted where only a frontier"));
-    m.appendChild(item("The map key", () => { setTab("world"); keyOpen = true; pane(); }));
     m.appendChild(item("Copy link to these settings", () => $("share").click()));
     m.appendChild(item("Start again", startRun));
+  });
+  menuButton($("map-btn"), m => {
+    m.textContent = ""; m.appendChild(head("Map"));
+    m.appendChild(item("Whole world", () => fit(true)));
+    m.appendChild(item((showUnits ? "Hide" : "Show") + " armies' units", () => { showUnits = !showUnits; }, showUnits));
+    m.appendChild(item((showBorders ? "Hide" : "Show") + " borders", () => { showBorders = !showBorders; }, showBorders, "Solid where settled; dotted at a frontier"));
+    m.appendChild(item("The map key", () => { setTab("world"); keyOpen = true; pane(); }));
   });
   $("probs").addEventListener("click", () => setTab("world"));
   $("rules-btn").addEventListener("click", () => setTab(tab === "rules" ? "world" : "rules"));
@@ -1940,6 +2027,7 @@
     }
     if (!snap) return;
     drawPeople(r.width, r.height);
+    mapContext();
     headlineTick(now);
     if (snap.paused) $("slow").hidden = true;   // a paused world is not "running at" anything
     else if (snap.rate > 16) {
@@ -2141,7 +2229,7 @@
     borders = null; bordersFrom = P;
   }
   /* Borders, as lines (2026-11-28, Ric: "they shouldn't be highlights. They should be lines. Similar
-     to maps"). Off unless switched on (`showBorders`, the map's ⋯ menu), and never a colour on the
+     to maps"). Off unless switched on (`showBorders`, the Map menu), and never a colour on the
      land. A line runs along every square edge where the people holding one side is not the people
      holding the other — or nobody — so a people's land reads as a shape, and the villages inside one
      people have no line between them, as the provinces of a country on an atlas need not. As maps
@@ -2814,7 +2902,7 @@
     const f = snap, L = LAYERS.find(l => l[0] === viewMode);
     let body = "";
     if (viewMode === "faction" || viewMode === "land") body = fs.filter(x => x.alive).map(x => "<span class='key'><b style='background:" + factionColour(x.id) + "'></b>" + factionMark(x.id) + " · " + esc(x.name) + "</span>").join("") +
-      (viewMode === "land" ? "<span class='more'>The land is washed in the colour of the people whose village holds it. Borders are in the ⋯ menu.</span>" : "");
+      (viewMode === "land" ? "<span class='more'>The land is washed in the colour of the people whose village holds it. Borders are in Map.</span>" : "");
     else if (viewMode === "mood") body = ramp([MOOD[0], MOOD[12], MOOD[23]], "unhappy", "content");
     else if (viewMode === "views") body = swatch(BELIEF[1], "each should keep what they grow") + swatch(BELIEF[2], "what is grown should be shared") + swatch(BELIEF[0], "sees both sides");
     else if (viewMode === "wealth") body = ramp([FAST[0], FAST[12], FAST[23]], "no coins", "40 or more");
@@ -3680,6 +3768,9 @@
     if (a[0] === "read-talk") { $("panes").dataset.exchange = ""; setTab("talk"); }
     if (a[0] === "exchange-place" && selectedExchange) { cam.x = selectedExchange.x; cam.y = selectedExchange.y; cam.s = Math.max(cam.s, 28); follow = false; }
     if (a[0] === "people") setTab("people");
+    if (a[0] === "clock-controls") $("speed-btn").click();
+    if (a[0] === "watch-layer") setLayer(runPlan[3]);
+    if (a[0] === "watch-season") runUntil("season");
     /* TODO 21d to 21g. */
     if (a[0] === "tab") setTab(a[1]);
     if (a[0] === "storyf") { storyFaction = +a[1]; storyChapters = 10; pane(); }
@@ -3796,13 +3887,14 @@
     return esc(e.name) + " — " + esc(labels[e.field] || e.field) + ": " + esc(value(e.before)) + " → " + esc(value(e.after));
   }
   function exchangePane(c) {
+    const effects = c.effects?.length ? "<ul class='exchange-effects'>" + c.effects.map(e => "<li>" + exchangeEffect(e, c) + "</li>").join("") + "</ul>" : "<p>No change was recorded in food, possessions, beliefs, loyalty, relationships, home, faction, news or sickness.</p>";
     return "<button class='btn' data-go='recent-talk'>Recent exchanges</button><h3>" + esc(TALK_TOPICS[c.kind] || "Conversation") + "</h3>" +
-      "<p class='small'>" + exchangeTime(c) + "</p><p class='small'>This exchange stays here while the world continues. Use Pause to stop the world.</p>" +
-      "<div class='talk'>" + exchangePerson(c.a, c.an) + " → " + exchangePerson(c.b, c.bn) +
+      "<p class='small'>" + exchangeTime(c) + " · This is a held record; the world can keep running.</p>" +
+      "<section class='evidence'><h4>What changed</h4>" + effects + "</section>" +
+      "<h4>What they said</h4><div class='talk'>" + exchangePerson(c.a, c.an) + " → " + exchangePerson(c.b, c.bn) +
       "<p><strong>" + esc(c.an) + ":</strong> <q>" + esc(c.la) + "</q></p>" + (c.lb ? "<p><strong>" + esc(c.bn) + ":</strong> <q>" + esc(c.lb) + "</q></p>" : "") + "</div>" +
-      "<h3>When they spoke</h3>" + (c.people || []).map(p => "<p><strong>" + esc(p.name) + "</strong> · " + p.age + " years · " + esc(p.job) + "<br><span class='small'>" + esc(p.home) + " · " + esc(p.faction) + " · " + (p.hungry ? "Going hungry" : "Not going hungry") + " · food carried " + p.food.toFixed(2) + "</span></p>").join("") +
-      "<h3>What changed</h3>" + (c.effects?.length ? "<ul class='exchange-effects'>" + c.effects.map(e => "<li>" + exchangeEffect(e, c) + "</li>").join("") + "</ul>" : "<p>No change was recorded in food, possessions, beliefs, loyalty, relationships, home, faction, news or sickness.</p>") +
-      "<p class='small'>Changes are recorded at the time of the exchange. They do not describe what these people think now.</p><button class='btn' data-go='exchange-place'>Where they spoke</button>";
+      fold("exchange-context", "Evidence at the time", (c.people || []).map(p => "<p><strong>" + esc(p.name) + "</strong> · " + p.age + " years · " + esc(p.job) + "<br><span class='small'>" + esc(p.home) + " · " + esc(p.faction) + " · " + (p.hungry ? "Going hungry" : "Not going hungry") + " · food carried " + p.food.toFixed(2) + "</span></p>").join("")) +
+      "<p class='small'>Changes were recorded around the whole exchange. They do not describe what these people think now.</p><button class='btn' data-go='exchange-place'>Where they spoke</button>";
   }
 
   /* ═══ you, ruling ══════════════════════════════════════════════════════
@@ -4088,6 +4180,37 @@
     }
     return "<button class='item' data-go='" + go + "'><strong>" + esc(x.name) + "</strong> — " + state + "<span class='small'>" + change + (x.news.length ? " · " + x.news.length + " pieces of news" : "") + "</span></button>";
   }
+  function watchingPane(d) {
+    return "<section class='watching'><span class='eyebrow'>Watching this world</span><h3>" + esc(runPlan[0]) + "</h3>" +
+      "<p class='small'>" + esc(runPlan[1]) + "</p><div class='watch-actions'>" +
+      (d.suggested ? "<button class='linkish' data-go='person:" + d.suggested.id + "'>Meet " + esc(d.suggested.name) + "'s household →</button>" : "") +
+      "<button class='linkish' data-go='watch-layer'>Show the suggested layer</button><button class='linkish' data-go='watch-season'>Run to the next season</button></div><p class='small'>" + esc(runPlan[2]) +
+      " · <button class='linkish inline' data-go='clock-controls'>" + (stopOn === "pause" ? "Pauses at major events" : stopOn === "slow" ? "Slows at major events" : "Keeps going at major events") + " · Time ▾</button></p></section>";
+  }
+  function ordinaryText(change) {
+    if (!change || change.last.day <= change.first.day) return "Daily comparisons begin after the first day. Follow a household to see its work, food and conversations.";
+    const a = change.first, b = change.last, span = b.day - a.day;
+    const pop = b.people - a.people, births = b.births - a.births, moved = b.moved - a.moved, grain = b.grain - a.grain;
+    return "Over " + span + (span === 1 ? " day" : " days") + ", population " + (pop ? (pop > 0 ? "grew" : "fell") + " from " + a.people + " to " + b.people : "stayed at " + b.people) + ". " +
+      "Food held in households and stores went from " + num(a.food, 1) + " to " + num(b.food, 1) + " rations per person; " + pct(b.hungry) + " were going hungry at the last sample. " +
+      births + (births === 1 ? " birth" : " births") + " and " + moved + (moved === 1 ? " move were" : " moves were") + " recorded." +
+      (grain > 0 ? " Traders delivered " + num(grain, 1) + " rations of grain between villages." : "");
+  }
+  function dailyPane(change) {
+    return "<section class='evidence'><h4>Everyday life</h4><p>" + ordinaryText(change) + "</p>" +
+      (change && change.last.day > change.first.day ? "<p class='small'>Daily samples: " + dayYear(change.first.day) + " to " + dayYear(change.last.day) + ". These are measured changes; recorded events explain their causes where known.</p>" : "") + "</section>";
+  }
+  /* A ruler cannot see population at this map scale. The ruler measures the
+     map itself: one model square is 250 m, at cam.s CSS pixels per square. */
+  function mapContext() {
+    const target = 90 * 250 / cam.s, power = Math.pow(10, Math.floor(Math.log10(target)));
+    const length = [1, 2, 5].filter(n => n * power <= target).pop() * power;
+    const label = length >= 1000 ? num(length / 1000, length % 1000 ? 1 : 0) + " km" : Math.round(length) + " m";
+    const reading = cam.s < 14 ? "Country · circles are people" : cam.s < 64 ? "District · zoom in for homes and work" : cam.s < 128 ? "Village · zoom in for carried equipment" : "Village · equipment shows what people carry";
+    if ($("map-distance").textContent !== label) $("map-distance").textContent = label;
+    $("map-scale").style.width = (length / 250 * cam.s).toFixed(1) + "px";
+    if ($("map-reading").textContent !== reading) $("map-reading").textContent = reading;
+  }
   function overviewPane(d) {
     const st = d.stats, probs = d.problems, ev = d.events;
     const since = lastLook ? lastLook.eventId : -1;
@@ -4095,20 +4218,22 @@
     /* The story is what somebody would tell: the everyday (grain to spare, a road finished, an oven
        built — weighed under 1.5) stays in News (2026-11-27). Biggest first, then newest. */
     const ranked = foldEvents(fresh.filter(e => e.weight >= 1.5 || BIG_KINDS.has(e.kind))).sort((a, b) => (b.e.weight - a.e.weight) || (b.e.id - a.e.id));
-    let out = "";
+    const health = d.health;
+    let out = watchingPane(d) + (health ? "<dl class='world-health'><div><dt>People</dt><dd>" + st.people + "</dd></div><div><dt>Food on hand</dt><dd><span class='est'>" + days(health.foodDays) + "</span></dd></div><div><dt>Going hungry</dt><dd>" + health.hungry + "</dd></div><div><dt>Sick now</dt><dd>" + health.sick + "</dd></div></dl><p class='small'>Food is an estimate over everybody's daily need; access differs between households.</p>" : "");
     /* A heading appears when there is something under it (2026-11-26). On day 1 the panel used to be
        four headings each saying "nothing"; now it says once that all is quiet. */
     if (probs.length) out += "<h3>Going wrong now</h3>" + probs.map(probLine).join("");
     if (ranked.length) out += "<h3>" + (lastLook ? "Since you last looked <span class='small'>(" + dayYear(lastLook.day) + " to now)</span>" : "The story so far") + "</h3>" +
       ranked.slice(0, 8).map(g => eventLine(g)).join("") + (ranked.length > 8 ? "<button class='linkish' data-go='tab:news'>" + (ranked.length - 8) + " more in News</button>" : "");
-    if (!probs.length && !ranked.length) out += "<p class='quiet'>" + (lastLook ? "No news since you last looked, and nothing going wrong." : "All quiet so far: no famine, siege, war or spreading sickness.") + "</p>";
+    if (!probs.length && !ranked.length) out += "<p class='quiet'>No famine, siege, war or spreading sickness is recorded now.</p>";
+    out += dailyPane(d.daily);
     if (lastLook) {
       const moved = [];
       for (const k in st) if (!NOT_COUNTS.has(k) && lastLook.stats && typeof lastLook.stats[k] === "number" && st[k] !== lastLook.stats[k]) moved.push([k, st[k] - lastLook.stats[k]]);
       moved.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
       const show = moved.filter(m => COUNTER[m[0]]).concat(moved.filter(m => !COUNTER[m[0]])).slice(0, 10);
-      if (show.length) out += "<h3>Counts that moved</h3><dl class='kv'>" + show.map(m => "<dt>" + esc(counterName(m[0])) + "</dt><dd>" + (m[1] > 0 ? "+" : "") + num(m[1], Number.isInteger(m[1]) ? 0 : 1) + "</dd>").join("") + "</dl>" +
-        (moved.length > show.length ? "<p class='small'>" + (moved.length - show.length) + " more moved; every count is under “Every count”.</p>" : "");
+      if (show.length) out += fold("activity-counts", "Activity counts since you last looked", "<dl class='kv'>" + show.map(m => "<dt>" + esc(counterName(m[0])) + "</dt><dd>" + (m[1] > 0 ? "+" : "") + num(m[1], Number.isInteger(m[1]) ? 0 : 1) + "</dd>").join("") + "</dl>" +
+        (moved.length > show.length ? "<p class='small'>" + (moved.length - show.length) + " more moved; every count is under “Every count”.</p>" : ""));
     }
     if (d.pins.length) out += "<h3>What you pinned</h3>" + d.pins.map(pinLine).join("");
     const alive = d.factions.filter(f => f.alive).sort((a, b) => b.pop - a.pop), charted = d.history && d.history.length >= 2;
@@ -4122,7 +4247,7 @@
     out += fold("counts", "Every count (" + rows.length + ")", "<dl class='kv'><dt>People alive</dt><dd>" + st.people + "</dd><dt>Average age</dt><dd>" + num(st.meanAge, 0) + "</dd><dt>Daily food need (adult-day rations)</dt><dd>" + num(d.need, 1) + "</dd><dt>Food in village stores (rations)</dt><dd>" + num(d.stores, 1) + "</dd>" +
       (d.money === "coins" ? "<dt>Coins in the world</dt><dd>" + num(st.money, 0) + "</dd><dt>Held by the richest tenth</dt><dd>" + pct(st.topShare) + "</dd>" : "") +
       rows.map(k => "<dt>" + esc(counterName(k)) + "</dt><dd>" + num(st[k], Number.isInteger(st[k]) ? 0 : 1) + "</dd>").join("") + "</dl>");
-    out += fold("key", "The map key, and rules of thumb", "<p class='small'>Circles are people, in their people's colour; smaller circles are children; a white ring is a leader. Zoom in to see who is near and what they are doing, what they say in a bubble over them, and the tools, packs, weapons and shields they carry. Filled squares are villages, with their people's letter; with borders switched on (⋯ menu), a solid line is a settled border between peoples, or round a people's land, and a dotted one a frontier or a range nobody has fixed. A dashed ring says a famine, a siege or a sickness, and where, for as long as it lasts; a dark box with a sentence is something that happened there in the last three days. A solid white ring is what you selected; a dashed one, the person you follow.</p>" +
+    out += fold("key", "The map key, and rules of thumb", "<p class='small'>Circles are people, in their people's colour; smaller circles are children; a white ring is a leader. Zoom in to see who is near and what they are doing, what they say in a bubble over them, and the tools, packs, weapons and shields they carry. Filled squares are villages, with their people's letter; with borders switched on (Map), a solid line is a settled border between peoples, or round a people's land, and a dotted one a frontier or a range nobody has fixed. A dashed ring says a famine, a siege or a sickness, and where, for as long as it lasts; a dark box with a sentence is something that happened there in the last three days. A solid white ring is what you selected; a dashed one, the person you follow.</p>" +
       "<p class='small'>At 1× a day takes five minutes. A square of the map is 250 metres. A ration feeds one adult for one day; children need less, more as they grow. “Days of food” in a store is that store over what the people who live there need now: an estimate, not a promise anybody can reach it.</p>", keyOpen);
     return out;
   }
@@ -4236,22 +4361,29 @@
   }
   function storyPane(d) {
     if (!d.factions) return "";
-    let out = storyNow(d);
+    let out = storyNow(d) + (storyFaction < 0 ? dailyPane(d.daily) : "");
     out += "<div class='filters' role='group' aria-label='Whose story'><button class='btn' data-go='storyf:-1' aria-pressed='" + (storyFaction < 0) + "'>Everyone</button>" +
       d.factions.map(f => "<button class='btn' data-go='storyf:" + f.id + "' aria-pressed='" + (storyFaction === f.id) + "'>" + mark(f.id) + esc(f.name) + "</button>").join("") + "</div>";
-    out += "<p class='small'>When something big begins, the world " + (stopOn === "pause" ? "pauses" : stopOn === "slow" ? "slows to 1×" : "keeps going") + " (change it under ⋯). " +
+    out += "<p class='small'>When something big begins, the world " + (stopOn === "pause" ? "pauses" : stopOn === "slow" ? "slows to 1×" : "keeps going") + " (change it under Time). " +
       "<button class='linkish inline' data-go='story-copy'>Copy the story as text</button>" + (storyMsg ? " <span class='small'>" + esc(storyMsg) + "</span>" : "") + "</p>";
     const book = storyBook.filter(e => aboutFaction(e, storyFaction));
-    if (!book.length) return out + "<p class='quiet'>Nothing worth telling has happened yet. The first wars usually come in the second or third year: run it faster, and it will stop when one begins.</p>";
-    const chapters = chaptersOf(book).reverse();
+    const chapters = chaptersOf(book);
+    if (storyFaction < 0) for (const ordinary of d.ordinary || []) {
+      let chapter = chapters.find(c => c.key === ordinary.key);
+      if (!chapter) { chapter = { key: ordinary.key, year: ordinary.year, season: ordinary.season, list: [] }; chapters.push(chapter); }
+      chapter.ordinary = ordinary;
+    }
+    chapters.sort((a, b) => ((b.ordinary ? b.ordinary.last.day : b.list[b.list.length - 1].day) - (a.ordinary ? a.ordinary.last.day : a.list[a.list.length - 1].day)));
+    if (!chapters.length) return out + "<p class='quiet'>No events recorded for this people yet. Choose Everyone for the world's daily changes, or follow one of its households.</p>";
     for (const c of chapters.slice(0, storyChapters)) {
       const big = c.list.filter(opens), rest = c.list.filter(e => !opens(e));
       const top = foldEvents(rest.filter(e => e.weight >= 2.5)).sort((a, b) => a.e.id - b.e.id);
       const small = foldEvents(rest.filter(e => e.weight < 2.5));
       const lede = ledeOf(c);
       out += "<section class='chapter" + (big.length ? " turning" : "") + "'><h3>Year " + c.year + " · " + esc(SEASON_CAP(c.season)) + (lede ? " <span class='lede'>— " + esc(lede) + "</span>" : "") + "</h3>" +
-        big.map(e => storyLine({ e: e, n: 1 })).join("") + top.map(storyLine).join("") +
-        (small.length ? fold("story" + c.key, small.length + (small.length === 1 ? " smaller thing" : " smaller things"), small.map(storyLine).join("")) : "") + "</section>";
+        (c.ordinary ? "<p class='season-account'>" + ordinaryText(c.ordinary) + "</p>" : "") +
+        big.map(e => storyLine({ e: e, n: 1 })).join("") + top.map(storyLine).join("") + small.slice(0, 2).map(storyLine).join("") +
+        (small.length > 2 ? fold("story" + c.key, (small.length - 2) + " more everyday moments", small.slice(2).map(storyLine).join("")) : "") + "</section>";
     }
     if (chapters.length > storyChapters) out += "<button class='btn' data-go='story-more'>Older: " + (chapters.length - storyChapters) + " more seasons</button>";
     if (d.told >= 6000) out += "<p class='small'>The story is kept to its 6,000 most important moments; the oldest everyday news has made way for newer.</p>";
@@ -4261,6 +4393,7 @@
     const S = world.settings || {}, lines = ["People Sandbox — the story of seed " + S.seed + ", " + (S.people || "") + " people at the start, as the engine recorded it.", ""];
     const lastDay = snap ? snap.days : 0;
     lines.push("Now: " + SEASON_CAP(seasonOf(Math.floor(lastDay))) + " of year " + (Math.floor(lastDay / 365) + 1) + ".");
+    if (paneData && paneData.ordinary) for (const c of paneData.ordinary) lines.push("", "Daily life: year " + c.year + ", " + c.season, ordinaryText(c));
     if (paneData && paneData.wars) for (const w of paneData.wars) lines.push("- " + w.an + " and " + w.bn + " are at war (" + w.dead + " dead so far).");
     for (const c of chaptersOf(storyBook)) {
       lines.push("", "== Year " + c.year + ", " + c.season + (ledeOf(c) ? " — " + ledeOf(c) : "") + " ==");
@@ -4311,12 +4444,31 @@
   function seenName(p) {
     return p.person ? (p.name || "the person before") : p.village != null ? (vs[p.village] ? vs[p.village].name : "the village") : p.faction != null ? (fs[p.faction] ? fs[p.faction].name : "the people") : p.event != null ? "the news" : "back";
   }
+  const CHOICE_NAMES = { water: "fetching water", sleep: "sleep", idle: "staying nearby", field: "field work", herd: "herding", held: "captivity", campaign: "campaign duty", campaignSleep: "sleep on campaign",
+    worship: "worship", well: "digging a well", build: "house building", firewood: "fetching firewood", scavenge: "scavenging", ditch: "irrigation work", clear: "clearing land", bridge: "bridge building", boat: "boat building",
+    eat: "getting food", fish: "fishing", market: "selling at market", help: "carrying relief", waylay: "waylaying travellers", make: "making goods", wander: "seeking work elsewhere", serve: "work at a workplace",
+    worksbuild: "building a workplace", caravan: "a caravan journey", carry: "carrying goods", scout: "seeking another market", patrol: "guard duty", move: "moving home", ask: "asking for food", steal: "theft", buyfar: "buying food elsewhere",
+    quarrel: "a quarrel", visit: "visiting someone", gear: "fitting equipment", house: "housework", spin: "spinning", rest: "rest", wood: "woodcutting", stone: "quarrying", iron: "mining", hunt: "hunting",
+    pilgrim: "pilgrimage", feast: "a feast", shrine: "building a shrine", temple: "temple work" };
+  const NEED_NAMES = { food: "food", water: "water", rest: "rest", safety: "safety", company: "company", provide: "providing for the household" };
+  function decisionPane(p) {
+    const c = p.decision;
+    if (!c) return "<section class='evidence'><h4>Why this choice?</h4><p class='small'>Waiting for their next decision while you inspect them. Their present activity began before this observation; its scores were not recorded.</p></section>";
+    const label = task => CHOICE_NAMES[task] || task.replace(/([A-Z])/g, " $1").toLowerCase();
+    const pressures = Object.keys(NEED_NAMES).sort((a, b) => c.needs[b] - c.needs[a]).filter(k => c.needs[k] >= 0.15).slice(0, 2);
+    const runner = c.options.find(o => o.task !== c.task);
+    const sentence = c.forced ? c.task === "held" ? "Their captors restrict where they can stay and provide their food." : "Campaign duty limits their options; they rest with the army when tired." :
+      label(c.task).replace(/^./, x => x.toUpperCase()) + " ranked highest" + (runner ? ", ahead of " + label(runner.task) : " among the available options") + ".";
+    return "<section class='evidence choice-receipt'><h4>Last decision observed</h4><p>" + esc(sentence) + "</p><p class='small'>Recorded " + dayYear(Math.floor(c.day)) + ", " + String(Math.floor(c.day % 1 * 24)).padStart(2, "0") + ":" + String(Math.floor(c.day % 1 * 1440) % 60).padStart(2, "0") + ". " +
+      (pressures.length ? "Strongest pressures then: " + pressures.map(k => NEED_NAMES[k]).join(" and ") + ". " : "No strong need at that moment. ") + (c.dark ? "It was dark." : "It was daylight.") + "</p>" +
+      (!c.forced ? fold("decision-scores", "The comparison recorded then", "<ol class='choice-scores'>" + c.options.map(o => "<li><span>" + esc(label(o.task)) + "</span><b>" + o.score.toFixed(3) + "</b></li>").join("") + "</ol><p class='small'>Higher scores win. They include needs, skills, travel, risk and small random variation. These are choice scores, not probabilities; only the top three are retained.</p>") : "") + "</section>";
+  }
   function personLook(d) {
     const p = d.person, named = d.named || {};
     if (!p) return lookTop(d) + "<p class='small'>" + (picked && picked.person ? esc(picked.name || "They") + " has died. They are no longer in the living population." : "Tap anything on the map: a person, a village, a house, a field, a road, a boat, the land of a people.") + "</p>";
     const coins = d.money === "coins", link = id => "<button class='linkish inline' data-go='person:" + id + "'>" + esc(named[id]) + "</button>";
     const job = p.job === "child" ? "a child" : p.leads ? "leader of " + esc(p.faction.name) + ", and a " + p.job : "a " + p.job;
-    const need = p.urgency, pressing = [["food", "needs to eat"], ["rest", "worn out"], ["safety", "afraid"], ["company", "has had nobody to talk to"], ["provide", "wants more saved up for the household"]].reduce((a, b) => (need[b[0]] > need[a[0]] ? b : a));
+    const need = p.urgency, pressing = [["food", "needs to eat"], ["water", "needs water for the household"], ["rest", "worn out"], ["safety", "afraid"], ["company", "has had nobody to talk to"], ["provide", "wants more saved up for the household"]].reduce((a, b) => (need[b[0]] > need[a[0]] ? b : a));
     const carried = p.food / Math.max(0.01, p.dailyNeed);
     const stake = p.hungry > 0 ? "<span class='urgent'>Going hungry.</span> Carries <span class='est'>" + days(carried) + "</span> of food; the household's pot holds <span class='est'>" + days(p.household.food / Math.max(0.01, p.dailyNeed * p.household.ids.length)) + "</span> a head."
       : p.sick > 0 ? "<span class='urgent'>Sick.</span>" : p.unfree ? "<span class='urgent'>Held unfree.</span>" : p.adult && need[pressing[0]] >= 0.15 ? "" : "Nothing pressing.";
@@ -4331,13 +4483,14 @@
     const fact = (k, v, cls) => "<div><dt>" + k + "</dt><dd" + (cls ? " class='" + cls + "'" : "") + ">" + v + "</dd></div>";
     return lookTop(d) + "<div class='head who-head'>" + pinBtn("p", p.id, p.name) + "<h3>" + esc(p.name) + "</h3></div>" +
       "<p class='who'>" + yearsOld(p.age) + " old · " + job + " · <button class='linkish inline' data-go='village:" + p.home.id + "'>" + esc(p.home.name) + "</button> · " + facName(p.faction.id, p.faction.name) + "</p>" +
-      "<div class='now" + (p.hungry > 0 || p.sick > 0 ? " bad" : "") + "'><span class='doing'>" + esc(p.activity) + (p.listener ? " with " + link(p.listener) : "") + "</span>" +
-        (p.adult && need[pressing[0]] >= 0.15 ? "<span class='press'>" + esc(pressing[1][0].toUpperCase() + pressing[1].slice(1)) + "</span>" : "") + (stake ? "<span class='stake'>" + stake + "</span>" : "") + "</div>" +
+      "<div class='now" + (p.hungry > 0 || p.sick > 0 ? " bad" : "") + "'><span class='eyebrow'>Current activity</span><span class='doing'>" + esc(p.activity) + (p.listener ? " with " + link(p.listener) : "") + "</span>" +
+        (p.adult && need[pressing[0]] >= 0.15 ? "<span class='press'>Now: " + esc(pressing[1]) + "</span>" : "") + (stake ? "<span class='stake'>" + stake + "</span>" : "") + "</div>" +
       "<dl class='facts'>" + fact("Mood", Math.round(p.mood * 100) + "%", p.mood < 0.3 ? "urgent" : "") + fact("Food", carried < 1 ? "under a day" : Math.round(carried) + (Math.round(carried) === 1 ? " day" : " days"), carried < 1 ? "urgent" : "") + (coins ? fact("Coins", num(p.coins, 1)) : fact("Goods", num(p.goods, 1))) + fact("Household", String(hh.ids.length)) + "</dl>" +
       "<p class='trait'>" + esc(twoTraits(p)) + "</p>" +
+      decisionPane(p) +
       (fam ? "<p class='family'>" + fam.replace(/^./, c => c.toUpperCase()) + "</p>" : "<p class='small'>No living family recorded.</p>") +
       "<div class='row'><button class='btn' data-go='follow' aria-pressed='" + follow + "'>" + (follow ? "Following" : "Follow") + "</button>" + pinBtn("h", p.id, p.name, "Pin their household") + "</div>" +
-      fold("needs", "Needs, food and coins", (p.adult ? "<div class='bars'>" + bar("Hungry", need.food / 1.4) + bar("Tired", p.rest) + bar("Alone", p.alone / 30) + bar("Afraid", p.fear) + bar("Mood", p.mood) + bar("Loyalty", p.loyal) + "</div>" : "<div class='bars'>" + bar("Mood", p.mood) + "</div>") +
+      fold("needs", "Needs now, food and coins", "<p class='small'>Current pressures can differ from those recorded when they last chose.</p>" + (p.adult ? "<div class='bars'>" + bar("Hungry", need.food / 1.4) + bar("Water", need.water / 1.4) + bar("Tired", p.rest) + bar("Alone", p.alone / 30) + bar("Afraid", p.fear) + bar("Mood", p.mood) + bar("Loyalty", p.loyal) + "</div>" : "<div class='bars'>" + bar("Water", need.water / 1.4) + bar("Mood", p.mood) + "</div>") +
         "<dl class='kv'><dt>Food carried</dt><dd>" + num(p.food, 2) + " rations</dd><dt>Daily need</dt><dd>" + num(p.dailyNeed, 2) + " rations</dd>" + (coins ? "<dt>Coins</dt><dd>" + num(p.coins, 1) + "</dd>" : "") + "<dt>Loose goods</dt><dd>" + num(p.goods, 2) + "</dd><dt>Children born</dt><dd>" + p.kids + "</dd></dl>") +
       fold("nature", "Nature — all of it", "<div class='bars'>" + bar("Bold", p.bold) + bar("Warm", p.warm) + bar("Stubborn", p.stub ?? 0.5) + bar("Greedy", p.greed) + bar("Patient", p.patient ?? 0.5) + bar("Hot-tempered", p.temper ?? 0.5) + bar("Hardworking", p.hard ?? 0.5) + bar("Curious", p.curious ?? 0.5) + bar("Honest", p.honest ?? 0.5) + "</div><p class='small'>Lasting: they change little over a life.</p>") +
       fold("household", "The household (" + hh.ids.length + ")", "<p>" + hh.ids.map(id => id === p.id ? esc(p.name) : link(id)).join(", ") + "</p><dl class='kv'>" + (coins ? "<dt>One purse</dt><dd>" + num(hh.coins, 1) + " coins</dd>" : "") + "<dt>One pot</dt><dd>" + num(hh.food, 1) + " rations</dd><dt>Going hungry</dt><dd>" + hh.hungry + "</dd><dt>Fields held</dt><dd>" + hh.fields + "</dd></dl>" +
@@ -4359,6 +4512,8 @@
       "<dl class='kv big'><dt>People</dt><dd>" + v.pop + "</dd><dt>Going hungry</dt><dd>" + v.hungry + "</dd><dt>Sick</dt><dd>" + v.sick + "</dd><dt>The store covers</dt><dd><span class='est'>" + days(v.storeDays) + "</span></dd>" +
         (coins ? "<dt>Food for coins</dt><dd>" + (v.food > 0.5 ? num(v.priceFood, 2) + " a ration" : "none to sell") + "</dd>" : "") + "<dt>Loyalty</dt><dd>" + pct(v.loyal) + "</dd></dl>" +
       "<p class='small'>The store's days are its food over what the people who live there need now — an estimate; carried food and harvests to come are apart.</p>" +
+      "<section class='evidence'><h4>Conditions here</h4><p>" + (v.food <= 0.5 ? "The village store has no food to sell. " : coins ? "Food in the store costs " + num(v.priceFood, 2) + " coins per ration. " : "Food is held in a shared store. ") +
+        v.hungry + " of " + v.pop + " people are going hungry; " + v.sick + " are sick.</p><p class='small'>These are current conditions. Household food is separate; stores alone cannot explain who has access to a meal. Pin this village to keep its daily changes.</p></section>" +
       fold("vmore", "Stores, goods and when it began", "<dl class='kv'><dt>Food in the store</dt><dd>" + num(v.food, 1) + " rations</dd><dt>Goods</dt><dd>" + num(v.goods, 0) + "</dd>" + (v.wanted >= 0.5 ? "<dt>On order</dt><dd>" + num(v.wanted, 0) + "</dd>" : "") +
         (v.mats ? "<dt>Wood</dt><dd>" + num(v.wood, 0) + " loads</dd><dt>Stone</dt><dd>" + num(v.stone, 0) + " loads</dd><dt>Ore</dt><dd>" + num(v.iron, 0) + " loads</dd>" : "") +
         (coins ? "<dt>Coins in the till</dt><dd>" + num(v.till, 0) + "</dd>" : "") + "<dt>Founded</dt><dd>year " + (Math.floor(v.founded / world.YEAR) + 1) + "</dd>" +
@@ -4383,6 +4538,7 @@
       "<dl class='kv big'><dt>People</dt><dd>" + F.pop + "</dd><dt>Under arms</dt><dd>" + F.soldiers + "</dd><dt>Loyalty</dt><dd>" + pct(F.loyal) + "</dd></dl>" +
       "<p>Led by " + (F.lead ? "<button class='linkish inline' data-go='person:" + F.lead.id + "'>" + esc(F.lead.name) + "</button>, " + yearsOld(F.lead.age) : "nobody") + " · " + ({ elected: "chosen by vote", chief: "a chief for life", rich: "the richest" }[F.rule] || "") + "</p>" +
       (wars.length ? "<p class='urgent'>At war with " + wars.map(r => esc(r.name)).join(", ") + ".</p>" : "<p>At peace.</p>") +
+      (F.risings && F.risings.length ? "<section class='evidence'><h4>Risings in progress</h4>" + F.risings.map(r => "<p><button class='linkish inline' data-go='village:" + r.id + "'>" + esc(r.name) + "</button>: " + (r.answer === "win" ? "taxes remitted and relief offered; whether it stays depends on loyalty recovering" : r.heard ? "the ruler has heard and an answer is pending" : "word is still travelling to the ruler") + ". Loyalty " + pct(r.loyal) + ".</p>").join("") + "</section>" : "") +
       (friends.length ? "<p>" + friends.map(r => [r.ally ? "allied with" : "", r.trade ? "trades free of tax with" : "", r.wed ? "bound by marriage to" : ""].filter(Boolean).join(", ") + " " + esc(r.name)).join(" · ").replace(/^./, c => c.toUpperCase()) + "</p>" : "") +
       "<p class='small'>Villages: " + F.villages.map(v => "<button class='linkish inline' data-go='village:" + v.id + "'>" + esc(v.name) + "</button> (" + v.pop + ")").join(", ") + "</p>" +
       fold("rule", f && f.yours ? "You are ruling " + esc(F.name) : "Rule " + esc(F.name) + " yourself", f ? rulePane(f, d) : "", !!(f && f.yours)) +
@@ -4422,9 +4578,9 @@
     else if (t.kind === "event") body = t.gone ? "<h3>A piece of news</h3><p class='small'>Too old: the record has let it go.</p>" :
       "<h3>" + esc(t.text) + "</h3><p class='small'>" + ago(t.day).replace(/^./, c => c.toUpperCase()) + " (" + dayYear(t.day) + ")" + (t.f >= 0 && fs[t.f] ? " · " + mark(t.f) + esc(fs[t.f].name) : "") + "</p>" +
       (plainWhy(t.why) ? "<p class='because'>because " + esc(t.why) + "</p>" : "") +
-      /* The numbers a decision was made on, and the chain that led to it, folded (2026-11-27). */
-      (t.why && !plainWhy(t.why) ? fold("why", "The numbers behind it", "<p class='small'>" + esc(t.why) + "</p>") : "") +
-      (t.after ? fold("after", "What led to it", "<p class='small'>" + esc(t.after) + "</p>") : "") +
+      /* Original reasons and causal links stay visible here (2026-12-15); lists keep the shorter explanation. */
+      (t.why && !plainWhy(t.why) ? "<section class='evidence'><h4>Recorded reason</h4><p>" + esc(t.why) + "</p></section>" : "") +
+      (t.after ? "<section class='evidence'><h4>What led to it</h4><ol class='cause-chain'>" + t.after.split(" → ").map(x => "<li>" + esc(x) + "</li>").join("") + "</ol></section>" : "") +
       ((t.x || t.y) ? "<button class='btn' data-go='at:" + t.x + ":" + t.y + "'>Where it happened</button>" : "");
     else body = "<p class='small'>That is gone now.</p>";
     return lookTop(d) + body;

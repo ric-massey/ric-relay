@@ -82,7 +82,7 @@ README with the detail.
 | `how-speed-affects-time/` | Exploration | Two clocks and a real-sky special-relativity exhibit |
 | `how-big-everything-is/` | Exploration | A 45-decade scale ladder, electron to observable universe |
 | `physics-sandbox/` | Exploration | A world of hexagons with 50 physics settings, and a Lab ([README](physics-sandbox/README.md)) |
-| `people-sandbox/` | Exploration | A few hundred people living by 157 settings ([vision](people-sandbox/PEOPLE-VISION.md)) |
+| `people-sandbox/` | Exploration | People living by rules you choose, with guided observation, recorded decisions and seasonal stories ([README](people-sandbox/README.md)) |
 | `kondrite/leviathan.html` | Exploration | KONDRITE's derelict ship as an interactive plan |
 | `projects/autism-reflection.html` | Psyche | A long-form reflection on the DSM-5 autism criteria |
 | `state-of-mind-line/` | Psyche | Animated mood-pattern visualization |

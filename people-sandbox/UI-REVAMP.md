@@ -8,7 +8,7 @@ high quality simulater and the ui needs to show it."
 This file is the analysis, and a proposal built on it. **Built on 2026-11-25** (TODO 21b to 21g,
 Ric's answers in `TODO.md` item 21; what shipped is the README's "The People page, rebuilt"). This
 file still describes the page *before* the rebuild in sections 1 to 3 — read them as the record of
-why, not as what the page is now. Saving (21h) waits on item 19.
+why, not as what the page is now. Saving (21h) waits on item 19. A further presentation pass was approved on 2026-12-15 and completed on 2026-12-16; see README, "Following the causes and everyday life".
 Everything below was read off the code on 2026-11-24 (commit `7dd70a2c`) or measured on that
 date; the measurement and how to re-run it are in "How the settings were measured".
 

@@ -127,7 +127,8 @@
       world = w;
       until = null; pins = []; pauseOnPin = false; lastEvent = w.events.length ? w.events[w.events.length - 1].id : -1;
       firsts = []; firstKinds = new Set(); pinRows = new Map(); pinNews = new Map(); rowDay = -1; actions = [];
-      chronicle = [];
+      chronicle = []; ordinary = [];
+      rememberOrdinary();
       startS = Object.assign({}, w.settings); probsNow = null; probsHour = -1;
       rate = +w.settings.rate || 1; paused = false; simAcc = wallAcc = 0; speed = 0; maxSim = maxWall = 0;
       const fert = w.fert.slice(), ore = w.ore.slice(), ground = w.ground.slice(), shade = hillShade(w), riverTo = w.riverTo.slice(), riverW = w.riverW ? w.riverW.slice() : null, pond = w.pond ? w.pond.slice() : null;
@@ -519,7 +520,7 @@
         else if (bigOne && stopOn === "slow" && rate > 1) { rate = 1; simAcc = wallAcc = 0; speed = 0; send({ t: "slowed", rate: 1, event: slim(bigOne) }); }
       }
       const day = Math.floor(w.days + 1e-9);
-      if (day !== rowDay) { rowDay = day; if (pins.length) keepRows(day); }
+      if (day !== rowDay) { rowDay = day; rememberOrdinary(); if (pins.length) keepRows(day); }
       if (until && w.days >= until.day - 1e-9) { const u = until; until = null; reached("until", "Stopped at " + u.label + "."); }
     }
     /* What goes in the story: what somebody would tell (the Overview's line, weight 1.5 and up) and
@@ -541,6 +542,28 @@
       }
     }
     const slim = e => ({ id: e.id, kind: e.kind, f: e.f, day: Math.floor(e.t / 24), year: e.year, weight: e.weight, text: e.text, why: e.why || "", after: e.after || "", x: e.x, y: e.y });
+    /* A peaceful season has a record too. Only copy the engine's daily samples;
+       no inferred causes or new model decisions. Bounded to forty seasons. */
+    let ordinary = [];
+    const ordinaryRow = r => ({ day: r.day, people: r.people, food: r.food, hungry: r.hungry,
+      births: r.births, moved: r.moved, grain: r.grain, loyal: r.loyal });
+    function rememberOrdinary() {
+      const w = world, r = w.history[w.history.length - 1];
+      if (!r) return;
+      const season = People.seasonAt(r.day, w.settings).name, year = Math.floor(r.day / 365) + 1;
+      const key = year + "|" + season, last = ordinary[ordinary.length - 1];
+      if (last && last.key === key) last.last = ordinaryRow(r);
+      else {
+        ordinary.push({ key, year, season, first: last ? last.last : ordinaryRow(r), last: ordinaryRow(r) });
+        if (ordinary.length > 40) ordinary.shift();
+      }
+    }
+    function dailyChange() {
+      const h = world.history, last = h[h.length - 1];
+      if (!last) return null;
+      const first = h[Math.max(0, h.length - 31)];
+      return { first: ordinaryRow(first), last: ordinaryRow(last) };
+    }
     /* Whether an event is about something pinned. The engine records an event's faction and place,
        not which people it concerns (TODO 21f), so a person or a household is matched by the event
        naming them — which is what the record says, and all it says. */
@@ -646,6 +669,8 @@
       const own = w.villages.filter(v => v.alive && v.f === f.id);
       return { id: f.id, name: f.name, alive: f.alive, pop: f.pop || 0, soldiers: f.soldiers || 0, loyal: f.loyal, rule: f.rule, lead: lead ? { id: lead.id, name: (name(lead.id), lead.name), age: lead.age } : null,
                villages: own.map(v => ({ id: v.id, name: v.name, pop: v.pop || 0 })), rel: rel, tax: f.tax, treasury: f.treasury, yours: !!f.yours,
+               risings: own.filter(v => v.rising).map(v => ({ id: v.id, name: v.name, since: v.rising.at / 24,
+                 heard: w.tick >= v.rising.heard, answer: v.rising.how || "", loyal: v.loyal })),
                faith: f.faith != null && w.faiths ? w.faithOf(f.faith) : null, gov: w.govOf ? w.govOf(f) : null, tech: w.techView ? w.techView(f.id) : null, land: f.land };
     }
     /* Anything else drawn on the map (TODO 21e): a house, another building or a ruin, a field, a
@@ -751,7 +776,13 @@
     }
     function pane(m) {
       const w = world, S = w.settings, tab = m.tab, byId = w.byId;
+      w.watchDecision(tab === "look" && m.picked && m.picked.person || 0);
       const out = { t: "pane", tab: tab, seq: m.seq, key: m.key, idle: !!m.idle, money: S.money, war: S.war, harvestTax: S.harvestTax || 0, total: w.people.length };
+      if (tab === "story" || tab === "world") {
+        out.daily = dailyChange();
+        const focus = w.people.find(p => w.adult(p) && p.partner) || w.people[0];
+        out.suggested = focus ? { id: focus.id, name: focus.name, home: w.villages[focus.home].name } : null;
+      }
       const named = {};
       const name = id => { const p = id && byId.get(id); if (p) named[id] = p.name; return !!p; };
       if (m.exchange) { name(m.exchange.a); name(m.exchange.b); }
@@ -796,6 +827,7 @@
         out.problems = problems();
         if (m.q && m.q.talk) { out.chatter = w.chatter.slice(-40).reverse(); for (const c of out.chatter) { name(c.a); name(c.b); } }   // after: the chain that led to it (TODO 15.12e)   // why: the numbers the decision was made on (2026-11-23)
       } else if (tab === "story") {
+        out.ordinary = ordinary.map(c => Object.assign({}, c));
         /* The story (2026-11-28): only what the page has not had yet, by id, so a long story is sent
            once rather than several times a second. `since` is the newest id the page holds. */
         const since = m.q && Number.isFinite(+m.q.since) ? +m.q.since : -1;
@@ -849,6 +881,7 @@
               cargo: p.cargo ? { what: p.cargo.what, amount: p.cargo.amount } : null,
               friends: friends, mind: w.inMind(p), mcap: p.mcap, children: children, listener: other && other.sayT > 0 && other.talkingTo === p.id ? other.id : 0,
               activity: w.activity(p), adult: w.adult(p), leans: w.leans(p), dailyNeed: w.dailyNeed(p), urgency: w.urgency(p),
+              decision: w.decisionFor(p.id),
               equipment: w.equipment(p), tradeCapacity: w.tradeCapacity(p), leads: f.leader === p.id,
               home: { id: home.id, name: home.name }, faction: { id: f.id, name: f.name, colour: f.colour }, bornUnder: w.factions[p.from].name,
               /* The household (TODO 21e): who shares the house, one purse and one pot — what the
@@ -869,12 +902,13 @@
       } else if (tab === "world" || tab === "rules") {
         /* Overview (TODO 21f) and the Rules drawer (TODO 21g). Counts are sent flat, every one the
            engine keeps (`stats()`, 400 and more), so the page can say which moved since it last looked. */
-        let need = 0, stores = 0;
-        for (const p of w.people) need += w.dailyNeed(p);
+        let need = 0, stores = 0, held = 0, hungry = 0, sick = 0;
+        for (const p of w.people) { need += w.dailyNeed(p); held += p.food; if (p.hungry > 0) hungry++; if (p.sick > 0) sick++; }
         for (const v of w.villages) stores += v.food;
         const st = w.stats(), flat = {};
         for (const k in st) if (typeof st[k] === "number" && Number.isFinite(st[k])) flat[k] = st[k];
         out.stats = flat; out.need = need; out.stores = stores;
+        out.health = { foodDays: need ? (held + stores) / need : 0, hungry, sick };
         out.settings = Object.assign({}, S); out.start = startS; out.actions = actions.slice(-200);
         if (tab === "world") {
           out.history = w.history.slice(); out.problems = problems(); out.firsts = firsts.slice();

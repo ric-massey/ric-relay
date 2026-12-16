@@ -25,6 +25,17 @@
 //   },
 window.RELAY_LATEST = [
   {
+    date: "2026-12-16",
+    kind: "update",
+    room: "exploration",
+    title: "People Sandbox",
+    description: "Follow a household, see why people choose what they do, and read the everyday story of a country across the seasons.",
+    href: "exploration.html#people-sandbox",
+    play: "people-sandbox/index.html",
+    frontDoor: true,
+    preview: { skin: "people", media: { video: "assets/frontdoor/people" }, thumb: "assets/frontdoor/thumbs/people.jpg", alt: "A wide generated map zooms into a running village" },
+  },
+  {
     date: "2026-12-07",
     kind: "game",
     room: "gaming",
@@ -42,17 +53,6 @@ window.RELAY_LATEST = [
     title: "Climbing clips in the log",
     description: "Scroll through the days out and watch the sends right where they happened in the log.",
     href: "climbing.html",
-  },
-  {
-    date: "2026-11-25",
-    kind: "interactive",
-    room: "exploration",
-    title: "People Sandbox",
-    description: "Set the rules for a civilization, then zoom in and watch a village go about its day.",
-    href: "exploration.html#people-sandbox",
-    play: "people-sandbox/index.html",
-    frontDoor: true,
-    preview: { skin: "people", media: { video: "assets/frontdoor/people" }, thumb: "assets/frontdoor/thumbs/people.jpg", alt: "A wide generated map zooms into a running village" },
   },
   {
     date: "2026-11-13",

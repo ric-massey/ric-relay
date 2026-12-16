@@ -15,6 +15,16 @@ the whole simulator in plain words, and where an older section disagrees with it
 
 ## Current implementation and the next piece
 
+**2026-12-15 presentation update (Ric: "Do all 3").** Implemented causal inspectors
+with one observer-only decision receipt, current water pressure, outcome-first exchange
+receipts, questions/timescales per starting point, daily and seasonal accounts, and
+Time / Map / World controls with a distance ruler. See README, "Following the causes
+and everyday life". These deliver the inspection, measured settlement/world change,
+pacing and connected-view goals in section 14 without changing model outcomes.
+The table below is the dated 2026-11-12 baseline, not current capability; the README
+and CAPABILITIES are current. Today people are circles; speech uses bubbles without
+lines, and a current need is explicitly separate from a recorded decision.
+
 Reviewed 2026-11-12 against `people.js`, `index.html` and the README, following the readability
 update in commit `88890e2e` and the population-browser milestone authorized by Ric: "Build the
 next features from the vision". This table records implementation, not approval of all proposals.

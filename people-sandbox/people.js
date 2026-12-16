@@ -6230,6 +6230,19 @@
 
        Nothing here schedules an event, and no option exists that the person
        could not actually carry out. */
+    /* Observer-only receipt for the one person being inspected (2026-12-15).
+       Never re-run a choice or draw dice to explain it; keep the scores already
+       compared, and only while somebody asks to watch this person's next choice. */
+    let decisionWatch = 0, decisionReceipt = null;
+    function watchDecision(id) {
+      if (decisionWatch !== id) { decisionWatch = id || 0; decisionReceipt = null; }
+    }
+    function recordChoice(p, n, dark, options, task, forced) {
+      // Choices happen between hourly updates; stamp the action clock, not the last whole hour.
+      decisionReceipt = { id: p.id, day: activityTicks / ACTIONS_PER_HOUR / DAY_HOURS, task, forced: !!forced,
+        needs: Object.assign({}, n), dark: !!dark,
+        options: options.sort((a, b) => b.score - a.score).slice(0, 3) };
+    }
     function choose(p) {
       const v = villages[p.home], f = factions[p.f];
       const n = urgency(p);
@@ -6237,10 +6250,12 @@
       const dark = isDark(hour) ? 1 : 0;
       const away = d => d * 0.035;                 // what a journey costs, in need units
       let bestScore = -Infinity, chosen = null, chosenTask = "";
+      const receipt = decisionWatch === p.id ? [] : null;
       const weigh = (task, score, start) => {
         /* A little noise, so two people with the same life do not move as one.
            Not enough to overrule a need. */
         const s = score + (R() - 0.5) * 0.07;
+        if (receipt) receipt.push({ task: task, score: s });
         if (s > bestScore) { bestScore = s; chosen = start; chosenTask = task; }
       };
 
@@ -6282,11 +6297,13 @@
             }
           }
         }
+        if (receipt) recordChoice(p, n, dark, receipt, chosenTask);
         chosen(); p.chose = chosenTask; return;
       }
 
       /* Held for ransom (TODO 15q): kept where they were taken to, fed by their captors. */
       if (SPOILS && HELD.has(p.id)) {
+        if (receipt) recordChoice(p, n, dark, receipt, "held", true);
         const hv = villages[HELD.get(p.id).v];
         if (p.food < dailyNeed(p) && hv.food > dailyNeed(p)) { hv.food -= dailyNeed(p); p.food += dailyNeed(p); }
         if (Math.hypot(p.x - hv.x, p.y - hv.y) > 1.5) { go(p, hv.x + (R() - 0.5), hv.y + (R() - 0.5), "patrol"); p.wait = 0; }
@@ -6295,6 +6312,7 @@
       }
       /* On campaign (TODO 15j): duty, or sleep where the army lies; nothing else calls them home. */
       if (CAMPAIGN && p.job === "soldier" && !(p.dry > 0) && p.hp >= 0.45 && onCampaign(p)) {
+        if (receipt) recordChoice(p, n, dark, receipt, (dark && n.rest > 0.3) || n.rest > 0.9 ? "campaignSleep" : "campaign", true);
         count.campHours++;
         if ((dark && n.rest > 0.3) || n.rest > 0.9) { go(p, p.x, p.y, "sleep"); p.wait = sleepTicks(p); p.chose = "sleep"; return; }
         p.alone = 0;   // among their fellows
@@ -6696,6 +6714,7 @@
         go(p, p.hx + (R() - 0.5) * 0.6, p.hy + (R() - 0.5) * 0.6, "rest"); p.wait = spell("rest");
       });
 
+      if (receipt) recordChoice(p, n, dark, receipt, chosenTask);
       chosen(); p.chose = chosenTask;
     }
 
@@ -14307,6 +14326,7 @@
       rainK: rainK, rainField: y => RAIN ? rainField(y, new Uint8Array(tiles)) : null,
       people: people, byId: byId, villages: villages, factions: factions,
       events: events, chatter: chatter, history: history,
+      watchDecision, decisionFor: id => decisionReceipt && decisionReceipt.id === id ? decisionReceipt : null,
       step: step, advance: advance, season: season, rule: rule, order: order, orderVillage: orderVillage, declare: declare, answer: answer, set: set, moves: moves, taxOf: taxOf, activity: activity,
       /* Asked from outside, perhaps just after somebody was given another home. */
       /* And it must leave no mark. How much a village still has to put by is

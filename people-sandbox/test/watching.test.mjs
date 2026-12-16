@@ -120,6 +120,13 @@ k.host.receive({ t: "pins", list: [], pause: false });
   const told = new Set(st.story.map(e => e.id));
   for (const e of w.events) if (e.weight >= 1.5) assert.ok(told.has(e.id), "everything worth telling that the engine still holds is in the story: " + e.text);
   assert.ok(Array.isArray(st.wars) && Array.isArray(st.factions) && st.days === w.days, "where things stand now comes with it");
+  assert.ok(st.daily.last.day >= st.daily.first.day, "daily change is an ordered pair of real samples");
+  assert.equal(st.daily.last.people, w.history[w.history.length - 1].people);
+  assert.ok(st.ordinary.length > 0 && st.ordinary.length <= 40, "peaceful seasons also have a bounded record");
+  for (const c of st.ordinary) {
+    assert.ok(c.last.day >= c.first.day);
+    assert.equal(c.season, People.seasonAt(c.last.day, w.settings).name, "the world's actual season labels each account");
+  }
   const again = k.ask({ t: "pane", tab: "story", seq: 10, q: { since: st.story[st.story.length - 1].id } });
   assert.equal(again.story.length, 0, "what the page already has is not sent again");
   const gone = k.ask({ t: "pane", tab: "look", seq: 11, picked: { event: st.story[0].id } });
@@ -196,4 +203,52 @@ assert.equal(fingerprint(fresh), fingerprint(w), "a world watched every way is t
   }
 }
 
-console.log("world-builder watching: ok — layers, run until, pins, firsts, the change log, taps and the setup's layers");
+// 10. Explaining a choice observes existing comparisons; it cannot consume dice,
+// change a need or revisit a decision. Receipts are held for one inspected person.
+{
+  for (const money of ["coins", "shared"]) {
+    const settings = { people: 40, factions: 2, map: 9, seed: 11, money };
+    const observed = keeper(); observed.ask({ t: "start", values: settings });
+    const watched = observed.host.world, plain = People.create(settings), id = watched.people[0].id;
+    const initial = observed.ask({ t: "pane", tab: "look", picked: { person: id } });
+    assert.equal(initial.person.decision, null, "a past decision is never reconstructed from current needs");
+    let receipts = 0, firstReceipt, firstText;
+    for (let hour = 0; hour < 24 * 7; hour++) {
+      watched.advance(DAY / 24, true); plain.advance(DAY / 24, true);
+      const p = observed.ask({ t: "pane", tab: "look", picked: { person: id } }).person;
+      if (!p) continue;
+      assert.ok(Number.isFinite(p.urgency.water), "the water pressure crosses the keeper boundary");
+      const c = p.decision;
+      if (c) {
+        receipts++;
+        assert.ok(c.day <= watched.days && c.id === id);
+        if (!c.forced) {
+          assert.equal(c.options[0].task, c.task, "the highest score is the choice actually made");
+          assert.ok(c.options.length <= 3 && c.options.every(o => Number.isFinite(o.score)));
+          assert.ok(c.options.every((o, i, all) => !i || all[i - 1].score >= o.score));
+        }
+        if (!firstReceipt) { firstReceipt = c; firstText = JSON.stringify(c); }
+      }
+    }
+    assert.ok(receipts > 0, "a next decision was observed");
+    assert.equal(JSON.stringify(firstReceipt), firstText, "later decisions never rewrite an earlier receipt");
+    watched.settle(); plain.settle();
+    assert.equal(fingerprint(watched), fingerprint(plain), "explained and unexplained worlds are identical: " + money);
+    assert.deepEqual(watched.stats(), plain.stats(), "explanation changes no counters");
+    assert.deepEqual(watched.people, plain.people, "explanation changes no person, including their dice and needs");
+    observed.ask({ t: "pane", tab: "story", q: {} });
+    assert.equal(watched.decisionFor(id), null, "leaving the inspector releases its one receipt");
+  }
+}
+
+// A receipt is stamped at the actual action, including decisions between hours.
+{
+  const clocked = People.create({ people: 20, map: 9, seed: 3 });
+  const id = clocked.people[0].id;
+  clocked.watchDecision(id);
+  for (let i = 0; i < People.ACTIONS_PER_HOUR * 24 && !clocked.decisionFor(id); i++) clocked.advance(DAY / (24 * People.ACTIONS_PER_HOUR), true);
+  assert.ok(clocked.decisionFor(id), "a next choice was observed within a day");
+  assert.equal(clocked.decisionFor(id).day, clocked.days, "receipt uses the same precise action clock as the map");
+}
+
+console.log("world-builder watching: ok — layers, run until, pins, firsts, change log, taps, setup, everyday samples and observer-only choice receipts");

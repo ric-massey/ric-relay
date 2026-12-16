@@ -28,6 +28,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **Ric decides tuning.** Don't tune blows, odds, deaths or spending shares toward a target number.
   Measure (`test/behaviour.mjs`, `test/soldierdead.mjs`, `test/villagedead.mjs`, `test/gini.mjs`)
   and report. Research not yet read is said so in the README, and its numbers are guesses.
+- **Keep local checks to one worker** (`--jobs 1`) unless Ric asks otherwise. On 2026-12-15 he
+  stopped an all-core run because it was making Apex lag. Reuse completed measurements; for a
+  presentation-only change, check its observer/UI paths locally and leave broader unchanged-model
+  coverage to CI. Never call an interrupted run green.
 
 ## The three founding rules (README)
 
@@ -96,7 +100,7 @@ Every speed-up may only ever be faster. A world run with it must equal the world
   goes on one; links name settings by key.
 - The map is the whole run screen; bar and panel float over it. **No Factions legend, no Inspector
   tab** (the panel becomes the Inspector on a tap). `fit()` covers what the glass leaves clear.
-  Rules moves into ⋯ under 1,500 px. On a phone the panel is a three-stop `sheet`; `narrow()` and
+  Rules moves into World under 1,500 px. On a phone the panel is a three-stop `sheet`; `narrow()` and
   the CSS share one phone query. The layers have their own button, never back in ⋯.
 - **Type is Alegreya and Alegreya Sans**, shipped in `assets/people/fonts/` with their OFL. No font
   CDN, no system sans.
@@ -107,6 +111,9 @@ Every speed-up may only ever be faster. A world run with it must equal the world
   `landCode`, not `owner`. Houses are drawn ≤17 m on their 19 m plot; the engine fix waits on Ric.
 - People are circles; the rest of the top-down symbol set (`docs/mockups/world-builder/symbols.html`,
   TODO 22) waits on Ric. **Never draw a weapon because somebody is a soldier**; draw what `gear` holds.
+- **Explaining the world (2026-12-15, Ric: "Do all 3").** Time groups speed/run-until/automatic pauses; Map groups fitting/borders/units/key; World holds rules, headlines and sharing. Keep layer selection separate. The bar has two rows through 1,500 px so its date is never cut. A scale bar and zoom-specific reading key measure the map, not people's sizes.
+- The inspector's **current pressures are not its last decision**. `watchDecision` retains only the selected person's next actual comparison, with its original scores and needs; it draws no dice and is never read by model decisions. Never explain an old action by re-running `choose`. Water belongs in the current-need summary too.
+- The keeper copies daily samples into at most **forty seasonal accounts**, including peaceful seasons. These are measured changes, not causal claims or saved worlds. Global samples never appear as one faction's results. Preserve the story's first two everyday moments in the open.
 - 21h (saving) waits on item 19.
 
 ## How people decide

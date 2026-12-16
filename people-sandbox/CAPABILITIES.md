@@ -1,6 +1,6 @@
 # What the People engine does and works out
 
-Everything `people.js` simulates and calculates, as of **2026-11-28**. It is a map, not a spec. The
+Everything `people.js` simulates and calculates, as of **2026-12-15** (full engine audit 2026-11-28; observation/reporting updated 2026-12-15). It is a map, not a spec. The
 reasons, measurements and history for each part are in `README.md` and in the comments beside the
 code; the order of future work is `TODO.md`. Part 1 goes subject by subject, with the numbers the
 engine uses and where they come from. Part 2 lists all 158 settings, generated from `SCHEMA`.
@@ -1054,6 +1054,13 @@ faked."*)
   nobody rules is byte-for-byte the same.
 
 ### 33. What it records and reports
+- **One observed decision receipt** (2026-12-15): `watchDecision(id)` keeps that person's next
+  actual comparison, top three scores, original need pressures and time, or its constrained
+  campaign/captive context. No re-evaluation or random draw; the model never reads the receipt.
+  `decisionFor(id)` reports it, and changing/clearing inspection releases it.
+- **Everyday accounts in the keeper** (2026-12-15): daily sample comparisons over up to thirty
+  days and up to forty seasons' first/last samples; population, food held, hunger, births,
+  moves and trader-delivered grain. Measured changes, not inferred causes; never a save.
 - **369 counters** (`count.*`): births, starved, sick, battle deaths, wars, peaces, riots, thefts,
   coins minted, roads built, prophets, pilgrims, deserters, ransoms, and so on.
 - **A daily row for the graphs** (the last 600 kept): people by faction, food per head, price,

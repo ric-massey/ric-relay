@@ -5075,6 +5075,66 @@ player equipment choices and the larger production system remain future work.
 
 ## The page
 
+### Following the causes and everyday life (2026-12-15)
+
+Ric: **"Do all 3"**, approving the implementation review's three priorities: causal
+inspectors, purposeful observation, and a clearer atlas-like hierarchy. This is one
+presentation pass over the existing model, not a change to its tuning or outcomes.
+
+- Every starting point has a question, what to watch and an observation timescale.
+  Shared settings links recover a matching starting point (seed and clock can differ);
+  custom worlds get general guidance. Overview offers a living household to meet,
+  the suggested layer and a run to the next season. None of these forces an event.
+- A person separates **current activity and needs** from **the last decision observed**.
+  Opening inspection asks the engine to retain that one person's next actual choice:
+  the top three evaluated scores, original needs, daylight and time. Until then it
+  explicitly says the earlier decision was not recorded. Forced campaign/captive
+  choices are identified separately. Scores include the existing random variation;
+  recording them consumes no dice, re-evaluates no options and changes no behavior.
+  The receipt lives outside model state, one per world, and is released on leaving
+  inspection. A later activity may have interrupted it; it remains a dated record.
+  Water now appears among current pressures and need bars.
+- Event inspection puts recorded reasons and causal chains in the open. Conversations
+  lead with their real before/after effects, then dialogue and original context.
+  Villages distinguish store availability, price and household access; faction
+  inspection describes pending risings and whether word has reached the ruler.
+- **Everyday life** compares actual daily samples over up to thirty days: population,
+  food held in households and stores in rations per person, hunger, births, moves and
+  grain delivered by traders. These measured changes do not assert a cause. The
+  keeper also copies the first/last daily samples of each season, up to forty seasons;
+  Story shows those even with no major event, and leaves the first two everyday
+  events visible. Faction filters omit the whole-world sample summaries. Copy story
+  includes the seasonal accounts. Neither these accounts nor links are saves.
+- Overview leads with its watching question and population, estimated food coverage,
+  hunger and sickness. High-volume activity counters fold below outcomes; all counters
+  remain available. **Time** groups speeds, run-until and pause policy; **Map** groups
+  fit, units, borders and the key; **World** groups rules, headlines, restart and links.
+  Layers keep their own control. Borders still open off. The bar uses two rows through
+  1,500 px to preserve the date; a phone keeps its three-stop sheet. The map has a real
+  distance ruler (250 m per model square) and scale-appropriate reading guidance.
+- Scripts carry the same release query so a returning browser loads the engine and
+  keeper version required by the page. They remain local files and work with file://.
+
+The approach follows Shneiderman's [overview, zoom/filter, then details on demand](https://www.cs.umd.edu/users/ben/about.html):
+lead with a meaningful state, then expose evidence at the selected person or event.
+The existing night-table colours, Alegreya type, circles, faction letters and map
+are retained. `test/watching.test.mjs` covers truthful receipts and parity of watched
+and unwatched people/counters, plus daily/seasonal samples; `test/keeper.test.mjs`
+still checks that the worker can be made from text.
+
+**Validation completed 2026-12-16.** The focused central-runner check
+`node .github/checks.mjs --changed --jobs 1 --only "watching a world"` passed in
+64 seconds, including exact action-clock timestamps and watched/unwatched parity.
+Keeper/worker-text, inline scripts, front-door and address checks also passed.
+The broader changed-area run on 2026-12-15 was interrupted at Ric's request when
+parallel simulations made Apex lag; its terminated workers are not test failures
+and that run is not claimed green. CI keeps the broader model coverage. Local
+checks now use one worker. Desktop and 375 px phone previews covered inspection,
+story, paused controls, menu placement and overflow. The browser tool disallows
+file:// navigation, so direct-file launching was not browser-tested; the text-made
+worker and HTTP preview were verified. The seven-day pre-change parity and
+alternating speed measurements are in TODO's speed log.
+
 ### The People page, rebuilt (TODO 21b to 21g, 2026-11-25)
 
 Ric, 2026-11-24: "it needs a complete revamp this is a high quality simulater and the ui needs to
@@ -5559,7 +5619,7 @@ default world is calm for its first two years, and that is the world, not the pa
 
 ## Not done
 
-- The front door and `latest.js`, as above.
+- The front door already features People Sandbox; `latest.js` was refreshed on 2026-12-16.
 - A share card. `assets/og/build-og.py` draws them with Windows' own fonts, and this page was
   built in a cloud session that has none, so a card drawn there would not match the others. Add
   a row to that script's manifest and run it with `--tags` from the Windows machine.
