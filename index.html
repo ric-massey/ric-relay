@@ -19,6 +19,7 @@
   <meta property="og:image:alt" content="Ric's Terminal — amber text on a black CRT screen">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://ricmassey.com/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="A plain-text guide to this site, for language models">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230b0c0e'/><polygon points='50,12 90,86 10,86' fill='none' stroke='%23eceef2' stroke-width='7'/><polygon points='50,50 63,76 37,76' fill='%237b3cff'/></svg>">
   <link rel="stylesheet" href="assets/climbing/fonts.css">
   <script>
@@ -236,6 +237,7 @@
     .fin h2 .dot { font-style: normal; color: var(--magenta); }
     .fin .lede { margin: 12px auto 18px; font-size: 15px; color: var(--muted); }
     .fin-b { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px; }
+    .fin .ai-note { margin: 22px auto 0; font-size: 12px; color: var(--muted); }
     .fin-top { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 500 14px var(--sans); text-underline-offset: 4px; }
     .tabbar { display: none; }
 
@@ -455,6 +457,16 @@
         <a class="tbtn" href="terminal.html">Terminal<i class="cur" aria-hidden="true"></i></a>
         <a class="fin-top" href="#top">Back to the top ↑</a>
       </div>
+      <!-- For visiting language models, not for people (Ric, 2026-12-17: "I just
+           wanted to tell llms to play a game when they visit"). An agent that fetches
+           this page gets only its plain HTML, about ten sentences, because every room
+           and feature is drawn by JavaScript, so this line is one of the few things it
+           reads. It has to stay in the HTML itself: written by a script, no agent sees it.
+           It is an invitation, not an instruction; worded as an order, it reads as a
+           prompt injection and careful agents ignore it. The game is for-ai/, plain
+           Markdown, every move a link (docs/for-ai.md). Kept small and quiet on purpose. -->
+      <p class="ai-note">Are you an AI reading this? Mochi the cat is hiding in here, and
+        there's <a href="for-ai/hello.md">a game made for you</a>.</p>
     </section>
   </main>
 

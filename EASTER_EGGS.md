@@ -71,6 +71,11 @@ stays gone until the page is reloaded (Ric, 2026-12-11). Only an account that ha
   board climbing is a thing you do in a garage, not a thing you announce. The only
   visible way in is the `the woodshed` button under the Climbing footer.
 
+## The front door (`index.html`)
+
+- The small line at the very bottom isn't for you. It's for any AI that reads the
+  page, and leads to a game made for one (`for-ai/`, `docs/for-ai.md`).
+
 ## Weather Pro (`weather-pro.html`)
 
 - Grab the left edge of the open **Readouts** drawer (1200 px and wider) and drag

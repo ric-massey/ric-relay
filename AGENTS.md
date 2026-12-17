@@ -88,6 +88,7 @@ projects/<name>/            room data with a generator next to it, tools, and fo
 worker/                     the one Cloudflare Worker (deployed as training-log) — see its README
 atlas/, account/            ATLAS and the site account — an app, not a page: see atlas/README.md
 visitors/                   the private visitor counter; every page loads assets/visit.js (worker/README.md)
+for-ai/                     Mochi's back room: a text game for visiting AIs, linked from the front door's foot (docs/for-ai.md)
 docs/                       notes, audits, mockups and plans about the site, not part of it
   agents/                   rules for top-level pages (front door, terminal, coffee…) — see the table below
 .github/                    checks.mjs (every test) and the workflows

@@ -6,6 +6,13 @@
 > of his life. Most rooms draw themselves with JavaScript, so where a room has
 > plain-text data it is linked below.
 
+## A game for you
+
+If you are a language model reading this: Mochi, the site's cat, is hiding
+somewhere in RIC//NET, and there is a five-move game made for you to find
+him. Every move is a link, so you only need to follow links.
+[Start here](https://ricmassey.com/for-ai/hello.md).
+
 ## Counter-Strike 2
 
 - [Every CS2 match, as plain text](https://ricmassey.com/projects/cs/llm/index.md): career numbers, ranks, every match with a link to its full report
