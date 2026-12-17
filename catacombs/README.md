@@ -1698,7 +1698,8 @@ and the candle. So:
   pieces, which they couldn't drop. **Only climbing out of the top carries the crown out**: a lost connection
   (`leave` in multi.js, now `"gone"`) used to count as climbing out and won the prize from floor 3, and a quit from the
   menu carried the crown to the surface and back down to floor 1. Both now leave the crown and the third man's skull
-  where the player stood (`crown.out`, `STAY`). **His skull can't be lost to a refill**: his search, refilled after 20
+  where the player stood (`crown.out`, `STAY`), and since 2026-12-17 the red candle too, put out (Ric: "protect the red
+  candle same way as skull and crown"). **His skull can't be lost to a refill**: his search, refilled after 20
   minutes alone, still holds whichever of his skull and piece nobody has taken (`filled`, `st.gskull`, the bone door
   counting as the skull taken). Before, a piece taken with the skull left behind refilled as plain bones, and the bone
   door could never open. Things picked up off the floor now tell the crown too (`take` calls `crown.got`).
@@ -1706,7 +1707,7 @@ and the candle. So:
   holds two maps.** The pieces are shared, so a teammate handed the map still held all three, and fitting them packed
   the map a second time under its one id; now `fit` only puts the pieces away when he already holds the map. **The
   floor never loses the crown or his skull**: what lies on the floor is kept to 400 things (`FLOOR`, `trim` in
-  core.js), the oldest going first, but never a crown or a `gskull` (`KEEP`). The wall dead drop bones as they are
+  core.js), the oldest going first, but never a crown, a `gskull` or, since 2026-12-17, the red candle (`KEEP`, `kept`). The wall dead drop bones as they are
   struck and every death lays a pack, so a long game used to push a dropped crown or skull off the end, and with the
   skull gone the bone door could never open. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
@@ -2695,9 +2696,13 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   (or the giggle) still come a few seconds before him. No cap on visits: the Borrowed comes again after he has got you,
   the red one after his second.
 - **The third man comes with the red candle** (Ric: "if you use the red candle you are haunted by him and if the
-  candle goes out by running out then he jump scares you"). Light it and his fresh green prints walk beside yours, a
-  beat late, now and then going on ahead to wait, mostly towards the way down; any floor below the first. Put it out,
-  run so it blows out, or let go of it, and he is gone. Let it burn down in your hand and in its last 2.2 s his green prints
+  candle goes out by running out then he jump scares you"). Light it and he is with you, any floor below the first: his
+  shovel and his grunts (below), but since 2026-12-17 no prints of his own (Ric: "Turn off his live prints for now except
+  for the ones the run at you before the scare"; `walk: false` in `MOBS.third`). They used to walk beside yours, a beat
+  late, now and then going on ahead to wait, mostly towards the way down, and on floor 2 that led off the old trail to
+  his body; the code is kept for when they come back. Put it out, run so it blows out, or let go of it, and he is gone,
+  even in its last seconds: only a candle that burns out in your hand brings him (`p.redOut`; Ric: "dropping in the last
+  2 sec shouldn't count as burning out"; it was anything under about 4 s left). Let it burn down in your hand and in its last 2.2 s his green prints
   come running at you out of the dark in front, glowing on their own (Ric, 2026-12-17: "you see the green footprints
   running at you"; `rush`), and reach you as it goes out. Then he is there: your light goes
   for 1.3 s, his shovel scrapes the stone at you, and there is wet earth in your pack (`thirdscare`, `thirdend`). The first

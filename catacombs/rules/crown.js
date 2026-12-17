@@ -879,8 +879,10 @@
     /* Only climbing out of the top ("left") carries the crown out (2026-12-09). Quitting from the menu ("quit") and a
        connection lost ("gone", multi.js `leave`) lift a player out from wherever he stood: the crown and the third man's
        skull stay down there, where he was, for the rest of the team. A lost connection used to count as climbing out, and
-       won the prize from floor 3; a quit carried the crown to the surface and back down to an entrance on floor 1. */
-    const STAY = ["gskull", "crown"];
+       won the prize from floor 3; a quit carried the crown to the surface and back down to an entrance on floor 1. The red
+       candle stays too, put out (Ric, 2026-12-17: "protect the red candle same way as skull and crown"). */
+    const STAY = ["gskull", "crown"],
+      stays = t => STAY.includes(t.what) || !!t.red;
     function rejoined(p) {
       if (st.left.includes(p.id)) st.left = st.left.filter(i => i !== p.id);
     } // going in again: on the server after all
@@ -892,8 +894,10 @@
       if (how !== "left" && how !== "end") {
         const keep = [];
         for (const t of p.bag)
-          if (STAY.includes(t.what)) w.lay(p, t);
-          else keep.push(t);
+          if (stays(t)) {
+            if (t.lit) t.lit = false;
+            w.lay(p, t);
+          } else keep.push(t);
         p.bag = keep;
         return;
       }

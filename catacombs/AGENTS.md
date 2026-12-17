@@ -191,8 +191,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   **The wisp and the Court of Miracles are switched off** (`off`), kept for another prize's story; so are the group
   events. `p.director` stays as a record the cast writes in. The gap's dice are hashes (`die`), never `rnd()`.
 - **The third man comes with the red candle** (2026-12-16, Ric: "if you use the red candle you are haunted by him and if
-  the candle goes out by running out then he jump scares you"): green prints beside yours while it is lit, on any floor
-  below the first; put out, blown out or dropped, he is gone; burnt down in your hand, his prints run at you out of the dark in its last 2.2 s (`rush`, glowing on their own; Ric,
+  the candle goes out by running out then he jump scares you"): with you while it is lit, on any floor below the first, but
+  **laying no prints of his own** (Ric, 2026-12-17: "Turn off his live prints for now except for the ones the run at you
+  before the scare"; `walk: false` in `MOBS.third`); put out, blown out or dropped, he is gone, **dropped in its last
+  seconds included** (only `p.redOut`, a burn-out in the hand, counts; Ric: "dropping in the last 2 sec shouldn't count"); burnt down in your hand, his prints run at you out of the dark in its last 2.2 s (`rush`, glowing on their own; Ric,
   2026-12-17) and he is there (`thirdscare`: the
   dark, his shovel at you, wet earth in your pack). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
   change `closeups.js` first, then bake and copy). **The red candle
@@ -244,14 +246,17 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   inside the crypt, never knows the carrier or follows a floor, and lies back down once nobody is in it. Don't bring
   back `kingHunt`/`tickKing`. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
 - **Only climbing out of the top (`"left"`) carries the crown out** (2026-12-09): a quit or a lost connection
-  (`"gone"`) leaves the crown and the third man's skull where the player stood (`crown.out`). Otherwise disconnecting
+  (`"gone"`) leaves the crown, the third man's skull and the red candle where the player stood (`crown.out`). Otherwise disconnecting
   won the prize and a quit skipped the way out.
 - **A paper made by the rules keeps one id a game** (`st.gmap`, pieces from `st.found`): `w.pack` shares papers with
   everybody, so a fresh id each time multiplies everybody's copies. Teammates keep their shared pieces once the map is
   shared, so `fit` never packs a second map for somebody already holding it. His search refills with whatever of his skull and
   piece is still untaken (`filled`), never plain bones while the bone door needs the skull.
-- **The floor never loses a crown or the third man's skull** (2026-12-09): what lies on the floor is kept to 400 things,
-  oldest first, through `trim` in core.js (`FLOOR`, `KEEP`). Every new way of putting something on the floor calls `trim`,
+- **The floor never loses a crown, the third man's skull or the red candle** (2026-12-09; the candle 2026-12-17, Ric:
+  "protect the red candle same way as skull and crown"): what lies on the floor is kept to 400 things, oldest first,
+  through `trim` in core.js (`FLOOR`, `KEEP`, `kept`), and a quit or a lost connection leaves all three where the player
+  stood, the candle put out (`STAY`, `stays` in crown.js). A red candle left burning on the floor burns away: that is
+  how a team loses it (Ric: "That's how you mess up the game"). Every new way of putting something on the floor calls `trim`,
   never its own `shift`.
 - The crown is pixel art everywhere; keep it in the game's pixels. **Since 2026-12-11 it is Ric's ornate crown everywhere**
   (Ric: "The higher quality one is the one that should be used everywhere else"): `docs/mockups/catacombs/crown/ornate-front.png`

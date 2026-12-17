@@ -26,20 +26,20 @@ const run = (g, s, inp = () => ({}), hz = 120) => { const ev = []; for (let k = 
   while (p.bag.includes(c) && t < 400) { g.tick(1 / 20, {}); g.take(); t += 1 / 20; }
   ok(Math.abs(t - 180) < 2, `the chest's red candle burns ${t.toFixed(0)} s, three minutes (Ric)`); }
 
-/* ---- the third man: lit, he is with you; his prints a beat behind yours; a save in the middle ---- */
-{ const { g, p, M } = at(1, 1); redCandle(p, 0.8);
+/* ---- the third man: lit, he is with you, but lays no prints of his own while it burns (Ric, 2026-12-17: "Turn off his
+   live prints for now except for the ones the run at you before the scare"); a save in the middle ---- */
+{ const { g, p, M, MB: MB_ } = at(1, 1); redCandle(p, 0.8);
   g.tick(1 / 120, {}); g.take();
   ok(M.state.third.length === 1 && M.state.third[0].who === p.id, 'light the red candle and he comes');
-  let printed = false, late = true; const B = C.create(map, { game: 4 }); let saved = false, same = null;
+  let printed = false; const B = C.create(map, { game: 4 }); let saved = false, same = null;
   for (let k = 0; k < 120 * 60; k++) {
     g.tick(1 / 120, walk(k)); g.take();
     const m = M.state.third[0];
-    if (m && m.prints.some(f => f.t <= g.time)) printed = true;
-    if (m && m.prints.some(f => f.t > g.time + 1)) late = false;
-    if (!saved && m && m.prints.length > 4) { B.load(g.save()); saved = k; }
+    if (m && m.prints.length) printed = true;
+    if (!saved && m && k === 120 * 15) { B.load(g.save()); saved = k; }
     if (saved && k > saved && k < saved + 120 * 20) { B.tick(1 / 120, walk(k)); B.take(); if (k === saved + 120 * 20 - 1) same = B.save() === g.save(); }
   }
-  ok(printed && late, 'his fresh prints come beside yours, none more than a beat ahead of their moment');
+  ok(!printed && p.steps > 20 && !MB_.third.walk, `a minute walking with it lit (${p.steps} steps): no prints beside yours, none early, none on ahead`);
   ok(same === true, 'a save in the middle of his visit goes on exactly as the original for 20 s');
   p.bag.find(t => t.id === 'red1').lit = false; const ev = run(g, 1).map(e => e.type);
   ok(!M.state.third.length && !ev.includes('thirdscare') && !has(p, 'earth'), 'put it out and he is simply gone'); }
@@ -83,6 +83,13 @@ for (const L of [1, 2]) { const { g, p, M } = at(L, L === 1 ? 1 : 4, L === 1 ? 1
   ok(evs.some(e => e.type === 'closeup' && e.n === 55 && e.who === p.id) && p.faces.includes(55), 'his face, close up (55)');
   ok(ev.includes('thirdcomes') && ev.includes('thirdscare') && ev.includes('thirdend') && !M.state.third.length, `floor ${L + 1}: the candle burns out in your hand and he is there`);
   ok(has(p, 'earth') && p.dark > 0 && p.hp === 1 && !p.dead, 'your light gone a moment, wet earth in your pack, and he never hurts you'); }
+
+/* ---- dropped in its last seconds it has not burnt out in your hand: he is only gone (Ric, 2026-12-17: "dropping in the
+   last 2 sec shouldn't count as burning out") ---- */
+{ const { g, p, M } = at(1, 1); redCandle(p, 1.5 / 225); g.tick(1 / 120, {}); g.take(); run(g, .5);
+  ok(M.state.third.length === 1, 'he is there with a second of candle left');
+  g.putDown(p, 'red1'); const ev = run(g, 5).map(e => e.type);
+  ok(!M.state.third.length && !ev.includes('thirdscare') && !has(p, 'earth') && !(p.faces || []).includes(55) && !g.crown.state.noted, 'dropped in its last second: no scare, no earth, no note'); }
 
 /* ---- the wisp and the Court are off ---- */
 { const { g, p, M, MB } = at(1, 1);

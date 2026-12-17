@@ -446,10 +446,12 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   ok(count(r, 'piece') === 3 && count(r, 'gmap') === 0 && count(s, 'piece') === 0 && count(s, 'gmap') === 1, `three rounds of fitting and taking apart give the others one map and nothing more (${count(s, 'gmap')} maps, ${count(s, 'piece')} pieces)`);
   c6.fit(r); ok(r.bag.find(t => t.what === 'gmap').id === s.bag.find(t => t.what === 'gmap').id, 'the map is one paper, under one id');
   // quitting and a lost connection leave the crown and the skull where he stood
-  w6.goDown(s, w6.entrances[0].id); s.climb = 0; Object.assign(s, { level: 2 }); s.bag.push({ id: 'cr6', what: 'crown' }, { id: 'gs6', what: 'gskull' });
+  w6.goDown(s, w6.entrances[0].id); s.climb = 0; Object.assign(s, { level: 2 }); s.bag.push({ id: 'cr6', what: 'crown' }, { id: 'gs6', what: 'gskull' }, { id: 'rc6', what: 'candle', red: true, lit: true, left: .5 }); s.use = 'rc6';
   Multi6.leave(s);
   ok(s.out && !c6.state.won && !c6.state.alive.includes(s.id) && !s.bag.some(t => t.what === 'crown' || t.what === 'gskull'), 'a lost connection does not win the crown or carry it out');
   ok(['crown', 'gskull'].every(k => JSON.parse(w6.save()).dropped.some(d => d.what === k && d.level === 2)), 'the crown and the skull lie on floor 3 where he was');
+  { const rc = JSON.parse(w6.save()).dropped.find(d => d.thing && d.thing.red);
+    ok(rc && rc.level === 2 && !rc.thing.lit && rc.thing.left === .5 && !s.bag.some(t => t.red), 'and the red candle too, put out, with what it had left (Ric, 2026-12-17: "protect the red candle same way as skull and crown")'); }
   w6.goDown(r, w6.entrances[0].id); r.climb = 0; Object.assign(r, { level: 2 }); r.bag.push({ id: 'cr7', what: 'crown' });
   Multi6.up(r, 'quit'); ok(r.out && !c6.state.won && !r.bag.some(t => t.what === 'crown'), 'a quit from the menu leaves the crown down there too');
   // his piece taken and his skull left: a refill still holds the skull, and never a second piece
@@ -463,7 +465,7 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   Object.assign(r, { out: false, dead: 0, level: 2, into: null, climb: 0 });
   for (let n = 0; n < 450; n++) { r.bag.push({ id: 'bn' + n, what: 'bone' }); w6.putDown(r, 'bn' + n); }
   const floor6 = JSON.parse(w6.save()).dropped;
-  ok(floor6.length <= 400 && ['crown', 'gskull'].every(k => floor6.some(d => d.what === k)), `450 bones later the crown and the skull still lie there (${floor6.length} things on the floor)`); }
+  ok(floor6.length <= 400 && ['crown', 'gskull'].every(k => floor6.some(d => d.what === k)) && floor6.some(d => d.thing && d.thing.red), `450 bones later the crown, the skull and the red candle still lie there (${floor6.length} things on the floor)`); }
 
 // Found by the second search: the pieces are shared, so a teammate handed the map still held all three, and fitting them
 // gave him a second map under the same id

@@ -315,7 +315,10 @@
       late: 0.17,
       off: 6, // the Court's, and `extra` one set too many's (both off since 2026-12-16; an old save may still hold one)
       extra: [60, 90],
-      burnt: 0.02, // share of the red candle left at the last look under which it went out by burning down (about 4 s)
+      /* His prints beside yours, the early trail and the prints going on ahead are off for now (Ric, 2026-12-17: "Turn off
+         his live prints for now except for the ones the run at you before the scare"): on floor 2 they led off the old
+         trail to the chest's man. Only `rush` lays prints. */
+      walk: false,
       /* His ending (Ric, 2026-12-17: "make it so his prints are apearing like they are running at you then it does the
          jump scare ... right as the candle goes out so you see the green footprints running at you"): in the red candle's
          last `secs` s, his prints come running at you from `from` m in front, one every `stride` m, glowing on their own
@@ -4203,8 +4206,9 @@
         if (!red) {
           // burnt down to nothing in your hand (core.js takes a burnt candle out of the pack): he is there. Put out,
           // blown out or let go of, he is simply gone
-          const c = m.cid && p.bag.find(x => x.id === m.cid);
-          if (!c && m.left < K.burnt) {
+          // only a candle that burnt out in the hand (core.js `p.redOut`); dropped near the end it is only gone
+          // (Ric, 2026-12-17: "dropping in the last 2 sec shouldn't count as burning out")
+          if (m.cid && p.redOut === m.cid) {
             p.dark = w.now() + MOBS.borrowed.blind; // your light gone a moment, as the Borrowed's is
             events.push({ type: "thirdscare", who: p.id, level: p.level, x: p.x, y: p.y });
             closeup(p, 55); // his face, the first time; after that the dark and the scrape (Ric: "a full screen draw up for him")
@@ -4252,8 +4256,8 @@
         m.wy = p.y + Math.sin(a) * (r + 0.3);
         if (!m.red) {
           events.push({ type: "thirdhush", who: p.id });
-          // `early`: the prints are already there when you light it, a trail coming up behind you to where you stand
-          if (m.vary.includes("early") && !m.early) {
+          // `early` (off with `walk`): the prints already there when you light it, coming up behind you to where you stand
+          if (K.walk && m.vary.includes("early") && !m.early) {
             m.early = true;
             const h = p.look + Math.PI;
             for (let k = 6; k >= 1; k--) {
@@ -4275,10 +4279,12 @@
         // beside yours, in step, a beat late (Blanke's delay): one fresh print for each of your steps
         if ((p.steps || 0) !== m.n) {
           m.n = p.steps || 0;
-          const h = heading(p),
-            s = ++m.k % 2 ? 1 : -1,
-            o = h + (Math.PI / 2) * m.side;
-          lay(m, p.x + Math.cos(o) * (0.38 + s * 0.09), p.y + Math.sin(o) * (0.38 + s * 0.09), h, s, t + K.late, 90);
+          if (K.walk) {
+            const h = heading(p),
+              s = ++m.k % 2 ? 1 : -1,
+              o = h + (Math.PI / 2) * m.side;
+            lay(m, p.x + Math.cos(o) * (0.38 + s * 0.09), p.y + Math.sin(o) * (0.38 + s * 0.09), h, s, t + K.late, 90);
+          }
         }
         // his shovel in the wall beside you every minute, a grunt every 40 s, counted from when it was lit
         if (m.digAt == null) m.digAt = t + K.dig;
@@ -4294,7 +4300,7 @@
         // sometimes they go on ahead a few metres and wait: mostly towards the way down, sometimes not (Ric: "Sometimes wrong")
         if (t > m.ahead) {
           m.ahead = t + span(K.ahead);
-          ahead(m, p);
+          if (K.walk) ahead(m, p);
         }
       }
     }

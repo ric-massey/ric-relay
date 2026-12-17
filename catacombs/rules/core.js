@@ -2325,12 +2325,14 @@
     // what can be found by searching: the swung weapons, not the bat (only ever traded) and never a gun (TODO.md, 1)
     /* What lies on the floor is kept to `FLOOR` things, the oldest going first, but never the crown or the third man's
        skull (2026-12-09): the wall dead drop bones as they are struck and every death lays a pack, so a long game pushed a
-       dropped crown or skull off the end, and with the skull gone the bone door could never open. */
+       dropped crown or skull off the end, and with the skull gone the bone door could never open. The red candle is kept
+       the same way (Ric, 2026-12-17: "protect the red candle same way as skull and crown"): without it nobody finds him. */
     const FLOOR = 400,
-      KEEP = ["crown", "gskull"];
+      KEEP = ["crown", "gskull"],
+      kept = d => KEEP.includes(d.what) || !!(d.thing && d.thing.red);
     function trim() {
       while (dropped.length > FLOOR) {
-        const k = dropped.findIndex(d => !KEEP.includes(d.what));
+        const k = dropped.findIndex(d => !kept(d));
         if (k < 0) break;
         dropped.splice(k, 1);
       }
@@ -2913,6 +2915,7 @@
             if (t.what === "candle") {
               p.bag.splice(p.bag.indexOf(t), 1);
               p.use = null;
+              if (t.red) p.redOut = t.id; // burnt out in the hand: the third man's moment (mobs.js `tickThird`)
             }
             events.push({ type: "burnt", who: p.id, what: t.what });
           }
