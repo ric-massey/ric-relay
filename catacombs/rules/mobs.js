@@ -382,6 +382,9 @@
       vanish: 0.25,
       flicker: 2,
       rush: { from: 6, speed: 4.5, after: 6 },
+      // "Don't go in there" (2026-12-16): said only within `near` m of the open bone door, outside the crypt, facing it
+      // (or within `close` m whichever way you face)
+      crypt: { near: 15, close: 4 },
       creep: 0.1,
       dark: 0.3,
       got: 0.8,
@@ -5182,6 +5185,17 @@
       m.path = [];
       m.keep = Math.max(m.keep, d);
     }
+    // just outside the crypt: the first point back along the way in from the bone door that is not in it (the door itself is)
+    function cryptMouth() {
+      const d = crownAt(2, 4);
+      if (!d || !d.B || !w.inCrypt) return null;
+      for (let k = 0; k <= 6; k += 0.25) {
+        const x = d.x - d.B.nx * k,
+          y = d.y - d.B.ny * k;
+        if (!w.inCrypt(2, x, y)) return { x, y };
+      }
+      return null;
+    }
     function tickBorrowed(dt) {
       const K = MOBS.borrowed;
       for (const m of state.borrowed.slice()) {
@@ -5204,6 +5218,34 @@
           events.push({ type: "borrowedfollows", who: p.id, level: m.level });
         }
         const l = w.levels[m.level];
+        /* He does not go into the crypt (Ric, 2026-12-16: "he doesnt follow them in there right?"). While you are in it his
+           visit waits outside: his clocks stop, a run of steps at you stops where it is, and he stands where he was. If he
+           was already over the threshold behind you, he is put back just outside it, out of sight a moment. */
+        if (w.inCrypt && w.inCrypt(p.level, p.x, p.y)) {
+          if (!m.waiting) {
+            m.waiting = true;
+            if (m.ghost) {
+              m.ghost = null;
+              m.gone = w.now() + K.rush.after;
+            }
+            const out = w.inCrypt(m.level, m.x, m.y) && cryptMouth();
+            if (out) {
+              m.x = out.x;
+              m.y = out.y;
+              m.path = [];
+              m.gone = Math.max(m.gone || 0, w.now() + K.through);
+            }
+          }
+          m.until += dt;
+          m.prank += dt;
+          m.busy += dt;
+          if (m.gone > w.now() && m.gone < w.now() + 1e5) m.gone += dt;
+          m.speed = 0;
+          m.lit = false;
+          m.backing = false;
+          continue;
+        }
+        m.waiting = false;
         // a friend walks through him: he is gone (Ric, 2026-12-05)
         // a friend walks through him: he is gone from your sight a moment, and goes on haunting you (Ric, 2026-12-05: "he still
         // haunts you just disappears from your screen for a moment")
@@ -5216,12 +5258,21 @@
           m.gone = w.now() + K.through;
           events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level });
         }
-        /* Two things he says (Ric, 2026-12-16). The crypt opened while he is on you: before you go in, running steps come
-           at you and he whispers "Don't go in there" (`call` on the run, said where they reach you). Near a way up to the
+        /* Two things he says (Ric, 2026-12-16). The crypt is open and you come up to it with him on you: before you go in,
+           running steps come at you from behind and he whispers "Don't go in there" (`call` on the run, said where they
+           reach you), once a visit. Only within `crypt.near` m of the bone door, outside, facing it (2026-12-16, Ric: "the
+           borrowed says the dont go in there in a right spot right?"; it was anywhere on floor 3 the moment the door opened).
+           Step in before the steps reach you and they stop, unsaid. Near a way up to the
            first floor, where you would be rid of him: he does not come, he yells "Don't leave me" from far off, once a
            visit. Both are sounds only (sounds.js `borrowedcall`). */
         const st = w.crown && w.crown() && w.crown().state;
-        if (st && st.door && st.doorAt > m.born && !m.crypt && p.level === 2 && !m.ghost) {
+        const door = st && st.door && p.level === 2 && !m.crypt && !m.ghost && crownAt(2, 4),
+          dd = door ? Math.hypot(door.x - p.x, door.y - p.y) : Infinity;
+        if (
+          door &&
+          dd < K.crypt.near &&
+          (dd < K.crypt.close || Math.cos(Math.atan2(door.y - p.y, door.x - p.x) - (p.look || 0)) > 0.5)
+        ) {
           m.crypt = true;
           const at = further(p, p.look + Math.PI, [8, 14]) || [m.x, m.y];
           m.ghost = { x: at[0], y: at[1], gait: 0, call: "crypt" };

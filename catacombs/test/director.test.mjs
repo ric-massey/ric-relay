@@ -74,11 +74,38 @@ for (const L of [1, 2]) { const { g, p, M } = at(L, L === 1 ? 1 : 4, L === 1 ? 1
   M.state.reds.length = 0; run(g, .5);
   ok(p.haunt.red - g.time >= 590, 'and the next is 10 to 15 minutes after'); }
 
-/* ---- the Borrowed's lines: "Don't go in there" when the crypt opens, "Don't leave me" by a way up ---- */
-{ const { g, p, M } = at(2, 4, 8); M.state.borrowed.length = 0; M.state.borrowed.push({ who: p.id, level: 2, x: p.x - 6, y: p.y, keep: 6, born: g.time - 60, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 });
-  const st = g.crown.state; st.door = true; st.doorAt = g.time;
-  const ev = run(g, 6);
-  ok(ev.some(e => e.type === 'borrowedcall' && e.what === 'crypt' && e.who === p.id), 'the crypt opens: running steps reach you, and "Don\'t go in there"'); }
+/* ---- the Borrowed's lines: "Don't go in there" by the open crypt, "Don't leave me" by a way up ---- */
+// Ric, 2026-12-16: "the borrowed says the dont go in there in a right spot right? and he doesnt follow them in there right?"
+const haunt = (g, p, M, dx = -6) => { M.state.borrowed.length = 0; const m = { who: p.id, level: p.level, x: p.x + dx, y: p.y, keep: 6, born: g.time - 60, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 }; M.state.borrowed.push(m); return m; };
+const said = ev => ev.filter(e => e.type === 'borrowedcall' && e.what === 'crypt');
+const cryptOf = g => { const f3 = g.levels[2].Q.crown().find(c => c.n === 3), d = g.levels[2].Q.crown().find(c => c.n === 4); g.crown.state.door = true; g.crown.state.doorAt = g.time; if (g.levels[2].gate) g.levels[2].gate('crypt', true); return { f3, d }; };
+const face = (p, d, away) => { p.look = Math.atan2(d.y - p.y, d.x - p.x) + (away ? Math.PI : 0); };
+{ const { g, p, M } = at(2, 4, 8); const { d } = cryptOf(g); haunt(g, p, M); face(p, d);
+  const ev = run(g, 6, () => ({ look: p.look }));
+  ok(said(ev).length === 1 && said(ev)[0].who === p.id, 'by the open crypt, facing it: running steps reach you, and "Don\'t go in there", once'); }
+{ const { g, p, M } = at(2, 4, 8); const { d } = cryptOf(g); haunt(g, p, M); face(p, d, true);
+  let ev = run(g, 3, () => ({ look: p.look }));
+  ok(!said(ev).length, 'by the crypt but facing away from it: nothing');
+  face(p, d); ev = run(g, 6, () => ({ look: p.look }));
+  ok(said(ev).length === 1, 'turn to it: then he says it'); }
+{ const { g, p, M } = at(2, 4, 2.5); const { d } = cryptOf(g); haunt(g, p, M); face(p, d, true);
+  ok(Math.hypot(d.x - p.x, d.y - p.y) < 4, 'standing at the bone door');
+  ok(said(run(g, 6, () => ({ look: p.look }))).length === 1, 'right at the door he says it whichever way you face'); }
+{ const { g, p, M } = at(2, 4, 24); const { d } = cryptOf(g); haunt(g, p, M); face(p, d);
+  ok(Math.hypot(d.x - p.x, d.y - p.y) > 15 && !said(run(g, 6, () => ({ look: p.look }))).length, 'far off on floor 3 when the crypt opens: nothing (it was said anywhere on the floor)'); }
+{ const { g, p, M } = at(2, 4, 8); const { f3, d } = cryptOf(g); const m = haunt(g, p, M); face(p, d);
+  run(g, 0.3, () => ({ look: p.look })); ok(m.ghost && m.ghost.call === 'crypt', 'his running steps have started');
+  Object.assign(p, { x: f3.crypt.x, y: f3.crypt.y }); ok(g.crown.inCrypt(2, p.x, p.y), 'and you step into the crypt before they reach you');
+  ok(!said(run(g, 6)).length && !m.ghost, 'they stop, unsaid'); }
+{ const { g, p, M } = at(2, 4, 8); const { f3, d } = cryptOf(g); const m = haunt(g, p, M); m.crypt = true;
+  Object.assign(p, { x: f3.crypt.x, y: f3.crypt.y }); Object.assign(m, { x: f3.crypt.x - 1.5, y: f3.crypt.y });
+  ok(g.crown.inCrypt(2, m.x, m.y), 'he was over the threshold behind you');
+  const until = m.until; run(g, 30);
+  ok(M.state.borrowed.includes(m) && !g.crown.inCrypt(2, m.x, m.y) && Math.hypot(m.x - d.x, m.y - d.y) < 2, 'he does not go in: he is put back just outside the bone door');
+  ok(Math.abs(m.until - until - 30) < .1, 'and his visit waits for you, outside (30 s in, 30 s added)');
+  const x = m.x, y = m.y; run(g, 10); ok(m.x === x && m.y === y, 'he stays there while you are in');
+  Object.assign(p, { x: d.x - d.B.nx * 3, y: d.y - d.B.ny * 3 }); ok(!g.crown.inCrypt(2, p.x, p.y), 'you come back out');
+  run(g, 1); ok(!m.waiting && M.state.borrowed.includes(m), 'come out and he is with you again'); }
 { const { g, p, M } = at(1, 1); const l = g.levels[1]; let well = null;
   for (let x = -100; x < 450 && !well; x += 40) for (let y = -100; y < 400 && !well; y += 40) for (const o of l.around(x, y, 40)) if (o.kind === 'well' && o.to === 0) { well = o; break; }
   let spot = null; for (let r = 2; r < 8 && !spot; r += .5) for (let a = 0; a < 6.28; a += .3) if (l.dist(well.x + Math.cos(a) * r, well.y + Math.sin(a) * r) > .6) { spot = [well.x + Math.cos(a) * r, well.y + Math.sin(a) * r]; break; }

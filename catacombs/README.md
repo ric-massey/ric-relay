@@ -2669,7 +2669,12 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   kept for another prize's story; the group events (one set too many, the lookout) went with the director. The Cata
   Guide drops their pages, as for anybody switched off.
 - **The Borrowed's lines** (Ric): "I'm behind you" instead of "I got you", and his note says it; "Don't go in there",
-  whispered as running steps reach you when the crypt opens while he is on you; "Don't leave me", yelled from about 22 m
+  whispered as running steps reach you, once a visit, when he is on you and you come up to the open crypt: within 15 m of
+  the bone door, outside it, facing it (or within 4 m whichever way you face). Step in before the steps reach you and
+  they stop, unsaid. (It was anywhere on floor 3 the moment the door opened, until Ric asked "the borrowed says the dont
+  go in there in a right spot right?".) **He never goes into the crypt** (Ric: "he doesnt follow them in there right?"):
+  while you are in it his visit waits outside, its clock stopped, and if he was over the threshold behind you he is put
+  back just outside the bone door; "Don't leave me", yelled from about 22 m
   off, not coming, when you are within 12 m of a way up to floor 1, once a visit (`borrowedcall`). Three takes of each
   were made the same day (docs/AI-SOUND-BRIEF.md, batch K; `borrowed-behind`, `borrowed-crypt`, `borrowed-leave`) and
   play at random; "I got you" (`borrowed-got`) stays only in the listening room.
