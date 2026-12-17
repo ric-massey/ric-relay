@@ -2658,8 +2658,10 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   candle goes out by running out then he jump scares you"). Light it and his fresh green prints walk beside yours, a
   beat late, now and then going on ahead to wait, mostly towards the way down; any floor below the first. Put it out,
   run so it blows out, or let go of it, and he is gone. Let it burn down in your hand and he is there: your light goes
-  for 1.3 s, his shovel scrapes the stone at you, and there is wet earth in your pack (`thirdscare`, `thirdend`). **His
-  full-screen close-up is to be drawn** (Ric: "we will need a full screen draw up for him"): a mockup first. No more
+  for 1.3 s, his shovel scrapes the stone at you, and there is wet earth in your pack (`thirdscare`, `thirdend`). The first
+  time, his full-screen close-up comes with it (Ric: "we will need a full screen draw up for him"): close-up 55 in
+  `docs/mockups/catacombs/characters.html`, the earth-faced gravedigger under a slouch hat, his mouth packed with earth,
+  his shovel raised, drawn 2026-12-16 and waiting on Ric's look; after that the dark and the scrape. No more
   digging in the wall, no signs on his ground, no ending on a timer.
 - **The red candle burns 3 minutes** (Ric: "the red candle lasts 3 min"; `RULES.redBurn` 225, so the chest's 0.8 lasts
   180 s). It was 12.
@@ -2668,9 +2670,9 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   Guide drops their pages, as for anybody switched off.
 - **The Borrowed's lines** (Ric): "I'm behind you" instead of "I got you", and his note says it; "Don't go in there",
   whispered as running steps reach you when the crypt opens while he is on you; "Don't leave me", yelled from about 22 m
-  off, not coming, when you are within 12 m of a way up to floor 1, once a visit (`borrowedcall`). **The takes are still to
-  be made** (docs/AI-SOUND-BRIEF.md, batch K, on the Mac with ElevenLabs): until then the old "I got you" plays where he
-  reaches you, and the two new lines are silent.
+  off, not coming, when you are within 12 m of a way up to floor 1, once a visit (`borrowedcall`). Three takes of each
+  were made the same day (docs/AI-SOUND-BRIEF.md, batch K; `borrowed-behind`, `borrowed-crypt`, `borrowed-leave`) and
+  play at random; "I got you" (`borrowed-got`) stays only in the listening room.
 - What the section below calls the director's pacing (quiet, build, intensity, signs, send-aways, `test/director.mjs`)
   is gone. Its dice (`die`) and `p.director`, as a record of endings, stay.
 

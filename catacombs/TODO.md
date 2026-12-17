@@ -21,12 +21,14 @@ of a pivot the mobs are made for specific prizes". Built the same day: README, "
 - [x] **The wisp and the Court of Miracles are switched off** ("Switch both off").
 - [x] **The third man comes with the red candle**, and if it burns down in your hand he is there ("if the candle goes out
   by running out then he jump scares you"). **The red candle lasts 3 minutes.**
-- [ ] **Ask: the third man's full-screen close-up** (Ric: "we will need a full screen draw up for him"): a mockup first,
-  in the characters' close-ups (`docs/mockups/catacombs/characters.html`), then `make-closeups.mjs`. Until then the scare
-  is the dark and his shovel.
+- [ ] **Ric to look at: the third man's full-screen close-up** (Ric: "we will need a full screen draw up for him"). Drawn
+  2026-12-16 as close-up 55 in `docs/mockups/catacombs/characters.html` (his card, "Play the close-up") and in the game
+  the first time the red candle burns down in your hand. Say what to change; it is changed in `closeups.js` first, then
+  baked (`bake-characters.py --only 55`, which now runs on the Mac with Chrome) and copied (`make-closeups.mjs`).
 - [x] **The Borrowed's lines are wired**: "I'm behind you" (his note says it), "Don't go in there" at the crypt, "Don't
   leave me" by a way up.
-- [ ] **Their takes**: docs/AI-SOUND-BRIEF.md, batch K, on the Mac with ElevenLabs. Until then the old "I got you" plays.
+- [x] **Their takes**: made 2026-12-16, three of each, playing at random (docs/AI-SOUND-BRIEF.md, batch K). Ric: listen
+  in the listening room and say which to drop.
 - [ ] **Ask: the pivot.** Which prize each monster belongs to (docs/CAST-AND-FEAR.md, "A first sort of the cast by story"),
   which stay everywhere, and whether another prize's monsters wait in their places before that prize is built.
 

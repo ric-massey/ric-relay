@@ -185,7 +185,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The third man comes with the red candle** (2026-12-16, Ric: "if you use the red candle you are haunted by him and if
   the candle goes out by running out then he jump scares you"): green prints beside yours while it is lit, on any floor
   below the first; put out, blown out or dropped, he is gone; burnt down in your hand, he is there (`thirdscare`: the
-  dark, his shovel at you, wet earth in your pack). **His close-up waits on a mockup** Ric approves. **The red candle
+  dark, his shovel at you, wet earth in your pack). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
+  change `closeups.js` first, then bake and copy). **The red candle
   burns 3 minutes** (`RULES.redBurn`).
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early

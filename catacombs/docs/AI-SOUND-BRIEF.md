@@ -301,7 +301,7 @@ words (rule 8). The hand and the face are pictures first: their sounds start on 
 | `red-face-pass` | 1.5 s, 3 takes | Something small crouched behind an open canvas backpack darting past it from one side to the other: a quick scuff of bare feet and knees on gritty stone, a brush of skin against the canvas, and one held breath let out through the nose through a smile, like a giggle kept in, then small bare feet running off fast. Very close, dry and intimate. No words, no music, no room echo. | his face sliding past behind your pack, the second visit (Ric's idea) |
 | `red-tooth` | 1 s, 2 takes | A single small milk tooth dropped into a canvas backpack and clicking once against a tin inside, a tiny hard bony tick, with the faintest rustle of fabric. Very close and quiet. No voice, no music. | the tooth found in your pack |
 
-## Batch K: the Borrowed's three lines (asked for 2026-12-16, not made yet)
+## Batch K: the Borrowed's three lines (asked for and made 2026-12-16)
 
 Ric: "if he is haunting you and you open the crypt before you go in you hear running footsteps and his whispering
 'dont go in there' / when you get close to exits he doesnt run up he yells from far away - 'Dont leave me' / instead of
@@ -316,8 +316,9 @@ checked back with speech-to-text, as `borrowed-got` was.
 | `borrowed-crypt` | "Don't go in there." | a whisper, urgent and breathless after a run, close; plays as his running steps reach you by the open crypt (`borrowedcall` crypt) |
 | `borrowed-leave` | "Don't leave me." | yelled from far off down a tunnel, raw and pleading, not menacing; dry, the game adds the distance (`borrowedcall` leave) |
 
-`borrowed-crypt` and `borrowed-leave` are already wired in `sounds.js` and play nothing until their files exist.
-`borrowed-behind` needs `igotyou` in `sounds.js` switched from `borrowed-got` to it once a take is picked.
+Made the same day: three takes of each in the voice saved as "Catacombs - The Borrowed" (its prompts and tags are in
+sounds/CREDITS.md), all three in play at random (`GENERATED` in `sounds.js`); `igotyou` plays `borrowed-behind` now.
+Ric said to finish it, so they went in rather than waiting as candidates; drop a take he doesn't like from that list.
 
 ## Batch H (only if Ric asks): music for leaving
 

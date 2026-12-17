@@ -4127,7 +4127,7 @@
        then he jump scares you". Light the red candle and he is with you: fresh green prints beside yours, in step, a beat
        late, and now and then going on ahead to wait (mostly towards the way down, the way he was going). Put it out, drop
        it, or run so it blows out, and he is gone. Let it burn down to nothing in your hand and he is there in the dark
-       (`thirdscare`, his close-up when it is drawn), and a handful of wet earth is in your pack. He never hurts you. Any
+       (`thirdscare`, his close-up 55 the first time), and a handful of wet earth is in your pack. He never hurts you. Any
        floor below the first: the candle goes where you go. ---- */
     function third(p) {
       if (state.third.some(m => m.who === p.id) || p.level < 1) return false;
@@ -4192,6 +4192,7 @@
           if (!c && m.left < K.burnt) {
             p.dark = w.now() + MOBS.borrowed.blind; // your light gone a moment, as the Borrowed's is
             events.push({ type: "thirdscare", who: p.id, level: p.level, x: p.x, y: p.y });
+            closeup(p, 55); // his face, the first time; after that the dark and the scrape (Ric: "a full screen draw up for him")
             endThird(m, true);
           } else endThird(m, false);
           continue;

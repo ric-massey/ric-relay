@@ -372,6 +372,20 @@ rough and cracked like a throat full of grit and dust, slow and breathy, speakin
 hushed, menacing, almost-whisper. Sinister and quietly pleased with itself, a man who has been following someone in the
 dark for a long time. Dry, intimate, no reverb, no theatrical villain growl, no accent.
 
+### The Borrowed's three lines, batch K (2026-12-16)
+
+`borrowed-behind-1` to `-3.wav` ("I'm behind you", replacing "I got you" where he reaches you), `borrowed-crypt-1` to
+`-3.wav` ("Don't go in there", whispered by the open crypt) and `borrowed-leave-1` to `-3.wav` ("Don't leave me", yelled
+from far off by a way up), for docs/AI-SOUND-BRIEF.md's batch K. The 2026-12-05 voice was never saved to the account, so
+it was designed again from the same description with Voice Design (`text_to_voice`) and the first preview saved as
+"Catacombs - The Borrowed" (voice id `rLiM5Pom5ftzqlP8eDZR`), so later lines can match it. Each take was spoken by that
+voice with Eleven v3 (`text_to_speech`), led by an audio tag for the delivery: `[slowly, pleased]`, `[whispers]`,
+`[menacing, close]`; `[breathing heavily] [whispers urgently]`, `[panting] [whispers]`, `[out of breath] [whispering]`;
+`[shouting, desperate]`, `[yelling, pleading]`, `[screaming, raw]`. Trimmed to the voice, made mono 22.05 kHz, levelled
+to -16 LUFS, faded in 10 ms and out 60 ms; every take's words checked back with speech-to-text. The game plays the three
+of each at random. The source MP3s and the three voice previews are kept, uncommitted, in
+`sound-sources/files/elevenlabs/borrowed/k/`.
+
 ### HORROR-2: the third man and the Court of Miracles (2026-12-06)
 
 docs/AI-SOUND-BRIEF.md's batch I, for docs/HORROR-2.md (Ric: "good sound which will need to be generated"). The same

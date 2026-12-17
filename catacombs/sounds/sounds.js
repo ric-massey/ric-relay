@@ -353,6 +353,10 @@
     "red-hand-gone": 1
   }))
     GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  /* The Borrowed's three lines of 2026-12-16 (AI-SOUND-BRIEF.md, batch K): three takes each, played at random, in the
+     voice "Catacombs - The Borrowed" saved to the ElevenLabs account that day. Drop a take Ric doesn't like from here. */
+  for (const cue of ["borrowed-behind", "borrowed-crypt", "borrowed-leave"])
+    GENERATED[cue] = [1, 2, 3].map(n => `generated/${cue}-${n}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -466,9 +470,9 @@
     gain: 0.55,
     about: "The Borrowed whispering: barely there far off, at your ear when he reaches you (sound-scene.js)."
   });
-  /* The Borrowed's two lines of 2026-12-16 (Ric): "Don't go in there", whispered as his running steps reach you when the
-     crypt has opened, and "Don't leave me", yelled from far off near a way up to the first floor. Waiting on their takes
-     (docs/AI-SOUND-BRIEF.md, batch K): with no file, `play` plays nothing. */
+  /* The Borrowed's lines of 2026-12-16 (Ric): "Don't go in there", whispered as his running steps reach you when the
+     crypt has opened, and "Don't leave me", yelled from far off near a way up to the first floor
+     (docs/AI-SOUND-BRIEF.md, batch K). */
   configure("borrowed-crypt", {
     own: true,
     far: 8,
@@ -481,6 +485,15 @@
     gain: 1,
     about: 'The Borrowed yelling "Don\'t leave me" from far off, near a way up to the first floor.'
   });
+  configure("borrowed-behind", {
+    own: true,
+    critical: true,
+    far: 8,
+    gain: 0.9,
+    tail: true,
+    about: 'The Borrowed reaching you: a deep, gravelly man\'s voice, close, saying "I\'m behind you".'
+  });
+  // "I got you", his line until 2026-12-16 (Ric: "instead of i got you he should say - I'm behind you"); kept to hear
   configure("borrowed-got", {
     own: true,
     critical: true,
@@ -1107,14 +1120,14 @@
       const p = listener(),
         cue = CUES[e.name] || {};
       if (!p) return;
-      // "I got you", then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
+      // "I'm behind you" (it was "I got you" until 2026-12-16), then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
       if (e.type === "borrowedcall") {
         if (e.who === p.id) play(e.what === "crypt" ? "borrowed-crypt" : "borrowed-leave", e.x, e.y, e.level);
         return;
       }
       if (e.type === "igotyou") {
         if (e.who !== p.id) return;
-        play("borrowed-got", p.x, p.y, p.level);
+        play("borrowed-behind", p.x, p.y, p.level);
         const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms);
         at(1500, "pack-open", 0.8);
         at(2100, "paper-fold", 0.9);
@@ -1164,7 +1177,7 @@
           if (mine) play("tm-scrape", e.x, e.y, e.level);
           return;
         }
-        // the red candle burnt down in your hand: his shovel on the stone right at you (his close-up waits on its drawing)
+        // the red candle burnt down in your hand: his shovel on the stone right at you, under his close-up (55) the first time
         if (e.type === "thirdscare") {
           if (mine) play("tm-scrape", p.x, p.y, p.level, 1.6);
           return;

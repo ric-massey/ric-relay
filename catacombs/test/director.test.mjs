@@ -46,7 +46,8 @@ const run = (g, s, inp = () => ({}), hz = 120) => { const ev = []; for (let k = 
 
 /* ---- let it burn down in your hand: he is there, the dark, the earth; on floor 3 too ---- */
 for (const L of [1, 2]) { const { g, p, M } = at(L, L === 1 ? 1 : 4, L === 1 ? 1 : 8); redCandle(p, 0.03);
-  const ev = run(g, 10).map(e => e.type);
+  const evs = run(g, 10), ev = evs.map(e => e.type);
+  ok(evs.some(e => e.type === 'closeup' && e.n === 55 && e.who === p.id) && p.faces.includes(55), 'his face, close up (55)');
   ok(ev.includes('thirdcomes') && ev.includes('thirdscare') && ev.includes('thirdend') && !M.state.third.length, `floor ${L + 1}: the candle burns out in your hand and he is there`);
   ok(has(p, 'earth') && p.dark > 0 && p.hp === 1 && !p.dead, 'your light gone a moment, wet earth in your pack, and he never hurts you'); }
 
