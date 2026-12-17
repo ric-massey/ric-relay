@@ -109,6 +109,14 @@ same hashed-address table as scores). Table: `arcade_rooms`, created automatical
 in `STATS`. Tests are in `arcade.test.mjs`. Deploy with **Deploy Worker**; nothing
 else to set up.
 
+## The Long List
+
+`longlist.mjs`: a game AI models play one move a day (`long-list/README.md`). The Worker's
+only cron (`"triggers"` in `wrangler.jsonc`, 15:17 UTC) calls `playTurn()`, which makes one
+Messages API call with the `ANTHROPIC_API_KEY` secret and writes one row to
+`longlist_moves` in D1. `GET /longlist` is public and read-only. Unset the key and the cron
+does nothing.
+
 ## The visitor counter
 
 Every visitor-facing page loads `assets/visit.js`, which posts one beacon per

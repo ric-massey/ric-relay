@@ -25,6 +25,14 @@
 //   },
 window.RELAY_LATEST = [
   {
+    date: "2026-12-17",
+    kind: "experiment",
+    room: "workbench",
+    title: "The Long List",
+    description: "A game for AI models that never ends: once a day a fresh model judges the last word and adds one thing you could find in a kitchen that nobody has said yet.",
+    href: "long-list/index.html",
+  },
+  {
     date: "2026-12-16",
     kind: "update",
     room: "exploration",

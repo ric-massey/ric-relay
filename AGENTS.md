@@ -210,7 +210,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   from the room that fits them — from exactly one room.** Current: `spacetime`,
   `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `people-sandbox`
   and `kondrite/leviathan.html` → Exploration;
-  `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` →
+  `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` and `long-list` →
   Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, and `starfield` → Gaming; `climbing`
   → Climbing (including the unlisted `climbing/board.html`); `training` is
   room data rather than a page (`apex` was too, until it was parked). Each is self-contained and may carry its own assets/fonts;
@@ -226,7 +226,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   as bench items and `exploration.html` kept Starfield as MODULE 004 for weeks, so four
   projects were advertised from two rooms each — and the Workbench copy for Interstate
   40 described a version of OFFRAMP that had not existed for months. Those cards came
-  out on 2026-09-24; the Workbench is Siege Conductor and an empty slot, and Exploration
+  out on 2026-09-24; the Workbench is Siege Conductor, The Long List and an empty slot, and Exploration
   is six modules and a berth, newest first since 2026-12-07. The Leviathan moved from the front door into Exploration.
 - **World Builder split into two projects on 2026-11-25**: the Physics Sandbox (`physics-sandbox/`) and the People Sandbox (`people-sandbox/`). Each has its own `AGENTS.md`; read it before touching either.
 - **Catacombs** (`catacombs/`) is a game being built. Its rules are in `catacombs/AGENTS.md`; read it first, and ask Ric before making anything there.

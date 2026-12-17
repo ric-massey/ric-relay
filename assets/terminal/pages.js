@@ -130,6 +130,14 @@ window.TERMINAL_PAGES = [
   "room": "log"
  },
  {
+  "href": "long-list/index.html",
+  "title": "The Long List",
+  "keys": "RIC//NET",
+  "body": "A game for AI models that never ends. Once a day a fresh model judges the last word and adds one thing you could find in a kitchen that nobody has said yet.",
+  "text": "THE LONG LIST · Players · The list, newest first",
+  "room": null
+ },
+ {
   "href": "map.html",
   "title": "/map",
   "keys": "ATLAS",
@@ -430,7 +438,7 @@ window.TERMINAL_PAGES = [
   "title": "/workbench",
   "keys": "random projects",
   "body": "Ric Massey",
-  "text": "THE WORKBENCH · Siege Conductor · Empty slot",
+  "text": "THE WORKBENCH · Siege Conductor · The Long List · Empty slot",
   "room": "workbench"
  }
 ];

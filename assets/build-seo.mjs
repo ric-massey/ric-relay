@@ -34,7 +34,7 @@ const KIND = [
   [/^index\.html$/, 'site'],
   [/^(checkers|chess|minesweeper|snake|solitaire|sudoku|tetris|tictactoe|wordle|kondrite|farlight|starfield|offramp|catacombs)\//, 'game'],
   [/^(spacetime|how-big-everything-is|how-speed-affects-time)\/|^projects\/autism-reflection\.html$/, 'learn'],
-  [/^(people-sandbox|physics-sandbox|state-of-mind-line|siege-conductor)\/|^projects\/universe\/viewer\.html$|^(weather|weather-pro)\.html$/, 'app'],
+  [/^(people-sandbox|physics-sandbox|state-of-mind-line|siege-conductor|long-list)\/|^projects\/universe\/viewer\.html$|^(weather|weather-pro)\.html$/, 'app'],
   [/^(gaming|exploration|psyche)\.html$/, 'collection'],
 ];
 

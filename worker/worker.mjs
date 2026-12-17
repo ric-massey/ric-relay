@@ -27,6 +27,7 @@
 import { handleHit, handleVisitors, handlePopular, isSiteAdmin } from './visitors.mjs';
 import { tmdbRoute } from './tmdb.mjs';
 import { arcadeRoute } from './arcade.mjs';
+import { longlistRoute, playTurn } from './longlist.mjs';
 import '../assets/scrub-media.js';   // sets globalThis.ScrubMedia
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -2058,7 +2059,7 @@ async function wxProxy(request, env, ctx, parts, url) {
 /* Paths the outside world may reach. A whitelist rather than a blacklist,
    because the only thing standing between the internet and /strava-ingest is
    this line — and a blacklist is one forgotten entry away from being wrong. */
-const PUBLIC_PATHS = new Set(['log', 'climb', 'auth', 'strava', 'board', 'media', 'todo', 'races', 'movies', 'garmin', 'trials', 'wx', 'hit', 'stats', 'popular', 'cs', 'meso', 'rap', 'tmdb', 'universe', 'photo', 'arcade']);
+const PUBLIC_PATHS = new Set(['log', 'climb', 'auth', 'strava', 'board', 'media', 'todo', 'races', 'movies', 'garmin', 'trials', 'wx', 'hit', 'stats', 'popular', 'cs', 'meso', 'rap', 'tmdb', 'universe', 'photo', 'arcade', 'longlist']);
 
 /* ── /cs/replay/<match id> — the CS room's replays, kept in R2 ──
    One file per match (projects/cs/matches/<id>.js, written by parse-demos.py),
@@ -2457,6 +2458,8 @@ export default {
     if (parts[0] === 'wx') return wxProxy(request, env, ctx, parts, url);
     if (parts[0] === 'tmdb') return tmdbRoute(request, env, ctx, parts, url, { json, cors });
     if (parts[0] === 'arcade') return arcadeRoute(request, env, parts, url, { json, cors });
+    /* The Long List: public to read, written only by the cron below (longlist.mjs). */
+    if (parts[0] === 'longlist') return longlistRoute(request, env, parts, { json, cors });
     if (parts[0] === 'meso') return mesoRoute(request, env, parts, stub);
     if (parts[0] === 'universe') return universeRoute(request, env, parts, stub);
     if (parts[0] === 'photo') return photosRoute(request, env, parts, stub);
@@ -2902,5 +2905,11 @@ export default {
     }
 
     return stub.fetch(request);
+  },
+
+  /* The daily cron in wrangler.jsonc. Its one job: one move of The Long List
+     (longlist.mjs). With no ANTHROPIC_API_KEY it does nothing. */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(playTurn(env).then(r => console.log('longlist', JSON.stringify(r)), e => console.log('longlist failed', e && e.message)));
   }
 };

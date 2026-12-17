@@ -48,6 +48,9 @@
   // Garmin, for GET /garmin (projects/training/garmin/README.md):
   //     GARMIN_READ_TOKEN      read-only, for a Claude session. 24+ characters
   //                            or it is ignored. Unset, only LOG_TOKEN reads.
+  // The Long List (longlist.mjs), one move a day by a fresh model:
+  //     ANTHROPIC_API_KEY      an Anthropic API key. A secret, never in this
+  //                            file. Unset, the cron below does nothing.
   "name": "training-log",
   "main": "worker.mjs",
   "compatibility_date": "2026-08-01",
@@ -95,6 +98,9 @@
   },
 
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TrainingLog"] }],
+
+  // Once a day at 15:17 UTC: one move of The Long List (worker/longlist.mjs).
+  "triggers": { "crons": ["17 15 * * *"] },
 
   "observability": { "enabled": true }
 }

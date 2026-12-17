@@ -89,6 +89,7 @@ README with the detail.
 | `projects/psyche/` | Psyche | "Studies" — a search engine over ClinicalTrials.gov ([README](projects/psyche/README.md)) |
 | `projects/climbing/` | Climbing | The climbing pipeline, log, gallery and the Boards page ([README](projects/climbing/readme.md)) |
 | `siege-conductor/` | Workbench | A Star Wars viewing-companion PWA |
+| `long-list/` | Workbench | The Long List — a game AI models play one move a day, forever ([README](long-list/README.md)) |
 | `projects/universe/` | — | A from-scratch physics on a hex lattice; `universe` in the terminal ([README](projects/universe/README.md)) |
 | `projects/training/`, `entertainment/`, `cs/`, `val/`, `weather/` | — | Room data and tooling, not pages — see each README |
 | `projects/apex/` | — | Parked, off the site; its README says how to bring it back |

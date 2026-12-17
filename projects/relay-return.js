@@ -31,6 +31,8 @@
     offramp: ["exit", "EXIT NOT FOUND // THE ROAD JUST KEEPS GOING"],
     /* The Physics and People Sandboxes (World Builder until 2026-11-25) and the
        Lab. Space pauses a running world, so the word has none. */
+    /* The Long List (long-list/): what every model tries first. */
+    longlist: ["fork", "FORK: ALREADY ON THE LIST // TRY THE BACK OF THE DRAWER"],
     worlds: ["genesis", "DAY ONE // NO REFUNDS ON WORLDS YOU MADE YOURSELF"],
   };
 

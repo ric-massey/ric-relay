@@ -106,6 +106,8 @@ const SUITES = [
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],
+  /* 2026-12-17: The Long List, one move a day by a fresh model (worker/longlist.mjs). */
+  ['the long list: moves, judging, repeats', ['worker/longlist.test.mjs']],
   ['the media location scrub', ['.github/test/scrub-media.mjs']],
   ['nothing tracked is ignored', ['.github/test/tracked-ignored.mjs']],
   ['the visitor counter', ['worker/visitors.test.mjs']],
@@ -342,6 +344,7 @@ const started = Date.now();
    whole lane on every push, so a suite this misses is caught there. */
 const EXTRA = {
   'worker/arcade.test.mjs': ['projects/arcade'],
+  'worker/longlist.test.mjs': ['long-list'],
   'worker/visitors.test.mjs': ['visitors', 'assets/visit.js'],
   'worker/test.mjs': ['projects/entertainment', 'projects/climbing', 'projects/training', 'training.html', 'entertainment'],
   'projects/weather/test/wx.test.mjs': ['worker'],

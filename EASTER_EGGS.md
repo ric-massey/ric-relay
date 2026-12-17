@@ -91,6 +91,7 @@ No prompt is required.
 | Studies (Psyche) | `placebo` | `CONTROL GROUP DETECTED // YOU FEEL BETTER ANYWAY` |
 | Geometry of Spacetime / How Speed Affects Time | `now` | `NOW LOST // TRY ANOTHER REFERENCE FRAME` |
 | Siege Conductor | `66` | `COMMAND REJECTED // NICE TRY, PALPATINE` |
+| The Long List | `fork` | `FORK: ALREADY ON THE LIST // TRY THE BACK OF THE DRAWER` |
 | Starfield (the text page) | `warp` | `NAV COMPUTER: THE SCENIC ROUTE IS FASTER` |
 | Starfield (flying) | `tycho` | `TYCHO MAPPED THE SKY BY EYE // YOU HAVE A SHIP` — not `warp`, whose letters fly the ship |
 | Physics Sandbox and People Sandbox (the old World Builder) | `genesis` | `DAY ONE // NO REFUNDS ON WORLDS YOU MADE YOURSELF` |
