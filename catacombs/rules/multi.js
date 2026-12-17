@@ -189,11 +189,15 @@
       back: p => world.back(p),
       leave: p => {
         if (!p || p.gone) return;
-        if (!p.out) world.goUp(p, "gone");
+        const below = !p.out;
+        if (below) world.goUp(p, "gone");
         else {
           p.gone = true;
           if (world.crown) world.crown.out(p, "gone");
         }
+        // somebody who came back into a carried-on game and leaves again is offered again when they come back, where
+        // they stood (Ric, 2026-12-16: "offer them their old player"); `came` is set by core.js `back`
+        if (p.came) p.away = { out: !below };
       }
     };
     DO.join.host = DO.leave.host = DO.back.host = true;
@@ -293,6 +297,8 @@
     H.drop = link => {
       if (!H.links.delete(link)) return;
       if (link.pid != null) H.queue.push([link.pid, "leave", []]);
+      // theirs to claim again once they have left (the leave makes them `away`)
+      if (link.pid != null) H.claimed.delete(link.pid);
     };
     /* The host's own actions go in the same queue as everybody else's, so they happen at the same step everywhere. */
     H.act = (name, args, done) => H.queue.push([world.me.id, name, args || [], null, done]);

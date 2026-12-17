@@ -1635,9 +1635,10 @@ void main(){
         for (const o of MS.pieces)
           if (o.level === p.level) put(crew.mare({ ...o, age: world.time - o.t }, lit(o.x, o.y, 0.3), t), o.x, o.y);
         for (const o of MS.mares) if (o.level === p.level) put(crew.mare(o, lit(o.x, o.y, 0.3), t), o.x, o.y);
-        // batch 3: cataphiles (their headlamps light them), acolytes, the Ankou and his cart
+        // batch 3: cataphiles (their headlamps light them), acolytes, the Ankou and his cart. Cataphiles wear the new look,
+        // helmet, coveralls and satchel (Ric, 2026-12-16: "go in the cataphile"); the Borrowed keeps the old one
         for (const m of MS.cataphiles)
-          if (m.level === p.level && sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, 0.5)), m.x, m.y);
+          if (m.level === p.level && sees(m.x, m.y, p)) put(paint.other(m, R, t, lit(m.x, m.y, 0.5), "new"), m.x, m.y);
         for (const m of MS.acolytes)
           if (m.level === p.level) {
             const b = lit(m.x, m.y, m.phase === "listen" ? 0 : 0.45);

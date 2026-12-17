@@ -226,7 +226,15 @@ function frame(now) {
     else if (e.type === "blown") say("Running, the candle goes out.", 3);
     else if (e.type === "burnt")
       say(e.what === "candle" ? "The candle burns down to nothing." : "The lantern runs out of oil.", 4);
-    else if (e.type === "fresh") say("", 0.01);
+    else if (e.type === "chalkgone") {
+      say(
+        e.more
+          ? "The chalk is worn down to nothing. You take out another stick."
+          : "The chalk is worn down to nothing.",
+        3.5
+      );
+      buttons();
+    } else if (e.type === "fresh") say("", 0.01);
     else if (e.type === "took" && e.what === "flashlight" && !e.pack) {
       say("Your flashlight.", 2.5);
       buttons();

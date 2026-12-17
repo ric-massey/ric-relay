@@ -122,8 +122,8 @@ test/               the suites .github/checks.mjs runs
 | `docs/MUSIC.md` | research on horror music and when to play it (Alien: Isolation, Dead Space, Resident Evil, Silent Hill, Lethal Company, the fear studies), measured against the game, with seven proposals, all built 2026-12-04 (its "As built") |
 
 The mockups the game was drawn from are outside it, in `docs/mockups/catacombs/`: `characters.html` (the cast; its
-cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their new look, waiting on
-Ric), `tracing-check.html`, the parked first-person table (`table.js`, `bake-table.py`, `table-play.js`) and `notebook.html`
+cards are the spec), `ground.html` (the true ground of floors 2 and 4), `cataphiles.html` (their look since
+2026-12-16), `tracing-check.html`, the parked first-person table (`table.js`, `bake-table.py`, `table-play.js`) and `notebook.html`
 (the notebook opened flat with index tabs down its edge and the papers taped in, the letter torn across a spread;
 Ric's idea of 2026-12-09, in the game the same day as `draw/notebook.js`; change it there first, then the game)) and `settings-styles.html`
 (three ways to draw Settings side by side; Ric chose A, words on black, on 2026-12-09), and `guide.html` (the Cata
@@ -551,7 +551,10 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
 - **Chalk**, in the colour of his coat (Ric: "the same color as your shirt"). Tap the chalk in the pack to pick
   a mark (arrow, cross, circle or tally; Ric chose picking in the pack), then Q (Chalk on a phone) puts it on
   the wall ahead within 1.3 m, or on the floor in front of him. Marks stay, for anybody, and are lit with the
-  floor (`marks`, `chalked` in `view2d.js`).
+  floor (`marks`, `chalked` in `view2d.js`). **A stick makes 50 marks** (Ric, 2026-12-16: "chalk runs out at 50";
+  `RULES.chalkMarks`, counted on the stick as `used`, so a stub put down and picked up is the same stub): the most worn
+  stick is used first, the pack says *worn down*, *a stub*, *nearly gone*, and at 50 "The chalk is worn down to
+  nothing." (`chalkgone`). A new stick is found, or given going in again with none.
 - **Looking in the pack, the light comes down** and lights only round him, as when he goes side on.
 - **Going through the pack is a movement, not a pose** (2026-12-04, Ric: "make an animation for searching your
   backpack instead of the t pose"). Before, the pack came round in front and he stood over it, one hand flat on it and
@@ -842,7 +845,7 @@ round each card. The ball keeps its sheen, so a light finds it on any floor. vie
 of its own (`crew`, 96 pixels, 2.8 m), as the demon lying and the Seven's reach are wider than the man's 1.6 m, and
 passes what the drawing needs: how far the Seven's walls are (`side`, from `dist`), how long since a skeleton struck
 (`since`). The Mare's pieces at the edge of the light move as before, but each is a piece of the mockup's Mare.
-Not part of this: the cataphiles and the Borrowed (drawn as the man, their new look waits on Ric), the wisp turned
+Not part of this: the cataphiles (drawn as the man in a caving helmet, coveralls and a satchel since 2026-12-16) and the Borrowed (drawn as the man), the wisp turned
 round, the Court of Miracles (no card), and the operator's phones and board (props). A change to anybody's look goes in
 the mockup first, then into `MK`, the same.
 
@@ -1176,9 +1179,10 @@ The rest of the second floor that needs no words:
     him he is to whimper; until Ric picks one of the three CC0 recordings in the listening room's candidates (S191–S193,
     downloaded 2026-12-02, Ric: "Yep") he is silent there (the yell that used to play is moved to
     the attack).
-  - **His look is being redrawn**: he was your body, pack and all, in another coat, and Ric took one for the
-    Borrowed. `docs/mockups/catacombs/cataphiles.html` shows a caving helmet, coveralls and a satchel at the hip
-    (`other(..., "new")` in `person2d.js`); the game draws the old look until Ric picks.
+  - **His look, since 2026-12-16** (Ric: "go in the cataphile"): he was your body, pack and all, in another coat, and
+    Ric took one for the Borrowed. Now he wears `docs/mockups/catacombs/cataphiles.html`'s caving helmet with the lamp on
+    its brow, coveralls and a satchel at the hip, no pack (`other(..., "new")` in `person2d.js`, in the game and the Cata
+    Guide). The Borrowed, an ordinary wanderer, keeps the old look.
   - **`?debug` on the address** (2026-12-02) numbers everyone the world holds near you, on the map and in a list in
     the bottom-left corner: you green, other players red, the Borrowed, wisps and cataphiles yellow. Ric saw, on his
     phone, on his first time in, a still figure in his own colours by the ladder that turned when he turned. Solo has
@@ -1969,7 +1973,9 @@ Mockup: `docs/mockups/catacombs/saving.html`.
   comes in is asked **Who were you?** (`who`, `was` in multi.js): the account answers if they were signed in, else this
   browser remembers (`catacombs:was:<game>`), else they pick their name or **Somebody new**. Picked, they are given back
   where they stood with everything they had (`back`, a host-only action); somebody new comes in as a late joiner does
-  today, with the team's papers. A name once taken is not offered again. The host waits two minutes for the answer.
+  today, with the team's papers. A name once taken is not offered again while its player is in. **Somebody given back who
+  leaves again is offered again** (Ric, 2026-12-16: "offer them their old player"; `came`, set by `back`, makes the
+  `leave` action leave them away, where they stood). The host waits two minutes for the answer.
 - **The crown after a save still counts**, and only for somebody who went through it all: the checker
   (`tools/check-claims.mjs`) checks a save against the fingerprints the host sent while playing, writes on it which of
   the prize's moments were proven by then, confirms a game carried on from it began from it, and then counts those

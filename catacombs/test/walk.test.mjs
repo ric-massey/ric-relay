@@ -781,6 +781,14 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
 { const g = C.create(map, { calm: true }), p = g.me; p.speed = 2.7; p.search = 2; p.into = { id: 'zz', x: p.x + .5, y: p.y, search: 'bag' }; g.tick(1 / 120, {}); ok(p.search > 0 && p.speed === 0, 'having run to it, he does not go on sounding like it while he searches'); }
 { const g = C.create(map, { calm: true }), p = g.me; p.wetFeet = 9; p.mudFeet = 9; g.goUp(p, 'died'); g.goDown(p, g.entrances[0].id); ok(!p.wetFeet && !p.mudFeet, 'his boots are dry when he goes in again'); }
 { const g = C.create(map, { calm: true }), p = g.me, l = g.levels[2], b = l.style.box; let n = 0; for (let x = b[0]; x < b[2] && !n; x += 3) for (let y = b[1]; y < b[3] && !n; y += 3) if (l.dist(x, y) > 1.6 && g.floorAt(l, x + .75, y) === 'water') { n++; Object.assign(p, { level: 2, x, y, look: 0, climb: 0, out: false }); ok(g.chalk() === 'water' && !g.marks.length, 'chalk does not mark water'); } ok(n, 'there is water on the flooded level'); }
+// a stick of chalk makes 50 marks and is gone (Ric, 2026-12-16: "chalk runs out at 50"); the most worn stick goes first
+{ const g = C.create(map, { calm: true }), p = g.me, l = g.levels[1], b = l.style.box; let spot = null; for (let x = b[0]; x < b[2] && !spot; x += 3) for (let y = b[1]; y < b[3] && !spot; y += 3) if (l.dist(x, y) > 1.6 && g.floorAt(l, x + .75, y) !== 'water') spot = [x, y];
+  Object.assign(p, { level: 1, x: spot[0], y: spot[1], look: 0, climb: 0, out: false, dead: false, squeeze: false });
+  p.bag = p.bag.filter(t => t.what !== 'chalk'); p.bag.push({ id: 'cA', what: 'chalk' }, { id: 'cB', what: 'chalk', used: 10 }); g.take();
+  let r = []; for (let i = 0; i < 40; i++) r.push(g.chalk()); const gone1 = g.take().filter(e => e.type === 'chalkgone');
+  ok(r.every(x => x === 'wall' || x === 'floor') && !p.bag.some(t => t.id === 'cB') && p.bag.some(t => t.id === 'cA' && !t.used) && gone1.length === 1 && gone1[0].more, `the worn stick goes first and is gone at ${R.chalkMarks} marks; the fresh one is untouched`);
+  for (let i = 0; i < 49; i++) g.chalk(); ok(p.bag.find(t => t.id === 'cA').used === 49, 'a stick keeps count of its marks');
+  g.take(); g.chalk(); const gone2 = g.take().filter(e => e.type === 'chalkgone'); ok(!p.bag.some(t => t.what === 'chalk') && gone2.length === 1 && !gone2[0].more && g.chalk() === 'none', 'the last stick gone, there is no chalk'); }
 /* ---- the end ---- */
 {
   const g = C.create(map, { calm: true }), p = g.me, E = g.END; p.out = false; p.level = E.level; p.x = E.x + 4; p.y = E.y; p.look = Math.PI; g.take();

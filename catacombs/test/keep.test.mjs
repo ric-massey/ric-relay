@@ -83,7 +83,7 @@ ok(!apart, 'the opened game plays on in lockstep like any other');
   const q = [], H = Multi.host(H0, Multi.actions(H0), (l, m) => q.push([l.to, JSON.parse(JSON.stringify(m))]), {}, 7200);
   const guest = pick => { const w = C.create(map, { above: true, game: 9 }), g = { w, asked: null, pid: null }, link = {};
     const G = Multi.guest(w, Multi.actions(w), m => H.receive(link, JSON.parse(JSON.stringify(m))), { you: pid => (g.pid = pid), who: (list, answer) => { g.asked = list.map(x => x.name); answer(pick(list)); } });
-    link.to = m => G.receive(m); H.add(link); g.G = G; return g; };
+    link.to = m => G.receive(m); H.add(link); g.G = G; g.link = link; return g; };
   const run = n => { for (let i = 0; i < n; i++) { for (const [to, m] of q.splice(0)) to(m); H.tick(); H.flush(); } for (const [to, m] of q.splice(0)) to(m); };
   const a = guest(list => list.find(x => x.name === 'Mara').pid); run(60);
   const b = guest(() => null); run(60);
@@ -92,7 +92,13 @@ ok(!apart, 'the opened game plays on in lockstep like any other');
   ok(a.asked && a.asked.join() === 'Mara,Theo' && a.pid === 1 && !H0.players[1].away, 'asked who they were, the one who says Mara is Mara again');
   ok(b.pid === 3 && H0.players.length >= 4, 'somebody new comes in as a new player');
   ok(c.asked && c.asked.join() === 'Theo' && c.pid !== 1, 'Mara, once taken, is not offered or given again');
-  ok(a.w.save() === H0.save() && b.w.save() === H0.save(), 'and everybody plays the same world'); }
+  ok(a.w.save() === H0.save() && b.w.save() === H0.save(), 'and everybody plays the same world');
+  // Mara leaves and comes back the same session: she is offered again and is Mara again (Ric, 2026-12-16: "offer them
+  // their old player"); somebody who came in new and leaves is not
+  H.drop(a.link); H.drop(b.link); run(30);
+  const d = guest(list => (list.find(x => x.name === 'Mara') || {}).pid ?? null); run(60); d.G.pump();
+  ok(d.asked && d.asked.includes('Mara') && d.pid === 1 && !H0.players[1].away && !H0.players[1].gone && !d.asked.includes(H0.players[3].name || 'Nobody'), 'a player who came back and left again is offered again, and is that player once more');
+  ok(d.w.save() === H0.save(), 'and plays the same world'); }
 
 // The checker's half (rules/proof.js): a save is the world that was played, or it is refused; and the game carried on
 // from it begins with a fingerprint the checker can work out from the save alone.

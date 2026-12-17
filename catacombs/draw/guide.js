@@ -376,7 +376,7 @@
     },
     cataphile: g => {
       g.floor("stone");
-      g.put(g.P.other({ dir: UP + 0.25, phase: "walk", coat: 0, gait: 1.3, x: 0, y: 0 }, g.R, 1, 1, "old"), 0.05, 0.05);
+      g.put(g.P.other({ dir: UP + 0.25, phase: "walk", coat: 0, gait: 1.3, x: 0, y: 0 }, g.R, 1, 1, "new"), 0.05, 0.05);
     },
     walldead: g => {
       g.floor("bones");

@@ -55,10 +55,10 @@ docs/ACCOUNTS.md, "Saved games"). Live once Ric runs `atlas/supabase/migrations/
 - [x] **Mockup**: `docs/mockups/catacombs/saving.html` (2026-12-16), four pictures: the host's menu with Save the game
   (leaving asks to save first), a guest's menu, your own saved games above the server list, and "Who were you?". Built
   from it.
-- [ ] **Ric: run the saves migration** (`20261216120000_catacombs_saves.sql`, the ATLAS migrations Action, `check`
+- [x] **Ric: run the saves migration** (done, Ric 2026-12-16) (`20261216120000_catacombs_saves.sql`, the ATLAS migrations Action, `check`
   then `apply`), after the accounts one.
-- [ ] **Ask: a player who leaves a carried-on game and comes back the same session** is a new player (as in any game);
-  only somebody not yet back is offered. Keep it, or let a leaver be offered again?
+- [x] **A player who leaves a carried-on game and comes back the same session is offered again** (Ric, 2026-12-16:
+  "offer them their old player"; README, "Saving a game"; `test/keep.test.mjs`).
 
 ## Out with the crown: the complete screen (2026-12-10)
 
@@ -722,7 +722,7 @@ to line up with the real one"). This replaces finding each floor's map on the fl
 - [ ] **Polish holding things, moving them to your hand and using them** (Ric, 2026-12-02).
 - [ ] **The Russian roulette table's winnings: the cross, and the gun with 2 bullets. A bullet does 75 damage.**
       (The table is the parked spiritists' table in README, "Later: the spiritists' table in first person".)
-- [ ] **Chalk: 50 marks per stick** (not built: a stick never runs out today) (Ric: "chalk needs to have a draw limit of 50 shapes"; "50 per stick"). A
+- [x] **Chalk: 50 marks per stick** (built 2026-12-16: README, "Chalk"; `test/walk.test.mjs`) (Ric: "chalk needs to have a draw limit of 50 shapes"; "50 per stick"). A
       stick is used up after 50.
 
 ### 5. Every monster, gone through one by one
@@ -758,7 +758,8 @@ they effect the stories and what they can do how they attack everything. most ar
 
 ### Also open
 
-- [ ] **Cataphiles' new look** — waits on Ric: `docs/mockups/catacombs/cataphiles.html`.
+- [x] **Cataphiles' new look** — in the game 2026-12-16 (Ric: "go in the cataphile"): helmet, coveralls, satchel,
+  from `docs/mockups/catacombs/cataphiles.html`; the Borrowed keeps the old look.
 - [x] **A backpack, not an inventory** — built 2026-12-05 (Ric: "I like it. Push it"; README, "A backpack, not an inventory"); the mockup is `docs/mockups/catacombs/backpack.html` (2026-12-05, Ric: "I like the look sorta on the backpack but I think we can do better and make it nicer cleaner and easier to use"; on the first try, a grid of pockets with buttons under the pack: "I like the click and use buttons from before. Not your new ones … give a vertical slot for your notebook and map … make it feel more like a backpack and less of an inventory"). The notebook, map and sketchbook stand in a sleeve at the back, six elastic loops hold small things upright, big things lie on the floor of the bag (six loops and six on the floor are the twelve places), the flashlight stands in a side pocket and the weapon hangs on the other side; two of a kind stand together or lie in a pile, with how many on it. The name on hover and the plain list on a click stay the game's. Ric's answers on it (same day): "Pile can show number on it", "Batteries can go on a loop they are pretty important", and the floor "smaller and loops a bit bigger"; the mockup has all three.
 - [x] **Old paper, dirtier the longer you are down** — built 2026-12-05 (Ric: "The papers. All of them … I want to age them up make them look more like real paper", then on the mockup `docs/mockups/catacombs/papers.html`: "It would be cool if it aged the longer your in the catacombs. Fully dirty at 3hrs"; README, "Old paper, dirtier the longer you are down"). Every paper is drawn by `draw/aged.js`, each old in its own way, and gets dirtier with time down, fully dirty at three hours. The carried floor maps are not aged yet: ask before adding it (they were laggy once).
 - [ ] **The spiritists' table in first person** (parked 2026-12-01): the candle layer, the chairs, the resting hands,

@@ -1723,6 +1723,11 @@
       oil: t => (t.left < 0.5 ? " (half full)" : ""),
       lantern: t =>
         t.lit ? " (lit)" : t.oil > 0.9 ? " (full)" : t.oil > 0.3 ? "" : t.oil > 0.005 ? " (low)" : " (no oil)",
+      // a stick makes 50 marks (core.js `chalkMarks`)
+      chalk: t => {
+        const u = (t.used || 0) / ((world.RULES && world.RULES.chalkMarks) || 50);
+        return u < 0.2 ? "" : u < 0.6 ? " (worn down)" : u < 0.9 ? " (a stub)" : " (nearly gone)";
+      },
       cross: t => (t.left == null || t.left > 0.9 ? "" : t.left > 0.5 ? " (cracked)" : " (badly cracked)"),
       headlamp: t => (world.me.use === t.id ? (t.on ? " (on)" : " (off)") : left(t)),
       flashlight: t => (t.mine && !world.me.use ? " (in your hand)" : left(t))

@@ -98,6 +98,7 @@
        chalk if he lost them. */
     looks: 8, // shirts, packs and caps to choose from (dress); person2d.js has their colours
     chalkReach: 1.3,
+    chalkMarks: 50, // marks a stick of chalk makes before it is gone (Ric, 2026-12-16: "chalk runs out at 50")
     bagSize: 12, // m; and how many places the front of the pack has
     /* Step 4 of the build order (Ric, 2026-12-01: "Stack + 12 places"): things of a kind share a place in the pack, so all
        the batteries are one place, all the candles another, all the bones another, and there are twelve places. Going in
@@ -577,6 +578,7 @@
       p.out = p.away.out;
       delete p.away;
       p.gone = false;
+      p.came = true; // leaving again, they are offered again (multi.js `leave`)
       if (!p.out && mobs) mobs.enter(p);
       if (crown) crown.rejoined(p);
       events.push({ type: "back", who: p.id });
@@ -1090,7 +1092,11 @@
     const MARKS = ["arrow", "cross", "circle", "tally"];
     function chalk(p = me) {
       if (p.out || p.dead || p.climb || p.squeeze || p.swap) return null;
-      if (!p.bag.some(t => t.what === "chalk")) return "none";
+      // the stick most worn down is used first, so the pack never holds two stubs (`t.used`, kept on the stick: put down
+      // and picked up again, it is the same stub)
+      let stick = null;
+      for (const t of p.bag) if (t.what === "chalk" && (!stick || (t.used || 0) > (stick.used || 0))) stick = t;
+      if (!stick) return "none";
       const l = levels[p.level],
         r = l.ray(p.x, p.y, p.look, RULES.chalkReach),
         wall = r < RULES.chalkReach - 0.05,
@@ -1109,6 +1115,11 @@
       });
       if (marks.length > 1500) marks.shift();
       events.push({ type: "chalked", who: p.id, wall });
+      stick.used = (stick.used || 0) + 1;
+      if (stick.used >= RULES.chalkMarks) {
+        p.bag.splice(p.bag.indexOf(stick), 1);
+        events.push({ type: "chalkgone", who: p.id, more: p.bag.some(t => t.what === "chalk") });
+      }
       return wall ? "wall" : "floor";
     }
     /* Dead, he leaves what he carried where he fell, his flashlight with it, for anybody to take (Ric, 2026-12-05: "when

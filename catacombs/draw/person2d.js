@@ -1094,7 +1094,8 @@
       ];
     /* Proposed 2026-12-02 (Ric: they look too much like you): a caving helmet with the lamp on it, a satchel at the hip
        instead of a pack on the back, and coveralls in grey-blue, worn orange, drab or green, nothing like your teal coat
-       and red cap. Drawn only by docs/mockups/catacombs/cataphiles.html until Ric says. */
+       and red cap. The cataphiles' look in the game since 2026-12-16 (Ric: "go in the cataphile"); the Borrowed, an
+       ordinary wanderer, is still drawn in the old one. */
     const HELMS = [
       [
         [150, 140, 120],
@@ -1193,7 +1194,7 @@
       }
       if (m.point != null) {
         turn(m.point);
-        cap(0, 0.15, 0.5, 0.15, 0.04, OILS[m.coat || 0]);
+        cap(0, 0.15, 0.5, 0.15, 0.04, neu ? SUITS[n % SUITS.length] : OILS[n]);
         oval(0.52, 0.15, 0.045, 0.045, C.skin);
         stamp();
       }

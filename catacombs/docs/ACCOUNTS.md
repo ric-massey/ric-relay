@@ -139,7 +139,7 @@ Until both are done, the Account row still signs people in, but nothing is kept:
 - **A guest's win is not kept.** Only somebody signed in when the server was made or joined records anything.
 - **No random spot checks** between moments yet.
 - **Saved games are not tested against a real database either**; `test/claims-saves.test.mjs` runs the checker against a
-  stand-in. A player who leaves a carried-on game and comes back the same day is a new player, as in any game.
+  stand-in. A player who leaves a carried-on game and comes back is offered their old player again (Ric, 2026-12-16).
 - **Not tested against a real database**: there is no local Supabase here. `atlas/test/security.test.mjs` reads the
   migration (every table locked, every function revoked from anon), and the checker was run against a stand-in for
   the database. Run the migration on a local stack (`atlas/test/site-accounts.test.mjs`'s setup) before trusting it.
