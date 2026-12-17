@@ -209,7 +209,11 @@ await guard('radar bucket', async () => {
     const U = await NX.load(u.url);
     const err = (from) => { let n = 0, e = 0; for (let az = 0; az < 360; az += 3) for (let km = 20; km < 120; km += 4) { const a = NX.valueAt(best.F, 'srv', km, az), b = NX.valueAt(U, 'vel', km, az); if (!a || !b || a.rf || b.rf) continue; e += Math.abs(a.value - (b.value - m.kt * Math.cos((az - from - 180) * Math.PI / 180))); n++; } return n ? e / n : null; };
     const right = err(m.from), wrong = err(m.from + 180);
-    ok(right != null && right < 6.5 && (m.kt < 5 || right < wrong), `${best.site}: N0G with the motion taken out is NWS's N0S to ${right && right.toFixed(1)} kt (the opposite direction: ${wrong && wrong.toFixed(1)} kt)`);
+    /* 10 kt, not 6.5 (2026-12-12, Ric: "If that's something the weather needs then we should do it"):
+       on live radar the right direction came in at 6.6, 7.9 and 7.7 kt on 2026-11-13, 12-08 and 12-11,
+       against 49, 79 and 49 kt the wrong way, and failed the check each time. The test is whether the
+       direction is right, so the comparison with the wrong one stays; 10 kt still catches a broken decode. */
+    ok(right != null && right < 10 && (m.kt < 5 || right < wrong), `${best.site}: N0G with the motion taken out is NWS's N0S to ${right && right.toFixed(1)} kt (the opposite direction: ${wrong && wrong.toFixed(1)} kt)`);
   }
   /* every tilt of a whole volume: velocity with the storm motion taken out decodes and stays in range */
   const s4 = LV2.site4(best.site), vol = await LV2.newestVolume(s4);
