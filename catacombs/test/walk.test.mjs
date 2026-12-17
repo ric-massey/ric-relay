@@ -450,12 +450,14 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     ok(ev.some(e => e.type === 'redunzip') && p.bag.some(t => t.what === 'tooth') && p.bag.some(t => t.what === 'cells') && !M.state.reds.length, 'the red one opens your pack while you read: a tooth in, never a battery out, and he goes');
     ok(g.prints.some(f => f.small && f.bare), 'tiny bare footprints beside yours'); }
   { stand(...(spot || [0, 0])); aim(); M.visitUneasy(p, 'red'); const m = M.state.reds[0]; m.x = p.x + Math.cos(p.look) * 2; m.y = p.y + Math.sin(p.look) * 2; m.next = 1e9; const lx = [m.x, m.y]; for (let k = 0; k < 30 && M.state.reds.length; k++) { m.x = lx[0]; m.y = lx[1]; g.tick(1 / 60, { look: p.look }); } ok(!M.state.reds.length, 'a real look at him in your light, and he is gone'); }
-  // the wisp
+  // the wisp: switched off since 2026-12-16 (Ric), switched on here so its code still works when a story takes it back
+  MB.wisp.off = false;
   { stand(...(spot || [0, 0])); p.director = null;   // a fresh director: the hum's death above leaves its intensity high, and it would send the wisp away
     let ok1 = false; for (let n = 0; n < 12 && !ok1; n++) { p.look = n * .5; ok1 = M.visitUneasy(p, 'wisp'); } const m = M.state.wisps[0]; ok(m && g.lights(p).some(o => Math.hypot(o.x - m.x, o.y - m.y) < .01), 'the wisp: a light at the edge of what you can see');
     if (m) { m.follow = MB.wisp.follow + 1; p.x = m.x - Math.cos(m.dir) * 6; p.y = m.y - Math.sin(m.dir) * 6; if (l.dist(p.x, p.y) < .3) { p.x = m.x - Math.cos(m.dir) * 2; p.y = m.y - Math.sin(m.dir) * 2; } g.tick(1 / 60, {}); ok(['look', 'light'].includes(m.phase), 'followed a long way, it is still a light ahead');
       if (!M.state.wisps.includes(m)) M.state.wisps.push(m);   // put back if the step above sent it round a bend with nowhere to go
       stand(...(spot || [0, 0])); aim(); p.lamp = true; p.charge = 1; Object.assign(m, { phase: 'back', x: p.x + Math.cos(p.look) * 1.5, y: p.y + Math.sin(p.look) * 1.5 }); g.take(); for (let k = 0; k < 160 && M.state.wisps.length; k++) g.tick(1 / 60, { look: p.look }); const ev = g.take(); ok(ev.some(e => e.type === 'closeup' && e.n === 27) && ev.some(e => e.type === 'wispwhite') && p.hp === 1, 'and turns round: no face, the white, and you are unhurt'); } }
+  MB.wisp.off = true; M.state.wisps.length = 0;
   // the Borrowed
   { stand(...(spot || [0, 0])); aim(); g.stow(p, 'chalk'); const ok1 = M.visitUneasy(p, 'borrowed'); const m = M.state.borrowed[0]; ok(ok1 && m, 'the Borrowed follows you');
     if (m) { p.mark = 'arrow'; for (let k = 0; k < 24 && g.chalk(p) === 'water'; k++) p.look = p.body = k / 24 * 6.2832; const mk = g.marks[g.marks.length - 1], a0 = mk.a; m.prank = g.time - 1; p.lamp = true; for (let k = 0; k < 3; k++) { m.prank = g.time - 1; g.tick(1 / 60, {}); } ok(mk.a !== a0 || !p.lamp, 'he turns your chalk arrow round, or puts your light out');
