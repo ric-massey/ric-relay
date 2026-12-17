@@ -811,15 +811,43 @@ void main(){
       for (const q of R) b = Math.max(b, 1 - Math.hypot(x - q.x, y - q.y) / q.r);
       return b;
     };
-    /* the same, but only where the candle's light truly falls: past a wall or his mound the prints are in the dark and
-       not seen (Ric, 2026-12-17: "if they are in the dark you can't see them") */
-    const redSeen = (R, L, x, y) => {
+    /* the same, but only where the candle's light truly falls and you can see it: past a wall or his mound the prints are
+       in the dark and not seen (Ric, 2026-12-17: "if they are in the dark you can't see them"), and they fade as the light
+       on the floor does, the shader's own candle falloff (`lantern`), not a straight line to the edge of its reach: they
+       glowed on past where the floor had gone dark (Ric, the same day: "His footprints are lighting up in the darkness.
+       It should only be lighting up if it's in eyesight and the red candle"). `me`: whoever is looking. */
+    const fall = (r, z) => {
+      const t = Math.max(0, Math.min(1, (r - z * 0.25) / (z * 0.75)));
+      return (1 - t * t * (3 - 2 * t)) / (1 + r * r * 0.45);
+    };
+    /* how much of a spot is in sight, the shader's own `eye` and `sight`: within 1.2 m all round (the lamp not lifted),
+       further only in the way you face, fading at the cone's edge, and never past a wall between you and it */
+    const sm = (a, b, v) => {
+      const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const inSight = (L, me, x, y) => {
+      const R = world.RULES,
+        d = Math.hypot(x - me.x, y - me.y);
+      if (d > R.sight) return 0;
+      const off = Math.abs(
+        ((((Math.atan2(y - me.y, x - me.x) - me.look) % 6.2831853) + 9.42477796) % 6.2831853) - 3.14159265
+      );
+      if (!(off < R.side || d < 1.2)) return 0;
+      const u = world.lifted(me),
+        up = u * u * (3 - 2 * u),
+        s = Math.max(1 - sm(R.clear, R.side, off), d <= 1.2 ? 1 - up : 0);
+      return s > 0 && world.open(L, me.x, me.y, x, y) ? s : 0;
+    };
+    const redSeen = (R, L, x, y, me) => {
+      const eye = me ? inSight(L, me, x, y) : 1;
+      if (eye <= 0) return 0;
       let b = 0;
       for (const q of R) {
-        const v = 1 - Math.hypot(x - q.x, y - q.y) / q.r;
+        const v = fall(Math.hypot(x - q.x, y - q.y), q.r);
         if (v > b && world.open(L, q.x, q.y, x, y)) b = v;
       }
-      return b;
+      return b * eye;
     };
     // a shoe from above: the sole, a gap, the heel, about 26 cm long
     const shoe = (c, x, y, ux, uy, gx, gy) => {
@@ -852,9 +880,9 @@ void main(){
         for (const f of prints) {
           if (f.t > T) continue;
           // his last run at you glows on its own, so it is seen coming out of the dark (mobs.js `rush`)
-          const b = f.run ? (Math.hypot(f.x - p.x, f.y - p.y) < 14 ? 1 : 0) : redSeen(R, p.level, f.x, f.y);
+          const b = f.run ? (Math.hypot(f.x - p.x, f.y - p.y) < 14 ? 1 : 0) : redSeen(R, p.level, f.x, f.y, p);
           if (b <= 0) continue;
-          c.globalAlpha = Math.min(1, b * 1.6) * Math.max(0, 1 - (T - f.t) / f.life);
+          c.globalAlpha = Math.min(1, f.run ? b : b * 1.4) * Math.max(0, 1 - (T - f.t) / f.life);
           shoe(c, f.x, f.y, Math.cos(f.a), Math.sin(f.a), gx, gy);
         }
       c.globalAlpha = 1;
@@ -905,9 +933,9 @@ void main(){
         under = (x, y) => L.mound && L.mound(x, y) < 0.05; // his trail runs on under the third man's mound, unseen
       for (const [x, y, ux, uy] of steps) {
         if (redAt(T.at, x, y) <= 0 || under(x, y)) continue;
-        const b = redSeen(T.at, p.level, x, y);
+        const b = redSeen(T.at, p.level, x, y, p);
         if (b <= 0) continue;
-        c.globalAlpha = Math.min(1, b * 1.6);
+        c.globalAlpha = Math.min(1, b * 1.4);
         shoe(c, x, y, ux, uy, gx, gy);
       }
       c.globalAlpha = 1;

@@ -219,7 +219,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   core.js `tick` lays this world's own again each step, because a guest's drawn-ahead copy shares the ground. Its sound
   is still to make (TODO.md); the rules emit `thirdmound` and `thirdmoundfall`. A spade lies at each side of it (drawing
   only, `DROPS.shovel`, the mound's `a`) and anybody within 20 m gets a little shake (`tremor`). His prints show only
-  where the red candle's light truly falls (`redSeen`); the bony prints beside them are gone (Ric, 2026-12-17).
+  where the red candle's light truly falls and you can see it (`redSeen`, `inSight`: the shader's own candle falloff and
+  field of view; Ric, 2026-12-17: "It should only be lighting up if it's in eyesight and the red candle"); the bony
+  prints beside them are gone (Ric, 2026-12-17).
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
   resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.

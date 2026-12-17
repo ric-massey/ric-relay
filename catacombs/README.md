@@ -1593,7 +1593,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     the beam on floor 3 before the bone door (`glimpse2`, `state.glint`, private). Under the red candle, bare bony prints
     went the other way beside Fayet's until 2026-12-17, when Ric took them out ("remove the shovel mark next to the
     footprints"); his own prints now show only where the candle's light truly reaches, not past a wall or his mound
-    ("if they are in the dark you can't see them"; `redSeen` in `view2d.js`).
+    ("if they are in the dark you can't see them"; `redSeen` in `view2d.js`), and only in your sight, fading as the floor's light does (`inSight`; Ric: "It should only be lighting up if it's in eyesight and the red candle").
   - *The crypt*: the torches crackle, the lid grinds, the crown clicks, the torches go one by one (`torchOut`, drawn dark
     and giving no light), and he is gone with no sound (`kingout`); seconds later the walls rattle away toward the door.
   - *The hunt* (`tickKing`, **removed 2026-12-08**, above): he came up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
