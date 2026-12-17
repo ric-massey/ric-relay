@@ -2585,10 +2585,9 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
   docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. He never came for you again that game (`p.uneasy.got`)
   until 2026-12-16; now he comes again 10 to 15 minutes later, and the line is "I'm behind you" ("No director", below).
   He still never hurts you.
-- **He follows you between floors** (Ric: "Going up he should follow you unless you get to the first floor. Only way to
-  get rid of him is wait him out for the timeline and shine light on him when you hear him"): change floor and he is
-  behind you there, as far as he was (at least 3 m). Only reaching floor 1, dying, getting out, or his time running out
-  ends a visit, and none of those but "I got you" stopped a later one (since 2026-12-16 nothing does: "No director").
+- **He followed you between floors** until 2026-12-17 (Ric then: "He stays on floor 2"): now any way off floor 2, up or
+  down, ends a visit, as do dying, getting out, or his time running out, and none of those stops a later one ("No
+  director").
 - His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
   now also how he gets closer faster.
 
@@ -2712,12 +2711,14 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   kept for another prize's story; the group events (one set too many, the lookout) went with the director. The Cata
   Guide drops their pages, as for anybody switched off.
 - **The Borrowed's lines** (Ric): "I'm behind you" instead of "I got you", and his note says it; "Don't go in there",
-  whispered right as you walk into the crypt with him on you, once a visit: his steps run up behind you from 6 m off to
-  the crypt's mouth, about 1.3 s, and stop there, and the words are at your ear (Ric: "do it right as you walk in. its
-  the runnup sounds with the dont go in there"; it was anywhere on floor 3 the moment the door opened). **He never goes into the crypt** (Ric: "he doesnt follow them in there right?"):
-  while you are in it his visit waits outside, its clock stopped, and if he was over the threshold behind you he is put
-  back just outside the bone door; "Don't leave me", yelled from about 22 m
-  off, not coming, when you are within 12 m of a way up to floor 1, once a visit (`borrowedcall`). Three takes of each
+  whispered right as you step in through the Rue d'Enfer plaque to the gravediggers' way with him on you, once a visit:
+  his steps run up behind you from 6 m off to its mouth, about 1.3 s, and stop there, and the words are at your ear (Ric:
+  "do it right as you walk in. its the runnup sounds with the dont go in there"; it was the crypt until 2026-12-17, Ric:
+  "It wasn't suppose to be the crypt. It's suppose to be the one with the chest. The rue room"). **He never goes in
+  there** (Ric: "he doesnt follow them in there right?"): while you are in it his visit waits outside, its clock stopped,
+  and if he was over the threshold behind you he is put back just outside the plaque; "Don't leave me", yelled from
+  about 22 m off, not coming, when you are within 12 m of any way off floor 2, up or down, once a visit
+  (`borrowedcall`; Ric, 2026-12-17: "This needs to be any exit", "He stays on floor 2"). Three takes of each
   were made the same day (docs/AI-SOUND-BRIEF.md, batch K; `borrowed-behind`, `borrowed-crypt`, `borrowed-leave`) and
   play at random; "I got you" (`borrowed-got`) stays only in the listening room.
 - What the section below calls the director's pacing (quiet, build, intensity, signs, send-aways, `test/director.mjs`)

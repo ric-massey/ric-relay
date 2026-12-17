@@ -25,8 +25,8 @@ of a pivot the mobs are made for specific prizes". Built the same day: README, "
   2026-12-16 as close-up 55 in `docs/mockups/catacombs/characters.html` (his card, "Play the close-up") and in the game
   the first time the red candle burns down in your hand. Say what to change; it is changed in `closeups.js` first, then
   baked (`bake-characters.py --only 55`, which now runs on the Mac with Chrome) and copied (`make-closeups.mjs`).
-- [x] **The Borrowed's lines are wired**: "I'm behind you" (his note says it), "Don't go in there" at the crypt, "Don't
-  leave me" by a way up.
+- [x] **The Borrowed's lines are wired**: "I'm behind you" (his note says it), "Don't go in there" at the Rue d'Enfer plaque, "Don't
+  leave me" by any way off floor 2 (both moved 2026-12-17).
 - [x] **Their takes**: made 2026-12-16, three of each, playing at random (docs/AI-SOUND-BRIEF.md, batch K). Decided
   (Ric, 2026-12-17: "I thought were already decided"); nothing waits on them.
 - [x] **The chest in the cellar, and his prints lead back out to him** (2026-12-17). Ric: "when they pick up the chest the

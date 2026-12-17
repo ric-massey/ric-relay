@@ -47,7 +47,7 @@ const count = (M, kind, p) => M.state[kind].filter(m => m.who === p.id).length;
   const early = M.directorOf(p); early.s = 'build'; early.at = -1e3; early.pend = { k: 'red', can: ['red'], startAt: 0 };
   M.tick(0); assert.equal(M.state.reds.length, 0, 'the random director cannot bring the red one before his introduction');
   early.s = 'quiet'; early.until = 1e9;
-  assert.ok(M.visitUneasy(p, 'borrowed'), 'the Borrowed can already be following you on floor 3');
+  assert.ok(M.visitUneasy(p, 'borrowed'), 'a Borrowed already on you (a test can put him on floor 3; the game never does since 2026-12-17)');
   advance(g, 294); advance(g, 5.99); assert.equal(count(M, 'reds', p), 0, 'no red one before 5:00');
   const events = advance(g, .01);
   assert.equal(count(M, 'reds', p), 1, 'the red one arrives at 5:00');

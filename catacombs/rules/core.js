@@ -3093,6 +3093,7 @@
           },
           h32: Ground.h32,
           inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
+          inRue: (L, x, y) => !!crown && crown.inRue(L, x, y),
           district: (L, x, y) => (levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null),
           ripples,
           lightOf,

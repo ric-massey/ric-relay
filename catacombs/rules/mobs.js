@@ -391,9 +391,10 @@
       vanish: 0.25,
       flicker: 2,
       rush: { from: 6, speed: 4.5, after: 6 },
-      // "Don't go in there" (2026-12-16): as you walk into the crypt his steps run up to its mouth from `back` m off, on
-      // his side (straight down the way when he is nearer than `least`), about 1.3 s, and he whispers it as they get there
-      crypt: { back: 6, least: 4 },
+      // "Don't go in there" (2026-12-16): as you walk in through the Rue d'Enfer plaque (the crypt until 2026-12-17) his
+      // steps run up to it from `back` m off, on his side (along the way when he is nearer than `least`), about 1.3 s,
+      // and he whispers it as they get there
+      rue: { back: 6, least: 4 },
       creep: 0.1,
       dark: 0.3,
       got: 0.8,
@@ -411,7 +412,7 @@
       blind: 1.3,
       ward: null,
       gap: [10 * 60, 15 * 60], // s from the end of a visit to the next, on floor 2 (Ric, 2026-12-16: "On a fixed gap")
-      exit: 12, // m from a way up to the first floor: he yells "Don't leave me" from far off, once a visit
+      exit: 12, // m from any way off his floor (2026-12-17; a way up only, before): he yells "Don't leave me" from far off, once a visit
       yell: 22 // m back he yells it from
     },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
@@ -4042,7 +4043,7 @@
     }
     /* A first encounter per player, once a game, not a roll of the director (Ric, 2026-12-07).
        The floor's clock resets on leaving; completed introductions survive a death, as the player does in saves.
-       These harmless arrivals may overlap another haunting, including the Borrowed following you to floor 3. */
+       These harmless arrivals may overlap another haunting. */
     function introReady(p, k) {
       if (k !== "borrowed" && k !== "red") return true;
       const a = p.floorIntro;
@@ -5233,14 +5234,14 @@
       m.path = [];
       m.keep = Math.max(m.keep, d);
     }
-    // just outside the crypt: the first point back along the way in from the bone door that is not in it (the door itself is)
-    function cryptMouth() {
-      const d = crownAt(2, 4);
-      if (!d || !d.B || !w.inCrypt) return null;
-      for (let k = 0; k <= 6; k += 0.25) {
-        const x = d.x - d.B.nx * k,
-          y = d.y - d.B.ny * k;
-        if (!w.inCrypt(2, x, y)) return { x, y };
+    // just outside the Rue d'Enfer plaque, in the passage: back out from its mouth until not in the gravediggers' way
+    function rueMouth() {
+      const f = crownAt(1, 2);
+      if (!f || !f.A || !f.mouth || !w.inRue) return null;
+      for (let k = 0.4; k <= 3; k += 0.2) {
+        const x = f.mouth[0] - f.A.nx * k,
+          y = f.mouth[1] - f.A.ny * k;
+        if (!w.inRue(1, x, y)) return { x, y, A: f.A };
       }
       return null;
     }
@@ -5248,28 +5249,19 @@
       const K = MOBS.borrowed;
       for (const m of state.borrowed.slice()) {
         const p = w.players[m.who];
-        if (!p || p.dead || p.out || p.level < 1 || w.now() > m.until || warded(p)) {
+        /* He stays on his floor (Ric, 2026-12-17: "I thought he couldn't go to the third floor", then "He stays on floor 2"):
+           any way off it, up to the first floor or down to the third, ends his visit, and the next is his gap away. From
+           2026-12-05 to then he followed you down to floors 3 and 4 and only the first floor ended him. */
+        if (!p || p.dead || p.out || p.level !== m.level || w.now() > m.until || warded(p)) {
           state.borrowed.splice(state.borrowed.indexOf(m), 1);
           continue;
         }
-        /* You change floors: he comes with you, as far behind as he was (at least 3 m), unless you are up on the first
-           floor, which ends him (Ric, 2026-12-05: "Going up he should follow you unless you get to the first floor. Only way
-           to get rid of him is wait him out for the timeline and shine light on him when you hear him"). Steps that were
-           running at you on the floor you left stop there; the run counts as had. */
-        if (p.level !== m.level) {
-          m.level = p.level;
-          if (m.ghost) {
-            m.ghost = null;
-            m.gone = w.now() + K.rush.after;
-          }
-          behind(m, p, w.levels[m.level], Math.max(3, m.keep));
-          events.push({ type: "borrowedfollows", who: p.id, level: m.level });
-        }
         const l = w.levels[m.level];
-        /* He does not go into the crypt (Ric, 2026-12-16: "he doesnt follow them in there right?"). While you are in it his
-           visit waits outside: his clocks stop and he stands where he was. If he was already over the threshold behind
-           you, he is put back just outside it, out of sight a moment.
-           As you walk in, the first time this visit, his steps run up behind you to the crypt's mouth and stop there, and
+        /* He does not go in behind the Rue d'Enfer plaque (Ric, 2026-12-16: "he doesnt follow them in there right?"; it was
+           the crypt until 2026-12-17, Ric: "It wasn't suppose to be the crypt. It's suppose to be the one with the chest.
+           The rue room"). While you are in the gravediggers' way his visit waits outside: his clocks stop and he stands
+           where he was. If he was already over the threshold behind you, he is put back just outside it, out of sight a
+           moment. As you walk in, the first time this visit, his steps run up behind you to the plaque and stop there, and
            he whispers "Don't go in there" at your ear (Ric, 2026-12-16: "do it right as you walk in. its the runnup sounds
            with the dont go in there"). Any other run of his steps at you stops where it is. */
         /* Nor does he haunt anybody holding the red candle lit (Ric, 2026-12-17: "whenever someone is holding the red candle
@@ -5286,29 +5278,31 @@
           m.backing = false;
           continue;
         }
-        if (w.inCrypt && w.inCrypt(p.level, p.x, p.y)) {
+        if (w.inRue && w.inRue(p.level, p.x, p.y)) {
           if (!m.waiting) {
             m.waiting = true;
-            const mouth = cryptMouth(),
-              d4 = crownAt(2, 4);
-            if (w.inCrypt(m.level, m.x, m.y) && mouth) {
+            const mouth = rueMouth();
+            if (w.inRue(m.level, m.x, m.y) && mouth) {
               m.x = mouth.x;
               m.y = mouth.y;
               m.path = [];
             }
             m.ghost = null;
             m.gone = Math.max(m.gone || 0, w.now() + K.through);
-            if (!m.crypt && mouth && d4 && d4.B) {
-              m.crypt = true;
+            if (!m.rue && mouth) {
+              m.rue = true;
+              // from his side, or, close behind you, along the passage on the side he is on
               const md = Math.hypot(m.x - mouth.x, m.y - mouth.y),
-                ux = md >= K.crypt.least ? (m.x - mouth.x) / md : -d4.B.nx,
-                uy = md >= K.crypt.least ? (m.y - mouth.y) / md : -d4.B.ny,
-                from = [mouth.x + ux * K.crypt.back, mouth.y + uy * K.crypt.back];
-              m.ghost = { x: from[0], y: from[1], gait: 0, call: "crypt", to: mouth };
+                A = mouth.A,
+                side = (m.x - mouth.x) * A.dx + (m.y - mouth.y) * A.dy < 0 ? -1 : 1,
+                ux = md >= K.rue.least ? (m.x - mouth.x) / md : A.dx * side,
+                uy = md >= K.rue.least ? (m.y - mouth.y) / md : A.dy * side,
+                from = [mouth.x + ux * K.rue.back, mouth.y + uy * K.rue.back];
+              m.ghost = { x: from[0], y: from[1], gait: 0, call: "rue", to: { x: mouth.x, y: mouth.y } };
               m.gone = w.now() + 1e6; // not Infinity: a save is JSON
             }
           }
-          // the run up to the mouth, never past it: the whisper is at your ear, wherever in the crypt you are
+          // the run up to the plaque, never past it: the whisper is at your ear, wherever inside you are
           if (m.ghost && m.ghost.to) {
             const g = m.ghost,
               gd = Math.hypot(g.to.x - g.x, g.to.y - g.y),
@@ -5345,12 +5339,12 @@
           m.gone = w.now() + K.through;
           events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level });
         }
-        /* "Don't go in there" is said as you walk into the crypt (above). Near a way up to the first floor, where you
-           would be rid of him: he does not come, he yells "Don't leave me" from far off, once a visit. Both are sounds
-           only (sounds.js `borrowedcall`). */
-        if (!m.yelled && p.level === 1 && !m.ghost)
+        /* "Don't go in there" is said as you walk in through the plaque (above). Near any way off his floor, up or down,
+           where you would be rid of him (Ric, 2026-12-17: "This needs to be any exit"): he does not come, he yells "Don't
+           leave me" from far off, once a visit. Both are sounds only (sounds.js `borrowedcall`). */
+        if (!m.yelled && !m.ghost)
           for (const o of l.around(p.x, p.y, K.exit))
-            if (o.kind === "well" && o.to === 0 && Math.hypot(o.x - p.x, o.y - p.y) < K.exit) {
+            if (o.kind === "well" && o.to !== m.level && Math.hypot(o.x - p.x, o.y - p.y) < K.exit) {
               m.yelled = true;
               const a = Math.atan2(m.y - p.y, m.x - p.x),
                 r = Math.max(4, Math.min(K.yell, l.ray(p.x, p.y, a, K.yell + 1) - 0.4));
@@ -5381,7 +5375,7 @@
             g.y += ((p.y - g.y) / gd) * s;
             g.gait += s;
           } else {
-            // running at you to say it (the crypt): when they reach you, nobody, and his whisper at your ear
+            // running at you to say it: when they reach you, nobody, and his whisper at your ear
             if (g.call) events.push({ type: "borrowedcall", who: p.id, what: g.call, level: m.level, x: p.x, y: p.y });
             m.ghost = null;
             m.gone = w.now() + K.rush.after;

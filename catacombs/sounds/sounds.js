@@ -492,7 +492,7 @@
     far: 8,
     gain: 0.9,
     tail: true,
-    about: 'The Borrowed reaching you: a deep, gravelly man\'s voice, close, saying "I\'m behind you".'
+    about: "The Borrowed reaching you: a deep, gravelly man's voice, close, saying \"I'm behind you\"."
   });
   // "I got you", his line until 2026-12-16 (Ric: "instead of i got you he should say - I'm behind you"); kept to hear
   configure("borrowed-got", {
@@ -1129,7 +1129,7 @@
       if (!p) return;
       // "I'm behind you" (it was "I got you" until 2026-12-16), then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
       if (e.type === "borrowedcall") {
-        if (e.who === p.id) play(e.what === "crypt" ? "borrowed-crypt" : "borrowed-leave", e.x, e.y, e.level);
+        if (e.who === p.id) play(e.what === "leave" ? "borrowed-leave" : "borrowed-crypt", e.x, e.y, e.level); // "rue": the cue keeps its old name
         return;
       }
       if (e.type === "igotyou") {

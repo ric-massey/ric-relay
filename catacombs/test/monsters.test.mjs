@@ -214,14 +214,11 @@ for (const keepLight of [false, true]) {
   const left = g.players.find(q => !g.mobs.latches(q)); ok(left && !g.mobs.visitUneasy(left, 'borrowed'), 'with two, the one he does not latch onto never has him');
   g.players.find(q => q !== left).gone = true; ok(g.mobs.latches(left), 'and once the other has gone from the server, he does'); }
 
-/* ---- the Borrowed follows you from floor to floor, and only the first floor ends him (Ric, 2026-12-05: "Going up he
-   should follow you unless you get to the first floor") ---- */
-{ const { g, p, M } = fresh(2); ok(M.visitUneasy(p, 'borrowed'), 'he comes for you on floor 3'); const m = M.state.borrowed[0]; m.keep = 7;
-  const o = open(g, 1); Object.assign(p, { level: 1, x: o.x, y: o.y, look: o.a }); g.take(); M.tick(1 / 30);
-  const d = Math.hypot(p.x - m.x, p.y - m.y);
-  ok(M.state.borrowed.includes(m) && m.level === 1 && d >= 2 && g.take().some(e => e.type === 'borrowedfollows'), `go up to floor 2 and he comes with you, ${d.toFixed(1)} m behind`);
-  const e = open(g, 0); Object.assign(p, { level: 0, x: e.x, y: e.y }); M.tick(1 / 30);
-  ok(!M.state.borrowed.includes(m) && !p.uneasy.got, 'reach the first floor and he is gone, without a word'); }
+/* ---- the Borrowed stays on floor 2: any way off it ends his visit (Ric, 2026-12-17: "He stays on floor 2"; from
+   2026-12-05 he followed you down to floors 3 and 4) ---- */
+for (const [to, what] of [[2, 'down to floor 3'], [0, 'up to the first floor']]) { const { g, p, M } = fresh(1); ok(M.visitUneasy(p, 'borrowed'), 'he comes for you on floor 2'); const m = M.state.borrowed[0];
+  const o = open(g, to); Object.assign(p, { level: to, x: o.x, y: o.y, look: o.a }); g.take(); M.tick(1 / 30);
+  ok(!M.state.borrowed.includes(m) && !p.uneasy.got && !g.take().some(e => e.type === 'borrowedfollows'), `go ${what} and he is gone, without a word`); }
 
 /* ---- a swing that reaches nothing changes nothing, whoever is about (aim's dry run) ---- */
 { const { g, p, M } = fresh(); M.seat(); for (let k = 0; k < 600; k++) { p.charge = 1; p.hp = 1; g.tick(1 / 10, {}); }

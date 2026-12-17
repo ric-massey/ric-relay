@@ -375,8 +375,8 @@ dark for a long time. Dry, intimate, no reverb, no theatrical villain growl, no 
 ### The Borrowed's three lines, batch K (2026-12-16)
 
 `borrowed-behind-1` to `-3.wav` ("I'm behind you", replacing "I got you" where he reaches you), `borrowed-crypt-1` to
-`-3.wav` ("Don't go in there", whispered by the open crypt) and `borrowed-leave-1` to `-3.wav` ("Don't leave me", yelled
-from far off by a way up), for docs/AI-SOUND-BRIEF.md's batch K. The 2026-12-05 voice was never saved to the account, so
+`-3.wav` ("Don't go in there", whispered at the Rue d'Enfer plaque, the crypt when made) and `borrowed-leave-1` to `-3.wav` ("Don't leave me", yelled
+from far off by a way off floor 2), for docs/AI-SOUND-BRIEF.md's batch K. The 2026-12-05 voice was never saved to the account, so
 it was designed again from the same description with Voice Design (`text_to_voice`) and the first preview saved as
 "Catacombs - The Borrowed" (voice id `rLiM5Pom5ftzqlP8eDZR`), so later lines can match it. Each take was spoken by that
 voice with Eleven v3 (`text_to_speech`), led by an audio tag for the delivery: `[slowly, pleased]`, `[whispers]`,

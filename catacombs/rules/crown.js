@@ -819,6 +819,14 @@
       const f = place(3);
       return !!f && f.zone(x, y) < 0.3;
     };
+    // in the gravediggers' way behind the Rue d'Enfer plaque, once it is open: the room, the crawl, the cellar (mobs.js:
+    // where the Borrowed says "Don't go in there" and does not follow, Ric 2026-12-17: "It's suppose to be the one with
+    // the chest. The rue room")
+    const inRue = (L, x, y) => {
+      if (L !== 1 || !st.plaque.open) return false;
+      const f = place(2);
+      return !!f && f.zone(x, y) < 0.3;
+    };
     function tick() {
       if (!mirrored) mirror();
       if (live()) scares();
@@ -1048,6 +1056,7 @@
       bodyAt,
       got,
       inCrypt,
+      inRue,
       tick,
       died,
       out,

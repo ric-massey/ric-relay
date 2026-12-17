@@ -313,7 +313,7 @@ checked back with speech-to-text, as `borrowed-got` was.
 | Cue | Line | How |
 |---|---|---|
 | `borrowed-behind` | "I'm behind you." | at your ear, slow and pleased, the same closeness as "I got you"; replaces `borrowed-got` where he reaches you (sounds.js `igotyou`) |
-| `borrowed-crypt` | "Don't go in there." | a whisper, urgent and breathless after a run, close; plays as his running steps reach you by the open crypt (`borrowedcall` crypt) |
+| `borrowed-crypt` | "Don't go in there." | a whisper, urgent and breathless after a run, close; plays as his running steps reach you at the Rue d'Enfer plaque (`borrowedcall` crypt; the file name is from when it was the crypt) |
 | `borrowed-leave` | "Don't leave me." | yelled from far off down a tunnel, raw and pleading, not menacing; dry, the game adds the distance (`borrowedcall` leave) |
 
 Made the same day: three takes of each in the voice saved as "Catacombs - The Borrowed" (its prompts and tags are in
