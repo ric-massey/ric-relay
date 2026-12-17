@@ -302,7 +302,19 @@ function frame(now) {
     // the red candle burnt out: a note lies at your feet, with an X where he lies (crown.js `burnt`)
     else if (e.type === "rednote" && e.who === world.me.id)
       setTimeout(() => say("Something was left where it went out.", 5), 2500);
-    else if (e.type === "fitted") buttons();
+    // the third man's mound coming up: a little shake for anybody within 20 m of it (Ric, 2026-12-17: "with a little
+    // screen shake. Little one tho"), drawing only
+    else if (
+      e.type === "thirdmound" &&
+      world.me.level === e.level &&
+      !world.me.out &&
+      Math.hypot(world.me.x - e.x, world.me.y - e.y) < 20
+    ) {
+      document.body.classList.remove("tremor");
+      void document.body.offsetWidth;
+      document.body.classList.add("tremor");
+      setTimeout(() => document.body.classList.remove("tremor"), 700);
+    } else if (e.type === "fitted") buttons();
   }
   paintPadCursor();
   papers.tick(dt, world.me, cursor.on ? cursor : null);

@@ -1444,6 +1444,19 @@
       [212, 194, 148]
     ];
     const DROPS = {
+      /* the third man's shovel, left lying by his mound (mobs.js `tickMound`; Ric, 2026-12-17: "add a shovel on the
+         ground next to the mound on both sides"): an ash haft with a T at its end, an iron blade with wet earth on it.
+         Only ever drawn: nobody picks it up. */
+      shovel: () => {
+        cap(-0.46, 0, 0.3, 0, 0.017, HAFT);
+        cap(-0.46, -0.065, -0.46, 0.065, 0.015, HAFT);
+        box2(0.4, 0, 1, 0, 0.22, 0.17, IRON);
+        box2(0.43, 0, 1, 0, 0.12, 0.11, [
+          [40, 28, 18],
+          [66, 47, 30],
+          [92, 68, 44]
+        ]);
+      },
       crown: () => crownAt(0, 0, 10), // the one drawing of it (papers.js), on the floor as on his head; it drew nothing here before 2026-12-11
       kit: () => {
         box(0, 0, 0.11, 0.075, 0.012, [

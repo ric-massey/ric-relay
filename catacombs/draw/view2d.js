@@ -811,6 +811,16 @@ void main(){
       for (const q of R) b = Math.max(b, 1 - Math.hypot(x - q.x, y - q.y) / q.r);
       return b;
     };
+    /* the same, but only where the candle's light truly falls: past a wall or his mound the prints are in the dark and
+       not seen (Ric, 2026-12-17: "if they are in the dark you can't see them") */
+    const redSeen = (R, L, x, y) => {
+      let b = 0;
+      for (const q of R) {
+        const v = 1 - Math.hypot(x - q.x, y - q.y) / q.r;
+        if (v > b && world.open(L, q.x, q.y, x, y)) b = v;
+      }
+      return b;
+    };
     // a shoe from above: the sole, a gap, the heel, about 26 cm long
     const shoe = (c, x, y, ux, uy, gx, gy) => {
       for (const [a, w] of [
@@ -842,7 +852,7 @@ void main(){
         for (const f of prints) {
           if (f.t > T) continue;
           // his last run at you glows on its own, so it is seen coming out of the dark (mobs.js `rush`)
-          const b = f.run ? (Math.hypot(f.x - p.x, f.y - p.y) < 14 ? 1 : 0) : redAt(R, f.x, f.y);
+          const b = f.run ? (Math.hypot(f.x - p.x, f.y - p.y) < 14 ? 1 : 0) : redSeen(R, p.level, f.x, f.y);
           if (b <= 0) continue;
           c.globalAlpha = Math.min(1, b * 1.6) * Math.max(0, 1 - (T - f.t) / f.life);
           shoe(c, f.x, f.y, Math.cos(f.a), Math.sin(f.a), gx, gy);
@@ -894,39 +904,11 @@ void main(){
       const L = world.levels[p.level],
         under = (x, y) => L.mound && L.mound(x, y) < 0.05; // his trail runs on under the third man's mound, unseen
       for (const [x, y, ux, uy] of steps) {
-        const b = redAt(T.at, x, y);
-        if (b <= 0 || under(x, y)) continue;
+        if (redAt(T.at, x, y) <= 0 || under(x, y)) continue;
+        const b = redSeen(T.at, p.level, x, y);
+        if (b <= 0) continue;
         c.globalAlpha = Math.min(1, b * 1.6);
         shoe(c, x, y, ux, uy, gx, gy);
-      }
-      /* HORROR.md: among his, other prints, bare and bony, going the other way, a little to one side and further apart:
-         toe bones and a heel, no sole. Nobody says whose. */
-      c.fillStyle = "rgb(200,255,190)";
-      for (let i = 0; i < steps.length; i += 2) {
-        const [x0, y0, ux0, uy0] = steps[i],
-          ux = -ux0,
-          uy = -uy0,
-          x = x0 - uy * 0.24,
-          y = y0 + ux * 0.24,
-          b = redAt(T.at, x, y);
-        if (b <= 0 || under(x, y)) continue;
-        c.globalAlpha = Math.min(1, b * 1.3);
-        for (const [a, e] of [
-          [0.1, -0.03],
-          [0.11, -0.01],
-          [0.11, 0.01],
-          [0.1, 0.03],
-          [0.06, -0.02],
-          [0.06, 0.02],
-          [-0.08, 0],
-          [-0.09, 0],
-          [-0.02, -0.012],
-          [-0.04, 0.012]
-        ]) {
-          const X = Math.round((x + ux * a - uy * e) / MM) - gx,
-            Y = Math.round((y + uy * a + ux * e) / MM) - gy;
-          c.fillRect(X, Y, 1, 1);
-        }
       }
       c.globalAlpha = 1;
     }
@@ -1572,6 +1554,18 @@ void main(){
         }
       for (const o of world.items(p.level, p.x, p.y, reach))
         if (!onMaw(o.x, o.y)) put(paint.item(o, 1), o.x, o.y, actx);
+      /* the third man's shovels, one each side of his mound, blade to the earth (mobs.js `tickMound`; Ric, 2026-12-17:
+         "add a shovel on the ground next to the mound on both sides"): drawn only, lit like anything on the floor */
+      for (const o of (world.mobs && world.mobs.state.mounds) || [])
+        if (o.level === p.level && Math.hypot(o.x - p.x, o.y - p.y) < reach + 3)
+          for (const side of [-1, 1]) {
+            const a = o.a || 0,
+              d = o.r + 0.5,
+              x = o.x + Math.cos(a) * d * side - Math.sin(a) * 0.22 * side,
+              y = o.y + Math.sin(a) * d * side + Math.cos(a) * 0.22 * side;
+            if (world.levels[p.level].dist(x, y) > 0.12)
+              put(paint.item({ what: "shovel", a: a + (side > 0 ? Math.PI : 0) + 0.35 * side }, 1), x, y, actx);
+          }
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, tt);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, alb);

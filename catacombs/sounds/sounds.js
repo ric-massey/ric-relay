@@ -528,8 +528,8 @@
   });
   configure("tm-dig-wall", {
     own: true,
-    far: 6,
-    gain: 0.5,
+    far: 8,
+    gain: 1, // 0.5 until 2026-12-17 (Ric: "increase the digging sounds while carrying the candle")
     about: "The third man digging in the wall beside you, keeping pace while you move."
   });
   configure("tm-grunt", {

@@ -4378,7 +4378,8 @@
           x: cx,
           y: cy,
           r,
-          s: (w.h32(p.id, Math.floor(now()), SEAT + 91) * 6.28) % 6.28
+          s: (w.h32(p.id, Math.floor(now()), SEAT + 91) * 6.28) % 6.28,
+          a // which way the passage runs through it, for the shovels lying either side (draw/view2d.js)
         },
         e = r + 0.6,
         off = q => Math.hypot(q[0] - cx, q[1] - cy) > e && l.dist(q[0], q[1]) > 0.3;

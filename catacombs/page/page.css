@@ -5137,6 +5137,29 @@ body.rumble #c,
 body.rumble #o {
   animation: rumble 1.5s linear;
 }
+/* the third man's mound coming up (page/loop.js): a little one, a couple of pixels for half a second */
+body.tremor #c,
+body.tremor #o {
+  animation: tremor 0.6s linear;
+}
+@keyframes tremor {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -2px 1px;
+  }
+  40% {
+    translate: 2px -1px;
+  }
+  60% {
+    translate: -1px -1px;
+  }
+  80% {
+    translate: 1px 1px;
+  }
+}
 @keyframes rumble {
   0%,
   100% {
@@ -5210,7 +5233,9 @@ body.rumble #o {
   .cr-core,
   .cr-bones.shake,
   body.rumble #c,
-  body.rumble #o {
+  body.rumble #o,
+  body.tremor #c,
+  body.tremor #o {
     animation: none;
   }
 }

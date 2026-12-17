@@ -1591,7 +1591,9 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   - *One-time scares*, saved in `state.once`, each once a crown: the second crawl under the bones (`crawlecho`, private),
     bones stacked from a dark way once you walk 9 m from the third man (`stacking`, private), a gold glint at the edge of
     the beam on floor 3 before the bone door (`glimpse2`, `state.glint`, private). Under the red candle, bare bony prints
-    go the other way beside Fayet's (`footprints` in `view2d.js`; nobody says whose).
+    went the other way beside Fayet's until 2026-12-17, when Ric took them out ("remove the shovel mark next to the
+    footprints"); his own prints now show only where the candle's light truly reaches, not past a wall or his mound
+    ("if they are in the dark you can't see them"; `redSeen` in `view2d.js`).
   - *The crypt*: the torches crackle, the lid grinds, the crown clicks, the torches go one by one (`torchOut`, drawn dark
     and giving no light), and he is gone with no sound (`kingout`); seconds later the walls rattle away toward the door.
   - *The hunt* (`tickKing`, **removed 2026-12-08**, above): he came up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
@@ -1761,6 +1763,12 @@ and the candle. So:
   this world's mound again every step, because a guest's drawn-ahead copy shares the same ground (page/servers.js
   `shadow`). It is in the save (`state.mounds`, `small.mound`). Its sound is still to make (TODO.md); the rules say
   `thirdmound` as it comes up and `thirdmoundfall` as it drops, for anybody within 20 m (Ric: "Anyone within 20m").
+  The same day (Ric: "add a shovel on the ground next to the mound on both sides", "when the mound appears with a little
+  screen shake. Little one tho"): a shovel lies on the floor at each side of it, blade to the earth (`shovel` in
+  person2d.js's `DROPS`, drawn by view2d.js from the mound's `a`, never an item anybody takes), and anybody within 20 m
+  gets a shake of a couple of pixels for 0.6 s (`tremor`, page/loop.js and page.css; none with reduced motion). A rumble
+  for it is in TODO.md. His digging in the wall while it burns is twice as loud as it was (`tm-dig-wall`, gain 1, heard
+  to 8 m; Ric: "increase the digging sounds while carrying the candle").
   **Since 2026-12-17 the chest is in the cellar, and his prints lead back out to him** (Ric: "when they pick up the chest
   the green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill
   you stumble on his body", then "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it
