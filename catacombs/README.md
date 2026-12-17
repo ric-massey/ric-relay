@@ -192,7 +192,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer. It runs `sounds.js` on the game's clock, `setInterval` included, and hooks its `play`; if the hook's line in `sounds.js` changes it stops with an error rather than hearing nothing (both broke silently until 2026-12-15) |
 | `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red one on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
-| `test/director.test.mjs` | what comes to you since the director went (2026-12-16): the Borrowed and the red one again after 10 to 15 minutes, the third man with the red candle and his scare when it burns out, the red candle's 3 minutes, the wisp and the Court off, the Borrowed's two lines, the red one at your pack, a save in the middle. About a minute |
+| `test/director.test.mjs` | what comes to you since the director went (2026-12-16): the Borrowed and the red one again after 10 to 15 minutes, the third man with the red candle and his scare when it burns out, the red candle's 4 minutes, the wisp and the Court off, the Borrowed's two lines, the red one at your pack, a save in the middle. About a minute |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/guide.test.mjs` | the Cata Guide: a page for every line of GUIDE, none for a monster switched off (`off: true`), a photograph for every page with a line |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
@@ -2739,8 +2739,8 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   `docs/mockups/catacombs/characters.html`, the earth-faced gravedigger under a slouch hat, his mouth packed with earth,
   his shovel raised, drawn 2026-12-16 and waiting on Ric's look; after that the dark and the scrape. No more
   digging in the wall, no signs on his ground, no ending on a timer.
-- **The red candle burns 3 minutes** (Ric: "the red candle lasts 3 min"; `RULES.redBurn` 225, so the chest's 0.8 lasts
-  180 s). It was 12.
+- **The red candle burns 4 minutes** (Ric, 2026-12-17: "Bump the red candle to 4 min now since it blocks you", the mound
+  costing a detour; `RULES.redBurn` 300, so the chest's 0.8 lasts 240 s). It was 3 minutes (2026-12-16), and 12 before that.
 - **The wisp and the Court of Miracles are switched off** (Ric: "Switch both off"; `MOBS.wisp.off`, `MOBS.court.off`),
   kept for another prize's story; the group events (one set too many, the lookout) went with the director. The Cata
   Guide drops their pages, as for anybody switched off.

@@ -2,7 +2,7 @@
 // because the borrowed and red one are suppose to be the scary monsters in the kings crown"). What this holds: the
 // Borrowed and the red one come again 10 to 15 minutes after a visit, on their own floor, the red one after his sign;
 // the third man comes with the red candle lit and goes when it is put out, and if it burns down in your hand he is
-// there (the dark, the earth); the red candle lasts three minutes; the wisp and the Court are off; the Borrowed's two
+// there (the dark, the earth); the red candle lasts four minutes; the wisp and the Court are off; the Borrowed's two
 // lines (the Rue d'Enfer plaque, any way off floor 2); a save taken in the middle goes on exactly as the original; nothing in it kills.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -21,10 +21,10 @@ const walk = k => ({ mx: Math.cos(k / 170) * .4, my: Math.sin(k / 170) * .4 });
 const has = (p, what) => p.bag.some(t => t.what === what);
 const run = (g, s, inp = () => ({}), hz = 120) => { const ev = []; for (let k = 0; k < s * hz; k++) { g.tick(1 / hz, inp(k)); ev.push(...g.take()); } return ev; };
 
-/* ---- the red candle: three minutes ---- */
+/* ---- the red candle: four minutes ---- */
 { const { g, p } = at(1, 1); const c = redCandle(p); let t = 0;
   while (p.bag.includes(c) && t < 400) { g.tick(1 / 20, {}); g.take(); t += 1 / 20; }
-  ok(Math.abs(t - 180) < 2, `the chest's red candle burns ${t.toFixed(0)} s, three minutes (Ric)`); }
+  ok(Math.abs(t - 240) < 2, `the chest's red candle burns ${t.toFixed(0)} s, four minutes (Ric)`); }
 
 /* ---- the third man: lit, he is with you, but lays no prints of his own while it burns (Ric, 2026-12-17: "Turn off his
    live prints for now except for the ones the run at you before the scare"); a save in the middle ---- */
@@ -61,9 +61,9 @@ const haunt = (g, p, M, dx = -6) => { M.state.borrowed.length = 0; const m = { w
   ok(B4.crown.state.noted && !B4.crown.state.moved, 'a save from when a burnt-out candle moved him loads with him at the end of his trail'); }
 /* ---- the red candle lit: his shovel in the wall every minute, a grunt every 40 s; and no Borrowed (Ric, 2026-12-17) ---- */
 { const { g, p, M } = at(1, 1); redCandle(p, 0.8); const digs = [], grunts = []; const t0 = g.time;
-  for (let k = 0; k < 20 * 181; k++) { g.tick(1 / 20, {}); for (const e of g.take()) { if (e.type === 'thirddig') digs.push(g.time - t0); if (e.type === 'thirdgrunt') grunts.push(g.time - t0); } }
-  ok(digs.length === 2 && Math.abs(digs[0] - 60) < .2 && Math.abs(digs[1] - 120) < .2, `three minutes lit: his shovel in the wall at ${digs.map(v => v.toFixed(0)).join(', ')} s`);
-  ok(grunts.length === 4 && grunts.every((v, i) => Math.abs(v - 40 * (i + 1)) < .2), `and a grunt at ${grunts.map(v => v.toFixed(2)).join(', ')} s`); }
+  for (let k = 0; k < 20 * 241; k++) { g.tick(1 / 20, {}); for (const e of g.take()) { if (e.type === 'thirddig') digs.push(g.time - t0); if (e.type === 'thirdgrunt') grunts.push(g.time - t0); } }
+  ok(digs.length === 3 && digs.every((v, i) => Math.abs(v - 60 * (i + 1)) < .2), `four minutes lit: his shovel in the wall at ${digs.map(v => v.toFixed(0)).join(', ')} s`);
+  ok(grunts.length === 5 && grunts.every((v, i) => Math.abs(v - 40 * (i + 1)) < .2), `and a grunt at ${grunts.map(v => v.toFixed(2)).join(', ')} s`); }
 { const { g, p, M } = at(1, 1); const m = haunt(g, p, M); redCandle(p, 0.8); const until = m.until;
   const ev = run(g, 20); ok(M.state.borrowed.includes(m) && m.gone > g.time && Math.abs(m.until - until - 20) < .1 && !ev.some(e => e.type === 'prank' || e.type === 'igotyou'), 'holding the red candle lit, the Borrowed waits out of sight, his visit stopped');
   p.bag.find(t => t.id === 'red1').lit = false; run(g, 2); ok(!(m.gone > g.time + 5) && Math.abs(m.until - until - 20) < .2, 'put it out and his visit goes on'); }

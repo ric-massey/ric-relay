@@ -198,7 +198,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   2026-12-17) and he is there (`thirdscare`: the
   dark, his shovel at you, wet earth in your pack). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
   change `closeups.js` first, then bake and copy). **The red candle
-  burns 3 minutes** (`RULES.redBurn`). While it is lit his shovel sounds in the wall beside you every minute and he grunts
+  burns 4 minutes** (`RULES.redBurn`; 3 until 2026-12-17, Ric: "Bump the red candle to 4 min now since it blocks you"). While it is lit his shovel sounds in the wall beside you every minute and he grunts
   every 40 s (`thirddig`, `thirdgrunt`, `dig`/`grunt` in `MOBS.third`; Ric, 2026-12-17), and **the Borrowed cannot haunt
   you**: no visit starts, and one under way waits out of sight with its clocks stopped until it is out. **The chest is at the end of the cellar's middle way,
   and his prints lead from it back out, through the plaque and about 90 s across floor 2, to where he lies, the same

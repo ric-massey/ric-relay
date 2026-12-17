@@ -20,7 +20,7 @@ of a pivot the mobs are made for specific prizes". Built the same day: README, "
   again 10 to 15 minutes after each visit ("On a fixed gap").
 - [x] **The wisp and the Court of Miracles are switched off** ("Switch both off").
 - [x] **The third man comes with the red candle**, and if it burns down in your hand he is there ("if the candle goes out
-  by running out then he jump scares you"). **The red candle lasts 3 minutes.**
+  by running out then he jump scares you"). **The red candle lasts 4 minutes** (3 until 2026-12-17: "Bump the red candle to 4 min now since it blocks you").
 - [ ] **Ric to look at: the third man's full-screen close-up** (Ric: "we will need a full screen draw up for him"). Drawn
   2026-12-16 as close-up 55 in `docs/mockups/catacombs/characters.html` (his card, "Play the close-up") and in the game
   the first time the red candle burns down in your hand. Say what to change; it is changed in `closeups.js` first, then
