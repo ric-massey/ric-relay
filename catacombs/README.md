@@ -1764,7 +1764,7 @@ and the candle. So:
   `shadow`). It is in the save (`state.mounds`, `small.mound`). Its sound is still to make (TODO.md); the rules say
   `thirdmound` as it comes up and `thirdmoundfall` as it drops, for anybody within 20 m (Ric: "Anyone within 20m").
   The same day (Ric: "add a shovel on the ground next to the mound on both sides", "when the mound appears with a little
-  screen shake. Little one tho"): a shovel lies on the floor at each side of it, blade to the earth (`shovel` in
+  screen shake. Little one tho"): a spade (Ric: "Make it look more like a spade shovel": D-grip, ash haft, flat square-shouldered blade) lies on the floor at each side of it, blade to the earth (`shovel` in
   person2d.js's `DROPS`, drawn by view2d.js from the mound's `a`, never an item anybody takes), and anybody within 20 m
   gets a shake of a couple of pixels for 0.6 s (`tremor`, page/loop.js and page.css; none with reduced motion). A rumble
   for it is in TODO.md. His digging in the wall while it burns is twice as loud as it was (`tm-dig-wall`, gain 1, heard
