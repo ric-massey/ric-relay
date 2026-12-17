@@ -205,6 +205,16 @@ and **`test/playtest.mjs` broke after 2.5 minutes and heard nothing** (README's 
   Ric: "Make them refresh the page". A page on other rules is told to reload and let in no further (README, "A page
   from before a deploy is told to reload").
 
+Found looking over the Borrowed on 2026-12-16 (Ric: "are there any bugs with the borrower or things that are annoying
+not scary?"):
+
+- [ ] **His pranks go on while your pack or map is open.** `tickBorrowed` skips them only on the turn he writes or draws
+  (`m.busy`); between those, with the pack open, he can still put your light out or turn an arrow. The README says his
+  other pranks wait while you are busy.
+- [ ] **His tell is never drawn.** The README ("Every monster", 34) says he is you, but his arm swings with the leg on the
+  same side (`same` in `person2d.js`). Nothing sets `same`, and `view2d.js` draws him with `other()` in a random oilskin
+  coat, the cataphiles' old look. Ask: should he look like you with the wrong arm swing, or like a stranger?
+
 - [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.
 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did
