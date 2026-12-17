@@ -358,7 +358,8 @@
       crouch: 1.6,
       bolt: 6.5,
       ahead: [3, 6],
-      takes: ["chalk", "bone", "can", "bottle", "sou", "earth"]
+      // never your chalk (Ric, 2026-12-16: "Stop taking chalk"): it is how you find your way
+      takes: ["bone", "can", "bottle", "sou", "earth"]
     },
     wisp: {
       show: [12, 16],

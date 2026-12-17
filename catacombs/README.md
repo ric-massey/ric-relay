@@ -2699,7 +2699,8 @@ winning where the passes differ. Its "As built" says what was measured and what 
   right edge, eyes glowing brighter the dimmer your light. He stays until your light finds him (65% over the face, 53%
   inside the rim for the hand), then the face slips away in 278 ms with a giggle, or the hand lets go and tucks under
   the rim over 1.77 s with a scrape. Still holds him until noticed, then cuts; Off plays only the sound.
-  He takes one small thing you are not using (`MOBS.red.takes`), sets it down in the way ahead with his prints facing
+  He takes one small thing you are not using (`MOBS.red.takes`: a bone, a can, a bottle, a sou or wet earth; never your
+  chalk since 2026-12-16, Ric: "Stop taking chalk"), sets it down in the way ahead with his prints facing
   it, leaves a ring of prints round you and a milk tooth in your pack; the second time he is crouched at your feet, and
   your light on him is the only time he is seen before he bolts. Both: twice a game, never hurt you; the red one can't
   be hit. The sprites are `draw/red-face.png` and `draw/red-hand-poses.png` (the preview's); the game's pack with them
