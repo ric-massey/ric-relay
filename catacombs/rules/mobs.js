@@ -72,7 +72,8 @@
       life: 3
     },
     /* Ric, 2026-12-02: 25 to be swallowed, five seconds inside, a fall of 10 onto the floor below, and one to three kinds
-       of thing gone, all of each, left lying at its edge; never the papers (`keep`). Was two things, no harm. */
+       of thing gone, two of each at most (2026-12-16, `most`; it was all of each), left lying at its edge; never the papers
+       (`keep`). Was two things, no harm. */
     swallower: {
       shut: 3,
       busy: 60,
@@ -82,6 +83,9 @@
       inside: 5,
       fall: 0.1,
       kinds: [1, 3],
+      // of each kind it takes, two at most (Ric, 2026-12-16: "it cant take every battery it should take it in 2s"); a
+      // counted box (matches, rounds) is one thing
+      most: 2,
       keep: [
         "map",
         "sketchbook",
@@ -911,7 +915,7 @@
       return false;
     }
     /* It has him: 25, five seconds inside (`tickInside`), then he lands a floor down for 10 more. One to three kinds of
-       his things, all of each, flashlight included and never the papers, lie round the edge where it was, for a friend
+       his things, two of each at most (`most`), flashlight included and never the papers, lie round the edge where it was, for a friend
        to find. Nothing says where. */
     function swallow(p, m) {
       const S = MOBS.swallower;
@@ -941,7 +945,10 @@
           lie({ id: "f" + p.id + ":" + Math.floor(now()), what: "flashlight", charge: p.charge });
           continue;
         }
-        for (const t of p.bag.filter(t => t.what === what)) {
+        const all = p.bag.filter(t => t.what === what),
+          some = [];
+        while (all.length && some.length < S.most) some.push(all.splice(Math.floor(rnd() * all.length), 1)[0]);
+        for (const t of some) {
           if (t.id === p.use) p.use = null;
           if (t.lit) t.lit = false;
           p.bag.splice(p.bag.indexOf(t), 1);

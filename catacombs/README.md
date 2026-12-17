@@ -958,7 +958,8 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   hit it off you. **(3)** At the end it runs at you from behind: turn and light it in time and it shatters and it is
   over; miss and it takes 50 and the haunting starts again.
 - **The swallower**: 25, **five seconds inside** (`#inside`), then the floor below and 10 more for the fall. It takes 1 to
-  3 kinds of thing, all of each, the flashlight included (`p.torchless`, until you pick it up again), **never the map,
+  3 kinds of thing, **two of each at most** (`most`; Ric, 2026-12-16: "it cant take every battery it should take it in
+  2s": two batteries of five, not all five; a counted box, matches or rounds, is one thing), the flashlight included (`p.torchless`, until you pick it up again), **never the map,
   the sketchbook, the notebook or the Cata Guide**, and what it took lies at its edge.
   **Cataphiles can be swallowed too** (built 2026-12-03): one who walks onto it feels it sag and freezes (`sunk`), three
   seconds later it shuts on him and is busy a minute, and 1 to 3 kinds of what he carried lie at its edge (`gulp`). He is
@@ -1071,7 +1072,7 @@ Batch 1 is everything that comes to you, in `mobs.js`:
   getting ahead of you. He gives up after a minute, or once you are on concrete.
 - **The swallower** (51): a round clean patch on a dirty floor, ahead of you where you are going, with nothing lying on
   it and room to go round by the wall. Step on it and it opens; you have three seconds to get off. If you are still on
-  it, its close-up, and you wake a floor lower, wet, light out, two of your things gone. Throw something onto it
+  it, its close-up, and you wake a floor lower, wet, light out, some of your things gone (1 to 3 kinds, two of each at most: "Every monster" above). Throw something onto it
   (step 4's throwing) and it shuts on that and is busy for a minute.
 - **The wax man** (52): at the far end of a gallery, lit by the five candles in his head. He never moves while anybody is
   looking at him; look away and he is about 6 m nearer, and walks on while nobody looks. Hold your light on him,

@@ -424,7 +424,8 @@ player run playable early, even with placeholder notes, and play it, so the rest
      **fall for 10 more**. **It takes 1 to 3 kinds of thing, all of each** (all your kits, all your matches), anything
      including the flashlight, **but never the map, the sketchbook, the notebook or the Cata Guide**. **What it took
      lies at the edge of where it is**, so a friend who sees can get your things back. (This replaces "two things" and
-     "put on the floor above".)
+     "put on the floor above".) **Changed 2026-12-16: two of each kind at most, not all of each** (Ric: "it cant take
+     every battery it should take it in 2s"; `MOBS.swallower.most`).
    - **The red one (37)**: **a hit makes him drop what he took**, and he runs. He cannot be killed. **Changed by HORROR-2 (2026-12-06): he cannot be hit at all** (`mobs.js` `struck`), takes one thing you aren't using and leaves a milk tooth.
    - **The wisp (27)**: **as it is.**
    - **The Borrowed (34)**, **reworked**: **he is you going crazy** (Ric: "he is there to mess with you lagh at you
