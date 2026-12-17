@@ -210,7 +210,7 @@ const chest = l1.around(...f2.chest, 1).find(o => o.id === '1:crown:chest');
 walkTo([chest.x - A2.nx * .8, chest.y - A2.ny * .8], 'the chest', .5); p.into = null; w.use(p);
 for (let n = 0; n < 600 && p.into && w.box(p.into).shown < w.box(p.into).slots.length; n++) step();
 { const b = w.box(chest); for (let k = 0; k < b.slots.length; k++) if (b.slots[k]) w.grab(p, k); } w.leaveOff(p); note('the chest: the second piece, the scrap, two candles');
-cr.tick(); const dens = l1.around(...W2(28, 4), 14).filter(o => o.den != null).sort((x, y) => x.den - y.den), his = dens[a.den];
+cr.tick(); const his = l1.Q.crown().find(f => f.n === 5).things[0]; // out on floor 2 at the end of his trail since 2026-12-17
 const red = p.bag.find(t => t.what === 'candle' && t.red); w.light(p, red.id); note('the red candle lit; following green footprints');
 walkTo([his.x + .4, his.y], 'the third man', .5);
 if (!red.lit) { const r = p.use === red.id ? w.toggle(p) : w.light(p, red.id); note(`the red candle had gone out on the way; lit again (${r})`); }

@@ -195,12 +195,15 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   change `closeups.js` first, then bake and copy). **The red candle
   burns 3 minutes** (`RULES.redBurn`). While it is lit his shovel sounds in the wall beside you every minute and he grunts
   every 40 s (`thirddig`, `thirdgrunt`, `dig`/`grunt` in `MOBS.third`; Ric, 2026-12-17), and **the Borrowed cannot haunt
-  you**: no visit starts, and one under way waits out of sight with its clocks stopped until it is out. Its prints start
-  at the chest it came from (the cellar's `dens` begin there). **Burnt down, his body moves** (Ric, 2026-12-17): from his
-  dead end to beside something left in a room on floor 2, 85–105 s' walk off (`burnt`, `BODY`, `st.moved` in crown.js; the
-  spot is settled by `settleBody` only once somebody is within 25 m, never by asking far ground), and a note,
-  **"The Red Candle"** (`rednote`, a team paper), is left at your feet: a scrap of floor 2's map with his X, and the same
-  X on your map's floor 2 while you hold it. Whoever holds it can search him, candle or none; he stays all but invisible.
+  you**: no visit starts, and one under way waits out of sight with its clocks stopped until it is out. **The chest is at the end of the cellar's middle way,
+  and his prints lead from it back out, through the plaque and about 90 s across floor 2, to where he lies, the same
+  every game** (Ric, 2026-12-17: "the green footsteps lead back out and you have to go back into the maze and follow the
+  footsteps for a while. Untill you stumble on his body"; `trail`, crown place 5, `TRAIL` and `BODY` in ground.js, written
+  by `tools/third-trail.mjs`: **never search the ground for them while the game runs**; rerun the tool if the ground near
+  the plaque changes). **His body never moves** (Ric: "not make it so he is moving around"). Burnt down in your hand, the
+  candle leaves a note, **"The Red Candle"** (`rednote`, a team paper, once a game, `noted`), at your feet: a scrap of
+  floor 2's map with his X, and the same X on your map's floor 2 while you hold it. Whoever holds it can search him,
+  candle or none; he stays all but invisible.
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
   resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.
@@ -228,8 +231,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   drawn in pixels, never a letter on a joint (`rubble`). The answer is the first initial of the man printed with **Jr.** (Ric, 2026-12-08; the plaque reads THE FIRST LETTER OF JR; it was II and THE 2ND), never D, and every
   line naming the gravediggers goes through `said`. **No text on the right stone, no
   press-which-letter words in the note.** `plaque.box` is never refilled.
-- **The cellar:** no words in the wall. The third man's prints show only under a lit red candle;
-  **don't make him glow or show to any other light.**
+- **The cellar:** no words in the wall; the gravediggers' chest at the end of its middle way (since 2026-12-17). The third
+  man's prints show only under a lit red candle; **don't make him glow or show to any other light.**
 - **The crypt says nothing and moves:** actions are animations (`p.act`), never saved on the player.
   **Taking the crown wakes nobody** (Ric, 2026-12-08: "the final challenge to be finding your way out of the catacombs, not
   surviving a persistent boss encounter"): the torches still die one by one and the King stays lying in the coffin; no

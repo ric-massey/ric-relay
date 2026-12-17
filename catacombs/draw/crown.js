@@ -317,8 +317,8 @@
       return redCache.src;
     }
     const rednote = q => {
-      const m = (C().state && C().state.moved) || q,
-        src = m && m.x != null ? redInk(m.x, m.y) : "";
+      const b = C().bodyAt && C().bodyAt(),
+        src = b ? redInk(b[0], b[1]) : q.x != null ? redInk(q.x, q.y) : "";
       return `<div class="cr-paper cr-rednote" data-paper="rednote" data-id="${esc(q.id || "")}">${src ? `<img class="cr-rx" src="${src}" alt="" aria-hidden="true">` : ""}<p>Floor 2. He lies here now.</p></div>`;
     };
     const slip = q =>

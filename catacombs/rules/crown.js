@@ -1,7 +1,7 @@
 /* The King's Crown (docs/KINGS-CROWN.md), built 2026-12-03 (Ric: "Do. All 4 stages please"). The prizes a server's
    players lead and aid, and the first of them all the way through: the letter, the confession that gains a line at
    each place solved, the skull wall and its niche, Jacques's note in pigpen, the second man's letter on floor 2's Rue
-   d'Enfer plaque and the hidden way behind it, the cellar's heaps and the red candle that shows the third man's footprints to where he lies, the three map pieces, the lead coffin,
+   d'Enfer plaque and the hidden way behind it, the cellar's heaps and the red candle that shows the third man's footprints out across floor 2 to where he lies, the three map pieces, the lead coffin,
    the wall dead of the crypt, and the award. Rules only, like core.js: nothing here draws or listens for keys. Every
    change is made through an action (multi.js), and everything it holds is in `save`/`load`, so a server stays one
    world. The places are in ground.js (`crownPlaces`); the screens are draw/crown.js.
@@ -124,7 +124,7 @@
         key: key.join(""),
         heap: Math.floor(h(4) * 5),
         turn: Math.floor(h(5) * 4),
-        den: Math.floor(h(6) * 3),
+        den: Math.floor(h(6) * 3), // which way on from the cellar he lay in, until 2026-12-17; nothing reads it now
         // where on the gravediggers' sheet the tomb falls, and how each of the three drew his red line (`cut`; draw/crown.js)
         spot: [h(60), h(61)],
         ink: [h(62), h(63), h(64)]
@@ -162,7 +162,7 @@
     const L1 = () => w.levels[1],
       L2 = () => w.levels[2],
       place = n => {
-        const l = w.levels[n === 0 ? 0 : n >= 3 ? 2 : 1];
+        const l = w.levels[n === 0 ? 0 : n === 3 || n === 4 ? 2 : 1]; // 5, where he lies, is on floor 2
         return l && l.Q && l.Q.crown ? l.Q.crown().find(f => f.n === n) : null;
       };
     const thing = (f, what) => f && f.things.find(t => t.what === what);
@@ -654,7 +654,7 @@
        them (2026-12-09): his piece taken and his skull left behind, in a full pack, used to refill as ordinary bones, and
        with no skull the bone door could never open. What was taken is a bone in its place, so neither comes twice. */
     function filled(o, b) {
-      if (!o || o.den == null || o.den !== st.a.den || (st.piece3 && (st.gskull || st.door))) return;
+      if (!o || o.den == null || (st.piece3 && (st.gskull || st.door))) return;
       b.slots = [
         st.gskull || st.door ? w.fresh("bone") : w.fresh("gskull"),
         w.fresh("bone"),
@@ -662,10 +662,13 @@
       ];
     }
     /* The red candle from the chest (Ric, 2026-12-04): held and lit, its light shows what nothing else does, his
-       footprints from long ago, fluorescent green, from the cellar to where he lies, and him, green under it. In any
-       other light, or in the dark, he is all but invisible and there is nothing to search ("If your not holding the
-       candle. The skeleton is almost invisible and doesn't have a prompt to search"). `reds` is every red candle held
-       lit on the floor, `sees` whether p, holding one, can find him, and `prints` what the page draws. */
+       footprints from long ago, fluorescent green, and him, green under it. In any other light, or in the dark, he is all
+       but invisible and there is nothing to search ("If your not holding the candle. The skeleton is almost invisible and
+       doesn't have a prompt to search"). Since 2026-12-17 the chest is at the end of one of the cellar's ways and the
+       prints go back out from it, through the plaque and about 90 s across floor 2, to where he lies, the same every
+       game (Ric: "the green footsteps lead back out and you have to go back into the maze and follow the footsteps for a
+       while. Untill you stumble on his body"; ground.js `TRAIL`, `BODY`, crown place 5). `reds` is every red candle held
+       lit on the floor, `sees` whether p can find him, and `prints` what the page draws. */
     const redIn = q => {
       const t = q.use && q.bag.find(x => x.id === q.use);
       return !!(t && t.red && t.lit && t.left > 0) && !q.out && !q.dead;
@@ -675,75 +678,36 @@
     }
     function sees(p, o) {
       if (!o || !o.him || !p || p.level !== 1) return false;
-      // moved, he is found by the note's X: whoever holds it can search him, candle or none (2026-12-17)
-      if (o.moved) return p.bag.some(t => t.what === "rednote") && Math.hypot(o.x - p.x, o.y - p.y) < 3;
-      return !st.moved && redIn(p) && Math.hypot(o.x - p.x, o.y - p.y) < T.red;
+      const d = Math.hypot(o.x - p.x, o.y - p.y);
+      // with "The Red Candle" note he can be searched without the candle (2026-12-17)
+      return (redIn(p) && d < T.red) || (d < 3 && p.bag.some(t => t.what === "rednote"));
     }
-    /* The red candle burnt down in somebody's hand (mobs.js, with the third man's scare): he is gone from his dead end
-       and lies somewhere else, about a minute and a half's walk away, beside something left in a room there (Ric, 2026-12-17:
-       "it goes out i want to move his body to a random area that takes like 1:30 sec to walk to"). Where the candle went
-       out a note is left, "The Red Candle", with an X where he lies on your map ("if the candle goes out there is a note
-       that gets left called the red candle and it shoes an x on the map of where the guy is. if you have that note you can
-       also open it"). The place is picked from what the seed left in the rooms (skeletons, bags, mattresses), which needs
-       nothing dug (floor 2's ways up and down are too far apart, 177 m at the nearest); the spot beside it is settled
-       only when somebody comes near (`settleBody`), since the ground is never asked far from every player. Once his
-       skull and piece are both taken there is nothing left to move. */
-    const BODY = { walk: 90, wind: 1.15, from: 0.88, to: 1.12 }; // wind: walked over straight, measured 1.07–1.26
+    /* where he lies (ground.js `BODY`), as [x, y] on floor 2 */
+    function bodyAt() {
+      const t = (place(5) || { things: [] }).things[0];
+      return t ? [t.x, t.y] : null;
+    }
+    /* The red candle burnt down in somebody's hand (mobs.js, with the third man's scare), and the trail is gone with its
+       light: where it went out a note is left, "The Red Candle", with an X on floor 2 where he lies (Ric, 2026-12-17: "if
+       the candle goes out there is a note that gets left called the red candle and it shoes an x on the map of where the
+       guy is. if you have that note you can also open it"; then, when the trail was made: "Note marks his body"). Once a
+       game (`noted`), and not once his skull and piece are both taken. His body never moves: until the trail was made
+       (2026-12-17) a candle burnt out moved him, and Ric: "move his body to a different location then where it is now
+       not make it so he is moving around". */
     const bodyDone = () => !!(st.piece3 && (st.gskull || st.door));
     function burnt(p) {
-      if (!live() || st.moved || bodyDone() || !p) return;
-      const f = place(2),
-        t = f && f.things.find(o => o.den === st.a.den);
-      if (!t) return;
-      const ox = p.level === 1 ? p.x : t.x,
-        oy = p.level === 1 ? p.y : t.y,
-        want = (BODY.walk * w.RULES.walk) / BODY.wind, // straight metres for 90 s along winding tunnel
-        all = L1()
-          .around(ox, oy, want * BODY.to + 5)
-          .filter(o => o.kind === "prop" && o.search && o.den == null && f.zone(o.x, o.y) > 6)
-          .map(o => ({ o, d: Math.hypot(o.x - ox, o.y - oy) }))
-          .sort((a, b) => (a.o.id < b.o.id ? -1 : a.o.id > b.o.id ? 1 : 0));
-      let pick = all.filter(q => q.d > want * BODY.from && q.d < want * BODY.to);
-      if (!pick.length) pick = all.slice().sort((a, b) => Math.abs(a.d - want) - Math.abs(b.d - want)).slice(0, 1);
-      if (!pick.length) return;
-      const h = (((w.game | 0) * 2654435761 + Math.floor(w.now() * 7)) >>> 0) % 997,
-        s = pick[h % pick.length].o;
-      st.moved = { x: s.x, y: s.y, a: (h / 997) * 6.2832, by: s.id, set: false };
-      mirror();
-      w.lay(p, w.fresh("rednote", { x: s.x, y: s.y }));
-      w.events.push({ type: "redmoved", who: p.id });
-    }
-    // beside it, on open ground, once somebody is within 25 m (then the ground there is theirs)
-    function settleBody() {
-      const m = st.moved;
-      if (!m || m.set || !w.players.some(q => q.level === 1 && !q.out && Math.hypot(q.x - m.x, q.y - m.y) < 25)) return;
-      const l = L1();
-      m.set = true;
-      for (const r of [1.1, 1.6, 2.2, 3])
-        for (let k = 0; k < 16; k++) {
-          const a = m.a + (k * Math.PI) / 8,
-            x = m.x + Math.cos(a) * r,
-            y = m.y + Math.sin(a) * r;
-          if (l.dist(x, y) > 0.5) {
-            m.x = x;
-            m.y = y;
-            m.a = a + Math.PI; // face down, his head toward what lies there
-            return;
-          }
-        }
-    }
-    /* him where he lies now, drawn and searched as he was in the cellar (same id: a search begun there goes on here) */
-    function body(L) {
-      if (L !== 1 || !st.moved) return [];
-      const f = place(2),
-        t = f && f.things.find(o => o.den === st.a.den);
-      return t ? [{ kind: "prop", ...t, x: st.moved.x, y: st.moved.y, a: st.moved.a, him: true, moved: true }] : [];
+      if (!live() || st.noted || bodyDone() || !p) return;
+      const b = bodyAt();
+      if (!b) return;
+      st.noted = true;
+      w.lay(p, w.fresh("rednote", { x: b[0], y: b[1] }));
+      w.events.push({ type: "rednote", who: p.id });
     }
     function prints(p) {
       const f = place(2);
-      if (!f || !f.dens || !st.plaque.open || st.moved || !p || p.level !== 1 || f.zone(p.x, p.y) > 2) return null;
+      if (!f || !f.trail || !st.plaque.open || !p || p.level !== 1) return null;
       const at = reds(1);
-      return at.length ? { path: f.dens[st.a.den], at } : null;
+      return at.length ? { path: f.trail, at } : null;
     }
     // taking the third piece writes nothing on the confession (Ric, 2026-12-04: "Erase the three of three thing and the
     // new line in confession that's stupid")
@@ -817,12 +781,8 @@
           !st.once.stack &&
           Math.hypot(q.x - st.dens.x, q.y - st.dens.y) > 9
         ) {
-          const f = place(2),
-            ends = f && f.dens ? f.dens.filter((_, i) => i !== st.a.den).map(d => d[d.length - 1]) : [];
-          const e = ends.sort((a, b) => Math.hypot(a[0] - q.x, a[1] - q.y) - Math.hypot(b[0] - q.x, b[1] - q.y))[0] || [
-            st.dens.x,
-            st.dens.y
-          ];
+          // from where he lies, behind you (it was a dark way on from the cellar while he lay in one, until 2026-12-17)
+          const e = bodyAt() || [st.dens.x, st.dens.y];
           once("stack", { type: "stacking", who: q.id, level: 1, x: e[0], y: e[1] });
         }
         // floor 3, before the bone door: one glint of gold at the edge of the beam, and one scrape of bone
@@ -862,7 +822,6 @@
     function tick() {
       if (!mirrored) mirror();
       if (live()) scares();
-      settleBody();
       // the torches dying one by one (drawn and lit from `out` on each). He stays lying there in the dark: nothing gets
       // up and nothing comes after the crown (Ric, 2026-12-08: "the final challenge to be finding your way out")
       if (st.taken && st.order)
@@ -972,9 +931,9 @@
         d.gone = st.door;
         d.at = st.doorAt;
       } // not `open`: the drawing uses that for "searched"
-      // which of the three dead ends he lies in: the other two are empty (the drawing and `sees` read `him`)
-      const f = place(2);
-      if (f) for (const t of f.things) if (t.den != null) t.him = t.den === st.a.den && !st.moved; // moved: `body`
+      // him where he lies (the drawing and `sees` read `him`)
+      const f = place(5);
+      if (f) for (const t of f.things) if (t.den != null) t.him = true;
     }
     function save() {
       return st;
@@ -996,6 +955,12 @@
       if (st.plaque.loot == null) st.plaque.loot = !st.plaque.open;
       if (!st.a.men) st.a = draw(w.game);
       if (st.a.den == null) st.a.den = draw(w.game).den;
+      // a save from when a candle burnt out moved him (2026-12-17, the same day): he lies at the end of his trail now,
+      // and the note already left still marks him there
+      if (st.moved) {
+        st.noted = true;
+        delete st.moved;
+      }
       const l = L1();
       if (l && l.gate) l.gate("enfer", st.plaque.open);
       // a save from before the tomb went to floor 3 behind its bone door (2026-12-04): shut, and the sheet's new numbers
@@ -1080,7 +1045,7 @@
       sees,
       prints,
       burnt,
-      body,
+      bodyAt,
       got,
       inCrypt,
       tick,

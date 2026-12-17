@@ -45,18 +45,20 @@ const run = (g, s, inp = () => ({}), hz = 120) => { const ev = []; for (let k = 
   ok(!M.state.third.length && !ev.includes('thirdscare') && !has(p, 'earth'), 'put it out and he is simply gone'); }
 
 const haunt = (g, p, M, dx = -6) => { M.state.borrowed.length = 0; const m = { who: p.id, level: p.level, x: p.x + dx, y: p.y, keep: 6, born: g.time - 60, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 }; M.state.borrowed.push(m); return m; };
-/* ---- burnt down: he lies somewhere else, about 90 s' walk off, and a note is left with an X where (Ric, 2026-12-17) ---- */
-{ const { g, p } = at(1, 1); const CR = g.crown; CR.prize(p, 'crown', 'lead'); CR.ready(p); const st = CR.state, f = g.levels[1].Q.crown().find(c => c.n === 2), was = f.things.find(o => o.den === st.a.den);
-  redCandle(p, 0.01); const ox = p.x, oy = p.y; run(g, 8, () => ({}), 20);
-  const m = st.moved, d = m && Math.hypot(m.x - ox, m.y - oy);
-  ok(!!m && d > 70 && d < 125, `the candle burnt out, his body is ${d && d.toFixed(0)} m off in a straight line (about 90 s along the tunnels)`);
-  ok(!was.him && CR.body(1).length === 1 && CR.body(1)[0].id === was.id, 'gone from his dead end; lying beside something in a room, the same search as before');
-  const B = CR.body(1)[0]; Object.assign(p, { x: B.x, y: B.y }); g.tick(1 / 20, {}); g.take();
-  const B2 = CR.body(1)[0]; ok(m.set && g.levels[1].dist(B2.x, B2.y) > .5, 'somebody comes near and he is settled on open ground beside it');
-  Object.assign(p, { x: B2.x + .5, y: B2.y });
-  ok(!CR.sees(p, B2), 'without the note, nothing to search');
-  ok(g.stow(p, 'rednote', { x: m.x, y: m.y }) && CR.sees(p, B2), 'with "The Red Candle" note, he can be searched, candle or none');
-  const B3 = C.create(map, { game: 4 }); B3.load(g.save()); ok(JSON.stringify(B3.crown.state.moved) === JSON.stringify(m) && B3.crown.body(1).length === 1, 'a save keeps where he lies'); }
+/* ---- burnt down: a note is left with an X where he lies, and he never moves (Ric, 2026-12-17: "move his body to a
+   different location then where it is now not make it so he is moving around"; "Note marks his body") ---- */
+{ const { g, p } = at(1, 1); const CR = g.crown; CR.prize(p, 'crown', 'lead'); CR.ready(p); const st = CR.state, B = g.levels[1].Q.crown().find(c => c.n === 5).things[0], was = [B.x, B.y];
+  redCandle(p, 0.01); run(g, 8, () => ({}), 20);
+  const notes = () => g.items(1, p.x, p.y, 3).filter(o => o.what === 'rednote').length + p.bag.filter(t => t.what === 'rednote').length;
+  ok(st.noted && notes() === 1, 'the candle burnt out: "The Red Candle" is left at your feet');
+  ok(B.x === was[0] && B.y === was[1] && CR.bodyAt()[0] === B.x && CR.bodyAt()[1] === B.y && B.him, 'and he lies where he lay, at the end of his trail');
+  CR.burnt(p); ok(notes() === 1, 'once a game');
+  Object.assign(p, { x: B.x + .5, y: B.y });
+  ok(!CR.sees(p, B), 'without the note, and the candle out, nothing to search');
+  ok(g.stow(p, 'rednote', { x: B.x, y: B.y }) && CR.sees(p, B), 'with "The Red Candle" note, he can be searched, candle or none');
+  const B3 = C.create(map, { game: 4 }); B3.load(g.save()); ok(B3.crown.state.noted, 'a save keeps that the note was left');
+  st.moved = { x: 1, y: 2, a: 0, by: 'x', set: true }; delete st.noted; const B4 = C.create(map, { game: 4 }); B4.load(g.save());
+  ok(B4.crown.state.noted && !B4.crown.state.moved, 'a save from when a burnt-out candle moved him loads with him at the end of his trail'); }
 /* ---- the red candle lit: his shovel in the wall every minute, a grunt every 40 s; and no Borrowed (Ric, 2026-12-17) ---- */
 { const { g, p, M } = at(1, 1); redCandle(p, 0.8); const digs = [], grunts = []; const t0 = g.time;
   for (let k = 0; k < 20 * 181; k++) { g.tick(1 / 20, {}); for (const e of g.take()) { if (e.type === 'thirddig') digs.push(g.time - t0); if (e.type === 'thirdgrunt') grunts.push(g.time - t0); } }

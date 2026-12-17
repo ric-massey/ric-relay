@@ -186,6 +186,12 @@
      the rock east of it was 97% solid for 15 by 10 m (measured by walking the floor from that shaft), `a` the way into
      the rock and `wall` how far off the passage's wall is. */
   const CROWN = { enfer: { way: 8, s: 98 }, tomb: { x: 117, y: 332, a: 0, wall: 1.4 } };
+  /* The third man's trail out across floor 2 and where it ends (crown place 5), written by tools/third-trail.mjs from
+     the ground (every game's is the same), never searched for while the game runs; `--check` says it is still open */
+  // 124 m from the plaque, 89 s at a walk; beside trash 1:-1,30, 92 m off the plaque's way
+  // prettier-ignore
+  const TRAIL = [[-32.1,309],[-24.4,305.9],[-23.4,306.6],[-26.2,309.7],[-26.2,311.1],[-22.3,314.6],[-22,316.7],[-24.1,319.2],[-23.7,320.6],[-21.3,323.4],[-20.9,325.1],[-23.7,328.6],[-23.7,330.4],[-20.9,333.5],[-22.3,336],[-24.1,337.7],[-23.7,339.8],[-21.6,342.3],[-21.6,343.7],[-25.1,347.2],[-26.9,353.5],[-26.9,359.8],[-25.5,360.8],[-20.9,363.6],[-19.2,365.4],[-18.8,365.7],[-15,366.1],[-13.6,367.5],[-9.7,368.5],[-9.4,368.9],[-7.6,375.5],[-7.3,386.4],[-8.3,387.4],[-8.7,392.3],[-8.3,398.6]];
+  const BODY = [-8.3,398.6,1.51];
 
   const smooth = (a, b, v) => {
     const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -2466,9 +2472,11 @@
              way in, a small room with the chest against its far wall, and the way on choked with bones, crawled under,
              then the old way round to the cellar. */
           /* Three ways on out of the cellar, each about eleven metres with a bend in it and a dead end (Ric, 2026-12-04:
-             "Put his skeleton farther away"). The third gravedigger lies at the end of one of them, a different one each
-             game (crown.js `den`; the other two are empty), seen only by the red candle's light, which also shows his
-             footprints along `DENS`, from among the heaps to where he lies. */
+             "Put his skeleton farther away"). Since 2026-12-17 the gravediggers' chest stands at the end of the middle one
+             (Ric: "Move the chest back there in one of those ways. Instead of it being in the first room"), and the third
+             gravedigger is not in the cellar at all: lifted out of the chest, the red candle shows his footprints going
+             back out, along `DENS[1]` and the way in, through the plaque and on into floor 2 (`TRAIL`) to where he lies
+             (`BODY`), the same every game ("Same every game"). The other two ways are empty. */
           const DENS = [
             [
               [25, 4],
@@ -2527,22 +2535,9 @@
             const q = W(A, u, v);
             return make("bones", q[0], q[1], k * 1.3, "heap" + k, { heap: k, search: "heap" });
           });
-          /* he lies face down with his head toward the way he came, as if he was going back out when it happened (docs/HORROR.md:
-             nothing says how he died, but he was not resting) */
-          ends.forEach(([u, v], k) => {
-            const q = W(A, u, v),
-              b = DENS[k][DENS[k].length - 2],
-              q0 = W(A, b[0], b[1]);
-            things.push(
-              make("bones", q[0], q[1], Math.atan2(q0[1] - q[1], q0[0] - q[0]), "den" + k, {
-                den: k,
-                whole: true,
-                search: "heap"
-              })
-            );
-          });
-          const ch = W(A, 6.6, -1.05);
-          things.push(make("chest", ch[0], ch[1], Math.atan2(A.dy, A.dx) + Math.PI, "chest", { search: "chest" }));
+          // the chest against the far wall of the middle way's dead end, its back to the rock
+          const ch = W(A, ends[1][0] + 0.45, ends[1][1]);
+          things.push(make("chest", ch[0], ch[1], Math.atan2(A.ny, A.nx), "chest", { search: "chest" }));
           const c0 = W(A, 8.1, 0.9),
             c1 = W(A, 10.9, 0.9);
           o.push({
@@ -2562,19 +2557,37 @@
             mouth: W(A, h, 0),
             half: h,
             A,
-            /* his prints start at the chest the red candle is in (Ric, 2026-12-17: "make it so you see the footprints
-               where the chest is"): out of its room, along the way in, to where the three ways on begin */
-            dens: DENS.map(d =>
-              [
-                [6.6, -0.4],
-                [7.6, 0.9],
-                [12, 0.9],
+            /* his prints, from the chest the red candle is in back out (Ric, 2026-12-17: "the green footsteps lead back
+               out and you have to go back into the maze and follow the footsteps for a while"): out of the dead end and
+               the cellar, back under the bones, through the first room and the plaque, then `TRAIL` across floor 2 */
+            trail: [
+              ...[
+                ...DENS[1].slice().reverse(), // from just in front of the chest
                 [24.2, 4],
-                ...d
-              ].map(([u, v]) => W(A, u, v))
-            ),
+                [12, 0.9],
+                [7.6, 0.9],
+                [5.3, 0],
+                [3.4, 0],
+                [h - 0.3, 0]
+              ].map(([u, v]) => W(A, u, v)),
+              ...TRAIL
+            ],
             chest: ch,
             heaps: [{ x0: c0[0], y0: c0[1], x1: c1[0], y1: c1[1], r: 0.52 + 0.35 + 0.1, s: 0.37, id: "1:crown-crawl" }]
+          });
+          /* where the third gravedigger lies: the end of his trail, out in floor 2, beside something left there. Face down
+             with his head the way he was going, as if he was getting out when it happened (docs/HORROR.md: nothing says
+             how he died, but he was not resting). Seen only under the red candle, or found with "The Red Candle" note. */
+          const [bx, by, ba] = BODY;
+          o.push({
+            kind: "crown",
+            n: 5,
+            x: bx,
+            y: by,
+            r: 1,
+            b: [bx - 1, by - 1, bx + 1, by + 1],
+            metres: 0,
+            things: [make("bones", bx, by, ba, "den", { den: 0, whole: true, search: "heap" })]
           });
         }
       }

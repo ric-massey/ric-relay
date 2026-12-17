@@ -109,6 +109,7 @@ test/               the suites .github/checks.mjs runs
 | `sound-sources/download.py`, `manifest.json`, `README.md` | the downloader, and every source's creator, licence, version and checksum |
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
+| `tools/third-trail.mjs` | finds the third man's trail from the plaque about 90 s across floor 2, and where he lies, to paste into `ground.js` (`TRAIL`, `BODY`); `--check` says the trail is still open ground. About 15 s |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
 | `docs/CAST-AND-FEAR.md` | every monster scored against what makes the Borrowed frightening, a way to use the floors, and ideas to make it scarier. Design only, 2026-12-06 |
@@ -1729,7 +1730,7 @@ and the candle. So:
   fluorescent green, a stride apart from among the heaps to where he lies, fading at the edge of its light, and he is
   drawn green; in any other light, or in the dark, he is drawn at a fraction of his strength and nothing marks him. The
   E to search him is there only for whoever is holding it lit (`sees`, read by `nearby` in `core.js`). Searched, he is
-  a skull, a bone and Map piece 3. Taking the piece writes nothing on the confession and says nothing (Ric: "Erase the
+  a skull, a bone and Map piece 3 (since 2026-12-17 out on floor 2, below). Taking the piece writes nothing on the confession and says nothing (Ric: "Erase the
   three of three thing and the new line in confession that's stupid"); a saved confession with that line hides it.
   The scrap is Ric's riddle (2026-12-04, his words): *Clothe a flame in what the fallen spilled. / Seek the forest’s
   colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.* It is
@@ -1738,17 +1739,33 @@ and the candle. So:
   Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `page/world.js`), and a box or a thing on the
   floor took the prompt line from words that could be read there; the words now show with its E on the line under
   them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.
-  **If the red candle burns down in your hand, he is not where he was** (Ric, 2026-12-17: "it goes out i want to move his
-  body to a random area that takes like 1:30 sec to walk to", then "if the candle goes out there is a note that gets left
-  called the red candle and it shoes an x on the map of where the guy is. if you have that note you can also open it").
-  `burnt` in `rules/crown.js` picks, by the game's hash, one of the things the seed left in floor 2's rooms (skeletons,
-  bags, mattresses) 96–122 m in a straight line from where it went out (from his dead end if that was on another floor),
-  which walked comes to 85–105 s in five layouts of six and 131 s in the sixth; floor 2's ways up and down are too far
-  apart to use (177 m at the nearest). Nothing is dug for it: the spot beside the thing is settled when somebody first
-  comes within 25 m (`settleBody`). His search moves with him (the same id), the trail in the cellar goes, and a note,
-  "The Red Candle" (`rednote`), is left at your feet: opened, a scrap of floor 2's map with his X in red (`draw/crown.js`), drawn as the gravediggers' sheet is: its own old paper (`rednote` in `aged.js`, theirs torn off and folded once), the ground in their brown ink sunk into it, the X two strokes by hand in their red (2026-12-17, Ric: make it match the other notes; it had been the Borrowed's pencil slip with the map's picture pasted on);
-  held, the same X on your own map's floor 2 (`redMark`, papers.js). It is the team's like every Crown paper. Holding it
-  you can search him without the candle; he is drawn as faint as ever. Nothing moves once his skull and piece are taken.
+  **Since 2026-12-17 the chest is in the cellar, and his prints lead back out to him** (Ric: "when they pick up the chest
+  the green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill
+  you stumble on his body", then "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it
+  being in the first room", "Same every game"). The chest stands at the end of the cellar's middle way (`DENS[1]`), so
+  the room behind the slab is empty and the crawl comes first; the other two ways are empty, and nobody lies in any of
+  them (what is said above about a different dead end each game is how it was). Lit, the red candle shows his prints
+  from the chest back out: up the way, across the cellar, back under the bones, through the room and the plaque, then
+  124 m across floor 2, about 90 s at a walk, to where he lies face down in a small room off the tunnel, beside some
+  rubbish, about 90 m from the plaque's long straight way (`trail` on the crown place, crown place 5 for him). It is the
+  same every game: every game digs the same ground, so the way was found once by `tools/third-trail.mjs` and written
+  into `ground.js` as numbers (`TRAIL`, `BODY`); the rules never search the ground for it (`--check` says the trail is
+  still open ground end to end and he lies on the floor; `test/crown.test.mjs` checks it too). Rerun the tool if floor
+  2's ground changes near the plaque. The prints show only under the red candle, as before, and he is found as before:
+  green under it, all but invisible to any other light, searched only by whoever holds it lit. The bones stacking when
+  you walk away from him come from where he lies, behind you (they came from a dark way on out of the cellar).
+  **If the red candle burns down in your hand**, the trail goes with its light, and a note, "The Red Candle" (`rednote`),
+  is left at your feet with an X where he lies (Ric, 2026-12-17: "if the candle goes out there is a note that gets left
+  called the red candle and it shoes an x on the map of where the guy is. if you have that note you can also open it";
+  then, for the trail, "Note marks his body"), once a game (`noted`) and not once his skull and piece are both taken.
+  **His body never moves** (Ric: "move his body to a different location then where it is now not make it so he is
+  moving around"): for part of 2026-12-17 a candle burnt out moved him to a room about 90 s off (`st.moved`,
+  `settleBody`); a save from then loads with him at the end of his trail and the note already left. Opened, the note is
+  a scrap of floor 2's map with his X in red (`draw/crown.js`), drawn as the gravediggers' sheet is: its own old paper
+  (`rednote` in `aged.js`, theirs torn off and folded once), the ground in their brown ink sunk into it, the X two
+  strokes by hand in their red (2026-12-17, Ric: make it match the other notes; it had been the Borrowed's pencil slip
+  with the map's picture pasted on); held, the same X on your own map's floor 2 (`redMark`, papers.js). It is the team's
+  like every Crown paper. Holding it you can search him without the candle; he is drawn as faint as ever.
 
 ### Skull-wall artwork prompt (2026-12-03)
 

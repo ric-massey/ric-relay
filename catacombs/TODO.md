@@ -29,6 +29,13 @@ of a pivot the mobs are made for specific prizes". Built the same day: README, "
   leave me" by a way up.
 - [x] **Their takes**: made 2026-12-16, three of each, playing at random (docs/AI-SOUND-BRIEF.md, batch K). Ric: listen
   in the listening room and say which to drop.
+- [x] **The chest in the cellar, and his prints lead back out to him** (2026-12-17). Ric: "when they pick up the chest the
+  green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill you
+  stumble on his body"; asked, "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it being
+  in the first room", "Same every game", and if the candle dies first, "Note marks his body". His body never moves
+  ("not make it so he is moving around"). README, "Since 2026-12-17 the chest is in the cellar".
+- [ ] **Ric to try: the walk from the chest to him.** 124 m past the plaque, about 90 s, to a small room off the tunnel.
+  Say if it is too long, too short, or ends in the wrong kind of place (`tools/third-trail.mjs` picks it).
 - [ ] **Ask: the pivot.** Which prize each monster belongs to (docs/CAST-AND-FEAR.md, "A first sort of the cast by story"),
   which stay everywhere, and whether another prize's monsters wait in their places before that prize is built.
 

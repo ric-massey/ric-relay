@@ -1651,11 +1651,7 @@
       let sb = null,
         sd = Infinity,
         sr = 0;
-      for (const o of [
-        ...levels[p.level].around(p.x, p.y, 2.5),
-        ...(mobs ? mobs.searchables(p.level) : []),
-        ...(crown && crown.body ? crown.body(p.level).filter(o => Math.hypot(o.x - p.x, o.y - p.y) < 2.5) : [])
-      ])
+      for (const o of [...levels[p.level].around(p.x, p.y, 2.5), ...(mobs ? mobs.searchables(p.level) : [])])
         if (o.search && !bare(o) && (o.den == null || (crown && crown.sees(p, o)))) {
           const d0 = Math.hypot(o.x - p.x, o.y - p.y),
             d = d0 - (o.k ? o.R : o.R * 0.55);
