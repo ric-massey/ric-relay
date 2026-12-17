@@ -382,9 +382,9 @@
       vanish: 0.25,
       flicker: 2,
       rush: { from: 6, speed: 4.5, after: 6 },
-      // "Don't go in there" (2026-12-16): said only within `near` m of the open bone door, outside the crypt, facing it
-      // (or within `close` m whichever way you face)
-      crypt: { near: 15, close: 4 },
+      // "Don't go in there" (2026-12-16): as you walk into the crypt his steps run up to its mouth from `back` m off, on
+      // his side (straight down the way when he is nearer than `least`), about 1.3 s, and he whispers it as they get there
+      crypt: { back: 6, least: 4 },
       creep: 0.1,
       dark: 0.3,
       got: 0.8,
@@ -5219,21 +5219,46 @@
         }
         const l = w.levels[m.level];
         /* He does not go into the crypt (Ric, 2026-12-16: "he doesnt follow them in there right?"). While you are in it his
-           visit waits outside: his clocks stop, a run of steps at you stops where it is, and he stands where he was. If he
-           was already over the threshold behind you, he is put back just outside it, out of sight a moment. */
+           visit waits outside: his clocks stop and he stands where he was. If he was already over the threshold behind
+           you, he is put back just outside it, out of sight a moment.
+           As you walk in, the first time this visit, his steps run up behind you to the crypt's mouth and stop there, and
+           he whispers "Don't go in there" at your ear (Ric, 2026-12-16: "do it right as you walk in. its the runnup sounds
+           with the dont go in there"). Any other run of his steps at you stops where it is. */
         if (w.inCrypt && w.inCrypt(p.level, p.x, p.y)) {
           if (!m.waiting) {
             m.waiting = true;
-            if (m.ghost) {
+            const mouth = cryptMouth(),
+              d4 = crownAt(2, 4);
+            if (w.inCrypt(m.level, m.x, m.y) && mouth) {
+              m.x = mouth.x;
+              m.y = mouth.y;
+              m.path = [];
+            }
+            m.ghost = null;
+            m.gone = Math.max(m.gone || 0, w.now() + K.through);
+            if (!m.crypt && mouth && d4 && d4.B) {
+              m.crypt = true;
+              const md = Math.hypot(m.x - mouth.x, m.y - mouth.y),
+                ux = md >= K.crypt.least ? (m.x - mouth.x) / md : -d4.B.nx,
+                uy = md >= K.crypt.least ? (m.y - mouth.y) / md : -d4.B.ny,
+                from = [mouth.x + ux * K.crypt.back, mouth.y + uy * K.crypt.back];
+              m.ghost = { x: from[0], y: from[1], gait: 0, call: "crypt", to: mouth };
+              m.gone = w.now() + 1e6; // not Infinity: a save is JSON
+            }
+          }
+          // the run up to the mouth, never past it: the whisper is at your ear, wherever in the crypt you are
+          if (m.ghost && m.ghost.to) {
+            const g = m.ghost,
+              gd = Math.hypot(g.to.x - g.x, g.to.y - g.y),
+              s = Math.min(gd, K.rush.speed * dt);
+            if (gd > 0.05) {
+              g.x += ((g.to.x - g.x) / gd) * s;
+              g.y += ((g.to.y - g.y) / gd) * s;
+              g.gait += s;
+            } else {
+              events.push({ type: "borrowedcall", who: p.id, what: g.call, level: m.level, x: p.x, y: p.y });
               m.ghost = null;
               m.gone = w.now() + K.rush.after;
-            }
-            const out = w.inCrypt(m.level, m.x, m.y) && cryptMouth();
-            if (out) {
-              m.x = out.x;
-              m.y = out.y;
-              m.path = [];
-              m.gone = Math.max(m.gone || 0, w.now() + K.through);
             }
           }
           m.until += dt;
@@ -5258,26 +5283,9 @@
           m.gone = w.now() + K.through;
           events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level });
         }
-        /* Two things he says (Ric, 2026-12-16). The crypt is open and you come up to it with him on you: before you go in,
-           running steps come at you from behind and he whispers "Don't go in there" (`call` on the run, said where they
-           reach you), once a visit. Only within `crypt.near` m of the bone door, outside, facing it (2026-12-16, Ric: "the
-           borrowed says the dont go in there in a right spot right?"; it was anywhere on floor 3 the moment the door opened).
-           Step in before the steps reach you and they stop, unsaid. Near a way up to the
-           first floor, where you would be rid of him: he does not come, he yells "Don't leave me" from far off, once a
-           visit. Both are sounds only (sounds.js `borrowedcall`). */
-        const st = w.crown && w.crown() && w.crown().state;
-        const door = st && st.door && p.level === 2 && !m.crypt && !m.ghost && crownAt(2, 4),
-          dd = door ? Math.hypot(door.x - p.x, door.y - p.y) : Infinity;
-        if (
-          door &&
-          dd < K.crypt.near &&
-          (dd < K.crypt.close || Math.cos(Math.atan2(door.y - p.y, door.x - p.x) - (p.look || 0)) > 0.5)
-        ) {
-          m.crypt = true;
-          const at = further(p, p.look + Math.PI, [8, 14]) || [m.x, m.y];
-          m.ghost = { x: at[0], y: at[1], gait: 0, call: "crypt" };
-          m.gone = w.now() + 1e6; // not Infinity: a save is JSON
-        }
+        /* "Don't go in there" is said as you walk into the crypt (above). Near a way up to the first floor, where you
+           would be rid of him: he does not come, he yells "Don't leave me" from far off, once a visit. Both are sounds
+           only (sounds.js `borrowedcall`). */
         if (!m.yelled && p.level === 1 && !m.ghost)
           for (const o of l.around(p.x, p.y, K.exit))
             if (o.kind === "well" && o.to === 0 && Math.hypot(o.x - p.x, o.y - p.y) < K.exit) {

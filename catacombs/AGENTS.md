@@ -161,8 +161,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The Borrowed:** closer only while your light is off him; only you see him; he never hurts
   anybody; "I'm behind you" (it was "I got you" until 2026-12-16) only after his sprinting steps arrive to nobody
   (`ghost`), then a note (`slip`); the light goes out 1.3 s, **never a face**. He comes again 10 to 15 minutes after a
-  visit ends, on floor 2 (`gap`; no more "once a game" since 2026-12-16). He whispers "Don't go in there" only by the open crypt
-  (within 15 m of the bone door, outside, facing it; `crypt` in `MOBS.borrowed`) and yells "Don't leave me" from far off by a way up to floor 1, once a visit each (`borrowedcall`). He follows between floors 2–4; only floor 1 or time ends a visit.
+  visit ends, on floor 2 (`gap`; no more "once a game" since 2026-12-16). As you walk into the crypt his steps run up behind you
+  to its mouth and he whispers "Don't go in there" (Ric, 2026-12-16: "right as you walk in. its the runnup sounds with
+  the dont go in there"; `crypt` in `MOBS.borrowed`), and he yells "Don't leave me" from far off by a way up to floor 1, once a visit each (`borrowedcall`). He follows between floors 2–4; only floor 1 or time ends a visit.
   **He never goes into the crypt** (Ric, 2026-12-16): while you are in it his visit waits outside, clocks stopped
   (`m.waiting`, `cryptMouth`). **He is never
   sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.

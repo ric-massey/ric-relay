@@ -79,24 +79,25 @@ for (const L of [1, 2]) { const { g, p, M } = at(L, L === 1 ? 1 : 4, L === 1 ? 1
 const haunt = (g, p, M, dx = -6) => { M.state.borrowed.length = 0; const m = { who: p.id, level: p.level, x: p.x + dx, y: p.y, keep: 6, born: g.time - 60, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 }; M.state.borrowed.push(m); return m; };
 const said = ev => ev.filter(e => e.type === 'borrowedcall' && e.what === 'crypt');
 const cryptOf = g => { const f3 = g.levels[2].Q.crown().find(c => c.n === 3), d = g.levels[2].Q.crown().find(c => c.n === 4); g.crown.state.door = true; g.crown.state.doorAt = g.time; if (g.levels[2].gate) g.levels[2].gate('crypt', true); return { f3, d }; };
-const face = (p, d, away) => { p.look = Math.atan2(d.y - p.y, d.x - p.x) + (away ? Math.PI : 0); };
-{ const { g, p, M } = at(2, 4, 8); const { d } = cryptOf(g); haunt(g, p, M); face(p, d);
-  const ev = run(g, 6, () => ({ look: p.look }));
-  ok(said(ev).length === 1 && said(ev)[0].who === p.id, 'by the open crypt, facing it: running steps reach you, and "Don\'t go in there", once'); }
-{ const { g, p, M } = at(2, 4, 8); const { d } = cryptOf(g); haunt(g, p, M); face(p, d, true);
-  let ev = run(g, 3, () => ({ look: p.look }));
-  ok(!said(ev).length, 'by the crypt but facing away from it: nothing');
-  face(p, d); ev = run(g, 6, () => ({ look: p.look }));
-  ok(said(ev).length === 1, 'turn to it: then he says it'); }
-{ const { g, p, M } = at(2, 4, 2.5); const { d } = cryptOf(g); haunt(g, p, M); face(p, d, true);
-  ok(Math.hypot(d.x - p.x, d.y - p.y) < 4, 'standing at the bone door');
-  ok(said(run(g, 6, () => ({ look: p.look }))).length === 1, 'right at the door he says it whichever way you face'); }
-{ const { g, p, M } = at(2, 4, 24); const { d } = cryptOf(g); haunt(g, p, M); face(p, d);
-  ok(Math.hypot(d.x - p.x, d.y - p.y) > 15 && !said(run(g, 6, () => ({ look: p.look }))).length, 'far off on floor 3 when the crypt opens: nothing (it was said anywhere on the floor)'); }
-{ const { g, p, M } = at(2, 4, 8); const { f3, d } = cryptOf(g); const m = haunt(g, p, M); face(p, d);
-  run(g, 0.3, () => ({ look: p.look })); ok(m.ghost && m.ghost.call === 'crypt', 'his running steps have started');
-  Object.assign(p, { x: f3.crypt.x, y: f3.crypt.y }); ok(g.crown.inCrypt(2, p.x, p.y), 'and you step into the crypt before they reach you');
-  ok(!said(run(g, 6)).length && !m.ghost, 'they stop, unsaid'); }
+// walking in: from 3 m out along the way, through the bone door, into the crypt, 1.4 m/s
+const walkIn = (g, p, f3, d, s) => { const from = [d.x - d.B.nx * 3, d.y - d.B.ny * 3], to = [f3.crypt.x, f3.crypt.y], L = Math.hypot(to[0] - from[0], to[1] - from[1]); let t = 0, inAt = null; const ev = [];
+  for (let k = 0; k < s * 120; k++) { const u = Math.min(1, t * 1.4 / L); Object.assign(p, { x: from[0] + (to[0] - from[0]) * u, y: from[1] + (to[1] - from[1]) * u }); g.tick(1 / 120, {}); for (const e of g.take()) ev.push({ ...e, t }); if (inAt == null && g.crown.inCrypt(2, p.x, p.y)) inAt = t; t += 1 / 120; }
+  return { ev, inAt }; };
+{ const { g, p, M } = at(2, 4, 8); const { d } = cryptOf(g); haunt(g, p, M); p.look = Math.atan2(d.y - p.y, d.x - p.x);
+  ok(!said(run(g, 6, () => ({ look: p.look }))).length, 'by the open crypt, outside, looking at it: nothing yet'); }
+{ const { g, p, M } = at(2, 4, 24); const { f3, d } = cryptOf(g); const m = haunt(g, p, M, 0); Object.assign(m, { x: d.x - d.B.nx * 9, y: d.y - d.B.ny * 9 });
+  let ran = false; const { ev, inAt } = walkIn(g, p, f3, d, 8), c = said(ev);
+  ok(inAt != null && c.length === 1, `walk into the crypt and he says "Don't go in there", once`);
+  ok(c.length && c[0].t - inAt > .3 && c[0].t - inAt < 1.8, `right as you go in: the run-up, then the words ${c.length ? (c[0].t - inAt).toFixed(1) : '?'} s after the threshold`);
+  ok(!g.crown.inCrypt(2, m.x, m.y), 'and he never comes in'); }
+{ const { g, p, M } = at(2, 4, 24); const { f3, d } = cryptOf(g); const m = haunt(g, p, M, 0); Object.assign(m, { x: d.x - d.B.nx * 3.5, y: d.y - d.B.ny * 3.5 });
+  let steps = 0, last = 0; const from = [d.x - d.B.nx * 3, d.y - d.B.ny * 3];
+  Object.assign(p, { x: f3.crypt.x, y: f3.crypt.y }); g.tick(1 / 120, {}); g.take();
+  ok(m.ghost && m.ghost.call === 'crypt' && Math.hypot(m.ghost.x - m.ghost.to.x, m.ghost.y - m.ghost.to.y) >= 5.9, 'close behind you, his run starts 6 m down the way, so it is heard as a run');
+  const ev = run(g, 4); ok(said(ev).length === 1 && !m.ghost, 'and it ends at the mouth with the words'); }
+{ const { g, p, M } = at(2, 4, 24); const { f3, d } = cryptOf(g); const m = haunt(g, p, M, 0); Object.assign(m, { x: d.x - d.B.nx * 9, y: d.y - d.B.ny * 9 });
+  walkIn(g, p, f3, d, 6); Object.assign(p, { x: d.x - d.B.nx * 3, y: d.y - d.B.ny * 3 }); run(g, 2);
+  ok(!said(walkIn(g, p, f3, d, 6).ev).length, 'out and in again: once a visit'); }
 { const { g, p, M } = at(2, 4, 8); const { f3, d } = cryptOf(g); const m = haunt(g, p, M); m.crypt = true;
   Object.assign(p, { x: f3.crypt.x, y: f3.crypt.y }); Object.assign(m, { x: f3.crypt.x - 1.5, y: f3.crypt.y });
   ok(g.crown.inCrypt(2, m.x, m.y), 'he was over the threshold behind you');
