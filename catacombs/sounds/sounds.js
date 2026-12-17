@@ -1125,7 +1125,10 @@
     }
     function event(e, world) {
       const p = listener(),
-        cue = CUES[e.name] || {};
+        cue = CUES[e.name] || {},
+        // first, because the cues from here down use it: it was declared by the King's further down, so every use above
+        // that (the third man's earth in the pack, the red one's tooth, the coin, the extra steps) threw (found 2026-12-17)
+        later = (ms, f) => setTimeout(f, ms);
       if (!p) return;
       // "I'm behind you" (it was "I got you" until 2026-12-16), then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
       if (e.type === "borrowedcall") {
@@ -1284,8 +1287,7 @@
       }
       /* docs/HORROR.md (built 2026-12-04): the King. A generated take plays where there is one (AI-SOUND-BRIEF.md), the
          nearest recording we had until then where there is not (`or`). Every one-time cue here happens once a crown. */
-      const or = (a, b) => (FILES[a] ? a : b),
-        later = (ms, f) => setTimeout(f, ms);
+      const or = (a, b) => (FILES[a] ? a : b);
       if (e.type === "lid") {
         play(or("lid-push", "stone-grind"), e.x, e.y, e.level, 1.2);
         return;

@@ -405,7 +405,8 @@ const NAMES = {
     headlamp: "headlamp",
     rounds: "rounds",
     token: "token",
-    flashlight: "flashlight"
+    flashlight: "flashlight",
+    rednote: "note" // the only paper left lying on the floor: "The Red Candle" a burnt-out red candle leaves (it said "rednote")
   },
   named = w => (world.RULES.arms[w] ? world.RULES.arms[w].name : NAMES[w] || w),
   an = s => (/^[aeiou]/.test(s) ? "an " : "a ") + s,
