@@ -976,7 +976,9 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   map or notebook is open (`paper`, sent by the page), he draws on your map (`papers.scribble`) or writes in your
   notebook (`papers.scrawl`), at most eight drawings and five lines a game (`draws`, `writes`, counted in `p.uneasy`).
   **He takes nothing** (2026-12-11): he no longer snatches from a search or lays your batteries at your feet. **He latches
-  onto half the server** (`latches`): see "The Borrowed takes nothing, and comes for half of you". He lasts 15 to 30 minutes. Nothing keeps him away yet; `MOBS.borrowed.ward` is the place
+  onto half the server** (`latches`): see "The Borrowed takes nothing, and comes for half of you". He lasts 15 to 30 minutes, unless he gets you first: in a 90-minute run on floor 2 (2026-12-16, 4 games, one player)
+  he came once a game, stayed 8 to 18 minutes and got the player every time, so he did not come again. His steps echo
+  yours for the first 8 to 10 minutes only. Nothing keeps him away yet; `MOBS.borrowed.ward` is the place
   for it (Ric: "leave it open for when i get one").
 - **The wisp and the one who hums**: as they were.
 - **The Cata Guide**: `GUIDE` in `mobs.js`, a line for each of the cast; the Mare and the Borrowed have none yet.
@@ -1269,8 +1271,10 @@ The ones who come to you alone, each seen by nobody else:
   2026-12-06 (below, "HORROR-2", the wisp and the red one): he opens your pack while you are busy.
 - **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"). Not to be confused
   with the far light that goes out, which is one of the small things.
-- **The Borrowed** (34): you (alone, the one you know is you), but his arm swings with the leg on the same side, which is
-  how to tell (`same` in `person2d.js` flips the arms' swing). He follows behind and comes closer in the dark (since
+- **The Borrowed** (34): an ordinary wanderer by the look of him, a stranger in an oilskin coat with a pack (`other()` in
+  `person2d.js`, the cataphiles' old look, a coat picked when he comes). He was once to be you with your arm swinging with
+  the leg on the same side; `same` in `person2d.js` can still draw that, but nothing sets it, and Ric kept him as he is
+  (2026-12-16). He follows behind and comes closer in the dark (since
   2026-12-05; "The Borrowed comes for you" has how). Now and then he turns one of your chalk arrows round or puts your light out.
   The arrow he chalks himself is in your coat's colour (`p.colour`), as yours are. Until 2026-12-09 it took the colour
   of your last mark, so it was white before you had chalked. What he pencils on your open map is on the floor's sheet you
@@ -1912,7 +1916,8 @@ the server thats available". So:
   always wore. The choice is kept in this browser (`catacombs:dress`) and put on with the `dress` action the moment you
   are in a server, as host or guest, so it is on the player (`p.dress`, three numbers) and travels and saves like
   everything else. The colours are `DRESS` in `person2d.js`; the rules only check the numbers (`RULES.looks`). None is a
-  cataphile's mustard or red dry-bag. The wisp and the Borrowed copy a player, so they wear the same. Alone you wear the
+  cataphile's mustard or red dry-bag. The wisp copies a player, so it wears the same; the Borrowed is drawn as a stranger
+  ("Every monster", 34). Alone you wear the
   old colours; a host who closes the server keeps theirs.
 - **Your name is over your head for everybody else** (same day). It is kept in this browser (`catacombs:name`), up to
   12 letters, numbers, spaces, `'` and `-`, and put on with the `rename` action as you join or make a server, so it is
@@ -2549,7 +2554,9 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
 Then the five more Ric chose from docs/HORROR.md (same day: "Do it" to 1 to 3 and 6, the note for 4, no to 5, "Your
 going kinda crazy", so his prints stay yours alone):
 
-- **His steps are yours, a beat late**: each of your steps comes again 0.17 s later from where he stands, on his ground,
+- **His steps are yours, a beat late, for the first 8 to 10 minutes of a visit** (Ric, 2026-12-16: "echo footsteps to
+  8-10 min"; how long comes from when he came, `echoFor` in `sound-scene.js`): each of your steps comes again 0.17 s later
+  from where he stands, on his ground,
   and one more after you stop; none while your light is on him or he is not there (`bor` in `sound-scene.js`; his own
   gait no longer makes a sound).
 - **The whisper stops dead in your light**: he stares in silence, and when you look away it starts again, nearer.
@@ -2617,8 +2624,9 @@ Ric: "Make it so the borrowed can't take anything and has a max of 5 things writ
 things drawn on the map", and "make it so borrowed only latches onto 50% of the people logged in". All in `rules/mobs.js`.
 
 - **He takes nothing.** The search snatch and the batteries lifted out of the pack are gone (and core.js's `snatch` with
-  them). With the pack open or going through something he does nothing to you; his other pranks wait while you are busy,
-  as before.
+  them). With the pack, map or notebook open, or going through something, he writes or draws every 8 to 20 s (`busy`)
+  while he has lines and drawings left; in between, his other pranks (turning an arrow, chalking one, your light out) can
+  still come, on their own clock of 90 to 200 s (`prank`). Ric kept it so (2026-12-16).
 - **Five lines and eight drawings a game**, per player (`MOBS.borrowed.writes`, `draws`; `p.uneasy.wrote`, `drew`, saved
   with the player). Past them, the notebook and the map are left alone.
 - **Half the server** (`latches`): one player alone always has him. Otherwise half, rounded down, are certain to, half,

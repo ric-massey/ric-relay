@@ -333,6 +333,26 @@ function sceneWorld() {
   assert.equal(heard.size, 7, 'every selected song is reachable in its floor pool');
   console.log('ok random full songs use floors only, with fades, silence, no immediate repeats and floor-change cleanup');
 }
+// The Borrowed's steps a beat behind yours: only for the first 8 to 10 minutes of a visit (Ric, 2026-12-16)
+{
+  const env = { self: {} };
+  vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
+  const echoesAt = (born, at) => {
+    let played = 0;
+    const read = env.self.CatacombsSoundScene({ music: [], random: () => .5, mix() {}, play(n) { if (/-walk$/.test(n)) played++; }, cancel() {}, keep() {} }).read;
+    const p = { id: 0, level: 1, x: 0, y: 0, steps: 0, speed: 1.3 }, m = { who: 0, level: 1, x: 3, y: 0, born, gait: 0, phase: 'walk' };
+    const world = { me: p, players: [p], time: at, levels: [{}, {}], floorAt: () => 'stone', mobs: { state: { borrowed: [m] } } };
+    read(world); for (let k = 1; k <= 8; k++) { p.steps = k; world.time = at + k * .5; read(world); world.time += .3; read(world); }
+    return played;
+  };
+  for (const born of [0, 37.5, 1234.2]) {
+    assert(echoesAt(born, born + 60) >= 6, 'a minute into a visit, each step comes again');
+    assert(echoesAt(born, born + 7.9 * 60) >= 6, 'and just under eight minutes in');
+    assert.equal(echoesAt(born, born + 10.1 * 60), 0, 'past ten minutes, none');
+  }
+  console.log('ok the Borrowed echoes your steps for the first 8 to 10 minutes of a visit only');
+}
 {
   const { s, audios, loads, S } = setup(true); s.unlock(); await flush();
   const cue = Object.keys(S.FILES).find(n => n.startsWith('music-'));

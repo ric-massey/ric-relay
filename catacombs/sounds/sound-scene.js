@@ -387,7 +387,11 @@
             point(`${fl}-run`, { x: g.x, y: g.y, level: m.level }, 1.4);
           }
         } else if (kind === "borrowed") bor.run = 0;
-        const echoes = kind === "borrowed" && m.who === p.id && !m.ghost;
+        /* ...and only for the first 8 to 10 minutes of a visit (Ric, 2026-12-16: "echo footsteps to 8-10 min"): a whole
+           visit of doubled steps was more annoying than scary. Which, from when he came (`born`), so it is the same each
+           time the scene looks, and spends none of the world's dice. */
+        const echoFor = 480 + 120 * (Math.abs(Math.sin((m.born || 0) * 12.9898) * 43758.5453) % 1 || 0),
+          echoes = kind === "borrowed" && m.who === p.id && !m.ghost && time - (m.born || 0) < echoFor;
         if (echoes) {
           const n = p.steps || 0,
             quiet = m.lit || m.gone > time;

@@ -489,7 +489,7 @@
     };
 
     /* Somebody in the colours they chose: the same drawing with his coat, pack and cap swapped for theirs, and put back
-       after, as the cataphiles are (other). The wisp and the Borrowed copy a player whole, so they wear the same. */
+       after, as the cataphiles are (other). The wisp copies a player whole, so it wears the same; the Borrowed is drawn by `other` as a stranger. */
     function person(m, R, t, light = 1) {
       if (m.down > 0) m = { ...m, prone: 1, speed: 0, swing: 0 };
       if (m.dead > 0) m = { ...m, prone: 1, speed: 0, swing: 0, gait: 0, climb: 0, pack: 0, read: 0 }; // dead: lying on the floor, not standing paused (Ric, 2026-12-06: "A dead body stands")   // knocked down by the sledgehammer: flat on the floor
