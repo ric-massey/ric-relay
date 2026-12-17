@@ -31,9 +31,11 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/CAST-AND-FEAR.md`: a note to choose from. **No monster changes until Ric picks.** Decided:
     monsters belong to a prize's story, not a floor; every story's places exist at once; almost every
     puzzle is dangerous; the Choir is the Holy Grail's. The Crown's cast is the King, the wall dead,
-    the buried man, the Borrowed, the third man (floor 2) and the Court of Miracles (floor 3).
+    the buried man, the Borrowed and the third man (the red candle's since 2026-12-16); the Court of Miracles is
+    switched off, waiting for a story ("There is no director", below).
   - `docs/HORROR.md` and `docs/HORROR-2.md`: built, all of it (2b and 1d on 2026-12-06). HORROR-2's
-    third pass is newest where they differ. The wisp is a friend's light, your own steps in step with
+    third pass is newest where they differ; its director is gone and the wisp and the Court are switched off since
+    2026-12-16 ("There is no director", below). The wisp is a friend's light, your own steps in step with
     you, no reward, ending in white; the red one opens your pack while you are busy, takes nothing you
     need, leaves a milk tooth; opening the pack shows his hand (Ric chose the hand over the tail), then
     on his second visit his smiling face. **"Made well" is the bar.** The hand and face in the pack are
@@ -117,7 +119,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   **Up top talks to everybody** (Ric, 2026-12-10, to plan before going in), and up top only, the talkers' names show top
   left (`#talkers`); never show names below.
 - **The page's own memory is never acted or saved:** map pencil marks, which papers are unread (their tabs sticking out), the silent
-  twins and the `?director` record, per `world.game`.
+  twins and the `?director` record (since the director went, it only ever reads "quiet"), per `world.game`.
 - **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from
   every player in a step, or across a whole floor to place anything.** Never let the world depend on
   which pieces happen to be dug: `put` only takes a piece identical to what `piece` makes. Nobody

@@ -136,7 +136,7 @@ docs/ACCOUNTS.md, "Saved games"). Live once Ric runs `atlas/supabase/migrations/
 
 ## Encounter arrivals completed (2026-12-07)
 
-- [x] **Five minutes into floor 2: the Borrowed; five into floor 3: the red one** (Ric). Personal, continuous floor timers; once per game, kept in saves, reset on leaving before the arrival. Later visits keep the ordinary director. README, "Five-minute first arrivals".
+- [x] **Five minutes into floor 2: the Borrowed; five into floor 3: the red one** (Ric). Personal, continuous floor timers; once per game, kept in saves, reset on leaving before the arrival. Later visits kept the ordinary director, until it went on 2026-12-16 ("No director", above): they come on a fixed gap now. README, "Five-minute first arrivals".
 
 ## Crown polish completed (2026-12-03)
 
@@ -501,7 +501,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
    meeting: floor 2, 9.2 to 2.8 minutes; floor 3, 13.6 to 1.9; floor 4, 4.7 to 1.9. README, "Where they are".
    **Left, waiting on the map**: the ways to the prizes (multiplayer) and to your brother (single player), each in
    their own places, as ends of the routes (`ways` in `mobs.js` has the place for them).
-   **Next: a build-up before the confrontation** (planned 2026-12-03). **There is one now** (Ric, 2026-12-11: "there is kinda a buildup"): HORROR-2's director, quiet then building, with signs before a start. The fuller plan below is not all built (shared area clocks, false signs, learning). Ric: "It should have like 10
+   **Next: a build-up before the confrontation** (planned 2026-12-03). **There is one now** (Ric, 2026-12-11: "there is kinda a buildup"): HORROR-2's director, quiet then building, with signs before a start (taken out 2026-12-16: "No director", above). The fuller plan below is not all built (shared area clocks, false signs, learning). Ric: "It should have like 10
    min to 15 min of buildup. You ran into an area. And now it has 15ish minutes till it actually confronts you." This
    replaces "walk in and it comes" for the four (the thing, the buried man, the swallower, the wax man). **The Seven do
    not count** (Ric: "The seven if you don't touch shouldn't count"): you only meet one if you touch it, so they are not

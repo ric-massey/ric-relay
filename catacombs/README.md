@@ -25,7 +25,7 @@ except the ones i said".
 - **The director, the third man and the Court of Miracles: [docs/HORROR-2.md](docs/HORROR-2.md)**
   (2026-12-06): research on directors, fear, the eerie and sound, and the plan for a director per player and the
   Crown's two new monsters (the third man on floor 2, the Court on floor 3), with when each sound plays. Built on
-  2026-12-06: "HORROR-2" below.
+  2026-12-06: "HORROR-2" below. The director went on 2026-12-16 and the Court with it: "No director" below.
 
 The Arcade links to Catacombs below KONDRITE. The 2026-12-07 feature on the front door goes to that entry.
 The preview is the title screen's flashlight sweeping over the map, as Ric requested. `catacombs` and `catacomb` still
@@ -905,8 +905,9 @@ clock, the first 18 to 22 minutes after going down. Ric's answers, built the sam
   nothing in the world: a piece made there is the piece the game would make, and two copies of a world can have dug
   different pieces and still agree.
 - **What is left of the clock is a rest**: none of the four in the first 45 to 90 s after going down, nor 1.5 to 4
-  minutes after a real scare. The wisp, the Borrowed and the red one are brought by each player's director since 2026-12-06
-  (below, "HORROR-2").
+  minutes after a real scare. The wisp, the Borrowed and the red one were brought by each player's director from 2026-12-06
+  (below, "HORROR-2"); since 2026-12-16 the Borrowed and the red one come by their floor and a fixed gap, and the
+  wisp is switched off (below, "No director").
 
 Measured after (`node test/meet.mjs 40`; the walker goes side on through tight ways, as a player can, and the figures
 before were taken again with that same walker): the median wait to the first meeting went from 9.2 to 2.8 minutes on
@@ -981,7 +982,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
   sins." The key and its prize wait on TODO 15.
-- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. How he comes for you, and "I got you", since 2026-12-05: "The Borrowed comes for you". While your pack,
+- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. How he comes for you, and "I got you" ("I'm behind you" since 2026-12-16), since 2026-12-05: "The Borrowed comes for you". While your pack,
   map or notebook is open (`paper`, sent by the page), he draws on your map (`papers.scribble`) or writes in your
   notebook (`papers.scrawl`), at most eight drawings and five lines a game (`draws`, `writes`, counted in `p.uneasy`).
   **He takes nothing** (2026-12-11): he no longer snatches from a search or lays your batteries at your feet. **He latches
@@ -1275,10 +1276,12 @@ The ones who come to you alone, each seen by nobody else:
   has you. Its three recorded warning notes now sound a second apart: change batteries early and it never comes. It is outside the scare clock; being taken starts it
   again.
 - **The looser clock** (until 2026-12-06): the wisp, the Borrowed and the red one came one at a time, every 20 to 40
-  minutes, never the same one twice running (`tickUneasy`). Each player's director brings them now (below, "HORROR-2").
+  minutes, never the same one twice running (`tickUneasy`). Each player's director brought them from 2026-12-06 (below, "HORROR-2"); since 2026-12-16 the Borrowed and the
+  red one come on a fixed gap and the wisp is switched off (below, "No director").
 - **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. Remade
   2026-12-06 (below, "HORROR-2", the wisp and the red one): he opens your pack while you are busy.
-- **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"). Not to be confused
+- **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"); switched off
+  since 2026-12-16, kept for another prize's story (below, "No director"). Not to be confused
   with the far light that goes out, which is one of the small things.
 - **The Borrowed** (34): an ordinary wanderer by the look of him, a stranger in an oilskin coat with a pack (`other()` in
   `person2d.js`, the cataphiles' old look, a coat picked when he comes). He was once to be you with your arm swinging with
@@ -2568,7 +2571,7 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
 - **He follows you between floors** (Ric: "Going up he should follow you unless you get to the first floor. Only way to
   get rid of him is wait him out for the timeline and shine light on him when you hear him"): change floor and he is
   behind you there, as far as he was (at least 3 m). Only reaching floor 1, dying, getting out, or his time running out
-  ends a visit, and none of those but "I got you" stops a later one.
+  ends a visit, and none of those but "I got you" stopped a later one (since 2026-12-16 nothing does: "No director").
 - His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
   now also how he gets closer faster.
 
@@ -2591,7 +2594,7 @@ going kinda crazy", so his prints stay yours alone):
   he is (`further`), loud, at 4.5 m/s. When they reach you there is nothing. He is not there from the moment they start
   until six seconds after, then he is back where he was. Until the run he can come no nearer than a line falling from
   14 m to 7 m at the half (`rush.from` + 1), so "I got you" can only come after it.
-- **He leaves a note**: when he gets you, a note saying "I got you." (`slip`) is tucked in your notebook with your
+- **He leaves a note**: when he gets you, a note saying "I got you." ("I'm behind you." since 2026-12-16) (`slip`) is tucked in your notebook with your
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
   of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
@@ -2655,8 +2658,8 @@ things drawn on the map", and "make it so borrowed only latches onto 50% of the 
   certain, one never, one even. Four: two and two. Five: two certain, two never, one even. Who is which is a hash of the
   game and the player's number, ranked by counting (no dice spent, no sort). Everybody on the server counts, up top or
   down; a player whose connection went (`p.gone`, set by `goUp(p, "gone")`) does not, so a late joiner or somebody
-  leaving can change who is which for visits still to come. It governs his five-minute arrival and the director's
-  visits alike. `MOBS.borrowed.half` off brings him to everybody, for tests.
+  leaving can change who is which for visits still to come. It governs his five-minute arrival and his later
+  visits alike (the director's until 2026-12-16, the gap's since). `MOBS.borrowed.half` off brings him to everybody, for tests.
 - **A lead whose connection goes hands the lead on** (`crown.out` calls `off`): the first who aids takes it, until
   somebody takes the server over and leads it as its host ("Hosting is leading", below).
 - **The areas you have been keep their names through a save**: `p.been` is a record, not an array, so the first-time
@@ -2717,7 +2720,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
   s, and lets the wisp and the red one stay at most 3 minutes. The Borrowed is never sent away: he is waited out. It
   replaced the slow clock for the wisp, the red one and the Borrowed. Its dice are hashes of the time and the player,
   so it never spends the world's. A test hold (`p.uneasy = { due: Infinity }`) still switches it off.
-- **Five-minute first arrivals** (2026-12-07, Ric: "5 minutes into floor 2 you get the borrowed", "floor 3 5 min in you get the red one"). Each player's first five continuous minutes on floor 2 bring the Borrowed; their first five on floor 3 bring the red one. Their first visit cannot be picked randomly beforehand. Leaving a floor before five minutes resets its clock; once its arrival has happened, returning or dying never repeats that introduction in the same game. Later visits use the ordinary director and the monsters' existing limits.
+- **Five-minute first arrivals** (2026-12-07, Ric: "5 minutes into floor 2 you get the borrowed", "floor 3 5 min in you get the red one"). Each player's first five continuous minutes on floor 2 bring the Borrowed; their first five on floor 3 bring the red one. Their first visit cannot be picked randomly beforehand. Leaving a floor before five minutes resets its clock; once its arrival has happened, returning or dying never repeats that introduction in the same game. Later visits used the ordinary director and the monsters' existing limits; since 2026-12-16 they come on a fixed gap ("No director", above).
   `p.floorIntro` holds the current floor, arrival time and completed introductions, saved with the player, so joining late and loading a save preserve your own countdown. Old saves without it start the clock when first stepped by this version. The ordinary sign comes during the last six seconds where one is needed; if the passage has no room for placement, it retries instead of putting anybody in rock. These harmless first arrivals bypass the director's quiet, company and eight-minute spacing, and the red one arriving on floor 3 never sends away a Borrowed who followed you there. `test/arrivals.test.mjs` checks the boundary and saved-world parity.
 - **Signs, then a start.** On the third man's ground (the plaque on floor 2) a shovel is heard far off through the rock;
   on the Court's (the galleries round the bone door on floor 3) begging, far down a gallery behind you. Signs are
@@ -2744,7 +2747,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **With the sound at zero** a sign is seen instead (P4): grit trickling from the wall for the shovel, coins on the floor
   for the begging or the cup. The page draws these; the world never knows.
 - **`?director`** keeps a record of your own director in the page (`catacombsDirector` in the console), for reading
-  after a game. Never in the rules, never saved.
+  after a game. Never in the rules, never saved. Since the director went (2026-12-16) it only ever reads "quiet".
 - **The sounds** are AI-SOUND-BRIEF.md's batch I, generated (credits in `sounds/CREDITS.md`). The signs are placed by
   distance like any sound; what haunts you plays only for you.
 

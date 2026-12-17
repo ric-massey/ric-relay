@@ -5147,8 +5147,8 @@
        Your light on him and he stops and looks at you. Walk at him and he backs away from you, still facing you, a little
        faster than you come: you never get close; with nowhere to back into he is simply not there (`cornered`). A friend
        walking through him and he is gone from your sight a moment. If he reaches you (`got`) he says "I got you" in your ear (`igotyou`, his voice
-       is a sound) and is gone, and he never comes for you again that game (`p.uneasy.got`), though he can for your
-       friends. His whisper grows as he comes (sound-scene.js). ---- */
+       is a sound; "I'm behind you" since 2026-12-16) and is gone. He never came for you again that game (`p.uneasy.got`)
+       until 2026-12-16; now he comes again after his gap (`tickDirector`). His whisper grows as he comes (sound-scene.js). ---- */
     const SCRAWL = [
       "you are not alone",
       "turn around",

@@ -1,5 +1,9 @@
 # Horror 2: the director, the third man and the Court of Miracles
 
+> **Since 2026-12-16 the director is gone, the Court and the wisp are switched off, and the third man is the red
+> candle's** (Ric: "removing the director might be the good choice"). What is built now is in the README, "No
+> director"; this file is the research and the plan as they were.
+
 Research and plan, 2026-12-06. Ric: "Court of mericals on the third floor. And then build out the director plan please
 for both. Call it horror two make sure to stud the best way to impliment it to be scary. When sounds should play look
 up eeriness and fear and look at studies make sure to find the best things to show when to show them and how the

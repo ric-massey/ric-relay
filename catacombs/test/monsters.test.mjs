@@ -158,8 +158,8 @@ for (const keepLight of [false, true]) {
   ok(MB.borrowed.ward === null, 'and nothing keeps him away yet (Ric: "leave it open for when i get one")'); }
 
 /* ---- the Borrowed coming for you (Ric, 2026-12-05): closer in the dark, still in your light, backing off as you come,
-   gone from sight a moment when a friend walks through him, his run halfway, and "I got you" once, after which he never
-   comes for you again ---- */
+   gone from sight a moment when a friend walks through him, his run halfway, and "I'm behind you" (it was "I got you"), after which
+   he is gone; since 2026-12-16 he comes again after his gap (director.test.mjs) ---- */
 { const { g, p, M, MB } = fresh(); const K = MB.borrowed, vanish = K.vanish; K.vanish = 0; ok(M.visitUneasy(p, 'borrowed'), 'he comes'); const m = M.state.borrowed[0];
   { const life = m.until - m.born; m.born = g.time - life / 2 - 1; m.until = m.born + life; m.rushed = true; }   // past the half and his run (both paced below)
   const run = (s, each) => { for (let t = 0; t < s && M.state.borrowed.includes(m); t += 1 / 30) { if (each) each(); M.tick(1 / 30); } };
