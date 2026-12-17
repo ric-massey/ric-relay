@@ -4072,28 +4072,23 @@ body:has(#multi:not([hidden])) .relay-return {
   max-width: 420px;
   transform: rotate(-1.5deg);
 }
-/* "The Red Candle": a scrap of floor 2's map with his X (draw/crown.js `rednote`) */
+/* "The Red Candle": a scrap of floor 2's map with his X, inked as the gravediggers' sheet is (draw/crown.js `rednote`) */
+.cr-rednote {
+  max-width: 400px;
+  transform: rotate(-1deg);
+}
 .cr-rx {
-  position: relative;
-  width: 260px; /* fixed: the map is placed by pixels from its centre (draw/crown.js) */
-  height: 180px;
+  display: block;
+  width: 100%;
+  height: auto;
   margin: 0 auto 0.6em;
-  background: url(../map/floor-2.png) no-repeat;
-  filter: sepia(0.35);
 }
-.cr-rx svg {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 34px;
-  height: 34px;
-  margin: -17px;
+.cr-paper.aged .cr-rx {
+  mix-blend-mode: multiply;
 }
-.cr-rx path {
-  stroke: #9a1f16;
-  stroke-width: 3.4;
-  fill: none;
-  stroke-linecap: round;
+.cr-rednote p {
+  font-style: italic;
+  margin: 0;
 }
 .cr-slip {
   max-width: 360px;
@@ -5932,6 +5927,10 @@ body.reading .pp-pack {
 .pp-nb .cr-slip {
   width: 72%;
   --r: -2deg;
+}
+.pp-nb .cr-rednote {
+  width: 78%;
+  --r: 1.4deg;
 }
 .pp-nb .cr-conf {
   --r: 0.5deg;

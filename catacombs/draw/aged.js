@@ -144,6 +144,8 @@
   };
   /* Garnier's letter torn between two paragraphs and taped across a spread in the notebook (draw/notebook.js):
      its top half torn along its foot, its foot along its top, each keeping its own share of the folds */
+  /* "The Red Candle" (draw/crown.js `rednote`): a scrap torn off a map like the gravediggers', so their paper, folded once */
+  KINDS.rednote = { ...KINDS.gmap, torn: [1, 0, 0, 1], folds: [[1, 0.5]], wear: 1.1 };
   KINDS.letterTop = { ...KINDS.letter, torn: [0, 0, 1, 0], folds: [[0, 0.58]] };
   KINDS.letterFoot = { ...KINDS.letter, torn: [1, 0, 0, 0], folds: [[0, 0.36]] };
 

@@ -258,21 +258,68 @@
     }
     /* the Borrowed's note (rules/mobs.js), put in your pack when he got you: pencil, pressed hard */
     /* "The Red Candle" (crown.js `burnt`, Ric 2026-12-17): left where it went out, a scrap of floor 2's map with an X in
-       red where he lies now. The same X is on your map while you hold it (papers.js `redMark`). */
-    const rednote = q => {
-      const F = (root.CATACOMBS_FLOORS || []).find(f => f.L === 1),
-        m = (C().state && C().state.moved) || q;
-      let crop = "";
-      if (F && m && m.x != null) {
-        const bw = F.box[2] - F.box[0],
-          bh = F.box[3] - F.box[1],
-          k = Math.min(1290 / bw, 930 / bh),
-          a = (1290 - bw * k) / 2 + (m.x - F.box[0]) * k,
-          b = (930 - bh * k) / 2 + (m.y - F.box[1]) * k,
-          z = 2.2;
-        crop = `<div class="cr-rx" style="background-size:${1290 * z}px ${930 * z}px;background-position:${(130 - a * z).toFixed(1)}px ${(90 - b * z).toFixed(1)}px"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-8 -8L8 8M8 -8L-8 8"/></svg></div>`;
+       red where he lies now. The same X is on your map while you hold it (papers.js `redMark`). Drawn as the gravediggers'
+       sheet is (`gSheet`), so it reads as one of the game's papers: its own old paper (aged.js `rednote`), the ground in
+       their brown ink, wobbling, sunk into the paper (multiply), and the X two hand-drawn strokes in their red; the ink
+       thins out to nothing at the edges rather than stopping on a printed square. */
+    let redCache = null;
+    function redInk(x, y) {
+      const key = x + ":" + y;
+      if (redCache && redCache.key === key) return redCache.src;
+      const F = (root.CATACOMBS_FLOORS || []).find(f => f.L === 1);
+      if (!F || typeof document === "undefined") return "";
+      const Wd = 300,
+        Ht = 200,
+        span = 60, // metres across the scrap, about what the gravediggers' sheet shows of floor 3
+        k = Wd / span,
+        c = document.createElement("canvas");
+      c.width = Wd;
+      c.height = Ht;
+      const g = c.getContext("2d"),
+        rows = floorRows(F);
+      g.fillStyle = "rgba(107,74,42,.85)";
+      for (let py = 0; py < Ht; py += 2)
+        for (let px = 0; px < Wd; px += 2) {
+          const u = (px - Wd / 2) / k,
+            v = (py - Ht / 2) / k;
+          if (openAt(F, rows, x + u + Math.sin(v * 0.35) * 0.45, y + v + Math.sin(u * 0.31) * 0.45))
+            g.fillRect(px, py, 2, 2);
+        }
+      // the ink thins out towards the scrap's edges
+      g.globalCompositeOperation = "destination-in";
+      const fade = g.createRadialGradient(Wd / 2, Ht / 2, Ht * 0.3, Wd / 2, Ht / 2, Wd * 0.55);
+      fade.addColorStop(0, "rgba(0,0,0,1)");
+      fade.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = fade;
+      g.fillRect(0, 0, Wd, Ht);
+      g.globalCompositeOperation = "source-over";
+      // his X: two strokes by hand in the gravediggers' red, each wobbling a little
+      g.strokeStyle = "#8e1a12";
+      g.lineWidth = 3.4;
+      g.lineCap = "round";
+      const r = 13,
+        cx = Wd / 2,
+        cy = Ht / 2;
+      for (const [a, b, s] of [
+        [-1, -1, 1],
+        [1, -1, 2]
+      ]) {
+        g.beginPath();
+        for (let t = 0; t <= 1.0001; t += 0.1) {
+          const off = Math.sin(t * 6.1 + s * 2.3) * 1.3;
+          const px = cx + a * r * (1 - 2 * t) + off,
+            py = cy + b * r * (1 - 2 * t) + Math.sin(t * 4.3 + s) * 1.1;
+          t ? g.lineTo(px, py) : g.moveTo(px, py);
+        }
+        g.stroke();
       }
-      return `<div class="cr-paper cr-slip cr-rednote" data-paper="slip" data-id="${esc(q.id || "")}">${crop}<p>Floor 2. He lies here now.</p></div>`;
+      redCache = { key, src: c.toDataURL() };
+      return redCache.src;
+    }
+    const rednote = q => {
+      const m = (C().state && C().state.moved) || q,
+        src = m && m.x != null ? redInk(m.x, m.y) : "";
+      return `<div class="cr-paper cr-rednote" data-paper="rednote" data-id="${esc(q.id || "")}">${src ? `<img class="cr-rx" src="${src}" alt="" aria-hidden="true">` : ""}<p>Floor 2. He lies here now.</p></div>`;
     };
     const slip = q =>
       `<div class="cr-paper cr-slip" data-paper="slip" data-id="${esc(q.id || "")}"><p>${esc(q.text || "")}</p></div>`;

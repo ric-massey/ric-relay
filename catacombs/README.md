@@ -1746,7 +1746,7 @@ and the candle. So:
   which walked comes to 85–105 s in five layouts of six and 131 s in the sixth; floor 2's ways up and down are too far
   apart to use (177 m at the nearest). Nothing is dug for it: the spot beside the thing is settled when somebody first
   comes within 25 m (`settleBody`). His search moves with him (the same id), the trail in the cellar goes, and a note,
-  "The Red Candle" (`rednote`), is left at your feet: opened, a scrap of floor 2's map with his X in red (`draw/crown.js`);
+  "The Red Candle" (`rednote`), is left at your feet: opened, a scrap of floor 2's map with his X in red (`draw/crown.js`), drawn as the gravediggers' sheet is: its own old paper (`rednote` in `aged.js`, theirs torn off and folded once), the ground in their brown ink sunk into it, the X two strokes by hand in their red (2026-12-17, Ric: make it match the other notes; it had been the Borrowed's pencil slip with the map's picture pasted on);
   held, the same X on your own map's floor 2 (`redMark`, papers.js). It is the team's like every Crown paper. Holding it
   you can search him without the candle; he is drawn as faint as ever. Nothing moves once his skull and piece are taken.
 
