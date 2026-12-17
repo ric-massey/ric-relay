@@ -27,8 +27,8 @@ of a pivot the mobs are made for specific prizes". Built the same day: README, "
   baked (`bake-characters.py --only 55`, which now runs on the Mac with Chrome) and copied (`make-closeups.mjs`).
 - [x] **The Borrowed's lines are wired**: "I'm behind you" (his note says it), "Don't go in there" at the crypt, "Don't
   leave me" by a way up.
-- [x] **Their takes**: made 2026-12-16, three of each, playing at random (docs/AI-SOUND-BRIEF.md, batch K). Ric: listen
-  in the listening room and say which to drop.
+- [x] **Their takes**: made 2026-12-16, three of each, playing at random (docs/AI-SOUND-BRIEF.md, batch K). Decided
+  (Ric, 2026-12-17: "I thought were already decided"); nothing waits on them.
 - [x] **The chest in the cellar, and his prints lead back out to him** (2026-12-17). Ric: "when they pick up the chest the
   green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill you
   stumble on his body"; asked, "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it being
