@@ -3636,8 +3636,39 @@
           p = piece(ci, cj);
         return p[arr][(j - cj * C + PAD) * N + i - ci * C + PAD];
       };
-      /* How far the nearest wall is: positive in the open, negative inside stone. */
+      /* The third man's mounds (mobs.js `tickMound`, Ric 2026-12-17): fresh earth heaped across a passage, a true wall while
+         the red candle burns. Laid over the ground, never dug into a piece, so a piece stays what `piece` makes and the
+         worker never hears of them; `heap` sets this floor's, `mound` is their distance (negative inside) and `mv` says
+         when they changed, for the drawing. */
+      let mounds = [],
+        mv = 0;
+      function mound(x, y) {
+        let m = Infinity;
+        for (const o of mounds) {
+          const dx = x - o.x,
+            dy = y - o.y,
+            e = Math.hypot(dx, dy) - o.r - 0.07 * Math.sin(Math.atan2(dy, dx) * 5 + o.s);
+          if (e < m) m = e;
+        }
+        return m;
+      }
+      function heap(list) {
+        const same =
+          list.length === mounds.length &&
+          list.every(
+            (o, i) => o.x === mounds[i].x && o.y === mounds[i].y && o.r === mounds[i].r && o.s === mounds[i].s
+          );
+        if (same) return false;
+        mounds = list.map(o => ({ x: o.x, y: o.y, r: o.r, s: o.s }));
+        mv++;
+        return true;
+      }
+      /* How far the nearest wall is: positive in the open, negative inside stone (and a mound). */
       function dist(x, y) {
+        const d = ground(x, y);
+        return mounds.length ? Math.min(d, mound(x, y)) : d;
+      }
+      function ground(x, y) {
         const u = x / cell - 0.5,
           v = y / cell - 0.5,
           i = Math.floor(u),
@@ -3733,7 +3764,7 @@
               if (h32(i, j, Q.S + 200) >= 0.1) continue;
               const px = (i + h32(i, j, Q.S + 201)) * D,
                 py = (j + h32(i, j, Q.S + 202)) * D;
-              if (len(px - x, py - y) > r || !known(px, py) || dist(px, py) < 0.3) continue;
+              if (len(px - x, py - y) > r || !known(px, py) || ground(px, py) < 0.3) continue;
               // nothing of this lies in one of the King's Crown's places (Ric, 2026-12-04: "Rubbish and trash is in the way of the innocents wall")
               if (Q.features(px - 0.5, py - 0.5, px + 0.5, py + 0.5).some(f => f.kind === "crown")) continue;
               o.push({
@@ -3805,6 +3836,11 @@
         low: (x, y) => Q.low(x, y),
         known,
         dist,
+        heap,
+        mound,
+        get mv() {
+          return mv;
+        },
         away,
         ray,
         tight,

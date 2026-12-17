@@ -1740,6 +1740,27 @@ and the candle. So:
   Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `page/world.js`), and a box or a thing on the
   floor took the prompt line from words that could be read there; the words now show with its E on the line under
   them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.
+  **His mound** (2026-12-17, Ric: "It's real for everyone", "1 per game One in front of candle holder or one behind. One
+  behind is preferred", "in between the candle holder and who is behind them", "only happen if there is an area that is
+  unseen by the candle holder and the people he is walking with", "if there is light on any area it can't have a mound
+  apear", "do 3m", "I like the idea of a true wall", "it can be across his trail to the body", "It needs to look like dirt
+  was recently piled up", "when the candle goes out the mound drops", "make it so if it gets to a certain point then it
+  puts it in front and there is a pretty easy way around"). Once a game, while the red candle burns, the third man heaps
+  fresh earth across a passage (`tickMound` in mobs.js, `MOBS.third.mound`). From 15 s after it is lit, once a second, it
+  looks for a place on the way between the candle holder and a partner at least 10 m behind them along it: a passage no
+  wider than 3 m, no light of any kind on it (`litAt` in core.js: every beam, candle and lantern, the ground's own
+  lights, anything put down burning, the cast's), at least 3 m from everybody, on nothing (no search, way up or down or
+  thing lying there), outside the crown's places and their 12 m, and closing the passage. Failing that, once 90 s of
+  candle are left, it goes 5 to 12 m in front of them along the way they are walking, where the way round is at most
+  30 m longer; and from 60 s left, wherever it closes the way. On floor 2 the way round is 80 m or more nearly everywhere
+  along his trail (measured), so the front one in practice comes at 60 s left, across the trail. It is a true wall for
+  everybody, feet, light and the cast's routes alike, and it may cross his trail; when the candle goes out, however it
+  goes out, it drops and the passage is open again. It is drawn as earth just heaped (kind 13 in `draw/view2d.js`), dark
+  and damp in loose clods with crumbs spilled at its foot. It lies over the ground rather than in it (`heap`, `mound`
+  in ground.js): a piece of ground stays what `piece` makes, so the worker never hears of it, and core.js `tick` lays
+  this world's mound again every step, because a guest's drawn-ahead copy shares the same ground (page/servers.js
+  `shadow`). It is in the save (`state.mounds`, `small.mound`). Its sound is still to make (TODO.md); the rules say
+  `thirdmound` as it comes up and `thirdmoundfall` as it drops, for anybody within 20 m (Ric: "Anyone within 20m").
   **Since 2026-12-17 the chest is in the cellar, and his prints lead back out to him** (Ric: "when they pick up the chest
   the green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill
   you stumble on his body", then "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it

@@ -91,6 +91,37 @@ for (const L of [1, 2]) { const { g, p, M } = at(L, L === 1 ? 1 : 4, L === 1 ? 1
   g.putDown(p, 'red1'); const ev = run(g, 5).map(e => e.type);
   ok(!M.state.third.length && !ev.includes('thirdscare') && !has(p, 'earth') && !(p.faces || []).includes(55) && !g.crown.state.noted, 'dropped in its last second: no scare, no earth, no note'); }
 
+/* ---- his mound (Ric, 2026-12-17): once a game, fresh earth across the passage between the candle holder and a partner
+   10 m or more behind, in no light and 3 m from everybody, a true wall for everybody; failing that, in front of them
+   late in the candle; gone when the candle goes out ---- */
+const TRAIL = [[-32.1, 309], [-24.4, 305.9], [-23.4, 306.6], [-26.2, 309.7], [-26.2, 311.1], [-22.3, 314.6], [-22, 316.7], [-24.1, 319.2], [-23.7, 320.6], [-21.3, 323.4], [-20.9, 325.1], [-23.7, 328.6], [-23.7, 330.4], [-20.9, 333.5], [-22.3, 336], [-24.1, 337.7], [-23.7, 339.8], [-21.6, 342.3], [-21.6, 343.7], [-25.1, 347.2], [-26.9, 353.5], [-26.9, 359.8]];
+const down = (q, x, y) => Object.assign(q, { level: 1, x, y, look: Math.PI / 2, out: false, off: 60, hp: 1, dead: 0, lamp: false, charge: 1 });
+{ const g = C.create(map, { game: 4 }), p = g.me, q = g.join(), M = g.mobs, l = g.levels[1];
+  down(p, -26.9, 359.8); down(q, -25.4, 347.5); const c = redCandle(p, 0.8); let made = null, at = null;
+  for (let k = 0; k < 120 * 40 && !made; k++) { g.tick(1 / 120, [{}, {}]); for (const e of g.take()) if (e.type === 'thirdmound') { made = e; at = g.time; } }
+  const o = M.state.mounds[0];
+  ok(made && made.side === 'behind' && at >= 15 && o, `a mound comes up behind the candle holder, ${at != null ? at.toFixed(0) : '?'} s after it is lit`);
+  ok(o && Math.hypot(o.x - p.x, o.y - p.y) > o.r + 3 && Math.hypot(o.x - q.x, o.y - q.y) > o.r + 3 && o.y < p.y && o.y > q.y, 'between them, and 3 m or more from both');
+  ok(o && !g.litAt(1, o.x, o.y) && l.dist(o.x, o.y) < -0.5, 'in no light, and solid');
+  const B = C.create(map, { game: 4 }); B.load(g.save()); B.tick(1 / 120, [{}, {}]); g.tick(1 / 120, [{}, {}]); B.take(); g.take();
+  ok(B.save() === g.save() && B.mobs.state.mounds.length === 1, 'a save keeps it, and goes on the same');
+  for (let k = 0; k < 120 * 8; k++) { g.tick(1 / 120, [{ mx: 0, my: -0.5 }, { mx: 0, my: 0.5 }]); g.take(); }
+  ok(p.y > o.y + o.r && q.y < o.y - o.r, `a true wall: walking at it, neither gets through (${p.y.toFixed(1)} and ${q.y.toFixed(1)}, the mound ${(o.y - o.r).toFixed(1)} to ${(o.y + o.r).toFixed(1)})`);
+  c.lit = false; const ev = run(g, 1).map(e => e.type);
+  ok(ev.includes('thirdmoundfall') && !M.state.mounds.length && l.dist(o.x, o.y) > 0.3, 'the candle out: it drops, and the passage is open');
+  c.lit = true; p.use = c.id; run(g, 30); ok(!M.state.mounds.length, 'once a game: lit again, no second'); }
+{ const g = C.create(map, { game: 4 }), p = g.me, q = g.join(), M = g.mobs;
+  down(p, -26.9, 359.8); down(q, -25.4, 347.5); Object.assign(q, { lamp: true, look: Math.PI / 2 }); redCandle(p, 0.8);
+  run(g, 30, () => [{}, { look: Math.PI / 2 }]);
+  ok(!M.state.mounds.length || !g.litAt(1, M.state.mounds[0].x, M.state.mounds[0].y), "the partner's light on the way between them: never where it falls"); }
+{ const g = C.create(map, { game: 5 }), p = g.me, M = g.mobs; down(p, ...TRAIL[0]); const c = redCandle(p, 100 / 225); let i = 1, made = null;
+  for (let k = 0; k < 95 * 60 && !made && i < TRAIL.length; k++) {
+    const [tx, ty] = TRAIL[i], d = Math.hypot(tx - p.x, ty - p.y); if (d < 0.4) { i++; continue; }
+    g.tick(1 / 60, { mx: ((tx - p.x) / d) * 0.5, my: ((ty - p.y) / d) * 0.5, look: Math.atan2(ty - p.y, tx - p.x) });
+    for (const e of g.take()) if (e.type === 'thirdmound') made = { ...e, left: c.left * g.RULES.redBurn, d: Math.hypot(e.x - p.x, e.y - p.y) };
+  }
+  ok(made && made.side === 'front' && made.d > 3, `alone, following his trail: one comes up in front of you (${made ? made.d.toFixed(1) : '?'} m ahead, ${made ? made.left.toFixed(0) : '?'} s of candle left)`); }
+
 /* ---- the wisp and the Court are off ---- */
 { const { g, p, M, MB } = at(1, 1);
   ok(MB.wisp.off && MB.court.off && !M.visitUneasy(p, 'wisp') && !M.visitUneasy(p, 'court'), 'the wisp and the Court of Miracles are switched off (Ric)'); }

@@ -90,6 +90,9 @@ void main(){
     if(k>4.5&&k<5.5&&d<1.1){ /* what has come off the bone walls */
       vec2 u=floor(w*5.5); float a=h1(u)*3.14159; vec2 c=fract(w*5.5)-.5; c=vec2(c.x*cos(a)+c.y*sin(a),c.y*cos(a)-c.x*sin(a)); if(h1(u+9.)<.34*(1.1-d)){float e=max(abs(c.x)-.34,abs(c.y)-.075);e=min(e,length(abs(c)-vec2(.33,.05))-.10);if(e<0.)col=mix(vec3(.50,.43,.30),vec3(.72,.65,.49),h1(u+4.))*(.8+.3*grain);else if(e<.06)col*=.5;}
     }
+    if(k>12.5&&k<13.5&&d<.9){ /* earth spilled from the third man's mound: dark crumbs, thinning out from its foot */
+      vec3 q=stones(w*9.+7.); float sp=1.-d/.9; if(q.z>1.-.75*sp)col=mix(vec3(.10,.07,.045),vec3(.24,.17,.11),q.z*1.3-.3)*(1.1-q.x*.6); else col=mix(col,vec3(.16,.11,.07),.55*sp*sp);
+    }
     /* pictures somebody painted or cut into the floor */
     for(int i=0;i<8;i++){ float id=i==0?DI.x:i==1?DI.y:i==2?DI.z:i==3?DI.w:i==4?DJ.x:i==5?DJ.y:i==6?DJ.z:DJ.w; if(id<0.)continue; vec4 P=DP[i]; float sc=1.+fract(id*.37)*.0; float idd=floor(id); vec2 q=w-P.xy; vec2 xy=vec2(dot(q,P.zw),dot(q,vec2(-P.w,P.z)))/M+64.;
       if(xy.x>=0.&&xy.y>=0.&&xy.x<128.&&xy.y<128.){vec4 c=paint(xy+vec2(mod(idd,8.)*128.,512.+floor(idd/8.)*128.)); if(c.a>.5){float worn=ns(w*2.3+idd)*.55+grain*.25; vec3 pc=idd>7.5?recolour(c.rgb,fract(id)):c.rgb; if(worn<.62)col=mix(col,pc*(idd>6.5&&idd<7.5?1.:.92),idd>6.5&&idd<7.5?1.:.9);}}}
@@ -132,6 +135,10 @@ void main(){
       a=vec3(.24,.21,.16);bb=vec3(.42,.38,.30);c=vec3(.53,.48,.38);e=vec3(.63,.58,.47); col=ramp(bb*.9,bb,c,e,n*.5+grain*.3+.15); if(fract((u+z)*16.)<.18)col*=.9;
     } else if(k>10.5&&k<12.5){ /* something that was brought down here */
       col=vec3(.10,.085,.07)*(.9+.2*grain);
+    } else if(k>12.5&&k<13.5){ /* earth just heaped (the third man's mound): dark and damp, loose clods, the shovel's cuts */
+      vec3 s=stones(w*5.5+.5*ns(w*3.)), q=stones(w*13.+2.); a=vec3(.05,.035,.025);bb=vec3(.13,.09,.06);c=vec3(.20,.145,.095);e=vec3(.29,.215,.145);
+      col=ramp(bb*.8,bb,c,e,s.z*.6+n*.3+grain*.2-.1); if(s.y-s.x<.08)col=a; else if(q.y-q.x<.06)col*=.7;
+      spec=step(.84,ns(w*9.+vec2(look*.4,0.)))*.12*exp(-L0*.5);
     } else { /* the quarry's own rock, in beds, with the pick marks on it */
       float bed=floor((z+.05*ns(vec2(u*2.,3.)))/.13), m=fract(u*5.5+h1(vec2(bed,7.))+z*3.2); a=vec3(.20,.165,.12);bb=vec3(.335,.285,.21);c=vec3(.45,.385,.285);e=vec3(.55,.48,.36); col=ramp(bb*.8,bb,c,e,h1(vec2(bed,floor(u*.8)))*.3+n*.5+grain*.2); if(m<.13)col*=.74;else if(m<.22)col*=1.14; if(fract((z+.05*ns(vec2(u*2.,3.)))/.13)<.17)col*=.66;
     }
@@ -283,7 +290,14 @@ void main(){
     function load(l, level, x, y) {
       const ci = Math.floor(x / cell),
         cj = Math.floor(y / cell);
-      if (win && win.level === level && win.v === l.version && Math.abs(ci - win.ci) < 40 && Math.abs(cj - win.cj) < 40)
+      if (
+        win &&
+        win.level === level &&
+        win.v === l.version &&
+        win.mv === l.mv &&
+        Math.abs(ci - win.ci) < 40 &&
+        Math.abs(cj - win.cj) < 40
+      )
         return;
       const i0 = ci - W0 / 2,
         j0 = cj - W0 / 2,
@@ -306,6 +320,19 @@ void main(){
               kb[t] = pc.kind[s];
             }
         }
+      /* the third man's mound (mobs.js `tickMound`): fresh earth over the ground, its own kind (13) so it is drawn as
+         earth just heaped, not the quarry's rock */
+      if (l.mound && l.mound(0, 0) !== Infinity)
+        for (let j = 0; j < W0; j++)
+          for (let i = 0; i < W0; i++) {
+            const m = l.mound((i0 + i + 0.5) * cell, (j0 + j + 0.5) * cell),
+              t = j * W0 + i,
+              v = Math.max(0, Math.min(255, Math.round((m / (2 * F) + 0.5) * 255)));
+            if (v < fb[t]) {
+              fb[t] = v;
+              if (m < 0) kb[t] = 13;
+            }
+          }
       for (const [t, d] of [
         [tf, fb],
         [tk, kb]
@@ -313,7 +340,7 @@ void main(){
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W0, W0, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d);
       }
-      win = { level, ci, cj, x: i0 * cell, y: j0 * cell, v: l.version };
+      win = { level, ci, cj, x: i0 * cell, y: j0 * cell, v: l.version, mv: l.mv };
     }
     const cam = { x: world.me.x, y: world.me.y };
     /* ---- batch 1 of the cast (mobs.js) ----  a pixel at a time on the game's grid, in a disc of radius r round x, y */
@@ -864,9 +891,11 @@ void main(){
         gone += L;
       }
       c.fillStyle = GREEN;
+      const L = world.levels[p.level],
+        under = (x, y) => L.mound && L.mound(x, y) < 0.05; // his trail runs on under the third man's mound, unseen
       for (const [x, y, ux, uy] of steps) {
         const b = redAt(T.at, x, y);
-        if (b <= 0) continue;
+        if (b <= 0 || under(x, y)) continue;
         c.globalAlpha = Math.min(1, b * 1.6);
         shoe(c, x, y, ux, uy, gx, gy);
       }
@@ -880,7 +909,7 @@ void main(){
           x = x0 - uy * 0.24,
           y = y0 + ux * 0.24,
           b = redAt(T.at, x, y);
-        if (b <= 0) continue;
+        if (b <= 0 || under(x, y)) continue;
         c.globalAlpha = Math.min(1, b * 1.3);
         for (const [a, e] of [
           [0.1, -0.03],

@@ -327,7 +327,15 @@
       // while it is lit: his shovel in the wall beside you every `dig` s, and a grunt every `grunt` s (Ric, 2026-12-17:
       // "every minute you here the shoveling in the walls. and you hear grunts. every 40 sec")
       dig: 60,
-      grunt: 40
+      grunt: 40,
+      /* His mound (Ric, 2026-12-17; `tickMound`): once a game, fresh earth heaped across a passage, a true wall for
+         everybody, gone when the red candle goes out. Behind the candle holder, between them and a partner at least
+         `behind` m back along the way; failing that, once `front` s of candle are left, in front of them, `ahead` m on,
+         only where the way round is at most `extra` m longer; once `late` s are left, wherever it closes the way
+         (Ric: "If no good spot the one in front will always happen"). Floor 2 is a maze, and measured along his trail the
+         way round is 80 m or more nearly everywhere, so in practice the front one comes late, and drops with the candle. Never in any light, never within `clear` m of anybody, never
+         on anything, never in a passage wider than `wide` m. Tried every `every` s from `after` s after it is lit. */
+      mound: { after: 15, every: 1, behind: 10, front: 90, ahead: [5, 12], extra: 30, late: 60, clear: 3, wide: 3 }
     },
     /* The Court of Miracles (floor 3): their ground `ground` m round the bone door; a figure slumped in about `share` of
        the `cell` m squares there; a visit takes `figs` of those within `reach` m, lasts `life` s, one more standing every
@@ -542,6 +550,7 @@
       niches: [],
       ankou: [],
       third: [],
+      mounds: [],
       court: [],
       slumps: [],
       oneset: []
@@ -4193,6 +4202,8 @@
     };
     function tickThird(dt) {
       const K = MOBS.third;
+      // a mound stands only while its candle burns: his visit over (put out, burnt down, dropped, gone, dead), it drops
+      for (const o of state.mounds.slice()) if (!state.third.some(m => m.who === o.who && m.level === o.level)) fall(o);
       for (const m of state.third.slice()) {
         const p = w.players[m.who],
           t = now();
@@ -4302,7 +4313,139 @@
           m.ahead = t + span(K.ahead);
           if (K.walk) ahead(m, p);
         }
+        tickMound(m, p, c, t);
       }
+    }
+    /* ---- his mound (Ric, 2026-12-17: "It's real for everyone", "1 per game", "in between the candle holder and who is
+       behind them", "only happen if there is an area that is unseen by the candle holder and the people he is walking
+       with", "1 other time it's put in front", "if there is light on any area it can't", "a true wall", "it can be across
+       his trail", "look like dirt was recently piled up", "when the candle goes out the mound drops"; "do 3m"; the way
+       round in front "pretty easy"). Laid over the ground (ground.js `heap`), so it stops feet, light and routes alike;
+       saved in `state.mounds`, once a game in `small.mound`. The sound it makes is still to come (TODO.md). ---- */
+    function heaps() {
+      for (const l of w.levels) if (l.heap) l.heap(state.mounds.filter(o => o.level === l.index));
+    }
+    function fall(o) {
+      state.mounds.splice(state.mounds.indexOf(o), 1);
+      heaps();
+      events.push({ type: "thirdmoundfall", who: o.who, level: o.level, x: o.x, y: o.y });
+    }
+    // the cast standing where it would come up: not to be buried in it
+    const castAt = (L, x, y, r) =>
+      Object.values(state).some(list =>
+        list.some(m => m && m.level === L && typeof m.x === "number" && Math.hypot(m.x - x, m.y - y) < r)
+      );
+    /* Can a mound go across the passage at the k-th point of a way somebody would walk (`path`, from `route`)? Returns it,
+       or null. `front`: only with an easy way round it. */
+    function heapAt(p, path, k, front, extra) {
+      const K = MOBS.third.mound,
+        l = w.levels[p.level],
+        [x, y] = path[k],
+        a = Math.atan2(path[k + 2][1] - path[k - 2][1], path[k + 2][0] - path[k - 2][0]),
+        nx = -Math.sin(a),
+        ny = Math.cos(a),
+        r1 = l.ray(x, y, Math.atan2(ny, nx), K.wide),
+        r2 = l.ray(x, y, Math.atan2(-ny, -nx), K.wide);
+      if (r1 + r2 >= K.wide || r1 < 0.2 || r2 < 0.2) return null; // a passage, not a hall: something it can fill
+      const cx = x + nx * (r1 - r2) * 0.5,
+        cy = y + ny * (r1 - r2) * 0.5,
+        r = (r1 + r2) * 0.5 + 0.35;
+      if (l.dist(cx, cy) < 0.3) return null;
+      // never within `clear` m of anybody, nor on any of the cast
+      for (const q of w.players)
+        if (!q.out && q.level === p.level && Math.hypot(q.x - cx, q.y - cy) < r + K.clear) return null;
+      if (castAt(p.level, cx, cy, r + 1)) return null;
+      // never on anything: the ground's things (a search, a way up or down, a light), nor anything lying on the floor
+      if (l.around(cx, cy, r + 0.6).some(o => Math.hypot(o.x - cx, o.y - cy) < r + 0.6 + (o.R || 0))) return null;
+      if (w.dropped().some(d => d.level === p.level && Math.hypot(d.x - cx, d.y - cy) < r + 0.6)) return null;
+      // never in the crown's places (the plaque, the gravediggers' way and cellar, the crypt, his body)
+      for (let n = 0; n <= 5; n++) {
+        const f = crownAt(p.level, n);
+        if (f && (Math.hypot(f.x - cx, f.y - cy) < 12 || (f.zone && f.zone(cx, cy) < 3))) return null;
+      }
+      if ((w.inRue && w.inRue(p.level, cx, cy)) || (w.inCrypt && w.inCrypt(p.level, cx, cy))) return null;
+      // in no light at all, so nobody sees it come up
+      for (let k = 0; k < 5; k++) {
+        const u = k ? (k * Math.PI) / 2 : 0,
+          d = k ? r : 0;
+        if (w.litAt(p.level, cx + Math.cos(u) * d, cy + Math.sin(u) * d)) return null;
+      }
+      // a true wall: with it there, the way from one side to the other is gone or goes far round
+      // its two sides: the first points of the way clear of it, back and on
+      const o = {
+          who: p.id,
+          level: p.level,
+          x: cx,
+          y: cy,
+          r,
+          s: (w.h32(p.id, Math.floor(now()), SEAT + 91) * 6.28) % 6.28
+        },
+        e = r + 0.6,
+        off = q => Math.hypot(q[0] - cx, q[1] - cy) > e && l.dist(q[0], q[1]) > 0.3;
+      let i = k,
+        j = k;
+      while (i >= 0 && !off(path[i])) i--;
+      while (j < path.length && !off(path[j])) j++;
+      if (i < 0 || j >= path.length) return null;
+      const [ax, ay] = path[i],
+        [bx, by] = path[j],
+        e2 = Math.hypot(bx - ax, by - ay) * 0.5;
+      l.heap([...state.mounds.filter(m => m.level === p.level), o]);
+      // three way-round searches a try (`tickMound`'s `budget`): they are the dear part. In front it looks 20 m each way for the
+      // way round; behind it only has to see the passage closed
+      if (budget-- <= 0) return null;
+      const round = w.route(l, ax, ay, bx, by, false, 0.24, true, front ? 135 : 95),
+        end = round.length ? round[round.length - 1] : [ax, ay],
+        through = Math.hypot(end[0] - bx, end[1] - by) < 0.5,
+        long = round.length * 0.3;
+      heaps();
+      if (through && long < 2 * e2 + 3) return null; // it would not close the passage
+      if (front && extra != null && (!through || long > 2 * e2 + extra)) return null; // in front: an easy way round
+      return o;
+    }
+    let budget = 0;
+    function tickMound(m, p, c, t) {
+      const K = MOBS.third.mound;
+      if (small.mound || state.mounds.length || t - m.born < K.after) return;
+      if (m.moundAt != null && t < m.moundAt) return;
+      m.moundAt = t + K.every;
+      budget = 3;
+      const l = w.levels[p.level];
+      let o = null;
+      // behind: between the candle holder and a partner at least `behind` m back along the way
+      for (const q of w.players) {
+        if (o) break;
+        if (q === p || q.out || q.dead || q.level !== p.level || Math.hypot(q.x - p.x, q.y - p.y) > 14) continue;
+        const path = w.route(l, p.x, p.y, q.x, q.y, false, 0.24, true);
+        if (path.length * 0.3 < K.behind) continue;
+        const end = path[path.length - 1];
+        if (!end || Math.hypot(end[0] - q.x, end[1] - q.y) > 1) continue;
+        for (let k = 4; k + 4 < path.length && !o; k += 3) {
+          o = heapAt(p, path, k, false);
+          if (o) o.side = "behind";
+        }
+      }
+      // in front, once the candle is half gone and nobody was behind
+      const left = c ? c.left * w.RULES.redBurn : 0;
+      if (!o && left <= K.front) {
+        // the way on in front of them, as the passages run
+        const h = heading(p),
+          path = [
+            [p.x, p.y],
+            ...w.route(l, p.x, p.y, p.x + Math.cos(h) * 20, p.y + Math.sin(h) * 20, false, 0.24, true)
+          ];
+        for (let k = 2; k + 2 < path.length && !o; k++) {
+          const d = Math.hypot(path[k][0] - p.x, path[k][1] - p.y);
+          if (d < K.ahead[0] || d > K.ahead[1] || k % 3) continue;
+          o = heapAt(p, path, k, true, left > K.late ? K.extra : null);
+          if (o) o.side = "front";
+        }
+      }
+      if (!o) return;
+      small.mound = true;
+      state.mounds.push(o);
+      heaps();
+      events.push({ type: "thirdmound", who: p.id, level: o.level, x: o.x, y: o.y, side: o.side });
     }
     /* His prints go on ahead and wait. Where: the way down to the crypt seven times in ten (the way he was going when he
        died), else somewhere the ground already leads, a dead end or wherever the passage runs on. Nothing is put there. */
@@ -6567,6 +6710,7 @@
       put(seat, s.seat);
       put(claimed, s.claimed);
       put(grudge, s.grudge || {});
+      heaps(); // the third man's mound, laid over the ground again
       // Ric, 2026-12-07: "Remove seven from floor 2". Old saves must lose its actors and nests there too.
       for (let i = state.seven.length; i--;) if (state.seven[i].level === 1) state.seven.splice(i, 1);
       // 2026-12-08: the King no longer hunts the crown. A save from before it loses him (`key` "king"); one woken by looking stays.
@@ -6586,6 +6730,7 @@
     return {
       latches,
       lurking,
+      heaps,
       soon,
       forget,
       rise,

@@ -1606,6 +1606,24 @@
       return b;
     }
     const offMap = p => !levels[p.level].known(p.x, p.y);
+    /* Whether any light at all falls on a spot of floor L: a player's beam, candle or lantern, a light on the ground's
+       things, one put down, a flashlight lying on, or one of the cast's (mobs.js `lights`). The third man's mound
+       never comes up in any light (Ric, 2026-12-17: "if there is light on any area it can't have a mound appear"). */
+    function litAt(L, x, y) {
+      for (const q of players) if (!q.out && !q.dead && q.level === L && litBy(q, x, y) > 0.004) return true;
+      for (const t of levels[L].around(x, y, 13))
+        if (t.light && !t.doused && Math.hypot(t.x - x, t.y - y) < t.light.r && open(L, t.x, t.y, x, y)) return true;
+      for (const d of dropped) {
+        if (d.level !== L || !d.thing) continue;
+        const r = d.thing.lit && RULES[d.what] && RULES[d.what].r ? RULES[d.what].r : 0,
+          beam = d.what === "flashlight" && d.thing.on && d.thing.charge > 0 ? 8 : 0,
+          far = Math.max(r, beam);
+        if (far && Math.hypot(d.x - x, d.y - y) < far && open(L, d.x, d.y, x, y)) return true;
+      }
+      if (mobs)
+        for (const m of mobs.lights(L)) if (Math.hypot(m.x - x, m.y - y) < m.r && open(L, m.x, m.y, x, y)) return true;
+      return false;
+    }
 
     function nearby(p = me, r = 1.5) {
       let best = null,
@@ -1740,10 +1758,9 @@
     };
     const free = (l, x, y) => l.dist(x, y) > 0.24 && !l.known(x, y);
     /* Steps toward a spot, by the ground that can be walked, within about 14 m. */
-    function route(l, x, y, gx, gy, awayFrom, fit = 0.24, free = false) {
-      // free: may go on the surveyed sheet too (the living walk there)
+    function route(l, x, y, gx, gy, awayFrom, fit = 0.24, free = false, W = 95) {
+      // free: may go on the surveyed sheet too (the living walk there); W: cells across the search (95, 28 m)
       const c = 0.3,
-        W = 95,
         H2 = W >> 1,
         ox = Math.round(x / c) - H2,
         oy = Math.round(y / c) - H2,
@@ -3021,6 +3038,8 @@
     const fallen = []; // who died since the last step ended (mobs.js `forget`)
     function tick(dt, input) {
       time += dt;
+      // the third man's mound, this world's own: a guest's drawn-ahead copy shares the ground (page/servers.js `shadow`)
+      if (mobs) mobs.heaps();
       const all = Array.isArray(input) ? input : [input];
       for (let i = prints.length; i--;) if (time - prints[i].t > prints[i].life) prints.splice(i, 1);
       while (ripples.length && time - ripples[0].t > RULES.ripple) ripples.shift();
@@ -3097,6 +3116,8 @@
           h32: Ground.h32,
           inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
           inRue: (L, x, y) => !!crown && crown.inRue(L, x, y),
+          litAt,
+          dropped: () => dropped,
           district: (L, x, y) => (levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null),
           ripples,
           lightOf,
@@ -3356,6 +3377,7 @@
       lifted,
       lightOf,
       litBy,
+      litAt,
       topSpeed,
       hurt,
       blood,

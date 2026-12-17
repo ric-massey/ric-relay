@@ -209,6 +209,15 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   candle leaves a note, **"The Red Candle"** (`rednote`, a team paper, once a game, `noted`), at your feet: a scrap of
   floor 2's map with his X, and the same X on your map's floor 2 while you hold it. Whoever holds it can search him,
   candle or none; he stays all but invisible.
+  **His mound** (Ric, 2026-12-17; `tickMound`, `MOBS.third.mound`): **once a game**, fresh earth heaped across a passage,
+  **a true wall, real for everybody**, behind the candle holder between them and a partner 10 m or more back (preferred),
+  else in front of them once 90 s of candle are left: with a way round at most 30 m longer, and from 60 s left wherever it
+  closes the way ("If no good spot the one in front will always happen"; floor 2's ways round are mostly 80 m or more).
+  **Never in any light** (`litAt` in core.js), never within 3 m of anybody, never on anything, never in the crown's places;
+  it may cross his trail. **It drops when the candle goes out**, however it goes out. It is laid over the ground
+  (`heap`/`mound` in ground.js, kind 13 in the view), never dug into a piece, so the worker and `put` never know of it;
+  core.js `tick` lays this world's own again each step, because a guest's drawn-ahead copy shares the ground. Its sound
+  is still to make (TODO.md); the rules emit `thirdmound` and `thirdmoundfall`.
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
   resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.
