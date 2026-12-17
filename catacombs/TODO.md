@@ -174,11 +174,10 @@ the map's pieces multiplying, a lost connection or a quit carrying the crown out
 refill), and two of the Borrowed's (his pencil on every floor's map and into the next game, his chalk arrow white;
 README, "Every monster"). Still open from it:
 
-- [ ] *(Not reproduced.)* **A guest's crown can come out different from the host's after joining.** `crown.load`
-  works out `st.poem` again from what players hold when it is missing and the chest has no poem. Only a guest
-  loading runs that, never the host. If the poem ever leaves the chest by something other than a take, the
-  Borrowed's snatch for one, the two copies differ and keep re-syncing. (Pick-ups off the floor now tell the crown, so
-  this is the one path left.)
+- [x] **A guest's crown can come out different from the host's after joining**: closed 2026-12-16, the path is gone.
+  The one way it could happen was the Borrowed snatching the poem out of the chest, and since 2026-12-11 he takes
+  nothing (README, "The Borrowed takes nothing"). The only way left out of a chest is `grab` in `core.js`, which calls
+  `crown.got`, and that records `st.poem`. So `crown.load`'s fallback only matters for saves from before 2026-12-09.
 
 Found by a second bug search on 2026-12-09. Two were fixed the same day and moved to the README ("The King's Crown":
 a teammate fitting his shared pieces into a second map, and a dropped crown or skull pushed off the floor's 400).
