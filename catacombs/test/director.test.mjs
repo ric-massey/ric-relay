@@ -1,92 +1,97 @@
-// HORROR-2, built (2026-12-06): a director for each player, the third man (floor 2) and the Court of Miracles (floor 3).
-// What this holds: each one plays through to its ending and leaves what it leaves; nothing in it kills; a save taken in
-// the middle of any of them goes on exactly as the original (multiplayer depends on it); a sign comes before every
-// start on a monster's ground; a death lets everything go. How often it all happens is measured by hand, not here:
-// node test/director.mjs.
+// What comes to you, since the director was taken out (2026-12-16, Ric: "removing the director might be the good choice
+// because the borrowed and red one are suppose to be the scary monsters in the kings crown"). What this holds: the
+// Borrowed and the red one come again 10 to 15 minutes after a visit, on their own floor, the red one after his sign;
+// the third man comes with the red candle lit and goes when it is put out, and if it burns down in your hand he is
+// there (the dark, the earth); the red candle lasts three minutes; the wisp and the Court are off; the Borrowed's two
+// lines (the crypt, a way up); a save taken in the middle goes on exactly as the original; nothing in it kills.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const map = require('../map/map-data.js'), C = require('../rules/core.js');
 let bad = 0; const ok = (v, m) => { if (!v) { bad++; console.error('not ok', m); } else console.log('ok', m); };
 
-// standing in the passage beside a crown place: the plaque on floor 2 (the third man's ground), the bone door on floor 3
-// (the Court's)
+// standing in the passage beside a crown place: the plaque on floor 2, the bone door on floor 3
 function at(L, n, from = 1, game = 4) {
   const g = C.create(map, { game }), l = g.levels[L], f = l.Q.crown().find(c => c.n === n); let spot = null;
   for (let r = from; r < 30 && !spot; r += .5) for (let a = 0; a < 6.28; a += .2) { const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r; if (l.dist(x, y) > .6) { spot = [x, y]; break; } }
   const p = g.me; Object.assign(p, { level: L, x: spot[0], y: spot[1], look: 0, out: false, off: 60, hp: 1, dead: 0, lamp: true, charge: 1 });
   return { g, p, M: g.mobs, MB: g.mobs.MOBS };
 }
-const redCandle = p => { const c = { id: 'red1', what: 'candle', red: true, lit: true, left: 1 }; p.bag.push(c); p.use = c.id; };
+const redCandle = (p, left = 0.8) => { const c = { id: 'red1', what: 'candle', red: true, lit: true, left }; p.bag.push(c); p.use = c.id; return c; };
 const walk = k => ({ mx: Math.cos(k / 170) * .4, my: Math.sin(k / 170) * .4 });
 const has = (p, what) => p.bag.some(t => t.what === what);
+const run = (g, s, inp = () => ({}), hz = 120) => { const ev = []; for (let k = 0; k < s * hz; k++) { g.tick(1 / hz, inp(k)); ev.push(...g.take()); } return ev; };
 
-/* ---- the third man: digging beside you, his prints under the red candle a beat behind yours, the ending, the earth ---- */
-{ const { g, p, M, MB } = at(1, 1);
-  ok(M.onThird(p) && !M.onThird({ ...p, level: 2 }), 'the plaque on floor 2 is his ground, and only floor 2');
-  ok(M.visitUneasy(p, 'third') && M.state.third.length === 1 && M.state.third[0].who === p.id, 'he comes, to one player');
-  ok(!M.visitUneasy(p, 'third'), 'never twice at once');
-  redCandle(p);
-  let printed = false, late = true, ended = false, ev = [];
-  const B = C.create(map, { game: 4 }); let saved = false;
-  for (let k = 0; k < 120 * 400; k++) {
-    g.tick(1 / 120, walk(k)); for (const e of g.take()) ev.push(e.type);
+/* ---- the red candle: three minutes ---- */
+{ const { g, p } = at(1, 1); const c = redCandle(p); let t = 0;
+  while (p.bag.includes(c) && t < 400) { g.tick(1 / 20, {}); g.take(); t += 1 / 20; }
+  ok(Math.abs(t - 180) < 2, `the chest's red candle burns ${t.toFixed(0)} s, three minutes (Ric)`); }
+
+/* ---- the third man: lit, he is with you; his prints a beat behind yours; a save in the middle ---- */
+{ const { g, p, M } = at(1, 1); redCandle(p, 0.8);
+  g.tick(1 / 120, {}); g.take();
+  ok(M.state.third.length === 1 && M.state.third[0].who === p.id, 'light the red candle and he comes');
+  let printed = false, late = true; const B = C.create(map, { game: 4 }); let saved = false, same = null;
+  for (let k = 0; k < 120 * 60; k++) {
+    g.tick(1 / 120, walk(k)); g.take();
     const m = M.state.third[0];
     if (m && m.prints.some(f => f.t <= g.time)) printed = true;
-    if (m && m.prints.length && m.prints.some(f => f.t > g.time + 1)) late = false;
+    if (m && m.prints.some(f => f.t > g.time + 1)) late = false;
     if (!saved && m && m.prints.length > 4) { B.load(g.save()); saved = k; }
-    if (saved && k > saved && k < saved + 120 * 30) B.tick(1 / 120, walk(k));
-    if (saved && k === saved + 120 * 30 - 1) { B.take(); ok(B.save() === g.save(), 'a save in the middle of his visit goes on exactly as the original for 30 s'); }
-    if (!m && ev.includes('thirdend')) { ended = true; break; }
+    if (saved && k > saved && k < saved + 120 * 20) { B.tick(1 / 120, walk(k)); B.take(); if (k === saved + 120 * 20 - 1) same = B.save() === g.save(); }
   }
-  ok(printed && late, 'under the red candle his fresh prints come, none more than a beat ahead of their moment');
-  ok(ev.includes('thirdhush'), 'the digging stops in the red light');
-  ok(ended && ev.includes('thirdbehind') && has(p, 'earth'), 'his ending: the print behind you, and a handful of wet earth in your pack');
-  ok(p.hp === 1 && !p.dead, 'he never hurts anybody');
-  ok(p.director && p.director.ends.third === 1, 'the ending is counted (twice a game, endings only)');
-  ok(MB.director.ends === 2, 'twice a game for each (Ric)'); }
+  ok(printed && late, 'his fresh prints come beside yours, none more than a beat ahead of their moment');
+  ok(same === true, 'a save in the middle of his visit goes on exactly as the original for 20 s');
+  p.bag.find(t => t.id === 'red1').lit = false; const ev = run(g, 1).map(e => e.type);
+  ok(!M.state.third.length && !ev.includes('thirdscare') && !has(p, 'earth'), 'put it out and he is simply gone'); }
 
-/* ---- the Court: slumped figures, standing while your light is off them, the close, one blow that never kills, a sou ---- */
-{ const { g, p, M } = at(2, 4, 8);
-  g.tick(1 / 120, {}); M.slumps();
-  ok(M.state.slumps.length >= 3 && M.state.slumps.every(s => s.level === 2), `slumped figures round the crypt, placed only near somebody (${M.state.slumps.length})`);
-  ok(M.onCourt(p), 'the bone door\'s galleries are their ground');
-  p.hp = .05;   // nearly gone: the blow must still leave him standing
-  ok(M.visitUneasy(p, 'court'), 'they come');
-  const B = C.create(map, { game: 4 }); B.load(g.save()); let same = true;
-  const ev = [];
-  for (let k = 0; k < 120 * 300; k++) { const inp = { mx: Math.cos(k / 140) * .3, my: Math.sin(k / 140) * .3, look: k % 2400 < 1200 ? k / 170 : k / 170 + Math.PI };
-    g.tick(1 / 120, inp); for (const e of g.take()) ev.push(e.type); if (k < 120 * 20) { B.tick(1 / 120, inp); B.take(); if (k === 120 * 20 - 1) same = B.save() === g.save(); }
-    if (!M.state.court.length) break; }
-  ok(same, 'a save as they come goes on exactly as the original for 20 s');
-  ok(ev.includes('crutch'), 'one stands, and a crutch falls');
-  if (ev.includes('courtend')) { ok(ev.includes('courtclose') && ev.includes('courtblow'), 'close all round: the dark, then the blow');
-    ok(!p.dead && p.hp >= .04 - 1e-9, `one small blow, never the last of you (hp ${p.hp.toFixed(3)})`); ok(has(p, 'sou'), 'and a sou in your pack'); }
-  else ok(false, 'they never reached the end in five minutes'); }
+/* ---- let it burn down in your hand: he is there, the dark, the earth; on floor 3 too ---- */
+for (const L of [1, 2]) { const { g, p, M } = at(L, L === 1 ? 1 : 4, L === 1 ? 1 : 8); redCandle(p, 0.03);
+  const ev = run(g, 10).map(e => e.type);
+  ok(ev.includes('thirdcomes') && ev.includes('thirdscare') && ev.includes('thirdend') && !M.state.third.length, `floor ${L + 1}: the candle burns out in your hand and he is there`);
+  ok(has(p, 'earth') && p.dark > 0 && p.hp === 1 && !p.dead, 'your light gone a moment, wet earth in your pack, and he never hurts you'); }
 
-/* ---- the director: quiet, then Build, a sign, then a start; never a start without a sign on a monster's ground ---- */
-{ const { g, p } = at(1, 1);
-  const ev = []; let starts = 0, signed = -1e9, unsigned = 0;
-  for (let k = 0; k < 20 * 60 * 25; k++) { g.tick(1 / 20, walk(k * 6)); p.hp = Math.max(p.hp, .5); p.charge = 1;
-    for (const e of g.take()) { if (e.type === 'sign' && e.by === p.id) signed = g.time; if (e.type === 'uneasy' && e.who === p.id) { starts++; if (g.time - signed > 120) unsigned++; } ev.push(e.type); } }
-  ok(p.director && ['quiet', 'build', 'on'].includes(p.director.s), 'every player has a director');
-  ok(ev.includes('sign'), 'on his ground, signs come during Build');
-  ok(starts >= 1 && unsigned === 0, `starts come (${starts} in 25 min), each after a sign`);
-  const S = JSON.parse(g.save()); ok(S.players[0].director && S.players[0].director.s === p.director.s, 'the director is in the save'); }
+/* ---- the wisp and the Court are off ---- */
+{ const { g, p, M, MB } = at(1, 1);
+  ok(MB.wisp.off && MB.court.off && !M.visitUneasy(p, 'wisp') && !M.visitUneasy(p, 'court'), 'the wisp and the Court of Miracles are switched off (Ric)'); }
 
-/* ---- a test hold switches it off; a death lets everything go ---- */
-{ const { g, p, M } = at(1, 1); p.uneasy = { due: Infinity };
-  for (let k = 0; k < 20 * 600; k++) { g.tick(1 / 20, walk(k * 6)); g.take(); }
-  ok(!M.state.third.length && !g.save().includes('"type":"sign"'), 'held, nothing comes');
-  p.uneasy = null; M.visitUneasy(p, 'third'); ok(M.state.third.length === 1, 'started by hand');
-  M.forget(p); ok(!M.state.third.length && !p.director, 'a death lets him go and starts the director over'); }
+/* ---- the Borrowed comes again 10 to 15 minutes after a visit, on floor 2 ---- */
+{ const { g, p, M, MB } = at(1, 1); p.floorIntro = { L: 1, at: g.time, done: { borrowed: true }, signed: null };
+  { const l = g.levels[1]; let best = 0; for (let a = 0; a < 6.28; a += .1) { const r = l.ray(p.x, p.y, a + Math.PI, 15); if (r > best) { best = r; p.look = a; } } } // room behind for him
+  run(g, .5);
+  const h = p.haunt, wait = h && h.borrowed - g.time;
+  ok(h && wait >= MB.borrowed.gap[0] - 1 && wait <= MB.borrowed.gap[1], `after a visit the next is ${(wait / 60).toFixed(1)} min away (10 to 15)`);
+  h.borrowed = g.time - 1; run(g, .5);
+  ok(M.state.borrowed.some(m => m.who === p.id), 'and then he comes');
+  p.uneasy = { got: true }; M.state.borrowed.length = 0; run(g, .5); p.haunt.borrowed = g.time - 1; run(g, .5);
+  ok(M.state.borrowed.some(m => m.who === p.id), 'he comes again after he has said it (no more once a game)'); }
 
-/* ---- two players: the haunting is one player's alone; the sign is everybody's ---- */
+/* ---- the red one comes again after a gap, on floor 3, after his sign ---- */
+{ const { g, p, M } = at(2, 4, 8, 6); p.floorIntro = { L: 2, at: g.time, done: { red: true }, signed: null };
+  run(g, .5); p.haunt.red = g.time - 1;
+  const ev = run(g, 15).filter(e => e.type === 'sign').map(e => e.what);
+  ok((ev.includes('patter') || ev.includes('giggle')) && M.state.reds.length === 1, 'small bare feet, then the red one');
+  M.state.reds.length = 0; run(g, .5);
+  ok(p.haunt.red - g.time >= 590, 'and the next is 10 to 15 minutes after'); }
+
+/* ---- the Borrowed's lines: "Don't go in there" when the crypt opens, "Don't leave me" by a way up ---- */
+{ const { g, p, M } = at(2, 4, 8); M.state.borrowed.length = 0; M.state.borrowed.push({ who: p.id, level: 2, x: p.x - 6, y: p.y, keep: 6, born: g.time - 60, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 });
+  const st = g.crown.state; st.door = true; st.doorAt = g.time;
+  const ev = run(g, 6);
+  ok(ev.some(e => e.type === 'borrowedcall' && e.what === 'crypt' && e.who === p.id), 'the crypt opens: running steps reach you, and "Don\'t go in there"'); }
+{ const { g, p, M } = at(1, 1); const l = g.levels[1]; let well = null;
+  for (let x = -100; x < 450 && !well; x += 40) for (let y = -100; y < 400 && !well; y += 40) for (const o of l.around(x, y, 40)) if (o.kind === 'well' && o.to === 0) { well = o; break; }
+  let spot = null; for (let r = 2; r < 8 && !spot; r += .5) for (let a = 0; a < 6.28; a += .3) if (l.dist(well.x + Math.cos(a) * r, well.y + Math.sin(a) * r) > .6) { spot = [well.x + Math.cos(a) * r, well.y + Math.sin(a) * r]; break; }
+  Object.assign(p, { x: spot[0], y: spot[1] }); M.state.borrowed.push({ who: p.id, level: 1, x: p.x - 8, y: p.y, keep: 8, born: g.time, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 });
+  const ev = run(g, 4).filter(e => e.type === 'borrowedcall' && e.what === 'leave');
+  ok(ev.length === 1 && Math.hypot(ev[0].x - p.x, ev[0].y - p.y) >= 4, 'by a way up to the first floor he yells "Don\'t leave me" from off, once'); }
+
+/* ---- a death lets everything go; the haunting is one player's ---- */
 { const { g, p, M } = at(1, 1); const q = g.join(); Object.assign(q, { level: 1, x: p.x + .5, y: p.y, out: false, off: 60, hp: 1, dead: 0 });
-  M.visitUneasy(p, 'third'); ok(M.state.third.length === 1 && M.state.third[0].who === p.id && !M.state.third.some(m => m.who === q.id), 'he comes to one of them');
-  ok(typeof M.directorOf(q) === 'object' && M.directorOf(q) !== M.directorOf(p), 'each has a director of their own'); }
+  redCandle(p); run(g, .2); ok(M.state.third.length === 1 && M.state.third[0].who === p.id, 'he comes to the one with the candle');
+  M.forget(p); ok(!M.state.third.length, 'a death lets him go'); }
 
-/* ---- 2b, the red one remade: he waits for you to be busy, opens your pack, takes nothing you need, leaves a tooth ---- */
-{ const { g, p, M, MB } = at(1, 1); p.bag.push({ id: 'cn', what: 'can' }, { id: 'ce', what: 'cells', n: 1 }, { id: 'mt', what: 'matches', n: 5 });
+/* ---- the red one: he waits for you to be busy, opens your pack, takes nothing you need, leaves a tooth ---- */
+{ const { g, p, M } = at(1, 1); p.bag.push({ id: 'cn', what: 'can' }, { id: 'ce', what: 'cells', n: 1 }, { id: 'mt', what: 'matches', n: 5 }, { id: 'ck', what: 'chalk' });
   ok(M.visitUneasy(p, 'red') && M.state.reds[0].phase === 'near', 'he comes, and waits behind you');
   for (let k = 0; k < 120 * 5; k++) g.tick(1 / 120, {}); ok(M.state.reds[0] && M.state.reds[0].phase === 'near', 'nothing while you are not busy');
   p.busy = true; p.paper = 'notes'; let ev = []; for (let k = 0; k < 30; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
@@ -94,40 +99,18 @@ const has = (p, what) => p.bag.some(t => t.what === what);
   const B = C.create(map, { game: 4 }); B.load(g.save()); for (let k = 0; k < 120 * 3; k++) { g.tick(1 / 120, {}); B.tick(1 / 120, {}); } g.take(); B.take(); ok(B.save() === g.save(), 'a save at your pack goes on exactly as the original');
   p.paper = 'pack'; ev = []; for (let k = 0; k < 10; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
   ok(ev.includes('redhand') && !M.state.reds.length, 'open the pack while he is in it: his hand (first visit), and he is gone');
-  ok(has(p, 'tooth') && !has(p, 'can') && has(p, 'cells') && has(p, 'matches'), 'a milk tooth in, one small thing out, never a battery or a match');
+  ok(has(p, 'tooth') && !has(p, 'can') && has(p, 'cells') && has(p, 'matches') && has(p, 'chalk'), 'a milk tooth in, one small thing out, never a battery, a match or your chalk');
   ok(g.items(p.level, p.x, p.y, 7).some(o => o.what === 'can'), 'what he took is set down in the way ahead');
-  ok(p.hp === 1 && p.director.ends.red === 1, 'he never hurts you; one ending counted');
-  p.busy = false; p.paper = null; M.visitUneasy(p, 'red'); ok(M.state.reds[0].n === 1, 'the second visit is the last');
+  ok(p.hp === 1, 'he never hurts you');
+  p.busy = false; p.paper = null; M.visitUneasy(p, 'red'); ok(M.state.reds[0].n === 1, 'the second visit');
   p.busy = true; p.paper = 'notes'; for (let k = 0; k < 30; k++) g.tick(1 / 120, {}); ev = g.take().map(e => e.type); ok(ev.includes('redrummage'), 'the second time: small hands in your pack');
   p.busy = false; p.look += Math.PI; ev = []; for (let k = 0; k < 120 * 4; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
   ok(ev.includes('redbolt') && !M.state.reds.length, 'you stop and turn: crouched at your feet a moment, and he bolts');
-  ok(p.director.ends.red === 2 && !M.visitUneasy(p, 'red'), 'twice a game, then never');
+  ok(M.visitUneasy(p, 'red'), 'and he can come a third time (no cap since 2026-12-16)'); M.state.reds.length = 0;
   const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, phase: 'near', n: 0, t: 0, gait: 0, foot: 0 }; M.state.reds.push(m);
   ok(!M.struck(p, (x, y) => Math.hypot(x - m.x, y - m.y) < .3, { harm: .1 }).includes('red') && M.state.reds.includes(m), 'he cannot be hit'); }
 
-/* ---- 2b, the wisp remade: a friend's light, its light on you, your steps coming, the double, white, your prints ---- */
-{ const { g, p, M, MB } = at(1, 1, 1, 5); let ev = [];
-  ok(M.visitUneasy(p, 'wisp'), 'a light comes on ahead');
-  const m = M.state.wisps[0]; ok(g.lights(p, 8).some(o => o.head != null && Math.hypot(o.x - m.x, o.y - m.y) < .01), 'drawn as a player\'s beam, for you');
-  const q = g.join(); Object.assign(q, { level: p.level, x: m.x, y: m.y + .1, out: false, off: 60, hp: 1, dead: 0 }); ok(!g.lights(q, 8).some(o => o.head != null && o.only != null), 'and nobody else sees it'); Object.assign(q, { out: true });
-  // walking it through its phases by hand: the look, the dark steps, the back, the turn, the white
-  m.follow = MB.wisp.follow + 1; m.phase = 'look'; m.t = g.time; for (let k = 0; k < 120 * 2; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
-  ok(ev.includes('wispdark') && m.phase === 'come', 'it holds its light on you, then goes dark and its steps come');
-  const B = C.create(map, { game: 5 }); B.load(g.save()); for (let k = 0; k < 120 * 2; k++) { g.tick(1 / 120, walk(k)); B.tick(1 / 120, walk(k)); } g.take(); B.take(); ok(B.save() === g.save(), 'a save while its steps come goes on exactly as the original');
-  if (M.state.wisps[0]) { const w0 = M.state.wisps[0], l = g.levels[p.level]; for (let a = 0; a < 6.28; a += .1) if (l.ray(p.x, p.y, a, 3) > 2.6) { p.look = a; break; } Object.assign(w0, { phase: 'back', x: p.x + Math.cos(p.look) * 1.5, y: p.y + Math.sin(p.look) * 1.5 }); }
-  ev = []; for (let k = 0; k < 120 * 3; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
-  ok(ev.includes('wispturns') && ev.includes('wispwhite') && !M.state.wisps.length, 'round the corner it turns, and the white');
-  ok(g.prints.filter(f => !f.bare && f.level === p.level && f.t >= g.time - 3).length >= 2, 'and your own footprints go away from you');
-  ok(p.hp === 1 && p.director.ends.wisp === 1 && !g.items(p.level, p.x, p.y, 20).some(o => /^d\d+:m$/.test(o.id)), 'unhurt, nothing left for you, one ending counted'); }
-
-/* ---- 2b: the wisp and the red one come after a sign of their own; 1d: nothing of the four comes on top of a haunting ---- */
-{ const { g, p, M } = at(1, 2, 1, 6); const d = M.directorOf(p); p.floorIntro = { L: 1, at: g.time, done: { red: true }, signed: null }; // the scheduled floor 3 introduction has already happened
-  d.s = 'build'; d.at = -1e3; d.pend = { k: 'red', can: ['red'], sign: 'red', signAt: g.time }; let ev = [];
-  for (let k = 0; k < 120 * 15 && M.state.reds.length === 0; k++) { g.tick(1 / 120, {}); ev.push(...g.take().filter(e => e.type === 'sign').map(e => e.what)); }
-  ok((ev.includes('patter') || ev.includes('giggle')) && M.state.reds.length === 1, 'small bare feet before the red one');
-  M.state.reds.length = 0; d.s = 'build'; d.started = -1e9; d.pend = { k: 'wisp', can: ['wisp'], sign: 'wisp', signAt: g.time }; ev = [];
-  for (let k = 0; k < 120 * 15 && M.state.wisps.length === 0; k++) { g.tick(1 / 120, {}); ev.push(...g.take().filter(e => e.type === 'sign').map(e => e.what)); }
-  ok(ev.includes('click') && M.state.wisps.length === 1, 'a flashlight clicks on before the wisp');
-  ok(String(M.tick).length > 0 && /mine\(p\)\) continue;/.test(require('node:fs').readFileSync(new URL('../rules/mobs.js', import.meta.url), 'utf8')), 'the scare clock waits while a haunting is on you'); }
+/* ---- the four of the ground never come on top of a haunting ---- */
+ok(/mine\(p\)\) continue;/.test(require('node:fs').readFileSync(new URL('../rules/mobs.js', import.meta.url), 'utf8')), 'the scare clock waits while a haunting is on you');
 
 console.log(bad ? `${bad} failed` : 'all ok'); process.exit(bad ? 1 : 0);

@@ -10,6 +10,26 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## No director; the monsters are the prize's (2026-12-16)
+
+Ric: "removing the director might be the good choice because the borrowed and red one are suppose to be the scary
+monsters in the kings crown with the skelitons and the burried man being the jumpscares", and before it, "we do a bit
+of a pivot the mobs are made for specific prizes". Built the same day: README, "No director".
+
+- [x] **The director is out.** The Borrowed (floor 2) and the red one (floor 3) come by their five-minute arrival, then
+  again 10 to 15 minutes after each visit ("On a fixed gap").
+- [x] **The wisp and the Court of Miracles are switched off** ("Switch both off").
+- [x] **The third man comes with the red candle**, and if it burns down in your hand he is there ("if the candle goes out
+  by running out then he jump scares you"). **The red candle lasts 3 minutes.**
+- [ ] **Ask: the third man's full-screen close-up** (Ric: "we will need a full screen draw up for him"): a mockup first,
+  in the characters' close-ups (`docs/mockups/catacombs/characters.html`), then `make-closeups.mjs`. Until then the scare
+  is the dark and his shovel.
+- [x] **The Borrowed's lines are wired**: "I'm behind you" (his note says it), "Don't go in there" at the crypt, "Don't
+  leave me" by a way up.
+- [ ] **Their takes**: docs/AI-SOUND-BRIEF.md, batch K, on the Mac with ElevenLabs. Until then the old "I got you" plays.
+- [ ] **Ask: the pivot.** Which prize each monster belongs to (docs/CAST-AND-FEAR.md, "A first sort of the cast by story"),
+  which stay everywhere, and whether another prize's monsters wait in their places before that prize is built.
+
 ## Saving a server's game (2026-12-16)
 
 Ric: "saving needs to somehow be implimented", then "it should be a save button. i like the idea of continuing on a

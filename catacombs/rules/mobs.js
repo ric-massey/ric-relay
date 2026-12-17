@@ -308,19 +308,14 @@
        chosen. */
     third: {
       ground: 30,
-      life: [120, 240],
       beside: 2.5,
       ahead: [25, 50],
       toward: 0.7,
       go: 4.5,
-      endAt: 0.55,
-      endMin: 90,
-      scrape: 0.4,
       late: 0.17,
-      off: 6,
-      behind: 2.2,
-      done: 1.6,
-      extra: [60, 90]
+      off: 6, // the Court's, and `extra` one set too many's (both off since 2026-12-16; an old save may still hold one)
+      extra: [60, 90],
+      burnt: 0.02 // share of the red candle left at the last look under which it went out by burning down (about 4 s)
     },
     /* The Court of Miracles (floor 3): their ground `ground` m round the bone door; a figure slumped in about `share` of
        the `cell` m squares there; a visit takes `figs` of those within `reach` m, lasts `life` s, one more standing every
@@ -328,6 +323,7 @@
        `cup` s; the blow `harm` (12 of your 100, never the last of you; Ric: "One small blow") `blowAt` s into `blind` s of
        dark. All chosen. */
     court: {
+      off: true, // switched off 2026-12-16 with the director (Ric: "Switch both off")
       ground: 45,
       cell: 6,
       share: 0.35,
@@ -359,9 +355,11 @@
       bolt: 6.5,
       ahead: [3, 6],
       // never your chalk (Ric, 2026-12-16: "Stop taking chalk"): it is how you find your way
-      takes: ["bone", "can", "bottle", "sou", "earth"]
+      takes: ["bone", "can", "bottle", "sou", "earth"],
+      gap: [10 * 60, 15 * 60] // s from the end of a visit to the next, on floor 3 (Ric, 2026-12-16)
     },
     wisp: {
+      off: true, // switched off 2026-12-16 with the director (Ric: "Switch both off")
       show: [12, 16],
       close: 9,
       follow: 90,
@@ -399,7 +397,10 @@
       half: true,
       through: 4,
       blind: 1.3,
-      ward: null
+      ward: null,
+      gap: [10 * 60, 15 * 60], // s from the end of a visit to the next, on floor 2 (Ric, 2026-12-16: "On a fixed gap")
+      exit: 12, // m from a way up to the first floor: he yells "Don't leave me" from far off, once a visit
+      yell: 22 // m back he yells it from
     },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
@@ -4058,7 +4059,8 @@
         return;
       }
       // Keep the ordinary warning before an arrival, without letting quiet time or company delay its five minutes.
-      const g = onThird(p) ? "third" : onCourt(p) ? "court" : k === "red" ? "red" : null;
+      // the red one's sign before he comes; the third man and the Court have no arrival since 2026-12-16
+      const g = k === "red" ? "red" : null;
       if (g && a.signed !== g && t - a.at >= MOBS.introAfter - MOBS.director.after[1]) {
         if (sign(p, g, 70)) {
           a.signed = g;
@@ -4074,162 +4076,81 @@
       }
       // A wall immediately behind you can prevent the Borrowed's placement; retry until there is room, never in rock.
     }
-    function tickDirector(dt) {
-      const K = MOBS.director,
-        t = now();
+    /* No director since 2026-12-16 (Ric: "removing the director might be the good choice because the borrowed and red
+       one are suppose to be the scary monsters in the kings crown with the skelitons and the burried man being the
+       jumpscares"). What comes to you comes from its own place and rule: the Borrowed five minutes into floor 2 and the
+       red one five minutes into floor 3 (`tickIntro`), then each again 10 to 15 minutes after a visit ends while you are
+       on its floor (`gap`, Ric: "On a fixed gap"); the third man while you hold the red candle lit (`third`). The wisp and
+       the Court of Miracles are switched off (`off`). `p.director` is kept only as a record the cast still writes in
+       (endings, the side he digs on). `p.haunt` holds when each may come again. */
+    function tickDirector() {
+      const t = now();
       for (const p of w.players) {
         tickIntro(p);
         if (p.out || p.dead) continue;
-        const d = directorOf(p),
-          busy = mine(p),
-          hunted = hunting(p);
-        /* intensity (Valve's model, N1): up to what is after you, up by the share of you a blow took, up by half at a
-           real scare (`scared`); down by half every 20 s, never while something is after you */
-        let near = 0;
-        const T = w.thing;
-        if (T && T.mode !== "gone" && T.level === p.level)
-          near = 0.45 * Math.max(0, 1 - Math.hypot(T.x - p.x, T.y - p.y) / 30);
-        const aim = hunted ? 0.9 : near;
-        if (p.hp < d.hp) d.i += d.hp - p.hp;
-        d.hp = p.hp;
-        if (aim > d.i) d.i = aim;
-        else if (!hunted) d.i *= Math.pow(0.5, dt / K.half);
-        d.i = Math.min(1, d.i);
-        // looking back (P9): turning fast, often, is a frightened player
-        const turn = Math.abs(wrapA((p.look || 0) - d.la));
-        d.la = p.look || 0;
-        d.lk = d.lk * Math.exp(-dt / 30) + (dt > 0 && turn / dt > 3 ? dt : 0);
-        const lookF = 1 + 0.5 * Math.min(1, d.lk / 3);
-        // somewhere new ends the quiet early (a floor)
-        if (d.L !== p.level) {
-          d.L = p.level;
-          if (d.s === "quiet") d.until = Math.min(d.until, t);
-          d.sign = null;
-          if (d.pend) d.pend = null;
-        }
-        if (d.s === "on") {
-          if (!busy) {
-            quiet(d);
+        const h = p.haunt || (p.haunt = { borrowed: null, red: null, on: {}, sign: null });
+        for (const k of ["borrowed", "red"]) {
+          if (MOBS[k] && MOBS[k].off) continue;
+          const on = (k === "borrowed" ? state.borrowed : state.reds).some(m => m.who === p.id);
+          if (on) {
+            h.on[k] = true;
             continue;
           }
-          d.hot = d.i > K.hot ? d.hot + dt : 0;
-          if (d.hot >= K.hotFor) {
-            sendAway(p);
-            quiet(d);
+          const a = p.floorIntro;
+          if (!(a && a.done[k])) continue; // the first visit is the arrival's
+          // a visit just ended, or none is due yet (a save from before 2026-12-16): the next is a gap away
+          if (h.on[k] || h[k] == null) {
+            h.on[k] = false;
+            h[k] = t + span2(p, k === "borrowed" ? 50 : 51, MOBS[k].gap);
+            continue;
           }
-          // the director says when one must go: the wisp and the red one at `most` s (measured: the wisp stayed on a
-          // player nine minutes and a third of the hour was haunted); the Borrowed is waited out, as Ric said
-          else if (["wisp", "red"].includes(d.last) && t - d.at > K.most) {
-            sendAway(p);
-            quiet(d);
+          if (t < h[k] || p.level !== (k === "borrowed" ? 1 : 2) || p.climb || holding(p) || !below(p)) continue;
+          // the red one comes after his sign, as on his first visit: small bare feet behind you, or a giggle
+          if (k === "red") {
+            if (h.sign == null) {
+              h.sign = sign(p, "red", 80) ? t + span2(p, 52, MOBS.director.after) : null;
+              if (h.sign == null) h.red = t + 5;
+              continue;
+            }
+            if (t < h.sign) continue;
+            h.sign = null;
           }
-          continue;
+          if (startOn(p, k, directorOf(p))) h[k] = null;
+          else h[k] = t + 5;
         }
-        if (busy) {
-          d.s = "on";
-          d.at = t;
-          d.hot = 0;
-          continue;
-        } // started from outside (a test, a group event)
-        if (d.s === "quiet") {
-          if (t < d.until) continue;
-          d.s = "build";
-          d.at = t;
-          d.sign = null;
-        }
-        if (holding(p) || !below(p) || p.level < 1) continue;
-        const g = onThird(p) ? "third" : onCourt(p) ? "court" : null,
-          spent = g && d.ends[g] >= K.ends;
-        // a sign that was asked for: it plays, and the haunting comes a few seconds after it (every start is announced: N21)
-        if (d.pend) {
-          const P = d.pend;
-          if (P.signAt != null && t >= P.signAt) {
-            if ((g === P.sign || P.sign === "red" || P.sign === "wisp") && !hunted && sign(p, P.sign, 40)) {
-              d.made++;
-              d.led++;
-              P.signAt = null;
-              P.startAt = t + span2(p, 41, K.after);
-            } else d.pend = null;
-          } else if (P.startAt != null && t >= P.startAt) {
-            d.pend = null;
-            if (!hunted) startAny(p, P.k, P.can, d);
-          }
-          continue;
-        }
-        // signs during Build on a monster's ground: every 60 to 180 s, more often for somebody looking back (P9), a third
-        // as often once that monster's two endings are used (P5); a false one only while about half have led somewhere (N24)
-        if (g && (d.sign == null || d.signG !== g)) {
-          d.signG = g;
-          d.sign = t + (span2(p, 1, K.sign) * (spent ? 3 : 1)) / lookF;
-        }
-        if (g && t >= d.sign) {
-          d.sign = t + (span2(p, 2, K.sign) * (spent ? 3 : 1)) / lookF;
-          if (!hunted && (d.made === 0 || d.led >= d.made / 2 || die(p, 3) < K.extra) && sign(p, g, 4)) d.made++;
-        }
-        // a start: a chance every second, never a countdown (N5), and never on top of anything still settling
-        if (t - d.at < K.build || d.i > K.calm || hunted || t - (d.started == null ? -1e9 : d.started) < K.gap)
-          continue;
-        let friends = 0;
-        for (const q of w.players)
-          if (q !== p && !q.out && !q.dead && q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < K.near)
-            friends++;
-        const light = w.lightOf(p),
-          dark = light <= 0.05 ? 2 : w.power(p) <= 0 ? 1.5 : w.cellOf(p) < 0.2 ? 1.3 : 1,
-          hurt = 1 + Math.max(0, 1 - p.hp);
-        const waited = t - d.at,
-          wait = waited < K.wait[0] ? 0.5 : waited > K.wait[1] ? 1.5 : 1;
-        const rate = K.base * Math.min(K.cap, dark * hurt * wait) * Math.pow(K.company, friends);
-        if (die(p, 5) >= rate * dt) continue;
-        const ok = k => k !== d.last && !(t - (d.seen[k] == null ? -1e9 : d.seen[k]) < K.spacing);
-        const can = [];
-        if (g === "third" && d.ends.third < K.ends && ok("third")) can.push("third", "third", "third");
-        if (g === "court" && d.ends.court < K.ends && !crownTaken() && ok("court")) can.push("court", "court", "court");
-        if (p.level === 1 && introReady(p, "borrowed") && !(p.uneasy && p.uneasy.got) && latches(p) && ok("borrowed"))
-          can.push("borrowed");
-        for (const k of ["red", "wisp"]) if (introReady(p, k) && ok(k) && (d.ends[k] || 0) < K.ends) can.push(k);
-        if (!can.length) continue;
-        const k = can[Math.floor(die(p, 6) * can.length)];
-        // on a monster's ground every start comes after that ground's sign (the third pass: "always"); for one of the
-        // old three it is the wrong one: a shovel heard, and it is the Borrowed who comes (P5)
-        if (g) d.pend = { k, can: [...new Set(can)], sign: g, signAt: t + span2(p, 7, K.ready) };
-        // the wisp and the red one come after a sign of their own anywhere else: the click, the bare feet (2b)
-        else if (k === "red" || k === "wisp")
-          d.pend = { k, can: [...new Set(can)], sign: k, signAt: t + span2(p, 7, K.ready) };
-        else startAny(p, k, [...new Set(can)], d);
+        if (!state.third.some(m => m.who === p.id) && redLit(p) && below(p)) third(p);
       }
-      tickGroups(dt);
     }
 
-    /* ---- the third man (floor 2; HORROR-2, "The third man"). The third gravedigger, who died below on the way to the
-       King. Never seen: the digging that keeps pace with you in the wall, and, under the red candle, fresh green prints
-       beside yours. He never hurts you; leave his ground or wait him out. His ending, the last time you light the
-       candle: the prints stand toes to your toes, then the next is behind you, facing your back, and the candle stays
-       lit (P3). Then a handful of wet earth in your pack (P7). Twice a game, endings only (P10). ---- */
+    /* ---- the third man (HORROR-2, "The third man"; remade 2026-12-16). The third gravedigger, who died below on the
+       way to the King. Ric: "if you use the red candle you are haunted by him and if the candle goes out by running out
+       then he jump scares you". Light the red candle and he is with you: fresh green prints beside yours, in step, a beat
+       late, and now and then going on ahead to wait (mostly towards the way down, the way he was going). Put it out, drop
+       it, or run so it blows out, and he is gone. Let it burn down to nothing in your hand and he is there in the dark
+       (`thirdscare`, his close-up when it is drawn), and a handful of wet earth is in your pack. He never hurts you. Any
+       floor below the first: the candle goes where you go. ---- */
     function third(p) {
-      if (state.third.some(m => m.who === p.id) || p.level !== 1) return false;
+      if (state.third.some(m => m.who === p.id) || p.level < 1) return false;
       const d = directorOf(p),
-        K = MOBS.third,
-        v = vary(d, "third");
+        c = p.use && p.bag.find(x => x.id === p.use);
       state.third.push({
         who: p.id,
-        level: 1,
+        level: p.level,
         born: now(),
-        until: now() + span(K.life),
         side: d.turned || (rnd() < 0.5 ? 1 : -1),
-        vary: v,
+        vary: vary(d, "third"),
         wx: p.x,
         wy: p.y,
         prints: [],
         red: false,
-        scraped: false,
         early: false,
-        ahead: now() + span(K.ahead),
+        ahead: now() + span(MOBS.third.ahead),
         n: p.steps || 0,
         k: 0,
         la: p.look || 0,
         turn: 0,
-        off: 0,
-        end: null
+        cid: c ? c.id : null,
+        left: c ? c.left : 1
       });
       events.push({ type: "thirdcomes", who: p.id });
       return true;
@@ -4241,9 +4162,10 @@
       const p = w.players[m.who];
       if (!p) return;
       const d = directorOf(p);
-      d.turned = m.turn > 0 ? 1 : -1; // he digs next time on the side you turned to (P6)
+      d.turned = m.turn > 0 ? 1 : -1; // he walks next time on the side you turned to (P6)
       if (ended) {
         d.ends.third++;
+        w.give(p, "earth");
         events.push({ type: "thirdend", who: p.id, x: p.x, y: p.y, level: p.level });
       }
     }
@@ -4256,64 +4178,37 @@
       for (const m of state.third.slice()) {
         const p = w.players[m.who],
           t = now();
-        if (!p || p.dead || p.out || p.level !== 1) {
+        if (!p || p.dead || p.out || p.level !== m.level) {
           endThird(m, false);
           continue;
         }
-        const l = w.levels[1],
-          life = m.until - m.born,
-          age = t - m.born;
+        const l = w.levels[m.level];
         for (let i = m.prints.length; i--;) if (t - m.prints[i].t > m.prints[i].life) m.prints.splice(i, 1);
-        if (m.end) {
-          // the end, on the peak: toes to your toes, then one behind you; nothing else happens
-          const e = t - m.end.at,
-            a = m.end.a;
-          if (m.end.n === 0) {
-            m.end.n = 1;
-            for (const s of [-1, 1]) {
-              const o = a + (Math.PI / 2) * s;
-              lay(
-                m,
-                p.x + Math.cos(a) * 0.42 + Math.cos(o) * 0.1,
-                p.y + Math.sin(a) * 0.42 + Math.sin(o) * 0.1,
-                a + Math.PI,
-                s,
-                t,
-                40
-              );
-            }
-          }
-          if (m.end.n === 1 && e > K.behind) {
-            m.end.n = 2;
-            lay(m, p.x - Math.cos(a) * 0.45, p.y - Math.sin(a) * 0.45, a, 1, t, 40);
-            events.push({ type: "thirdbehind", who: p.id });
-          }
-          if (e > K.behind + K.done) {
-            w.give(p, "earth");
+        const red = redLit(p);
+        if (!red) {
+          // burnt down to nothing in your hand (core.js takes a burnt candle out of the pack): he is there. Put out,
+          // blown out or let go of, he is simply gone
+          const c = m.cid && p.bag.find(x => x.id === m.cid);
+          if (!c && m.left < K.burnt) {
+            p.dark = w.now() + MOBS.borrowed.blind; // your light gone a moment, as the Borrowed's is
+            events.push({ type: "thirdscare", who: p.id, level: p.level, x: p.x, y: p.y });
             endThird(m, true);
-          }
+          } else endThird(m, false);
           continue;
         }
-        if (!onThird(p)) {
-          m.off += dt;
-          if (m.off > K.off) {
-            endThird(m, false);
-            continue;
-          }
-        } else m.off = 0;
-        if (t > m.until) {
-          endThird(m, false);
-          continue;
+        const c = p.bag.find(x => x.id === p.use);
+        if (c) {
+          m.cid = c.id;
+          m.left = c.left;
         }
         m.turn += wrapA((p.look || 0) - m.la);
         m.la = p.look || 0;
-        // the digging: in the wall beside you (in front of you, one visit in a few), where the sound plays it
+        // where the digging would be: in the wall beside you (the sound reads it while he is quiet)
         const a = m.vary.includes("front") ? p.look : p.look + (m.side * Math.PI) / 2,
           r = l.ray(p.x, p.y, a, K.beside);
         m.wx = p.x + Math.cos(a) * (r + 0.3);
         m.wy = p.y + Math.sin(a) * (r + 0.3);
-        const red = redLit(p);
-        if (red && !m.red) {
+        if (!m.red) {
           events.push({ type: "thirdhush", who: p.id });
           // `early`: the prints are already there when you light it, a trail coming up behind you to where you stand
           if (m.vary.includes("early") && !m.early) {
@@ -4334,49 +4229,31 @@
             }
           }
         }
-        m.red = red;
-        if (red) {
-          // beside yours, in step, a beat late (Blanke's delay): one fresh print for each of your steps
-          if ((p.steps || 0) !== m.n) {
-            m.n = p.steps || 0;
-            const h = heading(p),
-              s = ++m.k % 2 ? 1 : -1,
-              o = h + (Math.PI / 2) * m.side;
-            lay(m, p.x + Math.cos(o) * (0.38 + s * 0.09), p.y + Math.sin(o) * (0.38 + s * 0.09), h, s, t + K.late, 90);
-          }
-          // sometimes they go on ahead a few metres and wait: mostly towards the way down, sometimes not (Ric: "Sometimes wrong")
-          if (t > m.ahead) {
-            m.ahead = t + span(K.ahead);
-            ahead(m, p);
-          }
-          if (age > Math.max(K.endMin, life * K.endAt)) m.end = { at: t, a: p.look || 0, n: 0 };
-        } else {
+        m.red = true;
+        // beside yours, in step, a beat late (Blanke's delay): one fresh print for each of your steps
+        if ((p.steps || 0) !== m.n) {
           m.n = p.steps || 0;
-          // once a visit, his nearest: one scrape of a shovel on stone right behind you, in the dark (and late in a
-          // visit with the light on, still behind you); early, one visit in a few (`first`)
-          const from = m.vary.includes("first") ? 0.1 : K.scrape;
-          if (!m.scraped && age > life * from && (w.lightOf(p) <= 0.05 || age > life * 0.75)) {
-            m.scraped = true;
-            events.push({
-              type: "thirdscrape",
-              who: p.id,
-              level: 1,
-              x: p.x - Math.cos(p.look) * 0.6,
-              y: p.y - Math.sin(p.look) * 0.6
-            });
-          }
+          const h = heading(p),
+            s = ++m.k % 2 ? 1 : -1,
+            o = h + (Math.PI / 2) * m.side;
+          lay(m, p.x + Math.cos(o) * (0.38 + s * 0.09), p.y + Math.sin(o) * (0.38 + s * 0.09), h, s, t + K.late, 90);
+        }
+        // sometimes they go on ahead a few metres and wait: mostly towards the way down, sometimes not (Ric: "Sometimes wrong")
+        if (t > m.ahead) {
+          m.ahead = t + span(K.ahead);
+          ahead(m, p);
         }
       }
     }
     /* His prints go on ahead and wait. Where: the way down to the crypt seven times in ten (the way he was going when he
        died), else somewhere the ground already leads, a dead end or wherever the passage runs on. Nothing is put there. */
     function ahead(m, p) {
-      const l = w.levels[1];
+      const l = w.levels[m.level];
       let to = null;
       if (rnd() < MOBS.third.toward) {
         let bd = 1e9;
         for (const o of l.around(p.x, p.y, 120))
-          if (o.kind === "well" && o.to > 1) {
+          if (o.kind === "well" && o.down) {
             const dd = Math.hypot(o.x - p.x, o.y - p.y);
             if (dd < bd) {
               bd = dd;
@@ -4461,6 +4338,7 @@
       }
     }
     function court(p, members) {
+      if (MOBS.court.off) return false;
       if (state.court.length || p.level !== 2 || crownTaken()) return false;
       const K = MOBS.court,
         d = directorOf(p),
@@ -4801,8 +4679,7 @@
        crown piece or a paper) and set it down neatly in the way ahead, his prints facing it, and left a milk tooth in
        your pack. He never hurts you and cannot be hit. Real for everybody, so a friend may see him at your back. ---- */
     function red(p) {
-      const d = directorOf(p);
-      if ((d.ends.red || 0) >= MOBS.director.ends) return false;
+      const d = directorOf(p); // no cap on visits since 2026-12-16: he comes again after `gap`
       state.reds.push({
         who: p.id,
         level: p.level,
@@ -4999,6 +4876,7 @@
        nothing at the end of it. Stop following and in a minute it gives up, its steps walking off. The cross keeps it
        off. ---- */
     function wisp(p) {
+      if (MOBS.wisp.off) return false;
       const d = directorOf(p);
       if ((d.ends.wisp || 0) >= MOBS.director.ends || p.cross > w.now()) return false;
       const at = d.wat || further(p, p.look, MOBS.wisp.show);
@@ -5257,7 +5135,7 @@
       return w.h32(p.id + 1, w.game * 11 + 5, 9344) < 0.5;
     }
     function borrowed(p) {
-      if (p.uneasy && p.uneasy.got) return false;
+      // he comes again after he has got you (2026-12-16, a visit every 10 to 15 minutes on floor 2: `gap`)
       if (!latches(p)) return false;
       const a = p.look + Math.PI,
         l = w.levels[p.level],
@@ -5337,6 +5215,33 @@
           m.gone = w.now() + K.through;
           events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level });
         }
+        /* Two things he says (Ric, 2026-12-16). The crypt opened while he is on you: before you go in, running steps come
+           at you and he whispers "Don't go in there" (`call` on the run, said where they reach you). Near a way up to the
+           first floor, where you would be rid of him: he does not come, he yells "Don't leave me" from far off, once a
+           visit. Both are sounds only (sounds.js `borrowedcall`). */
+        const st = w.crown && w.crown() && w.crown().state;
+        if (st && st.door && st.doorAt > m.born && !m.crypt && p.level === 2 && !m.ghost) {
+          m.crypt = true;
+          const at = further(p, p.look + Math.PI, [8, 14]) || [m.x, m.y];
+          m.ghost = { x: at[0], y: at[1], gait: 0, call: "crypt" };
+          m.gone = w.now() + 1e6; // not Infinity: a save is JSON
+        }
+        if (!m.yelled && p.level === 1 && !m.ghost)
+          for (const o of l.around(p.x, p.y, K.exit))
+            if (o.kind === "well" && o.to === 0 && Math.hypot(o.x - p.x, o.y - p.y) < K.exit) {
+              m.yelled = true;
+              const a = Math.atan2(m.y - p.y, m.x - p.x),
+                r = Math.max(4, Math.min(K.yell, l.ray(p.x, p.y, a, K.yell + 1) - 0.4));
+              events.push({
+                type: "borrowedcall",
+                who: p.id,
+                what: "leave",
+                level: m.level,
+                x: p.x + Math.cos(a) * r,
+                y: p.y + Math.sin(a) * r
+              });
+              break;
+            }
         const d = Math.hypot(p.x - m.x, p.y - m.y);
         m.speed = 0;
         m.lit = false;
@@ -5354,6 +5259,8 @@
             g.y += ((p.y - g.y) / gd) * s;
             g.gait += s;
           } else {
+            // running at you to say it (the crypt): when they reach you, nobody, and his whisper at your ear
+            if (g.call) events.push({ type: "borrowedcall", who: p.id, what: g.call, level: m.level, x: p.x, y: p.y });
             m.ghost = null;
             m.gone = w.now() + K.rush.after;
           }
@@ -5425,7 +5332,7 @@
               // additions"; docs/HORROR.md, "Jump scare, or the voice?"): no face, the dark is the scare
               p.dark = w.now() + K.blind;
               // and in your pack, tucked in the notebook with your papers, his note
-              p.bag.push(w.fresh("slip", { text: "I got you." }));
+              p.bag.push(w.fresh("slip", { text: "I'm behind you." })); // his words since 2026-12-16 (Ric)
               events.push({ type: "igotyou", who: p.id, x: m.x, y: m.y, level: m.level });
               continue;
             }

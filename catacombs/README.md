@@ -191,8 +191,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer. It runs `sounds.js` on the game's clock, `setInterval` included, and hooks its `play`; if the hook's line in `sounds.js` changes it stops with an error rather than hearing nothing (both broke silently until 2026-12-15) |
 | `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red one on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
-| `test/director.test.mjs` | HORROR-2: the third man and the Court to their endings (earth, a sou, one blow that never kills), a save in the middle of each, a sign before every start, a hold, a death, two players. About a minute |
-| `test/director.mjs` | a measurement, run by hand and not in the checks: the director against HORROR-2's targets, alone and five together (minutes between starts, time in each state, signs that led somewhere). A few minutes |
+| `test/director.test.mjs` | what comes to you since the director went (2026-12-16): the Borrowed and the red one again after 10 to 15 minutes, the third man with the red candle and his scare when it burns out, the red candle's 3 minutes, the wisp and the Court off, the Borrowed's two lines, the red one at your pack, a save in the middle. About a minute |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/guide.test.mjs` | the Cata Guide: a page for every line of GUIDE, none for a monster switched off (`off: true`), a photograph for every page with a line |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
@@ -2542,8 +2541,9 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
   (`sound-scene.js`), so far off it is barely there and the last few metres do most of the rising.
 - **If he reaches you** (within 0.8 m, unlit) a deep, gravelly man's voice says **"I got you"** in your ear
   (`borrowed-got`, generated, `sounds/CREDITS.md`), your light goes out for 1.3 s as he says it (`blind`, no face:
-  docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. **He never comes for you again that game**
-  (`p.uneasy.got`, saved with the player), though he can for your friends. He still never hurts you.
+  docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. He never came for you again that game (`p.uneasy.got`)
+  until 2026-12-16; now he comes again 10 to 15 minutes later, and the line is "I'm behind you" ("No director", below).
+  He still never hurts you.
 - **He follows you between floors** (Ric: "Going up he should follow you unless you get to the first floor. Only way to
   get rid of him is wait him out for the timeline and shine light on him when you hear him"): change floor and he is
   behind you there, as far as he was (at least 3 m). Only reaching floor 1, dying, getting out, or his time running out
@@ -2641,7 +2641,40 @@ things drawn on the map", and "make it so borrowed only latches onto 50% of the 
 - **The areas you have been keep their names through a save**: `p.been` is a record, not an array, so the first-time
   notices no longer repeat after rejoining. An old save's array loads as an empty record.
 
-## HORROR-2: a director for each player, the third man and the Court (2026-12-06)
+## No director: the Crown's own monsters, from their own places (2026-12-16)
+
+Ric: "removing the director might be the good choice because the borrowed and red one are suppose to be the scary
+monsters in the kings crown with the skelitons and the burried man being the jumpscares and then there is a shovel guy
+who never made sense to me and its almost like he isnt there". It came with a pivot, still being talked through: the
+monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floors"). All in `rules/mobs.js`
+(`tickDirector`, which now only does this); `test/director.test.mjs` holds it.
+
+- **The Borrowed and the red one come by place and a fixed gap.** The first visit is the arrival, as before: five
+  minutes into floor 2 for the Borrowed, five into floor 3 for the red one. After a visit ends, the next is 10 to 15
+  minutes away (`gap`, `p.haunt`; Ric: "On a fixed gap"), while you are on that floor. The red one's small bare feet
+  (or the giggle) still come a few seconds before him. No cap on visits: the Borrowed comes again after he has got you,
+  the red one after his second.
+- **The third man comes with the red candle** (Ric: "if you use the red candle you are haunted by him and if the
+  candle goes out by running out then he jump scares you"). Light it and his fresh green prints walk beside yours, a
+  beat late, now and then going on ahead to wait, mostly towards the way down; any floor below the first. Put it out,
+  run so it blows out, or let go of it, and he is gone. Let it burn down in your hand and he is there: your light goes
+  for 1.3 s, his shovel scrapes the stone at you, and there is wet earth in your pack (`thirdscare`, `thirdend`). **His
+  full-screen close-up is to be drawn** (Ric: "we will need a full screen draw up for him"): a mockup first. No more
+  digging in the wall, no signs on his ground, no ending on a timer.
+- **The red candle burns 3 minutes** (Ric: "the red candle lasts 3 min"; `RULES.redBurn` 225, so the chest's 0.8 lasts
+  180 s). It was 12.
+- **The wisp and the Court of Miracles are switched off** (Ric: "Switch both off"; `MOBS.wisp.off`, `MOBS.court.off`),
+  kept for another prize's story; the group events (one set too many, the lookout) went with the director. The Cata
+  Guide drops their pages, as for anybody switched off.
+- **The Borrowed's lines** (Ric): "I'm behind you" instead of "I got you", and his note says it; "Don't go in there",
+  whispered as running steps reach you when the crypt opens while he is on you; "Don't leave me", yelled from about 22 m
+  off, not coming, when you are within 12 m of a way up to floor 1, once a visit (`borrowedcall`). **The takes are still to
+  be made** (docs/AI-SOUND-BRIEF.md, batch K, on the Mac with ElevenLabs): until then the old "I got you" plays where he
+  reaches you, and the two new lines are silent.
+- What the section below calls the director's pacing (quiet, build, intensity, signs, send-aways, `test/director.mjs`)
+  is gone. Its dice (`die`) and `p.director`, as a record of endings, stay.
+
+## HORROR-2: a director for each player, the third man and the Court (2026-12-06; the director, the Court and the wisp gone 2026-12-16, above)
 
 Ric: "horror 2 in catacombs needs to be started and completed please". Everything in docs/HORROR-2.md, the third pass
 winning where the passes differ. Its "As built" says what was measured and what is still open. The rules are in
@@ -2709,8 +2742,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **The scare clock under the director** (1d): nothing of the four comes while a private haunting is on you, and when a
   visitor goes the director goes quiet. The threat drone also reads the director's intensity (at most the low layer).
 
-`node test/director.test.mjs` plays all four through to their endings and through a save (in the checks);
-`node test/director.mjs [minutes] [games]` measures the director against the third pass's table, by hand.
+`node test/director.test.mjs` holds what replaced it (above). `test/director.mjs`, the measurement, was deleted with it.
 
 ## Stamina, dying, and the eraser (2026-12-03)
 

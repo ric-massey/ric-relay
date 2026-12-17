@@ -159,9 +159,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The Seven is a ball until woken** (foot, hand, blow), jump scare every time, then hunts by light
   alone. **Don't give it hearing.**
 - **The Borrowed:** closer only while your light is off him; only you see him; he never hurts
-  anybody; "I got you" only after his sprinting steps arrive to nobody (`ghost`), then a note
-  (`slip`) and never again for that player that game (`p.uneasy.got`); the light goes out 1.3 s,
-  **never a face**. He follows between floors 2–4; only floor 1 or time ends a visit. **He is never
+  anybody; "I'm behind you" (it was "I got you" until 2026-12-16) only after his sprinting steps arrive to nobody
+  (`ghost`), then a note (`slip`); the light goes out 1.3 s, **never a face**. He comes again 10 to 15 minutes after a
+  visit ends, on floor 2 (`gap`; no more "once a game" since 2026-12-16). He whispers "Don't go in there" when the crypt
+  opens and yells "Don't leave me" from far off by a way up to floor 1, once a visit each (`borrowedcall`). He follows between floors 2–4; only floor 1 or time ends a visit. **He is never
   sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.
   **He takes nothing** (Ric, 2026-12-11): no snatching, no batteries out of the pack; he writes in the notebook at most
   five times and draws on the map at most eight a game (`writes`, `draws`, in `p.uneasy`). **He latches onto half the
@@ -174,17 +175,21 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - A death drops everything where they fell (`leaveAll`, keeping `RULES.kept`) and calls
   `mobs.forget(p)` from the `fallen` queue at the end of the step, never mid-loop. **Anything new
   that follows a player is let go there too.**
-- **The director (HORROR-2):** its dice are hashes (`die`), never `rnd()`; `p.director` saves with the
-  player; it only decides whether a haunting may start and when one must go, never moves or aims a
-  monster; its ordinary choices are never on a learnable clock. **Every start on a monster's ground comes after that ground's
-  sign.** Signs are shared (`sign`, `by`), the haunting is yours (`who`, or `all` for the lookout),
-  the effects are shared. The Court's figures are placed a cell at a time near players from `h32`,
-  **never by digging the floor.** Its numbers were set by `node test/director.mjs`: **change them only
-  by measuring again.**
+- **There is no director** (taken out 2026-12-16, Ric: "removing the director might be the good choice because the
+  borrowed and red one are suppose to be the scary monsters in the kings crown with the skelitons and the burried man
+  being the jumpscares"). `tickDirector` now only runs the arrivals and the fixed gaps: the Borrowed on floor 2 and the
+  red one on floor 3 (after his sign), each again 10 to 15 minutes after a visit (`gap`, `p.haunt`); the third man while
+  you hold the red candle lit. Don't bring back a director's pacing (quiet, build, intensity, send-aways) without Ric.
+  **The wisp and the Court of Miracles are switched off** (`off`), kept for another prize's story; so are the group
+  events. `p.director` stays as a record the cast writes in. The gap's dice are hashes (`die`), never `rnd()`.
+- **The third man comes with the red candle** (2026-12-16, Ric: "if you use the red candle you are haunted by him and if
+  the candle goes out by running out then he jump scares you"): green prints beside yours while it is lit, on any floor
+  below the first; put out, blown out or dropped, he is gone; burnt down in your hand, he is there (`thirdscare`: the
+  dark, his shovel at you, wet earth in your pack). **His close-up waits on a mockup** Ric approves. **The red candle
+  burns 3 minutes** (`RULES.redBurn`).
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
-  resets that floor's timer; completed arrivals survive death. These first visits override quiet,
-  company and the eight-minute gap; the director cannot choose either before its introduction.
+  resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.
   They do not dismiss an existing Borrowed. Tight ground may delay placement until there is room.
 
 ## Weapons (`test/weapons.test.mjs`)

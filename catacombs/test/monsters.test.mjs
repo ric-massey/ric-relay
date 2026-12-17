@@ -185,12 +185,12 @@ for (const keepLight of [false, true]) {
     const back = m.gone > g.time && m.x === at[0] && m.y === at[1];
     ok(r > K.rush.from && went && !m.ghost && hid && back && M.state.borrowed.includes(m), `from ${r.toFixed(1)} m his steps sprint at you in ${t.toFixed(1)} s, he is nowhere while they come, and after them nobody is there`);
     m.gone = 0; m.keep = Math.max(m.keep, 3); }
-  // no light at all: he comes faster, and when he reaches you he says it, and is gone for good
+  // no light at all: he comes faster, and when he reaches you he says it, and is gone until his next visit
   p.lamp = false; g.take(); const k1 = m.keep; run(1); ok(k1 - m.keep > K.dark * .9, 'in the dark he comes faster');
-  run(120); const ev = g.take(); ok(!M.state.borrowed.includes(m) && ev.some(e => e.type === 'igotyou' && e.who === p.id) && p.uneasy.got, '"I got you", and he is gone');
+  run(120); const ev = g.take(); ok(!M.state.borrowed.includes(m) && ev.some(e => e.type === 'igotyou' && e.who === p.id) && p.uneasy.got, '"I\'m behind you", and he is gone');
   ok(p.dark > g.time + 1 && g.power(Object.assign(p, { lamp: true })) === 0, `and as he says it your light is out for ${K.blind} s, with no face`); p.lamp = false;
   const slip = p.bag.find(t => t.what === 'slip'); ok(slip && typeof slip.text === 'string' && R.tucked.includes('slip') && R.kept.includes('slip'), `and in your pack, tucked in the notebook, a note: "${slip && slip.text}"`);
-  ok(!M.visitUneasy(p, 'borrowed'), 'and he never comes for you again that game');
+  ok(slip && slip.text === "I'm behind you.", 'his note says what he said (Ric, 2026-12-16)');
   // a friend: he can come for them; walking through him hides him a moment, and he goes on haunting them
   const q = g.join ? g.join() : null; MB.borrowed.half = false;   // both of them, here: who he latches onto is tested below
   if (q) { Object.assign(q, { level: p.level, x: p.x, y: p.y, out: false, dead: 0, look: p.look, lamp: true, charge: 1, uneasy: { due: Infinity } }); ok(M.visitUneasy(q, 'borrowed'), 'he can still come for your friend');

@@ -31,7 +31,7 @@ const count = (M, kind, p) => M.state[kind].filter(m => m.who === p.id).length;
   advance(g, 100); const q = g.join(); Object.assign(q, { level: 1, x: p.x, y: p.y, look: p.look, out: false, off: 60 });
   q.scare = { due: Infinity, at: -1e9 }; M.directorOf(q).until = 1e9; M.tick(0); g.take();
   const warning = advance(g, 194);
-  assert.ok(warning.some(e => e.type === 'sign' && e.by === p.id), 'the ground gives its warning before five minutes');
+  assert.ok(!warning.some(e => e.type === 'sign' && e.by === p.id && e.what === 'shovel'), 'no shovel before him: the third man comes only with the red candle since 2026-12-16');
   advance(g, 5.99); assert.equal(M.state.borrowed.length, 0, 'no Borrowed before 5:00');
   const events = advance(g, .01);
   assert.equal(count(M, 'borrowed', p), 1, 'the Borrowed arrives at 5:00 despite director quiet time');
@@ -40,7 +40,7 @@ const count = (M, kind, p) => M.state[kind].filter(m => m.who === p.id).length;
   advance(g, 100); assert.equal(count(M, 'borrowed', q), 1, 'the second player gets his own five-minute arrival');
   M.state.borrowed.length = 0; M.forget(p); advance(g, 301);
   assert.equal(count(M, 'borrowed', p), 0, 'death does not repeat an introduction already completed that game');
-  console.log('ok floor 2: exact boundary, personal timers, warning, no repeat');
+  console.log('ok floor 2: exact boundary, personal timers, no repeat of the arrival');
 }
 
 { const { g, p, M } = at(2);

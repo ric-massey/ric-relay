@@ -466,6 +466,21 @@
     gain: 0.55,
     about: "The Borrowed whispering: barely there far off, at your ear when he reaches you (sound-scene.js)."
   });
+  /* The Borrowed's two lines of 2026-12-16 (Ric): "Don't go in there", whispered as his running steps reach you when the
+     crypt has opened, and "Don't leave me", yelled from far off near a way up to the first floor. Waiting on their takes
+     (docs/AI-SOUND-BRIEF.md, batch K): with no file, `play` plays nothing. */
+  configure("borrowed-crypt", {
+    own: true,
+    far: 8,
+    gain: 0.9,
+    about: 'The Borrowed whispering "Don\'t go in there" at your ear, as his running steps reach you by the open crypt.'
+  });
+  configure("borrowed-leave", {
+    own: true,
+    far: 40,
+    gain: 1,
+    about: 'The Borrowed yelling "Don\'t leave me" from far off, near a way up to the first floor.'
+  });
   configure("borrowed-got", {
     own: true,
     critical: true,
@@ -1093,6 +1108,10 @@
         cue = CUES[e.name] || {};
       if (!p) return;
       // "I got you", then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
+      if (e.type === "borrowedcall") {
+        if (e.who === p.id) play(e.what === "crypt" ? "borrowed-crypt" : "borrowed-leave", e.x, e.y, e.level);
+        return;
+      }
       if (e.type === "igotyou") {
         if (e.who !== p.id) return;
         play("borrowed-got", p.x, p.y, p.level);
@@ -1143,6 +1162,11 @@
         }
         if (e.type === "thirdscrape") {
           if (mine) play("tm-scrape", e.x, e.y, e.level);
+          return;
+        }
+        // the red candle burnt down in your hand: his shovel on the stone right at you (his close-up waits on its drawing)
+        if (e.type === "thirdscare") {
+          if (mine) play("tm-scrape", p.x, p.y, p.level, 1.6);
           return;
         }
         if (e.type === "thirdend") {

@@ -69,6 +69,7 @@
     moreLight: 2, // how much more often batteries and candles are found than `stuff` says (Ric, 2026-12-03)
     head: { reach: 5.6, bright: 1.15 },
     candle: { r: 2.4, i: 0.32, burn: 900, c: 2 },
+    redBurn: 225, // s a whole red candle would burn: the chest's, at 0.8, lasts 180 (Ric, 2026-12-16: "3 min")
     redDim: 0.9, // the red candle (the gravediggers' chest, crown.js) is a little dimmer than a candle, and red (c 5) (Ric, 2026-12-04: "a bit dimmer then a normal candle. Just a tiny bit")
     lantern: { r: 4.6, i: 0.68, burn: 1200, c: 4 },
     /* The thing's life (Ric, 2026-12-02: "500, kept between fights"), in shares of yours: 5 is 500. One brought by an
@@ -790,7 +791,8 @@
     function burnOne(t, dt) {
       const L = RULES[t.what];
       if (t.what === "candle") {
-        t.left = Math.max(0, t.left - dt / L.burn);
+        // the red candle from the chest (left 0.8) burns 3 minutes (Ric, 2026-12-16: "the red candle lasts 3 min")
+        t.left = Math.max(0, t.left - dt / (t.red ? RULES.redBurn : L.burn));
         return t.left > 0;
       }
       t.oil = Math.max(0, t.oil - dt / L.burn);
