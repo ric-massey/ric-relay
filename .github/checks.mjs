@@ -92,6 +92,7 @@ const SUITES = [
   ["catacombs: only an account's crown is worn, on any browser, never one a browser says it has", ['catacombs/test/wear.test.mjs']],
   ['catacombs weapons: the same damage a second, fists, the sledgehammer, guns, and rounds before a gun', ['catacombs/test/weapons.test.mjs']],
   ['catacombs monsters: who can be hurt, how much each takes, and what the rest do instead', ['catacombs/test/monsters.test.mjs']],
+  ['catacombs: batteries keep their own percent, stack by it, come back when changed, and set the brightness', ['catacombs/test/cells.test.mjs']],
   ['catacombs: no director: the Borrowed and the red one on a gap, the third man with the red candle, the wisp and the Court off', ['catacombs/test/director.test.mjs']],
   ['catacombs floor arrivals: five-minute Borrowed and red one, personal timers and saved games', ['catacombs/test/arrivals.test.mjs']],
   ["catacombs: the King's Crown: manual slot loot, two open items, cipher key, the plaque's stones, Jr. and chest room, the crawl to the cellar, puzzles and shared saves", ['catacombs/test/crown.test.mjs']],

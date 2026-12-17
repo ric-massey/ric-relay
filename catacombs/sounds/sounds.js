@@ -327,6 +327,7 @@
     "tm-scrape": 3,
     "tm-steps-extra": 2,
     "tm-earth-pack": 2,
+    "tm-grunt": 3, // his grunts in the wall while the red candle is lit (2026-12-17)
     "court-beg-far": 3,
     "court-cup": 3,
     "court-crutch": 3,
@@ -530,6 +531,12 @@
     far: 6,
     gain: 0.5,
     about: "The third man digging in the wall beside you, keeping pace while you move."
+  });
+  configure("tm-grunt", {
+    own: true,
+    far: 6,
+    gain: 0.6,
+    about: "The third man grunting as he digs, in the wall beside you, every 40 s while the red candle is lit."
   });
   configure("tm-scrape", {
     own: true,
@@ -1178,6 +1185,15 @@
           return;
         }
         // the red candle burnt down in your hand: his shovel on the stone right at you, under his close-up (55) the first time
+        // the red candle lit: his shovel in the wall beside you every minute, and a grunt every 40 s (Ric, 2026-12-17)
+        if (e.type === "thirddig") {
+          if (mine) play("tm-dig-wall", e.x, e.y, e.level);
+          return;
+        }
+        if (e.type === "thirdgrunt") {
+          if (mine) play("tm-grunt", e.x, e.y, e.level);
+          return;
+        }
         if (e.type === "thirdscare") {
           if (mine) play("tm-scrape", p.x, p.y, p.level, 1.6);
           return;

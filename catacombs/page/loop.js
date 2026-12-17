@@ -299,6 +299,8 @@ function frame(now) {
     else if (e.type === "decoded") say("Every shape read. The note's line goes on the confession.", 4);
     else if (e.type === "confession" && !screens.showing) say("A line comes up on the confession.", 3);
     else if (e.type === "lined") say("It settles into place. The red lines cross at one spot on floor 3.", 5);
+    // the red candle burnt out: his body is elsewhere, and a note lies at your feet (crown.js `burnt`)
+    else if (e.type === "redmoved" && e.who === world.me.id) setTimeout(() => say("Something was left where it went out.", 5), 2500);
     else if (e.type === "fitted") buttons();
   }
   paintPadCursor();

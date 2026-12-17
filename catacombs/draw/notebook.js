@@ -26,6 +26,7 @@
     { k: "scrap", w: ["scrap"], c: "#b2bccb", short: "Poem" },
     { k: "map", w: ["gmap", "piece"], c: "#d6c193", short: "Map" },
     { k: "slip", w: ["slip"], c: "#c4bfb2", short: "Pencil" },
+    { k: "rednote", w: ["rednote"], c: "#c99a8e", short: "Red X" },
     { k: "page", w: ["page"], c: "#d8cfbd", short: "Pages" }
   ];
   const N = 5; // the strips a turning leaf is made of
@@ -99,6 +100,7 @@
       note: ["tl", "r"],
       scrap: ["top"],
       slip: ["top"],
+      rednote: ["top"],
       page: ["tl", "br"]
     };
     const tapes = list => list.map(c => `<span class="nb-tape ${c}" aria-hidden="true"></span>`).join("");

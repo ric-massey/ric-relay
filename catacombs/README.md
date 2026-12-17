@@ -279,8 +279,13 @@ the one-line form.
   a notebook, a sketchbook, a **first aid kit**, chalk, and since 2026-12-01 **three sets of batteries and 25 matches**, no longer
   unlimited ("Lights", below). A weapon hangs from the loop.
   A set lasts seven minutes of light and takes 2.6 s in the dark to change. Going flat, the light does not
-  flicker (Ric, 2026-11-30: "it should not go as far slowly and get dimmer"): over the last quarter of a set
-  it dims smoothly and its reach comes in from 5 m to about 2 (`power`, `reachOf` in `core.js`).
+  flicker (Ric, 2026-11-30). **Since 2026-12-17 its brightness is the set's charge** (Ric: "the brightness of the
+  flashlight directly coorispoinds with the percentage"): at 60% it is 60% as bright and its reach comes in with it
+  (`power`, `reachOf` in `core.js`); it used to stay full until the last quarter. **Every set keeps its own charge**
+  (`charge` on the thing, none = full): the pack shows it ("Batteries (63%)"), sets of the same whole percent stack in one
+  place and others take a place each (`placeOf`); changing them puts in the set you tapped, or the fullest, and the set
+  that came out goes into the pack at what it had left, flat ones too, or at your feet if the pack is full (`change`;
+  `test/cells.test.mjs`).
 - **The first aid kit** (Ric, 2026-11-30): everybody starts with one. It gives back what is missing, up to
   all of him, and is used up by that much: hit for a quarter, it mends the quarter and three quarters are
   left. It stops the bleeding too. It says roughly how much is left in words, never a number (`patch`).
@@ -770,6 +775,11 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
     lantern every 95 or so, a headlamp every 260 to 350. The test holds the ratio between 0.9 and 1.6 and the headlamp
     rarest. **Since 2026-12-03 candles and batteries come twice as often** (`RULES.moreLight`; Ric: "if you run out of
     light your just fucked", then "More common"): about 1.6 minutes of light a minute walked, held between 1.3 and 2.4. Going in with three sets is 21 minutes of beam.
+    **Since 2026-12-17 batteries are found half as often again** (`RULES.cellsFound` 0.5, the weight taken going to
+    nothing; and cataphiles carry them half as often), for the Crown (Ric: "harder to find batteries for crown. like 50%
+    less then there is now. and they should start with 4"). A Crown player already starts with four sets (three, and the
+    Crown's one more, `EXTRA_CELLS`): a set is 7 minutes of beam (`RULES.charge` 420 s), so four and the one in the
+    flashlight are 35 minutes.
   - **The pack was fuller**: going in, the kit, chalk, three sets and the matches took six of its eight places. Step 4
     (next) settled it.
 - **Step 4 of the build order: the pack, and things to carry (2026-12-01).** Ric's choices:
@@ -1725,6 +1735,17 @@ and the candle. So:
   Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `page/world.js`), and a box or a thing on the
   floor took the prompt line from words that could be read there; the words now show with its E on the line under
   them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.
+  **If the red candle burns down in your hand, he is not where he was** (Ric, 2026-12-17: "it goes out i want to move his
+  body to a random area that takes like 1:30 sec to walk to", then "if the candle goes out there is a note that gets left
+  called the red candle and it shoes an x on the map of where the guy is. if you have that note you can also open it").
+  `burnt` in `rules/crown.js` picks, by the game's hash, one of the things the seed left in floor 2's rooms (skeletons,
+  bags, mattresses) 96–122 m in a straight line from where it went out (from his dead end if that was on another floor),
+  which walked comes to 85–105 s in five layouts of six and 131 s in the sixth; floor 2's ways up and down are too far
+  apart to use (177 m at the nearest). Nothing is dug for it: the spot beside the thing is settled when somebody first
+  comes within 25 m (`settleBody`). His search moves with him (the same id), the trail in the cellar goes, and a note,
+  "The Red Candle" (`rednote`), is left at your feet: opened, a scrap of floor 2's map with his X in red (`draw/crown.js`);
+  held, the same X on your own map's floor 2 (`redMark`, papers.js). It is the team's like every Crown paper. Holding it
+  you can search him without the candle; he is drawn as faint as ever. Nothing moves once his skull and piece are taken.
 
 ### Skull-wall artwork prompt (2026-12-03)
 
@@ -2657,7 +2678,9 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
 - **The third man comes with the red candle** (Ric: "if you use the red candle you are haunted by him and if the
   candle goes out by running out then he jump scares you"). Light it and his fresh green prints walk beside yours, a
   beat late, now and then going on ahead to wait, mostly towards the way down; any floor below the first. Put it out,
-  run so it blows out, or let go of it, and he is gone. Let it burn down in your hand and he is there: your light goes
+  run so it blows out, or let go of it, and he is gone. Let it burn down in your hand and in its last 2.2 s his green prints
+  come running at you out of the dark in front, glowing on their own (Ric, 2026-12-17: "you see the green footprints
+  running at you"; `rush`), and reach you as it goes out. Then he is there: your light goes
   for 1.3 s, his shovel scrapes the stone at you, and there is wet earth in your pack (`thirdscare`, `thirdend`). The first
   time, his full-screen close-up comes with it (Ric: "we will need a full screen draw up for him"): close-up 55 in
   `docs/mockups/catacombs/characters.html`, the earth-faced gravedigger under a slouch hat, his mouth packed with earth,

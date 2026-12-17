@@ -4072,6 +4072,29 @@ body:has(#multi:not([hidden])) .relay-return {
   max-width: 420px;
   transform: rotate(-1.5deg);
 }
+/* "The Red Candle": a scrap of floor 2's map with his X (draw/crown.js `rednote`) */
+.cr-rx {
+  position: relative;
+  width: 260px; /* fixed: the map is placed by pixels from its centre (draw/crown.js) */
+  height: 180px;
+  margin: 0 auto 0.6em;
+  background: url(../map/floor-2.png) no-repeat;
+  filter: sepia(0.35);
+}
+.cr-rx svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+}
+.cr-rx path {
+  stroke: #9a1f16;
+  stroke-width: 3.4;
+  fill: none;
+  stroke-linecap: round;
+}
 .cr-slip {
   max-width: 360px;
   transform: rotate(2.5deg);

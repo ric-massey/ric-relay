@@ -62,8 +62,8 @@
     UNDER = "THE FIRST LETTER OF JR";
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   /* the papers share one place in the pack, and the pieces stack (core.js `placeOf`) */
-  const PAPERS = ["letter", "confession", "note", "scrap", "gmap"],
-    CARRIED = ["confession", "note", "scrap", "piece", "gmap", "gskull", "crown"];
+  const PAPERS = ["letter", "confession", "note", "scrap", "gmap", "rednote"],
+    CARRIED = ["confession", "note", "scrap", "piece", "gmap", "rednote", "gskull", "crown"];
   /* The scrap in the chest, Ric's words (2026-12-04): the red candle, the green, the footprints, the skeleton. */
   const RIDDLE = [
     "Clothe a flame in what the fallen spilled.",
@@ -258,7 +258,7 @@
        works is how all the other missions would work"; KINGS-CROWN.md Part 1). Those already in the game got their copies when it was taken (`share` in core.js);
        somebody joining later gets one of each here, once, from `ready`: the note blank, for his own cipher work, and the
        pieces unless he already has the gravediggers' map they make. Only copies of papers: no search is refilled. */
-    const FOUND = ["note", "piece", "scrap"];
+    const FOUND = ["note", "piece", "scrap", "rednote"];
     function handOn(p) {
       const hasMap = p.bag.some(t => t.what === "gmap");
       // the lines the team has earned, in the order they were earned (Ric, 2026-12-09: "give them the confession lines too")
@@ -674,11 +674,74 @@
       return w.players.filter(q => q.level === level && redIn(q)).map(q => ({ x: q.x, y: q.y, r: T.red }));
     }
     function sees(p, o) {
-      return !!(o && o.him && p && p.level === 1 && redIn(p) && Math.hypot(o.x - p.x, o.y - p.y) < T.red);
+      if (!o || !o.him || !p || p.level !== 1) return false;
+      // moved, he is found by the note's X: whoever holds it can search him, candle or none (2026-12-17)
+      if (o.moved) return p.bag.some(t => t.what === "rednote") && Math.hypot(o.x - p.x, o.y - p.y) < 3;
+      return !st.moved && redIn(p) && Math.hypot(o.x - p.x, o.y - p.y) < T.red;
+    }
+    /* The red candle burnt down in somebody's hand (mobs.js, with the third man's scare): he is gone from his dead end
+       and lies somewhere else, about a minute and a half's walk away, beside something left in a room there (Ric, 2026-12-17:
+       "it goes out i want to move his body to a random area that takes like 1:30 sec to walk to"). Where the candle went
+       out a note is left, "The Red Candle", with an X where he lies on your map ("if the candle goes out there is a note
+       that gets left called the red candle and it shoes an x on the map of where the guy is. if you have that note you can
+       also open it"). The place is picked from what the seed left in the rooms (skeletons, bags, mattresses), which needs
+       nothing dug (floor 2's ways up and down are too far apart, 177 m at the nearest); the spot beside it is settled
+       only when somebody comes near (`settleBody`), since the ground is never asked far from every player. Once his
+       skull and piece are both taken there is nothing left to move. */
+    const BODY = { walk: 90, wind: 1.15, from: 0.88, to: 1.12 }; // wind: walked over straight, measured 1.07–1.26
+    const bodyDone = () => !!(st.piece3 && (st.gskull || st.door));
+    function burnt(p) {
+      if (!live() || st.moved || bodyDone() || !p) return;
+      const f = place(2),
+        t = f && f.things.find(o => o.den === st.a.den);
+      if (!t) return;
+      const ox = p.level === 1 ? p.x : t.x,
+        oy = p.level === 1 ? p.y : t.y,
+        want = (BODY.walk * w.RULES.walk) / BODY.wind, // straight metres for 90 s along winding tunnel
+        all = L1()
+          .around(ox, oy, want * BODY.to + 5)
+          .filter(o => o.kind === "prop" && o.search && o.den == null && f.zone(o.x, o.y) > 6)
+          .map(o => ({ o, d: Math.hypot(o.x - ox, o.y - oy) }))
+          .sort((a, b) => (a.o.id < b.o.id ? -1 : a.o.id > b.o.id ? 1 : 0));
+      let pick = all.filter(q => q.d > want * BODY.from && q.d < want * BODY.to);
+      if (!pick.length) pick = all.slice().sort((a, b) => Math.abs(a.d - want) - Math.abs(b.d - want)).slice(0, 1);
+      if (!pick.length) return;
+      const h = (((w.game | 0) * 2654435761 + Math.floor(w.now() * 7)) >>> 0) % 997,
+        s = pick[h % pick.length].o;
+      st.moved = { x: s.x, y: s.y, a: (h / 997) * 6.2832, by: s.id, set: false };
+      mirror();
+      w.lay(p, w.fresh("rednote", { x: s.x, y: s.y }));
+      w.events.push({ type: "redmoved", who: p.id });
+    }
+    // beside it, on open ground, once somebody is within 25 m (then the ground there is theirs)
+    function settleBody() {
+      const m = st.moved;
+      if (!m || m.set || !w.players.some(q => q.level === 1 && !q.out && Math.hypot(q.x - m.x, q.y - m.y) < 25)) return;
+      const l = L1();
+      m.set = true;
+      for (const r of [1.1, 1.6, 2.2, 3])
+        for (let k = 0; k < 16; k++) {
+          const a = m.a + (k * Math.PI) / 8,
+            x = m.x + Math.cos(a) * r,
+            y = m.y + Math.sin(a) * r;
+          if (l.dist(x, y) > 0.5) {
+            m.x = x;
+            m.y = y;
+            m.a = a + Math.PI; // face down, his head toward what lies there
+            return;
+          }
+        }
+    }
+    /* him where he lies now, drawn and searched as he was in the cellar (same id: a search begun there goes on here) */
+    function body(L) {
+      if (L !== 1 || !st.moved) return [];
+      const f = place(2),
+        t = f && f.things.find(o => o.den === st.a.den);
+      return t ? [{ kind: "prop", ...t, x: st.moved.x, y: st.moved.y, a: st.moved.a, him: true, moved: true }] : [];
     }
     function prints(p) {
       const f = place(2);
-      if (!f || !f.dens || !st.plaque.open || !p || p.level !== 1 || f.zone(p.x, p.y) > 2) return null;
+      if (!f || !f.dens || !st.plaque.open || st.moved || !p || p.level !== 1 || f.zone(p.x, p.y) > 2) return null;
       const at = reds(1);
       return at.length ? { path: f.dens[st.a.den], at } : null;
     }
@@ -799,6 +862,7 @@
     function tick() {
       if (!mirrored) mirror();
       if (live()) scares();
+      settleBody();
       // the torches dying one by one (drawn and lit from `out` on each). He stays lying there in the dark: nothing gets
       // up and nothing comes after the crown (Ric, 2026-12-08: "the final challenge to be finding your way out")
       if (st.taken && st.order)
@@ -834,7 +898,7 @@
         if (!n.k.includes(key)) n.k.push(key);
       }
     }
-    const KEEPS = ["confession", "note", "scrap", "piece", "gmap"]; // every paper the team shares; the skull and the crown still drop (Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them")
+    const KEEPS = ["confession", "note", "scrap", "piece", "gmap", "rednote"]; // every paper the team shares; the skull and the crown still drop (Ric, 2026-12-09: "notes and papers shouldnt drop because everyone gets them")
     function died(p) {
       if (st.fell[p.id] == null) st.fell[p.id] = p.level;
       const keep = [];
@@ -910,7 +974,7 @@
       } // not `open`: the drawing uses that for "searched"
       // which of the three dead ends he lies in: the other two are empty (the drawing and `sees` read `him`)
       const f = place(2);
-      if (f) for (const t of f.things) if (t.den != null) t.him = t.den === st.a.den;
+      if (f) for (const t of f.things) if (t.den != null) t.him = t.den === st.a.den && !st.moved; // moved: `body`
     }
     function save() {
       return st;
@@ -1015,6 +1079,8 @@
       reds,
       sees,
       prints,
+      burnt,
+      body,
       got,
       inCrypt,
       tick,

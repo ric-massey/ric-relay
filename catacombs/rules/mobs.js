@@ -192,7 +192,7 @@
       has: {
         bat: 2,
         knife: 0.5,
-        cells: 2,
+        cells: 1, // 2 until 2026-12-17: batteries half as easy to come by (Ric: "50% less")
         candle: 2,
         matches: 1.5,
         chalk: 1,
@@ -315,7 +315,16 @@
       late: 0.17,
       off: 6, // the Court's, and `extra` one set too many's (both off since 2026-12-16; an old save may still hold one)
       extra: [60, 90],
-      burnt: 0.02 // share of the red candle left at the last look under which it went out by burning down (about 4 s)
+      burnt: 0.02, // share of the red candle left at the last look under which it went out by burning down (about 4 s)
+      /* His ending (Ric, 2026-12-17: "make it so his prints are apearing like they are running at you then it does the
+         jump scare ... right as the candle goes out so you see the green footprints running at you"): in the red candle's
+         last `secs` s, his prints come running at you from `from` m in front, one every `stride` m, glowing on their own
+         so you see them come out of the dark, and reach you as it goes out. */
+      rush: { secs: 2.2, from: [6, 9], stride: 0.85, life: 2.5 },
+      // while it is lit: his shovel in the wall beside you every `dig` s, and a grunt every `grunt` s (Ric, 2026-12-17:
+      // "every minute you here the shoveling in the walls. and you hear grunts. every 40 sec")
+      dig: 60,
+      grunt: 40
     },
     /* The Court of Miracles (floor 3): their ground `ground` m round the bone door; a figure slumped in about `share` of
        the `cell` m squares there; a visit takes `figs` of those within `reach` m, lasts `life` s, one more standing every
@@ -4054,6 +4063,7 @@
       const k = p.level === 1 ? "borrowed" : p.level === 2 ? "red" : null;
       if (!k || a.done[k] || holding(p) || p.climb) return;
       if (k === "borrowed" && !latches(p)) return; // not one he latches onto (above `borrowed`)
+      if (k === "borrowed" && redLit(p)) return; // never while the red candle is lit in your hand (2026-12-17)
       if (
         (k === "borrowed" && ((p.uneasy && p.uneasy.got) || state.borrowed.some(m => m.who === p.id))) ||
         (k === "red" && state.reds.some(m => m.who === p.id))
@@ -4108,6 +4118,7 @@
             continue;
           }
           if (t < h[k] || p.level !== (k === "borrowed" ? 1 : 2) || p.climb || holding(p) || !below(p)) continue;
+          if (k === "borrowed" && redLit(p)) continue; // the red candle keeps him off (2026-12-17); he comes once it is out
           // the red one comes after his sign, as on his first visit: small bare feet behind you, or a giggle
           if (k === "red") {
             if (h.sign == null) {
@@ -4196,6 +4207,8 @@
             p.dark = w.now() + MOBS.borrowed.blind; // your light gone a moment, as the Borrowed's is
             events.push({ type: "thirdscare", who: p.id, level: p.level, x: p.x, y: p.y });
             closeup(p, 55); // his face, the first time; after that the dark and the scrape (Ric: "a full screen draw up for him")
+            const C = w.crown && w.crown();
+            if (C && C.burnt) C.burnt(p); // and his body is somewhere else now, with a note left for it (crown.js)
             endThird(m, true);
           } else endThird(m, false);
           continue;
@@ -4204,6 +4217,30 @@
         if (c) {
           m.cid = c.id;
           m.left = c.left;
+        }
+        // the last of the candle: his prints running at you (`rush`), homing on where you are, reaching you as it dies
+        const sLeft = c ? c.left * w.RULES.redBurn : Infinity;
+        if (!m.rush && sLeft < K.rush.secs) {
+          const at = further(p, p.look || 0, K.rush.from);
+          if (at) m.rush = { x: at[0], y: at[1], end: t + sLeft, gone: 0, k: 0 };
+        }
+        if (m.rush && m.rush.end > t) {
+          const r = m.rush,
+            d = Math.hypot(p.x - r.x, p.y - r.y),
+            s = Math.min(d, (d / Math.max(dt, r.end - t)) * dt);
+          if (d > 0.3) {
+            const ux = (p.x - r.x) / d,
+              uy = (p.y - r.y) / d;
+            r.x += ux * s;
+            r.y += uy * s;
+            r.gone += s;
+            while (r.gone >= K.rush.stride) {
+              r.gone -= K.rush.stride;
+              const side = ++r.k % 2 ? 1 : -1;
+              lay(m, r.x - uy * side * 0.12, r.y + ux * side * 0.12, Math.atan2(uy, ux), side, t, K.rush.life);
+              m.prints[m.prints.length - 1].run = true;
+            }
+          }
         }
         m.turn += wrapA((p.look || 0) - m.la);
         m.la = p.look || 0;
@@ -4241,6 +4278,17 @@
             s = ++m.k % 2 ? 1 : -1,
             o = h + (Math.PI / 2) * m.side;
           lay(m, p.x + Math.cos(o) * (0.38 + s * 0.09), p.y + Math.sin(o) * (0.38 + s * 0.09), h, s, t + K.late, 90);
+        }
+        // his shovel in the wall beside you every minute, a grunt every 40 s, counted from when it was lit
+        if (m.digAt == null) m.digAt = t + K.dig;
+        if (m.gruntAt == null) m.gruntAt = t + K.grunt;
+        if (t >= m.digAt) {
+          m.digAt += K.dig;
+          events.push({ type: "thirddig", who: p.id, level: m.level, x: m.wx, y: m.wy });
+        }
+        if (t >= m.gruntAt) {
+          m.gruntAt += K.grunt;
+          events.push({ type: "thirdgrunt", who: p.id, level: m.level, x: m.wx, y: m.wy });
         }
         // sometimes they go on ahead a few metres and wait: mostly towards the way down, sometimes not (Ric: "Sometimes wrong")
         if (t > m.ahead) {
@@ -5224,6 +5272,20 @@
            As you walk in, the first time this visit, his steps run up behind you to the crypt's mouth and stop there, and
            he whispers "Don't go in there" at your ear (Ric, 2026-12-16: "do it right as you walk in. its the runnup sounds
            with the dont go in there"). Any other run of his steps at you stops where it is. */
+        /* Nor does he haunt anybody holding the red candle lit (Ric, 2026-12-17: "whenever someone is holding the red candle
+           they cant be haunted by the borrowed"): one haunting at a time, and that one is the third man's. His visit waits,
+           out of sight, its clocks stopped, until it is out. */
+        if (redLit(p)) {
+          m.ghost = null;
+          m.until += dt;
+          m.prank += dt;
+          m.busy += dt;
+          m.gone = Math.max(m.gone || 0, w.now() + 1);
+          m.speed = 0;
+          m.lit = false;
+          m.backing = false;
+          continue;
+        }
         if (w.inCrypt && w.inCrypt(p.level, p.x, p.y)) {
           if (!m.waiting) {
             m.waiting = true;

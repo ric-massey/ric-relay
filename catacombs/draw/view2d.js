@@ -805,7 +805,7 @@ void main(){
     function hauntPrints(c, p, gx, gy, RED) {
       const MS = world.mobs && world.mobs.state,
         T = world.time;
-      if (!MS || p.level !== 1) return;
+      if (!MS || p.level < 1) return; // floors 2 to 4: he comes wherever you hold the red candle (2026-12-16)
       const own = RED.filter(q => Math.hypot(q.x - p.x, q.y - p.y) < 0.01),
         sets = [];
       for (const m of MS.third || []) if (m.who === p.id && own.length) sets.push([m.prints, own]);
@@ -814,7 +814,8 @@ void main(){
       for (const [prints, R] of sets)
         for (const f of prints) {
           if (f.t > T) continue;
-          const b = redAt(R, f.x, f.y);
+          // his last run at you glows on its own, so it is seen coming out of the dark (mobs.js `rush`)
+          const b = f.run ? (Math.hypot(f.x - p.x, f.y - p.y) < 14 ? 1 : 0) : redAt(R, f.x, f.y);
           if (b <= 0) continue;
           c.globalAlpha = Math.min(1, b * 1.6) * Math.max(0, 1 - (T - f.t) / f.life);
           shoe(c, f.x, f.y, Math.cos(f.a), Math.sin(f.a), gx, gy);

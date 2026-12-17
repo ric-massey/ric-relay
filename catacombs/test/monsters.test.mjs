@@ -175,7 +175,7 @@ for (const keepLight of [false, true]) {
   Object.assign(p, { speed: 0, vx: 0, vy: 0 });
   // turn your light on with him close in the dark, and it falters before it holds
   { Object.assign(m, { x: p.x + Math.cos(p.look + Math.PI) * 1.5, y: p.y + Math.sin(p.look + Math.PI) * 1.5, keep: 1.5, gone: 0 }); p.lamp = false; g.take(); g.toggle(p); const seen = []; const ev0 = g.take(); for (let k = 0; k < 30; k++) { seen.push(g.power(p)); g.tick(1 / 30, { look: p.look }); }
-    ok(ev0.some(e => e.type === 'flicker') && seen.some(v => v === 0) && g.power(p) === 1, `with him within ${K.flicker} m your light stutters (${seen.map(v => v.toFixed(1)).join(' ')}) and holds`); m.keep = 4; }
+    ok(ev0.some(e => e.type === 'flicker') && seen.some(v => v === 0) && Math.abs(g.power(p) - p.charge) < 1e-9, `with him within ${K.flicker} m your light stutters (${seen.map(v => v.toFixed(1)).join(' ')}) and holds at the battery's level`); m.keep = 4; }
   // sometimes, when you turn to him, he is not there
   { K.vanish = 1; Object.assign(m, { wasLit: false, gone: 0, x: p.x + Math.cos(p.look) * 2.5, y: p.y + Math.sin(p.look) * 2.5, path: [] }); M.tick(1 / 30); ok(m.gone > g.time, 'turn round and, sometimes, he is not there'); K.vanish = 0; m.gone = 0; }
   // halfway, in the dark, his steps sprint at you, and when they get to you nobody is there

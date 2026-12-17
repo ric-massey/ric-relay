@@ -205,6 +205,11 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
     return t && world.crown ? { id: t.id, lined: !!t.lined, cut: world.crown.cut() } : null;
   },
   crownSheet: px => screens.sheet(px),
+  // "The Red Candle" in your notebook: where the third man lies now, an X on floor 2 (crown.js `burnt`, Ric 2026-12-17)
+  redMark: () => {
+    const m = world.crown && world.crown.state && world.crown.state.moved;
+    return m && world.me.bag.some(q => q.what === "rednote") ? [m.x, m.y] : null;
+  },
   /* the notebook opened flat (draw/notebook.js): each paper as crown.js draws it, the pieces as they tear, the cipher
      through `act`; Take it out reads a paper large through `use`, the way every paper was read before */
   paper: t => screens.paper(t),

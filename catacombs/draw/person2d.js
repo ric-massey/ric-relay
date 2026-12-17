@@ -1766,6 +1766,21 @@
             ],
             false
           );
+      },
+      // "The Red Candle": the note left where it burnt out, a folded paper with his X in red (crown.js `burnt`)
+      rednote: () => {
+        box(0, 0, 0.08, 0.06, 0, [
+          [176, 160, 124],
+          [214, 202, 170],
+          [236, 228, 204]
+        ]);
+        const R = [
+          [96, 20, 16],
+          [140, 30, 22],
+          [170, 40, 30]
+        ];
+        cap(-0.025, -0.02, 0.025, 0.02, 0.006, R, false);
+        cap(-0.025, 0.02, 0.025, -0.02, 0.006, R, false);
       }
     };
 

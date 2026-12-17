@@ -2562,7 +2562,17 @@
             mouth: W(A, h, 0),
             half: h,
             A,
-            dens: DENS.map(d => d.map(([u, v]) => W(A, u, v))),
+            /* his prints start at the chest the red candle is in (Ric, 2026-12-17: "make it so you see the footprints
+               where the chest is"): out of its room, along the way in, to where the three ways on begin */
+            dens: DENS.map(d =>
+              [
+                [6.6, -0.4],
+                [7.6, 0.9],
+                [12, 0.9],
+                [24.2, 4],
+                ...d
+              ].map(([u, v]) => W(A, u, v))
+            ),
             chest: ch,
             heaps: [{ x0: c0[0], y0: c0[1], x1: c1[0], y1: c1[1], r: 0.52 + 0.35 + 0.1, s: 0.37, id: "1:crown-crawl" }]
           });

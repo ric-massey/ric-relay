@@ -165,7 +165,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   to its mouth and he whispers "Don't go in there" (Ric, 2026-12-16: "right as you walk in. its the runnup sounds with
   the dont go in there"; `crypt` in `MOBS.borrowed`), and he yells "Don't leave me" from far off by a way up to floor 1, once a visit each (`borrowedcall`). He follows between floors 2–4; only floor 1 or time ends a visit.
   **He never goes into the crypt** (Ric, 2026-12-16): while you are in it his visit waits outside, clocks stopped
-  (`m.waiting`, `cryptMouth`). **He is never
+  (`m.waiting`, `cryptMouth`), and likewise while you hold the red candle lit (below). **He is never
   sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.
   **He takes nothing** (Ric, 2026-12-11): no snatching, no batteries out of the pack; he writes in the notebook at most
   five times and draws on the map at most eight a game (`writes`, `draws`, in `p.uneasy`). **He latches onto half the
@@ -187,10 +187,18 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   events. `p.director` stays as a record the cast writes in. The gap's dice are hashes (`die`), never `rnd()`.
 - **The third man comes with the red candle** (2026-12-16, Ric: "if you use the red candle you are haunted by him and if
   the candle goes out by running out then he jump scares you"): green prints beside yours while it is lit, on any floor
-  below the first; put out, blown out or dropped, he is gone; burnt down in your hand, he is there (`thirdscare`: the
+  below the first; put out, blown out or dropped, he is gone; burnt down in your hand, his prints run at you out of the dark in its last 2.2 s (`rush`, glowing on their own; Ric,
+  2026-12-17) and he is there (`thirdscare`: the
   dark, his shovel at you, wet earth in your pack). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
   change `closeups.js` first, then bake and copy). **The red candle
-  burns 3 minutes** (`RULES.redBurn`).
+  burns 3 minutes** (`RULES.redBurn`). While it is lit his shovel sounds in the wall beside you every minute and he grunts
+  every 40 s (`thirddig`, `thirdgrunt`, `dig`/`grunt` in `MOBS.third`; Ric, 2026-12-17), and **the Borrowed cannot haunt
+  you**: no visit starts, and one under way waits out of sight with its clocks stopped until it is out. Its prints start
+  at the chest it came from (the cellar's `dens` begin there). **Burnt down, his body moves** (Ric, 2026-12-17): from his
+  dead end to beside something left in a room on floor 2, 85–105 s' walk off (`burnt`, `BODY`, `st.moved` in crown.js; the
+  spot is settled by `settleBody` only once somebody is within 25 m, never by asking far ground), and a note,
+  **"The Red Candle"** (`rednote`, a team paper), is left at your feet: a scrap of floor 2's map with his X, and the same
+  X on your map's floor 2 while you hold it. Whoever holds it can search him, candle or none; he stays all but invisible.
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
   resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.

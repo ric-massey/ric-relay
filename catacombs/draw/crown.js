@@ -63,7 +63,8 @@
         return `${first(0)}'s note`;
       },
       scrap: "The Poem",
-      slip: "A note in your pack"
+      slip: "A note in your pack",
+      rednote: "The Red Candle"
     };
     const W = () => H.world(),
       C = () => W().crown,
@@ -256,6 +257,23 @@
       return `<div class="cr-key">${g}</div>`;
     }
     /* the Borrowed's note (rules/mobs.js), put in your pack when he got you: pencil, pressed hard */
+    /* "The Red Candle" (crown.js `burnt`, Ric 2026-12-17): left where it went out, a scrap of floor 2's map with an X in
+       red where he lies now. The same X is on your map while you hold it (papers.js `redMark`). */
+    const rednote = q => {
+      const F = (root.CATACOMBS_FLOORS || []).find(f => f.L === 1),
+        m = (C().state && C().state.moved) || q;
+      let crop = "";
+      if (F && m && m.x != null) {
+        const bw = F.box[2] - F.box[0],
+          bh = F.box[3] - F.box[1],
+          k = Math.min(1290 / bw, 930 / bh),
+          a = (1290 - bw * k) / 2 + (m.x - F.box[0]) * k,
+          b = (930 - bh * k) / 2 + (m.y - F.box[1]) * k,
+          z = 2.2;
+        crop = `<div class="cr-rx" style="background-size:${1290 * z}px ${930 * z}px;background-position:${(130 - a * z).toFixed(1)}px ${(90 - b * z).toFixed(1)}px"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-8 -8L8 8M8 -8L-8 8"/></svg></div>`;
+      }
+      return `<div class="cr-paper cr-slip cr-rednote" data-paper="slip" data-id="${esc(q.id || "")}">${crop}<p>Floor 2. He lies here now.</p></div>`;
+    };
     const slip = q =>
       `<div class="cr-paper cr-slip" data-paper="slip" data-id="${esc(q.id || "")}"><p>${esc(q.text || "")}</p></div>`;
     const scrap = () =>
@@ -1118,7 +1136,9 @@
             ? note(q)
             : q.what === "slip"
               ? slip(q)
-              : scrap();
+              : q.what === "rednote"
+                ? rednote(q)
+                : scrap();
     function paint() {
       if (!open) return;
       const t = item;
