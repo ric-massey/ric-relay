@@ -7276,6 +7276,82 @@ on a road that comes to carry traffic could grow into a street village, as villa
 (c) Between two surveying peoples the line falls where their claims meet; a peace could draw it instead, a
 straight line across empty land, as treaties did. Research and Ric's questions as usual.
 
+### [ ] 26. Villages that hang together: houses, buildings and roads on one network
+
+Made 2026-12-18. Ric: "the buildings … look like shit rn of where they are placed and how the roads are
+connected. Look at how roads and buildings are built and why they are placed where they are and relate
+that to people sandbox." Nothing built yet; this is the look, what was measured and what it needs.
+
+**What was found** (default worlds, 400 people, seeds 1–6, read off `people.js` and drawn from the engine's
+own numbers; the page at 160 and 400 pixels a square shows the same):
+
+- **Three road systems that never meet.** (1) A village's layout streets (`layOut`, `layoutOf`) are a
+  template stamped round its middle and drawn only for the map; nobody walks them and they end at the last
+  house. (2) Worn paths (`trod`/`track`, 7d) are a 250 m raster, drawn as straight lines between square
+  middles, so they cross greens, run through rows of houses and make right-angled loops beside a street
+  village. (3) Built roads (`roadLine`, 15.5i3) are a straight line from one village's middle to the other's,
+  rasterised, refused only by deep water; they ignore slope, forest and the village streets they arrive at.
+- **Houses overlap.** At day 0, 25 to 58 pairs of houses overlap in each world (true engine size); 1 to 16
+  still overlap as drawn at ≤17 m. Clusters and greens carry nearly all of it: a house is 12–24 m long on a
+  19 m frontage (`FRONT`), a cluster's three lanes leave a middle only 20 m round so the first houses of two
+  lanes meet, and the first ring of a green puts a house across each way out of its ends.
+- **The other buildings ignore everything.** `addBl` puts the store, smithy, hall and the rest at a hashed
+  angle 17–42 m from the middle, turned `k × 0.9 + id × 0.3`: never along a street, never facing anything,
+  no check against houses. Store and smithy are always within about 5 m of each other (same radius, angles
+  0.3 rad apart). Day 30: 7 to 22 building/house overlaps and 8 to 10 building/building ones a world.
+- **The ways out are fixed at founding** (`v.lay` is cached): the neighbours within 6 km as the crow flies,
+  across lakes and hills alike, never updated when a village is founded later.
+- **Along water is a straight tangent**: the row runs straight from the nearest water square, so on a curving
+  shore its street runs out across the lake (seed 6, Reidneim) and the wet plots are skipped, not moved.
+- **Scattered farms** are random points up to about 1.5 km out with nothing joining them, so they read as
+  noise.
+- **Hedges** go round every held 250 m square, so fields draw as a chessboard much bigger than the village.
+
+**Research notes** (2026-12-18):
+
+- Real villages: the house plot (toft) fronts the street at right angles, with its croft behind; rows of
+  plots of one size are what a planned village looks like (Wharram Percy). In Lincolnshire the house commonly stood
+  beside the road and at right angles to it. [Historic England, Medieval Settlements](https://historicengland.org.uk/images-books/publications/iha-medieval-settlements/heag210-medieval-settlements);
+  [Buckinghamshire HER, crofts and tofts](https://heritageportal.buckinghamshire.gov.uk/theme/tbc603);
+  [Heritage Lincolnshire, medieval dwellings](https://heritagelincolnshire.org/courses/medieval-settlements/lessons/lost-shrunken-villages-lincolnshire/topic/medieval-dwellings).
+- How procedural villages are made well: **the road comes first and a building takes a plot beside it.**
+  Emilien, Bernhardt, Peytavie, Cani and Galin, [Procedural generation of villages on arbitrary terrains](https://perso.liris.cnrs.fr/egalin/Articles/2012-villages.pdf)
+  (Visual Computer 2012): each new building is placed by an interest map (near the road, the middle, water,
+  flat), then joined to the existing road network by a shortest path that costs slope, and its parcel grows
+  out from the road (anisotropic land conquest). Galin et al. 2010 route roads by terrain cost the same way.
+  Weber, Müller, Wonka and Gross, [Interactive geometric simulation of 4D cities](https://diglib.eg.org/handle/10.2312/CGF.v28i2pp481-492)
+  (2009): streets grow, lots are cut from the blocks between them, buildings fill lots, about a second a
+  step, not on a grid. Hobbyist generators say the same in short: walk the road, put a building on free flat
+  ground beside it, facing it ([gamedev.net](https://gamedev.net/forums/topic/701378-procedurally-generating-villages/)).
+  Only abstracts and summaries were read for Weber et al. and the 2012 paper's detail; read them before
+  building.
+- What that means here: a village's streets should be **one graph** (`v.lay.net`, segments in squares), and
+  everything else hangs on it — plots both sides of every segment, checked against every house, building and
+  wet ground before they are taken; the store, hall, smithy and market on frontage plots nearest the middle;
+  each way out a street that grows toward its neighbour by a terrain-costed path (the walk flood of item 24
+  already has the costs), and the worn path and the built road start where that street ends.
+
+**Proposed, in three parts** (each its own session; numbers measured before and after as usual):
+
+- **26a, the map only (no world changes):** draw worn paths and roads as smoothed lines through the
+  squares, joined to the nearest street end of a village rather than its middle; stop drawing a street over
+  water; hedges only on a held square's outside edge toward another holder, or not past a zoom.
+- **26b, the layout (every seed a new world — Ric's call):** the street graph; plots taken along it with an
+  overlap check; frontage = the house's length plus a gap, so the 17 m drawing cap can go; buildings on
+  plots, facing the street; a green's ways out leave from its ends without a house across them; a cluster's
+  middle wide enough for its first houses and a lane that branches from another lane, not three spokes; the
+  water row following the bank; farms strung along a track from the village; ways out re-read when a
+  neighbour is founded (new plots only — standing houses never move).
+- **26c, the paths:** walkers inside a village keep to its streets (a cost, not a rule), so paths wear in
+  along them; built roads routed by terrain and joined to the street ends; a cluster that comes to carry a
+  road growing into a street village is 25a.
+
+**Ric decides:** (1) start with 26a alone, or go straight to 26b; (2) houses longer than their plot: plots
+widen to fit the house (villages grow longer) or houses are capped and made deeper (recommend: widen);
+(3) the store, hall and smithy: frontage plots near the middle, or round an open square or crossroads
+(recommend: frontage, and the market on the green or crossroads); (4) built roads routed round hills and
+woods (slower to build, longer) or kept straight (recommend: routed).
+
 
 One row per finished item. Same machine where possible; say which machine.
 
