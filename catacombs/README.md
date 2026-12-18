@@ -2664,7 +2664,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **The third man** (`third`): the third gravedigger, never seen. While you move, digging in the wall beside you that
   stops a beat after you stop. Under the red candle the digging stops, and fresh green prints come beside yours a beat
   late; now and then they go on ahead a few metres and wait, mostly toward the way down, not always (Ric: "sometimes
-  wrong"). Once a visit a shovel scrapes the floor right behind you in the dark. His ending, the candle still lit: two
+  wrong"). His ending, the candle still lit: two
   prints toes to your toes, then one behind you, facing your back, and a handful of wet earth in your pack. He never
   hurts anybody. Only you see his prints.
 - **The Court of Miracles** (`court`): slumped figures among the bones round the crypt, everybody's, placed a 6 m
