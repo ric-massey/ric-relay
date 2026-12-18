@@ -320,6 +320,19 @@ Made the same day: three takes of each in the voice saved as "Catacombs - The Bo
 sounds/CREDITS.md), all three in play at random (`GENERATED` in `sounds.js`); `igotyou` plays `borrowed-behind` now.
 Ric said to finish it, so they went in rather than waiting as candidates; drop a take he doesn't like from that list.
 
+## Batch L: the third man's mound (asked for and made 2026-12-17)
+
+Ric: "A sound will need to be made as well", heard by "Anyone within 20m", and "add in a rumble sound to be put in when
+the mound appears". Three takes each, 2.5 to 3 s, prompts in sounds/CREDITS.md; cut to the onset, mono 22.05 kHz, a
+0.4 s fade out, about -20 LUFS (a touch over the digging, -22 to -24). In play at random (`GENERATED` in sounds.js);
+drop a take Ric doesn't like from the count.
+
+| Cue | Hangs on |
+|---|---|
+| `tm-rumble` | `thirdmound`, at once, with the `tremor` shake |
+| `tm-mound` | `thirdmound`, 150 ms after the rumble |
+| `tm-mound-fall` | `thirdmoundfall` (the candle out, however) |
+
 ## Batch H (only if Ric asks): music for leaving
 
 The exit music is the one sound decision Ric has left open (SOUND-CHECKLIST.md, "Source status").

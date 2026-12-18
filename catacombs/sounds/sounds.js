@@ -328,6 +328,9 @@
     "tm-steps-extra": 2,
     "tm-earth-pack": 2,
     "tm-grunt": 3, // his grunts in the wall while the red candle is lit (2026-12-17)
+    "tm-mound": 3, // his mound heaped across the passage, and its drop when the candle goes out (2026-12-17)
+    "tm-mound-fall": 3,
+    "tm-rumble": 3, // under the mound as it comes up, with the little shake (page/loop.js `tremor`)
     "court-beg-far": 3,
     "court-cup": 3,
     "court-crutch": 3,
@@ -537,6 +540,23 @@
     far: 6,
     gain: 0.6,
     about: "The third man grunting as he digs, in the wall beside you, every 40 s while the red candle is lit."
+  });
+  // his mound (Ric, 2026-12-17: "A sound will need to be made as well", heard by "Anyone within 20m"; "add in a rumble
+  // sound to be put in when the mound appears"): shared, so everybody near hears it, not only the candle holder
+  configure("tm-mound", {
+    far: 20,
+    gain: 0.9,
+    about: "The third man's mound: earth heaped fast across the passage. Heard by anybody within 20 m."
+  });
+  configure("tm-rumble", {
+    far: 20,
+    gain: 0.9,
+    about: "A rumble through the floor under the third man's mound as it comes up, with the little screen shake."
+  });
+  configure("tm-mound-fall", {
+    far: 20,
+    gain: 0.8,
+    about: "The third man's mound dropping flat when the red candle goes out."
   });
   configure("tm-scrape", {
     own: true,
@@ -1195,6 +1215,16 @@
         }
         if (e.type === "thirdgrunt") {
           if (mine) play("tm-grunt", e.x, e.y, e.level);
+          return;
+        }
+        // his mound coming up and dropping: heard by anybody on the floor within 20 m (the cue's `far`), not only you
+        if (e.type === "thirdmound") {
+          play("tm-rumble", e.x, e.y, e.level);
+          later(150, () => play("tm-mound", e.x, e.y, e.level));
+          return;
+        }
+        if (e.type === "thirdmoundfall") {
+          play("tm-mound-fall", e.x, e.y, e.level);
           return;
         }
         if (e.type === "thirdscare") {

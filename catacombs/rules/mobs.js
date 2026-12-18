@@ -4321,7 +4321,7 @@
        with", "1 other time it's put in front", "if there is light on any area it can't", "a true wall", "it can be across
        his trail", "look like dirt was recently piled up", "when the candle goes out the mound drops"; "do 3m"; the way
        round in front "pretty easy"). Laid over the ground (ground.js `heap`), so it stops feet, light and routes alike;
-       saved in `state.mounds`, once a game in `small.mound`. The sound it makes is still to come (TODO.md). ---- */
+       saved in `state.mounds`, once a game in `small.mound`. Its sounds are sounds.js `tm-rumble`, `tm-mound` and `tm-mound-fall`. ---- */
     function heaps() {
       for (const l of w.levels) if (l.heap) l.heap(state.mounds.filter(o => o.level === l.index));
     }

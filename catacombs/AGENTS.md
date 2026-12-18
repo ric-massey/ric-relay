@@ -217,7 +217,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   it may cross his trail. **It drops when the candle goes out**, however it goes out. It is laid over the ground
   (`heap`/`mound` in ground.js, kind 13 in the view), never dug into a piece, so the worker and `put` never know of it;
   core.js `tick` lays this world's own again each step, because a guest's drawn-ahead copy shares the ground. Its sound
-  is still to make (TODO.md); the rules emit `thirdmound` and `thirdmoundfall`. A spade lies at each side of it (drawing
+  (2026-12-17): `thirdmound` plays `tm-rumble` and `tm-mound`, `thirdmoundfall` plays `tm-mound-fall`, shared, heard
+  within 20 m. A spade lies at each side of it (drawing
   only, `DROPS.shovel`, the mound's `a`) and anybody within 20 m gets a little shake (`tremor`). His prints show only
   where the red candle's light truly falls and you can see it (`redSeen`, `inSight`: the shader's own candle falloff and
   field of view; Ric, 2026-12-17: "It should only be lighting up if it's in eyesight and the red candle"); the bony

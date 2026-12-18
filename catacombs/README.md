@@ -1761,8 +1761,10 @@ and the candle. So:
   and damp in loose clods with crumbs spilled at its foot. It lies over the ground rather than in it (`heap`, `mound`
   in ground.js): a piece of ground stays what `piece` makes, so the worker never hears of it, and core.js `tick` lays
   this world's mound again every step, because a guest's drawn-ahead copy shares the same ground (page/servers.js
-  `shadow`). It is in the save (`state.mounds`, `small.mound`). Its sound is still to make (TODO.md); the rules say
-  `thirdmound` as it comes up and `thirdmoundfall` as it drops, for anybody within 20 m (Ric: "Anyone within 20m").
+  `shadow`). It is in the save (`state.mounds`, `small.mound`). Its sound (made 2026-12-17, three generated takes of each): as it
+  comes up (`thirdmound`) a rumble through the floor (`tm-rumble`, with the little shake) and the earth heaping across
+  (`tm-mound`, 150 ms after), and as it drops (`thirdmoundfall`) the earth slumping flat (`tm-mound-fall`). They are
+  shared, heard by anybody on that floor within 20 m (Ric: "Anyone within 20m"; `far: 20` in sounds.js).
   The same day (Ric: "add a shovel on the ground next to the mound on both sides", "when the mound appears with a little
   screen shake. Little one tho"): a spade (Ric: "Make it look more like a spade shovel": D-grip, ash haft, flat square-shouldered blade) lies on the floor at each side of it, blade to the earth (`shovel` in
   person2d.js's `DROPS`, drawn by view2d.js from the mound's `a`, never an item anybody takes), and anybody within 20 m
