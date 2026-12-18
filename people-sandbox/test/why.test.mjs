@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const People = createRequire(import.meta.url)("../people.js");
-const OLD = 314332854;   // the world below before the reasons
+const OLD = 3634139233;   // the world below before the reasons (re-pinned for TODO 26's villages, 2026-12-18: every seed a new world)
 
 function print(w) {
   let h = 2166136261;

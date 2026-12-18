@@ -4729,6 +4729,62 @@ New York's 1811 blocks (61 m by 150 to 270 m) and Adelaide's town acres for the 
 green's size, the block size and the lanes' bend are guesses, chosen so the forms come out where their land
 is; nothing was tuned toward a count.
 
+### Villages that hang together (2026-12-18)
+
+TODO item 26. Ric: "the buildings … look like shit rn of where they are placed and how the roads are
+connected", then "With the land and plots and roads u want it as realistic as I can get it. I want it based
+on the people and land." Until this date a village's streets were a template stamped round its middle,
+houses were put on fixed 19 m plots whatever their length (25 to 58 overlapping pairs in every new world),
+the store, smithy, hall and the rest went at a hashed angle with no check against anything (7 to 22
+building/house overlaps by day 30), and built roads were straight lines from middle to middle. Now
+(`layOut`, `takePlace`, `clearAt`, `siteFor`, `farmSite`, `placeFounders` in `people.js`):
+
+- **The ways come first, over the land.** Each way out of a village is the walk to a neighbour within
+  6 km (`walkTree`: a Dijkstra flood over the squares at the pace their ground is walked, climbing costed by
+  Naismith's rule, 1 m up as 8.3 m on the flat; round water nobody can wade), smoothed where the land
+  allows (a corner whose cut would fall in the sea or a lake is left square). Up to four, at least 40°
+  apart. When a neighbour is founded later, a way toward it is added if the village has none in that
+  direction; streets already laid never move.
+- **A village is one network** (`v.lay.net`): its ways out, the lane round its green, the street along its
+  bank or shore (following the shore 30 m in, houses on the land side only), and lanes that branch off a
+  street when a household wants a place off it. The form is chosen as in item 23.
+- **A household chooses its plot.** Each free place along the network is costed for the household
+  (`placeCost`): the walk from the middle, mattering more the richer they are; the distance to the
+  parents' and the partner's parents' houses; marsh, forest, hills, slope; water more than 300 m off.
+  A place is taken only where the whole house stands clear (`clearAt`): on dry ground at least 6 m from
+  water, off every street and lane along its whole length, out of the green and the open middle, and
+  1.5 m clear of every house, building and reserved site. A plot is the house's own length plus a gap, so
+  a village grows longer for longhouses. Founders are placed richest first, after the store and hall are
+  reserved. Scattered farms go on the best soil near, 150 m apart (25 m for kin), each on a track to the
+  nearest street.
+- **Buildings where their use puts them** (`siteFor`, `workSite`): the store, hall, market, oven, temple and
+  tower near the middle on a street; the mill on the river, or on high ground without one; the smithy,
+  works and power out toward the edge on a main way; a shrine at the edge on a way out. Each faces its
+  street. A fort still stands where war puts it.
+- **Built roads are routed** (`roadLine`): the quickest walk over the land, not a straight line, and laid
+  along the way people already walk (a square costs up to half as much the more it is trodden, to a road's
+  worth): the track came first.
+- **The page** draws each way out as path or road where its squares are worn (`wayLines`), not the
+  250 m squares' straight lines there; ways 6 m wide, lanes 4 m, farm tracks 2.5 m; houses at true size.
+- Two older bugs found on the way: a parent who moved in with a new partner in the same village left
+  their young children behind (`bringKids`); and a field outside its holder's village's land after a
+  border moved stayed held (now released in `territory`).
+
+**Measured** (default worlds, 400 people, `test/layout.test.mjs`): in six worlds after twenty days, 4,900
+near pairs of houses and buildings, none overlapping (docks and forts not counted), none in water, every
+house placed on a street; the richest third of the founders' houses 65 m from the middle on average, the
+poorest third 161 m. Seeds 1–6 at thirty days: 0 house/house and 0 building/building overlaps, one dock on
+a house in a water village. A world takes longer to make (`bench.mjs --quick`: 400 people 0.10 → 0.38 s, 2,000 0.12 →
+1.14 s), for the walks for the ways; it runs as fast as before. **Every seed is a new world from this date** (Ric's call, his words above), and the fingerprints were
+pinned again.
+
+Sources read: Emilien, Bernhardt, Peytavie, Cani and Galin 2012 (roads first, each building joined to the
+network by a slope-costed path); Weber, Müller et al. 2009 (abstract); Historic England, Buckinghamshire
+HER and Heritage Lincolnshire on tofts and crofts; Naismith's rule. The weights in `placeCost`, the lane
+costs and the distances are guesses chosen so villages look like their kind; nothing was tuned toward a
+count. **Left out** (TODO 26d): walkers keeping to the streets, so paths wear in along them; hedges only on
+a holding's outside edge.
+
 ### How land is held (2026-11-27)
 
 TODO item 24. Ric: "can we talk about how the get teritory? or land? rn it seems just in circles", then
@@ -5565,9 +5621,10 @@ is untouched, and `test/watching.test.mjs` still holds the watched world equal t
   half times, about three pixels, and none drawn under 24 pixels a square. **The engine also places
   them overlapping**: a street plot is 19 m (`FRONT`) and an early longhouse up to 24 m long along it,
   so about a fifth of a new world's houses overlap (seed 11: 49 pairs; seed 3: 25; seed 42: 51, by
-  rectangle). The page draws a house no longer than 17 m along its plot, deeper so its floor is the
-  same (`HOUSE_ALONG`): 3, 1 and 10 pairs. The real fix is in `sizeHome` or the plot, and it would make
-  every seed a new world, so it waits on Ric.
+  rectangle). The page drew a house no longer than 17 m along its plot, deeper so its floor was the
+  same (`HOUSE_ALONG`): 3, 1 and 10 pairs. The real fix came with TODO 26 (2026-12-18, "Villages that
+  hang together"): every house takes a plot its own length, nothing overlaps, and houses are drawn at
+  their true size.
 - **When** is said as long ago ("5 months ago"). Lists said "day 671" while the bar said "day 186,
   year 3". The event's own page gives both.
 - **The engine's reason** shows in a list only when it already reads as words ("because in danger

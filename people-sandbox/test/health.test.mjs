@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const People = createRequire(import.meta.url)("../people.js");
-const FINGERPRINT = 3283366602;   // print() of 15.5r's engine, seed 2, 60 days
+const FINGERPRINT = 3779868913;   // print() of 15.5r's engine (TODO 26's villages, 2026-12-18: every seed a new world), seed 2, 60 days
 
 // 1. "Simple": the world before.
 {

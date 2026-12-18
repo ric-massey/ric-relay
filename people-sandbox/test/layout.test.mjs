@@ -33,24 +33,58 @@ assert.ok(!forms.grid && !forms.camp, "and no grid or camp: early farmers neithe
   assert.ok(c.villages.filter(v => v.alive).every(v => v.lay && v.lay.form === "camp"), "foragers' camps are rings of huts");
 }
 
-/* 2. Houses face what they front. */
+/* 2. Houses face what they front (TODO 26: the nearest street or lane, along the village's own network). */
 let street = 0, green = 0, camp = 0;
 const facing = (h, tx, ty) => { const fx = Math.cos(h.face), fy = Math.sin(h.face); return (tx - h.x) * fx + (ty - h.y) * fy; };
+const nearest = (L, x, y) => { let best = [Infinity, 0, 0]; for (const l of L.net) { const p = l.pts; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], ay = p[i + 1], dx = p[i + 2] - ax, dy = p[i + 3] - ay, q = dx * dx + dy * dy, t = q > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / q)) : 0, d = Math.hypot(x - ax - dx * t, y - ay - dy * t); if (d < best[0]) best = [d, ax + dx * t, ay + dy * t]; } } return best; };
 for (const w of worlds) for (const h of w.homes) {
-  const v = w.villages[h.v], L = v && v.lay; if (!L || h.face == null) continue;
-  if (L.form === "street" && !L.ext) {
-    /* The nearest point on the street's middle line. */
-    const c = Math.cos(L.ang), s = Math.sin(L.ang), u = (h.x - L.ox) * c + (h.y - L.oy) * s;
-    assert.ok(facing(h, L.ox + c * u, L.oy + s * u) > 0, "a house on a street faces the street"); street++;
-  }
-  if (L.form === "green" && !L.ext && Math.hypot(h.x - v.x, h.y - v.y) < 0.3) { assert.ok(facing(h, v.x, v.y) > 0, "a house round a green faces the green"); green++; }
+  const v = w.villages[h.v], L = v && v.lay; if (!L || h.face == null || !L.net || L.form === "farms") continue;
+  const [d] = nearest(L, h.x, h.y);
+  assert.ok(d < 30 / 250, "a house stands on the front of its plot, by its street");
+  /* A house on a corner may stand nearer the cross street than its own: it faces one within 25 m. */
+  const fx = Math.cos(h.face), fy = Math.sin(h.face), ahead = nearest(L, h.x + fx * 12 / 250, h.y + fy * 12 / 250)[0];
+  assert.ok(ahead < d + 1e-9 || ahead < 25 / 250, "a house faces its street"); if (L.form === "green") green++; else street++;
 }
 {
   const c = People.create({ seed: 2, people: 400, era: "foragers" });
   for (const h of c.homes) { const v = c.villages[h.v]; if (h.face == null) continue; assert.ok(facing(h, v.x, v.y) > 0, "a hut faces the middle of its camp"); camp++; }
 }
-console.log("  facing what they front: " + street + " on streets, " + green + " round greens, " + camp + " huts");
+console.log("  facing what they front: " + street + " on streets and lanes, " + green + " round greens, " + camp + " huts");
 assert.ok(street > 20 && green > 20 && camp > 20, "enough houses were looked at");
+
+/* 2b. TODO 26 (2026-12-18, Ric: "as realistic as I can get it … based on the people and land"): nothing stands on
+   anything else, nothing on a street, nothing in water; each way out of a village is a walk over the land; the
+   better off live nearer the middle; a married child near the parents. */
+{
+  const rect = (x, y, a, hl, hw) => ({ x, y, a, hl, hw });
+  const overlap = (A, B) => { for (const R of [A, B]) for (let k = 0; k < 2; k++) { const nx = k ? -Math.sin(R.a) : Math.cos(R.a), ny = k ? Math.cos(R.a) : Math.sin(R.a), ext = Q => Math.abs(Math.cos(Q.a) * nx + Math.sin(Q.a) * ny) * Q.hl + Math.abs(-Math.sin(Q.a) * nx + Math.cos(Q.a) * ny) * Q.hw; if (Math.abs((B.x - A.x) * nx + (B.y - A.y) * ny) >= ext(A) + ext(B)) return false; } return true; };
+  let pairs = 0, onWater = 0, seen = 0, unsited = 0;
+  const worldsB = worlds.slice(0, 6);
+  for (const w of worldsB) {
+    w.step(24 * 20);
+    unsited += w.unsited;
+    const things = w.homes.map(h => [h.v, rect(h.x, h.y, h.ang, h.len / 2, h.wid / 2)]).concat(w.buildings().filter(b => b.kind !== "dock" && b.kind !== "fort").map(b => [b.v, rect(b.x, b.y, b.ang, b.len / 2, b.wid / 2)]));
+    for (let i = 0; i < things.length; i++) for (let j = i + 1; j < things.length; j++) { const [va, A] = things[i], [vb, B] = things[j]; if (va !== vb || Math.hypot(A.x - B.x, A.y - B.y) > 0.25) continue; seen++; if (overlap(A, B)) pairs++; }
+    for (const [, A] of things) { const g = w.ground[Math.floor(A.y) * w.cols + Math.floor(A.x)]; if (g <= 1) onWater++; }
+  }
+  console.log("  six worlds, twenty days: " + seen + " near pairs of houses and buildings, " + pairs + " overlapping; " + onWater + " in water; " + unsited + " houses no street had room for");
+  assert.equal(pairs, 0, "no house or building stands on another");
+  assert.equal(onWater, 0, "none stands in water");
+  /* The ways out are walks round water: no way's point is in the sea or a lake. */
+  for (const w of worldsB) for (const v of w.villages) if (v.alive && v.lay && v.lay.net) for (const l of v.lay.net) for (let i = 0; i < l.pts.length; i += 2) {
+    const g = w.ground[Math.floor(l.pts[i + 1]) * w.cols + Math.floor(l.pts[i])]; assert.ok(g > 1 || i === l.pts.length - 2 || i === 0, "a way keeps out of the sea and the lakes");
+  }
+  /* The better off nearer the middle: the founders' biggest third against their smallest third, in villages along streets. */
+  let rich = 0, poor = 0, nr = 0, np = 0;
+  for (const w of worlds) for (const v of w.villages) {
+    if (!v.lay || v.lay.form === "farms" || v.lay.form === "camp" || v.lay.form === "grid") continue;
+    const hs = w.homes.filter(h => h.v === v.id && h.id < 400).sort((a, b) => b.len * b.wid - a.len * a.wid); if (hs.length < 9) continue;
+    const k = Math.floor(hs.length / 3), d = h => Math.hypot(h.x - v.x, h.y - v.y);
+    for (const h of hs.slice(0, k)) { rich += d(h); nr++; } for (const h of hs.slice(-k)) { poor += d(h); np++; }
+  }
+  console.log("  the richest third of founders' houses " + (rich / nr * 250).toFixed(0) + " m from the middle on average, the poorest third " + (poor / np * 250).toFixed(0) + " m");
+  assert.ok(rich / nr < poor / np, "the better off live nearer the middle");
+}
 
 /* 3. Custom leans: a people's villages take its first village's form where the land allows it. */
 {

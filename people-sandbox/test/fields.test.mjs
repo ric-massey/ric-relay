@@ -60,7 +60,8 @@ const People = Object.assign({}, People0, { create: (o, ...rest) => People0.crea
   const fh = w.homes.find(h => h.fields && h.fields.length && h.head && w.byId.get(h.head));
   const tile = fh.fields.find(i => w.stock[i] > 0) ?? fh.fields[0];
   w.stock[tile] = Math.max(w.stock[tile], 5);
-  const worker = w.people.find(q => w.adult(q) && q.hp > 0 && q.dwelling !== fh.id && q.job !== "soldier");
+  /* Somebody awake (2026-12-18, TODO 26: in the new world the first adult found was asleep and went straight back to bed). */
+  const worker = w.people.find(q => w.adult(q) && q.hp > 0 && q.dwelling !== fh.id && q.job !== "soldier" && q.task !== "sleep");
   const tx = tile % w.cols + 0.5, ty = Math.floor(tile / w.cols) + 0.5;
   w.place(worker, tx, ty); worker.tx = tx; worker.ty = ty; worker.task = "field"; worker.harvesting = true; worker.lf.row = 0; worker.lf.rowWalk = 0; worker.wait = 0;
   const s0 = w.stats().shares;

@@ -103,7 +103,9 @@ for (const pk of [{ person: house.id }, { village: 0 }, { faction: 0 }, { house:
   assert.equal(look.t, "pane", "the inspector answers for " + Object.keys(pk)[0]);
 }
 const hh = k.ask({ t: "pane", tab: "look", seq: 8, picked: { person: house.id } }).person.household;
-assert.ok(hh.ids.includes(house.id) && hh.ids.includes(house.partner) || w.byId.get(house.partner).home !== house.home, "a household is the person and who shares the house");
+/* Their partner may have died since (2026-12-18: in TODO 26's world one did), leaving `partner` 0. */
+const mate = house.partner ? w.byId.get(house.partner) : null;
+assert.ok(hh.ids.includes(house.id) && (!mate || hh.ids.includes(mate.id) || mate.home !== house.home), "a household is the person and who shares the house");
 
 // 4. Pause on a pinned people's news.
 k.host.receive({ t: "pins", list: [{ k: "f", id: 0 }, { k: "f", id: 1 }, { k: "f", id: 2 }], pause: true });

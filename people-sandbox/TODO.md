@@ -7276,7 +7276,7 @@ on a road that comes to carry traffic could grow into a street village, as villa
 (c) Between two surveying peoples the line falls where their claims meet; a peace could draw it instead, a
 straight line across empty land, as treaties did. Research and Ric's questions as usual.
 
-### [ ] 26. Villages that hang together: houses, buildings and roads on one network
+### [x] 26. Villages that hang together: houses, buildings and roads on one network
 
 Made 2026-12-18. Ric: "the buildings … look like shit rn of where they are placed and how the roads are
 connected. Look at how roads and buildings are built and why they are placed where they are and relate
@@ -7352,6 +7352,45 @@ widen to fit the house (villages grow longer) or houses are capped and made deep
 (recommend: frontage, and the market on the green or crossroads); (4) built roads routed round hills and
 woods (slower to build, longer) or kept straight (recommend: routed).
 
+**Ric's answer** (2026-12-18): "With the land and plots and roads u want it as realistic as I can get it. I
+want it based on the people and land." Taken as: straight to 26b, with 26c's routed roads and 26a's way
+lines on the map; plots widen to fit the house; buildings where their use puts them (the recommended
+frontage near the middle for store and hall); roads routed. And "based on the people": a household chooses
+its plot by its wealth and its kin, not only the next free one.
+
+**Done 2026-12-18** (README, "Villages that hang together"):
+
+- **Ways first:** each way out is the walk to a neighbour (`walkTree`, pace by ground, climbing by
+  Naismith's rule, 1 m up as 8.3 m flat), smoothed only where no cut corner falls in water; re-read when a
+  neighbour is founded (`newWays`), laid streets never moved.
+- **One network a village** (`v.lay.net`): ways, the lane round the green, the bank street following the
+  shore 30 m in, lanes branching off for households that want a place off a street.
+- **Plots by the people and the land** (`placeCost`, `takePlace`, `clearAt`): walk from the middle weighed
+  by wealth, distance to the parents' houses, marsh/forest/hills/slope, water; the whole footprint checked
+  against water, every street, the green and middle, and every house and building. Plot = house length plus
+  a gap; the 17 m drawing cap is gone. Founders placed richest first after the store and hall are reserved.
+  Farms on the best soil, 150 m apart (25 m for kin), on a track.
+- **Buildings by use** (`siteFor`, `workSite`): store, hall, market, oven, temple, tower near the middle;
+  mill on the river or high ground; smithy, works and power toward the edge on a main way; shrine at the edge.
+- **Built roads routed** (`roadLine` through `walkTree`), along the most trodden squares (up to half the cost).
+- **The map** draws ways as path or road where worn (`wayLines`) instead of square-to-square lines there,
+  ways 6 m, lanes 4 m, tracks 2.5 m, houses at true size.
+- **Bugs found on the way:** children left behind when a parent moved in with a partner in the same
+  village (`bringKids`); a field kept outside its holder's land after a border moved (released in
+  `territory`).
+
+**Measured:** before, 25–58 overlapping house pairs per new world and 7–22 building/house overlaps by day 30
+(seeds 1–6); after, none (six worlds, twenty days, 4,900 near pairs; one dock on a house in a water village
+at thirty days, docks being at the boat landing). Every house placed on a street (0 unsited). Richest
+third of founders 65 m from the middle, poorest third 161 m. World made, `bench.mjs --quick`: 400 people 0.10 → 0.38 s, 2,000 0.12 → 1.14 s; running speed unchanged. Every
+seed a new world; fingerprints pinned again.
+
+### [ ] 26d. Walkers keep to the streets; hedges on a holding's edge
+
+Left from 26 (2026-12-18). Walkers inside a village keep to its network (a cost in the route search, not a
+rule), so worn paths come in along the streets; a hedge only on a held square's outside edge toward another
+holder, or not past a zoom. A cluster that comes to carry a road growing into a street village is 25a.
+
 
 One row per finished item. Same machine where possible; say which machine.
 
@@ -7398,6 +7437,7 @@ One row per finished item. Same machine where possible; say which machine.
 | 2026-11-23 | the log says why | AMD Ryzen 5 3600, 24 GB | 2.37 / 2.51 s a day (2.52 / 2.36 the last engine, alternated) | *not run* | 8.2 MB, 1.60 KB | a reason written only when an event is logged; no cost. |
 | 2026-11-24 | 15.11, 15.12 (item 15 finished) | AMD Ryzen 5 3600, 24 GB | 2.30 / 2.28 s a day (2.43 / 2.39 before 15.11, alternated) | *not run* | 8.2 MB, 1.60 KB | `--quick`: 400 0.18 → 0.19, 2,000 0.80 → 0.77, 5,000 2.41 → 2.29 s a day. 15.12a's dice alone, against the engine before them: 5,000 people over three seeds 2.36 s a day both ways; four fields on a person had made it 70% slower until the dice went in one object (`p.dc`). |
 | 2026-11-24 | 16 | AMD Ryzen 5 3600, 24 GB | 2.41 / 2.30 s a day (2.27 / 2.31 before, alternated) | *not run* | 19.0 MB at the start, 18.8 before | `--quick` old then new, twice: 400 0.19 0.18 → 0.18 0.18, 2,000 0.78 0.78 → 0.82 0.77; within the drift. The bench's 5,000 MB column read 17.3 against 8.2 both times; measured directly the start is the same (the column carries the row before). A ruin, a house's stage and grinding cost nothing measurable. |
+| 2026-12-18 | 26 | Intel Xeon 2.3 GHz (cloud), 16 GB | 4.37 s a day, 69× (4.44 before) | *not run* | 1.52 KB (1.61 before) | **villages that hang together**, a different world. `--quick` before → after: 400 0.23 → 0.23, 2,000 1.29 → 1.47, 5,000 4.44 → 4.37 s a day (the running world as fast). **Starts slower**: 400 0.10 → 0.38 s, 2,000 on 17 km 0.12 → 1.14 s, 5,000 0.24 → 0.60 s: each way out is a walk worked out over the land (`walkTree`) and each plot is checked against the village. |
 | 2026-11-24 | 16c, five bug fixes | AMD Ryzen 5 3600, 24 GB, Node 24.19.0 | 2.67 / 2.62 s a day (2.60 / 2.86 before), 112–114× | *not run* | 17.3 MB, 3.37–3.38 KB (same as before) | `--quick`, old/new alternated twice after all simulations finished: 400 0.20/0.19 → 0.19/0.19, 2,000 0.87/0.87 → 0.88/0.90; all within 5% on the mean. No new per-person fields; changed worlds are named in 16c. |
 | 2026-11-25 | 21b–21g, the People UI | cloud container, Node 22 | *engine untouched, not run* | *not run* | — | The keeper's frame, medians of 400, three runs each, old keeper against new: 5,000 people 0.49 / 0.70 / 0.57 → 0.63 / 0.53 / 0.52 ms; 20,000 people 3.40 / 3.41 / 3.69 → 3.15 / 3.32 / 3.42 ms. Standing problems are worked out once an hour of the world's time; every frame at first cost 7–14% more. A person's panel 0.27 → 0.5–0.8 ms at 5,000 people, 1.2–1.7 → 1.5–2.7 ms at 20,000 (the household). |
 | | 2 | Apple M1, 8 GB | *to be measured* | *to be measured — about 7 s, 43×, by the ratio* | | run `node --expose-gc test/bench.mjs` on the Mac and fill this in |

@@ -2522,7 +2522,6 @@
   /* Kinds as people.js numbers them (BL_KINDS there), and the colour of each from above (TODO 16). */
   const BL_KINDS = ["store", "market", "hall", "smithy", "dock", "fort", "oven", "mill", "power", "works", "line", "tower", "shrine", "temple"];
   const BL_COL = { store: "#a8875a", market: "#c9b27a", hall: "#9a6b4f", smithy: "#5d5650", dock: "#7c6248", fort: "#8d8a80", oven: "#b86b3c", mill: "#a0896a", power: "#6e6a66", works: "#7d7570", line: "#9c8f7a", tower: "#7a7a86", shrine: "#c9a0dc", temple: "#d8c8a8" };
-  const HOUSE_ALONG = 17 / 250;   // the longest a house is drawn along its plot, in squares (see makeHouses)
   function makeHouses() {
     const out = [], H = homesArr;
     if (!H) return out;
@@ -2531,13 +2530,11 @@
       /* And how far built (TODO 7b): a site shows as its timber frame, its roof thatched by quarters. */
       /* And how far gone (TODO 16): 1 + the stage, a half more for stone walls; -2 a burned house gone to a mound. */
       const b = H[k + 6], stage = b >= 2 ? Math.floor(b - 1) : b === -2 ? 5 : 0;
-      /* A plot is 19 m along its street (FRONT in people.js) and an early longhouse is up to 24 m long, laid
-         along it, so neighbours were drawn over each other — a fifth of a new world's houses (2026-11-27,
-         Ric: "there are houses on top of each other"). A house is drawn no longer than 17 m, deeper to
-         keep its floor. The engine still places them that way: changing it changes every seed's world,
-         and that is Ric's to decide (README, "The People map, cleaned up"). */
-      let hl = H[k + 2], hw = H[k + 3];
-      if (hl !== hw && hl > HOUSE_ALONG) { hw = hl * hw / HOUSE_ALONG; hl = HOUSE_ALONG; }
+      /* Drawn at their true size (TODO 26, 2026-12-18). Until then a plot was 19 m along its street and a
+         longhouse up to 24 m, so houses were drawn no longer than 17 m to keep them off each other (2026-11-27,
+         Ric: "there are houses on top of each other"); now the engine gives every house a plot its own length
+         and a gap, and nothing it places overlaps (test/layout.test.mjs). */
+      const hl = H[k + 2], hw = H[k + 3];
       out.push({ x: H[k], y: H[k + 1], len: hl, wid: hw, ang: H[k + 4], col: v ? factionColour(v.f) : "#b9c4c1", v: H[k + 5], built: b >= 1 ? 1 : b < 0 ? -1 : Math.floor(b * 4) / 4, stage: stage, stone: b >= 2 && b - Math.floor(b) > 0.25, round: H[k + 2] === H[k + 3] });
     }
     /* The village's other buildings (TODO 16), each its own colour and shape, worn as a house is. */
@@ -2709,8 +2706,28 @@
      moved by (ox, oy). */
   /* Paths and roads (TODO 7d): a line from each trodden square's middle to each next to it that
      is trodden too, the corners only where no side does; paths and roads apart. */
+  /* The ways between villages, where they are worn in (TODO 26, 2026-12-18): each way out of a village is
+     the walk the engine laid it on (`lay.ways`), so where its squares are worn into a path or a road it is
+     drawn along that walk, bending as it does, and the squares it covers are left out of the square-to-
+     square lines below. Those lines were the only way a path showed, and every path was a lattice of
+     straight strokes 250 m long that ran through rows of houses and across greens. */
+  let wayFor = null, wayTrack = null, wayCache = null;
+  function wayLines() {
+    if (wayFor === vs && wayTrack === trackMap && wayCache) return wayCache;
+    wayFor = vs; wayTrack = trackMap;
+    const pp = new Path2D(), rr = new Path2D(), cover = new Set(), cols = world.cols;
+    if (trackMap) for (const v of vs) {
+      const L = v.alive && v.lay; if (!L || !L.ways) continue;
+      for (const l of L.ways) for (let k = 0; k + 3 < l.length; k += 2) {
+        const mx = (l[k] + l[k + 2]) / 2, my = (l[k + 1] + l[k + 3]) / 2, i = Math.floor(my) * cols + Math.floor(mx), kind = trackMap.get(i);
+        if (!kind) continue;
+        const p = kind === 2 ? rr : pp; p.moveTo(l[k], l[k + 1]); p.lineTo(l[k + 2], l[k + 3]); cover.add(i);
+      }
+    }
+    return (wayCache = { pp, rr, cover });
+  }
   function tracks(x0, y0, x1, y1, k, ox, oy) {
-    const pp = new Path2D(), rr = new Path2D(), cols = world.cols;
+    const pp = new Path2D(), rr = new Path2D(), cols = world.cols, cover = wayLines().cover;
     for (const [i, kind] of trackMap) {
       const x = i % cols, y = (i / cols) | 0;
       if (x < x0 - 1 || y < y0 - 1 || x > x1 + 1 || y > y1 + 1) continue;
@@ -2719,10 +2736,11 @@
         const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= cols) continue;
         const o = trackMap.get(ny * cols + nx); if (!o) continue;
         if (dx && dy && (trackMap.get(y * cols + nx) || trackMap.get(ny * cols + x))) continue;
+        if (cover.has(i) && cover.has(ny * cols + nx)) { any = true; continue; }   // a way drawn along its walk covers both
         const p = Math.min(kind, o) === 2 ? rr : pp;
         p.moveTo(ox + (x + 0.5) * k, oy + (y + 0.5) * k); p.lineTo(ox + (nx + 0.5) * k, oy + (ny + 0.5) * k); any = true;
       }
-      if (!any) { const p = kind === 2 ? rr : pp; p.moveTo(ox + (x + 0.35) * k, oy + (y + 0.5) * k); p.lineTo(ox + (x + 0.65) * k, oy + (y + 0.5) * k); }
+      if (!any && !cover.has(i)) { const p = kind === 2 ? rr : pp; p.moveTo(ox + (x + 0.35) * k, oy + (y + 0.5) * k); p.lineTo(ox + (x + 0.65) * k, oy + (y + 0.5) * k); }
     }
     return [pp, rr];
   }
@@ -2751,11 +2769,11 @@
       for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) ctx.stroke(fieldBlock(bx, by));
     }
     if (trackMap && trackMap.size && s < 128) {
-      const [pp, rr] = tracks(-ox / s, -oy / s, (W - ox) / s, (H - oy) / s, 1, 0, 0);
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#9c7f52"; ctx.lineWidth = Math.max(2, s * 3 / 250) / s; ctx.stroke(pp);
-      ctx.strokeStyle = "#5f4c30"; ctx.lineWidth = Math.max(4.5, s * 8 / 250) / s; ctx.stroke(rr);
-      ctx.strokeStyle = "#e0cc9c"; ctx.lineWidth = Math.max(3, s * 6 / 250) / s; ctx.stroke(rr);
+      const [pp, rr] = tracks(-ox / s, -oy / s, (W - ox) / s, (H - oy) / s, 1, 0, 0), wl = wayLines();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "#9c7f52"; ctx.lineWidth = Math.max(2, s * 3 / 250) / s; ctx.stroke(pp); ctx.stroke(wl.pp);
+      ctx.strokeStyle = "#5f4c30"; ctx.lineWidth = Math.max(4.5, s * 8 / 250) / s; ctx.stroke(rr); ctx.stroke(wl.rr);
+      ctx.strokeStyle = "#e0cc9c"; ctx.lineWidth = Math.max(3, s * 6 / 250) / s; ctx.stroke(rr); ctx.stroke(wl.rr);
     }
     if (heldMap && heldMap.size && s >= 20 && s < 128) {
       ctx.strokeStyle = "rgba(38,66,30,.85)"; ctx.lineWidth = Math.max(2, s * 0.025) / s;
@@ -2806,10 +2824,14 @@
     }
     if (world.riverW) { drawRivers(s, ox, oy); drawPonds(W, H, s, ox, oy); } else { ctx.strokeStyle = "rgb(" + L.ground[2].join(",") + ")"; ctx.lineWidth = Math.max(2, s * 15 / 250); ctx.stroke(rp); }
     if (trackMap && trackMap.size) {
-      const [pp, rr] = tracks(x0, y0, x1, y1, s, ox, oy);
-      ctx.lineCap = "round";
+      const [pp, rr] = tracks(x0, y0, x1, y1, s, ox, oy), wl = wayLines();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.strokeStyle = "#b8a079"; ctx.lineWidth = Math.max(2, s * 3 / 250); ctx.stroke(pp);
       ctx.strokeStyle = "#d8c69c"; ctx.lineWidth = Math.max(3, s * 6 / 250); ctx.stroke(rr);
+      ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+      ctx.strokeStyle = "#b8a079"; ctx.lineWidth = Math.max(2, s * 3 / 250) / s; ctx.stroke(wl.pp);
+      ctx.strokeStyle = "#d8c69c"; ctx.lineWidth = Math.max(3, s * 6 / 250) / s; ctx.stroke(wl.rr);
+      ctx.restore();
     }
     if (heldMap && heldMap.size) { ctx.strokeStyle = "rgba(38,66,30,.9)"; ctx.lineWidth = Math.max(3, s * 2 / 250); ctx.stroke(hedges(x0, y0, x1, y1, s, ox, oy)); }
     ctx.save(); ctx.translate(ox + x0 * s, oy + y0 * s); paintHouses(ctx, s, x0, y0, x1, y1); ctx.restore();
@@ -3454,10 +3476,13 @@
         ctx.restore();
       }
       if (!L.lines || !L.lines.length) continue;
-      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(190,172,132,.8)"; ctx.lineWidth = Math.max(1.5, 6 * M1);   // a lane about 6 m wide
-      ctx.beginPath();
-      for (const l of L.lines) { ctx.moveTo(ox + l[0] * s, oy + l[1] * s); for (let k = 2; k < l.length; k += 2) ctx.lineTo(ox + l[k] * s, oy + l[k + 1] * s); }
-      ctx.stroke();
+      /* A way through the village about 6 m wide, a lane 4 m, a farm's track 2.5 m (TODO 26: `kinds`). */
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(190,172,132,.8)";
+      for (const [kind, wm] of [[2, 2.5], [1, 4], [0, 6]]) {
+        ctx.lineWidth = Math.max(kind === 2 ? 1 : 1.5, wm * M1); ctx.beginPath();
+        L.lines.forEach((l, j) => { if ((L.kinds ? L.kinds[j] : 0) !== kind) return; ctx.moveTo(ox + l[0] * s, oy + l[1] * s); for (let k = 2; k < l.length; k += 2) ctx.lineTo(ox + l[k] * s, oy + l[k + 1] * s); });
+        ctx.stroke();
+      }
     }
   }
   function drawGroves(s, ox, oy) {

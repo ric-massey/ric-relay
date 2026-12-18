@@ -2233,7 +2233,6 @@
        but every house stands somewhere new and every seed is a new world from this date. Ric
        chose not to keep the spiral (2026-11-27, "Keep neither"). README, "Where houses stand". */
     const h01 = (a, b, c) => { let h = Math.imul(a | 0, 0x9E3779B1) ^ Math.imul((b | 0) + 0x632BE5AB, 0x85EBCA77) ^ Math.imul((c | 0) + 0x1B873593, 0xC2B2AE3D); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
-    const FRONT = 19 * M, SET = 11 * M;   // a plot's frontage on its street (the spiral's 19 m), and a house's distance from the street's middle
     /* What a people knows, read the same way before and after know-how is first handed out. */
     const hasK = (f, k) => KNOW && f.know ? knows(f.id, k) : (ERA_KNOW[f.eraNow || f.era] || ERA_KNOW.early).includes(k);
     const ruled = f => f.army > 0 || f.tax > 0 || f.harvest > 0 || f.soldiers > 0;   // a leader who takes a share or keeps soldiers
@@ -2247,28 +2246,211 @@
       return ruled(f) ? 3 : 2;
     }
     const turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));   // the angle between two headings, 0 to π
+    /* ── villages that hang together (TODO 26, 2026-12-18) ─────────────────
+       Ric: "With the land and plots and roads I want it as realistic as I can get it. I want it based
+       on the people and land." Until this date a village's form (above) was a template stamped round
+       its middle: houses went at the next plot of a fixed pattern whatever stood there, the streets
+       were drawn but led nowhere, and the store, smithy and hall were dropped at a hashed angle. A
+       fifth of a new world's houses overlapped. Now, as villages are made (Emilien, Bernhardt,
+       Peytavie, Cani and Galin 2012; the toft fronting its street, Historic England):
+       - **The ways come first, off the land.** A way out of a village is the cheapest walk to a
+         neighbour over the squares (open ground quickest, forest, marsh and hills slower, a climb
+         costing as Naismith's rule has it, deep water and unwadeable rivers never), smoothed. A
+         village along water has a street that follows its bank; a green village a lane round its
+         green. These are a village's streets (`L.net`), and the worn path and the built road to the
+         neighbour run on from where they end.
+       - **A household chooses its plot.** Every free place along a street, either side, is weighed
+         as a household would: the walk to the middle (the better off weigh it more and take the
+         middle), being near its own family (a married son or daughter builds by the parents), the
+         ground (dry and flat, marsh and steep ground shunned, forest to be cleared), and the walk to
+         water. The house stands on the front of its plot, its long side along the street, its
+         frontage its own length and a gap, so no house is on another. Where every place along the
+         streets has grown too far out, a lane is opened off a street (cheap in a cluster, dear in a
+         row village, so row villages stay rows and clusters grow lanes).
+       - **Scattered farms** stand each on good ground of its own, with a track to the nearest way.
+       - **The village's other buildings stand where their work wants them** (`siteFor`): the store,
+         hall, market, oven and temple at the middle; the smithy on the main way toward the edge,
+         where the traffic and the horses are; a mill on the river, or on the highest ground near
+         with a track to it where there is none; works at the edge; a shrine by the way out.
+       No dice: a place is chosen from the land, the people and a hash, so the world's draws are
+       untouched, but every house stands somewhere new and **every seed is a new world from this
+       date** (Ric's call, "as realistic as I can get it"). Grids (a survey) and camps keep their
+       own plans. README, "Villages that hang together". */
+    let unsited = 0;   // houses for which no street had a clear place (for the tests)
+    const STREET_HW = 3 * M, LANE_HW = 2 * M;   // half the width of a way and of a lane (a cart's 2.5 m and passing room)
+    const MIDDLE = 14 * M;   // the open middle kept round a village's centre: the crossroads, the well, where people meet
+    const CLIMB = 8.3;       // a metre climbed costs about 8.3 m of level walking (Naismith's rule: an hour for 600 m up, 5 km on the flat)
+    /* The pond on a square, where the map draws it: people-host.js's `pondAt` and `pondR`, copied. Keep the two the same. */
+    const pondAt = i => { let a = ((S.seed | 0) * 40503 + i * 2654435761) >>> 0; a = Math.imul(a ^ (a >>> 16), 73244475) >>> 0; return [i % cols + 0.25 + (a & 1023) / 1023 * 0.5, Math.floor(i / cols) + 0.25 + ((a >>> 10) & 1023) / 1023 * 0.5]; };
+    const WDX = [1, -1, 0, 0, 1, 1, -1, -1], WDY = [0, 0, 1, -1, 1, -1, 1, -1];   // riverTo's eight ways
+    /* How far a point is from water that is not to be built in, in squares: the sea or a lake, a river
+       nobody wades, a river's line as the map draws it (from the middle of its square to the next, as
+       wide as `riverW`), and a pond. */
+    function dWater(x, y) {
+      const fx = Math.floor(x), fy = Math.floor(y);
+      let d = 9;
+      for (let ty = fy - 2; ty <= fy + 2; ty++) for (let tx = fx - 2; tx <= fx + 2; tx++) {
+        if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) continue;
+        const i = ty * cols + tx, g = ground[i];
+        if (deep(g) || (cross !== null && cross[i] === 1)) { const ex = Math.max(tx - x, 0, x - tx - 1), ey = Math.max(ty - y, 0, y - ty - 1); d = Math.min(d, Math.hypot(ex, ey)); continue; }
+        if (Math.abs(tx - fx) > 1 || Math.abs(ty - fy) > 1) continue;
+        if (g === G_RIVER && riverTo[i] < 8) {
+          const ax = tx + 0.5, ay = ty + 0.5, bx = ax + WDX[riverTo[i]], by = ay + WDY[riverTo[i]];
+          d = Math.min(d, segDist(x, y, ax, ay, bx, by) - Math.max(2, riverW[i]) / 2 * M);
+        }
+        if (pond[i] > 0) { const c = pondAt(i); d = Math.min(d, Math.hypot(x - c[0], y - c[1]) - (0.03 + pond[i] / 255 * 0.17)); }
+      }
+      return d;
+    }
+    function segDist(px, py, ax, ay, bx, by) {
+      const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l > 0 ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0;
+      return Math.hypot(px - ax - dx * t, py - ay - dy * t);
+    }
+    /* The rise of the ground across a square at a point (a fraction: 0.08 is 8 in 100). */
+    function slopeAt(x, y) {
+      const ix = clamp(Math.floor(x), 1, cols - 2), iy = clamp(Math.floor(y), 1, rows - 2);
+      return Math.hypot(height[iy * cols + ix + 1] - height[iy * cols + ix - 1], height[(iy + 1) * cols + ix] - height[(iy - 1) * cols + ix]) / 500;
+    }
+    /* The cheapest walks out from square (sx, sy) to `reach` squares round it (Dijkstra): in squares of
+       level open ground, the ground's pace (`PACE`; with `worn`, the paths and roads worn in too, and treading), a climb
+       by Naismith, never into deep water or an unwadeable river, never across one at a corner. */
+    function walkTree(sx, sy, reach, worn) {
+      const x0 = Math.max(0, sx - reach), y0 = Math.max(0, sy - reach), x1 = Math.min(cols - 1, sx + reach), y1 = Math.min(rows - 1, sy + reach), W = x1 - x0 + 1, H = y1 - y0 + 1;
+      const cost = new Float64Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), hk = [], hc = [];
+      const push = (k, c) => { let n = hk.length; hk.push(k); hc.push(c); while (n > 0) { const p = (n - 1) >> 1; if (hc[p] <= c) break; hk[n] = hk[p]; hc[n] = hc[p]; n = p; } hk[n] = k; hc[n] = c; };
+      const pop = () => { const k = hk[0], last = hk.length - 1, lk = hk[last], lc = hc[last]; hk.length = last; hc.length = last; if (last) { let n = 0; for (;;) { let m = 2 * n + 1; if (m >= last) break; if (m + 1 < last && hc[m + 1] < hc[m]) m++; if (hc[m] >= lc) break; hk[n] = hk[m]; hc[n] = hc[m]; n = m; } hk[n] = lk; hc[n] = lc; } return k; };
+      const s = (sy - y0) * W + sx - x0; cost[s] = 0; push(s, 0);
+      while (hk.length) {
+        const c0 = hc[0], k = pop(); if (c0 > cost[k]) continue;
+        const x = k % W + x0, y = ((k / W) | 0) + y0, i = y * cols + x;
+        for (let d = 0; d < 8; d++) {
+          const nx = x + WDX[d], ny = y + WDY[d]; if (nx < x0 || ny < y0 || nx > x1 || ny > y1) continue;
+          const j = ny * cols + nx; if (stopAt(j) || shut(x, y, WDX[d], WDY[d])) continue;
+          /* A road is laid along the way people already walk (the track came first): worn, a square costs up to
+             half as much the more it is trodden, to a road's worth of treading. */
+          const len = (d < 4 ? 1 : Math.SQRT2) / (worn ? 1 + Math.min(1, trod[j] / ROAD_ON) : 1), p = worn ? paceAt(j) : PACE[ground[j]];
+          const c = c0 + len / Math.max(0.1, (p + (worn ? 0 : PACE[ground[i]])) / (worn ? 1 : 2)) + Math.max(0, height[j] - height[i]) * CLIMB / 250;
+          const nk = (ny - y0) * W + nx - x0; if (c < cost[nk]) { cost[nk] = c; from[nk] = k; push(nk, c); }
+        }
+      }
+      return { x0, y0, W, H, cost, from };
+    }
+    /* The walk to a square from a tree, as the squares' middles in order (null if it can't be reached). */
+    function routeIn(T, tx, ty) {
+      if (tx < T.x0 || ty < T.y0 || tx >= T.x0 + T.W || ty >= T.y0 + T.H) return null;
+      let k = (ty - T.y0) * T.W + tx - T.x0; if (!isFinite(T.cost[k])) return null;
+      const out = []; while (k >= 0) { out.push(k % T.W + T.x0 + 0.5, ((k / T.W) | 0) + T.y0 + 0.5); k = T.from[k]; }
+      const r = []; for (let i = out.length - 2; i >= 0; i -= 2) r.push(out[i], out[i + 1]);
+      return r;
+    }
+    /* Corners cut off a line twice (Chaikin), its two ends kept: a way bends, it does not turn square. */
+    function chaikin(p, n) {
+      for (let it = 0; it < n; it++) {
+        if (p.length < 6) return p;
+        const q = [p[0], p[1]];
+        for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], ay = p[i + 1], bx = p[i + 2], by = p[i + 3]; q.push(ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25, ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75); }
+        q.splice(2, 2); q.splice(q.length - 2, 2); q.push(p[p.length - 2], p[p.length - 1]);
+        p = q;
+      }
+      return p;
+    }
+    /* A line of the network: its points, the length to each, how much is laid, what it is, which sides
+       may be built on, the places taken along each side, and its walk from the middle at its start. */
+    function mkLine(pts, kind, d0, sides) {
+      const cum = [0]; for (let i = 2; i < pts.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
+      return { pts, cum, len: cum[cum.length - 1], built: 0, kind, d0, sides: sides || [true, true], occ: [[], []], roots: [] };
+    }
+    /* Where along a line (u, in squares) a point is, and which way the line runs there. */
+    function lineAt(l, u) {
+      const c = l.cum, p = l.pts; u = clamp(u, 0, l.len);
+      let i = 1; while (i < c.length - 1 && c[i] < u) i++;
+      const t = c[i] > c[i - 1] ? (u - c[i - 1]) / (c[i] - c[i - 1]) : 0, ax = p[i * 2 - 2], ay = p[i * 2 - 1], bx = p[i * 2], by = p[i * 2 + 1];
+      return [ax + (bx - ax) * t, ay + (by - ay) * t, Math.atan2(by - ay, bx - ax)];
+    }
+    /* The nearest point of the network to (x, y): [distance, line, u]. */
+    function nearLine(L, x, y) {
+      let best = [Infinity, null, 0];
+      for (const l of L.net) { const p = l.pts; for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i], ay = p[i + 1], dx = p[i + 2] - ax, dy = p[i + 3] - ay, q = dx * dx + dy * dy, t = q > 0 ? clamp(((x - ax) * dx + (y - ay) * dy) / q, 0, 1) : 0;
+        const d = Math.hypot(x - ax - dx * t, y - ay - dy * t); if (d < best[0]) best = [d, l, l.cum[i / 2] + t * Math.sqrt(q)];
+      } }
+      return best;
+    }
+    /* A street along a bank: from about 30 m off the water nearest the village, both ways, keeping 30 m
+       off it, until the shore turns away or the street has run 600 m. */
+    function bankLine(v) {
+      const want = 30 * M, stepL = 10 * M;
+      let x = v.x, y = v.y, best = Infinity, bx = x, by = y;
+      for (let a = 0; a < 24; a++) for (let r = 0; r <= 1.6; r += 0.1) {   // the nearest point at the wanted distance from the water
+        const px = v.x + Math.cos(a * Math.PI / 12) * r, py = v.y + Math.sin(a * Math.PI / 12) * r;
+        if (Math.abs(dWater(px, py) - want) < 6 * M && r < best && !wet(px, py)) { best = r; bx = px; by = py; }
+      }
+      if (best === Infinity) return null;
+      const g = (px, py) => { const e = 2 * M; return Math.atan2(dWater(px, py + e) - dWater(px, py - e), dWater(px + e, py) - dWater(px - e, py)); };   // away from the water
+      const run = sgn => {
+        const out = []; let px = bx, py = by, h = g(px, py) + sgn * Math.PI / 2;
+        for (let k = 0; k < 60; k++) {
+          let pick = null, pe = Infinity;
+          for (let j = -4; j <= 4; j++) { const hh = h + j * 0.12, nx = px + Math.cos(hh) * stepL, ny = py + Math.sin(hh) * stepL; if (wet(nx, ny) || nx < 0.6 || ny < 0.6 || nx > cols - 0.6 || ny > rows - 0.6) continue; const e = Math.abs(dWater(nx, ny) - want) + Math.abs(j) * 0.4 * M; if (e < pe) { pe = e; pick = [nx, ny, hh]; } }
+          if (!pick || dWater(pick[0], pick[1]) > want * 3) break;
+          [px, py, h] = pick; out.push(px, py);
+        }
+        return out;
+      };
+      const a = run(-1), b = run(1), pts = [];
+      for (let i = a.length - 2; i >= 0; i -= 2) pts.push(a[i], a[i + 1]);
+      pts.push(bx, by); for (let i = 0; i < b.length; i += 2) pts.push(b[i], b[i + 1]);
+      if (pts.length < 6) return null;
+      /* The middle of the village is the point of the street nearest it; the walk to it is measured from there. */
+      const l = mkLine(pts, "main", 0);
+      const mid = l.cum[a.length / 2];
+      l.mid = mid;
+      /* Houses on the land side only. */
+      const [mx, my, mh] = lineAt(l, mid), nx = -Math.sin(mh), ny = Math.cos(mh);
+      l.sides = [dWater(mx - nx * 25 * M, my - ny * 25 * M) > want, dWater(mx + nx * 25 * M, my + ny * 25 * M) > want];
+      return l;
+    }
+    /* The ways out of a village: the cheapest walks to its neighbours within 6 km, smoothed, one a
+       direction (a second neighbour that way shares the first's way), up to four; with none, the walk to
+       the best ground near. Each way is kept whole, to the neighbour; the street is the part of it laid. */
+    function waysFrom(v, L) {
+      const sx = Math.floor(v.x), sy = Math.floor(v.y), T = walkTree(sx, sy, 26, false), heads = [], out = [];
+      const near = [];
+      for (const o of villages) { if (o === v || !o.alive) continue; const d = Math.hypot(o.x - v.x, o.y - v.y); if (d < 24) near.push([d, o]); }
+      near.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id);
+      for (const [, o] of near) {
+        const r = routeIn(T, Math.floor(o.x), Math.floor(o.y)); if (!r) continue;
+        /* Smoothed as far as the land allows: a cut corner that would fall in the sea or a lake is left square. */
+        const raw = [v.x, v.y].concat(r.slice(2), [o.x, o.y]);
+        let pts = raw;
+        for (let n = 3; n > 0; n--) { const q = chaikin(raw, n); let dry = true; for (let i = 2; i < q.length - 2 && dry; i += 2) if (deep(ground[Math.floor(q[i + 1]) * cols + Math.floor(q[i])])) dry = false; if (dry) { pts = q; break; } }
+        let hx = pts[pts.length - 2], hy = pts[pts.length - 1];
+        for (let i = 2; i < pts.length; i += 2) if (Math.hypot(pts[i] - v.x, pts[i + 1] - v.y) > 0.6) { hx = pts[i]; hy = pts[i + 1]; break; }
+        const h = Math.atan2(hy - v.y, hx - v.x);
+        if (heads.some(b => turn(h, b) < 0.7)) continue;
+        heads.push(h); out.push({ pts, to: o.id, h });
+        if (out.length === 4) break;
+      }
+      return out;
+    }
     function layOut(v) {
       if (v.lay) return v.lay;
       const f = factions[v.f], cx = Math.floor(v.x), cy = Math.floor(v.y);
-      let fs = 0, n = 0, lo = Infinity, hi = -Infinity, wx = -1, wy = -1, wd = 9, ponds = 0;
+      let fs = 0, n = 0, lo = Infinity, hi = -Infinity, ponds = 0;
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
         const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
         const j = y * cols + x, g = ground[j];
-        if (deep(g) || g === G_RIVER || cross !== null && cross[j] === 1) { const d = Math.hypot(x + 0.5 - v.x, y + 0.5 - v.y); if (d < wd) { wd = d; wx = x + 0.5; wy = y + 0.5; } continue; }
+        if (deep(g) || g === G_RIVER || cross !== null && cross[j] === 1) continue;
         if (pond[j] > 0 || g === G_MARSH) ponds++;
         fs += fert[j]; n++; if (height[j] < lo) lo = height[j]; if (height[j] > hi) hi = height[j];
       }
       const soilQ = n ? fs / n : 0, slope = n > 1 ? (hi - lo) / 1250 : 0;   // the rise across the 1.25 km of squares round it
-      /* The ways out of the place: toward its neighbours within 6 km, nearest first, one a direction. */
-      const near = [];
-      for (const o of villages) { if (o === v || !o.alive) continue; const d = Math.hypot(o.x - v.x, o.y - v.y); if (d < 24) near.push([d, Math.atan2(o.y - v.y, o.x - v.x)]); }
-      near.sort((a, b) => a[0] - b[0]);
-      const ways = [];
-      for (const [, a] of near) { if (ways.every(b => turn(a, b) > 0.9)) ways.push(a); if (ways.length === 4) break; }
+      const wd = dWater(v.x, v.y);   // how far the nearest water not to be built in
+      const W = waysFrom(v, null), ways = W.map(w => w.h);
       const through = ways.length === 1 || ways.length === 2 && turn(ways[0], ways[1]) > Math.PI - 0.6;   // one way, or two nearly opposite: a way through
       const st = landStage(f), plan = st >= 4 && ruled(f);
       const allowed = new Set(["cluster"]);
-      if (wd <= 1.6) allowed.add("water");
+      if (wd <= 1.1) allowed.add("water");
       if (ways.length) allowed.add("street");
       if (slope < 0.04 && soilQ > 0.35) allowed.add("green");
       if (plan && st >= 5) allowed.add("grid");
@@ -2276,26 +2458,405 @@
       if (ROAM && f.band && !bandFarms(f)) form = "camp";
       else if (slope > 0.08 || soilQ < 0.3) form = "farms";
       else {
-        form = plan && st >= 5 ? "grid" : wd <= 1.6 && ways.length < 2 ? "water" : through ? "street" : ponds > 0 && allowed.has("green") ? "green" : "cluster";
+        form = plan && st >= 5 ? "grid" : wd <= 1.1 && ways.length < 2 ? "water" : through ? "street" : ponds > 0 && allowed.has("green") ? "green" : "cluster";
         if (f.lay && allowed.has(f.lay)) form = f.lay;
       }
       if (!f.lay && form !== "camp") f.lay = form;
-      /* The axis: along the way through, along the water, to north for a survey's grid. */
       let ang = ways.length ? (ways.length === 2 && through ? Math.atan2(Math.sin(ways[0]) - Math.sin(ways[1]), Math.cos(ways[0]) - Math.cos(ways[1])) : ways[0]) : h01(v.id, 1, 1) * Math.PI;
-      let ox = v.x, oy = v.y;
-      if (form === "water") {
-        /* The row runs along the bank: the axis is moved out to about 25 m from the water's edge (the
-           edge taken as the near side of the nearest water square), the houses on the land side of it. */
-        const toW = Math.atan2(wy - v.y, wx - v.x), out = Math.max(0, wd - 0.5 - 0.1);
-        ang = toW + Math.PI / 2; ox = v.x + Math.cos(toW) * out; oy = v.y + Math.sin(toW) * out;
-      }
       if (form === "grid") ang = st >= 5 ? 0 : ang;
-      const lanes = [];
-      if (form === "cluster") {
-        for (const a of ways) lanes.push(a);
-        for (let k = 0; lanes.length < 3 && k < 12; k++) { const a = h01(v.id, 2, k) * 6.2832; if (lanes.every(b => turn(a, b) > 1)) lanes.push(a); }
+      const L = { form, ang, ox: v.x, oy: v.y, net: [], ways: W, green: null, nv: villages.length, blocks: null, ring: 0, ext: null, lanes: 0, res: null };
+      v.lay = L;
+      if (form === "grid" || form === "camp") return L;
+      /* The streets: the ways out from the middle, the bank street, the lane round the green. */
+      let bank = null;
+      if (form === "water") { bank = bankLine(v); if (bank) { L.net.push(bank); L.ox = lineAt(bank, bank.mid)[0]; L.oy = lineAt(bank, bank.mid)[1]; } }
+      if (form === "green") {
+        /* A green 80 m by 30 m along the main way, a lane round it (houses on its outer side only). */
+        const gl = 80 * M, r = 15 * M, rr = r + 5 * M, c = Math.cos(ang), s2 = Math.sin(ang), pts = [];
+        L.green = [v.x, v.y, ang, gl, r];
+        for (let k = 0; k <= 40; k++) {
+          const d = k / 40 * (2 * gl + 2 * Math.PI * rr); let u, w;
+          if (d < gl) { u = -gl / 2 + d; w = rr; }
+          else if (d < gl + Math.PI * rr) { const t = (d - gl) / rr; u = gl / 2 + Math.sin(t) * rr; w = Math.cos(t) * rr; }
+          else if (d < 2 * gl + Math.PI * rr) { u = gl / 2 - (d - gl - Math.PI * rr); w = -rr; }
+          else { const t = (d - 2 * gl - Math.PI * rr) / rr; u = -gl / 2 - Math.sin(t) * rr; w = -Math.cos(t) * rr; }
+          pts.push(v.x + c * u - s2 * w, v.y + s2 * u + c * w);
+        }
+        const ring = mkLine(pts, "ring", 0, [false, false]);
+        /* Which side is out: the side a point off the ring's first stretch away from the middle is on. */
+        const [px, py, ph] = lineAt(ring, 1 * M), lx = px - Math.sin(ph) * 10 * M, ly = py + Math.cos(ph) * 10 * M;
+        ring.sides = Math.hypot(lx - v.x, ly - v.y) > Math.hypot(px - v.x, py - v.y) ? [false, true] : [true, false];   // `plotPos`'s side +1 is off the line toward (−sin, cos) of its heading
+        ring.built = ring.len; L.net.push(ring);
       }
-      return (v.lay = { form: form, ang: ang, ox: ox, oy: oy, lanes: lanes, blocks: null, ring: 0, ext: null });
+      for (const w of W) joinWay(v, L, w);
+      if (!L.net.length) {
+        /* No neighbour within reach and nothing to follow: a way toward the best ground near. */
+        let bx = v.x + 1, by = v.y, bf = -1;
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = cx + dx, y = cy + dy; if ((dx || dy) && x >= 0 && y >= 0 && x < cols && y < rows && !stopAt(y * cols + x) && fert[y * cols + x] > bf) { bf = fert[y * cols + x]; bx = x + 0.5; by = y + 0.5; } }
+        const ln = mkLine([v.x, v.y, bx, by], "main", 0); ln.from = MIDDLE; L.net.push(ln);
+      }
+      return L;
+    }
+    /* A way into the network: from the middle, or, round a green or along a bank, from where it leaves the
+       green's lane or the bank street (it does not cut across the green or run along the water's edge). */
+    function joinWay(v, L, w) {
+      let pts = w.pts;
+      const ring = L.net.find(l => l.kind === "ring"), bank = L.net.find(l => l.mid !== undefined);
+      if (!ring && !bank) { const ln = mkLine(pts, "main", 0); ln.to = w.to; ln.from = MIDDLE; L.net.push(ln); return; }
+      const off = (x, y) => {
+        if (ring) { const [gx, gy, ga, gl, r] = L.green, u = (x - gx) * Math.cos(ga) + (y - gy) * Math.sin(ga), q = -(x - gx) * Math.sin(ga) + (y - gy) * Math.cos(ga); return Math.hypot(Math.max(0, Math.abs(u) - gl / 2), q) - r - 5 * M; }
+        return nearLine({ net: [bank] }, x, y)[0];
+      };
+      let i = 0; while (i < pts.length && off(pts[i], pts[i + 1]) < 8 * M) i += 2;
+      if (i >= pts.length - 2) return;
+      const [, l, u] = nearLine({ net: [ring || bank] }, pts[i], pts[i + 1]), [jx, jy] = lineAt(l, u);
+      const ln = mkLine([jx, jy].concat(pts.slice(i)), "main", bank ? Math.abs(u - bank.mid) : Math.hypot(jx - v.x, jy - v.y)); ln.to = w.to; ln.from = 6 * M; L.net.push(ln);
+    }
+    /* New neighbours since the ways were found: a way to each in a direction the village has none (never
+       moving a street that is laid). */
+    function newWays(v, L) {
+      if (L.nv === villages.length || L.form === "grid" || L.form === "camp") return;
+      L.nv = villages.length;
+      const have = L.net.filter(l => l.kind === "main").map(l => { const [x, y] = lineAt(l, Math.min(l.len, 0.6)); return Math.atan2(y - v.y, x - v.x); });
+      for (const w of waysFrom(v, L)) {
+        if (L.ways.some(o => o.to === w.to) || have.some(h => turn(h, w.h) < 0.7)) continue;
+        L.ways.push(w); have.push(w.h);
+        joinWay(v, L, w);
+      }
+    }
+    /* Does a footprint (centre, heading of its long side, length, width, in squares) stand clear: on dry
+       ground off the water, off every street and lane, out of the open middle and the green, and off
+       every house, building and reserved site of the village, 1.5 m between them? */
+    function clearAt(v, L, x, y, a, len, wid, skip) {
+      const c = Math.cos(a), s = Math.sin(a), hl = len / 2, hw = wid / 2;
+      const pts = [[x, y], [x + c * hl - s * hw, y + s * hl + c * hw], [x - c * hl - s * hw, y - s * hl + c * hw], [x + c * hl + s * hw, y + s * hl - c * hw], [x - c * hl + s * hw, y - s * hl - c * hw]];
+      for (const [px, py] of pts) {
+        if (px < 0.6 || py < 0.6 || px > cols - 0.6 || py > rows - 0.6 || wet(px, py) || dWater(px, py) < 6 * M) return false;
+        if (Math.hypot(px - v.x, py - v.y) < MIDDLE && L.form !== "water" && L.form !== "green") return false;
+      }
+      if (L.green) {
+        const [gx, gy, ga, gl, r] = L.green, cg = Math.cos(ga), sg = Math.sin(ga);
+        for (const [px, py] of pts) { const u = (px - gx) * cg + (py - gy) * sg, w = -(px - gx) * sg + (py - gy) * cg, uu = Math.max(0, Math.abs(u) - gl / 2); if (Math.hypot(uu, w) < r + 3 * M) return false; }
+      }
+      for (const l of L.net) {
+        const hwL = (l.kind === "main" || l.kind === "ring" ? STREET_HW : LANE_HW) + 1 * M, p = l.pts;   // the whole of a way, laid or not: it is walked, and its houses will come
+        for (let i = 0; i + 3 < p.length; i += 2) {
+          if (Math.max(Math.abs(p[i] - x), Math.abs(p[i + 1] - y)) > 0.4 && Math.max(Math.abs(p[i + 2] - x), Math.abs(p[i + 3] - y)) > 0.4) continue;
+          for (const [px, py] of pts) if (segDist(px, py, p[i], p[i + 1], p[i + 2], p[i + 3]) < hwL) return false;
+          /* And no street through the footprint between its corners. */
+          if (segDist(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) < hw + hwL) return false;
+        }
+      }
+      const r0 = Math.hypot(hl, hw) + 1.5 * M, me = { x, y, a, hl: hl + 0.75 * M, hw: hw + 0.75 * M };
+      const hit = (bx, by, ba, bl, bw) => {
+        if (Math.hypot(bx - x, by - y) > r0 + Math.hypot(bl, bw) / 2 + 1.5 * M) return false;
+        return overlap(me, { x: bx, y: by, a: ba, hl: bl / 2 + 0.75 * M, hw: bw / 2 + 0.75 * M });
+      };
+      for (const h of homesOf(v)) if (h !== skip && !h.unplaced && hit(h.x, h.y, h.ang, h.len, h.wid)) return false;
+      if (v.bl) for (const b of v.bl) if (b !== skip && b.x !== undefined && hit(b.x, b.y, b.ang, b.len, b.wid)) return false;
+      if (v.works) for (const k in v.works) { const b = v.works[k]; if (b && b !== skip && b.len && hit(b.x, b.y, b.ang, b.len, b.wid)) return false; }
+      for (const b of [v.shrine, v.temple]) if (b && b !== skip && b.len && hit(b.x, b.y, b.ang, b.len, b.wid)) return false;
+      if (L.res) for (const k in L.res) { const r = L.res[k]; if (r && r !== skip && hit(r.x, r.y, r.ang, r.len, r.wid)) return false; }
+      return true;
+    }
+    /* Is any house or building of the village within r of (x, y)? */
+    function builtNear(v, x, y, r) {
+      const d = (bx, by, ba, bl, bw) => { if (Math.abs(bx - x) > 0.2 || Math.abs(by - y) > 0.2) return false; const c = Math.cos(ba), s = Math.sin(ba), u = (x - bx) * c + (y - by) * s, w = -(x - bx) * s + (y - by) * c; return Math.hypot(Math.max(0, Math.abs(u) - bl / 2), Math.max(0, Math.abs(w) - bw / 2)) < r; };
+      for (const h of homesOf(v)) if (!h.unplaced && d(h.x, h.y, h.ang, h.len, h.wid)) return true;
+      if (v.bl) for (const b of v.bl) if (b.x !== undefined && d(b.x, b.y, b.ang, b.len, b.wid)) return true;
+      const L = v.lay; if (L && L.res) for (const k in L.res) { const b = L.res[k]; if (b && d(b.x, b.y, b.ang, b.len, b.wid)) return true; }
+      return false;
+    }
+    /* Two rectangles overlap (separating axes). */
+    function overlap(A, B) {
+      for (const R of [A, B]) for (let k = 0; k < 2; k++) {
+        const nx = k ? -Math.sin(R.a) : Math.cos(R.a), ny = k ? Math.cos(R.a) : Math.sin(R.a);
+        const ext = Q => Math.abs(Math.cos(Q.a) * nx + Math.sin(Q.a) * ny) * Q.hl + Math.abs(-Math.sin(Q.a) * nx + Math.cos(Q.a) * ny) * Q.hw;
+        if (Math.abs((B.x - A.x) * nx + (B.y - A.y) * ny) >= ext(A) + ext(B)) return false;
+      }
+      return true;
+    }
+    /* Where a house stands on a plot at u along line l on side sd (+1 toward (−sin, cos) of the line's
+       heading, −1 the other; `sides` and `occ` are indexed 0 for −1 and 1 for +1): the front
+       of the plot, its long side along the street. */
+    function plotPos(l, u, sd, wid, yard) {
+      const [px, py, h] = lineAt(l, u), off = (l.kind === "main" || l.kind === "ring" ? STREET_HW : LANE_HW) + yard + wid / 2;
+      return [px - Math.sin(h) * off * sd, py + Math.cos(h) * off * sd, h, h - sd * Math.PI / 2];   // x, y, the long side's heading, facing the street
+    }
+    /* Somebody's own family's houses in the village: their parents', their children's, their partner's parents'. */
+    function kinHomes(v, who) {
+      if (!who) return NO_HOMES;
+      const out = [], seen = new Set([who.dwelling]);
+      const add = q => { if (q && q.hp !== -99 && q.home === v.id && q.dwelling >= 0 && !seen.has(q.dwelling)) { seen.add(q.dwelling); const h = homes[q.dwelling]; if (h && !h.unplaced) out.push(h); } };
+      for (const p of [who, who.partner && byId.get(who.partner)]) { if (!p) continue; add(byId.get(p.mum)); add(byId.get(p.dad)); }
+      return out;
+    }
+    /* What a place costs a household, in metres of walking: the walk to the middle (the better off weigh
+       it more), the walk to its family, its ground, and the walk to water past a few hundred metres. */
+    function placeCost(v, L, x, y, walk, wealth, kin) {
+      let c = walk / M * (0.7 + 0.6 * wealth);
+      if (kin.length) { let d = Infinity; for (const h of kin) d = Math.min(d, Math.hypot(h.x - x, h.y - y)); c += d / M * 0.8; }
+      const i = tileAt(x, y), g = ground[i];
+      if (g === G_MARSH) c += 120; else if (g === G_FOREST) c += 40; else if (g === G_HILLS) c += 20;
+      c += Math.max(0, slopeAt(x, y) - 0.03) * 2500;
+      let wd = Infinity; const j = freshNear ? freshNear[i] : -1;
+      if (j >= 0) wd = Math.hypot(j % cols + 0.5 - x, ((j / cols) | 0) + 0.5 - y);
+      if (v.well) wd = Math.min(wd, Math.hypot(v.well.x - x, v.well.y - y));
+      if (wd < Infinity) c += Math.max(0, wd - 1.2) / M * 0.3;
+      return c;
+    }
+    /* What opening a lane costs, in metres: dear in a row village (it stays a row), cheap in a cluster. */
+    const LANE_COST = { street: 450, water: 350, green: 220, cluster: 40, farms: 600 };
+    /* The best place free along a line's side for a frontage of `fr`: the nearest the middle that stands clear. */
+    function freeOn(v, L, l, sd, fr, len, wid, yard, skip) {
+      const occ = l.occ[sd > 0 ? 1 : 0];
+      let u = (l.from || 0) + fr / 2, lim = l.len - fr / 2, tries = 0;
+      const lo = l.mid !== undefined ? 0 : 0;
+      if (l.mid !== undefined) { /* along a bank street both ways from its middle: the nearer free place either way */
+        let best = null;
+        for (const dir of [1, -1]) {
+          let q = l.mid + dir * fr / 2;
+          for (let t = 0; t < 80 && q > fr / 2 && q < l.len - fr / 2; t++) {
+            const iv = occ.find(o => q + fr / 2 > o[0] && q - fr / 2 < o[1]);
+            if (iv) { q = dir > 0 ? iv[1] + fr / 2 : iv[0] - fr / 2; continue; }
+            const p = plotPos(l, q, sd, wid, yard);
+            if (clearAt(v, L, p[0], p[1], p[2], len, wid, skip)) { if (!best || Math.abs(q - l.mid) < Math.abs(best[0] - l.mid)) best = [q, p]; break; }
+            q += dir * 4 * M;
+          }
+        }
+        return best ? [best[0], best[1], Math.abs(best[0] - l.mid)] : null;
+      }
+      while (u <= lim && tries++ < 120) {
+        const iv = occ.find(o => u + fr / 2 > o[0] && u - fr / 2 < o[1]);
+        if (iv) { u = iv[1] + fr / 2; continue; }
+        if (l.kind === "lane" && u > l.len) break;
+        const p = plotPos(l, u, sd, wid, yard);
+        if (clearAt(v, L, p[0], p[1], p[2], len, wid, skip)) return [u, p, u];
+        u += 4 * M;
+      }
+      return lo ? null : null;
+    }
+    /* A lane off line l at u, on side sd: out at about a right angle, bending its own way, 90 to 220 m long. */
+    function laneFrom(v, L, l, u, sd) {
+      const [px, py, h] = lineAt(l, u), k = L.lanes + l.roots.length * 7 + Math.round(u / M);
+      const a0 = h + sd * (Math.PI / 2 + (h01(v.id, 11, k) - 0.5) * 0.7), bend = (h01(v.id, 12, k) - 0.5) * 3, ln = (90 + 130 * h01(v.id, 13, k)) * M;
+      const pts = [px, py]; let a = a0, x = px, y = py;
+      for (let d = 0; d < ln; d += 10 * M) { x += Math.cos(a) * 10 * M; y += Math.sin(a) * 10 * M; a += bend * 10 * M; if (wet(x, y) || dWater(x, y) < 10 * M) break; pts.push(x, y); }
+      if (pts.length < 8) return null;
+      /* Never through a house or building standing: the lane stops short of it. */
+      for (let i = 4; i < pts.length; i += 2) if (builtNear(v, pts[i], pts[i + 1], LANE_HW + 1.5 * M) || builtNear(v, (pts[i] + pts[i - 2]) / 2, (pts[i + 1] + pts[i - 1]) / 2, LANE_HW + 1.5 * M)) { pts.length = i - 2; break; }
+      if (pts.length < 8) return null;
+      /* Never along or into another street past its first 20 m. */
+      for (let i = 4; i < pts.length; i += 2) { const [d, o] = nearLine(L, pts[i], pts[i + 1]); if (d < 25 * M && (o !== l || i > 6)) { if (i < 10) return null; pts.length = i - 2; break; } }
+      if (pts.length < 8) return null;
+      const lane = mkLine(pts, "lane", (l.mid !== undefined ? Math.abs(u - l.mid) : u) + l.d0);
+      lane.from = (l.kind === "main" || l.kind === "ring" ? STREET_HW : LANE_HW) + 4 * M; lane.root = [l, u];
+      return lane;
+    }
+    /* A place for something of length `len` and width `wid` in village v, by `cost(x, y, walk, line)`
+       over every free place along the streets, and over new lanes when `laneCost` is given. Takes the
+       place (marks it on its line) and returns [x, y, heading of its long side, facing], or null. */
+    function takePlace(v, L, len, wid, cost, laneCost, skip) {
+      const yard = (2 + 4 * h01(v.id, 14, (homesOf(v).length + (v.bl ? v.bl.length : 0)))) * M, fr = len + (3 + 3 * h01(v.id, 15, homesOf(v).length)) * M;
+      let best = null, bc = Infinity;
+      for (const l of L.net) for (const sd of [-1, 1]) {
+        if (!l.sides[sd > 0 ? 1 : 0] || l.kind === "track") continue;
+        const f = freeOn(v, L, l, sd, fr, len, wid, yard, skip); if (!f) continue;
+        const c = cost(f[1][0], f[1][1], l.d0 + f[2], l); if (c < bc) { bc = c; best = { l, sd, u: f[0], p: f[1] }; }
+      }
+      if (laneCost !== undefined && laneCost < Infinity) {
+        /* A new lane: off any street where it is laid, at the side's own houses, nearest the middle first. */
+        const roots = [];
+        for (const l of L.net) { if (l.kind === "track" || l.built <= 0) continue; for (let u = (l.from || 0) + 20 * M; u < l.built; u += 40 * M) for (const sd of [-1, 1]) if (l.sides[sd > 0 ? 1 : 0] && l.roots.every(r => Math.abs(r - u) > 30 * M)) roots.push([l.d0 + (l.mid !== undefined ? Math.abs(u - l.mid) : u), l, u, sd]); }
+        roots.sort((a, b) => a[0] - b[0]);
+        for (const [w0, l, u, sd] of roots.slice(0, 16)) {
+          if (w0 / M + laneCost >= bc) break;
+          const lane = laneFrom(v, L, l, u, sd); if (!lane) continue;
+          L.net.push(lane);
+          for (const s2 of [-1, 1]) { const f = freeOn(v, L, lane, s2, fr, len, wid, yard, skip); if (!f) continue; const c = cost(f[1][0], f[1][1], lane.d0 + f[2], lane) + laneCost; if (c < bc) { bc = c; best = { l: lane, sd: s2, u: f[0], p: f[1], lane: [l, u] }; } }
+          L.net.pop();
+        }
+      }
+      if (!best) return null;
+      if (best.lane) { L.net.push(best.l); best.lane[0].roots.push(best.lane[1]); L.lanes++; }
+      best.l.occ[best.sd > 0 ? 1 : 0].push([best.u - fr / 2, best.u + fr / 2]);
+      best.l.built = Math.max(best.l.built, best.l.mid !== undefined ? best.l.len : best.u + fr / 2);
+      if (best.l.mid !== undefined) { best.l.lo = Math.min(best.l.lo ?? Infinity, best.u - fr / 2); best.l.hi = Math.max(best.l.hi ?? -Infinity, best.u + fr / 2); }
+      return best.p;
+    }
+    /* A farmstead: on good ground of its own, 150 m from any other unless family, with a track to the
+       nearest way; its long side along the slope's contour, facing its track. */
+    function farmSite(v, L, len, wid, wealth, kin) {
+      const cx = Math.floor(v.x), cy = Math.floor(v.y);
+      let best = null, bc = Infinity;
+      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) for (let k = 0; k < 3; k++) {
+        const tx = cx + dx, ty = cy + dy; if (tx < 1 || ty < 1 || tx >= cols - 1 || ty >= rows - 1) continue;
+        const i = ty * cols + tx; if (stopAt(i)) continue;
+        const x = tx + 0.2 + 0.6 * h01(v.id * 31 + k, tx, ty), y = ty + 0.2 + 0.6 * h01(v.id * 37 + k, ty, tx);
+        let far = Infinity, kinNear = false;
+        for (const h of homesOf(v)) if (!h.unplaced) { const d = Math.hypot(h.x - x, h.y - y); if (d < far) far = d; }
+        for (const h of kin) if (Math.hypot(h.x - x, h.y - y) < 0.4) kinNear = true;
+        if (far < (kinNear ? 25 * M : 150 * M)) continue;
+        const [dn] = nearLine(L, x, y);
+        let c = Math.hypot(x - v.x, y - v.y) / M * 0.6 + dn / M * 0.3 - fert[i] * 200 + placeCost(v, L, x, y, 0, wealth, kin);   // near the village's other farms and its ways, on the better ground
+        if (c >= bc) continue;
+        const gx = height[i + 1] - height[i - 1], gy = height[i + cols] - height[i - cols], a = gx === 0 && gy === 0 ? h01(v.id, tx, ty) * 6.2832 : Math.atan2(gy, gx) + Math.PI / 2;
+        if (!clearAt(v, L, x, y, a, len, wid)) continue;
+        bc = c; best = [x, y, a];
+      }
+      if (!best) return null;
+      /* The track: from the nearest way (or farm track) to the farmstead's door. */
+      const [dn, l, u] = nearLine(L, best[0], best[1]), [jx, jy] = l ? lineAt(l, u) : [v.x, v.y];
+      if (dn > 8 * M) { const t = mkLine([jx, jy, best[0], best[1]], "track", (l ? l.d0 + u : 0), [false, false]); t.built = t.len; L.net.push(t); if (l && l.kind === "main") l.built = Math.max(l.built, u); }
+      const face = Math.atan2(jy - best[1], jx - best[0]);
+      return [best[0], best[1], best[2], face];
+    }
+    /* Plot k of a grid or a camp: where its house stands, which way its long side lies, and which way it
+       faces. The other forms are placed by `takePlace` and `farmSite`. */
+    function plotAt(v, L, k) {
+      if (L.form === "camp") {
+        /* Rings of huts 9 m apart round the middle, the first 12 m out, each next 9 m further. */
+        let m = k - 1, ring = 0, per;
+        while (m >= (per = Math.max(6, Math.floor(2 * Math.PI * (12 + 9 * ring) / 9)))) { m -= per; ring++; }
+        const a = (m + (ring % 2) * 0.5) / per * 6.2832 + h01(v.id, 8, ring), r = (12 + 9 * ring) * M;
+        return [v.x + Math.cos(a) * r, v.y + Math.sin(a) * r, a + Math.PI / 2, a + Math.PI];
+      }
+      return gridLot(L, k - 1, v.x, v.y, L.ang, false);
+    }
+    /* What a village's layout leaves on the ground, for the map: each street and lane as far as it is laid,
+       farm tracks, the green, and each way out whole (the page draws a way past the houses only where
+       it is worn into a path). Lines are flat [x, y, ...] in squares, `kinds` beside them (0 a way, 1 a
+       lane, 2 a track); `green` is [x, y, heading, length, half its width]. Reads only. */
+    function layoutOf(v) {
+      const L = v.lay; if (!L || !v.alive) return null;
+      const lines = [], kinds = [], ways = [];
+      const cut = (l, a, b) => { const out = []; for (let u = a; u < b; u += 10 * M) { const p = lineAt(l, u); out.push(p[0], p[1]); } const p = lineAt(l, b); out.push(p[0], p[1]); return out; };
+      if (L.net) for (const l of L.net) {
+        if (l.kind === "ring") { lines.push(l.pts.slice()); kinds.push(0); continue; }
+        if (l.kind === "track") { lines.push(l.pts.slice()); kinds.push(2); continue; }
+        if (l.mid !== undefined) { if (l.hi !== undefined) { lines.push(cut(l, Math.max(0, l.lo - 10 * M), Math.min(l.len, l.hi + 10 * M))); kinds.push(0); } continue; }
+        if (l.built > 0) { lines.push(cut(l, 0, Math.min(l.len, l.built + 10 * M))); kinds.push(l.kind === "lane" ? 1 : 0); }
+        if (l.kind === "main") ways.push(l.pts.slice());
+      }
+      const c = Math.cos(L.ang), s2 = Math.sin(L.ang), at = (ox, oy, u, w) => [ox + c * u - s2 * w, oy + s2 * u + c * w];
+      /* A grid's streets: round each block it has laid lots in (blocks 120 m by 60 m, streets 15 m, so the
+         street's middle is 135 m by 75 m round the block's). */
+      const blocks = (G, ox, oy, lots) => {
+        const list = G.blocks; if (!list) return;
+        for (let b = 0; b * 16 < lots && b * 2 + 1 < list.length; b++) {
+          const bi = list[b * 2], bj = list[b * 2 + 1], u = bi * 135 * M, w = bj * 75 * M, hu = 67.5 * M, hw = 37.5 * M;
+          lines.push([...at(ox, oy, u - hu, w - hw), ...at(ox, oy, u + hu, w - hw), ...at(ox, oy, u + hu, w + hw), ...at(ox, oy, u - hu, w + hw), ...at(ox, oy, u - hu, w - hw)]); kinds.push(0);
+        }
+      };
+      if (L.form === "grid") blocks(L, v.x, v.y, v.plots || 0);
+      if (L.ext) blocks(L.ext, L.ext.ox, L.ext.oy, L.ext.n);
+      const r4 = l => l.map(x => Math.round(x * 1e4) / 1e4);
+      return lines.length || L.green || ways.length ? { lines: lines.map(r4), kinds, ways: ways.map(r4), green: L.green } : null;
+    }
+    /* Where a building of the village goes (TODO 26): the place its work wants, along the streets, clear
+       of everything; null if none (it then stands where it did before this date). */
+    function siteFor(v, kind, len, wid, skip) {
+      const L = layOut(v);
+      if (L.form === "grid" || L.form === "camp" || !L.net.length) return null;
+      newWays(v, L);
+      let edge = 0; for (const l of L.net) if (l.kind !== "track") edge = Math.max(edge, l.d0 + (l.mid !== undefined ? Math.max(l.mid - (l.lo ?? l.mid), (l.hi ?? l.mid) - l.mid) : l.built));
+      if (kind === "mill") {
+        /* By the nearest stretch of river within 1.2 km, beside its bank; else on the highest ground within 600 m. */
+        let at = null, bd = Infinity;
+        const cx = Math.floor(v.x), cy = Math.floor(v.y);
+        for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = cx + dx, y = cy + dy; if (x < 1 || y < 1 || x >= cols - 1 || y >= rows - 1) continue; const i = y * cols + x; if (ground[i] !== G_RIVER || riverTo[i] > 7) continue; const d = Math.hypot(x + 0.5 - v.x, y + 0.5 - v.y); if (d < bd && d < 4.8) { bd = d; at = i; } }
+        let cand = [];
+        if (at !== null) {
+          const ax = at % cols + 0.5, ay = ((at / cols) | 0) + 0.5, h = Math.atan2(WDY[riverTo[at]], WDX[riverTo[at]]), off = (Math.max(2, riverW[at]) / 2 + 8) * M + wid / 2;
+          for (let t = 0; t <= 1; t += 0.125) for (const sd of [1, -1]) cand.push([ax + WDX[riverTo[at]] * t - Math.sin(h) * off * sd, ay + WDY[riverTo[at]] * t + Math.cos(h) * off * sd, h]);
+        } else {
+          let hx = v.x, hy = v.y, hh = -Infinity;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= cols || y >= rows || stopAt(y * cols + x)) continue; if (height[y * cols + x] > hh) { hh = height[y * cols + x]; hx = x + 0.5; hy = y + 0.5; } }
+          for (let k = 0; k < 12; k++) cand.push([hx + Math.cos(k * 0.52) * 0.12 * (k % 3), hy + Math.sin(k * 0.52) * 0.12 * (k % 3), k * 0.52]);
+        }
+        cand.sort((a, b) => Math.hypot(a[0] - v.x, a[1] - v.y) - Math.hypot(b[0] - v.x, b[1] - v.y));
+        for (const [x, y, a] of cand) if (clearAt(v, L, x, y, a, len, wid, skip)) {
+          const [dn, l, u] = nearLine(L, x, y);
+          if (l && dn > 10 * M) { const [jx, jy] = lineAt(l, u), t = mkLine([jx, jy, x, y], "track", l.d0 + u, [false, false]); t.built = t.len; L.net.push(t); }
+          return [x, y, a, null];
+        }
+        return null;
+      }
+      const central = { store: 3, hall: 3, market: 4, oven: 2.5, temple: 2.5, tower: 2, line: 2 }[kind];
+      let cost;
+      if (central) cost = (x, y, walk) => walk / M * central + placeCost(v, L, x, y, 0, 0.5, NO_HOMES);
+      else if (kind === "smithy" || kind === "works" || kind === "power") cost = (x, y, walk, l) => (l.kind === "main" || l.kind === "ring" ? 0 : 200) + Math.abs(walk - edge * 0.85) / M + placeCost(v, L, x, y, 0, 0.5, NO_HOMES);
+      else if (kind === "shrine") cost = (x, y, walk, l) => (l.kind === "main" ? 0 : 300) + Math.abs(walk - edge - 30 * M) / M;
+      else cost = (x, y, walk) => walk / M + placeCost(v, L, x, y, 0, 0.5, NO_HOMES);
+      return takePlace(v, L, len, wid, cost, LANE_COST[L.form] !== undefined ? LANE_COST[L.form] * 0.5 : undefined, skip);
+    }
+    /* Somebody's house goes up: where the village's form and the household say (see above). `who` is the
+       household's head, for their family; `wealth` 0 to 1. */
+    function placeHome(v, L, h, wealth, who) {
+      const kin = kinHomes(v, who);
+      if (L.form === "farms") return farmSite(v, L, h.len, h.wid, wealth, kin);
+      return takePlace(v, L, h.len, h.wid, (x, y, walk) => placeCost(v, L, x, y, walk, wealth, kin), LANE_COST[L.form]);
+    }
+    function newHome(v, wealth, who) {
+      let x = v.x, y = v.y, a = 0, face = null;
+      const L = layOut(v), f = factions[v.f];
+      /* A town of a people that can plan grows a grid beside its core; the houses already standing
+         stay where they are. */
+      if (!L.ext && L.form !== "grid" && L.form !== "camp" && v.place !== "village" && landStage(f) >= 4 && ruled(f)) {
+        let far = 0; for (const h of homesOf(v)) far = Math.max(far, Math.hypot(h.x - v.x, h.y - v.y));
+        L.ext = { ox: v.x + Math.cos(L.ang) * (far + 40 * M), oy: v.y + Math.sin(L.ang) * (far + 40 * M), n: 0, blocks: null, ring: 0 };
+      }
+      const h = { id: homes.length, v: v.id, x: x, y: y, ang: 0, face: face, len: 0, wid: 0, water: JAR, src: null, n: 0,
+                  built: true, work: 0, need: 0, goodsIn: 0, goodsNeed: 0, owner: 0, paid: false, fields: null, farmed: 0, idle: 0, head: 0, burned: -1e9, chores: 0, small: 0, wood: 0, cold: 0,
+                  left: Infinity, stage: 0, stone: 0, unplaced: false };   // TODO 16: empty since, how far gone, and stone walls (1) or timber   // wood, cold: TODO 15.5f   // chores, small: TODO 15.5n   // TODO 14b: when it last burned   // unplaced: TODO 26, a founder's house waiting for its plot
+      sizeHome(h, wealth);
+      /* TODO 16: the first houses are stone-walled where stone lies within 2 km and the household is
+         better off; later ones by what went into them (`buildShift`). No draw: the dice are untouched. */
+      if (RUINS) { const s = matGround(v).stone; h.stone = s >= 0 && Math.hypot(s % cols + 0.5 - v.x, ((s / cols) | 0) + 0.5 - v.y) <= 8 && wealth > 0.4 ? 1 : 0; }
+      homes.push(h); (homesIn[v.id] || (homesIn[v.id] = [])).push(h);
+      /* The first houses wait until every household is known and sized: then the richest choose first. */
+      if (founding && L.form !== "grid" && L.form !== "camp" && !L.ext) { h.unplaced = true; return h; }
+      siteHome(v, h, wealth, who);
+      return h;
+    }
+    function siteHome(v, h, wealth, who) {
+      const L = layOut(v);
+      let p = null;
+      if (L.ext || L.form === "grid" || L.form === "camp") {
+        for (let tries = 0; tries < 60; tries++) {
+          p = L.ext ? gridLot(L.ext, L.ext.n++, L.ext.ox, L.ext.oy, L.ang, true) : plotAt(v, L, v.plots = (v.plots || 0) + 1);
+          p[0] = clamp(p[0], 0.6, cols - 0.6); p[1] = clamp(p[1], 0.6, rows - 0.6);
+          if (!wet(p[0], p[1]) && (L.form === "camp" || clearAt(v, L, p[0], p[1], p[2], h.len, h.wid, h))) break;
+        }
+      } else {
+        newWays(v, L);
+        p = placeHome(v, L, h, wealth, who);
+        v.plots = (v.plots || 0) + 1;
+        /* Nowhere clear along any street or lane within reach: as near the middle as the ground allows. */
+        if (!p) { const a = h01(v.id, 16, h.id) * 6.2832, r = 0.3 + 0.2 * h01(v.id, 17, h.id); p = [clamp(v.x + Math.cos(a) * r, 0.6, cols - 0.6), clamp(v.y + Math.sin(a) * r, 0.6, rows - 0.6), a, null]; for (let k = 0; k < 12 && wet(p[0], p[1]); k++) { p[0] = clamp(v.x + Math.cos(a + k) * r, 0.6, cols - 0.6); p[1] = clamp(v.y + Math.sin(a + k) * r, 0.6, rows - 0.6); } unsited++; }
+      }
+      h.x = p[0]; h.y = p[1]; h.ang = p[2]; h.face = p[3]; h.unplaced = false;
+    }
+    /* The founders' houses, once every household is known and sized (TODO 26): the richest household of
+       each village chooses its plot first, then the next, each near its own family; the store and the
+       leader's hall are sited before them, at the middle. */
+    function placeFounders() {
+      const head = new Map();
+      for (const p of people) if (p.dwelling >= 0 && adult(p)) { const q = head.get(p.dwelling); if (!q || p.coins > q.coins || p.coins === q.coins && p.id < q.id) head.set(p.dwelling, p); }
+      for (const v of villages) {
+        const list = homesOf(v).filter(h => h.unplaced); if (!list.length) continue;
+        const L = layOut(v);
+        L.res = {};
+        for (const [kind, ok] of [["store", true], ["hall", (() => { const ld = byId.get(factions[v.f].leader); return !!ld && ld.home === v.id; })()]]) {
+          if (!ok) continue;
+          const [l, w] = kind === "store" ? [16, 8] : [24, 10], r =   /* BL_SIZE's, which is declared further on */
+                 { len: l * M, wid: w * M, x: 0, y: 0, ang: 0 }, s = siteFor(v, kind, r.len, r.wid, r);
+          if (s) { r.x = s[0]; r.y = s[1]; r.ang = s[2]; L.res[kind] = r; }
+        }
+        list.sort((a, b) => b.len * b.wid - a.len * a.wid || a.id - b.id);   // sized by wealth's rank: the biggest is the richest
+        const n = list.length;
+        list.forEach((h, k) => siteHome(v, h, n > 1 ? 1 - k / (n - 1) : 0.5, head.get(h.id)));
+      }
     }
     /* Blocks of a grid, from the middle outward ring by ring; `half`: only those ahead of the axis. */
     function gridBlock(L, b, half) {
@@ -2314,127 +2875,6 @@
       const b = Math.floor(n / 16), l = n % 16, side = l < 8 ? -1 : 1, col = l % 8, [bi, bj] = gridBlock(L, b, half);
       const u = bi * 135 * M + (-52.5 + col * 15) * M, w = bj * 75 * M + side * 24 * M, c = Math.cos(ang), s = Math.sin(ang);
       return [ox + c * u - s * w, oy + s * u + c * w, ang, ang + side * Math.PI / 2];
-    }
-    /* Plot k of a layout: where its house stands, which way its long side lies, and which way it
-       faces (null for a farmstead, which fronts nothing in particular). */
-    function plotAt(v, L, k) {
-      const c = Math.cos(L.ang), s = Math.sin(L.ang), at = (u, w) => [L.ox + c * u - s * w, L.oy + s * u + c * w];
-      const along = j => (j % 2 ? (j + 1) / 2 : -j / 2);   // 0, +1, -1, +2, -2 … along the street from the middle
-      if (L.form === "street") {
-        const j = (k - 1) >> 1, sd = (k - 1) % 2 ? 1 : -1, [x, y] = at(along(j) * FRONT, sd * SET);
-        return [x, y, L.ang, L.ang - sd * Math.PI / 2];
-      }
-      if (L.form === "water") {
-        const [x, y] = at(along(k - 1) * FRONT, SET);   // the axis' left is away from the water: the house faces back across it
-        return [x, y, L.ang, L.ang - Math.PI / 2];
-      }
-      if (L.form === "green") {
-        /* Round a green 80 m by 30 m (seventeen plots), then out along the ways from both its ends. */
-        const gl = 80 * M, r = 15 * M + SET, per = 2 * gl + 2 * Math.PI * r, nG = Math.floor(per / FRONT);
-        if (k <= nG) {
-          let d = (k - 0.5) * per / nG, u, w, face;
-          if (d < gl) { u = -gl / 2 + d; w = r; face = -Math.PI / 2; }
-          else if ((d -= gl) < Math.PI * r) { const t = d / r - Math.PI / 2; u = gl / 2 + Math.cos(t) * r; w = -Math.sin(t) * r; face = Math.PI - t; }
-          else if ((d -= Math.PI * r) < gl) { u = gl / 2 - d; w = -r; face = Math.PI / 2; }
-          else { const t = (d - gl) / r + Math.PI / 2; u = -gl / 2 + Math.cos(t) * r; w = -Math.sin(t) * r; face = Math.PI - t; }
-          const [x, y] = at(u, w), fa = L.ang + face;
-          return [x, y, fa + Math.PI / 2, fa];
-        }
-        const m = k - nG - 1, end = m % 2 ? 1 : -1, sd = (m >> 1) % 2 ? 1 : -1, j = m >> 2, [x, y] = at(end * (gl / 2 + r + FRONT * (j + 1)), sd * SET);
-        return [x, y, L.ang, L.ang - sd * Math.PI / 2];
-      }
-      if (L.form === "cluster") {
-        /* Lanes winding out from a middle kept open 20 m round; each lane bends its own way, by up
-           to a third of a right angle every 100 m, with plots of uneven size. */
-        const nl = L.lanes.length, li = (k - 1) % nl, j = Math.floor((k - 1) / nl), sd = j % 2 ? 1 : -1;
-        const cu = (h01(v.id, 3, li) - 0.5) * 2.6, d = 20 * M + (j >> 1) * FRONT * 1.1 + (h01(v.id, k, 4) - 0.5) * 6 * M;   // cu: radians a square (250 m)
-        const a0 = L.lanes[li], a = a0 + cu * d, px = Math.abs(cu) > 1e-6 ? Math.sin(cu * d) / cu : d, py = Math.abs(cu) > 1e-6 ? (1 - Math.cos(cu * d)) / cu : 0;
-        const lx = v.x + Math.cos(a0) * px - Math.sin(a0) * py, ly = v.y + Math.sin(a0) * px + Math.cos(a0) * py, off = (SET + (h01(v.id, k, 5) - 0.5) * 4 * M) * sd;
-        return [lx - Math.sin(a) * off, ly + Math.cos(a) * off, a, a - sd * Math.PI / 2];
-      }
-      if (L.form === "farms") {
-        /* Each farmstead on its own land, about 7 ha a farm, its long side along the slope's contour. */
-        const a = h01(v.id, k, 6) * 6.2832, r = (0.35 + 0.55 * Math.sqrt(k)) * (0.8 + 0.4 * h01(v.id, k, 7));
-        const x = v.x + Math.cos(a) * r, y = v.y + Math.sin(a) * r, ix = clamp(Math.floor(x), 1, cols - 2), iy = clamp(Math.floor(y), 1, rows - 2);
-        const gx = height[iy * cols + ix + 1] - height[iy * cols + ix - 1], gy = height[(iy + 1) * cols + ix] - height[(iy - 1) * cols + ix];
-        return [x, y, gx === 0 && gy === 0 ? a : Math.atan2(gy, gx) + Math.PI / 2, null];
-      }
-      if (L.form === "camp") {
-        /* Rings of huts 9 m apart round the middle, the first 12 m out, each next 9 m further. */
-        let m = k - 1, ring = 0, per;
-        while (m >= (per = Math.max(6, Math.floor(2 * Math.PI * (12 + 9 * ring) / 9)))) { m -= per; ring++; }
-        const a = (m + (ring % 2) * 0.5) / per * 6.2832 + h01(v.id, 8, ring), r = (12 + 9 * ring) * M;
-        return [v.x + Math.cos(a) * r, v.y + Math.sin(a) * r, a + Math.PI / 2, a + Math.PI];
-      }
-      return gridLot(L, k - 1, v.x, v.y, L.ang, false);
-    }
-    /* What a village's layout leaves on the ground, for the map (2026-11-27, Ric: draw "all 4"): the street
-       through a street village, the path along the bank, the green and the ways out of its ends, a
-       cluster's lanes as they bend, a grid's streets. Worked out from the layout and how many plots it has
-       laid; reads only, and asks a grid for no block it has not reached. Lines are flat [x, y, x, y, ...]
-       in squares; `green` is [x, y, heading, length, half its width]. Farms and camps leave none: their
-       ways are the paths people wear (`track`). */
-    function layoutOf(v) {
-      const L = v.lay; if (!L || !v.alive) return null;
-      const c = Math.cos(L.ang), s2 = Math.sin(L.ang), at = (ox, oy, u, w) => [ox + c * u - s2 * w, oy + s2 * u + c * w];
-      const n = v.plots || 0, lines = [];
-      let green = null;
-      const axis = (ox, oy, a, b) => lines.push([...at(ox, oy, a, 0), ...at(ox, oy, b, 0)]);
-      if (L.form === "street" && n) { const e = (Math.floor(((n - 1) >> 1) / 2) + 1) * FRONT; axis(L.ox, L.oy, -e, e); }
-      else if (L.form === "water" && n) { const e = (Math.floor((n - 1) / 2) + 1) * FRONT; axis(L.ox, L.oy, -e, e); }
-      else if (L.form === "green") {
-        const gl = 80 * M, r = 15 * M, rr = r + SET, nG = Math.floor((2 * gl + 2 * Math.PI * rr) / FRONT);
-        green = [L.ox, L.oy, L.ang, gl, r];
-        if (n > nG) { const j = (n - nG - 1) >> 2, e = gl / 2 + rr + FRONT * (j + 1.5); axis(L.ox, L.oy, -e, -gl / 2); axis(L.ox, L.oy, gl / 2, e); }
-      } else if (L.form === "cluster" && n) {
-        const nl = L.lanes.length;
-        for (let li = 0; li < nl; li++) {
-          if (li >= n) break;
-          const jmax = Math.floor((n - 1 - li) / nl), dmax = 20 * M + (jmax >> 1) * FRONT * 1.1 + FRONT * 0.6, cu = (h01(v.id, 3, li) - 0.5) * 2.6, a0 = L.lanes[li], pts = [];
-          for (let d = 0; ; d = Math.min(dmax, d + 10 * M)) {
-            const px = Math.abs(cu) > 1e-6 ? Math.sin(cu * d) / cu : d, py = Math.abs(cu) > 1e-6 ? (1 - Math.cos(cu * d)) / cu : 0;
-            pts.push(v.x + Math.cos(a0) * px - Math.sin(a0) * py, v.y + Math.sin(a0) * px + Math.cos(a0) * py);
-            if (d >= dmax) break;
-          }
-          lines.push(pts);
-        }
-      }
-      /* A grid's streets: round each block it has laid lots in (blocks 120 m by 60 m, streets 15 m, so the
-         street's middle is 135 m by 75 m round the block's). */
-      const blocks = (G, ox, oy, lots, half) => {
-        const list = G.blocks; if (!list) return;
-        for (let b = 0; b * 16 < lots && b * 2 + 1 < list.length; b++) {
-          const bi = list[b * 2], bj = list[b * 2 + 1], u = bi * 135 * M, w = bj * 75 * M, hu = 67.5 * M, hw = 37.5 * M;
-          lines.push([...at(ox, oy, u - hu, w - hw), ...at(ox, oy, u + hu, w - hw), ...at(ox, oy, u + hu, w + hw), ...at(ox, oy, u - hu, w + hw), ...at(ox, oy, u - hu, w - hw)]);
-        }
-      };
-      if (L.form === "grid") blocks(L, v.x, v.y, n, false);
-      if (L.ext) blocks(L.ext, L.ext.ox, L.ext.oy, L.ext.n, true);
-      return lines.length || green ? { lines: lines.map(l => l.map(x => Math.round(x * 1e4) / 1e4)), green: green } : null;
-    }
-    function newHome(v, wealth) {
-      let x = v.x, y = v.y, a = 0, face = null;
-      const L = layOut(v), f = factions[v.f];
-      /* A town of a people that can plan grows a grid beside its core; the houses already standing
-         stay where they are. */
-      if (!L.ext && L.form !== "grid" && L.form !== "camp" && v.place !== "village" && landStage(f) >= 4 && ruled(f)) {
-        let far = 0; for (const h of homesOf(v)) far = Math.max(far, Math.hypot(h.x - v.x, h.y - v.y));
-        L.ext = { ox: v.x + Math.cos(L.ang) * (far + 40 * M), oy: v.y + Math.sin(L.ang) * (far + 40 * M), n: 0, blocks: null, ring: 0 };
-      }
-      for (let tries = 0; tries < 60; tries++) {
-        const p = L.ext ? gridLot(L.ext, L.ext.n++, L.ext.ox, L.ext.oy, L.ang, true) : plotAt(v, L, v.plots = (v.plots || 0) + 1);
-        x = clamp(p[0], 0.6, cols - 0.6); y = clamp(p[1], 0.6, rows - 0.6); a = p[2] - Math.PI / 2; face = p[3];
-        if (!wet(x, y)) break;
-      }
-      const h = { id: homes.length, v: v.id, x: x, y: y, ang: a + Math.PI / 2, face: face, len: 0, wid: 0, water: JAR, src: null, n: 0,
-                  built: true, work: 0, need: 0, goodsIn: 0, goodsNeed: 0, owner: 0, paid: false, fields: null, farmed: 0, idle: 0, head: 0, burned: -1e9, chores: 0, small: 0, wood: 0, cold: 0,
-                  left: Infinity, stage: 0, stone: 0 };   // TODO 16: empty since, how far gone, and stone walls (1) or timber   // wood, cold: TODO 15.5f   // chores, small: TODO 15.5n   // TODO 14b: when it last burned
-      sizeHome(h, wealth);
-      /* TODO 16: the first houses are stone-walled where stone lies within 2 km and the household is
-         better off; later ones by what went into them (`buildShift`). No draw: the dice are untouched. */
-      if (RUINS) { const s = matGround(v).stone; h.stone = s >= 0 && Math.hypot(s % cols + 0.5 - v.x, ((s / cols) | 0) + 0.5 - v.y) <= 8 && wealth > 0.4 ? 1 : 0; }
-      homes.push(h); (homesIn[v.id] || (homesIn[v.id] = [])).push(h);
-      return h;
     }
     /* ── building houses (TODO 7b, 2026-11-16) ─────────────────────────────
        A household that needs a house and finds no empty one in its village
@@ -2464,7 +2904,7 @@
       /* Or a site somebody gave up on. */
       /* (Or whose owner no longer waits on it: moved away, or fled and came back, TODO 14b.) */
       for (const h of homesOf(v)) if (h.v === v.id && !h.built && !waitsOn(h)) { h.owner = owner.id; h.paid = funds(owner) >= 15 + reserve(owner) * v.priceFood; owner.waitHouse = h.id; return h; }
-      const h = newHome(v, clamp(funds(owner) / 40, 0, 1));
+      const h = newHome(v, clamp(funds(owner) / 40, 0, 1), owner);
       if (RUINS && MATS) h.stone = 0;   // TODO 16: a new house's walls are what goes into them
       h.built = false; h.owner = owner.id; sites.push(h); h.need = Math.round(floor(h) * 2); h.goodsNeed = Math.round(6 + floor(h) / 20);
       h.paid = funds(owner) >= 15 + reserve(owner) * v.priceFood;
@@ -2472,6 +2912,17 @@
       return h;
     }
     const waitsOn = h => { const o = byId.get(h.owner), m = o && byId.get(o.partner); return !!o && o.hp !== -99 && (o.waitHouse === h.id || !!m && m.waitHouse === h.id); };
+    /* A parent who moves in with a partner in the same village brings the children who lived with them
+       (TODO 26, 2026-12-18): they were left alone in the old house, found when the new layouts made a
+       world where a mother of a twelve-year-old married at the start (test/houses.test.mjs). */
+    function bringKids(m, was) {
+      if (was < 0 || was === m.dwelling) return;
+      const h = homes[m.dwelling];
+      for (const q of PLAIN ? people : residents(m.home)) {
+        if (q.hp === -99 || adult(q) || q.dwelling !== was || !(q.mum === m.id || q.dad === m.id || q.carer === m.id)) continue;
+        wakeUp(q); q.dwelling = m.dwelling; q.hx = h ? h.x : m.hx; q.hy = h ? h.y : m.hy;
+      }
+    }
     /* Into a house: the one who asked, their partner, and their children who live with them. */
     function moveIn(owner, h) {
       const mate = owner.partner && byId.get(owner.partner), was = owner.dwelling;
@@ -2506,13 +2957,15 @@
        the village store feeds the crew (a day's food for four a square). Roman roads were built by
        soldiers and levied labour and paid for by the state; medieval ones were kept up by levies on the
        places they served. A square built stays a road, walked or not. */
+    /* The road's line (TODO 26): the quickest walk between the two places over the land as it is, worn
+       paths and roads included (so a road is laid where people already go), round deep water and
+       unwadeable rivers, up and down by Naismith; it was the straight line between them. The squares in
+       order, or null if there is no way round. */
     function roadLine(a, b) {
-      const out = [], n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
-      for (let k = 0; k <= n; k++) {
-        const x = Math.floor(a.x + (b.x - a.x) * k / n), y = Math.floor(a.y + (b.y - a.y) * k / n), i = y * cols + x;
-        if (deep(ground[i]) || (cross !== null && cross[i] === 1)) return null;   // water in the way: not this road
-        if (out[out.length - 1] !== i) out.push(i);
-      }
+      const sx = Math.floor(a.x), sy = Math.floor(a.y), tx = Math.floor(b.x), ty = Math.floor(b.y);
+      const T = walkTree(sx, sy, Math.max(Math.abs(tx - sx), Math.abs(ty - sy)) + 6, true), r = routeIn(T, tx, ty);
+      if (!r) return null;
+      const out = []; for (let k = 0; k < r.length; k += 2) out.push(Math.floor(r[k + 1]) * cols + Math.floor(r[k]));
       return out;
     }
     function roadDay(f) {
@@ -2618,13 +3071,13 @@
     }
     function houseNow(p, v, from) {
       if (from && from.home === v.id && from.dwelling >= 0) { p.hx = from.hx; p.hy = from.hy; p.dwelling = from.dwelling; return; }
-      if (founding) { const h = newHome(v, 0.5); p.hx = h.x; p.hy = h.y; p.dwelling = h.id; return; }
+      if (founding) { const h = newHome(v, 0.5, p); p.hx = h.x; p.hy = h.y; p.dwelling = h.id; return; }
       /* Somebody new to a village (TODO 7b): an empty house if there is one, else a hut put up at
          once, the smallest house there is, as a cottar's was. (Lodging them in a neighbour's house
          while they built was tried: hungry newcomers spent their days building, not farming, and
          a year starved more than half as many again.) */
       for (const h of homesOf(v)) if (h.v === v.id && h.built && h.n === 0 && !h.taken) { h.n = 1; p.hx = h.x; p.hy = h.y; p.dwelling = h.id; p.waitHouse = -1; return; }
-      const h = newHome(v, 0);
+      const h = newHome(v, 0, p);
       h.n = 1; p.hx = h.x; p.hy = h.y; p.dwelling = h.id;
     }
     /* Where a house fetches water from: its village's well if it has one and it is nearer, else
@@ -3784,8 +4237,6 @@
         const from = mate && mate.dwelling >= 0 ? mate : parent && parent.home === p.home && parent.dwelling >= 0 && !adult(p) ? parent : null;
         houseNow(p, villages[p.home], from);
       }
-      for (const p of people) if (p.dwelling >= 0) { const h = homes[p.dwelling]; p.x = h.x; p.y = h.y; p.tx = h.x; p.ty = h.y; }
-      founding = false;
       /* Each house as big as its household is rich, against the others: by rank, so the
          biggest is the richest whatever "How unequal" is (TODO 7a). */
       {
@@ -3794,6 +4245,10 @@
         const order = homes.map(h => h.id).sort((a, b) => worth[a] - worth[b] || a - b);
         order.forEach((id, k) => sizeHome(homes[id], order.length > 1 ? k / (order.length - 1) : 0.5));
       }
+      /* Then where each stands, the richest first (TODO 26), and everybody at home in it. */
+      placeFounders();
+      for (const p of people) if (p.dwelling >= 0) { const h = homes[p.dwelling]; p.x = h.x; p.y = h.y; p.tx = h.x; p.ty = h.y; p.hx = h.x; p.hy = h.y; }
+      founding = false;
       sample();
     })();
 
@@ -3920,6 +4375,10 @@
         for (const i of boundList) { const b = boundOf[i]; if (owner[i] < 0 && b >= 0 && villages[b].alive) { owner[i] = b; ownedList.push(i); } }
         for (const i of ownedList) { if (boundOf[i] < 0) boundList.push(i); boundOf[i] = owner[i]; }
       }
+      /* A field no longer its holder's village's goes back at once (2026-12-18, TODO 26): it waited for the
+         month's share-out (`allot`), so for up to a month a household held land outside its village. Under
+         families' own fields a holding stays while anybody's land it is, as `allot` keeps it. */
+      if (held.size) for (const [i, hid] of held) { const h = homes[hid], v = h && villages[h.v]; if (!v || (PROP && landOf(v) === "family" ? owner[i] >= 0 : owner[i] === h.v)) continue; moveField(i, hid, -1); }
       for (const f of factions) if (f.alive && landStage(f) !== f.landStage) realmDue = true;   // a people that has come to write, survey, rule or farm
       for (const v of villages) if (v.alive && v.landF !== v.f) { if (v.landF !== undefined) realmDue = true; v.landF = v.f; }   // a village changed hands: its people's land goes with it
       if (realmDue || !daily || t % (7 * DAY_HOURS) === 0) peoplesLand(); else codes();
@@ -7811,7 +8270,7 @@
           said(a, b, "pair", "Come and live with me in " + villages[stay.home].name + ".", "I will.");
           rehome(mover, villages[stay.home], "married");
           mover.hx = stay.hx; mover.hy = stay.hy; mover.dwelling = stay.dwelling;
-        } else { said(a, b, "pair", "Stay with me.", "I will."); b.hx = a.hx; b.hy = a.hy; b.dwelling = a.dwelling; }
+        } else { said(a, b, "pair", "Stay with me.", "I will."); const was = b.dwelling; b.hx = a.hx; b.hy = a.hy; b.dwelling = a.dwelling; bringKids(b, was); }
         return;
       }
       /* 3 — news travels. Whoever has heard the newer thing passes it on. */
@@ -10993,7 +11452,7 @@
       const lead = byId.get(f.leader); if (!lead) return;
       const v = villages[lead.home];
       if (!v || !v.alive || v.food < v.pop * 30 * 0.5 || (f.zealMean || 0) < 0.55) return;
-      fa.templeAt = v.id; v.temple = { fa: fa.id, work: 0, built: false, at: t, x: v.x - 0.6, y: v.y + 0.7 };
+      fa.templeAt = v.id; v.temple = workSite(v, "temple", { fa: fa.id, work: 0, built: false, at: t, x: v.x - 0.6, y: v.y + 0.7 });
       count.templesBegun++;
       note("faith", lead.name + " has begun a great temple to " + faithName(fa) + " at " + v.name + ".", 3, v.x, v.y, f.id,
         "held hard (zeal " + r1(f.zealMean) + ") by " + fa.holders + "; the store holds " + Math.round(v.food) + " for " + v.pop);
@@ -11122,7 +11581,7 @@
         }
         if (WEALTH && !v.shrine && v.majorN >= 15) {
           const k = keeperOf(fa, v);
-          if (k && k.coins >= 15) { v.shrine = { fa: fa.id, work: 0, built: false, x: v.x + 0.7, y: v.y + 0.5 }; count.shrinesBegun++; }
+          if (k && k.coins >= 15) { v.shrine = workSite(v, "shrine", { fa: fa.id, work: 0, built: false, x: v.x + 0.7, y: v.y + 0.5 }); count.shrinesBegun++; }
         }
         if (SCHOOLS && WIDE && fa.reads && KNOW && d % 30 === 7) {
           const k = keeperOf(fa, v), W = 1 << TI_K.writing;
@@ -11564,9 +12023,11 @@
       wedPay(c, bride, groom);
       if (c.live === "his" || bride.home !== groom.home) {
         const mover = c.live === "his" ? bride : (villages[bride.home].pop <= villages[groom.home].pop ? bride : groom), stay = mover === bride ? groom : bride;
-        if (mover.home !== stay.home) rehome(mover, villages[stay.home], "married");
+        const was = mover.dwelling, same = mover.home === stay.home;
+        if (!same) rehome(mover, villages[stay.home], "married");
         mover.hx = stay.hx; mover.hy = stay.hy; mover.dwelling = stay.dwelling;
-      } else { bride.hx = groom.hx; bride.hy = groom.hy; bride.dwelling = groom.dwelling; }
+        if (same) bringKids(mover, was);
+      } else { const was = bride.dwelling; bride.hx = groom.hx; bride.hy = groom.hy; bride.dwelling = groom.dwelling; bringKids(bride, was); }
       /* Two of the great families (15c), married to each other. */
       const g = factions[groom.f].gov;
       const great = q => g && [q.mum, q.dad].some(id => g.council.includes(id));
@@ -12094,7 +12555,7 @@
     }
     function buildWorks(v, kind, hours) {
       const w = v.works || (v.works = {});
-      const b = w[kind] || (w[kind] = { kind, x: v.x + (kind === "mill" ? 0.8 : kind === "oven" ? 0.35 : -0.9), y: v.y + (kind === "works" ? 0.9 : kind === "oven" ? 0.45 : -0.6), built: false, work: 0 });
+      const b = w[kind] || (w[kind] = workSite(v, kind, { kind, x: v.x + (kind === "mill" ? 0.8 : kind === "oven" ? 0.35 : -0.9), y: v.y + (kind === "works" ? 0.9 : kind === "oven" ? 0.45 : -0.6), built: false, work: 0 }));
       b.work += hours;
       if (!b.built && b.work >= WORKS_HOURS[kind]) {
         b.built = true; count.worksBuilt++;
@@ -12164,14 +12625,31 @@
     }
     function stoneNear(v) { const s = matGround(v).stone; return s >= 0 && Math.hypot(s % cols + 0.5 - v.x, ((s / cols) | 0) + 0.5 - v.y) <= 8; }
     function sizeBl(b, kind) { const [l, w] = BL_SIZE[kind]; b.len = l * M; b.wid = w * M; if (b.ang === undefined) b.ang = BL_KINDS.indexOf(kind) * 0.9; if (b.left === undefined) { b.left = Infinity; b.stage = 0; b.stone = kind === "dock" ? 0 : 0; } }
+    /* A workplace, shrine or temple begun (TODO 26): sited by `siteFor` from the start, so its footprint is
+       kept clear while it is built; where no street has room, where it went before (`b` as given). */
+    function workSite(v, kind, b) {
+      const len = BL_SIZE[kind][0] * M, wid = BL_SIZE[kind][1] * M, s = siteFor(v, kind, len, wid, b);
+      if (s) { b.x = s[0]; b.y = s[1]; b.ang = s[2]; b.len = len; b.wid = wid; }
+      return b;
+    }
     function addBl(v, kind, x, y) {
       const k = BL_KINDS.indexOf(kind);
+      /* TODO 26: where its work wants it, along the streets and clear of the houses (`siteFor`); the store
+         and the hall have their places kept from the founding. A fort, and a village with no streets,
+         as before: a hashed angle round the middle. */
+      let ang = k * 0.9 + v.id * 0.3;
+      if (x === undefined && kind !== "fort") {
+        const L = layOut(v), r = L.res && L.res[kind];
+        const s = r ? [r.x, r.y, r.ang] : siteFor(v, kind, BL_SIZE[kind][0] * M, BL_SIZE[kind][1] * M);
+        if (r) L.res[kind] = null;
+        if (s) { x = s[0]; y = s[1]; ang = s[2]; }
+      }
       if (x === undefined) for (let i = 0; i < 6; i++) {
         const a = k * 2.2 + v.id * 0.7 + i * 1.05, r = kind === "fort" ? Math.max(0.3, v.radius * 0.85) : 0.07 + (k % 3) * 0.05;
         x = clamp(v.x + Math.cos(a) * r, 0.6, cols - 0.6); y = clamp(v.y + Math.sin(a) * r, 0.6, rows - 0.6);
         if (!wet(x, y)) break;
       }
-      const b = { kind, x, y, ang: k * 0.9 + v.id * 0.3, built: true };
+      const b = { kind, x, y, ang, built: true };
       sizeBl(b, kind); b.stone = kind !== "dock" && kind !== "market" && stoneNear(v) ? 1 : 0;
       v.bl.push(b); ruinStamp++;
       return b;
@@ -14280,7 +14758,7 @@
       buildings: buildingsNow, get ruinStamp() { return ruinStamp; }, stageOf: stageOf,
       ruins: { day: () => { if (RUINS) ruinsDay(); }, list: () => ruinList.slice(), worth: vid => ruinWorth(villages[vid]), best: p => bestRuin(p), at: p => scavengeAt(p), home: p => bringHome(p), see: vid => seeRuin(villages[vid]), breadHours: h => breadHours(h), M_RUIN: M_RUIN, house: (pid, vid) => startHouse(byId.get(pid), villages[vid]), looted: (pid, text) => lootedFrom(byId.get(pid), text), holds: (p, vid) => mFind(p, M_RUIN, vid) >= 0 },
       settings: S, cols: cols, rows: rows, YEAR: YEAR, tileCapacity: TILE_CAP,
-      layoutOf: vid => layoutOf(villages[vid]), worn: worn, sacredAt: vid => { const v = villages[vid]; return v && v.alive && SACRED && v.sacredAt !== undefined ? v.sacredAt : -1; },   // for the map (2026-11-27); sacredAt only as the engine already chose it
+      layoutOf: vid => layoutOf(villages[vid]), get unsited() { return unsited; }, worn: worn, sacredAt: vid => { const v = villages[vid]; return v && v.alive && SACRED && v.sacredAt !== undefined ? v.sacredAt : -1; },   // for the map (2026-11-27); sacredAt only as the engine already chose it
       fert: fert, ore: ore, stock: stock, owner: owner, landCode: landCode, realm: realm, realmK: realmK, realmV: realmV, landStage: f => landStage(typeof f === "number" ? factions[f] : f), ground: ground, height: height, riverTo: riverTo, riverW: riverW, pond: pond, homes: homes,
       /* Rain (TODO 6b): this year's crops for the rain on each square, 100 an ordinary year (null with
          Rain off), and any year's, worked out fresh without touching the world. */

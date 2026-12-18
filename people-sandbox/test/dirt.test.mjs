@@ -15,7 +15,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const People = createRequire(import.meta.url)("../people.js");
-const FINGERPRINT = 2503562304;   // print() of 15.5b4's engine, seed 2, 60 days
+const FINGERPRINT = 1318121193;   // print() of 15.5b4's engine (TODO 26's villages, 2026-12-18: every seed a new world), seed 2, 60 days
 
 // 1. The fixed toll: the world before.
 {

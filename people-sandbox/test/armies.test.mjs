@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const People = createRequire(import.meta.url)("../people.js");
 const LATER = { roaming: "settled", campaign: "home", caravans: false, armySick: false, oldArms: "plain", generals: "none", siegecraft: "old", ransom: "old", smallWar: "old", homeFront: false, feuds: false, builtRoads: false, waterWork: false, meeting: false, dispersion: false, warBooks: "old", warBy: "era", formations: "nearest", raids: "old", battle: "old", property: "old", passage: "old", taking: "old", mint: "fixed", tech: "old", pursuit: "old", soldierPay: "kept", tills: "old", poor: "old", column: "old", favour: false, prophets: false, witches: false, faithKids: false, faithTrade: false, folk: false, faithRules: "few", fading: "old", fromTop: false, faithsMeet: false, faithDrift: false, faithWealth: false, faithYear: false, comfort: false, faithLaw: false, faithRank: false, lifeRites: false, faithSchools: false, faithKeeps: false, truce: false, martyrs: false, flight: false, greatWorks: false, pilgrims: false, sacredLand: false, faithHealth: false, heardOf: false, experience: "people", discovery: "roll", ruins: "old", scavenge: false, bread: "old", lakes: "few", crossing: "big" };   // the parts built after this one, off: this part as it was built
-const FINGERPRINT = 2246336333;   // print() of 15f's engine, seed 2, 60 days
+const FINGERPRINT = 2783496880;   // print() of 15f's engine (TODO 26's villages, 2026-12-18: every seed a new world), seed 2, 60 days
 
 // 1. Off: the world before.
 {
@@ -106,7 +106,8 @@ w.warMap();
   const hired = w.stats().hired - before;
   assert.ok(hired > 0, "a ruler at war with coins to spare hires (" + hired + ")");
   a.treasury = 0; a.tax = 0;
-  for (let d = 0; d < 12; d++) { a.treasury = 0; w.step(24); }
+  /* Emptied every hour, not every day (2026-12-18: in TODO 26's world the war's takings refilled it within a day, so they were paid). */
+  for (let hr = 0; hr < 12 * 24; hr++) { a.treasury = 0; w.step(1); }
   assert.ok(w.stats().hiredGone > 0, "unpaid, they go");
 }
 

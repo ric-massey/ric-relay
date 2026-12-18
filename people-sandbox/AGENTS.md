@@ -108,7 +108,7 @@ Every speed-up may only ever be faster. A world run with it must equal the world
   over the speaker), no one-word stamps (the event's sentence, three at most), labels from one list
   so none overlap. Land is not coloured by holder except in "Who holds the land"; **borders are
   lines, off by default**, solid where settled and dotted where frontier. The page is sent
-  `landCode`, not `owner`. Houses are drawn ≤17 m on their 19 m plot; the engine fix waits on Ric.
+  `landCode`, not `owner`. Houses are drawn at true size (TODO 26); the engine keeps them apart.
 - People are circles; the rest of the top-down symbol set (`docs/mockups/world-builder/symbols.html`,
   TODO 22) waits on Ric. **Never draw a weapon because somebody is a soldier**; draw what `gear` holds.
 - **Explaining the world (2026-12-15, Ric: "Do all 3").** Time groups speed/run-until/automatic pauses; Map groups fitting/borders/units/key; World holds rules, headlines and sharing. Keep layer selection separate. The bar has two rows through 1,500 px so its date is never cut. A scale bar and zoom-specific reading key measure the map, not people's sizes.
@@ -151,7 +151,10 @@ preset; `--generations` work is not a claim of long-term balance.
 
 - Land comes from the seed, stored at 250 m; finer detail is worked out from the seed for what's on
   screen, **never stored.** Nobody walks into water; journeys to other landmasses are refused.
-- Village layouts come from land and custom (`layOut`), never dice; no "simpler" setting. **A written
+- Village layouts come from land and custom (`layOut`), never dice; no "simpler" setting.
+  **Every house and building is placed through `takePlace`/`siteFor`, and only where `clearAt` says**
+  (TODO 26: no overlap, nothing on a street or in water); ways out and built roads are walks over the land
+  (`walkTree`; roads along the trodden way), never straight lines; a laid street never moves. **A written
   or surveyed border moves only with a village** (an event), never drift by strength. Land stage is
   read from knowledge and rule, never era. **Fields move only through `moveField`**; a village's
   bounds never shrink while it stands.

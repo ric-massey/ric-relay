@@ -10,7 +10,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const People = createRequire(import.meta.url)("../people.js");
-const AT_WAR = 219548943;   // print() of the two-people war below before 15.6e
+const AT_WAR = 3365890701;   // print() of the two-people war below before 15.6e (re-pinned for TODO 26's villages, 2026-12-18: every seed a new world)
 
 {
   const a = People.create({ seed: 2 }), b = People.create({ seed: 2, battle: "old" });
