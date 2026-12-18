@@ -25,7 +25,7 @@ except the ones i said".
 - **The director, the third man and the Court of Miracles: [docs/HORROR-2.md](docs/HORROR-2.md)**
   (2026-12-06): research on directors, fear, the eerie and sound, and the plan for a director per player and the
   Crown's two new monsters (the third man on floor 2, the Court on floor 3), with when each sound plays. Built on
-  2026-12-06: "HORROR-2" below.
+  2026-12-06: "HORROR-2" below. The director went on 2026-12-16 and the Court with it: "No director" below.
 
 The Arcade links to Catacombs below KONDRITE. The 2026-12-07 feature on the front door goes to that entry.
 The preview is the title screen's flashlight sweeping over the map, as Ric requested. `catacombs` and `catacomb` still
@@ -109,6 +109,7 @@ test/               the suites .github/checks.mjs runs
 | `sound-sources/download.py`, `manifest.json`, `README.md` | the downloader, and every source's creator, licence, version and checksum |
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
+| `tools/third-trail.mjs` | finds the third man's trail from the plaque about 90 s across floor 2, and where he lies, to paste into `ground.js` (`TRAIL`, `BODY`); `--check` says the trail is still open ground. About 15 s |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
 | `docs/CAST-AND-FEAR.md` | every monster scored against what makes the Borrowed frightening, a way to use the floors, and ideas to make it scarier. Design only, 2026-12-06 |
@@ -191,8 +192,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer. It runs `sounds.js` on the game's clock, `setInterval` included, and hooks its `play`; if the hook's line in `sounds.js` changes it stops with an error rather than hearing nothing (both broke silently until 2026-12-15) |
 | `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red one on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
-| `test/director.test.mjs` | HORROR-2: the third man and the Court to their endings (earth, a sou, one blow that never kills), a save in the middle of each, a sign before every start, a hold, a death, two players. About a minute |
-| `test/director.mjs` | a measurement, run by hand and not in the checks: the director against HORROR-2's targets, alone and five together (minutes between starts, time in each state, signs that led somewhere). A few minutes |
+| `test/director.test.mjs` | what comes to you since the director went (2026-12-16): the Borrowed and the red one again after 10 to 15 minutes, the third man with the red candle and his scare when it burns out, the red candle's 4 minutes, the wisp and the Court off, the Borrowed's two lines, the red one at your pack, a save in the middle. About a minute |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/guide.test.mjs` | the Cata Guide: a page for every line of GUIDE, none for a monster switched off (`off: true`), a photograph for every page with a line |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
@@ -280,8 +280,13 @@ the one-line form.
   a notebook, a sketchbook, a **first aid kit**, chalk, and since 2026-12-01 **three sets of batteries and 25 matches**, no longer
   unlimited ("Lights", below). A weapon hangs from the loop.
   A set lasts seven minutes of light and takes 2.6 s in the dark to change. Going flat, the light does not
-  flicker (Ric, 2026-11-30: "it should not go as far slowly and get dimmer"): over the last quarter of a set
-  it dims smoothly and its reach comes in from 5 m to about 2 (`power`, `reachOf` in `core.js`).
+  flicker (Ric, 2026-11-30). **Since 2026-12-17 its brightness is the set's charge** (Ric: "the brightness of the
+  flashlight directly coorispoinds with the percentage"): at 60% it is 60% as bright and its reach comes in with it
+  (`power`, `reachOf` in `core.js`); it used to stay full until the last quarter. **Every set keeps its own charge**
+  (`charge` on the thing, none = full): the pack shows it ("Batteries (63%)"), sets of the same whole percent stack in one
+  place and others take a place each (`placeOf`); changing them puts in the set you tapped, or the fullest, and the set
+  that came out goes into the pack at what it had left, flat ones too, or at your feet if the pack is full (`change`;
+  `test/cells.test.mjs`).
 - **The first aid kit** (Ric, 2026-11-30): everybody starts with one. It gives back what is missing, up to
   all of him, and is used up by that much: hit for a quarter, it mends the quarter and three quarters are
   left. It stops the bleeding too. It says roughly how much is left in words, never a number (`patch`).
@@ -771,6 +776,11 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
     lantern every 95 or so, a headlamp every 260 to 350. The test holds the ratio between 0.9 and 1.6 and the headlamp
     rarest. **Since 2026-12-03 candles and batteries come twice as often** (`RULES.moreLight`; Ric: "if you run out of
     light your just fucked", then "More common"): about 1.6 minutes of light a minute walked, held between 1.3 and 2.4. Going in with three sets is 21 minutes of beam.
+    **Since 2026-12-17 batteries are found half as often again** (`RULES.cellsFound` 0.5, the weight taken going to
+    nothing; and cataphiles carry them half as often), for the Crown (Ric: "harder to find batteries for crown. like 50%
+    less then there is now. and they should start with 4"). A Crown player already starts with four sets (three, and the
+    Crown's one more, `EXTRA_CELLS`): a set is 7 minutes of beam (`RULES.charge` 420 s), so four and the one in the
+    flashlight are 35 minutes.
   - **The pack was fuller**: going in, the kit, chalk, three sets and the matches took six of its eight places. Step 4
     (next) settled it.
 - **Step 4 of the build order: the pack, and things to carry (2026-12-01).** Ric's choices:
@@ -896,8 +906,9 @@ clock, the first 18 to 22 minutes after going down. Ric's answers, built the sam
   nothing in the world: a piece made there is the piece the game would make, and two copies of a world can have dug
   different pieces and still agree.
 - **What is left of the clock is a rest**: none of the four in the first 45 to 90 s after going down, nor 1.5 to 4
-  minutes after a real scare. The wisp, the Borrowed and the red one are brought by each player's director since 2026-12-06
-  (below, "HORROR-2").
+  minutes after a real scare. The wisp, the Borrowed and the red one were brought by each player's director from 2026-12-06
+  (below, "HORROR-2"); since 2026-12-16 the Borrowed and the red one come by their floor and a fixed gap, and the
+  wisp is switched off (below, "No director").
 
 Measured after (`node test/meet.mjs 40`; the walker goes side on through tight ways, as a player can, and the figures
 before were taken again with that same walker): the median wait to the first meeting went from 9.2 to 2.8 minutes on
@@ -972,7 +983,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
   sins." The key and its prize wait on TODO 15.
-- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. How he comes for you, and "I got you", since 2026-12-05: "The Borrowed comes for you". While your pack,
+- **The Borrowed**: cannot be hit; walk through him (or swing at him) and he is not there for 4 s. How he comes for you, and "I got you" ("I'm behind you" since 2026-12-16), since 2026-12-05: "The Borrowed comes for you". While your pack,
   map or notebook is open (`paper`, sent by the page), he draws on your map (`papers.scribble`) or writes in your
   notebook (`papers.scrawl`), at most eight drawings and five lines a game (`draws`, `writes`, counted in `p.uneasy`).
   **He takes nothing** (2026-12-11): he no longer snatches from a search or lays your batteries at your feet. **He latches
@@ -1266,10 +1277,12 @@ The ones who come to you alone, each seen by nobody else:
   has you. Its three recorded warning notes now sound a second apart: change batteries early and it never comes. It is outside the scare clock; being taken starts it
   again.
 - **The looser clock** (until 2026-12-06): the wisp, the Borrowed and the red one came one at a time, every 20 to 40
-  minutes, never the same one twice running (`tickUneasy`). Each player's director brings them now (below, "HORROR-2").
+  minutes, never the same one twice running (`tickUneasy`). Each player's director brought them from 2026-12-06 (below, "HORROR-2"); since 2026-12-16 the Borrowed and the
+  red one come on a fixed gap and the wisp is switched off (below, "No director").
 - **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. Remade
   2026-12-06 (below, "HORROR-2", the wisp and the red one): he opens your pack while you are busy.
-- **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"). Not to be confused
+- **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"); switched off
+  since 2026-12-16, kept for another prize's story (below, "No director"). Not to be confused
   with the far light that goes out, which is one of the small things.
 - **The Borrowed** (34): an ordinary wanderer by the look of him, a stranger in an oilskin coat with a pack (`other()` in
   `person2d.js`, the cataphiles' old look, a coat picked when he comes). He was once to be you with your arm swinging with
@@ -1578,7 +1591,9 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   - *One-time scares*, saved in `state.once`, each once a crown: the second crawl under the bones (`crawlecho`, private),
     bones stacked from a dark way once you walk 9 m from the third man (`stacking`, private), a gold glint at the edge of
     the beam on floor 3 before the bone door (`glimpse2`, `state.glint`, private). Under the red candle, bare bony prints
-    go the other way beside Fayet's (`footprints` in `view2d.js`; nobody says whose).
+    went the other way beside Fayet's until 2026-12-17, when Ric took them out ("remove the shovel mark next to the
+    footprints"); his own prints now show only where the candle's light truly reaches, not past a wall or his mound
+    ("if they are in the dark you can't see them"; `redSeen` in `view2d.js`), and only in your sight, fading as the floor's light does (`inSight`; Ric: "It should only be lighting up if it's in eyesight and the red candle").
   - *The crypt*: the torches crackle, the lid grinds, the crown clicks, the torches go one by one (`torchOut`, drawn dark
     and giving no light), and he is gone with no sound (`kingout`); seconds later the walls rattle away toward the door.
   - *The hunt* (`tickKing`, **removed 2026-12-08**, above): he came up behind the crown's carrier along the way they walked (`mobs.state.trail`, which
@@ -1685,7 +1700,8 @@ and the candle. So:
   pieces, which they couldn't drop. **Only climbing out of the top carries the crown out**: a lost connection
   (`leave` in multi.js, now `"gone"`) used to count as climbing out and won the prize from floor 3, and a quit from the
   menu carried the crown to the surface and back down to floor 1. Both now leave the crown and the third man's skull
-  where the player stood (`crown.out`, `STAY`). **His skull can't be lost to a refill**: his search, refilled after 20
+  where the player stood (`crown.out`, `STAY`), and since 2026-12-17 the red candle too, put out (Ric: "protect the red
+  candle same way as skull and crown"). **His skull can't be lost to a refill**: his search, refilled after 20
   minutes alone, still holds whichever of his skull and piece nobody has taken (`filled`, `st.gskull`, the bone door
   counting as the skull taken). Before, a piece taken with the skull left behind refilled as plain bones, and the bone
   door could never open. Things picked up off the floor now tell the crown too (`take` calls `crown.got`).
@@ -1693,7 +1709,7 @@ and the candle. So:
   holds two maps.** The pieces are shared, so a teammate handed the map still held all three, and fitting them packed
   the map a second time under its one id; now `fit` only puts the pieces away when he already holds the map. **The
   floor never loses the crown or his skull**: what lies on the floor is kept to 400 things (`FLOOR`, `trim` in
-  core.js), the oldest going first, but never a crown or a `gskull` (`KEEP`). The wall dead drop bones as they are
+  core.js), the oldest going first, but never a crown, a `gskull` or, since 2026-12-17, the red candle (`KEEP`, `kept`). The wall dead drop bones as they are
   struck and every death lays a pack, so a long game used to push a dropped crown or skull off the end, and with the
   skull gone the bone door could never open. The way on out of the room is choked with bones (`heaps` on the crown place, added to the
   floor's own heaps by `withCrown` in ground.js only while its gate is open), so you crawl under them; past them the
@@ -1717,7 +1733,7 @@ and the candle. So:
   fluorescent green, a stride apart from among the heaps to where he lies, fading at the edge of its light, and he is
   drawn green; in any other light, or in the dark, he is drawn at a fraction of his strength and nothing marks him. The
   E to search him is there only for whoever is holding it lit (`sees`, read by `nearby` in `core.js`). Searched, he is
-  a skull, a bone and Map piece 3. Taking the piece writes nothing on the confession and says nothing (Ric: "Erase the
+  a skull, a bone and Map piece 3 (since 2026-12-17 out on floor 2, below). Taking the piece writes nothing on the confession and says nothing (Ric: "Erase the
   three of three thing and the new line in confession that's stupid"); a saved confession with that line hides it.
   The scrap is Ric's riddle (2026-12-04, his words): *Clothe a flame in what the fallen spilled. / Seek the forest’s
   colour on the barren stone. / Follow the journey that outlived its traveller. / Stop where the traveller did.* It is
@@ -1726,6 +1742,62 @@ and the candle. So:
   Ankou's cart said *E: undefined* (their kinds had no line in `VERB` in `page/world.js`), and a box or a thing on the
   floor took the prompt line from words that could be read there; the words now show with its E on the line under
   them. `test/page.test.mjs` checks both, and `test/crown.test.mjs` the red candle, the footprints and the three ways.
+  **His mound** (2026-12-17, Ric: "It's real for everyone", "1 per game One in front of candle holder or one behind. One
+  behind is preferred", "in between the candle holder and who is behind them", "only happen if there is an area that is
+  unseen by the candle holder and the people he is walking with", "if there is light on any area it can't have a mound
+  apear", "do 3m", "I like the idea of a true wall", "it can be across his trail to the body", "It needs to look like dirt
+  was recently piled up", "when the candle goes out the mound drops", "make it so if it gets to a certain point then it
+  puts it in front and there is a pretty easy way around"). Once a game, while the red candle burns, the third man heaps
+  fresh earth across a passage (`tickMound` in mobs.js, `MOBS.third.mound`). From 15 s after it is lit, once a second, it
+  looks for a place on the way between the candle holder and a partner at least 10 m behind them along it: a passage no
+  wider than 3 m, no light of any kind on it (`litAt` in core.js: every beam, candle and lantern, the ground's own
+  lights, anything put down burning, the cast's), at least 3 m from everybody, on nothing (no search, way up or down or
+  thing lying there), outside the crown's places and their 12 m, and closing the passage. Failing that, once 90 s of
+  candle are left, it goes 5 to 12 m in front of them along the way they are walking, where the way round is at most
+  30 m longer; and from 60 s left, wherever it closes the way. On floor 2 the way round is 80 m or more nearly everywhere
+  along his trail (measured), so the front one in practice comes at 60 s left, across the trail. It is a true wall for
+  everybody, feet, light and the cast's routes alike, and it may cross his trail; when the candle goes out, however it
+  goes out, it drops and the passage is open again. It is drawn as earth just heaped (kind 13 in `draw/view2d.js`), dark
+  and damp in loose clods with crumbs spilled at its foot. It lies over the ground rather than in it (`heap`, `mound`
+  in ground.js): a piece of ground stays what `piece` makes, so the worker never hears of it, and core.js `tick` lays
+  this world's mound again every step, because a guest's drawn-ahead copy shares the same ground (page/servers.js
+  `shadow`). It is in the save (`state.mounds`, `small.mound`). Its sound (made 2026-12-17, three generated takes of each): as it
+  comes up (`thirdmound`) a rumble through the floor (`tm-rumble`, with the little shake) and the earth heaping across
+  (`tm-mound`, 150 ms after), and as it drops (`thirdmoundfall`) the earth slumping flat (`tm-mound-fall`). They are
+  shared, heard by anybody on that floor within 20 m (Ric: "Anyone within 20m"; `far: 20` in sounds.js).
+  The same day (Ric: "add a shovel on the ground next to the mound on both sides", "when the mound appears with a little
+  screen shake. Little one tho"): a spade (Ric: "Make it look more like a spade shovel": D-grip, ash haft, flat square-shouldered blade) lies on the floor at each side of it, blade to the earth (`shovel` in
+  person2d.js's `DROPS`, drawn by view2d.js from the mound's `a`, never an item anybody takes), and anybody within 20 m
+  gets a shake of a couple of pixels for 0.6 s (`tremor`, page/loop.js and page.css; none with reduced motion). A rumble
+  for it is in TODO.md. His digging in the wall while it burns is twice as loud as it was (`tm-dig-wall`, gain 1, heard
+  to 8 m; Ric: "increase the digging sounds while carrying the candle").
+  **Since 2026-12-17 the chest is in the cellar, and his prints lead back out to him** (Ric: "when they pick up the chest
+  the green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill
+  you stumble on his body", then "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it
+  being in the first room", "Same every game"). The chest stands at the end of the cellar's middle way (`DENS[1]`), so
+  the room behind the slab is empty and the crawl comes first; the other two ways are empty, and nobody lies in any of
+  them (what is said above about a different dead end each game is how it was). Lit, the red candle shows his prints
+  from the chest back out: up the way, across the cellar, back under the bones, through the room and the plaque, then
+  124 m across floor 2, about 90 s at a walk, to where he lies face down in a small room off the tunnel, beside some
+  rubbish, about 90 m from the plaque's long straight way (`trail` on the crown place, crown place 5 for him). It is the
+  same every game: every game digs the same ground, so the way was found once by `tools/third-trail.mjs` and written
+  into `ground.js` as numbers (`TRAIL`, `BODY`); the rules never search the ground for it (`--check` says the trail is
+  still open ground end to end and he lies on the floor; `test/crown.test.mjs` checks it too). Rerun the tool if floor
+  2's ground changes near the plaque. The prints show only under the red candle, as before, and he is found as before:
+  green under it, all but invisible to any other light, searched only by whoever holds it lit. The bones stacking when
+  you walk away from him come from where he lies, behind you (they came from a dark way on out of the cellar).
+  **If the red candle burns down in your hand**, the trail goes with its light, and a note, "The Red Candle" (`rednote`),
+  is left at your feet with an X where he lies (Ric, 2026-12-17: "if the candle goes out there is a note that gets left
+  called the red candle and it shoes an x on the map of where the guy is. if you have that note you can also open it";
+  then, for the trail, "Note marks his body"), once a game (`noted`) and not once his skull and piece are both taken.
+  **His body never moves** (Ric: "move his body to a different location then where it is now not make it so he is
+  moving around"): for part of 2026-12-17 a candle burnt out moved him to a room about 90 s off (`st.moved`,
+  `settleBody`); a save from then loads with him at the end of his trail and the note already left. Opened, the note is
+  a scrap of floor 2's map with his X in red (`draw/crown.js`), drawn as the gravediggers' sheet is: its own old paper
+  (`rednote` in `aged.js`, theirs torn off and folded once), the ground in their brown ink sunk into it, the X two
+  strokes by hand in their red (2026-12-17, Ric: make it match the other notes; it had been the Borrowed's pencil slip
+  with the map's picture pasted on); held, the same X on your own map's floor 2 (`redMark`, papers.js). It is the team's
+  like every Crown paper. Holding it you can search him without the candle; he is drawn as faint as ever.
 
 ### Skull-wall artwork prompt (2026-12-03)
 
@@ -2542,12 +2614,12 @@ is in `tickBorrowed` in `rules/mobs.js`, the numbers in `MOBS.borrowed`.
   (`sound-scene.js`), so far off it is barely there and the last few metres do most of the rising.
 - **If he reaches you** (within 0.8 m, unlit) a deep, gravelly man's voice says **"I got you"** in your ear
   (`borrowed-got`, generated, `sounds/CREDITS.md`), your light goes out for 1.3 s as he says it (`blind`, no face:
-  docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. **He never comes for you again that game**
-  (`p.uneasy.got`, saved with the player), though he can for your friends. He still never hurts you.
-- **He follows you between floors** (Ric: "Going up he should follow you unless you get to the first floor. Only way to
-  get rid of him is wait him out for the timeline and shine light on him when you hear him"): change floor and he is
-  behind you there, as far as he was (at least 3 m). Only reaching floor 1, dying, getting out, or his time running out
-  ends a visit, and none of those but "I got you" stops a later one.
+  docs/HORROR.md, "Jump scare, or the voice?"), and he is gone. He never came for you again that game (`p.uneasy.got`)
+  until 2026-12-16; now he comes again 10 to 15 minutes later, and the line is "I'm behind you" ("No director", below).
+  He still never hurts you.
+- **He followed you between floors** until 2026-12-17 (Ric then: "He stays on floor 2"): now any way off floor 2, up or
+  down, ends a visit, as do dying, getting out, or his time running out, and none of those stops a later one ("No
+  director").
 - His pranks (the map, the notebook, the pack, the chalk, your light) are as they were, so putting your light out is
   now also how he gets closer faster.
 
@@ -2570,7 +2642,7 @@ going kinda crazy", so his prints stay yours alone):
   he is (`further`), loud, at 4.5 m/s. When they reach you there is nothing. He is not there from the moment they start
   until six seconds after, then he is back where he was. Until the run he can come no nearer than a line falling from
   14 m to 7 m at the half (`rush.from` + 1), so "I got you" can only come after it.
-- **He leaves a note**: when he gets you, a note saying "I got you." (`slip`) is tucked in your notebook with your
+- **He leaves a note**: when he gets you, a note saying "I got you." ("I'm behind you." since 2026-12-16) (`slip`) is tucked in your notebook with your
   papers, and after the voice you hear him put it there: the pack's zip, a paper, the zip again (`igotyou` in
   `sounds.js`). Ric: "Maybe it's a note that says I got you. With a sound of him putting it in your backpack", in place
   of the longer notes first written. Read, Drop and Inspect work on it as on any paper; the dead keep it.
@@ -2634,14 +2706,62 @@ things drawn on the map", and "make it so borrowed only latches onto 50% of the 
   certain, one never, one even. Four: two and two. Five: two certain, two never, one even. Who is which is a hash of the
   game and the player's number, ranked by counting (no dice spent, no sort). Everybody on the server counts, up top or
   down; a player whose connection went (`p.gone`, set by `goUp(p, "gone")`) does not, so a late joiner or somebody
-  leaving can change who is which for visits still to come. It governs his five-minute arrival and the director's
-  visits alike. `MOBS.borrowed.half` off brings him to everybody, for tests.
+  leaving can change who is which for visits still to come. It governs his five-minute arrival and his later
+  visits alike (the director's until 2026-12-16, the gap's since). `MOBS.borrowed.half` off brings him to everybody, for tests.
 - **A lead whose connection goes hands the lead on** (`crown.out` calls `off`): the first who aids takes it, until
   somebody takes the server over and leads it as its host ("Hosting is leading", below).
 - **The areas you have been keep their names through a save**: `p.been` is a record, not an array, so the first-time
   notices no longer repeat after rejoining. An old save's array loads as an empty record.
 
-## HORROR-2: a director for each player, the third man and the Court (2026-12-06)
+## No director: the Crown's own monsters, from their own places (2026-12-16)
+
+Ric: "removing the director might be the good choice because the borrowed and red one are suppose to be the scary
+monsters in the kings crown with the skelitons and the burried man being the jumpscares and then there is a shovel guy
+who never made sense to me and its almost like he isnt there". It came with a pivot, still being talked through: the
+monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floors"). All in `rules/mobs.js`
+(`tickDirector`, which now only does this); `test/director.test.mjs` holds it.
+
+- **The Borrowed and the red one come by place and a fixed gap.** The first visit is the arrival, as before: five
+  minutes into floor 2 for the Borrowed, five into floor 3 for the red one. After a visit ends, the next is 10 to 15
+  minutes away (`gap`, `p.haunt`; Ric: "On a fixed gap"), while you are on that floor. The red one's small bare feet
+  (or the giggle) still come a few seconds before him. No cap on visits: the Borrowed comes again after he has got you,
+  the red one after his second.
+- **The third man comes with the red candle** (Ric: "if you use the red candle you are haunted by him and if the
+  candle goes out by running out then he jump scares you"). Light it and he is with you, any floor below the first: his
+  shovel and his grunts (below), but since 2026-12-17 no prints of his own (Ric: "Turn off his live prints for now except
+  for the ones the run at you before the scare"; `walk: false` in `MOBS.third`). They used to walk beside yours, a beat
+  late, now and then going on ahead to wait, mostly towards the way down, and on floor 2 that led off the old trail to
+  his body; the code is kept for when they come back. Put it out, run so it blows out, or let go of it, and he is gone,
+  even in its last seconds: only a candle that burns out in your hand brings him (`p.redOut`; Ric: "dropping in the last
+  2 sec shouldn't count as burning out"; it was anything under about 4 s left). Let it burn down in your hand and in its last 2.2 s his green prints
+  come running at you out of the dark in front, glowing on their own (Ric, 2026-12-17: "you see the green footprints
+  running at you"; `rush`), and reach you as it goes out. Then he is there: your light goes
+  for 1.3 s, and there is wet earth in your pack (`thirdscare`, `thirdend`). The first
+  time, his full-screen close-up comes with it (Ric: "we will need a full screen draw up for him"): close-up 55 in
+  `docs/mockups/catacombs/characters.html`, the earth-faced gravedigger under a slouch hat, his mouth packed with earth,
+  his shovel raised, drawn 2026-12-16 and waiting on Ric's look; after that the dark and the earth. His shovel's scrape on the
+  stone is gone (Ric, 2026-12-17: "Remove scrape sound"). No more
+  digging in the wall, no signs on his ground, no ending on a timer.
+- **The red candle burns 4 minutes** (Ric, 2026-12-17: "Bump the red candle to 4 min now since it blocks you", the mound
+  costing a detour; `RULES.redBurn` 300, so the chest's 0.8 lasts 240 s). It was 3 minutes (2026-12-16), and 12 before that.
+- **The wisp and the Court of Miracles are switched off** (Ric: "Switch both off"; `MOBS.wisp.off`, `MOBS.court.off`),
+  kept for another prize's story; the group events (one set too many, the lookout) went with the director. The Cata
+  Guide drops their pages, as for anybody switched off.
+- **The Borrowed's lines** (Ric): "I'm behind you" instead of "I got you", and his note says it; "Don't go in there",
+  whispered right as you step in through the Rue d'Enfer plaque to the gravediggers' way with him on you, once a visit:
+  his steps run up behind you from 6 m off to its mouth, about 1.3 s, and stop there, and the words are at your ear (Ric:
+  "do it right as you walk in. its the runnup sounds with the dont go in there"; it was the crypt until 2026-12-17, Ric:
+  "It wasn't suppose to be the crypt. It's suppose to be the one with the chest. The rue room"). **He never goes in
+  there** (Ric: "he doesnt follow them in there right?"): while you are in it his visit waits outside, its clock stopped,
+  and if he was over the threshold behind you he is put back just outside the plaque; "Don't leave me", yelled from
+  about 22 m off, not coming, when you are within 12 m of any way off floor 2, up or down, once a visit
+  (`borrowedcall`; Ric, 2026-12-17: "This needs to be any exit", "He stays on floor 2"). Three takes of each
+  were made the same day (docs/AI-SOUND-BRIEF.md, batch K; `borrowed-behind`, `borrowed-crypt`, `borrowed-leave`) and
+  play at random; "I got you" (`borrowed-got`) stays only in the listening room.
+- What the section below calls the director's pacing (quiet, build, intensity, signs, send-aways, `test/director.mjs`)
+  is gone. Its dice (`die`) and `p.director`, as a record of endings, stay.
+
+## HORROR-2: a director for each player, the third man and the Court (2026-12-06; the director, the Court and the wisp gone 2026-12-16, above)
 
 Ric: "horror 2 in catacombs needs to be started and completed please". Everything in docs/HORROR-2.md, the third pass
 winning where the passes differ. Its "As built" says what was measured and what is still open. The rules are in
@@ -2655,7 +2775,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
   s, and lets the wisp and the red one stay at most 3 minutes. The Borrowed is never sent away: he is waited out. It
   replaced the slow clock for the wisp, the red one and the Borrowed. Its dice are hashes of the time and the player,
   so it never spends the world's. A test hold (`p.uneasy = { due: Infinity }`) still switches it off.
-- **Five-minute first arrivals** (2026-12-07, Ric: "5 minutes into floor 2 you get the borrowed", "floor 3 5 min in you get the red one"). Each player's first five continuous minutes on floor 2 bring the Borrowed; their first five on floor 3 bring the red one. Their first visit cannot be picked randomly beforehand. Leaving a floor before five minutes resets its clock; once its arrival has happened, returning or dying never repeats that introduction in the same game. Later visits use the ordinary director and the monsters' existing limits.
+- **Five-minute first arrivals** (2026-12-07, Ric: "5 minutes into floor 2 you get the borrowed", "floor 3 5 min in you get the red one"). Each player's first five continuous minutes on floor 2 bring the Borrowed; their first five on floor 3 bring the red one. Their first visit cannot be picked randomly beforehand. Leaving a floor before five minutes resets its clock; once its arrival has happened, returning or dying never repeats that introduction in the same game. Later visits used the ordinary director and the monsters' existing limits; since 2026-12-16 they come on a fixed gap ("No director", above).
   `p.floorIntro` holds the current floor, arrival time and completed introductions, saved with the player, so joining late and loading a save preserve your own countdown. Old saves without it start the clock when first stepped by this version. The ordinary sign comes during the last six seconds where one is needed; if the passage has no room for placement, it retries instead of putting anybody in rock. These harmless first arrivals bypass the director's quiet, company and eight-minute spacing, and the red one arriving on floor 3 never sends away a Borrowed who followed you there. `test/arrivals.test.mjs` checks the boundary and saved-world parity.
 - **Signs, then a start.** On the third man's ground (the plaque on floor 2) a shovel is heard far off through the rock;
   on the Court's (the galleries round the bone door on floor 3) begging, far down a gallery behind you. Signs are
@@ -2682,7 +2802,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **With the sound at zero** a sign is seen instead (P4): grit trickling from the wall for the shovel, coins on the floor
   for the begging or the cup. The page draws these; the world never knows.
 - **`?director`** keeps a record of your own director in the page (`catacombsDirector` in the console), for reading
-  after a game. Never in the rules, never saved.
+  after a game. Never in the rules, never saved. Since the director went (2026-12-16) it only ever reads "quiet".
 - **The sounds** are AI-SOUND-BRIEF.md's batch I, generated (credits in `sounds/CREDITS.md`). The signs are placed by
   distance like any sound; what haunts you plays only for you.
 
@@ -2709,8 +2829,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **The scare clock under the director** (1d): nothing of the four comes while a private haunting is on you, and when a
   visitor goes the director goes quiet. The threat drone also reads the director's intensity (at most the low layer).
 
-`node test/director.test.mjs` plays all four through to their endings and through a save (in the checks);
-`node test/director.mjs [minutes] [games]` measures the director against the third pass's table, by hand.
+`node test/director.test.mjs` holds what replaced it (above). `test/director.mjs`, the measurement, was deleted with it.
 
 ## Stamina, dying, and the eraser (2026-12-03)
 

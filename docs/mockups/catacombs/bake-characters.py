@@ -2,16 +2,19 @@
 The table on card 9 from your own chair is a future mockup with its own bake, bake-table.py.
 
     python docs/mockups/catacombs/bake-characters.py
+    python docs/mockups/catacombs/bake-characters.py --only 55     draw only 55, re-sign the rest
 
 The close-ups are traced in WebGL. Building those programs takes the better part of a minute the first time, which is
 no use to a jump scare, so every frame is drawn once here, in headless Edge, and saved as a picture. The page only
 copies. closeups.json keeps the pictures, and one is only drawn again when its own shape or the drawing has changed.
-Needs Edge and Pillow to bake; the page needs nothing. characters.html is GENERATED: edit the others."""
+Needs Edge (Windows) or Chrome (Mac) and Pillow to bake; the page needs nothing. characters.html is GENERATED: edit the others."""
 import base64, hashlib, io, json, pathlib, re, subprocess, tempfile
 from PIL import Image
 
 here = pathlib.Path(__file__).resolve().parent
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+import sys
+# Edge on Windows, where it was first baked; Chrome on a Mac (2026-12-16, the third man was baked on Ric's Mac)
+EDGE, ANGLE = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "metal") if sys.platform == "darwin" else (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "d3d11")
 SHAPES = [[190, 404], [320, 190], [410, 190]]  # a phone upright, a computer, a phone on its side
 COLS, FPS = 6, 15
 eng = (here / "closeups.js").read_text(encoding="utf8")
@@ -26,15 +29,20 @@ document.body.innerHTML='<pre id=o>'+JSON.stringify({d,t:T.map(t=>+t.toFixed(4))
 a, b = eng.index("const SCARES = {"), eng.index("/* How each of them comes")
 parts = {m[1]: m[0] for m in re.finditer(r"\n  (\d+): \{ name:.*?` \}", eng[a:b], re.S)}
 shared = eng[:a] + eng[b:] + JS + str(SHAPES) + str(FPS)
+# --only 55 [56 ...]: draw just those, and re-sign the rest as they are. For a change to the shared code that cannot move
+# anybody else's frames, such as adding a new close-up's line to `key` (2026-12-16); otherwise bake them all.
+ONLY = set(sys.argv[sys.argv.index("--only") + 1:]) if "--only" in sys.argv else set()
 out = {}
 for n, part in parts.items():
     sig = hashlib.sha1((shared + part).encode()).hexdigest()
-    if kept.get(n, {}).get("sig") != sig:
+    if ONLY and n not in ONLY and n in kept:
+        kept[n]["sig"] = sig  # --only: a shared change that leaves this one's frames as they were (a new entry in `key`)
+    elif kept.get(n, {}).get("sig") != sig:
         js = JS.replace("@N", n).replace("@S", json.dumps(SHAPES)).replace("@F", str(FPS)).replace("@C", str(COLS))
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             f = pathlib.Path(tmp) / "bake.html"
             f.write_text("<body><script>" + eng + js + "</script></body>", encoding="utf8")
-            dom = subprocess.run([EDGE, "--headless=new", "--use-angle=d3d11", "--user-data-dir=" + tmp + r"\prof", "--timeout=200000", "--dump-dom", f.as_uri()], capture_output=True, timeout=400).stdout.decode("utf8", "replace")
+            dom = subprocess.run([EDGE, "--headless=new", "--use-angle=" + ANGLE, "--user-data-dir=" + str(pathlib.Path(tmp) / "prof"), "--timeout=200000", "--dump-dom", f.as_uri()], capture_output=True, timeout=400).stdout.decode("utf8", "replace")
         m = re.search(r'<pre id="o">(.*?)</pre>', dom, re.S)
         if not m or m[1].startswith("ERR"):
             raise SystemExit(f"{n}: {m and m[1][:300]}")
@@ -47,6 +55,7 @@ for n, part in parts.items():
         store.write_text(json.dumps(kept), encoding="utf8")
         print("baked", n, len(d["t"]), "frames", round(sum(map(len, sheets)) * .75 / 1024), "KB", flush=True)
     out[n] = {k: kept[n][k] for k in "dts"}
+store.write_text(json.dumps(kept), encoding="utf8")
 html = (here / "characters.src.html").read_text(encoding="utf8")
 assert html.count("/*BAKED*/") == 1
 html = html.replace("/*BAKED*/", "const SHAPES=" + json.dumps(SHAPES) + ",COLS=" + str(COLS) + ",SHEETS=" + json.dumps(out) + ";")

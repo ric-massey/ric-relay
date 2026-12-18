@@ -604,6 +604,19 @@ tell:"The humming, and only the humming: there is nothing to see. In its area wi
 online:"One for each player, and only that player hears it. Friends within 12 m keep it away even with their own lights off. If it takes you they find your light on the floor, dead, and nothing else.",
 music:"Every other sound drops away under the notes, so you can't miss them. They are the same three notes every time, so people learn to dread them.",
 pop:"When it has you."});
+add({n:55,k:2,name:"The third man",where:"With you while you hold the red candle lit, on any floor below the first.",st:["His prints beside yours","The candle burns down"],solo:1,draw(s,t){
+ rock(-.3);if(s===0){at(.1,.05);you(t,1);for(let n=0;n<6;n++){const x=-.75+n*.26,f=(t*1.6+n)%6;at(x,-.32+(n%2)*.1,0);oval(0,0,.07,.034,K.green,false)}}
+ else{at(.1,.05);you(0,0,{off:1});for(let n=0;n<6;n++){at(-.75+n*.26,-.32+(n%2)*.1,0);oval(0,0,.07,.034,K.mud,false)}}},
+look:"The third gravedigger, who died below on his way to the King. A slouch hat, a face gone to earth, his mouth full of it, and his shovel.",
+does:"Walks beside you while the red candle burns: fresh green prints next to yours, a beat late, sometimes going on ahead to wait.",
+notice:"Only the red candle. No other light shows him.",
+sneak:"Put the candle out, drop it, or run until it blows out, and he is gone.",
+bad:"Let it burn down to nothing in your hand and he is there: your light goes, his face and his shovel, and a handful of wet earth in your pack. He never hurts you.",
+tell:"Green prints by yours, under the red light.",
+online:"Only the one holding the candle.",
+music:"His shovel on stone.",
+pop:"When the red candle burns down in your hand. The first time only; after that it is the dark and the scrape."});
+
 add({n:57,sign:1,name:"Things you see",where:"Anywhere below the first floor.",st:["A light far off goes out","Candles out, nearest last","Wet footprints that stop","Chalk still falling","Breath in your light"],draw(s,t){
  if(s===0){const q=T(t,5);at(-1.5,0);you(t,0);light(.6,0,1.2,WHITE);if(q<.6){const b=.04*Math.sin(t*2);at(1.7,-.1+b);oval(0,0,.05,.05,K.lit,false);light(0,0,1.1,[.6,.56,.46])}}
  if(s===1){const q=T(t,6);at(-1.6,.15);you(t,0);light(.5,0,.9,WHITE);for(let n=0;n<4;n++){at(1.75-n*.75,-.35);const z=(q-.2-n*.17)*5;if(z>0){oval(0,0,.04,.04,K.wax);if(z<1)for(let k=0;k<3;k++)oval(.03*Math.sin(t*3+k*2),-z*(.12+.1*k),.02+.015*z,.02,K.grey,false)}else candle(0,0,t+n,1.2)}}

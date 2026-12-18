@@ -516,6 +516,14 @@
         for (let n = 0; n < 40; n++) r(6 + ((hash(n, 1) * 26) | 0), 6 + ((hash(n, 2) * 26) | 0), 2, 1, "#6b4a2a");
         for (let k = 0; k < 24; k++) r(6 + k, 30 - k, 1, 1, "#9a1f16");
       }),
+    rednote: () =>
+      art(40, 40, ({ r, solid, box }) => {
+        solid(box(3, 3, 34, 34, 1), PAPER, "#4a3c26", 0.05);
+        for (let k = 0; k < 14; k++) {
+          r(13 + k, 13 + k, 2, 2, "#9a1f16");
+          r(26 - k, 13 + k, 2, 2, "#9a1f16");
+        }
+      }),
     gmap: () =>
       art(60, 60, ({ r, solid, hash }) => {
         solid((i, j) => i > 2 && j > 2 && i < 57 && j < 57, ["#a8946c", "#c8b68c", "#ddd0ac"], "#4a3c26", 0.08);
@@ -1076,9 +1084,22 @@
     });
     /* the gravediggers' map over floor 3: dragged, turned a quarter at a time, settling when it lies on the real ground */
     let gl = null;
+    let redAt = null; // the X drawn on floor 2, so layTick sees when it moves or goes
     function layBuild() {
       lay2.textContent = "";
       gl = null;
+      redAt = null;
+      // "The Red Candle": an X where the third man lies now, on floor 2's sheet, while the note is yours (Ric, 2026-12-17)
+      if (floor === 1 && hooks.redMark) {
+        const R = hooks.redMark(),
+          F = FLOORS.find(q => q.L === 1);
+        if (R && F) {
+          const [a, b] = toSheet(F, R[0], R[1]);
+          redAt = R.join();
+          lay2.innerHTML = `<svg class="pp-x" viewBox="-12 -12 24 24" style="left:${a}px;top:${b}px"><title>The third man</title><path d="M-8 -8L8 8M8 -8L-8 8"/></svg>`;
+        }
+        return;
+      }
       if (floor !== 2 || !hooks.crownMap) return;
       const G = hooks.crownMap();
       if (!G) return;
@@ -1160,6 +1181,10 @@
       });
     }
     function layTick() {
+      if (floor === 1 && hooks.redMark) {
+        const R = hooks.redMark();
+        if ((R ? R.join() : null) !== redAt) layBuild();
+      }
       if (floor === 2 && hooks.crownMap) {
         const G = hooks.crownMap(),
           has = !!G,
@@ -1485,7 +1510,7 @@
       const stack = (world.RULES && world.RULES.stack) || [];
       return t.mine || t.red || !stack.includes(t.what) || tucked().includes(t.what)
         ? [t]
-        : world.me.bag.filter(q => q.what === t.what && !q.red);
+        : world.me.bag.filter(q => q.what === t.what && !q.red && (t.what !== "cells" || pct(q) === pct(t)));
     };
     function openMenu(t, b) {
       const paper = tucked().includes(t.what),
@@ -1660,6 +1685,9 @@
     /* the red candle (crown.js) is a candle to the rules and a thing of its own here: its picture, name and words */
     /* and the third man's skull (crown.js) is a skull to look at, with his name (Ric, 2026-12-04: "instead of a normal skull it should be named after the guy whose skull it is") */
     const kind = t => (t && t.red ? "redcandle" : t && t.what);
+    // a set of batteries keeps its own charge, and sets stack by whole percent (core.js `placeOf`, Ric 2026-12-17)
+    const pct = t => Math.round((t && t.charge != null ? t.charge : 1) * 100);
+    const groupOf = (t, stack) => (t.what === "cells" ? "cells:" + pct(t) : stack.includes(t.what) && !t.red ? t.what : t.id);
     const deadMan = () => {
       const c = world.crown;
       return c && c.dead ? c.dead() : "The third man";
@@ -1703,6 +1731,7 @@
         },
         scrap: "The Poem",
         slip: "A note",
+        rednote: "The Red Candle",
         redcandle: "Red candle",
         piece: "Map piece",
         gmap: "The gravediggers' map",
@@ -1714,6 +1743,7 @@
       };
     /* how much is left in a light, in words (as the kit's is), and whether it is burning or on */
     const STATE = {
+      cells: t => ` (${pct(t)}%)`,
       matches: t => ` (${t.n})`,
       rounds: t => ` (${t.n})`,
       candle: t => (t.lit ? " (lit)" : t.left < 0.3 ? " (burnt low)" : t.left < 0.75 ? " (half burnt)" : ""),
@@ -1790,6 +1820,7 @@
       scrap: "A scrap of paper.",
       piece: "A piece of an old map, torn along its folds. Fit all three on the pack's table.",
       gmap: "The gravediggers' map, put together from its pieces. Use it to lay it over your map.",
+      rednote: "Left where the red candle went out. There is an X on your map, floor 2: he lies there now.",
       get gskull() {
         return `${deadMan()}'s skull, brown with age. `;
       },
@@ -1920,7 +1951,7 @@
       markBook();
       for (const t of world.me.bag) {
         if (papers.includes(t.what)) continue;
-        const k = stack.includes(t.what) && !t.red ? t.what : t.id;
+        const k = groupOf(t, stack);
         if (at.has(k)) at.get(k).push(t);
         else {
           const g = [t];

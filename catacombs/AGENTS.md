@@ -31,9 +31,11 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/CAST-AND-FEAR.md`: a note to choose from. **No monster changes until Ric picks.** Decided:
     monsters belong to a prize's story, not a floor; every story's places exist at once; almost every
     puzzle is dangerous; the Choir is the Holy Grail's. The Crown's cast is the King, the wall dead,
-    the buried man, the Borrowed, the third man (floor 2) and the Court of Miracles (floor 3).
+    the buried man, the Borrowed and the third man (the red candle's since 2026-12-16); the Court of Miracles is
+    switched off, waiting for a story ("There is no director", below).
   - `docs/HORROR.md` and `docs/HORROR-2.md`: built, all of it (2b and 1d on 2026-12-06). HORROR-2's
-    third pass is newest where they differ. The wisp is a friend's light, your own steps in step with
+    third pass is newest where they differ; its director is gone and the wisp and the Court are switched off since
+    2026-12-16 ("There is no director", below). The wisp is a friend's light, your own steps in step with
     you, no reward, ending in white; the red one opens your pack while you are busy, takes nothing you
     need, leaves a milk tooth; opening the pack shows his hand (Ric chose the hand over the tail), then
     on his second visit his smiling face. **"Made well" is the bar.** The hand and face in the pack are
@@ -117,7 +119,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   **Up top talks to everybody** (Ric, 2026-12-10, to plan before going in), and up top only, the talkers' names show top
   left (`#talkers`); never show names below.
 - **The page's own memory is never acted or saved:** map pencil marks, which papers are unread (their tabs sticking out), the silent
-  twins and the `?director` record, per `world.game`.
+  twins and the `?director` record (since the director went, it only ever reads "quiet"), per `world.game`.
 - **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from
   every player in a step, or across a whole floor to place anything.** Never let the world depend on
   which pieces happen to be dug: `put` only takes a piece identical to what `piece` makes. Nobody
@@ -159,9 +161,16 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The Seven is a ball until woken** (foot, hand, blow), jump scare every time, then hunts by light
   alone. **Don't give it hearing.**
 - **The Borrowed:** closer only while your light is off him; only you see him; he never hurts
-  anybody; "I got you" only after his sprinting steps arrive to nobody (`ghost`), then a note
-  (`slip`) and never again for that player that game (`p.uneasy.got`); the light goes out 1.3 s,
-  **never a face**. He follows between floors 2–4; only floor 1 or time ends a visit. **He is never
+  anybody; "I'm behind you" (it was "I got you" until 2026-12-16) only after his sprinting steps arrive to nobody
+  (`ghost`), then a note (`slip`); the light goes out 1.3 s, **never a face**. He comes again 10 to 15 minutes after a
+  visit ends, on floor 2 (`gap`; no more "once a game" since 2026-12-16). **He stays on floor 2** (Ric, 2026-12-17): any
+  way off it, up or down, ends his visit, and he yells "Don't leave me" from far off when you are near any of them (Ric:
+  "This needs to be any exit"). As you step in through the Rue d'Enfer plaque to the gravediggers' way his steps run up
+  behind you to its mouth and he whispers "Don't go in there" (Ric, 2026-12-16: "right as you walk in. its the runnup
+  sounds with the dont go in there"; 2026-12-17, it was the crypt: "It's suppose to be the one with the chest. The rue
+  room"; `rue` in `MOBS.borrowed`, `w.inRue`), once a visit each (`borrowedcall`). **He never goes in there**: while you
+  are in it his visit waits outside, clocks stopped (`m.waiting`, `rueMouth`), and likewise while you hold the red
+  candle lit (below). **He is never
   sent away** (`sendAway` skips him). `MOBS.borrowed.ward` is the place for anything that keeps him off.
   **He takes nothing** (Ric, 2026-12-11): no snatching, no batteries out of the pack; he writes in the notebook at most
   five times and draws on the map at most eight a game (`writes`, `draws`, in `p.uneasy`). **He latches onto half the
@@ -174,17 +183,49 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - A death drops everything where they fell (`leaveAll`, keeping `RULES.kept`) and calls
   `mobs.forget(p)` from the `fallen` queue at the end of the step, never mid-loop. **Anything new
   that follows a player is let go there too.**
-- **The director (HORROR-2):** its dice are hashes (`die`), never `rnd()`; `p.director` saves with the
-  player; it only decides whether a haunting may start and when one must go, never moves or aims a
-  monster; its ordinary choices are never on a learnable clock. **Every start on a monster's ground comes after that ground's
-  sign.** Signs are shared (`sign`, `by`), the haunting is yours (`who`, or `all` for the lookout),
-  the effects are shared. The Court's figures are placed a cell at a time near players from `h32`,
-  **never by digging the floor.** Its numbers were set by `node test/director.mjs`: **change them only
-  by measuring again.**
+- **There is no director** (taken out 2026-12-16, Ric: "removing the director might be the good choice because the
+  borrowed and red one are suppose to be the scary monsters in the kings crown with the skelitons and the burried man
+  being the jumpscares"). `tickDirector` now only runs the arrivals and the fixed gaps: the Borrowed on floor 2 and the
+  red one on floor 3 (after his sign), each again 10 to 15 minutes after a visit (`gap`, `p.haunt`); the third man while
+  you hold the red candle lit. Don't bring back a director's pacing (quiet, build, intensity, send-aways) without Ric.
+  **The wisp and the Court of Miracles are switched off** (`off`), kept for another prize's story; so are the group
+  events. `p.director` stays as a record the cast writes in. The gap's dice are hashes (`die`), never `rnd()`.
+- **The third man comes with the red candle** (2026-12-16, Ric: "if you use the red candle you are haunted by him and if
+  the candle goes out by running out then he jump scares you"): with you while it is lit, on any floor below the first, but
+  **laying no prints of his own** (Ric, 2026-12-17: "Turn off his live prints for now except for the ones the run at you
+  before the scare"; `walk: false` in `MOBS.third`); put out, blown out or dropped, he is gone, **dropped in its last
+  seconds included** (only `p.redOut`, a burn-out in the hand, counts; Ric: "dropping in the last 2 sec shouldn't count"); burnt down in your hand, his prints run at you out of the dark in its last 2.2 s (`rush`, glowing on their own; Ric,
+  2026-12-17) and he is there (`thirdscare`: the
+  dark and wet earth in your pack; no shovel scrape since 2026-12-17, Ric: "Remove scrape sound"). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
+  change `closeups.js` first, then bake and copy). **The red candle
+  burns 4 minutes** (`RULES.redBurn`; 3 until 2026-12-17, Ric: "Bump the red candle to 4 min now since it blocks you"). While it is lit his shovel sounds in the wall beside you every minute and he grunts
+  every 40 s (`thirddig`, `thirdgrunt`, `dig`/`grunt` in `MOBS.third`; Ric, 2026-12-17), and **the Borrowed cannot haunt
+  you**: no visit starts, and one under way waits out of sight with its clocks stopped until it is out. **The chest is at the end of the cellar's middle way,
+  and his prints lead from it back out, through the plaque and about 90 s across floor 2, to where he lies, the same
+  every game** (Ric, 2026-12-17: "the green footsteps lead back out and you have to go back into the maze and follow the
+  footsteps for a while. Untill you stumble on his body"; `trail`, crown place 5, `TRAIL` and `BODY` in ground.js, written
+  by `tools/third-trail.mjs`: **never search the ground for them while the game runs**; rerun the tool if the ground near
+  the plaque changes). **His body never moves** (Ric: "not make it so he is moving around"). Burnt down in your hand, the
+  candle leaves a note, **"The Red Candle"** (`rednote`, a team paper, once a game, `noted`), at your feet: a scrap of
+  floor 2's map with his X, and the same X on your map's floor 2 while you hold it. Whoever holds it can search him,
+  candle or none; he stays all but invisible.
+  **His mound** (Ric, 2026-12-17; `tickMound`, `MOBS.third.mound`): **once a game**, fresh earth heaped across a passage,
+  **a true wall, real for everybody**, behind the candle holder between them and a partner 10 m or more back (preferred),
+  else in front of them once 90 s of candle are left: with a way round at most 30 m longer, and from 60 s left wherever it
+  closes the way ("If no good spot the one in front will always happen"; floor 2's ways round are mostly 80 m or more).
+  **Never in any light** (`litAt` in core.js), never within 3 m of anybody, never on anything, never in the crown's places;
+  it may cross his trail. **It drops when the candle goes out**, however it goes out. It is laid over the ground
+  (`heap`/`mound` in ground.js, kind 13 in the view), never dug into a piece, so the worker and `put` never know of it;
+  core.js `tick` lays this world's own again each step, because a guest's drawn-ahead copy shares the ground. Its sound
+  (2026-12-17): `thirdmound` plays `tm-rumble` and `tm-mound`, `thirdmoundfall` plays `tm-mound-fall`, shared, heard
+  within 20 m. A spade lies at each side of it (drawing
+  only, `DROPS.shovel`, the mound's `a`) and anybody within 20 m gets a little shake (`tremor`). His prints show only
+  where the red candle's light truly falls and you can see it (`redSeen`, `inSight`: the shader's own candle falloff and
+  field of view; Ric, 2026-12-17: "It should only be lighting up if it's in eyesight and the red candle"); the bony
+  prints beside them are gone (Ric, 2026-12-17).
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
   the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
-  resets that floor's timer; completed arrivals survive death. These first visits override quiet,
-  company and the eight-minute gap; the director cannot choose either before its introduction.
+  resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.
   They do not dismiss an existing Borrowed. Tight ground may delay placement until there is room.
 
 ## Weapons (`test/weapons.test.mjs`)
@@ -209,8 +250,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   drawn in pixels, never a letter on a joint (`rubble`). The answer is the first initial of the man printed with **Jr.** (Ric, 2026-12-08; the plaque reads THE FIRST LETTER OF JR; it was II and THE 2ND), never D, and every
   line naming the gravediggers goes through `said`. **No text on the right stone, no
   press-which-letter words in the note.** `plaque.box` is never refilled.
-- **The cellar:** no words in the wall. The third man's prints show only under a lit red candle;
-  **don't make him glow or show to any other light.**
+- **The cellar:** no words in the wall; the gravediggers' chest at the end of its middle way (since 2026-12-17). The third
+  man's prints show only under a lit red candle; **don't make him glow or show to any other light.**
 - **The crypt says nothing and moves:** actions are animations (`p.act`), never saved on the player.
   **Taking the crown wakes nobody** (Ric, 2026-12-08: "the final challenge to be finding your way out of the catacombs, not
   surviving a persistent boss encounter"): the torches still die one by one and the King stays lying in the coffin; no
@@ -219,14 +260,17 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   inside the crypt, never knows the carrier or follows a floor, and lies back down once nobody is in it. Don't bring
   back `kingHunt`/`tickKing`. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
 - **Only climbing out of the top (`"left"`) carries the crown out** (2026-12-09): a quit or a lost connection
-  (`"gone"`) leaves the crown and the third man's skull where the player stood (`crown.out`). Otherwise disconnecting
+  (`"gone"`) leaves the crown, the third man's skull and the red candle where the player stood (`crown.out`). Otherwise disconnecting
   won the prize and a quit skipped the way out.
 - **A paper made by the rules keeps one id a game** (`st.gmap`, pieces from `st.found`): `w.pack` shares papers with
   everybody, so a fresh id each time multiplies everybody's copies. Teammates keep their shared pieces once the map is
   shared, so `fit` never packs a second map for somebody already holding it. His search refills with whatever of his skull and
   piece is still untaken (`filled`), never plain bones while the bone door needs the skull.
-- **The floor never loses a crown or the third man's skull** (2026-12-09): what lies on the floor is kept to 400 things,
-  oldest first, through `trim` in core.js (`FLOOR`, `KEEP`). Every new way of putting something on the floor calls `trim`,
+- **The floor never loses a crown, the third man's skull or the red candle** (2026-12-09; the candle 2026-12-17, Ric:
+  "protect the red candle same way as skull and crown"): what lies on the floor is kept to 400 things, oldest first,
+  through `trim` in core.js (`FLOOR`, `KEEP`, `kept`), and a quit or a lost connection leaves all three where the player
+  stood, the candle put out (`STAY`, `stays` in crown.js). A red candle left burning on the floor burns away: that is
+  how a team loses it (Ric: "That's how you mess up the game"). Every new way of putting something on the floor calls `trim`,
   never its own `shift`.
 - The crown is pixel art everywhere; keep it in the game's pixels. **Since 2026-12-11 it is Ric's ornate crown everywhere**
   (Ric: "The higher quality one is the one that should be used everywhere else"): `docs/mockups/catacombs/crown/ornate-front.png`

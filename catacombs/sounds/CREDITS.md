@@ -372,6 +372,20 @@ rough and cracked like a throat full of grit and dust, slow and breathy, speakin
 hushed, menacing, almost-whisper. Sinister and quietly pleased with itself, a man who has been following someone in the
 dark for a long time. Dry, intimate, no reverb, no theatrical villain growl, no accent.
 
+### The Borrowed's three lines, batch K (2026-12-16)
+
+`borrowed-behind-1` to `-3.wav` ("I'm behind you", replacing "I got you" where he reaches you), `borrowed-crypt-1` to
+`-3.wav` ("Don't go in there", whispered at the Rue d'Enfer plaque, the crypt when made) and `borrowed-leave-1` to `-3.wav` ("Don't leave me", yelled
+from far off by a way off floor 2), for docs/AI-SOUND-BRIEF.md's batch K. The 2026-12-05 voice was never saved to the account, so
+it was designed again from the same description with Voice Design (`text_to_voice`) and the first preview saved as
+"Catacombs - The Borrowed" (voice id `rLiM5Pom5ftzqlP8eDZR`), so later lines can match it. Each take was spoken by that
+voice with Eleven v3 (`text_to_speech`), led by an audio tag for the delivery: `[slowly, pleased]`, `[whispers]`,
+`[menacing, close]`; `[breathing heavily] [whispers urgently]`, `[panting] [whispers]`, `[out of breath] [whispering]`;
+`[shouting, desperate]`, `[yelling, pleading]`, `[screaming, raw]`. Trimmed to the voice, made mono 22.05 kHz, levelled
+to -16 LUFS, faded in 10 ms and out 60 ms; every take's words checked back with speech-to-text. The game plays the three
+of each at random. The source MP3s and the three voice previews are kept, uncommitted, in
+`sound-sources/files/elevenlabs/borrowed/k/`.
+
 ### HORROR-2: the third man and the Court of Miracles (2026-12-06)
 
 docs/AI-SOUND-BRIEF.md's batch I, for docs/HORROR-2.md (Ric: "good sound which will need to be generated"). The same
@@ -386,6 +400,7 @@ quiet sign, two of the rest, played without repeating. The begging was checked b
 | `tm-dig-wall-1` to `-3.wav` | 5 s | Someone digging inside the stone wall right beside the listener, as if tunnelling through the rock a hand's width away: short scraping spade strokes into packed earth and grit, small stones trickling down inside the wall, muffled by limestone but close and intimate. Uneven strokes that stop and start. No voice, no breathing, no music, no room echo. |
 | `tm-steps-extra-1` to `-2.wav` | 4 s | Heavy old leather work boots walking slowly on gritty stone, five steps, each a fraction of a second late as if following someone, and now and then the faint drag of an iron spade held low touching the floor. Quiet and close, slightly muffled. No voice, no breathing, no music, no room echo. |
 | `tm-earth-pack-1` to `-2.wav` | 1 s | A handful of wet earth and grit dropped into a canvas backpack: a soft heavy pat, then a trickle of fine gravel sliding down inside the fabric. Close, quiet and dry. No voice, no music. |
+| `tm-grunt-1` to `-3.wav` | 1.1–1.4 s | ElevenLabs sound effects, 2026-12-17: an old gravedigger's grunt of effort heaving a shovelful of wet earth, heard muffled through the limestone wall right beside you; three prompts, no words (checked by transcription). Played every 40 s while the red candle is lit. |
 | `tm-mound-1.wav` | 2.1 s | Take 2 of 3, Ric's pick 2026-12-17. ElevenLabs sound effects, 2026-12-17: fresh earth piling up out of nowhere to block a stone passage underground, a deep whoosh of soil rising and spilling over itself, wet clods thudding, pebbles rattling down the new heap; no tools, no voice. Played as the third man's mound comes up, for anybody within 20 m. |
 | `tm-mound-fall-1.wav` | 2.2 s | Take 3 of 3, Ric's pick 2026-12-17. ElevenLabs sound effects, 2026-12-17: a tall heap of damp earth blocking a tunnel slumping flat all at once, clods spreading over stone, a dull settling thud and a trickle of grit; three prompts. Played as the mound drops when the red candle goes out. |
 | `tm-rumble-1.wav` | 2.5 s | Take 1 of 3, Ric's pick 2026-12-17. ElevenLabs sound effects, 2026-12-17: a deep low rumble up through solid rock underfoot, earth and stone shifting, limestone grinding and grit trembling loose, then fading under the floor; not an explosion or thunder; three prompts. Played with the mound's little screen shake as it comes up. |

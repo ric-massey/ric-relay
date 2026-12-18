@@ -165,6 +165,13 @@ What that settles:
   has Marcel's body outside the Choir, and TODO item 2 has the Choir guarding a prize with a totem and a
   key). It is that story's monster, not the general fear of floor 4.
 
+## Decided 2026-12-16: the Crown's scares, and no director
+
+Ric: "the borrowed and red one are suppose to be the scary monsters in the kings crown with the skelitons and the
+burried man being the jumpscares". The director is out; the Borrowed and the red one come by their floor and a fixed
+gap; the third man is the red candle's (README, "No director"). The wisp and the Court are switched off, waiting for a
+story. The sort below is still open.
+
 ## A first sort of the cast by story (proposed, for Ric to change)
 
 Who fits which prize, by what the prize is about. The prize lines are the drafts on the menu

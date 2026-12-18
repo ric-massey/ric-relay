@@ -10,6 +10,48 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## No director; the monsters are the prize's (2026-12-16)
+
+Ric: "removing the director might be the good choice because the borrowed and red one are suppose to be the scary
+monsters in the kings crown with the skelitons and the burried man being the jumpscares", and before it, "we do a bit
+of a pivot the mobs are made for specific prizes". Built the same day: README, "No director".
+
+- [x] **The director is out.** The Borrowed (floor 2) and the red one (floor 3) come by their five-minute arrival, then
+  again 10 to 15 minutes after each visit ("On a fixed gap").
+- [x] **The wisp and the Court of Miracles are switched off** ("Switch both off").
+- [x] **The third man comes with the red candle**, and if it burns down in your hand he is there ("if the candle goes out
+  by running out then he jump scares you"). **The red candle lasts 4 minutes** (3 until 2026-12-17: "Bump the red candle to 4 min now since it blocks you").
+- [ ] **Ric to look at: the third man's full-screen close-up** (Ric: "we will need a full screen draw up for him"). Drawn
+  2026-12-16 as close-up 55 in `docs/mockups/catacombs/characters.html` (his card, "Play the close-up") and in the game
+  the first time the red candle burns down in your hand. Say what to change; it is changed in `closeups.js` first, then
+  baked (`bake-characters.py --only 55`, which now runs on the Mac with Chrome) and copied (`make-closeups.mjs`).
+- [x] **The Borrowed's lines are wired**: "I'm behind you" (his note says it), "Don't go in there" at the Rue d'Enfer plaque, "Don't
+  leave me" by any way off floor 2 (both moved 2026-12-17).
+- [x] **Their takes**: made 2026-12-16, three of each, playing at random (docs/AI-SOUND-BRIEF.md, batch K). Decided
+  (Ric, 2026-12-17: "I thought were already decided"); nothing waits on them.
+- [x] **The chest in the cellar, and his prints lead back out to him** (2026-12-17). Ric: "when they pick up the chest the
+  green footsteps lead back out and you have to go back into the maze and follow the footsteps for a while. Untill you
+  stumble on his body"; asked, "About 1.5 minutes", "Move the chest back there in one of those ways. Instead of it being
+  in the first room", "Same every game", and if the candle dies first, "Note marks his body". His body never moves
+  ("not make it so he is moving around"). README, "Since 2026-12-17 the chest is in the cellar".
+- [ ] **Ric to try: the walk from the chest to him.** 124 m past the plaque, about 90 s, to a small room off the tunnel.
+  Say if it is too long, too short, or ends in the wrong kind of place (`tools/third-trail.mjs` picks it).
+- [x] **The sound of the third man's mound** (Ric, 2026-12-17: "A sound will need to be made as well", "add the sound to
+  the todo"): earth heaped fast across a passage, heard by anybody within 20 m of it (Ric: "Anyone within 20m"), and its
+  drop when the candle goes out. The rules already say `thirdmound` and `thirdmoundfall` with where; sounds.js plays
+  nothing for them yet. A generated take with a long prompt, then the listening room. **Made 2026-12-17**: three takes
+  each of `tm-mound` and `tm-mound-fall` (docs/AI-SOUND-BRIEF.md, batch L); Ric picked take 2 and take 3 the same day
+  ("Clip 2 for mound", "Clip 3 for mound fall"), and the shovel scrape went ("Remove scrape sound").
+- [x] **A rumble under the mound as it comes up** (Ric, 2026-12-17: "add in a rumble sound to be put in when the mound
+  appears"): low, through the floor, with the little screen shake it already has (`tremor`, page/loop.js), on
+  `thirdmound`. **Made 2026-12-17**: three takes of `tm-rumble`; Ric kept take 1 ("Clip 1 for
+  rumble"), playing with the shake.
+- [ ] **Ric to try: the third man's mound** (built 2026-12-17; README, "His mound"). Behind you with a partner 10 m back,
+  else in front of you late in the candle. On floor 2 a way round in front is 80 m or more nearly everywhere along his
+  trail, so the front one comes at 60 s left and blocks the trail until the candle goes out: say if that is too hard.
+- [ ] **Ask: the pivot.** Which prize each monster belongs to (docs/CAST-AND-FEAR.md, "A first sort of the cast by story"),
+  which stay everywhere, and whether another prize's monsters wait in their places before that prize is built.
+
 ## Saving a server's game (2026-12-16)
 
 Ric: "saving needs to somehow be implimented", then "it should be a save button. i like the idea of continuing on a
@@ -114,7 +156,7 @@ docs/ACCOUNTS.md, "Saved games"). Live once Ric runs `atlas/supabase/migrations/
 
 ## Encounter arrivals completed (2026-12-07)
 
-- [x] **Five minutes into floor 2: the Borrowed; five into floor 3: the red one** (Ric). Personal, continuous floor timers; once per game, kept in saves, reset on leaving before the arrival. Later visits keep the ordinary director. README, "Five-minute first arrivals".
+- [x] **Five minutes into floor 2: the Borrowed; five into floor 3: the red one** (Ric). Personal, continuous floor timers; once per game, kept in saves, reset on leaving before the arrival. Later visits kept the ordinary director, until it went on 2026-12-16 ("No director", above): they come on a fixed gap now. README, "Five-minute first arrivals".
 
 ## Crown polish completed (2026-12-03)
 
@@ -479,7 +521,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
    meeting: floor 2, 9.2 to 2.8 minutes; floor 3, 13.6 to 1.9; floor 4, 4.7 to 1.9. README, "Where they are".
    **Left, waiting on the map**: the ways to the prizes (multiplayer) and to your brother (single player), each in
    their own places, as ends of the routes (`ways` in `mobs.js` has the place for them).
-   **Next: a build-up before the confrontation** (planned 2026-12-03). **There is one now** (Ric, 2026-12-11: "there is kinda a buildup"): HORROR-2's director, quiet then building, with signs before a start. The fuller plan below is not all built (shared area clocks, false signs, learning). Ric: "It should have like 10
+   **Next: a build-up before the confrontation** (planned 2026-12-03). **There is one now** (Ric, 2026-12-11: "there is kinda a buildup"): HORROR-2's director, quiet then building, with signs before a start (taken out 2026-12-16: "No director", above). The fuller plan below is not all built (shared area clocks, false signs, learning). Ric: "It should have like 10
    min to 15 min of buildup. You ran into an area. And now it has 15ish minutes till it actually confronts you." This
    replaces "walk in and it comes" for the four (the thing, the buried man, the swallower, the wax man). **The Seven do
    not count** (Ric: "The seven if you don't touch shouldn't count"): you only meet one if you touch it, so they are not

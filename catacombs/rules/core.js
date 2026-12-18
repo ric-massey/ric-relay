@@ -67,8 +67,10 @@
     cells: 3,
     matches: 25,
     moreLight: 2, // how much more often batteries and candles are found than `stuff` says (Ric, 2026-12-03)
+    cellsFound: 0.5, // ...then batteries half as often again, for the Crown (Ric, 2026-12-17: "like 50% less then there is now")
     head: { reach: 5.6, bright: 1.15 },
     candle: { r: 2.4, i: 0.32, burn: 900, c: 2 },
+    redBurn: 300, // s a whole red candle would burn: the chest's, at 0.8, lasts 240 (Ric, 2026-12-17: "Bump the red candle to 4 min now since it blocks you"; it was 3)
     redDim: 0.9, // the red candle (the gravediggers' chest, crown.js) is a little dimmer than a candle, and red (c 5) (Ric, 2026-12-04: "a bit dimmer then a normal candle. Just a tiny bit")
     lantern: { r: 4.6, i: 0.68, burn: 1200, c: 4 },
     /* The thing's life (Ric, 2026-12-02: "500, kept between fights"), in shares of yours: 5 is 500. One brought by an
@@ -121,11 +123,11 @@
       "tooth"
     ], // a sou, wet earth and a milk tooth: what the Court and the third man leave (HORROR-2)
     // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
-    papers: ["letter", "confession", "note", "scrap", "gmap", "slip"],
+    papers: ["letter", "confession", "note", "scrap", "gmap", "rednote", "slip"],
     /* Every paper is tucked into the notebook and takes none of the pack's places (Ric, 2026-12-04: "Any papers go in the
        notebook. They shouldn't take up space in your backpack anyway"): the crown's papers, its map pieces and the pages
        torn out of the sketchbook. */
-    tucked: ["letter", "confession", "note", "scrap", "gmap", "piece", "page", "slip"],
+    tucked: ["letter", "confession", "note", "scrap", "gmap", "rednote", "piece", "page", "slip"],
     kept: [
       "map",
       "sketchbook",
@@ -138,9 +140,10 @@
       "scrap",
       "piece",
       "gmap",
+      "rednote",
       "slip"
     ], // what the dead keep (leaveAll): his own papers
-    fixed: ["letter", "confession", "note", "scrap", "piece", "gmap"], // a prize's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); every prize's go here (KINGS-CROWN.md Part 1)
+    fixed: ["letter", "confession", "note", "scrap", "piece", "gmap", "rednote"], // a prize's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); every prize's go here (KINGS-CROWN.md Part 1)
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -584,10 +587,9 @@
       events.push({ type: "back", who: p.id });
       return true;
     }
-    /* How strong his light is: steady, then failing over the last of the batteries. */
-    /* A flashlight going flat does not flicker (Ric, 2026-11-30: "it should not go as far slowly and get
-       dimmer"): over the last quarter of the batteries it fades smoothly, and its reach comes in with it,
-       from 5 m to under 2. */
+    /* How strong his light is: the batteries' charge, and nothing else (Ric, 2026-12-17: "make it so the brightness of the
+       flashlight directly coorispoinds with the percentage"): at 60% it is 60% as bright, and its reach comes in with it.
+       It was full to the last quarter, then fading. A flashlight going flat does not flicker (2026-11-30). */
     /* Which light is in his hand: the flashlight (`use` null), or the headlamp, a candle or the lantern from the pack (`use`
        is its id). One at a time. The flashlight's set is `p.charge`; the headlamp's is on the headlamp, so it keeps it
        when put down. `power` is the beam's (flashlight or headlamp), `glow` a candle's or the lantern's, all round. */
@@ -634,7 +636,7 @@
       if (!beams(p)) return 0;
       const c = cellOf(p);
       return (
-        (!switched(p) || p.swap > 0 || c <= 0 || p.out ? 0 : c > 0.25 ? 1 : Math.pow(c / 0.25, 0.8)) *
+        (!switched(p) || p.swap > 0 || c <= 0 || p.out ? 0 : Math.min(1, c)) *
         (p.dip > time ? 0.15 : 1) *
         (p.sealed > time ? 0.5 : 1) *
         (p.dark > time ? 0 : 1) *
@@ -654,15 +656,22 @@
     const shining = p => !p.dead && ((power(p) > 0 && lifted(p) > 0.5) || glow(p) > 0);
     /* enough to read the pack and the map by, 0 to 1 */
     const lightOf = p => (p.dead ? 0 : Math.max(lifted(p) > 0.5 || p.busy ? power(p) : 0, Math.min(1, glow(p) * 1.6)));
-    /* Change the batteries in the light in hand (the flashlight's if he is holding a candle or the lantern). A set comes
-       out of the pack as he starts; "none" if there is none. */
-    function change(p = me) {
+    /* Change the batteries in the light in hand (the flashlight's if he is holding a candle or the lantern). The set he
+       chose (`id`, a set tapped in the pack), else the fullest, comes out of the pack as he starts; "none" if there is
+       none. The set that was in the light goes into the pack when he is done, at whatever it had left (Ric, 2026-12-17:
+       "when you remove a battery you put it in your backpack at whatever percent it was"), flat ones too. */
+    function change(p = me, id) {
       if (p.out || p.dead || p.climb || p.squeeze || p.swap) return false;
-      const k = p.bag.findIndex(t => t.what === "cells");
+      let k = id ? p.bag.findIndex(t => t.id === id && t.what === "cells") : -1;
+      if (k < 0)
+        for (let i = 0; i < p.bag.length; i++)
+          if (p.bag[i].what === "cells" && (k < 0 || cellCharge(p.bag[i]) > cellCharge(p.bag[k]))) k = i;
       if (k < 0) return "none";
-      p.bag.splice(k, 1);
+      const set = p.bag.splice(k, 1)[0];
       const t = held(p);
       p.swapFor = t && t.what === "headlamp" ? t.id : null;
+      p.swapIn = cellCharge(set);
+      p.swapOut = t && t.what === "headlamp" ? t.charge || 0 : p.torchless ? null : p.charge;
       p.swap = RULES.swap;
       p.busy = false;
       p.vx = p.vy = 0;
@@ -697,7 +706,7 @@
       } // his own flashlight: switched, or out of the pack
       const t = p.bag.find(q => q.id === id);
       if (!t) return null;
-      if (t.what === "cells") return change(p) === true ? "changing" : "none";
+      if (t.what === "cells") return change(p, t.id) === true ? "changing" : "none";
       // the cross: held up ten seconds at a time, cracking a little each time; three uses (the mockup's "The cross")
       if (t.what === "cross") {
         if (p.cross > time) return "held";
@@ -790,7 +799,8 @@
     function burnOne(t, dt) {
       const L = RULES[t.what];
       if (t.what === "candle") {
-        t.left = Math.max(0, t.left - dt / L.burn);
+        // the red candle from the chest (left 0.8) burns 4 minutes (Ric, 2026-12-17; it was 3)
+        t.left = Math.max(0, t.left - dt / (t.red ? RULES.redBurn : L.burn));
         return t.left > 0;
       }
       t.oil = Math.max(0, t.oil - dt / L.burn);
@@ -801,16 +811,31 @@
     }
     /* The pack's places: a kind that stacks is one place however many there are, anything else is one each. */
     // declared, not assigned, because going in (`restock`) asks them before this line is reached
+    /* A set of batteries keeps its own charge (Ric, 2026-12-17: "if you look at them in your backpack they say the % if
+       they are the same percent they stack"): sets stack by whole percent, so a part-used one takes a place of its own.
+       A set with no `charge` is a full one (found, and every set before 2026-12-17). */
+    function cellCharge(t) {
+      return t && t.charge != null ? t.charge : 1;
+    }
+    function cellPct(t) {
+      return Math.round(cellCharge(t) * 100);
+    }
     function placeOf(t) {
-      return RULES.tucked.includes(t.what) ? null : RULES.stack.includes(t.what) && !t.red ? t.what : t.id;
+      if (RULES.tucked.includes(t.what)) return null;
+      if (t.what === "cells") return "cells:" + cellPct(t);
+      return RULES.stack.includes(t.what) && !t.red ? t.what : t.id;
     } // the red candle is not one of the candles
     function placesIn(p) {
       const s = new Set(p.bag.map(placeOf));
       s.delete(null);
       return s.size;
     }
-    function room(p, what) {
+    function room(p, what, t) {
       if (RULES.tucked.includes(what)) return true;
+      if (what === "cells") {
+        const k = "cells:" + cellPct(t);
+        return p.bag.some(q => q.what === "cells" && placeOf(q) === k) || placesIn(p) < RULES.bagSize;
+      }
       if (what === "rounds") {
         const b = p.bag.find(t => t.what === "rounds");
         return b ? b.n < RULES.rounds.most : placesIn(p) < RULES.bagSize;
@@ -958,7 +983,7 @@
     }
     /* Put something in the pack: a torn-out page, or whatever is handed in. */
     function stow(p, what, more) {
-      if (!room(p, what)) return null;
+      if (!room(p, what, more)) return null;
       return pack(p, fresh(what, more));
     }
     /* Put something from the pack (or the weapon, "arm") down at his feet, where anybody can find it. */
@@ -1581,6 +1606,24 @@
       return b;
     }
     const offMap = p => !levels[p.level].known(p.x, p.y);
+    /* Whether any light at all falls on a spot of floor L: a player's beam, candle or lantern, a light on the ground's
+       things, one put down, a flashlight lying on, or one of the cast's (mobs.js `lights`). The third man's mound
+       never comes up in any light (Ric, 2026-12-17: "if there is light on any area it can't have a mound appear"). */
+    function litAt(L, x, y) {
+      for (const q of players) if (!q.out && !q.dead && q.level === L && litBy(q, x, y) > 0.004) return true;
+      for (const t of levels[L].around(x, y, 13))
+        if (t.light && !t.doused && Math.hypot(t.x - x, t.y - y) < t.light.r && open(L, t.x, t.y, x, y)) return true;
+      for (const d of dropped) {
+        if (d.level !== L || !d.thing) continue;
+        const r = d.thing.lit && RULES[d.what] && RULES[d.what].r ? RULES[d.what].r : 0,
+          beam = d.what === "flashlight" && d.thing.on && d.thing.charge > 0 ? 8 : 0,
+          far = Math.max(r, beam);
+        if (far && Math.hypot(d.x - x, d.y - y) < far && open(L, d.x, d.y, x, y)) return true;
+      }
+      if (mobs)
+        for (const m of mobs.lights(L)) if (Math.hypot(m.x - x, m.y - y) < m.r && open(L, m.x, m.y, x, y)) return true;
+      return false;
+    }
 
     function nearby(p = me, r = 1.5) {
       let best = null,
@@ -1715,10 +1758,9 @@
     };
     const free = (l, x, y) => l.dist(x, y) > 0.24 && !l.known(x, y);
     /* Steps toward a spot, by the ground that can be walked, within about 14 m. */
-    function route(l, x, y, gx, gy, awayFrom, fit = 0.24, free = false) {
-      // free: may go on the surveyed sheet too (the living walk there)
+    function route(l, x, y, gx, gy, awayFrom, fit = 0.24, free = false, W = 95) {
+      // free: may go on the surveyed sheet too (the living walk there); W: cells across the search (95, 28 m)
       const c = 0.3,
-        W = 95,
         H2 = W >> 1,
         ox = Math.round(x / c) - H2,
         oy = Math.round(y / c) - H2,
@@ -2300,12 +2342,14 @@
     // what can be found by searching: the swung weapons, not the bat (only ever traded) and never a gun (TODO.md, 1)
     /* What lies on the floor is kept to `FLOOR` things, the oldest going first, but never the crown or the third man's
        skull (2026-12-09): the wall dead drop bones as they are struck and every death lays a pack, so a long game pushed a
-       dropped crown or skull off the end, and with the skull gone the bone door could never open. */
+       dropped crown or skull off the end, and with the skull gone the bone door could never open. The red candle is kept
+       the same way (Ric, 2026-12-17: "protect the red candle same way as skull and crown"): without it nobody finds him. */
     const FLOOR = 400,
-      KEEP = ["crown", "gskull"];
+      KEEP = ["crown", "gskull"],
+      kept = d => KEEP.includes(d.what) || !!(d.thing && d.thing.red);
     function trim() {
       while (dropped.length > FLOOR) {
-        const k = dropped.findIndex(d => !KEEP.includes(d.what));
+        const k = dropped.findIndex(d => !kept(d));
         if (k < 0) break;
         dropped.splice(k, 1);
       }
@@ -2483,7 +2527,7 @@
         events.push({ type: "took", who: p.id, what: "flashlight" });
         return;
       }
-      if (!RULES.arms[o.what] && !room(p, o.what)) {
+      if (!RULES.arms[o.what] && !room(p, o.what, o.thing)) {
         events.push({ type: "full", who: p.id });
         return;
       }
@@ -2526,10 +2570,14 @@
        for everybody in this world: places one person has turned over are turned over for the next. */
     const boxes = new Map();
     /* Batteries and candles turn up `moreLight` times as often as the tables say (Ric, 2026-12-03: more common, because "if
-       you run out of light your just fucked"). */
+       you run out of light your just fucked"). Batteries then `cellsFound` of that (2026-12-17, half): what is taken from
+       their weight goes to `none`, so a place turns up exactly half as many and nothing else more often. */
     const lit = T => {
       const o = {};
-      for (const w in T) o[w] = w === "cells" || w === "candle" ? T[w] * RULES.moreLight : T[w];
+      for (const w in T)
+        o[w] =
+          w === "candle" ? T[w] * RULES.moreLight : w === "cells" ? T[w] * RULES.moreLight * RULES.cellsFound : T[w];
+      if (T.cells) o.none = (T.none || 0) + T.cells * RULES.moreLight * (1 - RULES.cellsFound);
       return o;
     };
     function box(o) {
@@ -2665,7 +2713,7 @@
         pack(p, t);
         if (t.n <= 0) b.slots[k] = null;
       } else {
-        if (!room(p, t.what)) {
+        if (!room(p, t.what, t)) {
           events.push({ type: "full", who: p.id });
           return null;
         }
@@ -2884,6 +2932,7 @@
             if (t.what === "candle") {
               p.bag.splice(p.bag.indexOf(t), 1);
               p.use = null;
+              if (t.red) p.redOut = t.id; // burnt out in the hand: the third man's moment (mobs.js `tickThird`)
             }
             events.push({ type: "burnt", who: p.id, what: t.what });
           }
@@ -2895,15 +2944,22 @@
       if (p.swap) {
         p.swap = Math.max(0, p.swap - dt);
         if (!p.swap) {
-          const h = p.swapFor && p.bag.find(q => q.id === p.swapFor);
+          const h = p.swapFor && p.bag.find(q => q.id === p.swapFor),
+            fill = p.swapIn != null ? p.swapIn : 1;
           if (h) {
-            h.charge = 1;
+            h.charge = fill;
             h.on = true;
           } else {
-            p.charge = 1;
+            p.charge = fill;
             if (!held(p)) p.lamp = true;
           }
-          p.swapFor = null;
+          // the set that came out, into the pack at what it had left, or at his feet if there is no room
+          if (p.swapOut != null) {
+            const old = fresh("cells", { charge: Math.max(0, p.swapOut) });
+            if (room(p, "cells", old)) pack(p, old);
+            else lay(p, old);
+          }
+          p.swapFor = p.swapIn = p.swapOut = null;
           events.push({ type: "fresh", who: p.id });
         }
       }
@@ -2982,6 +3038,8 @@
     const fallen = []; // who died since the last step ended (mobs.js `forget`)
     function tick(dt, input) {
       time += dt;
+      // the third man's mound, this world's own: a guest's drawn-ahead copy shares the ground (page/servers.js `shadow`)
+      if (mobs) mobs.heaps();
       const all = Array.isArray(input) ? input : [input];
       for (let i = prints.length; i--;) if (time - prints[i].t > prints[i].life) prints.splice(i, 1);
       while (ripples.length && time - ripples[0].t > RULES.ripple) ripples.shift();
@@ -3057,6 +3115,9 @@
           },
           h32: Ground.h32,
           inCrypt: (L, x, y) => !!crown && crown.inCrypt(L, x, y),
+          inRue: (L, x, y) => !!crown && crown.inRue(L, x, y),
+          litAt,
+          dropped: () => dropped,
           district: (L, x, y) => (levels[L].Q && levels[L].Q.district ? levels[L].Q.district(x, y) : null),
           ripples,
           lightOf,
@@ -3163,6 +3224,7 @@
           now: () => time,
           h32: Ground.h32,
           game,
+          RULES,
           fresh,
           room,
           pack,
@@ -3315,6 +3377,7 @@
       lifted,
       lightOf,
       litBy,
+      litAt,
       topSpeed,
       hurt,
       blood,

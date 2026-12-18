@@ -326,6 +326,7 @@
     "tm-dig-wall": 3,
     "tm-steps-extra": 2,
     "tm-earth-pack": 2,
+    "tm-grunt": 3, // his grunts in the wall while the red candle is lit (2026-12-17)
     "tm-mound": 1, // take 2 of 3, Ric's pick (2026-12-17); his mound heaped across the passage, and its drop when the candle goes out (2026-12-17)
     "tm-mound-fall": 1, // take 3 of 3, Ric's pick
     "tm-rumble": 1, // take 1 of 3, Ric's pick; under the mound as it comes up, with the little shake (page/loop.js `tremor`)
@@ -355,6 +356,10 @@
     "red-hand-gone": 1
   }))
     GENERATED[cue] = Array.from({ length: n }, (_, i) => `generated/${cue}-${i + 1}.wav`);
+  /* The Borrowed's three lines of 2026-12-16 (AI-SOUND-BRIEF.md, batch K): three takes each, played at random, in the
+     voice "Catacombs - The Borrowed" saved to the ElevenLabs account that day. Drop a take Ric doesn't like from here. */
+  for (const cue of ["borrowed-behind", "borrowed-crypt", "borrowed-leave"])
+    GENERATED[cue] = [1, 2, 3].map(n => `generated/${cue}-${n}.wav`);
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -468,6 +473,30 @@
     gain: 0.55,
     about: "The Borrowed whispering: barely there far off, at your ear when he reaches you (sound-scene.js)."
   });
+  /* The Borrowed's lines of 2026-12-16 (Ric): "Don't go in there", whispered as his running steps reach you when the
+     crypt has opened, and "Don't leave me", yelled from far off near a way up to the first floor
+     (docs/AI-SOUND-BRIEF.md, batch K). */
+  configure("borrowed-crypt", {
+    own: true,
+    far: 8,
+    gain: 0.9,
+    about: 'The Borrowed whispering "Don\'t go in there" at your ear, as his running steps reach you by the open crypt.'
+  });
+  configure("borrowed-leave", {
+    own: true,
+    far: 40,
+    gain: 1,
+    about: 'The Borrowed yelling "Don\'t leave me" from far off, near a way up to the first floor.'
+  });
+  configure("borrowed-behind", {
+    own: true,
+    critical: true,
+    far: 8,
+    gain: 0.9,
+    tail: true,
+    about: "The Borrowed reaching you: a deep, gravelly man's voice, close, saying \"I'm behind you\"."
+  });
+  // "I got you", his line until 2026-12-16 (Ric: "instead of i got you he should say - I'm behind you"); kept to hear
   configure("borrowed-got", {
     own: true,
     critical: true,
@@ -501,9 +530,15 @@
   });
   configure("tm-dig-wall", {
     own: true,
-    far: 6,
-    gain: 0.5,
+    far: 8,
+    gain: 1, // 0.5 until 2026-12-17 (Ric: "increase the digging sounds while carrying the candle")
     about: "The third man digging in the wall beside you, keeping pace while you move."
+  });
+  configure("tm-grunt", {
+    own: true,
+    far: 6,
+    gain: 0.6,
+    about: "The third man grunting as he digs, in the wall beside you, every 40 s while the red candle is lit."
   });
   // his mound (Ric, 2026-12-17: "A sound will need to be made as well", heard by "Anyone within 20m"; "add in a rumble
   // sound to be put in when the mound appears"): shared, so everybody near hears it, not only the candle holder
@@ -1102,12 +1137,19 @@
     }
     function event(e, world) {
       const p = listener(),
-        cue = CUES[e.name] || {};
+        cue = CUES[e.name] || {},
+        // first, because the cues from here down use it: it was declared by the King's further down, so every use above
+        // that (the third man's earth in the pack, the red one's tooth, the coin, the extra steps) threw (found 2026-12-17)
+        later = (ms, f) => setTimeout(f, ms);
       if (!p) return;
-      // "I got you", then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
+      // "I'm behind you" (it was "I got you" until 2026-12-16), then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
+      if (e.type === "borrowedcall") {
+        if (e.who === p.id) play(e.what === "leave" ? "borrowed-leave" : "borrowed-crypt", e.x, e.y, e.level); // "rue": the cue keeps its old name
+        return;
+      }
       if (e.type === "igotyou") {
         if (e.who !== p.id) return;
-        play("borrowed-got", p.x, p.y, p.level);
+        play("borrowed-behind", p.x, p.y, p.level);
         const at = (ms, n, g) => setTimeout(() => play(n, e.x, e.y, e.level, g), ms);
         at(1500, "pack-open", 0.8);
         at(2100, "paper-fold", 0.9);
@@ -1153,6 +1195,28 @@
           if (e.who === p.id) later(1800, () => play("court-coin-pack", p.x, p.y, p.level));
           return;
         }
+        // the red candle burnt down in your hand: his shovel on the stone right at you, under his close-up (55) the first time
+        // the red candle lit: his shovel in the wall beside you every minute, and a grunt every 40 s (Ric, 2026-12-17)
+        if (e.type === "thirddig") {
+          if (mine) play("tm-dig-wall", e.x, e.y, e.level);
+          return;
+        }
+        if (e.type === "thirdgrunt") {
+          if (mine) play("tm-grunt", e.x, e.y, e.level);
+          return;
+        }
+        // his mound coming up and dropping: heard by anybody on the floor within 20 m (the cue's `far`), not only you
+        if (e.type === "thirdmound") {
+          play("tm-rumble", e.x, e.y, e.level);
+          later(150, () => play("tm-mound", e.x, e.y, e.level));
+          return;
+        }
+        if (e.type === "thirdmoundfall") {
+          play("tm-mound-fall", e.x, e.y, e.level);
+          return;
+        }
+        // the scare is silent but for the earth in your pack (`thirdend`): the scrape is gone (Ric, 2026-12-17)
+        if (e.type === "thirdscare") return;
         if (e.type === "thirdend") {
           if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level));
           return;
@@ -1239,8 +1303,7 @@
       }
       /* docs/HORROR.md (built 2026-12-04): the King. A generated take plays where there is one (AI-SOUND-BRIEF.md), the
          nearest recording we had until then where there is not (`or`). Every one-time cue here happens once a crown. */
-      const or = (a, b) => (FILES[a] ? a : b),
-        later = (ms, f) => setTimeout(f, ms);
+      const or = (a, b) => (FILES[a] ? a : b);
       if (e.type === "lid") {
         play(or("lid-push", "stone-grind"), e.x, e.y, e.level, 1.2);
         return;

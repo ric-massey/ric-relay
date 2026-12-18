@@ -301,6 +301,39 @@ words (rule 8). The hand and the face are pictures first: their sounds start on 
 | `red-face-pass` | 1.5 s, 3 takes | Something small crouched behind an open canvas backpack darting past it from one side to the other: a quick scuff of bare feet and knees on gritty stone, a brush of skin against the canvas, and one held breath let out through the nose through a smile, like a giggle kept in, then small bare feet running off fast. Very close, dry and intimate. No words, no music, no room echo. | his face sliding past behind your pack, the second visit (Ric's idea) |
 | `red-tooth` | 1 s, 2 takes | A single small milk tooth dropped into a canvas backpack and clicking once against a tin inside, a tiny hard bony tick, with the faintest rustle of fabric. Very close and quiet. No voice, no music. | the tooth found in your pack |
 
+## Batch K: the Borrowed's three lines (asked for and made 2026-12-16)
+
+Ric: "if he is haunting you and you open the crypt before you go in you hear running footsteps and his whispering
+'dont go in there' / when you get close to exits he doesnt run up he yells from far away - 'Dont leave me' / instead of
+i got you he should say - 'I'm behind you'". The same designed voice as `borrowed-got` (sounds/CREDITS.md, "The
+Borrowed's voice": reuse that voice id if it is still in the ElevenLabs account, else design it again from the same
+description). Three takes each, to the listening room first; Ric picks. Cut, mono 22.05 kHz, faded, -16 LUFS, the words
+checked back with speech-to-text, as `borrowed-got` was.
+
+| Cue | Line | How |
+|---|---|---|
+| `borrowed-behind` | "I'm behind you." | at your ear, slow and pleased, the same closeness as "I got you"; replaces `borrowed-got` where he reaches you (sounds.js `igotyou`) |
+| `borrowed-crypt` | "Don't go in there." | a whisper, urgent and breathless after a run, close; plays as his running steps reach you at the Rue d'Enfer plaque (`borrowedcall` crypt; the file name is from when it was the crypt) |
+| `borrowed-leave` | "Don't leave me." | yelled from far off down a tunnel, raw and pleading, not menacing; dry, the game adds the distance (`borrowedcall` leave) |
+
+Made the same day: three takes of each in the voice saved as "Catacombs - The Borrowed" (its prompts and tags are in
+sounds/CREDITS.md), all three in play at random (`GENERATED` in `sounds.js`); `igotyou` plays `borrowed-behind` now.
+Ric said to finish it, so they went in rather than waiting as candidates; drop a take he doesn't like from that list.
+
+## Batch L: the third man's mound (asked for and made 2026-12-17)
+
+Ric: "A sound will need to be made as well", heard by "Anyone within 20m", and "add in a rumble sound to be put in when
+the mound appears". Three takes each, 2.5 to 3 s, prompts in sounds/CREDITS.md; cut to the onset, mono 22.05 kHz, a
+0.4 s fade out, about -20 LUFS (a touch over the digging, -22 to -24). Ric picked one of each the
+same day (take 1 of the rumble, 2 of the mound, 3 of its fall), now each cue's only take, `-1`; the rest were dropped.
+He kept take 3 of `tm-shovel-far` too, and `tm-scrape` was taken out ("Remove scrape sound").
+
+| Cue | Hangs on |
+|---|---|
+| `tm-rumble` | `thirdmound`, at once, with the `tremor` shake |
+| `tm-mound` | `thirdmound`, 150 ms after the rumble |
+| `tm-mound-fall` | `thirdmoundfall` (the candle out, however) |
+
 ## Batch H (only if Ric asks): music for leaving
 
 The exit music is the one sound decision Ric has left open (SOUND-CHECKLIST.md, "Source status").

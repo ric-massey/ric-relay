@@ -1444,6 +1444,34 @@
       [212, 194, 148]
     ];
     const DROPS = {
+      /* the third man's shovel, left lying by his mound (mobs.js `tickMound`; Ric, 2026-12-17: "add a shovel on the
+         ground next to the mound on both sides"; then "Make it look more like a spade shovel"): a spade, wet earth on its blade.
+         Only ever drawn: nobody picks it up. */
+      shovel: () => {
+        // a spade: a D-grip, the ash haft, an iron socket, and a flat blade with square shoulders and a shallow point
+        const blade = (x, y, w0, x0, x1, tip) => {
+          const hw = x < x1 ? w0 - (x - x0) * 0.06 : (w0 - (x1 - x0) * 0.06) * Math.max(0, (x1 + tip - x) / tip);
+          return Math.max(x0 - x, Math.abs(y) - hw);
+        };
+        cap(-0.4, 0, 0.22, 0, 0.016, HAFT);
+        cap(-0.4, 0, -0.5, -0.06, 0.012, HAFT);
+        cap(-0.4, 0, -0.5, 0.06, 0.012, HAFT);
+        cap(-0.5, -0.06, -0.5, 0.06, 0.013, HAFT);
+        fill((x, y) => blade(x, y, 0.1, 0.26, 0.5, 0.08), 0.42, 0, 0.2, IRON);
+        fill(
+          (x, y) => Math.max(blade(x, y, 0.08, 0.36, 0.5, 0.07), -(x - 0.36)),
+          0.47,
+          0,
+          0.14,
+          [
+            [40, 28, 18],
+            [66, 47, 30],
+            [92, 68, 44]
+          ],
+          false
+        );
+        cap(0.18, 0, 0.28, 0, 0.024, IRON);
+      },
       crown: () => crownAt(0, 0, 10), // the one drawing of it (papers.js), on the floor as on his head; it drew nothing here before 2026-12-11
       kit: () => {
         box(0, 0, 0.11, 0.075, 0.012, [
@@ -1766,6 +1794,21 @@
             ],
             false
           );
+      },
+      // "The Red Candle": the note left where it burnt out, a folded paper with his X in red (crown.js `burnt`)
+      rednote: () => {
+        box(0, 0, 0.08, 0.06, 0, [
+          [176, 160, 124],
+          [214, 202, 170],
+          [236, 228, 204]
+        ]);
+        const R = [
+          [96, 20, 16],
+          [140, 30, 22],
+          [170, 40, 30]
+        ];
+        cap(-0.025, -0.02, 0.025, 0.02, 0.006, R, false);
+        cap(-0.025, 0.02, 0.025, -0.02, 0.006, R, false);
       }
     };
 

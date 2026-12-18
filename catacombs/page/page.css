@@ -4072,6 +4072,24 @@ body:has(#multi:not([hidden])) .relay-return {
   max-width: 420px;
   transform: rotate(-1.5deg);
 }
+/* "The Red Candle": a scrap of floor 2's map with his X, inked as the gravediggers' sheet is (draw/crown.js `rednote`) */
+.cr-rednote {
+  max-width: 400px;
+  transform: rotate(-1deg);
+}
+.cr-rx {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 0.6em;
+}
+.cr-paper.aged .cr-rx {
+  mix-blend-mode: multiply;
+}
+.cr-rednote p {
+  font-style: italic;
+  margin: 0;
+}
 .cr-slip {
   max-width: 360px;
   transform: rotate(2.5deg);
@@ -5119,6 +5137,29 @@ body.rumble #c,
 body.rumble #o {
   animation: rumble 1.5s linear;
 }
+/* the third man's mound coming up (page/loop.js): a little one, a couple of pixels for half a second */
+body.tremor #c,
+body.tremor #o {
+  animation: tremor 0.6s linear;
+}
+@keyframes tremor {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -2px 1px;
+  }
+  40% {
+    translate: 2px -1px;
+  }
+  60% {
+    translate: -1px -1px;
+  }
+  80% {
+    translate: 1px 1px;
+  }
+}
 @keyframes rumble {
   0%,
   100% {
@@ -5192,7 +5233,9 @@ body.rumble #o {
   .cr-core,
   .cr-bones.shake,
   body.rumble #c,
-  body.rumble #o {
+  body.rumble #o,
+  body.tremor #c,
+  body.tremor #o {
     animation: none;
   }
 }
@@ -5909,6 +5952,10 @@ body.reading .pp-pack {
 .pp-nb .cr-slip {
   width: 72%;
   --r: -2deg;
+}
+.pp-nb .cr-rednote {
+  width: 78%;
+  --r: 1.4deg;
 }
 .pp-nb .cr-conf {
   --r: 0.5deg;

@@ -211,6 +211,25 @@ vec2 mon(vec3 p){vec2 r=vec2(9.,0.);vec3 q=p-vec3(0,uR.x>uR.y?.2:.02,uZ);q.xy*=R
  U(r,E(q,vec3(0,-.62-.24*J,.2),vec3(.2,.07,.16)),4.);
  vec3 h0=q-vec3(0,.12,-.28);float hd=E(h0,vec3(0),vec3(.98,1.12,.75));hd=max(hd,-E(h0,vec3(0,-.06,.62),vec3(.68,.95,.8)));hd+=.03*sin(atan(h0.y,h0.x)*17.)*smoothstep(-.3,.4,h0.z);U(r,hd*.8,2.);U(r,E(q,vec3(0,-1.35,-.4),vec3(1.2,.7,.5))+.04*sin(q.x*14.),2.);
  float n;float h=hold(p,HX,-.5,uG,1.05,n);U(r,h,1.);U(r,n,3.);h=hold(p,-HX,-.5,uG2,1.05,n);U(r,h,1.);U(r,n,3.);U(r,arm(p,HX,-.5,uG),2.);U(r,arm(p,-HX,-.5,uG2),2.);return r;}` },
+  55: { name: "The third man", still: .3, dur: 1.3, light: [.5, -.45, 1.5], mon: `
+vec2 mon(vec3 p){vec2 r=vec2(9.,0.);vec3 q=p-vec3(-.04,-.08,uZ);q.xy*=R(uTilt*.8);q/=.94;vec3 a=vec3(abs(q.x),q.yz);float J=uJ*.4;
+ float m=E(q,vec3(0,.2,-.22),vec3(.66,.8,.68));m=smn(m,E(a,vec3(.36,.0,.26),vec3(.2,.14,.2)),.1);m=smx(m,-E(a,vec3(.35,-.3,.34),vec3(.16,.2,.2)),.12);
+ m=smn(m,C(q,vec3(0,.2,.52),vec3(.02,-.08,.7),.05,.1),.08);m=smx(m,-E(a,vec3(.05,-.1,.72),vec3(.035,.03,.05)),.02);m=smn(m,E(q,vec3(0,-.46-J*.2,.12),vec3(.35,.22,.33)),.14);
+ m=smx(m,-E(a,vec3(.24,.15,.54),vec3(.16,.13,.2)),.05);m=smx(m,-E(q,vec3(0,-.34-J*.25,.52),vec3(.25,.07+.3*J,.44)),.05);
+ m+=.035*ns(q*6.)-.017+.01*sin(q.y*40.+ns(q*7.)*6.);float dirt=ns(q*3.2+1.7)+.35*ns(q*11.)+.5*smoothstep(-.2,-.75,q.y);U(r,m,dirt>.95?12.:13.);
+ U(r,E(q,vec3(0,-.3,.14),vec3(.3,.44,.3)),4.);
+ float ti=clamp(floor(q.x/.085+.5),-2.,2.);U(r,E(q,vec3(ti*.085+.01*sin(ti*7.),-.27,.58-.2*abs(q.x)),vec3(.032,.07*(.6+.4*fract(sin(ti*9.)*7.)),.045)),3.);
+ for(int i=0;i<9;i++){float k=float(i);vec3 o=vec3(sin(k*2.1)*.17,-.36-J*.25+cos(k*3.3)*(.04+.1*J),.5+.05*sin(k*1.7));vec3 b=q-o;b.xy*=R(k*1.3);b.yz*=R(k*.7);U(r,B(b,vec3(0),vec3(.06+.02*sin(k*4.),.045,.05),.015)+.02*ns(b*18.),12.);}
+ vec3 ea=a-vec3(.24,.13,.44);U(r,length(ea)-.07,5.);U(r,length(ea-vec3(-.01,-.012,.06))-.032,7.);
+ vec3 h=q-vec3(0,.82,-.15);h.yz*=R(-.3);float hr=length(h.xz);h.y+=.14*smoothstep(.4,.95,hr)+.03*sin(atan(h.z,h.x)*3.);
+ float brim=length(vec2(max(hr-.92,0.),h.y))-.04,crown=E(h,vec3(0,.2,0),vec3(.5,.3,.48));crown=smx(crown,-E(h,vec3(0,.55,0),vec3(.28,.14,.28)),.08);U(r,min(brim,crown)+.015*ns(h*11.),2.);
+ for(int i=0;i<7;i++){float k=float(i),sx=mod(k,2.)*2.-1.,x=sx*(.55+.03*k);U(r,C(q,vec3(x,.62,-.15-.03*k),vec3(x*1.05+.03*sin(k*5.),-.05-.12*sin(k*2.7),.0+.02*k),.035,.012),2.);}
+ vec3 s0=vec3(.92,-.42,uZ+.45),s=p-s0;s.xy*=R(.62+.08*sin(uT*8.));s.yz*=R(-.45);s.xz*=R(.55);float bl=max(B(s,vec3(0),vec3(.33,.44,.025),.02),length(s.xy-vec2(0,.42))-.84);bl=smx(bl,-length(s.xy-vec2(.12,-.48))+.08,.02);bl+=.01*ns(s*20.);
+ float rust=ns(s*7.)+.4*ns(s*21.)-.3*smoothstep(-.3,-.44,s.y);U(r,bl,rust>.55?12.:10.);
+ vec3 up=vec3(-sin(.62),cos(.62),0.);vec3 hd=s0+up*.42,he=s0+up*2.2;U(r,C(p,s0+up*.3,hd,.08,.05),10.);U(r,C(p,hd,he,.055,.06)+.006*ns(p*30.),3.);
+ vec3 gh=s0+up*.95;U(r,E(p,gh,vec3(.16,.13,.15))+.02*ns(p*9.),13.);for(int f=0;f<4;f++){float k=float(f)-1.5;U(r,C(p,gh+vec3(-.12,k*.07,.08),gh+vec3(.06,k*.075,.16),.04,.032),13.);}
+ for(int i=0;i<10;i++){float k=float(i);vec3 o=vec3(sin(k*1.7)*(1.05+.25*uG),.75-k*.18,-.2+.3*sin(k*2.6));vec3 b=p-o-vec3(0,0,uZ*.6);b.xy*=R(k*2.3+uG*.5);b.xz*=R(k);U(r,B(b,vec3(0),vec3(.07+.04*sin(k*3.),.06,.065),.02)+.035*ns(b*12.),12.);}
+ float n;float hh=hold(p,-HX,.15,uG2,1.15,n);U(r,hh-.012*ns(p*14.),13.);U(r,n,12.);U(r,arm(p,-HX,.15,uG2),2.);return r;}` },
   45: { name: "The Seven", still: .3, dur: 0.9, light: [-.6, .5, 1.9], mon: `
 vec2 mon(vec3 p){vec2 r=vec2(9.,0.);vec3 q=p-vec3(0,0,uZ);q.xy*=R(uTilt);vec3 k0=q/vec3(1.,1.2,.9);float b=(length(k0)-.5);float an0=atan(q.y,q.x),R0=length(q.xy);
  b+=.05*sin(an0*7.+3.*R0)*smoothstep(.02,.4,R0)-.05*ns(q*5.+uT*.6);vec3 cell=floor(q*9.);b-=.075*pow(ns(q*11.),3.);b+=.012*sin(an0*34.+6.*sin(R0*14.));U(r,b*.7,7.);
@@ -225,7 +244,7 @@ vec2 mon(vec3 p){vec2 r=vec2(9.,0.);vec3 q=p-vec3(0,0,uZ);q.xy*=R(uTilt);vec3 k0
    is cut to black. Nothing flashes. */
 const IN = .05, key = { 54: [.1, .95, .4, .16], 8: [-.1, .75, .3, .05], 46: [-.1, .8, .4, .08], 15: [-.1, .85, .4, .1], 21: [0, .9, .32, .07], 22: [-.1, .8, .3, .05], 20: [.1, .98, .34, .1], 11: [0, .85, .25, .06],
   53: [.1, .98, .34, .08], // how far out it already is at 0, where it ends, how much nearer it presses while it stays, tilt
-  27: [0, .95, .35, .1], 50: [.0, .9, .3, -.1], 51: [-.9, .45, .55, .1], 52: [-.1, 1.0, .28, .07], 47: [-.1, .8, .4, -.1], 48: [-.1, .72, .35, .09], 16: [.1, 1.0, .25, .1], 45: [-.4, .85, .5, .25] };
+  27: [0, .95, .35, .1], 50: [.0, .9, .3, -.1], 51: [-.9, .45, .55, .1], 52: [-.1, 1.0, .28, .07], 47: [-.1, .8, .4, -.1], 48: [-.1, .72, .35, .09], 16: [.1, 1.0, .25, .1], 45: [-.4, .85, .5, .25], 55: [-.1, .88, .32, .08] };
 const ease = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 let pose = function (n, t) {
   const k = key[n], d = SCARES[n].dur; if (t < 0) return { f: 0, dark: 0, hit: 0, g: 0, g2: 0, z: -3, j: 0, tilt: 0, sx: 0, sy: 0, out: 0 };

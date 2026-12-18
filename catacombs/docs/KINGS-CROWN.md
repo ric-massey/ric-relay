@@ -302,7 +302,10 @@ them in"). Cut in the wall under it: **THE FIRST LETTER OF JR**.
 - **Behind the slab** (Ric: "it leads to a room with a chest that has the next clue and the next map. Then you have to
   crawl out"): two metres of way in, then a small room, about 4 by 3.4 m, with **a chest** against its far wall. In
   it, searched like any chest: **Map piece 2**, **the scrap** and **a candle stub**, once, kept in the crown's save
-  (never refilled). Until 2026-12-04 the three lay on the floor just inside.
+  (never refilled). Until 2026-12-04 the three lay on the floor just inside. **Since 2026-12-17 the chest is past the
+  crawl, at the end of one of the cellar's ways on** (Ric: "Move the chest back there in one of those ways. Instead of it
+  being in the first room"), and the red candle's prints lead from it back out, through the plaque and about 90 s across
+  floor 2, to where the third man lies (README, "Since 2026-12-17 the chest is in the cellar").
 
 The scrap reads (Ric's words, 2026-12-04; until then it said *Louis wrote in the dark. Give him light, and give it low.*):
 

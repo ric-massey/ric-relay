@@ -299,7 +299,22 @@ function frame(now) {
     else if (e.type === "decoded") say("Every shape read. The note's line goes on the confession.", 4);
     else if (e.type === "confession" && !screens.showing) say("A line comes up on the confession.", 3);
     else if (e.type === "lined") say("It settles into place. The red lines cross at one spot on floor 3.", 5);
-    else if (e.type === "fitted") buttons();
+    // the red candle burnt out: a note lies at your feet, with an X where he lies (crown.js `burnt`)
+    else if (e.type === "rednote" && e.who === world.me.id)
+      setTimeout(() => say("Something was left where it went out.", 5), 2500);
+    // the third man's mound coming up: a little shake for anybody within 20 m of it (Ric, 2026-12-17: "with a little
+    // screen shake. Little one tho"), drawing only
+    else if (
+      e.type === "thirdmound" &&
+      world.me.level === e.level &&
+      !world.me.out &&
+      Math.hypot(world.me.x - e.x, world.me.y - e.y) < 20
+    ) {
+      document.body.classList.remove("tremor");
+      void document.body.offsetWidth;
+      document.body.classList.add("tremor");
+      setTimeout(() => document.body.classList.remove("tremor"), 700);
+    } else if (e.type === "fitted") buttons();
   }
   paintPadCursor();
   papers.tick(dt, world.me, cursor.on ? cursor : null);
