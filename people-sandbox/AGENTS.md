@@ -114,6 +114,7 @@ Every speed-up may only ever be faster. A world run with it must equal the world
 - **Explaining the world (2026-12-15, Ric: "Do all 3").** Time groups speed/run-until/automatic pauses; Map groups fitting/borders/units/key; World holds rules, headlines and sharing. Keep layer selection separate. The bar has two rows through 1,500 px so its date is never cut. A scale bar and zoom-specific reading key measure the map, not people's sizes.
 - The inspector's **current pressures are not its last decision**. `watchDecision` retains only the selected person's next actual comparison, with its original scores and needs; it draws no dice and is never read by model decisions. Never explain an old action by re-running `choose`. Water belongs in the current-need summary too.
 - The keeper copies daily samples into at most **forty seasonal accounts**, including peaceful seasons. These are measured changes, not causal claims or saved worlds. Global samples never appear as one faction's results. Preserve the story's first two everyday moments in the open.
+- **Night is eased, never strobed** (`steadyLight`, 2026-12-18): its depth falls with the on-screen pace and fades over a third of a second. Don't draw `dayLight` raw.
 - 21h (saving) waits on item 19.
 
 ## How people decide

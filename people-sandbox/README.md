@@ -5302,7 +5302,12 @@ page now watches it equal to the world unwatched.
     a **wall's breach** as a gap in its ring.
   - **Night** from the engine's own sunrise and sunset; the **glow of a hearth** at night and its
     **smoke** by day wherever a household has a fire lit against the cold (`mapHearth`); **houses
-    burning** for half a day after they burn.
+    burning** for half a day after they burn. **Without the flashing** (2026-12-18, Ric: "stop the
+    flashing when speeding up time for day night cycle"): the night's depth follows how fast the world
+    runs on screen, measured from the frames (`steadyLight`): full while a day takes 12 seconds or more
+    (16× and slower), a quarter at 50×, none from about 100×; the darkness eases over a third of a
+    second, so a late frame no longer jumps the light, and the hearths' glow follows it. Paused, the
+    night comes back. Drawing only.
   - **Rivers as rivers** (Ric: "rivers generally branch as well and are different sizes no?"). They
     always branched: the engine makes a river wherever enough ground drains through a square, so
     streams join into rivers. But each square was painted as a 250 m block of pale blue, and under
