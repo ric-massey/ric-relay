@@ -327,6 +327,9 @@
     "tm-scrape": 3,
     "tm-steps-extra": 2,
     "tm-earth-pack": 2,
+    "tm-mound": 3, // his mound heaped across the passage, and its drop when the candle goes out (2026-12-17)
+    "tm-mound-fall": 3,
+    "tm-rumble": 3, // under the mound as it comes up, with the little shake (page/loop.js `tremor`)
     "court-beg-far": 3,
     "court-cup": 3,
     "court-crutch": 3,
@@ -502,6 +505,23 @@
     far: 6,
     gain: 0.5,
     about: "The third man digging in the wall beside you, keeping pace while you move."
+  });
+  // his mound (Ric, 2026-12-17: "A sound will need to be made as well", heard by "Anyone within 20m"; "add in a rumble
+  // sound to be put in when the mound appears"): shared, so everybody near hears it, not only the candle holder
+  configure("tm-mound", {
+    far: 20,
+    gain: 0.9,
+    about: "The third man's mound: earth heaped fast across the passage. Heard by anybody within 20 m."
+  });
+  configure("tm-rumble", {
+    far: 20,
+    gain: 0.9,
+    about: "A rumble through the floor under the third man's mound as it comes up, with the little screen shake."
+  });
+  configure("tm-mound-fall", {
+    far: 20,
+    gain: 0.8,
+    about: "The third man's mound dropping flat when the red candle goes out."
   });
   configure("tm-scrape", {
     own: true,
