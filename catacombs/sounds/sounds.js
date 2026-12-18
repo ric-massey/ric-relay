@@ -322,15 +322,14 @@
   // HORROR-2 (AI-SOUND-BRIEF.md batch I, 2026-12-06): the third man and the Court of Miracles. Three takes of every
   // quiet sign, played without repeating, because quiet signs wear off fastest (N26).
   for (const [cue, n] of Object.entries({
-    "tm-shovel-far": 3,
+    "tm-shovel-far": 1, // take 3 of 3, Ric's pick (2026-12-17)
     "tm-dig-wall": 3,
-    "tm-scrape": 3,
     "tm-steps-extra": 2,
     "tm-earth-pack": 2,
     "tm-grunt": 3, // his grunts in the wall while the red candle is lit (2026-12-17)
-    "tm-mound": 3, // his mound heaped across the passage, and its drop when the candle goes out (2026-12-17)
-    "tm-mound-fall": 3,
-    "tm-rumble": 3, // under the mound as it comes up, with the little shake (page/loop.js `tremor`)
+    "tm-mound": 1, // take 2 of 3, Ric's pick (2026-12-17); his mound heaped across the passage, and its drop when the candle goes out (2026-12-17)
+    "tm-mound-fall": 1, // take 3 of 3, Ric's pick
+    "tm-rumble": 1, // take 1 of 3, Ric's pick; under the mound as it comes up, with the little shake (page/loop.js `tremor`)
     "court-beg-far": 3,
     "court-cup": 3,
     "court-crutch": 3,
@@ -558,14 +557,7 @@
     gain: 0.8,
     about: "The third man's mound dropping flat when the red candle goes out."
   });
-  configure("tm-scrape", {
-    own: true,
-    critical: true,
-    far: 4,
-    gain: 0.8,
-    filter: 5000,
-    about: "One shovel scrape on stone right behind you, once a visit."
-  });
+  // the shovel scrape on stone (`tm-scrape`) is gone (Ric, 2026-12-17: "Remove scrape sound")
   configure("tm-steps-extra", { far: 8, gain: 0.4, about: "One set too many: a fourth set of steps among a group's." });
   configure("tm-earth-pack court-coin-pack", {
     own: true,
@@ -1203,10 +1195,6 @@
           if (e.who === p.id) later(1800, () => play("court-coin-pack", p.x, p.y, p.level));
           return;
         }
-        if (e.type === "thirdscrape") {
-          if (mine) play("tm-scrape", e.x, e.y, e.level);
-          return;
-        }
         // the red candle burnt down in your hand: his shovel on the stone right at you, under his close-up (55) the first time
         // the red candle lit: his shovel in the wall beside you every minute, and a grunt every 40 s (Ric, 2026-12-17)
         if (e.type === "thirddig") {
@@ -1227,10 +1215,8 @@
           play("tm-mound-fall", e.x, e.y, e.level);
           return;
         }
-        if (e.type === "thirdscare") {
-          if (mine) play("tm-scrape", p.x, p.y, p.level, 1.6);
-          return;
-        }
+        // the scare is silent but for the earth in your pack (`thirdend`): the scrape is gone (Ric, 2026-12-17)
+        if (e.type === "thirdscare") return;
         if (e.type === "thirdend") {
           if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level));
           return;

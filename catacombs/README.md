@@ -2736,10 +2736,11 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   2 sec shouldn't count as burning out"; it was anything under about 4 s left). Let it burn down in your hand and in its last 2.2 s his green prints
   come running at you out of the dark in front, glowing on their own (Ric, 2026-12-17: "you see the green footprints
   running at you"; `rush`), and reach you as it goes out. Then he is there: your light goes
-  for 1.3 s, his shovel scrapes the stone at you, and there is wet earth in your pack (`thirdscare`, `thirdend`). The first
+  for 1.3 s, and there is wet earth in your pack (`thirdscare`, `thirdend`). The first
   time, his full-screen close-up comes with it (Ric: "we will need a full screen draw up for him"): close-up 55 in
   `docs/mockups/catacombs/characters.html`, the earth-faced gravedigger under a slouch hat, his mouth packed with earth,
-  his shovel raised, drawn 2026-12-16 and waiting on Ric's look; after that the dark and the scrape. No more
+  his shovel raised, drawn 2026-12-16 and waiting on Ric's look; after that the dark and the earth. His shovel's scrape on the
+  stone is gone (Ric, 2026-12-17: "Remove scrape sound"). No more
   digging in the wall, no signs on his ground, no ending on a timer.
 - **The red candle burns 4 minutes** (Ric, 2026-12-17: "Bump the red candle to 4 min now since it blocks you", the mound
   costing a detour; `RULES.redBurn` 300, so the chest's 0.8 lasts 240 s). It was 3 minutes (2026-12-16), and 12 before that.
@@ -2783,7 +2784,7 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **The third man** (`third`): the third gravedigger, never seen. While you move, digging in the wall beside you that
   stops a beat after you stop. Under the red candle the digging stops, and fresh green prints come beside yours a beat
   late; now and then they go on ahead a few metres and wait, mostly toward the way down, not always (Ric: "sometimes
-  wrong"). Once a visit a shovel scrapes the floor right behind you in the dark. His ending, the candle still lit: two
+  wrong"). His ending, the candle still lit: two
   prints toes to your toes, then one behind you, facing your back, and a handful of wet earth in your pack. He never
   hurts anybody. Only you see his prints.
 - **The Court of Miracles** (`court`): slumped figures among the bones round the crypt, everybody's, placed a 6 m

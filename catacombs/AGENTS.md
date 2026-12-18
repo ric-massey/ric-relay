@@ -196,7 +196,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   before the scare"; `walk: false` in `MOBS.third`); put out, blown out or dropped, he is gone, **dropped in its last
   seconds included** (only `p.redOut`, a burn-out in the hand, counts; Ric: "dropping in the last 2 sec shouldn't count"); burnt down in your hand, his prints run at you out of the dark in its last 2.2 s (`rush`, glowing on their own; Ric,
   2026-12-17) and he is there (`thirdscare`: the
-  dark, his shovel at you, wet earth in your pack). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
+  dark and wet earth in your pack; no shovel scrape since 2026-12-17, Ric: "Remove scrape sound"). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
   change `closeups.js` first, then bake and copy). **The red candle
   burns 4 minutes** (`RULES.redBurn`; 3 until 2026-12-17, Ric: "Bump the red candle to 4 min now since it blocks you"). While it is lit his shovel sounds in the wall beside you every minute and he grunts
   every 40 s (`thirddig`, `thirdgrunt`, `dig`/`grunt` in `MOBS.third`; Ric, 2026-12-17), and **the Borrowed cannot haunt

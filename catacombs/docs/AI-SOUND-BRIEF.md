@@ -324,8 +324,9 @@ Ric said to finish it, so they went in rather than waiting as candidates; drop a
 
 Ric: "A sound will need to be made as well", heard by "Anyone within 20m", and "add in a rumble sound to be put in when
 the mound appears". Three takes each, 2.5 to 3 s, prompts in sounds/CREDITS.md; cut to the onset, mono 22.05 kHz, a
-0.4 s fade out, about -20 LUFS (a touch over the digging, -22 to -24). In play at random (`GENERATED` in sounds.js);
-drop a take Ric doesn't like from the count.
+0.4 s fade out, about -20 LUFS (a touch over the digging, -22 to -24). Ric picked one of each the
+same day (take 1 of the rumble, 2 of the mound, 3 of its fall), now each cue's only take, `-1`; the rest were dropped.
+He kept take 3 of `tm-shovel-far` too, and `tm-scrape` was taken out ("Remove scrape sound").
 
 | Cue | Hangs on |
 |---|---|

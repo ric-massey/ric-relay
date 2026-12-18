@@ -40,11 +40,12 @@ of a pivot the mobs are made for specific prizes". Built the same day: README, "
   the todo"): earth heaped fast across a passage, heard by anybody within 20 m of it (Ric: "Anyone within 20m"), and its
   drop when the candle goes out. The rules already say `thirdmound` and `thirdmoundfall` with where; sounds.js plays
   nothing for them yet. A generated take with a long prompt, then the listening room. **Made 2026-12-17**: three takes
-  each of `tm-mound` and `tm-mound-fall` (docs/AI-SOUND-BRIEF.md, batch L), in play at random; Ric to listen and say
-  which to drop.
+  each of `tm-mound` and `tm-mound-fall` (docs/AI-SOUND-BRIEF.md, batch L); Ric picked take 2 and take 3 the same day
+  ("Clip 2 for mound", "Clip 3 for mound fall"), and the shovel scrape went ("Remove scrape sound").
 - [x] **A rumble under the mound as it comes up** (Ric, 2026-12-17: "add in a rumble sound to be put in when the mound
   appears"): low, through the floor, with the little screen shake it already has (`tremor`, page/loop.js), on
-  `thirdmound`. **Made 2026-12-17**: three takes of `tm-rumble`, playing with the shake.
+  `thirdmound`. **Made 2026-12-17**: three takes of `tm-rumble`; Ric kept take 1 ("Clip 1 for
+  rumble"), playing with the shake.
 - [ ] **Ric to try: the third man's mound** (built 2026-12-17; README, "His mound"). Behind you with a partner 10 m back,
   else in front of you late in the candle. On floor 2 a way round in front is 80 m or more nearly everywhere along his
   trail, so the front one comes at 60 s left and blocks the trail until the candle goes out: say if that is too hard.
