@@ -200,7 +200,7 @@ assert.equal(fingerprint(fresh), fingerprint(w), "a world watched every way is t
   for (const key of parts) assert.equal(items.find(it => it.key === key).group, "Minds", key + " is a part of faith");
   assert.equal(parts.length, 26);
   for (const it of items.filter(it => it.options && it.options.some(o => /\(as before\)$/.test(o[1])))) {
-    const real = ["sexes", "marriage", "infancy", "property", "govern", "era", "materials", "hearth", "roaming", "works", "childwork", "housework", "beasts", "irrigation", "foragers"];
+    const real = ["sexes", "marriage", "infancy", "property", "govern", "era", "materials", "hearth", "roaming", "works", "childwork", "housework", "beasts", "irrigation", "foragers", "fires"];   // fires: TODO 17, houses catching is a real thing a world has
     assert.ok(model.includes(it.key) || real.includes(it.key) || ess.includes(it.key), it.key + " carries “as before” and is on no list: say which layer it belongs on (TODO 21c)");
   }
 }

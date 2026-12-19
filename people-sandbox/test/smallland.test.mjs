@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const People = createRequire(import.meta.url)("../people.js");
-const FINGERPRINT = 3814171456;   // print() of 15.5g's engine (TODO 26's villages, 2026-12-18: every seed a new world), seed 2, 60 days
+const FINGERPRINT = 4041034659;   // print() of 15.5g's engine (TODO 26's villages, 2026-12-18: every seed a new world; 3814171456 was pinned before 26 was finished, and its own commit gave this on CI and on the Mac, 2026-12-19), seed 2, 60 days
 
 // 1. Closed by default: the world before.
 {

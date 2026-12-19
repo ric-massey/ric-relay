@@ -1053,6 +1053,27 @@ faked."*)
 - **Live settings** can be changed mid-run, but only the ones the engine reads as it goes. A world
   nobody rules is byte-for-byte the same.
 
+### 32b. Catastrophes on the land (TODO 17, 2026-12-18)
+- **One tool, seven kinds**, each sized in its own real unit and dropped by a tap while the world runs:
+  a bomb (kilotons), a rock from space (metres across), a volcano (km³), an earthquake (magnitude), a
+  river flood (metres it rises), a wildfire (hectares) and a drought (share of rain lost, for years).
+- **Published formulas** (Collins, Melosh & Marcus 2005 for blast, heat, a rock's entry, craters and
+  shaking; EMS-98 for houses in a quake; Pyle 1989 and USGS thresholds for ash): who dies by where they
+  are (in a house or out), which houses fall by what they are built of, which crops and beasts are lost.
+- **Warnings where real**: a volcano rumbles for days to weeks first and a river rises a day before it
+  floods, so the timid leave; quakes, rocks and bombs give none.
+- **Fire and flood spread**: fire by the day's wind and the fuel (forest, grass, timber houses), stopped
+  by water and bare ground; floodwater fills the low ground along the river, stands and drains.
+- **Colder years** after a big eruption, and after bombs by the soot what they burned puts up (the low
+  estimate by default); fallout lies on the land, decaying (its sickness is TODO 18).
+- **Fires in houses** (setting): about one lived-in house in 400 a year, more in cold and dry weather;
+  neighbours hear the cry and choose to run with water; a fire that gets away spreads by the gap and the
+  wind; a town that keeps losing houses pays a fire watch.
+- **By themselves** (setting): earthquakes, eruptions, rocks, wildfires and floods at Earth's rates for
+  land this size, or 100 or 10,000 times as often. Never a bomb.
+- **What follows is the engine's own**: the dead missing from their households, people fleeing and
+  coming back, fields unharvested, hard times, faith. Nothing is written to happen after.
+
 ### 33. What it records and reports
 - **One observed decision receipt** (2026-12-15): `watchDecision(id)` keeps that person's next
   actual comparison, top three scores, original need pressures and time, or its constrained
@@ -1111,7 +1132,7 @@ faked."*)
 
 ---
 
-## Part 2 — every setting (158)
+## Part 2 — every setting (161)
 
 Generated from `SCHEMA` on 2026-11-28. Format: **key** — label (range or choices; default; *live*
 if it can be changed while the world runs). To list them again:
@@ -1142,6 +1163,12 @@ node -e "const P=require('./projects/world-builder/people.js');for(const g of P.
 - **weather** — Year to year (0–1; default 0.4; *live*). Each year draws its own spring, warmth and harvest — early or late, warm or cold, plenty or want.
 - **rain** — Rain (By place and year — dry years thin the harvest / The same everywhere, every year; default By place and year — dry years thin the harvest). Each year's rain differs from place to place, more on dry land than wet, by as much as Year to year says.
 - **climate** — Over the centuries (0–1; default 0.5). Under the year-to-year weather the climate itself drifts over decades and centuries, warmer and colder, wetter and drier, drawn from the seed: a cold spell of a few generations brings longer winters and poorer harvests, as the Little Ice Age did.
+
+### Catastrophes
+
+- **disasters** — Catastrophes by themselves (Only the ones you drop / As often as real ones / A hundred times as often / Ten thousand times as often; default Only the ones you drop). Earthquakes, eruptions, rocks from the sky, wildfires and river floods at Earth's rates for land this size. Bombs never come by themselves.
+- **fires** — Fires in houses (A hearth or oven can catch / Houses burn only in war and catastrophes (as before); default as before). About one house in four hundred a year; neighbours fight it; a town that keeps losing houses pays a fire watch.
+- **soot** — Cold after burning cities (The low estimate / The high estimate; default low). How much of a burning city's smoke cools the world; only bombs.
 
 ### How it starts
 

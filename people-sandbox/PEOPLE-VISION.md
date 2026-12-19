@@ -902,13 +902,14 @@ when it is built.
 - [x] Who becomes leader, and how much their own nature decides what the faction does. (2026-11-18, TODO 13: prestige as well as boldness; temper and patience, half as much for an elected leader.)
 
 **10. Catastrophes and reaching in**
-- Now: a sickness setting, and ruling a faction. Nothing can be dropped on the land.
-- [ ] One tool for the land: nuke, asteroid, volcano, flood, fire, drought, earthquake, each a
-  place, a size, what it does and for how long.
+- Now: a sickness setting, ruling a faction, and dropping a catastrophe on the land.
+- [x] One tool for the land: nuke, asteroid, volcano, flood, fire, drought, earthquake, each a
+  place, a size, what it does and for how long. (2026-12-18, TODO 17.)
 - [ ] One tool for people: plague, radiation sickness, zombies, each something carried that
   spreads and changes the body and what the person wants.
-- [ ] How the visitor places one while the world runs, and whether one can also be set to
-  arrive by itself.
+- [x] How the visitor places one while the world runs, and whether one can also be set to
+  arrive by itself. (2026-12-18, TODO 17: World → Drop a catastrophe, then a tap; "Catastrophes by
+  themselves" is a setting. The same for people waits on TODO 18.)
 - [ ] What else the visitor may change mid-run, and whether they can be one person.
 
 **11. Watching**

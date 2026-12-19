@@ -4995,6 +4995,34 @@ TODO item 6b. Every year grew the same everywhere but for one number for the who
   40 litres off its roof; a wet place has rain on about half its days, a dry one on a sixth, a dry
   year fewer.
 
+### Catastrophes on the land (TODO 17, 2026-12-18)
+
+Ric (2026-11-20): "drop a nuke start a zombie apocolypse. or any other apocolyps astroid volcano erupts."
+One door into the running world, `catastrophe(kind, x, y, size, years)`, the keeper's `strike` action, and
+on the page World → "Drop a catastrophe…": pick a kind and a size in its own unit, then tap the map. The
+engine's "Catastrophes" block (next to `season()` in `people.js`) works out what it does from published
+formulas; the sources, what was read and what is only remembered or guessed are written out in TODO 17.
+
+| Kind | Size | What it does |
+|---|---|---|
+| bomb | kilotons | blast by cube-root scaling, heat, burning, fallout downwind; soot may cool the years after |
+| rock | metres across | bursts in the air or reaches the ground (crater); blast, heat, shaking |
+| volcano | km³ thrown out | warns for 3–60 days, then hot flows near, ash downwind (crops, roofs, beasts), colder years |
+| quake | magnitude | shaking by distance; houses fall by what they are built of (EMS-98) |
+| flood | metres the river rises | rises for a day, fills the low ground by the river, stands, drains; silt left |
+| fire | hectares alight | runs with the day's wind through forest and grass, takes houses, stopped by water |
+| drought | % of rain lost, years | the rain cut round the place for those years; what follows is the dry years of 6b |
+
+Settings (group Catastrophes): `disasters` (by themselves, at Earth's rates for the map's land, or 100 or
+10,000 times), `fires` (hearths and ovens catch about one house in 400 a year; neighbours fight it; a town
+that keeps losing houses keeps a paid fire watch) and `soot` (the low or high estimate of a burning city's
+cooling). **All three off by default, and with nothing dropped a world is the world as before.** Nothing in
+the block runs while nothing is happening. The page draws ash, water, burnt ground, craters, fallout,
+squares and houses alight, and a ring round what is still going on; a tap on any of it opens the
+catastrophe in the panel. A catastrophe is news (`disaster`), and its dead die of `catBlast`, `catBurn`,
+`catCrush` or `catDrown`. Test: `test/catastrophes.test.mjs`. Left for later: TODO 27; the sickness from
+fallout is TODO 18.
+
 ### Fishing (2026-11-16)
 
 TODO item 6c. With "Fishing" on (the default), a village within 2 km of a river, lake or the sea

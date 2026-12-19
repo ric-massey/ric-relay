@@ -311,6 +311,18 @@
   .thing span { margin-left: auto; color: var(--dim); font-family: var(--mono); font-size: .82rem; }
   /* The legend of the layer showing (TODO 21d): bottom-left, folds to its name, never over the middle. */
   #legend { position: absolute; left: 10px; bottom: 34px; max-width: min(260px, calc(100% - 20px)); padding: 8px 34px 8px 10px; background: rgba(7,10,11,.92); color: #e3e9e6; font-size: var(--t1); border: 1px solid var(--edge); border-radius: 3px; }
+  /* TODO 17: dropping a catastrophe. A corner of the map, as the legend is; while it is open a tap drops one. */
+  #drop { position: absolute; right: 10px; top: 10px; width: min(270px, calc(100% - 20px)); padding: 10px; background: rgba(7,10,11,.94); color: #e3e9e6; font-size: var(--t1); border: 1px solid var(--edge); border-radius: 3px; display: grid; gap: 6px; }
+  #drop[hidden] { display: none; }
+  #drop strong { font-size: var(--t2); }
+  #drop label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; }
+  #drop select, #drop input { min-height: 40px; font: inherit; background: var(--raise); color: var(--ink); border: 1px solid var(--edge); border-radius: 3px; padding: 0 6px; }
+  #drop select { grid-column: 1 / -1; }
+  #drop input { width: 100%; }
+  #drop .unit { color: var(--dim); white-space: nowrap; }
+  #drop .hint { margin: 0; color: var(--dim); }
+  #drop .hint.said { color: #f1c27a; }
+  #drop .btn { min-height: 40px; justify-self: end; }
   #legend strong { display: block; font-size: var(--t2); margin-bottom: 3px; }
   #legend .shut { position: absolute; right: 2px; top: 2px; width: 32px; height: 32px; background: none; border: 0; color: var(--dim); font-size: 16px; line-height: 1; border-radius: 3px; }
   #legend .shut:hover { color: var(--ink); background: var(--raise); }
@@ -583,6 +595,7 @@
     body.people #legend:not([hidden]) ~ #hint { bottom: auto; top: 70px; }
     body.people #headline { top: auto; bottom: 12px; left: calc((100% - var(--sidew) - 24px) / 2); }
     body.people #slow { right: calc(var(--sidew) + 24px); bottom: 12px; }
+    body.people #drop { right: calc(var(--sidew) + 24px); top: 84px; z-index: 7; }   /* TODO 17: under the bar, clear of the side */
     body.people #legend, body.people #headline, body.people #hint, body.people #slow { background: rgba(12, 17, 19, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   }
   /* The bar: drawn pause and speeds, and the date as the thing read most. */
@@ -673,6 +686,7 @@
     body.people #bar .menu-wrap:has(#more-btn) { margin-left: auto; }
     /* The layer is a pill on the map under the bar, and its choices a row swiped sideways. */
     body.people #bar .menu-wrap:has(#layer-btn) { position: absolute; left: 0; top: calc(100% + 8px); }
+    body.people #drop { left: 8px; right: 8px; width: auto; top: calc(var(--barh, 112px) + 64px); z-index: 7; }   /* TODO 17: below the layer pill */
     body.people #layer-btn { min-height: 40px; min-width: 0; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 20px;
                              background: rgba(12, 17, 19, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: var(--t2); }
     body.people #layer-menu { top: calc(100% + 6px); width: calc(100vw - 16px); min-width: 0; max-height: none; padding: 4px;
@@ -838,6 +852,14 @@
     <!-- What the layer showing means (TODO 21d): a corner, never the middle; it folds to its name. -->
     <div id="legend" hidden><button type="button" class="shut" id="legend-shut" aria-expanded="true" aria-label="Fold the legend">×</button><div id="legend-body"></div></div>
     <button type="button" id="headline" hidden></button>
+    <div id="drop" hidden role="group" aria-label="Drop a catastrophe">
+      <strong>Drop a catastrophe</strong>
+      <select id="drop-kind" aria-label="What"></select>
+      <label><input id="drop-size" type="number" step="any" inputmode="decimal" aria-describedby="drop-unit"><span class="unit" id="drop-unit"></span></label>
+      <label id="drop-years-row"><input id="drop-years" type="number" min="1" max="30" step="1" value="2" inputmode="numeric"><span class="unit">years</span></label>
+      <p class="hint" id="drop-hint" aria-live="polite">Tap the map where it lands.</p>
+      <button class="btn" type="button" id="drop-done">Done</button>
+    </div>
     <span id="hint">Drag to move · scroll or pinch to zoom · tap anything to look at it</span>
     <span class="clock" id="clock"></span>
     <span id="slow" hidden>Running behind — fewer things or a slower clock will catch it up</span>
@@ -999,7 +1021,7 @@
     "caravans", "armySick", "homeFront", "feuds", "builtRoads", "waterWork", "meeting", "dispersion", "plenty", "records", "rate"]);
   const FAITH_PARTS = new Set(["favour", "prophets", "witches", "faithKids", "faithTrade", "folk", "faithRules", "fading", "fromTop", "faithsMeet", "faithDrift", "faithWealth", "faithYear",
     "comfort", "faithLaw", "faithRank", "lifeRites", "faithSchools", "faithKeeps", "truce", "martyrs", "flight", "greatWorks", "pilgrims", "sacredLand", "faithHealth"]);
-  const CTABS = [["land", "Land and climate", ["The land", "The year"]], ["lives", "People and lives", ["How it starts", "The people", "Lives", "Detail", "Time"]], ["money", "Money", ["Money"]],
+  const CTABS = [["land", "Land and climate", ["The land", "The year", "Catastrophes"]], ["lives", "People and lives", ["How it starts", "The people", "Lives", "Detail", "Time"]], ["money", "Money", ["Money"]],
     ["power", "Society and power", ["Power", "Their nature"]], ["war", "War", ["War"]], ["minds", "Minds and faith", ["Minds"]]];
   let layer = "start", ctab = "land";
   const layerOf = k => mode !== "people" ? "flat" : ESSENTIAL.includes(k) ? "start" : MODEL.has(k) ? "model" : "custom";
@@ -1547,6 +1569,8 @@
       if (m.bl) blArr = m.bl;   // TODO 16
       if (m.hearth) hearthArr = m.hearth;   // TODO 22c: each house lived in, its fire lit; sent when it changes
       if (m.rain) { rainArr = m.rain; rainPic = null; }
+      if (m.cat) { catArr = m.cat; catPic = null; }   // TODO 17: what catastrophes left, when it changed
+      catFires = m.catFires || [];
       if (m.worn) wornArr = m.worn;   // 2026-11-27: worn squares and how much strength is left, once a day   // TODO 22c: this year's rain, when the year turns
       if (m.tracks) { trackMap = new Map(); for (let k = 0; k < m.tracks.length; k += 2) trackMap.set(m.tracks[k], m.tracks[k + 1]); }
       if (m.fields) { heldMap = new Map(); for (let k = 0; k < m.fields.length; k += 2) heldMap.set(m.fields[k], m.fields[k + 1]); }
@@ -1588,7 +1612,8 @@
       if (m.event) { showEvent(m.event); headQueue.unshift(Object.assign({}, m.event, { pin: false })); headUntil = 0; }
       pane();
     } else if (m.t === "did") {
-      if (m.msg) ruleMsg = m.msg;
+      if (m.what === "strike") { const h = $("drop-hint"); h.textContent = m.msg || "Dropped."; h.classList.add("said"); }   // TODO 17
+      else if (m.msg) ruleMsg = m.msg;
       pane();
     }
   }
@@ -1603,7 +1628,7 @@
     for (const id of ["people-search", "people-settlement", "people-faction", "people-job"]) $(id).value = "";
     rate = values.rate; paused = false; picked = null; follow = false; lag = 0; land = null; reached = 0;
     slotOf = new Map();
-    snap = null; vs = []; fs = []; hearthArr = null; rainArr = null; rainPic = null; wornArr = null; landNow = null; landStale = false; bigAt = 0; landDirty = null; washKey = ""; chunks.clear(); washPic = null; fieldBlocks.clear(); fieldsFor = null; housesFor = null; houses = null; mips = []; painting = null; asked = false; askedAt = 0; askGap = 0; jump = false; borders = null; bordersFrom = null;
+    snap = null; vs = []; fs = []; hearthArr = null; rainArr = null; rainPic = null; wornArr = null; catArr = null; catPic = null; catFires = []; $("drop").hidden = true; landNow = null; landStale = false; bigAt = 0; landDirty = null; washKey = ""; chunks.clear(); washPic = null; fieldBlocks.clear(); fieldsFor = null; housesFor = null; houses = null; mips = []; painting = null; asked = false; askedAt = 0; askGap = 0; jump = false; borders = null; bordersFrom = null;
     newsSince = -1; headQueue = []; headNow = null; headUntil = 0; startPeople = 0; lastProbs = ""; seen = []; pins = []; legendKey = ""; lastLook = null; keyOpen = false; newsFilter = "all"; peopleAll = false;
     storyBook = []; storyFaction = -1; storyChapters = 10; storyMsg = "";
     paneData = null; paneAsked = false; paneWant = false; ruleMsg = "";
@@ -1776,6 +1801,33 @@
     m.appendChild(head("When something big begins"));
     for (const [k, t] of [["pause", "Pause and show me"], ["slow", "Slow to 1× and show me"], ["none", "Keep going"]]) m.appendChild(item(t, () => setStopOn(k), stopOn === k));
   }
+  /* ── dropping a catastrophe (TODO 17) ─────────────────────────────────────
+     One tool for all of them: what, how big in its own real unit, and where (a tap). The engine works out
+     the rest from published formulas (people.js, "Catastrophes"); the sizes are numbers, never "small" or
+     "large" (Ric, 2026-11-20). The limits are the engine's CAT_SIZE. */
+  const DROP = [["bomb", "A bomb", "kilotons", 15, 0.01, 100000], ["rock", "A rock from space", "metres across", 20, 1, 3000], ["volcano", "A volcano", "km³ thrown out", 1, 0.001, 2000],
+    ["quake", "An earthquake", "magnitude", 6.5, 3, 9.6], ["flood", "A river flood", "metres the river rises", 3, 0.3, 20], ["fire", "A wildfire", "hectares alight", 50, 0.1, 10000], ["drought", "A drought", "% of the rain lost", 40, 5, 95]];
+  const dropSizes = {};
+  function dropKind() { return DROP.find(d => d[0] === $("drop-kind").value) || DROP[0]; }
+  function dropShow() {
+    const d = dropKind(), el = $("drop-size");
+    el.min = d[4]; el.max = d[5]; el.value = dropSizes[d[0]] != null ? dropSizes[d[0]] : d[3];
+    $("drop-unit").textContent = d[2]; $("drop-years-row").hidden = d[0] !== "drought";
+    const h = $("drop-hint"); h.textContent = d[0] === "bomb" ? "Tap the map where it goes off." : "Tap the map where it lands."; h.classList.remove("said");
+  }
+  function openDrop() {
+    const k = $("drop-kind");
+    if (!k.options.length) for (const d of DROP) { const o = document.createElement("option"); o.value = d[0]; o.textContent = d[1]; k.appendChild(o); }
+    $("drop").hidden = false; dropShow(); k.focus();
+  }
+  function dropAt(x, y) {
+    const d = dropKind(), size = Math.min(d[5], Math.max(d[4], +$("drop-size").value || d[3])), years = Math.min(30, Math.max(1, Math.round(+$("drop-years").value || 2)));
+    dropSizes[d[0]] = size; $("drop-size").value = size;
+    keeper.send({ t: "do", seq: ++seq, what: "strike", a: [d[0], x, y, size, years] });
+  }
+  $("drop-kind").addEventListener("change", dropShow);
+  $("drop-size").addEventListener("change", () => { dropSizes[dropKind()[0]] = +$("drop-size").value; });
+  $("drop-done").addEventListener("click", () => { $("drop").hidden = true; });
   menuButton($("more-btn"), m => {
     m.textContent = "";
     m.appendChild(head("This world"));
@@ -1787,6 +1839,8 @@
     m.appendChild(document.createElement("hr"));
     m.appendChild(head("Headlines over the map"));
     for (const [k, t] of [["big", "Big events, and anything pinned"], ["pins", "Only what I pinned"], ["none", "None — News keeps them all"]]) m.appendChild(item(t, () => { headlinesMode = k; if (k === "none") $("headline").hidden = true; }, headlinesMode === k));
+    m.appendChild(document.createElement("hr"));
+    m.appendChild(item("Drop a catastrophe…", openDrop));   // TODO 17
     m.appendChild(document.createElement("hr"));
     m.appendChild(item("Copy link to these settings", () => $("share").click()));
     m.appendChild(item("Start again", startRun));
@@ -1980,6 +2034,7 @@
      be had. */
   function tap(px, py, finger) {
     const w = toWorld(px, py), reach = finger && cam.s < 14 ? 24 : 16;
+    if (!$("drop").hidden && keeper && world) { dropAt(w[0], w[1]); return; }   // TODO 17: while the tool is open a tap drops one
     /* Who is under the finger is the keeper's to say; `hear` takes the answer. */
     if (keeper && world) keeper.send({ t: "at", seq: ++seq, x: w[0], y: w[1], r: Math.max(0.002, reach / cam.s), units: showUnits });   // 16 pixels round the finger at any zoom (21e): closer in, a house or a field can be tapped beside the people in it
   }
@@ -3152,6 +3207,7 @@
     const nowMs = performance.now(), light = steadyLight(f, nowMs);
     if (light < 1) { ctx.fillStyle = "rgba(6,12,30," + (0.55 * (1 - light)).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
     drawHearths(W, H, s, ox, oy, f, light, nowMs);
+    drawCat(W, H, s, ox, oy, nowMs);   // TODO 17
     drawLeft(W, H, s, ox, oy, f);
     drawCamps(W, H, s, ox, oy, f);
     drawBeasts(W, H, s, ox, oy, f, nowMs);   // TODO 22d
@@ -3358,7 +3414,7 @@
   }
 
   let roadsFor = null, roadPaths = null;
-  let hearthArr = null, rainArr = null, rainPic = null, wornArr = null;   // TODO 22c; wornArr 2026-11-27
+  let hearthArr = null, rainArr = null, rainPic = null, wornArr = null, catArr = null, catPic = null, catFires = [];   // catArr: TODO 17   // TODO 22c; wornArr 2026-11-27
   /* ═══ what the engine has that the map did not show (TODO 22) ══════════
      Everything here is drawn from what the keeper sends and nothing else: no light, frost, fire or
      weapon the engine did not have at that moment. The world's state (22c) is a light laid over the
@@ -3414,10 +3470,57 @@
     }
     g.putImageData(im, 0, 0); rainPic = c; return c;
   }
+  /* What catastrophes left on the land (TODO 17), a square at a time: ground burned black, ash grey by
+     how deep it lies, floodwater blue by its depth, a crater darkest, and fallout a sickly yellow by how
+     hot the ground still is (roentgens an hour). All read from the engine, nothing guessed here. */
+  function catPicture() {
+    if (catPic || !catArr || !world) return catPic;
+    const w = world, A = catArr;
+    if (!A.ash.length && !A.water.length && !A.burnt.length && !A.crater.length && !A.fall.length) return null;
+    const c = document.createElement("canvas"); c.width = w.cols; c.height = w.rows;
+    const g = c.getContext("2d"), im = g.createImageData(w.cols, w.rows), d = im.data;
+    const put = (i, r, gg, b, a) => { if (i < 0 || i * 4 >= d.length) return; d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = Math.round(Math.max(0, Math.min(255, a))); };
+    for (const i of A.burnt) put(i, 34, 28, 22, 150);
+    for (let k = 0; k < A.ash.length; k += 2) put(A.ash[k], 158, 156, 150, 40 + 55 * Math.log10(A.ash[k + 1]));
+    for (let k = 0; k < A.fall.length; k += 2) put(A.fall[k], 196, 206, 70, 25 + 30 * Math.log10(1 + A.fall[k + 1]));
+    for (let k = 0; k < A.water.length; k += 2) put(A.water[k], 58, 118, 190, 90 + 60 * A.water[k + 1]);
+    for (const i of A.crater) put(i, 28, 24, 20, 235);
+    g.putImageData(im, 0, 0); catPic = c; return c;
+  }
+  /* Squares alight and houses burning, flickering; and where a catastrophe is still going on, a ring the
+     size of what it reaches (an eruption that has not come yet, a river still rising). */
+  function drawCat(W, H, s, ox, oy, now) {
+    if (!catArr || !world) return;
+    const w = world;
+    if (catArr.burning.length) {
+      /* A fire front, not a chessboard: each square flickers on its own beat, and the land shows through. */
+      ctx.fillStyle = "rgb(255,110,30)";
+      for (const i of catArr.burning) {
+        const x = ox + (i % w.cols) * s, y = oy + Math.floor(i / w.cols) * s; if (x < -s || y < -s || x > W || y > H) continue;
+        ctx.globalAlpha = 0.22 + 0.12 * Math.sin(now / 160 + i * 2.39996); ctx.fillRect(x, y, s, s);
+      }
+      ctx.globalAlpha = 1;
+    }
+    for (const [hx, hy] of catFires) {
+      const x = ox + hx * s, y = oy + hy * s; if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+      const r = Math.max(4, s * 8 / 250), fl = 0.8 + 0.2 * Math.sin(now / 90 + hx * 7);
+      ctx.fillStyle = "rgba(255,120,30,.85)"; ctx.beginPath(); ctx.arc(x, y, r * fl, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(255,214,90,.9)"; ctx.beginPath(); ctx.arc(x, y - r * 0.15, r * 0.5 * fl, 0, 6.2832); ctx.fill();
+    }
+    for (const c of catArr.live) {
+      if (c.phase === "past" || c.kind === "drought") continue;
+      const x = ox + c.x * s, y = oy + c.y * s, R = Math.max(8, (c.r || 0.5) * s); if (x < -R || y < -R || x > W + R || y > H + R) continue;
+      ctx.strokeStyle = c.kind === "flood" ? "rgba(110,170,235,.8)" : c.phase === "signs" ? "rgba(241,194,122,.8)" : "rgba(239,138,124,.8)";
+      ctx.lineWidth = 2; ctx.setLineDash(c.phase === "signs" || c.phase === "rising" ? [6, 5] : []);
+      ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+      if (c.kind === "volcano") { const k = Math.max(6, Math.min(16, s * 600 / 250)); ctx.fillStyle = c.phase === "signs" ? "#8a7458" : "#c2412d"; ctx.beginPath(); ctx.moveTo(x - k, y + k * 0.6); ctx.lineTo(x, y - k * 0.8); ctx.lineTo(x + k, y + k * 0.6); ctx.closePath(); ctx.fill(); }
+    }
+  }
   function drawSeason(W, H, s, ox, oy, f) {
     const w = world;
     ctx.imageSmoothingEnabled = true;
     const dry = rainPicture(); if (dry) ctx.drawImage(dry, ox, oy, w.cols * s, w.rows * s);
+    const cat = catPicture(); if (cat) ctx.drawImage(cat, ox, oy, w.cols * s, w.rows * s);   // TODO 17
     /* Winter: below the line where nothing grows (GROW_LINE in people.js, -0.35), a frost over the land
        that deepens with the cold. The engine has cold, not snow lying, so it is a frost, not a drift. */
     const frost = Math.max(0, Math.min(1, (-0.35 - (f.warmth ?? 1)) / 0.5));
@@ -3752,6 +3855,7 @@
     if (p.boat != null) { const v = vs[p.boat]; return v && v.boat ? [v.boat[0], v.boat[1], 0.1] : null; }
     if (p.camp) { const c = snap && (snap.camps || []).find(c => c.f === p.camp[0] && c.o === p.camp[1]); return c ? [c.x, c.y, 0.4] : null; }   // TODO 22b
     if (p.left) return [p.left[0], p.left[1], 0.02];
+    if (p.cat != null && p.tile != null) return [p.tile % world.cols + 0.5, Math.floor(p.tile / world.cols) + 0.5, 0.6];   // TODO 17: the square tapped
     if (p.pond != null && world.pond) { const c = window.WBPeopleHost.pondAt(p.pond, world.cols, world.settings.seed); return [c[0], c[1], window.WBPeopleHost.pondR(world.pond[p.pond]) + 0.03]; }
     if (p.sacred != null) { const v = vs[p.sacred]; return v && v.sacred >= 0 ? [v.sacred % world.cols + 0.5, Math.floor(v.sacred / world.cols) + 0.5, 0.15] : null; }   // 2026-11-27
     if (p.ditch != null) { const v = vs[p.ditch]; return v && v.ditch ? [(v.ditch[0] + v.x) / 2, (v.ditch[1] + v.y) / 2, 0.3] : null; }
@@ -4366,7 +4470,7 @@
   /* What a chapter is about, from the kinds of what began in it: "War. A village taken. Famine." */
   const LEDE = { war: "war", peace: "peace", taken: "a place taken", famine: "famine", coup: "a leader overthrown", secede: "a breakaway", fell: "a people gone",
     subject: "a people submits", revolution: "civil war", ally: "an alliance", leader: "a new leader", gone: "a place abandoned", riot: "riots", founded: "a place founded",
-    faith: "faith", plenty: "plenty", sick: "sickness", dry: "a dry year", build: "building", wall: "walls", trade: "trade", wed: "a marriage of peoples" };
+    faith: "faith", plenty: "plenty", sick: "sickness", dry: "a dry year", build: "building", wall: "walls", trade: "trade", wed: "a marriage of peoples", disaster: "catastrophe" };
   function chaptersOf(book) {
     const out = [];
     for (const e of book) {
@@ -4617,6 +4721,7 @@
       "<p class='small'>It lies here until somebody steps on it, or a people that knows explosives clears it.</p>";
     else if (t.kind === "sacred") body = t.gone ? "<h3>A sacred grove</h3><p class='small'>It is not held sacred now.</p>" :
       "<h3>A sacred grove</h3>" + whose + "<p>" + (t.faith ? "Held sacred by " + esc(t.faith) + ". " : "") + "Nobody cuts wood or hunts here: the spirits keep it.</p>";
+    else if (t.kind === "cat") body = catLookPane(t);   // TODO 17
     else if (t.kind === "pond") body = "<h3>A pond</h3>" + whose + "<p>About " + t.across + " m across. Fresh water: whoever lives near drinks from it as from a river.</p>";
     else if (t.kind === "ditch") body = t.gone ? "<h3>A ditch</h3><p class='small'>It is not there now.</p>" :
       "<h3>" + (t.silted ? "A ditch, silted up" : "A ditch from the river") + "</h3>" + whose + "<p>" + (t.silted ? "Nobody cleaned it last year, so it waters nothing until it is cleaned." : "It waters " + t.fields + " squares of fields, which a dry year spares.") + "</p>";
@@ -4631,6 +4736,23 @@
       ((t.x || t.y) ? "<button class='btn' data-go='at:" + t.x + ":" + t.y + "'>Where it happened</button>" : "");
     else body = "<p class='small'>That is gone now.</p>";
     return lookTop(d) + body;
+  }
+  /* A catastrophe tapped (TODO 17): what it was, how big in its own unit, what it has done, and what lies on the square tapped. */
+  const CAT_NAME = { bomb: "A bomb", rock: "A rock from space", volcano: "An eruption", quake: "An earthquake", flood: "A flood", fire: "A wildfire", drought: "A drought" };
+  const CAT_NOW = { signs: "The ground is shaking and swelling. It has not erupted yet.", rising: "The river is rising.", standing: "The water stands on the fields.", erupting: "It is erupting.", burning: "It is still burning.", dry: "The rain is failing." };
+  function catLookPane(t) {
+    const n = (x, d) => (+x).toLocaleString(undefined, { maximumFractionDigits: d == null ? 1 : d });
+    const size = t.what === "bomb" ? (t.size >= 1000 ? n(t.size / 1000, 2) + " megatons" : n(t.size, 2) + " kilotons") : t.what === "rock" ? n(t.size, 0) + " m across" : t.what === "volcano" ? n(t.size, 3) + " km³ thrown out"
+               : t.what === "quake" ? "magnitude " + n(t.size, 1) : t.what === "flood" ? "the river " + n(t.size, 1) + " m up" : t.what === "fire" ? n(t.size, 1) + " hectares alight" : n(t.size, 0) + "% of the rain lost, " + t.years + (t.years === 1 ? " year" : " years");
+    const rows = [["Size", size], ["When", ago(t.at) + " (" + dayYear(t.at) + ")"], ["Killed", n(t.dead, 0)], ["Hurt", n(t.hurt, 0)], ["Houses lost", n(t.houses, 0)]];
+    if (t.what === "rock") rows.push(t.zb > 0 ? ["Burst", n(t.zb / 1000, 1) + " km up"] : ["Crater", n(t.crater, 0) + " m across"]);
+    if (t.ash) rows.push(["Ash here", n(t.ash, 0) + " mm"]);
+    if (t.water) rows.push(["Water here", n(t.water, 1) + " m deep"]);
+    if (t.fall) rows.push(["Fallout here", n(t.fall, 1) + " R an hour"]);
+    if (t.cool > 0.01) rows.push(["The world", n(t.cool, 2) + " °C colder"]);
+    return "<h3>" + esc(CAT_NAME[t.what] || "A catastrophe") + (t.near ? " near " + esc(t.near) : "") + "</h3>" + (CAT_NOW[t.phase] ? "<p class='urgent'>" + esc(CAT_NOW[t.phase]) + "</p>" : "") +
+      "<dl class='kv'>" + rows.map(r => "<dt>" + r[0] + "</dt><dd>" + esc(String(r[1])) + "</dd>").join("") + "</dl>" +
+      "<p class='small'>What follows is the people's own doing: who leaves, who rebuilds, who goes hungry.</p>";
   }
   function inspectorPane(d) {
     if (picked && picked.village != null) return villageLook(d);

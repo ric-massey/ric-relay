@@ -5997,7 +5997,7 @@ Node 24.19.0, `bench.mjs --quick`: 400 people 0.20/0.19 → 0.19/0.19 s a day; 2
 0.87/0.87 → 0.88/0.90; 5,000 2.60/2.86 → 2.67/2.62. Means -2.6%, +2.3%, -3.1%:
 inside the 5% budget. No per-person fields or persistent per-household state added.
 
-### [ ] 17. Catastrophes on the land
+### [x] 17. Catastrophes on the land
 
 **Now:** nothing can be dropped on the world.
 **Do:** one tool the visitor uses while the world runs: a place, a size, what it does to people,
@@ -6196,6 +6196,100 @@ the body and what the person wants); the existing sickness becomes it with its o
   unsettled size; proposed: it follows the soot a city's burning puts up (how much burned, from this
   item's own fires), using the published range, with the low end as the default and the setting
   able to take the high end. **Ric (2026-11-20): yes.**
+
+**Built 2026-12-18** (Ric: "do all of 17"). One door, `catastrophe(kind, x, y, size, years)` (the keeper's
+`strike` action; World ▾ → "Drop a catastrophe…" on the page, then a tap), and the engine's "Catastrophes"
+block in `people.js` next to `season()`. Seven kinds, each sized in its own unit: a bomb in kilotons, a rock
+in metres across, a volcano in km³ thrown out, an earthquake by magnitude, a river flood by metres it rises,
+a wildfire by hectares alight, a drought by the share of rain lost and for how many years. Three settings in a
+new group, Catastrophes (Land and climate): `disasters` (only those you drop; as often as real; a hundred and
+ten thousand times as often), `fires` (hearths and ovens can catch, or as before) and `soot` (the low or the
+high estimate). **All three default off: a world nobody drops anything on is the world as before** (checked
+against the engine as it stood: three worlds, sixty days, every person, place and event the same; the
+`--quick` bench the same within noise). Nothing in the block runs while nothing is happening.
+
+**The formulas, as read (the paper's text extracted from its pdf) or as remembered (flagged):**
+- *Blast* (Collins, Melosh & Marcus 2005, eqs 54–58): overpressure by cube-root scaled distance, with the
+  regular-reflection term for a burst in the air. Checked: Hiroshima, 15 kt at 600 m, 5 psi at 1.7 km.
+  Who dies of it: a lognormal through half killed at 5.5 psi for people in houses (OTA 1979: 50% at 5–6 psi
+  in residences), nobody under half a psi. Houses fall by Table 4's limits (wood frame 26.8 kPa, a
+  wall-bearing house 42.6).
+- *Heat*: the fireball's share of the energy (0.35 for a bomb, 3×10⁻³ for an impact), over a hemisphere,
+  against Table 3's thresholds at 1 Mt scaled by E^(1/6): clothing 1.0, grass 0.38, trees 0.25 MJ/m²; third-
+  degree burns 0.42.
+- *A rock coming in* (the same paper): strength from density, the break-up height, the pancake and the
+  burst height; a crater by π-scaling when it reaches the ground (simple below 3.2 km, complex above).
+  Checked: Chelyabinsk's 19 m bursts 21.6 km up with 372 kt (seen: 25–30 km, ~450 kt); Tunguska's 50 m,
+  7.5 km up and 6.8 Mt; a 1 km rock reaches the ground.
+- *Shaking*: an impact's magnitude 0.67 log E − 5.87, felt as M − 0.0238 per km, read as Mercalli
+  intensity by the paper's Table 2; an earthquake the same from its magnitude. Houses by EMS-98: stone is
+  class A, timber D, "few/many/most" fall at each intensity as 0.1/0.4/0.8; of those in a house that
+  falls, about a fifth die in rubble stone and a twentieth in timber (So & Pomonis 2012 for stone and adobe;
+  *timber's figure is a guess*).
+- *Ash* (Pyle 1989, V = 13.08 T₀ b_t²): thickness falls off exponentially, stretched downwind; *the half-
+  distance as three km times the cube root of the volume is a guess*. What it does is the USGS and GNS
+  thresholds: crops lost over a few mm, roofs falling past 100 mm, beasts dying past 300 mm. *How far the
+  hot flows run (8 km × the cube root of the volume) is a guess.* A warning of 3–60 days, rumbling first
+  and small blasts in the last ten; those near grow afraid and the timid leave (Pinatubo).
+- *Cold years*: a volcano's sulphur fitted between Pinatubo and Tambora, and the cooling saturating near a
+  degree (Raiter, McGraw & Polvani 2025; Lean & Rind 2008), lasting a year or two. A bomb's from what its
+  fires burned: 40 kg of fuel a square metre of house, 2% soot, 5% (Reisner) or 80% (Robock) of it lofted;
+  5 Tg ≈ 1.25 °C for some years. **A village burned lofts nothing that matters; it takes cities.** The cold
+  is the season's warmth less a tenth a degree, its growth with it and the harvest a tenth worse.
+- *Fallout*: on the land only (the sickness is item 18): 3,000 R/h·mi² a kiloton at an hour, half of it
+  near, *as remembered from Glasstone & Dolan ch. 9, to check against the book*; a plume downwind, falling
+  off as t^−1.2.
+- *Flood*: the water fills the low ground along the river from the bank up (as HAND maps do, Nobre et al.
+  2011), comes in a day after the river starts to rise (a warning: those by it may leave), stands for days
+  by how high it rose and drains. Of those caught, 0.5% drown in a river flood and 3.3% in a flash flood
+  (*Jonkman 2005, as remembered*); crops under water more than three days are lost (Monteleone 2023); silt
+  leaves the soil a tenth better.
+- *Wildfire*: a tenth of the wind in forest, a fifth in grass (Cruz & Alexander 2019; CSIRO); wind is drawn
+  each day from the seed (Rayleigh, mean 15 km/h); water and bare ground stop it, rain slows it.
+- *Drought*: the year's rain at a place cut by the share, fading over 40 km from the middle, for the years
+  asked; everything after it is 6b's dry years.
+- *By themselves* (setting): earthquakes 1,500 a year over magnitude 5 on Earth, b = 1; eruptions four a
+  year over 0.01 km³ on Earth's land, power −0.78 (GVP); rocks by Brown et al. 2002 (3.7 E^−0.9 a year, E in
+  kt); wildfires 0.007 per km² a year (NIFC); a flood every two years on each 20 km of river, the rise
+  exponential with mean half a metre (bankfull about every 1.5 years, Leopold 1964). All scaled to the
+  map's land, rolled from seed hashes (they draw no dice), never a bomb. On a 17 km district "as often as
+  real" is a flood every few years and an earthquake in centuries: that is why the setting goes to ten
+  thousand times.
+- *House fires* (Ric's 4): one lived-in house in 400 a year (London 1833–49; NFPA), up to about three times
+  that in a cold or dry spell and down to 0.6 in a wet one (measured: 19 in 40,000 days of 140 houses where
+  the plain rate gives 38, in a wet town). It spreads to a house beside it by the gap, e^(−gap/2.5 m), more
+  downwind, and embers a few hundred metres in a strong wind, stone a third as likely — *shaped to Himoto &
+  Tanaka 2008 and Usui & Teraki 2018; their fitted numbers still not read*. A house is past saving after two
+  hours. Neighbours hear the cry (150 m), drop what they are doing and choose whether to run with water
+  (`choose`: their own house most, the warm and bold readier); those who have got there put it out at
+  1 − e^(−0.3 n) an hour, half that far from water. **The fire watch** (Ric: "if it matches the city's
+  needs"): a town that has lost a house in a hundred to fire in about five years and can pay keeps one
+  watchman for every 150 people (Rome's vigiles were about 1 in 140), paid daily from its treasury, worth two
+  at a fire.
+
+**What came out of building it.** Three things only a running world showed: (1) nobody reached a fire in
+time — a farmer may not choose again for hours, so the cry of fire wakes those near to choose at once;
+(2) they stopped to chat on the way, so walking to a fire is now a task nobody talks during, and nobody
+starts a conversation with somebody running to one; (3) they "arrived" a hundred metres off — the walking
+counts half a square as there, and a house's middle is inside a solid building — so they go to a spot just
+outside its walls and the fire counts whoever has arrived by the walking's own rule. After that, twelve
+houses set alight at once by day: five put out, ten lost (fire spread to more).
+
+**Measured** (`test/catastrophes.test.mjs`, about two minutes, a 300-person default world, each dropped on
+its first village on day 3, forty days after): a 15 kt bomb 48 killed, 23 houses; a 60 m rock 249 and 164;
+a 0.5 km³ eruption 75 and 93; a magnitude 6.8 quake 4 and 77; a 4 m flood 2 and 30; a 50 ha wildfire 1
+and 3; a 50% drought none at once. Midnight and noon give different tolls; on a village kills more than
+twelve squares off. `--quick` bench, the engine before and after, M1: 400 0.15 → 0.15, 2,000 0.78 → 0.77,
+5,000 2.35 → 2.09 s a day (noise; nothing runs).
+
+**What is not in** (item 27): aftershocks, a bomb's first-minute radiation, a rock's thrown-out ejecta and
+tsunamis, walking through floodwater, pulling houses down to make a firebreak, the sickness from fallout
+(item 18), Himoto and Tanaka's fitted numbers and Glasstone's fallout chapter read from the books.
+**Asked of Ric:** should house fires, or catastrophes by themselves, be on in a new world by default?
+Also fixed while checking: `plenty`, `smallland` and `government` tests held a fingerprint (3814171456)
+pinned before item 26 was finished, so CI on main had been red since 26's commit; its own engine gives
+4041034659 on CI and on the Mac, and 17's engine gives the same with nothing dropped. With fires and arrivals
+switched on, 2,000 people: 0.65–0.66 s a day off, 0.66–0.71 on, alternated.
 
 ### [ ] 18. Catastrophes in people: plague, radiation, zombies
 
@@ -7391,6 +7485,15 @@ Left from 26 (2026-12-18). Walkers inside a village keep to its network (a cost 
 rule), so worn paths come in along the streets; a hedge only on a held square's outside edge toward another
 holder, or not past a zoom. A cluster that comes to carry a road growing into a street village is 25a.
 
+### [ ] 27. Catastrophes: what 17 left out
+
+Left from 17 (2026-12-18). Each is a new effect inside the same door, with its own research first:
+aftershocks after a big earthquake (Omori's law, Båth's); a bomb's first-minute radiation; a rock's thrown-out
+rock and a tsunami when one falls in the sea; people wading floodwater (now nobody walks into water, so the
+flooded are drowned or not where they stand); pulling houses down to stop a town fire, as London's mayor would
+not in 1666; and reading Himoto & Tanaka 2008's fitted spread numbers and Glasstone & Dolan's fallout chapter
+from the books, which 17's numbers are only shaped to. The sickness from fallout is item 18.
+
 
 One row per finished item. Same machine where possible; say which machine.
 
@@ -7438,6 +7541,7 @@ One row per finished item. Same machine where possible; say which machine.
 | 2026-11-24 | 15.11, 15.12 (item 15 finished) | AMD Ryzen 5 3600, 24 GB | 2.30 / 2.28 s a day (2.43 / 2.39 before 15.11, alternated) | *not run* | 8.2 MB, 1.60 KB | `--quick`: 400 0.18 → 0.19, 2,000 0.80 → 0.77, 5,000 2.41 → 2.29 s a day. 15.12a's dice alone, against the engine before them: 5,000 people over three seeds 2.36 s a day both ways; four fields on a person had made it 70% slower until the dice went in one object (`p.dc`). |
 | 2026-11-24 | 16 | AMD Ryzen 5 3600, 24 GB | 2.41 / 2.30 s a day (2.27 / 2.31 before, alternated) | *not run* | 19.0 MB at the start, 18.8 before | `--quick` old then new, twice: 400 0.19 0.18 → 0.18 0.18, 2,000 0.78 0.78 → 0.82 0.77; within the drift. The bench's 5,000 MB column read 17.3 against 8.2 both times; measured directly the start is the same (the column carries the row before). A ruin, a house's stage and grinding cost nothing measurable. |
 | 2026-12-18 | 26 | Intel Xeon 2.3 GHz (cloud), 16 GB | 4.37 s a day, 69× (4.44 before) | *not run* | 1.52 KB (1.61 before) | **villages that hang together**, a different world. `--quick` before → after: 400 0.23 → 0.23, 2,000 1.29 → 1.47, 5,000 4.44 → 4.37 s a day (the running world as fast). **Starts slower**: 400 0.10 → 0.38 s, 2,000 on 17 km 0.12 → 1.14 s, 5,000 0.24 → 0.60 s: each way out is a walk worked out over the land (`walkTree`) and each plot is checked against the village. |
+| 2026-12-18 | 17 | Apple M1, 8 GB | 2.09 s a day, 143× (2.35 before, the engine before 17 run just ahead of it) | *not run* | 7.2 MB, 1.40 KB (1.41 before) | **the same world**: nothing in 17 runs unless something is dropped or its settings are on. `--quick` old → new: 400 0.15 → 0.15, 2,000 0.78 → 0.77, 5,000 2.35 → 2.09 s a day (noise). With nothing dropped, three worlds sixty days against the engine before: identical. The daily pass with fires and arrivals on costs under 2 ms. |
 | 2026-11-24 | 16c, five bug fixes | AMD Ryzen 5 3600, 24 GB, Node 24.19.0 | 2.67 / 2.62 s a day (2.60 / 2.86 before), 112–114× | *not run* | 17.3 MB, 3.37–3.38 KB (same as before) | `--quick`, old/new alternated twice after all simulations finished: 400 0.20/0.19 → 0.19/0.19, 2,000 0.87/0.87 → 0.88/0.90; all within 5% on the mean. No new per-person fields; changed worlds are named in 16c. |
 | 2026-11-25 | 21b–21g, the People UI | cloud container, Node 22 | *engine untouched, not run* | *not run* | — | The keeper's frame, medians of 400, three runs each, old keeper against new: 5,000 people 0.49 / 0.70 / 0.57 → 0.63 / 0.53 / 0.52 ms; 20,000 people 3.40 / 3.41 / 3.69 → 3.15 / 3.32 / 3.42 ms. Standing problems are worked out once an hour of the world's time; every frame at first cost 7–14% more. A person's panel 0.27 → 0.5–0.8 ms at 5,000 people, 1.2–1.7 → 1.5–2.7 ms at 20,000 (the household). |
 | | 2 | Apple M1, 8 GB | *to be measured* | *to be measured — about 7 s, 43×, by the ratio* | | run `node --expose-gc test/bench.mjs` on the Mac and fill this in |

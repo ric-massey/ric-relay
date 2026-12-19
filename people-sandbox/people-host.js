@@ -88,7 +88,7 @@
        so a buffer handed across to the page is never one this still holds. */
     let cap = 0, X = null, Y = null, T = null, F = null, G = null, L = null, A = null;
     /* What the page was last sent of each house's state (TODO 22c: lived in, a fire lit) and of the year's rain. */
-    let hearthSent = null, rainSent = -1;
+    let hearthSent = null, rainSent = -1, catSent = -1;   // catSent: TODO 17
     function room(n) {
       if (n <= cap) return;
       cap = Math.max(1024, Math.ceil(n * 1.25));
@@ -118,7 +118,7 @@
     }
 
     function start(m) {
-      world = null; trial = null; vsSig = fsSig = ""; sorted = null; sortedSig = ""; frameKey = ""; hearthSent = null; rainSent = -1;
+      world = null; trial = null; vsSig = fsSig = ""; sorted = null; sortedSig = ""; frameKey = ""; hearthSent = null; rainSent = -1; catSent = -1;
       landFull = landStock = sentOwner = null; sentAt = -1; wornSent = -1;
       const t0 = now();
       let w;
@@ -314,6 +314,13 @@
         let same = !!hearthSent && hearthSent.length === hs.length && !m.fresh;
         for (let i = 0; same && i < hs.length; i++) if (hs[i] !== hearthSent[i]) same = false;
         if (!same) { hearthSent = hs; out.hearth = hs.slice(); }
+      }
+      /* TODO 17: catastrophes and their marks on the land, whole when anything in them changed; houses
+         alight every frame there are any. */
+      if (w.catLook) {
+        const L = w.catLook();
+        if (L.stamp !== catSent || m.fresh) { catSent = L.stamp; out.cat = L; if (L.live.some(c => c.kind === "drought")) rainSent = -1; }   // a drought dropped changes this year's rain: send it again with the next land
+        if (L.houseFires.length) out.catFires = L.houseFires;
       }
       if (pickedId) { const p = byId.get(pickedId); out.picked = p ? { id: p.id, x: p.x, y: p.y, name: p.name } : { id: pickedId, gone: true }; }
       /* Armies' units, with the page's toggle on and zoomed in (TODO 15.6b). */
@@ -675,6 +682,7 @@
     }
     /* Anything else drawn on the map (TODO 21e): a house, another building or a ruin, a field, a
        road, a boat, a unit of an army, a news item. What it is, whose, what is in it. */
+    function nearest(w, x, y) { let b = null, bd = Infinity; for (const v of w.villages) if (v.alive) { const d = Math.hypot(v.x - x, v.y - y); if (d < bd) { bd = d; b = v; } } return b ? b.name : ""; }
     function thingLook(pick, name) {
       const w = world;
       const whose = vid => { const v = w.villages[vid]; return v ? { v: v.id, village: v.name, f: v.f, faction: w.factions[v.f].name } : null; };
@@ -686,6 +694,12 @@
         let fields = 0; if (w.held) for (const hid of w.held.values()) if (hid === pick.house) fields++;
         return Object.assign({ kind: "house", id: pick.house, built: !!h.built, burned: h.burned > -1e9 && !h.built, stage: h.stage || 0, stone: !!h.stone, len: h.len, wid: h.wid,
                                progress: h.built ? 1 : Math.min(1, (h.work + h.goodsIn * 8) / Math.max(1, h.need + h.goodsNeed * 8)), owner: owner ? owner.id : 0, inside: inside, fields: fields }, whose(h.v));
+      }
+      if (pick.cat != null && w.catLook) {   // TODO 17
+        const L = w.catLook(), c = L.live.find(k => k.id === pick.cat); if (!c) return { kind: "gone" };
+        const i = pick.tile, val = a => { for (let k = 0; k < a.length; k += 2) if (a[k] === i) return a[k + 1]; return 0; };
+        return { kind: "cat", what: c.kind, size: c.size, phase: c.phase, at: c.at / 24, dead: c.dead, hurt: c.hurt, houses: c.houses, crater: c.crater, zb: c.zb, years: c.years, soot: c.soot,
+                 ash: i != null ? val(L.ash) : 0, water: i != null ? val(L.water) : 0, fall: i != null ? val(L.fall) : 0, cool: L.cool, near: w.villages.length ? nearest(w, c.x, c.y) : "" };
       }
       if (pick.building != null) {
         const b = w.buildings()[pick.building]; if (!b) return { kind: "gone" };
@@ -856,7 +870,7 @@
           out.faction = factionLook(w.factions[pick.faction], name);
           factionsData(m, out, name);
           out.pinned = pins.some(x => x.k === "f" && x.id === pick.faction);
-        } else if (pick.house != null || pick.building != null || pick.field != null || pick.road != null || pick.boat != null || pick.unit || pick.event != null || pick.camp || pick.left || pick.ditch != null || pick.pond != null || pick.sacred != null) {
+        } else if (pick.house != null || pick.building != null || pick.field != null || pick.road != null || pick.boat != null || pick.unit || pick.event != null || pick.camp || pick.left || pick.ditch != null || pick.pond != null || pick.sacred != null || pick.cat != null) {
           out.thing = thingLook(pick, name);
         } else {
           const p = pick.person ? byId.get(pick.person) : null;
@@ -951,6 +965,14 @@
         if (!reply.thing) for (let i = 0; i < w.homes.length; i++) { const h = w.homes[i]; if (inRect(h.x, h.y, h.len, h.wid, h.ang, pad)) { reply.thing = { house: i }; break; } }
         if (!reply.thing) { const bl = w.buildings(); for (let i = 0; i < bl.length; i++) { const b = bl[i]; if (inRect(b.x, b.y, b.len, b.wid, b.ang, pad)) { reply.thing = { building: i }; break; } } }
         const tx = Math.floor(x), ty = Math.floor(y);
+        /* TODO 17: a catastrophe, at its mark or anywhere on what it left. */
+        if (!reply.thing && w.catLook && tx >= 0 && ty >= 0 && tx < w.cols && ty < w.rows) {
+          const L = w.catLook(), i = ty * w.cols + tx, has = a => { for (let k = 0; k < a.length; k += 2) if (a[k] === i) return true; return false; };
+          const marked = has(L.ash) || has(L.water) || has(L.fall) || L.burnt.includes(i) || L.crater.includes(i) || L.burning.includes(i);
+          let best = null, bd = Infinity;
+          for (const c of L.live) { const d = Math.hypot(c.x - x, c.y - y); if ((d < Math.max(0.4, m.r) || (marked && d < c.r)) && d < bd) { bd = d; best = c; } }
+          if (best) reply.thing = { cat: best.id, tile: i };
+        }
         if (!reply.thing && tx >= 0 && ty >= 0 && tx < w.cols && ty < w.rows) {
           const i = ty * w.cols + tx;
           /* A pond (2026-11-27), where the page draws it: within its size of the point the seed puts it at. */
@@ -976,6 +998,7 @@
     function stateFor(what, a) {
       const w = world, f = w.factions[a[0]], v = w.villages[a[0]];
       if (what === "set") return w.settings[a[0]];
+      if (what === "strike") return null;   // TODO 17: nothing stood there before; `to` says what was dropped
       if (["vtax", "vrelief", "vreset"].includes(what) && v) return what === "vrelief" ? v.relief : w.taxOf(v);
       if (["vlet", "vwin", "vfight"].includes(what) && v) return v.rising ? v.rising.how || "risen" : w.factions[v.f].name;
       if (!f) return null;
@@ -990,8 +1013,8 @@
       try { return actNow(m); }
       finally {
         const f = w.factions[a[0]], v = w.villages[a[0]];
-        actions.push({ day: w.days, what: what, key: what === "set" ? a[0] : "", on: what === "set" ? "world" : ["vtax", "vrelief", "vreset", "vlet", "vwin", "vfight"].includes(what) ? (v ? v.name : "") : f ? f.name : "",
-                       other: ["war", "peace", "ally", "trade", "tribute", "stop", "wed"].includes(what) && w.factions[a[1]] ? w.factions[a[1]].name : "", from: before, to: stateFor(what, a) });
+        actions.push({ day: w.days, what: what, key: what === "set" ? a[0] : what === "strike" ? a[0] : "", on: what === "set" ? "world" : what === "strike" ? "the land" : ["vtax", "vrelief", "vreset", "vlet", "vwin", "vfight"].includes(what) ? (v ? v.name : "") : f ? f.name : "",
+                       other: ["war", "peace", "ally", "trade", "tribute", "stop", "wed"].includes(what) && w.factions[a[1]] ? w.factions[a[1]].name : "", from: before, to: what === "strike" ? a[0] + " " + a[3] : stateFor(what, a) });
         if (actions.length > 2000) actions.shift();
       }
     }
@@ -1033,6 +1056,12 @@
             : r === "kin" ? "They are family to each other."
             : "Choose a grown-up of each people, both alive.";
       } else if (what === "set") w.set(a[0], a[1]);
+      else if (what === "strike" && w.catastrophe) {   // TODO 17: a catastrophe dropped: kind, x, y, size, years
+        const c = w.catastrophe(a[0], a[1], a[2], a[3], a[4]);
+        msg = !c ? "" : c.phase === "signs" ? "The ground has begun to rumble. It will erupt within weeks." : c.phase === "rising" ? "The river is rising. It comes in tomorrow."
+            : c.dead ? c.dead + " killed" + (c.houses ? ", " + c.houses + (c.houses === 1 ? " house" : " houses") + " down" : "") + "." : c.houses ? c.houses + (c.houses === 1 ? " house" : " houses") + " down."
+            : c.phase === "burning" ? "It is alight." : c.phase === "dry" ? "The rain begins to fail." : "Nobody was hurt.";
+      }
       send({ t: "did", seq: m.seq, what: what, msg: msg });
     }
 
