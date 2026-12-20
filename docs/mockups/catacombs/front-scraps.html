@@ -63,7 +63,7 @@ main{position:relative;min-height:100dvh}
    arrive; a press pushes it into the table. */
 .pen{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);pointer-events:none;overflow:visible;z-index:1}
 .pen path{fill:none;stroke:#2b2724;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .32s ease-out}
-:is(button,a).scrap:hover:not(.full):not([aria-busy=true]) .pen path,:is(button,a).scrap:focus-visible .pen path,:is(button,a).scrap:active:not(.full) .pen path,.srv[aria-pressed=true] .pen path{stroke-dashoffset:0!important}
+:is(button,a).scrap:focus-visible .pen path,.srv[aria-pressed=true] .pen path{stroke-dashoffset:0!important}
 :is(button,a).scrap:active:not(.full):not([aria-busy=true]){translate:1px 2px;scale:.99;--up:.55;transition-duration:.06s}
 @media (prefers-reduced-motion:reduce){.pen path{transition:none}}
 /* A finger leaves :hover behind on whatever it tapped: on a touch screen only focus and a press ring a scrap */
@@ -209,7 +209,7 @@ function paper(el, o) {
   g.restore();
 }
 const scraps = new Map();
-const ro = new ResizeObserver(es => { for (const e of es) { const el = e.target.parentElement; if (scraps.has(el)) paper(el, scraps.get(el)); } });
+const ro = new ResizeObserver(es => { for (const e of es) { const el = e.target.parentElement; if (scraps.has(el)) { paper(el, scraps.get(el)); tape(el); } } });
 /* the pencil ring, drawn to the scrap's own size so the line keeps its weight and can be drawn on by its length */
 function pen(el, seed) {
   const p = el.querySelector(":scope > .p"), w = p.offsetWidth - 12, h = p.offsetHeight - 10; if (w < 10 || h < 10) return;
@@ -220,7 +220,13 @@ function pen(el, seed) {
   path.setAttribute("d", `M${5 + j()} ${6 + j()} L${w - 3 + j()} ${3 + j()} L${w - 2 + j()} ${h - 4 + j()} L${2 + j()} ${h - 3 + j()} L${3 + j()} ${2 + j()}`);
   const L = Math.ceil(path.getTotalLength()) + 2; path.style.strokeDasharray = L; path.style.strokeDashoffset = L; path.style.setProperty("--L", L);
 }
-function lay(el, o) { if (!scraps.has(el)) { scraps.set(el, o); ro.observe(el.querySelector(":scope > .p")); } paper(el, o); }
+/* tape across the paper's real top edge, read off the canvas (2026-12-20; the game's draw/scraps.js `tape`) */
+function tape(el) { const p = el.querySelector(":scope > .p"), c = p && p.querySelector(":scope > canvas"); if (!c || !c.width) return;
+  const g = c.getContext("2d"), k = c.width / (p.offsetWidth + 2 * M);
+  for (const t of el.querySelectorAll(":scope > .tape")) { const x = Math.round((t.offsetLeft - p.offsetLeft + t.offsetWidth / 2 + M) * k); if (x < 0 || x >= c.width) continue;
+    const col = g.getImageData(x, 0, 1, c.height).data; let y = 0; while (y < c.height && col[y * 4 + 3] < 128) y++; if (y >= c.height) continue;
+    t.style.top = (p.offsetTop + y / k - M - t.offsetHeight / 2).toFixed(1) + "px"; } }
+function lay(el, o) { if (!scraps.has(el)) { scraps.set(el, o); ro.observe(el.querySelector(":scope > .p")); } paper(el, o); tape(el); }
 
 
 /* who is down there now, on the scrap you go in by (made up here; the game would ask its server list) */

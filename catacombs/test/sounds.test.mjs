@@ -225,6 +225,10 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 {
   const { s, S, pending, started, loads } = setup(true); s.unlock(); await flush();
   const warm = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].stream && (!S.CUES[n].loop || S.CUES[n].warm)).flatMap(([, f]) => f).length;
+  /* the title's and paper's cuts at once, the rest three at a time (2026-12-20): never all two hundred together */
+  const ui = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].stream && (S.CUES[n].ui || S.CUES[n].title)).flatMap(([, f]) => f).length;
+  assert.equal(loads.length, ui + 3, 'the first click asks for the small cuts and three more, not everything');
+  for (let i = 0; i < 400 && pending.length; i++) { pending.splice(0).forEach(resolve => resolve({})); await flush(); }
   assert.equal(loads.length, warm, 'gesture warms actions and critical warnings once');
   assert(!loads.some(f => f.includes('choir-song')), 'long music is loaded only near the encounter');
   s.play('light-switch'); s.stop(); pending.forEach(resolve => resolve({})); await flush();
@@ -232,6 +236,20 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
   s.play('light-switch'); await flush(); assert.equal(started.length, 1);
   s.setVolume(0); assert(started[0].stopped); s.unlock(); assert.equal(loads.length, warm);
   console.log('ok real Web Audio path: cached loads, canceled pending playback and immediate mute');
+}
+{ // a monster switched off in mobs.js is never heard, so its sounds are never fetched up front (2026-12-20)
+  const audio = { Audio: class { play() { return Promise.resolve(); } pause() {} removeAttribute() {} load() {} } };
+  class AC { constructor() { this.destination = { connect() {} }; this.state = 'running'; this.currentTime = 0; }
+    createGain() { return { connect() {}, gain: { value: 0 } }; } decodeAudioData() { return Promise.resolve({}); } }
+  const loads = [], self = { ...audio, AudioContext: AC, CatacombsMobs: { MOBS: { ankou: { off: true }, wisp: { off: true }, thing: {} } } };
+  const env = { self, setTimeout, clearTimeout, setInterval, clearInterval, Date, fetch: url => { loads.push(url); return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }); } };
+  vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env);
+  vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env);
+  vm.runInNewContext(src, env);
+  await self.CatacombsSounds.create({ listener: () => ({ id: 0, x: 0, y: 0, level: 0 }), native: false }).unlock();
+  assert(!loads.some(u => /ankou|scythe|cart-creak|wisp/.test(u)), 'nothing of the Ankou or the wisp');
+  assert(loads.some(u => /thing-/.test(u)), 'a monster that is on is still warmed');
+  console.log('ok switched-off monsters are not downloaded');
 }
 {
   const w = C.create(map, { above: true, game: 1 }), p = w.me;
@@ -517,7 +535,7 @@ function sceneWorld() {
   const p = { id: 0, x: 0, y: 0, level: 0, out: false, dead: 0 };
   const s = self.CatacombsSounds.create({ listener: () => p, native: false, random: () => .25 });
   const flushAll = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
-  s.unlock(); s.active(true); await flushAll();
+  const warmed = s.unlock(); s.active(true); await warmed; await flushAll(); // the warm-up runs three at a time: wait for all of it
   const asked = () => loads.filter(u => /skull-tap/.test(u)).length, a0 = asked();
   assert(a0 >= 1, 'the warm-up asks for it');
   s.play('skull-tap', 0, 0, 0); await flushAll();

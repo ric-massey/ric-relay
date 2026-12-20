@@ -4,7 +4,8 @@
    edge with the paper's whiter core showing along it and a few loose fibres (sparse: Ric, "The fibers on the paper
    everywhere looks kinda funny"); a side that was the page's own edge stays cut. Then grain, stains, browning at the
    edges, the printed rules worn in places, and a red margin on some. Each scrap has a seed, so it tears the same way
-   every time. A button also gets a pencil ring, drawn to its own size, that CSS draws on as you arrive.
+   every time. A button also gets a pencil ring, drawn to its own size, that CSS draws on when a keyboard or controller
+   arrives on it (never on hover: Ric, 2026-12-20). Tape is set across the paper's real top edge (`tape`).
 
    Drawing only: nothing here is the world, an action or saved. */
 (function (root) {
@@ -359,6 +360,25 @@
     path.style.strokeDashoffset = L;
     path.style.setProperty("--L", L);
   }
+  /* Tape is stuck across the paper's real top edge (2026-12-20, Ric: "the tape doesnt line up right"). A torn top wanders
+     up to 13 px in from the box, so a tape set by CSS alone hung in the air above the scrap: read where the paper starts
+     under the tape's middle off the canvas just drawn and centre the tape on it. */
+  function tape(el) {
+    const p = el.querySelector(":scope > .p"),
+      c = p && p.querySelector(":scope > canvas.paper");
+    if (!c || !c.width) return;
+    const g = c.getContext("2d"),
+      k = c.width / (p.offsetWidth + 2 * M);
+    for (const t of el.querySelectorAll(":scope > .tape")) {
+      const x = Math.round((t.offsetLeft - p.offsetLeft + t.offsetWidth / 2 + M) * k);
+      if (x < 0 || x >= c.width) continue;
+      const col = g.getImageData(x, 0, 1, c.height).data;
+      let y = 0;
+      while (y < c.height && col[y * 4 + 3] < 128) y++;
+      if (y >= c.height) continue;
+      t.style.top = (p.offsetTop + y / k - M - t.offsetHeight / 2).toFixed(1) + "px";
+    }
+  }
   /* A scrap is drawn once its words are laid out and again whenever its size changes. `o` is its paper: seed, which
      sides are torn (t r b l), margin, crease, tint. Read from data-paper when not given. */
   const kept = new Map();
@@ -367,7 +387,10 @@
       ? new ResizeObserver(es => {
           for (const e of es) {
             const el = e.target.parentElement;
-            if (kept.has(el)) paper(el, kept.get(el));
+            if (kept.has(el)) {
+              paper(el, kept.get(el));
+              tape(el);
+            }
           }
         })
       : null;
@@ -381,6 +404,7 @@
     }
     try {
       paper(el, o);
+      tape(el);
     } catch (e) {} // a canvas that won't draw leaves the words on the dark: never a broken menu
   }
   /* every scrap shown under `root` lays down again, one after another */

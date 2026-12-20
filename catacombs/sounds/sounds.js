@@ -858,12 +858,25 @@
       }
       if (context) {
         if (context.state === "suspended") context.resume().catch(() => {});
-        const warming = [];
-        // Paper can move on the first click, before the world starts; warm those small cuts first.
-        const warm = Object.entries(FILES).sort(([a], [b]) => Number(!!CUES[b].ui) - Number(!!CUES[a].ui));
-        for (const [name, list] of warm)
-          if (!CUES[name].stream && (!CUES[name].loop || CUES[name].warm))
-            for (const file of list) warming.push(load(file));
+        /* Paper can move on the first click, before the world starts: the title's and the paper's small cuts are fetched
+           at once. The other two hundred follow THREE at a time (2026-12-20, Ric: the lobby loaded slowly, "sounds not
+           used actively in the game should not be downloaded"): asked for all together they took the connection and the
+           processor from the lobby on the first click. A monster switched off in mobs.js (`off`) is never heard, so its
+           cues are not fetched at all; one played anyway is fetched then, by `play`. */
+        const MOBS = (root.CatacombsMobs && root.CatacombsMobs.MOBS) || {},
+          OWNER = { scythe: "ankou", "cart-creak": "ankou" },
+          off = name => {
+            const m = MOBS[OWNER[name] || name.split("-")[0]];
+            return !!(m && m.off);
+          },
+          first = [],
+          rest = [];
+        for (const [name, list] of Object.entries(FILES))
+          if (!CUES[name].stream && (!CUES[name].loop || CUES[name].warm) && !off(name))
+            (CUES[name].ui || CUES[name].title ? first : rest).push(...list);
+        const THREE = 3,
+          lane = () => (rest.length ? load(rest.shift()).then(lane) : null);
+        const warming = [...first.map(load), ...Array.from({ length: THREE }, lane)];
         return Promise.all(warming); // The listening room waits so its first audition is not discarded as stale.
       }
       return Promise.resolve();

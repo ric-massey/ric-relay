@@ -72,6 +72,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   world the host leads it and everybody else aids (`prizeMenu`, `serverPrize`). **There is no prize screen**
   (its code was deleted 2026-12-12, Ric: "Al the dead code can be deleted"; don't bring it back). A guest waits for its own world to show the prize before the letter (`settled`),
   or the letter is skipped. Handwriting only for what a player wrote (a server's name, your name); print for the rest.
+- **No pencil ring on hover or a click; tape sits on the torn edge** (Ric, 2026-12-20: "the pencil marks surounding the
+  boxes when you go over them can be removed", "the tape doesnt line up right"). The ring stays for keyboard and controller
+  focus and the server picked, or they cannot see where they are. `tape` in `draw/scraps.js` reads the drawn edge; the two
+  scrap mockups carry the same.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,
   wherever they are; don't bring back "near the place" for them.
@@ -445,4 +449,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   `source.stop()` or `audio.pause()` directly; `remove(v, true)` only for mute, a hidden tab and the scripted silences.
   Music goes out over `MUSIC_FADE`. No voice past full scale; keep the limiter and soft clipper on the output.
 - Door/key filenames don't identify chest actions: wait for Ric's pick before changing the chest cue.
+- **The first click fetches the title's and paper's cuts, then the rest three at a time; a switched-off monster's sounds are
+  never fetched** (2026-12-20, Ric: the lobby loaded slowly; "sounds not used actively in the game should not be
+  downloaded"). `off` in `MOBS` is the one list: a cue is its monster's by the name before its first dash (`OWNER` for the
+  rest). Never warm all two hundred together again.
 - `sounds/listen.html` is the listening room: unlisted, noindex, opened from Settings.

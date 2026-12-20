@@ -331,8 +331,9 @@ input[type="checkbox"] {
   scale: 1.015;
   --up: 1.7;
 }
-/* hover, tap and focus (keyboard or a controller moving the focus) all ring the scrap in pencil, drawn on as you
-   arrive; a press pushes it into the table */
+/* focus (keyboard or a controller moving the focus) and the server picked ring the scrap in pencil, drawn on as you
+   arrive; a press pushes it into the table. Not hover or a click: Ric, 2026-12-20, "the pencil marks surounding the
+   boxes when you go over them can be removed" (the controller and keyboard still need to see where they are). */
 :is(#title, #multi, #crown, #handover) .pen {
   position: absolute;
   left: 6px;
@@ -352,9 +353,7 @@ input[type="checkbox"] {
   stroke-linejoin: round;
   transition: stroke-dashoffset 0.32s ease-out;
 }
-:is(#title, #multi, #crown, #handover) button.scrap:hover:not(.full):not([aria-busy="true"]) .pen path,
 :is(#title, #multi, #crown, #handover) button.scrap:focus-visible .pen path,
-:is(#title, #multi, #crown, #handover) button.scrap:active:not(.full) .pen path,
 #multi .srv[aria-pressed="true"] .pen path {
   stroke-dashoffset: 0 !important;
 }
