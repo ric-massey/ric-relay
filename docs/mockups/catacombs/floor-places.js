@@ -12,7 +12,7 @@ const PLACES = [
     ["Canyons", 1, 217.5, -60.6, 0, "Bare grey rock in beds, washed cobbles in the hollows. Also the braids and joints."],
     ["Cellars", 1, 77.9, 360, 0, "Big laid flags, worn and cracked, following the cellars' own angle, in sections turned against each other."],
     ["Ossuary", 1, 394.9, 110.9, 0, "Dark trodden earth with crumbs of bone, square flags that turn with the ways."],
-    ["The plaque", 1, -31.9, 308.4, 0, "Small setts, trodden smooth where people stop to read it. The same all round, so it gives nothing away."],
+    ["The plaque", 1, -31.9, 308.4, 0, "Small setts from wall to wall, a kerb at each end, trodden smooth where people stop to read it. As long one way as the other, so it gives nothing away."],
     ["The gravediggers' cellar", 1, -46.5, 286.5, 0, "Raw earth, spade cuts, and the lime they put on the dead."]]],
   ["Floor 3", [["Flooded", 2, 503.4, 82.9, 0, "Shallows where the ground shows, deeps where nothing does, silt by the walls, light in patches."],
     ["Bunkers", 2, 357.7, 329.9, 0, "Each bay poured on its own day: cracks, rust, a drain here and there, the painted line worn through."],

@@ -625,6 +625,9 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   const l2 = w.levels[1], A = l2.Q.crown().find(f => f.n === 2).A, at = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
   ok([at(5.3, 0), at(26.5, 4)].every(([x, y]) => w.floorAt(l2, x, y) !== "stone") && w.floorAt(l, 234, 180.2) !== "dust", "the gravediggers' way is earth underfoot, and the wall of the Innocents is flagged");
   { let n = 0, off = 0; for (let x = 231.1; x < 236.95; x += .1) for (let y = 177; y < 183; y += .1) if (l.dist(x, y) > .05) { n++; if (w.floorAt(l, x, y) !== "stone") off++; } ok(n > 800 && !off, "the paving at the wall of the Innocents is dry stone from wall to wall (" + off + " of " + n + " spots are not)"); }
+  { const f = l2.Q.crown().find(f => f.n === 1), a = f.things[0].a, c = Math.cos(a), s = Math.sin(a), spot = (u, v) => [f.x + c * u - s * v, f.y + s * u + c * v]; let n = 0, off = 0;
+    for (let v = -2.55; v < 2.56; v += .1) for (let u = 0; u < 1.6; u += .1) { const q = spot(u, v); if (l2.dist(...q) > .05) { n++; if (w.floorAt(l2, ...q) !== "stone") off++; } }
+    ok(n > 600 && !off, "the paving at the plaque is dry stone from wall to wall, as far one way as the other (" + off + " of " + n + " spots are not)"); }
   const view = readFileSync(new URL("../draw/view2d.js", import.meta.url), "utf8"), kinds = view.slice(view.indexOf("const KIND = {"), view.indexOf("function grounds("));
   const b = G.LEVELS[1].box, all = new Set(); for (let x = b[0]; x < b[2]; x += 24) for (let y = b[1]; y < b[3]; y += 24) all.add(l2.Q.district(x, y).place);
   ok(all.size > 8 && [...all].every(k => kinds.includes(k + ":")), `every kind of place on floor 2 has a ground of its own (${all.size})`); }

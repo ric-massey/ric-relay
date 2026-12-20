@@ -147,7 +147,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   Laid flags turn with the ways, never all left to right (Ric). Before and after: `docs/mockups/catacombs/floors.html`; every
   floor lit, with nobody there: `floors-lit.html` (its `litUp` cuts the light out of the shader in `view2d.js` and stops if that moves).
 - **The Innocents is paved wall to wall, in line with its wall, with a kerb at each end, and stays dry** (2026-12-20, Ric saw it
-  in the lit view: it was a skewed, ragged patch with water on it). Its size and `dry` in `core.js` are the shader's too: change both.
+  in the lit view: it was a skewed, ragged patch with water on it). **So is the plaque, the same length both ways from it** and on past
+  the hidden way's mouth: a kerb or a gap at the mouth would give it away. `paved` and `dry` in `core.js` are the shader's too: change both.
 - `test/walk.test.mjs` measures length, halls, searching (something every 2–3 minutes' walk,
   refilling after 20), lights, the pack and the cast, and walks top to end through shafts: a `LEVELS`
   change that breaks either goes red.

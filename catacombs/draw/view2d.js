@@ -171,9 +171,13 @@ void main(){
         float hol=length((q-vec2(0.,1.15))*vec2(.75,1.25)); if(e>=.02)col*=1.+.18*smoothstep(1.2,.2,hol);
         col=mix(col,vec3(.37,.315,.235)*(.8+.35*n),.6*smoothstep(.42,.05,d+.25*ns(w*3.))); /* dust along the foot of the walls */
         for(int k=0;k<2;k++){ vec2 t=q-vec2(k==0?-1.3:1.3,.25); col*=1.-.50*smoothstep(.75,.1,length(t)+.2*ns(w*5.)); vec3 wx=stones(w*9.+3.); if(length(t)<.62&&wx.z>.72&&wx.x<.27)col=vec3(.60,.53,.39)*(1.15-wx.x); }
-      } else if(S.z<3.5){ /* the plaque: small setts, trodden smooth where people have stopped to read it */
-        float ed=1.35-R+.4*(ns(w*2.6)-.5); if(ed<0.)continue; vec2 f=rot(q,.5)/.31; f.x+=.5*mod(floor(f.y),2.); vec2 u=floor(f),c=fract(f); float e=min(min(c.x,1.-c.x),min(c.y,1.-c.y)), id=h1(u+80.); if(ed<.45&&id>ed*2.2)continue;
-        col=ramp(vec3(.30,.27,.22),vec3(.365,.33,.275),vec3(.425,.39,.325),vec3(.48,.445,.375),id*.55+n*.3+grain*.12); col*=1.+.10*smoothstep(1.,.2,R); if(e<.11)col*=.50;
+      } else if(S.z<3.5){ /* the plaque: small setts laid along the passage from wall to wall, a kerb at each end, trodden smooth where people have
+        stopped to read it. It runs as far one way as the other (q.y), past the hidden way's mouth, so nothing in it points there */
+        float ex=2.6-abs(q.y); if(ex<0.||q.x<-.22||q.x>2.)continue; float e, id; bool kerb=ex<.2;
+        if(kerb){ float f=q.x/.62+.3; e=min(min(fract(f),1.-fract(f))*.62,min(ex,.2-ex)); id=h1(vec2(floor(f),sign(q.y)*3.+70.)); }
+        else { vec2 f=vec2(q.y/.32,q.x/.3); f.x+=.5*mod(floor(f.y),2.); vec2 c=fract(f); e=min(min(min(c.x,1.-c.x)*.32,min(c.y,1.-c.y)*.3),ex-.2); id=h1(floor(f)+80.); }
+        col=ramp(vec3(.30,.27,.22),vec3(.365,.33,.275),vec3(.425,.39,.325),vec3(.48,.445,.375),id*.5+n*.3+grain*.12+(kerb?.1:0.)); col*=1.+.12*smoothstep(1.3,.2,R); if(e<.018)col*=.50;
+        col=mix(col,vec3(.36,.31,.235)*(.8+.35*n),.55*smoothstep(.30,.05,d+.2*ns(w*3.))); /* dust along the foot of the walls */
       } else if(S.z<4.5){ /* the gravediggers' way: raw earth, the cuts of their spades, and the lime they put on the dead */
         if(q.x<.95||q.x>38.||abs(q.y-3.75)>10.2)continue;
         col=ramp(vec3(.135,.10,.072),vec3(.19,.142,.102),vec3(.245,.188,.137),vec3(.305,.238,.175),tone);
@@ -198,8 +202,9 @@ void main(){
       if(xy.x>=0.&&xy.y>=0.&&xy.x<128.&&xy.y<128.){vec4 c=paint(xy+vec2(mod(idd,8.)*128.,512.+floor(idd/8.)*128.)); if(c.a>.5){float worn=ns(w*2.3+idd)*.55+grain*.25; vec3 pc=idd>7.5?recolour(c.rgb,fract(id)):c.rgb; if(worn<.62)col=mix(col,pc*(idd>6.5&&idd<7.5?1.:.92),idd>6.5&&idd<7.5?1.:.9);}}}
     /* water: lying in the low places, or over everything */
     float wet=ns(w*.42+70.)*.72+ns(w*1.5+11.)*.28;
-    /* no water on the paving at the Innocents, and puddles shrink back from its ends (dry in core.js: change both) */
-    for(int i=0;i<6;i++)if(SP[i].z>1.5&&SP[i].z<2.5&&abs(w.y-SP[i].y)<4.)wet-=.4*(1.-smoothstep(2.97,4.2,abs(w.x-SP[i].x)));
+    /* no water on the paving at the Innocents and the plaque, and puddles shrink back from its ends (dry in core.js: change both) */
+    for(int i=0;i<6;i++){ vec4 S=SP[i]; if(S.z<1.5||S.z>3.5)continue; vec2 q=rot(w-S.xy,S.w);
+      if(S.z<2.5){ if(abs(q.y)<4.)wet-=.4*(1.-smoothstep(2.97,4.2,abs(q.x))); } else if(q.x>-.22&&q.x<2.)wet-=.4*(1.-smoothstep(2.6,3.5,abs(q.y))); }
     vec3 mud=vec3(.15,.115,.08)*(.75+.45*n);
     if((floorK>.5&&floorK<1.5)||zn.y>.5){ vec3 col0=col; col=mix(col,mud,.85); /* the dry islands in it are mud */ /* standing water over all of it (the flooded level, or a wet district): dark, a little of the floor under it, and the light lying on top in ripples */
 /* shallows with the ground showing, deeps with nothing showing, silt by the walls, and light lying in patches */

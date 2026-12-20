@@ -2397,7 +2397,7 @@
       return lo + (c + (e - c) * u - lo) * v;
     }
     /* Ground that is all one thing, whatever the slabs' noise says, since it is drawn so (2026-12-20, view2d.js): the
-       gravediggers' way, the paving at the wall of the Innocents, the plaque, and floor 2's bare rock, paved cellars and old earth tunnels. */
+       gravediggers' way, the paving at the wall of the Innocents and the plaque, and floor 2's bare rock, paved cellars and old earth tunnels. */
     const LAID = {
       canyons: "stone",
       braids: "stone",
@@ -2412,18 +2412,28 @@
           const u = (x - f.A.x) * f.A.nx + (y - f.A.y) * f.A.ny,
             v = (y - f.A.y) * f.A.nx - (x - f.A.x) * f.A.ny;
           if (u > 0.95 && u < 38 && Math.abs(v - 3.75) < 10.2) return "dust";
-        } else if (f.n === 0 ? Math.abs(x - f.x) < 2.97 && Math.abs(y - f.y) < 4 : f.n === 1 && Math.hypot(x - f.x, y - f.y) < 1.1)
-          return "stone";
+        } else if (f.n < 2 && paved(f, x, y) < 0) return "stone";
       }
       return LAID[place];
     }
-    /* The paving at the wall of the Innocents is dry, and the puddles shrink back from its ends (2026-12-20; view2d.js does the
-       same sum): how much is taken off how wet a spot is. */
+    /* The paving at the wall of the Innocents (place 0) and the plaque (1), wall to wall, the same length either side of the
+       middle: how far a spot is past its ends, less than nothing on it (2026-12-20; view2d.js has the same sizes). */
+    function paved(f, x, y) {
+      const dx = x - f.x,
+        dy = y - f.y;
+      if (f.n === 0) return Math.abs(dy) < 4 ? Math.abs(dx) - 2.97 : Infinity;
+      const a = f.things[0].a,
+        u = dx * Math.cos(a) + dy * Math.sin(a); // out from the wall
+      return u > -0.22 && u < 2 ? Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) - 2.6 : Infinity;
+    }
+    /* It is dry, and the puddles shrink back from its ends: how much is taken off how wet a spot is (view2d.js does the same sum). */
     function dry(l, x, y) {
-      const f = l.Q && l.Q.crown && l.Q.crown().find(f => f.n === 0);
-      if (!f || Math.abs(y - f.y) >= 4 || Math.abs(x - f.x) >= 4.2) return 0;
-      const t = Math.max(0, (Math.abs(x - f.x) - 2.97) / 1.23);
-      return 0.4 * (1 - t * t * (3 - 2 * t));
+      for (const f of l.Q && l.Q.crown ? l.Q.crown() : []) {
+        if (f.n > 1 || Math.abs(x - f.x) > 5 || Math.abs(y - f.y) > 5) continue;
+        const t = Math.max(0, paved(f, x, y) / (f.n ? 0.9 : 1.23));
+        if (t < 1) return 0.4 * (1 - t * t * (3 - 2 * t));
+      }
+      return 0;
     }
     function floorAt(l, x, y) {
       const z = zone(l, x, y),
