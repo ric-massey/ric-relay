@@ -55,6 +55,10 @@ for n, part in parts.items():
         store.write_text(json.dumps(kept), encoding="utf8")
         print("baked", n, len(d["t"]), "frames", round(sum(map(len, sheets)) * .75 / 1024), "KB", flush=True)
     out[n] = {k: kept[n][k] for k in "dts"}
+    drawn = [here / f"drawn/{n}-{k}.webp" for k in range(3)]  # made from Ric's own picture (catacombs/tools/drawn-closeup.py): the card shows what the game plays
+    if all(f.exists() for f in drawn):
+        out[n] = json.loads((here / "drawn/meta.json").read_text(encoding="utf8"))[n]
+        out[n]["s"] = [base64.b64encode(f.read_bytes()).decode() for f in drawn]
 store.write_text(json.dumps(kept), encoding="utf8")
 html = (here / "characters.src.html").read_text(encoding="utf8")
 assert html.count("/*BAKED*/") == 1

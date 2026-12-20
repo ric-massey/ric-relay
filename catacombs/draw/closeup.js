@@ -104,7 +104,8 @@
         if (cur !== mine) return;
         const t = (now - t0) / 1000;
         if (t >= d) return end();
-        const a = 9 * Math.exp(-t * 5) + 1.4;
+        // Ric's own pictures (tools/drawn-closeup.py) have their shake in their frames: a second one on top looks choppy
+        const a = M.own[n] ? 0 : 9 * Math.exp(-t * 5) + 1.4;
         if (!frame(n, k, t, Math.sin(t * 97) * a, Math.cos(t * 83) * a) && t > 0.2) return end();
         requestAnimationFrame(step);
       };

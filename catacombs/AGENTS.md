@@ -158,6 +158,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The cast is drawn with the mockup's own code** (`MK` in `draw/person2d.js`, Ric 2026-12-08: "I do not want
   simplified interpretations"): its shapes, ramps and figures copied as written, the game adding only the pose (phase,
   gait, the rules' timers). Don't simplify a figure or redraw one by hand; change the mockup first, then `MK` to match.
+- **The close-ups of the buried man (50), the wall dead (15) and the third man (55) are Ric's own pictures, moving**
+  (2026-12-19: "full on movement"), not `closeups.js`'s: remake them with `tools/drawn-closeup.py`, never by the mockup's
+  tracing. 60 frames a second and flowing ("pretty choopy" at 24), with no shake added by
+  `closeup.js` (`own`). The third man takes hold of his shovel and hits you with it. Each moves and ends in its own way; more are coming (`docs/CLOSEUPS.md`, "Making new ones").
 - **The Seven is a ball until woken** (foot, hand, blow), jump scare every time, then hunts by light
   alone. **Don't give it hearing.**
 - **The Borrowed:** closer only while your light is off him; only you see him; he never hurts
@@ -196,8 +200,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   before the scare"; `walk: false` in `MOBS.third`); put out, blown out or dropped, he is gone, **dropped in its last
   seconds included** (only `p.redOut`, a burn-out in the hand, counts; Ric: "dropping in the last 2 sec shouldn't count"); burnt down in your hand, his prints run at you out of the dark in its last 2.2 s (`rush`, glowing on their own; Ric,
   2026-12-17) and he is there (`thirdscare`: the
-  dark and wet earth in your pack; no shovel scrape since 2026-12-17, Ric: "Remove scrape sound"). His close-up is 55, the first time only (drawn 2026-12-16, waiting on Ric's look;
-  change `closeups.js` first, then bake and copy). **The red candle
+  dark and wet earth in your pack; no shovel scrape since 2026-12-17, Ric: "Remove scrape sound"). His close-up is 55, the first time only (Ric's own picture since 2026-12-19). **The red candle
   burns 4 minutes** (`RULES.redBurn`; 3 until 2026-12-17, Ric: "Bump the red candle to 4 min now since it blocks you"). While it is lit his shovel sounds in the wall beside you every minute and he grunts
   every 40 s (`thirddig`, `thirdgrunt`, `dig`/`grunt` in `MOBS.third`; Ric, 2026-12-17), and **the Borrowed cannot haunt
   you**: no visit starts, and one under way waits out of sight with its clocks stopped until it is out. **The chest is at the end of the cellar's middle way,

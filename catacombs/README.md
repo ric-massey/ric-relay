@@ -109,12 +109,15 @@ test/               the suites .github/checks.mjs runs
 | `sound-sources/download.py`, `manifest.json`, `README.md` | the downloader, and every source's creator, licence, version and checksum |
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
+| `tools/pixelate-closeup.py` | turns a drawn or generated picture (Gemini) into a close-up draft in the game's pixels: fitted to the three close-up sizes, near-black made background, every pixel snapped to `closeups.js`'s ramps with its checker, clean-up and outlines, and `--compare N` beside close-up N as it is now. Offline, needs Pillow and numpy; the game gains nothing to load (`docs/CLOSEUPS.md`, 2026-12-18) |
+| `tools/drawn-closeup.py` | makes a close-up's moving frames from a picture of Ric's (`docs/mockups/catacombs/drawn/<n>.webp`): cut into parts (head, jaw, hands, shovel, stones) that each move, bent where it is flesh. The buried man, the wall dead and the third man since 2026-12-19; then run `make-closeups.mjs` |
 | `tools/third-trail.mjs` | finds the third man's trail from the plaque about 90 s across floor 2, and where he lies, to paste into `ground.js` (`TRAIL`, `BODY`); `--check` says the trail is still open ground. About 15 s |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
 | `docs/CAST-AND-FEAR.md` | every monster scored against what makes the Borrowed frightening, a way to use the floors, and ideas to make it scarier. Design only, 2026-12-06 |
 | `docs/KINGS-CROWN.md` | the first prize worked all the way through, in the order a player meets it, and the rules every prize's puzzles follow. Built 2026-12-03; the skull wall's later three-mistake trap and the crown's design are recorded there too |
 | `docs/HOLY-GRAIL.md` | the second prize, a story mode: Marcel's last message on a terminal, his camp, a headstone riddle, his body outside the Choir, the cross won at a rigged roulette table, the key. Design only |
+| `docs/CLOSEUPS.md`, `docs/closeups-sheet.png` | every mob's full-screen close-up as it is now: who, when it fires, what it shows, which are on, and the mobs with none. A list to redraw them from (Ric, 2026-12-18) |
 | `docs/SOUND-CHECKLIST.md` | the sound backlog, with a checked source beside each item |
 | `docs/AI-SOUND-BRIEF.md` | the prompts and lengths for generating sounds with ElevenLabs (Ric, 2026-12-04: AI-generated, "not synth"), and how a generated take reaches the listening page as a candidate. Nothing generated is in gameplay |
 | `docs/HORROR.md` | research on what makes horror work (Frictional, FAITH, Alien: Isolation, Aarhus), measured against the crypt; built 2026-12-04 |
