@@ -79,6 +79,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **Waiting on Ric: a line at the bottom of the title when the browser is in the way** (2026-12-20, Ric: "i would put it at
   the bottom a bit hid"; `docs/mockups/catacombs/browser-warning.html`). Only for what a page can find: no graphics card,
   players blocked, the server list not loading. It opens to directions for each browser, yours first. Not in the game yet.
+- **Waiting on Ric: a page after Go down while something is still loading** (2026-12-20, Ric: "it will need to be
+  designed"; `docs/mockups/catacombs/going-in.html`). Only then: the title waits for nothing. One number, the light 40 and
+  the sounds 60, as a pencil line along a scrap's rule. Not in the game yet.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,
   wherever they are; don't bring back "near the place" for them.
@@ -94,7 +97,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **A weak line** (2026-12-13, Ric's brother on 5G; README, "A weak line"): a page's guest plays the host's steps out
   evenly (`smooth`, held up to `HOLD`, at the host's measured pace `rate`, since a phone host runs behind the clock), asks for a missing one again on the fast channel (`miss`) before the whole world,
   and makes its drawn-ahead copy afresh only as often as this device can afford (`every`). Through a stall everybody
-  else is drawn walking on (`coast`, drawing only, put back after the draw like `predict`); `?net` shows the line's numbers. Tests' guests play steps at
+  else is drawn walking on (`coast`, drawing only, put back after the draw like `predict`); `?net` shows the line's numbers, and it or `?fps` the frames: how long each takes on this computer and its graphics card (2026-12-20, to measure a slow PC rather than guess). Tests' guests play steps at
   once unless they ask for `smooth`. The relay needs the TURN key on the `kondrite-rooms` Worker; without it `/ice` is empty.
 - **Accounts are optional, and no browser writes a prize** (Ric, 2026-12-10; `docs/ACCOUNTS.md`). The site account,
   signed into on the game's own page (the title's fourth scrap "Sign in", or your name; Settings' Account row opens it too;

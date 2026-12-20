@@ -31,8 +31,10 @@ const oopsEl = /[?&]debug\b/.test(location.search)
     )
   : null;
 /* `?net` on the address (2026-12-13): the line in numbers, top right, four times a second, so a slow game can be read
-   rather than guessed at (multi.js `stats`). Page only: nothing in it is acted or saved. */
-const netEl = /[?&]net\b/.test(location.search)
+   rather than guessed at (multi.js `stats`). Page only: nothing in it is acted or saved. `?fps` opens the same, and both
+   show the frames too (2026-12-20): how long a frame takes on this computer and what draws it, so a slow PC can be
+   measured rather than guessed at. 16.7 ms is a smooth 60 a second. */
+const netEl = /[?&](net|fps)\b/.test(location.search)
   ? document.body.appendChild(
       Object.assign(document.createElement("pre"), {
         style:
@@ -41,9 +43,24 @@ const netEl = /[?&]net\b/.test(location.search)
     )
   : null;
 let netT = 0;
+const frameMs = [];
+const renderer = (() => {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl"),
+      d = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    return d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : "unknown";
+  } catch (e) {
+    return "unknown";
+  }
+})();
 function netShow(dt) {
-  if (!netEl || (netT += dt) < 0.25) return;
+  if (!netEl) return;
+  frameMs.push(dt * 1000);
+  if (frameMs.length > 120) frameMs.shift(); // the last two seconds or so
+  if ((netT += dt) < 0.25) return;
   netT = 0;
+  const f = [...frameMs].sort((a, b) => a - b),
+    frames = `frames     ${f[f.length >> 1].toFixed(1)} ms, slowest ${f[f.length - 1].toFixed(1)} ms\ngraphics   ${renderer}\n`;
   const s = net && net.stats ? net.stats() : { role: "none" },
     r = v => (v == null || isNaN(v) ? "-" : Math.round(v));
   netEl.textContent =
@@ -60,6 +77,7 @@ function netShow(dt) {
             `asked again ${s.misses}, whole world ${s.syncs}`
           ].join("\n")
         : "not in a server";
+  netEl.textContent = frames + netEl.textContent;
 }
 let oopsErr = "",
   oopsNow = "";

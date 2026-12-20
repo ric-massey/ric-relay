@@ -57,7 +57,7 @@ vec4 zone(vec2 w){ w+=vec2((ns(w*.7+5.)-.5)*3.+ns(w*2.9+vec2(0.,8.))-.5,(ns(w*.7
 void main(){
   vec2 cell=vec2(floor(gl_FragCoord.x),floor(res.y-gl_FragCoord.y)), w=at0+(cell+.5)*M; float d=D(w);
   if(shut<=0.||-d>.62){gl_FragColor=vec4(0,0,0,1);return;}
-  vec2 g=G(w); vec4 zn=zone(w); bool onlow=d<.06&&low(w); bool wall=d<.0&&!onlow; float in_=-d; vec2 p=w; if(d<.10&&!onlow)p=w+g*(.11-d);   /* under the coffin is lit as floor, not as a wall face */
+  vec2 g=G(w); bool onlow=d<.06&&low(w); bool wall=d<.0&&!onlow; float in_=-d; vec2 p=w; if(d<.10&&!onlow)p=w+g*(.11-d);   /* under the coffin is lit as floor, not as a wall face */
   vec2 v=p-me; float L0=length(v), off=abs(mod(atan(v.y,v.x)-look+9.42477796,6.2831853)-3.14159265);
   float eye=0.; if(L0<Q.x&&(off<R.w||L0<1.2)) {eye=shade(me,p,wall?min(.5,L0*.5):.05); if(wall)eye*=smoothstep(-.12,.0,dot(g,(me-p)/max(L0,.01)));}
   if(eye<=0.){gl_FragColor=vec4(0,0,0,1);return;}
@@ -72,6 +72,9 @@ void main(){
   float l2=k0+k1+k2+k3; vec3 lc=tint(LC.x)*k0+tint(LC.y)*k1+tint(LC.z)*k2+tint(LC.w)*k3;
   float lit=(t1+pool+ob*sight+l2*1.25*sight)*eye*gain*shut;
   if(lit<.006){gl_FragColor=vec4(0,0,0,1);return;}
+  /* the district, worked out only for a spot that can be seen (2026-12-20): asked before the eye, it cost every pixel
+     near a wall four noises and a loop of 64, a fifth of the frame, for pixels that went on to be drawn black */
+  vec4 zn=zone(w);
   float grain=h1(cell+floor(at0/M+.5)), n=ns(w*1.7)*.6+ns(w*5.1)*.4, big=ns(w*.31+40.); vec3 col; float spec=0.;
   if(!wall){
     float k=kind(w-g*(d+.16)), side=smoothstep(.95,.05,d);

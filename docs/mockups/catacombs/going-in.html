@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catacombs: going in</title>
+<!--
+  A mockup (Ric, 2026-12-20: "it can have a loading in page when loading into a game. im fine with that but it will need
+  to be designed you know?").
+
+  When: only after Go down, and only if something is still on its way. The title itself waits for nothing: the floor
+  shader is built in the background (view2d.js `ready`) and the sounds come three at a time from the first click
+  (sounds.js), so most of the time all of it is done while people talk in the lobby and this page never shows.
+
+  What it counts, as one number: the light (the floor shader, built or not: 40 of the 100) and the sounds (each one
+  fetched and unpacked: the other 60, shared out by count). The ground round you is dug in a worker in a moment and is
+  not worth a share.
+
+  How it looks: the lobby's own torn scrap over the map gone dark, "Going down" in print, and a pencil line drawn along
+  the scrap's printed rule as far as it has got, the number in print at its end. Under it, what it is waiting on, in
+  plain words. At 100 the scrap is let go and the cave comes up. No spinner, no bar in a box, no glow.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"UnifrakturMaguntia";src:url(../../../catacombs/fonts/UnifrakturMaguntia-Book.ttf) format("truetype");font-display:swap}
+:root{--pencil:#2b2724;--ink:#e9dfc8;--dim:#b9ad93;--line:rgba(233,223,200,.26)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--pencil);font-family:"Jacques Francois",Georgia,serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+[hidden]{display:none!important}
+
+/* the mockup's own strip, not the game's */
+.pick{position:fixed;z-index:9;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px max(5vw,18px);background:rgba(0,0,0,.82);border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+.pick b{font-weight:400;color:#94896f}
+.pick button{color:var(--dim);min-height:30px}
+.pick button[aria-pressed=true]{color:#fff;text-decoration:underline 1px;text-underline-offset:4px}
+.pick button:hover,.pick button:focus-visible{color:#fff}
+.pick a{color:var(--dim)}
+
+/* the map, gone darker than the title's: you are on your way down */
+.bg{position:fixed;inset:0;overflow:hidden;background:#000}
+.bg .map{position:absolute;inset:-7%;background:url(../../../catacombs/map/sheet.jpg) 40% 45%/cover;filter:sepia(.35) brightness(.86);opacity:.28;transition:opacity 1.2s}
+.bg .veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35) 0,rgba(0,0,0,.85) 60%,#000 100%)}
+body.down .bg .map{opacity:0}
+
+/* the cave coming up at the end (in the game: the real first frame) */
+.cave{position:fixed;inset:0;z-index:1;opacity:0;transition:opacity 1.2s .2s;pointer-events:none;
+  background:#000}
+body.down .cave{opacity:1}
+.cave p{position:absolute;left:0;right:0;bottom:12vh;margin:0;text-align:center;color:var(--ink);font-size:18px}
+
+main{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:20px}
+/* a scrap, as the lobby's (page.css) */
+.scrap{position:relative;display:block;rotate:var(--r,0deg);--sx:0px;--sy:4px;--up:1;
+  filter:drop-shadow(0 1.4px 2px rgba(0,0,0,.6)) drop-shadow(0 4px 9px rgba(0,0,0,.5));transition:translate .6s ease-in,rotate .6s ease-in,opacity .5s .15s}
+.scrap.drop{animation:drop .55s cubic-bezier(.2,.7,.25,1) both}
+@keyframes drop{from{opacity:0;translate:0 -18px;scale:1.06;rotate:calc(var(--r,0deg) + 5deg)}}
+.scrap > .p{position:relative;display:block;padding:var(--pad,14px 22px);isolation:isolate}
+.scrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
+.scrap .p > :not(canvas){mix-blend-mode:multiply}
+.tape{position:absolute;z-index:2;width:62px;height:19px;top:-9px;left:var(--tx,40%);rotate:var(--tr,-6deg);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,232,.28),transparent 45%,rgba(110,90,50,.1)),rgba(222,210,172,.66);
+  clip-path:polygon(0 8%,4% 0,96% 4%,100% 14%,97% 30%,100% 47%,96% 63%,99% 81%,95% 100%,3% 94%,0 78%,4% 61%,1% 42%,5% 25%)}
+body.down .scrap{translate:0 40vh;rotate:9deg;opacity:0}
+
+.going{width:min(520px,calc(100vw - 40px));--pad:26px 34px 22px 44px}
+.going h1{font:400 clamp(30px,5vw,40px)/1 "Jacques Francois",Georgia,serif;margin:0 0 18px}
+/* the pencil line along the printed rule, and the number where it has got to */
+.rule{position:relative;height:34px}
+.rule svg{position:absolute;left:0;top:10px;width:100%;height:14px;overflow:visible}
+.rule path{fill:none;stroke:var(--pencil);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.85}
+.rule .n{position:absolute;top:0;font-size:22px;line-height:1;white-space:nowrap;transform:translateX(10px)}
+.waiting{margin:6px 0 0;font-size:17px;color:#5f5244;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){.scrap,.scrap.drop{animation:none;transition:none}.bg .map,.cave{transition:none}}
+</style></head>
+<body>
+<div class="pick" aria-label="Mockup controls">
+  <b>Mockup.</b>
+  <button data-k="slow" aria-pressed="true">A slow PC</button>
+  <button data-k="fast">A quick one</button>
+  <button data-k="ready">All loaded in the lobby</button>
+  <a href="index.html">← the mockups</a>
+</div>
+<div class="bg" aria-hidden="true"><div class="map"></div><div class="veil"></div></div>
+<div class="cave" aria-hidden="true"><p id="done"></p></div>
+<main>
+  <section class="scrap going drop" id="scrap" style="--r:-1.2deg" data-paper='{"seed":61,"torn":"tb","margin":true}' role="status" aria-live="polite">
+    <span class="tape" style="--tx:12%;--tr:-7deg"></span><span class="tape" style="--tx:78%;--tr:6deg"></span>
+    <span class="p">
+      <h1>Going down</h1>
+      <div class="rule"><svg viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><span class="n" id="n">0%</span></div>
+      <p class="waiting" id="wait"></p>
+    </span>
+  </section>
+</main>
+<script src="../../../catacombs/draw/scraps.js"></script>
+<script>
+const $ = id => document.getElementById(id), S = self.CatacombsScraps;
+
+/* a pencil line, a little uneven, drawn once across the whole rule; how much of it shows is the progress */
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(91);
+let d = "M2 7";
+for (let x = 8; x <= 398; x += 6) d += ` L${x} ${(7 + (rnd() - 0.5) * 2.2 + Math.sin(x / 37) * 0.8).toFixed(2)}`;
+$("line").setAttribute("d", d);
+const L = $("line").getTotalLength();
+$("line").style.strokeDasharray = L;
+
+/* the one number: the light is 40 of it, the sounds the other 60 by count */
+const SOUNDS = 206;
+function draw(lightDone, soundsDone) {
+  const pct = Math.min(100, Math.floor((lightDone ? 40 : 0) + (60 * soundsDone) / SOUNDS));
+  $("line").style.strokeDashoffset = L * (1 - pct / 100);
+  const w = $("line").getBoundingClientRect().width || 400;
+  $("n").style.left = Math.min(w - 52, (w * pct) / 100) + "px";
+  $("n").textContent = pct + "%";
+  $("wait").textContent = !lightDone ? "Getting the light ready" : soundsDone < SOUNDS ? `The sounds, ${soundsDone} of ${SOUNDS}` : "";
+  return pct;
+}
+
+/* the three cases: how long the light and the sounds take on each kind of computer */
+const CASES = { slow: { light: 6.5, sounds: 12, from: 0 }, fast: { light: 0.4, sounds: 2.2, from: 120 }, ready: null };
+let run = 0;
+function play(k) {
+  const id = ++run, c = CASES[k];
+  for (const b of document.querySelectorAll(".pick [data-k]")) b.setAttribute("aria-pressed", b.dataset.k === k);
+  document.body.classList.remove("down");
+  const sc = $("scrap");
+  sc.hidden = !c; sc.classList.remove("drop"); void sc.offsetWidth; sc.classList.add("drop");
+  $("done").textContent = "";
+  if (!c) return down(id, "Everything was ready in the lobby: straight down, no page.");
+  S.lay(sc);
+  const t0 = performance.now();
+  (function step(now) {
+    if (id !== run) return;
+    const t = (now - t0) / 1000,
+      light = t >= c.light,
+      sounds = Math.min(SOUNDS, Math.floor(c.from + ((SOUNDS - c.from) * t) / c.sounds));
+    if (draw(light, sounds) >= 100) return setTimeout(() => down(id, ""), 500);
+    requestAnimationFrame(step);
+  })(t0);
+}
+function down(id, say) {
+  if (id !== run) return;
+  document.body.classList.add("down");
+  $("done").textContent = say || "(the cave, as it comes up)";
+}
+document.querySelector(".pick").onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k) play(k); };
+document.fonts.ready.then(() => play("slow"));
+</script>
+</body></html>
