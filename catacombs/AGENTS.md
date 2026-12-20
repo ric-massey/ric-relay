@@ -148,6 +148,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   floor lit, with nobody there: `floors-lit.html` (`litUp` in `floor-places.js` cuts the light out of the shader in `view2d.js` and stops if that moves).
   **Waiting on Ric:** `floors-again.html` draws six of them again (2026-12-20, he asked if they looked AI-made: things were spread evenly
   instead of lying where they are for a reason). Not in the game; `floors-again-glsl.js` says what to change with it.
+- **No rows of shoes** (2026-12-20, Ric: "lmao remove them"): `off` in `PROPS` leaves a thing out in `around`. Don't take it out of the
+  `SETS` or `DISTRICTS` lists instead: that re-deals everything else lying in the quarry.
 - **The Innocents is paved wall to wall, in line with its wall, with a kerb at each end, and stays dry** (2026-12-20, Ric saw it
   in the lit view: it was a skewed, ragged patch with water on it). **So is the plaque, the same length both ways from it** and on past
   the hidden way's mouth: a kerb or a gap at the mouth would give it away. `paved` and `dry` in `core.js` are the shader's too: change both.

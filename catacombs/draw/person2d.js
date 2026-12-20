@@ -2422,13 +2422,6 @@
           flame(x, y, t, i + o.s);
         }
       },
-      shoes: () => {
-        for (let n = 0; n < 5; n++) {
-          const y = -0.4 + n * 0.2,
-            ramp = n === 3 ? RED : LEATH;
-          for (const e of [-1, 1]) oval(0, y + e * 0.058, 0.13, 0.055, ramp);
-        }
-      },
       bottles: o => {
         const n = 5 + Math.floor(o.s * 5);
         for (let i = 0; i < n; i++) {

@@ -239,7 +239,9 @@
     clock: { k: 11, f: (x, y) => sq(x, y, 0.22, 0.3, 0.02), R: 0.36 }, // a grandfather clock
     chairs: { k: 0, R: 1.9 }, // a ring of chairs, facing in
     candles: { k: 0, R: 0.45, light: { r: 2.6, i: 0.72, c: 2 } },
-    shoes: { k: 0, R: 0.5 },
+    // a row of shoes: taken out of the game 2026-12-20 (Ric: "lmao remove them"; they read as a striped log). `off` leaves them
+    // out at the last step (`around`), because taking them out of the lists below would re-deal everything else that lies down here
+    shoes: { k: 0, R: 0.5, off: true },
     bottles: { k: 0, R: 0.4 },
     bike: { k: 0, R: 0.95 },
     phone: { k: 0, R: 0.3 },
@@ -3800,7 +3802,7 @@
             level: li,
             s: 0.5
           });
-        return o;
+        return o.filter(t => !t.what || !PROPS[t.what] || !PROPS[t.what].off);
       }
       /* The crossings near a spot, where they truly lie: for whatever the game puts down. */
       function crossings(x, y, r) {

@@ -14,6 +14,9 @@ const flat = w.levels.slice(0, map.levels.length).map((l, li) => {
   return { w: s.w, h: s.h, cell: l.cell, ox: s.i * l.cell, oy: s.j * l.cell, field, neck, dist: l.dist, tight: l.tight };
 });
 
+/* Rows of shoes are out of the game (Ric, 2026-12-20: "lmao remove them"); the bottom floor was where most of them lay. */
+ok(w.levels.length === 4 && !w.levels.some(l => l.around(293, 182, 60).some(q => q.what === 'shoes')) && w.levels[3].around(293, 182, 60).length > 5, 'no rows of shoes on any floor');
+
 ok(flat.length === 2 && flat.every(l => l.field.some(v => v > .5)), 'two levels decode');
 ok(w.levels[0].dist(w.me.x, w.me.y) >= R.body - .03, 'the start is standing room');
 

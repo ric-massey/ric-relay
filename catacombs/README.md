@@ -333,12 +333,12 @@ How many floors and how much tunnel there are is now "Four floors" below; what f
   still on." **That text is a placeholder**; the story is Ric's to write. The test walks the plan
   from the top to the end through shafts.
 - **What stands in rooms is rock left standing** (or a thing brought down), so it is stone in the
-  distance field: bodies go round it and it throws a shadow in the beam. 32 kinds: tomb figures,
+  distance field: bodies go round it and it throws a shadow in the beam. 31 kinds: tomb figures,
   angels, a carved fortress, a quarryman, a face cut in the floor, barrels and a heart of bones,
   cairns, a table laid for ten, a ring of twelve chairs facing in, a piano, a door standing in its frame
   that light comes out from, a bath with a duck in it, a television showing static, a lamp plugged into
   nothing, a dress form, a grandfather clock on its back running backwards, steps down that stop in
-  the floor, shoes lined up, a bicycle, a telephone, bottles, candles somebody left burning, and
+  the floor, a bicycle, a telephone, bottles, candles somebody left burning, and
   pictures on floors (an eye, a spiral, a sun, a chalk outline, hopscotch, a compass rose, a sea, and
   a hole that is paint). Each level has its own mix (`SETS`). Nothing is placed on the surveyed sheet
   but its six chests (above): it is the real place.
@@ -485,7 +485,7 @@ Dead bodies skeletons on the floor. So you can find weapons. And they need to be
   A lattice room inside a hall leaves its things to the hall.
 - **Everywhere else is decorated too.** Every tunnel has up to four things along it (`litter`): cans,
   bottles, paper, stones, candle stubs, rags, spray cans, rubbish bags, bones, skulls, rope, helmets,
-  buckets, shoes, painted floors. About 110 a kilometre on the top level. The surveyed sheet gets
+  buckets, painted floors. About 110 a kilometre on the top level. The surveyed sheet gets
   only what people drop (cans, bottles, paper, stones, stubs), and nobody lies there. The one thing that stands
   there is six chests (Ric, 2026-12-02: "No first floor needs chests too"; until then floor 1 had none, floor 2 23,
   floor 3 7, floor 4 1). They are picked like the shafts down: open ground on the sheet with 1.5 m clear all round,
