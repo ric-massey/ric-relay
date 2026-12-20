@@ -89,6 +89,7 @@ net = self.CatacombsMulti.page
       },
       rooms: r => {
         rooms = r;
+        bwarn("rooms", r === null); // the title's line when the list can't be reached (page/basics.js)
         if (state === "multi" && mview === "list") paintList();
         if (state === "title") paintNow();
       }, // the list, or null when it can't be reached

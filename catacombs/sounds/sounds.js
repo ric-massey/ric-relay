@@ -790,6 +790,7 @@
        no sooner than RETRY ms after. A file the site does not have (404) stays silent: asking again would not help. */
     const RETRY = 5000,
       failed = new Map();
+    const warm = { done: 0, total: 0 }; // the first click's warming, counted (`unlock`, `warmth`)
     function load(file) {
       if (!buffers.has(file) && !(failed.get(file) > Date.now() - RETRY)) {
         failed.delete(file);
@@ -874,9 +875,14 @@
         for (const [name, list] of Object.entries(FILES))
           if (!CUES[name].stream && (!CUES[name].loop || CUES[name].warm) && !off(name))
             (CUES[name].ui || CUES[name].title ? first : rest).push(...list);
+        /* how far the warming has got, for the going-in page (`warmth`): a sound that failed counts as done, since
+           waiting on it would never end; counted on the first click only, the rest find them already asked for */
+        const count = !warm.total;
+        if (count) warm.total = first.length + rest.length;
+        const got = file => load(file).then(() => count && warm.done++);
         const THREE = 3,
-          lane = () => (rest.length ? load(rest.shift()).then(lane) : null);
-        const warming = [...first.map(load), ...Array.from({ length: THREE }, lane)];
+          lane = () => (rest.length ? got(rest.shift()).then(lane) : null);
+        const warming = [...first.map(got), ...Array.from({ length: THREE }, lane)];
         return Promise.all(warming); // The listening room waits so its first audition is not discarded as stale.
       }
       return Promise.resolve();
@@ -1554,6 +1560,8 @@
       tick,
       event,
       unlock,
+      // how many of the sounds warmed on the first click have come: 0 of 0 before it, and where there is nothing to warm
+      warmth: () => ({ done: warm.done, total: warm.total }),
       stop,
       active,
       setVolume,

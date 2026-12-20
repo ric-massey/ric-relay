@@ -76,12 +76,16 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   boxes when you go over them can be removed", "the tape doesnt line up right"). The ring stays for keyboard and controller
   focus and the server picked, or they cannot see where they are. `tape` in `draw/scraps.js` reads the drawn edge; the two
   scrap mockups carry the same.
-- **Waiting on Ric: a line at the bottom of the title when the browser is in the way** (2026-12-20, Ric: "i would put it at
-  the bottom a bit hid"; `docs/mockups/catacombs/browser-warning.html`). Only for what a page can find: no graphics card,
-  players blocked, the server list not loading. It opens to directions for each browser, yours first. Not in the game yet.
-- **Waiting on Ric: a page after Go down while something is still loading** (2026-12-20, Ric: "it will need to be
-  designed"; `docs/mockups/catacombs/going-in.html`). Only then: the title waits for nothing. One number, the light 40 and
-  the sounds 60, as a pencil line along a scrap's rule. Not in the game yet.
+- **A line at the bottom of the title, only when the browser is in the way** (2026-12-20, Ric: "i would put it at the bottom
+  a bit hid", "make the notification a bit bigger", then "put the going in page and warning into the game"; mockup
+  `docs/mockups/catacombs/browser-warning.html`, change it first). `bwarn` in `page/basics.js`: only what a page can find (no
+  graphics card, players blocked, the server list not loading, which `servers.js` reports), worst first, one line. It opens
+  to directions for each browser, yours first. The players check asks the game's own STUN servers, or Safari, which hides
+  this computer's own addresses, would always be told it was blocking players.
+- **The going-in page, only after Go down while something is still on its way** (same day; mockup
+  `docs/mockups/catacombs/going-in.html`). `goingIn` in `page/loop.js`: the light (`view.ready`) 40, the sounds (`warmth` in
+  sounds.js) 60 by count, a pencil line along a scrap's rule. The world goes on under it and he stands still (`goingUp` in
+  `input()`); it steps aside for the menu and up top. The title waits for nothing.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,
   wherever they are; don't bring back "near the place" for them.

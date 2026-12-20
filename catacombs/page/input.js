@@ -178,7 +178,7 @@ const up = e => {
 c.addEventListener("pointerup", up);
 c.addEventListener("pointercancel", up);
 function input() {
-  if (state !== "play" || papers.showing) return { mx: 0, my: 0, look: null };
+  if (state !== "play" || papers.showing || goingUp) return { mx: 0, my: 0, look: null }; // still going in (loop.js)
   const k = a => (held(a) ? 1 : 0),
     fwd = k("fwd") - k("back"),
     side = k("right") - k("left");

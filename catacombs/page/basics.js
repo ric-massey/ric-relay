@@ -89,3 +89,193 @@ function oops(e, now) {
 }
 addEventListener("error", e => oops(e.error || e.message));
 addEventListener("unhandledrejection", e => oops(e.reason));
+/* ---- when the browser is in the way (2026-12-20, Ric: "would a title screen warning only pop up if those things are
+   disabled?", "i would put it at the bottom a bit hid", "directions for specific browser for ideal settings"; mockup
+   docs/mockups/catacombs/browser-warning.html). One line at the bottom of the title, ONLY for what a page can actually find:
+   drawing without a graphics card, connections to other players blocked, the server list not loading (servers.js calls
+   `bwarn("rooms")`). Battery and energy saver cannot be found from a page, so they get nothing. Page only. */
+const BW = {
+  gpu: {
+    say: "This browser isn't using the graphics card. How to fix it",
+    steps: {
+      Chrome: ["Open Settings, then System.", "Turn on “Use graphics acceleration when available”.", "Press Relaunch."],
+      Edge: [
+        "Open Settings, then System and performance.",
+        "Turn on “Use graphics acceleration when available”.",
+        "Press Restart."
+      ],
+      Brave: ["Open Settings, then System.", "Turn on “Use graphics acceleration when available”.", "Press Relaunch."],
+      Opera: [
+        "Open Settings, then Browser, then System.",
+        "Turn on “Use hardware acceleration when available”.",
+        "Close Opera and open it again."
+      ],
+      Firefox: [
+        "Open Settings, then General, and scroll to Performance.",
+        "Untick “Use recommended performance settings”.",
+        "Tick “Use hardware acceleration when available”, then close Firefox and open it again."
+      ],
+      Safari: [
+        "Safari always uses the graphics card.",
+        "If it is still slow, turn off Low Power Mode and plug in the charger."
+      ]
+    }
+  },
+  rtc: {
+    say: "This browser is blocking other players. How to fix it",
+    steps: {
+      Chrome: [
+        "Click the puzzle piece by the address bar.",
+        "Turn off anything that blocks WebRTC, like WebRTC Leak Prevent.",
+        "In uBlock Origin's settings, untick “Prevent WebRTC from leaking local IP addresses”."
+      ],
+      Edge: [
+        "Open Extensions from the menu.",
+        "Turn off anything that blocks WebRTC, like WebRTC Leak Prevent.",
+        "In uBlock Origin's settings, untick “Prevent WebRTC from leaking local IP addresses”."
+      ],
+      Brave: [
+        "Open Settings, then Privacy and security.",
+        "Set “WebRTC IP handling policy” to Default.",
+        "Reload this page."
+      ],
+      Opera: [
+        "Open Settings, then Privacy & security.",
+        "Under WebRTC, choose “Default public and private interfaces”.",
+        "Reload this page."
+      ],
+      Firefox: [
+        "Type about:config in the address bar and accept the warning.",
+        "Search for media.peerconnection.enabled.",
+        "Set it to true, then reload this page."
+      ],
+      Safari: [
+        "Open Safari, then Settings, then Extensions.",
+        "Turn off any content blocker that blocks WebRTC.",
+        "Reload this page."
+      ]
+    }
+  },
+  rooms: {
+    say: "The servers didn't load. How to fix it",
+    steps: {
+      Chrome: ["Click your blocker's icon by the address bar.", "Turn it off for ricmassey.com.", "Reload this page."],
+      Edge: ["Click your blocker's icon by the address bar.", "Turn it off for ricmassey.com.", "Reload this page."],
+      Brave: ["Click the lion by the address bar.", "Turn Shields down for this site.", "The page reloads by itself."],
+      Opera: [
+        "Click the shield at the end of the address bar.",
+        "Turn off blocking for this site.",
+        "Reload this page."
+      ],
+      Firefox: [
+        "Click the shield to the left of the address.",
+        "Turn off Enhanced Tracking Protection for this site.",
+        "The page reloads by itself."
+      ],
+      Safari: [
+        "Open Safari, then Settings for ricmassey.com.",
+        "Untick “Enable content blockers”.",
+        "Reload this page."
+      ]
+    }
+  }
+};
+const BW_ORDER = ["gpu", "rtc", "rooms"]; // the worst first: one line at a time
+/* which browser this is: Brave says so itself; Edge and Opera put their names in Chrome's string, and Chrome's own string
+   says Safari too, so it is asked last */
+let bwBrowser = (() => {
+  const nav = typeof navigator === "undefined" ? {} : navigator,
+    u = nav.userAgent || "";
+  if (nav.brave) return "Brave";
+  if (/Edg\//.test(u)) return "Edge";
+  if (/OPR\//.test(u)) return "Opera";
+  if (/Firefox\//.test(u)) return "Firefox";
+  if (/Chrome\//.test(u)) return "Chrome";
+  if (/Safari\//.test(u)) return "Safari";
+  return "Chrome";
+})();
+const bwFound = new Set();
+function bwarn(kind, on = true) {
+  if (on) bwFound.add(kind);
+  else bwFound.delete(kind);
+  const k = BW_ORDER.find(x => bwFound.has(x)),
+    box = $("bwarn");
+  if (!box) return;
+  box.hidden = !k;
+  if (!k) return;
+  if (box.dataset.k !== k) {
+    box.dataset.k = k;
+    $("bwsay").textContent = BW[k].say;
+    bwSteps();
+  }
+}
+function bwSteps() {
+  const k = $("bwarn").dataset.k;
+  if (!k) return;
+  $("bwsteps").innerHTML = BW[k].steps[bwBrowser].map(s => `<p>${s}</p>`).join("");
+  for (const b of $("bwbrs").querySelectorAll("button")) b.setAttribute("aria-pressed", b.textContent === bwBrowser);
+}
+if ($("bwarn")) {
+  // yours first, then the rest in their usual order
+  $("bwbrs").innerHTML = [
+    bwBrowser,
+    ...["Chrome", "Edge", "Firefox", "Safari", "Brave", "Opera"].filter(b => b !== bwBrowser)
+  ]
+    .map(b => `<li><button type="button">${b}</button></li>`)
+    .join("");
+  $("bwbrs").onclick = e => {
+    if (e.target.tagName === "BUTTON") {
+      bwBrowser = e.target.textContent;
+      bwSteps();
+    }
+  };
+  const open = o => {
+    $("bwhow").hidden = !o;
+    $("bwline").setAttribute("aria-expanded", o);
+  };
+  $("bwline").onclick = () => open($("bwhow").hidden);
+  $("bwclose").onclick = () => {
+    open(false);
+    $("bwline").focus();
+  };
+  /* a graphics card: WebGL refuses a context that would be slow, or names a software renderer */
+  try {
+    const c = document.createElement("canvas"),
+      gl = c.getContext("webgl", { failIfMajorPerformanceCaveat: true });
+    let soft = false;
+    if (!gl)
+      soft = !!document.createElement("canvas").getContext("webgl"); // WebGL works, but only slowly
+    else {
+      const d = gl.getExtension("WEBGL_debug_renderer_info"),
+        r = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : "";
+      soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+      const lose = gl.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext(); // let the probe's context go: the game's own is the one that matters
+    }
+    if (soft) bwarn("gpu");
+  } catch (e) {}
+  /* other players: no RTCPeerConnection, or one that finds no way to be reached in 5 s. It asks the same STUN servers the
+     game connects through (kondrite/net.js), because Safari hands a page none of this computer's own addresses unless the
+     microphone is allowed, and without them every Safari would be told it was blocking players. */
+  if (typeof RTCPeerConnection !== "function") bwarn("rtc");
+  else
+    try {
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }]
+      });
+      let got = false;
+      pc.onicecandidate = e => {
+        if (e.candidate) got = true;
+      };
+      pc.createDataChannel("x");
+      pc.createOffer()
+        .then(o => pc.setLocalDescription(o))
+        .catch(() => {});
+      setTimeout(() => {
+        pc.close();
+        if (!got) bwarn("rtc");
+      }, 5000);
+    } catch (e) {
+      bwarn("rtc");
+    }
+}

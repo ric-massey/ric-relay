@@ -29,6 +29,10 @@
 <div id="say" role="status"></div><div id="pad" hidden><i></i></div><div id="wind" aria-hidden="true"><i></i></div>
 <button class="t" id="tp" hidden>Menu</button><button class="t" id="tm" hidden>Pack</button><button class="t" id="tl" hidden>Light</button><button class="t" id="tu" hidden>Use</button><button class="t" id="th" hidden>Swing</button><button class="t" id="tq" hidden>Chalk</button><button class="t" id="tv" hidden>Talk</button><div id="talk" aria-hidden="true">Talking</div><div id="talkers" aria-hidden="true" hidden></div>
 <div id="papers" hidden></div><div id="crown" hidden></div>
+<!-- going in: only after Go down while the light or the sounds are still on their way (page/loop.js `goingIn`; mockup docs/mockups/catacombs/going-in.html) -->
+<section id="going" hidden aria-label="Going down"><div class="bg" aria-hidden="true"><div class="map"></div><div class="veil"></div></div>
+  <div class="scrap card" id="gscrap" style="--r:-1.2deg" data-paper='{"seed":61,"torn":"tb","margin":true}' role="status"><span class="tape" style="--tx:12%;--tr:-7deg"></span><span class="tape" style="--tx:78%;--tr:6deg"></span>
+    <span class="p"><h2>Going down</h2><span class="rule"><svg viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path id="gline"/></svg><span class="n" id="gn">0%</span></span><span class="waiting" id="gwait"></span></span></div></section>
 <section id="handover" hidden role="alertdialog" aria-labelledby="hotitle" aria-describedby="hosay"><div class="scrap card" data-paper='{"seed":211,"torn":"tb","margin":true}'><span class="p"><h2 id="hotitle">The host is gone.</h2><p id="hosay"></p><p id="hoclock" aria-live="polite"></p></span></div>
   <div class="row"><button class="scrap" id="hogo" type="button" data-paper='{"seed":223,"torn":"tlb","tint":1}'><span class="p"><span class="lbl">Host it</span></span></button><button class="scrap" id="hoout" type="button" data-paper='{"seed":77,"torn":"trl"}'><span class="p"><span class="lbl">Leave</span></span></button></div></section>
 <main id="title"><div class="map"></div><div class="veil"></div><div class="shade" aria-hidden="true"></div><div class="in"><h1>Catacombs</h1><p class="lead"></p>
@@ -36,6 +40,9 @@
     <div class="small"><button class="scrap drop" style="--i:1" id="tset" data-paper='{"seed":113,"torn":"tb"}'><span class="p"><span class="lbl">Settings</span></span></button><button class="scrap drop" style="--i:2" id="tctl" data-paper='{"seed":127,"torn":"tbl"}'><span class="p"><span class="lbl">Controls</span></span></button></div>
     <button class="scrap drop" style="--i:3" id="tacct" data-paper='{"seed":139,"torn":"trb"}' aria-label="Sign in"><span class="p"><span id="tacctw"><span class="lbl">Sign in</span></span></span></button></nav>
   <p class="hp">Best with headphones, in the dark.</p>
+  <!-- shown only when this browser is in the way (page/basics.js `bwarn`; mockup docs/mockups/catacombs/browser-warning.html) -->
+  <div class="bwarn" id="bwarn" hidden><button class="line" id="bwline" type="button" aria-expanded="false" aria-controls="bwhow"><span id="bwsay"></span></button>
+    <div class="how" id="bwhow" hidden><h2>Directions for your browser</h2><ul class="brs" id="bwbrs"></ul><div class="steps" id="bwsteps" aria-live="polite"></div><button class="close" id="bwclose" type="button">Put away</button></div></div>
   <p class="src">The top floor map is real: the Paris ossuary as surveyed by Eugène de Fourcy for the Atlas souterrain de la ville de Paris, 1859. BnF, public domain. Everything on it is life size.</p></div></main>
 <section id="pause" hidden aria-label="Menu"><h2 id="ptitle">Menu</h2><p class="note" id="pnote">Nothing stops down there while you are in here.</p><div class="cols"><div class="menu" id="pmenu"><button class="first" id="res">Go on</button><button id="psave" hidden>Save the game</button><p class="saved" id="psaved" hidden></p><button id="pset">Settings</button><button id="pctl">Controls</button><button id="quit">Give up and leave</button>
     <!-- saving a server's game (2026-12-16; mockup docs/mockups/catacombs/saving.html): Save before you go, and which save to replace -->

@@ -23,6 +23,55 @@ function advance(dt, mine) {
   if (n >= 14) acc = 0;
   if (net) net.flush();
 }
+/* ---- going in (2026-12-20, Ric: "it can have a loading in page when loading into a game ... it will need to be designed";
+   mockup docs/mockups/catacombs/going-in.html). Only where the cave would be drawn, and only while something is still on
+   its way: the floor shader (view2d.js `ready`, 40 of the 100) and the sounds the first click began (sounds.js `warmth`,
+   the other 60 by count). Usually both are done in the lobby and this never shows. The world does not wait (it never
+   does); he stands still under it (`goingUp` in input.js), and floor 1 has nothing that kills. */
+let goingUp = false,
+  goingLaid = false,
+  goingL = 0;
+function goingIn() {
+  const light = !view.ready || view.ready(),
+    w = Sounds.warmth ? Sounds.warmth() : { done: 0, total: 0 },
+    sounds = w.total ? Math.min(1, w.done / w.total) : 1,
+    pct = Math.min(100, Math.floor((light ? 40 : 0) + 60 * sounds)),
+    el = $("going");
+  if (!el) return false;
+  if (light && sounds >= 1) {
+    if (goingUp) {
+      goingUp = false;
+      el.classList.add("down"); // the scrap is let go and the cave comes up under it
+      setTimeout(() => {
+        if (!goingUp) el.hidden = true;
+      }, 1200);
+    }
+    return false;
+  }
+  if (!goingUp) {
+    goingUp = true;
+    el.classList.remove("down");
+    el.hidden = false;
+    if (!goingLaid) {
+      goingLaid = true;
+      // a pencil line, a little uneven, drawn once across the whole rule; how much of it shows is how far it has got
+      let r = 91,
+        d = "M2 7";
+      const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      for (let x = 8; x <= 398; x += 6) d += ` L${x} ${(7 + (rnd() - 0.5) * 2.2 + Math.sin(x / 37) * 0.8).toFixed(2)}`;
+      $("gline").setAttribute("d", d);
+      goingL = $("gline").getTotalLength ? $("gline").getTotalLength() : 400;
+      $("gline").style.strokeDasharray = goingL;
+    }
+    if (self.CatacombsScraps) CatacombsScraps.lay($("gscrap"));
+  }
+  $("gline").style.strokeDashoffset = goingL * (1 - pct / 100);
+  const wide = $("gline").getBoundingClientRect().width || 400;
+  $("gn").style.left = Math.min(wide - 52, (wide * pct) / 100) + "px";
+  $("gn").textContent = pct + "%";
+  $("gwait").textContent = !light ? "Getting the light ready" : `The sounds, ${w.done} of ${w.total}`;
+  return true;
+}
 let drawnAt = 0; // when the last frame ran (multi.js keeps a server going without them)
 let btnAt = 0;
 function frame(now) {
@@ -370,6 +419,10 @@ function frame(now) {
   talkers();
   // the cave is not drawn while you are up top or have the map open, but everybody below still walks on (rules/digger.js)
   if ((world.me.out || papers.showing === "map") && self.catacombsDig) self.catacombsDig(world, world.me, []);
+  if (goingUp && (state !== "play" || world.me.out)) {
+    goingUp = false; // the menu, the title or up top: the going-in page steps aside, and comes back if it is still needed
+    $("going").hidden = true;
+  }
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) {
     view.hideTags();
     windBar(null);
@@ -379,6 +432,7 @@ function frame(now) {
     return;
   }
   if (world.me.out) return;
+  if (goingIn()) return; // the light or the sounds still on their way: the going-in page, not the cave
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
   // The map covers the cave: keep simulation, networking, audio and damage above alive, but reuse the cave's last picture.
