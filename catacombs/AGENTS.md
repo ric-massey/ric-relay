@@ -304,6 +304,15 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   (`endGame`), and a server lost while it is up waits for it (`left`). **The crown is earned within 40 m, on the same
   floor, of any one lock when it opened, by whoever is still on the server when it comes out** (`saw` at each lock,
   `st.near`, `st.left`, `won.earned`; `test/earn.test.mjs`). 40 m is past the voices' 30 on purpose (Ric).
+- **A summary page is mocked up, not built** (Ric, 2026-12-20: "like a strava map almost lol. and with the different
+  colors", then "match the final pages ... like a summary ... how many batteries and candles you went through"): the
+  register's second leaf, after the list, in `complete.html`: everybody's way on the floor maps in their own ink
+  (`complete-map.js`, made-up journeys from `build-routes.mjs`), then what each used up. It ends the game. It shows only
+  once the crown is out: no map memory while you play. Drawn in the game's own hand (Ric: "make sure the style matches"):
+  the lines are the carried map's coloured pencil, the time is Settings' ten bars, the tools are the map's plain words.
+  **Twelve pencils, in the order people came down, never handed on** (Ric: "more colors in case ... one leaves and
+  another joins"); a thirteenth draws them again dashed. No graphite or brown: they read as the map's walls zoomed in.
+  No crown drawn where it was lifted (Ric: "we dont need the crown on there").
 - **Nobody joins once the crown is lifted**: the host stops answering and says `done` to the room service, which turns
   joins away and lists it finished (`over` in multi.js; the lobby's `noRoom`). Needs the service deployed to show.
 - **The crown is worn** (Ric, 2026-12-10), the fourth number of `dress` (1 still, 2 shimmering: never died that game),

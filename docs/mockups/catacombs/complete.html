@@ -27,6 +27,11 @@
   It runs the game's own paper (catacombs/draw/aged.js), crown (catacombs/draw/papers.js, `pics.crown`) and Cataphile
   (catacombs/draw/person2d.js); the letter is draw/crown.js's `lastLetter` word for word. The crown on his head is the
   game's worn crown (person2d.js `worn`). The people and what they did are made up.
+
+  The summary (Ric, 2026-12-20: "when its finnished everyone can see where everyone traveled. like a strava map almost lol.
+  and with the different colors", then "i want it to match the final pages ... it should be like a summary. maybe even say
+  how many batteries and candles you went through"): a fourth page, the register's second leaf, after the list; it ends the game. NOT in the game yet. complete-map.js draws
+  it; complete-routes.js is five made-up journeys through the real tunnels (build-routes.mjs).
 -->
 <style>
 @font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
@@ -189,13 +194,67 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
   .keep{text-align:left;font-size:13.5px;line-height:1.5}
   .folio{bottom:10px}.folio.r{right:16px}
 }
+/* The last page, the summary (Ric, 2026-12-20: "i want it to match the final pages ... like you completed the game",
+   "like a summary", "how many batteries and candles you went through"): the register's second leaf, set the same way:
+   running head, title, red diamond rule, numbered sections, a plate held by black corners, a table with dotted
+   leaders, the run, a folio. The map is everybody's way, drawn by complete-map.js. */
+.sheet.sum{max-width:900px}
+/* read by your light like every paper, but the plate has to be seen whole: the dark starts further out */
+.sheet.sum::after{background:radial-gradient(circle at var(--px,50%) var(--py,240px),rgba(10,6,2,0) 0,rgba(10,6,2,.04) 220px,rgba(10,6,2,.38) 460px,rgba(8,5,2,.7) 700px)}
+.sum .rm,.sum .rm *{mix-blend-mode:normal!important}
+.rm button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.rm :focus-visible{outline:2px solid #8a2c20;outline-offset:3px}
+/* the carried map's tool row (page.css `.pp-tools`): plain words, the chosen one in full ink and underlined */
+.rm-floors{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;max-width:700px;margin:0 auto 6px!important;font-size:16px}
+.rm-floors button{color:#4b4034;padding:0 10px;min-height:44px}.rm-floors [aria-pressed=true]{color:#1c1815;text-decoration:underline;text-underline-offset:5px}
+.rm-floors button:first-of-type{padding-left:0}.rm-fl{display:none}.rm-gap{flex:1 1 0;min-width:0}.rm .rm-whole{white-space:nowrap}.rm .rm-whole:disabled{opacity:.4;cursor:default}
+.rm-plate,.rm-time{max-width:700px;margin-left:auto;margin-right:auto}.rm-plate{margin-top:0;margin-bottom:0}
+.rm-print{position:relative;background:#ece4d0;padding:2.2%;box-shadow:0 1px 1px rgba(40,25,10,.4),0 4px 10px rgba(40,25,10,.28)}
+.rm-print .pc{width:6%}
+.rm-big{display:block;width:100%;aspect-ratio:860/620;cursor:grab;touch-action:none}.rm-big:active{cursor:grabbing}
+.rm-plate figcaption{margin-top:10px;font-style:italic;font-size:13.5px;color:#3d3128;text-align:center;white-space:pre-wrap}
+.rm-time{display:flex;align-items:center;gap:16px;margin:8px 0 0;font-size:15px;color:#3a2618}
+.rm .rm-play{min-width:110px;min-height:44px;color:#24325a;text-decoration:underline;text-underline-offset:4px}
+/* the time as ten bars, the game's way of showing an amount (page.css, Settings' sliders): the first --n in ink */
+.rm-time input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:44px;margin:0;cursor:pointer;
+  background:repeating-linear-gradient(90deg,#3a2618 0 4px,transparent 4px 12px) 0 50%/calc(var(--n,0) * 12px) 16px no-repeat,repeating-linear-gradient(90deg,rgba(80,60,40,.28) 0 4px,transparent 4px 12px) 0 50%/120px 16px no-repeat;max-width:120px}
+.rm-time input::-webkit-slider-runnable-track{background:none;height:44px}
+.rm-time input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:44px;background:none;border:0}
+.rm-time input::-moz-range-track{background:none}.rm-time input::-moz-range-thumb{width:12px;height:44px;background:none;border:0}
+.rm-time{justify-content:center}.rm-clock{min-width:84px;text-align:right;font-variant-numeric:oldstyle-nums}
+.rm-who{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin:4px 0 0;padding:0}
+.rm-who button{display:flex;align-items:center;gap:8px;min-height:40px}
+.rm-who svg{width:30px;flex:none}.rm-who path{fill:none;stroke-width:4;stroke-linecap:round}
+.rm-name{font:28px/1 var(--ha);color:#24325a}.rm-who [aria-pressed=true] .rm-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* what it took, a printed table: oldstyle figures under small spaced heads, the team's total under a rule */
+.took{width:100%;max-width:680px;margin:0 auto;border-collapse:collapse;font-variant-numeric:oldstyle-nums tabular-nums}
+.took th{font-weight:400;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#5a4838;padding:0 6px 6px;text-align:right;border-bottom:1px solid rgba(80,60,40,.3)}
+.took th:first-child,.took td:first-child{text-align:left;padding-left:0}
+.took td{padding:5px 6px;text-align:right;font-size:16px;color:#3a2618;border-bottom:1px dotted rgba(60,45,30,.4)}
+.took td:first-child{font:26px/1 var(--ha);color:#24325a}
+.took tr.me td:first-child span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.took tr.gone td{color:#6b5c4b}.took tr.gone td:first-child span{text-decoration:line-through;text-decoration-thickness:1.5px}
+.took tfoot td{border-bottom:0;border-top:1px solid rgba(80,60,40,.45);font-style:italic;padding-top:7px}
+.took tfoot td:first-child{font:italic 15px "Jacques Francois",Georgia,serif;color:#5a4838}
+.took .k{display:none}
+@container (max-width:620px){
+  /* the tabs as the word once and four numbers, so the row stays one line */
+  .rm-fl{display:inline;color:#4b4034;margin-right:4px}.rm-w{display:none}.rm-floors{flex-wrap:nowrap;gap:0}.rm-floors button,.rm-floors button:first-of-type{padding:0 7px}.rm .rm-whole{padding-right:0}
+  .rm-time{gap:10px}.rm .rm-play{min-width:96px}.rm-clock{min-width:70px}.rm-name{font-size:25px}
+  /* the table is too wide for a phone: each of you on a line of your own, what you used under your name */
+  .took,.took tbody,.took tfoot,.took tr,.took td{display:block}.took thead{display:none}
+  .took tr{text-align:left;padding:8px 0 7px;border-bottom:1px solid rgba(80,60,40,.16)}.took td{display:inline;border:0;padding:0;font-size:14.5px;line-height:1.6}
+  .took td:first-child{display:block;margin-bottom:3px}.took td+td:not(:last-child)::after{content:" · "}
+  .took .k{display:inline}.took tfoot tr{border:0;padding-top:10px}.took tfoot td{border:0}
+}
+
 @media (prefers-reduced-motion:reduce){.scrap{transition:none}.scrap.drop{animation:none}.pen path{transition:none}.shim canvas,canvas.shim,.halo .alone canvas,.ray,.core{animation:none}}
 </style></head><body><main>
 <div class="bar"><h1>Out with the crown</h1>
   <div class="opts">
     <div><span>You are</span><button data-v="carrier" aria-pressed="true">Carried it out</button> <button data-v="dead">Was near one, died once</button> <button data-v="present">Near no puzzle</button></div>
     <div><span>Account</span><button data-a="no" aria-pressed="true">Not signed in</button> <button data-a="yes">Signed in</button></div>
-    <div><span>Page</span><button data-p="letter">Letter</button> <button data-p="crown" aria-pressed="true">Crown</button> <button data-p="list">The list</button></div>
+    <div><span>Page</span><button data-p="letter">Letter</button> <button data-p="crown" aria-pressed="true">Crown</button> <button data-p="list">The list</button> <button data-p="map">The summary</button></div>
     <div><span>Screen</span><button data-s="pc" aria-pressed="true">Computer</button> <button data-s="phone">Phone</button></div>
   </div></div>
 <div class="desk" id="desk"></div>
@@ -204,6 +263,8 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
 <script src="../../../catacombs/draw/papers.js"></script>
 <script src="../../../catacombs/draw/person2d.js"></script>
 <script src="../../../catacombs/draw/scraps.js"></script>
+<script src="complete-routes.js"></script>
+<script src="complete-map.js"></script>
 <script>
 (function () {
   "use strict";
@@ -218,6 +279,7 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
     { id: "dead", name: "Sam", near: ["the skull wall"], died: "Died on floor 3" },
     { id: "lifter", name: "Ollie", near: ["the plaque", "the bone wall", "the crown lifted"], died: null },
     { id: "present", name: "Tom", near: [], died: null },
+    { id: "late", name: "Noor", near: ["the bone wall", "the crown lifted"], died: null },   // joined after Jules left (late joiners get the papers: AGENTS.md)
   ];
   const GONE = [{ name: "Jules", near: ["the skull wall"] }];   // near a lock, then left the server before it came out
 
@@ -247,7 +309,7 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
       ${keep}</div>`;
   }
 
-  /* Three beats (Ric, 2026-12-10: "the letter. then the crown almost all by itself. and then the list of all the stuff"):
+  /* Three beats, and the map since 2026-12-20 (Ric, 2026-12-10: "the letter. then the crown almost all by itself. and then the list of all the stuff"):
      the letter on paper; the crown on the dark with its name and one line; then the register, the run and wearing it. */
   function crown() {
     const me = TEAM.find(t => t.id === view), earned = me.near.length > 0;
@@ -258,6 +320,31 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
       : me.carried ? "You carried it out." : me.died ? "You died for it. They got it out." : "You got out with it.";
     return `<div class="solo">${pic}<h2>The King's Crown</h2><p>${line}</p>
       ${way("Go on", "list", 113, "trb", ".9s")}</div>`;
+  }
+
+  /* The summary, the register's second leaf and the last page (Ric, 2026-12-20: "it should be like a summary. maybe even
+     say how many batteries and candles you went through"): where everybody went, then what it took, then the run. Only
+     things the game uses up are counted: sets of batteries changed, candles lit, matches struck, chalk marks, and
+     whatever was thrown. Made up, like the team. */
+  const TOOK = { Ric: [5, 3, 14, 18, 3], Sam: [7, 2, 22, 6, 7], Ollie: [4, 4, 11, 31, 1], Tom: [9, 1, 25, 2, 0], Noor: [3, 2, 9, 7, 1], Jules: [2, 0, 3, 4, 2] };
+  const HEADS = ["Batteries", "Candles", "Matches", "Chalk marks", "Thrown"], ONE = ["set of batteries", "candle", "match", "chalk mark", "thing thrown"], MANY = ["sets of batteries", "candles", "matches", "chalk marks", "things thrown"];
+  let routes = null;
+  function map() {
+    const me = TEAM.find(t => t.id === view), R = self.CatacombsRoutes, far = n => (R.people.find(p => p.name === n).far / 1000).toFixed(1);
+    const all = [...TEAM.map(t => t.name), ...GONE.map(g => g.name)];
+    const cell = (v, i) => `<td>${v}<span class="k"> ${v === 1 ? ONE[i] : MANY[i]}</span></td>`;
+    const rows = all.map(n => `<tr class="${n === me.name ? "me" : ""}${GONE.some(g => g.name === n) ? " gone" : ""}"><td><span>${esc(n)}</span></td><td>${far(n)}<span class="k"> km</span></td>${TOOK[n].map(cell).join("")}</tr>`).join("");
+    const sum = i => all.reduce((a, n) => a + TOOK[n][i], 0), km = all.reduce((a, n) => a + +far(n), 0).toFixed(1);
+    return `<div class="sheet reg sum" data-k="letter"><p class="rh"><span>É. Garnier</span><span>Received</span></p>
+      <h2>Under Paris</h2><p class="sub">the way down, and what it took</p><i class="rule" aria-hidden="true"></i>
+      <p class="sec"><b>II</b>Where everybody went</p>
+      <div id="routes"></div>
+      <p class="sec" style="margin-top:28px!important"><b>III</b>What it took</p>
+      <table class="took"><thead><tr><th></th><th>Km walked</th>${HEADS.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${rows}</tbody><tfoot><tr><td>Altogether</td><td>${km}<span class="k"> km</span></td>${HEADS.map((h, i) => cell(sum(i), i)).join("")}</tr></tfoot></table>
+      <p class="time"><span>2 h 41 min under Paris</span> · <span>4 floors down</span> · <span>1 of 5 died</span></p>
+      <span class="folio r">2</span></div>
+      ${way("End the game", "end", 127, "tbl")}<p class="after">Back to the title, for everybody.</p>`;
   }
 
   function list() {
@@ -271,9 +358,8 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
       <p class="sec"><b>I</b>Those who brought it out</p>
       <ul class="list">${rows}</ul>
       ${GONE.map(g => `<p class="gone"><s class="name">${esc(g.name)}</s> was near ${esc(g.near.join(" · "))}, but left before it came out.</p>`).join("")}
-      <p class="time"><span>2 h 41 min under Paris</span> · <span>3 floors down</span> · <span>1 of 4 died</span></p>
       ${earned ? wear(me) : ""}<span class="folio r">1</span></div>
-      ${way("End the game", "end", 127, "tbl")}<p class="after">Back to the title, for everybody.</p>`;
+      ${way("Turn the page", "map", 131, "tb")}`;
   }
 
   /* him from above, facing your pointer as on the page about you (index.html `lightScraps`, Ric, 2026-12-10: "make it so the
@@ -302,7 +388,9 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
   function loop(t) { man(t); spin = requestAnimationFrame(loop); }
 
   function paint() {
-    desk.innerHTML = page === "letter" ? letter() : page === "crown" ? crown() : list();
+    if (routes) { routes.stop(); routes = null; }
+    desk.innerHTML = page === "letter" ? letter() : page === "crown" ? crown() : page === "map" ? map() : list();
+    if (page === "map") routes = CatacombsRouteMap.mount(document.getElementById("routes"), { me: TEAM.find(t => t.id === view).name });
     for (const s of desk.querySelectorAll("[data-pic]")) { const c = CatacombsPapers.picture(s.dataset.pic); if (c) s.prepend(c); }
     requestAnimationFrame(() => { for (const s of desk.querySelectorAll(".sheet")) CatacombsAged.dress(s, s.dataset.k, CatacombsAged.hash("mock:" + page), .5); });
     for (const b of desk.querySelectorAll(".scrap")) CatacombsScraps.lay(b);
