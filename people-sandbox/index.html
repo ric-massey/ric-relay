@@ -3508,10 +3508,10 @@
       ctx.fillStyle = "rgba(255,214,90,.9)"; ctx.beginPath(); ctx.arc(x, y - r * 0.15, r * 0.5 * fl, 0, 6.2832); ctx.fill();
     }
     for (const c of catArr.live) {
-      if (c.phase === "past" || c.kind === "drought") continue;
+      if (c.phase === "past" || c.phase === "aftershocks" || c.kind === "drought") continue;   // aftershocks last months: no ring for all of it
       const x = ox + c.x * s, y = oy + c.y * s, R = Math.max(8, (c.r || 0.5) * s); if (x < -R || y < -R || x > W + R || y > H + R) continue;
-      ctx.strokeStyle = c.kind === "flood" ? "rgba(110,170,235,.8)" : c.phase === "signs" ? "rgba(241,194,122,.8)" : "rgba(239,138,124,.8)";
-      ctx.lineWidth = 2; ctx.setLineDash(c.phase === "signs" || c.phase === "rising" ? [6, 5] : []);
+      ctx.strokeStyle = c.kind === "flood" || c.kind === "wave" ? "rgba(110,170,235,.8)" : c.phase === "signs" ? "rgba(241,194,122,.8)" : "rgba(239,138,124,.8)";
+      ctx.lineWidth = 2; ctx.setLineDash(c.phase === "signs" || c.phase === "rising" || c.phase === "coming" ? [6, 5] : []);
       ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
       if (c.kind === "volcano") { const k = Math.max(6, Math.min(16, s * 600 / 250)); ctx.fillStyle = c.phase === "signs" ? "#8a7458" : "#c2412d"; ctx.beginPath(); ctx.moveTo(x - k, y + k * 0.6); ctx.lineTo(x, y - k * 0.8); ctx.lineTo(x + k, y + k * 0.6); ctx.closePath(); ctx.fill(); }
     }
@@ -4738,15 +4738,18 @@
     return lookTop(d) + body;
   }
   /* A catastrophe tapped (TODO 17): what it was, how big in its own unit, what it has done, and what lies on the square tapped. */
-  const CAT_NAME = { bomb: "A bomb", rock: "A rock from space", volcano: "An eruption", quake: "An earthquake", flood: "A flood", fire: "A wildfire", drought: "A drought" };
-  const CAT_NOW = { signs: "The ground is shaking and swelling. It has not erupted yet.", rising: "The river is rising.", standing: "The water stands on the fields.", erupting: "It is erupting.", burning: "It is still burning.", dry: "The rain is failing." };
+  const CAT_NAME = { bomb: "A bomb", rock: "A rock from space", volcano: "An eruption", quake: "An earthquake", flood: "A flood", fire: "A wildfire", drought: "A drought", wave: "A wave from the sea" };
+  const CAT_NOW = { signs: "The ground is shaking and swelling. It has not erupted yet.", rising: "The river is rising.", coming: "It is on its way to the shore.", aftershocks: "The ground may shake again for months.", standing: "The water stands on the land.", erupting: "It is erupting.", burning: "It is still burning.", dry: "The rain is failing." };
   function catLookPane(t) {
     const n = (x, d) => (+x).toLocaleString(undefined, { maximumFractionDigits: d == null ? 1 : d });
     const size = t.what === "bomb" ? (t.size >= 1000 ? n(t.size / 1000, 2) + " megatons" : n(t.size, 2) + " kilotons") : t.what === "rock" ? n(t.size, 0) + " m across" : t.what === "volcano" ? n(t.size, 3) + " km³ thrown out"
-               : t.what === "quake" ? "magnitude " + n(t.size, 1) : t.what === "flood" ? "the river " + n(t.size, 1) + " m up" : t.what === "fire" ? n(t.size, 1) + " hectares alight" : n(t.size, 0) + "% of the rain lost, " + t.years + (t.years === 1 ? " year" : " years");
+               : t.what === "quake" ? "magnitude " + n(t.size, 1) : t.what === "flood" ? "the river " + n(t.size, 1) + " m up" : t.what === "wave" ? "up to " + n(t.size, 1) + " m high at the shore" : t.what === "fire" ? n(t.size, 1) + " hectares alight" : n(t.size, 0) + "% of the rain lost, " + t.years + (t.years === 1 ? " year" : " years");
     const rows = [["Size", size], ["When", ago(t.at) + " (" + dayYear(t.at) + ")"], ["Killed", n(t.dead, 0)], ["Hurt", n(t.hurt, 0)], ["Houses lost", n(t.houses, 0)]];
     if (t.what === "rock") rows.push(t.zb > 0 ? ["Burst", n(t.zb / 1000, 1) + " km up"] : ["Crater", n(t.crater, 0) + " m across"]);
-    if (t.ash) rows.push(["Ash here", n(t.ash, 0) + " mm"]);
+    if (t.what === "quake" && t.depth) rows.push(["It broke", n(t.depth, 0) + " km down"]);
+    if (t.shocks) rows.push(["Aftershocks", n(t.shocks, 0) + ", the biggest " + n(t.biggest, 1)]);
+    if (t.flow) rows.push(["Burned by flows", n(t.flow, 1) + " km²"]);
+    if (t.ash) rows.push(["Ash or thrown rock here", n(t.ash, 0) + " mm"]);
     if (t.water) rows.push(["Water here", n(t.water, 1) + " m deep"]);
     if (t.fall) rows.push(["Fallout here", n(t.fall, 1) + " R an hour"]);
     if (t.cool > 0.01) rows.push(["The world", n(t.cool, 2) + " °C colder"]);

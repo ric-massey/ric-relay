@@ -297,6 +297,7 @@ const SUITES = [
   ['world-builder keeper, worker text and no top on people', ['people-sandbox/test/keeper.test.mjs']],
   ['world-builder watching a world: layers, run until, pins, taps, setup layers', ['people-sandbox/test/watching.test.mjs']],   // TODO 21, about a minute
   ['world-builder catastrophes', ['people-sandbox/test/catastrophes.test.mjs']],   // TODO 17, about two minutes
+  ['world-builder catastrophe rates', ['people-sandbox/test/catastrophe-rates.test.mjs']],   // TODO 27: how often and how they work, about two minutes
   /* Seven actual days per People preset (the physics half is
      physics-sandbox's own suite above, since 2026-11-25). The shared daily clock superseded the compressed headless century in
      2026-11-12. Generation-scale experiments remain explicit --generations

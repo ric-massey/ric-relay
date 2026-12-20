@@ -582,10 +582,10 @@
     { title: "Catastrophes", items: [
       { key: "disasters", label: "Catastrophes by themselves", type: "select", def: "dropped",   // Ric, 2026-11-20: "a setting, for sure"
         options: [["dropped", "Only the ones you drop"], ["real", "As often as real ones"], ["often", "A hundred times as often"], ["wild", "Ten thousand times as often"]],
-        help: "Earthquakes, eruptions, rocks from the sky, wildfires and river floods, at the rates they come on Earth for land this size. On a district that is a flood every few years and an earthquake once in centuries; turn it up to watch what follows them. Bombs never come by themselves." },
+        help: "Earthquakes and their aftershocks, eruptions, rocks from the sky, waves from the sea, wildfires and river floods, at the rates they come on Earth for land this size. On a district that is a flood every few years and an earthquake once in centuries; turn it up to watch what follows them. Bombs never come by themselves." },
       { key: "fires", label: "Fires in houses", type: "select", def: "old",   // Ric, 2026-11-20: "yes, but make sure it's backed by statistics"
         options: [["hearths", "A hearth or oven can catch"], ["old", "Houses burn only in war and catastrophes (as before)"]],
-        help: "About one house in four hundred catches fire in a year, more in a cold or dry spell. Neighbours run to it with water; a fire that gets away spreads to the next house with the wind and the gap between them. A town that keeps losing houses pays a fire watch." },
+        help: "About one house in four hundred catches fire in a year, more in a cold or dry spell. Neighbours run to it with water; about one in five takes the house, and now and then one spreads from house to house with the wind and the gaps. If it gets away they may pull houses down in front of it. A town that keeps losing houses pays a fire watch." },
       { key: "soot", label: "Cold after burning cities", type: "select", def: "low",   // TODO 17: Ric, 2026-11-20, the low end by default
         options: [["low", "The low estimate"], ["high", "The high estimate"]],
         help: "Only for bombs. How much of a burning city's smoke rises high enough to cool the world: a little (Los Alamos, 2018) or most of it (Robock and Toon). A village burned cools nothing either way; it takes cities." },
@@ -912,6 +912,7 @@
     const cols = Math.round(S.map * SQUARES_PER_KM), rows = Math.round(cols * 0.62);
     const tiles = cols * rows;
     const fert = new Float32Array(tiles), ore = new Float32Array(tiles), stock = new Float32Array(tiles);
+    let seaLine = -Infinity;   // the sea's level in metres: its depth at a square is this less `height` (TODO 27)
     const ground = new Uint8Array(tiles), height = new Float32Array(tiles);   // the kind of ground, and metres (TODO 4a)
     /* TODO 15.5d: how much of its strength each square has left (1 fresh, down to SOIL_FLOOR), and the
        hour it was last reaped; a changed square of ground, for the page; squares cleared of forest. */
@@ -1056,7 +1057,7 @@
                     wars: 0, peaces: 0, secessions: 0, risings: 0, wonBack: 0, letGo: 0, foughtFor: 0, putDown: 0, elections: 0, captures: 0, founded: 0, fallen: 0, thefts: 0, minted: 0,
                     quarrels: 0, fights: 0, fight: 0, pilfered: 0, raids: 0,   // TODO 10
                     alliances: 0, deals: 0, demands: 0, tributes: 0, refusals: 0, joined: 0, tribute: 0,   // TODO 13
-                    catastrophes: 0, catDead: 0, catHouses: 0, catFood: 0, houseFires: 0, firesOut: 0, houseFireLost: 0, watchHired: 0, watchPaid: 0, catBlast: 0, catBurn: 0, catCrush: 0, catDrown: 0 };   // TODO 17
+                    catastrophes: 0, catDead: 0, catHouses: 0, catFood: 0, houseFires: 0, firesOut: 0, houseFireLost: 0, firePulled: 0, swept: 0, watchHired: 0, watchPaid: 0, catBlast: 0, catBurn: 0, catCrush: 0, catDrown: 0 };   // TODO 17
     let t = 0, activityTicks = 0, nextId = 1, nextExchange = 1, usedNames = new Set();
 
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1127,14 +1128,17 @@
        eq 39, from Glasstone and Dolan): J/m² at 1 Mt, times the megatons to the sixth root. */
     const IGNITE = { clothes: 1.0, plywood: 0.67, grass: 0.38, trees: 0.25, third: 0.42, second: 0.25 };
     const burnAt = (k, mt) => IGNITE[k] * 1e6 * Math.pow(Math.max(mt, 1e-9), 1 / 6);
-    /* Shaking: the Modified Mercalli intensity felt at an "effective magnitude" (Collins et al. 2005,
-       eqs 41a and Table 2, after Richter 1958: the middle of each range). */
-    const MMI_AT = [[1.5, 1], [2.5, 1.5], [3.5, 3.5], [4.5, 4.5], [5.5, 6.5], [6.5, 7.5], [7.5, 9.5], [8.5, 10.5], [9.5, 12]];
-    function mmiOf(meff) {
-      if (meff <= MMI_AT[0][0]) return 1;
-      for (let k = 1; k < MMI_AT.length; k++) if (meff <= MMI_AT[k][0]) { const [a, b] = MMI_AT[k - 1], [c, d] = MMI_AT[k]; return b + (d - b) * (meff - a) / (c - a); }
-      return 12;
+    /* Shaking: the Modified Mercalli intensity at `km` from where an earthquake of magnitude M broke, the
+       distance measured through the ground (Allen, Wald and Worden 2012, the equation in that distance; its
+       coefficients read from OpenQuake's published code). About it places differ, with their soil and the
+       break's direction, by SHAKE_SD steps (the same source, far from the break). */
+    const SHAKE_SD = 0.82;
+    function mmiOf(M, km) {
+      const rm = -0.209 + 2.042 * Math.exp(M - 5);
+      return clamp(2.085 + 1.428 * M - 1.402 * Math.log(Math.hypot(Math.max(km, 0.1), rm)) + (km > 50 ? 0.078 * Math.log(km / 50) : 0), 1, 12);
     }
+    /* A draw from the normal, within two and a half of its own spreads, from the seed (no dice). */
+    const hashN = (a, b, c) => clamp(Math.sqrt(-2 * Math.log(1 - hashU(a, b, c) * 0.9999)) * Math.cos(6.28319 * hashU(a + 7, b, c)), -2.5, 2.5);
     /* What shaking does to a house, by what it is built of: the EMS-98 damage tables (Grünthal 1998),
        "few" read as a tenth, "many" as two in five, "most" as four in five. Stone walls laid as they are
        here are its class A (rubble and fieldstone); a timber house its class D. `down`: grade 4 or worse,
@@ -1143,7 +1147,7 @@
       stone: { down: [[6, 0], [7, 0.1], [8, 0.5], [9, 0.85], [10, 1]], fall: [[7, 0], [8, 0.1], [9, 0.4], [10, 0.8], [11, 0.95]] },
       timber: { down: [[8, 0], [9, 0.1], [10, 0.5], [11, 0.85], [12, 1]], fall: [[9, 0], [10, 0.1], [11, 0.4], [12, 0.8]] } };
     /* Of those inside a house that falls, the share killed: 15–30% in rubble stone with a heavy roof (So and
-       Pomonis 2012, Table 2.2); for timber a guess of 5%, lighter than the 10% of adobe with a light roof. */
+       Pomonis 2012, Table 2.2); in light timber 5% (HAZUS99's indoor rate for a house that collapses). */
     const CRUSH = { stone: 0.2, timber: 0.05 };
     const lerpT = (tab, x) => { if (x <= tab[0][0]) return tab[0][1]; for (let k = 1; k < tab.length; k++) if (x <= tab[k][0]) { const [a, b] = tab[k - 1], [c, d] = tab[k]; return b + (d - b) * (x - a) / (c - a); } return tab[tab.length - 1][1]; };
     /* A share of those in a blast's overpressure killed: the overpressure model of the 1979 OTA report,
@@ -1287,28 +1291,42 @@
       eachBridge(c.x, c.y, c.r, (v, d) => { if (overP(d, kt, zb) > 100000) blowBridge(v, -1); });
     }
     function eachBridge(x, y, r, fn) { catNear(x, y, r, v => { if (v.bridge) { const d = Math.hypot(v.bridge.x - x, v.bridge.y - y); if (d <= r) fn(v, d * TILE_M); } }); }
-    /* Shaking, from an earthquake or a rock's strike: houses fall by what they are built of, and whoever
-       is inside one that falls may die; those outside are rarely hurt. */
-    function shake(c, M) {
-      let r = 1; while (r < 400 && mmiOf(M - 0.0238 * r / SQUARES_PER_KM) >= 5.5) r *= 1.2;
-      c.r = Math.max(c.r, r);
-      const lostAt = new Set();
-      eachHouse(c.x, c.y, r, (h, v, d) => {
-        const I = mmiOf(M - 0.0238 * d / 1000), k = timber(h) ? "timber" : "stone";
-        if (R() >= lerpT(QUAKE_HOUSE[k].down, I)) return;
-        const falls = R() < lerpT(QUAKE_HOUSE[k].fall, I) / Math.max(1e-6, lerpT(QUAKE_HOUSE[k].down, I));
-        const ids = [];
-        for (const q of PLAIN ? people : residents(v.id)) if (q.hp > 0 && q.dwelling === h.id && inside(q)) ids.push(q);
-        fellDown(h, v, c);
-        for (const q of ids) { if (falls && Rp(q) < CRUSH[k]) catHarm(q, 2, "catCrush", c); else if (Rp(q) < (falls ? 0.5 : 0.1)) catHarm(q, 0.2 + Rp(q) * 0.4, "catCrush", c); }
-        /* A hearth or an oven lit in a fallen house may start a fire (1906, 1923); one in fifty is a guess. */
-        if (R() < 0.02 * (1 + chill())) spreadFrom(h, v, { fought: 0, cat: c.id }, windNow());
-        lostAt.add(v.id);
+    /* Shaking, from an earthquake, one of its aftershocks or a rock's strike: houses fall by what they are
+       built of, and whoever is inside one that falls may die; those outside are rarely hurt. `depth`: km
+       down to where it broke. */
+    function shake(c, M, x, y, depth) {
+      const felt = r => mmiOf(M, Math.hypot(r / SQUARES_PER_KM, depth));
+      let r = 1; while (r < 2000 && felt(r) >= 5) r *= 1.2;
+      if (felt(0) < 5) return 0;
+      c.r = Math.max(c.r, r); c.shook = (c.shook || 0) + 1;
+      const lostAt = new Set(), site = v => SHAKE_SD * hashN(S.seed + c.id * 31, v.id, c.shook);
+      catNear(x, y, r, v => {
+        const dI = site(v);
+        for (const h of homesOf(v)) {
+          if (h.v !== v.id || !h.built) continue;
+          const I = felt(Math.hypot(h.x - x, h.y - y)) + dI, k = timber(h) ? "timber" : "stone", down = lerpT(QUAKE_HOUSE[k].down, I);
+          if (R() >= down) {
+            if (I >= 8 && h.n > 0 && R() < QUAKE_FIRE.stood) igniteHouse(h, c);
+            continue;
+          }
+          const falls = R() < lerpT(QUAKE_HOUSE[k].fall, I) / Math.max(1e-6, down);
+          const ids = [];
+          for (const q of PLAIN ? people : residents(v.id)) if (q.hp > 0 && q.dwelling === h.id && inside(q)) ids.push(q);
+          fellDown(h, v, c);
+          for (const q of ids) { if (falls && Rp(q) < CRUSH[k]) catHarm(q, 2, "catCrush", c); else if (Rp(q) < (falls ? 0.5 : 0.1)) catHarm(q, 0.2 + Rp(q) * 0.4, "catCrush", c); }
+          if (R() < QUAKE_FIRE.fell * (1 + chill())) spreadFrom(h, v, { fought: 0, cat: c.id }, windNow());
+          lostAt.add(v.id);
+        }
+        if (v.bridge && felt(Math.hypot(v.bridge.x - x, v.bridge.y - y)) + dI >= 9 && R() < 0.5) blowBridge(v, -1);
+        if (felt(Math.hypot(v.x - x, v.y - y)) + dI >= 6) peril(v, 0.3, t + 2 * DAY_HOURS);
       });
-      eachBridge(c.x, c.y, r, (v, d) => { if (mmiOf(M - 0.0238 * d / 1000) >= 9 && R() < 0.5) blowBridge(v, -1); });
-      for (const v of villages) if (v.alive && Math.hypot(v.x - c.x, v.y - c.y) < r && mmiOf(M - 0.0238 * Math.hypot(v.x - c.x, v.y - c.y) * TILE_M / 1000) >= 6) peril(v, 0.3, t + 2 * DAY_HOURS);
       return lostAt.size;
     }
+    /* Fires an earthquake sets. A house left standing in strong shaking: San Francisco in 1906, some thirty
+       fires in a city of 410,000, about one in 2,700 homes at five to a home. A fallen house with its hearth
+       lit: one in 400, between Tokyo in 1923 and Kobe in 1995 (a hundred-odd fires among a hundred thousand
+       and more fallen houses, as remembered). */
+    const QUAKE_FIRE = { stood: 1 / 2700, fell: 1 / 400 };
 
     /* ── each kind ── */
     /* A bomb of `kt` kilotons, burst on the ground. Fallout: about 3,000 roentgens an hour at one hour,
@@ -1327,7 +1345,8 @@
     }
     /* A rock from space `L0` metres across, stony (3,000 kg/m³), at 17 km/s and 45°. Whether it bursts in
        the air, and how high, and the crater if it does not: Collins et al. 2005, eqs 8–22 and 27. */
-    function entryOf(L0) {
+    const TRANSIENT = (k, rho, L0, v, sin) => k * Math.cbrt(3000 / rho) * Math.pow(L0, 0.78) * Math.pow(v, 0.44) * Math.pow(9.81, -0.22) * Math.cbrt(sin);   // eq 21: the hole first opened, 1.161 in rock, 1.365 in water
+    function entryOf(L0, sea) {   // sea: metres of water under it
       const rhoI = 3000, v0 = 17000, th = Math.PI / 4, sin = Math.sin(th), H = 8000, rho0 = 1, CD = 2, fp = 7;
       const Y = Math.pow(10, 2.107 + 0.0624 * Math.sqrt(rhoI));
       const m = Math.PI / 6 * rhoI * L0 * L0 * L0, E0 = 0.5 * m * v0 * v0;
@@ -1340,12 +1359,14 @@
         if (zb < 0) { zb = 0; v = v0 * Math.exp(-3 * rz * CD * H / (4 * rhoI * L0 * sin)); }   // reaches the ground broken up: slowed as at the breaking height (simpler than eq 17)
       }
       const E = zb > 0 ? E0 : 0.5 * m * v * v;
-      let D = 0;
-      if (zb === 0) { const Dtc = 1.161 * Math.cbrt(rhoI / 2500) * Math.pow(L0, 0.78) * Math.pow(v, 0.44) * Math.pow(9.81, -0.22) * Math.cbrt(sin); D = 1.25 * Dtc <= 3200 ? 1.25 * Dtc : 1.17 * Math.pow(Dtc, 1.13) / Math.pow(3200, 0.13); }
-      return { zb: zb, E: E, kt: E / KT, crater: D, mag: zb === 0 ? 0.67 * Math.log10(E) - 5.87 : 0 };
+      let D = 0, Dtc = 0, hole = 0;
+      if (zb === 0 && sea > 0) { hole = TRANSIENT(1.365, 1000, L0, v, sin); v *= Math.exp(-3 * 1000 * 0.877 * sea / (2 * rhoI * L0 * sin)); }   // slowed by the water before it meets the bottom (Collins et al. 2005, eq 23)
+      const Eb = sea > 0 ? 0.5 * m * v * v : E;
+      if (zb === 0 && v > 1000) { Dtc = TRANSIENT(1.161, 2500, L0, v, sin); D = 1.25 * Dtc <= 3200 ? 1.25 * Dtc : 1.17 * Math.pow(Dtc, 1.13) / Math.pow(3200, 0.13); }
+      return { zb: zb, E: E, kt: E / KT, crater: D, dtc: Dtc, hole: hole, mag: D > 0 ? 0.67 * Math.log10(Eb) - 5.87 : 0 };
     }
     function rock(x, y, L0) {
-      const e = entryOf(L0), c = newCat("rock", x, y, L0, { zb: e.zb, kt: e.kt, crater: e.crater });
+      const sea = deepAt(tileAt(x, y)), e = entryOf(L0, sea), c = newCat("rock", x, y, L0, { zb: e.zb, kt: e.kt, crater: e.crater });
       if (e.kt < 0.001) { c.phase = "past"; catNote(c, "A shooting star was seen over " + nearName(x, y) + ".", 1); catDone(c); return c; }
       blastAndHeat(c, e.kt, e.zb, 3e-3, "catBlast");   // luminous efficiency 3×10⁻³ (Collins et al. 2005)
       if (e.crater > 0) {
@@ -1353,43 +1374,165 @@
         const rr = e.crater / 2 / TILE_M;
         eachNear(x, y, rr * 1.2, q => catHarm(q, 3, "catBlast", c));
         eachHouse(x, y, rr * 1.5, (h, v) => fellDown(h, v, c));
-        eachSquare(x, y, Math.max(rr, 0.5), i => { craterAt[i] = 1; fert[i] = 0; stock[i] = 0; if (soil) soil[i] = SOIL_FLOOR; groundLog.push(i, ground[i], 0); });
-        if (e.mag > 4) shake(c, e.mag);
+        eachSquare(x, y, Math.max(rr, 0.5), i => { if (ground[i] <= G_LAKE) return; craterAt[i] = 1; fert[i] = 0; stock[i] = 0; if (soil) soil[i] = SOIL_FLOOR; groundLog.push(i, ground[i], 0); });
+        if (e.mag > 4) shake(c, e.mag, x, y, 0);
+        if (sea === 0) thrownOut(c, e.dtc);
       }
-      catNote(c, e.zb > 0 ? "A rock from the sky has burst over " + nearName(x, y) + "." : "A rock from the sky has struck the ground near " + nearName(x, y) + ".", 4,
-        Math.round(L0) + " m across, " + (e.kt >= 1000 ? Math.round(e.kt / 100) / 10 + " megatons" : Math.round(e.kt * 10) / 10 + " kilotons") + (e.zb > 0 ? ", burst " + (e.zb / 1000).toFixed(1) + " km up" : ", crater " + Math.round(e.crater) + " m"));
+      /* Into the sea: the hole in the water fills and sends a wave out, as high at the hole's rim as a rock
+         crater's rim would stand (a fourteenth of its width) and never over 0.78 of the water's
+         depth, where a wave breaks. */
+      if (e.hole > 0) wave(x, y, Math.min(e.hole / 14.1, 0.78 * sea), e.hole / 2000, "rock", c);
+      catNote(c, e.zb > 0 ? "A rock from the sky has burst over " + nearName(x, y) + "." : (sea > 0 ? "A rock from the sky has fallen in the water near " : "A rock from the sky has struck the ground near ") + nearName(x, y) + ".", 4,
+        Math.round(L0) + " m across, " + (e.kt >= 1000 ? Math.round(e.kt / 100) / 10 + " megatons" : Math.round(e.kt * 10) / 10 + " kilotons") + (e.zb > 0 ? ", burst " + (e.zb / 1000).toFixed(1) + " km up" : e.crater > 0 ? ", crater " + Math.round(e.crater) + " m" : ""));
       for (const v of villages) if (v.alive && Math.hypot(v.x - x, v.y - y) < c.r * 1.5) peril(v, 0.5, t + 3 * DAY_HOURS);
       c.until = t + 3 * DAY_HOURS; c.phase = "burning";
       return c;
     }
+    /* What a rock throws out of its crater: a blanket as deep as the hole's width to the fourth over 112 times
+       the distance cubed (Collins et al. 2005, eq 47). Near the rim it buries; a hand's depth brings down a
+       roof as ash does; farther off it spoils a crop. Kept with the ash, as millimetres on the ground. */
+    function thrownOut(c, dtc) {
+      const deep = r => Math.pow(dtc, 4) / (112 * Math.pow(Math.max(r, dtc / 2), 3));   // metres, at r metres
+      const reach = Math.min(1200, Math.cbrt(Math.pow(dtc, 4) / (112 * 0.002)) / TILE_M);   // to 2 mm
+      c.r = Math.max(c.r, reach);
+      eachSquare(c.x, c.y, reach, (i, d) => {
+        const mm = deep(d) * 1000; if (mm <= 2 || ground[i] <= G_LAKE) return;
+        ashMM[i] = Math.max(ashMM[i], mm); stock[i] *= mm > 50 ? 0 : 1 - mm / 60;
+        if (soil && mm > 150) soil[i] = Math.max(SOIL_FLOOR, soil[i] * (mm > 500 ? 0.3 : 0.6));
+      });
+      const near = Math.min(reach, Math.cbrt(Math.pow(dtc, 4) / (112 * 0.05)) / TILE_M);
+      eachNear(c.x, c.y, near, (q, d) => { const m = deep(d); if (Rp(q) < Math.min(1, m)) catHarm(q, 2, "catCrush", c); else if (!inside(q) && Rp(q) < Math.min(0.5, m * 3)) catHarm(q, 0.4, "catCrush", c); });
+      eachHouse(c.x, c.y, near, (h, v, d) => { const mm = deep(d) * 1000 * 2; if (R() < clamp((mm - 100) / 400, 0, 1)) fellDown(h, v, c); });   // broken rock weighs about twice what ash does
+    }
+    /* How deep the water is at a square, metres: the sea's own bed, and ten metres for a lake (a guess). */
+    const deepAt = i => ground[i] === G_SEA ? Math.max(0.5, seaLine - height[i]) : ground[i] === G_LAKE ? 10 : 0;
+
+    /* An earthquake. How deep it broke is drawn from the seed: about 12 km down, most within 5 to 30, where
+       the crust is cold enough to break. Under the sea a strong one that lifts the bed (half of them: the
+       rest slide sideways) sends a wave (Abe 1979: the height in metres is ten to the magnitude less the
+       logarithm of the km less 5.55, and never over ten to half the magnitude less 3.3; the first constant
+       checked, the second as remembered). Then its aftershocks. */
     function quake(x, y, M) {
-      const c = newCat("quake", x, y, M);
-      const n = shake(c, M);
-      if (M >= 4.5) catNote(c, M >= 6 ? "An earthquake has struck near " + nearName(x, y) + "." : "The ground shook near " + nearName(x, y) + ".", M >= 6 ? 4 : 2, "magnitude " + M.toFixed(1) + (c.houses ? ", " + c.houses + " houses down" : ""));
+      const c = newCat("quake", x, y, M), depth = clamp(12 * Math.exp(0.6 * hashN(S.seed, 4001, c.id)), 2, 60);
+      c.depth = depth;
+      const n = shake(c, M, x, y, depth);
+      if (M >= 4.5) catNote(c, M >= 6 ? "An earthquake has struck near " + nearName(x, y) + "." : "The ground shook near " + nearName(x, y) + ".", M >= 6 ? 4 : 2, "magnitude " + M.toFixed(1) + ", " + Math.round(depth) + " km down" + (c.houses ? ", " + c.houses + " houses down" : ""));
       if (FAITH && n) catNear(x, y, c.r, v => { if (Math.hypot(v.x - x, v.y - y) < c.r * 0.5) hardTimes(v, "quake", 1.5); });
-      c.until = t + DAY_HOURS; c.phase = "after";
+      if (M >= 6.5 && ground[tileAt(x, y)] === G_SEA && hashU(S.seed, 4002, c.id) < 0.5) wave(x, y, M, 0, "quake", c);
+      c.shocks = 0; c.biggest = 0;
+      if (M >= 5) {
+        c.phase = "aftershocks"; c.until = t + YEAR;
+        c.a = -2.16 + 0.49 * hashN(S.seed, 4003, c.id); c.along = hashU(S.seed, 4004, c.id) * Math.PI; c.begun = t;
+      } else { c.until = t + DAY_HOURS; c.phase = "after"; }
       return c;
     }
-    /* A volcano that erupts `V` km³ of ash and rock. First its signs, for days to weeks — at Pinatubo two
-       months, the clearest in the last ten days, and the visible early blasts were what made people go
-       (USGS) — then the eruption: burning flows near it, ash falling downwind, and a colder sky after. */
-    function volcano(x, y, V) {
-      const lead = Math.round(3 + 57 * Math.pow(hashU(S.seed, Math.floor(x * 97), Math.floor(y * 89) + catSeq), 2));   // 3 to 60 days
-      const c = newCat("volcano", x, y, V, { erupt: t + lead * DAY_HOURS, phase: "signs" });
-      c.until = c.erupt; c.r = flowReach(V) * 3 / (TILE_M / 1000);
+    /* Aftershocks: so many an hour, by Omori's law as the US Geological Survey forecasts them (Reasenberg and
+       Jones 1989): 10^(a + M − m) a day of magnitude m and over, falling as the days to the power −0.98,
+       starting 0.018 of a day after. `a` for shallow continental ground is −2.16 with a spread of 0.49 from
+       one earthquake to the next (Page et al. 2016, Table 2), which makes the largest about 1.2 to 1.5
+       smaller than the main one (Båth's law), and now and then larger. Only those that can do harm are
+       rolled: 4.5 and over. They break along the first one's own break, about 10^(0.59 M − 2.44) km long
+       (Wells and Coppersmith 1994). */
+    const OMORI_P = 0.98, OMORI_C = 0.018, AFTER_MIN = 4.5;
+    const omoriSum = d => Math.pow(d + OMORI_C, 1 - OMORI_P) / (1 - OMORI_P);
+    function afterHour(c) {
+      const day = (t - c.begun) / DAY_HOURS; if (day <= 0) return;
+      let due = Math.pow(10, c.a + c.size - AFTER_MIN) * (omoriSum(day) - omoriSum(day - 1 / DAY_HOURS));
+      for (let n = 0; n < 400; n++) {
+        due += Math.log(1 - R()); if (due < 0) break;   // Poisson
+        const m = Math.min(9.5, AFTER_MIN - Math.log10(1 - R())), L = Math.pow(10, 0.59 * c.size - 2.44) * SQUARES_PER_KM, u = R() - 0.5, off = (R() - 0.5) * L * 0.3;
+        const x = clamp(c.x + Math.cos(c.along) * u * L - Math.sin(c.along) * off, 0, cols - 0.01), y = clamp(c.y + Math.sin(c.along) * u * L + Math.cos(c.along) * off, 0, rows - 0.01);
+        const dead = c.dead, houses = c.houses;
+        c.shocks++; c.biggest = Math.max(c.biggest, m);
+        shake(c, m, x, y, clamp(c.depth * (0.5 + R()), 2, 60));
+        if (m >= 5.5 || c.houses > houses) catStamp++;   // the page's copy of the land's marks and the record
+        if (m >= 5.5 || c.dead > dead) note("disaster", "The ground has shaken again near " + nearName(x, y) + ".", c.dead > dead ? 3 : 2, x, y, -1, "an aftershock of magnitude " + m.toFixed(1) + (c.houses > houses ? ", " + (c.houses - houses) + " more houses down" : ""));
+      }
+    }
+    /* A wave from the sea. It runs out at the root of nine point eight times the depth, falls as the distance
+       where a rock made it (as it spreads over a ring) and by Abe's rule where an earthquake did, and
+       comes ashore. How far in: 0.06 H^(4/3) / n² metres on the flat (n the ground's roughness, 0.03 for
+       open ground, 0.07 for woods), and nowhere higher than the wave. It is gone in hours. */
+    function wave(x, y, size, rimKm, from, parent) {
+      const high = km => from === "quake" ? Math.pow(10, Math.min(size - Math.log10(Math.max(km, 1)) - 5.55, 0.5 * size - 3.3)) : size * Math.min(1, rimKm / Math.max(km, 1e-6));
+      const reach = Math.min(Math.hypot(cols, rows), from === "quake" ? Math.pow(10, size - 5.55 + 0.3) * SQUARES_PER_KM : size * rimKm / 0.5 * SQUARES_PER_KM);
+      /* Over the water it started in, and no other: out square by square from where it began. */
+      const start = tileAt(x, y), seen = new Uint8Array(tiles), q = [start], got = new Map();
+      let sumD = 0, nD = 0, nearKm = Infinity; seen[start] = 1;
+      for (let n = 0; n < q.length; n++) {
+        const i = q[n], ix = i % cols, iy = (i / cols) | 0, km = Math.hypot(ix + 0.5 - x, iy + 0.5 - y) / SQUARES_PER_KM;
+        if (km * SQUARES_PER_KM > reach) continue;
+        sumD += deepAt(i); nD++;
+        for (const [dx, dy] of PATCH) {
+          const xx = ix + dx, yy = iy + dy; if ((!dx && !dy) || xx < 0 || yy < 0 || xx >= cols || yy >= rows) continue;
+          const j = yy * cols + xx; if (seen[j]) continue;
+          if (ground[j] <= G_LAKE) { seen[j] = 1; q.push(j); }
+          else { const H = high(km); if (H >= 0.5 && H > (got.get(j) || 0)) { got.set(j, H); if (km < nearKm) nearKm = km; } }
+        }
+      }
+      if (!got.size) return null;
+      const level = ground[start] === G_SEA ? seaLine : height[start], water = new Map(), land = [];
+      for (const [i, H] of got) land.push([i, H, H, 0]);
+      for (let n = 0; n < land.length && n < 400000; n++) {
+        const [i, H, left, run] = land[n], rough = ground[i] === G_FOREST ? 0.07 : 0.03, far = 0.06 * Math.pow(H, 4 / 3) / (rough * rough);
+        const lose = H * TILE_M / Math.max(1, far), d = left - Math.max(0, height[i] - level) - lose * 0.5;   // at the middle of the square
+        const share = far < TILE_M ? far / TILE_M : 1;   // a small wave wets the beach and not the square
+        if (d < 0.1 || share < 0.5 || (water.get(i) || 0) >= d) continue;
+        water.set(i, d);
+        const next = left - lose; if (next <= 0.1) continue;
+        const ix = i % cols, iy = (i / cols) | 0;
+        for (const [dx, dy] of PATCH) {
+          if ((dx && dy) || (!dx && !dy)) continue;
+          const xx = ix + dx, yy = iy + dy; if (xx < 0 || yy < 0 || xx >= cols || yy >= rows) continue;
+          const j = yy * cols + xx; if (ground[j] > G_LAKE) land.push([j, H, next, run + 1]);
+        }
+      }
+      if (!water.size) return null;
+      const c = newCat("wave", x, y, Math.round(Math.max(...[...got.values()].slice(0, 50000)) * 10) / 10, { phase: "coming", flash: true, from: parent ? parent.id : 0 });
+      const speed = Math.sqrt(9.81 * Math.max(5, sumD / nD)) * 3.6;   // km/h
+      c.comes = t + Math.max(0, Math.round(nearKm / speed)); c.stands = 0.25;
+      c.water = []; for (const [i, d] of water) c.water.push(i, d);
+      c.r = Math.min(reach, 4 + Math.max(...c.water.filter((_, k) => k % 2 === 0 && k < 100000).map(i => Math.hypot(i % cols - x, ((i / cols) | 0) - y))));
+      if (t >= c.comes) floodIn(c);
+      return c;
+    }
+    /* A volcano that erupts `V` km³ of ash and rock. First its signs. Unrest before an eruption lasts about
+       eleven weeks as often as not, a few days or a year or more at the ends (Phillipson, Sobradelo and
+       Gottsmann 2013: past about eleven weeks an eruption soon grows less likely; the spread a guess);
+       the visible early blasts in the last ten days were what made people go at Pinatubo (USGS). One
+       unrest in three dies away again with nothing (the same study): `dud`, only among those that come by
+       themselves. Then the eruption: burning flows near it, ash falling downwind, and a colder sky after. */
+    function volcano(x, y, V, dud) {
+      const lead = clamp(Math.round(77 * Math.exp(1.1 * hashN(S.seed, 4005, catSeq + 1))), 1, 730);
+      const c = newCat("volcano", x, y, V, { erupt: t + lead * DAY_HOURS, phase: "signs", dud: !!dud });
+      c.until = c.erupt; c.r = 3 * Math.sqrt(flowArea(V) / Math.PI) * SQUARES_PER_KM;
       catNote(c, "The ground rumbles near " + nearName(x, y) + ", and steam rises.", 2, "the first signs");
       return c;
     }
-    /* How far burning flows run: a guess fitted to Vesuvius in 79 (some 3–4 km³; Herculaneum 7 km, Stabiae
-       15) and Pinatubo (about 10 km³; flows to 16 km): 8 km times the cube root of the km³. */
-    const flowReach = V => 8 * Math.cbrt(V);   // km
+    /* The ground burning flows cover, km²: so many times the two-thirds power of their volume in m³ — 35
+       times for the small flows of a dome (Widiwijayanti et al. 2009; Ogburn and Calder 2017: 33 to 43),
+       more for big fluid ones, set at 130 times by Pinatubo's (some 5.5 km³ over 400 km², as remembered),
+       rising between a hundredth of a km³ and five. Half the volume flows and half falls as ash. They go
+       where the ground lies lowest below a line sloping away from the vent (the energy line, Sheridan
+       1979): down the valleys first. */
+    const flowArea = V => { const f = V * 0.5, C = 35 + 95 * clamp((Math.log10(f) + 2) / 2.7, 0, 1); return C * Math.pow(f * 1e9, 2 / 3) / 1e6; };
+    function flowGround(c) {
+      const want = Math.max(1, Math.round(flowArea(c.size) * SQUARES_PER_KM * SQUARES_PER_KM)), R0 = Math.max(1.5, 2.2 * Math.sqrt(want / Math.PI)), line = [];
+      eachSquare(c.x, c.y, Math.min(R0, 900), (i, d) => { line.push([height[i] + d * 0.12, i]); });
+      line.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const on = new Set(); for (let k = 0; k < line.length && k < want; k++) on.add(line[k][1]);
+      on.add(tileAt(c.x, c.y));
+      return on;
+    }
     function erupt(c) {
-      const V = c.size, w = windNow(), L = flowReach(V) / (TILE_M / 1000);
-      c.phase = "erupting"; c.wind = w; catStamp++;
-      eachNear(c.x, c.y, L, q => { if (Rp(q) < 0.9) catHarm(q, 3, "catBurn", c); });
-      eachHouse(c.x, c.y, L, (h, v) => fellDown(h, v, c));
+      if (c.dud) { catNote(c, "The ground near " + nearName(c.x, c.y) + " has gone quiet. Nothing came of it.", 2, "the signs died away"); catDone(c); return; }
+      const V = c.size, w = windNow(), on = flowGround(c);
+      let L = 1; for (const i of on) L = Math.max(L, Math.hypot(i % cols + 0.5 - c.x, ((i / cols) | 0) + 0.5 - c.y) + 1);
+      c.phase = "erupting"; c.wind = w; c.flow = Math.round(on.size * 6.25) / 100; catStamp++;
+      eachNear(c.x, c.y, L, q => { if (on.has(tileAt(q.x, q.y)) && Rp(q) < 0.98) catHarm(q, 3, "catBurn", c); });   // St Pierre, 1902: some 28,000 in the flow's way, a handful lived
+      eachHouse(c.x, c.y, L, (h, v) => { if (on.has(tileAt(h.x, h.y))) fellDown(h, v, c); });
       catLand();
-      eachSquare(c.x, c.y, L, i => { stock[i] = 0; burntAt[i] = t; ashMM[i] = Math.max(ashMM[i], 2000); if (soil) soil[i] = SOIL_FLOOR; });
+      eachSquare(c.x, c.y, L, i => { if (!on.has(i) || ground[i] <= G_LAKE) return; stock[i] = 0; burntAt[i] = t; ashMM[i] = Math.max(ashMM[i], 2000); if (soil) soil[i] = SOIL_FLOOR; });
       /* Ash: thinning as the exponential of the root of the area (Pyle 1989), so the volume is 13.08 T0 bt²
          with T0 the thickness at the vent and bt the distance over which it halves. The fall is taken as
          half the volume, bt as 3 km times its cube root (a guess within Pyle's 1–10 km), and the pattern
@@ -1442,25 +1585,26 @@
       eachSquare(x, y, 12, (i, d) => { if ((ground[i] === G_RIVER || ground[i] === G_LAKE) && d < bd) { bd = d; best = i; } });
       const c = newCat("flood", x, y, rise, { phase: "rising", comes: t + DAY_HOURS, stands: Math.round(3 + 2 * rise) });
       if (best < 0) best = tileAt(x, y);
-      /* The river squares within 20 km along the land, then every square joined to them lower than the
-         raised water. */
-      const level = new Map(), q = [best], reach = 20 * SQUARES_PER_KM;
-      level.set(best, height[best] + rise);
-      const bx = best % cols, by = (best / cols) | 0;
-      for (let n = 0; n < q.length && n < 200000; n++) {
-        const i = q[n], ix = i % cols, iy = (i / cols) | 0, lv = level.get(i);
-        for (const [dx, dy] of PATCH) {
-          if (!dx && !dy) continue;
-          const xx = ix + dx, yy = iy + dy; if (xx < 0 || yy < 0 || xx >= cols || yy >= rows) continue;
-          const j = yy * cols + xx; if (level.has(j) || Math.hypot(xx - bx, yy - by) > reach) continue;
-          const g = ground[j];
-          if (g === G_SEA) continue;
-          if (g === G_RIVER || g === G_LAKE) { level.set(j, Math.max(lv - 0.5, height[j] + rise)); q.push(j); }   // along the river, the water stands above its own bed
-          else if (height[j] < lv) { level.set(j, lv); q.push(j); }
-        }
-      }
+      /* A small river answers a cloudburst in hours and not a day, and is gone as soon: a flash flood,
+         where the water rises half a metre an hour or faster (Jonkman 2007). Under 15 m wide: some 56 km²
+         of ground drained. */
+      if (ground[best] === G_RIVER && riverW[best] < 15 && rise >= 1.5) { c.flash = true; c.comes = t + 3; c.stands = 1; }
+      /* The river's own squares within 20 km, joined to this one; then the land out from them, each square
+         judged by its height above the stretch of river it was reached from. (Until 2026-12-19 the water kept
+         the level it had upstream, and stood metres deeper the farther down a valley it went.) Never
+         deeper than the rise itself: what lies lower than the river's bed drains or is a pond. */
+      const bed = new Map([[best, height[best]]]), q = [best], reach = 20 * SQUARES_PER_KM, bx = best % cols, by = (best / cols) | 0;
+      const round = (i, fn) => { const ix = i % cols, iy = (i / cols) | 0; for (const [dx, dy] of PATCH) { const xx = ix + dx, yy = iy + dy; if ((dx || dy) && xx >= 0 && yy >= 0 && xx < cols && yy < rows && Math.hypot(xx - bx, yy - by) <= reach) { const j = yy * cols + xx; if (!bed.has(j)) fn(j); } } };
+      for (let n = 0; n < q.length; n++) round(q[n], j => { if (ground[j] === G_RIVER) { bed.set(j, height[j]); q.push(j); } });
       c.water = [];
-      for (const [i, lv] of level) if (ground[i] !== G_RIVER && ground[i] !== G_LAKE) { const d = lv - height[i]; if (d > 0.05) c.water.push(i, d); }
+      for (let n = 0; n < q.length && n < 200000; n++) {
+        const i = q[n], b = bed.get(i);
+        round(i, j => {
+          if (ground[j] <= G_RIVER) return;
+          const d = Math.min(rise, b + rise - height[j]); if (d <= 0.05) return;
+          bed.set(j, b); q.push(j); c.water.push(j, d);
+        });
+      }
       c.r = Math.min(reach, Math.max(2, Math.sqrt(c.water.length / 2)));
       catNote(c, "The river is rising near " + nearName(x, y) + ".", 2, "up " + rise.toFixed(1) + " m");
       floodPeril(c, 0.5);
@@ -1472,17 +1616,24 @@
       for (const vid of hit) { const v = villages[vid]; if (v && v.alive) { const d = depthAt(c, v.x, v.y); if (d > 0.3) peril(v, fear, t + (c.stands + 2) * DAY_HOURS); } }
     }
     function depthAt(c, x, y) { const i = tileAt(x, y); for (let k = 0; k < c.water.length; k += 2) if (c.water[k] === i) return c.water[k + 1]; return 0; }
-    /* The water comes in. Of those caught in a river flood about one in two hundred dies, in a flash flood
-       about one in thirty (Jonkman 2005, as remembered: to check); here by depth, those asleep or outside
-       in it more. Grain in flooded houses spoils; a timber house in deep water may go. */
+    /* The water comes in. Of those in it the share who die goes with the depth (Jonkman 2007, eqs 7-6 and
+       7-7, from 1953's floods, Japan's and others'): where it rises slowly a few in a thousand, where it
+       comes up half a metre an hour or faster nearly nobody at two metres, two in five at four and nearly
+       all at six. Across real floods that is 0.5% in rivers' and 3.6% in flash floods (his Table 5-2).
+       Where depth times speed passes 7 m²/s houses of brick go and those in them are lost (his eq 7-3):
+       only in a wave from the sea, which runs at about the root of 9.8 times its depth. */
+    const drownShare = (d, fast) => d <= 0.05 ? 0 : fast ? normCdf((Math.log(d) - 1.46) / 0.28) : normCdf((Math.log(d) - 7.6) / 2.75);
+    const waveSpeed = d => Math.sqrt(9.81 * d);
     function floodIn(c) {
-      catLand(); c.phase = "standing"; catStamp++;
-      const flash = c.size >= 3 && c.water.length / 2 < 400;
+      const sea = c.kind === "wave";
+      catLand(); c.phase = "standing"; catStamp++; FLOODED++;
+      const flash = !!c.flash;
       const deep = new Map();
       for (let k = 0; k < c.water.length; k += 2) { const i = c.water[k], d = c.water[k + 1]; floodD[i] = Math.max(floodD[i], d); deep.set(i, d); c.flooded++; }
       for (const [i, d] of deep) {
         if (d > 1.5 && season().ripe > 1.5) stock[i] = 0;   // the ripe crop under deep water is lost at once
-        for (const q of bucketAt(i)) if (q.hp > 0 && d > 0.3 && Rp(q) < (flash ? 0.033 : 0.005) * Math.min(4, d) * (q.task === "sleep" ? 2 : 1)) catHarm(q, 3, "catDrown", c);
+        const p = sea && d * waveSpeed(d) >= 7 ? 1 : drownShare(d, flash);
+        for (const q of bucketAt(i).slice()) if (q.hp > 0) { if (Rp(q) < p) catHarm(q, 3, "catDrown", c); else if (flash && d > 1 && Rp(q) < 0.2) catHarm(q, 0.3, "catDrown", c); }
       }
       catNear(c.x, c.y, c.r + 4, v => {
         const vd = deep.get(tileAt(v.x, v.y)) || 0;
@@ -1492,24 +1643,68 @@
           if (h.v !== v.id || !h.built) continue;
           const d = deep.get(tileAt(h.x, h.y)) || 0; if (d <= 0.3) continue;
           for (const q of PLAIN ? people : residents(v.id)) if (q.dwelling === h.id && q.hp > 0) { wakeUp(q); q.food *= d > 1 ? 0.3 : 0.7; }
-          if (R() < (timber(h) ? clamp((d - 1) / 3, 0, 0.6) : clamp((d - 2) / 6, 0, 0.3))) fellDown(h, v, c);
+          if (sea ? d * waveSpeed(d) >= (timber(h) ? 3 : 7) : R() < (timber(h) ? clamp((d - 1) / 3, 0, 0.6) : clamp((d - 2) / 6, 0, 0.3))) fellDown(h, v, c);
         }
         if (vd > 0.3 && FAITH) hardTimes(v, "flood", 1);
       });
-      if (c.size >= 4) eachBridge(c.x, c.y, c.r, v => { if (R() < 0.6) blowBridge(v, -1); });
-      catNote(c, "Floodwater has come into the land near " + nearName(c.x, c.y) + ".", 3, Math.round(c.flooded * 0.0625 * 100) / 100 + " km² under water");
+      if (c.size >= 4 && !sea) eachBridge(c.x, c.y, c.r, v => { if (R() < 0.6) blowBridge(v, -1); });
+      catNote(c, sea ? "A wave from the sea has come ashore near " + nearName(c.x, c.y) + "." : "Floodwater has come into the land near " + nearName(c.x, c.y) + ".", sea && c.dead ? 5 : 3, Math.round(c.flooded * 0.0625 * 100) / 100 + " km² under water");
       c.until = t + c.stands * DAY_HOURS;
     }
+    /* People in the water (TODO 27). A grown-up keeps their feet while depth times speed stays under 0.6 to
+       1.3 m²/s (the Finnish tests, Karvonen et al. 2000; in Japan walkers were in trouble past 0.5), and
+       nobody should wade past 0.8 m (the New South Wales flood manual, in Cox et al. 2010); a child half as
+       much (a guess). Standing floodwater drifts at about 0.3 m/s; while it comes it runs at 1 (guesses).
+       So walking is slow in it (`wade`), and whoever is out in more than they can stand against may be
+       swept away: over the whole flood as likely as Jonkman's share for that depth (his is for everybody
+       there, indoors and out). A flash flood runs for three hours and then only stands. */
+    let FLOODED = 0;   // how many floods stand on the land now
+    const wade = i => { const d = floodD[i]; return d <= 0.05 ? 1 : Math.max(0.3, 1 - 0.8 * d); };
+    /* A river seen rising empties the ground it is coming to: each hour those awake there are likely to see it or be
+       told (seven in ten), those asleep to be woken (three in ten; both guesses), and walk to the nearest
+       dry square within two km, staying until half a day after the water has come. Over the last six hours of a slow rise. */
+    const REFUGE = new Map();   // person id -> the hour they leave the high ground
+    function awayFrom(c) {
+      const deep = new Set(); for (let k = 0; k < c.water.length; k += 2) if (c.water[k + 1] > 0.5) deep.add(c.water[k]);
+      for (const i of deep) {
+        const b = bucketAt(i); if (!b.length) continue;
+        const ix = i % cols, iy = (i / cols) | 0; let dry = -1, bd = 1e9;
+        for (let yy = Math.max(0, iy - 8); yy <= Math.min(rows - 1, iy + 8); yy++) for (let xx = Math.max(0, ix - 8); xx <= Math.min(cols - 1, ix + 8); xx++) {
+          const j = yy * cols + xx, d = Math.hypot(xx - ix, yy - iy); if (d < bd && !deep.has(j) && !stopAt(j) && landPiece[j] === landPiece[i]) { bd = d; dry = j; }
+        }
+        if (dry < 0) continue;
+        for (const q of b.slice()) {
+          if (q.hp <= 0 || q.task === "refuge" || (SPOILS && HELD.has(q.id)) || Rp(q) > (q.task === "sleep" ? 0.3 : 0.7)) continue;
+          wakeUp(q); REFUGE.set(q.id, c.comes + 12);
+          go(q, dry % cols + 0.3 + 0.4 * Rp(q), ((dry / cols) | 0) + 0.3 + 0.4 * Rp(q), "refuge"); q.wait = 0;
+        }
+      }
+    }
+    function wadeHour(c) {
+      const run = t - c.comes < (c.flash ? 3 : DAY_HOURS) ? 1 : 0.3, hours = c.flash ? 3 : Math.max(1, c.stands) * DAY_HOURS;
+      for (let k = 0; k < c.water.length; k += 2) {
+        const i = c.water[k], d = c.water[k + 1]; if (d < 0.25) continue;
+        const b = bucketAt(i); if (!b.length) continue;
+        for (const q of b.slice()) {
+          if (q.hp <= 0 || inside(q)) continue;
+          const u = adult(q) ? 1 : 0.5, stands = (0.6 + 0.7 * hashU(S.seed, 4006, q.id)) * u;
+          if (d < 0.8 * u && d * run < stands) continue;
+          if (Rp(q) < drownShare(d, c.flash && run === 1) / (run === 1 || !c.flash ? hours : DAY_HOURS)) { count.swept++; catHarm(q, 3, "catDrown", c); }
+        }
+      }
+    }
     /* The water goes. Crops that stood under it more than three days are gone (crop loss grows with depth
-       and how long it stands: Monteleone 2023); the silt left behind feeds the soil. */
+       and how long it stands: Monteleone 2023); the silt a river leaves feeds the soil, the sea's salt
+       starves it for a year or two. */
     function floodOut(c) {
       for (let k = 0; k < c.water.length; k += 2) {
         const i = c.water[k], d = c.water[k + 1];
         floodD[i] = 0;
-        if (c.stands > 3 || d > 1) stock[i] = 0;
-        if (soil && d > 0.3) soil[i] = Math.min(1, soil[i] + 0.1);
+        if (c.stands > 3 || d > 1 || c.kind === "wave") stock[i] = 0;
+        if (soil && d > 0.3) soil[i] = c.kind === "wave" ? Math.max(SOIL_FLOOR, soil[i] - 0.3) : Math.min(1, soil[i] + 0.1);
       }
-      c.water = []; catStamp++;
+      for (const o of CATS) if (o !== c && o.phase === "standing" && o.water) for (let k = 0; k < o.water.length; k += 2) floodD[o.water[k]] = Math.max(floodD[o.water[k]], o.water[k + 1]);
+      FLOODED--; c.water = []; catStamp++;
       catDone(c);
     }
     /* A fire set at a place over `ha` hectares; it runs with the wind over what there is to burn. */
@@ -1517,6 +1712,7 @@
       const c = newCat("fire", x, y, ha, { phase: "burning" });
       const r = Math.max(0.3, Math.sqrt(ha * 10000 / Math.PI) / TILE_M);
       catLand();
+      { const i = tileAt(x, y); burntAt[i] = -1e9; igniteSquare(i, c); }   // the square itself, however small the fire
       eachSquare(x, y, r, i => { burntAt[i] = -1e9; igniteSquare(i, c); });
       eachHouse(x, y, r, h => igniteHouse(h, c));
       if (!BURNING.size && !HFIRE.size) { catNote(c, "A fire near " + nearName(x, y) + " found nothing to burn.", 1); catDone(c); return c; }
@@ -1563,16 +1759,31 @@
     }
 
     /* ── by themselves (Ric: "a setting, for sure"), as often as the real ones, or more ──
-       Each day, from the seed (never the world's dice): the chance of each kind on land this size.
-       Earthquakes: about 1,500 of magnitude 5 and over a year on the whole Earth (USGS), fewer by ten for
-       each step up (Gutenberg–Richter, b = 1). Volcanoes: VEI 3 about every three months on Earth, VEI 4
-       every eighteen months, VEI 5 every twelve years, 6 every 50–100 (Smithsonian GVP): four a year of
-       0.01 km³ and over, a power of −0.78 in the volume; they rise on the highest ground. Rocks from
-       space: 3.7 E^−0.9 a year of more than E kilotons (Brown et al. 2002, Nature). Wildfires: about
-       0.007 a km² a year (the US, NIFC: some 65,000 a year), only on dry, warm days where there is fuel.
-       River floods: an overbank flood on each 20 km of river about every two years (bankfull flow comes
-       about every 1.5: Leopold, Wolman and Miller 1964), its rise past the banks a guess, half a metre on
-       average. Bombs never come by themselves; dry years already do (6b). */
+       Each day, from the seed (never the world's dice): the chance of each kind on land this size. Every
+       rate is Earth's own, spread evenly: one place is quieter or wilder than that, and this land is the
+       average one.
+       Earthquakes: 1,766 a year of magnitude 5 and over on the whole Earth (USGS's counts for 2000 to
+       2021: 1,613 at 5, 137 at 6, 13.8 at 7, 1.2 at 8 and over), so about twelve times fewer for each
+       step up, not ten. They break near the land's own faults, two lines laid by the seed, three in four
+       of them (the share and the faults are a simplification).
+       Volcanoes: each size at its own rate (Papale 2018, Table 2: a year, 15.25 of VEI 2, 4.56 of 3, 0.544
+       of 4, 0.0732 of 5, 0.0139 of 6, 0.00036 of 7), on the highest ground; and half as many again that
+       rumble and never erupt.
+       Rocks from space: 3.7 E^−0.9 a year of more than E kilotons (Brown et al. 2002).
+       Wildfires: lightning lights 0.00098 a km² a year and people 0.00018 each a year (the US, 2001 to
+       2025: 8,900 and 59,000 fires a year, NIFC, over 9.1 million km² and 330 million people), nearly all in dry weather where there is
+       fuel (FIRE_DAYS undoes what the dry days leave out). Most go out at once: see FIRE_TAKES.
+       River floods: the water leaves the banks about every year and a half on each 20 km of river
+       (Leopold, Wolman and Miller 1964). How high it rises past them goes with the river: on average a
+       quarter of its depth, and that depth about an eighteenth of its width (both guesses, which make a
+       hundred-year flood about twice as deep as a full river, as Dunne and Leopold 1978 found).
+       Bombs never come by themselves; dry years already do (6b). */
+    const QUAKE_B = 1.07, ERUPT = [15.25, 4.56, 0.544, 0.0732, 0.0139, 0.00036], ERUPT_ALL = ERUPT.reduce((a, b) => a + b, 0);
+    const FIRE_DAYS = 5.4;     // one over the share of days and squares a fire can start on, weighed by dryness
+    /* A fire in the sandbox starts as a whole square alight, and one nobody fights burns some 240 hectares
+       on average here. America's average 42 (lightning's 180, people's 20): most go out while small. So one
+       in six gets that far, which burns as much land a year as there, about a third of a percent. */
+    const FIRE_TAKES = 0.17;
     const EARTH_KM2 = 5.1e8, LAND_KM2 = cols * rows / (SQUARES_PER_KM * SQUARES_PER_KM);
     function arrivals() {
       const day = Math.floor(t / DAY_HOURS), m = ARRIVE * LAND_KM2 / EARTH_KM2;
@@ -1580,19 +1791,34 @@
       const spot = k => tileAt(hashU(S.seed + 912, day, k) * cols, hashU(S.seed + 913, day, k) * rows);
       const xy = i => [i % cols + 0.5, ((i / cols) | 0) + 0.5];
       const was = ACT; ACT = WORLD;
-      if (roll(1, 1500 * m)) { const M = Math.min(9.5, 5 - Math.log10(1 - hashU(S.seed + 914, day, 1) * 0.9999)); const [x, y] = xy(spot(1)); quake(x, y, M); }
-      if (roll(2, 4 * ARRIVE * LAND_KM2 / 1.49e8)) {   // over the Earth's land
+      if (roll(1, 1766 * m)) {
+        const M = Math.min(9.5, 5 - Math.log10(1 - hashU(S.seed + 914, day, 1) * 0.99999) / QUAKE_B);
+        let [x, y] = xy(spot(1));
+        if (hashU(S.seed + 918, day, 1) < 0.75) {   // near one of the land's faults: within some 5 km, more or less
+          const k = hashU(S.seed + 919, day, 1) < 0.5 ? 1 : 2, a = hashU(S.seed, 4101, k) * Math.PI, fx = (0.2 + 0.6 * hashU(S.seed, 4102, k)) * cols, fy = (0.2 + 0.6 * hashU(S.seed, 4103, k)) * rows;
+          for (let n = 0; n < 12; n++) {
+            const u = (hashU(S.seed + 920, day, n) - 0.5) * 2 * Math.hypot(cols, rows), off = hashN(S.seed + 921, day, n) * 5 * SQUARES_PER_KM;
+            const X = fx + Math.cos(a) * u - Math.sin(a) * off, Y = fy + Math.sin(a) * u + Math.cos(a) * off;
+            if (X >= 0 && Y >= 0 && X < cols && Y < rows) { x = X; y = Y; break; }
+          }
+        }
+        quake(x, y, M);
+      }
+      const dud = roll(6, ERUPT_ALL * 0.5 * ARRIVE * LAND_KM2 / 1.49e8);
+      if (dud || roll(2, ERUPT_ALL * ARRIVE * LAND_KM2 / 1.49e8)) {   // over the Earth's land
         let top = spot(2); for (let k = 0; k < 40; k++) { const j = spot(100 + k); if (height[j] > height[top] && ground[j] !== G_SEA) top = j; }
-        const V = Math.min(2000, 0.01 * Math.pow(1 - hashU(S.seed + 915, day, 2) * 0.9999, -1 / 0.78)); const [x, y] = xy(top); volcano(x, y, V);
+        let u = hashU(S.seed + 915, day, 2) * ERUPT_ALL, k = 0; while (k < ERUPT.length - 1 && u > ERUPT[k]) u -= ERUPT[k++];
+        const lo = Math.pow(10, k - 3), V = Math.min(2000, lo * Math.pow(1 - hashU(S.seed + 922, day, 2) * 0.9, -0.85)), [x, y] = xy(top);   // within a size, the small ones commonest
+        volcano(x, y, V, dud);
       }
       if (roll(3, 3.7 * Math.pow(10, -0.9) * m)) {   // more than 10 kt
         const kt = 10 * Math.pow(1 - hashU(S.seed + 916, day, 3) * 0.9999, -1 / 0.9), E = kt * KT, L0 = Math.cbrt(6 * (2 * E / (17000 * 17000)) / (Math.PI * 3000));
         const [x, y] = xy(spot(3)); rock(x, y, L0);
       }
-      const i4 = spot(4); if (fuelOf(i4) && !wetDayAt(i4) && roll(4, 0.007 * LAND_KM2 * ARRIVE * dryness(i4) * 3)) { const [x, y] = xy(i4); fire(x, y, 1); }
-      if (riverSquares > 0 && roll(5, riverSquares / (20 * SQUARES_PER_KM) * 0.5 * ARRIVE)) {
+      const i4 = spot(4); if (fuelOf(i4) && !wetDayAt(i4) && roll(4, (0.00098 * LAND_KM2 + 0.00018 * people.length) * ARRIVE * dryness(i4) * FIRE_DAYS * FIRE_TAKES)) { const [x, y] = xy(i4); fire(x, y, 1); }
+      if (riverSquares > 0 && roll(5, riverSquares / (20 * SQUARES_PER_KM) / 1.5 * ARRIVE)) {
         let j = -1; for (let k = 0; k < 60 && j < 0; k++) { const s = spot(200 + k); if (ground[s] === G_RIVER) j = s; }
-        const rise = -0.5 * Math.log(1 - hashU(S.seed + 917, day, 5) * 0.999);
+        const deep = j >= 0 ? clamp(riverW[j] / 18, 0.5, 10) : 0, rise = -0.25 * deep * Math.log(1 - hashU(S.seed + 917, day, 5) * 0.9999);
         if (j >= 0 && rise > 0.3) { const [x, y] = xy(j); flood(x, y, rise); }
       }
       ACT = was;
@@ -1600,22 +1826,26 @@
     let riverSquares = -1;
 
     /* ── fires in houses (Ric: "yes … backed by statistics") ──
-       A household fire starts at about one house in four hundred a year: London's fire brigade was called
-       to 450–840 fires a year in 1833–49 among some 250,000 houses, and American homes have about 350,000
-       a year among 120 million households (NFPA). More in a cold spell, when hearths burn longer, and in a
+       A household fire starts at about one house in four hundred a year: London's brigade went to 928 fires
+       in 1851 among some 380,000 houses (Braidwood 1866; "Fires and Firemen", 1855), and American homes
+       have about 350,000 a year among 120 million households (NFPA). They start at the hours London's did:
+       fewest at nine in the morning (2% of the day's), most at ten at night (8%), when the candles and the
+       evening fire are lit. More in a cold spell (December and January "very prolific of fires"), and in a
        dry one. Most stay in one house: neighbours run to it with water, and put it out while it is small.
-       Once a house is fully alight they can only wet the next roofs. It spreads to a house beside it by the
-       gap between them, the wind and what the next one is built of: near certain across a metre or two,
-       falling quickly past three, rare past ten except downwind, where embers carry (Himoto and Tanaka
-       2008; Usui and Teraki 2018; their fitted numbers not read: the curve here is a guess shaped to
-       those findings). London's fire of 1666 stopped at a gap on the bridge. */
+       Once a house is fully alight they can only wet the next roofs. */
     const HOUSE_FIRE_YEAR = 1 / 400;
-    function houseFireDay() {
+    const FIRE_HOUR = [[0, 6], [3, 3], [9, 1.96], [13, 3.34], [17, 3.55], [22, 8.15], [24, 6]], FIRE_HOUR_ALL = (() => { let n = 0; for (let h = 0; h < 24; h++) n += lerpT(FIRE_HOUR, h); return n; })();
+    const FIRE_DUE = [];   // [hour, house]: today's, drawn at midnight, each to its own hour
+    function houseFireDay(now) {
       const p0 = HOUSE_FIRE_YEAR / 365 * (1 + chill());
       for (const h of homes) {
         if (!h.built || h.n <= 0 || HFIRE.has(h.id)) continue;
         const i = tileAt(h.x, h.y);
-        if (R() < p0 * (RAIN ? clamp((140 - rainK[i]) / 50, 0.6, 1.8) : 1)) igniteHouse(h, null);
+        if (R() < p0 * (RAIN ? clamp((140 - rainK[i]) / 50, 0.6, 1.8) : 1)) {
+          if (now) { igniteHouse(h, null); continue; }
+          let u = R() * FIRE_HOUR_ALL, k = 0; while (k < 23 && u > lerpT(FIRE_HOUR, k)) u -= lerpT(FIRE_HOUR, k++);
+          FIRE_DUE.push([t + k, h.id]);
+        }
       }
     }
     function fireHour() {
@@ -1623,20 +1853,24 @@
       for (const [id, f] of HFIRE) {
         const h = homes[id], v = villages[h.v];
         if (!h.built || !v) { HFIRE.delete(id); continue; }
-        f.fought = 0;
+        f.fought = 0; f.watch = false;
       }
+      /* However many come, some fires are past saving when they are found. Edinburgh's first paid brigade
+         lost eleven houses in forty-eight fires in its first year and seven in eighty in its second; London's, practised, 25 a
+         year of some seven hundred (Braidwood 1866). So with many hands three in four are put out in the first
+         hour and half as many of the rest in the second; with a paid watch there, more than nine in ten. */
       /* Who is there with water: those who came to fight it and have got there, by the walking's own rule
          for having arrived (within half a square of where they were going: the line of buckets), a
          watchman worth two. */
       for (const [pid, id] of FIGHT) {
         const q = byId.get(pid), f = HFIRE.get(id);
         if (!f || !q || q.hp <= 0 || q.task !== "fire" || Math.hypot(q.tx - q.x, q.ty - q.y) > 0.5) continue;
-        f.fought += FIREWATCH.has(pid) ? 2 : 1;
+        if (FIREWATCH.has(pid)) { f.fought += 2; f.watch = true; } else f.fought++;
       }
       for (const [id, f] of HFIRE) {
         const h = homes[id], v = villages[h.v], n = f.fought;
         const water = (RAIN && nearW[tileAt(h.x, h.y)] <= 2) || v.well || h.water > 50 ? 1 : 0.5;
-        if (f.heat < 1 && n > 0 && R() < 1 - Math.exp(-0.3 * n * water)) { HFIRE.delete(id); count.firesOut++; continue; }
+        if (f.heat < 1 && n > 0 && R() < (f.watch ? 0.93 : 0.75) * (f.heat < 0.6 ? 1 : 0.5) * (1 - Math.exp(-0.3 * n * water))) { HFIRE.delete(id); count.firesOut++; continue; }
         f.heat += 0.5;
         if (f.heat >= 0.5) spreadFrom(h, v, f, w);
         if (f.heat >= 2) {
@@ -1647,21 +1881,64 @@
           if (!c && (!v.fireNews || t - v.fireNews > 3 * DAY_HOURS)) { v.fireNews = t; note("disaster", "A house has burned down in " + v.name + ".", 1.5, h.x, h.y, v.f); }
         }
       }
+      if (HFIRE.size > 2) breakHour(w);
       if (BURNING.size) wildHour(w);
     }
+    /* From a burning house to the next. The gap a fire in the open will not usually cross: for a timber house
+       12 m times its side in tens of metres to the power 0.442, for one of stone 3 m to the power 0.181
+       (the Japanese fire-spread limit distances, Tokyo Fire Department's, as used in 2024's study of fires
+       after earthquakes). At that gap one burning house lights the next one time in twenty, and the chance falls away
+       evenly with the gap (the shape a guess). Wind carries it: half as far again downwind at 30 km/h, and
+       two-thirds as far upwind; embers go on beyond in a strong one (both guesses). `f.fought`: those there
+       wetting the next roofs. */
+    const fireGap = h => h.stone ? 3 * Math.pow(Math.max(h.len, h.wid) / METRE / 10, 0.181) : 12 * Math.pow(Math.max(h.len, h.wid) / METRE / 10, 0.442);
+    const halfTo = (h, a) => { const c = Math.abs(Math.cos(a - h.ang)), k = Math.abs(Math.sin(a - h.ang)); return Math.min(c > 1e-6 ? h.len / 2 / c : Infinity, k > 1e-6 ? h.wid / 2 / k : Infinity); };   // from a house's middle to its wall, looking that way
+    const gapOf = (h, g) => { const a = Math.atan2(g.y - h.y, g.x - h.x); return Math.max(0, (Math.hypot(g.x - h.x, g.y - h.y) - halfTo(h, a) - halfTo(g, a)) / METRE); };   // metres, wall to wall
+    function spreadP(h, g, w) {   // an hour; a house burns some three
+      const gap = gapOf(h, g), down = Math.cos(Math.atan2(g.y - h.y, g.x - h.x) - w.a), D = fireGap(g) * (1 + w.v / 30 * (down > 0 ? 0.5 * down : 0.33 * down));
+      const all = Math.min(0.98, Math.exp(-3 * gap / Math.max(1, D)) + (down > 0.7 && gap < 20 + w.v * 4 ? 0.004 * w.v / 15 : 0));
+      return (1 - Math.cbrt(1 - all)) * (RAIN ? clamp((140 - rainK[tileAt(g.x, g.y)]) / 50, 0.5, 1.6) : 1);
+    }
     function spreadFrom(h, v, f, w) {
-      const reach = (12 + w.v * 4) * METRE;   // embers: up to a few hundred metres downwind in a strong wind
+      const reach = (20 + w.v * 4) * METRE;
       catNear(h.x, h.y, reach, o => {
         for (const g of homesOf(o)) {
-          if (g === h || g.v !== o.id || !g.built || HFIRE.has(g.id)) continue;
-          const d = Math.hypot(g.x - h.x, g.y - h.y); if (d > reach) continue;
-          const gap = Math.max(0, d / METRE - (Math.max(h.len, h.wid) + Math.max(g.len, g.wid)) / METRE / 2);
-          const down = Math.max(0, Math.cos(Math.atan2(g.y - h.y, g.x - h.x) - w.a));
-          let p = Math.exp(-gap / 2.5) * (1 + w.v / 15 * down) + (down > 0.7 ? 0.004 * w.v / 15 : 0);
-          p *= (g.stone ? 0.3 : 1) / (1 + 0.3 * f.fought) * (RAIN ? clamp((140 - rainK[tileAt(g.x, g.y)]) / 50, 0.5, 1.6) : 1);
-          if (R() < Math.min(0.95, p)) igniteHouse(g, f.cat ? CATS.find(k => k.id === f.cat) : null);
+          if (g === h || g.v !== o.id || !g.built || HFIRE.has(g.id) || Math.hypot(g.x - h.x, g.y - h.y) > reach + 20 * METRE) continue;
+          if (R() < spreadP(h, g, w) / (1 + 0.3 * f.fought)) igniteHouse(g, f.cat ? CATS.find(k => k.id === f.cat) : null);
         }
       });
+    }
+    /* Pulling houses down before a fire that has got away (TODO 27). When three houses or more burn past
+       saving in one place, those fighting may take the next ones down with hooks, so it has nothing to
+       cross to. Somebody has to order it, and it is hard to order: London's mayor would not in 1666 until
+       it was too late. So the one who rules the place waits, the less bold the longer, up to four hours;
+       where nobody does, the neighbours take the whole four. Ten pairs of hands bring down a house of
+       timber in an hour (a guess); stone is left. The house taken is the one most likely to catch that
+       would itself light at least two more, so a lone house at the edge is let burn. */
+    function breakHour(w) {
+      const at = new Map();
+      for (const [id, f] of HFIRE) if (f.heat >= 1) { const h = homes[id], a = at.get(h.v) || { on: [], hands: 0 }; a.on.push(h); a.hands += f.fought; at.set(h.v, a); }
+      for (const v of villages) if (v.fireRun && !at.has(v.id) && t - v.fireRun > 6) v.fireRun = 0;
+      for (const [vid, a] of at) {
+        if (a.on.length < 3) continue;
+        const v = villages[vid]; if (!v.fireRun) v.fireRun = t;
+        const lead = byId.get(factions[v.f].leader), here = lead && lead.hp > 0 && lead.home === vid;
+        if (t - v.fireRun < Math.round(4 * (here ? 1 - lead.bold : 1))) continue;
+        for (let crews = Math.floor(a.hands / 10); crews > 0; crews--) {
+          let best = null, most = 0.1;
+          const mine = homesOf(v).filter(g => g.v === vid && g.built);
+          for (const g of mine) {
+            if (g.stone || HFIRE.has(g.id)) continue;
+            let miss = 1; for (const h of a.on) if (h.built) miss *= 1 - spreadP(h, g, w);
+            if (1 - miss <= most) continue;
+            let next = 0; for (const o of mine) if (o !== g && !HFIRE.has(o.id) && gapOf(g, o) < fireGap(o)) next++;
+            if (next >= 2) { most = 1 - miss; best = g; }
+          }
+          if (!best) break;
+          fellDown(best, v, null); count.firePulled++;
+          if (!v.pullNews || t - v.pullNews > 3 * DAY_HOURS) { v.pullNews = t; note("disaster", "They are pulling houses down in " + v.name + " to stop the fire.", 2, best.x, best.y, v.f); }
+        }
+      }
     }
     /* A fire over the land: each hour each burning square may light its neighbours, as fast as the fuel
        runs with the wind; backing against it about a tenth as fast. It burns out, or a rainy day puts it
@@ -1731,12 +2008,15 @@
 
     /* ── each hour and each day ── */
     function catHour() {
+      for (let k = FIRE_DUE.length - 1; k >= 0; k--) if (FIRE_DUE[k][0] <= t) { const h = homes[FIRE_DUE.splice(k, 1)[0][1]]; if (h && h.built && h.n > 0) igniteHouse(h, null); }
       if (HFIRE.size || BURNING.size) fireHour();
       for (let k = CATS.length - 1; k >= 0; k--) {
         const c = CATS[k];
         if (c.kind === "volcano" && c.phase === "signs" && t >= c.erupt) erupt(c);
-        else if (c.kind === "flood" && c.phase === "rising" && t >= c.comes) floodIn(c);
-        else if (c.kind === "flood" && c.phase === "standing" && t >= c.until) floodOut(c);
+        else if ((c.phase === "rising" || c.phase === "coming") && t >= c.comes) floodIn(c);
+        else if (c.phase === "rising" && c.comes - t <= 6) awayFrom(c);
+        else if (c.phase === "standing") { if (t >= c.until) floodOut(c); else wadeHour(c); }
+        else if (c.phase === "aftershocks" && t < c.until) afterHour(c);
         else if (c.kind === "fire" && c.phase === "burning" && !BURNING.size && ![...HFIRE.values()].some(f => f.cat === c.id)) { catNote(c, "The fire near " + nearName(c.x, c.y) + " is out.", 1.5, c.burnt * 6.25 + " ha burned"); catDone(c); }
         else if ((c.kind === "bomb" || c.kind === "rock" || c.kind === "quake") && t >= c.until && ![...HFIRE.values()].some(f => f.cat === c.id)) { if (c.kind === "bomb") sootOf(c); catDone(c); }
         else if (c.kind === "volcano" && c.phase === "erupting" && t >= c.until) catDone(c);
@@ -1752,7 +2032,7 @@
       for (const c of CATS) {
         if (c.kind === "volcano" && c.phase === "signs") {
           /* The signs grow as the day comes; those near it grow afraid, the timid leave first. */
-          const left = (c.erupt - t) / DAY_HOURS, near = flowReach(c.size) * 3 * SQUARES_PER_KM, last = left < 10;
+          const left = (c.erupt - t) / DAY_HOURS, near = 3 * Math.sqrt(flowArea(c.size) / Math.PI) * SQUARES_PER_KM, last = left < 10;
           catNear(c.x, c.y, near, v => peril(v, last ? 0.75 : 0.35, t + 2 * DAY_HOURS));
           if (last && !c.blasts) { c.blasts = true; catNote(c, "Small blasts of ash from the mountain near " + nearName(c.x, c.y) + ".", 3, "the signs grow"); }
         }
@@ -1781,7 +2061,7 @@
     let catLookAt = -1, catLookCache = null;
     function catLook() {
       if (catLookAt === catStamp && catLookCache) { catLookCache.houseFires = [...HFIRE.keys()].map(id => [Math.round(homes[id].x * 1000) / 1000, Math.round(homes[id].y * 1000) / 1000]); return catLookCache; }
-      const live = CATS.concat(CAT_PAST.slice(-20)).map(c => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, r: c.r, size: c.size, phase: c.phase, at: c.at, dead: c.dead, hurt: c.hurt, houses: c.houses, crater: c.crater || 0, zb: c.zb || 0, years: c.years || 0, soot: c.soot || 0 }));
+      const live = CATS.concat(CAT_PAST.slice(-20)).map(c => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, r: c.r, size: c.size, phase: c.phase, at: c.at, dead: c.dead, hurt: c.hurt, houses: c.houses, crater: c.crater || 0, depth: c.depth || 0, shocks: c.shocks || 0, biggest: c.biggest || 0, flow: c.flow || 0, zb: c.zb || 0, years: c.years || 0, soot: c.soot || 0 }));
       const ash = [], water = [], burnt = [], crater = [], fall = [];
       if (ashMM) for (let i = 0; i < tiles; i++) {
         if (ashMM[i] > 5) ash.push(i, Math.round(ashMM[i]));
@@ -1995,7 +2275,7 @@
          must rise to before it gets from the edge to a square, so the sea at level L is every square
          with `fill` at most L; L is chosen so that `S.sea` of the land is sea. */
       hist.fill(0); for (let i = 0; i < n; i++) hist[bin(fill[i])]++;
-      const sl = S.sea > 0 ? level(S.sea) : -Infinity;
+      const sl = S.sea > 0 ? level(S.sea) : -Infinity; seaLine = sl;
       ground.fill(255);
       for (let i = 0; i < n; i++) {
         if (fill[i] <= sl) ground[i] = G_SEA;
@@ -2926,7 +3206,7 @@
                   foes: 0,   // TODO 14a: enemy soldiers at its edge, counted each day with the siege
                   garrisonNow: 0,   // TODO 15.6d: its own soldiers at hand, counted each day with the siege
                   dangerAt: -1e9, gone: null, dearAt: -1e9,
-                  peril: -1e9, perilFear: 0, fireLoss: 0, fireNews: 0, watchNews: 0,   // TODO 17: a catastrophe at hand (until, how frightening), houses lost to fire lately, news of the last
+                  peril: -1e9, perilFear: 0, fireLoss: 0, fireNews: 0, watchNews: 0, fireRun: 0, pullNews: 0,   // TODO 17: a catastrophe at hand (until, how frightening), houses lost to fire lately, news of the last
                   riotAt: -1e9, putDown: -1e9,   // TODO 15.5b3: the last riot here, and the last one soldiers broke up
                   manure: 0, clearAt: -1, clearWork: 0,
                   oxen: 0, horses: 0,   // TODO 15.5o: draught animals the village keeps
@@ -8042,6 +8322,10 @@
         return;
       }
       if (p.task === "scavhome") { bringHome(p); p.task = "idle"; p.wait = 0; return; }
+      if (p.task === "refuge") {                       // TODO 27: out of a rising river's way until the water has come
+        if (REFUGE.get(p.id) > t) { p.wait = TK(60); return; }
+        REFUGE.delete(p.id); p.task = "idle"; p.wait = 0; return;
+      }
       if (p.task === "fire") {                         // TODO 17: at the fire with water until it is out or gone
         const hid = FIGHT.get(p.id);
         if (hid !== undefined && HFIRE.has(hid)) { p.wait = TK(20); return; }
@@ -8741,6 +9025,7 @@
       if (WK.size) WK.delete(p.id);   // TODO 15.6
       if (UNIT_OF.size) leaveUnit(p);   // TODO 15.6b
       if (FIGHT.size) FIGHT.delete(p.id);   // TODO 17
+      if (REFUGE.size) REFUGE.delete(p.id);   // TODO 27
       if (LEAVING.size) LEAVING.delete(p.id);   // TODO 15.6d
       if (KO_AT.size) { if (why === "battle") koDead(p); else { KO_AT.delete(p.id); VDEAD_AT.delete(p.id); } }   // TODO 15.6d
       const v = villages[p.home], f = factions[p.f];
@@ -9327,6 +9612,7 @@
       if (p.task === "firewood") return walking ? "Going for firewood" : "Cutting firewood";   // TODO 15.5f
       if (p.task === "scavenge") return walking ? "Going to the ruins of " + ((villages[p.at] || {}).name || "a place") : "Searching the ruins";   // TODO 16
       if (p.task === "scavhome") return "Carrying home what was found";
+      if (p.task === "refuge") return walking ? "Getting away from the rising water" : "Waiting on dry ground for the water to go down";   // TODO 27
       if (p.task === "fire") return walking ? "Running to a fire" : "Fighting a fire";   // TODO 17
       if (p.task === "buyfar") return "Going to buy grain where there is plenty";   // TODO 15.5g
       if (p.task === "water") return "Fetching water";
@@ -9603,7 +9889,7 @@
               if (!dx && !dy) continue;
               const nx = x + dx; if (nx < 0 || nx >= cols) continue;
               const j = ny * cols + nx; if (stopAt(j) || shut(x, y, dx, dy)) continue;
-              const g = gi + (dx && dy ? Math.SQRT2 : 1) / (cross !== null && cross[j] === 3 ? 1 : paceAt(j));
+              const g = gi + (dx && dy ? Math.SQRT2 : 1) / (cross !== null && cross[j] === 3 ? 1 : paceAt(j)) / (FLOODED > 0 ? wade(j) : 1);
               if (wayAt[j] === wayStamp && g >= wayG[j]) continue;
               wayAt[j] = wayStamp; wayG[j] = g; wayFrom[j] = i; wayPush(j, g + Math.hypot(nx - gx, ny - gy));
             }
@@ -10021,7 +10307,7 @@
        thing each part will do and go straight to it (README, "Only people
        with something to do"). The world is the same world, step for step:
        test/dozing.test.mjs runs it both ways. */
-    const quietTask = k => k === "sleep" || k === "field" || k === "make" || k === "fight" || k === "fire";   // fire: TODO 17, nobody stops to chat on the way to a burning house
+    const quietTask = k => k === "sleep" || k === "field" || k === "make" || k === "fight" || k === "fire" || k === "refuge";   // fire: TODO 17, nobody stops to chat on the way to a burning house
     const paceOf = p => WALK * (p.hungry > 30 ? 0.7 : 1) * (p.job === "child" ? 0.8 : 1) * (p.vig < 1 ? 0.5 + 0.5 * p.vig : 1);   // p.vig: TODO 15.5e
     const whole = v => Math.floor(v) === v;
     /* How many rolls, at the odds of trying to speak on one step, until the
@@ -10348,7 +10634,7 @@
          a village holds: it has paths, and a whole village walking its streets at the pace of
          open hills jammed round its middle for hours (measured: 43 people stuck over 200 steps
          against 1). */
-      const here = tileAt(p.x, p.y), footing = track[here] === 2 ? 1.15 : owner[here] >= 0 || (cross !== null && cross[here] === 3) ? 1 : paceAt(here);
+      const here = tileAt(p.x, p.y), footing = (FLOODED > 0 ? wade(tileAt(p.x, p.y)) : 1) * (track[here] === 2 ? 1.15 : owner[here] >= 0 || (cross !== null && cross[here] === 3) ? 1 : paceAt(here));
       const pace = WALK * (p.hungry > 30 ? 0.7 : 1) * (p.job === "child" ? 0.8 : 1) * (p.vig < 1 ? 0.5 + 0.5 * p.vig : 1) * footing * (p.cargo ? cartPace(p, here) : 1);
       const partner = p.sayT > 0 && byId.get(p.talkingTo);
       if (partner && partner.sayT > 0 && partner.talkingTo === p.id) {
@@ -15274,7 +15560,7 @@
       rebucket();
       if (UNITS && ARMIES) armiesHour();   // TODO 15.6b
       if (RAIDS) raidsHour();   // TODO 15.6d
-      if (CATS.length || HFIRE.size || BURNING.size) catHour();   // TODO 17
+      if (CATS.length || HFIRE.size || BURNING.size || FIRE_DUE.length) catHour();   // TODO 17
       for (let i = 0; i < people.length; i++) {
         const p = people[i];
         if (p.hp === -99) continue;
@@ -15530,8 +15816,8 @@
       /* TODO 17: catastrophes. The page drops one with `strike` (through the keeper) and draws `catLook()`;
          the rest for the tests. */
       catastrophe: dropCat, catLook: catLook,
-      cat: { overP: overP, entryOf: entryOf, mmiOf: mmiOf, blastKill: blastKill, flowReach: flowReach, list: () => CATS.slice(), past: () => CAT_PAST.slice(),
-             houseFires: HFIRE, burning: BURNING, watch: FIREWATCH, fight: FIGHT, cool: d => coolNow(d == null ? today() : d), houseFireDay: () => houseFireDay(), hour: () => catHour(),
+      cat: { overP: overP, entryOf: entryOf, mmiOf: mmiOf, blastKill: blastKill, drownShare: drownShare, flowArea: flowArea, wave: wave, deepAt: deepAt, arrivals: () => arrivals(), list: () => CATS.slice(), past: () => CAT_PAST.slice(),
+             houseFires: HFIRE, burning: BURNING, watch: FIREWATCH, fight: FIGHT, cool: d => coolNow(d == null ? today() : d), houseFireDay: () => houseFireDay(true), gapOf: (a, b) => gapOf(homes[a], homes[b]), fireChance: i => fuelOf(i) && !wetDayAt(i) ? dryness(i) : 0, hour: () => catHour(),
              day: () => catDay(), watchMonth: () => watchMonth(), ash: () => ashMM, flood: () => floodD, burnt: () => burntAt, crater: () => craterAt, dryLost: dryLost, ignite: (hid) => igniteHouse(homes[hid], null), wind: () => windNow() },
       /* TODO 16: buildings, their stages, and ruins. The page reads `buildings()` and `ruinStamp`; the rest for the tests. */
       buildings: buildingsNow, get ruinStamp() { return ruinStamp; }, stageOf: stageOf,

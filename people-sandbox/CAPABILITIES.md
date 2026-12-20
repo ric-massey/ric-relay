@@ -1060,15 +1060,18 @@ faked."*)
 - **Published formulas** (Collins, Melosh & Marcus 2005 for blast, heat, a rock's entry, craters and
   shaking; EMS-98 for houses in a quake; Pyle 1989 and USGS thresholds for ash): who dies by where they
   are (in a house or out), which houses fall by what they are built of, which crops and beasts are lost.
-- **Warnings where real**: a volcano rumbles for days to weeks first and a river rises a day before it
-  floods, so the timid leave; quakes, rocks and bombs give none.
+- **Warnings where real**: a volcano rumbles for weeks or months first (and sometimes does nothing), and a
+  river rises a day before it floods, or three hours on a small one, so people leave for dry ground;
+  quakes, rocks and bombs give none.
+- **What comes after** (TODO 27, 2026-12-19): aftershocks for a year after a quake; a wave from the sea after
+  some quakes and after a rock that falls in it; people wading floodwater, slowly, and some swept away.
 - **Fire and flood spread**: fire by the day's wind and the fuel (forest, grass, timber houses), stopped
   by water and bare ground; floodwater fills the low ground along the river, stands and drains.
 - **Colder years** after a big eruption, and after bombs by the soot what they burned puts up (the low
   estimate by default); fallout lies on the land, decaying (its sickness is TODO 18).
 - **Fires in houses** (setting): about one lived-in house in 400 a year, more in cold and dry weather;
   neighbours hear the cry and choose to run with water; a fire that gets away spreads by the gap and the
-  wind; a town that keeps losing houses pays a fire watch.
+  wind, and people may pull houses down in front of it; a town that keeps losing houses pays a fire watch.
 - **By themselves** (setting): earthquakes, eruptions, rocks, wildfires and floods at Earth's rates for
   land this size, or 100 or 10,000 times as often. Never a bomb.
 - **What follows is the engine's own**: the dead missing from their households, people fleeing and

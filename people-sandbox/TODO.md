@@ -7485,14 +7485,64 @@ Left from 26 (2026-12-18). Walkers inside a village keep to its network (a cost 
 rule), so worn paths come in along the streets; a hedge only on a held square's outside edge toward another
 holder, or not past a zoom. A cluster that comes to carry a road growing into a street village is 25a.
 
-### [ ] 27. Catastrophes: what 17 left out
+### [x] 27. Catastrophes: how often, and how they work (done 2026-12-19, except the bomb)
 
-Left from 17 (2026-12-18). Each is a new effect inside the same door, with its own research first:
-aftershocks after a big earthquake (Omori's law, Båth's); a bomb's first-minute radiation; a rock's thrown-out
-rock and a tsunami when one falls in the sea; people wading floodwater (now nobody walks into water, so the
-flooded are drowned or not where they stand); pulling houses down to stop a town fire, as London's mayor would
-not in 1666; and reading Himoto & Tanaka 2008's fitted spread numbers and Glasstone & Dolan's fallout chapter
-from the books, which 17's numbers are only shaped to. The sickness from fallout is item 18.
+Ric, 2026-12-18: "build 27. and rates like fires and earthquakes and all the catastrophies need to be fully
+realistic. with how often and how they work." **The bomb was not touched**: its first-minute radiation and the
+fallout chapter went to item 28. The settings are still off by default, and with nothing dropped the world
+is the same as before, byte for byte (three worlds, sixty days).
+
+**What each number comes from.** "Read" means the paper or its table was opened for this item; "remembered"
+means it was not; "guess" means nobody's number.
+
+| What | Now | From |
+|---|---|---|
+| Earthquakes, how many | 1,766 of M5 and over a year on Earth, b = 1.07, three in four near two faults picked by the seed | USGS counts 2000–2021 (read); the share near faults is a guess |
+| Shaking by distance | Allen, Wald & Worden 2012, with 0.82 of spread from village to village | read |
+| Houses falling | timber from HAZUS99 (read); stone as in 17 | |
+| Aftershocks | Reasenberg & Jones with a −2.16 ± 0.49, p 0.98, c 0.018, M4.5 and over, for a year | Page et al. 2016, Table 2 (read) |
+| Fires after a quake | one for 2,700 houses standing, one for 400 fallen | 1906 and later quakes, remembered |
+| Waves from the sea | half of quakes of M6.5 and over under the sea; a rock in water, by its hole and the depth | Abe 1979; Collins et al. 2005 (read) |
+| Eruptions, how many | by size, VEI 2 to 7; half as many again rumble and stop | Papale 2018; the half is a guess |
+| Warning before one | about 77 days in the middle case, a day to two years | Phillipson et al. 2013 |
+| Hot flows | ground covered by V^(2/3), down the low ground; 98 in 100 caught in it die | Widiwijayanti, Ogburn & Calder; Pinatubo remembered |
+| River floods | over the banks every year and a half, rise a quarter of the river's depth on average | the first is the usual bankfull figure; the rise is a guess |
+| Drowning | Jonkman 2007, equations 7-6 and 7-7, fast and slow water | read |
+| Wildfires | lightning 0.00098 a km² a year, people 0.00018 a head, by how dry it is | NIFC counts; days and spread fitted to the US mean of 42 ha |
+| Rocks | 3.7·E^−0.9 a year, thrown-out rock, and slowing in water | Collins et al. 2005 (read) |
+| House fires | one house in 400 a year, by the hour of the day | London 1851: 928 fires in 380,000 houses |
+| Putting one out | three in four at best, 93 in 100 with a paid watch, half that in the second hour | Braidwood's Edinburgh figures |
+| Leaving a rising river | in each of the last six hours, seven in ten awake and three in ten asleep go | guesses |
+
+**What was added:** aftershocks; waves from the sea; thrown-out rock; flash floods on small rivers; people
+wading and being swept away; people leaving for dry ground; pulling houses down in front of a town fire;
+mountains that rumble and do nothing.
+
+**Measured.** House fires come at 1.05 times London's rate over thirty worlds and a year, cold and dry against wet. Aftershocks of an M7 (24 worlds): the biggest is 1.36 smaller in the middle case (real 1.4 to
+1.5). Quakes under a village, of 1,499 people: M5.5 killed 1, M6.5 8, M7.5 30. Earthquakes by themselves:
+8 where 5.1 were due. Town fires: 122 lit, 27 took a house, one took ten or more. (A longer run of 912 in
+timber villages: 20% took a house, 0.8% ten or more. Edinburgh's brigade lost 9 to 23%.) Floods on eleven villages:
+
+| Rise | Killed, of those in the way |
+|---|---|
+| 1 m | 0.9% |
+| 2 m | 0.9% |
+| 3 m | 4.9% by day, 7.4% at night |
+| 4 m | 16.1% |
+
+**Bugs found.** Floodwater kept its upstream level all the way down a valley and stood metres too deep; it now
+follows the river's own bed (the first measure had killed 43% at two metres). Wading deaths were counted at a
+day's rate every day. A wildfire dropped on a square could light nothing. An aftershock's damage did not
+reach the page.
+
+### [ ] 28. Catastrophes: what 27 left out
+
+- A bomb's first-minute radiation, and Glasstone & Dolan's fallout chapter against 17's numbers. Not started.
+- Villages over about 400 houses have houses that touch or overlap (left from 26), so a fire there has no gap to cross.
+- Guesses still to replace: how deep lakes are, how far ash carries, the share of quakes near faults, how high
+  an ordinary flood comes, how many leave before one, how long a crew takes to pull a house down.
+
+The sickness from fallout is item 18.
 
 
 One row per finished item. Same machine where possible; say which machine.
@@ -7542,6 +7592,7 @@ One row per finished item. Same machine where possible; say which machine.
 | 2026-11-24 | 16 | AMD Ryzen 5 3600, 24 GB | 2.41 / 2.30 s a day (2.27 / 2.31 before, alternated) | *not run* | 19.0 MB at the start, 18.8 before | `--quick` old then new, twice: 400 0.19 0.18 → 0.18 0.18, 2,000 0.78 0.78 → 0.82 0.77; within the drift. The bench's 5,000 MB column read 17.3 against 8.2 both times; measured directly the start is the same (the column carries the row before). A ruin, a house's stage and grinding cost nothing measurable. |
 | 2026-12-18 | 26 | Intel Xeon 2.3 GHz (cloud), 16 GB | 4.37 s a day, 69× (4.44 before) | *not run* | 1.52 KB (1.61 before) | **villages that hang together**, a different world. `--quick` before → after: 400 0.23 → 0.23, 2,000 1.29 → 1.47, 5,000 4.44 → 4.37 s a day (the running world as fast). **Starts slower**: 400 0.10 → 0.38 s, 2,000 on 17 km 0.12 → 1.14 s, 5,000 0.24 → 0.60 s: each way out is a walk worked out over the land (`walkTree`) and each plot is checked against the village. |
 | 2026-12-18 | 17 | Apple M1, 8 GB | 2.09 s a day, 143× (2.35 before, the engine before 17 run just ahead of it) | *not run* | 7.2 MB, 1.40 KB (1.41 before) | **the same world**: nothing in 17 runs unless something is dropped or its settings are on. `--quick` old → new: 400 0.15 → 0.15, 2,000 0.78 → 0.77, 5,000 2.35 → 2.09 s a day (noise). With nothing dropped, three worlds sixty days against the engine before: identical. The daily pass with fires and arrivals on costs under 2 ms. |
+| 2026-12-19 | 27 | Apple M1, 8 GB | 2.68 / 2.67 s a day (2.63 / 2.54 before, alternated) | *not run* | 7.2 MB, 1.40 KB (same) | **the same world** with nothing dropped. `--quick` old/new twice: 400 0.18/0.20 → 0.19/0.19, 2,000 0.97/1.01 → 0.98/0.96; within the drift. A world with arrivals ten thousand times as often runs as fast as one with none (107 against 106 ms a day). |
 | 2026-11-24 | 16c, five bug fixes | AMD Ryzen 5 3600, 24 GB, Node 24.19.0 | 2.67 / 2.62 s a day (2.60 / 2.86 before), 112–114× | *not run* | 17.3 MB, 3.37–3.38 KB (same as before) | `--quick`, old/new alternated twice after all simulations finished: 400 0.20/0.19 → 0.19/0.19, 2,000 0.87/0.87 → 0.88/0.90; all within 5% on the mean. No new per-person fields; changed worlds are named in 16c. |
 | 2026-11-25 | 21b–21g, the People UI | cloud container, Node 22 | *engine untouched, not run* | *not run* | — | The keeper's frame, medians of 400, three runs each, old keeper against new: 5,000 people 0.49 / 0.70 / 0.57 → 0.63 / 0.53 / 0.52 ms; 20,000 people 3.40 / 3.41 / 3.69 → 3.15 / 3.32 / 3.42 ms. Standing problems are worked out once an hour of the world's time; every frame at first cost 7–14% more. A person's panel 0.27 → 0.5–0.8 ms at 5,000 people, 1.2–1.7 → 1.5–2.7 ms at 20,000 (the household). |
 | | 2 | Apple M1, 8 GB | *to be measured* | *to be measured — about 7 s, 43×, by the ratio* | | run `node --expose-gc test/bench.mjs` on the Mac and fill this in |

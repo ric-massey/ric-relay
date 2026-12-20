@@ -162,7 +162,8 @@ preset; `--generations` work is not a claim of long-term balance.
 - Thirst, rain, fishing, crossing, towns, materials: each its own setting, "off" exactly as before.
 - **Catastrophes (TODO 17) come only through `catastrophe()` (the visitor) or the `disasters` setting**, whose
   arrivals are rolled from seed hashes at Earth's rates, never the dice and never a bomb. Effects come from
-  the published formulas in TODO 17, and what follows is left to the engine. Nothing in the block runs
+  the published formulas in TODO 17 and 27, and what follows is left to the engine. **Rates are counts from
+  the records, not tuning** (Ric, 2026-12-18: "fully realistic. with how often and how they work"): change one only for a better source. Nothing in the block runs
   while nothing is happening (`CATS`, `HFIRE`, `BURNING`, `FIREWATCH` empty, settings off). A new kind
   goes through the same record (`newCat`), with a cause of death that has its own counter.
 

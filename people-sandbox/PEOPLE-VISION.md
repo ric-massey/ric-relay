@@ -904,7 +904,8 @@ when it is built.
 **10. Catastrophes and reaching in**
 - Now: a sickness setting, ruling a faction, and dropping a catastrophe on the land.
 - [x] One tool for the land: nuke, asteroid, volcano, flood, fire, drought, earthquake, each a
-  place, a size, what it does and for how long. (2026-12-18, TODO 17.)
+  place, a size, what it does and for how long. (2026-12-18, TODO 17; rates and workings from the
+  records, 2026-12-19, TODO 27.)
 - [ ] One tool for people: plague, radiation sickness, zombies, each something carried that
   spreads and changes the body and what the person wants.
 - [x] How the visitor places one while the world runs, and whether one can also be set to

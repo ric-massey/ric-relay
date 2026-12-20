@@ -5006,10 +5006,10 @@ formulas; the sources, what was read and what is only remembered or guessed are 
 | Kind | Size | What it does |
 |---|---|---|
 | bomb | kilotons | blast by cube-root scaling, heat, burning, fallout downwind; soot may cool the years after |
-| rock | metres across | bursts in the air or reaches the ground (crater); blast, heat, shaking |
-| volcano | km³ thrown out | warns for 3–60 days, then hot flows near, ash downwind (crops, roofs, beasts), colder years |
-| quake | magnitude | shaking by distance; houses fall by what they are built of (EMS-98) |
-| flood | metres the river rises | rises for a day, fills the low ground by the river, stands, drains; silt left |
+| rock | metres across | bursts in the air or reaches the ground (crater, thrown-out rock); blast, heat, shaking; a wave if it falls in the sea |
+| volcano | km³ thrown out | warns for weeks or months (77 days in the middle case), then hot flows down the low ground, ash downwind (crops, roofs, beasts), colder years |
+| quake | magnitude | shaking by distance; houses fall by what they are built of; aftershocks for a year; sometimes a wave from the sea |
+| flood | metres the river rises | rises for a day (three hours on a small river), fills the low ground by the river, stands, drains; silt left. People leave for dry ground or wade, and some are swept away |
 | fire | hectares alight | runs with the day's wind through forest and grass, takes houses, stopped by water |
 | drought | % of rain lost, years | the rain cut round the place for those years; what follows is the dry years of 6b |
 
@@ -5020,8 +5020,14 @@ cooling). **All three off by default, and with nothing dropped a world is the wo
 the block runs while nothing is happening. The page draws ash, water, burnt ground, craters, fallout,
 squares and houses alight, and a ring round what is still going on; a tap on any of it opens the
 catastrophe in the panel. A catastrophe is news (`disaster`), and its dead die of `catBlast`, `catBurn`,
-`catCrush` or `catDrown`. Test: `test/catastrophes.test.mjs`. Left for later: TODO 27; the sickness from
-fallout is TODO 18.
+`catCrush` or `catDrown`. Tests: `test/catastrophes.test.mjs` and `test/catastrophe-rates.test.mjs`.
+
+**How often and how they work (TODO 27, 2026-12-19).** Ric: "rates like fires and earthquakes and all the
+catastrophies need to be fully realistic." The rates are counts from the records (USGS earthquakes, eruptions
+by size, US wildfire starts, London's house fires of 1851), and the table in TODO 27 says which numbers were
+read, which are remembered and which are still guesses. A fire in a house takes the house about one time in
+five and seldom spreads; when it does, people may pull houses down in front of it. The bomb is as 17 left
+it. Left for later: TODO 28; the sickness from fallout is TODO 18.
 
 ### Fishing (2026-11-16)
 

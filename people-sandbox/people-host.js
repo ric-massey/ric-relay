@@ -698,7 +698,7 @@
       if (pick.cat != null && w.catLook) {   // TODO 17
         const L = w.catLook(), c = L.live.find(k => k.id === pick.cat); if (!c) return { kind: "gone" };
         const i = pick.tile, val = a => { for (let k = 0; k < a.length; k += 2) if (a[k] === i) return a[k + 1]; return 0; };
-        return { kind: "cat", what: c.kind, size: c.size, phase: c.phase, at: c.at / 24, dead: c.dead, hurt: c.hurt, houses: c.houses, crater: c.crater, zb: c.zb, years: c.years, soot: c.soot,
+        return { kind: "cat", what: c.kind, size: c.size, phase: c.phase, at: c.at / 24, dead: c.dead, hurt: c.hurt, houses: c.houses, crater: c.crater, depth: c.depth, shocks: c.shocks, biggest: c.biggest, flow: c.flow, zb: c.zb, years: c.years, soot: c.soot,
                  ash: i != null ? val(L.ash) : 0, water: i != null ? val(L.water) : 0, fall: i != null ? val(L.fall) : 0, cool: L.cool, near: w.villages.length ? nearest(w, c.x, c.y) : "" };
       }
       if (pick.building != null) {
@@ -1058,7 +1058,7 @@
       } else if (what === "set") w.set(a[0], a[1]);
       else if (what === "strike" && w.catastrophe) {   // TODO 17: a catastrophe dropped: kind, x, y, size, years
         const c = w.catastrophe(a[0], a[1], a[2], a[3], a[4]);
-        msg = !c ? "" : c.phase === "signs" ? "The ground has begun to rumble. It will erupt within weeks." : c.phase === "rising" ? "The river is rising. It comes in tomorrow."
+        msg = !c ? "" : c.phase === "signs" ? "The ground has begun to rumble. It will erupt: most do within weeks or a few months." : c.phase === "rising" ? (c.flash ? "The river is rising fast. It comes in within hours." : "The river is rising. It comes in tomorrow.")
             : c.dead ? c.dead + " killed" + (c.houses ? ", " + c.houses + (c.houses === 1 ? " house" : " houses") + " down" : "") + "." : c.houses ? c.houses + (c.houses === 1 ? " house" : " houses") + " down."
             : c.phase === "burning" ? "It is alight." : c.phase === "dry" ? "The rain begins to fail." : "Nobody was hurt.";
       }
