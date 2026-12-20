@@ -544,6 +544,18 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   room for prints the slabs were made rarer (about 30% of the top level's open floor, from about 45%), and
   the district a spot is in is now read at the middle of the 4 m square the picture fills its water from, so
   the water you wade in is the water you see. All these lives are chosen, not measured.
+- **How the ground looks** (2026-12-20, Ric: "i want to improve the floor designs ... How the ground looks", "do all 6").
+  Floor 1's slabs break up and sink in the dust, and puddles have cracked mud round them and show the floor through the
+  shallows. Floor 2 has a ground for each kind of place: silt in the tubes, bare beds in the canyons, paved cellars, dark earth and
+  flags in the ossuary, a trodden path in the long-wall ways, old earth with a worn line in the ordinary tunnels; where two meet
+  they break into each other. Laid flags follow the ways, in turned sections (Ric: "follow different directions not always go
+  left to right"). The bunkers are cracked, rusted and drained; floor 4 has one set of rings to a room, and flattened bones
+  and drag marks between. Ways down, the wall of the Innocents, the plaque, the gravediggers' way and the crypt have
+  ground made for them (`SP` in `view2d.js`). Before and after are side by side in `docs/mockups/catacombs/floors.html`.
+- **The puddle you see is the puddle you step in** (fixed 2026-12-20). `floorAt` did the shader's hash in 64-bit numbers and a
+  graphics card does it in 32, and the hash turns the smallest difference into another answer, so only about one spot in six
+  of the water on the screen was water to the rules. It rounds as the card does now: 1,103 of 1,105 spots on floor 1 agree on
+  Ric's Mac, the two others on a slab's edge. `floorAt` also knows the new laid and dug ground (`LAID`, `ground`).
 - **A step in water sends out ripples** (Ric: "ripples in the water need to happen"): two rings from each
   step (`ripples` in `core.js`), spreading at 0.3 m/s, about what small waves on shallow water do, gone in
   2.2 s (chosen), seen only where light catches them.

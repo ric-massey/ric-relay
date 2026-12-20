@@ -136,6 +136,15 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   (`RES`, `SEAT`, `copies`). README, "Floors 2 and 4 made again".
 - **Five ways down to floor 2, seven to floor 3, three to floor 4** (Ric, 2026-12-10; `KEEP_DOWNS`, `MID_WAYS`, `LAST` in
   `ground.js`). Way number 1 by the sheet's west edge is gone and stays gone; the rest are spread as wide as they go.
+- **Only water and mud shine** (2026-12-20, Ric: "walls looking like water"): wall kind 7, the patches in bone walls on
+  floors 2 and 4, is drawn as smoke-darkened bone in `view2d.js`. It was smooth black with sliding glints, which read as a pool.
+- **The floor on the screen is the floor in the rules** (2026-12-20): `floorAt` in `core.js` and the shader in `view2d.js` work
+  out water, mud, stone and dust from the same noise, rounded to 32 bits at every step (`f32`) as a graphics card does.
+  Never take the rounding out, and change a threshold in both (`test/walk.test.mjs` holds spots read off a card).
+- **Each place has ground of its own** (2026-12-20, Ric: "i want to improve the floor designs", "do all 6"; README, "How the
+  ground looks"): floor 2's by kind of place (`KIND`, `grounds`), and ways down, the Innocents, the plaque, the gravediggers' way
+  and the crypt (`SP`). **The plaque's ground must not hint at the way behind it, and the third man's spot is not marked.**
+  Laid flags turn with the ways, never all left to right (Ric). Before and after: `docs/mockups/catacombs/floors.html`.
 - `test/walk.test.mjs` measures length, halls, searching (something every 2–3 minutes' walk,
   refilling after 20), lights, the pack and the cast, and walks top to end through shafts: a `LEVELS`
   change that breaks either goes red.

@@ -11,7 +11,7 @@
 precision highp float;
 uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
 uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
-uniform sampler2D field, kindT, art, things;
+uniform vec3 RM[4]; uniform vec4 SP[6]; uniform sampler2D field, kindT, art, things;
 const float FAR=4.;
 float h1(vec2 p){p=fract(mod(p,289.)*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+7.1));}
@@ -21,6 +21,11 @@ vec2 G(vec2 p){float e=.11;return normalize(vec2(D(p+vec2(e,0))-D(p-vec2(e,0)),D
 float kind(vec2 p){return floor(texture2D(kindT,(p-org)/win).r*255.+.5);}
 vec3 stones(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=h2(i+g)*.76+.12;float d=length(g+o-f);if(d<a){b=a;a=d;id=h1(i+g+3.3);}else if(d<b)b=d;}return vec3(a,b,id);}
 float bayer(vec2 p){p=mod(floor(p),4.);vec2 q=floor(p*.5),r=mod(p,2.);float f1=mod(2.*r.x+3.*r.y-4.*r.x*r.y,4.);float f2=mod(2.*q.x+3.*q.y-4.*q.x*q.y,4.);return (4.*f1+f2+.5)/16.;}
+/* Laid flags do not all run left to right (Ric, 2026-12-20: "need to follow different directions"). They follow the angle
+   the place's own ways were dug at (a), and within it lie in square sections S metres across, some along the way, some across
+   it and a few cornerwise, cut where two sections meet. Gives the spot in its section, how far it is from the section's edge, and the section's own number. */
+vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c+p.y*s,p.y*c-p.x*s);}
+vec4 lay(vec2 w,float a,float S){vec2 r=rot(w,a),i=floor(r/S),c=r-(i+.5)*S;float t=h1(i+5.);return vec4(rot(c,t<.42?0.:t<.80?1.570796:t<.90?.785398:-.785398),S*.5-max(abs(c.x),abs(c.y)),h1(i+11.));}
 /* Can light get from a to b? The last hand's breadth before a wall is not
    asked about, or a wall at a shallow angle would hide behind its own face. */
 /* Something low (kind 12, the King's coffin) is not there to the eye or to a light: it lies on the ground, so it throws
@@ -46,7 +51,8 @@ vec3 ramp(vec3 a,vec3 b,vec3 c,vec3 e,float t){return t<.25?a:t<.5?b:t<.75?c:e;}
 vec4 paint(vec2 xy){return texture2D(art,(floor(xy)+.5)/1024.);}
 /* the same paint in another can: turned round the grey axis, and lighter or darker */
 vec3 recolour(vec3 c,float t){float a=t*6.2831853,co=cos(a),si=sin(a);vec3 k=vec3(.57735);vec3 r=c*co+cross(k,c)*si+k*dot(k,c)*(1.-co);return clamp(r*(.8+.45*fract(t*7.13)),0.,1.);}
-/* the district under a spot: x how much is painted, y water, z how much of the paint is the inspectors' old dates */
+/* the district under a spot: x how much is painted, y water, z how much of the paint is the inspectors' old dates, w the floor:
+   2 concrete, and on floor 2 its kind of place in the first decimal with the angle of its ways after it (grounds, below) */
 vec4 zone(vec2 w){ w+=vec2((ns(w*.7+5.)-.5)*3.+ns(w*2.9+vec2(0.,8.))-.5,(ns(w*.7+vec2(60.,9.))-.5)*3.+ns(w*2.9+vec2(31.,0.))-.5); vec2 c=floor((w-ZO)/4.); if(c.x<0.||c.y<0.||c.x>7.||c.y>7.)return vec4(1.,0.,.3,0.); int k=int(c.y*8.+c.x); vec4 r=vec4(1.,0.,.3,0.); for(int i=0;i<64;i++){ if(i==k){ r=ZN[i]; } } return r; }
 void main(){
   vec2 cell=vec2(floor(gl_FragCoord.x),floor(res.y-gl_FragCoord.y)), w=at0+(cell+.5)*M; float d=D(w);
@@ -72,21 +78,110 @@ void main(){
     float tone=n*.75+grain*.22;
     if((floorK>1.5&&floorK<2.5)||zn.w>1.5){
       /* poured concrete, in bays, with a pale line painted along the foot of each wall to find the way out by */
-      col=ramp(vec3(.25,.25,.24),vec3(.30,.30,.285),vec3(.345,.345,.33),vec3(.39,.39,.37),n*.6+grain*.35);
-      vec2 j=fract(w/3.2); if(min(j.x,j.y)<.012)col*=.62; if(ns(w*.6+3.)>.68)col*=.86;
-      if(d>.17&&d<.25)col=mix(col,vec3(.72,.78,.62),.85*(.7+.3*ns(w*3.)));
+      /* every bay on its own day; cracked, rusted, a drain in some, the line worn through */
+      vec2 by=floor(w/3.2), j=fract(w/3.2); float bh=h1(by+3.);
+      col=ramp(vec3(.235,.235,.225),vec3(.29,.29,.275),vec3(.335,.335,.32),vec3(.38,.38,.36),n*.55+grain*.28+.16*bh);
+      if(min(j.x,j.y)<.012)col*=.55; if(ns(w*.6+3.)>.68)col*=.86;
+      { vec3 s=stones(w*.62+.55*ns(w*1.3)+.12*ns(w*6.)); if(s.y-s.x<.016&&ns(w*.5+80.)>.50)col*=.42; /* cracks, here and there */
+        vec3 t=stones(w*2.2+.5*ns(w*3.)); if(ns(w*.5+80.)>.74&&ns(w*1.6+6.)>.52){ col*=t.z>.5?.78:.92; if(t.y-t.x<.07)col*=.5; } /* broken up */
+        float ru=smoothstep(.62,.80,ns(w*.8+44.)*.75+ns(w*3.7)*.25+.12*side); col=mix(col,vec3(.30,.175,.09)*(.75+.5*n),.62*ru); /* rust */ }
+      if(bh<.16){ vec2 q=(j-vec2(.5))*3.2; float r2=max(abs(q.x),abs(q.y)), ha=smoothstep(.95,.12,length(q)+.25*ns(w*3.)); col=mix(col,vec3(.16,.13,.10),.55*ha); /* a drain, and what has run to it */
+        if(r2<.23)col=r2>.19?vec3(.20,.19,.18):fract(q.x*15.)<.42?vec3(.23,.21,.19):vec3(.02); }
+      if(d>.17&&d<.25){ float wear=ns(w*2.1+5.)*.65+ns(w*7.)*.35; if(wear>.40)col=mix(col,vec3(.66,.71,.56),wear>.50?.80:.38); }
     } else if(floorK>2.5){
-      /* fine pale dust, laid in rings nobody raked */
+      /* floor 4: pale dust. One set of rings to a room, drawn round its own middle, trodden out in places; none in the ways */
       col=ramp(vec3(.40,.37,.32),vec3(.47,.44,.38),vec3(.53,.50,.44),vec3(.58,.55,.49),n*.5+grain*.4);
-      vec2 c=(floor(w/9.)+.5)*9.; if(fract(length(w-c)*1.6)<.11)col*=.84;
+      col=mix(col,vec3(.36,.325,.27)*(.85+.3*n),.75*smoothstep(.50,.66,ns(w*.55+21.)*.8+ns(w*2.6)*.2)); /* darker earth where it has been walked thin */
+      { /* crumbs of bone, thickest along the walls */
+        vec2 u=floor(w*6.); float a=h1(u)*3.14159; vec2 c=fract(w*6.)-.5; c=vec2(c.x*cos(a)+c.y*sin(a),c.y*cos(a)-c.x*sin(a)); if(h1(u+3.)<.025+.16*side&&abs(c.x)<.30&&abs(c.y)<.10)col=mix(vec3(.60,.54,.41),vec3(.74,.68,.54),h1(u+6.)); else if(h1(u+3.)<.025+.16*side&&abs(c.x)<.36&&abs(c.y)<.17)col*=.7; }
+      { vec2 o=w*1.25+.3*ns(w*.9), u=floor(o), c=rot(fract(o)-.5,h1(u+31.)*6.2832); if(h1(u+7.)<.20){ /* long bones, trodden flat into it */
+          float len=.20+.14*h1(u+9.), m=min(max(abs(c.x)-len,abs(c.y)-.022),min(length(vec2(abs(c.x)-len,abs(c.y)-.028))-.042,9.)); float shown=ns(w*3.+u);
+          if(m<0.&&shown>.28)col=mix(col,vec3(.70,.64,.50)*(.86+.2*grain),.72); else if(m<.028&&shown>.28)col*=.80; } }
+      for(int i=0;i<2;i++){ vec2 o=w/5.5+float(i)*vec2(.5,.37), u=floor(o)+float(i)*40.; if(h1(u+3.)>.55)continue; vec2 c=rot((fract(o)-.5)*5.5,h1(u+5.)*6.2832); c.y+=.35*sin(c.x*.9+h1(u)*6.);
+        c.y+=.10*(ns(w*2.1+9.)-.5); float t=abs(abs(c.y)-.08-.07*ns(w*1.2+u))-.034*ns(w*5.); float tw=ns(w*3.3+u)*.6+ns(w*9.)*.4, fd=1.9-abs(c.x)+.8*(ns(w*2.6+u)-.5); if(fd>0.&&tw>.36){ if(t<.012*(tw-.4))col*=.70; else if(t<.03)col*=1.08; } if(fd>.2&&abs(c.y)<.12+.05*tw)col=mix(col,vec3(.43,.385,.315)*(.85+.3*n),.42); }
+      float best=1.; vec3 rm=vec3(0.);
+      for(int i=0;i<4;i++){ if(RM[i].z<=0.)continue; float q=length(w-RM[i].xy)/RM[i].z; if(q<best){best=q;rm=RM[i];} }
+      if(rm.z>0.){ float q=length(w-rm.xy), worn=ns(w*1.3+4.)*.7+ns(w*4.)*.3;
+        if(q<.16)col*=.6; else if(q<rm.z*.92&&fract(q*1.45)<.10&&worn>.30)col*=.74; else if(q<rm.z*.92&&fract(q*1.45)<.16&&worn>.30)col*=1.09; }
+      col*=1.+.16*smoothstep(.45,.1,d+.2*ns(w*2.)); /* drifted up against the bones */
     } else {
-      /* beaten limestone dust, with the slabs the quarrymen left showing through */
+      /* floors 1 to 3: dust and slabs. pc says what kind of place (floor 2): 1 tubes, 2 bare-rock caves, 3 the quarry's
+         own workings, 4 ossuary, 5 cellars, 6 the long-wall ways */
+      /* where two kinds of ground meet, which one a hand-sized lump belongs to is its own affair, so they break into each other */
+      vec3 lm=stones(w*3.1+17.); vec4 zj=zn; if(fract(zn.w)>.01)zj=zone(w+(vec2(lm.z,fract(lm.z*7.31))-.5)*1.9); float pz=fract(zj.w)*10.+.01, pc=floor(pz), pa=floor(fract(pz)*20.)/16.*1.570796; /* and the angle its ways were dug at */
       col=ramp(vec3(.255,.215,.165),vec3(.335,.285,.215),vec3(.415,.355,.265),vec3(.48,.415,.315),tone);
-      vec3 s=stones(w*vec2(1.5,1.9)+ns(w*2.)*.25); float slab=step(.64,big+ns(w*.9)*.22);
-      if(slab>.5){col=ramp(vec3(.29,.255,.205),vec3(.375,.33,.265),vec3(.44,.39,.31),vec3(.50,.45,.36),s.z*.5+n*.35+grain*.15);if(s.y-s.x<.075)col=vec3(.15,.125,.10);else if(s.y-s.x<.12)col*=1.16;}
-      /* grit, and lumps fallen from the roof, thickest along the walls */
-      vec3 q=stones(w*7.+3.); float lump=.10+.34*side*ns(w*1.3+9.); if(q.z>1.-lump){if(q.x<.24)col=mix(vec3(.34,.30,.24),vec3(.60,.53,.42),q.z*1.4-.4)*(1.15-q.x);else if(q.x<.33)col*=.55;}
+      float sl=big+ns(w*.9)*.22, sm=smoothstep(.57,.80,sl)*smoothstep(.14,.46,d+.16*ns(w*2.7));
+      float lump=.10+.34*side*ns(w*1.3+9.);
+      if(pc>.5&&pc<1.5){
+        /* tubes: fine silt the water left, in long ripples, and smooth scooped rock where it is bare */
+        col=ramp(vec3(.30,.265,.21),vec3(.36,.32,.255),vec3(.41,.37,.30),vec3(.45,.41,.335),n*.6+grain*.18+.1);
+        float rp=fract(d*3.2+ns(w*.8)*3.+ns(w*2.3)*.5); float rk=smoothstep(.38,.62,ns(w*1.1+14.)); if(rp<.16)col*=1.-.17*rk;else if(rp<.32)col*=1.+.09*rk;
+        if(sl>.64){vec3 c=stones(w*vec2(2.3,2.7)+ns(w*1.7)*.6);col=ramp(vec3(.27,.25,.215),vec3(.33,.305,.265),vec3(.39,.365,.315),vec3(.45,.42,.365),c.x*.95+n*.25+grain*.12);}
+        lump=.015;
+      } else if(pc>1.5&&pc<2.5){
+        /* canyons, braids, joints: the rock itself, grey, stepped along its beds, with washed cobbles in the hollows */
+        float bd=fract(sl*5.+ns(w*2.2)*.35); col=ramp(vec3(.235,.22,.19),vec3(.30,.28,.245),vec3(.36,.335,.29),vec3(.42,.39,.34),n*.45+grain*.2+.35*bd); float lb=smoothstep(.40,.60,ns(w*1.4+60.)); if(bd<.10)col*=mix(1.,.58,lb); else if(bd<.17)col*=1.+.10*lb;
+        vec3 c=stones(w*4.6+9.); float hollow=smoothstep(.50,.72,ns(w*.75+33.)); if(sl<=.64&&c.z<hollow*.95){ if(c.x<.36)col=mix(vec3(.30,.275,.235),vec3(.50,.465,.40),c.z)*(1.18-c.x*1.1); else if(c.x<.46)col*=.5; }
+        lump=.05+.1*side;
+      } else if(pc>3.5&&pc<4.5){
+        /* ossuary: dark earth trodden hard, crumbs of bone in it, and square flags down the middle */
+        col=ramp(vec3(.17,.135,.10),vec3(.225,.18,.135),vec3(.275,.225,.17),vec3(.325,.27,.205),tone);
+        if(sm>.25){ vec4 ly=lay(w,pa,1.935); vec2 f=ly.xy*1.55; f.x+=.5*mod(floor(f.y),2.); vec2 i=floor(f)+floor(ly.w*97.),q=fract(f); float e=min(min(min(q.x,1.-q.x),min(q.y,1.-q.y)),ly.z*1.55), id=h1(i); if(id<sm*1.1&&e>.05+.03*ns(w*6.)){col=ramp(vec3(.27,.24,.195),vec3(.32,.285,.235),vec3(.37,.33,.27),vec3(.42,.375,.31),id*.4+n*.4+grain*.15);if(e<.10)col*=1.1;} }
+        vec2 u=floor(w*8.); float a=h1(u)*3.14159; vec2 c=fract(w*8.)-.5; c=vec2(c.x*cos(a)+c.y*sin(a),c.y*cos(a)-c.x*sin(a)); if(h1(u+3.)<.012+.13*side&&abs(c.x)<.30&&abs(c.y)<.12)col=mix(vec3(.46,.40,.29),vec3(.66,.59,.44),h1(u+6.));
+        lump=.02;
+      } else if(pc>4.5&&pc<5.5){
+        /* cellars: laid paving in courses, worn, a stone gone here and there and the earth showing */
+        vec4 ly=lay(w+(vec2(ns(w*1.3),ns(w*1.3+20.))-.5)*.10,pa,3.12); vec2 wp=ly.xy; float row=floor(wp.y/.78), sd=floor(ly.w*97.), wid=.70+.35*h1(vec2(row,2.+sd)), uu=wp.x/wid+h1(vec2(row,5.+sd)); vec2 f=vec2(fract(uu)*wid,fract(wp.y/.78)*.78); float id=h1(vec2(floor(uu)+sd,row)); float e=min(min(min(f.x,wid-f.x),min(f.y,.78-f.y)),ly.z)-.05*h1(vec2(id,3.))*ns(w*5.);
+        float gone=step(.60,ns(vec2(floor(uu)+sd,row)*.45+50.)*.7+id*.35)*step(sl,.70); col*=.86;
+        if(gone<.5&&e>.02){ col=ramp(vec3(.285,.265,.23),vec3(.34,.315,.275),vec3(.39,.365,.32),vec3(.435,.41,.36),id*.45+n*.4+grain*.15); if(e<.05)col*=1.09; if(h1(vec2(id,8.))<.22&&abs(f.x-wid*.5+(f.y-.39)*.6+.10*(ns(w*6.)-.5))<.016)col*=.55; } else if(gone<.5&&e>-.01)col*=.74;
+        lump=.02+.08*side;
+      } else {
+        /* the quarry: slabs that break up and sink in the dust instead of stopping dead. Their joints are packed with dust, where a
+           wall's are open and dark, and they stop short of the wall, so the two never read as one thing */
+        vec3 s=stones(w*vec2(1.25,1.55)+ns(w*2.)*.25); float gap=s.y-s.x, jw=mix(.30,.085,sm);
+        if(s.z<sm*1.25&&gap>jw){ col=ramp(vec3(.30,.275,.235),vec3(.36,.33,.285),vec3(.41,.38,.325),vec3(.455,.42,.36),s.z*.4+n*.35+grain*.15); if(gap<jw+.045)col*=1.10; }
+        else if(s.z<sm*1.25&&gap>jw-.05)col*=.70;
+        if(pc>2.5&&pc<3.5){ /* galleries and the old diggings: pick strokes all one way in patches, and chippings underfoot */
+          vec2 pt=floor(w*.8+ns(w*1.1)*.5); float an=h1(pt)*3.14159, st=fract((w.x*cos(an)+w.y*sin(an))*6.), cr=ns(w*3.+pt*7.); if(st<.16&&cr>.48)col*=.76; else if(st<.28&&cr>.48)col*=1.08;
+          lump=.20+.40*side*ns(w*1.3+9.); }
+        if(pc>6.5){ /* the ordinary tunnels of floor 2: older and rougher than floor 1's. Dark earth, one worn line down the middle, loose stone at the sides */
+          col=mix(col,ramp(vec3(.165,.125,.09),vec3(.225,.172,.125),vec3(.285,.222,.165),vec3(.345,.275,.205),tone),.80);
+          float line=smoothstep(.40,.64,d+.22*(ns(w*1.6)-.5))*(1.-smoothstep(1.3,2.0,d)); col=mix(col,vec3(.45,.395,.31)*(.82+.3*n),.72*line);
+          vec3 k2=stones(w*3.4+31.); float loose=smoothstep(.60,.12,d+.2*ns(w*1.9)); if(k2.z<.62*loose+.015){ if(k2.x<.30)col=mix(vec3(.27,.23,.175),vec3(.47,.41,.325),k2.z*1.7)*(1.2-k2.x*1.3); else if(k2.x<.40)col*=.5; }
+          lump=.06+.22*side; }
+        else if(pc>5.5){ /* a path trodden pale down the middle of each way, offcuts left along both sides */
+          float path=smoothstep(.34,.52,d+.16*(ns(w*2.)-.5)); col=mix(col*.68,col*1.10+.02,path); lump=mix(.80,.02,path); }
+      }
+      vec3 q=stones(w*7.+3.); if(q.z>1.-lump){if(q.x<.24)col=mix(vec3(.34,.30,.24),vec3(.56,.50,.40),q.z*1.4-.4)*(1.15-q.x);else if(q.x<.33)col*=.6;}
     }
+    /* Ground made for one place. SP is where (x, y), what (1 a way down, 2 the wall of the Innocents, 3 the Rue d'Enfer plaque,
+       4 the gravediggers' own way, 5 the crypt) and which way it faces. The plaque's is the same all round it, on purpose: nothing
+       on the ground may give away the way behind the wall. Where the third gravedigger lies is not marked at all. */
+    for(int i=0;i<6;i++){ vec4 S=SP[i]; if(S.z<.5)continue; vec2 q=rot(w-S.xy,S.w); float R=length(q);
+      if(S.z<1.5){ /* a way down: a ring of cut stones round it, polished by everybody who has climbed in and out, and the ground worn pale about it */
+        if(R>2.3)continue; float wn=R+.35*(ns(w*2.2)-.5); col=mix(col,vec3(.47,.425,.345)*(.80+.3*n),.55*smoothstep(2.1,1.0,wn));
+        float an=atan(q.y,q.x)/6.28318*11.+h1(S.xy)*3., id=h1(vec2(floor(an),floor(S.x))); float e=min(fract(an),1.-fract(an))*R*.571; if(R<1.02+.05*id&&R>.40){ col=ramp(vec3(.36,.335,.285),vec3(.42,.39,.335),vec3(.48,.45,.39),vec3(.54,.51,.45),id*.45+n*.3+grain*.12+.15*smoothstep(1.,.6,R)); if(e<.022||R>.985+.05*id)col*=.45; else if(e<.05)col*=1.08; }
+      } else if(S.z<2.5){ /* the Innocents: square flags hollowed by two centuries of people standing there, soot and wax under the torches */
+        float ed=2.5-R+.5*(ns(w*2.)-.5); if(ed<0.||q.y<-1.2)continue; vec4 ly=lay(q,.98,1.98); vec2 f=ly.xy/.66; f.x+=.5*mod(floor(f.y),2.); vec2 u=floor(f)+floor(ly.w*97.), c=fract(f); float e=min(min(min(c.x,1.-c.x),min(c.y,1.-c.y)),ly.z/.66), id=h1(u+60.); if(ed<.5&&id>ed*2.)continue;
+        col=ramp(vec3(.29,.27,.235),vec3(.345,.325,.285),vec3(.40,.375,.33),vec3(.455,.43,.38),id*.35+n*.4+grain*.15); if(e<.035)col*=.50; else if(e<.075)col*=1.08;
+        float hol=length((q-vec2(0.,1.15))*vec2(.75,1.25)); if(e>=.035)col*=1.+.18*smoothstep(1.,.2,hol); if(hol>.86&&hol<.93&&ns(w*3.)>.4)col*=.82;
+        for(int k=0;k<2;k++){ vec2 t=q-vec2(k==0?-1.3:1.3,.25); col*=1.-.50*smoothstep(.75,.1,length(t)+.2*ns(w*5.)); vec3 wx=stones(w*9.+3.); if(length(t)<.62&&wx.z>.72&&wx.x<.27)col=vec3(.60,.53,.39)*(1.15-wx.x); }
+      } else if(S.z<3.5){ /* the plaque: small setts, trodden smooth where people have stopped to read it */
+        float ed=1.35-R+.4*(ns(w*2.6)-.5); if(ed<0.)continue; vec2 f=rot(q,.5)/.31; f.x+=.5*mod(floor(f.y),2.); vec2 u=floor(f),c=fract(f); float e=min(min(c.x,1.-c.x),min(c.y,1.-c.y)), id=h1(u+80.); if(ed<.45&&id>ed*2.2)continue;
+        col=ramp(vec3(.30,.27,.22),vec3(.365,.33,.275),vec3(.425,.39,.325),vec3(.48,.445,.375),id*.55+n*.3+grain*.12); col*=1.+.10*smoothstep(1.,.2,R); if(e<.11)col*=.50;
+      } else if(S.z<4.5){ /* the gravediggers' way: raw earth, the cuts of their spades, and the lime they put on the dead */
+        if(q.x<.95||q.x>38.||abs(q.y-3.75)>10.2)continue;
+        col=ramp(vec3(.135,.10,.072),vec3(.19,.142,.102),vec3(.245,.188,.137),vec3(.305,.238,.175),tone);
+        vec2 pt=floor(w*1.15+.5*ns(w*1.2)); vec2 c=rot(w,h1(pt+12.)*3.14159); float st=fract(c.x*4.2); vec2 bl=vec2(st,fract(c.y*3.1+.5*h1(vec2(floor(c.x*4.2),4.)))); if(h1(pt+6.)<.6&&bl.y<.8){ if(st<.13)col*=.55; else if(st<.26)col*=1.18; }
+        vec3 cl=stones(w*6.+2.); if(cl.z>.80-.25*side&&cl.x<.28)col=mix(vec3(.17,.125,.09),vec3(.31,.24,.175),cl.z)*(1.2-cl.x);
+        float li2=ns(w*.8+90.)*.7+ns(w*3.1+4.)*.3; if(li2>.66)col=mix(col,vec3(.60,.585,.535),(li2>.73?.50:.24)*(.6+.4*step(.4,grain))); /* lime */
+      } else { /* the crypt: black and white stone laid cornerwise, a plain border, a path worn round the coffin, dust in the corners */
+        if(abs(q.x)>3.9||abs(q.y)>3.2)continue; float bx=min(3.05-abs(q.x),2.35-abs(q.y)); float id,e,dark;
+        if(bx>0.){ vec2 f=rot(q,.785398)/.52, u=floor(f), c=fract(f); e=min(min(min(c.x,1.-c.x),min(c.y,1.-c.y))*.52,bx); id=h1(u+20.); dark=mod(u.x+u.y,2.); }
+        else { vec2 f=(abs(q.x)-3.05>abs(q.y)-2.35?q.yx:q.xy)/vec2(.86,1.); e=min(min(fract(f.x),1.-fract(f.x))*.86,-bx); id=h1(vec2(floor(f.x),9.)); dark=.35; }
+        vec3 pale=ramp(vec3(.43,.405,.35),vec3(.49,.465,.405),vec3(.545,.52,.46),vec3(.60,.575,.515),id*.4+n*.4+grain*.12), slate=ramp(vec3(.105,.105,.11),vec3(.135,.135,.14),vec3(.165,.165,.17),vec3(.20,.20,.20),id*.4+n*.4+grain*.15);
+        col=dark>.9?slate:dark>.1?mix(slate,pale,.42):pale; if(e<.016)col*=.45; if(h1(vec2(id,3.))<.20&&abs(fract(q.x*.9+q.y*.7+.25*ns(w*3.))-.5)<.012)col*=.5;
+        float rd=length(q*vec2(1.,.8)); float tr=smoothstep(.45,.0,abs(rd-1.45)); col*=1.+.14*tr; float du=smoothstep(.95,.1,d+.45*ns(w*1.5))*(1.-tr); col=mix(col,vec3(.40,.36,.295)*(.85+.3*n),.72*du); } }
     if(k>4.5&&k<5.5&&d<1.1){ /* what has come off the bone walls */
       vec2 u=floor(w*5.5); float a=h1(u)*3.14159; vec2 c=fract(w*5.5)-.5; c=vec2(c.x*cos(a)+c.y*sin(a),c.y*cos(a)-c.x*sin(a)); if(h1(u+9.)<.34*(1.1-d)){float e=max(abs(c.x)-.34,abs(c.y)-.075);e=min(e,length(abs(c)-vec2(.33,.05))-.10);if(e<0.)col=mix(vec3(.50,.43,.30),vec3(.72,.65,.49),h1(u+4.))*(.8+.3*grain);else if(e<.06)col*=.5;}
     }
@@ -99,17 +194,30 @@ void main(){
     /* water: lying in the low places, or over everything */
     float wet=ns(w*.42+70.)*.72+ns(w*1.5+11.)*.28;
     vec3 mud=vec3(.15,.115,.08)*(.75+.45*n);
-    if((floorK>.5&&floorK<1.5)||zn.y>.5){ col=mix(col,mud,.85); /* the dry islands in it are mud */ /* standing water over all of it (the flooded level, or a wet district): dark, a little of the floor under it, and the light lying on top in ripples */
-      float e=1.-smoothstep(.86,.89,wet)*step(.62,ns(w*.2)); col=mix(col,vec3(.045,.058,.058)+col*.07,e*smoothstep(.0,.10,d));
-      float rip=ns(w*vec2(6.,8.)+vec2(time*.25,time*.4))*.7+ns(w*vec2(17.,13.)-vec2(time*.5,time*.2))*.3; float crest=smoothstep(.62,.64,rip)-smoothstep(.65,.69,rip); spec=e*(crest*.5+.10*b+.3*l2*crest)*exp(-L0*.3); }
-    else if(wet>.60&&wet<=.70&&d>.12&&floorK<.5&&zn.w<1.5){ /* mud round the puddle: dark, and a dull shine */ float e=smoothstep(.60,.64,wet); col=mix(col,mud,e*.9); spec=e*step(.86,ns(w*11.))*.18*exp(-L0*.6); }
-    else if(wet>.70&&d>.12&&floorK<2.5){float e=smoothstep(.70,.725,wet);col=mix(col*.55,vec3(.085,.085,.078),e);float rip=ns(w*vec2(7.,9.)+vec2(0.,time*.35));spec=e*step(.80,rip)*.55*exp(-L0*.55);}
+    if((floorK>.5&&floorK<1.5)||zn.y>.5){ vec3 col0=col; col=mix(col,mud,.85); /* the dry islands in it are mud */ /* standing water over all of it (the flooded level, or a wet district): dark, a little of the floor under it, and the light lying on top in ripples */
+/* shallows with the ground showing, deeps with nothing showing, silt by the walls, and light lying in patches */
+      float dp=smoothstep(.40,.66,ns(w*.17+20.)*.7+ns(w*.6+3.)*.3)*smoothstep(.15,1.0,d), e=1.-smoothstep(.86,.89,wet)*step(.62,ns(w*.2));
+      vec3 bed=mix(col0,mud*1.5,.35+.5*smoothstep(.55,.1,d)); float bg=dot(bed,vec3(.3,.55,.15)); vec3 shal=mix(vec3(bg),bed,.45)*vec3(.27,.40,.41)+vec3(.0,.012,.016), deep=vec3(.014,.027,.032);
+      float step3=floor((dp+.18*(grain-.5))*4.+.5)/4.; col=mix(col,mix(shal,deep,step3),e*smoothstep(.0,.10,d));
+      float gust=smoothstep(.42,.70,ns(w*.55+vec2(time*.05,-time*.03)));
+      float rip=ns(w*vec2(3.2,7.)+vec2(time*.22,time*.35))*.75+ns(w*vec2(9.,15.)-vec2(time*.4,time*.2))*.25; float crest=smoothstep(.61,.63,rip)-smoothstep(.645,.67,rip);
+      float shore=step(.10,d)*step(d,.10+.05*ns(w*4.+time*.1));
+      spec=e*(crest*(.10+.90*gust)*(.42+.16*dp)+shore*.12+.06*b)*exp(-L0*.22); }
+    /* puddles and mud. WHERE they are is floorAt in core.js (wet over .60 is mud, over .70 water): change one, change both. Damp
+       ground darkens toward it, mud is dried and cracked outside and slick by the water, and the floor shows through the shallows */
+    else if(wet>.545&&d>.12&&floorK<2.5&&zn.y<.5){
+      float fr=wet+.030*(ns(w*4.3)-.5)+.016*(ns(w*12.)-.5), conc=step(1.5,zn.w)+step(1.5,floorK);
+      col*=1.-.30*smoothstep(.545,.625,fr); /* damp */
+      if(conc<.5&&fr>.61){ vec3 cr=stones(w*5.2+.4*ns(w*4.)); float dry=1.-smoothstep(.635,.665,fr); vec3 md=mud*mix(1.0,1.75,dry)*(.9+.2*cr.z*dry); if(dry>.35&&cr.y-cr.x<.085)md*=.50; else if(dry>.35&&cr.y-cr.x<.15)md*=1.13; col=mix(col,md,smoothstep(.61,.622,fr)); spec=(1.-dry)*step(.80,ns(w*9.))*.10*exp(-L0*.6); }
+      if(fr>.70){ float dp=floor((smoothstep(.70,.815,fr)+.16*(grain-.5))*4.+.5)/4.; float bg=dot(col,vec3(.3,.55,.15)); col=mix(mix(vec3(bg),col,.55)*vec3(.50,.55,.53),vec3(.030,.036,.036),dp);
+        float rip=ns(w*vec2(2.6,6.5)+vec2(time*.10,time*.22)); float cs=smoothstep(.60,.62,rip)-smoothstep(.635,.66,rip); spec=(cs*.34+.05*b+step(fr,.7055)*.16)*exp(-L0*.35); } }
     /* the foot of the wall is in its own shadow */
     col*=mix(.42,1.,smoothstep(.0,.30,d));
   } else {
     float k=kind(w-g*.16), ta=floor(atan(g.y,g.x)*8./3.14159+.5)*3.14159/8.; vec2 gn=vec2(cos(ta),sin(ta)), tn=vec2(-gn.y,gn.x);
     float u=dot(w,tn), z=in_; vec3 a,bb,c,e; float tone=n*.6+grain*.3; float edge=step(z,.045);
-    if(k>4.5&&k<5.5){ /* bones stacked: the knuckle ends of long bones in rows, and courses of skulls */
+    bool sooty=k>6.5&&k<7.5;
+    if((k>4.5&&k<5.5)||sooty){ /* bones stacked: the knuckle ends of long bones in rows, and courses of skulls */
       a=vec3(.085,.06,.04);bb=vec3(.36,.275,.17);c=vec3(.575,.475,.315);e=vec3(.74,.645,.465); float zz=z-.058;
       if(zz>=0.&&zz<.232){ /* a course of skulls, eight pixels to each, looking out */
         float uu=u/.232, id=h1(vec2(floor(uu),floor(ta*9.+w.x*.2))); vec2 f=vec2(floor(fract(uu)*8.),floor(zz/.029)); float x=abs(f.x-3.5), y=7.-f.y;
@@ -118,6 +226,9 @@ void main(){
         if(in_s>.5&&f.x>.5){ if(y>2.5&&y<4.5&&x>.9&&x<2.6)col=vec3(.045,.03,.022); else if(y>4.5&&y<5.5&&x<.9)col=vec3(.08,.05,.035); else if(y>6.5&&mod(f.x,2.)<.5)col=a*1.6; else if(y<.5||x>2.4)col*=.72; }
         if(id<.07)col=a;
       } else { float row=floor((zz+.58)/.087); vec2 q=vec2(u/.087+mod(row,2.)*.5,fract((zz+.58)/.087)); float id=h1(vec2(floor(q.x),row)); vec2 f=vec2(floor(fract(q.x)*3.),floor(q.y*3.)); col=f.x<.5||f.y<.5?a:ramp(bb,bb,c,e,.25+.55*id+.2*grain)*(f.x>1.5&&f.y<1.5?.78:1.); }
+      /* kind 7, patches of a bone wall: the same bones gone dark with lamp smoke. It was smooth and black with glints sliding
+         over it until 2026-12-20, and read as water (Ric: "walls looking like water"): only water and mud shine here. */
+      if(sooty)col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.45)*vec3(.60,.56,.52)*(.75+.4*n);
     } else if(k>3.5&&k<4.5){ /* built wall: cut blocks in courses, laid along the wall */
       float row=floor(z/.15), wid=.34+.16*h1(vec2(row,floor(ta*9.))), uu=u/wid+mod(row,2.)*.5+h1(vec2(row,3.))*.3; vec2 f=vec2(fract(uu)*wid,fract(z/.15)*.15); float id=h1(vec2(floor(uu),row));
       a=vec3(.23,.195,.15);bb=vec3(.40,.34,.26);c=vec3(.52,.45,.345);e=vec3(.62,.54,.42); col=ramp(bb*.85,bb,c,e,id*.55+n*.3+grain*.15);
@@ -129,8 +240,6 @@ void main(){
     } else if(k>5.5&&k<6.5){ /* concrete, poured against planks, the grain of the boards still in it */
       a=vec3(.17,.17,.165);bb=vec3(.31,.31,.30);c=vec3(.38,.38,.365);e=vec3(.44,.44,.42); col=ramp(bb*.9,bb,c,e,n*.55+grain*.3+.1*h1(vec2(floor(z/.11),floor(u/1.3))));
       if(fract(z/.11)<.14)col*=.78; if(fract(u/1.3)<.02)col*=.7; if(ns(w*1.1+5.)>.7)col*=vec3(.9,.86,.8);
-    } else if(k>6.5&&k<7.5){ /* something black and smooth, that the light slides on */
-      col=ramp(vec3(.02,.018,.024),vec3(.04,.036,.046),vec3(.06,.055,.07),vec3(.09,.085,.10),n*.5+grain*.3); spec=step(.82,ns(w*11.+vec2(look*.6,0.)))*.35*exp(-L0*.3);
     } else if(k>9.5&&k<10.5){ /* rock left standing and cut into a shape, smooth, with the chisel's lines */
       a=vec3(.24,.21,.16);bb=vec3(.42,.38,.30);c=vec3(.53,.48,.38);e=vec3(.63,.58,.47); col=ramp(bb*.9,bb,c,e,n*.5+grain*.3+.15); if(fract((u+z)*16.)<.18)col*=.9;
     } else if(k>10.5&&k<12.5){ /* something that was brought down here */
@@ -143,7 +252,7 @@ void main(){
       float bed=floor((z+.05*ns(vec2(u*2.,3.)))/.13), m=fract(u*5.5+h1(vec2(bed,7.))+z*3.2); a=vec3(.20,.165,.12);bb=vec3(.335,.285,.21);c=vec3(.45,.385,.285);e=vec3(.55,.48,.36); col=ramp(bb*.8,bb,c,e,h1(vec2(bed,floor(u*.8)))*.3+n*.5+grain*.2); if(m<.13)col*=.74;else if(m<.22)col*=1.14; if(fract((z+.05*ns(vec2(u*2.,3.)))/.13)<.17)col*=.66;
     }
     /* what people wrote on the wall, along the wall, the right way up from the tunnel */
-    bool paintable=k<9.5&&(k<4.5||k>5.5||boneTags>.5)&&!(k>7.5&&k<8.5);
+    bool paintable=k<9.5&&(k<4.5||(k>5.5&&!sooty)||boneTags>.5)&&!(k>7.5&&k<8.5);
     /* two layers, cut into different lengths, so writing lands over writing the way it does */
     /* how much this district paints its walls (ground.js, DISTRICTS): the nearest of the centres around him */
     float tz=zn.x, old=zn.z;
@@ -241,7 +350,9 @@ void main(){
       "LC",
       "LS",
       "DI",
-      "DJ"
+      "DJ",
+      "RM",
+      "SP"
     ];
     function build() {
       const p = gl.createProgram();
@@ -341,6 +452,60 @@ void main(){
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W0, W0, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d);
       }
       win = { level, ci, cj, x: i0 * cell, y: j0 * cell, v: l.version, mv: l.mv };
+    }
+    /* ---- the ground each place has of its own (Ric, 2026-12-20: "i want to improve the floor designs") ----
+       What kind of place a spot of floor 2 is goes to the shader in the fraction of its floor code: the kind in the first
+       decimal, then the angle its ways were dug at in sixteenths of a right angle, which laid flags follow. */
+    const KIND = {
+      tubes: 0.1,
+      canyons: 0.2,
+      braids: 0.2,
+      joints: 0.2,
+      galleries: 0.3,
+      clumps: 0.3,
+      raw: 0.3,
+      ossuary: 0.4,
+      cellars: 0.5,
+      hagues: 0.6,
+      lattice: 0.7,
+      wrong: 0.7
+    };
+    function grounds(l, level, x, y, floor) {
+      if (level !== 1 || floor || l.known(x, y)) return floor || 0;
+      const at = l.Q.district(x, y),
+        k = KIND[at.place];
+      return k ? k + Math.min(15, Math.round(at.ang / (Math.PI / 32))) * 0.005 : 0;
+    }
+    /* The places near him with ground made for them (`SP`), and floor 4's nearest rooms, which the rings are drawn round
+       (`RM`): worked out again when he has gone a metre. */
+    const SPOTS = new Float32Array(24),
+      ROOMS = new Float32Array(12);
+    let spotsAt = null;
+    function nearPlaces(l, level, x, y) {
+      if (spotsAt && spotsAt[0] === level && Math.hypot(x - spotsAt[1], y - spotsAt[2]) < 1) return;
+      spotsAt = [level, x, y];
+      SPOTS.fill(0);
+      ROOMS.fill(0);
+      const o = [],
+        far = q => Math.hypot(q[0] - x, q[1] - y);
+      for (const q of l.around(x, y, 18)) if (q.kind === "well") o.push([q.x, q.y, 1, 0]);
+      for (const f of l.Q.crown()) {
+        if (f.n === 0) o.push([f.x, f.y, 2, 0]);
+        else if (f.n === 1) o.push([f.x, f.y, 3, f.things[0].a]);
+        else if (f.n === 2) o.push([f.A.x, f.A.y, 4, Math.atan2(f.A.ny, f.A.nx)]);
+        else if (f.n === 3) o.push([f.x, f.y, 5, Math.atan2(f.B.ny, f.B.nx)]);
+      }
+      o.filter(q => far(q) < (q[2] === 4 ? 60 : 20)) // the gravediggers' way runs 39 m from its mouth
+        .sort((a, b) => far(a) - far(b))
+        .slice(0, 6)
+        .forEach((q, i) => SPOTS.set(q, i * 4));
+      if (level === 3)
+        l.Q.features(x - 16, y - 16, x + 16, y + 16)
+          .filter(f => f.kind === "room" || f.kind === "chapel")
+          .map(f => [f.x, f.y, f.r])
+          .sort((a, b) => far(a) - far(b))
+          .slice(0, 4)
+          .forEach((q, i) => ROOMS.set(q, i * 3));
     }
     const cam = { x: world.me.x, y: world.me.y };
     /* ---- batch 1 of the cast (mobs.js) ----  a pixel at a time on the game's grid, in a disc of radius r round x, y */
@@ -1508,11 +1673,16 @@ void main(){
           oy = Math.floor(p.y / 4) * 4 - 16;
         for (let j = 0; j < 8; j++)
           for (let i = 0; i < 8; i++) {
-            const z = world.block(l, ox + i * 4 + 2, oy + j * 4 + 2);
-            ZN.set([z.tg, z.wet, z.old, z.floor || 0], (j * 8 + i) * 4);
+            const zx = ox + i * 4 + 2,
+              zy = oy + j * 4 + 2,
+              z = world.block(l, zx, zy);
+            ZN.set([z.tg, z.wet, z.old, grounds(l, p.level, zx, zy, z.floor)], (j * 8 + i) * 4);
           }
         gl.uniform4fv(U.ZN, ZN);
         gl.uniform2f(U.ZO, ox, oy);
+        nearPlaces(l, p.level, p.x, p.y);
+        gl.uniform3fv(U.RM, ROOMS);
+        gl.uniform4fv(U.SP, SPOTS);
       }
       gl.uniform1f(U.boneTags, st.props === "wrong" ? 1 : 0);
       gl.uniform4f(U.TG, g1[0], g1[1], g2[0], g2[1]);

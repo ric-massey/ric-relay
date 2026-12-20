@@ -2367,13 +2367,20 @@
        (the same hash and noise, the same puddles, slabs and dry islands), so a print lands on what you can see. */
     const fr = v => v - Math.floor(v),
       m289 = v => v - 289 * Math.floor(v / 289);
+    /* The graphics card counts in 32-bit numbers, and this hash blows the smallest rounding up into a different answer, so
+       it is rounded at every step as the card rounds it (2026-12-20). In 64-bit numbers, until then, 95 values in 100 came
+       out different, and the puddles you waded in were not the puddles you saw. Take no `f32` out of it. */
+    const f32 = Math.fround,
+      HX = f32(123.34),
+      HY = f32(345.45),
+      HA = f32(34.345);
     function h1(x, y) {
-      let a = fr(m289(x) * 123.34),
-        b = fr(m289(y) * 345.45);
-      const d = a * (a + 34.345) + b * (b + 34.345);
-      a += d;
-      b += d;
-      return fr(a * b);
+      let a = f32(fr(f32(m289(x) * HX))),
+        b = f32(fr(f32(m289(y) * HY)));
+      const d = f32(f32(a * f32(a + HA)) + f32(b * f32(b + HA)));
+      a = f32(a + d);
+      b = f32(b + d);
+      return f32(fr(f32(a * b)));
     }
     function ns(x, y) {
       const i = Math.floor(x),
@@ -2389,6 +2396,26 @@
         lo = a + (b - a) * u;
       return lo + (c + (e - c) * u - lo) * v;
     }
+    /* Ground that is all one thing, whatever the slabs' noise says, since it is drawn so (2026-12-20, view2d.js): the
+       gravediggers' way, the wall of the Innocents, the plaque, and floor 2's bare rock, paved cellars and old earth tunnels. */
+    const LAID = {
+      canyons: "stone",
+      braids: "stone",
+      joints: "stone",
+      cellars: "stone",
+      lattice: "dust",
+      wrong: "dust"
+    };
+    function ground(l, place, x, y) {
+      for (const f of l.Q && l.Q.crown ? l.Q.crown() : []) {
+        if (f.n === 2) {
+          const u = (x - f.A.x) * f.A.nx + (y - f.A.y) * f.A.ny,
+            v = (y - f.A.y) * f.A.nx - (x - f.A.x) * f.A.ny;
+          if (u > 0.95 && u < 38 && Math.abs(v - 3.75) < 10.2) return "dust";
+        } else if (f.n < 2 && Math.hypot(x - f.x, y - f.y) < (f.n ? 1.1 : 2.2)) return "stone";
+      }
+      return LAID[place];
+    }
     function floorAt(l, x, y) {
       const z = zone(l, x, y),
         look = z.floor || l.style.look || 0,
@@ -2398,6 +2425,8 @@
       if (look < 2.5 && wet > 0.7 && d > 0.12) return "water";
       if (look === 2) return "stone"; // the war level's concrete
       if (look === 0 && wet > 0.6 && d > 0.12) return "mud"; // round every puddle
+      const laid = look === 0 && ground(l, z.place, x, y);
+      if (laid) return laid;
       if (look === 0 && ns(x * 0.31 + 40, y * 0.31 + 40) + ns(x * 0.9, y * 0.9) * 0.22 >= 0.64) return "stone"; // the quarrymen's slabs
       return "dust";
     }
@@ -2423,7 +2452,8 @@
         tg: D.tg,
         wet: floor ? 0 : flood || D.wet ? 1 : 0,
         old: set === "war" ? 0.92 : flood ? 0.05 : D.old || 0,
-        floor
+        floor,
+        place: at.place
       };
     }
     function items(level, x, y, r) {

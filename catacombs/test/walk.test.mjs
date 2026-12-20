@@ -602,7 +602,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     for (let k = 0; k < 150; k++) g.tick(1 / 60, { mx: Math.cos(ba), my: Math.sin(ba), look: ba });
     const P = g.prints.filter(f => f.level === 0), sides = new Set(P.map(f => f.side));
     ok(P.length >= 2 && sides.size === 2 && P.every(f => Math.abs(f.a - Math.atan2(Math.sin(ba), Math.cos(ba))) < .5), `walking leaves footprints, left and right, pointing the way he went (${P.length} in ${(150 / 60).toFixed(1)} s)`);
-    const n = g.prints.length; for (let k = 0; k < (g.RULES.prints + 20) * 10; k++) g.tick(1 / 10, {}); ok(n > 0 && g.prints.length === 0, `and after ${g.RULES.prints} s they are gone`);
+    const n = g.prints.length, life = Math.max(...g.prints.map(f => f.life || g.RULES.prints)); for (let k = 0; k < (life + 20) * 10; k++) g.tick(1 / 10, {}); ok(n > 0 && g.prints.length === 0, `and after ${life} s they are gone`);   // mud keeps one longer than dust
     const W2 = C.create(map, { calm: true }), q = W2.me, l3 = W2.levels[2], c3 = l3.crossings(250, 200, 300).find(c => l3.dist(c.x, c.y) > 1 && [0, 1, 2, 3].every(k => W2.zone(l3, c.x + Math.cos(k * 1.57) * 9, c.y + Math.sin(k * 1.57) * 9).wet)); q.level = 2; q.x = c3.x; q.y = c3.y; let b3 = 0, a3 = 0; for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, r = l3.ray(q.x, q.y, a, 8); if (r > b3) { b3 = r; a3 = a; } }
     for (let k = 0; k < 120; k++) W2.tick(1 / 60, { mx: Math.cos(a3), my: Math.sin(a3), look: a3 }); ok(W2.prints.length === 0, 'and none in standing water'); ok(W2.ripples.length > 0, `but each step there sends out a ripple (${W2.ripples.length} still spreading)`);
     // the floor decides: deep and lasting in mud, plain in dust, nothing from a dry boot on stone (Ric: "Like real life")
@@ -615,6 +615,18 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     ok(pm.length === 1 && pm[0].on === "mud" && pm[0].life > C.create(map).RULES.prints, `a step in mud leaves a deep print that lasts ${pm[0] && pm[0].life} s`);
     ok(ps.length === 0, 'a dry boot on bare stone leaves nothing');
     ok(pw.length === 1 && pw[0].life < 60, `a wet one leaves a damp mark that dries in ${pw[0] && pw[0].life} s`); }
+// the floor the rules say is the floor on the screen: read off a graphics card running view2d.js's own noise (2026-12-20).
+// In 64-bit numbers the hash gives other answers, and the puddles you waded in were not the ones you saw
+{ const w = C.create(map, { calm: true }), l = w.levels[0];
+  const SEEN = { water: [[57.52, 161.43], [45.94, 153.35], [152.29, 40.43], [142.41, 37.98], [146.03, 32.16], [236.77, 203.8]], mud: [[138.54, 42.83], [115.75, 186.59], [236.51, 203.68], [112.76, 179.35], [65.26, 129.62], [236.3, 197.58]],
+    stone: [[224.14, 197.52], [37.6, 157.51], [48.06, 159.64], [44.05, 159.81], [139.04, 50.32], [232.09, 210.33]], dust: [[35.5, 162.88], [111.92, 194.1], [139.18, 36.32], [219.4, 206.76], [231.95, 211.65], [115.24, 185.46]] };
+  const wrong = Object.entries(SEEN).flatMap(([k, at]) => at.filter(([x, y]) => w.floorAt(l, x, y) !== k).map(a => k + " " + a));
+  ok(!wrong.length, `the floor under you is the floor on the screen${wrong.length ? ": not " + wrong.join("; ") : " (24 spots off a graphics card)"}`);
+  const l2 = w.levels[1], A = l2.Q.crown().find(f => f.n === 2).A, at = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
+  ok([at(5.3, 0), at(26.5, 4)].every(([x, y]) => w.floorAt(l2, x, y) !== "stone") && w.floorAt(l, 234, 180.2) !== "dust", "the gravediggers' way is earth underfoot, and the wall of the Innocents is flagged");
+  const view = readFileSync(new URL("../draw/view2d.js", import.meta.url), "utf8"), kinds = view.slice(view.indexOf("const KIND = {"), view.indexOf("function grounds("));
+  const b = G.LEVELS[1].box, all = new Set(); for (let x = b[0]; x < b[2]; x += 24) for (let y = b[1]; y < b[3]; y += 24) all.add(l2.Q.district(x, y).place);
+  ok(all.size > 8 && [...all].every(k => kinds.includes(k + ":")), `every kind of place on floor 2 has a ground of its own (${all.size})`); }
 // heaps of bones across a tunnel: nobody walks through, anybody crawls (Ric, 2026-11-30)
 { const w = C.create(map, { calm: true }), p = w.me, L = 1, l = w.levels[L], Q = l.Q, b = G.LEVELS[L].box; let h = null, n = 0;
   for (let j = Math.floor(b[1] / Q.G) + 3; j < b[3] / Q.G; j++) for (let i = Math.floor(b[0] / Q.G) + 3; i < b[2] / Q.G; i++) { const H = Q.heaps(i, j); n += H.length; if (H.length && !h) h = H[0]; }
@@ -667,7 +679,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   ok(w.stow(p, "cells") && w.stow(p, "bone") === null, 'full, it still takes more of a kind it has a place for, and nothing new');
   w.use(p); ok(w.items(0, p.x, p.y, 2).some(t => t.what === "kit") && !p.bag.includes(kit), 'and with it full, a thing on the floor is left there'); }
 // chalk: a mark on the wall ahead, or the floor in front of him, in the mark he picked
-{ const w = C.create(map, { calm: true }), p = w.me, l = w.levels[1], c = l.crossings(150, 150, 60).find(c => l.dist(c.x, c.y) > 1.2 && Array.from({ length: 72 }, (_, k) => l.ray(c.x, c.y, k / 72 * 6.283, 3)).some(r => r >= 3)); p.level = 1; p.x = c.x; p.y = c.y;
+{ const w = C.create(map, { calm: true }), p = w.me, l = w.levels[1], c = l.crossings(150, 150, 60).find(c => l.dist(c.x, c.y) > 1.2 && Array.from({ length: 72 }, (_, k) => l.ray(c.x, c.y, k / 72 * 6.283, 3)).some(r => r >= 3) && w.floorAt(l, c.x, c.y) !== "water" && Array.from({ length: 72 }, (_, k) => k / 72 * 6.283).every(a => [.5, .9, 1.3].every(d => l.dist(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d) < 0 || w.floorAt(l, c.x + Math.cos(a) * d, c.y + Math.sin(a) * d) !== "water"))); p.level = 1; p.x = c.x; p.y = c.y;
   let near = 0, ba = 0, far = 0, fa = 0; for (let k = 0; k < 72; k++) { const a = k / 72 * 6.283, r = l.ray(p.x, p.y, a, 3); if (r < 1.1 && r > near) { near = r; ba = a; } if (r > far) { far = r; fa = a; } }
   p.look = fa; p.mark = "cross"; ok(w.chalk(p) === "floor" && w.marks.at(-1).kind === "cross", 'with nothing close ahead, chalk goes on the floor');
   if (near) { p.look = ba; ok(w.chalk(p) === "wall" && w.marks.at(-1).wall, `facing a wall ${near.toFixed(2)} m off, it goes on the wall`); }
