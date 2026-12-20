@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catacombs: when the browser is in the way</title>
+<!--
+  A mockup (Ric, 2026-12-20: "would a title screen warning only pop up if those things are disabled?", "i would put it at
+  the bottom a bit hid", "directions for specific browser for ideal settings ... when you click one it says something like
+  go to settings then this then turn on this").
+
+  The real title is behind, in a frame. Over it, bottom right, one dim line that shows ONLY when the page finds one of
+  three things it can actually find:
+    - drawing without the graphics card: WebGL refuses a context that would be slow (failIfMajorPerformanceCaveat), or
+      names a software renderer (SwiftShader, llvmpipe, Microsoft Basic Render);
+    - connections to other players blocked: no RTCPeerConnection, or one that gathers no way to reach it in 3 s;
+    - the server list not loading: the room service's fetch fails (a blocker, usually). Not tried here: from a local
+      server it always fails on CORS, so the mockup only shows it.
+  Battery saver and energy saver cannot be found from a page, so they get no line.
+
+  The line opens the directions: the browsers as words, yours chosen first, and the steps for the one picked. Words on
+  black like Settings (the menu's dash on the chosen one, the dimmest words #9c917e). Nothing here is in the game yet.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+:root{--ink:#e6dccb;--dim:#9c917e;--line:#3a352f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 "Jacques Francois",Georgia,serif;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+/* the mockup's own controls, not the game's */
+.mk{position:fixed;top:10px;right:10px;z-index:5;background:rgba(0,0,0,.82);padding:8px 12px;font:13px/1.6 ui-monospace,Consolas,monospace;color:#c9bfae;max-width:300px}
+.mk b{color:var(--ink);font-weight:normal}
+.mk button{all:unset;cursor:pointer;color:var(--dim);margin-right:8px}
+.mk button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
+.mk a{color:var(--dim)}
+
+/* the warning: bottom right, dim, one line until opened */
+.warn{position:fixed;right:22px;bottom:18px;z-index:4;max-width:min(420px,calc(100vw - 44px));text-align:right}
+.warn[hidden]{display:none}
+.line{all:unset;cursor:pointer;color:var(--dim);font-size:14px;line-height:1.4;background:#000;padding:4px 8px}
+.line span{border-bottom:1px dotted var(--dim)}
+.line:hover,.line:focus-visible{color:var(--ink)}
+.line:hover span,.line:focus-visible span{border-color:var(--ink)}
+.how{margin-top:10px;background:#000;padding:14px 16px 12px;text-align:left}
+.how[hidden]{display:none}
+.how h2{font:normal 17px/1.3 "Jacques Francois",Georgia,serif;margin:0 0 8px;color:var(--ink)}
+.brs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;padding:0;list-style:none}
+.brs button{all:unset;cursor:pointer;color:var(--dim);font-size:15px}
+.brs button:hover,.brs button:focus-visible{color:var(--ink)}
+.brs button[aria-pressed=true]{color:var(--ink)}
+.brs button[aria-pressed=true]::before{content:"– "}
+.steps{margin:0;color:var(--ink);font-size:15px}
+.steps p{margin:0 0 6px}
+.close{all:unset;cursor:pointer;color:var(--dim);font-size:14px;display:block;margin-top:8px;text-align:right}
+.close:hover,.close:focus-visible{color:var(--ink)}
+@media (max-width:560px){.warn{right:12px;bottom:56px}.mk{left:10px;right:10px;max-width:none}}
+</style></head>
+<body>
+<iframe src="../../../catacombs/index.html" title="The title screen as it is" tabindex="-1"></iframe>
+
+<div class="mk" aria-label="Mockup controls">
+  <b>Mockup.</b> Show: <span id="pick"></span><br>
+  This browser: <span id="found">checking…</span><br>
+  <a href="index.html">← the mockups</a>
+</div>
+
+<div class="warn" id="warn" hidden>
+  <button class="line" id="line" aria-expanded="false" aria-controls="how"><span id="say"></span></button>
+  <div class="how" id="how" hidden>
+    <h2>Directions for your browser</h2>
+    <ul class="brs" id="brs"></ul>
+    <div class="steps" id="steps" aria-live="polite"></div>
+    <button class="close" id="close">Put away</button>
+  </div>
+</div>
+
+<script>
+/* What each problem says on its one line, and the steps for it in each browser. Short: a player reads one line. */
+const PROBLEMS = {
+  gpu: {
+    say: "This browser isn't using the graphics card. How to fix it",
+    found: "drawing without the graphics card",
+    steps: {
+      Chrome: ["Open Settings, then System.", "Turn on “Use graphics acceleration when available”.", "Press Relaunch."],
+      Edge: ["Open Settings, then System and performance.", "Turn on “Use graphics acceleration when available”.", "Press Restart."],
+      Brave: ["Open Settings, then System.", "Turn on “Use graphics acceleration when available”.", "Press Relaunch."],
+      Opera: ["Open Settings, then Browser, then System.", "Turn on “Use hardware acceleration when available”.", "Close Opera and open it again."],
+      Firefox: ["Open Settings, then General, and scroll to Performance.", "Untick “Use recommended performance settings”.", "Tick “Use hardware acceleration when available”, then close Firefox and open it again."],
+      Safari: ["Safari always uses the graphics card.", "If it is still slow, turn off Low Power Mode and plug in the charger."]
+    }
+  },
+  rtc: {
+    say: "This browser is blocking other players. How to fix it",
+    found: "blocking connections to other players",
+    steps: {
+      Chrome: ["Click the puzzle piece by the address bar.", "Turn off anything that blocks WebRTC, like WebRTC Leak Prevent.", "In uBlock Origin's settings, untick “Prevent WebRTC from leaking local IP addresses”."],
+      Edge: ["Open Extensions from the menu.", "Turn off anything that blocks WebRTC, like WebRTC Leak Prevent.", "In uBlock Origin's settings, untick “Prevent WebRTC from leaking local IP addresses”."],
+      Brave: ["Open Settings, then Privacy and security.", "Set “WebRTC IP handling policy” to Default.", "Reload this page."],
+      Opera: ["Open Settings, then Privacy & security.", "Under WebRTC, choose “Default public and private interfaces”.", "Reload this page."],
+      Firefox: ["Type about:config in the address bar and accept the warning.", "Search for media.peerconnection.enabled.", "Set it to true, then reload this page."],
+      Safari: ["Open Safari, then Settings, then Extensions.", "Turn off any content blocker that blocks WebRTC.", "Reload this page."]
+    }
+  },
+  rooms: {
+    say: "The servers didn't load. How to fix it",
+    found: "the server list not loading",
+    steps: {
+      Chrome: ["Click your blocker's icon by the address bar.", "Turn it off for ricmassey.com.", "Reload this page."],
+      Edge: ["Click your blocker's icon by the address bar.", "Turn it off for ricmassey.com.", "Reload this page."],
+      Brave: ["Click the lion by the address bar.", "Turn Shields down for this site.", "The page reloads by itself."],
+      Opera: ["Click the shield at the end of the address bar.", "Turn off blocking for this site.", "Reload this page."],
+      Firefox: ["Click the shield to the left of the address.", "Turn off Enhanced Tracking Protection for this site.", "The page reloads by itself."],
+      Safari: ["Open Safari, then Settings for ricmassey.com.", "Untick “Enable content blockers”.", "Reload this page."]
+    }
+  }
+};
+const BROWSERS = ["Chrome", "Edge", "Firefox", "Safari", "Brave", "Opera"];
+
+/* which browser this is: Brave says so itself; Edge and Opera put their names in Chrome's string; Chrome's own string
+   says Safari too, so it is asked last */
+function whichBrowser() {
+  const u = navigator.userAgent;
+  if (navigator.brave) return "Brave";
+  if (/Edg\//.test(u)) return "Edge";
+  if (/OPR\//.test(u)) return "Opera";
+  if (/Firefox\//.test(u)) return "Firefox";
+  if (/Chrome\//.test(u)) return "Chrome";
+  if (/Safari\//.test(u)) return "Safari";
+  return "Chrome";
+}
+
+/* the two checks a page can make on its own */
+function noGraphicsCard() {
+  const c = document.createElement("canvas");
+  const gl = c.getContext("webgl", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return !!c.getContext("webgl"); // WebGL works, but only slowly
+  const d = gl.getExtension("WEBGL_debug_renderer_info"),
+    r = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : "";
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+}
+function playersBlocked() {
+  if (typeof RTCPeerConnection !== "function") return Promise.resolve(true);
+  return new Promise(done => {
+    let pc, got = false;
+    try { pc = new RTCPeerConnection(); } catch (e) { return done(true); }
+    pc.onicecandidate = e => { if (e.candidate) got = true; };
+    pc.createDataChannel("x");
+    pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => {});
+    setTimeout(() => { pc.close(); done(!got); }, 3000);
+  });
+}
+
+let showing = null, browser = whichBrowser();
+const $ = id => document.getElementById(id);
+function show(kind) {
+  showing = kind;
+  for (const b of $("pick").children) b.setAttribute("aria-pressed", b.dataset.k === (kind || "none"));
+  $("warn").hidden = !kind;
+  if (!kind) return;
+  $("say").textContent = PROBLEMS[kind].say;
+  steps();
+}
+function steps() {
+  const list = PROBLEMS[showing].steps[browser];
+  $("steps").innerHTML = list.map(s => `<p>${s}</p>`).join("");
+  for (const b of $("brs").querySelectorAll("button")) b.setAttribute("aria-pressed", b.textContent === browser);
+}
+$("pick").innerHTML = [["gpu", "graphics card"], ["rtc", "players blocked"], ["rooms", "no servers"], ["none", "nothing"]]
+  .map(([k, t]) => `<button data-k="${k}">${t}</button>`).join("");
+$("pick").onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k) show(k === "none" ? null : k); };
+/* yours first, then the rest in their usual order */
+$("brs").innerHTML = [browser, ...BROWSERS.filter(b => b !== browser)].map(b => `<li><button>${b}</button></li>`).join("");
+$("brs").onclick = e => { if (e.target.tagName === "BUTTON") { browser = e.target.textContent; steps(); } };
+$("line").onclick = () => { const open = $("how").hidden; $("how").hidden = !open; $("line").setAttribute("aria-expanded", open); };
+$("close").onclick = () => { $("how").hidden = true; $("line").setAttribute("aria-expanded", false); $("line").focus(); };
+
+/* run the real checks, and open on what this browser actually has (or on the graphics card line, to see it) */
+const gpu = noGraphicsCard();
+playersBlocked().then(rtc => {
+  const found = [gpu && "gpu", rtc && "rtc"].filter(Boolean);
+  $("found").textContent = browser + (found.length ? ", " + found.map(k => PROBLEMS[k].found).join(" and ") : ", nothing in the way");
+  show(found[0] || "gpu");
+});
+</script>
+</body></html>

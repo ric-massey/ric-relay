@@ -76,6 +76,9 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   boxes when you go over them can be removed", "the tape doesnt line up right"). The ring stays for keyboard and controller
   focus and the server picked, or they cannot see where they are. `tape` in `draw/scraps.js` reads the drawn edge; the two
   scrap mockups carry the same.
+- **Waiting on Ric: a line at the bottom of the title when the browser is in the way** (2026-12-20, Ric: "i would put it at
+  the bottom a bit hid"; `docs/mockups/catacombs/browser-warning.html`). Only for what a page can find: no graphics card,
+  players blocked, the server list not loading. It opens to directions for each browser, yours first. Not in the game yet.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,
   wherever they are; don't bring back "near the place" for them.
