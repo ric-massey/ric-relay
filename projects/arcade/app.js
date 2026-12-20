@@ -142,7 +142,10 @@
       if(isDaily()){dailyDate=new Date().toISOString().slice(0,10);if(s.day!==dailyDate){storage.remove('save:'+game.id);resetRun();return false;}}
       renderStats();
       if(action())renderAction(true);else render();
-      if(clocked()&&elapsed)hint('Welcome back. Your game was saved; the clock picks up on your next move.');
+      /* The clock carries on from where it stopped as soon as the game is back
+         on screen (Ric, 2026-12-20: closing and reopening Minesweeper paused the
+         timer until the next click, so a reopen was a free breather). */
+      if(clocked()&&elapsed&&!finished){beginClock();hint('Welcome back. Your game was saved, clock and all.');}
       updateMetric();refreshScores();return true;
     }catch{storage.remove('save:'+game.id);return false;}
   }
@@ -1483,17 +1486,21 @@
      soft drop, flick down to hard drop, tap to rotate. */
   function tetrisTouch(c){
     let t=null;
-    c.addEventListener('pointerdown',e=>{if(!running||paused)return;t={x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,at:performance.now(),moved:false};c.setPointerCapture(e.pointerId);});
-    c.addEventListener('pointermove',e=>{if(!t)return;const cell=c.getBoundingClientRect().width/10;while(e.clientX-t.ax>cell){actionMove(1,0);t.ax+=cell;t.moved=true;}while(t.ax-e.clientX>cell){actionMove(-1,0);t.ax-=cell;t.moved=true;}while(e.clientY-t.ay>cell*1.4){softDrop();t.ay+=cell*1.4;t.moved=true;}});
-    c.addEventListener('pointerup',e=>{if(!t)return;const dt=performance.now()-t.at,dx=e.clientX-t.x,dy=e.clientY-t.y;if(dy>60&&dt<280&&Math.abs(dx)<dy)hardDrop();else if(!t.moved&&Math.hypot(dx,dy)<10)rotate();t=null;});
+    c.addEventListener('pointerdown',e=>{if(!running||paused)return;t={piece:pieceNo,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,at:performance.now(),moved:false};c.setPointerCapture(e.pointerId);});
+    c.addEventListener('pointermove',e=>{if(!t||t.piece!==pieceNo)return;const cell=c.getBoundingClientRect().width/10;while(e.clientX-t.ax>cell){actionMove(1,0);t.ax+=cell;t.moved=true;}while(t.ax-e.clientX>cell){actionMove(-1,0);t.ax-=cell;t.moved=true;}while(e.clientY-t.ay>cell*1.4&&t.piece===pieceNo){softDrop();t.ay+=cell*1.4;t.moved=true;}});
+    c.addEventListener('pointerup',e=>{if(!t)return;if(t.piece!==pieceNo){t=null;return;}const dt=performance.now()-t.at,dx=e.clientX-t.x,dy=e.clientY-t.y;if(dy>60&&dt<280&&Math.abs(dx)<dy)hardDrop();else if(!t.moved&&Math.hypot(dx,dy)<10)rotate();t=null;});
   }
   /* A landed piece waits half a second before it locks; moving or turning it
      restarts the wait, up to 15 times, so it can't hover forever. */
+  /* pieceNo counts pieces: a phone gesture belongs to the piece it started on
+     (Ric, 2026-12-20: pieces could disappear). A drag that landed one piece
+     used to carry on into the next and flick it down before it was seen. */
+  let pieceNo=0;
   function nudgeLock(){if(lockAt!==null&&lockResets<15){lockAt=performance.now();lockResets++;}}
-  function lockPiece(){const rows=E.Tetris.fullRows(s);E.Tetris.lock(s);if(game.id==='tetris')tetrisGoal();sfx(rows.length?'clear':'tap');lockAt=null;lockResets=0;if(rows.length&&!reduced())flash={rows,at:performance.now()};}
+  function lockPiece(){pieceNo++;const rows=E.Tetris.fullRows(s);E.Tetris.lock(s);if(game.id==='tetris')tetrisGoal();sfx(rows.length?'clear':'tap');lockAt=null;lockResets=0;if(rows.length&&!reduced())flash={rows,at:performance.now()};}
   function actionMove(x,y){if(!running&&!finished&&game.id==='snake'&&$('action-overlay'))beginAction();if(!running||paused||finished)return;if(game.id==='snake')E.Snake.turn(s,x,y);else if(E.Tetris.move(s,x,y))nudgeLock();drawAction();}
   function rotate(reverse=false){if(game.id!=='tetris'||!running||paused||finished)return;if(E.Tetris.rotate(s,reverse))nudgeLock();drawAction();}
-  function holdPiece(){if(game.id!=='tetris'||!running||paused||finished)return;if(E.Tetris.hold(s)){lockAt=null;lockResets=0;sfx('flip');}drawAction();actionEnd();}
+  function holdPiece(){if(game.id!=='tetris'||!running||paused||finished)return;if(E.Tetris.hold(s)){pieceNo++;lockAt=null;lockResets=0;sfx('flip');}drawAction();actionEnd();}
   function softDrop(){if(game.id!=='tetris'||!running||paused||finished)return;if(E.Tetris.move(s,0,1)){s.score++;lockAt=null;}else lockPiece();updateMetric();drawAction();actionEnd();}
   function hardDrop(){if(game.id!=='tetris'||!running||paused||finished)return;while(E.Tetris.move(s,0,1))s.score+=2;lockPiece();accumulator=0;updateMetric();drawAction();actionEnd();}
   function actionEnd(){if(!s.over||finished)return;

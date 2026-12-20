@@ -113,6 +113,9 @@ second); 4 plies was stronger but took up to a few seconds and froze the page.
 - [x] Play the same board again after a loss (not eligible for the board).
 - [x] Expert field, 99 mines: 30 × 16, standing upright (16 across) on a screen taller
       than it is wide. Board `mines-expert` (see the Worker note below).
+- [x] 2026-12-20, Ric: closing and reopening the page paused the timer. The clock
+      now carries on as soon as a saved game is back on screen, not at the next
+      click (same for Solitaire's and Sudoku's quiet clocks).
 
 ## Tetris
 
@@ -121,6 +124,9 @@ second); 4 plies was stronger but took up to a few seconds and froze the page.
 - [x] Half a second before a piece locks, so it can slide at the last moment.
 - [x] Flash when lines clear; your best score shown while playing.
 - [x] Phone: swipe to move/drop, tap to rotate.
+- [x] 2026-12-20, Ric: "you can make pieces disappear". On a phone, one drag down
+      landed a piece and then kept dragging and flicking the next ones, so pieces
+      dropped before they were seen. A gesture now belongs to the piece it began on.
 
 ## Snake
 
