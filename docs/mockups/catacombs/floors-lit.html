@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Catacombs: the floors, all at once</title>
+<!--
+  Ric, 2026-12-20: "is there a way to look at the floors all at once. not just with the guy with the flashlight?"
+  The game's own ground, rules and renderer, so it is always the ground that is in the game. floors-lit.js changes only the
+  light in view2d.js's shader: everything is lit the same and nothing is hidden. Nobody is drawn.
+-->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#e9dfc8;font:16px/1.4 "Jacques Francois",Georgia,serif}
+body{display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 18px 8px;display:flex;flex-wrap:wrap;gap:2px 22px;align-items:baseline}
+header a{color:#b3a891;text-decoration:none}header a:hover{color:#e9dfc8}
+h1{font-weight:400;font-size:22px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:0 18px}
+button{font:inherit;color:#b3a891;background:none;border:0;padding:7px 0;cursor:pointer;text-align:left}
+button:hover{color:#e9dfc8}nav button[aria-pressed=true]{color:#f3ead3;text-decoration:underline;text-underline-offset:5px}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #e9dfc8;outline-offset:2px}
+main{flex:1;min-height:0;position:relative}
+#sheet{position:absolute;inset:0;overflow:auto;padding:0 18px 24px}
+#sheet h2{font-weight:400;font-size:18px;margin:14px 0 6px;color:#a39783}
+#sheet div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:12px 4px}
+#sheet button{padding:0;color:#e9dfc8}
+#sheet canvas{display:block;width:100%;image-rendering:pixelated;background:#0c0a08;margin-bottom:3px}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+[hidden]{display:none!important}
+#what{margin:0;padding:8px 18px 11px;min-height:2.6em;color:#cfc4ab}
+@media (max-width:700px){header,#what,#sheet{padding-left:12px;padding-right:12px}#sheet div{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><a href="index.html">← The mockups</a><h1>The floors, all at once</h1>
+<nav id="tabs" aria-label="What to look at"></nav><a href="floors.html">Before and after →</a></header>
+<main><div id="sheet"></div><canvas id="map" tabindex="0" hidden></canvas></main>
+<p id="what" role="status"></p>
+<script src="../../../catacombs/map/map-data.js"></script>
+<script src="../../../catacombs/map/floors.js"></script>
+<script src="../../../catacombs/rules/dmath.js"></script>
+<script src="../../../catacombs/rules/ground.js"></script>
+<script src="../../../catacombs/rules/mobs.js"></script>
+<script src="../../../catacombs/rules/crown.js"></script>
+<script src="../../../catacombs/rules/core.js"></script>
+<script src="../../../catacombs/draw/things2d.js"></script>
+<script src="../../../catacombs/draw/person2d.js"></script>
+<script src="../../../catacombs/draw/graffiti.js"></script>
+<script src="../../../catacombs/draw/view2d.js"></script>
+<script src="floor-places.js"></script>
+<script src="floors-lit.js"></script>
+</body></html>

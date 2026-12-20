@@ -30,7 +30,7 @@ figure canvas{position:absolute;left:0;top:0;image-rendering:pixelated;transform
 @media (max-width:700px){#two{grid-template-columns:1fr;grid-template-rows:1fr 1fr}header,#places,#what{padding-left:12px;padding-right:12px}#places{font-size:14px}button{padding:5px 0}}
 </style></head><body>
 <header><a href="index.html">← The mockups</a><h1>How the ground looks</h1>
-<button id="lamp" aria-pressed="true">Lit up</button><button id="torch" aria-pressed="false">Flashlight only</button></header>
+<button id="lamp" aria-pressed="true">Lit up</button><button id="torch" aria-pressed="false">Flashlight only</button> <a href="floors-lit.html">See the floors all at once →</a></header>
 <nav id="places" aria-label="Places"></nav>
 <div id="two"><figure id="a"><figcaption>Before</figcaption></figure><figure id="b"><figcaption>In the game</figcaption></figure></div>
 <p id="what" role="status"></p>
@@ -44,5 +44,6 @@ figure canvas{position:absolute;left:0;top:0;image-rendering:pixelated;transform
 <script src="../../../catacombs/draw/person2d.js"></script>
 <script src="../../../catacombs/draw/graffiti.js"></script>
 <script src="../../../catacombs/draw/view2d.js"></script>
+<script src="floor-places.js"></script>
 <script src="floors.js"></script>
 </body></html>

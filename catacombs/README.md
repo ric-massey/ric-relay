@@ -552,6 +552,9 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   left to right"). The bunkers are cracked, rusted and drained; floor 4 has one set of rings to a room, and flattened bones
   and drag marks between. Ways down, the wall of the Innocents, the plaque, the gravediggers' way and the crypt have
   ground made for them (`SP` in `view2d.js`). Before and after are side by side in `docs/mockups/catacombs/floors.html`.
+  `docs/mockups/catacombs/floors-lit.html` shows every kind of ground at once, and each whole floor to drag and zoom, lit all over with
+  nobody there (Ric: "is there a way to look at the floors all at once"); floor 2 takes about a minute to fill in. The wall of
+  the Innocents is paved from wall to wall in line with the wall, and puddles shrink back from it (`dry` in `core.js`).
 - **The puddle you see is the puddle you step in** (fixed 2026-12-20). `floorAt` did the shader's hash in 64-bit numbers and a
   graphics card does it in 32, and the hash turns the smallest difference into another answer, so only about one spot in six
   of the water on the screen was water to the rules. It rounds as the card does now: 1,103 of 1,105 spots on floor 1 agree on

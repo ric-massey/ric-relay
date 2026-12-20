@@ -161,10 +161,15 @@ void main(){
       if(S.z<1.5){ /* a way down: a ring of cut stones round it, polished by everybody who has climbed in and out, and the ground worn pale about it */
         if(R>2.3)continue; float wn=R+.35*(ns(w*2.2)-.5); col=mix(col,vec3(.47,.425,.345)*(.80+.3*n),.55*smoothstep(2.1,1.0,wn));
         float an=atan(q.y,q.x)/6.28318*11.+h1(S.xy)*3., id=h1(vec2(floor(an),floor(S.x))); float e=min(fract(an),1.-fract(an))*R*.571; if(R<1.02+.05*id&&R>.40){ col=ramp(vec3(.36,.335,.285),vec3(.42,.39,.335),vec3(.48,.45,.39),vec3(.54,.51,.45),id*.45+n*.3+grain*.12+.15*smoothstep(1.,.6,R)); if(e<.022||R>.985+.05*id)col*=.45; else if(e<.05)col*=1.08; }
-      } else if(S.z<2.5){ /* the Innocents: square flags hollowed by two centuries of people standing there, soot and wax under the torches */
-        float ed=2.5-R+.5*(ns(w*2.)-.5); if(ed<0.||q.y<-1.2)continue; vec4 ly=lay(q,.98,1.98); vec2 f=ly.xy/.66; f.x+=.5*mod(floor(f.y),2.); vec2 u=floor(f)+floor(ly.w*97.), c=fract(f); float e=min(min(min(c.x,1.-c.x),min(c.y,1.-c.y)),ly.z/.66), id=h1(u+60.); if(ed<.5&&id>ed*2.)continue;
-        col=ramp(vec3(.29,.27,.235),vec3(.345,.325,.285),vec3(.40,.375,.33),vec3(.455,.43,.38),id*.35+n*.4+grain*.15); if(e<.035)col*=.50; else if(e<.075)col*=1.08;
-        float hol=length((q-vec2(0.,1.15))*vec2(.75,1.25)); if(e>=.035)col*=1.+.18*smoothstep(1.,.2,hol); if(hol>.86&&hol<.93&&ns(w*3.)>.4)col*=.82;
+      } else if(S.z<2.5){ /* the Innocents: square flags laid to the wall and from it to the wall across, closed at each end by a kerb; hollowed by
+        two centuries of people standing there, soot and wax under the torches (Ric, 2026-12-20: they were a skewed, ragged patch) */
+        float ex=2.97-abs(q.x); if(ex<0.||abs(q.y)>4.)continue; vec2 f; float e, id; bool kerb=ex<.27;
+        if(kerb){ f=vec2(q.y/.99+.25,0.); e=min(min(fract(f.x),1.-fract(f.x))*.99,min(ex,.27-ex)); id=h1(vec2(floor(f.x),sign(q.x)*3.+50.)); }
+        else { f=vec2(q.x/.6,q.y/.6+.35); f.x+=.5*mod(floor(f.y),2.); vec2 c=fract(f); e=min(min(min(c.x,1.-c.x),min(c.y,1.-c.y))*.6,ex-.27); id=h1(floor(f)+60.); }
+        col=ramp(vec3(.29,.27,.235),vec3(.345,.325,.285),vec3(.40,.375,.33),vec3(.455,.43,.38),id*.45+n*.35+grain*.12+(kerb?.12:0.)); if(e<.02)col*=.50; else if(e<.05)col*=1.08;
+        if(!kerb&&h1(vec2(id,8.))<.14&&abs(fract(f.x)-.5+(fract(f.y)-.5)*.6+.2*(ns(w*6.)-.5))<.03)col*=.6;
+        float hol=length((q-vec2(0.,1.15))*vec2(.75,1.25)); if(e>=.02)col*=1.+.18*smoothstep(1.2,.2,hol);
+        col=mix(col,vec3(.37,.315,.235)*(.8+.35*n),.6*smoothstep(.42,.05,d+.25*ns(w*3.))); /* dust along the foot of the walls */
         for(int k=0;k<2;k++){ vec2 t=q-vec2(k==0?-1.3:1.3,.25); col*=1.-.50*smoothstep(.75,.1,length(t)+.2*ns(w*5.)); vec3 wx=stones(w*9.+3.); if(length(t)<.62&&wx.z>.72&&wx.x<.27)col=vec3(.60,.53,.39)*(1.15-wx.x); }
       } else if(S.z<3.5){ /* the plaque: small setts, trodden smooth where people have stopped to read it */
         float ed=1.35-R+.4*(ns(w*2.6)-.5); if(ed<0.)continue; vec2 f=rot(q,.5)/.31; f.x+=.5*mod(floor(f.y),2.); vec2 u=floor(f),c=fract(f); float e=min(min(c.x,1.-c.x),min(c.y,1.-c.y)), id=h1(u+80.); if(ed<.45&&id>ed*2.2)continue;
@@ -193,6 +198,8 @@ void main(){
       if(xy.x>=0.&&xy.y>=0.&&xy.x<128.&&xy.y<128.){vec4 c=paint(xy+vec2(mod(idd,8.)*128.,512.+floor(idd/8.)*128.)); if(c.a>.5){float worn=ns(w*2.3+idd)*.55+grain*.25; vec3 pc=idd>7.5?recolour(c.rgb,fract(id)):c.rgb; if(worn<.62)col=mix(col,pc*(idd>6.5&&idd<7.5?1.:.92),idd>6.5&&idd<7.5?1.:.9);}}}
     /* water: lying in the low places, or over everything */
     float wet=ns(w*.42+70.)*.72+ns(w*1.5+11.)*.28;
+    /* no water on the paving at the Innocents, and puddles shrink back from its ends (dry in core.js: change both) */
+    for(int i=0;i<6;i++)if(SP[i].z>1.5&&SP[i].z<2.5&&abs(w.y-SP[i].y)<4.)wet-=.4*(1.-smoothstep(2.97,4.2,abs(w.x-SP[i].x)));
     vec3 mud=vec3(.15,.115,.08)*(.75+.45*n);
     if((floorK>.5&&floorK<1.5)||zn.y>.5){ vec3 col0=col; col=mix(col,mud,.85); /* the dry islands in it are mud */ /* standing water over all of it (the flooded level, or a wet district): dark, a little of the floor under it, and the light lying on top in ripples */
 /* shallows with the ground showing, deeps with nothing showing, silt by the walls, and light lying in patches */
