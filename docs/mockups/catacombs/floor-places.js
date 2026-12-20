@@ -1,4 +1,5 @@
-/* A spot standing on each kind of ground: name, level, x, y, look, what it is. Read by floors.html and floors-lit.html. */
+/* A spot standing on each kind of ground: name, level, x, y, look, what it is. Read by floors.html and floors-lit.html.
+   Also the lit shader, for floors-lit.html and floors-again.html. */
 "use strict";
 const PLACES = [
   ["Floor 1", [["The quarry", 0, 47.5, 159.1, 0, "Slabs break up and sink into the dust, and stop short of the walls. Mud dries and cracks round the puddles, and the floor shows through the shallows."],
@@ -19,3 +20,16 @@ const PLACES = [
     ["The crypt", 2, 124.6, 333.6, 0, "Black and white stone laid cornerwise, a path worn round the coffin, all of it showing up through the water."]]],
   ["Floor 4", [["A big room", 3, 293, 182, 0, "One set of rings to a room, round its own middle."], ["The workings", 3, 466.1, 322.9, 0, "Bones trodden flat into the dust, and drag marks that start and stop for no reason."]]]
 ];
+
+/* Only the light is changed in the game's shader. Each cut stops with an error if that code has moved. */
+function litUp(src) {
+  const cut = (from, to, put) => {
+    const i = src.indexOf(from), j = src.indexOf(to, i);
+    if (i < 0 || j < 0) throw new Error("floor-places.js: view2d.js's light is not where it was: " + from);
+    src = src.slice(0, i) + put + src.slice(j);
+  };
+  // no eye to see from, no beam, no shadows: as if seen from 2 m, straight ahead, under an even light
+  cut("  vec2 v=p-me; float L0=", "  float grain=", "  float L0=2., off=0., b=.8, t1=.56, pool=0., ob=0., l2=0., lit=.56; vec3 lc=vec3(0.);\n");
+  cut("dot(g,(me-p)/max(L0,.01));\n  }", "\n  }", ".6;");
+  return src;
+}

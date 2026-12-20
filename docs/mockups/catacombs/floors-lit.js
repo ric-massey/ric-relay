@@ -1,19 +1,6 @@
 /* Every floor of the Catacombs lit the same all over, with nobody in it, for floors-lit.html: a sheet of every kind of
    ground, and each whole floor as a map drawn a tile at a time by the game's own renderer. */
 "use strict";
-/* Only the light is changed in the game's shader. Each cut stops with an error if that code has moved. */
-function litUp(src) {
-  const cut = (from, to, put) => {
-    const i = src.indexOf(from), j = src.indexOf(to, i);
-    if (i < 0 || j < 0) throw new Error("floors-lit.js: view2d.js's light is not where it was: " + from);
-    src = src.slice(0, i) + put + src.slice(j);
-  };
-  // no eye to see from, no beam, no shadows: as if seen from 2 m, straight ahead, under an even light
-  cut("  vec2 v=p-me; float L0=", "  float grain=", "  float L0=2., off=0., b=.8, t1=.56, pool=0., ob=0., l2=0., lit=.56; vec3 lc=vec3(0.);\n");
-  cut("dot(g,(me-p)/max(L0,.01));\n  }", "\n  }", ".6;");
-  return src;
-}
-
 const $ = id => document.getElementById(id), G = CatacombsGround, MM = CatacombsPerson.metre;
 const T = Math.round(16 / MM), TM = T * MM; // a tile: about 16 m, a whole number of the game's pixels
 const world = Catacombs.create(CATACOMBS_MAP, { above: true, game: 777 }), p = world.me;

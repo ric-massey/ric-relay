@@ -553,7 +553,8 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   and drag marks between. Ways down, the wall of the Innocents, the plaque, the gravediggers' way and the crypt have
   ground made for them (`SP` in `view2d.js`). Before and after are side by side in `docs/mockups/catacombs/floors.html`.
   `docs/mockups/catacombs/floors-lit.html` shows every kind of ground at once, and each whole floor to drag and zoom, lit all over with
-  nobody there (Ric: "is there a way to look at the floors all at once"); floor 2 takes about a minute to fill in. The wall of
+  nobody there (Ric: "is there a way to look at the floors all at once"); floor 2 takes about a minute to fill in.
+  `docs/mockups/catacombs/floors-again.html` draws six of them again beside the game's; none of it is in the game. The wall of
   the Innocents and the plaque are paved from wall to wall in line with the wall, and puddles shrink back from both (`paved` and `dry` in
   `core.js`). The plaque's paving runs as far one way as the other, so it doesn't point to the way behind the wall.
 - **The puddle you see is the puddle you step in** (fixed 2026-12-20). `floorAt` did the shader's hash in 64-bit numbers and a
