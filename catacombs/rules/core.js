@@ -486,7 +486,8 @@
         hold: "torch",
         lit: true,
         dress: [0, 0, 0],
-        name: ""
+        name: "",
+        run: track()
       };
       restock(p);
       players.push(p);
@@ -560,6 +561,8 @@
     function goUp(p, how) {
       const t = held(p);
       if (t && t.lit) t.lit = false;
+      if (how === "gone" || how === "quit") ended(p, "left");
+      runOf(p).cut = true;
       Object.assign(p, { out: true, climb: 0, dead: 0, vx: 0, vy: 0, speed: 0, squeeze: false, busy: false, swap: 0 });
       if (how === "gone") p.gone = true;
       events.push({ type: "out", who: p.id, how });
@@ -668,6 +671,7 @@
           if (p.bag[i].what === "cells" && (k < 0 || cellCharge(p.bag[i]) > cellCharge(p.bag[k]))) k = i;
       if (k < 0) return "none";
       const set = p.bag.splice(k, 1)[0];
+      used(p, 0);
       const t = held(p);
       p.swapFor = t && t.what === "headlamp" ? t.id : null;
       p.swapIn = cellCharge(set);
@@ -685,6 +689,7 @@
       const b = p.bag[k];
       b.n--;
       if (b.n <= 0) p.bag.splice(k, 1);
+      used(p, 2);
       events.push({ type: "match", who: p.id });
       return true;
     }
@@ -760,6 +765,7 @@
         if (!match(p)) return "nomatch";
         putOut(p);
         t.lit = true;
+        lit1(p, t);
         p.use = t.id;
         events.push({ type: "lit", who: p.id, what: t.what });
         return "lit";
@@ -780,6 +786,7 @@
         if (t.what === "lantern" && t.oil <= 0.005) return "dry";
         if (!match(p)) return "nomatch";
         t.lit = true;
+        lit1(p, t);
         events.push({ type: "lit", who: p.id, what: t.what });
         return "lit";
       }
@@ -1036,7 +1043,84 @@
         spin: rnd() * 6.283
       });
       events.push({ type: "threw", who: p.id, what: t.what });
+      used(p, 4);
       return t.what;
+    }
+    /* ---- the way each of us went, and what we used up (2026-12-20) ----
+       Ric: "when its finnished everyone can see where everyone traveled. like a strava map almost lol. and with the
+       different colors", then "maybe even say how many batteries and candles you went through". Kept on the player
+       (`p.run`), so it is saved, sent to whoever joins and carried in a kept game like the rest of him. Nothing in the
+       rules reads it and nothing shows it until the crown is out (draw/crown.js `summary`, draw/route-map.js): down
+       there nothing remembers a tunnel for you.
+       `legs`: one per stretch on one floor, { L, p: [x, y, t, ...] }, x and y in tenths of a metre and t in whole
+       seconds, a point every RUN.gap metres walked, a straight run kept as its two ends. `n`: sets of batteries changed,
+       candles lit, matches struck, chalk marks made, things thrown. `m`: metres walked. `ink`: the order he first came
+       down in, which is his pencil on the map and never handed on. `ends`: where he died or left the server. */
+    const RUN = { gap: 3, bend: 0.4, still: 20, jump: 15, long: 40 };
+    function track() {
+      return { ink: null, legs: [], n: [0, 0, 0, 0, 0], m: 0, ends: [], deep: 0, cut: true, lx: 0, ly: 0 };
+    }
+    // a world saved before the record began has players without one
+    const runOf = p => p.run || (p.run = track());
+    const used = (p, k) => runOf(p).n[k]++;
+    /* a candle counts once, the first time it is lit, whoever lights it after; the red candle is not one of the candles */
+    function lit1(p, t) {
+      if (t.what !== "candle" || t.red || t.once) return;
+      t.once = true;
+      used(p, 1);
+    }
+    function trace(p) {
+      if (p.out || p.dead || p.found) return;
+      const r = runOf(p),
+        x = Math.round(p.x * 10),
+        y = Math.round(p.y * 10),
+        t = Math.round(time);
+      let g = r.legs[r.legs.length - 1];
+      const d = g && !r.cut && g.L === p.level ? Math.hypot(x - r.lx, y - r.ly) / 10 : Infinity;
+      if (d === Infinity || d > RUN.jump) {
+        if (r.ink == null) r.ink = players.filter(q => q.run && q.run.ink != null).length;
+        r.legs.push({ L: p.level, p: [x, y, t] });
+        r.cut = false;
+        r.deep = Math.max(r.deep, p.level);
+        r.lx = x;
+        r.ly = y;
+        return;
+      }
+      if (d < RUN.gap) return;
+      r.m += d;
+      r.lx = x;
+      r.ly = y;
+      const q = g.p,
+        n = q.length;
+      // he stood a while: the line waits where he stood until he set off again
+      if (t - q[n - 1] > RUN.still) {
+        q.push(q[n - 3], q[n - 2], Math.max(q[n - 1], t - Math.round(d / 1.4)), x, y, t);
+        return;
+      }
+      // a straight run is kept as its two ends: the last point goes if it is on the line from the one before to here
+      if (n >= 6 && (q[n - 6] !== q[n - 3] || q[n - 5] !== q[n - 2])) {
+        const ax = q[n - 6],
+          ay = q[n - 5],
+          bx = q[n - 3],
+          by = q[n - 2],
+          L = Math.hypot(x - ax, y - ay);
+        if (L > 0 && L / 10 <= RUN.long) {
+          const off = Math.abs((x - ax) * (ay - by) - (y - ay) * (ax - bx)) / L / 10;
+          if (off <= RUN.bend) {
+            q[n - 3] = x;
+            q[n - 2] = y;
+            q[n - 1] = t;
+            return;
+          }
+        }
+      }
+      q.push(x, y, t);
+    }
+    function ended(p, what) {
+      if (p.out) return;
+      const r = runOf(p);
+      r.ends.push({ what, L: p.level, x: Math.round(p.x * 10), y: Math.round(p.y * 10), t: Math.round(time) });
+      r.cut = true;
     }
     /* Where something thrown is at time t, and how high (0 to 1), for the picture. */
     const aloft = f => {
@@ -1140,6 +1224,7 @@
       });
       if (marks.length > 1500) marks.shift();
       events.push({ type: "chalked", who: p.id, wall });
+      used(p, 3);
       stick.used = (stick.used || 0) + 1;
       if (stick.used >= RULES.chalkMarks) {
         p.bag.splice(p.bag.indexOf(stick), 1);
@@ -1230,6 +1315,7 @@
           p.lost = true;
         }
         if (crown) crown.died(p);
+        ended(p, "died");
         fallen.push(p);
         p.swing = 0;
         p.dead = RULES.dead;
@@ -3093,6 +3179,7 @@
       for (let i = prints.length; i--;) if (time - prints[i].t > prints[i].life) prints.splice(i, 1);
       while (ripples.length && time - ripples[0].t > RULES.ripple) ripples.shift();
       players.forEach((p, i) => one(p, dt, all[i]));
+      for (const p of players) trace(p);
       for (let i = flying.length; i--;) if (time - flying[i].t0 >= flying[i].dur) land(flying.splice(i, 1)[0]);
       // a candle or the lantern put down goes on burning where it lies; a candle burnt down is gone
       for (let i = dropped.length; i--;) {

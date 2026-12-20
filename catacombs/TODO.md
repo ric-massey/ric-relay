@@ -120,13 +120,13 @@ docs/ACCOUNTS.md, "Saved games"). Live once Ric runs `atlas/supabase/migrations/
   out, the run, and wearing it, set like the Cata Guide's pages and read by the flashlight as every paper is (Ric: "the
   page also should look more like the other page assets in the game"). Closing it ends the game for everybody. Every way on and choice is a paper scrap
   (`draw/scraps.js`), not a button (Ric: "the button style is phasing out"). Mockup: `docs/mockups/catacombs/complete.html` (change it first, then the game).
-- [ ] **The summary page** (Ric, 2026-12-20: "when its finnished everyone can see where everyone traveled. like a strava
+- [x] **The summary page** (built 2026-12-20, Ric: "we need to put this in the game now"; Ric, 2026-12-20: "when its finnished everyone can see where everyone traveled. like a strava
   map almost lol. and with the different colors", then "i want it to match the final pages ... it should be like a
   summary. maybe even say how many batteries and candles you went through"): mocked up in
   `docs/mockups/catacombs/complete.html`, "The summary", for Ric to look at: the last page, after the list, with the
   route map and what each of you used (batteries changed, candles lit, matches struck, chalk marks, things thrown). To
   build: note every player's place and floor every couple of metres and count those five as they happen, give each
-  player their pencil when they first come down (`INKS` in complete-map.js, twelve, then dashed), keep both in a
+  player their pencil when they first come down (`INKS` in draw/route-map.js, twelve, then dashed), keep both in a
   save, and hand them to late joiners and anybody reconnecting; "3 floors down" should then be counted, since somebody
   may have gone to floor 4.
 - [x] **Who earns the crown** (Ric: "when the crown leaves everyone gets rewarded ... we need to talk about ways to

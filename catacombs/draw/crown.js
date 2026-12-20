@@ -147,6 +147,10 @@
         }
     }
     function away() {
+      if (awMap) {
+        awMap.stop();
+        awMap = null;
+      }
       if (!open) return;
       const back = open === "reading";
       open = null;
@@ -993,8 +997,8 @@
       sheetCache = { key, c };
       return c;
     }
-    /* Out with the crown: three pages (Ric, 2026-12-10, docs/mockups/catacombs/complete.html: "the letter. then the
-       crown almost all by itself. and then the list of all the stuff"). Garnier's last letter; the crown on the dark, in
+    /* Out with the crown: four pages (Ric, 2026-12-10, docs/mockups/catacombs/complete.html: "the letter. then the
+       crown almost all by itself. and then the list of all the stuff"; the summary after it since 2026-12-20). Garnier's last letter; the crown on the dark, in
        the title's blackletter, with holy light turning behind it for anybody who earned it and never died; then the
        register, set like the Cata Guide's pages and read by your light: who was near which lock, who died, who left,
        the run, and for whoever earned it the crown on his own head, from above, facing your pointer. The ways on are
@@ -1070,10 +1074,7 @@
             `<p class="cr-gone"><s class="cr-who">${esc(A.name(i))}</s> was near ${esc(A.deeds(i).join(" · "))}, but left before it came out.</p>`
         )
         .join("");
-      const mins = Math.max(1, Math.round((won.at || 0) / 60)),
-        h = Math.floor(mins / 60),
-        dead = A.team.filter(i => A.fell[i] != null).length;
-      const run = `<p class="cr-time"><span>${h ? h + " h " : ""}${mins % 60} min under Paris</span> · <span>3 floors down</span> · <span>${dead} of ${A.team.length} died</span></p>`;
+      if (awPage >= 3) return summary(A, won);
       const signed = !!(H.signedIn && H.signedIn());
       const keep = signed
         ? ""
@@ -1087,11 +1088,72 @@
         "award cr-aw2",
         `<div class="cr-paper cr-reg" data-paper="letter" data-fresh="1" data-id="register"><p class="cr-rh"><span>É. Garnier</span><span>Received</span></p>
         <h2>The King's Crown</h2><p class="cr-sub">from the coffin marked <i>le Roi</i></p><i class="cr-rule" aria-hidden="true"></i>
-        <p class="cr-sec"><b>I</b>Those who brought it out</p><ul class="cr-list">${rows}</ul>${left}${run}${wear}<span class="cr-folio">1</span></div>
-        ${way("End the game", "awend", 127, "tbl")}<p class="cr-after">Back to the title, for everybody.</p>`,
+        <p class="cr-sec"><b>I</b>Those who brought it out</p><ul class="cr-list">${rows}</ul>${left}${wear}<span class="cr-folio">1</span></div>
+        ${way("Turn the page", "awnext", 131, "tb")}`,
         false
       );
       if (mine && !awSpin) awSpin = requestAnimationFrame(awLoop);
+    }
+    /* The summary, the register's second leaf and the last page (Ric, 2026-12-20: "when its finnished everyone can see
+       where everyone traveled. like a strava map almost lol. and with the different colors", then "i want it to match the
+       final pages ... it should be like a summary. maybe even say how many batteries and candles you went through";
+       mockup docs/mockups/catacombs/complete.html, "The summary"): where everybody went, on the carried maps, each in their
+       own pencil (draw/route-map.js); then what it took, and the run. All of it is the players' own record (core.js
+       `p.run`), read here and nowhere else. Everybody who came down is on it, those who left struck through. */
+    let awMap = null;
+    const HEADS = ["Batteries", "Candles", "Matches", "Chalk marks", "Thrown"],
+      ONE = ["set of batteries", "candle", "match", "chalk mark", "thing thrown"],
+      MANY = ["sets of batteries", "candles", "matches", "chalk marks", "things thrown"];
+    function summary(A, won) {
+      const P = W().players,
+        m = me(),
+        end = won.at || 0,
+        came = p => p && p.run && p.run.legs.length,
+        who = P.filter(p => p && (A.team.includes(p.id) || came(p))),
+        run = p => p.run || { n: [0, 0, 0, 0, 0], m: 0, legs: [], ends: [], deep: 0 },
+        km = p => (run(p).m / 1000).toFixed(1),
+        cell = (v, i) => `<td>${v}<span class="k"> ${v === 1 ? ONE[i] : MANY[i]}</span></td>`;
+      const rows = who
+        .map(
+          p =>
+            `<tr class="${p.id === m.id ? "me" : ""}${A.team.includes(p.id) ? "" : " gone"}"><td><span>${esc(A.name(p.id))}</span></td><td>${km(p)}<span class="k"> km</span></td>${run(p).n.map(cell).join("")}</tr>`
+        )
+        .join("");
+      const sum = i => who.reduce((a, p) => a + run(p).n[i], 0),
+        all = (who.reduce((a, p) => a + run(p).m, 0) / 1000).toFixed(1),
+        deep = 1 + who.reduce((a, p) => Math.max(a, run(p).deep), 0),
+        mins = Math.max(1, Math.round(end / 60)),
+        h = Math.floor(mins / 60),
+        dead = A.team.filter(i => A.fell[i] != null).length;
+      const time = `<p class="cr-time"><span>${h ? h + " h " : ""}${mins % 60} min under Paris</span> · <span>${deep} ${deep === 1 ? "floor" : "floors"} down</span> · <span>${dead} of ${A.team.length} died</span></p>`;
+      frame(
+        "award cr-aw3",
+        `<div class="cr-paper cr-reg cr-sum" data-paper="letter" data-fresh="1" data-id="summary"><p class="cr-rh"><span>É. Garnier</span><span>Received</span></p>
+        <h2>Under Paris</h2><p class="cr-sub">the way down, and what it took</p><i class="cr-rule" aria-hidden="true"></i>
+        <p class="cr-sec"><b>II</b>Where everybody went</p><div class="cr-routes"></div>
+        <p class="cr-sec cr-sec2"><b>III</b>What it took</p>
+        <table class="took"><thead><tr><th></th><th>Km walked</th>${HEADS.map(x => `<th>${x}</th>`).join("")}</tr></thead>
+        <tbody>${rows}</tbody><tfoot><tr><td>Altogether</td><td>${all}<span class="k"> km</span></td>${HEADS.map((x, i) => cell(sum(i), i)).join("")}</tr></tfoot></table>
+        ${time}<span class="cr-folio">2</span></div>
+        ${way("End the game", "awend", 127, "tbl")}<p class="cr-after">Back to the title, for everybody.</p>`,
+        false
+      );
+      const box = el.querySelector(".cr-routes"),
+        RM = root.CatacombsRouteMap,
+        F = root.CATACOMBS_FLOORS;
+      if (!box || !RM || !F) return;
+      const data = {
+        secs: end,
+        floors: RM.floorsOf(F),
+        people: who.filter(came).map(p => ({
+          name: A.name(p.id),
+          me: p.id === m.id,
+          ink: p.run.ink,
+          legs: p.run.legs,
+          ends: p.run.ends.map(e => ({ what: e.what, L: e.L, x: e.x / 10, y: e.y / 10, t: e.t }))
+        }))
+      };
+      awMap = RM.mount(box, { data, maps: "map/" });
     }
     /* him from above in the photograph, facing your pointer as on the page about you (Ric, 2026-12-10: "make it so the
        character follows the mouse to like the edit character screen"), his own colours and the crown on his head as
@@ -1187,6 +1249,10 @@
                 ? rednote(q)
                 : scrap();
     function paint() {
+      if (awMap) {
+        awMap.stop();
+        awMap = null;
+      }
       if (!open) return;
       const t = item;
       if (open === "reading") {

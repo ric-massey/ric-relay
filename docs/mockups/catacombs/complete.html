@@ -30,8 +30,8 @@
 
   The summary (Ric, 2026-12-20: "when its finnished everyone can see where everyone traveled. like a strava map almost lol.
   and with the different colors", then "i want it to match the final pages ... it should be like a summary. maybe even say
-  how many batteries and candles you went through"): a fourth page, the register's second leaf, after the list; it ends the game. NOT in the game yet. complete-map.js draws
-  it; complete-routes.js is five made-up journeys through the real tunnels (build-routes.mjs).
+  how many batteries and candles you went through"): a fourth page, the register's second leaf, after the list; it ends the game. In the game
+  since 2026-12-20 (draw/crown.js `summary`); catacombs/draw/route-map.js draws the map in both; complete-routes.js is five made-up journeys through the real tunnels (build-routes.mjs).
 -->
 <style>
 @font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
@@ -264,7 +264,7 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
 <script src="../../../catacombs/draw/person2d.js"></script>
 <script src="../../../catacombs/draw/scraps.js"></script>
 <script src="complete-routes.js"></script>
-<script src="complete-map.js"></script>
+<script src="../../../catacombs/draw/route-map.js"></script>
 <script>
 (function () {
   "use strict";
@@ -390,7 +390,7 @@ button.scrap:active{translate:1px 2px;scale:.99;--up:.55;transition-duration:.06
   function paint() {
     if (routes) { routes.stop(); routes = null; }
     desk.innerHTML = page === "letter" ? letter() : page === "crown" ? crown() : page === "map" ? map() : list();
-    if (page === "map") routes = CatacombsRouteMap.mount(document.getElementById("routes"), { me: TEAM.find(t => t.id === view).name });
+    if (page === "map") routes = CatacombsRouteMap.mount(document.getElementById("routes"), { data: self.CatacombsRoutes, maps: "../../../catacombs/map/", me: TEAM.find(t => t.id === view).name });
     for (const s of desk.querySelectorAll("[data-pic]")) { const c = CatacombsPapers.picture(s.dataset.pic); if (c) s.prepend(c); }
     requestAnimationFrame(() => { for (const s of desk.querySelectorAll(".sheet")) CatacombsAged.dress(s, s.dataset.k, CatacombsAged.hash("mock:" + page), .5); });
     for (const b of desk.querySelectorAll(".scrap")) CatacombsScraps.lay(b);

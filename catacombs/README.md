@@ -93,6 +93,7 @@ test/               the suites .github/checks.mjs runs
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/scraps.js` | the title's and the lobby's torn notebook scraps: the paper, its pencil ring and marks, and the shadows away from the light (2026-12-10) |
 | `draw/crown.js` | the crown's screens: the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
+| `draw/route-map.js` | the summary's map out with the crown: everybody's way on the carried maps, a pencil each, played back (2026-12-20); the mockup `complete.html` runs it too |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
 | `draw/notebook.js` | the notebook opened flat: your notes, every paper taped in, index tabs, the ribbon, the page turn |
 | `draw/guide.js` | the Cata Guide's monsters, opened flat like the notebook: a flash photograph of each (the game's own figures) and its printed entry, only those not switched off ("The Cata Guide, the monsters' half") |
@@ -1467,8 +1468,16 @@ friend's model the same frames. Then put it back on card 9 (load `table.json` in
 **Out with the crown (built 2026-12-11).** Three pages (`draw/crown.js` `award`, from
 `docs/mockups/catacombs/complete.html`): Garnier's last letter; the crown on the dark in the title's blackletter, holy
 light turning behind it for whoever earned it and never died; then the register, set like the Cata Guide's pages and
-read by your light: who was near which lock, who died where, who left, the run, and for whoever earned it, a photograph
-of his Cataphile from above with the crown on, facing your pointer. "End the game" leaves the server and goes to the
+read by your light: who was near which lock, who died where, who left, and for whoever earned it, a photograph
+of his Cataphile from above with the crown on, facing your pointer. Then the summary (2026-12-20, Ric: "like a strava
+map almost lol. and with the different colors", "how many batteries and candles you went through"; `summary`): the
+register's second leaf, everybody's way through the quarry on the carried maps in their own coloured pencil, played back
+over the run's time (`draw/route-map.js`, which the mockup runs too), then a table of what each used up (sets of
+batteries changed, candles lit, matches struck, chalk marks, things thrown, and km walked) and the run (time down, how
+many floors deep anybody went, who died). It is the players' own record, `p.run` in `rules/core.js`: a point every 3 m
+walked, straight runs kept as their two ends (about 30 KB a player for a long game), kept on the player so it is saved,
+sent to late joiners and carried in a kept game. Pencils are given in the order people first came down and never handed
+on. Nothing shows it before the crown is out. "End the game" leaves the server and goes to the
 title. The crown goes to whoever was within 40 m, on the same floor, of any one lock when it opened and is still on the
 server when it comes out (`rules/crown.js` `saw`, `test/earn.test.mjs`). It is worn from then on, the fourth number of
 `dress` (`draw/person2d.js` `worn`, the crown mockup's `drawnCrown`), shimmering if he never died that game, and kept in

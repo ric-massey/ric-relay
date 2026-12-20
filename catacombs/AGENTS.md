@@ -299,15 +299,19 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   PNG and bake again (`test/crown-art.test.mjs`). Worn on a head it is still `worn` (below).
 - **Garnier's last letter is Ric's, all of it** (`lastLetter`, 2026-12-10: "this thats it"): three lines and his thanks. The
   story is the first letter and the confession; don't add the king's history or a twist back, and no player-facing text names him.
-- **Out with the crown is three pages** (`award` in `draw/crown.js`, mockup `docs/mockups/catacombs/complete.html`:
-  change it first): the letter, the crown on the dark, the register. Their ways on are scraps; the last ends the game
+- **Out with the crown is four pages** (`award` in `draw/crown.js`, mockup `docs/mockups/catacombs/complete.html`:
+  change it first): the letter, the crown on the dark, the register, the summary. Their ways on are scraps; the last ends the game
   (`endGame`), and a server lost while it is up waits for it (`left`). **The crown is earned within 40 m, on the same
   floor, of any one lock when it opened, by whoever is still on the server when it comes out** (`saw` at each lock,
   `st.near`, `st.left`, `won.earned`; `test/earn.test.mjs`). 40 m is past the voices' 30 on purpose (Ric).
-- **A summary page is mocked up, not built** (Ric, 2026-12-20: "like a strava map almost lol. and with the different
-  colors", then "match the final pages ... like a summary ... how many batteries and candles you went through"): the
-  register's second leaf, after the list, in `complete.html`: everybody's way on the floor maps in their own ink
-  (`complete-map.js`, made-up journeys from `build-routes.mjs`), then what each used up. It ends the game. It shows only
+- **The summary is the last page** (Ric, 2026-12-20: "like a strava map almost lol. and with the different
+  colors", then "match the final pages ... like a summary ... how many batteries and candles you went through"; "we need
+  to put this in the game now", built the same day): the register's second leaf, after the list (`summary` in
+  `draw/crown.js`): everybody's way on the floor maps in their own ink (`draw/route-map.js`, **one file for the game and
+  the mockup**, whose journeys are made up by `build-routes.mjs`), then what each used up. It ends the game. **The record
+  is the player's own, `p.run` in core.js** (`trace`, `used`, `ended`; `test/summary.test.mjs`): kept on the player so it
+  is saved and sent with him, and **nothing in the rules reads it**. A new thing to count adds a sixth number to `n` and
+  a column in `HEADS`; never count with dice, never by the page. It shows only
   once the crown is out: no map memory while you play. Drawn in the game's own hand (Ric: "make sure the style matches"):
   the lines are the carried map's coloured pencil, the time is Settings' ten bars, the tools are the map's plain words.
   **Twelve pencils, in the order people came down, never handed on** (Ric: "more colors in case ... one leaves and
