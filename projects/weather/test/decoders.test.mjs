@@ -514,13 +514,15 @@ console.log('\nRULE  storm-relative velocity: each radial loses the storm motion
   ok(s.special[s.data[nBins + 1]] === 'rf', 'a range-folded gate stays range folded');
 }
 
-console.log('\nRULE  the NAM nest, the RAP and the National Blend: only fields their files carry');
+console.log('\nRULE  RRFS, the RAP and the National Blend: only fields their files carry; the retired NAM opens RRFS');
 {
   const ids = (src) => MM.FIELDS[src].map((f) => f.id);
-  ok(!ids('nam').includes('ltng') && !ids('nam').includes('snow') && ids('nam').includes('h500') && ids('nam').includes('uh'), 'the NAM: no lightning or snowfall (not in its files), the upper air, updraft helicity');
+  ok(!ids('rrfs').includes('ltng') && !ids('rrfs').includes('h500') && !ids('rrfs').includes('t850') && ids('rrfs').includes('uh') && ids('rrfs').includes('qpf1') && ids('rrfs').includes('snow'), 'RRFS: no lightning (its is the hour\'s maximum) or upper air (not in its 3 km file); updraft helicity, hourly rain, snowfall');
+  ok(!MM.SOURCES.nam && MM.RETIRED.nam === 'rrfs' && MM.SOURCES.rrfs.hoursFrom(['rrfs.20261212/12/rrfs.t12z.2dfld.3km.f003.ak.grib2.idx', 'rrfs.20261212/12/rrfs.t12z.2dfld.3km.f001.conus.grib2.idx', 'rrfs.20261212/12/rrfs.t12z.2dfld.3km.f000.conus.grib2.idx', 'rrfs.20261212/12/rrfs.t12z.2dfld.3km.subh.f002.conus.grib2.idx']).join() === '0,1', 'the NAM is gone and names RRFS; RRFS\'s hours come from its lower-48 files alone');
   ok(!ids('rap').includes('uh') && ids('rap').includes('qpf1') && ids('rap').includes('jet250'), 'the RAP: no updraft helicity, its hourly rain, the jet');
   ok(MM.FIELDS.nbm.every((f) => f.unit === 'pct' && f.pal === 'prob'), 'the Blend: every field a chance, drawn as one');
-  ok(MM.FIELDS.nam.find((f) => f.id === 'refc').parts.r({ name: 'REFC', level: 'entire atmosphere (considered as a single layer)', fcst: '6 hour fcst' }), 'the NAM reads reflectivity under its own level name');
+  ok(MM.FIELDS.rrfs.find((f) => f.id === 'refc').parts.r({ name: 'REFC', level: 'entire atmosphere (considered as a single layer)', fcst: '6 hour fcst' }), 'RRFS reads reflectivity under its own level name');
+  ok(MM.FIELDS.rrfs.find((f) => f.id === 'mslp').parts.p({ name: 'MSLET', level: 'mean sea level', fcst: '6 hour fcst' }), 'and pressure as its Eta reduction');
   const e = (line) => { const f = line.split(':'); return { name: f[0], level: f[1], fcst: f[2], line }; };
   const rain = MM.FIELDS.nbm.find((f) => f.id === 'p_rain6').parts.p;
   ok(rain(e('APCP:surface:18-24 hour acc fcst:prob >0.254:prob fcst 255/255')) && !rain(e('APCP:surface:12-24 hour acc fcst:prob >0.254:prob fcst 255/255')) && !rain(e('APCP:surface:23-24 hour acc fcst:prob >0.254:prob fcst 255/255')),

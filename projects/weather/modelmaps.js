@@ -45,9 +45,9 @@
     /* a time-lagged ensemble: the newest HRRR runs, each at the forecast hour
        that lands on the same moment — how SPC and WPC get probabilities out
        of a single deterministic model (the HRRR-TLE). HREF, the operational
-       convection-allowing ensemble, is not on AWS, and RRFS's bucket holds
-       only its retrospective runs (checked 2026-10-22); this is what the
-       open data can honestly give. Same files as HRRR. */
+       convection-allowing ensemble, was never on AWS and was retired on
+       3 November 2026; its successor, REFS, is (`noaa-rrfs-ops-pds`, its
+       `ensprod` folder), and is not drawn here yet. Same files as HRRR. */
     tle: {
       label: 'HRRR-TLE', long: 'Time-lagged HRRR ensemble — the last six HRRR runs valid at the same hour, each looked at within 40 km',
       bucket: 'https://noaa-hrrr-bdp-pds.s3.amazonaws.com', cycle: 1, lookBack: 4, minHours: 3, publishMin: 60, members: 6, radiusKm: 40,
@@ -174,13 +174,23 @@
       file: (run, fh, member = 'geavg') => `gefs.${ymd(run)}/${hh(run)}/atmos/pgrb2ap5/${member}.t${hh(run)}z.pgrb2a.0p50.f${pad(fh, 3)}`,
       hours: (have) => have.filter((h) => h > 0 && h % 6 === 0)
     },
-    /* the NAM's 3 km CONUS nest: the other storm-scale model forecasters
-       check the HRRR against, every 6 hours to 60 hours (2026-10-22) */
-    nam: {
-      label: 'NAM 3 km', long: 'NOAA NAM 3 km CONUS nest — every 6 hours, out to 60 hours',
-      bucket: 'https://noaa-nam-pds.s3.amazonaws.com', cycle: 6, lookBack: 4, minHours: 12, publishMin: 120,
-      prefix: (run) => `nam.${ymd(run)}/nam.t${hh(run)}z.conusnest.hiresf`,
-      file: (run, fh) => `nam.${ymd(run)}/nam.t${hh(run)}z.conusnest.hiresf${pad(fh)}.tm00.grib2`,
+    /* RRFS, the Rapid Refresh Forecast System (2026-12-12): NOAA's 3 km
+       model that took the NAM's place. NOAA retired the NAM, and with it
+       HREF, SREF and HiresW, on 3 November 2026 (Service Change Notice
+       26-47); RRFS v1 went in the same day (SCN 26-48), and its runs are on
+       AWS (`noaa-rrfs-ops-pds`, CORS open). On AWS its lower-48 3 km file
+       (`2dfld.3km.fNNN.conus`, the HRRR's own Lambert grid, complex packing)
+       comes every 3 hours: 00, 06, 12 and 18Z to 84 hours, 03, 09, 15 and
+       21Z to 18 (checked 2026-12-11/12; the hours between carry Hawaii and
+       Puerto Rico only). The same prefix lists Alaska's files, so the hours
+       are read from the conus ones alone. Old links and saved layouts that
+       name the NAM open this instead (`RETIRED`). */
+    rrfs: {
+      label: 'RRFS', long: 'NOAA RRFS — 3 km, lower 48, a new run every 3 hours (to 84 hours at 00, 06, 12 and 18Z; 18 hours between)',
+      bucket: 'https://noaa-rrfs-ops-pds.s3.amazonaws.com', cycle: 3, lookBack: 4, minHours: 3, publishMin: 125,
+      prefix: (run) => `rrfs.${ymd(run)}/${hh(run)}/rrfs.t${hh(run)}z.2dfld.3km.f`,
+      file: (run, fh) => `rrfs.${ymd(run)}/${hh(run)}/rrfs.t${hh(run)}z.2dfld.3km.f${pad(fh, 3)}.conus.grib2`,
+      hoursFrom: (keys) => [...new Set(keys.map((k) => /\.2dfld\.3km\.f(\d{3})\.conus\.grib2\.idx$/.exec(k)).filter(Boolean).map((m) => +m[1]))].sort((a, b) => a - b),
       hours: (have) => have
     },
     /* the RAP at 13 km, its native grid (the only RAP files that are not
@@ -515,17 +525,22 @@
       { id: 'pevpr', group: 'Ground and growing', label: 'Potential evaporation (how fast wet ground would dry, at this hour\'s rate)', unit: 'mmday', pal: 'pevap', parts: { e: at('PEVPR', 'surface') }, value: (p, i) => Math.max(0, p.e[i]) * 86400 / 2.45e6 }
     ]
   };
-  /* the NAM nest and the RAP carry most of the HRRR's fields under the same
+  /* RRFS and the RAP carry most of the HRRR's fields under the same
      names; where a name or level differs it is swapped, and what one does
-     not have (checked against each file's .idx, 2026-10-22) is left out
-     rather than shown failing. The upper-air maps are the GFS's. */
+     not have (checked against each file's .idx: the RAP 2026-10-22, RRFS
+     2026-12-12) is left out rather than shown failing. The RAP's upper-air
+     maps are the GFS's fields read from its own pressure levels. */
   const EA = 'entire atmosphere (considered as a single layer)';
-  const derive = (base, { drop = [], swap = {} }) => base.filter((f) => !drop.includes(f.id))
+  const derive = (base, { drop = [], swap = {}, upper = true }) => base.filter((f) => !drop.includes(f.id))
     .map((f) => (swap[f.id] ? { ...f, parts: { ...f.parts, ...swap[f.id] } } : f))
-    .concat(FIELDS.gfs.filter((f) => ['h500', 'jet250', 't850', 'w850', 'rh700', 'vv700', 'jet300'].includes(f.id)));
-  /* NAM: no lightning or snowfall fields, rain only in 3-hour pieces (left out) */
-  FIELDS.nam = derive(FIELDS.hrrr, { drop: ['ltng', 'snow', 'qpf', 'qpf1'],
-    swap: { refc: { r: at('REFC', EA) }, ptype: { r: at('REFC', EA) }, tops: { t: at('RETOP', EA) }, cloud: { c: at('TCDC', EA) }, mslp: { p: at('PRMSL', 'mean sea level') } } });
+    .concat(upper ? FIELDS.gfs.filter((f) => ['h500', 'jet250', 't850', 'w850', 'rh700', 'vv700', 'jet300'].includes(f.id)) : []);
+  /* RRFS: its 3 km lower-48 file has no pressure levels (those are in the
+     13 km North America file, a rotated grid read nowhere here), so no
+     upper air; its lightning is the hour's maximum, not the HRRR's moment,
+     so it is left out rather than drawn as the same thing. Pressure is NCEP's
+     Eta reduction (MSLET), as the NAM's PRMSL was its own. */
+  FIELDS.rrfs = derive(FIELDS.hrrr, { drop: ['ltng'], upper: false,
+    swap: { refc: { r: at('REFC', EA) }, ptype: { r: at('REFC', EA) }, tops: { t: at('RETOP', EA) }, cloud: { c: at('TCDC', EA) }, mslp: { p: at('MSLET', 'mean sea level') } } });
   /* RAP: no updraft helicity or lightning */
   FIELDS.rap = derive(FIELDS.hrrr, { drop: ['uh', 'ltng'], swap: { tops: { t: at('RETOP', EA) } } });
   FIELDS.nbm = NBM_FIELDS();
@@ -552,6 +567,8 @@
     ];
   }
 
+  /* a model NOAA has retired, and the one a link or saved layout naming it now opens */
+  const RETIRED = { nam: 'rrfs' };
   const field = (src, id) => (FIELDS[src] || []).find((f) => f.id === id) || null;
 
   /* ── the mesoanalysis's fields ──
@@ -1185,7 +1202,7 @@
      longest any of its runs took to reach `minHours` hours out, measured
      from the buckets' own LastModified over the two days before
      (2026-10-23/24): HRRR 54–58 min, its analysis hour 50–54, RAP 48–86,
-     the Blend 37–96, NAM 115–118, GFS 221–224, GEFS 251–254, AIFS 379,
+     the Blend 37–96, NAM 115–118 (RRFS 79–121, 2026-12-11/12), GFS 221–224, GEFS 251–254, AIFS 379,
      ECMWF 455 — each rounded up. The newest run Pro finds is late when it
      is older than a cycle plus that, plus an hour's slack (two for the
      6- and 12-hourly models, whose runs vary more): by then the next run
@@ -1591,7 +1608,7 @@
     return G.sample({ grid: layer.grid, values: layer.values }, lat, lon);
   }
 
-  const api = { setView, setCustom, palOf, CUSTOM, absVorticity, plusCoriolis, signature, SOURCES, FIELDS, PAL, UNIT, unitFor, field, resolve, serverIndex, serverFile, say, table, rgbAt, contours, earthWind, listKeys, hoursIn, latestRun, runsBack, runAt, RUN_DAYS, lateBy, analyses, idxFor, parseJsonIndex, load, build, valueAt, kucheraRatio, loadKuchera, difference, diffPal, DIFF_SPAN, within, smooth, loadTLE, loadEnsemble };
+  const api = { RETIRED, setView, setCustom, palOf, CUSTOM, absVorticity, plusCoriolis, signature, SOURCES, FIELDS, PAL, UNIT, unitFor, field, resolve, serverIndex, serverFile, say, table, rgbAt, contours, earthWind, listKeys, hoursIn, latestRun, runsBack, runAt, RUN_DAYS, lateBy, analyses, idxFor, parseJsonIndex, load, build, valueAt, kucheraRatio, loadKuchera, difference, diffPal, DIFF_SPAN, within, smooth, loadTLE, loadEnsemble };
   root.ModelMaps = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
