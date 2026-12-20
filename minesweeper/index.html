@@ -55,6 +55,8 @@ body{background:var(--desk);color:var(--ink);font-family:var(--body-font,system-
 #face-slot .mine-face:active{box-shadow:var(--face-pressed,var(--face-shadow,none))}
 .ms-field{padding:var(--field-pad,0);background:var(--field-frame,transparent);border:var(--field-border,0);box-shadow:var(--field-shadow,none);border-radius:var(--field-radius,0);position:relative;overflow:hidden}
 .ms-field .stage{min-height:0;padding:0;display:block}
+/* A reopened game waits behind this until Continue (app.js resumeCover). */
+.ms-field .resume-cover{background:var(--win);color:var(--win-ink,var(--ink));z-index:2}
 .ms-field .stage .board.mines{width:min(calc(100vw - 48px),var(--fit,460px),max(250px,calc(100svh - 300px)));gap:var(--gap,0);background:var(--grid-line,transparent);margin:0 auto}
 .ms-field .stage .board.mines.wide{width:min(calc(100vw - 48px),calc(var(--cols)*30px))!important}
 .ms-game .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px 4px 2px}

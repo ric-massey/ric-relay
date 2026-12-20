@@ -113,9 +113,11 @@ second); 4 plies was stronger but took up to a few seconds and froze the page.
 - [x] Play the same board again after a loss (not eligible for the board).
 - [x] Expert field, 99 mines: 30 × 16, standing upright (16 across) on a screen taller
       than it is wide. Board `mines-expert` (see the Worker note below).
-- [x] 2026-12-20, Ric: closing and reopening the page paused the timer. The clock
-      now carries on as soon as a saved game is back on screen, not at the next
-      click (same for Solitaire's and Sudoku's quiet clocks).
+- [x] 2026-12-20, Ric: closing and reopening the page paused the timer until the
+      next click, a free look at the field. Then: "it should hide the page untill you
+      click continue". A reopened field now sits behind a Welcome back / Continue
+      cover, and the clock starts when you press Continue. (Solitaire's and Sudoku's
+      quiet clocks just carry on when the game is reopened.)
 
 ## Tetris
 

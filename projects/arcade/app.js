@@ -37,7 +37,7 @@
 
   // ---- state -------------------------------------------------------------
   let game=null, mode='', s=null, selected=null, history=[], keys=[], revision=0, clockStart=0, elapsed=0, clock=null, frame=null, running=false, paused=false, pending=null, eligible=true, finished=false, flagMode=false, notesMode=false, notes={}, dailyDate='', input='', promotion=null, cpuBusy=false, boardRefresh=0, lastFrame=0, accumulator=0;
-  let opts={}, lastMove=null, sanList=[], hintMove=null, moved=new Set(), flash=null, particles=[], lockAt=null, lockResets=0, ticker=null, autoTimer=null, revealRow=-1, revealUntil=0, shake=false, beforeReveal=null, face='idle', lastFinish=null, bestScore=0;
+  let opts={}, lastMove=null, sanList=[], hintMove=null, moved=new Set(), flash=null, particles=[], lockAt=null, lockResets=0, ticker=null, autoTimer=null, revealRow=-1, revealUntil=0, resumeCover=false, shake=false, beforeReveal=null, face='idle', lastFinish=null, bestScore=0;
 
   // ---- storage -----------------------------------------------------------
   const storage={get(k,fallback=null){try{const v=localStorage.getItem('classics:'+k);return v===null?fallback:JSON.parse(v);}catch{return fallback;}},set(k,v){try{localStorage.setItem('classics:'+k,JSON.stringify(v));return true;}catch{return false;}},remove(k){try{localStorage.removeItem('classics:'+k);}catch{}}};
@@ -142,10 +142,13 @@
       if(isDaily()){dailyDate=new Date().toISOString().slice(0,10);if(s.day!==dailyDate){storage.remove('save:'+game.id);resetRun();return false;}}
       renderStats();
       if(action())renderAction(true);else render();
-      /* The clock carries on from where it stopped as soon as the game is back
-         on screen (Ric, 2026-12-20: closing and reopening Minesweeper paused the
-         timer until the next click, so a reopen was a free breather). */
-      if(clocked()&&elapsed&&!finished){beginClock();hint('Welcome back. Your game was saved, clock and all.');}
+      /* A reopened game's clock carries on from where it stopped (Ric,
+         2026-12-20: reopening Minesweeper left the timer stopped until the next
+         click, so a reopen was a free look at the field). Minesweeper hides the
+         field until you press Continue, and the clock starts with it (Ric:
+         "it should hide the page untill you click continue"); Solitaire's and
+         Sudoku's quiet clocks just carry on. */
+      if(clocked()&&elapsed&&!finished){if(game.id==='minesweeper'){resumeCover=true;renderMines();}else{beginClock();hint('Welcome back. Your game was saved, clock and all.');}}
       updateMetric();refreshScores();return true;
     }catch{storage.remove('save:'+game.id);return false;}
   }
@@ -225,7 +228,7 @@
   }
   /* Main actions in one row; quieter toggles (timer, helpers) on a smaller second row. */
   function toolRow(main,minor=[]){tools.replaceChildren(...main);if(minor.length){tools.append(el('span','break'));for(const b of minor){b.classList.add('minor');tools.append(b);}}}
-  function resetRun(){cleanup();stage.replaceChildren();tools.replaceChildren();stage.className='stage';selected=null;history=[];keys=[];elapsed=0;finished=false;eligible=true;flagMode=false;notesMode=false;notes={};input='';promotion=null;lastMove=null;sanList=[];hintMove=null;moved=new Set();flash=null;particles=[];lockAt=null;lockResets=0;revealRow=-1;revealUntil=0;shake=false;beforeReveal=null;face='idle';lastFinish=null;brush=0;moveLog=[];reviewAt=null;arrows=[];chessEnd=null;drawOffer=null;resignArmed=0;facing='w';clearInterval(chessTick);hint('');$('pause').hidden=true;$('pause').textContent='Pause';status('');syncLevel();}
+  function resetRun(){resumeCover=false;cleanup();stage.replaceChildren();tools.replaceChildren();stage.className='stage';selected=null;history=[];keys=[];elapsed=0;finished=false;eligible=true;flagMode=false;notesMode=false;notes={};input='';promotion=null;lastMove=null;sanList=[];hintMove=null;moved=new Set();flash=null;particles=[];lockAt=null;lockResets=0;revealRow=-1;revealUntil=0;shake=false;beforeReveal=null;face='idle';lastFinish=null;brush=0;moveLog=[];reviewAt=null;arrows=[];chessEnd=null;drawOffer=null;resignArmed=0;facing='w';clearInterval(chessTick);hint('');$('pause').hidden=true;$('pause').textContent='Pause';status('');syncLevel();}
   function start(){
     resetRun();storage.remove('save:'+game.id);
     switch(game.id){
@@ -1286,6 +1289,7 @@
   const MINE_FACES={retro:['🙂','😮','😎','😵'],sonar:['◎','◉','✓','✕'],graph:[':)',':O','B)','X('],meadow:['🌼','🌸','🌻','🥀'],blueprint:['OK','··','✓','✗'],terminal:['[:)]','[:O]','[B)]','[X(]']};
   const faceFor=state=>{const set=MINE_FACES[look()]||MINE_FACES.retro;return set[{idle:0,press:1,win:2,lose:3}[state]];};
   let markMode=false;
+  function resumeMines(){resumeCover=false;beginClock();renderMines();hint('Welcome back. The clock is running.');}
   /* Custom size (Ric, 2026-11-21): kept with the options; at least one safe 3 × 3 opening. */
   function customSize(){const c=opts.custom||{},rows=Math.max(5,Math.min(30,+c.rows||10)),cols=Math.max(5,Math.min(30,+c.cols||10));return{rows,cols,mines:Math.max(1,Math.min(rows*cols-9,+c.mines||15))};}
   function customForm(){
@@ -1320,6 +1324,7 @@
     if(finished&&!s.won)bits.push(button('Same board again',()=>{const again=E.Mines.replay(s);resetRun();face='idle';s=again;eligible=false;renderMines();updateMetric();hint('Same mines as last time. This one stays off the board.');}));
     tools.replaceChildren(...bits);
     if(mode==='custom')tools.append(customForm());
+    if(resumeCover&&!finished){b.inert=true;const cover=el('div','start-overlay resume-cover');cover.id='resume-cover';cover.append(el('strong','overlay-title','Welcome back'),button('Continue',resumeMines,'overlay-play'),el('p','overlay-keys','Your field is saved. The clock starts again when you continue.'));stage.append(cover);status('Saved game · paused');hint('');moved=new Set();return;}
     if(!finished)status((s.mines-s.flags.filter(Boolean).length)+' mines left'+(!eligible?' · practice':mode==='custom'?' · custom':''));
     hint(flagMode?'Tap a covered square to place or remove a flag.':markMode?'Tap a covered square to place or remove a question mark.':'Tap to reveal. Right-click, press and hold, or Flag mode to flag a mine. ? mode or Shift+right-click for a question mark.');moved=new Set();persist();
   }
