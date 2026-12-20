@@ -320,12 +320,21 @@ void main(){
       win = null;
     const fb = new Uint8Array(W0 * W0),
       kb = new Uint8Array(W0 * W0);
+    /* The shader is compiled off the page's thread where the browser can (2026-12-20). Asking COMPILE_STATUS straight
+       after compileShader makes the page wait for the driver, and the floor shader doubled that day (17 KB to 34 KB of
+       loops): on Windows, where ANGLE hands it to Direct3D's compiler, the title froze on load on some PCs. So `build`
+       only starts it, `ready()` asks the driver without waiting (KHR_parallel_shader_compile), and the rest of the set-up
+       (`finish`) runs once it says done, or at the first `draw` on a browser without the extension. */
+    const par = gl.getExtension("KHR_parallel_shader_compile");
+    let pending = null;
     const sh = (t, s) => {
       const o = gl.createShader(t);
       gl.shaderSource(o, s);
       gl.compileShader(o);
-      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o));
       return o;
+    };
+    const check = o => {
+      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o));
     };
     const tex = f => {
       const t = gl.createTexture();
@@ -367,10 +376,29 @@ void main(){
       "SP"
     ];
     function build() {
-      const p = gl.createProgram();
-      gl.attachShader(p, sh(gl.VERTEX_SHADER, VS));
-      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
+      const p = gl.createProgram(),
+        v = sh(gl.VERTEX_SHADER, VS),
+        f = sh(gl.FRAGMENT_SHADER, FS);
+      gl.attachShader(p, v);
+      gl.attachShader(p, f);
       gl.linkProgram(p);
+      pending = { p, v, f };
+    }
+    // true once the program can be used without the page waiting for it
+    function ready() {
+      if (!pending) return true;
+      if (par && !gl.isContextLost() && !gl.getProgramParameter(pending.p, par.COMPLETION_STATUS_KHR)) return false;
+      finish();
+      return true;
+    }
+    function finish() {
+      const { p, v, f } = pending;
+      pending = null;
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+        check(v);
+        check(f);
+        throw new Error(gl.getProgramInfoLog(p));
+      }
       gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -1560,6 +1588,7 @@ void main(){
       OB = new Float32Array(16);
     function draw(t, dt, p = world.me) {
       if (lost) return null;
+      if (pending) finish(); // a caller that did not wait for ready() waits here, as before
       const l = world.levels[p.level],
         R = world.RULES,
         s = set(),
@@ -2126,6 +2155,7 @@ void main(){
     }
     return {
       draw,
+      ready,
       cam,
       splash,
       clearBlood,

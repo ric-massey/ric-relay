@@ -136,6 +136,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   (`RES`, `SEAT`, `copies`). README, "Floors 2 and 4 made again".
 - **Five ways down to floor 2, seven to floor 3, three to floor 4** (Ric, 2026-12-10; `KEEP_DOWNS`, `MID_WAYS`, `LAST` in
   `ground.js`). Way number 1 by the sheet's west edge is gone and stays gone; the rest are spread as wide as they go.
+- **The page never waits for the shader to compile** (2026-12-20, the page froze on load on some PCs once the floor shader
+  doubled to 34 KB): `view2d.js` starts the compile and `ready()` asks about it with `KHR_parallel_shader_compile`; the loop
+  draws nothing until it is done. Never read `COMPILE_STATUS` or `LINK_STATUS` straight after compiling, and keep the shader's
+  loops few: Windows hands it to Direct3D's compiler, which is far slower on loops than a Mac.
 - **Only water and mud shine** (2026-12-20, Ric: "walls looking like water"): wall kind 7, the patches in bone walls on
   floors 2 and 4, is drawn as smoke-darkened bone in `view2d.js`. It was smooth black with sliding glints, which read as a pool.
 - **The floor on the screen is the floor in the rules** (2026-12-20): `floorAt` in `core.js` and the shader in `view2d.js` work

@@ -401,7 +401,8 @@ function frame(now) {
         world.players[i].y += dy;
       }
     try {
-      at = view.draw(clock, dt);
+      /* nothing drawn until the shader is built, so the page never waits on the driver (view2d.js `ready`) */
+      if (!view.ready || view.ready()) at = view.draw(clock, dt);
       windBar(world.me);
     } finally {
       if (ahead) for (const f in was) world.me[f] = was[f];

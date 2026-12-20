@@ -27,6 +27,9 @@ already had. Nothing about the game changed: the same code, in the same order.
 - **Order matters only at load.** A function is free to call one from a later file once the page is running (from a
   click, a key or a frame), but code that runs as a file loads can use only what earlier files made. Keep new
   set-up code in or after the file whose names it uses.
+- **The cave is not drawn until its shader is built** (`view.ready()` in `loop.js`, 2026-12-20): the compile runs off the
+  page's thread, so the title never waits on the graphics driver. A page that calls `view.draw` without asking waits at
+  that first draw, as every page did before.
 - **No WebGL stops the page in `world.js`**, as the old closure's `return` did: it throws, and every file after it
   starts with `if (!view) throw …`. A new file after `world.js` needs that line too.
 - **The tests read these files** through `test/page-source.mjs`: `pageScript()` joins them in `index.html`'s order and
