@@ -368,6 +368,8 @@ function frame(now) {
     $("talk").classList.toggle("on", voice.sending);
   }
   talkers();
+  // the cave is not drawn while you are up top or have the map open, but everybody below still walks on (rules/digger.js)
+  if ((world.me.out || papers.showing === "map") && self.catacombsDig) self.catacombsDig(world, world.me, []);
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) {
     view.hideTags();
     windBar(null);

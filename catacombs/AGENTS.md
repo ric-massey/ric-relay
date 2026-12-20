@@ -120,7 +120,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   left (`#talkers`); never show names below.
 - **The page's own memory is never acted or saved:** map pencil marks, which papers are unread (their tabs sticking out), the silent
   twins and the `?director` record (since the director went, it only ever reads "quiet"), per `world.game`.
-- **The ground is dug in a worker** (`rules/digger.js`). **Never ask the ground (`l.dist`) far from
+- **The ground is dug in a worker** (`rules/digger.js`), round every player, not only the one drawn: every copy steps them all. **Never ask the ground (`l.dist`) far from
   every player in a step, or across a whole floor to place anything.** Never let the world depend on
   which pieces happen to be dug: `put` only takes a piece identical to what `piece` makes. Nobody
   comes further than 70 m off (`COME`, `comes`). `test/meet.mjs` measures time to an encounter.

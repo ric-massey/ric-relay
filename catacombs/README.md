@@ -81,7 +81,7 @@ test/               the suites .github/checks.mjs runs
 | `account.js` | the site account, if you want one: settings kept on it, the fingerprint trail and the proofs, Garnier's word |
 | `tools/check-claims.mjs` | the prize checker, run by the `catacombs-claims` Action: replays proofs, writes prizes, clears old trails |
 | `rules/dmath.js` | sin, cos, atan2, exp, log, pow and hypot in + − × ÷ and √ only, so every device works a world out to the same bit; and `shuffle`. Every rules file starts `const Math = Dm.math` |
-| `rules/digger.js` | browser only: digs the ground in a worker, round you and round whoever is about to appear, so the game never stops to dig |
+| `rules/digger.js` | browser only: digs the ground in a worker, round every player and round whoever is about to appear, so the game does not stop to dig |
 | `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack, and floor 1 last (in the survey sheet's own box). **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
 | `map/floor-1.png` to `floor-4.png` | the carried maps, baked at 2580 × 1860 into compact indexed PNGs by `tools/build-map-images.py`: the tunnels, title and key; the rings and street names are the page's. Generated from `floors.js`; never edit by hand |
 | `map/names.js` | the street names on floors 1 and 2 and where each lies, placed by `tools/build-map-images.py` and drawn by the page (`marks` in `draw/papers.js`, 2026-12-14). Never edit by hand |
@@ -199,7 +199,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/guide.test.mjs` | the Cata Guide: a page for every line of GUIDE, none for a monster switched off (`off: true`), a photograph for every page with a line |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
-| `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes. About a minute |
+| `test/digger.test.mjs` | the ground dug in a worker (`rules/digger.js`) is, to the bit, the ground the game digs; a piece dug while a gate moved is dropped; nothing in the world changes; a player running about another floor does not stop your game; five in five places are each dug for, nearest first. About a minute |
 
 `test/page-source.mjs` is not a suite: it hands the tests above the page's files (`pageScript`, `pageText`) and `flat`, for a
 test that looks for a piece of code as text.
@@ -908,6 +908,13 @@ clock, the first 18 to 22 minutes after going down. Ric's answers, built the sam
   was dug ahead (going down a shaft you did not stand beside) still costs a second or two. `rules/digger.js` changes
   nothing in the world: a piece made there is the piece the game would make, and two copies of a world can have dug
   different pieces and still agree.
+  **Round every player, not only yours** (2026-12-19): every copy of a server steps all five, so the worker digs two pieces
+  out round each of them before anything further off, then the shafts they stand by, the seats near them, the cataphiles,
+  and the rest. Players in different places on a floor share about 250 pieces (`reach`), since a floor keeps 500: seven out
+  round all five would push each other's out for ever. Before, one friend running about floor 2 stopped your game 21 times
+  in 20 s, 1.3 s at the longest; now not once. It goes on while your map is open and while you are
+  still up top, when the cave is not drawn. The first arrival on a floor, when its residents are placed, still costs
+  about a second.
 - **What is left of the clock is a rest**: none of the four in the first 45 to 90 s after going down, nor 1.5 to 4
   minutes after a real scare. The wisp, the Borrowed and the red one were brought by each player's director from 2026-12-06
   (below, "HORROR-2"); since 2026-12-16 the Borrowed and the red one come by their floor and a fixed gap, and the

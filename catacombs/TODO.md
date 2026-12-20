@@ -253,6 +253,8 @@ fine"). Two things that looked like bugs are kept as they are (Ric: "the bugs yo
 says so: his pranks go on between his writing and drawing while your pack is open, and he is drawn as a stranger, not you
 with the wrong arm swing.
 
+- [x] **Multiplayer can hitch when players split up** (found 2026-12-07, fixed 2026-12-19, Ric: "Fix the bug instead"): every browser steps every player, but the worker dug ground only round the one on its own screen, so a friend on fresh ground stopped your game for each new piece: 21 stops in 20 s of him running about floor 2, the longest 1.3 s. It digs round everybody now, what is nearest each of them first, and round the cataphiles (`rules/digger.js`): none in the same run. What is left: the first time anybody reaches a floor its residents are placed, which still costs about a second.
+
 - [ ] **The Ankou is broken**: switched off (`MOBS.ankou.off`) on 2026-12-06 until he is fixed.
 
 Found and not fixed yet. Say where it happened (floor, single or multiplayer, phone or computer) and what you did

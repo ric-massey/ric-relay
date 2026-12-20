@@ -61,4 +61,37 @@ ok(world.save() === before, 'and nothing in the world changed');
   ok(Array.isArray(s) && s.length > 0 && s.every(e => e[0] === 1 && Math.hypot(e[1] - p.x, e[2] - p.y) < 260), `the rules name who may soon appear near him (${s.length})`);
   ok(world.save() === b2, 'and asking changes nothing');
 }
+{ // somebody else off on his own, running about floor 2 while you stand on floor 1 (2026-12-19, TODO Bugs, "Multiplayer can
+  // hitch when players split up"): his ground is dug in the worker too. Before, 21 freezes in 20 s, the longest 1.3 s.
+  const n0 = workers.length, w = page.Catacombs.create(map, { game: 41 }), dig = page.CatacombsDigger(map, page.Catacombs.RULES), wk = workers[n0];
+  wk.pump(); const me = w.join(), him = w.join(); w.goDown(me, w.entrances[0].id); w.goDown(him, w.entrances[0].id);
+  const l = w.levels[1], pts = w.mobs.ways(1).pts; let k = 40; const a = w.settle(l, ...pts[k]);
+  Object.assign(me, { climb: 0 }); Object.assign(him, { level: 1, x: a[0], y: a[1], climb: 0 });
+  let own = 0, worst = 0;
+  for (let f = 0; f < 60 * 22; f++) {   // the first five seconds he is landing: the floor is settled then, and that still costs
+    if (f > 300) {
+      const to = pts[k + 1], d = Math.hypot(to[0] - him.x, to[1] - him.y), go = 3.6 / 60;
+      if (d < go * 1.5) k++; else if (d < 12) { him.x += (to[0] - him.x) / d * go; him.y += (to[1] - him.y) / d * go; } else k--;
+    }
+    const b = l.made, t = performance.now(); w.tick(1 / 120, [{}, {}]); w.tick(1 / 120, [{}, {}]);
+    if (f > 300 && l.made > b) { own += l.made - b; worst = Math.max(worst, performance.now() - t); }
+    dig.frame(w, me, []); if (f % 6 === 0) wk.pump();   // ten pieces a second, as measured in a browser
+  }
+  ok(k > 45 && own === 0, `a player running about another floor does not stop your game to dig (${own} pieces dug in the steps${own ? ', the longest ' + Math.round(worst) + ' ms' : ''})`);
+}
+{ // the order, and five players in five places: a made-up world, so nothing is dug
+  const n0 = workers.length, dig = page.CatacombsDigger(map, page.Catacombs.RULES), wk = workers[n0]; wk.pump();
+  const lv = () => { const have = new Set(), S = 12; return { have, version: 0, shut: new Set(), around: () => [], put: () => false,
+    want(x, y, r) { const o = [], ci = Math.floor(x / S), cj = Math.floor(y / S); for (let q = 0; q <= r; q++) for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++)
+      if (Math.max(Math.abs(i), Math.abs(j)) === q && !have.has((ci + i) + ',' + (cj + j))) o.push([ci + i, cj + j]); return o; } }; };
+  const w = { levels: [lv(), lv()], players: [0, 1, 2, 3, 4].map(i => ({ id: i, level: 1, x: 6 + i * 600, y: 6 })) }, order = [];
+  w.players.push({ id: 5, level: 1, x: -900, y: 6, gone: true }, { id: 6, level: 0, x: -900, y: 6, out: true });
+  for (let n = 0; n < 2000; n++) { dig.frame(w, w.players[0], []); if (!wk.inbox.length) break;
+    for (const d of wk.inbox.splice(0)) { w.levels[d.L].have.add(d.ci + ',' + d.cj); order.push(Math.round(d.ci / 50)); wk.onmessage({ data: { L: d.L, ci: d.ci, cj: d.cj, v: 0 } }); } }
+  ok(new Set(order.slice(0, 5)).size === 5 && order[0] === 0, 'what is under everybody is dug first, the player drawn before the rest');
+  ok(order.slice(0, 125).every(i => i >= 0 && i < 5) && [0, 1, 2, 3, 4].every(i => order.slice(0, 125).filter(v => v === i).length === 25), 'then two pieces out round each of them, before anything further off');
+  ok(order.length === 245 && !order.includes(-1), `five in five places ask for ${order.length} pieces and stop, well under the 500 a floor keeps; nobody who has left is dug for`);
+  { const d2 = page.CatacombsDigger(map, page.Catacombs.RULES), w2 = workers[workers.length - 1]; w2.pump(); const v = { levels: [lv(), lv()], players: [{ id: 0, level: 0, x: 0, y: 0, out: true }, { id: 1, level: 1, x: 600, y: 6 }] };
+    d2.frame(v, v.players[0], []); ok(w2.inbox.length === 3 && w2.inbox.every(d => d.L === 1), 'while you are still up top, the ground is dug for whoever is below'); }
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
