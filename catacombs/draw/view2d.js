@@ -9,7 +9,7 @@
   const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const FS = `
 precision highp float;
-uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
+uniform float home, tiles; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
 uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
 uniform vec3 RM[4]; uniform vec4 SP[6]; uniform sampler2D field, kindT, art, things;
 const float FAR=4.;
@@ -70,7 +70,7 @@ void main(){
   float k0=lantern(L[0],LC.x,LS.x,p,g,wall,fl),k1=lantern(L[1],LC.y,LS.y,p,g,wall,fl),k2=lantern(L[2],LC.z,LS.z,p,g,wall,fl),k3=lantern(L[3],LC.w,LS.w,p,g,wall,fl);
   float ob=beam2(OB[0],OR.x,p,g,wall,fl)+beam2(OB[1],OR.y,p,g,wall,fl)+beam2(OB[2],OR.z,p,g,wall,fl)+beam2(OB[3],OR.w,p,g,wall,fl);
   float l2=k0+k1+k2+k3; vec3 lc=tint(LC.x)*k0+tint(LC.y)*k1+tint(LC.z)*k2+tint(LC.w)*k3;
-  float lit=(t1+pool+ob*sight+l2*1.25*sight)*eye*gain*shut;
+  float lit=(t1+pool+ob*sight+l2*1.25*sight+home*.80*max(1.-smoothstep(1.15,R.w,off),.55*step(L0,.9)))*eye*gain*shut;
   if(lit<.006){gl_FragColor=vec4(0,0,0,1);return;}
   /* the district, worked out only for a spot that can be seen (2026-12-20): asked before the eye, it cost every pixel
      near a wall four noises and a loop of 64, a fifth of the frame, for pixels that went on to be drawn black */
@@ -79,6 +79,17 @@ void main(){
   if(!wall){
     float k=kind(w-g*(d+.16)), side=smoothstep(.95,.05,d);
     float tone=n*.75+grain*.22;
+    if(home>.5){ /* the tutorial's house (draw/house.js) */
+      if(w.x<tiles){ /* oak boards, along the room, each its own length and colour */
+        float row=floor(w.y/.145), s=h1(vec2(row,3.)), len=1.5+.6*s, bx=(w.x+s*7.)/len, id=h1(vec2(floor(bx),row)); vec2 f=vec2(fract(bx)*len,fract(w.y/.145)*.145);
+        float gr=ns(vec2(w.x*3.+id*30.,w.y*52.))*.6+ns(vec2(w.x*11.,w.y*90.+id*9.))*.4;
+        col=ramp(vec3(.33,.205,.115),vec3(.43,.28,.165),vec3(.51,.345,.21),vec3(.58,.41,.26),id*.55+gr*.45); if(f.y<.028||f.x<.028)col*=.55; else if(f.y>.118)col*=.93;
+      } else { /* cement tiles, cream and brick, worn paler where people stand */
+        vec2 t=w/.32, i=floor(t), f=fract(t); float id=h1(i+9.), odd=mod(i.x+i.y,2.);
+        col=odd<.5?ramp(vec3(.55,.50,.41),vec3(.62,.57,.47),vec3(.67,.62,.52),vec3(.72,.67,.57),id*.6+n*.4):ramp(vec3(.36,.17,.12),vec3(.43,.21,.15),vec3(.48,.25,.18),vec3(.53,.29,.21),id*.6+n*.4);
+        if(min(f.x,f.y)<.09)col=vec3(.34,.31,.26); col*=.94+.10*ns(w*1.3);
+      }
+    } else
     if((floorK>1.5&&floorK<2.5)||zn.w>1.5){
       /* poured concrete, in bays, with a pale line painted along the foot of each wall to find the way out by */
       /* every bay on its own day; cracked, rusted, a drain in some, the line worn through */
@@ -208,7 +219,7 @@ void main(){
     /* no water on the paving at the Innocents and the plaque, and puddles shrink back from its ends (dry in core.js: change both) */
     for(int i=0;i<6;i++){ vec4 S=SP[i]; if(S.z<1.5||S.z>3.5)continue; vec2 q=rot(w-S.xy,S.w);
       if(S.z<2.5){ if(abs(q.y)<4.)wet-=.4*(1.-smoothstep(2.97,4.2,abs(q.x))); } else if(q.x>-.22&&q.x<2.)wet-=.4*(1.-smoothstep(2.6,3.5,abs(q.y))); }
-    vec3 mud=vec3(.15,.115,.08)*(.75+.45*n);
+    wet*=1.-home; vec3 mud=vec3(.15,.115,.08)*(.75+.45*n);
     if((floorK>.5&&floorK<1.5)||zn.y>.5){ vec3 col0=col; col=mix(col,mud,.85); /* the dry islands in it are mud */ /* standing water over all of it (the flooded level, or a wet district): dark, a little of the floor under it, and the light lying on top in ripples */
 /* shallows with the ground showing, deeps with nothing showing, silt by the walls, and light lying in patches */
       float dp=smoothstep(.40,.66,ns(w*.17+20.)*.7+ns(w*.6+3.)*.3)*smoothstep(.15,1.0,d), e=1.-smoothstep(.86,.89,wet)*step(.62,ns(w*.2));
@@ -232,6 +243,11 @@ void main(){
     float k=kind(w-g*.16), ta=floor(atan(g.y,g.x)*8./3.14159+.5)*3.14159/8.; vec2 gn=vec2(cos(ta),sin(ta)), tn=vec2(-gn.y,gn.x);
     float u=dot(w,tn), z=in_; vec3 a,bb,c,e; float tone=n*.6+grain*.3; float edge=step(z,.045);
     bool sooty=k>6.5&&k<7.5;
+    if(home>.5){
+      /* plaster on a stone wall, seen from above: the skirting at its foot, then paper with a stripe */
+      col=ramp(vec3(.50,.47,.40),vec3(.60,.565,.48),vec3(.66,.62,.53),vec3(.71,.67,.58),n*.6+grain*.25);
+      if(w.x<tiles){ col*=vec3(.80,.90,.92); if(fract(u/.174)<.34)col*=.88; } if(z<.075)col=vec3(.40,.27,.17)*(.9+.2*grain); else if(z<.10)col*=.6;
+    } else
     if((k>4.5&&k<5.5)||sooty){ /* bones stacked: the knuckle ends of long bones in rows, and courses of skulls */
       a=vec3(.085,.06,.04);bb=vec3(.36,.275,.17);c=vec3(.575,.475,.315);e=vec3(.74,.645,.465); float zz=z-.058;
       if(zz>=0.&&zz<.232){ /* a course of skulls, eight pixels to each, looking out */
@@ -267,7 +283,7 @@ void main(){
       float bed=floor((z+.05*ns(vec2(u*2.,3.)))/.13), m=fract(u*5.5+h1(vec2(bed,7.))+z*3.2); a=vec3(.20,.165,.12);bb=vec3(.335,.285,.21);c=vec3(.45,.385,.285);e=vec3(.55,.48,.36); col=ramp(bb*.8,bb,c,e,h1(vec2(bed,floor(u*.8)))*.3+n*.5+grain*.2); if(m<.13)col*=.74;else if(m<.22)col*=1.14; if(fract((z+.05*ns(vec2(u*2.,3.)))/.13)<.17)col*=.66;
     }
     /* what people wrote on the wall, along the wall, the right way up from the tunnel */
-    bool paintable=k<9.5&&(k<4.5||(k>5.5&&!sooty)||boneTags>.5)&&!(k>7.5&&k<8.5);
+    bool paintable=home<.5&&k<9.5&&(k<4.5||(k>5.5&&!sooty)||boneTags>.5)&&!(k>7.5&&k<8.5);
     /* two layers, cut into different lengths, so writing lands over writing the way it does */
     /* how much this district paints its walls (ground.js, DISTRICTS): the nearest of the centres around him */
     float tz=zn.x, old=zn.z;
@@ -283,8 +299,9 @@ void main(){
      needs to feel part of the world") */
   { vec4 tp=texture2D(things,(cell+.5)/res); if(tp.a>.01&&(d>-.2||onlow)){ /* the coffin (kind 12) is drawn whole: it is low, and its lid is a top, not a wall */ col=mix(col,tp.rgb,tp.a); spec*=1.-tp.a; } }
   /* what is beside the light and not in it has no colour */
-  float clear=max(max(1.-smoothstep(R.z*.75,R.z*1.5,off),1.-up),step(.02,l2+ob)); col=mix(vec3(dot(col,vec3(.3,.55,.15)))*.7,col,clear);
+  float clear=max(home,max(max(1.-smoothstep(R.z*.75,R.z*1.5,off),1.-up),step(.02,l2+ob))); col=mix(vec3(dot(col,vec3(.3,.55,.15)))*.7,col,clear);
   vec3 warm=mix(vec3(1.10,.86,.58),vec3(1.10,1.0,.84),clamp(b*1.2,0.,1.)); warm=mix(warm,lc/max(l2,.0001),clamp(l2/(t1+pool+ob+l2+.001),0.,1.));
+  warm=mix(warm,vec3(1.03,1.,.93),home); col=mix(col,col*1.12,home);
   /* light comes in steps on the pixel grid, broken up where one meets the next */
   float q=pow(min(lit,1.15),.70)*1.5, N=14.; q=floor(q*N+bayer(cell+floor(at0/M+.5)))/N;
   vec3 o=col*warm*q*1.55+spec*q*warm; o=o/(1.+o*.62); gl_FragColor=vec4(o,1.);
@@ -303,6 +320,7 @@ void main(){
     over.after(tagLayer);
     const G = root.CatacombsGround,
       A = root.CatacombsPerson,
+      HOUSE = root.CatacombsHouse, // the tutorial's house: daylight, boards and tiles while `home` is 1
       MM = A.metre,
       ctx = over.getContext("2d"),
       alb = document.createElement("canvas"),
@@ -347,6 +365,8 @@ void main(){
       return t;
     };
     const NAMES = [
+      "home",
+      "tiles",
       "at0",
       "me",
       "org",
@@ -1710,6 +1730,8 @@ void main(){
       gl.uniform4fv(U.DP, PD);
       gl.uniform4f(U.DI, di[0], di[1], di[2], di[3]);
       gl.uniform4f(U.DJ, di[4], di[5], di[6], di[7]);
+      gl.uniform1f(U.home, HOUSE ? HOUSE.home : 0);
+      gl.uniform1f(U.tiles, HOUSE ? HOUSE.tiles : 0);
       gl.uniform1f(U.floorK, st.look || 0);
       gl.uniform1f(U.tagd, st.tags || 0);
       {

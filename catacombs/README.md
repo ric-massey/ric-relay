@@ -89,6 +89,7 @@ test/               the suites .github/checks.mjs runs
 | `map/map-data.js`, `map/sheet.jpg` | the surveyed levels, and the paper. **Generated** from the plates outside the repo (see The map), never edited |
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
 | `draw/person2d.js` | the man, the cast, shafts, weapons and everything standing in rooms, on the pixel grid |
+| `draw/house.js` | the tutorial's house: its furniture, its note, and the man before he has a pack (`docs/TUTORIAL.md`) |
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/scraps.js` | the title's and the lobby's torn notebook scraps: the paper, its pencil ring and marks, and the shadows away from the light (2026-12-10) |

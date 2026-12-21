@@ -267,7 +267,7 @@ input[type="checkbox"] {
   --red: #9e271d;
   --graphite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
 }
-:is(#title, #multi, #crown, #handover, #going) .scrap {
+:is(#title, #multi, #crown, #handover, #going, #tut) .scrap {
   position: relative;
   display: block;
   rotate: var(--r, 0deg);
@@ -291,10 +291,10 @@ input[type="checkbox"] {
     translate 0.25s,
     scale 0.25s;
 }
-:is(#title, #multi, #crown, #handover, #going) .scrap:focus-visible {
+:is(#title, #multi, #crown, #handover, #going, #tut) .scrap:focus-visible {
   outline: none;
 }
-:is(#title, #multi, #crown, #handover, #going) .scrap.drop {
+:is(#title, #multi, #crown, #handover, #going, #tut) .scrap.drop {
   animation: sdrop 0.55s cubic-bezier(0.2, 0.7, 0.25, 1) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
@@ -306,13 +306,13 @@ input[type="checkbox"] {
     rotate: calc(var(--r, 0deg) + 5deg);
   }
 }
-:is(#title, #multi, #crown, #handover, #going) .scrap > .p {
+:is(#title, #multi, #crown, #handover, #going, #tut) .scrap > .p {
   position: relative;
   display: block;
   padding: var(--pad, 14px 22px);
   isolation: isolate;
 }
-:is(#title, #multi, #crown, #handover, #going) .scrap canvas.paper {
+:is(#title, #multi, #crown, #handover, #going, #tut) .scrap canvas.paper {
   position: absolute;
   left: -8px;
   top: -8px;
@@ -321,11 +321,11 @@ input[type="checkbox"] {
   z-index: -1;
   pointer-events: none;
 }
-:is(#title, #multi, #crown, #handover, #going) .scrap .p > :not(canvas) {
+:is(#title, #multi, #crown, #handover, #going, #tut) .scrap .p > :not(canvas) {
   mix-blend-mode: multiply;
 }
-:is(#title, #multi, #crown, #handover, #going) button.scrap:hover:not(.full),
-:is(#title, #multi, #crown, #handover, #going) button.scrap:focus-visible {
+:is(#title, #multi, #crown, #handover, #going, #tut) button.scrap:hover:not(.full),
+:is(#title, #multi, #crown, #handover, #going, #tut) button.scrap:focus-visible {
   rotate: calc(var(--r, 0deg) * 0.3);
   translate: 4px -3px;
   scale: 1.015;
@@ -334,7 +334,7 @@ input[type="checkbox"] {
 /* focus (keyboard or a controller moving the focus) and the server picked ring the scrap in pencil, drawn on as you
    arrive; a press pushes it into the table. Not hover or a click: Ric, 2026-12-20, "the pencil marks surounding the
    boxes when you go over them can be removed" (the controller and keyboard still need to see where they are). */
-:is(#title, #multi, #crown, #handover, #going) .pen {
+:is(#title, #multi, #crown, #handover, #going, #tut) .pen {
   position: absolute;
   left: 6px;
   top: 5px;
@@ -344,7 +344,7 @@ input[type="checkbox"] {
   overflow: visible;
   z-index: 1;
 }
-:is(#title, #multi, #crown, #handover, #going) .pen path {
+:is(#title, #multi, #crown, #handover, #going, #tut) .pen path {
   fill: none;
   stroke: #2b2724;
   stroke-opacity: 0.8;
@@ -353,11 +353,11 @@ input[type="checkbox"] {
   stroke-linejoin: round;
   transition: stroke-dashoffset 0.32s ease-out;
 }
-:is(#title, #multi, #crown, #handover, #going) button.scrap:focus-visible .pen path,
+:is(#title, #multi, #crown, #handover, #going, #tut) button.scrap:focus-visible .pen path,
 #multi .srv[aria-pressed="true"] .pen path {
   stroke-dashoffset: 0 !important;
 }
-:is(#title, #multi, #crown, #handover, #going) button.scrap:active:not(.full):not([aria-busy="true"]) {
+:is(#title, #multi, #crown, #handover, #going, #tut) button.scrap:active:not(.full):not([aria-busy="true"]) {
   translate: 1px 2px;
   scale: 0.99;
   --up: 0.55;
@@ -365,32 +365,32 @@ input[type="checkbox"] {
 }
 /* a finger leaves :hover behind on whatever it tapped: on a touch screen only focus and a press ring a scrap */
 @media (hover: none) {
-  :is(#title, #multi, #crown, #handover, #going)
+  :is(#title, #multi, #crown, #handover, #going, #tut)
     button.scrap:hover:not(:focus-visible):not(:active):not([aria-pressed="true"]) {
     rotate: var(--r, 0deg);
     translate: none;
     scale: none;
     --up: 1;
   }
-  :is(#title, #multi, #crown, #handover, #going)
+  :is(#title, #multi, #crown, #handover, #going, #tut)
     button.scrap:hover:not(:focus-visible):not(:active):not([aria-pressed="true"])
     .pen
     path {
     stroke-dashoffset: var(--L) !important;
   }
-  :is(#title, #multi, #crown, #handover, #going) button.scrap {
+  :is(#title, #multi, #crown, #handover, #going, #tut) button.scrap {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(#title, #multi, #crown, #handover, #going) .scrap {
+  :is(#title, #multi, #crown, #handover, #going, #tut) .scrap {
     transition: none;
   }
-  :is(#title, #multi, #crown, #handover, #going) .scrap.drop {
+  :is(#title, #multi, #crown, #handover, #going, #tut) .scrap.drop {
     animation: none;
   }
-  :is(#title, #multi, #crown, #handover, #going) .pen path {
+  :is(#title, #multi, #crown, #handover, #going, #tut) .pen path {
     transition: none;
   }
 }
@@ -423,7 +423,7 @@ input[type="checkbox"] {
     5% 25%
   );
 }
-:is(#title, #multi, #crown, #handover, #going) .lbl {
+:is(#title, #multi, #crown, #handover, #going, #tut) .lbl {
   font-family: "Jacques Francois", Georgia, serif;
   line-height: 1.15;
   color: var(--pencil);
@@ -7526,5 +7526,101 @@ body:has(.cr:not([hidden])) .relay-return {
   #title .bwarn {
     right: 12px;
     bottom: 56px;
+  }
+}
+
+/* the tutorial (page/tutorial.js): its scrap of words, and the page at the end of it */
+#title #ttut .lbl {
+  font-size: 23px;
+}
+#tut {
+  position: fixed;
+  z-index: 62;
+  left: max(22px, env(safe-area-inset-left));
+  top: max(20px, env(safe-area-inset-top));
+  width: min(310px, calc(100vw - 44px));
+  pointer-events: none;
+}
+#tut .scrap {
+  cursor: default;
+  width: 100%;
+}
+#tut .scrap .p {
+  display: block;
+  padding: 16px 22px 24px;
+}
+#tut h2 {
+  font:
+    400 22px/1.15 "Jacques Francois",
+    Georgia,
+    serif;
+  margin: 0;
+  color: var(--pencil);
+}
+#tut p {
+  font:
+    400 16px/1.36 "Jacques Francois",
+    Georgia,
+    serif;
+  margin: 0.4em 0 0;
+  color: #3a342e;
+}
+#tut .stop h2 {
+  color: var(--red);
+}
+#tutend:not([hidden]) {
+  display: grid;
+}
+#tutend {
+  position: fixed;
+  inset: 0;
+  z-index: 63;
+  background: rgba(0, 0, 0, 0.92);
+  place-content: center;
+  padding: 28px;
+  text-align: left;
+}
+#tutend h2 {
+  font:
+    400 clamp(30px, 4.6vw, 50px)/1.1 "Jacques Francois",
+    Georgia,
+    serif;
+  margin: 0 0 0.5em;
+  color: var(--ink);
+}
+#tutend p {
+  font-size: 19px;
+  line-height: 1.45;
+  max-width: 30em;
+  margin: 0 0 0.7em;
+  color: var(--dim);
+}
+#tutend button {
+  font: inherit;
+  font-size: 22px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--dim);
+  color: var(--ink);
+  padding: 10px 0;
+  margin-top: 14px;
+  cursor: pointer;
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  #tut {
+    left: 12px;
+    right: 12px;
+    top: calc(max(14px, env(safe-area-inset-top)) + 70px);
+    width: auto;
+  }
+  #tut .scrap .p {
+    padding: 12px 18px 19px;
+  }
+  #tut h2 {
+    font-size: 19px;
+  }
+  #tut p {
+    font-size: 15px;
   }
 }

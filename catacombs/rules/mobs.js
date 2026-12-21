@@ -1469,6 +1469,7 @@
       return o ? kindOf(o) : null;
     }
     const sameDistrict = (L, x, y, key) => {
+      if (key === "cellar") return true; // the tutorial's own skeleton (page/tutorial.js), on ground that is in no district
       if (key === "crypt") return !!w.inCrypt && w.inCrypt(L, x, y);
       if (key === "crown-wall") return L === 0 && Math.hypot(x - 234, y - 179.3) < 12;
       const c = w.district(L, x, y);
@@ -6789,6 +6790,7 @@
       MOBS,
       state,
       tick,
+      bones: dt => state.bones.slice().forEach(b => tickBone(b, dt)), // the skeletons and nothing else of the cast: the tutorial's cellar
       scared,
       free,
       enter,

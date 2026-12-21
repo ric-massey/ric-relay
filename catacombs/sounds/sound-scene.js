@@ -258,12 +258,13 @@
       }
       // The final hall has its entry bell and then silence, before and during the ending.
       if (!inHall && !hush && !still) {
-        local("room-tone", p.level === 3 ? 0.45 : 0.7);
+        const day = !!world.daylight; // the tutorial's house: no cave air, no drips, no song
+        if (!day) local("room-tone", p.level === 3 ? 0.45 : 0.7);
         // Ric (2026-12-02): keep drops, but the repeating sequence is too fast/gummy.
         // One isolated contact, spaced by simulation time without touching world dice.
         const floor = world.floorAt && world.floorAt(world.levels[p.level], p.x, p.y);
         const wet = floor === "water" || (p.level === 2 && floor === "mud");
-        if (dripAt == null) dripAt = time;
+        if (dripAt == null || day) dripAt = time;
         const gap = (wet ? 25 : 60) + ((Math.floor(dripAt) * 7) % (wet ? 11 : 31));
         if (time - dripAt >= gap) {
           audio.play("water-drips", null, null, p.level, wet ? 0.7 : 0.25);
@@ -277,7 +278,7 @@
         if (floor === "water") local("water-flow", 1);
         // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
         // This local listening state never changes the world or spends its seeded dice.
-        const pool = carried || sevenMix > 0 ? [] : music.filter(t => t.floors.includes(p.level));
+        const pool = day || carried || sevenMix > 0 ? [] : music.filter(t => t.floors.includes(p.level));
         if (pool.length) {
           if (songAt == null) songAt = time + 30 + random() * 60;
           if (song && time >= song.until) {

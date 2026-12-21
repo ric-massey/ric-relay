@@ -1,16 +1,30 @@
-# The tutorial (2026-12-20: a playable mockup; nothing in the game, waits on Ric's yes)
+# The tutorial (built on the branch `catacombs-tutorial`, 2026-12-20; not on `main`)
 
-**The mockup** is `docs/mockups/catacombs/tutorial.html` (Ric: "Make the mockup"). It loads the real game page and lays
-the house and cellar over it, so it plays with the game's own rules, pack, Guide and controls. `tutorial-pre.js` is the
-daylight and the furniture, `tutorial.js` the ground, the skeleton and the steps. It saves nothing. `?at=house` starts in
-the bedroom and `?at=cellar` at the foot of the ladder.
+Ric played with a mockup first, then: "put it in a branch to add it. but lets keep working on it im sure there is lots of
+room to improve". So it is in the game on that branch only, and goes to `main` when he says so.
+
+| Piece | Where |
+|---|---|
+| The button, right under Become a Cataphile | `index.html` `#ttut`; hidden while you are in a server (`go` in `page/world.js`) |
+| The lesson: the ground it digs, the steps, the words, the freezing, the end | `page/tutorial.js` |
+| The house's furniture, the note, the man with no pack yet | `draw/house.js` |
+| Daylight, boards, tiles and plaster | the floor shader in `draw/view2d.js`, while `home` is 1 |
+| The skeleton | the game's own (`mobs.bones` ticks it and nothing else of the cast; its key is `cellar`) |
+| No cave air, drips or songs in the house | `world.daylight` in `sounds/sound-scene.js` |
+| A start-to-end test | `test/page.test.mjs`, "the tutorial" |
+
+- **Nothing runs until the button is pressed, and leaving loads the page again**, so none of it can be left in a real game.
+- **Never in a server**: it stops the world, which one page may not do to the others.
+- **Settings, controls and the notebook are his own**, so a key changed in the lesson stays changed. Nothing else is kept.
+- **Somebody 40 seconds into a step is told where to go** (`late` in a step).
+- Test links: `?test=tutorial` starts in the bedroom, `?test=cellar` at the foot of the ladder.
 
 Ric: "what if. we made a full totorial. a non live world that is easy it starts in a home thats bright and you walk to a
 square that looks like the downs and you go down into the basement and it has rummage and a chess and a skeliton. and it
 freezes to tell you stuff you flashlight goes out in like 30 sec so you have to replace it. you go into the book to learn
 about the skeliton. the skeliton hurts yoy so you have to heal", and "get and item quickly ina. chest and come back?"
 
-This replaces "taught by the Cata Guide and the prompts, nothing more for now" (2026-12-02, TODO.md) if he says yes.
+This replaces "taught by the Cata Guide and the prompts, nothing more for now" (2026-12-02, TODO.md) once it is on `main`.
 
 **It is a catacombs game with horror in it, not a horror game** (Ric, same day: "in reality this isnt a horror game its a
 catacombs game that is puzzles. with horror", then "i say puzzle i didnt mean actual puzzle some wont really have
@@ -36,7 +50,7 @@ game, small.
 | 9 | The loop | You are bleeding. | the first aid kit | **yes**, until you use it |
 | 10 | Past the barrels | The chest the note told you about, with a crowbar in it. | following a paper pays | no |
 | 11 | The way back | The skeleton is between you and the ladder. Two hits kill it, or go round it. | fighting is a choice | no |
-| 12 | Up the hatch | Daylight. "That was your cellar. The real one is 100 km." Then the title. | hold the talk key, and only people near you hear | |
+| 12 | Up the hatch | Daylight. "That was your cellar. The real one is 100 km." Then on to the servers, or the title. | hold the talk key, and only people near you hear | |
 
 ## What was changed from the idea, and why
 
@@ -49,7 +63,7 @@ game, small.
 - **The last stretch never freezes,** and says so once: "It doesn't stop for you from here." The real world never pauses,
   even in the pack. A tutorial that always froze would teach the opposite.
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
-- **You can't die in it.** At the last of your health the skeleton falls apart and the kit is offered again.
+- **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).
 - **No close-up, no Borrowed, no red one, no third man.** They are kept for the real descent. The lesson never mentions
   the crown or its puzzles.
 - **What the words cover** (Ric, 2026-12-20: "should we explain you cant see behind you, or the cata book, or that any
@@ -65,7 +79,7 @@ game, small.
 - **A button on the title, right under Become a Cataphile, that says Tutorial** (Ric, same day: "i think it should be
   under become a cataphile and say totorial. in case if people have played before but arent signed in"). Always there,
   for everybody. Nothing asks, nothing pops up and nothing is remembered, so it is never wrong about who is new.
-- It is a scrap like the others, above Settings, Controls and Sign in. It is in the mockup.
+- It is a scrap like the others, above Settings, Controls and Sign in.
 - It can be left at any moment from the Menu, back to the title.
 - Nothing is carried into the real game: not the crowbar, not health, not batteries.
 
@@ -89,28 +103,14 @@ game, small.
 in particular. The order above is a judgment, so it needs watching: two or three people who have never played, saying
 nothing to them, noting where each one stops.
 
-## What it takes to build
+## Still to do
 
-Already in the game: the pack, the Guide and its skeleton page, searching, chests, the crowbar, changing batteries, the
-kit, climbing, the skeleton (`wake` in `rules/mobs.js` already takes how many), your-own-world play (`?test=` does it).
-Freezing is easy in a world of your own: the page stops calling `world.tick`. It must be impossible in a server.
-
-New:
-1. **The house**: bright floors, walls, a bed, a table, a window. Nothing in the game is drawn in daylight, so this is
-   the biggest piece of drawing.
-2. **A small made ground** for the house and cellar. The real floors are the survey or dug from a number; a hand-made
-   one has to answer the same questions (`dist`, `ray`, `known`, `tight` and so on).
-3. **The steps**: a list of what each waits for and says, in its own page file, with every line naming the player's own
-   key, button or tap.
-4. **A test** that plays it start to end, on keys and on touch, and proves none of it can run in a server.
-
-Order: the mockup (done), then two or three people who have never played trying it, then the game.
+1. Two or three people who have never played, saying nothing to them, noting where each one stops.
+2. A play through on a real phone, with thumbs.
+3. Ric's answers below.
 
 **It is not single player coming back.** That button stays gone (AGENTS.md, "Multiplayer only"); this is one cellar with
 an end, and it ends at the title.
-
-The skeleton follows the real one (50 health, hits for 20, half your speed), but its walking is the mockup's own. Built
-into the game, it should use `rules/mobs.js`.
 
 ## Ric's to decide
 

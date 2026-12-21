@@ -643,6 +643,7 @@ function go(s) {
       }, 0);
   }
   $("title").hidden = s !== "title";
+  $("ttut").hidden = !!(net && net.role); // the tutorial stops the world, so never with somebody in it (tutorial.js)
   $("multi").hidden = s !== "multi";
   $("pause").hidden = s !== "pause" && s !== "menu";
   document.body.classList.toggle("in", s === "play");

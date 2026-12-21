@@ -1,91 +1,12 @@
-/* The tutorial mockup, before the game's drawing is set up: daylight and a house's floors and walls for the floor shader,
-   the furniture, and nothing kept in this browser. tutorial.html says how it fits together. */
+/* The tutorial's house (docs/TUTORIAL.md): its furniture, the note and the backpack on its floor, and the man before he has
+   a pack on. Everything else in the game is underground, so this is the only thing drawn in daylight. Its floor and walls
+   are in the floor shader (view2d.js, `home`); `home` is 1 only while page/tutorial.js has him in the house, `tiles` is
+   where the bedroom's boards stop and the kitchen's tiles start. Loaded before view2d.js, which makes its painters at load. */
 "use strict";
 (() => {
-  /* ---- nothing is kept: a copy of what this browser has, minus what would make him somebody who has played before ---- */
-  const kept = {};
-  try {
-    for (const k of ["catacombs:settings", "catacombs:controls"]) {
-      const v = localStorage.getItem(k);
-      if (v != null) kept[k] = v;
-    }
-  } catch (e) {}
-  const store = new Map(Object.entries(kept));
-  Object.defineProperty(self, "localStorage", {
-    configurable: true,
-    value: {
-      getItem: k => (store.has(k) ? store.get(k) : null),
-      setItem: (k, v) => void store.set(k, String(v)),
-      removeItem: k => void store.delete(k),
-      clear: () => store.clear(),
-      key: i => [...store.keys()][i] ?? null,
-      get length() {
-        return store.size;
-      }
-    }
-  });
-
-  const TUT = (self.TUT = { home: 0, tiles: 1e9 });
-  /* ---- the shader: `home` is 1 in the house. Day comes in everywhere he can see; what he does not face is as dark as it
-     is in the game, because that is one of the things the house is there to show. ---- */
-  const parts = [
-    ["uniform vec4 R, Q, TG;", "uniform float home, tiles; uniform vec4 R, Q, TG;"],
-    [
-      "float lit=(t1+pool+ob*sight+l2*1.25*sight)*eye*gain*shut;",
-      "float lit=(t1+pool+ob*sight+l2*1.25*sight+home*.80*max(1.-smoothstep(1.15,R.w,off),.55*step(L0,.9)))*eye*gain*shut;"
-    ],
-    ["float tone=n*.75+grain*.22;", "float tone=n*.75+grain*.22;\n if(home>.5){ HOUSE_FLOOR } else"],
-    ["bool sooty=k>6.5&&k<7.5;", "bool sooty=k>6.5&&k<7.5;\n if(home>.5){ HOUSE_WALL } else"],
-    ["float clear=max(max(", "float clear=max(home,max(max("],
-    ["1.-up),step(.02,l2+ob));", "1.-up),step(.02,l2+ob)));"],
-    ["vec3 mud=vec3(.15,.115,.08)", "wet*=1.-home; vec3 mud=vec3(.15,.115,.08)"],
-    ["bool paintable=", "bool paintable=home<.5&&"],
-    ["/* light comes in steps on the pixel grid", "warm=mix(warm,vec3(1.03,1.,.93),home); col=mix(col,col*1.12,home);\n  /* light comes in steps on the pixel grid"]
-  ];
-  const FLOOR = `
-      if(w.x<tiles){ /* oak boards, along the room, each its own length and colour */
-        float row=floor(w.y/.145), s=h1(vec2(row,3.)), len=1.5+.6*s, bx=(w.x+s*7.)/len, id=h1(vec2(floor(bx),row)); vec2 f=vec2(fract(bx)*len,fract(w.y/.145)*.145);
-        float gr=ns(vec2(w.x*3.+id*30.,w.y*52.))*.6+ns(vec2(w.x*11.,w.y*90.+id*9.))*.4;
-        col=ramp(vec3(.33,.205,.115),vec3(.43,.28,.165),vec3(.51,.345,.21),vec3(.58,.41,.26),id*.55+gr*.45); if(f.y<.028||f.x<.028)col*=.55; else if(f.y>.118)col*=.93;
-      } else { /* cement tiles, cream and brick, worn paler where people stand */
-        vec2 t=w/.32, i=floor(t), f=fract(t); float id=h1(i+9.), odd=mod(i.x+i.y,2.);
-        col=odd<.5?ramp(vec3(.55,.50,.41),vec3(.62,.57,.47),vec3(.67,.62,.52),vec3(.72,.67,.57),id*.6+n*.4):ramp(vec3(.36,.17,.12),vec3(.43,.21,.15),vec3(.48,.25,.18),vec3(.53,.29,.21),id*.6+n*.4);
-        if(min(f.x,f.y)<.09)col=vec3(.34,.31,.26); col*=.94+.10*ns(w*1.3);
-      }`;
-  const WALL = `
-      /* plaster on a stone wall, seen from above: the skirting at its foot, then paper with a stripe */
-      col=ramp(vec3(.50,.47,.40),vec3(.60,.565,.48),vec3(.66,.62,.53),vec3(.71,.67,.58),n*.6+grain*.25);
-      if(w.x<tiles){ col*=vec3(.80,.90,.92); if(fract(u/.174)<.34)col*=.88; } if(z<.075)col=vec3(.40,.27,.17)*(.9+.2*grain); else if(z<.10)col*=.6;`;
-  for (const P of [self.WebGLRenderingContext && WebGLRenderingContext.prototype]) {
-    if (!P) continue;
-    const src = P.shaderSource,
-      draw = P.drawArrays,
-      locs = new WeakMap();
-    P.shaderSource = function (o, s) {
-      if (s.includes("uniform sampler2D field, kindT, art, things")) {
-        for (const [a, b] of parts) {
-          if (s.split(a).length !== 2) throw new Error("the floor shader has changed: " + a);
-          s = s.replace(a, () => b);
-        }
-        s = s.replace("HOUSE_FLOOR", () => FLOOR).replace("HOUSE_WALL", () => WALL);
-      }
-      return src.call(this, o, s);
-    };
-    P.drawArrays = function (...a) {
-      const p = this.getParameter(this.CURRENT_PROGRAM);
-      if (p) {
-        if (!locs.has(p)) locs.set(p, [this.getUniformLocation(p, "home"), this.getUniformLocation(p, "tiles")]);
-        const [h, t] = locs.get(p);
-        if (h) {
-          this.uniform1f(h, TUT.home);
-          this.uniform1f(t, TUT.tiles);
-        }
-      }
-      return draw.apply(this, a);
-    };
-  }
-
-  /* ---- the furniture, on the game's 29 mm grid: a dark line round it, light from the top left, as its things are ---- */
+  if (!self.CatacombsPerson || !self.CatacombsPerson.Painter) return;
+  const HOUSE = (self.CatacombsHouse = { home: 0, tiles: 1e9 });
+  /* ---- on the game's 29 mm grid: a dark line round each, light from the top left, as its things are ---- */
   const MM = self.CatacombsPerson.metre,
     OUT = "rgb(24,18,14)";
   const rnd = s => () => ((s = (s * 48271) % 2147483647), s / 2147483647);
@@ -145,7 +66,8 @@
         for (let i = 31; i < W - 6; i += 8) dot(i, 3, [164, 96, 74], 2, H - 6);
         for (let k = 0; k < 13; k++) dot(27, H - 3 - k, LINEN, 13 - k, 1);
         for (let k = 0; k < 12; k++) dot(27 + k, H - 15 + k, [92, 38, 34], 2, 1);
-        for (let k = 0; k < 20; k++) dot(30 + Math.floor(r() * (W - 38)), 4 + Math.floor(r() * (H - 20)), [104, 44, 38], 3, 1);
+        for (let k = 0; k < 20; k++)
+          dot(30 + Math.floor(r() * (W - 38)), 4 + Math.floor(r() * (H - 20)), [104, 44, 38], 3, 1);
       }),
     stand: () =>
       sheet(0.46, 0.42, ({ W, H, wood, dot, box }) => {
@@ -165,7 +87,11 @@
     rug: () =>
       sheet(1.9, 1.25, ({ W, H, box, dot, r }) => {
         box(3, 1, W - 6, H - 2, [92, 40, 42], 0.09, false);
-        for (const [m, c] of [[3, [188, 156, 104]], [6, [44, 62, 82]], [9, [150, 92, 64]]]) {
+        for (const [m, c] of [
+          [3, [188, 156, 104]],
+          [6, [44, 62, 82]],
+          [9, [150, 92, 64]]
+        ]) {
           dot(3 + m, 1 + m, c, W - 6 - 2 * m, 1);
           dot(3 + m, H - 2 - m, c, W - 6 - 2 * m, 1);
           dot(3 + m, 1 + m, c, 1, H - 2 - 2 * m);
@@ -218,7 +144,12 @@
         box(9, 6, 11, 8, [132, 138, 138], 0.03);
         dot(14, 2, [92, 94, 92], 1, 6);
         box(W - 31, 2, 26, H - 5, [52, 50, 50], 0.05); // the stove, a pan on it
-        for (const [x, y] of [[8, 5], [18, 5], [8, 12], [18, 12]]) {
+        for (const [x, y] of [
+          [8, 5],
+          [18, 5],
+          [8, 12],
+          [18, 12]
+        ]) {
           g.fillStyle = "rgb(22,20,20)";
           g.beginPath();
           g.arc(W - 31 + x, 2 + y, 3.4, 0, 7);
@@ -236,7 +167,12 @@
     window: () =>
       sheet(1.25, 1.5, ({ W, H, g }) => {
         g.fillStyle = "rgba(255,238,190,.42)";
-        for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]])
+        for (const [a, b] of [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [1, 1]
+        ])
           for (let j = 0; j < 21; j++) g.fillRect(3 + a * 17 + Math.floor((b * 24 + j) * 0.16), 2 + b * 24 + j, 14, 1);
       }),
     /* his own backpack, against the wall: the pack he will be wearing, stood up */
@@ -270,14 +206,14 @@
       prop = P.prop;
     const item = P.item; // a paper lying on the floor: in the game this kind only ever goes from hand to notebook
     P.item = (o, light) => (o.what === "slip" ? cache.slip || (cache.slip = MADE.slip()) : item(o, light));
-    /* before the pack is his he has no pack on: a strap and a pocket in his coat's own colour (tutorial.js `wear`) */
+    /* before the pack is his he has no pack on: a strap and a pocket in his coat's own colour (page/tutorial.js `wear`) */
     const person = P.person;
     P.person = (m, R, t, light) => {
       const D = self.CatacombsPerson.DRESS,
         was = D.pack[7][1];
       if (m.satchel) D.pack[7][1] = D.shirt[0][1];
       try {
-        return person(m, R, t, TUT.home ? Math.max(light, 1) : light);
+        return person(m, R, t, HOUSE.home ? Math.max(light, 1) : light);
       } finally {
         D.pack[7][1] = was;
       }

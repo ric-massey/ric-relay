@@ -18,6 +18,7 @@ already had. Nothing about the game changed: the same code, in the same order.
 | `controller.js` | a controller: read once a frame (`readPad`), its guide, and the cursor and focus it moves through menus and the pack |
 | `input.js` | the keyboard, mouse and thumbs: Esc and B going back (`back`), keys, the pointer, the walking stick, the title's light |
 | `loop.js` | the world's steps (`advance`) and each frame (`frame`), the going-in page while the light or sounds are on their way (`goingIn`): the rules' events turned into words, sounds and screens, the award, drawing, the E prompts; the `?test=` links; `self.CATACOMBS` for the tests and the console |
+| `tutorial.js` | the lesson behind the title's Tutorial button (`docs/TUTORIAL.md`): its house and cellar, its steps and words, the end of it. Gives the scope no names, and does nothing until it is pressed |
 
 ## How they fit together
 

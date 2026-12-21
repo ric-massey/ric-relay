@@ -15,7 +15,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - Folders by job: `rules/` (Node and browser, draw nothing), `map/` (generated), `draw/`, `page/` (the page's own
   script and styles), `sounds/`, `tools/` (offline builders), `docs/`; the README's "Files" maps every one. **The rules
   (`core.js`) never draw**, because a first-person view will share them.
-- **`index.html` is markup; its script is `page/*.js`, nine plain scripts sharing one scope** (2026-12-12, Ric: "make it
+- **`index.html` is markup; its script is `page/*.js`, ten plain scripts sharing one scope** (2026-12-12, Ric: "make it
   easier to work on and read"; `page/README.md`). Never give two of them the same top-level name, never make set-up code
   use a name from a later file, and start any file after `world.js` with its `if (!view) throw` line.
 - **The code is laid out by Prettier**, run by hand with the README's command ("Working on the code"), never on the
@@ -51,7 +51,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.
-  - `docs/TUTORIAL.md`: a plan (2026-12-20) with a playable mockup, `docs/mockups/catacombs/tutorial.html`; nothing in the game, **waits on Ric's yes.** A short lesson of your own, never in a server.
+  - `docs/TUTORIAL.md`: the lesson behind the title's Tutorial button (`page/tutorial.js`, `draw/house.js`), built 2026-12-20. **Never in a
+    server; leaving it loads the page again.** Keep its words true when a control, the pack or the skeleton changes.
   - `docs/ACCOUNTS.md`: built 2026-12-10, live once Ric runs the migration and sets the Action's secret. Optional site
     accounts keeping settings and prizes; see "Accounts" below.
   - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
