@@ -971,7 +971,11 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   `seat.seven` and is not copied. Its phases are sleep, rise, chase, relax (2 s), miss, run and hide. **Since 2026-12-05
   it is a ball until touched, and hunts by light alone**: see "Scarier", below. **Removed from floor 2 on 2026-12-07**
   (Ric: "Remove seven from floor 2"); existing saves discard its floor 2 actors and nests on load, while floors 3 and 4 keep theirs.
-- **The wall dead**: knocked down only; now and then a hit leaves a bone, or a skull.
+- **The wall dead, and the King**: 50 since 2026-12-20 (Ric: "make it so you can kill them", "give the skeleton like 50 health"; they were knocked down only).
+  A hit still knocks one down for 4 s and it gets up with what it has left; at nothing it stays a heap where it fell
+  (phase `dead`). Now and then a hit leaves a bone, or a skull. They chase at **half your top speed** (`walls.slower`),
+  hit for 20 (`walls.harm`; 36 before) and are gone once nobody is within 20 m (`walls.lose`, Ric: "if you get far enough
+  away from them they despawn"); a killed one stays. The King, lost that way, is back in his coffin.
 - **Cataphiles**: 100. Hurt, they run, unless rough and above half. Killed, they drop what they carried, the ones with
   them run or come at you, and **that floor's cataphiles come at you when hit for ten minutes** (`grudge`, saved).
 - **Acolytes (switched off for now)**: 100. Hit, one screams and runs. Heard while he listens, he screams and brings the thing **to him
@@ -1542,7 +1546,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   a second skeleton or a second crown for him. Up and walking he is one of the wall dead (`bonewalker`).
 - **You can run from the wall dead** (same day, Ric: "like 1 sec between hits probably. and rn your person gets stuck by
   the skeleton"): `MOBS.walls.gap` (1 s) between any two of their blows on one man (`p.boned`), `halt` (1 s) standing
-  after a blow, never faster than 85% of `topSpeed`, and the last step of a route that ends short goes straight at
+  after a blow, never faster than half of `topSpeed` (85% until 2026-12-20), and the last step of a route that ends short goes straight at
   him. Stuck was `move` taking a knock into a wall for feeling for a gap and putting him side on in a squeeze; it no
   longer does while `p.hit > .3`.
 - **One red line on each piece** (2026-12-04, Ric: "if you get the last one you dont need to find the others", then
@@ -1611,8 +1615,8 @@ the calls Claude made where the spec left them open (each one Ric's to change):
   - Then, once a crown, **E: inspect the skeleton** (`spots` offers `king` while `st.taken && !st.king`). Whoever looks
     gets the woken skull's close-up (15), every time, even if the wall dead showed it before (`p.faces` is passed over
     here only), then `mobs.king` stands him up as an ordinary wall dead (key `crypt`, no `king` flag): the wall dead's
-    sprite (`bonewalker`), `out` climbing over the coffin's far side, its blows a second apart, its 85% speed, knocked
-    down by a swing and never killed, and its sounds.
+    sprite (`bonewalker`), `out` climbing over the coffin's far side, its blows a second apart, its half speed, knocked
+    down by a swing and killed like one since 2026-12-20 (his coffin then stays empty), and its sounds.
   - He chases whoever is nearest inside the crypt only (`sameDistrict` for `crypt` is `inCrypt`): run out past the bone
     door and he loses you at its edge. With nobody in the crypt for fifteen seconds he walks back and lies down; the
     coffin is drawn empty only while he is up (`up()` in `crown.js`, recomputed each step, never saved). He never knows
@@ -1622,7 +1626,7 @@ the calls Claude made where the spec left them open (each one Ric's to change):
     (`key` "king") on load. `sounds.js` still answers the old `king…` events and `sound-scene.js` the `king` flag; nothing
     raises them now.
   - `test/crown.test.mjs` holds it: ninety seconds in the dark with the crown and nothing comes; the inspection once;
-    the scare; the wall dead's gap and 85%; a copy loaded mid-encounter steps the same; out of the crypt he goes home.
+    the scare; the wall dead's gap and half speed; a copy loaded mid-encounter steps the same; out of the crypt he goes home.
 - **The scarier King's Crown, built 2026-12-04** (docs/HORROR.md, all of it; Ric: "lets do it", "All of HORROR.md").
   - *Each lock is answered from below* (`stir` in `crown.js`, event `kingstir`): the niche, a thud far down after four
     seconds of nothing, with grit; the plaque, three knocks in the rock; the third piece, **nothing** (the pattern broken).

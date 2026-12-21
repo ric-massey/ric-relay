@@ -22,6 +22,27 @@ const fresh = (L = 1) => { const g = C.create(map, { game: 4 }), p = g.me, o = o
   ok(/light/i.test(G.thing) && /sound|hear|quiet|noise/i.test(G.thing), `its line on the thing is about light and sound ("${G.thing}")`);
   ok(MB.swallower.keep.includes('map') && MB.swallower.keep.includes('sketchbook') && MB.swallower.keep.includes('notebook') && MB.swallower.keep.includes('guide'), 'the swallower never takes the map, the sketchbook, the notebook or the Cata Guide'); }
 
+/* ---- skeletons: half your top speed, 50, and killed for good (Ric, 2026-12-20) ---- */
+{ const { g, p, M, MB } = fresh(); M.rise(p, 'crown-wall', 1); const b = M.state.bones[0];
+  ok(MB.walls.slower === .5 && MB.walls.life === .5 && b, 'a skeleton has 50 and goes at half of what you can run');
+  const hit = harm => { b.phase = 'walk'; return M.struck(p, only(b), { harm }).includes('bones'); };
+  for (let k = 0; k < 2; k++) hit(.2); ok(b.phase === 'down', 'two hits of a knife and it still puts itself back together');
+  g.load(g.save()); const c = M.state.bones[0]; ok(Math.abs(c.hp - .1) < 1e-9, 'what it took is kept in a saved game');
+  g.take(); c.phase = 'walk'; M.struck(p, only(c), { harm: .2 }); ok(c.phase === 'dead' && g.take().some(e => e.type === 'bonesdie'), 'the third kills it');
+  Object.assign(p, { x: c.x + .4, y: c.y, hp: 1 }); const at = [c.x, c.y]; for (let k = 0; k < 60 * 10; k++) g.tick(1 / 60, {});
+  ok(c.phase === 'dead' && c.x === at[0] && c.y === at[1] && !M.struck(p, only(c), { harm: 1 }).includes('bones'), 'it does not get up, move, or take another hit');
+  // Ric, 2026-12-20: "make them hit for 20", and "if you get far enough away from them they despawn"
+  M.rise(p, 'crown-wall', 1); const e = M.state.bones.find(o => o.phase !== 'dead'); let took = 0;
+  ok(e, 'another comes out');
+  // the skull wall's go for nobody off floor 1, so this one is given the ground he stands on
+  const D = g.levels[p.level].Q.district(p.x, p.y); e.key = p.level + ':' + D.I + ',' + D.J;
+  for (let k = 0; k < 60 * 20 && !took; k++) { Object.assign(e, { phase: 'walk', x: p.x + .3, y: p.y }); const hp = p.hp; g.tick(1 / 60, {}); took = hp - p.hp; }
+  ok(MB.walls.lose === 20 && MB.walls.harm === .2 && Math.abs(took - .2) < .01, `it hits for 20 (${(took * 100).toFixed(1)})`);
+  const holes = M.state.holes.length; p.hp = 1;
+  Object.assign(e, { phase: 'walk', rest: 99, halt: 99, x: p.x + MB.walls.lose - .5, y: p.y }); g.tick(1 / 60, {}); ok(M.state.bones.includes(e), 'inside 20 m it is still after you');
+  Object.assign(e, { x: p.x + MB.walls.lose + .5 }); g.tick(1 / 60, {});
+  ok(!M.state.bones.includes(e) && M.state.holes.length === holes - 1 && M.state.bones.includes(c), 'past 20 m from everybody it is gone, its hole with it, and the killed one still lies there'); }
+
 /* ---- acolytes are parked while the Crown's encounter mix is tested ---- */
 { const { g, p, M, MB } = fresh(), seat = M.seat();
   const districts = Object.entries(seat).filter(([name, own]) => name.startsWith('acolyte') && own);

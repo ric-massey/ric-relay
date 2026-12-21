@@ -290,14 +290,20 @@ p.faces = [15]; p.hp = 1;
   for (let n = 0; n < 60 * 6; n++) { const hp = p.hp, x = k.x, y = k.y, top = w.topSpeed(p); w.tick(1 / 60, {}); w.take(); if (p.hp < hp) hits.push(w.time); if (k.phase === 'walk') fast = Math.max(fast, Math.hypot(k.x - x, k.y - y) * 60 / top); if (p.dead) break; p.hp = Math.max(p.hp, .5); }
   ok(hits.length >= 2, `he pursues and strikes like any skeleton (${hits.length} blows in 6 s)`);
   ok(hits.every((t, i) => !i || t - hits[i - 1] >= w.mobs.MOBS.walls.gap - 1e-9), 'never twice inside the wall dead\'s gap');
-  ok(fast <= w.mobs.MOBS.cataphile.slower + 1e-6, `and never faster than 85% of what the man can run (${(fast * 100).toFixed(0)}%)`);
+  ok(fast > .4 && fast <= .5 + 1e-6, `and never faster than half of what the man can run (${(fast * 100).toFixed(0)}%)`);
   const hit = w.mobs.struck(p, (x, y) => Math.hypot(x - k.x, y - k.y) < .01, { harm: .25 });
-  ok(hit.includes('bones') && k.phase === 'down' && king().length === 1, 'a swing knocks him down, and he is not killed'); }
+  ok(hit.includes('bones') && k.phase === 'down' && king().length === 1, 'one swing knocks him down, and does not kill him');
+  // killed, he stays where he fell and his coffin stays empty (Ric, 2026-12-20: "make it so you can kill them"); on a copy, he is still wanted below
+  const d = C.create(map, { above: true, game: 777 }); d.join(); d.load(w.save()); const kk = d.mobs.state.bones.find(o => o.key === 'crypt'), r = d.players[0];
+  for (let n = 0; n < 3; n++) { kk.phase = 'walk'; d.mobs.struck(r, (x, y) => x === kk.x && y === kk.y, { harm: .25 }); }
+  const at = [kk.x, kk.y]; for (let n = 0; n < 60 * 20; n++) d.tick(1 / 60, {});
+  const box = d.levels[2].Q.crown().find(f => f.n === 3).things.find(t => t.what === 'coffin');
+  ok(kk.phase === 'dead' && kk.x === at[0] && kk.y === at[1] && box.king, 'killed, the King lies where he fell and his coffin stays empty'); }
 // run: he stops at the crypt's edge, loses you, walks back and lies down again; he never leaves the crypt or the floor
 { const door = l2.Q.crown().find(f => f.n === 4).things[0], k = king()[0]; p.hp = 1;
   Object.assign(p, { x: door.x + Math.cos(door.a) * .7, y: door.y + Math.sin(door.a) * .7 }); ok(!cr.inCrypt(2, p.x, p.y), 'outside the crypt, by the bone door');
   let left = false, hurt = 0, gone = null;
-  for (let n = 0; n < 60 * 40 && gone == null; n++) { const hp = p.hp; w.tick(1 / 60, {}); w.take(); if (p.hp < hp) hurt++; if (!king().length) gone = w.time; else if (k.level !== 2 || !cr.inCrypt(2, k.x, k.y)) left = true; }
+  for (let n = 0; n < 60 * 40 && gone == null; n++) { w.tick(1 / 60, {}); if (w.take().some(e => e.type === 'hurt' && e.who === p.id && e.share === w.mobs.MOBS.walls.harm)) hurt++; /* his 20 only: the thing may find a man standing out there, and hits for 36 */ if (!king().length) gone = w.time; else if (k.level !== 2 || !cr.inCrypt(2, k.x, k.y)) left = true; }
   ok(gone != null && !left && !hurt, 'he never follows out of the crypt, and with nobody in it he goes back');
   ok(!coffin.king, 'and lies in his coffin again');
   for (let n = 0; n < 60 * 20; n++) w.tick(1 / 60, {}); w.take(); ok(!king().length && !w.nearby(p), 'he does not come back for the crown'); }

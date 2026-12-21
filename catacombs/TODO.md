@@ -337,6 +337,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
 - **The first version friends play is multiplayer, with Ric** (2026-12-02: "ive told friends it will be multiplayer i
   want their first time to be with me"). Single player is not the thing to ship first.
 - **The first few minutes** are taught by the Cata Guide and the prompts the game already gives; nothing more for now.
+  **Being reconsidered 2026-12-20** (Ric: "what if. we made a full totorial"): the plan is `docs/TUTORIAL.md`, waiting on his yes.
 
 ### In order
 
@@ -424,7 +425,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
      of them, anywhere on **floors 3 and 4**. Removed from floor 2 on 2026-12-07 (Ric: "Remove seven from floor 2"),
      including its actors and nests in existing saves. It drops nothing. The Cata Guide's entry is **"Don't
      touch"** with a picture of the ball. (Replaces three-hits-kill, the districts and `SUITS` copies for the Seven.)
-   - **The wall dead (15)**: **cannot be killed; knock-down only**, as today. A hit breaks one apart, and it **may
+   - **The wall dead (15)**: **can be killed since 2026-12-20, 50 each** (Ric: "make it so you can kill them"); it was knock-down only. A hit breaks one apart, and it **may
      leave a bone behind by accident**, then the bones rattle and it rebuilds (Ric: "you can wrap around later to find
      them"). So a fight can pay a bone or a skull, now and then. **How they guard their prize is decided with the
      crown** (Ric: "that will be figured out when we go through the crown"), so the skeletons' prize is the King's

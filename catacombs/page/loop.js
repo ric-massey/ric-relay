@@ -231,6 +231,7 @@ function frame(now) {
     else if (e.type === "acolytedies") say(e.who === world.me.id ? "He doesn't get up." : "The crying stops.", 3);
     else if (e.type === "hooddies") say("He goes down.", 2.5);
     else if (e.type === "priestdies") say("He falls across the altar.", 3.5);
+    else if (e.type === "bonesdie") say("The bones don't get up.", 3);
     else if (e.type === "buriedies") say("He sags, and doesn't move again.", 3.5);
     else if (e.type === "thingdies") say("It doesn't get up. It won't come for you again.", 5);
     // cataphiles (Ric, 2026-12-02): some trade, some ignore you, some have nothing, some come at you

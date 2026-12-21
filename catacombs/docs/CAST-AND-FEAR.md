@@ -55,7 +55,7 @@ puzzles. But they stop being fear.
 | **The Seven** | can't kill, 3 hits drive it | no | no | no | no | many, floors 3 and 4 since 2026-12-07 | don't touch balls; dark hides you |
 | **The buried man** | no (300) | no | ambush | no | no | place | don't rub walls; he is half your pace |
 | **The swallower** | trap | no | no | no | no | place | step round clean round patches |
-| **The wall dead** | knocked down | no | no | no | no | place | don't run along bone walls (switched off 2026-12-20) |
+| **The wall dead** | yes (50, since 2026-12-20) | no | no | no | no | place | don't run along bone walls (switched off 2026-12-20) |
 | **The washerwoman** | yes | no | from below | no | no | place | stay out of water; mash E |
 | **The operator** | yes | no | no | no | no | place | don't answer his phones |
 | **The Ankou** | yes | no | no | no | no | place | don't get seen robbing the cart |

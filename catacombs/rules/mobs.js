@@ -126,13 +126,20 @@
       ahead: 14,
       poke: 1.1
     },
-    /* a hit breaks one apart; `bone` is how often it leaves a bone (or a skull, one in `skull`) and rebuilds without it */
+    /* Every skeleton: the skull wall's, the King, and the walls' own. Since 2026-12-20 (Ric: "make them 50% of top speed",
+       "make it so you can kill them") each has 50 (`life`; Ric, same day: "give the skeleton like 50 health"), and `slower` is its share of the most the
+       man it is after can run right now. A hit that leaves it any breaks it apart; `bone` is how often
+       it leaves a bone (or a skull, one in `skull`) and rebuilds without it */
     walls: {
       rub: false, // rubbing against their walls no longer wakes them (Ric, 2026-12-20: "need to be turned off"); the skull wall and the King still do
       wake: 2,
       walkRate: 0.25,
       forget: 10,
-      speed: 2.0,
+      life: 0.5,
+      harm: 0.2, // Ric, 2026-12-20: "make them hit for 20" (it was the 36 of `RULES.blow`)
+      lose: 20, // m from everybody and it is gone, for good (Ric, same day: "if you get far enough away from them they despawn", "lets make it 20m")
+      slower: 0.5,
+      speed: 1.2, // walking back to its wall
       rest: 3.5,
       gap: 1,
       halt: 1,
@@ -474,7 +481,7 @@
     thing: "It hates light. It hunts by sound. Stand still in the dark.",
     seven: "Don't touch.",
     walldead:
-      "The dead in the bone walls. They cannot be killed: knock one down and it gets up again, and sometimes it leaves a bone.",
+      "The dead in the bone walls. They are slow. Knock one down and it gets up again, until you have hit it enough.",
     cataphile:
       "People like you. Some trade, some ignore you, some on the second floor are rough. Stand still and look at one and he may point the way up.",
     acolyte: "A blind man who screams when he hears things. Known for his candles and his crying.",
@@ -2028,7 +2035,7 @@
        (`MOBS.walls.rub`); only the crown's skull wall (`rise`) and the King (`king`) stand any up.
        Switched on: two seconds of running with a shoulder against them, all told in one district (walking a quarter as fast, careful not at all; ten seconds of touching nothing and it is
        forgotten), and they come out: dust at one second, the skulls rattling at one and a half. They go for the nearest
-       and stop at the district's edge; a blow each, three kill. A swing knocks one down. When nobody has moved fast in
+       and stop at the district's edge; a blow each, five kill. A swing knocks one down, and enough of them kill it. When nobody has moved fast in
        there for a minute they walk back and climb in. ---- */
     const touch = new Map();
     /* The King's Crown's crypt (crown.js): taking the crown stands every skeleton in its walls up, and they follow only
@@ -2039,8 +2046,8 @@
     }
     /* The King of Thunes, out of his own coffin, and only for whoever chose to look at him (crown.js `use`, "king"). Since
        2026-12-08 (Ric: "an optional, frightening encounter that punishes curiosity, rather than a mandatory boss fight")
-       he is a wall dead and nothing more: the same sprite (`bonewalker`), the same blows, rests and 85% speed, knocked
-       down by a swing, never killed. He climbs out over the far side of the coffin (the `out` phase), so the coffin is
+       he is a wall dead and nothing more: the same sprite (`bonewalker`), the same blows, rests and half speed, knocked
+       down by a swing, and killed like one (2026-12-20). He climbs out over the far side of the coffin (the `out` phase), so the coffin is
        between you and the way out is open, goes for whoever is nearest inside the crypt (`sameDistrict`, key "crypt"),
        and stops at its edge: he never knows who has the crown, never follows a shaft, never comes back. With nobody in
        the crypt for fifteen seconds he walks back and lies down in it again (crown.js draws him there once he is gone
@@ -2161,12 +2168,21 @@
         events.push({ type: "walls", who: p.id });
       }
     }
+    function unbone(b) {
+      state.bones.splice(state.bones.indexOf(b), 1);
+      const h = state.holes.find(o => o.x === b.hx && o.y === b.hy);
+      if (h) state.holes.splice(state.holes.indexOf(h), 1);
+    }
     function tickBone(b, dt) {
       const W = MOBS.walls,
         l = w.levels[b.level],
         a = touch.get(b.key);
       b.t += dt;
       b.rest = Math.max(0, b.rest - dt);
+      if (b.phase === "dead") return; // a heap where it fell, for good
+      // nobody alive within `lose` of it on its floor: it is gone, its hole with it (the King is back in his coffin)
+      if (!w.players.some(q => !q.out && !q.dead && q.level === b.level && Math.hypot(q.x - b.x, q.y - b.y) <= W.lose))
+        return unbone(b);
       if (b.phase === "out") {
         if (b.t > 1) Object.assign(b, { phase: "walk", t: 0 });
         return;
@@ -2192,10 +2208,7 @@
         gy = b.phase === "back" ? b.hy : tgt ? tgt.y : null;
       if (gx == null) return;
       if (b.phase === "back" && Math.hypot(b.x - b.hx, b.y - b.hy) < 0.75) {
-        state.bones.splice(state.bones.indexOf(b), 1);
-        const h = state.holes.find(o => o.x === b.hx && o.y === b.hy);
-        if (h) state.holes.splice(state.holes.indexOf(h), 1);
-        return;
+        return unbone(b);
       }
       b.think -= dt;
       if (b.think <= 0) {
@@ -2207,8 +2220,8 @@
         b.path.shift();
         g = b.path[0];
       }
-      /* After a blow it stands a second, and it is never faster than 85% of the most the man it is after can run right now,
-         the cataphiles' rule, so a hurt man can still get away (Ric, 2026-12-04: "when you get damaged you need to be able
+      /* After a blow it stands a second, and it is never faster than half the most the man it is after can run right now
+         (Ric, 2026-12-20: "50% of top speed"; it was the cataphiles' 85%), so a hurt man can still get away (Ric, 2026-12-04: "when you get damaged you need to be able
          to run away from the skelitons. like 1 sec between hits") */
       // the route ends a step short of a man who stands still by something: the last of it is straight at him
       if (!g && tgt && bd < 1.2) g = [tgt.x, tgt.y];
@@ -2216,7 +2229,7 @@
         b.halt -= dt;
         g = null;
       }
-      const fast = tgt ? Math.min(W.speed, MOBS.cataphile.slower * w.topSpeed(tgt)) : W.speed;
+      const fast = tgt ? W.slower * w.topSpeed(tgt) : W.speed;
       if (g) {
         const L = Math.hypot(g[0] - b.x, g[1] - b.y),
           s = Math.min(L, fast * dt),
@@ -2228,7 +2241,7 @@
         }
       }
       if (tgt && bd < 0.6 && !b.rest && !tgt.climb && !(w.now() - (tgt.boned == null ? -1e9 : tgt.boned) < W.gap)) {
-        blow(tgt, R.blow, Math.atan2(tgt.y - b.y, tgt.x - b.x), "walls");
+        blow(tgt, W.harm, Math.atan2(tgt.y - b.y, tgt.x - b.x), "walls");
         tgt.boned = w.now();
         b.rest = W.rest;
         b.halt = W.halt;
@@ -2243,10 +2256,14 @@
       const hit = [],
         H = harmOf(A),
         now = w.now();
-      // the wall dead cannot be killed: a hit breaks one apart, now and then leaving a bone behind, and it rebuilds
+      // a skeleton: a hit takes its harm and breaks it apart, now and then leaving a bone behind, and it rebuilds with what
+      // it has left; out of health, it stays the heap it fell in (the King too: his coffin stays empty, crown.js `up`)
       for (const b of state.bones)
-        if (b.level === p.level && b.phase !== "down" && b.phase !== "off" && inArc(b.x, b.y, 0.25)) {
-          Object.assign(b, { phase: "down", t: 0 });
+        if (b.level === p.level && !["down", "off", "dead"].includes(b.phase) && inArc(b.x, b.y, 0.25)) {
+          b.hp = (b.hp == null ? MOBS.walls.life : b.hp) - H;
+          const dies = b.hp < 1e-9; // shares of 1 leave a crumb
+          Object.assign(b, { phase: dies ? "dead" : "down", t: 0 });
+          if (dies) events.push({ type: "bonesdie", who: p.id, level: b.level, x: b.x, y: b.y });
           hit.push("bones");
           if (w.rnd() < MOBS.walls.bone)
             w.drop1(
@@ -3902,7 +3919,7 @@
         m => m.level === p.level && ["rise", "chase", "miss"].includes(m.phase) && Math.hypot(m.x - p.x, m.y - p.y) < 20
       ) ||
       state.bones.some(
-        b => b.level === p.level && b.phase !== "off" && b.phase !== "down" && Math.hypot(b.x - p.x, b.y - p.y) < 12
+        b => b.level === p.level && !["off", "down", "dead"].includes(b.phase) && Math.hypot(b.x - p.x, b.y - p.y) < 12
       );
     /* every private haunting there is, and who it is on (the two group events are on every one of their members) */
     const onWho = (k, m) => (k === "court" && m.all ? m.all : k === "oneset" ? m.members : [m.who]);

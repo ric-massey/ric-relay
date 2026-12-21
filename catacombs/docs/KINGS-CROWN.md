@@ -449,7 +449,8 @@ the lid: ***le Roi***.
 
 #### The guard: the wall dead
 
-**Settled** (2026-12-02): the wall dead cannot be killed, only knocked down, and they rebuild; how they guard the
+**Settled** (2026-12-20, Ric: "make it so you can kill them", "50% of top speed"): each has 50 and can be killed, the King
+too, chases at half your top speed, hits for 20, and is gone once nobody is within 20 m. Until then (2026-12-02) they could only be knocked down, and rebuilt; how they guard the
 crown was left for this pass (Ric: "that will be figured out when we go through the crown").
 
 **Draft:**
@@ -458,8 +459,8 @@ crown was left for this pass (Ric: "that will be figured out when we go through 
   before that.~~ **Superseded 2026-12-04:** looking at the King raises him, and only him (Ric: "Only the King").
 - **Running from them** (2026-12-04, Ric: "when you get damaged you need to be able to run away from the skelitons.
   like 1 sec between hits probably. and rn your person gets stuck by the skeleton"): no wall dead hits anybody twice in
-  a second, one stands a second after its blow, and none is ever faster than 85% of what its man can run right now (the
-  cataphiles' rule). The getting stuck was the blow itself: knocked into a wall while steering, he was read as feeling
+  a second, one stands a second after its blow, and none is ever faster than half of what its man can run right now (85%
+  until 2026-12-20). The getting stuck was the blow itself: knocked into a wall while steering, he was read as feeling
   for a gap and turned side on into a squeeze. While a blow carries him (`p.hit > .3`) he no longer feels for one.
 - **There is no winning the fight.** Knock them apart, run, and get out of the bone walls while they rebuild.
 - With friends: one carries, the rest knock them down.

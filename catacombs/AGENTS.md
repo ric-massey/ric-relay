@@ -51,6 +51,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.
+  - `docs/TUTORIAL.md`: a plan (2026-12-20), nothing built; **waits on Ric's yes.** A short lesson of your own, never in a server.
   - `docs/ACCOUNTS.md`: built 2026-12-10, live once Ric runs the migration and sets the Action's secret. Optional site
     accounts keeping settings and prizes; see "Accounts" below.
   - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
@@ -186,7 +187,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   most of the Seven stand on the ways people walk (`ways`). The Seven are many (`nests`), on floors 3 and 4 only (Ric, 2026-12-07: "Remove seven from floor 2").
   Existing saves discard its floor 2 actors and nests on load.
 - **Nothing in the cast kills on floor 1** (`blow`). No wall dead hits one man twice a second or
-  outruns 85% of him; a blow into a wall never puts him in a squeeze (`p.hit`).
+  goes faster than half of his top speed, and each has 50, can be killed, hits for 20 and is gone with nobody within 20 m (`MOBS.walls`; Ric, 2026-12-20); a blow into a wall never puts him in a squeeze (`p.hit`).
 - **Cataphiles are never faster than 85% of your fastest run right now**: you can always get away.
   They wear the helmet, coveralls and satchel of `docs/mockups/catacombs/cataphiles.html` since 2026-12-16 (Ric: "go in
   the cataphile"), `other(..., "new")`; the Borrowed keeps the old look on purpose; the cast's spec is `docs/mockups/catacombs/characters.html`. Hooded men fire single rounds that can miss.
@@ -294,7 +295,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   **Taking the crown wakes nobody** (Ric, 2026-12-08: "the final challenge to be finding your way out of the catacombs, not
   surviving a persistent boss encounter"): the torches still die one by one and the King stays lying in the coffin; no
   hunt, no spawn. After it, **E: inspect the skeleton** is offered once a crown: the woken skull's close-up (15, every time),
-  then he climbs out as an ordinary wall dead (`mobs.king`, key `crypt`: its sprite, blows and 85% rule), chases only
+  then he climbs out as an ordinary wall dead (`mobs.king`, key `crypt`: its sprite, blows, half speed and 50 health), chases only
   inside the crypt, never knows the carrier or follows a floor, and lies back down once nobody is in it. Don't bring
   back `kingHunt`/`tickKing`. Every lock solved is answered from below (`kingstir`). One-time scares are in the crown's `once`. The crypt's bone wall opens only to the third man's named skull (`gskull`), never an ordinary one.
 - **Only climbing out of the top (`"left"`) carries the crown out** (2026-12-09): a quit or a lost connection

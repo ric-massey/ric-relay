@@ -3419,9 +3419,9 @@
       function bonewalker(b, light, t) {
         begin(light, 0.6, b.dir);
         const since = b.since == null ? 9 : b.since;
-        if (b.phase === "down") {
+        if (b.phase === "down" || b.phase === "dead") {
           const D = b.down || 4,
-            u = be(D - 1, D, b.t || 0);
+            u = b.phase === "dead" ? 0 : be(D - 1, D, b.t || 0); // killed, it never pulls together
           for (let n = 0; n < 11; n++) {
             const a = n * 2.4,
               r = 0.1 + 0.1 * Math.sqrt(n);

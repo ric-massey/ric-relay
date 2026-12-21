@@ -436,12 +436,11 @@
           if (name) point(name, m);
         }
         // skeletons: they go to pieces when struck, and click their jaws when they get up to come on again
-        if (kind === "bones" && changed && phase === "down") point("skeleton-collapse", m);
+        if (kind === "bones" && changed && ["down", "dead"].includes(phase)) point("skeleton-collapse", m);
         if (
           kind === "bones" &&
           !movedNow &&
-          phase !== "off" &&
-          phase !== "down" &&
+          !["off", "down", "dead"].includes(phase) &&
           Math.hypot(m.x - p.x, m.y - p.y) < 7
         )
           loop("skeleton-idle", m, id + ":idle", 0.8);
