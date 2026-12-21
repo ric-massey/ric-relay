@@ -337,7 +337,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
 - **The first version friends play is multiplayer, with Ric** (2026-12-02: "ive told friends it will be multiplayer i
   want their first time to be with me"). Single player is not the thing to ship first.
 - **The first few minutes** are taught by the Cata Guide and the prompts the game already gives; nothing more for now.
-  **Being reconsidered 2026-12-20** (Ric: "what if. we made a full totorial"): the plan is `docs/TUTORIAL.md`, waiting on his yes.
+  **Being reconsidered 2026-12-20** (Ric: "what if. we made a full totorial"): the plan is `docs/TUTORIAL.md`, with a playable mockup, waiting on his yes.
 
 ### In order
 

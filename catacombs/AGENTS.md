@@ -51,7 +51,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/ADAPTIVE-BOY.md`: design only. His memory lasts across games, the steering goes unnoticed,
     ignoring him is the one escape; the room's outcome is undecided. Keep requested behaviour apart
     from the brief's implementation suggestions.
-  - `docs/TUTORIAL.md`: a plan (2026-12-20), nothing built; **waits on Ric's yes.** A short lesson of your own, never in a server.
+  - `docs/TUTORIAL.md`: a plan (2026-12-20) with a playable mockup, `docs/mockups/catacombs/tutorial.html`; nothing in the game, **waits on Ric's yes.** A short lesson of your own, never in a server.
   - `docs/ACCOUNTS.md`: built 2026-12-10, live once Ric runs the migration and sets the Action's secret. Optional site
     accounts keeping settings and prizes; see "Accounts" below.
   - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
