@@ -118,7 +118,7 @@
       s: "live",
       name: "The wall dead",
       at: "The bone rooms",
-      acc: "From 1786 the cemeteries of Paris were emptied into the quarries, some six million people in the end, and the men who stacked them worked fast. Some were stacked standing, and step out of the wall as you pass. A blow knocks them apart. They put themselves back together.",
+      acc: "From 1786 the cemeteries of Paris were emptied into the quarries, some six million people in the end, and the men who stacked them worked fast. Some were stacked standing, and not all of them stay in the wall. A blow knocks them apart. They put themselves back together.",
       gone: { by: "b", t: "lent to Léa 3.iv.98" }
     },
     {

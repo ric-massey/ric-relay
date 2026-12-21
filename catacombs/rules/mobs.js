@@ -128,6 +128,7 @@
     },
     /* a hit breaks one apart; `bone` is how often it leaves a bone (or a skull, one in `skull`) and rebuilds without it */
     walls: {
+      rub: false, // rubbing against their walls no longer wakes them (Ric, 2026-12-20: "need to be turned off"); the skull wall and the King still do
       wake: 2,
       walkRate: 0.25,
       forget: 10,
@@ -473,7 +474,7 @@
     thing: "It hates light. It hunts by sound. Stand still in the dark.",
     seven: "Don't touch.",
     walldead:
-      "The walls of the bone rooms. Run against them and they come out. They cannot be killed: knock one down and it gets up again, and sometimes it leaves a bone.",
+      "The dead in the bone walls. They cannot be killed: knock one down and it gets up again, and sometimes it leaves a bone.",
     cataphile:
       "People like you. Some trade, some ignore you, some on the second floor are rough. Stand still and look at one and he may point the way up.",
     acolyte: "A blind man who screams when he hears things. Known for his candles and his crying.",
@@ -2023,8 +2024,9 @@
       events.push({ type: "unfolds", who: q.id, x: m.x, y: m.y, level: m.level });
     }
 
-    /* ---- the wall dead (15): the walls of a bone district. Two seconds of running with a shoulder against them, all told
-       in one district (walking a quarter as fast, careful not at all; ten seconds of touching nothing and it is
+    /* ---- the wall dead (15): the walls of a bone district. Rubbing them awake is switched off since 2026-12-20
+       (`MOBS.walls.rub`); only the crown's skull wall (`rise`) and the King (`king`) stand any up.
+       Switched on: two seconds of running with a shoulder against them, all told in one district (walking a quarter as fast, careful not at all; ten seconds of touching nothing and it is
        forgotten), and they come out: dust at one second, the skulls rattling at one and a half. They go for the nearest
        and stop at the district's edge; a blow each, three kill. A swing knocks one down. When nobody has moved fast in
        there for a minute they walk back and climb in. ---- */
@@ -2090,7 +2092,7 @@
         const n = p.hit > 0 ? null : noise(p);
         if (n === "run") a.fast = w.now(); // knocked back is not running
         const against = l.dist(p.x, p.y) < R.body + 0.07,
-          rate = against ? (n === "run" ? 1 : n === "walk" ? W.walkRate : 0) : 0;
+          rate = W.rub && against ? (n === "run" ? 1 : n === "walk" ? W.walkRate : 0) : 0;
         if (rate) {
           a.amount += rate * dt;
           a.last = w.now();

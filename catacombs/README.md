@@ -1172,7 +1172,9 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   take a hard turn: he goes 2 to 3 m past the opening and has to start again. A hit and he lies relaxed five seconds;
   three hits kill. Two minutes without finding anybody and he folds up where he is. His close-up when he kills you or
   hits you and was not in your light in the last 30 s.
-- **The wall dead** (15): the walls of a bone district. Run with a shoulder against them for two seconds, all told in
+- **The wall dead** (15): the walls of a bone district. **Rubbing against a wall no longer wakes them since 2026-12-20**
+  (`MOBS.walls.rub`, Ric: "need to be turned off"): only three wrong skulls at the crown's wall, and the King, stand any
+  up. What it did, and does if switched back on: run with a shoulder against them for two seconds, all told in
   that district (walking counts a quarter as fast, careful not at all; ten seconds of not touching and it is forgotten):
   dust at one second, the skulls rattling at one and a half, then three or four brown skeletons come out of the wall,
   leaving holes the shape of where they were, and their close-up. They come after the nearest, stop at the district's

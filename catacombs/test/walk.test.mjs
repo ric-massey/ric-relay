@@ -300,15 +300,21 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { let bz = null; const b = [-235, -195, 549, 429]; for (let x = b[0]; x < b[2] && !bz; x += 5) for (let y = b[1]; y < b[3] && !bz; y += 5) if (l.dist(x, y) > .4 && l.dist(x, y) < .9 && !l.known(x, y) && M.ownerAt(1, x, y) === 'walldead') bz = [x, y];
     ok(bz, 'the bone districts are the wall dead\'s'); if (bz) { stand(1, ...bz); const key = (() => { const c = l.Q.district(p.x, p.y); return '1:' + c.I + ',' + c.J; })(); g.take();
       p.speed = 2.7; M.touch.set(key, { amount: 0, last: g.time, fast: g.time }); const T = M.touch.get(key);
+      const rubbing = MB.walls.rub;
       // a shoulder against the wall: walking a quarter as fast as running, careful not at all
       const rate = (sp, keep) => { if (!keep) T.amount = 0; for (let k = 0; k < 60; k++) { p.x = bz[0]; p.y = bz[1]; let a = 0, best = 99; for (let u = 0; u < 6.28; u += .2) { const d = l.ray(p.x, p.y, u, 3); if (d < best) { best = d; a = u; } } p.x += Math.cos(a) * (best - .27); p.y += Math.sin(a) * (best - .27); p.speed = sp; M.tick(1 / 60); } return T.amount; };
+      // switched off (Ric, 2026-12-20): four seconds of running against it wakes nobody and shakes no dust. The rest is
+      // checked with it switched on, so it still works if he wants it back
+      ok(rubbing === false, 'rubbing the wall dead awake is switched off');
+      for (let k = 0; k < 4; k++) rate(2.7, true); ok(T.amount === 0 && !M.state.bones.some(b => b.key === key) && !M.state.dust.length, 'running against their wall wakes nobody');
+      MB.walls.rub = true;
       const runR = rate(2.7), walkR = rate(1.39), carR = rate(.6); ok(runR > .9 && Math.abs(walkR / runR - .25) < .05 && carR === 0, `running against their wall counts, walking a quarter as fast, careful not at all (${runR.toFixed(2)}, ${walkR.toFixed(2)}, ${carR})`);
       T.amount = 1.95; T.last = g.time; rate(2.7, true); const out = M.state.bones.filter(o => o.key === key); ok(out.length >= 3 && M.state.holes.length >= 3 && g.take().some(e => e.type === 'closeup' && e.n === 15), `two seconds of it and ${out.length} come out of the wall, leaving holes, and their faces`);
       run(4); ok(p.hp < 1, 'they come after you, a blow each');
       const o = out[0]; Object.assign(p, { dead: 0, torchless: false, hp: 1, out: false }); let a = 0, best = 0; for (let u = 0; u < 6.28; u += .2) { const d = l.ray(p.x, p.y, u, 2); if (d > best) { best = d; a = u; } }
       for (const b of M.state.bones) Object.assign(b, { rest: 99 }); p.look = p.body = a; o.x = p.x + Math.cos(a) * .7; o.y = p.y + Math.sin(a) * .7; Object.assign(o, { phase: 'walk', path: [], think: 9 }); p.arm = 'bar'; p.swing = 0; g.swing(p); for (let k = 0; k < 60; k++) { o.x = p.x + Math.cos(a) * .7; o.y = p.y + Math.sin(a) * .7; g.tick(1 / 60, { look: a }); if (o.phase === 'down') break; }
       ok(o.phase === 'down', 'a swing knocks one down');
-      for (const b of M.state.bones) Object.assign(b, { rest: 0, think: 0 }); T.fast = g.time - MB.walls.home - 1; stand(1, ...near({ x: bz[0] + 70, y: bz[1] })); p.speed = 0; for (let k = 0; k < 40 && M.state.bones.length; k++) run(1, {}, 1 / 10); ok(!M.state.bones.some(b => b.key === key), `a minute with nobody running and they walk back and climb in (${M.state.bones.map(b => b.phase + ' ' + Math.hypot(b.x - b.hx, b.y - b.hy).toFixed(1) + ' ' + (g.time - M.touch.get(key).fast | 0)).join(', ')})`); } }
+      for (const b of M.state.bones) Object.assign(b, { rest: 0, think: 0 }); T.fast = g.time - MB.walls.home - 1; stand(1, ...near({ x: bz[0] + 70, y: bz[1] })); p.speed = 0; for (let k = 0; k < 40 && M.state.bones.length; k++) run(1, {}, 1 / 10); ok(!M.state.bones.some(b => b.key === key), `a minute with nobody running and they walk back and climb in (${M.state.bones.map(b => b.phase + ' ' + Math.hypot(b.x - b.hx, b.y - b.hy).toFixed(1) + ' ' + (g.time - M.touch.get(key).fast | 0)).join(', ')})`); MB.walls.rub = rubbing; } }
   // the man reading and the Mare
   { stand(1, ...near(seat.reader)); run(.5); const m = M.state.reader.find(o => o.id === 'reader'); ok(m && m.phase === 'reading', 'the man reading is in a room of his district, in his circle');
     if (m) { stand(1, m.x + 1.6, m.y); g.take(); run(.4); ok(m.phase === 'looks', 'step into the room and he looks up'); run(MB.reader.look + MB.reader.mare + .3); const ev = g.take();
