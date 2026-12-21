@@ -39,6 +39,9 @@ ok(w.placesIn(p) === w.placesIn({ bag: p.bag.filter(t => !w.RULES.tucked.include
   // Ric, 2026-12-04: one of the three is the second of his name, and his first letter is the plaque's answer
   ok(a.men.length === 3 && new Set(a.men.map(m => m.l)).size === 3 && a.men.every(m => 'RUEDNF'.includes(m.l)) && a.men.filter(m => m.ii).length === 1 && a.men.find(m => m.ii).l === a.man, 'three different first names off the plaque, one of them the second of his name, and his letter is the answer');
   ok(a.men.every(m => el.innerHTML.includes(`${m.name} ${m.sur}${m.ii ? ' Jr.' : ''}`)) && (el.innerHTML.match(/ Jr\.</g) || []).length === 1, 'the names are printed, with Jr. after the one');
+  // Ric, 2026-12-20: "just the dozen and bakers dozen"
+  { const said = new Set(); for (let g = 1; g <= 200; g++) { const y = C.create(map, { above: true, game: g }).crown.state.a; said.add(`${y.count} ${y.col} ${y.countSaid}`); }
+    ok([...said].sort().join() === "12 11 by the dozen,13 12 by the baker's dozen", 'the skull is counted by the dozen or the baker\'s dozen, and both come up'); }
   { const seen = new Set(), ans = new Set(); let dMen = 0, dAns = 0; for (let g = 1; g <= 200; g++) { const x = C.create(map, { above: true, game: g }), y = x.crown.state.a; seen.add(y.two); ans.add(y.man); if (y.men.some(m => m.l === 'D')) dMen++; if (y.man === 'D') dAns++; }
     ok(seen.size === 3, 'each of the three is the second of his name in some game');
     // Ric, 2026-12-04: "Make it so the 2nd can never be the letter D. That's a cop out lol"

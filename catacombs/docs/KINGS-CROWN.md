@@ -590,7 +590,7 @@ server gets the same, through the world's dice).
 
 | | This game (the example above) | What it is drawn from |
 |---|---|---|
-| **Which skull** | the 12th of the 3rd row | the confession says it: *by the dozen* (12), *a baker's dozen* (13), *by the score* (20) or *by the half-dozen* (6); *the first* to *the fifth row down*. Always *from the left* |
+| **Which skull** | the 12th of the 3rd row | the confession says it: *by the dozen* (12) or *by the baker's dozen* (13), only those two (Ric, 2026-12-20); *the first* to *the fifth row down*. Always *from the left* |
 | **The three first names, and which is Jr.** | Jacques, Denis Jr., Louis (D) | three different letters of RUE D'ENFER: **R** René, **U** Urbain, **E** Étienne, **D** Denis, **N** Nicolas, **F** François; and which of the three is the second of his name. Surnames and marks stay. Every line that names them changes with them |
 | **The cipher's key** | the standard grid (below) | the 26 letters laid into the grids in a different order. What the note says stays the same |
 | **The heap** | the end wall | one of the five |

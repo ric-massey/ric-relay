@@ -38,11 +38,10 @@
     },
     { id: "drug", name: "The Drug", level: "Hard", line: "Lost in 1944. Said to be pure joy." }
   ];
+  // only these two (Ric, 2026-12-20: "remove it so its just the dozen and bakers dozen"); an older save keeps its own answer
   const COUNTS = [
-    [6, "by the half-dozen"],
     [12, "by the dozen"],
-    [13, "by the baker's dozen"],
-    [20, "by the score"]
+    [13, "by the baker's dozen"]
   ];
   const ROWS = ["the first", "the second", "the third", "the fourth", "the fifth"];
   const MEN = { R: "René", U: "Urbain", E: "Étienne", D: "Denis", N: "Nicolas", F: "François" };
@@ -87,7 +86,7 @@
     /* The answers, from the game's number (`h32`, the ground's own hash, so no die of the world's is spent). */
     function draw(game) {
       const h = k => w.h32(k * 977 + 13, k * 31 + 7, game * 41 + 901),
-        c = COUNTS[Math.floor(h(1) * 4)],
+        c = COUNTS[Math.floor(h(1) * COUNTS.length)],
         row = Math.floor(h(2) * 5);
       const key = ABC.split("");
       for (let i = 25; i > 0; i--) {
