@@ -1,4 +1,4 @@
-/* Catacombs, the page: the tutorial (docs/TUTORIAL.md; Ric, 2026-12-20). Your own house in daylight and its cellar: the pack,
+/* Catacombs, the page: the tutorial (docs/TUTORIAL.md; Ric, 2026-12-20). Your own house in daylight and its cellar: the pack, a key,
    the light, chalk, searching, batteries, a skeleton, a chest and back up.
    One of the page's scripts, loaded last by index.html; they share one scope (page/README.md). It gives that scope nothing.
    Nothing here runs until Tutorial is pressed. Then it digs the house and cellar far off every map, in this page's own
@@ -26,21 +26,42 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       return a > 0 && b > 0 ? Math.min(a, b) : -Math.hypot(Math.max(0, -a), Math.max(0, -b));
     };
 
-    /* ---- the plan of both floors, in metres from the house's north-west corner; the hatch and the ladder are one spot ---- */
-    const HATCH = [8.35, 3.45],
+    /* ---- the plan of both floors, in metres; the hatch and the ladder are one spot. Upstairs is a hall with the kitchen,
+       bedroom and bathroom on its west side, the living room and the locked storeroom on its east. The backpack is in one
+       and the way down in the other (Ric, 2026-12-21: "the backpack and the down stpot need to be in different rooms.
+       maybe your backpack has a key to another room"). The shader tells the rooms by the same numbers (view2d.js). ---- */
+    const NOTE = "There's a chest in the cellar, past the barrels.",
+      HATCH = [8.35, 3.45],
       CHEST = [-10.2, 5],
+      PACK = [11.3, 0.7],
+      DOOR = [6.5, 3.5],
       THINGS = [
-        // [level, what, x, y, turn, half-length, half-width] : with a size, it is solid and low, so you see over it
+        // [level, what, x, y, turn, half-length, half-width, kind] : with a size, it is solid, and low unless it has a kind
+        [0, "runner", 5.5, -0.3, 0],
         [0, "bed", 1.15, 0.85, 0, 1, 0.65],
         [0, "stand", 0.4, 1.85, 0, 0.21, 0.19],
         [0, "wardrobe", 1.1, 3.3, 0, 0.62, 0.27],
         [0, "rug", 2.75, 2.2, 0],
         [0, "window", 3.1, 0.95, 0],
-        [0, "counter", 7.2, 0.32, 0, 1.33, 0.28],
-        [0, "ktable", 6.85, 2.35, 0, 0.65, 0.39],
-        [0, "kchair", 6.5, 3.05, 0, 0.2, 0.2],
-        [0, "kchair", 7.85, 2.3, 0, 0.2, 0.2],
-        [0, "window", 5.7, 1.5, 0],
+        [0, "counter", 1.5, -5.08, 0, 1.33, 0.28],
+        [0, "ktable", 1.5, -2.6, 0, 0.65, 0.39],
+        [0, "kchair", 1.2, -1.9, 0, 0.2, 0.2],
+        [0, "kchair", 2.45, -2.7, 0, 0.2, 0.2],
+        [0, "window", 3.0, -4.0, 0],
+        [0, "tub", 2.05, 6.15, 0, 0.8, 0.38],
+        [0, "basin", 1.65, 4.44, 0, 0.26, 0.2],
+        [0, "toilet", 3.75, 6.22, 0, 0.21, 0.31],
+        [0, "rug", 9.6, -0.9, 0],
+        [0, "sofa", 9.5, 0.73, 0, 1.05, 0.42],
+        [0, "lowtable", 9.5, -0.75, 0, 0.5, 0.29],
+        [0, "armchair", 11.45, -1.2, 0, 0.41, 0.42],
+        [0, "bookshelf", 9.3, -5.17, 0, 1.18, 0.19],
+        [0, "plant", 11.55, -4.95, 0, 0.22, 0.22],
+        [0, "window", 10.9, -3.2, 0],
+        [0, "shelf", 8.5, 2.03, 0, 1.13, 0.19],
+        [0, "box", 9.85, 4.85, 0, 0.28, 0.28],
+        [0, "box", 9.2, 4.9, 0, 0.28, 0.28],
+        [0, "door", ...DOOR, 0, 0.1, 0.6, 4],
         [1, "trash", 3.4, 1.0, 0.4],
         [1, "crate", 0.6, 0.62, 0.15, 0.32, 0.32, 11],
         [1, "bucket", 6.0, 8.9, 0],
@@ -52,10 +73,22 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         [1, "bones", -4.9, 8.7, 2],
         [1, "bottles", 4.1, 9.3, 0],
         [1, "chest", ...CHEST, 0, 0.28, 0.45, 11]
-      ],
-      LIT = { ladder: 1 };
+      ];
     const plan = [
-      (x, y) => Math.max(box(x, y, 0, 0, 4.2, 3.6), box(x, y, 3.3, 1.3, 5.6, 2.4), box(x, y, 4.6, 0, 9.4, 4.6)),
+      (x, y) =>
+        Math.max(
+          box(x, y, 4.8, -5.4, 6.2, 5.4), // the hall
+          box(x, y, 0, 0, 4.2, 3.6), // the bedroom, and its way to the hall
+          box(x, y, 3.7, 1.3, 5.3, 2.3),
+          box(x, y, -0.6, -5.4, 4.2, -0.6), // the kitchen
+          box(x, y, 3.7, -3.5, 5.3, -2.4),
+          box(x, y, 1.2, 4.2, 4.2, 6.6), // the bathroom
+          box(x, y, 3.7, 4.3, 5.3, 5.2),
+          box(x, y, 6.8, -5.4, 12, 1.2), // the living room
+          box(x, y, 5.7, -2.9, 7.3, -1.7),
+          box(x, y, 6.8, 1.8, 10.2, 5.2), // the storeroom
+          box(x, y, 5.7, 3, 7.3, 4)
+        ),
       (x, y) => {
         const u = x + 0.1 * Math.sin(y * 1.9 + x) + 0.05 * Math.sin(y * 5.3),
           v = y + 0.1 * Math.sin(x * 1.7 + 2) + 0.05 * Math.sin(x * 4.7);
@@ -68,11 +101,25 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         );
       }
     ];
-    const solids = THINGS.filter(t => t[5]);
+    const solids = THINGS.filter(t => t[5]),
+      dug = [];
     const PC = [
       (x, y) => 4,
       (x, y) => (x > 5.1 ? 4 : x < -4.4 && x > -7.4 ? 5 : x < -7.4 ? 3 : 1) // blocks by the ladder, rock, a wall of bones at the far end
     ];
+    /* how open a spot is, and what the rock or the furniture there is made of */
+    function ground(L, mine, x, y) {
+      let d = plan[L](x, y),
+        k = d < 0.06 ? PC[L](x, y) : 0;
+      for (const t of mine) {
+        const e = -box(x, y, t[2] - t[5], t[3] - t[6], t[2] + t[5], t[3] + t[6]);
+        if (e < d) {
+          d = Math.max(e, -0.45); // past 62 cm in, the shader draws nothing
+          if (e < 0.06) k = t[7] || 12;
+        }
+      }
+      return [d, k];
+    }
     for (const L of [0, 1]) {
       const l = world.levels[L],
         cell = l.cell,
@@ -89,21 +136,18 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
             neck = new Uint8Array(N * N);
           for (let j = 0; j < N; j++)
             for (let i = 0; i < N; i++) {
-              const x = (i + ci * C - PAD + 0.5) * cell - X0,
-                y = (j + cj * C - PAD + 0.5) * cell - Y0;
-              let d = plan[L](x, y),
-                k = d < 0.06 ? PC[L](x, y) : 0;
-              for (const t of mine) {
-                const e = -box(x, y, t[2] - t[5], t[3] - t[6], t[2] + t[5], t[3] + t[6]);
-                if (e < d) {
-                  d = Math.max(e, -0.45); // past 62 cm in, the shader draws nothing
-                  if (e < 0.06) k = t[7] || 12;
-                }
-              }
+              const [d, k] = ground(
+                L,
+                mine,
+                (i + ci * C - PAD + 0.5) * cell - X0,
+                (j + cj * C - PAD + 0.5) * cell - Y0
+              );
               f[j * N + i] = Math.max(-FAR, Math.min(FAR, d));
               kind[j * N + i] = k;
             }
-          l.put(ci, cj, { f, kind, neck }, l.version);
+          const piece = { f, kind, neck };
+          l.put(ci, cj, piece, l.version);
+          if (L === 0) dug.push([ci, cj, piece]);
         }
       /* what lies there: mine, and nothing of the seed's */
       const here = (x, y) => Math.abs(x - X0) < 60 && Math.abs(y - Y0) < 60;
@@ -143,9 +187,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         const was = l[n];
         if (was) l[n] = (x, y, ...r) => (here(x, y) ? f(x, y, ...r) : was(x, y, ...r));
       };
-      wrap("around", (x, y, r) =>
-        props.filter(o => (o.what !== "mypack" || !T.packed) && Math.hypot(o.x - x, o.y - y) < r + (o.R || 0))
-      );
+      wrap("around", (x, y, r) => props.filter(o => !o.gone && Math.hypot(o.x - x, o.y - y) < r + (o.R || 0)));
       wrap("crossings", () => []);
       wrap("known", () => false);
       wrap("low", () => false);
@@ -156,26 +198,53 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       }
       T["props" + L] = props;
     }
-    T.props0.push({
-      kind: "prop",
-      what: "mypack",
-      x: X(5.0),
-      y: Y(3.1),
-      a: 0,
-      k: 0,
-      R: 0.4,
-      id: "tut:pack",
-      level: 0,
-      s: 0.5
-    });
+    const loose = (what, x, y, more) => {
+      const o = {
+        kind: "prop",
+        what,
+        x: X(x),
+        y: Y(y),
+        a: 0,
+        k: 0,
+        R: 0.8,
+        id: "tut:" + what,
+        level: 0,
+        s: 0.5,
+        ...more
+      };
+      T.props0.push(o);
+      return o;
+    };
+    const packs = loose("mypack", ...PACK),
+      leaf = loose("doorback", 6.88, 4.6, { gone: true }),
+      shutDoor = T.props0.find(o => o.what === "door");
+    /* the key turned: the door swings back on the wall, and the ground is worked out again without it */
+    function unlock() {
+      const l = world.levels[0],
+        { C, PAD, N, FAR } = G,
+        mine = solids.filter(t => t[0] === 0 && t[1] !== "door");
+      T.open = shutDoor.gone = true;
+      leaf.gone = false;
+      for (const [ci, cj, p] of dug)
+        for (let j = 0; j < N; j++)
+          for (let i = 0; i < N; i++) {
+            const x = (i + ci * C - PAD + 0.5) * l.cell - X0,
+              y = (j + cj * C - PAD + 0.5) * l.cell - Y0;
+            if (Math.abs(x - DOOR[0]) > 2 || Math.abs(y - DOOR[1]) > 2) continue;
+            const [d, k] = ground(0, mine, x, y);
+            p.f[j * N + i] = Math.max(-FAR, Math.min(FAR, d));
+            p.kind[j * N + i] = k;
+          }
+      l.redrawn(); // the picture's copy of the ground is read again (view2d.js `load`)
+      Sounds.play("door-open");
+    }
 
     /* ---- the world, held to the lesson ---- */
     let on = false,
       frozen = false,
       step = null,
       foe = null;
-    const me = () => world.me,
-      near = (x, y, r) => Math.hypot(me().x - X(x), me().y - Y(y)) < r;
+    const me = () => world.me;
     const real = {
       tick: world.tick,
       near: world.nearby,
@@ -186,23 +255,30 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     };
     world.offMap = p => (on ? false : real.off(p));
     world.block = (...a) => (on ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
-    const packHere = p => !T.packed && p.level === 0 && Math.hypot(p.x - X(5.0), p.y - Y(3.1)) < 1.1;
-    world.nearby = (p, r) =>
-      on && packHere(p) ? { kind: "item", what: "mypack", x: X(5), y: Y(3.1) } : real.near(p, r);
-    NAMES.mypack = "backpack";
+    const by = (p, at, r) => p.level === 0 && !p.climb && Math.hypot(p.x - X(at[0]), p.y - Y(at[1])) < r,
+      packHere = p => !T.packed && by(p, PACK, 1.1),
+      doorHere = p => !T.open && by(p, DOOR, 1);
+    world.nearby = (p, r) => (on && (packHere(p) || doorHere(p)) ? { kind: "tut" } : real.near(p, r));
+    world.plain = true; // "Press E to interact" at everything (Ric, 2026-12-21: "a very used anfd good term"; loop.js)
     NAMES.slip = "note";
+    world.RULES.fixed.push("doorkey"); // no Drop: it is the only way on
     DO.use = p => {
-      if (!on) return real.use(p);
-      if (packHere(p) && !p.climb) {
-        T.packed = true;
+      if (!on || p.climb) return real.use(p);
+      if (packHere(p)) {
+        T.packed = packs.gone = true;
+        // the key to the storeroom, and the note, which goes in the notebook as any paper does
+        world.stow(p, "doorkey");
+        world.stow(p, "slip", { text: NOTE });
         wear(p);
         Sounds.play("pack-open");
         buttons();
         return "took";
       }
-      const o = real.near(p);
-      if (o && o.kind === "well" && o.down && !has("slip") && !T.jump) {
-        say(T.packed ? "Take the note first." : "Take the backpack first.", 2.5);
+      if (doorHere(p)) {
+        if (has("doorkey")) {
+          p.bag = p.bag.filter(t => t.what !== "doorkey");
+          unlock();
+        } else say("It's locked. The key is in your backpack.", 3);
         return null;
       }
       return real.use(p);
@@ -278,108 +354,102 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       b.slots = slots.map(s => s && { id: "tut" + (T.n = (T.n || 0) + 1), ...s });
     };
 
-    /* ---- the words: a scrap of paper with room on it, where the screen is empty. The keys are the player's own. ---- */
-    const key = a => (padActive() ? padName(a) || kn(a) : kn(a)),
-      press = (a, tap) => (touch ? `Tap ${tap}` : `Press ${key(a)}`);
-    const lightWith = () => {
-      if (touch) return "Tap Light";
-      if (padActive()) return "Press " + padName("light");
-      return ctl.mouse[0] === "light" ? "Click" : "Press " + kn("light");
-    };
-    const walkWith = () => {
-      if (touch) return "Your left thumb walks. Your right thumb looks.";
-      if (padActive()) return "The left stick walks. The right stick looks.";
-      return `${kn("fwd")} walks toward the mouse. ${kn("back")} backs away, ${kn("left")} and ${kn("right")} step sideways.`;
-    };
-    if (ctl.steer === "keys") T.keys = true;
-    const swingWith = () =>
+    /* ---- the words. Ric, 2026-12-21: "it just needs to be clear and consise", "it also needs to be more about telling you
+       what to do", and nothing that takes the player for an idiot. So: the top line is the next thing to do, the one under it
+       is where or how, and nothing explains itself. A key is written [[E]] and drawn as one (`keyed`, world.js); it is
+       always the player's own key, button or thumb. ---- */
+    const cap = (a, tap) => `[[${touch ? tap : (padActive() && padName(a)) || kn(a)}]]`;
+    const press = (a, tap) => `${touch ? "Tap" : "Press"} ${cap(a, tap)}`;
+    const light = () =>
+      !touch && !padActive() && ctl.mouse[0] === "light" ? "Click the mouse." : press("light", "Light");
+    const moving = () =>
       touch
-        ? "Tap Swing"
+        ? "Left thumb to walk. Right thumb to look."
         : padActive()
-          ? "Press " + padName("swing")
-          : `Press ${kn("swing")}` + (ctl.mouse[2] === "swing" ? " or right click" : "");
+          ? `Left stick to walk. Right stick to look. ${cap("run")} to run.`
+          : ctl.steer === "keys"
+            ? `${cap("fwd")} ${cap("back")} to walk. ${cap("left")} ${cap("right")} to turn. ${cap("run")} to run.`
+            : `Look with the mouse. ${cap("fwd")} ${cap("left")} ${cap("back")} ${cap("right")} to walk. ${cap("run")} to run.`;
+
+    const atChest = () => papers.showing === "search" && Math.hypot(me().x - X(CHEST[0]), me().y - Y(CHEST[1])) < 2.5;
 
     const STEPS = [
       {
-        id: "behind",
-        go: () => (T.ways = new Set()),
-        t: "Turn all the way round.",
-        m: () =>
-          (touch
-            ? "Your right thumb looks. "
-            : T.keys
-              ? `${kn("left")} and ${kn("right")} turn you. `
-              : padActive()
-                ? "The right stick looks. "
-                : "You face the mouse. ") + "You can't see what's behind you, so check.",
-        done: () => T.ways.size > 6 && T.age > 2.5
-      },
-      {
-        id: "walk",
-        t: "Walk through to the kitchen.",
-        m: () =>
-          (T.keys && !touch && !padActive() ? `${kn("fwd")} walks the way you face.` : walkWith()) +
-          (touch ? "" : ` Hold ${key("run")} to run.`) +
-          " You can change the controls in the menu.",
-        late: "The kitchen is through the doorway on the right.",
-        done: () => me().x > X(4.75)
-      },
-      {
-        id: "take",
-        t: () => (T.packed ? "Take the note." : has("slip") ? "Take the backpack." : "Take the backpack and the note."),
-        m: () => `Stand next to a thing. ${press("use", "Use")} to pick it up.`,
-        late: () => `Both are on the kitchen floor, by the doorway. Stand next to one. ${press("use", "Use")}.`,
-        done: () => T.packed && has("slip")
+        id: "intro",
+        stop: true,
+        t: "",
+        go: () =>
+          page(
+            "There are tunnels under Paris.",
+            "Find what's hidden in them and get back out alive. You have a flashlight, a map and a backpack.",
+            "This is your house. It has a way down.",
+            ["Start", () => next()]
+          ),
+        done: () => false
       },
       {
         id: "pack",
+        t: "Get your backpack.",
+        m: () => ["It's in the living room. Go up the hall, on the right.", moving()],
+        done: () => T.packed
+      },
+      {
+        id: "look",
         stop: true,
         t: "Open your backpack.",
-        m: () => `${press("pack", "Pack")}. Everything you carry is in it.`,
+        m: () => press("pack", "Pack"),
         done: () => papers.showing === "pack"
       },
       {
         id: "inside",
         stop: true,
         t: () =>
-          ({ notes: "Your notebook", draw: "Your sketchbook", map: "Your map", guide: "The Cata Guide" })[
-            papers.showing
-          ] || "What's in your backpack",
+          ({ notes: "Notebook", draw: "Sketchbook", map: "Map", guide: "Cata Guide" })[papers.showing] || "Backpack",
         m: () =>
           ({
-            notes:
-              "Any paper you find goes in here by itself. Your note is under the tab on the right. You can write in it too.",
-            draw: "Blank pages. Draw your own maps in it.",
-            map: "The real one shows the surveyed tunnels. Your cellar isn't on it.",
-            guide: "A page on everything that lives down there."
-          })[papers.showing] ||
-          "Papers you find go in the notebook. The sketchbook is for drawing your own maps. Look around, then close it.",
+            notes: "Notes you find are kept here. There's one under the tab on the right.",
+            draw: "Draw your own maps here.",
+            map: "Every tunnel anyone has mapped. Your cellar isn't on it.",
+            guide: "What lives in the tunnels, and what to do about it."
+          })[papers.showing] || [
+            "You have the cellar key, batteries, chalk and a first aid kit.",
+            "Notes you find go in the red notebook. The green sketchbook is for drawing maps.",
+            touch ? "Close it when you're done." : `${press("pack")} to close it.`
+          ],
         done: () => !papers.showing
       },
       {
+        id: "door",
+        t: "Unlock the cellar door.",
+        m: () => ["It's in the hall, by your bedroom.", `${press("use", "Use")} to interact.`],
+        done: () => T.open
+      },
+      {
         id: "hatch",
-        t: "Go down to the cellar.",
-        m: () => `The hatch is in the kitchen floor. ${press("use", "Use")} beside it.`,
+        t: "Climb down.",
+        m: () => `${press("use", "Use")} to interact with the ladder.`,
         done: () => me().level === 1 && !me().climb
       },
       {
         id: "light",
         t: "Turn on your flashlight.",
-        m: () => `${lightWith()}. The same again turns it off.`,
+        m: light,
         done: () => me().lamp
       },
       {
         id: "chalk",
-        t: "Chalk the wall.",
-        m: () =>
-          `Face a wall. ${press("chalk", "Chalk")}. Marks stay, so you can tell where you've been. Pick the mark in your pack.`,
+        t: "Mark the wall with chalk.",
+        m: () => [`Face a wall. ${press("chalk", "Chalk")}`, "Marks stay, so you can find your way back."],
         done: () => world.marks.length > T.marks,
         go: () => (T.marks = world.marks.length)
       },
       {
         id: "search",
-        t: "Search what's lying about.",
-        m: () => `Rubbish, crates, barrels. ${press("use", "Use")} beside one, then take what you want.`,
+        t: "Search for supplies.",
+        m: () =>
+          papers.showing === "search"
+            ? `${touch ? "Tap" : "Click"} what you want to take.`
+            : `${press("use", "Use")} to interact with rubbish, crates and barrels.`,
         // thirty seconds: good light, then the last twelve of it fading (`power` in core.js dims a low battery)
         each: () => (me().charge = T.age < 18 ? 0.5 : Math.max(0, (0.13 * (30 - T.age)) / 12)),
         done: () => me().charge <= 0,
@@ -393,11 +463,9 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         id: "cells",
         need: "cells",
         stop: true,
-        t: "Your batteries are dead.",
+        t: "Change your batteries.",
         m: () =>
-          papers.showing === "pack"
-            ? (touch ? "Tap" : "Click") + " the batteries, then Use."
-            : `${press("pack", "Pack")}. The batteries are in it.`,
+          papers.showing === "pack" ? "Pick the batteries, then Use." : `Open your backpack. ${press("pack", "Pack")}`,
         done: () => me().swap > 0 || me().charge > 0.1
       },
       { id: "wait", t: "", done: () => !me().swap && me().charge > 0.1 && T.age > 0.4 },
@@ -412,37 +480,18 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => T.age > 1.7
       },
       {
-        id: "guide",
-        stop: true,
-        t: "The wall dead",
-        m: () =>
-          `The Cata Guide has a page on everything down here. ${touch ? "" : "Your light follows the mouse. "}Read this one, then put it away.`,
-        go: () => {
-          papers.open("guide");
-          openAt("walldead");
-        },
-        done: () => !papers.showing
-      },
-      {
         id: "hit",
         t: "",
         go: () => {
-          // it was coming while he read
-          const p = me(),
-            a = Math.atan2(foe.y - p.y, foe.x - p.x),
-            q = world.settle(world.levels[1], p.x + Math.cos(a) * 0.75, p.y + Math.sin(a) * 0.75, 0.2);
-          if (q) [foe.x, foe.y] = q;
           Object.assign(foe, { halt: 0.35, rest: 0, think: 0 });
-          T.boned = p.boned;
+          T.boned = me().boned;
         },
         done: () => me().boned !== T.boned || foe.phase === "dead" || T.age > 12
       },
       {
         id: "run",
-        t: "Get away from it.",
-        m: () =>
-          (touch ? "Push your left thumb further to run." : `Hold ${key("run")} to run.`) +
-          " It's half as fast as you.",
+        t: "Run.",
+        m: () => (touch ? "Push your left thumb further. " : `Hold ${cap("run")}. `) + "It's slower than you.",
         done: () => foe.phase === "dead" || foe.phase === "down" || Math.hypot(foe.x - me().x, foe.y - me().y) > 4.5
       },
       {
@@ -450,28 +499,29 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         need: "kit",
         stop: true,
         skip: () => me().hp > 0.99,
-        t: "You're bleeding.",
+        t: "Stop the bleeding.",
         m: () =>
           papers.showing === "pack"
-            ? (touch ? "Tap" : "Click") + " the first aid kit, then Use."
-            : `${press("pack", "Pack")}. There's a first aid kit in it.`,
+            ? "Pick the first aid kit, then Use."
+            : `Open your backpack. ${press("pack", "Pack")}`,
         done: () => me().hp > 0.99 && !me().bleed,
         end: () => (foe.halt = Math.max(foe.halt, 2.5))
       },
       {
         id: "chest",
-        t: "Find the chest.",
-        m: "The note says it's past the barrels. It won't stop for you from here on.",
-        late: "It's in a room at the far end from the ladder. Three barrels stand outside it.",
+        t: () => (atChest() ? "Take the crowbar." : "Find the chest."),
+        m: () => (atChest() ? `${touch ? "Tap" : "Click"} it.` : "It's past the barrels."),
+        late: () => (atChest() ? "It goes in your hand." : "It's at the far end from the ladder, past three barrels."),
         done: () => !!me().arm && !papers.showing
       },
       {
         id: "back",
-        t: "Take it back upstairs.",
+        t: "Go back up the ladder.",
         m: () =>
           foe.phase === "dead"
-            ? `${swingWith()} to use the crowbar.`
-            : `${swingWith()} to use the crowbar. Two good hits put a skeleton down for good. Or go round it.`,
+            ? `${press("swing", "Swing")} to swing the crowbar.`
+            : `${press("swing", "Swing")} to hit the skeleton. Two hits kill it.`,
+        late: () => `It's at the other end from the chest. ${press("use", "Use")} to interact with it.`,
         go: () => {
           // between him and the ladder, if it is still up and he is not looking at it
           if (foe.phase === "dead") return;
@@ -480,8 +530,20 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
           if (!world.sees(foe.x, foe.y, p) && !world.sees(s[0], s[1], p) && Math.hypot(p.x - s[0], p.y - s[1]) > 4)
             Object.assign(foe, { x: s[0], y: s[1], phase: "walk", think: 0 });
         },
-        late: () => `The ladder is at the other end from the chest. ${press("use", "Use")} beside it.`,
         done: () => me().level === 0 && !me().climb
+      },
+      {
+        // last, up in the light, not while it is coming at you (Ric, 2026-12-21)
+        id: "guide",
+        stop: true,
+        t: "Read the Cata Guide.",
+        m: () =>
+          "It's in your backpack. It says what lives down there and what to do about it. Put it away when you're done.",
+        go: () => {
+          papers.open("guide");
+          openAt("walldead");
+        },
+        done: () => !papers.showing
       },
       { id: "end", stop: true, t: "", go: () => finish(), done: () => false }
     ];
@@ -505,14 +567,14 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     const str = v => (typeof v === "function" ? v() : v) || "";
     function words() {
       const t = on && state === "play" && step ? str(step.t) : "",
-        m = t ? str(step.late && T.age > 40 ? step.late : step.m) : "", // somebody who is stuck is told where
-        k = t + "|" + m;
+        m = t ? [].concat(str(step.late && T.age > 40 ? step.late : step.m)) : [], // somebody who is stuck is told more
+        k = t + "|" + m.join("|");
       el.hidden = !t;
       if (k === shown || !t) return void (shown = t ? shown : "");
       shown = k;
-      el.innerHTML = `<div class="scrap${step.stop ? " stop" : ""}" style="--r:-.5deg"><span class="p"><h2></h2><p></p></span></div>`;
+      el.innerHTML = `<div class="scrap${step.stop ? " stop" : ""}" style="--r:-.5deg"><span class="p"><h2></h2>${"<p></p>".repeat(m.length)}</span></div>`;
       el.querySelector("h2").textContent = t;
-      el.querySelector("p").textContent = m;
+      el.querySelectorAll("p").forEach((p, i) => keyed(p, m[i]));
       if (self.CatacombsScraps) {
         el.firstChild._paper = { seed: 40 + STEPS.indexOf(step), torn: "rb" };
         CatacombsScraps.lay(el.firstChild);
@@ -536,7 +598,6 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       HOUSE.home = p.level === 0 ? 1 : 0;
       world.daylight = p.level === 0; // sounds/sound-scene.js: no cave air up here
       T.age += dt;
-      if (T.ways) T.ways.add(Math.floor(((p.look + 12.566) % 6.283) / 0.786)); // which of the eight ways he has looked
       p.wind = Math.max(p.wind, 0.25);
       p.bleed = Math.min(p.bleed, 0.4);
       if (!frozen && p.hp < 0.35) p.hp = 0.35;
@@ -568,15 +629,41 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       history.replaceState(null, "", location.pathname + to); // a new # alone loads nothing
       location.reload();
     };
-    function finish() {
-      const d = $("tutend");
-      d.innerHTML = `<h2>That was your cellar.<br>The real one is 100 km.</h2><p>Go down with friends. In a server, <span></span> to talk. Only people near you can hear.</p><button class="on">Become a Cataphile</button><button class="off">Back to the title</button>`;
-      d.querySelector("span").textContent = touch ? "hold Talk" : `hold ${key("talk")}`;
-      d.querySelector(".on").onclick = () => leave(IN);
-      d.querySelector(".off").onclick = leave;
+    /* a black page over it all, for before and after: a line, what else there is to say, and its buttons */
+    function page(head, ...rest) {
+      const d = $("tutpage");
+      d.innerHTML = "";
+      const add = (tag, s) => {
+        const e = document.createElement(tag);
+        keyed(e, s);
+        d.append(e);
+        return e;
+      };
+      add("h2", head);
+      T.press = [];
+      for (const r of rest) {
+        if (typeof r === "string") {
+          add("p", r);
+          continue;
+        }
+        const go = () => {
+          d.hidden = true;
+          r[1]();
+        };
+        T.press.push(go);
+        add("button", r[0]).onclick = go;
+      }
       d.hidden = false;
-      d.querySelector(".on").focus({ preventScroll: true });
+      const b = d.querySelector("button");
+      if (b) b.focus({ preventScroll: true });
     }
+    const finish = () =>
+      page(
+        "You're ready.",
+        `Play with friends in a server. Hold ${cap("talk", "Talk")} to talk. Only people near you can hear.`,
+        ["Become a Cataphile", () => leave(IN)],
+        ["Back to the title", leave]
+      );
 
     function start(where) {
       const f = Catacombs.create(M, { above: true, game: 20261220 });
@@ -604,17 +691,10 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         .concat(p.bag.filter(t => t.what === "cells").slice(0, 1));
       mouse.a = 0.4;
       T.packed = false;
-      HOUSE.tiles = X(4.4);
+      Object.assign(HOUSE, { x: X0, y: Y0 });
       world.thing.mode = "gone";
       on = true;
       packed = true; // the game's own hint about the pack: the lesson says it
-      // the note, by the pack: a paper like any other, so it goes in the notebook when it is taken
-      world.stow(p, "slip", { text: "There's a chest in the cellar, past the barrels." });
-      const s = p.bag.findIndex(t => t.what === "slip");
-      world.putDown(p, p.bag[s].id);
-      const note = world.items(0, p.x, p.y, 3).find(o => o.what === "slip");
-      note.x = X(5.05);
-      note.y = Y(3.75);
       fill("trash", [{ what: "can" }, null]);
       fill("crate", [null, { what: "cells" }, { what: "candle", left: 1, lit: false }]);
       fill("bucket", [null]);
@@ -628,8 +708,9 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       view.snap();
       wasOff = false;
       if (where === "cellar") {
-        T.packed = T.jump = true;
-        world.stow(p, "slip", { text: "There's a chest in the cellar, past the barrels." });
+        T.packed = packs.gone = true;
+        unlock();
+        world.stow(p, "slip", { text: NOTE });
         Object.assign(p, { level: 1, x: X(HATCH[0]) - 0.6, y: Y(HATCH[1]), look: Math.PI });
         mouse.a = Math.PI;
         view.snap();

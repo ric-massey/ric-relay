@@ -492,41 +492,42 @@ function frame(now) {
     if (sayT <= 0) $("say").classList.remove("on");
   } else if (!touch && !papers.showing && world.mobs && world.mobs.phoneBy(p)) {
     const ph = world.mobs.phoneBy(p);
-    $("say").textContent = withKey(`E: the telephone (No. ${ph.num}, ${ph.name})`);
-    $("say").classList.add("on");
+    prompt1(withKey(`E: the telephone (No. ${ph.num}, ${ph.name})`));
   } else if (cata && !touch) {
-    $("say").textContent = withKey("E: talk to him");
-    $("say").classList.add("on");
+    prompt1(withKey("E: talk to him"));
   } else if (o && o.kind === "crown" && !touch) {
-    $("say").textContent = withKey(
-      {
-        wall: "E: look at the wall",
-        plaque: "E: look at the plaque",
-        door: "E: inspect wall",
-        lid: "E: push the top off",
-        crown: "E: take the crown",
-        king: "E: inspect the skeleton"
-      }[o.what]
+    prompt1(
+      withKey(
+        {
+          wall: "E: look at the wall",
+          plaque: "E: look at the plaque",
+          door: "E: inspect wall",
+          lid: "E: push the top off",
+          crown: "E: take the crown",
+          king: "E: inspect the skeleton"
+        }[o.what]
+      )
     );
-    $("say").classList.add("on");
   } else {
     let w =
       o && !touch
-        ? o.kind === "well"
-          ? o.down
-            ? "E: go down"
-            : "E: climb up"
-          : o.kind === "way"
-            ? "E: climb back out"
-            : o.kind === "item"
-              ? `E: pick up the ${named(o.what)}`
-              : o.kind === "seven"
-                ? "E: pick it up"
-                : o.search
-                  ? `E: ${VERB[o.search]}`
-                  : o.kind === "shaft"
-                    ? "E: look up the shaft"
-                    : "E: the steps"
+        ? world.plain
+          ? `Press [[${withKey("E: ").slice(0, -2)}]] to interact` // the tutorial's
+          : o.kind === "well"
+            ? o.down
+              ? "E: go down"
+              : "E: climb up"
+            : o.kind === "way"
+              ? "E: climb back out"
+              : o.kind === "item"
+                ? `E: pick up the ${named(o.what)}`
+                : o.kind === "seven"
+                  ? "E: pick it up"
+                  : o.search
+                    ? `E: ${VERB[o.search]}`
+                    : o.kind === "shaft"
+                      ? "E: look up the shaft"
+                      : "E: the steps"
         : "";
     w = withKey(w);
     // what can be read here (a plaque) shows with the nearest thing's E on the line under it, so a box or a thing on
@@ -534,8 +535,7 @@ function frame(now) {
     const r = (!o || o.search || o.kind === "item") && world.crown && world.crown.readable(p),
       line = r ? r.text.join("  ·  ") + (w ? "\n" + w : "") : w;
     if (line) {
-      $("say").textContent = line;
-      $("say").classList.add("on");
+      prompt1(line);
     } else $("say").classList.remove("on");
   }
 }

@@ -9,7 +9,7 @@
   const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const FS = `
 precision highp float;
-uniform float home, tiles; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
+uniform float home; uniform vec2 house; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
 uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
 uniform vec3 RM[4]; uniform vec4 SP[6]; uniform sampler2D field, kindT, art, things;
 const float FAR=4.;
@@ -80,7 +80,11 @@ void main(){
     float k=kind(w-g*(d+.16)), side=smoothstep(.95,.05,d);
     float tone=n*.75+grain*.22;
     if(home>.5){ /* the tutorial's house (draw/house.js) */
-      if(w.x<tiles){ /* oak boards, along the room, each its own length and colour */
+      vec2 q=w-house; bool tiled=q.x<4.5&&(q.y<-.3||q.y>3.9), flag=q.x>6.5&&q.y>1.5; /* the kitchen and bathroom; the storeroom; page/tutorial.js has the plan */
+      if(flag){ /* old flagstones round the hatch */
+        float row=floor(w.y/.52), bx=w.x/.68+mod(row,2.)*.5; vec2 f=vec2(fract(bx)*.68,fract(w.y/.52)*.52); float id=h1(vec2(floor(bx),row));
+        col=ramp(vec3(.30,.29,.27),vec3(.38,.365,.335),vec3(.45,.43,.395),vec3(.52,.50,.46),id*.5+n*.4+grain*.12); if(f.x<.03||f.y<.03)col*=.5; else if(f.x>.65||f.y>.49)col*=.86;
+      } else if(!tiled){ /* oak boards, along the room, each its own length and colour */
         float row=floor(w.y/.145), s=h1(vec2(row,3.)), len=1.5+.6*s, bx=(w.x+s*7.)/len, id=h1(vec2(floor(bx),row)); vec2 f=vec2(fract(bx)*len,fract(w.y/.145)*.145);
         float gr=ns(vec2(w.x*3.+id*30.,w.y*52.))*.6+ns(vec2(w.x*11.,w.y*90.+id*9.))*.4;
         col=ramp(vec3(.33,.205,.115),vec3(.43,.28,.165),vec3(.51,.345,.21),vec3(.58,.41,.26),id*.55+gr*.45); if(f.y<.028||f.x<.028)col*=.55; else if(f.y>.118)col*=.93;
@@ -246,7 +250,7 @@ void main(){
     if(home>.5){
       /* plaster on a stone wall, seen from above: the skirting at its foot, then paper with a stripe */
       col=ramp(vec3(.50,.47,.40),vec3(.60,.565,.48),vec3(.66,.62,.53),vec3(.71,.67,.58),n*.6+grain*.25);
-      if(w.x<tiles){ col*=vec3(.80,.90,.92); if(fract(u/.174)<.34)col*=.88; } if(z<.075)col=vec3(.40,.27,.17)*(.9+.2*grain); else if(z<.10)col*=.6;
+      vec2 q=w-house; bool plain=q.x<4.5?(q.y<-.3||q.y>3.9):(q.x>6.5&&q.y>1.5); if(!plain){ col*=q.x<4.5?vec3(.80,.90,.92):q.x<6.5?vec3(1.02,.97,.86):vec3(.80,.90,.76); if(q.x<4.5||q.x>6.5){ if(fract(u/.174)<.34)col*=.88; } } if(z<.075)col=vec3(.40,.27,.17)*(.9+.2*grain); else if(z<.10)col*=.6;
     } else
     if((k>4.5&&k<5.5)||sooty){ /* bones stacked: the knuckle ends of long bones in rows, and courses of skulls */
       a=vec3(.085,.06,.04);bb=vec3(.36,.275,.17);c=vec3(.575,.475,.315);e=vec3(.74,.645,.465); float zz=z-.058;
@@ -320,7 +324,7 @@ void main(){
     over.after(tagLayer);
     const G = root.CatacombsGround,
       A = root.CatacombsPerson,
-      HOUSE = root.CatacombsHouse, // the tutorial's house: daylight, boards and tiles while `home` is 1
+      HOUSE = root.CatacombsHouse, // the tutorial's house: daylight and each room's floor while `home` is 1
       MM = A.metre,
       ctx = over.getContext("2d"),
       alb = document.createElement("canvas"),
@@ -366,7 +370,7 @@ void main(){
     };
     const NAMES = [
       "home",
-      "tiles",
+      "house",
       "at0",
       "me",
       "org",
@@ -1731,7 +1735,7 @@ void main(){
       gl.uniform4f(U.DI, di[0], di[1], di[2], di[3]);
       gl.uniform4f(U.DJ, di[4], di[5], di[6], di[7]);
       gl.uniform1f(U.home, HOUSE ? HOUSE.home : 0);
-      gl.uniform1f(U.tiles, HOUSE ? HOUSE.tiles : 0);
+      gl.uniform2f(U.house, HOUSE ? HOUSE.x : 0, HOUSE ? HOUSE.y : 0);
       gl.uniform1f(U.floorK, st.look || 0);
       gl.uniform1f(U.tagd, st.tags || 0);
       {

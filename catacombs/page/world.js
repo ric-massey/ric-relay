@@ -582,7 +582,35 @@ const keys = new Set(),
 let kA = world.me.look || 0,
   kAt = 0,
   padA = null; // padA: where he faces with a controller while the look stick is let go   // where he faces when turning with the keys (Controls → Keys → Turn with); the page's, never the world's
+/* Words with keys in them, [[E]], put in `el` with each key drawn as one off a keyboard (Ric, 2026-12-21: "put a small box
+   over the letter that you press so it looks a bit more like a key on a keyboard") */
+const keyed = (el, s) => {
+  if (!el.replaceChildren) return void (el.textContent = s.replace(/\[\[(.+?)\]\]/g, "$1"));
+  el.replaceChildren(
+    ...s
+      .split(/\[\[(.+?)\]\]/)
+      .map((t, i) => (i % 2 ? Object.assign(document.createElement("kbd"), { textContent: t }) : t))
+  );
+};
+let prompted = null; // what the line at the bottom is showing, so it is not built again every frame
+const prompt1 = line => {
+  if (line !== prompted) {
+    const k = withKey("E: "); // Use, as it is bound now
+    if ($("say").replaceChildren)
+      keyed(
+        $("say"),
+        line
+          .split("\n")
+          .map(l => (l.startsWith(k) ? `[[${k.slice(0, -2)}]] ${l.slice(k.length)}` : l))
+          .join("\n")
+      );
+    else $("say").textContent = line.replace(/\[\[|\]\]/g, "");
+    prompted = line;
+  }
+  $("say").classList.add("on");
+};
 const say = (s, n = 4) => {
+  prompted = null;
   $("say").textContent = s;
   $("say").classList.add("on");
   sayT = n;

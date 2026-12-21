@@ -89,7 +89,7 @@ test/               the suites .github/checks.mjs runs
 | `map/map-data.js`, `map/sheet.jpg` | the surveyed levels, and the paper. **Generated** from the plates outside the repo (see The map), never edited |
 | `draw/view2d.js` | the top-down picture (WebGL). Reads the world, changes nothing |
 | `draw/person2d.js` | the man, the cast, shafts, weapons and everything standing in rooms, on the pixel grid |
-| `draw/house.js` | the tutorial's house: its furniture, its note, and the man before he has a pack (`docs/TUTORIAL.md`) |
+| `draw/house.js` | the tutorial's house: its furniture and doors, and the man before he has a pack (`docs/TUTORIAL.md`) |
 | `draw/things2d.js` | everything that can be gone through, shut and opened, and its inside |
 | `draw/skull-wall.webp` | the continuous front-facing ossuary wall: six skulls across and five down, repeated four times beneath 120 transparent click targets; built-in imagegen artwork, prompt below |
 | `draw/scraps.js` | the title's and the lobby's torn notebook scraps: the paper, its pencil ring and marks, and the shadows away from the light (2026-12-10) |
@@ -2191,7 +2191,9 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
   has no key now."). Keys are bound by where they are on the keyboard (`e.code`), so W A S D stay put on a French one.
   Ctrl, Alt and Cmd stay the browser's; Esc (menu) and 1 2 3 (La Voisin's bottles) cannot be moved. Pack keeps Tab as
   its second key, and inside the pack Tab still goes from thing to thing. The E prompts, "Press B" and "Press Q" name
-  whatever key is bound now (`kn`, `withKey`), so "E: look at the wall" reads the same until somebody moves Use.
+  whatever key is bound now (`kn`, `withKey`), so "E: look at the wall" reads the same until somebody moves Use. Since
+  2026-12-21 the key is drawn in a small box like one off a keyboard (Ric: "put a small box over the letter that you press"):
+  `prompt1` and `keyed` in `page/world.js`; the prompts are still written with "E: " in front.
 - **Turn with the mouse, or the keys.** The mouse is the default and stays it. **Turn with the keys** is for a laptop
   with no mouse (Ric, 2026-12-02: "space or the up arrow to go forward and the arrows to turn"): Left and Right turn
   him at 2.6 rad/s, under the rules' own 3.5, and Forward walks the way he faces (`kA` in `frame` and `input`). **The

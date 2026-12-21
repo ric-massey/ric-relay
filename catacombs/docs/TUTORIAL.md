@@ -7,8 +7,10 @@ room to improve". So it is in the game on that branch only, and goes to `main` w
 |---|---|
 | The button, right under Become a Cataphile | `index.html` `#ttut`; hidden while you are in a server (`go` in `page/world.js`) |
 | The lesson: the ground it digs, the steps, the words, the freezing, the end | `page/tutorial.js` |
-| The house's furniture, the note, the man with no pack yet | `draw/house.js` |
-| Daylight, boards, tiles and plaster | the floor shader in `draw/view2d.js`, while `home` is 1 |
+| The house's furniture and doors, the man with no pack yet | `draw/house.js` |
+| Daylight, and each room's floor and wallpaper | the floor shader in `draw/view2d.js`, while `home` is 1. It tells the rooms by the plan's own numbers, so **move a wall in one and move it in the other** |
+| The locked door | ground like a wall till the key is used, then `unlock` works it out again without it (`redrawn` in `rules/ground.js`) |
+| Keys drawn as keys | `keyed` and `prompt1` in `page/world.js`: `[[E]]` in a line is drawn as a key |
 | The skeleton | the game's own (`mobs.bones` ticks it and nothing else of the cast; its key is `cellar`) |
 | No cave air, drips or songs in the house | `world.daylight` in `sounds/sound-scene.js` |
 | A start-to-end test | `test/page.test.mjs`, "the tutorial" |
@@ -32,25 +34,45 @@ puzzles. but some will"). So the lesson is exploring, searching and staying aliv
 them and some won't. What every prize does have is something telling you where to go next, so it has one small one of
 those, a note.
 
+## How it is written (Ric, 2026-12-21, after playing it)
+
+"it just needs to be clear and consise", "it also needs to be more about telling you what to do. like. go pick up your
+bakcpack", and "i dont want the computer to think your and idiot". So:
+
+- **The big line is the next thing to do**: "Get your backpack." Under it, where it is or which key. Nothing else.
+- **No explaining what anybody can see for themselves.** "Turn all the way round" and "you can't see behind you" came out.
+- **Keys look like keys**, everywhere in the game, not only here ("put a small box over the letter that you press").
+- **"Press E to interact"** at everything in the lesson ("interact with e is a very used anfd good term"). The real game
+  still says what each thing is ("E pick up the batteries").
+
 ## The run: about four minutes
 
 Your own house in Paris, and its cellar. Down with a reason, somewhere dark, trouble, something found, back up: the real
 game, small.
 
-| | Where | What happens | What you learn | Freeze? |
-|---|---|---|---|---|
-| 1 | Bedroom, bright | You turn all the way round, then walk to the kitchen. | you can't see behind you; your own controls, and that the menu changes them | no |
-| 2 | Kitchen, bright | Your backpack is by the door, a note beside it: "There's a chest in the cellar, past the barrels." Take both; the note goes in the notebook. | the pack; papers go in the notebook by themselves; the sketchbook is for your own maps; each book says what it is when opened | **yes**, until the pack is open |
-| 3 | Kitchen floor | A hatch drawn like the game's ways down. | Use, climbing | no |
-| 4 | Cellar, black | Nothing but you until you click. Then you chalk a wall. | the flashlight; chalk marks stay | no |
-| 5 | Cellar, a loop of passage | Rubbish and a crate to go through. One has batteries. | exploring, searching, taking | no |
-| 6 | Same place | About 30 s in, the light has faded and dies. | dim means low; changing batteries | **yes**, until you start the change |
-| 7 | Same place | The light comes back, and a skeleton is standing in it. | the Cata Guide, open at its page | **yes**, until you shut the book |
-| 8 | The loop | It hits you once. You are twice as fast, so you get away round the loop. | blood is your health; running | no |
-| 9 | The loop | You are bleeding. | the first aid kit | **yes**, until you use it |
-| 10 | Past the barrels | The chest the note told you about, with a crowbar in it. | following a paper pays | no |
-| 11 | The way back | The skeleton is between you and the ladder. Two hits kill it, or go round it. | fighting is a choice | no |
-| 12 | Up the hatch | Daylight. "That was your cellar. The real one is 100 km." Then on to the servers, or the title. | hold the talk key, and only people near you hear | |
+The house is a hall with the bedroom, kitchen and bathroom on one side, the living room and a locked storeroom on the other.
+**The backpack and the way down are in different rooms, and the key is in the backpack** (Ric: "when i see the down im going
+to run stright there without getting a backpack", "maybe your backpack has a key to another room").
+
+| | Where | What happens | Freeze? |
+|---|---|---|---|
+| 1 | A black page | What the game is, in three lines, and Start. | **yes** |
+| 2 | Bedroom, bright | Get your backpack: up the hall, in the living room. Your own controls are on the card. | no |
+| 3 | Living room | Open the backpack: the cellar key, batteries, chalk, kit. A note is already in the notebook. Each book says what it is when opened. | **yes**, until the pack is shut |
+| 4 | Hall | Unlock the cellar door. Without the key it says where the key is. The key cannot be dropped. | no |
+| 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
+| 6 | Cellar, black | Turn on the flashlight. Mark a wall with chalk. | no |
+| 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s in, the light fades and dies. | no |
+| 8 | Same place | Change the batteries. | **yes**, until you start the change |
+| 9 | Same place | The light comes back and a skeleton is standing in it. It walks up and hits you. Nothing opens and nothing is said. | no |
+| 10 | The loop | Run. Then stop the bleeding with the kit. | **yes**, for the kit |
+| 11 | Past the barrels | The chest, with a crowbar in it. | no |
+| 12 | The way back | The skeleton is between you and the ladder. Two hits kill it, or go round it. | no |
+| 13 | Up in the storeroom | The Cata Guide, open at the skeleton. | **yes**, until you shut it |
+| 14 | A black page | "You're ready." How to talk in a server, then the servers or the title. | |
+
+**The Guide is last** (Ric, 2026-12-21: "the whole looking in your catabook needs to be at the end not as you see the
+skeliton"). It used to open the moment the skeleton appeared.
 
 ## What was changed from the idea, and why
 
@@ -58,17 +80,15 @@ game, small.
   means something. A crowbar does 35 and a skeleton has 50, so two hits; fists do 10, so five.
 - **It opens on exploring, not a fight.** Players take whatever comes first as what the game is (the Silent Hill: Downpour
   piece).
-- **Four freezes, each ended by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in
-  the one big experiment, so it is for the moments where somebody would otherwise be hit while reading.
-- **The last stretch never freezes,** and says so once: "It doesn't stop for you from here." The real world never pauses,
-  even in the pack. A tutorial that always froze would teach the opposite.
+- **Each freeze ends by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in the one big
+  experiment, so it is kept for the pack, the batteries and the kit.
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
 - **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).
 - **No close-up, no Borrowed, no red one, no third man.** They are kept for the real descent. The lesson never mentions
   the crown or its puzzles.
 - **What the words cover** (Ric, 2026-12-20: "should we explain you cant see behind you, or the cata book, or that any
-  papers you recieve go in the notebook? what about the sketchbook. there is lots of room on the page"). All four are in,
-  a sentence or two each.
+  papers you recieve go in the notebook? what about the sketchbook. there is lots of room on the page"). The books are in, a
+  sentence each. Not seeing behind you came out the next day (above).
 - **Controls, chalk and voice chat** came the same day through another session, as Ric's words there: "explaining
   controls(which need to match theirs and probably say that they are editable in settings). also need to mention
   proximity chat ... chalk explaing how chalk works would be smart". Every line names the player's own key, pad button or
@@ -94,7 +114,7 @@ game, small.
 | Do it, don't read it; once is often enough; about eight words; don't call it a tutorial. | George Fan, GDC 2012 | One go at each thing. The button says Tutorial all the same (Ric): it is one you choose, so it has to say what it is. |
 | "Some people will read your text, but most won't." | Luca Redwood, PC Gamer | Every step must work with the words ignored. |
 | Written lessons were "disappointingly ineffective"; small places to experiment worked. | Zach Barth, same piece | The cellar is a place, not a slide show. |
-| Its opening shows a danger, then hiding, then makes you use it. | Yomawari, Kotaku | See it, read it, get hit, beat it. |
+| Its opening shows a danger, then hiding, then makes you use it. | Yomawari, Kotaku | See it, get hit, beat it, then read about it. |
 | Players assume tutorials are safe, and it uses that to shock them. | same | The skeleton in the returning light is the one scare. |
 | A guide who is in the world helped understanding (small study, nothing statistically significant). | Vacunauts thesis, HAW Hamburg 2025 | Lines could be a note on the fridge, not a floating voice. |
 | Phasmophobia has a training map; players still said friends taught them more. | GameSpot and Steam posts, read as search summaries only | Teach the controls and leave the rest for playing with Ric. |

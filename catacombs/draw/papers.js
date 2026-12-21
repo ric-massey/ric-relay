@@ -238,6 +238,19 @@
           "#3a2c1a"
         )
       ),
+    // the tutorial's: the key to his own cellar (page/tutorial.js)
+    doorkey: () =>
+      art(20, 46, ({ r, solid, box }) => {
+        solid(
+          (i, j) => box(2, 1, 16, 15, 6)(i, j) && !box(7, 5, 6, 6, 2)(i, j),
+          ["#5a4418", "#a8843a", "#d8b868"],
+          "#2a1e0a"
+        );
+        solid(box(8, 15, 4, 28, 1), ["#5a4418", "#a8843a", "#d8b868"], "#2a1e0a");
+        r(12, 33, 5, 3, "#a8843a");
+        r(12, 38, 6, 3, "#a8843a");
+        r(9, 17, 1, 24, "#e8d08c");
+      }),
     gskull: () => pics.skull(), // the third man's, drawn as any skull: only its name says whose
     skull: () =>
       art(38, 40, ({ r, solid, box }) => {
@@ -1694,7 +1707,8 @@
     const kind = t => (t && t.red ? "redcandle" : t && t.what);
     // a set of batteries keeps its own charge, and sets stack by whole percent (core.js `placeOf`, Ric 2026-12-17)
     const pct = t => Math.round((t && t.charge != null ? t.charge : 1) * 100);
-    const groupOf = (t, stack) => (t.what === "cells" ? "cells:" + pct(t) : stack.includes(t.what) && !t.red ? t.what : t.id);
+    const groupOf = (t, stack) =>
+      t.what === "cells" ? "cells:" + pct(t) : stack.includes(t.what) && !t.red ? t.what : t.id;
     const deadMan = () => {
       const c = world.crown;
       return c && c.dead ? c.dead() : "The third man";
@@ -1723,6 +1737,7 @@
         tooth: "A milk tooth",
         sou: "A sou",
         earth: "Wet earth",
+        doorkey: "Cellar key",
         cross: "A cross",
         totem: "A totem",
         cells: "Batteries",
@@ -1813,6 +1828,7 @@
       totem: "A small carved totem.",
       cells: "Batteries for the flashlight.",
       matches: "A box of matches.",
+      doorkey: "The key to your cellar.",
       candle: "A candle.",
       redcandle: "A stub of dark red wax, wrapped in the scrap.",
       oil: "A flask of lamp oil.",
@@ -1864,6 +1880,7 @@
     const SMALL = [
       "chalk",
       "cells",
+      "doorkey",
       "matches",
       "candle",
       "redcandle",

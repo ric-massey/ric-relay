@@ -395,6 +395,7 @@ const NAMES = {
     sou: "sou",
     tooth: "milk tooth",
     earth: "handful of wet earth",
+    doorkey: "cellar key",
     cells: "batteries",
     matches: "matches",
     cross: "cross",

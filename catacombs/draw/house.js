@@ -1,11 +1,11 @@
 /* The tutorial's house (docs/TUTORIAL.md): its furniture, the note and the backpack on its floor, and the man before he has
    a pack on. Everything else in the game is underground, so this is the only thing drawn in daylight. Its floor and walls
-   are in the floor shader (view2d.js, `home`); `home` is 1 only while page/tutorial.js has him in the house, `tiles` is
-   where the bedroom's boards stop and the kitchen's tiles start. Loaded before view2d.js, which makes its painters at load. */
+   are in the floor shader (view2d.js, `home`); `home` is 1 only while page/tutorial.js has him in the house, `x` and `y`
+   are its corner, which the shader tells the rooms by. Loaded before view2d.js, which makes its painters at load. */
 "use strict";
 (() => {
   if (!self.CatacombsPerson || !self.CatacombsPerson.Painter) return;
-  const HOUSE = (self.CatacombsHouse = { home: 0, tiles: 1e9 });
+  const HOUSE = (self.CatacombsHouse = { home: 0, x: 0, y: 0 });
   /* ---- on the game's 29 mm grid: a dark line round each, light from the top left, as its things are ---- */
   const MM = self.CatacombsPerson.metre,
     OUT = "rgb(24,18,14)";
@@ -162,6 +162,133 @@
         dot(W - 14, 10, [30, 26, 24], 2, 7);
         box(34, 5, 7, 9, [176, 74, 52], 0.04);
         box(43, 6, 6, 7, [92, 116, 84], 0.04);
+      }),
+    sofa: () =>
+      sheet(2.15, 0.9, ({ W, H, box, dot }) => {
+        const C = [74, 96, 88];
+        box(1, 1, W - 2, H - 2, C, 0.05);
+        box(2, H - 10, W - 4, 8, [58, 78, 72], 0.05); // its back, to the wall
+        box(2, 2, 8, H - 5, [62, 82, 76], 0.05);
+        box(W - 10, 2, 8, H - 5, [62, 82, 76], 0.05);
+        dot(W >> 1, 3, [48, 64, 60], 1, H - 14);
+        box(12, H - 17, 10, 8, [186, 132, 62], 0.05); // a cushion
+      }),
+    armchair: () =>
+      sheet(0.86, 0.88, ({ W, H, box }) => {
+        box(1, 1, W - 2, H - 2, [128, 72, 48], 0.05);
+        box(W - 9, 2, 7, H - 4, [104, 56, 38], 0.05);
+        box(2, 2, W - 12, 6, [112, 62, 42], 0.05);
+        box(2, H - 8, W - 12, 6, [112, 62, 42], 0.05);
+      }),
+    lowtable: () =>
+      sheet(1.05, 0.62, ({ W, H, wood, box, dot }) => {
+        wood(1, 1, W - 2, H - 2, OAK);
+        box(6, 5, 9, 7, [206, 198, 176], 0.03);
+        dot(8, 7, [120, 112, 100], 5, 1);
+        dot(8, 9, [120, 112, 100], 4, 1);
+        box(W - 13, 9, 5, 5, [92, 116, 132], 0.03);
+      }),
+    bookshelf: () =>
+      sheet(2.4, 0.42, ({ W, H, wood, dot, r }) => {
+        wood(1, 1, W - 2, H - 2, DARK);
+        const C = [
+          [142, 48, 40],
+          [52, 78, 104],
+          [70, 98, 66],
+          [186, 150, 84],
+          [104, 66, 92],
+          [196, 188, 168]
+        ];
+        for (let x = 4; x < W - 6;) {
+          const n = 2 + Math.floor(r() * 3);
+          if (r() < 0.9) dot(x, 4, C[Math.floor(r() * C.length)], n, H - 8);
+          x += n + 1;
+        }
+      }),
+    plant: () =>
+      sheet(0.62, 0.62, ({ W, H, g, dot, r }) => {
+        const c = W >> 1;
+        g.fillStyle = OUT;
+        g.beginPath();
+        g.arc(c, c, 6, 0, 7);
+        g.fill();
+        g.fillStyle = rgb([164, 88, 56]);
+        g.beginPath();
+        g.arc(c, c, 5, 0, 7);
+        g.fill();
+        for (let k = 0; k < 70; k++) {
+          const a = r() * 6.283,
+            d = r() * (c - 2);
+          dot(
+            Math.round(c + Math.cos(a) * d),
+            Math.round(c + Math.sin(a) * d),
+            k % 3 ? [62, 98, 56] : [92, 134, 74],
+            2,
+            1
+          );
+        }
+      }),
+    runner: () =>
+      sheet(0.8, 5.2, ({ W, H, box, dot, r }) => {
+        box(1, 1, W - 2, H - 2, [52, 66, 88], 0.08, false);
+        dot(4, 3, [188, 156, 104], 1, H - 6);
+        dot(W - 5, 3, [188, 156, 104], 1, H - 6);
+        for (let j = 9; j < H - 8; j += 14) {
+          dot((W >> 1) - 2, j, [150, 72, 60], 5, 5);
+          dot((W >> 1) - 1, j + 1, [188, 156, 104], 3, 3);
+        }
+        for (let k = 0; k < 70; k++) dot(2 + Math.floor(r() * (W - 5)), 2 + Math.floor(r() * (H - 4)), [42, 54, 74]);
+      }),
+    tub: () =>
+      sheet(1.66, 0.82, ({ W, H, box, dot }) => {
+        box(1, 1, W - 2, H - 2, [222, 222, 214], 0.02);
+        box(5, 5, W - 10, H - 10, [178, 186, 186], 0.03);
+        dot(8, H >> 1, [70, 74, 74], 2, 2);
+        dot(3, (H >> 1) - 1, [150, 152, 148], 4, 3);
+      }),
+    basin: () =>
+      sheet(0.56, 0.44, ({ W, H, box, dot }) => {
+        box(1, 1, W - 2, H - 2, [222, 222, 214], 0.02);
+        box(4, 5, W - 8, H - 8, [172, 182, 182], 0.03);
+        dot(W >> 1, 2, [110, 112, 110], 1, 5);
+      }),
+    toilet: () =>
+      sheet(0.46, 0.66, ({ W, H, box }) => {
+        box(1, H - 8, W - 2, 6, [214, 214, 206], 0.02);
+        box(3, 2, W - 6, H - 11, [226, 226, 218], 0.02);
+        box(5, 4, W - 10, H - 16, [150, 164, 166], 0.02);
+      }),
+    shelf: () =>
+      sheet(2.3, 0.42, ({ W, H, wood, dot, box }) => {
+        wood(1, 1, W - 2, H - 2, [112, 84, 56]);
+        for (const [x, c] of [
+          [6, [120, 60, 44]],
+          [14, [162, 150, 116]],
+          [22, [84, 108, 92]],
+          [42, [170, 124, 62]],
+          [50, [120, 60, 44]],
+          [64, [162, 150, 116]]
+        ])
+          box(x, 4, 5, 6, c, 0.05);
+        dot(31, 6, [60, 58, 54], 7, 3);
+      }),
+    box: () =>
+      sheet(0.6, 0.6, ({ W, H, box, dot }) => {
+        box(1, 1, W - 2, H - 2, [168, 130, 84], 0.05);
+        dot(2, (H >> 1) - 1, [198, 170, 122], W - 4, 3);
+      }),
+    /* the storeroom's door: shut across its way, and swung back flat on the wall inside */
+    door: () =>
+      sheet(0.24, 1.14, ({ W, H, wood, dot }) => {
+        wood(1, 1, W - 2, H - 2, [116, 76, 46], false);
+        dot(2, H >> 1, [96, 62, 38], W - 4, 1);
+        dot(0, H - 11, [206, 170, 88], 2, 4); // a brass lock on the hall's side
+        dot(0, H - 10, [30, 24, 18], 1, 2);
+      }),
+    doorback: () =>
+      sheet(0.14, 1.04, ({ W, H, wood, dot }) => {
+        wood(1, 1, W - 2, H - 2, [116, 76, 46], false);
+        dot(W - 2, H - 8, [206, 170, 88], 2, 3);
       }),
     /* the window's sun, lying on the floor */
     window: () =>
