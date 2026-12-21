@@ -43,7 +43,7 @@ bakcpack", and "i dont want the computer to think your and idiot". So:
 - **No explaining what anybody can see for themselves.** "Turn all the way round" and "you can't see behind you" came out.
 - **Keys look like keys**, everywhere in the game, not only here ("put a small box over the letter that you press").
 - **"Press E to interact"** at everything in the lesson ("interact with e is a very used anfd good term"). The real game
-  still says what each thing is ("E pick up the batteries").
+  still says what each thing is ("E pick up the batteries"), and stays that way (Ric, same day: "Keep naming things").
 
 ## The run: about four minutes
 
