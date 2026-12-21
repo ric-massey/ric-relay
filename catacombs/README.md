@@ -1176,9 +1176,8 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   take a hard turn: he goes 2 to 3 m past the opening and has to start again. A hit and he lies relaxed five seconds;
   three hits kill. Two minutes without finding anybody and he folds up where he is. His close-up when he kills you or
   hits you and was not in your light in the last 30 s.
-- **The wall dead** (15): the walls of a bone district. **Rubbing against a wall no longer wakes them since 2026-12-20**
-  (`MOBS.walls.rub`, Ric: "need to be turned off"): only three wrong skulls at the crown's wall, and the King, stand any
-  up. What it did, and does if switched back on: run with a shoulder against them for two seconds, all told in
+- **The wall dead** (15): the walls of a bone district. Rubbing them awake was switched off for
+  some hours on 2026-12-20 and is on again (`MOBS.walls.rub`, Ric: "Turn them back on"). Run with a shoulder against them for two seconds, all told in
   that district (walking counts a quarter as fast, careful not at all; ten seconds of not touching and it is forgotten):
   dust at one second, the skulls rattling at one and a half, then three or four brown skeletons come out of the wall,
   leaving holes the shape of where they were, and their close-up. They come after the nearest, stop at the district's
@@ -2476,10 +2475,12 @@ minimal is important to me"). Nothing new is on screen until it has something to
   as Inspect does in the pack. A held finger does not also take it.
 - **A stack drops all at once**: a place holding more than one (bones ×3, batteries) drops down **Drop all** under Drop.
   A thing on its own, matches and rounds (one box, one count) do not.
-- **Papers not read yet stand out**: the paper's index tab sticks out further from the notebook's edge, and goes back
-  in line once its page has been open (before 2026-12-09, the tab stood taller out of the top); the notebook in the pack shows a corner of paper sticking out of it while any paper in it is unread
-  (Ric, 2026-12-09, in place of a red dot, which read as a phone's notification). Like the pencil on the map it is the page's own memory
-  for this game (`world.game`) and goes through no `act`. The letter and the confession read before going in carry none.
+- **Papers not read yet stand out**: the paper's index tab sticks out further from the notebook's edge with a dot of
+  pen ink on it (2026-12-20, Ric: "the tab has a dot on the tab so you can tell its a new one"), and goes back
+  in line, dot gone, once its page has been open (before 2026-12-09, the tab stood taller out of the top); the notebook in the pack shows a corner of paper sticking out of it while any paper in it is unread
+  (Ric, 2026-12-09, in place of a red dot, which read as a phone's notification). It is the page's own memory
+  and goes through no `act`; since 2026-12-20 this browser keeps it with your notes for the last six games (`data.seen`),
+  so a saved game opened again marks nothing already read. The letter and the confession read before going in carry none.
 - **A paper picked up says where it went**: "Tucked in your notebook." under a search's slots, or "You pick it up and
   tuck it in your notebook." off the floor, since papers are never drawn in the pack.
 - B (or Tab from outside it) opens the pack and B closes it, as it already did; Tab inside the pack still moves from

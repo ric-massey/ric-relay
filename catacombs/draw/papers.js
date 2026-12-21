@@ -621,6 +621,7 @@
         data.text = d.text;
         if (typeof d.more === "string") data.more = d.more;
         if (d.guide && typeof d.guide === "object") data.guide = d.guide;
+        if (Array.isArray(d.seen)) data.seen = d.seen.filter(s => Array.isArray(s) && Array.isArray(s[1]));
         d.pages.slice(0, PAGES).forEach((p, i) => {
           if (Array.isArray(p)) data.pages[i] = p.filter(s => s && Array.isArray(s.p));
         });
@@ -1536,16 +1537,22 @@
       if (f) f.focus({ preventScroll: true });
     }
     /* Papers not read yet (2026-12-05): their tab, and the notebook in the pack, carry a small mark until the paper is read
-       once. Kept by the page for this game only (world.game), as the pencil on the map is; never acted or saved. */
+       once. Never acted: kept in this browser with your notes, for the last few games (`data.seen`, [game, ids] each), so
+       a saved game opened again does not mark every old paper as new (2026-12-20, when the tab got its dot). */
     let seenOf = { game: null, ids: new Set() };
     const seen = () => {
-      if (seenOf.game !== world.game) seenOf = { game: world.game, ids: new Set() };
+      if (seenOf.game !== world.game) {
+        const was = (data.seen || []).find(s => s[0] === world.game);
+        seenOf = { game: world.game, ids: new Set(was && was[1]) };
+      }
       return seenOf.ids;
     };
     const unread = t => tucked().includes(t.what) && !seen().has(t.id);
     function saw(id) {
       if (!id || seen().has(id)) return;
       seen().add(id);
+      data.seen = [[world.game, [...seen()]], ...(data.seen || []).filter(s => s[0] !== world.game)].slice(0, 6);
+      keep();
       markBook();
     }
     function useOne(t) {

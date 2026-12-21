@@ -113,9 +113,9 @@ for (const k of ['crawl', 'squeeze']) { const g = page(); g.enter(); const w = g
   g.key('KeyE'); ok(!g.papers.showing && !p.into, 'E again leaves it'); go(); g.key('KeyW'); ok(!g.papers.showing && !p.into, 'and so does walking off'); go(); w.hurt(p, .1, 0); g.run(.1); ok(!g.papers.showing && !p.into, 'and being hit'); }
 
 /* ---- dragging something off the pack ---- */
-function pack(reduced = true, model = null, extra = {}) {
+function pack(reduced = true, model = null, extra = {}, store = null) {
   const on = {}, saved = [], sounds = [], el = El(), dropped = [], made = [], self = { CATACOMBS_FLOORS: require('../map/floors.js'), CATACOMBS_NAMES: require('../map/names.js') }, world = model || { me: { bag: [], arm: null, charge: 1, look: 0 }, entrances: [], power: () => 1, lightOf: () => 1, held: () => null, offMap: () => false, scale: 1 };
-  const env = { self, document: { createElement: () => { const e = El(); made.push(e); return e; } }, localStorage: { getItem: () => null, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
+  const env = { self, document: { createElement: () => { const e = El(); made.push(e); return e; } }, localStorage: { getItem: () => store, setItem(k, v) { saved.push(v); } }, matchMedia: () => ({ matches: reduced }), innerWidth: 1280, innerHeight: 800, addEventListener: (t, f) => (on[t] = on[t] || []).push(f), setTimeout: () => 1, clearTimeout() {} };
   self.document = env.document; self.matchMedia = env.matchMedia; new Function('self', readFileSync(at('draw/notebook.js'), 'utf8'))(self);
   new Function(...Object.keys(env), readFileSync(at('draw/papers.js'), 'utf8'))(...Object.values(env));
   const P = self.CatacombsPapers(el, world, model ? map.sheet : { x: 0, y: 0, w: 1, h: 1 }, { closed() {}, drop: id => dropped.push(id), sound: name => sounds.push(name), ...extra }), box = el.querySelector('.pp-bag'), it = El(); it.dataset.t = 't0';
@@ -192,6 +192,10 @@ function pack(reduced = true, model = null, extra = {}) {
   k.P.open('notes'); ok(tab() && tab().cls.has('new'), 'and its tab sticks out of the notebook');
   k.el.querySelector('.pp-nb').on.click.forEach(f => f({ target: { closest: () => tab() } }));
   ok(!tab().cls.has('new') && !k.el.querySelector('[data-o="notes"]').cls.has('new'), 'turning to it once takes its mark off');
+  // the mark is a dot of ink (Ric, 2026-12-20), and what was read is remembered by this browser, for this game only
+  ok(/\.nb-tab\.new::before \{[^}]*background: #1b2340/.test(readFileSync(at('page/page.css'), 'utf8')), 'the mark is a dot on the tab');
+  { const book = { text: '', pages: [], seen: [[w.game, p.bag.map(t => t.id)]] }, marked = s => { const j = pack(true, w, {}, JSON.stringify(s)); j.P.open('pack'); return j.el.querySelector('[data-o="notes"]').cls.has('new'); };
+    ok(!marked(book) && marked({ ...book, seen: [[w.game + 1, book.seen[0][1]]] }), 'a game opened again marks nothing already read; another game starts with everything new'); }
   for (const id of ['b1', 'b2', 'b3']) p.bag.push({ id, what: 'bone' }); k.P.open('pack'); const menu = k.el.querySelector('.pp-menu');
   click({ t: 'b1' }); ok(/Drop all/.test(menu.innerHTML), 'a stack drops down Drop all');
   click({ mn: 'all' }); ok(['b1', 'b2', 'b3'].every(id => k.dropped.includes(id)), 'Drop all puts every one down');

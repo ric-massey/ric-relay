@@ -183,7 +183,9 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .tab{position:relative;text-align:left;font:italic clamp(12px,1.35vw,15.5px)/1.15 "Jacques Francois",Georgia,serif;color:#2d2a28;border:0;cursor:pointer;
   padding:clamp(7px,1vw,11px) 8px clamp(7px,1vw,11px) 20px;min-height:44px;background:var(--wear,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"),var(--c,#ddd1b4);background-blend-mode:multiply;
   clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);box-shadow:inset 10px 0 9px -6px rgba(40,25,10,.5),inset -1px 0 0 rgba(255,255,255,.25);transform:translateX(0);transition:transform .25s,filter .2s;width:calc(100% - 14px)}
-.tab.new{transform:translateX(14px)}
+.tab.new{transform:translateX(14px);padding-left:27px}
+/* a dot of pen ink until its page has been open (Ric, 2026-12-20); ink, not red, which read as a phone's notification */
+.tab.new::before{content:"";position:absolute;left:11px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:54% 46% 51% 49%/47% 55% 45% 53%;background:#1b2340}
 .tab{filter:saturate(.78) sepia(.1)}   /* faded, as card goes that has been handled for years */
 .tab:hover,.tab:focus-visible{transform:translateX(5px);outline:none;filter:brightness(1.06) saturate(.78) sepia(.1)}
 .tab.new:hover,.tab.new:focus-visible{transform:translateX(18px)}
