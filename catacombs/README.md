@@ -42,6 +42,7 @@ game is findable (Ric: "I want it findable"): no `noindex`, listed in the sitema
 - [Playing together](#playing-together-2026-12-01), and [saving a game](#saving-a-game-2026-12-16)
 - [Settings and Controls](#settings-and-controls-2026-12-06): keys, mouse, touch and a controller, every one changeable
 - [Sound](#sound)
+- [The light on Windows](#the-light-on-windows-2026-12-22): why it took over a minute, and the three lights
 - [The map](#the-map) and [why it is like this](#why-it-is-like-this)
 
 ## Files
@@ -109,6 +110,7 @@ test/               the suites .github/checks.mjs runs
 | `sounds/listen.html` | the listening room: every cue and clip, raw or as the game plays it, candidates and notes |
 | `sounds/library.js`, `sounds/candidates/` | the listening room's list and its audition-only candidates. **Generated**; candidates are not game cues |
 | `sound-sources/download.py`, `manifest.json`, `README.md` | the downloader, and every source's creator, licence, version and checksum |
+| `tools/check-lights.cjs` | draws the same spots by the small lights and the whole one and compares every pixel; run it after any change to the floor shader ("The light on Windows") |
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `tools/pixelate-closeup.py` | turns a drawn or generated picture (Gemini) into a close-up draft in the game's pixels: fitted to the three close-up sizes, near-black made background, every pixel snapped to `closeups.js`'s ramps with its checker, clean-up and outlines, and `--compare N` beside close-up N as it is now. Offline, needs Pillow and numpy; the game gains nothing to load (`docs/CLOSEUPS.md`, 2026-12-18) |
@@ -2530,6 +2532,28 @@ never go in git. `docs/mockups/catacombs/tracing-check.html` is the tracing laid
 - A new sheet goes in as another entry in `levels`' surveyed ground; class 9 is "not surveyed".
 - **Not known yet:** ceiling heights and floor depths. Nothing here should pretend to have them.
 - Positions are pixels on a drawing, not coordinates.
+
+## The light on Windows (2026-12-22)
+
+Ric tried the game on a work PC as somebody new would, and it sat at "Getting the light ready" for longer than anybody would
+wait. The light is the floor shader, and Chrome and Edge on Windows hand it to Direct3D's own compiler. Microsoft's compiler
+was run here (its DLL under Wine, on the shader written out as HLSL the way the browser does it), in seconds of processor:
+
+| | before 2026-12-20 | 2026-12-20 | now |
+|---|---|---|---|
+| the whole floor | 9 | 73 to 82 | 27 to 30 |
+| floor 1, and floor 2's ordinary tunnels (`PLAY`) | | | 8 to 12 |
+| the tutorial's house (`HOUSE`) | | | about 2 |
+
+- **The jump was one loop.** The ground made for one place (the Innocents, the plaque, the crypt) was drawn inside a loop over
+  the six places near him, and the compiler wrote all of it out six times. Now the loop only finds which place a spot is in.
+- **Then the floor was split in three** (`LIGHTS` in `draw/view2d.js`), all from the one source. The house and floor 1 are built
+  first and the title waits for those; the whole one is built after them, behind the title and the first floor. Each spot is
+  drawn by a small one where that knows everything round him (`covers`), else by the whole one. If somebody is deep before
+  the whole one is done, floor 1's draws it plainly until it is: the game never stops for it.
+- **They look the same**: `tools/check-lights.cjs` draws spots by both and compares every pixel (none differed), and the old
+  shader was compared with the new one the same way on all four floors.
+- A browser that can't be asked whether a build is done (no `KHR_parallel_shader_compile`) waits for all three at the start.
 
 ## Why it is like this
 

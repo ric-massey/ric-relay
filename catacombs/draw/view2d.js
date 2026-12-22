@@ -7,12 +7,29 @@
 (function (root) {
   "use strict";
   const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  /* The floor, built three ways from this one source (`#ifdef`; `LIGHTS` below, README "The light on Windows"): HOUSE is
+     only the tutorial's house, PLAY only what floor 1 has (both are FIRST), and with neither it is everything. The two small
+     ones are ready in a tenth of the time and draw their places pixel for pixel as the whole one does, so anything new on
+     floor 1 or in the house has to be outside `#ifndef FIRST`, and in `covers`. */
   const FS = `
 precision highp float;
-uniform float home; uniform vec2 house; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, floorK, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
+
+#if defined(PLAY)
+const float home=0.;
+#elif defined(HOUSE)
+const float home=1.;
+#else
+uniform float home;
+#endif
+uniform vec2 house; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
 uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
 uniform vec3 RM[4]; uniform vec4 SP[6]; uniform sampler2D field, kindT, art, things;
 const float FAR=4.;
+#ifdef FIRST
+const float floorK=0.;
+#else
+uniform float floorK;
+#endif
 float h1(vec2 p){p=fract(mod(p,289.)*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+7.1));}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -31,7 +48,11 @@ vec4 lay(vec2 w,float a,float S){vec2 r=rot(w,a),i=floor(r/S),c=r-(i+.5)*S;float
 /* Something low (kind 12, the King's coffin) is not there to the eye or to a light: it lies on the ground, so it throws
    no shadow at all, rim included (Ric, 2026-12-04: "you need to see the other side of the coffin", then "flashlight
    should jkust make thigs brighter. not make shadows ... just shorten the coffin pretend its on the cground"). */
+#ifdef PLAY
+bool low(vec2 q){return false;}
+#else
 bool low(vec2 q){float e=.09;return abs(kind(q)-12.)<.5||abs(kind(q+vec2(e,0))-12.)<.5||abs(kind(q-vec2(e,0))-12.)<.5||abs(kind(q+vec2(0,e))-12.)<.5||abs(kind(q-vec2(0,e))-12.)<.5;}
+#endif
 float shade(vec2 a,vec2 b,float slack){vec2 v=b-a;float L=length(v);if(L<.05)return 1.;v/=L;float t=.06,s=1.,end=L-slack;for(int i=0;i<64;i++){if(t>=end)break;vec2 q=a+v*t;float d=D(q);if(d<.06&&low(q)){t+=.1;continue;}if(d<-.015)return 0.;s=min(s,(d+.015)*30.);t+=max(.03,d*.8);}return t>=end?s:0.;}
 /* a light that is not the flashlight: a candle flickers on its own, a television jumps, an oil lantern (4) flickers a little,
    and the red candle (5) flickers like a candle, red (redDim in core.js, Ric 2026-12-04) */
@@ -67,9 +88,10 @@ void main(){
      as the square of the distance, the way light does */
   float b=(.62*(1.-smoothstep(R.x,R.y,off))+.55*exp(-off*off/(hot*hot)))*(1.-smoothstep(Q.y*.42,Q.y,L0))/(1.+pow(L0/1.9,2.));
   float t1=lamp*up*up*(b*1.75*fl+.045*exp(-L0*1.1)*sight), pool=lamp*(1.-up)*.5*exp(-L0*L0*5.5);
-  float k0=lantern(L[0],LC.x,LS.x,p,g,wall,fl),k1=lantern(L[1],LC.y,LS.y,p,g,wall,fl),k2=lantern(L[2],LC.z,LS.z,p,g,wall,fl),k3=lantern(L[3],LC.w,LS.w,p,g,wall,fl);
-  float ob=beam2(OB[0],OR.x,p,g,wall,fl)+beam2(OB[1],OR.y,p,g,wall,fl)+beam2(OB[2],OR.z,p,g,wall,fl)+beam2(OB[3],OR.w,p,g,wall,fl);
-  float l2=k0+k1+k2+k3; vec3 lc=tint(LC.x)*k0+tint(LC.y)*k1+tint(LC.z)*k2+tint(LC.w)*k3;
+  /* in loops, not written out four times each: the same light, and a sixth less for Windows' compiler to build */
+  float l2=0., ob=0.; vec3 lc=vec3(0.);
+  for(int i=0;i<4;i++){ float c=i==0?LC.x:i==1?LC.y:i==2?LC.z:LC.w, k0=lantern(L[i],c,i==0?LS.x:i==1?LS.y:i==2?LS.z:LS.w,p,g,wall,fl); l2+=k0; lc+=tint(c)*k0; }
+  for(int i=0;i<4;i++)ob+=beam2(OB[i],i==0?OR.x:i==1?OR.y:i==2?OR.z:OR.w,p,g,wall,fl);
   float lit=(t1+pool+ob*sight+l2*1.25*sight+home*.80*max(1.-smoothstep(1.15,R.w,off),.55*step(L0,.9)))*eye*gain*shut;
   if(lit<.006){gl_FragColor=vec4(0,0,0,1);return;}
   /* the district, worked out only for a spot that can be seen (2026-12-20): asked before the eye, it cost every pixel
@@ -79,6 +101,7 @@ void main(){
   if(!wall){
     float k=kind(w-g*(d+.16)), side=smoothstep(.95,.05,d);
     float tone=n*.75+grain*.22;
+#ifndef PLAY
     if(home>.5){ /* the tutorial's house (draw/house.js) */
       vec2 q=w-house; bool tiled=q.x<4.5&&(q.y<-.3||q.y>3.9), flag=q.x>6.5&&q.y>1.5; /* the kitchen and bathroom; the storeroom; page/tutorial.js has the plan */
       if(flag){ /* old flagstones round the hatch */
@@ -94,6 +117,9 @@ void main(){
         if(min(f.x,f.y)<.09)col=vec3(.34,.31,.26); col*=.94+.10*ns(w*1.3);
       }
     } else
+#endif
+#ifndef HOUSE
+#ifndef FIRST
     if((floorK>1.5&&floorK<2.5)||zn.w>1.5){
       /* poured concrete, in bays, with a pale line painted along the foot of each wall to find the way out by */
       /* every bay on its own day; cracked, rusted, a drain in some, the line worn through */
@@ -122,7 +148,9 @@ void main(){
       if(rm.z>0.){ float q=length(w-rm.xy), worn=ns(w*1.3+4.)*.7+ns(w*4.)*.3;
         if(q<.16)col*=.6; else if(q<rm.z*.92&&fract(q*1.45)<.10&&worn>.30)col*=.74; else if(q<rm.z*.92&&fract(q*1.45)<.16&&worn>.30)col*=1.09; }
       col*=1.+.16*smoothstep(.45,.1,d+.2*ns(w*2.)); /* drifted up against the bones */
-    } else {
+    } else
+#endif
+    {
       /* floors 1 to 3: dust and slabs. pc says what kind of place (floor 2): 1 tubes, 2 bare-rock caves, 3 the quarry's
          own workings, 4 ossuary, 5 cellars, 6 the long-wall ways */
       /* where two kinds of ground meet, which one a hand-sized lump belongs to is its own affair, so they break into each other */
@@ -130,6 +158,7 @@ void main(){
       col=ramp(vec3(.255,.215,.165),vec3(.335,.285,.215),vec3(.415,.355,.265),vec3(.48,.415,.315),tone);
       float sl=big+ns(w*.9)*.22, sm=smoothstep(.57,.80,sl)*smoothstep(.14,.46,d+.16*ns(w*2.7));
       float lump=.10+.34*side*ns(w*1.3+9.);
+#ifndef FIRST
       if(pc>.5&&pc<1.5){
         /* tubes: fine silt the water left, in long ripples, and smooth scooped rock where it is bare */
         col=ramp(vec3(.30,.265,.21),vec3(.36,.32,.255),vec3(.41,.37,.30),vec3(.45,.41,.335),n*.6+grain*.18+.1);
@@ -153,72 +182,97 @@ void main(){
         float gone=step(.60,ns(vec2(floor(uu)+sd,row)*.45+50.)*.7+id*.35)*step(sl,.70); col*=.86;
         if(gone<.5&&e>.02){ col=ramp(vec3(.285,.265,.23),vec3(.34,.315,.275),vec3(.39,.365,.32),vec3(.435,.41,.36),id*.45+n*.4+grain*.15); if(e<.05)col*=1.09; if(h1(vec2(id,8.))<.22&&abs(f.x-wid*.5+(f.y-.39)*.6+.10*(ns(w*6.)-.5))<.016)col*=.55; } else if(gone<.5&&e>-.01)col*=.74;
         lump=.02+.08*side;
-      } else {
+      } else
+#endif
+      {
         /* the quarry: slabs that break up and sink in the dust instead of stopping dead. Their joints are packed with dust, where a
            wall's are open and dark, and they stop short of the wall, so the two never read as one thing */
         vec3 s=stones(w*vec2(1.25,1.55)+ns(w*2.)*.25); float gap=s.y-s.x, jw=mix(.30,.085,sm);
         if(s.z<sm*1.25&&gap>jw){ col=ramp(vec3(.30,.275,.235),vec3(.36,.33,.285),vec3(.41,.38,.325),vec3(.455,.42,.36),s.z*.4+n*.35+grain*.15); if(gap<jw+.045)col*=1.10; }
         else if(s.z<sm*1.25&&gap>jw-.05)col*=.70;
+#ifndef FIRST
         if(pc>2.5&&pc<3.5){ /* galleries and the old diggings: pick strokes all one way in patches, and chippings underfoot */
           vec2 pt=floor(w*.8+ns(w*1.1)*.5); float an=h1(pt)*3.14159, st=fract((w.x*cos(an)+w.y*sin(an))*6.), cr=ns(w*3.+pt*7.); if(st<.16&&cr>.48)col*=.76; else if(st<.28&&cr>.48)col*=1.08;
           lump=.20+.40*side*ns(w*1.3+9.); }
+#endif
         if(pc>6.5){ /* the ordinary tunnels of floor 2: older and rougher than floor 1's. Dark earth, one worn line down the middle, loose stone at the sides */
           col=mix(col,ramp(vec3(.165,.125,.09),vec3(.225,.172,.125),vec3(.285,.222,.165),vec3(.345,.275,.205),tone),.80);
           float line=smoothstep(.40,.64,d+.22*(ns(w*1.6)-.5))*(1.-smoothstep(1.3,2.0,d)); col=mix(col,vec3(.45,.395,.31)*(.82+.3*n),.72*line);
           vec3 k2=stones(w*3.4+31.); float loose=smoothstep(.60,.12,d+.2*ns(w*1.9)); if(k2.z<.62*loose+.015){ if(k2.x<.30)col=mix(vec3(.27,.23,.175),vec3(.47,.41,.325),k2.z*1.7)*(1.2-k2.x*1.3); else if(k2.x<.40)col*=.5; }
           lump=.06+.22*side; }
+#ifndef FIRST
         else if(pc>5.5){ /* a path trodden pale down the middle of each way, offcuts left along both sides */
           float path=smoothstep(.34,.52,d+.16*(ns(w*2.)-.5)); col=mix(col*.68,col*1.10+.02,path); lump=mix(.80,.02,path); }
+#endif
       }
       vec3 q=stones(w*7.+3.); if(q.z>1.-lump){if(q.x<.24)col=mix(vec3(.34,.30,.24),vec3(.56,.50,.40),q.z*1.4-.4)*(1.15-q.x);else if(q.x<.33)col*=.6;}
     }
+#else
+    {}
+#endif
     /* Ground made for one place. SP is where (x, y), what (1 a way down, 2 the wall of the Innocents, 3 the Rue d'Enfer plaque,
        4 the gravediggers' own way, 5 the crypt) and which way it faces. The plaque's is the same all round it, on purpose: nothing
-       on the ground may give away the way behind the wall. Where the third gravedigger lies is not marked at all. */
-    for(int i=0;i<6;i++){ vec4 S=SP[i]; if(S.z<.5)continue; vec2 q=rot(w-S.xy,S.w); float R=length(q);
-      if(S.z<1.5){ /* a way down: a ring of cut stones round it, polished by everybody who has climbed in and out, and the ground worn pale about it */
-        if(R>2.3)continue; float wn=R+.35*(ns(w*2.2)-.5); col=mix(col,vec3(.47,.425,.345)*(.80+.3*n),.55*smoothstep(2.1,1.0,wn));
-        float an=atan(q.y,q.x)/6.28318*11.+h1(S.xy)*3., id=h1(vec2(floor(an),floor(S.x))); float e=min(fract(an),1.-fract(an))*R*.571; if(R<1.02+.05*id&&R>.40){ col=ramp(vec3(.36,.335,.285),vec3(.42,.39,.335),vec3(.48,.45,.39),vec3(.54,.51,.45),id*.45+n*.3+grain*.12+.15*smoothstep(1.,.6,R)); if(e<.022||R>.985+.05*id)col*=.45; else if(e<.05)col*=1.08; }
-      } else if(S.z<2.5){ /* the Innocents: square flags laid to the wall and from it to the wall across, closed at each end by a kerb; hollowed by
+       on the ground may give away the way behind the wall. Where the third gravedigger lies is not marked at all.
+       Which place the spot is in is found first, and its ground drawn once after (2026-12-22): with all of it inside the loop,
+       Windows' shader compiler wrote it out six times over (README, "The light on Windows"). */
+    vec4 S=vec4(0.), Sw=vec4(0.);
+    for(int i=0;i<6;i++){ vec4 s=SP[i]; vec2 q=rot(w-s.xy,s.w), a=abs(q);
+      if(s.z>.5&&s.z<1.5){ if(length(q)<=2.3)Sw=s; }
+      else if(s.z>1.5&&(s.z<2.5?a.x<=2.97&&a.y<=4.:s.z<3.5?a.y<=2.6&&q.x>=-.22&&q.x<=2.:s.z<4.5?q.x>=.95&&q.x<=38.&&abs(q.y-3.75)<=10.2:a.x<=3.9&&a.y<=3.2))S=s; }
+#ifndef HOUSE
+    if(S.z>1.5){ vec2 q=rot(w-S.xy,S.w); float R=length(q);
+      if(S.z<2.5){ /* the Innocents: square flags laid to the wall and from it to the wall across, closed at each end by a kerb; hollowed by
         two centuries of people standing there, soot and wax under the torches (Ric, 2026-12-20: they were a skewed, ragged patch) */
-        float ex=2.97-abs(q.x); if(ex<0.||abs(q.y)>4.)continue; vec2 f; float e, id; bool kerb=ex<.27;
+        float ex=2.97-abs(q.x); vec2 f; float e, id; bool kerb=ex<.27;
         if(kerb){ f=vec2(q.y/.99+.25,0.); e=min(min(fract(f.x),1.-fract(f.x))*.99,min(ex,.27-ex)); id=h1(vec2(floor(f.x),sign(q.x)*3.+50.)); }
         else { f=vec2(q.x/.6,q.y/.6+.35); f.x+=.5*mod(floor(f.y),2.); vec2 c=fract(f); e=min(min(min(c.x,1.-c.x),min(c.y,1.-c.y))*.6,ex-.27); id=h1(floor(f)+60.); }
         col=ramp(vec3(.29,.27,.235),vec3(.345,.325,.285),vec3(.40,.375,.33),vec3(.455,.43,.38),id*.45+n*.35+grain*.12+(kerb?.12:0.)); if(e<.02)col*=.50; else if(e<.05)col*=1.08;
         if(!kerb&&h1(vec2(id,8.))<.14&&abs(fract(f.x)-.5+(fract(f.y)-.5)*.6+.2*(ns(w*6.)-.5))<.03)col*=.6;
         float hol=length((q-vec2(0.,1.15))*vec2(.75,1.25)); if(e>=.02)col*=1.+.18*smoothstep(1.2,.2,hol);
         col=mix(col,vec3(.37,.315,.235)*(.8+.35*n),.6*smoothstep(.42,.05,d+.25*ns(w*3.))); /* dust along the foot of the walls */
-        for(int k=0;k<2;k++){ vec2 t=q-vec2(k==0?-1.3:1.3,.25); col*=1.-.50*smoothstep(.75,.1,length(t)+.2*ns(w*5.)); vec3 wx=stones(w*9.+3.); if(length(t)<.62&&wx.z>.72&&wx.x<.27)col=vec3(.60,.53,.39)*(1.15-wx.x); }
-      } else if(S.z<3.5){ /* the plaque: small setts laid along the passage from wall to wall, a kerb at each end, trodden smooth where people have
+        vec3 wx=stones(w*9.+3.); float so=.2*ns(w*5.); for(int k=0;k<2;k++){ vec2 t=q-vec2(k==0?-1.3:1.3,.25); col*=1.-.50*smoothstep(.75,.1,length(t)+so); if(length(t)<.62&&wx.z>.72&&wx.x<.27)col=vec3(.60,.53,.39)*(1.15-wx.x); }
+      }
+#ifndef FIRST
+      else if(S.z<3.5){ /* the plaque: small setts laid along the passage from wall to wall, a kerb at each end, trodden smooth where people have
         stopped to read it. It runs as far one way as the other (q.y), past the hidden way's mouth, so nothing in it points there */
-        float ex=2.6-abs(q.y); if(ex<0.||q.x<-.22||q.x>2.)continue; float e, id; bool kerb=ex<.2;
+        float ex=2.6-abs(q.y); float e, id; bool kerb=ex<.2;
         if(kerb){ float f=q.x/.62+.3; e=min(min(fract(f),1.-fract(f))*.62,min(ex,.2-ex)); id=h1(vec2(floor(f),sign(q.y)*3.+70.)); }
         else { vec2 f=vec2(q.y/.32,q.x/.3); f.x+=.5*mod(floor(f.y),2.); vec2 c=fract(f); e=min(min(min(c.x,1.-c.x)*.32,min(c.y,1.-c.y)*.3),ex-.2); id=h1(floor(f)+80.); }
         col=ramp(vec3(.30,.27,.22),vec3(.365,.33,.275),vec3(.425,.39,.325),vec3(.48,.445,.375),id*.5+n*.3+grain*.12+(kerb?.1:0.)); col*=1.+.12*smoothstep(1.3,.2,R); if(e<.018)col*=.50;
         col=mix(col,vec3(.36,.31,.235)*(.8+.35*n),.55*smoothstep(.30,.05,d+.2*ns(w*3.))); /* dust along the foot of the walls */
       } else if(S.z<4.5){ /* the gravediggers' way: raw earth, the cuts of their spades, and the lime they put on the dead */
-        if(q.x<.95||q.x>38.||abs(q.y-3.75)>10.2)continue;
         col=ramp(vec3(.135,.10,.072),vec3(.19,.142,.102),vec3(.245,.188,.137),vec3(.305,.238,.175),tone);
         vec2 pt=floor(w*1.15+.5*ns(w*1.2)); vec2 c=rot(w,h1(pt+12.)*3.14159); float st=fract(c.x*4.2); vec2 bl=vec2(st,fract(c.y*3.1+.5*h1(vec2(floor(c.x*4.2),4.)))); if(h1(pt+6.)<.6&&bl.y<.8){ if(st<.13)col*=.55; else if(st<.26)col*=1.18; }
         vec3 cl=stones(w*6.+2.); if(cl.z>.80-.25*side&&cl.x<.28)col=mix(vec3(.17,.125,.09),vec3(.31,.24,.175),cl.z)*(1.2-cl.x);
         float li2=ns(w*.8+90.)*.7+ns(w*3.1+4.)*.3; if(li2>.66)col=mix(col,vec3(.60,.585,.535),(li2>.73?.50:.24)*(.6+.4*step(.4,grain))); /* lime */
       } else { /* the crypt: black and white stone laid cornerwise, a plain border, a path worn round the coffin, dust in the corners */
-        if(abs(q.x)>3.9||abs(q.y)>3.2)continue; float bx=min(3.05-abs(q.x),2.35-abs(q.y)); float id,e,dark;
+        float bx=min(3.05-abs(q.x),2.35-abs(q.y)); float id,e,dark;
         if(bx>0.){ vec2 f=rot(q,.785398)/.52, u=floor(f), c=fract(f); e=min(min(min(c.x,1.-c.x),min(c.y,1.-c.y))*.52,bx); id=h1(u+20.); dark=mod(u.x+u.y,2.); }
         else { vec2 f=(abs(q.x)-3.05>abs(q.y)-2.35?q.yx:q.xy)/vec2(.86,1.); e=min(min(fract(f.x),1.-fract(f.x))*.86,-bx); id=h1(vec2(floor(f.x),9.)); dark=.35; }
         vec3 pale=ramp(vec3(.43,.405,.35),vec3(.49,.465,.405),vec3(.545,.52,.46),vec3(.60,.575,.515),id*.4+n*.4+grain*.12), slate=ramp(vec3(.105,.105,.11),vec3(.135,.135,.14),vec3(.165,.165,.17),vec3(.20,.20,.20),id*.4+n*.4+grain*.15);
         col=dark>.9?slate:dark>.1?mix(slate,pale,.42):pale; if(e<.016)col*=.45; if(h1(vec2(id,3.))<.20&&abs(fract(q.x*.9+q.y*.7+.25*ns(w*3.))-.5)<.012)col*=.5;
-        float rd=length(q*vec2(1.,.8)); float tr=smoothstep(.45,.0,abs(rd-1.45)); col*=1.+.14*tr; float du=smoothstep(.95,.1,d+.45*ns(w*1.5))*(1.-tr); col=mix(col,vec3(.40,.36,.295)*(.85+.3*n),.72*du); } }
+        float rd=length(q*vec2(1.,.8)); float tr=smoothstep(.45,.0,abs(rd-1.45)); col*=1.+.14*tr; float du=smoothstep(.95,.1,d+.45*ns(w*1.5))*(1.-tr); col=mix(col,vec3(.40,.36,.295)*(.85+.3*n),.72*du); }
+#endif
+    }
+#endif
+    if(Sw.z>.5){ /* a way down: a ring of cut stones round it, polished by everybody who has climbed in and out, and the ground worn pale about it */
+      vec2 q=rot(w-Sw.xy,Sw.w); float R=length(q), wn=R+.35*(ns(w*2.2)-.5); col=mix(col,vec3(.47,.425,.345)*(.80+.3*n),.55*smoothstep(2.1,1.0,wn));
+      float an=atan(q.y,q.x)/6.28318*11.+h1(Sw.xy)*3., id=h1(vec2(floor(an),floor(Sw.x))); float e=min(fract(an),1.-fract(an))*R*.571; if(R<1.02+.05*id&&R>.40){ col=ramp(vec3(.36,.335,.285),vec3(.42,.39,.335),vec3(.48,.45,.39),vec3(.54,.51,.45),id*.45+n*.3+grain*.12+.15*smoothstep(1.,.6,R)); if(e<.022||R>.985+.05*id)col*=.45; else if(e<.05)col*=1.08; } }
+#ifndef HOUSE
     if(k>4.5&&k<5.5&&d<1.1){ /* what has come off the bone walls */
       vec2 u=floor(w*5.5); float a=h1(u)*3.14159; vec2 c=fract(w*5.5)-.5; c=vec2(c.x*cos(a)+c.y*sin(a),c.y*cos(a)-c.x*sin(a)); if(h1(u+9.)<.34*(1.1-d)){float e=max(abs(c.x)-.34,abs(c.y)-.075);e=min(e,length(abs(c)-vec2(.33,.05))-.10);if(e<0.)col=mix(vec3(.50,.43,.30),vec3(.72,.65,.49),h1(u+4.))*(.8+.3*grain);else if(e<.06)col*=.5;}
     }
+#ifndef FIRST
     if(k>12.5&&k<13.5&&d<.9){ /* earth spilled from the third man's mound: dark crumbs, thinning out from its foot */
       vec3 q=stones(w*9.+7.); float sp=1.-d/.9; if(q.z>1.-.75*sp)col=mix(vec3(.10,.07,.045),vec3(.24,.17,.11),q.z*1.3-.3)*(1.1-q.x*.6); else col=mix(col,vec3(.16,.11,.07),.55*sp*sp);
     }
+#endif
+#endif
     /* pictures somebody painted or cut into the floor */
     for(int i=0;i<8;i++){ float id=i==0?DI.x:i==1?DI.y:i==2?DI.z:i==3?DI.w:i==4?DJ.x:i==5?DJ.y:i==6?DJ.z:DJ.w; if(id<0.)continue; vec4 P=DP[i]; float sc=1.+fract(id*.37)*.0; float idd=floor(id); vec2 q=w-P.xy; vec2 xy=vec2(dot(q,P.zw),dot(q,vec2(-P.w,P.z)))/M+64.;
       if(xy.x>=0.&&xy.y>=0.&&xy.x<128.&&xy.y<128.){vec4 c=paint(xy+vec2(mod(idd,8.)*128.,512.+floor(idd/8.)*128.)); if(c.a>.5){float worn=ns(w*2.3+idd)*.55+grain*.25; vec3 pc=idd>7.5?recolour(c.rgb,fract(id)):c.rgb; if(worn<.62)col=mix(col,pc*(idd>6.5&&idd<7.5?1.:.92),idd>6.5&&idd<7.5?1.:.9);}}}
     /* water: lying in the low places, or over everything */
+#ifndef HOUSE
     float wet=ns(w*.42+70.)*.72+ns(w*1.5+11.)*.28;
     /* no water on the paving at the Innocents and the plaque, and puddles shrink back from its ends (dry in core.js: change both) */
     for(int i=0;i<6;i++){ vec4 S=SP[i]; if(S.z<1.5||S.z>3.5)continue; vec2 q=rot(w-S.xy,S.w);
@@ -241,17 +295,21 @@ void main(){
       if(conc<.5&&fr>.61){ vec3 cr=stones(w*5.2+.4*ns(w*4.)); float dry=1.-smoothstep(.635,.665,fr); vec3 md=mud*mix(1.0,1.75,dry)*(.9+.2*cr.z*dry); if(dry>.35&&cr.y-cr.x<.085)md*=.50; else if(dry>.35&&cr.y-cr.x<.15)md*=1.13; col=mix(col,md,smoothstep(.61,.622,fr)); spec=(1.-dry)*step(.80,ns(w*9.))*.10*exp(-L0*.6); }
       if(fr>.70){ float dp=floor((smoothstep(.70,.815,fr)+.16*(grain-.5))*4.+.5)/4.; float bg=dot(col,vec3(.3,.55,.15)); col=mix(mix(vec3(bg),col,.55)*vec3(.50,.55,.53),vec3(.030,.036,.036),dp);
         float rip=ns(w*vec2(2.6,6.5)+vec2(time*.10,time*.22)); float cs=smoothstep(.60,.62,rip)-smoothstep(.635,.66,rip); spec=(cs*.34+.05*b+step(fr,.7055)*.16)*exp(-L0*.35); } }
+#endif
     /* the foot of the wall is in its own shadow */
     col*=mix(.42,1.,smoothstep(.0,.30,d));
   } else {
     float k=kind(w-g*.16), ta=floor(atan(g.y,g.x)*8./3.14159+.5)*3.14159/8.; vec2 gn=vec2(cos(ta),sin(ta)), tn=vec2(-gn.y,gn.x);
     float u=dot(w,tn), z=in_; vec3 a,bb,c,e; float tone=n*.6+grain*.3; float edge=step(z,.045);
     bool sooty=k>6.5&&k<7.5;
+#ifndef PLAY
     if(home>.5){
       /* plaster on a stone wall, seen from above: the skirting at its foot, then paper with a stripe */
       col=ramp(vec3(.50,.47,.40),vec3(.60,.565,.48),vec3(.66,.62,.53),vec3(.71,.67,.58),n*.6+grain*.25);
       vec2 q=w-house; bool plain=q.x<4.5?(q.y<-.3||q.y>3.9):(q.x>6.5&&q.y>1.5); if(!plain){ col*=q.x<4.5?vec3(.80,.90,.92):q.x<6.5?vec3(1.02,.97,.86):vec3(.80,.90,.76); if(q.x<4.5||q.x>6.5){ if(fract(u/.174)<.34)col*=.88; } } if(z<.075)col=vec3(.40,.27,.17)*(.9+.2*grain); else if(z<.10)col*=.6;
     } else
+#endif
+#ifndef HOUSE
     if((k>4.5&&k<5.5)||sooty){ /* bones stacked: the knuckle ends of long bones in rows, and courses of skulls */
       a=vec3(.085,.06,.04);bb=vec3(.36,.275,.17);c=vec3(.575,.475,.315);e=vec3(.74,.645,.465); float zz=z-.058;
       if(zz>=0.&&zz<.232){ /* a course of skulls, eight pixels to each, looking out */
@@ -272,20 +330,32 @@ void main(){
       vec3 s=stones(vec2(u*4.3,z*6.5)+.3*ns(w*3.)); a=vec3(.16,.125,.09);bb=vec3(.31,.255,.19);c=vec3(.43,.36,.27);e=vec3(.53,.455,.345); col=ramp(bb*.8,bb,c,e,s.z*.6+n*.25+grain*.15-s.x*.2+.1); if(s.y-s.x<.10)col=a*.55;else if(s.y-s.x<.19)col*=.78;
     } else if(k>7.5&&k<8.5){ /* fallen roof */
       vec3 s=stones(w*2.7+.4*ns(w*3.)), q=stones(w*7.); a=vec3(.12,.10,.08);bb=vec3(.27,.235,.19);c=vec3(.38,.33,.27);e=vec3(.47,.42,.34); col=ramp(bb*.8,bb,c,e,s.z*.55+n*.3+grain*.2-.1); if(s.y-s.x<.09)col=a*.6; else if(q.y-q.x<.07)col*=.72;
-    } else if(k>5.5&&k<6.5){ /* concrete, poured against planks, the grain of the boards still in it */
+    }
+#ifndef FIRST
+    else if(k>5.5&&k<6.5){ /* concrete, poured against planks, the grain of the boards still in it */
       a=vec3(.17,.17,.165);bb=vec3(.31,.31,.30);c=vec3(.38,.38,.365);e=vec3(.44,.44,.42); col=ramp(bb*.9,bb,c,e,n*.55+grain*.3+.1*h1(vec2(floor(z/.11),floor(u/1.3))));
       if(fract(z/.11)<.14)col*=.78; if(fract(u/1.3)<.02)col*=.7; if(ns(w*1.1+5.)>.7)col*=vec3(.9,.86,.8);
     } else if(k>9.5&&k<10.5){ /* rock left standing and cut into a shape, smooth, with the chisel's lines */
       a=vec3(.24,.21,.16);bb=vec3(.42,.38,.30);c=vec3(.53,.48,.38);e=vec3(.63,.58,.47); col=ramp(bb*.9,bb,c,e,n*.5+grain*.3+.15); if(fract((u+z)*16.)<.18)col*=.9;
-    } else if(k>10.5&&k<12.5){ /* something that was brought down here */
+    }
+#endif
+    else if(k>10.5&&k<12.5){ /* something that was brought down here */
       col=vec3(.10,.085,.07)*(.9+.2*grain);
-    } else if(k>12.5&&k<13.5){ /* earth just heaped (the third man's mound): dark and damp, loose clods, the shovel's cuts */
+    }
+#ifndef FIRST
+    else if(k>12.5&&k<13.5){ /* earth just heaped (the third man's mound): dark and damp, loose clods, the shovel's cuts */
       vec3 s=stones(w*5.5+.5*ns(w*3.)), q=stones(w*13.+2.); a=vec3(.05,.035,.025);bb=vec3(.13,.09,.06);c=vec3(.20,.145,.095);e=vec3(.29,.215,.145);
       col=ramp(bb*.8,bb,c,e,s.z*.6+n*.3+grain*.2-.1); if(s.y-s.x<.08)col=a; else if(q.y-q.x<.06)col*=.7;
       spec=step(.84,ns(w*9.+vec2(look*.4,0.)))*.12*exp(-L0*.5);
-    } else { /* the quarry's own rock, in beds, with the pick marks on it */
+    }
+#endif
+    else { /* the quarry's own rock, in beds, with the pick marks on it */
       float bed=floor((z+.05*ns(vec2(u*2.,3.)))/.13), m=fract(u*5.5+h1(vec2(bed,7.))+z*3.2); a=vec3(.20,.165,.12);bb=vec3(.335,.285,.21);c=vec3(.45,.385,.285);e=vec3(.55,.48,.36); col=ramp(bb*.8,bb,c,e,h1(vec2(bed,floor(u*.8)))*.3+n*.5+grain*.2); if(m<.13)col*=.74;else if(m<.22)col*=1.14; if(fract((z+.05*ns(vec2(u*2.,3.)))/.13)<.17)col*=.66;
     }
+#else
+    {}
+#endif
+#ifndef HOUSE
     /* what people wrote on the wall, along the wall, the right way up from the tunnel */
     bool paintable=home<.5&&k<9.5&&(k<4.5||(k>5.5&&!sooty)||boneTags>.5)&&!(k>7.5&&k<8.5);
     /* two layers, cut into different lengths, so writing lands over writing the way it does */
@@ -296,6 +366,7 @@ void main(){
         vec2 xy=vec2(((u+sh)-seg*SL)/M/wide-x0,(z-.012)/M-lift+1.); if(xy.x>=0.&&xy.x<128.&&xy.y>=0.&&xy.y<12.){ float t=fract(hs/max(min(.97,tagd*tz),.001)*1.618+float(layer)*.5), id=t<.8*(1.-old)?TG.x+floor(t/(.8*(1.-old))*TG.y):TG.z+floor((t-.8*(1.-old))/(1.-.8*(1.-old))*TG.w); id=min(id,335.);
           vec4 c2=paint(xy+vec2(mod(id,8.)*128.,floor(id/8.)*12.)); vec3 pc=id<220.?recolour(c2.rgb,h1(vec2(seg*3.1,ta*5.+float(layer)))):c2.rgb; float fade=layer==1?.75:.92;
           if(c2.a>.5&&ns(w*3.1+id)>.18+.1*float(layer))col=mix(col,pc*.92,fade); } } } }
+#endif
     if(edge>.5)col*=1.22; col*=mix(1.12,.0,smoothstep(.16,.60,z)); col*=.80+.28*dot(g,(me-p)/max(L0,.01));
   }
   /* what lies on the floor (things, prints, blood) is painted into its own picture at its own colour, and lit
@@ -351,7 +422,6 @@ void main(){
        only starts it, `ready()` asks the driver without waiting (KHR_parallel_shader_compile), and the rest of the set-up
        (`finish`) runs once it says done, or at the first `draw` on a browser without the extension. */
     const par = gl.getExtension("KHR_parallel_shader_compile");
-    let pending = null;
     const sh = (t, s) => {
       const o = gl.createShader(t);
       gl.shaderSource(o, s);
@@ -402,56 +472,106 @@ void main(){
       "RM",
       "SP"
     ];
-    function build() {
+    /* Three lights (2026-12-22, Ric: "I want their first experience to be good almost not matter what", "I want it to look
+       and work the same way"). The whole floor took Windows' compiler over a minute, and nothing could be drawn until it was
+       done. The house and floor 1 are built first, small; the whole one starts when they are done and is there by the time
+       anybody is deep enough to need it. If it is not, floor 1's light draws the deep floors plainly rather than stop the game. */
+    const LIGHTS = {
+      house: { defs: "#define FIRST\n#define HOUSE\n" },
+      play: { defs: "#define FIRST\n#define PLAY\n" },
+      whole: { defs: "" }
+    };
+    const KNOWS = { play: [0, 1, 2, 3, 4, 5, 8, 11], house: [0, 4, 12] }; // the kinds of stone the small lights know
+    let onlyWhole = false, // tools/check-lights.cjs draws the same spot both ways
+      using = "", // the light on the card now
+      stone = []; // the kinds near him
+    function begin(l) {
       const p = gl.createProgram(),
         v = sh(gl.VERTEX_SHADER, VS),
-        f = sh(gl.FRAGMENT_SHADER, FS);
+        f = sh(gl.FRAGMENT_SHADER, l.defs + FS);
       gl.attachShader(p, v);
       gl.attachShader(p, f);
       gl.linkProgram(p);
-      pending = { p, v, f };
+      Object.assign(l, { p, v, f, U: null, bad: false });
     }
-    // true once the program can be used without the page waiting for it
+    const built = l => !par || gl.isContextLost() || gl.getProgramParameter(l.p, par.COMPLETION_STATUS_KHR);
+    function build() {
+      using = "";
+      win = null;
+      LIGHTS.whole.p = null;
+      begin(LIGHTS.house);
+      begin(LIGHTS.play);
+      if (!par) begin(LIGHTS.whole); // it could not be asked about later without stopping the game: it is waited for now
+      tf = tex(gl.LINEAR);
+      tk = tex(gl.NEAREST);
+      ta = tex(gl.NEAREST);
+      tt = tex(gl.NEAREST);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.bindTexture(gl.TEXTURE_2D, ta);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    }
+    // true once the house and floor 1 can be drawn without the page waiting for it
     function ready() {
-      if (!pending) return true;
-      if (par && !gl.isContextLost() && !gl.getProgramParameter(pending.p, par.COMPLETION_STATUS_KHR)) return false;
-      finish();
+      for (const l of [LIGHTS.house, LIGHTS.play])
+        if (!l.U) {
+          if (!built(l)) return false;
+          finish(l);
+        }
+      tend();
       return true;
     }
-    function finish() {
-      const { p, v, f } = pending;
-      pending = null;
+    /* the whole light, begun once the small ones are done so they have the computer to themselves */
+    function tend() {
+      const w = LIGHTS.whole;
+      if (w.U || w.bad || gl.isContextLost()) return;
+      if (!w.p) return begin(w);
+      if (!built(w)) return;
+      try {
+        finish(w);
+      } catch (e) {
+        w.bad = true; // the game goes on by floor 1's
+        console.error(e);
+      }
+    }
+    function finish(l) {
+      const { p, v, f } = l;
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
         check(v);
         check(f);
         throw new Error(gl.getProgramInfoLog(p));
       }
+      const u = (l.U = {});
+      for (const n of [...NAMES, "L", "DP", "ZN", "OB", "OR", "ZO"]) u[n] = gl.getUniformLocation(p, n);
       gl.useProgram(p);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const a = gl.getAttribLocation(p, "p");
+      using = "";
+      gl.uniform1i(u.things, 3);
+      gl.uniform1i(u.field, 0);
+      gl.uniform1i(u.kindT, 1);
+      gl.uniform1i(u.art, 2);
+    }
+    /* can a small light draw what is round him exactly? Floor 1's knows the bare quarry and the ordinary tunnels of floor 2
+       (0.7 in `KIND`, the tutorial's cellar too), the ways down and the Innocents (SP 1 and 2) */
+    function covers(small, st) {
+      const home = small === "house";
+      if (st.look || stone.some(k => !KNOWS[small].includes(k))) return false;
+      for (let i = 0; i < 256; i += 4)
+        if (home ? ZN[i + 1] || ZN[i + 3] : ZN[i + 3] && !(ZN[i + 3] > 0.69 && ZN[i + 3] < 0.79)) return false;
+      for (let i = 2; i < 24; i += 4) if (SPOTS[i] > (home ? 1 : 2)) return false;
+      return true;
+    }
+    function light(st) {
+      const small = HOUSE && HOUSE.home ? "house" : "play",
+        k = LIGHTS.whole.U && (onlyWhole || !covers(small, st)) ? "whole" : small,
+        l = LIGHTS[k];
+      if (using === k) return;
+      using = k;
+      U = l.U;
+      gl.useProgram(l.p);
+      const a = gl.getAttribLocation(l.p, "p");
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      U = {};
-      for (const n of NAMES) U[n] = gl.getUniformLocation(p, n);
-      U.L = gl.getUniformLocation(p, "L");
-      U.DP = gl.getUniformLocation(p, "DP");
-      U.ZN = gl.getUniformLocation(p, "ZN");
-      U.OB = gl.getUniformLocation(p, "OB");
-      U.OR = gl.getUniformLocation(p, "OR");
-      U.ZO = gl.getUniformLocation(p, "ZO");
-      tf = tex(gl.LINEAR);
-      tk = tex(gl.NEAREST);
-      ta = tex(gl.NEAREST);
-      tt = tex(gl.NEAREST);
-      gl.uniform1i(U.things, 3);
-      gl.uniform1i(U.field, 0);
-      gl.uniform1i(U.kindT, 1);
-      gl.uniform1i(U.art, 2);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      win = null;
-      gl.bindTexture(gl.TEXTURE_2D, ta);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
     }
     build();
     canvas.addEventListener("webglcontextlost", e => {
@@ -518,6 +638,7 @@ void main(){
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W0, W0, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d);
       }
+      stone = [...new Set(kb)];
       win = { level, ci, cj, x: i0 * cell, y: j0 * cell, v: l.version, mv: l.mv };
     }
     /* ---- the ground each place has of its own (Ric, 2026-12-20: "i want to improve the floor designs") ----
@@ -1243,7 +1364,7 @@ void main(){
       if (twins.length > 12) twins.shift();
     }
     function twinsOn(c, p, gx, gy, li) {
-      for (let i = twins.length; i--;) {
+      for (let i = twins.length; i--; ) {
         const o = twins[i],
           age = world.time - o.t;
         if (age > 6 || age < 0) {
@@ -1615,7 +1736,8 @@ void main(){
       OB = new Float32Array(16);
     function draw(t, dt, p = world.me) {
       if (lost) return null;
-      if (pending) finish(); // a caller that did not wait for ready() waits here, as before
+      for (const l of [LIGHTS.house, LIGHTS.play]) if (!l.U) finish(l); // a caller that did not wait for ready() waits here
+      tend();
       const l = world.levels[p.level],
         R = world.RULES,
         s = set(),
@@ -1655,6 +1777,17 @@ void main(){
         c.style.transform = `translate(${dx}px,${dy}px)`;
       }
       load(l, p.level, p.x, p.y);
+      const ox = Math.floor(p.x / 4) * 4 - 16,
+        oy = Math.floor(p.y / 4) * 4 - 16;
+      for (let j = 0; j < 8; j++)
+        for (let i = 0; i < 8; i++) {
+          const zx = ox + i * 4 + 2,
+            zy = oy + j * 4 + 2,
+            z = world.block(l, zx, zy);
+          ZN.set([z.tg, z.wet, z.old, grounds(l, p.level, zx, zy, z.floor)], (j * 8 + i) * 4);
+        }
+      nearPlaces(l, p.level, p.x, p.y);
+      light(st);
       const li = world
         .lights(p, 8)
         .map(o => (o.head != null ? { ...o, r: 1.1, i: 0.2 } : o))
@@ -1738,22 +1871,10 @@ void main(){
       gl.uniform2f(U.house, HOUSE ? HOUSE.x : 0, HOUSE ? HOUSE.y : 0);
       gl.uniform1f(U.floorK, st.look || 0);
       gl.uniform1f(U.tagd, st.tags || 0);
-      {
-        const ox = Math.floor(p.x / 4) * 4 - 16,
-          oy = Math.floor(p.y / 4) * 4 - 16;
-        for (let j = 0; j < 8; j++)
-          for (let i = 0; i < 8; i++) {
-            const zx = ox + i * 4 + 2,
-              zy = oy + j * 4 + 2,
-              z = world.block(l, zx, zy);
-            ZN.set([z.tg, z.wet, z.old, grounds(l, p.level, zx, zy, z.floor)], (j * 8 + i) * 4);
-          }
-        gl.uniform4fv(U.ZN, ZN);
-        gl.uniform2f(U.ZO, ox, oy);
-        nearPlaces(l, p.level, p.x, p.y);
-        gl.uniform3fv(U.RM, ROOMS);
-        gl.uniform4fv(U.SP, SPOTS);
-      }
+      gl.uniform4fv(U.ZN, ZN);
+      gl.uniform2f(U.ZO, ox, oy);
+      gl.uniform3fv(U.RM, ROOMS);
+      gl.uniform4fv(U.SP, SPOTS);
       gl.uniform1f(U.boneTags, st.props === "wrong" ? 1 : 0);
       gl.uniform4f(U.TG, g1[0], g1[1], g2[0], g2[1]);
       /* Everything that lies on the floor is painted at its own colour into `alb`, and the floor's shader lights it
@@ -2185,6 +2306,11 @@ void main(){
     return {
       draw,
       ready,
+      // which of the three lights drew the last frame, and drawing by the whole one alone, for tools/check-lights.cjs
+      light(whole) {
+        if (whole != null) onlyWhole = whole;
+        return using;
+      },
       cam,
       splash,
       clearBlood,
