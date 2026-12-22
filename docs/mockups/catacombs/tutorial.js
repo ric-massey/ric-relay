@@ -132,6 +132,7 @@
 
   /* ---- the world, held to the lesson ---- */
   let on = false,
+    served = false, // up from the cellar and practising with servers (below)
     frozen = false,
     step = null,
     at0 = 0, // the world's time when this step began
@@ -139,14 +140,14 @@
   const me = () => world.me,
     near = (x, y, r) => Math.hypot(me().x - X(x), me().y - Y(y)) < r;
   const real = { tick: world.tick, near: world.nearby, block: world.block, off: world.offMap, mobs: world.mobs.tick, use: DO.use };
-  world.offMap = p => (on ? false : real.off(p));
-  world.block = (...a) => (on ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
+  world.offMap = p => (on && !served ? false : real.off(p));
+  world.block = (...a) => (on && !served ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
   const packHere = p => !T.packed && p.level === 0 && Math.hypot(p.x - X(5.0), p.y - Y(3.1)) < 1.1;
-  world.nearby = (p, r) => (on && packHere(p) ? { kind: "item", what: "mypack", x: X(5), y: Y(3.1) } : real.near(p, r));
+  world.nearby = (p, r) => (on && !served && packHere(p) ? { kind: "item", what: "mypack", x: X(5), y: Y(3.1) } : real.near(p, r));
   NAMES.mypack = "backpack";
   NAMES.slip = "note";
   DO.use = p => {
-    if (!on) return real.use(p);
+    if (!on || served) return real.use(p);
     if (packHere(p) && !p.climb) {
       T.packed = true;
       wear(p);
@@ -162,7 +163,7 @@
     return real.use(p);
   };
   const lightOf = world.lightOf;
-  world.lightOf = p => (on && p && papers.showing && p.level === 0 ? 1 : on && step && step.id === "cells" && papers.showing ? 0.3 : lightOf(p)); // a pack is opened by daylight up here, and the first dead battery is not a fumble in the pitch dark
+  world.lightOf = p => (served ? lightOf(p) : on && p && papers.showing && p.level === 0 ? 1 : on && step && step.id === "cells" && papers.showing ? 0.3 : lightOf(p)); // a pack is opened by daylight up here, and the first dead battery is not a fumble in the pitch dark
   const has = w => me().bag.some(t => t.what === w);
   /* without a pack: his arms through one strap in his coat's own colours, till the real one is on his back */
   const looks0 = [0, 0, 0];
@@ -440,7 +441,7 @@
       },
       done: () => me().level === 0 && !me().climb
     },
-    { id: "end", stop: true, t: "", go: () => finish(), done: () => false }
+    { id: "end", stop: true, t: "", go: () => cut(toServers), done: () => false }
   ];
   const Guide = self.CatacombsGuide; // held, so the lesson can turn it to a page
   self.CatacombsGuide = (...a) => (T.book = Guide(...a));
@@ -467,15 +468,9 @@
 #tut p{font:400 16px/1.36 "Jacques Francois",Georgia,serif;margin:.4em 0 0;color:#3a342e}
 #tut .stop h2{color:var(--red)}
 #tut.off{display:none}
-#tutend{position:fixed;inset:0;z-index:63;background:rgba(0,0,0,.86);display:grid;place-content:center;padding:28px;text-align:left}
-#tutend h2{font:400 clamp(30px,4.6vw,50px)/1.1 "Jacques Francois",Georgia,serif;margin:0 0 .5em;color:var(--ink)}
-#tutend p{font-size:19px;line-height:1.45;max-width:30em;margin:0 0 .7em;color:var(--dim)}
-#tutend ol{font-size:19px;line-height:1.45;max-width:30em;margin:0 0 .9em;padding-left:1.3em;color:var(--dim)}
-#tutend li{margin:0 0 .35em}
-#tutend b{font-weight:400;color:var(--ink)}
-#tutend button{font:inherit;font-size:22px;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);padding:10px 0;margin-top:14px;cursor:pointer;justify-self:start}
-@media (max-height:420px){#tutend{padding:14px 28px}#tutend h2{font-size:26px}#tutend ol,#tutend p{font-size:16px}#tutend button{margin-top:4px}}
-@media (max-width:700px){#tut{left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:auto}#tut .scrap .p{padding:12px 18px 19px}#tut h2{font-size:19px}#tut p{font-size:15px}}`;
+#tut.low{left:auto;top:auto;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
+#tut.high{left:auto;right:max(22px,env(safe-area-inset-right))}
+@media (max-width:700px){#tut{left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:auto}#tut.low{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px)}#tut.high{left:12px;right:12px;top:max(10px,env(safe-area-inset-top))}#tut .scrap .p{padding:12px 18px 19px}#tut h2{font-size:19px}#tut p{font-size:15px}}`;
   document.head.append(css);
   const el = Object.assign(document.createElement("div"), { id: "tut", className: "off" });
   el.setAttribute("role", "status");
@@ -483,17 +478,21 @@
   let shown = "";
   const str = v => (typeof v === "function" ? v() : v) || "";
   function words() {
-    const t = on && state === "play" && step ? str(step.t) : "",
-      m = t ? str(step.m) : "",
+    const w = served ? lobby() : on && state === "play" && step ? [str(step.t), step.m] : ["", ""],
+      t = w[0],
+      m = t ? str(w[1]) : "",
       k = t + "|" + m;
+    const form = state === "multi" && !$("mform").hidden; // its buttons are at the foot of the page, so the words go over its heading
+    el.classList.toggle("low", served && state !== "play" && !form);
+    el.classList.toggle("high", served && form);
     el.classList.toggle("off", !t);
     if (k === shown || !t) return void (shown = t ? shown : "");
     shown = k;
-    el.innerHTML = `<div class="scrap${step.stop ? " stop" : ""}" style="--r:-.5deg"><span class="p"><h2></h2><p></p></span></div>`;
+    el.innerHTML = `<div class="scrap${!served && step.stop ? " stop" : ""}" style="--r:-.5deg"><span class="p"><h2></h2><p></p></span></div>`;
     el.querySelector("h2").textContent = t;
     el.querySelector("p").textContent = m;
     if (self.CatacombsScraps) {
-      el.firstChild._paper = { seed: 40 + STEPS.indexOf(step), torn: "rb" };
+      el.firstChild._paper = { seed: 40 + (served ? t.length : STEPS.indexOf(step)), torn: "rb" };
       CatacombsScraps.lay(el.firstChild);
     }
   }
@@ -526,7 +525,7 @@
   world.tick = (dt, i) => {
     if (on && frozen) return;
     real.tick(dt, i);
-    if (on) {
+    if (on && !served) {
       wear(me());
       watch(dt);
     }
@@ -537,19 +536,138 @@
     // put down instead of used: it is back in the pack
     if (on && frozen && step && step.need && !has(step.need) && !me().swap) world.stow(me(), step.need, step.need === "kit" ? { left: 1 } : undefined);
     if (on && frozen && step && state === "play" && step.done()) next();
-    if (T.home && !on) T.home = 0;
+    if (T.home && (!on || served)) T.home = 0;
+    if (served) practising();
     words();
   })();
 
-  function finish() {
-    const d = document.createElement("div");
-    d.id = "tutend";
-    // how to join a server, in the title's and the lobby's own button names (Ric, 2026-12-22: "want them to know how to join a server")
-    d.innerHTML = `<h2>Now play with other people</h2><ol><li>On the title, choose <b>Become a Cataphile</b>.</li><li>Pick a server from the list, then <b>Go down</b>.</li><li>No servers? Choose <b>Make a server</b>. Your friends will see it in the list.</li></ol><p>To talk in a server, <span></span>. Only people near you can hear you.</p><button>Back to the title</button>`;
-    d.querySelector("span").textContent = touch ? "hold Talk" : `hold ${key("talk")}`;
-    d.querySelector("button").onclick = leave;
-    document.body.append(d);
-    d.querySelector("button").focus({ preventScroll: true });
+  /* ---- joining and leaving a server, done rather than read (Ric, 2026-12-22: "making you do it its not a last page its
+     like taking you through the steps of joining and leaving servers"). The game's own title, lobby, map and menu, with one
+     made-up server in the list. `net` is swapped for a stand-in that never connects, so nothing here can reach a real
+     server, and `voice` for one that never asks for the microphone. The real thing shows the prize's letter between Go
+     down and the map; the lesson leaves the prize out (docs/TUTORIAL.md). ---- */
+  const PRACTICE = [{ id: "tutorial-practice", title: "Practice server", host: "The tutorial", players: 1, max: 5, locked: false }];
+  const joinWith = $("tmp").onclick, // the game's own Become a Cataphile, and its own Give up and leave
+    quitWith = $("quit").onclick;
+  let spoke = 0,
+    left = false,
+    ticked = 0;
+  const above = () => {
+    const f = Catacombs.create(M, { above: true, game: 20261222 });
+    world.load(f.save());
+    world.me = world.players[0];
+  };
+  const stand = {
+    role: null,
+    G: null,
+    you: "",
+    look() {},
+    peek() {},
+    flush() {},
+    people: () => 2,
+    me: () => world.me.id,
+    ice: () => [],
+    voice() {},
+    close() {},
+    predict: () => null,
+    coast: () => null,
+    create: () => Promise.reject(new Error("This is only practice. Go back to Servers and pick the one there.")),
+    act(name, args = [], done) {
+      const r = DO[name](world.me, ...args);
+      if (done) done(r);
+      return r;
+    },
+    input(mine) {
+      this.mine = mine;
+    },
+    pump() {
+      const now = performance.now(),
+        n = Math.min(14, Math.floor((now - ticked) * 0.12));
+      if (now - ticked > 200) ticked = now;
+      else ticked += n / 0.12;
+      for (let k = 0; k < n; k++) world.tick(1 / 120, this.mine);
+    },
+    join(s) {
+      setTimeout(() => {
+        if (state !== "multi" || !trying) return void (trying = false);
+        trying = false;
+        stand.role = "guest";
+        stand.G = { pid: 0, host: 0 };
+        left = false;
+        act("dress", [looks()]);
+        act("rename", [you]);
+        paintMulti();
+        cut(() => prizeMenu());
+      }, 700);
+    },
+    leave() {
+      stand.role = stand.G = null;
+      left = true;
+      above();
+      mleft("You left the server.", "out");
+    }
+  };
+  function toServers() {
+    if (!net) return leave(); // a browser that can't join one: the title says so
+    net.look(false);
+    net = stand;
+    voice = {
+      sending: false,
+      talk(v) {
+        this.sending = v;
+      },
+      tick() {},
+      wake() {},
+      message() {},
+      talkers: () => []
+    };
+    prizeMenu = ask => choose(ask || "Choose where to go in.");
+    served = true;
+    on = true;
+    frozen = false;
+    foe = null;
+    T.packed = true;
+    T.home = 0;
+    papers.open(null);
+    above();
+    view.clearBlood();
+    go("title");
+  }
+  function practising() {
+    T.step = "servers";
+    if (rooms !== PRACTICE) {
+      rooms = PRACTICE; // the real list may still have been on its way
+      if (state === "multi" && mview === "list") paintList();
+    }
+    if ($("tnow").textContent) $("tnow").textContent = "";
+    if (mview === "in" && $("msub").textContent) $("msub").textContent = "A server for practice."; // not after a prize
+    if (voice.sending && !spoke) spoke = performance.now();
+  }
+  /* what to do next, by the screen he is on, so going back or the wrong way still says something true */
+  function lobby() {
+    const go1 = touch ? "Tap" : "Choose",
+      inIt = !!stand.role;
+    if (state === "title")
+      return inIt
+        ? ["You're still in the server.", `${go1} Become a Cataphile again to leave it.`]
+        : ["Now join a server.", `${go1} Become a Cataphile.`];
+    if (state === "multi") {
+      if (!$("macct").hidden) return ["", ""];
+      if (inIt) return trying || busy ? ["", ""] : world.me.out && T.been ? ["Leave the server.", `It's at the bottom of the page.`] : ["You're in.", `${go1} Go down.`];
+      if (mview === "list") return left ? ["You've left. That's all of it.", `${go1} Back, then play for real.`] : ["Pick a server.", "Everybody's servers are listed here. This one is for practice."];
+      if (mview === "new") return ["You'd make your own here.", `For now, ${touch ? "tap" : "choose"} Servers to go back.`];
+      return trying ? ["", ""] : ["Go down.", `Your name and clothes are what others see. Then ${touch ? "tap" : "choose"} Go down, at the bottom.`];
+    }
+    if (state === "choose") return ["Choose a way in.", "Each ring is a way down. Any will do."];
+    if (state === "pause") return $("pause").classList.contains("open") && narrow() ? ["", ""] : ["Leave the game.", `${go1} Give up and leave.`];
+    if (state === "play" && !world.me.out && !world.me.climb && !busy) {
+      T.been = true;
+      if (papers.showing) return ["", ""];
+      if (set.voice === "push" && (!spoke || performance.now() - spoke < 900))
+        return ["Talk to people.", `${touch ? "Hold Talk" : `Hold ${key("talk")}`}. Only people near you can hear. Try it, nobody's listening.`];
+      return ["Now leave.", `${touch ? "Tap Menu" : padActive() ? `Press ${padName("menu")}` : "Press Esc"}.`];
+    }
+    return ["", ""];
   }
   const leave = () => location.replace(location.pathname);
 
@@ -603,14 +721,18 @@
   Object.defineProperty(T, "foe", { get: () => foe });
 
   /* ---- the title: Tutorial goes in; the rest of the title is the game's, but going into a server is not part of this ---- */
-  $("ttut").onclick = () => cut(() => start());
-  $("quit").onclick = leave;
+  $("ttut").onclick = () => (served ? location.replace(location.pathname + "?at=house") : cut(() => start()));
+  $("quit").onclick = () => (served ? quitWith() : leave());
   $("tmp").onclick = () => {
+    if (served && !(left && state === "title")) return joinWith();
     location.href = "./"; // the game itself
   };
+  const back0 = $("mback").onclick;
+  $("mback").onclick = () => (served && left ? leave() : back0());
   $("tacct").onclick = () => {
     location.href = "./";
   };
   const at1 = new URLSearchParams(location.search).get("at");
-  if (at1) start(at1);
+  if (at1 === "servers") toServers();
+  else if (at1) start(at1);
 })();

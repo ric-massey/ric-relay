@@ -233,7 +233,7 @@ Found playing the tutorial mockup (`docs/mockups/catacombs/tutorial.js`) on 2026
 - [ ] **The pack opens in the bedroom, before you have picked it up.**
 - [ ] **The menu does not hold it**: the skeleton hits you while you read Controls, which the lesson sends you to.
 - [ ] **Smaller:** the words keep saying "toward the mouse" after Turn with is changed to the keys; the scrap hides Menu on a
-  phone on its side and covers the Guide's left page; Esc on the last screen opens the menu under it.
+  phone on its side and covers the Guide's left page.
 - [ ] **`docs/TUTORIAL.md` says** the skeleton falls apart and the kit is offered again at the last of your health; neither is built.
 
 Found by a bug search on 2026-12-09. Four were fixed the same day and moved to the README ("The King's Crown":
