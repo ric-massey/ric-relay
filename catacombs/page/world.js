@@ -663,6 +663,7 @@ function go(s) {
   /* the music never stops a screen changing */ if (s !== "play" && s !== "pause")
     $("over").classList.remove("on"); /* given up while dying: it does not follow him into the next game */
   if (s === "title" || s === "multi") view.clearBlood();
+  if (s === "multi") wantDeep(); // begun while he is still choosing (loop.js)
   if (s === "title" && net && net.peek) net.peek(); // who is down there, for the title
   /* a new page forgets where the light was on the last one; with a controller its first way is selected and lit */
   if (s === "title" || s === "multi") {

@@ -2541,9 +2541,9 @@ was run here (its DLL under Wine, on the shader written out as HLSL the way the 
 
 | | before 2026-12-20 | 2026-12-20 | now |
 |---|---|---|---|
-| the whole floor | 9 | 73 to 82 | 27 to 30 |
-| floor 1, and floor 2's ordinary tunnels (`PLAY`) | | | 8 to 12 |
-| the tutorial's house (`HOUSE`) | | | about 2 |
+| the whole floor (without the house since the evening of 2026-12-22) | 9 | 73 to 82 | about 21 |
+| floor 1, and floor 2's ordinary tunnels (`FIRST`) | | | 8 to 12 |
+| the tutorial's house (`FIRST` and `HOUSE`) | | | about 2 |
 
 - **The jump was one loop.** The ground made for one place (the Innocents, the plaque, the crypt) was drawn inside a loop over
   the six places near him, and the compiler wrote all of it out six times. Now the loop only finds which place a spot is in.
@@ -2553,7 +2553,13 @@ was run here (its DLL under Wine, on the shader written out as HLSL the way the 
   the whole one is done, floor 1's draws it plainly until it is: the game never stops for it.
 - **They look the same**: `tools/check-lights.cjs` draws spots by both and compares every pixel (none differed), and the old
   shader was compared with the new one the same way on all four floors.
-- A browser that can't be asked whether a build is done (no `KHR_parallel_shader_compile`) waits for all three at the start.
+- **Firefox** (Ric, 2026-12-22, a photo of it stuck at 64%: "Is it just loading for the computer?"). Firefox has no
+  `KHR_parallel_shader_compile` on any computer, so it can't say when a build is done, and any question asked meanwhile stops
+  the page. For its first hours the three lights were all waited for there in one go, with the page frozen and still showing
+  the last thing it had been loading. Now a browser without the extension gets WebGL 2 and a fence behind each build
+  (`built`), which can be looked at without stopping. Firefox also draws nothing while it builds, so there the whole light is
+  begun only when somebody goes for the real game (`deep`: the list of servers, or going in) and is waited for on the
+  going-in page, never in the middle of play. The tutorial never needs it. Tried in Firefox 162 on Linux.
 
 ## Why it is like this
 

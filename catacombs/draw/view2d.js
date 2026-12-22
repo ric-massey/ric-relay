@@ -8,18 +8,16 @@
   "use strict";
   const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   /* The floor, built three ways from this one source (`#ifdef`; `LIGHTS` below, README "The light on Windows"): HOUSE is
-     only the tutorial's house, PLAY only what floor 1 has (both are FIRST), and with neither it is everything. The two small
+     only the tutorial's house, FIRST alone only what floor 1 has, and with neither it is everything but the house. The two small
      ones are ready in a tenth of the time and draw their places pixel for pixel as the whole one does, so anything new on
      floor 1 or in the house has to be outside `#ifndef FIRST`, and in `covers`. */
   const FS = `
 precision highp float;
 
-#if defined(PLAY)
-const float home=0.;
-#elif defined(HOUSE)
+#ifdef HOUSE
 const float home=1.;
 #else
-uniform float home;
+const float home=0.; /* only the house's own light draws the house */
 #endif
 uniform vec2 house; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
 uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
@@ -48,7 +46,7 @@ vec4 lay(vec2 w,float a,float S){vec2 r=rot(w,a),i=floor(r/S),c=r-(i+.5)*S;float
 /* Something low (kind 12, the King's coffin) is not there to the eye or to a light: it lies on the ground, so it throws
    no shadow at all, rim included (Ric, 2026-12-04: "you need to see the other side of the coffin", then "flashlight
    should jkust make thigs brighter. not make shadows ... just shorten the coffin pretend its on the cground"). */
-#ifdef PLAY
+#if defined(FIRST) && !defined(HOUSE)
 bool low(vec2 q){return false;}
 #else
 bool low(vec2 q){float e=.09;return abs(kind(q)-12.)<.5||abs(kind(q+vec2(e,0))-12.)<.5||abs(kind(q-vec2(e,0))-12.)<.5||abs(kind(q+vec2(0,e))-12.)<.5||abs(kind(q-vec2(0,e))-12.)<.5;}
@@ -101,7 +99,7 @@ void main(){
   if(!wall){
     float k=kind(w-g*(d+.16)), side=smoothstep(.95,.05,d);
     float tone=n*.75+grain*.22;
-#ifndef PLAY
+#ifdef HOUSE
     if(home>.5){ /* the tutorial's house (draw/house.js) */
       vec2 q=w-house; bool tiled=q.x<4.5&&(q.y<-.3||q.y>3.9), flag=q.x>6.5&&q.y>1.5; /* the kitchen and bathroom; the storeroom; page/tutorial.js has the plan */
       if(flag){ /* old flagstones round the hatch */
@@ -302,7 +300,7 @@ void main(){
     float k=kind(w-g*.16), ta=floor(atan(g.y,g.x)*8./3.14159+.5)*3.14159/8.; vec2 gn=vec2(cos(ta),sin(ta)), tn=vec2(-gn.y,gn.x);
     float u=dot(w,tn), z=in_; vec3 a,bb,c,e; float tone=n*.6+grain*.3; float edge=step(z,.045);
     bool sooty=k>6.5&&k<7.5;
-#ifndef PLAY
+#ifdef HOUSE
     if(home>.5){
       /* plaster on a stone wall, seen from above: the skirting at its foot, then paper with a stripe */
       col=ramp(vec3(.50,.47,.40),vec3(.60,.565,.48),vec3(.66,.62,.53),vec3(.71,.67,.58),n*.6+grain*.25);
@@ -383,7 +381,16 @@ void main(){
 }`;
   const W0 = 224; // cells on the card: 28 m each way
   function View(canvas, over, world, set) {
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
+    /* Firefox never says when a build is done (no KHR_parallel_shader_compile, on any computer), and asking it anything stops
+       the page until it is. WebGL 2 has a mark to set behind the build (`fenceSync`) that can be looked at without stopping,
+       and draws the same shaders, so a browser without the extension is given that (2026-12-22, Ric, in Firefox: "Is it just
+       loading for the computer?"). Asked on a canvas of its own: the game's can only be made one way. */
+    const how = { antialias: false, alpha: false, powerPreference: "high-performance" },
+      probe = document.createElement("canvas").getContext("webgl"),
+      says = !!probe && !!probe.getExtension("KHR_parallel_shader_compile"),
+      drop = probe && probe.getExtension("WEBGL_lose_context");
+    if (drop) drop.loseContext();
+    const gl = (!says && canvas.getContext("webgl2", how)) || canvas.getContext("webgl", how);
     if (!gl) return null;
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
     if (!hp || !hp.precision) return null;
@@ -420,7 +427,7 @@ void main(){
        after compileShader makes the page wait for the driver, and the floor shader doubled that day (17 KB to 34 KB of
        loops): on Windows, where ANGLE hands it to Direct3D's compiler, the title froze on load on some PCs. So `build`
        only starts it, `ready()` asks the driver without waiting (KHR_parallel_shader_compile), and the rest of the set-up
-       (`finish`) runs once it says done, or at the first `draw` on a browser without the extension. */
+       (`finish`) runs once it says done. Without the extension a WebGL 2 fence is asked instead (`built`). */
     const par = gl.getExtension("KHR_parallel_shader_compile");
     const sh = (t, s) => {
       const o = gl.createShader(t);
@@ -439,7 +446,6 @@ void main(){
       return t;
     };
     const NAMES = [
-      "home",
       "house",
       "at0",
       "me",
@@ -478,8 +484,8 @@ void main(){
        anybody is deep enough to need it. If it is not, floor 1's light draws the deep floors plainly rather than stop the game. */
     const LIGHTS = {
       house: { defs: "#define FIRST\n#define HOUSE\n" },
-      play: { defs: "#define FIRST\n#define PLAY\n" },
-      whole: { defs: "" }
+      play: { defs: "#define FIRST\n" },
+      whole: { defs: "" } // everything but the house, which only its own light draws
     };
     const KNOWS = { play: [0, 1, 2, 3, 4, 5, 8, 11], house: [0, 4, 12] }; // the kinds of stone the small lights know
     let onlyWhole = false, // tools/check-lights.cjs draws the same spot both ways
@@ -492,16 +498,23 @@ void main(){
       gl.attachShader(p, v);
       gl.attachShader(p, f);
       gl.linkProgram(p);
-      Object.assign(l, { p, v, f, U: null, bad: false });
+      Object.assign(l, { p, v, f, U: null, bad: false, mark: null });
+      if (!par && gl.fenceSync) {
+        l.mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+      }
     }
-    const built = l => !par || gl.isContextLost() || gl.getProgramParameter(l.p, par.COMPLETION_STATUS_KHR);
+    const built = l =>
+      gl.isContextLost() ||
+      (par
+        ? gl.getProgramParameter(l.p, par.COMPLETION_STATUS_KHR)
+        : !l.mark || gl.getSyncParameter(l.mark, gl.SYNC_STATUS) === gl.SIGNALED);
     function build() {
       using = "";
       win = null;
       LIGHTS.whole.p = null;
       begin(LIGHTS.house);
       begin(LIGHTS.play);
-      if (!par) begin(LIGHTS.whole); // it could not be asked about later without stopping the game: it is waited for now
       tf = tex(gl.LINEAR);
       tk = tex(gl.NEAREST);
       ta = tex(gl.NEAREST);
@@ -514,18 +527,24 @@ void main(){
     }
     // true once the house and floor 1 can be drawn without the page waiting for it
     function ready() {
-      for (const l of [LIGHTS.house, LIGHTS.play])
-        if (!l.U) {
-          if (!built(l)) return false;
-          finish(l);
-        }
+      const small = [LIGHTS.house, LIGHTS.play].filter(l => !l.U);
+      if (!small.every(built)) return false; // both, before either is asked anything: a question waits behind the other's build
+      small.forEach(finish);
       tend();
-      return true;
+      const w = LIGHTS.whole;
+      return !!par || !w.p || !!w.U || w.bad;
+    }
+    /* Firefox draws nothing while it builds, so there the whole light can't be made behind floor 1 as it is elsewhere: the
+       game would stop in the middle of it. It is begun when somebody goes for the real game (`deep`, from world.js `go` and
+       loop.js `goingIn`) and waited for on the going-in page. The tutorial never needs it and never waits for it. */
+    let wanted = !!par;
+    function deep() {
+      wanted = true;
     }
     /* the whole light, begun once the small ones are done so they have the computer to themselves */
     function tend() {
       const w = LIGHTS.whole;
-      if (w.U || w.bad || gl.isContextLost()) return;
+      if (!wanted || w.U || w.bad || gl.isContextLost()) return;
       if (!w.p) return begin(w);
       if (!built(w)) return;
       try {
@@ -563,7 +582,7 @@ void main(){
     }
     function light(st) {
       const small = HOUSE && HOUSE.home ? "house" : "play",
-        k = LIGHTS.whole.U && (onlyWhole || !covers(small, st)) ? "whole" : small,
+        k = small === "play" && LIGHTS.whole.U && (onlyWhole || !covers(small, st)) ? "whole" : small,
         l = LIGHTS[k];
       if (using === k) return;
       using = k;
@@ -1867,7 +1886,6 @@ void main(){
       gl.uniform4fv(U.DP, PD);
       gl.uniform4f(U.DI, di[0], di[1], di[2], di[3]);
       gl.uniform4f(U.DJ, di[4], di[5], di[6], di[7]);
-      gl.uniform1f(U.home, HOUSE ? HOUSE.home : 0);
       gl.uniform2f(U.house, HOUSE ? HOUSE.x : 0, HOUSE ? HOUSE.y : 0);
       gl.uniform1f(U.floorK, st.look || 0);
       gl.uniform1f(U.tagd, st.tags || 0);
@@ -2306,6 +2324,7 @@ void main(){
     return {
       draw,
       ready,
+      deep,
       // which of the three lights drew the last frame, and drawing by the whole one alone, for tools/check-lights.cjs
       light(whole) {
         if (whole != null) onlyWhole = whole;

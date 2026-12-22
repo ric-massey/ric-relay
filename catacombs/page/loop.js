@@ -28,6 +28,11 @@ function advance(dt, mine) {
    its way: the floor shader (view2d.js `ready`, 40 of the 100) and the sounds the first click began (sounds.js `warmth`,
    the other 60 by count). Usually both are done in the lobby and this never shows. The world does not wait (it never
    does); he stands still under it (`goingUp` in input.js), and floor 1 has nothing that kills. */
+/* somebody is going for the real game: the light for the deep floors is wanted (view2d.js `deep`; the tutorial needs none) */
+function wantDeep() {
+  const c = self.CATACOMBS;
+  if (view.deep && !(c && c.tutorial && c.tutorial.begun)) view.deep();
+}
 let goingUp = false,
   goingLaid = false,
   goingL = 0;
@@ -38,6 +43,7 @@ function goingSet(on) {
   document.body.classList.toggle("going-up", on);
 }
 function goingIn() {
+  wantDeep();
   const light = !view.ready || view.ready(),
     w = Sounds.warmth ? Sounds.warmth() : { done: 0, total: 0 },
     sounds = w.total ? Math.min(1, w.done / w.total) : 1,

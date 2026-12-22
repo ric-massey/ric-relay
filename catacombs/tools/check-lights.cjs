@@ -1,5 +1,5 @@
 /* Do the small lights draw what the whole one does? (view2d.js `LIGHTS`, README "The light on Windows", 2026-12-22.)
-   Opens the game and the tutorial, draws spots on every floor, in the house and in its cellar by the light the game picks and
+   Opens the game and the tutorial, draws spots on floors 1 and 2 and in the house and its cellar by the light the game picks and
    then by the whole one, and compares every pixel. Run it after any change to the floor shader. Needs Playwright:
 
      NODE_PATH=$(npm root -g) node catacombs/tools/check-lights.cjs          about a minute; exits 1 on any difference */
@@ -68,7 +68,7 @@ async function compare(tut) {
       }
     }
   }
-  const gl = document.getElementById("c").getContext("webgl"),
+  const gl = document.getElementById("c").getContext("webgl") || document.getElementById("c").getContext("webgl2"),
     shot = whole => {
       v.light(whole);
       v.draw(12.3, 0);
@@ -81,7 +81,8 @@ async function compare(tut) {
     if (H) H.home = tut && level === 0 ? 1 : 0;
     v.snap();
   };
-  at(spots[0]);
+  at(spots[spots.length - 1]); // not in the house, which only its own light draws
+  v.deep(); // the whole light is begun only when asked for where the browser cannot say when it is done
   for (let i = 0; i < 1200 && (shot(true), v.light() !== "whole"); i++) await new Promise(r => setTimeout(r, 50));
   if (v.light() !== "whole") throw new Error("the whole light never came");
   for (const s of spots) {
@@ -118,7 +119,7 @@ async function compare(tut) {
       if (tut)
         await p.waitForFunction(() => CATACOMBS.state === "play" && CATACOMBS.tutorial.step, null, { timeout: 30000 });
       const sum = await p.evaluate(compare, tut),
-        need = tut ? ["house", "play"] : ["play"];
+        need = ["play"];
       console.log(tut ? "the tutorial" : "the game", JSON.stringify(sum, null, 1));
       if (Object.values(sum).some(z => z.differ) || need.some(k => !sum[k] || !sum[k].lit)) bad = true;
     })

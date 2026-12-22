@@ -13,6 +13,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
   function lesson(where) {
     if (begun || (net && net.role)) return;
     begun = true;
+    T.begun = true; // the light for the deep floors is not begun for it (view2d.js `deep`)
     const G = self.CatacombsGround,
       HOUSE = self.CatacombsHouse || {},
       X0 = 680, // a dry patch: nothing for the house to splash in (core.js `floorAt`)
