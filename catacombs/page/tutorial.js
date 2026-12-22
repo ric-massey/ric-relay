@@ -383,7 +383,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         path: [],
         think: 0,
         gait: 0,
-        s: 0.4
+        s: 0.4,
+        white: true // paler than the real ones, so it is easy to see (Ric, 2026-12-22; `bonewalker` in person2d.js)
       };
       world.mobs.state.bones.push(foe);
       Sounds.play("rattle");
@@ -534,10 +535,41 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => T.packed
       },
       // what is in the pack, by clicking it (Ric, 2026-12-22: "it should explain the stuff in your backpack. like make you
-      // click the stuff"), only the books and the map: the kit is shown when he is hit, the batteries when the light goes
+      // click the stuff"), only the map, the flashlight, the notebook and the Guide: the kit is shown when he is hit
       // (same day: "it doesnt need to explain first aid kit untill you get hit"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
       book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
-      book("draw", "the sketchbook", "It's for drawing your own maps."),
+      {
+        // the flashlight starts empty, so the first change of batteries is by daylight, before he needs it (Ric, 2026-12-22:
+        // "had them put the battery in the flashlight before going down", in place of the sketchbook)
+        id: "torch",
+        need: "cells",
+        t: () => (papers.showing === "pack" ? "Put batteries in your flashlight." : "Look in your backpack."),
+        m: () => (papers.showing === "pack" ? `It's empty. ${picks()} the batteries, then Use.` : inPack()),
+        each: () => {
+          const ids = me().bag.filter(t => t.what === "cells");
+          point(ids.length ? `:is(${ids.map(t => `[data-t="${t.id}"]`).join()})` : null);
+        },
+        done: () => me().swap > 0 || me().charge > 0,
+        end: () => {
+          me().swapOut = null; // it was empty: no dead set comes out of it
+          T.loaded = true;
+          point(null);
+        }
+      },
+      {
+        id: "worn",
+        t: "Batteries run out.",
+        m: ["The light gets dimmer as they do.", "When it dies, change them the same way."],
+        go: () => (T.fitted = false),
+        each: () => {
+          // new batteries switch it on: off again, so turning it on is still his to do in the dark
+          if (!T.fitted && !me().swap) {
+            T.fitted = true;
+            me().lamp = false;
+          }
+        },
+        done: () => T.fitted && T.age > 6 && !papers.showing
+      },
       {
         // he finds the note in it himself, by the dot on its tab (Ric, 2026-12-22: "directing them to the note. And
         // mentioning that new notes have dot on them")
@@ -641,7 +673,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         each: () => {
           if (T.from == null && (papers.showing === "search" || T.age > 90)) T.from = T.age;
           const t = T.from == null ? 0 : T.age - T.from;
-          me().charge = t < 18 ? 0.5 : Math.max(0, (0.13 * (30 - t)) / 12);
+          me().charge = t < 18 ? 1 : Math.max(0, (30 - t) / 12);
         },
         done: () => me().charge <= 0,
         end: () => {
@@ -653,8 +685,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       {
         id: "cells",
         need: "cells",
-        stop: true,
-        t: "Change your batteries.",
+        t: "Change your batteries.", // no freeze: he has done it once, and nothing down here can hurt him yet (Ric, 2026-12-22)
         m: () =>
           papers.showing === "pack" ? "Pick the batteries, then Use." : `Open your backpack. ${press("pack", "Pack")}`,
         go: () => {
@@ -838,7 +869,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       if (T.low && p.hp > 0.6) T.low = false;
       if (T.low) has("kit") ? mend() : world.stow(p, "kit", { left: 1 });
       if (step.each) step.each();
-      else if (STEPS.indexOf(step) < STEPS.findIndex(s => s.id === "search")) p.charge = 0.5;
+      else if (STEPS.indexOf(step) < STEPS.findIndex(s => s.id === "search")) p.charge = T.loaded ? 1 : 0; // nothing runs down till then
       if (step.done() && !p.climb) next(); // never a freeze on the ladder
     }
     world.tick = (dt, i) => {
@@ -853,7 +884,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     (function each() {
       requestAnimationFrame(each);
       // put down instead of used: it is back in the pack
-      if (on && frozen && step && step.need && !has(step.need) && !me().swap)
+      if (on && step && step.need && !has(step.need) && !me().swap)
         world.stow(me(), step.need, step.need === "kit" ? { left: 1 } : undefined);
       if (on && frozen && step && state === "play" && step.done()) next();
       if (served) practising();
@@ -1056,14 +1087,14 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         vy: 0,
         climb: 0,
         lamp: false,
-        charge: 1,
+        charge: 0, // empty till he puts the batteries in
         hp: 1,
         bleed: 0,
         arm: null
       });
       p.bag = p.bag
         .filter(t => ["kit", "chalk", "matches"].includes(t.what))
-        .concat(p.bag.filter(t => t.what === "cells").slice(0, 1));
+        .concat(p.bag.filter(t => t.what === "cells").slice(0, 2)); // one for the house, one for the cellar
       mouse.a = 0.4;
       T.packed = false;
       if (papers.unread) papers.unread(); // the lesson's note is new every time
@@ -1086,8 +1117,10 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       go("play");
       view.snap();
       wasOff = false;
+      T.loaded = false;
       if (where === "cellar") {
-        T.packed = packs.gone = true;
+        T.packed = packs.gone = T.loaded = true;
+        p.charge = 1;
         unlock();
         world.stow(p, "slip", { text: NOTE });
         Object.assign(p, { level: 1, x: X(HATCH[0]) - 0.6, y: Y(HATCH[1]), look: Math.PI });

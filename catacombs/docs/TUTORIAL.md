@@ -66,14 +66,15 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 |---|---|---|---|
 | 1 | A black page | What the game is, in three lines, and Start. | **yes** |
 | 2 | Bedroom, bright | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
-| 3 | The backpack | Click the map (the house, then the cellar), then the sketchbook: a line on each. Only these and the notebook (Ric, 2026-12-22): the kit is shown when he is hit, the batteries when the light dies, the chalk in the cellar. | no |
+| 3 | The backpack | Click the map (the house, then the cellar). The kit is shown when he is hit, the chalk in the cellar. The sketchbook had a card until later on 2026-12-22 (Ric: "Remove sketchbook and add flashlight"). | no |
+| 3a | The backpack | The flashlight is empty: put batteries in it. Then, by itself, that they run out, the light dims as they do, and they are changed the same way. The lesson switches it off again, so turning it on is still his to do in the cellar. | no |
 | 3b | The backpack | The red notebook, then the tab with a dot, which means a note he has not read (Ric, 2026-12-22): people say a skeleton walks in the cellar. | no |
 | 3c | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
 | 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
 | 6 | Cellar, black | Turn on the flashlight. Press the key to chalk the floor or a wall, wherever he stands (Ric, 2026-12-22). Then, by itself, what the mark is for. | no |
-| 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s after the first thing he searches (or 90 s if he searches nothing), the light fades and dies. | no |
-| 8 | Same place | Change the batteries. | **yes**, until you start the change |
+| 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s after the first thing he searches (or 90 s if he searches nothing), the light dies, fading from full over the last 12 s. | no |
+| 8 | Same place | Change the batteries, as he did in the house. A prompt, no freeze (Ric, 2026-12-22). Nothing down there can hurt him yet. | no |
 | 9 | Past the barrels | The chest, with a crowbar in it. It shuts itself when the crowbar is taken. | no |
 | 10 | By the chest | Swing the crowbar once. | no |
 | 11 | The way back | "Get to the ladder." A few metres on, a skeleton is standing in his light. It always gets one hit in (Ric: "Always one hit"): knocked down first, it comes back up through any more blows till it has. | no |
@@ -94,6 +95,8 @@ research the skeliton page"). It was the last thing, and before that it opened a
   `sheets` in `page/tutorial.js` inks them from the plan the ground is dug from, so a moved wall moves on the map;
   `papers.maps` lays them in place of the quarry's and takes them away again for the practice server. Where he is shows in
   the house only, as the real map shows it on floor 1 only. In the house papers are read by daylight.
+- **The skeleton is whiter than the real game's** (Ric, 2026-12-22: "more white so he is easier to see"): `white` on it in
+  `raise`, `WHITE` in `draw/person2d.js`. The real ones and the Guide's photograph keep the mockup's bone.
 - **The skeleton** stands 2 s before it comes (`T.hold`), rests 8 s after a hit (the real ones 3.5) and stands still while he
   has anything open ("the skeleton attacks too fast. dont let it attack yet").
 - **"the guy getting hit sound keeps playing when i open things"** was the backpack's zip, opening and shutting, all over the
@@ -126,14 +129,14 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 - **It opens on exploring, not a fight.** Players take whatever comes first as what the game is (the Silent Hill: Downpour
   piece).
 - **Each freeze ends by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in the one big
-  experiment, so it is kept for the batteries and the kit.
+  experiment, so it is kept for the kit alone (the batteries' came out on 2026-12-22).
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
 - **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).
 - **No close-up, no Borrowed, no red one, no third man.** They are kept for the real descent. The lesson never mentions
   the crown or its puzzles.
 - **What the words cover** (Ric, 2026-12-20: "should we explain you cant see behind you, or the cata book, or that any
   papers you recieve go in the notebook? what about the sketchbook. there is lots of room on the page"). The books are in, a
-  sentence each. Not seeing behind you came out the next day (above).
+  sentence each (the sketchbook came out on 2026-12-22). Not seeing behind you came out the next day (above).
 - **Controls, chalk and voice chat** came the same day through another session, as Ric's words there: "explaining
   controls(which need to match theirs and probably say that they are editable in settings). also need to mention
   proximity chat ... chalk explaing how chalk works would be smart". Every line names the player's own key, pad button or
@@ -153,7 +156,7 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 | Finding | Source | What it means here |
 |---|---|---|
 | Over 45,000 players, three games: teaching at the moment of need gave 29% more play time and 75% more levels, but **only in the strange, complex game**. The two simple ones gained nothing. | Andersen and others, CHI 2012 | Catacombs is a strange one (W walks to the mouse, light that dies, hidden health). Worth teaching. Walking and clicking need one line, not a lesson. |
-| In that game, lessons at the moment they mattered beat the same lessons out of place: 40% more levels. | same | The battery lesson happens when the light dies. |
+| In that game, lessons at the moment they mattered beat the same lessons out of place: 40% more levels. | same | The batteries are put in once by daylight, and changed again when the light dies. |
 | Stopping the player had no clear effect in any of the three. | same | Freeze rarely. |
 | A help button was no use in one game and made another worse (15% less play). | same | Don't lean on a help page. |
 | Do it, don't read it; once is often enough; about eight words; don't call it a tutorial. | George Fan, GDC 2012 | One go at each thing. The button says Tutorial all the same (Ric): it is one you choose, so it has to say what it is. |
