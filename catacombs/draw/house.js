@@ -210,7 +210,7 @@
           [104, 66, 92],
           [196, 188, 168]
         ];
-        for (let x = 4; x < W - 6;) {
+        for (let x = 4; x < W - 6; ) {
           const n = 2 + Math.floor(r() * 3);
           if (r() < 0.9) dot(x, 4, C[Math.floor(r() * C.length)], n, H - 8);
           x += n + 1;
@@ -322,6 +322,15 @@
         dot(W - 8, 9, [206, 178, 96], 2, 2);
         dot(2, 1, [86, 96, 84], W - 4, 2);
         dot(5, 12, [118, 86, 50], W - 10, 1);
+      }),
+    // his flashlight, on the floor by his bed
+    mytorch: () =>
+      sheet(0.36, 0.2, ({ W, H, box, dot }) => {
+        const y = (H >> 1) - 2;
+        box(1, y, W - 5, 4, [70, 74, 84], 0.04);
+        box(W - 5, y - 1, 4, 6, [112, 116, 126], 0.04);
+        dot(W - 2, y, [246, 236, 180], 1, 4);
+        dot(4, y + 1, [206, 60, 44], 2, 1);
       })
   };
   MADE.slip = () =>
@@ -351,7 +360,6 @@
         was = D.pack[7][1];
       if (m.satchel) {
         D.pack[7][1] = D.shirt[0][1];
-        m = { ...m, torchless: true }; // and nothing in his hands: his flashlight is in the pack
       }
       try {
         return person(m, R, t, HOUSE.home ? Math.max(light, 1) : light);

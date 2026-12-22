@@ -65,22 +65,22 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | | Where | What happens | Freeze? |
 |---|---|---|---|
 | 1 | A black page | What the game is, in three lines, and Start. | **yes** |
-| 2 | Bedroom, bright | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
+| 2 | Bedroom, bright | Pick up your flashlight, on the floor by the bed (Ric, 2026-12-22: "put the flashlight in your room out of the backpack"). It is empty. Your own controls are on the card. It cannot be dropped. | no |
+| 2b | The house | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
 | 3 | The backpack | Click the map (the house, then the cellar). The kit is shown when he is hit, the chalk in the cellar. The sketchbook had a card until later on 2026-12-22 (Ric: "Remove sketchbook and add flashlight"). | no |
-| 3a | The backpack | The flashlight is empty: put batteries in it. Then, by itself, that they run out, the light dims as they do, and they are changed the same way. The lesson switches it off again, so turning it on is still his to do in the cellar. | no |
+| 3a | The backpack | Put batteries in the flashlight; the cellar door stays shut till he has. Then, by itself, that they run out, the light dims as they do, and they are changed the same way. The lesson switches it off again, so turning it on is still his to do in the cellar. | no |
 | 3b | The backpack | The red notebook, then the tab with a dot, which means a note he has not read (Ric, 2026-12-22): people say a skeleton walks in the cellar. | no |
 | 3c | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
 | 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
 | 6 | Cellar, black | Turn on the flashlight. Press the key to chalk the floor or a wall, wherever he stands (Ric, 2026-12-22). Then, by itself, what the mark is for. | no |
-| 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s after the first thing he searches (or 90 s if he searches nothing), the light dies, fading from full over the last 12 s. | no |
-| 8 | Same place | Change the batteries, as he did in the house. A prompt, no freeze (Ric, 2026-12-22). Nothing down there can hurt him yet. | no |
-| 9 | Past the barrels | The chest, with a crowbar in it. It shuts itself when the crowbar is taken. | no |
-| 10 | By the chest | Swing the crowbar once. | no |
-| 11 | The way back | "Get to the ladder." A few metres on, a skeleton is standing in his light. It always gets one hit in (Ric: "Always one hit"): knocked down first, it comes back up through any more blows till it has. | no |
-| 12 | Same place | The moment it hits him: stop the bleeding with the kit. | **yes**, until healed |
-| 13 | Same place | Kill it. Two hits with the crowbar. The ladder is shut till it is dead. Then up. | no |
-| 14 | The title and the lobby | Joins a practice server, goes down, tries talking, leaves the game, then leaves the server. Back is the title. | no |
+| 7 | Cellar, a loop of passage | Rubbish and a crate to search: one thing, or 90 s without finding any. **The light never runs out down here** (Ric, 2026-12-22: "Make it so the batteries don't run out when your downstairs. We show them how to do it"); it used to die here and be changed in the dark. | no |
+| 8 | Past the barrels | The chest, with a crowbar in it. It shuts itself when the crowbar is taken. | no |
+| 9 | By the chest | Swing the crowbar once. | no |
+| 10 | The way back | "Get to the ladder." A few metres on, a skeleton is standing in his light. It always gets one hit in (Ric: "Always one hit"): knocked down first, it comes back up through any more blows till it has. | no |
+| 11 | Same place | The moment it hits him: stop the bleeding with the kit. | **yes**, until healed |
+| 12 | Same place | Kill it. Two hits with the crowbar. The ladder is shut till it is dead. Then up. | no |
+| 13 | The title and the lobby | Joins a practice server, goes down, tries talking, leaves the game, then leaves the server. Back is the title. | no |
 
 **The order is Ric's** (2026-12-22): "the crow bar when you pick it up should show you how to hit and then it says get to the
 ladder. then the skeliton pops up and you should get hit by it. so you have to heal. after you kill it then you can leave."
@@ -117,7 +117,7 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 
 - **Nothing freezes on a ladder**, and Use does nothing while it is frozen: a climb begun then never ended.
 - **The way up is shut until the skeleton is dead**, and his things are no use before he has the backpack.
-- **Batteries changed early, or a kit used up, cannot strand him**: both are made good when their step comes.
+- **A kit used up cannot strand him**: it is made good when its step comes. Batteries dropped before theirs are back in the pack.
 - **The skeleton stands up where he is already looking**, and waits for room if he faces a wall.
 - **The menu stops the lesson**, unlike the real game, and says so.
 - **At the last of his health it falls apart** for a few seconds and the kit is offered again.
@@ -129,7 +129,7 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 - **It opens on exploring, not a fight.** Players take whatever comes first as what the game is (the Silent Hill: Downpour
   piece).
 - **Each freeze ends by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in the one big
-  experiment, so it is kept for the kit alone (the batteries' came out on 2026-12-22).
+  experiment, so it is kept for the kit alone (the batteries' came out on 2026-12-22, and then their step in the cellar did).
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
 - **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).
 - **No close-up, no Borrowed, no red one, no third man.** They are kept for the real descent. The lesson never mentions
@@ -156,7 +156,7 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 | Finding | Source | What it means here |
 |---|---|---|
 | Over 45,000 players, three games: teaching at the moment of need gave 29% more play time and 75% more levels, but **only in the strange, complex game**. The two simple ones gained nothing. | Andersen and others, CHI 2012 | Catacombs is a strange one (W walks to the mouse, light that dies, hidden health). Worth teaching. Walking and clicking need one line, not a lesson. |
-| In that game, lessons at the moment they mattered beat the same lessons out of place: 40% more levels. | same | The batteries are put in once by daylight, and changed again when the light dies. |
+| In that game, lessons at the moment they mattered beat the same lessons out of place: 40% more levels. | same | The batteries went against this on 2026-12-22, at Ric's word: they are put in once, by daylight, and the light never dies. |
 | Stopping the player had no clear effect in any of the three. | same | Freeze rarely. |
 | A help button was no use in one game and made another worse (15% less play). | same | Don't lean on a help page. |
 | Do it, don't read it; once is often enough; about eight words; don't call it a tutorial. | George Fan, GDC 2012 | One go at each thing. The button says Tutorial all the same (Ric): it is one you choose, so it has to say what it is. |
