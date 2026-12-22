@@ -53,7 +53,7 @@ of `index.html` into `page/`, and every hand-written file was laid out by a form
 
 ```
 index.html          the page's markup: entrance, menu, settings, the lobby, the pack's place; loads everything below
-page/               the page's own script, in nine files by job, and its styles (page/README.md)
+page/               the page's own script, in ten files by job, the loading page, and its styles (page/README.md)
 README.md, TODO.md  this file, and Ric's list of what is left and the bugs
 rules/              what happens. Node and browser, draws nothing
 map/                the surveyed sheet. Generated, never edited

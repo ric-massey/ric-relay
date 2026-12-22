@@ -9,6 +9,7 @@ already had. Nothing about the game changed: the same code, in the same order.
 | File | What it holds |
 |---|---|
 | `page.css` | every style the page has: the title, menu, Settings and Controls, the lobby's scraps, the pack and papers, the touch buttons. Its `url(...)`s start `../` because they are read from here |
+| `loading.js` | the loading page, and why it didn't load (Ric, 2026-12-22). Not one of the ten: it runs first, before `page.css`, gives the scope no names, and its styles are inline in `index.html` so it can be seen at once. `data-scripts` on its tag is how many scripts the game needs after it (`test/loading.test.mjs`) |
 | `basics.js` | `$` (an element by id), `?debug`'s errors on the screen, `?director`'s record, `?net` and `?fps`, the stamina bar over your head, the title's line when the browser is in the way (`bwarn`) |
 | `controls.js` | the bindings (`ctl`, kept as `catacombs:controls`), key and button names, the Controls pages, whether this is a touch screen, where the touch buttons sit |
 | `world.js` | Settings (`set`, kept as `catacombs:settings`), the world and **`act`**, which every action goes through; the crown's screens, old paper, the pack's taps, the words for first places and empty searches, moving between screens (`go`) |
@@ -29,10 +30,10 @@ already had. Nothing about the game changed: the same code, in the same order.
   click, a key or a frame), but code that runs as a file loads can use only what earlier files made. Keep new
   set-up code in or after the file whose names it uses.
 - **The cave is not drawn until its shader is built** (`view.ready()` in `loop.js`, 2026-12-20): the compile runs off the
-  page's thread, so the title never waits on the graphics driver. A page that calls `view.draw` without asking waits at
+  page's thread, so the page never freezes on the graphics driver; the loading page asks until it is done. A page that calls `view.draw` without asking waits at
   that first draw, as every page did before.
 - **No WebGL stops the page in `world.js`**, as the old closure's `return` did: it throws, and every file after it
-  starts with `if (!view) throw …`. A new file after `world.js` needs that line too.
+  starts with `if (!view) throw …`; the loading page then says WebGL is off and how to turn it on. A new file after `world.js` needs that line too.
 - **The tests read these files** through `test/page-source.mjs`: `pageScript()` joins them in `index.html`'s order and
   runs them as one script on stand-in elements (`test/page.test.mjs`); `pageText()` is for a test that looks for
   something as text. A new file is picked up from `index.html`'s `<script src="page/…">` tags on its own.

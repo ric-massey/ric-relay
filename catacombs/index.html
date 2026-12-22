@@ -18,11 +18,52 @@
 <meta name="description" content="Explore the Paris catacombs by flashlight and follow the clues to the King's Crown in a browser horror game for up to five players.">
 <title>Catacombs</title>
 <script src="../assets/visit.js" defer></script>
-<link rel="stylesheet" href="page/page.css">
+<!-- the loading page's own styles, here so it can be seen before page.css has come (page/loading.js) -->
+<style>
+@font-face{font-family:"Jacques Francois";src:url(fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
+html{background:#000}
+#loading{display:none}
+html.loading body{margin:0;background:#000}
+html.loading body>:not(#loading){visibility:hidden!important}
+html.loading #loading,#loading.done:not([hidden]){position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:20px;overflow:auto;background:#000;color:#e9dfc8;font:17px/1.4 "Jacques Francois",Georgia,serif;box-sizing:border-box}
+#loading.done{opacity:0;pointer-events:none;transition:opacity .45s}
+#loading .bg{position:fixed;inset:0;opacity:0;transition:opacity 1.2s}
+#loading.mapped .bg{opacity:.28;background:radial-gradient(circle,rgba(0,0,0,.35) 0,rgba(0,0,0,.85) 60%,#000 100%),url(map/sheet.jpg) 40% 45%/cover}
+#ldscrap{position:relative;width:min(520px,calc(100vw - 40px));rotate:-1.2deg;animation:ldin .4s .6s both}
+html.failed #ldscrap{animation:none}
+@keyframes ldin{from{opacity:0}}
+#ldscrap .p{position:relative;display:block;padding:26px 34px 22px 44px;isolation:isolate;box-sizing:border-box}
+#ldscrap canvas.paper{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:-1;pointer-events:none}
+#loading.papered #ldscrap{color:#2b2724}
+#loading [hidden]{display:none!important}
+#loading h2{font:400 clamp(30px,5vw,40px)/1 "Jacques Francois",Georgia,serif;margin:0 0 18px}
+#ldrule{position:relative;height:34px}
+#ldrule svg{position:absolute;left:0;top:10px;width:100%;height:14px;overflow:visible}
+#ldrule path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ldn{position:absolute;top:0;font-size:22px;line-height:1;transform:translateX(10px)}
+#loading p{margin:6px 0 0}
+#loading p:empty,#loading ul:empty{display:none}
+#loading ul{margin:10px 0 0;padding-left:1.1em}
+#loading li{margin:0 0 6px}
+#ldwhat{font-size:14px;overflow-wrap:anywhere}
+#ldacts{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:12px}
+#ldacts button{font:inherit;font-size:21px;color:inherit;background:none;border:0;padding:8px 0;min-height:44px;cursor:pointer;text-decoration:underline 1px;text-underline-offset:5px}
+#ldacts button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#loading .bg,#loading.done{transition:none}}
+</style>
   <link rel="canonical" href="https://ricmassey.com/catacombs/">
   <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Catacombs","url":"https://ricmassey.com/catacombs/","description":"Explore the Paris catacombs by flashlight and follow the clues to the King's Crown in a browser horror game for up to five players.","image":"https://ricmassey.com/assets/og/catacombs.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
 </head>
 <body>
+<!-- the loading page: everything else stays hidden until it has all come, and if it won't, this says why (page/loading.js).
+     It, the paper it is drawn on and then page.css come first, in that order, so it is up before the big files. -->
+<div id="loading" role="status"><div class="bg" aria-hidden="true"></div><div id="ldscrap" data-paper='{"seed":61,"torn":"tb","margin":true}'><div class="p"><h2 id="ldh">Loading</h2>
+  <div id="ldrule" aria-hidden="true"><svg viewBox="0 0 400 14" preserveAspectRatio="none"><path id="ldline"/></svg><span id="ldn">0%</span></div>
+  <p id="ldwait"></p><p id="ldslow"></p><ul id="ldtodo"></ul><p id="ldwhat"></p>
+  <div id="ldacts" hidden><button id="ldagain" type="button">Try again</button><button id="ldon" type="button" hidden>Go on without it</button></div></div></div></div>
+<script src="page/loading.js" data-scripts="41"></script>
+<script src="draw/scraps.js"></script>
+<link rel="stylesheet" href="page/page.css">
 <canvas id="c" aria-label="The catacombs from above, lit only where you look"></canvas><canvas id="o" aria-hidden="true"></canvas>
 <div id="over"><h2>You join the six million.</h2><p id="overby"></p></div>
 <div id="end" hidden><h2>His flashlight is still on.</h2><p>This is as far down as it goes.</p><button id="endb">Climb back up</button></div>
@@ -144,7 +185,6 @@
 <div id="fade"></div><div id="white" aria-hidden="true"></div>
 <noscript>This needs JavaScript.</noscript>
 <script>/* no cat and no trip modes down here; the way back to the terminal stays */window.RELAY_EFFECTS=window.RELAY_EFFECTS||{}</script>
-<script src="draw/scraps.js"></script>
 <script src="map/map-data.js"></script>
 <script src="rules/dmath.js"></script>
 <script src="rules/ground.js"></script>

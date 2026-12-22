@@ -16,7 +16,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   script and styles), `sounds/`, `tools/` (offline builders), `docs/`; the README's "Files" maps every one. **The rules
   (`core.js`) never draw**, because a first-person view will share them.
 - **`index.html` is markup; its script is `page/*.js`, ten plain scripts sharing one scope** (2026-12-12, Ric: "make it
-  easier to work on and read"; `page/README.md`). Never give two of them the same top-level name, never make set-up code
+  easier to work on and read"; `page/README.md`), after `page/loading.js`, which shares nothing with them. Never give two of them the same top-level name, never make set-up code
   use a name from a later file, and start any file after `world.js` with its `if (!view) throw` line.
 - **The code is laid out by Prettier**, run by hand with the README's command ("Working on the code"), never on the
   generated files. A test that looks for code as text uses `flat` (`test/page-source.mjs`).
@@ -87,7 +87,13 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The going-in page, only after Go down while something is still on its way** (same day; mockup
   `docs/mockups/catacombs/going-in.html`). `goingIn` in `page/loop.js`: the light (`view.ready`) 40, the sounds (`warmth` in
   sounds.js) 60 by count, a pencil line along a scrap's rule. The world goes on under it and he stands still (`goingUp` in
-  `input()`); it steps aside for the menu and up top. The title waits for nothing.
+  `input()`); it steps aside for the menu and up top.
+- **The title waits for everything but the sounds** (Ric, 2026-12-22: "I want the game to load everything before it shows",
+  "a loading screen for the computers that are taking a sec", "if it's not loading show the reason why"). `page/loading.js`
+  hides the page until the scripts, title and map pictures, lettering and light are here; its page shows after 0.6 s, and
+  a failure says which it was (offline, blocked, missing, no WebGL, crashed, light not built). It must stay on the page
+  before `page.css` with its styles inline, or nothing shows while that loads. Adding a script changes `data-scripts`
+  (`test/loading.test.mjs`). The sounds stay out: 22 MB, and the browser wants a click first; the going-in page has them.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,
   wherever they are; don't bring back "near the place" for them.
