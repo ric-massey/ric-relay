@@ -143,11 +143,12 @@
   world.offMap = p => (on && !served ? false : real.off(p));
   world.block = (...a) => (on && !served ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
   const packHere = p => !T.packed && p.level === 0 && Math.hypot(p.x - X(5.0), p.y - Y(3.1)) < 1.1;
-  world.nearby = (p, r) => (on && !served && packHere(p) ? { kind: "item", what: "mypack", x: X(5), y: Y(3.1) } : real.near(p, r));
+  world.nearby = (p, r) => (on && !served && frozen ? null : on && !served && packHere(p) ? { kind: "item", what: "mypack", x: X(5), y: Y(3.1) } : real.near(p, r));
   NAMES.mypack = "backpack";
   NAMES.slip = "note";
   DO.use = p => {
     if (!on || served) return real.use(p);
+    if (frozen) return null; // a climb begun now would never end, and nothing opens on a ladder
     if (packHere(p) && !p.climb) {
       T.packed = true;
       wear(p);
@@ -160,8 +161,20 @@
       say(T.packed ? "Take the note first." : "Take the backpack first.", 2.5);
       return null;
     }
+    if (o && o.kind === "well" && !o.down && step && step.id !== "back") {
+      say(p.arm ? "Not yet." : "Not without what's in the chest.", 2.5); // the lesson down here needs him down here
+      return null;
+    }
     return real.use(p);
   };
+  /* his light, chalk and books are in the backpack, so not before he has it */
+  const unpacked = () => on && !served && !T.packed && (say("Your backpack is in the kitchen.", 2.5), true);
+  for (const n of ["toggle", "chalk"]) {
+    const was = DO[n];
+    DO[n] = (...a) => (unpacked() ? null : was(...a));
+  }
+  const openPaper = papers.open;
+  papers.open = (w, ...a) => (w && unpacked() ? undefined : openPaper(w, ...a));
   const lightOf = world.lightOf;
   world.lightOf = p => (served ? lightOf(p) : on && p && papers.showing && p.level === 0 ? 1 : on && step && step.id === "cells" && papers.showing ? 0.3 : lightOf(p)); // a pack is opened by daylight up here, and the first dead battery is not a fumble in the pitch dark
   const has = w => me().bag.some(t => t.what === w);
@@ -239,7 +252,13 @@
     if (d < 0.6 && !b.rest && !p.climb) {
       b.rest = W.rest;
       b.halt = W.halt;
-      if (p.hp - W.harm < 0.35) return; // it swings, and the lesson lets him off
+      if (p.hp - W.harm < 0.35) {
+        // the last of him: it falls apart instead, and the kit is offered again (`low`)
+        Object.assign(b, { phase: "down", t: 0 });
+        Sounds.play("rattle");
+        T.low = true;
+        return;
+      }
       world.hurt(p, W.harm, Math.atan2(p.y - b.y, p.x - b.x), "walls");
       T.hits = (T.hits || 0) + 1;
     }
@@ -249,7 +268,8 @@
     for (const b of world.mobs.state.bones) stalk(b, dt);
   };
   function raise() {
-    // in the light, in front of him: the longest clear way within the beam, up to a few steps off
+    // in the light, where he is already looking (`wait` holds until there is room): turning him does not last, the mouse
+    // or the keys turn him straight back
     const p = me(),
       l = world.levels[1];
     let a = p.look,
@@ -258,15 +278,8 @@
       const r = l.ray(p.x, p.y, p.look + o, 3.2);
       if (r > far + 0.3) [far, a] = [r, p.look + o];
     }
-    if (far < 1.1)
-      for (let k = 0; k < 24; k++) {
-        const r = l.ray(p.x, p.y, (k / 24) * 6.283, 3.2);
-        if (r > far + 0.1) [far, a] = [r, (k / 24) * 6.283];
-      }
     const d = Math.max(0.7, Math.min(2, far - 0.4)),
       q = world.settle(l, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 0.28) || [p.x + Math.cos(a) * d, p.y + Math.sin(a) * d];
-    p.look = p.body = a;
-    if (!touch) mouse.a = a;
     foe = { level: 1, key: "tut", x: q[0], y: q[1], hx: q[0], hy: q[1], dir: a + Math.PI, phase: "walk", t: 0, rest: 0, halt: 0, path: [], think: 0, gait: 0, s: 0.4 };
     world.mobs.state.bones.push(foe);
     Sounds.play("rattle");
@@ -291,9 +304,10 @@
     if (padActive()) return "The left stick walks. The right stick looks.";
     return `${kn("fwd")} walks toward the mouse. ${kn("back")} backs away, ${kn("left")} and ${kn("right")} step sideways.`;
   };
-  if (ctl.steer === "keys") T.keys = true;
+  Object.defineProperty(T, "keys", { get: () => ctl.steer === "keys" }); // asked each time: the lesson says it can be changed
   const swingWith = () => (touch ? "Tap Swing" : padActive() ? "Press " + padName("swing") : `Press ${kn("swing")}` + (ctl.mouse[2] === "swing" ? " or right click" : ""));
 
+  const mend = () => me().bag.forEach(t => t.what === "kit" && (t.left = 1)); // one used up would leave him bleeding for good
   const STEPS = [
     {
       id: "behind",
@@ -367,9 +381,21 @@
       stop: true,
       t: "Your batteries are dead.",
       m: () => (papers.showing === "pack" ? (touch ? "Tap" : "Click") + " the batteries, then Use." : `${press("pack", "Pack")}. The batteries are in it.`),
+      go: () => {
+        // a set he took out early goes back in nearly flat, and must not be the one that ends the lesson
+        const p = me();
+        for (const t of p.bag) if (t.what === "cells") t.charge = 1;
+        if (p.swap) p.swapIn = 1;
+        p.torchless = false;
+      },
       done: () => me().swap > 0 || me().charge > 0.1
     },
-    { id: "wait", t: "", done: () => !me().swap && me().charge > 0.1 && T.age > 0.4 },
+    {
+      id: "wait",
+      t: () => (!me().swap && T.age > 4 ? "Look around." : ""),
+      go: () => (me().lamp = true),
+      done: () => !me().swap && me().charge > 0.1 && T.age > 0.4 && world.levels[1].ray(me().x, me().y, me().look, 3.2) > 1.5
+    },
     {
       id: "there",
       t: "",
@@ -384,7 +410,7 @@
       id: "guide",
       stop: true,
       t: "The wall dead",
-      m: () => `The Cata Guide has a page on everything down here. ${touch ? "" : "Your light follows the mouse. "}Read this one, then put it away.`,
+      m: () => `${touch ? "" : "Your light follows the mouse. "}Read its page, then put the book away.`,
       go: () => {
         papers.open("guide");
         openAt("walldead");
@@ -418,6 +444,7 @@
       skip: () => me().hp > 0.99,
       t: "You're bleeding.",
       m: () => (papers.showing === "pack" ? (touch ? "Tap" : "Click") + " the first aid kit, then Use." : `${press("pack", "Pack")}. There's a first aid kit in it.`),
+      go: mend,
       done: () => me().hp > 0.99 && !me().bleed,
       end: () => (foe.halt = Math.max(foe.halt, 2.5))
     },
@@ -441,7 +468,8 @@
       },
       done: () => me().level === 0 && !me().climb
     },
-    { id: "end", stop: true, t: "", go: () => cut(toServers), done: () => false }
+    // asked every frame, in case another fade is still running
+    { id: "end", stop: true, t: "", done: () => (busy || cut(toServers), false) }
   ];
   const Guide = self.CatacombsGuide; // held, so the lesson can turn it to a page
   self.CatacombsGuide = (...a) => (T.book = Guide(...a));
@@ -470,21 +498,28 @@
 #tut.off{display:none}
 #tut.low{left:auto;top:auto;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
 #tut.high{left:auto;right:max(22px,env(safe-area-inset-right))}
-@media (max-width:700px){#tut{left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:auto}#tut.low{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px)}#tut.high{left:12px;right:12px;top:max(10px,env(safe-area-inset-top))}#tut .scrap .p{padding:12px 18px 19px}#tut h2{font-size:19px}#tut p{font-size:15px}}`;
+#tut.beside{top:auto;bottom:max(16px,env(safe-area-inset-bottom))}
+@media (max-width:700px){#tut{left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:auto}#tut.low{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px)}#tut.high{left:12px;right:12px;top:max(10px,env(safe-area-inset-top))}#tut.beside{top:max(10px,env(safe-area-inset-top))}#tut .scrap .p{padding:12px 18px 19px}#tut h2{font-size:19px}#tut p{font-size:15px}#tut.beside{bottom:auto}}
+@media (max-height:500px){body.touch #tut:not(.low,.high,.beside){left:160px;right:auto;top:12px;width:min(310px,calc(100vw - 330px))}#tut.beside{left:12px;right:auto;top:12px;bottom:auto;width:min(220px,30vw)}}`;
   document.head.append(css);
   const el = Object.assign(document.createElement("div"), { id: "tut", className: "off" });
   el.setAttribute("role", "status");
   document.body.append(el);
   let shown = "";
+  const LOW = ["You're nearly dead.", () => STEPS.find(s => s.id === "heal").m()]; // no freeze: that stretch never stops for him
+  const NOTE = $("pnote").textContent;
   const str = v => (typeof v === "function" ? v() : v) || "";
   function words() {
-    const w = served ? lobby() : on && state === "play" && step ? [str(step.t), step.m] : ["", ""],
+    const w = served ? lobby() : on && state === "play" && step ? (T.low && !step.stop && ["chest", "back"].includes(step.id) ? LOW : [str(step.t), step.m]) : ["", ""],
       t = w[0],
       m = t ? str(w[1]) : "",
       k = t + "|" + m;
     const form = state === "multi" && !$("mform").hidden; // its buttons are at the foot of the page, so the words go over its heading
     el.classList.toggle("low", served && state !== "play" && !form);
     el.classList.toggle("high", served && form);
+    el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map"].includes(papers.showing)); // off the page he is reading
+    const note = on && !served ? "The tutorial waits while you are in here. The real game doesn't." : NOTE;
+    if ($("pnote").textContent !== note) $("pnote").textContent = note;
     el.classList.toggle("off", !t);
     if (k === shown || !t) return void (shown = t ? shown : "");
     shown = k;
@@ -520,10 +555,13 @@
     if (!frozen && p.hp < 0.35) p.hp = 0.35;
     if (step.each) step.each();
     else if (STEPS.indexOf(step) < STEPS.findIndex(s => s.id === "search")) p.charge = 0.5;
-    if (step.done()) next();
+    if (p.hp < 0.4) T.low = true;
+    if (T.low && p.hp > 0.6) T.low = false;
+    if (T.low) has("kit") ? mend() : world.stow(p, "kit", { left: 1 });
+    if (step.done() && !p.climb) next(); // never a freeze on the ladder
   }
   world.tick = (dt, i) => {
-    if (on && frozen) return;
+    if (on && !served && (frozen || state === "pause")) return; // its menu waits, or he is hit while reading Controls
     real.tick(dt, i);
     if (on && !served) {
       wear(me());

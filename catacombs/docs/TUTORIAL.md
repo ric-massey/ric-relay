@@ -65,6 +65,19 @@ game, small.
   proximity chat ... chalk explaing how chalk works would be smart". Every line names the player's own key, pad button or
   tap. Chalk had been left out of this plan, because a cellar is too small to be lost in.
 
+## What holds it together
+
+Fixed 2026-12-22 after playing it in the wrong order; keep these when it is built into the game:
+
+- **Nothing can be used while it is frozen, and it never freezes on a ladder.** A climb begun then never ended.
+- **The ladder is shut until the chest is done**, or the skeleton rises in the cellar while he is in the kitchen.
+- **Batteries and the kit are made whole when the lesson asks for them**, so one used early cannot leave him stuck.
+- **The skeleton waits until he faces some open space** ("Look around." after four seconds). Turning him to it does not
+  last: the mouse or the keys turn him straight back.
+- **Pack, light and chalk do nothing until he has the backpack.**
+- **The menu waits in the lesson**, and says the real game doesn't.
+- **At the last of his health** the skeleton falls apart for a few seconds and the kit is offered again, with no freeze.
+
 ## Getting to it
 
 - **A button on the title, right under Become a Cataphile, that says Tutorial** (Ric, same day: "i think it should be
