@@ -25,7 +25,7 @@
     { k: "note", w: ["note"], c: "#cfa595", short: "Note" },
     { k: "scrap", w: ["scrap"], c: "#b2bccb", short: "Poem" },
     { k: "map", w: ["gmap", "piece"], c: "#d6c193", short: "Map" },
-    { k: "slip", w: ["slip"], c: "#c4bfb2", short: "Pencil" },
+    { k: "slip", w: ["slip"], c: "#c4bfb2", short: "A note" },
     { k: "rednote", w: ["rednote"], c: "#c99a8e", short: "Red X" },
     { k: "page", w: ["page"], c: "#d8cfbd", short: "Pages" }
   ];

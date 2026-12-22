@@ -864,7 +864,8 @@
       return e;
     };
     let at = 0,
-      busy = false,
+      land = null, // while the cover or a page is turning: puts it down at once
+      way = 0, // which way that page is going
       one = false,
       shut = true; // `at`: the left page of the spread showing (on one page, the page); `shut`: only the front of the book shows
 
@@ -985,45 +986,118 @@
       if (!Aged || el.classList.contains("end") || (el.classList.contains("blank") && !el.dataset.i)) return;
       Aged.dress(el, "guide", Aged.hash("cg:" + el.dataset.i), o.dirt ? o.dirt() : 0);
     }
-    function fill(side, i) {
-      const s = slots[side];
-      s.innerHTML = "";
-      if (i < 0 || i >= P.length) {
-        s.classList.add("empty");
-        return;
+    /* Every page is made once and kept (Ric, 2026-12-22: "the pages do not load right there are bugs with the pictures
+       and flipping them"): made afresh at both ends of every turn, its paper and photograph blinked out and in again.
+       One page or two is a different layout, so changing between them starts again (`show`). */
+    let kept = new Map();
+    function sheet(i) {
+      if (!kept.has(i)) {
+        const el = page(i);
+        el.classList.add(one || i % 2 === 0 ? "lp" : "rp");
+        wire(el);
+        kept.set(i, el);
       }
-      s.classList.remove("empty");
-      const el = page(i);
-      el.classList.add(side === "L" ? "lp" : "rp");
-      s.append(el);
-      if (!el.classList.contains("end")) dress(el);
-      wire(el);
+      return kept.get(i);
+    }
+    function fill(side, i) {
+      const s = slots[side],
+        none = i < 0 || i >= P.length,
+        el = none ? null : sheet(i);
+      s.classList.toggle("empty", none);
+      if (s.firstChild !== el || s.childNodes.length > 1) s.replaceChildren(...(el ? [el] : []));
+      if (el) ready(el);
+    }
+    /* its paper, and its words made to fit it: only once it is on the screen, since both need its size */
+    let size = ""; // the page's size and the paper's dirt, asked for by `show`: asking on every turn cost 30 ms
+    function ready(el) {
+      if (size && el.dataset.for === size) return;
+      el.dataset.for = size;
+      dress(el);
+      el.classList.remove("tight", "tighter", "over");
+      const over = el.scrollHeight - el.clientHeight;
+      if (el.classList.contains("contents")) {
+        el.classList.toggle("tight", over > 1);
+        if (over > 1) el.classList.toggle("tighter", el.scrollHeight > el.clientHeight + 1); // a phone on its side
+      } else if (el.classList.contains("entry")) el.classList.toggle("over", over > 24);
+    }
+    /* the other pages, made while he reads this one, the nearest first and those further on before those behind, so
+       quick turns do not wait for them; all let go when the book is put away (each is a sheet of drawn paper) */
+    let ahead = 0;
+    function prepare(wait = 50) {
+      clearTimeout(ahead);
+      const far = i => (i > at ? i - at : (at - i) * 2);
+      const want = P.map((p, i) => i)
+        .filter(i => !kept.has(i))
+        .sort((a, b) => far(a) - far(b));
+      if (!want.length || !slots.L.offsetWidth) return;
+      ahead = setTimeout(() => {
+        if (land || !slots.L.offsetWidth) return;
+        measured(sheet(want[0]));
+        prepare();
+      }, wait); // a gap between them, or whatever is moving on the screen stutters
+    }
+    /* a page laid out out of sight, at the size it will be */
+    function measured(el) {
+      const hold = mk("div", "cg-slot cg-measure");
+      hold.style.width = slots.L.offsetWidth + "px";
+      hold.style.height = slots.L.offsetHeight + "px";
+      hold.append(el);
+      spread.append(hold);
+      ready(el);
+      hold.remove();
+      return el;
     }
     function wire(el) {
-      for (const b of el.querySelectorAll("[data-go]")) b.onclick = () => go(pageOf(b.dataset.go));
+      /* the mouse and fingers are read by `press`, on the whole book; a button's own click is the keyboard's and a
+         controller's, which come with no `detail` */
+      const own = f => e => {
+        if (!(e && e.detail)) f();
+      };
+      for (const b of el.querySelectorAll("[data-go]")) b.onclick = own(() => go(pageOf(b.dataset.go)));
       const i = +el.dataset.i,
         prev = mk("button", "cg-corner prev"),
         next = mk("button", "cg-corner next");
       prev.setAttribute("aria-label", "The page before");
       next.setAttribute("aria-label", "The next page");
-      prev.onclick = () => turn(-1);
-      next.onclick = () => turn(1);
+      prev.onclick = own(() => turn(-1));
+      next.onclick = own(() => turn(1));
       if (one || el.classList.contains("lp")) el.append(prev); // on the first page it closes the book
-      /* a click anywhere on a page turns that way: the left page back, the right page on (on a phone, the half you
-         click). Not on what you write in, a link, or while choosing text. */
-      el.addEventListener("click", e => {
-        if (
-          e.target.closest("textarea,input,button,a,.cg-notes") ||
-          String(root.getSelection ? root.getSelection() : "").length
-        )
-          return;
-        const r = el.getBoundingClientRect();
-        turn(one ? (e.clientX < r.left + r.width / 2 ? -1 : 1) : el.classList.contains("lp") ? -1 : 1);
-      });
       if (one ? i < P.length - 1 : el.classList.contains("rp") && i < P.length - 1) el.append(next);
     }
+    /* A click anywhere on a page turns that way: the left page back, the right page on (on one page, the half you
+       click), but not on what you write in; a name in the contents goes to its page. Read as the press ends, from where
+       it is, not from what is under it: a page landing in the middle of a click would take the click with it. A click
+       while a page is turning lands it and turns the next, so quick clicks flip quick (Ric, 2026-12-22: "i want to be
+       able to click it pretty fast to flip through the pages"). */
+    let press = null;
+    spread.addEventListener("pointerdown", e => {
+      press = e.button ? null : { x: e.clientX, y: e.clientY, id: e.pointerId, going: land ? way : 0 };
+    });
+    spread.addEventListener("pointercancel", () => (press = null));
+    spread.addEventListener("pointerup", e => {
+      const p = press;
+      press = null;
+      if (shut || !p || p.id !== e.pointerId || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) return;
+      const r = spread.getBoundingClientRect(),
+        d = e.clientX < r.left + r.width / 2 ? -1 : 1;
+      if (p.going === d) return turn(d); // still flipping the same way: not onto a name that has just come under him
+      if (land) land();
+      const el = doc.elementFromPoint(e.clientX, e.clientY);
+      if (!el || !spread.contains(el)) return;
+      const b = el.closest("[data-go]");
+      if (b) return go(pageOf(b.dataset.go));
+      if (!el.closest("textarea,input,a,.cg-notes")) turn(d);
+    });
     function show() {
+      const was = one;
       one = host.clientWidth < 640 || o.one === true;
+      if (was !== one) kept.clear();
+      const w = slots.L.offsetWidth;
+      size = w ? `${w}:${slots.L.offsetHeight}:${Aged && o.dirt ? Aged.step(o.dirt()) : 0}` : "";
+      lay();
+    }
+    /* the pages where they go, their size known already */
+    function lay() {
       book.classList.toggle("one", one);
       wrap.classList.toggle("one", one);
       if (one) {
@@ -1036,6 +1110,7 @@
         fill("R", at + 1);
       }
       edges();
+      prepare();
     }
     function edges() {
       const k = at / Math.max(1, P.length - 1);
@@ -1047,20 +1122,22 @@
        inside of the cover, the marbled endpaper, while the book slides across to sit open in the middle; the open
        book underneath is the same book as always, cut to its right half until the board lands. */
     function swing(open) {
-      if (busy || shut !== open) return;
-      busy = true;
+      if (land || shut !== open) return;
       if (o.sound) o.sound(open ? "open" : "close");
       if (!open) {
         at = 0;
         show();
       }
+      way = 0;
+      let late = 0;
       const end = () => {
-        if (!busy) return;
-        busy = false;
+        clearTimeout(late);
+        land = null;
         shut = !open;
-        wrap.classList.remove("opening", "closing");
+        wrap.classList.remove("opening", "closing", "shutting");
         wrap.classList.toggle("shut", shut);
         if (open) {
+          prepare(300);
           const f = host.querySelector(".cg-corner.next");
           if (f && f.focus) f.focus({ preventScroll: true });
         } else cover.focus({ preventScroll: true });
@@ -1074,10 +1151,8 @@
       void wrap.offsetWidth;
       if (open) wrap.classList.remove("shut");
       else wrap.classList.add("shutting");
-      setTimeout(() => {
-        wrap.classList.remove("shutting");
-        end();
-      }, 1150);
+      land = end;
+      late = setTimeout(end, 620);
     }
     cover.onclick = () => swing(true);
 
@@ -1102,12 +1177,15 @@
     function go(i) {
       if (i == null || i < 0 || shut) return;
       if (!one) i -= i % 2;
-      if (i === at || busy) return;
+      const quick = !!land;
+      if (land) land();
+      if (i === at) return;
       const d = i > at ? 1 : -1;
-      leaf(i, d);
+      leaf(i, d, quick);
     }
     function turn(d) {
-      if (busy) return;
+      const quick = !!land;
+      if (land) land();
       if (shut) {
         if (d > 0) swing(true);
         return;
@@ -1118,48 +1196,40 @@
         return;
       }
       if (i >= P.length) return;
-      leaf(i, d);
+      leaf(i, d, quick);
     }
-    function leaf(i, d) {
+    function leaf(i, d, quick) {
       if (o.sound) o.sound("page");
       if (one || reduce()) {
         at = i;
-        show();
+        lay();
         const s = slots.L.firstChild;
         if (s && !reduce()) {
           s.style.setProperty("--from", d > 0 ? "18px" : "-18px");
+          s.classList.remove("in");
+          void s.offsetWidth;
           s.classList.add("in");
         }
         return;
       }
-      busy = true;
-      const fromSide = d > 0 ? "R" : "L",
-        front = copy(slots[fromSide].firstChild),
-        backPage = page(d > 0 ? i : i + 1);
-      backPage.classList.add(d > 0 ? "lp" : "rp");
+      const front = copy(slots[d > 0 ? "R" : "L"].firstChild),
+        back = copy(measured(sheet(d > 0 ? i : i + 1)));
       /* the page coming in under the leaf shows at once; the other side changes when the leaf lands */
       if (d > 0) fill("R", i + 1);
       else fill("L", i);
-      const L = mk("div", "cg-leaf " + (d > 0 ? "fwd" : "back")),
+      const L = mk("div", "cg-leaf " + (d > 0 ? "fwd" : "back") + (quick ? " flat" : "")),
         cast = mk("div", "cg-cast " + (d > 0 ? "l" : "r") + (d < 0 ? " back" : ""));
-      /* the back of the leaf needs its own paper drawn, so it is laid out off screen at the page's size first */
-      const hold = mk("div", "cg-slot cg-measure");
-      hold.style.width = slots.L.offsetWidth + "px";
-      hold.style.height = slots.L.offsetHeight + "px";
-      hold.append(backPage);
-      spread.append(hold);
-      dress(backPage);
-      const back = copy(backPage);
-      hold.remove();
+      /* flipping quickly, the page turns flat, in one piece: bending it takes five drawings of both its sides */
+      const n = quick ? 1 : N;
       let parent = L;
-      for (let s = 0; s < N; s++) {
+      for (let s = 0; s < n; s++) {
         const seg = mk("div", "cg-seg");
         seg.style.setProperty("--c", s ? 8 + s * 5 : 0);
-        seg.style.animationDelay = s * 0.012 + "s";
+        seg.style.animationDelay = s * 0.006 + "s";
         const ff = mk("div", "cg-face front"),
           fb = mk("div", "cg-face back");
-        const fo = d > 0 ? s : N - 1 - s,
-          bo = d > 0 ? N - 1 - s : s;
+        const fo = d > 0 ? s : n - 1 - s,
+          bo = d > 0 ? n - 1 - s : s;
         const sf = mk("div", "cg-sheet");
         sf.style.setProperty("--o", fo);
         sf.append(s ? copy(front) : front);
@@ -1175,18 +1245,24 @@
         parent = seg;
       }
       spread.append(cast, L);
-      const done = () => {
-        if (!busy) return;
-        busy = false;
+      way = d;
+      let late = 0;
+      land = () => {
+        clearTimeout(late);
+        land = null;
         L.remove();
         cast.remove();
         at = i;
-        show();
+        lay();
+      };
+      const mine = land;
+      const done = () => {
+        if (land === mine) land();
       };
       L.firstChild.addEventListener("animationend", e => {
         if (e.target === L.firstChild) done();
       });
-      setTimeout(done, 1200);
+      late = setTimeout(done, 600);
     }
 
     function key(e) {
@@ -1205,8 +1281,9 @@
     const ro = root.ResizeObserver
       ? new ResizeObserver(() => {
           const w = host.clientWidth;
-          if (Math.abs(w - lastW) < 2 || busy) return;
+          if (Math.abs(w - lastW) < 2 || land) return;
           lastW = w;
+          if (!w) return kept.clear(); // put away
           show();
         })
       : null;
@@ -1229,10 +1306,11 @@
       key,
       pages: () => P.map(p => (p.c ? p.c.k : p.t)),
       get busy() {
-        return busy;
+        return !!land;
       },
       destroy() {
         if (ro) ro.disconnect();
+        clearTimeout(ahead);
         host.innerHTML = "";
       }
     };
@@ -1255,8 +1333,8 @@
         ([n, f]) => `@font-face{font-family:"${n}";src:url("${font(f)}") format("truetype");font-display:swap}`
       ).join("\n") +
       `
-.cg-wrap{--pad:clamp(12px,1.6vw,18px);position:relative;width:min(1060px,100%,calc((100dvh - 200px) * 1.42));perspective:2600px;transition:transform 1.1s cubic-bezier(.45,.05,.25,1)}
-.cg-wrap.one{width:min(100%,calc((100dvh - 240px) * .72))}
+.cg-wrap{--pad:clamp(12px,1.6vw,18px);position:relative;width:min(1060px,100%,calc((100dvh - var(--gv,200px)) * 1.42));perspective:2600px;transition:transform .55s cubic-bezier(.45,.05,.25,1)}
+.cg-wrap.one{width:min(100%,calc((100dvh - var(--gv,200px)) * .72))}
 .cg-book{--pad:clamp(12px,1.6vw,18px);position:relative;width:100%;padding:var(--pad);border-radius:6px 10px 10px 6px;
   background:radial-gradient(ellipse at 28% 18%,#2f3a33,#1f2823 55%,#151b18);box-shadow:0 34px 70px #000,0 6px 14px rgba(0,0,0,.7),inset 0 0 0 1px #0b0f0d,inset 0 0 0 3px rgba(150,170,150,.08),inset 0 0 34px rgba(0,0,0,.7)}
 /* the cloth: a fine weave, and the corners rubbed pale where it has been carried */
@@ -1279,14 +1357,14 @@
 .cg-book.one .cg-spread::after,.cg-book.one .cg-spread::before{display:none}
 
 /* a page: printed, in the book's type; the gutter shadow on the inner side */
-.cg-page{position:absolute;inset:0;overflow:hidden;isolation:isolate;cursor:pointer;color:#2b2622;font-family:"Jacques Francois",Georgia,serif;padding:7cqi 8cqi 9cqi;display:flex;flex-direction:column;align-items:center}
+.cg-page{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;isolation:isolate;cursor:pointer;color:#2b2622;font-family:"Jacques Francois",Georgia,serif;padding:7cqi 8cqi 9cqi;display:flex;flex-direction:column;align-items:center}
 .cg-page:not(.aged){background:#ebe3cd}.cg-page.end{background-size:cover;background-position:center;filter:saturate(.82) brightness(.9) sepia(.12)}
 .cg-page.end::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
 .cg-page>canvas.aged-sheet{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .cg-page.lp::after,.cg-page.rp::after{content:"";position:absolute;top:0;bottom:0;width:40%;z-index:-1;pointer-events:none}
 .cg-page.lp::after{right:0;background:linear-gradient(90deg,transparent,rgba(70,45,20,.16))}.cg-page.rp::after{left:0;background:linear-gradient(270deg,transparent,rgba(70,45,20,.16))}
 .cg-page.end::after{z-index:0}
-.cg-page.in{animation:cgin .32s ease-out}@keyframes cgin{from{opacity:0;transform:translateX(var(--from,12px))}}
+.cg-page.in{animation:cgin .16s ease-out}@keyframes cgin{from{opacity:0;transform:translateX(var(--from,12px))}}
 .cg-folio{position:absolute;bottom:3cqi;font-size:max(11px,2.5cqi);color:#6b5c4b;letter-spacing:.06em}
 .lp .cg-folio{left:6cqi}.rp .cg-folio{right:6cqi}.cg-book.one .cg-folio{right:6cqi;left:auto}
 .cg-head{align-self:stretch;margin:0 0 4cqi;font-size:max(11px,2.3cqi);letter-spacing:.24em;text-transform:uppercase;color:#6b5c4b;text-align:center;border-bottom:1px solid rgba(80,60,40,.3);padding-bottom:1.4cqi}
@@ -1315,6 +1393,11 @@
 .cg-toc i{flex:1;border-bottom:1.5px dotted rgba(60,45,30,.55);transform:translateY(-.2em)}
 .cg-toc .pg{font-variant-numeric:oldstyle-nums;color:#5a4838}
 .cg-toc button:hover .nm,.cg-toc button:focus-visible .nm{color:#8a2c20}.cg-toc button:focus-visible{outline:1.5px dotted #22314f;outline-offset:2px}
+/* where it does not all fit (a small window): closer set, and what still will not fit scrolls */
+.cg-page.tight{padding:4cqi 7cqi;overflow-y:auto;scrollbar-width:thin}.cg-page.over{overflow-y:auto;scrollbar-width:thin}.tight .cg-folio{display:none}.cg-page input,.cg-page textarea{user-select:text;-webkit-user-select:text}
+.tight .cg-ch{margin:0 0 1cqi;font-size:max(14px,4cqi)}.tight .cg-sec{margin:3px 0 1px;font-size:11px;letter-spacing:.04em;gap:.6em}.tight .cg-toc{margin:0}
+.tight .cg-toc button{padding:1px 0 1px 1.6em;font-size:max(12px,2.6cqi)}.tighter .cg-ch{display:none}.cg-page.tighter{padding:6px 8px}.tighter .cg-sec{letter-spacing:0;white-space:nowrap;text-transform:none}.tighter .cg-toc button{padding:0 0 0 1em;line-height:1.08}
+.tight .cg-pref{font-size:max(11px,2.6cqi);line-height:1.3;padding:0}
 .cg-pref{margin:auto 0 0;font-style:italic;font-size:max(12px,3cqi);line-height:1.5;color:#4a3d32;text-align:center;padding:0 4cqi}
 
 /* the plate: a print held by four black corners, set a little crooked, the caption printed under it */
@@ -1393,16 +1476,19 @@
 
 /* the corners turn the page, as the notebook's */
 .cg-corner{position:absolute;bottom:0;z-index:7;width:max(44px,11cqi);height:max(44px,11cqi);border:0;padding:0;background:none;cursor:pointer}
+/* the page's whole outer edge, not only its corner: the lower half of a right-hand page is lines to write on */
+.cg-page.plate>.cg-corner,.cg-page.entry>.cg-corner{top:0;height:auto;width:15%}
 .cg-corner.prev{left:0}.cg-corner.next{right:0}
 .cg-corner::after{content:"";position:absolute;bottom:0;width:0;height:0;transition:width .18s,height .18s}
 .cg-corner.next::after{right:0;background:linear-gradient(315deg,transparent 50%,#e8dfc6 50%,#cfc3a4 72%);box-shadow:-2px -2px 4px rgba(0,0,0,.25)}
 .cg-corner.prev::after{left:0;background:linear-gradient(45deg,transparent 50%,#e8dfc6 50%,#cfc3a4 72%);box-shadow:2px -2px 4px rgba(0,0,0,.25)}
-.cg-corner:hover::after,.cg-corner:focus-visible::after{width:55%;height:55%}.cg-corner:focus-visible{outline:2px dotted #22314f;outline-offset:-4px}
+.cg-corner:hover::after,.cg-corner:focus-visible::after{width:6cqi;height:6cqi}.cg-corner:focus-visible{outline:2px dotted #22314f;outline-offset:-4px}
 
 /* the leaf, five strips that bend as it turns (the notebook's) */
-.cg-leaf{position:absolute;top:0;bottom:0;width:50%;z-index:8;transform-style:preserve-3d;pointer-events:none;--t:.8s}
+.cg-leaf{position:absolute;top:0;bottom:0;width:50%;z-index:8;transform-style:preserve-3d;pointer-events:none;--t:.38s}
 .cg-leaf.fwd{left:50%}.cg-leaf.back{left:0}
 .cg-seg{position:absolute;top:0;bottom:0;width:100%;transform-style:preserve-3d}.cg-leaf>.cg-seg{width:20%}
+.cg-leaf.flat{--t:.26s}.cg-leaf.flat>.cg-seg{width:100%}.cg-leaf.flat .cg-sheet{width:100%}
 .cg-leaf.fwd .cg-seg{left:100%;transform-origin:0 50%;animation:cgcurlF var(--t) cubic-bezier(.4,.1,.3,1) forwards}
 .cg-leaf.back .cg-seg{right:100%;transform-origin:100% 50%;animation:cgcurlB var(--t) cubic-bezier(.4,.1,.3,1) forwards}
 .cg-leaf.fwd>.cg-seg{left:0;animation:cgturnF var(--t) cubic-bezier(.42,.08,.28,1) forwards}
@@ -1417,8 +1503,8 @@
 .cg-face.back::after{animation-name:cgshadeB}
 @keyframes cgshade{0%{opacity:0}45%{opacity:var(--s,.3)}100%{opacity:var(--s,.3)}}@keyframes cgshadeB{0%,50%{opacity:var(--s,.3)}100%{opacity:0}}
 .cg-cast{position:absolute;top:0;bottom:0;width:50%;z-index:7;pointer-events:none;opacity:0}
-.cg-cast.r{left:50%;background:linear-gradient(90deg,rgba(20,12,4,.55),rgba(20,12,4,.18) 45%,transparent 80%);animation:cgcastR .8s forwards}
-.cg-cast.l{left:0;background:linear-gradient(270deg,rgba(20,12,4,.55),rgba(20,12,4,.18) 45%,transparent 80%);animation:cgcastL .8s forwards}
+.cg-cast.r{left:50%;background:linear-gradient(90deg,rgba(20,12,4,.55),rgba(20,12,4,.18) 45%,transparent 80%);animation:cgcastR .38s forwards}
+.cg-cast.l{left:0;background:linear-gradient(270deg,rgba(20,12,4,.55),rgba(20,12,4,.18) 45%,transparent 80%);animation:cgcastL .38s forwards}
 @keyframes cgcastR{0%{opacity:.9}45%{opacity:.25}100%{opacity:0}}@keyframes cgcastL{0%,45%{opacity:0}80%{opacity:.7}100%{opacity:.15}}
 
 @media (prefers-reduced-motion:reduce){.cg-seg,.cg-cast,.cg-page.in,.cg-wrap,.cg-cover,.cg-face::after,.cg-edge,.cg-corner::after{animation:none;transition:none}}
@@ -1432,8 +1518,8 @@
 .cg-cover{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;left:50%;right:0;z-index:20;cursor:pointer;transform-style:preserve-3d;transform-origin:0 50%;transform:rotateY(-180deg);visibility:hidden}
 .cg-wrap.one .cg-cover{left:0}
 .cg-wrap.shut .cg-cover{transform:rotateY(0);visibility:visible}
-.cg-wrap.opening .cg-cover{visibility:visible;animation:cgopen 1.1s cubic-bezier(.45,.05,.25,1) forwards}
-.cg-wrap.closing .cg-cover{visibility:visible;animation:cgopen 1.1s cubic-bezier(.45,.05,.25,1) reverse forwards}
+.cg-wrap.opening .cg-cover{visibility:visible;animation:cgopen .55s cubic-bezier(.45,.05,.25,1) forwards}
+.cg-wrap.closing .cg-cover{visibility:visible;animation:cgopen .55s cubic-bezier(.45,.05,.25,1) reverse forwards}
 @keyframes cgopen{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
 .cg-wrap.one.opening .cg-cover,.cg-wrap.one.closing .cg-cover{animation-name:cgopen1}
 @keyframes cgopen1{from{transform:rotateY(0);opacity:1}70%{opacity:1}to{transform:rotateY(-110deg);opacity:0}}

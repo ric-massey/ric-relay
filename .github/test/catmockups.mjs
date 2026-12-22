@@ -23,4 +23,6 @@ assert.match(page, /<meta name="robots" content="noindex">/, 'the mockups page s
 
 const term = readFileSync(join(ROOT, 'terminal.html'), 'utf8');
 assert.match(term, /catmockups: \(\) => \{[\s\S]{0,120}goTo\("docs\/mockups\/catacombs\/index\.html"\)/, 'catmockups opens the page');
+assert.match(term, /cattutorial: \(\) => \{[\s\S]{0,120}goTo\("catacombs\/index\.html\?test=tutorial"\)/, 'cattutorial opens the tutorial');
+assert.match(readFileSync(join(ROOT, 'catacombs/page/tutorial.js'), 'utf8'), /test=\(tutorial\|/, 'and the game still answers that address');
 console.log(`catmockups: ${linked.size} mockups listed`);

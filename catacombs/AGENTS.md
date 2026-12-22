@@ -395,7 +395,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **The Cata Guide's monsters** (`draw/guide.js`, mockup `docs/mockups/catacombs/guide.html` runs the same file; Ric,
   2026-12-09: "only the ones that are active"): a page for every line of `GUIDE` whose monster is not `off: true`; never a
   second list of who is switched off. The wall dead's page is called **Skeletons** (Ric, 2026-12-22, who did not like "The wall dead"). Its photographs are `Painter`'s figures, never redrawn. In the pack since 2026-12-10, a
-  fourth book in the sleeve, spine out, right of the sketchbook, sliding out on a hover (`papers.js`, `open === "guide"`); its notes are the page's own, never acted. Every date in its
+  fourth book in the sleeve, spine out, right of the sketchbook, sliding out on a hover (`papers.js`, `open === "guide"`); its notes are the page's own, never acted. **It flips as fast as he
+  clicks** (Ric, 2026-12-22): a click while a page is turning lands it and turns the next, pages are made once and kept, and
+  clicks are read where they end (`press`), never on the page's own elements. Every date in its
   accounts is real, and the red one's page never says he can be hurt (Ric, 2026-12-10).
 - The pack is drawn as a pack (loops, floor, sleeve, side pocket for the flashlight, strap for the
   weapon). The flashlight's place is outside the twelve (`torch`).

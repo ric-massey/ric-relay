@@ -1,7 +1,8 @@
-# The tutorial (built on the branch `catacombs-tutorial`, 2026-12-20; not on `main`)
+# The tutorial (built on the branch `catacombs-tutorial`, 2026-12-20; made ready for `main` 2026-12-22)
 
 Ric played with a mockup first, then: "put it in a branch to add it. but lets keep working on it im sure there is lots of
-room to improve". So it is in the game on that branch only, and goes to `main` when he says so.
+room to improve". On 2026-12-22: "Let's make it ready for main", and `cattutorial` in the terminal opens it
+(`?test=tutorial`, past the title). The title has its own button to it.
 
 | Piece | Where |
 |---|---|
@@ -62,9 +63,9 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 |---|---|---|---|
 | 1 | A black page | What the game is, in three lines, and Start. | **yes** |
 | 2 | Bedroom, bright | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
-| 3 | The backpack | Click the map, the sketchbook, the first aid kit, the batteries, the chalk: a line on each. | no |
+| 3 | The backpack | Click the map (the house, then the cellar), then the sketchbook: a line on each. Only these and the notebook (Ric, 2026-12-22): the kit is shown when he is hit, the batteries when the light dies, the chalk in the cellar. | no |
 | 3b | The backpack | The red notebook, which opens at a note: people say a skeleton walks in the cellar. | no |
-| 3c | The backpack | Look up skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
+| 3c | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
 | 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
 | 6 | Cellar, black | Turn on the flashlight. Mark a wall with chalk. Then, by itself, what the mark is for. | no |
@@ -86,7 +87,7 @@ research the skeliton page"). It was the last thing, and before that it opened a
 
 ## The map, the skeleton and the hit sound (Ric, 2026-12-22)
 
-- **M shows this house and its cellar**, two sheets, not Paris ("it should be a map of the house and the secound floor").
+- **M shows this house and its cellar**, two sheets, each opening with all of it in view (`frame` in `papers.js`), not Paris ("it should be a map of the house and the secound floor").
   `sheets` in `page/tutorial.js` inks them from the plan the ground is dug from, so a moved wall moves on the map;
   `papers.maps` lays them in place of the quarry's and takes them away again for the practice server. Where he is shows in
   the house only, as the real map shows it on floor 1 only. In the house papers are read by daylight.

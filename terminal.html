@@ -1203,6 +1203,12 @@ type Sydney's cat's name for a surprise!</div>
         setTimeout(() => goTo("docs/mockups/catacombs/index.html"), 650);
         return "unrolling the drawings ...\nCatacombs mockups: every sketch before it went down.";
       },
+      // Catacombs' tutorial, straight into its first room (Ric, 2026-12-22: "so I can type cattutorial in the
+      // terminal and this pops up"). Unlisted like catmockups; the game's own title has a button to it.
+      cattutorial: () => {
+        setTimeout(() => goTo("catacombs/index.html?test=tutorial"), 650);
+        return "finding your backpack ...\nCatacombs: the tutorial.";
+      },
       // The private visitor counter. Unlisted like listen — the numbers are
       // behind the site password; anybody typing this just gets a sign-in box.
       visitors: () => {

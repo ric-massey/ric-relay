@@ -354,7 +354,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
 - **The first version friends play is multiplayer, with Ric** (2026-12-02: "ive told friends it will be multiplayer i
   want their first time to be with me"). Single player is not the thing to ship first.
 - **The first few minutes** are taught by the Cata Guide and the prompts the game already gives; nothing more for now.
-  **Being reconsidered 2026-12-20** (Ric: "what if. we made a full totorial"): built on the branch `catacombs-tutorial` (`docs/TUTORIAL.md`); "lets keep working on it".
+  **Being reconsidered 2026-12-20** (Ric: "what if. we made a full totorial"): built on the branch `catacombs-tutorial` and made ready for `main` 2026-12-22 (`docs/TUTORIAL.md`); "lets keep working on it".
 
 ### In order
 

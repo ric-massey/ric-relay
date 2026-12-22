@@ -778,6 +778,20 @@
          they grow, but no more than 1.25 times, where floor 2's closest pair (25 px apart) would start to touch. */
       paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));
     };
+    /* the tutorial's sheets open with all of the house, or the cellar, in view (`view`, on the sheet), clear of the lesson's
+       scrap: beside it, or under it on a narrow window (Ric, 2026-12-22: "the map doesnt show the house or cellar") */
+    function frame(s) {
+      const VW = el.clientWidth,
+        VH = el.clientHeight,
+        [a, b, c, d] = s.view,
+        L = VW > 700 ? 350 : 16,
+        T = VW > 700 ? 24 : 112,
+        w = VW - L - (VW > 700 ? 60 : 16),
+        h = VH - T - (VW > 700 ? 130 : 76);
+      z = Math.min(w / (c - a), h / (d - b));
+      x = L + w / 2 - ((a + c) / 2) * z;
+      y = T + h / 2 - ((b + d) / 2) * z;
+    }
     function keepIn() {
       const m = 120;
       x = Math.min(el.clientWidth - m, Math.max(m - PW * z, x));
@@ -1056,7 +1070,9 @@
     function turn(by) {
       const n = floor + by;
       if (open !== "map" || !FLOORS.length || n < 0 || n > last()) return false;
+      if (ownMaps) frame(ownMaps[n]);
       showFloor(n, true);
+      if (ownMaps) place();
       if (hooks.sound) hooks.sound("page-turn");
       paper.classList.remove("next", "back");
       void paper.offsetWidth;
@@ -2342,6 +2358,7 @@
           x = VW / 2 - a * z;
           y = VH / 2 - b * z;
         }
+        if (ownMaps && what === "map") frame(ownMaps[world.me.level] || ownMaps[0]);
         inking = false;
         pen1 = null;
         penBar();

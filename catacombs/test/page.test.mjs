@@ -62,8 +62,7 @@ function page(realScreens = false, opt = {}) {
   to(5.8, 3.5); ok(shutDoor() && g.$('say').textContent === 'E: open the door', 'the way to the cellar is behind a shut door'); g.key('KeyE'); g.run(.1); ok(shutDoor() && /locked/.test(g.$('say').textContent), 'and it is locked without the key');
   to(10.9, .3); g.key('KeyE'); g.run(.1); ok(T.packed && put('doorkey') && /skeleton/.test(put('slip').text) && T.step === 'see-map', 'the backpack is in another room, with the key and the note in it, and then he is shown what is in it');
   for (const [w2, id] of [['map', 'see-map'], ['draw', 'see-draw']]) { ok(T.step === id, `the ${w2} is asked for`); g.papers.open('pack'); g.run(.1); ok(T.step === id, 'opening the pack is not enough'); g.papers.open(w2); g.run(.1); g.papers.open(null); g.run(.1); }
-  for (const what of ['kit', 'cells', 'chalk']) { ok(T.step === 'see-' + what, `then the ${what}`); T.asked = null; g.run(.1); }
-  ok(T.step === 'see-notes', 'then the notebook, with the note'); g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1);
+  ok(T.step === 'see-notes', 'then the notebook, with the note: the kit is for when he is hit, the batteries for when the light goes'); g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1);
   ok(T.step === 'guide' && !g.papers.showing, 'the Guide is asked for and never opens by itself'); g.papers.open('guide'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'guide', 'and only the skeletons\' page will do');
   T.book = { showing: 'walldead' }; g.papers.open('guide'); T.book = { showing: 'walldead' }; g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'door', 'read, and on to the cellar door');
   to(3.4, -4.4); g.run(3); ok(g.$('say').textContent === 'E: open the cabinet', 'the kitchen cabinet says what it is'); g.key('KeyE'); g.run(.2); w.grab(p, 0); g.run(.1); g.papers.open(null); g.run(.1);

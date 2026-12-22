@@ -33,3 +33,11 @@ for (const k of shown) {
   assert.ok(B.PLATES[k] || k === 'hums', `${k} has a line but no photograph`);
 }
 console.log(`guide: ${shown.length} pages of the cast, ${B.CAST.length - shown.length} switched off`);
+
+// it turns as fast as he clicks (Ric, 2026-12-22): nothing ignores a click because a page is still turning, and a page is
+// made once, not at both ends of every turn. The turning itself needs a browser.
+import { readFileSync } from 'node:fs';
+const src = readFileSync(new URL('../draw/guide.js', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+assert.ok(!/if \(busy/.test(src), 'no click is thrown away while a page turns');
+assert.ok(/function turn\(d\) \{ const quick = !!land; if \(land\) land\(\);/.test(src), 'a click lands the page that is turning');
+assert.ok((src.match(/[^n] page\(i\)/g) || []).length === 1, 'pages are made in one place, `sheet`, and kept');

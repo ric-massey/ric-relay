@@ -1040,7 +1040,11 @@ the book to look phenominallyy good can be kinda relatable to the notebook". `dr
   hinge and lands as the inside of the cover while the book slides across to lie open; the first page's corner (or the
   left arrow) shuts it again. No tabs: you turn, or use the contents. **A click anywhere on a page turns that way** (Ric,
   same day): the left page back, the right page on, a phone's page by the half you click; never on the notes, the name
-  line, a contents link, or while choosing text.
+  line or a contents link. **It turns as fast as you click** (Ric, 2026-12-22: "i want to be able to click it pretty
+  fast"): a turn takes .38 s and a click in the middle of one puts that page down and turns the next, flat, not bent (one
+  drawing, not ten). Every page is made once, the rest while you read, and kept till the book is put away; they used to be
+  made again at both ends of every turn, so the pictures blinked. A page's whole outer edge turns it, since the lower half
+  of a right-hand page is for writing on. On a small window the contents are set closer so all of them show.
 - **The notebook's cousin**: opened flat with the fold and its thread, the same paper (`aged.js`, its own kind
   `guide`), the same five-strip leaf as it turns, the corners and arrow keys. But printed, not
   written in: a dark green cloth binding rubbed at the corners, a headband and ribbon, a marbled endpaper worked out a

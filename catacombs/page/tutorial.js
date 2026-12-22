@@ -430,9 +430,17 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         g.fillText(title, 18, 27);
         g.fillStyle = L ? "#5f1812" : "#1e3a5a";
         g.fillText(L ? "Red: up" : "Blue: down", 18, 48);
+        let [a, b, c2, d] = [W, H, 0, 0];
+        for (let n = 0; n < open.length; n++)
+          if (open[n]) {
+            const i = n % W,
+              j = (n / W) | 0;
+            [a, b, c2, d] = [Math.min(a, i), Math.min(b, j), Math.max(c2, i), Math.max(d, j)];
+          }
         return {
           L,
           box,
+          view: [a - 12, b - 12, c2 + 12, d + 12], // what to have in view when it is opened
           src: c.toDataURL(),
           ups: L ? hatch : [],
           downs: L ? [] : hatch,
@@ -500,25 +508,6 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       done: () => T.seen && papers.showing !== w,
       end: () => point(null)
     });
-    /* and a thing in it: click it, and its own list drops down as it always does */
-    const item = (what, name, does) => ({
-      id: "see-" + what,
-      skip: () => !has(what),
-      t: () => (papers.showing === "pack" ? `${picks()} ${name}.` : "Look in your backpack."),
-      m: () => (papers.showing === "pack" ? does : inPack()),
-      go: () => (T.asked = what),
-      each: () => {
-        const t = me().bag.filter(t => t.what === what);
-        point(t.length ? t.map(t => `[data-t="${t.id}"]`).join(",.pp-it") : null);
-      },
-      done: () => T.asked !== what || !has(what),
-      end: () => point(null)
-    });
-    $("papers").addEventListener("click", e => {
-      const b = on && !served && T.asked && papers.showing === "pack" && e.target.closest(".pp-it[data-t]"),
-        t = b && me().bag.find(t => t.id === b.dataset.t);
-      if (t && t.what === T.asked) T.asked = null;
-    });
     /* it is still down here, however far he ran (the rules forget one with nobody near: `lose`) */
     const still = () => {
       if (foe.phase !== "dead" && !world.mobs.state.bones.includes(foe)) world.mobs.state.bones.push(foe);
@@ -545,12 +534,10 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => T.packed
       },
       // what is in the pack, by clicking it (Ric, 2026-12-22: "it should explain the stuff in your backpack. like make you
-      // click the stuff"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
+      // click the stuff"), only the books and the map: the kit is shown when he is hit, the batteries when the light goes
+      // (same day: "it doesnt need to explain first aid kit untill you get hit"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
       book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
       book("draw", "the sketchbook", "It's for drawing your own maps."),
-      item("kit", "the first aid kit", "It stops bleeding and heals you."),
-      item("cells", "the batteries", "They're for your flashlight, when it runs out."),
-      item("chalk", "the chalk", "It marks the walls, so you can find your way back."),
       {
         ...book("notes", "the red notebook", "Every note you find is kept in here."),
         go: () => {
@@ -563,7 +550,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         // he looks it up himself; it never opens by itself (Ric, 2026-12-22: "it shouldnt open the cataguide", "since the
         // note says skeliton make them research the skeliton page")
         id: "guide",
-        t: () => (T.seen ? "Read what it says." : "Look up skeletons in the Cata Guide."),
+        t: () => (T.seen ? "Read what it says." : "Find skeletons in the Cata Guide."),
         m: () =>
           papers.showing === "guide"
             ? T.seen
@@ -572,7 +559,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
                 ? `${picks()} the cover to open it.`
                 : T.book && T.book.showing === "contents"
                   ? `${picks()} Skeletons in the list.`
-                  : `Turn to the contents, near the front. ${picks()} a page's bottom corner.`
+                  : `${picks()} a page to turn to the contents.`
             : papers.showing === "pack"
               ? `It's the thin green book on the right. ${picks()} it.`
               : `It's in your backpack. ${press("pack", "Pack")}`,

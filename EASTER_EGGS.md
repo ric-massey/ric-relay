@@ -23,6 +23,7 @@ completion.
 | `listen` | Opens KONDRITE's listening booth (`kondrite/sounds/listen.html`): everything the game has a sound for, what it is for and a play button (effects, stars and holes, music, real-timing scenes), with notes you can copy out. |
 | `catacombsdebug` | Opens the catacombs game with `?debug` on, which numbers everyone the world holds near you, to tell a drawing glitch from something really there (Ric, 2026-12-02). |
 | `catmockups` | Opens every Catacombs mockup on one page (`docs/mockups/catacombs/index.html`). Hidden, not locked: nothing else links to it, and `docs/` is kept out of the sitemap and the search (Ric, 2026-12-10). |
+| `cattutorial` | Opens Catacombs' tutorial at its first room (`catacombs/?test=tutorial`), past the title screen (Ric, 2026-12-22). |
 | `visitors` | Opens the private visitor counter (`visitors/`). Anybody can type it; the numbers stay behind the site password. |
 | `admin` / `accounts` | Opens Ric's admin site (`admin/`): every site account and KONDRITE pilot — access, invites, emails, password resets, bans, deletes. Anybody can type it; anyone but an admin gets "No access". |
 | `front door` | Opens the front door, the home page (`frontdoor` and `front-door` work too; so does `home`, which is also a listed command and a box in the terminal's corner). On the front door, `/` focuses the desktop prompt or opens the terminal on a phone. |
