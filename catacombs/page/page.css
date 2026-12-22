@@ -7561,6 +7561,24 @@ body:has(.cr:not([hidden])) .relay-return {
   width: min(310px, calc(100vw - 44px));
   pointer-events: none;
 }
+/* the practice server's pages: clear of their buttons, and of the controller's guide to the map */
+#tut.low {
+  left: auto;
+  top: auto;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+#tut.high {
+  left: auto;
+  right: max(22px, env(safe-area-inset-right));
+}
+body.pad-active #tut.low.ways {
+  bottom: 144px;
+}
+#tut.beside {
+  top: auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
 #tut .scrap {
   cursor: default;
   width: 100%;
@@ -7643,6 +7661,38 @@ body:has(.cr:not([hidden])) .relay-return {
   }
   #tut p {
     font-size: 15px;
+  }
+}
+@media (max-width: 700px) {
+  #tut.low {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
+  }
+  #tut.high {
+    left: 12px;
+    right: 12px;
+    top: max(10px, env(safe-area-inset-top));
+  }
+  #tut.beside {
+    top: max(10px, env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+@media (max-height: 500px) {
+  body.touch #tut:not(.low, .high, .beside) {
+    left: 160px;
+    right: auto;
+    top: 12px;
+    width: min(310px, calc(100vw - 330px));
+  }
+  #tut.beside {
+    left: 12px;
+    right: auto;
+    top: 12px;
+    bottom: auto;
+    width: min(220px, 30vw);
   }
 }
 #tut p + p {

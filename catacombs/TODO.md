@@ -220,6 +220,23 @@ then checked by hand; none of it ran, so the game is unchanged.
 
 ## Bugs
 
+Found playing the tutorial mockup (now `catacombs/page/tutorial.js`; the fixes came with it) on 2026-12-22, all in the mockup, not the game. All fixed the same day
+(`docs/TUTORIAL.md`, "What holds it together"):
+
+- [x] **Freezing on the ladder locks the lesson.** If the batteries die mid-climb, or you press Use by the ladder while it
+  is frozen (batteries or first aid), the climb never ends and the pack won't open. The menu is the only way out.
+- [x] **Changing the batteries early locks it.** The old, nearly flat set goes back in the pack; put in when the light dies,
+  it is under the 10% the `wait` step wants, so nothing more happens and no words show.
+- [x] **A first aid kit too used up to heal you fully locks the "You're bleeding" step** (it only gives a new kit if you have none).
+- [x] **Going back upstairs breaks the skeleton's part**: it is raised in the cellar while you are in the kitchen.
+- [x] **The skeleton can appear behind you.** Facing a wall, `raise` turns you to it, but the mouse (or `kA`, turning with the
+  keys) turns you straight back, so the one scare is not seen.
+- [x] **The pack opens in the bedroom, before you have picked it up.**
+- [x] **The menu does not hold it**: the skeleton hits you while you read Controls, which the lesson sends you to.
+- [x] **Smaller:** the words keep saying "toward the mouse" after Turn with is changed to the keys; the scrap hides Menu on a
+  phone on its side and covers the Guide's left page.
+- [x] **`docs/TUTORIAL.md` says** the skeleton falls apart and the kit is offered again at the last of your health; neither was built.
+
 Found by a bug search on 2026-12-09. Four were fixed the same day and moved to the README ("The King's Crown":
 the map's pieces multiplying, a lost connection or a quit carrying the crown out, and the third man's skull lost to a
 refill), and two of the Borrowed's (his pencil on every floor's map and into the next game, his chalk arrow white;

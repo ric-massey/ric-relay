@@ -16,10 +16,11 @@ room to improve". So it is in the game on that branch only, and goes to `main` w
 | A start-to-end test | `test/page.test.mjs`, "the tutorial" |
 
 - **Nothing runs until the button is pressed, and leaving loads the page again**, so none of it can be left in a real game.
-- **Never in a server**: it stops the world, which one page may not do to the others.
+- **Never in a real server**: it stops the world, which one page may not do to the others. The one at the end is made up.
 - **Settings, controls and the notebook are his own**, so a key changed in the lesson stays changed. Nothing else is kept.
 - **Somebody 40 seconds into a step is told where to go** (`late` in a step).
-- Test links: `?test=tutorial` starts in the bedroom, `?test=cellar` at the foot of the ladder.
+- Test links: `?test=tutorial` starts in the bedroom, `?test=cellar` at the foot of the ladder, `?test=servers` at the
+  practice server.
 
 Ric: "what if. we made a full totorial. a non live world that is easy it starts in a home thats bright and you walk to a
 square that looks like the downs and you go down into the basement and it has rummage and a chess and a skeliton. and it
@@ -61,18 +62,37 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | 3 | Living room | Open the backpack: the cellar key, batteries, chalk, kit. A note is already in the notebook. Each book says what it is when opened. | **yes**, until the pack is shut |
 | 4 | Hall | Unlock the cellar door. Without the key it says where the key is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
-| 6 | Cellar, black | Turn on the flashlight. Mark a wall with chalk. | no |
-| 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s in, the light fades and dies. | no |
+| 6 | Cellar, black | Turn on the flashlight. Mark a wall with chalk. Then, by itself, what the mark is for. | no |
+| 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s after the first thing he searches (or 90 s if he searches nothing), the light fades and dies. | no |
 | 8 | Same place | Change the batteries. | **yes**, until you start the change |
 | 9 | Same place | The light comes back and a skeleton is standing in it. It walks up and hits you. Nothing opens and nothing is said. | no |
 | 10 | The loop | Run. Then stop the bleeding with the kit. | **yes**, for the kit |
 | 11 | Past the barrels | The chest, with a crowbar in it. | no |
 | 12 | The way back | The skeleton is between you and the ladder. Two hits kill it, or go round it. | no |
 | 13 | Up in the storeroom | The Cata Guide, open at the skeleton. | **yes**, until you shut it |
-| 14 | A black page | "You're ready." How to talk in a server, then the servers or the title. | |
+| 14 | The title and the lobby | Joins a practice server, goes down, tries talking, leaves the game, then leaves the server. Back is the title. | no |
 
 **The Guide is last** (Ric, 2026-12-21: "the whole looking in your catabook needs to be at the end not as you see the
 skeliton"). It used to open the moment the skeleton appeared.
+
+## Servers are done, not read about (Ric, 2026-12-22)
+
+"its not a last page its like taking you through the steps of joining and leaving servers". So the black page at the end is
+gone. After the Guide he is on the game's own title with one made-up server in the list, and a scrap says the next thing
+on whichever screen he is on. Giving up only leaves the tunnels; Leave the server is the second half, and it is taught.
+
+- `net` is swapped for a stand-in that never connects and `voice` for one that never asks for the microphone.
+- The real way in shows the prize's letter before the map. The lesson skips it: it never mentions a prize.
+- "Leave the tutorial" stands where Tutorial was on the title.
+
+## What holds it together (bugs found and fixed 2026-12-22)
+
+- **Nothing freezes on a ladder**, and Use does nothing while it is frozen: a climb begun then never ended.
+- **The way up is shut until the chest is done**, and his things are no use before he has the backpack.
+- **Batteries changed early, or a kit used up, cannot strand him**: both are made good when their step comes.
+- **The skeleton stands up where he is already looking**, and waits for room if he faces a wall.
+- **The menu stops the lesson**, unlike the real game, and says so.
+- **At the last of his health it falls apart** for a few seconds and the kit is offered again.
 
 ## What was changed from the idea, and why
 
