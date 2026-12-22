@@ -163,6 +163,17 @@
         box(34, 5, 7, 9, [176, 74, 52], 0.04);
         box(43, 6, 6, 7, [92, 116, 84], 0.04);
       }),
+    /* the kitchen's cabinet, two doors with a knob each: the knife is in it */
+    cabinet: () =>
+      sheet(0.86, 0.6, ({ W, H, wood, dot }) => {
+        wood(1, 1, W - 2, H - 2, [168, 126, 82]);
+        dot(3, H - 6, [112, 80, 50], W - 6, 1);
+        dot(W >> 1, H - 5, OUT, 1, 4);
+        dot((W >> 1) - 3, H - 4, [214, 178, 96], 1, 2);
+        dot((W >> 1) + 3, H - 4, [214, 178, 96], 1, 2);
+        dot(5, 5, [196, 188, 168], 6, 6); // a jug on top
+        dot(6, 6, [120, 146, 158], 4, 4);
+      }),
     sofa: () =>
       sheet(2.15, 0.9, ({ W, H, box, dot }) => {
         const C = [74, 96, 88];

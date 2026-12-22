@@ -481,7 +481,7 @@
     thing: "It hates light. It hunts by sound. Stand still in the dark.",
     seven: "Don't touch.",
     walldead:
-      "The walls of the bone rooms. Run against them and they come out. They are slow. Knock one down and it gets up again, until you have hit it enough.",
+      "They stand in the walls of the bone rooms. Rub against the bones and one steps out. Knock it down and it gets up again, until you have hit it enough.",
     cataphile:
       "People like you. Some trade, some ignore you, some on the second floor are rough. Stand still and look at one and he may point the way up.",
     acolyte: "A blind man who screams when he hears things. Known for his candles and his crying.",

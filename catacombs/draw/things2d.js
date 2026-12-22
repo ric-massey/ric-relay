@@ -1391,6 +1391,28 @@
         r(m - 1, t - 8, 2, 4, DARK[0]);
       }
     },
+    // the tutorial's kitchen cabinet (page/tutorial.js): pale boards and a shelf, plates stood along the back of it
+    cabinet: {
+      edge: [11, 30, 11, 12],
+      draw: (r, w, t) => {
+        const c = [
+          [96, 70, 44],
+          [118, 88, 57],
+          [138, 106, 70]
+        ];
+        grainy(r, 0, 0, w, t, wood(c, 14, 5));
+        r(0, 0, w, 4, mul(c[0], 0.6));
+        r(0, 0, 4, t, mul(c[0], 0.7));
+        r(w - 4, 0, 4, t, mul(c[0], 0.6));
+        for (let x = w - 24; x > w * 0.6; x -= 21) {
+          r(x, 7, 16, 15, mul(STEEL[0], 0.7));
+          r(x + 1, 8, 14, 13, [206, 204, 194]);
+          r(x + 4, 11, 8, 7, [186, 184, 176]);
+        }
+        r(0, 24, w, 2, c[2]);
+        r(0, 26, w, 3, mul(c[0], 0.5));
+      }
+    },
     crate: {
       edge: [11, 30, 11, 12],
       draw: (r, w, t) => {

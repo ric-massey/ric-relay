@@ -3079,6 +3079,17 @@ body.uptalk #tv {
 .pp-map.inked .pp-down-key {
   display: none;
 }
+/* the tutorial's house and cellar, drawn by page/tutorial.js (papers.js `maps`): none of the quarry's marks on them */
+.pp-map.own .pp-pan .f {
+  background-image: var(--own);
+}
+.pp-map.own :is(.pp-ways, .pp-downs) {
+  display: none;
+}
+/* up in the house everything is read by daylight, not the flashlight */
+#papers.day .pp-dark {
+  opacity: 0.25;
+}
 /* The hinges exist only during unfolding. A flat sheet pans and zooms as one cached image (Ric, 2026-12-04). */
 .pp-face {
   display: none;
@@ -3419,6 +3430,7 @@ body.uptalk #tv {
 .pp-it:hover span,
 .pp-it:focus-visible span,
 .pp-it.on span,
+.pp-it.ask span,
 .pp-it.pad-hover span {
   opacity: 1;
 }
@@ -7575,7 +7587,9 @@ body:has(.cr:not([hidden])) .relay-return {
 body.pad-active #tut.low.ways {
   bottom: 144px;
 }
-#tut.beside {
+/* top left with the pack and papers open too (Ric, 2026-12-22: "put it top left"), but not over the Guide's left page,
+   which is all words up there */
+#tut.guide {
   top: auto;
   bottom: max(16px, env(safe-area-inset-bottom));
 }
@@ -7593,7 +7607,7 @@ body.pad-active #tut.low.ways {
     Georgia,
     serif;
   margin: 0;
-  color: var(--pencil);
+  color: var(--red); /* what to do, always red (Ric, 2026-12-22) */
 }
 #tut p {
   font:
@@ -7602,9 +7616,6 @@ body.pad-active #tut.low.ways {
     serif;
   margin: 0.4em 0 0;
   color: #3a342e;
-}
-#tut .stop h2 {
-  color: var(--red);
 }
 #tutpage:not([hidden]) {
   display: grid;

@@ -511,8 +511,8 @@ function frame(now) {
   } else {
     let w =
       o && !touch
-        ? world.plain
-          ? `Press [[${withKey("E: ").slice(0, -2)}]] to interact` // the tutorial's
+        ? o.kind === "tut"
+          ? `E: ${o.say}` // the tutorial's own things: his backpack and the locked door
           : o.kind === "well"
             ? o.down
               ? "E: go down"

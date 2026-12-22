@@ -116,10 +116,9 @@
       mob: "walls",
       no: 15,
       s: "live",
-      name: "The wall dead",
+      name: "Skeletons",
       at: "The bone rooms",
-      acc: "From 1786 the cemeteries of Paris were emptied into the quarries, some six million people in the end, and the men who stacked them worked fast. Some were stacked standing, and step out of the wall as you pass. A blow knocks them apart. They put themselves back together, but not for ever.",
-      gone: { by: "b", t: "lent to Léa 3.iv.98" }
+      acc: "One hits hard and then stops to gather itself. That is when to hit it back, or walk away. It can't keep up with anybody who runs."
     },
     {
       k: "seven",
@@ -1217,6 +1216,11 @@
       show,
       open: () => swing(true),
       close: () => swing(false),
+      /* whose page is open, or what kind of page, for the tutorial (page/tutorial.js) */
+      get showing() {
+        const p = shut ? null : P.slice(at, at + (one ? 1 : 2)).find(p => p.c);
+        return p ? p.c.k : shut ? null : P[at].t;
+      },
       get shut() {
         return shut;
       },

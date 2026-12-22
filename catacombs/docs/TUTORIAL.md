@@ -40,11 +40,14 @@ those, a note.
 "it just needs to be clear and consise", "it also needs to be more about telling you what to do. like. go pick up your
 bakcpack", and "i dont want the computer to think your and idiot". So:
 
-- **The big line is the next thing to do**: "Get your backpack." Under it, where it is or which key. Nothing else.
+- **The big line is the next thing to do**: "Find your backpack.", in red on every card (Ric,
+  2026-12-22). Under it, which key or where to go. Nothing else.
 - **No explaining what anybody can see for themselves.** "Turn all the way round" and "you can't see behind you" came out.
 - **Keys look like keys**, everywhere in the game, not only here ("put a small box over the letter that you press").
-- **"Press E to interact"** at everything in the lesson ("interact with e is a very used anfd good term"). The real game
-  still says what each thing is ("E pick up the batteries"), and stays that way (Ric, same day: "Keep naming things").
+- **Every prompt names the thing, as the real game's do**: "E look in the bucket", "E open the cabinet" (Ric, 2026-12-22:
+  "it says e to interact. not e to look in the bucket like it says in the game"; it was "Press E to interact" for a day).
+- **What is in the backpack is explained by clicking it**, one thing a card (Ric, same day: "it should explain the stuff in
+  your backpack. like make you click the stuff"). The thing asked for says its name.
 
 ## The run: about four minutes
 
@@ -58,27 +61,45 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | | Where | What happens | Freeze? |
 |---|---|---|---|
 | 1 | A black page | What the game is, in three lines, and Start. | **yes** |
-| 2 | Bedroom, bright | Get your backpack: up the hall, in the living room. Your own controls are on the card. | no |
-| 3 | Living room | Open the backpack: the cellar key, batteries, chalk, kit. A note is already in the notebook. Each book says what it is when opened. | **yes**, until the pack is shut |
-| 4 | Hall | Unlock the cellar door. Without the key it says where the key is. The key cannot be dropped. | no |
+| 2 | Bedroom, bright | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
+| 3 | The backpack | Click the map, the sketchbook, the first aid kit, the batteries, the chalk: a line on each. | no |
+| 3b | The backpack | The red notebook, which opens at a note: people say a skeleton walks in the cellar. | no |
+| 3c | The backpack | Look up skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
+| 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
 | 6 | Cellar, black | Turn on the flashlight. Mark a wall with chalk. Then, by itself, what the mark is for. | no |
 | 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s after the first thing he searches (or 90 s if he searches nothing), the light fades and dies. | no |
 | 8 | Same place | Change the batteries. | **yes**, until you start the change |
-| 9 | Same place | The light comes back and a skeleton is standing in it. It walks up and hits you. Nothing opens and nothing is said. | no |
-| 10 | The loop | Run. Then stop the bleeding with the kit. | **yes**, for the kit |
-| 11 | Past the barrels | The chest, with a crowbar in it. | no |
-| 12 | The way back | The skeleton is between you and the ladder. Two hits kill it, or go round it. | no |
-| 13 | Up in the storeroom | The Cata Guide, open at the skeleton. | **yes**, until you shut it |
+| 9 | Past the barrels | The chest, with a crowbar in it. It shuts itself when the crowbar is taken. | no |
+| 10 | By the chest | Swing the crowbar once. | no |
+| 11 | The way back | "Get to the ladder." A few metres on, a skeleton is standing in his light. It always gets one hit in (Ric: "Always one hit"): knocked down first, it comes back up through any more blows till it has. | no |
+| 12 | Same place | The moment it hits him: stop the bleeding with the kit. | **yes**, until healed |
+| 13 | Same place | Kill it. Two hits with the crowbar. The ladder is shut till it is dead. Then up. | no |
 | 14 | The title and the lobby | Joins a practice server, goes down, tries talking, leaves the game, then leaves the server. Back is the title. | no |
 
-**The Guide is last** (Ric, 2026-12-21: "the whole looking in your catabook needs to be at the end not as you see the
-skeliton"). It used to open the moment the skeleton appeared.
+**The order is Ric's** (2026-12-22): "the crow bar when you pick it up should show you how to hit and then it says get to the
+ladder. then the skeliton pops up and you should get hit by it. so you have to heal. after you kill it then you can leave."
+**The Guide never opens by itself** (same day: "it shouldnt open the cataguide", "since the note says skeliton make them
+research the skeliton page"). It was the last thing, and before that it opened as the skeleton appeared.
+
+**The knife in the kitchen cabinet is an easter egg** (Ric, same day): no card, note or prompt mentions it. `EASTER_EGGS.md`.
+
+## The map, the skeleton and the hit sound (Ric, 2026-12-22)
+
+- **M shows this house and its cellar**, two sheets, not Paris ("it should be a map of the house and the secound floor").
+  `sheets` in `page/tutorial.js` inks them from the plan the ground is dug from, so a moved wall moves on the map;
+  `papers.maps` lays them in place of the quarry's and takes them away again for the practice server. Where he is shows in
+  the house only, as the real map shows it on floor 1 only. In the house papers are read by daylight.
+- **The skeleton** stands 2 s before it comes (`T.hold`), rests 8 s after a hit (the real ones 3.5) and stands still while he
+  has anything open ("the skeleton attacks too fast. dont let it attack yet").
+- **"the guy getting hit sound keeps playing when i open things"** was the backpack's zip, opening and shutting, all over the
+  game: one quick zip glides in pitch as a grunt does. The pack is leather and cloth now (`sounds/sounds.js`). First blamed on
+  the skeleton hitting him while he searched, which was wrong; the page's own log of what it plays settled it.
 
 ## Servers are done, not read about (Ric, 2026-12-22)
 
 "its not a last page its like taking you through the steps of joining and leaving servers". So the black page at the end is
-gone. After the Guide he is on the game's own title with one made-up server in the list, and a scrap says the next thing
+gone. Up the ladder, he is on the game's own title with one made-up server in the list, and a scrap says the next thing
 on whichever screen he is on. Giving up only leaves the tunnels; Leave the server is the second half, and it is taught.
 
 - `net` is swapped for a stand-in that never connects and `voice` for one that never asks for the microphone.
@@ -88,7 +109,7 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 ## What holds it together (bugs found and fixed 2026-12-22)
 
 - **Nothing freezes on a ladder**, and Use does nothing while it is frozen: a climb begun then never ended.
-- **The way up is shut until the chest is done**, and his things are no use before he has the backpack.
+- **The way up is shut until the skeleton is dead**, and his things are no use before he has the backpack.
 - **Batteries changed early, or a kit used up, cannot strand him**: both are made good when their step comes.
 - **The skeleton stands up where he is already looking**, and waits for room if he faces a wall.
 - **The menu stops the lesson**, unlike the real game, and says so.
@@ -96,12 +117,12 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 
 ## What was changed from the idea, and why
 
-- **The skeleton comes before the chest, and the chest has the weapon.** Then the chest is a relief and the walk back
-  means something. A crowbar does 35 and a skeleton has 50, so two hits; fists do 10, so five.
+- **The skeleton comes after the chest** (Ric, 2026-12-22), so he has the crowbar and has swung it. A skeleton has 50 and the
+  crowbar does 35: two hits.
 - **It opens on exploring, not a fight.** Players take whatever comes first as what the game is (the Silent Hill: Downpour
   piece).
 - **Each freeze ends by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in the one big
-  experiment, so it is kept for the pack, the batteries and the kit.
+  experiment, so it is kept for the batteries and the kit.
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
 - **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).
 - **No close-up, no Borrowed, no red one, no third man.** They are kept for the real descent. The lesson never mentions

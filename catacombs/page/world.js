@@ -142,6 +142,14 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   use: t => {
     if (crownThing(t)) return;
     if (LIGHTS[t.what]) return lit(t);
+    // a weapon out of the pack into his hand, or the one in his hand put away
+    if (world.RULES.arms[t.what]) {
+      act("wield", [t.id === "arm" ? null : t.id], r => {
+        if (!r && t.id === "arm") say("Your pack is full.", 2.5);
+        buttons();
+      });
+      return;
+    }
     if (world.RULES.throw.loud[t.what]) {
       papers.open(null);
       throwOne(t.id);

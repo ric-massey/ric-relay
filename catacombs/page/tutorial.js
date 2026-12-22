@@ -30,7 +30,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
        bedroom and bathroom on its west side, the living room and the locked storeroom on its east. The backpack is in one
        and the way down in the other (Ric, 2026-12-21: "the backpack and the down stpot need to be in different rooms.
        maybe your backpack has a key to another room"). The shader tells the rooms by the same numbers (view2d.js). ---- */
-    const NOTE = "There's a chest in the cellar, past the barrels.",
+    const NOTE =
+        "People say there is a skeleton down in the cellar, and that it walks. The chest is at the far end, past the barrels.",
       HATCH = [8.35, 3.45],
       CHEST = [-10.2, 5],
       PACK = [11.3, 0.7],
@@ -44,6 +45,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         [0, "rug", 2.75, 2.2, 0],
         [0, "window", 3.1, 0.95, 0],
         [0, "counter", 1.5, -5.08, 0, 1.33, 0.28],
+        [0, "cabinet", 3.42, -5.08, 0, 0.4, 0.28],
         [0, "ktable", 1.5, -2.6, 0, 0.65, 0.39],
         [0, "kchair", 1.2, -1.9, 0, 0.2, 0.2],
         [0, "kchair", 2.45, -2.7, 0, 0.2, 0.2],
@@ -170,7 +172,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
             id: `tut:${L}:${i}`,
             level: L,
             s: (0.37 + i * 0.17) % 1,
-            search: real && SEARCH.includes(t[1]) ? t[1] : undefined
+            search: t[1] === "cabinet" || (real && SEARCH.includes(t[1])) ? t[1] : undefined
           })
         };
       });
@@ -260,17 +262,28 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       packHere = p => !T.packed && by(p, PACK, 1.1),
       doorHere = p => !T.open && by(p, DOOR, 1);
     world.nearby = (p, r) =>
-      !on || served ? real.near(p, r) : frozen ? null : packHere(p) || doorHere(p) ? { kind: "tut" } : real.near(p, r);
-    world.plain = true; // "Press E to interact" at everything (Ric, 2026-12-21: "a very used anfd good term"; loop.js)
+      !on || served
+        ? real.near(p, r)
+        : frozen
+          ? null
+          : packHere(p)
+            ? { kind: "tut", say: "pick up your backpack" }
+            : doorHere(p)
+              ? { kind: "tut", say: has("doorkey") ? "unlock the door" : "open the door" }
+              : real.near(p, r);
+    // every prompt says what the thing is, as the real game's do (Ric, 2026-12-22: "it says e to interact. not e to look
+    // in the bucket like it says in the game")
     NAMES.slip = "note";
+    VERB.cabinet = "open the cabinet";
+    TITLE.cabinet = "The cabinet";
+    NONE.cabinet = ["Plates, and nothing else."];
     world.RULES.fixed.push("doorkey"); // no Drop: it is the only way on
     DO.use = p => {
       if (!on || served || p.climb) return real.use(p);
       if (frozen) return null; // a climb begun now would never end, and nothing opens on a ladder
       if (packHere(p)) {
         T.packed = packs.gone = true;
-        // the key to the storeroom, and the note, which goes in the notebook as any paper does
-        world.stow(p, "doorkey");
+        world.stow(p, "doorkey"); // the key to the storeroom
         world.stow(p, "slip", { text: NOTE });
         wear(p);
         Sounds.play("pack-open");
@@ -285,14 +298,22 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         return null;
       }
       const o = real.near(p);
+      if (o && o.search === "cabinet" && unpacked()) return null;
       if (o && o.kind === "well" && !o.down && step && step.id !== "back") {
-        say(p.arm ? "Not yet." : "Get what's in the chest first.", 3); // what is left of the lesson down here needs him down here
+        say(
+          foe && foe.phase !== "dead"
+            ? "Kill the skeleton first."
+            : T.crowbar
+              ? "Not yet."
+              : "Get what's in the chest first.",
+          3
+        ); // what is left of the lesson down here needs him down here
         return null;
       }
       return real.use(p);
     };
     /* his light, chalk and books are in the backpack, so not before he has it */
-    const unpacked = () => on && !served && !T.packed && (say("Get your backpack first.", 2.5), true);
+    const unpacked = () => on && !served && !T.packed && (say("Find your backpack first.", 2.5), true);
     for (const n of ["toggle", "chalk"]) {
       const was = DO[n];
       DO[n] = (...a) => (unpacked() ? null : was(...a));
@@ -320,9 +341,19 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
 
     /* The skeleton is the rules' own (mobs.js `tickBone`, by itself: the rest of the cast is left asleep). `watch` below gives
      back the last of his health, so nobody dies in the lesson. */
-    world.mobs.tick = dt => (on ? world.mobs.bones(dt) : real.mobs(dt));
+    /* It stands still till it is hit or `T.hold` runs out, while he has anything open (every hit shut what he was
+       searching: Ric, 2026-12-22, "the guy getting hit sound keeps playing when i open things"), and it rests longer after a
+       hit than the real ones do ("the skeleton attacks too fast. dont let it attack yet"). */
+    const REST = 8;
+    world.mobs.tick = dt => {
+      if (!on) return real.mobs(dt);
+      if (foe && foe.phase === "walk" && ((T.hold = Math.max(0, (T.hold || 0) - dt)) > 0 || papers.showing)) return;
+      const was = me().boned;
+      world.mobs.bones(dt);
+      if (foe && me().boned !== was) Object.assign(foe, { rest: REST, halt: 3 });
+    };
     function raise() {
-      // in the light, where he is already looking (`wait` holds until there is room): turning him does not last, the mouse
+      // in the light, where he is already looking (`leave` holds until there is room): turning him does not last, the mouse
       // or the keys turn him straight back
       const p = me(),
         l = world.levels[1];
@@ -357,12 +388,67 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       world.mobs.state.bones.push(foe);
       Sounds.play("rattle");
     }
-    const fill = (what, slots) => {
-      const o = T.props1.find(q => q.what === what && !q.filled);
+    const fill = (what, slots, L = 1) => {
+      const o = T["props" + L].find(q => q.what === what && !q.filled);
       o.filled = true;
       const b = world.box(o);
       b.slots = slots.map(s => s && { id: "tut" + (T.n = (T.n || 0) + 1), ...s });
+      return b;
     };
+
+    /* ---- the map: this house and its cellar, not the quarry (Ric, 2026-12-22: "it should be a map of the house and the
+       secound floor"). Inked from the plan the ground was dug from, on the game's own paper (tools/build-map-images.py), both
+       floors to one scale so the hatch lies over the ladder. Where he is shows on the first sheet only, as in the game. ---- */
+    function sheets() {
+      const W = 1290,
+        H = 930,
+        k = 47,
+        x0 = 0.5 - W / k / 2,
+        y0 = 1.1 - H / k / 2,
+        box = [X(x0), Y(y0), X(x0 + W / k), Y(y0 + H / k)],
+        name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 }),
+        hatch = [[X(HATCH[0]), Y(HATCH[1]), 1]];
+      return ["Your house", "The cellar"].map((title, L) => {
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const g = c.getContext("2d"),
+          im = g.createImageData(W, H),
+          px = new Uint32Array(im.data.buffer),
+          open = new Uint8Array(W * H);
+        for (let j = 0; j < H; j++)
+          for (let i = 0; i < W; i++) open[j * W + i] = plan[L](x0 + (i + 0.5) / k, y0 + (j + 0.5) / k) > 0 ? 1 : 0;
+        for (let j = 0; j < H; j++)
+          for (let i = 0; i < W; i++) {
+            const n = j * W + i,
+              edge = open[n] && !(open[n - 1] && open[n + 1] && open[n - W] && open[n + W]);
+            px[n] = edge ? 0xff142238 : open[n] ? 0xffc8e5ef : 0xffadd0dd; // ABGR: ink, a way, the paper
+          }
+        g.putImageData(im, 0, 0);
+        g.font = '16px "Jacques Francois", Georgia, serif';
+        g.fillStyle = "#38221a";
+        g.fillText(title, 18, 27);
+        g.fillStyle = L ? "#5f1812" : "#1e3a5a";
+        g.fillText(L ? "Red: up" : "Blue: down", 18, 48);
+        return {
+          L,
+          box,
+          src: c.toDataURL(),
+          ups: L ? hatch : [],
+          downs: L ? [] : hatch,
+          names: L
+            ? [name("Barrels", -5.2, 5), name("Chest", -9.4, 5.9)]
+            : [
+                name("Bedroom", 2.1, 1.8),
+                name("Kitchen", 1.8, -3),
+                name("Bathroom", 2.7, 5.4),
+                name("Living room", 9.4, -2.1),
+                name("Hall", 5.5, -4.4),
+                name("Cellar", 8.5, 4.5)
+              ]
+        };
+      });
+    }
 
     /* ---- the words. Ric, 2026-12-21: "it just needs to be clear and consise", "it also needs to be more about telling you
        what to do", and nothing that takes the player for an idiot. So: the top line is the next thing to do, the one under it
@@ -386,6 +472,58 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     const mend = () => me().bag.forEach(t => t.what === "kit" && (t.left = 1)); // one used up would leave him bleeding for good
     const atChest = () => papers.showing === "search" && Math.hypot(me().x - X(CHEST[0]), me().y - Y(CHEST[1])) < 2.5;
 
+    /* the thing in the open pack to click next says its name, as it does under the mouse */
+    function point(sel) {
+      if (!papers.showing || !$("papers").querySelectorAll) return;
+      for (const b of $("papers").querySelectorAll(".pp-it.ask"))
+        if (!sel || !b.matches(sel)) b.classList.remove("ask");
+      const b = sel && papers.showing === "pack" && $("papers").querySelector(`.pp-it${sel}`);
+      if (b) b.classList.add("ask");
+    }
+    const inPack = () => `Open your backpack. ${press("pack", "Pack")}`;
+    /* a book out of the pack: click it, look, put it away */
+    const book = (w, name, what) => ({
+      id: "see-" + w,
+      t: () =>
+        papers.showing === w
+          ? `This is ${name}.`
+          : papers.showing === "pack"
+            ? `${picks()} ${name}.`
+            : "Look in your backpack.",
+      m: () =>
+        papers.showing === w ? [what, "Put it away when you're done."] : papers.showing === "pack" ? what : inPack(),
+      go: () => (T.seen = false),
+      each: () => {
+        point(`[data-o="${w}"]`);
+        if (papers.showing === w) T.seen = true;
+      },
+      done: () => T.seen && papers.showing !== w,
+      end: () => point(null)
+    });
+    /* and a thing in it: click it, and its own list drops down as it always does */
+    const item = (what, name, does) => ({
+      id: "see-" + what,
+      skip: () => !has(what),
+      t: () => (papers.showing === "pack" ? `${picks()} ${name}.` : "Look in your backpack."),
+      m: () => (papers.showing === "pack" ? does : inPack()),
+      go: () => (T.asked = what),
+      each: () => {
+        const t = me().bag.filter(t => t.what === what);
+        point(t.length ? t.map(t => `[data-t="${t.id}"]`).join(",.pp-it") : null);
+      },
+      done: () => T.asked !== what || !has(what),
+      end: () => point(null)
+    });
+    $("papers").addEventListener("click", e => {
+      const b = on && !served && T.asked && papers.showing === "pack" && e.target.closest(".pp-it[data-t]"),
+        t = b && me().bag.find(t => t.id === b.dataset.t);
+      if (t && t.what === T.asked) T.asked = null;
+    });
+    /* it is still down here, however far he ran (the rules forget one with nobody near: `lose`) */
+    const still = () => {
+      if (foe.phase !== "dead" && !world.mobs.state.bones.includes(foe)) world.mobs.state.bones.push(foe);
+    };
+
     const STEPS = [
       {
         id: "intro",
@@ -402,45 +540,68 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       },
       {
         id: "pack",
-        t: "Get your backpack.",
-        m: () => ["It's in the living room. Go up the hall, on the right.", moving()],
+        t: "Find your backpack.", // never where it is (Ric, 2026-12-22)
+        m: () => moving(),
         done: () => T.packed
       },
+      // what is in the pack, by clicking it (Ric, 2026-12-22: "it should explain the stuff in your backpack. like make you
+      // click the stuff"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
+      book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
+      book("draw", "the sketchbook", "It's for drawing your own maps."),
+      item("kit", "the first aid kit", "It stops bleeding and heals you."),
+      item("cells", "the batteries", "They're for your flashlight, when it runs out."),
+      item("chalk", "the chalk", "It marks the walls, so you can find your way back."),
       {
-        id: "look",
-        stop: true,
-        t: "Open your backpack.",
-        m: () => press("pack", "Pack"),
-        done: () => papers.showing === "pack"
+        ...book("notes", "the red notebook", "Every note you find is kept in here."),
+        go: () => {
+          const t = me().bag.find(t => t.what === "slip");
+          T.seen = false;
+          if (t && papers.readAt) papers.readAt(t.id); // the notebook opens at it
+        }
       },
       {
-        id: "inside",
-        stop: true,
-        t: () =>
-          ({ notes: "Notebook", draw: "Sketchbook", map: "Map", guide: "Cata Guide" })[papers.showing] || "Backpack",
+        // he looks it up himself; it never opens by itself (Ric, 2026-12-22: "it shouldnt open the cataguide", "since the
+        // note says skeliton make them research the skeliton page")
+        id: "guide",
+        t: () => (T.seen ? "Read what it says." : "Look up skeletons in the Cata Guide."),
         m: () =>
-          ({
-            notes: "Notes you find are kept here. There's one under the tab on the right.",
-            draw: "Draw your own maps here.",
-            map: "Every tunnel anyone has mapped. Your cellar isn't on it.",
-            guide: "What lives in the tunnels, and what to do about it."
-          })[papers.showing] || [
-            "You have the cellar key, batteries, chalk and a first aid kit.",
-            "Notes you find go in the red notebook. The green sketchbook is for drawing maps.",
-            touch ? "Close it when you're done." : `${press("pack")} to close it.`
-          ],
-        done: () => !papers.showing
+          papers.showing === "guide"
+            ? T.seen
+              ? "Put it away when you're done."
+              : T.book && T.book.shut
+                ? `${picks()} the cover to open it.`
+                : T.book && T.book.showing === "contents"
+                  ? `${picks()} Skeletons in the list.`
+                  : `Turn to the contents, near the front. ${picks()} a page's bottom corner.`
+            : papers.showing === "pack"
+              ? `It's the thin green book on the right. ${picks()} it.`
+              : `It's in your backpack. ${press("pack", "Pack")}`,
+        go: () => (T.seen = false),
+        each: () => {
+          point('[data-o="guide"]');
+          if (papers.showing === "guide" && T.book && T.book.showing === "walldead") T.seen = true;
+        },
+        done: () => T.seen && papers.showing !== "guide",
+        end: () => point(null)
       },
       {
         id: "door",
-        t: "Unlock the cellar door.",
-        m: () => ["It's in the hall, by your bedroom.", `${press("use", "Use")} to interact.`],
+        t: () => (papers.showing === "pack" ? "Close your backpack." : "Unlock the cellar door."),
+        m: () =>
+          papers.showing === "pack"
+            ? touch
+              ? "Tap Close the pack."
+              : press("pack")
+            : [
+                "It's in the hall, by your bedroom. The key was in your backpack.",
+                `${press("map", "Map")} to open your map.`
+              ],
         done: () => T.open
       },
       {
         id: "hatch",
         t: "Climb down.",
-        m: () => `${press("use", "Use")} to interact with the ladder.`,
+        m: () => `The hatch is in this room. ${press("use", "Use")} to go down.`,
         done: () => me().level === 1 && !me().climb
       },
       {
@@ -468,7 +629,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         m: () =>
           papers.showing === "search"
             ? `${picks()} what you want to take.`
-            : `${press("use", "Use")} to interact with rubbish, crates and barrels.`,
+            : `${press("use", "Use")} at rubbish, crates and barrels.`,
         // thirty seconds from the first thing he goes through, so nobody loses the light before exploring; after a minute
         // and a half it goes anyway. Good light, then twelve seconds of it fading (`power` in core.js dims a low battery)
         go: () => (T.from = null),
@@ -501,11 +662,43 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => me().swap > 0 || me().charge > 0.1
       },
       {
-        id: "wait",
-        t: () => (!me().swap && T.age > 4 ? "Look around." : ""),
+        id: "chest",
         go: () => (me().lamp = true),
-        done: () =>
-          !me().swap && me().charge > 0.1 && T.age > 0.4 && world.levels[1].ray(me().x, me().y, me().look, 3.2) > 1.5 // room for what comes next, where he is looking
+        t: () => (atChest() ? "Take the crowbar." : "Find the chest."),
+        m: () => (atChest() ? `${picks()} it.` : "It's past the barrels."),
+        late: () => (atChest() ? "It goes in your hand." : "It's at the far end from the ladder, past three barrels."),
+        done: () => me().arm === "crowbar",
+        end: () => {
+          T.crowbar = true;
+          if (papers.showing) papers.open(null);
+          act("leaveOff");
+        }
+      },
+      {
+        id: "swing",
+        t: "Try the crowbar.",
+        m: () => `${press("swing", "Swing")} to attack. You hit whatever is in front of you.`,
+        go: () => (T.swung = 0),
+        each: () => {
+          if (me().swing > 0) T.swung = T.swung || T.age;
+        },
+        done: () => T.swung && T.age > T.swung + 0.9
+      },
+      {
+        // the way out, and then it is there (Ric, 2026-12-22: "it says get to the ladder. then the skeliton pops up and you
+        // should get hit by it. so you have to heal. after you kill it then you can leave")
+        id: "leave",
+        t: "Get to the ladder.",
+        m: "It's at the other end, where you came in.",
+        done: () => {
+          const p = me();
+          return (
+            !papers.showing &&
+            Math.hypot(p.x - X(CHEST[0]), p.y - Y(CHEST[1])) > 3.4 &&
+            (p.lamp || T.age > 20) &&
+            world.levels[1].ray(p.x, p.y, p.look, 3.2) > 1.5 // room for it, where he is looking
+          );
+        }
       },
       {
         id: "there",
@@ -513,32 +706,41 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         go: () => {
           me().lamp = true;
           raise();
-          foe.halt = 9;
+          T.hold = 1e9;
         },
-        done: () => T.age > 1.7
+        done: () => T.age > 1.2
       },
       {
         id: "hit",
-        t: "",
+        t: "Hit the skeleton.",
+        m: () =>
+          T.fell ? "It gets back up. Keep hitting it." : `${press("swing", "Swing")} when it's in front of you.`,
         go: () => {
-          Object.assign(foe, { halt: 0.35, rest: 0, think: 0 });
+          T.hold = 0.8;
+          T.fell = false;
           T.boned = me().boned;
         },
-        done: () => me().boned !== T.boned || foe.phase === "dead" || T.age > 12
+        /* It always gets one hit in, so everybody learns to heal (Ric, 2026-12-22: "Always one hit"). The first blow puts it
+           down; up again, it comes straight through any more till it has hit him, and those take nothing from it. */
+        each: () => {
+          if (me().boned !== T.boned) return;
+          still();
+          if (T.fell && foe.phase === "walk") T.up = true;
+          if (!T.fell && foe.phase === "down") {
+            T.fell = true;
+            T.up = false;
+            T.hp = foe.hp;
+            T.hold = 0;
+          } else if (T.fell && T.up && ["down", "dead"].includes(foe.phase)) foe.phase = "walk";
+          if (T.fell) foe.hp = T.hp;
+        },
+        done: () => me().boned !== T.boned
       },
       {
-        id: "run",
-        t: "Run.",
-        m: () =>
-          (touch ? "Push your left thumb further. " : `${padActive() ? "Press" : "Hold"} ${cap("run")}. `) +
-          "It's slower than you.",
-        done: () => foe.phase === "dead" || foe.phase === "down" || Math.hypot(foe.x - me().x, foe.y - me().y) > 4.5
-      },
-      {
+        // at once, not after a chase: he had to kill it before this showed (Ric, same day)
         id: "heal",
         need: "kit",
         stop: true,
-        skip: () => me().hp > 0.99,
         t: "Stop the bleeding.",
         go: mend,
         m: () =>
@@ -549,68 +751,30 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         end: () => (foe.halt = Math.max(foe.halt, 2.5))
       },
       {
-        id: "chest",
-        t: () => (atChest() ? "Take the crowbar." : "Find the chest."),
-        m: () => (atChest() ? `${picks()} it.` : "It's past the barrels."),
-        late: () => (atChest() ? "It goes in your hand." : "It's at the far end from the ladder, past three barrels."),
-        done: () => !!me().arm && !papers.showing
+        id: "kill",
+        t: "Kill the skeleton.",
+        m: () => `${press("swing", "Swing")}. Keep hitting it until it stays down.`,
+        each: still,
+        done: () => foe.phase === "dead"
       },
       {
         id: "back",
-        t: "Go back up the ladder.",
-        m: () =>
-          foe.phase === "dead"
-            ? `${press("swing", "Swing")} to swing the crowbar.`
-            : `${press("swing", "Swing")} to hit the skeleton. Two hits kill it.`,
-        late: () => `It's at the other end from the chest. ${press("use", "Use")} to interact with it.`,
-        go: () => {
-          // between him and the ladder, if it is still up and he is not looking at it
-          if (foe.phase === "dead") return;
-          const p = me(),
-            s = [X(-3.2), Y(9)];
-          if (!world.sees(foe.x, foe.y, p) && !world.sees(s[0], s[1], p) && Math.hypot(p.x - s[0], p.y - s[1]) > 4)
-            Object.assign(foe, { x: s[0], y: s[1], phase: "walk", think: 0 });
-        },
+        t: "Go up the ladder.",
+        m: () => `It's at the other end from the chest. ${press("use", "Use")} to climb up.`,
         done: () => me().level === 0 && !me().climb
-      },
-      {
-        // last, up in the light, not while it is coming at you (Ric, 2026-12-21)
-        id: "guide",
-        stop: true,
-        t: "Read the Cata Guide.",
-        m: () =>
-          "It's in your backpack. It says what lives down there and what to do about it. Put it away when you're done.",
-        go: () => {
-          papers.open("guide");
-          openAt("walldead");
-        },
-        done: () => !papers.showing
       },
       // asked every frame, in case another fade is still running
       { id: "end", stop: true, t: "", done: () => (busy || cut(toServers), false) }
     ];
     const Guide = self.CatacombsGuide; // held, so the lesson can turn it to a page
     self.CatacombsGuide = (...a) => (T.book = Guide(...a));
-    /* the Guide opens on its cover, then turns to the page */
-    function openAt(k) {
-      const b = T.book;
-      let n = 0;
-      const t = setInterval(() => {
-        if (papers.showing !== "guide" || T.book !== b || n++ > 60) return clearInterval(t);
-        if (b.shut) return void (b.busy || b.open());
-        if (b.busy) return;
-        b.go(k);
-        if (b.busy || n > 12) clearInterval(t);
-      }, 120);
-    }
-
     const el = $("tut");
     const PNOTE = $("pnote").textContent,
       HEAL = STEPS.find(s => s.id === "heal");
     let shown = "";
     const str = v => (typeof v === "function" ? v() : v) || "";
     function words() {
-      const low = T.low && step && ["chest", "back"].includes(step.id), // no freeze: that stretch never stops for him
+      const low = T.low && step && step.id === "kill", // no freeze: that stretch never stops for him
         w = served ? lobby() : !on || state !== "play" || !step ? [] : low ? ["Use your first aid kit.", HEAL.m] : null,
         t = w ? w[0] || "" : str(step.t),
         m = t ? [].concat(str(w ? w[1] : step.late && T.age > 40 ? step.late : step.m)) : [], // somebody who is stuck is told more
@@ -618,6 +782,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       el.classList.toggle("low", served && state !== "play" && !form);
       el.classList.toggle("high", served && form);
       el.classList.toggle("ways", state === "choose"); // over the controller's guide to the map, not on it
+      el.classList.toggle("guide", papers.showing === "guide");
       el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map"].includes(papers.showing)); // off the page he is reading
       const waits = on && !served ? "The tutorial waits while you're in here. The real game doesn't." : PNOTE;
       if ($("pnote").textContent !== waits) $("pnote").textContent = waits;
@@ -625,7 +790,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       el.hidden = !t;
       if (k === shown || !t) return void (shown = t ? shown : "");
       shown = k;
-      el.innerHTML = `<div class="scrap${!served && step.stop ? " stop" : ""}" style="--r:-.5deg"><span class="p"><h2></h2>${"<p></p>".repeat(m.length)}</span></div>`;
+      el.innerHTML = `<div class="scrap" style="--r:-.5deg"><span class="p"><h2></h2>${"<p></p>".repeat(m.length)}</span></div>`;
       el.querySelector("h2").textContent = t;
       el.querySelectorAll("p").forEach((p, i) => keyed(p, m[i]));
       if (self.CatacombsScraps) {
@@ -649,6 +814,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       if (!on || !step) return;
       const p = me();
       HOUSE.home = p.level === 0 ? 1 : 0;
+      $("papers").classList.toggle("day", p.level === 0);
       world.daylight = p.level === 0; // sounds/sound-scene.js: no cave air up here
       T.age += dt;
       p.wind = Math.max(p.wind, 0.25);
@@ -806,7 +972,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       T.step = "servers";
       HOUSE.home = 0;
       world.daylight = false;
-      world.plain = false; // the real game's prompts name things
+      $("papers").classList.remove("day");
+      if (papers.maps) papers.maps(null); // the quarry's own again
       $("tutpage").hidden = true;
       papers.open(null);
       above();
@@ -890,10 +1057,13 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         .concat(p.bag.filter(t => t.what === "cells").slice(0, 1));
       mouse.a = 0.4;
       T.packed = false;
+      if (papers.maps) papers.maps(sheets());
       Object.assign(HOUSE, { x: X0, y: Y0 });
       world.thing.mode = "gone";
       on = true;
       packed = true; // the game's own hint about the pack: the lesson says it
+      const kitchen = fill("cabinet", [{ what: "knife" }], 0); // an easter egg: nothing says it is there (EASTER_EGGS.md)
+      kitchen.shown = kitchen.slots.length; // open the doors and there they are: turning things over is for the cellar
       fill("trash", [{ what: "can" }, null]);
       fill("crate", [null, { what: "cells" }, { what: "candle", left: 1, lit: false }]);
       fill("bucket", [null]);

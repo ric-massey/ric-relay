@@ -743,9 +743,14 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     b.slots.splice(0, 6, { id: 'a', what: 'bone' }, null, { id: 'b', what: 'knife' }, { id: 'c', what: 'can' }, { id: 'd', what: 'bar' }, { id: 'e', what: 'skull' }); p.into = o; p.search = R.slot;
     ok(g.grab(p, 0) === null, 'nothing can be taken before its place is turned over'); const at = []; let n = b.shown; for (let k = 0; k < 120 * 7; k++) { g.tick(1 / 120, [{}, {}]); if (b.shown !== n) { n = b.shown; at.push(((k + 1) / 120).toFixed(1)); } if (k === 150) ok(g.grab(p, 3) === null && g.grab(p, 0) === 'bone', 'and as soon as it is, it can, while the rest are not'); }
     ok(at.join() === '1.0,2.0,3.0,4.0,5.0,6.0', `six places turn up a second apart (${at.join(', ')})`); ok(p.into && !p.search && g.searched.has('x1'), 'and then he is still at it, with nothing more to turn over');
-    ok(g.grab(p, 2) === 'knife' && p.arm === 'knife' && g.grab(p, 4) === 'bar' && p.arm === 'bar' && b.slots[4].what === 'knife', 'a weapon goes on the loop, and the one there goes back in its place');
+    ok(g.grab(p, 2) === 'knife' && p.arm === 'knife' && g.grab(p, 4) === 'bar' && p.arm === 'bar' && b.slots[4] === null && p.bag.some(t => t.what === 'knife'), 'a weapon goes in his hand, and the one there goes into the pack');
+    { const id = w => (p.bag.find(t => t.what === w) || {}).id;
+      ok(g.wield(p, id('knife')) && p.arm === 'knife' && id('bar') && !id('knife'), 'out of the pack into his hand, and the other into the pack');
+      ok(g.wield(p) && !p.arm && id('knife') && id('bar') && !g.wield(p), 'or put away, and his hand is empty'); ok(!g.wield(p, id('bone')) && !p.arm, 'a bone is not a weapon');
+      g.stow(p, 'pistol', { loaded: 3 }); g.wield(p, id('pistol')); ok(p.arm === 'pistol' && p.loaded === 3, 'a gun keeps its rounds in the pack'); g.wield(p); ok(p.bag.find(t => t.what === 'pistol').loaded === 3 && !p.loaded, 'both ways'); p.bag = p.bag.filter(t => t.what !== 'pistol');
+      g.wield(p, id('bar')); }
     while (g.placesIn(p) < R.bagSize) g.stow(p, 'cross', { tag: [] });   // a cross keeps a place of its own (pages are tucked in the notebook since 2026-12-04, and filling the pack with them never ended)
-    ok(g.grab(p, 5) === null && b.slots[5].what === 'skull', 'with the pack full it stays where it is'); g.leaveOff(p); ok(g.grab(p, 3) === null, 'and nothing once he has left it');
+    ok(g.grab(p, 5) === null && b.slots[5].what === 'skull', 'with the pack full it stays where it is'); { const o3 = { id: 'x3', x: p.x + .5, y: p.y, search: 'chest' }, b3 = g.box(o3); b3.slots.splice(0, 9, { id: 'z', what: 'crowbar' }); b3.shown = 1; p.into = o3; ok(g.grab(p, 0) === 'crowbar' && p.arm === 'crowbar' && b3.slots[0].what === 'bar', 'and with no room for it, the weapon he had is left in the place'); p.into = o; } g.leaveOff(p); ok(g.grab(p, 3) === null, 'and nothing once he has left it');
     q.into = o; ok(g.grab(q, 5) === 'skull' && g.grab(q, 5) === null, 'somebody else can take what was left, once');
     const o2 = { id: 'x2', x: p.x + .5, y: p.y, search: 'chest' }; p.into = o2; p.search = R.slot; p.lamp = false; for (let k = 0; k < 120 * 3; k++) g.tick(1 / 120, [{}, {}]); ok(g.box(o2).shown === 1, 'in the dark each takes two');
     p.hp = 1; g.hurt(p, .1, 0); ok(!p.into, 'and being hit ends it'); }

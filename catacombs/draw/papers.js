@@ -529,6 +529,7 @@
         for (let n = 0; n < 40; n++) r(6 + ((hash(n, 1) * 26) | 0), 6 + ((hash(n, 2) * 26) | 0), 2, 1, "#6b4a2a");
         for (let k = 0; k < 24; k++) r(6 + k, 30 - k, 1, 1, "#9a1f16");
       }),
+    slip: () => pics.page(), // a folded note, where one turns up in a search (the tutorial's cabinet)
     rednote: () =>
       art(40, 40, ({ r, solid, box }) => {
         solid(box(3, 3, 34, 34, 1), PAPER, "#4a3c26", 0.05);
@@ -783,6 +784,7 @@
       y = Math.min(el.clientHeight - m, Math.max(m - PH * z, y));
     }
     function spot(p) {
+      if (ownMaps) return toSheet(ownMaps[0], p.x, p.y);
       return onSheet(p.x * world.scale, p.y * world.scale);
     }
     const P = new Map();
@@ -935,14 +937,14 @@
       }
       /* the King's Crown: Garnier pencilled the Innocents' wall on his map (Ric, 2026-12-03: "it's impossible to
          figure out where the ossuary is"; the whole sheet is the ossuary, so "the wall of the Innocents" alone named nowhere) */
-      const wall = hooks.crownWall && hooks.crownWall();
+      const wall = !ownMaps && hooks.crownWall && hooks.crownWall();
       inn.hidden = !wall;
       if (wall) {
         const [a, b] = spot({ x: wall[0], y: wall[1] });
         inn.style.left = a + "px";
         inn.style.top = b + "px";
       }
-      const on = !world.offMap(p);
+      const on = !world.offMap(p) && !(ownMaps && p.level);
       mark.style.display = on ? "" : "none";
       off.textContent = p.level ? "Your location is not on the map anymore." : on ? "" : "You're off the map.";
       off.classList.toggle("gone", !on);
@@ -960,8 +962,9 @@
        and zoomed as it is: the tunnels in ink (the shafts' rings, up red and down blue, and the names are the page's: `marks`), and on floor 2 the
        inspectors' passages with the streets they run under. Never where you are. On floor 3, the gravediggers' map,
        once put together, lies over it to be lined up (crown.js), and once lined up, its crossing is marked in red. */
-    const FLOORS = root.CATACOMBS_FLOORS || [],
-      low = $(".pp-low"),
+    let FLOORS = root.CATACOMBS_FLOORS || [],
+      ownMaps = null; // the tutorial's two sheets instead of the quarry's four (`maps`)
+    const low = $(".pp-low"),
       face = $(".pp-face"),
       lay2 = $(".pp-lay"),
       stack = $(".pp-stack"),
@@ -982,9 +985,18 @@
        maps in the game not when spawning just in the game. design wise"): the same ink on the same paper, from map/floors.js,
        put on the folding panels so it still unfolds. Its box is the survey sheet's, so everything on the sheet lies where it
        did. Choosing where to go in keeps the 1859 survey. */
-    const F0 = FLOORS.find(q => q.L === 0);
+    const F0 = FLOORS.find(q => q.L === 0),
+      last = () => (ownMaps ? ownMaps.length - 1 : 3);
+    /* The tutorial's house and cellar (page/tutorial.js; Ric, 2026-12-22: "it should be a map of the house and the secound
+       floor"): sheets shaped as map/floors.js has them, each with its own picture (`src`) and names. null puts the quarry's back. */
+    function maps(list) {
+      ownMaps = list;
+      FLOORS = list || root.CATACOMBS_FLOORS || [];
+      map.classList.toggle("own", !!ownMaps);
+      if (ownMaps) map.style.setProperty("--own", `url(${ownMaps[0].src})`);
+    }
     function inkFace(on) {
-      face.src = on && F0 ? "map/floor-1.png" : "map/sheet.jpg";
+      face.src = ownMaps ? ownMaps[0].src : on && F0 ? "map/floor-1.png" : "map/sheet.jpg";
       map.classList.toggle("inked", !!(on && F0));
     }
     /* The lower floors' rings and the street names on floors 1 and 2 are drawn here, not baked into the pictures
@@ -1006,7 +1018,7 @@
       const name = t =>
         `<g class="pp-name" transform="translate(${t.x} ${t.y}) rotate(${t.a})"><g class="pp-ring-k"><text text-anchor="middle" dy=".33em">${esc(t.n)}</text></g></g>`;
       /* a div holds the svg because an svg element does not take .hidden (2026-12-14: the rings never showed) */
-      lowRings.innerHTML = `<svg viewBox="0 0 1290 930" role="img" aria-label="Street names, and the ways up and down: red up, blue down">${(NAMES[F.L] || []).map(name).join("") + (F.ups || []).map(p => ring(p, true)).join("") + (F.downs || []).map(p => ring(p, false)).join("")}</svg>`;
+      lowRings.innerHTML = `<svg viewBox="0 0 1290 930" role="img" aria-label="Street names, and the ways up and down: red up, blue down">${(F.names || NAMES[F.L] || []).map(name).join("") + (F.ups || []).map(p => ring(p, true)).join("") + (F.downs || []).map(p => ring(p, false)).join("")}</svg>`;
     }
     function showFloor(n, quiet) {
       floor = n;
@@ -1014,22 +1026,23 @@
       if (!F) floor = 0;
       stack.hidden = open === "choose" || !FLOORS.length;
       turnBack.hidden = stack.hidden || floor === 0;
-      turnNext.hidden = stack.hidden || floor === 3;
+      turnNext.hidden = stack.hidden || floor === last();
       /* the four floors are four sheets folded together: the ones still to come stick out on the right, the ones gone through on the left */
       Array.from(stack.children || []).forEach((s, k) => {
         const before = k < floor,
           d = before ? floor - k : k - floor + 1;
         s.className = before ? "l" : "r";
         s.style.setProperty("--d", d);
+        s.hidden = k >= last();
       });
       low.hidden = !floor;
-      downsMap.hidden = !!floor;
+      downsMap.hidden = !!floor || !!ownMaps;
       marks(F && (floor || map.classList.contains("inked")) ? F : null);
       rise.style.visibility = floor ? "hidden" : "";
       $(".pp-ways").style.visibility = floor ? "hidden" : "";
       if (floor) {
         map.classList.add("flat");
-        low.src = `map/floor-${floor + 1}.png`;
+        low.src = ownMaps ? F.src : `map/floor-${floor + 1}.png`;
         low.alt = `Floor ${floor + 1} map`;
       }
       layBuild();
@@ -1042,7 +1055,7 @@
        on the left half back. Only a tap: a drag still moves the map, two fingers still zoom, and the pencil still draws. */
     function turn(by) {
       const n = floor + by;
-      if (open !== "map" || !FLOORS.length || n < 0 || n > 3) return false;
+      if (open !== "map" || !FLOORS.length || n < 0 || n > last()) return false;
       showFloor(n, true);
       if (hooks.sound) hooks.sound("page-turn");
       paper.classList.remove("next", "back");
@@ -1094,7 +1107,7 @@
       }
       const s = side(e),
         n = floor + s;
-      hold.style.cursor = FLOORS.length && n >= 0 && n <= 3 ? (s > 0 ? "e-resize" : "w-resize") : "";
+      hold.style.cursor = FLOORS.length && n >= 0 && n <= last() ? (s > 0 ? "e-resize" : "w-resize") : "";
     });
     /* the gravediggers' map over floor 3: dragged, turned a quarter at a time, settling when it lies on the real ground */
     let gl = null;
@@ -1529,7 +1542,9 @@
     function openMenu(t, b) {
       const paper = tucked().includes(t.what),
         opts = [];
-      if (paper || USE[t.what]) opts.push(["use", paper ? "Read" : "Use"]);
+      const arm = world.RULES && world.RULES.arms && world.RULES.arms[t.what];
+      if (paper || arm || USE[t.what])
+        opts.push(["use", paper ? "Read" : t.id === "arm" ? "Put in pack" : arm ? "Hold" : "Use"]);
       // the Crown's papers are the team's and stay in the notebook: no Drop (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes")
       if (!((world.RULES && world.RULES.fixed) || []).includes(t.what)) {
         opts.push(["drop", "Drop"]);
@@ -3020,6 +3035,8 @@
       scribble,
       floor: n => showFloor(n),
       turn,
+      maps,
+      readAt: id => void (goto = id), // the notebook opens at this paper the next time it is opened (the tutorial's note)
       moveMap,
       unfoldAt: t => {
         if (t >= UNF) return flat();

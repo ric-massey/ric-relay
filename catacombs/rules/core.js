@@ -967,8 +967,33 @@
       events.push({ type: "patched", who: p.id, give, left: kit.left });
       return give;
     }
+    /* The weapon in his hand goes into his pack when he takes up another (Ric, 2026-12-22: "you cant put the knife in your
+       backpack and put the crowbar in your hand for some reason it puts the knife back into the chest"), a place each, a
+       gun with its rounds in it. Only with no room for it is it left behind, as it always was. True if his hand is free. */
+    const asThing = p => fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {});
+    function sheathe(p) {
+      if (!p.arm) return true;
+      if (!room(p, p.arm)) return false;
+      pack(p, asThing(p));
+      p.arm = null;
+      p.loaded = p.load = p.swing = 0;
+      return true;
+    }
+    /* A weapon out of the pack into his hand, and the one there into its place; no `id`, and his own is put away. */
+    function wield(p, id) {
+      if (p.out || p.dead || p.climb) return false;
+      if (id == null) return !!p.arm && sheathe(p);
+      const k = p.bag.findIndex(t => t.id === id);
+      if (k < 0 || !RULES.arms[p.bag[k].what]) return false;
+      const t = p.bag.splice(k, 1)[0];
+      sheathe(p);
+      p.arm = t.what;
+      p.loaded = t.loaded || 0;
+      p.load = p.swing = 0;
+      return true;
+    }
     /* A swap with somebody living (a cataphile): one `want` out of the pack for `give`, a weapon onto the loop (the one
-       there is put down) or a thing into the pack. Nothing changes hands if he has none to spare or there is no room. */
+       there goes into the pack, or down if it is full) or a thing into the pack. Nothing changes hands if he has none to spare or there is no room. */
     function trade(p, want, give) {
       const k = p.bag.findIndex(t => t.what === want && t.id !== p.use && t.id !== p.swapFor);
       if (k < 0) return false;
@@ -978,7 +1003,7 @@
         return false;
       }
       if (RULES.arms[give]) {
-        if (p.arm) drop(p);
+        if (!sheathe(p)) drop(p);
         p.arm = give;
         p.loaded = 0;
         p.swing = 0;
@@ -2691,7 +2716,7 @@
         events.push({ type: "took", who: p.id, what: o.what });
         return;
       }
-      if (p.arm) drop(p);
+      if (!sheathe(p)) drop(p);
       p.arm = o.what;
       p.loaded = (o.thing && o.thing.loaded) || 0;
       p.swing = 0;
@@ -2828,14 +2853,14 @@
       p.search = 0;
       p.into = null;
     }
-    /* Take what is in one of the places he has turned over: into the pack, or a weapon onto its loop (and the one that
-       was on it into that place). Gives what he took, or null. */
+    /* Take what is in one of the places he has turned over: into the pack, or a weapon into his hand (and the one that
+       was there into the pack, or into that place if the pack is full). Gives what he took, or null. */
     function grab(p, k) {
       const b = p.into && !p.dead && !p.out ? box(p.into) : null;
       if (!b || !(k >= 0 && k < b.shown) || !b.slots[k]) return null;
       const t = b.slots[k];
       if (RULES.arms[t.what]) {
-        b.slots[k] = p.arm ? fresh(p.arm, RULES.arms[p.arm].gun ? { loaded: p.loaded } : {}) : null;
+        b.slots[k] = sheathe(p) ? null : asThing(p);
         p.arm = t.what;
         p.loaded = t.loaded || 0;
         p.swing = 0;
@@ -3542,6 +3567,7 @@
       patch,
       stow,
       putDown,
+      wield,
       chalk,
       marks,
       MARKS,

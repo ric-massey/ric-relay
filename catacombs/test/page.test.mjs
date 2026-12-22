@@ -59,23 +59,36 @@ function page(realScreens = false, opt = {}) {
   ok(g.G.state === 'play' && T.step === 'intro' && !p.out && p.level === 0, 'the Tutorial button starts in the house, on the page that says what the game is');
   T.press[0](); g.run(.2); ok(T.step === 'pack', 'Start, and the first thing is the backpack');
   const shutDoor = () => w.levels[0].dist(X + 6.5, Y + 3.5) < 0;
-  to(5.8, 3.5); ok(shutDoor() && g.$('say').textContent === 'Press E to interact', 'the way to the cellar is behind a shut door'); g.key('KeyE'); g.run(.1); ok(shutDoor() && /locked/.test(g.$('say').textContent), 'and it is locked without the key');
-  to(10.9, .3); g.key('KeyE'); g.run(.1); ok(T.packed && put('slip') && put('doorkey') && T.step === 'look', 'the backpack is in another room, with the key and the note in it');
-  { const t = w.time; g.run(1); ok(w.time === t, 'it freezes until the pack is opened'); }
-  g.papers.open('pack'); g.run(.1); ok(T.step === 'inside', 'and says what is in it'); g.papers.open(null); g.run(.1); ok(T.step === 'door', 'shutting it goes on');
+  to(5.8, 3.5); ok(shutDoor() && g.$('say').textContent === 'E: open the door', 'the way to the cellar is behind a shut door'); g.key('KeyE'); g.run(.1); ok(shutDoor() && /locked/.test(g.$('say').textContent), 'and it is locked without the key');
+  to(10.9, .3); g.key('KeyE'); g.run(.1); ok(T.packed && put('doorkey') && /skeleton/.test(put('slip').text) && T.step === 'see-map', 'the backpack is in another room, with the key and the note in it, and then he is shown what is in it');
+  for (const [w2, id] of [['map', 'see-map'], ['draw', 'see-draw']]) { ok(T.step === id, `the ${w2} is asked for`); g.papers.open('pack'); g.run(.1); ok(T.step === id, 'opening the pack is not enough'); g.papers.open(w2); g.run(.1); g.papers.open(null); g.run(.1); }
+  for (const what of ['kit', 'cells', 'chalk']) { ok(T.step === 'see-' + what, `then the ${what}`); T.asked = null; g.run(.1); }
+  ok(T.step === 'see-notes', 'then the notebook, with the note'); g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1);
+  ok(T.step === 'guide' && !g.papers.showing, 'the Guide is asked for and never opens by itself'); g.papers.open('guide'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'guide', 'and only the skeletons\' page will do');
+  T.book = { showing: 'walldead' }; g.papers.open('guide'); T.book = { showing: 'walldead' }; g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'door', 'read, and on to the cellar door');
+  to(3.4, -4.4); g.run(3); ok(g.$('say').textContent === 'E: open the cabinet', 'the kitchen cabinet says what it is'); g.key('KeyE'); g.run(.2); w.grab(p, 0); g.run(.1); g.papers.open(null); g.run(.1);
+  ok(p.arm === 'knife' && T.step === 'door' && !/\b(t|m|late): [^\n]*knife/i.test(pageText()), 'the knife in it is found, never pointed out');
   ok(!w.putDown(p, put('doorkey').id), 'the key cannot be dropped');
   to(5.8, 3.5); g.key('KeyE'); g.run(.1); ok(!shutDoor() && !put('doorkey') && T.step === 'hatch', 'the key opens the door');
   to(7.6, 3.5); g.key('KeyE'); g.run(6); ok(p.level === 1 && T.step === 'light', 'the hatch goes down to the cellar');
   p.lamp = true; g.run(.2); ok(T.step === 'chalk', 'the light, then chalk'); w.marks.push({ level: 1, x: X + 7, y: Y + 3, a: 0, t: 0 }); g.run(.1); ok(T.step === 'marked', 'the mark is spoken of by itself'); g.run(4.2); ok(T.step === 'search', 'then searching');
   to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb && p.level === 1, 'the ladder is shut till the chest has been opened');
   to(3, 1); { const c = p.charge; g.run(40); ok(p.charge === c, 'the light stays good till he searches something'); g.papers.open('search'); g.run(.1); g.papers.open(null); g.run(15); ok(p.charge === c, 'and for a while after'); } g.run(16); ok(T.step === 'cells' && p.charge <= 0, 'and is dead thirty seconds after'); to(7.6, 3.5); g.key('KeyE'); ok(!p.climb, 'nobody starts a climb while it is frozen'); to(3, 1);
-  p.charge = 1; g.run(1.2); ok(T.foe && w.mobs.state.bones.includes(T.foe), 'new batteries, and a skeleton is standing there'); g.run(1.5); ok(T.step === 'hit' && !g.papers.showing, 'nothing opens over it');
-  g.run(2); ok(T.step === 'run' && p.hp < 1, "it is the rules' own skeleton, and it hits him");
-  g.run(60); ok(!p.dead && p.hp > .1, 'standing still for a minute does not kill him');
-  to(-5, 8.9); to(5, 8.9); g.run(.3); if (T.step === 'run') { Object.assign(T.foe, { x: X - 5, y: Y + 5 }); g.run(.2); } ok(T.step === 'heal', 'away from it, he is told he is bleeding');
-  p.hp = 1; p.bleed = 0; g.run(.2); ok(T.step === 'chest', 'healed, he looks for the chest'); p.arm = 'crowbar'; g.run(.2); ok(T.step === 'back', 'the crowbar, then back');
-  to(7.6, 3.5); g.key('KeyE'); g.run(8); ok(p.level === 0 && T.step === 'guide' && g.papers.showing === 'guide', 'back up, the Guide opens at the skeleton'); g.papers.open(null); g.run(.2); g.run(1.5);
-  ok(T.step === 'servers' || went.join() === '/catacombs/', 'then on to the practice server, or to the title where no server can be joined'); }
+  to(5.6, 5); p.charge = 1; g.run(1.2); ok(T.step === 'chest' && !T.foe, 'new batteries, then the chest, and no skeleton yet'); to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb, 'the ladder is still shut');
+  to(-9.6, 5); w.stow(p, 'crowbar'); w.wield(p, put('crowbar').id); g.run(.2); ok(T.step === 'swing' && put('knife') && !T.foe, 'the crowbar, with the knife gone into the pack, and he is shown how to swing it');
+  g.key('Space'); g.run(2); ok(T.step === 'leave' && !T.foe, 'then the ladder'); p.lamp = true; to(-5, 8.9); p.look = p.body = 0; g.run(6); ok(T.foe, 'and on the way it is there');
+  for (let k = 0; k < 60 && T.step === 'hit'; k++) g.run(1); ok(T.step === 'heal' && p.hp < 1 && T.foe.phase !== 'dead', `it hits him, and he is told at once, with it still up (${T.step})`);
+  p.hp = 1; p.bleed = 0; g.run(.2); ok(T.step === 'kill', 'healed, he has it to kill'); to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb, 'and cannot leave till he has');
+  { const hits = p.boned; g.papers.open('search'); g.run(20); ok(p.boned === hits && g.papers.showing === 'search', 'it never hits him while he has something open'); g.papers.open(null); }
+  g.run(60); ok(!p.dead && p.hp > .1 && w.mobs.state.bones.includes(T.foe), 'standing still for a minute does not kill him, and it is never lost');
+  T.foe.phase = 'dead'; g.run(.2); ok(T.step === 'back', 'dead, and he may go');
+  to(7.6, 3.5); g.key('KeyE'); g.run(8); ok(p.level === 0 && g.papers.showing !== 'guide', 'back up, and no Guide opens'); g.run(1.5);
+  ok(T.step === 'servers' || went[0] === '/catacombs/', `then on to the practice server, or to the title where no server can be joined (${T.step}, ${p.level}, ${went})`); }
+{ const g = page(false, { location: { search: '?test=cellar', pathname: '/catacombs/', replace() {}, reload() {} } }), w = g.G.world, T = g.G.tutorial, p = w.me; g.run(.5);
+  Object.assign(p, { x: 680 + 3, y: 628 + 1, lamp: true, charge: 1 }); p.arm = 'crowbar'; T.go('there'); g.run(1.3); ok(T.step === 'hit', 'the skeleton is up');
+  const swings = s => { for (let t = 0; t < s && T.step === 'hit'; t += .1) { const f = T.foe, a = Math.atan2(f.y - p.y, f.x - p.x); if (Math.hypot(f.x - p.x, f.y - p.y) > .7) Object.assign(p, { x: f.x - Math.cos(a) * .65, y: f.y - Math.sin(a) * .65 }); p.look = p.body = a; w.swing(p); g.run(.1); } };
+  swings(30); ok(T.step !== 'hit' && p.hp < 1 && T.foe.phase !== 'dead', `swinging without a stop, he is still hit once (${T.step}, ${p.hp})`);
+  ok(T.foe.hp > .1 && T.foe.hp < .2, `and only the blow that put it down has counted (${T.foe.hp})`); }
 { const g = page(), w = g.G.world, tick = w.tick; ok(w.tick === tick && !g.G.tutorial.step && !w.daylight, 'a page that never presses Tutorial has none of it');
   const src = flat(pageText()); ok(src.includes('if (begun || (net && net.role)) return;') && src.includes('$("ttut").hidden = !!(net && net.role);'), 'it cannot start in a server, and is not offered there'); }
 

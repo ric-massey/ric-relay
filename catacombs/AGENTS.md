@@ -271,6 +271,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 ## Weapons (`test/weapons.test.mjs`)
 
 Every swung weapon does the same damage a second: change harm and its wind-up and rest go with it.
+**Taking up a weapon puts the one in his hand in the pack** (`sheathe`; Ric, 2026-12-22), never back in the chest, unless the
+pack is full. Hold and Put in pack are in the pack's list (`wield`).
 Guns fire down `aim`, the same line `fire` uses: **never add spread or dice to a shot.** Pistol only in
 floor 4's chests, rifle only off a hooded man, revolver only from the roulette table.
 
@@ -392,7 +394,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   it beside the open pack; closing papers goes back to the pack (`body.reading`, `backTo`). Two open items at most.
 - **The Cata Guide's monsters** (`draw/guide.js`, mockup `docs/mockups/catacombs/guide.html` runs the same file; Ric,
   2026-12-09: "only the ones that are active"): a page for every line of `GUIDE` whose monster is not `off: true`; never a
-  second list of who is switched off. Its photographs are `Painter`'s figures, never redrawn. In the pack since 2026-12-10, a
+  second list of who is switched off. The wall dead's page is called **Skeletons** (Ric, 2026-12-22, who did not like "The wall dead"). Its photographs are `Painter`'s figures, never redrawn. In the pack since 2026-12-10, a
   fourth book in the sleeve, spine out, right of the sketchbook, sliding out on a hover (`papers.js`, `open === "guide"`); its notes are the page's own, never acted. Every date in its
   accounts is real, and the red one's page never says he can be hurt (Ric, 2026-12-10).
 - The pack is drawn as a pack (loops, floor, sleeve, side pocket for the flashlight, strap for the
@@ -458,6 +460,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Floor music is intermittent, never tied to an area**; streamed via native Audio, never the Web
   Audio decode cache. Title music is S186. **Exit music is undecided.** The final hall: one bell, then
   silence, music on leaving.
+- **The pack opens and shuts on leather and cloth, never a zip** (2026-12-22, Ric: "i still get the grunt from getting hit"):
+  a quick zip glides in pitch like a man's grunt.
 - **No sound starts or stops dead** (2026-12-10, crackling on headphones): stop voices through `remove`, never
   `source.stop()` or `audio.pause()` directly; `remove(v, true)` only for mute, a hidden tab and the scripted silences.
   Music goes out over `MUSIC_FADE`. No voice past full scale; keep the limiter and soft clipper on the output.

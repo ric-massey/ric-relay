@@ -404,6 +404,9 @@
   // the recordings as the build made them, before a generated take replaces a weak one (body-fall, punch, swing, grit, hurt)
   const RECORDED = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, v.slice()]));
   Object.assign(FILES, GENERATED);
+  /* The pack opens and shuts on leather and cloth, not a zip (Ric, 2026-12-22: "i still get the grunt from getting hit as a
+     sound"): one quick zip, generated or recorded, glides in pitch the way a man's grunt does. Both are S185, already here. */
+  Object.assign(FILES, { "pack-open": ["cloth-4.wav"], "pack-close": ["cloth-3.wav"] });
   for (const name of Object.keys(FILES)) if (!CUES[name]) CUES[name] = { far: 12, gain: 0.45 };
   const configure = (names, config) =>
     names.split(" ").forEach(name => Object.assign(CUES[name] || (CUES[name] = {}), config));
@@ -1469,7 +1472,7 @@
         play(FILES["crown-clink"] ? "crown-clink" : "item-metal", null, null, null, 0.5);
       if (e.type === "searching")
         play(
-          ["chest", "crate"].includes(e.what)
+          ["chest", "crate", "cabinet"].includes(e.what)
             ? "search-wood"
             : ["barrel", "bucket", "cart", "ankou"].includes(e.what)
               ? "search-metal"

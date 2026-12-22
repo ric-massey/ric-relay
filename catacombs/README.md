@@ -502,8 +502,10 @@ Dead bodies skeletons on the floor. So you can find weapons. And they need to be
   E on a body, a skeleton, a bag, a chest, a crate, or one of the containers below opens it beside the pack (`search` in `papers.js`). It has 3 to 6
   places (`RULES.slots`); each takes a second to turn over, two in the dark, one at a time (`rummage`), and fills as it
   does. What turns up is taken into the pack with a click (Enter, by the keyboard); it was dragged in until 2026-12-04, when
-  Ric took dragging out of the pack both ways: "This mechanic has been finicky". A weapon goes on the loop and the one
-  there goes back in its place; with the pack full it stays. Walking off, E, Esc or being hit ends it, and what was
+  Ric took dragging out of the pack both ways: "This mechanic has been finicky". A weapon goes in his hand and the one
+  there into the pack (Ric, 2026-12-22, who took its going back in the chest for a bug); with the pack full it is left in the
+  place, and anything else stays where it is. In the pack a weapon has **Hold**, and the one in his hand **Put in pack**
+  (`wield` and `sheathe` in core.js); a gun keeps its rounds. Walking off, E, Esc or being hit ends it, and what was
   turned over stays so, for anybody; what is left in it can be taken later, by anybody. It is heard 5 m off while he is
   turning things over, and the world goes on. **Weapons are only in these, and as seldom as before**: a body 16%, a
   skeleton 7%, a chest 22%, a crate 13%, a bag 18% (`RULES.luck`, chosen). The rest is in `RULES.stuff` (chosen too):

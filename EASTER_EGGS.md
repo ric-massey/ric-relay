@@ -42,6 +42,9 @@ button or keyboard escape hatch. Visitors who prefer reduced motion get the colo
 static distortion treatment without the movement (the SVG ripples are taken out
 for them, since 2026-10-29 — before that they kept moving).
 
+**The kitchen knife.** In Catacombs' tutorial the kitchen cabinet opens, and there is a knife in it. Nothing in the lesson
+says so (Ric, 2026-12-22: "the knife is an easter egg").
+
 **The crown on the T.** Signed in with a King's Crown won in Catacombs, the terminal's wordmark has Ric's ornate crown
 hung at an angle off the left arm of the T. Click it and it hops off, spins away and falls off the bottom of the screen. It
 stays gone until the page is reloaded (Ric, 2026-12-11). Only an account that has won the crown sees it

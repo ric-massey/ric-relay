@@ -302,7 +302,7 @@ Ric: "tbh if you could change the souldns that arent generated too that woukd be
 | `operator-hum-1.wav` | 8 s loop | A low electrical transformer hum in a large underground room, a steady buzz |
 | `operator-run-1` to `-4.wav` | 3.0 s | Work boots running on concrete, fast and heavy, 6 steps (the footstep candidate of 2026-12-04, cut into steps) |
 | `operator-steps-1` to `-4.wav` | 4.0 s | Work boots walking on a concrete floor, steady, 5 steps (the footstep candidate of 2026-12-04, cut into steps) |
-| `pack-close-1.wav` | | `pack-open` played backwards |
+| `pack-close-1.wav` | | `pack-open` played backwards (neither plays since 2026-12-22: they sounded like a grunt; the pack uses S185's `cloth-4.wav` and `cloth-3.wav`) |
 | `pack-open-1.wav` | 1 s | A zipper on a canvas backpack pulled open in one quick pull, close, dry |
 | `page-turn-1` to `-3.wav` | 6 s | Eight separate page turns of an old paper notebook, a pause between each, close, dry |
 | `paper-fold-1` to `-4.wav` | 3 s | Four quick separate folds of a sheet of stiff paper, pauses between, close, dry |
