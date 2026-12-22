@@ -2199,7 +2199,8 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
   its second key, and inside the pack Tab still goes from thing to thing. The E prompts, "Press B" and "Press Q" name
   whatever key is bound now (`kn`, `withKey`), so "E: look at the wall" reads the same until somebody moves Use. Since
   2026-12-21 the key is drawn in a small box like one off a keyboard (Ric: "put a small box over the letter that you press"):
-  `prompt1` and `keyed` in `page/world.js`; the prompts are still written with "E: " in front.
+  `prompt1` and `keyed` in `page/world.js`; the prompts are still written with "E: " in front. Any other line
+  that names a key writes it `[[Q]]`, and `say` draws it the same way (2026-12-22: the backpack hint and the chalk's).
 - **Turn with the mouse, or the keys.** The mouse is the default and stays it. **Turn with the keys** is for a laptop
   with no mouse (Ric, 2026-12-02: "space or the up arrow to go forward and the arrows to turn"): Left and Right turn
   him at 2.6 rad/s, under the rules' own 3.5, and Forward walks the way he faces (`kA` in `frame` and `input`). **The
