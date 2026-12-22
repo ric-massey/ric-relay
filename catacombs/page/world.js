@@ -106,7 +106,7 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   sound: name => Sounds.play(name),
   opened: what => {
     /* the chalk hint names the key Chalk is bound to (the bindings rule), or says "tap Chalk" on a phone (page.css .pp-tap) */
-    const ck = document.querySelector(".pp-marks .pp-key b");
+    const ck = document.querySelector(".pp-marks .pp-key kbd");
     if (ck) ck.textContent = padActive() ? padName("chalk") || "—" : kn("chalk");
     if (["map", "notes", "draw", "guide"].includes(what)) screens.limit(1);
     if (what && screens.showing === "reading") {
@@ -192,8 +192,8 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
     act("setMark", [m]),
     say(
       touch
-        ? `Chalk: ${MARK[m]}. Tap Chalk facing a wall or the floor.`
-        : `Chalk: ${MARK[m]}. Press ${kn("chalk")} facing a wall or the floor.`,
+        ? `Chalk: ${MARK[m]}. Tap [[Chalk]] facing a wall or the floor.`
+        : `Chalk: ${MARK[m]}. Press [[${(padActive() && padName("chalk")) || kn("chalk")}]] facing a wall or the floor.`,
       4
     )
   ),
@@ -619,7 +619,7 @@ const prompt1 = line => {
 };
 const say = (s, n = 4) => {
   prompted = null;
-  $("say").textContent = s;
+  keyed($("say"), s); // [[Q]] as a key here too (Ric, 2026-12-22)
   $("say").classList.add("on");
   sayT = n;
 };

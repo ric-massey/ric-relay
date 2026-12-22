@@ -617,8 +617,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       },
       {
         id: "chalk",
-        t: "Mark the wall with chalk.",
-        m: () => `Face a wall. ${press("chalk", "Chalk")}`,
+        t: "Leave a chalk mark.",
+        m: () => `${press("chalk", "Chalk")} to chalk the floor or a wall.`,
         done: () => world.marks.length > T.marks,
         go: () => (T.marks = world.marks.length)
       },
@@ -801,15 +801,11 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       }
       foot();
     }
-    /* where the words end, for what starts under them: the practice server's pages and the game's own line (page.css) */
+    /* where the words end, for the practice server's pages, which start under them (page.css) */
     function foot() {
       if (el.hidden || !el.getBoundingClientRect || !document.documentElement) return;
-      const b = el.getBoundingClientRect(),
-        S = document.documentElement.style;
-      S.setProperty("--tut-foot", Math.round(b.bottom) + "px");
-      S.setProperty("--tut-left", Math.round(b.left) + "px");
+      document.documentElement.style.setProperty("--tut-foot", Math.round(el.getBoundingClientRect().bottom) + "px");
     }
-    document.body.classList.add("lesson");
     addEventListener("resize", foot);
 
     function next(k) {

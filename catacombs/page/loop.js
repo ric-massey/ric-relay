@@ -485,7 +485,11 @@ function frame(now) {
     const controller = padActive(),
       packButton = controller ? padName("pack") : ctl.keys.pack.some(Boolean) && kn("pack");
     const hint =
-      controller && packButton ? "Press " + packButton : touch ? "Tap Pack" : packButton && "Press " + packButton;
+      controller && packButton
+        ? `Press [[${packButton}]]`
+        : touch
+          ? "Tap [[Pack]]"
+          : packButton && `Press [[${packButton}]]`;
     if (hint) {
       packAsk++;
       say(`${hint} to open your backpack. Your map, notebook and first aid kit are in it.`, 6);

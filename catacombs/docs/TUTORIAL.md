@@ -20,8 +20,8 @@ room to improve". On 2026-12-22: "Let's make it ready for main", and `cattutoria
 - **Never in a real server**: it stops the world, which one page may not do to the others. The one at the end is made up.
 - **Settings, controls and the notebook are his own**, so a key changed in the lesson stays changed. Nothing else is kept.
 - **Every instruction is top left**, whatever is open (Ric, 2026-12-22: "all the instructions need to be top left"), the
-  practice server's pages included. The game's own line (E: open the cabinet, "It's locked") sits under them for the lesson
-  (`body.lesson #say`), though the real game has it at the foot. A page with something there makes room (`--tut-foot`).
+  practice server's pages included. The game's own line (E: open the cabinet, "It's locked") stays at the foot,
+  as in the real game (Ric, same day, after it was moved up too: "It's suppose to be a simulation of the real game"). A page with something there makes room (`--tut-foot`).
 - **Somebody 40 seconds into a step is told where to go** (`late` in a step).
 - Test links: `?test=tutorial` starts in the bedroom, `?test=cellar` at the foot of the ladder, `?test=servers` at the
   practice server.
@@ -71,7 +71,7 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | 3c | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
 | 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
-| 6 | Cellar, black | Turn on the flashlight. Mark a wall with chalk. Then, by itself, what the mark is for. | no |
+| 6 | Cellar, black | Turn on the flashlight. Press the key to chalk the floor or a wall, wherever he stands (Ric, 2026-12-22). Then, by itself, what the mark is for. | no |
 | 7 | Cellar, a loop of passage | Rubbish and a crate to search. About 30 s after the first thing he searches (or 90 s if he searches nothing), the light fades and dies. | no |
 | 8 | Same place | Change the batteries. | **yes**, until you start the change |
 | 9 | Past the barrels | The chest, with a crowbar in it. It shuts itself when the crowbar is taken. | no |

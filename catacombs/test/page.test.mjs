@@ -53,12 +53,15 @@ function page(realScreens = false, opt = {}) {
   g.papers.open('map'); const m = g.draws(); g.papers.open(null); g.run(.05);
   ok(g.draws() > m, 'putting the map away also resumes drawing'); }
 
+/* every line that names a key marks it to be drawn as one (Ric, 2026-12-22: "the box around the button") */
+{ const src = ['loop', 'world'].map(n => readFileSync(new URL(`../page/${n}.js`, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''); ok(!/(Press|Tap|Hold) (\$\{|Pack\b|Chalk\b)|"Press " \+/.test(src) && /Press \[\[/.test(src), "the game's own lines box the key they name"); }
+
 /* ---- the tutorial (page/tutorial.js, docs/TUTORIAL.md): start to end on the game's own rules, never in a server ---- */
 { const went = [], g = page(false, { location: { search: '', pathname: '/catacombs/', replace: u => went.push(u), reload: () => went.push('reload') } }), w = g.G.world, T = g.G.tutorial, X = 680, Y = 628;
   g.$('ttut').onclick(); g.run(1.5); const p = w.me, to = (x, y, l = p.level) => { Object.assign(p, { x: X + x, y: Y + y, level: l, vx: 0, vy: 0 }); g.run(.2); }, put = what => p.bag.find(t => t.what === what);
   ok(g.G.state === 'play' && T.step === 'intro' && !p.out && p.level === 0, 'the Tutorial button starts in the house, on the page that says what the game is');
   { const css = readFileSync(new URL('../page/page.css', import.meta.url), 'utf8'), low = [...css.matchAll(/([^{}]*#tut\b[^{}]*)\{([^{}]*)\}/g)].filter(([, sel, b]) => sel.split(',').some(q => /#tut[.\w:()-]*$/.test(q.trim())) && /(^|[\s;])(bottom:(?!\s*auto)|top:\s*auto|left:\s*auto)/.test(b));
-    ok(!low.length && /body\.lesson #say \{[^}]*bottom: auto/.test(css), 'every instruction is top left, never at the foot of the screen (Ric, 2026-12-22)'); }
+    ok(!low.length && !/lesson[^{}]*#say/.test(css), "every instruction of the tutorial's is top left, and the game's own line stays where the real game has it (Ric, 2026-12-22)"); }
   T.press[0](); g.run(.2); ok(T.step === 'pack', 'Start, and the first thing is the backpack');
   const shutDoor = () => w.levels[0].dist(X + 6.5, Y + 3.5) < 0;
   to(5.8, 3.5); ok(shutDoor() && g.$('say').textContent === 'E: open the door', 'the way to the cellar is behind a shut door'); g.key('KeyE'); g.run(.1); ok(shutDoor() && /locked/.test(g.$('say').textContent), 'and it is locked without the key');

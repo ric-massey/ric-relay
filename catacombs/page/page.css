@@ -2326,6 +2326,7 @@ dd {
   opacity: 1;
 }
 #say kbd,
+.pp-marks kbd,
 #tut kbd,
 #tutpage kbd {
   display: inline-block;
@@ -7707,15 +7708,6 @@ body:has(#tut.served:not([hidden])) :is(#multi, #pause) {
   body:has(#tut.served:not([hidden])) #title h1 {
     visibility: hidden;
   }
-}
-/* the game's own line, its keys and hints, is with the words too for the lesson, not at the foot of the screen (same day) */
-body.lesson #say {
-  left: calc(var(--tut-left, 22px) + 8px);
-  top: calc(var(--tut-foot, 96px) + 10px);
-  bottom: auto;
-  transform: none;
-  max-width: min(320px, calc(100vw - 44px));
-  text-align: left;
 }
 /* the Guide, under the lesson's words */
 @media (min-height: 501px) {
