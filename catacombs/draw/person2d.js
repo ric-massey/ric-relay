@@ -512,7 +512,7 @@
       px.fill(0);
       const q = 1 - m.up,
         k = q * q * (3 - 2 * q); // how far into side-on he is
-      const torch = (m.hold || "torch") === "torch";
+      const torch = (m.hold || "torch") === "torch" && !m.torchless;
       dim = light * (m.lit && torch && !m.swap ? mix(0.95, 0.76, k) : 1);
       warm = m.lit ? 1 : 0;
       /* On a ladder, seen from above: hands on the rungs ahead of him, one over the other, the pack on his back.
@@ -730,6 +730,32 @@
         ly = mix(mix(-0.2, -0.05, out), -0.12, back);
         crowned = au > 0.36 && au < 0.88;
       }
+      /* Nothing in a hand and it hangs at his side and swings as he goes, each with the other leg, wider at a run (Ric,
+         2026-12-22: "if your not carying anything your character has an animation"); it used to be held out in front as if
+         there were a light in it. Standing with both empty he rubs them together now and then, shifted by where he stands.
+         Drawing only. */
+      const none = m.torchless || m.hold === "head" ? !["candle", "lantern"].includes(m.hold) : false,
+        idle = (1 - k) * (1 - dig) * (1 - rd) * (act ? 0 : 1),
+        eL = !m.arm && none && !(m.swing > 0) && !(m.search > 0) ? idle : 0,
+        eR = none ? idle : 0;
+      let rx1 = 0,
+        ry1 = 0;
+      if (eR > 0) {
+        const sw = s * going * mix(0.17, 0.25, fast) * (fx < -0.3 ? -1 : 1) * Math.max(0.5, Math.abs(fx)) * same,
+          IT = ((t + (m.x || 0) * 1.7 + (m.y || 0) * 0.6) / 8) % 1,
+          rub = eL > 0 ? sm(0.62, 0.68, IT) * (1 - sm(0.86, 0.92, IT)) * Math.max(0, 1 - going * 4) : 0,
+          jig = Math.sin(t * 15) * 0.022,
+          hang = Math.sin(t * 1.9) * 0.006,
+          side = 0.262 - Math.abs(sw) * 0.22 - fast * 0.02;
+        lx = mix(lx, mix(0.03 + sw + hang, 0.25 + jig, rub), eL);
+        ly = mix(ly, mix(-side, -0.03, rub), eL);
+        rx1 = mix(0.03 - sw + hang, 0.25 - jig, rub);
+        ry1 = mix(side, 0.03, rub);
+        if (eR > 0.5) {
+          cap(-0.01, 0.2, rx1, ry1, 0.058, C.cuff);
+          oval(rx1 + 0.03, ry1 - 0.01, 0.043, 0.043, C.skin);
+        }
+      }
       if (W && k < 0.6 && !act) weapon(W, lx + 0.02, ly, wa, (m.swing > 0 && k < 0.3) || W.gun ? 1 : 0.62);
       cap(-0.01, -0.2, lx, ly, 0.058, C.cuff);
       oval(lx + mix(0.04, 0.02, k), ly + mix(0.02, -0.02, k), 0.043, 0.043, C.skin);
@@ -769,7 +795,7 @@
         }
         oval(lx, ly + 0.01, 0.04, 0.04, C.skin);
       }
-      cap(0.0, 0.195, hx - 0.03, hy, 0.058, C.cuff);
+      if (eR <= 0.5) cap(0.0, 0.195, hx - 0.03, hy, 0.058, C.cuff);
       /* What is in his hand (step 3, 2026-12-01): the flashlight; a candle, a stub of wax with its flame; the oil lantern
          on its bail, glass round the flame; or nothing, with the headlamp on his head. */
       if (torch) {
@@ -804,7 +830,7 @@
         oval(cx, cy, 0.062, 0.062, on ? C.lit : C.glass, false);
         oval(cx, cy, 0.022, 0.022, on ? C.flame : C.wick, false);
         oval(hx, hy, 0.045, 0.045, C.skin);
-      } else oval(hx, hy, 0.045, 0.045, C.skin);
+      } else if (eR <= 0.5) oval(hx, hy, 0.045, 0.045, C.skin);
       if (k < 0.5) for (const e of [-1, 1]) cap(-0.1, e * 0.115 + sway, 0.085, e * 0.105 + sway, 0.02, C.strap, false);
       // where he has been hurt: it soaks into the coat, and there is more of it the worse he is
       for (let n = 0; n < 9; n++)

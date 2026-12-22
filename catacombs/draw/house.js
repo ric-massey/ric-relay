@@ -349,7 +349,10 @@
     P.person = (m, R, t, light) => {
       const D = self.CatacombsPerson.DRESS,
         was = D.pack[7][1];
-      if (m.satchel) D.pack[7][1] = D.shirt[0][1];
+      if (m.satchel) {
+        D.pack[7][1] = D.shirt[0][1];
+        m = { ...m, torchless: true }; // and nothing in his hands: his flashlight is in the pack
+      }
       try {
         return person(m, R, t, HOUSE.home ? Math.max(light, 1) : light);
       } finally {

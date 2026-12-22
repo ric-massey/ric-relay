@@ -86,7 +86,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   this computer's own addresses, would always be told it was blocking players.
 - **The going-in page, only after Go down while something is still on its way** (same day; mockup
   `docs/mockups/catacombs/going-in.html`). `goingIn` in `page/loop.js`: the light (`view.ready`) 40, the sounds (`warmth` in
-  sounds.js) 60 by count, a pencil line along a scrap's rule. The world goes on under it and he stands still (`goingUp` in
+  sounds.js) 60 by count, a pencil line along a scrap's rule. The tutorial waits for it, stopped and its words hidden
+  (`body.going-up`; Ric, 2026-12-22). The world goes on under it and he stands still (`goingUp` in
   `input()`); it steps aside for the menu and up top. The title waits for nothing.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,
@@ -428,6 +429,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   D-pad moves focus, and B goes back. The look stick scrolls menus or pans maps. Use the existing interface actions.
 - **Controller sprint requires holding the sprint binding** (L3 by default, 2026-12-07). The stick at full tilt walks.
   RT zooms in and LT zooms out by default, both in the cave and on the paper map. The controller guide shows the active bindings.
+- **Empty hands swing** (Ric, 2026-12-22): with nothing in a hand it hangs and goes with the other leg, and standing with both
+  empty he rubs them (`eL`, `eR` in person2d.js, drawing only). In the tutorial he has no flashlight till he has the pack.
 - **The walking stick never turns him; only the look stick does** (Ric, 2026-12-08). With the look stick let go he keeps his
   last facing (`padA`). **Facing the mouse, A and D are his own left and right**, and a key press puts the controller aside
   as a mouse move does (`keyAt`), or the mouse's aim is dropped and he turns to face each step.

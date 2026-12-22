@@ -57,12 +57,14 @@ function page(realScreens = false, opt = {}) {
 { const went = [], g = page(false, { location: { search: '', pathname: '/catacombs/', replace: u => went.push(u), reload: () => went.push('reload') } }), w = g.G.world, T = g.G.tutorial, X = 680, Y = 628;
   g.$('ttut').onclick(); g.run(1.5); const p = w.me, to = (x, y, l = p.level) => { Object.assign(p, { x: X + x, y: Y + y, level: l, vx: 0, vy: 0 }); g.run(.2); }, put = what => p.bag.find(t => t.what === what);
   ok(g.G.state === 'play' && T.step === 'intro' && !p.out && p.level === 0, 'the Tutorial button starts in the house, on the page that says what the game is');
+  { const css = readFileSync(new URL('../page/page.css', import.meta.url), 'utf8'), low = [...css.matchAll(/([^{}]*#tut\b[^{}]*)\{([^{}]*)\}/g)].filter(([, sel, b]) => sel.split(',').some(q => /#tut[.\w:()-]*$/.test(q.trim())) && /(^|[\s;])(bottom:(?!\s*auto)|top:\s*auto|left:\s*auto)/.test(b));
+    ok(!low.length && /body\.lesson #say \{[^}]*bottom: auto/.test(css), 'every instruction is top left, never at the foot of the screen (Ric, 2026-12-22)'); }
   T.press[0](); g.run(.2); ok(T.step === 'pack', 'Start, and the first thing is the backpack');
   const shutDoor = () => w.levels[0].dist(X + 6.5, Y + 3.5) < 0;
   to(5.8, 3.5); ok(shutDoor() && g.$('say').textContent === 'E: open the door', 'the way to the cellar is behind a shut door'); g.key('KeyE'); g.run(.1); ok(shutDoor() && /locked/.test(g.$('say').textContent), 'and it is locked without the key');
   to(10.9, .3); g.key('KeyE'); g.run(.1); ok(T.packed && put('doorkey') && /skeleton/.test(put('slip').text) && T.step === 'see-map', 'the backpack is in another room, with the key and the note in it, and then he is shown what is in it');
   for (const [w2, id] of [['map', 'see-map'], ['draw', 'see-draw']]) { ok(T.step === id, `the ${w2} is asked for`); g.papers.open('pack'); g.run(.1); ok(T.step === id, 'opening the pack is not enough'); g.papers.open(w2); g.run(.1); g.papers.open(null); g.run(.1); }
-  ok(T.step === 'see-notes', 'then the notebook, with the note: the kit is for when he is hit, the batteries for when the light goes'); g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1);
+  ok(T.step === 'see-notes', 'then the notebook, with the note: the kit is for when he is hit, the batteries for when the light goes'); let read = false; g.papers.read = () => read; g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'see-notes', 'opening it is not enough: the note has to be read'); g.papers.open('notes'); read = true; g.run(.1); ok(T.step === 'see-notes', 'and he may read it as long as he likes'); g.papers.open(null); g.run(.1);
   ok(T.step === 'guide' && !g.papers.showing, 'the Guide is asked for and never opens by itself'); g.papers.open('guide'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'guide', 'and only the skeletons\' page will do');
   T.book = { showing: 'walldead' }; g.papers.open('guide'); T.book = { showing: 'walldead' }; g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'door', 'read, and on to the cellar door');
   to(3.4, -4.4); g.run(3); ok(g.$('say').textContent === 'E: open the cabinet', 'the kitchen cabinet says what it is'); g.key('KeyE'); g.run(.2); w.grab(p, 0); g.run(.1); g.papers.open(null); g.run(.1);
@@ -401,6 +403,9 @@ function pack(reduced = true, model = null, extra = {}, store = null) {
   // breathing alone changes about 15 pixels between these two moments; his hand in the pack and up out of it, about 110
   const differ = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++; return n; };
   ok(differ(pic(1, .5), pic(1, 1.7)) > 60, 'going through the open pack moves: his hand digs in it and comes up with something');
+  /* nothing in his hands and they swing (Ric, 2026-12-22: "if your not carying anything your character has an animation") */
+  { const R = w.RULES, px = o => P.person({ ...st, vx: 1, arm: null, hold: 'torch', torchless: true, ...o }, R, .5, 1).pix.slice(), go = { speed: R.walk, gait: R.step / 2 };
+    ok(differ(px(go), px({ ...go, steps: 1 })) > 60, 'empty-handed his arms swing as he walks'); ok(differ(px({}), px({ torchless: false })) > 60, 'and hang at his sides when he stands, not held out as if with a light'); }
   // and as the game really has him: the rules put him side on while the pack is open (`up` to 0), which for a day hid
   // the whole animation, since the test above drew him standing (2026-12-05, Ric: "it doesn't seem to work")
   { const g = C.create(map, { above: true, game: 1 }), o = g.me; o.out = false; o.climb = 0; o.busy = true;

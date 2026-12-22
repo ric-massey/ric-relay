@@ -19,6 +19,9 @@ room to improve". On 2026-12-22: "Let's make it ready for main", and `cattutoria
 - **Nothing runs until the button is pressed, and leaving loads the page again**, so none of it can be left in a real game.
 - **Never in a real server**: it stops the world, which one page may not do to the others. The one at the end is made up.
 - **Settings, controls and the notebook are his own**, so a key changed in the lesson stays changed. Nothing else is kept.
+- **Every instruction is top left**, whatever is open (Ric, 2026-12-22: "all the instructions need to be top left"), the
+  practice server's pages included. The game's own line (E: open the cabinet, "It's locked") sits under them for the lesson
+  (`body.lesson #say`), though the real game has it at the foot. A page with something there makes room (`--tut-foot`).
 - **Somebody 40 seconds into a step is told where to go** (`late` in a step).
 - Test links: `?test=tutorial` starts in the bedroom, `?test=cellar` at the foot of the ladder, `?test=servers` at the
   practice server.
@@ -64,7 +67,7 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | 1 | A black page | What the game is, in three lines, and Start. | **yes** |
 | 2 | Bedroom, bright | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
 | 3 | The backpack | Click the map (the house, then the cellar), then the sketchbook: a line on each. Only these and the notebook (Ric, 2026-12-22): the kit is shown when he is hit, the batteries when the light dies, the chalk in the cellar. | no |
-| 3b | The backpack | The red notebook, which opens at a note: people say a skeleton walks in the cellar. | no |
+| 3b | The backpack | The red notebook, then the tab with a dot, which means a note he has not read (Ric, 2026-12-22): people say a skeleton walks in the cellar. | no |
 | 3c | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
 | 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |

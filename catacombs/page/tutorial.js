@@ -539,11 +539,29 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
       book("draw", "the sketchbook", "It's for drawing your own maps."),
       {
+        // he finds the note in it himself, by the dot on its tab (Ric, 2026-12-22: "directing them to the note. And
+        // mentioning that new notes have dot on them")
         ...book("notes", "the red notebook", "Every note you find is kept in here."),
-        go: () => {
+        t: () =>
+          papers.showing === "notes"
+            ? T.seen
+              ? "Read the note."
+              : `${picks()} the tab with a dot.`
+            : papers.showing === "pack"
+              ? `${picks()} the red notebook.`
+              : "Look in your backpack.",
+        m: () =>
+          papers.showing === "notes"
+            ? T.seen
+              ? "Put the notebook away when you're done."
+              : "A dot means a note you haven't read."
+            : papers.showing === "pack"
+              ? "Every note you find is kept in here."
+              : inPack(),
+        each: () => {
+          point('[data-o="notes"]');
           const t = me().bag.find(t => t.what === "slip");
-          T.seen = false;
-          if (t && papers.readAt) papers.readAt(t.id); // the notebook opens at it
+          if (!t || (papers.showing === "notes" && papers.read(t.id))) T.seen = true;
         }
       },
       {
@@ -764,16 +782,13 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       const low = T.low && step && step.id === "kill", // no freeze: that stretch never stops for him
         w = served ? lobby() : !on || state !== "play" || !step ? [] : low ? ["Use your first aid kit.", HEAL.m] : null,
         t = w ? w[0] || "" : str(step.t),
-        m = t ? [].concat(str(w ? w[1] : step.late && T.age > 40 ? step.late : step.m)) : [], // somebody who is stuck is told more
-        form = state === "multi" && !$("mform").hidden; // its buttons are at the foot of the page, so the words go over its heading
-      el.classList.toggle("low", served && state !== "play" && !form);
-      el.classList.toggle("high", served && form);
-      el.classList.toggle("ways", state === "choose"); // over the controller's guide to the map, not on it
+        m = t ? [].concat(str(w ? w[1] : step.late && T.age > 40 ? step.late : step.m)) : []; // somebody who is stuck is told more
+      el.classList.toggle("served", served && state !== "play"); // the pages of the practice server, which make room for it
       el.classList.toggle("guide", papers.showing === "guide");
       el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map"].includes(papers.showing)); // off the page he is reading
       const waits = on && !served ? "The tutorial waits while you're in here. The real game doesn't." : PNOTE;
       if ($("pnote").textContent !== waits) $("pnote").textContent = waits;
-      const k = t + "|" + m.join("|");
+      const k = t + "|" + m.join("|") + "|" + el.className;
       el.hidden = !t;
       if (k === shown || !t) return void (shown = t ? shown : "");
       shown = k;
@@ -784,7 +799,18 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         el.firstChild._paper = { seed: 40 + (served ? t.length : STEPS.indexOf(step)), torn: "rb" };
         CatacombsScraps.lay(el.firstChild);
       }
+      foot();
     }
+    /* where the words end, for what starts under them: the practice server's pages and the game's own line (page.css) */
+    function foot() {
+      if (el.hidden || !el.getBoundingClientRect || !document.documentElement) return;
+      const b = el.getBoundingClientRect(),
+        S = document.documentElement.style;
+      S.setProperty("--tut-foot", Math.round(b.bottom) + "px");
+      S.setProperty("--tut-left", Math.round(b.left) + "px");
+    }
+    document.body.classList.add("lesson");
+    addEventListener("resize", foot);
 
     function next(k) {
       if (step && step.end) step.end();
@@ -820,7 +846,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       if (step.done() && !p.climb) next(); // never a freeze on the ladder
     }
     world.tick = (dt, i) => {
-      if (on && !served && (frozen || state === "pause")) return; // its menu waits, or he is hit while reading Controls
+      if (on && !served && (frozen || goingUp || state === "pause")) return; // its menu waits, or he is hit while reading Controls
       real.tick(dt, i);
       if (on && !served) {
         wear(me());
@@ -1044,6 +1070,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         .concat(p.bag.filter(t => t.what === "cells").slice(0, 1));
       mouse.a = 0.4;
       T.packed = false;
+      if (papers.unread) papers.unread(); // the lesson's note is new every time
       if (papers.maps) papers.maps(sheets());
       Object.assign(HOUSE, { x: X0, y: Y0 });
       world.thing.mode = "gone";

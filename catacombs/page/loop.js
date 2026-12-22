@@ -31,6 +31,12 @@ function advance(dt, mine) {
 let goingUp = false,
   goingLaid = false,
   goingL = 0;
+/* the tutorial starts under it and waits for it, its words put by (Ric, 2026-12-22: "Make it so the loading screen
+   interrupts the tutorial until it's done"; tutorial.js stops the world, page.css hides the words) */
+function goingSet(on) {
+  goingUp = on;
+  document.body.classList.toggle("going-up", on);
+}
 function goingIn() {
   const light = !view.ready || view.ready(),
     w = Sounds.warmth ? Sounds.warmth() : { done: 0, total: 0 },
@@ -40,7 +46,7 @@ function goingIn() {
   if (!el) return false;
   if (light && sounds >= 1) {
     if (goingUp) {
-      goingUp = false;
+      goingSet(false);
       el.classList.add("down"); // the scrap is let go and the cave comes up under it
       setTimeout(() => {
         if (!goingUp) el.hidden = true;
@@ -49,7 +55,7 @@ function goingIn() {
     return false;
   }
   if (!goingUp) {
-    goingUp = true;
+    goingSet(true);
     el.classList.remove("down");
     el.hidden = false;
     if (!goingLaid) {
@@ -421,7 +427,7 @@ function frame(now) {
   // the cave is not drawn while you are up top or have the map open, but everybody below still walks on (rules/digger.js)
   if ((world.me.out || papers.showing === "map") && self.catacombsDig) self.catacombsDig(world, world.me, []);
   if (goingUp && (state !== "play" || world.me.out)) {
-    goingUp = false; // the menu, the title or up top: the going-in page steps aside, and comes back if it is still needed
+    goingSet(false); // the menu, the title or up top: the going-in page steps aside, and comes back if it is still needed
     $("going").hidden = true;
   }
   if (state === "title" || state === "menu" || state === "multi" || world.me.out) {

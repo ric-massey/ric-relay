@@ -3838,6 +3838,7 @@ body.touch #papers.choosing .pp-way span {
    menu, Settings, Controls and the lobby it sat over their last line, and each of those pages has its own way back */
 body.in .relay-return,
 body:has(#pause:not([hidden])) .relay-return,
+body:has(.pp-ask:not([hidden])) .relay-return, /* it sat on the map's own Back on a phone (2026-12-22) */
 body:has(#multi:not([hidden])) .relay-return {
   display: none !important;
 }
@@ -7573,29 +7574,16 @@ body:has(.cr:not([hidden])) .relay-return {
   width: min(310px, calc(100vw - 44px));
   pointer-events: none;
 }
-/* the practice server's pages: clear of their buttons, and of the controller's guide to the map */
-#tut.low {
-  left: auto;
-  top: auto;
-  right: max(22px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-}
-#tut.high {
-  left: auto;
-  right: max(22px, env(safe-area-inset-right));
-}
-body.pad-active #tut.low.ways {
-  bottom: 144px;
-}
-/* top left with the pack and papers open too (Ric, 2026-12-22: "put it top left"), but not over the Guide's left page,
-   which is all words up there */
+/* always top left, whatever is open (Ric, 2026-12-22: "all the instructions need to be top left"): a page with something
+   there already makes room under it, below and in the small windows' rules */
 #tut.guide {
-  width: min(385px, calc(100vw - 44px)); /* its words on one line each, clear of the book's page numbers */
-  top: auto;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(385px, calc(100vw - 44px)); /* its words on one line each */
 }
 #tut.guide h2 {
   font-size: 20px;
+}
+body.going-up :is(#tut, #tutpage) {
+  visibility: hidden; /* the going-in page first, then the lesson */
 }
 #tut .scrap {
   cursor: default;
@@ -7679,24 +7667,14 @@ body.pad-active #tut.low.ways {
   }
 }
 @media (max-width: 700px) {
-  #tut.low {
-    left: 12px;
-    right: 12px;
-    top: auto;
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
-  }
-  #tut.high {
-    left: 12px;
-    right: 12px;
-    top: max(10px, env(safe-area-inset-top));
-  }
+  #tut.served,
   #tut.beside {
     top: max(10px, env(safe-area-inset-top));
     bottom: auto;
   }
 }
 @media (max-height: 500px) {
-  body.touch #tut:not(.low, .high, .beside) {
+  body.touch #tut:not(.served, .beside) {
     left: 160px;
     right: auto;
     top: 12px;
@@ -7712,6 +7690,39 @@ body.pad-active #tut.low.ways {
 }
 #tut p + p {
   margin-top: 0.55em;
+}
+/* the practice server's pages start under it, and the title gives up its small print where it is short of room */
+body:has(#tut.served:not([hidden])) .pp-ask {
+  visibility: hidden; /* it says what the words say */
+}
+body:has(#tut.served:not([hidden])) :is(#multi, #pause) {
+  padding-top: calc(var(--tut-foot, 96px) + 26px);
+}
+@media (max-height: 860px) {
+  body:has(#tut.served:not([hidden])) #title :is(.hp, .src) {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  body:has(#tut.served:not([hidden])) #title h1 {
+    visibility: hidden;
+  }
+}
+/* the game's own line, its keys and hints, is with the words too for the lesson, not at the foot of the screen (same day) */
+body.lesson #say {
+  left: calc(var(--tut-left, 22px) + 8px);
+  top: calc(var(--tut-foot, 96px) + 10px);
+  bottom: auto;
+  transform: none;
+  max-width: min(320px, calc(100vw - 44px));
+  text-align: left;
+}
+/* the Guide, under the lesson's words */
+@media (min-height: 501px) {
+  body:has(#tut.guide:not([hidden])) .pp-gd {
+    --gv: 192px;
+    padding-top: 116px;
+  }
 }
 /* a small window: the Guide takes the height there is, under the lesson's scrap, which goes along the top instead of over
    the book (Ric, 2026-12-22) */

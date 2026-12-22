@@ -3053,7 +3053,13 @@
       floor: n => showFloor(n),
       turn,
       maps,
-      readAt: id => void (goto = id), // the notebook opens at this paper the next time it is opened (the tutorial's note)
+      /* the tutorial's note: whether it has been read, and nothing read yet, for when the lesson is played again */
+      read: id => seen().has(id),
+      unread() {
+        data.seen = (data.seen || []).filter(s => s[0] !== world.game);
+        seenOf = { game: null, ids: new Set() };
+        keep();
+      },
       moveMap,
       unfoldAt: t => {
         if (t >= UNF) return flat();
