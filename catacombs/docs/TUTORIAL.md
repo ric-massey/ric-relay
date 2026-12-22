@@ -30,7 +30,7 @@ game, small.
 | 3 | Kitchen floor | A hatch drawn like the game's ways down. | Use, climbing | no |
 | 4 | Cellar, black | Nothing but you until you click. Then you chalk a wall. | the flashlight; chalk marks stay | no |
 | 5 | Cellar, a loop of passage | Rubbish and a crate to go through. One has batteries. | exploring, searching, taking | no |
-| 6 | Same place | About 30 s in, the light has faded and dies. | dim means low; changing batteries | **yes**, until you start the change |
+| 6 | Same place | 30 s after the first thing you search (or 90 s if you search nothing), the light has faded and dies. | dim means low; changing batteries | **yes**, until you start the change |
 | 7 | Same place | The light comes back, and a skeleton is standing in it. | the Cata Guide, open at its page | **yes**, until you shut the book |
 | 8 | The loop | It hits you once. You are twice as fast, so you get away round the loop. | blood is your health; running | no |
 | 9 | The loop | You are bleeding. | the first aid kit | **yes**, until you use it |

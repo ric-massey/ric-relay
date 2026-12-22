@@ -294,6 +294,10 @@
   /* ---- the words: a scrap of paper with room on it, where the screen is empty. The keys are the player's own. ---- */
   const key = a => (padActive() ? padName(a) || kn(a) : kn(a)),
     press = (a, tap) => (touch ? `Tap ${tap}` : `Press ${key(a)}`);
+  const picks = () => (touch ? "Tap" : padActive() ? "Select" : "Click"),
+    stick = walks => ((ctl.sticks === "left") === walks ? "left stick" : "right stick"),
+    // on a controller running is switched on and off, not held (controller.js)
+    runWith = () => (padActive() ? `Press ${padName("run")} to run.` : `Hold ${key("run")} to run.`);
   const lightWith = () => {
     if (touch) return "Tap Light";
     if (padActive()) return "Press " + padName("light");
@@ -301,7 +305,7 @@
   };
   const walkWith = () => {
     if (touch) return "Your left thumb walks. Your right thumb looks.";
-    if (padActive()) return "The left stick walks. The right stick looks.";
+    if (padActive()) return `The ${stick(true)} walks. The ${stick(false)} looks.`;
     return `${kn("fwd")} walks toward the mouse. ${kn("back")} backs away, ${kn("left")} and ${kn("right")} step sideways.`;
   };
   Object.defineProperty(T, "keys", { get: () => ctl.steer === "keys" }); // asked each time: the lesson says it can be changed
@@ -313,13 +317,13 @@
       id: "behind",
       go: () => (T.ways = new Set()),
       t: "Turn all the way round.",
-      m: () => (touch ? "Your right thumb looks. " : T.keys ? `${kn("left")} and ${kn("right")} turn you. ` : padActive() ? "The right stick looks. " : "You face the mouse. ") + "You can't see what's behind you, so check.",
+      m: () => (touch ? "Your right thumb looks. " : T.keys && !padActive() ? `${kn("left")} and ${kn("right")} turn you. ` : padActive() ? `The ${stick(false)} looks. ` : "You face the mouse. ") + "You can't see what's behind you, so check.",
       done: () => T.ways.size > 6 && T.age > 2.5
     },
     {
       id: "walk",
       t: "Walk through to the kitchen.",
-      m: () => (T.keys && !touch && !padActive() ? `${kn("fwd")} walks the way you face.` : walkWith()) + (touch ? "" : ` Hold ${key("run")} to run.`) + " You can change the controls in the menu.",
+      m: () => (T.keys && !touch && !padActive() ? `${kn("fwd")} walks the way you face.` : walkWith()) + (touch ? "" : " " + runWith()) + " You can change the controls in the menu.",
       done: () => me().x > X(4.75)
     },
     {
@@ -363,16 +367,28 @@
     {
       id: "chalk",
       t: "Chalk the wall.",
-      m: () => `Face a wall. ${press("chalk", "Chalk")}. Marks stay, so you can tell where you've been. Pick the mark in your pack.`,
+      m: () => `Face a wall. ${press("chalk", "Chalk")}.`,
       done: () => world.marks.length > T.marks,
       go: () => (T.marks = world.marks.length)
+    },
+    {
+      id: "marked",
+      t: "Your mark stays.",
+      m: "It shows you've been this way. Your pack has other marks.",
+      done: () => T.age > 5 && !papers.showing
     },
     {
       id: "search",
       t: "Search what's lying about.",
       m: () => `Rubbish, crates, barrels. ${press("use", "Use")} beside one, then take what you want.`,
-      // thirty seconds: good light, then the last twelve of it fading (`power` in core.js dims a low battery)
-      each: () => (me().charge = T.age < 18 ? 0.5 : Math.max(0, (0.13 * (30 - T.age)) / 12)),
+      // thirty seconds from the first thing he goes through, so nobody loses the light before exploring; after a minute and
+      // a half it goes anyway. Good light, then the last twelve seconds of it fading (`power` in core.js dims a low battery)
+      go: () => (T.from = null),
+      each: () => {
+        if (T.from == null && (papers.showing === "search" || T.age > 90)) T.from = T.age;
+        const t = T.from == null ? 0 : T.age - T.from;
+        me().charge = t < 18 ? 0.5 : Math.max(0, (0.13 * (30 - t)) / 12);
+      },
       done: () => me().charge <= 0 && !papers.showing
     },
     {
@@ -380,7 +396,7 @@
       need: "cells",
       stop: true,
       t: "Your batteries are dead.",
-      m: () => (papers.showing === "pack" ? (touch ? "Tap" : "Click") + " the batteries, then Use." : `${press("pack", "Pack")}. The batteries are in it.`),
+      m: () => (papers.showing === "pack" ? picks() + " the batteries, then Use." : `${press("pack", "Pack")}. The batteries are in it.`),
       go: () => {
         // a set he took out early goes back in nearly flat, and must not be the one that ends the lesson
         const p = me();
@@ -410,7 +426,7 @@
       id: "guide",
       stop: true,
       t: "The wall dead",
-      m: () => `${touch ? "" : "Your light follows the mouse. "}Read its page, then put the book away.`,
+      m: () => `${touch ? "" : `Your light follows the ${padActive() ? stick(true) : "mouse"}. `}Read its page, then put the book away.`,
       go: () => {
         papers.open("guide");
         openAt("walldead");
@@ -434,7 +450,7 @@
     {
       id: "run",
       t: "Get away from it.",
-      m: () => (touch ? "Push your left thumb further to run." : `Hold ${key("run")} to run.`) + " It's half as fast as you.",
+      m: () => (touch ? "Push your left thumb further to run." : runWith()) + " It's half as fast as you.",
       done: () => foe.phase === "dead" || foe.phase === "down" || Math.hypot(foe.x - me().x, foe.y - me().y) > 4.5
     },
     {
@@ -443,7 +459,7 @@
       stop: true,
       skip: () => me().hp > 0.99,
       t: "You're bleeding.",
-      m: () => (papers.showing === "pack" ? (touch ? "Tap" : "Click") + " the first aid kit, then Use." : `${press("pack", "Pack")}. There's a first aid kit in it.`),
+      m: () => (papers.showing === "pack" ? picks() + " the first aid kit, then Use." : `${press("pack", "Pack")}. There's a first aid kit in it.`),
       go: mend,
       done: () => me().hp > 0.99 && !me().bleed,
       end: () => (foe.halt = Math.max(foe.halt, 2.5))
@@ -498,6 +514,7 @@
 #tut.off{display:none}
 #tut.low{left:auto;top:auto;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
 #tut.high{left:auto;right:max(22px,env(safe-area-inset-right))}
+body.pad-active #tut.low.ways{bottom:144px}
 #tut.beside{top:auto;bottom:max(16px,env(safe-area-inset-bottom))}
 @media (max-width:700px){#tut{left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:auto}#tut.low{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px)}#tut.high{left:12px;right:12px;top:max(10px,env(safe-area-inset-top))}#tut.beside{top:max(10px,env(safe-area-inset-top))}#tut .scrap .p{padding:12px 18px 19px}#tut h2{font-size:19px}#tut p{font-size:15px}#tut.beside{bottom:auto}}
 @media (max-height:500px){body.touch #tut:not(.low,.high,.beside){left:160px;right:auto;top:12px;width:min(310px,calc(100vw - 330px))}#tut.beside{left:12px;right:auto;top:12px;bottom:auto;width:min(220px,30vw)}}`;
@@ -517,6 +534,7 @@
     const form = state === "multi" && !$("mform").hidden; // its buttons are at the foot of the page, so the words go over its heading
     el.classList.toggle("low", served && state !== "play" && !form);
     el.classList.toggle("high", served && form);
+    el.classList.toggle("ways", state === "choose"); // over the controller's guide to the map, not on it
     el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map"].includes(papers.showing)); // off the page he is reading
     const note = on && !served ? "The tutorial waits while you are in here. The real game doesn't." : NOTE;
     if ($("pnote").textContent !== note) $("pnote").textContent = note;
@@ -696,7 +714,7 @@
       if (mview === "new") return ["You'd make your own here.", `For now, ${touch ? "tap" : "choose"} Servers to go back.`];
       return trying ? ["", ""] : ["Go down.", `Your name and clothes are what others see. Then ${touch ? "tap" : "choose"} Go down, at the bottom.`];
     }
-    if (state === "choose") return ["Choose a way in.", "Each ring is a way down. Any will do."];
+    if (state === "choose") return ["Choose a way in.", "The red rings are the ways in. Any will do."];
     if (state === "pause") return $("pause").classList.contains("open") && narrow() ? ["", ""] : ["Leave the game.", `${go1} Give up and leave.`];
     if (state === "play" && !world.me.out && !world.me.climb && !busy) {
       T.been = true;
