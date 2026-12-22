@@ -470,7 +470,11 @@
 #tutend{position:fixed;inset:0;z-index:63;background:rgba(0,0,0,.86);display:grid;place-content:center;padding:28px;text-align:left}
 #tutend h2{font:400 clamp(30px,4.6vw,50px)/1.1 "Jacques Francois",Georgia,serif;margin:0 0 .5em;color:var(--ink)}
 #tutend p{font-size:19px;line-height:1.45;max-width:30em;margin:0 0 .7em;color:var(--dim)}
+#tutend ol{font-size:19px;line-height:1.45;max-width:30em;margin:0 0 .9em;padding-left:1.3em;color:var(--dim)}
+#tutend li{margin:0 0 .35em}
+#tutend b{font-weight:400;color:var(--ink)}
 #tutend button{font:inherit;font-size:22px;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);padding:10px 0;margin-top:14px;cursor:pointer;justify-self:start}
+@media (max-height:420px){#tutend{padding:14px 28px}#tutend h2{font-size:26px}#tutend ol,#tutend p{font-size:16px}#tutend button{margin-top:4px}}
 @media (max-width:700px){#tut{left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:auto}#tut .scrap .p{padding:12px 18px 19px}#tut h2{font-size:19px}#tut p{font-size:15px}}`;
   document.head.append(css);
   const el = Object.assign(document.createElement("div"), { id: "tut", className: "off" });
@@ -540,7 +544,8 @@
   function finish() {
     const d = document.createElement("div");
     d.id = "tutend";
-    d.innerHTML = `<h2>That was your cellar.<br>The real one is 100 km.</h2><p>Go down with friends: in a server, <span></span> to talk, and only people near you can hear.</p><button>Back to the title</button>`;
+    // how to join a server, in the title's and the lobby's own button names (Ric, 2026-12-22: "want them to know how to join a server")
+    d.innerHTML = `<h2>Now play with other people</h2><ol><li>On the title, choose <b>Become a Cataphile</b>.</li><li>Pick a server from the list, then <b>Go down</b>.</li><li>No servers? Choose <b>Make a server</b>. Your friends will see it in the list.</li></ol><p>To talk in a server, <span></span>. Only people near you can hear you.</p><button>Back to the title</button>`;
     d.querySelector("span").textContent = touch ? "hold Talk" : `hold ${key("talk")}`;
     d.querySelector("button").onclick = leave;
     document.body.append(d);

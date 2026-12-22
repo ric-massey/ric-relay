@@ -36,7 +36,7 @@ game, small.
 | 9 | The loop | You are bleeding. | the first aid kit | **yes**, until you use it |
 | 10 | Past the barrels | The chest the note told you about, with a crowbar in it. | following a paper pays | no |
 | 11 | The way back | The skeleton is between you and the ladder. Two hits kill it, or go round it. | fighting is a choice | no |
-| 12 | Up the hatch | Daylight. "That was your cellar. The real one is 100 km." Then the title. | hold the talk key, and only people near you hear | |
+| 12 | Up the hatch | Daylight, then a page on joining a server, in the real buttons' names (Ric, 2026-12-22: "want them to know how to join a server"). Then the title. | Become a Cataphile, pick a server, Go down, or Make a server; hold the talk key, and only people near you hear | |
 
 ## What was changed from the idea, and why
 
