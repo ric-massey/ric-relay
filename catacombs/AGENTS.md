@@ -93,7 +93,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   "a loading screen for the computers that are taking a sec", "if it's not loading show the reason why"). `page/loading.js`
   hides the page until the scripts, title and map pictures, lettering and light are here; its page shows after 0.6 s, and
   a failure says which it was (offline, blocked, missing, no WebGL, crashed, light not built). It must stay on the page
-  before `page.css` with its styles inline, or nothing shows while that loads. Adding a script changes `data-scripts`
+  before `page.css` with its styles inline, or nothing shows while that loads. Going on says what it costs (`COST`; Ric: "It doesn't
+  tell me what would be loosing by going on?"), and the light gets no Try again: a reload starts it over. Adding a script changes `data-scripts`
   (`test/loading.test.mjs`). The sounds stay out: 22 MB, and the browser wants a click first; the going-in page has them.
 - **Hosting is leading; an accomplishment is the team's** (Ric, 2026-12-11): `lead` is only ever the host (`prize`
   `host`, which guests cannot send). A confession line, a decoded note and a lined map reach everybody on the prize,

@@ -92,7 +92,8 @@
               ? "This browser isn't using the graphics card, so this part is slow. It can take a minute."
               : "The graphics card is still working on it. The first time is the slowest."
             : `Still waiting on ${w}. The internet here is slow, or something is holding it up.`;
-    if (still > STUCK) offer(built);
+    if (still > STUCK) offer(built, w);
+    else at("ldacts").hidden = true; // it moved again
   }
   const step = () => {
     moved = Date.now();
@@ -106,9 +107,26 @@
       return false;
     }
   };
-  function offer(canGoOn) {
+  /* What going on costs, said beside the button (Ric, 2026-12-22: "It doesn't tell me what would be loosing by going
+     on?"). All of it goes on loading behind the title. The light has no Try again: loading the page again starts it over. */
+  const COST = {
+    "the light": [
+      "Go to the title now",
+      "You won't lose anything. The light keeps getting ready behind the title, and if it isn't done when you go down, you wait there instead."
+    ],
+    "the maps": [
+      "Go on without them",
+      "The game plays the same, but a map you open may be blank until its picture comes."
+    ],
+    "the lettering": ["Go on without it", "Only the look changes: some words will be in a plain font until it comes."]
+  };
+  function offer(canGoOn, w) {
+    const c = canGoOn && COST[w];
     at("ldacts").hidden = false;
-    at("ldon").hidden = !canGoOn;
+    at("ldagain").hidden = !!c && w === "the light";
+    at("ldon").hidden = !c;
+    at("ldcost").textContent = c ? c[1] : "";
+    if (c) at("ldon").textContent = c[0];
   }
 
   /* ---- it is not going to load: say why ---- */
