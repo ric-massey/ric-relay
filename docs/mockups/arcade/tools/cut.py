@@ -6,7 +6,7 @@ S,O=sys.argv[1:3]; m=Image.open(S+'/main.png').convert('RGB'); k=m.width/2400
 def c(x0,y0,x1,y1): return m.crop([round(v*k) for v in (x0,y0,x1,y1)])
 def sv(i,n,q=86): i.save(f'{O}/{n}.webp',quality=q,method=6)
 # the lamp bleaches the ink: put the colour back in the lit part, where the pink dot is
-g=c(0,44,2400,153); h=np.asarray(g.convert('HSV')).astype(float); ink=(h[:,:,1]>38)&(h[:,:,2]>150); h[:,:,1]=np.where(ink,np.minimum(255,h[:,:,1]*2.5),h[:,:,1])
+g=c(0,44,2400,153); h=np.asarray(g.convert('HSV')).astype(float); ink=(h[:,:,1]>38)&(h[:,:,2]>150); vio=(h[:,:,0]>140)&(h[:,:,0]<205); h[:,:,1]=np.where(ink,np.minimum(np.where(vio,195,210),h[:,:,1]*2.5),h[:,:,1]); h[:,:,0]=np.where(ink,np.where(vio,184,236),h[:,:,0])  # the site's violet and pink
 sv(Image.fromarray(h.astype('uint8'),'HSV').convert('RGB'),'sign')
 sv(c(140,152,600,775),'wall-left'); sv(c(1800,152,2260,775),'wall-right')
 sv(c(84,44,140,775),'side-left'); sv(c(2260,44,2316,775),'side-right'); sv(c(0,774,2400,900),'deck')
