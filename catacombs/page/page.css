@@ -7687,14 +7687,13 @@ body.going-up :is(#tut, #tutpage) {
   }
 }
 @media (max-width: 700px) {
-  #tut.served,
   #tut.beside {
     top: max(10px, env(safe-area-inset-top));
     bottom: auto;
   }
 }
 @media (max-height: 500px) {
-  body.touch #tut:not(.served, .beside) {
+  body.touch #tut:not(.beside) {
     left: 84px; /* between Menu and him: it lay over his head (2026-12-23) */
     right: auto;
     top: 12px;
@@ -7710,23 +7709,6 @@ body.going-up :is(#tut, #tutpage) {
 }
 #tut p + p {
   margin-top: 0.55em;
-}
-/* the practice server's pages start under it, and the title gives up its small print where it is short of room */
-body:has(#tut.served:not([hidden])) .pp-ask {
-  visibility: hidden; /* it says what the words say */
-}
-body:has(#tut.served:not([hidden])) :is(#multi, #pause) {
-  padding-top: calc(var(--tut-foot, 96px) + 26px);
-}
-@media (max-height: 860px) {
-  body:has(#tut.served:not([hidden])) #title :is(.hp, .src) {
-    display: none;
-  }
-}
-@media (max-height: 500px) {
-  body:has(#tut.served:not([hidden])) #title h1 {
-    visibility: hidden;
-  }
 }
 /* the Guide, under the lesson's words */
 @media (min-height: 501px) {
@@ -7810,14 +7792,7 @@ body:has(#tut.served:not([hidden])) :is(#multi, #pause) {
   body:has(#tut.beside:not([hidden])) #papers .pp-turn.back {
     left: calc(min(220px, 30vw) + 18px);
   }
-  body:has(#tut.served:not([hidden])) #title .in {
-    left: 336px;
-  }
-  /* Talk stands beside Menu on a server: the words go after it, and with a page open Talk goes above Put away */
-  body.touch:has(#tv:not([hidden])) #tut:not(.served, .beside) {
-    left: 154px;
-    width: min(210px, 27vw);
-  }
+  /* with a page open on a server, Talk goes above Put away */
   body.uptalk #tv {
     bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px);
   }
