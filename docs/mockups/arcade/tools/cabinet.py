@@ -31,7 +31,7 @@ def mat(n,col=(.1,.1,.1),rough=.5,metal=0,img=None,emit=0,bump=0,scale=60,wear=0
         rr=N.new('ShaderNodeMapRange'); rr.inputs[1].default_value=.35; rr.inputs[2].default_value=.65; rr.inputs[3].default_value=rough+.2; rr.inputs[4].default_value=rough-.08; L.new(n1.outputs[0],rr.inputs[0]); L.new(rr.outputs[0],b.inputs['Roughness'])
     if csock and not emit: L.new(csock,b.inputs['Base Color'])
     if emit:
-        gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.45; L.new(csock,gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); b.inputs['Base Color'].default_value=(.02,.02,.02,1)
+        gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.7; L.new(csock,gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); b.inputs['Base Color'].default_value=(.02,.02,.02,1)
         # two tubes behind the plastic: hot along the middle, falling away, with a dim joint between them
         sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['UV'],sx.inputs[0])
         def M(op,x,y=None):
@@ -60,7 +60,8 @@ def box(n,lo,hi,m,bev=.02):
     return o
 black=mat('black',(.012,.012,.013),.42,bump=.25,scale=40,wear=.15)
 plastic=mat('plastic',(.016,.016,.018),.38,bump=.12,scale=90)
-tmold=mat('tmold',(.55,.30,.045),.32,coat=.3,wear=.1)
+tmold=mat('tmold',(.85,.022,.16),.3,coat=.3)
+silver=mat('silver',(.56,.57,.60),.4,bump=.12,scale=80,coat=.1)
 steel=mat('steel',(.62,.6,.57),.26,1); chrome=mat('chrome',(.8,.8,.8),.12,1); alu=mat('alu',(.34,.33,.31),.42,1,bump=.06,scale=120)
 dark=mat('dark',(.004,.004,.005),.6)
 # the screen hole, in layout px
@@ -68,7 +69,7 @@ L_,R_,T_,B_=600+0,1800,152,774; rim=26
 back=.0
 # art panels either side of the monitor, set back at REF
 for n,x0,x1 in (('left',120,600),('right',1800,2280)):
-    poly(n,[P(x0,790,REF),P(x1,790,REF),P(x1,150,REF),P(x0,150,REF)],mat(n,rough=.4,img=S+f'art/{n}.png',wear=.34,coat=.25))
+    poly(n,[P(x0,790,REF),P(x1,790,REF),P(x1,150,REF),P(x0,150,REF)],mat(n,rough=.4,img=S+f'art_b/{n}.png',wear=.2,coat=.25))
 for x0,x1 in ((-400,120),(2280,2800)): poly('fill',[P(x0,790,REF),P(x1,790,REF),P(x1,150,REF),P(x0,150,REF)],black)
 # bezel: moulded surround sloping back to the tube, with rounded corners
 def rr(x0,y0,x1,y1,r,n=14):
@@ -97,7 +98,7 @@ glass=mat('glass',(.002,.002,.003),.05); me.materials.append(glass)
 for f in me.polygons: f.use_smooth=True
 # marquee: a lit box that stands proud of the screen
 mq=1.05
-poly('sign',[P(0,149,mq),P(W,149,mq),P(W,47,mq),P(0,47,mq)],mat('sign',img=S+f'art/{sign}.png',rough=.45,emit=2.7))
+poly('sign',[P(0,149,mq),P(W,149,mq),P(W,47,mq),P(0,47,mq)],mat('sign',img=S+f'art_b/{sign}.png',rough=.45,emit=2.3))
 box('mtop',P(-300,38,mq-.3),P(W+300,50,mq+.09),alu); box('mbot',P(-300,144.5,mq-.95),P(W+300,153,mq+.09),alu)
 def screw(p,ax,r=.045):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=p,segments=24,ring_count=12); s=bpy.context.object; s.scale=(1,.35,1) if ax=='y' else (1,1,.35); s.data.materials.append(steel)
@@ -113,10 +114,10 @@ b0,b1=P(0,776,.42),P(0,872,3.3)
 A,Bk=(b1.y,b1.z),(b0.y,b0.z)
 def DK(x,t): # x in px of layout at REF; t 0 back .. 1 front, on the deck surface
     return Vector(((x-W/2)/100,Bk[0]+(A[0]-Bk[0])*t,Bk[1]+(A[1]-Bk[1])*t))
-deck=mat('deck',img=S+'art/deck.png',rough=.42,wear=.62,coat=.12,bump=.18,scale=70)
+deck=mat('deck',img=S+'art_b/deck.png',rough=.4,wear=.3,coat=.12,bump=.18,scale=70)
 poly('deck',[DK(0,1),DK(W,1),DK(W,0),DK(0,0)],deck)
 poly('decksideL',[DK(-600,1),DK(0,1),DK(0,0),DK(-600,0)],black); poly('decksideR',[DK(W,1),DK(W+600,1),DK(W+600,0),DK(W,0)],black)
-f=DK(0,1); box('front',(-20,f.y-.02,f.z-3),(20,f.y+.1,f.z-.02),black)
+f=DK(0,1); box('front',(-20,f.y-.02,f.z-3),(20,f.y+.1,f.z-.02),silver)
 bpy.ops.mesh.primitive_cylinder_add(radius=.075,depth=40,location=(0,f.y-.02,f.z-.03),rotation=(0,math.pi/2,0),vertices=48); o=bpy.context.object; o.data.materials.append(tmold)
 for q in o.data.polygons: q.use_smooth=True
 nrm=(DK(100,0)-DK(0,0)).cross(DK(0,0)-DK(0,1)).normalized()
@@ -135,8 +136,8 @@ def button(x,t,c,r=.33):
     at=DK(x,t); m=pl('b',c); s=r/.33
     lathe([(r*1.0,0),(r*1.0,.05*s),(r*.95,.085*s),(r*.86,.095*s),(r*.79,.08*s),(r*.77,.02*s)],at,m)
     lathe([(r*.74,0),(r*.74,.15*s),(r*.71,.185*s),(r*.64,.195*s),(r*.45,.175*s),(r*.2,.16*s),(0.0001,.155*s)],at,m)
-button(1290,.55,(.62,.05,.028)); button(1385,.466,(.75,.40,.03)); button(1480,.5,(.62,.05,.028))
-button(1120,.2,(.72,.66,.52),.2); button(1185,.2,(.72,.66,.52),.2)
+button(1290,.55,(.85,.022,.16)); button(1385,.466,(.80,.80,.80)); button(1480,.5,(.19,.045,.85))
+button(1120,.2,(.02,.02,.022),.2); button(1185,.2,(.02,.02,.022),.2)
 # stick: dust washer, shaft leaning a little the way the last player left it, ball worn dull
 st=[]
 at=DK(970,.466)
@@ -145,7 +146,7 @@ lean=(rot.x+.05,.09,0)
 st.append(lathe([(.075,0),(.075,.46)],at,chrome,'shaft',lean)); st.append(lathe([(.15,.02),(.13,.12),(.09,.16),(.076,.17)],at,mat('boot',(.015,.015,.016),.6),'boot',lean))
 from mathutils import Euler
 bpy.ops.mesh.primitive_uv_sphere_add(radius=.255,location=at+Euler(lean).to_matrix()@Vector((0,0,.6)),segments=64,ring_count=32); ball=bpy.context.object
-ball.data.materials.append(mat('ball',(.55,.03,.02),.28,coat=.4)); st.append(ball)
+ball.data.materials.append(mat('ball',(.85,.022,.16),.25,coat=.4)); st.append(ball)
 for q in ball.data.polygons: q.use_smooth=True
 for x in (640,860,1210,1580,1790): 
     for t in (.09,.93):
@@ -153,7 +154,7 @@ for x in (640,860,1210,1580,1790):
 # side panels of the cabinet at the far edges, with T-moulding down the front edge
 for s in (-1,1):
     x=s*10.6
-    box('side',(x-.1*0 if s>0 else x-.8,-1.2,-9),(x+.8 if s>0 else x,2,9),black)
+    box('side',(x-.1*0 if s>0 else x-.8,-1.2,-9),(x+.8 if s>0 else x,2,9),silver)
     bpy.ops.mesh.primitive_cylinder_add(radius=.085,depth=18,location=(x+s*.06,-1.2,0),vertices=48); o=bpy.context.object; o.scale=(1,.7,1); o.data.materials.append(tmold)
     for q in o.data.polygons: q.use_smooth=True
 # light: the lamp spilling out under the marquee, the picture on the tube, and a dim room behind you
