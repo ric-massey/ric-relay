@@ -39,6 +39,9 @@
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     /* ── the frame ── */
+    /* the box is fixed as well as its parts: the sitewide visual modes put a transform on it, and
+       parts fixed inside a transformed box take their edges from that box */
+    .cabinet { position: fixed; z-index: 20; inset: 0; pointer-events: none; }
     .cabinet > * { position: fixed; z-index: 20; pointer-events: none; background-repeat: no-repeat; }
     .marquee { z-index: 23 !important; top: var(--bar); left: 0; right: 0; height: var(--marquee); background: #e9eaec url(img/sign.webp) center / auto 100%; }
     .wall { top: var(--top); bottom: var(--deck); width: calc(var(--wall) + 1px); background-color: #070808; background-size: auto 100%; }
@@ -71,9 +74,9 @@
        a plain link. The lettering is the site's own pixel font, so --px has to
        stay a multiple of 8. */
     main {
-      --px: 16px;
+      --px: 16px; --about: calc(var(--px) * 4.5); /* the script sets this to the longest description's height */
       min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-      padding: calc(var(--top) + var(--rim) + 14px) calc(var(--wall) + var(--rim) + 26px) calc(var(--deck) + var(--rim) + 14px);
+      padding: calc(var(--top) + var(--rim) + 14px) calc(var(--wall) + var(--rim) + 26px) calc(var(--deck) + var(--rim) + 14px + 18 * var(--u)); /* the 18 clears the stick's ball */
       font: 400 var(--px)/1.5 'Cabinet', ui-monospace, monospace; -webkit-font-smoothing: none;
     }
     h1 { font-size: calc(var(--px) * 2); font-weight: 400; line-height: 1.2; text-align: center; color: #fff; text-shadow: calc(var(--px) / 4) calc(var(--px) / 4) 0 var(--violet); }
@@ -87,26 +90,25 @@
     .menu a.on::before { visibility: visible; }
     main a:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
     /* The window takes what height the glass has left after the words, so the whole menu shows at once. */
-    .shot { width: min(100% - var(--px) / 2, (100svh - var(--top) - var(--deck) - 2 * var(--rim) - 36px - 11.6 * var(--px)) * 4 / 3); border: calc(var(--px) / 4) solid var(--violet); outline: calc(var(--px) / 4) solid #fff; outline-offset: 0; margin: calc(var(--px) / 4) auto; background: #000; }
+    .shot { width: min(100% - var(--px) / 2, (100svh - var(--top) - var(--deck) - 2 * var(--rim) - 36px - 18 * var(--u) - 7.1 * var(--px) - var(--about)) * 4 / 3); border: calc(var(--px) / 4) solid var(--violet); outline: calc(var(--px) / 4) solid #fff; outline-offset: 0; margin: calc(var(--px) / 4) auto; background: #000; }
     .shot { position: relative; }
     /* a tube's scan lines, over the picture only: across the words they cost contrast */
     .shot::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(#0000 0 2px, #0000001c 2px 3px); }
     .shot canvas { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
-    .about { text-align: center; height: calc(var(--px) * 4.5); margin-top: var(--px); overflow: hidden; }
+    .about { text-align: center; height: var(--about); margin-top: var(--px); }
     .about b { display: block; font-weight: 400; color: #63e6ff; }
     .about span { display: block; color: #fff; }
     .foot { display: flex; justify-content: space-between; gap: 20px; color: #b9bcc6; }
     .foot b { font-weight: 400; color: #63ff9a; animation: blink 1.2s steps(1) infinite; }
     @keyframes blink { 60% { visibility: hidden; } }
 
-    @media (min-height: 1120px) and (min-width: 1900px) { main { --px: 24px; } }
-    @media (min-height: 1500px) and (min-width: 2500px) { main { --px: 32px; } }
-    @media (max-height: 850px) { .menu a { font-size: var(--px); line-height: calc(var(--px) * 1.5); } }
-    @media (max-height: 760px) { .menu a { line-height: calc(var(--px) * 1.25); } }
+    @media (min-height: 1270px) and (min-width: 1900px) { main { --px: 24px; } }
+    @media (min-height: 1670px) and (min-width: 2500px) { main { --px: 32px; } }
+    @media (max-height: 890px) { .menu a { font-size: var(--px); line-height: calc(var(--px) * 1.5); } }
+    @media (max-height: 800px) { .menu a { line-height: calc(var(--px) * 1.25); } }
     @media (max-width: 1100px) { .side { display: none; } main { padding-left: calc(var(--wall) + var(--rim) + 14px); padding-right: calc(var(--wall) + var(--rim) + 14px); } .menu a { font-size: var(--px); } .menu { gap: var(--px); } }
     @media (max-width: 960px) {
       .foot { display: grid; gap: 8px; justify-items: center; }
-      .about { height: calc(var(--px) * 9); }
       .bar { justify-content: flex-start; flex-wrap: wrap; }
       .roomnav-toggle { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
       .roomnav-toggle-bars { width: 16px; height: 11px; border: solid currentColor; border-width: 2px 0; }
@@ -120,22 +122,31 @@
       main { display: block; padding: calc(var(--top) + var(--rim) + 12px) calc(var(--wall) + var(--rim) + 6px) calc(var(--deck) + var(--rim) + 24px); }
       h1 { font-size: 24px; }
       .menu { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; margin: 14px 0 20px; }
-      .menu a { font-size: 24px; line-height: 46px; }
+      .menu a { font-size: 24px; line-height: 46px; scroll-margin-top: calc(22svh + 160px); }
       .view { position: sticky; z-index: 2; top: calc(var(--top) + var(--rim)); padding-top: 6px; background: var(--tube); }
       .shot { width: min(100% - 8px, 22svh * 16 / 9); }
       .shot canvas { aspect-ratio: 16 / 9; }
-      .about { height: 102px; margin-top: 10px; }
+      .about { margin-top: 10px; }
     }
-    @media (max-width: 359px) and (orientation: portrait) { h1, .menu a { font-size: 16px; } .shot { width: min(100% - 8px, 14svh * 16 / 9); } .about { height: 150px; } }
-    @media (max-height: 460px) {
+    @media (max-width: 359px) and (orientation: portrait) { h1, .menu a { font-size: 16px; } .shot { width: min(100% - 8px, 14svh * 16 / 9); } }
+    /* too short for a sign and a control panel: keep the screen, and let the window stay put if the names scroll */
+    @media (max-height: 460px), (max-height: 600px) and (orientation: landscape) {
       :root { --marquee: 0px; --deck: 0px; } .marquee, .deck, .stick { display: none; }
       main { padding-top: 76px; padding-bottom: 32px; } h1 { font-size: 16px; } .menu { margin: 8px 0; }
       .menu a { line-height: 20px; }
-      .shot { width: min(100% - 8px, (100svh - 262px) * 4 / 3); } .about { height: 96px; }
+      .shot { width: min(100% - 8px, (100svh - 166px - var(--about)) * 4 / 3); }
+      .menu { align-items: start; } .view { position: sticky; top: calc(var(--top) + var(--rim) + 6px); }
     }
+    /* fingers need taller rows wherever there is room for them */
+    @media (pointer: coarse) and (min-width: 761px) and (min-height: 1000px) { .menu a { line-height: 40px; } }
+    @media (pointer: coarse) and (max-height: 600px) and (orientation: landscape) { .menu a { line-height: 28px; } }
     @media (max-width: 760px) and (orientation: landscape) { :root { --wall: 10px; } }
+    @media (min-width: 800px) and (max-height: 950px) { .foot { display: flex; gap: 10px; } }
+    @media (min-width: 640px) and (max-height: 600px) and (orientation: landscape) { .foot { display: flex; } }
+    @media (max-width: 600px) and (orientation: landscape) { .about span { display: none; } }
     @media (prefers-reduced-motion: reduce) { .foot b { animation: none; } }
   </style>
+  <noscript><style>.view { display: none; }</style></noscript>
 </head>
 <body>
   <header class="bar">
@@ -195,7 +206,8 @@
        across: a clip for Ric's own games, and five of the classics played live
        by the Arcade's own rule engine. Until somebody touches the page the menu
        steps through the games by itself, the way a cabinet does while it waits;
-       the first move of the mouse, tap, key or scroll stops that for good.
+       a move of the mouse, tap, key or scroll stops that until the page has been
+       left alone for twenty seconds, and it never leaves a name being pointed at.
        A mouse picks by pointing, the arrow keys by moving, and a phone, which
        has no pointing, by scrolling. */
     (function () {
@@ -204,8 +216,8 @@
       var canvas = document.querySelector('.shot canvas'), g = canvas.getContext('2d');
       var who = document.querySelector('.about b'), what = document.querySelector('.about span');
       var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
-      var phone = matchMedia('(max-width: 760px) and (orientation: portrait)');
-      var clip = document.createElement('video'), stills = [], at = -1, wait, queued;
+      var mouse = matchMedia('(hover: hover)'), phone = matchMedia('(max-width: 760px) and (orientation: portrait)');
+      var clip = document.createElement('video'), stills = [], at = -1, wait, queued, held;
       clip.muted = clip.loop = clip.playsInline = true;
 
       /* Five classics, played by the rules in projects/arcade/engine.js. Tetris
@@ -300,7 +312,7 @@
       }
       function frame(now) {
         var row = rows[at];
-        if ('play' in row.dataset && window.ArcadePreview) {
+        if ('play' in row.dataset && E && window.ArcadePreview) {
           var p = players[row.id];
           if (!p.game) { p.game = p.create(); for (var n = p.warm || 0; n > 0; n--) p.step(); p.due = now + p.every; }
           if (now >= p.due) { p.step(); p.due = now + p.every; }
@@ -323,14 +335,31 @@
       function size() {
         var h = phone.matches ? 180 : 240;
         if (canvas.height !== h) { canvas.height = h; still(); }
+        fit();
       }
-      function rest() { clearInterval(wait); }
-      /* On a phone the waiting menu keeps to the names that are on the glass. */
+      function onGlass(r) {
+        var b = r.getBoundingClientRect(), g = document.querySelector('.glass').getBoundingClientRect();
+        var top = phone.matches ? document.querySelector('.view').getBoundingClientRect().bottom : g.top;
+        return b.top >= top - 2 && b.bottom <= g.bottom + 2;
+      }
+      /* The waiting menu keeps to the names that can be seen. */
       function next() {
-        if (document.hidden) return;
-        var i = (at + 1) % rows.length;
-        if (phone.matches && rows[i].getBoundingClientRect().bottom > document.querySelector('.glass').getBoundingClientRect().bottom) i = 0;
-        pick(i);
+        wait = setTimeout(next, 5000);
+        if (document.hidden || document.querySelector('.menu :focus') || (mouse.matches && document.querySelector('.menu li:hover'))) return;
+        for (var n = 1; n <= rows.length; n++) {
+          var i = (at + n) % rows.length;
+          if (onGlass(rows[i])) { pick(i); return; }
+        }
+      }
+      function rest() { clearTimeout(wait); if (!calm) wait = setTimeout(next, 20000); }
+      /* The words' space is the longest description's, so nothing is cut off and nothing jumps. */
+      function fit() {
+        var about = who.parentNode, most = 0, main = document.querySelector('main');
+        about.style.height = 'auto';
+        rows.forEach(function (r) { who.textContent = r.dataset.who; what.textContent = r.dataset.what; most = Math.max(most, about.offsetHeight); });
+        about.style.height = '';
+        main.style.setProperty('--about', most + 'px');
+        who.textContent = rows[at].dataset.who; what.textContent = rows[at].dataset.what;
       }
 
       rows.forEach(function (r, i) {
@@ -338,7 +367,8 @@
         r.addEventListener('focus', function () { pick(i); });
       });
       addEventListener('scroll', function () {
-        if (!phone.matches || queued) return;
+        rest();
+        if (!phone.matches || queued || held) return;
         queued = requestAnimationFrame(function () {
           queued = 0;
           var most = document.documentElement.scrollHeight - innerHeight;
@@ -355,18 +385,30 @@
       /* Coming back with the browser's Back button can leave the clip stopped. */
       addEventListener('pageshow', function (e) { if (e.persisted && !calm && rows[at].dataset.clip) run(); });
 
-      var asked = rows.map(function (r) { return '#' + r.id; }).indexOf(location.hash);
-      pick(Math.max(0, asked)); size();
+      /* An address ending in a game's name starts on it. The browser scrolls to it
+         by itself, and that scroll must not choose a different one on a phone. */
+      function asked() {
+        var i = rows.map(function (r) { return '#' + r.id; }).indexOf(location.hash);
+        if (i >= 0) { held = true; pick(i); rest(); }
+        return i >= 0;
+      }
+      if (!asked()) pick(0);
+      size();
+      if (document.fonts) document.fonts.ready.then(fit);
+      addEventListener('hashchange', asked);
       addEventListener('load', function () {
         rows.forEach(function (r, i) { fetchStill(i); });
       });
+      ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function (n) {
+        addEventListener(n, function (e) {
+          if (n === 'pointermove' && !e.movementX && !e.movementY) return; /* the page moved, not the mouse */
+          if (n !== 'pointermove' && n !== 'focusin') held = false;
+          rest();
+        }, { passive: true });
+      });
       if (calm) return;
       requestAnimationFrame(frame);
-      if (asked >= 0) return;
-      wait = setInterval(next, 5000);
-      ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function (n) {
-        addEventListener(n, rest, { passive: true, once: true });
-      });
+      if (!wait) wait = setTimeout(next, 5000);
     })();
   </script>
   <script src="../../../effects.js"></script>

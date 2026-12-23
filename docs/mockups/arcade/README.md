@@ -14,7 +14,8 @@ it" to a mockup). Open `index.html` from a server at the repo's root.
   game"). It had been the front door with games for rooms. Now: every name in one list,
   Ric's five in white and the nine classics in amber, and a window showing the game you
   are on, drawn 320 dots across. Each row is a plain link. Until somebody touches the
-  page the menu steps through the games by itself; with reduced motion it holds still.
+  page, and again after twenty idle seconds, the menu steps through the games by itself;
+  with reduced motion it holds still.
 - The cabinet is a 3D scene rendered in Blender, with one camera and one set of lights,
   cut into pieces that each hold an edge of the window. Nothing on it does anything.
 - The side art gives each of the fourteen games the same square, plus the site's triangle.
@@ -25,6 +26,8 @@ it" to a mockup). Open `index.html` from a server at the repo's root.
   `projects/arcade/preview.js`. The other four are the real cover pictures.
 - **Choosing**: a mouse points, the up and down keys move and Enter opens, and a phone,
   which can't point, chooses by scrolling. `#tetris` on the address starts on Tetris.
+- The box is `position: fixed` as well as its parts, or the sitewide visual modes in
+  `effects.js` (which put a transform on it) collapse it. The live page has that bug.
 - The scan lines cover the picture only, because across the words they cost contrast.
 - Catacombs is first (Ric, 2026-12-23: "Catacombs goes first"). The live page and
   `pages.test.cjs` still put Kondrite first, so both change if this goes live.
