@@ -91,8 +91,12 @@ research the skeliton page"). It was the last thing, and before that it opened a
 
 ## The map, the skeleton and the hit sound (Ric, 2026-12-22)
 
-- **M shows this house and its cellar**, two sheets, each opening with all of it in view (`frame` in `papers.js`), not Paris ("it should be a map of the house and the secound floor").
-  `sheets` in `page/tutorial.js` inks them from the plan the ground is dug from, so a moved wall moves on the map;
+- **M shows this house and its cellar**, two sheets, not Paris ("it should be a map of the house and the secound floor").
+  **Each opens whole, edge to edge** (`frame` in `papers.js`; Ric, 2026-12-23: "Make the maps zoomed out like this and make them
+  look better.  Rn they start zoomed in"). `HOUSE.plan` in `draw/house.js` draws them as an old survey: hatched walls and rock,
+  the furniture outlined, a title, a key, a scale and a compass. It reads the plan the ground is dug from and the
+  same list of furniture, so a moved wall or bed moves on the map; `sheets` in `page/tutorial.js` has the names and how large each is.
+  The backpack and flashlight are not on it (he has to find the backpack).
   `papers.maps` lays them in place of the quarry's and takes them away again for the practice server. Where he is shows in
   the house only, as the real map shows it on floor 1 only. In the house papers are read by daylight.
 - **The skeleton is whiter than the real game's** (Ric, 2026-12-22: "more white so he is easier to see"): `white` on it in

@@ -776,21 +776,20 @@
       /* The shafts' rings keep about their size on the screen as the map zooms (Ric, 2026-12-14: they "block a bit of the
          map ... have it change as you zoom out and in"): zoomed in they cover less and less of the tunnels, zoomed out
          they grow, but no more than 1.25 times, where floor 2's closest pair (25 px apart) would start to touch. */
-      paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));
+      paper.style.setProperty("--kr", Math.min(ownMaps ? 2.2 : 1.25, 1 / Math.pow(z, 0.8))); // the tutorial's few names have room to grow
     };
-    /* the tutorial's sheets open with all of the house, or the cellar, in view (`view`, on the sheet), clear of the lesson's
-       scrap: beside it, or under it on a narrow window (Ric, 2026-12-22: "the map doesnt show the house or cellar") */
-    function frame(s) {
+    /* the tutorial's sheets open whole, edge to edge (Ric, 2026-12-23, of a photo of one zoomed right out: "Make the maps
+       zoomed out like this ... Rn they start zoomed in"), clear of the lesson's scrap: beside it, or under it on a narrow window */
+    function frame() {
       const VW = el.clientWidth,
         VH = el.clientHeight,
-        [a, b, c, d] = s.view,
-        L = VW > 700 ? 350 : 16,
+        L = VW > 700 ? 345 : 16,
         T = VW > 700 ? 24 : 112,
         w = VW - L - (VW > 700 ? 60 : 16),
         h = VH - T - (VW > 700 ? 130 : 76);
-      z = Math.min(w / (c - a), h / (d - b));
-      x = L + w / 2 - ((a + c) / 2) * z;
-      y = T + h / 2 - ((b + d) / 2) * z;
+      z = Math.min(w / PW, h / PH);
+      x = Math.max(L, (VW - PW * z) / 2); // in the middle of the window where the scrap leaves room
+      y = T + (h - PH * z) / 2;
     }
     function keepIn() {
       const m = 120;
@@ -1070,7 +1069,7 @@
     function turn(by) {
       const n = floor + by;
       if (open !== "map" || !FLOORS.length || n < 0 || n > last()) return false;
-      if (ownMaps) frame(ownMaps[n]);
+      if (ownMaps) frame();
       showFloor(n, true);
       if (ownMaps) place();
       if (hooks.sound) hooks.sound("page-turn");
@@ -2358,7 +2357,7 @@
           x = VW / 2 - a * z;
           y = VH / 2 - b * z;
         }
-        if (ownMaps && what === "map") frame(ownMaps[world.me.level] || ownMaps[0]);
+        if (ownMaps && what === "map") frame();
         inking = false;
         pen1 = null;
         penBar();

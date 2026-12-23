@@ -415,62 +415,34 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     };
 
     /* ---- the map: this house and its cellar, not the quarry (Ric, 2026-12-22: "it should be a map of the house and the
-       secound floor"). Inked from the plan the ground was dug from, on the game's own paper (tools/build-map-images.py), both
-       floors to one scale so the hatch lies over the ladder. Where he is shows on the first sheet only, as in the game. ---- */
+       secound floor"). Drawn by draw/house.js (`plan`) from the plan the ground was dug from, each as large as its sheet
+       allows. Where he is shows on the first sheet only, as in the game. ---- */
     function sheets() {
-      const W = 1290,
-        H = 930,
-        k = 47,
-        x0 = 0.5 - W / k / 2,
-        y0 = 1.1 - H / k / 2,
-        box = [X(x0), Y(y0), X(x0 + W / k), Y(y0 + H / k)],
-        name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 }),
-        hatch = [[X(HATCH[0]), Y(HATCH[1]), 1]];
-      return ["Your house", "The cellar"].map((title, L) => {
-        const c = document.createElement("canvas");
-        c.width = W;
-        c.height = H;
-        const g = c.getContext("2d"),
-          im = g.createImageData(W, H),
-          px = new Uint32Array(im.data.buffer),
-          open = new Uint8Array(W * H);
-        for (let j = 0; j < H; j++)
-          for (let i = 0; i < W; i++) open[j * W + i] = plan[L](x0 + (i + 0.5) / k, y0 + (j + 0.5) / k) > 0 ? 1 : 0;
-        for (let j = 0; j < H; j++)
-          for (let i = 0; i < W; i++) {
-            const n = j * W + i,
-              edge = open[n] && !(open[n - 1] && open[n + 1] && open[n - W] && open[n + W]);
-            px[n] = edge ? 0xff142238 : open[n] ? 0xffc8e5ef : 0xffadd0dd; // ABGR: ink, a way, the paper
-          }
-        g.putImageData(im, 0, 0);
-        g.font = '16px "Jacques Francois", Georgia, serif';
-        g.fillStyle = "#38221a";
-        g.fillText(title, 18, 27);
-        g.fillStyle = L ? "#5f1812" : "#1e3a5a";
-        g.fillText(L ? "Red: up" : "Blue: down", 18, 48);
-        let [a, b, c2, d] = [W, H, 0, 0];
-        for (let n = 0; n < open.length; n++)
-          if (open[n]) {
-            const i = n % W,
-              j = (n / W) | 0;
-            [a, b, c2, d] = [Math.min(a, i), Math.min(b, j), Math.max(c2, i), Math.max(d, j)];
-          }
+      const hatch = [[X(HATCH[0]), Y(HATCH[1]), 1]];
+      return [
+        { title: "Your house", k: 64, cx: 3.35, cy: 0.6 },
+        { title: "The cellar", k: 57, cx: -0.7, cy: 3.1 }
+      ].map((s, L) => {
+        // k: paper pixels to a metre; cx, cy: the spot in the middle of the sheet
+        const { k } = s,
+          x0 = s.cx - 645 / k,
+          y0 = s.cy - 465 / k,
+          name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 });
         return {
           L,
-          box,
-          view: [a - 12, b - 12, c2 + 12, d + 12], // what to have in view when it is opened
-          src: c.toDataURL(),
+          box: [X(x0), Y(y0), X(x0 + 1290 / k), Y(y0 + 930 / k)],
+          src: HOUSE.plan({ L, title: s.title, k, x0, y0, plan: plan[L], things: THINGS.filter(t => t[0] === L) }),
           ups: L ? hatch : [],
           downs: L ? [] : hatch,
           names: L
-            ? [name("Barrels", -5.2, 5), name("Chest", -9.4, 5.9)]
+            ? [name("Barrels", -5.2, 5), name("Chest", -9.3, 6.1), name("Ladder", 8.1, 4.4)]
             : [
-                name("Bedroom", 2.1, 1.8),
-                name("Kitchen", 1.8, -3),
-                name("Bathroom", 2.7, 5.4),
-                name("Living room", 9.4, -2.1),
+                name("Bedroom", 2.2, 2.65),
+                name("Kitchen", 1.8, -3.9),
+                name("Bathroom", 2.9, 5.35),
+                name("Living room", 9.4, -2.3),
                 name("Hall", 5.5, -4.4),
-                name("Cellar", 8.5, 4.5)
+                name("Cellar", 7.95, 4.35)
               ]
         };
       });
