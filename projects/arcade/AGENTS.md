@@ -33,6 +33,14 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   The standalone preview renderer in `projects/arcade/preview.js` uses the same rule engine.
   The quick checks include `projects/arcade/test/engine.test.cjs`,
   `projects/arcade/test/pages.test.cjs` and `worker/arcade.test.mjs`.
+  **The Arcade page (`gaming.html`) is a cabinet you stand at, and only its edges are**
+  (Ric, 2026-12-23: "i dont want it ot be a gimmick i just want the outside of the page
+  to look like im on an arcade cabnet tehn i scroll and select with my mouse like anty
+  other page"). Marquee, side panels, bezel and control panel are fixed drawings with
+  `pointer-events: none`; the page scrolls under them and every game is a plain link.
+  Don't make the stick, the buttons or a coin slot do anything. Their sizes all come from
+  the variables at the top of the page's CSS. The screen's pixel lettering is ours, built
+  by `assets/gaming/build-font.py`; use it at whole multiples of 8px on desktop.
   **On the Arcade they come after Ric's own games** (2026-11-14, Ric: "I want those
   games but I want it in arcade. Next to the games that I have made."). They had
   gone in as a plain grid above everything, which pushed KONDRITE's hero down the

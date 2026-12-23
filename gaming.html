@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Arcade — playable games</title>
   <meta name="description" content="Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#141414">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0c11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="Arcade — playable games">
@@ -19,783 +19,313 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://ricmassey.com/gaming">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23141414'/><path d='M31 40h38a19 19 0 0 1 18 25 11 11 0 0 1-20 4l-2-4H37l-2 4a11 11 0 0 1-20-4 19 19 0 0 1 18-25Z' fill='none' stroke='%23a855f7' stroke-width='6'/><path d='M29 51h11M34 45v11' stroke='%23a855f7' stroke-width='5' stroke-linecap='round'/><circle cx='64' cy='53' r='4' fill='%23a855f7'/><circle cx='74' cy='58' r='4' fill='%23a855f7'/></svg>">
-  <link rel="preload" as="image" href="assets/games/kondrite.jpg" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="assets/gaming/fonts/cabinet.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/frontdoor/kondrite.jpg" fetchpriority="high">
   <style>
-    /* Poppins, served from this site (bug sweep D2-6, Ric 2026-10-29: "self-host
-       them"); it came from Google Fonts on every visit. OFL, licence beside the
-       files in assets/gaming/fonts/. */
-    /* latin-ext */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 300;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-300-latin-ext.woff2) format('woff2');
-      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-    }
-    /* latin */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 300;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-300-latin.woff2) format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
-    /* latin-ext */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-400-latin-ext.woff2) format('woff2');
-      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-    }
-    /* latin */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-400-latin.woff2) format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
-    /* latin-ext */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 500;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-500-latin-ext.woff2) format('woff2');
-      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-    }
-    /* latin */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 500;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-500-latin.woff2) format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
-    /* latin-ext */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 600;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-600-latin-ext.woff2) format('woff2');
-      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-    }
-    /* latin */
-    @font-face {
-      font-family: 'Poppins';
-      font-style: normal;
-      font-weight: 600;
-      font-display: swap;
-      src: url(assets/gaming/fonts/poppins-600-latin.woff2) format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
-
     /* ARCADE
        ────────────────────────────────────────────────────────────────────────
-       Light, wide and editorial: a full-bleed hero, then one long alternating
-       row per game, the way a well-made shopfront site reads. Poppins at 400
-       in caps with the tracking opened right up — the type is doing most of
-       the work, so it is never heavier than it needs to be.
+       You are standing at a cabinet and the page is on its screen. The machine
+       is only a frame: it holds still at the edges of the window while the page
+       scrolls and clicks like any other. Ric, 2026-12-23: "i dont want it ot be
+       a gimmick i just want the outside of the page to look like im on an
+       arcade cabnet tehn i scroll and select with my mouse like anty other
+       page". So nothing on the frame does anything except the room links. Don't
+       wire up the stick or the buttons.
 
-       Everything arrives on scroll. That is the signature of this kind of page
-       and it is also the thing most likely to go wrong, so: nothing is hidden
-       until the script says it is there to unhide it, every reveal is one-shot
-       rather than scroll-linked (linked progress feels twitchy under a
-       trackpad), and prefers-reduced-motion turns the whole lot off and simply
-       shows the page. */
+       Cabinet: our own pixel lettering, for the screen, whole pixels at 16, 24
+       and 32px (assets/gaming/build-font.py). Poppins: everything else. */
+    @font-face { font-family: 'Cabinet'; font-display: swap; src: url(assets/gaming/fonts/cabinet.woff2) format('woff2'); }
+    @font-face { font-family: 'Poppins'; font-weight: 400; font-display: swap; src: url(assets/gaming/fonts/poppins-400-latin.woff2) format('woff2'); }
+    @font-face { font-family: 'Poppins'; font-weight: 500; font-display: swap; src: url(assets/gaming/fonts/poppins-500-latin.woff2) format('woff2'); }
 
     :root {
-      color-scheme: light;
-
-      --ink: #262626;
-      --ink-soft: #6b6b6b;
-      --paper: #ffffff;
-      --paper-2: #f5f4f2;
-      --dark: #141414;
-      --line: #e4e2de;
-      /* Deepened one step (bug sweep D2-8): #a855f7 was under 4.5:1 on white,
-         and it is the colour of every "Play" button and the eyebrows. */
-      --accent: #8b3fd9;
-      --accent-deep: #7a2fc4;
-
-      --track: 0.18em;      /* the letter-spacing the whole page is built on */
-      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-      --shell: 1240px;
+      color-scheme: dark;
+      --navy: #17233b;
+      --red: #d8392b;
+      --orange: #f08a24;
+      --yellow: #f8d26a;
+      --cream: #f8e9c6;
+      --ink: #eceef4;
+      --soft: #b4bac9;
+      --black: #0b0c11;
+      --tube: #080a12;
+      /* The frame. Everything on it is placed from these four. */
+      --bar: 44px;
+      --marquee: clamp(64px, 12svh, 112px);
+      --deck: clamp(84px, 14svh, 128px);
+      --wall: max(7%, calc(50% - 600px));
+      --rim: 26px;
+      --top: calc(var(--bar) + var(--marquee));
     }
-
     * { box-sizing: border-box; margin: 0; }
-    html { scroll-behavior: smooth; }
-
+    /* Keeps anything scrolled to, or tabbed to, out from under the frame. */
+    html { scroll-padding: calc(var(--top) + var(--rim) + 20px) 0 calc(var(--deck) + var(--rim) + 20px); }
     body {
-      min-height: 100svh;
-      background: var(--paper);
+      background: var(--tube);
       color: var(--ink);
-      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-      font-weight: 400;
-      line-height: 1.7;
-      -webkit-font-smoothing: antialiased;
+      font: 400 1rem/1.55 'Poppins', system-ui, sans-serif;
       overflow-x: hidden;
     }
+    a { color: inherit; }
+    img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    :focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+    .relay-scene { display: none !important; }   /* the sitewide backdrop; the cabinet is the room */
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-    a { color: inherit; text-decoration: none; }
-    img, video { display: block; }
-    p { text-wrap: pretty; }
+    /* ── the frame ── */
+    .cabinet > * { position: fixed; z-index: 20; pointer-events: none; }
 
-    *:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-
-    /* The site's shared backdrop is built for the dark rooms — faint neon
-       blooms on near-black. On a white page it is fog. */
-    .relay-scene { display: none !important; }
-
-    /* ── type ──
-       One rule for every heading on the page: caps, wide, and light. */
-    h1, h2, h3 {
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: var(--track);
-      line-height: 1.18;
-      text-wrap: balance;
-    }
-    h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
-    h2 { font-size: clamp(1.6rem, 3vw, 2.45rem); }
-    h3 { font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.26em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    /* The short rule that sits over a heading in this kind of layout. */
-    .rule {
-      display: block;
-      width: 46px; height: 2px;
-      margin: 1.1rem 0 1.3rem;
-      background: var(--accent);
-    }
-    .centered .rule { margin-left: auto; margin-right: auto; }
-
-    /* ── buttons ──
-       Square, uppercase, and big enough to be the obvious thing on the screen. */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      min-height: 56px;
-      padding: 0 2.1rem;
-      border: 2px solid var(--accent);
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      transition: background 0.25s var(--ease), border-color 0.25s var(--ease),
-                  color 0.25s var(--ease), transform 0.25s var(--ease);
-    }
-    .btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); transform: translateY(-2px); }
-    .btn::before {
-      content: "";
-      width: 0; height: 0;
-      border-style: solid;
-      border-width: 5px 0 5px 9px;
-      border-color: transparent transparent transparent currentColor;
-    }
-    .btn.light { background: #fff; border-color: #fff; color: var(--dark); }
-    .btn.light:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    /* ── announcement bar ── */
-    .strip {
-      background: var(--dark);
-      color: #fff;
-      text-align: center;
-      padding: 0.7rem 1.25rem;
-      font-size: 0.72rem;
-      font-weight: 400;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-    }
-    .strip b { color: var(--accent); font-weight: 500; }
-
-    /* ── header ── */
-    .barwrap {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
-    }
-    .barwrap.scrolled { border-bottom-color: var(--line); box-shadow: 0 10px 30px -24px rgba(0,0,0,0.5); }
-    .bar {
-      max-width: var(--shell);
-      margin: 0 auto;
-      padding: 0.9rem 1.5rem;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 1.5rem;
-    }
-    .mark {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 62px; height: 62px;
-      border-radius: 50%;
-      background: var(--dark);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      flex: 0 0 auto;
-    }
-    nav.launcher { display: flex; align-items: center; gap: 0.1rem; flex-wrap: wrap; justify-content: flex-end; }
-    nav.launcher a, nav.launcher .here {
-      position: relative;
-      padding: 0.55rem 0.7rem;
-      font-size: 0.7rem;
-      font-weight: 400;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-      transition: color 0.2s var(--ease);
-    }
-    nav.launcher a:hover { color: var(--ink); }
-    nav.launcher .here { color: var(--ink); font-weight: 500; }
-    nav.launcher .here::after {
-      content: "";
-      position: absolute; left: 0.7rem; right: 0.7rem; bottom: 0.28rem;
-      height: 2px; background: var(--accent);
-    }
-
-    /* The shared room switcher. effects.js injects the button and tags the
-       nav; the room supplies the look and decides the breakpoint. */
-    .roomnav-toggle { display: none; }
-    @media (max-width: 900px) {
-      .roomnav-toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.55rem;
-        min-height: 44px;
-        padding: 0 1rem;
-        border: 1px solid var(--line);
-        background: #fff;
-        color: var(--ink);
-        font: inherit;
-        font-size: 0.7rem;
-        font-weight: 500;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: border-color 0.2s var(--ease);
-      }
-      .roomnav-toggle[aria-expanded="true"] { border-color: var(--accent); }
-      .roomnav-toggle-bars {
-        position: relative;
-        width: 15px; height: 10px;
-        border-top: 1.5px solid currentColor;
-        border-bottom: 1.5px solid currentColor;
-      }
-      .roomnav-toggle-bars::after {
-        content: "";
-        position: absolute;
-        inset: calc(50% - 0.75px) 0 auto;
-        border-top: 1.5px solid currentColor;
-      }
-      nav.launcher[data-roomnav] { display: none; }
-      nav.launcher[data-roomnav].roomnav-open {
-        display: flex;
-        order: 3;
-        flex-basis: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 0.5rem 0 0.3rem;
-        border-top: 1px solid var(--line);
-        margin-top: 0.7rem;
-      }
-      nav.launcher[data-roomnav].roomnav-open a,
-      nav.launcher[data-roomnav].roomnav-open .here {
-        padding: 0.85rem 0.2rem;
-        font-size: 0.74rem;
-        border-bottom: 1px solid var(--line);
-      }
-      nav.launcher[data-roomnav].roomnav-open .here::after { display: none; }
-      .bar { flex-wrap: wrap; }
-    }
-
-    /* ── hero ──
-       Full bleed, centred, white caps over the art. */
-    .hero { position: relative; isolation: isolate; }
-    .hero .art { position: relative; height: clamp(460px, 78vh, 780px); overflow: hidden; }
-    /* The clip is texture here, not content.
-       Kondrite's loop runs on into its own menu — bright text, dead centre —
-       and the hero's caps sit right across it. Two headings competing at the
-       same size in the same place is not a hero, it is a mess. Dropped to a
-       little over a third brightness the art still moves and still says
-       "vector game" while the type on top of it stays the thing you read. */
-    .hero video {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      background: var(--dark);
-      filter: brightness(0.38) saturate(1.15);
-    }
-    .hero .art::after {
-      content: "";
-      position: absolute; inset: 0;
+    .marquee {
+      top: var(--bar); left: 0; right: 0; height: var(--marquee);
+      display: grid; place-items: center;
       background:
-        radial-gradient(120% 90% at 50% 50%, rgba(12,12,12,0.55), rgba(12,12,12,0.2) 70%),
-        linear-gradient(180deg, rgba(12,12,12,0.5), rgba(12,12,12,0.34) 45%, rgba(12,12,12,0.72));
+        linear-gradient(#0000 calc(100% - 7px), #2a1a12 0),
+        linear-gradient(#2a1a12 5px, #0000 0),
+        radial-gradient(ellipse 62% 130% at 50% 50%, #fff8e2, var(--cream) 45%, #dcb877 100%);
+      box-shadow: 0 12px 24px #000c;
     }
-    .hero-inner {
-      position: absolute; inset: 0; z-index: 2;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 0.2rem;
-      text-align: center;
-      padding: 2rem 1.5rem;
-      color: #fff;
-    }
-    .hero-inner .eyebrow { color: #fff; opacity: 0.86; }
-    .hero-inner h1 { margin-top: 0.5rem; max-width: 16ch; }
-    .hero-inner p {
-      max-width: 56ch;
-      margin: 1.1rem 0 1.9rem;
-      font-size: clamp(0.95rem, 1.3vw, 1.05rem);
-      font-weight: 300;
-      color: rgba(255,255,255,0.9);
-    }
-    .hero-meta {
-      margin-top: 1.6rem;
-      font-size: 0.7rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.72);
-    }
+    .cabinet > .marquee, .cabinet > .deck { z-index: 22; }
+    .marquee svg { height: calc(var(--marquee) - 30px); max-width: 88vw; }
+    .marquee use { fill: none; stroke-linejoin: round; }
+    .l1 { stroke: #2a1a12; stroke-width: 32; }
+    .l2 { stroke: var(--red); stroke-width: 26; }
+    .l3 { stroke: var(--orange); stroke-width: 15; }
+    .l4 { stroke: var(--yellow); stroke-width: 5; }
 
-    /* ── a game, as a row ── */
-    .rows { max-width: var(--shell); margin: 0 auto; padding: 0 1.5rem; }
-    .lead {
-      max-width: 720px;
-      margin: clamp(4rem, 9vw, 7rem) auto clamp(2.5rem, 5vw, 4rem);
-      text-align: center;
-    }
-    .lead p { color: var(--ink-soft); font-weight: 300; }
+    .wall { top: var(--top); bottom: var(--deck); width: var(--wall); overflow: hidden; background: var(--navy); }
+    .wall.left { left: 0; } .wall.right { right: 0; transform: scaleX(-1); }
+    .wall svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .s1 { fill: var(--red); } .s2 { fill: var(--orange); } .s3 { fill: var(--yellow); }
+    /* The panels go into shade as they run back to the screen and up under the marquee. */
+    .wall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000b, #0000 34%), linear-gradient(90deg, #0001, #000c); }
 
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: clamp(2rem, 5vw, 5rem);
-      padding: clamp(2.5rem, 5vw, 4.5rem) 0;
-    }
-    .row + .row { border-top: 1px solid var(--line); }
-    #catacombs { scroll-margin-top: 7rem; }
-    .row .art {
-      position: relative;
-      aspect-ratio: 16 / 10;
+    /* Four thick borders of different darkness meet at mitred corners, which is
+       what a recessed bezel looks like from the front. The glass inside it is
+       rounded, and its shadow fills the corners the rounding leaves. */
+    .bezel {
+      top: calc(var(--top) - 1px); bottom: calc(var(--deck) - 1px); left: var(--wall); right: var(--wall);
       overflow: hidden;
-      background: var(--paper-2);
+      border: var(--rim) solid; border-color: #040406 #101218 #23262f;
     }
-    .row .art video { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
-    .row:hover .art video { transform: scale(1.04); }
-    /* Image on the right for every other row, without reordering the DOM —
-       the reading order stays name-then-picture for a screen reader. */
-    .row.flip .art { order: 2; }
-    .row .say { max-width: 46ch; }
-    .row .say p { color: var(--ink-soft); font-weight: 300; margin-bottom: 1.9rem; }
-    .row h2 { margin-top: 0.3rem; }
-
-    .status {
-      position: absolute; top: 1rem; left: 1rem; z-index: 2;
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.4rem 0.9rem;
-      background: rgba(255,255,255,0.94);
-      color: var(--dark);
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-    }
-    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-
-    /* ── closing panel ── */
-    .close {
-      margin-top: clamp(3rem, 6vw, 5rem);
-      background: var(--dark);
-      color: #fff;
-      text-align: center;
-      padding: clamp(3.5rem, 8vw, 6.5rem) 1.5rem;
-    }
-    .close p {
-      max-width: 52ch;
-      margin: 0 auto 2rem;
-      font-weight: 300;
-      color: rgba(255,255,255,0.78);
-    }
-    .close .rule { background: var(--accent); }
-
-    .foot {
-      max-width: var(--shell);
-      margin: 0 auto;
-      padding: 2.2rem 1.5rem 3.5rem;
-      text-align: center;
-      color: var(--ink-soft);
-      font-size: 0.7rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-    .foot .vibe { color: var(--accent); font-weight: 500; }
-
-    /* ── arriving ──
-       One-shot, and deliberately not scroll-linked: tying opacity to scroll
-       position means the page breathes in and out as you nudge a trackpad,
-       which reads as a glitch rather than as polish. A child's delay is set
-       from JS so a row's picture and its words come in a beat apart. */
-    .js .up { opacity: 0; transform: translateY(26px); }
-    .js .up.in {
-      opacity: 1;
-      transform: none;
-      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
-      transition-delay: var(--d, 0ms);
-    }
-    /* The art doesn't slide, it opens — a wipe reads as more considered than
-       another thing sliding up, and it keeps the row from moving as one lump. */
-    .js .wipe .art { clip-path: inset(0 0 100% 0); }
-    .js .wipe.in .art {
-      clip-path: inset(0 0 0 0);
-      transition: clip-path 1.05s var(--ease);
-      transition-delay: var(--d, 0ms);
+    .glass {
+      height: 100%; border-radius: 22px;
+      box-shadow: 0 0 0 30px #000, inset 0 0 50px #000a;
+      background: repeating-linear-gradient(#0000 0 2px, #00000014 2px 4px);
     }
 
-    @media (max-width: 900px) {
-      .bar { padding: 0.8rem 1.1rem; gap: 0.8rem; }
-      .mark { width: 52px; height: 52px; font-size: 0.7rem; }
-      .row { grid-template-columns: 1fr; gap: 1.6rem; }
-      .row.flip .art { order: 0; }
-      .rows { padding: 0 1.1rem; }
-      .hero .art { height: clamp(420px, 68vh, 620px); }
-      .btn { width: 100%; }
-      .row .say .btn { width: auto; }
+    /* The control panel tilts toward you, so the machine ends in a yellow lip. */
+    .deck {
+      bottom: 0; left: 0; right: 0; height: var(--deck);
+      background:
+        linear-gradient(#0000 calc(100% - 9px), var(--yellow) 0 calc(100% - 4px), #b98a2c 0),
+        linear-gradient(#000a, #0000 34%),
+        linear-gradient(#0000 60%, var(--red) 0 67%, var(--orange) 0 74%, var(--yellow) 0 81%, #0000 0),
+        linear-gradient(#0d1424, #22345a);
+      box-shadow: 0 -6px 18px #0009;
     }
-    @media (max-width: 560px) {
-      .row .say .btn { width: 100%; }
-      .strip { font-size: 0.7rem; letter-spacing: 0.14em; }
-    }
+    .deck svg { display: block; height: 118%; margin: 0 auto; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
 
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        transition-duration: 0.001ms !important;
-      }
-      .js .up { opacity: 1; transform: none; }
-      .js .wipe .art { clip-path: none; }
-    }
+    /* ── the other rooms, along the top edge of the machine ── */
+    .bar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; min-height: var(--bar); display: flex; justify-content: center; background: var(--black); }
+    nav.launcher { display: flex; justify-content: center; }
+    nav.launcher a, nav.launcher .here { padding: 0.65rem 0.8rem; font-size: 0.84rem; text-decoration: none; color: #b9bdc9; }
+    nav.launcher a:hover { color: #fff; }
+    nav.launcher .here { color: var(--yellow); }
+    .roomnav-toggle { display: none; }
 
-    /* ── the nine table and puzzle games ──
-       No collection name on the page — on 2026-11-13 Ric asked for them not to
-       be grouped under one ("put each having its own page on the arcade"). They are a shelf at the back of the same
-       storefront: the page's own eyebrow, rule and lead, and cards framed like
-       the rows above rather than a second, plainer catalogue on top of them.
-       Ric, 2026-11-14: "I want those games but I want it in arcade. Next to
-       the games that I have made." */
-    .classics { padding-bottom: clamp(3rem, 7vw, 6rem); }
-    .cabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.8rem, 3vw, 2.6rem) clamp(1rem, 2.2vw, 1.8rem); }
-    .cab { display: block; min-width: 0; color: inherit; text-decoration: none; }
-    .cab-art { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: #edece8; margin-bottom: 1.1rem; }
-    .cab-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s var(--ease); }
-    .cab:hover .cab-art img { transform: scale(1.04); }
-    .cab h3 { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 400; letter-spacing: -0.01em; margin: 0.35rem 0 0.3rem; }
-    .cab p { color: var(--ink-soft); font-weight: 300; font-size: 0.95rem; margin: 0; }
-    .cab:hover h3 { text-decoration: underline; text-underline-offset: 5px; }
-    .cab:focus-visible { outline: 3px solid var(--accent); outline-offset: 7px; }
-    @media (max-width: 900px) { .cabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 460px) { .cab p { font-size: 0.85rem; } .cab-art { margin-bottom: 0.7rem; } }
+    /* ── the page on the screen ── */
+    main {
+      padding: calc(var(--top) + var(--rim) + 34px) calc(var(--wall) + var(--rim) + 34px) calc(var(--deck) + var(--rim) + 44px);
+    }
+    h2, h3 { font-family: 'Cabinet', monospace; font-weight: 400; line-height: 1.35; -webkit-font-smoothing: none; }
+    h2 { font-size: 24px; color: var(--yellow); }
+    h3 { font-size: 16px; }
+    .game { display: block; text-decoration: none; }
+    .game p { color: var(--soft); text-wrap: pretty; }
+    .art { overflow: hidden; background: #000; }
+    .game:hover :is(h2, h3) { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+    .lead .art { height: clamp(240px, 46svh, 520px); }
+    .lead .words { display: flex; justify-content: space-between; align-items: center; gap: 28px; padding: 20px 0 8px; }
+    .lead h2 { font-size: 32px; }
+    .play { flex: none; font: 400 16px/1 'Cabinet', monospace; padding: 18px 20px 16px; background: var(--red); color: #fff; }
+    .game:hover .play { background: #b92a1d; }
+
+    .mine { display: grid; grid-template-columns: 1fr 1fr; gap: 38px 28px; margin-top: 38px; }
+    .mine .art { aspect-ratio: 16 / 9; margin-bottom: 14px; }
+
+    .shelf-head { margin: 64px 0 22px; padding-top: 30px; border-top: 4px solid var(--orange); }
+    .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 22px; }
+    .shelf .art { aspect-ratio: 3 / 2; margin-bottom: 12px; }
+    .shelf p { font-size: 0.92rem; }
+
+    .foot { margin-top: 56px; color: var(--soft); font-size: 0.88rem; }
+
+    @media (max-width: 960px) {
+      .bar { justify-content: flex-start; flex-wrap: wrap; }
+      .roomnav-toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #d9dbe2; font: inherit; font-size: 0.9rem; cursor: pointer; }
+      .roomnav-toggle-bars { width: 16px; height: 11px; border: solid currentColor; border-width: 2px 0; }
+      nav.launcher[data-roomnav] { display: none; }
+      nav.launcher[data-roomnav].roomnav-open { display: grid; grid-template-columns: 1fr 1fr; flex-basis: 100%; padding: 0 0 10px; }
+      nav.launcher[data-roomnav].roomnav-open > * { padding: 0.7rem 14px; min-height: 44px; font-size: 0.95rem; }
+    }
+    /* On a phone the frame is thin: it should still read as the machine and
+       leave the screen nearly all of the glass. */
+    @media (max-width: 700px) {
+      :root { --marquee: 54px; --deck: 62px; --wall: 9px; --rim: 9px; }
+      .marquee svg { height: 32px; }
+      .glass { border-radius: 14px; }
+      main { padding: calc(var(--top) + var(--rim) + 14px) calc(var(--wall) + var(--rim) + 12px) calc(var(--deck) + var(--rim) + 30px); }
+      .lead .art { height: auto; aspect-ratio: 3 / 2; }
+      .lead .words { display: block; }
+      .lead h2 { font-size: 24px; }
+      .play { display: block; text-align: center; margin-top: 14px; }
+      .mine { grid-template-columns: 1fr; gap: 30px; }
+      .shelf { grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+      h2 { font-size: 20px; }
+      .shelf h3 { font-size: 12px; }
+      .shelf p { font-size: 0.85rem; }
+    }
+    /* A phone on its side has no height to spare for the machine. */
+    @media (max-height: 460px) { :root { --marquee: 0px; --deck: 0px; } .cabinet > .marquee, .cabinet > .deck { display: none; } }
   </style>
   <script src="assets/visit.js" defer></script>
   <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Arcade — playable games","url":"https://ricmassey.com/gaming","description":"Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.","image":"https://ricmassey.com/assets/games/kondrite.jpg","inLanguage":"en","@type":"CollectionPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
 </head>
 <body>
-  <div class="strip">Fourteen games · No installs, no accounts · <b>Everything plays in the browser</b></div>
+  <header class="bar">
+    <nav class="launcher" aria-label="Terminal rooms">
+      <a href="terminal.html">terminal</a>
+      <a href="orrin.html">orrin</a>
+      <a href="psyche.html">psyche</a>
+      <a href="climbing.html">climbing</a>
+      <a href="training.html">training</a>
+      <a href="cs.html">cs</a>
+      <a href="weather.html">weather</a>
+      <a href="exploration.html">exploration</a>
+      <span class="here" aria-current="page">gaming</span>
+      <a href="entertainment.html">entertainment</a>
+    </nav>  </header>
 
-  <div class="barwrap" id="barwrap">
-    <header class="bar">
-      <a class="mark" href="terminal.html" aria-label="Ric's Terminal">Arcade</a>
-      <nav class="launcher" aria-label="Terminal rooms">
-        <a href="terminal.html">terminal</a>
-        <a href="orrin.html">orrin</a>
-        <a href="psyche.html">psyche</a>
-        <a href="climbing.html">climbing</a>
-        <a href="training.html">training</a>
-        <a href="cs.html">cs</a>
-        <a href="weather.html">weather</a>
-        <a href="exploration.html">exploration</a>
-        <span class="here" aria-current="page">gaming</span>
-        <a href="entertainment.html">entertainment</a>
-      </nav>
-    </header>
+  <!-- The machine. Drawing only: it never takes a click, and scrolling passes under it. -->
+  <div class="cabinet" aria-hidden="true">
+    <div class="wall left" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="s1" d="M0 4C55 4 45 60 100 60V68C45 68 55 16 0 16Z"/><path class="s2" d="M0 17C55 17 45 69 100 69V77C45 77 55 29 0 29Z"/><path class="s3" d="M0 30C55 30 45 78 100 78V86C45 86 55 42 0 42Z"/></svg></div>
+    <div class="wall right" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="s1" d="M0 4C55 4 45 60 100 60V68C45 68 55 16 0 16Z"/><path class="s2" d="M0 17C55 17 45 69 100 69V77C45 77 55 29 0 29Z"/><path class="s3" d="M0 30C55 30 45 78 100 78V86C45 86 55 42 0 42Z"/></svg></div>
+    <div class="bezel"><div class="glass"></div></div>
+    <div class="marquee"><svg viewBox="0 0 682 132" aria-hidden="true"><defs><g id="word"><path transform="translate(16 16)" d="M0 100V36A36 36 0 0 1 72 36V100M0 68H72"/><path transform="translate(134 16)" d="M0 100V0H42A29 29 0 0 1 42 58H0M40 58L72 100"/><path transform="translate(252 16)" d="M74 0H50A50 50 0 0 0 50 100H74"/><path transform="translate(356 16)" d="M0 100V36A36 36 0 0 1 72 36V100M0 68H72"/><path transform="translate(474 16)" d="M0 0V100H22A50 50 0 0 0 22 0Z"/><path transform="translate(592 16)" d="M72 0H0V100H72M0 50H62"/></g></defs><use href="#word" class="l1"/><use href="#word" class="l2"/><use href="#word" class="l3"/><use href="#word" class="l4"/></svg></div>
+    <div class="deck"><svg viewBox="0 0 640 130" aria-hidden="true"><ellipse cx="120" cy="96" rx="56" ry="24" fill="#0a0b10"/><ellipse cx="120" cy="93" rx="42" ry="17" fill="#2b303c"/><ellipse cx="120" cy="92" rx="17" ry="7" fill="#050609"/><path d="M114 40h12v51a6 3 0 0 1-12 0z" fill="#c9cdd6"/><path d="M121 40h5v51l-5 2z" fill="#6d727e"/><circle cx="120" cy="30" r="24" fill="#a3241a"/><circle cx="118" cy="28" r="21" fill="#d8392b"/><ellipse cx="111" cy="19" rx="8" ry="5" fill="#ff9d8e"/><ellipse cx="370" cy="92" rx="34" ry="17" fill="#0a0b10"/><ellipse cx="370" cy="90" rx="28" ry="13" fill="#94670f"/><path d="M342 82v8h56v-8z" fill="#94670f"/><ellipse cx="370" cy="82" rx="28" ry="13" fill="#f8d26a"/><ellipse cx="364" cy="79" rx="14" ry="5" fill="#fff3bf"/><ellipse cx="460" cy="92" rx="34" ry="17" fill="#0a0b10"/><ellipse cx="460" cy="90" rx="28" ry="13" fill="#8f4a0a"/><path d="M432 82v8h56v-8z" fill="#8f4a0a"/><ellipse cx="460" cy="82" rx="28" ry="13" fill="#f08a24"/><ellipse cx="454" cy="79" rx="14" ry="5" fill="#ffc88a"/><ellipse cx="550" cy="92" rx="34" ry="17" fill="#0a0b10"/><ellipse cx="550" cy="90" rx="28" ry="13" fill="#7f170e"/><path d="M522 82v8h56v-8z" fill="#7f170e"/><ellipse cx="550" cy="82" rx="28" ry="13" fill="#d8392b"/><ellipse cx="544" cy="79" rx="14" ry="5" fill="#ff8b7b"/></svg></div>
   </div>
 
   <main>
-    <section class="hero">
-      <div class="art">
-        <video class="clip" muted loop playsinline preload="auto" poster="assets/games/kondrite.jpg" aria-hidden="true">
-          <source src="assets/games/kondrite.webm" type="video/webm">
-        </video>
-      </div>
-      <div class="hero-inner">
-        <span class="eyebrow up">Now playing</span>
-        <h1 class="up">Kondrite</h1>
-        <p class="up">Up to five ships in a bright vector field. Play co-op survival, or a battle
-          royale that runs until one ship is left — bots fill the empty seats, and it goes online
-          when you want a crowd.</p>
-        <a class="btn light up" href="kondrite/index.html">Play Kondrite</a>
-        <div class="hero-meta up">1–5 players · Co-op &amp; battle royale · Online · No sign-in</div>
+    <h1 class="sr">Arcade</h1>
+
+    <section class="lead" aria-label="Kondrite">
+      <a class="game" id="kondrite" href="kondrite/index.html">
+        <div class="art"><video muted loop playsinline preload="auto" poster="assets/frontdoor/kondrite.jpg" aria-hidden="true"><source src="assets/frontdoor/kondrite.mp4" type="video/mp4"></video></div>
+        <div class="words">
+          <div>
+            <h2>Kondrite</h2>
+            <p>Five ships, co-op or battle royale, alone or online. 1–5 players, no sign-in.</p>
+          </div>
+          <span class="play">Play</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="mine" aria-label="More games Ric made">
+      <a class="game" id="catacombs" href="catacombs/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="assets/games/catacombs.jpg" aria-hidden="true"><source src="assets/games/catacombs.webm" type="video/webm"><source src="assets/games/catacombs.mp4" type="video/mp4"></video></div>
+        <h2>Catacombs</h2>
+        <p>Under Paris by flashlight, looking for the King's Crown. 1–5 players, beta.</p>
+      </a>
+      <a class="game" id="starfield" href="starfield/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="assets/games/starfield.jpg" aria-hidden="true"><source src="assets/games/starfield.webm" type="video/webm"><source src="assets/games/starfield.mp4" type="video/mp4"></video></div>
+        <h2>Starfield</h2>
+        <p>A rocket near lightspeed, through the real stars. 1 player, beta.</p>
+      </a>
+      <a class="game" id="farlight" href="farlight/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="assets/games/farlight.jpg" aria-hidden="true"><source src="assets/games/farlight.webm" type="video/webm"><source src="assets/games/farlight.mp4" type="video/mp4"></video></div>
+        <h2>Farlight</h2>
+        <p>Dive, launch, land flat. No score to chase. 1 player, beta.</p>
+      </a>
+      <a class="game" id="offramp" href="offramp/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="assets/games/offramp.jpg" aria-hidden="true"><source src="assets/games/offramp.webm" type="video/webm"><source src="assets/games/offramp.mp4" type="video/mp4"></video></div>
+        <h2>Offramp</h2>
+        <p>The real Interstate 40, all 2,551 miles, exit to exit. 1 player, beta.</p>
+      </a>
+    </section>
+
+    <section aria-labelledby="shelf-head">
+      <h2 class="shelf-head" id="shelf-head">You know these</h2>
+      <div class="shelf">
+      <a class="game" href="solitaire/index.html">
+        <div class="art"><img src="assets/games/solitaire.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Solitaire</h3>
+        <p>Draw one. Find your rhythm.</p>
+      </a>
+      <a class="game" href="tictactoe/index.html">
+        <div class="art"><img src="assets/games/tictactoe.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Tic-tac-toe</h3>
+        <p>Three in a row, friend or computer.</p>
+      </a>
+      <a class="game" href="chess/index.html">
+        <div class="art"><img src="assets/games/chess.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Chess</h3>
+        <p>A quiet match, alone or together.</p>
+      </a>
+      <a class="game" href="wordle/index.html">
+        <div class="art"><img src="assets/games/wordle.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Wordle</h3>
+        <p>A daily word and unlimited practice.</p>
+      </a>
+      <a class="game" href="sudoku/index.html">
+        <div class="art"><img src="assets/games/sudoku.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Sudoku</h3>
+        <p>One solution. Three difficulties.</p>
+      </a>
+      <a class="game" href="minesweeper/index.html">
+        <div class="art"><img src="assets/games/minesweeper.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Minesweeper</h3>
+        <p>Clear the field. Beat your best time.</p>
+      </a>
+      <a class="game" href="tetris/index.html">
+        <div class="art"><img src="assets/games/tetris.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Tetris</h3>
+        <p>Seven shapes. One more line.</p>
+      </a>
+      <a class="game" href="checkers/index.html">
+        <div class="art"><img src="assets/games/checkers.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Checkers</h3>
+        <p>Forced jumps and hard choices.</p>
+      </a>
+      <a class="game" href="snake/index.html">
+        <div class="art"><img src="assets/games/snake.jpg" alt="" width="900" height="600" loading="lazy"></div>
+        <h3>Snake</h3>
+        <p>Eat. Grow. Chase the high score.</p>
+      </a>
       </div>
     </section>
 
-    <div class="rows">
-      <div class="lead centered up">
-        <span class="eyebrow">Also in the arcade</span>
-        <span class="rule"></span>
-        <h2>Four more of mine, in beta</h2>
-        <p>Built to be played rather than finished. Open one and it runs — no launcher,
-          nothing to install. Same as the one above.</p>
-      </div>
-
-      <article class="row up wipe" id="catacombs">
-        <div class="art">
-          <span class="status">Beta</span>
-          <video class="clip" muted loop playsinline preload="none" poster="assets/games/catacombs.jpg" aria-hidden="true">
-            <source src="assets/games/catacombs.webm" type="video/webm">
-          </video>
-        </div>
-        <div class="say">
-          <span class="eyebrow">01 — Catacombs</span>
-          <span class="rule"></span>
-          <h2>Under Paris by flashlight</h2>
-          <p>Follow the clues to the King’s Crown. Host or join an online game for up to five players.</p>
-          <a class="btn" href="catacombs/index.html">Play Catacombs</a>
-        </div>
-      </article>
-
-      <article class="row flip up wipe">
-        <div class="art">
-          <span class="status">Beta</span>
-          <video class="clip" muted loop playsinline preload="none" poster="assets/games/starfield.jpg" aria-hidden="true">
-            <source src="assets/games/starfield.webm" type="video/webm">
-          </video>
-        </div>
-        <div class="say">
-          <span class="eyebrow">02 — Starfield</span>
-          <span class="rule"></span>
-          <h2>A rocket at lightspeed</h2>
-          <p>A relativistic rocket through the real star catalogue. Fly near lightspeed and
-            watch home-time run away from you.</p>
-          <a class="btn" href="starfield/index.html">Play Starfield</a>
-        </div>
-      </article>
-
-      <article class="row up wipe">
-        <div class="art">
-          <span class="status">Beta</span>
-          <video class="clip" muted loop playsinline preload="none" poster="assets/games/farlight.jpg" aria-hidden="true">
-            <source src="assets/games/farlight.webm" type="video/webm">
-          </video>
-        </div>
-        <div class="say">
-          <span class="eyebrow">03 — Farlight</span>
-          <span class="rule"></span>
-          <h2>All momentum, all feel</h2>
-          <p>Dive the slope, launch, tilt to land flat and keep your speed. There is no score
-            to chase — the whole game is the feel of a good landing.</p>
-          <a class="btn" href="farlight/index.html">Play Farlight</a>
-        </div>
-      </article>
-
-      <article class="row flip up wipe">
-        <div class="art">
-          <span class="status">Beta</span>
-          <video class="clip" muted loop playsinline preload="none" poster="assets/games/offramp.jpg" aria-hidden="true">
-            <source src="assets/games/offramp.webm" type="video/webm">
-          </video>
-        </div>
-        <div class="say">
-          <span class="eyebrow">04 — Offramp</span>
-          <span class="rule"></span>
-          <h2>Interstate 40, exit to exit</h2>
-          <p>The real Interstate 40 as an arcade cabinet — 2,551 miles, with the exits where
-            they really are.</p>
-          <a class="btn" href="offramp/index.html">Play Offramp</a>
-        </div>
-      </article>
-    </div>
-
-    <section class="rows classics" aria-labelledby="classics-heading">
-      <div class="lead centered up">
-        <span class="eyebrow">Also on the floor</span>
-        <span class="rule"></span>
-        <h2 id="classics-heading">Nine you already know how to play</h2>
-        <p>Cards, boards, words and falling blocks. Each one has its own page and three
-          looks to choose from, and the timed and high-score ones keep a shared board
-          for your initials — no sign-in.</p>
-      </div>
-      <div class="cabs">
-        <a class="cab up" href="solitaire/index.html">
-          <span class="cab-art"><img src="assets/games/solitaire.jpg" alt="Solitaire in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">05 — Solitaire</span>
-          <h3>Solitaire</h3>
-          <p>Draw one. Find your rhythm.</p>
-        </a>
-        <a class="cab up" href="tictactoe/index.html">
-          <span class="cab-art"><img src="assets/games/tictactoe.jpg" alt="Tic-tac-toe in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">06 — Tic-tac-toe</span>
-          <h3>Tic-tac-toe</h3>
-          <p>Three in a row, friend or computer.</p>
-        </a>
-        <a class="cab up" href="chess/index.html">
-          <span class="cab-art"><img src="assets/games/chess.jpg" alt="Chess in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">07 — Chess</span>
-          <h3>Chess</h3>
-          <p>A quiet match, alone or together.</p>
-        </a>
-        <a class="cab up" href="wordle/index.html">
-          <span class="cab-art"><img src="assets/games/wordle.jpg" alt="Wordle in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">08 — Wordle</span>
-          <h3>Wordle</h3>
-          <p>A daily word and unlimited practice.</p>
-        </a>
-        <a class="cab up" href="sudoku/index.html">
-          <span class="cab-art"><img src="assets/games/sudoku.jpg" alt="Sudoku in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">09 — Sudoku</span>
-          <h3>Sudoku</h3>
-          <p>One solution. Three difficulties.</p>
-        </a>
-        <a class="cab up" href="minesweeper/index.html">
-          <span class="cab-art"><img src="assets/games/minesweeper.jpg" alt="Minesweeper in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">10 — Minesweeper</span>
-          <h3>Minesweeper</h3>
-          <p>Clear the field. Beat your best time.</p>
-        </a>
-        <a class="cab up" href="tetris/index.html">
-          <span class="cab-art"><img src="assets/games/tetris.jpg" alt="Tetris in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">11 — Tetris</span>
-          <h3>Tetris</h3>
-          <p>Seven shapes. One more line.</p>
-        </a>
-        <a class="cab up" href="checkers/index.html">
-          <span class="cab-art"><img src="assets/games/checkers.jpg" alt="Checkers in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">12 — Checkers</span>
-          <h3>Checkers</h3>
-          <p>Forced jumps and hard choices.</p>
-        </a>
-        <a class="cab up" href="snake/index.html">
-          <span class="cab-art"><img src="assets/games/snake.jpg" alt="Snake in play." width="900" height="600" loading="lazy"></span>
-          <span class="eyebrow">13 — Snake</span>
-          <h3>Snake</h3>
-          <p>Eat. Grow. Chase the high score.</p>
-        </a>
-      </div>
-    </section>
-
-    <section class="close">
-      <div class="centered up">
-        <span class="eyebrow">Open a cover</span>
-        <span class="rule"></span>
-        <h2>Nothing to install, nothing to sign into</h2>
-        <p>Every one of these runs in the browser you already have open, on a phone or a
-          laptop. Click a game and it starts — Kondrite keeps your sector on this device
-          unless you make an account, and an account is only ever worth it for the boards
-          and for playing on more than one machine. The boards for the nine below
-          only ask for initials.</p>
-        <a class="btn light" href="kondrite/index.html">Start with Kondrite</a>
-      </div>
-    </section>
-
-    <div class="foot">Made for the fun of it · <span class="vibe">Vibecoded</span> · <a href="kondrite/sounds/credits.html" style="color:inherit">Kondrite music &amp; sound credits</a></div>
+    <p class="foot">Everything here is free and runs in the browser. <a href="kondrite/sounds/credits.html">Kondrite music &amp; sound credits</a></p>
   </main>
 
   <script>
+    /* Kondrite's clip plays while it is on screen; the other four play while
+       you point at them. The pictures alone do for reduced motion and data saving. */
     (function () {
       'use strict';
-      var root = document.documentElement;
-      /* Set before anything can throw: every rule that hides something is
-         gated on it, so a script that dies leaves a whole, readable page. */
-      root.classList.add('js');
-
-      var motionOK = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-      var save = navigator.connection && navigator.connection.saveData;
-
-      var bar = document.getElementById('barwrap');
-      var onScroll = function () { bar.classList.toggle('scrolled', window.scrollY > 4); };
-      addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-
-      /* ── arriving ── */
-      var ups = document.querySelectorAll('.up');
-      if (!motionOK || !window.IntersectionObserver) {
-        Array.prototype.forEach.call(ups, function (el) { el.classList.add('in'); });
-      } else {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            e.target.classList.add('in');
-            io.unobserve(e.target);
-          });
-        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-
-        Array.prototype.forEach.call(ups, function (el) {
-          /* Siblings that arrive together get staggered by their position in
-             the group, so a heading lands before the paragraph under it
-             instead of the pair moving as one block. */
-          var group = el.parentElement ? el.parentElement.querySelectorAll(':scope > .up') : [el];
-          var i = Array.prototype.indexOf.call(group, el);
-          el.style.setProperty('--d', Math.min(i * 110, 440) + 'ms');
-          io.observe(el);
-        });
-      }
-
-      /* ── the clips ──
-         The hero plays itself; a row plays what you point at. Everything stops
-         the moment it leaves the screen, because four decoded video streams
-         running behind a scrolled-past viewport is how a page like this
-         quietly eats a battery. */
-      var hero = document.querySelector('.hero .clip');
-      if (hero && motionOK && !save) { hero.play().catch(function () {}); }
-
-      if (window.IntersectionObserver) {
-        var seen = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) {
-              if (e.target === hero && motionOK && !save) e.target.play().catch(function () {});
-            } else {
-              e.target.pause();
-            }
-          });
-        }, { threshold: 0.15 });
-        Array.prototype.forEach.call(document.querySelectorAll('.clip'), function (v) { seen.observe(v); });
-      }
-
-      Array.prototype.forEach.call(document.querySelectorAll('.row'), function (row) {
-        var v = row.querySelector('.clip');
-        if (!v) return;
-        var start = function () {
-          if (!motionOK || save) return;
-          try { v.currentTime = 0; } catch (e) {}
-          v.play().catch(function () {});
-        };
-        var stop = function () { v.pause(); };
-        row.addEventListener('pointerenter', start);
-        row.addEventListener('pointerleave', stop);
-        row.addEventListener('focusin', start);
-        row.addEventListener('focusout', stop);
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        (navigator.connection && navigator.connection.saveData);
+      if (calm) return;
+      function run(v) { v.play().catch(function () {}); }
+      var lead = document.querySelector('.lead video');
+      new IntersectionObserver(function (es) {
+        if (es[es.length - 1].isIntersecting) run(lead); else lead.pause();
+      }, { threshold: 0.15 }).observe(lead);
+      document.querySelectorAll('.mine .game').forEach(function (g) {
+        var v = g.querySelector('video');
+        ['pointerenter', 'focus'].forEach(function (n) { g.addEventListener(n, function () { run(v); }); });
+        ['pointerleave', 'blur'].forEach(function (n) { g.addEventListener(n, function () { v.pause(); }); });
       });
     })();
   </script>

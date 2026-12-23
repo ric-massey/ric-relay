@@ -113,7 +113,7 @@ Per-room nav treatments (class on the `<nav>`):
 | val | VALORANT client tabs (red underline) | `nav.clienttabs` |
 | weather | frosted-glass pills over the sky | `nav.glass` |
 | exploration | star-chart waypoints | `nav.starchart` |
-| gaming | understated top-bar text links | `nav.launcher` |
+| gaming | plain links along the top edge of the cabinet | `nav.launcher` |
 | workbench | blueprint sheet-index chips | `nav.sheets` |
 | captures | darkroom film strip | `nav.filmstrip` |
 | entertainment | cinema marquee tab strip (bulbs under the current room) | `nav.marquee` |

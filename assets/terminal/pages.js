@@ -78,7 +78,7 @@ window.TERMINAL_PAGES = [
   "title": "Arcade",
   "keys": "playable games",
   "body": "Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.",
-  "text": "Kondrite · Four more of mine, in beta · Under Paris by flashlight · A rocket at lightspeed · All momentum, all feel · Interstate 40, exit to exit · Nine you already know how to play · Solitaire · Tic-tac-toe · Chess · Wordle · Sudoku · Minesweeper · Tetris",
+  "text": "Arcade · Kondrite · Catacombs · Starfield · Farlight · Offramp · You know these · Solitaire · Tic-tac-toe · Chess · Wordle · Sudoku · Minesweeper · Tetris",
   "room": "gaming"
  },
  {

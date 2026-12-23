@@ -105,15 +105,21 @@ test('all front-door game previews use the real engines without loading game pag
 test('the nine sit after Ric’s own games, in the Arcade’s own design',()=>{
   const arcade=read('gaming.html');
   const at=s=>{const i=arcade.indexOf(s);assert(i>0,`${s} is on the Arcade`);return i;};
-  const featured=at('<section class="hero">'), originals=at('<div class="rows">'), shelf=at('<section class="rows classics"');
+  const featured=at('<section class="lead"'), originals=at('<section class="mine"'), shelf=at('<div class="shelf">');
   const gamesIn=html=>Array.from(html.matchAll(/href="([\w-]+)\/index\.html"/g), match=>match[1]);
   assert.deepEqual(gamesIn(arcade.slice(featured,originals)),['kondrite']);
   assert.deepEqual(gamesIn(arcade.slice(originals,shelf)),['catacombs','starfield','farlight','offramp']);
-  assert(/<h1\b[^>]*>Kondrite<\/h1>/.test(arcade),'KONDRITE is still the page’s headline');
-  const cards=arcade.slice(shelf).match(/<a class="cab up" href="(\w+)\/index.html">/g)||[];
-  assert.equal(cards.length,9);
-  for(const id of ids)assert(arcade.slice(shelf).includes(`href="${id}/index.html"`),`${id} is on the shelf`);
-  assert(!arcade.includes('class="game-grid"'),'the old grid on top of the page is gone');
+  assert.deepEqual(gamesIn(arcade.slice(shelf)),ids);
+  assert(arcade.includes('id="catacombs"'),'gaming.html#catacombs still lands on Catacombs');
+});
+
+/* Ric, 2026-12-23: the cabinet is only the look of the page's edges. It must
+   never take a click or hold a control of its own. */
+test('the cabinet around the Arcade is a drawing, not a control',()=>{
+  const arcade=read('gaming.html');
+  const frame=arcade.slice(arcade.indexOf('<div class="cabinet" aria-hidden="true">'),arcade.indexOf('<main>'));
+  assert(frame.length>100&&!/<(a|button|input)\b/.test(frame));
+  assert(/\.cabinet > \* \{[^}]*pointer-events: none/.test(arcade));
 });
 
 /* Typing a game's name at the terminal opens it — one word or two. */
