@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arcade mockup: the rendered cabinet</title>
+  <meta name="claude:search" content="A mockup of a personal arcade page: a scrolling list of browser games shown on the screen of a 3D-rendered arcade cabinet with a lit sign, printed side art, a joystick and buttons.">
+  <meta name="robots" content="noindex">
+  <style>
+    /* MOCKUP for gaming.html (2026-12-23). The frame is a 3D render, cut into
+       pieces that each hold one edge of the window: see README.md here. As on
+       the live page, nothing on the frame does anything (Ric: "i dont want it
+       ot be a gimmick"). One length, --u, is one layout pixel of the render at a
+       900px-tall window; every piece is measured in it, so they stay in line. */
+    @font-face { font-family: 'Cabinet'; font-display: swap; src: url(../../../assets/gaming/fonts/cabinet.woff2) format('woff2'); }
+    @font-face { font-family: 'VT323'; font-display: swap; src: url(img/vt323.woff2) format('woff2'); }
+    :root {
+      color-scheme: dark;
+      --amber: #ffcf5c; --ink: #f1ead8; --soft: #b9b8ae; --red: #c93a24; --tube: #050607;
+      --u: clamp(.68px, calc(100svh / 900), 1.7px);
+      --bar: 44px;
+      --marquee: calc(109 * var(--u));
+      --deck: calc(126 * var(--u));
+      --wall: max(13%, calc(50% - 600 * var(--u)));
+      --rim: calc(30 * var(--u));
+      --top: calc(var(--bar) + var(--marquee));
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html { scroll-padding: calc(var(--top) + var(--rim) + 20px) 0 calc(var(--deck) + var(--rim) + 20px); }
+    body { background: var(--tube); color: var(--ink); font: 400 22px/1.25 'VT323', ui-monospace, monospace; overflow-x: hidden; }
+    a { color: inherit; }
+    img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+    .relay-scene { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* ── the frame ── */
+    .cabinet > * { position: fixed; z-index: 20; pointer-events: none; background-repeat: no-repeat; }
+    .marquee { z-index: 23 !important; top: var(--bar); left: 0; right: 0; height: var(--marquee); background: #08090a url(img/sign-1.webp) center / auto 100%; }
+    .wall { top: var(--top); bottom: var(--deck); width: calc(var(--wall) + 1px); background-color: #070808; background-size: auto 100%; }
+    .wall.left { left: 0; background-image: url(img/wall-left.webp); background-position: right top; }
+    .wall.right { right: 0; background-image: url(img/wall-right.webp); background-position: left top; }
+    .side { z-index: 24 !important; top: var(--bar); bottom: var(--deck); width: calc(56 * var(--u)); background-size: 100% 100%;
+      /* only the edge strip crosses the sign, so the lit sign runs right up to it */
+      clip-path: polygon(0 0, calc(12 * var(--u)) 0, calc(12 * var(--u)) var(--marquee), 100% var(--marquee), 100% 100%, 0 100%); }
+    .side.left { left: 0; background-image: url(img/side-left.webp); }
+    .side.right { right: 0; background-image: url(img/side-right.webp); clip-path: polygon(100% 0, calc(100% - 12 * var(--u)) 0, calc(100% - 12 * var(--u)) var(--marquee), 0 var(--marquee), 0 100%, 100% 100%); }
+    .bezel { top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); border: calc(60 * var(--u)) solid transparent; border-image: url(img/bezel.webp) 120 stretch; }
+    .glass { top: calc(var(--top) + var(--rim)); bottom: calc(var(--deck) + var(--rim)); left: calc(var(--wall) + var(--rim)); right: calc(var(--wall) + var(--rim)); background: url(img/glass.webp) center / 100% 100%; }
+    .deck { z-index: 25 !important; bottom: 0; left: 0; right: 0; height: var(--deck); background: #070808 url(img/deck.webp) center / auto 100%; }
+    .stick { z-index: 26 !important; left: calc(50% - 300 * var(--u)); bottom: calc(10 * var(--u)); width: calc(140 * var(--u)); height: calc(230 * var(--u)); background: url(img/stick.webp) 0 0 / 100% 100%; }
+
+    /* ── the other rooms ── */
+    .bar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; min-height: var(--bar); display: flex; justify-content: center; background: #060707; }
+    nav.launcher { display: flex; justify-content: center; }
+    nav.launcher a, nav.launcher .here { padding: 9px 12px; font-size: 20px; text-decoration: none; color: #b9bab6; }
+    nav.launcher a:hover { color: #fff; }
+    nav.launcher .here { color: var(--amber); }
+    .roomnav-toggle { display: none; }
+
+    /* ── the page on the screen ── */
+    main { padding: calc(var(--top) + var(--rim) + 22px) calc(var(--wall) + var(--rim) + 26px) calc(var(--deck) + var(--rim) + 40px); }
+    h2 { font: 400 24px/1.3 'Cabinet', monospace; color: var(--amber); -webkit-font-smoothing: none; }
+    a.game { display: block; text-decoration: none; }
+    .game p { color: var(--soft); text-wrap: pretty; max-width: 44ch; }
+    .art { overflow: hidden; background: #000; }
+    .game:hover h2, li a:hover .name { color: #fff; }
+    .lead .art { height: clamp(220px, 45svh, 720px); }
+    .lead .words { display: flex; justify-content: space-between; align-items: center; gap: 28px; padding: 16px 0 0; }
+    .lead h2 { font-size: 32px; }
+    .lead p { max-width: none; }
+    .play { flex: none; font: 400 24px/1 'Cabinet', monospace; padding: 14px 18px 12px; color: var(--tube); background: var(--amber); }
+    .game:hover .play { background: #fff; }
+    .mine { display: grid; grid-template-columns: 1fr 1fr; gap: 38px 28px; margin-top: 54px; }
+    .mine .art { aspect-ratio: 16 / 9; margin-bottom: 12px; }
+
+    /* the nine you know: one select list, one picture */
+    .known { margin-top: 70px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); column-gap: 34px; align-items: start; }
+    .known h2 { grid-column: 1 / -1; margin-bottom: 14px; }
+    .known ul { list-style: none; padding: 0; }
+    .known li a { display: grid; grid-template-columns: 1fr auto; padding: 10px 12px; text-decoration: none; }
+    .known li img { display: none; }
+    .name { font: 400 16px/1.5 'Cabinet', monospace; }
+    .who { color: var(--soft); }
+    .what { grid-column: 1 / -1; color: var(--soft); }
+    .known li a.on { background: var(--amber); }
+    .known li a.on span, .known li a.on:hover span { color: #14110a; }
+    .shot { position: sticky; top: calc(var(--top) + var(--rim) + 22px); aspect-ratio: 1; overflow: hidden; background: #000; }
+    .foot { margin-top: 50px; color: var(--soft); }
+
+    /* only in the mockup: tries other names on the sign */
+    .try { position: fixed; z-index: 40; right: 12px; bottom: 12px; display: flex; gap: 4px; padding: 6px; background: #000d; border: 1px solid #555; }
+    .try button { min-height: 34px; padding: 0 10px; border: 0; background: none; color: #ddd; font: inherit; font-size: 18px; cursor: pointer; }
+    .try button[aria-pressed="true"] { background: #ddd; color: #000; }
+
+    @media (max-width: 1100px) { .side { display: none; } }
+    @media (max-width: 960px) {
+      .bar { justify-content: flex-start; flex-wrap: wrap; }
+      .roomnav-toggle { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #dcdcd4; font: inherit; cursor: pointer; }
+      .roomnav-toggle-bars { width: 16px; height: 11px; border: solid currentColor; border-width: 2px 0; }
+      nav.launcher[data-roomnav] { display: none; }
+      nav.launcher[data-roomnav].roomnav-open { display: grid; grid-template-columns: 1fr 1fr; flex-basis: 100%; padding-bottom: 10px; }
+      nav.launcher[data-roomnav].roomnav-open > * { padding: 10px 14px; min-height: 44px; }
+    }
+    @media (max-width: 760px) {
+      :root { --u: .56px; --wall: 10px; --rim: 14px; }
+      body { font-size: 20px; }
+      main { padding: calc(var(--top) + var(--rim) + 8px) calc(var(--wall) + var(--rim) + 6px) calc(var(--deck) + var(--rim) + 60px); }
+      .lead .art { height: auto; aspect-ratio: 4 / 3; }
+      .lead .words { display: block; }
+      .lead h2 { font-size: 24px; }
+      .play { display: block; text-align: center; margin-top: 12px; }
+      .mine { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; }
+      .known { display: block; margin-top: 50px; }
+      .shot { display: none; }
+      .known li a { grid-template-columns: 84px 1fr; column-gap: 14px; padding: 9px 0; align-content: start; }
+      .known li img { display: block; grid-row: 1 / 4; width: 84px; height: 84px; }
+      .known li a.on { background: none; }
+      .known li a.on .name, .known li a.on:hover .name { color: var(--ink); }
+      .known li a.on .who, .known li a.on .what { color: var(--soft); }
+      .what { grid-column: 2; }
+      .try { left: 8px; right: 8px; bottom: 8px; justify-content: center; }
+    }
+    @media (max-height: 460px) { :root { --marquee: 0px; --deck: 0px; } .marquee, .deck, .stick { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <nav class="launcher" aria-label="Terminal rooms">
+      <a href="../../../terminal.html">terminal</a>
+      <a href="../../../orrin.html">orrin</a>
+      <a href="../../../psyche.html">psyche</a>
+      <a href="../../../climbing.html">climbing</a>
+      <a href="../../../training.html">training</a>
+      <a href="../../../cs.html">cs</a>
+      <a href="../../../weather.html">weather</a>
+      <a href="../../../exploration.html">exploration</a>
+      <span class="here" aria-current="page">gaming</span>
+      <a href="../../../entertainment.html">entertainment</a>
+    </nav>
+  </header>
+
+  <div class="cabinet" aria-hidden="true">
+    <div class="wall left"></div><div class="wall right"></div>
+    <div class="glass"></div><div class="bezel"></div>
+    <div class="marquee"></div>
+    <div class="side left"></div><div class="side right"></div>
+    <div class="deck"></div><div class="stick"></div>
+  </div>
+
+  <main>
+    <h1 class="sr">Arcade</h1>
+    <section class="lead" aria-label="Kondrite">
+      <a class="game" href="../../../kondrite/index.html">
+        <div class="art"><video muted loop playsinline preload="auto" poster="img/kondrite.jpg" aria-hidden="true"><source src="img/kondrite.mp4" type="video/mp4"></video></div>
+        <div class="words">
+          <div><h2>Kondrite</h2><p>Five ships, co-op or battle royale, alone or online. 1–5 players, no sign-in.</p></div>
+          <span class="play">Play</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="mine" aria-label="More games Ric made">
+      <a class="game" href="../../../catacombs/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="../../../assets/games/catacombs.jpg" aria-hidden="true"><source src="../../../assets/games/catacombs.webm" type="video/webm"><source src="../../../assets/games/catacombs.mp4" type="video/mp4"></video></div>
+        <h2>Catacombs</h2>
+        <p>Under Paris with a flashlight, looking for the King’s Crown. 1–5 players, beta.</p>
+      </a>
+      <a class="game" href="../../../starfield/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="../../../assets/games/starfield.jpg" aria-hidden="true"><source src="../../../assets/games/starfield.webm" type="video/webm"><source src="../../../assets/games/starfield.mp4" type="video/mp4"></video></div>
+        <h2>Starfield</h2>
+        <p>Fly a rocket near the speed of light, past the real stars. 1 player, beta.</p>
+      </a>
+      <a class="game" href="../../../farlight/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="../../../assets/games/farlight.jpg" aria-hidden="true"><source src="../../../assets/games/farlight.webm" type="video/webm"><source src="../../../assets/games/farlight.mp4" type="video/mp4"></video></div>
+        <h2>Farlight</h2>
+        <p>Dive, launch off the next wave, land flat. There’s no score. 1 player, beta.</p>
+      </a>
+      <a class="game" href="../../../offramp/index.html">
+        <div class="art"><video muted loop playsinline preload="none" poster="../../../assets/games/offramp.jpg" aria-hidden="true"><source src="../../../assets/games/offramp.webm" type="video/webm"><source src="../../../assets/games/offramp.mp4" type="video/mp4"></video></div>
+        <h2>Offramp</h2>
+        <p>The real Interstate 40, all 2,551 miles of it, exit to exit. 1 player, beta.</p>
+      </a>
+    </section>
+
+    <section class="known" aria-labelledby="known">
+      <h2 id="known">You know these</h2>
+      <ul>
+        <li><a href="../../../solitaire/index.html" data-shot="solitaire"><img src="../../../assets/games/solitaire.jpg" alt="" width="900" height="600"><span class="name">Solitaire</span><span class="who">1 player</span><span class="what">Klondike, draw one or draw three. A new deal every day, the same for everyone.</span></a></li>
+        <li><a href="../../../tictactoe/index.html" data-shot="tictactoe"><img src="../../../assets/games/tictactoe.jpg" alt="" width="900" height="600"><span class="name">Tic-tac-toe</span><span class="who">1–2 players</span><span class="what">Hard can’t be beaten. The best you’ll get is a draw.</span></a></li>
+        <li><a href="../../../chess/index.html" data-shot="chess"><img src="../../../assets/games/chess.jpg" alt="" width="900" height="600"><span class="name">Chess</span><span class="who">1–2 players</span><span class="what">Three computer levels, or two people on one board.</span></a></li>
+        <li><a href="../../../wordle/index.html" data-shot="wordle"><img src="../../../assets/games/wordle.jpg" alt="" width="900" height="600"><span class="name">Wordle</span><span class="who">1 player</span><span class="what">One word a day, then practice words for as long as you like.</span></a></li>
+        <li><a href="../../../sudoku/index.html" data-shot="sudoku"><img src="../../../assets/games/sudoku.jpg" alt="" width="900" height="600"><span class="name">Sudoku</span><span class="who">1 player</span><span class="what">Easy, medium, hard and a daily. Every grid has exactly one answer.</span></a></li>
+        <li><a href="../../../minesweeper/index.html" data-shot="minesweeper"><img src="../../../assets/games/minesweeper.jpg" alt="" width="900" height="600"><span class="name">Minesweeper</span><span class="who">1 player</span><span class="what">Your first click is never a mine. The big field has 99 of them.</span></a></li>
+        <li><a href="../../../tetris/index.html" data-shot="tetris"><img src="../../../assets/games/tetris.jpg" alt="" width="900" height="600"><span class="name">Tetris</span><span class="who">1 player</span><span class="what">Shows the next three pieces and lets you hold one back.</span></a></li>
+        <li><a href="../../../checkers/index.html" data-shot="checkers"><img src="../../../assets/games/checkers.jpg" alt="" width="900" height="600"><span class="name">Checkers</span><span class="who">1–2 players</span><span class="what">If you can jump, you have to.</span></a></li>
+        <li><a href="../../../snake/index.html" data-shot="snake"><img src="../../../assets/games/snake.jpg" alt="" width="900" height="600"><span class="name">Snake</span><span class="who">1 player</span><span class="what">Ten points an apple, and it keeps getting faster.</span></a></li>
+      </ul>
+      <div class="shot" aria-hidden="true"><img src="../../../assets/games/solitaire.jpg" alt=""></div>
+    </section>
+
+    <p class="foot">Everything here is free and runs in the browser. <a href="../../../kondrite/sounds/credits.html">Kondrite music &amp; sound credits</a></p>
+  </main>
+
+  <div class="try" role="group" aria-label="Mockup only: name on the sign"><button aria-pressed="true">Last Quarter</button><button aria-pressed="false">Massey’s</button><button aria-pressed="false">The Relay</button></div>
+
+  <script>
+    (function () {
+      'use strict';
+      // the list's one picture follows the row you are on
+      var rows = [].slice.call(document.querySelectorAll('.known li a')), shot = document.querySelector('.shot img');
+      function on(a) { rows.forEach(function (r) { r.classList.toggle('on', r === a); }); shot.src = a.querySelector('img').src; }
+      rows.forEach(function (a) { ['pointerenter', 'focus'].forEach(function (n) { a.addEventListener(n, function () { on(a); }); }); });
+      on(rows[0]);
+
+      var tries = [].slice.call(document.querySelectorAll('.try button'));
+      tries.forEach(function (b, i) { b.addEventListener('click', function () {
+        document.querySelector('.marquee').style.backgroundImage = 'url(img/sign-' + (i + 1) + '.webp)';
+        tries.forEach(function (t) { t.setAttribute('aria-pressed', t === b); });
+      }); });
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+      function run(v) { v.play().catch(function () {}); }
+      var lead = document.querySelector('.lead video');
+      new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) run(lead); else lead.pause(); }, { threshold: 0.15 }).observe(lead);
+      document.querySelectorAll('.mine .game').forEach(function (g) {
+        var v = g.querySelector('video');
+        ['pointerenter', 'focus'].forEach(function (n) { g.addEventListener(n, function () { run(v); }); });
+        ['pointerleave', 'blur'].forEach(function (n) { g.addEventListener(n, function () { v.pause(); }); });
+      });
+    })();
+  </script>
+  <script src="../../../effects.js"></script>
+</body>
+</html>
