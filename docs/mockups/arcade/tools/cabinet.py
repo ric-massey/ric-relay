@@ -8,10 +8,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; D=20.0; REF=0.4          # camera distance; depth that is 1:1 with the layout
 def P(x,y,d):                                   # layout px -> world, at depth d (toward the viewer)
     k=(D-d)/(D-REF); return Vector(((x-W/2)/100*k,-d,-(y-H/2)/100*k))
-def mat(n,col=(.1,.1,.1),rough=.5,metal=0,img=None,emit=0,bump=0,scale=60,wear=0,coat=0,blot=None):
+GAIN=[]   # (light pass, value node, strength)
+def mat(n,col=(.1,.1,.1),rough=.5,metal=0,img=None,emit=0,bump=0,scale=60,wear=0,coat=0,blot=None,grp='lamp',coatr=.18,cbump=0,grime=.62):
     m=bpy.data.materials.new(n); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; b=N.get('Principled BSDF')
     b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal; b.inputs['Coat Weight'].default_value=coat
-    b.inputs['Coat Roughness'].default_value=.18
+    b.inputs['Coat Roughness'].default_value=coatr
     tc=N.new('ShaderNodeTexCoord'); csock=None
     if img:
         i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(img); i.extension='EXTEND'; L.new(tc.outputs['UV'],i.inputs[0]); csock=i.outputs[0]
@@ -26,12 +27,12 @@ def mat(n,col=(.1,.1,.1),rough=.5,metal=0,img=None,emit=0,bump=0,scale=60,wear=0
         mx.inputs[7].default_value=(.09,.075,.06,1); csock=mx.outputs[2]
         # grime, darker and rougher in patches
         n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=1.1; n2.inputs['Detail'].default_value=6; L.new(tc.outputs['Object'],n2.inputs[0])
-        r2=N.new('ShaderNodeMapRange'); r2.inputs[1].default_value=.3; r2.inputs[2].default_value=.7; r2.inputs[3].default_value=.62; r2.inputs[4].default_value=1; L.new(n2.outputs[0],r2.inputs[0])
+        r2=N.new('ShaderNodeMapRange'); r2.inputs[1].default_value=.3; r2.inputs[2].default_value=.7; r2.inputs[3].default_value=grime; r2.inputs[4].default_value=1; L.new(n2.outputs[0],r2.inputs[0])
         mu=N.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs[0].default_value=1; L.new(csock,mu.inputs[6]); L.new(r2.outputs[0],mu.inputs[7]); csock=mu.outputs[2]
         rr=N.new('ShaderNodeMapRange'); rr.inputs[1].default_value=.35; rr.inputs[2].default_value=.65; rr.inputs[3].default_value=rough+.2; rr.inputs[4].default_value=rough-.08; L.new(n1.outputs[0],rr.inputs[0]); L.new(rr.outputs[0],b.inputs['Roughness'])
     if csock and not emit: L.new(csock,b.inputs['Base Color'])
     if emit:
-        gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.7; L.new(csock,gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); b.inputs['Base Color'].default_value=(.02,.02,.02,1)
+        gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.7; L.new(csock,gm.inputs[0]); L.new(gm.outputs[0],b.inputs['Emission Color']); L.new(csock,b.inputs['Base Color'])
         # two tubes behind the plastic: hot along the middle, falling away, with a dim joint between them
         sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['UV'],sx.inputs[0])
         def M(op,x,y=None):
@@ -43,10 +44,13 @@ def mat(n,col=(.1,.1,.1),rough=.5,metal=0,img=None,emit=0,bump=0,scale=60,wear=0
             return q.outputs[0]
         v=M('SUBTRACT',sx.outputs[1],.5); v=M('MULTIPLY',v,v); v=M('MULTIPLY',v,-3.1); v=M('ADD',v,1.0)
         u=M('SUBTRACT',sx.outputs[0],.5); u=M('ABSOLUTE',u); u=M('MULTIPLY',u,1.9); u=M('SUBTRACT',1.25,u); u=M('MAXIMUM',u,.32)
-        L.new(M('MULTIPLY',M('MULTIPLY',u,v),emit),b.inputs['Emission Strength'])
+        vn=N.new('ShaderNodeValue'); GAIN.append((grp,vn,emit)); L.new(M('MULTIPLY',M('MULTIPLY',u,v),vn.outputs[0]),b.inputs['Emission Strength'])
     if bump:
         nb=N.new('ShaderNodeTexNoise' if bump<1 else 'ShaderNodeTexVoronoi'); nb.inputs['Scale'].default_value=scale; L.new(tc.outputs['Object'],nb.inputs[0])
         bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump%1 or .3; bp.inputs['Distance'].default_value=.02; L.new(nb.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+    if cbump: # the clear sheet over the print is never quite flat
+        nb=N.new('ShaderNodeTexNoise'); nb.inputs['Scale'].default_value=1.3; nb.inputs['Detail'].default_value=2; L.new(tc.outputs['Object'],nb.inputs[0])
+        bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=cbump; bp.inputs['Distance'].default_value=.05; L.new(nb.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Coat Normal'])
     return m
 def poly(n,vs,m,uv=((0,0),(1,0),(1,1),(0,1))):  # quad: bottom-left, bottom-right, top-right, top-left
     me=bpy.data.meshes.new(n); me.from_pydata(vs,[],[(0,1,2,3)]); u=me.uv_layers.new()
@@ -59,17 +63,27 @@ def box(n,lo,hi,m,bev=.02):
     for f in o.data.polygons: f.use_smooth=True
     return o
 black=mat('black',(.012,.012,.013),.42,bump=.25,scale=40,wear=.15)
-plastic=mat('plastic',(.016,.016,.018),.38,bump=.12,scale=90)
+plastic=mat("plastic",(.03,.03,.034),.38,bump=.12,scale=90)
 tmold=mat('tmold',(.85,.022,.16),.3,coat=.3)
-silver=mat('silver',(.56,.57,.60),.4,bump=.12,scale=80,coat=.1)
+silver=mat('silver',(.50,.51,.54),.36,bump=.3,scale=34,coat=.25)
 steel=mat('steel',(.62,.6,.57),.26,1); chrome=mat('chrome',(.8,.8,.8),.12,1); alu=mat('alu',(.34,.33,.31),.42,1,bump=.06,scale=120)
 dark=mat('dark',(.004,.004,.005),.6)
 # the screen hole, in layout px
 L_,R_,T_,B_=600+0,1800,152,774; rim=26
 back=.0
 # art panels either side of the monitor, set back at REF
+# every game is its own moulded tile, 120 x 128 px, set a hair out of true like anything stuck on by hand
+random.seed(11)
 for n,x0,x1 in (('left',120,600),('right',1800,2280)):
-    poly(n,[P(x0,790,REF),P(x1,790,REF),P(x1,150,REF),P(x0,150,REF)],mat(n,rough=.4,img=S+f'art_b/{n}.png',wear=.2,coat=.25))
+    poly('back',[P(x0,790,REF-.09),P(x1,790,REF-.09),P(x1,150,REF-.09),P(x0,150,REF-.09)],dark)
+    m=mat(n,rough=.5,img=S+f'art_b/{n}.png',wear=.12,coat=1,coatr=.06,cbump=.3,bump=.15,scale=55,grime=.85)
+    for i in range(4):
+        for j in range(5):
+            cx,cy=x0+120*i+60,150+128*j+64; hx,hy=.582,.622
+            o=box('tile',(-hx,-.07,-hy),(hx,.07,hy),m,.045); o.modifiers['b'].segments=5; uv=o.data.uv_layers.active.data
+            for l in o.data.loops:
+                v=o.data.vertices[l.vertex_index].co; uv[l.index].uv=((120*i+60+v.x*99)/480,1-(128*j+64-v.z*102)/640)
+            o.location=P(cx,cy,REF-.03); o.rotation_euler=(random.uniform(-.012,.012),random.uniform(-.003,.003),random.uniform(-.012,.012))
 for x0,x1 in ((-400,120),(2280,2800)): poly('fill',[P(x0,790,REF),P(x1,790,REF),P(x1,150,REF),P(x0,150,REF)],black)
 # bezel: moulded surround sloping back to the tube, with rounded corners
 def rr(x0,y0,x1,y1,r,n=14):
@@ -98,7 +112,7 @@ glass=mat('glass',(.002,.002,.003),.05); me.materials.append(glass)
 for f in me.polygons: f.use_smooth=True
 # marquee: a lit box that stands proud of the screen
 mq=1.05
-poly('sign',[P(0,149,mq),P(W,149,mq),P(W,47,mq),P(0,47,mq)],mat('sign',img=S+f'art_b/{sign}.png',rough=.45,emit=2.3))
+poly('sign',[P(0,149,mq),P(W,149,mq),P(W,47,mq),P(0,47,mq)],mat('sign',img=S+f'art_b/{sign}.png',rough=.35,emit=1.5,coat=.5,coatr=.1))
 box('mtop',P(-300,38,mq-.3),P(W+300,50,mq+.09),alu); box('mbot',P(-300,144.5,mq-.95),P(W+300,153,mq+.09),alu)
 def screw(p,ax,r=.045):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=p,segments=24,ring_count=12); s=bpy.context.object; s.scale=(1,.35,1) if ax=='y' else (1,1,.35); s.data.materials.append(steel)
@@ -107,14 +121,12 @@ def screw(p,ax,r=.045):
     b=box('slot',(0,0,0),(1,1,1),dark,0); b.scale=(r*1.5,r*.3,r*.22) if ax=='y' else (r*1.5,r*.22,r*.3); b.location=Vector(p)+(Vector((0,-r*.3,0)) if ax=='y' else Vector((0,0,r*.3))); b.rotation_euler=(0,random.random()*3,0) if ax=='y' else (0,0,random.random()*3)
 random.seed(4)
 for x in range(40,W,190): screw(P(x,148.7,mq+.09),'y',.03); 
-for x in (575,1825):
-    for y in (185,463,740): screw(P(x,y,REF+.01),'y',.06)
 # control panel, tilted
 b0,b1=P(0,776,.42),P(0,872,3.3)
 A,Bk=(b1.y,b1.z),(b0.y,b0.z)
 def DK(x,t): # x in px of layout at REF; t 0 back .. 1 front, on the deck surface
     return Vector(((x-W/2)/100,Bk[0]+(A[0]-Bk[0])*t,Bk[1]+(A[1]-Bk[1])*t))
-deck=mat('deck',img=S+'art_b/deck.png',rough=.4,wear=.3,coat=.12,bump=.18,scale=70)
+deck=mat('deck',img=S+'art_b/deck.png',rough=.42,wear=.3,coat=.35,coatr=.22,bump=1.3,scale=26,grime=.93)
 poly('deck',[DK(0,1),DK(W,1),DK(W,0),DK(0,0)],deck)
 poly('decksideL',[DK(-600,1),DK(0,1),DK(0,0),DK(-600,0)],black); poly('decksideR',[DK(W,1),DK(W+600,1),DK(W+600,0),DK(W,0)],black)
 f=DK(0,1); box('front',(-20,f.y-.02,f.z-3),(20,f.y+.1,f.z-.02),silver)
@@ -132,45 +144,61 @@ def lathe(prof,at,m,name='l',rt=None,vis=[]):
     for q in me.polygons: q.use_smooth=True
     return o
 def pl(n,c,**k): return mat(n,c,.3,coat=.35,**k)
-def button(x,t,c,r=.33):
-    at=DK(x,t); m=pl('b',c); s=r/.33
-    lathe([(r*1.0,0),(r*1.0,.05*s),(r*.95,.085*s),(r*.86,.095*s),(r*.79,.08*s),(r*.77,.02*s)],at,m)
-    lathe([(r*.74,0),(r*.74,.15*s),(r*.71,.185*s),(r*.64,.195*s),(r*.45,.175*s),(r*.2,.16*s),(0.0001,.155*s)],at,m)
-button(1290,.55,(.85,.022,.16)); button(1385,.466,(.80,.80,.80)); button(1480,.5,(.19,.045,.85))
-button(1120,.2,(.02,.02,.022),.2); button(1185,.2,(.02,.02,.022),.2)
+def lit(n,c,r,e,edge=.3):   # moulded translucent plastic with a lamp under the middle of it
+    m=mat(n,c,.22,coat=1,coatr=.04); t=m.node_tree; N=t.nodes; L=t.links; b=N.get('Principled BSDF')
+    b.inputs['Subsurface Weight'].default_value=.45; b.inputs['Subsurface Radius'].default_value=(.12,.12,.12); b.inputs['Subsurface Scale'].default_value=.6
+    if e:
+        tc=N.new('ShaderNodeTexCoord'); ln=N.new('ShaderNodeVectorMath'); ln.operation='LENGTH'; sp=N.new('ShaderNodeVectorMath'); sp.operation='MULTIPLY'; sp.inputs[1].default_value=(1/r,1/r,0); L.new(tc.outputs['Object'],sp.inputs[0]); L.new(sp.outputs[0],ln.inputs[0])
+        rp=N.new('ShaderNodeValToRGB'); rp.color_ramp.interpolation='EASE'; q=rp.color_ramp.elements; q[0].position=0; q[1].position=1
+        hot=[min(1,v+.16) for v in c]; q[0].color=(*hot,1); q[1].color=(*[v*edge for v in c],1); k=q.new(.42); k.color=(*[v*.72 for v in c],1)
+        L.new(ln.outputs['Value'],rp.inputs[0]); L.new(rp.outputs[0],b.inputs['Emission Color']); vn=N.new('ShaderNodeValue'); L.new(vn.outputs[0],b.inputs['Emission Strength']); GAIN.append(('btn',vn,e))
+    return m
+def arc(cr,cz,rad,a0,a1,n=7): return [(cr+rad*math.cos(math.radians(a0+(a1-a0)*i/n)),cz+rad*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+def button(x,t,c,r=.33,e=3.6):
+    at=DK(x,t); q=r/.33
+    lathe([(r*1.02,0),(r*1.02,.045*q)]+arc(r*1.02-.04*q,.05*q,.04*q,0,90)+arc(r*.84+.02*q,.07*q,.02*q,90,180)+[(r*.84,-.06*q)],at,lit('collar',c,r,e*.35 if e else 0,.8),'collar')
+    lathe([(r*.835,-.02*q),(r*.79,-.02*q)],at,dark,'gap')
+    lathe([(r*.79,-.06*q),(r*.79,.15*q)]+arc(r*.79-.055*q,.16*q,.055*q,0,90)+[(r*.55,.206*q),(r*.4,.192*q),(r*.25,.181*q),(r*.12,.176*q),(.0001,.175*q)],at,lit('cap',c,r,e),'cap')
+button(1290,.55,(.86,.03,.22)); button(1385,.466,(.78,.80,.86),e=1.7); button(1480,.5,(.20,.05,.90),e=5)
+button(1120,.2,(.012,.012,.014),.2,0); button(1185,.2,(.012,.012,.014),.2,0)
 # stick: dust washer, shaft leaning a little the way the last player left it, ball worn dull
 st=[]
 at=DK(970,.466)
-lathe([(.0001,.03),(.5,.03),(.56,.02),(.57,0)],at,mat('washer',(.02,.02,.022),.35,wear=.3))
+lathe([(.0001,.035),(.3,.035),(.5,.03),(.55,.022),(.57,.008),(.572,0)],at,mat('washer',(.014,.014,.016),.3,coat=.5))
 lean=(rot.x+.05,.09,0)
 st.append(lathe([(.075,0),(.075,.46)],at,chrome,'shaft',lean)); st.append(lathe([(.15,.02),(.13,.12),(.09,.16),(.076,.17)],at,mat('boot',(.015,.015,.016),.6),'boot',lean))
 from mathutils import Euler
 bpy.ops.mesh.primitive_uv_sphere_add(radius=.255,location=at+Euler(lean).to_matrix()@Vector((0,0,.6)),segments=64,ring_count=32); ball=bpy.context.object
-ball.data.materials.append(mat('ball',(.85,.022,.16),.25,coat=.4)); st.append(ball)
+ball.data.materials.append(mat('ball',(.80,.02,.15),.2,coat=1,coatr=.03)); st.append(ball)
 for q in ball.data.polygons: q.use_smooth=True
 for x in (640,860,1210,1580,1790): 
     for t in (.09,.93):
-        p=DK(x,t); screw(p,'z',.05)
+        lathe([(.085,0),(.085,.012),(.078,.03),(.062,.045),(.04,.055),(.018,.06),(.0001,.061)],DK(x,t),steel,'bolt')
 # side panels of the cabinet at the far edges, with T-moulding down the front edge
 for s in (-1,1):
     x=s*10.6
     box('side',(x-.1*0 if s>0 else x-.8,-1.2,-9),(x+.8 if s>0 else x,2,9),silver)
     bpy.ops.mesh.primitive_cylinder_add(radius=.085,depth=18,location=(x+s*.06,-1.2,0),vertices=48); o=bpy.context.object; o.scale=(1,.7,1); o.data.materials.append(tmold)
     for q in o.data.polygons: q.use_smooth=True
-# light: the lamp spilling out under the marquee, the picture on the tube, and a dim room behind you
-def area(loc,aim,sx,sy,e,c):
-    l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=e; l.color=c; o=bpy.data.objects.new('a',l); o.location=loc; o.rotation_euler=(Vector(aim)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o); return o
+# Light, in four passes that are rendered apart and added up later:
+#   room  a dark arcade: a little sky-blue air, two far-off cabinets and a strip light behind you
+#   lamp  the tubes in the sign, and what spills out under it
+#   btn   the lamps in the buttons
+#   crt   the picture tube, in white, so the page can colour it
+LT=[]
+def area(g,loc,aim,sx,sy,e,c,gloss=True):
+    l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=e; l.color=c; o=bpy.data.objects.new('a',l); o.location=loc; o.rotation_euler=(Vector(aim)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o); o.visible_camera=False; o.visible_glossy=gloss; LT.append((g,o)); return o
 z=P(0,154,mq).z
-area((0,-.95,z-.06),(0,-.55,-6),22,.3,330,(1,.88,.66))
-sg=area((0,-.35,-.1),(0,-9,-1.2),10,4.6,60,(.62,.78,1)); sg.visible_camera=False; sg.visible_glossy=False
-k1=area((-9,-13,9),(0,0,-1.5),6,3,1500,(1,.80,.58)); k2=area((11,-12,5),(1,0,-1),3,4,620,(.55,.72,1)); k3=area((1.5,-9,11),(0,-2,-4),9,1.2,1500,(1,.93,.82))
-for k in (k1,k2): k.visible_glossy=False
-w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.02,.024,.034,1); w.node_tree.nodes['Background'].inputs[1].default_value=.8
+area('lamp',(0,-.95,z-.06),(0,-.62,-6),21,.22,520,(1,.91,.78))
+area('lamp',(0,-1.22,z-.05),(0,-3.0,-5),20,.2,240,(1,.94,.85),False)
+area('crt',(0,.12,-.1),(0,-9,-1.4),10.6,4.9,420,(1,1,1),False)
+for q in (-1,1): area('crt',(q*6.02,-.80,-.15),(q*9.5,-.3,-.15),.12,5.4,40,(1,1,1),False)   # what gets round the bezel onto the art
+area('room',(-8,-15,7),(0,0,-1.5),5,2.4,150,(1,.40,.70)); area('room',(10,-14,4),(1,0,-1),2.6,4,130,(.42,.60,1)); area('room',(1.5,-10,10),(0,-2,-4),7,.5,200,(.86,.92,1))
+w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; BG=w.node_tree.nodes['Background']; BG.inputs[0].default_value=(.030,.036,.052,1)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); co.location=(0,-D,0); co.rotation_euler=(math.pi/2,0,0); sc.camera=co
 cam.sensor_width=36; cam.lens=36*(D-REF)/(W/100)
 r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=H; r.resolution_percentage=int(pct); sc.cycles.samples=spp; sc.cycles.use_denoising=True; sc.cycles.max_bounces=6
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.35
-r.image_settings.file_format='PNG'
+r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'
 if mode=='stick':
     r.film_transparent=True; r.image_settings.color_mode='RGBA'
     for o in sc.objects:
@@ -182,4 +210,11 @@ if mode in('stick','sign','deck'):
     r.use_border=True; r.use_crop_to_border=True; r.border_min_x=b[0]/W; r.border_max_x=b[2]/W; r.border_min_y=1-b[3]/H; r.border_max_y=1-b[1]/H
 if mode in('nostick','deck'):
     for o in st: o.visible_camera=False
-r.filepath=out; bpy.ops.render.render(write_still=True)
+import numpy as np
+for g in ('room','lamp','btn','crt'):
+    for q,o in LT: o.hide_render=q!=g
+    for q,v,e in GAIN: v.outputs[0].default_value=e if q==g else 0
+    BG.inputs[1].default_value=.35 if g=='room' else 0
+    r.filepath=f'{out}_{g}.exr'; bpy.ops.render.render(write_still=True)
+    i=bpy.data.images.load(r.filepath); i.colorspace_settings.name='Non-Color'; w_,h_=i.size; px=np.empty(w_*h_*i.channels,'f4'); i.pixels.foreach_get(px)
+    np.save(f'{out}_{g}.npy',px.reshape(h_,w_,i.channels)[::-1].astype('f2')); bpy.data.images.remove(i)

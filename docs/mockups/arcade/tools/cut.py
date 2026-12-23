@@ -1,17 +1,28 @@
-# Cuts the renders into the pieces the page hangs on the window's edges.
+# Cuts the light passes into the pieces the page hangs on the window's edges.
+# Each piece is a strip of two or three frames side by side in separate files:
+#   <piece>.webp      the box with its lights on (room + lamp + buttons + a little screen)
+#   <piece>-off.webp  the same with only the room's light
+#   <piece>-glow.webp what the screen adds, in white, for the page to colour
 import sys
-from PIL import Image,ImageDraw,ImageFilter
 import numpy as np
-S,O=sys.argv[1:3]; m=Image.open(S+'/main.png').convert('RGB'); k=m.width/2400
-def c(x0,y0,x1,y1): return m.crop([round(v*k) for v in (x0,y0,x1,y1)])
-def sv(i,n,q=86): i.save(f'{O}/{n}.webp',quality=q,method=6)
-# the lamp bleaches the ink: put the colour back in the lit part, where the pink dot is
-g=c(0,44,2400,153); h=np.asarray(g.convert('HSV')).astype(float); ink=(h[:,:,1]>38)&(h[:,:,2]>150); vio=(h[:,:,0]>140)&(h[:,:,0]<205); h[:,:,1]=np.where(ink,np.minimum(np.where(vio,195,210),h[:,:,1]*2.5),h[:,:,1]); h[:,:,0]=np.where(ink,np.where(vio,184,236),h[:,:,0])  # the site's violet and pink
-sv(Image.fromarray(h.astype('uint8'),'HSV').convert('RGB'),'sign')
-sv(c(140,152,600,775),'wall-left'); sv(c(1800,152,2260,775),'wall-right')
-sv(c(84,44,140,775),'side-left'); sv(c(2260,44,2316,775),'side-right'); sv(c(0,774,2400,900),'deck')
-b=c(600,152,1800,774); r=30*k; a=Image.new('L',b.size,255); ImageDraw.Draw(a).rounded_rectangle((r,r,b.width-r-1,b.height-r-1),24*k,fill=0); a=a.filter(ImageFilter.GaussianBlur(1)); b.putalpha(a)
-b=b.resize((2400,1244)) if b.width!=2400 else b; sv(b,'bezel')
-t=np.asarray(c(630,182,1770,744)).astype(float); L=t.max(2,keepdims=True); al=np.clip((L-5)*.3,0,24); al=np.asarray(Image.fromarray(al[:,:,0].astype('uint8')).filter(ImageFilter.GaussianBlur(9))).astype(float); w=al.shape[1]; al=(al*np.clip(np.minimum(np.arange(w),w-1-np.arange(w))/(w*.12),0,1))[:,:,None]; rgb=np.where(L>0,t/np.maximum(L,1)*255,255)
-sv(Image.fromarray(np.dstack([rgb,al]).astype('uint8'),'RGBA').resize((1140,562)),'glass')
-Image.open(S+'/st.png').save(O+'/stick.webp',quality=90,method=6)
+from PIL import Image,ImageDraw,ImageFilter
+from mix import load,tone,add,img
+D,O,q=sys.argv[1],sys.argv[2],float(sys.argv[3]) if len(sys.argv)>3 else 1
+P=load(D+'/'+(sys.argv[4] if len(sys.argv)>4 else 'm')); k=P['room'].shape[1]/2400
+def sv(i,n,ql=84): i.save(f'{O}/{n}.webp',quality=ql,method=6)
+def frames(P): return {'':tone(add(P,room=1,lamp=1,btn=1,crt=.12)),'-off':tone(add(P,room=1.0)),'-glow':tone(add(P,crt=1)),'-lamp':tone(add(P,room=1,lamp=1,crt=.12))}
+F={n:img(a) for n,a in frames(P).items()}
+def c(i,b): return i.crop([round(v*k) for v in b])
+for n,b in dict(sign=(0,44,2400,153),**{'wall-left':(140,152,600,775),'wall-right':(1800,152,2260,775),'side-left':(84,44,140,775),'side-right':(2260,44,2316,775),'deck':(0,774,2400,900)}).items():
+    for f,i in F.items():
+        if (n=='sign' and f=='-glow') or (f=='-lamp' and n!='deck'): continue
+        sv(c(i,b),n+f,84 if not f else 78)
+for f in ('','-off'):
+    b=c(F[f],(600,152,1800,774)); r=30*k; a=Image.new('L',b.size,255); ImageDraw.Draw(a).rounded_rectangle((r,r,b.width-r-1,b.height-r-1),24*k,fill=0); b.putalpha(a.filter(ImageFilter.GaussianBlur(1))); sv(b.resize((2400,1244)),'bezel'+f)
+# the reflection on the glass: the lamp and the control panel only, softened, never strong enough to fight the words
+t=np.asarray(img(tone(add(P,lamp=1,btn=1,room=.1)))).astype(float); t=np.asarray(c(Image.fromarray(t.astype('uint8')),(630,182,1770,744))).astype(float)
+L=t.max(2); al=Image.fromarray(np.clip((L-5)*.32,0,30).astype('uint8')).filter(ImageFilter.GaussianBlur(4*k)); al=np.asarray(al).astype(float); w=al.shape[1]; al=al*np.clip(np.minimum(np.arange(w),w-1-np.arange(w))/(w*.12),0,1)
+rgb=np.where(L[...,None]>0,t/np.maximum(L[...,None],1)*255,255); sv(Image.fromarray(np.dstack([rgb,al]).astype('uint8'),'RGBA').resize((1140,562)),'glass')
+Q=load(D+'/st'); al=np.clip(Q['room'][...,3:],0,1)
+for f,a in frames({g:np.dstack([v[...,:3]/np.maximum(al,1e-3),al]) for g,v in Q.items()}).items():
+    if f in('','-off'): sv(Image.fromarray((np.dstack([a,al])*255+.5).astype('uint8'),'RGBA'),'stick'+f,90)

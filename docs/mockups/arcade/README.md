@@ -18,6 +18,15 @@ it" to a mockup). Open `index.html` from a server at the repo's root.
   with reduced motion it holds still.
 - The cabinet is a 3D scene rendered in Blender, with one camera and one set of lights,
   cut into pieces that each hold an edge of the window. Nothing on it does anything.
+- **The lights come on** (Ric, 2026-12-23: "What if we made it so it was like a light turns
+  on and it illuminates the surfaces?"). The scene is rendered once for each light: the dim
+  room, the sign's tubes, the button lamps, the screen. `cut.py` adds them up into a dark
+  picture and a lit one of every part, and the page fades from one to the other when it
+  opens: the tube catches, then the buttons, then the screen. The screen's light is a layer
+  of its own (`*-glow.webp`, in white) that the page colours with the average of the picture
+  in the window. Lit is the ordinary state, so without JavaScript or with reduced motion the
+  box is simply on. The tube flickers once; keep it under three flashes a second.
+- The buttons, stick and bolts still do nothing; only the light changes.
 - The side art gives each of the fourteen games the same square, plus the site's triangle.
 - **The window always moves for ten of the fourteen.** Ric's five play their clips, each
   cropped to where its action is (`data-x`, `data-y`, `data-zoom`: Offramp's crash is at
@@ -43,9 +52,10 @@ Google Fonts) and `art/` (`art.html`, with its Fraktur font path fixed to your c
 rows 150-1860 with everything but the pale tunnels made transparent):
 
 1. `node $WORK/art/art-shots.cjs` draws the print art into `art_b/`.
-2. `python cabinet.py <mode> 200 40 <out.png>` (`pip install bpy`) renders:
-   `nostick` to `main.png` and `stick` to `st.png`.
-   A draft is `all 60 16 draft.png`, about 20 seconds.
-3. `python cut.py $WORK docs/mockups/arcade/img` cuts them up.
+2. `python cabinet.py nostick 200 24 $WORK/m` and `python cabinet.py stick 200 48 $WORK/st`
+   (`pip install bpy`) render the four lights, about five minutes each on four cores, into
+   `.npy` files of plain light. A draft is `cabinet.py all 60 20 $WORK/d`, 90 seconds;
+   `python mix.py $WORK/d $WORK/d` makes an off and an on picture of it to look at.
+3. `python cut.py $WORK docs/mockups/arcade/img` adds the lights up and cuts the pieces.
 4. `WV=9 node record-kondrite.cjs 5 4 <folder> 300 1`, with the site on :8912, then ffmpeg. The clip
    starts at frame 186 and wraps round, so the loop has one cut in it.
