@@ -505,7 +505,12 @@ input[type="checkbox"] {
   --r: -0.4deg;
   --pad: 12px 20px;
 }
-#title .small .lbl {
+/* Tutorial is lettered as Settings, Controls and Sign in are (Ric, 2026-12-23: "make the button for the totorial the same") */
+#title #ttut {
+  --r: -0.5deg;
+  --pad: 11px 20px;
+}
+#title :is(.small, #ttut) .lbl {
   font-size: 21px;
   color: #4f463e;
 }
@@ -537,7 +542,7 @@ input[type="checkbox"] {
   #title .menu {
     gap: 8px;
   }
-  #title .small .lbl {
+  #title :is(.small, #ttut) .lbl {
     font-size: 18px;
   }
   #title .scrap {
@@ -7583,9 +7588,6 @@ body:has(.cr:not([hidden])) .relay-return {
 }
 
 /* the tutorial (page/tutorial.js): its scrap of words, and the page at the end of it */
-#title #ttut .lbl {
-  font-size: 23px;
-}
 #tut {
   position: fixed;
   z-index: 62;

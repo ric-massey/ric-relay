@@ -6,7 +6,7 @@ room to improve". On 2026-12-22: "Let's make it ready for main", and `cattutoria
 
 | Piece | Where |
 |---|---|
-| The button, right under Become a Cataphile | `index.html` `#ttut`; hidden while you are in a server (`go` in `page/world.js`) |
+| The button, right under Become a Cataphile, lettered the same as Settings, Controls and Sign in (Ric, 2026-12-23) | `index.html` `#ttut`; hidden while you are in a server (`go` in `page/world.js`) |
 | The lesson: the ground it digs, the steps, the words, the freezing, the end | `page/tutorial.js` |
 | The house's furniture and doors, the man with no pack yet | `draw/house.js` |
 | Daylight, and each room's floor and wallpaper | the floor shader in `draw/view2d.js`, while `home` is 1. It tells the rooms by the plan's own numbers, so **move a wall in one and move it in the other** |
