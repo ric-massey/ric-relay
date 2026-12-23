@@ -35,7 +35,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       HATCH = [8.35, 3.45],
       CHEST = [-10.2, 5],
       PACK = [11.3, 0.7],
-      TORCH = [1.05, 1.8], // on the floor by the bed: on the table it was lost against the book
+      STAND = [0.4, 1.85], // the nightstand, with his flashlight in it
       DOOR = [6.5, 3.5],
       THINGS = [
         // [level, what, x, y, turn, half-length, half-width, kind] : with a size, it is solid, and low unless it has a kind
@@ -173,7 +173,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
             id: `tut:${L}:${i}`,
             level: L,
             s: (0.37 + i * 0.17) % 1,
-            search: t[1] === "cabinet" || (real && SEARCH.includes(t[1])) ? t[1] : undefined
+            search: ["cabinet", "stand"].includes(t[1]) || (real && SEARCH.includes(t[1])) ? t[1] : undefined
           })
         };
       });
@@ -219,7 +219,6 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       return o;
     };
     const packs = loose("mypack", ...PACK),
-      light0 = loose("mytorch", ...TORCH), // his flashlight, by his bed (Ric, 2026-12-22: "put the flashlight in your room out of the backpack")
       leaf = loose("doorback", 6.88, 4.6, { gone: true }),
       shutDoor = T.props0.find(o => o.what === "door");
     /* the key turned: the door swings back on the wall, and the ground is worked out again without it */
@@ -261,7 +260,6 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     world.offMap = p => (on && !served ? false : real.off(p));
     world.block = (...a) => (on && !served ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
     const by = (p, at, r) => p.level === 0 && !p.climb && Math.hypot(p.x - X(at[0]), p.y - Y(at[1])) < r,
-      torchHere = p => !T.torch && by(p, TORCH, 1.1),
       packHere = p => !T.packed && by(p, PACK, 1.1),
       doorHere = p => !T.open && by(p, DOOR, 1);
     world.nearby = (p, r) =>
@@ -269,29 +267,24 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         ? real.near(p, r)
         : frozen
           ? null
-          : torchHere(p)
-            ? { kind: "tut", say: "pick up your flashlight" }
-            : packHere(p)
-              ? { kind: "tut", say: "pick up your backpack" }
-              : doorHere(p)
-                ? { kind: "tut", say: has("doorkey") ? "unlock the door" : "open the door" }
-                : real.near(p, r);
+          : packHere(p)
+            ? { kind: "tut", say: "pick up your backpack" }
+            : doorHere(p)
+              ? { kind: "tut", say: has("doorkey") ? "unlock the door" : "open the door" }
+              : real.near(p, r);
     // every prompt says what the thing is, as the real game's do (Ric, 2026-12-22: "it says e to interact. not e to look
     // in the bucket like it says in the game")
     NAMES.slip = "note";
     VERB.cabinet = "open the cabinet";
     TITLE.cabinet = "The cabinet";
+    VERB.stand = "open the nightstand";
+    TITLE.stand = "The nightstand";
+    NONE.stand = ["Nothing else in there."];
     NONE.cabinet = ["Plates, and nothing else."];
     world.RULES.fixed.push("doorkey", "flashlight"); // no Drop: there is no going on without them
     DO.use = p => {
       if (!on || served || p.climb) return real.use(p);
       if (frozen) return null; // a climb begun now would never end, and nothing opens on a ladder
-      if (torchHere(p)) {
-        T.torch = light0.gone = true;
-        p.torchless = false;
-        Sounds.play("pack-open");
-        return "took";
-      }
       if (packHere(p)) {
         T.packed = packs.gone = true;
         world.stow(p, "doorkey"); // the key to the storeroom
@@ -302,7 +295,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         return "took";
       }
       if (doorHere(p)) {
-        if (has("doorkey") && !T.torch) say("Get your flashlight first. It's by your bed.", 3);
+        if (has("doorkey") && !T.torch) say("Get your flashlight first. It's in your nightstand.", 3);
         else if (has("doorkey") && !(p.charge > 0)) say("Put batteries in your flashlight first.", 3);
         else if (has("doorkey")) {
           p.bag = p.bag.filter(t => t.what !== "doorkey");
@@ -311,7 +304,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         return null;
       }
       const o = real.near(p);
-      if (o && o.search === "cabinet" && unpacked()) return null;
+      if (o && ["cabinet", "stand"].includes(o.search) && unpacked()) return null;
       if (o && o.kind === "well" && !o.down && step && step.id !== "back") {
         say(
           foe && foe.phase !== "dead"
@@ -332,7 +325,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       !served &&
       !T.loaded &&
       !(me().charge > 0) &&
-      (say(T.torch ? "It's empty. It needs batteries." : "Pick up your flashlight first.", 2.5), true);
+      (say(T.torch ? "It's empty. It needs batteries." : "Get your flashlight first.", 2.5), true);
     for (const [n, not] of [
       ["toggle", unlit],
       ["chalk", unpacked]
@@ -468,6 +461,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
 
     const picks = () => (touch ? "Tap" : padActive() ? "Select" : "Click");
     const mend = () => me().bag.forEach(t => t.what === "kit" && (t.left = 1)); // one used up would leave him bleeding for good
+    const atStand = () =>
+      papers.showing === "search" && me().level === 0 && Math.hypot(me().x - X(STAND[0]), me().y - Y(STAND[1])) < 2;
     const atChest = () => papers.showing === "search" && Math.hypot(me().x - X(CHEST[0]), me().y - Y(CHEST[1])) < 2.5;
 
     /* the thing in the open pack to click next says its name, as it does under the mouse */
@@ -518,53 +513,15 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => false
       },
       {
-        id: "take-torch",
-        t: "Pick up your flashlight.",
-        m: () => ["It's by your bed.", moving()],
-        done: () => T.torch
-      },
-      {
         id: "pack",
         t: "Find your backpack.", // never where it is (Ric, 2026-12-22)
         m: () => moving(),
         done: () => T.packed
       },
       // what is in the pack, by clicking it (Ric, 2026-12-22: "it should explain the stuff in your backpack. like make you
-      // click the stuff"), only the map, the flashlight, the notebook and the Guide: the kit is shown when he is hit
+      // click the stuff"), only the map, the notebook and the Guide: the kit is shown when he is hit
       // (same day: "it doesnt need to explain first aid kit untill you get hit"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
       book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
-      {
-        // the flashlight starts empty, so the first change of batteries is by daylight, before he needs it (Ric, 2026-12-22:
-        // "had them put the battery in the flashlight before going down", in place of the sketchbook)
-        id: "torch",
-        need: "cells",
-        t: () => (papers.showing === "pack" ? "Put batteries in your flashlight." : "Look in your backpack."),
-        m: () => (papers.showing === "pack" ? `It's empty. ${picks()} the batteries, then Use.` : inPack()),
-        each: () => {
-          const ids = me().bag.filter(t => t.what === "cells");
-          point(ids.length ? `:is(${ids.map(t => `[data-t="${t.id}"]`).join()})` : null);
-        },
-        done: () => me().swap > 0 || me().charge > 0,
-        end: () => {
-          me().swapOut = null; // it was empty: no dead set comes out of it
-          T.loaded = true;
-          point(null);
-        }
-      },
-      {
-        id: "worn",
-        t: "Batteries run out.",
-        m: ["The light gets dimmer as they do.", "When it dies, change them the same way."],
-        go: () => (T.fitted = false),
-        each: () => {
-          // new batteries switch it on: off again, so turning it on is still his to do in the dark
-          if (!T.fitted && !me().swap) {
-            T.fitted = true;
-            me().lamp = false;
-          }
-        },
-        done: () => T.fitted && T.age > 6 && !papers.showing
-      },
       {
         // he finds the note in it himself, by the dot on its tab (Ric, 2026-12-22: "directing them to the note. And
         // mentioning that new notes have dot on them")
@@ -615,6 +572,52 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         },
         done: () => T.seen && papers.showing !== "guide",
         end: () => point(null)
+      },
+      {
+        // the backpack, then this, then down (Ric, 2026-12-23: "It should go backpack. Then flashlight in the nightstand.
+        // Then the tunnel")
+        id: "take-torch",
+        t: () => (atStand() ? "Take the flashlight." : "Get your flashlight."),
+        m: () => (atStand() ? `${picks()} it.` : "It's in the nightstand, by your bed."),
+        late: () =>
+          atStand() ? `${picks()} it.` : "Your bedroom is where you started. The nightstand is next to the bed.",
+        done: () => T.torch,
+        end: () => {
+          if (papers.showing) papers.open(null);
+          act("leaveOff");
+        }
+      },
+      {
+        // the flashlight starts empty, so the first change of batteries is by daylight, before he needs it (Ric, 2026-12-22:
+        // "had them put the battery in the flashlight before going down", in place of the sketchbook)
+        id: "torch",
+        need: "cells",
+        t: () => (papers.showing === "pack" ? "Put batteries in your flashlight." : "Look in your backpack."),
+        m: () => (papers.showing === "pack" ? `It's empty. ${picks()} the batteries, then Use.` : inPack()),
+        each: () => {
+          const ids = me().bag.filter(t => t.what === "cells");
+          point(ids.length ? `:is(${ids.map(t => `[data-t="${t.id}"]`).join()})` : null);
+        },
+        done: () => me().swap > 0 || me().charge > 0,
+        end: () => {
+          me().swapOut = null; // it was empty: no dead set comes out of it
+          T.loaded = true;
+          point(null);
+        }
+      },
+      {
+        id: "worn",
+        t: "Batteries run out.",
+        m: ["The light gets dimmer as they do.", "When it dies, change them the same way."],
+        go: () => (T.fitted = false),
+        each: () => {
+          // new batteries switch it on: off again, so turning it on is still his to do in the dark
+          if (!T.fitted && !me().swap) {
+            T.fitted = true;
+            me().lamp = false;
+          }
+        },
+        done: () => T.fitted && T.age > 6 && !papers.showing
       },
       {
         id: "door",
@@ -842,6 +845,14 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       if (T.low && p.hp > 0.6) T.low = false;
       if (T.low) has("kit") ? mend() : world.stow(p, "kit", { left: 1 });
       if (step.each) step.each();
+      const found = p.torchless && p.bag.findIndex(t => t.what === "flashlight");
+      if (found !== false && found >= 0) {
+        // out of the nightstand and into his hand, not the pack
+        p.bag.splice(found, 1);
+        p.torchless = false;
+        p.charge = 0;
+        T.torch = true;
+      }
       if (T.loaded) p.charge = 1; // it never runs down in the lesson
       if (step.done() && !p.climb) next(); // never a freeze on the ladder
     }
@@ -1077,6 +1088,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       on = true;
       packed = true; // the game's own hint about the pack: the lesson says it
       const kitchen = fill("cabinet", [{ what: "knife" }], 0); // an easter egg: nothing says it is there (EASTER_EGGS.md)
+      const bedside = fill("stand", [{ what: "flashlight", charge: 0, on: false }], 0);
+      bedside.shown = bedside.slots.length;
       kitchen.shown = kitchen.slots.length; // open the doors and there they are: turning things over is for the cellar
       fill("trash", [{ what: "can" }, null]);
       fill("crate", [null, { what: "cells" }, { what: "candle", left: 1, lit: false }]);
@@ -1091,9 +1104,9 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       view.snap();
       wasOff = false;
       T.loaded = T.torch = false;
-      p.torchless = true; // it is by his bed
+      p.torchless = true; // it is in the nightstand
       if (where === "cellar") {
-        T.packed = packs.gone = T.torch = light0.gone = T.loaded = true;
+        T.packed = packs.gone = T.torch = T.loaded = true;
         p.torchless = false;
         p.charge = 1;
         unlock();

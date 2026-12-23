@@ -441,7 +441,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Controller sprint requires holding the sprint binding** (L3 by default, 2026-12-07). The stick at full tilt walks.
   RT zooms in and LT zooms out by default, both in the cave and on the paper map. The controller guide shows the active bindings.
 - **Empty hands swing** (Ric, 2026-12-22): with nothing in a hand it hangs and goes with the other leg, and standing with both
-  empty he rubs them (`eL`, `eR` in person2d.js, drawing only). In the tutorial he has no flashlight till he picks it up by his bed.
+  empty he rubs them (`eL`, `eR` in person2d.js, drawing only). In the tutorial he has no flashlight till he takes it out of the nightstand.
 - **The walking stick never turns him; only the look stick does** (Ric, 2026-12-08). With the look stick let go he keeps his
   last facing (`padA`). **Facing the mouse, A and D are his own left and right**, and a key press puts the controller aside
   as a mouse move does (`keyAt`), or the mouse's aim is dropped and he turns to face each step.

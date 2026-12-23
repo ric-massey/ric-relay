@@ -65,12 +65,12 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | | Where | What happens | Freeze? |
 |---|---|---|---|
 | 1 | A black page | What the game is, in three lines, and Start. | **yes** |
-| 2 | Bedroom, bright | Pick up your flashlight, on the floor by the bed (Ric, 2026-12-22: "put the flashlight in your room out of the backpack"). It is empty. Your own controls are on the card. It cannot be dropped. | no |
-| 2b | The house | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
+| 2 | Bedroom, bright | Find your backpack. It is in the living room, and the card does not say so (Ric, 2026-12-22). Your own controls are on it. | no |
 | 3 | The backpack | Click the map (the house, then the cellar). The kit is shown when he is hit, the chalk in the cellar. The sketchbook had a card until later on 2026-12-22 (Ric: "Remove sketchbook and add flashlight"). | no |
-| 3a | The backpack | Put batteries in the flashlight; the cellar door stays shut till he has. Then, by itself, that they run out, the light dims as they do, and they are changed the same way. The lesson switches it off again, so turning it on is still his to do in the cellar. | no |
-| 3b | The backpack | The red notebook, then the tab with a dot, which means a note he has not read (Ric, 2026-12-22): people say a skeleton walks in the cellar. | no |
-| 3c | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
+| 3a | The backpack | The red notebook, then the tab with a dot, which means a note he has not read (Ric, 2026-12-22): people say a skeleton walks in the cellar. | no |
+| 3b | The backpack | Find skeletons in the Cata Guide. He opens it, finds the contents and picks the page himself. | no |
+| 3c | Bedroom | Get your flashlight: it is in the nightstand, which opens as the kitchen cabinet does. It goes in his hand, empty, and cannot be dropped. **The backpack, then this, then down** (Ric, 2026-12-23: "It should go backpack. Then flashlight in the nightstand. Then the tunnel"; it was first, on the floor, for a day). | no |
+| 3d | Anywhere | Put batteries in the flashlight; the cellar door stays shut till he has. Then, by itself, that they run out, the light dims as they do, and they are changed the same way. The lesson switches it off again, so turning it on is still his to do in the cellar. | no |
 | 4 | Hall | Unlock the cellar door (the key was in the backpack). The card names the map's key. Without the key the door says where it is. The key cannot be dropped. | no |
 | 5 | Storeroom | The hatch, drawn like the game's ways down. Climb down. | no |
 | 6 | Cellar, black | Turn on the flashlight. Press the key to chalk the floor or a wall, wherever he stands (Ric, 2026-12-22). Then, by itself, what the mark is for. | no |
@@ -96,7 +96,7 @@ research the skeliton page"). It was the last thing, and before that it opened a
   look better.  Rn they start zoomed in"). `HOUSE.plan` in `draw/house.js` draws them as an old survey: hatched walls and rock,
   the furniture outlined, a title, a key, a scale and a compass. It reads the plan the ground is dug from and the
   same list of furniture, so a moved wall or bed moves on the map; `sheets` in `page/tutorial.js` has the names and how large each is.
-  The backpack and flashlight are not on it (he has to find the backpack).
+  The backpack is not on it: he has to find it.
   `papers.maps` lays them in place of the quarry's and takes them away again for the practice server. Where he is shows in
   the house only, as the real map shows it on floor 1 only. In the house papers are read by daylight.
 - **The skeleton is whiter than the real game's** (Ric, 2026-12-22: "more white so he is easier to see"): `white` on it in
