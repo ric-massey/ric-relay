@@ -18,8 +18,16 @@ it" to a mockup). Open `index.html` from a server at the repo's root.
 - The cabinet is a 3D scene rendered in Blender, with one camera and one set of lights,
   cut into pieces that each hold an edge of the window. Nothing on it does anything.
 - The side art gives each of the fourteen games the same square, plus the site's triangle.
-- Catacombs is first in the list. The live page and `pages.test.cjs` put Kondrite first
-  (Ric, 2026-11-14), so that order has to be settled if this goes live.
+- **The window always moves for ten of the fourteen.** Ric's five play their clips, each
+  cropped to where its action is (`data-x`, `data-y`, `data-zoom`: Offramp's crash is at
+  the foot of its clip). Tic-tac-toe, Chess, Checkers, Tetris and Snake are played live
+  by small players in the page, on the rules in `projects/arcade/engine.js` and drawn by
+  `projects/arcade/preview.js`. The other four are the real cover pictures.
+- **Choosing**: a mouse points, the up and down keys move and Enter opens, and a phone,
+  which can't point, chooses by scrolling. `#tetris` on the address starts on Tetris.
+- The scan lines cover the picture only, because across the words they cost contrast.
+- Catacombs is first (Ric, 2026-12-23: "Catacombs goes first"). The live page and
+  `pages.test.cjs` still put Kondrite first, so both change if this goes live.
 - `img/kondrite.mp4` is Kondrite's own Survival mode from a late wave, all five ships
   flown by the game's bots, HUD hidden, recorded frame by frame on a made-up clock.
 - The type on the screen is the site's own pixel font, `assets/gaming/fonts/cabinet.woff2`,

@@ -20,7 +20,7 @@
       color-scheme: light;
       --bg: #d5d7db; --ink: #0c0d0f; --muted: #4a4e55; --magenta: #ff2d8a; --violet: #7b3cff; --tube: #05060a;
       --sans: 'Inter', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-      --u: clamp(.68px, calc(100svh / 900), 1.7px);
+      --u: clamp(.68px, calc(100svh / 900), 2.4px);
       --bar: 44px;
       --marquee: calc(109 * var(--u));
       --deck: calc(126 * var(--u));
@@ -85,9 +85,12 @@
     .menu li:nth-child(n+6) a { color: #ffc233; }
     .menu a.on, .menu li:nth-child(n+6) a.on { background: var(--magenta); color: #0c0d0f; }
     .menu a.on::before { visibility: visible; }
-    .menu a:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
+    main a:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
     /* The window takes what height the glass has left after the words, so the whole menu shows at once. */
     .shot { width: min(100% - var(--px) / 2, (100svh - var(--top) - var(--deck) - 2 * var(--rim) - 36px - 11.6 * var(--px)) * 4 / 3); border: calc(var(--px) / 4) solid var(--violet); outline: calc(var(--px) / 4) solid #fff; outline-offset: 0; margin: calc(var(--px) / 4) auto; background: #000; }
+    .shot { position: relative; }
+    /* a tube's scan lines, over the picture only: across the words they cost contrast */
+    .shot::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(#0000 0 2px, #0000001c 2px 3px); }
     .shot canvas { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
     .about { text-align: center; height: calc(var(--px) * 4.5); margin-top: var(--px); overflow: hidden; }
     .about b { display: block; font-weight: 400; color: #63e6ff; }
@@ -97,11 +100,13 @@
     @keyframes blink { 60% { visibility: hidden; } }
 
     @media (min-height: 1120px) and (min-width: 1900px) { main { --px: 24px; } }
+    @media (min-height: 1500px) and (min-width: 2500px) { main { --px: 32px; } }
     @media (max-height: 850px) { .menu a { font-size: var(--px); line-height: calc(var(--px) * 1.5); } }
     @media (max-height: 760px) { .menu a { line-height: calc(var(--px) * 1.25); } }
     @media (max-width: 1100px) { .side { display: none; } main { padding-left: calc(var(--wall) + var(--rim) + 14px); padding-right: calc(var(--wall) + var(--rim) + 14px); } .menu a { font-size: var(--px); } .menu { gap: var(--px); } }
     @media (max-width: 960px) {
-      .about { height: calc(var(--px) * 7.5); }
+      .foot { display: grid; gap: 8px; justify-items: center; }
+      .about { height: calc(var(--px) * 9); }
       .bar { justify-content: flex-start; flex-wrap: wrap; }
       .roomnav-toggle { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
       .roomnav-toggle-bars { width: 16px; height: 11px; border: solid currentColor; border-width: 2px 0; }
@@ -110,19 +115,25 @@
       nav.launcher[data-roomnav].roomnav-open > * { padding: 11px 14px; min-height: 44px; font-size: 15px; }
     }
     /* On a phone the window stays put under the sign and the names scroll below it. */
-    @media (max-width: 760px) {
+    @media (max-width: 760px) and (orientation: portrait) {
       :root { --u: .56px; --wall: 10px; --rim: 14px; }
       main { display: block; padding: calc(var(--top) + var(--rim) + 12px) calc(var(--wall) + var(--rim) + 6px) calc(var(--deck) + var(--rim) + 24px); }
       h1 { font-size: 24px; }
       .menu { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; margin: 14px 0 20px; }
       .menu a { font-size: 24px; line-height: 46px; }
       .view { position: sticky; z-index: 2; top: calc(var(--top) + var(--rim)); padding-top: 6px; background: var(--tube); }
-      .shot { width: auto; }
+      .shot { width: min(100% - 8px, 22svh * 16 / 9); }
       .shot canvas { aspect-ratio: 16 / 9; }
       .about { height: 102px; margin-top: 10px; }
-      .foot { display: grid; gap: 8px; justify-items: center; }
     }
-    @media (max-height: 460px) { :root { --marquee: 0px; --deck: 0px; } .marquee, .deck, .stick { display: none; } }
+    @media (max-width: 359px) and (orientation: portrait) { h1, .menu a { font-size: 16px; } .shot { width: min(100% - 8px, 14svh * 16 / 9); } .about { height: 150px; } }
+    @media (max-height: 460px) {
+      :root { --marquee: 0px; --deck: 0px; } .marquee, .deck, .stick { display: none; }
+      main { padding-top: 76px; padding-bottom: 32px; } h1 { font-size: 16px; } .menu { margin: 8px 0; }
+      .menu a { line-height: 20px; }
+      .shot { width: min(100% - 8px, (100svh - 262px) * 4 / 3); } .about { height: 96px; }
+    }
+    @media (max-width: 760px) and (orientation: landscape) { :root { --wall: 10px; } }
     @media (prefers-reduced-motion: reduce) { .foot b { animation: none; } }
   </style>
 </head>
@@ -154,20 +165,20 @@
     <h1>Select game<i>.</i></h1>
     <div class="menu">
       <ul>
-        <li><a href="../../../catacombs/index.html" data-img="../../../assets/games/catacombs.jpg" data-clip="../../../assets/games/catacombs.mp4" data-who="1–5 players" data-what="Under Paris by flashlight, after a crown.">Catacombs<span class="sr">. Under Paris by flashlight, after a crown. 1–5 players.</span></a></li>
-        <li><a href="../../../offramp/index.html" data-img="../../../assets/games/offramp.jpg" data-clip="../../../assets/games/offramp.mp4" data-who="1 player" data-what="The real Interstate 40. All 2,551 miles.">Offramp<span class="sr">. The real Interstate 40. All 2,551 miles. 1 player.</span></a></li>
-        <li><a href="../../../starfield/index.html" data-img="../../../assets/games/starfield.jpg" data-clip="../../../assets/games/starfield.mp4" data-who="1 player" data-what="A rocket near light speed, past the real stars.">Starfield<span class="sr">. A rocket near light speed, past the real stars. 1 player.</span></a></li>
-        <li><a href="../../../kondrite/index.html" data-img="img/kondrite.jpg" data-clip="img/kondrite.mp4" data-who="1–5 players" data-what="Five ships. Co-op or battle royale.">Kondrite<span class="sr">. Five ships. Co-op or battle royale. 1–5 players.</span></a></li>
-        <li><a href="../../../farlight/index.html" data-img="../../../assets/games/farlight.jpg" data-clip="../../../assets/games/farlight.mp4" data-who="1 player" data-what="Dive, launch, land flat. There’s no score.">Farlight<span class="sr">. Dive, launch, land flat. There’s no score. 1 player.</span></a></li>
-        <li><a href="../../../solitaire/index.html" data-img="../../../assets/games/solitaire.jpg" data-who="1 player" data-what="Draw one or draw three, and a daily deal.">Solitaire<span class="sr">. Draw one or draw three, and a daily deal. 1 player.</span></a></li>
-        <li><a href="../../../tictactoe/index.html" data-img="../../../assets/games/tictactoe.jpg" data-who="1–2 players" data-what="Hard can’t be beaten. You can draw.">Tic-tac-toe<span class="sr">. Hard can’t be beaten. You can draw. 1–2 players.</span></a></li>
-        <li><a href="../../../chess/index.html" data-img="../../../assets/games/chess.jpg" data-who="1–2 players" data-what="Three computer levels, or two people.">Chess<span class="sr">. Three computer levels, or two people. 1–2 players.</span></a></li>
-        <li><a href="../../../wordle/index.html" data-img="../../../assets/games/wordle.jpg" data-who="1 player" data-what="One word a day, plus endless practice.">Wordle<span class="sr">. One word a day, plus endless practice. 1 player.</span></a></li>
-        <li><a href="../../../sudoku/index.html" data-img="../../../assets/games/sudoku.jpg" data-who="1 player" data-what="Three levels and a daily. One answer each.">Sudoku<span class="sr">. Three levels and a daily. One answer each. 1 player.</span></a></li>
-        <li><a href="../../../minesweeper/index.html" data-img="../../../assets/games/minesweeper.jpg" data-who="1 player" data-what="Your first click is never a mine.">Minesweeper<span class="sr">. Your first click is never a mine. 1 player.</span></a></li>
-        <li><a href="../../../tetris/index.html" data-img="../../../assets/games/tetris.jpg" data-who="1 player" data-what="Shows the next three. Hold one back.">Tetris<span class="sr">. Shows the next three. Hold one back. 1 player.</span></a></li>
-        <li><a href="../../../checkers/index.html" data-img="../../../assets/games/checkers.jpg" data-who="1–2 players" data-what="If you can jump, you have to.">Checkers<span class="sr">. If you can jump, you have to. 1–2 players.</span></a></li>
-        <li><a href="../../../snake/index.html" data-img="../../../assets/games/snake.jpg" data-who="1 player" data-what="Ten points an apple, and it speeds up.">Snake<span class="sr">. Ten points an apple, and it speeds up. 1 player.</span></a></li>
+        <li><a id="catacombs" href="../../../catacombs/index.html" data-img="../../../assets/games/catacombs.jpg" data-clip="../../../assets/games/catacombs.mp4" data-x="1" data-who="1–5 players, beta" data-what="Under Paris by flashlight, after the King’s Crown.">Catacombs<span class="sr">. Under Paris by flashlight, after the King’s Crown. 1–5 players, beta.</span></a></li>
+        <li><a id="offramp" href="../../../offramp/index.html" data-img="../../../assets/games/offramp.jpg" data-clip="../../../assets/games/offramp.mp4" data-y="1" data-who="1 player, beta" data-what="The real Interstate 40. All 2,551 miles.">Offramp<span class="sr">. The real Interstate 40. All 2,551 miles. 1 player, beta.</span></a></li>
+        <li><a id="starfield" href="../../../starfield/index.html" data-img="../../../assets/games/starfield.jpg" data-clip="../../../assets/games/starfield.mp4" data-zoom="2.2" data-who="1 player, beta" data-what="A rocket near light speed, past the real stars.">Starfield<span class="sr">. A rocket near light speed, past the real stars. 1 player, beta.</span></a></li>
+        <li><a id="kondrite" href="../../../kondrite/index.html" data-img="img/kondrite.jpg" data-clip="img/kondrite.mp4" data-who="1–5 players" data-what="Five ships. Co-op or battle royale.">Kondrite<span class="sr">. Five ships. Co-op or battle royale. 1–5 players.</span></a></li>
+        <li><a id="farlight" href="../../../farlight/index.html" data-img="../../../assets/games/farlight.jpg" data-clip="../../../assets/games/farlight.mp4" data-who="1 player, beta" data-what="Dive, launch, land flat. There’s no score.">Farlight<span class="sr">. Dive, launch, land flat. There’s no score. 1 player, beta.</span></a></li>
+        <li><a id="solitaire" href="../../../solitaire/index.html" data-img="../../../assets/games/solitaire.jpg" data-who="1 player" data-what="Draw one or draw three, and a daily deal.">Solitaire<span class="sr">. Draw one or draw three, and a daily deal. 1 player.</span></a></li>
+        <li><a id="tictactoe" href="../../../tictactoe/index.html" data-img="../../../assets/games/tictactoe.jpg" data-play data-who="1–2 players" data-what="Hard can’t be beaten. You can draw.">Tic-tac-toe<span class="sr">. Hard can’t be beaten. You can draw. 1–2 players.</span></a></li>
+        <li><a id="chess" href="../../../chess/index.html" data-img="../../../assets/games/chess.jpg" data-play data-who="1–2 players" data-what="Three computer levels, or two people.">Chess<span class="sr">. Three computer levels, or two people. 1–2 players.</span></a></li>
+        <li><a id="wordle" href="../../../wordle/index.html" data-img="../../../assets/games/wordle.jpg" data-who="1 player" data-what="One word a day, plus endless practice.">Wordle<span class="sr">. One word a day, plus endless practice. 1 player.</span></a></li>
+        <li><a id="sudoku" href="../../../sudoku/index.html" data-img="../../../assets/games/sudoku.jpg" data-who="1 player" data-what="Three levels and a daily. One answer each.">Sudoku<span class="sr">. Three levels and a daily. One answer each. 1 player.</span></a></li>
+        <li><a id="minesweeper" href="../../../minesweeper/index.html" data-img="../../../assets/games/minesweeper.jpg" data-who="1 player" data-what="Your first click is never a mine.">Minesweeper<span class="sr">. Your first click is never a mine. 1 player.</span></a></li>
+        <li><a id="tetris" href="../../../tetris/index.html" data-img="../../../assets/games/tetris.jpg" data-play data-who="1 player" data-what="Shows the next three. Hold one back.">Tetris<span class="sr">. Shows the next three. Hold one back. 1 player.</span></a></li>
+        <li><a id="checkers" href="../../../checkers/index.html" data-img="../../../assets/games/checkers.jpg" data-play data-who="1–2 players" data-what="If you can jump, you have to.">Checkers<span class="sr">. If you can jump, you have to. 1–2 players.</span></a></li>
+        <li><a id="snake" href="../../../snake/index.html" data-img="../../../assets/games/snake.jpg" data-play data-who="1 player" data-what="Ten points an apple, and it speeds up.">Snake<span class="sr">. Ten points an apple, and it speeds up. 1 player.</span></a></li>
       </ul>
       <div class="view" aria-hidden="true">
         <div class="shot"><canvas width="320" height="240"></canvas></div>
@@ -177,52 +188,184 @@
     <p class="foot"><span>14 games</span><b>Free play</b><a href="../../../kondrite/sounds/credits.html">Sound credits</a></p>
   </main>
 
+  <script src="../../../projects/arcade/engine.js"></script>
+  <script src="../../../projects/arcade/preview.js"></script>
   <script>
     /* The window shows the row you are on, drawn at an old machine's 320 dots
-       across. Until somebody touches the page the menu steps through the games
-       by itself, the way a cabinet does while it waits; the first move of the
-       mouse, tap, key or scroll stops that for good. */
+       across: a clip for Ric's own games, and five of the classics played live
+       by the Arcade's own rule engine. Until somebody touches the page the menu
+       steps through the games by itself, the way a cabinet does while it waits;
+       the first move of the mouse, tap, key or scroll stops that for good.
+       A mouse picks by pointing, the arrow keys by moving, and a phone, which
+       has no pointing, by scrolling. */
     (function () {
       'use strict';
       var rows = [].slice.call(document.querySelectorAll('.menu li a'));
       var canvas = document.querySelector('.shot canvas'), g = canvas.getContext('2d');
       var who = document.querySelector('.about b'), what = document.querySelector('.about span');
       var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
-      var still = new Image(), clip = document.createElement('video'), at = -1, wait;
+      var phone = matchMedia('(max-width: 760px) and (orientation: portrait)');
+      var clip = document.createElement('video'), stills = [], at = -1, wait, queued;
       clip.muted = clip.loop = clip.playsInline = true;
+
+      /* Five classics, played by the rules in projects/arcade/engine.js. Tetris
+         and Snake start some way in, because an empty board shows nothing. */
+      var E = window.ArcadeGames;
+      var players = {
+        tictactoe: { every: 900, create: function () { return Array(9).fill(''); }, step: function () {
+          var b = this.game, open = b.filter(function (v) { return !v; }).length;
+          if (E.Tic.winner(b) || !open) { this.game = this.create(); return; }
+          var turn = open % 2 ? 'X' : 'O', free = b.map(function (v, i) { return v ? -1 : i; }).filter(function (i) { return i >= 0; });
+          /* the first two moves are never searched: from an empty board that takes a tenth of a second */
+          b[open > 7 || Math.random() < .3 ? free[Math.floor(Math.random() * free.length)] : E.Tic.best(b, turn).index] = turn;
+        } },
+        chess: { every: 1300, warm: 6, create: function () { this.n = 0; return E.Chess.create(); }, step: function () {
+          if (++this.n > 90 || !E.Chess.moves(this.game).length) { this.game = this.create(); return; }
+          this.game = E.Chess.apply(this.game, E.Chess.best(this.game, 2));
+        } },
+        checkers: { every: 1100, warm: 6, create: function () { this.n = 0; return E.Checkers.create(); }, step: function () {
+          if (++this.n > 120 || !E.Checkers.moves(this.game).length) { this.game = this.create(); return; }
+          this.game = E.Checkers.apply(this.game, E.Checkers.best(this.game, 3));
+        } },
+        snake: { every: 110, warm: 170, create: function () { return E.Snake.create(); }, step: function () {
+          var s = this.game, head = s.body[0], best = null;
+          if (s.over) { this.game = this.create(); return; }
+          var taken = {}; s.body.slice(0, -1).forEach(function (b) { taken[b.x + ',' + b.y] = 1; });
+          var clear = function (x, y) { return x >= 0 && y >= 0 && x < 20 && y < 20 && !taken[x + ',' + y]; };
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+            var x = head.x + d[0], y = head.y + d[1];
+            if (!clear(x, y)) return;
+            /* how much room is that way, so it doesn't shut itself in */
+            var seen = {}, todo = [[x, y]], room = 0; seen[x + ',' + y] = 1;
+            while (todo.length && room <= s.body.length) {
+              var c = todo.pop(); room++;
+              [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (e) {
+                var a = c[0] + e[0], b = c[1] + e[1], k = a + ',' + b;
+                if (clear(a, b) && !seen[k]) { seen[k] = 1; todo.push([a, b]); }
+              });
+            }
+            var cost = Math.abs(s.food.x - x) + Math.abs(s.food.y - y) + (room > s.body.length ? 0 : 1000 - room);
+            if (!best || cost < best.cost) best = { cost: cost, d: d };
+          });
+          if (best) E.Snake.turn(s, best.d[0], best.d[1]);
+          E.Snake.step(s, Math.random);
+        } },
+        tetris: { every: 70, warm: 420, create: function () { this.plan = null; return E.Tetris.create(); }, step: function () {
+          var T = E.Tetris, s = this.game;
+          if (s.over) { this.game = this.create(); return; }
+          if (!this.plan) this.plan = this.think(s);
+          if (this.plan.turns) { this.plan.turns--; T.rotate(s); }
+          else if (s.x !== this.plan.x && T.move(s, Math.sign(this.plan.x - s.x), 0)) { /* sideways first */ }
+          if (!T.move(s, 0, 1)) { T.lock(s); this.plan = null; }
+        }, think: function (s) {
+          var T = E.Tetris, best = null;
+          for (var turns = 0; turns < 4; turns++) for (var x = 0; x < 10; x++) {
+            var t = { b: s.b, piece: s.piece, x: s.x, y: s.y, over: false };
+            for (var n = 0; n < turns; n++) T.rotate(t);
+            if (!T.fits(t, t.piece, x, t.y)) continue;
+            t.x = x; while (T.move(t, 0, 1)) { /* let it fall */ }
+            var b = s.b.map(function (row) { return row.slice(); });
+            t.piece.forEach(function (row, j) { row.forEach(function (v, i) { if (v) b[t.y + j][x + i] = v; }); });
+            var lines = b.filter(function (row) { return row.every(Boolean); }).length, cost = -8 * lines, last = -1;
+            for (var c = 0; c < 10; c++) {
+              var top = 0; while (top < 20 && !b[top][c]) top++;
+              for (var q = top; q < 20; q++) if (!b[q][c]) cost += 7;
+              cost += (20 - top) * 1; if (last >= 0) cost += Math.abs(top - last) * .8; last = top;
+            }
+            if (!best || cost < best.cost) best = { cost: cost, turns: turns, x: x };
+          }
+          return best || { turns: 0, x: s.x };
+        } }
+      };
 
       function paint(src, w, h) {
         if (!w) return;
-        var W = canvas.width, H = canvas.height, s = Math.max(W / w, H / h);
-        g.drawImage(src, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s);
+        var d = rows[at].dataset, W = canvas.width, H = canvas.height, s = Math.max(W / w, H / h) * (d.zoom || 1);
+        var part = function (v) { return v === undefined ? .5 : +v; };
+        g.drawImage(src, (W - w * s) * part(d.x), (H - h * s) * part(d.y), w * s, h * s);
       }
-      still.onload = function () { paint(still, still.naturalWidth, still.naturalHeight); };
-      function frame() {
-        if (!clip.paused && clip.readyState > 1) paint(clip, clip.videoWidth, clip.videoHeight);
+      function fetchStill(i) {
+        if (!stills[i]) {
+          stills[i] = new Image();
+          stills[i].onload = function () { if (i === at) still(); };
+          stills[i].src = rows[i].dataset.img;
+        }
+        return stills[i];
+      }
+      function still() {
+        var img = fetchStill(at);
+        /* never the last game's picture under this game's name */
+        g.fillStyle = '#000'; g.fillRect(0, 0, canvas.width, canvas.height);
+        paint(img, img.naturalWidth, img.naturalHeight);
+      }
+      function frame(now) {
+        var row = rows[at];
+        if ('play' in row.dataset && window.ArcadePreview) {
+          var p = players[row.id];
+          if (!p.game) { p.game = p.create(); for (var n = p.warm || 0; n > 0; n--) p.step(); p.due = now + p.every; }
+          if (now >= p.due) { p.step(); p.due = now + p.every; }
+          /* time stands still for the drawing code, so only the players here move */
+          window.ArcadePreview.draw(row.id, g, canvas.width, canvas.height, 0, { game: p.game, tick: 0 });
+        } else if (row.dataset.clip && !clip.paused && clip.readyState > 1) paint(clip, clip.videoWidth, clip.videoHeight);
         requestAnimationFrame(frame);
       }
+      function run() { clip.play().catch(function () {}); }
       function pick(i) {
         if (i === at) return;
         at = i;
         var d = rows[i].dataset;
         rows.forEach(function (r, n) { r.classList.toggle('on', n === i); });
         who.textContent = d.who; what.textContent = d.what;
-        clip.pause(); clip.removeAttribute('src');
-        still.src = d.img;
-        if (d.clip && !calm) { clip.src = d.clip; clip.play().catch(function () {}); }
+        still();
+        clip.pause();
+        if (d.clip && !calm) { clip.src = d.clip; run(); }
       }
-      function size() { canvas.height = matchMedia('(max-width: 760px)').matches ? 180 : 240; still.onload(); }
+      function size() {
+        var h = phone.matches ? 180 : 240;
+        if (canvas.height !== h) { canvas.height = h; still(); }
+      }
+      function rest() { clearInterval(wait); }
+      /* On a phone the waiting menu keeps to the names that are on the glass. */
+      function next() {
+        if (document.hidden) return;
+        var i = (at + 1) % rows.length;
+        if (phone.matches && rows[i].getBoundingClientRect().bottom > document.querySelector('.glass').getBoundingClientRect().bottom) i = 0;
+        pick(i);
+      }
 
       rows.forEach(function (r, i) {
-        ['pointerenter', 'focus'].forEach(function (n) { r.addEventListener(n, function () { pick(i); }); });
+        r.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') pick(i); });
+        r.addEventListener('focus', function () { pick(i); });
+      });
+      addEventListener('scroll', function () {
+        if (!phone.matches || queued) return;
+        queued = requestAnimationFrame(function () {
+          queued = 0;
+          var most = document.documentElement.scrollHeight - innerHeight;
+          if (most > 0) pick(Math.round(Math.max(0, Math.min(1, scrollY / most)) * (rows.length - 1)));
+        });
+      }, { passive: true });
+      addEventListener('keydown', function (e) {
+        var step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.activeElement.closest('nav, input, textarea, select')) return;
+        e.preventDefault();
+        rows[(at + step + rows.length) % rows.length].focus();
       });
       addEventListener('resize', size);
-      size(); pick(0);
+      /* Coming back with the browser's Back button can leave the clip stopped. */
+      addEventListener('pageshow', function (e) { if (e.persisted && !calm && rows[at].dataset.clip) run(); });
+
+      var asked = rows.map(function (r) { return '#' + r.id; }).indexOf(location.hash);
+      pick(Math.max(0, asked)); size();
+      addEventListener('load', function () {
+        rows.forEach(function (r, i) { fetchStill(i); });
+      });
       if (calm) return;
       requestAnimationFrame(frame);
-      wait = setInterval(function () { if (!document.hidden) pick((at + 1) % rows.length); }, 5000);
+      if (asked >= 0) return;
+      wait = setInterval(next, 5000);
       ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function (n) {
-        addEventListener(n, function () { clearInterval(wait); }, { passive: true, once: true });
+        addEventListener(n, rest, { passive: true, once: true });
       });
     })();
   </script>
