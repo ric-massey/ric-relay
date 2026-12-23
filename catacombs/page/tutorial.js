@@ -488,25 +488,6 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       if (b) b.classList.add("ask");
     }
     const inPack = () => `Open your backpack. ${press("pack", "Pack")}`;
-    /* a book out of the pack: click it, look, put it away */
-    const book = (w, name, what) => ({
-      id: "see-" + w,
-      t: () =>
-        papers.showing === w
-          ? `This is ${name}.`
-          : papers.showing === "pack"
-            ? `${picks()} ${name}.`
-            : "Look in your backpack.",
-      m: () =>
-        papers.showing === w ? [what, "Put it away when you're done."] : papers.showing === "pack" ? what : inPack(),
-      go: () => (T.seen = false),
-      each: () => {
-        point(`[data-o="${w}"]`);
-        if (papers.showing === w) T.seen = true;
-      },
-      done: () => T.seen && papers.showing !== w,
-      end: () => point(null)
-    });
     /* it is still down here, however far he ran (the rules forget one with nobody near: `lose`) */
     const still = () => {
       if (foe.phase !== "dead" && !world.mobs.state.bones.includes(foe)) world.mobs.state.bones.push(foe);
@@ -533,13 +514,12 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => T.packed
       },
       // what is in the pack, by clicking it (Ric, 2026-12-22: "it should explain the stuff in your backpack. like make you
-      // click the stuff"), only the map, the notebook and the Guide: the kit is shown when he is hit
+      // click the stuff"), only the notebook, the map and the Guide: the kit is shown when he is hit
       // (same day: "it doesnt need to explain first aid kit untill you get hit"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
-      book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
       {
         // he finds the note in it himself, by the dot on its tab (Ric, 2026-12-22: "directing them to the note. And
         // mentioning that new notes have dot on them")
-        ...book("notes", "the red notebook", "Every note you find is kept in here."),
+        id: "see-notes",
         t: () =>
           papers.showing === "notes"
             ? T.seen
@@ -560,6 +540,51 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
           point('[data-o="notes"]');
           const t = me().bag.find(t => t.what === "slip");
           if (!t || (papers.showing === "notes" && papers.read(t.id))) T.seen = true;
+        },
+        go: () => (T.seen = false),
+        done: () => T.seen && papers.showing !== "notes",
+        end: () => point(null)
+      },
+      {
+        // after the notebook, whose note says there is a chest: opened, explained, then turned to the cellar to see where it
+        // is (Ric, 2026-12-23: "the notebook should be first. then the map ... it eplains it and it has you navigate in the
+        // maps to the celar to see where the chest is")
+        id: "see-map",
+        t: () =>
+          papers.showing === "map"
+            ? papers.sheet
+              ? "Here's the chest."
+              : T.seen
+                ? "Put the map away."
+                : "Turn to the cellar."
+            : papers.showing === "pack"
+              ? `${picks()} the map.`
+              : "Look in your backpack.",
+        m: () =>
+          papers.showing === "map"
+            ? papers.sheet
+              ? ["It's past the barrels, at the other end from the ladder.", "Put the map away when you're done."]
+              : T.seen
+                ? []
+                : [
+                    "Each floor has its own sheet. This one is your house, and the X is you.",
+                    !touch && padActive() ? "Press [[→]] on the D-pad." : `${picks()} the arrow on the right.`
+                  ]
+            : papers.showing === "pack"
+              ? []
+              : inPack(),
+        go: () => (T.seen = false),
+        each: () => {
+          point('[data-o="map"]');
+          const open = papers.showing === "map";
+          if (open && papers.sheet) T.seen = true;
+          $("papers").classList.toggle("to-cellar", open && !T.seen); // the arrow and the chest's name stand out (page.css)
+          $("papers").classList.toggle("to-chest", open);
+        },
+        done: () => T.seen && papers.showing !== "map",
+        end: () => {
+          point(null);
+          $("papers").classList.remove("to-cellar", "to-chest");
         }
       },
       {

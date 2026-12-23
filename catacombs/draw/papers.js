@@ -1031,7 +1031,7 @@
         return `<g class="pp-ring ${up ? "up" : "down"}" transform="translate(${a} ${b})" data-no="${p[2]}"><title>${up ? "Up" : "Down"}: way ${p[2]} to Floor ${F.L + (up ? 0 : 2)}</title><g class="pp-ring-k"><circle r="10"/><text text-anchor="middle" dy=".36em">${p[2]}</text></g></g>`;
       };
       const name = t =>
-        `<g class="pp-name" transform="translate(${t.x} ${t.y}) rotate(${t.a})"><g class="pp-ring-k"><text text-anchor="middle" dy=".33em">${esc(t.n)}</text></g></g>`;
+        `<g class="pp-name" data-n="${esc(t.n).replace(/"/g, "&quot;")}" transform="translate(${t.x} ${t.y}) rotate(${t.a})"><g class="pp-ring-k"><text text-anchor="middle" dy=".33em">${esc(t.n)}</text></g></g>`;
       /* a div holds the svg because an svg element does not take .hidden (2026-12-14: the rings never showed) */
       lowRings.innerHTML = `<svg viewBox="0 0 1290 930" role="img" aria-label="Street names, and the ways up and down: red up, blue down">${(F.names || NAMES[F.L] || []).map(name).join("") + (F.ups || []).map(p => ring(p, true)).join("") + (F.downs || []).map(p => ring(p, false)).join("")}</svg>`;
     }
@@ -3075,6 +3075,10 @@
       },
       get showing() {
         return open;
+      },
+      /* which of the map's sheets is up, 0 the first */
+      get sheet() {
+        return floor;
       },
       data,
       spot,

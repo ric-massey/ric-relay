@@ -7712,6 +7712,25 @@ body.going-up :is(#tut, #tutpage) {
 #tut p + p {
   margin-top: 0.55em;
 }
+/* learning the map: the arrow he is asked for, then the chest he is looking for */
+#papers.to-cellar .pp-turn.next::before {
+  border-color: #f0b04a;
+  animation: askTurn 1.1s ease-in-out infinite alternate;
+}
+@keyframes askTurn {
+  to {
+    transform: translate(-30%, -50%) rotate(45deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #papers.to-cellar .pp-turn.next::before {
+    animation: none;
+  }
+}
+#papers.to-chest .pp-name[data-n="Chest"] text {
+  font-size: 32px;
+  fill: #8a1f16;
+}
 /* the Guide, under the lesson's words */
 @media (min-height: 501px) {
   body:has(#tut.guide:not([hidden])) .pp-gd {
