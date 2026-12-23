@@ -22,7 +22,7 @@ function El() {
 function page(realScreens = false, opt = {}) {
   const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks, draws = 0, blood = 0;
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
-  for (const id of ['bottles', 'dialer', 'end']) $(id).hidden = true;
+  for (const id of ['bottles', 'dialer', 'end', 'tutpage']) $(id).hidden = true;
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, elementFromPoint: (...xy) => opt.hit?.(...xy), querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {},
@@ -90,6 +90,7 @@ function page(realScreens = false, opt = {}) {
   to(-9.6, 5); w.stow(p, 'crowbar'); w.wield(p, put('crowbar').id); g.run(.2); ok(T.step === 'swing' && put('knife') && !T.foe, 'the crowbar, with the knife gone into the pack, and he is shown how to swing it');
   g.key('Space'); g.run(2); ok(T.step === 'leave' && !T.foe, 'then the ladder'); p.lamp = true; to(-5, 8.9); p.look = p.body = 0; g.run(6); ok(T.foe, 'and on the way it is there');
   for (let k = 0; k < 60 && T.step === 'hit'; k++) g.run(1); ok(T.step === 'heal' && p.hp < 1 && T.foe.phase !== 'dead', `it hits him, and he is told at once, with it still up (${T.step})`);
+  { const t = w.time; g.run(1); ok(w.time > t, 'and nothing stops for it (Ric, 2026-12-23: "you dont have the game paused to do the medkit")'); }
   p.hp = 1; p.bleed = 0; g.run(.2); ok(T.step === 'kill', 'healed, he has it to kill'); to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb, 'and cannot leave till he has');
   { const hits = p.boned; g.papers.open('search'); g.run(20); ok(p.boned === hits && g.papers.showing === 'search', 'it never hits him while he has something open'); g.papers.open(null); }
   g.run(60); ok(!p.dead && p.hp > .1 && w.mobs.state.bones.includes(T.foe), 'standing still for a minute does not kill him, and it is never lost');
@@ -101,6 +102,21 @@ function page(realScreens = false, opt = {}) {
   const swings = s => { for (let t = 0; t < s && T.step === 'hit'; t += .1) { const f = T.foe, a = Math.atan2(f.y - p.y, f.x - p.x); if (Math.hypot(f.x - p.x, f.y - p.y) > .7) Object.assign(p, { x: f.x - Math.cos(a) * .65, y: f.y - Math.sin(a) * .65 }); p.look = p.body = a; w.swing(p); g.run(.1); } };
   swings(30); ok(T.step !== 'hit' && p.hp < 1 && T.foe.phase !== 'dead', `swinging without a stop, he is still hit once (${T.step}, ${p.hp})`);
   ok(T.foe.hp > .1 && T.foe.hp < .2, `and only the blow that put it down has counted (${T.foe.hp})`); }
+{ // its two maps are pictures now, and the pictures are of the house as it is (Ric, 2026-12-23: "The maps are laggy in the tutorial")
+  const g = page(false, { location: { search: '?test=tutorial', pathname: '/catacombs/', replace() {}, reload() {} } }), h = G => createHash('sha256').update(G).digest('hex'), read = f => readFileSync(new URL('../' + f, import.meta.url)), made = JSON.parse(read('map/house-maps.json'));
+  g.run(1); const again = '; run tools/build-house-maps.cjs';
+  ok(made.plan === h(g.G.tutorial.house.drawn()), "the tutorial's maps are of the house and cellar as they are dug and furnished" + again);
+  ok(made.tool === h(read('tools/build-house-maps.cjs')), 'and drawn by the tool as it is' + again);
+  ok(made.pictures.length === 2 && made.pictures.every((p, L) => p === h(read(`map/house-${L + 1}.png`)) && read(`map/house-${L + 1}.png`).length < 5e5), 'and are the two pictures it made, each small');
+  ok(!/setProperty\("--own"/.test(read('draw/papers.js') + ''), 'no picture is written into a style');
+  const c = read('page/controller.js') + '', t = read('page/tutorial.js') + '', v = read('draw/view2d.js') + '';
+  ok(/function interfaceLayer\(\) \{\s*if \(!\$\("tutpage"\)\.hidden\) return \$\("tutpage"\)/.test(c) && /pageFocus\(\);\s*words\(\);/.test(t), "a controller's A presses Start: the lesson's page is on top, and its button takes the focus as soon as it can");
+  ok(/drawArrays[\s\S]*wiped = true/.test(v.slice(v.indexOf('function finish(l)'), v.indexOf('function covers('))) && read('page/loop.js').includes('papers.showing === "map" && !(view.wiped && view.wiped())'), 'each light draws a pixel as it is finished, so its first real use does not stop the game, and the cave is drawn again after'); }
+{ // Use says what it would do on a phone, as the E line does with keys (Ric, 2026-12-23: "It should tell you what your doing")
+  const g = page(false, { location: { search: '?test=tutorial', pathname: '/catacombs/', replace() {}, reload() {} } }), T = g.G.tutorial, u = g.$('tu'), said = () => (u.innerHTML || '') + (u.textContent || '') + JSON.stringify(u.said || ''), p = g.G.world.me;
+  u.append = (...a) => { u.said = [...(u.said || []), ...a.map(x => (typeof x === 'string' ? x : x.textContent))]; };
+  g.run(1); g.lands('touch'); T.press[0](); g.run(.5); ok(u.hidden, 'nothing in reach, no Use button');
+  Object.assign(p, { x: 690.9, y: 628.3 }); g.run(.5); ok(!u.hidden && /Use/.test(said()) && /pick up your backpack/.test(said()), 'at the backpack it says Use, and that it picks it up'); }
 { const g = page(), w = g.G.world, tick = w.tick; ok(w.tick === tick && !g.G.tutorial.step && !w.daylight, 'a page that never presses Tutorial has none of it');
   const src = flat(pageText()); ok(src.includes('if (begun || (net && net.role)) return;') && src.includes('$("ttut").hidden = !!(net && net.role);'), 'it cannot start in a server, and is not offered there'); }
 

@@ -2326,6 +2326,7 @@ dd {
   opacity: 1;
 }
 #say kbd,
+#tu kbd,
 .pp-marks kbd,
 #tut kbd,
 #tutpage kbd {
@@ -2342,7 +2343,8 @@ dd {
   text-align: center;
   white-space: nowrap;
 }
-#say kbd {
+#say kbd,
+#tu kbd {
   background: #14110e;
   text-shadow: none;
 }
@@ -2520,10 +2522,19 @@ body.pad-active :focus {
   right: calc(max(14px, env(safe-area-inset-right)) + 70px * var(--u, 1));
   top: max(14px, env(safe-area-inset-top));
 }
+/* Use says what it will do, as the E line does (Ric, 2026-12-23: "Should look more like the games e for interact thing. It should
+   tell you what your doing"): the same key, the same words, and all of it is the button */
 #tu {
   left: 50%;
-  margin-left: calc(-30px * var(--u, 1));
+  transform: translateX(-50%);
   bottom: max(14px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  height: auto;
+  min-height: calc(48px * var(--u, 1));
+  padding: 4px 16px;
+  border-radius: 10px;
+  font-size: calc(17px * var(--u, 1));
 }
 #tq {
   right: max(14px, env(safe-area-inset-right));
@@ -3080,9 +3091,9 @@ body.uptalk #tv {
 .pp-map.inked .pp-down-key {
   display: none;
 }
-/* the tutorial's house and cellar, drawn by page/tutorial.js (papers.js `maps`): none of the quarry's marks on them */
+/* the tutorial's house and cellar (papers.js `maps`; tools/build-house-maps.cjs): none of the quarry's marks on them */
 .pp-map.own .pp-pan .f {
-  background-image: var(--own);
+  background-image: url(../map/house-1.png);
 }
 .pp-map.own :is(.pp-ways, .pp-downs) {
   display: none;
@@ -7242,6 +7253,14 @@ body:has(.cr:not([hidden])) .relay-return {
     width: min(1060px, calc(100% - var(--tabw) + 14px), calc((100vh - 24px) * 1.42));
     width: min(1060px, calc(100% - var(--tabw) + 14px), calc((100dvh - 24px) * 1.42));
   }
+  /* the pack alone as big as the height allows, the button beside it: it was 163 px across, too small for a finger (2026-12-23) */
+  body:not(.reading) .pp-pack:not(.finding) {
+    padding: 10px 140px 10px max(12px, env(safe-area-inset-left));
+  }
+  body:not(.reading) .pp-pack:not(.finding) .pp-bag {
+    width: min(600px, 60vw, calc(100vh - 40px));
+    width: min(600px, 60vw, calc(100dvh - 40px));
+  }
   body:not(.reading) .pp-pack.finding {
     grid-template-columns: minmax(0, 340px) auto;
     justify-content: center;
@@ -7676,10 +7695,10 @@ body.going-up :is(#tut, #tutpage) {
 }
 @media (max-height: 500px) {
   body.touch #tut:not(.served, .beside) {
-    left: 160px;
+    left: 84px; /* between Menu and him: it lay over his head (2026-12-23) */
     right: auto;
     top: 12px;
-    width: min(310px, calc(100vw - 330px));
+    width: min(230px, 31vw);
   }
   #tut.beside {
     left: 12px;
@@ -7760,5 +7779,46 @@ body:has(#tut.served:not([hidden])) :is(#multi, #pause) {
 @media (max-height: 500px) {
   body:has(#tut.guide:not([hidden])) .pp-gd {
     padding-left: calc(min(220px, 30vw) + 24px);
+  }
+}
+/* and what he is going through, which lay under the lesson's words on a phone, with the thing to take (2026-12-23) */
+@media (max-width: 760px) and (min-height: 501px) {
+  body:has(#tut.beside:not([hidden])) .pp-pack.finding {
+    padding-top: 92px;
+    align-content: start;
+  }
+  body:has(#tut.beside:not([hidden])) .pp-pack.finding .pp-bag {
+    width: min(94vw, calc(100vh - 430px));
+  }
+}
+@media (max-height: 500px) {
+  body:not(.reading):has(#tut.beside:not([hidden])) :is(.pp-pack, .pp-pack.finding, .pp-pack:not(.finding), .pp-nb) {
+    padding-left: calc(min(220px, 30vw) + 24px);
+  }
+  /* the pack gives up some of its size to what he is taking from: its places were narrower than a finger */
+  body:not(.reading):has(#tut.beside:not([hidden])) .pp-pack.finding {
+    grid-template-columns: minmax(200px, 340px) auto;
+    padding-right: 24px;
+  }
+  body:not(.reading):has(#tut.beside:not([hidden])) .pp-pack.finding .pp-bag {
+    width: min(26vw, calc(100dvh - 90px));
+    align-self: start;
+  }
+  body:not(.reading):has(#tut.beside:not([hidden])) .pp-find {
+    padding: 8px 16px 10px;
+  }
+  body:has(#tut.beside:not([hidden])) #papers .pp-turn.back {
+    left: calc(min(220px, 30vw) + 18px);
+  }
+  body:has(#tut.served:not([hidden])) #title .in {
+    left: 336px;
+  }
+  /* Talk stands beside Menu on a server: the words go after it, and with a page open Talk goes above Put away */
+  body.touch:has(#tv:not([hidden])) #tut:not(.served, .beside) {
+    left: 154px;
+    width: min(210px, 27vw);
+  }
+  body.uptalk #tv {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px);
   }
 }

@@ -77,7 +77,19 @@ async function compare(tut) {
       return b;
     };
   const at = ([, level, x, y, a]) => {
-    Object.assign(me, { level, x, y, look: a, body: a, up: 1, lamp: true, climb: 0, out: false, charge: 1 });
+    Object.assign(me, {
+      level,
+      x,
+      y,
+      look: a,
+      body: a,
+      up: 1,
+      lamp: true,
+      climb: 0,
+      out: false,
+      charge: 1,
+      torchless: false
+    }); // the lesson starts without one
     if (H) H.home = tut && level === 0 ? 1 : 0;
     v.snap();
   };

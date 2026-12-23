@@ -443,7 +443,7 @@ function frame(now) {
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
   // The map covers the cave: keep simulation, networking, audio and damage above alive, but reuse the cave's last picture.
-  if (papers.showing === "map") {
+  if (papers.showing === "map" && !(view.wiped && view.wiped())) {
     view.hideTags();
     windBar(null);
   } else {
@@ -496,53 +496,53 @@ function frame(now) {
     }
   }
   const cata = !papers.showing && !p.dead && world.mobs && world.mobs.cataBy(p);
-  $("tu").hidden = !(touch && (o || cata));
+  /* what Use would do here, in the same words for everybody: after the key at the foot of the screen, or on a phone on the
+     button itself, which only said "Use" (Ric, 2026-12-23: "It should tell you what your doing") */
+  const doing = cata
+    ? "talk to him"
+    : !o
+      ? ""
+      : o.kind === "crown"
+        ? {
+            wall: "look at the wall",
+            plaque: "look at the plaque",
+            door: "inspect wall",
+            lid: "push the top off",
+            crown: "take the crown",
+            king: "inspect the skeleton"
+          }[o.what]
+        : o.kind === "tut"
+          ? o.say // the tutorial's own things: his backpack and the locked door
+          : o.kind === "well"
+            ? o.down
+              ? "go down"
+              : "climb up"
+            : o.kind === "way"
+              ? "climb back out"
+              : o.kind === "item"
+                ? `pick up the ${named(o.what)}`
+                : o.kind === "seven"
+                  ? "pick it up"
+                  : o.search
+                    ? VERB[o.search]
+                    : o.kind === "shaft"
+                      ? "look up the shaft"
+                      : "the steps";
+  $("tu").hidden = !(touch && doing);
+  if (touch && doing) useSays(doing);
   if (sayT > 0) {
     sayT -= dt;
     if (sayT <= 0) $("say").classList.remove("on");
   } else if (!touch && !papers.showing && world.mobs && world.mobs.phoneBy(p)) {
     const ph = world.mobs.phoneBy(p);
     prompt1(withKey(`E: the telephone (No. ${ph.num}, ${ph.name})`));
-  } else if (cata && !touch) {
-    prompt1(withKey("E: talk to him"));
-  } else if (o && o.kind === "crown" && !touch) {
-    prompt1(
-      withKey(
-        {
-          wall: "E: look at the wall",
-          plaque: "E: look at the plaque",
-          door: "E: inspect wall",
-          lid: "E: push the top off",
-          crown: "E: take the crown",
-          king: "E: inspect the skeleton"
-        }[o.what]
-      )
-    );
+  } else if (!touch && doing && (cata || o.kind === "crown")) {
+    prompt1(withKey(`E: ${doing}`));
   } else {
-    let w =
-      o && !touch
-        ? o.kind === "tut"
-          ? `E: ${o.say}` // the tutorial's own things: his backpack and the locked door
-          : o.kind === "well"
-            ? o.down
-              ? "E: go down"
-              : "E: climb up"
-            : o.kind === "way"
-              ? "E: climb back out"
-              : o.kind === "item"
-                ? `E: pick up the ${named(o.what)}`
-                : o.kind === "seven"
-                  ? "E: pick it up"
-                  : o.search
-                    ? `E: ${VERB[o.search]}`
-                    : o.kind === "shaft"
-                      ? "E: look up the shaft"
-                      : "E: the steps"
-        : "";
-    w = withKey(w);
-    // what can be read here (a plaque) shows with the nearest thing's E on the line under it, so a box or a thing on
-    // the floor beside it never hides the words (2026-12-04: the cellar wall's words, since taken out, never showed)
-    const r = (!o || o.search || o.kind === "item") && world.crown && world.crown.readable(p),
+    const w = touch || !doing ? "" : withKey(`E: ${doing}`),
+      // what can be read here (a plaque) shows with the nearest thing's E on the line under it, so a box or a thing on
+      // the floor beside it never hides the words (2026-12-04: the cellar wall's words, since taken out, never showed)
+      r = (!o || o.search || o.kind === "item") && world.crown && world.crown.readable(p),
       line = r ? r.text.join("  ·  ") + (w ? "\n" + w : "") : w;
     if (line) {
       prompt1(line);

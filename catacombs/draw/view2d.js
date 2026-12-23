@@ -482,7 +482,8 @@ void main(){
       whole: { defs: "" }
     };
     const KNOWS = { play: [0, 1, 2, 3, 4, 5, 8, 11], house: [0, 4, 12] }; // the kinds of stone the small lights know
-    let onlyWhole = false, // tools/check-lights.cjs draws the same spot both ways
+    let wiped = false, // the cave's picture is gone, and is wanted again even under an open map (loop.js)
+      onlyWhole = false, // tools/check-lights.cjs draws the same spot both ways
       using = "", // the light on the card now
       stone = []; // the kinds near him
     function begin(l) {
@@ -550,6 +551,22 @@ void main(){
       gl.uniform1i(u.field, 0);
       gl.uniform1i(u.kindT, 1);
       gl.uniform1i(u.art, 2);
+      /* One pixel by it now. A graphics card leaves its last work on a light until the first time it draws, and the page stops
+         for it: on 2026-12-23 the tutorial stopped over half a second on Start and a second going down the ladder, the first
+         time the house's and the cellar's were used. This puts that behind the loading page, or the title for the whole one. */
+      const a = gl.getAttribLocation(p, "p"),
+        was = gl.getParameter(gl.VIEWPORT);
+      [tf, tk, ta, tt].forEach((t, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+      });
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      // on the page's own canvas: drawn off the screen, the card got ready for that and stopped again for this one
+      gl.viewport(0, 0, 1, 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      wiped = true;
+      gl.viewport(...was);
     }
     /* can a small light draw what is round him exactly? Floor 1's knows the bare quarry and the ordinary tunnels of floor 2
        (0.7 in `KIND`, the tutorial's cellar too), the ways down and the Innocents (SP 1 and 2) */
@@ -1738,6 +1755,7 @@ void main(){
       if (lost) return null;
       for (const l of [LIGHTS.house, LIGHTS.play]) if (!l.U) finish(l); // a caller that did not wait for ready() waits here
       tend();
+      wiped = false;
       const l = world.levels[p.level],
         R = world.RULES,
         s = set(),
@@ -2306,6 +2324,7 @@ void main(){
     return {
       draw,
       ready,
+      wiped: () => wiped,
       // which of the three lights drew the last frame, and drawing by the whole one alone, for tools/check-lights.cjs
       light(whole) {
         if (whole != null) onlyWhole = whole;

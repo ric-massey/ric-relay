@@ -78,7 +78,7 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | 8 | Past the barrels | The chest, with a crowbar in it. It shuts itself when the crowbar is taken. | no |
 | 9 | By the chest | Swing the crowbar once. | no |
 | 10 | The way back | "Get to the ladder." A few metres on, a skeleton is standing in his light. It always gets one hit in (Ric: "Always one hit"): knocked down first, it comes back up through any more blows till it has. | no |
-| 11 | Same place | The moment it hits him: stop the bleeding with the kit. | **yes**, until healed |
+| 11 | Same place | The moment it hits him: stop the bleeding with the kit. It rests, and stands still while the pack is open; killed first, he heals after. | no |
 | 12 | Same place | Kill it. Two hits with the crowbar. The ladder is shut till it is dead. Then up. | no |
 | 13 | The title and the lobby | Joins a practice server, goes down, tries talking, leaves the game, then leaves the server. Back is the title. | no |
 
@@ -93,10 +93,14 @@ research the skeliton page"). It was the last thing, and before that it opened a
 
 - **M shows this house and its cellar**, two sheets, not Paris ("it should be a map of the house and the secound floor").
   **Each opens whole, edge to edge** (`frame` in `papers.js`; Ric, 2026-12-23: "Make the maps zoomed out like this and make them
-  look better.  Rn they start zoomed in"). `HOUSE.plan` in `draw/house.js` draws them as an old survey: hatched walls and rock,
+  look better.  Rn they start zoomed in"). They are drawn as an old survey: hatched walls and rock,
   the furniture outlined, a title, a key, a scale and a compass. It reads the plan the ground is dug from and the
   same list of furniture, so a moved wall or bed moves on the map; `sheets` in `page/tutorial.js` has the names and how large each is.
   The backpack is not on it: he has to find it.
+  **They are pictures, `map/house-1.png` and `house-2.png`, baked by `tools/build-house-maps.cjs`**, as the quarry's are (Ric,
+  2026-12-23: "The maps are laggy in the tutorial.   Man. I had this issue with the other maps"). The page used to draw them as
+  the lesson began and hand them to a style as half a megabyte of text, read again by every folding panel each frame. Run the
+  tool after moving a wall or a piece of furniture; the page test says when it is due.
   `papers.maps` lays them in place of the quarry's and takes them away again for the practice server. Where he is shows in
   the house only, as the real map shows it on floor 1 only. In the house papers are read by daylight.
 - **The skeleton is whiter than the real game's** (Ric, 2026-12-22: "more white so he is easier to see"): `white` on it in
@@ -126,6 +130,25 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 - **The menu stops the lesson**, unlike the real game, and says so.
 - **At the last of his health it falls apart** for a few seconds and the kit is offered again.
 
+## Played through on a phone and with a controller (2026-12-23)
+
+Ric: "go through and make sure it runs smoothly and effectively- Test for the tutorial for being good with controller too and for
+phone." Played start to end in Chromium three ways: an emulated phone upright, one held sideways, and a made-up controller. The
+walking between places was skipped, and nobody has held a real phone or pad for it. What was wrong, and is not now:
+
+- **The game stopped the first time each light was used**, over half a second on Start and a second at the ladder (measured
+  without a graphics card). Each light now draws one pixel as it is finished, behind the loading page ("The light
+  on Windows" in the README). This is the real game's fix too.
+- **Start could not be pressed with a controller**, nor with Enter: its page is hidden at first, so it never took the focus.
+- **On a phone the search lay under the lesson's words**, with the flashlight, batteries and crowbar to take. Every page makes
+  room for the words now, upright and sideways (the end of `page/page.css`).
+- **Sideways**, the list under the batteries went off the top of the screen with Use on it, the pack was too small to tap, the
+  words lay over his head, over the map's back arrow and over Become a Cataphile, and Talk lay over Put away.
+- **"Tap Map"** named a button phones don't have. It says the map is in the backpack.
+
+**Use on a phone says what it does** (same day: "Should look more like the games e for interact thing. It should tell you what your
+doing"): the key and the words of the E line, "Use open the nightstand", at the bottom in the middle, all over the game.
+
 ## What was changed from the idea, and why
 
 - **The skeleton comes after the chest** (Ric, 2026-12-22), so he has the crowbar and has swung it. A skeleton has 50 and the
@@ -133,7 +156,8 @@ on whichever screen he is on. Giving up only leaves the tunnels; Leave the serve
 - **It opens on exploring, not a fight.** Players take whatever comes first as what the game is (the Silent Hill: Downpour
   piece).
 - **Each freeze ends by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in the one big
-  experiment, so it is kept for the kit alone (the batteries' came out on 2026-12-22, and then their step in the cellar did).
+  experiment. Only the first page freezes now: the batteries' came out on 2026-12-22 and the kit's on 2026-12-23 (Ric: "you
+  dont have the game paused to do the medkit").
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
 - **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).
 - **No close-up, no Borrowed, no red one, no third man.** They are kept for the real descent. The lesson never mentions

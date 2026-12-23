@@ -215,6 +215,7 @@ function readPad(dt) {
     !screens.showing &&
     pick.hidden &&
     dialer.hidden &&
+    $("tutpage").hidden &&
     !papers.showing
   ) {
     // Click sprint once to enable it, again to disable it.
@@ -256,6 +257,7 @@ function readPad(dt) {
 }
 /* the screen on top, where the controller's focus moves */
 function interfaceLayer() {
+  if (!$("tutpage").hidden) return $("tutpage"); // the tutorial's first page, over everything: A could not press its Start (2026-12-23)
   if (screens.showing) return $("crown");
   if (papers.showing) return $("papers");
   if (!pick.hidden) return pick;

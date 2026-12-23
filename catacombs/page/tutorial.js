@@ -408,23 +408,38 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     };
 
     /* ---- the map: this house and its cellar, not the quarry (Ric, 2026-12-22: "it should be a map of the house and the
-       secound floor"). Drawn by draw/house.js (`plan`) from the plan the ground was dug from, each as large as its sheet
-       allows. Where he is shows on the first sheet only, as in the game. ---- */
+       secound floor"). The pictures are baked from this plan by tools/build-house-maps.cjs: run it when a wall or a
+       piece of furniture moves (test/page.test.mjs goes red until you do). Where he is shows on the first sheet only, as in the game. ---- */
+    // k: paper pixels to a metre; cx, cy: the spot in the middle of the sheet
+    const SHEETS = [
+      { title: "Your house", k: 64, cx: 3.35, cy: 0.6 },
+      { title: "The cellar", k: 57, cx: -0.7, cy: 3.1 }
+    ].map(({ title, k, cx, cy }) => ({ title, k, x0: cx - 645 / k, y0: cy - 465 / k }));
+    T.house = {
+      sheets: SHEETS,
+      plan,
+      things: THINGS,
+      /* everything the pictures are drawn from, in words, to tell whether they are out of date */
+      drawn: () =>
+        JSON.stringify([
+          SHEETS,
+          THINGS,
+          plan.map(f => {
+            let s = "";
+            for (let y = -6; y < 11; y += 0.25)
+              for (let x = -12; x < 13; x += 0.25) s += Math.round(f(x, y) * 20) + ",";
+            return s;
+          })
+        ])
+    };
     function sheets() {
       const hatch = [[X(HATCH[0]), Y(HATCH[1]), 1]];
-      return [
-        { title: "Your house", k: 64, cx: 3.35, cy: 0.6 },
-        { title: "The cellar", k: 57, cx: -0.7, cy: 3.1 }
-      ].map((s, L) => {
-        // k: paper pixels to a metre; cx, cy: the spot in the middle of the sheet
-        const { k } = s,
-          x0 = s.cx - 645 / k,
-          y0 = s.cy - 465 / k,
-          name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 });
+      return SHEETS.map(({ k, x0, y0 }, L) => {
+        const name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 });
         return {
           L,
           box: [X(x0), Y(y0), X(x0 + 1290 / k), Y(y0 + 930 / k)],
-          src: HOUSE.plan({ L, title: s.title, k, x0, y0, plan: plan[L], things: THINGS.filter(t => t[0] === L) }),
+          src: `map/house-${L + 1}.png`,
           ups: L ? hatch : [],
           downs: L ? [] : hatch,
           names: L
@@ -629,7 +644,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
               : press("pack")
             : [
                 "It's in the hall, by your bedroom. The key was in your backpack.",
-                `${press("map", "Map")} to open your map.`
+                touch ? "Your map is in your backpack too." : `${press("map")} to open your map.` // no Map button on a phone
               ],
         done: () => T.open
       },
@@ -752,14 +767,16 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         // at once, not after a chase: he had to kill it before this showed (Ric, same day)
         id: "heal",
         need: "kit",
-        stop: true,
+        /* No freeze (Ric, 2026-12-23: "make it so when the skeleton dies you dont have the game paused to do the medkit"). It
+           rests after a hit and stands still while the pack is open, so there is time; killed first, he heals after. */
         t: "Stop the bleeding.",
+        each: still,
         go: mend,
         m: () =>
           papers.showing === "pack"
             ? "Pick the first aid kit, then Use."
             : `Open your backpack. ${press("pack", "Pack")}`,
-        done: () => me().hp > 0.99 && !me().bleed,
+        done: () => (me().hp > 0.99 && !me().bleed) || me().level === 0, // or killed it and climbed out bleeding
         end: () => (foe.halt = Math.max(foe.halt, 2.5))
       },
       {
@@ -792,7 +809,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         m = t ? [].concat(str(w ? w[1] : step.late && T.age > 40 ? step.late : step.m)) : []; // somebody who is stuck is told more
       el.classList.toggle("served", served && state !== "play"); // the pages of the practice server, which make room for it
       el.classList.toggle("guide", papers.showing === "guide");
-      el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map"].includes(papers.showing)); // off the page he is reading
+      el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map", "search"].includes(papers.showing)); // off the page he is reading
       const waits = on && !served ? "The tutorial waits while you're in here. The real game doesn't." : PNOTE;
       if ($("pnote").textContent !== waits) $("pnote").textContent = waits;
       const k = t + "|" + m.join("|") + "|" + el.className;
@@ -872,6 +889,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         world.stow(me(), step.need, step.need === "kit" ? { left: 1 } : undefined);
       if (on && frozen && step && state === "play" && step.done()) next();
       if (served) practising();
+      pageFocus();
       words();
     })();
 
@@ -902,6 +920,14 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         add("button", r[0]).onclick = go;
       }
       d.hidden = false;
+      pageFocus();
+    }
+    /* its first button, so A or Enter presses it. Asked again each frame while nothing has it: the going-in page hides this one
+       at first, and a hidden button cannot be focused, so the first press did nothing (2026-12-23) */
+    function pageFocus() {
+      const d = $("tutpage"),
+        at = document.activeElement;
+      if (d.hidden || (at && at !== document.body)) return;
       const b = d.querySelector("button");
       if (b) b.focus({ preventScroll: true });
     }

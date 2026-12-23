@@ -1006,7 +1006,9 @@
       ownMaps = list;
       FLOORS = list || root.CATACOMBS_FLOORS || [];
       map.classList.toggle("own", !!ownMaps);
-      if (ownMaps) map.style.setProperty("--own", `url(${ownMaps[0].src})`);
+      // fetched and unpacked now, so neither the unfolding nor the first turn waits for it
+      for (const m of ownMaps || [])
+        if (root.Image) (m.pic = Object.assign(new Image(), { src: m.src })).decode?.().catch(() => {});
     }
     function inkFace(on) {
       face.src = ownMaps ? ownMaps[0].src : on && F0 ? "map/floor-1.png" : "map/sheet.jpg";
@@ -1576,6 +1578,11 @@
       menu.style.top = `${(up ? r.top : r.bottom) - R.top}px`;
       menu.classList.toggle("up", up);
       menu.hidden = false;
+      /* all of it on the screen: on a phone held sideways there is not the height for it above or below, and Use, the first
+         thing in it, was off the top, so batteries could not be changed (2026-12-23) */
+      const m = menu.getBoundingClientRect(),
+        off = Math.max(R.top + 8 - m.top, 0) || Math.min(R.bottom - 8 - m.bottom, 0);
+      if (off) menu.style.top = `${(up ? r.top : r.bottom) - R.top + off}px`;
       const f = menu.querySelector("button");
       if (f) f.focus({ preventScroll: true });
     }

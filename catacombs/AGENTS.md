@@ -53,6 +53,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
     from the brief's implementation suggestions.
   - `docs/TUTORIAL.md`: the lesson behind the title's Tutorial button (`page/tutorial.js`, `draw/house.js`), built 2026-12-20. **Never in a
     server; leaving it loads the page again.** Keep its words true when a control, the pack or the skeleton changes.
+    Its maps are baked: run `tools/build-house-maps.cjs` after moving a wall or furniture. No card may cover a thing to tap.
   - `docs/ACCOUNTS.md`: built 2026-12-10, live once Ric runs the migration and sets the Action's secret. Optional site
     accounts keeping settings and prizes; see "Accounts" below.
   - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
@@ -435,6 +436,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   a raw `e.code` or button number for a game action again; the page's prompts name the bound key (`kn`, `withKey`).
 - **Facing the mouse is the default, and the mouse is followed even when turning with the keys** (Ric, 2026-12-06:
   "Make sure to keep following the mouse"): don't make a mode that stops it.
+- **A phone's Use button says what it would do** (`useSays`, Ric, 2026-12-23), in the same words as the E line (`doing` in loop.js).
 - Esc, the bottles' 1 2 3, and a controller's D-pad, A and B in menus are fixed, so nobody binds their way out of a menu.
 - **The movement stick points a cursor at the active interface** (Ric, 2026-12-07). A clicks the control under it,
   D-pad moves focus, and B goes back. The look stick scrolls menus or pans maps. Use the existing interface actions.

@@ -445,6 +445,7 @@ function arrange(on) {
   if (on) {
     for (const id of ["tp", "tm", "tl", "tu", "th", "tq", "tv"]) $(id).hidden = false;
     $("th").textContent = "Swing";
+    useSays("open the crate"); // the size it is in play
     $("pad").hidden = ctl.walk !== "fixed";
     place();
     $("adone").focus();

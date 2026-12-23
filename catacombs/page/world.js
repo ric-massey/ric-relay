@@ -617,6 +617,12 @@ const prompt1 = line => {
   }
   $("say").classList.add("on");
 };
+let usesFor = null; // the words on the Use button
+const useSays = what => {
+  if (what === usesFor) return;
+  keyed($("tu"), `[[Use]] ${(usesFor = what)}`);
+  if (ctl.pos[orient()].tu) place(); // moved to an edge by hand: still all on the screen, however long the words
+};
 const say = (s, n = 4) => {
   prompted = null;
   keyed($("say"), s); // [[Q]] as a key here too (Ric, 2026-12-22)
