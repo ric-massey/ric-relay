@@ -110,6 +110,7 @@ test/               the suites .github/checks.mjs runs
 | `sounds/listen.html` | the listening room: every cue and clip, raw or as the game plays it, candidates and notes |
 | `sounds/library.js`, `sounds/candidates/` | the listening room's list and its audition-only candidates. **Generated**; candidates are not game cues |
 | `sound-sources/download.py`, `manifest.json`, `README.md` | the downloader, and every source's creator, licence, version and checksum |
+| `tools/build-house-maps.cjs` | bakes the tutorial's two maps, `map/house-1.png` and `house-2.png`, from the plan in `page/tutorial.js`; run it after moving a wall or furniture there |
 | `tools/check-lights.cjs` | draws the same spots by the small lights and the whole one and compares every pixel; run it after any change to the floor shader ("The light on Windows") |
 | `tools/build-sounds.py` | cuts the recordings from the gitignored downloads (`--ffmpeg <path>`, `--only <cue>…`) |
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
@@ -2560,6 +2561,10 @@ was run here (its DLL under Wine, on the shader written out as HLSL the way the 
   (`built`), which can be looked at without stopping. Firefox also draws nothing while it builds, so there the whole light is
   begun only when somebody goes for the real game (`deep`: the list of servers, or going in) and is waited for on the
   going-in page, never in the middle of play. The tutorial never needs it. Tried in Firefox 162 on Linux.
+- **Each one draws a single pixel on the game's canvas as it is finished** (`finish`, 2026-12-23). A graphics card leaves its last work
+  on a light to the first time it draws, and the page stopped for it: over half a second on the tutorial's Start and a second at
+  its ladder, measured in Chromium without a graphics card. Now 21 ms and 9. Drawing it off the screen did not help: the card
+  gets ready for one canvas at a time. The pixel wipes the picture, so the cave is drawn again after, even under a map (`wiped`).
 
 ## Why it is like this
 

@@ -210,7 +210,7 @@
           [104, 66, 92],
           [196, 188, 168]
         ];
-        for (let x = 4; x < W - 6;) {
+        for (let x = 4; x < W - 6; ) {
           const n = 2 + Math.floor(r() * 3);
           if (r() < 0.9) dot(x, 4, C[Math.floor(r() * C.length)], n, H - 8);
           x += n + 1;
@@ -351,7 +351,6 @@
         was = D.pack[7][1];
       if (m.satchel) {
         D.pack[7][1] = D.shirt[0][1];
-        m = { ...m, torchless: true }; // and nothing in his hands: his flashlight is in the pack
       }
       try {
         return person(m, R, t, HOUSE.home ? Math.max(light, 1) : light);

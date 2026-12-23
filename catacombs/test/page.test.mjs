@@ -22,7 +22,7 @@ function El() {
 function page(realScreens = false, opt = {}) {
   const ids = new Map(), on = {}, timers = [], calls = []; let now = 0, frame = [], hooks, draws = 0, blood = 0;
   const $ = i => { if (!ids.has(i)) ids.set(i, El()); return ids.get(i); };
-  for (const id of ['bottles', 'dialer', 'end']) $(id).hidden = true;
+  for (const id of ['bottles', 'dialer', 'end', 'tutpage']) $(id).hidden = true;
   const root = El(); root.requestFullscreen = () => Promise.resolve();
   const document = { getElementById: $, body: El(), documentElement: root, elementFromPoint: (...xy) => opt.hit?.(...xy), querySelector: () => El(), addEventListener() {}, createElement: () => El(), hidden: false };
   const papers = { showing: null, open(w, ask) { papers.showing = w; calls.push([w, ask]); if (!w) hooks.closed(); }, away() { papers.open(null); }, tick() {}, fill() {}, full: () => papers.showing === "search", tell() {}, saw() {},
@@ -62,14 +62,22 @@ function page(realScreens = false, opt = {}) {
   ok(g.G.state === 'play' && T.step === 'intro' && !p.out && p.level === 0, 'the Tutorial button starts in the house, on the page that says what the game is');
   { const css = readFileSync(new URL('../page/page.css', import.meta.url), 'utf8'), low = [...css.matchAll(/([^{}]*#tut\b[^{}]*)\{([^{}]*)\}/g)].filter(([, sel, b]) => sel.split(',').some(q => /#tut[.\w:()-]*$/.test(q.trim())) && /(^|[\s;])(bottom:(?!\s*auto)|top:\s*auto|left:\s*auto)/.test(b));
     ok(!low.length && !/lesson[^{}]*#say/.test(css), "every instruction of the tutorial's is top left, and the game's own line stays where the real game has it (Ric, 2026-12-22)"); }
-  T.press[0](); g.run(.2); ok(T.step === 'pack', 'Start, and the first thing is the backpack');
+  T.press[0](); g.run(.2); ok(T.step === 'pack' && p.torchless && p.charge === 0, 'Start, and the first thing is the backpack (Ric, 2026-12-23)');
+  g.key('KeyF'); g.run(3); ok(!p.lamp, 'no light before he has it'); to(1, 2.2); g.key('KeyE'); g.run(3); ok(!T.torch, 'nor the nightstand before the backpack');
   const shutDoor = () => w.levels[0].dist(X + 6.5, Y + 3.5) < 0;
   to(5.8, 3.5); ok(shutDoor() && g.$('say').textContent === 'E: open the door', 'the way to the cellar is behind a shut door'); g.key('KeyE'); g.run(.1); ok(shutDoor() && /locked/.test(g.$('say').textContent), 'and it is locked without the key');
   to(10.9, .3); g.key('KeyE'); g.run(.1); ok(T.packed && put('doorkey') && /skeleton/.test(put('slip').text) && T.step === 'see-map', 'the backpack is in another room, with the key and the note in it, and then he is shown what is in it');
-  for (const [w2, id] of [['map', 'see-map'], ['draw', 'see-draw']]) { ok(T.step === id, `the ${w2} is asked for`); g.papers.open('pack'); g.run(.1); ok(T.step === id, 'opening the pack is not enough'); g.papers.open(w2); g.run(.1); g.papers.open(null); g.run(.1); }
-  ok(T.step === 'see-notes', 'then the notebook, with the note: the kit is for when he is hit, the batteries for when the light goes'); let read = false; g.papers.read = () => read; g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'see-notes', 'opening it is not enough: the note has to be read'); g.papers.open('notes'); read = true; g.run(.1); ok(T.step === 'see-notes', 'and he may read it as long as he likes'); g.papers.open(null); g.run(.1);
+  for (const [w2, id] of [['map', 'see-map']]) { ok(T.step === id, `the ${w2} is asked for`); g.papers.open('pack'); g.run(.1); ok(T.step === id, 'opening the pack is not enough'); g.papers.open(w2); g.run(.1); g.papers.open(null); g.run(.1); }
+  ok(T.step === 'see-notes', 'then the notebook, with the note: the kit is for when he is hit'); let read = false; g.papers.read = () => read; g.papers.open('notes'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'see-notes', 'opening it is not enough: the note has to be read'); g.papers.open('notes'); read = true; g.run(.1); ok(T.step === 'see-notes', 'and he may read it as long as he likes'); g.papers.open(null); g.run(.1);
   ok(T.step === 'guide' && !g.papers.showing, 'the Guide is asked for and never opens by itself'); g.papers.open('guide'); g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'guide', 'and only the skeletons\' page will do');
-  T.book = { showing: 'walldead' }; g.papers.open('guide'); T.book = { showing: 'walldead' }; g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'door', 'read, and on to the cellar door');
+  T.book = { showing: 'walldead' }; g.papers.open('guide'); T.book = { showing: 'walldead' }; g.run(.1); g.papers.open(null); g.run(.1); ok(T.step === 'take-torch', 'read, and back for his flashlight');
+  to(5.8, 3.5); g.key('KeyE'); g.run(.1); ok(shutDoor() && /nightstand/.test(g.$('say').textContent), 'the cellar stays shut without it'); g.run(3.5);
+  to(1, 2.2); ok(g.$('say').textContent === 'E: open the nightstand', 'the nightstand says what it is'); g.key('KeyE'); g.run(.2); w.grab(p, 0); g.run(.1); ok(T.torch && !p.torchless && !put('flashlight') && p.charge === 0 && !g.papers.showing, 'the flashlight is out of it and in his hand, empty');
+  to(5.8, 3.5); g.key('KeyE'); g.run(.1); ok(shutDoor() && /batteries/.test(g.$('say').textContent), 'the cellar stays shut till there are batteries in it');
+  ok(w.RULES.fixed.includes('flashlight'), 'his flashlight has no Drop');
+  ok(T.step === 'torch' && p.charge === 0 && !/sketchbook/.test(T.step), 'then its batteries: it is empty'); g.papers.open('pack'); g.run(.2); ok(T.step === 'torch', 'and stays so till he does it');
+  { const sets = () => p.bag.filter(t => t.what === 'cells').length, n = sets(); g.useKit(put('cells')); g.papers.open(null); g.run(3); ok(T.step === 'worn' && p.charge === 1 && !p.lamp && sets() === n - 1 && n === 2, `the batteries go in, no dead set comes out, it is left off for the cellar, and a set is left (${T.step}, ${p.charge}, ${n}, ${sets()})`); g.run(4); }
+  ok(T.step === 'door', 'told that they run out, and on to the cellar door');
   to(3.4, -4.4); g.run(3); ok(g.$('say').textContent === 'E: open the cabinet', 'the kitchen cabinet says what it is'); g.key('KeyE'); g.run(.2); w.grab(p, 0); g.run(.1); g.papers.open(null); g.run(.1);
   ok(p.arm === 'knife' && T.step === 'door' && !/\b(t|m|late): [^\n]*knife/i.test(pageText()), 'the knife in it is found, never pointed out');
   ok(!w.putDown(p, put('doorkey').id), 'the key cannot be dropped');
@@ -77,22 +85,38 @@ function page(realScreens = false, opt = {}) {
   to(7.6, 3.5); g.key('KeyE'); g.run(6); ok(p.level === 1 && T.step === 'light', 'the hatch goes down to the cellar');
   p.lamp = true; g.run(.2); ok(T.step === 'chalk', 'the light, then chalk'); w.marks.push({ level: 1, x: X + 7, y: Y + 3, a: 0, t: 0 }); g.run(.1); ok(T.step === 'marked', 'the mark is spoken of by itself'); g.run(4.2); ok(T.step === 'search', 'then searching');
   to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb && p.level === 1, 'the ladder is shut till the chest has been opened');
-  to(3, 1); { const c = p.charge; g.run(40); ok(p.charge === c, 'the light stays good till he searches something'); g.papers.open('search'); g.run(.1); g.papers.open(null); g.run(15); ok(p.charge === c, 'and for a while after'); } g.run(16); ok(T.step === 'cells' && p.charge <= 0, 'and is dead thirty seconds after'); to(7.6, 3.5); g.key('KeyE'); ok(!p.climb, 'nobody starts a climb while it is frozen'); to(3, 1);
-  to(5.6, 5); p.charge = 1; g.run(1.2); ok(T.step === 'chest' && !T.foe, 'new batteries, then the chest, and no skeleton yet'); to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb, 'the ladder is still shut');
+  to(3, 1); g.papers.open('search'); g.run(.2); ok(T.step === 'search', 'he may look as long as he likes'); g.papers.open(null); g.run(.2); ok(T.step === 'chest', 'one thing searched, and on to the chest'); g.run(60);
+  ok(p.charge === 1 && p.lamp, 'and the light never runs out down there (Ric, 2026-12-22)'); to(5.6, 5); ok(T.step === 'chest' && !T.foe, 'no skeleton yet'); to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb, 'the ladder is still shut');
   to(-9.6, 5); w.stow(p, 'crowbar'); w.wield(p, put('crowbar').id); g.run(.2); ok(T.step === 'swing' && put('knife') && !T.foe, 'the crowbar, with the knife gone into the pack, and he is shown how to swing it');
   g.key('Space'); g.run(2); ok(T.step === 'leave' && !T.foe, 'then the ladder'); p.lamp = true; to(-5, 8.9); p.look = p.body = 0; g.run(6); ok(T.foe, 'and on the way it is there');
   for (let k = 0; k < 60 && T.step === 'hit'; k++) g.run(1); ok(T.step === 'heal' && p.hp < 1 && T.foe.phase !== 'dead', `it hits him, and he is told at once, with it still up (${T.step})`);
+  { const t = w.time; g.run(1); ok(w.time > t, 'and nothing stops for it (Ric, 2026-12-23: "you dont have the game paused to do the medkit")'); }
   p.hp = 1; p.bleed = 0; g.run(.2); ok(T.step === 'kill', 'healed, he has it to kill'); to(7.6, 3.5); g.key('KeyE'); g.run(.1); ok(!p.climb, 'and cannot leave till he has');
   { const hits = p.boned; g.papers.open('search'); g.run(20); ok(p.boned === hits && g.papers.showing === 'search', 'it never hits him while he has something open'); g.papers.open(null); }
   g.run(60); ok(!p.dead && p.hp > .1 && w.mobs.state.bones.includes(T.foe), 'standing still for a minute does not kill him, and it is never lost');
   T.foe.phase = 'dead'; g.run(.2); ok(T.step === 'back', 'dead, and he may go');
   to(7.6, 3.5); g.key('KeyE'); g.run(8); ok(p.level === 0 && g.papers.showing !== 'guide', 'back up, and no Guide opens'); g.run(1.5);
-  ok(T.step === 'servers' || went[0] === '/catacombs/', `then on to the practice server, or to the title where no server can be joined (${T.step}, ${p.level}, ${went})`); }
+  ok(went.length === 1 && went[0] === '/catacombs/' && !/practi[cs]e server/i.test(readFileSync(new URL('../page/tutorial.js', import.meta.url), 'utf8')), `then the title, once, and no lesson in joining a server (Ric, 2026-12-23; ${T.step}, ${went})`); }
 { const g = page(false, { location: { search: '?test=cellar', pathname: '/catacombs/', replace() {}, reload() {} } }), w = g.G.world, T = g.G.tutorial, p = w.me; g.run(.5);
   Object.assign(p, { x: 680 + 3, y: 628 + 1, lamp: true, charge: 1 }); p.arm = 'crowbar'; T.go('there'); g.run(1.3); ok(T.step === 'hit', 'the skeleton is up');
   const swings = s => { for (let t = 0; t < s && T.step === 'hit'; t += .1) { const f = T.foe, a = Math.atan2(f.y - p.y, f.x - p.x); if (Math.hypot(f.x - p.x, f.y - p.y) > .7) Object.assign(p, { x: f.x - Math.cos(a) * .65, y: f.y - Math.sin(a) * .65 }); p.look = p.body = a; w.swing(p); g.run(.1); } };
   swings(30); ok(T.step !== 'hit' && p.hp < 1 && T.foe.phase !== 'dead', `swinging without a stop, he is still hit once (${T.step}, ${p.hp})`);
   ok(T.foe.hp > .1 && T.foe.hp < .2, `and only the blow that put it down has counted (${T.foe.hp})`); }
+{ // its two maps are pictures now, and the pictures are of the house as it is (Ric, 2026-12-23: "The maps are laggy in the tutorial")
+  const g = page(false, { location: { search: '?test=tutorial', pathname: '/catacombs/', replace() {}, reload() {} } }), h = G => createHash('sha256').update(G).digest('hex'), read = f => readFileSync(new URL('../' + f, import.meta.url)), made = JSON.parse(read('map/house-maps.json'));
+  g.run(1); const again = '; run tools/build-house-maps.cjs';
+  ok(made.plan === h(g.G.tutorial.house.drawn()), "the tutorial's maps are of the house and cellar as they are dug and furnished" + again);
+  ok(made.tool === h(read('tools/build-house-maps.cjs')), 'and drawn by the tool as it is' + again);
+  ok(made.pictures.length === 2 && made.pictures.every((p, L) => p === h(read(`map/house-${L + 1}.png`)) && read(`map/house-${L + 1}.png`).length < 5e5), 'and are the two pictures it made, each small');
+  ok(!/setProperty\("--own"/.test(read('draw/papers.js') + ''), 'no picture is written into a style');
+  const c = read('page/controller.js') + '', t = read('page/tutorial.js') + '', v = read('draw/view2d.js') + '';
+  ok(/function interfaceLayer\(\) \{\s*if \(!\$\("tutpage"\)\.hidden\) return \$\("tutpage"\)/.test(c) && /pageFocus\(\);\s*words\(\);/.test(t), "a controller's A presses Start: the lesson's page is on top, and its button takes the focus as soon as it can");
+  ok(/drawArrays[\s\S]*wiped = true/.test(v.slice(v.indexOf('function finish(l)'), v.indexOf('function covers('))) && read('page/loop.js').includes('papers.showing === "map" && !(view.wiped && view.wiped())'), 'each light draws a pixel as it is finished, so its first real use does not stop the game, and the cave is drawn again after'); }
+{ // Use says what it would do on a phone, as the E line does with keys (Ric, 2026-12-23: "It should tell you what your doing")
+  const g = page(false, { location: { search: '?test=tutorial', pathname: '/catacombs/', replace() {}, reload() {} } }), T = g.G.tutorial, u = g.$('tu'), said = () => (u.innerHTML || '') + (u.textContent || '') + JSON.stringify(u.said || ''), p = g.G.world.me;
+  u.append = (...a) => { u.said = [...(u.said || []), ...a.map(x => (typeof x === 'string' ? x : x.textContent))]; };
+  g.run(1); g.lands('touch'); T.press[0](); g.run(.5); ok(u.hidden, 'nothing in reach, no Use button');
+  Object.assign(p, { x: 690.9, y: 628.3 }); g.run(.5); ok(!u.hidden && /Use/.test(said()) && /pick up your backpack/.test(said()), 'at the backpack it says Use, and that it picks it up'); }
 { const g = page(), w = g.G.world, tick = w.tick; ok(w.tick === tick && !g.G.tutorial.step && !w.daylight, 'a page that never presses Tutorial has none of it');
   const src = flat(pageText()); ok(src.includes('if (begun || (net && net.role)) return;') && src.includes('$("ttut").hidden = !!(net && net.role);'), 'it cannot start in a server, and is not offered there'); }
 
@@ -326,7 +350,8 @@ function pack(reduced = true, model = null, extra = {}, store = null) {
         return !rings.hidden && g.length === want.length && g.every(m => m[2] === m[3]) && g.map(m => m[1] + m[2]).join() === want.join(); }), 'floors 2 to 4 draw every way up and down as a numbered ring');
       k.P.floor(0); ok(!got().length, 'and turning back to floor 1 puts the lower rings away');
       k.P.open('choose'); ok(rings.hidden, 'choosing a way in keeps the survey with its own engraved names'); k.P.open('map');
-      ok((pj.match(/<g class="pp-ring-k">/g) || []).length === 3 && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings and names scale against the zoom, up to 1.25 times"); }
+      ok((pj.match(/<g class="pp-ring-k">/g) || []).length === 3 && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(ownMaps ? 2.2 : 1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings and names scale against the zoom, up to 1.25 times (2.2 on the tutorial's own two sheets)");
+      ok(pj.includes('z = Math.min(w / PW, h / PH);') && !/\.view\b/.test(pj.slice(pj.indexOf('function frame()'), pj.indexOf('function keepIn()'))), "the tutorial's maps open on the whole sheet (Ric, 2026-12-23)"); }
     const hash = createHash('sha256').update(readFileSync(at('map/floors.js'))).digest('hex');
     ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
     const NM = require('../map/names.js'), names = n => (NM[n - 1] || []).map(t => t.n);

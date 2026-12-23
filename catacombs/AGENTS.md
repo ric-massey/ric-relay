@@ -53,6 +53,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
     from the brief's implementation suggestions.
   - `docs/TUTORIAL.md`: the lesson behind the title's Tutorial button (`page/tutorial.js`, `draw/house.js`), built 2026-12-20. **Never in a
     server; leaving it loads the page again.** Keep its words true when a control, the pack or the skeleton changes.
+    Its maps are baked: run `tools/build-house-maps.cjs` after moving a wall or furniture. No card may cover a thing to tap.
   - `docs/ACCOUNTS.md`: built 2026-12-10, live once Ric runs the migration and sets the Action's secret. Optional site
     accounts keeping settings and prizes; see "Accounts" below.
   - `docs/MUSIC.md` (built), `docs/AI-SOUND-BRIEF.md` (generated-sound work list),
@@ -437,13 +438,14 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   a raw `e.code` or button number for a game action again; the page's prompts name the bound key (`kn`, `withKey`).
 - **Facing the mouse is the default, and the mouse is followed even when turning with the keys** (Ric, 2026-12-06:
   "Make sure to keep following the mouse"): don't make a mode that stops it.
+- **A phone's Use button says what it would do** (`useSays`, Ric, 2026-12-23), in the same words as the E line (`doing` in loop.js).
 - Esc, the bottles' 1 2 3, and a controller's D-pad, A and B in menus are fixed, so nobody binds their way out of a menu.
 - **The movement stick points a cursor at the active interface** (Ric, 2026-12-07). A clicks the control under it,
   D-pad moves focus, and B goes back. The look stick scrolls menus or pans maps. Use the existing interface actions.
 - **Controller sprint requires holding the sprint binding** (L3 by default, 2026-12-07). The stick at full tilt walks.
   RT zooms in and LT zooms out by default, both in the cave and on the paper map. The controller guide shows the active bindings.
 - **Empty hands swing** (Ric, 2026-12-22): with nothing in a hand it hangs and goes with the other leg, and standing with both
-  empty he rubs them (`eL`, `eR` in person2d.js, drawing only). In the tutorial he has no flashlight till he has the pack.
+  empty he rubs them (`eL`, `eR` in person2d.js, drawing only). In the tutorial he has no flashlight till he takes it out of the nightstand.
 - **The walking stick never turns him; only the look stick does** (Ric, 2026-12-08). With the look stick let go he keeps his
   last facing (`padA`). **Facing the mouse, A and D are his own left and right**, and a key press puts the controller aside
   as a mouse move does (`keyAt`), or the mouse's aim is dropped and he turns to face each step.

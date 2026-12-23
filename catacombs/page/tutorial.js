@@ -1,5 +1,5 @@
 /* Catacombs, the page: the tutorial (docs/TUTORIAL.md; Ric, 2026-12-20). Your own house in daylight and its cellar: the pack, a key,
-   the light, chalk, searching, batteries, a skeleton, a chest and back up; then joining and leaving a practice server.
+   the light, chalk, searching, batteries, a skeleton, a chest and back up.
    One of the page's scripts, loaded last by index.html; they share one scope (page/README.md). It gives that scope nothing.
    Nothing here runs until Tutorial is pressed. Then it digs the house and cellar far off every map, in this page's own
    world, and wraps a few of the world's calls (`tick`, `nearby`, `block`, `offMap`) to hold it to the lesson. It is
@@ -36,6 +36,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       HATCH = [8.35, 3.45],
       CHEST = [-10.2, 5],
       PACK = [11.3, 0.7],
+      STAND = [0.4, 1.85], // the nightstand, with his flashlight in it
       DOOR = [6.5, 3.5],
       THINGS = [
         // [level, what, x, y, turn, half-length, half-width, kind] : with a size, it is solid, and low unless it has a kind
@@ -173,7 +174,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
             id: `tut:${L}:${i}`,
             level: L,
             s: (0.37 + i * 0.17) % 1,
-            search: t[1] === "cabinet" || (real && SEARCH.includes(t[1])) ? t[1] : undefined
+            search: ["cabinet", "stand"].includes(t[1]) || (real && SEARCH.includes(t[1])) ? t[1] : undefined
           })
         };
       });
@@ -244,7 +245,6 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
 
     /* ---- the world, held to the lesson ---- */
     let on = false,
-      served = false, // up from the cellar and practising with servers (`toServers`)
       frozen = false,
       step = null,
       foe = null;
@@ -257,13 +257,13 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       mobs: world.mobs.tick,
       use: DO.use
     };
-    world.offMap = p => (on && !served ? false : real.off(p));
-    world.block = (...a) => (on && !served ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
+    world.offMap = p => (on ? false : real.off(p));
+    world.block = (...a) => (on ? { tg: 0, wet: 0, old: 0.4, floor: 0 } : real.block(...a));
     const by = (p, at, r) => p.level === 0 && !p.climb && Math.hypot(p.x - X(at[0]), p.y - Y(at[1])) < r,
       packHere = p => !T.packed && by(p, PACK, 1.1),
       doorHere = p => !T.open && by(p, DOOR, 1);
     world.nearby = (p, r) =>
-      !on || served
+      !on
         ? real.near(p, r)
         : frozen
           ? null
@@ -277,10 +277,13 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     NAMES.slip = "note";
     VERB.cabinet = "open the cabinet";
     TITLE.cabinet = "The cabinet";
+    VERB.stand = "open the nightstand";
+    TITLE.stand = "The nightstand";
+    NONE.stand = ["Nothing else in there."];
     NONE.cabinet = ["Plates, and nothing else."];
-    world.RULES.fixed.push("doorkey"); // no Drop: it is the only way on
+    world.RULES.fixed.push("doorkey", "flashlight"); // no Drop: there is no going on without them
     DO.use = p => {
-      if (!on || served || p.climb) return real.use(p);
+      if (!on || p.climb) return real.use(p);
       if (frozen) return null; // a climb begun now would never end, and nothing opens on a ladder
       if (packHere(p)) {
         T.packed = packs.gone = true;
@@ -292,14 +295,16 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         return "took";
       }
       if (doorHere(p)) {
-        if (has("doorkey")) {
+        if (has("doorkey") && !T.torch) say("Get your flashlight first. It's in your nightstand.", 3);
+        else if (has("doorkey") && !(p.charge > 0)) say("Put batteries in your flashlight first.", 3);
+        else if (has("doorkey")) {
           p.bag = p.bag.filter(t => t.what !== "doorkey");
           unlock();
         } else say("It's locked. The key is in your backpack.", 3);
         return null;
       }
       const o = real.near(p);
-      if (o && o.search === "cabinet" && unpacked()) return null;
+      if (o && ["cabinet", "stand"].includes(o.search) && unpacked()) return null;
       if (o && o.kind === "well" && !o.down && step && step.id !== "back") {
         say(
           foe && foe.phase !== "dead"
@@ -313,21 +318,24 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       }
       return real.use(p);
     };
-    /* his light, chalk and books are in the backpack, so not before he has it */
-    const unpacked = () => on && !served && !T.packed && (say("Find your backpack first.", 2.5), true);
-    for (const n of ["toggle", "chalk"]) {
+    /* his batteries, chalk and books are in the backpack, so not before he has it */
+    const unpacked = () => on && !T.packed && (say("Find your backpack first.", 2.5), true);
+    const unlit = () =>
+      on &&
+      !T.loaded &&
+      !(me().charge > 0) &&
+      (say(T.torch ? "It's empty. It needs batteries." : "Get your flashlight first.", 2.5), true);
+    for (const [n, not] of [
+      ["toggle", unlit],
+      ["chalk", unpacked]
+    ]) {
       const was = DO[n];
-      DO[n] = (...a) => (unpacked() ? null : was(...a));
+      DO[n] = (...a) => (not() ? null : was(...a));
     }
     const openPaper = papers.open;
     papers.open = (w, ...a) => (w && unpacked() ? undefined : openPaper(w, ...a));
     const lightOf = world.lightOf;
-    world.lightOf = p =>
-      on && !served && p && papers.showing && p.level === 0
-        ? 1
-        : on && !served && step && step.id === "cells" && papers.showing
-          ? 0.3
-          : lightOf(p); // a pack is opened by daylight up here, and the first dead battery is not a fumble in the pitch dark
+    world.lightOf = p => (on && p && papers.showing && p.level === 0 ? 1 : lightOf(p)); // a pack is opened by daylight up here
     const has = w => me().bag.some(t => t.what === w);
     /* without a pack: his arms through one strap in his coat's own colours, till the real one is on his back */
     const looks0 = [0, 0, 0];
@@ -384,7 +392,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         path: [],
         think: 0,
         gait: 0,
-        s: 0.4
+        s: 0.4,
+        white: true // paler than the real ones, so it is easy to see (Ric, 2026-12-22; `bonewalker` in person2d.js)
       };
       world.mobs.state.bones.push(foe);
       Sounds.play("rattle");
@@ -398,62 +407,49 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     };
 
     /* ---- the map: this house and its cellar, not the quarry (Ric, 2026-12-22: "it should be a map of the house and the
-       secound floor"). Inked from the plan the ground was dug from, on the game's own paper (tools/build-map-images.py), both
-       floors to one scale so the hatch lies over the ladder. Where he is shows on the first sheet only, as in the game. ---- */
+       secound floor"). The pictures are baked from this plan by tools/build-house-maps.cjs: run it when a wall or a
+       piece of furniture moves (test/page.test.mjs goes red until you do). Where he is shows on the first sheet only, as in the game. ---- */
+    // k: paper pixels to a metre; cx, cy: the spot in the middle of the sheet
+    const SHEETS = [
+      { title: "Your house", k: 64, cx: 3.35, cy: 0.6 },
+      { title: "The cellar", k: 57, cx: -0.7, cy: 3.1 }
+    ].map(({ title, k, cx, cy }) => ({ title, k, x0: cx - 645 / k, y0: cy - 465 / k }));
+    T.house = {
+      sheets: SHEETS,
+      plan,
+      things: THINGS,
+      /* everything the pictures are drawn from, in words, to tell whether they are out of date */
+      drawn: () =>
+        JSON.stringify([
+          SHEETS,
+          THINGS,
+          plan.map(f => {
+            let s = "";
+            for (let y = -6; y < 11; y += 0.25)
+              for (let x = -12; x < 13; x += 0.25) s += Math.round(f(x, y) * 20) + ",";
+            return s;
+          })
+        ])
+    };
     function sheets() {
-      const W = 1290,
-        H = 930,
-        k = 47,
-        x0 = 0.5 - W / k / 2,
-        y0 = 1.1 - H / k / 2,
-        box = [X(x0), Y(y0), X(x0 + W / k), Y(y0 + H / k)],
-        name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 }),
-        hatch = [[X(HATCH[0]), Y(HATCH[1]), 1]];
-      return ["Your house", "The cellar"].map((title, L) => {
-        const c = document.createElement("canvas");
-        c.width = W;
-        c.height = H;
-        const g = c.getContext("2d"),
-          im = g.createImageData(W, H),
-          px = new Uint32Array(im.data.buffer),
-          open = new Uint8Array(W * H);
-        for (let j = 0; j < H; j++)
-          for (let i = 0; i < W; i++) open[j * W + i] = plan[L](x0 + (i + 0.5) / k, y0 + (j + 0.5) / k) > 0 ? 1 : 0;
-        for (let j = 0; j < H; j++)
-          for (let i = 0; i < W; i++) {
-            const n = j * W + i,
-              edge = open[n] && !(open[n - 1] && open[n + 1] && open[n - W] && open[n + W]);
-            px[n] = edge ? 0xff142238 : open[n] ? 0xffc8e5ef : 0xffadd0dd; // ABGR: ink, a way, the paper
-          }
-        g.putImageData(im, 0, 0);
-        g.font = '16px "Jacques Francois", Georgia, serif';
-        g.fillStyle = "#38221a";
-        g.fillText(title, 18, 27);
-        g.fillStyle = L ? "#5f1812" : "#1e3a5a";
-        g.fillText(L ? "Red: up" : "Blue: down", 18, 48);
-        let [a, b, c2, d] = [W, H, 0, 0];
-        for (let n = 0; n < open.length; n++)
-          if (open[n]) {
-            const i = n % W,
-              j = (n / W) | 0;
-            [a, b, c2, d] = [Math.min(a, i), Math.min(b, j), Math.max(c2, i), Math.max(d, j)];
-          }
+      const hatch = [[X(HATCH[0]), Y(HATCH[1]), 1]];
+      return SHEETS.map(({ k, x0, y0 }, L) => {
+        const name = (n, x, y) => ({ n, x: (x - x0) * k, y: (y - y0) * k, a: 0 });
         return {
           L,
-          box,
-          view: [a - 12, b - 12, c2 + 12, d + 12], // what to have in view when it is opened
-          src: c.toDataURL(),
+          box: [X(x0), Y(y0), X(x0 + 1290 / k), Y(y0 + 930 / k)],
+          src: `map/house-${L + 1}.png`,
           ups: L ? hatch : [],
           downs: L ? [] : hatch,
           names: L
-            ? [name("Barrels", -5.2, 5), name("Chest", -9.4, 5.9)]
+            ? [name("Barrels", -5.2, 5), name("Chest", -9.3, 6.1), name("Ladder", 8.1, 4.4)]
             : [
-                name("Bedroom", 2.1, 1.8),
-                name("Kitchen", 1.8, -3),
-                name("Bathroom", 2.7, 5.4),
-                name("Living room", 9.4, -2.1),
+                name("Bedroom", 2.2, 2.65),
+                name("Kitchen", 1.8, -3.9),
+                name("Bathroom", 2.9, 5.35),
+                name("Living room", 9.4, -2.3),
                 name("Hall", 5.5, -4.4),
-                name("Cellar", 8.5, 4.5)
+                name("Cellar", 7.95, 4.35)
               ]
         };
       });
@@ -479,6 +475,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
 
     const picks = () => (touch ? "Tap" : padActive() ? "Select" : "Click");
     const mend = () => me().bag.forEach(t => t.what === "kit" && (t.left = 1)); // one used up would leave him bleeding for good
+    const atStand = () =>
+      papers.showing === "search" && me().level === 0 && Math.hypot(me().x - X(STAND[0]), me().y - Y(STAND[1])) < 2;
     const atChest = () => papers.showing === "search" && Math.hypot(me().x - X(CHEST[0]), me().y - Y(CHEST[1])) < 2.5;
 
     /* the thing in the open pack to click next says its name, as it does under the mouse */
@@ -535,10 +533,9 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         done: () => T.packed
       },
       // what is in the pack, by clicking it (Ric, 2026-12-22: "it should explain the stuff in your backpack. like make you
-      // click the stuff"), only the books and the map: the kit is shown when he is hit, the batteries when the light goes
+      // click the stuff"), only the map, the notebook and the Guide: the kit is shown when he is hit
       // (same day: "it doesnt need to explain first aid kit untill you get hit"). The knife in the kitchen cabinet is never mentioned (same day: "the knife is an easter egg").
       book("map", "the map", "It's this house. The arrow at the side turns to the cellar."),
-      book("draw", "the sketchbook", "It's for drawing your own maps."),
       {
         // he finds the note in it himself, by the dot on its tab (Ric, 2026-12-22: "directing them to the note. And
         // mentioning that new notes have dot on them")
@@ -591,6 +588,52 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         end: () => point(null)
       },
       {
+        // the backpack, then this, then down (Ric, 2026-12-23: "It should go backpack. Then flashlight in the nightstand.
+        // Then the tunnel")
+        id: "take-torch",
+        t: () => (atStand() ? "Take the flashlight." : "Get your flashlight."),
+        m: () => (atStand() ? `${picks()} it.` : "It's in the nightstand, by your bed."),
+        late: () =>
+          atStand() ? `${picks()} it.` : "Your bedroom is where you started. The nightstand is next to the bed.",
+        done: () => T.torch,
+        end: () => {
+          if (papers.showing) papers.open(null);
+          act("leaveOff");
+        }
+      },
+      {
+        // the flashlight starts empty, so the first change of batteries is by daylight, before he needs it (Ric, 2026-12-22:
+        // "had them put the battery in the flashlight before going down", in place of the sketchbook)
+        id: "torch",
+        need: "cells",
+        t: () => (papers.showing === "pack" ? "Put batteries in your flashlight." : "Look in your backpack."),
+        m: () => (papers.showing === "pack" ? `It's empty. ${picks()} the batteries, then Use.` : inPack()),
+        each: () => {
+          const ids = me().bag.filter(t => t.what === "cells");
+          point(ids.length ? `:is(${ids.map(t => `[data-t="${t.id}"]`).join()})` : null);
+        },
+        done: () => me().swap > 0 || me().charge > 0,
+        end: () => {
+          me().swapOut = null; // it was empty: no dead set comes out of it
+          T.loaded = true;
+          point(null);
+        }
+      },
+      {
+        id: "worn",
+        t: "Batteries run out.",
+        m: ["The light gets dimmer as they do.", "When it dies, change them the same way."],
+        go: () => (T.fitted = false),
+        each: () => {
+          // new batteries switch it on: off again, so turning it on is still his to do in the dark
+          if (!T.fitted && !me().swap) {
+            T.fitted = true;
+            me().lamp = false;
+          }
+        },
+        done: () => T.fitted && T.age > 6 && !papers.showing
+      },
+      {
         id: "door",
         t: () => (papers.showing === "pack" ? "Close your backpack." : "Unlock the cellar door."),
         m: () =>
@@ -600,7 +643,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
               : press("pack")
             : [
                 "It's in the hall, by your bedroom. The key was in your backpack.",
-                `${press("map", "Map")} to open your map.`
+                touch ? "Your map is in your backpack too." : `${press("map")} to open your map.` // no Map button on a phone
               ],
         done: () => T.open
       },
@@ -636,36 +679,13 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
           papers.showing === "search"
             ? `${picks()} what you want to take.`
             : `${press("use", "Use")} at rubbish, crates and barrels.`,
-        // thirty seconds from the first thing he goes through, so nobody loses the light before exploring; after a minute
-        // and a half it goes anyway. Good light, then twelve seconds of it fading (`power` in core.js dims a low battery)
-        go: () => (T.from = null),
+        // one thing gone through and put away, or a minute and a half of not finding any. His light stays good down here: he has
+        // been shown the batteries upstairs (Ric, 2026-12-22: "Make it so the batteries don't run out when your downstairs")
+        go: () => (T.seen = false),
         each: () => {
-          if (T.from == null && (papers.showing === "search" || T.age > 90)) T.from = T.age;
-          const t = T.from == null ? 0 : T.age - T.from;
-          me().charge = t < 18 ? 0.5 : Math.max(0, (0.13 * (30 - t)) / 12);
+          if (papers.showing === "search") T.seen = true;
         },
-        done: () => me().charge <= 0,
-        end: () => {
-          // whatever he was going through is let go of: the next thing is his own pack
-          if (papers.showing) papers.open(null);
-          act("leaveOff");
-        }
-      },
-      {
-        id: "cells",
-        need: "cells",
-        stop: true,
-        t: "Change your batteries.",
-        m: () =>
-          papers.showing === "pack" ? "Pick the batteries, then Use." : `Open your backpack. ${press("pack", "Pack")}`,
-        go: () => {
-          // a set he took out early goes back in nearly flat, and must not be the one that ends the lesson
-          const p = me();
-          for (const t of p.bag) if (t.what === "cells") t.charge = 1;
-          if (p.swap) p.swapIn = 1;
-          p.torchless = false;
-        },
-        done: () => me().swap > 0 || me().charge > 0.1
+        done: () => (T.seen || T.age > 90) && !papers.showing
       },
       {
         id: "chest",
@@ -746,14 +766,16 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         // at once, not after a chase: he had to kill it before this showed (Ric, same day)
         id: "heal",
         need: "kit",
-        stop: true,
+        /* No freeze (Ric, 2026-12-23: "make it so when the skeleton dies you dont have the game paused to do the medkit"). It
+           rests after a hit and stands still while the pack is open, so there is time; killed first, he heals after. */
         t: "Stop the bleeding.",
+        each: still,
         go: mend,
         m: () =>
           papers.showing === "pack"
             ? "Pick the first aid kit, then Use."
             : `Open your backpack. ${press("pack", "Pack")}`,
-        done: () => me().hp > 0.99 && !me().bleed,
+        done: () => (me().hp > 0.99 && !me().bleed) || me().level === 0, // or killed it and climbed out bleeding
         end: () => (foe.halt = Math.max(foe.halt, 2.5))
       },
       {
@@ -769,8 +791,9 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         m: () => `It's at the other end from the chest. ${press("use", "Use")} to climb up.`,
         done: () => me().level === 0 && !me().climb
       },
-      // asked every frame, in case another fade is still running
-      { id: "end", stop: true, t: "", done: () => (busy || cut(toServers), false) }
+      /* The title, and that is the end: joining a server is not taught (Ric, 2026-12-23: "I feel like that doesn't need
+         explained"). Asked every frame, in case another fade is still running, and once it has begun not again. */
+      { id: "end", stop: true, t: "", done: () => (T.over || busy || ((T.over = true), cut(leave)), false) }
     ];
     const Guide = self.CatacombsGuide; // held, so the lesson can turn it to a page
     self.CatacombsGuide = (...a) => (T.book = Guide(...a));
@@ -781,13 +804,12 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     const str = v => (typeof v === "function" ? v() : v) || "";
     function words() {
       const low = T.low && step && step.id === "kill", // no freeze: that stretch never stops for him
-        w = served ? lobby() : !on || state !== "play" || !step ? [] : low ? ["Use your first aid kit.", HEAL.m] : null,
+        w = !on || state !== "play" || !step ? [] : low ? ["Use your first aid kit.", HEAL.m] : null,
         t = w ? w[0] || "" : str(step.t),
         m = t ? [].concat(str(w ? w[1] : step.late && T.age > 40 ? step.late : step.m)) : []; // somebody who is stuck is told more
-      el.classList.toggle("served", served && state !== "play"); // the pages of the practice server, which make room for it
       el.classList.toggle("guide", papers.showing === "guide");
-      el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map"].includes(papers.showing)); // off the page he is reading
-      const waits = on && !served ? "The tutorial waits while you're in here. The real game doesn't." : PNOTE;
+      el.classList.toggle("beside", ["pack", "guide", "notes", "draw", "map", "search"].includes(papers.showing)); // off the page he is reading
+      const waits = on ? "The tutorial waits while you're in here. The real game doesn't." : PNOTE;
       if ($("pnote").textContent !== waits) $("pnote").textContent = waits;
       const k = t + "|" + m.join("|") + "|" + el.className;
       el.hidden = !t;
@@ -797,18 +819,10 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       el.querySelector("h2").textContent = t;
       el.querySelectorAll("p").forEach((p, i) => keyed(p, m[i]));
       if (self.CatacombsScraps) {
-        el.firstChild._paper = { seed: 40 + (served ? t.length : STEPS.indexOf(step)), torn: "rb" };
+        el.firstChild._paper = { seed: 40 + STEPS.indexOf(step), torn: "rb" };
         CatacombsScraps.lay(el.firstChild);
       }
-      foot();
     }
-    /* where the words end, for the practice server's pages, which start under them (page.css) */
-    function foot() {
-      if (el.hidden || !el.getBoundingClientRect || !document.documentElement) return;
-      document.documentElement.style.setProperty("--tut-foot", Math.round(el.getBoundingClientRect().bottom) + "px");
-    }
-    addEventListener("resize", foot);
-
     function next(k) {
       if (step && step.end) step.end();
       let i = k != null ? k : STEPS.indexOf(step) + 1;
@@ -839,13 +853,21 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       if (T.low && p.hp > 0.6) T.low = false;
       if (T.low) has("kit") ? mend() : world.stow(p, "kit", { left: 1 });
       if (step.each) step.each();
-      else if (STEPS.indexOf(step) < STEPS.findIndex(s => s.id === "search")) p.charge = 0.5;
+      const found = p.torchless && p.bag.findIndex(t => t.what === "flashlight");
+      if (found !== false && found >= 0) {
+        // out of the nightstand and into his hand, not the pack
+        p.bag.splice(found, 1);
+        p.torchless = false;
+        p.charge = 0;
+        T.torch = true;
+      }
+      if (T.loaded) p.charge = 1; // it never runs down in the lesson
       if (step.done() && !p.climb) next(); // never a freeze on the ladder
     }
     world.tick = (dt, i) => {
-      if (on && !served && (frozen || goingUp || state === "pause")) return; // its menu waits, or he is hit while reading Controls
+      if (on && (frozen || goingUp || state === "pause")) return; // its menu waits, or he is hit while reading Controls
       real.tick(dt, i);
-      if (on && !served) {
+      if (on) {
         wear(me());
         watch(dt);
       }
@@ -854,16 +876,16 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     (function each() {
       requestAnimationFrame(each);
       // put down instead of used: it is back in the pack
-      if (on && frozen && step && step.need && !has(step.need) && !me().swap)
+      if (on && step && step.need && !has(step.need) && !me().swap)
         world.stow(me(), step.need, step.need === "kit" ? { left: 1 } : undefined);
       if (on && frozen && step && state === "play" && step.done()) next();
-      if (served) practising();
+      pageFocus();
       words();
     })();
 
     /* the title, with the page loaded again (the top of this file) */
     const leave = () => location.replace(location.pathname);
-    /* a black page over it all, for before and after: a line, what else there is to say, and its buttons */
+    /* a black page over it all, before he starts: a line, what else there is to say, and its buttons */
     function page(head, ...rest) {
       const d = $("tutpage");
       d.innerHTML = "";
@@ -888,159 +910,17 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         add("button", r[0]).onclick = go;
       }
       d.hidden = false;
+      pageFocus();
+    }
+    /* its first button, so A or Enter presses it. Asked again each frame while nothing has it: the going-in page hides this one
+       at first, and a hidden button cannot be focused, so the first press did nothing (2026-12-23) */
+    function pageFocus() {
+      const d = $("tutpage"),
+        at = document.activeElement;
+      if (d.hidden || (at && at !== document.body)) return;
       const b = d.querySelector("button");
       if (b) b.focus({ preventScroll: true });
     }
-    /* ---- joining and leaving a server, done rather than read (Ric, 2026-12-22: "making you do it its not a last page its
-       like taking you through the steps of joining and leaving servers"). The game's own title, lobby, map and menu, with
-       one made-up server in the list. `net` is swapped for a stand-in that never connects, so nothing here can reach a real
-       server, and `voice` for one that never asks for the microphone. The real way in shows the prize's letter before the
-       map; the lesson leaves the prize out (docs/TUTORIAL.md). ---- */
-    const PRACTICE = [
-      { id: "tutorial-practice", title: "Practice server", host: "The tutorial", players: 1, max: 5, locked: false }
-    ];
-    let spoke = 0,
-      left = false,
-      been = false,
-      ticked = 0;
-    const above = () => {
-      const f = Catacombs.create(M, { above: true, game: 20261222 });
-      world.load(f.save());
-      world.me = world.players[0];
-    };
-    const stand = {
-      role: null,
-      G: null,
-      you: "",
-      look() {},
-      peek() {},
-      flush() {},
-      voice() {},
-      close() {},
-      people: () => 2,
-      me: () => world.me.id,
-      ice: () => [],
-      predict: () => null,
-      coast: () => null,
-      create: () => Promise.reject(new Error("Not in the tutorial. Go back to Servers.")),
-      act(name, args = [], done) {
-        const r = DO[name](world.me, ...args);
-        if (done) done(r);
-        return r;
-      },
-      input(mine) {
-        this.mine = mine;
-      },
-      pump() {
-        // the page's clock, 120 steps a second, as a host's would come
-        const now = performance.now(),
-          n = Math.min(14, Math.floor((now - ticked) * 0.12));
-        if (now - ticked > 200) ticked = now;
-        else ticked += n / 0.12;
-        for (let k = 0; k < n; k++) world.tick(1 / 120, this.mine);
-      },
-      join() {
-        setTimeout(() => {
-          const still = state === "multi" && trying;
-          trying = false;
-          if (!still) return;
-          stand.role = "guest";
-          stand.G = { pid: 0, host: 0 };
-          left = been = false;
-          act("dress", [looks()]);
-          act("rename", [you]);
-          paintMulti();
-          cut(() => prizeMenu());
-        }, 700);
-      },
-      leave() {
-        stand.role = stand.G = null;
-        left = true;
-        above();
-        mleft("You left the server.", "out");
-      }
-    };
-    function toServers() {
-      if (!net) return leave(); // a browser that can't join one: the title says so
-      net.look(false);
-      net = stand;
-      voice = {
-        sending: false,
-        talk(v) {
-          this.sending = v;
-        },
-        tick() {},
-        wake() {},
-        message() {},
-        talkers: () => []
-      };
-      prizeMenu = ask => choose(ask || "Choose where to go in.");
-      served = on = true;
-      frozen = false;
-      foe = null;
-      T.packed = true;
-      T.step = "servers";
-      HOUSE.home = 0;
-      world.daylight = false;
-      $("papers").classList.remove("day");
-      if (papers.maps) papers.maps(null); // the quarry's own again
-      $("tutpage").hidden = true;
-      papers.open(null);
-      above();
-      view.clearBlood();
-      $("quit").onclick = quitWith;
-      $("quit").textContent = QUIT;
-      $("ttut").querySelector(".lbl").textContent = "Leave the tutorial";
-      $("ttut").onclick = leave;
-      const back = $("mback").onclick;
-      $("mback").onclick = () => (left ? leave() : back());
-      go("title");
-    }
-    function practising() {
-      if (rooms !== PRACTICE) {
-        rooms = PRACTICE; // the real list may still have been on its way
-        if (state === "multi" && mview === "list") paintList();
-      }
-      if ($("tnow").textContent) $("tnow").textContent = "";
-      if (mview === "in" && $("msub").textContent) $("msub").textContent = "For practice."; // not after a prize
-      if (voice.sending && !spoke) spoke = performance.now();
-    }
-    /* what to do next, by the screen he is on, so going back or a wrong way still says something true */
-    function lobby() {
-      const inIt = !!stand.role,
-        choose1 = touch ? "Tap" : "Choose";
-      if (state === "title")
-        return inIt
-          ? ["Leave the server.", `You're still in it. ${choose1} Become a Cataphile.`]
-          : ["Join a server.", `${choose1} Become a Cataphile.`];
-      if (state === "multi") {
-        if (!$("macct").hidden || trying || busy) return [];
-        if (inIt)
-          return been
-            ? ["Leave the server.", `${choose1} Leave the server, at the bottom.`]
-            : ["Go down.", `${choose1} Go down, at the bottom.`];
-        if (mview === "list")
-          return left
-            ? ["You're ready.", `${choose1} Back, then play for real.`]
-            : ["Pick a server.", "This one is for practice."];
-        if (mview === "new") return ["Go back to Servers.", "You can make your own once you're playing."];
-        return ["Go down.", ["Choose your name and clothes.", `Then ${choose1.toLowerCase()} Go down, at the bottom.`]];
-      }
-      if (state === "choose") return ["Pick a way in.", "The red rings are the ways in."];
-      if (state === "pause")
-        return $("pause").classList.contains("open") && narrow()
-          ? []
-          : ["Leave the game.", `${choose1} Give up and leave.`];
-      if (state !== "play" || world.me.out || world.me.climb || busy || papers.showing) return [];
-      been = true;
-      if (set.voice === "push" && (!spoke || performance.now() - spoke < 900))
-        return ["Try talking.", [`Hold ${cap("talk", "Talk")}`, "Only people near you can hear."]];
-      return [
-        "Open the menu.",
-        `${touch ? "Tap" : "Press"} [[${touch ? "Menu" : padActive() ? padName("menu") : "Esc"}]]`
-      ];
-    }
-
     function start(where) {
       const f = Catacombs.create(M, { above: true, game: 20261220 });
       world.load(f.save());
@@ -1057,14 +937,14 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         vy: 0,
         climb: 0,
         lamp: false,
-        charge: 1,
+        charge: 0, // empty till he puts the batteries in
         hp: 1,
         bleed: 0,
         arm: null
       });
       p.bag = p.bag
         .filter(t => ["kit", "chalk", "matches"].includes(t.what))
-        .concat(p.bag.filter(t => t.what === "cells").slice(0, 1));
+        .concat(p.bag.filter(t => t.what === "cells").slice(0, 2)); // one to put in, one spare
       mouse.a = 0.4;
       T.packed = false;
       if (papers.unread) papers.unread(); // the lesson's note is new every time
@@ -1074,6 +954,8 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       on = true;
       packed = true; // the game's own hint about the pack: the lesson says it
       const kitchen = fill("cabinet", [{ what: "knife" }], 0); // an easter egg: nothing says it is there (EASTER_EGGS.md)
+      const bedside = fill("stand", [{ what: "flashlight", charge: 0, on: false }], 0);
+      bedside.shown = bedside.slots.length;
       kitchen.shown = kitchen.slots.length; // open the doors and there they are: turning things over is for the cellar
       fill("trash", [{ what: "can" }, null]);
       fill("crate", [null, { what: "cells" }, { what: "candle", left: 1, lit: false }]);
@@ -1087,8 +969,12 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
       go("play");
       view.snap();
       wasOff = false;
+      T.loaded = T.torch = false;
+      p.torchless = true; // it is in the nightstand
       if (where === "cellar") {
-        T.packed = packs.gone = true;
+        T.packed = packs.gone = T.torch = T.loaded = true;
+        p.torchless = false;
+        p.charge = 1;
         unlock();
         world.stow(p, "slip", { text: NOTE });
         Object.assign(p, { level: 1, x: X(HATCH[0]) - 0.6, y: Y(HATCH[1]), look: Math.PI });
@@ -1102,18 +988,15 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
     T.go = id => next(STEPS.findIndex(s => s.id === id));
     Object.defineProperty(T, "foe", { get: () => foe });
     // the menu, while this is all there is: nobody to save for, and it leaves the lesson rather than the tunnels
-    const quitWith = $("quit").onclick,
-      QUIT = $("quit").textContent;
     $("quit").onclick = leave;
     $("quit").textContent = "Leave the tutorial";
-    if (where === "servers") toServers();
-    else start(where);
+    start(where);
   }
 
   $("ttut").onclick = () => cut(() => lesson());
   if (self.CATACOMBS) self.CATACOMBS.tutorial = T;
-  // ?test=tutorial starts in the bedroom, ?test=cellar at the foot of the ladder, ?test=servers at the practice
-  // server: test links, as loop.js has
-  const at = /[?&]test=(tutorial|cellar|servers)\b/.exec(location.search);
+  // ?test=tutorial starts in the bedroom, ?test=cellar at the foot of the ladder: test links, as
+  // loop.js has
+  const at = /[?&]test=(tutorial|cellar)\b/.exec(location.search);
   if (at) lesson(at[1]);
 })();

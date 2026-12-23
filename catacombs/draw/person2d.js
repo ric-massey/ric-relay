@@ -3413,8 +3413,9 @@
       /* 15, the wall dead: a skeleton, u of it out of the wall (1 all of it), standing with the skull forward. The
          collarbone across, three ribs a side off the spine, upper arm and forearm, three fingers, legs and feet once it
          is out, the skull with its brow, eye holes and nose hole, nodding (`tilt`). */
+      const WHITE = ramp(232, 230, 222); // the tutorial's own skeleton (page/tutorial.js), whiter so it is easy to see
       const bones = (t, u, o = {}) => {
-        const B = ramp(168, 154, 124),
+        const B = o.white ? WHITE : ramp(168, 154, 124),
           g = o.go ? Math.sin(o.ph != null ? o.ph : t * 3.4) : 0;
         for (const e of [-1, 1]) {
           if (u > 0.8) {
@@ -3444,7 +3445,8 @@
          pulls together in the last second before it stands up again. */
       function bonewalker(b, light, t) {
         begin(light, 0.6, b.dir);
-        const since = b.since == null ? 9 : b.since;
+        const since = b.since == null ? 9 : b.since,
+          BONE = b.white ? WHITE : K.bone;
         if (b.phase === "down" || b.phase === "dead") {
           const D = b.down || 4,
             u = b.phase === "dead" ? 0 : be(D - 1, D, b.t || 0); // killed, it never pulls together
@@ -3452,10 +3454,10 @@
             const a = n * 2.4,
               r = 0.1 + 0.1 * Math.sqrt(n);
             at(Math.cos(a) * r * (1 - u), Math.sin(a) * r * (1 - u), a);
-            n % 3 ? cap(-0.1, 0, 0.1, 0, 0.022, K.bone) : oval(0, 0, 0.035, 0.05, K.bone);
+            n % 3 ? cap(-0.1, 0, 0.1, 0, 0.022, BONE) : oval(0, 0, 0.035, 0.05, BONE);
           }
           at(0.2 * (1 - u), 0, 1.2);
-          oval(0, 0, 0.115, 0.1, K.bone);
+          oval(0, 0, 0.115, 0.1, BONE);
           for (const e of [-1, 1]) oval(0.05, e * 0.038, 0.02, 0.019, K.pit, false);
           return stamp();
         }
@@ -3477,7 +3479,8 @@
           go: since >= 1,
           ph: (b.gait || 0) * 5,
           reach: h > 0 || (b.phase !== "back" && !(b.s < 0.33)),
-          tilt: 1
+          tilt: 1,
+          white: b.white
         });
         return stamp();
       }
