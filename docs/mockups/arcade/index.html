@@ -4,26 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arcade mockup: ricmassey.com as an arcade</title>
-  <meta name="claude:search" content="A mockup of a personal site's arcade page: a silver arcade cabinet with a lit white sign and pink edging frames a scrolling page of fourteen browser games, laid out like the site's front page.">
+  <meta name="claude:search" content="A mockup of a personal site's arcade page: a silver arcade cabinet with a lit white sign and pink edging has a black screen with an old arcade game-select menu: fourteen browser games in pixel lettering, with a window previewing the selected one.">
   <meta name="robots" content="noindex">
   <style>
     /* MOCKUP for gaming.html (2026-12-23). Ric: "imagine Ricmassey.com if it was
-       just an arcade. That's what the arcade is". So the page on the screen is
-       the front door (index.html) with games for rooms: its silver, its tight
-       black type and pink dot, each card in its own game's lettering. The
-       cabinet is the same silver, and no one game owns its art.
+       just an arcade. That's what the arcade is". The cabinet is the site's
+       silver and pink, and no one game owns its art. The screen is an old
+       many-in-one machine's game menu.
        The frame is a 3D render cut into pieces: see README.md here. Nothing on
        it does anything (Ric: "i dont want it ot be a gimmick"). --u is one
        layout pixel of the render at a 900px-tall window. */
     @font-face { font-family: 'Inter'; font-weight: 400 800; font-display: swap; src: url(img/inter.woff2) format('woff2'); }
-    @font-face { font-family: 'UnifrakturMaguntia'; font-display: swap; src: url(../../../catacombs/fonts/UnifrakturMaguntia-Book.ttf) format('truetype'); }
+    @font-face { font-family: 'Cabinet'; font-display: swap; src: url(../../../assets/gaming/fonts/cabinet.woff2) format('woff2'); }
     :root {
       color-scheme: light;
-      --bg: #d5d7db; --ink: #0c0d0f; --muted: #4a4e55; --magenta: #ff2d8a;
+      --bg: #d5d7db; --ink: #0c0d0f; --muted: #4a4e55; --magenta: #ff2d8a; --violet: #7b3cff; --tube: #05060a;
       --sans: 'Inter', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-      --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-      --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-      --narrow: 'Avenir Next Condensed', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif;
       --u: clamp(.68px, calc(100svh / 900), 1.7px);
       --bar: 44px;
       --marquee: calc(109 * var(--u));
@@ -34,11 +30,13 @@
     }
     * { box-sizing: border-box; margin: 0; }
     html { scroll-padding: calc(var(--top) + var(--rim) + 20px) 0 calc(var(--deck) + var(--rim) + 20px); }
-    body { background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--sans); overflow-x: hidden; }
+    body { background: var(--tube); color: var(--ink); font: 400 16px/1.45 var(--sans); overflow-x: hidden; }
     a { color: inherit; }
     img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
     :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     .relay-scene { display: none !important; }
+
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     /* ── the frame ── */
     .cabinet > * { position: fixed; z-index: 20; pointer-events: none; background-repeat: no-repeat; }
@@ -66,56 +64,44 @@
     nav.launcher .here { font-weight: 650; }
     .roomnav-toggle { display: none; }
 
-    /* ── the page on the screen ── */
-    main { padding: calc(var(--top) + var(--rim) + 26px) calc(var(--wall) + var(--rim) + 26px) calc(var(--deck) + var(--rim) + 44px); }
-    .hero { margin-bottom: 20px; }
-    h1 { font-weight: 650; font-size: clamp(44px, 5.3vw, 128px); line-height: .98; letter-spacing: -.055em; }
-    h1 i, .every i { font-style: normal; color: var(--magenta); }
-    .hero p { padding-top: 10px; color: var(--muted); font-size: 17px; }
-
-    .posts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-    .post { position: relative; grid-column: span 3; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; background: #000; color: #fff; text-decoration: none; }
-    .post.catacombs { grid-column: span 4; grid-row: span 2; aspect-ratio: auto; }
-    .post.offramp, .post.starfield { grid-column: span 2; aspect-ratio: 16 / 9.6; }
-    .post video { position: absolute; inset: 0; }
-    .over { position: absolute; inset: auto 0 0; padding: 60px 16px 13px; background: linear-gradient(#0000, #000b 45%, #000e); font-size: 14px; line-height: 1.35; }
-    .over p { max-width: 46ch; }
-    .over small { font-size: 13px; color: #c9ccd2; }
-    .post h2 { font-weight: 650; font-size: 26px; line-height: 1.1; margin-bottom: 4px; letter-spacing: -.02em; }
-    .post:hover h2, .room:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-    .catacombs h2 { font: 400 54px/1 'UnifrakturMaguntia', var(--serif); letter-spacing: 0; color: #e9dfc8; }
-    .catacombs .over { font-size: 16px; }
-    .offramp h2 { font-family: var(--narrow); font-weight: 800; text-transform: uppercase; letter-spacing: 0; }
-    .starfield h2 { font-weight: 400; }
-    .kondrite h2 { font: 500 24px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: #f3d67a; }
-    .farlight h2 { font: 600 24px/1.2 var(--mono); letter-spacing: 0; color: #a8e2ff; }
-
-    .every { margin: 62px 0 20px; font-weight: 650; font-size: 40px; line-height: 1; letter-spacing: -.045em; }
-    .rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .room { display: block; padding-bottom: 14px; overflow: hidden; border-radius: 3px; text-decoration: none; background: var(--paper); color: var(--on, #17181a); }
-    .room .art { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 12px; }
-    .room h3, .room p { padding: 0 15px; }
-    .room h3 { font: 650 20px/1.25 var(--hf, var(--sans)); }
-    .room p { font-size: 14px; }
-    .solitaire { --paper: #184a32; --on: #fff; --hf: var(--serif); }
-    .tictactoe { --paper: #fbfaf6; --hf: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
-    .chess { --paper: #33261b; --on: #f3e6cf; --hf: Georgia, var(--serif); }
-    .wordle { --paper: #ffffff; }
-    .wordle h3, .tetris h3 { font-weight: 800; }
-    .sudoku { --paper: #f1f0e4; --hf: Georgia, var(--serif); }
-    .minesweeper { --paper: #b9bec6; --hf: Tahoma, Verdana, sans-serif; }
-    .tetris { --paper: #21143a; --on: #f0e9ff; }
-    .checkers { --paper: #e9d2b9; --hf: Georgia, var(--serif); }
-    .snake { --paper: #a3b581; --hf: 'Lucida Console', Consolas, monospace; }
-    .foot { margin-top: 40px; color: var(--muted); font-size: 14px; }
-
-    @media (max-width: 1100px) {
-      .side { display: none; }
-      .post, .post.offramp, .post.starfield { grid-column: span 3; aspect-ratio: 16 / 11; }
-      .post.catacombs { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 9; }
-      .rooms { grid-template-columns: 1fr 1fr; }
+    /* ── the menu on the screen ──
+       Ric: "Inside the box needs to be arcade like I'm thinking how old arcade
+       menus were for selecting the game". A many-in-one cabinet's menu: every
+       name in one list, and a window showing the game you are on. Every row is
+       a plain link. The lettering is the site's own pixel font, so --px has to
+       stay a multiple of 8. */
+    main {
+      --px: 16px;
+      min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+      padding: calc(var(--top) + var(--rim) + 14px) calc(var(--wall) + var(--rim) + 26px) calc(var(--deck) + var(--rim) + 14px);
+      font: 400 var(--px)/1.5 'Cabinet', ui-monospace, monospace; -webkit-font-smoothing: none;
     }
+    h1 { font-size: calc(var(--px) * 2); font-weight: 400; line-height: 1.2; text-align: center; color: #fff; text-shadow: calc(var(--px) / 4) calc(var(--px) / 4) 0 var(--violet); }
+    h1 i { font-style: normal; color: var(--magenta); }
+    .menu { display: grid; grid-template-columns: max-content minmax(0, 28em); justify-content: center; gap: calc(var(--px) * 3); margin: calc(var(--px) * 1.1) 0; align-items: center; }
+    .menu ul { list-style: none; padding: 0; }
+    .menu a { display: block; padding: 0 calc(var(--px) * .75) 0 0; color: #fff; position: relative; font-size: calc(var(--px) * 1.5); line-height: calc(var(--px) * 1.8); text-decoration: none; }
+    .menu a::before { content: "▶"; visibility: hidden; margin-right: calc(var(--px) * .5); }
+    .menu li:nth-child(n+6) a { color: #ffc233; }
+    .menu a.on, .menu li:nth-child(n+6) a.on { background: var(--magenta); color: #0c0d0f; }
+    .menu a.on::before { visibility: visible; }
+    .menu a:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
+    /* The window takes what height the glass has left after the words, so the whole menu shows at once. */
+    .shot { width: min(100% - var(--px) / 2, (100svh - var(--top) - var(--deck) - 2 * var(--rim) - 36px - 11.6 * var(--px)) * 4 / 3); border: calc(var(--px) / 4) solid var(--violet); outline: calc(var(--px) / 4) solid #fff; outline-offset: 0; margin: calc(var(--px) / 4) auto; background: #000; }
+    .shot canvas { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
+    .about { text-align: center; height: calc(var(--px) * 4.5); margin-top: var(--px); overflow: hidden; }
+    .about b { display: block; font-weight: 400; color: #63e6ff; }
+    .about span { display: block; color: #fff; }
+    .foot { display: flex; justify-content: space-between; gap: 20px; color: #b9bcc6; }
+    .foot b { font-weight: 400; color: #63ff9a; animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 60% { visibility: hidden; } }
+
+    @media (min-height: 1120px) and (min-width: 1900px) { main { --px: 24px; } }
+    @media (max-height: 850px) { .menu a { font-size: var(--px); line-height: calc(var(--px) * 1.5); } }
+    @media (max-height: 760px) { .menu a { line-height: calc(var(--px) * 1.25); } }
+    @media (max-width: 1100px) { .side { display: none; } main { padding-left: calc(var(--wall) + var(--rim) + 14px); padding-right: calc(var(--wall) + var(--rim) + 14px); } .menu a { font-size: var(--px); } .menu { gap: var(--px); } }
     @media (max-width: 960px) {
+      .about { height: calc(var(--px) * 7.5); }
       .bar { justify-content: flex-start; flex-wrap: wrap; }
       .roomnav-toggle { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
       .roomnav-toggle-bars { width: 16px; height: 11px; border: solid currentColor; border-width: 2px 0; }
@@ -123,19 +109,21 @@
       nav.launcher[data-roomnav].roomnav-open { display: grid; grid-template-columns: 1fr 1fr; flex-basis: 100%; padding-bottom: 10px; }
       nav.launcher[data-roomnav].roomnav-open > * { padding: 11px 14px; min-height: 44px; font-size: 15px; }
     }
+    /* On a phone the window stays put under the sign and the names scroll below it. */
     @media (max-width: 760px) {
       :root { --u: .56px; --wall: 10px; --rim: 14px; }
-      main { padding: calc(var(--top) + var(--rim) + 18px) calc(var(--wall) + var(--rim) + 8px) calc(var(--deck) + var(--rim) + 40px); }
-      .hero p { font-size: 16px; }
-      .posts { grid-template-columns: 1fr; }
-      .post, .post.catacombs, .post.offramp, .post.starfield { grid-column: 1; aspect-ratio: 4 / 3; }
-      .rooms { gap: 8px; }
-      .room h3, .room p { padding: 0 10px; }
-      .room h3 { font-size: 17px; }
-      .room p { font-size: 13px; }
-      .every { font-size: 34px; margin-top: 46px; }
+      main { display: block; padding: calc(var(--top) + var(--rim) + 12px) calc(var(--wall) + var(--rim) + 6px) calc(var(--deck) + var(--rim) + 24px); }
+      h1 { font-size: 24px; }
+      .menu { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; margin: 14px 0 20px; }
+      .menu a { font-size: 24px; line-height: 46px; }
+      .view { position: sticky; z-index: 2; top: calc(var(--top) + var(--rim)); padding-top: 6px; background: var(--tube); }
+      .shot { width: auto; }
+      .shot canvas { aspect-ratio: 16 / 9; }
+      .about { height: 102px; margin-top: 10px; }
+      .foot { display: grid; gap: 8px; justify-items: center; }
     }
     @media (max-height: 460px) { :root { --marquee: 0px; --deck: 0px; } .marquee, .deck, .stick { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .foot b { animation: none; } }
   </style>
 </head>
 <body>
@@ -163,59 +151,79 @@
   </div>
 
   <main>
-    <div class="hero">
-      <h1>Ric Massey's own arcade<i>.</i></h1>
-      <p>Fourteen games, all free. Five of my own and nine you already know.</p>
+    <h1>Select game<i>.</i></h1>
+    <div class="menu">
+      <ul>
+        <li><a href="../../../catacombs/index.html" data-img="../../../assets/games/catacombs.jpg" data-clip="../../../assets/games/catacombs.mp4" data-who="1–5 players" data-what="Under Paris by flashlight, after a crown.">Catacombs<span class="sr">. Under Paris by flashlight, after a crown. 1–5 players.</span></a></li>
+        <li><a href="../../../offramp/index.html" data-img="../../../assets/games/offramp.jpg" data-clip="../../../assets/games/offramp.mp4" data-who="1 player" data-what="The real Interstate 40. All 2,551 miles.">Offramp<span class="sr">. The real Interstate 40. All 2,551 miles. 1 player.</span></a></li>
+        <li><a href="../../../starfield/index.html" data-img="../../../assets/games/starfield.jpg" data-clip="../../../assets/games/starfield.mp4" data-who="1 player" data-what="A rocket near light speed, past the real stars.">Starfield<span class="sr">. A rocket near light speed, past the real stars. 1 player.</span></a></li>
+        <li><a href="../../../kondrite/index.html" data-img="img/kondrite.jpg" data-clip="img/kondrite.mp4" data-who="1–5 players" data-what="Five ships. Co-op or battle royale.">Kondrite<span class="sr">. Five ships. Co-op or battle royale. 1–5 players.</span></a></li>
+        <li><a href="../../../farlight/index.html" data-img="../../../assets/games/farlight.jpg" data-clip="../../../assets/games/farlight.mp4" data-who="1 player" data-what="Dive, launch, land flat. There’s no score.">Farlight<span class="sr">. Dive, launch, land flat. There’s no score. 1 player.</span></a></li>
+        <li><a href="../../../solitaire/index.html" data-img="../../../assets/games/solitaire.jpg" data-who="1 player" data-what="Draw one or draw three, and a daily deal.">Solitaire<span class="sr">. Draw one or draw three, and a daily deal. 1 player.</span></a></li>
+        <li><a href="../../../tictactoe/index.html" data-img="../../../assets/games/tictactoe.jpg" data-who="1–2 players" data-what="Hard can’t be beaten. You can draw.">Tic-tac-toe<span class="sr">. Hard can’t be beaten. You can draw. 1–2 players.</span></a></li>
+        <li><a href="../../../chess/index.html" data-img="../../../assets/games/chess.jpg" data-who="1–2 players" data-what="Three computer levels, or two people.">Chess<span class="sr">. Three computer levels, or two people. 1–2 players.</span></a></li>
+        <li><a href="../../../wordle/index.html" data-img="../../../assets/games/wordle.jpg" data-who="1 player" data-what="One word a day, plus endless practice.">Wordle<span class="sr">. One word a day, plus endless practice. 1 player.</span></a></li>
+        <li><a href="../../../sudoku/index.html" data-img="../../../assets/games/sudoku.jpg" data-who="1 player" data-what="Three levels and a daily. One answer each.">Sudoku<span class="sr">. Three levels and a daily. One answer each. 1 player.</span></a></li>
+        <li><a href="../../../minesweeper/index.html" data-img="../../../assets/games/minesweeper.jpg" data-who="1 player" data-what="Your first click is never a mine.">Minesweeper<span class="sr">. Your first click is never a mine. 1 player.</span></a></li>
+        <li><a href="../../../tetris/index.html" data-img="../../../assets/games/tetris.jpg" data-who="1 player" data-what="Shows the next three. Hold one back.">Tetris<span class="sr">. Shows the next three. Hold one back. 1 player.</span></a></li>
+        <li><a href="../../../checkers/index.html" data-img="../../../assets/games/checkers.jpg" data-who="1–2 players" data-what="If you can jump, you have to.">Checkers<span class="sr">. If you can jump, you have to. 1–2 players.</span></a></li>
+        <li><a href="../../../snake/index.html" data-img="../../../assets/games/snake.jpg" data-who="1 player" data-what="Ten points an apple, and it speeds up.">Snake<span class="sr">. Ten points an apple, and it speeds up. 1 player.</span></a></li>
+      </ul>
+      <div class="view" aria-hidden="true">
+        <div class="shot"><canvas width="320" height="240"></canvas></div>
+        <p class="about"><b></b><span></span></p>
+      </div>
     </div>
-
-    <section class="posts" aria-label="Ric's own games">
-      <a class="post catacombs" href="../../../catacombs/index.html">
-        <video muted loop playsinline preload="metadata" poster="../../../assets/games/catacombs.jpg" aria-hidden="true"><source src="../../../assets/games/catacombs.webm" type="video/webm"><source src="../../../assets/games/catacombs.mp4" type="video/mp4"></video>
-        <span class="over"><h2>Catacombs</h2><p>Under Paris with a flashlight, looking for the King’s Crown.</p><small>1–5 players, beta</small></span>
-      </a>
-      <a class="post offramp" href="../../../offramp/index.html">
-        <video muted loop playsinline preload="metadata" poster="../../../assets/games/offramp.jpg" aria-hidden="true"><source src="../../../assets/games/offramp.webm" type="video/webm"><source src="../../../assets/games/offramp.mp4" type="video/mp4"></video>
-        <span class="over"><h2>Offramp</h2><p>The real Interstate 40, all 2,551 miles, exit to exit.</p><small>1 player, beta</small></span>
-      </a>
-      <a class="post starfield" href="../../../starfield/index.html">
-        <video muted loop playsinline preload="metadata" poster="../../../assets/games/starfield.jpg" aria-hidden="true"><source src="../../../assets/games/starfield.webm" type="video/webm"><source src="../../../assets/games/starfield.mp4" type="video/mp4"></video>
-        <span class="over"><h2>Starfield</h2><p>A rocket near the speed of light, past the real stars.</p><small>1 player, beta</small></span>
-      </a>
-      <a class="post kondrite" href="../../../kondrite/index.html">
-        <video muted loop playsinline preload="metadata" poster="img/kondrite.jpg" aria-hidden="true"><source src="img/kondrite.mp4" type="video/mp4"></video>
-        <span class="over"><h2>Kondrite</h2><p>Five ships, co-op or battle royale, alone or online.</p><small>1–5 players</small></span>
-      </a>
-      <a class="post farlight" href="../../../farlight/index.html">
-        <video muted loop playsinline preload="metadata" poster="../../../assets/games/farlight.jpg" aria-hidden="true"><source src="../../../assets/games/farlight.webm" type="video/webm"><source src="../../../assets/games/farlight.mp4" type="video/mp4"></video>
-        <span class="over"><h2>Farlight</h2><p>Dive, launch off the next wave, land flat. There’s no score.</p><small>1 player, beta</small></span>
-      </a>
-    </section>
-
-    <h2 class="every" id="known">You know these<i>.</i></h2>
-    <section class="rooms" aria-labelledby="known">
-      <a class="room solitaire" href="../../../solitaire/index.html"><span class="art"><img src="../../../assets/games/solitaire.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Solitaire</h3><p>Draw one or draw three, and a daily deal.</p></a>
-      <a class="room tictactoe" href="../../../tictactoe/index.html"><span class="art"><img src="../../../assets/games/tictactoe.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Tic-tac-toe</h3><p>Hard can’t be beaten. You can draw.</p></a>
-      <a class="room chess" href="../../../chess/index.html"><span class="art"><img src="../../../assets/games/chess.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Chess</h3><p>Three computer levels, or two people.</p></a>
-      <a class="room wordle" href="../../../wordle/index.html"><span class="art"><img src="../../../assets/games/wordle.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Wordle</h3><p>One word a day, plus endless practice.</p></a>
-      <a class="room sudoku" href="../../../sudoku/index.html"><span class="art"><img src="../../../assets/games/sudoku.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Sudoku</h3><p>Three levels and a daily. One answer each.</p></a>
-      <a class="room minesweeper" href="../../../minesweeper/index.html"><span class="art"><img src="../../../assets/games/minesweeper.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Minesweeper</h3><p>Your first click is never a mine.</p></a>
-      <a class="room tetris" href="../../../tetris/index.html"><span class="art"><img src="../../../assets/games/tetris.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Tetris</h3><p>Shows the next three. Hold one back.</p></a>
-      <a class="room checkers" href="../../../checkers/index.html"><span class="art"><img src="../../../assets/games/checkers.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Checkers</h3><p>If you can jump, you have to.</p></a>
-      <a class="room snake" href="../../../snake/index.html"><span class="art"><img src="../../../assets/games/snake.jpg" alt="" width="900" height="600" loading="lazy"></span><h3>Snake</h3><p>Ten points an apple, and it speeds up.</p></a>
-    </section>
-
-    <p class="foot"><a href="../../../kondrite/sounds/credits.html">Kondrite music &amp; sound credits</a></p>
+    <p class="foot"><span>14 games</span><b>Free play</b><a href="../../../kondrite/sounds/credits.html">Sound credits</a></p>
   </main>
 
   <script>
-    /* Each of Ric's five plays, muted, while it is on the screen. */
+    /* The window shows the row you are on, drawn at an old machine's 320 dots
+       across. Until somebody touches the page the menu steps through the games
+       by itself, the way a cabinet does while it waits; the first move of the
+       mouse, tap, key or scroll stops that for good. */
     (function () {
       'use strict';
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
-      var seen = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
-      }, { threshold: 0.4 });
-      document.querySelectorAll('.post video').forEach(function (v) { seen.observe(v); });
+      var rows = [].slice.call(document.querySelectorAll('.menu li a'));
+      var canvas = document.querySelector('.shot canvas'), g = canvas.getContext('2d');
+      var who = document.querySelector('.about b'), what = document.querySelector('.about span');
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+      var still = new Image(), clip = document.createElement('video'), at = -1, wait;
+      clip.muted = clip.loop = clip.playsInline = true;
+
+      function paint(src, w, h) {
+        if (!w) return;
+        var W = canvas.width, H = canvas.height, s = Math.max(W / w, H / h);
+        g.drawImage(src, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s);
+      }
+      still.onload = function () { paint(still, still.naturalWidth, still.naturalHeight); };
+      function frame() {
+        if (!clip.paused && clip.readyState > 1) paint(clip, clip.videoWidth, clip.videoHeight);
+        requestAnimationFrame(frame);
+      }
+      function pick(i) {
+        if (i === at) return;
+        at = i;
+        var d = rows[i].dataset;
+        rows.forEach(function (r, n) { r.classList.toggle('on', n === i); });
+        who.textContent = d.who; what.textContent = d.what;
+        clip.pause(); clip.removeAttribute('src');
+        still.src = d.img;
+        if (d.clip && !calm) { clip.src = d.clip; clip.play().catch(function () {}); }
+      }
+      function size() { canvas.height = matchMedia('(max-width: 760px)').matches ? 180 : 240; still.onload(); }
+
+      rows.forEach(function (r, i) {
+        ['pointerenter', 'focus'].forEach(function (n) { r.addEventListener(n, function () { pick(i); }); });
+      });
+      addEventListener('resize', size);
+      size(); pick(0);
+      if (calm) return;
+      requestAnimationFrame(frame);
+      wait = setInterval(function () { if (!document.hidden) pick((at + 1) % rows.length); }, 5000);
+      ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function (n) {
+        addEventListener(n, function () { clearInterval(wait); }, { passive: true, once: true });
+      });
     })();
   </script>
   <script src="../../../effects.js"></script>

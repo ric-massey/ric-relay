@@ -7,17 +7,23 @@ it" to a mockup). Open `index.html` from a server at the repo's root.
 - **It is ricmassey.com as an arcade.** The first version printed Kondrite's ships all
   over the box, and Ric turned it down: "I have so many other games it should be like
   Ricmassey.com. Not Kondrite", then "imagine Ricmassey.com if it was just an arcade.
-  That's what the arcade is". So the page on the screen is the front door with games for
-  rooms (its silver, tight black type and pink dot, each card in its game's own
-  lettering), and no single game leads the cabinet's art.
+  That's what the arcade is". So the box is the site's silver, black and pink, and no
+  single game leads its art.
+- **The screen is an old arcade's game-select menu** (Ric, 2026-12-23: "Inside the box
+  needs to be arcade like I'm thinking how old arcade menus were for selecting the
+  game"). It had been the front door with games for rooms. Now: every name in one list,
+  Ric's five in white and the nine classics in amber, and a window showing the game you
+  are on, drawn 320 dots across. Each row is a plain link. Until somebody touches the
+  page the menu steps through the games by itself; with reduced motion it holds still.
 - The cabinet is a 3D scene rendered in Blender, with one camera and one set of lights,
   cut into pieces that each hold an edge of the window. Nothing on it does anything.
 - The side art gives each of the fourteen games the same square, plus the site's triangle.
-- Catacombs has the large card here. The live page and `pages.test.cjs` put Kondrite
-  first (Ric, 2026-11-14), so that order has to change with it if this goes live.
+- Catacombs is first in the list. The live page and `pages.test.cjs` put Kondrite first
+  (Ric, 2026-11-14), so that order has to be settled if this goes live.
 - `img/kondrite.mp4` is Kondrite's own Survival mode from a late wave, all five ships
   flown by the game's bots, HUD hidden, recorded frame by frame on a made-up clock.
-- The type on the screen is Inter (`img/OFL-inter.txt`).
+- The type on the screen is the site's own pixel font, `assets/gaming/fonts/cabinet.woff2`,
+  so its sizes stay multiples of 8. The nav is Inter (`img/OFL-inter.txt`).
 
 ## Making the pictures again
 
