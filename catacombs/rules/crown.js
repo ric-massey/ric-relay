@@ -445,6 +445,14 @@
       if (!(st.lines = st.lines || []).includes(key)) st.lines.push(key); // earned by the team, for whoever comes later (`handOn`)
     }
 
+    /* A press on the skull wall, told to everybody by it: whoever has the wall open sees the same skull go in and what came
+       of it (Ric, 2026-12-24: "i want everyone to be looking at the same wall so if someone clicks something everyone
+       sees it"). One each, by `who`, so a page in the background keeps its own; `n` is how many are wrong in a row. */
+    function pressed(p, row, col, r) {
+      for (const q of w.players)
+        if (q === p || near(q, 0, 234, 179.3, T.near))
+          w.events.push({ type: "skullpress", who: q.id, by: p.id, row, col, r, n: st.wall.wrong });
+    }
     /* Puzzle 1: a skull, by its row (0 at the top) and its place in the row (0 at the left). */
     function skull(p, row, col) {
       if (!live() || !near(p, 0, 234, 179.3, T.reach + 0.4) || !ok(p)) return null;
@@ -456,7 +464,10 @@
       if (row !== st.a.row || col !== st.a.col) {
         w.noise(p.level, p.x, p.y, T.rattle);
         w.events.push({ type: "rattle", who: p.id, level: p.level, x: p.x, y: p.y, r: T.rattle });
-        if (++st.wall.wrong < 3) return "wrong";
+        if (++st.wall.wrong < 3) {
+          pressed(p, row, col, "wrong");
+          return "wrong";
+        }
         st.wall.wrong = 0;
         for (const q of w.players) if (near(q, 0, 234, 179.3, T.near)) w.events.push({ type: "skulltrap", who: q.id });
         if (w.mobs) w.mobs.rise(p, "crown-wall", 3);
@@ -464,6 +475,7 @@
       }
       st.wall.open = true;
       st.wall.wrong = 0;
+      pressed(p, row, col, "right");
       told(0, 234, 179.3, "wall");
       stir(p);
       saw("wall", 0, 234, 178.6);

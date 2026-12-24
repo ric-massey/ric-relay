@@ -225,7 +225,8 @@ The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five row
 
 - **What it needs:** the confession's line *by the dozen, the third row down, from the left.*
 - **The answer (this game):** the **12th skull of the 3rd row**, counted from the left.
-- **Right:** the skull sinks in with a dry click. A stone below the rows slides out into a **niche**.
+- **Everybody looks at the same wall** (Ric, 2026-12-24: "if someone clicks something everyone sees it", "not everyone has to do it. its a group"): whoever has it open sees any player's skull go in, and come back out or stay.
+- **Right:** the skull sinks in with a dry click. A stone below the rows slides out into a **niche**, which opens for everybody looking.
 - **Wrong:** the first two guesses rattle the wall (heard 20 m), with no lockout. On the **third consecutive wrong guess**, the skeleton close-up plays and **three real skeletons jump out**. The puzzle closes for nearby players so they can move and fight. They chase within 12 m of the wall on the mapped floor, returning 15 seconds after everybody leaves. The wall's counter is shared across players and survives closing it or rejoining; it resets after the third mistake or the right answer.
 - **In the niche:** a slot in the stone, using the same search screen and loading as bags and bodies (Ric, 2026-12-04). Two places reveal **Map piece 1** and **Jacques's note** one at a time; click each revealed item to move it to your backpack. They stay there if the pack is full. Search progress and remaining items are shared and saved, with no refill or duplicate rewards. The cipher key is already on the second starting page.
 

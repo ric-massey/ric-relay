@@ -181,7 +181,8 @@ function frame(now) {
     } else if (e.type === "plaquetrap") {
       if (screens.showing === "plaque") screens.away();
       papers.open(null);
-    } else if (e.type === "skulltrap") {
+    } else if (e.type === "skullpress") screens.skullPressed(e);
+    else if (e.type === "skulltrap") {
       if (screens.showing === "wall") screens.away();
       papers.open(null);
       say("Three skeletons tear out of the wall!", 4);

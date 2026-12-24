@@ -315,6 +315,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   **A pressed skull moves itself, never a box or a tint** (`draw/skull-press.js`; same day, Ric: "a good animation when you press
   it"): in at once, then home or back out with its jaw clacking and the rattle through the rest. `draw/skull-cuts.js` comes from
   the same bake as the picture; ship both together.
+  **The wall is the group's** (Ric, 2026-12-24: "everyone to be looking at the same wall so if someone clicks something everyone
+  sees it"): every right or wrong press is a `skullpress` event to everybody within 12 m, and `skullPressed` in `draw/crown.js` draws it
+  for the presser and the rest alike, never from the press's own answer. One right skull opens the slot for all who are looking.
   Three wrong in a row raises three wall dead (`wall.wrong`); no lockout.
 - **The plaque:** no lock; first two wrong letters say "Incorrect." and nothing happens, the third brings the buried man (2026-12-06) (`plaque.wrong`). Stones
   drawn in pixels, never a letter on a joint (`rubble`). The answer is the first initial of the man printed with **Jr.** (Ric, 2026-12-08; the plaque reads THE FIRST LETTER OF JR; it was II and THE 2ND), never D, and every

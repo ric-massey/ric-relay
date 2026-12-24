@@ -56,7 +56,8 @@
       drag = null,
       closeAs = null,
       readers = [],
-      pressing = null; // the skull wall's moving skulls (skull-press.js)
+      pressing = null, // the skull wall's moving skulls (skull-press.js)
+      sinking = false; // the right skull is going in, whoever pressed it: the slot is about to open
     const paperNames = {
       letter: "Garnier's letter",
       confession: "The confession",
@@ -103,9 +104,10 @@
         return;
       }
       if (d.skull) {
+        if (sinking) return;
         const [r, c] = d.skull.split(",").map(Number);
         if (pressing && !pressing.press(r, c)) return; // still moving
-        return H.act("skull", [r, c], res => skullSaid(res, b, r, c));
+        return H.act("skull", [r, c], res => skullSaid(res, r, c));
       }
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res, b));
       if (d.gap != null) return H.act("setskull", [], res => gapSaid(res, b));
@@ -366,6 +368,7 @@
         `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS <br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · ${n} skulls in each row · Count from the left</p>${clue}</div><div class="cr-wall-fit"><div class="cr-bones">${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`,
         "Step back"
       );
+      sinking = false;
       pressing = root.CatacombsSkullPress ? root.CatacombsSkullPress(el.querySelector(".cr-bones")) : null;
     }
     /* The bone wall across the way into the crypt, close (Ric, 2026-12-04: "its a picture of the wall just like the
@@ -406,31 +409,44 @@
       }
       if (H.sound) H.sound("bones-rattle");
     }
-    function skullSaid(r, b, row, col) {
-      if (r === "scare") {
-        away();
+    /* What your own press came to, where the wall itself has nothing to show everybody: the trap, a wall somebody opened
+       before you, or a press that did not count. A right or wrong skull is `skullPressed`'s, for you as for the rest. */
+    function skullSaid(r, row, col) {
+      if (r === "scare") return away();
+      if (open !== "wall" || r === "right" || r === "wrong") return;
+      if (pressing) pressing.answer(row, col, null);
+      if (r === "open" && !sinking) show("niche");
+    }
+    /* Anybody's press on the wall, yours or not (crown.js `pressed`): everybody looking sees that skull go in and come
+       back out, or sink and the slot open (Ric, 2026-12-24: "its a group"). */
+    function skullPressed(e) {
+      if (open !== "wall" || sinking) return;
+      const n = el.querySelector(".cr-note"),
+        b = el.querySelector(`[data-skull="${e.row},${e.col}"]`),
+        harder = e.r === "wrong" && e.n === 2;
+      if (pressing) {
+        pressing.press(e.row, e.col); // your own is already in, and this does nothing
+        pressing.answer(e.row, e.col, e.r, harder);
+      }
+      if (e.r === "right") {
+        sinking = true;
+        if (b) b.classList.add("in");
+        if (H.sound) H.sound("bones-rattle"); // its tap is the rules' `niche` event (sounds.js)
+        if (n) n.textContent = "The skull sinks in with a dry click. A stone slides out below the rows.";
+        setTimeout(() => open === "wall" && sinking && show("niche"), 1600);
         return;
       }
-      const n = el.querySelector(".cr-note");
-      if (!n || open !== "wall") return;
-      const harder = r === "wrong" && C().state.wall.wrong === 2;
-      if (pressing) pressing.answer(row, col, r === "right" || r === "wrong" ? r : null, harder);
-      if (r === "right") {
-        b.classList.add("in");
-        if (H.sound) H.sound("bones-rattle"); // its tap is the rules' `niche` event (sounds.js)
-        n.textContent = "The skull sinks in with a dry click. A stone slides out below the rows.";
-        setTimeout(() => open === "wall" && show("niche"), 1600);
-      } else if (r === "wrong") {
-        // the rattle runs through the skulls themselves; the whole wall only jumps for the second one
-        if (harder || !pressing) {
-          el.querySelector(".cr-bones").classList.remove("shake");
-          void el.offsetWidth;
-          el.querySelector(".cr-bones").classList.add("shake");
-        }
+      // the rattle runs through the skulls themselves; the whole wall only jumps for the second one
+      const bones = el.querySelector(".cr-bones");
+      if (bones && (harder || !pressing)) {
+        bones.classList.remove("shake");
+        void el.offsetWidth;
+        bones.classList.add("shake");
+      }
+      if (n)
         n.textContent = harder
           ? "The bones rattle harder. Something shifts behind them."
           : "The bones rattle. Nothing opens.";
-      } else if (r === "open") show("niche");
     }
     /* The niche uses the normal searchable-container screen, beside the player's pack. */
     function niche() {
@@ -1426,6 +1442,7 @@
       limit,
       away,
       paint,
+      skullPressed,
       dust,
       paper: t => (paperNames[t.what] ? body(t) : ""),
       piece: pieceArt,

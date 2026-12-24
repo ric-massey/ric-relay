@@ -71,6 +71,11 @@ const wrong = a.row === 0 && a.col === 0 ? [1, 1] : [0, 0];
 // The wall shares three consecutive errors across people; closing it or rejoining never resets them.
 ok(cr.skull(p, ...wrong) === 'wrong' && cr.state.wall.wrong === 1, 'the first wrong skull rattles, with no timed lock');
 ok(cr.skull(q, ...wrong) === 'wrong' && cr.state.wall.wrong === 2, 'another player makes the second consecutive mistake immediately');
+{ // everybody at the wall is told of a press, whoever made it (Ric, 2026-12-24: "if someone clicks something everyone sees it")
+  const told = w.take().filter(e => e.type === 'skullpress');
+  ok(told.map(e => [e.who, e.by, e.r, e.n].join()).join(' ') === [[p.id, p.id, 'wrong', 1], [q.id, p.id, 'wrong', 1], [p.id, q.id, 'wrong', 2], [q.id, q.id, 'wrong', 2]].map(x => x.join()).join(' ') && told.every(e => e.row === wrong[0] && e.col === wrong[1]), 'each press is shown to both players at the wall, with the skull and how many are wrong');
+  const x = q.x; q.x += 30; cr.skull(p, NaN, 0); cr.state.wall.wrong = 0; cr.skull(p, ...wrong);
+  ok(w.take().filter(e => e.type === 'skullpress').map(e => e.who).join() === String(p.id), 'somebody far from the wall is not'); q.x = x; cr.state.wall.wrong = 2; }
 ok(cr.skull(p, NaN, 0) === null && cr.skull(p, 5, 0) === null && cr.skull(p, 0, 13) === null && cr.state.wall.wrong === 2, 'invalid skull coordinates do not count as guesses');
 const replay = C.create(map, { above: true, game: 5 }); replay.join(); replay.load(w.save());
 ok(replay.save() === w.save() && replay.crown.state.wall.wrong === 2, 'a late join carries both wrong guesses');
@@ -92,10 +97,13 @@ ok(w.save() === replay.save(), 'the chase stays identical across multiplayer cop
 // Move the helpers back within reach if a skeleton knocked one aside.
 Object.assign(p, { x: 234, y: 179.3, hit: 0, dead: false, hp: 1 });
 Object.assign(q, { x: 233, y: 179.6, hit: 0, dead: false, hp: 1 });
+w.take();
 ok(cr.skull(p, a.row, a.col) === 'right', 'the right skull opens the niche');
+ok([p.id, q.id].every(id => w.events.some(e => e.type === 'skullpress' && e.who === id && e.r === 'right' && e.row === a.row && e.col === a.col)), 'and both players are shown it sinking in');
 ok(cr.state.wall.wrong === 0, 'the right answer clears consecutive errors');
 ok(!p.bag.some(t => t.what === 'note' || t.what === 'piece'), 'solving the skull does not automatically put either item in the pack');
 ok(w.nearby(p).search === 'niche' && w.use(p) === 'search', 'the opened wall is searched through the same use action as bags and bodies');
+ok(w.use(q) === 'search' && w.box(q.into) === w.box(p.into), 'the other player, who pressed nothing, has the same slot open at the same time'); w.leaveOff(q);
 const slot = w.box(p.into);
 ok(slot.slots.length === 2 && slot.slots[0].what === 'piece' && slot.slots[1].what === 'note' && !slot.shown && w.grab(p, 0) === null, 'the map piece and paper wait in two unrevealed slots');
 const beforeLoot = C.create(map, { above: true, game: 5 }); beforeLoot.join(); beforeLoot.load(w.save());
@@ -442,6 +450,19 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
     const old = JSON.parse(w.save()); old.crown.wall.open = false; Object.assign(old.crown.a, { count: 24, countSaid: 'by the two dozen', col: 23 });
     const v = C.create(map, { game: w.game }); v.load(JSON.stringify(old)); const b = v.crown.state.a;
     ok(b.col === 12 && b.count === 13 && b.countSaid === "by the baker's dozen", 'an old save counted past 13 is counted by the baker\'s dozen'); }
+  { // the wall is the group's: somebody else's press moves the skull on your screen, and their right one opens yours
+    const did = [], notes = { textContent: '' }, later = [], bones = { classList: { add() {}, remove() {} } }, sent = []; let done, opened = 0;
+    const r2 = { CatacombsSkullPress: () => ({ press: (r, c) => (did.push(['in', r, c]), true), answer: (r, c, way, hard) => did.push([way, r, c, !!hard]) }) }, on2 = {};
+    const el2 = { addEventListener(k, f) { on2[k] = f; }, querySelector: s => s === '.cr-note' ? notes : s === '.cr-bones' ? bones : { classList: bones.classList }, querySelectorAll: () => [] };
+    new Function('self', 'document', 'setTimeout', readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8'))(r2, { activeElement: null }, f => later.push(f));
+    const s2 = r2.CatacombsCrownScreens(el2, { world: () => w, act(name, args, f) { sent.push(args); done = f; }, niche() { opened++; } }), hit = (r, c) => on2.click({ target: { closest: () => ({ dataset: { skull: r + ',' + c } }) } });
+    s2.skullPressed({ row: 1, col: 1, r: 'wrong', n: 1 }); ok(!did.length, 'with the wall not open, a press shows nothing');
+    s2.show('wall'); s2.skullPressed({ row: 2, col: 7, r: 'wrong', n: 2 });
+    ok(JSON.stringify(did) === '[["in",2,7],["wrong",2,7,true]]' && /harder/.test(notes.textContent), 'another player\'s wrong skull goes in and is shoved out on your wall too');
+    hit(0, 3); s2.skullPressed({ row: 4, col: 9, r: 'right', n: 0 }); done('open');
+    ok(did.some(d => d.join() === 'right,4,9,false') && did.at(-1).slice(0, 3).join() === ',0,3' && s2.showing === 'wall' && !opened, 'their right one sinks in on your wall, and your own late press only comes back out');
+    hit(0, 4); ok(sent.length === 1, 'nothing more can be pressed while it opens');
+    later.forEach(f => f()); ok(opened === 1 && s2.showing === null, 'then the slot opens for you, though you did not find it'); }
   p.bag = p.bag.filter(t => t.what !== 'confession'); screens.show('wall');
   ok(!el.innerHTML.includes('Your confession:'), 'a player without the confession is not given its clue');
   screens.show('crown', null);
