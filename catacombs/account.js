@@ -235,7 +235,7 @@
   /* Ask for the check now (2026-12-23, Ric: "Fix the crown delay"). GitHub starts its 15-minute timer every three to
      eight hours, so the page rings the site's Worker (worker/catacombs.mjs), which starts the check for an account with
      something waiting. A ring that fails costs nothing but the wait: the timer is still there. */
-  const BELL = "https://training-log.rmbuster82.workers.dev/catacombs/ring";
+  const BELL = "https://training-log.rmbuster82.workers.dev/claims/ring";
   async function ring() {
     const s = await session();
     if (s) await fetch(BELL, { method: "POST", headers: { authorization: "Bearer " + s.access_token } }).catch(() => {});

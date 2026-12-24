@@ -1,4 +1,4 @@
-/* POST /catacombs/ring — start the Catacombs prize check now (2026-12-23).
+/* POST /claims/ring — start the Catacombs prize check now (2026-12-23).
 
    The check (.github/workflows/catacombs-claims.yml) asks to run every 15
    minutes, and GitHub really starts it every three to eight hours, so a won
@@ -12,6 +12,9 @@
    Supabase answers with the caller's own session (row-level security shows
    them only their own rows). The session is never stored. The ring carries
    nothing and decides nothing; the checker alone says whether a crown is real.
+
+   `/claims` and not `/catacombs`: that is the game's own folder, and dev.mjs
+   serves both from one address, so the game would stop opening there.
 
    One ring an account every 20 seconds, in this isolate's memory. A ring that
    is turned away is not lost: the page rings again while it waits, and the

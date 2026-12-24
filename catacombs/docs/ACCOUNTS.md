@@ -58,7 +58,7 @@ server functions were ruled out for the replay: they allow about two seconds of 
 Ric: "Fix the crown delay". The Action's timer asks for every 15 minutes, but GitHub starts it when it has room: seen
 every three to eight hours that week, under a line promising "a few minutes". So the page asks for it:
 
-1. Once the crown's last proof (or a save) is on the server, `ring` in `account.js` calls `POST /catacombs/ring` on the
+1. Once the crown's last proof (or a save) is on the server, `ring` in `account.js` calls `POST /claims/ring` on the
    site's Worker with the player's own session. A crown still waiting is rung for again, three times more at most.
 2. `worker/catacombs.mjs` asks Supabase, as that player, whether they have anything waiting. If so it fires the
    `catacombs-claims` event at GitHub with the Worker's `GH_TOKEN`, once per account every 20 seconds.

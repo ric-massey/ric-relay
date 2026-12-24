@@ -36,7 +36,7 @@ const sent = { game: 'r-1', prize: 'crown', moment: 'out', sent: true, last: tru
 
 { const w = world({ waiting: [sent] }); await settle();
   ok(w.rings.length === 1, 'a page opened with a crown waiting asks for the check');
-  ok(w.rings[0].url.endsWith('/catacombs/ring') && w.rings[0].method === 'POST' && w.rings[0].headers.authorization === 'Bearer mine', 'as the signed-in player');
+  ok(w.rings[0].url.endsWith('/claims/ring') && w.rings[0].method === 'POST' && w.rings[0].headers.authorization === 'Bearer mine', 'as the signed-in player');
   ok(w.rings[0].body === undefined, 'and sends nothing else');
   for (let i = 0; i < 6; i++) await w.minute();
   ok(w.rings.length === 3, 'it asks again while the crown waits, three times in all and no more'); }

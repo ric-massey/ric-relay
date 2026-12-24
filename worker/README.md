@@ -27,7 +27,7 @@ is historical — every room that writes anything writes here:
 | `/photo` | Captures | `/photo/<name>`: the photographs, in R2 under `captures/` — public, immutable, `PUT` needs the site password (`projects/photos/README.md`). Named `/photo` and not `/photos` so it cannot shadow the repo's own `photos/` folder in `dev.mjs` |
 | `/meso` | Weather Pro | the hourly mesoanalysis, in R2 for a day: `PUT /meso/<YYYYMMDDHH>` from `projects/weather/meso/build.mjs` (site password; only a mesoanalysis file for that hour is taken), `GET /meso/index` and `GET /meso/<hour>` public |
 | `/rap` | Weather Pro | the RAP model's native-grid files passed through (NOAA's `noaa-rap-pds` sends no CORS header): only `rap.YYYYMMDD/rap.tHHz.wrfprsfNN.grib2` and its `.idx`, and the listing of one run; a single byte range passed on, the bytes streamed untouched, nothing stored; read-only |
-| `/catacombs` | Catacombs | `POST /catacombs/ring` starts the prize check on GitHub (`catacombs.mjs`): only for a site account with a crown or a save waiting, asked of Supabase with the caller's own session. Needs `GH_TOKEN` (`catacombs/docs/ACCOUNTS.md`, "Starting the check") |
+| `/claims` | Catacombs | `POST /claims/ring` starts the prize check on GitHub (`catacombs.mjs`; not named `/catacombs`, which is the game's own folder in `dev.mjs`): only for a site account with a crown or a save waiting, asked of Supabase with the caller's own session. Needs `GH_TOKEN` (`catacombs/docs/ACCOUNTS.md`, "Starting the check") |
 | `/auth` | all of them | Ric's sign-in (`assets/owner.js`) |
 
 It lived in `projects/training/server/` until 2026-09-25. The deployed name

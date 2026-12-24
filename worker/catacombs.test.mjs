@@ -1,4 +1,4 @@
-/* POST /catacombs/ring, through the Worker's own front door: who may start the prize check, and what is sent. */
+/* POST /claims/ring, through the Worker's own front door: who may start the prize check, and what is sent. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './worker.mjs';
@@ -17,7 +17,7 @@ function rig({ claims = [], saves = [], auth = 200, gh = 204 } = {}) {
     }
   };
   const ring = async (token, method = 'POST', path = 'ring') => {
-    const r = await worker.fetch(new Request('https://x/catacombs/' + path, { method, headers: { origin: 'https://ricmassey.com', ...(token ? { authorization: 'Bearer ' + token } : {}) } }), env, null);
+    const r = await worker.fetch(new Request('https://x/claims/' + path, { method, headers: { origin: 'https://ricmassey.com', ...(token ? { authorization: 'Bearer ' + token } : {}) } }), env, null);
     return { status: r.status, headers: r.headers, body: r.status === 204 ? null : await r.json() };
   };
   return { env, ring, calls, rings: () => calls.filter(c => c.url.includes('api.github.com')) };
