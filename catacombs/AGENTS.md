@@ -181,8 +181,10 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   and the crypt (`SP`). **The plaque's ground must not hint at the way behind it, and the third man's spot is not marked.**
   Laid flags turn with the ways, never all left to right (Ric). Before and after: `docs/mockups/catacombs/floors.html`; every
   floor lit, with nobody there: `floors-lit.html` (`litUp` in `floor-places.js` cuts the light out of the shader in `view2d.js` and stops if that moves).
-  **Waiting on Ric:** `floors-again.html` draws six of them again (2026-12-20, he asked if they looked AI-made: things were spread evenly
-  instead of lying where they are for a reason). Not in the game; `floors-again-glsl.js` says what to change with it.
+- **Six of them were drawn again** (in the game 2026-12-23, Ric: "push the floor changes they are great"; he had asked if they looked
+  AI-made): the paving, puddles, canyons, bunkers, floor 4's workings and big rooms. **Nothing on a floor is spread evenly: each thing lies
+  where it is for a reason** (bones in heaps, cracks from corners, rust from iron). Before and after: `floors-again.html`.
+  The paving is known stone by stone in the rules too (`flag`, `slab`, `rim` in `core.js`, the shader's own sums): change both.
 - **No rows of shoes** (2026-12-20, Ric: "lmao remove them"): `off` in `PROPS` leaves a thing out in `around`. Don't take it out of the
   `SETS` or `DISTRICTS` lists instead: that re-deals everything else lying in the quarry.
 - **The Innocents is paved wall to wall, in line with its wall, with a kerb at each end, and stays dry** (2026-12-20, Ric saw it

@@ -31,9 +31,9 @@ function before(src) {
     if (i < 0 || j < 0) throw new Error("floors.js: view2d.js's floor is not where it was: " + from);
     src = src.slice(0, i) + put + src.slice(j);
   };
-  cut("    if((floorK>1.5&&floorK<2.5)||zn.w>1.5){", "    if(k>4.5&&k<5.5&&d<1.1){", DRY);
-  cut("    /* no water on the paving at the Innocents", "    vec3 mud=", "");
-  cut("    if((floorK>.5&&floorK<1.5)||zn.y>.5){", "    /* the foot of the wall is", WET);
+  cut("    if((floorK>1.5&&floorK<2.5)||zn.w>1.5){", "    if(k>4.5&&k<5.5&&d<1.1){", "#endif\n" + DRY + "#else\n    {}\n#endif\n#ifndef HOUSE\n"); // the lights' own #ifs run through it
+  cut("    /* no water on the paving at the Innocents", "    wet*=1.-home;", "");
+  cut("    if((floorK>.5&&floorK<1.5)||zn.y>.5){", "#endif\n    /* the foot of the wall is", WET);
   return src;
 }
 

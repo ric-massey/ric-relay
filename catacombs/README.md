@@ -561,7 +561,15 @@ Ric: "The graphite should mainly be on the walls. And also there should be footp
   ground made for them (`SP` in `view2d.js`). Before and after are side by side in `docs/mockups/catacombs/floors.html`.
   `docs/mockups/catacombs/floors-lit.html` shows every kind of ground at once, and each whole floor to drag and zoom, lit all over with
   nobody there (Ric: "is there a way to look at the floors all at once"); floor 2 takes about a minute to fill in.
-  `docs/mockups/catacombs/floors-again.html` draws six of them again beside the game's; none of it is in the game. The wall of
+  **Six were drawn again and went in on 2026-12-23** (Ric: "push the floor changes they are great"), because things were spread
+  evenly where on a real floor each lies where it is for a reason. The quarry's paving (floor 1, the galleries, the long-wall
+  ways, floor 3's dry parts) is big stones and small, broken at its edge, some gone. Puddles run from clear water over stone to
+  mud holes with boot prints. The canyons break in blocks and step down to a channel of cobbles, gravel and sand. The bunkers'
+  cracks start at a bay's corners and their rust at its iron. Floor 4's bones lie in heaps and against the walls, and a path is
+  worn round each room's pit in place of the rings. `floorAt` works the paving out stone by stone and the mud's edge as the
+  shader does: 98 to 99 spots in 100 agree on floor 1 and in the galleries, the rest at a stone's edge. On Ric's Mac floor 1 takes
+  2.8 ms to draw where it took 2.4. **How long Windows takes to build it has not been measured since** (the table under "The
+  light on Windows" is from before). Before and after: `docs/mockups/catacombs/floors-again.html`. The wall of
   the Innocents and the plaque are paved from wall to wall in line with the wall, and puddles shrink back from both (`paved` and `dry` in
   `core.js`). The plaque's paving runs as far one way as the other, so it doesn't point to the way behind the wall.
 - **The puddle you see is the puddle you step in** (fixed 2026-12-20). `floorAt` did the shader's hash in 64-bit numbers and a
@@ -2540,7 +2548,7 @@ Ric tried the game on a work PC as somebody new would, and it sat at "Getting th
 wait. The light is the floor shader, and Chrome and Edge on Windows hand it to Direct3D's own compiler. Microsoft's compiler
 was run here (its DLL under Wine, on the shader written out as HLSL the way the browser does it), in seconds of processor:
 
-| | before 2026-12-20 | 2026-12-20 | now |
+| | before 2026-12-20 | 2026-12-20 | 2026-12-22 |
 |---|---|---|---|
 | the whole floor (without the house since the evening of 2026-12-22) | 9 | 73 to 82 | about 21 |
 | floor 1, and floor 2's ordinary tunnels (`FIRST`) | | | 8 to 12 |

@@ -78,7 +78,7 @@ to run stright there without getting a backpack", "maybe your backpack has a key
 | 10 | The way back | "Get to the ladder." A few metres on, a skeleton is standing in his light. It always gets one hit in (Ric: "Always one hit"): knocked down first, it comes back up through any more blows till it has. | no |
 | 11 | Same place | The moment it hits him: stop the bleeding with the kit. It rests, and stands still while the pack is open; killed first, he heals after. | no |
 | 12 | Same place | Kill it. Two hits with the crowbar. The ladder is shut till it is dead. Then up. | no |
-| 13 | The title | Up the ladder and it is over: the game's title. | no |
+| 13 | A black page | Up the ladder: "You finished the tutorial." and one button, Back to the title. | **yes** |
 
 **The order is Ric's** (2026-12-22): "the crow bar when you pick it up should show you how to hit and then it says get to the
 ladder. then the skeliton pops up and you should get hit by it. so you have to heal. after you kill it then you can leave."
@@ -111,8 +111,10 @@ research the skeliton page"). It was the last thing, and before that it opened a
 
 ## It ends at the top of the ladder (Ric, 2026-12-23)
 
-"when you go up it doesn't show how to join a server. I feel like that doesn't need explained." So the screen fades to the
-game's title and the lesson is over. From 2026-12-22 until then he joined a made-up practice server, tried talking, and left it
+"when you go up it doesn't show how to join a server. I feel like that doesn't need explained." So the lesson is over
+there: a black page says "You finished the tutorial.", with one button back to the game's title (`finished` in `page/tutorial.js`).
+The page came later the same day; until then it faded straight to the title and nothing said he was done (Ric: "just have it so you know
+you finished it lol. like im fine with it going back to the title screen"). It has no score and no reward, on purpose. From 2026-12-22 until then he joined a made-up practice server, tried talking, and left it
 again. **Nothing teaches Talk now**; its key is under Controls.
 
 ## What holds it together (bugs found and fixed 2026-12-22)
@@ -150,7 +152,7 @@ doing"): the key and the words of the E line, "Use open the nightstand", at the 
 - **It opens on exploring, not a fight.** Players take whatever comes first as what the game is (the Silent Hill: Downpour
   piece).
 - **Each freeze ends by doing the thing**, never by an OK button. Freezing neither helped nor clearly hurt in the one big
-  experiment. Only the first page freezes now: the batteries' came out on 2026-12-22 and the kit's on 2026-12-23 (Ric: "you
+  experiment. Only the first page and the last freeze now: the batteries' came out on 2026-12-22 and the kit's on 2026-12-23 (Ric: "you
   dont have the game paused to do the medkit").
 - **About eight words a line** (George Fan's limit). The Guide's entry is the one longer read.
 - **You can't die in it.** The last of your health is given back as fast as it is taken (`watch` in `page/tutorial.js`).

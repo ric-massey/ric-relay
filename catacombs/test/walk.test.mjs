@@ -620,13 +620,14 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     ok(pm.length === 1 && pm[0].on === "mud" && pm[0].life > C.create(map).RULES.prints, `a step in mud leaves a deep print that lasts ${pm[0] && pm[0].life} s`);
     ok(ps.length === 0, 'a dry boot on bare stone leaves nothing');
     ok(pw.length === 1 && pw[0].life < 60, `a wet one leaves a damp mark that dries in ${pw[0] && pw[0].life} s`); }
-// the floor the rules say is the floor on the screen: read off a graphics card running view2d.js's own noise (2026-12-20).
+// the floor the rules say is the floor on the screen: read off a graphics card running view2d.js's own noise (2026-12-20; the paving
+// and the mud's edge again 2026-12-23, when they were drawn again).
 // In 64-bit numbers the hash gives other answers, and the puddles you waded in were not the ones you saw
 { const w = C.create(map, { calm: true }), l = w.levels[0];
-  const SEEN = { water: [[57.52, 161.43], [45.94, 153.35], [152.29, 40.43], [142.41, 37.98], [146.03, 32.16], [236.77, 203.8]], mud: [[138.54, 42.83], [115.75, 186.59], [236.51, 203.68], [112.76, 179.35], [65.26, 129.62], [236.3, 197.58]],
-    stone: [[224.14, 197.52], [37.6, 157.51], [48.06, 159.64], [44.05, 159.81], [139.04, 50.32], [232.09, 210.33]], dust: [[35.5, 162.88], [111.92, 194.1], [139.18, 36.32], [219.4, 206.76], [231.95, 211.65], [115.24, 185.46]] };
+  const SEEN = { water: [[57.52, 161.43], [45.94, 153.35], [152.29, 40.43], [142.41, 37.98], [146.03, 32.16], [236.77, 203.8]], mud: [[138.54, 42.83], [139.53, 176.19], [237.76, 202.2], [66.95, 128.43], [44.79, 157.95], [236.3, 197.58]],
+    stone: [[224.14, 197.52], [37.6, 157.51], [48.06, 159.64], [44.05, 159.81], [139.04, 50.32], [143.39, 178.22], [109.9, 187.06], [63.7, 129.24]], dust: [[35.5, 162.88], [111.92, 194.1], [139.18, 36.32], [219.4, 206.76], [231.95, 211.65], [115.24, 185.46]] };
   const wrong = Object.entries(SEEN).flatMap(([k, at]) => at.filter(([x, y]) => w.floorAt(l, x, y) !== k).map(a => k + " " + a));
-  ok(!wrong.length, `the floor under you is the floor on the screen${wrong.length ? ": not " + wrong.join("; ") : " (24 spots off a graphics card)"}`);
+  ok(!wrong.length, `the floor under you is the floor on the screen${wrong.length ? ": not " + wrong.join("; ") : " (26 spots off a graphics card)"}`);
   const l2 = w.levels[1], A = l2.Q.crown().find(f => f.n === 2).A, at = (u, v) => [A.x + A.nx * u + A.dx * v, A.y + A.ny * u + A.dy * v];
   ok([at(5.3, 0), at(26.5, 4)].every(([x, y]) => w.floorAt(l2, x, y) !== "stone") && w.floorAt(l, 234, 180.2) !== "dust", "the gravediggers' way is earth underfoot, and the wall of the Innocents is flagged");
   { let n = 0, off = 0; for (let x = 231.1; x < 236.95; x += .1) for (let y = 177; y < 183; y += .1) if (l.dist(x, y) > .05) { n++; if (w.floorAt(l, x, y) !== "stone") off++; } ok(n > 800 && !off, "the paving at the wall of the Innocents is dry stone from wall to wall (" + off + " of " + n + " spots are not)"); }

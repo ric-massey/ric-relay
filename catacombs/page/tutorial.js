@@ -816,9 +816,10 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         m: () => `It's at the other end from the chest. ${press("use", "Use")} to climb up.`,
         done: () => me().level === 0 && !me().climb
       },
-      /* The title, and that is the end: joining a server is not taught (Ric, 2026-12-23: "I feel like that doesn't need
-         explained"). Asked every frame, in case another fade is still running, and once it has begun not again. */
-      { id: "end", stop: true, t: "", done: () => (T.over || busy || ((T.over = true), cut(leave)), false) }
+      /* A page that says he has finished, then the title (Ric, 2026-12-23: "just have it so you know you finished it"). Joining
+         a server is not taught ("I feel like that doesn't need explained"). Asked every frame, in case another fade is still
+         running, and once it has begun not again. */
+      { id: "end", stop: true, t: "", done: () => (T.over || busy || ((T.over = true), cut(finished)), false) }
     ];
     const Guide = self.CatacombsGuide; // held, so the lesson can turn it to a page
     self.CatacombsGuide = (...a) => (T.book = Guide(...a));
@@ -910,6 +911,14 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
 
     /* the title, with the page loaded again (the top of this file) */
     const leave = () => location.replace(location.pathname);
+    const finished = () =>
+      page("You finished the tutorial.", [
+        "Back to the title",
+        () => {
+          $("tutpage").hidden = false; // it stays up while the title loads, or the house would show for a moment
+          leave();
+        }
+      ]);
     /* a black page over it all, before he starts: a line, what else there is to say, and its buttons */
     function page(head, ...rest) {
       const d = $("tutpage");

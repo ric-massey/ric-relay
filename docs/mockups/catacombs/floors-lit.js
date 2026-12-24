@@ -23,6 +23,15 @@ if (gl) {
 const view = gl && CatacombsView2D(glc, over, Object.create(world, { mobs: { value: null } }), () => ({ gain: 1, across: TM, steady: true, cups: "off" }));
 if (!view) $("what").textContent = "This needs WebGL, which this browser has turned off.";
 
+/* Everything here is drawn by the whole light, which takes a moment to build; floor 1's would stand in for it until then. */
+let isWhole = false;
+function whole() {
+  if (isWhole) return true;
+  view.deep();
+  view.light(true);
+  view.draw(7, 0);
+  return (isWhole = view.light() === "whole");
+}
 /* the ground from (gx, gy), in the game's pixels, onto a canvas of w by h */
 function ground(level, gx, gy, w, h) {
   Object.assign(p, { level, x: (gx + w / 2) * MM, y: (gy + h / 2) * MM });
@@ -282,6 +291,7 @@ addEventListener("resize", () => { if (tab) size(); });
 let fresh = false, painted = 0;
 function work() { // off the frames, so it goes on at the same pace while the page is behind something
   const t0 = performance.now();
+  if (!whole()) return void setTimeout(work, 50);
   if (tab) {
     for (let q; performance.now() - t0 < 12 && (q = next()); fresh = true) tile(F, ...q);
     const pc = Math.floor((F.drawn.size / F.all) * 100);

@@ -97,6 +97,7 @@ function page(realScreens = false, opt = {}) {
   g.run(60); ok(!p.dead && p.hp > .1 && w.mobs.state.bones.includes(T.foe), 'standing still for a minute does not kill him, and it is never lost');
   T.foe.phase = 'dead'; g.run(.2); ok(T.step === 'back', 'dead, and he may go');
   to(7.6, 3.5); g.key('KeyE'); g.run(8); ok(p.level === 0 && g.papers.showing !== 'guide', 'back up, and no Guide opens'); g.run(1.5);
+  ok(!went.length && !g.$('tutpage').hidden && /You finished the tutorial/.test(readFileSync(new URL('../page/tutorial.js', import.meta.url), 'utf8')) && T.press.length === 1, 'a page says he has finished, and waits for him (Ric, 2026-12-23: "just have it so you know you finished it")'); T.press[0](); g.run(.2);
   ok(went.length === 1 && went[0] === '/catacombs/' && !/practi[cs]e server/i.test(readFileSync(new URL('../page/tutorial.js', import.meta.url), 'utf8')), `then the title, once, and no lesson in joining a server (Ric, 2026-12-23; ${T.step}, ${went})`); }
 { const g = page(false, { location: { search: '?test=cellar', pathname: '/catacombs/', replace() {}, reload() {} } }), w = g.G.world, T = g.G.tutorial, p = w.me; g.run(.5);
   Object.assign(p, { x: 680 + 3, y: 628 + 1, lamp: true, charge: 1 }); p.arm = 'crowbar'; T.go('there'); g.run(1.3); ok(T.step === 'hit', 'the skeleton is up');

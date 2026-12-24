@@ -2486,8 +2486,8 @@
       HY = f32(345.45),
       HA = f32(34.345);
     function h1(x, y) {
-      let a = f32(fr(f32(m289(x) * HX))),
-        b = f32(fr(f32(m289(y) * HY)));
+      let a = f32(fr(f32(f32(m289(x)) * HX))),
+        b = f32(fr(f32(f32(m289(y)) * HY)));
       const d = f32(f32(a * f32(a + HA)) + f32(b * f32(b + HA)));
       a = f32(a + d);
       b = f32(b + d);
@@ -2546,6 +2546,48 @@
       }
       return 0;
     }
+    /* Which paving stone is at a spot: its number, and its middle (`slab` in view2d.js). */
+    function slab(x, y) {
+      const i = Math.floor(x),
+        j = Math.floor(y);
+      let m = 9,
+        o = null;
+      for (let v = j - 1; v <= j + 1; v++)
+        for (let u = i - 1; u <= i + 1; u++) {
+          const n = h1(u, v),
+            k = f32(7.1),
+            rx = u + n * 0.8 + 0.1 - x,
+            ry = v + h1(f32(f32(u + n) + k), f32(f32(v + n) + k)) * 0.8 + 0.1 - y,
+            q = rx * rx + ry * ry;
+          if (q < m) {
+            m = q;
+            o = [u, v, x + rx, y + ry];
+          }
+        }
+      return { id: h1(f32(o[0] + f32(3.3)), f32(o[1] + f32(3.3))), x: o[2], y: o[3] };
+    }
+    /* Is there a paving stone at a spot, or the dust where one has gone? The quarry's paving stone by stone, as it is drawn
+       (2026-12-23, view2d.js: the same sums). They are cracked into pieces nearer the edge, and some pieces are gone. */
+    function flag(l, x, y) {
+      const wx = x + (ns(x * 1.3, y * 1.3) - 0.5) * 0.2,
+        wy = y + (ns(x * 1.3 + 30, y * 1.3 + 30) - 0.5) * 0.2,
+        A = slab(wx * 0.88, wy * 1.16),
+        cx = A.x / 0.88,
+        cy = A.y / 1.16,
+        keep =
+          smooth(0.42, 0.74, ns(cx * 0.31 + 40, cy * 0.31 + 40) + ns(cx * 0.9, cy * 0.9) * 0.22) *
+          smooth(0.12, 0.5, l.dist(cx, cy) + 0.1);
+      if (A.id >= keep * 1.45) return false;
+      if (fr(A.id * 17.3) >= 0.98 + (0.3 - 0.98) * keep) return true;
+      const k = 1.75 + 0.9 * (1 - keep);
+      return slab(wx * k + A.id * 9, wy * k + A.id * 9).id <= keep * 1.5;
+    }
+    /* How wet it has to be for mud: hardly any round clean water over stone, well out from it in a mud hole (`rim` in view2d.js). */
+    function rim(x, y) {
+      const P = smooth(0.42, 0.66, ns(x * 0.23 + 90, y * 0.23 + 90) * 0.8 + ns(x * 0.8 + 7, y * 0.8 + 7) * 0.2);
+      return 0.705 - 0.12 * P * P * (0.65 + 0.35 * ns(x * 0.9 + 3, y * 0.9 + 3));
+    }
+    const PAVED = [undefined, "galleries", "clumps", "raw", "hagues"]; // the kinds of place with the quarry's paving
     function floorAt(l, x, y) {
       const z = zone(l, x, y),
         look = z.floor || l.style.look || 0,
@@ -2554,9 +2596,10 @@
       if (z.wet) return wet > 0.875 && ns(x * 0.2, y * 0.2) > 0.62 ? "mud" : "water"; // the dry islands are mud
       if (look < 2.5 && wet > 0.7 && d > 0.12) return "water";
       if (look === 2) return "stone"; // the war level's concrete
-      if (look === 0 && wet > 0.6 && d > 0.12) return "mud"; // round every puddle
+      if (look === 0 && wet > 0.585 && d > 0.12 && wet > rim(x, y)) return "mud";
       const laid = look === 0 && ground(l, z.place, x, y);
       if (laid) return laid;
+      if (look === 0 && PAVED.includes(z.place)) return flag(l, x, y) ? "stone" : "dust";
       if (look === 0 && ns(x * 0.31 + 40, y * 0.31 + 40) + ns(x * 0.9, y * 0.9) * 0.22 >= 0.64) return "stone"; // the quarrymen's slabs
       return "dust";
     }

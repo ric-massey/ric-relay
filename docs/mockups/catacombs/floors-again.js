@@ -1,4 +1,4 @@
-/* The page round floors-again-glsl.js: each of the six spots drawn twice, as it is in the game and as it could be. */
+/* The page round floors-again-glsl.js: each of the six spots drawn twice, as it was and as it is in the game. */
 "use strict";
 const SIX = [
   ["The workings, floor 4", "Bones lie in heaps and against the walls, where somebody put them. The floor between is plain, with a path trodden through it.", 3, 458, 328, 0.9],
@@ -18,14 +18,16 @@ world.levels[2].gate("crypt", true);
 Object.defineProperty(self, "innerWidth", { get: () => W * 2, configurable: true });
 Object.defineProperty(self, "innerHeight", { get: () => H * 2, configurable: true });
 
-/* The path is worn round the pit where a room has one, at a step's distance from its edge. In the game `nearPlaces` would do this. */
-const l3 = world.levels[3], Q3 = Object.create(l3.Q, { features: { value: (...a) => l3.Q.features(...a).map(f => {
+/* The old rings went by the whole room; the game now hands the shader the pit and the path round it (`nearPlaces`). For the
+   old side, its question about a room finds no pit, and the half it takes of a room's size gives the whole. */
+const l3 = world.levels[3], asked = new Set();
+const Q3 = Object.create(l3.Q, { features: { value: (...a) => l3.Q.features(...a).map(f => {
   if (f.kind !== "room" && f.kind !== "chapel") return f;
-  const pit = l3.around(f.x, f.y, f.r).find(q => q.what === "hole");
-  return { kind: f.kind, x: pit ? pit.x : f.x, y: pit ? pit.y : f.y, r: pit ? pit.R + 0.5 : f.r * 0.5 };
+  asked.add(f.r * 2);
+  return { kind: f.kind, x: f.x, y: f.y, r: f.r * 2 };
 }) } });
 const levels = world.levels.slice();
-levels[3] = Object.create(l3, { Q: { value: Q3 } });
+levels[3] = Object.create(l3, { Q: { value: Q3 }, around: { value: (x, y, r) => l3.around(x, y, r).filter(q => q.what !== "hole" || !asked.has(r)) } });
 
 function view(redrawn, lit) {
   const off = document.createElement("div"), c = document.createElement("canvas"), o = document.createElement("canvas");
@@ -34,10 +36,10 @@ function view(redrawn, lit) {
   if (!gl) return null;
   const was = gl.shaderSource.bind(gl);
   gl.shaderSource = (s, t) => {
-    if (t.includes("uniform sampler2D field")) { if (redrawn) t = again(t); if (lit) t = litUp(t); }
+    if (t.includes("uniform sampler2D field")) { if (!redrawn) t = before(t); if (lit) t = litUp(t); }
     was(s, t);
   };
-  const own = Object.create(world, { mobs: { value: null }, levels: { value: redrawn ? levels : world.levels } });
+  const own = Object.create(world, { mobs: { value: null }, levels: { value: redrawn ? world.levels : levels } });
   const v = CatacombsView2D(c, o, own, () => ({ gain: 1, across: (W + 20) * MM, steady: true, cups: "off" }));
   return v && { v, c };
 }
@@ -48,8 +50,11 @@ function draw(s) {
   for (const [n, out] of s.out.entries()) {
     const key = n + "" + lit, q = views[key] || (views[key] = view(n, lit));
     if (!q) { $("what").textContent = "This needs WebGL, which this browser has turned off."; return; }
+    q.v.deep();
+    q.v.light(true);
     q.v.snap();
     q.v.draw(7, 0);
+    if (q.v.light() !== "whole") s.stale = true; // floor 1's light stands in until the whole one is built
     out.getContext("2d").drawImage(q.c, Math.round((W - q.c.width) / 2), Math.round((H - q.c.height) / 2));
   }
 }
@@ -59,7 +64,7 @@ const spots = SIX.map(([name, what, level, x, y, look]) => {
   t.textContent = what;
   two.className = "two";
   const s = { level, x, y, look, out: [], stale: true, e };
-  for (const n of ["In the game now", "Drawn again"]) {
+  for (const n of ["Before", "In the game now"]) {
     const f = document.createElement("figure"), k = document.createElement("figcaption"), c = document.createElement("canvas");
     c.width = W;
     c.height = H;
