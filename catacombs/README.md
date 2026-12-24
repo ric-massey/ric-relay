@@ -2856,7 +2856,8 @@ rules are the red ones' part of `rules/mobs.js`, and `test/reds.test.mjs` holds 
 - **A visit** is everybody's on the floor at once: five minutes in, then 10 to 15 minutes after the last (`gap`). Each runs
   in and climbs on a back, and takes up to two things (`takes`; never chalk, papers, the crown, the third man's skull or
   the red candle). Left alone he goes, with a milk tooth in your pack for it. A visit never hurts.
-- **Hit off**: any swing, bare hands too, while he is on you. He drops what he took, bolts, and is back in 1 to 2 minutes, twice
+- **You never see the one on your own back**, only hear him; everybody else does, and can hit him off you (Ric, 2026-12-24).
+- **Hit off**: any swing of yours, bare hands too, while he is on you. He drops what he took, bolts, and is back in 1 to 2 minutes, twice
   at most. Your light on him on his way in sends him off the same way.
 - **In your pack with none near** (Ric: "sometimes they will apear in your backpack even when they arent close to you"): three
   openings in ten, at least a minute apart, show the hand or the face (`peek`, `papers.redOne`).

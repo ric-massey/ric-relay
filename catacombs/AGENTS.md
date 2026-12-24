@@ -283,7 +283,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   field of view; Ric, 2026-12-17: "It should only be lighting up if it's in eyesight and the red candle"); the bony
   prints beside them are gone (Ric, 2026-12-17).
 - **The red ones** (2026-12-24, Ric: "there are hundreds down there. they go in groups so when one person gets one everyone gets
-  one"; README, "The red ones"; `test/reds.test.mjs`): floor 3, everybody on it at once, one on each back. Hit off, he drops what he took
+  one"; README, "The red ones"; `test/reds.test.mjs`): floor 3, everybody on it at once, one on each back. **His own is never drawn to the one
+  he is on; the others see him and can hit him off** (Ric, same day). Hit off, he drops what he took
   and is gone a minute or two. **They never take chalk, papers, the crown, the third man's skull or the red candle, and never
   go in the crypt.** A visit never hurts; only the 20 to 30 at a way up once the crown is lifted do, 5 a hit, and one or two
   follow to floor 2. They run on your own trail (`p.haunt.trail`): never search the ground for them.

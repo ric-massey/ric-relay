@@ -2202,7 +2202,7 @@ void main(){
           }
         /* The red ones, real for everybody. Past the end of your light their eyes shine back at it, two and two, for as far
            as you can see down the way (Ric, 2026-12-24: "you can see like 20 or 30 chasing you if you look back with a
-           flashlight on full"): brighter for a fuller battery, none with it off. One on somebody's back is drawn over him,
+           flashlight on full"): brighter for a fuller battery, none with it off. One on a friend's back is drawn over him,
            after the players. */
         const beam = world.lightOf(p);
         for (const m of MS.reds)
@@ -2348,11 +2348,12 @@ void main(){
               size(o)
             );
         }
-      // the red one on somebody's back: over him, as lit as that spot is, so you hardly see your own and a friend's light finds him
+      // the red one on somebody else's back: over him, as lit as that spot is. Never your own (Ric, 2026-12-24: "you shouldnt be
+      // able to see them on your back but other people can and can hit them off")
       for (const m of (world.mobs && world.mobs.state.reds) || [])
-        if (m.phase === "on" && m.level === p.level) {
-          const b = m.who === p.id ? Math.max(0.12, 0.45 * bright(p, m.x, m.y, li)) : bright(p, m.x, m.y, li);
-          if (b > 0.03 && (m.who === p.id || sees(m.x, m.y, p))) put(paint.redone(m, b * shut, t), m.x, m.y);
+        if (m.phase === "on" && m.level === p.level && m.who !== p.id) {
+          const b = bright(p, m.x, m.y, li);
+          if (b > 0.03 && sees(m.x, m.y, p)) put(paint.redone(m, b * shut, t), m.x, m.y);
         }
       /* With a gun out, a line from you to where a round would go: the first thing in the way, or the wall (Ric, 2026-12-02:
          "if you have a weapon out it should have a line to as far as you can see of where the bullet will hit"). It is

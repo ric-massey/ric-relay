@@ -52,6 +52,13 @@ const spot = (p, i) => Object.assign(p, { x: way[i][0], y: way[i][1], look: Math
   p.haunt.again.at = g.time; still(g, 1); ok(reds(M).some(m => m.who === p.id), 'and then he is back');
   ok(p.hp > .99, 'a visit never hurts you'); }
 
+/* ---- a friend sees him on you and hits him off (Ric, 2026-12-24) ---- */
+{ const { g, M, p } = game(2), q = g.players[1]; spot(p, 40); spot(q, 60); p.lamp = q.lamp = false; bag(p); bag(q); M.visitUneasy(p, 'red'); still(g, 25);
+  const m = reds(M, 'on').find(m => m.who === p.id), took = m && m.has[0]; ok(m && took, 'one on your back with something of yours');
+  // the friend comes up behind you, bare hands, and swings for real
+  Object.assign(q, { x: m.x + (m.x - p.x) * 1.5, y: m.y + (m.y - p.y) * 1.5, lamp: true }); q.look = q.body = Math.atan2(m.y - q.y, m.x - q.x); const hp = p.hp; g.take(); g.swing(q); const ev = still(g, 1.2);
+  ok(ev.some(e => e.type === 'redbolt') && m.phase !== 'on' && g.items(2, p.x, p.y, 3).some(o => o.thing === took), 'a friend swings at him and he is off you, and drops it'); ok(p.hp >= hp - 1e-9, 'and you are not hurt by it'); }
+
 /* ---- not hit off: two things and a tooth ---- */
 { const { g, M, p } = game(); spot(p, 40); p.lamp = false; bag(p); M.visitUneasy(p, 'red'); const ev = still(g, 55).map(e => e.type);
   ok(ev.filter(t => t === 'redtook').length === 2 && ev.includes('redtooth') && has(p, 'tooth') && !reds(M).length, 'left alone he takes two things, leaves a milk tooth, and goes');
