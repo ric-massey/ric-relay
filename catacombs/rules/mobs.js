@@ -408,7 +408,7 @@
         near: 20,
         walk: 30,
         n: [20, 30],
-        speed: 2.6,
+        speed: 2.2, // 2.6 until later the same day (Ric: "slow down the red ones hoard by like 15%")
         back: [11, 30],
         apart: 0.17,
         harm: 0.05,
