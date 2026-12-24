@@ -282,6 +282,15 @@ function sayScrap(text, seed, onclick) {
   b._paper = { seed, torn: "tb" };
   return b;
 }
+/* Put `kids` in `L`, touching only what changed. Taking a scrap out and putting it back plays its drop again, so
+   replaceChildren made everything on the page come and go each time the list was heard (Ric, 2026-12-24: "they look like
+   they are going away and coming back every few sec"). */
+function settle(L, kids) {
+  for (const c of [...L.children]) if (!kids.includes(c)) c.remove();
+  kids.forEach((k, i) => {
+    if (L.children[i] !== k) L.insertBefore(k, L.children[i] || null);
+  });
+}
 let listEls = [];
 function paintList() {
   const L = $("servers"),
@@ -325,7 +334,7 @@ function paintList() {
       ? "Nobody's down there yet."
       : `${all.length} server${all.length > 1 ? "s" : ""}<small>${room ? `${room} with room` : "none with room"}</small>`;
   const had = document.activeElement;
-  L.replaceChildren(...kids);
+  settle(L, kids);
   for (const k of kids) Scr.lay(k);
   if (had && kids.includes(had) && document.activeElement !== had) had.focus({ preventScroll: true }); // the list keeps itself up to date: never under your finger
   listEls = kids.filter(k => k.tagName === "BUTTON");
@@ -1056,18 +1065,25 @@ function askLeave(leave) {
 }
 
 /* ---- your saves in the lobby, signed in only ---- */
+let savesT = 0;
+const saveMade = new Map(); // a save's scrap, kept while its status is the same
 async function loadSaves() {
   const A = Acc();
+  clearTimeout(savesT);
   if (!Keep || !A || !A.signedIn) {
     mySaves = null;
     return paintSaves();
   }
   try {
     mySaves = await A.saves();
-  } catch (e) {
-    mySaves = null;
-  }
+  } catch (e) {} // can't be read just now: what was last read stays
   paintSaves();
+  /* one being checked is looked at again until it is ready, so it changes in front of you */
+  clearTimeout(savesT);
+  if (mySaves && mySaves.some(sv => sv.status === "waiting"))
+    savesT = setTimeout(() => {
+      if (state === "multi" && mview === "list") loadSaves();
+    }, 15000);
 }
 function paintSaves() {
   const A = Acc(),
@@ -1076,24 +1092,11 @@ function paintSaves() {
   if (!on) return;
   $("msavesn").textContent = `(${mySaves.length} of 3 · only yours)`;
   const kids = mySaves.map((sv, i) => {
-    const b = document.createElement("button"),
-      h = hash("save" + sv.id),
-      z = prizeOf(sv.prize),
+    const had = saveMade.get(sv.id),
+      b = had && had._k === sv.status ? had : saveScrap(sv, i),
       sm = sv.summary || {},
-      left = KEPT_DAYS - Math.floor((Date.now() - Date.parse(sv.played_at)) / 864e5),
-      ready = sv.status === "ok";
-    b.className = "scrap srv drop" + (ready ? "" : " full");
-    b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg;--i:${i + 1}`;
-    b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}<span class="lk at"></span></span><span class="by"><span></span><span class="bin" role="button" tabindex="0"></span></span></span>`;
-    b.querySelector(".n").textContent = sv.name;
-    b.querySelector(".at").textContent =
-      sv.status === "waiting"
-        ? "being checked"
-        : sv.status === "refused"
-          ? "couldn't be kept"
-          : sm.floor
-            ? "floor " + sm.floor
-            : "up top";
+      left = KEPT_DAYS - Math.floor((Date.now() - Date.parse(sv.played_at)) / 864e5);
+    b._sv = sv;
     b.querySelector(".by span").textContent = [
       ago(Date.parse(sv.saved_at)),
       (sm.who || []).join(", "),
@@ -1101,33 +1104,58 @@ function paintSaves() {
     ]
       .filter(Boolean)
       .join(" · ");
-    const bin = b.querySelector(".bin");
-    bin.textContent = binning === sv.id ? "Sure? Throw it away" : "Throw away";
-    bin.onclick = e => {
-      e.stopPropagation();
-      if (binning !== sv.id) {
-        binning = sv.id;
-        return paintSaves();
-      }
-      binning = null;
-      A.throwAway(sv.id)
-        .catch(() => {})
-        .then(loadSaves);
-    };
-    bin.onkeydown = e => {
-      if (e.key === "Enter" || e.key === " ") bin.onclick(e);
-    };
-    if (ready) b.onclick = () => carryOn(sv);
-    else b.setAttribute("aria-disabled", "true");
+    b.querySelector(".bin").textContent = binning === sv.id ? "Sure? Throw it away" : "Throw away";
     b.setAttribute(
       "aria-label",
       `Your saved game “${sv.name}”, ${b.querySelector(".at").textContent}, ${b.querySelector(".by span").textContent}`
     );
-    b._paper = { seed: 40 + (h % 997), torn: ["tb", "rb", "lbr"][i % 3], margin: !i };
     return b;
   });
-  $("saves").replaceChildren(...kids);
+  for (const id of saveMade.keys()) if (!mySaves.some(sv => sv.id === id)) saveMade.delete(id);
+  settle($("saves"), kids);
   for (const k of kids) Scr.lay(k);
+}
+/* one save's scrap, made once for each status it has; paintSaves writes what changes on it */
+function saveScrap(sv, i) {
+  const b = document.createElement("button"),
+    h = hash("save" + sv.id),
+    z = prizeOf(sv.prize),
+    sm = sv.summary || {},
+    ready = sv.status === "ok";
+  b.className = "scrap srv drop" + (ready ? "" : " full");
+  b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg;--i:${i + 1}`;
+  b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}<span class="lk at"></span></span><span class="by"><span></span><span class="bin" role="button" tabindex="0"></span></span></span>`;
+  b.querySelector(".n").textContent = sv.name;
+  b.querySelector(".at").textContent =
+    sv.status === "waiting"
+      ? "being checked"
+      : sv.status === "refused"
+        ? "couldn't be kept"
+        : sm.floor
+          ? "floor " + sm.floor
+          : "up top";
+  const bin = b.querySelector(".bin");
+  bin.onclick = e => {
+    e.stopPropagation();
+    if (binning !== sv.id) {
+      binning = sv.id;
+      return paintSaves();
+    }
+    binning = null;
+    Acc()
+      .throwAway(sv.id)
+      .catch(() => {})
+      .then(loadSaves);
+  };
+  bin.onkeydown = e => {
+    if (e.key === "Enter" || e.key === " ") bin.onclick(e);
+  };
+  if (ready) b.onclick = () => carryOn(b._sv);
+  else b.setAttribute("aria-disabled", "true");
+  b._k = sv.status;
+  b._paper = { seed: 40 + (h % 997), torn: ["tb", "rb", "lbr"][i % 3], margin: !i };
+  saveMade.set(sv.id, b);
+  return b;
 }
 /* Carry on: the page about you, making a server from the save */
 function carryOn(sv) {

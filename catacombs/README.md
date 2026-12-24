@@ -188,6 +188,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. Seconds |
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
+| `test/lobby.test.mjs` | the lobby's servers and saves stay put when the list is heard again (`settle` in `page/servers.js`). Seconds |
 | `test/bell.test.mjs` | a page with a crown or a save waiting asks for its check at once (`ring` in `account.js`), a few times and no more. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |
 | `test/keep.test.mjs` | a saved game opens into a fresh world where everybody stood, with what they had; an older save opens, a newer one is refused; coming back as who you were over a pretend wire; the checker's save checks. A minute |
@@ -2096,6 +2097,11 @@ Mockup: `docs/mockups/catacombs/saving.html`.
   Stay). Nothing saves by itself.
 - **Three saves an account.** A fourth asks which to replace. They are listed above the servers, signed in only, only
   your own ("Your saved games"); **Throw away** asks once more. One nobody has carried on from for 90 days goes.
+- **A save says "being checked" until the checker has passed it**, and can't be opened until then; the lobby looks again
+  every 15 seconds and it changes in front of you (2026-12-24).
+- **Draw the lobby's lists with `settle`, never `replaceChildren`** (`page/servers.js`): the list is heard every three
+  seconds, and a scrap put back in plays its drop again. Ric, 2026-12-24: "they look like they are going away and coming
+  back every few sec".
 - **A save is what matters, by name, not the lockstep's world** (`rules/keep.js`): every player (where they stood,
   their health, their pack and papers), the floor and what was searched, the prize's progress and the cast, without
   what only lasts a moment (blood, prints, shots in the air, the director's timers). Opening one makes a fresh world on

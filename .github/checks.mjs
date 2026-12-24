@@ -109,6 +109,7 @@ const SUITES = [
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],
+  ['catacombs: the lobby touches only what changed, so nothing on it comes and goes', ['catacombs/test/lobby.test.mjs']],
   ['catacombs: a won crown asks for its check at once, and only a player with one waiting can', ['catacombs/test/bell.test.mjs', 'worker/catacombs.test.mjs']],
   ['the media location scrub', ['.github/test/scrub-media.mjs']],
   ['nothing tracked is ignored', ['.github/test/tracked-ignored.mjs']],
