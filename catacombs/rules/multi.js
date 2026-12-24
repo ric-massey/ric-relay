@@ -154,6 +154,7 @@
       },
       grab: (p, k) => world.grab(p, k),
       drop: (p, id) => world.putDown(p, id),
+      putIn: (p, id) => world.putIn(p, id),
       wield: (p, id) => world.wield(p, id),
       stow: (p, what, more) => what === "page" && world.stow(p, "page", more),
       leaveOff: p => world.leaveOff(p),

@@ -149,6 +149,7 @@
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
        it is not listening for him unless he is within `close` m. Laid (G, or dragged off the pack), one lies at his feet
        pointing the way he faced. All numbers chosen. */
+    unboxed: ["crown", "gskull"], // dropped but never put in a chest: the crown's own rules look for them on the floor (crown.js)
     throw: { reach: 8, speed: 9, loud: { bottle: 18, can: 12, skull: 9, bone: 7 }, lure: 8, close: 3 },
     crawl: 0.32,
     prone: 0.7, // m/s on his belly under a heap of bones, and s to get down or up (chosen)                  // m: how far ahead a chalk mark can be made, on the wall or the floor            // s a fresh wound bleeds, and share of him that comes back each second after
@@ -616,9 +617,10 @@
     };
     const fuelOf = t => (t.what === "candle" ? t.left : t.oil);
     /* a small thing can make it dip for a second (mobs.js), and the wax man seals it at half for five minutes */
-    /* Each beam has its own switch (Ric, 2026-12-05: "make it so the flashlights dont drain when clicked off. and they
-       should drain when in the backpack"): `p.lamp` is his own flashlight's, wherever it is, and a headlamp's or another
-       flashlight's is `on` on the thing itself. Putting one away does not switch it off: left on, it runs flat in the pack. */
+    /* Each beam has its own switch (Ric, 2026-12-05: "make it so the flashlights dont drain when clicked off"): `p.lamp` is
+       his own flashlight's, and a headlamp's or another flashlight's is `on` on the thing itself. **A beam in the pack is
+       off** (Ric, 2026-12-24: "flahslight should turn off if its put in ur pack", over the old rule that it ran flat in
+       there): it uses nothing, and his flashlight back in his hand is as he had it, on or off (`p.lamp` remembers). */
     const switched = p => {
       const t = held(p);
       return t && t.what === "headlamp" ? !!t.on : !!p.lamp;
@@ -2850,6 +2852,8 @@
     function refill() {
       for (const [id, b] of boxes) {
         if (!b.shown) continue;
+        // what somebody put in it is never lost: it does not fill again while any of that is there (`putIn`)
+        if (b.put && b.slots.some(t => t && b.put.includes(t.id))) continue;
         if (
           players.some(
             p =>
@@ -2925,6 +2929,45 @@
       }
       if (crown) crown.got(p, t);
       events.push({ type: "got", who: p.id, what: t.what });
+      return t.what;
+    }
+    /* Put something of his into what he is going through (Ric, 2026-12-24: "when your in a chest make it so you can click on
+       stuff and drop it or put in chest"): into the first place turned over and empty, for anybody to take. `id` as
+       `putDown` has it: a thing in the pack, "arm" or "torch". Gives what went in, or null. */
+    function putIn(p, id) {
+      const b = p.into && !p.dead && !p.out && !p.climb ? box(p.into) : null;
+      if (!b) return null;
+      const k = b.slots.findIndex((t, i) => !t && i < b.shown);
+      if (k < 0) {
+        events.push({ type: "boxfull", who: p.id, shut: b.shown < b.slots.length });
+        return null;
+      }
+      let t;
+      if (id === "arm") {
+        if (!p.arm) return null;
+        t = asThing(p);
+        p.arm = null;
+        p.loaded = p.load = p.swing = 0;
+      } else if (id === "torch") {
+        if (p.torchless || (p.swap && !p.swapFor)) return null;
+        t = fresh("flashlight", { charge: p.charge, on: false });
+        p.torchless = true;
+        p.lamp = false;
+      } else {
+        const j = p.bag.findIndex(q => q.id === id);
+        if (j < 0 || p.swapFor === id) return null;
+        if (RULES.fixed.includes(p.bag[j].what) || RULES.unboxed.includes(p.bag[j].what)) return null;
+        if (p.use === id) p.use = null;
+        t = p.bag.splice(j, 1)[0];
+        if (t.lit) {
+          t.lit = false;
+          events.push({ type: "extinguished", who: p.id });
+        }
+        if (t.on) t.on = false;
+      }
+      b.slots[k] = t;
+      b.put = (b.put || []).filter(i => b.slots.some(q => q && q.id === i)).concat(t.id);
+      events.push({ type: "putin", who: p.id, what: t.what });
       return t.what;
     }
     /* What is in his free hand: the weapon on the loop, or his fists (Ric, 2026-12-02: "yes fists it does 10 damage"). */
@@ -3110,21 +3153,16 @@
       {
         const t = held(p),
           k = kindOf(p);
-        // a beam switched on runs down wherever it is, in his hand or in the pack; switched off it keeps (Ric, 2026-12-05)
-        if (!p.torchless && p.lamp && !(p.swap && !p.swapFor) && p.charge > 0) {
+        // a beam switched on runs down in his hand; in the pack it is off and keeps (Ric, 2026-12-24)
+        if (k === "torch" && !p.torchless && p.lamp && !(p.swap && !p.swapFor) && p.charge > 0) {
           p.charge = Math.max(0, p.charge - dt / RULES.charge);
-          if (!p.charge && k === "torch") events.push({ type: "flat", who: p.id });
+          if (!p.charge) events.push({ type: "flat", who: p.id });
         }
-        for (const q of p.bag)
-          if (
-            (q.what === "headlamp" || q.what === "flashlight") &&
-            q.on &&
-            q.charge > 0 &&
-            !(p.swap && p.swapFor === q.id)
-          ) {
-            q.charge = Math.max(0, q.charge - dt / RULES.charge);
-            if (!q.charge && q === t) events.push({ type: "flat", who: p.id });
-          }
+        for (const q of p.bag) if (q.on && q !== t) q.on = false;
+        if (t && t.what === "headlamp" && t.on && t.charge > 0 && !(p.swap && p.swapFor === t.id)) {
+          t.charge = Math.max(0, t.charge - dt / RULES.charge);
+          if (!t.charge) events.push({ type: "flat", who: p.id });
+        }
         if (t && t.lit) {
           if (t.what === "candle" && p.speed > 2) {
             t.lit = false;
@@ -3602,6 +3640,7 @@
       searched,
       box,
       grab,
+      putIn,
       leaveOff,
       zone,
       block,

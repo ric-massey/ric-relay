@@ -2444,7 +2444,7 @@ Before 2026-12-09: Opening the notebook (one click, no list) shows them as paper
 
 **The slot in the Innocents wall is a gap in the skulls** (2026-12-04; Ric: it "needs its own design not a chest design", "A gap in the skulls", "Don't say it's the slot in the wall lol. They know what it is", "have the background be the same wall that you click on"): its search screen has no title, and behind it is the skull wall's own art (`draw/skull-wall.webp`, at the wall puzzle's scale, from CSS in page/page.css), with the slots a dark hollow in it. Each place is covered by one skull cut from that art until it is searched (`COVER.niche` in things2d.js; pixel skulls stand in until the art has loaded, and in the tests). The search and its timing are unchanged.
 
-During a search, the Papers bundle can be opened to read a clue. Other gear stays packed when tapped. If damage interrupts reading, the backpack and every open letter close together so movement resumes (2026-12-04).
+During a search, the Papers bundle can be opened to read a clue. Since 2026-12-24 other gear opens a list when tapped: **Put in chest · Drop · Inspect** (Ric: "when your in a chest make it so you can click on stuff and drop it or put in chest"; "Put in crate" and so on, "Leave it here" for a body or a heap). It goes in the first place turned over and empty (`putIn` in core.js), for anybody to take, and that chest does not fill again while anything put in it is still there. The Crown's papers, the crown and the third man's skull cannot be put in. If damage interrupts reading, the backpack and every open letter close together so movement resumes (2026-12-04).
 
 **A backpack, not an inventory** (2026-12-05). Ric: "I like the look sorta on the backpack but I think we can do better
 and make it nicer cleaner and easier to use", and after a first mockup with a grid of pockets and buttons under the pack:
@@ -2465,7 +2465,9 @@ when he said "Push it". Everything has the place a real pack would give it (`fil
   small number on it (Ric: "Pile can show number on it"); the name on hover still says it too.
 - **The light you are using** stands in the side pocket (Ric, 2026-12-24: "when i light a candle it doesnt go on the left
   slot where the flashlight is"): the flashlight, or a candle, the red candle, the lantern or the headlamp. The flashlight
-  then goes where that light was, or stands behind it in the pocket when the twelve are full (`inHand`, `fill` in papers.js).
+  then goes where that light was; with the twelve full the floor makes room for a seventh (`CROWDED`), never two lights in
+  the pocket (Ric, same day: "they both are in the slot"). A lit candle has its flame there and in Inspect (Ric: "add the
+  flame"; `lighted` in papers.js, still under reduced motion).
   Drawing only. **The weapon** hangs from its strap on the other side, its name on a hover. The flashlight and the weapon
   are none of the twelve.
 - Kept as they were: the name on a hover, the plain list on a click (Use · Drop · Drop all · Inspect), right-click or a
@@ -2996,16 +2998,16 @@ winning where the passes differ. Its "As built" says what was measured and what 
   lantern, oil and rounds), so a body's things can be seen.
 - **A flashlight is a thing you carry** (same day). His own is still kept on him (`charge`, `lamp`, `torchless`), and
   the pack shows it in a place of its own, top left beside the map, outside the twelve, as the weapon has its loop. It
-  says whether it is in his hand or left on, and drops down Use · Drop · Inspect: Use takes it back into his hand, or
+  says whether it is in his hand, and drops down Use · Drop · Inspect: Use takes it back into his hand, or
   switches it when it is there already; Drop puts it on the floor. Another flashlight, picked up off the floor, goes
   into the pack as a thing of its own (one place); Use on it swaps it into his hand switched on, and his own goes into
   the pack switched off. Picked up with no flashlight of his own, it goes straight into his hand, as before.
 - **Every beam has its own switch** (Ric, same day: "make it so the flashlights dont drain when clicked off. and they
-  should drain when in the backpack"). `p.lamp` is his flashlight's switch wherever the flashlight is, and a headlamp's
-  or another flashlight's is `on`, on the thing. Switched off, a beam keeps its batteries; switched on, it runs them down
-  in his hand or in the pack, giving no light from the pack. Lighting a candle or the lantern, or putting the headlamp
-  on, no longer clicks the flashlight off: switch it off first, or it runs flat in the pack. The pack says "(left on)"
-  beside anything still running. The flashlight also runs down now while it is held low to go side on or crawl, since
+  should drain when in the backpack"). `p.lamp` is his flashlight's switch, and a headlamp's or another flashlight's is
+  `on`, on the thing. **Since 2026-12-24 a beam in the pack is off** and keeps its batteries (Ric: "flahslight should turn
+  off if its put in ur pack"), in place of the draining half of that. Lighting a candle or the lantern, or putting the
+  headlamp on, puts the flashlight in the pack; back in his hand, or when the candle burns out, it is as he had it, on or
+  off. The flashlight also runs down now while it is held low to go side on or crawl, since
   it is switched on. `test/walk.test.mjs`, "every beam its own switch".
 - **The sketchbook's eraser rubs out again**: each stroke sets its own ink (the eraser draws with `destination-out`), a
   line that had been lost, so every stroke drew in pencil.

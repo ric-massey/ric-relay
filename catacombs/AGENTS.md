@@ -420,6 +420,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Acolyte spawns are switched off** (`MOBS.acolyte.off`, 2026-12-07: "remove the acolytes spawns for now"); keep all their district seats so other residents stay where they are.
 - **Nothing is dragged.** A click takes from a search; everything drops down **Use · Drop · Inspect**
   (no Throw there), **except the Crown's papers, which have no Drop and cannot be put down** (`RULES.fixed`, `putDown`; Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); Inspect never gives a puzzle away. Don't replace the click list with buttons.
+- **Beside a search the list is Put in chest · Drop · Inspect** (`putIn`; Ric, 2026-12-24). What is put in is never lost: `refill`
+  skips a box holding any of it (`b.put`). `RULES.fixed` and `RULES.unboxed` (the crown, the third man's skull) don't go in.
 - **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. **The notebook opens flat**
   (`draw/notebook.js`, Ric, 2026-12-09; mockup `docs/mockups/catacombs/notebook.html`, change it first): your notes, then
   each paper taped in as crown.js draws it, index tabs down the edge, the ribbon to compare two. Its tabs and pages are
@@ -435,8 +437,10 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - The pack is drawn as a pack (loops, floor, sleeve, side pocket for the light in use, strap for the
   weapon). A candle, lantern or headlamp in use takes the pocket and the flashlight goes in the pack (Ric, 2026-12-24;
   `inHand`), but the flashlight is still outside the twelve (`torch`): never let it make the pack full.
-- **Every beam has its own switch** (`p.lamp`, `on`); beams drain on in the pack, not off. Don't make
-  lighting a candle click the flashlight off.
+  One light in the pocket, never two.
+- **Every beam has its own switch** (`p.lamp`, `on`); **a beam in the pack is off** and drains
+  nothing (Ric, 2026-12-24: "flahslight should turn off if its put in ur pack", over 2026-12-05's "should drain when in the
+  backpack"). Back in his hand the flashlight is as he had it: `p.lamp` is kept, so don't clear it when a candle is lit.
 - **Old paper:** `draw/aged.js`; marks come from the paper and game alone (`plan`), so dirt only adds
   marks and never moves one (`test/aged.test.mjs`). A new paper gets a `data-paper` kind.
 - Keep the Jacques Francois type and paper styling.

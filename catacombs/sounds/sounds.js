@@ -1482,7 +1482,7 @@
                   ? "search-trash"
                   : "search-cloth"
         );
-      if (["took", "got", "put"].includes(e.type))
+      if (["took", "got", "put", "putin"].includes(e.type))
         play(
           ["can", "cup", "bar", "pick", "knife", "hatchet", "crowbar"].includes(e.what)
             ? "item-metal"

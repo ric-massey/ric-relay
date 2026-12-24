@@ -336,6 +336,8 @@ function frame(now) {
       hush();
       papers.open("search");
       buttons();
+    } else if (e.type === "boxfull") {
+      papers.tell(e.shut ? "There's no empty place in it yet." : "There's no room left in it.");
     } else if (e.type === "got") {
       if (papers.showing === "search" || papers.showing === "pack") papers.fill();
       if (world.RULES.tucked.includes(e.what)) papers.tell("Tucked in your notebook.");

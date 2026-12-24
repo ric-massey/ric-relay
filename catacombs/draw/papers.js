@@ -372,6 +372,19 @@
         r(9, 8, 2, 7, "#1e1812");
         solid(box(13, 20, 3, 9, 1), ["#c8bc96", "#e4dab6", "#f4eed8"], "#4a4030");
       }),
+    // the flame of a lit candle, laid over its wick (`lighted`)
+    flame: () =>
+      art(14, 22, ({ r }) => {
+        r(6, 1, 2, 3, "#c8581c");
+        r(5, 4, 4, 4, "#d8701f");
+        r(4, 8, 6, 5, "#e88a2a");
+        r(3, 12, 8, 6, "#e88a2a");
+        r(4, 18, 6, 2, "#d8701f");
+        r(6, 6, 2, 4, "#ffc04a");
+        r(5, 10, 4, 8, "#ffd46a");
+        r(6, 12, 2, 6, "#fff6d8");
+        r(6, 18, 2, 2, "#7a8ac0");
+      }),
     // the red candle: the candle's own shape in dark red wax
     redcandle: () =>
       art(20, 50, ({ r, solid, box }) => {
@@ -897,7 +910,8 @@
         if (uf >= UNF) flat();
         else fold(uf);
       }
-      const has = `${p.arm} ${(inHand() || {}).id}`;
+      const using = inHand(),
+        has = `${p.arm} ${using && using.id} ${using && using.lit} ${p.torchless}`;
       if (shown !== has) {
         shown = has;
         fill();
@@ -1434,7 +1448,7 @@
       if (!b) return;
       if (b.dataset.o) return take(b.dataset.o);
       if (b.dataset.arm) {
-        if (!world.me.arm || open !== "pack") return;
+        if (!world.me.arm || (open !== "pack" && open !== "search")) return;
         if (menuFor === "arm") return closeMenu();
         return openMenu({ id: "arm", what: world.me.arm }, b);
       }
@@ -1447,6 +1461,12 @@
         if (a === "drop") {
           hooks.drop(t.id);
           fill();
+          return;
+        }
+        if (a === "in") {
+          hooks.putIn(t.id);
+          fill();
+          look(world.me);
           return;
         }
         if (a === "all") {
@@ -1475,7 +1495,7 @@
       }
       if (b.dataset.t) {
         const t = thingOf(b.dataset.t);
-        if (!t || open === "search") return;
+        if (!t) return;
         if (menuFor === t.id) return closeMenu();
         return openMenu(t, b);
       }
@@ -1508,6 +1528,17 @@
     const menu = $(".pp-menu"),
       lookEl = $(".pp-look");
     let menuFor = null;
+    /* Beside something he is going through, the list is Put in chest · Drop · Inspect (Ric, 2026-12-24: "when your in a chest
+       make it so you can click on stuff and drop it or put in chest"); what is not a chest says what it is. */
+    const PUTIN = {
+      chest: "Put in chest",
+      crate: "Put in crate",
+      bag: "Put in bag",
+      barrel: "Put in barrel",
+      bucket: "Put in bucket",
+      cart: "Put in cart",
+      sleepingbag: "Put in sleeping bag"
+    };
     const tucked = () => (world.RULES && world.RULES.tucked) || [];
     const USE = {
       cells: 1,
@@ -1527,7 +1558,7 @@
        while something else is, with Use, Drop and Inspect like the rest. */
     const torch = () => {
       const p = world.me;
-      return p.torchless ? null : { id: "torch", what: "flashlight", charge: p.charge, on: p.lamp, mine: true };
+      return p.torchless ? null : { id: "torch", what: "flashlight", charge: p.charge, on: p.lamp && !p.use, mine: true };
     };
     /* The light he is using instead of the flashlight: a candle, the lantern or the headlamp (`use` in core.js), or null */
     const inHand = () => (world.me.use && world.me.bag.find(q => q.id === world.me.use)) || null;
@@ -1563,7 +1594,11 @@
       const paper = tucked().includes(t.what),
         opts = [];
       const arm = world.RULES && world.RULES.arms && world.RULES.arms[t.what];
-      if (paper || arm || USE[t.what])
+      if (open === "search") {
+        const into = world.me.into && world.box(world.me.into);
+        if (into && !((world.RULES && world.RULES.unboxed) || []).includes(t.what))
+          opts.push(["in", PUTIN[into.what] || "Leave it here"]);
+      } else if (paper || arm || USE[t.what])
         opts.push(["use", paper ? "Read" : t.id === "arm" ? "Put in pack" : arm ? "Hold" : "Use"]);
       // the Crown's papers are the team's and stay in the notebook: no Drop (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes")
       if (!((world.RULES && world.RULES.fixed) || []).includes(t.what)) {
@@ -1646,7 +1681,7 @@
         c = (CLOSE[kind(t)] || pics[kind(t)] || pics.page)(),
         k = Math.max(2, Math.floor(260 / Math.max(c.width, c.height * 1.2)));
       pic.textContent = "";
-      pic.append(c);
+      pic.append(lighted(c, t));
       pic.style.width = `min(${c.width * k}px, 70vw)`;
       lookEl.querySelector("h2").textContent = NAME[kind(t)] + stateOf(t);
       lookEl.querySelector("p").textContent = DESC[kind(t)] || "";
@@ -1824,8 +1859,8 @@
       headlamp: t => (world.me.use === t.id ? (t.on ? " (on)" : " (off)") : left(t)),
       flashlight: t => (t.mine && !world.me.use ? " (in your hand)" : left(t))
     };
-    /* a beam put away: on, it is still running down (core.js, `switched`); else how much its batteries have left */
-    const left = t => (t.charge <= 0 ? " (flat)" : t.on ? " (left on)" : t.charge < 0.3 ? " (going flat)" : "");
+    /* a beam put away is off (core.js, `switched`): how much its batteries have left */
+    const left = t => (t.charge <= 0 ? " (flat)" : t.charge < 0.3 ? " (going flat)" : "");
     const stateOf = t =>
       STATE[kind(t)]
         ? STATE[kind(t)](t)
@@ -1873,8 +1908,8 @@
       redcandle: "A stub of dark red wax, wrapped in the scrap.",
       oil: "A flask of lamp oil.",
       lantern: "An oil lantern.",
-      headlamp: "A headlamp, to wear on your head. Left on in the pack, it runs its batteries down.",
-      flashlight: "A flashlight. Left on in the pack, it runs its batteries down.",
+      headlamp: "A headlamp, to wear on your head. It turns off in the pack.",
+      flashlight: "A flashlight. It turns off in the pack.",
       letter: "A letter, folded small. The ink has gone brown.",
       confession: "The page that came with the letter.",
       get note() {
@@ -1896,10 +1931,11 @@
        places are elastic loops that hold small things upright (batteries among them: "they are pretty important"), and
        six are the floor of the bag, where big things lie. A small thing goes to a loop first and a big one to the floor,
        and either takes the other's place when its own are full, so how much the pack holds is what it was. The side pocket
-       holds the light he is using (Ric, 2026-12-24: "when i light a candle it doesnt go on the left slot where the
+       holds the one light he is using (Ric, 2026-12-24: "when i light a candle it doesnt go on the left slot where the
        flashlight is"): the flashlight, or a candle, the lantern or the headlamp, and then the flashlight takes the place
-       that one left, or stands behind it when the twelve are full. The weapon hangs from its strap. Drawing only: the
-       flashlight and the weapon are still none of the twelve.
+       that one left, or the first there is; with the twelve full the floor makes room for a seventh (`CROWDED`). It
+       stood behind the candle in the pocket at first, and read as a bug (Ric, same day: "they both are in the slot").
+       The weapon hangs from its strap. Drawing only: the flashlight and the weapon are still none of the twelve.
        Measured in the pack's own pixels (260 by 260, `bag`), every picture at one scale, K of its pixels to one of the
        pack's. The pictures lie under the front of the pack (`bagfront`), the buttons over it, so a thing's feet are in
        its loop and its name still shows on a hover. */
@@ -1919,6 +1955,16 @@
         [88, 228],
         [138, 231],
         [190, 226]
+      ],
+      // seven on the floor: three and four
+      CROWDED = [
+        [82, 190],
+        [134, 187],
+        [186, 192],
+        [60, 230],
+        [107, 232],
+        [154, 231],
+        [201, 230]
       ];
     const SMALL = [
       "chalk",
@@ -2004,6 +2050,18 @@
       }
     }
     const picOf = t => (pics[kind(t)] ? pics[kind(t)]() : pics.page());
+    // a candle that is lit, with its flame; anything else as it is
+    function lighted(c, t) {
+      if (!t.lit || t.what !== "candle") return c;
+      const o = document.createElement("div"),
+        f = pics.flame();
+      o.className = "pp-lit";
+      f.className = "pp-flame";
+      o.width = c.width;
+      o.height = c.height;
+      o.append(c, f);
+      return o;
+    }
     function fill() {
       own.textContent = "";
       ones.textContent = "";
@@ -2033,8 +2091,8 @@
           groups.push(g);
         }
       }
-      const behind = using && mine && groups.length >= 12;
-      if (using && mine && !behind) groups.splice(left, 0, [mine]);
+      groups.length = Math.min(groups.length, 12);
+      if (using && mine) groups.splice(left, 0, [mine]);
       // the books, standing in the sleeve with their tops showing
       {
         const ws = ["map", "notes", "draw", "guide"],
@@ -2053,9 +2111,10 @@
         });
       }
       const loops = [],
-        floor = [];
-      for (const g of groups.slice(0, 12))
-        (SMALL.includes(kind(g[0])) ? (loops.length < 6 ? loops : floor) : floor.length < 6 ? floor : loops).push(g);
+        floor = [],
+        big = groups.length > 12 ? 7 : 6;
+      for (const g of groups)
+        (SMALL.includes(kind(g[0])) ? (loops.length < 6 ? loops : floor) : floor.length < big ? floor : loops).push(g);
       // in a loop: upright, side by side as many as fit, the number says the rest
       loops.forEach((g, i) => {
         const t = g.find(q => q.lit) || g[0];
@@ -2081,7 +2140,7 @@
         const c = pile(p, g.length, Math.round(p.width * 0.4), -Math.round(p.height * 0.2)),
           u = c.width * K,
           v = c.height * K,
-          [cx, cy] = FLOOR[i],
+          [cx, cy] = (floor.length > 6 ? CROWDED : FLOOR)[i],
           x = cx - u / 2,
           y = cy - v / 2,
           hu = Math.max(u, 36) + 6,
@@ -2089,18 +2148,17 @@
         stand(c, x, y, t.id);
         button(t, g, [cx - hu / 2, cy - hv / 2, hu, hv], x, y, u);
       });
-      // the light in use, head up in the side pocket, and his flashlight up behind it if the pack has no place for it
+      // the light in use, head up in the side pocket, and only that
       {
         const put = (t, top, hit) => {
           let c = picOf(t);
           if (c.width > c.height * 1.3) c = quarter(c, true);
           const u = c.width * K,
             x = 17 - u / 2;
-          stand(c, x, top, t.id);
+          stand(lighted(c, t), x, top, t.id, t.lit && t.what === "candle" ? "pp-lit" : "");
           button(t, [t], hit, x, top, u);
         };
-        if (behind) put(mine, 86, [3, 82, 28, 20]);
-        if (using) put(using, 106, [3, 102, 28, 46]);
+        if (using) put(using, 106, [3, 100, 28, 48]);
         else if (mine) put(mine, 114, [3, 108, 28, 40]);
       }
       // the weapon, hanging from its strap on the other side

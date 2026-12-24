@@ -450,10 +450,10 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   const aim = () => { let b = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, r = Math.min(l.ray(p.x, p.y, a, 8), l.ray(p.x, p.y, a + Math.PI, 8)); if (r > b) { b = r; p.look = p.body = a; } } };
   ok(spot, 'the one who hums has areas, over the top of everybody else\'s');
   if (spot) { // the light dies, alone: three seconds to start changing it
-    stand(...spot); p.charge = .002; g.take(); run(1.2); ok(p.hum && g.take().some(e => e.type === 'hum'), 'your light goes flat in its area, alone: it is there'); run(3); ok(p.dead > 0 && !p.hum, 'and three seconds later it has you');
-    stand(...spot); p.charge = .002; run(.5); g.stow(p, 'cells'); g.change(p); run(4); ok(!p.dead && g.power(p) > 0, 'start putting a battery in and it has to wait, and then it is gone');   // a set to change: the death just before left his pack where he fell (2026-12-05)
+    stand(...spot); p.charge = .0014; g.take(); run(1.2); ok(p.hum && g.take().some(e => e.type === 'hum'), 'your light goes flat in its area, alone: it is there'); run(3); ok(p.dead > 0 && !p.hum, 'and three seconds later it has you');
+    stand(...spot); p.charge = .0014; run(.5); g.stow(p, 'cells'); g.change(p); run(4); ok(!p.dead && g.power(p) > 0, 'start putting a battery in and it has to wait, and then it is gone');   // a set to change: the death just before left his pack where he fell (2026-12-05)
     stand(...spot); p.lamp = false; run(4); ok(!p.dead && !p.hum, 'switching your own light off is safe');
-    stand(...spot); p.charge = .002; const c = g.stow(p, 'candle', { left: 1, lit: false }); g.light(p, c.id); g.toggle(p); p.use = null; run(.4); const q = g.join(); Object.assign(q, { level: 1, x: p.x + 3, y: p.y, out: false }); p.use = null; run(4); ok(!p.dead, 'with somebody within 12 m, nothing'); g.players.pop(); }
+    stand(...spot); p.charge = .0014; const c = g.stow(p, 'candle', { left: 1, lit: false }); g.light(p, c.id); g.toggle(p); p.use = null; run(.4); const q = g.join(); Object.assign(q, { level: 1, x: p.x + 3, y: p.y, out: false }); p.use = null; run(4); ok(!p.dead, 'with somebody within 12 m, nothing'); g.players.pop(); }
   // the red one
   // the red one, remade (HORROR-2 2b; the whole of him is in director.test.mjs): he waits for you to be busy
   { stand(...(spot || [0, 0])); for (const w2 of ['cells', 'can']) g.stow(p, w2); M.visitUneasy(p, 'red'); p.lamp = false; g.take(); run(2);
@@ -900,24 +900,24 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   const h = g.stow(p, 'headlamp', { charge: 1 }); ok(g.light(p, h.id) === 'headon' && g.kindOf(p) === 'head' && !c2.lit, 'putting the headlamp on puts the candle out');
   ok(g.reachOf(p) > R.reach && R.head.bright > 1, `the headlamp carries further (${g.reachOf(p)} m) and is brighter`);
   p.up = 0; ok(g.shining(p) && g.lifted(p) === 1, 'and it stays lit with his hands down, side on or crawling');
-  p.lamp = false; p.charge = 1; const was = p.charge; for (let k = 0; k < 430; k++) g.tick(1, {}); ok(h.charge === 0 && p.charge === was, 'a set lasts it seven minutes, the flashlight\'s set untouched while it is switched off');
+  p.lamp = false; p.charge = 1; const was = p.charge; for (let k = 0; k < 610; k++) g.tick(1, {}); ok(h.charge === 0 && p.charge === was, 'a set lasts it ten minutes, the flashlight\'s set untouched while it is switched off');
   ok(g.light(p, h.id) === 'headoff' && g.kindOf(p) === 'torch', 'off his head again, the flashlight is in his hand');
   // going in again
   for (const t of p.bag.filter(t => ['lantern', 'headlamp', 'candle'].includes(t.what))) g.putDown(p, t.id); const m0 = matches(), c0 = cells(); g.goUp(p, 'left'); g.goDown(p, g.entrances[0].id); ok(cells() === c0 && matches() === m0, `going up and in again tops nothing up (${cells()} sets, ${matches()} matches; Ric, 2026-12-06)`);
 }
 /* ---- every beam its own switch, and what the dead carried left where they fell (2026-12-05, Ric: "make it so the
-   flashlights dont drain when clicked off. and they should drain when in the backpack", "make it so the flashlight is an
+   flashlights dont drain when clicked off"; 2026-12-24: "flahslight should turn off if its put in ur pack"; "make it so the flashlight is an
    item so when someone diees they can go loot their stuff and take the flashlight from them") ---- */
 { const g = C.create(map, { calm: true, game: 5 }), p = g.me; g.goDown(p, g.entrances[0].id); p.climb = 0; const tick = s => { for (let k = 0; k < s; k++) g.tick(1, {}); };
   ok(g.toggle(p) === 'off' && !p.lamp, 'the switch puts the flashlight off'); let was = p.charge; tick(60); ok(p.charge === was, 'switched off, it keeps its batteries');
   ok(g.toggle(p) === 'on' && p.lamp, 'and on again'); was = p.charge; tick(30); ok(p.charge < was, 'switched on, it runs them down');
   const c = g.stow(p, 'candle', { left: 1, lit: false }); g.light(p, c.id); was = p.charge; tick(30);
-  ok(g.kindOf(p) === 'candle' && p.lamp && p.charge < was && g.power(p) === 0, 'left on and put away for a candle, it runs down in the pack and gives no light');
-  ok(g.light(p, 'torch') === 'torchback' && g.kindOf(p) === 'torch' && !c.lit && g.power(p) > 0, 'tapped in the pack, it is back in his hand, still on');
+  ok(g.kindOf(p) === 'candle' && p.charge === was && g.power(p) === 0, 'put away for a candle, it is off in the pack: no light, and it keeps its batteries');
+  ok(g.light(p, 'torch') === 'torchback' && g.kindOf(p) === 'torch' && !c.lit && g.power(p) > 0, 'tapped in the pack, it is back in his hand, on as he had it');
   ok(g.light(p, 'torch') === 'off' && !p.lamp, 'tapped in his hand, it is switched');
   const h = g.stow(p, 'headlamp', { charge: 1 }); ok(g.light(p, h.id) === 'headon' && h.on && !p.lamp, 'the headlamp goes on on its own switch, the flashlight left as it was');
   ok(g.toggle(p) === 'off' && !h.on && !p.lamp, 'the switch puts the headlamp off'); was = h.charge; tick(30); ok(h.charge === was, 'off, the headlamp keeps its batteries');
-  g.toggle(p); ok(g.light(p, h.id) === 'headoff' && h.on, 'taken off, it is still switched on'); was = h.charge; tick(30); ok(h.charge < was, 'and runs down in the pack');
+  g.toggle(p); ok(g.light(p, h.id) === 'headoff', 'taken off'); was = h.charge; tick(30); ok(h.charge === was && !h.on, 'the headlamp is off in the pack too');
   // dead on the first floor, he keeps it all (core.js `hurt`; Ric, 2026-12-06: a death by the shafts must not duplicate gear)
   { const f = C.create(map, { calm: true, game: 5 }), r = f.me; f.goDown(r, f.entrances[0].id); r.climb = 0; const n1 = r.bag.length, ids = r.bag.map(t => t.id).join();
     f.hurt(r, 2, 0); ok(r.level === 0 && r.dead > 0 && !r.torchless && r.bag.length === n1 && r.bag.map(t => t.id).join() === ids && !f.items(0, r.x, r.y, 3).length, 'dead on the first floor, he keeps his pack and flashlight, and nothing is left on the floor'); }

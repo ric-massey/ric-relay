@@ -170,7 +170,19 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   },
   drop: id => {
     act("drop", [id], r => {
-      if (r) buttons();
+      if (!r) return;
+      buttons();
+      // a guest hears back a moment later, so the pack is laid out again then; beside a search it is said there
+      if (papers.showing === "pack" || papers.showing === "search") papers.fill();
+      if (papers.showing === "search") papers.tell("You put it down.");
+    });
+  },
+  // into the chest, or whatever he is going through (Ric, 2026-12-24)
+  putIn: id => {
+    act("putIn", [id], r => {
+      if (!r) return;
+      buttons();
+      if (papers.showing === "search") papers.fill();
     });
   },
   /* In a server the page is torn out before the pack is known to have room, so a full pack loses it, and says so. */
