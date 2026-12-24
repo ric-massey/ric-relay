@@ -14,6 +14,8 @@ nobody had linked was a page nobody could find.
   `<head>` except `404.html` and pages that only forward, shows `/arcade` for `/arcade.html` and
   `/chess/` for `/chess/index.html`, and tidies links as they are pointed at. The links in the code
   stay as files so the pages still open from the folder. `.html` comes off only on ricmassey.com.
+  An address written out in full (`og:url`, canonicals, the CS player cards and their copy link,
+  `llms.txt`, the match write-ups) is written without `.html`; `addresses.mjs` checks both.
   Never put a page `x.html` beside a folder `x/` with its own index: `/x` could mean either.
 - **`sitemap.xml` is generated** — `node assets/build-sitemap.mjs`, with `--check`.
   `lastmod` is each file's last commit date, which means **committing the sitemap changes

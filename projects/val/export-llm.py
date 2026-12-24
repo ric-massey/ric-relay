@@ -72,7 +72,7 @@ def match_md(m, D, player):
          f"- **Mode:** {QUEUES.get(m.get('queue'), m.get('queue'))}{' (ranked)' if m.get('ranked') else ''} · {m.get('minutes')} minutes",
          f"- **Player:** {player} (\"Ric\") as **{me.get('agent')}**, rank {me.get('tier')} at the time, started on "
          f"{'attack' if m.get('start_side') == 'ATK' else 'defense'}",
-         f"- **Page:** {SITE}/val.html#match-{m['id']}"]
+         f"- **Page:** {SITE}/val#match-{m['id']}"]
     if m.get("rr"):
         L.append(f"- **Rank rating:** {m['rr'].get('earned'):+} RR → {m['rr'].get('tier')} {m['rr'].get('after')} RR")
     if D:
@@ -193,7 +193,7 @@ def index_md(data, ms):
     d = sum(m["me"]["d"] or 0 for m in ms)
     rank = data.get("rank") or {}
     L = [f"# {player} — VALORANT, every match", "",
-         f"Ric Massey's VALORANT record from {SITE}/val.html, as plain text. Generated "
+         f"Ric Massey's VALORANT record from {SITE}/val, as plain text. Generated "
          f"{datetime.now().strftime('%Y-%m-%d')}. Data comes from Riot's own match details. "
          "Each match links to a full report with every fight and the exact 2D position of every "
          "player at every kill, spike plant and defuse.", "",

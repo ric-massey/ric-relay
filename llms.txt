@@ -11,7 +11,7 @@
 - [Every CS2 match, as plain text](https://ricmassey.com/projects/cs/llm/index.md): career numbers, ranks, every match with a link to its full report
 - Each match report (`/projects/cs/llm/<match id>.md`) has the scoreboard with player names, every round, and — for matches whose demo was saved — every fight: where both players stood (callout and map coordinates), weapon, headshot/wallbang/smoke flags, distance, damage exchanged, shots fired, who was alive, and a 2D snapshot of all ten players at the moment of the kill; plus grenades, flashes, the bomb, the damage log, and every player's money and loadout
 - Raw 2D data per match (positions twice a second for every player, every round, and eight times a second round every kill): linked from each match report (`https://training-log.rmbuster82.workers.dev/cs/replay/<match id>`), schema at the end of the index
-- [The page itself](https://ricmassey.com/cs.html)
+- [The page itself](https://ricmassey.com/cs)
 
 ## VALORANT
 
@@ -19,18 +19,18 @@
 - Each match report (`/projects/val/llm/<match id>.md`) has every round and every fight: killer and victim with exact game coordinates (x, y), the same point on the minimap image (u, v), which way each player was facing, the nearest callout, distance, weapon, who was alive — and the position of all ten players at that moment; plus spike plants and defuses with everyone's positions, damage by body part, and every player's buy
 - Map references (`/projects/val/llm/maps/<map>.md`): every callout on the map with its coordinates and minimap position, and the formula for converting coordinates to the minimap image
 - Raw data per match: `/projects/val/matches/<match id>.js`
-- [The page itself](https://ricmassey.com/val.html)
+- [The page itself](https://ricmassey.com/val)
 
 ## Rooms
 
 - [Home — every room, one after another](https://ricmassey.com/)
-- [Terminal](https://ricmassey.com/terminal.html)
-- [Orrin](https://ricmassey.com/orrin.html): Ric's long-running computer program with memory and goals
-- [Psyche](https://ricmassey.com/psyche.html): mood, diagnostic criteria, psychoactive substances, and the evidence behind them
-- [Climbing](https://ricmassey.com/climbing.html): routes and climbing days
-- [Training](https://ricmassey.com/training.html): runs and the training plan
-- [Exploration](https://ricmassey.com/exploration.html): space, physics, science explainers
-- [Arcade](https://ricmassey.com/arcade.html): fourteen browser games, including Catacombs
+- [Terminal](https://ricmassey.com/terminal)
+- [Orrin](https://ricmassey.com/orrin): Ric's long-running computer program with memory and goals
+- [Psyche](https://ricmassey.com/psyche): mood, diagnostic criteria, psychoactive substances, and the evidence behind them
+- [Climbing](https://ricmassey.com/climbing): routes and climbing days
+- [Training](https://ricmassey.com/training): runs and the training plan
+- [Exploration](https://ricmassey.com/exploration): space, physics, science explainers
+- [Arcade](https://ricmassey.com/arcade): fourteen browser games, including Catacombs
 - [Solitaire](https://ricmassey.com/solitaire/): Draw one. Find your rhythm.
 - [Tic-tac-toe](https://ricmassey.com/tictactoe/): Three in a row, friend or computer.
 - [Chess](https://ricmassey.com/chess/): A quiet match, alone or together.
@@ -40,8 +40,8 @@
 - [Tetris](https://ricmassey.com/tetris/): Seven shapes. One more line.
 - [Checkers](https://ricmassey.com/checkers/): Forced jumps and hard choices.
 - [Snake](https://ricmassey.com/snake/): Eat. Grow. Chase the high score.
-- [Workbench](https://ricmassey.com/workbench.html): side projects
-- [Entertainment](https://ricmassey.com/entertainment.html): films and shows, and what is queued up
-- [CS](https://ricmassey.com/cs.html): Counter-Strike 2, every match
-- [VAL](https://ricmassey.com/val.html): VALORANT, every match and every fight on the minimap
-- [Weather](https://ricmassey.com/weather.html): a forecast for any place the visitor chooses — now, rain timing, hourly, ten days, NWS alerts, radar — or, with no place, every storm warning in the US and SPC's outlook; storm mode inside a warning; single-site radar; model and balloon soundings with CAPE, shear and helicity. Live from public services; nothing about a place is stored on the site
+- [Workbench](https://ricmassey.com/workbench): side projects
+- [Entertainment](https://ricmassey.com/entertainment): films and shows, and what is queued up
+- [CS](https://ricmassey.com/cs): Counter-Strike 2, every match
+- [VAL](https://ricmassey.com/val): VALORANT, every match and every fight on the minimap
+- [Weather](https://ricmassey.com/weather): a forecast for any place the visitor chooses — now, rain timing, hourly, ten days, NWS alerts, radar — or, with no place, every storm warning in the US and SPC's outlook; storm mode inside a warning; single-site radar; model and balloon soundings with CAPE, shear and helicity. Live from public services; nothing about a place is stored on the site

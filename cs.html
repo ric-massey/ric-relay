@@ -2348,7 +2348,8 @@ function boot() {
     // their preview page's address: pasted in Discord it shows their card
     const sh = e.target.closest("[data-pshare]");
     if (sh) {
-      const url = new URL(`projects/cs/p/${sh.dataset.pshare}.html`, location.href.split("#")[0]).href;
+      // (no .html on the real site; a local server only knows the file)
+      const url = new URL(`projects/cs/p/${sh.dataset.pshare}${/(^|\.)ricmassey\.com$/.test(location.hostname) ? "" : ".html"}`, location.href.split("#")[0]).href;
       const said = (t) => { sh.textContent = t; clearTimeout(sh.timer); sh.timer = setTimeout(() => { sh.textContent = "Copy link"; }, 2500); };
       return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => said("Link copied"), () => { prompt("Copy this link:", url); });
     }

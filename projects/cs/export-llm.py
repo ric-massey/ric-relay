@@ -178,7 +178,7 @@ def match_md(m, player):
          f"{ {'T': 'Terrorist', 'CT': 'Counter-Terrorist'}.get(m.get('start_side'), '?') } side",
          f"- **Sources:** {', '.join(m.get('sources', []))} "
          "(demo = parsed from Valve's own recording; gsi = Valve's live game feed; leetify = Leetify's parse)",
-         f"- **Page:** {SITE}/cs.html#match-{m['id']}"]
+         f"- **Page:** {SITE}/cs#match-{m['id']}"]
     if R:
         L.append(f"- **Full 2D data:** {csdata.replay_url(m['id'], SITE)} "
                  "(JSON after the `=`; schema in index.md)")
@@ -432,7 +432,7 @@ def index_md(data, matches, breakdown=""):
     player = data.get("player") or "Ric"
     L = [f"# {player} — Counter-Strike 2, every match",
          "",
-         f"Ric Massey's CS2 record from {SITE}/cs.html, as plain text. Generated "
+         f"Ric Massey's CS2 record from {SITE}/cs, as plain text. Generated "
          f"{datetime.now().strftime('%Y-%m-%d')}. Each match below links to a full report.",
          "",
          "Sources: Valve's match demos (full detail, 2D positions), Valve's live game "

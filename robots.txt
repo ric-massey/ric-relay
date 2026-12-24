@@ -25,8 +25,8 @@ Disallow: /atlas/
 Disallow: /projects/dads-race/
 
 # The forms Ric logs climbs and routes with.
-Disallow: /projects/climbing/add.html
-Disallow: /projects/climbing/add-route.html
+# (A rule covers everything that starts with it: /add, /add.html, /add-route.)
+Disallow: /projects/climbing/add
 
 # NOT disallowed, deliberately: /projects/cs/p/ — one page per CS player.
 # Each already carries <meta name="robots" content="noindex">, which is the

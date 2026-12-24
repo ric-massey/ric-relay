@@ -189,7 +189,7 @@ def page(name, slug, n_games, m, why, base):
     desc = (f"Best round on {map_name(m['map'])}: {why}. Watch it, and every game you played with Ric."
             if why else f"Every game {name} played with Ric.")
     e = html.escape
-    url = f"{base}/projects/cs/p/{slug}.html"
+    url = f"{base}/projects/cs/p/{slug}"
     to = f"../../../cs.html#player/{q}"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

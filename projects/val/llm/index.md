@@ -1,6 +1,6 @@
 # Ric — VALORANT, every match
 
-Ric Massey's VALORANT record from https://ricmassey.com/val.html, as plain text. Generated 2026-10-29. Data comes from Riot's own match details. Each match links to a full report with every fight and the exact 2D position of every player at every kill, spike plant and defuse.
+Ric Massey's VALORANT record from https://ricmassey.com/val, as plain text. Generated 2026-10-29. Data comes from Riot's own match details. Each match links to a full report with every fight and the exact 2D position of every player at every kill, spike plant and defuse.
 
 ## Career
 

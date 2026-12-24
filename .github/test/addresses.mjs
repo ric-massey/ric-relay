@@ -12,7 +12,8 @@
    3. every forwarding page left at an old /projects/<name>/ address points at
       a page that exists, and tells search engines the new address;
    4. sitemap.xml lists the right pages (dates aside) and every page's search tags are current;
-   5. every page loads assets/clean-address.js, which keeps .html out of the address bar. */
+   5. every page loads assets/clean-address.js, which keeps .html out of the address bar;
+   6. no address written out in full ends in .html. */
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -59,14 +60,23 @@ for (const url of new Set([...pages, ...moved])) {
 // 5: no .html in the address bar. Every page that stays open loads
 // assets/clean-address.js in its <head>, and no x.html sits beside an x/ with
 // its own index, where /x could mean either.
-const NOT_OPEN = /^(docs|\.github)\/|\/test\/|^404\.html$|^projects\/dads-race\/(shared|profiles|index)/;
+const NOT_OPEN = /^(docs\/arcade-cabinet|\.github)\/|^404\.html$|^projects\/dads-race\/shared\//;
 for (const f of execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f && !NOT_OPEN.test(f))) {
   checked++;
   if (!f.endsWith('index.html') && existsSync(join(ROOT, f.replace(/\.html$/, ''), 'index.html'))) bad.push(`${f} sits beside a folder of the same name`);
   const html = readFileSync(join(ROOT, f), 'utf8');
   if (/http-equiv="refresh"|<title>Moved<|<script>\s*(const games[^<]*)?location\.replace\(/.test(html)) continue;  // only forwards
   const at = html.indexOf('assets/clean-address.js"></script>');
-  if (at < 0 || at > html.search(/<\/head>|<body/i)) bad.push(`${f} does not load assets/clean-address.js in its <head>`);
+  const body = html.search(/<\/head>|<body/i);  // -1 when both tags are left out
+  if (at < 0 || (body >= 0 && at > body)) bad.push(`${f} does not load assets/clean-address.js in its <head>`);
+}
+
+// 6: nor in an address written out in full: previews, canonicals, the player
+// cards, llms.txt and the match write-ups are read without that script.
+for (const f of execFileSync('git', ['ls-files', '*.html', '*.txt', '*.xml', 'projects/cs/llm/*', 'projects/val/llm/*'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f && !/^(docs|\.github)\/|\/test\//.test(f))) {
+  checked++;
+  const m = readFileSync(join(ROOT, f), 'utf8').match(/https:\/\/ricmassey\.com\/[^\s"'<>)#?]*\.html/);
+  if (m) bad.push(`${f} spells out ${m[0]}`);
 }
 
 // 3: the forwarding pages at the old addresses.
@@ -79,7 +89,7 @@ for (const f of stubs) {
   checked++;
   const target = to && posix.normalize(posix.join(posix.dirname(f), to));
   if (!to || !serve(target + (to.endsWith('/') ? '/' : ''))) bad.push(`${f} forwards to ${to}, which is missing`);
-  else if (canon !== SITE + '/' + target) bad.push(`${f}: canonical ${canon} is not ${SITE}/${target}`);
+  else if (canon !== SITE + '/' + target.replace(/\.html$/, '')) bad.push(`${f}: canonical ${canon} is not ${SITE}/${target.replace(/\.html$/, '')}`);
   if (!/noindex/.test(html)) bad.push(`${f} is a forwarding page without noindex`);
 }
 if (stubs.length < 30) bad.push(`only ${stubs.length} forwarding pages under projects/ — the old addresses lost theirs`);

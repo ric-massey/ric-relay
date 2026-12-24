@@ -134,7 +134,7 @@ The one-tap link still works if typing on a phone is the friction you are trying
 to avoid:
 
 ```
-https://ricmassey.com/training.html?key=THE_TOKEN
+https://ricmassey.com/training?key=THE_TOKEN
 ```
 
 The key is stored in `localStorage` and stripped from the address bar
