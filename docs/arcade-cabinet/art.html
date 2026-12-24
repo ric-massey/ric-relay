@@ -1,5 +1,5 @@
-<!doctype html><style>@font-face{font-family:In;src:url(../fonts/Inter.ttf);font-weight:100 900}@font-face{font-family:Fr;src:url(REPO/catacombs/fonts/UnifrakturMaguntia-Book.ttf)}
-body{margin:0;background:#888}svg{display:block}</style><body><script>
+<!doctype html><style>@font-face{font-family:In;src:url(REPO/assets/gaming/fonts/inter.woff2);font-weight:400 800}@font-face{font-family:Fr;src:url(REPO/catacombs/fonts/UnifrakturMaguntia-Book.ttf)}
+body{margin:0;background:none}svg{display:block}</style><body><script>
 const P='#ff2d8a',K='#0c0d0f',W='#f3f3f1',G='#d3d5d9';
 const rect=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
 const circ=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
@@ -31,8 +31,8 @@ mark:()=>rect(0,0,120,128,G)+`<g transform="translate(60 74)"><path d="M0 -46L46
 // columns run outward from the screen; the first is the one every window shows
 const L=[['chess','catacombs','wordle','offramp','snake'],['tetris','sudoku','mark','solitaire','starfield'],['checkers','minesweeper','farlight','tictactoe','kondrite'],['wordle','offramp','chess','snake','catacombs']];
 const Rr=[['solitaire','starfield','tictactoe','tetris','checkers'],['minesweeper','snake','farlight','sudoku','mark'],['offramp','chess','kondrite','catacombs','wordle'],['tetris','solitaire','minesweeper','starfield','farlight']];
-function side(left){const c=left?L:Rr;return `<svg id="${left?'left':'right'}" width="480" height="640" viewBox="0 0 480 640">${c.map((col,i)=>col.map((k,j)=>`<svg x="${left?360-i*120:i*120}" y="${j*128}" width="120" height="128" viewBox="0 0 120 128">${T[k]()}</svg>`).join('')).join('')}</svg>`}
+function side(left){const c=left?L:Rr;return `<svg id="${left?'left':'right'}" width="480" height="640" viewBox="0 0 480 640">${c.map((col,i)=>col.map((k,j)=>`<svg x="${(left?360-i*120:i*120)+15}" y="${j*128+16}" width="90" height="96" viewBox="0 0 120 128">${T[k]()}</svg>`).join('')).join('')}</svg>`}
 document.body.innerHTML=side(1)+side(0)
 +`<svg id="s1" width="2400" height="108" viewBox="0 0 2400 108">${rect(0,0,2400,108,'#f4f4f2')}<g transform="translate(934 48) scale(.9)"><path d="M0 -29L31 25H-31Z" fill="none" stroke="${K}" stroke-width="6.500" stroke-linejoin="round"/><path d="M0 -4L13 19H-13Z" fill="#7b3cff"/></g><text id="nm" x="980" y="67" font-family="In" font-weight="650" font-size="74" letter-spacing="-3.800" fill="${K}">ricmassey<tspan fill="${P}">.</tspan>com</text></svg>`
-+`<svg id="deck" width="2400" height="300" viewBox="0 0 2400 300">${rect(0,0,2400,300,'#c9cbd0')}${rect(0,268,2400,6,K)}<g fill="${K}"><circle cx="970" cy="140" r="76"/><circle cx="1290" cy="165" r="44"/><circle cx="1385" cy="140" r="44"/><circle cx="1480" cy="150" r="44"/></g></svg>`;
++`<svg id="deck" width="2400" height="300" viewBox="0 0 2400 300">${rect(0,0,2400,300,'#c9cbd0')}${rect(0,268,2400,6,K)}<g fill="${K}"><circle cx="970" cy="140" r="76"/><circle cx="1290" cy="165" r="44"/><circle cx="1385" cy="140" r="44"/><circle cx="1480" cy="150" r="44"/></g>${[['PLAY',1290,256,18],['RANDOM',1385,252,18],['LIGHTS',1480,254,18],['1P',1120,132,16],['2P',1185,132,16]].map(([t,x,y,z])=>`<text transform="translate(${x} ${y}) scale(1 2.7)" text-anchor="middle" font-family="In" font-weight="800" font-size="${z}" letter-spacing=".6" fill="${K}">${t}</text>`).join('')}</svg>`;
 </script>

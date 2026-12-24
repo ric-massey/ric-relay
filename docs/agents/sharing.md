@@ -33,7 +33,7 @@ nobody had linked was a page nobody could find.
   drift between the picture and the tag. It needs Pillow, which nothing else here does, so
   it runs from a throwaway venv and is not in the checks.
 - **The Arcade's card, `assets/og/gaming.jpg`, is a photograph of its page** (2026-12-24), lights on,
-  at 1200×630, not one of `build-og.py`'s. Take it again if the cabinet changes.
+  at 1200×630, not one of `build-og.py`'s. Take it again if the cabinet changes (last: 2026-12-23, curved screen and board sides).
 - Where a piece has real art, that art is the card's background (the Arcade's covers are
   real in-game screenshots — see the rule below). Where it does not, the card is
   typographic: a screenshot of a page that is mostly prose is just small grey text. The

@@ -19,7 +19,7 @@ make the page "more realistic and better looking and less ai looking".
   page, and again after twenty idle seconds, the menu steps through the games by itself;
   with reduced motion it holds still.
 - The cabinet is a 3D scene rendered in Blender, with one camera,
-  cut into pieces that each hold an edge of the window. Nothing on it does anything.
+  cut into pieces that each hold an edge of the window.
 - **The lights flicker on** (Ric, 2026-12-23: "What if we made it so it was like a light
   turns on and it illuminates the surfaces?"; 2026-12-24: "make the lights flicker on
   please. make it feel like your in an arcade"). The scene is rendered once for each
@@ -38,8 +38,26 @@ make the page "more realistic and better looking and less ai looking".
   both layers at full.
 - The screen's own light (`*-glow.webp`, in white) is coloured with the average of the
   picture in the window. The nav is black because a white bar spoiled the dark room.
-- The buttons, stick and bolts still do nothing; only the light changes.
-- The side art gives each of the fourteen games the same square, plus the site's triangle.
+- **The sides are boards, not lit panels** (Ric, 2026-12-23: "the sides shouldnt be iliminated. those are
+  normally boards. look at real arcade cabnets"). They had been glossy tiles that looked backlit. Now they are
+  plywood in thin black paint with the games screen-printed flat on it, matt, with the grain showing. `cut.py`
+  gives them little of the screen's light and the neon's; don't turn that up. Each of the fourteen
+  games has the same square, plus the site's triangle.
+- **The screen is a curved tube behind flat glass** (Ric, same day: "make the screen a bit curved make it look
+  like those screens where they are sitting behind a glass"). One curve is used in three places and has to stay
+  the same in all: `BOW` in `cabinet.py`'s bezel, `hole()` in `cut.py`, and `BOW` in the page's `bend()`. The
+  page moves and tilts each line of words whole, so they stay sharp and a link is where it looks; the
+  picture in the window is really bent, a strip at a time (`show()`). Words that scroll stay straight. `pane.webp`
+  is the glass's dust, hairlines and finger marks. The strip light in it is a CSS gradient that slides with the mouse.
+- **It is a tiny bit used** (Ric: "make it look a tiny bit used"): ink rubbed off the boards, a scuffed panel, dirt round
+  the buttons, one cigarette burn. All of it is drawn by `boards.py`; keep it light.
+- **The buttons press and the stick moves** (Ric: "make it so you can press the buttons and when you move up and
+  down on the page it moves the stick"). This reverses his "only the light changes" of earlier that day. PLAY opens the game you are on,
+  RANDOM picks one, LIGHTS turns the box off and on, 1P and 2P go to the next game for one or for more. The stick
+  leans when you point, scroll, use the wheel or press the arrow keys, not when the menu steps by itself, and it can be
+  dragged. They are extras for a mouse or a finger: every game is still a plain link, so they are hidden from
+  screen readers and the Tab key. A pressed button is `deck-down.webp`, the same buttons rendered held in; the stick is
+  nine renders side by side. LIGHTS changes at most once a second, for the flash limit above.
 - **The window always moves for ten of the fourteen.** Ric's five play their clips, each
   cropped to where its action is (`data-x`, `data-y`, `data-zoom`: Offramp's crash is at
   the foot of its clip). Tic-tac-toe, Chess, Checkers, Tetris and Snake are played live
@@ -59,13 +77,14 @@ make the page "more realistic and better looking and less ai looking".
 
 ## Making the pictures again
 
-In `docs/arcade-cabinet/`, with `WORK` an empty folder, holding `fonts/` (`Inter.ttf`, the variable font from
-Google Fonts) and `art/` (`art.html`, with its Fraktur font path fixed to your checkout; `art-shots.cjs`; and `tunnels.png`: floor 1 cropped to
+In `docs/arcade-cabinet/`, with `WORK` an empty folder, holding `art_b/` (empty) and `art/` (`art.html`, with `REPO` replaced by your checkout's path; `art-shots.cjs`; and `tunnels.png`: floor 1 cropped to
 rows 150-1860 with everything but the pale tunnels made transparent):
 
-1. `node $WORK/art/art-shots.cjs` draws the print art into `art_b/`.
-2. `python cabinet.py nostick 200 24 $WORK/m` and `python cabinet.py stick 200 48 $WORK/st`
-   (`pip install bpy`) render the six lights, about four minutes each on four cores, into
+1. `node $WORK/art/art-shots.cjs` draws the print art into `art_b/`, then `python boards.py $WORK <repo>/assets/gaming/cabinet`
+   prints it on the boards, wears it, and draws the glass.
+2. `python cabinet.py nostick 200 14 $WORK/m`, `python cabinet.py down 200 14 $WORK/dn` (the buttons held in)
+   and `python cabinet.py stick 200 24 $WORK/st` (nine positions; `pip install bpy`, Python 3.11) render the lights on the
+   graphics card if there is one, about a quarter of an hour in all on an M1, into
    `.npy` files of plain light. A draft is `cabinet.py all 60 20 $WORK/d`, 90 seconds;
    `python mix.py $WORK/d $WORK/d` makes an off and an on picture of it to look at.
 3. `python cut.py $WORK <repo>/assets/gaming/cabinet` adds the lights up and cuts the pieces.

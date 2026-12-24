@@ -122,13 +122,24 @@ test('the Arcade’s pictures are all there',()=>{
   for(const f of files)assert(fs.existsSync(path.join(ROOT,f)),`${f} exists`);
 });
 
-/* Ric, 2026-12-23: the cabinet is only the look of the page's edges. It must
-   never take a click or hold a control of its own. */
-test('the cabinet around the Arcade is a drawing, not a control',()=>{
+/* Ric, 2026-12-23: the buttons press and the stick moves, but only as extras. The
+   frame must never take a click anywhere else or hold the only way to a game. */
+test('the cabinet’s stick and buttons are extras over plain links',()=>{
   const arcade=read('gaming.html');
   const frame=arcade.slice(arcade.indexOf('<div class="cabinet" aria-hidden="true">'),arcade.indexOf('<main>'));
-  assert(frame.length>100&&!/<(a|button|input)\b/.test(frame));
+  assert(frame.length>100&&!/<(a|button|input)\b|tabindex/.test(frame),'nothing in the hidden frame can take focus');
   assert(/\.cabinet > \* \{[^}]*pointer-events: none/.test(arcade));
+  assert.deepEqual([...arcade.matchAll(/\.([\w-]+) \{[^}]*pointer-events: auto/g)].map(m=>m[1]),['knob','key'],'only the stick and the buttons can be touched');
+  const does=arcade.slice(arcade.indexOf('var does = {'),arcade.indexOf('function dip('));
+  for(const [,k] of frame.matchAll(/data-do="(\w+)"/g))assert(new RegExp(`\\b${k}:`).test(does),`${k} does something`);
+});
+
+/* Ric, 2026-12-23: "i dont want there to be aton of prose". One short line each,
+   and the words a screen reader hears are the words on the screen. */
+test('every game has one short, matching description',()=>{
+  const rows=[...read('gaming.html').matchAll(/data-who="([^"]+)" data-what="([^"]+)">[^<]+<span class="sr">([^<]+)</g)];
+  assert.equal(rows.length,14);
+  for(const [,who,what,sr] of rows){assert(what.length<=56,what);assert.equal(sr,`. ${what} ${who}.`);}
 });
 
 /* Typing a game's name at the terminal opens it — one word or two. */

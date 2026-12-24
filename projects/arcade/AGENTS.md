@@ -38,9 +38,12 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   to look like im on an arcade cabnet tehn i scroll and select with my mouse like anty
   other page"). It is ricmassey.com as an arcade, not any one game's machine, and since
   2026-12-24 a 3D render in a dark arcade whose lights flicker on. Its frame is fixed
-  pictures with `pointer-events: none`, and the screen is an old game-select menu where
-  every row is a plain link. Only the light changes: don't make the stick, the buttons or
-  a coin slot do anything. **Read `assets/gaming/README.md` before touching it**: the
+  pictures with `pointer-events: none` apart from the stick and buttons, and the screen is an old game-select menu where
+  every row is a plain link. The buttons press and the stick leans as
+  you move through the list (Ric, later that day: "make it so you can press the buttons and when you move up and
+  down on the page it moves the stick"), as extras: no game may need them, and no coin slot. The sides are matt
+  painted boards, never lit panels. **Descriptions in the menu are one short line and must be true of the game**
+  (Ric: "i dont want there to be aton of prose"): change the line when a game's modes change. **Read `assets/gaming/README.md` before touching it**: the
   lights' flash limit, the contrast limit on the reflections, and how to render again.
   The screen's pixel lettering is ours, built by `assets/gaming/build-font.py`; use it at
   whole multiples of 8px.

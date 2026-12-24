@@ -2,7 +2,7 @@
 import bpy, math, sys, random
 from mathutils import Vector
 import os
-S=os.environ['WORK'].rstrip('/')+'/'
+S=os.environ['WORK'].rstrip('/')+'/'; DOWN=.105 if sys.argv[1]=='down' else 0   # how far the buttons are held in
 a=sys.argv[1:]; mode=a[0]; W,H=2400,900; pct=float(a[1]); spp=int(a[2]); out=a[3]; sign='s1'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; D=20.0; REF=0.4          # camera distance; depth that is 1:1 with the layout
@@ -63,7 +63,7 @@ def box(n,lo,hi,m,bev=.02):
     for f in o.data.polygons: f.use_smooth=True
     return o
 black=mat('black',(.012,.012,.013),.42,bump=.25,scale=40,wear=.15)
-plastic=mat("plastic",(.03,.03,.034),.38,bump=.12,scale=90)
+plastic=mat("plastic",(.03,.03,.034),.42,bump=.12,scale=90,wear=.22)
 tmold=mat('tmold',(.85,.022,.16),.3,coat=.3)
 silver=mat('silver',(.50,.51,.54),.36,bump=.3,scale=34,coat=.25)
 steel=mat('steel',(.62,.6,.57),.26,1); chrome=mat('chrome',(.8,.8,.8),.12,1); alu=mat('alu',(.34,.33,.31),.42,1,bump=.06,scale=120)
@@ -72,27 +72,34 @@ dark=mat('dark',(.004,.004,.005),.6)
 L_,R_,T_,B_=600+0,1800,152,774; rim=26
 back=.0
 # art panels either side of the monitor, set back at REF
-# every game is its own moulded tile, 120 x 128 px, set a hair out of true like anything stuck on by hand
-random.seed(11)
+# The sides are boards, not lit panels (Ric, 2026-12-23: "the sides shouldnt be iliminated. those are
+# normally boards"): plywood in thin black paint, the games screen-printed straight onto it, matt all over.
+def board(n):
+    m=bpy.data.materials.new(n); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; b=N.get('Principled BSDF')
+    c=N.new('ShaderNodeTexImage'); c.image=bpy.data.images.load(S+f'art_b/board-{n}.png'); L.new(c.outputs[0],b.inputs['Base Color'])
+    g=N.new('ShaderNodeTexImage'); g.image=bpy.data.images.load(S+'art_b/grain.png'); g.image.colorspace_settings.name='Non-Color'
+    bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.02; L.new(g.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+    b.inputs['Roughness'].default_value=.74; b.inputs['Specular IOR Level'].default_value=.3
+    return m
 for n,x0,x1 in (('left',120,600),('right',1800,2280)):
-    poly('back',[P(x0,790,REF-.09),P(x1,790,REF-.09),P(x1,150,REF-.09),P(x0,150,REF-.09)],dark)
-    m=mat(n,rough=.5,img=S+f'art_b/{n}.png',wear=.12,coat=1,coatr=.06,cbump=.3,bump=.15,scale=55,grime=.85)
-    for i in range(4):
-        for j in range(5):
-            cx,cy=x0+120*i+60,150+128*j+64; hx,hy=.582,.622
-            o=box('tile',(-hx,-.07,-hy),(hx,.07,hy),m,.045); o.modifiers['b'].segments=5; uv=o.data.uv_layers.active.data
-            for l in o.data.loops:
-                v=o.data.vertices[l.vertex_index].co; uv[l.index].uv=((120*i+60+v.x*99)/480,1-(128*j+64-v.z*102)/640)
-            o.location=P(cx,cy,REF-.03); o.rotation_euler=(random.uniform(-.012,.012),random.uniform(-.003,.003),random.uniform(-.012,.012))
+    poly('board',[P(x0,790,REF-.03),P(x1,790,REF-.03),P(x1,150,REF-.03),P(x0,150,REF-.03)],board(n))
 for x0,x1 in ((-400,120),(2280,2800)): poly('fill',[P(x0,790,REF),P(x1,790,REF),P(x1,150,REF),P(x0,150,REF)],black)
 # bezel: moulded surround sloping back to the tube, with rounded corners
-def rr(x0,y0,x1,y1,r,n=14):
+BOW=13
+def rr(x0,y0,x1,y1,r,n=14,bow=0):
     pts=[]
     for cx,cy,s in ((x1-r,y0+r,-90),(x1-r,y1-r,0),(x0+r,y1-r,90),(x0+r,y0+r,180)):
         for i in range(n+1):
             t=math.radians(s+90*i/n); pts.append((cx+r*math.cos(t),cy+r*math.sin(t)))
-    return pts
-rings=[(rr(L_-3,T_-3,R_+3,B_+3,3),REF-.02),(rr(L_-3,T_-3,R_+3,B_+3,3),REF+.05),(rr(L_,T_,R_,B_,3),REF+.08),(rr(L_+4,T_+4,R_-4,B_-4,5),REF+.08),(rr(L_+7,T_+7,R_-7,B_-7,7),REF+.04),(rr(L_+rim-3,T_+rim-3,R_-rim+3,B_-rim+3,20),-.12),(rr(L_+rim,T_+rim,R_-rim,B_-rim,22),-.2),(rr(L_+rim+3,T_+rim+3,R_-rim-3,B_-rim-3,24),-.45)]
+    # fill the straight sides in too, so they can bow, then bow them: a tube's corners sit further in than
+    # the middle of its sides. The bow is spread along the whole side, so the page can stretch the picture.
+    q=[]
+    for i,(x,y) in enumerate(pts):
+        u,v=pts[(i+1)%len(pts)]; m=24 if (i+1)%(n+1)==0 else 1
+        q+=[(x+(u-x)*k/m,y+(v-y)*k/m) for k in range(m)]
+    X,Y=(x0+x1)/2,(y0+y1)/2
+    return [(x-bow*((y-Y)/(y1-Y))**2*(x-X)/(x1-X),y-bow*((x-X)/(x1-X))**2*(y-Y)/(y1-Y)) for x,y in q]
+rings=[(rr(L_-3,T_-3,R_+3,B_+3,3),REF-.02),(rr(L_-3,T_-3,R_+3,B_+3,3),REF+.05),(rr(L_,T_,R_,B_,3),REF+.08),(rr(L_+4,T_+4,R_-4,B_-4,5),REF+.08),(rr(L_+7,T_+7,R_-7,B_-7,7),REF+.04),(rr(L_+rim-3,T_+rim-3,R_-rim+3,B_-rim+3,30,bow=BOW),-.12),(rr(L_+rim,T_+rim,R_-rim,B_-rim,32,bow=BOW),-.2),(rr(L_+rim+3,T_+rim+3,R_-rim-3,B_-rim-3,34,bow=BOW),-.45)]
 vs=[];fs=[]
 for pts,d in rings: vs+= [P(x,y,d) for x,y in pts]
 n=len(rings[0][0])
@@ -104,7 +111,7 @@ for f in me.polygons: f.use_smooth=True
 g=16; vs=[];fs=[]
 for j in range(g+1):
     for i in range(g+1):
-        u=i/g*2-1; v=j/g*2-1; p=P(1200+u*585,463+v*300,-.42); p.y-= .34*(1-(u*u+v*v)/2); vs.append(p)
+        u=i/g*2-1; v=j/g*2-1; p=P(1200+u*585,463+v*300,-.42); p.y-= .62*(1-(u*u+v*v)/2); vs.append(p)
 for j in range(g):
     for i in range(g): k=j*(g+1)+i; fs.append((k,k+1,k+g+2,k+g+1))
 me=bpy.data.meshes.new('tube'); me.from_pydata(vs,[],fs); tube=bpy.data.objects.new('tube',me); sc.collection.objects.link(tube)
@@ -126,7 +133,7 @@ b0,b1=P(0,776,.42),P(0,872,3.3)
 A,Bk=(b1.y,b1.z),(b0.y,b0.z)
 def DK(x,t): # x in px of layout at REF; t 0 back .. 1 front, on the deck surface
     return Vector(((x-W/2)/100,Bk[0]+(A[0]-Bk[0])*t,Bk[1]+(A[1]-Bk[1])*t))
-deck=mat('deck',img=S+'art_b/deck.png',rough=.42,wear=.3,coat=.35,coatr=.22,bump=1.3,scale=26,grime=.93)
+deck=mat('deck',img=S+'art_b/deck-used.png',rough=.44,wear=.12,coat=.35,coatr=.22,bump=1.3,scale=26,grime=.93)
 poly('deck',[DK(0,1),DK(W,1),DK(W,0),DK(0,0)],deck)
 poly('decksideL',[DK(-600,1),DK(0,1),DK(0,0),DK(-600,0)],black); poly('decksideR',[DK(W,1),DK(W+600,1),DK(W+600,0),DK(W,0)],black)
 f=DK(0,1); box('front',(-20,f.y-.02,f.z-3),(20,f.y+.1,f.z-.02),silver)
@@ -158,18 +165,24 @@ def button(x,t,c,r=.33,e=3.6):
     at=DK(x,t); q=r/.33
     lathe([(r*1.02,0),(r*1.02,.045*q)]+arc(r*1.02-.04*q,.05*q,.04*q,0,90)+arc(r*.84+.02*q,.07*q,.02*q,90,180)+[(r*.84,-.06*q)],at,lit('collar',c,r,e*.35 if e else 0,.8),'collar')
     lathe([(r*.835,-.02*q),(r*.79,-.02*q)],at,dark,'gap')
-    lathe([(r*.79,-.06*q),(r*.79,.15*q)]+arc(r*.79-.055*q,.16*q,.055*q,0,90)+[(r*.55,.206*q),(r*.4,.192*q),(r*.25,.181*q),(r*.12,.176*q),(.0001,.175*q)],at,lit('cap',c,r,e),'cap')
+    lathe([(r*.79,-.06*q),(r*.79,.15*q)]+arc(r*.79-.055*q,.16*q,.055*q,0,90)+[(r*.55,.206*q),(r*.4,.192*q),(r*.25,.181*q),(r*.12,.176*q),(.0001,.175*q)],at-nrm*DOWN*q,lit('cap',c,r,e),'cap')
 button(1290,.55,(.86,.03,.22)); button(1385,.466,(.78,.80,.86),e=1.7); button(1480,.5,(.20,.05,.90),e=5)
 button(1120,.2,(.012,.012,.014),.2,0); button(1185,.2,(.012,.012,.014),.2,0)
-# stick: dust washer, shaft leaning a little the way the last player left it, ball worn dull
+# stick: dust washer, shaft leaning a little the way the last player left it, ball worn dull.
+# LEAN is the stick's nine positions, pushed away from you to pulled toward you.
+LEAN=[(4-i)/4*.34 for i in range(9)]
 st=[]
 at=DK(970,.466)
 lathe([(.0001,.035),(.3,.035),(.5,.03),(.55,.022),(.57,.008),(.572,0)],at,mat('washer',(.014,.014,.016),.3,coat=.5))
-lean=(rot.x+.05,.09,0)
-st.append(lathe([(.075,0),(.075,.46)],at,chrome,'shaft',lean)); st.append(lathe([(.15,.02),(.13,.12),(.09,.16),(.076,.17)],at,mat('boot',(.015,.015,.016),.6),'boot',lean))
 from mathutils import Euler
-bpy.ops.mesh.primitive_uv_sphere_add(radius=.255,location=at+Euler(lean).to_matrix()@Vector((0,0,.6)),segments=64,ring_count=32); ball=bpy.context.object
-ball.data.materials.append(mat('ball',(.80,.02,.15),.2,coat=1,coatr=.03)); st.append(ball)
+pole=bpy.data.objects.new('pole',None); sc.collection.objects.link(pole); pole.location=at
+zero=(0,0,0)
+st.append(lathe([(.075,0),(.075,.46)],zero,chrome,'shaft',Euler((1e-6,0,0)))); st.append(lathe([(.15,.02),(.13,.12),(.09,.16),(.076,.17)],zero,mat('boot',(.015,.015,.016),.6),'boot',Euler((1e-6,0,0))))
+bpy.ops.mesh.primitive_uv_sphere_add(radius=.255,location=(0,0,.6),segments=64,ring_count=32); ball=bpy.context.object
+ball.data.materials.append(mat('ball',(.80,.02,.15),.24,coat=1,coatr=.05,cbump=.12)); st.append(ball)
+for o in st: o.parent=pole
+def lean(a): pole.rotation_euler=(rot.x+.05-a,.09,0)
+lean(0)
 for q in ball.data.polygons: q.use_smooth=True
 for x in (640,860,1210,1580,1790): 
     for t in (.09,.93):
@@ -210,24 +223,39 @@ for g,q,C in (('hallp',-1,HP),('hallb',1,HB)):
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; BG=w.node_tree.nodes['Background']; BG.inputs[0].default_value=(.030,.036,.052,1)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); co.location=(0,-D,0); co.rotation_euler=(math.pi/2,0,0); sc.camera=co
 cam.sensor_width=36; cam.lens=36*(D-REF)/(W/100)
-r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=H; r.resolution_percentage=int(pct); sc.cycles.samples=spp; sc.cycles.use_denoising=True; sc.cycles.max_bounces=6
+r=sc.render; r.engine='CYCLES'; r.use_persistent_data=True; r.resolution_x=W; r.resolution_y=H; r.resolution_percentage=int(pct); sc.cycles.samples=spp
+try:   # the graphics card, where there is one
+    c=bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('METAL','OPTIX','CUDA'):
+        try: c.compute_device_type=kind
+        except TypeError: continue
+        c.get_devices(); on=[d for d in c.devices if d.type==kind]
+        for d in c.devices: d.use=d in on
+        if on: sc.cycles.device='GPU'; break
+except Exception as e: print('no GPU:',e)
+sc.cycles.use_denoising=True; sc.cycles.max_bounces=6
 r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'
 if mode=='stick':
     r.film_transparent=True; r.image_settings.color_mode='RGBA'
     for o in sc.objects:
         if o.type=='MESH' and o not in st: o.visible_camera=False
     b=(900,660,1040,890)
-if mode=='deck': b=(0,770,2400,900)
+if mode in('deck','down'): b=(0,770,2400,900)
 if mode=='sign': b=(0,40,2400,153)
-if mode in('stick','sign','deck'):
+if mode in('stick','sign','deck','down'):
     r.use_border=True; r.use_crop_to_border=True; r.border_min_x=b[0]/W; r.border_max_x=b[2]/W; r.border_min_y=1-b[3]/H; r.border_max_y=1-b[1]/H
-if mode in('nostick','deck'):
-    for o in st: o.visible_camera=False
+if mode in('nostick','deck','down'):
+    for o in st: o.visible_camera=o.visible_glossy=False   # nor in the glass: it moves, and its reflection couldn't
 import numpy as np
-for g in (a[4].split(',') if len(a)>4 else ('room','hallp','hallb','lamp','btn','crt')):
-    for q,o in LT: o.hide_render=q!=g
-    for q,v,e in GAIN: v.outputs[0].default_value=e if q==g else 0
-    BG.inputs[1].default_value=.35 if g=='room' else 0
-    r.filepath=f'{out}_{g}.exr'; bpy.ops.render.render(write_still=True)
-    i=bpy.data.images.load(r.filepath); i.colorspace_settings.name='Non-Color'; w_,h_=i.size; px=np.empty(w_*h_*i.channels,'f4'); i.pixels.foreach_get(px)
-    np.save(f'{out}_{g}.npy',px.reshape(h_,w_,i.channels)[::-1].astype('f2')); bpy.data.images.remove(i)
+def passes(out,which):
+    for g in which:
+        for q,o in LT: o.hide_render=q!=g
+        for q,v,e in GAIN: v.outputs[0].default_value=e if q==g else 0
+        BG.inputs[1].default_value=.35 if g=='room' else 0
+        r.filepath=f'{out}_{g}.exr'; bpy.ops.render.render(write_still=True)
+        i=bpy.data.images.load(r.filepath); i.colorspace_settings.name='Non-Color'; w_,h_=i.size; px=np.empty(w_*h_*i.channels,'f4'); i.pixels.foreach_get(px)
+        np.save(f'{out}_{g}.npy',px.reshape(h_,w_,i.channels)[::-1].astype('f2')); bpy.data.images.remove(i)
+ALL=a[4].split(',') if len(a)>4 else ('room','hallp','hallb','lamp','btn','crt')
+if mode=='stick':
+    for n,l in enumerate(LEAN): lean(l); passes(f'{out}{n}',ALL)
+else: passes(out,ALL)
