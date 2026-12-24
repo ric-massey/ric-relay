@@ -418,13 +418,26 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   screens.show('wall');
   ok((el.innerHTML.match(/data-skull=/g) || []).length === 65 && (el.innerHTML.match(/of 13/g) || []).length === 65, 'the skull wall renders all five rows of 13, with a count on every target');
   ok(el.innerHTML.includes('5 rows · 13 skulls in each row') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid), 'the wall states the row length and keeps the carried confession visible');
-  ok(el.innerHTML.includes('cr-numbers') && !/cr-row-num|cr-edge/.test(el.innerHTML), 'the numbers are cut in bones under the skulls, and the rows have none');
+  ok(!/cr-row-num|cr-edge/.test(el.innerHTML), 'the numbers are in the picture, under the skulls, and the rows have none');
   { // a letter with no shape was cut as an E, so the plaque read THE FIRST LETTER OF ER until 2026-12-24
     const small = readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8').split('const SMALL = {')[1].split('};')[0];
     ok([...cr.UNDER.replaceAll(' ', '')].every(c => new RegExp(`\\b${c}: \\[`).test(small)), 'every letter under the plaque has a shape to be cut in'); }
+  { // the press (draw/skull-press.js): the cuts are the picture's, and every way a skull moves ends where it should
+    const pr = {}; for (const f of ['skull-cuts.js', 'skull-press.js']) new Function('self', readFileSync(new URL('../draw/' + f, import.meta.url), 'utf8'))(pr);
+    const { px, skulls } = pr.CatacombsSkullCuts, WAYS = pr.CatacombsSkullPress.WAYS;
+    ok(skulls.length === 65 && skulls.every(([top, jaw, ...run], i) => { const xs = run.filter((v, q) => run[q | 1]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+      return Math.floor(mid / 32) === i % 13 && top + run.length / 2 <= 1217 / px && run.length / 2 > 25 && (!jaw || (jaw > top + 15 && jaw < top + run.length / 2)); }), 'each of the 65 skulls is cut out over its own press, its jaw inside it');
+    const q = { from: .5, jaw: 1, side: 1 };
+    ok(WAYS.wrong(90, q).d === -1 && WAYS.wrong(100, q).jaw > 0 && WAYS.wrong(431, q) === null && WAYS.wrong(431, { ...q, hard: true }) !== null, 'a wrong skull is shoved back out with its jaw clacking, longer the second time, and ends flush');
+    ok(WAYS.right(0, q).d === .5 && WAYS.right(5000, q).d === 1 && [0, 200, 400, 600, 800].every((t, i, a) => !i || WAYS.right(t, q).d >= WAYS.right(a[i - 1], q).d), 'the right one only ever goes further in, and stays'); }
   const page = pageText();
-  const wallImage = readFileSync(new URL('../draw/skull-wall.webp', import.meta.url));
-  ok(page.includes('url("../draw/skull-wall.webp") 0 0 / calc(var(--c) * 6) calc(var(--c) * 7.5) repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 65 transparent skull targets, without separate icon images');
+  const webp = f => readFileSync(new URL('../draw/' + f, import.meta.url)), wallImage = webp('skull-wall-13.webp');
+  ok(page.includes('url("../draw/skull-wall-13.webp") 0 0 / 100% 100% no-repeat') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 65 transparent skull targets, without separate icon images');
+  { // the presses' rows, in 1/32 of a skull, must add up to the picture, or a number would pick another row's skull
+    const rows = [...page.matchAll(/\.cr-wall-fit \.cr-row:nth-of-type\(\d\) \{\s*--h: ([\d.]+)/g)].map(m => +m[1]), at = wallImage.indexOf('VP8 ');
+    const wide = wallImage.readUInt16LE(at + 14) & 0x3fff, high = wallImage.readUInt16LE(at + 16) & 0x3fff;
+    ok(rows.length === 4 && Math.abs((rows.reduce((a, b) => a + b, 52) / 32) / 13 - high / wide) < 0.001, 'the five rows of presses are exactly as tall as the picture'); }
+  ok(webp('skull-wall.webp').subarray(8, 12).toString() === 'WEBP' && page.includes('url("../draw/skull-wall.webp") 0 0 / calc(var(--c) * 6) calc(var(--c) * 7.5) repeat-x'), 'the bone wall by the crypt keeps the plain art');
   { // a save from when a row was 24 long, its answer past the thirteenth: still solvable
     const old = JSON.parse(w.save()); old.crown.wall.open = false; Object.assign(old.crown.a, { count: 24, countSaid: 'by the two dozen', col: 23 });
     const v = C.create(map, { game: w.game }); v.load(JSON.stringify(old)); const b = v.crown.state.a;

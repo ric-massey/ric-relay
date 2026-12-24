@@ -305,9 +305,15 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Keep the original Innocents E interaction** (target, range, close-up, **E: look at the wall**);
   don't relabel it or change its reach. The wall has two torches and no rubbish; its slot is searched
   in front of the wall's art, never a chest.
-- **The skull wall is one continuous wall of skulls** (`draw/skull-wall.webp`); never separate icons.
+- **The skull wall is one continuous wall of skulls**; never separate icons.
   **13 to a row, all on the screen at once: shrink it, never scroll it** (Ric, 2026-12-24; `ACROSS`, `--c`).
-  Each skull's number is cut under it in real human long bones (`BODY`), coloured and lit as the skulls are, part of the wall; no row numbers (same day).
+  The wall is one picture, `draw/skull-wall-13.webp`, baked by `tools/bake-skull-wall.py`: its numbers are on photographed
+  human bones made into the skulls' pixels (same day, Ric: "still arent as realistic as the skulls", "Find bone photos").
+  **No two skulls alike, and it is packed**: skulls stand on the bones, no neat rows of copies (Ric: "it should all fit together").
+  Never draw the bones in code again; no row numbers. The rows' `--h` in page.css follow the picture. The crypt keeps `skull-wall.webp`.
+  **A pressed skull moves itself, never a box or a tint** (`draw/skull-press.js`; same day, Ric: "a good animation when you press
+  it"): in at once, then home or back out with its jaw clacking and the rattle through the rest. `draw/skull-cuts.js` comes from
+  the same bake as the picture; ship both together.
   Three wrong in a row raises three wall dead (`wall.wrong`); no lockout.
 - **The plaque:** no lock; first two wrong letters say "Incorrect." and nothing happens, the third brings the buried man (2026-12-06) (`plaque.wrong`). Stones
   drawn in pixels, never a letter on a joint (`rubble`). The answer is the first initial of the man printed with **Jr.** (Ric, 2026-12-08; the plaque reads THE FIRST LETTER OF JR; it was II and THE 2ND), never D, and every

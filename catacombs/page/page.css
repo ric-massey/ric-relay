@@ -4181,32 +4181,38 @@ body:has(#multi:not([hidden])) .relay-return {
   place-items: center;
 }
 .cr-wall-fit .cr-bones {
-  --c: min(72px, 100cqw / 13, 100cqh / 7.5);
+  --c: min(72px, 100cqw / 13, 100cqh / 8.46);
+  background: #1c1810 url("../draw/skull-wall-13.webp") 0 0 / 100% 100% no-repeat;
+  image-rendering: auto; /* it is only ever shrunk, and dropping pixels to do it broke the numbers up */
   position: relative;
 }
-/* the bones the skulls' numbers are cut in (draw/crown.js `numbered`), in the bone art's own pixels: one is c / 32 */
-.cr-numbers {
+.cr-wall-fit .cr-bones.shake {
+  animation-delay: 0.24s; /* when the skull comes back out and the rattle is heard */
+}
+/* the skulls that are moving, over the picture they are lifted from (draw/skull-press.js) */
+.cr-press {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-/* the art's rows are not evenly spaced: each row's presses end just under its own numbers, so a number is always its skull's */
+/* the picture's rows are not evenly spaced: each row's presses end just under its own numbers, so a number is always its
+   skull's. The heights are in the bone art's own pixels, one of them c / 32, and add up to the picture's 270.44 */
 .cr-wall-fit .cr-row {
-  height: calc(var(--c) / 32 * var(--h, 46));
+  height: calc(var(--c) / 32 * var(--h, 52));
 }
 .cr-wall-fit .cr-row:nth-of-type(1) {
-  --h: 60;
+  --h: 64;
 }
-.cr-wall-fit .cr-row:nth-of-type(3) {
-  --h: 44;
+.cr-wall-fit .cr-row:nth-of-type(2) {
+  --h: 53;
 }
 .cr-wall-fit .cr-row:nth-of-type(4) {
-  --h: 45;
+  --h: 51;
 }
 .cr-wall-fit .cr-row:nth-of-type(5) {
-  --h: 45;
+  --h: 50.44;
 }
 .cr-wall-fit .cr-skull {
   height: 100%;
@@ -4286,6 +4292,9 @@ body:has(#multi:not([hidden])) .relay-return {
   background: #0009;
   box-shadow: inset 0 0 16px #000;
   transition: background 0.4s;
+}
+.cr-bones.live .cr-skull.in::before {
+  display: none; /* it has really gone in */
 }
 .cr.wall > .cr-in > .cr-note {
   margin: 12px 0;

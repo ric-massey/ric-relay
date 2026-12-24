@@ -45,7 +45,7 @@
   }
 
   /* Ric, 2026-12-03: "I want it to actually look like a wall of skulls." One continuous, front-facing ossuary,
-     built-in imagegen artwork in skull-wall.webp: six skulls across and five down, repeated sideways for a row of 13.
+     skull-wall-13.webp: skull-wall.webp's skulls, 13 by 5, with photographed human bones between their rows.
      Transparent hit areas follow those exact cells. There are no separate icon pictures or button backgrounds. */
 
   function Screens(el, H) {
@@ -55,7 +55,8 @@
       onGo = null,
       drag = null,
       closeAs = null,
-      readers = [];
+      readers = [],
+      pressing = null; // the skull wall's moving skulls (skull-press.js)
     const paperNames = {
       letter: "Garnier's letter",
       confession: "The confession",
@@ -103,7 +104,8 @@
       }
       if (d.skull) {
         const [r, c] = d.skull.split(",").map(Number);
-        return H.act("skull", [r, c], res => skullSaid(res, b));
+        if (pressing && !pressing.press(r, c)) return; // still moving
+        return H.act("skull", [r, c], res => skullSaid(res, b, r, c));
       }
       if (d.press != null) return H.act("press", [+d.press], res => pressSaid(res, b));
       if (d.gap != null) return H.act("setskull", [], res => gapSaid(res, b));
@@ -343,179 +345,9 @@
       h ^= h >>> 13;
       return (h % 1000) / 1000;
     };
-    /* Each skull's number is cut under its jaw in the long bones laid there, more of the wall's own bones and never a label
-       over it, and the rows carry none (Ric, 2026-12-24: "the numbers should be under the skulls and look like they
-       should be there", "the left row numbers shouldnt be there"). */
-    // four by six, the largest that leaves some bone round it
-    const DIGITS = [
-      [".##.", "#..#", "#..#", "#..#", "#..#", ".##."],
-      [".#.", "##.", ".#.", ".#.", ".#.", "###"],
-      [".##.", "#..#", "...#", "..#.", ".#..", "####"],
-      ["###.", "...#", ".##.", "...#", "...#", "###."],
-      ["#..#", "#..#", "#..#", "####", "...#", "...#"],
-      ["####", "#...", "###.", "...#", "...#", "###."],
-      [".##.", "#...", "###.", "#..#", "#..#", ".##."],
-      ["####", "...#", "..#.", "..#.", ".#..", ".#.."],
-      [".##.", "#..#", ".##.", "#..#", "#..#", ".##."],
-      [".##.", "#..#", "#..#", ".###", "...#", ".##."]
-    ];
-    // in the bone art's own pixels: its 864 by 1080 are 192 by 240 here. `JAWS` is the middle of each skull across, and
-    // `UNDERS` the middle of the bones under each row; page.css ends each row's presses below its bones
-    const TW = 13 * 32,
-      TH = 240,
-      JAWS = [17, 49, 81, 113, 144, 176],
-      UNDERS = [54, 100, 144, 189, 234];
-    const grain = (i, j) => {
-      const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    // the skulls' own tones, dark to light, taken off the art: big flat patches of a few colours
-    const BONE = [
-      [20, 14, 8],
-      [76, 58, 36],
-      [130, 103, 63],
-      [161, 133, 86],
-      [193, 165, 110],
-      [230, 207, 151]
-    ];
-    /* Bones of a human body, lying on their sides (Ric, 2026-12-24: "they need to look like real bones that would be in a
-       human body", "it doesnt have to be one bone per skull"). A skull here is 28 wide, so they are near life size: a
-       thigh or a shin bone is three skulls long, an upper arm two. Each is round lumps and tapering lengths, [x, y, r] and
-       [x, y, r, x2, y2, r2], x along it from 0 to L and y across it, that `numbered` runs together and lights. */
-    const BODY = {
-      // the thigh bone: its ball on a slanting neck, the big lump the hip turns on, and the two knuckles of the knee
-      femur: L => [
-        [4.2, -4.2, 4.3],
-        [5, -3.4, 2.9, 11, 0.6, 3.6],
-        [8, 2.6, 4.2],
-        [8, 2, 4.2, 20, 0, 3.9],
-        [15.5, -3, 1.9],
-        [18, 0, 3.9, L * 0.55, 0, 3.6],
-        [L * 0.55, 0, 3.6, L - 20, 0, 4],
-        [L - 20, 0, 4, L - 7, 0, 5.4],
-        [L - 4.6, -3.4, 4.5],
-        [L - 4.2, 3.5, 4.2]
-      ],
-      // the shin bone: broad and flat-topped at the knee, slim, then the ankle with its knob
-      tibia: L => [
-        [3.6, -4, 3.5],
-        [3.6, 3.8, 3.5],
-        [5, 0, 5.4, 20, 0.3, 4],
-        [11, -3.2, 2],
-        [18, 0.3, 4.2, L - 18, 0, 3.6],
-        [L - 18, 0, 3.6, L - 4.4, 0, 4.4],
-        [L - 2.8, 3.4, 2.6]
-      ],
-      // the upper arm: a round head to one side, and the elbow spread wide and flat
-      humerus: L => [
-        [5.6, -1.8, 5.5],
-        [6.6, 3, 3.4],
-        [8, 0, 5, 19, 0, 3.8],
-        [16, 0, 3.8, L - 14, 0, 3.7],
-        [L - 14, 0, 3.7, L - 6, 0, 4.6],
-        [L - 6.4, -4.6, 2.5],
-        [L - 6, 4.4, 2.3],
-        [L - 3.2, -1.9, 3.1],
-        [L - 3, 2.2, 2.9]
-      ]
-    };
-    // where each row's bones meet, in skulls from the left; the ones past an edge run on out of sight
-    const MEET = [
-      [0, 3, 5, 8, 11, 14],
-      [-1, 2, 4, 7, 10, 13],
-      [-2, 1, 4, 6, 9, 12, 15],
-      [0, 2, 5, 8, 10, 13],
-      [-1, 1, 4, 7, 9, 12, 14]
-    ];
-    function numbered(cv) {
-      const x = cv && cv.getContext && cv.getContext("2d");
-      if (!x) return;
-      const jaw = k => JAWS[k % 6] + 192 * Math.floor(k / 6);
-      MEET.forEach((meet, r) => {
-        for (let n = 0; n + 1 < meet.length; n++) {
-          const die = q => grain(n * 7 + q, r * 13 + q * 3),
-            x0 = 32 * meet[n] + 1 + die(1) * 2,
-            x1 = 32 * meet[n + 1] - 1 - die(2) * 2,
-            L = x1 - x0,
-            kind = meet[n + 1] - meet[n] < 3 ? "humerus" : (n + r) % 2 ? "tibia" : "femur",
-            back = die(3) > 0.5, // which way round it lies
-            over = die(4) > 0.5 ? -1 : 1, // and which side is up
-            parts = BODY[kind](L),
-            tilt = (die(5) - 0.5) * 3.6,
-            bow = (kind === "femur" ? 3.4 : kind === "tibia" ? 2.2 : 1.4) * (die(6) > 0.5 ? 1 : -1),
-            // the line down the middle of the bone
-            spine = i => UNDERS[r] + 0.4 + tilt * (i / L - 0.5) + bow * (0.5 - (2 * (i / L) - 1) ** 2),
-            seen = new Map(),
-            // how far the bone stands out at a pixel: its parts run smoothly together
-            high = (i, j) => {
-              const key = i * 1000 + j;
-              if (seen.has(key)) return seen.get(key);
-              const u = i + 0.5 - x0,
-                px = back ? L - u : u,
-                py = (j + 0.5 - spine(u)) * over;
-              let sum = 0;
-              for (const [ax, ay, ar, bx, by, br] of parts) {
-                let cx = ax,
-                  cy = ay,
-                  cr = ar;
-                if (br) {
-                  const t = Math.max(
-                    0,
-                    Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))
-                  );
-                  cx += (bx - ax) * t;
-                  cy += (by - ay) * t;
-                  cr += (br - ar) * t;
-                }
-                const d = cr * cr - (px - cx) ** 2 - (py - cy) ** 2;
-                if (d > 0) sum += d ** 2;
-              }
-              const h = Math.sqrt(Math.sqrt(sum));
-              seen.set(key, h);
-              return h;
-            },
-            tone = (i, j) => {
-              const h = high(i, j);
-              if (!h) return 0;
-              const gx = high(i + 1, j) - high(i - 1, j),
-                gy = high(i, j + 1) - high(i, j - 1),
-                // lit from above and a little to the left, as the skulls are
-                lit = (0.3 * gx + 0.72 * gy + 1.15) / Math.hypot(gx, gy, 2),
-                // worn in patches with ragged edges, as the shine on the skulls' brows is
-                step = (i + ((j * 5) % 7) + r * 11) / 9,
-                a = grain(Math.floor(step), r * 9 + n),
-                c = grain(Math.floor(step) + 1, r * 9 + n),
-                v = lit + (a + (c - a) * (step - Math.floor(step)) - 0.62) * 0.55;
-              return v > 0.78 ? 5 : v > 0.42 ? 4 : v > 0.2 ? 3 : v > -0.05 ? 2 : 1;
-            };
-          // the numbers of the skulls it lies under, each digit following the bone
-          const ink = new Set();
-          for (let k = Math.max(0, meet[n]); k < Math.min(13, meet[n + 1]); k++) {
-            const g = [...String(k + 1)].map(d => DIGITS[+d]);
-            let at = jaw(k) - (g.reduce((w, d) => w + d[0].length + 1, -1) >> 1);
-            for (const d of g) {
-              const top = Math.round(spine(at + d[0].length / 2 - x0)) - 3;
-              d.forEach((row, j) => [...row].forEach((v, i) => v === "#" && ink.add(`${at + i},${top + j}`)));
-              at += d[0].length + 1;
-            }
-          }
-          for (let j = UNDERS[r] - 12; j <= UNDERS[r] + 12; j++)
-            for (let i = Math.max(0, Math.floor(x0) - 2); i <= Math.min(TW, x1 + 2); i++) {
-              let t = tone(i, j);
-              // the dark round it, so it lies in front of the bones behind
-              if (!t && !(high(i - 1, j) || high(i + 1, j) || high(i, j - 1) || high(i, j + 1))) continue;
-              // rubbed pale round a number, so none is lost in the shadow under a bone or at a joint
-              if (ink.has(`${i},${j}`)) t = 0;
-              else if (t && [-1, 0, 1].some(a => [-1, 0, 1].some(c => ink.has(`${i + a},${j + c}`))))
-                t = Math.max(4, t);
-              x.fillStyle = `rgb(${BONE[t].join()})`;
-              x.fillRect(i, j, 1, 1);
-            }
-        }
-      });
-    }
     /* Puzzle 1, at eye level: 13 skulls to a row, all of them on the screen at once and nothing to scroll (Ric,
        2026-12-24: "you shouldnt have to scroll shrimnk it if needed"); page.css sizes them to the room there is.
+       Each skull's number is inked on the human bones under it, and that is all one picture (tools/bake-skull-wall.py).
        The confession is copied here only when carried. */
     function wall() {
       const n = C().ACROSS;
@@ -531,10 +363,10 @@
         : "";
       frame(
         "wall",
-        `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS <br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · ${n} skulls in each row · Count from the left</p>${clue}</div><div class="cr-wall-fit"><div class="cr-bones"><canvas class="cr-numbers" width="${TW}" height="${TH}" aria-hidden="true"></canvas>${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`,
+        `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS <br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · ${n} skulls in each row · Count from the left</p>${clue}</div><div class="cr-wall-fit"><div class="cr-bones">${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`,
         "Step back"
       );
-      numbered(el.querySelector(".cr-numbers"));
+      pressing = root.CatacombsSkullPress ? root.CatacombsSkullPress(el.querySelector(".cr-bones")) : null;
     }
     /* The bone wall across the way into the crypt, close (Ric, 2026-12-04: "its a picture of the wall just like the
        other skeliton wall and it has a head missing. so you click the empty spot to place the head"): the same ossuary
@@ -575,26 +407,33 @@
       }
       if (H.sound) H.sound("rattle");
     }
-    function skullSaid(r, b) {
+    function skullSaid(r, b, row, col) {
       if (r === "scare") {
         away();
         return;
       }
       const n = el.querySelector(".cr-note");
       if (!n || open !== "wall") return;
+      const harder = r === "wrong" && C().state.wall.wrong === 2;
+      if (pressing) pressing.answer(row, col, r === "right" || r === "wrong" ? r : null, harder);
       if (r === "right") {
         b.classList.add("in");
-        if (H.sound) H.sound("rattle");
+        if (H.sound) {
+          H.sound("skull-tap");
+          H.sound("bones-rattle");
+        }
         n.textContent = "The skull sinks in with a dry click. A stone slides out below the rows.";
         setTimeout(() => open === "wall" && show("niche"), 1600);
       } else if (r === "wrong") {
-        el.querySelector(".cr-bones").classList.remove("shake");
-        void el.offsetWidth;
-        el.querySelector(".cr-bones").classList.add("shake");
-        n.textContent =
-          C().state.wall.wrong === 2
-            ? "The bones rattle harder. Something shifts behind them."
-            : "The bones rattle. Nothing opens.";
+        // the rattle runs through the skulls themselves; the whole wall only jumps for the second one
+        if (harder || !pressing) {
+          el.querySelector(".cr-bones").classList.remove("shake");
+          void el.offsetWidth;
+          el.querySelector(".cr-bones").classList.add("shake");
+        }
+        n.textContent = harder
+          ? "The bones rattle harder. Something shifts behind them."
+          : "The bones rattle. Nothing opens.";
       } else if (r === "open") show("niche");
     }
     /* The niche uses the normal searchable-container screen, beside the player's pack. */

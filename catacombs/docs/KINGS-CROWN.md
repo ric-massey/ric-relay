@@ -219,7 +219,7 @@ surveyed sheet. Place them on plate 18 when built.)
 
 #### Puzzle 1: the skull wall (medium)
 
-The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **13 skulls in each row**, numbers every skull from the left. The whole wall fits the screen with nothing to scroll, the skulls shrinking on a phone (Ric, 2026-12-24). The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.webp`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Each skull's number is cut under it in the human thigh, shin and upper-arm bones laid there, each running under two or three skulls, always showing, and the rows carry none (Ric, 2026-12-24).
+The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **13 skulls in each row**, numbers every skull from the left. The whole wall fits the screen with nothing to scroll, the skulls shrinking on a phone (Ric, 2026-12-24). The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall-13.webp`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Each skull's number is cut under it on the human bones laid there, made from photographs of real ones, each running under about three skulls, always showing, and the rows carry none (Ric, 2026-12-24).
 
 **E restored 2026-12-04:** keep the original **E: look at the wall** prompt, target, range and skull close-up. The prompt remains the same after solving the skulls; only the solved wall opens the requested searchable contents. Ric: "i just want the e prompt back to what it was".
 
@@ -233,7 +233,7 @@ Pack text:
 - **Map piece 1** · *A scrap of old paper. A few tunnels in brown ink, and one line in red. A cross in the corner.*
 - **Jacques's note** opens directly on its cipher symbols and writing spaces, without the former descriptive sentence.
 
-**Changed 2026-12-04:** the niche no longer supplies a carved cipher key or automatically opens a blank sketchbook page. This supersedes the 2026-12-03 hand-copying flow: the player already carries the printed key on the second page and may still take out the sketchbook beside it from the pack. The wall remains detailed, front-facing ossuary artwork (`draw/skull-wall.webp`), six skulls by five repeated four times under the puzzle's transparent targets.
+**Changed 2026-12-04:** the niche no longer supplies a carved cipher key or automatically opens a blank sketchbook page. This supersedes the 2026-12-03 hand-copying flow: the player already carries the printed key on the second page and may still take out the sketchbook beside it from the pack. The wall remains detailed, front-facing ossuary artwork (`draw/skull-wall-13.webp`), six skulls by five repeated four times under the puzzle's transparent targets.
 
 **The confession gains a line:**
 
