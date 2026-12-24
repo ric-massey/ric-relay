@@ -18,11 +18,11 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   screen's flashlight searching across the map, with the title controls out of frame.
   Guide the light along an uneven, looping path with a few slow turns and reversals
   so it looks like someone searching with a flashlight (Ric, 2026-12-07).
-- **Game clips.** Each original game has a looping `assets/games/<game>.webm`. KONDRITE
-  autoplays when in view, muted (since 2026-12-23 from `assets/frontdoor/kondrite.mp4`, because
-  the older clip in `assets/games/` runs on into the game's menu), and the other originals play on hover or focus. All fall
-  back to the `.jpg` poster under `prefers-reduced-motion` (small inline script at the foot
-  of `gaming.html`). These clips were recorded **in the browser**
+- **Game clips.** Each original game has a looping `assets/games/<game>.webm` and `.mp4`.
+  The Arcade's one window draws the `.mp4` of the game you are on into a small canvas, or
+  its `.jpg` under `prefers-reduced-motion`; five classics are played live there instead.
+  Kondrite's is `assets/gaming/kondrite.mp4` (since 2026-12-24: its Survival mode, because
+  the older clip in `assets/games/` runs on into the game's menu). These clips were recorded **in the browser**
   by driving the game over CDP (as above), then `canvas.captureStream(30)` →
   `MediaRecorder('video/webm')`, collecting the blob and pulling it out as base64 (chunk it
   — a multi-MB `returnByValue` comes back `undefined`). The `.jpg` poster for each is a

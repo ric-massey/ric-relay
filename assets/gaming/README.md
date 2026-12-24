@@ -1,8 +1,10 @@
-# Mockup: the Arcade as a rendered cabinet
+# The Arcade's cabinet
 
-A proposal for `gaming.html`, which this does not change (Ric, 2026-12-23: he asked how
-to make the page "more realistic and better looking and less ai looking", then "Yep do
-it" to a mockup). Open `index.html` from a server at the repo's root.
+`gaming.html` is the page; this folder holds its pictures (`cabinet/`), its type
+(`fonts/`) and Kondrite's clip. The tools that made them are in `docs/arcade-cabinet/`,
+out of the sitemap and the terminal's search, which list every page under `assets/`. It went live on
+2026-12-24 (Ric: "Yes, replace the live Arcade page with this one"). He had asked how to
+make the page "more realistic and better looking and less ai looking".
 
 - **It is ricmassey.com as an arcade.** The first version printed Kondrite's ships all
   over the box, and Ric turned it down: "I have so many other games it should be like
@@ -46,18 +48,18 @@ it" to a mockup). Open `index.html` from a server at the repo's root.
 - **Choosing**: a mouse points, the up and down keys move and Enter opens, and a phone,
   which can't point, chooses by scrolling. `#tetris` on the address starts on Tetris.
 - The box is `position: fixed` as well as its parts, or the sitewide visual modes in
-  `effects.js` (which put a transform on it) collapse it. The live page has that bug.
+  `effects.js` (which put a transform on it) collapse it.
 - The scan lines cover the picture only, because across the words they cost contrast.
-- Catacombs is first (Ric, 2026-12-23: "Catacombs goes first"). The live page and
-  `pages.test.cjs` still put Kondrite first, so both change if this goes live.
-- `img/kondrite.mp4` is Kondrite's own Survival mode from a late wave, all five ships
+- Catacombs is first (Ric, 2026-12-23: "Catacombs goes first").
+  `projects/arcade/test/pages.test.cjs` holds the order.
+- `kondrite.mp4` is Kondrite's own Survival mode from a late wave, all five ships
   flown by the game's bots, HUD hidden, recorded frame by frame on a made-up clock.
-- The type on the screen is the site's own pixel font, `assets/gaming/fonts/cabinet.woff2`,
-  so its sizes stay multiples of 8. The nav is Inter (`img/OFL-inter.txt`).
+- The type on the screen is the site's own pixel font, `fonts/cabinet.woff2`,
+  so its sizes stay multiples of 8. The nav is Inter (`fonts/OFL-inter.txt`).
 
 ## Making the pictures again
 
-With `WORK` an empty folder, holding `fonts/` (`Inter.ttf`, the variable font from
+In `docs/arcade-cabinet/`, with `WORK` an empty folder, holding `fonts/` (`Inter.ttf`, the variable font from
 Google Fonts) and `art/` (`art.html`, with its Fraktur font path fixed to your checkout; `art-shots.cjs`; and `tunnels.png`: floor 1 cropped to
 rows 150-1860 with everything but the pale tunnels made transparent):
 
@@ -66,6 +68,6 @@ rows 150-1860 with everything but the pale tunnels made transparent):
    (`pip install bpy`) render the six lights, about four minutes each on four cores, into
    `.npy` files of plain light. A draft is `cabinet.py all 60 20 $WORK/d`, 90 seconds;
    `python mix.py $WORK/d $WORK/d` makes an off and an on picture of it to look at.
-3. `python cut.py $WORK docs/mockups/arcade/img` adds the lights up and cuts the pieces.
+3. `python cut.py $WORK <repo>/assets/gaming/cabinet` adds the lights up and cuts the pieces.
 4. `WV=9 node record-kondrite.cjs 5 4 <folder> 300 1`, with the site on :8912, then ffmpeg. The clip
    starts at frame 186 and wraps round, so the loop has one cut in it.

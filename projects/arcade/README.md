@@ -67,8 +67,8 @@ The improvement list this pass came from, with what is left, is `TODO.md`.
 ## Where they sit
 
 Ric, 2026-11-14: "I want those games but I want it in arcade. Next to the games that
-I have made." In `gaming.html`, KONDRITE leads. Catacombs, Starfield, FARLIGHT
-and Interstate 40 follow, then the nine classics. `test/pages.test.cjs` holds the order.
+I have made." In `gaming.html`, Catacombs leads (Ric, 2026-12-23: "Catacombs goes
+first"). Offramp, Starfield, Kondrite and Farlight follow, then the nine classics. `test/pages.test.cjs` holds the order.
 On 2026-12-07 Ric made the Arcade the home-page door to all fourteen games.
 
 From the terminal, typing a game's name opens it — `chess`, `tic tac toe`,

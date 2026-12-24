@@ -101,16 +101,25 @@ test('all front-door game previews use the real engines without loading game pag
   for(const id of ids){const state={r:()=>.42};context.window.ArcadePreview.draw(id,ctx,440,380,0,state);context.window.ArcadePreview.draw(id,ctx,440,380,5,state);assert(state.game,`${id} draws a real game state`);}
 });
 
-/* Ric's games lead the Arcade, followed by the nine classics. */
+/* Ric's games lead the Arcade's menu, Catacombs first (Ric, 2026-12-23: "Catacombs
+   goes first"), and the nine classics follow. */
 test('the nine sit after Ric’s own games, in the Arcade’s own design',()=>{
   const arcade=read('gaming.html');
-  const at=s=>{const i=arcade.indexOf(s);assert(i>0,`${s} is on the Arcade`);return i;};
-  const featured=at('<section class="lead"'), originals=at('<section class="mine"'), shelf=at('<div class="shelf">');
-  const gamesIn=html=>Array.from(html.matchAll(/href="([\w-]+)\/index\.html"/g), match=>match[1]);
-  assert.deepEqual(gamesIn(arcade.slice(featured,originals)),['kondrite']);
-  assert.deepEqual(gamesIn(arcade.slice(originals,shelf)),['catacombs','starfield','farlight','offramp']);
-  assert.deepEqual(gamesIn(arcade.slice(shelf)),ids);
-  assert(arcade.includes('id="catacombs"'),'gaming.html#catacombs still lands on Catacombs');
+  const menu=arcade.slice(arcade.indexOf('<div class="menu">'),arcade.indexOf('</ul>'));
+  const mine=['catacombs','offramp','starfield','kondrite','farlight'];
+  const rows=[...menu.matchAll(/<a id="([\w-]+)" href="([\w-]+)\/index\.html"/g)];
+  assert.deepEqual(rows.map(m=>m[2]),[...mine,...ids]);
+  for(const m of rows)assert.equal(m[1],m[2],`gaming.html#${m[2]} lands on its row`);
+  assert(arcade.includes(`<span>${rows.length} games</span>`),'the count at the foot is right');
+});
+
+/* Every picture, clip and script the page asks for is in the repo. */
+test('the Arcade’s pictures are all there',()=>{
+  const arcade=read('gaming.html');
+  const files=new Set([...arcade.matchAll(/(?:url\(|src="|data-img="|data-clip="|href=")((?:assets|projects)\/[^")#]+)/g)].map(m=>m[1]));
+  for(const m of arcade.match(/Promise\.all\(\[([^\]]+)\]/)[1].matchAll(/'([\w-]+)'/g))files.add(`assets/gaming/cabinet/${m[1]}.webp`);
+  assert(files.size>40);
+  for(const f of files)assert(fs.existsSync(path.join(ROOT,f)),`${f} exists`);
 });
 
 /* Ric, 2026-12-23: the cabinet is only the look of the page's edges. It must

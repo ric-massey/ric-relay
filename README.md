@@ -35,7 +35,7 @@ Project, training looks like Strava — and each is its own self-contained `.htm
 | `psyche.html` | Psyche | Human-systems field notebook — mood, criteria, and evidence |
 | `climbing.html` | Climbing | Mountain-Project-style route ledger, board sessions and clips |
 | `training.html` | Training | Strava-style feed — a calendar of every run (from Strava) and climb, notes, and the races Ric adds; no plan since 2026-12-15 |
-| `gaming.html` | Gaming | The Arcade — fourteen browser games on the screen of a cabinet, KONDRITE first |
+| `gaming.html` | Gaming | The Arcade — fourteen browser games on an old arcade machine's select menu, Catacombs first (`assets/gaming/README.md`) |
 | `cs.html` | CS | Counter-Strike 2 — every match, round by round, with 2D replays |
 | `val.html` | VAL | VALORANT — every match and fight on the real minimap · *unlisted* |
 | `weather.html`, `weather-pro.html` | Weather | The everyday weather app and its in-depth twin |

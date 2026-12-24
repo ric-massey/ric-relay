@@ -36,16 +36,19 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   **The Arcade page (`gaming.html`) is a cabinet you stand at, and only its edges are**
   (Ric, 2026-12-23: "i dont want it ot be a gimmick i just want the outside of the page
   to look like im on an arcade cabnet tehn i scroll and select with my mouse like anty
-  other page"). Marquee, side panels, bezel and control panel are fixed drawings with
-  `pointer-events: none`; the page scrolls under them and every game is a plain link.
-  Don't make the stick, the buttons or a coin slot do anything. Their sizes all come from
-  the variables at the top of the page's CSS. The screen's pixel lettering is ours, built
-  by `assets/gaming/build-font.py`; use it at whole multiples of 8px on desktop.
+  other page"). It is ricmassey.com as an arcade, not any one game's machine, and since
+  2026-12-24 a 3D render in a dark arcade whose lights flicker on. Its frame is fixed
+  pictures with `pointer-events: none`, and the screen is an old game-select menu where
+  every row is a plain link. Only the light changes: don't make the stick, the buttons or
+  a coin slot do anything. **Read `assets/gaming/README.md` before touching it**: the
+  lights' flash limit, the contrast limit on the reflections, and how to render again.
+  The screen's pixel lettering is ours, built by `assets/gaming/build-font.py`; use it at
+  whole multiples of 8px.
   **On the Arcade they come after Ric's own games** (2026-11-14, Ric: "I want those
   games but I want it in arcade. Next to the games that I have made."). They had
   gone in as a plain grid above everything, which pushed KONDRITE's hero down the
-  page and made the storefront look like two sites. KONDRITE leads, then Catacombs and
-  the other originals, then the nine classics. `pages.test.cjs` holds that order.
+  page and made the storefront look like two sites. Catacombs leads (2026-12-23: "Catacombs goes
+  first"), then the other originals, then the nine classics. `pages.test.cjs` holds that order.
   **Typing a game's name in the terminal opens it**, one word or two: `run()` tries
   the whole line as a project name as well as its first word, so `tic tac toe`
   and `mine sweeper` work, and `arcade`, `games` and `classics` (the old link's
