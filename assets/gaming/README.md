@@ -47,8 +47,14 @@ make the page "more realistic and better looking and less ai looking".
   like those screens where they are sitting behind a glass"). One curve is used in three places and has to stay
   the same in all: `BOW` in `cabinet.py`'s bezel, `hole()` in `cut.py`, and `BOW` in the page's `bend()`. The
   page moves and tilts each line of words whole, so they stay sharp and a link is where it looks; the
-  picture in the window is really bent, a strip at a time (`show()`). Words that scroll stay straight. `pane.webp`
-  is the glass's dust, hairlines and finger marks. The strip light in it is a CSS gradient that slides with the mouse.
+  picture in the window is really bent, a strip at a time (`show()`). Words that scroll stay straight.
+- **The tube is two inches behind the plexiglass, and has to look it** (Ric, 2026-12-23: "real ones are like a tv an
+  inch or 2 behind plexiglass and you can tell"). Four things say so: you see the walls of the box round the
+  tube (`DEEP`, `SX`, `SY` in `cabinet.py`; `--rimx`, `--rim` on the page); the picture lights those walls
+  (`bezel-glow-r/g/b.webp`, mixed to its colour); there are two sets of reflections, straight ones in the flat plexiglass (`pane-*.webp`) and curved ones
+  in the tube (`glass*.webp`); and the two slide by different amounts as the mouse moves, with the picture
+  sliding a little in its frame. On a phone only the reflections slide, with the scroll. `pane.webp` is the dust,
+  hairlines and finger marks. The words cross all of this, so check their contrast (4.5:1) after any change.
 - **It is a tiny bit used** (Ric: "make it look a tiny bit used"): ink rubbed off the boards, a scuffed panel, dirt round
   the buttons, one cigarette burn. All of it is drawn by `boards.py`; keep it light.
 - **The buttons press and the stick moves** (Ric: "make it so you can press the buttons and when you move up and
@@ -56,7 +62,10 @@ make the page "more realistic and better looking and less ai looking".
   RANDOM picks one, LIGHTS turns the box off and on, 1P and 2P go to the next game for one or for more. The stick
   leans when you point, scroll, use the wheel or press the arrow keys, not when the menu steps by itself, and it can be
   dragged. They are extras for a mouse or a finger: every game is still a plain link, so they are hidden from
-  screen readers and the Tab key. A pressed button is `deck-down.webp`, the same buttons rendered held in; the stick is
+  screen readers and the Tab key. **A press moves the cap and
+  nothing else** (Ric: "I dont like the light or shadow around the buttons when i press them i want them to just move"):
+  `deck-half*` and `deck-down*` are every layer of the panel with the caps lower, cut to each cap's own outline, with
+  the same lights and the same timing, so never brighten or widen them. The stick is
   nine renders side by side. LIGHTS changes at most once a second, for the flash limit above.
 - **The window always moves for ten of the fourteen.** Ric's five play their clips, each
   cropped to where its action is (`data-x`, `data-y`, `data-zoom`: Offramp's crash is at
@@ -82,11 +91,14 @@ rows 150-1860 with everything but the pale tunnels made transparent):
 
 1. `node $WORK/art/art-shots.cjs` draws the print art into `art_b/`, then `python boards.py $WORK <repo>/assets/gaming/cabinet`
    prints it on the boards, wears it, and draws the glass.
-2. `python cabinet.py nostick 200 14 $WORK/m`, `python cabinet.py down 200 14 $WORK/dn` (the buttons held in)
+2. `python cabinet.py nostick 200 14 $WORK/m`, the same with `half` into `$WORK/h`,
+   `down` into `$WORK/dn` (the buttons part and all the way in), `pane` into `$WORK/pn` (the plexiglass)
    and `python cabinet.py stick 200 24 $WORK/st` (nine positions; `pip install bpy`, Python 3.11) render the lights on the
    graphics card if there is one, about a quarter of an hour in all on an M1, into
    `.npy` files of plain light. A draft is `cabinet.py all 60 20 $WORK/d`, 90 seconds;
    `python mix.py $WORK/d $WORK/d` makes an off and an on picture of it to look at.
+   After a change to the screen or the panel alone, `tube` into `$WORK/tb` and `deck` into `$WORK/dk` redo just those parts;
+   delete both before the next full `nostick`, because they go over it.
 3. `python cut.py $WORK <repo>/assets/gaming/cabinet` adds the lights up and cuts the pieces.
 4. `WV=9 node record-kondrite.cjs 5 4 <folder> 300 1`, with the site on :8912, then ffmpeg. The clip
    starts at frame 186 and wraps round, so the loop has one cut in it.

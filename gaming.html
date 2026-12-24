@@ -44,7 +44,7 @@
       --marquee: calc(109 * var(--u));
       --deck: calc(126 * var(--u));
       --wall: max(12.4%, calc(50% - 600 * var(--u)));
-      --rim: calc(30 * var(--u));
+      --rim: calc(30 * var(--u)); --rimx: calc(44 * var(--u)); /* how much of the box round the tube shows */
       --top: calc(var(--bar) + var(--marquee));
     }
     * { box-sizing: border-box; margin: 0; }
@@ -77,7 +77,7 @@
     .side.left::before { background-image: url(assets/gaming/cabinet/side-left.webp); } .side.left::after { background-image: url(assets/gaming/cabinet/side-left-glow.webp); }
     .side.right::before { background-image: url(assets/gaming/cabinet/side-right.webp); } .side.right::after { background-image: url(assets/gaming/cabinet/side-right-glow.webp); }
     .bezel { top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); border: calc(60 * var(--u)) solid transparent; border-image: url(assets/gaming/cabinet/bezel-off.webp) 120 stretch; }
-    .glass { top: calc(var(--top) + var(--rim)); bottom: calc(var(--deck) + var(--rim)); left: calc(var(--wall) + var(--rim)); right: calc(var(--wall) + var(--rim)); background: center / 100% 100%; }
+    .glass { top: calc(var(--top) + var(--rim)); bottom: calc(var(--deck) + var(--rim)); left: calc(var(--wall) + var(--rimx)); right: calc(var(--wall) + var(--rimx)); background: center / 100% 100%; }
     .glass::before { background-image: url(assets/gaming/cabinet/glass.webp); }
     .deck { z-index: 25 !important; bottom: 0; left: 0; right: 0; height: var(--deck); background: #24232a url(assets/gaming/cabinet/deck-off.webp) center / auto 100%; }
     .deck::before { background-image: url(assets/gaming/cabinet/deck-lamp.webp); } .deck::after { background-image: url(assets/gaming/cabinet/deck-glow.webp); } .deck i { background-image: url(assets/gaming/cabinet/deck.webp); }
@@ -87,21 +87,36 @@
     .stick { background-size: 900% 100%; background-position: calc(var(--f, 4) * 12.5%) 0; }
     .knob { position: absolute; inset: 16% 20% 36%; pointer-events: auto; touch-action: none; cursor: grab; }
     .knob:active { cursor: grabbing; }
-    /* the buttons: each is the same button photographed held down, laid over itself while it is */
-    .key { position: absolute; z-index: 1; /* over the reflections, which show it standing up */ left: calc(50% + (var(--x) - 1200) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+    /* the buttons: where to press, and the panel again with the caps half and all the way down. Those two are cut to
+       the caps' own outline and have all the panel's lights, so a press moves the cap and nothing round it changes. */
+    .key { position: absolute; z-index: 1; left: calc(50% + (var(--x) - 1200) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
       pointer-events: auto; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-    .key::before { content: ""; position: absolute; inset: 0; opacity: 0; background: url(assets/gaming/cabinet/deck-down.webp) calc((1080 - var(--x)) * var(--u)) calc(var(--y) * -1 * var(--u)) / calc(500 * var(--u)) calc(126 * var(--u)) no-repeat;
-      -webkit-mask-image: radial-gradient(closest-side, #000 82%, #0000); mask-image: radial-gradient(closest-side, #000 82%, #0000); }
-    .key.in::before { opacity: 1; }
+    .deck { --mid: 50%; }
+    .held { --mid: calc(120 * var(--u)); left: calc(50% - 120 * var(--u)); right: auto; width: calc(500 * var(--u)); background: 0 0 / 100% 100% no-repeat; visibility: hidden;
+      -webkit-mask: url(assets/gaming/cabinet/deck-caps.webp) 0 0 / 100% 100%; mask: url(assets/gaming/cabinet/deck-caps.webp) 0 0 / 100% 100%; }
+    .held.show { visibility: visible; }
+    .held.half { background-image: url(assets/gaming/cabinet/deck-half-off.webp); } .held.half::before { background-image: url(assets/gaming/cabinet/deck-half-lamp.webp); } .held.half::after { background-image: url(assets/gaming/cabinet/deck-half-glow.webp); }
+    .held.half i { background-image: url(assets/gaming/cabinet/deck-half.webp); } .held.half .p { background-image: url(assets/gaming/cabinet/deck-half-hallp.webp); } .held.half .q { background-image: url(assets/gaming/cabinet/deck-half-hallb.webp); }
+    .held.down { background-image: url(assets/gaming/cabinet/deck-down-off.webp); } .held.down::before { background-image: url(assets/gaming/cabinet/deck-down-lamp.webp); } .held.down::after { background-image: url(assets/gaming/cabinet/deck-down-glow.webp); }
+    .held.down i { background-image: url(assets/gaming/cabinet/deck-down.webp); } .held.down .p { background-image: url(assets/gaming/cabinet/deck-down-hallp.webp); } .held.down .q { background-image: url(assets/gaming/cabinet/deck-down-hallb.webp); }
     /* the picture tube sits back from the glass, so its edges fall into shade */
-    .glass { box-shadow: inset 0 calc(10 * var(--u)) calc(30 * var(--u)) #0007, inset 0 0 calc(26 * var(--u)) #0007; }
+    .glass { box-shadow: inset 0 calc(16 * var(--u)) calc(34 * var(--u)) #0009, inset 0 0 calc(30 * var(--u)) #0008; }
     /* its face bulges, so the dark of it is a little lighter in the middle */
     main::before { content: ""; position: fixed; z-index: -1; top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); background: radial-gradient(75% 85% at 50% 46%, #161826, #0a0b12 60%, #040509); }
-    /* one flat sheet of glass in front of tube and surround: a strip light in it, and what hands and
-       dust have left on it. Kept faint, because it crosses the words. */
+    /* The plexiglass, two inches in front of the tube: flat, so what it reflects is straight where the tube's own
+       reflections curve, and it lies over the box round the tube as well. The script slides the two by different
+       amounts as you move, which is how you can tell there is a gap. Kept faint, because it crosses the words. */
     .pane { top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); overflow: hidden; }
     .cabinet > .pane::before { background: url(assets/gaming/cabinet/pane.webp) center / 100% 100%; }
-    .cabinet > .pane::after { inset: 0 -8%; mix-blend-mode: normal; background: linear-gradient(112deg, #0000 17%, #ffffff0d 18.2%, #ffffff08 29%, #0000 30%, #0000 33%, #ffffff09 33.8%, #ffffff06 36%, #0000 36.8%, #0000 76%, #ffffff07 77%, #ffffff04 84%, #0000 85%); transform: translateX(var(--slide, 0)); }
+    .cabinet > .pane::after { inset: 0 -5%; mix-blend-mode: normal; background: url(assets/gaming/cabinet/pane-lamp.webp) center / 100% 100%, linear-gradient(112deg, #0000 19%, #ffffff0b 19.6%, #ffffff07 28%, #0000 28.6%, #0000 32%, #ffffff08 32.4%, #ffffff05 34.6%, #0000 35%, #0000 76%, #ffffff06 76.6%, #ffffff03 83%, #0000 83.6%); }
+    .pane::after, .pane b { transform: translate(var(--sx, 0), var(--sy, 0)); }
+    .cabinet .pane b { inset: 0 -5%; background-size: 100% 100%; }
+    .pane .p { background-image: url(assets/gaming/cabinet/pane-hallp.webp); } .pane .q { background-image: url(assets/gaming/cabinet/pane-hallb.webp); }
+    /* the picture's light on the walls of the box: a red, a green and a blue one, mixed to the picture's colour */
+    .bezel u { position: absolute; inset: calc(-60 * var(--u)); border: inherit; mix-blend-mode: screen; }
+    .bezel u:nth-of-type(1) { border-image: url(assets/gaming/cabinet/bezel-glow-r.webp) 120 stretch; opacity: var(--gr, .27); }
+    .bezel u:nth-of-type(2) { border-image: url(assets/gaming/cabinet/bezel-glow-g.webp) 120 stretch; opacity: var(--gg, .31); }
+    .bezel u:nth-of-type(3) { border-image: url(assets/gaming/cabinet/bezel-glow-b.webp) 120 stretch; opacity: var(--gb, .43); }
 
     /* ── its lights ──
        Ric: "What if we made it so it was like a light turns on and it illuminates
@@ -122,9 +137,9 @@
     .marquee i { background-image: url(assets/gaming/cabinet/sign.webp); -webkit-mask-image: linear-gradient(90deg, #0000 40%, #000 49%); mask-image: linear-gradient(90deg, #0000 40%, #000 49%); }
     /* one lamp in each button, cut out of the one picture of all three */
     .deck i { --cut: linear-gradient(90deg, #0000 var(--a), #000 calc(var(--a) + 14 * var(--u)), #000 var(--z), #0000 calc(var(--z) + 14 * var(--u))); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
-    .deck i:nth-of-type(1) { --a: calc(50% + 0px); --z: calc(50% + 131 * var(--u)); --n: 0; }
-    .deck i:nth-of-type(2) { --a: calc(50% + 131 * var(--u)); --z: calc(50% + 226 * var(--u)); --n: 1; }
-    .deck i:nth-of-type(3) { --a: calc(50% + 226 * var(--u)); --z: calc(50% + 420 * var(--u)); --n: 2; }
+    .deck i:nth-of-type(1) { --a: calc(var(--mid) + 0px); --z: calc(var(--mid) + 131 * var(--u)); --n: 0; }
+    .deck i:nth-of-type(2) { --a: calc(var(--mid) + 131 * var(--u)); --z: calc(var(--mid) + 226 * var(--u)); --n: 1; }
+    .deck i:nth-of-type(3) { --a: calc(var(--mid) + 226 * var(--u)); --z: calc(var(--mid) + 420 * var(--u)); --n: 2; }
 
     /* The rest of the arcade: the machines and neon behind you, as light on the box and as
        reflections in it, pink from the left and blue from the right. */
@@ -182,7 +197,7 @@
     main {
       --px: 16px; --about: calc(var(--px) * 4.5); /* the script sets this to the longest description's height */
       min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-      padding: calc(var(--top) + var(--rim) + 14px) calc(var(--wall) + var(--rim) + 26px) calc(var(--deck) + var(--rim) + 14px + 18 * var(--u)); /* the 18 clears the stick's ball */
+      padding: calc(var(--top) + var(--rim) + 14px) calc(var(--wall) + var(--rimx) + 26px) calc(var(--deck) + var(--rim) + 14px + 18 * var(--u)); /* the 18 clears the stick's ball */
       font: 400 var(--px)/1.5 'Cabinet', ui-monospace, monospace; -webkit-font-smoothing: antialiased; /* tilted by the tube's curve, so its edges need smoothing */
     }
     h2 { font-size: calc(var(--px) * 2); font-weight: 400; line-height: 1.2; text-align: center; color: #fff; text-shadow: calc(var(--px) / 4) calc(var(--px) / 4) 0 var(--violet); }
@@ -209,7 +224,7 @@
     @media (min-height: 1670px) and (min-width: 2500px) { main { --px: 32px; } }
     @media (max-height: 890px) { .menu a { font-size: var(--px); line-height: calc(var(--px) * 1.5); } }
     @media (max-height: 800px) { .menu a { line-height: calc(var(--px) * 1.25); } }
-    @media (max-width: 1100px) { .side { display: none; } main { padding-left: calc(var(--wall) + var(--rim) + 14px); padding-right: calc(var(--wall) + var(--rim) + 14px); } .menu a { font-size: var(--px); } .menu { gap: var(--px); } }
+    @media (max-width: 1100px) { .side { display: none; } main { padding-left: calc(var(--wall) + var(--rimx) + 14px); padding-right: calc(var(--wall) + var(--rimx) + 14px); } .menu a { font-size: var(--px); } .menu { gap: var(--px); } }
     @media (max-width: 960px) {
       .foot { display: grid; gap: 8px; justify-items: center; }
       .bar { justify-content: flex-start; flex-wrap: wrap; }
@@ -221,8 +236,8 @@
     }
     /* On a phone the window stays put under the sign and the names scroll below it. */
     @media (max-width: 760px) and (orientation: portrait) {
-      :root { --u: min(.56px, calc(100vw / 715)); /* the whole panel, LIGHTS included */ --wall: 10px; --rim: 14px; }
-      main { display: block; padding: calc(var(--top) + var(--rim) + 12px) calc(var(--wall) + var(--rim) + 6px) calc(var(--deck) + var(--rim) + 24px); }
+      :root { --u: min(.56px, calc(100vw / 715)); /* the whole panel, LIGHTS included */ --wall: 4px; --rim: 16px; --rimx: 23px; }
+      main { display: block; padding: calc(var(--top) + var(--rim) + 12px) calc(var(--wall) + var(--rimx) + 6px) calc(var(--deck) + var(--rim) + 24px); }
       h2 { font-size: 24px; }
       main::before { background: var(--tube); } /* the window's own backing has to match it, or it shows as a box */
       .menu { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; margin: 14px 0 20px; }
@@ -272,14 +287,16 @@
 
   <div class="cabinet" aria-hidden="true">
     <div class="wall left"><b class="p"></b><b class="q"></b></div><div class="wall right"><b class="p"></b><b class="q"></b></div>
-    <div class="glass"><b class="p"></b><b class="q"></b></div><div class="bezel"><b class="p"></b><b class="q"></b></div>
-    <div class="pane"></div>
+    <div class="glass"><b class="p"></b><b class="q"></b></div><div class="bezel"><b class="p"></b><b class="q"></b><u></u><u></u><u></u></div>
+    <div class="pane"><b class="p"></b><b class="q"></b></div>
     <div class="marquee"><i></i><b class="p"></b><b class="q"></b></div>
     <div class="side left"><b class="p"></b><b class="q"></b></div><div class="side right"><b class="p"></b><b class="q"></b></div>
     <div class="deck"><i></i><i></i><i></i>
       <span class="key" data-do="solo" title="Next one-player game" style="--x:1086;--y:-6;--w:60;--h:36"></span><span class="key" data-do="duo" title="Next game for two or more" style="--x:1156;--y:-6;--w:60;--h:36"></span>
       <span class="key" data-do="play" title="Play" style="--x:1240;--y:4;--w:120;--h:76"></span><span class="key" data-do="random" title="Pick one for me" style="--x:1338;--y:0;--w:118;--h:72"></span><span class="key" data-do="lights" title="Lights off and on" style="--x:1444;--y:0;--w:120;--h:74"></span>
-      <b class="p"></b><b class="q"></b></div><div class="stick"><span class="knob"></span></div>
+      <b class="p"></b><b class="q"></b></div>
+    <div class="deck held half"><i></i><i></i><i></i><b class="p"></b><b class="q"></b></div><div class="deck held down"><i></i><i></i><i></i><b class="p"></b><b class="q"></b></div>
+    <div class="stick"><span class="knob"></span></div>
   </div>
 
   <main>
@@ -500,7 +517,7 @@
       /* The screen lights the box: the average colour of the picture, eased so a
          cut in a clip doesn't flash. The box is only repainted when the colour has
          moved enough to see. */
-      var box = document.querySelector('.cabinet'), tiny = document.createElement('canvas'), t = tiny.getContext('2d', { willReadFrequently: true });
+      var box = document.querySelector('.cabinet'), rim = document.querySelector('.bezel'), tiny = document.createElement('canvas'), t = tiny.getContext('2d', { willReadFrequently: true });
       var glow = [70, 78, 110], shown = [70, 78, 110];
       tiny.width = 8; tiny.height = 6;
       function shine() {
@@ -516,6 +533,7 @@
         }
         if (far < 5) return;
         shown = glow.slice(); box.style.setProperty('--glow', shown.map(Math.round).join(' '));
+        shown.forEach(function (v, i) { rim.style.setProperty('--g' + 'rgb'[i], (v / 255).toFixed(3)); });
       }
       setInterval(shine, 120);
       function run() { clip.play().catch(function () {}); }
@@ -619,21 +637,34 @@
         solo: function () { nextFor(false); },
         duo: function () { nextFor(true); }
       };
-      function dip(k, ms) { k.classList.add('in'); setTimeout(function () { k.classList.remove('in'); }, ms); }
+      /* Down by way of half down, and back the same way. The two pictures hold every button, so each is
+         clipped to the one being pressed. */
+      var caps = [].slice.call(document.querySelectorAll('.held')), pressed = null, capTimer;
+      function showCap(n) { caps.forEach(function (h, i) { h.classList.toggle('show', i === n); }); }
+      function down(k) {
+        var a = caps[0].getBoundingClientRect(), b = k.getBoundingClientRect();
+        caps.forEach(function (h) { h.style.clipPath = 'inset(0 ' + (a.right - b.right) + 'px 0 ' + (b.left - a.left) + 'px)'; });
+        clearTimeout(capTimer); pressed = k; k.since = performance.now(); showCap(0); capTimer = setTimeout(showCap, 32, 1);
+      }
+      function up(k, least) {
+        if (pressed !== k) return;
+        pressed = null; clearTimeout(capTimer);
+        /* a quick tap still goes all the way down */
+        var left = Math.max(0, least - (performance.now() - k.since));
+        if (left) showCap(1);
+        capTimer = setTimeout(function () { showCap(0); capTimer = setTimeout(showCap, 32, -1); }, left);
+      }
       [].forEach.call(document.querySelectorAll('.key'), function (k) {
         keys[k.dataset.do] = k;
-        k.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); k.classList.add('in'); k.since = performance.now(); });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
-          /* a quick tap still shows it going down */
-          k.addEventListener(n, function () { if (k.classList.contains('in')) dip(k, Math.max(0, 110 - (performance.now() - k.since))); });
-        });
+        k.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); down(k); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { k.addEventListener(n, function () { up(k, 100); }); });
         k.addEventListener('click', function () { does[k.dataset.do](); });
       });
 
       rows.forEach(function (r, i) {
         r.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') choose(i); });
         r.addEventListener('focus', function () { choose(i); });
-        r.addEventListener('click', function () { dip(keys.play, 260); });
+        r.addEventListener('click', function () { if (pressed) return; down(keys.play); up(keys.play, 240); });
       });
       /* Where the whole menu fits there is nothing to scroll, so the wheel moves through the names. */
       var rolled = 0, turned = 0, spun = 0;
@@ -674,7 +705,7 @@
         /* a tired tube: every so often the left one dips for a moment */
         function stutter() { setTimeout(function () { if (!document.hidden && !root.classList.contains('dark') && !root.classList.contains('strike')) { root.classList.add('hiccup'); setTimeout(function () { root.classList.remove('hiccup'); }, 750); } stutter(); }, 14000 + Math.random() * 20000); }
         setTimeout(first, 2500);
-        Promise.all(['sign', 'wall-left', 'wall-right', 'deck-lamp', 'deck', 'bezel', 'deck-off', 'deck-down', 'stick', 'wall-left-hallp', 'wall-right-hallb'].map(function (n) { var i = new Image(); i.src = 'assets/gaming/cabinet/' + n + '.webp'; return i.decode().catch(function () {}); })).then(function () { setTimeout(first, 700); });
+        Promise.all(['sign', 'wall-left', 'wall-right', 'deck-lamp', 'deck', 'bezel', 'deck-off', 'deck-caps', 'deck-half', 'deck-down', 'deck-down-off', 'deck-half-off', 'stick', 'wall-left-hallp', 'wall-right-hallb'].map(function (n) { var i = new Image(); i.src = 'assets/gaming/cabinet/' + n + '.webp'; return i.decode().catch(function () {}); })).then(function () { setTimeout(first, 700); });
       })();
       /* Coming back with the browser's Back button can leave the clip stopped. */
       addEventListener('pageshow', function (e) { if (e.persisted && !calm && rows[at].dataset.clip) run(); });
@@ -693,13 +724,26 @@
       addEventListener('load', function () {
         rows.forEach(function (r, i) { fetchStill(i); });
       });
-      /* The strip light in the glass slides a little as you move, the way a reflection does. */
-      if (mouse.matches && !calm) {
-        var pane = document.querySelector('.pane'), slid = 0;
-        addEventListener('pointermove', function (e) {
-          if (!slid) slid = requestAnimationFrame(function () { slid = 0; pane.style.setProperty('--slide', ((.5 - e.clientX / innerWidth) * 3.5).toFixed(2) + '%'); });
-        }, { passive: true });
-      }
+      /* You can tell the tube is behind the plexiglass because the two move apart when your head does. The
+         mouse stands in for your head (the scroll on a phone): what is further away goes with you
+         further, so the picture slides a little inside its frame, and what the glass reflects slides more. */
+      if (!calm) (function () {
+        var pane = document.querySelector('.pane'), deep = [tube].concat([].slice.call(document.querySelectorAll('h2, .menu, .foot')));
+        var want = [0, 0], now = [0, 0], going = 0;
+        function look() {
+          var far = 0;
+          for (var i = 0; i < 2; i++) { var d = want[i] - now[i]; now[i] += d * .14; far = Math.max(far, Math.abs(d)); }
+          if (far < .004) now = want.slice();
+          pane.style.setProperty('--sx', (now[0] * 26).toFixed(1) + 'px'); pane.style.setProperty('--sy', (now[1] * 14).toFixed(1) + 'px');
+          /* words that scroll have to stay where the scroll puts them */
+          var fits = !phone.matches && document.documentElement.scrollHeight <= innerHeight + 2;
+          deep.forEach(function (e) { e.style.translate = fits ? (now[0] * 7).toFixed(1) + 'px ' + (now[1] * 4).toFixed(1) + 'px' : ''; });
+          going = far < .004 ? 0 : requestAnimationFrame(look);
+        }
+        function lookFrom(x, y) { want = [x, y]; if (!going) going = requestAnimationFrame(look); }
+        if (mouse.matches) addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') lookFrom(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }, { passive: true });
+        else addEventListener('scroll', function () { var most = document.documentElement.scrollHeight - innerHeight; if (most > 0) lookFrom(0, 1 - 2 * scrollY / most); }, { passive: true });
+      })();
       ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function (n) {
         addEventListener(n, function (e) {
           if (n === 'pointermove' && !e.movementX && !e.movementY) return; /* the page moved, not the mouse */

@@ -2,7 +2,7 @@
 import bpy, math, sys, random
 from mathutils import Vector
 import os
-S=os.environ['WORK'].rstrip('/')+'/'; DOWN=.105 if sys.argv[1]=='down' else 0   # how far the buttons are held in
+S=os.environ['WORK'].rstrip('/')+'/'; DOWN={'down':.105,'half':.05}.get(sys.argv[1],0)   # how far the buttons are held in
 a=sys.argv[1:]; mode=a[0]; W,H=2400,900; pct=float(a[1]); spp=int(a[2]); out=a[3]; sign='s1'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; D=20.0; REF=0.4          # camera distance; depth that is 1:1 with the layout
@@ -99,7 +99,13 @@ def rr(x0,y0,x1,y1,r,n=14,bow=0):
         q+=[(x+(u-x)*k/m,y+(v-y)*k/m) for k in range(m)]
     X,Y=(x0+x1)/2,(y0+y1)/2
     return [(x-bow*((y-Y)/(y1-Y))**2*(x-X)/(x1-X),y-bow*((x-X)/(x1-X))**2*(y-Y)/(y1-Y)) for x,y in q]
-rings=[(rr(L_-3,T_-3,R_+3,B_+3,3),REF-.02),(rr(L_-3,T_-3,R_+3,B_+3,3),REF+.05),(rr(L_,T_,R_,B_,3),REF+.08),(rr(L_+4,T_+4,R_-4,B_-4,5),REF+.08),(rr(L_+7,T_+7,R_-7,B_-7,7),REF+.04),(rr(L_+rim-3,T_+rim-3,R_-rim+3,B_-rim+3,30,bow=BOW),-.12),(rr(L_+rim,T_+rim,R_-rim,B_-rim,32,bow=BOW),-.2),(rr(L_+rim+3,T_+rim+3,R_-rim-3,B_-rim-3,34,bow=BOW),-.45)]
+# The tube sits two inches behind the plexiglass (Ric, 2026-12-23: "real ones are like a tv an inch or 2 behind
+# plexiglass and you can tell"), so the surround is a box you look into: DEEP is how far back it goes, and SX, SY
+# how much of its walls you see at the sides and at top and bottom, in layout px, which is what the camera would show.
+DEEP=-1.25; SX,SY=44,30
+def tr(e,r): return rr(L_+SX+e,T_+SY+e,R_-SX-e,B_-SY-e,r,bow=BOW)
+rings=[(rr(L_-3,T_-3,R_+3,B_+3,3),REF-.02),(rr(L_-3,T_-3,R_+3,B_+3,3),REF+.05),(rr(L_,T_,R_,B_,3),REF+.08),(rr(L_+5,T_+5,R_-5,B_-5,4),REF+.08),(rr(L_+7,T_+7,R_-7,B_-7,5),REF+.05),(rr(L_+8,T_+8,R_-8,B_-8,6),REF-.06),
+  (tr(-5,28),DEEP+.16),(tr(-2,30),DEEP+.05),(tr(0,32),DEEP-.06),(tr(3,34),DEEP-.3)]
 vs=[];fs=[]
 for pts,d in rings: vs+= [P(x,y,d) for x,y in pts]
 n=len(rings[0][0])
@@ -107,11 +113,14 @@ for r in range(len(rings)-1):
     for i in range(n): fs.append((r*n+i,r*n+(i+1)%n,(r+1)*n+(i+1)%n,(r+1)*n+i))
 me=bpy.data.meshes.new('bezel'); me.from_pydata(vs,[],fs); o=bpy.data.objects.new('bezel',me); sc.collection.objects.link(o); me.materials.append(plastic)
 for f in me.polygons: f.use_smooth=True
+# the plexiglass's own edge, all round the front: a thin pale line that catches the sign
+ax=[rr(L_+6.2,T_+6.2,R_-6.2,B_-6.2,5),rr(L_+8.4,T_+8.4,R_-8.4,B_-8.4,6)]; n=len(ax[0]); vs=[P(x,y,REF+.07) for q in ax for x,y in q]
+me=bpy.data.meshes.new('acrylic'); me.from_pydata(vs,[],[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]); o=bpy.data.objects.new('acrylic',me); sc.collection.objects.link(o); me.materials.append(mat('acrylic',(.30,.42,.42),.25,coat=1,coatr=.08))
 # the tube: curved black glass, lit from inside only for other things to catch
 g=16; vs=[];fs=[]
 for j in range(g+1):
     for i in range(g+1):
-        u=i/g*2-1; v=j/g*2-1; p=P(1200+u*585,463+v*300,-.42); p.y-= .62*(1-(u*u+v*v)/2); vs.append(p)
+        u=i/g*2-1; v=j/g*2-1; p=P(1200+u*585,463+v*300,DEEP-.27); p.y-= .62*(1-(u*u+v*v)/2); vs.append(p)
 for j in range(g):
     for i in range(g): k=j*(g+1)+i; fs.append((k,k+1,k+g+2,k+g+1))
 me=bpy.data.meshes.new('tube'); me.from_pydata(vs,[],fs); tube=bpy.data.objects.new('tube',me); sc.collection.objects.link(tube)
@@ -204,7 +213,7 @@ def area(g,loc,aim,sx,sy,e,c,gloss=True):
 z=P(0,154,mq).z
 area('lamp',(0,-.95,z-.06),(0,-.62,-6),21,.22,520,(1,.91,.78))
 area('lamp',(0,-1.22,z-.05),(0,-3.0,-5),20,.2,240,(1,.94,.85),False)
-area('crt',(0,.12,-.1),(0,-9,-1.4),10.6,4.9,420,(1,1,1),False)
+area('crt',(0,-DEEP+.1,-.1),(0,-9,-1.4),10.9,5.2,420,(1,1,1),False)
 for q in (-1,1): area('crt',(q*6.02,-.80,-.15),(q*9.5,-.3,-.15),.12,5.4,40,(1,1,1),False)   # what gets round the bezel onto the art
 area('room',(1.5,-10,10),(0,-2,-4),7,.5,150,(.86,.92,1))
 # The rest of the arcade, behind you: a row of machines and some neon down each side. The box
@@ -221,7 +230,7 @@ for g,q,C in (('hallp',-1,HP),('hallb',1,HB)):
     lamp(g,q*14,-22,6.4,22,.16,C[0],22); lamp(g,q*11,-22,7.3,14,.12,C[2],18)
     area(g,(q*9.5,-13,2.5),(q*2,0,-1.2),3.2,5,520,C[0],False); area(g,(q*13,-9,-1),(q*6,0,-1),2,3,190,C[2],False)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; BG=w.node_tree.nodes['Background']; BG.inputs[0].default_value=(.030,.036,.052,1)
-cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); co.location=(0,-D,0); co.rotation_euler=(math.pi/2,0,0); sc.camera=co
+cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); co.location=(0,-D,0); co.rotation_euler=(math.pi/2,0,0); sc.camera=co; bpy.context.view_layer.update()
 cam.sensor_width=36; cam.lens=36*(D-REF)/(W/100)
 r=sc.render; r.engine='CYCLES'; r.use_persistent_data=True; r.resolution_x=W; r.resolution_y=H; r.resolution_percentage=int(pct); sc.cycles.samples=spp
 try:   # the graphics card, where there is one
@@ -240,12 +249,29 @@ if mode=='stick':
     for o in sc.objects:
         if o.type=='MESH' and o not in st: o.visible_camera=False
     b=(900,660,1040,890)
-if mode in('deck','down'): b=(0,770,2400,900)
+if mode=='deck': b=(0,774,2400,900)
+if mode in('down','half'): b=(1080,774,1580,900)
+if mode in('tube','pane'): b=(600,152,1800,774)
+if mode=='pane':   # the plexiglass alone: flat, so its reflections stay straight while the tube's behind it curve
+    for o in sc.objects:
+        if o.type=='MESH' and o.name[:4]!='hall': o.visible_camera=False
+    poly('pane',[P(600,774,REF+.07),P(1800,774,REF+.07),P(1800,152,REF+.07),P(600,152,REF+.07)],mat('pane',(.002,.002,.003),.035,cbump=0))
 if mode=='sign': b=(0,40,2400,153)
-if mode in('stick','sign','deck','down'):
+if mode in('stick','sign','deck','down','half','tube','pane'):
     r.use_border=True; r.use_crop_to_border=True; r.border_min_x=b[0]/W; r.border_max_x=b[2]/W; r.border_min_y=1-b[3]/H; r.border_max_y=1-b[1]/H
-if mode in('nostick','deck','down'):
+if mode in('nostick','deck','down','half','tube','pane'):
     for o in st: o.visible_camera=o.visible_glossy=False   # nor in the glass: it moves, and its reflection couldn't
+if mode=='down':   # the outline of each cap standing up, for cut.py: nothing outside it changes on a press
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    from mathutils import geometry
+    import json; caps={}
+    for name,x,t,r_ in (('solo',1120,.2,.2),('duo',1185,.2,.2),('play',1290,.55,.33),('random',1385,.466,.33),('lights',1480,.5,.33)):
+        q=r_/.33; M=rot.to_matrix(); pts=[]
+        for rad,z in ((r_*.838,.066*q),(r_*.80,.16*q),(r_*.75,.212*q)):
+            for i in range(48):
+                v=wc(sc,co,DK(x,t)+M@Vector((rad*math.cos(i/48*6.2832),rad*math.sin(i/48*6.2832),z))); pts.append(Vector((v.x*W-1080,(1-v.y)*H-774)))
+        caps[name]=[[round(pts[i].x,1),round(pts[i].y,1)] for i in geometry.convex_hull_2d(pts)]
+    json.dump(caps,open(out+'_caps.json','w'))
 import numpy as np
 def passes(out,which):
     for g in which:
