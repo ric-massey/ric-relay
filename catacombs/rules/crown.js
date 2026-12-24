@@ -43,6 +43,8 @@
     [12, "by the dozen"],
     [13, "by the baker's dozen"]
   ];
+  // skulls in a row of the Innocents wall: the baker's dozen is the last (Ric, 2026-12-24: "should only be 13 wide")
+  const ACROSS = 13;
   const ROWS = ["the first", "the second", "the third", "the fourth", "the fifth"];
   const MEN = { R: "René", U: "Urbain", E: "Étienne", D: "Denis", N: "Nicolas", F: "François" };
   /* The three gravediggers, in the order they are listed, with their surnames and marks. Their first names are drawn
@@ -447,7 +449,8 @@
     function skull(p, row, col) {
       if (!live() || !near(p, 0, 234, 179.3, T.reach + 0.4) || !ok(p)) return null;
       if (st.wall.open) return "open";
-      if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || row >= 5 || col < 0 || col >= 24) return null;
+      if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || row >= 5 || col < 0 || col >= ACROSS)
+        return null;
       /* Ric, 2026-12-03: three wrong in a row releases three skeletons, instead of a minute's rest. The wall is
          shared, so the attempts belong to it (and its save), not to a browser or an individual player's screen. */
       if (row !== st.a.row || col !== st.a.col) {
@@ -965,6 +968,11 @@
       // stays open
       if (st.plaque.loot == null) st.plaque.loot = !st.plaque.open;
       if (!st.a.men) st.a = draw(w.game);
+      // a save from when a row was 24 long and the count could run past 13: a shut wall is counted by the baker's dozen now
+      if (!st.wall.open && st.a.col >= ACROSS) {
+        [st.a.count, st.a.countSaid] = COUNTS[1];
+        st.a.col = ACROSS - 1;
+      }
       if (st.a.den == null) st.a.den = draw(w.game).den;
       // a save from when a candle burnt out moved him (2026-12-17, the same day): he lies at the end of his trail now,
       // and the note already left still marks him there
@@ -1030,6 +1038,7 @@
       MEN,
       LINES,
       RIDDLE,
+      ACROSS,
       PAPERS,
       said,
       get state() {

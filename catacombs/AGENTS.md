@@ -306,6 +306,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   don't relabel it or change its reach. The wall has two torches and no rubbish; its slot is searched
   in front of the wall's art, never a chest.
 - **The skull wall is one continuous wall of skulls** (`draw/skull-wall.webp`); never separate icons.
+  **13 to a row, all on the screen at once: shrink it, never scroll it** (Ric, 2026-12-24; `ACROSS`, `--c`).
+  Each skull's number is cut in a bone under it, part of the wall; no row numbers (same day).
   Three wrong in a row raises three wall dead (`wall.wrong`); no lockout.
 - **The plaque:** no lock; first two wrong letters say "Incorrect." and nothing happens, the third brings the buried man (2026-12-06) (`plaque.wrong`). Stones
   drawn in pixels, never a letter on a joint (`rubble`). The answer is the first initial of the man printed with **Jr.** (Ric, 2026-12-08; the plaque reads THE FIRST LETTER OF JR; it was II and THE 2ND), never D, and every

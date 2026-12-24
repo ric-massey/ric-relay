@@ -45,7 +45,7 @@
   }
 
   /* Ric, 2026-12-03: "I want it to actually look like a wall of skulls." One continuous, front-facing ossuary,
-     built-in imagegen artwork in skull-wall.webp: six skulls across and five down, repeated four times horizontally.
+     built-in imagegen artwork in skull-wall.webp: six skulls across and five down, repeated sideways for a row of 13.
      Transparent hit areas follow those exact cells. There are no separate icon pictures or button backgrounds. */
 
   function Screens(el, H) {
@@ -329,14 +329,105 @@
       `<div class="cr-paper cr-slip" data-paper="slip" data-id="${esc(q.id || "")}"><p>${esc(q.text || "")}</p></div>`;
     const scrap = () =>
       `<div class="cr-paper cr-scrap" data-paper="scrap"><p><i>${C().RIDDLE.map(esc).join("<br>")}</i></p></div>`;
-    /* Puzzle 1, at eye level: the wall scrolls inside its frame so all 24 skulls stay large enough to count and tap.
-       The confession is copied here only when carried. Row labels stay by the left edge, even on a phone. */
+    // the same tan as the walls in the game: the built wall's four tones (view2d.js, "built wall: cut blocks in courses")
+    const WALL = [
+        [87, 74, 56],
+        [102, 87, 66],
+        [133, 115, 88],
+        [158, 138, 107],
+        [172, 152, 118]
+      ],
+      DARK = [59, 50, 38];
+    const hash = (i, j) => {
+      let h = Math.imul(i * 374761393 + j * 668265263, 1274126177) >>> 0;
+      h ^= h >>> 13;
+      return (h % 1000) / 1000;
+    };
+    /* Each skull's number is cut in a long bone laid under its jaw, one more of the wall's own bones and never a label
+       over it, and the rows carry none (Ric, 2026-12-24: "the numbers should be under the skulls and look like they
+       should be there", "the left row numbers shouldnt be there"). */
+    const DIGITS = [
+      [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+      ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+      [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+      ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+      ["#...#", "#...#", "#...#", "#####", "....#", "....#", "....#"],
+      ["#####", "#....", "#....", "####.", "....#", "....#", "####."],
+      [".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."],
+      ["#####", "....#", "...#.", "..#..", "..#..", "..#..", "..#.."],
+      [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+      [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."]
+    ];
+    // in the bone art's own pixels: its 864 by 1080 are 192 by 240 here. `JAWS` is the middle of each skull across, and
+    // `UNDERS` the middle of the bones under each row; page.css ends each row's presses below its bones
+    const TW = 13 * 32,
+      TH = 240,
+      JAWS = [17, 49, 81, 113, 144, 176],
+      UNDERS = [54, 100, 144, 189, 235];
+    const grain = (i, j) => {
+      const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    // the bone art's own tones, dark to light
+    const BONE = [
+      [24, 18, 11],
+      [104, 79, 46],
+      [150, 120, 74],
+      [186, 155, 101],
+      [214, 187, 130]
+    ];
+    function numbered(cv) {
+      const x = cv && cv.getContext && cv.getContext("2d");
+      if (!x) return;
+      const put = (i, j, c) => {
+        x.fillStyle = `rgb(${c.map(Math.round).join()})`;
+        x.fillRect(i, j, 1, 1);
+      };
+      for (let r = 0; r < 5; r++)
+        for (let k = 0; k < 13; k++) {
+          const g = [...String(k + 1)].map(d => DIGITS[+d]),
+            wide = g.length * 6 - 1,
+            mid = JAWS[k % 6] + 192 * Math.floor(k / 6),
+            // no two alike: a pixel longer at one end or the other
+            l = 9 + (grain(k, r) > 0.5 ? 1 : 0),
+            m = 9 + (grain(k, r + 9) > 0.5 ? 1 : 0),
+            // a shaft between two ends of two knuckles each
+            bone = (i, j) =>
+              (Math.abs(j) <= 4 && i >= -l && i <= m) ||
+              [-l, m].some(e => [-3.4, 3.4].some(q => Math.hypot(i - e, j - q) < 3.6)),
+            cut = (i, j) => {
+              const a = i + (wide >> 1),
+                n = Math.floor(a / 6);
+              return a >= 0 && j >= -3 && j <= 3 && n < g.length && g[n][j + 3][a % 6] === "#";
+            };
+          for (let j = -8; j <= 8; j++)
+            for (let i = -l - 5; i <= m + 5; i++) {
+              const X = mid + i,
+                Y = UNDERS[r] + j;
+              if (!bone(i, j)) {
+                // the dark round it, so it lies in front of the bones behind
+                if (bone(i - 1, j) || bone(i + 1, j) || bone(i, j - 1) || bone(i, j + 1)) put(X, Y, BONE[0]);
+                continue;
+              }
+              // lit from above, as every bone in the art is
+              let t = j < -2 ? 4 : j < 2 ? 3 : 2;
+              if ((i < -l || i > m) && Math.abs(j) < 1) t = 1; // the notch between the knuckles
+              if (!bone(i, j + 1)) t = 1;
+              else if (grain(X >> 1, Y) > 0.86) t--;
+              put(X, Y, cut(i, j) ? BONE[0] : BONE[t]);
+            }
+        }
+    }
+    /* Puzzle 1, at eye level: 13 skulls to a row, all of them on the screen at once and nothing to scroll (Ric,
+       2026-12-24: "you shouldnt have to scroll shrimnk it if needed"); page.css sizes them to the room there is.
+       The confession is copied here only when carried. */
     function wall() {
+      const n = C().ACROSS;
       let h = "";
       for (let r = 0; r < 5; r++) {
-        h += `<div class="cr-row" role="group" aria-label="Row ${r + 1}, 24 skulls"><span class="cr-row-num" aria-hidden="true">${r + 1}</span>`;
-        for (let c = 0; c < 24; c++)
-          h += `<button class="cr-skull" data-skull="${r},${c}" aria-label="Row ${r + 1}, skull ${c + 1} of 24"><span aria-hidden="true">${c + 1}</span></button>`;
+        h += `<div class="cr-row" role="group" aria-label="Row ${r + 1}, ${n} skulls">`;
+        for (let c = 0; c < n; c++)
+          h += `<button class="cr-skull" data-skull="${r},${c}" aria-label="Row ${r + 1}, skull ${c + 1} of ${n}"></button>`;
         h += `</div>`;
       }
       const clue = me().bag.some(t => t.what === "confession")
@@ -344,9 +435,10 @@
         : "";
       frame(
         "wall",
-        `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS<br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · 24 skulls in each row · Count from the left</p>${clue}<p class="cr-wall-hint">Scroll sideways to see the whole wall.</p></div><div class="cr-wall-pan" tabindex="0" role="region" aria-label="Skull wall, scroll sideways for all 24 skulls in each row"><div class="cr-bones">${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`,
+        `<div class="cr-wall-head"><p class="cr-carved">BONES FROM THE CEMETERY OF THE INNOCENTS <br>LAID HERE IN 1786</p><p class="cr-wall-count">5 rows · ${n} skulls in each row · Count from the left</p>${clue}</div><div class="cr-wall-fit"><div class="cr-bones"><canvas class="cr-numbers" width="${TW}" height="${TH}" aria-hidden="true"></canvas>${h}</div></div><p class="cr-note" role="status">Press a skull.</p>`,
         "Step back"
       );
+      numbered(el.querySelector(".cr-numbers"));
     }
     /* The bone wall across the way into the crypt, close (Ric, 2026-12-04: "its a picture of the wall just like the
        other skeliton wall and it has a head missing. so you click the empty spot to place the head"): the same ossuary
@@ -567,6 +659,7 @@
         I: [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
         R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
         S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+        J: ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
         L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
         O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
         N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
@@ -596,20 +689,6 @@
         else if (q.mark) cutIn("'", BIG, 2, q.x, q.y, q.y - q.h / 2 + 4);
         else cutIn(q.ch, BIG, 2, q.x, q.y - 0.5);
       }
-      // the same tan as the walls in the game: the built wall's four tones (view2d.js, "built wall: cut blocks in courses")
-      const WALL = [
-          [87, 74, 56],
-          [102, 87, 66],
-          [133, 115, 88],
-          [158, 138, 107],
-          [172, 152, 118]
-        ],
-        DARK = [59, 50, 38];
-      const hash = (i, j) => {
-        let h = Math.imul(i * 374761393 + j * 668265263, 1274126177) >>> 0;
-        h ^= h >>> 13;
-        return (h % 1000) / 1000;
-      };
       const at = (i, j) => (i < 0 || j < 0 || i >= RW || j >= RH ? -1 : L[j * RW + i]);
       const light = (i, j) => {
         const dx = (i - RW / 2) / (RW * 0.58),

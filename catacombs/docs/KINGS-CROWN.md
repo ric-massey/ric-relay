@@ -210,7 +210,7 @@ light onto the wall: "Two torches either side"). Between them on the wall, **a c
 > **BONES FROM THE CEMETERY OF THE INNOCENTS**
 > **LAID HERE IN 1786**
 
-Under it, a wall of stacked bones with **five rows of skulls**, **twenty-four skulls to a row**.
+Under it, a wall of stacked bones with **five rows of skulls**, **thirteen skulls to a row** (twenty-four until 2026-12-24).
 
 (Both the lamp and the plaque belong to the real ossuary, so they fit the rule that nothing invented goes on the
 surveyed sheet. Place them on plate 18 when built.)
@@ -219,7 +219,7 @@ surveyed sheet. Place them on plate 18 when built.)
 
 #### Puzzle 1: the skull wall (medium)
 
-The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **24 skulls in each row**, numbers every skull from the left and labels each row. On a phone, swipe the wall sideways; skulls stay large enough to tap. The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.webp`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Individual numbers appear only on hover or keyboard focus; they are not separate icon tiles.
+The close-up is front-facing like the skeleton scare (Ric, 2026-12-03), five rows of detailed skulls, each one you can click. It explicitly says **13 skulls in each row**, numbers every skull from the left. The whole wall fits the screen with nothing to scroll, the skulls shrinking on a phone (Ric, 2026-12-24). The carried confession's line stays above it. The skulls and long bones form one continuous, detailed ossuary surface (`draw/skull-wall.webp`), drawn as coarse pixel art in the skeleton scare's palette at Ric's request ("Fit it to the game style. More pixelated"), with transparent hit areas over its skulls. Ric clarified: "I want it to actually look like a wall of skulls". Each skull's number is cut in a long bone laid under it, always showing, and the rows carry none (Ric, 2026-12-24).
 
 **E restored 2026-12-04:** keep the original **E: look at the wall** prompt, target, range and skull close-up. The prompt remains the same after solving the skulls; only the solved wall opens the requested searchable contents. Ric: "i just want the e prompt back to what it was".
 

@@ -71,7 +71,7 @@ const wrong = a.row === 0 && a.col === 0 ? [1, 1] : [0, 0];
 // The wall shares three consecutive errors across people; closing it or rejoining never resets them.
 ok(cr.skull(p, ...wrong) === 'wrong' && cr.state.wall.wrong === 1, 'the first wrong skull rattles, with no timed lock');
 ok(cr.skull(q, ...wrong) === 'wrong' && cr.state.wall.wrong === 2, 'another player makes the second consecutive mistake immediately');
-ok(cr.skull(p, NaN, 0) === null && cr.skull(p, 5, 0) === null && cr.skull(p, 0, 24) === null && cr.state.wall.wrong === 2, 'invalid skull coordinates do not count as guesses');
+ok(cr.skull(p, NaN, 0) === null && cr.skull(p, 5, 0) === null && cr.skull(p, 0, 13) === null && cr.state.wall.wrong === 2, 'invalid skull coordinates do not count as guesses');
 const replay = C.create(map, { above: true, game: 5 }); replay.join(); replay.load(w.save());
 ok(replay.save() === w.save() && replay.crown.state.wall.wrong === 2, 'a late join carries both wrong guesses');
 w.take(); replay.take();
@@ -416,11 +416,19 @@ ok(r.bag.filter(t => t.what === 'confession').length === 1 && !w3.items(0, r.x, 
   events.click({ target: { closest: () => ({ dataset: { x: 'close' } }) } });
   ok(reading === 0 && screens.count === 0 && el.hidden && back === true, 'closing the papers puts both away and asks to return to the backpack');
   screens.show('wall');
-  ok((el.innerHTML.match(/data-skull=/g) || []).length === 120 && (el.innerHTML.match(/of 24/g) || []).length === 120, 'the skull wall renders all five rows of 24, with a count on every target');
-  ok(el.innerHTML.includes('5 rows · 24 skulls in each row') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid), 'the wall states the row length and keeps the carried confession visible');
+  ok((el.innerHTML.match(/data-skull=/g) || []).length === 65 && (el.innerHTML.match(/of 13/g) || []).length === 65, 'the skull wall renders all five rows of 13, with a count on every target');
+  ok(el.innerHTML.includes('5 rows · 13 skulls in each row') && el.innerHTML.includes(a.countSaid) && el.innerHTML.includes(a.rowSaid), 'the wall states the row length and keeps the carried confession visible');
+  ok(el.innerHTML.includes('cr-numbers') && !/cr-row-num|cr-edge/.test(el.innerHTML), 'the numbers are cut in bones under the skulls, and the rows have none');
+  { // a letter with no shape was cut as an E, so the plaque read THE FIRST LETTER OF ER until 2026-12-24
+    const small = readFileSync(new URL('../draw/crown.js', import.meta.url), 'utf8').split('const SMALL = {')[1].split('};')[0];
+    ok([...cr.UNDER.replaceAll(' ', '')].every(c => new RegExp(`\\b${c}: \\[`).test(small)), 'every letter under the plaque has a shape to be cut in'); }
   const page = pageText();
   const wallImage = readFileSync(new URL('../draw/skull-wall.webp', import.meta.url));
-  ok(page.includes('url("../draw/skull-wall.webp") 0 0/432px 540px repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 120 transparent skull targets, without separate icon images');
+  ok(page.includes('url("../draw/skull-wall.webp") 0 0 / calc(var(--c) * 6) calc(var(--c) * 7.5) repeat-x') && !el.innerHTML.includes('<img') && wallImage.subarray(8, 12).toString() === 'WEBP', 'one continuous bone wall underlays all 65 transparent skull targets, without separate icon images');
+  { // a save from when a row was 24 long, its answer past the thirteenth: still solvable
+    const old = JSON.parse(w.save()); old.crown.wall.open = false; Object.assign(old.crown.a, { count: 24, countSaid: 'by the two dozen', col: 23 });
+    const v = C.create(map, { game: w.game }); v.load(JSON.stringify(old)); const b = v.crown.state.a;
+    ok(b.col === 12 && b.count === 13 && b.countSaid === "by the baker's dozen", 'an old save counted past 13 is counted by the baker\'s dozen'); }
   p.bag = p.bag.filter(t => t.what !== 'confession'); screens.show('wall');
   ok(!el.innerHTML.includes('Your confession:'), 'a player without the confession is not given its clue');
   screens.show('crown', null);
