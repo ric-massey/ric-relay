@@ -548,4 +548,9 @@ function sceneWorld() {
   assert.equal(asked(), a0 + 1, 'and it is kept: no third download');
   console.log('ok a sound that failed to download is asked for again the next time it plays');
 }
+// a sound asked for by a name with no recording is silent and says nothing: the wall's "rattle" was, until 2026-12-24
+{ const { S } = setup(); let n = 0;
+  for (const d of ['draw/', 'page/']) for (const f of readdirSync(at(d)).filter(f => f.endsWith('.js') && f !== 'guide.js'))   // guide.js's go through papers.js's own names
+    for (const [, cue] of readFileSync(at(d + f), 'utf8').matchAll(/(?:Sounds\.play|\.sound)\(\s*"([^"]+)"/g)) { n++; assert(S.FILES[cue]?.length, `${d}${f} plays "${cue}", which has no recording`); }
+  assert(n > 25, 'the calls were found'); console.log('ok every sound the screens ask for has a recording'); }
 console.log('catacombs sounds: all ok');

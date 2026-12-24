@@ -396,7 +396,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
         white: true // paler than the real ones, so it is easy to see (Ric, 2026-12-22; `bonewalker` in person2d.js)
       };
       world.mobs.state.bones.push(foe);
-      Sounds.play("rattle");
+      Sounds.play("bones-rattle");
     }
     const fill = (what, slots, L = 1) => {
       const o = T["props" + L].find(q => q.what === what && !q.filled);

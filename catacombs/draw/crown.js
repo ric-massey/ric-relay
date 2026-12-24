@@ -395,8 +395,7 @@
       const wall = el.querySelector(".cr-bones");
       if (r === "set") {
         b.classList.remove("in");
-        b.disabled = true;
-        if (H.sound) H.sound("rattle");
+        b.disabled = true; // heard from the rules' `bonedoor` event (sounds.js)
         setTimeout(() => open === "bonewall" && away(), 900);
         return;
       }
@@ -405,7 +404,7 @@
         void el.offsetWidth;
         wall.classList.add("shake");
       }
-      if (H.sound) H.sound("rattle");
+      if (H.sound) H.sound("bones-rattle");
     }
     function skullSaid(r, b, row, col) {
       if (r === "scare") {
@@ -418,10 +417,7 @@
       if (pressing) pressing.answer(row, col, r === "right" || r === "wrong" ? r : null, harder);
       if (r === "right") {
         b.classList.add("in");
-        if (H.sound) {
-          H.sound("skull-tap");
-          H.sound("bones-rattle");
-        }
+        if (H.sound) H.sound("bones-rattle"); // its tap is the rules' `niche` event (sounds.js)
         n.textContent = "The skull sinks in with a dry click. A stone slides out below the rows.";
         setTimeout(() => open === "wall" && show("niche"), 1600);
       } else if (r === "wrong") {
