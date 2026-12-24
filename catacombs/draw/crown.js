@@ -343,80 +343,129 @@
       h ^= h >>> 13;
       return (h % 1000) / 1000;
     };
-    /* Each skull's number is cut in a long bone laid under its jaw, one more of the wall's own bones and never a label
+    /* Each skull's number is cut under its jaw in the long bones laid there, more of the wall's own bones and never a label
        over it, and the rows carry none (Ric, 2026-12-24: "the numbers should be under the skulls and look like they
        should be there", "the left row numbers shouldnt be there"). */
+    // four by six, the largest that leaves some bone round it
     const DIGITS = [
-      [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-      ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-      [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
-      ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
-      ["#...#", "#...#", "#...#", "#####", "....#", "....#", "....#"],
-      ["#####", "#....", "#....", "####.", "....#", "....#", "####."],
-      [".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."],
-      ["#####", "....#", "...#.", "..#..", "..#..", "..#..", "..#.."],
-      [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
-      [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."]
+      [".##.", "#..#", "#..#", "#..#", "#..#", ".##."],
+      [".#.", "##.", ".#.", ".#.", ".#.", "###"],
+      [".##.", "#..#", "...#", "..#.", ".#..", "####"],
+      ["###.", "...#", ".##.", "...#", "...#", "###."],
+      ["#..#", "#..#", "#..#", "####", "...#", "...#"],
+      ["####", "#...", "###.", "...#", "...#", "###."],
+      [".##.", "#...", "###.", "#..#", "#..#", ".##."],
+      ["####", "...#", "..#.", "..#.", ".#..", ".#.."],
+      [".##.", "#..#", ".##.", "#..#", "#..#", ".##."],
+      [".##.", "#..#", "#..#", ".###", "...#", ".##."]
     ];
     // in the bone art's own pixels: its 864 by 1080 are 192 by 240 here. `JAWS` is the middle of each skull across, and
     // `UNDERS` the middle of the bones under each row; page.css ends each row's presses below its bones
     const TW = 13 * 32,
       TH = 240,
       JAWS = [17, 49, 81, 113, 144, 176],
-      UNDERS = [54, 100, 144, 189, 235];
+      UNDERS = [54, 100, 144, 189, 234];
     const grain = (i, j) => {
       const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
       return v - Math.floor(v);
     };
     // the bone art's own tones, dark to light
     const BONE = [
-      [24, 18, 11],
-      [104, 79, 46],
-      [150, 120, 74],
-      [186, 155, 101],
-      [214, 187, 130]
+      [20, 16, 11],
+      [86, 66, 37],
+      [116, 92, 53],
+      [148, 121, 73],
+      [184, 156, 102],
+      [205, 178, 121],
+      [226, 203, 146]
+    ];
+    /* Drawn as the art draws a long bone (Ric, 2026-12-24: "make them look more real please"): a slim shaft that flares
+       into big round ends, lit from the upper left, each bone tilted, bowed and ended in its own way. They run under one,
+       two or three skulls (Ric: "it doesnt have to be one bone per skull"), and no two rows break in the same places. */
+    const SPANS = [
+      [2, 3, 2, 1, 3, 2],
+      [3, 1, 3, 2, 3, 1],
+      [1, 3, 2, 3, 1, 3],
+      [2, 2, 3, 1, 3, 2],
+      [3, 2, 1, 3, 3, 1]
     ];
     function numbered(cv) {
       const x = cv && cv.getContext && cv.getContext("2d");
       if (!x) return;
-      const put = (i, j, c) => {
-        x.fillStyle = `rgb(${c.map(Math.round).join()})`;
-        x.fillRect(i, j, 1, 1);
-      };
-      for (let r = 0; r < 5; r++)
-        for (let k = 0; k < 13; k++) {
-          const g = [...String(k + 1)].map(d => DIGITS[+d]),
-            wide = g.length * 6 - 1,
-            mid = JAWS[k % 6] + 192 * Math.floor(k / 6),
-            // no two alike: a pixel longer at one end or the other
-            l = 9 + (grain(k, r) > 0.5 ? 1 : 0),
-            m = 9 + (grain(k, r + 9) > 0.5 ? 1 : 0),
-            // a shaft between two ends of two knuckles each
-            bone = (i, j) =>
-              (Math.abs(j) <= 4 && i >= -l && i <= m) ||
-              [-l, m].some(e => [-3.4, 3.4].some(q => Math.hypot(i - e, j - q) < 3.6)),
-            cut = (i, j) => {
-              const a = i + (wide >> 1),
-                n = Math.floor(a / 6);
-              return a >= 0 && j >= -3 && j <= 3 && n < g.length && g[n][j + 3][a % 6] === "#";
-            };
-          for (let j = -8; j <= 8; j++)
-            for (let i = -l - 5; i <= m + 5; i++) {
-              const X = mid + i,
-                Y = UNDERS[r] + j;
-              if (!bone(i, j)) {
-                // the dark round it, so it lies in front of the bones behind
-                if (bone(i - 1, j) || bone(i + 1, j) || bone(i, j - 1) || bone(i, j + 1)) put(X, Y, BONE[0]);
-                continue;
-              }
-              // lit from above, as every bone in the art is
-              let t = j < -2 ? 4 : j < 2 ? 3 : 2;
-              if ((i < -l || i > m) && Math.abs(j) < 1) t = 1; // the notch between the knuckles
-              if (!bone(i, j + 1)) t = 1;
-              else if (grain(X >> 1, Y) > 0.86) t--;
-              put(X, Y, cut(i, j) ? BONE[0] : BONE[t]);
+      const jaw = k => JAWS[k % 6] + 192 * Math.floor(k / 6);
+      SPANS.forEach((spans, r) => {
+        let from = 0;
+        spans.forEach((span, n) => {
+          const die = q => grain(from * 7 + q, r * 13 + q * 3),
+            first = from,
+            to = from + span;
+          from = to;
+          // its ends lie in the gaps between skulls; at the wall's own edges some run on out of sight
+          const x0 = first ? 32 * first + 3 + die(1) * 3 : die(1) > 0.75 ? -5 : 5,
+            x1 = to < 13 ? 32 * to - 3 - die(2) * 3 : die(2) > 0.75 ? TW + 5 : TW - 5,
+            mid = (x0 + x1) / 2,
+            half = (x1 - x0) / 2,
+            tilt = (die(3) - 0.5) * (span > 1 ? 4.4 : 3),
+            bow = (die(4) > 0.4 ? 1 : -1) * (span > 1 ? 2 + die(11) * 1.6 : 1), // a thigh bone is never straight
+            aged = die(5) > 0.72 ? 1 : 0, // a few are browner than the rest
+            // the line down the middle of the bone, and how thick it is there
+            spine = i => UNDERS[r] + 0.3 + (tilt * i) / half + bow * (0.5 - (i / half) ** 2),
+            // slimmest a little off the middle
+            slim = (die(12) - 0.5) * half * 0.5,
+            thick = i =>
+              3.9 +
+              0.8 * Math.min(1, Math.abs(i - slim) / half) ** 1.5 +
+              1.6 * Math.max(0, 1 - (half - Math.abs(i)) / 9) ** 2,
+            lobes = [];
+          for (const d of [-1, 1]) {
+            const y = spine(d * half),
+              big = die(8 + d);
+            if (big > 0.45) {
+              // two knuckles, one a little further out than the other
+              lobes.push([d * half, y - 2.9, 3.9, 3.7], [d * (half - 0.4 - big), y + 2.8, 3.7, 3.9]);
+            } else lobes.push([d * half, y, 4.1, 6 + big]); // or one broad head
+          }
+          /* the tone of a pixel of the bone, or 0 where there is none */
+          const tone = (i, j) => {
+            let t = 0;
+            for (const [ex, ey, rx, ry] of lobes) {
+              const u = (i - ex) / rx,
+                v = (j - ey) / ry;
+              if (u * u + v * v > 1) continue;
+              const far = Math.hypot(u + 0.25, v + 0.4); // from where the light falls on it
+              t = Math.max(t, far < 0.38 ? 6 : far < 0.72 ? 5 : far < 1 ? 4 : far < 1.2 ? 3 : 2);
             }
-        }
+            if (!t && Math.abs(i) <= half) {
+              const v = (j - spine(i)) / thick(i),
+                worn = grain(Math.round(i + mid) >> 3, r * 5 + n) > 0.6 ? 0.2 : 0; // the light breaks along it
+              if (Math.abs(v) <= 1) {
+                t = v < -0.72 ? 4 : v < -0.15 - worn ? 5 : v < 0.4 - worn ? 4 : v < 0.74 ? 3 : 2;
+              }
+            }
+            return t && Math.max(1, t - aged);
+          };
+          // the numbers of the skulls it lies under, each digit following the bone
+          const ink = new Set();
+          for (let k = first; k < to; k++) {
+            const g = [...String(k + 1)].map(d => DIGITS[+d]);
+            let at = jaw(k) - (g.reduce((w, d) => w + d[0].length + 1, -1) >> 1);
+            for (const d of g) {
+              const top = Math.round(spine(at + d[0].length / 2 - mid)) - 3;
+              d.forEach((row, j) => [...row].forEach((v, i) => v === "#" && ink.add(`${at + i},${top + j}`)));
+              at += d[0].length + 1;
+            }
+          }
+          for (let j = UNDERS[r] - 11; j <= UNDERS[r] + 11; j++)
+            for (let i = Math.floor(x0) - 7; i <= x1 + 7; i++) {
+              const u = i - mid,
+                t = tone(u, j);
+              // the dark round it, so it lies in front of the bones behind
+              if (!t && !(tone(u - 1, j) || tone(u + 1, j) || tone(u, j - 1) || tone(u, j + 1))) continue;
+              x.fillStyle = `rgb(${BONE[ink.has(`${i},${j}`) ? 0 : t].join()})`;
+              x.fillRect(i, j, 1, 1);
+            }
+        });
+      });
     }
     /* Puzzle 1, at eye level: 13 skulls to a row, all of them on the screen at once and nothing to scroll (Ric,
        2026-12-24: "you shouldnt have to scroll shrimnk it if needed"); page.css sizes them to the room there is.
